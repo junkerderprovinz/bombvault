@@ -77,3 +77,23 @@ describe("describeRule", () => {
     expect(say({ user: true, updatedWithinDays: 1 }, ["apk"])).toBe("user apps, updated in the last day: App");
   });
 });
+
+describe("describeRule with conditions", () => {
+  const t = (key: TranslationKey, n?: number) => countText(en[key], "en", n);
+
+  it("adds the conditions of a schedule to the sentence", () => {
+    expect(describeRule({ user: true }, ["apk"], t, "en", { charging: true, unmeteredWifi: true })).toBe(
+      "user apps: App, only while charging and on unmetered Wi-Fi",
+    );
+  });
+
+  it("names the battery level and the idle phone", () => {
+    expect(describeRule({ user: true }, ["apk"], t, "en", { minBattery: 40, idle: true })).toBe(
+      "user apps: App, only with the battery above 40 percent and while the phone is idle",
+    );
+  });
+
+  it("leaves the sentence alone when no condition is set", () => {
+    expect(describeRule({ user: true }, ["apk"], t, "en", {})).toBe("user apps: App");
+  });
+});

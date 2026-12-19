@@ -79,6 +79,7 @@ type phone struct {
 	h   http.Handler
 	dir string
 	log *phoneLog
+	svc *api.Service
 }
 
 func newPhone(t *testing.T, root bool) phone {
@@ -106,7 +107,7 @@ func newPhone(t *testing.T, root bool) phone {
 	svc.SetAndroidRepoOpener(func(context.Context, string) (androidapps.Repo, error) { return phoneRepo{l}, nil })
 	t.Cleanup(svc.WaitForSamples)
 	h := api.NewHandler(cfg, st, dockercli.Absent{}, svc, schedule.New(nil, st.ListTargetsScheduleOrder), spike.DefaultProbes())
-	return phone{h: h.Router(), dir: dir, log: l}
+	return phone{h: h.Router(), dir: dir, log: l, svc: svc}
 }
 
 func (p phone) call(t *testing.T, method, path, body string) map[string]any {

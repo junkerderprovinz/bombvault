@@ -13,6 +13,7 @@ class ManifestTest {
     private val needs = mapOf(
         "newWakeLock(" to "android.permission.WAKE_LOCK",
         "startForeground(" to "android.permission.FOREGROUND_SERVICE",
+        "registerDefaultNetworkCallback(" to "android.permission.ACCESS_NETWORK_STATE",
     )
 
     @Test

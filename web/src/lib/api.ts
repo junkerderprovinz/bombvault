@@ -9819,6 +9819,15 @@ export interface AppSelector {
   exclude?: string[];
 }
 
+/** AppConditions hold a due scheduled run back until the phone meets them. */
+export interface AppConditions {
+  charging?: boolean;
+  unmeteredWifi?: boolean;
+  /** Battery percentage, 0 or missing for no limit. */
+  minBattery?: number;
+  idle?: boolean;
+}
+
 export interface AppTemplate {
   id: string;
   name: string;
@@ -9827,6 +9836,7 @@ export interface AppTemplate {
   parts: AppPart[];
   repo?: string;
   cadence?: string;
+  conditions?: AppConditions;
   keep?: number;
   lastRunAt?: number;
   matches?: number;

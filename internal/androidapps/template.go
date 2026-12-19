@@ -98,8 +98,10 @@ type Template struct {
 	Repo string `json:"repo,omitempty"`
 	// Cadence is a schedule in the words the other schedules use, empty or
 	// "off" for none.
-	Cadence   string `json:"cadence,omitempty"`
-	LastRunAt int64  `json:"lastRunAt,omitempty"`
+	Cadence string `json:"cadence,omitempty"`
+	// Conditions hold a due scheduled run back until the phone meets them.
+	Conditions Conditions `json:"conditions"`
+	LastRunAt  int64      `json:"lastRunAt,omitempty"`
 	// Keep is how many backups of each part stay. Zero means DefaultKeep.
 	Keep int `json:"keep,omitempty"`
 }
@@ -177,6 +179,9 @@ func (t Template) Validate() error {
 	}
 	if _, err := schedule.ParseCadence(t.Cadence); err != nil {
 		return fmt.Errorf("schedule: %w", err)
+	}
+	if err := t.Conditions.Validate(); err != nil {
+		return err
 	}
 	return nil
 }

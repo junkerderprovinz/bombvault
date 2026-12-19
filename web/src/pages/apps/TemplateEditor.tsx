@@ -53,6 +53,9 @@ export function TemplateEditor({ template, onSave, onCancel }: Props) {
     };
   }, [ruleKey]);
 
+  const conditions = draft.conditions ?? {};
+  const condition = (patch: NonNullable<AppTemplate["conditions"]>) => setDraft({ ...draft, conditions: { ...conditions, ...patch } });
+
   const select = (patch: Partial<AppTemplate["select"]>) => setDraft({ ...draft, select: { ...draft.select, ...patch } });
 
   async function save() {
@@ -142,6 +145,23 @@ export function TemplateEditor({ template, onSave, onCancel }: Props) {
               max={365}
               value={draft.keep ?? 3}
               onChange={(e) => setDraft({ ...draft, keep: Math.min(365, Math.max(1, Number(e.target.value) || 1)) })}
+              wrapperClassName="w-28"
+            />
+          </label>
+        </div>
+      </Card>
+      <Card title={t("android.cond.title")} hint={t("android.cond.hint")} hueIndex={7}>
+        <div className="flex flex-col gap-3">
+          <Toggle checked={conditions.charging ?? false} onChange={(charging) => condition({ charging })} label={t("android.cond.charging")} />
+          <Toggle checked={conditions.unmeteredWifi ?? false} onChange={(unmeteredWifi) => condition({ unmeteredWifi })} label={t("android.cond.wifi")} />
+          <Toggle checked={conditions.idle ?? false} onChange={(idle) => condition({ idle })} label={t("android.cond.idle")} />
+          <label className="flex items-center gap-3 text-sm text-stone-text">
+            <span>{t("android.cond.battery")}</span>
+            <NumberField
+              min={0}
+              max={100}
+              value={conditions.minBattery ?? ""}
+              onChange={(e) => condition({ minBattery: Math.min(100, Math.max(0, Number(e.target.value) || 0)) || undefined })}
               wrapperClassName="w-28"
             />
           </label>

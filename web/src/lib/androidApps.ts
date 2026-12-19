@@ -1,6 +1,6 @@
 // What the Apps page of a phone works out before it draws a row: which apps a
 // filter and a search leave, and which words name a ready template.
-import type { AndroidApp, AppPart, AppSelector } from "./api";
+import type { AndroidApp, AppConditions, AppPart, AppSelector } from "./api";
 import type { TranslationKey } from "./i18n";
 
 export type AppFilter = "all" | "user" | "system" | "backedUp" | "notBackedUp";
@@ -63,7 +63,7 @@ type Say = (key: TranslationKey, n?: number) => string;
 /** describeRule puts what a template covers and backs up into one sentence,
  *  such as "user apps with label Banking, updated in the last 30 days: App and
  *  Data". */
-export function describeRule(select: AppSelector, parts: readonly AppPart[], t: Say, lang: string): string {
+export function describeRule(select: AppSelector, parts: readonly AppPart[], t: Say, lang: string, conditions: AppConditions = {}): string {
   const list = (items: string[], type: "conjunction" | "disjunction") => new Intl.ListFormat(lang, { type }).format(items);
   const name = (select.nameContains ?? "").trim();
   const tags = select.tags ?? [];
@@ -80,7 +80,14 @@ export function describeRule(select: AppSelector, parts: readonly AppPart[], t: 
   if (select.updatedWithinDays && scoped) bits.push(t("android.rule.days", select.updatedWithinDays));
   if (picked > 0) bits.push(t("android.rule.picked").replace("{n}", String(picked)));
 
-  return t("android.rule.sentence")
+  const sentence = t("android.rule.sentence")
     .replace("{rule}", bits.join(", "))
     .replace("{parts}", list(orderedParts(parts).map((p) => t(PART_KEY[p])), "conjunction"));
+  const when: string[] = [];
+  if (conditions.charging) when.push(t("android.rule.charging"));
+  if (conditions.unmeteredWifi) when.push(t("android.rule.wifi"));
+  if (conditions.minBattery) when.push(t("android.rule.battery").replace("{n}", String(conditions.minBattery)));
+  if (conditions.idle) when.push(t("android.rule.idle"));
+  if (when.length === 0) return sentence;
+  return t("android.rule.withConditions").replace("{sentence}", sentence).replace("{conditions}", list(when, "conjunction"));
 }

@@ -42,3 +42,8 @@ Every backup of a part stays a version of the app until the keep rule ages it ou
 
 An app can carry several labels, such as Banking or Work. Add them as chips in the details of an app. Labels are kept when an app is uninstalled, so a reinstalled app finds them again. Templates can pick apps by label, and a label matches in any case.
 
+## Schedule conditions {#conditions}
+
+A template with a schedule can wait for the phone: only while it charges, only on an unmetered Wi-Fi, only with the battery above a level you set, only while the phone is idle. A run that comes due while a condition fails is held back and starts as soon as all of them hold. A run you start yourself ignores the conditions.
+
+The engine cannot read the battery or the network, so the Android app writes them to `conditions.json` next to `apps.json` and refreshes the file every few seconds while the engine runs. When the file is missing or older than three minutes the conditions count as unknown and a template that has conditions does not run. Templates without conditions never look at it.

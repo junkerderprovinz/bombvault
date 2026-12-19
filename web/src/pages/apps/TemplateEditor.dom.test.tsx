@@ -69,4 +69,34 @@ describe("TemplateEditor", () => {
     );
     expect(await screen.findByText(en["android.templates.previewNone"])).toBeTruthy();
   });
+  it("puts the chosen conditions into the template it saves", async () => {
+    preview.mockResolvedValue({ ok: true, apps: [] });
+    const onSave = vi.fn().mockResolvedValue(true);
+    render(
+      <I18nProvider>
+        <TemplateEditor template={{ id: "", name: "Mine", select: { user: true }, parts: ["apk"], cadence: "off", keep: 3 }} onSave={onSave} onCancel={() => {}} />
+      </I18nProvider>,
+    );
+    fireEvent.click(await screen.findByRole("switch", { name: en["android.cond.charging"] }));
+    fireEvent.click(screen.getByRole("switch", { name: en["android.cond.wifi"] }));
+    fireEvent.change(screen.getByLabelText(en["android.cond.battery"]), { target: { value: "55" } });
+    fireEvent.click(screen.getByRole("button", { name: en["android.templates.save"] }));
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(onSave.mock.calls[0][0].conditions).toEqual({ charging: true, unmeteredWifi: true, minBattery: 55 });
+  });
+
+  it("shows the conditions a template already has", async () => {
+    preview.mockResolvedValue({ ok: true, apps: [] });
+    render(
+      <I18nProvider>
+        <TemplateEditor
+          template={{ id: "t", name: "Mine", select: { user: true }, parts: ["apk"], cadence: "off", keep: 3, conditions: { idle: true } }}
+          onSave={() => Promise.resolve(true)}
+          onCancel={() => {}}
+        />
+      </I18nProvider>,
+    );
+    const idle = await screen.findByRole("switch", { name: en["android.cond.idle"] });
+    expect(idle.getAttribute("aria-checked")).toBe("true");
+  });
 });

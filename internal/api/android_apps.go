@@ -442,12 +442,26 @@ func (s *Service) androidScheduleTick(now time.Time) {
 		if err != nil || !cad.Enabled || t.Builtin {
 			continue
 		}
-		if cad.FireDue(time.Unix(t.LastRunAt, 0), now) {
-			if err := s.runAndroidTemplate(t); err == nil {
-				return
-			}
+		if !cad.FireDue(time.Unix(t.LastRunAt, 0), now) {
+			continue
+		}
+		if t.Conditions.Any() && t.Conditions.Unmet(s.androidDeviceState(), now) != "" {
+			continue
+		}
+		if err := s.runAndroidTemplate(t); err == nil {
+			return
 		}
 	}
+}
+
+// androidDeviceState is what the app last wrote about the phone, nil when it
+// wrote nothing or the file cannot be read.
+func (s *Service) androidDeviceState() *androidapps.DeviceState {
+	st, err := androidapps.LoadDeviceState(s.cfg.DataDir)
+	if err != nil {
+		return nil
+	}
+	return st
 }
 
 // StartAndroidSchedule runs the schedules of the templates until ctx ends.

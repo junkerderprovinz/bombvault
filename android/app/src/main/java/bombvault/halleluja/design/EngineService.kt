@@ -36,6 +36,8 @@ class EngineService : Service() {
 
     private var lock: PowerManager.WakeLock? = null
 
+    private val conditions by lazy { DeviceConditions(this) }
+
     private val refresh = Runnable { Thread { Apps.publish(this) }.start() }
 
     private val packages = object : BroadcastReceiver() {
@@ -77,6 +79,7 @@ class EngineService : Service() {
         if (!alive) {
             alive = true
             Engine.listen(tell)
+            conditions.start()
             ContextCompat.registerReceiver(
                 this,
                 packages,
@@ -141,6 +144,7 @@ class EngineService : Service() {
                 if (!Engine.start(this)) failures++
             }
             holdWhileBusy()
+            conditions.write()
             Thread.sleep(if (Engine.state == EngineState.Running) POLL_MS else RETRY_MS)
         }
     }
@@ -172,6 +176,7 @@ class EngineService : Service() {
     override fun onDestroy() {
         alive = false
         Engine.unlisten(tell)
+        conditions.stop()
         main.removeCallbacks(refresh)
         try {
             unregisterReceiver(packages)

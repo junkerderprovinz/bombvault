@@ -56,15 +56,21 @@ internal fun appsJson(rows: List<AppRow>): String {
 }
 
 /**
- * Writes apps.json into [folder], which is where the engine looks. The file is
- * renamed into place so the engine never reads half of it, and each write
- * replaces the one before, whoever created it.
+ * Writes apps.json into [folder], which is where the engine looks.
  */
 internal fun writeApps(folder: File, rows: List<AppRow>) {
+    replaceFile(folder, "apps.json", appsJson(rows))
+}
+
+/**
+ * Writes a file the engine reads. It is renamed into place so the engine never
+ * reads half of it, and each write replaces the one before, whoever created it.
+ */
+internal fun replaceFile(folder: File, name: String, text: String) {
     folder.mkdirs()
-    val target = File(folder, "apps.json")
-    val next = File(folder, "apps.json.new")
-    next.writeText(appsJson(rows))
+    val target = File(folder, name)
+    val next = File(folder, "$name.new")
+    next.writeText(text)
     if (!next.renameTo(target)) {
         target.delete()
         if (!next.renameTo(target)) throw IOException("could not replace ${target.path}")

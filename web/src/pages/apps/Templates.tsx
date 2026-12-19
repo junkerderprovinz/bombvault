@@ -74,7 +74,7 @@ export function Templates({ root, running, onStarted }: Props) {
         <Card key={tpl.id} title={nameOf(tpl)} hueIndex={i + 2} action={tpl.builtin ? <Badge tone="neutral">{t("android.templates.ready")}</Badge> : undefined}>
           <div className="flex flex-col gap-3">
             {tpl.builtin && READY_TEMPLATE_KEY[tpl.id] && <p className="text-sm text-stone-text">{t(READY_TEMPLATE_KEY[tpl.id].hint)}</p>}
-            <p className="text-sm text-stone-textMuted">{describeRule(tpl.select, tpl.parts, t, lang)}</p>
+            <p className="text-sm text-stone-textMuted">{describeRule(tpl.select, tpl.parts, t, lang, tpl.conditions)}</p>
             <p className="text-sm text-stone-textMuted">
               {t("android.templates.matches").replace("{n}", String(tpl.matches ?? 0))}
               {(tpl.new ?? 0) > 0 && `, ${t("android.templates.newApps").replace("{n}", String(tpl.new))}`}
