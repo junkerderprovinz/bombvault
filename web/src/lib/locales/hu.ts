@@ -6668,6 +6668,8 @@ const hu: Partial<Translations> = {
   "android.templates.ruleLabel": "Appok, amelyek nevében szerepel ez a szó",
   "android.templates.rulePicked": "Vagy válassz appokat kézzel",
   "android.templates.where": "Hová",
+  "android.templates.repoEmpty": "hagyd üresen a mappák tárolójához",
+  "android.templates.repoHint": "Hol vannak ezeknek az appoknak a biztonsági mentései. Ha üresen hagyod, ugyanabba a tárolóba kerülnek, mint a mappáid. A listában azok a tárolók vannak, amelyeket a Beállítások alatt vettél fel.",
   "android.templates.when": "Mikor",
   "android.templates.keep": "Megőrzött mentések száma részenként",
   "android.templates.save": "Mentés",
@@ -6680,6 +6682,18 @@ const hu: Partial<Translations> = {
   "android.tpl.everythingHint": "Appok, adatok, megosztott adatok és média, a teljes képért.",
   "android.shortcuts": "Gyorsmappák",
   "android.shortcut.whatsapp": "WhatsApp-média",
+  "backups.add.folderPhone": "Bármelyik mappa ezen a telefonon",
+  "backups.add.hintPhone": "Az alkalmazások maguktól megjelennek a listában. A mappákat itt választod ki, mert a BombVault nem tudhatja, melyikre gondolsz.",
+  "files.pathHintPhone": "A mentendő mappa a telefon megosztott tárhelyén.",
+  "folder.pathHintPhone": "Használj egy mappát a telefon megosztott tárhelyéről, az elején / vagy .. nélkül, például DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Elindítod most minden bekapcsolt mappa és alkalmazás mentését?",
+  "excludes.junk.hintPhone": "Fájlok, amelyeket az Android a mappákban hagy. Minden bekapcsolt sor kimarad, bárhol bukkan fel a mappában.",
+  "excludes.presetKind.phoneThumbnails": "Galéria indexképei",
+  "excludes.presetHint.phoneThumbnails": "Kis előnézetek, amelyeket a galéria egy .thumbnails mappában tart. A telefon újra elkészíti őket.",
+  "excludes.presetKind.phoneTrash": "Törölt fájlok a kukában",
+  "excludes.presetHint.phoneTrash": "Fájlok, amelyeket az Android a kukába tett. Egy idő után magától eltávolítja őket.",
+  "excludes.presetKind.phonePending": "Befejezetlen fájlok",
+  "excludes.presetHint.phonePending": "Letöltések és fotók, amelyek nem készültek el. Az Android később eltávolítja őket.",
 };
 
 export default hu;

@@ -19,6 +19,8 @@ export function RepoPicker({
   onChange,
   locked = false,
   disabled = false,
+  emptyLabel,
+  hint: hintText,
 }: {
   /** The chosen repository's id, or "" for the domain repository. */
   value: string;
@@ -26,6 +28,10 @@ export function RepoPicker({
   /** True once the item has backups: the choice is frozen with a reason. */
   locked?: boolean;
   disabled?: boolean;
+  /** Names the empty choice. Defaults to the ZFS wording. */
+  emptyLabel?: string;
+  /** Explains the field. Defaults to the ZFS wording. */
+  hint?: string;
 }) {
   const { t } = useT();
   const id = useId();
@@ -51,7 +57,7 @@ export function RepoPicker({
   // A switched-off repository cannot be picked, but the one already chosen
   // stays listed, or the item would appear to be on the domain repository.
   const options = [
-    { value: "", label: t("zfs.repoPlaceholder") },
+    { value: "", label: emptyLabel ?? t("zfs.repoPlaceholder") },
     ...repos
       .filter((r) => r.enabled || r.id === value)
       .map((r) => ({
@@ -68,7 +74,8 @@ export function RepoPicker({
   }
 
   // One (i) per label: a frozen choice adds its reason to the hint.
-  const hint = locked ? `${t("zfs.repoHint")} ${t("zfs.repoLocked")}` : t("zfs.repoHint");
+  const base = hintText ?? t("zfs.repoHint");
+  const hint = locked ? `${base} ${t("zfs.repoLocked")}` : base;
   return (
     <SettingRow label={t("zfs.repo")} hint={hint} htmlFor={id}>
       <SelectField

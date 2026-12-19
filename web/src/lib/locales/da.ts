@@ -6668,6 +6668,8 @@ const da: Partial<Translations> = {
   "android.templates.ruleLabel": "Apps med dette ord i navnet",
   "android.templates.rulePicked": "Eller vælg apps manuelt",
   "android.templates.where": "Hvortil",
+  "android.templates.repoEmpty": "lad stå tomt for at bruge mappernes depot",
+  "android.templates.repoHint": "Hvor sikkerhedskopierne af disse apps ligger. Lad feltet stå tomt, så havner de i samme depot som dine mapper. Listen indeholder de depoter, du har oprettet under Indstillinger.",
   "android.templates.when": "Hvornår",
   "android.templates.keep": "Sikkerhedskopier at beholde pr. del",
   "android.templates.save": "Gem",
@@ -6680,6 +6682,18 @@ const da: Partial<Translations> = {
   "android.tpl.everythingHint": "Apps, data, delte data og medier, hele billedet.",
   "android.shortcuts": "Hurtige mapper",
   "android.shortcut.whatsapp": "WhatsApp-medier",
+  "backups.add.folderPhone": "Enhver mappe på denne telefon",
+  "backups.add.hintPhone": "Apps vises af sig selv på listen. Mapper vælger du her, fordi BombVault ikke kan gætte, hvilke du mener.",
+  "files.pathHintPhone": "Mappen der skal sikkerhedskopieres, i den delte lagerplads på denne telefon.",
+  "folder.pathHintPhone": "Brug en mappe i den delte lagerplads på denne telefon, uden indledende / eller .., for eksempel DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Skal der startes en sikkerhedskopi af hver aktiveret mappe og app nu?",
+  "excludes.junk.hintPhone": "Filer, som Android efterlader i mapper. Hver linje, der er slået til, holdes udenfor, uanset hvor den dukker op i mappen.",
+  "excludes.presetKind.phoneThumbnails": "Miniaturebilleder i galleriet",
+  "excludes.presetHint.phoneThumbnails": "De små forhåndsvisninger, som galleriet gemmer i en mappe kaldet .thumbnails. Telefonen laver dem igen.",
+  "excludes.presetKind.phoneTrash": "Slettede filer i papirkurven",
+  "excludes.presetHint.phoneTrash": "Filer, som Android har flyttet til papirkurven. Den fjerner dem selv efter et stykke tid.",
+  "excludes.presetKind.phonePending": "Ufærdige filer",
+  "excludes.presetHint.phonePending": "Downloads og fotos, der ikke blev færdige. Android fjerner dem senere.",
 };
 
 export default da;

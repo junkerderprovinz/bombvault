@@ -11,7 +11,7 @@ import {
 import type { EntryKind } from "../../lib/backupEntry";
 import { DISK_ADD_PATH, DISK_IMAGES, diskFree, type AddedKind } from "../../lib/backupList";
 import { useT } from "../../lib/i18n";
-import { useDesktopApp } from "../../lib/usePlatform";
+import { useAndroid, useDesktopApp } from "../../lib/usePlatform";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -79,9 +79,11 @@ export function AddWindow({
   const { t } = useT();
   const navigate = useNavigate();
   const desktopApp = useDesktopApp();
+  const phone = useAndroid();
   const [kind, setKind] = useState<AddedKind | null>(start === "choose" ? null : start);
-  // Without disk images a computer has nothing to choose between.
-  const foldersAlone = desktopApp && !DISK_IMAGES;
+  // Without disk images a computer has nothing to choose between, and a phone
+  // backs up folders only.
+  const foldersAlone = phone || (desktopApp && !DISK_IMAGES);
   const [shares, setShares] = useState<FoundFolder[]>([]);
   const [taken, setTaken] = useState<ReadonlySet<string>>(new Set());
   const [preset, setPreset] = useState<FileSetPresetResponse | null>(null);
@@ -117,7 +119,11 @@ export function AddWindow({
       .replace("{kind}", name)
       .replace("{where}", `${t("nav.settings")} › ${t("settings.tab.general")}`);
 
-  let folderLine = desktopApp ? t("backups.add.folderHere") : t("backups.add.folderAny").replace("{root}", hostRoot);
+  let folderLine = desktopApp
+    ? t("backups.add.folderHere")
+    : phone
+      ? t("backups.add.folderPhone")
+      : t("backups.add.folderAny").replace("{root}", hostRoot);
   if (!enabled.files) folderLine = sectionOff(t("nav.files"));
   else if (shares.length > 0) {
     const backedUp = shares.filter((share) => taken.has(share.path)).length;
@@ -157,11 +163,11 @@ export function AddWindow({
         {({ body, cancel: formCancel, forward }) =>
           frame(
             t("backups.add.title"),
-            t(desktopApp ? diskFree("backups.add.hintDesktop") : "backups.add.hint"),
+            t(desktopApp ? diskFree("backups.add.hintDesktop") : phone ? "backups.add.hintPhone" : "backups.add.hint"),
             <>
               {/* The desktop app adds nothing but folders here, so naming the
                   choice would only repeat the title. */}
-              {!desktopApp && chosen(t("storage.folder"))}
+              {!desktopApp && !phone && chosen(t("storage.folder"))}
               {body}
             </>,
             <>

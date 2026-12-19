@@ -6669,6 +6669,8 @@ const ro: Partial<Translations> = {
   "android.templates.ruleLabel": "Aplicații cu acest cuvânt în nume",
   "android.templates.rulePicked": "Sau alege aplicațiile manual",
   "android.templates.where": "Unde",
+  "android.templates.repoEmpty": "lasă gol pentru depozitul folderelor",
+  "android.templates.repoHint": "Unde ajung copiile acestor aplicații. Dacă îl lași gol ajung în același depozit ca folderele tale. În listă sunt depozitele pe care le-ai configurat în Setări.",
   "android.templates.when": "Când",
   "android.templates.keep": "Backup-uri păstrate pentru fiecare parte",
   "android.templates.save": "Salvează",
@@ -6681,6 +6683,18 @@ const ro: Partial<Translations> = {
   "android.tpl.everythingHint": "Aplicații, date, date partajate și media, tabloul complet.",
   "android.shortcuts": "Foldere rapide",
   "android.shortcut.whatsapp": "Media WhatsApp",
+  "backups.add.folderPhone": "Orice folder de pe acest telefon",
+  "backups.add.hintPhone": "Aplicațiile apar singure în listă. Folderele le alegi aici, pentru că BombVault nu poate ghici pe care le ai în vedere.",
+  "files.pathHintPhone": "Folderul de salvat, în spațiul de stocare partajat al acestui telefon.",
+  "folder.pathHintPhone": "Folosește un folder din spațiul de stocare partajat al acestui telefon, fără / sau .. la început, de exemplu DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Pornești acum o copie de siguranță pentru fiecare folder și aplicație activată?",
+  "excludes.junk.hintPhone": "Fișiere pe care Android le lasă în foldere. Fiecare linie activată rămâne în afară oriunde apare în folder.",
+  "excludes.presetKind.phoneThumbnails": "Miniaturi din galerie",
+  "excludes.presetHint.phoneThumbnails": "Previzualizările mici pe care galeria le ține într-un folder .thumbnails. Telefonul le creează din nou.",
+  "excludes.presetKind.phoneTrash": "Fișiere șterse în coșul de gunoi",
+  "excludes.presetHint.phoneTrash": "Fișiere pe care Android le-a mutat în coșul de gunoi. După un timp le elimină singur.",
+  "excludes.presetKind.phonePending": "Fișiere neterminate",
+  "excludes.presetHint.phonePending": "Descărcări și fotografii care nu s-au terminat. Android le elimină mai târziu.",
 };
 
 export default ro;

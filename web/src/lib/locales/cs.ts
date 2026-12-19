@@ -6666,6 +6666,8 @@ const cs: Partial<Translations> = {
   "android.templates.ruleLabel": "Aplikace s tímto slovem v názvu",
   "android.templates.rulePicked": "Nebo vyber aplikace ručně",
   "android.templates.where": "Kam",
+  "android.templates.repoEmpty": "nech prázdné pro repozitář složek",
+  "android.templates.repoHint": "Kde leží zálohy těchto aplikací. Nech prázdné a půjdou do stejného repozitáře jako tvé složky. V seznamu jsou repozitáře, které sis založil v Nastavení.",
   "android.templates.when": "Kdy",
   "android.templates.keep": "Počet uchovaných záloh na část",
   "android.templates.save": "Uložit",
@@ -6678,6 +6680,18 @@ const cs: Partial<Translations> = {
   "android.tpl.everythingHint": "Aplikace, data, sdílená data a média, tedy úplný obraz.",
   "android.shortcuts": "Rychlé složky",
   "android.shortcut.whatsapp": "Média z WhatsAppu",
+  "backups.add.folderPhone": "Libovolná složka v tomto telefonu",
+  "backups.add.hintPhone": "Aplikace se v seznamu objeví samy. Složky vybíráš tady, protože BombVault nemůže uhodnout, které myslíš.",
+  "files.pathHintPhone": "Složka k zálohování ve sdíleném úložišti tohoto telefonu.",
+  "folder.pathHintPhone": "Použij složku ve sdíleném úložišti tohoto telefonu, bez úvodního / nebo .., například DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Spustit teď zálohu každé zapnuté složky a aplikace?",
+  "excludes.junk.hintPhone": "Soubory, které Android nechává ve složkách. Každý zapnutý řádek zůstane venku, ať se ve složce objeví kdekoli.",
+  "excludes.presetKind.phoneThumbnails": "Náhledy v galerii",
+  "excludes.presetHint.phoneThumbnails": "Malé náhledy, které galerie ukládá do složky .thumbnails. Telefon je vytvoří znovu.",
+  "excludes.presetKind.phoneTrash": "Smazané soubory v koši",
+  "excludes.presetHint.phoneTrash": "Soubory, které Android přesunul do koše. Po nějaké době je sám odstraní.",
+  "excludes.presetKind.phonePending": "Nedokončené soubory",
+  "excludes.presetHint.phonePending": "Stahování a fotky, které nebyly dokončeny. Android je odstraní později.",
 };
 
 export default cs;

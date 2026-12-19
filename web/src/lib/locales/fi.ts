@@ -6668,6 +6668,8 @@ const fi: Partial<Translations> = {
   "android.templates.ruleLabel": "Sovellukset, joiden nimessä on tämä sana",
   "android.templates.rulePicked": "Tai valitse sovellukset käsin",
   "android.templates.where": "Minne",
+  "android.templates.repoEmpty": "jätä tyhjäksi, niin käytetään kansioiden säilöä",
+  "android.templates.repoHint": "Missä näiden sovellusten varmuuskopiot ovat. Jätä tyhjäksi, niin ne menevät samaan säilöön kuin kansiosi. Listalla ovat ne säilöt jotka määritit kohdassa Asetukset.",
   "android.templates.when": "Milloin",
   "android.templates.keep": "Säilytettäviä varmuuskopioita osaa kohti",
   "android.templates.save": "Tallenna",
@@ -6680,6 +6682,18 @@ const fi: Partial<Translations> = {
   "android.tpl.everythingHint": "Sovellukset, tiedot, jaetut tiedot ja media, koko paketti.",
   "android.shortcuts": "Pikakansiot",
   "android.shortcut.whatsapp": "WhatsApp-media",
+  "backups.add.folderPhone": "Mikä tahansa tämän puhelimen kansio",
+  "backups.add.hintPhone": "Sovellukset tulevat luetteloon itsestään. Kansiot valitset tässä, koska BombVault ei voi arvata, mitä tarkoitat.",
+  "files.pathHintPhone": "Varmuuskopioitava kansio tämän puhelimen jaetussa tallennustilassa.",
+  "folder.pathHintPhone": "Käytä tämän puhelimen jaetun tallennustilan kansiota ilman alussa olevaa / tai .. merkkiä, esimerkiksi DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Aloitetaanko nyt jokaisen käytössä olevan kansion ja sovelluksen varmuuskopiointi?",
+  "excludes.junk.hintPhone": "Tiedostoja, joita Android jättää kansioihin. Jokainen päällä oleva rivi jää pois, missä tahansa kansiossa se esiintyykin.",
+  "excludes.presetKind.phoneThumbnails": "Gallerian pikkukuvat",
+  "excludes.presetHint.phoneThumbnails": "Pienet esikatselut, joita galleria säilyttää .thumbnails-kansiossa. Puhelin tekee ne uudelleen.",
+  "excludes.presetKind.phoneTrash": "Poistetut tiedostot roskakorissa",
+  "excludes.presetHint.phoneTrash": "Tiedostoja, jotka Android siirsi roskakoriin. Se poistaa ne itse jonkin ajan kuluttua.",
+  "excludes.presetKind.phonePending": "Keskeneräiset tiedostot",
+  "excludes.presetHint.phonePending": "Lataukset ja valokuvat, jotka eivät valmistuneet. Android poistaa ne myöhemmin.",
 };
 
 export default fi;

@@ -6662,6 +6662,8 @@ const sr: Partial<Translations> = {
   "android.templates.ruleLabel": "Апликације са овом речју у називу",
   "android.templates.rulePicked": "Или изабери апликације ручно",
   "android.templates.where": "Куда",
+  "android.templates.repoEmpty": "остави празно за складиште фасцикли",
+  "android.templates.repoHint": "Где леже копије ових апликација. Остави празно и ићи ће у исто складиште као твоје фасцикле. На списку су складишта која си подесио у одељку Подешавања.",
   "android.templates.when": "Када",
   "android.templates.keep": "Колико копија чувати по делу",
   "android.templates.save": "Сачувај",
@@ -6674,6 +6676,18 @@ const sr: Partial<Translations> = {
   "android.tpl.everythingHint": "Апликације, подаци, дељени подаци и медији, целокупна слика.",
   "android.shortcuts": "Брзе фасцикле",
   "android.shortcut.whatsapp": "WhatsApp медији",
+  "backups.add.folderPhone": "Било која фасцикла на овом телефону",
+  "backups.add.hintPhone": "Апликације се појављују на списку саме. Фасцикле бираш овде, јер BombVault не може да погоди које мислиш.",
+  "files.pathHintPhone": "Фасцикла за резервну копију, у заједничком складишту овог телефона.",
+  "folder.pathHintPhone": "Користи фасциклу у заједничком складишту овог телефона, без / или .. на почетку, на пример DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Покренути сада резервну копију сваке укључене фасцикле и апликације?",
+  "excludes.junk.hintPhone": "Датотеке које Android оставља у фасциклама. Сваки укључени ред остаје ван копије где год се појави у фасцикли.",
+  "excludes.presetKind.phoneThumbnails": "Сличице галерије",
+  "excludes.presetHint.phoneThumbnails": "Мали прегледи које галерија чува у фасцикли .thumbnails. Телефон их поново прави.",
+  "excludes.presetKind.phoneTrash": "Обрисане датотеке у отпаду",
+  "excludes.presetHint.phoneTrash": "Датотеке које је Android преместио у отпад. После неког времена их сам уклања.",
+  "excludes.presetKind.phonePending": "Недовршене датотеке",
+  "excludes.presetHint.phonePending": "Преузимања и фотографије које нису завршене. Android их уклања касније.",
 };
 
 export default sr;

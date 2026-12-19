@@ -6679,6 +6679,8 @@ const bg: Partial<Translations> = {
   "android.templates.ruleLabel": "Приложения с тази дума в името",
   "android.templates.rulePicked": "Или избери приложения ръчно",
   "android.templates.where": "Къде",
+  "android.templates.repoEmpty": "остави празно за хранилището на папките",
+  "android.templates.repoHint": "Къде стоят копията на тези приложения. Остави празно и ще отиват в същото хранилище като папките ти. В списъка са хранилищата, които си създал в Настройки.",
   "android.templates.when": "Кога",
   "android.templates.keep": "Архиви за пазене на част",
   "android.templates.save": "Запази",
@@ -6691,6 +6693,18 @@ const bg: Partial<Translations> = {
   "android.tpl.everythingHint": "Приложения, данни, споделени данни и медия, за пълната картина.",
   "android.shortcuts": "Бързи папки",
   "android.shortcut.whatsapp": "WhatsApp медия",
+  "backups.add.folderPhone": "Всяка папка на този телефон",
+  "backups.add.hintPhone": "Приложенията се показват в списъка сами. Папките избираш тук, защото BombVault не може да познае кои имаш предвид.",
+  "files.pathHintPhone": "Папката за архивиране в споделеното хранилище на този телефон.",
+  "folder.pathHintPhone": "Използвай папка в споделеното хранилище на този телефон, без / или .. в началото, например DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Да започне ли сега архивиране на всяка включена папка и приложение?",
+  "excludes.junk.hintPhone": "Файлове, които Android оставя в папките. Всеки включен ред остава извън архива, където и да се появи в папката.",
+  "excludes.presetKind.phoneThumbnails": "Миниатюри на галерията",
+  "excludes.presetHint.phoneThumbnails": "Малките прегледи, които галерията пази в папка .thumbnails. Телефонът ги създава отново.",
+  "excludes.presetKind.phoneTrash": "Изтрити файлове в кошчето",
+  "excludes.presetHint.phoneTrash": "Файлове, които Android е преместил в кошчето. След известно време ги премахва сам.",
+  "excludes.presetKind.phonePending": "Недовършени файлове",
+  "excludes.presetHint.phonePending": "Изтегляния и снимки, които не са завършени. Android ги премахва по-късно.",
 };
 
 export default bg;

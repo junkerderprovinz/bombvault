@@ -6678,6 +6678,8 @@ const is: Partial<Translations> = {
   "android.templates.ruleLabel": "Forrit með þetta orð í heitinu",
   "android.templates.rulePicked": "Eða veldu forrit í höndunum",
   "android.templates.where": "Hvert",
+  "android.templates.repoEmpty": "skildu eftir autt til að nota geymslu möppunnar",
+  "android.templates.repoHint": "Hvar afrit þessara forrita liggja. Skildu reitinn eftir auðan og þau fara í sömu geymslu og möppurnar þínar. Á listanum eru geymslurnar sem þú settir upp undir Stillingar.",
   "android.templates.when": "Hvenær",
   "android.templates.keep": "Afrit sem geymd eru fyrir hvern hluta",
   "android.templates.save": "Vista",
@@ -6690,6 +6692,18 @@ const is: Partial<Translations> = {
   "android.tpl.everythingHint": "Forrit, gögn, sameiginleg gögn og miðlar, fyrir heildarmyndina.",
   "android.shortcuts": "Flýtimöppur",
   "android.shortcut.whatsapp": "WhatsApp miðlar",
+  "backups.add.folderPhone": "Hvaða mappa sem er í þessum síma",
+  "backups.add.hintPhone": "Forrit birtast á listanum af sjálfu sér. Möppurnar velur þú hér, því BombVault getur ekki giskað á hverjar þú átt við.",
+  "files.pathHintPhone": "Mappan sem á að taka afrit af, í sameiginlegri geymslu þessa síma.",
+  "folder.pathHintPhone": "Notaðu möppu í sameiginlegri geymslu þessa síma, án / eða .. í upphafi, til dæmis DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Á að hefja afritun á hverri virkri möppu og forriti núna?",
+  "excludes.junk.hintPhone": "Skrár sem Android skilur eftir í möppum. Hver lína sem er kveikt á helst úti, hvar sem hún birtist í möppunni.",
+  "excludes.presetKind.phoneThumbnails": "Smámyndir myndasafnsins",
+  "excludes.presetHint.phoneThumbnails": "Litlu forskoðanirnar sem myndasafnið geymir í möppunni .thumbnails. Síminn býr þær til aftur.",
+  "excludes.presetKind.phoneTrash": "Eyddar skrár í ruslinu",
+  "excludes.presetHint.phoneTrash": "Skrár sem Android flutti í ruslið. Það fjarlægir þær sjálft eftir nokkurn tíma.",
+  "excludes.presetKind.phonePending": "Ókláraðar skrár",
+  "excludes.presetHint.phonePending": "Niðurhal og myndir sem kláruðust ekki. Android fjarlægir þær síðar.",
 };
 
 export default is;

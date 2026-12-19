@@ -83,7 +83,7 @@ import { useAnomalyItems, useAnomalySummary, useOpenAnomalies } from "../lib/use
 import { useConfirm } from "../lib/useConfirm";
 import { useLoadMore } from "../lib/useLoadMore";
 import { useIsDesktop } from "../lib/useMediaQuery";
-import { useDesktopApp } from "../lib/usePlatform";
+import { useAndroid, useDesktopApp } from "../lib/usePlatform";
 import { useNodes } from "../lib/useNodes";
 import { usePageReturn } from "../lib/useVisibilityGate";
 import type { NodeEntryKind } from "../lib/nodeEntries";
@@ -124,6 +124,7 @@ export function Backups() {
   // The desktop app backs up folders and whole disks alone, so there is no
   // kind to pick between.
   const desktopApp = useDesktopApp();
+  const phone = useAndroid();
   const { push } = useToast();
   const { confirm, confirmDialog } = useConfirm();
   const progress = useProgress();
@@ -309,7 +310,7 @@ export function Backups() {
 
   async function backUpEverything() {
     // On a phone the corner is one tap from the thumb.
-    if (!isDesktop && !(await confirm(t("home.newBackupConfirm"), { confirmKey: "settings.everythingTitle" }))) return;
+    if (!isDesktop && !(await confirm(t(phone ? "home.newBackupConfirmPhone" : "home.newBackupConfirm"), { confirmKey: "settings.everythingTitle" }))) return;
     setStarting(true);
     await startFullBackup(push, t);
     setStarting(false);

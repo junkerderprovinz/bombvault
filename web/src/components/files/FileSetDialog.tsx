@@ -18,7 +18,7 @@ import { ExcludePresetPanel } from "../ExcludePresetPanel";
 import { SettingRow } from "../storage/rows";
 import { ToggleRow } from "../../pages/settings/shared";
 import { useToast } from "../../lib/toast";
-import { useDesktopApp, useHostOs } from "../../lib/usePlatform";
+import { useAndroid, useDesktopApp, useHostOs } from "../../lib/usePlatform";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 
 type T = ReturnType<typeof useT>["t"];
@@ -49,6 +49,7 @@ export function FileSetDialog({
   const { push } = useToast();
   const { lang } = useT();
   const desktopApp = useDesktopApp();
+  const phone = useAndroid();
   const hostOs = useHostOs(desktopApp);
   const nameId = useId();
   const [name, setName] = useState(initial?.name ?? presetSeed?.name ?? "");
@@ -185,7 +186,7 @@ export function FileSetDialog({
           node={node?.id}
           onChange={setPath}
           placeholder={desktopApp ? folderExample(hostOs) : undefined}
-          hint={`${t(desktopApp ? "files.pathHintDesktop" : "files.pathHint")} ${t("files.pathChangeHint")}`}
+          hint={`${t(desktopApp ? "files.pathHintDesktop" : phone ? "files.pathHintPhone" : "files.pathHint")} ${t("files.pathChangeHint")}`}
         />
       </div>
 

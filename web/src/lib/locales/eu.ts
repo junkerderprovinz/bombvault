@@ -6679,6 +6679,8 @@ const eu: Partial<Translations> = {
   "android.templates.ruleLabel": "Izenean hitz hau duten aplikazioak",
   "android.templates.rulePicked": "Edo aukeratu aplikazioak eskuz",
   "android.templates.where": "Nora",
+  "android.templates.repoEmpty": "utzi hutsik karpeten biltegia erabiltzeko",
+  "android.templates.repoHint": "Non dauden aplikazio hauen babeskopiak. Hutsik uzten baduzu, zure karpetak dauden biltegi berean gordetzen dira. Zerrendan Ezarpenak atalean sortu dituzun biltegiak daude.",
   "android.templates.when": "Noiz",
   "android.templates.keep": "Zati bakoitzeko gordetzen diren babeskopiak",
   "android.templates.save": "Gorde",
@@ -6691,6 +6693,18 @@ const eu: Partial<Translations> = {
   "android.tpl.everythingHint": "Aplikazioak, datuak, datu partekatuak eta multimedia, irudi osoa.",
   "android.shortcuts": "Karpeta azkarrak",
   "android.shortcut.whatsapp": "WhatsAppeko multimedia",
+  "backups.add.folderPhone": "Telefono honetako edozein karpeta",
+  "backups.add.hintPhone": "Aplikazioak berez agertzen dira zerrendan. Karpetak hemen hautatzen dituzu, BombVaultek ezin baitu asmatu zeintzuk esan nahi duzun.",
+  "files.pathHintPhone": "Babeskopia egingo zaion karpeta, telefono honen biltegiratze partekatuan.",
+  "folder.pathHintPhone": "Erabili telefono honen biltegiratze partekatuko karpeta bat, hasieran / edo .. gabe, adibidez DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Orain hasi nahi duzu gaitutako karpeta eta aplikazio bakoitzaren babeskopia?",
+  "excludes.junk.hintPhone": "Androidek karpetetan uzten dituen fitxategiak. Aktibatuta dagoen lerro bakoitza kanpoan geratzen da, karpetan edonon agertuta ere.",
+  "excludes.presetKind.phoneThumbnails": "Galeriako miniaturak",
+  "excludes.presetHint.phoneThumbnails": "Galeriak .thumbnails karpetan gordetzen dituen aurreikuspen txikiak. Telefonoak berriro sortzen ditu.",
+  "excludes.presetKind.phoneTrash": "Zakarrontziko fitxategi ezabatuak",
+  "excludes.presetHint.phoneTrash": "Androidek zakarrontzira mugitu dituen fitxategiak. Denbora bat igarotakoan berak kentzen ditu.",
+  "excludes.presetKind.phonePending": "Amaitu gabeko fitxategiak",
+  "excludes.presetHint.phonePending": "Amaitu ez diren deskargak eta argazkiak. Androidek geroago kentzen ditu.",
 };
 
 export default eu;

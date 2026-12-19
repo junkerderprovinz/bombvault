@@ -6658,6 +6658,8 @@ const vi: Partial<Translations> = {
   "android.templates.ruleLabel": "Ứng dụng có từ này trong tên",
   "android.templates.rulePicked": "Hoặc tự chọn ứng dụng",
   "android.templates.where": "Đi đâu",
+  "android.templates.repoEmpty": "để trống để dùng kho của thư mục",
+  "android.templates.repoHint": "Nơi các bản sao lưu của những ứng dụng này nằm. Để trống thì chúng vào cùng kho với thư mục của bạn. Danh sách gồm những kho bạn đã lập trong Cài đặt.",
   "android.templates.when": "Khi nào",
   "android.templates.keep": "Số bản sao lưu giữ lại cho mỗi thành phần",
   "android.templates.save": "Lưu",
@@ -6670,6 +6672,18 @@ const vi: Partial<Translations> = {
   "android.tpl.everythingHint": "Ứng dụng, dữ liệu, dữ liệu dùng chung và phương tiện, đầy đủ mọi thứ.",
   "android.shortcuts": "Thư mục nhanh",
   "android.shortcut.whatsapp": "Phương tiện WhatsApp",
+  "backups.add.folderPhone": "Bất kỳ thư mục nào trên điện thoại này",
+  "backups.add.hintPhone": "Ứng dụng tự hiện trong danh sách. Thư mục thì bạn chọn ở đây, vì BombVault không thể đoán bạn muốn thư mục nào.",
+  "files.pathHintPhone": "Thư mục cần sao lưu, trong bộ nhớ dùng chung của điện thoại này.",
+  "folder.pathHintPhone": "Dùng một thư mục trong bộ nhớ dùng chung của điện thoại này, không có / hoặc .. ở đầu, ví dụ DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Bắt đầu sao lưu mọi thư mục và ứng dụng đang bật ngay bây giờ?",
+  "excludes.junk.hintPhone": "Các tệp Android để lại trong thư mục. Mỗi dòng đang bật sẽ bị bỏ qua dù xuất hiện ở đâu trong thư mục.",
+  "excludes.presetKind.phoneThumbnails": "Ảnh thu nhỏ của thư viện",
+  "excludes.presetHint.phoneThumbnails": "Các bản xem trước nhỏ mà thư viện lưu trong thư mục .thumbnails. Điện thoại sẽ tạo lại chúng.",
+  "excludes.presetKind.phoneTrash": "Tệp đã xóa trong thùng rác",
+  "excludes.presetHint.phoneTrash": "Các tệp Android đã chuyển vào thùng rác. Sau một thời gian nó tự xóa.",
+  "excludes.presetKind.phonePending": "Tệp chưa hoàn tất",
+  "excludes.presetHint.phonePending": "Các bản tải về và ảnh chưa hoàn tất. Android sẽ xóa chúng sau.",
 };
 
 export default vi;

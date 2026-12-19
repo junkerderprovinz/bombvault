@@ -6665,6 +6665,8 @@ const uk: Partial<Translations> = {
   "android.templates.ruleLabel": "Застосунки з цим словом у назві",
   "android.templates.rulePicked": "Або виберіть застосунки вручну",
   "android.templates.where": "Куди",
+  "android.templates.repoEmpty": "залиште порожнім, щоб використати репозиторій папок",
+  "android.templates.repoHint": "Де лежать копії цих застосунків. Залиште порожнім, і вони потраплять у той самий репозиторій, що й ваші папки. У списку репозиторії, які ви створили в розділі «Налаштування».",
   "android.templates.when": "Коли",
   "android.templates.keep": "Скільки копій зберігати для кожної частини",
   "android.templates.save": "Зберегти",
@@ -6677,6 +6679,18 @@ const uk: Partial<Translations> = {
   "android.tpl.everythingHint": "Застосунки, дані, спільні дані та медіа, повна картина.",
   "android.shortcuts": "Швидкі папки",
   "android.shortcut.whatsapp": "Медіа WhatsApp",
+  "backups.add.folderPhone": "Будь-яка тека на цьому телефоні",
+  "backups.add.hintPhone": "Застосунки з'являються в списку самі. Теки ти обираєш тут, бо BombVault не може вгадати, які саме тобі потрібні.",
+  "files.pathHintPhone": "Тека для резервної копії, у спільному сховищі цього телефона.",
+  "folder.pathHintPhone": "Вкажи теку у спільному сховищі цього телефона, без / або .. на початку, наприклад DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Запустити зараз резервне копіювання кожної увімкненої теки та застосунку?",
+  "excludes.junk.hintPhone": "Файли, які Android залишає в теках. Кожен увімкнений рядок лишається поза копією, де б він не трапився в теці.",
+  "excludes.presetKind.phoneThumbnails": "Мініатюри галереї",
+  "excludes.presetHint.phoneThumbnails": "Маленькі превʼю, які галерея зберігає в теці .thumbnails. Телефон створює їх заново.",
+  "excludes.presetKind.phoneTrash": "Видалені файли в кошику",
+  "excludes.presetHint.phoneTrash": "Файли, які Android перемістив до кошика. Згодом він сам їх видаляє.",
+  "excludes.presetKind.phonePending": "Незавершені файли",
+  "excludes.presetHint.phonePending": "Завантаження та фото, які не були завершені. Android видаляє їх пізніше.",
 };
 
 export default uk;

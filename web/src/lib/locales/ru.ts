@@ -6666,6 +6666,8 @@ const ru: Partial<Translations> = {
   "android.templates.ruleLabel": "Приложения с этим словом в названии",
   "android.templates.rulePicked": "Или выберите приложения вручную",
   "android.templates.where": "Куда",
+  "android.templates.repoEmpty": "оставьте пустым, чтобы использовать репозиторий папок",
+  "android.templates.repoHint": "Где лежат копии этих приложений. Оставьте пустым, и они попадут в тот же репозиторий, что и ваши папки. В списке репозитории, которые вы создали в разделе «Настройки».",
   "android.templates.when": "Когда",
   "android.templates.keep": "Сколько копий хранить для каждой части",
   "android.templates.save": "Сохранить",
@@ -6678,6 +6680,18 @@ const ru: Partial<Translations> = {
   "android.tpl.everythingHint": "Приложения, данные, общие данные и медиа, полная картина.",
   "android.shortcuts": "Быстрые папки",
   "android.shortcut.whatsapp": "Медиа WhatsApp",
+  "backups.add.folderPhone": "Любая папка на этом телефоне",
+  "backups.add.hintPhone": "Приложения появляются в списке сами. Папки ты выбираешь здесь, потому что BombVault не может угадать, какие именно тебе нужны.",
+  "files.pathHintPhone": "Папка для резервной копии, в общем хранилище этого телефона.",
+  "folder.pathHintPhone": "Укажи папку в общем хранилище этого телефона, без / или .. в начале, например DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Запустить сейчас резервное копирование каждой включённой папки и приложения?",
+  "excludes.junk.hintPhone": "Файлы, которые Android оставляет в папках. Каждая включённая строка остаётся за пределами копии, где бы она ни встретилась в папке.",
+  "excludes.presetKind.phoneThumbnails": "Миниатюры галереи",
+  "excludes.presetHint.phoneThumbnails": "Маленькие превью, которые галерея хранит в папке .thumbnails. Телефон создаёт их заново.",
+  "excludes.presetKind.phoneTrash": "Удалённые файлы в корзине",
+  "excludes.presetHint.phoneTrash": "Файлы, которые Android переместил в корзину. Через некоторое время он сам их удаляет.",
+  "excludes.presetKind.phonePending": "Незавершённые файлы",
+  "excludes.presetHint.phonePending": "Загрузки и фото, которые не были завершены. Android удаляет их позже.",
 };
 
 export default ru;

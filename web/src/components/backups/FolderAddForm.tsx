@@ -8,7 +8,7 @@ import { sizeLimitBytes, sizeLimitParts } from "../../lib/sizeLimit";
 import { browseRelToHost } from "../../lib/selectionTree";
 import { setNameFor } from "../../lib/setName";
 import { useToast } from "../../lib/toast";
-import { useDesktopApp, useHostOs } from "../../lib/usePlatform";
+import { useAndroid, useDesktopApp, useHostOs } from "../../lib/usePlatform";
 import { ToggleRow } from "../../pages/settings/shared";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
@@ -81,6 +81,7 @@ export function FolderAddForm({
   const { t, lang } = useT();
   const { push } = useToast();
   const desktopApp = useDesktopApp();
+  const phone = useAndroid();
   const hostOs = useHostOs(desktopApp);
   const [name, setName] = useState("");
   const [path, setPath] = useState("");
@@ -221,7 +222,7 @@ export function FolderAddForm({
           hostMountRoot={hostMountRoot}
           onChange={setPath}
           placeholder={desktopApp ? folderExample(hostOs) : undefined}
-          hint={t(desktopApp ? "files.pathHintDesktop" : "files.pathHint")}
+          hint={t(desktopApp ? "files.pathHintDesktop" : phone ? "files.pathHintPhone" : "files.pathHint")}
         />
 
         <ToggleRow
@@ -260,7 +261,7 @@ export function FolderAddForm({
           <section data-new="files-junk" className="flex flex-col gap-2">
             <h3 className="flex items-center gap-1.5 text-sm text-stone-text">
               {t("excludes.junk.title")}
-              <InfoBubble tip={t(desktopApp ? "desk.junkHint" : "excludes.junk.hint")} />
+              <InfoBubble tip={t(desktopApp ? "desk.junkHint" : phone ? "excludes.junk.hintPhone" : "excludes.junk.hint")} />
             </h3>
             <PresetRows
               entries={junkEntries}

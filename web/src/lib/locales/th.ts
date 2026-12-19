@@ -6668,6 +6668,8 @@ const th: Partial<Translations> = {
   "android.templates.ruleLabel": "แอปที่มีคำนี้อยู่ในชื่อ",
   "android.templates.rulePicked": "หรือเลือกแอปเอง",
   "android.templates.where": "ไปที่ใด",
+  "android.templates.repoEmpty": "เว้นว่างไว้เพื่อใช้ที่เก็บของโฟลเดอร์",
+  "android.templates.repoHint": "ที่ที่ข้อมูลสำรองของแอปเหล่านี้อยู่ เว้นว่างไว้แล้วจะไปอยู่ที่เก็บเดียวกับโฟลเดอร์ของคุณ รายการนี้มีที่เก็บที่คุณตั้งไว้ในการตั้งค่า",
   "android.templates.when": "เมื่อไร",
   "android.templates.keep": "จำนวนข้อมูลสำรองที่เก็บไว้ต่อส่วน",
   "android.templates.save": "บันทึก",
@@ -6680,6 +6682,18 @@ const th: Partial<Translations> = {
   "android.tpl.everythingHint": "แอป ข้อมูล ข้อมูลที่แชร์ และสื่อ ครบทุกอย่าง",
   "android.shortcuts": "โฟลเดอร์ลัด",
   "android.shortcut.whatsapp": "สื่อ WhatsApp",
+  "backups.add.folderPhone": "โฟลเดอร์ใดก็ได้บนโทรศัพท์เครื่องนี้",
+  "backups.add.hintPhone": "แอปจะขึ้นในรายการเอง ส่วนโฟลเดอร์คุณเลือกที่นี่ เพราะ BombVault เดาไม่ได้ว่าคุณหมายถึงโฟลเดอร์ไหน",
+  "files.pathHintPhone": "โฟลเดอร์ที่จะสำรองข้อมูล ในพื้นที่เก็บข้อมูลที่ใช้ร่วมกันของโทรศัพท์เครื่องนี้",
+  "folder.pathHintPhone": "ใช้โฟลเดอร์ในพื้นที่เก็บข้อมูลที่ใช้ร่วมกันของโทรศัพท์เครื่องนี้ โดยไม่มี / หรือ .. นำหน้า เช่น DCIM/Camera",
+  "home.newBackupConfirmPhone": "เริ่มสำรองข้อมูลทุกโฟลเดอร์และแอปที่เปิดอยู่ตอนนี้เลยไหม",
+  "excludes.junk.hintPhone": "ไฟล์ที่ Android ทิ้งไว้ในโฟลเดอร์ ทุกบรรทัดที่เปิดอยู่จะถูกข้าม ไม่ว่าจะอยู่ตรงไหนในโฟลเดอร์",
+  "excludes.presetKind.phoneThumbnails": "ภาพขนาดย่อของแกลเลอรี",
+  "excludes.presetHint.phoneThumbnails": "ภาพตัวอย่างเล็ก ๆ ที่แกลเลอรีเก็บไว้ในโฟลเดอร์ .thumbnails โทรศัพท์จะสร้างใหม่ให้",
+  "excludes.presetKind.phoneTrash": "ไฟล์ที่ลบแล้วในถังขยะ",
+  "excludes.presetHint.phoneTrash": "ไฟล์ที่ Android ย้ายไปไว้ในถังขยะ เมื่อผ่านไปสักพักมันจะลบเอง",
+  "excludes.presetKind.phonePending": "ไฟล์ที่ยังไม่เสร็จ",
+  "excludes.presetHint.phonePending": "ไฟล์ดาวน์โหลดและรูปภาพที่ยังไม่เสร็จ Android จะลบให้ภายหลัง",
 };
 
 export default th;

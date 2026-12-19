@@ -3,7 +3,7 @@
 // what is picked. Backing up starts the same backups the Backups page does, and a
 // restore only opens the entry with its newest backup, which still asks before
 // it writes.
-import { useNavHost } from "../lib/usePlatform";
+import { useAndroid, useNavHost } from "../lib/usePlatform";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
@@ -40,6 +40,7 @@ export function QuickSearch({ settings, desktopApp }: { settings: Settings | nul
   const navigate = useNavigate();
   const { push } = useToast();
   const isDesktop = useIsDesktop();
+  const phone = useAndroid();
   const { confirm, confirmDialog } = useConfirm();
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
@@ -82,7 +83,7 @@ export function QuickSearch({ settings, desktopApp }: { settings: Settings | nul
       await startEntryBackup(target.item, push, t);
     } else {
       // On a phone the corner is one tap from the thumb, so it asks first.
-      if (!isDesktop && !(await confirm(t("home.newBackupConfirm"), { confirmKey: "settings.everythingTitle" }))) return;
+      if (!isDesktop && !(await confirm(t(phone ? "home.newBackupConfirmPhone" : "home.newBackupConfirm"), { confirmKey: "settings.everythingTitle" }))) return;
       await startFullBackup(push, t);
     }
   }

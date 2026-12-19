@@ -6658,6 +6658,8 @@ const ko: Partial<Translations> = {
   "android.templates.ruleLabel": "이름에 이 단어가 들어간 앱",
   "android.templates.rulePicked": "또는 앱을 직접 고르기",
   "android.templates.where": "저장 위치",
+  "android.templates.repoEmpty": "비워 두면 폴더 저장소를 씁니다",
+  "android.templates.repoHint": "이 앱들의 백업이 놓이는 곳입니다. 비워 두면 폴더와 같은 저장소에 들어갑니다. 목록에는 설정에서 만든 저장소가 들어 있습니다.",
   "android.templates.when": "시간",
   "android.templates.keep": "구성 요소별 보관할 백업 수",
   "android.templates.save": "저장",
@@ -6670,6 +6672,18 @@ const ko: Partial<Translations> = {
   "android.tpl.everythingHint": "앱, 데이터, 공유 데이터, 미디어까지 모두 담아요.",
   "android.shortcuts": "빠른 폴더",
   "android.shortcut.whatsapp": "WhatsApp 미디어",
+  "backups.add.folderPhone": "이 휴대폰의 아무 폴더",
+  "backups.add.hintPhone": "앱은 목록에 저절로 나타납니다. 폴더는 여기서 고릅니다. BombVault가 어떤 폴더인지 짐작할 수 없기 때문입니다.",
+  "files.pathHintPhone": "백업할 폴더입니다. 이 휴대폰의 공유 저장소 안에 있습니다.",
+  "folder.pathHintPhone": "이 휴대폰의 공유 저장소 안의 폴더를 쓰세요. 앞에 /나 ..는 붙이지 않습니다. 예: DCIM/Camera",
+  "home.newBackupConfirmPhone": "사용 중인 모든 폴더와 앱의 백업을 지금 시작할까요?",
+  "excludes.junk.hintPhone": "Android가 폴더에 남기는 파일입니다. 켜 둔 줄은 폴더 어디에 있든 백업에서 빠집니다.",
+  "excludes.presetKind.phoneThumbnails": "갤러리 미리보기 이미지",
+  "excludes.presetHint.phoneThumbnails": "갤러리가 .thumbnails 폴더에 보관하는 작은 미리보기입니다. 휴대폰이 다시 만듭니다.",
+  "excludes.presetKind.phoneTrash": "휴지통에 있는 삭제된 파일",
+  "excludes.presetHint.phoneTrash": "Android가 휴지통으로 옮긴 파일입니다. 얼마 뒤 스스로 지웁니다.",
+  "excludes.presetKind.phonePending": "완료되지 않은 파일",
+  "excludes.presetHint.phonePending": "끝까지 받지 못한 다운로드와 사진입니다. Android가 나중에 지웁니다.",
 };
 
 export default ko;

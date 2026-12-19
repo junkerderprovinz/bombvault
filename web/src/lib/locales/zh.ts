@@ -6658,6 +6658,8 @@ const zh: Partial<Translations> = {
   "android.templates.ruleLabel": "名称中含有此词的应用",
   "android.templates.rulePicked": "或者手动选择应用",
   "android.templates.where": "备份到哪里",
+  "android.templates.repoEmpty": "留空就用文件夹的仓库",
+  "android.templates.repoHint": "这些应用的备份放在哪里。留空的话，它们和你的文件夹放进同一个仓库。列表里是你在设置中建好的仓库。",
   "android.templates.when": "何时",
   "android.templates.keep": "每个部分保留的备份数量",
   "android.templates.save": "保存",
@@ -6670,6 +6672,18 @@ const zh: Partial<Translations> = {
   "android.tpl.everythingHint": "应用、数据、共享数据和媒体，完整备份。",
   "android.shortcuts": "快捷文件夹",
   "android.shortcut.whatsapp": "WhatsApp 媒体",
+  "backups.add.folderPhone": "这部手机上的任意文件夹",
+  "backups.add.hintPhone": "应用会自动出现在列表中。文件夹在这里选择，因为 BombVault 猜不出你指的是哪些。",
+  "files.pathHintPhone": "要备份的文件夹，位于这部手机的共享存储空间中。",
+  "folder.pathHintPhone": "使用这部手机共享存储空间中的文件夹，开头不要加 / 或 ..，例如 DCIM/Camera。",
+  "home.newBackupConfirmPhone": "现在开始备份每个已启用的文件夹和应用吗？",
+  "excludes.junk.hintPhone": "Android 留在文件夹里的文件。每一条开启的规则，无论出现在文件夹的哪个位置，都会被排除。",
+  "excludes.presetKind.phoneThumbnails": "图库缩略图",
+  "excludes.presetHint.phoneThumbnails": "图库保存在 .thumbnails 文件夹里的小预览图。手机会重新生成。",
+  "excludes.presetKind.phoneTrash": "回收站中的已删除文件",
+  "excludes.presetHint.phoneTrash": "Android 移入回收站的文件。过一段时间它会自动清除。",
+  "excludes.presetKind.phonePending": "未完成的文件",
+  "excludes.presetHint.phonePending": "没有完成的下载和照片。Android 之后会清除它们。",
 };
 
 export default zh;

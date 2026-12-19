@@ -6679,6 +6679,8 @@ const ms: Partial<Translations> = {
   "android.templates.ruleLabel": "Apl dengan perkataan ini dalam namanya",
   "android.templates.rulePicked": "Atau pilih apl sendiri",
   "android.templates.where": "Ke mana",
+  "android.templates.repoEmpty": "biarkan kosong untuk guna repositori folder",
+  "android.templates.repoHint": "Tempat sandaran aplikasi ini disimpan. Biarkan kosong dan sandaran masuk ke repositori yang sama dengan folder anda. Senarai ini mengandungi repositori yang anda sediakan dalam Tetapan.",
   "android.templates.when": "Bila",
   "android.templates.keep": "Sandaran untuk disimpan bagi setiap bahagian",
   "android.templates.save": "Simpan",
@@ -6691,6 +6693,18 @@ const ms: Partial<Translations> = {
   "android.tpl.everythingHint": "Apl, data, data dikongsi dan media, untuk gambaran penuh.",
   "android.shortcuts": "Folder pantas",
   "android.shortcut.whatsapp": "Media WhatsApp",
+  "backups.add.folderPhone": "Mana-mana folder pada telefon ini",
+  "backups.add.hintPhone": "Aplikasi muncul sendiri dalam senarai. Folder dipilih di sini, kerana BombVault tidak dapat meneka folder mana yang anda maksudkan.",
+  "files.pathHintPhone": "Folder yang disandarkan, dalam storan kongsi telefon ini.",
+  "folder.pathHintPhone": "Gunakan folder dalam storan kongsi telefon ini, tanpa / atau .. di permulaan, contohnya DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Mulakan sandaran semua folder dan aplikasi yang diaktifkan sekarang?",
+  "excludes.junk.hintPhone": "Fail yang ditinggalkan Android dalam folder. Setiap baris yang dihidupkan tidak disertakan di mana sahaja ia muncul dalam folder.",
+  "excludes.presetKind.phoneThumbnails": "Imej kecil galeri",
+  "excludes.presetHint.phoneThumbnails": "Pratonton kecil yang disimpan galeri dalam folder .thumbnails. Telefon membuatnya semula.",
+  "excludes.presetKind.phoneTrash": "Fail terpadam dalam tong sampah",
+  "excludes.presetHint.phoneTrash": "Fail yang dialihkan Android ke tong sampah. Android mengeluarkannya sendiri selepas beberapa lama.",
+  "excludes.presetKind.phonePending": "Fail yang belum siap",
+  "excludes.presetHint.phonePending": "Muat turun dan foto yang tidak siap. Android mengeluarkannya kemudian.",
 };
 
 export default ms;

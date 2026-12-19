@@ -6666,6 +6666,8 @@ const es: Partial<Translations> = {
   "android.templates.ruleLabel": "Apps con esta palabra en el nombre",
   "android.templates.rulePicked": "O elige apps a mano",
   "android.templates.where": "Adónde",
+  "android.templates.repoEmpty": "déjalo vacío para usar el repositorio de las carpetas",
+  "android.templates.repoHint": "Dónde se guardan las copias de estas apps. Si lo dejas vacío van al mismo repositorio que tus carpetas. La lista contiene los repositorios que configuraste en Ajustes.",
   "android.templates.when": "Cuándo",
   "android.templates.keep": "Copias que se conservan por parte",
   "android.templates.save": "Guardar",
@@ -6678,6 +6680,18 @@ const es: Partial<Translations> = {
   "android.tpl.everythingHint": "Apps, datos, datos compartidos y multimedia, para tenerlo todo.",
   "android.shortcuts": "Carpetas rápidas",
   "android.shortcut.whatsapp": "Multimedia de WhatsApp",
+  "backups.add.folderPhone": "Cualquier carpeta de este teléfono",
+  "backups.add.hintPhone": "Las aplicaciones aparecen solas en la lista. Las carpetas las eliges aquí, porque BombVault no puede adivinar cuáles quieres.",
+  "files.pathHintPhone": "La carpeta de la que hacer copia, en el almacenamiento compartido de este teléfono.",
+  "folder.pathHintPhone": "Usa una carpeta del almacenamiento compartido de este teléfono, sin / ni .. al principio, como DCIM/Camera.",
+  "home.newBackupConfirmPhone": "¿Iniciar ahora una copia de cada carpeta y aplicación activada?",
+  "excludes.junk.hintPhone": "Archivos que Android deja en las carpetas. Cada línea activada se queda fuera allí donde aparezca en la carpeta.",
+  "excludes.presetKind.phoneThumbnails": "Miniaturas de la galería",
+  "excludes.presetHint.phoneThumbnails": "Las vistas previas pequeñas que la galería guarda en una carpeta .thumbnails. El teléfono las vuelve a crear.",
+  "excludes.presetKind.phoneTrash": "Archivos borrados en la papelera",
+  "excludes.presetHint.phoneTrash": "Archivos que Android movió a la papelera. Pasado un tiempo los elimina él mismo.",
+  "excludes.presetKind.phonePending": "Archivos sin terminar",
+  "excludes.presetHint.phonePending": "Descargas y fotos que no se terminaron. Android las elimina más tarde.",
 };
 
 export default es;

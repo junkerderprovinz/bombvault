@@ -6669,6 +6669,8 @@ const ar: Partial<Translations> = {
   "android.templates.ruleLabel": "تطبيقات يحتوي اسمها على هذه الكلمة",
   "android.templates.rulePicked": "أو اختر التطبيقات يدوياً",
   "android.templates.where": "إلى أين",
+  "android.templates.repoEmpty": "اتركه فارغًا لاستخدام مستودع المجلدات",
+  "android.templates.repoHint": "أين توجد نسخ هذه التطبيقات. إذا تُرك فارغًا تذهب إلى المستودع نفسه الذي تذهب إليه مجلداتك. في القائمة المستودعات المُنشأة في الإعدادات.",
   "android.templates.when": "متى",
   "android.templates.keep": "عدد النسخ المحفوظة لكل جزء",
   "android.templates.save": "حفظ",
@@ -6681,6 +6683,18 @@ const ar: Partial<Translations> = {
   "android.tpl.everythingHint": "التطبيقات والبيانات والبيانات المشتركة والوسائط، للصورة الكاملة.",
   "android.shortcuts": "مجلدات سريعة",
   "android.shortcut.whatsapp": "وسائط WhatsApp",
+  "backups.add.folderPhone": "أي مجلد على هذا الهاتف",
+  "backups.add.hintPhone": "تظهر التطبيقات في القائمة من تلقاء نفسها. تختار المجلدات هنا لأن BombVault لا يستطيع تخمين المجلدات التي تقصدها.",
+  "files.pathHintPhone": "المجلد المراد نسخه احتياطيًا، في وحدة التخزين المشتركة لهذا الهاتف.",
+  "folder.pathHintPhone": "استخدم مجلدًا في وحدة التخزين المشتركة لهذا الهاتف، دون / أو .. في البداية، مثل DCIM/Camera.",
+  "home.newBackupConfirmPhone": "هل تريد بدء نسخ احتياطي لكل مجلد وتطبيق مفعّل الآن؟",
+  "excludes.junk.hintPhone": "ملفات يتركها Android في المجلدات. كل سطر مفعّل يبقى خارج النسخة أينما ظهر في المجلد.",
+  "excludes.presetKind.phoneThumbnails": "الصور المصغرة للمعرض",
+  "excludes.presetHint.phoneThumbnails": "المعاينات الصغيرة التي يحفظها المعرض في مجلد .thumbnails. ينشئها الهاتف من جديد.",
+  "excludes.presetKind.phoneTrash": "الملفات المحذوفة في سلة المهملات",
+  "excludes.presetHint.phoneTrash": "ملفات نقلها Android إلى سلة المهملات. يزيلها من تلقاء نفسه بعد فترة.",
+  "excludes.presetKind.phonePending": "ملفات غير مكتملة",
+  "excludes.presetHint.phonePending": "تنزيلات وصور لم تكتمل. يزيلها Android لاحقًا.",
 };
 
 export default ar;

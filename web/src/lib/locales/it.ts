@@ -6667,6 +6667,8 @@ const it: Partial<Translations> = {
   "android.templates.ruleLabel": "App con questa parola nel nome",
   "android.templates.rulePicked": "Oppure scegli le app a mano",
   "android.templates.where": "Dove",
+  "android.templates.repoEmpty": "lascia vuoto per usare il repository delle cartelle",
+  "android.templates.repoHint": "Dove finiscono i backup di queste app. Se lo lasci vuoto vanno nello stesso repository delle tue cartelle. L'elenco contiene i repository che hai configurato nelle Impostazioni.",
   "android.templates.when": "Quando",
   "android.templates.keep": "Backup da conservare per parte",
   "android.templates.save": "Salva",
@@ -6679,6 +6681,18 @@ const it: Partial<Translations> = {
   "android.tpl.everythingHint": "App, dati, dati condivisi e media, per avere il quadro completo.",
   "android.shortcuts": "Cartelle rapide",
   "android.shortcut.whatsapp": "Media di WhatsApp",
+  "backups.add.folderPhone": "Qualsiasi cartella di questo telefono",
+  "backups.add.hintPhone": "Le app compaiono da sole nell'elenco. Le cartelle le scegli qui, perché BombVault non può indovinare quali intendi.",
+  "files.pathHintPhone": "La cartella di cui fare il backup, nella memoria condivisa di questo telefono.",
+  "folder.pathHintPhone": "Usa una cartella della memoria condivisa di questo telefono, senza / o .. all'inizio, come DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Avviare ora un backup di ogni cartella e app attivata?",
+  "excludes.junk.hintPhone": "File che Android lascia nelle cartelle. Ogni riga attiva resta fuori ovunque compaia nella cartella.",
+  "excludes.presetKind.phoneThumbnails": "Miniature della galleria",
+  "excludes.presetHint.phoneThumbnails": "Le piccole anteprime che la galleria tiene in una cartella .thumbnails. Il telefono le ricrea.",
+  "excludes.presetKind.phoneTrash": "File eliminati nel cestino",
+  "excludes.presetHint.phoneTrash": "File che Android ha spostato nel cestino. Dopo un po' li rimuove da solo.",
+  "excludes.presetKind.phonePending": "File incompleti",
+  "excludes.presetHint.phonePending": "Download e foto che non sono stati completati. Android li rimuove più tardi.",
 };
 
 export default it;

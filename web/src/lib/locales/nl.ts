@@ -6668,6 +6668,8 @@ const nl: Partial<Translations> = {
   "android.templates.ruleLabel": "Apps met dit woord in hun naam",
   "android.templates.rulePicked": "Of kies apps zelf",
   "android.templates.where": "Waarheen",
+  "android.templates.repoEmpty": "laat leeg om de repository van de mappen te gebruiken",
+  "android.templates.repoHint": "Waar de back-ups van deze apps staan. Laat het leeg en ze gaan naar dezelfde repository als je mappen. In de lijst staan de repositories die je in Instellingen hebt aangemaakt.",
   "android.templates.when": "Wanneer",
   "android.templates.keep": "Back-ups om te bewaren per onderdeel",
   "android.templates.save": "Opslaan",
@@ -6680,6 +6682,18 @@ const nl: Partial<Translations> = {
   "android.tpl.everythingHint": "Apps, gegevens, gedeelde gegevens en media, het hele plaatje.",
   "android.shortcuts": "Snelle mappen",
   "android.shortcut.whatsapp": "WhatsApp-media",
+  "backups.add.folderPhone": "Elke map op deze telefoon",
+  "backups.add.hintPhone": "Apps verschijnen vanzelf in de lijst. Mappen kies je hier, omdat BombVault niet kan raden welke je bedoelt.",
+  "files.pathHintPhone": "De map om een back-up van te maken, in de gedeelde opslag van deze telefoon.",
+  "folder.pathHintPhone": "Gebruik een map in de gedeelde opslag van deze telefoon, zonder / of .. aan het begin, bijvoorbeeld DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Nu een back-up starten van elke ingeschakelde map en app?",
+  "excludes.junk.hintPhone": "Bestanden die Android in mappen achterlaat. Elke regel die aanstaat blijft buiten de back-up, waar hij ook in de map opduikt.",
+  "excludes.presetKind.phoneThumbnails": "Miniaturen van de galerij",
+  "excludes.presetHint.phoneThumbnails": "De kleine voorbeelden die de galerij bewaart in een map .thumbnails. De telefoon maakt ze opnieuw.",
+  "excludes.presetKind.phoneTrash": "Verwijderde bestanden in de prullenbak",
+  "excludes.presetHint.phoneTrash": "Bestanden die Android naar de prullenbak heeft verplaatst. Na een tijd verwijdert hij ze zelf.",
+  "excludes.presetKind.phonePending": "Onvoltooide bestanden",
+  "excludes.presetHint.phonePending": "Downloads en foto's die niet af zijn. Android verwijdert ze later.",
 };
 
 export default nl;

@@ -6679,6 +6679,8 @@ const ca: Partial<Translations> = {
   "android.templates.ruleLabel": "Aplicacions amb aquesta paraula al nom",
   "android.templates.rulePicked": "O tria aplicacions a mà",
   "android.templates.where": "On",
+  "android.templates.repoEmpty": "deixa-ho buit per usar el repositori de les carpetes",
+  "android.templates.repoHint": "On es desen les còpies d'aquestes apps. Si ho deixes buit van al mateix repositori que les teves carpetes. A la llista hi ha els repositoris que has configurat a Configuració.",
   "android.templates.when": "Quan",
   "android.templates.keep": "Còpies a conservar per part",
   "android.templates.save": "Desa",
@@ -6691,6 +6693,18 @@ const ca: Partial<Translations> = {
   "android.tpl.everythingHint": "Aplicacions, dades, dades compartides i multimèdia, per tenir-ho tot.",
   "android.shortcuts": "Carpetes ràpides",
   "android.shortcut.whatsapp": "Multimèdia de WhatsApp",
+  "backups.add.folderPhone": "Qualsevol carpeta d'aquest telèfon",
+  "backups.add.hintPhone": "Les aplicacions apareixen soles a la llista. Les carpetes les tries aquí, perquè BombVault no pot endevinar quines vols.",
+  "files.pathHintPhone": "La carpeta de la qual fer la còpia, dins de l'emmagatzematge compartit d'aquest telèfon.",
+  "folder.pathHintPhone": "Usa una carpeta de l'emmagatzematge compartit d'aquest telèfon, sense / ni .. al principi, com DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Vols començar ara una còpia de cada carpeta i aplicació activada?",
+  "excludes.junk.hintPhone": "Fitxers que Android deixa a les carpetes. Cada línia activada queda fora allà on aparegui a la carpeta.",
+  "excludes.presetKind.phoneThumbnails": "Miniatures de la galeria",
+  "excludes.presetHint.phoneThumbnails": "Les previsualitzacions petites que la galeria desa en una carpeta .thumbnails. El telèfon les torna a crear.",
+  "excludes.presetKind.phoneTrash": "Fitxers suprimits a la paperera",
+  "excludes.presetHint.phoneTrash": "Fitxers que Android ha mogut a la paperera. Després d'un temps els elimina ell mateix.",
+  "excludes.presetKind.phonePending": "Fitxers inacabats",
+  "excludes.presetHint.phonePending": "Baixades i fotos que no s'han acabat. Android les elimina més tard.",
 };
 
 export default ca;

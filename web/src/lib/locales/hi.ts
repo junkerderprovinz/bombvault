@@ -6679,6 +6679,8 @@ const hi: Partial<Translations> = {
   "android.templates.ruleLabel": "नाम में यह शब्द वाले ऐप्स",
   "android.templates.rulePicked": "या ऐप्स खुद चुनें",
   "android.templates.where": "कहाँ",
+  "android.templates.repoEmpty": "फ़ोल्डर की रिपॉज़िटरी इस्तेमाल करने के लिए खाली छोड़ें",
+  "android.templates.repoHint": "इन ऐप्स के बैकअप कहाँ संग्रहीत होते हैं। इसे खाली छोड़ें तो वे उसी रिपॉज़िटरी में जाते हैं जिसमें आपके फ़ोल्डर जाते हैं। सूची में वे रिपॉज़िटरी हैं जो आपने सेटिंग्स में सेट की हैं।",
   "android.templates.when": "कब",
   "android.templates.keep": "हर हिस्से के लिए रखे जाने वाले बैकअप",
   "android.templates.save": "सहेजें",
@@ -6691,6 +6693,18 @@ const hi: Partial<Translations> = {
   "android.tpl.everythingHint": "ऐप्स, डेटा, साझा डेटा और मीडिया, पूरी तस्वीर के लिए।",
   "android.shortcuts": "क्विक फ़ोल्डर",
   "android.shortcut.whatsapp": "WhatsApp मीडिया",
+  "backups.add.folderPhone": "इस फ़ोन का कोई भी फ़ोल्डर",
+  "backups.add.hintPhone": "ऐप्स सूची में अपने आप दिखते हैं। फ़ोल्डर यहाँ चुनने होते हैं, क्योंकि BombVault अंदाज़ा नहीं लगा सकता कि आपका मतलब कौन-से फ़ोल्डर से है।",
+  "files.pathHintPhone": "बैकअप के लिए फ़ोल्डर, इस फ़ोन के साझा स्टोरेज में।",
+  "folder.pathHintPhone": "इस फ़ोन के साझा स्टोरेज का कोई फ़ोल्डर लें, शुरू में / या .. के बिना, जैसे DCIM/Camera।",
+  "home.newBackupConfirmPhone": "क्या अभी हर चालू फ़ोल्डर और ऐप का बैकअप शुरू करें?",
+  "excludes.junk.hintPhone": "वे फ़ाइलें जो Android फ़ोल्डरों में छोड़ देता है। चालू हर पंक्ति फ़ोल्डर में जहाँ भी दिखे, बाहर रहती है।",
+  "excludes.presetKind.phoneThumbnails": "गैलरी के थंबनेल",
+  "excludes.presetHint.phoneThumbnails": "छोटे पूर्वावलोकन जिन्हें गैलरी .thumbnails फ़ोल्डर में रखती है। फ़ोन उन्हें फिर बना लेता है।",
+  "excludes.presetKind.phoneTrash": "ट्रैश में हटाई गई फ़ाइलें",
+  "excludes.presetHint.phoneTrash": "वे फ़ाइलें जिन्हें Android ने ट्रैश में डाल दिया। कुछ समय बाद वह उन्हें खुद हटा देता है।",
+  "excludes.presetKind.phonePending": "अधूरी फ़ाइलें",
+  "excludes.presetHint.phonePending": "डाउनलोड और फ़ोटो जो पूरे नहीं हुए। Android उन्हें बाद में हटा देता है।",
 };
 
 export default hi;

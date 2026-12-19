@@ -6658,6 +6658,8 @@ const ja: Partial<Translations> = {
   "android.templates.ruleLabel": "名前にこの言葉を含むアプリ",
   "android.templates.rulePicked": "または手動でアプリを選ぶ",
   "android.templates.where": "保存先",
+  "android.templates.repoEmpty": "空のままならフォルダーのリポジトリを使います",
+  "android.templates.repoHint": "これらのアプリのバックアップが置かれる場所です。空のままなら、フォルダーと同じリポジトリに入ります。一覧には設定で作ったリポジトリが並びます。",
   "android.templates.when": "いつ",
   "android.templates.keep": "パーツごとに残すバックアップ数",
   "android.templates.save": "保存",
@@ -6670,6 +6672,18 @@ const ja: Partial<Translations> = {
   "android.tpl.everythingHint": "アプリ、データ、共有データ、メディアまで、丸ごと。",
   "android.shortcuts": "クイックフォルダー",
   "android.shortcut.whatsapp": "WhatsAppのメディア",
+  "backups.add.folderPhone": "このスマートフォン上の任意のフォルダ",
+  "backups.add.hintPhone": "アプリは一覧に自動で表示されます。フォルダはここで選びます。BombVault にはどのフォルダか推測できないためです。",
+  "files.pathHintPhone": "バックアップするフォルダ。このスマートフォンの共有ストレージ内にあります。",
+  "folder.pathHintPhone": "このスマートフォンの共有ストレージ内のフォルダを指定します。先頭に / や .. は付けません。例: DCIM/Camera",
+  "home.newBackupConfirmPhone": "有効なフォルダとアプリすべてのバックアップを今すぐ開始しますか？",
+  "excludes.junk.hintPhone": "Android がフォルダに残すファイルです。オンの行は、フォルダ内のどこにあっても対象外になります。",
+  "excludes.presetKind.phoneThumbnails": "ギャラリーのサムネイル",
+  "excludes.presetHint.phoneThumbnails": "ギャラリーが .thumbnails フォルダに保存する小さなプレビューです。スマートフォンが再作成します。",
+  "excludes.presetKind.phoneTrash": "ごみ箱に入った削除済みファイル",
+  "excludes.presetHint.phoneTrash": "Android がごみ箱に移したファイルです。しばらくすると自動で削除されます。",
+  "excludes.presetKind.phonePending": "未完了のファイル",
+  "excludes.presetHint.phonePending": "完了しなかったダウンロードや写真です。Android があとで削除します。",
 };
 
 export default ja;

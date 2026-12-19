@@ -76,7 +76,12 @@ export function TemplateEditor({ template, onSave, onCancel }: Props) {
         <PartPicker value={draft.parts} onChange={(parts) => setDraft({ ...draft, parts })} />
       </Card>
       <Card title={t("android.templates.where")} hueIndex={5}>
-        <RepoPicker value={draft.repo ?? ""} onChange={(repo) => setDraft({ ...draft, repo })} />
+        <RepoPicker
+          value={draft.repo ?? ""}
+          onChange={(repo) => setDraft({ ...draft, repo })}
+          emptyLabel={t("android.templates.repoEmpty")}
+          hint={t("android.templates.repoHint")}
+        />
       </Card>
       <Card title={t("android.templates.when")} hueIndex={6}>
         <div className="flex flex-col gap-4">

@@ -6666,6 +6666,8 @@ const pl: Partial<Translations> = {
   "android.templates.ruleLabel": "Aplikacje z tym słowem w nazwie",
   "android.templates.rulePicked": "Albo wybierz aplikacje ręcznie",
   "android.templates.where": "Dokąd",
+  "android.templates.repoEmpty": "zostaw puste, aby użyć repozytorium folderów",
+  "android.templates.repoHint": "Gdzie leżą kopie tych aplikacji. Zostaw puste, a trafią do tego samego repozytorium co twoje foldery. Na liście są repozytoria, które utworzyłeś w sekcji Ustawienia.",
   "android.templates.when": "Kiedy",
   "android.templates.keep": "Ile kopii zachować dla każdej części",
   "android.templates.save": "Zapisz",
@@ -6678,6 +6680,18 @@ const pl: Partial<Translations> = {
   "android.tpl.everythingHint": "Aplikacje, dane, dane współdzielone i multimedia, pełny obraz.",
   "android.shortcuts": "Szybkie foldery",
   "android.shortcut.whatsapp": "Multimedia WhatsApp",
+  "backups.add.folderPhone": "Dowolny folder na tym telefonie",
+  "backups.add.hintPhone": "Aplikacje pojawiają się na liście same. Foldery wybierasz tutaj, bo BombVault nie może zgadnąć, które masz na myśli.",
+  "files.pathHintPhone": "Folder do skopiowania, we wspólnej pamięci tego telefonu.",
+  "folder.pathHintPhone": "Użyj folderu we wspólnej pamięci tego telefonu, bez / lub .. na początku, na przykład DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Uruchomić teraz kopię zapasową każdego włączonego folderu i każdej aplikacji?",
+  "excludes.junk.hintPhone": "Pliki, które Android zostawia w folderach. Każdy włączony wiersz zostaje poza kopią, gdziekolwiek pojawi się w folderze.",
+  "excludes.presetKind.phoneThumbnails": "Miniatury w galerii",
+  "excludes.presetHint.phoneThumbnails": "Małe podglądy, które galeria trzyma w folderze .thumbnails. Telefon tworzy je od nowa.",
+  "excludes.presetKind.phoneTrash": "Usunięte pliki w koszu",
+  "excludes.presetHint.phoneTrash": "Pliki, które Android przeniósł do kosza. Po pewnym czasie sam je usuwa.",
+  "excludes.presetKind.phonePending": "Niedokończone pliki",
+  "excludes.presetHint.phonePending": "Pobrania i zdjęcia, które nie zostały ukończone. Android usuwa je później.",
 };
 
 export default pl;
