@@ -21,11 +21,12 @@ vi.mock("../../lib/api", async (importOriginal) => ({
   listRepos: () => Promise.resolve({ ok: true, repos: [] }),
 }));
 
+const platform = vi.hoisted(() => ({ kind: "android" }));
 vi.mock("../../lib/usePlatform", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../lib/usePlatform")>()),
-  usePlatform: () => "android",
-  useAndroid: () => true,
-  useDesktopApp: () => false,
+  usePlatform: () => platform.kind,
+  useAndroid: () => platform.kind === "android",
+  useDesktopApp: () => platform.kind === "desktop",
 }));
 
 const { AddWindow } = await import("./AddWindow");
@@ -52,6 +53,7 @@ const JUNK = {
 };
 
 beforeEach(() => {
+  platform.kind = "android";
   fake.reset();
   vi.clearAllMocks();
   localStorage.setItem("bv-lang", "en");
@@ -86,5 +88,26 @@ describe("the add window on a phone", () => {
     expect(screen.getByText(".thumbnails")).toBeTruthy();
     expect(screen.getByText(".pending-*")).toBeTruthy();
     expect(screen.queryByText("@eaDir")).toBeNull();
+  });
+});
+
+describe("the user shares folder", () => {
+  it("is not read on a phone, which has no such folder", async () => {
+    await open();
+    expect(calls.browse).not.toHaveBeenCalled();
+  });
+
+  it("is not read in the desktop app", async () => {
+    platform.kind = "desktop";
+    vi.stubGlobal("EventSource", class { close() {} });
+    await open();
+    expect(calls.browse).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("is read where shares exist", async () => {
+    platform.kind = "unraid";
+    await open();
+    expect(calls.browse).toHaveBeenCalledWith("user");
   });
 });

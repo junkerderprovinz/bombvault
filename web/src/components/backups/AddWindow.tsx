@@ -92,16 +92,18 @@ export function AddWindow({
   // None of these holds the window up: a failed read leaves its line or its
   // list out.
   useEffect(() => {
-    browse(SHARES)
-      .then((res) => setShares(res.ok ? (res.dirs ?? []) : []))
-      .catch(() => undefined);
+    if (!phone && !desktopApp) {
+      browse(SHARES)
+        .then((res) => setShares(res.ok ? (res.dirs ?? []) : []))
+        .catch(() => undefined);
+    }
     listFileSets()
       .then((res) => setTaken(new Set((res.fileSets ?? []).map((set) => set.path))))
       .catch(() => undefined);
     getFileSetPreset()
       .then((res) => setPreset(res.ok ? res : null))
       .catch(() => undefined);
-  }, []);
+  }, [phone, desktopApp]);
 
   const zfsOn = !!enabled.zfs;
   useEffect(() => {
