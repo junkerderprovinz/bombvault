@@ -28,6 +28,7 @@ var pairedRoutes = map[string]bool{
 	"GET /api/release-notes":          true,
 	"GET /api/release-notes/versions": true,
 	"GET /api/versions":               true,
+	"GET /api/system/about":           true,
 	"POST /api/update-check":          true,
 
 	// The overview.
@@ -201,6 +202,7 @@ var pairedRoutes = map[string]bool{
 	"GET /api/group":                    true,
 	"GET /api/group/roles":              true,
 	"GET /api/group/members/{id}/repos": true,
+	"GET /api/group/members/{id}/about": true,
 	"GET /api/fleet/peers":              true,
 	"POST /api/fleet/peers/{id}/poll":   true,
 	"GET /api/offsite/group-receivers":  true,

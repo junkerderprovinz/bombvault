@@ -277,6 +277,8 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/group/members/{id}/approve", h.handleApproveMember)
 	mux.HandleFunc("POST /api/group/members/{id}/refuse", h.handleRefuseMember)
 	mux.HandleFunc("GET /api/group/members/{id}/repos", h.handleMemberRepos)
+	mux.HandleFunc("GET /api/group/members/{id}/about", h.handleMemberAbout)
+	mux.HandleFunc("GET /api/system/about", h.handleAbout)
 	h.registerRoleRoutes(mux)
 	h.registerFortressMembership(mux)
 

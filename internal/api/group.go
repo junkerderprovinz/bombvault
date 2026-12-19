@@ -450,6 +450,7 @@ func peerRoutes() []peerRoute {
 		{"POST /api/group/peer/deposit/release", (*Service).handlePeerDepositRelease},
 		{"GET /api/group/peer/activity", (*Service).handlePeerActivity},
 		{"GET /api/group/peer/display-prefs", (*Service).handlePeerDisplayPrefs},
+		{"GET /api/group/peer/about", (*Service).handlePeerAbout},
 		{"POST /api/group/peer/session", (*Service).handlePeerSession},
 		{"POST /api/group/peer/page", (*Service).handlePeerPage},
 		{"POST " + windowPeerPath, (*Service).handlePeerWindow},
