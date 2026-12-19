@@ -804,7 +804,9 @@ describe("a key list", () => {
     await waitFor(() => expect(screen.getByDisplayValue("bvmcp_rotated9999")).toBeTruthy());
 
     fireEvent.click(within(await openDetails("office laptop")).getByRole("button", { name: en["mcp.revoke"] }));
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: en["mcp.revoke"] }));
+    const asked = armInDialog(en["mcp.revoke"], en["confirmButton.remove"]);
+    expect(revokeMcpKey).not.toHaveBeenCalled();
+    fireEvent.click(asked);
     await waitFor(() => expect(revokeMcpKey).toHaveBeenCalledWith("k1"));
     await waitFor(() =>
       expect(screen.getByText(countText(en["mcp.revokedList"], "en", 1).replace("{n}", "1"))).toBeTruthy()
@@ -835,7 +837,9 @@ describe("a key list", () => {
     expect(within(free).queryByLabelText(en["mcp.inUseTip"])).toBeNull();
 
     fireEvent.click(within(free).getByRole("button", { name: en["common.delete"] }));
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: en["common.delete"] }));
+    const asked = armInDialog(en["common.delete"], en["confirmButton.delete"]);
+    expect(purgeMcpKey).not.toHaveBeenCalled();
+    fireEvent.click(asked);
     await waitFor(() => expect(purgeMcpKey).toHaveBeenCalledWith("r2"));
   });
 
@@ -1113,7 +1117,7 @@ describe("a refusal from the server", () => {
     revokeMcpKey.mockResolvedValue({ ok: false, code: "mcp-key-not-found", error: "gone" });
 
     fireEvent.click(within(await openDetails("office laptop")).getByRole("button", { name: en["mcp.revoke"] }));
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: en["mcp.revoke"] }));
+    fireEvent.click(armInDialog(en["mcp.revoke"], en["confirmButton.remove"]));
 
     await waitFor(() => expect(pushed.map((p) => p.message)).toContain(en["mcp.notFound"]));
     expect(listMcpKeys.mock.calls.length).toBeGreaterThan(1);
@@ -1255,6 +1259,13 @@ describe("the MCP card at phone width", () => {
   });
 });
 
+/** Presses a dialog's confirm button once to arm it and returns the armed button. */
+function armInDialog(label: string, question: string) {
+  const dialog = () => within(screen.getByRole("dialog"));
+  fireEvent.click(dialog().getByRole("button", { name: label }));
+  return dialog().getByRole("button", { name: question });
+}
+
 describe("a confirmation on a phone", () => {
   // The sheet's confirm button stays live while the call runs, so a double tap
   // reaches the card twice.
@@ -1269,8 +1280,10 @@ describe("a confirmation on a phone", () => {
     revokeMcpKey.mockResolvedValue({ ok: true });
     purgeMcpKey.mockResolvedValue({ ok: true });
 
-    const doubleTap = async (action: string) => {
-      const confirm = within(screen.getByRole("dialog")).getByRole("button", { name: action });
+    const doubleTap = async (action: string, question?: string) => {
+      const confirm = question
+        ? armInDialog(action, question)
+        : within(screen.getByRole("dialog")).getByRole("button", { name: action });
       fireEvent.click(confirm);
       fireEvent.click(confirm);
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -1281,11 +1294,11 @@ describe("a confirmation on a phone", () => {
     expect(rotateMcpKey).toHaveBeenCalledTimes(1);
 
     fireEvent.click(within(await openDetails("office laptop")).getByRole("button", { name: en["mcp.revoke"] }));
-    await doubleTap(en["mcp.revoke"]);
+    await doubleTap(en["mcp.revoke"], en["confirmButton.remove"]);
     expect(revokeMcpKey).toHaveBeenCalledTimes(1);
 
     fireEvent.click(within(rowOf("old desktop")).getByRole("button", { name: en["common.delete"] }));
-    await doubleTap(en["common.delete"]);
+    await doubleTap(en["common.delete"], en["confirmButton.delete"]);
     expect(purgeMcpKey).toHaveBeenCalledTimes(1);
   });
 });

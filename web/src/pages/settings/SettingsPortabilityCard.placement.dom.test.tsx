@@ -100,6 +100,7 @@ describe("the import preview and placement", () => {
     expect(block.textContent).not.toContain("project folders");
     fireEvent.click(within(block).getByRole("switch", { name: "Leave these out here too" }));
     fireEvent.click(screen.getByRole("button", { name: "Replace settings" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really overwrite?" }));
     await waitFor(() =>
       expect(fake.callsTo("excludeFromTarget")).toEqual([
         [{ domain: "vms", targetId: "t-new", identities: ["vm:win11"], default: false }],
@@ -114,6 +115,7 @@ describe("the import preview and placement", () => {
     file.summary = summary({ newTargets: [hetzner], placementDefaults: null });
     const applyImport = await pickFile();
     fireEvent.click(screen.getByRole("button", { name: "Replace settings" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really overwrite?" }));
     await waitFor(() => expect(applyImport).toHaveBeenCalledTimes(1));
     expect(fake.callsTo("excludeFromTarget")).toEqual([]);
   });

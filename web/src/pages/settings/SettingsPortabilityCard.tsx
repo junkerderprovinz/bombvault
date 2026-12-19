@@ -363,6 +363,7 @@ export function SettingsPortabilityCard({
           confirmLabelKey={opening ? "settingsIO.importButton" : "settingsIO.confirmButton"}
           cancelLabel={t("settingsIO.cancel")}
           confirmDisabled={applying || (picked.locked && !preview && importPassword === "")}
+          confirmAsk={opening ? undefined : { verb: "overwrite" }}
           extra={
             <div className="flex flex-col gap-3">
               {picked.locked && !preview && (

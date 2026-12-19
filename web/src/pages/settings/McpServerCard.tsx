@@ -844,6 +844,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
           message={t("mcp.revokeConfirm").replace("{name}", pending.item.label)}
           confirmLabel={t("mcp.revoke")}
           confirmLabelKey="mcp.revoke"
+          confirmAsk={{ verb: "remove" }}
           cancelLabel={t("common.cancel")}
           onConfirm={() =>
             void act(`revoke:${pending.item.id}`, () => revokeMcpKey(pending.item.id), t("mcp.revoked"))
@@ -858,6 +859,7 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
           message={t("mcp.purgeConfirm").replace("{name}", pending.item.label)}
           confirmLabel={t("common.delete")}
           confirmLabelKey="common.delete"
+          confirmAsk={{ verb: "delete" }}
           cancelLabel={t("common.cancel")}
           onConfirm={() =>
             void act(`purge:${pending.item.id}`, () => purgeMcpKey(pending.item.id), t("mcp.purged"))

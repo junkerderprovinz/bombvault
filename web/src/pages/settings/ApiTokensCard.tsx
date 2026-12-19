@@ -522,6 +522,7 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
           message={t("mcp.revokeConfirm").replace("{name}", pending.item.label)}
           confirmLabel={t("mcp.revoke")}
           confirmLabelKey="mcp.revoke"
+          confirmAsk={{ verb: "remove" }}
           cancelLabel={t("common.cancel")}
           onConfirm={() =>
             void act(`revoke:${pending.item.id}`, () => revokeApiToken(pending.item.id), t("api.revoked"))
@@ -536,6 +537,7 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
           message={t("mcp.purgeConfirm").replace("{name}", pending.item.label)}
           confirmLabel={t("common.delete")}
           confirmLabelKey="common.delete"
+          confirmAsk={{ verb: "delete" }}
           cancelLabel={t("common.cancel")}
           onConfirm={() => void act(`purge:${pending.item.id}`, () => purgeApiToken(pending.item.id), t("api.purged"))}
           onCancel={() => setPending(null)}

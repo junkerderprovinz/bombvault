@@ -11,6 +11,8 @@ import type { ApiTokensResponse, McpKeyView } from "../../lib/api";
 const listApiTokens = vi.fn();
 const createApiToken = vi.fn();
 const getApiTokenActivity = vi.fn();
+const revokeApiToken = vi.fn();
+const purgeApiToken = vi.fn();
 
 vi.mock("../../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../lib/api")>();
@@ -19,6 +21,8 @@ vi.mock("../../lib/api", async (importOriginal) => {
     listApiTokens: () => listApiTokens(),
     createApiToken: (...a: unknown[]) => createApiToken(...a),
     getApiTokenActivity: (...a: unknown[]) => getApiTokenActivity(...a),
+    revokeApiToken: (...a: unknown[]) => revokeApiToken(...a),
+    purgeApiToken: (...a: unknown[]) => purgeApiToken(...a),
   };
 });
 
@@ -75,6 +79,8 @@ async function renderCard(answer: ApiTokensResponse) {
 beforeEach(() => {
   createApiToken.mockReset();
   getApiTokenActivity.mockReset();
+  revokeApiToken.mockReset();
+  purgeApiToken.mockReset();
 });
 
 afterEach(cleanup);
@@ -159,5 +165,29 @@ describe("ApiTokensCard", () => {
     await renderCard(payload({ revoked: [token({ id: "t2", label: "Old script", revokedAt: 1_700_000_200 })] }));
     expect(await screen.findByText("Old script")).toBeTruthy();
     expect(document.querySelector("[aria-expanded]")).toBeNull();
+  });
+
+  it("revokes a token only on the second press", async () => {
+    await renderCard(payload({ tokens: [token()] }));
+    revokeApiToken.mockResolvedValue({ ok: true });
+    fireEvent.click(await screen.findByRole("button", { name: en["mcp.revoke"] }));
+    const dialog = () => within(screen.getByRole("dialog"));
+    fireEvent.click(dialog().getByRole("button", { name: en["mcp.revoke"] }));
+    expect(revokeApiToken).not.toHaveBeenCalled();
+    fireEvent.click(dialog().getByRole("button", { name: en["confirmButton.remove"] }));
+    await waitFor(() => expect(revokeApiToken).toHaveBeenCalledTimes(1));
+    expect(revokeApiToken).toHaveBeenCalledWith("t1");
+  });
+
+  it("deletes a revoked token only on the second press", async () => {
+    await renderCard(payload({ revoked: [token({ id: "t2", label: "Old script", revokedAt: 1_700_000_200 })] }));
+    purgeApiToken.mockResolvedValue({ ok: true });
+    fireEvent.click(await screen.findByRole("button", { name: en["common.delete"] }));
+    const dialog = () => within(screen.getByRole("dialog"));
+    fireEvent.click(dialog().getByRole("button", { name: en["common.delete"] }));
+    expect(purgeApiToken).not.toHaveBeenCalled();
+    fireEvent.click(dialog().getByRole("button", { name: en["confirmButton.delete"] }));
+    await waitFor(() => expect(purgeApiToken).toHaveBeenCalledTimes(1));
+    expect(purgeApiToken).toHaveBeenCalledWith("t2");
   });
 });
