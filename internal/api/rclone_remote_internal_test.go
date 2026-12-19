@@ -131,3 +131,50 @@ func TestAppendReplacesARemoteOfTheSameName(t *testing.T) {
 		t.Fatalf("an unrelated remote was lost:\n%s", got)
 	}
 }
+
+func TestSFTPSectionCarriesHostPortAndLogin(t *testing.T) {
+	got := rcloneSection(rcloneRemote{Name: "box", Type: rcloneTypeSFTP, Host: "box.example", Port: "2222", User: "jdp", ObscuredPass: "OBSCURED"})
+	for _, want := range []string{"[box]", "type = sftp", "host = box.example", "port = 2222", "user = jdp", "pass = OBSCURED"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the section is missing %q:\n%s", want, got)
+		}
+	}
+}
+
+func TestSFTPLeavesTheDefaultPortOut(t *testing.T) {
+	got := rcloneSection(rcloneRemote{Name: "box", Type: rcloneTypeSFTP, Host: "box.example", User: "jdp", ObscuredPass: "OBSCURED"})
+	if strings.Contains(got, "port") {
+		t.Errorf("no port was given:\n%s", got)
+	}
+}
+
+func TestS3SectionCarriesTheEndpointAndTheKeyPair(t *testing.T) {
+	got := rcloneSection(rcloneRemote{Name: "space", Type: rcloneTypeS3, URL: "https://s3.example.org", User: "AKIA", SecretKey: "s3cret"})
+	for _, want := range []string{"[space]", "type = s3", "provider = Other", "endpoint = https://s3.example.org", "access_key_id = AKIA", "secret_access_key = s3cret"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the section is missing %q:\n%s", want, got)
+		}
+	}
+}
+
+func TestS3NeedsAnEndpointAndBothKeys(t *testing.T) {
+	ok := rcloneRemote{Name: "space", Type: rcloneTypeS3, URL: "https://s3.example.org", User: "AKIA", SecretKey: "s3cret"}
+	if err := ok.validate(); err != nil {
+		t.Fatal(err)
+	}
+	for name, r := range map[string]rcloneRemote{
+		"endpoint": {Name: "space", Type: rcloneTypeS3, User: "AKIA", SecretKey: "s3cret"},
+		"key":      {Name: "space", Type: rcloneTypeS3, URL: "https://s3.example.org", SecretKey: "s3cret"},
+		"secret":   {Name: "space", Type: rcloneTypeS3, URL: "https://s3.example.org", User: "AKIA"},
+	} {
+		if err := r.validate(); err == nil {
+			t.Errorf("a remote without its %s was accepted", name)
+		}
+	}
+}
+
+func TestAnSFTPRemoteNeedsAHost(t *testing.T) {
+	if err := (rcloneRemote{Name: "box", Type: rcloneTypeSFTP, User: "jdp", ObscuredPass: "X"}).validate(); err == nil {
+		t.Fatal("no host was accepted")
+	}
+}

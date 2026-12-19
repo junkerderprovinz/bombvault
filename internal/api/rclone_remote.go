@@ -32,6 +32,8 @@ import (
 const (
 	rcloneTypeSMB    = "smb"
 	rcloneTypeWebDAV = "webdav"
+	rcloneTypeSFTP   = "sftp"
+	rcloneTypeS3     = "s3"
 )
 
 // rcloneRemote is one destination as the form describes it.
@@ -61,13 +63,19 @@ type rcloneRemote struct {
 	// plaintext. rclone reads nothing else, so a plaintext value here would not
 	// merely be insecure, it would not work.
 	ObscuredPass string
+
+	// Port is the SSH port of an SFTP remote, empty for the default one.
+	Port string
+	// SecretKey is the secret of an S3 key pair. rclone reads it as written,
+	// unlike the passwords of the other remotes.
+	SecretKey string
 }
 
 func (r rcloneRemote) validate() error {
 	if !remotes.NameRe.MatchString(r.Name) {
 		return errors.New("the remote name may contain only letters, digits, dashes and underscores")
 	}
-	if r.ObscuredPass == "" {
+	if r.Type != rcloneTypeS3 && r.ObscuredPass == "" {
 		// Guarded here rather than trusted from the caller: a plaintext
 		// password reaching the config file is the failure this whole type
 		// exists to prevent.
@@ -81,6 +89,17 @@ func (r rcloneRemote) validate() error {
 	case rcloneTypeWebDAV:
 		if strings.TrimSpace(r.URL) == "" {
 			return errors.New("a WebDAV remote needs a URL")
+		}
+	case rcloneTypeSFTP:
+		if strings.TrimSpace(r.Host) == "" {
+			return errors.New("an SFTP remote needs a host")
+		}
+	case rcloneTypeS3:
+		if strings.TrimSpace(r.URL) == "" {
+			return errors.New("an S3 remote needs an endpoint")
+		}
+		if strings.TrimSpace(r.SecretKey) == "" {
+			return errors.New("an S3 remote needs the secret of its key")
 		}
 	default:
 		return fmt.Errorf("unsupported remote type %q", r.Type)
@@ -96,7 +115,16 @@ func rcloneSection(r rcloneRemote) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "[%s]\n", r.Name)
 	fmt.Fprintf(&b, "type = %s\n", r.Type)
+	if r.Type == rcloneTypeS3 {
+		fmt.Fprintf(&b, "provider = Other\nendpoint = %s\naccess_key_id = %s\nsecret_access_key = %s\n", r.URL, r.User, r.SecretKey)
+		return b.String()
+	}
 	switch r.Type {
+	case rcloneTypeSFTP:
+		fmt.Fprintf(&b, "host = %s\n", r.Host)
+		if r.Port != "" {
+			fmt.Fprintf(&b, "port = %s\n", r.Port)
+		}
 	case rcloneTypeSMB:
 		fmt.Fprintf(&b, "host = %s\n", r.Host)
 	case rcloneTypeWebDAV:
@@ -217,6 +245,12 @@ func splitRcloneSections(conf string) []rcloneBlock {
 // The plaintext password exists for exactly as long as it takes to obscure it:
 // it is never written to the settings, never logged, and never returned.
 func (s *Service) AddRcloneRemote(ctx context.Context, r rcloneRemote, plainPassword string) error {
+	if r.Type == rcloneTypeS3 {
+		r.SecretKey = plainPassword
+		return s.editRcloneConf(func(conf string) (string, error) {
+			return appendRcloneSection(conf, r)
+		})
+	}
 	obscured, err := s.remotes().Obscure(ctx, plainPassword)
 	if err != nil {
 		return err
@@ -248,7 +282,9 @@ func (s *Service) AddRcloneSections(pasted string) error {
 	})
 }
 
-// handleAddRcloneRemote stores an SMB or WebDAV destination from a form.
+// handleAddRcloneRemote stores an SMB, WebDAV, SFTP or S3 destination from a form.
+// For S3 the password is the secret of the key, the user its id, the url the
+// endpoint and the share the bucket.
 // POST /api/offsite/rclone-remote
 //
 // The answer never echoes the password back, not even on failure. The most
@@ -258,6 +294,7 @@ func (h *Handler) handleAddRcloneRemote(w http.ResponseWriter, r *http.Request) 
 		Name     string `json:"name"`
 		Type     string `json:"type"`
 		Host     string `json:"host"`
+		Port     string `json:"port"`
 		Share    string `json:"share"`
 		URL      string `json:"url"`
 		Vendor   string `json:"vendor"`
@@ -272,7 +309,7 @@ func (h *Handler) handleAddRcloneRemote(w http.ResponseWriter, r *http.Request) 
 		Name: strings.TrimSpace(body.Name), Type: body.Type,
 		Host: strings.TrimSpace(body.Host), Share: strings.TrimSpace(body.Share),
 		URL: strings.TrimSpace(body.URL), Vendor: body.Vendor,
-		User: strings.TrimSpace(body.User),
+		User: strings.TrimSpace(body.User), Port: strings.TrimSpace(body.Port),
 	}
 	if err := h.svc.AddRcloneRemote(r.Context(), remote, body.Password); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
@@ -284,7 +321,7 @@ func (h *Handler) handleAddRcloneRemote(w http.ResponseWriter, r *http.Request) 
 	// people get wrong, and getting it wrong produces a repository in an
 	// unexpected place rather than an error.
 	location := remote.Name + ":"
-	if remote.Type == rcloneTypeSMB && remote.Share != "" {
+	if (remote.Type == rcloneTypeSMB || remote.Type == rcloneTypeS3) && remote.Share != "" {
 		location += remote.Share
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"location": "rclone:" + location}))
