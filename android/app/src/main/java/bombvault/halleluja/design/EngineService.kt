@@ -92,7 +92,11 @@ class EngineService : Service() {
         }
         // Android restarts the service without an intent after it killed the
         // app, and the engine comes back with it.
-        return START_STICKY
+        return if (restartsOnItsOwn(Build.VERSION.SDK_INT, PhoneAccess.battery(this))) {
+            START_STICKY
+        } else {
+            START_NOT_STICKY
+        }
     }
 
     private fun show() {
@@ -217,3 +221,9 @@ class EngineService : Service() {
         }
     }
 }
+
+// From Android 12 a restart in the background may not start a foreground
+// service unless the app is exempt from battery optimization, and the refused
+// start crashes the app. Without the exemption the engine waits for the app.
+internal fun restartsOnItsOwn(sdk: Int, batteryExempt: Boolean): Boolean =
+    sdk < Build.VERSION_CODES.S || batteryExempt
