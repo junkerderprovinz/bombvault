@@ -25,6 +25,8 @@ internal class AppRow(
     val apks: List<String>,
     val dataDir: String,
     val deviceProtectedDataDir: String,
+    val lastUpdateTime: Long,
+    val firstInstallTime: Long,
 )
 
 private const val ICON_PX = 96
@@ -45,6 +47,8 @@ internal fun appsJson(rows: List<AppRow>): String {
                 .put("apks", JSONArray(row.apks))
                 .put("dataDir", row.dataDir)
                 .put("deviceProtectedDataDir", row.deviceProtectedDataDir)
+                .put("lastUpdateTime", row.lastUpdateTime)
+                .put("firstInstallTime", row.firstInstallTime)
                 .put("icon", iconPath(row.packageName)),
         )
     }
@@ -95,6 +99,8 @@ object Apps {
                 apks = listOfNotNull(info.sourceDir) + (info.splitSourceDirs?.toList() ?: emptyList()),
                 dataDir = info.dataDir ?: "",
                 deviceProtectedDataDir = info.deviceProtectedDataDir ?: "",
+                lastUpdateTime = pkg.lastUpdateTime,
+                firstInstallTime = pkg.firstInstallTime,
             )
         }
         val names = rows.map { it.packageName }.toSet()

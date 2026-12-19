@@ -23,6 +23,8 @@ class AppsTest {
         apks = listOf("/data/app/$name/base.apk", "/data/app/$name/split_config.apk"),
         dataDir = "/data/user/0/$name",
         deviceProtectedDataDir = "/data/user_de/0/$name",
+        lastUpdateTime = 1_700_000_000_000L,
+        firstInstallTime = 1_600_000_000_000L,
     )
 
     @Test
@@ -39,6 +41,13 @@ class AppsTest {
         assertEquals("/data/user/0/org.example.app", app.getString("dataDir"))
         assertEquals("/data/user_de/0/org.example.app", app.getString("deviceProtectedDataDir"))
         assertEquals("icons/org.example.app.png", app.getString("icon"))
+    }
+
+    @Test
+    fun theInstallAndUpdateTimesAreInMilliseconds() {
+        val app = JSONArray(appsJson(listOf(row("org.example.app")))).getJSONObject(0)
+        assertEquals(1_700_000_000_000L, app.getLong("lastUpdateTime"))
+        assertEquals(1_600_000_000_000L, app.getLong("firstInstallTime"))
     }
 
     @Test
