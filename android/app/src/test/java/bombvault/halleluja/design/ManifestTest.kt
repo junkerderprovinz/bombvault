@@ -1,0 +1,25 @@
+package bombvault.halleluja.design
+
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class ManifestTest {
+    private val manifest = File("src/main/AndroidManifest.xml").readText()
+    private val sources = File("src/main/java").walk().filter { it.extension == "kt" }.map { it.readText() }.joinToString("\n")
+
+    // Android refuses these calls with a SecurityException, which kills the
+    // process, when the manifest does not ask for the permission behind them.
+    private val needs = mapOf(
+        "newWakeLock(" to "android.permission.WAKE_LOCK",
+        "startForeground(" to "android.permission.FOREGROUND_SERVICE",
+    )
+
+    @Test
+    fun manifestDeclaresEveryPermissionTheCodeNeeds() {
+        for ((call, permission) in needs) {
+            if (call !in sources) continue
+            assertTrue("$call needs $permission", "android:name=\"$permission\"" in manifest)
+        }
+    }
+}
