@@ -340,6 +340,12 @@ class AppController(
         serverUi = if (view == null) ServerUi.Unreachable else ServerUi.Ready(view)
     }
 
+    /** Asks [server] for a login on its receiver and returns the address of this phone's folder there, or null. */
+    suspend fun receiverLocation(server: Server): String? {
+        val answer = host.tell(server, "/api/group/peer/phone-receiver", "{}")
+        return if (answer.status == 200) bombvault.halleluja.design.model.receiverLocation(answer.body) else null
+    }
+
     fun unpair(server: Server) {
         host.unpair(server)
         toasts.show(context.getString(R.string.ui_unpaired))

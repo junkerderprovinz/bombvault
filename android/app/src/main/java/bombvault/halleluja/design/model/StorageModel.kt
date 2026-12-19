@@ -1,7 +1,10 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineApi
+import org.json.JSONException
+import org.json.JSONObject
 import java.io.File
+import java.net.URLEncoder
 
 /** A place of the phone that holds files: its own storage, a card or a stick. */
 class Volume(val id: String, val dir: File, val freeBytes: Long)
@@ -54,4 +57,19 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore) {
 
     suspend fun connect(kind: String, name: String, fields: Map<String, String>, password: String, folder: String): Storage =
         saveFolder(kind, name, addRemote(kind, name, fields, password), folder)
+}
+
+/** The restic address of the user's folder on a server's receiver, from the login the server handed out. */
+fun receiverLocation(body: String): String? {
+    val o = try {
+        JSONObject(body)
+    } catch (_: JSONException) {
+        return null
+    }
+    val host = o.optString("host")
+    val user = o.optString("user")
+    val password = o.optString("password")
+    if (!o.optBoolean("ok") || host.isEmpty() || user.isEmpty() || password.isEmpty()) return null
+    fun esc(v: String) = URLEncoder.encode(v, "UTF-8").replace("+", "%20")
+    return "rest:http://${esc(user)}:${esc(password)}@$host:${o.optInt("port")}/${esc(user)}"
 }

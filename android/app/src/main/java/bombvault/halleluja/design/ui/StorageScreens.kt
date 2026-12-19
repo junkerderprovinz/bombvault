@@ -242,17 +242,53 @@ private fun BombVaultPage(c: AppController) {
         }
         return
     }
-    var picked by remember { mutableStateOf(false) }
-    NotchCard(stringResource(R.string.ui_card_paired_servers)) {
-        host.servers.forEach { s ->
-            PickRow(
-                false, s.name, { picked = true }, Modifier.padding(bottom = 6.dp),
-                sub = stringResource(if (s.seen > 0) R.string.ui_server_online else R.string.ui_server_offline),
-                leading = { GlyphTile(GlimGlyphs.server) }, role = Role.Button,
-            )
+    var phase by remember { mutableStateOf<Conn>(Conn.Form) }
+    val folder = rememberTextFieldState("BombVault/Handy")
+    when (val now = phase) {
+        Conn.Form -> NotchCard(stringResource(R.string.ui_card_paired_servers)) {
+            host.servers.forEach { s ->
+                PickRow(
+                    false, s.name,
+                    {
+                        phase = Conn.Wait
+                        c.scope.launch { phase = c.receiverLocation(s)?.let { Conn.Done(s.name, it) } ?: Conn.Fail }
+                    },
+                    Modifier.padding(bottom = 6.dp),
+                    sub = stringResource(if (s.seen > 0) R.string.ui_server_online else R.string.ui_server_offline),
+                    leading = { GlyphTile(GlimGlyphs.server) }, role = Role.Button,
+                )
+            }
+        }
+        Conn.Wait -> NotchCard(null) {
+            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlimBusyRing()
+                Text(stringResource(R.string.ui_conn_waiting), style = Txt.title)
+                Text(stringResource(R.string.ui_conn_waiting_sub), style = Txt.sub)
+            }
+        }
+        Conn.Fail -> NotchCard(null) {
+            Empty(GlimPictures.statusFail, stringResource(R.string.ui_failed_title), stringResource(R.string.ui_conn_fail_sub), stringResource(R.string.ui_try_again)) { phase = Conn.Form }
+        }
+        is Conn.Done -> NotchCard(null) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Empty(GlimPictures.statusOk, stringResource(R.string.ui_connected), stringResource(R.string.ui_conn_done_sub, now.remote))
+                GlimTextField(folder, stringResource(R.string.ui_card_folder), mono = true)
+                BigButton(
+                    stringResource(R.string.ui_save),
+                    {
+                        c.scope.launch {
+                            try {
+                                c.storage.saveFolder("bombvault", now.remote, now.location, folder.text.toString())
+                                c.storageSaved()
+                            } catch (_: EngineRefused) {
+                                c.toasts.show(c.failedText())
+                            }
+                        }
+                    },
+                )
+            }
         }
     }
-    if (picked) Unsupported(stringResource(R.string.ui_net_bv), null)
 }
 
 @Composable
