@@ -33,6 +33,7 @@ import { Card } from "@glimstone/react/Card";
 import { EmptyState } from "./EmptyState";
 import { FieldRow } from "@glimstone/react/FieldRow";
 import { FortressAppCard } from "@glimstone/react/FortressAppCard";
+import { FortressPhraseRow } from "@glimstone/react/Fortress";
 import { FortressPermissions } from "./FortressPermissions";
 import { InfoBubble } from "@glimstone/react/InfoBubble";
 import { PasswordField } from "@glimstone/react/PasswordField";
@@ -482,43 +483,6 @@ function FortressWindow({ flow, state, props, keys }: { flow: FortressFlow; stat
   }
 }
 
-export interface FortressPhraseRowProps {
-  text: FortressText;
-  lang: string;
-  app: { id: string; name: string };
-  onShowPhrase?: (password?: string) => Promise<PhraseAnswer>;
-  phrasePassword?: boolean;
-  phraseQr?: (words: string[]) => string;
-  onChangePhrase?: () => Promise<ChangeAnswer>;
-  pairedWith?: string[];
-  labelKeys?: Partial<FortressLabelKeys>;
-}
-
-/**
- * The row with Show phrase and Change, each behind its window. An app puts it
- * on the card where its phrase lives, so the fortress card keeps leaving.
- */
-export function FortressPhraseRow(props: FortressPhraseRowProps) {
-  const { text } = props;
-  const latest = useRef(props);
-  latest.current = props;
-  const flow = useMemo(() => createFortressFlow(() => ({ ...latest.current, failed: latest.current.text.failed })), []);
-  const s = useSyncExternalStore(flow.subscribe, flow.state, flow.state);
-  const keys = { ...LABEL_KEYS, ...props.labelKeys };
-  if (!props.onShowPhrase && !props.onChangePhrase) return null;
-  return (
-    <>
-      <FieldRow label={text.phraseTitle} hint={props.onChangePhrase && text.changePhraseAbout}>
-        {props.onShowPhrase && (
-          <Button label={text.showPhrase} labelKey={keys.showPhrase} busy={s.busy === "show"} onClick={() => void flow.openPhrase()} data-fortress="show" />
-        )}
-        {props.onChangePhrase && <Button label={text.change} labelKey={keys.changePhrase} onClick={flow.openChange} data-fortress="open-change" />}
-      </FieldRow>
-      {s.window && <FortressWindow flow={flow} state={s} props={props} keys={keys} />}
-    </>
-  );
-}
-
 function SwitchText({ text, line }: { text: FortressText; line: string }) {
   return (
     <span className="glim-fortress-switch-text">
@@ -528,36 +492,6 @@ function SwitchText({ text, line }: { text: FortressText; line: string }) {
       </span>
       <span className="glim-fortress-sub">{line}</span>
     </span>
-  );
-}
-
-/** The switch for the other apps as a row of the fortress card. */
-export function FortressSwitchRow({
-  text,
-  lang,
-  apps,
-  on,
-  onChange,
-}: {
-  text: FortressText;
-  lang: string;
-  apps: FortressApp[];
-  on: boolean;
-  onChange: (on: boolean) => void;
-}) {
-  return (
-    <FieldRow
-      label={text.showOthers}
-      hint={text.about}
-      drawn={
-        <span className="glim-fortress-switch-text">
-          <span className="glim-fortress-switch-name">{text.showOthers}</span>
-          <span className="glim-fortress-sub">{othersLine(text, lang, apps)}</span>
-        </span>
-      }
-    >
-      <Toggle label={text.showOthers} hideLabel checked={on} onChange={onChange} data-fortress="others" />
-    </FieldRow>
   );
 }
 
