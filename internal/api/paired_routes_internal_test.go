@@ -355,6 +355,7 @@ var pairedRefused = []string{
 	// computer.
 	"GET /api/desktop/start",
 	"POST /api/desktop/start",
+	"POST /api/group/members/{id}/window",
 	"POST /api/group/members/{id}/approve",
 	"POST /api/group/members/{id}/refuse",
 	"POST /api/group/phrase",
