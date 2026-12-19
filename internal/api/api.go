@@ -270,6 +270,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("GET /api/android/apps", h.handleAndroidApps)
 	mux.HandleFunc("GET /api/android/icons/{name}", h.handleAndroidIcon)
 	mux.HandleFunc("POST /api/android/apps/backup", h.handleAndroidBackup)
+	mux.HandleFunc("POST /api/android/cancel", h.handleAndroidCancel)
 	mux.HandleFunc("POST /api/android/apps/restore", h.handleAndroidRestore)
 	mux.HandleFunc("GET /api/android/templates", h.handleAndroidTemplates)
 	mux.HandleFunc("POST /api/android/templates", h.handleSaveAndroidTemplate)

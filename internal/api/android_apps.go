@@ -33,6 +33,8 @@ type androidHost struct {
 	exists func(string) bool
 	open   func(ctx context.Context, repoID string) (androidapps.Repo, error)
 	job    androidJob
+	// cancel ends the run that goes now after the app it is on.
+	cancel context.CancelFunc
 	// wifiStores replaces where the saved Wi-Fi networks are read from.
 	wifiStores []string
 	// ssaidFile replaces the system's file of per-app device IDs.
@@ -59,8 +61,10 @@ type androidJob struct {
 	Errors   []string `json:"errors"`
 	// Notes are what a run left out without failing, such as a permission the
 	// installed app does not declare.
-	Notes   []string `json:"notes"`
-	EndedAt int64    `json:"endedAt,omitempty"`
+	Notes []string `json:"notes"`
+	// Cancelled says the run was stopped before it got through every app.
+	Cancelled bool  `json:"cancelled,omitempty"`
+	EndedAt   int64 `json:"endedAt,omitempty"`
 	// Installs counts the apps whose APKs wait for the Android app to install them.
 	Installs int `json:"installs"`
 }
@@ -342,8 +346,10 @@ func (s *Service) startAndroidRun(run androidRun) error {
 		return errors.New("another app run is going")
 	}
 	s.android.job = androidJob{Running: true, Kind: run.kind, Template: run.template, Total: len(run.apps), Fresh: run.fresh, Errors: []string{}, Notes: []string{}}
+	ctx, cancel := context.WithCancel(context.Background())
+	s.android.cancel = cancel
 	s.android.mu.Unlock()
-	go s.runAndroid(run)
+	go s.runAndroid(ctx, run)
 	return nil
 }
 
@@ -353,14 +359,38 @@ func (s *Service) androidWithoutRoot(kind string, p androidapps.Part) bool {
 	return p == androidapps.PartAPK || kind == "restore" && p == androidapps.PartPermissions && s.androidShizuku()
 }
 
+// stopAndroidCancel releases the context of a run that has ended.
+func (s *Service) stopAndroidCancel() {
+	s.android.mu.Lock()
+	cancel := s.android.cancel
+	s.android.cancel = nil
+	s.android.mu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
+}
+
+// CancelAndroidRun stops the app run that goes now, which ends after the app
+// it is on. It says whether one was going.
+func (s *Service) CancelAndroidRun() bool {
+	s.android.mu.Lock()
+	cancel := s.android.cancel
+	s.android.mu.Unlock()
+	if cancel == nil {
+		return false
+	}
+	cancel()
+	return true
+}
+
 func (s *Service) setAndroidJob(f func(*androidJob)) {
 	s.android.mu.Lock()
 	f(&s.android.job)
 	s.android.mu.Unlock()
 }
 
-func (s *Service) runAndroid(run androidRun) {
-	ctx := context.Background()
+func (s *Service) runAndroid(ctx context.Context, run androidRun) {
+	defer s.stopAndroidCancel()
 	// The restart runs last, after the run has been marked as ended and the
 	// domain is free, so the page shows the result before the phone goes away.
 	var restart func()
@@ -378,6 +408,10 @@ func (s *Service) runAndroid(run androidRun) {
 	}
 	eng.RestoreSSAID = run.ssaid && s.androidRoot()
 	for _, app := range run.apps {
+		if ctx.Err() != nil {
+			s.setAndroidJob(func(j *androidJob) { j.Cancelled = true })
+			break
+		}
 		s.setAndroidJob(func(j *androidJob) { j.Current = cmp.Or(app.Label, app.Package) })
 		var err error
 		if run.kind == "restore" {
@@ -737,6 +771,14 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 		return
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"started": true}))
+}
+
+// POST /api/android/cancel
+func (h *Handler) handleAndroidCancel(w http.ResponseWriter, _ *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"cancelled": h.svc.CancelAndroidRun()}))
 }
 
 // POST /api/android/apps/backup

@@ -488,3 +488,35 @@ func TestAnOlderVersionCanBePutBack(t *testing.T) {
 		t.Fatalf("the chosen snapshot was not restored: %v", p.log.snapshot())
 	}
 }
+
+func TestACancelStopsTheRunAfterTheAppItIsOn(t *testing.T) {
+	p := newPhone(t, true)
+	gate := make(chan struct{})
+	p.log.block = gate
+	p.call(t, http.MethodPost, "/api/android/apps/backup", `{"packages":["org.example.notes","com.android.settings"],"parts":["apk","data"]}`)
+	for i := 0; i < 200 && p.call(t, http.MethodGet, "/api/android/status", "")["run"].(map[string]any)["current"] == nil; i++ {
+		time.Sleep(10 * time.Millisecond)
+	}
+	m := p.call(t, http.MethodPost, "/api/android/cancel", "")
+	if m["ok"] != true || m["cancelled"] != true {
+		t.Fatalf("cancel answered %v", m)
+	}
+	close(gate)
+	run := p.finish(t)
+	if run["cancelled"] != true || run["done"].(float64) != 1 {
+		t.Fatalf("run = %v", run)
+	}
+	for _, l := range p.log.snapshot() {
+		if strings.Contains(l, "com.android.settings") {
+			t.Fatalf("the second app was backed up, commands %v", p.log.snapshot())
+		}
+	}
+}
+
+func TestACancelWithNothingRunningIsHarmless(t *testing.T) {
+	p := newPhone(t, true)
+	m := p.call(t, http.MethodPost, "/api/android/cancel", "")
+	if m["ok"] != true || m["cancelled"] != false {
+		t.Fatalf("cancel answered %v", m)
+	}
+}
