@@ -29,6 +29,7 @@ it("lists a folder when it opens and the rest of a big folder on request", async
     vi.fn(async (url: string) => {
       const q = new URL(url, "http://x").searchParams;
       if (url.endsWith("/mounts")) return new Response(JSON.stringify({ ok: true, supported: false, available: false, reason: "", mounts: [] }));
+      if (url.endsWith("/api/settings")) return new Response(JSON.stringify({ ok: true }));
       const key = (q.get("path") ?? "") + (q.get("after") ? "|" + q.get("after") : "");
       asked.push(key);
       return new Response(JSON.stringify({ ok: true, ...pages[key] }));
