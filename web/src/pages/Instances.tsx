@@ -17,10 +17,10 @@ import { IconEye, IconInfo, IconKey, IconLink } from "../components/glyphs";
 import { IconAdd, IconReceiver } from "../components/navGlyphs";
 import { AddReplicaServerDialog } from "../components/zfs/replica/AddReplicaServerDialog";
 import { useReplicaServers } from "../components/zfs/replica/replicaStore";
-import { getSettings } from "../lib/api";
+import { getSettings, memberAbout } from "../lib/api";
 import { inRemoteWindow } from "../lib/base";
 import type { RoleSection, SelfRoles, Settings } from "../lib/api";
-import { useT } from "../lib/i18n";
+import { useT, type TranslationKey } from "../lib/i18n";
 import { RemoteWindow } from "./instances/RemoteWindow";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { relativeTime } from "../lib/reltime";
@@ -55,6 +55,36 @@ import { EmptyArt } from "../components/emptyArt";
 /** The state of a paired instance. Away is grey rather than red, since a
  *  server that was shut down or a phone with the app closed is no fault, and
  *  so is an instance not heard from yet since this server started. */
+/** How an instance says it runs, by the words the cards use for each. */
+const ABOUT_KINDS: Record<string, TranslationKey> = {
+  container: "entry.settings.container",
+  desktop: "mcp.kindDesktop",
+  server: "nodes.kindServer",
+};
+
+interface About {
+  kind: string;
+  system: string;
+  version: string;
+}
+
+/** useAbout asks a connected member what it runs on, once. A member on an
+ *  older release answers nothing, and its card keeps what it showed. */
+function useAbout(memberId: string, ask: boolean): About | null {
+  const [about, setAbout] = useState<About | null>(null);
+  useEffect(() => {
+    if (!ask) return;
+    let live = true;
+    memberAbout(memberId)
+      .then((res) => live && res.ok && setAbout({ kind: res.kind ?? "", system: res.system ?? "", version: res.version ?? "" }))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [memberId, ask]);
+  return ask ? about : null;
+}
+
 function PresenceBadge({ presence }: { presence: Presence }) {
   const { t } = useT();
   if (presence === "connected") {
@@ -187,6 +217,10 @@ function PeerCard({
   // An instance that answers opens in a window of its own interface. The
   // window never opens inside another window.
   const remote = paired && !instance.app && !!instance.memberId && instance.presence === "connected" && !inRemoteWindow();
+  const connected = paired && !instance.app && !!instance.memberId && instance.presence === "connected";
+  const about = useAbout(instance.memberId, connected);
+  const aboutLine =
+    about && [about.system, ABOUT_KINDS[about.kind] && t(ABOUT_KINDS[about.kind]), about.version].filter(Boolean).join(" · ");
   const tiles: Partial<Record<RoleKind, RoleState>> = { ...roles.states };
   if (!modules.zfs && !instance.roles?.byMember.zfs) delete tiles.zfs;
   // A deposit that is not current says so in place of the tile's own word,
@@ -222,7 +256,16 @@ function PeerCard({
           {t("fleet.monitoringOff")}
         </Badge>
       ) : (
-        <PresenceBadge presence={instance.presence} />
+        <>
+          {connected && (
+            <span data-new-way="instance-route" className="inline-flex">
+              <Badge tone="neutral" size="large">
+                {instance.direct ? t("pairing.direct") : t("pairing.viaRelay")}
+              </Badge>
+            </span>
+          )}
+          <PresenceBadge presence={instance.presence} />
+        </>
       )}
     </>
   );
@@ -234,6 +277,7 @@ function PeerCard({
       name={name}
       kind={instance.app ? "phone" : "member"}
       os={peer?.lastPollOs}
+      line={aboutLine || undefined}
       mark={
         instance.app ? (
           <span data-new="instances-phones" className="flex">
@@ -246,7 +290,7 @@ function PeerCard({
         <Facts
           items={[
             // api.Version already starts with "v".
-            peer?.lastPollVersion,
+            !aboutLine && peer?.lastPollVersion,
             away && instance.lastSeen > 0 && t("instances.lastSeen").replace("{time}", () => relativeTime(t, instance.lastSeen)),
             peer && peer.lastPollAt > 0 && t("fleet.lastPolled").replace("{time}", relativeTime(t, peer.lastPollAt)),
             peer?.lastPollOk === false && peer.lastPollError && (

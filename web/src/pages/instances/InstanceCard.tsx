@@ -75,6 +75,7 @@ export function InstanceCard({
   kind,
   caption,
   os,
+  line,
   mark,
   badges,
   facts,
@@ -92,6 +93,9 @@ export function InstanceCard({
   caption?: string;
   /** The system it runs on, such as Unraid 7.2 or Windows 11, after its kind. */
   os?: string;
+  /** What the instance says about itself, as one line under its name in
+   *  place of the kind and the system. */
+  line?: string;
   mark?: ReactNode;
   badges?: ReactNode;
   facts?: ReactNode;
@@ -137,17 +141,23 @@ export function InstanceCard({
               )}
             </div>
             {/* The system moves to a line of its own whole rather than break. */}
-            <span data-card-kind={kind} className="text-dense uppercase tracking-[.14em] text-stone-textMuted">
-              {caption || t(CARD_KIND[kind])}
-              {os && (
-                <>
-                  <Dot />
-                  <span data-instance-os className="whitespace-nowrap">
-                    <bdi>{os}</bdi>
-                  </span>
-                </>
-              )}
-            </span>
+            {line ? (
+              <span data-card-kind={kind} data-instance-about className="text-xs text-stone-textMuted wrap-anywhere">
+                {line}
+              </span>
+            ) : (
+              <span data-card-kind={kind} className="text-dense uppercase tracking-[.14em] text-stone-textMuted">
+                {caption || t(CARD_KIND[kind])}
+                {os && (
+                  <>
+                    <Dot />
+                    <span data-instance-os className="whitespace-nowrap">
+                      <bdi>{os}</bdi>
+                    </span>
+                  </>
+                )}
+              </span>
+            )}
             {facts && <p className="text-xs text-stone-textMuted wrap-anywhere">{facts}</p>}
           </div>
           {/* One grid on every card, so the figures of cards side by side

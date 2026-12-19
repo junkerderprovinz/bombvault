@@ -87,6 +87,7 @@ let destinations: Destination[];
 let groupReceivers: GroupReceiver[];
 let memberships: SharedMembership[];
 let nodes: NodeView[];
+let about: { kind: string; system: string; version: string } | null;
 const switchedOff: string[] = [];
 const CODE = "K7QF2-M9XRT-4HPLD-W3NVC";
 const SINCE = new Date(2026, 2, 9, 12).toISOString();
@@ -121,6 +122,7 @@ vi.mock("../lib/api", async (importOriginal) => {
       answer("getGroup", { ok: true, active: members.length > 0, name: "cellar", selfAddress: "https://192.168.1.20:3443", members, away, settling }),
     openMemberWindow: (id: string) => answer(`openMemberWindow:${id}`, `/remote/${id}/${"A".repeat(26)}/`),
     getHealth: () => Promise.resolve({ ok: true, version: "v9.2.1" }),
+    memberAbout: (id: string) => answer(`memberAbout:${id}`, about ? { ok: true, ...about } : { ok: false, error: "no answer" }),
     getFortress: () =>
       Promise.resolve({ ok: true, joined: false, phrase: false, defaultDevice: "Tower", passwordSet: true, members: [], permissions: [], pairedWith: [], removed: [], removedHere: false, ...fortress }),
     getStatus: () => Promise.resolve({ ok: true, domains: [] }),
@@ -279,6 +281,7 @@ beforeEach(() => {
   localStorage.clear();
   window.location.hash = "";
   fortress = {};
+  about = null;
   flags = { receiverEnabled: true, fleetEnabled: true, pullEnabled: true, zfsEnabled: false };
   peers = [peer({})];
   members = [M1];
@@ -428,7 +431,7 @@ describe("the instances grid", () => {
     for (const id of ["self", "m1", "gone"]) expect(card(id).textContent).not.toMatch(/192\.168\.1\.|https?:\/\//);
   });
 
-  it("says for each member whether it is connected, without naming the route", async () => {
+  it("says for each member whether it is connected and by which way it is reached", async () => {
     members = [];
     peers = [
       peer({ id: "p1", memberId: "direct", direct: true, relay: false }),
@@ -440,10 +443,34 @@ describe("the instances grid", () => {
     expect(card("relayed").textContent).toContain(en["instances.connected"]);
     expect(card("gone").textContent).toContain(en["instances.inactive"]);
     expect(card("gone").textContent).not.toContain(en["instances.notConnected"]);
-    for (const key of ["direct", "relayed", "gone"]) {
-      expect(card(key).textContent).not.toContain(en["pairing.viaRelay"]);
-      expect(card(key).textContent).not.toContain(en["pairing.direct"]);
-    }
+    const route = (key: string) => card(key).querySelector("[data-new-way='instance-route']")?.textContent;
+    expect(route("direct")).toBe(en["pairing.direct"]);
+    expect(route("relayed")).toBe(en["pairing.viaRelay"]);
+    expect(route("gone")).toBeUndefined();
+  });
+
+  it("says under a connected member's name what it runs on, what it is and its version", async () => {
+    about = { kind: "container", system: "Unraid", version: "v10.9.4" };
+    await renderPage();
+    expect(calls).toContain("memberAbout:m1");
+    expect(card("m1").textContent).toContain("Unraid · Container · v10.9.4");
+  });
+
+  it("asks nobody about a member that is away and leaves the card as it was when none answers", async () => {
+    about = null;
+    peers = [peer({ id: "p1", memberId: "gone", direct: false, relay: false })];
+    await renderPage();
+    expect(calls).not.toContain("memberAbout:gone");
+    expect(card("gone").textContent).not.toContain("Unraid");
+  });
+
+  it("stands the buttons at the end of the row as Details, Remove and Open", async () => {
+    await renderPage();
+    const names = Array.from(card("m1").querySelectorAll("button")).map((b) => b.textContent);
+    const at = (word: string) => names.findIndex((n) => n === word);
+    expect(at(en["fleet.details"])).toBeGreaterThanOrEqual(0);
+    expect(at(en["fleet.details"])).toBeLessThan(at(en["fleet.remove"]));
+    expect(at(en["fleet.remove"])).toBeLessThan(at(en["instances.open"]));
   });
 
   it("says monitoring is off in place of the connection, and asks a row from before pairing to pair again", async () => {

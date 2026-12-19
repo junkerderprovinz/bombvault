@@ -7534,6 +7534,11 @@ export function refuseMember(id: string): Promise<GroupState> {
   return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/refuse`, { method: "POST" });
 }
 
+/** GET /api/group/members/{id}/about - what a member says about itself. */
+export function memberAbout(id: string): Promise<OkEnvelope & { kind?: string; system?: string; version?: string }> {
+  return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/about`);
+}
+
 /** GET /api/group/members/{id}/repos - the locations a member offers. */
 export function memberRepos(id: string): Promise<OkEnvelope & { instanceName?: string; repos?: MemberRepo[] }> {
   return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/repos`);
