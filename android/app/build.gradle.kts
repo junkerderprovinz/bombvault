@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application") version "9.5.3"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0"
 }
 
 // The app and the server it ships with carry one number, set in
@@ -9,7 +10,9 @@ val (major, minor, patch) = release.split(".").map { it.toInt() }
 
 android {
     namespace = "bombvault.halleluja.design"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "bombvault.halleluja.design"
@@ -78,6 +81,10 @@ android {
         includeInApk = false
     }
 
+    buildFeatures {
+        compose = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -91,6 +98,11 @@ android {
 }
 
 dependencies {
+    implementation("io.github.junkerderprovinz:glimstone")
+    implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.activity:activity-ktx:1.13.0")
     implementation("androidx.webkit:webkit:1.18.0")

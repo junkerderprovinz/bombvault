@@ -1,0 +1,84 @@
+package bombvault.halleluja.design.engine
+
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+
+class EngineApiTest {
+    private class Fake(private val answers: Map<String, Reply>) : Transport {
+        val sent = mutableListOf<Triple<String, String, String?>>()
+
+        override suspend fun send(method: String, path: String, body: String?): Reply {
+            sent += Triple(method, path, body)
+            return answers["$method $path"] ?: Reply(404, "")
+        }
+    }
+
+    private fun api(vararg answers: Pair<String, String>): Pair<EngineApi, Fake> {
+        val fake = Fake(answers.associate { (k, v) -> k to Reply(200, v) })
+        return EngineApi(fake) to fake
+    }
+
+    @Test
+    fun statusReadsAccessAndTheRunInProgress() = runBlocking {
+        val (api, _) = api(
+            "GET /api/android/status" to """{"ok":true,"root":true,"shizuku":false,"storageAccess":true,"storage":"/storage/emulated/0",
+                "run":{"running":true,"kind":"backup","total":4,"done":1,"current":"Notizblock","fresh":1,"errors":[]}}""",
+        )
+        val status = api.status()
+        assertTrue(status.root)
+        assertFalse(status.shizuku)
+        assertTrue(status.storageAccess)
+        assertEquals(Run(running = true, kind = "backup", total = 4, done = 1, current = "Notizblock"), status.run)
+    }
+
+    @Test
+    fun appsKeepTheLastBackupAndTheSize() = runBlocking {
+        val (api, _) = api(
+            "GET /api/android/apps" to """{"ok":true,"apps":[
+                {"package":"a.b","label":"Alpha","versionName":"1.0","system":false,"icon":"icons/a.b.png","lastBackup":1700000000,"bytes":2048,"parts":["apk","data"]},
+                {"package":"c.d","label":"Beta","versionName":"2.1","system":true,"lastBackup":0,"bytes":0,"parts":[]}]}""",
+        )
+        val apps = api.apps()
+        assertEquals(listOf("a.b", "c.d"), apps.map { it.packageName })
+        assertEquals(1_700_000_000L, apps[0].lastBackup)
+        assertEquals(listOf("apk", "data"), apps[0].parts)
+        assertTrue(apps[1].system)
+    }
+
+    @Test
+    fun aRefusalCarriesTheEnginesWords() = runBlocking {
+        val (api, _) = api("GET /api/android/apps" to """{"ok":false,"error":"no storage"}""")
+        try {
+            api.apps()
+            fail("expected a refusal")
+        } catch (e: EngineRefused) {
+            assertEquals("no storage", e.message)
+        }
+    }
+
+    @Test
+    fun startingABackupSendsPackagesPartsAndTheRepository() = runBlocking {
+        val (api, fake) = api("POST /api/android/apps/backup" to """{"ok":true,"started":true}""")
+        api.backup(listOf("a.b", "c.d"), listOf("apk", "data"), repo = "r1")
+        val body = org.json.JSONObject(fake.sent.single().third!!)
+        assertEquals(listOf("a.b", "c.d"), (0 until 2).map { body.getJSONArray("packages").getString(it) })
+        assertEquals("r1", body.getString("repo"))
+        assertEquals(2, body.getJSONArray("parts").length())
+    }
+
+    @Test
+    fun versionsComeNewestFirstWithTheirProtection() = runBlocking {
+        val (api, _) = api(
+            "GET /api/android/apps/a.b/versions" to """{"ok":true,"versions":[
+                {"id":7,"package":"a.b","part":"apk","at":200,"bytes":10,"note":"","protected":true},
+                {"id":6,"package":"a.b","part":"apk","at":100,"bytes":10,"note":"","protected":false}]}""",
+        )
+        val versions = api.versions("a.b")
+        assertEquals(listOf(7L, 6L), versions.map { it.id })
+        assertTrue(versions[0].protected)
+    }
+}

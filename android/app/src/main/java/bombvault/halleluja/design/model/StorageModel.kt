@@ -1,0 +1,51 @@
+package bombvault.halleluja.design.model
+
+import bombvault.halleluja.design.engine.EngineApi
+import java.io.File
+
+/** A place of the phone that holds files: its own storage, a card or a stick. */
+class Volume(val id: String, val dir: File, val freeBytes: Long)
+
+/** Walks the folders of a [Volume], one level at a time. */
+class FolderPicker(val volume: Volume) {
+    var path: List<String> = emptyList()
+        private set
+
+    private fun here() = path.fold(volume.dir) { dir, name -> File(dir, name) }
+
+    fun children(): List<String> =
+        here().listFiles { f -> f.isDirectory && !f.name.startsWith(".") }?.map { it.name }?.sortedBy { it.lowercase() } ?: emptyList()
+
+    fun enter(name: String) {
+        path = path + name
+    }
+
+    fun up() {
+        path = path.dropLast(1)
+    }
+
+    /** Goes back to the folder [depth] levels below the volume's root. */
+    fun goTo(depth: Int) {
+        path = path.take(depth)
+    }
+
+    fun createFolder(name: String): Boolean = File(here(), name.trim()).let { it.isDirectory || it.mkdirs() }
+}
+
+/** Chooses where the backups are kept and tells the engine. */
+class StorageModel(private val api: EngineApi, private val store: PhoneStore) {
+    suspend fun chooseFolder(volume: Volume, path: List<String>, label: String): Storage {
+        val dir = path.fold(volume.dir) { d, name -> File(d, name) }
+        val repo = api.createRepo(label, dir.path)
+        return Storage("local", label, repo.id).also { store.storage = it }
+    }
+
+    /** Stores a share or server the engine reaches through rclone, then a repository in [folder] on it. */
+    suspend fun connect(kind: String, name: String, fields: Map<String, String>, password: String, folder: String): Storage {
+        val location = api.addRemote(name, if (kind == "smb") "smb" else "webdav", fields, password)
+        val at = folder.trim('/')
+        val address = if (at.isEmpty()) location else if (location.endsWith(":")) location + at else "$location/$at"
+        val repo = api.createRepo("$name/$at", address)
+        return Storage(kind, "$name/$at".trimEnd('/'), repo.id).also { store.storage = it }
+    }
+}
