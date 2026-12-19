@@ -32,9 +32,11 @@ import { AdoptCard, RulesCard } from "../components/storage/RulesCard";
 import { useLocationEdit } from "../components/storage/useLocationEdit";
 import { TestButton, VerdictLine } from "../components/TestButton";
 import {
+  listStorageLocations,
   startOverAtLocation,
   testOffsiteTarget,
   testPrimaryRemote,
+  type OffsiteDomain,
   type OkEnvelope,
   type StorageLocation,
 } from "../lib/api";
@@ -44,7 +46,7 @@ import { REFUSAL_KEYS, REPO_GONE, offsiteVerdict } from "../lib/offsiteVerdict";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { useProgress } from "../lib/progress";
 import { objectId } from "../lib/storageFlow";
-import { DOMAIN_LABEL, amountText, credentialKind, rcloneRemote, usedByText } from "../lib/storageLocations";
+import { DOMAIN_LABEL, amountText, credentialKind, locationRoute, ownFolderSection, rcloneRemote, usedByText } from "../lib/storageLocations";
 import { eraseKey, liveRun, moveKey, moveText } from "../lib/storageRuns";
 import { settingsOwned, type LocationRecords } from "../lib/storageWrites";
 import { useProviderForm } from "../lib/useProviders";
@@ -90,6 +92,19 @@ function Location({ location, records }: { location: StorageLocation; records: L
   const [removing, setRemoving] = useState(false);
   const [moving, setMoving] = useState(false);
   const progress = useProgress();
+
+  // A folder on this host is a location by its place, so moving its last
+  // section leaves this page without a location. The page then follows the
+  // section to where it went, or to the overview when it split up.
+  async function followMoved(domains: OffsiteDomain[]) {
+    const res = await listStorageLocations().catch(() => null);
+    const locations = res?.ok ? (res.locations ?? []) : [];
+    if (locations.length === 0 || locations.some((l) => l.id === location.id)) return;
+    const homes = new Set(domains.map((domain) => locations.find((l) => ownFolderSection(l, domain))?.id));
+    const [only] = homes;
+    navigate(homes.size === 1 && only ? locationRoute(only) : "/storage", { replace: true });
+  }
+
   const test = useTestVerdict(location.id, t("offsite.testFailed"));
   const [testedGone, setTestedGone] = useState(false);
   // Holds back what the server said until the location is read again after a
@@ -211,7 +226,7 @@ function Location({ location, records }: { location: StorageLocation; records: L
 
       {location.object === "destination" && <OwnFoldersCard location={location} hueIndex={nextHue()} />}
       {direct && <DirectCard location={location} hueIndex={nextHue()} />}
-      <ConnectionCard edit={edit} onChange={changeable ? () => setChanging(true) : undefined} hueIndex={nextHue()} />
+      <ConnectionCard edit={edit} onChange={changeable ? () => setChanging(true) : undefined} onMoved={(domains) => void followMoved(domains)} hueIndex={nextHue()} />
       {kind && <CredentialsCard edit={edit} kind={kind} hueIndex={nextHue()} />}
       {remote && <RcloneConfCard remote={remote} hueIndex={nextHue()} />}
       {/* A folder on this host can only have an earlier protection switched

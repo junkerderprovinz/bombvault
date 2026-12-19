@@ -32,6 +32,9 @@ vi.mock("../lib/api", async (importOriginal) => {
     getSettings: vi.fn(),
     putSettings: vi.fn(),
     getProviders: vi.fn(),
+    listStorageLocations: vi.fn(),
+    previewOwnFolders: vi.fn(),
+    moveOwnFolders: vi.fn(),
   };
 });
 
@@ -41,6 +44,7 @@ const getSettings = vi.mocked(api.getSettings);
 const putSettings = vi.mocked(api.putSettings);
 
 const { StorageLocationPage } = await import("./StorageLocation");
+const { ApiError } = api;
 
 const KEEP = { keepLast: 0, keepDaily: 7, keepWeekly: 4, keepMonthly: 6, keepYearly: 1 };
 
@@ -78,6 +82,7 @@ async function renderPage() {
         <ToastProvider>
           <MemoryRouter initialEntries={["/storage/path%3Aabc"]}>
             <Routes>
+              <Route path="/storage" element={<p>overview</p>} />
               <Route path="/storage/:id" element={<StorageLocationPage />} />
             </Routes>
           </MemoryRouter>
@@ -111,6 +116,7 @@ beforeEach(() => {
   localStorage.clear();
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true }) }));
   getStorageLocation.mockResolvedValue({ ok: true, location: LOCAL });
+  vi.mocked(api.listStorageLocations).mockResolvedValue({ ok: true });
   getSettings.mockResolvedValue({ ok: true, settings: SETTINGS, hostMountRoot: "/host/user", platform: "", revision: "r1" });
   putSettings.mockResolvedValue({ ok: true });
   vi.mocked(api.getProviders).mockResolvedValue({ ok: true, providers: [] });
@@ -216,5 +222,43 @@ describe("the folders of a local location", () => {
     await act(async () => {});
 
     expect(screen.getByRole("dialog", { name: "Containers path" })).toBeTruthy();
+  });
+});
+
+describe("moving a section's own folder to another place", () => {
+  const MOVED: StorageLocation = {
+    ...LOCAL,
+    id: "path:new",
+    name: "machines",
+    where: "backups/machines",
+    sections: [home("vms", "backups/machines/vms")],
+  };
+  const STEP = { domain: "vms", from: "backups/bombvault/vms", to: "backups/machines/vms", same: false, copies: null, backups: 0, pending: 0, key: "own:vms", keep: KEEP, keepThere: KEEP } as const;
+
+  it("opens the page of the folder the section went to, because the old page is gone", async () => {
+    vi.mocked(api.previewOwnFolders).mockResolvedValue({ ok: true, steps: [STEP] });
+    vi.mocked(api.moveOwnFolders).mockResolvedValue({ ok: true, steps: [STEP] });
+    vi.mocked(api.listStorageLocations).mockResolvedValue({ ok: true, locations: [MOVED] });
+    await renderPage();
+
+    await click(within(connection()).getAllByRole("button", { name: "Change" })[1]);
+    const dialog = screen.getByRole("dialog", { name: "Own folder of VMs" });
+    await click(within(dialog).getByRole("radio", { name: "Another place" }));
+    await act(async () => {
+      fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "backups/machines" } });
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 500));
+    });
+    getStorageLocation.mockImplementation(async (id) => {
+      if (id === "path:new") return { ok: true, location: MOVED };
+      throw new ApiError(404, "not found");
+    });
+    await click(within(dialog).getByRole("button", { name: "Switch" }));
+    await act(async () => {});
+
+    expect(api.moveOwnFolders).toHaveBeenCalled();
+    expect(getStorageLocation).toHaveBeenCalledWith("path:new");
+    expect(screen.queryByText("This storage location no longer exists.")).toBeNull();
   });
 });

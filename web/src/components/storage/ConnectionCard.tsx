@@ -35,8 +35,19 @@ function compressionLabel(mode: Compression): TranslationKey {
  * ConnectionCard says what a storage location is and where it lies, and holds
  * the settings that belong to the place as a whole. The address is changed
  * in a window of its own, which `onChange` opens where the location has one.
+ * `onMoved` hears of sections whose own folder went somewhere else.
  */
-export function ConnectionCard({ edit, onChange, hueIndex }: { edit: LocationEdit; onChange?: () => void; hueIndex: number }) {
+export function ConnectionCard({
+  edit,
+  onChange,
+  onMoved,
+  hueIndex,
+}: {
+  edit: LocationEdit;
+  onChange?: () => void;
+  onMoved?: (domains: OffsiteDomain[]) => void;
+  hueIndex: number;
+}) {
   const { t } = useT();
   const { location, records, can, save, follow, busy } = edit;
   const desktop = useDesktopApp();
@@ -219,7 +230,7 @@ export function ConnectionCard({ edit, onChange, hueIndex }: { edit: LocationEdi
           </SettingRow>
         )}
       </Rows>
-      {moving && <OwnFolderWindow domains={moving} onClose={() => setMoving(null)} />}
+      {moving && <OwnFolderWindow domains={moving} onClose={() => setMoving(null)} onMoved={onMoved} />}
     </Card>
   );
 }

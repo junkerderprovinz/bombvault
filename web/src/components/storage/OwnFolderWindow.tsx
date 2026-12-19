@@ -121,12 +121,15 @@ export function OwnFolderWindow({
   domains,
   target,
   onClose,
+  onMoved,
 }: {
   /** The sections picked to move when the window opens. */
   domains: OffsiteDomain[];
   /** The location picked when the window opens. */
   target?: string;
   onClose: () => void;
+  /** Called with the sections that switched at once, before the window closes. */
+  onMoved?: (domains: OffsiteDomain[]) => void;
 }) {
   const { t, lang } = useT();
   const { push } = useToast();
@@ -254,6 +257,7 @@ export function OwnFolderWindow({
     if (copying.length > 0) push(t("own.copying").replace("{name}", () => placeName).replace("{list}", () => names(copying)), "success");
     if (checking.length > 0) push(t("own.checking").replace("{name}", () => placeName).replace("{list}", () => names(checking)), "success");
     storageLocationsChanged();
+    onMoved?.(now.map((step) => step.domain));
     // A typed address keeps safety settings of its own, and they belong to
     // the path it became, so they open once the section points there.
     if (remoteAddress && now.length === 1 && later.length === 0) {
