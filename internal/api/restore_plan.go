@@ -40,11 +40,6 @@ func withPreviewBudget(ctx context.Context, d time.Duration) context.Context {
 // planListCap is how many paths of each kind of change the plan lists.
 const planListCap = 200
 
-// planFolderLookups is how many empty items of a dry run are looked up in the
-// snapshot to tell an empty folder from an empty file. Past it they count as
-// files, which only overstates the number of new files.
-const planFolderLookups = 100
-
 // changeExtra is the plan's own kind of change next to the definition's: a
 // path that is there now and not in the backup, which the restore leaves alone.
 const changeExtra = "extra"
@@ -110,6 +105,26 @@ type SharedFolder struct {
 	Containers []string `json:"containers"`
 }
 
+// emptyFolders tells which of the items a dry run reported with size 0 are
+// folders, with one listing of the snapshot. When the listing fails every item
+// stays a file, which only overstates the number of new files.
+func (s *Service) emptyFolders(ctx context.Context, ref repoRef, st restic.PreviewStep, items []restic.PreviewItem) map[string]bool {
+	byPath := make(map[string]string, len(items))
+	for _, it := range items {
+		byPath[path.Join(st.Subtree, filepath.ToSlash(it.Item))] = it.Item
+	}
+	folders := map[string]bool{}
+	err := s.engine.LsStreamNoLock(ctx, ref.repo, st.SnapshotID, ref.mode, func(e restic.FileEntry) {
+		if item, ok := byPath[path.Clean(e.Path)]; ok && e.Type == "dir" {
+			folders[item] = true
+		}
+	})
+	if err != nil {
+		return nil
+	}
+	return folders
+}
+
 // previewRestore runs the dry run of every step and returns the plan and the
 // bytes each target needs: a new file whole, a replaced file only by what it
 // grows. Directories are left out; restic reports one after its contents,
@@ -144,7 +159,6 @@ func (s *Service) previewRestore(ctx context.Context, sc restoreScope) (RestoreP
 	}
 	pctx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
-	lookups := 0
 	for _, st := range sc.steps {
 		// A target the restore adds nothing to still gets its free space shown.
 		target := st.Target
@@ -165,6 +179,7 @@ func (s *Service) previewRestore(ctx context.Context, sc restoreScope) (RestoreP
 			return s.toHostPath(p)
 		}
 		dirs := map[string]bool{}
+		var held []restic.PreviewItem
 		err := s.engine.RestorePreview(pctx, sc.ref.repo, st, sc.ref.mode, func(it restic.PreviewItem) {
 			p := path.Join(st.Target, filepath.ToSlash(it.Item))
 			if dirs[p] {
@@ -181,12 +196,10 @@ func (s *Service) previewRestore(ctx context.Context, sc restoreScope) (RestoreP
 					return
 				}
 				// A folder with nothing in it that is not there yet looks like an
-				// empty file, so only those are looked up in the snapshot.
-				if it.Size == 0 && lookups < planFolderLookups {
-					lookups++
-					if file, err := s.engine.HoldsFile(pctx, sc.ref.repo, st.SnapshotID, path.Join(st.Subtree, it.Item), sc.ref.mode); err == nil && !file {
-						return
-					}
+				// empty file, so those wait for the listing below.
+				if it.Size == 0 {
+					held = append(held, it)
+					return
 				}
 				plan.Added++
 				need[target] += it.Size
@@ -208,6 +221,15 @@ func (s *Service) previewRestore(ctx context.Context, sc restoreScope) (RestoreP
 				add(show(p), changeExtra)
 			}
 		})
+		if len(held) > 0 {
+			folders := s.emptyFolders(pctx, sc.ref, st, held)
+			for _, it := range held {
+				if !folders[it.Item] {
+					plan.Added++
+					add(show(path.Join(st.Target, filepath.ToSlash(it.Item))), changeAdded)
+				}
+			}
+		}
 		switch {
 		case err == nil:
 			continue

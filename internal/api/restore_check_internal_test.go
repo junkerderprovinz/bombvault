@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -29,9 +28,9 @@ type checkEngine struct {
 	openErr error
 	snaps   []restic.Snapshot
 	preview map[string][]restic.PreviewItem
-	// zeroFiles names the empty files of the snapshot by their base name;
-	// any other path HoldsFile is asked about is a folder.
-	zeroFiles map[string]bool
+	// listing is what LsStreamNoLock emits, lsErr what it fails with.
+	listing []restic.FileEntry
+	lsErr   error
 	hook      func(ctx context.Context) error
 	steps   []restic.PreviewStep
 	size    int64
@@ -47,8 +46,15 @@ func (e *checkEngine) StatsRestoreSize(context.Context, string, string, restic.M
 	return 1, e.size, nil
 }
 
-func (e *checkEngine) HoldsFile(_ context.Context, _, _, p string, _ restic.Mode) (bool, error) {
-	return e.zeroFiles[path.Base(p)], nil
+func (e *checkEngine) HoldsFile(context.Context, string, string, string, restic.Mode) (bool, error) {
+	return false, nil
+}
+
+func (e *checkEngine) LsStreamNoLock(_ context.Context, _, _ string, _ restic.Mode, onEntry func(restic.FileEntry)) error {
+	for _, en := range e.listing {
+		onEntry(en)
+	}
+	return e.lsErr
 }
 
 func (e *checkEngine) RestorePreview(ctx context.Context, _ string, st restic.PreviewStep, _ restic.Mode, onItem func(restic.PreviewItem)) error {
@@ -559,9 +565,9 @@ func TestCheckRestoreDoesNotCountAnEmptyFolderThatIsAlreadyThere(t *testing.T) {
 	}
 }
 
-func TestCheckRestoreCountsFilesNotAnEmptyFolderThatIsNotThereYet(t *testing.T) {
+func emptyItemsPlan(t *testing.T, eng *checkEngine) RestorePlan {
+	t.Helper()
 	dir := filepath.ToSlash(t.TempDir())
-	eng := &checkEngine{zeroFiles: map[string]bool{"zero.txt": true}}
 	eng.preview = map[string][]restic.PreviewItem{dir + "/into": {
 		{Action: "restored", Item: "/photo.jpg", Size: 5},
 		{Action: "restored", Item: "/zero.txt"},
@@ -573,7 +579,30 @@ func TestCheckRestoreCountsFilesNotAnEmptyFolderThatIsNotThereYet(t *testing.T) 
 	if err != nil {
 		t.Fatal(err)
 	}
+	return plan
+}
+
+func TestCheckRestoreCountsFilesNotAnEmptyFolderThatIsNotThereYet(t *testing.T) {
+	plan := emptyItemsPlan(t, &checkEngine{listing: []restic.FileEntry{
+		{Path: "/host/user/photos", Type: "dir"},
+		{Path: "/host/user/photos/zero.txt", Type: "file"},
+		{Path: "/host/user/photos/empty", Type: "dir"},
+	}})
 	if plan.Added != 2 || len(plan.Files) != 2 {
+		t.Fatalf("plan = %+v", plan)
+	}
+}
+
+func TestCheckRestoreStillCountsAnEmptyFile(t *testing.T) {
+	plan := emptyItemsPlan(t, &checkEngine{listing: []restic.FileEntry{{Path: "/host/user/photos/zero.txt", Type: "file"}}})
+	if plan.Added != 3 {
+		t.Fatalf("plan = %+v", plan)
+	}
+}
+
+func TestCheckRestoreCountsEmptyItemsAsFilesWhenTheListingFails(t *testing.T) {
+	plan := emptyItemsPlan(t, &checkEngine{lsErr: errors.New("repository unreachable")})
+	if plan.Added != 3 {
 		t.Fatalf("plan = %+v", plan)
 	}
 }
