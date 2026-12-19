@@ -19858,7 +19858,7 @@ func (s *Service) rcloneConfPath() string { return filepath.Join(s.cfg.DataDir, 
 
 // remotes runs rclone against this instance's own config file.
 func (s *Service) remotes() *remotes.Rclone {
-	s.rcloneOnce.Do(func() { s.rclone = &remotes.Rclone{Config: s.rcloneConfPath()} })
+	s.rcloneOnce.Do(func() { s.rclone = &remotes.Rclone{Bin: s.cfg.RcloneBinary, Config: s.rcloneConfPath()} })
 	return s.rclone
 }
 

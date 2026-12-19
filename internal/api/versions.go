@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"log"
 	"net/http"
@@ -36,32 +37,42 @@ var (
 	rcloneVersionRe = regexp.MustCompile(`^rclone v(\d+(?:\.\d+)+\S*)`)
 )
 
-// versionCommand runs one tool's version command and returns what it printed.
-type versionCommand func(ctx context.Context, tool string) ([]byte, error)
+// versionCommand runs the version command of one program and returns what it
+// printed.
+type versionCommand func(ctx context.Context, program string) ([]byte, error)
 
-func runVersionCommand(ctx context.Context, tool string) ([]byte, error) {
-	cmd := exec.CommandContext(ctx, tool, "version") //nolint:gosec // G204: tool is one of two fixed binary names
+func runVersionCommand(ctx context.Context, program string) ([]byte, error) {
+	cmd := exec.CommandContext(ctx, program, "version") //nolint:gosec // G204: the configured restic or rclone program
 	nowindow.Hide(cmd)
 	return cmd.Output()
 }
 
-// toolVersions reads the versions of restic and rclone once and keeps them:
-// both ship in the image and cannot change under a running process.
-var toolVersions = sync.OnceValue(func() ComponentVersions {
-	return probeToolVersions(runVersionCommand)
-})
+var (
+	toolVersionsOnce  sync.Once
+	toolVersionsCache ComponentVersions
+)
 
-func probeToolVersions(run versionCommand) ComponentVersions {
+// toolVersions reads the versions of the restic and rclone programs once and
+// keeps them: both ship with the app and cannot change under a running
+// process. A program without a configured path is looked up by name.
+var toolVersions = func(restic, rclone string) ComponentVersions {
+	toolVersionsOnce.Do(func() {
+		toolVersionsCache = probeToolVersions(restic, rclone, runVersionCommand)
+	})
+	return toolVersionsCache
+}
+
+func probeToolVersions(restic, rclone string, run versionCommand) ComponentVersions {
 	return ComponentVersions{
-		Restic: probeToolVersion(run, "restic", resticVersionRe),
-		Rclone: probeToolVersion(run, "rclone", rcloneVersionRe),
+		Restic: probeToolVersion(run, "restic", cmp.Or(restic, "restic"), resticVersionRe),
+		Rclone: probeToolVersion(run, "rclone", cmp.Or(rclone, "rclone"), rcloneVersionRe),
 	}
 }
 
-func probeToolVersion(run versionCommand, tool string, pattern *regexp.Regexp) *string {
+func probeToolVersion(run versionCommand, tool, program string, pattern *regexp.Regexp) *string {
 	ctx, cancel := context.WithTimeout(context.Background(), toolVersionTimeout)
 	defer cancel()
-	out, err := run(ctx, tool)
+	out, err := run(ctx, program)
 	if err != nil {
 		log.Printf("versions: %s version: %v", tool, err)
 		return nil
@@ -76,7 +87,7 @@ func probeToolVersion(run versionCommand, tool string, pattern *regexp.Regexp) *
 }
 
 func (h *Handler) handleVersions(w http.ResponseWriter, _ *http.Request) {
-	versions := toolVersions()
+	versions := toolVersions(h.cfg.ResticBinary, h.cfg.RcloneBinary)
 	versions.BombVault = Version
 	versions.Libraries = linkedLibraries()
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"versions": versions}))

@@ -105,9 +105,9 @@ func newEngine(t *testing.T) (*androidapps.Engine, *log, *fakeRunner, *fakeRepo)
 	t.Helper()
 	l := &log{}
 	run := &fakeRunner{log: l, out: map[string]string{
-		"pm install-create": "Success: created install session [4711]",
-		"pm install-commit": "Success",
-		"pm list packages":  "package:org.example.notes uid:10333",
+		"/system/bin/pm install-create": "Success: created install session [4711]",
+		"/system/bin/pm install-commit": "Success",
+		"/system/bin/pm list packages":  "package:org.example.notes uid:10333",
 	}}
 	repo := &fakeRepo{log: l, latest: map[string]string{}, files: map[string][]string{}}
 	e := &androidapps.Engine{
@@ -122,7 +122,7 @@ func TestBackupStopsTheAppBeforeAnythingIsCopied(t *testing.T) {
 	if _, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartAPK, androidapps.PartData}); err != nil {
 		t.Fatal(err)
 	}
-	stop := l.index("am force-stop org.example.notes")
+	stop := l.index("/system/bin/am force-stop org.example.notes")
 	first := l.index("restic backup")
 	if stop != 0 || first < 0 || stop > first {
 		t.Fatalf("force-stop must come first: %v", l.lines)
@@ -183,7 +183,7 @@ func TestBackupStopsAtTheFirstFailedPart(t *testing.T) {
 
 func TestBackupDoesNotCopyWhenTheAppCannotBeStopped(t *testing.T) {
 	e, l, run, _ := newEngine(t)
-	run.err = map[string]error{"am force-stop": errors.New("no root")}
+	run.err = map[string]error{"/system/bin/am force-stop": errors.New("no root")}
 	if _, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartData}); err == nil {
 		t.Fatal("a failed force-stop must stop the backup")
 	}
@@ -203,13 +203,13 @@ func TestRestoreOrder(t *testing.T) {
 	}
 	steps := []string{
 		"restic restore s-apk",
-		"pm install-create",
-		"pm install-write",
-		"pm install-commit 4711",
-		"am force-stop org.example.notes",
+		"/system/bin/pm install-create",
+		"/system/bin/pm install-write",
+		"/system/bin/pm install-commit 4711",
+		"/system/bin/am force-stop org.example.notes",
 		"restic restore s-data -> /",
-		"chown -R 10333:10333 /data/user/0/org.example.notes",
-		"restorecon -R /data/user/0/org.example.notes",
+		"/system/bin/chown -R 10333:10333 /data/user/0/org.example.notes",
+		"/system/bin/restorecon -R /data/user/0/org.example.notes",
 	}
 	prev := -1
 	for _, s := range steps {
@@ -230,7 +230,7 @@ func TestRestoreInstallsEverySplitIntoOneSession(t *testing.T) {
 	}
 	writes := 0
 	for _, s := range l.lines {
-		if strings.HasPrefix(s, "pm install-write -S 9 4711 ") {
+		if strings.HasPrefix(s, "/system/bin/pm install-write -S 9 4711 ") {
 			writes++
 		}
 	}
@@ -245,19 +245,19 @@ func TestRestoreChownsToTheUIDTheInstallGot(t *testing.T) {
 	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartData}); err != nil {
 		t.Fatal(err)
 	}
-	if l.index("chown -R 10333:10333 /data/user/0/org.example.notes") < 0 {
+	if l.index("/system/bin/chown -R 10333:10333 /data/user/0/org.example.notes") < 0 {
 		t.Fatalf("the uid pm reports wins over the stale one: %v", l.lines)
 	}
 }
 
 func TestRestoreFallsBackToTheListedUID(t *testing.T) {
 	e, l, run, repo := newEngine(t)
-	run.out["pm list packages"] = ""
+	run.out["/system/bin/pm list packages"] = ""
 	repo.latest["app:org.example.notes,app:org.example.notes:data"] = "s-data"
 	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartData}); err != nil {
 		t.Fatal(err)
 	}
-	if l.index("chown -R 10231:10231 ") < 0 {
+	if l.index("/system/bin/chown -R 10231:10231 ") < 0 {
 		t.Fatalf("apps.json uid expected: %v", l.lines)
 	}
 }
@@ -268,7 +268,7 @@ func TestRestoreRefusesAPartWithoutABackup(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "no backup") {
 		t.Fatalf("want a no-backup error, got %v", err)
 	}
-	if l.index("restic restore") >= 0 || l.index("chown") >= 0 {
+	if l.index("restic restore") >= 0 || l.index("/system/bin/chown") >= 0 {
 		t.Fatalf("nothing may be written: %v", l.lines)
 	}
 }
@@ -278,12 +278,12 @@ func TestRestoreAbandonsTheSessionWhenAnApkFails(t *testing.T) {
 	repo.latest["app:org.example.notes,app:org.example.notes:apk"] = "s-apk"
 	repo.files["s-apk"] = []string{"/data/app/x/base.apk"}
 	repo.latest["app:org.example.notes,app:org.example.notes:data"] = "s-data"
-	run.out["pm install-commit"] = "Failure [INSTALL_FAILED_VERSION_DOWNGRADE]"
+	run.out["/system/bin/pm install-commit"] = "Failure [INSTALL_FAILED_VERSION_DOWNGRADE]"
 	err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartAPK, androidapps.PartData})
 	if err == nil || !strings.Contains(err.Error(), "INSTALL_FAILED_VERSION_DOWNGRADE") {
 		t.Fatalf("want the install failure, got %v", err)
 	}
-	if l.index("restic restore s-data") >= 0 || l.last("chown") >= 0 {
+	if l.index("restic restore s-data") >= 0 || l.last("/system/bin/chown") >= 0 {
 		t.Fatalf("data must not be written over an app that did not install: %v", l.lines)
 	}
 }
@@ -297,13 +297,13 @@ func TestRestoreExternalPartsKeepTheirGroupAndGetTheNewUser(t *testing.T) {
 	if l.index("restic restore s-ext -> /") < 0 {
 		t.Fatalf("the snapshot is restored in place: %v", l.lines)
 	}
-	if l.index("chown -R 10333 /storage/emulated/0/Android/data/org.example.notes") < 0 {
+	if l.index("/system/bin/chown -R 10333 /storage/emulated/0/Android/data/org.example.notes") < 0 {
 		t.Fatalf("only the owner changes, the group the file system gave stays: %v", l.lines)
 	}
-	if l.index("chown -R 10333:") >= 0 {
+	if l.index("/system/bin/chown -R 10333:") >= 0 {
 		t.Fatalf("a group must not be set on shared storage: %v", l.lines)
 	}
-	if l.index("restorecon -R /storage/emulated/0/Android/data/org.example.notes") < 0 {
+	if l.index("/system/bin/restorecon -R /storage/emulated/0/Android/data/org.example.notes") < 0 {
 		t.Fatalf("labels are reset: %v", l.lines)
 	}
 }
@@ -329,9 +329,9 @@ func TestRootReadsAndRestoresExternalDataThroughTheRawFolder(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"chown -R 10333 /data/media/0/Android/media/org.example.notes",
-		"chown -R 10333 /data/media/0/Android/obb/org.example.notes",
-		"restorecon -R /data/media/0/Android/obb/org.example.notes",
+		"/system/bin/chown -R 10333 /data/media/0/Android/media/org.example.notes",
+		"/system/bin/chown -R 10333 /data/media/0/Android/obb/org.example.notes",
+		"/system/bin/restorecon -R /data/media/0/Android/obb/org.example.notes",
 	} {
 		if l.index(want) < 0 {
 			t.Fatalf("missing %q in %v", want, l.lines)
@@ -343,5 +343,24 @@ func TestSortedPartsStayInRestoreOrder(t *testing.T) {
 	parts, _ := androidapps.ParseParts([]string{"media", "data", "apk"})
 	if !slices.Equal(parts, []androidapps.Part{androidapps.PartAPK, androidapps.PartData, androidapps.PartMedia}) {
 		t.Fatalf("the apk has to come first: %v", parts)
+	}
+}
+
+func TestSystemCommandsAreStartedByAbsolutePath(t *testing.T) {
+	e, l, _, repo := newEngine(t)
+	repo.latest["app:org.example.notes,app:org.example.notes:apk"] = "s-apk"
+	repo.latest["app:org.example.notes,app:org.example.notes:data"] = "s-data"
+	repo.files["s-apk"] = []string{"/data/app/x/base.apk"}
+	parts := []androidapps.Part{androidapps.PartAPK, androidapps.PartData}
+	if _, err := e.BackupApp(context.Background(), notes, parts); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.RestoreApp(context.Background(), notes, parts); err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range l.lines {
+		if !strings.HasPrefix(line, "restic ") && !strings.HasPrefix(line, "/system/bin/") {
+			t.Errorf("%q is started by name, which Android 10 and 11 kill with SIGSYS", line)
+		}
 	}
 }

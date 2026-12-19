@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"os"
 	"os/exec"
 	"time"
 )
@@ -16,6 +17,19 @@ const hostShellTimeout = 5 * time.Minute
 // sh before Go closes the pipes. Without it, a background child that inherited
 // a pipe would keep Wait blocked past hostShellTimeout.
 const hostShellWaitDelay = 10 * time.Second
+
+// androidShell is the shell of an Android phone, which has no sh on PATH that
+// the app may look up: the lookup is killed by seccomp on Android 10 and 11.
+var androidShell = "/system/bin/sh"
+
+// hostShellProgram is the shell a hook runs in: the phone's own where there is
+// one, sh by name elsewhere.
+func hostShellProgram() string {
+	if _, err := os.Stat(androidShell); err == nil {
+		return androidShell
+	}
+	return "sh"
+}
 
 // HostShell runs the global pre and post hooks of a "Backup Everything" pass.
 // They run in BombVault's own container, because a whole pass has no single
@@ -41,7 +55,7 @@ func (execHostShell) Run(ctx context.Context, cmd string) error {
 	// /api/settings, which is same-site (csrfGate) and behind the login when
 	// one is set; the settings import strips both hook fields. Any new way of
 	// writing them needs the same protection.
-	c := exec.CommandContext(ctx, "sh", "-c", cmd) //nolint:gosec // G204: an operator-configured hook command is the feature, see above
+	c := exec.CommandContext(ctx, hostShellProgram(), "-c", cmd) //nolint:gosec // G204: an operator-configured hook command is the feature, see above
 	configureHookProcGroup(c)
 
 	// Capped so a hook flooding stdout cannot grow memory without bound.

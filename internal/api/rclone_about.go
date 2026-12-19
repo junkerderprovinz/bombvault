@@ -1,6 +1,7 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -36,12 +37,12 @@ type aboutResult struct {
 
 // rcloneAbout asks an rclone remote how much room it has, using this
 // instance's own rclone configuration rather than whatever the process
-// environment happens to carry.
-func rcloneAbout(ctx context.Context, configPath, remote string) (aboutResult, error) {
+// environment happens to carry. An empty bin runs the rclone on PATH.
+func rcloneAbout(ctx context.Context, bin, configPath, remote string) (aboutResult, error) {
 	ctx, cancel := context.WithTimeout(ctx, rcloneAboutTimeout)
 	defer cancel()
 
-	cmd := exec.CommandContext(ctx, "rclone", rcloneAboutArgs(remote)...) //nolint:gosec // G204: the remote comes from a stored repository location
+	cmd := exec.CommandContext(ctx, cmp.Or(bin, "rclone"), rcloneAboutArgs(remote)...) //nolint:gosec // G204: the remote comes from a stored repository location
 	cmd.Env = append(os.Environ(), "RCLONE_CONFIG="+configPath)
 	nowindow.Hide(cmd)
 	out, err := cmd.Output()

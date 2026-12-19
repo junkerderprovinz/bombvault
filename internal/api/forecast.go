@@ -94,7 +94,7 @@ func (s *Service) rcloneAboutFn() func(context.Context, string) (aboutResult, er
 	}
 	config := filepath.Join(s.cfg.DataDir, "rclone.conf")
 	return func(ctx context.Context, remote string) (aboutResult, error) {
-		return rcloneAbout(ctx, config, remote)
+		return rcloneAbout(ctx, s.cfg.RcloneBinary, config, remote)
 	}
 }
 

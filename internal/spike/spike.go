@@ -3,6 +3,7 @@
 package spike
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"os"
@@ -48,6 +49,13 @@ type Deps struct {
 	// ZFSTest reaches the pool owner over SSH and reports what it found, or why
 	// the ZFS domain cannot read it. Nil while the domain is off.
 	ZFSTest func() (string, error)
+	// Restic and Rclone are the programs to start, by absolute path where the
+	// app ships them. Empty means the one on PATH.
+	Restic string
+	Rclone string
+	// Phone is set on an Android phone, where a program is never looked up on
+	// PATH because Android 10 and 11 kill the lookup.
+	Phone bool
 }
 
 // Run executes the probes in order. A panicking probe becomes a failed check.
@@ -120,7 +128,7 @@ var resticVersionRe = regexp.MustCompile(`restic\s+(\d+)\.(\d+)`)
 // probeRestic checks that restic is on PATH and at least version 0.17.
 func probeRestic(deps Deps) (string, error) {
 	//nolint:gosec // G204: restic is a known binary, no user input in args
-	out, err := exec.Command("restic", "version").CombinedOutput()
+	out, err := exec.Command(cmp.Or(deps.Restic, "restic"), "version").CombinedOutput()
 	if err != nil {
 		return "", fmt.Errorf("restic not found or failed: %w", err)
 	}
@@ -139,7 +147,10 @@ func probeRestic(deps Deps) (string, error) {
 }
 
 // probeQemuImg checks that qemu-img is on PATH.
-func probeQemuImg(_ Deps) (string, error) {
+func probeQemuImg(deps Deps) (string, error) {
+	if deps.Phone {
+		return "", fmt.Errorf("a phone does not run virtual machines")
+	}
 	//nolint:gosec // G204: qemu-img is a known binary, no user input
 	out, err := exec.Command("qemu-img", "--version").CombinedOutput()
 	if err != nil {
@@ -151,9 +162,9 @@ func probeQemuImg(_ Deps) (string, error) {
 
 // probeRclone checks that rclone is on PATH. It asks for the plain version,
 // because "rclone version --check" contacts rclone.org.
-func probeRclone(_ Deps) (string, error) {
+func probeRclone(deps Deps) (string, error) {
 	//nolint:gosec // G204: rclone is a known binary, no user input
-	out, err := exec.Command("rclone", "version").CombinedOutput()
+	out, err := exec.Command(cmp.Or(deps.Rclone, "rclone"), "version").CombinedOutput()
 	if err != nil {
 		return "", fmt.Errorf("rclone not found: %w", err)
 	}

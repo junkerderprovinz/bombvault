@@ -448,6 +448,9 @@ type DiffResult struct {
 type Restic struct {
 	// Bin is the path (or name) of the restic binary.  Defaults to "restic".
 	Bin string
+	// Rclone is the path of the rclone program restic starts for rclone
+	// repositories. Empty leaves restic to look rclone up on PATH.
+	Rclone string
 	// RcloneConfig is the path to the rclone config file. When set AND the file
 	// exists, RCLONE_CONFIG is exported for every restic run so rclone-backed
 	// (off-site) repos authenticate. Ignored for local repos.
@@ -471,6 +474,15 @@ func (r Restic) bin() string {
 		return r.Bin
 	}
 	return "restic"
+}
+
+// withRclone puts the rclone path in front of args. restic would otherwise
+// look rclone up by name, and on Android that lookup is killed by seccomp.
+func (r Restic) withRclone(args []string) []string {
+	if r.Rclone == "" {
+		return args
+	}
+	return append([]string{"--option=rclone.program=" + r.Rclone}, args...)
 }
 
 // ---- argv builders ---------------------------------------------------------

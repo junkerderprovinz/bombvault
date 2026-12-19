@@ -4464,6 +4464,9 @@ func (h *Handler) runSpikeAndCache() (any, bool) {
 		ContainerPath: h.svc.ContainerPath(),
 		LibvirtTest:   h.svc.LibvirtReachable,
 		ZFSTest:       h.svc.ZFSSpikeStatus,
+		Restic:        h.cfg.ResticBinary,
+		Rclone:        h.cfg.RcloneBinary,
+		Phone:         h.svc.onAndroid(),
 	}
 	checks, allOK := spike.Run(deps, h.probes)
 	h.spikeMu.Lock()

@@ -86,7 +86,7 @@ func (e *Engine) exists(p string) bool {
 // then backs up each part as a snapshot of its own.
 func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, error) {
 	rep := Report{Package: app.Package}
-	if _, err := e.Runner.Run(ctx, "am", "force-stop", app.Package); err != nil {
+	if _, err := e.Runner.Run(ctx, sysBin+"am", "force-stop", app.Package); err != nil {
 		return rep, fmt.Errorf("%s: stopping the app: %w", app.Package, err)
 	}
 	for _, part := range parts {
@@ -144,7 +144,7 @@ func (e *Engine) RestoreApp(ctx context.Context, app App, parts []Part) error {
 			}
 		}
 	}
-	if _, err := e.Runner.Run(ctx, "am", "force-stop", app.Package); err != nil {
+	if _, err := e.Runner.Run(ctx, sysBin+"am", "force-stop", app.Package); err != nil {
 		return fmt.Errorf("%s: stopping the app: %w", app.Package, err)
 	}
 	for _, part := range parts {
@@ -165,16 +165,21 @@ func (e *Engine) RestoreApp(ctx context.Context, app App, parts []Part) error {
 			if external && !e.exists(p) {
 				continue
 			}
-			if _, err := e.Runner.Run(ctx, "chown", "-R", owner, p); err != nil {
+			if _, err := e.Runner.Run(ctx, sysBin+"chown", "-R", owner, p); err != nil {
 				return fmt.Errorf("%s: giving %s to the app: %w", app.Package, part, err)
 			}
-			if _, err := e.Runner.Run(ctx, "restorecon", "-R", p); err != nil {
+			if _, err := e.Runner.Run(ctx, sysBin+"restorecon", "-R", p); err != nil {
 				return fmt.Errorf("%s: resetting the security labels of %s: %w", app.Package, part, err)
 			}
 		}
 	}
 	return nil
 }
+
+// sysBin is where Android keeps the tools the engine runs. They are started by
+// absolute path because a lookup on PATH is killed by seccomp on Android 10
+// and 11.
+const sysBin = "/system/bin/"
 
 var sessionRe = regexp.MustCompile(`\[(\d+)\]`)
 
@@ -202,7 +207,7 @@ func (e *Engine) install(ctx context.Context, app App, snapshot string) error {
 	if len(apks) == 0 {
 		return fmt.Errorf("%s: the APK backup holds no APK", app.Package)
 	}
-	out, err := e.Runner.Run(ctx, "pm", "install-create", "-r", "-d")
+	out, err := e.Runner.Run(ctx, sysBin+"pm", "install-create", "-r", "-d")
 	if err != nil {
 		return fmt.Errorf("%s: starting the install: %w", app.Package, err)
 	}
@@ -216,11 +221,11 @@ func (e *Engine) install(ctx context.Context, app App, snapshot string) error {
 		if err != nil {
 			return e.abandon(ctx, session, err)
 		}
-		if _, err := e.Runner.Run(ctx, "pm", "install-write", "-S", strconv.FormatInt(fi.Size(), 10), session, filepath.Base(apk), apk); err != nil {
+		if _, err := e.Runner.Run(ctx, sysBin+"pm", "install-write", "-S", strconv.FormatInt(fi.Size(), 10), session, filepath.Base(apk), apk); err != nil {
 			return e.abandon(ctx, session, fmt.Errorf("%s: writing %s: %w", app.Package, filepath.Base(apk), err))
 		}
 	}
-	out, err = e.Runner.Run(ctx, "pm", "install-commit", session)
+	out, err = e.Runner.Run(ctx, sysBin+"pm", "install-commit", session)
 	if err != nil {
 		return fmt.Errorf("%s: installing: %w", app.Package, err)
 	}
@@ -231,7 +236,7 @@ func (e *Engine) install(ctx context.Context, app App, snapshot string) error {
 }
 
 func (e *Engine) abandon(ctx context.Context, session string, cause error) error {
-	_, _ = e.Runner.Run(ctx, "pm", "install-abandon", session)
+	_, _ = e.Runner.Run(ctx, sysBin+"pm", "install-abandon", session)
 	return cause
 }
 
@@ -240,7 +245,7 @@ var uidRe = regexp.MustCompile(`uid:(\d+)`)
 // uid is the user id the app runs under now. A reinstall may have given it a
 // new one, so the system's answer outranks the list's.
 func (e *Engine) uid(ctx context.Context, app App) int {
-	out, err := e.Runner.Run(ctx, "pm", "list", "packages", "-U", app.Package)
+	out, err := e.Runner.Run(ctx, sysBin+"pm", "list", "packages", "-U", app.Package)
 	if err == nil {
 		for _, line := range strings.Split(out, "\n") {
 			if !strings.HasPrefix(strings.TrimSpace(line), "package:"+app.Package+" ") {
