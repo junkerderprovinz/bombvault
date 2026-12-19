@@ -1,23 +1,90 @@
 package androidapps
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
 )
 
-// Selector says which apps a template covers. The rules add up: an app is in
-// when any one of them takes it.
+// Selector says which apps a template covers. User, System, NameContains and
+// Tags narrow each other: an app is in when it passes every one that is set,
+// and a rule with none of them set selects nothing. Packages are named apps and
+// join whatever the rest selects. UpdatedWithinDays and Exclude trim the result.
 type Selector struct {
 	User     bool     `json:"user"`
 	System   bool     `json:"system"`
 	Packages []string `json:"packages,omitempty"`
-	// Label takes every app whose name contains it, in any case.
-	Label string `json:"label,omitempty"`
+	// NameContains takes every app whose name contains it, in any case.
+	NameContains string `json:"nameContains,omitempty"`
+	// Tags takes the apps that carry any one of these labels, in any case.
+	Tags []string `json:"tags,omitempty"`
+	// UpdatedWithinDays keeps only apps installed or updated that recently.
+	UpdatedWithinDays int `json:"updatedWithinDays,omitempty"`
+	// Exclude lists packages no rule may take.
+	Exclude []string `json:"exclude,omitempty"`
+}
+
+// UnmarshalJSON reads the key "label" an older template stored its name rule under.
+func (s *Selector) UnmarshalJSON(b []byte) error {
+	type plain Selector
+	var raw struct {
+		plain
+		Label string `json:"label"`
+	}
+	if err := json.Unmarshal(b, &raw); err != nil {
+		return err
+	}
+	*s = Selector(raw.plain)
+	if s.NameContains == "" {
+		s.NameContains = raw.Label
+	}
+	return nil
+}
+
+// Empty is whether no rule says which apps to take.
+func (s Selector) Empty() bool {
+	return !s.User && !s.System && len(s.Packages) == 0 && strings.TrimSpace(s.NameContains) == "" && len(s.Tags) == 0
+}
+
+func hasFold(list []string, want string) bool {
+	return slices.ContainsFunc(list, func(s string) bool { return strings.EqualFold(strings.TrimSpace(s), want) })
+}
+
+// Takes reports whether the rule covers a, which carries tags, at time now.
+func (s Selector) Takes(a App, tags []string, now time.Time) bool {
+	if slices.Contains(s.Exclude, a.Package) {
+		return false
+	}
+	if slices.Contains(s.Packages, a.Package) {
+		return true
+	}
+	scoped := s.User || s.System
+	name := strings.ToLower(strings.TrimSpace(s.NameContains))
+	if !scoped && name == "" && len(s.Tags) == 0 {
+		return false
+	}
+	if scoped && !(s.User && !a.System || s.System && a.System) {
+		return false
+	}
+	if name != "" && !strings.Contains(strings.ToLower(a.Label), name) {
+		return false
+	}
+	if len(s.Tags) > 0 && !slices.ContainsFunc(s.Tags, func(t string) bool { return hasFold(tags, t) }) {
+		return false
+	}
+	if s.UpdatedWithinDays > 0 {
+		since := now.AddDate(0, 0, -s.UpdatedWithinDays).UnixMilli()
+		if a.UpdatedAt == 0 || a.UpdatedAt < since {
+			return false
+		}
+	}
+	return true
 }
 
 // Template is a named rule: which apps, which parts, where to and when.
@@ -48,16 +115,12 @@ func (t Template) KeepOrDefault() int {
 	return t.Keep
 }
 
-// Matching lists the apps in apps the template covers, sorted by label.
-func (t Template) Matching(apps []App) []App {
+// Matching lists the apps in apps the template covers, sorted by label. tags
+// holds the labels of each app by package.
+func (t Template) Matching(apps []App, tags map[string][]string, now time.Time) []App {
 	var out []App
-	label := strings.ToLower(strings.TrimSpace(t.Select.Label))
 	for _, a := range apps {
-		switch {
-		case t.Select.User && !a.System,
-			t.Select.System && a.System,
-			slices.Contains(t.Select.Packages, a.Package),
-			label != "" && strings.Contains(strings.ToLower(a.Label), label):
+		if t.Select.Takes(a, tags[a.Package], now) {
 			out = append(out, a)
 		}
 	}
@@ -69,8 +132,8 @@ func (t Template) Matching(apps []App) []App {
 
 // Pick is Matching against the apps installed now, plus the part of it that
 // has no backup yet: apps installed since the last run.
-func (t Template) Pick(apps []App, backedUp map[string]bool) (all, fresh []App) {
-	all = t.Matching(apps)
+func (t Template) Pick(apps []App, tags map[string][]string, now time.Time, backedUp map[string]bool) (all, fresh []App) {
+	all = t.Matching(apps, tags, now)
 	for _, a := range all {
 		if !backedUp[a.Package] {
 			fresh = append(fresh, a)
@@ -86,6 +149,8 @@ func (t Template) Copy(name string) Template {
 	c.Name = name
 	c.Parts = slices.Clone(t.Parts)
 	c.Select.Packages = slices.Clone(t.Select.Packages)
+	c.Select.Tags = slices.Clone(t.Select.Tags)
+	c.Select.Exclude = slices.Clone(t.Select.Exclude)
 	return c
 }
 
@@ -94,9 +159,11 @@ func (t Template) Validate() error {
 	if strings.TrimSpace(t.Name) == "" {
 		return errors.New("a template needs a name")
 	}
-	s := t.Select
-	if !s.User && !s.System && len(s.Packages) == 0 && strings.TrimSpace(s.Label) == "" {
+	if t.Select.Empty() {
 		return errors.New("pick which apps the template covers")
+	}
+	if t.Select.UpdatedWithinDays < 0 || t.Select.UpdatedWithinDays > 3650 {
+		return errors.New("updated within between 1 and 3650 days")
 	}
 	names := make([]string, len(t.Parts))
 	for i, p := range t.Parts {

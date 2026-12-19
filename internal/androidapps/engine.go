@@ -24,6 +24,12 @@ type Repo interface {
 	Restore(ctx context.Context, snapshot, target string) error
 }
 
+// Protector is a Repo that can mark a snapshot as one a keep rule spares. The
+// snapshot may get a new id, which is returned.
+type Protector interface {
+	SetProtected(ctx context.Context, snapshot string, on bool) (string, error)
+}
+
 // Result is what one backed up part left in the repository.
 type Result struct {
 	SnapshotID string
@@ -136,6 +142,18 @@ func (e *Engine) RestoreApp(ctx context.Context, app App, parts []Part) error {
 			return fmt.Errorf("%s: no backup of %s yet", app.Package, part)
 		}
 		snaps[part] = id
+	}
+	return e.RestoreAppFrom(ctx, app, snaps)
+}
+
+// RestoreAppFrom is RestoreApp for the given snapshot of each part, so an
+// older version can be put back.
+func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]string) error {
+	var parts []Part
+	for _, part := range AllParts {
+		if _, ok := snaps[part]; ok {
+			parts = append(parts, part)
+		}
 	}
 	for _, part := range parts {
 		if part == PartAPK {

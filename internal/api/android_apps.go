@@ -13,6 +13,7 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -135,6 +136,35 @@ func (r *resticAppRepo) Latest(ctx context.Context, tags []string) (string, erro
 	return best.ID, nil
 }
 
+// SetProtected adds or removes the protected tag. restic writes a tagged
+// snapshot anew, so the id it has afterwards is found by the one it came from.
+func (r *resticAppRepo) SetProtected(ctx context.Context, snapshot string, on bool) (string, error) {
+	var add, remove []string
+	if on {
+		add = []string{restic.ProtectedTag}
+	} else {
+		remove = []string{restic.ProtectedTag}
+	}
+	if err := r.engine.Tag(ctx, r.repo, []string{snapshot}, add, remove, r.mode); err != nil {
+		return "", err
+	}
+	snaps, err := r.engine.Snapshots(ctx, r.repo, r.mode)
+	if err != nil {
+		return "", err
+	}
+	for _, sn := range snaps {
+		if sameSnapshot(sn.Original, snapshot) && slices.Contains(sn.Tags, restic.ProtectedTag) == on {
+			return sn.ID, nil
+		}
+	}
+	return "", fmt.Errorf("snapshot %s is not in the repository after the tag change", snapshot)
+}
+
+// sameSnapshot compares ids that may be given in full or as a prefix.
+func sameSnapshot(a, b string) bool {
+	return a != "" && b != "" && (strings.HasPrefix(a, b) || strings.HasPrefix(b, a))
+}
+
 func hasAllTags(have, want []string) bool {
 	for _, t := range want {
 		if !slices.Contains(have, t) {
@@ -227,6 +257,8 @@ type androidRun struct {
 	repoID   string
 	keep     int
 	fresh    int
+	// snaps, when set, are the snapshots a restore puts back instead of the newest.
+	snaps map[androidapps.Part]string
 }
 
 // startAndroidRun begins a run in the background. Only one runs at a time.
@@ -267,7 +299,11 @@ func (s *Service) runAndroid(run androidRun) {
 		s.setAndroidJob(func(j *androidJob) { j.Current = cmp.Or(app.Label, app.Package) })
 		var err error
 		if run.kind == "restore" {
-			err = eng.RestoreApp(ctx, app, run.parts)
+			if run.snaps != nil {
+				err = eng.RestoreAppFrom(ctx, app, run.snaps)
+			} else {
+				err = eng.RestoreApp(ctx, app, run.parts)
+			}
 		} else {
 			err = s.backupAndroidApp(ctx, eng, repo, app, run)
 		}
@@ -291,21 +327,51 @@ func (s *Service) backupAndroidApp(ctx context.Context, eng *androidapps.Engine,
 		if rErr := s.store.RecordAndroidAppBackup(rec); rErr != nil {
 			err = errors.Join(err, rErr)
 		}
-		s.keepAndroidBackups(ctx, repo, app.Package, p.Part, run.keep)
+		s.keepAndroidBackups(ctx, repo, run.repoID, app.Package, p.Part, run.keep)
 	}
 	return err
 }
 
-// keepAndroidBackups forgets the oldest backups of a part beyond keep. The
-// space comes back with the next prune of the repository.
-func (s *Service) keepAndroidBackups(ctx context.Context, repo androidapps.Repo, pkg string, part androidapps.Part, keep int) {
+// androidKeepPolicy keeps the newest backups of a part and every protected one.
+func androidKeepPolicy(keep int) restic.RetentionPolicy {
+	return restic.RetentionPolicy{KeepLast: keep, KeepProtected: true}
+}
+
+// keepAndroidBackups forgets the oldest backups of a part beyond keep, sparing
+// the protected ones, and drops the versions that are gone. The space comes
+// back with the next prune of the repository.
+func (s *Service) keepAndroidBackups(ctx context.Context, repo androidapps.Repo, repoID, pkg string, part androidapps.Part, keep int) {
 	r, ok := repo.(*resticAppRepo)
 	if !ok {
 		return
 	}
 	tag := androidapps.Tags(pkg, part)[1]
-	if err := s.forgetWithLockHeal(ctx, r.repo, restic.RetentionPolicy{KeepLast: keep}, r.mode, []string{tag}, false); err != nil {
+	if err := s.forgetWithLockHeal(ctx, r.repo, androidKeepPolicy(keep), r.mode, []string{tag}, false); err != nil {
 		log.Printf("android: keeping %d backups of %s: %v", keep, tag, err)
+		return
+	}
+	snaps, err := s.engine.Snapshots(ctx, r.repo, r.mode)
+	if err != nil {
+		log.Printf("android: listing the backups of %s: %v", tag, err)
+		return
+	}
+	versions, err := s.store.AndroidAppVersions(pkg)
+	if err != nil {
+		return
+	}
+	var live []string
+	for _, v := range versions {
+		if v.Part != string(part) || v.Repo != repoID {
+			continue
+		}
+		if slices.ContainsFunc(snaps, func(sn restic.Snapshot) bool {
+			return hasAllTags(sn.Tags, []string{tag}) && sameSnapshot(sn.ID, v.SnapshotID)
+		}) {
+			live = append(live, v.SnapshotID)
+		}
+	}
+	if err := s.store.KeepAndroidAppVersions(pkg, string(part), repoID, live); err != nil {
+		log.Printf("android: dropping the forgotten versions of %s: %v", tag, err)
 	}
 }
 
@@ -337,11 +403,15 @@ func (s *Service) runAndroidTemplate(t androidapps.Template) error {
 	if err != nil {
 		return err
 	}
+	labels, err := s.store.AndroidLabels()
+	if err != nil {
+		return err
+	}
 	have := map[string]bool{}
 	for _, r := range rows {
 		have[r.Package] = true
 	}
-	matched, fresh := t.Pick(apps, have)
+	matched, fresh := t.Pick(apps, labels, time.Now(), have)
 	if len(matched) == 0 {
 		return errors.New("no installed app fits this template")
 	}
@@ -411,6 +481,8 @@ type androidAppView struct {
 	LastBackup  int64    `json:"lastBackup"`
 	Bytes       int64    `json:"bytes"`
 	Parts       []string `json:"parts"`
+	Labels      []string `json:"labels"`
+	UpdatedAt   int64    `json:"updatedAt"`
 }
 
 func (s *Service) androidAppViews() ([]androidAppView, error) {
@@ -422,13 +494,17 @@ func (s *Service) androidAppViews() ([]androidAppView, error) {
 	if err != nil {
 		return nil, err
 	}
+	labels, err := s.store.AndroidLabels()
+	if err != nil {
+		return nil, err
+	}
 	byPkg := map[string][]store.AndroidAppBackup{}
 	for _, r := range rows {
 		byPkg[r.Package] = append(byPkg[r.Package], r)
 	}
 	out := make([]androidAppView, 0, len(apps))
 	for _, a := range apps {
-		v := androidAppView{Package: a.Package, Label: cmp.Or(a.Label, a.Package), VersionName: a.VersionName, System: a.System, Parts: []string{}}
+		v := androidAppView{Package: a.Package, Label: cmp.Or(a.Label, a.Package), VersionName: a.VersionName, System: a.System, Parts: []string{}, Labels: append([]string{}, labels[a.Package]...), UpdatedAt: a.UpdatedAt}
 		if name := filepath.Base(a.Icon); androidIconRe.MatchString(name) {
 			if _, err := os.Stat(filepath.Join(androidapps.IconDir(s.cfg.DataDir), name)); err == nil {
 				v.Icon = "/api/android/icons/" + name
@@ -559,13 +635,14 @@ func (h *Handler) handleAndroidTemplates(w http.ResponseWriter, _ *http.Request)
 	}
 	apps, _ := androidapps.Load(h.svc.cfg.DataDir)
 	rows, _ := h.svc.store.AndroidAppBackups()
+	labels, _ := h.svc.store.AndroidLabels()
 	have := map[string]bool{}
 	for _, row := range rows {
 		have[row.Package] = true
 	}
 	views := make([]templateView, 0, len(all))
 	for _, t := range all {
-		matched, fresh := t.Pick(apps, have)
+		matched, fresh := t.Pick(apps, labels, time.Now(), have)
 		views = append(views, templateView{Template: t, Matches: len(matched), New: len(fresh)})
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"templates": views}))
@@ -673,4 +750,244 @@ func (s *Service) runningJobs() int {
 		n++
 	}
 	return n
+}
+
+const (
+	maxAndroidLabels   = 30
+	maxAndroidLabelLen = 40
+	maxAndroidNoteLen  = 500
+)
+
+// androidVersionView is a backup of a part as the Apps page lists it.
+type androidVersionView struct {
+	ID        int64  `json:"id"`
+	Package   string `json:"package"`
+	Part      string `json:"part"`
+	Repo      string `json:"repo"`
+	Snapshot  string `json:"snapshot"`
+	At        int64  `json:"at"`
+	Bytes     int64  `json:"bytes"`
+	Note      string `json:"note"`
+	Protected bool   `json:"protected"`
+}
+
+func versionView(v store.AndroidAppVersion) androidVersionView {
+	return androidVersionView{ID: v.ID, Package: v.Package, Part: v.Part, Repo: v.Repo, Snapshot: v.SnapshotID, At: v.At, Bytes: v.Bytes, Note: v.Note, Protected: v.Protected}
+}
+
+// GET /api/android/apps/{pkg}/versions
+func (h *Handler) handleAndroidVersions(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	rows, err := h.svc.store.AndroidAppVersions(r.PathValue("pkg"))
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	out := make([]androidVersionView, 0, len(rows))
+	for _, v := range rows {
+		out = append(out, versionView(v))
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"versions": out}))
+}
+
+// setAndroidVersion saves the note of a version and, when the flag changes,
+// marks or unmarks its snapshot in the repository.
+func (s *Service) setAndroidVersion(ctx context.Context, id int64, note *string, protected *bool) error {
+	v, err := s.store.AndroidAppVersion(id)
+	if err != nil {
+		return err
+	}
+	if note != nil {
+		v.Note = strings.TrimSpace(*note)
+		if len([]rune(v.Note)) > maxAndroidNoteLen {
+			return fmt.Errorf("a note takes at most %d characters", maxAndroidNoteLen)
+		}
+	}
+	if protected != nil && *protected != v.Protected {
+		repo, err := s.openAndroidRepo(ctx, v.Repo)
+		if err != nil {
+			return err
+		}
+		if p, ok := repo.(androidapps.Protector); ok {
+			unlock, free := s.tryLockDomainFor("files", "tag")
+			if !free {
+				return s.busyErr("files", errDomainBusy)
+			}
+			defer unlock()
+			snap, err := p.SetProtected(ctx, v.SnapshotID, *protected)
+			if err != nil {
+				return err
+			}
+			if err := s.store.SetAndroidAppVersionSnapshot(id, snap); err != nil {
+				return err
+			}
+		}
+		v.Protected = *protected
+	}
+	return s.store.UpdateAndroidAppVersion(id, v.Note, v.Protected)
+}
+
+func versionID(r *http.Request) (int64, bool) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	return id, err == nil
+}
+
+// PATCH /api/android/versions/{id}
+func (h *Handler) handleAndroidVersionPatch(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	var body struct {
+		Note      *string `json:"note"`
+		Protected *bool   `json:"protected"`
+	}
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	id, ok := versionID(r)
+	if !ok {
+		writeJSON(w, http.StatusOK, failEnvelope(store.ErrNoAndroidVersion))
+		return
+	}
+	if err := h.svc.setAndroidVersion(r.Context(), id, body.Note, body.Protected); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	v, err := h.svc.store.AndroidAppVersion(id)
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"version": versionView(v)}))
+}
+
+// POST /api/android/versions/{id}/restore
+func (h *Handler) handleAndroidVersionRestore(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	id, ok := versionID(r)
+	if !ok {
+		writeJSON(w, http.StatusOK, failEnvelope(store.ErrNoAndroidVersion))
+		return
+	}
+	v, err := h.svc.store.AndroidAppVersion(id)
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	apps, err := androidapps.Load(h.svc.cfg.DataDir)
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	app := androidapps.App{Package: v.Package}
+	if i := slices.IndexFunc(apps, func(a androidapps.App) bool { return a.Package == v.Package }); i >= 0 {
+		app = apps[i]
+	}
+	part := androidapps.Part(v.Part)
+	run := androidRun{kind: "restore", apps: []androidapps.App{app}, parts: []androidapps.Part{part}, repoID: v.Repo, snaps: map[androidapps.Part]string{part: v.SnapshotID}}
+	if err := h.svc.startAndroidRun(run); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"started": true}))
+}
+
+// cleanAndroidLabels trims the labels and refuses ones the chips cannot show.
+func cleanAndroidLabels(in []string) ([]string, error) {
+	var out []string
+	for _, l := range in {
+		l = strings.TrimSpace(l)
+		if l == "" {
+			continue
+		}
+		if len([]rune(l)) > maxAndroidLabelLen || strings.ContainsAny(l, "\r\n\t") {
+			return nil, fmt.Errorf("a label takes at most %d characters on one line", maxAndroidLabelLen)
+		}
+		out = append(out, l)
+	}
+	if len(out) > maxAndroidLabels {
+		return nil, fmt.Errorf("an app takes at most %d labels", maxAndroidLabels)
+	}
+	return out, nil
+}
+
+// PUT /api/android/apps/{pkg}/labels
+func (h *Handler) handleAndroidSetLabels(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	var body struct {
+		Labels []string `json:"labels"`
+	}
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	labels, err := cleanAndroidLabels(body.Labels)
+	if err == nil {
+		err = h.svc.store.SetAndroidLabels(r.PathValue("pkg"), labels)
+	}
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(nil))
+}
+
+// GET /api/android/labels
+func (h *Handler) handleAndroidLabels(w http.ResponseWriter, _ *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	byApp, err := h.svc.store.AndroidLabels()
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	seen := map[string]string{}
+	for _, list := range byApp {
+		for _, l := range list {
+			if _, ok := seen[strings.ToLower(l)]; !ok {
+				seen[strings.ToLower(l)] = l
+			}
+		}
+	}
+	names := make([]string, 0, len(seen))
+	for _, l := range seen {
+		names = append(names, l)
+	}
+	sort.Slice(names, func(i, j int) bool { return strings.ToLower(names[i]) < strings.ToLower(names[j]) })
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"labels": names, "byApp": byApp}))
+}
+
+// POST /api/android/templates/preview
+func (h *Handler) handleAndroidTemplatePreview(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	var body struct {
+		Select androidapps.Selector `json:"select"`
+	}
+	if !decodeBody(w, r, &body) {
+		return
+	}
+	apps, err := androidapps.Load(h.svc.cfg.DataDir)
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	labels, err := h.svc.store.AndroidLabels()
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	matched := androidapps.Template{Select: body.Select}.Matching(apps, labels, time.Now())
+	out := make([]map[string]any, 0, len(matched))
+	for _, a := range matched {
+		out = append(out, map[string]any{"package": a.Package, "label": cmp.Or(a.Label, a.Package), "system": a.System})
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"apps": out}))
 }

@@ -29,6 +29,10 @@ type App struct {
 	DataDir                string   `json:"dataDir"`
 	DeviceProtectedDataDir string   `json:"deviceProtectedDataDir"`
 	Icon                   string   `json:"icon"`
+	// UpdatedAt and InstalledAt are Unix milliseconds, zero when the phone
+	// did not say.
+	UpdatedAt   int64 `json:"lastUpdateTime"`
+	InstalledAt int64 `json:"firstInstallTime"`
 }
 
 // Part is one piece of an app that can be backed up on its own.

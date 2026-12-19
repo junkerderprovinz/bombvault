@@ -11,7 +11,7 @@ import (
 const appsJSON = `[
   {"package":"org.example.notes","label":"Notes","versionName":"2.1","versionCode":21,"uid":10231,"system":false,
    "apks":["/data/app/~~x/org.example.notes-1/base.apk","/data/app/~~x/org.example.notes-1/split_config.arm64_v8a.apk"],
-   "dataDir":"/data/user/0/org.example.notes","deviceProtectedDataDir":"/data/user_de/0/org.example.notes","icon":"icons/org.example.notes.png"},
+   "dataDir":"/data/user/0/org.example.notes","deviceProtectedDataDir":"/data/user_de/0/org.example.notes","icon":"icons/org.example.notes.png","lastUpdateTime":1700000000000,"firstInstallTime":1600000000000},
   {"package":"com.android.settings","label":"Settings","versionName":"14","versionCode":34,"uid":1000,"system":true,
    "apks":["/system/priv-app/Settings/Settings.apk"],"dataDir":"/data/user/0/com.android.settings"}
 ]`
@@ -133,5 +133,15 @@ func TestRawStorageIsTheMediaFolderOfTheSameUser(t *testing.T) {
 		if got := androidapps.RawStorage(storage); got != want {
 			t.Errorf("RawStorage(%q) = %q, want %q", storage, got, want)
 		}
+	}
+}
+
+func TestLoadReadsWhenAnAppWasInstalledAndUpdated(t *testing.T) {
+	apps, err := androidapps.Load(writeApps(t, appsJSON))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if apps[0].UpdatedAt != 1700000000000 || apps[0].InstalledAt != 1600000000000 || apps[1].UpdatedAt != 0 {
+		t.Fatalf("got %d %d %d", apps[0].UpdatedAt, apps[0].InstalledAt, apps[1].UpdatedAt)
 	}
 }

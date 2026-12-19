@@ -345,3 +345,15 @@ func TestSortedPartsStayInRestoreOrder(t *testing.T) {
 		t.Fatalf("the apk has to come first: %v", parts)
 	}
 }
+
+func TestRestoringChosenSnapshotsSkipsTheLookupOfTheNewest(t *testing.T) {
+	e, l, _, repo := newEngine(t)
+	repo.latest["app:org.example.notes,app:org.example.notes:data"] = "s-newest"
+	snaps := map[androidapps.Part]string{androidapps.PartData: "s-older"}
+	if err := e.RestoreAppFrom(context.Background(), notes, snaps); err != nil {
+		t.Fatal(err)
+	}
+	if l.index("restic restore s-older -> /") < 0 || l.index("restic restore s-newest") >= 0 {
+		t.Fatalf("the chosen snapshot must be restored: %v", l.lines)
+	}
+}

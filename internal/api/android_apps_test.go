@@ -3,6 +3,7 @@ package api_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -59,7 +60,15 @@ func (r phoneRepo) Backup(_ context.Context, paths, tags, _ []string) (androidap
 	return androidapps.Result{SnapshotID: "snap", Bytes: 2048}, nil
 }
 func (r phoneRepo) Latest(context.Context, []string) (string, error) { return "", nil }
-func (r phoneRepo) Restore(context.Context, string, string) error    { return nil }
+func (r phoneRepo) Restore(_ context.Context, snapshot, target string) error {
+	r.log.add("restore " + snapshot + " " + target)
+	return nil
+}
+
+func (r phoneRepo) SetProtected(_ context.Context, snapshot string, on bool) (string, error) {
+	r.log.add(fmt.Sprintf("protect %s %v", snapshot, on))
+	return snapshot + "-p", nil
+}
 
 const phoneApps = `[
  {"package":"org.example.notes","label":"Notes","versionName":"2","versionCode":2,"uid":10001,"system":false,"apks":["/data/app/n/base.apk"],"dataDir":"/data/user/0/org.example.notes","icon":"icons/org.example.notes.png"},
@@ -272,5 +281,133 @@ func TestTheHealthCountsTheRunningJobs(t *testing.T) {
 	p.finish(t)
 	if m := p.call(t, http.MethodGet, "/api/health", ""); m["running"] != float64(0) {
 		t.Fatalf("health after the run = %v", m)
+	}
+}
+
+func (p phone) backUp(t *testing.T, parts string) {
+	t.Helper()
+	body := `{"packages":["org.example.notes"],"parts":` + parts + `}`
+	if m := p.call(t, http.MethodPost, "/api/android/apps/backup", body); m["ok"] != true {
+		t.Fatalf("start: %v", m)
+	}
+	p.finish(t)
+}
+
+func (p phone) versions(t *testing.T) []any {
+	t.Helper()
+	return p.call(t, http.MethodGet, "/api/android/apps/org.example.notes/versions", "")["versions"].([]any)
+}
+
+func TestEveryBackupIsAVersionTheAppCanList(t *testing.T) {
+	p := newPhone(t, true)
+	p.backUp(t, `["apk"]`)
+	p.backUp(t, `["apk","data"]`)
+	vs := p.versions(t)
+	if len(vs) != 3 {
+		t.Fatalf("versions = %v", vs)
+	}
+	first := vs[0].(map[string]any)
+	if first["id"].(float64) == 0 || first["part"] == "" || first["bytes"].(float64) != 2048 || first["protected"] != false || first["note"] != "" {
+		t.Fatalf("first = %v", first)
+	}
+	if apps := p.call(t, http.MethodGet, "/api/android/apps", "")["apps"].([]any); apps[0].(map[string]any)["parts"].([]any)[0] == nil {
+		t.Fatalf("the app list still names the parts: %v", apps[0])
+	}
+}
+
+func TestANoteAndProtectionAreSavedAndProtectionMarksTheSnapshot(t *testing.T) {
+	p := newPhone(t, true)
+	p.backUp(t, `["data"]`)
+	id := p.versions(t)[0].(map[string]any)["id"].(float64)
+	path := fmt.Sprintf("/api/android/versions/%d", int64(id))
+	if m := p.call(t, http.MethodPatch, path, `{"note":"before the update","protected":true}`); m["ok"] != true {
+		t.Fatalf("patch: %v", m)
+	}
+	v := p.versions(t)[0].(map[string]any)
+	if v["note"] != "before the update" || v["protected"] != true || v["snapshot"] != "snap-p" {
+		t.Fatalf("version = %v", v)
+	}
+	if m := p.call(t, http.MethodPatch, path, `{"note":"kept","protected":true}`); m["ok"] != true {
+		t.Fatalf("patch: %v", m)
+	}
+	n := 0
+	for _, l := range p.log.snapshot() {
+		if strings.HasPrefix(l, "protect ") {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("the snapshot is marked once, got %d: %v", n, p.log.snapshot())
+	}
+	if m := p.call(t, http.MethodPatch, "/api/android/versions/9999", `{"note":"x","protected":false}`); m["ok"] != false {
+		t.Fatalf("a missing version was changed: %v", m)
+	}
+}
+
+func TestLabelsAreSetPerAppAndListedForTheEditor(t *testing.T) {
+	p := newPhone(t, true)
+	if m := p.call(t, http.MethodPut, "/api/android/apps/org.example.notes/labels", `{"labels":["Banking","work","banking"]}`); m["ok"] != true {
+		t.Fatalf("put: %v", m)
+	}
+	if m := p.call(t, http.MethodPut, "/api/android/apps/gone.app/labels", `{"labels":["old"]}`); m["ok"] != true {
+		t.Fatalf("an uninstalled app keeps its labels: %v", m)
+	}
+	m := p.call(t, http.MethodGet, "/api/android/labels", "")
+	names := m["labels"].([]any)
+	if len(names) != 3 || names[0] != "Banking" || names[1] != "old" || names[2] != "work" {
+		t.Fatalf("labels = %v", names)
+	}
+	first := p.call(t, http.MethodGet, "/api/android/apps", "")["apps"].([]any)[0].(map[string]any)
+	if got := first["labels"].([]any); len(got) != 2 {
+		t.Fatalf("the app lists its labels: %v", first)
+	}
+	if m := p.call(t, http.MethodPut, "/api/android/apps/org.example.notes/labels", `{"labels":["`+strings.Repeat("x", 60)+`"]}`); m["ok"] != false {
+		t.Fatalf("an endless label was taken: %v", m)
+	}
+}
+
+func TestThePreviewListsTheAppsARuleTakes(t *testing.T) {
+	p := newPhone(t, true)
+	p.call(t, http.MethodPut, "/api/android/apps/com.android.settings/labels", `{"labels":["Banking"]}`)
+	m := p.call(t, http.MethodPost, "/api/android/templates/preview", `{"select":{"tags":["banking"]}}`)
+	apps := m["apps"].([]any)
+	if len(apps) != 1 || apps[0].(map[string]any)["package"] != "com.android.settings" {
+		t.Fatalf("preview = %v", m)
+	}
+	if m := p.call(t, http.MethodPost, "/api/android/templates/preview", `{"select":{"updatedWithinDays":30}}`); len(m["apps"].([]any)) != 0 {
+		t.Fatalf("a time limit alone takes nothing: %v", m)
+	}
+}
+
+func TestATemplateRunTakesTheAppsOfItsLabelRule(t *testing.T) {
+	p := newPhone(t, true)
+	p.call(t, http.MethodPut, "/api/android/apps/org.example.notes/labels", `{"labels":["work"]}`)
+	m := p.call(t, http.MethodPost, "/api/android/templates", `{"name":"Work","select":{"user":true,"tags":["work"]},"parts":["apk"]}`)
+	if m["ok"] != true {
+		t.Fatalf("create: %v", m)
+	}
+	p.call(t, http.MethodPost, "/api/android/templates/"+m["template"].(map[string]any)["id"].(string)+"/run", "")
+	if run := p.finish(t); run["total"].(float64) != 1 {
+		t.Fatalf("run = %v", run)
+	}
+}
+
+func TestAnOlderVersionCanBePutBack(t *testing.T) {
+	p := newPhone(t, true)
+	p.backUp(t, `["data"]`)
+	id := p.versions(t)[0].(map[string]any)["id"].(float64)
+	m := p.call(t, http.MethodPost, fmt.Sprintf("/api/android/versions/%d/restore", int64(id)), "")
+	if m["ok"] != true {
+		t.Fatalf("restore: %v", m)
+	}
+	if run := p.finish(t); len(run["errors"].([]any)) != 0 || run["kind"] != "restore" {
+		t.Fatalf("run = %v", run)
+	}
+	var restored bool
+	for _, l := range p.log.snapshot() {
+		restored = restored || l == "restore snap /"
+	}
+	if !restored {
+		t.Fatalf("the chosen snapshot was not restored: %v", p.log.snapshot())
 	}
 }

@@ -171,6 +171,15 @@ func (r *Repo) UpdateAndroidAppVersion(id int64, note string, protected bool) er
 	return nil
 }
 
+// SetAndroidAppVersionSnapshot points a version at the snapshot restic wrote
+// in place of the one it had, which a tag change does.
+func (r *Repo) SetAndroidAppVersionSnapshot(id int64, snapshotID string) error {
+	if _, err := r.db.Exec(`UPDATE android_app_versions SET snapshot_id = ? WHERE id = ?`, snapshotID, id); err != nil {
+		return fmt.Errorf("SetAndroidAppVersionSnapshot: %w", err)
+	}
+	return nil
+}
+
 // KeepAndroidAppVersions drops the versions of a part in a repository whose
 // snapshot is not in snapshotIDs, the ones a forget has taken out.
 func (r *Repo) KeepAndroidAppVersions(pkg, part, repo string, snapshotIDs []string) error {
