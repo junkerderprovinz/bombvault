@@ -53,7 +53,7 @@ export function RemoteWindow({ memberId, name, onClose }: { memberId: string; na
       >
         <div className="flex items-center gap-3 px-2">
           <Button label={t("common.close")} labelKey="common.close" glyph={<IconClose />} tone="neutral" onClick={onClose} />
-          <h2 className="min-w-0 flex-1 truncate text-title font-semibold text-stone-text">{title}</h2>
+          <h2 className="min-w-0 truncate text-title font-semibold text-stone-text">{title}</h2>
         </div>
         {address ? (
           <iframe
