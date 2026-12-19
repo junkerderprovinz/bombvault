@@ -119,3 +119,19 @@ func TestParseParts(t *testing.T) {
 		t.Fatal("no part at all must be refused")
 	}
 }
+
+func TestRawStorageIsTheMediaFolderOfTheSameUser(t *testing.T) {
+	cases := map[string]string{
+		"/storage/emulated/0":  "/data/media/0",
+		"/storage/emulated/10": "/data/media/10",
+		"/storage/emulated/0/": "/data/media/0",
+		"/sdcard":              "",
+		"/storage/ABCD-1234":   "",
+		"":                     "",
+	}
+	for storage, want := range cases {
+		if got := androidapps.RawStorage(storage); got != want {
+			t.Errorf("RawStorage(%q) = %q, want %q", storage, got, want)
+		}
+	}
+}

@@ -35,6 +35,9 @@ type Engine struct {
 	Runner  Runner
 	Repo    Repo
 	Storage string
+	// RawStorage, when set, is where the files of Storage lie on the data
+	// partition. App folders on shared storage are read and restored there.
+	RawStorage string
 	// Scratch holds the APKs of a restore until they are installed.
 	Scratch string
 	// Exists reports whether a path is there. Nil asks the file system.
@@ -64,6 +67,13 @@ func Tags(pkg string, part Part) []string {
 	return []string{"app:" + pkg, "app:" + pkg + ":" + string(part)}
 }
 
+func (e *Engine) paths(app App, part Part) []string {
+	if (part == PartExternal || part == PartMedia) && e.RawStorage != "" {
+		return app.PartPaths(part, e.RawStorage)
+	}
+	return app.PartPaths(part, e.Storage)
+}
+
 func (e *Engine) exists(p string) bool {
 	if e.Exists != nil {
 		return e.Exists(p)
@@ -81,7 +91,7 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 	}
 	for _, part := range parts {
 		var paths []string
-		for _, p := range app.PartPaths(part, e.Storage) {
+		for _, p := range e.paths(app, part) {
 			if e.exists(p) {
 				paths = append(paths, p)
 			}
@@ -144,12 +154,17 @@ func (e *Engine) RestoreApp(ctx context.Context, app App, parts []Part) error {
 		if err := e.Repo.Restore(ctx, snaps[part], "/"); err != nil {
 			return fmt.Errorf("%s: restoring %s: %w", app.Package, part, err)
 		}
-		if part != PartData && part != PartDeviceData {
-			continue
-		}
 		uid := e.uid(ctx, app)
 		owner := fmt.Sprintf("%d:%d", uid, uid)
-		for _, p := range app.PartPaths(part, e.Storage) {
+		external := part == PartExternal || part == PartMedia
+		if external {
+			// Shared storage hands out the group itself, so only the owner follows a new install.
+			owner = strconv.Itoa(uid)
+		}
+		for _, p := range e.paths(app, part) {
+			if external && !e.exists(p) {
+				continue
+			}
 			if _, err := e.Runner.Run(ctx, "chown", "-R", owner, p); err != nil {
 				return fmt.Errorf("%s: giving %s to the app: %w", app.Package, part, err)
 			}
