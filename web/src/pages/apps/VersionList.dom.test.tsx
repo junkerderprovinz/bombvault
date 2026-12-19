@@ -87,3 +87,25 @@ describe("VersionList", () => {
     expect(await screen.findByText(en["android.versions.none"])).toBeTruthy();
   });
 });
+
+describe("VersionList with Shizuku", () => {
+  const perms: AppVersion = { id: 8, package: "a.b", part: "perms", repo: "", snapshot: "s3", at: 1700000300, bytes: 64, note: "", protected: false };
+
+  beforeEach(() => {
+    vi.mocked(api.getAndroidVersions).mockResolvedValue({ ok: true, versions: [perms, ...versions] });
+  });
+  afterEach(() => {
+    cleanup();
+    vi.clearAllMocks();
+  });
+
+  it("restores the permissions of a version without root once Shizuku is ready", async () => {
+    render(
+      <I18nProvider>
+        <VersionList pkg="a.b" root={false} shizuku running={false} onStarted={() => {}} />
+      </I18nProvider>,
+    );
+    const restores = (await screen.findAllByRole("button", { name: en["android.versions.restore"] })) as HTMLButtonElement[];
+    expect(restores.map((b) => b.disabled)).toEqual([false, true, false]);
+  });
+});

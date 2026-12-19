@@ -52,6 +52,30 @@ describe("the phone card", () => {
     expect(sent).toContainEqual({ op: "phone", on: true });
   });
 
+  it("shows where Shizuku stands beside the root switch", async () => {
+    open({ ...idle, shizuku: "stopped" });
+    expect(await screen.findByText("Shizuku")).toBeTruthy();
+    expect(screen.getByText("Not running")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Allow" })).toBeNull();
+  });
+
+  it("offers a button to ask for Shizuku's permission and sends the request", async () => {
+    const sent = open({ ...idle, shizuku: "needspermission" });
+    fireEvent.click(await screen.findByRole("button", { name: "Allow" }));
+    expect(sent).toContainEqual({ op: "phoneShizuku" });
+  });
+
+  it("says Shizuku is ready", async () => {
+    open({ ...idle, shizuku: "ready" });
+    expect(await screen.findByText("Ready")).toBeTruthy();
+  });
+
+  it("shows no Shizuku line for an app that does not report it", async () => {
+    open(idle);
+    await screen.findByText("This phone");
+    expect(screen.queryByText("Shizuku")).toBeNull();
+  });
+
   it("opens the phone's own BombVault once it runs", async () => {
     const sent = open({ ...idle, wanted: true, state: "running" });
     fireEvent.click((await screen.findByText("This phone")).closest("button") as HTMLButtonElement);

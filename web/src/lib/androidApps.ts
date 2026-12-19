@@ -54,9 +54,12 @@ export function toggled<T>(list: readonly T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
 
-/** usableParts keeps the parts a phone can back up: without root only the app itself. */
-export function usableParts(parts: readonly AppPart[], root: boolean): AppPart[] {
-  return root ? [...parts] : parts.filter((p) => p === "apk");
+/** usableParts keeps the parts a phone can back up: without root only the app
+ *  itself, and for a restore the permissions too once Shizuku is ready. */
+export function usableParts(parts: readonly AppPart[], root: boolean, options: { restoring?: boolean; shizuku?: boolean } = {}): AppPart[] {
+  if (root) return [...parts];
+  const grants = options.restoring === true && options.shizuku === true;
+  return parts.filter((p) => p === "apk" || (grants && p === "perms"));
 }
 
 /** orderedParts puts parts in the order a restore needs them. */

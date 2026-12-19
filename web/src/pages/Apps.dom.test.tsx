@@ -121,7 +121,7 @@ describe("backing up a selection", () => {
     mount();
     fireEvent.click(await screen.findByRole("checkbox", { name: "Notes" }));
     fireEvent.click(screen.getByRole("button", { name: en["android.apps.backUp"] }));
-    await waitFor(() => expect(api.runAndroidApps).toHaveBeenCalledWith("backup", ["org.example.notes"], ["apk", "data", "devdata"]));
+    await waitFor(() => expect(api.runAndroidApps).toHaveBeenCalledWith("backup", ["org.example.notes"], ["apk", "data", "devdata"], false));
   });
 
   it("keeps the buttons off until an app is picked", async () => {
@@ -135,7 +135,7 @@ describe("backing up a selection", () => {
     fireEvent.click(await screen.findByRole("checkbox", { name: "Notes" }));
     fireEvent.click(screen.getByRole("button", { name: en["android.part.devdata"] }));
     fireEvent.click(screen.getByRole("button", { name: en["android.apps.backUp"] }));
-    await waitFor(() => expect(api.runAndroidApps).toHaveBeenCalledWith("backup", ["org.example.notes"], ["apk", "data"]));
+    await waitFor(() => expect(api.runAndroidApps).toHaveBeenCalledWith("backup", ["org.example.notes"], ["apk", "data"], false));
   });
 
   it("asks twice before it restores", async () => {
@@ -145,7 +145,7 @@ describe("backing up a selection", () => {
     fireEvent.click(restore);
     expect(api.runAndroidApps).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: en["android.apps.restoreAsk"] }));
-    await waitFor(() => expect(api.runAndroidApps).toHaveBeenCalledWith("restore", ["org.example.mail"], ["apk", "data", "devdata"]));
+    await waitFor(() => expect(api.runAndroidApps).toHaveBeenCalledWith("restore", ["org.example.mail"], ["apk", "data", "devdata"], false));
   });
 });
 
@@ -160,7 +160,7 @@ describe("what the phone still has to allow", () => {
       expect((screen.getByRole("button", { name: en[`android.part.${part}`] }) as HTMLButtonElement).disabled).toBe(true);
     }
     fireEvent.click(screen.getByRole("button", { name: en["android.apps.backUp"] }));
-    await waitFor(() => expect(api.runAndroidApps).toHaveBeenCalledWith("backup", ["org.example.notes"], ["apk"]));
+    await waitFor(() => expect(api.runAndroidApps).toHaveBeenCalledWith("backup", ["org.example.notes"], ["apk"], false));
   });
 
   it("keeps the buttons off when nothing but root-only parts is left", async () => {

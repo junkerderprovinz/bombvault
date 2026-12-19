@@ -4,6 +4,8 @@ import { Button } from "../../components/Button";
 import { Checkbox } from "../../components/Checkbox";
 import { ChipFilter } from "../../components/ChipFilter";
 import { ConfirmButton } from "../../components/ConfirmButton";
+import { InfoBubble } from "../../components/InfoBubble";
+import { Toggle } from "../../components/Toggle";
 import { PageAction, PageActions } from "../../components/PageActions";
 import { IconBackupNow, IconPencil, IconRestore } from "../../components/navGlyphs";
 import { getAndroidApps, runAndroidApps, setAndroidLabels, type AndroidApp, type AppPart } from "../../lib/api";
@@ -19,11 +21,13 @@ import { VersionList } from "./VersionList";
 interface Props {
   /** Whether app backups can run at all. */
   root: boolean;
+  /** Whether Shizuku lets a phone without root grant permissions. */
+  shizuku?: boolean;
   running: boolean;
   onStarted: () => void;
 }
 
-export function AppList({ root, running, onStarted }: Props) {
+export function AppList({ root, shizuku = false, running, onStarted }: Props) {
   const { t } = useT();
   const { push } = useToast();
   const [apps, setApps] = useState<AndroidApp[] | null>(null);
@@ -32,6 +36,7 @@ export function AppList({ root, running, onStarted }: Props) {
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const [parts, setParts] = useState<AppPart[]>(DEFAULT_PARTS);
+  const [ssaid, setSsaid] = useState(true);
 
   useEffect(() => {
     let alive = true;
@@ -58,13 +63,17 @@ export function AppList({ root, running, onStarted }: Props) {
   }
 
   async function start(kind: "backup" | "restore") {
-    const r = await runAndroidApps(kind, picked, orderedParts(chosen)).catch(() => null);
+    const use = orderedParts(kind === "restore" ? restoreParts : backupParts);
+    const withId = kind === "restore" && root && ssaid && use.includes("perms");
+    const r = await runAndroidApps(kind, picked, use, withId).catch(() => null);
     if (!r?.ok) push(r?.error ?? t("settings.error"), "fail");
     onStarted();
   }
 
-  const chosen = usableParts(parts, root);
-  const canRun = !running && picked.length > 0 && chosen.length > 0;
+  const backupParts = usableParts(parts, root);
+  const restoreParts = usableParts(parts, root, { restoring: true, shizuku });
+  const canBackUp = !running && picked.length > 0 && backupParts.length > 0;
+  const canRestore = !running && picked.length > 0 && restoreParts.length > 0;
   const count = t("android.apps.selected").replace("{n}", String(picked.length));
 
   return (
@@ -115,7 +124,7 @@ export function AppList({ root, running, onStarted }: Props) {
                   <div className="flex w-full flex-col gap-3 ps-12">
                     <span className="text-xs text-stone-textMuted">{t("android.labels.title")}</span>
                     <LabelEditor value={app.labels ?? []} onChange={(labels) => void relabel(app, labels)} />
-                    <VersionList pkg={app.package} root={root} running={running} onStarted={onStarted} />
+                    <VersionList pkg={app.package} root={root} shizuku={shizuku} running={running} onStarted={onStarted} />
                   </div>
                 )}
               </li>
@@ -124,16 +133,22 @@ export function AppList({ root, running, onStarted }: Props) {
         )}
       </Card>
       <PageActions>
-        <PartPicker value={chosen} onChange={setParts} disabled={running} root={root} />
+        <PartPicker value={restoreParts} onChange={setParts} disabled={running} root={root} shizuku={shizuku} />
+        {root && restoreParts.includes("perms") && (
+          <span className="flex items-center gap-1.5">
+            <Toggle checked={ssaid} onChange={setSsaid} label={t("android.ssaid")} />
+            <InfoBubble tip={t("android.ssaidHint")} />
+          </span>
+        )}
         <span className="text-sm text-stone-textMuted">{count}</span>
-        <PageAction label={t("android.apps.backUp")} glyph={<IconBackupNow />} primary disabled={!canRun} onClick={() => void start("backup")} />
+        <PageAction label={t("android.apps.backUp")} glyph={<IconBackupNow />} primary disabled={!canBackUp} onClick={() => void start("backup")} />
         <ConfirmButton
           label={t("android.apps.restore")}
           labelKey="android.apps.restore"
           verb="overwrite"
           question={t("android.apps.restoreAsk")}
           glyph={<IconRestore />}
-          disabled={!canRun}
+          disabled={!canRestore}
           onConfirm={() => void start("restore")}
         />
       </PageActions>

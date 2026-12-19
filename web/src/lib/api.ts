@@ -9786,6 +9786,8 @@ export interface AndroidWifi extends OkEnvelope {
 export interface AndroidStatus extends OkEnvelope {
   /** Whether the engine runs as root, which app backups need. */
   root: boolean;
+  /** Whether Shizuku runs and the app may use it, so a phone without root can grant permissions. */
+  shizuku?: boolean;
   /** Whether the shared storage can be read. */
   storageAccess: boolean;
   storage: string;
@@ -9866,8 +9868,8 @@ export function getAndroidApps(): Promise<OkEnvelope & { apps?: AndroidApp[] }> 
 }
 
 /** POST /api/android/apps/backup and /restore: start a run over some apps. */
-export function runAndroidApps(kind: "backup" | "restore", packages: string[], parts: AppPart[]): Promise<OkEnvelope> {
-  return fetchJSON(`/api/android/apps/${kind}`, { method: "POST", body: JSON.stringify({ packages, parts }) });
+export function runAndroidApps(kind: "backup" | "restore", packages: string[], parts: AppPart[], ssaid = false): Promise<OkEnvelope> {
+  return fetchJSON(`/api/android/apps/${kind}`, { method: "POST", body: JSON.stringify({ packages, parts, ssaid }) });
 }
 
 /** GET /api/android/wifi: how many networks the phone has saved and when they were last backed up. */

@@ -108,3 +108,81 @@ func TestAHandoffWithoutAnApkFailsAndLeavesNoRequest(t *testing.T) {
 		t.Fatal("a request without files was left")
 	}
 }
+
+type handoffRequest struct {
+	Package string   `json:"package"`
+	Files   []string `json:"files"`
+	Grants  []string `json:"grants"`
+}
+
+func readHandoff(t *testing.T, dir string) handoffRequest {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(dir, "org.example.notes", "request.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var req handoffRequest
+	if err := json.Unmarshal(raw, &req); err != nil {
+		t.Fatal(err)
+	}
+	return req
+}
+
+func withSavedPermissions(repo *fakeRepo) {
+	repo.latest["app:org.example.notes,app:org.example.notes:perms"] = "s-perms"
+	repo.files["s-perms"] = []string{"/perms/org.example.notes/permissions.json"}
+	repo.content = map[string]string{"/perms/org.example.notes/permissions.json": `{"package":"org.example.notes","granted":["android.permission.CAMERA","android.permission.POST_NOTIFICATIONS"]}`}
+}
+
+func TestWithShizukuTheRequestCarriesThePermissionsToGrant(t *testing.T) {
+	e, l, repo, dir := handoffEngine(t)
+	withSavedPermissions(repo)
+	e.Shizuku = true
+	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartAPK, androidapps.PartPermissions}); err != nil {
+		t.Fatal(err)
+	}
+	req := readHandoff(t, dir)
+	if len(req.Files) != 2 || len(req.Grants) != 2 || req.Grants[0] != "android.permission.CAMERA" {
+		t.Fatalf("request = %+v", req)
+	}
+	for _, line := range l.lines {
+		if strings.HasPrefix(line, "/system/bin/") {
+			t.Fatalf("the Android app runs the grants, not the engine: %v", l.lines)
+		}
+	}
+}
+
+func TestWithShizukuPermissionsAloneLeaveARequestWithoutFiles(t *testing.T) {
+	e, _, repo, dir := handoffEngine(t)
+	withSavedPermissions(repo)
+	e.Shizuku = true
+	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartPermissions}); err != nil {
+		t.Fatal(err)
+	}
+	req := readHandoff(t, dir)
+	if len(req.Files) != 0 || len(req.Grants) != 2 {
+		t.Fatalf("request = %+v", req)
+	}
+}
+
+func TestWithShizukuDataStillNeedsRoot(t *testing.T) {
+	e, _, _, _ := handoffEngine(t)
+	e.Shizuku = true
+	err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartAPK, androidapps.PartData})
+	if err == nil || !strings.Contains(err.Error(), "needs root") {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+func TestWithShizukuNoAppWaitsForAConfirmation(t *testing.T) {
+	e, _, _, _ := handoffEngine(t)
+	e.Shizuku = true
+	handed := 0
+	e.Handed = func() { handed++ }
+	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartAPK}); err != nil {
+		t.Fatal(err)
+	}
+	if handed != 0 {
+		t.Fatalf("handed = %d", handed)
+	}
+}

@@ -103,6 +103,8 @@ export interface PhoneEngine {
     /** The root manager refused or no su answered when last asked. */
     denied: boolean;
   };
+  /** How far Shizuku is from being usable, absent in an app older than the support. */
+  shizuku?: "missing" | "stopped" | "needspermission" | "ready";
   /** The last lines the engine wrote, while it failed. */
   detail?: string;
 }
@@ -149,6 +151,7 @@ export type Request =
   | { op: "open"; id: string }
   | { op: "phone"; on: boolean }
   | { op: "phoneRoot"; on: boolean }
+  | { op: "phoneShizuku" }
   | { op: "phoneFiles" }
   | { op: "phoneBattery" }
   | { op: "trust"; id: string; fingerprint: string }

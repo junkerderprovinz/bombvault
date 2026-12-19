@@ -22,6 +22,12 @@ class ConditionsTest {
         assertEquals(64, json.getInt("battery"))
         assertTrue(json.getBoolean("idle"))
         assertEquals(1_780_000_000_000L, json.getLong("at"))
+        assertFalse(json.getBoolean("shizuku"))
+    }
+
+    @Test
+    fun theEngineLearnsWhenShizukuIsReady() {
+        assertTrue(JSONObject(conditionsJson(state.copy(shizuku = true))).getBoolean("shizuku"))
     }
 
     @Test

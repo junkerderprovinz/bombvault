@@ -20,6 +20,8 @@ internal data class DeviceState(
     val battery: Int,
     val idle: Boolean,
     val at: Long,
+    /** Shizuku runs and this app may use it. */
+    val shizuku: Boolean = false,
 )
 
 internal fun conditionsJson(state: DeviceState): String =
@@ -29,6 +31,7 @@ internal fun conditionsJson(state: DeviceState): String =
         .put("battery", state.battery)
         .put("idle", state.idle)
         .put("at", state.at)
+        .put("shizuku", state.shizuku)
         .toString()
 
 /** Zero when the phone gives no usable level, so a battery condition never passes on a guess. */
@@ -64,6 +67,8 @@ internal class DeviceConditions(private val context: Context) {
 
     private var running = false
 
+    private val shizukuChanged: () -> Unit = { write() }
+
     @Synchronized
     fun start() {
         if (running) return
@@ -76,6 +81,7 @@ internal class DeviceConditions(private val context: Context) {
         }
         ContextCompat.registerReceiver(context, changed, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         manager?.registerDefaultNetworkCallback(network)
+        ShizukuAccess.listen(shizukuChanged)
         write()
     }
 
@@ -85,6 +91,7 @@ internal class DeviceConditions(private val context: Context) {
         running = false
         runCatching { context.unregisterReceiver(changed) }
         runCatching { manager?.unregisterNetworkCallback(network) }
+        ShizukuAccess.unlisten(shizukuChanged)
     }
 
     fun write() {
@@ -105,6 +112,7 @@ internal class DeviceConditions(private val context: Context) {
             ),
             idle = power.isDeviceIdleMode || !power.isInteractive,
             at = System.currentTimeMillis(),
+            shizuku = ShizukuAccess.ready(context),
         )
     }
 }

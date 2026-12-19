@@ -149,6 +149,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val shizukuChanged: () -> Unit = { runOnUiThread { pushState() } }
+
     private val askCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         // After a second refusal Android answers without asking.
         cameraBlocked = !granted && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
@@ -349,6 +351,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         Engine.listen(engineChanged)
+        ShizukuAccess.listen(shizukuChanged)
         if (needsStart(Engine.wanted(this), Engine.supported(this), Engine.state)) EngineService.start(this)
         pairing.start()
         checkLock()
@@ -357,6 +360,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         Engine.unlisten(engineChanged)
+        ShizukuAccess.unlisten(shizukuChanged)
         pairing.stop()
         if (!isChangingConfigurations && !handedOff) lock.left(SystemClock.elapsedRealtime())
         // The phone may be on another network when it comes back.
@@ -567,6 +571,7 @@ class MainActivity : ComponentActivity() {
             "open" -> servers.get(msg.getString("id"))?.takeIf { it.opens }?.let(::open)
             "phone" -> switchPhone(msg.optBoolean("on"))
             "phoneRoot" -> switchRoot(msg.optBoolean("on"))
+            "phoneShizuku" -> ShizukuAccess.requestPermission()
             "phoneFiles" -> openPhoneSettings(PhoneAccess.allFilesIntent(this))
             "phoneBattery" -> openPhoneSettings(
                 if (PhoneAccess.battery(this)) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
@@ -818,6 +823,7 @@ class MainActivity : ComponentActivity() {
                     .put("on", Root.enabled(this))
                     .put("denied", Root.known(this).let { it == RootState.Denied || it == RootState.Absent }),
             )
+            .put("shizuku", ShizukuAccess.state(this).name.lowercase())
         if (Engine.state == EngineState.Failed) state.put("detail", Engine.tail(this, 4))
         return state
     }

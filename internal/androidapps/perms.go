@@ -57,6 +57,8 @@ func RequestedPermissions(dump string) []string {
 type permissionFile struct {
 	Package string   `json:"package"`
 	Granted []string `json:"granted"`
+	// SSAID is the app's device ID, recorded while root can read it.
+	SSAID string `json:"ssaid,omitempty"`
 }
 
 const permissionsFile = "permissions.json"
@@ -72,7 +74,13 @@ func (e *Engine) backupPermissions(ctx context.Context, app App) (PartResult, er
 	if err != nil {
 		return PartResult{}, fmt.Errorf("%s: reading the permissions: %w", app.Package, err)
 	}
-	body, err := json.Marshal(permissionFile{Package: app.Package, Granted: GrantedPermissions(dump)})
+	saved := permissionFile{Package: app.Package, Granted: GrantedPermissions(dump)}
+	ssaid, err := e.readSSAID(ctx, app.Package)
+	if err != nil {
+		e.note("%s: the device ID could not be read: %v", displayName(app), err)
+	}
+	saved.SSAID = ssaid
+	body, err := json.Marshal(saved)
 	if err != nil {
 		return PartResult{}, err
 	}
@@ -135,6 +143,9 @@ func (e *Engine) restorePermissions(ctx context.Context, app App, snapshot strin
 	if err := json.Unmarshal(raw, &saved); err != nil {
 		return fmt.Errorf("%s: reading the permissions: %w", app.Package, err)
 	}
+	if e.RestoreSSAID && saved.SSAID != "" {
+		e.queueSSAID(ctx, app, saved.SSAID)
+	}
 	dump, err := e.Runner.Run(ctx, sysBin+"dumpsys", "package", app.Package)
 	if err != nil {
 		return fmt.Errorf("%s: reading the permissions the app declares: %w", app.Package, err)
@@ -150,10 +161,7 @@ func (e *Engine) restorePermissions(ctx context.Context, app App, snapshot strin
 			refused = append(refused, short(perm))
 		}
 	}
-	label := app.Label
-	if label == "" {
-		label = app.Package
-	}
+	label := displayName(app)
 	if len(skipped) > 0 {
 		e.note("%s: skipped permissions the installed app does not declare: %s", label, strings.Join(skipped, ", "))
 	}
@@ -161,6 +169,13 @@ func (e *Engine) restorePermissions(ctx context.Context, app App, snapshot strin
 		e.note("%s: the system did not grant: %s", label, strings.Join(refused, ", "))
 	}
 	return nil
+}
+
+func displayName(app App) string {
+	if app.Label == "" {
+		return app.Package
+	}
+	return app.Label
 }
 
 func short(perm string) string { return strings.TrimPrefix(perm, "android.permission.") }

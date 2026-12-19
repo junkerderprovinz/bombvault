@@ -249,7 +249,7 @@ func TestWithoutRootARestoreLeavesTheApksForTheAppAndCountsThem(t *testing.T) {
 	p.finish(t)
 	versions := p.call(t, http.MethodGet, "/api/android/apps/org.example.notes/versions", "")["versions"].([]any)
 	id := int(versions[0].(map[string]any)["id"].(float64))
-	if m := p.call(t, http.MethodPost, fmt.Sprintf("/api/android/versions/%d/restore", id), ""); m["ok"] != true {
+	if m := p.call(t, http.MethodPost, fmt.Sprintf("/api/android/versions/%d/restore", id), "{}"); m["ok"] != true {
 		t.Fatalf("restore: %v", m)
 	}
 	var run map[string]any
@@ -473,7 +473,7 @@ func TestAnOlderVersionCanBePutBack(t *testing.T) {
 	p := newPhone(t, true)
 	p.backUp(t, `["data"]`)
 	id := p.versions(t)[0].(map[string]any)["id"].(float64)
-	m := p.call(t, http.MethodPost, fmt.Sprintf("/api/android/versions/%d/restore", int64(id)), "")
+	m := p.call(t, http.MethodPost, fmt.Sprintf("/api/android/versions/%d/restore", int64(id)), "{}")
 	if m["ok"] != true {
 		t.Fatalf("restore: %v", m)
 	}

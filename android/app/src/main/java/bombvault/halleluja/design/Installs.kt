@@ -10,9 +10,16 @@ import android.provider.Settings
 import android.util.Log
 import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 
-/** APKs the engine restored for an app and left for the system installer. */
-internal class InstallRequest(val packageName: String, val folder: File, val files: List<File>)
+/**
+ * APKs the engine restored for an app and left for the system installer, and
+ * the permissions it wants granted once the app is there. A request may hold
+ * only permissions, for an app that is installed already.
+ */
+internal class InstallRequest(val packageName: String, val folder: File, val files: List<File>, val grants: List<String> = emptyList())
+
+private val PERMISSION = Regex("[A-Za-z][A-Za-z0-9_.]*")
 
 private const val REQUEST = "request.json"
 
@@ -28,9 +35,12 @@ internal fun readInstallRequest(folder: File): InstallRequest? {
         val json = JSONObject(file.readText())
         val names = json.getJSONArray("files")
         val files = (0 until names.length()).map { names.getString(it) }
-        if (json.getString("package") != folder.name || files.isEmpty()) return null
+        val wanted = json.optJSONArray("grants")
+        val grants = if (wanted == null) emptyList() else (0 until wanted.length()).map { wanted.getString(it) }
+        if (json.getString("package") != folder.name || (files.isEmpty() && grants.isEmpty())) return null
         if (files.any { it.contains('/') || it.contains('\\') || !it.endsWith(".apk") || !File(folder, it).isFile }) return null
-        InstallRequest(folder.name, folder, files.map { File(folder, it) })
+        if (grants.any { !PERMISSION.matches(it) }) return null
+        InstallRequest(folder.name, folder, files.map { File(folder, it) }, grants)
     } catch (_: Exception) {
         null
     }
@@ -41,8 +51,10 @@ internal fun pendingInstalls(root: File): List<InstallRequest> =
     (root.listFiles { f -> f.isDirectory }?.sortedBy { it.name } ?: emptyList()).mapNotNull(::readInstallRequest)
 
 /**
- * Installs what a restore without root left behind. Android asks the person to
- * confirm each install, because only the system may install without root.
+ * Installs what a restore without root left behind. With Shizuku ready the
+ * shell user installs it and grants the permissions without asking. Without it
+ * Android asks the person to confirm each install, because only the system may
+ * install without root.
  */
 object ApkInstaller {
     private const val TAG = "BombVault"
@@ -60,9 +72,49 @@ object ApkInstaller {
         askedForPermission = false
     }
 
-    @Synchronized
+    private val shellBusy = AtomicBoolean(false)
+
+    /** Installs what Shizuku can, then asks the person about the rest. */
     fun installPending(context: Context) {
-        val waiting = pendingInstalls(folder(context)).filter { it.packageName !in inFlight }
+        installWithShizuku(context)
+        installWithPrompt(context)
+    }
+
+    /** Runs the waiting requests through Shizuku, which needs no one in front of the phone. */
+    fun installWithShizuku(context: Context) {
+        val shell = ShizukuAccess.shell(context) ?: return
+        if (!shellBusy.compareAndSet(false, true)) return
+        try {
+            for (request in claim(pendingInstalls(folder(context)))) {
+                if (request.files.isNotEmpty() && !installThroughShell(shell, request)) {
+                    // The prompt takes it from here, with its own claim.
+                    release(request.packageName)
+                    continue
+                }
+                val granted = grantThroughShell(shell, request.packageName, request.grants)
+                if (granted < request.grants.size) Log.w(TAG, "${request.packageName}: ${request.grants.size - granted} permissions were not granted")
+                finish(request.packageName, request.folder)
+            }
+        } finally {
+            shellBusy.set(false)
+        }
+    }
+
+    @Synchronized
+    private fun claim(requests: List<InstallRequest>): List<InstallRequest> =
+        requests.filter { inFlight.add(it.packageName) }
+
+    @Synchronized
+    private fun release(packageName: String) {
+        inFlight.remove(packageName)
+    }
+
+    @Synchronized
+    private fun installWithPrompt(context: Context) {
+        val pending = pendingInstalls(folder(context)).filter { it.packageName !in inFlight }
+        // Permissions alone cannot be granted without Shizuku, and nothing is left to install.
+        pending.filter { it.files.isEmpty() }.forEach { finish(it.packageName, it.folder) }
+        val waiting = pending.filter { it.files.isNotEmpty() }
         if (waiting.isEmpty()) return
         if (!context.packageManager.canRequestPackageInstalls()) {
             if (!askedForPermission) {

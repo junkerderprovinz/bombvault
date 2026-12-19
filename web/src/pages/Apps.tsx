@@ -63,7 +63,7 @@ export function AppsPage() {
       <Selector items={tabs} label={t("android.apps.title")} select="one" active={tab} onChange={(id) => setTab(id as Tab)} fit />
       {tab === "apps" ? (
         <>
-          <AppList root={status?.root ?? false} running={running} onStarted={load} />
+          <AppList root={status?.root ?? false} shizuku={status?.shizuku ?? false} running={running} onStarted={load} />
           <WifiCard root={status?.root ?? false} running={running} onStarted={load} />
         </>
       ) : (

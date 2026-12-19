@@ -12,13 +12,15 @@ import { useToast } from "../../lib/toast";
 interface Props {
   pkg: string;
   root: boolean;
+  /** With Shizuku ready a phone without root can restore permissions. */
+  shizuku?: boolean;
   running: boolean;
   onStarted: () => void;
 }
 
 /** VersionList lists every backup of an app with a note field, a protect
  *  switch and a way to put that version back. */
-export function VersionList({ pkg, root, running, onStarted }: Props) {
+export function VersionList({ pkg, root, shizuku = false, running, onStarted }: Props) {
   const { t } = useT();
   const { push } = useToast();
   const [versions, setVersions] = useState<AppVersion[] | null>(null);
@@ -69,7 +71,7 @@ export function VersionList({ pkg, root, running, onStarted }: Props) {
               verb="overwrite"
               question={t("android.versions.restoreAsk")}
               glyph={<IconRestore />}
-              disabled={running || (!root && v.part !== "apk")}
+              disabled={running || (!root && v.part !== "apk" && !(shizuku && v.part === "perms"))}
               onConfirm={() => void restore(v)}
             />
           </div>

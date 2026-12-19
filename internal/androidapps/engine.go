@@ -61,6 +61,16 @@ type Engine struct {
 	// WifiStores are the files the saved Wi-Fi networks are read from. Nil
 	// means the places Android keeps them.
 	WifiStores []string
+	// SSAIDFile replaces the system's file of per-app device IDs.
+	SSAIDFile string
+	// RestoreSSAID makes a restore of permissions queue the device ID the
+	// backup holds, for WriteSSAID.
+	RestoreSSAID bool
+	// Shizuku says the Android app can run commands as the shell user, which
+	// grants permissions to an app on a phone without root.
+	Shizuku bool
+
+	ssaid []ssaidEntry
 }
 
 // PartResult is the outcome for one part of an app.
@@ -200,7 +210,7 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 		return err
 	}
 	if e.InstallDir != "" {
-		return e.handOff(ctx, app, snaps[PartAPK])
+		return e.handOff(ctx, app, snaps[PartAPK], snaps[PartPermissions])
 	}
 	for _, part := range parts {
 		if part == PartAPK {
@@ -254,18 +264,20 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 	return nil
 }
 
-// checkParts refuses parts a restore without root cannot put back.
+// checkParts refuses parts a restore without root cannot put back. The
+// permissions can be granted by the Android app when it has Shizuku.
 func (e *Engine) checkParts(app App, parts []Part) error {
-	if e.InstallDir != "" && slices.ContainsFunc(parts, func(p Part) bool { return p != PartAPK }) {
+	if e.InstallDir != "" && slices.ContainsFunc(parts, func(p Part) bool { return p != PartAPK && !(p == PartPermissions && e.Shizuku) }) {
 		return fmt.Errorf("%s: restoring data needs root, only the app itself can be restored without it", app.Package)
 	}
 	return nil
 }
 
 // handOff restores the APKs of a snapshot into a folder of the Android app,
-// which installs them through the system installer. The request file comes
-// last, so the app never reads a half written folder.
-func (e *Engine) handOff(ctx context.Context, app App, snapshot string) error {
+// which installs them through the system installer, and lists the permissions
+// of a permissions snapshot for it to grant. The request file comes last, so
+// the app never reads a half written folder.
+func (e *Engine) handOff(ctx context.Context, app App, snapshot, permissions string) error {
 	if app.Package == "" || filepath.Base(app.Package) != app.Package || app.Package == ".." {
 		return fmt.Errorf("%q is no package name", app.Package)
 	}
@@ -274,21 +286,34 @@ func (e *Engine) handOff(ctx context.Context, app App, snapshot string) error {
 		return err
 	}
 	defer os.RemoveAll(tmp) //nolint:errcheck // scratch space
-	if err := e.Repo.Restore(ctx, snapshot, tmp); err != nil {
-		return fmt.Errorf("%s: restoring the APKs: %w", app.Package, err)
-	}
-	var apks []string
-	err = filepath.WalkDir(tmp, func(p string, d fs.DirEntry, err error) error {
-		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".apk") {
-			apks = append(apks, p)
+	var apks, grants []string
+	if snapshot != "" {
+		if err := e.Repo.Restore(ctx, snapshot, tmp); err != nil {
+			return fmt.Errorf("%s: restoring the APKs: %w", app.Package, err)
 		}
-		return err
-	})
-	if err != nil {
-		return err
+		err = filepath.WalkDir(tmp, func(p string, d fs.DirEntry, err error) error {
+			if err == nil && !d.IsDir() && strings.HasSuffix(p, ".apk") {
+				apks = append(apks, p)
+			}
+			return err
+		})
+		if err != nil {
+			return err
+		}
+		if len(apks) == 0 {
+			return fmt.Errorf("%s: the APK backup holds no APK", app.Package)
+		}
 	}
-	if len(apks) == 0 {
-		return fmt.Errorf("%s: the APK backup holds no APK", app.Package)
+	if permissions != "" {
+		raw, err := e.restoreScratchFile(ctx, permissions, permissionsFile)
+		if err != nil {
+			return fmt.Errorf("%s: restoring the permissions: %w", app.Package, err)
+		}
+		var saved permissionFile
+		if err := json.Unmarshal(raw, &saved); err != nil {
+			return fmt.Errorf("%s: reading the permissions: %w", app.Package, err)
+		}
+		grants = saved.Granted
 	}
 	dir := filepath.Join(e.InstallDir, app.Package)
 	if err := os.RemoveAll(dir); err != nil {
@@ -305,7 +330,7 @@ func (e *Engine) handOff(ctx context.Context, app App, snapshot string) error {
 		}
 		names = append(names, name)
 	}
-	body, err := json.Marshal(map[string]any{"package": app.Package, "label": app.Label, "files": names})
+	body, err := json.Marshal(map[string]any{"package": app.Package, "label": app.Label, "files": names, "grants": grants})
 	if err != nil {
 		return err
 	}
@@ -316,7 +341,7 @@ func (e *Engine) handOff(ctx context.Context, app App, snapshot string) error {
 	if err := os.Rename(pending, filepath.Join(dir, "request.json")); err != nil {
 		return err
 	}
-	if e.Handed != nil {
+	if e.Handed != nil && !e.Shizuku {
 		e.Handed()
 	}
 	return nil
@@ -391,20 +416,29 @@ var uidRe = regexp.MustCompile(`uid:(\d+)`)
 // uid is the user id the app runs under now. A reinstall may have given it a
 // new one, so the system's answer outranks the list's.
 func (e *Engine) uid(ctx context.Context, app App) int {
+	uid, _ := e.installedUID(ctx, app)
+	return uid
+}
+
+// installedUID is the user id of the installed app, the listed one when the
+// system gives none, and whether the app is installed at all.
+func (e *Engine) installedUID(ctx context.Context, app App) (int, bool) {
 	out, err := e.Runner.Run(ctx, sysBin+"pm", "list", "packages", "-U", app.Package)
-	if err == nil {
-		for _, line := range strings.Split(out, "\n") {
-			if !strings.HasPrefix(strings.TrimSpace(line), "package:"+app.Package+" ") {
-				continue
-			}
-			if m := uidRe.FindStringSubmatch(line); m != nil {
-				if n, err := strconv.Atoi(m[1]); err == nil {
-					return n
-				}
+	if err != nil {
+		return app.UID, false
+	}
+	for _, line := range strings.Split(out, "\n") {
+		if !strings.HasPrefix(strings.TrimSpace(line), "package:"+app.Package+" ") {
+			continue
+		}
+		if m := uidRe.FindStringSubmatch(line); m != nil {
+			if n, err := strconv.Atoi(m[1]); err == nil {
+				return n, true
 			}
 		}
+		return app.UID, true
 	}
-	return app.UID
+	return app.UID, false
 }
 
 // ErrNoRoot is what the engine reports when a run asks for more than the app

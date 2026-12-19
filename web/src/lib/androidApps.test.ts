@@ -113,4 +113,16 @@ describe("usableParts", () => {
     expect(usableParts(["apk", "data", "media"], false)).toEqual(["apk"]);
     expect(usableParts(["data"], false)).toEqual([]);
   });
+
+  it("keeps the permissions of a restore without root when Shizuku is ready", () => {
+    expect(usableParts(["apk", "perms", "data"], false, { restoring: true, shizuku: true })).toEqual(["apk", "perms"]);
+  });
+
+  it("never keeps the permissions of a backup without root", () => {
+    expect(usableParts(["apk", "perms"], false, { restoring: false, shizuku: true })).toEqual(["apk"]);
+  });
+
+  it("drops the permissions of a restore without root and without Shizuku", () => {
+    expect(usableParts(["apk", "perms"], false, { restoring: true, shizuku: false })).toEqual(["apk"]);
+  });
 });

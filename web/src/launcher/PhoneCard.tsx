@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Badge } from "../components/Badge";
+import { Button } from "../components/Button";
 import { InfoBubble } from "../components/InfoBubble";
 import { Toggle } from "../components/Toggle";
 import { hueVars } from "../lib/appearance";
@@ -7,6 +8,13 @@ import type { TranslationKey, useT } from "../lib/i18n";
 import type { PhoneEngine, Request } from "./bridge";
 
 type T = ReturnType<typeof useT>["t"];
+
+const SHIZUKU: Record<NonNullable<PhoneEngine["shizuku"]>, { tone: "ok" | "neutral"; key: TranslationKey }> = {
+  missing: { tone: "neutral", key: "launcher.shizukuMissing" },
+  stopped: { tone: "neutral", key: "launcher.shizukuStopped" },
+  needspermission: { tone: "neutral", key: "launcher.shizukuNeeds" },
+  ready: { tone: "ok", key: "launcher.shizukuReady" },
+};
 
 const STATE: Record<PhoneEngine["state"], { tone: "ok" | "fail" | "neutral"; key: TranslationKey }> = {
   running: { tone: "ok", key: "launcher.phoneRunning" },
@@ -53,6 +61,14 @@ export function PhoneCard({ t, phone, trouble, send }: { t: T; phone: PhoneEngin
               onChange={(on) => send({ op: "phoneRoot", on })}
               refused={phone.root.denied && !phone.root.on ? t("launcher.phoneRootDenied") : undefined}
             />
+          </Line>
+        )}
+        {phone.shizuku && (
+          <Line label={t("launcher.phoneShizuku")} hint={t("launcher.phoneShizukuHint")} hue={2}>
+            <Badge tone={SHIZUKU[phone.shizuku].tone}>{t(SHIZUKU[phone.shizuku].key)}</Badge>
+            {phone.shizuku === "needspermission" && (
+              <Button label={t("launcher.shizukuAllow")} labelKey="launcher.shizukuAllow" tone="neutral" onClick={() => send({ op: "phoneShizuku" })} />
+            )}
           </Line>
         )}
         <Line label={t("launcher.phoneFiles")} hint={t("launcher.phoneFilesHint")} hue={3}>

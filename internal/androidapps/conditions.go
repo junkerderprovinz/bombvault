@@ -39,8 +39,16 @@ type DeviceState struct {
 	UnmeteredWifi bool `json:"unmetered"`
 	Battery       int  `json:"battery"`
 	Idle          bool `json:"idle"`
+	// Shizuku is whether Shizuku runs and the app may use it.
+	Shizuku bool `json:"shizuku"`
 	// At is when the app wrote it, in Unix milliseconds.
 	At int64 `json:"at"`
+}
+
+// Fresh is whether the app wrote the state recently enough to trust it.
+func (s DeviceState) Fresh(now time.Time) bool {
+	age := now.Sub(time.UnixMilli(s.At))
+	return age >= 0 && age <= StateMaxAge
 }
 
 // StateMaxAge is how old a device state may be and still count. The app
@@ -78,8 +86,7 @@ func (c Conditions) Unmet(s *DeviceState, now time.Time) string {
 	if s == nil {
 		return "unknown"
 	}
-	age := now.Sub(time.UnixMilli(s.At))
-	if age < 0 || age > StateMaxAge {
+	if !s.Fresh(now) {
 		return "unknown"
 	}
 	switch {

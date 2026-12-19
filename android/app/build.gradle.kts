@@ -52,7 +52,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Without the key a release build is a local test build, and an
             // unsigned APK does not install. The release workflow refuses a
             // debug-signed result. One line, because F-Droid strips signing
@@ -104,6 +104,11 @@ dependencies {
         // bcprov-jdk18on above carries the same classes.
         exclude(group = "org.bouncycastle", module = "bcprov-jdk15to18")
     }
+
+    // Runs commands as the shell user for a phone without root, when the
+    // person started Shizuku. Apache-2.0.
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
 
     testImplementation("junit:junit:4.13.2")
     // Android's own org.json is a stub outside a device.

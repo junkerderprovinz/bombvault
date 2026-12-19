@@ -35,7 +35,16 @@ type androidHost struct {
 	job    androidJob
 	// wifiStores replaces where the saved Wi-Fi networks are read from.
 	wifiStores []string
+	// ssaidFile replaces the system's file of per-app device IDs.
+	ssaidFile string
+	// restartDelay is how long a run that restored device IDs waits for the
+	// page to show it has ended before the Android interface restarts.
+	restartDelay time.Duration
 }
+
+// androidRestartDelay is how long the page has to show the end of a run that
+// restored device IDs before the Android interface restarts.
+const androidRestartDelay = 3 * time.Second
 
 // androidJob is the run the Apps page shows progress of. Errors keeps what
 // went wrong per app, the run goes on with the next one.
@@ -78,6 +87,15 @@ func (s *Service) SetAndroidWifiStores(paths []string) {
 	s.android.mu.Unlock()
 }
 
+// SetAndroidSSAIDFile replaces the system's file of per-app device IDs and
+// shortens the wait before the restart, for tests.
+func (s *Service) SetAndroidSSAIDFile(path string) {
+	s.android.mu.Lock()
+	s.android.ssaidFile = path
+	s.android.restartDelay = time.Millisecond
+	s.android.mu.Unlock()
+}
+
 // SetAndroidFileCheck replaces how the engine asks whether a path is there,
 // for tests.
 func (s *Service) SetAndroidFileCheck(exists func(string) bool) {
@@ -90,6 +108,13 @@ func (s *Service) onAndroid() bool { return s.platformFn().Kind() == platform.Ki
 
 // androidRoot is whether the engine is root, which data backups need.
 func (s *Service) androidRoot() bool { return s.cfg.AndroidRoot }
+
+// androidShizuku is whether the Android app said recently that Shizuku is
+// running and allowed it, which lets a phone without root grant permissions.
+func (s *Service) androidShizuku() bool {
+	st := s.androidDeviceState()
+	return st != nil && st.Shizuku && st.Fresh(time.Now())
+}
 
 // androidStorageAccess is whether the shared storage can be read. Without
 // the storage permission the folder lists empty or not at all.
@@ -261,7 +286,7 @@ func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapp
 		return nil, nil, err
 	}
 	s.android.mu.Lock()
-	runner, exists, wifiStores := s.android.runner, s.android.exists, s.android.wifiStores
+	runner, exists, wifiStores, ssaidFile := s.android.runner, s.android.exists, s.android.wifiStores, s.android.ssaidFile
 	s.android.mu.Unlock()
 	if runner == nil {
 		runner = androidapps.ExecRunner{}
@@ -270,7 +295,7 @@ func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapp
 	if err := os.MkdirAll(scratch, 0o700); err != nil {
 		return nil, nil, err
 	}
-	eng := &androidapps.Engine{Runner: runner, Repo: repo, Storage: s.cfg.AndroidStorage, Scratch: scratch, Exists: exists, WifiStores: wifiStores}
+	eng := &androidapps.Engine{Runner: runner, Repo: repo, Storage: s.cfg.AndroidStorage, Scratch: scratch, Exists: exists, WifiStores: wifiStores, SSAIDFile: ssaidFile}
 	eng.Note = func(line string) {
 		s.setAndroidJob(func(j *androidJob) {
 			if len(j.Notes) < maxAndroidNotes {
@@ -282,6 +307,7 @@ func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapp
 		eng.RawStorage = androidapps.RawStorage(s.cfg.AndroidStorage)
 	} else {
 		eng.InstallDir = androidapps.InstallDir(s.cfg.DataDir)
+		eng.Shizuku = s.androidShizuku()
 		eng.Handed = func() { s.setAndroidJob(func(j *androidJob) { j.Installs++ }) }
 	}
 	return eng, repo, nil
@@ -298,11 +324,13 @@ type androidRun struct {
 	fresh    int
 	// snaps, when set, are the snapshots a restore puts back instead of the newest.
 	snaps map[androidapps.Part]string
+	// ssaid makes a restore take the device IDs along, which needs root.
+	ssaid bool
 }
 
 // startAndroidRun begins a run in the background. Only one runs at a time.
 func (s *Service) startAndroidRun(run androidRun) error {
-	if !s.androidRoot() && slices.ContainsFunc(run.parts, func(p androidapps.Part) bool { return p != androidapps.PartAPK }) {
+	if !s.androidRoot() && slices.ContainsFunc(run.parts, func(p androidapps.Part) bool { return !s.androidWithoutRoot(run.kind, p) }) {
 		return androidapps.ErrNoRoot
 	}
 	if len(run.apps) == 0 {
@@ -319,6 +347,12 @@ func (s *Service) startAndroidRun(run androidRun) error {
 	return nil
 }
 
+// androidWithoutRoot is whether a part can be part of a run on a phone without
+// root: the app itself, and with Shizuku the permissions of a restore.
+func (s *Service) androidWithoutRoot(kind string, p androidapps.Part) bool {
+	return p == androidapps.PartAPK || kind == "restore" && p == androidapps.PartPermissions && s.androidShizuku()
+}
+
 func (s *Service) setAndroidJob(f func(*androidJob)) {
 	s.android.mu.Lock()
 	f(&s.android.job)
@@ -327,6 +361,14 @@ func (s *Service) setAndroidJob(f func(*androidJob)) {
 
 func (s *Service) runAndroid(run androidRun) {
 	ctx := context.Background()
+	// The restart runs last, after the run has been marked as ended and the
+	// domain is free, so the page shows the result before the phone goes away.
+	var restart func()
+	defer func() {
+		if restart != nil {
+			restart()
+		}
+	}()
 	defer s.lockDomain("files")()
 	defer s.setAndroidJob(func(j *androidJob) { j.Running, j.Current, j.EndedAt = false, "", time.Now().Unix() })
 	eng, repo, err := s.androidEngine(ctx, run.repoID)
@@ -334,6 +376,7 @@ func (s *Service) runAndroid(run androidRun) {
 		s.setAndroidJob(func(j *androidJob) { j.Errors = append(j.Errors, scrubError(err)) })
 		return
 	}
+	eng.RestoreSSAID = run.ssaid && s.androidRoot()
 	for _, app := range run.apps {
 		s.setAndroidJob(func(j *androidJob) { j.Current = cmp.Or(app.Label, app.Package) })
 		var err error
@@ -352,6 +395,35 @@ func (s *Service) runAndroid(run androidRun) {
 				j.Errors = append(j.Errors, cmp.Or(app.Label, app.Package)+": "+scrubError(err))
 			}
 		})
+	}
+	if run.kind == "restore" {
+		restart = s.writeAndroidSSAID(ctx, eng)
+	}
+}
+
+// writeAndroidSSAID writes the device IDs the restores of a run queued, once.
+// It returns what restarts the Android interface so they take hold, or nil
+// when nothing was written.
+func (s *Service) writeAndroidSSAID(ctx context.Context, eng *androidapps.Engine) func() {
+	n, err := eng.WriteSSAID(ctx)
+	if err != nil {
+		s.setAndroidJob(func(j *androidJob) { j.Errors = append(j.Errors, scrubError(err)) })
+		return nil
+	}
+	if n == 0 {
+		return nil
+	}
+	s.setAndroidJob(func(j *androidJob) {
+		j.Notes = append(j.Notes, fmt.Sprintf("Device IDs of %d apps restored, the Android interface restarts now", n))
+	})
+	s.android.mu.Lock()
+	delay := cmp.Or(s.android.restartDelay, androidRestartDelay)
+	s.android.mu.Unlock()
+	return func() {
+		time.Sleep(delay)
+		if err := eng.RestartInterface(context.Background()); err != nil {
+			log.Printf("android: %v", err)
+		}
 	}
 }
 
@@ -596,7 +668,7 @@ func (h *Handler) handleAndroidStatus(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{
-		"root": h.svc.androidRoot(), "storageAccess": h.svc.androidStorageAccess(),
+		"root": h.svc.androidRoot(), "shizuku": h.svc.androidShizuku(), "storageAccess": h.svc.androidStorageAccess(),
 		"storage": h.svc.cfg.AndroidStorage, "shortcuts": platform.AndroidShortcuts(),
 		"run": h.svc.androidJobNow(),
 	}))
@@ -633,6 +705,7 @@ type androidRunRequest struct {
 	Packages []string `json:"packages"`
 	Parts    []string `json:"parts"`
 	Repo     string   `json:"repo"`
+	SSAID    bool     `json:"ssaid"`
 }
 
 func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind string) {
@@ -659,7 +732,7 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 			picked = append(picked, a)
 		}
 	}
-	if err := h.svc.startAndroidRun(androidRun{kind: kind, apps: picked, parts: parts, repoID: req.Repo, keep: androidapps.DefaultKeep}); err != nil {
+	if err := h.svc.startAndroidRun(androidRun{kind: kind, apps: picked, parts: parts, repoID: req.Repo, keep: androidapps.DefaultKeep, ssaid: req.SSAID}); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
@@ -929,6 +1002,12 @@ func (h *Handler) handleAndroidVersionRestore(w http.ResponseWriter, r *http.Req
 	if !h.onlyOnAndroid(w) {
 		return
 	}
+	var body struct {
+		SSAID bool `json:"ssaid"`
+	}
+	if !decodeOptionalBody(w, r, &body) {
+		return
+	}
 	id, ok := versionID(r)
 	if !ok {
 		writeJSON(w, http.StatusOK, failEnvelope(store.ErrNoAndroidVersion))
@@ -949,7 +1028,7 @@ func (h *Handler) handleAndroidVersionRestore(w http.ResponseWriter, r *http.Req
 		app = apps[i]
 	}
 	part := androidapps.Part(v.Part)
-	run := androidRun{kind: "restore", apps: []androidapps.App{app}, parts: []androidapps.Part{part}, repoID: v.Repo, snaps: map[androidapps.Part]string{part: v.SnapshotID}}
+	run := androidRun{kind: "restore", apps: []androidapps.App{app}, parts: []androidapps.Part{part}, repoID: v.Repo, snaps: map[androidapps.Part]string{part: v.SnapshotID}, ssaid: body.SSAID}
 	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return

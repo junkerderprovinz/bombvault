@@ -29,6 +29,37 @@ class InstallsTest {
         assertEquals(listOf("base.apk", "split_config.apk"), read.files.map { it.name })
     }
 
+    private fun grantRequest(pkg: String, files: List<String>, grants: String): File {
+        val folder = File(root.root, pkg).apply { mkdirs() }
+        files.forEach { File(folder, it).writeText("apk") }
+        File(folder, "request.json").writeText(
+            """{"package":"$pkg","files":[${files.joinToString(",") { "\"$it\"" }}],"grants":$grants}""",
+        )
+        return folder
+    }
+
+    @Test
+    fun aRequestCanAskForPermissionsToBeGranted() {
+        val read = readInstallRequest(grantRequest("org.example.notes", listOf("base.apk"), "[\"android.permission.CAMERA\"]"))
+        assertEquals(listOf("android.permission.CAMERA"), read!!.grants)
+    }
+
+    @Test
+    fun aRequestOfPermissionsAloneNeedsNoApk() {
+        val read = readInstallRequest(grantRequest("org.example.notes", emptyList(), "[\"android.permission.CAMERA\"]"))
+        assertEquals(emptyList<String>(), read!!.files.map { it.name })
+    }
+
+    @Test
+    fun aRequestWithNeitherApksNorPermissionsIsRefused() {
+        assertNull(readInstallRequest(grantRequest("org.example.notes", emptyList(), "null")))
+    }
+
+    @Test
+    fun aPermissionThatIsNoNameIsRefused() {
+        assertNull(readInstallRequest(grantRequest("org.example.notes", listOf("base.apk"), "[\"CAMERA; reboot\"]")))
+    }
+
     @Test
     fun aFolderWithoutARequestIsStillBeingWritten() {
         File(root.root, "org.example.notes").mkdirs()

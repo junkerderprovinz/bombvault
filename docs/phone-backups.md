@@ -31,6 +31,10 @@ A backup stops the app first, so nothing writes while its files are read. A rest
 
 The Android app lists each app's APK files, which every app may read, and the engine backs them up like any other files. An APK backup does not stop the app. To restore one, the engine puts the APKs in a folder of the Android app, and the app hands them to the system installer. Android shows its own confirmation for each app, and the first time it asks you to allow BombVault to install apps. The Apps page shows how many apps wait for that confirmation, and the installer only runs while BombVault is open.
 
+### Shizuku {#shizuku}
+
+With [Shizuku](https://shizuku.rikka.app/) running and allowed for BombVault, a phone without root installs restored apps without a confirmation for each one and gets their runtime permissions back with `pm grant`. The phone card shows whether Shizuku is missing, not running, waiting for your permission or ready, with a button to ask for it. Shizuku has to be started again after every reboot of the phone. App data still needs root, because the shell rights Shizuku gives reach it only on Android 10 and older.
+
 ## Templates {#templates}
 
 A template is a named rule: which apps, which parts, where to and when. A rule can take your apps, system apps, apps with a word in their name, apps that carry a label and apps updated in the last few days. These narrow each other: "your apps with the label Banking, updated in the last 30 days" is exactly that. Apps you pick by hand always join, and the preview in the editor lists the installed apps the rule takes right now. Apps you install later that fit the rule join the next run. Each template card shows its rule as one sentence.
@@ -55,8 +59,13 @@ The engine cannot read the battery or the network, so the Android app writes the
 
 ## Permissions {#permissions}
 
-The permissions part saves which runtime permissions an app was granted, such as camera or contacts, as read from `dumpsys package`. A restore grants them with `pm grant` after the app and its data are back, and only those the installed version of the app declares. The run log lists the ones that were skipped or that the system refused. Permissions need root.
+The permissions part saves which runtime permissions an app was granted, such as camera or contacts, as read from `dumpsys package`. A restore grants them with `pm grant` after the app and its data are back, and only those the installed version of the app declares. The run log lists the ones that were skipped or that the system refused. Backing up permissions needs root. Restoring them also works without root when [Shizuku](#shizuku) is ready.
 
+### Device ID {#ssaid}
+
+With root, the permissions part also records the app's device ID, the per-app `Settings.Secure.ANDROID_ID` that Android keeps in `/data/system/users/<user>/settings_ssaid.xml`. The file is binary XML from Android 12 on and plain XML before, and BombVault reads both. A backup only reads it and never restarts anything.
+
+The restore option **Take the device ID along** is on by default when the phone has root. After every app of the run is restored, the engine writes all chosen device IDs into the file in one go and restarts the Android interface once, with `setprop ctl.restart zygote`. The phone is away for about half a minute and nothing is lost, but every app is closed. Android keeps the IDs in memory, so a value only holds after that restart. An ID is only put back for an app that is installed, and the run log names the apps that were skipped. The ID belongs to the app's signature, so restore it only for the same app.
 ## Wi-Fi networks {#wifi}
 
 A card on the Apps page backs up the networks the phone has saved, with their security type and passphrase, read as root from `WifiConfigStore.xml` (Android 11 and newer keep it below `/data/misc/apexdata/com.android.wifi`, Android 10 in `/data/misc/wifi`). Enterprise networks and networks named by a hex string are left out. The passphrases go into the backup only. The page shows the number of networks and the time of the last backup, never a passphrase.
