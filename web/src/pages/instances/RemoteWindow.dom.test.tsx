@@ -42,6 +42,16 @@ describe("RemoteWindow", () => {
     expect(screen.getByRole("heading", { name: en["instances.remoteTitle"].replace("{name}", "Testinstanz B") })).toBeTruthy();
   });
 
+  it("puts Close at the right end of the top bar, after the name", async () => {
+    show();
+    await settle();
+    const heading = screen.getByRole("heading");
+    const close = screen.getByRole("button", { name: en["common.close"] });
+    expect(heading.parentElement).toBe(close.parentElement);
+    expect(heading.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(close.parentElement?.className).toContain("justify-between");
+  });
+
   it("shows the instance in a frame that cannot reach this page", async () => {
     show();
     await settle();

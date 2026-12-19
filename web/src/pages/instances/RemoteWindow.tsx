@@ -51,9 +51,9 @@ export function RemoteWindow({ memberId, name, onClose }: { memberId: string; na
         aria-label={title}
         className="flex h-full flex-col gap-2 rounded-card bg-overlay p-2 ring-4 ring-accent"
       >
-        <div className="flex items-center gap-3 px-2">
-          <Button label={t("common.close")} labelKey="common.close" glyph={<IconClose />} tone="neutral" onClick={onClose} />
+        <div className="flex items-center justify-between gap-3 px-2">
           <h2 className="min-w-0 truncate text-title font-semibold text-stone-text">{title}</h2>
+          <Button label={t("common.close")} labelKey="common.close" glyph={<IconClose />} tone="neutral" onClick={onClose} />
         </div>
         {address ? (
           <iframe
