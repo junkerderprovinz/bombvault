@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/junkerderprovinz/bombvault/internal/model"
+	"github.com/junkerderprovinz/bombvault/internal/platform"
 )
 
 // presetKinds are the entry kinds the interface has a sentence for. Each one
@@ -25,6 +26,9 @@ var presetKinds = map[string]bool{
 	"recycleBin":            true,
 	"trash":                 true,
 	"tempFiles":             true,
+	"phoneThumbnails":       true,
+	"phoneTrash":            true,
+	"phonePending":          true,
 }
 
 // presetEntry is one exclude line in the container's own view. Optional
@@ -141,10 +145,25 @@ var systemJunk = appPreset{app: "systemJunk", entries: []presetEntry{
 	{line: "*.tmp", kind: "tempFiles"},
 }}
 
-// systemJunkPreset offers every system junk line, for a folder set to start with.
-func systemJunkPreset() ExcludePreset {
-	out := ExcludePreset{App: systemJunk.app}
-	for _, e := range systemJunk.entries {
+// phoneJunk is what Android leaves in the shared storage: the gallery's
+// thumbnail cache, files moved to the trash and downloads or captures that are
+// not finished.
+var phoneJunk = appPreset{app: "systemJunk", entries: []presetEntry{
+	{line: ".thumbnails", kind: "phoneThumbnails"},
+	{line: ".trashed-*", kind: "phoneTrash"},
+	{line: ".pending-*", kind: "phonePending"},
+	{line: "*.tmp", kind: "tempFiles"},
+}}
+
+// systemJunkPreset offers every system junk line of the platform, for a folder
+// set to start with.
+func systemJunkPreset(kind platform.Kind) ExcludePreset {
+	junk := systemJunk
+	if kind == platform.KindAndroid {
+		junk = phoneJunk
+	}
+	out := ExcludePreset{App: junk.app}
+	for _, e := range junk.entries {
 		out.Entries = append(out.Entries, ExcludePresetOption{Line: e.line, Kind: e.kind, Optional: e.optional})
 	}
 	return out

@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/junkerderprovinz/bombvault/internal/platform"
 )
 
 var junkLines = []string{".DS_Store", "Thumbs.db", "desktop.ini", "@eaDir", ".Recycle.Bin", ".Trash-*", "*.tmp"}
@@ -33,6 +35,28 @@ func TestTheFolderSetPresetSuggestsSystemJunkTickedThroughout(t *testing.T) {
 	}
 	if !slices.Equal(lines, junkLines) {
 		t.Fatalf("lines = %v, want %v", lines, junkLines)
+	}
+}
+
+func TestThePhoneSuggestsOnlyJunkThatLivesOnAPhone(t *testing.T) {
+	f := newPlacementFixture(t)
+	f.svc.SetPlatform(platform.Android{})
+	res := f.do(http.MethodGet, "/api/files/sets/preset", nil)
+	junk, ok := res["junk"].(map[string]any)
+	if !ok {
+		t.Fatalf("junk = %v", res["junk"])
+	}
+	var lines []string
+	for _, e := range junk["entries"].([]any) {
+		entry := e.(map[string]any)
+		if !presetKinds[entry["kind"].(string)] {
+			t.Errorf("%v: kind %v has no text in the interface", entry["line"], entry["kind"])
+		}
+		lines = append(lines, entry["line"].(string))
+	}
+	want := []string{".thumbnails", ".trashed-*", ".pending-*", "*.tmp"}
+	if !slices.Equal(lines, want) {
+		t.Fatalf("lines = %v, want %v", lines, want)
 	}
 }
 
