@@ -1415,3 +1415,13 @@ func TestDumpRawWaitsForTheRepositoryLock(t *testing.T) {
 		t.Fatalf("a dump without a lock waits for none, got %v", got)
 	}
 }
+
+func TestForgetPolicyArgsKeepsProtectedSnapshots(t *testing.T) {
+	got := ForgetPolicyArgs("/repo", RetentionPolicy{KeepLast: 3, KeepProtected: true},
+		Mode{Encrypted: true}, []string{"app:a.b:data"}, false)
+	want := []string{"-r", "/repo", "--retry-lock", "5m", "forget", "--tag", "app:a.b:data", "--group-by", "",
+		"--keep-last", "3", "--keep-tag", "imported", "--keep-tag", "bv:direct", "--keep-tag", "protected", "--json"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v want %v", got, want)
+	}
+}

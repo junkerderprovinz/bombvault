@@ -1209,6 +1209,10 @@ func ForgetArgs(repo string, snapshotIDs []string, prune bool, m Mode) []string 
 // link never ages by the local policy.
 const DirectTag = "bv:direct"
 
+// ProtectedTag marks a snapshot its owner wants to keep. A policy with
+// KeepProtected set never forgets it.
+const ProtectedTag = "protected"
+
 // RetentionPolicy is a restic forget keep-policy. A count of 0 omits that
 // dimension. When no dimension is set the policy is inert (Any reports false).
 type RetentionPolicy struct {
@@ -1217,6 +1221,9 @@ type RetentionPolicy struct {
 	KeepWeekly  int
 	KeepMonthly int
 	KeepYearly  int
+	// KeepProtected makes every forget under the policy keep the snapshots
+	// that carry ProtectedTag.
+	KeepProtected bool
 	// Direct marks the rules of a direct repository row; without it every
 	// forget keeps DirectTag snapshots.
 	Direct bool
@@ -1263,7 +1270,8 @@ func (p RetentionPolicy) Forgets(snaps []Snapshot) (removed map[string]bool, ok 
 	}
 	removed = map[string]bool{}
 	for nr, sn := range list {
-		keep := slices.Contains(sn.Tags, ImportedTag) || !p.Direct && slices.Contains(sn.Tags, DirectTag)
+		keep := slices.Contains(sn.Tags, ImportedTag) || !p.Direct && slices.Contains(sn.Tags, DirectTag) ||
+			p.KeepProtected && slices.Contains(sn.Tags, ProtectedTag)
 		for i := range buckets {
 			b := &buckets[i]
 			if b.count <= 0 {
@@ -1346,6 +1354,9 @@ func keepFlags(p RetentionPolicy) []string {
 	args = append(args, "--keep-tag", ImportedTag)
 	if !p.Direct {
 		args = append(args, "--keep-tag", DirectTag)
+	}
+	if p.KeepProtected {
+		args = append(args, "--keep-tag", ProtectedTag)
 	}
 	return args
 }

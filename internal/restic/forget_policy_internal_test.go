@@ -110,3 +110,12 @@ func TestTwoSnapshotsOfTheSameInstantLeaveTheAnswerOpen(t *testing.T) {
 		t.Fatal("Forgets answered for two snapshots restic could order either way")
 	}
 }
+
+func TestAKeptTagSurvivesAnyPolicy(t *testing.T) {
+	got := removed(t, RetentionPolicy{KeepLast: 1, KeepProtected: true},
+		at("new", "2026-09-27T18:06:00Z"), at("old", "2026-09-27T18:03:00Z", "protected"),
+		at("older", "2026-09-27T18:00:00Z"), at("oldest", "2026-09-27T17:00:00Z"))
+	if !slices.Equal(got, []string{"older", "oldest"}) {
+		t.Fatalf("removed %v, want [older oldest]", got)
+	}
+}
