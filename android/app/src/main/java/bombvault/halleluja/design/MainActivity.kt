@@ -796,9 +796,11 @@ class MainActivity : ComponentActivity() {
             .put(
                 "root",
                 JSONObject()
-                    .put("offered", Root.offered(this))
+                    // KernelSU and APatch hide su until the person adds the app in their manager,
+                    // so no file shows whether root exists and the switch is always there.
+                    .put("offered", true)
                     .put("on", Root.enabled(this))
-                    .put("denied", Root.known(this) == RootState.Denied),
+                    .put("denied", Root.known(this).let { it == RootState.Denied || it == RootState.Absent }),
             )
         if (Engine.state == EngineState.Failed) state.put("detail", Engine.tail(this, 4))
         return state

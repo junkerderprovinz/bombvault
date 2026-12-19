@@ -97,10 +97,10 @@ export interface PhoneEngine {
   /** Android leaves the app out of battery optimisation. */
   battery: boolean;
   root: {
-    /** The phone has su, so the switch is worth showing. */
+    /** The switch is shown on every phone, since a root manager can hide su until it allowed the app. */
     offered: boolean;
     on: boolean;
-    /** The root app refused when last asked. */
+    /** The root manager refused or no su answered when last asked. */
     denied: boolean;
   };
   /** The last lines the engine wrote, while it failed. */

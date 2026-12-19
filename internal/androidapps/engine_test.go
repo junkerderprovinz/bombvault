@@ -288,14 +288,54 @@ func TestRestoreAbandonsTheSessionWhenAnApkFails(t *testing.T) {
 	}
 }
 
-func TestRestoreExternalPartsAreNotChowned(t *testing.T) {
+func TestRestoreExternalPartsKeepTheirGroupAndGetTheNewUser(t *testing.T) {
 	e, l, _, repo := newEngine(t)
 	repo.latest["app:org.example.notes,app:org.example.notes:extdata"] = "s-ext"
 	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartExternal}); err != nil {
 		t.Fatal(err)
 	}
-	if l.index("restic restore s-ext -> /") < 0 || l.index("chown") >= 0 {
-		t.Fatalf("shared storage keeps the ownership the file system gives it: %v", l.lines)
+	if l.index("restic restore s-ext -> /") < 0 {
+		t.Fatalf("the snapshot is restored in place: %v", l.lines)
+	}
+	if l.index("chown -R 10333 /storage/emulated/0/Android/data/org.example.notes") < 0 {
+		t.Fatalf("only the owner changes, the group the file system gave stays: %v", l.lines)
+	}
+	if l.index("chown -R 10333:") >= 0 {
+		t.Fatalf("a group must not be set on shared storage: %v", l.lines)
+	}
+	if l.index("restorecon -R /storage/emulated/0/Android/data/org.example.notes") < 0 {
+		t.Fatalf("labels are reset: %v", l.lines)
+	}
+}
+
+func TestRootReadsAndRestoresExternalDataThroughTheRawFolder(t *testing.T) {
+	e, l, _, repo := newEngine(t)
+	e.RawStorage = "/data/media/0"
+	parts := []androidapps.Part{androidapps.PartExternal, androidapps.PartMedia, androidapps.PartData}
+	if _, err := e.BackupApp(context.Background(), notes, parts); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"restic backup /data/media/0/Android/data/org.example.notes ",
+		"restic backup /data/media/0/Android/media/org.example.notes,/data/media/0/Android/obb/org.example.notes ",
+		"restic backup /data/user/0/org.example.notes ",
+	} {
+		if l.index(want) < 0 {
+			t.Fatalf("missing %q in %v", want, l.lines)
+		}
+	}
+	repo.latest["app:org.example.notes,app:org.example.notes:media"] = "s-media"
+	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartMedia}); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"chown -R 10333 /data/media/0/Android/media/org.example.notes",
+		"chown -R 10333 /data/media/0/Android/obb/org.example.notes",
+		"restorecon -R /data/media/0/Android/obb/org.example.notes",
+	} {
+		if l.index(want) < 0 {
+			t.Fatalf("missing %q in %v", want, l.lines)
+		}
 	}
 }
 

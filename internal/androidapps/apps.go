@@ -14,6 +14,7 @@ import (
 	"path"
 	"path/filepath"
 	"slices"
+	"strings"
 )
 
 // App is one installed app as the Android app lists it in apps.json.
@@ -94,6 +95,18 @@ func Load(dataDir string) ([]App, error) {
 		apps = append(apps, a)
 	}
 	return apps, nil
+}
+
+// RawStorage is the folder below /data/media that holds the same files as the
+// shared storage root, or "" when storage is not a user folder of the primary
+// volume. Android 11 and later hide the Android/data and Android/obb folders
+// of other apps in the storage layer, also from root, but not here.
+func RawStorage(storage string) string {
+	rest, ok := strings.CutPrefix(strings.TrimRight(storage, "/"), "/storage/emulated/")
+	if !ok || rest == "" || strings.Trim(rest, "0123456789") != "" {
+		return ""
+	}
+	return "/data/media/" + rest
 }
 
 // PartPaths are the places part of a lives in. storage is the shared storage

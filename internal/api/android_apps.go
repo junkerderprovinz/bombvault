@@ -211,7 +211,11 @@ func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapp
 	if err := os.MkdirAll(scratch, 0o700); err != nil {
 		return nil, nil, err
 	}
-	return &androidapps.Engine{Runner: runner, Repo: repo, Storage: s.cfg.AndroidStorage, Scratch: scratch, Exists: exists}, repo, nil
+	eng := &androidapps.Engine{Runner: runner, Repo: repo, Storage: s.cfg.AndroidStorage, Scratch: scratch, Exists: exists}
+	if s.cfg.AndroidRoot {
+		eng.RawStorage = androidapps.RawStorage(s.cfg.AndroidStorage)
+	}
+	return eng, repo, nil
 }
 
 // androidRun is one batch of app backups or restores.

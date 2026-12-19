@@ -12,6 +12,8 @@ Storage locations that work on a phone are a folder on the phone, a rest-server,
 
 App backups need root. Without it the Apps page says so and backs up nothing.
 
+Root works with Magisk and its forks, KernelSU, KernelSU-Next, SukiSU-Ultra, APatch and SuperSU. The root switch in the app is always there. KernelSU, APatch and their forks show su only to apps you added, so open your root manager first, allow BombVault there and turn the switch on again. Magisk and SuperSU ask when the switch is turned on. With root, the engine runs in the init mount namespace and reads the app folders on shared storage straight from /data/media, because Android hides other apps' Android/data and Android/obb behind the storage layer.
+
 Each app has up to five parts, and each part is a backup of its own:
 
 | Part | What it holds |
