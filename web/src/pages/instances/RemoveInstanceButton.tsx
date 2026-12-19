@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { IconTrash } from "../../components/navGlyphs";
 import { deleteFleetPeer, removeMember } from "../../lib/api";
 import { useT } from "../../lib/i18n";
@@ -23,7 +23,6 @@ export function RemoveInstanceButton({
 }) {
   const { t } = useT();
   const { push } = useToast();
-  const [armed, setArmed] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [shake, setShake] = useState(0);
 
@@ -41,8 +40,6 @@ export function RemoveInstanceButton({
         onRemoved();
         return;
       }
-      // The button stays armed, so a retry needs no second click for a
-      // failure that was not the user's mistake.
       push(res.error ?? t("fleet.saveError"), "fail");
       setShake((n) => n + 1);
     } catch (err) {
@@ -53,22 +50,16 @@ export function RemoveInstanceButton({
     }
   }
 
-  if (!armed) {
-    return (
-      <Button label={t("fleet.remove")} labelKey="fleet.remove" glyph={<IconTrash />} tone="neutral" onClick={() => setArmed(true)} />
-    );
-  }
   return (
-    <Button
+    <ConfirmButton
       key={shake}
-      label={t("fleet.confirmRemove")}
-      labelKey="fleet.confirmRemove"
+      label={t("fleet.remove")}
+      labelKey="fleet.remove"
+      verb="remove"
       glyph={<IconTrash />}
-      tone="neutral"
-      onClick={() => void remove()}
+      onConfirm={() => void remove()}
       disabled={removing}
       busy={removing}
-      title={removing ? t("fleet.removing") : undefined}
       className={shake ? "glim-shake" : ""}
     />
   );

@@ -467,8 +467,15 @@ describe("the instances grid", () => {
     await renderPage();
     await click(within(card("m1")).getByRole("button", { name: en["fleet.remove"] }));
     expect(removed).toEqual([]);
-    await click(within(card("m1")).getByRole("button", { name: en["fleet.confirmRemove"] }));
+    await click(within(card("m1")).getByRole("button", { name: en["confirmButton.remove"] }));
     expect(removed).toEqual(["p1"]);
+  });
+
+  it("asks with the shared confirm button before it removes a member", async () => {
+    await renderPage();
+    await click(within(card("m1")).getByRole("button", { name: en["fleet.remove"] }));
+    const ask = within(card("m1")).getByRole("button", { name: en["confirmButton.remove"] });
+    expect(ask.className).toContain("glim-confirm-button--armed");
   });
 
   it("opens pairing in Settings from the page's own action, the one filled button", async () => {
@@ -1093,7 +1100,7 @@ describe("an instance that is away", () => {
     await renderPage();
     expect(card("m1").textContent).toContain(en["instances.inactive"]);
     await click(within(card("m1")).getByRole("button", { name: en["fleet.remove"] }));
-    await click(within(card("m1")).getByRole("button", { name: en["fleet.confirmRemove"] }));
+    await click(within(card("m1")).getByRole("button", { name: en["confirmButton.remove"] }));
     expect(removed).toEqual(["m1"]);
     expect(called("getGroup")).toBeGreaterThan(1);
     expect(document.querySelector('[data-instance="m1"]')).toBeNull();
@@ -1104,7 +1111,7 @@ describe("an instance that is away", () => {
     roles = [memberRoles({ name: "DXP480T", reachable: false, byMember: roleSide({ fetcher: allowed() }) })];
     await renderPage();
     await click(within(card("m1")).getByRole("button", { name: en["fleet.remove"] }));
-    await click(within(card("m1")).getByRole("button", { name: en["fleet.confirmRemove"] }));
+    await click(within(card("m1")).getByRole("button", { name: en["confirmButton.remove"] }));
     expect(document.querySelector('[data-instance="m1"]')).toBeNull();
   });
 
@@ -1113,7 +1120,7 @@ describe("an instance that is away", () => {
     roles = [memberRoles({ name: "DXP480T", reachable: false, forMember: roleSide({ zfs: zfsRole("refused") }) })];
     await renderPage();
     await click(within(card("m1")).getByRole("button", { name: en["fleet.remove"] }));
-    await click(within(card("m1")).getByRole("button", { name: en["fleet.confirmRemove"] }));
+    await click(within(card("m1")).getByRole("button", { name: en["confirmButton.remove"] }));
     expect(document.querySelector('[data-instance="m1"]')).toBeNull();
     expect(screen.queryByText(en["instances.removeKeptByRoles"].replaceAll("{peer}", "DXP480T"))).toBeNull();
   });
@@ -1123,7 +1130,7 @@ describe("an instance that is away", () => {
     roles = [memberRoles({ name: "DXP480T", reachable: false, byMember: roleSide({ zfs: zfsRole("allowed") }) })];
     await renderPage();
     await click(within(card("m1")).getByRole("button", { name: en["fleet.remove"] }));
-    await click(within(card("m1")).getByRole("button", { name: en["fleet.confirmRemove"] }));
+    await click(within(card("m1")).getByRole("button", { name: en["confirmButton.remove"] }));
     expect(screen.getByText(en["instances.removeKeptByRoles"].replaceAll("{peer}", "DXP480T"))).toBeTruthy();
   });
 

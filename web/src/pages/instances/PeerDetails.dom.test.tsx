@@ -728,7 +728,7 @@ describe("monitoring and removal", () => {
     });
     expect(removed).toEqual([]);
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: en["fleet.confirmRemove"] }));
+      fireEvent.click(screen.getByRole("button", { name: en["confirmButton.remove"] }));
     });
     expect(removed).toEqual(["p1"]);
     expect(closed).toBe(1);

@@ -2390,11 +2390,9 @@ export const en = {
   "receiver.details": "Details",
   "receiver.edit": "Edit",
   "receiver.remove": "Remove",
-  "receiver.removing": "Removing…",
   // Removing a monitoring entry is reversible (the repo is never touched and
   // can be added again), so it takes the two-click inline confirm instead of
   // a dialog, like offsite.targets.confirmRemove.
-  "receiver.confirmRemove": "Confirm remove",
   "receiver.inventoryTitle": "Inventory by source",
   "receiver.inventoryLoading": "Loading inventory…",
   "receiver.inventoryError": "Could not load the inventory.",
@@ -2451,7 +2449,6 @@ export const en = {
   "fleet.lastPolled": "Last polled {time}",
   "fleet.details": "Details",
   "fleet.remove": "Remove",
-  "fleet.removing": "Removing…",
   // Two-click inline confirm, for the same reason as receiver.confirmRemove.
   "fleet.confirmRemove": "Confirm remove",
   "instances.forgetKey": "Forget key",
@@ -9084,8 +9081,6 @@ export const de: Translations = {
   "receiver.details": "Details",
   "receiver.edit": "Bearbeiten",
   "receiver.remove": "Entfernen",
-  "receiver.removing": "Wird entfernt…",
-  "receiver.confirmRemove": "Entfernen bestätigen",
   "receiver.inventoryTitle": "Bestand nach Quelle",
   "receiver.inventoryLoading": "Bestand wird geladen…",
   "receiver.inventoryError": "Der Bestand konnte nicht geladen werden.",
@@ -9141,7 +9136,6 @@ export const de: Translations = {
   "fleet.lastPolled": "Zuletzt abgefragt {time}",
   "fleet.details": "Details",
   "fleet.remove": "Entfernen",
-  "fleet.removing": "Wird entfernt…",
   "fleet.confirmRemove": "Entfernen bestätigen",
   "instances.forgetKey": "Schlüssel vergessen",
   "instances.forgetKeyConfirm": "Vergessen bestätigen",

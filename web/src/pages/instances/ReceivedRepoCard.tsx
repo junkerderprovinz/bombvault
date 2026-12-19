@@ -8,6 +8,7 @@ import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { IconInfo } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { EXACT_CADENCE_MODES } from "../../components/CadenceBuilder";
@@ -183,7 +184,6 @@ export function ReceivedRepoCard({
   const { push } = useToast();
   // Removing only drops the monitoring entry and leaves the repo on disk, so a
   // two-click inline confirm is enough.
-  const [confirmRemove, setConfirmRemove] = useState(false);
   // Bumped on a failure and used as the button key, so the shake replays.
   const [shakeCheck, setShakeCheck] = useState(0);
   const [shakeRemove, setShakeRemove] = useState(0);
@@ -219,10 +219,7 @@ export function ReceivedRepoCard({
       const res = await deleteReceivedRepo(repo.id);
       if (res.ok) {
         onRefresh();
-        setConfirmRemove(false);
       } else {
-        // The confirm stays armed, so the shake lands on a mounted button and a
-        // retry needs no second click.
         push(res.error ?? t("receiver.saveError"), "fail");
         setShakeRemove((n) => n + 1);
       }
@@ -310,28 +307,16 @@ export function ReceivedRepoCard({
           tone="neutral"
           onClick={onEdit}
         />
-        {/* A text button rather than an icon: the two-click confirm needs a
-            label to flip. */}
-        {confirmRemove ? (
-          <Button
-            key={shakeRemove}
-            label={t("receiver.confirmRemove")}
-            labelKey="receiver.confirmRemove"
-            tone="neutral"
-            onClick={() => void handleRemove()}
-            disabled={removing}
-            busy={removing}
-            title={removing ? t("receiver.removing") : undefined}
-            className={shakeRemove ? "glim-shake" : ""}
-          />
-        ) : (
-          <Button
-            label={t("receiver.remove")}
-            labelKey="receiver.remove"
-            tone="neutral"
-            onClick={() => setConfirmRemove(true)}
-          />
-        )}
+        <ConfirmButton
+          key={shakeRemove}
+          label={t("receiver.remove")}
+          labelKey="receiver.remove"
+          verb="remove"
+          onConfirm={() => void handleRemove()}
+          disabled={removing}
+          busy={removing}
+          className={shakeRemove ? "glim-shake" : ""}
+        />
         <span className="flex items-center gap-3">
           <Toggle
             checked={deepCheck}

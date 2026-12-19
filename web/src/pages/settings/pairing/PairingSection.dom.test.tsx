@@ -565,7 +565,7 @@ describe("the badge and the members", () => {
     });
     expect(removed).toEqual([]);
     await act(async () => {
-      fireEvent.click(within(row).getByRole("button", { name: en["fleet.confirmRemove"] }));
+      fireEvent.click(within(row).getByRole("button", { name: en["confirmButton.remove"] }));
     });
     expect(removed).toEqual(["m1"]);
   });
@@ -863,7 +863,7 @@ describe("a group that moved into the fortress", () => {
     });
     expect(removed).toEqual([]);
     await act(async () => {
-      fireEvent.click(within(cards[0]).getByRole("button", { name: en["fleet.confirmRemove"] }));
+      fireEvent.click(within(cards[0]).getByRole("button", { name: en["confirmButton.remove"] }));
     });
     expect(removed).toEqual(["m3"]);
     expect(screen.getByTestId("behind").querySelectorAll("[data-instance-row]")).toHaveLength(1);

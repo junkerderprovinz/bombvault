@@ -142,7 +142,7 @@ export function RoleTiles({
       </span>
       {/* The same four columns on every card, whether three roles show or
           four, two by two and then one below where the card is narrow. */}
-      <div className="grid grid-cols-1 gap-1.5 @min-[14rem]:grid-cols-2 @min-[40rem]:grid-cols-4 md:gap-2">
+      <div className="grid grid-cols-1 gap-1.5 @min-[14rem]:grid-cols-2 @min-[36rem]:grid-cols-4 md:gap-2">
         {shown.map((k) => (
           <RoleTile
             key={k}
