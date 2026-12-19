@@ -30,6 +30,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      test_copy:
+        description: Build a test copy that installs beside the app from the store
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -144,6 +149,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          TEST_COPY: ${{ inputs.test_copy == true }}
         run: |
           set -eu
           # A test build counts up with the run, so it installs over the last
@@ -157,7 +163,7 @@ jobs:
             echo "$KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE"
           fi
           # Google Play takes a bundle, signed with the same key.
-          ./gradlew --no-daemon testDebugUnitTest assembleRelease bundleRelease -PbombvaultVersion="$version"
+          ./gradlew --no-daemon testDebugUnitTest assembleRelease bundleRelease -PbombvaultVersion="$version" -PbombvaultTestCopy="$TEST_COPY"
           mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk out/bombvault-android.apk
           cp app/build/outputs/bundle/release/app-release.aab out/bombvault-android.aab

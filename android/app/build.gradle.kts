@@ -19,6 +19,13 @@ android {
         targetSdk = 36
         versionCode = major * 10000 + minor * 100 + patch
         versionName = release
+        manifestPlaceholders["appLabel"] = "@string/app_name"
+        // A test copy sits beside the app from the store, which would
+        // otherwise update a test build away.
+        if (findProperty("bombvaultTestCopy") == "true") {
+            applicationIdSuffix = ".test"
+            manifestPlaceholders["appLabel"] = "BombVault Test"
+        }
     }
 
     // A committed debug key keeps test builds updatable across machines. It is
