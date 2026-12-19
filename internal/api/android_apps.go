@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -143,8 +144,27 @@ func hasAllTags(have, want []string) bool {
 	return true
 }
 
+// Restore puts a snapshot back where it came from one backed up path at a
+// time, so the own-data guard judges where each path lands and not the root
+// that holds BombVault's data folder too.
 func (r *resticAppRepo) Restore(ctx context.Context, snapshot, target string) error {
-	return r.engine.RestoreAll(ctx, r.repo, snapshot, target, r.mode)
+	if target != "/" {
+		return r.engine.RestoreAll(ctx, r.repo, snapshot, target, r.mode)
+	}
+	r.once.Do(func() { r.snaps, r.err = r.engine.Snapshots(ctx, r.repo, r.mode) })
+	if r.err != nil {
+		return r.err
+	}
+	i := slices.IndexFunc(r.snaps, func(sn restic.Snapshot) bool { return sn.ID == snapshot })
+	if i < 0 {
+		return fmt.Errorf("snapshot %s is not in the repository", snapshot)
+	}
+	for _, p := range r.snaps[i].Paths {
+		if err := r.engine.RestoreInclude(ctx, r.repo, snapshot, p, "/", r.mode); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // openAndroidRepo opens the repository of a template: the storage location it

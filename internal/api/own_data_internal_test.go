@@ -132,3 +132,30 @@ func TestARefusedRestoreRecordsTheReasonThePageTranslates(t *testing.T) {
 		t.Fatalf("the refusal carries no code the page maps: %v", out)
 	}
 }
+
+func TestAnAppRestoreInPlaceIsCheckedWhereEachBackedUpPathLands(t *testing.T) {
+	root := t.TempDir()
+	data := filepath.ToSlash(filepath.Join(root, "data", "data", "bombvault", "files"))
+	if err := os.MkdirAll(data, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	eng := &targetEngine{}
+	s := NewService(config.Config{DataDir: data}, newTestStore(t), nil, nil, eng)
+	app := filepath.ToSlash(filepath.Join(root, "data", "data", "com.example"))
+	repo := &resticAppRepo{engine: s.engine, repo: "r", snaps: []restic.Snapshot{
+		{ID: "app", Paths: []string{app}},
+		{ID: "self", Paths: []string{data}},
+	}}
+	repo.once.Do(func() {})
+	ctx := context.Background()
+
+	if err := repo.Restore(ctx, "app", "/"); err != nil {
+		t.Fatalf("restoring an app's data in place: %v", err)
+	}
+	if want := []string{"/|" + app}; !slices.Equal(eng.targets, want) {
+		t.Fatalf("restic restored %v, want %v", eng.targets, want)
+	}
+	if err := repo.Restore(ctx, "self", "/"); err == nil {
+		t.Fatal("restoring BombVault's own data folder in place was let through")
+	}
+}
