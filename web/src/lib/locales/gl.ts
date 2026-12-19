@@ -6691,6 +6691,18 @@ const gl: Partial<Translations> = {
   "android.tpl.everythingHint": "Apps, datos, datos compartidos e multimedia, para ter o conxunto completo.",
   "android.shortcuts": "Cartafoles rápidos",
   "android.shortcut.whatsapp": "Multimedia de WhatsApp",
+  "backups.add.folderPhone": "Calquera cartafol deste teléfono",
+  "backups.add.hintPhone": "As aplicacións aparecen soas na lista. Os cartafoles escóllelos aquí, porque BombVault non pode adiviñar cales queres.",
+  "files.pathHintPhone": "O cartafol do que facer copia, no almacenamento compartido deste teléfono.",
+  "folder.pathHintPhone": "Usa un cartafol do almacenamento compartido deste teléfono, sen / nin .. ao principio, como DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Queres iniciar agora unha copia de cada cartafol e aplicación activados?",
+  "excludes.junk.hintPhone": "Ficheiros que Android deixa nos cartafoles. Cada liña activada queda fóra onde queira que apareza no cartafol.",
+  "excludes.presetKind.phoneThumbnails": "Miniaturas da galería",
+  "excludes.presetHint.phoneThumbnails": "As vistas previas pequenas que a galería garda nun cartafol .thumbnails. O teléfono volve crealas.",
+  "excludes.presetKind.phoneTrash": "Ficheiros eliminados no lixo",
+  "excludes.presetHint.phoneTrash": "Ficheiros que Android moveu ao lixo. Pasado un tempo elimínaos el mesmo.",
+  "excludes.presetKind.phonePending": "Ficheiros sen rematar",
+  "excludes.presetHint.phonePending": "Descargas e fotos que non se remataron. Android elimínaas máis tarde.",
 };
 
 export default gl;

@@ -6680,6 +6680,18 @@ const no: Partial<Translations> = {
   "android.tpl.everythingHint": "Apper, data, delte data og medier, hele pakken.",
   "android.shortcuts": "Hurtigmapper",
   "android.shortcut.whatsapp": "WhatsApp-medier",
+  "backups.add.folderPhone": "Hvilken som helst mappe på denne telefonen",
+  "backups.add.hintPhone": "Apper dukker opp i listen av seg selv. Mapper velger du her, fordi BombVault ikke kan gjette hvilke du mener.",
+  "files.pathHintPhone": "Mappen som skal sikkerhetskopieres, i den delte lagringen på denne telefonen.",
+  "folder.pathHintPhone": "Bruk en mappe i den delte lagringen på denne telefonen, uten / eller .. først, for eksempel DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Starte en sikkerhetskopi av hver aktiverte mappe og app nå?",
+  "excludes.junk.hintPhone": "Filer som Android etterlater i mapper. Hver linje som er slått på, holdes utenfor, uansett hvor den dukker opp i mappen.",
+  "excludes.presetKind.phoneThumbnails": "Miniatyrbilder i galleriet",
+  "excludes.presetHint.phoneThumbnails": "De små forhåndsvisningene galleriet lagrer i en mappe som heter .thumbnails. Telefonen lager dem på nytt.",
+  "excludes.presetKind.phoneTrash": "Slettede filer i papirkurven",
+  "excludes.presetHint.phoneTrash": "Filer som Android har flyttet til papirkurven. Den fjerner dem selv etter en stund.",
+  "excludes.presetKind.phonePending": "Uferdige filer",
+  "excludes.presetHint.phonePending": "Nedlastinger og bilder som ikke ble ferdige. Android fjerner dem senere.",
 };
 
 export default no;

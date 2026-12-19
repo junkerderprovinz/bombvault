@@ -6680,6 +6680,18 @@ const el: Partial<Translations> = {
   "android.tpl.everythingHint": "Εφαρμογές, δεδομένα, κοινόχρηστα δεδομένα και πολυμέσα, για την πλήρη εικόνα.",
   "android.shortcuts": "Γρήγοροι φάκελοι",
   "android.shortcut.whatsapp": "Πολυμέσα WhatsApp",
+  "backups.add.folderPhone": "Οποιοσδήποτε φάκελος σε αυτό το τηλέφωνο",
+  "backups.add.hintPhone": "Οι εφαρμογές εμφανίζονται μόνες τους στη λίστα. Τους φακέλους τους επιλέγεις εδώ, γιατί το BombVault δεν μπορεί να μαντέψει ποιους εννοείς.",
+  "files.pathHintPhone": "Ο φάκελος για αντίγραφο ασφαλείας, στον κοινόχρηστο χώρο αποθήκευσης αυτού του τηλεφώνου.",
+  "folder.pathHintPhone": "Χρησιμοποίησε έναν φάκελο στον κοινόχρηστο χώρο αποθήκευσης αυτού του τηλεφώνου, χωρίς / ή .. στην αρχή, όπως DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Να ξεκινήσει τώρα αντίγραφο ασφαλείας κάθε ενεργού φακέλου και εφαρμογής;",
+  "excludes.junk.hintPhone": "Αρχεία που το Android αφήνει στους φακέλους. Κάθε γραμμή που είναι ενεργή μένει εκτός, όπου κι αν εμφανιστεί στον φάκελο.",
+  "excludes.presetKind.phoneThumbnails": "Μικρογραφίες της γκαλερί",
+  "excludes.presetHint.phoneThumbnails": "Οι μικρές προεπισκοπήσεις που κρατά η γκαλερί σε φάκελο .thumbnails. Το τηλέφωνο τις δημιουργεί ξανά.",
+  "excludes.presetKind.phoneTrash": "Διαγραμμένα αρχεία στον κάδο",
+  "excludes.presetHint.phoneTrash": "Αρχεία που το Android μετέφερε στον κάδο. Τα αφαιρεί μόνο του μετά από λίγο.",
+  "excludes.presetKind.phonePending": "Ημιτελή αρχεία",
+  "excludes.presetHint.phonePending": "Λήψεις και φωτογραφίες που δεν ολοκληρώθηκαν. Το Android τις αφαιρεί αργότερα.",
 };
 
 export default el;

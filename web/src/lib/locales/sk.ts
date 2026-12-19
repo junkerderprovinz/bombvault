@@ -6691,6 +6691,18 @@ const sk: Partial<Translations> = {
   "android.tpl.everythingHint": "Aplikácie, údaje, zdieľané údaje a médiá, celý obraz.",
   "android.shortcuts": "Rýchle priečinky",
   "android.shortcut.whatsapp": "Médiá WhatsApp",
+  "backups.add.folderPhone": "Ľubovoľný priečinok v tomto telefóne",
+  "backups.add.hintPhone": "Aplikácie sa v zozname objavia samy. Priečinky vyberáš tu, pretože BombVault nevie uhádnuť, ktoré myslíš.",
+  "files.pathHintPhone": "Priečinok na zálohovanie v zdieľanom úložisku tohto telefónu.",
+  "folder.pathHintPhone": "Použi priečinok v zdieľanom úložisku tohto telefónu, bez úvodného / alebo .., napríklad DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Spustiť teraz zálohu každého zapnutého priečinka a aplikácie?",
+  "excludes.junk.hintPhone": "Súbory, ktoré Android necháva v priečinkoch. Každý zapnutý riadok zostane vonku, nech sa v priečinku objaví kdekoľvek.",
+  "excludes.presetKind.phoneThumbnails": "Miniatúry v galérii",
+  "excludes.presetHint.phoneThumbnails": "Malé náhľady, ktoré galéria drží v priečinku .thumbnails. Telefón ich vytvorí znova.",
+  "excludes.presetKind.phoneTrash": "Zmazané súbory v koši",
+  "excludes.presetHint.phoneTrash": "Súbory, ktoré Android presunul do koša. Po čase ich sám odstráni.",
+  "excludes.presetKind.phonePending": "Nedokončené súbory",
+  "excludes.presetHint.phonePending": "Sťahovania a fotky, ktoré neboli dokončené. Android ich odstráni neskôr.",
 };
 
 export default sk;

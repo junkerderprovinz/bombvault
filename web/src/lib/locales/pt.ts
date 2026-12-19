@@ -6680,6 +6680,18 @@ const pt: Partial<Translations> = {
   "android.tpl.everythingHint": "Apps, dados, dados partilhados e multimédia, o pacote completo.",
   "android.shortcuts": "Pastas rápidas",
   "android.shortcut.whatsapp": "Multimédia do WhatsApp",
+  "backups.add.folderPhone": "Qualquer pasta deste telemóvel",
+  "backups.add.hintPhone": "As aplicações aparecem sozinhas na lista. As pastas escolhes aqui, porque o BombVault não consegue adivinhar quais queres.",
+  "files.pathHintPhone": "A pasta de que fazer cópia de segurança, no armazenamento partilhado deste telemóvel.",
+  "folder.pathHintPhone": "Usa uma pasta do armazenamento partilhado deste telemóvel, sem / nem .. no início, como DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Iniciar agora uma cópia de segurança de cada pasta e aplicação ativada?",
+  "excludes.junk.hintPhone": "Ficheiros que o Android deixa nas pastas. Cada linha ativada fica de fora onde quer que apareça na pasta.",
+  "excludes.presetKind.phoneThumbnails": "Miniaturas da galeria",
+  "excludes.presetHint.phoneThumbnails": "As pequenas pré-visualizações que a galeria guarda numa pasta .thumbnails. O telemóvel volta a criá-las.",
+  "excludes.presetKind.phoneTrash": "Ficheiros eliminados no lixo",
+  "excludes.presetHint.phoneTrash": "Ficheiros que o Android moveu para o lixo. Passado algum tempo, ele próprio os remove.",
+  "excludes.presetKind.phonePending": "Ficheiros por terminar",
+  "excludes.presetHint.phonePending": "Transferências e fotos que não ficaram concluídas. O Android remove-as mais tarde.",
 };
 
 export default pt;

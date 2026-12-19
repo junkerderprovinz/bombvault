@@ -6691,6 +6691,18 @@ const fa: Partial<Translations> = {
   "android.tpl.everythingHint": "برنامه‌ها، داده‌ها، داده‌های اشتراکی و رسانه، برای تصویر کامل.",
   "android.shortcuts": "پوشه‌های میان‌بر",
   "android.shortcut.whatsapp": "رسانهٔ WhatsApp",
+  "backups.add.folderPhone": "هر پوشه‌ای در این گوشی",
+  "backups.add.hintPhone": "برنامه‌ها خودشان در فهرست نشان داده می‌شوند. پوشه‌ها را اینجا انتخاب می‌کنی، چون BombVault نمی‌تواند حدس بزند کدام را می‌خواهی.",
+  "files.pathHintPhone": "پوشه‌ای که باید پشتیبان‌گیری شود، در فضای ذخیره‌سازی مشترک این گوشی.",
+  "folder.pathHintPhone": "پوشه‌ای در فضای ذخیره‌سازی مشترک این گوشی بده، بدون / یا .. در ابتدا، مثل DCIM/Camera.",
+  "home.newBackupConfirmPhone": "پشتیبان‌گیری از همه پوشه‌ها و برنامه‌های فعال هم‌اکنون شروع شود؟",
+  "excludes.junk.hintPhone": "پرونده‌هایی که Android در پوشه‌ها باقی می‌گذارد. هر خط روشن در هر جای پوشه که پیدا شود بیرون می‌ماند.",
+  "excludes.presetKind.phoneThumbnails": "تصاویر بندانگشتی گالری",
+  "excludes.presetHint.phoneThumbnails": "پیش‌نمایش‌های کوچکی که گالری در پوشه‌ای به نام .thumbnails نگه می‌دارد. گوشی دوباره می‌سازدشان.",
+  "excludes.presetKind.phoneTrash": "پرونده‌های حذف‌شده در سطل زباله",
+  "excludes.presetHint.phoneTrash": "پرونده‌هایی که Android به سطل زباله برده است. بعد از مدتی خودش پاکشان می‌کند.",
+  "excludes.presetKind.phonePending": "پرونده‌های ناتمام",
+  "excludes.presetHint.phonePending": "دانلودها و عکس‌هایی که کامل نشده‌اند. Android بعداً پاکشان می‌کند.",
 };
 
 export default fa;

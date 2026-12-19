@@ -6690,6 +6690,18 @@ const lt: Partial<Translations> = {
   "android.tpl.everythingHint": "Programėlės, duomenys, bendrinami duomenys ir medija, visas vaizdas.",
   "android.shortcuts": "Greitieji aplankai",
   "android.shortcut.whatsapp": "WhatsApp medija",
+  "backups.add.folderPhone": "Bet kuris šio telefono aplankas",
+  "backups.add.hintPhone": "Programėlės sąraše atsiranda pačios. Aplankus pasirenki čia, nes BombVault negali atspėti, kuriuos turi omenyje.",
+  "files.pathHintPhone": "Aplankas, kurio atsarginė kopija daroma, bendroje šio telefono saugykloje.",
+  "folder.pathHintPhone": "Naudok aplanką bendroje šio telefono saugykloje, be / ar .. pradžioje, pavyzdžiui, DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Ar dabar pradėti kiekvieno įjungto aplanko ir programėlės atsarginį kopijavimą?",
+  "excludes.junk.hintPhone": "Failai, kuriuos Android palieka aplankuose. Kiekviena įjungta eilutė lieka už kopijos ribų, kad ir kur aplanke pasirodytų.",
+  "excludes.presetKind.phoneThumbnails": "Galerijos miniatiūros",
+  "excludes.presetHint.phoneThumbnails": "Maži peržiūros vaizdai, kuriuos galerija laiko aplanke .thumbnails. Telefonas juos sukuria iš naujo.",
+  "excludes.presetKind.phoneTrash": "Ištrinti failai šiukšlinėje",
+  "excludes.presetHint.phoneTrash": "Failai, kuriuos Android perkėlė į šiukšlinę. Po kurio laiko pats juos pašalina.",
+  "excludes.presetKind.phonePending": "Nebaigti failai",
+  "excludes.presetHint.phonePending": "Atsisiuntimai ir nuotraukos, kurie nebuvo baigti. Android pašalina juos vėliau.",
 };
 
 export default lt;

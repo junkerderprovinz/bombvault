@@ -15,6 +15,7 @@ import { useToast } from "../lib/toast";
 import { usePortalHue } from "../lib/portalHue";
 import { hostPath } from "../lib/hostPath";
 import { useAndroidShortcuts } from "../lib/useAndroidShortcuts";
+import { useAndroid } from "../lib/usePlatform";
 
 const isBoolean = (value: unknown): value is boolean => typeof value === "boolean";
 
@@ -35,7 +36,7 @@ export interface FolderBrowserProps {
   hostMountRoot: string;
   onChange: (v: string) => void;
   /** Example path shown while the field is empty. Defaults to "user/appdata",
-   *  which exists on every Unraid box. */
+   *  which exists on every Unraid box, and to "DCIM/Camera" on a phone. */
   placeholder?: string;
   /** One-line explanation of the field, shown as an (i) beside the label. */
   hint?: string;
@@ -73,6 +74,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
   // wanted for one field is usually wanted for the next.
   const [hidden, setHidden] = useRemembered("bv-picker-hidden", false, isBoolean);
   const shortcuts = useAndroidShortcuts();
+  const phone = useAndroid();
   const inPlaceRef = useRef<HTMLDivElement>(null);
 
   const doFetch = useCallback((path: string, withHidden = hidden) => {
@@ -247,7 +249,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
           value={value}
           onChange={(e) => onChange(e.target.value)}
           spellCheck={false}
-          placeholder={placeholder ?? "user/appdata"}
+          placeholder={placeholder ?? (phone ? "DCIM/Camera" : "user/appdata")}
           dir="ltr"
           className="flex-1 rounded-control bg-stone-surface2 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start max-md:min-w-full"
         />
@@ -267,7 +269,7 @@ export function FolderBrowser({ label, value, hostMountRoot, onChange, placehold
       )}
       {!resolved && trimmed && (
         <p className="text-xs text-statusFail">
-          {t("folder.pathHint")}
+          {t(phone ? "folder.pathHintPhone" : "folder.pathHint")}
         </p>
       )}
 

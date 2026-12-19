@@ -6678,6 +6678,18 @@ const cs: Partial<Translations> = {
   "android.tpl.everythingHint": "Aplikace, data, sdílená data a média, tedy úplný obraz.",
   "android.shortcuts": "Rychlé složky",
   "android.shortcut.whatsapp": "Média z WhatsAppu",
+  "backups.add.folderPhone": "Libovolná složka v tomto telefonu",
+  "backups.add.hintPhone": "Aplikace se v seznamu objeví samy. Složky vybíráš tady, protože BombVault nemůže uhodnout, které myslíš.",
+  "files.pathHintPhone": "Složka k zálohování ve sdíleném úložišti tohoto telefonu.",
+  "folder.pathHintPhone": "Použij složku ve sdíleném úložišti tohoto telefonu, bez úvodního / nebo .., například DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Spustit teď zálohu každé zapnuté složky a aplikace?",
+  "excludes.junk.hintPhone": "Soubory, které Android nechává ve složkách. Každý zapnutý řádek zůstane venku, ať se ve složce objeví kdekoli.",
+  "excludes.presetKind.phoneThumbnails": "Náhledy v galerii",
+  "excludes.presetHint.phoneThumbnails": "Malé náhledy, které galerie ukládá do složky .thumbnails. Telefon je vytvoří znovu.",
+  "excludes.presetKind.phoneTrash": "Smazané soubory v koši",
+  "excludes.presetHint.phoneTrash": "Soubory, které Android přesunul do koše. Po nějaké době je sám odstraní.",
+  "excludes.presetKind.phonePending": "Nedokončené soubory",
+  "excludes.presetHint.phonePending": "Stahování a fotky, které nebyly dokončeny. Android je odstraní později.",
 };
 
 export default cs;

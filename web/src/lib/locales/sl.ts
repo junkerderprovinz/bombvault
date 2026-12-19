@@ -6674,6 +6674,18 @@ const sl: Partial<Translations> = {
   "android.tpl.everythingHint": "Aplikacije, podatki, skupni podatki in predstavnost, celotna slika.",
   "android.shortcuts": "Hitre mape",
   "android.shortcut.whatsapp": "Predstavnost WhatsApp",
+  "backups.add.folderPhone": "Katera koli mapa v tem telefonu",
+  "backups.add.hintPhone": "Aplikacije se na seznamu pojavijo same. Mape izbereš tukaj, ker BombVault ne more uganiti, katere misliš.",
+  "files.pathHintPhone": "Mapa za varnostno kopijo v skupni shrambi tega telefona.",
+  "folder.pathHintPhone": "Uporabi mapo v skupni shrambi tega telefona, brez / ali .. na začetku, na primer DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Naj se zdaj začne varnostno kopiranje vsake vklopljene mape in aplikacije?",
+  "excludes.junk.hintPhone": "Datoteke, ki jih Android pušča v mapah. Vsaka vklopljena vrstica ostane zunaj, kjer koli se pojavi v mapi.",
+  "excludes.presetKind.phoneThumbnails": "Sličice galerije",
+  "excludes.presetHint.phoneThumbnails": "Majhni predogledi, ki jih galerija hrani v mapi .thumbnails. Telefon jih znova ustvari.",
+  "excludes.presetKind.phoneTrash": "Izbrisane datoteke v košu",
+  "excludes.presetHint.phoneTrash": "Datoteke, ki jih je Android premaknil v koš. Čez nekaj časa jih sam odstrani.",
+  "excludes.presetKind.phonePending": "Nedokončane datoteke",
+  "excludes.presetHint.phonePending": "Prenosi in fotografije, ki niso bili dokončani. Android jih odstrani pozneje.",
 };
 
 export default sl;

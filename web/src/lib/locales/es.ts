@@ -6678,6 +6678,18 @@ const es: Partial<Translations> = {
   "android.tpl.everythingHint": "Apps, datos, datos compartidos y multimedia, para tenerlo todo.",
   "android.shortcuts": "Carpetas rápidas",
   "android.shortcut.whatsapp": "Multimedia de WhatsApp",
+  "backups.add.folderPhone": "Cualquier carpeta de este teléfono",
+  "backups.add.hintPhone": "Las aplicaciones aparecen solas en la lista. Las carpetas las eliges aquí, porque BombVault no puede adivinar cuáles quieres.",
+  "files.pathHintPhone": "La carpeta de la que hacer copia, en el almacenamiento compartido de este teléfono.",
+  "folder.pathHintPhone": "Usa una carpeta del almacenamiento compartido de este teléfono, sin / ni .. al principio, como DCIM/Camera.",
+  "home.newBackupConfirmPhone": "¿Iniciar ahora una copia de cada carpeta y aplicación activada?",
+  "excludes.junk.hintPhone": "Archivos que Android deja en las carpetas. Cada línea activada se queda fuera allí donde aparezca en la carpeta.",
+  "excludes.presetKind.phoneThumbnails": "Miniaturas de la galería",
+  "excludes.presetHint.phoneThumbnails": "Las vistas previas pequeñas que la galería guarda en una carpeta .thumbnails. El teléfono las vuelve a crear.",
+  "excludes.presetKind.phoneTrash": "Archivos borrados en la papelera",
+  "excludes.presetHint.phoneTrash": "Archivos que Android movió a la papelera. Pasado un tiempo los elimina él mismo.",
+  "excludes.presetKind.phonePending": "Archivos sin terminar",
+  "excludes.presetHint.phonePending": "Descargas y fotos que no se terminaron. Android las elimina más tarde.",
 };
 
 export default es;

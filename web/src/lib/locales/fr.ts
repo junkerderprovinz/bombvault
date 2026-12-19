@@ -6680,6 +6680,18 @@ const fr: Partial<Translations> = {
   "android.tpl.everythingHint": "Apps, données, données partagées et médias, pour une sauvegarde complète.",
   "android.shortcuts": "Dossiers rapides",
   "android.shortcut.whatsapp": "Médias WhatsApp",
+  "backups.add.folderPhone": "N'importe quel dossier de ce téléphone",
+  "backups.add.hintPhone": "Les applications apparaissent d'elles-mêmes dans la liste. Tu choisis les dossiers ici, car BombVault ne peut pas deviner lesquels tu veux.",
+  "files.pathHintPhone": "Le dossier à sauvegarder, dans le stockage partagé de ce téléphone.",
+  "folder.pathHintPhone": "Utilise un dossier du stockage partagé de ce téléphone, sans / ni .. au début, comme DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Lancer maintenant une sauvegarde de chaque dossier et application activés ?",
+  "excludes.junk.hintPhone": "Des fichiers qu'Android laisse dans les dossiers. Chaque ligne activée reste dehors, où qu'elle apparaisse dans le dossier.",
+  "excludes.presetKind.phoneThumbnails": "Miniatures de la galerie",
+  "excludes.presetHint.phoneThumbnails": "Les petits aperçus que la galerie garde dans un dossier .thumbnails. Le téléphone les recrée.",
+  "excludes.presetKind.phoneTrash": "Fichiers supprimés dans la corbeille",
+  "excludes.presetHint.phoneTrash": "Des fichiers qu'Android a déplacés dans la corbeille. Il les supprime de lui-même après un moment.",
+  "excludes.presetKind.phonePending": "Fichiers inachevés",
+  "excludes.presetHint.phonePending": "Des téléchargements et des photos qui n'ont pas été terminés. Android les supprime plus tard.",
 };
 
 export default fr;

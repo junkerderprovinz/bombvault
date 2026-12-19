@@ -6691,6 +6691,18 @@ const ca: Partial<Translations> = {
   "android.tpl.everythingHint": "Aplicacions, dades, dades compartides i multimèdia, per tenir-ho tot.",
   "android.shortcuts": "Carpetes ràpides",
   "android.shortcut.whatsapp": "Multimèdia de WhatsApp",
+  "backups.add.folderPhone": "Qualsevol carpeta d'aquest telèfon",
+  "backups.add.hintPhone": "Les aplicacions apareixen soles a la llista. Les carpetes les tries aquí, perquè BombVault no pot endevinar quines vols.",
+  "files.pathHintPhone": "La carpeta de la qual fer la còpia, dins de l'emmagatzematge compartit d'aquest telèfon.",
+  "folder.pathHintPhone": "Usa una carpeta de l'emmagatzematge compartit d'aquest telèfon, sense / ni .. al principi, com DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Vols començar ara una còpia de cada carpeta i aplicació activada?",
+  "excludes.junk.hintPhone": "Fitxers que Android deixa a les carpetes. Cada línia activada queda fora allà on aparegui a la carpeta.",
+  "excludes.presetKind.phoneThumbnails": "Miniatures de la galeria",
+  "excludes.presetHint.phoneThumbnails": "Les previsualitzacions petites que la galeria desa en una carpeta .thumbnails. El telèfon les torna a crear.",
+  "excludes.presetKind.phoneTrash": "Fitxers suprimits a la paperera",
+  "excludes.presetHint.phoneTrash": "Fitxers que Android ha mogut a la paperera. Després d'un temps els elimina ell mateix.",
+  "excludes.presetKind.phonePending": "Fitxers inacabats",
+  "excludes.presetHint.phonePending": "Baixades i fotos que no s'han acabat. Android les elimina més tard.",
 };
 
 export default ca;

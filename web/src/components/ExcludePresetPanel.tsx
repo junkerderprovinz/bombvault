@@ -25,6 +25,9 @@ const KIND_LABEL: Record<string, TranslationKey> = {
   recycleBin: "excludes.presetKind.recycleBin",
   trash: "excludes.presetKind.trash",
   tempFiles: "excludes.presetKind.tempFiles",
+  phoneThumbnails: "excludes.presetKind.phoneThumbnails",
+  phoneTrash: "excludes.presetKind.phoneTrash",
+  phonePending: "excludes.presetKind.phonePending",
 };
 
 const KIND_HINT: Record<string, TranslationKey> = {
@@ -44,6 +47,9 @@ const KIND_HINT: Record<string, TranslationKey> = {
   recycleBin: "excludes.presetHint.recycleBin",
   trash: "excludes.presetHint.trash",
   tempFiles: "excludes.presetHint.tempFiles",
+  phoneThumbnails: "excludes.presetHint.phoneThumbnails",
+  phoneTrash: "excludes.presetHint.phoneTrash",
+  phonePending: "excludes.presetHint.phonePending",
 };
 
 const APP_NAME: Record<string, string> = {

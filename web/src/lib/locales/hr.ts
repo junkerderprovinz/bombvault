@@ -6691,6 +6691,18 @@ const hr: Partial<Translations> = {
   "android.tpl.everythingHint": "Aplikacije, podaci, zajednički podaci i mediji, za cjelovitu sliku.",
   "android.shortcuts": "Brze mape",
   "android.shortcut.whatsapp": "WhatsApp mediji",
+  "backups.add.folderPhone": "Bilo koja mapa na ovom telefonu",
+  "backups.add.hintPhone": "Aplikacije se na popisu pojavljuju same. Mape biraš ovdje, jer BombVault ne može pogoditi koje misliš.",
+  "files.pathHintPhone": "Mapa za sigurnosnu kopiju, u zajedničkoj pohrani ovog telefona.",
+  "folder.pathHintPhone": "Koristi mapu u zajedničkoj pohrani ovog telefona, bez / ili .. na početku, na primjer DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Pokrenuti sada sigurnosnu kopiju svake uključene mape i aplikacije?",
+  "excludes.junk.hintPhone": "Datoteke koje Android ostavlja u mapama. Svaki uključeni redak ostaje izvan kopije gdje god se pojavi u mapi.",
+  "excludes.presetKind.phoneThumbnails": "Sličice galerije",
+  "excludes.presetHint.phoneThumbnails": "Male pretpreglede koje galerija čuva u mapi .thumbnails. Telefon ih ponovno izrađuje.",
+  "excludes.presetKind.phoneTrash": "Izbrisane datoteke u smeću",
+  "excludes.presetHint.phoneTrash": "Datoteke koje je Android premjestio u smeće. Nakon nekog vremena sam ih uklanja.",
+  "excludes.presetKind.phonePending": "Nedovršene datoteke",
+  "excludes.presetHint.phonePending": "Preuzimanja i fotografije koje nisu dovršene. Android ih uklanja kasnije.",
 };
 
 export default hr;

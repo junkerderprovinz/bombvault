@@ -6679,6 +6679,18 @@ const sv: Partial<Translations> = {
   "android.tpl.everythingHint": "Appar, data, delad data och media, hela bilden.",
   "android.shortcuts": "Snabbmappar",
   "android.shortcut.whatsapp": "WhatsApp-media",
+  "backups.add.folderPhone": "Valfri mapp på den här telefonen",
+  "backups.add.hintPhone": "Appar dyker upp i listan av sig själva. Mappar väljer du här, eftersom BombVault inte kan gissa vilka du menar.",
+  "files.pathHintPhone": "Mappen som ska säkerhetskopieras, i den delade lagringen på den här telefonen.",
+  "folder.pathHintPhone": "Använd en mapp i den delade lagringen på den här telefonen, utan inledande / eller .., till exempel DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Starta en säkerhetskopia av varje aktiverad mapp och app nu?",
+  "excludes.junk.hintPhone": "Filer som Android lämnar kvar i mappar. Varje rad som är på hålls utanför, var den än dyker upp i mappen.",
+  "excludes.presetKind.phoneThumbnails": "Miniatyrbilder i galleriet",
+  "excludes.presetHint.phoneThumbnails": "De små förhandsvisningarna som galleriet sparar i en mapp som heter .thumbnails. Telefonen skapar dem på nytt.",
+  "excludes.presetKind.phoneTrash": "Raderade filer i papperskorgen",
+  "excludes.presetHint.phoneTrash": "Filer som Android har flyttat till papperskorgen. Den tar bort dem själv efter en tid.",
+  "excludes.presetKind.phonePending": "Ofullständiga filer",
+  "excludes.presetHint.phonePending": "Nedladdningar och foton som inte blev klara. Android tar bort dem senare.",
 };
 
 export default sv;

@@ -6680,6 +6680,18 @@ const he: Partial<Translations> = {
   "android.tpl.everythingHint": "אפליקציות, נתונים, נתונים משותפים ומדיה, לתמונה המלאה.",
   "android.shortcuts": "תיקיות מהירות",
   "android.shortcut.whatsapp": "מדיה של WhatsApp",
+  "backups.add.folderPhone": "כל תיקייה בטלפון הזה",
+  "backups.add.hintPhone": "אפליקציות מופיעות ברשימה מעצמן. את התיקיות בוחרים כאן, כי BombVault לא יכול לנחש לאילו התכוונת.",
+  "files.pathHintPhone": "התיקייה לגיבוי, באחסון המשותף של הטלפון הזה.",
+  "folder.pathHintPhone": "השתמש בתיקייה באחסון המשותף של הטלפון הזה, בלי / או .. בהתחלה, למשל DCIM/Camera.",
+  "home.newBackupConfirmPhone": "להתחיל עכשיו גיבוי של כל תיקייה ואפליקציה שהופעלו?",
+  "excludes.junk.hintPhone": "קבצים ש-Android משאיר בתיקיות. כל שורה שמופעלת נשארת בחוץ בכל מקום שבו היא מופיעה בתיקייה.",
+  "excludes.presetKind.phoneThumbnails": "תמונות ממוזערות של הגלריה",
+  "excludes.presetHint.phoneThumbnails": "התצוגות המקדימות הקטנות שהגלריה שומרת בתיקייה .thumbnails. הטלפון יוצר אותן מחדש.",
+  "excludes.presetKind.phoneTrash": "קבצים שנמחקו בסל המחזור",
+  "excludes.presetHint.phoneTrash": "קבצים ש-Android העביר לסל המחזור. אחרי זמן מה הוא מסיר אותם בעצמו.",
+  "excludes.presetKind.phonePending": "קבצים לא גמורים",
+  "excludes.presetHint.phonePending": "הורדות ותמונות שלא הושלמו. Android מסיר אותם מאוחר יותר.",
 };
 
 export default he;

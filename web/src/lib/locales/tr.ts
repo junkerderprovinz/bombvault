@@ -6679,6 +6679,18 @@ const tr: Partial<Translations> = {
   "android.tpl.everythingHint": "Uygulamalar, veriler, paylaşılan veriler ve medya, tam yedek.",
   "android.shortcuts": "Hızlı klasörler",
   "android.shortcut.whatsapp": "WhatsApp medyası",
+  "backups.add.folderPhone": "Bu telefondaki herhangi bir klasör",
+  "backups.add.hintPhone": "Uygulamalar listede kendiliğinden görünür. Klasörleri burada seçersin, çünkü BombVault hangilerini kastettiğini tahmin edemez.",
+  "files.pathHintPhone": "Yedeklenecek klasör, bu telefonun paylaşılan depolama alanında.",
+  "folder.pathHintPhone": "Bu telefonun paylaşılan depolama alanında bir klasör kullan, başta / veya .. olmadan, örneğin DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Etkin her klasörün ve uygulamanın yedeği şimdi başlatılsın mı?",
+  "excludes.junk.hintPhone": "Android'in klasörlerde bıraktığı dosyalar. Açık olan her satır, klasörde nerede çıkarsa çıksın yedeğin dışında kalır.",
+  "excludes.presetKind.phoneThumbnails": "Galeri küçük resimleri",
+  "excludes.presetHint.phoneThumbnails": "Galerinin .thumbnails klasöründe tuttuğu küçük önizlemeler. Telefon bunları yeniden oluşturur.",
+  "excludes.presetKind.phoneTrash": "Çöp kutusundaki silinmiş dosyalar",
+  "excludes.presetHint.phoneTrash": "Android'in çöp kutusuna taşıdığı dosyalar. Bir süre sonra kendisi kaldırır.",
+  "excludes.presetKind.phonePending": "Tamamlanmamış dosyalar",
+  "excludes.presetHint.phonePending": "Tamamlanmamış indirmeler ve fotoğraflar. Android bunları daha sonra kaldırır.",
 };
 
 export default tr;

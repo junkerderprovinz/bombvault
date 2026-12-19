@@ -6691,6 +6691,18 @@ const et: Partial<Translations> = {
   "android.tpl.everythingHint": "Rakendused, andmed, jagatud andmed ja meedia, täispilt.",
   "android.shortcuts": "Kiirkaustad",
   "android.shortcut.whatsapp": "WhatsAppi meedia",
+  "backups.add.folderPhone": "Mis tahes kaust selles telefonis",
+  "backups.add.hintPhone": "Rakendused ilmuvad loendisse ise. Kaustad valid siin, sest BombVault ei oska ära arvata, milliseid sa mõtled.",
+  "files.pathHintPhone": "Varundatav kaust selle telefoni jagatud salvestusruumis.",
+  "folder.pathHintPhone": "Kasuta kausta selle telefoni jagatud salvestusruumis, ilma algava / või .. märgita, näiteks DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Kas alustada nüüd iga sisselülitatud kausta ja rakenduse varundamist?",
+  "excludes.junk.hintPhone": "Failid, mida Android kaustadesse jätab. Iga sisselülitatud rida jääb välja, kus iganes see kaustas ette tuleb.",
+  "excludes.presetKind.phoneThumbnails": "Galerii pisipildid",
+  "excludes.presetHint.phoneThumbnails": "Väikesed eelvaated, mida galerii hoiab kaustas .thumbnails. Telefon teeb need uuesti.",
+  "excludes.presetKind.phoneTrash": "Kustutatud failid prügikastis",
+  "excludes.presetHint.phoneTrash": "Failid, mille Android viis prügikasti. Mõne aja pärast eemaldab ta need ise.",
+  "excludes.presetKind.phonePending": "Poolelijäänud failid",
+  "excludes.presetHint.phonePending": "Allalaadimised ja fotod, mis ei saanud valmis. Android eemaldab need hiljem.",
 };
 
 export default et;

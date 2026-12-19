@@ -6690,6 +6690,18 @@ const id: Partial<Translations> = {
   "android.tpl.everythingHint": "Aplikasi, data, data bersama, dan media, untuk gambaran lengkap.",
   "android.shortcuts": "Folder cepat",
   "android.shortcut.whatsapp": "Media WhatsApp",
+  "backups.add.folderPhone": "Folder apa saja di ponsel ini",
+  "backups.add.hintPhone": "Aplikasi muncul sendiri di daftar. Folder kamu pilih di sini, karena BombVault tidak bisa menebak folder mana yang kamu maksud.",
+  "files.pathHintPhone": "Folder yang dicadangkan, di penyimpanan bersama ponsel ini.",
+  "folder.pathHintPhone": "Pakai folder di penyimpanan bersama ponsel ini, tanpa / atau .. di awal, misalnya DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Mulai pencadangan semua folder dan aplikasi yang aktif sekarang?",
+  "excludes.junk.hintPhone": "File yang ditinggalkan Android di folder. Setiap baris yang aktif tidak ikut dicadangkan di mana pun muncul di folder.",
+  "excludes.presetKind.phoneThumbnails": "Thumbnail galeri",
+  "excludes.presetHint.phoneThumbnails": "Pratinjau kecil yang disimpan galeri di folder .thumbnails. Ponsel membuatnya lagi.",
+  "excludes.presetKind.phoneTrash": "File terhapus di tempat sampah",
+  "excludes.presetHint.phoneTrash": "File yang dipindahkan Android ke tempat sampah. Android menghapusnya sendiri setelah beberapa waktu.",
+  "excludes.presetKind.phonePending": "File yang belum selesai",
+  "excludes.presetHint.phonePending": "Unduhan dan foto yang tidak selesai. Android menghapusnya nanti.",
 };
 
 export default id;

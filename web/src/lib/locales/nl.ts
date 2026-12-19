@@ -6680,6 +6680,18 @@ const nl: Partial<Translations> = {
   "android.tpl.everythingHint": "Apps, gegevens, gedeelde gegevens en media, het hele plaatje.",
   "android.shortcuts": "Snelle mappen",
   "android.shortcut.whatsapp": "WhatsApp-media",
+  "backups.add.folderPhone": "Elke map op deze telefoon",
+  "backups.add.hintPhone": "Apps verschijnen vanzelf in de lijst. Mappen kies je hier, omdat BombVault niet kan raden welke je bedoelt.",
+  "files.pathHintPhone": "De map om een back-up van te maken, in de gedeelde opslag van deze telefoon.",
+  "folder.pathHintPhone": "Gebruik een map in de gedeelde opslag van deze telefoon, zonder / of .. aan het begin, bijvoorbeeld DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Nu een back-up starten van elke ingeschakelde map en app?",
+  "excludes.junk.hintPhone": "Bestanden die Android in mappen achterlaat. Elke regel die aanstaat blijft buiten de back-up, waar hij ook in de map opduikt.",
+  "excludes.presetKind.phoneThumbnails": "Miniaturen van de galerij",
+  "excludes.presetHint.phoneThumbnails": "De kleine voorbeelden die de galerij bewaart in een map .thumbnails. De telefoon maakt ze opnieuw.",
+  "excludes.presetKind.phoneTrash": "Verwijderde bestanden in de prullenbak",
+  "excludes.presetHint.phoneTrash": "Bestanden die Android naar de prullenbak heeft verplaatst. Na een tijd verwijdert hij ze zelf.",
+  "excludes.presetKind.phonePending": "Onvoltooide bestanden",
+  "excludes.presetHint.phonePending": "Downloads en foto's die niet af zijn. Android verwijdert ze later.",
 };
 
 export default nl;

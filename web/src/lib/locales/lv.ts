@@ -6690,6 +6690,18 @@ const lv: Partial<Translations> = {
   "android.tpl.everythingHint": "Lietotnes, dati, kopīgotie dati un multivide, pilnīgs komplekts.",
   "android.shortcuts": "Ātrās mapes",
   "android.shortcut.whatsapp": "WhatsApp multivide",
+  "backups.add.folderPhone": "Jebkura šī tālruņa mape",
+  "backups.add.hintPhone": "Lietotnes sarakstā parādās pašas. Mapes izvēlies šeit, jo BombVault nevar uzminēt, kuras domā.",
+  "files.pathHintPhone": "Mape, kuras rezerves kopija jāveido, šī tālruņa koplietojamajā krātuvē.",
+  "folder.pathHintPhone": "Izmanto mapi šī tālruņa koplietojamajā krātuvē, bez / vai .. sākumā, piemēram, DCIM/Camera.",
+  "home.newBackupConfirmPhone": "Vai tagad sākt katras ieslēgtās mapes un lietotnes dublēšanu?",
+  "excludes.junk.hintPhone": "Faili, ko Android atstāj mapēs. Katra ieslēgtā rinda paliek ārpus kopijas, lai kur mapē tā parādītos.",
+  "excludes.presetKind.phoneThumbnails": "Galerijas sīktēli",
+  "excludes.presetHint.phoneThumbnails": "Mazie priekšskatījumi, ko galerija glabā mapē .thumbnails. Tālrunis tos izveido no jauna.",
+  "excludes.presetKind.phoneTrash": "Izdzēstie faili atkritnē",
+  "excludes.presetHint.phoneTrash": "Faili, ko Android pārvietoja uz atkritni. Pēc kāda laika tas tos noņem pats.",
+  "excludes.presetKind.phonePending": "Nepabeigti faili",
+  "excludes.presetHint.phonePending": "Lejupielādes un fotoattēli, kas netika pabeigti. Android tos noņem vēlāk.",
 };
 
 export default lv;
