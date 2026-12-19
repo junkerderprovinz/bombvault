@@ -113,6 +113,7 @@ class Pairing(
         val secret = previewSecret ?: return
         prefs.edit().putString(SECRET, wrap(secret)).remove(KEYS).putString(RELAY, previewUrl).apply()
         stop()
+        servers.clearIgnored()
         relay = preview
         preview = null
         previewSecret = null
@@ -257,13 +258,18 @@ class Pairing(
      * GETs [path] from [server] through the group, or returns null when the
      * group cannot carry the question.
      */
-    suspend fun ask(server: Server, path: String): Answer? {
+    suspend fun ask(server: Server, path: String): Answer? = send(server, "GET", path, null)
+
+    /** POSTs [body] to [path] of [server] through the group, or returns null when the group cannot carry it. */
+    suspend fun post(server: Server, path: String, body: String): Answer? = send(server, "POST", path, body.toByteArray())
+
+    private suspend fun send(server: Server, method: String, path: String, body: ByteArray?): Answer? {
         val r = relay ?: return null
         val member = server.member ?: return null
         val target = relayId(member) ?: return null
         if (!r.reaches(target)) return null
         return try {
-            val reply = r.call(target, "GET", path)
+            val reply = r.call(target, method, path, body)
             note(member, reply)
             // An instance older than the route has nothing to say here, but
             // its own address may.

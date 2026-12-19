@@ -106,8 +106,8 @@ class LogicTest {
     }
 
     @Test
-    fun theKeyIsCutIntoGroupsOfFour() {
-        assertEquals(listOf("ab12", "cd34", "ef"), keyGroups("ab12cd34ef"))
+    fun theKeyIsCutIntoGroupsOfEight() {
+        assertEquals(listOf("ab12cd34", "ef567890"), keyGroups("ab12cd34ef567890"))
     }
 
     @Test

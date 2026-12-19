@@ -110,6 +110,7 @@ class Servers(context: Context) {
      */
     @Synchronized
     fun adopt(member: String, name: String, url: String, seen: Long, behind: Boolean = false) {
+        if (member in ignored()) return
         val list = all()
         val known = list.firstOrNull { it.member == member }
         if (known == null) {
@@ -141,7 +142,24 @@ class Servers(context: Context) {
     fun dismissAddressGone() = prefs.edit().remove(GONE).apply()
 
     @Synchronized
-    fun removeAll() = write(emptyList())
+    fun removeAll() {
+        write(emptyList())
+        prefs.edit().remove(IGNORED).apply()
+    }
+
+    /** Takes one member off the list and keeps the group from putting it back. */
+    @Synchronized
+    fun forget(id: String) {
+        val gone = all().firstOrNull { it.id == id } ?: return
+        write(all().filterNot { it.id == id })
+        gone.member?.let { prefs.edit().putStringSet(IGNORED, ignored() + it).apply() }
+    }
+
+    /** Lets every member back in, as a fresh pairing does. */
+    @Synchronized
+    fun clearIgnored() = prefs.edit().remove(IGNORED).apply()
+
+    private fun ignored(): Set<String> = prefs.getStringSet(IGNORED, emptySet()) ?: emptySet()
 
     /** The key group member [member] signs with, as the phone pinned it. */
     fun memberKey(member: String): ByteArray? =
@@ -180,6 +198,7 @@ class Servers(context: Context) {
         private const val KEY = "list"
         private const val KEYS = "memberKeys"
         private const val GONE = "addressGone"
+        private const val IGNORED = "ignored"
 
         /** The id of the entry for the engine on this phone. */
         const val PHONE = "phone"

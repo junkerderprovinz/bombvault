@@ -114,3 +114,38 @@ class SettingsModelsTest {
         assertEquals("smb", store.storage!!.kind)
     }
 }
+
+class PhoneStoreFileTest {
+    @Test
+    fun theChoicesComeBackAndThePlaceOfTheBackupsStaysBehind() {
+        val from = PhoneStore(MemoryValues()).also {
+            it.theme = Theme.Dark
+            it.scheduleMinutes = 150
+            it.onlyWifi = false
+            it.keyWritten = true
+            it.excluded = setOf("a.b")
+            it.setGroup("media", false)
+            it.storage = Storage("local", "x", "r1")
+            it.templateId = "t1"
+        }
+        val to = PhoneStore(MemoryValues())
+        to.restore(from.snapshot())
+        assertEquals(Theme.Dark, to.theme)
+        assertEquals(150, to.scheduleMinutes)
+        assertFalse(to.onlyWifi)
+        assertTrue(to.keyWritten)
+        assertEquals(setOf("a.b"), to.excluded)
+        assertFalse(to.group("media"))
+        assertEquals(null, to.storage)
+        assertEquals("", to.templateId)
+    }
+
+    @Test
+    fun aKeyOfAnotherKindIsIgnored() {
+        val to = PhoneStore(MemoryValues())
+        to.restore(mapOf("welcomed" to "true", "sched.min" to "not a number", "theme" to "Light"))
+        assertFalse(to.welcomed)
+        assertEquals(120, to.scheduleMinutes)
+        assertEquals(Theme.Light, to.theme)
+    }
+}

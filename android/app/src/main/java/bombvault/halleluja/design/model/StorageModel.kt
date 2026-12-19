@@ -40,12 +40,18 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore) {
         return Storage("local", label, repo.id).also { store.storage = it }
     }
 
-    /** Stores a share or server the engine reaches through rclone, then a repository in [folder] on it. */
-    suspend fun connect(kind: String, name: String, fields: Map<String, String>, password: String, folder: String): Storage {
-        val location = api.addRemote(name, if (kind == "smb") "smb" else "webdav", fields, password)
+    /** Stores a share, server or bucket the engine reaches through rclone and returns the location restic reaches it at. */
+    suspend fun addRemote(kind: String, name: String, fields: Map<String, String>, password: String): String =
+        api.addRemote(name, kind, fields, password)
+
+    /** Puts a repository in [folder] on the remote at [location] and makes it the place of the backups. */
+    suspend fun saveFolder(kind: String, name: String, location: String, folder: String): Storage {
         val at = folder.trim('/')
         val address = if (at.isEmpty()) location else if (location.endsWith(":")) location + at else "$location/$at"
         val repo = api.createRepo("$name/$at", address)
         return Storage(kind, "$name/$at".trimEnd('/'), repo.id).also { store.storage = it }
     }
+
+    suspend fun connect(kind: String, name: String, fields: Map<String, String>, password: String, folder: String): Storage =
+        saveFolder(kind, name, addRemote(kind, name, fields, password), folder)
 }

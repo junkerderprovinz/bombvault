@@ -50,4 +50,28 @@ class ServerViewTest {
         assertNull(readActivity("<html>proxy error</html>"))
         assertNotNull(readActivity(body("[]")))
     }
+
+    private fun domainRun(target: String, domain: String) =
+        """{"target":"$target","domain":"$domain","kind":"backup","status":"running","startedAt":10,"finishedAt":null}"""
+
+    @Test
+    fun aWholeServerJobStartsWithoutAName() {
+        val job = readActivity(body("[" + domainRun("Unraid flash", "flash") + "]"))!!.jobs.single()
+        assertEquals("flash" to "", job.start)
+        assertEquals("flash", job.key)
+    }
+
+    @Test
+    fun aContainerJobStartsByItsName() {
+        val job = readActivity(body("[" + domainRun("nextcloud", "container") + "]"))!!.jobs.single()
+        assertEquals("container" to "nextcloud", job.start)
+        assertEquals("container:nextcloud", job.key)
+    }
+
+    @Test
+    fun aFolderJobCannotBeStartedFromThePhone() {
+        val job = readActivity(body("[" + domainRun("Docs", "files") + "]"))!!.jobs.single()
+        assertNull(job.start)
+        assertNull(job.key)
+    }
 }

@@ -10,6 +10,7 @@ interface Values {
     fun put(key: String, value: String)
     fun put(key: String, value: Boolean)
     fun put(key: String, value: Int)
+    fun all(): Map<String, Any?>
 }
 
 class PrefsValues(private val prefs: SharedPreferences) : Values {
@@ -19,6 +20,7 @@ class PrefsValues(private val prefs: SharedPreferences) : Values {
     override fun put(key: String, value: String) = prefs.edit().putString(key, value).apply()
     override fun put(key: String, value: Boolean) = prefs.edit().putBoolean(key, value).apply()
     override fun put(key: String, value: Int) = prefs.edit().putInt(key, value).apply()
+    override fun all(): Map<String, Any?> = prefs.all
 }
 
 class MemoryValues : Values {
@@ -29,6 +31,7 @@ class MemoryValues : Values {
     override fun put(key: String, value: String) { map[key] = value }
     override fun put(key: String, value: Boolean) { map[key] = value }
     override fun put(key: String, value: Int) { map[key] = value }
+    override fun all(): Map<String, Any?> = map.toMap()
 }
 
 enum class Theme { Light, Dark, System }
@@ -103,4 +106,27 @@ class PhoneStore(private val v: Values) {
     var dismissedWarning: String
         get() = v.text("dismissed")
         set(s) = v.put("dismissed", s)
+
+    /** The choices a settings file carries to another phone, as text by key. The place of the backups stays out, since it names this phone's engine. */
+    fun snapshot(): Map<String, String> =
+        v.all().filterKeys(::carried).mapValues { it.value.toString() }
+
+    /** Takes back what [snapshot] wrote, and ignores every key it does not know or whose value does not fit. */
+    fun restore(values: Map<String, String>) {
+        for ((k, text) in values) {
+            if (!carried(k)) continue
+            when {
+                k == "sched.min" -> text.toIntOrNull()?.let { v.put(k, it) }
+                k == "keyWritten" || k.startsWith("group.") || k in SWITCHES -> text.toBooleanStrictOrNull()?.let { v.put(k, it) }
+                else -> v.put(k, text)
+            }
+        }
+    }
+
+    private fun carried(key: String) = key != "sched.template" && CARRIED.any { key == it || key.startsWith("$it.") }
+
+    private companion object {
+        val CARRIED = listOf("theme", "keyWritten", "sched", "excluded", "group")
+        val SWITCHES = setOf("sched.on", "sched.wifi", "sched.charge")
+    }
 }
