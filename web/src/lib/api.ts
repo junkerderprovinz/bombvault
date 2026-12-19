@@ -6615,12 +6615,12 @@ export interface PullSourceInput {
   sortOrder: number;
 }
 
-/** GET /api/pull/sources - every configured source. */
+/** GET /api/pull/sources: every configured source. */
 export function listPullSources(): Promise<OkEnvelope & { sources?: PullSourceView[] }> {
   return fetchJSON("/api/pull/sources");
 }
 
-/** POST /api/pull/sources - register a source. The server opens it read-only
+/** POST /api/pull/sources: register a source. The server opens it read-only
  *  before it saves anything, so a mistyped location is refused here
  *  rather than at four in the morning. */
 export function createPullSource(in_: PullSourceInput): Promise<OkEnvelope & { source?: PullSourceView }> {
@@ -6642,20 +6642,20 @@ export function updatePullSource(
   });
 }
 
-/** DELETE /api/pull/sources/{id} - drop the row only. Neither repository is
+/** DELETE /api/pull/sources/{id}: drop the row only. Neither repository is
  *  touched: the source belongs to somebody else, and what was already pulled
  *  belongs to this box and stays. */
 export function deletePullSource(id: string): Promise<OkEnvelope> {
   return fetchJSON(`/api/pull/sources/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
-/** POST /api/pull/sources/{id}/test - open the source read-only and report
+/** POST /api/pull/sources/{id}/test: open the source read-only and report
  *  whether it answers, without pulling anything. */
 export function testPullSource(id: string): Promise<OkEnvelope> {
   return fetchJSON(`/api/pull/sources/${encodeURIComponent(id)}/test`, { method: "POST" });
 }
 
-/** POST /api/pull/sources/{id}/run - pull now. Answers with how many snapshots
+/** POST /api/pull/sources/{id}/run: pull now. Answers with how many snapshots
  *  the copy was asked to carry. */
 /** POST /api/pull/sources/{id}/open: opens what was fetched from a source as a
  *  read-only session under this server's own key. */
@@ -7340,47 +7340,47 @@ export interface MemberRepo {
   location: string;
 }
 
-/** GET /api/group - whether this instance is paired, its members and relay. */
+/** GET /api/group: whether this instance is paired, its members and relay. */
 export function getGroup(): Promise<GroupState> {
   return fetchJSON("/api/group");
 }
 
-/** POST /api/group/phrase - start a group. The answer carries the phrase, the
+/** POST /api/group/phrase: start a group. The answer carries the phrase, the
  *  only time it comes without entering the password again. */
 export function createPhrase(forKind?: NodeKind): Promise<OkEnvelope & { phrase?: string; group?: GroupState }> {
   return fetchJSON("/api/group/phrase", { method: "POST", body: JSON.stringify(forKind ? { for: forKind } : {}) });
 }
 
-/** POST /api/group/phrase/show - the phrase again, after a fresh sign-in.
+/** POST /api/group/phrase/show: the phrase again, after a fresh sign-in.
  *  forKind names the kind of instance it is shown to add, for the log. */
 export function showPhrase(forKind?: NodeKind): Promise<OkEnvelope & { phrase?: string }> {
   return fetchJSON("/api/group/phrase/show", { method: "POST", body: JSON.stringify(forKind ? { for: forKind } : {}) });
 }
 
-/** DELETE /api/group/phrase/show - the window that showed the phrase to add
+/** DELETE /api/group/phrase/show: the window that showed the phrase to add
  *  an instance closed, so the server expects none any more. */
 export function hidePhrase(): Promise<OkEnvelope> {
   return fetchJSON("/api/group/phrase/show", { method: "DELETE" });
 }
 
-/** POST /api/group/join - join the group a phrase belongs to. */
+/** POST /api/group/join: join the group a phrase belongs to. */
 export function joinGroup(phrase: string): Promise<GroupState & PhraseRefusal> {
   return fetchJSON("/api/group/join", { method: "POST", body: JSON.stringify({ phrase }) });
 }
 
-/** GET /api/desktop/start - whether the desktop app's first start is behind
+/** GET /api/desktop/start: whether the desktop app's first start is behind
  *  this computer. */
 export function getDesktopStart(): Promise<OkEnvelope & { done: boolean }> {
   return fetchJSON("/api/desktop/start");
 }
 
-/** POST /api/desktop/start - puts the first start behind this computer, set
+/** POST /api/desktop/start: puts the first start behind this computer, set
  *  up or skipped. */
 export function finishDesktopStart(): Promise<OkEnvelope> {
   return fetchJSON("/api/desktop/start", { method: "POST", body: "{}" });
 }
 
-/** DELETE /api/group - leave the group. */
+/** DELETE /api/group: leave the group. */
 export function leaveGroup(): Promise<GroupState> {
   return fetchJSON("/api/group", { method: "DELETE" });
 }
@@ -7467,17 +7467,17 @@ export function getFortress(): Promise<FortressState> {
   return fetchJSON("/api/fortress");
 }
 
-/** POST /api/fortress/join - join the fortress of a phrase. */
+/** POST /api/fortress/join: join the fortress of a phrase. */
 export function joinFortress(phrase: string): Promise<FortressState & PhraseRefusal> {
   return fetchJSON("/api/fortress/join", { method: "POST", body: JSON.stringify({ phrase }) });
 }
 
-/** POST /api/fortress/phrase/show - the phrase again, after a fresh sign-in. */
+/** POST /api/fortress/phrase/show: the phrase again, after a fresh sign-in. */
 export function showFortressPhrase(forKind?: NodeKind): Promise<OkEnvelope & { phrase?: string }> {
   return fetchJSON("/api/fortress/phrase/show", { method: "POST", body: JSON.stringify(forKind ? { for: forKind } : {}) });
 }
 
-/** POST /api/fortress/phrase - a new phrase, after a fresh sign-in, and the
+/** POST /api/fortress/phrase: a new phrase, after a fresh sign-in, and the
  *  devices that still hold the old one. */
 export function changeFortressPhrase(): Promise<OkEnvelope & { phrase?: string; left?: FortressLeft[] }> {
   return fetchJSON("/api/fortress/phrase", { method: "POST", body: "{}" });
@@ -7487,12 +7487,12 @@ export function setFortressPermission(p: FortressPermissionState): Promise<OkEnv
   return fetchJSON("/api/fortress/permissions", { method: "PUT", body: JSON.stringify(p) });
 }
 
-/** DELETE /api/fortress/members/{id} - take another member out of the fortress. */
+/** DELETE /api/fortress/members/{id}: take another member out of the fortress. */
 export function removeFortressMember(id: string): Promise<FortressState> {
   return fetchJSON(`/api/fortress/members/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
-/** POST /api/fortress/open/{id} - open another member's pages in a tab of
+/** POST /api/fortress/open/{id}: open another member's pages in a tab of
  *  their own. The answer carries the tab's path, or the code of why it did not
  *  open: a code of the kit's, or a session that is not one somebody signed in
  *  for. */
@@ -7517,24 +7517,24 @@ export function fortressMemberStatus(id: string, lang: string): Promise<Fortress
   return fetchJSON(`/api/fortress/members/${encodeURIComponent(id)}/status?lang=${encodeURIComponent(lang)}`);
 }
 
-/** DELETE /api/fortress - leave the fortress, and the group on the same phrase with it. */
+/** DELETE /api/fortress: leave the fortress, and the group on the same phrase with it. */
 export function leaveFortress(): Promise<FortressState> {
   return fetchJSON("/api/fortress", { method: "DELETE" });
 }
 
-/** POST /api/group/members/{id}/approve - let in a device that waits, by
+/** POST /api/group/members/{id}/approve: let in a device that waits, by
  *  its id in the group. */
 export function approveMember(id: string): Promise<GroupState> {
   return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/approve`, { method: "POST" });
 }
 
-/** POST /api/group/members/{id}/refuse - turn away a device that waits, for
+/** POST /api/group/members/{id}/refuse: turn away a device that waits, for
  *  good. */
 export function refuseMember(id: string): Promise<GroupState> {
   return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/refuse`, { method: "POST" });
 }
 
-/** GET /api/group/members/{id}/repos - the locations a member offers. */
+/** GET /api/group/members/{id}/repos: the locations a member offers. */
 export function memberRepos(id: string): Promise<OkEnvelope & { instanceName?: string; repos?: MemberRepo[] }> {
   return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/repos`);
 }
@@ -7632,7 +7632,7 @@ export interface SelfRoles {
   keeper?: RoleHolder[];
 }
 
-/** GET /api/group/roles - every member's roles in both directions. */
+/** GET /api/group/roles: every member's roles in both directions. */
 export function listRoles(): Promise<OkEnvelope & { members?: MemberRoles[]; self?: SelfRoles }> {
   return fetchJSON("/api/group/roles");
 }
@@ -7650,7 +7650,7 @@ export function askRole(
   });
 }
 
-/** DELETE /api/group/members/{id}/roles/{role} - take back a request this
+/** DELETE /api/group/members/{id}/roles/{role}: take back a request this
  *  instance sent. `told` is false when the member could not be reached; the
  *  request is gone here either way, and the server tells the member once it
  *  is back. */
@@ -7672,7 +7672,7 @@ export type RoleDecision =
   | { decision: "refuse" }
   | { decision: "revoke" };
 
-/** POST /api/group/roles/requests/{id} - answer a member's request. `told`
+/** POST /api/group/roles/requests/{id}: answer a member's request. `told`
  *  is false when the member could not be reached; it learns the answer the
  *  next time it asks. */
 export function decideRole(
@@ -7913,7 +7913,7 @@ export interface FleetPeer {
   sortOrder: number;
 }
 
-/** GET /api/fleet/peers - every member with its cached status. */
+/** GET /api/fleet/peers: every member with its cached status. */
 export function listFleetPeers(): Promise<OkEnvelope & { peers?: FleetPeer[] }> {
   return fetchJSON("/api/fleet/peers");
 }
@@ -7929,7 +7929,7 @@ export function updateFleetPeer(
   });
 }
 
-/** DELETE /api/fleet/peers/{id} - drop the row; the member is not contacted
+/** DELETE /api/fleet/peers/{id}: drop the row; the member is not contacted
  *  and comes back while it is in the group. */
 export function deleteFleetPeer(id: string): Promise<OkEnvelope> {
   return fetchJSON(`/api/fleet/peers/${encodeURIComponent(id)}`, {
@@ -7949,14 +7949,14 @@ export function removeMember(memberId: string): Promise<OkEnvelope> {
   return fetchJSON(`/api/group/members/${encodeURIComponent(memberId)}`, { method: "DELETE" });
 }
 
-/** POST /api/fleet/peers/{id}/poll - poll this member now. */
+/** POST /api/fleet/peers/{id}/poll: poll this member now. */
 export function pollFleetPeer(id: string): Promise<OkEnvelope & { peer?: FleetPeer }> {
   return fetchJSON(`/api/fleet/peers/${encodeURIComponent(id)}/poll`, {
     method: "POST",
   });
 }
 
-/** POST /api/fleet/peers/{id}/check/{domain} - ask the member to check one
+/** POST /api/fleet/peers/{id}/check/{domain}: ask the member to check one
  *  domain's repository now. */
 export function checkFleetPeer(id: string, domain: string): Promise<OkEnvelope> {
   return fetchJSON(`/api/fleet/peers/${encodeURIComponent(id)}/check/${encodeURIComponent(domain)}`, {
@@ -9814,27 +9814,27 @@ export interface AppTemplate {
   new?: number;
 }
 
-/** GET /api/android/status - root, storage access and the run in progress. */
+/** GET /api/android/status: root, storage access and the run in progress. */
 export function getAndroidStatus(): Promise<AndroidStatus> {
   return fetchJSON("/api/android/status");
 }
 
-/** GET /api/android/apps - the apps of the phone with their last backup. */
+/** GET /api/android/apps: the apps of the phone with their last backup. */
 export function getAndroidApps(): Promise<OkEnvelope & { apps?: AndroidApp[] }> {
   return fetchJSON("/api/android/apps");
 }
 
-/** POST /api/android/apps/backup and /restore - start a run over some apps. */
+/** POST /api/android/apps/backup and /restore: start a run over some apps. */
 export function runAndroidApps(kind: "backup" | "restore", packages: string[], parts: AppPart[]): Promise<OkEnvelope> {
   return fetchJSON(`/api/android/apps/${kind}`, { method: "POST", body: JSON.stringify({ packages, parts }) });
 }
 
-/** GET /api/android/templates - the ready templates and the saved ones. */
+/** GET /api/android/templates: the ready templates and the saved ones. */
 export function getAndroidTemplates(): Promise<OkEnvelope & { templates?: AppTemplate[] }> {
   return fetchJSON("/api/android/templates");
 }
 
-/** POST or PUT /api/android/templates - save a template, new when it has no id. */
+/** POST or PUT /api/android/templates: save a template, new when it has no id. */
 export function saveAndroidTemplate(t: AppTemplate): Promise<OkEnvelope & { template?: AppTemplate }> {
   const { matches: _m, new: _n, ...body } = t;
   return fetchJSON(t.id ? `/api/android/templates/${encodeURIComponent(t.id)}` : "/api/android/templates", {
@@ -9848,7 +9848,7 @@ export function deleteAndroidTemplate(id: string): Promise<OkEnvelope> {
   return fetchJSON(`/api/android/templates/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
-/** POST /api/android/templates/{id}/run - back up what the template covers now. */
+/** POST /api/android/templates/{id}/run: back up what the template covers now. */
 export function runAndroidTemplate(id: string): Promise<OkEnvelope> {
   return fetchJSON(`/api/android/templates/${encodeURIComponent(id)}/run`, { method: "POST", body: "{}" });
 }
