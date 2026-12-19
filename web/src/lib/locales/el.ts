@@ -6638,7 +6638,7 @@ const el: Partial<Translations> = {
   "android.apps.never": "Δεν έχει αντίγραφο ακόμη",
   "android.apps.backUp": "Αντίγραφο ασφαλείας",
   "android.apps.restore": "Επαναφορά",
-  "android.apps.restoreAsk": "Να γίνει επαναφορά των επιλεγμένων εφαρμογών και αντικατάσταση των δεδομένων τους?",
+  "android.apps.restoreAsk": "Να γίνει επαναφορά των επιλεγμένων εφαρμογών και αντικατάσταση των δεδομένων τους;",
   "android.parts": "Μέρη",
   "android.part.apk": "Εφαρμογή",
   "android.part.data": "Δεδομένα",
