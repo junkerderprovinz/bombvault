@@ -410,7 +410,7 @@ type peerRoute struct {
 
 // peerRoutes is everything a group member can reach on this instance: the
 // Fleet scorecard, a storage offer, the receiver this instance runs for the
-// group and a login on it, what receiver and pull pairing need, the key this
+// group and a login on it (also for a phone), what receiver and pull pairing need, the key this
 // instance signs its calls with, who is in the group here and who is away,
 // starting a check or one backup job, stopping a running backup, a request
 // to replicate a ZFS item here, asking this instance to be Receiver or Fetcher with the
@@ -431,6 +431,7 @@ func peerRoutes() []peerRoute {
 		{"GET /api/group/peer/status", (*Service).handlePeerStatus},
 		{"POST /api/group/peer/mesh-offer", (*Service).handlePeerMeshOffer},
 		{"POST /api/group/peer/receiver", (*Service).handlePeerReceiver},
+		{"POST /api/group/peer/phone-receiver", (*Service).handlePeerPhoneReceiver},
 		{"GET /api/group/peer/pairing", (*Service).handlePeerPairing},
 		{"GET /api/group/peer/key", (*Service).handlePeerKey},
 		{"GET /api/group/peer/members", (*Service).handlePeerMembers},

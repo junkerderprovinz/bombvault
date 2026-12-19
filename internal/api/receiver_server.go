@@ -724,6 +724,13 @@ func (s *Service) receiverLoginFor(ctx context.Context, rs store.ReceiverServer,
 	if !ok || role.State != store.RoleAllowed {
 		return "", "", errPeerNotAllowed
 	}
+	return s.issueReceiverLogin(ctx, rs, memberID, name)
+}
+
+// issueReceiverLogin returns the login the receiver keeps for memberID and
+// makes one when there is none. The caller holds receiverMu and has checked
+// that the member may have a login.
+func (s *Service) issueReceiverLogin(ctx context.Context, rs store.ReceiverServer, memberID, name string) (user, password string, err error) {
 	l, ok, err := s.store.GetReceiverLogin(memberID)
 	if err != nil {
 		return "", "", err
@@ -759,6 +766,55 @@ func (s *Service) receiverLoginFor(ctx context.Context, rs store.ReceiverServer,
 	}
 	s.reloadReceiver(ctx, rs)
 	return user, password, nil
+}
+
+// handlePeerPhoneReceiver gives a phone of the group a login on the receiver
+// this instance runs. The phone has no role to ask for, so the Instances page
+// listing it as enabled stands in for the person's allow.
+// POST /api/group/peer/phone-receiver
+func (s *Service) handlePeerPhoneReceiver(w http.ResponseWriter, r *http.Request) {
+	sender, ok := group.SenderOf(r.Context())
+	if !ok || sender.Kind != group.KindPhone {
+		writeJSON(w, http.StatusForbidden, map[string]any{"ok": false, "error": "only a phone of the group may ask"})
+		return
+	}
+	if !s.admitPhone(w, sender.ID) {
+		return
+	}
+	rs, found, err := s.store.GetReceiverServer()
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, failEnvelope(err))
+		return
+	}
+	if !found {
+		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": errNoReceiver.Error()})
+		return
+	}
+	if live, err := s.docker.InspectName(r.Context(), rs.ContainerName); err != nil || live == "" {
+		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": errNoReceiver.Error()})
+		return
+	}
+	host := s.receiverHost(r.Context(), rs)
+	if host == "" {
+		writeJSON(w, http.StatusConflict, failEnvelope(errReceiverNeedsHost))
+		return
+	}
+	name := sender.ID
+	if rows, err := s.store.ListFleetPeers(); err == nil {
+		for _, p := range rows {
+			if p.MemberID == sender.ID && p.Name != "" {
+				name = p.Name
+			}
+		}
+	}
+	s.receiverMu.Lock()
+	user, password, err := s.issueReceiverLogin(r.Context(), rs, sender.ID, name)
+	s.receiverMu.Unlock()
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"host": host, "port": rs.Port, "user": user, "password": password}))
 }
 
 // RevokeReceiverLogin takes a member's login off the receiver. What the member
