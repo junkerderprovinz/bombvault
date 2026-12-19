@@ -161,6 +161,7 @@ func Load(env map[string]string) (Config, error) {
 	if env["PLATFORM"] == androidPlatform {
 		c.AndroidStorage = stringOr(env["ANDROID_STORAGE"], "/storage/emulated/0")
 		c.HostMountRoot = c.AndroidStorage
+		c.HostSourceRoot = c.AndroidStorage
 		c.SectionRoot = "BombVault/Backups"
 		c.RestoreRoot = "BombVault/Restored"
 	}

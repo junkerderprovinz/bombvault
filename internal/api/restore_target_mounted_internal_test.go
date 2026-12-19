@@ -42,3 +42,13 @@ func TestRestoreTargetMountedKeepsUnraidToMountedShares(t *testing.T) {
 		t.Fatal("a folder on a mounted pool must count")
 	}
 }
+
+func TestRestoreTargetMountedTrustsThePhoneStorage(t *testing.T) {
+	writeMountFixture(t, "/")
+	s := &Service{cfg: config.Config{HostMountRoot: "/storage/emulated/0", HostSourceRoot: "/storage/emulated/0"}}
+	s.SetPlatform(platform.Android{})
+
+	if !s.restoreTargetMounted("/storage/emulated/0/BombVault/Restored") {
+		t.Fatal("a folder in the phone's shared storage is on real storage")
+	}
+}

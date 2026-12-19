@@ -27,6 +27,9 @@ func TestAndroidRootsTheFoldersAtTheSharedStorage(t *testing.T) {
 	if c.HostMountRoot != "/storage/emulated/0" || c.AndroidStorage != "/storage/emulated/0" {
 		t.Fatalf("mount root %q, storage %q", c.HostMountRoot, c.AndroidStorage)
 	}
+	if c.HostSourceRoot != "/storage/emulated/0" {
+		t.Fatalf("source root %q, want the phone path the person sees", c.HostSourceRoot)
+	}
 	if c.SectionRoot != "BombVault/Backups" || c.RestoreRoot != "BombVault/Restored" {
 		t.Fatalf("section root %q, restore root %q", c.SectionRoot, c.RestoreRoot)
 	}
