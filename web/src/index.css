@@ -3640,9 +3640,11 @@ a.glim-version-license {
     inset: 0;
     border-radius: 50%;
   }
+  /* The head start sits on rotate, not transform: the turn animates transform,
+     and a start on the same property would cut every lap short and snap back. */
   .glim-busy-ring-arc--inner {
     inset: calc(var(--ring-th) * 2.6);
-    transform: rotate(-0.4turn);
+    rotate: -0.4turn;
   }
   .glim-busy-ring-arc::before {
     content: "";
@@ -4253,7 +4255,7 @@ a.glim-version-license {
             card is no containing block for fixed children */
   --motion-press-scale: .97;
   --motion-lift-dist: 2px;
-  --motion-spin-dur: 800ms;
+  --motion-spin-dur: 400ms;
   --motion-card-dist: 10px;
   /* A curve that overshoots and settles. */
   --motion-page-ease: cubic-bezier(.34, 1.56, .64, 1);
@@ -4413,7 +4415,7 @@ a.glim-version-license {
   --motion-confirm-drain-dur: 4000ms;
   --motion-press-scale: .94;
   --motion-lift-dist: 4px;
-  --motion-spin-dur: 560ms;
+  --motion-spin-dur: 280ms;
   --motion-card-dist: 18px;
   --motion-page-dur: 620ms;
   --motion-page-ease: cubic-bezier(.22, 1.94, .45, 1);
@@ -4531,7 +4533,7 @@ a.glim-version-license {
   --motion-confirm-drain-dur: 4000ms;
   --motion-press-scale: .99;
   --motion-lift-dist: 1px;
-  --motion-spin-dur: 1000ms;
+  --motion-spin-dur: 500ms;
   --motion-card-dist: 4px;
   --motion-page-ease: cubic-bezier(.2, .6, .2, 1);
 
@@ -4649,7 +4651,7 @@ a.glim-version-license {
      movement. */
   --motion-press-scale: 1;
   --motion-lift-dist: 0px;
-  --motion-spin-dur: 1200ms;
+  --motion-spin-dur: 600ms;
   --motion-card-dist: 0px;
   --motion-page-ease: linear;
 
