@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -14,7 +15,7 @@ import (
 
 func printing(outputs map[string]string) versionCommand {
 	return func(_ context.Context, tool string) ([]byte, error) {
-		out, ok := outputs[tool]
+		out, ok := outputs[filepath.Base(tool)]
 		if !ok {
 			return nil, errors.New("exec: \"" + tool + "\": executable file not found in $PATH")
 		}
@@ -23,7 +24,7 @@ func printing(outputs map[string]string) versionCommand {
 }
 
 func TestToolVersionsAreReadFromTheVersionCommands(t *testing.T) {
-	got := probeToolVersions(printing(map[string]string{
+	got := probeToolVersions("restic", "rclone", printing(map[string]string{
 		"restic": "restic 0.18.1 compiled with go1.25.1 on linux/amd64\n",
 		"rclone": "rclone v1.71.1\n- os/version: alpine 3.22.1 (64 bit)\n- go/version: go1.25.1\n",
 	}))
@@ -36,7 +37,7 @@ func TestToolVersionsAreReadFromTheVersionCommands(t *testing.T) {
 }
 
 func TestToolWithAFailingProbeIsUnknown(t *testing.T) {
-	got := probeToolVersions(printing(map[string]string{
+	got := probeToolVersions("restic", "rclone", printing(map[string]string{
 		"restic": "restic 0.18.1 compiled with go1.25.1 on linux/amd64\n",
 	}))
 	if got.Rclone != nil {
@@ -46,7 +47,7 @@ func TestToolWithAFailingProbeIsUnknown(t *testing.T) {
 		t.Fatal("a missing rclone took restic's version with it")
 	}
 
-	got = probeToolVersions(printing(map[string]string{"restic": "usage: restic [command]\n", "rclone": ""}))
+	got = probeToolVersions("restic", "rclone", printing(map[string]string{"restic": "usage: restic [command]\n", "rclone": ""}))
 	if got.Restic != nil || got.Rclone != nil {
 		t.Fatalf("output without a version number = %v / %v, want both unknown", got.Restic, got.Rclone)
 	}
@@ -57,8 +58,8 @@ func TestVersionsPayload(t *testing.T) {
 	t.Cleanup(func() { toolVersions, Version, linkedLibraries = probed, running, linked })
 	Version = "v10.0.0"
 	linkedLibraries = func() []components.Component { return nil }
-	toolVersions = func() ComponentVersions {
-		return probeToolVersions(printing(map[string]string{"restic": "restic 0.18.1 compiled with go1.25.1 on linux/amd64\n"}))
+	toolVersions = func(_, _ string) ComponentVersions {
+		return probeToolVersions("restic", "rclone", printing(map[string]string{"restic": "restic 0.18.1 compiled with go1.25.1 on linux/amd64\n"}))
 	}
 
 	rec := httptest.NewRecorder()
@@ -73,7 +74,7 @@ func TestVersionsPayload(t *testing.T) {
 func TestTheVersionsNameTheYggdrasilAndAgeTheBuildLinks(t *testing.T) {
 	probed := toolVersions
 	t.Cleanup(func() { toolVersions = probed })
-	toolVersions = func() ComponentVersions { return probeToolVersions(printing(nil)) }
+	toolVersions = func(_, _ string) ComponentVersions { return probeToolVersions("restic", "rclone", printing(nil)) }
 
 	rec := httptest.NewRecorder()
 	(&Handler{}).handleVersions(rec, httptest.NewRequest(http.MethodGet, "/api/versions", nil))
@@ -100,5 +101,29 @@ func TestTheVersionsNameTheYggdrasilAndAgeTheBuildLinks(t *testing.T) {
 	}
 	if strings.Join(names, ",") != "Yggdrasil,age" {
 		t.Fatalf("libraries = %v, want Yggdrasil and age", names)
+	}
+}
+
+func TestToolVersionsAreAskedOfTheConfiguredPrograms(t *testing.T) {
+	var started []string
+	run := func(_ context.Context, tool string) ([]byte, error) {
+		started = append(started, tool)
+		return []byte("restic 0.18.1 compiled\nrclone v1.76.1\n"), nil
+	}
+	probeToolVersions("/lib/librestic.so", "/lib/librclone.so", run)
+	if len(started) != 2 || started[0] != "/lib/librestic.so" || started[1] != "/lib/librclone.so" {
+		t.Fatalf("started %v, want the two configured programs", started)
+	}
+}
+
+func TestToolsWithoutAConfiguredPathAreAskedByName(t *testing.T) {
+	var started []string
+	run := func(_ context.Context, tool string) ([]byte, error) {
+		started = append(started, tool)
+		return nil, errors.New("not here")
+	}
+	probeToolVersions("", "", run)
+	if len(started) != 2 || started[0] != "restic" || started[1] != "rclone" {
+		t.Fatalf("started %v, want restic and rclone by name", started)
 	}
 }

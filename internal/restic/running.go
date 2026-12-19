@@ -95,7 +95,7 @@ var chrootInto = setRoot
 // for End until the returned func is called, which the caller defers.
 func (r Restic) command(ctx context.Context, m Mode, args ...string) (context.Context, *exec.Cmd, func()) {
 	ctx, done := r.Processes.start(ctx)
-	cmd := exec.CommandContext(ctx, r.bin(), args...) //nolint:gosec // G204: argv is constructed by typed builders in this package; no user input reaches here
+	cmd := exec.CommandContext(ctx, r.bin(), r.withRclone(args)...) //nolint:gosec // G204: argv is constructed by typed builders in this package; no user input reaches here
 	configureProcGroup(cmd)
 	return ctx, cmd, func() {
 		if killLeavesLock && ctx.Err() != nil && cmd.ProcessState != nil && !cmd.ProcessState.Success() {
@@ -121,7 +121,7 @@ func (r Restic) unlockAfterKill(ctx context.Context, killed *exec.Cmd, args []st
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), resticWaitDelay)
 	defer cancel()
 	unlockArgs := UnlockArgs(args[i+1], false, m)
-	cmd := exec.CommandContext(ctx, r.bin(), unlockArgs...) //nolint:gosec // G204: argv from UnlockArgs
+	cmd := exec.CommandContext(ctx, r.bin(), r.withRclone(unlockArgs)...) //nolint:gosec // G204: argv from UnlockArgs
 	configureProcGroup(cmd)
 	cmd.Env = killed.Env
 	var stderr bytes.Buffer

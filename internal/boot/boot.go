@@ -128,7 +128,7 @@ func Start(cfg config.Config, st *store.Repo, h Host) *Core {
 		log.Printf("main: could not create restic cache dir %s: %v (falling back to restic default)", cacheDir, err)
 		cacheDir = ""
 	}
-	engine := &restic.Restic{Bin: cmp.Or(h.Restic, "restic"), RcloneConfig: filepath.Join(cfg.DataDir, "rclone.conf"), CacheDir: cacheDir, Processes: &restic.Processes{}}
+	engine := &restic.Restic{Bin: cmp.Or(h.Restic, "restic"), Rclone: cfg.RcloneBinary, RcloneConfig: filepath.Join(cfg.DataDir, "rclone.conf"), CacheDir: cacheDir, Processes: &restic.Processes{}}
 
 	svc := api.NewService(cfg, st, h.Docker, h.Virsh, engine)
 	if h.Platform != nil {

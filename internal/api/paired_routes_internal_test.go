@@ -238,6 +238,24 @@ func (s *server) c() {
 // purpose. A route that is on neither this list nor pairedRoutes fails
 // TestEveryRouteIsDecidedForAPairedSession, so whoever adds one decides.
 var pairedRefused = []string{
+	// App backups of this phone belong to the phone itself, never to another
+	// phone paired with it.
+	"DELETE /api/android/templates/{id}",
+	"GET /api/android/apps",
+	"GET /api/android/icons/{name}",
+	"GET /api/android/status",
+	"GET /api/android/templates",
+	"POST /api/android/apps/backup",
+	"POST /api/android/apps/restore",
+	"POST /api/android/templates",
+	"POST /api/android/templates/{id}/run",
+	"PUT /api/android/templates/{id}",
+	"GET /api/android/apps/{pkg}/versions",
+	"GET /api/android/labels",
+	"PATCH /api/android/versions/{id}",
+	"POST /api/android/templates/preview",
+	"POST /api/android/versions/{id}/restore",
+	"PUT /api/android/apps/{pkg}/labels",
 	"PUT /api/settings/backup-password",
 	// The address passkeys and sign-in services go by, tokens, MCP keys and
 	// OAuth. The sign-in itself refuses a phone what it may not do there.

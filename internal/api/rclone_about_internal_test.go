@@ -1,9 +1,13 @@
 package api
 
 import (
+	"context"
 	"errors"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/junkerderprovinz/bombvault/internal/config"
 )
 
 func TestAnExpiredSignInIsNotTakenForABackendWithoutAbout(t *testing.T) {
@@ -24,5 +28,22 @@ func TestABackendWithoutAboutIsSaidToBeUnmeasurable(t *testing.T) {
 
 	if err := aboutFailure(stderr, errors.New("exit status 1")); !errors.Is(err, errAboutUnsupported) {
 		t.Fatalf("err = %v, want the backend named as unmeasurable", err)
+	}
+}
+
+func TestRcloneAboutStartsTheConfiguredProgram(t *testing.T) {
+	missing := filepath.Join(t.TempDir(), "librclone.so")
+
+	_, err := rcloneAbout(context.Background(), missing, "", "box:bv")
+
+	if err == nil || !strings.Contains(err.Error(), "librclone.so") {
+		t.Fatalf("err = %v, want the failure of starting %s", err, missing)
+	}
+}
+
+func TestTheServiceRunsRcloneFromTheConfiguredPath(t *testing.T) {
+	s := &Service{cfg: config.Config{RcloneBinary: "/lib/librclone.so"}}
+	if got := s.remotes().Bin; got != "/lib/librclone.so" {
+		t.Fatalf("Bin = %q, want the configured rclone", got)
 	}
 }

@@ -3,6 +3,8 @@ package api
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/config"
@@ -49,5 +51,23 @@ func TestSetHostShellOverridesDefault(t *testing.T) {
 	}
 	if len(fake.calls) != 1 || fake.calls[0] != "curl -fsS https://example.invalid/ping" {
 		t.Fatalf("fake HostShell did not record the run command: %#v", fake.calls)
+	}
+}
+
+func TestHookShellOnAndroidIsStartedByAbsolutePath(t *testing.T) {
+	sh := filepath.Join(t.TempDir(), "sh")
+	if err := os.WriteFile(sh, nil, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	old := androidShell
+	t.Cleanup(func() { androidShell = old })
+
+	androidShell = sh
+	if got := hostShellProgram(); got != sh {
+		t.Fatalf("program = %q, want %q", got, sh)
+	}
+	androidShell = filepath.Join(t.TempDir(), "missing")
+	if got := hostShellProgram(); got != "sh" {
+		t.Fatalf("program = %q, want sh by name where there is no Android shell", got)
 	}
 }
