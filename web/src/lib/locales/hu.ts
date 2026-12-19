@@ -6668,6 +6668,8 @@ const hu: Partial<Translations> = {
   "android.templates.ruleLabel": "Appok, amelyek nevében szerepel ez a szó",
   "android.templates.rulePicked": "Vagy válassz appokat kézzel",
   "android.templates.where": "Hová",
+  "android.templates.repoEmpty": "hagyd üresen a mappák tárolójához",
+  "android.templates.repoHint": "Hol vannak ezeknek az appoknak a biztonsági mentései. Ha üresen hagyod, ugyanabba a tárolóba kerülnek, mint a mappáid. A listában azok a tárolók vannak, amelyeket a Beállítások alatt vettél fel.",
   "android.templates.when": "Mikor",
   "android.templates.keep": "Megőrzött mentések száma részenként",
   "android.templates.save": "Mentés",

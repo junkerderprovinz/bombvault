@@ -6679,6 +6679,8 @@ const gl: Partial<Translations> = {
   "android.templates.ruleLabel": "Apps con esta palabra no nome",
   "android.templates.rulePicked": "Ou escolle apps a man",
   "android.templates.where": "Onde",
+  "android.templates.repoEmpty": "déixao baleiro para usar o repositorio dos cartafoles",
+  "android.templates.repoHint": "Onde se gardan as copias destas apps. Se o deixas baleiro van ao mesmo repositorio que os teus cartafoles. Na lista están os repositorios que configuraches en Configuración.",
   "android.templates.when": "Cando",
   "android.templates.keep": "Copias a gardar por parte",
   "android.templates.save": "Gardar",

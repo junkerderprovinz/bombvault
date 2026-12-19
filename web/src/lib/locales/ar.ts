@@ -6669,6 +6669,8 @@ const ar: Partial<Translations> = {
   "android.templates.ruleLabel": "تطبيقات يحتوي اسمها على هذه الكلمة",
   "android.templates.rulePicked": "أو اختر التطبيقات يدوياً",
   "android.templates.where": "إلى أين",
+  "android.templates.repoEmpty": "اتركه فارغًا لاستخدام مستودع المجلدات",
+  "android.templates.repoHint": "أين توجد نسخ هذه التطبيقات. إذا تُرك فارغًا تذهب إلى المستودع نفسه الذي تذهب إليه مجلداتك. في القائمة المستودعات المُنشأة في الإعدادات.",
   "android.templates.when": "متى",
   "android.templates.keep": "عدد النسخ المحفوظة لكل جزء",
   "android.templates.save": "حفظ",

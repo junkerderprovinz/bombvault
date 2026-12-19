@@ -6658,6 +6658,8 @@ const ko: Partial<Translations> = {
   "android.templates.ruleLabel": "이름에 이 단어가 들어간 앱",
   "android.templates.rulePicked": "또는 앱을 직접 고르기",
   "android.templates.where": "저장 위치",
+  "android.templates.repoEmpty": "비워 두면 폴더 저장소를 씁니다",
+  "android.templates.repoHint": "이 앱들의 백업이 놓이는 곳입니다. 비워 두면 폴더와 같은 저장소에 들어갑니다. 목록에는 설정에서 만든 저장소가 들어 있습니다.",
   "android.templates.when": "시간",
   "android.templates.keep": "구성 요소별 보관할 백업 수",
   "android.templates.save": "저장",

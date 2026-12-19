@@ -6668,6 +6668,8 @@ const el: Partial<Translations> = {
   "android.templates.ruleLabel": "Εφαρμογές με αυτή τη λέξη στο όνομα",
   "android.templates.rulePicked": "Ή διάλεξε εφαρμογές με το χέρι",
   "android.templates.where": "Πού",
+  "android.templates.repoEmpty": "αφήστε κενό για το αποθετήριο των φακέλων",
+  "android.templates.repoHint": "Πού βρίσκονται τα αντίγραφα αυτών των εφαρμογών. Αφήστε το κενό και πηγαίνουν στο ίδιο αποθετήριο με τους φακέλους σας. Η λίστα έχει τα αποθετήρια που φτιάξατε στις Ρυθμίσεις.",
   "android.templates.when": "Πότε",
   "android.templates.keep": "Αντίγραφα που κρατιούνται ανά μέρος",
   "android.templates.save": "Αποθήκευση",

@@ -6668,6 +6668,8 @@ const he: Partial<Translations> = {
   "android.templates.ruleLabel": "אפליקציות שהמילה הזו בשמן",
   "android.templates.rulePicked": "או בחר אפליקציות ידנית",
   "android.templates.where": "לאן",
+  "android.templates.repoEmpty": "השאר ריק כדי להשתמש במאגר של התיקיות",
+  "android.templates.repoHint": "איפה נמצאים הגיבויים של האפליקציות האלה. בשדה ריק הם יישמרו באותו מאגר כמו התיקיות שלך. ברשימה נמצאים המאגרים שהוקמו בהגדרות.",
   "android.templates.when": "מתי",
   "android.templates.keep": "גיבויים לשמירה לכל חלק",
   "android.templates.save": "שמירה",

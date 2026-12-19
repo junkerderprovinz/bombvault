@@ -6658,6 +6658,8 @@ const zh: Partial<Translations> = {
   "android.templates.ruleLabel": "名称中含有此词的应用",
   "android.templates.rulePicked": "或者手动选择应用",
   "android.templates.where": "备份到哪里",
+  "android.templates.repoEmpty": "留空就用文件夹的仓库",
+  "android.templates.repoHint": "这些应用的备份放在哪里。留空的话，它们和你的文件夹放进同一个仓库。列表里是你在设置中建好的仓库。",
   "android.templates.when": "何时",
   "android.templates.keep": "每个部分保留的备份数量",
   "android.templates.save": "保存",

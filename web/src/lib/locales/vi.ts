@@ -6658,6 +6658,8 @@ const vi: Partial<Translations> = {
   "android.templates.ruleLabel": "Ứng dụng có từ này trong tên",
   "android.templates.rulePicked": "Hoặc tự chọn ứng dụng",
   "android.templates.where": "Đi đâu",
+  "android.templates.repoEmpty": "để trống để dùng kho của thư mục",
+  "android.templates.repoHint": "Nơi các bản sao lưu của những ứng dụng này nằm. Để trống thì chúng vào cùng kho với thư mục của bạn. Danh sách gồm những kho bạn đã lập trong Cài đặt.",
   "android.templates.when": "Khi nào",
   "android.templates.keep": "Số bản sao lưu giữ lại cho mỗi thành phần",
   "android.templates.save": "Lưu",

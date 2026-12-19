@@ -6668,6 +6668,8 @@ const th: Partial<Translations> = {
   "android.templates.ruleLabel": "แอปที่มีคำนี้อยู่ในชื่อ",
   "android.templates.rulePicked": "หรือเลือกแอปเอง",
   "android.templates.where": "ไปที่ใด",
+  "android.templates.repoEmpty": "เว้นว่างไว้เพื่อใช้ที่เก็บของโฟลเดอร์",
+  "android.templates.repoHint": "ที่ที่ข้อมูลสำรองของแอปเหล่านี้อยู่ เว้นว่างไว้แล้วจะไปอยู่ที่เก็บเดียวกับโฟลเดอร์ของคุณ รายการนี้มีที่เก็บที่คุณตั้งไว้ในการตั้งค่า",
   "android.templates.when": "เมื่อไร",
   "android.templates.keep": "จำนวนข้อมูลสำรองที่เก็บไว้ต่อส่วน",
   "android.templates.save": "บันทึก",

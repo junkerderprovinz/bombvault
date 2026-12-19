@@ -6658,6 +6658,8 @@ const ja: Partial<Translations> = {
   "android.templates.ruleLabel": "名前にこの言葉を含むアプリ",
   "android.templates.rulePicked": "または手動でアプリを選ぶ",
   "android.templates.where": "保存先",
+  "android.templates.repoEmpty": "空のままならフォルダーのリポジトリを使います",
+  "android.templates.repoHint": "これらのアプリのバックアップが置かれる場所です。空のままなら、フォルダーと同じリポジトリに入ります。一覧には設定で作ったリポジトリが並びます。",
   "android.templates.when": "いつ",
   "android.templates.keep": "パーツごとに残すバックアップ数",
   "android.templates.save": "保存",

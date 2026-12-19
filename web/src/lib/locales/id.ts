@@ -6678,6 +6678,8 @@ const id: Partial<Translations> = {
   "android.templates.ruleLabel": "Aplikasi dengan kata ini di namanya",
   "android.templates.rulePicked": "Atau pilih aplikasi sendiri",
   "android.templates.where": "Ke mana",
+  "android.templates.repoEmpty": "kosongkan untuk memakai repositori folder",
+  "android.templates.repoHint": "Tempat cadangan aplikasi ini disimpan. Kosongkan dan cadangan masuk ke repositori yang sama dengan folder Anda. Daftar ini berisi repositori yang Anda siapkan di Pengaturan.",
   "android.templates.when": "Kapan",
   "android.templates.keep": "Cadangan yang disimpan per bagian",
   "android.templates.save": "Simpan",

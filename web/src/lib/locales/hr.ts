@@ -6679,6 +6679,8 @@ const hr: Partial<Translations> = {
   "android.templates.ruleLabel": "Aplikacije s ovom riječju u nazivu",
   "android.templates.rulePicked": "Ili odaberi aplikacije ručno",
   "android.templates.where": "Kamo",
+  "android.templates.repoEmpty": "ostavite prazno za repozitorij mapa",
+  "android.templates.repoHint": "Gdje leže kopije ovih aplikacija. Ostavite prazno i idu u isti repozitorij kao vaše mape. Na popisu su repozitoriji koje ste postavili pod Postavke.",
   "android.templates.when": "Kada",
   "android.templates.keep": "Koliko kopija čuvati po dijelu",
   "android.templates.save": "Spremi",

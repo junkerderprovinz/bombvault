@@ -6679,6 +6679,8 @@ const et: Partial<Translations> = {
   "android.templates.ruleLabel": "Rakendused, mille nimes on see sõna",
   "android.templates.rulePicked": "Või vali rakendused käsitsi",
   "android.templates.where": "Kuhu",
+  "android.templates.repoEmpty": "jäta tühjaks, siis kasutatakse kaustade hoidlat",
+  "android.templates.repoHint": "Kus nende rakenduste varundused asuvad. Jäta tühjaks, siis lähevad need samasse hoidlasse nagu sinu kaustad. Nimekirjas on hoidlad, mille jaotises Seaded lõid.",
   "android.templates.when": "Millal",
   "android.templates.keep": "Osa kohta hoitavad varundused",
   "android.templates.save": "Salvesta",

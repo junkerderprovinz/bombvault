@@ -6679,6 +6679,8 @@ const sk: Partial<Translations> = {
   "android.templates.ruleLabel": "Aplikácie s týmto slovom v názve",
   "android.templates.rulePicked": "Alebo vyber aplikácie ručne",
   "android.templates.where": "Kam",
+  "android.templates.repoEmpty": "nechaj prázdne pre repozitár priečinkov",
+  "android.templates.repoHint": "Kde ležia zálohy týchto aplikácií. Nechaj prázdne a pôjdu do rovnakého repozitára ako tvoje priečinky. V zozname sú repozitáre, ktoré si si založil v časti Nastavenia.",
   "android.templates.when": "Kedy",
   "android.templates.keep": "Koľko záloh ponechať pre každú časť",
   "android.templates.save": "Uložiť",

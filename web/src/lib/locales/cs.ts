@@ -6666,6 +6666,8 @@ const cs: Partial<Translations> = {
   "android.templates.ruleLabel": "Aplikace s tímto slovem v názvu",
   "android.templates.rulePicked": "Nebo vyber aplikace ručně",
   "android.templates.where": "Kam",
+  "android.templates.repoEmpty": "nech prázdné pro repozitář složek",
+  "android.templates.repoHint": "Kde leží zálohy těchto aplikací. Nech prázdné a půjdou do stejného repozitáře jako tvé složky. V seznamu jsou repozitáře, které sis založil v Nastavení.",
   "android.templates.when": "Kdy",
   "android.templates.keep": "Počet uchovaných záloh na část",
   "android.templates.save": "Uložit",

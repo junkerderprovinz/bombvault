@@ -6668,6 +6668,8 @@ const fr: Partial<Translations> = {
   "android.templates.ruleLabel": "Apps contenant ce mot dans leur nom",
   "android.templates.rulePicked": "Ou choisis des apps à la main",
   "android.templates.where": "Où",
+  "android.templates.repoEmpty": "laissez vide pour utiliser le dépôt des dossiers",
+  "android.templates.repoHint": "Où sont stockées les sauvegardes de ces apps. Laissez vide et elles vont dans le même dépôt que vos dossiers. La liste contient les dépôts que vous avez définis sous Paramètres.",
   "android.templates.when": "Quand",
   "android.templates.keep": "Sauvegardes à conserver par élément",
   "android.templates.save": "Enregistrer",

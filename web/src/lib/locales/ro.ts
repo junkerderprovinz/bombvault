@@ -6669,6 +6669,8 @@ const ro: Partial<Translations> = {
   "android.templates.ruleLabel": "Aplicații cu acest cuvânt în nume",
   "android.templates.rulePicked": "Sau alege aplicațiile manual",
   "android.templates.where": "Unde",
+  "android.templates.repoEmpty": "lasă gol pentru depozitul folderelor",
+  "android.templates.repoHint": "Unde ajung copiile acestor aplicații. Dacă îl lași gol ajung în același depozit ca folderele tale. În listă sunt depozitele pe care le-ai configurat în Setări.",
   "android.templates.when": "Când",
   "android.templates.keep": "Backup-uri păstrate pentru fiecare parte",
   "android.templates.save": "Salvează",

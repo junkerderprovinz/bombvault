@@ -6678,6 +6678,8 @@ const lt: Partial<Translations> = {
   "android.templates.ruleLabel": "Programėlės su šiuo žodžiu pavadinime",
   "android.templates.rulePicked": "Arba pasirink programėles rankiniu būdu",
   "android.templates.where": "Kur",
+  "android.templates.repoEmpty": "palik tuščią, kad būtų naudojama aplankų saugykla",
+  "android.templates.repoHint": "Kur laikomos šių programėlių kopijos. Palikus tuščią jos keliauja į tą pačią saugyklą kaip ir tavo aplankai. Sąraše yra saugyklos, kurias sukūrei skiltyje Nustatymai.",
   "android.templates.when": "Kada",
   "android.templates.keep": "Kiek atsarginių kopijų saugoti kiekvienai daliai",
   "android.templates.save": "Išsaugoti",

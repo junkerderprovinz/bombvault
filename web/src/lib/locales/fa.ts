@@ -6679,6 +6679,8 @@ const fa: Partial<Translations> = {
   "android.templates.ruleLabel": "برنامه‌هایی که این کلمه در نامشان است",
   "android.templates.rulePicked": "یا برنامه‌ها را دستی انتخاب کن",
   "android.templates.where": "به کجا",
+  "android.templates.repoEmpty": "خالی بگذار تا مخزن پوشه‌ها به کار رود",
+  "android.templates.repoHint": "نسخه‌های پشتیبان این برنامه‌ها کجا نگه داشته می‌شوند. خالی بگذاری، در همان مخزن پوشه‌هایت قرار می‌گیرند. در فهرست مخزن‌هایی هستند که در تنظیمات ساخته‌ای.",
   "android.templates.when": "چه زمانی",
   "android.templates.keep": "تعداد پشتیبان نگه‌داشته‌شده برای هر بخش",
   "android.templates.save": "ذخیره",

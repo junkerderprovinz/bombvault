@@ -6668,6 +6668,8 @@ const fi: Partial<Translations> = {
   "android.templates.ruleLabel": "Sovellukset, joiden nimessä on tämä sana",
   "android.templates.rulePicked": "Tai valitse sovellukset käsin",
   "android.templates.where": "Minne",
+  "android.templates.repoEmpty": "jätä tyhjäksi, niin käytetään kansioiden säilöä",
+  "android.templates.repoHint": "Missä näiden sovellusten varmuuskopiot ovat. Jätä tyhjäksi, niin ne menevät samaan säilöön kuin kansiosi. Listalla ovat ne säilöt jotka määritit kohdassa Asetukset.",
   "android.templates.when": "Milloin",
   "android.templates.keep": "Säilytettäviä varmuuskopioita osaa kohti",
   "android.templates.save": "Tallenna",

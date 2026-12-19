@@ -6666,6 +6666,8 @@ const pl: Partial<Translations> = {
   "android.templates.ruleLabel": "Aplikacje z tym słowem w nazwie",
   "android.templates.rulePicked": "Albo wybierz aplikacje ręcznie",
   "android.templates.where": "Dokąd",
+  "android.templates.repoEmpty": "zostaw puste, aby użyć repozytorium folderów",
+  "android.templates.repoHint": "Gdzie leżą kopie tych aplikacji. Zostaw puste, a trafią do tego samego repozytorium co twoje foldery. Na liście są repozytoria, które utworzyłeś w sekcji Ustawienia.",
   "android.templates.when": "Kiedy",
   "android.templates.keep": "Ile kopii zachować dla każdej części",
   "android.templates.save": "Zapisz",

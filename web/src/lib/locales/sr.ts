@@ -6662,6 +6662,8 @@ const sr: Partial<Translations> = {
   "android.templates.ruleLabel": "Апликације са овом речју у називу",
   "android.templates.rulePicked": "Или изабери апликације ручно",
   "android.templates.where": "Куда",
+  "android.templates.repoEmpty": "остави празно за складиште фасцикли",
+  "android.templates.repoHint": "Где леже копије ових апликација. Остави празно и ићи ће у исто складиште као твоје фасцикле. На списку су складишта која си подесио у одељку Подешавања.",
   "android.templates.when": "Када",
   "android.templates.keep": "Колико копија чувати по делу",
   "android.templates.save": "Сачувај",

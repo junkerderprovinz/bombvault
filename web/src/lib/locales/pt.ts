@@ -6668,6 +6668,8 @@ const pt: Partial<Translations> = {
   "android.templates.ruleLabel": "Apps com esta palavra no nome",
   "android.templates.rulePicked": "Ou escolhe os apps à mão",
   "android.templates.where": "Para onde",
+  "android.templates.repoEmpty": "deixa vazio para usar o repositório das pastas",
+  "android.templates.repoHint": "Onde ficam os backups destas apps. Se deixares vazio vão para o mesmo repositório que as tuas pastas. A lista tem os repositórios que configuraste nas Definições.",
   "android.templates.when": "Quando",
   "android.templates.keep": "Backups a manter por parte",
   "android.templates.save": "Guardar",

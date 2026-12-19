@@ -6679,6 +6679,8 @@ const ms: Partial<Translations> = {
   "android.templates.ruleLabel": "Apl dengan perkataan ini dalam namanya",
   "android.templates.rulePicked": "Atau pilih apl sendiri",
   "android.templates.where": "Ke mana",
+  "android.templates.repoEmpty": "biarkan kosong untuk guna repositori folder",
+  "android.templates.repoHint": "Tempat sandaran aplikasi ini disimpan. Biarkan kosong dan sandaran masuk ke repositori yang sama dengan folder anda. Senarai ini mengandungi repositori yang anda sediakan dalam Tetapan.",
   "android.templates.when": "Bila",
   "android.templates.keep": "Sandaran untuk disimpan bagi setiap bahagian",
   "android.templates.save": "Simpan",

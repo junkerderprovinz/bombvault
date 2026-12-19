@@ -6679,6 +6679,8 @@ const eu: Partial<Translations> = {
   "android.templates.ruleLabel": "Izenean hitz hau duten aplikazioak",
   "android.templates.rulePicked": "Edo aukeratu aplikazioak eskuz",
   "android.templates.where": "Nora",
+  "android.templates.repoEmpty": "utzi hutsik karpeten biltegia erabiltzeko",
+  "android.templates.repoHint": "Non dauden aplikazio hauen babeskopiak. Hutsik uzten baduzu, zure karpetak dauden biltegi berean gordetzen dira. Zerrendan Ezarpenak atalean sortu dituzun biltegiak daude.",
   "android.templates.when": "Noiz",
   "android.templates.keep": "Zati bakoitzeko gordetzen diren babeskopiak",
   "android.templates.save": "Gorde",

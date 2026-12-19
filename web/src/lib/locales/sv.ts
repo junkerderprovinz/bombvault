@@ -6667,6 +6667,8 @@ const sv: Partial<Translations> = {
   "android.templates.ruleLabel": "Appar med det här ordet i namnet",
   "android.templates.rulePicked": "Eller välj appar för hand",
   "android.templates.where": "Vart",
+  "android.templates.repoEmpty": "lämna tomt för att använda mapparnas förråd",
+  "android.templates.repoHint": "Var de här apparnas säkerhetskopior hamnar. Lämnar du fältet tomt hamnar de i samma förråd som dina mappar. Listan innehåller de förråd du satt upp under Inställningar.",
   "android.templates.when": "När",
   "android.templates.keep": "Säkerhetskopior att behålla per del",
   "android.templates.save": "Spara",

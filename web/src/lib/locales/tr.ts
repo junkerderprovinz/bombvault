@@ -6667,6 +6667,8 @@ const tr: Partial<Translations> = {
   "android.templates.ruleLabel": "Adında bu sözcük geçen uygulamalar",
   "android.templates.rulePicked": "Ya da uygulamaları elle seç",
   "android.templates.where": "Nereye",
+  "android.templates.repoEmpty": "klasörlerin deposunu kullanmak için boş bırak",
+  "android.templates.repoHint": "Bu uygulamaların yedekleri nerede duruyor. Boş bırakırsan klasörlerinle aynı depoya gider. Listede Ayarlar'da kurduğun depolar var.",
   "android.templates.when": "Ne zaman",
   "android.templates.keep": "Parça başına saklanacak yedek sayısı",
   "android.templates.save": "Kaydet",

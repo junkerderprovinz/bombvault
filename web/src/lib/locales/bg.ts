@@ -6679,6 +6679,8 @@ const bg: Partial<Translations> = {
   "android.templates.ruleLabel": "Приложения с тази дума в името",
   "android.templates.rulePicked": "Или избери приложения ръчно",
   "android.templates.where": "Къде",
+  "android.templates.repoEmpty": "остави празно за хранилището на папките",
+  "android.templates.repoHint": "Къде стоят копията на тези приложения. Остави празно и ще отиват в същото хранилище като папките ти. В списъка са хранилищата, които си създал в Настройки.",
   "android.templates.when": "Кога",
   "android.templates.keep": "Архиви за пазене на част",
   "android.templates.save": "Запази",

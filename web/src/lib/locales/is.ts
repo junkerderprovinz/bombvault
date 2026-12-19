@@ -6678,6 +6678,8 @@ const is: Partial<Translations> = {
   "android.templates.ruleLabel": "Forrit með þetta orð í heitinu",
   "android.templates.rulePicked": "Eða veldu forrit í höndunum",
   "android.templates.where": "Hvert",
+  "android.templates.repoEmpty": "skildu eftir autt til að nota geymslu möppunnar",
+  "android.templates.repoHint": "Hvar afrit þessara forrita liggja. Skildu reitinn eftir auðan og þau fara í sömu geymslu og möppurnar þínar. Á listanum eru geymslurnar sem þú settir upp undir Stillingar.",
   "android.templates.when": "Hvenær",
   "android.templates.keep": "Afrit sem geymd eru fyrir hvern hluta",
   "android.templates.save": "Vista",

@@ -6668,6 +6668,8 @@ const no: Partial<Translations> = {
   "android.templates.ruleLabel": "Apper med dette ordet i navnet",
   "android.templates.rulePicked": "Eller velg apper selv",
   "android.templates.where": "Hvor",
+  "android.templates.repoEmpty": "la stå tomt for å bruke mappenes depot",
+  "android.templates.repoHint": "Hvor sikkerhetskopiene til disse appene ligger. Lar du det stå tomt, havner de i samme depot som mappene dine. Listen inneholder depotene du har satt opp under Innstillinger.",
   "android.templates.when": "Når",
   "android.templates.keep": "Sikkerhetskopier som beholdes per del",
   "android.templates.save": "Lagre",

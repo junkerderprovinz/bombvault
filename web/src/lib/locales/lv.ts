@@ -6678,6 +6678,8 @@ const lv: Partial<Translations> = {
   "android.templates.ruleLabel": "Lietotnes ar šo vārdu nosaukumā",
   "android.templates.rulePicked": "Vai izvēlies lietotnes pats",
   "android.templates.where": "Kurp",
+  "android.templates.repoEmpty": "atstājiet tukšu, lai izmantotu mapju krātuvi",
+  "android.templates.repoHint": "Kur glabājas šo lietotņu dublējumi. Atstājiet tukšu, un tie nonāk tajā pašā krātuvē kā jūsu mapes. Sarakstā ir krātuves, ko izveidojāt sadaļā Iestatījumi.",
   "android.templates.when": "Kad",
   "android.templates.keep": "Cik dublējumu glabāt katrai daļai",
   "android.templates.save": "Saglabāt",

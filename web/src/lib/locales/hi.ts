@@ -6679,6 +6679,8 @@ const hi: Partial<Translations> = {
   "android.templates.ruleLabel": "नाम में यह शब्द वाले ऐप्स",
   "android.templates.rulePicked": "या ऐप्स खुद चुनें",
   "android.templates.where": "कहाँ",
+  "android.templates.repoEmpty": "फ़ोल्डर की रिपॉज़िटरी इस्तेमाल करने के लिए खाली छोड़ें",
+  "android.templates.repoHint": "इन ऐप्स के बैकअप कहाँ संग्रहीत होते हैं। इसे खाली छोड़ें तो वे उसी रिपॉज़िटरी में जाते हैं जिसमें आपके फ़ोल्डर जाते हैं। सूची में वे रिपॉज़िटरी हैं जो आपने सेटिंग्स में सेट की हैं।",
   "android.templates.when": "कब",
   "android.templates.keep": "हर हिस्से के लिए रखे जाने वाले बैकअप",
   "android.templates.save": "सहेजें",

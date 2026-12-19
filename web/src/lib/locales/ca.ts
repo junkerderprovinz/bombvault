@@ -6679,6 +6679,8 @@ const ca: Partial<Translations> = {
   "android.templates.ruleLabel": "Aplicacions amb aquesta paraula al nom",
   "android.templates.rulePicked": "O tria aplicacions a mà",
   "android.templates.where": "On",
+  "android.templates.repoEmpty": "deixa-ho buit per usar el repositori de les carpetes",
+  "android.templates.repoHint": "On es desen les còpies d'aquestes apps. Si ho deixes buit van al mateix repositori que les teves carpetes. A la llista hi ha els repositoris que has configurat a Configuració.",
   "android.templates.when": "Quan",
   "android.templates.keep": "Còpies a conservar per part",
   "android.templates.save": "Desa",

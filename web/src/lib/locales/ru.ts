@@ -6666,6 +6666,8 @@ const ru: Partial<Translations> = {
   "android.templates.ruleLabel": "Приложения с этим словом в названии",
   "android.templates.rulePicked": "Или выберите приложения вручную",
   "android.templates.where": "Куда",
+  "android.templates.repoEmpty": "оставьте пустым, чтобы использовать репозиторий папок",
+  "android.templates.repoHint": "Где лежат копии этих приложений. Оставьте пустым, и они попадут в тот же репозиторий, что и ваши папки. В списке репозитории, которые вы создали в разделе «Настройки».",
   "android.templates.when": "Когда",
   "android.templates.keep": "Сколько копий хранить для каждой части",
   "android.templates.save": "Сохранить",

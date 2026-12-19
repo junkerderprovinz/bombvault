@@ -6665,6 +6665,8 @@ const uk: Partial<Translations> = {
   "android.templates.ruleLabel": "Застосунки з цим словом у назві",
   "android.templates.rulePicked": "Або виберіть застосунки вручну",
   "android.templates.where": "Куди",
+  "android.templates.repoEmpty": "залиште порожнім, щоб використати репозиторій папок",
+  "android.templates.repoHint": "Де лежать копії цих застосунків. Залиште порожнім, і вони потраплять у той самий репозиторій, що й ваші папки. У списку репозиторії, які ви створили в розділі «Налаштування».",
   "android.templates.when": "Коли",
   "android.templates.keep": "Скільки копій зберігати для кожної частини",
   "android.templates.save": "Зберегти",

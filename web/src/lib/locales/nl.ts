@@ -6668,6 +6668,8 @@ const nl: Partial<Translations> = {
   "android.templates.ruleLabel": "Apps met dit woord in hun naam",
   "android.templates.rulePicked": "Of kies apps zelf",
   "android.templates.where": "Waarheen",
+  "android.templates.repoEmpty": "laat leeg om de repository van de mappen te gebruiken",
+  "android.templates.repoHint": "Waar de back-ups van deze apps staan. Laat het leeg en ze gaan naar dezelfde repository als je mappen. In de lijst staan de repositories die je in Instellingen hebt aangemaakt.",
   "android.templates.when": "Wanneer",
   "android.templates.keep": "Back-ups om te bewaren per onderdeel",
   "android.templates.save": "Opslaan",
