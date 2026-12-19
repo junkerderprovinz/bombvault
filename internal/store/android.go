@@ -1,8 +1,10 @@
 package store
 
 import (
+	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 )
@@ -67,7 +69,7 @@ func (r *Repo) DeleteAndroidTemplate(id string) error {
 	return nil
 }
 
-// AndroidAppBackup is the last backup of one part of one app.
+// AndroidAppBackup is one backup of one part of one app.
 type AndroidAppBackup struct {
 	Package    string
 	Part       string
@@ -77,11 +79,21 @@ type AndroidAppBackup struct {
 	Bytes      int64
 }
 
-// RecordAndroidAppBackup notes a finished backup of a part, replacing the
-// one before it.
+// AndroidAppVersion is a backup of a part as the Apps page lists it, with the
+// note and the protect flag its owner gave it.
+type AndroidAppVersion struct {
+	AndroidAppBackup
+	ID        int64
+	Note      string
+	Protected bool
+}
+
+// ErrNoAndroidVersion is the answer to a version id that is not there.
+var ErrNoAndroidVersion = errors.New("no such backup version")
+
+// RecordAndroidAppBackup notes a finished backup of a part as a new version.
 func (r *Repo) RecordAndroidAppBackup(b AndroidAppBackup) error {
-	_, err := r.db.Exec(`INSERT INTO android_app_backups (package, part, repo, snapshot_id, at, bytes) VALUES (?, ?, ?, ?, ?, ?)
-		ON CONFLICT (package, part) DO UPDATE SET repo = excluded.repo, snapshot_id = excluded.snapshot_id, at = excluded.at, bytes = excluded.bytes`,
+	_, err := r.db.Exec(`INSERT INTO android_app_versions (package, part, repo, snapshot_id, at, bytes) VALUES (?, ?, ?, ?, ?, ?)`,
 		b.Package, b.Part, b.Repo, b.SnapshotID, b.At, b.Bytes)
 	if err != nil {
 		return fmt.Errorf("RecordAndroidAppBackup: %w", err)
@@ -89,9 +101,11 @@ func (r *Repo) RecordAndroidAppBackup(b AndroidAppBackup) error {
 	return nil
 }
 
-// AndroidAppBackups lists the last backup of every part of every app.
+// AndroidAppBackups lists the newest backup of every part of every app.
 func (r *Repo) AndroidAppBackups() ([]AndroidAppBackup, error) {
-	rows, err := r.db.Query(`SELECT package, part, repo, snapshot_id, at, bytes FROM android_app_backups ORDER BY package, part`)
+	rows, err := r.db.Query(`SELECT package, part, repo, snapshot_id, at, bytes FROM android_app_versions v
+		WHERE id = (SELECT id FROM android_app_versions WHERE package = v.package AND part = v.part ORDER BY at DESC, id DESC LIMIT 1)
+		ORDER BY package, part`)
 	if err != nil {
 		return nil, fmt.Errorf("AndroidAppBackups: %w", err)
 	}
@@ -103,6 +117,131 @@ func (r *Repo) AndroidAppBackups() ([]AndroidAppBackup, error) {
 			return nil, fmt.Errorf("AndroidAppBackups: %w", err)
 		}
 		out = append(out, b)
+	}
+	return out, rows.Err()
+}
+
+const androidVersionColumns = `id, package, part, repo, snapshot_id, at, bytes, note, protected`
+
+func scanAndroidVersion(sc interface{ Scan(...any) error }) (AndroidAppVersion, error) {
+	var v AndroidAppVersion
+	err := sc.Scan(&v.ID, &v.Package, &v.Part, &v.Repo, &v.SnapshotID, &v.At, &v.Bytes, &v.Note, &v.Protected)
+	return v, err
+}
+
+// AndroidAppVersions lists every backup of an app, newest first.
+func (r *Repo) AndroidAppVersions(pkg string) ([]AndroidAppVersion, error) {
+	rows, err := r.db.Query(`SELECT `+androidVersionColumns+` FROM android_app_versions WHERE package = ? ORDER BY at DESC, id DESC`, pkg)
+	if err != nil {
+		return nil, fmt.Errorf("AndroidAppVersions: %w", err)
+	}
+	defer rows.Close() //nolint:errcheck // read only
+	var out []AndroidAppVersion
+	for rows.Next() {
+		v, err := scanAndroidVersion(rows)
+		if err != nil {
+			return nil, fmt.Errorf("AndroidAppVersions: %w", err)
+		}
+		out = append(out, v)
+	}
+	return out, rows.Err()
+}
+
+// AndroidAppVersion reads one version.
+func (r *Repo) AndroidAppVersion(id int64) (AndroidAppVersion, error) {
+	v, err := scanAndroidVersion(r.db.QueryRow(`SELECT `+androidVersionColumns+` FROM android_app_versions WHERE id = ?`, id))
+	if errors.Is(err, sql.ErrNoRows) {
+		return v, ErrNoAndroidVersion
+	}
+	if err != nil {
+		return v, fmt.Errorf("AndroidAppVersion: %w", err)
+	}
+	return v, nil
+}
+
+// UpdateAndroidAppVersion sets the note and the protect flag of a version.
+func (r *Repo) UpdateAndroidAppVersion(id int64, note string, protected bool) error {
+	res, err := r.db.Exec(`UPDATE android_app_versions SET note = ?, protected = ? WHERE id = ?`, note, protected, id)
+	if err != nil {
+		return fmt.Errorf("UpdateAndroidAppVersion: %w", err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNoAndroidVersion
+	}
+	return nil
+}
+
+// KeepAndroidAppVersions drops the versions of a part in a repository whose
+// snapshot is not in snapshotIDs, the ones a forget has taken out.
+func (r *Repo) KeepAndroidAppVersions(pkg, part, repo string, snapshotIDs []string) error {
+	rows, err := r.db.Query(`SELECT id, snapshot_id FROM android_app_versions WHERE package = ? AND part = ? AND repo = ?`, pkg, part, repo)
+	if err != nil {
+		return fmt.Errorf("KeepAndroidAppVersions: %w", err)
+	}
+	var gone []int64
+	for rows.Next() {
+		var id int64
+		var snap string
+		if err := rows.Scan(&id, &snap); err != nil {
+			_ = rows.Close()
+			return fmt.Errorf("KeepAndroidAppVersions: %w", err)
+		}
+		if !slices.Contains(snapshotIDs, snap) {
+			gone = append(gone, id)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		_ = rows.Close()
+		return fmt.Errorf("KeepAndroidAppVersions: %w", err)
+	}
+	_ = rows.Close()
+	for _, id := range gone {
+		if _, err := r.db.Exec(`DELETE FROM android_app_versions WHERE id = ?`, id); err != nil {
+			return fmt.Errorf("KeepAndroidAppVersions: %w", err)
+		}
+	}
+	return nil
+}
+
+// SetAndroidLabels replaces the labels of an app. Blank labels and repeats
+// in any case go, so the set is what the chips show.
+func (r *Repo) SetAndroidLabels(pkg string, labels []string) error {
+	tx, err := r.db.Begin()
+	if err != nil {
+		return fmt.Errorf("SetAndroidLabels: %w", err)
+	}
+	defer tx.Rollback() //nolint:errcheck // a no-op after the commit
+	if _, err := tx.Exec(`DELETE FROM android_app_labels WHERE package = ?`, pkg); err != nil {
+		return fmt.Errorf("SetAndroidLabels: %w", err)
+	}
+	seen := map[string]bool{}
+	for _, l := range labels {
+		l = strings.TrimSpace(l)
+		if l == "" || seen[strings.ToLower(l)] {
+			continue
+		}
+		seen[strings.ToLower(l)] = true
+		if _, err := tx.Exec(`INSERT INTO android_app_labels (package, label) VALUES (?, ?)`, pkg, l); err != nil {
+			return fmt.Errorf("SetAndroidLabels: %w", err)
+		}
+	}
+	return tx.Commit()
+}
+
+// AndroidLabels lists the labels of every app that has one, each sorted.
+func (r *Repo) AndroidLabels() (map[string][]string, error) {
+	rows, err := r.db.Query(`SELECT package, label FROM android_app_labels ORDER BY package, label COLLATE NOCASE`)
+	if err != nil {
+		return nil, fmt.Errorf("AndroidLabels: %w", err)
+	}
+	defer rows.Close() //nolint:errcheck // read only
+	out := map[string][]string{}
+	for rows.Next() {
+		var pkg, label string
+		if err := rows.Scan(&pkg, &label); err != nil {
+			return nil, fmt.Errorf("AndroidLabels: %w", err)
+		}
+		out[pkg] = append(out[pkg], label)
 	}
 	return out, rows.Err()
 }

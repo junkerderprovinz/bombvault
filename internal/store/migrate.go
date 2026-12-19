@@ -4318,6 +4318,32 @@ CREATE INDEX IF NOT EXISTS idx_mcp_restore_requests_key ON mcp_restore_requests(
   PRIMARY KEY (package, part)
 );`,
 	},
+	{
+		// Every backup of a part stays a version with a note of its own and a
+		// protect flag, and an app keeps its labels when it is uninstalled.
+		version: androidMigrationBase + 2,
+		name:    "android_app_versions_and_labels",
+		sql: `CREATE TABLE IF NOT EXISTS android_app_versions (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  package     TEXT    NOT NULL,
+  part        TEXT    NOT NULL,
+  repo        TEXT    NOT NULL DEFAULT '',
+  snapshot_id TEXT    NOT NULL,
+  at          INTEGER NOT NULL,
+  bytes       INTEGER NOT NULL,
+  note        TEXT    NOT NULL DEFAULT '',
+  protected   INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_android_app_versions_package ON android_app_versions(package, part, at);
+INSERT INTO android_app_versions (package, part, repo, snapshot_id, at, bytes)
+  SELECT package, part, repo, snapshot_id, at, bytes FROM android_app_backups;
+DROP TABLE android_app_backups;
+CREATE TABLE IF NOT EXISTS android_app_labels (
+  package TEXT NOT NULL,
+  label   TEXT NOT NULL,
+  PRIMARY KEY (package, label)
+);`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own

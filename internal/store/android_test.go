@@ -78,3 +78,101 @@ func TestAndroidAppBackupsKeepTheLatestPerPart(t *testing.T) {
 		t.Fatalf("the newer data backup must replace the older: %+v", data)
 	}
 }
+
+func TestEveryBackupOfAPartIsAVersionNewestFirst(t *testing.T) {
+	r := androidRepo(t)
+	for _, b := range []store.AndroidAppBackup{
+		{Package: "a.b", Part: "data", SnapshotID: "s1", At: 100, Bytes: 10},
+		{Package: "a.b", Part: "data", SnapshotID: "s2", At: 300, Bytes: 12},
+		{Package: "a.b", Part: "apk", SnapshotID: "s3", At: 200, Bytes: 5},
+		{Package: "c.d", Part: "data", SnapshotID: "s4", At: 400, Bytes: 7},
+	} {
+		if err := r.RecordAndroidAppBackup(b); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := r.AndroidAppVersions("a.b")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for _, v := range got {
+		ids = append(ids, v.SnapshotID)
+	}
+	if len(ids) != 3 || ids[0] != "s2" || ids[1] != "s3" || ids[2] != "s1" {
+		t.Fatalf("got %v, want [s2 s3 s1]", ids)
+	}
+	if got[0].ID == 0 {
+		t.Fatal("a version needs an id")
+	}
+}
+
+func TestANoteAndTheProtectFlagStickToOneVersion(t *testing.T) {
+	r := androidRepo(t)
+	for _, id := range []string{"s1", "s2"} {
+		if err := r.RecordAndroidAppBackup(store.AndroidAppBackup{Package: "a.b", Part: "data", SnapshotID: id, At: 100, Bytes: 1}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	vs, _ := r.AndroidAppVersions("a.b")
+	if err := r.UpdateAndroidAppVersion(vs[0].ID, "before the update", true); err != nil {
+		t.Fatal(err)
+	}
+	one, err := r.AndroidAppVersion(vs[0].ID)
+	if err != nil || one.Note != "before the update" || !one.Protected {
+		t.Fatalf("got %+v %v", one, err)
+	}
+	other, _ := r.AndroidAppVersion(vs[1].ID)
+	if other.Note != "" || other.Protected {
+		t.Fatalf("the other version changed: %+v", other)
+	}
+	if _, err := r.AndroidAppVersion(9999); !errors.Is(err, store.ErrNoAndroidVersion) {
+		t.Fatalf("got %v, want a missing version", err)
+	}
+	if err := r.UpdateAndroidAppVersion(9999, "", false); !errors.Is(err, store.ErrNoAndroidVersion) {
+		t.Fatalf("got %v, want a missing version", err)
+	}
+}
+
+func TestVersionsWhoseSnapshotsAreGoneAreDropped(t *testing.T) {
+	r := androidRepo(t)
+	for _, id := range []string{"s1", "s2", "s3"} {
+		if err := r.RecordAndroidAppBackup(store.AndroidAppBackup{Package: "a.b", Part: "data", Repo: "r", SnapshotID: id, At: 100, Bytes: 1}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := r.RecordAndroidAppBackup(store.AndroidAppBackup{Package: "a.b", Part: "apk", Repo: "r", SnapshotID: "s9", At: 100, Bytes: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.KeepAndroidAppVersions("a.b", "data", "r", []string{"s2"}); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := r.AndroidAppVersions("a.b")
+	if len(got) != 2 {
+		t.Fatalf("want the kept data version and the apk one, got %+v", got)
+	}
+}
+
+func TestLabelsReplaceTheSetAndOutliveTheApp(t *testing.T) {
+	r := androidRepo(t)
+	if err := r.SetAndroidLabels("a.b", []string{"Banking", " work ", "Banking", ""}); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.SetAndroidLabels("c.d", []string{"work"}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := r.AndroidLabels()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got["a.b"]) != 2 || got["a.b"][0] != "Banking" || got["a.b"][1] != "work" || len(got["c.d"]) != 1 {
+		t.Fatalf("got %v", got)
+	}
+	if err := r.SetAndroidLabels("a.b", nil); err != nil {
+		t.Fatal(err)
+	}
+	got, _ = r.AndroidLabels()
+	if _, ok := got["a.b"]; ok {
+		t.Fatalf("a cleared app keeps no labels: %v", got)
+	}
+}
