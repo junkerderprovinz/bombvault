@@ -404,9 +404,7 @@ private fun InfoPage(c: AppController) {
         }
     }
     NotchCard(stringResource(R.string.ui_card_components)) {
-        listOf("BombVault Engine" to "AGPL-3.0", "restic" to "BSD-2-Clause", "rclone" to "MIT", "GlimStone" to "AGPL-3.0").forEach { (name, license) ->
-            ListRow(name, trailing = { Badge(license) })
-        }
+        listOf("BombVault Engine", "restic", "rclone", "GlimStone").forEach { ListRow(it) }
     }
     NotchCard(stringResource(R.string.ui_card_help)) {
         ListRow(
