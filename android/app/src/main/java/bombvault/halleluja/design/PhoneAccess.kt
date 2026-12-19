@@ -3,6 +3,7 @@ package bombvault.halleluja.design
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.os.PowerManager
 import android.provider.Settings
@@ -10,7 +11,7 @@ import android.provider.Settings
 /** What Android has to allow before the engine can reach the phone's files and keep running. */
 object PhoneAccess {
     /** The engine runs without it, and sees only the folders every app may read. */
-    fun allFiles(): Boolean = Environment.isExternalStorageManager()
+    fun allFiles(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager()
 
     fun battery(context: Context): Boolean =
         context.getSystemService(PowerManager::class.java)?.isIgnoringBatteryOptimizations(context.packageName) ?: false

@@ -46,7 +46,25 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.lifecycleScope
+import bombvault.halleluja.design.engine.EngineApi
+import bombvault.halleluja.design.engine.LoopbackTransport
+import bombvault.halleluja.design.model.PhoneStore
+import bombvault.halleluja.design.model.PrefsValues
+import bombvault.halleluja.design.model.Volume
+import bombvault.halleluja.design.ui.Access
+import bombvault.halleluja.design.ui.AppController
+import bombvault.halleluja.design.ui.AppRoot
+import bombvault.halleluja.design.ui.Group
+import bombvault.halleluja.design.ui.Host
+import bombvault.halleluja.design.ui.HostState
+import bombvault.halleluja.design.ui.Joining
+import bombvault.halleluja.design.ui.PhoneVolume
+import bombvault.halleluja.design.ui.ShizukuLevel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.ScriptHandler
 import androidx.webkit.WebViewAssetLoader
@@ -57,19 +75,24 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import android.os.Environment
+import android.os.storage.StorageManager
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.util.Locale
 import javax.net.ssl.SSLException
 
 /**
- * The app's one screen: the launcher, and the BombVault it opens, in one
- * WebView. The launcher comes from the app's assets; a server's own interface
- * is the one its browser shows.
+ * The app's one screen. The Compose screens are the app; the WebView behind
+ * them shows a server's own interface in the remote window, and the launcher
+ * page for the few cases the Compose screens do not cover yet.
  */
-class MainActivity : ComponentActivity() {
+class MainActivity : ComponentActivity(), Host {
     private lateinit var root: FrameLayout
+    private lateinit var compose: ComposeView
+    private val hostState = MutableStateFlow(HostState())
     private lateinit var web: WebView
     private lateinit var servers: Servers
     private lateinit var loader: WebViewAssetLoader
@@ -220,6 +243,18 @@ class MainActivity : ComponentActivity() {
                 addView(web, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
             },
         )
+        compose = ComposeView(this).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            val controller = AppController(
+                this@MainActivity,
+                this@MainActivity,
+                PhoneStore(PrefsValues(getSharedPreferences("phone", MODE_PRIVATE))),
+                EngineApi(LoopbackTransport()),
+                lifecycleScope,
+            )
+            setContent { AppRoot(controller) }
+        }
+        root.addView(compose, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         cover = newCover()
         root.addView(cover, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         setContentView(root)
@@ -444,7 +479,7 @@ class MainActivity : ComponentActivity() {
         confirmLock.launch(intent)
     }
 
-    private fun setLock(on: Boolean) {
+    override fun setLock(on: Boolean) {
         when {
             !on -> {
                 lockOn = false
@@ -478,6 +513,7 @@ class MainActivity : ComponentActivity() {
 
     private fun showLauncher() {
         screen.launcher()
+        syncCompose()
         forgetHistory = true
         web.loadUrl(LAUNCHER_URL)
     }
@@ -489,6 +525,7 @@ class MainActivity : ComponentActivity() {
      */
     private fun open(server: Server) {
         screen.open(server)
+        syncCompose()
         problem = null
         lifecycleScope.launch {
             val member = server.member
@@ -791,6 +828,7 @@ class MainActivity : ComponentActivity() {
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     private fun pushState() {
+        publish()
         val state = JSONObject()
             .put("op", "state")
             .put("servers", JSONArray(servers.all().map { it.toJson() }))
@@ -828,7 +866,7 @@ class MainActivity : ComponentActivity() {
         return state
     }
 
-    private fun switchPhone(on: Boolean) {
+    override fun switchPhone(on: Boolean) {
         if (!on) {
             EngineService.stop(this)
             return
@@ -845,7 +883,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** su may wait for the person at the root manager's prompt, so it runs off the main thread. */
-    private fun switchRoot(on: Boolean) {
+    override fun switchRoot(on: Boolean) {
         lifecycleScope.launch {
             withContext(Dispatchers.IO) { Root.use(this@MainActivity, on) }
             // The engine reads its environment once, so a running one starts over.
@@ -853,6 +891,101 @@ class MainActivity : ComponentActivity() {
             pushState()
         }
     }
+
+    /** The Compose screens are in front unless a server's page is, or the launcher has a problem to tell. */
+    private fun syncCompose() {
+        compose.visibility = if (current == null && problem == null) View.VISIBLE else View.GONE
+    }
+
+    private fun publish() {
+        val phone = phoneState()
+        val root = phone.getJSONObject("root")
+        val access = Access(
+            supported = phone.getBoolean("supported"),
+            engine = Engine.state,
+            files = phone.getBoolean("files"),
+            battery = phone.getBoolean("battery"),
+            rootOn = root.getBoolean("on"),
+            rootDenied = root.getBoolean("denied"),
+            shizuku = when (ShizukuAccess.state(this)) {
+                ShizukuState.Missing -> ShizukuLevel.None
+                ShizukuState.Ready -> ShizukuLevel.On
+                else -> ShizukuLevel.Off
+            },
+            detail = phone.optString("detail"),
+        )
+        hostState.value = HostState(
+            access = access,
+            servers = servers.all(),
+            group = Group(
+                pairing.paired,
+                pairing.connected,
+                pairing.joining?.let { members -> Joining(members.map { it.name }, pairing.joiningConnected) },
+            ),
+            lockOn = lockOn,
+            lockAvailable = deviceSecure(),
+            oled = oled,
+            version = packageManager.getPackageInfo(packageName, 0).versionName ?: "",
+            deviceName = pairing.deviceName,
+        )
+        syncCompose()
+    }
+
+    override val state: StateFlow<HostState> get() = hostState
+
+    override fun useOled(on: Boolean) {
+        applyOled(on)
+        pushState()
+    }
+
+    override fun askShizuku() = ShizukuAccess.requestPermission()
+
+    override fun openFilesAccess() = openPhoneSettings(PhoneAccess.allFilesIntent(this))
+
+    override fun openBattery() = openPhoneSettings(
+        if (PhoneAccess.battery(this)) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS) else PhoneAccess.batteryIntent(this),
+    )
+
+    override fun lookAt(phrase: String): PhraseError? = pairing.join(phrase).also { pushState() }
+
+    override fun adopt() {
+        servers.dismissAddressGone()
+        pairing.adopt()
+    }
+
+    override fun cancelJoin() {
+        pairing.cancelJoin()
+        pushState()
+    }
+
+    override fun leave() {
+        leaveGroup()
+        pushState()
+    }
+
+    override fun paste(): String {
+        val clip = getSystemService(ClipboardManager::class.java).primaryClip
+        return clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString() ?: ""
+    }
+
+    override fun volumes(): List<PhoneVolume> {
+        val manager = getSystemService(StorageManager::class.java)
+        val own = Environment.getExternalStorageDirectory()
+        val found = mutableListOf(PhoneVolume(Volume("handy", own, own.usableSpace), getString(R.string.ui_stor_phone_name), false))
+        // Cards and sticks show up as the app's own folder on them, whose parent chain ends at the volume's root.
+        getExternalFilesDirs(null).drop(1).filterNotNull().forEachIndexed { i, dir ->
+            val root = File(dir.path.substringBefore("/Android/"))
+            val label = manager.getStorageVolume(dir)?.getDescription(this) ?: root.name
+            found += PhoneVolume(Volume("extern$i", root, root.usableSpace), label, true)
+        }
+        return found
+    }
+
+    override fun openWindow(server: Server) = open(server)
+
+    override suspend fun activity(server: Server): Answer = askBoth(server, ACTIVITY) { activityOverHttp(server) }
+
+    override fun link(url: String) = openElsewhere(Uri.parse(url))
 
     private fun openPhoneSettings(intent: Intent) {
         handedOff = true
