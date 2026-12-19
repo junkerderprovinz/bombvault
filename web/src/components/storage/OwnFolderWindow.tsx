@@ -17,6 +17,7 @@ import { placementErrorText } from "../../lib/placementCodes";
 import { DOMAIN_LABEL, keepCounts } from "../../lib/storageLocations";
 import { useToast } from "../../lib/toast";
 import { defaultSignIn, signInOption, useCloudCredSets } from "../../lib/useCloudCredSets";
+import { useAndroid } from "../../lib/usePlatform";
 import { storageLocationsChanged, useStorageLocations } from "../../lib/useStorageLocations";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { ToggleRow } from "../../pages/settings/shared";
@@ -133,6 +134,7 @@ export function OwnFolderWindow({
 }) {
   const { t, lang } = useT();
   const { push } = useToast();
+  const android = useAndroid();
   const uid = useId();
   const { locations, loaded } = useStorageLocations();
   const sets = useCloudCredSets();
@@ -375,7 +377,7 @@ export function OwnFolderWindow({
                     id={`${uid}-address`}
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    placeholder="s3:host/bucket/folder"
+                    placeholder={android ? "BombVault/Backups" : "s3:host/bucket/folder"}
                     spellCheck={false}
                     dir="ltr"
                     className={`w-72 max-w-full font-mono text-start ${FIELD}`}

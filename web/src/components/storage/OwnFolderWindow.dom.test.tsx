@@ -51,6 +51,12 @@ vi.mock("../../lib/api", async (importOriginal) => ({
   moveOwnFolders: vi.fn(),
 }));
 
+const platform = vi.hoisted(() => ({ android: false }));
+vi.mock("../../lib/usePlatform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../lib/usePlatform")>()),
+  useAndroid: () => platform.android,
+}));
+
 vi.mock("./SectionPathWindow", () => ({
   SectionPathWindow: ({ domain }: { domain: string }) => <div data-testid="path-window">{domain}</div>,
 }));
@@ -89,6 +95,7 @@ async function settle() {
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   closed = 0;
+  platform.android = false;
   vi.mocked(api.listStorageLocations).mockResolvedValue({ ok: true, locations: [LOCAL, HETZNER] });
   previewOwnFolders.mockResolvedValue({ ok: true, steps: [STEP] });
   moveOwnFolders.mockResolvedValue({ ok: true, steps: [STEP] });
@@ -311,5 +318,24 @@ describe("a move into a place that keeps less", () => {
 
     expect(moveOwnFolders).toHaveBeenCalledWith(REQUEST);
     localStorage.removeItem("bombvault.askKeepLess");
+  });
+});
+
+describe("the address of another place", () => {
+  async function addressField() {
+    await open(["containers"]);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("radio", { name: "Another place" }));
+    });
+    return screen.getByRole("textbox") as HTMLInputElement;
+  }
+
+  it("shows a remote address as the example where remote repositories are the usual choice", async () => {
+    expect((await addressField()).placeholder).toBe("s3:host/bucket/folder");
+  });
+
+  it("shows a folder of the phone's storage as the example on a phone", async () => {
+    platform.android = true;
+    expect((await addressField()).placeholder).toBe("BombVault/Backups");
   });
 });
