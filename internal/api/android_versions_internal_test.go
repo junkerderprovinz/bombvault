@@ -15,6 +15,7 @@ type keepEngine struct {
 	policy restic.RetentionPolicy
 	tags   []string
 	snaps  []restic.Snapshot
+	after  []restic.Snapshot
 	tagged [][]string
 }
 
@@ -29,6 +30,9 @@ func (e *keepEngine) Snapshots(context.Context, string, restic.Mode) ([]restic.S
 
 func (e *keepEngine) Tag(_ context.Context, _ string, ids, add, remove []string, _ restic.Mode) error {
 	e.tagged = append(e.tagged, slices.Concat(ids, []string{"+"}, add, []string{"-"}, remove))
+	if e.after != nil {
+		e.snaps = e.after
+	}
 	return nil
 }
 
@@ -74,5 +78,17 @@ func TestProtectingASnapshotTagsItAndFindsItUnderItsNewId(t *testing.T) {
 	}
 	if len(eng.tagged) != 1 || !slices.Contains(eng.tagged[0], restic.ProtectedTag) {
 		t.Fatalf("tagged %v", eng.tagged)
+	}
+}
+
+func TestUnprotectingASnapshotFindsItAfterItsSecondTagChange(t *testing.T) {
+	eng := &keepEngine{
+		snaps: []restic.Snapshot{{ID: "mid1", Original: "old1", Tags: []string{restic.ProtectedTag}}},
+		after: []restic.Snapshot{{ID: "new2", Original: "old1"}},
+	}
+	r := &resticAppRepo{engine: eng, repo: "/r"}
+	id, err := r.SetProtected(context.Background(), "mid1", false)
+	if err != nil || id != "new2" {
+		t.Fatalf("got %q %v", id, err)
 	}
 }

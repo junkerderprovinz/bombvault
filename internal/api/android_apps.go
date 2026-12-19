@@ -156,8 +156,19 @@ func (r *resticAppRepo) Latest(ctx context.Context, tags []string) (string, erro
 }
 
 // SetProtected adds or removes the protected tag. restic writes a tagged
-// snapshot anew, so the id it has afterwards is found by the one it came from.
+// snapshot anew and keeps the id of the very first one in original, so the
+// snapshot is found afterwards by that first id.
 func (r *resticAppRepo) SetProtected(ctx context.Context, snapshot string, on bool) (string, error) {
+	snaps, err := r.engine.Snapshots(ctx, r.repo, r.mode)
+	if err != nil {
+		return "", err
+	}
+	first := snapshot
+	for _, sn := range snaps {
+		if sameSnapshot(sn.ID, snapshot) {
+			first = restic.Identity(sn)
+		}
+	}
 	var add, remove []string
 	if on {
 		add = []string{restic.ProtectedTag}
@@ -167,12 +178,11 @@ func (r *resticAppRepo) SetProtected(ctx context.Context, snapshot string, on bo
 	if err := r.engine.Tag(ctx, r.repo, []string{snapshot}, add, remove, r.mode); err != nil {
 		return "", err
 	}
-	snaps, err := r.engine.Snapshots(ctx, r.repo, r.mode)
-	if err != nil {
+	if snaps, err = r.engine.Snapshots(ctx, r.repo, r.mode); err != nil {
 		return "", err
 	}
 	for _, sn := range snaps {
-		if sameSnapshot(sn.Original, snapshot) && slices.Contains(sn.Tags, restic.ProtectedTag) == on {
+		if sameSnapshot(sn.Original, first) && slices.Contains(sn.Tags, restic.ProtectedTag) == on {
 			return sn.ID, nil
 		}
 	}
