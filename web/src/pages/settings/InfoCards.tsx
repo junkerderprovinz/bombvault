@@ -6,7 +6,6 @@ import {
   checkButton,
   componentRows,
   designRow,
-  licenseLink,
   numberLink,
   updateAction,
   updateLine,
@@ -32,18 +31,6 @@ export function VersionNumber({ row, unreleased }: { row: ComponentRow; unreleas
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className="glim-num glim-version-number">
       {shown}
-    </a>
-  );
-}
-
-/** The licence's short name, opening its text where the row names one. */
-function LicenseName({ row }: { row: ComponentRow }) {
-  const license = licenseLink(row);
-  if (!license) return null;
-  if (!license.href) return <span className="glim-version-license">{license.shown}</span>;
-  return (
-    <a href={license.href} target="_blank" rel="noopener noreferrer" className="glim-version-license">
-      {license.shown}
     </a>
   );
 }
@@ -189,10 +176,9 @@ export function InfoComponentsCard({
                   {row.status}
                 </span>
               )}
-              {(row.version || row.license) && (
+              {row.version && (
                 <span className="glim-version-tail">
-                  <LicenseName row={row} />
-                  {row.version && <VersionNumber row={row} unreleased={text.unreleased} />}
+                  <VersionNumber row={row} unreleased={text.unreleased} />
                 </span>
               )}
             </span>
