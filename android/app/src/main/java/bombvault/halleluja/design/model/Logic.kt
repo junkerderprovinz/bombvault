@@ -7,10 +7,10 @@ import java.util.Locale
 /** What the card at the top of Sichern shows. */
 enum class Hero { NoStorage, NoAccess, Running, Failed, Empty, Done }
 
-fun heroOf(storageChosen: Boolean, accessAllowed: Boolean, run: Run, lastBackup: Long, lastFailed: Boolean): Hero = when {
+fun heroOf(storageChosen: Boolean, accessAllowed: Boolean, run: Run, lastBackup: Long, lastFailed: Boolean, filesRunning: Boolean = false): Hero = when {
     !storageChosen -> Hero.NoStorage
     !accessAllowed -> Hero.NoAccess
-    run.running && run.kind == "backup" -> Hero.Running
+    (run.running && run.kind == "backup") || filesRunning -> Hero.Running
     lastFailed -> Hero.Failed
     lastBackup == 0L -> Hero.Empty
     else -> Hero.Done
@@ -69,7 +69,7 @@ fun backupRuns(byApp: Map<String, List<AppVersion>>): List<BackupRun> {
 /** The folder at [path] below the shared storage at [root], as restic is given it. */
 fun repoPath(root: String, path: List<String>): String = (listOf(root.trimEnd('/')) + path).joinToString("/")
 
-fun keyGroups(key: String): List<String> = key.chunked(4)
+fun keyGroups(key: String): List<String> = key.chunked(8)
 
 fun sizeText(bytes: Long, locale: Locale): String {
     if (bytes < 1024) return "$bytes B"

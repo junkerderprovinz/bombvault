@@ -23,6 +23,7 @@ data class Run(
     val current: String = "",
     val errors: List<String> = emptyList(),
     val installs: Int = 0,
+    val cancelled: Boolean = false,
 )
 
 data class AndroidStatus(val root: Boolean, val shizuku: Boolean, val storageAccess: Boolean, val storage: String, val run: Run)
@@ -40,6 +41,8 @@ data class AppEntry(
 
 data class AppVersion(val id: Long, val packageName: String, val part: String, val at: Long, val bytes: Long, val protected: Boolean)
 
+
+data class FileSet(val id: String, val name: String, val path: String, val lastBackup: Long)
 
 data class Repo(val id: String, val name: String, val repo: String)
 
@@ -93,6 +96,9 @@ class EngineApi(private val transport: Transport) {
             )
         }
 
+    /** Stops the app run that goes now, after the app it is on. */
+    suspend fun cancel(): Boolean = post("/api/android/cancel", JSONObject()).optBoolean("cancelled")
+
     suspend fun restoreVersion(id: Long) {
         post("/api/android/versions/$id/restore", JSONObject())
     }
@@ -117,7 +123,38 @@ class EngineApi(private val transport: Transport) {
         return Repo(o.getString("id"), o.optString("name", name), o.optString("repo", repo))
     }
 
-    /** Stores an SMB or WebDAV remote and returns the location restic reaches it at. */
+    suspend fun fileSets(): List<FileSet> = list(get("/api/files").optJSONArray("fileSets")) {
+        FileSet(it.getString("id"), it.optString("name"), it.optString("path"), it.optLong("lastBackup"))
+    }
+
+    suspend fun createFileSet(name: String, path: String, excludes: List<String>, repo: String): FileSet {
+        val body = JSONObject().put("name", name).put("path", path).put("excludes", JSONArray(excludes)).put("repo", repo)
+        return FileSet(post("/api/files/sets", body).getString("id"), name, path, 0)
+    }
+
+    suspend fun deleteFileSet(id: String) {
+        send("DELETE", "/api/files/sets/$id", null)
+    }
+
+    suspend fun backupFileSets(ids: List<String>) {
+        post("/api/files/backup-all", JSONObject().put("ids", JSONArray(ids)))
+    }
+
+    /** The names of the file sets whose backup runs now. */
+    suspend fun filesRunning(): List<String> = list(get("/api/runs?limit=20").optJSONArray("runs")) { r ->
+        r.optString("target").takeIf { r.optString("domain") == "files" && r.optString("status") == "running" }
+    }.filterNotNull()
+
+    /** Stops the backup of the file set [name], which the engine keys as files:name. */
+    suspend fun cancelFileSet(name: String) {
+        post("/api/backup/cancel", JSONObject().put("key", "files:$name"))
+    }
+
+    suspend fun restoreFileSet(id: String) {
+        post("/api/files/sets/$id/restore", JSONObject().put("confirm", true))
+    }
+
+    /** Stores an SMB, WebDAV, SFTP or S3 remote and returns the location restic reaches it at. */
     suspend fun addRemote(name: String, type: String, fields: Map<String, String>, password: String): String {
         val body = JSONObject().put("name", name).put("type", type).put("password", password)
         for ((k, v) in fields) body.put(k, v)
@@ -162,6 +199,7 @@ class EngineApi(private val transport: Transport) {
         current = o.optString("current"),
         errors = strings(o.optJSONArray("errors")),
         installs = o.optInt("installs"),
+        cancelled = o.optBoolean("cancelled"),
     )
 
     private suspend fun get(path: String) = send("GET", path, null)

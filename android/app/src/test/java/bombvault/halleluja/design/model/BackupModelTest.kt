@@ -112,4 +112,38 @@ class BackupModelTest {
         assertEquals(Hero.Running, m.state.value.hero)
         assertEquals(50, m.state.value.run.percent())
     }
+
+    @Test
+    fun permissionsGoAlongWhenThePhoneGroupIsOn() = runBlocking {
+        val (m, engine) = model()
+        m.refresh()
+        m.backupAll(apps = true, perms = true)
+        val parts = engine.posts.single().second.getJSONArray("parts")
+        assertEquals(listOf("apk", "data", "devdata", "perms"), (0 until parts.length()).map { parts.getString(it) })
+    }
+
+    @Test
+    fun permissionsAloneLeaveTheAppsOut() = runBlocking {
+        val (m, engine) = model()
+        m.refresh()
+        m.backupAll(apps = false, perms = true)
+        val parts = engine.posts.single().second.getJSONArray("parts")
+        assertEquals(listOf("perms"), (0 until parts.length()).map { parts.getString(it) })
+    }
+
+    @Test
+    fun aCancelWhileAppsRunReachesTheEngine() = runBlocking {
+        val (m, engine) = model(Engine().apply { running = true })
+        m.refresh()
+        m.cancel()
+        assertTrue(engine.posts.any { it.first == "/api/android/cancel" })
+    }
+
+    @Test
+    fun aCancelWithNothingRunningAsksNothing() = runBlocking {
+        val (m, engine) = model()
+        m.refresh()
+        m.cancel()
+        assertTrue(engine.posts.isEmpty())
+    }
 }
