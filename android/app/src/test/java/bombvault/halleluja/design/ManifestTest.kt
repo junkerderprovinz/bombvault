@@ -14,6 +14,7 @@ class ManifestTest {
         "newWakeLock(" to "android.permission.WAKE_LOCK",
         "startForeground(" to "android.permission.FOREGROUND_SERVICE",
         "registerDefaultNetworkCallback(" to "android.permission.ACCESS_NETWORK_STATE",
+        "canRequestPackageInstalls(" to "android.permission.REQUEST_INSTALL_PACKAGES",
     )
 
     @Test

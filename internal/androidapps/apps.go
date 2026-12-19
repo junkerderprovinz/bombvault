@@ -72,6 +72,10 @@ func ParseParts(names []string) ([]Part, error) {
 // ListPath is where the Android app leaves the app list below the data folder.
 func ListPath(dataDir string) string { return filepath.Join(dataDir, "android", "apps.json") }
 
+// InstallDir is where a restore without root leaves the APKs for the Android
+// app to install.
+func InstallDir(dataDir string) string { return filepath.Join(dataDir, "android", "install") }
+
 // IconDir is the folder the icons named in the list lie in.
 func IconDir(dataDir string) string { return filepath.Join(dataDir, "android", "icons") }
 

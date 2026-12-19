@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeRule, filterApps, orderedParts, toggled } from "./androidApps";
+import { describeRule, filterApps, orderedParts, toggled, usableParts } from "./androidApps";
 import { countText, en, type TranslationKey } from "./i18n";
 import type { AndroidApp, AppPart, AppSelector } from "./api";
 
@@ -95,5 +95,16 @@ describe("describeRule with conditions", () => {
 
   it("leaves the sentence alone when no condition is set", () => {
     expect(describeRule({ user: true }, ["apk"], t, "en", {})).toBe("user apps: App");
+  });
+});
+
+describe("usableParts", () => {
+  it("keeps every part for a rooted phone", () => {
+    expect(usableParts(["apk", "data"], true)).toEqual(["apk", "data"]);
+  });
+
+  it("keeps only the app part without root", () => {
+    expect(usableParts(["apk", "data", "media"], false)).toEqual(["apk"]);
+    expect(usableParts(["data"], false)).toEqual([]);
   });
 });

@@ -69,7 +69,7 @@ export function VersionList({ pkg, root, running, onStarted }: Props) {
               verb="overwrite"
               question={t("android.versions.restoreAsk")}
               glyph={<IconRestore />}
-              disabled={!root || running}
+              disabled={running || (!root && v.part !== "apk")}
               onConfirm={() => void restore(v)}
             />
           </div>

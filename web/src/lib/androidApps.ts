@@ -53,6 +53,11 @@ export function toggled<T>(list: readonly T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
 
+/** usableParts keeps the parts a phone can back up: without root only the app itself. */
+export function usableParts(parts: readonly AppPart[], root: boolean): AppPart[] {
+  return root ? [...parts] : parts.filter((p) => p === "apk");
+}
+
 /** orderedParts puts parts in the order a restore needs them. */
 export function orderedParts(parts: readonly AppPart[]): AppPart[] {
   return APP_PARTS.filter((p) => parts.includes(p));

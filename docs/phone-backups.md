@@ -10,7 +10,7 @@ Storage locations that work on a phone are a folder on the phone, a rest-server,
 
 ## Apps {#apps}
 
-App backups need root. Without it the Apps page says so and backs up nothing.
+The apps themselves, their APK files with every split, are backed up without root. Their data, and later their permissions and the Wi-Fi networks, need root. The Apps page greys out the parts that need root on a phone without it.
 
 Root works with Magisk and its forks, KernelSU, KernelSU-Next, SukiSU-Ultra, APatch and SuperSU. The root switch in the app is always there. KernelSU, APatch and their forks show su only to apps you added, so open your root manager first, allow BombVault there and turn the switch on again. Magisk and SuperSU ask when the switch is turned on. With root, the engine runs in the init mount namespace and reads the app folders on shared storage straight from /data/media, because Android hides other apps' Android/data and Android/obb behind the storage layer.
 
@@ -25,6 +25,10 @@ Each app has up to five parts, and each part is a backup of its own:
 | Media and OBB | `Android/media/<package>` and `Android/obb/<package>` |
 
 A backup stops the app first, so nothing writes while its files are read. A restore installs the APKs, stops the app, writes the data back, gives it to the app's user again and resets its security labels. Apps that keep keys in the Android keystore are restored like every other app, so such an app may ask you to sign in again.
+
+### Apps without root {#no-root}
+
+The Android app lists each app's APK files, which every app may read, and the engine backs them up like any other files. An APK backup does not stop the app. To restore one, the engine puts the APKs in a folder of the Android app, and the app hands them to the system installer. Android shows its own confirmation for each app, and the first time it asks you to allow BombVault to install apps. The Apps page shows how many apps wait for that confirmation, and the installer only runs while BombVault is open.
 
 ## Templates {#templates}
 

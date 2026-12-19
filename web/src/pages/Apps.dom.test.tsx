@@ -148,11 +148,24 @@ describe("backing up a selection", () => {
 });
 
 describe("what the phone still has to allow", () => {
-  it("says root is missing in one sentence and keeps the buttons off", async () => {
+  it("says what needs root and backs up only the app itself without it", async () => {
     vi.mocked(api.getAndroidStatus).mockResolvedValue(status({ root: false }));
+    vi.mocked(api.runAndroidApps).mockResolvedValue({ ok: true });
     mount();
     expect(await screen.findByText(en["android.needRoot"])).toBeTruthy();
     fireEvent.click(await screen.findByRole("checkbox", { name: "Notes" }));
+    for (const part of ["data", "devdata", "extdata", "media"] as const) {
+      expect((screen.getByRole("button", { name: en[`android.part.${part}`] }) as HTMLButtonElement).disabled).toBe(true);
+    }
+    fireEvent.click(screen.getByRole("button", { name: en["android.apps.backUp"] }));
+    await waitFor(() => expect(api.runAndroidApps).toHaveBeenCalledWith("backup", ["org.example.notes"], ["apk"]));
+  });
+
+  it("keeps the buttons off when nothing but root-only parts is left", async () => {
+    vi.mocked(api.getAndroidStatus).mockResolvedValue(status({ root: false }));
+    mount();
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Notes" }));
+    fireEvent.click(screen.getByRole("button", { name: en["android.part.apk"] }));
     expect((screen.getByRole("button", { name: en["android.apps.backUp"] }) as HTMLButtonElement).disabled).toBe(true);
   });
 

@@ -45,6 +45,12 @@ describe("VersionList", () => {
     expect(toggles.map((x) => x.getAttribute("aria-checked"))).toEqual(["false", "true"]);
   });
 
+  it("restores only the app part of a version without root", async () => {
+    mount(false);
+    const restores = (await screen.findAllByRole("button", { name: en["android.versions.restore"] })) as HTMLButtonElement[];
+    expect(restores.map((b) => b.disabled)).toEqual([true, false]);
+  });
+
   it("saves a note when the field is left", async () => {
     mount();
     const [first] = await screen.findAllByLabelText(en["android.versions.note"]);

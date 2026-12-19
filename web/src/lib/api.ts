@@ -9769,6 +9769,8 @@ export interface AndroidRun {
   fresh: number;
   errors: string[];
   endedAt?: number;
+  /** Apps whose APKs wait for the Android installer, which asks the person. */
+  installs?: number;
 }
 
 export interface AndroidStatus extends OkEnvelope {

@@ -7,7 +7,7 @@ import { ConfirmButton } from "../../components/ConfirmButton";
 import { PageAction, PageActions } from "../../components/PageActions";
 import { IconBackupNow, IconPencil, IconRestore } from "../../components/navGlyphs";
 import { getAndroidApps, runAndroidApps, setAndroidLabels, type AndroidApp, type AppPart } from "../../lib/api";
-import { APP_FILTERS, DEFAULT_PARTS, FILTER_KEY, filterApps, orderedParts, toggled, type AppFilter } from "../../lib/androidApps";
+import { APP_FILTERS, DEFAULT_PARTS, FILTER_KEY, filterApps, orderedParts, toggled, usableParts, type AppFilter } from "../../lib/androidApps";
 import { humanBytes } from "../../lib/forecast";
 import { useT } from "../../lib/i18n";
 import { relativeTime } from "../../lib/reltime";
@@ -58,12 +58,13 @@ export function AppList({ root, running, onStarted }: Props) {
   }
 
   async function start(kind: "backup" | "restore") {
-    const r = await runAndroidApps(kind, picked, orderedParts(parts)).catch(() => null);
+    const r = await runAndroidApps(kind, picked, orderedParts(chosen)).catch(() => null);
     if (!r?.ok) push(r?.error ?? t("settings.error"), "fail");
     onStarted();
   }
 
-  const canRun = root && !running && picked.length > 0 && parts.length > 0;
+  const chosen = usableParts(parts, root);
+  const canRun = !running && picked.length > 0 && chosen.length > 0;
   const count = t("android.apps.selected").replace("{n}", String(picked.length));
 
   return (
@@ -123,7 +124,7 @@ export function AppList({ root, running, onStarted }: Props) {
         )}
       </Card>
       <PageActions>
-        <PartPicker value={parts} onChange={setParts} disabled={running} />
+        <PartPicker value={chosen} onChange={setParts} disabled={running} root={root} />
         <span className="text-sm text-stone-textMuted">{count}</span>
         <PageAction label={t("android.apps.backUp")} glyph={<IconBackupNow />} primary disabled={!canRun} onClick={() => void start("backup")} />
         <ConfirmButton

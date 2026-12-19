@@ -13,6 +13,8 @@ import android.net.Uri
 import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
@@ -328,6 +330,17 @@ class MainActivity : ComponentActivity() {
         serverPage = null
     }
 
+    private val main = Handler(Looper.getMainLooper())
+
+    // The installer shows its confirmation over the app, so the request that a
+    // restore leaves is picked up only while the app is in front.
+    private val installs: Runnable = object : Runnable {
+        override fun run() {
+            Thread { ApkInstaller.installPending(applicationContext) }.start()
+            main.postDelayed(this, INSTALL_POLL_MS)
+        }
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         web.saveState(outState)
@@ -363,10 +376,13 @@ class MainActivity : ComponentActivity() {
         // and the palette changed with the wallpaper.
         pushState()
         tellDevice()
+        ApkInstaller.resetPrompt()
+        main.post(installs)
     }
 
     override fun onPause() {
         super.onPause()
+        main.removeCallbacks(installs)
         CookieManager.getInstance().flush()
     }
 
@@ -1058,6 +1074,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val INSTALL_POLL_MS = 3000L
         // Shared by every instance so that recreating the activity in front does not lock again.
         private val lock = AppLock()
 

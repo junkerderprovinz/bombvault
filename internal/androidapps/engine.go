@@ -2,6 +2,7 @@ package androidapps
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -9,6 +10,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -48,6 +50,12 @@ type Engine struct {
 	Scratch string
 	// Exists reports whether a path is there. Nil asks the file system.
 	Exists func(string) bool
+	// InstallDir, when set, is where a restore leaves the APKs of an app for
+	// the Android app to install. A phone without root has no other way to
+	// install them, and only the app part can be restored there.
+	InstallDir string
+	// Handed is called once for each app whose APKs were left in InstallDir.
+	Handed func()
 }
 
 // PartResult is the outcome for one part of an app.
@@ -92,8 +100,10 @@ func (e *Engine) exists(p string) bool {
 // then backs up each part as a snapshot of its own.
 func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, error) {
 	rep := Report{Package: app.Package}
-	if _, err := e.Runner.Run(ctx, sysBin+"am", "force-stop", app.Package); err != nil {
-		return rep, fmt.Errorf("%s: stopping the app: %w", app.Package, err)
+	if needsStop(parts) {
+		if _, err := e.Runner.Run(ctx, sysBin+"am", "force-stop", app.Package); err != nil {
+			return rep, fmt.Errorf("%s: stopping the app: %w", app.Package, err)
+		}
 	}
 	for _, part := range parts {
 		var paths []string
@@ -115,6 +125,12 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 	return rep, nil
 }
 
+// needsStop is whether parts include files an app writes while it runs. The
+// APK files do not change under a running app.
+func needsStop(parts []Part) bool {
+	return slices.ContainsFunc(parts, func(p Part) bool { return p != PartAPK })
+}
+
 // cacheExcludes leaves out what an app rebuilds by itself. The lib link in a
 // data folder points at the native libraries the install made.
 func cacheExcludes(paths []string, part Part) []string {
@@ -132,6 +148,9 @@ func cacheExcludes(paths []string, part Part) []string {
 // writes the data into place and gives it to the app's user again. It
 // refuses before touching anything when a part has no backup.
 func (e *Engine) RestoreApp(ctx context.Context, app App, parts []Part) error {
+	if err := e.checkParts(app, parts); err != nil {
+		return err
+	}
 	snaps := map[Part]string{}
 	for _, part := range parts {
 		id, err := e.Repo.Latest(ctx, Tags(app.Package, part))
@@ -154,6 +173,12 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 		if _, ok := snaps[part]; ok {
 			parts = append(parts, part)
 		}
+	}
+	if err := e.checkParts(app, parts); err != nil {
+		return err
+	}
+	if e.InstallDir != "" {
+		return e.handOff(ctx, app, snaps[PartAPK])
 	}
 	for _, part := range parts {
 		if part == PartAPK {
@@ -190,6 +215,74 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 				return fmt.Errorf("%s: resetting the security labels of %s: %w", app.Package, part, err)
 			}
 		}
+	}
+	return nil
+}
+
+// checkParts refuses parts a restore without root cannot put back.
+func (e *Engine) checkParts(app App, parts []Part) error {
+	if e.InstallDir != "" && needsStop(parts) {
+		return fmt.Errorf("%s: restoring data needs root, only the app itself can be restored without it", app.Package)
+	}
+	return nil
+}
+
+// handOff restores the APKs of a snapshot into a folder of the Android app,
+// which installs them through the system installer. The request file comes
+// last, so the app never reads a half written folder.
+func (e *Engine) handOff(ctx context.Context, app App, snapshot string) error {
+	if app.Package == "" || filepath.Base(app.Package) != app.Package || app.Package == ".." {
+		return fmt.Errorf("%q is no package name", app.Package)
+	}
+	tmp, err := os.MkdirTemp(e.Scratch, "apk-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp) //nolint:errcheck // scratch space
+	if err := e.Repo.Restore(ctx, snapshot, tmp); err != nil {
+		return fmt.Errorf("%s: restoring the APKs: %w", app.Package, err)
+	}
+	var apks []string
+	err = filepath.WalkDir(tmp, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".apk") {
+			apks = append(apks, p)
+		}
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	if len(apks) == 0 {
+		return fmt.Errorf("%s: the APK backup holds no APK", app.Package)
+	}
+	dir := filepath.Join(e.InstallDir, app.Package)
+	if err := os.RemoveAll(dir); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	names := make([]string, 0, len(apks))
+	for _, apk := range apks {
+		name := filepath.Base(apk)
+		if err := os.Rename(apk, filepath.Join(dir, name)); err != nil {
+			return err
+		}
+		names = append(names, name)
+	}
+	body, err := json.Marshal(map[string]any{"package": app.Package, "label": app.Label, "files": names})
+	if err != nil {
+		return err
+	}
+	pending := filepath.Join(dir, "request.json.new")
+	if err := os.WriteFile(pending, body, 0o600); err != nil {
+		return err
+	}
+	if err := os.Rename(pending, filepath.Join(dir, "request.json")); err != nil {
+		return err
+	}
+	if e.Handed != nil {
+		e.Handed()
 	}
 	return nil
 }
@@ -279,5 +372,6 @@ func (e *Engine) uid(ctx context.Context, app App) int {
 	return app.UID
 }
 
-// ErrNoRoot is what the engine reports when it runs without root.
-var ErrNoRoot = errors.New("app backups need root")
+// ErrNoRoot is what the engine reports when a run asks for more than the app
+// itself on a phone without root.
+var ErrNoRoot = errors.New("data, permissions and Wi-Fi need root, without it only the app itself is backed up")

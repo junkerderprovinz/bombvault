@@ -62,7 +62,10 @@ func (r phoneRepo) Backup(_ context.Context, paths, tags, _ []string) (androidap
 func (r phoneRepo) Latest(context.Context, []string) (string, error) { return "", nil }
 func (r phoneRepo) Restore(_ context.Context, snapshot, target string) error {
 	r.log.add("restore " + snapshot + " " + target)
-	return nil
+	if target == "/" {
+		return nil
+	}
+	return os.WriteFile(filepath.Join(target, "base.apk"), []byte("apk"), 0o600)
 }
 
 func (r phoneRepo) SetProtected(_ context.Context, snapshot string, on bool) (string, error) {
@@ -181,14 +184,87 @@ func TestABackupStopsTheAppFirstAndRecordsWhatItWrote(t *testing.T) {
 	}
 }
 
-func TestWithoutRootNoAppIsBackedUp(t *testing.T) {
+func TestWithoutRootTheAppItselfIsBackedUpAndLeftRunning(t *testing.T) {
 	p := newPhone(t, false)
 	m := p.call(t, http.MethodPost, "/api/android/apps/backup", `{"packages":["org.example.notes"],"parts":["apk"]}`)
-	if m["ok"] != false || len(p.log.snapshot()) != 0 {
-		t.Fatalf("answer %v, commands %v", m, p.log.snapshot())
+	if m["ok"] != true {
+		t.Fatalf("answer %v", m)
+	}
+	p.finish(t)
+	lines := p.log.snapshot()
+	if len(lines) != 1 || !strings.HasPrefix(lines[0], "backup /data/app/n/base.apk ") {
+		t.Fatalf("commands %v", lines)
 	}
 	if st := p.call(t, http.MethodGet, "/api/android/status", ""); st["root"] != false {
 		t.Fatalf("status = %v", st)
+	}
+}
+
+func TestWithoutRootDataIsRefusedBeforeAnythingRuns(t *testing.T) {
+	p := newPhone(t, false)
+	for _, kind := range []string{"backup", "restore"} {
+		m := p.call(t, http.MethodPost, "/api/android/apps/"+kind, `{"packages":["org.example.notes"],"parts":["apk","data"]}`)
+		if m["ok"] != false || !strings.Contains(m["error"].(string), "root") || len(p.log.snapshot()) != 0 {
+			t.Fatalf("%s: answer %v, commands %v", kind, m, p.log.snapshot())
+		}
+	}
+}
+
+func TestWithoutRootATemplateRunBacksUpOnlyItsAppPart(t *testing.T) {
+	p := newPhone(t, false)
+	m := p.call(t, http.MethodPost, "/api/android/templates", `{"name":"Both","select":{"user":true},"parts":["apk","data"]}`)
+	id := m["template"].(map[string]any)["id"].(string)
+	if run := p.call(t, http.MethodPost, "/api/android/templates/"+id+"/run", ""); run["ok"] != true {
+		t.Fatalf("run: %v", run)
+	}
+	p.finish(t)
+	lines := p.log.snapshot()
+	if len(lines) != 1 || strings.Contains(lines[0], ":data") {
+		t.Fatalf("commands %v", lines)
+	}
+}
+
+func TestWithoutRootATemplateOfDataOnlyHasNothingToRun(t *testing.T) {
+	p := newPhone(t, false)
+	m := p.call(t, http.MethodPost, "/api/android/templates", `{"name":"Data","select":{"user":true},"parts":["data"]}`)
+	id := m["template"].(map[string]any)["id"].(string)
+	if run := p.call(t, http.MethodPost, "/api/android/templates/"+id+"/run", ""); run["ok"] != false {
+		t.Fatalf("run: %v", run)
+	}
+}
+
+func TestWithoutRootAScheduledTemplateStillRuns(t *testing.T) {
+	p := newPhone(t, false)
+	p.scheduled(t, `{}`)
+	p.svc.AndroidScheduleTick(time.Now())
+	p.finish(t)
+	if !p.backedUp() {
+		t.Fatalf("nothing ran: %v", p.log.snapshot())
+	}
+}
+
+func TestWithoutRootARestoreLeavesTheApksForTheAppAndCountsThem(t *testing.T) {
+	p := newPhone(t, false)
+	p.call(t, http.MethodPost, "/api/android/apps/backup", `{"packages":["org.example.notes"],"parts":["apk"]}`)
+	p.finish(t)
+	versions := p.call(t, http.MethodGet, "/api/android/apps/org.example.notes/versions", "")["versions"].([]any)
+	id := int(versions[0].(map[string]any)["id"].(float64))
+	if m := p.call(t, http.MethodPost, fmt.Sprintf("/api/android/versions/%d/restore", id), ""); m["ok"] != true {
+		t.Fatalf("restore: %v", m)
+	}
+	var run map[string]any
+	for i := 0; i < 200; i++ {
+		run = p.call(t, http.MethodGet, "/api/android/status", "")["run"].(map[string]any)
+		if run["running"] == false && run["kind"] == "restore" {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if run["installs"].(float64) != 1 || len(run["errors"].([]any)) != 0 {
+		t.Fatalf("run = %v", run)
+	}
+	if _, err := os.Stat(filepath.Join(p.dir, "android", "install", "org.example.notes", "request.json")); err != nil {
+		t.Fatal(err)
 	}
 }
 

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { I18nProvider } from "../../lib/i18n";
+import { en, I18nProvider } from "../../lib/i18n";
 
 vi.mock("../../lib/api", () => ({
   getAndroidTemplates: () =>
@@ -16,6 +16,16 @@ const { Templates } = await import("./Templates");
 
 describe("Templates", () => {
   afterEach(cleanup);
+
+  it("says that only the app itself runs without root and still lets it run", async () => {
+    render(
+      <I18nProvider>
+        <Templates root={false} running={false} onStarted={() => {}} />
+      </I18nProvider>,
+    );
+    expect(await screen.findByText(en["android.templates.needsRoot"])).toBeTruthy();
+    expect((screen.getByRole("button", { name: en["android.templates.run"] }) as HTMLButtonElement).disabled).toBe(false);
+  });
 
   it("shows the rule of a template as a sentence", async () => {
     render(

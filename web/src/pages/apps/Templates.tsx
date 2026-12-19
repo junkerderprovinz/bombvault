@@ -75,12 +75,13 @@ export function Templates({ root, running, onStarted }: Props) {
           <div className="flex flex-col gap-3">
             {tpl.builtin && READY_TEMPLATE_KEY[tpl.id] && <p className="text-sm text-stone-text">{t(READY_TEMPLATE_KEY[tpl.id].hint)}</p>}
             <p className="text-sm text-stone-textMuted">{describeRule(tpl.select, tpl.parts, t, lang, tpl.conditions)}</p>
+            {!root && tpl.parts.some((p) => p !== "apk") && <p className="text-sm text-stone-textMuted">{t("android.templates.needsRoot")}</p>}
             <p className="text-sm text-stone-textMuted">
               {t("android.templates.matches").replace("{n}", String(tpl.matches ?? 0))}
               {(tpl.new ?? 0) > 0 && `, ${t("android.templates.newApps").replace("{n}", String(tpl.new))}`}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button label={t("android.templates.run")} labelKey="android.templates.run" glyph={<IconBackupNow />} disabled={!root || running || (tpl.matches ?? 0) === 0} onClick={() => void run(tpl.id)} />
+              <Button label={t("android.templates.run")} labelKey="android.templates.run" glyph={<IconBackupNow />} disabled={running || (!root && !tpl.parts.includes("apk")) || (tpl.matches ?? 0) === 0} onClick={() => void run(tpl.id)} />
               <Button
                 label={t("android.templates.copy")}
                 labelKey="android.templates.copy"

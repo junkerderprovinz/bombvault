@@ -47,6 +47,8 @@ type androidJob struct {
 	Fresh    int      `json:"fresh"`
 	Errors   []string `json:"errors"`
 	EndedAt  int64    `json:"endedAt,omitempty"`
+	// Installs counts the apps whose APKs wait for the Android app to install them.
+	Installs int `json:"installs"`
 }
 
 // SetAndroidRunner replaces the commands the engine runs, for tests.
@@ -73,7 +75,7 @@ func (s *Service) SetAndroidFileCheck(exists func(string) bool) {
 
 func (s *Service) onAndroid() bool { return s.platformFn().Kind() == platform.KindAndroid }
 
-// androidRoot is whether app backups can run: the engine is root.
+// androidRoot is whether the engine is root, which data backups need.
 func (s *Service) androidRoot() bool { return s.cfg.AndroidRoot }
 
 // androidStorageAccess is whether the shared storage can be read. Without
@@ -244,6 +246,9 @@ func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapp
 	eng := &androidapps.Engine{Runner: runner, Repo: repo, Storage: s.cfg.AndroidStorage, Scratch: scratch, Exists: exists}
 	if s.cfg.AndroidRoot {
 		eng.RawStorage = androidapps.RawStorage(s.cfg.AndroidStorage)
+	} else {
+		eng.InstallDir = androidapps.InstallDir(s.cfg.DataDir)
+		eng.Handed = func() { s.setAndroidJob(func(j *androidJob) { j.Installs++ }) }
 	}
 	return eng, repo, nil
 }
@@ -263,7 +268,7 @@ type androidRun struct {
 
 // startAndroidRun begins a run in the background. Only one runs at a time.
 func (s *Service) startAndroidRun(run androidRun) error {
-	if !s.androidRoot() {
+	if !s.androidRoot() && slices.ContainsFunc(run.parts, func(p androidapps.Part) bool { return p != androidapps.PartAPK }) {
 		return androidapps.ErrNoRoot
 	}
 	if len(run.apps) == 0 {
@@ -415,7 +420,14 @@ func (s *Service) runAndroidTemplate(t androidapps.Template) error {
 	if len(matched) == 0 {
 		return errors.New("no installed app fits this template")
 	}
-	if err := s.startAndroidRun(androidRun{kind: "backup", template: t.Name, apps: matched, parts: t.Parts, repoID: t.Repo, keep: t.KeepOrDefault(), fresh: len(fresh)}); err != nil {
+	parts := t.Parts
+	if !s.androidRoot() {
+		parts = slices.DeleteFunc(slices.Clone(parts), func(p androidapps.Part) bool { return p != androidapps.PartAPK })
+		if len(parts) == 0 {
+			return androidapps.ErrNoRoot
+		}
+	}
+	if err := s.startAndroidRun(androidRun{kind: "backup", template: t.Name, apps: matched, parts: parts, repoID: t.Repo, keep: t.KeepOrDefault(), fresh: len(fresh)}); err != nil {
 		return err
 	}
 	if !t.Builtin {
@@ -430,7 +442,7 @@ func (s *Service) runAndroidTemplate(t androidapps.Template) error {
 // androidScheduleTick starts the template whose schedule came due. A template
 // that never ran counts from the moment it was made.
 func (s *Service) androidScheduleTick(now time.Time) {
-	if !s.androidRoot() || s.androidJobNow().Running {
+	if s.androidJobNow().Running {
 		return
 	}
 	all, err := s.androidTemplates()
