@@ -2,7 +2,7 @@
 // setting that belongs to the place as a whole. A location is read from one of
 // four kinds of object, and a card shows only where its object has something
 // to say.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import type { MenuAction } from "../components/backups/ActionMenu";
@@ -81,7 +81,15 @@ function Back() {
   return <BackButton to="/storage" label={t("storage.title")} />;
 }
 
-function Location({ location, records }: { location: StorageLocation; records: LocationRecords }) {
+function Location({
+  location,
+  records,
+  onMoved,
+}: {
+  location: StorageLocation;
+  records: LocationRecords;
+  onMoved: (domains: OffsiteDomain[]) => void;
+}) {
   const { t, lang } = useT();
   const navigate = useNavigate();
   const edit = useLocationEdit(location, records);
@@ -92,18 +100,6 @@ function Location({ location, records }: { location: StorageLocation; records: L
   const [removing, setRemoving] = useState(false);
   const [moving, setMoving] = useState(false);
   const progress = useProgress();
-
-  // A folder on this host is a location by its place, so moving its last
-  // section leaves this page without a location. The page then follows the
-  // section to where it went, or to the overview when it split up.
-  async function followMoved(domains: OffsiteDomain[]) {
-    const res = await listStorageLocations().catch(() => null);
-    const locations = res?.ok ? (res.locations ?? []) : [];
-    if (locations.length === 0 || locations.some((l) => l.id === location.id)) return;
-    const homes = new Set(domains.map((domain) => locations.find((l) => ownFolderSection(l, domain))?.id));
-    const [only] = homes;
-    navigate(homes.size === 1 && only ? locationRoute(only) : "/storage", { replace: true });
-  }
 
   const test = useTestVerdict(location.id, t("offsite.testFailed"));
   const [testedGone, setTestedGone] = useState(false);
@@ -226,7 +222,7 @@ function Location({ location, records }: { location: StorageLocation; records: L
 
       {location.object === "destination" && <OwnFoldersCard location={location} hueIndex={nextHue()} />}
       {direct && <DirectCard location={location} hueIndex={nextHue()} />}
-      <ConnectionCard edit={edit} onChange={changeable ? () => setChanging(true) : undefined} onMoved={(domains) => void followMoved(domains)} hueIndex={nextHue()} />
+      <ConnectionCard edit={edit} onChange={changeable ? () => setChanging(true) : undefined} onMoved={onMoved} hueIndex={nextHue()} />
       {kind && <CredentialsCard edit={edit} kind={kind} hueIndex={nextHue()} />}
       {remote && <RcloneConfCard remote={remote} hueIndex={nextHue()} />}
       {/* A folder on this host can only have an earlier protection switched
@@ -244,9 +240,28 @@ function Location({ location, records }: { location: StorageLocation; records: L
 
 function LocationView({ id }: { id: string }) {
   const { t } = useT();
+  const navigate = useNavigate();
   const { location, records, status, retry } = useStorageLocation(id);
+  const moved = useRef<OffsiteDomain[]>([]);
 
-  if (location) return <Location location={location} records={records} />;
+  // A folder on this host is a location by its place, so once its last
+  // section has moved, at once or after its backups were checked there, the
+  // page has no location left. It follows the sections to where they went,
+  // or to the overview when they split up.
+  useEffect(() => {
+    if (status !== "missing" || moved.current.length === 0) return;
+    const domains = moved.current;
+    moved.current = [];
+    void (async () => {
+      const res = await listStorageLocations().catch(() => null);
+      const locations = res?.ok ? (res.locations ?? []) : [];
+      const homes = new Set(domains.map((domain) => locations.find((l) => ownFolderSection(l, domain))?.id));
+      const [only] = homes;
+      navigate(homes.size === 1 && only ? locationRoute(only) : "/storage", { replace: true });
+    })();
+  }, [status, navigate]);
+
+  if (location) return <Location location={location} records={records} onMoved={(domains) => (moved.current = domains)} />;
   return (
     <>
       <PageTitle>{t("storage.title")}</PageTitle>

@@ -45,6 +45,7 @@ const putSettings = vi.mocked(api.putSettings);
 
 const { StorageLocationPage } = await import("./StorageLocation");
 const { ApiError } = api;
+const { storageLocationsChanged } = await import("../lib/useStorageLocations");
 
 const KEEP = { keepLast: 0, keepDaily: 7, keepWeekly: 4, keepMonthly: 6, keepYearly: 1 };
 
@@ -258,6 +259,40 @@ describe("moving a section's own folder to another place", () => {
     await act(async () => {});
 
     expect(api.moveOwnFolders).toHaveBeenCalled();
+    expect(getStorageLocation).toHaveBeenCalledWith("path:new");
+    expect(screen.queryByText("This storage location no longer exists.")).toBeNull();
+  });
+
+  it("follows the section once its backups are checked at the new place and the old page goes", async () => {
+    const CHECKED = { ...STEP, backups: 3, verify: true };
+    vi.mocked(api.previewOwnFolders).mockResolvedValue({ ok: true, steps: [CHECKED] });
+    vi.mocked(api.moveOwnFolders).mockResolvedValue({ ok: true, steps: [CHECKED] });
+    vi.mocked(api.listStorageLocations).mockResolvedValue({ ok: true, locations: [LOCAL] });
+    await renderPage();
+
+    await click(within(connection()).getAllByRole("button", { name: "Change" })[1]);
+    const dialog = screen.getByRole("dialog", { name: "Own folder of VMs" });
+    await click(within(dialog).getByRole("radio", { name: "Another place" }));
+    await act(async () => {
+      fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: "backups/machines" } });
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 500));
+    });
+    await click(within(dialog).getByRole("button", { name: "Switch" }));
+    await act(async () => {});
+    expect(getStorageLocation).not.toHaveBeenCalledWith("path:new");
+
+    vi.mocked(api.listStorageLocations).mockResolvedValue({ ok: true, locations: [MOVED] });
+    getStorageLocation.mockImplementation(async (id) => {
+      if (id === "path:new") return { ok: true, location: MOVED };
+      throw new ApiError(404, "not found");
+    });
+    await act(async () => {
+      storageLocationsChanged();
+    });
+    await act(async () => {});
+
     expect(getStorageLocation).toHaveBeenCalledWith("path:new");
     expect(screen.queryByText("This storage location no longer exists.")).toBeNull();
   });
