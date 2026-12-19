@@ -227,12 +227,9 @@ func (e *Engine) toBinary(ctx context.Context, plain []byte) ([]byte, error) {
 }
 
 // RestartInterface restarts the Android runtime, which reloads the device IDs
-// from the file. Restarting the zygote service through init's own control
-// property works on every version from Android 11 to 16 for any root, without
-// a tool of one root manager, and init starts the service again by itself, so
-// the phone cannot be left without an interface when the engine dies with the
-// apps it shares a process group with. The call comes last in a run for the
-// same reason.
+// from the file. init restarts the zygote by itself, so the phone keeps an
+// interface even though the engine dies with the apps it shares a process
+// group with, and no root manager's own tool is needed.
 func (e *Engine) RestartInterface(ctx context.Context) error {
 	if _, err := e.Runner.Run(ctx, sysBin+"setprop", "ctl.restart", "zygote"); err != nil {
 		return fmt.Errorf("restarting the Android interface: %w", err)
