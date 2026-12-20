@@ -8311,6 +8311,7 @@ func (s *Service) StartBackupFilesAll(ctx context.Context, ids []string) (bool, 
 		// files replicate on a blank or coupled schedule to an off-site repo.
 		// The bulk flag on bctx suppressed each set's inline copy.
 		s.ReplicateOffsiteAfterBulk(bctx, "files")
+		s.keepPhoneProfileWithSets(bctx, queue)
 		// One sample for the whole round, exactly as the container batch does.
 		s.maybeCollectStats(bctx, "files")
 		log.Printf("api: backup-files-all done: %d ok, %d skipped, %d failed (of %d requested %d)", ok, skipped, fail, total, len(ids))
