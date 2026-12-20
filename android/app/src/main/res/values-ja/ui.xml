@@ -585,6 +585,7 @@
     <string name="ui_last_changes">変更点</string>
     <string name="ui_quick_back">足りないアプリを復元</string>
     <string name="ui_quick_newer">新しいバージョンを復元</string>
+    <string name="ui_pair_waiting">このスマホは承認を待っています。BombVault サーバーのひとつで設定 &gt; ペアリングを開き、そこで承認してください。</string>
     <plurals name="ui_apps">
         <item quantity="other">%d個のアプリ</item>
     </plurals>

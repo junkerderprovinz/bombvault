@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Muutokset</string>
     <string name="ui_quick_back">Palauta puuttuvat sovellukset</string>
     <string name="ui_quick_newer">Palauta uudemmat versiot</string>
+    <string name="ui_pair_waiting">Tämä puhelin odottaa hyväksyntää. Avaa yhdellä BombVault-palvelimellasi Asetukset &gt; Pariliitos ja hyväksy se siellä.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d sovellus</item>
         <item quantity="other">%d sovellusta</item>

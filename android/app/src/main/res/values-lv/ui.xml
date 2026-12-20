@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Izmaiņas</string>
     <string name="ui_quick_back">Atjaunot trūkstošās lietotnes</string>
     <string name="ui_quick_newer">Atjaunot jaunākas versijas</string>
+    <string name="ui_pair_waiting">Šis tālrunis gaida apstiprinājumu. Vienā no saviem BombVault serveriem atveriet Iestatījumi &gt; Pārošana un apstipriniet to tur.</string>
     <plurals name="ui_apps">
         <item quantity="zero">%d lietotņu</item>
         <item quantity="one">%d lietotne</item>

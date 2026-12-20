@@ -246,14 +246,6 @@ class Pairing(
     /** The name the person gave the phone, used while none is chosen in the app. */
     val phoneName: String get() = Settings.Global.getString(context.contentResolver, "device_name") ?: Build.MODEL
 
-    /** Renames the phone and announces it again, so every instance shows the new name. */
-    fun rename(name: String) {
-        prefs.edit().putString(NAME, name).apply()
-        if (relay == null) return
-        stop()
-        start()
-    }
-
     /**
      * GETs [path] from [server] through the group, or returns null when the
      * group cannot carry the question.

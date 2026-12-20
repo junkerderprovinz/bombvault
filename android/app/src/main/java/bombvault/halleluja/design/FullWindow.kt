@@ -38,8 +38,8 @@ fun windowLogged(url: String): String {
 }
 
 /**
- * The way the window reaches [server], tried as the launcher does it: the own
- * address first, the relay when it stays silent or is known to be away.
+ * The way the window reaches [server], the own address
+ * first, the relay when it stays silent or is known to be away.
  */
 suspend fun windowWay(
     server: Server,

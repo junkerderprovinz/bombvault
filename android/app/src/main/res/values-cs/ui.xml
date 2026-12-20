@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Změny</string>
     <string name="ui_quick_back">Obnovit chybějící aplikace</string>
     <string name="ui_quick_newer">Obnovit novější verze</string>
+    <string name="ui_pair_waiting">Tento telefon čeká na schválení. Na jednom ze svých serverů BombVault otevři Nastavení &gt; Párování a schval ho tam.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikace</item>
         <item quantity="few">%d aplikace</item>

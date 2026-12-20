@@ -30,8 +30,6 @@ class RelayPages(
     private val pairing: Pairing,
     private val servers: Servers,
     cacheDir: File,
-    private val onLost: (Server) -> Unit,
-    private val onKeyChanged: (Server, ByteArray) -> Unit,
 ) {
     private val cache = Bundles(File(cacheDir, "relay-pages"))
     private val documents = Documents(File(cacheDir, "relay-documents"))
@@ -39,6 +37,12 @@ class RelayPages(
 
     /** The member whose page the app opened through the relay, null while none is. */
     @Volatile var shown: String? = null
+
+    /** Told when a page could not be fetched, while a window is open. */
+    @Volatile var onLost: ((Server) -> Unit)? = null
+
+    /** Told the new key when a member answers with another one than the phone knows. */
+    @Volatile var onKeyChanged: ((Server, ByteArray) -> Unit)? = null
 
     private val bodies = ConcurrentHashMap<String, CompletableFuture<ByteArray>>()
     private val polls = ConcurrentHashMap<String, ProgressPoll>()
@@ -87,7 +91,7 @@ class RelayPages(
         for (hop in 0..MAX_REDIRECTS) {
             val result = runBlocking { pairing.page(server, method.takeIf { hop == 0 } ?: "GET", path, header, body.takeIf { hop == 0 }) }
             if (result is PageResult.KeyChanged) {
-                if (request.isForMainFrame) onKeyChanged(server, result.key)
+                if (request.isForMainFrame) onKeyChanged?.invoke(server, result.key)
                 return plain(502)
             }
             done = result as? PageResult.Done
@@ -101,7 +105,7 @@ class RelayPages(
             return WebResourceResponse("text/event-stream", "utf-8", 200, "OK", mapOf("Cache-Control" to "no-cache"), ByteArrayInputStream(stream.toByteArray()))
         }
         if (done == null) {
-            if (request.isForMainFrame) onLost(server)
+            if (request.isForMainFrame) onLost?.invoke(server)
             return plain(502)
         }
         val answer = done.answer
@@ -132,7 +136,7 @@ class RelayPages(
             } else {
                 documents.drop(member, result.key, path)
             }
-            is PageResult.KeyChanged -> onKeyChanged(server, result.key)
+            is PageResult.KeyChanged -> onKeyChanged?.invoke(server, result.key)
             PageResult.Failed -> {}
         }
     }

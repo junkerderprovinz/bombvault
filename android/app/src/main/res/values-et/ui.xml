@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Muudatused</string>
     <string name="ui_quick_back">Taasta puuduvad rakendused</string>
     <string name="ui_quick_newer">Taasta uuemad versioonid</string>
+    <string name="ui_pair_waiting">See telefon ootab kinnitamist. Ava ühes oma BombVault serveris Seaded &gt; Sidumine ja kinnita see seal.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d rakendus</item>
         <item quantity="other">%d rakendust</item>

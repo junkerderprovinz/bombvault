@@ -1,5 +1,5 @@
-// Runs before every page the app shows. bombvaultApp is the app's message
-// port; the app only listens to it from the launcher and from saved servers.
+// Runs before every page of a server's window. bombvaultApp is the app's
+// message port, which listens to the server in that window alone.
 (() => {
   const app = window.bombvaultApp;
   if (!app) return;
@@ -52,18 +52,4 @@
       return fetch0(req.url, { method: req.method, headers, signal: req.signal, credentials: req.credentials, cache: req.cache });
     };
   }
-
-  // The system bars take the page's own colour, which follows its theme.
-  const bars = () => {
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) send({ op: "bars", color: meta.content });
-  };
-  document.addEventListener("DOMContentLoaded", () => {
-    bars();
-    new MutationObserver(bars).observe(document.head, { subtree: true, childList: true, attributes: true, attributeFilter: ["content"] });
-  });
-  // A page brought back from the cache by Back loads no DOM again.
-  window.addEventListener("pageshow", (e) => {
-    if (e.persisted) bars();
-  });
 })();

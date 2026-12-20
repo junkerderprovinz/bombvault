@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Változások</string>
     <string name="ui_quick_back">Hiányzó appok visszaállítása</string>
     <string name="ui_quick_newer">Újabb verziók visszaállítása</string>
+    <string name="ui_pair_waiting">Ez a telefon jóváhagyásra vár. Az egyik BombVault szervereden nyisd meg a Beállítások &gt; Párosítás menüt, és hagyd jóvá ott.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d app</item>

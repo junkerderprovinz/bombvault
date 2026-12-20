@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Aldaketak</string>
     <string name="ui_quick_back">Berreskuratu falta diren aplikazioak</string>
     <string name="ui_quick_newer">Berreskuratu bertsio berriagoak</string>
+    <string name="ui_pair_waiting">Telefono honek onarpenaren zain dago. Zure BombVault zerbitzarietako batean, ireki Ezarpenak &gt; Parekatzea eta onartu han.</string>
     <plurals name="ui_apps">
         <item quantity="one">aplikazio %d</item>
         <item quantity="other">%d aplikazio</item>

@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Changes</string>
     <string name="ui_quick_back">Restore missing apps</string>
     <string name="ui_quick_newer">Restore newer versions</string>
+    <string name="ui_pair_waiting">This phone waits for approval. On one of your BombVault servers, open Settings &gt; Pairing and approve it there.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

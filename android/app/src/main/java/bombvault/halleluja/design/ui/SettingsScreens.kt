@@ -56,7 +56,7 @@ fun SettingsPage(c: AppController, host: HostState, route: String, tour: GlimTou
         "zeitplan" -> SchedulePage(c)
         AppController.TOUR_KEY -> KeyPage(c)
         AppController.TOUR_ACCESS -> AccessPage(c, host.access)
-        AppController.TOUR_SERVER -> ServersPage(c, host.servers)
+        AppController.TOUR_SERVER -> ServersPage(c, host)
         "server/koppeln" -> PairPage(c)
         "aussehen" -> LookPage(c, host)
         "sperre" -> LockPage(c, host)

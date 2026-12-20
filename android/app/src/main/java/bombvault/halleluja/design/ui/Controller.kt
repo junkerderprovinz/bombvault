@@ -63,6 +63,9 @@ sealed interface PairUi {
     data class Form(val refused: PhraseError? = null) : PairUi
     data object Busy : PairUi
     data object Failed : PairUi
+
+    /** The words were right, and a server has to let the phone in. */
+    data object Approval : PairUi
     data class Done(val name: String) : PairUi
 }
 
@@ -585,9 +588,14 @@ class AppController(
                 return@launch
             }
             host.adopt()
-            waitFor(PAIR_WAIT_MS) { host.state.value.servers.any { it.id !in known } }
-            val servers = host.state.value.servers
-            pair = (servers.firstOrNull { it.id !in known } ?: servers.firstOrNull())?.let { PairUi.Done(it.name) } ?: PairUi.Failed
+            fun added() = host.state.value.servers.firstOrNull { it.id !in known }
+            waitFor(PAIR_WAIT_MS) { added() != null }
+            if (added() == null && host.state.value.group.waiting) {
+                pair = PairUi.Approval
+                while (added() == null && pair == PairUi.Approval) delay(POLL_MS)
+                if (pair != PairUi.Approval) return@launch
+            }
+            pair = (added() ?: host.state.value.servers.firstOrNull())?.let { PairUi.Done(it.name) } ?: PairUi.Failed
         }
     }
 

@@ -585,6 +585,7 @@
     <string name="ui_last_changes">变更</string>
     <string name="ui_quick_back">恢复缺少的应用</string>
     <string name="ui_quick_newer">恢复较新的版本</string>
+    <string name="ui_pair_waiting">这部手机正在等待批准。在你的某台 BombVault 服务器上，打开设置 &gt; 配对并在那里批准它。</string>
     <plurals name="ui_apps">
         <item quantity="other">%d 个应用</item>
     </plurals>

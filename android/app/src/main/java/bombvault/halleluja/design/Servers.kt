@@ -26,11 +26,6 @@ data class Server(
 
     /** Whether the app has a way in: the own address, or the relay for a member of the group. */
     val opens: Boolean get() = url.isNotEmpty() || member != null
-
-    /** The fields the launcher sees; the pin stays in the app. */
-    fun toJson(): JSONObject =
-        JSONObject().put("id", id).put("name", name).put("url", url).put("member", member != null).put("seen", seen)
-            .put("behind", behind)
 }
 
 /** The scheme, host and port of [url], the way the WebView reports an origin. */
@@ -38,15 +33,6 @@ fun originOf(url: String): String {
     val u = Uri.parse(url)
     val port = if (u.port == -1) "" else ":${u.port}"
     return "${u.scheme}://${u.host}$port"
-}
-
-/**
- * Splits [list] into the servers the app keeps and the names of those saved
- * by address alone, which only a pairing brings back.
- */
-fun withoutAddressOnly(list: List<Server>): Pair<List<Server>, List<String>> {
-    val (kept, gone) = list.partition { it.member != null }
-    return kept to gone.map { it.name }
 }
 
 /**
@@ -89,16 +75,7 @@ class Servers(context: Context) {
         }
     }
 
-    fun get(id: String): Server? = if (id == PHONE) phone() else all().firstOrNull { it.id == id }
-
-    /** The engine running on this phone, while it answers. It is no entry of the list. */
-    fun phone(): Server? = Engine.port.takeIf { it > 0 && Engine.state == EngineState.Running }
-        ?.let { Server(PHONE, "BombVault", "http://127.0.0.1:$it", null) }
-
-    /** The server a page at [origin] belongs to, at its own address or over the relay. */
-    fun forOrigin(origin: String): Server? = all().firstOrNull {
-        (it.url.isNotEmpty() && it.origin == origin) || (it.member != null && relayOrigin(it.member) == origin)
-    } ?: phone()?.takeIf { it.origin == origin }
+    fun get(id: String): Server? = all().firstOrNull { it.id == id }
 
     fun forMember(member: String): Server? = all().firstOrNull { it.member == member }
 
@@ -124,22 +101,9 @@ class Servers(context: Context) {
         write(list.map { if (it.id == known.id) updated else it })
     }
 
-    /** Drops the servers saved by address alone and keeps their names for [addressGone]. */
+    /** Drops the servers saved by address alone, which only a pairing brings back. */
     @Synchronized
-    fun letGoOfAddresses() {
-        val (kept, gone) = withoutAddressOnly(all())
-        if (gone.isEmpty()) return
-        write(kept)
-        prefs.edit().putString(GONE, JSONArray(addressGone() + gone).toString()).apply()
-    }
-
-    /** The names of the servers [letGoOfAddresses] dropped, until [dismissAddressGone]. */
-    fun addressGone(): List<String> {
-        val names = JSONArray(prefs.getString(GONE, "[]"))
-        return (0 until names.length()).map { names.getString(it) }
-    }
-
-    fun dismissAddressGone() = prefs.edit().remove(GONE).apply()
+    fun letGoOfAddresses() = write(all().filter { it.member != null })
 
     @Synchronized
     fun removeAll() {
@@ -190,17 +154,18 @@ class Servers(context: Context) {
 
     private fun write(list: List<Server>) {
         val out = JSONArray()
-        for (s in list) out.put(s.toJson().put("pin", s.pin ?: "").put("member", s.member ?: ""))
+        for (s in list) {
+            out.put(
+                JSONObject().put("id", s.id).put("name", s.name).put("url", s.url).put("pin", s.pin ?: "").put("member", s.member ?: "")
+                    .put("seen", s.seen).put("behind", s.behind),
+            )
+        }
         prefs.edit().putString(KEY, out.toString()).apply()
     }
 
     companion object {
         private const val KEY = "list"
         private const val KEYS = "memberKeys"
-        private const val GONE = "addressGone"
         private const val IGNORED = "ignored"
-
-        /** The id of the entry for the engine on this phone. */
-        const val PHONE = "phone"
     }
 }

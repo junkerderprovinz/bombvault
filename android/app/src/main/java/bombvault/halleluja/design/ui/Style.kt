@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -20,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.colorResource
 import bombvault.halleluja.design.model.Look
+import bombvault.halleluja.design.model.Theme
 import bombvault.halleluja.design.model.rgb
 import io.github.junkerderprovinz.glimstone.GlimButton
 import io.github.junkerderprovinz.glimstone.GlimButtonSize
@@ -67,6 +69,13 @@ fun accentOf(look: Look): Color = when {
     look.accent.isNotEmpty() -> colourOf(look.accent)
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> colorResource(android.R.color.system_accent1_500)
     else -> colourOf(Look.ACCENTS.first())
+}
+
+@Composable
+fun Theme.isDark(): Boolean = when (this) {
+    Theme.Light -> false
+    Theme.Dark -> true
+    Theme.System -> isSystemInDarkTheme()
 }
 
 /** GlimStone in the [look] the person chose, with the rainbow's colours ready for [Hued]. */

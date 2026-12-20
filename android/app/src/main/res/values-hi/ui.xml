@@ -585,6 +585,7 @@
     <string name="ui_last_changes">बदलाव</string>
     <string name="ui_quick_back">छूटे हुए ऐप्स रीस्टोर करो</string>
     <string name="ui_quick_newer">नए वर्शन रीस्टोर करो</string>
+    <string name="ui_pair_waiting">यह फ़ोन मंज़ूरी का इंतज़ार कर रहा है। अपने किसी एक BombVault सर्वर पर सेटिंग्स &gt; पेयरिंग खोलें और वहाँ इसे मंज़ूर करें।</string>
     <plurals name="ui_apps">
         <item quantity="one">%d ऐप</item>
         <item quantity="other">%d ऐप्स</item>

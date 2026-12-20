@@ -1,5 +1,20 @@
 package bombvault.halleluja.design
 
+import android.app.KeyguardManager
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+
+internal val Context.lookPrefs: SharedPreferences get() = getSharedPreferences("look", Context.MODE_PRIVATE)
+
+/** The lock in the app's settings, off until the person asks for it. */
+internal var Context.lockOn: Boolean
+    get() = lookPrefs.getBoolean("lock", false)
+    set(on) = lookPrefs.edit { putBoolean("lock", on) }
+
+/** Whether the phone has a screen lock to ask for. */
+internal val Context.deviceSecure: Boolean get() = getSystemService(KeyguardManager::class.java)?.isDeviceSecure ?: false
+
 /**
  * AppLock decides when the app covers its content and asks for the phone's own
  * screen lock. A cold start locks, and so does a return after the time away the

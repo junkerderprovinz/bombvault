@@ -585,6 +585,7 @@
     <string name="ui_last_changes">שינויים</string>
     <string name="ui_quick_back">שחזור אפליקציות חסרות</string>
     <string name="ui_quick_newer">שחזור גרסאות חדשות יותר</string>
+    <string name="ui_pair_waiting">הטלפון הזה ממתין לאישור. באחד משרתי ה-BombVault, פותחים הגדרות &gt; צימוד ומאשרים אותו שם.</string>
     <plurals name="ui_apps">
         <item quantity="one">אפליקציה אחת</item>
         <item quantity="two">שתי אפליקציות</item>

@@ -585,6 +585,7 @@
     <string name="ui_last_changes">การเปลี่ยนแปลง</string>
     <string name="ui_quick_back">กู้คืนแอปที่ยังขาด</string>
     <string name="ui_quick_newer">กู้คืนเวอร์ชันที่ใหม่กว่า</string>
+    <string name="ui_pair_waiting">โทรศัพท์เครื่องนี้กำลังรอการอนุมัติ เปิดการตั้งค่า &gt; การจับคู่ บนเซิร์ฟเวอร์ BombVault เครื่องหนึ่งของคุณ แล้วอนุมัติที่นั่น</string>
     <plurals name="ui_apps">
         <item quantity="other">%d แอป</item>
     </plurals>
