@@ -499,11 +499,20 @@ async function openPage(page: Page, width: number, staged: Staged = {}, path = "
   await settle(page);
 }
 
-/** Arms every remove inside `scope`, the widest state its buttons reach. */
-async function armRemoves(page: Page, scope: string): Promise<void> {
-  const remove = page.locator(scope).getByRole("button", { name: "Entfernen", exact: true });
-  while ((await remove.count()) > 0) await remove.first().click();
-  await settle(page);
+/** Arms each remove inside `scope` in turn, the widest state its button
+ *  reaches, and checks that it fits. A press on the next one disarms the one
+ *  before. */
+async function armRemoves(page: Page, scope: string, options?: { desktop?: boolean }): Promise<void> {
+  const buttons = page.locator(scope).locator(".glim-confirm-button-wrap > button");
+  const names = await buttons.evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") ?? el.textContent?.trim()));
+  const removes = names.flatMap((name, i) => (name === "Entfernen" ? [i] : []));
+  expect(removes.length, `no remove inside ${scope}`).toBeGreaterThan(0);
+  for (const i of removes) {
+    await buttons.nth(i).click();
+    await expect(buttons.nth(i)).toHaveAccessibleName("Wirklich entfernen?");
+    await settle(page);
+    await expectFits(page, scope, options);
+  }
 }
 
 async function openDetails(page: Page) {
@@ -845,7 +854,7 @@ test("the grid on the desktop keeps the 40px rhythm and cards of one size", asyn
   test.skip(MOBILE_PROJECTS.has(testInfo.project.name), "desktop-only");
   const width = testInfo.project.use.viewport!.width;
   await openPage(page, width);
-  await armRemoves(page, "#bv-main");
+  await armRemoves(page, "#bv-main", { desktop: true });
 
   expect(await pageGap(page)).toBe("40px");
   await expectFits(page, "#bv-main", { desktop: true });

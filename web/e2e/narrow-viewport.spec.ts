@@ -5,8 +5,8 @@
 // must fit 320-412px. For every combination of {de, fr} x {320px, 360px,
 // 390px, 412px}, the bottom bar shows its glyphs alone in equal slots, each
 // slot named after its page, every More-sheet row label stays on a single line
-// box, and the bar container shows no horizontal overflow. From 45rem the bar
-// has room for the names and shows them, each on one line in its own slot.
+// box, and the bar container shows no horizontal overflow. Held sideways the
+// bar shows the same glyphs.
 //
 // Geometry, not screenshots (fast + non-flaky): each label's height is
 // measured against an explicitly normalized 20px line box, and a label must
@@ -98,28 +98,17 @@ const BAR = [
   { role: "button", key: "more" },
 ] as const;
 
-/** The geometry of every bar slot and of its caption. */
+/** Where every bar slot stands and the words it shows. */
 async function barSlots(page: Page) {
   return page
     .getByTestId("bottom-nav")
     .locator(".glim-bar-slot")
-    .evaluateAll((els, box) =>
+    .evaluateAll((els) =>
       els.map((slot) => {
         const r = slot.getBoundingClientRect();
-        const caption = slot.querySelector<HTMLElement>(":scope > span:last-child")!;
-        const c = caption.getBoundingClientRect();
-        caption.style.lineHeight = `${box}px`;
-        const lineHeight = caption.getBoundingClientRect().height;
-        caption.style.lineHeight = "";
-        return {
-          text: (caption.textContent ?? "").trim(),
-          left: r.left,
-          right: r.right,
-          caption: { left: c.left, right: c.right, width: c.width, height: c.height, lineHeight },
-          clipped: caption.scrollWidth > caption.clientWidth + 1,
-        };
+        return { text: (slot as HTMLElement).innerText.trim(), left: r.left, right: r.right };
       }),
-    LINE_BOX);
+    );
 }
 
 async function expectSlotNames(page: Page, locale: keyof typeof NAMES): Promise<void> {
@@ -151,12 +140,10 @@ for (const locale of locales) {
       await expect(moreTrigger).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
 
-      // A phone this narrow has no room for the names, so no slot shows one
-      // and each says it to a screen reader and in its bubble instead.
+      // A phone has no room for the names, so no slot shows one and each
+      // says it to a screen reader and in its bubble instead.
       const slots = await barSlots(page);
-      for (const s of slots) {
-        expect(s.caption.width * s.caption.height, `slot "${s.text}" shows its caption`).toBeLessThanOrEqual(1);
-      }
+      expect(slots.map((s) => s.text)).toEqual(BAR.map(() => ""));
       await expectSlotNames(page, locale);
       expectEqualWidths(slots);
 
@@ -206,29 +193,16 @@ for (const locale of locales) {
   }
 }
 
-// From 45rem the bar has room for every name in every language, each on one
-// line inside its own slot with a gap to the next. German and Greek carry the
-// longest ones.
+// A phone held sideways shows the same glyphs, in equal slots and named
+// alike. German and Greek carry the longest names.
 for (const locale of ["de", "el"] as const) {
-  test(`bottom bar @ 740px in ${locale}: equal slots, each name inside its own with a gap to the next`, async ({ page }, testInfo) => {
+  test(`bottom bar @ 740px in ${locale}: equal slots of glyphs named after their pages`, async ({ page }, testInfo) => {
     test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the bar exists below the 48rem switch");
     await bootSeededPage(page, locale, 740, "/dashboard", 1000);
     await expect(page.getByTestId("bottom-nav").getByRole("button", { name: NAMES[locale][4] })).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
 
     const slots = await barSlots(page);
-    expect(slots.map((s) => s.text)).toEqual(NAMES[locale]);
-    for (const s of slots) {
-      expect(s.caption.lineHeight, `caption "${s.text}" wrapped`).toBeLessThanOrEqual(LINE_BOX + 0.5);
-      expect(s.clipped, `caption "${s.text}" is cut off`).toBe(false);
-      expect(s.caption.left, `caption "${s.text}" starts outside its slot`).toBeGreaterThanOrEqual(s.left - 0.5);
-      expect(s.caption.right, `caption "${s.text}" ends outside its slot`).toBeLessThanOrEqual(s.right + 0.5);
-    }
-    const byPosition = [...slots].sort((a, b) => a.left - b.left);
-    for (let i = 1; i < byPosition.length; i++) {
-      const gap = byPosition[i].caption.left - byPosition[i - 1].caption.right;
-      expect(gap, `"${byPosition[i - 1].text}" and "${byPosition[i].text}" run into each other`).toBeGreaterThanOrEqual(4);
-    }
+    expect(slots.map((s) => s.text)).toEqual(BAR.map(() => ""));
     await expectSlotNames(page, locale);
     expectEqualWidths(slots);
   });

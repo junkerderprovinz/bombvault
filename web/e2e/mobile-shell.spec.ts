@@ -74,9 +74,13 @@ test("the bar renders exactly the registry slots: enabled destinations + More, n
   // The bar holds the registry's four bar destinations and the More trigger,
   // in the sidebar's order, whatever the instance has switched on.
   await expect(slots).toHaveCount(5);
-  // Overview may carry a count beside its name.
-  await expect(bar.getByRole("link")).toHaveText([/Overview/, "Backups", "Restore", "Settings"]);
-  await expect(bar.getByRole("link")).toHaveCount(4);
+  // The slots show glyphs, each named after its page. Overview may carry a
+  // count after its name.
+  const links = bar.getByRole("link");
+  await expect(links).toHaveCount(4);
+  for (const [i, name] of [/^Overview/, "Backups", "Restore", "Settings"].entries()) {
+    await expect(links.nth(i)).toHaveAccessibleName(name);
+  }
   await expect(slots.nth(4)).toHaveRole("button");
   await expect(bar.getByRole("button", { name: "More" })).toHaveCount(1);
   // And nothing else: the sheet's entries and the per-kind pages have no slot.

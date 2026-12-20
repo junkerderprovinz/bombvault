@@ -142,6 +142,8 @@ test("the settings backup of a computer exports with a password and imports a lo
   const unlock = page.getByRole("dialog");
   await unlock.locator('input[type="password"]').fill("correct horse");
   await unlock.getByRole("button", { name: t("settingsIO.confirmButton"), exact: true }).click();
+  // Importing replaces the settings, so the button asks once more.
+  await unlock.getByRole("button", { name: t("confirmButton.overwrite") }).click();
   await expect(page.getByText(t("settingsIO.importSuccess"))).toBeVisible();
   expect(opened).toBe("correct horse");
 });
@@ -165,7 +167,7 @@ test("the instances page keeps its pairing action at the foot of the window, whe
 test("a computer on its own joins a server with the server's twelve words and keeps its plan", async ({ page }) => {
   const calls = await open(page, "/instances");
   const self = page.locator('[data-instance="self"]');
-  await expect(self.locator("[data-card-kind]")).toHaveText(`${t("nodes.kindComputer")} · Windows 11`);
+  await expect(self.locator("[data-card-kind]")).toHaveText(`${t("mcp.kindDesktop")} · Windows 11`);
   await expect(self).toContainText("Arbeitslaptop");
   await expect(self.getByRole("button", { name: t("desk.join") })).toHaveCount(0);
   await page.getByRole("button", { name: t("pairing.title"), exact: true }).click();

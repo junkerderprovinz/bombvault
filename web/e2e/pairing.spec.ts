@@ -40,6 +40,8 @@ interface Instance {
   members: Member[];
   mode: string;
   url: string;
+  serve: boolean;
+  serveUrl: string;
   connected: boolean;
   /** Who a join with PHRASE finds in the group. */
   joinFinds: Member[];
@@ -49,7 +51,7 @@ interface Instance {
 }
 
 function instance(name: string, over: Partial<Instance> = {}): Instance {
-  return { name, active: false, joinedAgo: 0, memberSeen: false, createdHere: false, members: [], mode: "project", url: "", connected: true, joinFinds: [], ...over };
+  return { name, active: false, joinedAgo: 0, memberSeen: false, createdHere: false, members: [], mode: "project", url: "", serve: false, serveUrl: "", connected: true, joinFinds: [], ...over };
 }
 
 function view(f: Instance) {
@@ -67,9 +69,11 @@ function view(f: Instance) {
       url: f.url,
       projectUrl: "wss://parleyport.halleluja.design/relay/connect",
       connected: f.active && f.connected,
-      serve: false,
+      serve: f.serve,
+      serveUrl: f.serveUrl,
       fortress: false,
       serveClients: 0,
+      canServe: true,
     },
     joinedAgo: f.active ? f.joinedAgo : 0,
     memberSeen: f.memberSeen,
@@ -157,9 +161,11 @@ async function stage(page: Page, f: Instance): Promise<void> {
     await route.fulfill({ json: view(f) });
   });
   await page.route("**/api/group/relay", async (route) => {
-    const patch = route.request().postDataJSON() as { mode?: string; url?: string };
+    const patch = route.request().postDataJSON() as { mode?: string; url?: string; serve?: boolean; serveUrl?: string };
     if (patch.mode) f.mode = patch.mode;
     if (patch.url !== undefined) f.url = patch.url;
+    if (patch.serve !== undefined) f.serve = patch.serve;
+    if (patch.serveUrl !== undefined) f.serveUrl = patch.serveUrl;
     await route.fulfill({ json: view(f) });
   });
   await blockServerLook(page);
@@ -238,7 +244,6 @@ async function open(page: Page, f: Instance, width = 1280): Promise<void> {
 
 const phraseCard = (page: Page) => page.locator("[data-stage]");
 const memberCard = (page: Page, name: string) => page.getByTestId("members").locator("[data-instance-row]").filter({ hasText: name });
-const pairedMark = (page: Page) => page.getByTestId("members").getByText("Gekoppelt", { exact: true });
 const generate = (page: Page) => page.getByRole("button", { name: /Phrase generieren/ });
 const enter = (page: Page) => page.getByRole("button", { name: /Phrase eingeben/ });
 
@@ -256,11 +261,12 @@ for (const width of [1280, 390]) {
     for (const title of ["Erste Instanz", "Jede weitere", "Fertig"]) {
       await expect(page.getByRole("heading", { level: 2, name: new RegExp(title) })).toBeVisible();
     }
-    const list = page.getByTestId("members");
-    await expect(list.getByText("Schwiegereltern Tower Gmunden Keller")).toBeVisible();
-    await expect(pairedMark(page)).toBeVisible();
-    // A member card says in plain words that it is connected and how it is reached.
-    await expect(memberCard(page, "Büro Linz")).toContainText("Verbunden");
+    // Standing in the list says that an instance is paired.
+    await expect(memberCard(page, "Schwiegereltern Tower Gmunden Keller")).toBeVisible();
+    // A member names the way it is reached, and only a state that needs
+    // attention is written out.
+    await expect(memberCard(page, "Büro Linz")).toContainText("Direkt im selben Netz");
+    await expect(memberCard(page, "Büro Linz")).not.toContainText("Verbunden");
     // This instance's name has a card of its own, and the phrase card holds Show phrase and Change, and the Fortress card Leave and the switch for the other apps.
     const fortress = page.locator('[data-glim="FortressPairing"]');
     await expect(page.getByRole("textbox", { name: "Instanzname" })).toBeVisible();
@@ -357,7 +363,7 @@ for (const width of [1280, 390]) {
       joinedAgo: 600,
       fortress: true,
       behind: [
-        { id: "barn", name: "Ferienhaus Altaussee Dachboden" },
+        { id: "barn", name: "Ferienhaus Altaussee Dachboden", kind: "server" },
         { id: "tablet", name: "Altes Tablet", kind: "android" },
       ],
     });
@@ -378,7 +384,7 @@ for (const width of [1280, 390]) {
     }
 
     await rows.nth(0).getByRole("button", { name: "Entfernen" }).click();
-    await rows.nth(0).getByRole("button", { name: /Entfernen bestätigen/ }).click();
+    await rows.nth(0).getByRole("button", { name: "Wirklich entfernen?" }).click();
     await expect(rows).toHaveCount(1);
     await expect(list).toContainText("Altes Tablet");
   });
@@ -446,7 +452,7 @@ test("two instances that both generate a phrase become one group when the second
   await pageB.getByRole("textbox", { name: "Die zwölf Wörter deiner ersten Instanz" }).fill(PHRASE);
   await pageB.getByRole("button", { name: "Koppeln" }).click();
   await expect(phraseCard(pageB)).toHaveAttribute("data-stage", "paired");
-  await expect(pairedMark(pageB)).toBeVisible();
+  await expect(memberCard(pageB, "Tower Linz")).toBeVisible();
 });
 
 test("the second instance enters the phrase, pastes the numbered words and both read paired", async ({ page, context }, testInfo) => {
@@ -474,11 +480,10 @@ test("the second instance enters the phrase, pastes the numbered words and both 
   await expect(pageB.getByText("12 von 12 Wörtern")).toBeVisible();
   await expect(pair).toBeEnabled();
   await pair.click();
-  await expect(pairedMark(pageB)).toBeVisible();
-  await expect(pageB.getByTestId("members").getByText("Tower Linz", { exact: true })).toBeVisible();
+  await expect(memberCard(pageB, "Tower Linz")).toBeVisible();
 
   Object.assign(a, { members: [{ id: "b", name: "Büro Linz", version: "v9.2.1", direct: true, relay: false }], memberSeen: true });
   await page.clock.fastForward(11_000);
   await expect(phraseCard(page)).toHaveAttribute("data-stage", "paired");
-  await expect(pairedMark(page)).toBeVisible();
+  await expect(memberCard(page, "Büro Linz")).toBeVisible();
 });

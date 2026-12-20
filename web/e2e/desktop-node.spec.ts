@@ -55,8 +55,8 @@ test("every connected instance says what it is and its system under a name that 
   const said = {
     self: `${t("nodes.kindServer")} · Unraid 7.2`,
     [`node:${NODES[0].id}`]: `${t("nodes.kindServer")} · Debian 12`,
-    [`node:${LAPTOP.id}`]: `${t("nodes.kindComputer")} · Windows 11`,
-    [`node:${DESKTOP.id}`]: `${t("nodes.kindComputer")} · Ubuntu 24.04`,
+    [`node:${LAPTOP.id}`]: `${t("mcp.kindDesktop")} · Windows 11`,
+    [`node:${DESKTOP.id}`]: `${t("mcp.kindDesktop")} · Ubuntu 24.04`,
   };
   for (const [key, kind] of Object.entries(said)) {
     await expect(at(key).locator("[data-card-kind]")).toHaveText(kind);
