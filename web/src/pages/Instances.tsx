@@ -29,7 +29,7 @@ import { ForgetKeyButton } from "./instances/ForgetKeyButton";
 import { FortressAppsSection } from "./settings/pairing/FortressApps";
 import { Facts, InstanceCard, InstanceMark, ProtectionFigures, ThisInstanceBadge } from "./instances/InstanceCard";
 import { NetPicture, useNetHover } from "./instances/NetPicture";
-import { ABOUT_KINDS, useAbout } from "./instances/about";
+import { kindWord, useAbout, useSelfAbout } from "./instances/about";
 import { AddNodeWindow } from "./instances/AddNodeWindow";
 import { KeyDepositWindow } from "./instances/KeyDepositWindow";
 import { NodeCards } from "./instances/NodeCards";
@@ -38,6 +38,7 @@ import { useDesktopApp } from "../lib/usePlatform";
 import { PeerDetails } from "./instances/PeerDetails";
 import { ReceiverServerWindow } from "./instances/ReceiverServerWindow";
 import { RemoveInstanceButton } from "./instances/RemoveInstanceButton";
+import { RouteBadge } from "./instances/route";
 import { useRoleSwitch } from "./instances/RoleDialogs";
 import { depositStateLabel, RoleTiles } from "./instances/RoleTile";
 import { SharedMembershipsCard } from "./instances/SharedMembershipsCard";
@@ -103,6 +104,7 @@ function SelfCard({
   const { t } = useT();
   const navigate = useNavigate();
   const anomalies = useLoudAnomalies().count;
+  const kind = kindWord(useSelfAbout()?.kind);
   const holders = (k: RoleKind) => served[k] ?? [];
   const states = Object.fromEntries(ROLE_KINDS.map((k) => [k, holders(k).length > 0 ? "on" : "off"])) as Record<RoleKind, RoleState>;
   const details = Object.fromEntries(
@@ -119,6 +121,7 @@ function SelfCard({
       cardKey="self"
       name={self.name}
       kind="self"
+      caption={kind && t(kind)}
       os={self.os}
       badges={<ThisInstanceBadge />}
       facts={<Facts items={[self.version]} />}
@@ -190,8 +193,8 @@ function PeerCard({
   const remote = paired && !instance.app && !!instance.memberId && instance.presence === "connected" && !inRemoteWindow();
   const connected = paired && !instance.app && !!instance.memberId && instance.presence === "connected";
   const about = useAbout(instance.memberId, connected);
-  const aboutLine =
-    about && [about.system, ABOUT_KINDS[about.kind] && t(ABOUT_KINDS[about.kind]), about.version].filter(Boolean).join(" · ");
+  const kind = kindWord(about?.kind || instance.deployment);
+  const aboutLine = about && [about.system, kind && t(kind), about.version].filter(Boolean).join(" · ");
   const tiles: Partial<Record<RoleKind, RoleState>> = { ...roles.states };
   if (!modules.zfs && !instance.roles?.byMember.zfs) delete tiles.zfs;
   // A deposit that is not current says so in place of the tile's own word,
@@ -230,9 +233,7 @@ function PeerCard({
         <>
           {connected && (
             <span data-new-way="instance-route" className="inline-flex">
-              <Badge tone="neutral" size="large">
-                {instance.direct ? t("pairing.direct") : instance.linked ? t("pairing.viaYggdrasil") : t("pairing.viaRelay")}
-              </Badge>
+              <RouteBadge member={instance} size="large" />
             </span>
           )}
           <PresenceBadge presence={instance.presence} />
@@ -247,6 +248,7 @@ function PeerCard({
       cardKey={instance.key}
       name={name}
       kind={instance.app ? "phone" : "member"}
+      caption={kind && t(kind)}
       os={peer?.lastPollOs}
       line={aboutLine || undefined}
       mark={
@@ -335,7 +337,7 @@ function backedUpSections(settings: Settings): RoleSection[] {
 }
 
 export function Instances() {
-  const { t } = useT();
+  const { t, lang } = useT();
   const navigate = useNavigate();
   const [settings, setSettings] = useState<Settings | null>(null);
   const [detailsOf, setDetailsOf] = useState<string | null>(null);
@@ -380,8 +382,8 @@ export function Instances() {
   const zfs = modules?.zfs ?? false;
   const zfsCards = zfs ? zfsServers.length : 0;
   const nodes = useMemo(
-    () => (grouped ? groupNodes(instances, zfs ? zfsServers : [], t) : []),
-    [grouped, instances, zfsServers, zfs, t],
+    () => (grouped ? groupNodes(instances, zfs ? zfsServers : [], t, lang) : []),
+    [grouped, instances, zfsServers, zfs, t, lang],
   );
 
   // Bookmarks and support answers carry these hashes. Pairing lives in

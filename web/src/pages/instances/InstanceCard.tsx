@@ -55,7 +55,7 @@ export function Figure({ value, label }: { value: ReactNode; label: string }) {
 const CARD_KIND = {
   self: "nodes.kindServer",
   member: "nodes.kindServer",
-  phone: "instances.kindApp",
+  phone: "fleet.kindAndroid",
   zfs: "instances.kindZfs",
   node: "nodes.kindServer",
   app: "instances.kindApp",

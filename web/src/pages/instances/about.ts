@@ -2,12 +2,17 @@ import { useEffect, useState } from "react";
 import { memberAbout, selfAbout } from "../../lib/api";
 import type { TranslationKey } from "../../lib/i18n";
 
-/** How an instance says it runs, by the words the cards use for each. */
-export const ABOUT_KINDS: Record<string, TranslationKey> = {
+const KIND_WORDS: Record<string, TranslationKey> = {
+  android: "fleet.kindAndroid",
   container: "entry.settings.container",
   desktop: "mcp.kindDesktop",
   server: "nodes.kindServer",
 };
+
+/** kindWord names what a member says it is, undefined for one that does not say. */
+export function kindWord(kind: string | undefined): TranslationKey | undefined {
+  return KIND_WORDS[kind ?? ""];
+}
 
 export interface About {
   kind: string;

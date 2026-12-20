@@ -6,7 +6,7 @@ import { ConnectionRow } from "@glimstone/react/ConnectionRow";
 import { KindGlyph } from "@glimstone/react/KindGlyph";
 import { withinBase } from "../../../lib/base";
 import { useT } from "../../../lib/i18n";
-import { ABOUT_KINDS } from "../../instances/about";
+import { kindWord } from "../../instances/about";
 import { clock } from "./pairStage";
 
 /** A stack of instance bars. */
@@ -41,7 +41,7 @@ export function InstanceBar({
 }) {
   const { t } = useT();
   const glyph = instanceKindOf(kind);
-  const word = kind === "android" ? "fleet.kindAndroid" : ABOUT_KINDS[kind ?? ""];
+  const word = kindWord(kind);
   return (
     <li data-instance-row>
       <ConnectionRow

@@ -174,7 +174,7 @@ export function NodeCards({
             cardKey={`node:${node.id}`}
             name={node.name}
             kind="node"
-            caption={computer ? t("nodes.kindComputer") : undefined}
+            caption={computer ? t("mcp.kindDesktop") : undefined}
             os={node.os}
             badges={<NodeBadge node={node} />}
             facts={

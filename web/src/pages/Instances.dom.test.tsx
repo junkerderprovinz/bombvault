@@ -10,6 +10,7 @@
 // is connected, and fetches a connected member's scorecard once it has gone
 // stale.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { relayCardText } from "@glimstone/core/relayCardTexts";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { I18nProvider, countText, en } from "../lib/i18n";
@@ -88,6 +89,8 @@ let groupReceivers: GroupReceiver[];
 let memberships: SharedMembership[];
 let nodes: NodeView[];
 let about: { kind: string; system: string; version: string } | null;
+let ownKind: string;
+const ways = relayCardText("en");
 const switchedOff: string[] = [];
 const CODE = "K7QF2-M9XRT-4HPLD-W3NVC";
 const SINCE = new Date(2026, 2, 9, 12).toISOString();
@@ -122,6 +125,7 @@ vi.mock("../lib/api", async (importOriginal) => {
       answer("getGroup", { ok: true, active: members.length > 0, name: "cellar", selfAddress: "https://192.168.1.20:3443", members, away, settling }),
     openMemberWindow: (id: string) => answer(`openMemberWindow:${id}`, `/remote/${id}/${"A".repeat(26)}/`),
     getHealth: () => Promise.resolve({ ok: true, version: "v9.2.1" }),
+    selfAbout: () => Promise.resolve({ kind: ownKind, system: "", version: "" }),
     memberAbout: (id: string) => answer(`memberAbout:${id}`, about ? { ok: true, ...about } : { ok: false, error: "no answer" }),
     getFortress: () =>
       Promise.resolve({ ok: true, joined: false, phrase: false, defaultDevice: "Tower", passwordSet: true, members: [], permissions: [], pairedWith: [], removed: [], removedHere: false, ...fortress }),
@@ -282,6 +286,7 @@ beforeEach(() => {
   window.location.hash = "";
   fortress = {};
   about = null;
+  ownKind = "container";
   flags = { receiverEnabled: true, fleetEnabled: true, pullEnabled: true, zfsEnabled: false };
   peers = [peer({})];
   members = [M1];
@@ -386,8 +391,8 @@ describe("the instances grid", () => {
     const status = (names.lastElementChild as HTMLElement).className;
     expect(status).toContain("shrink-0");
     expect(status).toContain("whitespace-nowrap");
-    expect(names.textContent).not.toContain(en["instances.kindApp"]);
-    expect(card("m3").textContent).toContain(en["instances.kindApp"]);
+    expect(names.textContent).not.toContain(en["fleet.kindAndroid"]);
+    expect(card("m3").textContent).toContain(en["fleet.kindAndroid"]);
   });
 
   it("says on every card what it is, in one caption under its name and in one style", async () => {
@@ -402,10 +407,10 @@ describe("the instances grid", () => {
       return [c.getAttribute("data-instance"), captions.map((caption) => caption.textContent).join("|"), captions[0]?.className];
     });
     expect(said.map(([key, text]) => [key, text])).toEqual([
-      ["self", en["nodes.kindServer"]],
+      ["self", en["entry.settings.container"]],
       ["m1", en["nodes.kindServer"]],
       [`zfs:${server().id}`, en["instances.kindZfs"]],
-      ["m3", en["instances.kindApp"]],
+      ["m3", en["fleet.kindAndroid"]],
       ["app-knightloader", "Container"],
     ]);
     expect(new Set(said.map(([, , style]) => style)).size).toBe(1);
@@ -444,8 +449,8 @@ describe("the instances grid", () => {
     expect(card("gone").textContent).toContain(en["instances.inactive"]);
     expect(card("gone").textContent).not.toContain(en["instances.notConnected"]);
     const route = (key: string) => card(key).querySelector("[data-new-way='instance-route']")?.textContent;
-    expect(route("direct")).toBe(en["pairing.direct"]);
-    expect(route("relayed")).toBe(en["pairing.viaRelay"]);
+    expect(route("direct")).toBe(ways.viaLan);
+    expect(route("relayed")).toBe(ways.viaRelay);
     expect(route("gone")).toBeUndefined();
   });
 
@@ -453,7 +458,7 @@ describe("the instances grid", () => {
     members = [groupMember({ id: "m1", name: "DXP480T", direct: false, relay: true, linked: true })];
     peers = [peer({ id: "p1", memberId: "m1", direct: false, relay: true })];
     await renderPage();
-    expect(card("m1").querySelector("[data-new-way='instance-route']")?.textContent).toBe(en["pairing.viaYggdrasil"]);
+    expect(card("m1").querySelector("[data-new-way='instance-route']")?.textContent).toBe(ways.viaYggdrasil);
   });
 
   it("says under a connected member's name what it runs on, what it is and its version", async () => {
@@ -461,6 +466,13 @@ describe("the instances grid", () => {
     await renderPage();
     expect(calls).toContain("memberAbout:m1");
     expect(card("m1").textContent).toContain("Unraid · Container · v10.9.4");
+  });
+
+  it("says what an instance that is away last said it was", async () => {
+    peers = [];
+    away = [{ id: "m2", name: "desk", address: "", lastSeen: 1, deployment: "desktop" }];
+    await renderPage();
+    expect(card("m2").querySelector("[data-card-kind]")?.textContent).toBe(en["mcp.kindDesktop"]);
   });
 
   it("asks nobody about a member that is away and leaves the card as it was when none answers", async () => {
@@ -1058,7 +1070,7 @@ describe("a paired phone", () => {
     await renderPage();
     const phone = card("m3");
     expect(phone.textContent).toContain("Pixel 8");
-    expect(phone.textContent).toContain(en["instances.kindApp"]);
+    expect(phone.textContent).toContain(en["fleet.kindAndroid"]);
     expect(phone.textContent).toContain(en["instances.connected"]);
     expect(phone.querySelector("[data-role]")).toBeNull();
     expect(phone.querySelector("img")?.getAttribute("src")).toBe("/logo.svg");

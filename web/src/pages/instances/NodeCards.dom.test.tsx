@@ -338,7 +338,7 @@ describe("NodeCards", () => {
     };
     await renderCards([laptop]);
     const card = document.querySelector('[data-instance="node:c1"]') as HTMLElement;
-    expect(card.querySelector("[data-card-kind]")?.textContent).toBe(`${en["nodes.kindComputer"]} · Windows 11`);
+    expect(card.querySelector("[data-card-kind]")?.textContent).toBe(`${en["mcp.kindDesktop"]} · Windows 11`);
     expect(within(card).getByText(en["nodes.fig.lastBackup"])).toBeTruthy();
     expect(card.querySelector('[data-node-waiting="battery"]')?.textContent).toContain(en["nodes.wait.battery"]);
     const schedule = within(card).getByTestId("node-schedule");

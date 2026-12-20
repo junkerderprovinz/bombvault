@@ -84,7 +84,7 @@ export function ComputerInstances({ name }: { name: string }) {
             cardKey="self"
             name={name || t("instances.thisInstance")}
             kind="self"
-            caption={t("nodes.kindComputer")}
+            caption={t("mcp.kindDesktop")}
             os={health.os}
             badges={<ThisInstanceBadge />}
             facts={<Facts items={[health.version]} />}

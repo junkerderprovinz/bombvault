@@ -1,5 +1,4 @@
-import { listOf, relayViaBadges } from "@glimstone/core";
-import { relayCardText } from "@glimstone/core/relayCardTexts";
+import { listOf } from "@glimstone/core";
 import { Badge } from "@glimstone/react/Badge";
 import { Notice } from "@glimstone/react/Notice";
 import { useState, type ReactNode } from "react";
@@ -13,10 +12,10 @@ import { useToast } from "../../../lib/toast";
 import { useIsDesktop } from "../../../lib/useMediaQuery";
 import { useAbout, useSelfAbout } from "../../instances/about";
 import { RemoveInstanceButton } from "../../instances/RemoveInstanceButton";
+import { RouteBadge } from "../../instances/route";
 import { Card, SubCard } from "../shared";
 import { InstanceBar, Rows, WaitRow } from "./parts";
 import { STAGE_BADGE, type PairStage } from "./pairStage";
-import { memberRoute } from "./routes";
 
 /**
  * Who is in the group: the instances that wait for approval, those that did
@@ -175,13 +174,11 @@ export function GroupCard({
   );
 }
 
-/** A member in reach, with the way its calls take after its name in the relay card's words. */
+/** A member in reach, with the way its calls take after its name. */
 function MemberBar({ member, children }: { member: GroupMember; children: ReactNode }) {
-  const { lang } = useT();
   const about = useAbout(member.id, member.kind !== "android");
-  const [via] = relayViaBadges([memberRoute(member)], relayCardText(lang));
   return (
-    <InstanceBar name={member.name || member.id} kind={member.kind ?? (about?.kind || member.deployment)} badges={<Badge tone={via.tone}>{via.word}</Badge>}>
+    <InstanceBar name={member.name || member.id} kind={member.kind ?? (about?.kind || member.deployment)} badges={<RouteBadge member={member} />}>
       {children}
     </InstanceBar>
   );

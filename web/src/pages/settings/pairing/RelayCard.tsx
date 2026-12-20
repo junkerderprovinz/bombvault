@@ -7,7 +7,7 @@ import { useT } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
 import { useDebouncedSave } from "../../../lib/useDebouncedSave";
 import logo from "../../../../public/logo.svg?raw";
-import { memberRoutes } from "./routes";
+import { memberRoutes } from "../../instances/route";
 
 /** The logo the route picture draws for both instances. */
 const MARK = `data:image/svg+xml,${encodeURIComponent(logo)}`;
