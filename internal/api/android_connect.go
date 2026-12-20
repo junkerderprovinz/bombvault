@@ -1,0 +1,106 @@
+package api
+
+import (
+	"cmp"
+	"context"
+	"net/http"
+	"net/url"
+	"strings"
+
+	"github.com/junkerderprovinz/bombvault/internal/remotes"
+)
+
+// connectRequest is a storage the phone signs into. Name is the remote to keep
+// it as, a free one when empty.
+type connectRequest struct {
+	Provider string            `json:"provider"`
+	Name     string            `json:"name"`
+	Settings map[string]string `json:"settings"`
+	// Dir is the share, the bucket or the start folder. A leading slash starts
+	// at the root of an SFTP server, otherwise the home of its user.
+	Dir string `json:"dir"`
+}
+
+// connection is a storage the phone reached, or a question to answer before it
+// can be reached.
+type connection struct {
+	Location string            `json:"location,omitempty"`
+	Question *remotes.Question `json:"question,omitempty"`
+}
+
+// connectRemote signs into a storage and keeps it as a remote once it answered.
+func (s *Service) connectRemote(ctx context.Context, req connectRequest) (connection, error) {
+	p, err := findProvider(req.Provider)
+	if err != nil {
+		return connection{}, err
+	}
+	settings := req.Settings
+	if settings["url"] != "" {
+		settings["url"] = filesAddress(p, settings["url"], settings["user"])
+	}
+	d, key, err := s.wizardDraft(p, settings)
+	if err != nil {
+		return connection{}, err
+	}
+	// A phone has no SSH key of its own, and rclone gives up on a missing one.
+	delete(d.Settings, "key_file")
+	if d.Backend == "webdav" && d.Settings["vendor"] == "" {
+		d.Settings["vendor"] = "other"
+	}
+	defer func() { s.drafts.keep(key, d) }()
+	question, err := s.remotes().Setup(ctx, &d, setupAnswers(settings))
+	if err != nil || question != nil {
+		return connection{Question: question}, err
+	}
+	if _, err := pinHostKey(ctx, &d); err != nil {
+		return connection{}, err
+	}
+	dir := strings.TrimSpace(req.Dir)
+	if dir != "/" {
+		dir = strings.TrimRight(dir, "/")
+	}
+	// Whoever names a start folder that is not there yet gets it with the first
+	// backup.
+	if err := s.remotes().Reach(ctx, &d, dir); err != nil && (p.ID != "sftp" || !strings.Contains(err.Error(), "directory not found")) {
+		return connection{}, err
+	}
+	if err := finishDraft(&d); err != nil {
+		return connection{}, err
+	}
+	remote, err := s.storeDraft(ctx, d, func(conf string) string { return cmp.Or(req.Name, freeRemoteName(conf, p.ID)) })
+	if err != nil {
+		return connection{}, err
+	}
+	return connection{Location: "rclone:" + remote + ":" + dir}, nil
+}
+
+// filesAddress completes the address of a cloud, as people have it in their
+// browser, to the one its files are under.
+func filesAddress(p remotes.Provider, typed, user string) string {
+	addr := strings.TrimSpace(typed)
+	if !strings.Contains(addr, "://") {
+		addr = "https://" + addr
+	}
+	at := strings.Index(p.URLHint, "/remote.php/")
+	if at < 0 || strings.Contains(addr, "/remote.php/") {
+		return addr
+	}
+	return strings.TrimRight(addr, "/") + strings.Replace(p.URLHint[at:], "USER", url.PathEscape(strings.TrimSpace(user)), 1)
+}
+
+// POST /api/android/connect
+func (h *Handler) handleAndroidConnect(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	req := connectRequest{Settings: map[string]string{}}
+	if !decodeBody(w, r, &req) {
+		return
+	}
+	got, err := h.svc.connectRemote(r.Context(), req)
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"location": got.Location, "question": got.Question}))
+}

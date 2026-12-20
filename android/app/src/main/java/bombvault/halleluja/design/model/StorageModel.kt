@@ -64,14 +64,21 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore, pr
         return Storage("local", label, repo.id, dir.path).also { use(it) }
     }
 
-    /** Stores a share, server or bucket the engine reaches through rclone and returns the location restic reaches it at. */
-    suspend fun addRemote(kind: String, name: String, fields: Map<String, String>, password: String): String =
-        api.addRemote(name, kind, fields, password)
+    /**
+     * Signs into a share, server or bucket and returns the location restic
+     * reaches it at. [fields] are host, port, url, user, vendor, share for the
+     * share or bucket and dir for the folder a server starts in.
+     */
+    suspend fun addRemote(kind: String, name: String, fields: Map<String, String>, password: String): String {
+        val settings = fields.filterKeys { it !in PLACES && it != "vendor" }.mapKeys { (k, _) -> if (kind == "s3") BUCKET[k] ?: k else k }
+        val secret = if (kind == "s3") "secret_access_key" else "pass"
+        return api.connect(if (kind == "oxicloud") "webdav" else kind, settings + (secret to password), PLACES.firstNotNullOfOrNull { fields[it] } ?: "", name).location
+    }
 
     /** Puts a repository in [folder] on the remote at [location] and makes it the place of the backups. */
     suspend fun saveFolder(kind: String, name: String, location: String, folder: String): Storage {
         val at = folder.trim('/')
-        val address = if (at.isEmpty()) location else if (location.endsWith(":")) location + at else "$location/$at"
+        val address = if (at.isEmpty()) location else if (location.last() in ":/") location + at else "$location/$at"
         val repo = api.createRepo("$name/$at", address)
         return Storage(kind, "$name/$at".trimEnd('/'), repo.id).also { use(it) }
     }
@@ -87,6 +94,13 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore, pr
                 // A folder with backups stays where they are.
             }
         }
+    }
+
+    private companion object {
+        val PLACES = listOf("share", "dir")
+
+        /** The fields of a bucket under the names rclone has for them. */
+        val BUCKET = mapOf("url" to "endpoint", "user" to "access_key_id")
     }
 }
 

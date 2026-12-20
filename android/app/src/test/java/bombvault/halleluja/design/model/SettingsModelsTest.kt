@@ -29,7 +29,7 @@ class SettingsModelsTest {
                 path == "/api/repos" && method == "POST" -> Reply(200, JSONObject().put("ok", true).put("repo", JSONObject().put("id", "r9").put("name", json.getString("name")).put("repo", json.getString("repo"))).toString())
                 path == "/api/settings" -> Reply(200, """{"ok":true,"settings":{"filesEnabled":false,"filesSchedule":"off","language":"de"}}""")
                 path == "/api/files" -> Reply(200, """{"ok":true,"fileSets":[{"id":"s1","name":"DCIM","path":"DCIM"}]}""")
-                path == "/api/offsite/rclone-remote" -> Reply(200, """{"ok":true,"location":"rclone:nas:share"}""")
+                path == "/api/android/connect" -> Reply(200, """{"ok":true,"location":"rclone:${json.getString("name")}:${json.getString("dir")}","question":null}""")
                 else -> Reply(200, """{"ok":true}""")
             }
         }
@@ -217,10 +217,41 @@ class SettingsModelsTest {
         val store = PhoneStore(MemoryValues())
         val model = StorageModel(EngineApi(engine), store)
         model.saveFolder("smb", "NAS", model.addRemote("smb", "NAS", mapOf("host" to "nas", "share" to "share", "user" to "anna"), "secret"), "BombVault")
-        val remote = engine.sent.single { it.second == "/api/offsite/rclone-remote" }.third
-        assertEquals("smb", remote.getString("type"))
-        assertEquals("rclone:nas:share/BombVault", engine.sent.single { it.second == "/api/repos" }.third.getString("repo"))
+        val remote = engine.sent.single { it.second == "/api/android/connect" }.third
+        assertEquals("smb", remote.getString("provider"))
+        assertEquals(mapOf("host" to "nas", "pass" to "secret", "user" to "anna"), remote.getJSONObject("settings").texts())
+        assertEquals("rclone:NAS:share/BombVault", engine.sent.single { it.second == "/api/repos" }.third.getString("repo"))
         assertEquals("smb", store.storage!!.kind)
+    }
+}
+
+private fun JSONObject.texts() = keys().asSequence().associateWith { getString(it) }
+
+class RemoteFieldsTest {
+    private val engine = FakeEngine("POST /api/android/connect" to """{"ok":true,"location":"rclone:x:/"}""", "POST /api/repos" to """{"ok":true,"repo":{"id":"r1"}}""")
+    private val model = StorageModel(EngineApi(engine), PhoneStore(MemoryValues()), backsUp = false)
+
+    private fun sent() = engine.bodies("POST /api/android/connect").single()
+
+    @Test
+    fun aBucketGoesOutUnderTheNamesItsServiceUses() = runBlocking {
+        model.addRemote("s3", "s3-x", mapOf("url" to "s3.example.org", "share" to "photos", "user" to "id"), "key")
+        assertEquals("photos", sent().getString("dir"))
+        assertEquals(mapOf("endpoint" to "s3.example.org", "access_key_id" to "id", "secret_access_key" to "key"), sent().getJSONObject("settings").texts())
+    }
+
+    @Test
+    fun aCloudTheEngineHasNoNameForIsPlainWebdav() = runBlocking {
+        model.addRemote("oxicloud", "oxi", mapOf("url" to "https://a.b", "user" to "anna", "vendor" to "other"), "pw")
+        assertEquals("webdav", sent().getString("provider"))
+    }
+
+    @Test
+    fun theStartFolderOfAServerHoldsTheBackups() = runBlocking {
+        val at = model.addRemote("sftp", "x", mapOf("host" to "nas", "user" to "anna", "dir" to "/"), "pw")
+        assertEquals("/", sent().getString("dir"))
+        model.saveFolder("sftp", "x", at, "BombVault/Handy")
+        assertEquals("rclone:x:/BombVault/Handy", engine.bodies("POST /api/repos").single().getString("repo"))
     }
 }
 

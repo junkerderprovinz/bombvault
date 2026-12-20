@@ -236,6 +236,17 @@ func (r *Rclone) draftEnv(ctx context.Context, d Draft) ([]string, error) {
 // Folders lists the folders in dir of a saved remote, or of a draft when d is
 // not nil. At the root of a bucket store they are the buckets.
 func (r *Rclone) Folders(ctx context.Context, remote string, d *Draft, dir string) ([]string, error) {
+	return r.list(ctx, remote, d, strings.Trim(dir, "/"))
+}
+
+// Reach lists dir of a draft just as it is written, so a leading slash is the
+// root of an SFTP server and not the home of its user.
+func (r *Rclone) Reach(ctx context.Context, d *Draft, dir string) error {
+	_, err := r.list(ctx, "", d, dir)
+	return err
+}
+
+func (r *Rclone) list(ctx context.Context, remote string, d *Draft, dir string) ([]string, error) {
 	env, remote, done, err := r.target(ctx, remote, d)
 	if err != nil {
 		return nil, err
@@ -246,7 +257,7 @@ func (r *Rclone) Folders(ctx context.Context, remote string, d *Draft, dir strin
 	// One attempt: a form waits on the answer, and a wrong password does not
 	// get righter by retrying.
 	out, err := r.run(ctx, env, "", "lsjson", "--dirs-only", "--max-depth", "1",
-		"--retries", "1", "--low-level-retries", "1", "--", Join(remote, dir))
+		"--retries", "1", "--low-level-retries", "1", "--", remote+":"+dir)
 	if err != nil {
 		return nil, err
 	}

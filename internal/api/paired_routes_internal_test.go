@@ -267,6 +267,7 @@ var pairedRefused = []string{
 	"GET /api/android/cleanup",
 	"POST /api/android/cancel",
 	"POST /api/android/cleanup",
+	"POST /api/android/connect",
 	"PUT /api/android/choices",
 	"POST /api/android/move/look",
 	"GET /api/android/move",

@@ -293,6 +293,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("GET /api/android/backups", h.handleAndroidBackups)
 	mux.HandleFunc("GET /api/android/cleanup", h.handleAndroidCleanup)
 	mux.HandleFunc("POST /api/android/cleanup", h.handleStartAndroidCleanup)
+	mux.HandleFunc("POST /api/android/connect", h.handleAndroidConnect)
 	mux.HandleFunc("PUT /api/android/choices", h.handleAndroidChoices)
 	mux.HandleFunc("POST /api/android/move/look", h.handleAndroidMoveLook)
 	mux.HandleFunc("GET /api/android/move", h.handleAndroidMove)
