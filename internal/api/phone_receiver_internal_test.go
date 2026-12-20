@@ -206,6 +206,61 @@ func TestAPhoneTakenOutOfTheGroupLosesItsReceiverLogin(t *testing.T) {
 	}
 }
 
+func TestLeavingTheGroupEndsTheReceiverLoginsOfItsPhones(t *testing.T) {
+	attic := newInstance(t, "attic", strings.Repeat("b2", 32))
+	runReceiver(t, attic)
+	listPhone(t, attic, "phone", true)
+	listPhone(t, attic, "drawer", true)
+	phone, drawer := phoneLoginOn(t, attic, "phone"), phoneLoginOn(t, attic, "drawer")
+	rows, err := attic.st.ListFleetPeers()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range rows {
+		if p.MemberID == "drawer" {
+			p.Enabled = false
+			if err := attic.st.UpdateFleetPeer(p); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	rs, _, err := attic.st.GetReceiverServer()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tower, _, err := attic.svc.issueReceiverLogin(context.Background(), rs, "tower", "tower")
+	if err != nil {
+		t.Fatal(err)
+	}
+	backup := filepath.Join(attic.svc.cfg.HostMountRoot, "restic", phone.User, "BombVault", "config")
+	if err := os.MkdirAll(filepath.Dir(backup), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(backup, []byte("repository"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if code, out := attic.do(t, http.MethodDelete, "/api/group", nil); code != http.StatusOK || out["ok"] == false {
+		t.Fatalf("leave: %d %v", code, out)
+	}
+
+	for _, user := range []string{phone.User, drawer.User} {
+		if receiverLetsIn(t, attic, user) {
+			t.Errorf("the receiver still lets %s in", user)
+		}
+	}
+	if !receiverLetsIn(t, attic, tower) {
+		t.Error("the instance sending to the receiver lost its login")
+	}
+	if _, err := os.Stat(backup); err != nil {
+		t.Errorf("the backups of the phone: %v", err)
+	}
+	users, err := attic.st.ReceiverUsers()
+	if err != nil || users["phone"] != phone.User || users["drawer"] != drawer.User {
+		t.Errorf("reserved users = %v, %v", users, err)
+	}
+}
+
 func TestAPhoneLetInAgainGetsItsFolderBack(t *testing.T) {
 	for name, end := range map[string]func(*testing.T, *instance){
 		"revoked": func(t *testing.T, in *instance) {

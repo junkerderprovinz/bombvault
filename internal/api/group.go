@@ -1095,6 +1095,7 @@ func (h *Handler) handleGroupJoin(w http.ResponseWriter, r *http.Request) {
 // handleGroupLeave tells the members in reach that this instance leaves,
 // forgets the group secret and drops the members' Fleet rows. Receivers and
 // pull sources stay, and pair again once this instance joins the group again.
+// The phones lose their receiver logins.
 // DELETE /api/group
 func (h *Handler) handleGroupLeave(w http.ResponseWriter, r *http.Request) {
 	if err := h.leavePairing(r.Context()); err != nil {
@@ -1152,6 +1153,9 @@ func (s *Service) leaveGroup() error {
 
 // forgetGroup drops what this instance keeps of its group's members.
 func (s *Service) forgetGroup() error {
+	if err := s.endPhoneLogins(context.Background()); err != nil {
+		return err
+	}
 	if err := s.store.ForgetMemberKeys(); err != nil {
 		return err
 	}
@@ -1159,6 +1163,25 @@ func (s *Service) forgetGroup() error {
 		return err
 	}
 	return s.store.DropMemberFleetPeers("")
+}
+
+// endPhoneLogins takes back the receiver logins of the group's phones, so a
+// lost phone cannot reach its folder after the group is left. Their users stay
+// reserved and their backups stay, as after a removal.
+func (s *Service) endPhoneLogins(ctx context.Context) error {
+	rows, err := s.store.ListFleetPeers()
+	if err != nil {
+		return err
+	}
+	for _, p := range rows {
+		if p.Kind != "android" || p.MemberID == "" {
+			continue
+		}
+		if err := s.dropReceiverLogin(ctx, p.MemberID); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // leaveNoticeTimeout bounds telling the members about a leave, so a member out
