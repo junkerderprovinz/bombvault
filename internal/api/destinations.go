@@ -547,6 +547,25 @@ func (s *Service) editRcloneConf(edit func(conf string) (string, error)) error {
 	return s.storeRcloneConf(next)
 }
 
+// storeDraft puts a draft into the rclone config as the remote name picks for
+// it, and returns that name.
+func (s *Service) storeDraft(ctx context.Context, d remotes.Draft, name func(conf string) string) (string, error) {
+	settings, err := s.remotes().Settings(ctx, d)
+	if err != nil {
+		return "", err
+	}
+	var remote string
+	err = s.editRcloneConf(func(conf string) (string, error) {
+		remote = name(conf)
+		section, err := settingsSection(remote, d.Backend, settings)
+		if err != nil {
+			return "", err
+		}
+		return replaceRcloneSection(conf, remote, section), nil
+	})
+	return remote, err
+}
+
 // freeRemoteName picks a remote name from the provider's id that the config
 // does not use yet.
 func freeRemoteName(conf, base string) string {
@@ -741,19 +760,7 @@ func (s *Service) SaveNewDestination(ctx context.Context, req draftRequest) (sto
 		if _, err := pinHostKey(ctx, &draft); err != nil {
 			return store.OffsiteTarget{}, err
 		}
-		settings, err := s.remotes().Settings(ctx, draft)
-		if err != nil {
-			return store.OffsiteTarget{}, err
-		}
-		var remote string
-		err = s.editRcloneConf(func(conf string) (string, error) {
-			remote = freeRemoteName(conf, p.ID)
-			section, err := settingsSection(remote, draft.Backend, settings)
-			if err != nil {
-				return "", err
-			}
-			return replaceRcloneSection(conf, remote, section), nil
-		})
+		remote, err := s.storeDraft(ctx, draft, func(conf string) string { return freeRemoteName(conf, p.ID) })
 		if err != nil {
 			return store.OffsiteTarget{}, err
 		}

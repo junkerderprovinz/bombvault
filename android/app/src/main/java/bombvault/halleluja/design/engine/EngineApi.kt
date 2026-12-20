@@ -134,6 +134,15 @@ data class Template(
     val olderThanDays: Int = 0,
 )
 
+/** One way to answer a [Question]. */
+data class Choice(val value: String, val label: String)
+
+/** What a storage asks before it can be used, such as which of several drives. The answer goes back as the setting [name]. */
+data class Question(val name: String, val choices: List<Choice>)
+
+/** The address restic reaches a storage at, or the [question] to answer first. */
+data class Connection(val location: String, val question: Question? = null)
+
 /** How full a storage place is, with null for what the place cannot say. */
 data class PlaceRoom(val used: Long? = null, val free: Long? = null) {
     /** How much of the place is taken in percent, or null when that is unknown. */
@@ -367,11 +376,17 @@ class EngineApi(private val transport: Transport) {
         Versions(text("restic"), text("rclone"))
     }
 
-    /** Stores an SMB, WebDAV, SFTP or S3 remote and returns the location restic reaches it at. */
-    suspend fun addRemote(name: String, type: String, fields: Map<String, String>, password: String): String {
-        val body = JSONObject().put("name", name).put("type", type).put("password", password)
-        for ((k, v) in fields) body.put(k, v)
-        return post("/api/offsite/rclone-remote", body).getString("location")
+    /**
+     * Signs into a storage and keeps it once it answered, under [name] or a free
+     * one. [settings] are the options rclone has for the [provider].
+     */
+    suspend fun connect(provider: String, settings: Map<String, String>, dir: String = "", name: String = ""): Connection {
+        val body = JSONObject().put("provider", provider).put("settings", JSONObject(settings)).put("dir", dir).put("name", name)
+        val o = post("/api/android/connect", body)
+        val question = o.optJSONObject("question")?.let { q ->
+            Question(q.getString("name"), list(q.optJSONArray("choices")) { Choice(it.getString("value"), it.optString("help")) })
+        }
+        return Connection(o.optString("location"), question)
     }
 
     suspend fun templates(): List<Template> = list(get("/api/android/templates").optJSONArray("templates")) { t ->
