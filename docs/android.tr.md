@@ -25,7 +25,7 @@ Onu **Ayarlar, Depolama yeri** altında seçersin:
 
 - **Bu telefonda:** telefonun depolama alanında, bir SD kartta ya da bir USB bellekte bir klasör.
 - **Ağda:** SMB, SFTP, WebDAV ya da eşleştirilmiş bir BombVault sunucusu.
-- **Bulutta:** tarayıcıda oturum açılan Google Drive, OneDrive, Dropbox ve diğerleri, giriş bilgilerinle MEGA ve Proton Drive gibi hizmetler, bir de kendi sunucundaki Nextcloud, ownCloud, OpenCloud, OxiCloud ya da Seafile. Oturum açarken ikinci bir kod isteyen bir hesap yalnızca tarayıcının açıldığı yerlerde çalışır.
+- **Bulutta:** tarayıcıda oturum açılan Google Drive, OneDrive, Dropbox ve diğerleri, giriş bilgilerinle MEGA ve Proton Drive gibi hizmetler, hesabından alacağın bir API anahtarı ya da token ile bağlanan başka hizmetler, bir de kendi sunucundaki Nextcloud, ownCloud, OpenCloud, OxiCloud ya da Seafile. Hesabın iki adımlı doğrulama kullanıyorsa MEGA, Proton Drive, iCloud Drive ve Internxt için kodu da girebilirsin.
 - **Nesne depolama:** Amazon S3 ve onun gibi çalışan hizmetler.
 
 BombVault bir şey kaydetmeden önce bağlantıyı dener, böylece yanlış bir adres ya da parola hemen belli olur. Yer azaldığında genel bakış bunu söyler ve **Yer aç** silebileceğin yedekleri listeler. Korunan yedekler ve en yenisi her zaman kalır.

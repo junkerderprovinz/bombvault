@@ -25,7 +25,7 @@ Vous le choisissez dans **Réglages, Lieu de stockage** :
 
 - **Sur ce téléphone :** un dossier dans la mémoire du téléphone, sur une carte SD ou sur une clé USB.
 - **Sur le réseau :** SMB, SFTP, WebDAV ou un serveur BombVault appairé.
-- **Dans le cloud :** Google Drive, OneDrive, Dropbox et d'autres avec une connexion dans le navigateur, des services comme MEGA et Proton Drive avec vos identifiants, et Nextcloud, ownCloud, OpenCloud, OxiCloud ou Seafile sur votre propre serveur. Un compte qui demande un deuxième code à la connexion ne fonctionne que là où le navigateur s'ouvre.
+- **Dans le cloud :** Google Drive, OneDrive, Dropbox et d'autres avec une connexion dans le navigateur, des services comme MEGA et Proton Drive avec vos identifiants, d'autres avec une clé API ou un jeton de votre compte, et Nextcloud, ownCloud, OpenCloud, OxiCloud ou Seafile sur votre propre serveur. Si votre compte utilise la double authentification, vous pouvez aussi saisir le code pour MEGA, Proton Drive, iCloud Drive et Internxt.
 - **Stockage objet :** Amazon S3 et les services qui fonctionnent de la même façon.
 
 BombVault essaie la connexion avant d'enregistrer quoi que ce soit, si bien qu'une mauvaise adresse ou un mauvais mot de passe se voit tout de suite. Quand la place vient à manquer, l'aperçu le signale et **Faire de la place** liste les sauvegardes que vous pouvez supprimer. Les sauvegardes protégées et la plus récente restent toujours.

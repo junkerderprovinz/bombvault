@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Đang kết nối</string>
     <string name="ui_conn_waiting_sub">Việc này mất một lúc.</string>
     <string name="ui_conn_fail_sub">Mình không kết nối được kho lưu trữ. Kiểm tra địa chỉ và thông tin đăng nhập.</string>
-    <string name="ui_conn_unsupported">Ứng dụng chưa thiết lập được kết nối này. Dùng SMB, SFTP, WebDAV hoặc S3, hoặc thiết lập trên máy chủ của bạn.</string>
     <string name="ui_f_host">Máy chủ</string>
     <string name="ui_f_share">Thư mục chia sẻ</string>
     <string name="ui_f_url">Địa chỉ máy chủ</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Lưu bản sao lưu ở đâu?</string>
     <string name="ui_app_perms_save">Sao lưu cả các quyền</string>
     <string name="ui_app_perms_save_tip">BombVault ghi nhớ ứng dụng được phép làm gì.</string>
+    <string name="ui_cloud_open">Mở %1$s</string>
+    <string name="ui_ask_wrong">Chưa được. Hãy kiểm tra và thử lại.</string>
     <plurals name="ui_apps">
         <item quantity="other">%d ứng dụng</item>
     </plurals>

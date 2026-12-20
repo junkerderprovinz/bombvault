@@ -25,7 +25,7 @@ Je kiest hem onder **Instellingen, Opslaglocatie**:
 
 - **Op deze telefoon:** een map in de opslag van de telefoon, op een SD-kaart of op een USB-stick.
 - **In het netwerk:** SMB, SFTP, WebDAV of een gekoppelde BombVault-server.
-- **In de cloud:** Google Drive, OneDrive, Dropbox en andere met aanmelden in de browser, diensten zoals MEGA en Proton Drive met je inloggegevens, en Nextcloud, ownCloud, OpenCloud, OxiCloud of Seafile op je eigen server. Een account dat bij het aanmelden om een tweede code vraagt, werkt alleen waar de browser opent.
+- **In de cloud:** Google Drive, OneDrive, Dropbox en andere met aanmelden in de browser, diensten zoals MEGA en Proton Drive met je inloggegevens, andere met een API-sleutel of token uit je account, en Nextcloud, ownCloud, OpenCloud, OxiCloud of Seafile op je eigen server. Gebruikt je account tweestapsverificatie, dan kun je bij MEGA, Proton Drive, iCloud Drive en Internxt ook de code invoeren.
 - **Objectopslag:** Amazon S3 en diensten die net zo werken.
 
 BombVault probeert de verbinding voordat het iets opslaat, dus een verkeerd adres of wachtwoord valt meteen op. Raakt de ruimte vol, dan zegt het overzicht dat, en **Ruimte maken** laat zien welke back-ups je kunt verwijderen. Beveiligde back-ups en de nieuwste blijven altijd staan.

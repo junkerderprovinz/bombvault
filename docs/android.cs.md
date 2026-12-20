@@ -25,7 +25,7 @@ Vybereš ho v části **Nastavení, Místo uložení**:
 
 - **V tomto telefonu:** složka v paměti telefonu, na SD kartě nebo na USB disku.
 - **V síti:** SMB, SFTP, WebDAV nebo spárovaný server BombVault.
-- **V cloudu:** Google Drive, OneDrive, Dropbox a další s přihlášením v prohlížeči, služby jako MEGA a Proton Drive s tvými přihlašovacími údaji a Nextcloud, ownCloud, OpenCloud, OxiCloud nebo Seafile na tvém vlastním serveru. Účet, který při přihlášení chce druhý kód, funguje jen tam, kde se otevře prohlížeč.
+- **V cloudu:** Google Drive, OneDrive, Dropbox a další s přihlášením v prohlížeči, služby jako MEGA a Proton Drive s tvými přihlašovacími údaji, jiné s klíčem API nebo tokenem z tvého účtu a Nextcloud, ownCloud, OpenCloud, OxiCloud nebo Seafile na tvém vlastním serveru. Když má tvůj účet dvoufázové přihlášení, můžeš u služeb MEGA, Proton Drive, iCloud Drive a Internxt zadat i kód.
 - **Objektové úložiště:** Amazon S3 a služby, které fungují stejně.
 
 Než BombVault něco uloží, vyzkouší připojení, takže špatnou adresu nebo heslo poznáš hned. Když dochází místo, řekne ti to přehled a **Uvolnit místo** vypíše zálohy, které můžeš smazat. Chráněné zálohy a ta nejnovější vždy zůstanou.

@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Jungiuosi</string>
     <string name="ui_conn_waiting_sub">Tai užtrunka akimirką.</string>
     <string name="ui_conn_fail_sub">Nepavyksta pasiekti saugyklos. Patikrink adresą ir prisijungimo duomenis.</string>
-    <string name="ui_conn_unsupported">Programa dar negali nustatyti šio ryšio. Naudok SMB, SFTP, WebDAV arba S3 arba nustatyk jį savo serveryje.</string>
     <string name="ui_f_host">Serveris</string>
     <string name="ui_f_share">Bendras išteklius</string>
     <string name="ui_f_url">Serverio adresas</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Kur dėti atsargines kopijas?</string>
     <string name="ui_app_perms_save">Kopijuoti ir leidimus</string>
     <string name="ui_app_perms_save_tip">BombVault įsimena, kas programai leidžiama.</string>
+    <string name="ui_cloud_open">Atidaryti %1$s</string>
+    <string name="ui_ask_wrong">Nepavyko. Patikrink ir bandyk dar kartą.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d programa</item>
         <item quantity="few">%d programos</item>

@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Yhdistän</string>
     <string name="ui_conn_waiting_sub">Se kestää hetken.</string>
     <string name="ui_conn_fail_sub">En tavoita tallennustilaa. Tarkista osoite ja kirjautumistiedot.</string>
-    <string name="ui_conn_unsupported">Sovellus ei osaa vielä määrittää tätä yhteyttä. Käytä SMB:tä, SFTP:tä, WebDAVia tai S3:a tai määritä se palvelimellasi.</string>
     <string name="ui_f_host">Palvelin</string>
     <string name="ui_f_share">Jako</string>
     <string name="ui_f_url">Palvelimen osoite</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Minne varmuuskopiot menevät?</string>
     <string name="ui_app_perms_save">Varmuuskopioi myös käyttöoikeudet</string>
     <string name="ui_app_perms_save_tip">BombVault muistaa, mitä sovellus saa tehdä.</string>
+    <string name="ui_cloud_open">Avaa %1$s</string>
+    <string name="ui_ask_wrong">Se ei onnistunut. Tarkista ja yritä uudelleen.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d sovellus</item>
         <item quantity="other">%d sovellusta</item>

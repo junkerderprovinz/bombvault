@@ -25,7 +25,7 @@ Du wählst ihn unter **Einstellungen, Speicherort**:
 
 - **Auf diesem Handy:** ein Ordner im Speicher des Handys, auf einer SD-Karte oder auf einem USB-Stick.
 - **Im Netzwerk:** SMB, SFTP, WebDAV oder ein gekoppelter BombVault-Server.
-- **In der Cloud:** Google Drive, OneDrive, Dropbox und andere mit einer Anmeldung im Browser, Dienste wie MEGA und Proton Drive mit deinen Zugangsdaten und Nextcloud, ownCloud, OpenCloud, OxiCloud oder Seafile auf deinem eigenen Server. Ein Konto, das bei der Anmeldung nach einem zweiten Code fragt, geht nur dort, wo sich der Browser öffnet.
+- **In der Cloud:** Google Drive, OneDrive, Dropbox und andere mit einer Anmeldung im Browser, Dienste wie MEGA und Proton Drive mit deinen Zugangsdaten, andere mit einem API-Schlüssel oder Token aus deinem Konto und Nextcloud, ownCloud, OpenCloud, OxiCloud oder Seafile auf deinem eigenen Server. Nutzt dein Konto die Zwei-Faktor-Anmeldung, gibst du den Code bei MEGA, Proton Drive, iCloud Drive und Internxt einfach mit ein.
 - **Objektspeicher:** Amazon S3 und Dienste, die genauso arbeiten.
 
 Bevor BombVault etwas speichert, probiert es die Verbindung aus. Eine falsche Adresse oder ein falsches Passwort fällt also sofort auf. Wird der Platz knapp, sagt dir das die Übersicht, und **Platz schaffen** listet die Sicherungen auf, die du löschen kannst. Geschützte Sicherungen und die neueste bleiben immer.

@@ -25,7 +25,7 @@ BombVault が動いている間は通知が表示され、Android に終了さ�
 
 - **このスマホ内：** スマートフォンのストレージ、SDカード、または USB メモリのフォルダー。
 - **ネットワーク上：** SMB、SFTP、WebDAV、またはペアリング済みの BombVault サーバー。
-- **クラウド上：** ブラウザーでサインインする Google Drive、OneDrive、Dropbox など、ログイン情報を使う MEGA や Proton Drive などのサービス、そして自分のサーバーにある Nextcloud、ownCloud、OpenCloud、OxiCloud、Seafile。サインイン時に2つ目のコードを求めるアカウントは、ブラウザーが開くサービスでのみ使えます。
+- **クラウド上：** ブラウザーでサインインする Google Drive、OneDrive、Dropbox など、ログイン情報を使う MEGA や Proton Drive などのサービス、アカウントの API キーやトークンを使うサービス、そして自分のサーバーにある Nextcloud、ownCloud、OpenCloud、OxiCloud、Seafile。2段階認証を使っている場合、MEGA、Proton Drive、iCloud Drive、Internxt ではコードも入力できます。
 - **オブジェクトストレージ：** Amazon S3 と、同じように動くサービス。
 
 BombVault は保存する前に接続を試すので、アドレスやパスワードの間違いはすぐにわかります。空きが少なくなると概要に表示され、**空きを作る**で削除できるバックアップの一覧が開きます。保護されたバックアップと最新のものは必ず残ります。

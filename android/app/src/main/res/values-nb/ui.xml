@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Kobler til</string>
     <string name="ui_conn_waiting_sub">Det tar et øyeblikk.</string>
     <string name="ui_conn_fail_sub">Jeg når ikke lagringen. Sjekk adressen og påloggingsopplysningene.</string>
-    <string name="ui_conn_unsupported">Appen kan ikke sette opp denne tilkoblingen ennå. Bruk SMB, SFTP, WebDAV eller S3, eller sett den opp på serveren din.</string>
     <string name="ui_f_host">Server</string>
     <string name="ui_f_share">Deling</string>
     <string name="ui_f_url">Serveradresse</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Hvor skal sikkerhetskopiene ligge?</string>
     <string name="ui_app_perms_save">Sikkerhetskopier også tillatelser</string>
     <string name="ui_app_perms_save_tip">BombVault husker hva appen har lov til.</string>
+    <string name="ui_cloud_open">Åpne %1$s</string>
+    <string name="ui_ask_wrong">Det gikk ikke. Sjekk det og prøv igjen.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apper</item>

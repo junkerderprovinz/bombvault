@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">接続しています</string>
     <string name="ui_conn_waiting_sub">少し時間がかかります。</string>
     <string name="ui_conn_fail_sub">ストレージに接続できません。アドレスとログイン情報を確認してください。</string>
-    <string name="ui_conn_unsupported">アプリはまだこの接続を設定できません。SMB、SFTP、WebDAV、S3を使うか、サーバー側で設定してください。</string>
     <string name="ui_f_host">サーバー</string>
     <string name="ui_f_share">共有名</string>
     <string name="ui_f_url">サーバーのアドレス</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">バックアップをどこに保存しますか？</string>
     <string name="ui_app_perms_save">権限もバックアップする</string>
     <string name="ui_app_perms_save_tip">アプリに許可されていることを BombVault が覚えておきます。</string>
+    <string name="ui_cloud_open">%1$s を開く</string>
+    <string name="ui_ask_wrong">うまくいきませんでした。確認してもう一度お試しください。</string>
     <plurals name="ui_apps">
         <item quantity="other">%d個のアプリ</item>
     </plurals>

@@ -25,7 +25,7 @@ Choose it under **Settings, Storage place**:
 
 - **On this phone:** a folder in the phone storage, on an SD card or on a USB stick.
 - **On the network:** SMB, SFTP, WebDAV or a paired BombVault server.
-- **In the cloud:** Google Drive, OneDrive, Dropbox and others with a sign-in in the browser, services such as MEGA and Proton Drive with your login, and Nextcloud, ownCloud, OpenCloud, OxiCloud or Seafile on your own server. An account that asks for a second code at the sign-in only works where the browser opens.
+- **In the cloud:** Google Drive, OneDrive, Dropbox and others with a sign-in in the browser, services such as MEGA and Proton Drive with your login, others with an API key or token from your account, and Nextcloud, ownCloud, OpenCloud, OxiCloud or Seafile on your own server. If your account uses two-factor sign-in, you can also enter the code for MEGA, Proton Drive, iCloud Drive and Internxt.
 - **Object storage:** Amazon S3 and services that work like it.
 
 BombVault connects before it saves anything, so a wrong address or password shows up right away. When the place gets full, the overview says so and **Make room** lists the backups you can delete. Protected backups and the newest one always stay.

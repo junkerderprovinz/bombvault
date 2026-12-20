@@ -25,7 +25,7 @@ Cât timp BombVault rulează, vezi o notificare care are grijă ca Android să n
 
 - **Pe acest telefon:** un dosar din memoria telefonului, de pe un card SD sau de pe un stick USB.
 - **În rețea:** SMB, SFTP, WebDAV sau un server BombVault împerecheat.
-- **În cloud:** Google Drive, OneDrive, Dropbox și altele cu autentificare în browser, servicii precum MEGA și Proton Drive cu datele tale de conectare, și Nextcloud, ownCloud, OpenCloud, OxiCloud sau Seafile pe serverul tău. Un cont care cere un al doilea cod la autentificare funcționează doar acolo unde se deschide browserul.
+- **În cloud:** Google Drive, OneDrive, Dropbox și altele cu autentificare în browser, servicii precum MEGA și Proton Drive cu datele tale de conectare, altele cu o cheie API sau un token din contul tău, și Nextcloud, ownCloud, OpenCloud, OxiCloud sau Seafile pe serverul tău. Dacă folosești autentificarea în doi pași, la MEGA, Proton Drive, iCloud Drive și Internxt poți introduce și codul.
 - **Stocare de obiecte:** Amazon S3 și serviciile care funcționează la fel.
 
 BombVault încearcă conexiunea înainte să salveze ceva, așa că o adresă sau o parolă greșită se vede imediat. Când locul se umple, prezentarea îți spune, iar **Fă loc** arată copiile pe care le poți șterge. Copiile protejate și cea mai nouă rămân mereu.

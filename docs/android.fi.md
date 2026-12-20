@@ -25,7 +25,7 @@ Valitset sen kohdassa **Asetukset, Tallennuspaikka**:
 
 - **Tässä puhelimessa:** kansio puhelimen muistissa, SD-kortilla tai USB-tikulla.
 - **Verkossa:** SMB, SFTP, WebDAV tai pariliitetty BombVault-palvelin.
-- **Pilvessä:** Google Drive, OneDrive, Dropbox ja muut, joihin kirjaudutaan selaimessa, palvelut kuten MEGA ja Proton Drive omilla tunnuksillasi sekä Nextcloud, ownCloud, OpenCloud, OxiCloud tai Seafile omalla palvelimellasi. Tili, joka pyytää kirjautuessa toisen koodin, toimii vain siellä, missä selain avautuu.
+- **Pilvessä:** Google Drive, OneDrive, Dropbox ja muut, joihin kirjaudutaan selaimessa, palvelut kuten MEGA ja Proton Drive omilla tunnuksillasi, toiset tilisi API-avaimella tai tunnisteella sekä Nextcloud, ownCloud, OpenCloud, OxiCloud tai Seafile omalla palvelimellasi. Jos tililläsi on kaksivaiheinen kirjautuminen, voit antaa myös koodin palveluille MEGA, Proton Drive, iCloud Drive ja Internxt.
 - **Objektitallennus:** Amazon S3 ja samalla tavalla toimivat palvelut.
 
 BombVault kokeilee yhteyttä ennen kuin se tallentaa mitään, joten väärä osoite tai salasana huomataan heti. Kun tila käy vähiin, yleiskatsaus kertoo siitä ja **Tee tilaa** luettelee varmuuskopiot, jotka voit poistaa. Suojatut varmuuskopiot ja uusin säilyvät aina.

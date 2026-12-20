@@ -25,7 +25,7 @@ Bạn chọn nơi này trong **Cài đặt, Nơi lưu trữ**:
 
 - **Trên điện thoại này:** một thư mục trong bộ nhớ điện thoại, trên thẻ SD hoặc trên USB.
 - **Trên mạng:** SMB, SFTP, WebDAV hoặc một máy chủ BombVault đã ghép nối.
-- **Trên đám mây:** Google Drive, OneDrive, Dropbox và các dịch vụ khác đăng nhập trong trình duyệt, các dịch vụ như MEGA và Proton Drive với thông tin đăng nhập của bạn, và Nextcloud, ownCloud, OpenCloud, OxiCloud hoặc Seafile trên máy chủ của chính bạn. Tài khoản đòi mã thứ hai khi đăng nhập chỉ dùng được ở những nơi trình duyệt mở ra.
+- **Trên đám mây:** Google Drive, OneDrive, Dropbox và các dịch vụ khác đăng nhập trong trình duyệt, các dịch vụ như MEGA và Proton Drive với thông tin đăng nhập của bạn, các dịch vụ khác với khóa API hoặc token từ tài khoản của bạn, và Nextcloud, ownCloud, OpenCloud, OxiCloud hoặc Seafile trên máy chủ của chính bạn. Nếu tài khoản của bạn dùng xác thực hai bước, bạn cũng có thể nhập mã cho MEGA, Proton Drive, iCloud Drive và Internxt.
 - **Lưu trữ đối tượng:** Amazon S3 và các dịch vụ hoạt động giống như vậy.
 
 BombVault thử kết nối trước khi lưu bất cứ thứ gì, nên địa chỉ hay mật khẩu sai sẽ lộ ra ngay. Khi sắp hết chỗ, phần tổng quan sẽ báo và **Dọn chỗ trống** liệt kê các bản sao lưu bạn có thể xóa. Các bản sao lưu được bảo vệ và bản mới nhất luôn được giữ lại.

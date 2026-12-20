@@ -25,7 +25,7 @@ Du velger det under **Innstillinger, Lagringssted**:
 
 - **På denne telefonen:** en mappe i lagringen på telefonen, på et SD-kort eller på en minnepinne.
 - **På nettverket:** SMB, SFTP, WebDAV eller en paret BombVault-server.
-- **I skyen:** Google Drive, OneDrive, Dropbox og andre med pålogging i nettleseren, tjenester som MEGA og Proton Drive med påloggingen din, og Nextcloud, ownCloud, OpenCloud, OxiCloud eller Seafile på din egen server. En konto som ber om en ekstra kode ved pålogging, virker bare der nettleseren åpnes.
+- **I skyen:** Google Drive, OneDrive, Dropbox og andre med pålogging i nettleseren, tjenester som MEGA og Proton Drive med påloggingen din, andre med en API-nøkkel eller et token fra kontoen din, og Nextcloud, ownCloud, OpenCloud, OxiCloud eller Seafile på din egen server. Bruker kontoen din totrinnspålogging, kan du også skrive inn koden for MEGA, Proton Drive, iCloud Drive og Internxt.
 - **Objektlagring:** Amazon S3 og tjenester som virker på samme måte.
 
 BombVault prøver tilkoblingen før det lagrer noe, så en feil adresse eller et feil passord merkes med en gang. Når det begynner å bli fullt, sier oversikten fra, og **Lag plass** viser hvilke sikkerhetskopier du kan slette. Beskyttede sikkerhetskopier og den nyeste blir alltid liggende.

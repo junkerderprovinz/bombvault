@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Свързвам се</string>
     <string name="ui_conn_waiting_sub">Отнема малко.</string>
     <string name="ui_conn_fail_sub">Не мога да стигна до хранилището. Провери адреса и данните за вход.</string>
-    <string name="ui_conn_unsupported">Приложението още не може да настрои тази връзка. Ползвай SMB, SFTP, WebDAV или S3 или я настрой на сървъра си.</string>
     <string name="ui_f_host">Сървър</string>
     <string name="ui_f_share">Споделена папка</string>
     <string name="ui_f_url">Адрес на сървъра</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Къде да отиват архивите?</string>
     <string name="ui_app_perms_save">Архивирай и разрешенията</string>
     <string name="ui_app_perms_save_tip">BombVault запомня какво е разрешено на приложението.</string>
+    <string name="ui_cloud_open">Отвори %1$s</string>
+    <string name="ui_ask_wrong">Това не се получи. Провери го и опитай отново.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d приложение</item>
         <item quantity="other">%d приложения</item>

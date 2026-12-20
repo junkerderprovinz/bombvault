@@ -25,7 +25,7 @@ A **Beállítások, Tárhely** oldalon választod ki:
 
 - **Ezen a telefonon:** mappa a telefon tárhelyén, egy SD-kártyán vagy egy pendrive-on.
 - **A hálózaton:** SMB, SFTP, WebDAV vagy egy párosított BombVault-szerver.
-- **A felhőben:** Google Drive, OneDrive, Dropbox és mások böngészős bejelentkezéssel, olyan szolgáltatások, mint a MEGA és a Proton Drive a belépési adataiddal, valamint Nextcloud, ownCloud, OpenCloud, OxiCloud vagy Seafile a saját szervereden. Az a fiók, amely bejelentkezéskor második kódot is kér, csak ott működik, ahol a böngésző megnyílik.
+- **A felhőben:** Google Drive, OneDrive, Dropbox és mások böngészős bejelentkezéssel, olyan szolgáltatások, mint a MEGA és a Proton Drive a belépési adataiddal, mások a fiókodból származó API-kulccsal vagy tokennel, valamint Nextcloud, ownCloud, OpenCloud, OxiCloud vagy Seafile a saját szervereden. Ha a fiókod kétlépcsős bejelentkezést használ, a MEGA, a Proton Drive, az iCloud Drive és az Internxt esetén a kódot is megadhatod.
 - **Objektumtár:** Amazon S3 és a hozzá hasonlóan működő szolgáltatások.
 
 A BombVault kipróbálja a kapcsolatot, mielőtt bármit elmentene, így a hibás cím vagy jelszó azonnal kiderül. Ha fogy a hely, az áttekintés szól, a **Hely felszabadítása** pedig felsorolja a törölhető mentéseket. A védett mentések és a legfrissebb mindig megmaradnak.

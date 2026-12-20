@@ -4,6 +4,7 @@ import bombvault.halleluja.design.R
 import bombvault.halleluja.design.engine.Choice
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.Question
+import bombvault.halleluja.design.ui.CloudProviders
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -54,8 +55,15 @@ class CloudsTest {
 
     @Test
     fun aServiceIsSignedIntoInTheBrowserOrInAForm() {
-        assertTrue("kdrive" in SignInModel.SERVICES && "premiumize" in SignInModel.SERVICES)
-        for (service in Clouds.all) assertEquals(service.id, service.id !in SignInModel.SERVICES, service.fields.any { it.secret })
+        assertTrue(Clouds.of("kdrive")!!.inBrowser && Clouds.of("premiumize")!!.inBrowser)
+        for (service in Clouds.all) assertEquals(service.id, !service.inBrowser, service.fields.any { it.secret })
+    }
+
+    @Test
+    fun everyTileConnectsOrSaysWhyItCannot() {
+        val tiles = CloudProviders.map { it.id }
+        for (id in tiles) assertTrue(id, Clouds.of(id) != null || Clouds.reasonAgainst(id) != null)
+        for (service in Clouds.all) assertTrue(service.id, service.id in tiles)
     }
 
     @Test

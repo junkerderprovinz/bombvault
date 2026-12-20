@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Bağlanılıyor</string>
     <string name="ui_conn_waiting_sub">Bu biraz sürer.</string>
     <string name="ui_conn_fail_sub">Depolamaya ulaşamıyorum. Adresi ve giriş bilgilerini kontrol et.</string>
-    <string name="ui_conn_unsupported">Uygulama bu bağlantıyı henüz kuramıyor. SMB, SFTP, WebDAV veya S3 kullan ya da sunucunda kur.</string>
     <string name="ui_f_host">Sunucu</string>
     <string name="ui_f_share">Paylaşım</string>
     <string name="ui_f_url">Sunucu adresi</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Yedekler nereye gitsin?</string>
     <string name="ui_app_perms_save">İzinleri de yedekle</string>
     <string name="ui_app_perms_save_tip">BombVault, uygulamaya nelerin izinli olduğunu hatırlar.</string>
+    <string name="ui_cloud_open">%1$s aç</string>
+    <string name="ui_ask_wrong">Bu olmadı. Kontrol edip yeniden dene.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d uygulama</item>
         <item quantity="other">%d uygulama</item>

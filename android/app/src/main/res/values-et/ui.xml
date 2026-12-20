@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Ühendan</string>
     <string name="ui_conn_waiting_sub">See võtab hetke.</string>
     <string name="ui_conn_fail_sub">Ma ei pääse salvestusruumini. Kontrolli aadressi ja sisselogimisandmeid.</string>
-    <string name="ui_conn_unsupported">Rakendus ei oska seda ühendust veel seadistada. Kasuta SMB-d, SFTP-d, WebDAVi või S3-te või seadista see oma serveris.</string>
     <string name="ui_f_host">Server</string>
     <string name="ui_f_share">Jagatud kaust</string>
     <string name="ui_f_url">Serveri aadress</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Kuhu peaksid varukoopiad minema?</string>
     <string name="ui_app_perms_save">Varunda ka load</string>
     <string name="ui_app_perms_save_tip">BombVault jätab meelde, mida rakendus tohib teha.</string>
+    <string name="ui_cloud_open">Ava %1$s</string>
+    <string name="ui_ask_wrong">See ei õnnestunud. Kontrolli üle ja proovi uuesti.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d rakendus</item>
         <item quantity="other">%d rakendust</item>

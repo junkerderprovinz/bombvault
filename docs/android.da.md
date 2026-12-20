@@ -25,7 +25,7 @@ Du vælger det under **Indstillinger, Lagringssted**:
 
 - **På denne telefon:** en mappe i telefonens lager, på et SD-kort eller på et USB-stik.
 - **På netværket:** SMB, SFTP, WebDAV eller en parret BombVault-server.
-- **I skyen:** Google Drive, OneDrive, Dropbox og andre med login i browseren, tjenester som MEGA og Proton Drive med dit login og Nextcloud, ownCloud, OpenCloud, OxiCloud eller Seafile på din egen server. En konto, der beder om en ekstra kode ved login, virker kun der, hvor browseren åbner.
+- **I skyen:** Google Drive, OneDrive, Dropbox og andre med login i browseren, tjenester som MEGA og Proton Drive med dit login, andre med en API-nøgle eller et token fra din konto og Nextcloud, ownCloud, OpenCloud, OxiCloud eller Seafile på din egen server. Bruger din konto totrinslogin, kan du også indtaste koden til MEGA, Proton Drive, iCloud Drive og Internxt.
 - **Objektlager:** Amazon S3 og tjenester, der fungerer på samme måde.
 
 BombVault prøver forbindelsen, før det gemmer noget, så en forkert adresse eller adgangskode opdages med det samme. Når pladsen bliver trang, siger oversigten til, og **Skab plads** viser de sikkerhedskopier, du kan slette. Beskyttede sikkerhedskopier og den nyeste bliver altid.

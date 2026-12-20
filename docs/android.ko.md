@@ -25,7 +25,7 @@ BombVault가 실행되는 동안에는 Android가 종료하지 않도록 알림�
 
 - **이 휴대폰에:** 휴대폰 저장 공간, SD 카드 또는 USB 메모리에 있는 폴더입니다.
 - **네트워크에:** SMB, SFTP, WebDAV 또는 페어링한 BombVault 서버입니다.
-- **클라우드에:** 브라우저에서 로그인하는 Google Drive, OneDrive, Dropbox 등, 로그인 정보를 쓰는 MEGA와 Proton Drive 같은 서비스, 그리고 내 서버에 있는 Nextcloud, ownCloud, OpenCloud, OxiCloud 또는 Seafile입니다. 로그인할 때 두 번째 코드를 묻는 계정은 브라우저가 열리는 서비스에서만 쓸 수 있습니다.
+- **클라우드에:** 브라우저에서 로그인하는 Google Drive, OneDrive, Dropbox 등, 로그인 정보를 쓰는 MEGA와 Proton Drive 같은 서비스, 계정의 API 키나 토큰을 쓰는 서비스, 그리고 내 서버에 있는 Nextcloud, ownCloud, OpenCloud, OxiCloud 또는 Seafile입니다. 2단계 인증을 쓰는 계정이라면 MEGA, Proton Drive, iCloud Drive, Internxt에서는 코드도 입력할 수 있습니다.
 - **오브젝트 스토리지:** Amazon S3와 같은 방식으로 동작하는 서비스입니다.
 
 BombVault는 저장하기 전에 연결을 시험하므로 잘못된 주소나 비밀번호를 바로 알 수 있습니다. 공간이 부족해지면 개요가 알려 주고, **공간 확보**에서 삭제할 수 있는 백업을 보여 줍니다. 보호된 백업과 가장 최근 백업은 항상 남습니다.

@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Connexion en cours</string>
     <string name="ui_conn_waiting_sub">Ça prend un instant.</string>
     <string name="ui_conn_fail_sub">Je n\'arrive pas à joindre le stockage. Vérifie l\'adresse et les identifiants.</string>
-    <string name="ui_conn_unsupported">L\'appli ne sait pas encore configurer cette connexion. Utilise SMB, SFTP, WebDAV ou S3, ou configure-la sur ton serveur.</string>
     <string name="ui_f_host">Serveur</string>
     <string name="ui_f_share">Partage</string>
     <string name="ui_f_url">Adresse du serveur</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Où doivent aller les sauvegardes ?</string>
     <string name="ui_app_perms_save">Sauvegarder aussi les autorisations</string>
     <string name="ui_app_perms_save_tip">BombVault retient ce que l\'appli a le droit de faire.</string>
+    <string name="ui_cloud_open">Ouvrir %1$s</string>
+    <string name="ui_ask_wrong">Ça n\'a pas marché. Vérifie et réessaie.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d appli</item>
         <item quantity="many">%d d\'applis</item>

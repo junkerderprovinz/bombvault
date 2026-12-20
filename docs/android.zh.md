@@ -25,7 +25,7 @@ BombVault 运行时你会看到一条通知，它让 Android 不会把应用关�
 
 - **在这部手机上：** 手机存储、SD 卡或 U 盘上的文件夹。
 - **在网络上：** SMB、SFTP、WebDAV，或一台已配对的 BombVault 服务器。
-- **在云端：** 在浏览器里登录的 Google Drive、OneDrive、Dropbox 等，使用你的账号密码登录的 MEGA、Proton Drive 等服务，以及你自己服务器上的 Nextcloud、ownCloud、OpenCloud、OxiCloud 或 Seafile。登录时要求第二个验证码的账号，只能用在会打开浏览器的服务上。
+- **在云端：** 在浏览器里登录的 Google Drive、OneDrive、Dropbox 等，使用你的账号密码登录的 MEGA、Proton Drive 等服务，使用账号里的 API 密钥或令牌的其他服务，以及你自己服务器上的 Nextcloud、ownCloud、OpenCloud、OxiCloud 或 Seafile。如果你的账号启用了两步验证，MEGA、Proton Drive、iCloud Drive 和 Internxt 也可以输入验证码。
 - **对象存储：** Amazon S3 以及工作方式相同的服务。
 
 BombVault 在保存之前会先试连接，所以地址或密码写错了马上就能看出来。空间快满时，概览会提醒你，**腾出空间**会列出可以删除的备份。受保护的备份和最新的一份始终保留。

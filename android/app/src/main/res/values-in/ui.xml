@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Menghubungkan</string>
     <string name="ui_conn_waiting_sub">Ini butuh waktu sebentar.</string>
     <string name="ui_conn_fail_sub">Aku tidak bisa menjangkau penyimpanan. Periksa alamat dan data login.</string>
-    <string name="ui_conn_unsupported">Aplikasi belum bisa menyiapkan koneksi ini. Pakai SMB, SFTP, WebDAV, atau S3, atau siapkan di servermu.</string>
     <string name="ui_f_host">Server</string>
     <string name="ui_f_share">Berbagi</string>
     <string name="ui_f_url">Alamat server</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Cadangan disimpan di mana?</string>
     <string name="ui_app_perms_save">Cadangkan juga izinnya</string>
     <string name="ui_app_perms_save_tip">BombVault mengingat apa saja yang boleh dilakukan aplikasi ini.</string>
+    <string name="ui_cloud_open">Buka %1$s</string>
+    <string name="ui_ask_wrong">Itu tidak berhasil. Periksa lagi lalu coba sekali lagi.</string>
     <plurals name="ui_apps">
         <item quantity="other">%d aplikasi</item>
     </plurals>

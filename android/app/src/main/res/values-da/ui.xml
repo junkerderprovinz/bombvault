@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Opretter forbindelse</string>
     <string name="ui_conn_waiting_sub">Det tager et øjeblik.</string>
     <string name="ui_conn_fail_sub">Jeg kan ikke nå lageret. Tjek adressen og loginoplysningerne.</string>
-    <string name="ui_conn_unsupported">Appen kan ikke sætte denne forbindelse op endnu. Brug SMB, SFTP, WebDAV eller S3, eller sæt den op på din server.</string>
     <string name="ui_f_host">Server</string>
     <string name="ui_f_share">Deling</string>
     <string name="ui_f_url">Serveradresse</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Hvor skal sikkerhedskopierne hen?</string>
     <string name="ui_app_perms_save">Sikkerhedskopiér også tilladelser</string>
     <string name="ui_app_perms_save_tip">BombVault husker, hvad appen må.</string>
+    <string name="ui_cloud_open">Åbn %1$s</string>
+    <string name="ui_ask_wrong">Det virkede ikke. Tjek det, og prøv igen.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

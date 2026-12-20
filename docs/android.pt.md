@@ -25,7 +25,7 @@ Escolhe-lo em **Ajustes, Local de armazenamento**:
 
 - **Neste celular:** uma pasta na memória do telemóvel, num cartão SD ou numa pen USB.
 - **Na rede:** SMB, SFTP, WebDAV ou um servidor BombVault emparelhado.
-- **Na nuvem:** Google Drive, OneDrive, Dropbox e outros com início de sessão no navegador, serviços como o MEGA e o Proton Drive com os teus dados de acesso, e Nextcloud, ownCloud, OpenCloud, OxiCloud ou Seafile no teu próprio servidor. Uma conta que pede um segundo código ao iniciar sessão só funciona onde o navegador se abre.
+- **Na nuvem:** Google Drive, OneDrive, Dropbox e outros com início de sessão no navegador, serviços como o MEGA e o Proton Drive com os teus dados de acesso, outros com uma chave de API ou um token da tua conta, e Nextcloud, ownCloud, OpenCloud, OxiCloud ou Seafile no teu próprio servidor. Se a tua conta usa a verificação em dois passos, no MEGA, Proton Drive, iCloud Drive e Internxt também podes escrever o código.
 - **Armazenamento de objetos:** Amazon S3 e serviços que funcionam da mesma forma.
 
 O BombVault experimenta a ligação antes de guardar seja o que for, por isso um endereço ou uma palavra-passe errada nota-se logo. Quando o espaço começa a faltar, a visão geral avisa-te e **Liberar espaço** mostra os backups que podes apagar. Os backups protegidos e o mais recente ficam sempre.

@@ -226,9 +226,9 @@ fun NumberField(label: String, value: Int, onChange: (Int) -> Unit) {
 
 /** A field with its name above it. */
 @Composable
-fun Field(label: String, state: TextFieldState, placeholder: String = "", keyboard: KeyboardType = KeyboardType.Text, error: String? = null) {
+fun Field(label: String, state: TextFieldState, placeholder: String = "", keyboard: KeyboardType = KeyboardType.Text, error: String? = null, tip: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space3)) {
-        GlimText(label)
+        Named(label, tip)
         GlimTextField(state, label, Modifier.fillMaxWidth(), placeholder, error, keyboardOptions = plain(keyboard))
     }
 }
@@ -240,11 +240,11 @@ private val Dots = OutputTransformation { replace(0, length, "\u2022".repeat(len
 
 /** A password field with the eye that shows what is typed. */
 @Composable
-fun SecretField(label: String, state: TextFieldState, error: String? = null) {
+fun SecretField(label: String, state: TextFieldState, error: String? = null, tip: String? = null) {
     var shown by remember { mutableStateOf(false) }
     val c = GlimTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space3)) {
-        GlimText(label)
+        Named(label, tip)
         Box {
             GlimTextField(state, label, Modifier.fillMaxWidth(), error = error, keyboardOptions = plain(KeyboardType.Password), outputTransformation = if (shown) null else Dots)
             val name = stringResource(if (shown) R.string.ui_key_hide else R.string.ui_key_show)

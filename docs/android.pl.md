@@ -25,7 +25,7 @@ Wybierasz je w **Ustawienia, Miejsce zapisu**:
 
 - **Na tym telefonie:** folder w pamięci telefonu, na karcie SD albo na pendrivie.
 - **W sieci:** SMB, SFTP, WebDAV albo sparowany serwer BombVault.
-- **W chmurze:** Google Drive, OneDrive, Dropbox i inne z logowaniem w przeglądarce, usługi takie jak MEGA i Proton Drive z twoimi danymi logowania oraz Nextcloud, ownCloud, OpenCloud, OxiCloud albo Seafile na twoim własnym serwerze. Konto, które przy logowaniu prosi o drugi kod, działa tylko tam, gdzie otwiera się przeglądarka.
+- **W chmurze:** Google Drive, OneDrive, Dropbox i inne z logowaniem w przeglądarce, usługi takie jak MEGA i Proton Drive z twoimi danymi logowania, inne z kluczem API lub tokenem z twojego konta oraz Nextcloud, ownCloud, OpenCloud, OxiCloud albo Seafile na twoim własnym serwerze. Jeśli twoje konto używa logowania dwuetapowego, w MEGA, Proton Drive, iCloud Drive i Internxt możesz wpisać też kod.
 - **Magazyn obiektowy:** Amazon S3 i usługi, które działają tak samo.
 
 BombVault sprawdza połączenie, zanim cokolwiek zapisze, więc zły adres albo hasło widać od razu. Gdy kończy się miejsce, przegląd o tym mówi, a **Zrób miejsce** pokazuje kopie, które możesz usunąć. Chronione kopie i najnowsza zawsze zostają.
