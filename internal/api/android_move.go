@@ -290,7 +290,7 @@ func (s *Service) startAndroidMove(ctx context.Context, req moveRequest) error {
 		return err
 	}
 	repoID := strings.TrimSpace(req.Repo)
-	if err := s.importPhoneVersions(repoID, old.snaps); err != nil {
+	if err := s.importPhoneVersions(repoID, old); err != nil {
 		return err
 	}
 	var problems []string
@@ -362,11 +362,11 @@ func (s *Service) takeOverPhoneKey(repo, key string) error {
 	return s.storeAdoption(sess)
 }
 
-// importPhoneVersions lists the app backups among snaps as versions of this
-// phone, so they can be restored one by one and cleaned up later.
-func (s *Service) importPhoneVersions(repoID string, snaps []restic.Snapshot) error {
+// importPhoneVersions lists the app backups of the old phone as versions of this
+// one, so they can be restored one by one and cleaned up later.
+func (s *Service) importPhoneVersions(repoID string, old oldPhone) error {
 	known := map[string][]store.AndroidAppVersion{}
-	for _, sn := range snaps {
+	for _, sn := range old.snaps {
 		pkg, part := appOfTags(sn.Tags)
 		if pkg == "" {
 			continue
@@ -381,7 +381,11 @@ func (s *Service) importPhoneVersions(repoID string, snaps []restic.Snapshot) er
 		if slices.ContainsFunc(known[pkg], func(v store.AndroidAppVersion) bool { return v.Repo == repoID && sameSnapshot(v.SnapshotID, sn.ID) }) {
 			continue
 		}
-		b := store.AndroidAppBackup{Package: pkg, Part: part, Repo: repoID, SnapshotID: sn.ID, At: parseSnapshotTime(sn.Time).Unix()}
+		b := store.AndroidAppBackup{Package: pkg, Part: part, Repo: repoID, SnapshotID: sn.ID, At: parseSnapshotTime(sn.Time).Unix(), Imported: true}
+		b.VersionCode, b.VersionName = androidapps.VersionOf(sn.Tags)
+		if i := slices.IndexFunc(old.Apps, func(a oldApp) bool { return a.Package == pkg }); i >= 0 {
+			b.Label = old.Apps[i].Label
+		}
 		if sn.Summary != nil {
 			b.Bytes = clampToInt64(sn.Summary.TotalBytesProcessed)
 		}

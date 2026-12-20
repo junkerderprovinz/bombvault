@@ -6,10 +6,12 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/androidapps"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
 type quietRunner struct{}
@@ -22,7 +24,7 @@ func (f *resticFixture) phoneApp(pkg, label, version string, code int64) android
 	src := f.root + "/src/" + pkg
 	return androidapps.App{
 		Package: pkg, Label: label, VersionName: version, VersionCode: code,
-		APKs: []string{src + "/apk/base.apk"}, DataDir: src + "/data",
+		APKs: []string{src + "/apk/base.apk"}, DataDir: src + "/data", UID: 10123,
 	}
 }
 
@@ -48,7 +50,33 @@ func rootedPhone(t *testing.T) *resticFixture {
 	f := newPhoneFixture(t)
 	f.svc.cfg.AndroidRoot, f.svc.cfg.AndroidStorage = true, f.root
 	f.svc.SetAndroidRunner(quietRunner{})
+	f.svc.engine = landingEngine{ResticEngine: f.svc.engine, dir: filepath.Join(filepath.FromSlash(f.root), "landed")}
 	return f
+}
+
+// landingEngine restores into dir what belongs in its original place, so a test
+// writes nowhere else.
+type landingEngine struct {
+	ResticEngine
+	dir string
+}
+
+func (e landingEngine) RestoreInclude(ctx context.Context, repo, snapshot, include, target string, mode restic.Mode) error {
+	if target == "/" {
+		target = e.dir
+	}
+	return e.ResticEngine.RestoreInclude(ctx, repo, snapshot, include, target, mode)
+}
+
+// landed reads a file of a source folder that a restore put back.
+func (f *resticFixture) landed(source string) string {
+	f.t.Helper()
+	path := strings.Replace(f.root+"/src/"+source, ":", "", 1)
+	body, err := os.ReadFile(filepath.Join(filepath.FromSlash(f.root), "landed", filepath.FromSlash(path))) //nolint:gosec // G304: a file of this test
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	return string(body)
 }
 
 func (f *resticFixture) runEnd() map[string]any {

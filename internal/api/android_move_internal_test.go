@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"io/fs"
 	"net/http"
 	"os"
@@ -41,9 +42,9 @@ func oldPhoneIn(t *testing.T, next *resticFixture) (repoID string) {
 		t.Fatal(err)
 	}
 	old.do(http.MethodPut, "/api/android/choices", map[string]any{"device": "Old phone", "settings": map[string]any{"sched.min": "90"}})
-	for _, body := range []string{"first", "second"} {
+	for i, body := range []string{"first", "second"} {
 		old.write("notes", map[string]string{"base.apk": body})
-		old.backup("files", "notes", androidapps.Tags("org.notes", androidapps.PartAPK)...)
+		old.backup("files", "notes", append(androidapps.Tags("org.notes", androidapps.PartAPK), fmt.Sprintf("appversion:%d:1.%d", i+1, i+1))...)
 	}
 	old.write("notes-data", map[string]string{"db": "rows"})
 	old.backup("files", "notes-data", androidapps.Tags("org.notes", androidapps.PartData)...)
@@ -235,6 +236,9 @@ func TestAMoveRestoresWhatWasChosenAndBacksUpOnFromHere(t *testing.T) {
 	versions, err := f.st.AndroidAppVersions("org.notes")
 	if err != nil || len(versions) != 3 {
 		t.Errorf("versions of the old phone here: %+v %v", versions, err)
+	}
+	if v := versions[slices.IndexFunc(versions, func(v store.AndroidAppVersion) bool { return v.Part == "apk" })]; !v.Imported || v.Label != "My notes" || v.VersionCode != 2 || v.VersionName != "1.2" {
+		t.Errorf("the newest app backup of the old phone: %+v", v)
 	}
 
 	set, err := f.st.GetFileSetByName("photos")

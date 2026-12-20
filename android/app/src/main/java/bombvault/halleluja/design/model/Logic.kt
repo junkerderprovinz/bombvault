@@ -36,6 +36,9 @@ class BackupRun(
     val packages: List<String> = versions.map { it.packageName }.distinct()
     val bytes: Long get() = versions.sumOf { it.bytes } + folders.sumOf { it.bytes }
 
+    /** The release of an app this backup holds, empty when unknown. */
+    fun versionOf(packageName: String): String = versions.filter { it.packageName == packageName }.maxByOrNull { it.versionCode }?.versionName ?: ""
+
     fun bytesOf(packageName: String): Long = versions.filter { it.packageName == packageName }.sumOf { it.bytes }
 }
 

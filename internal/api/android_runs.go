@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"slices"
@@ -19,6 +20,38 @@ func itemsOf(apps []androidapps.App, parts []androidapps.Part, repoID string) []
 		items = append(items, androidItem{app: a, parts: parts, repoID: repoID})
 	}
 	return items
+}
+
+// itemsOfVersions are the restores that put the given backups back, one for each
+// app and place. An app that is gone from the phone is known by its backup.
+func (s *Service) itemsOfVersions(ids []int64) ([]androidItem, error) {
+	apps, err := androidapps.Load(s.cfg.DataDir)
+	if err != nil {
+		return nil, err
+	}
+	var items []androidItem
+	for _, id := range ids {
+		v, err := s.store.AndroidAppVersion(id)
+		if err != nil {
+			return nil, err
+		}
+		part := androidapps.Part(v.Part)
+		i := slices.IndexFunc(items, func(it androidItem) bool { return it.app.Package == v.Package && it.repoID == v.Repo })
+		if i < 0 {
+			app := androidapps.App{Package: v.Package, Label: v.Label}
+			if at := slices.IndexFunc(apps, func(a androidapps.App) bool { return a.Package == v.Package }); at >= 0 {
+				app = apps[at]
+			}
+			items = append(items, androidItem{app: app, repoID: v.Repo, snaps: map[androidapps.Part]string{}})
+			i = len(items) - 1
+		}
+		if _, twice := items[i].snaps[part]; twice {
+			return nil, fmt.Errorf("%s: choose one backup of %s", cmp.Or(v.Label, v.Package), part)
+		}
+		items[i].parts = append(items[i].parts, part)
+		items[i].snaps[part] = v.SnapshotID
+	}
+	return items, nil
 }
 
 const androidRunCancelled = "cancelled"

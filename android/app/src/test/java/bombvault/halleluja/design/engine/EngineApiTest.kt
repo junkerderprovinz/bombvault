@@ -83,6 +83,25 @@ class EngineApiTest {
     }
 
     @Test
+    fun versionsOfEveryAppSayWhichReleaseTheyHold() = runBlocking {
+        val (api, _) = api(
+            "GET /api/android/versions" to """{"ok":true,"versions":[
+                {"id":7,"package":"a.b","part":"apk","at":200,"bytes":10,"label":"Alpha","versionName":"2.1","versionCode":21}]}""",
+        )
+        val version = api.allVersions().single()
+        assertEquals(Triple("Alpha", "2.1", 21L), Triple(version.label, version.versionName, version.versionCode))
+    }
+
+    @Test
+    fun chosenBackupsComeBackInOneRequest() = runBlocking {
+        val (api, fake) = api("POST /api/android/apps/restore" to """{"ok":true,"started":true}""")
+        api.restoreVersions(listOf(7, 9), deviceIds = true)
+        val body = org.json.JSONObject(fake.sent.single().third!!)
+        assertEquals(listOf(7L, 9L), (0 until 2).map { body.getJSONArray("versions").getLong(it) })
+        assertTrue(body.getBoolean("ssaid"))
+    }
+
+    @Test
     fun foldersOfThePhoneGoToTheEngineRelativeToItsStorage() = runBlocking {
         val (api, fake) = api(
             "GET /api/android/status" to """{"ok":true,"storage":"/storage/emulated/0"}""",
