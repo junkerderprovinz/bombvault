@@ -1,17 +1,33 @@
-BombVault ist ein Backup-Werkzeug, das du selbst betreibst, auf Unraid oder überall, wo Docker läuft. Es sichert Container, virtuelle Maschinen, den Flash und Ordner mit restic. Diese App ist sein Begleiter auf dem Handy: Sie zeigt, was deine Server gerade tun, und öffnet das Dashboard jedes Servers. Die Backups selbst laufen auf deinen Servern, nie auf dem Handy.
+BombVault sichert dein Handy ganz von allein: deine Apps und deine Ordner, an einen Ort, den du aussuchst. Dafür brauchst du keinen Server und kein Konto, und den Schlüssel hast nur du.
 
-Was du tun kannst
-• Alle Server deiner Gruppe auf einem Bildschirm sehen, mit den neuesten Zeilen ihres Aktivitätsprotokolls
-• Das ganze Aktivitätsprotokoll öffnen und zwischen den Servern wechseln
-• Das Dashboard eines Servers in der App öffnen, ohne Passwort, sobald das Handy gekoppelt ist
-• Sprache, hell oder dunkel, Akzentfarbe und Ecken wählen oder das Aussehen von deinem ersten Server übernehmen
+Wohin die Sicherung geht
+• In den Speicher des Handys, auf eine SD-Karte oder einen USB-Stick
+• Auf ein NAS oder einen anderen Server, über SMB, SFTP oder WebDAV
+• Zu Google Drive, OneDrive, Dropbox, Nextcloud und vielen anderen Clouds oder in einen S3-Speicher
 
-Zum Koppeln scannst du den QR-Code, den dein BombVault unter Einstellungen → Kopplung zeigt, oder tippst seine zwölf Wörter ein. Alle Server der Gruppe erscheinen sofort. Einen einzelnen Server kannst du auch über seine Adresse hinzufügen.
+Was mitkommt
+Android lässt keine App die Daten einer anderen lesen. Deshalb kommt es auf dein Handy an:
+• Ohne Root: die Ordner, die du auswählst, etwa Fotos und Dokumente, und die Apps selbst, aber ohne ihre Daten. Beim Zurückholen fragt dich Android bei jeder App einmal.
+• Mit Shizuku: dieselbe Sicherung, und deine Apps kommen ohne einzelne Nachfrage zurück.
+• Mit Root: auch die Daten deiner Apps, etwa Einstellungen, Konten und Spielstände, dazu ihre Berechtigungen und deine gespeicherten WLANs.
 
-Das Aktivitätsprotokoll kommt über ein Relay in die App: standardmäßig über das Relay des Projekts unter parleyport.halleluja.design oder über dein eigenes ParleyPort, wenn du seine Adresse auf deinen Servern einträgst. Anfragen und Antworten sind Ende-zu-Ende verschlüsselt, mit einem Schlüssel aus deinen Wörtern, und das Relay reicht sie weiter, ohne sie lesen zu können. Antwortet ein Server nicht unter seiner eigenen Adresse, etwa unterwegs, öffnet die App auch sein Dashboard über das Relay. Die App zeigt keine Werbung, verfolgt nichts und braucht kein Konto.
+SMS, Kontakte, die Anrufliste und die Apps, die schon auf dem Handy waren, werden nicht gesichert. Manche Apps wollen nach dem Zurückholen, dass du dich neu anmeldest.
 
-Du brauchst einen laufenden BombVault-Server. BombVault ist frei und quelloffen unter der AGPL-3.0: https://github.com/junkerderprovinz/bombvault
+Nach deinem Zeitplan
+BombVault sichert dann, wenn du es einstellst, auf Wunsch nur im WLAN oder nur beim Laden. Über eine Kachel in den Schnelleinstellungen startest du sofort eine Sicherung. Auf einem neuen Handy verbindest du dich mit dem Ort deiner Sicherung, gibst deinen Schlüssel ein und holst deine Apps und Ordner herüber.
 
-Die App ist neu und ändert sich schnell, und ein Update deines Servers kann auch ein Update der App brauchen. Probleme meldest du bitte auf GitHub.
+Nur du kannst sie öffnen
+Jede Sicherung wird schon auf dem Handy verschlüsselt, bevor sie irgendwohin geht. Der Schlüssel besteht aus zwölf Wörtern. Bitte schreib sie auf und bewahre sie gut auf, denn ohne sie kann niemand die Sicherung öffnen, auch ich nicht.
 
-Die App nutzt die Kamera nur, um den QR-Code zu scannen.
+Mit deinem eigenen BombVault-Server
+Läuft bei dir BombVault auf Unraid, TrueNAS oder einem anderen Docker-Host? Scanne seinen QR-Code oder tippe seine zwölf Wörter ein und lass das Handy auf dem Server zu. Dann zeigt dir ein eigener Tab die Aufträge und letzten Läufe deiner Server. Du kannst dort einen Auftrag starten oder die ganze Oberfläche eines Servers öffnen, zu Hause und unterwegs.
+
+Verbunden wird dein Handy mit den Servern über ein Relay. Voreingestellt ist das Relay des Projekts unter parleyport.halleluja.design, dein eigenes ParleyPort geht auch. Alles, was darüber läuft, ist Ende-zu-Ende verschlüsselt, das Relay kann es also nicht lesen.
+
+Gut zu wissen
+• Die App läuft ab Android 10. Um das Handy zu sichern, braucht sie ein Gerät mit 64-Bit-ARM, und das haben die meisten.
+• Keine Werbung, kein Tracking.
+• Die Kamera scannt nur den QR-Code.
+• BombVault ist frei und quelloffen unter der AGPL-3.0: https://github.com/junkerderprovinz/bombvault
+
+Die App ist noch jung. Wenn etwas nicht klappt, sag mir bitte auf GitHub Bescheid. Ich freue mich über jede Meldung.
