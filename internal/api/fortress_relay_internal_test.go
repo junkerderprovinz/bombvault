@@ -76,3 +76,23 @@ func TestOutsideAFortressTheRelayStateFollowsThePairing(t *testing.T) {
 		t.Fatalf("relay = %v, want no fortress and nothing connected", state)
 	}
 }
+
+func TestTheRelayStateCountsTodaysTrafficAgainstTheRelaysLimit(t *testing.T) {
+	server := relay.New()
+	server.BridgeLimits = relay.BridgeLimits{Daily: 2_000_000_000}
+	rs := httptest.NewServer(server)
+	t.Cleanup(rs.Close)
+
+	in := newInstance(t, "cellar", strings.Repeat("a1", 32))
+	if usage, told := relayState(t, in)["usage"]; told {
+		t.Fatalf("usage = %v before any relay said one", usage)
+	}
+	in.do(t, http.MethodPut, "/api/group/relay", map[string]any{"mode": "own", "url": rs.URL})
+	if code, out := in.do(t, http.MethodPost, "/api/group/phrase", nil); code != http.StatusOK || out["ok"] != true {
+		t.Fatalf("create phrase: %d %v", code, out)
+	}
+	waitLong(t, "the relay's limit", func() bool {
+		usage, _ := relayState(t, in)["usage"].(map[string]any)
+		return usage["used"] == float64(0) && usage["daily"] == float64(2_000_000_000)
+	})
+}

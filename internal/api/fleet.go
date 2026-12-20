@@ -125,10 +125,11 @@ func (s *Service) syncFleetPeersWith(members []group.Member, now time.Time) ([]s
 // now, such as an instance that was shut down or a phone with the app closed,
 // as it last said who it is.
 type awayMember struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
-	Kind    string `json:"kind,omitempty"`
-	Address string `json:"address"`
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	Kind       string `json:"kind,omitempty"`
+	Deployment string `json:"deployment,omitempty"`
+	Address    string `json:"address"`
 	// LastSeen is Unix seconds.
 	LastSeen int64 `json:"lastSeen"`
 }
@@ -154,11 +155,12 @@ func (s *Service) groupRoster(now time.Time) (members []group.Member, away []awa
 	for _, m := range s.behindMove() {
 		present[m.ID] = true
 	}
+	runs := s.pairing().Deployments()
 	for _, p := range rows {
 		if p.MemberID == "" || present[p.MemberID] {
 			continue
 		}
-		away = append(away, awayMember{ID: p.MemberID, Name: p.Name, Kind: p.Kind, Address: p.MemberURL, LastSeen: lastSeen(p)})
+		away = append(away, awayMember{ID: p.MemberID, Name: p.Name, Kind: p.Kind, Deployment: runs[p.MemberID], Address: p.MemberURL, LastSeen: lastSeen(p)})
 	}
 	sort.Slice(away, func(i, j int) bool {
 		if away[i].Name != away[j].Name {

@@ -17,7 +17,7 @@
 //     ink of the fill on the current slot;
 //   - every slot carries the colour engine (glim-hue + its own --item-hue)
 //     with the active/filled slot additionally carrying glim-active;
-//   - in glyph mode the slot's name lives in aria-label and opens the app's
+//   - a slot's name lives in aria-label and opens the app's
 //     tip bubble (lib/useTipBubble), the sidebar's mechanism, with no native
 //     title attribute.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -86,7 +86,7 @@ describe("BottomNav bar-card", () => {
     draw("/dashboard");
     const slots = bar().querySelectorAll("div.grid.h-14 > *");
     expect(slots).toHaveLength(5);
-    expect(within(bar()).getAllByRole("link").map((slot) => slot.textContent)).toEqual([
+    expect(within(bar()).getAllByRole("link").map((slot) => slot.getAttribute("aria-label"))).toEqual([
       "Overview",
       "Backups",
       "Restore",
@@ -232,54 +232,55 @@ describe("BottomNav More trigger", () => {
   });
 });
 
-// The bar's own label axis ("bottombar", lib/controls.ts); behaviour, not
-// just the source asserts mobileShellSource.test.ts carries. The four modes
-// change what a slot's caption is: visible text, or sr-only words behind an
-// aria-label, or the reactive at-rest reveal. The contract that matters most:
-// a hiding mode never leaves a slot unnamed; the caption's words move into
-// aria-label (and open the tip bubble), so a glyph bar is never eleven
-// unnamed pictures. jsdom computes no layout, and nothing here needs it: the
-// modes' observable surface in a dom environment is exactly classes and
-// attributes. The axis preference arrives the way the real app delivers it;
-// the localStorage key getLabelMode reads; never by poking the hook.
-describe("BottomNav label axis (bottombar)", () => {
-  const AXIS_KEY = "bv-labels-bottombar";
-
-  afterEach(() => {
-    localStorage.removeItem(AXIS_KEY);
-  });
-
-  function drawInMode(mode: string) {
-    localStorage.setItem(AXIS_KEY, mode);
-    return draw("/dashboard");
-  }
-
+// The bar shows glyphs only, at every width and whatever the label settings
+// say. A slot's word is its accessible name and its tip bubble, never a
+// caption. A stored value of the retired bar setting is simply ignored.
+describe("BottomNav glyph-only bar", () => {
   function allSlots(): HTMLElement[] {
     return Array.from(bar().querySelectorAll("div.grid.h-14 > *")) as HTMLElement[];
   }
 
-  it("text mode shows every caption and names slots through their text alone", () => {
-    drawInMode("text");
-    const slots = allSlots();
-    expect(slots).toHaveLength(5);
-    for (const slot of slots) {
-      expect(slot.querySelector("span.sr-only")).toBeNull();
-      expect(slot.querySelector("span.glim-label-reactive")).toBeNull();
-      expect(slot.getAttribute("aria-label")).toBeNull();
-      expect(slot.getAttribute("title")).toBeNull();
-      expect(slot.style.getPropertyValue("--reactive-chars")).toBe("");
-    }
-    expect(within(bar()).getByRole("link", { name: "Overview" })).toBeTruthy();
+  function stubWidth(wide: boolean) {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: wide,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
-  it("glyph mode hides the captions and keeps every slot named (aria-label plus the tip bubble)", () => {
-    drawInMode("glyph");
+  const modes = ["text", "textGlyph", "glyph", "reactive", "bogus"];
+
+  for (const wide of [true, false]) {
+    for (const mode of modes) {
+      it(`shows no caption on a ${wide ? "wide" : "narrow"} screen with the stored mode ${mode}`, () => {
+        stubWidth(wide);
+        for (const key of ["bv-labels-bottombar", "bv-labels-sidebar", "bv-labels-buttons", "bv-labels-tabs"]) {
+          localStorage.setItem(key, mode);
+        }
+        draw("/dashboard");
+        const slots = allSlots();
+        expect(slots).toHaveLength(5);
+        for (const slot of slots) {
+          expect(slot.textContent).toBe("");
+          expect(slot.querySelector("span.sr-only")).toBeNull();
+          expect(slot.querySelector("span.glim-label-reactive")).toBeNull();
+          expect(slot.className).not.toContain("glim-reactive");
+          expect(slot.style.getPropertyValue("--reactive-chars")).toBe("");
+          expect(slot.querySelector("svg")).not.toBeNull();
+        }
+      });
+    }
+  }
+
+  it("names every slot by its word through aria-label and the tip bubble", () => {
+    draw("/dashboard");
     for (const slot of allSlots()) {
-      expect(slot.querySelector("span.sr-only")).not.toBeNull();
       expect(slot.getAttribute("aria-label")).toBeTruthy();
-      // The native title is retired here the way the sidebar retired it
-      // (lib/useTipBubble): the slot opens the app's own bubble on hover and
-      // focus, and the bubble says what the aria-label says.
       expect(slot.getAttribute("title")).toBeNull();
       fireEvent.mouseEnter(slot);
       const bubble = document.body.querySelector(".glim-bubble");
@@ -288,28 +289,19 @@ describe("BottomNav label axis (bottombar)", () => {
       fireEvent.mouseLeave(slot);
       expect(document.body.querySelector(".glim-bubble")).toBeNull();
     }
-    // The accessible names survive the hiding: role queries resolve through
-    // aria-label exactly as assistive tech reads them.
     for (const name of ["Overview", "Backups", "Restore", "Settings"]) {
       expect(within(bar()).getByRole("link", { name })).toBeTruthy();
     }
     expect(within(bar()).getByRole("button", { name: "More" })).toBeTruthy();
   });
 
-  it("reactive mode arms the coarse at-rest reveal: glim-reactive slots, reactive captions, sized ceilings", () => {
-    drawInMode("reactive");
+  it("centres the glyph alone in its 28px box", () => {
+    draw("/dashboard");
     for (const slot of allSlots()) {
-      // Hiding mode, so the naming contract from glyph mode still holds.
-      expect(slot.getAttribute("aria-label")).toBeTruthy();
-      expect(slot.className).toContain("glim-reactive");
-      // The caption is neither shown flat nor sr-only: it is the reactive
-      // label the index.css coarse block reveals at rest.
-      const caption = slot.querySelector("span.glim-label-reactive");
-      expect(caption).not.toBeNull();
-      expect(slot.querySelector("span.sr-only")).toBeNull();
-      // The reveal's ceiling comes from the label's own length; the slot
-      // carries the per-label width var the CSS formula consumes.
-      expect(slot.style.getPropertyValue("--reactive-chars")).not.toBe("");
+      const box = slot.querySelector("span.relative") as HTMLElement;
+      expect(box.className).toContain("h-7");
+      expect(box.className).toContain("[&_svg]:h-7");
+      expect(slot.className).toContain("justify-center");
     }
   });
 });
@@ -407,8 +399,7 @@ describe("BottomNav's count on Overview", () => {
 
   const plex = { ...leftOut("plex"), lastBackup: 1_700_000_000, included: true, effectiveSchedule: { kind: "domain", spec: "daily 03:00" } } satisfies BackupItem;
 
-  async function drawWithUnprotected(path: string, mode?: string, entries = [leftOut("gitea"), leftOut("immich"), plex]) {
-    if (mode) localStorage.setItem("bv-labels-bottombar", mode);
+  async function drawWithUnprotected(path: string, entries = [leftOut("gitea"), leftOut("immich"), plex]) {
     listItems.mockResolvedValue({ ok: true, items: entries, unlisted: [] });
     render(
       <MemoryRouter initialEntries={[path]}>
@@ -440,19 +431,19 @@ describe("BottomNav's count on Overview", () => {
     expect(count.closest(".glim-active")).toBe(count.closest("a"));
   });
 
-  it("is part of the slot's name when the caption is hidden", async () => {
-    await drawWithUnprotected("/backups", "glyph");
+  it("is part of the slot's name", async () => {
+    await drawWithUnprotected("/backups");
     expect(within(bar()).getByRole("link", { name: `Overview, ${LABEL}` })).toBeTruthy();
   });
 
   it("is absent before the first backup", async () => {
-    await drawWithUnprotected("/backups", undefined, [leftOut("gitea"), leftOut("immich")]);
+    await drawWithUnprotected("/backups", [leftOut("gitea"), leftOut("immich")]);
     expect(within(bar()).queryByLabelText(/Things that need you/)).toBeNull();
   });
 
   it("shows on no other slot and is absent while nothing needs the person", async () => {
     await drawWithUnprotected("/backups");
-    expect(within(bar()).getAllByLabelText(/Things that need you/)).toHaveLength(1);
+    expect(within(bar()).getAllByLabelText(/^Things that need you/)).toHaveLength(1);
     cleanup();
     draw("/backups");
     expect(within(bar()).queryByLabelText(/Things that need you/)).toBeNull();

@@ -82,6 +82,8 @@ func (s *Server) Handler() http.Handler { return s.handler }
 // this policy, so the two logos on it need img-src. Nothing loads before
 // somebody opens its window.
 //
+// The remote window frames another instance's pages from this same origin.
+//
 // A page another member opened through the fortress is framed by the bar of
 // that member's tab, at the same address, so it may be framed there.
 func securityHeaders(next http.Handler) http.Handler {
@@ -95,7 +97,7 @@ func securityHeaders(next http.Handler) http.Handler {
 		"img-src 'self' data: https://www.paypalobjects.com; " +
 		"font-src 'self' data:; " +
 		"connect-src 'self' " + paypalHosts + "; " +
-		"frame-src " + paypalHosts + " https://buymeacoffee.com; " +
+		"frame-src 'self' " + paypalHosts + " https://buymeacoffee.com; " +
 		"object-src 'none'; " +
 		"base-uri 'self'; "
 

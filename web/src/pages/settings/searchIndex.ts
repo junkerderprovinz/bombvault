@@ -98,7 +98,6 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
         { key: "settings.labels.buttons" },
         { key: "settings.labels.sidebar", hint: "settings.axisSidebarHint" },
         { key: "settings.labels.tabs" },
-        { key: "settings.labels.bottombar", hint: "settings.axisBottombarHint" },
       ],
     },
     {
@@ -428,6 +427,7 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       hint: "relay.hint",
       rows: [
         { key: "relay.serve", hint: "relay.serveHint" },
+        { key: "relay.serveAddress" },
         { key: "relay.addressLabel", hint: "relay.addressTip" },
       ],
     },

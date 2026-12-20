@@ -3,6 +3,7 @@
 import type { MemberRoles, RoleSide, ZFSReplicaServer } from "../../lib/api";
 import type { useT } from "../../lib/i18n";
 import { FLOW_ROLES, roleState, type Instance, type RoleKind } from "./instancesModel";
+import { routeBadge } from "./route";
 
 export type NetNodeKind = "peer" | "zfs" | "phone";
 
@@ -43,7 +44,7 @@ export function netFlows(roles: MemberRoles | undefined): NetFlow[] {
  *  then the phones. A row from before pairing belongs to no group and is left
  *  out. One that is away stands dimmed until it is removed; one not heard
  *  from yet since this server started is not dimmed. */
-export function groupNodes(instances: Instance[], servers: ZFSReplicaServer[], t: ReturnType<typeof useT>["t"]): NetNode[] {
+export function groupNodes(instances: Instance[], servers: ZFSReplicaServer[], t: ReturnType<typeof useT>["t"], lang: string): NetNode[] {
   const paired = instances.filter((i) => !i.needsPairing);
   const state = (i: Instance, reached: string) =>
     i.presence === "connected" ? reached : t(i.presence === "checking" ? "instances.checking" : "instances.inactive");
@@ -54,7 +55,7 @@ export function groupNodes(instances: Instance[], servers: ZFSReplicaServer[], t
         key: i.key,
         kind: "peer",
         name: i.name,
-        sub: state(i, t(i.direct ? "pairing.direct" : "pairing.viaRelay")),
+        sub: state(i, routeBadge(i, lang).word),
         dim: i.peer?.enabled === false || away(i),
         flows: netFlows(i.roles),
       }),

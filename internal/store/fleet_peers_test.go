@@ -82,12 +82,16 @@ func TestGroupStateStartsWithAnInstanceIDAndNoGroup(t *testing.T) {
 	if err := r.SetGroupRelay("own", "https://relay.example.org", true); err != nil {
 		t.Fatal(err)
 	}
+	if err := r.SetGroupServeURL("https://tower.example.org"); err != nil {
+		t.Fatal(err)
+	}
 	after, err := r.GetGroupState()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if after.InstanceID != g.InstanceID || string(after.SecretEnc) != "sealed" ||
-		after.RelayMode != "own" || after.RelayURL != "https://relay.example.org" || !after.RelayServe {
+		after.RelayMode != "own" || after.RelayURL != "https://relay.example.org" || !after.RelayServe ||
+		after.RelayServeURL != "https://tower.example.org" {
 		t.Fatalf("group state did not round-trip: %+v", after)
 	}
 }

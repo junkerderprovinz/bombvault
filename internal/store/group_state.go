@@ -23,6 +23,9 @@ type GroupState struct {
 	// RelayServe makes this instance a relay for its own group under
 	// /relay/connect.
 	RelayServe bool
+	// RelayServeURL is where the other members reach this instance from
+	// outside. It only counts while RelayServe is on.
+	RelayServeURL string
 	// JoinedAt is when this instance created or joined its group, zero
 	// outside one.
 	JoinedAt time.Time
@@ -40,8 +43,8 @@ func (r *Repo) GetGroupState() (GroupState, error) {
 	var g GroupState
 	var serve int
 	var joined, seen int64
-	err := r.db.QueryRow(`SELECT instance_id, secret_enc, relay_mode, relay_url, relay_serve, joined_at, member_seen_at, direct_url FROM group_state WHERE id = 1`).
-		Scan(&g.InstanceID, &g.SecretEnc, &g.RelayMode, &g.RelayURL, &serve, &joined, &seen, &g.DirectURL)
+	err := r.db.QueryRow(`SELECT instance_id, secret_enc, relay_mode, relay_url, relay_serve, relay_serve_url, joined_at, member_seen_at, direct_url FROM group_state WHERE id = 1`).
+		Scan(&g.InstanceID, &g.SecretEnc, &g.RelayMode, &g.RelayURL, &serve, &g.RelayServeURL, &joined, &seen, &g.DirectURL)
 	if err != nil {
 		return GroupState{}, fmt.Errorf("GetGroupState: %w", err)
 	}
@@ -112,6 +115,15 @@ func (r *Repo) SetGroupRelay(mode, url string, serve bool) error {
 	if _, err := r.db.Exec(`UPDATE group_state SET relay_mode = ?, relay_url = ?, relay_serve = ? WHERE id = 1`,
 		mode, url, boolInt(serve)); err != nil {
 		return fmt.Errorf("SetGroupRelay: %w", err)
+	}
+	return nil
+}
+
+// SetGroupServeURL stores where the other members reach the relay this
+// instance serves, empty for nowhere.
+func (r *Repo) SetGroupServeURL(url string) error {
+	if _, err := r.db.Exec(`UPDATE group_state SET relay_serve_url = ? WHERE id = 1`, url); err != nil {
+		return fmt.Errorf("SetGroupServeURL: %w", err)
 	}
 	return nil
 }

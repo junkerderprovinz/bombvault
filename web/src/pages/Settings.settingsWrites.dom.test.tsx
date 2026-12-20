@@ -271,6 +271,9 @@ describe("a settings import", { timeout: 15000 }, () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: en["settingsIO.confirmButton"] }));
     });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: en["confirmButton.overwrite"] }));
+    });
   }
 
   it("re-reads the configuration, so the next click cannot undo it", async () => {

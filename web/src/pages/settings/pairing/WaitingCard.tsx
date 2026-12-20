@@ -3,6 +3,7 @@ import { useState } from "react";
 import { listOf } from "@glimstone/core";
 import { Card } from "../shared";
 import { Button } from "../../../components/Button";
+import { ConfirmButton } from "../../../components/ConfirmButton";
 import { Rows, SettingRow } from "../../../components/storage/rows";
 import { IconConfirm, IconReject } from "../../../components/glyphs";
 import { IconFleet } from "../../../components/navGlyphs";
@@ -81,19 +82,20 @@ export function WaitingCard({
                 }
                 glyph={<span className="text-accentText [&>svg]:h-4.5 [&>svg]:w-4.5">{memberGlyph(w.kind)}</span>}
               >
-                <Button
+                <ConfirmButton
                   label={t("pairing.refuse")}
                   labelKey="pairing.refuse"
+                  question={t("pairing.refuseAsk")}
                   glyph={<IconReject />}
                   tone="neutral"
-                  onClick={() => void decide(w, false)}
+                  onConfirm={() => void decide(w, false)}
                   disabled={busy !== null}
                 />
                 <Button
                   label={t("pairing.approve")}
                   labelKey="pairing.approve"
                   glyph={<IconConfirm />}
-                  tone="accent"
+                  tone="neutral"
                   onClick={() => void decide(w, true)}
                   disabled={busy !== null}
                   busy={busy === w.id}

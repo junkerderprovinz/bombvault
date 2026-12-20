@@ -25,7 +25,6 @@ const KEYS = [
   "bv-labels-buttons",
   "bv-labels-sidebar",
   "bv-labels-tabs",
-  "bv-labels-bottombar",
   "bv-lang",
   // The order of the Settings tiles, which a reader arranges once for good.
   "bombvault.settingsOrder",

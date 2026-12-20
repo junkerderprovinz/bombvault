@@ -462,11 +462,11 @@ func TestTheOldGroupClosesAfterThirtyDaysAndNamesWhoStayedBehind(t *testing.T) {
 
 	_, out := a.do(t, http.MethodGet, "/api/group", nil)
 	behind := listIn(t, out, "behind")
-	if len(behind) != 1 || behind[0]["id"] != bID || behind[0]["name"] != "attic" {
-		t.Fatalf("behind = %v, want attic", behind)
+	if len(behind) != 1 || behind[0]["id"] != bID || behind[0]["name"] != "attic" || behind[0]["deployment"] != "container" {
+		t.Fatalf("behind = %v, want attic as a container", behind)
 	}
 	for field := range behind[0] {
-		if field != "id" && field != "name" && field != "kind" {
+		if field != "id" && field != "name" && field != "kind" && field != "deployment" {
 			t.Errorf("a device left behind carries %q", field)
 		}
 	}

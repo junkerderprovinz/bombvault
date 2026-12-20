@@ -173,7 +173,6 @@ export function LookPage() {
     buttons: getLabelMode("buttons"),
     sidebar: getLabelMode("sidebar"),
     tabs: getLabelMode("tabs"),
-    bottombar: getLabelMode("bottombar"),
   }));
 
   // setRainbow() persists, applies and returns the validated state, so local
@@ -357,11 +356,7 @@ export function LookPage() {
               // those two rows is dead on the other width and says so.
               // Buttons and tabs need no hint: they answer everywhere.
               hint={
-                axis === "bottombar"
-                  ? t("settings.axisBottombarHint")
-                  : axis === "sidebar"
-                    ? t("settings.axisSidebarHint")
-                    : undefined
+                axis === "sidebar" ? t("settings.axisSidebarHint") : undefined
               }
             >
               <Selector

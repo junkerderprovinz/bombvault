@@ -246,6 +246,9 @@ describe("importing settings while an edit is still inside its debounce", () => 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: en["settingsIO.confirmButton"] }));
     });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: en["confirmButton.overwrite"] }));
+    });
   }
 
   it("drops the pending edit even when an earlier save is holding the write queue", async () => {

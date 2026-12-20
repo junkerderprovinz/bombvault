@@ -304,6 +304,7 @@ export function PhraseCard({
             />
             <Choice picture={<PhrasePicture kind="enter" />} title={t("pairing.enter")} sub={t("pairing.enterSub")} onClick={() => setShown("enter")} />
           </div>
+          <p className="text-meta text-stone-textMuted">{t("pairing.relayNote")}</p>
         </div>
         {windows}
       </Card>

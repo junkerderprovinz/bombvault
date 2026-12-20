@@ -455,8 +455,8 @@
   box-shadow: var(--elevation-accent), var(--light-halo);
 }
 
-/* A confirm button (components/ConfirmButton.tsx) rests in the accent like
-   every button. Armed by its first press it takes the solid danger colour, so
+/* A confirm button (components/ConfirmButton.tsx) rests in the tone its place
+   gives it. Armed by its first press it takes the solid danger colour, so
    the next press plainly does it, and a deeper fill drains over the time it
    waits before it falls back. The deeper fill moves away from the words, darker
    under light ones and lighter under dark ones, so they keep their contrast on
@@ -3407,6 +3407,11 @@ a.glim-version-license {
   width: 100%;
   height: 100%;
 }
+/* The glyph of a kind of instance (KindGlyph). */
+.glim-kind-glyph {
+  display: inline-flex;
+  flex: none;
+}
 /* A name written out takes the tile's width, less the margin a symbol keeps
    round it, and the height of a name rather than of a symbol. */
 .glim-connection-mark--wordmark {
@@ -3486,6 +3491,7 @@ a.glim-version-license {
 }
 .glim-connection-badges .glim-badge--ok { background: linear-gradient(var(--status-ok-bg), var(--status-ok-bg)) var(--stone-surface); }
 .glim-connection-badges .glim-badge--fail { background: linear-gradient(var(--status-fail-bg), var(--status-fail-bg)) var(--stone-surface); }
+.glim-connection-badges .glim-badge--warn { background: linear-gradient(var(--status-warn-bg), var(--status-warn-bg)) var(--stone-surface); }
 .glim-connection-badges .glim-badge--active { background: linear-gradient(var(--accent-soft), var(--accent-soft)) var(--stone-surface); }
 .glim-connection-badges .glim-badge--neutral { background-color: color-mix(in srgb, var(--stone-surface2), var(--stone-surface3)); }
 .glim-connection-about {
@@ -3640,9 +3646,11 @@ a.glim-version-license {
     inset: 0;
     border-radius: 50%;
   }
+  /* The head start sits on rotate, not transform: the turn animates transform,
+     and a start on the same property would cut every lap short and snap back. */
   .glim-busy-ring-arc--inner {
     inset: calc(var(--ring-th) * 2.6);
-    transform: rotate(-0.4turn);
+    rotate: -0.4turn;
   }
   .glim-busy-ring-arc::before {
     content: "";
@@ -4413,7 +4421,7 @@ a.glim-version-license {
   --motion-confirm-drain-dur: 4000ms;
   --motion-press-scale: .94;
   --motion-lift-dist: 4px;
-  --motion-spin-dur: 560ms;
+  --motion-spin-dur: 500ms;
   --motion-card-dist: 18px;
   --motion-page-dur: 620ms;
   --motion-page-ease: cubic-bezier(.22, 1.94, .45, 1);
@@ -4531,7 +4539,7 @@ a.glim-version-license {
   --motion-confirm-drain-dur: 4000ms;
   --motion-press-scale: .99;
   --motion-lift-dist: 1px;
-  --motion-spin-dur: 1000ms;
+  --motion-spin-dur: 1200ms;
   --motion-card-dist: 4px;
   --motion-page-ease: cubic-bezier(.2, .6, .2, 1);
 
@@ -4649,7 +4657,7 @@ a.glim-version-license {
      movement. */
   --motion-press-scale: 1;
   --motion-lift-dist: 0px;
-  --motion-spin-dur: 1200ms;
+  --motion-spin-dur: 60000ms;
   --motion-card-dist: 0px;
   --motion-page-ease: linear;
 
@@ -5758,10 +5766,34 @@ a.glim-version-license {
 
 /* GlimStone's relay card (@glimstone/react's RelayCard) and its window, from its tokens.css. */
 @layer components {
-  /* The relay card (RelayCard): the route picture with the state on it and
-     the sentence under it, and beside it the three ways, what the chosen one
-     is, today's traffic and the card's two buttons. Everything else waits in
-     its window. */
+  /* The meter in front of today's traffic. */
+  .glim-meter-track {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background-color: var(--stone-surface3);
+  }
+  .glim-meter-track--small {
+    display: inline-block;
+    flex: none;
+    width: 2.6rem;
+    height: 0.35rem;
+    vertical-align: middle;
+  }
+  .glim-meter-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--accent);
+  }
+  .glim-meter-track--full .glim-meter-fill { background-color: var(--status-fail-solid); }
+
+  /* The relay card (RelayCard): at the card's top right the ways the members
+     take and the state, where a connection row has its badges, the route
+     picture with the sentence under it, and beside it the three ways, what
+     the chosen one is, today's traffic and the card's two buttons.
+     Everything else waits in its window. */
   .glim-relay-body {
     container: glim-relay / inline-size;
     min-width: 0;
@@ -5777,9 +5809,18 @@ a.glim-version-license {
   .glim-relay-layout,
   .glim-relay-side { gap: var(--space-8); }
   .glim-relay-control { gap: var(--space-2); }
-  .glim-relay-control > label {
+  /* A grid row can be sized while a line under a field still wraps, and the
+     field would then give up the height the line takes. */
+  .glim-relay-control > * { flex: none; }
+  .glim-relay-control > label,
+  .glim-relay-label {
     font-size: var(--text-subline);
     color: var(--stone-text-sub);
+  }
+  .glim-relay-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
   /* In a wide card the picture keeps the left half and the choice sits beside
      it, so the card does not stretch into one long strip. */
@@ -5795,11 +5836,17 @@ a.glim-version-license {
     .glim-relay-side { justify-content: center; }
     .glim-relay-foot { margin-top: auto; }
   }
-  .glim-relay-state {
-    position: absolute;
-    top: var(--space-6);
-    inset-inline-end: var(--space-6);
+  /* The badges open the picture's panel at its top right, inside its padding,
+     so they name the state of what the picture shows. */
+  .glim-relay-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
   }
+  .glim-relay-via,
+  .glim-relay-state { display: flex; }
   .glim-relay-said {
     margin: var(--space-4) 0 0;
     text-align: center;
@@ -5865,14 +5912,6 @@ a.glim-version-license {
     color: var(--stone-text-sub);
   }
   .glim-relay-count .glim-meter-track--small { width: 5rem; }
-  .glim-relay-warning {
-    margin: 0;
-    padding: var(--space-4) var(--space-6);
-    border-radius: var(--radius-control);
-    background-color: var(--status-warn-bg-soft);
-    font-size: var(--text-body);
-    color: var(--stone-text);
-  }
   .glim-relay-foot {
     display: flex;
     flex-wrap: wrap;
@@ -5880,11 +5919,12 @@ a.glim-version-license {
     gap: var(--space-4);
   }
 
-  /* The relay card's window: as wide as its two columns of boxes want and as
-     tall as the screen, so its body scrolls only where the content still does
-     not fit. */
+  /* The relay card's window: as wide as its two groups want and as tall as the
+     screen, so its body scrolls only where the content still does not fit.
+     Everything stays in view at once: the way across the top, then Info beside
+     Setup, and on a phone Info comes first. */
   .glim-modal-card.glim-relay-window {
-    width: min(52rem, calc(100vw - 2rem));
+    width: min(64rem, calc(100vw - 2rem));
     max-width: none;
     max-height: min(calc(100dvh - 2rem), 100%);
   }
@@ -5893,11 +5933,30 @@ a.glim-version-license {
     font-size: var(--text-body);
     line-height: 1.5;
   }
+  .glim-relay-window .glim-relay-way { margin-bottom: var(--space-10); }
+  .glim-relay-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    align-items: start;
+    gap: var(--space-10);
+  }
+  .glim-relay-group,
   .glim-relay-routes,
-  .glim-relay-box {
+  .glim-relay-box,
+  .glim-relay-e2e {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+  }
+  .glim-relay-group { gap: var(--space-8); }
+  .glim-relay-group-head {
+    margin: 0;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--stone-border);
+    color: var(--stone-text-sub);
+    font-size: var(--text-title);
+    font-weight: 600;
+    letter-spacing: var(--tracking-section);
   }
   .glim-relay-window .glim-relay-routes > p { font-size: var(--text-title); }
   .glim-relay-box {
@@ -5905,7 +5964,6 @@ a.glim-version-license {
     border-radius: var(--radius-card);
     background-color: var(--stone-surface2);
   }
-  .glim-relay-box--e2e { background-color: color-mix(in oklab, var(--status-ok-solid) 10%, var(--stone-surface2)); }
   .glim-relay-box-head {
     display: flex;
     align-items: center;
@@ -5917,8 +5975,13 @@ a.glim-version-license {
   }
   .glim-relay-pair {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    gap: var(--space-6);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-8);
+  }
+  .glim-relay-seen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
   }
   .glim-relay-steps,
   .glim-relay-list {
@@ -5971,9 +6034,8 @@ a.glim-version-license {
 
   /* The route picture on its panel, the one BombVault, KnightLoader and
      ArrowLoop share: who runs the relay, and that only sealed letters pass
-     it. The state badge sits in the panel's corner. Without motion
-     every letter rests at its place in the picture. Text is sized in the
-     picture's own units by relayRouteSvg. */
+     it. Without motion every letter rests at its place in the picture.
+     Text is sized in the picture's own units by relayRouteSvg. */
   .glim-relay-pic {
     --pic: color-mix(in oklab, var(--accent), var(--accent-ink));
     position: relative;

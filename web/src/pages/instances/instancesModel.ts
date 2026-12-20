@@ -77,6 +77,8 @@ export interface Instance {
   /** Where the instance takes direct calls, empty when it is not known. */
   address: string;
   app: boolean;
+  /** How it last said it runs: "container", "desktop" or "server". */
+  deployment?: string;
   /** The fleet row, present while the Instances module is on. */
   peer?: FleetPeer;
   connected: boolean;
@@ -87,6 +89,8 @@ export interface Instance {
   lastSeen: number;
   /** Reached on this network, without the relay. */
   direct: boolean;
+  /** Reached over a Yggdrasil link that punched past the relay. */
+  linked: boolean;
   needsPairing: boolean;
   received: ReceivedRepoStatus[];
   pulls: PullSourceView[];
@@ -218,6 +222,7 @@ export function buildInstances(data: InstancesData): { instances: Instance[]; un
       presence: "inactive",
       lastSeen: 0,
       direct: false,
+      linked: false,
       needsPairing: false,
       received: [],
       pulls: [],
@@ -253,6 +258,8 @@ export function buildInstances(data: InstancesData): { instances: Instance[]; un
     const inst = member(m.id, m.name || m.id);
     inst.connected = inst.connected || m.direct || m.relay;
     inst.direct = inst.direct || m.direct;
+    inst.linked = !!m.linked;
+    inst.deployment = m.deployment;
     inst.app = inst.app || m.kind === "android";
     if (m.address) inst.address = m.address;
   }
@@ -262,6 +269,7 @@ export function buildInstances(data: InstancesData): { instances: Instance[]; un
     const inst = member(m.id, m.name || m.id);
     inst.app = inst.app || m.kind === "android";
     inst.lastSeen = m.lastSeen;
+    inst.deployment = m.deployment;
     if (!inst.address && m.address) inst.address = m.address;
   }
   for (const r of data.roles) member(r.memberId, r.name || r.memberId).roles = r;

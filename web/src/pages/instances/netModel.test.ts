@@ -1,6 +1,7 @@
 // The net picture's geometry: which arrows two instances share, where the
 // nodes stand in a wide and in a narrow box, and how the arrows of one bundle
 // keep apart.
+import { relayCardText } from "@glimstone/core/relayCardTexts";
 import { describe, expect, it } from "vitest";
 
 import { server } from "../../components/zfs/replica/replica.testsupport";
@@ -9,6 +10,7 @@ import { fleetPeer, groupMember, memberRoles, roleRequest, roleSide, zfsRole } f
 import { buildInstances } from "./instancesModel";
 import { groupNodes, netFlows, netLanes, netLayout, NODE_RADIUS, type NetFlow } from "./netModel";
 
+const ways = relayCardText("en");
 const t = ((key: TranslationKey) => en[key]) as Parameters<typeof groupNodes>[2];
 
 describe("the arrows between this server and a member", () => {
@@ -58,10 +60,10 @@ describe("what stands around this server", () => {
       groupReceivers: null,
       replicas: [],
     });
-    const nodes = groupNodes(instances, [server({ enabled: false })], t);
+    const nodes = groupNodes(instances, [server({ enabled: false })], t, "en");
     expect(nodes.map((n) => [n.key, n.kind, n.sub, n.dim])).toEqual([
-      ["m1", "peer", en["pairing.direct"], true],
-      ["m2", "peer", en["pairing.viaRelay"], false],
+      ["m1", "peer", ways.viaLan, true],
+      ["m2", "peer", ways.viaRelay, false],
       ["zfs:nas", "zfs", en["instances.overSsh"], true],
       ["phone", "phone", en["fleet.kindAndroid"], false],
     ]);
@@ -88,14 +90,14 @@ describe("what stands around this server", () => {
     }).instances;
 
   it("dims an instance or a phone that is away and names it inactive", () => {
-    expect(groupNodes(away(false), [], t).map((n) => [n.key, n.kind, n.sub, n.dim])).toEqual([
+    expect(groupNodes(away(false), [], t, "en").map((n) => [n.key, n.kind, n.sub, n.dim])).toEqual([
       ["m1", "peer", en["instances.inactive"], true],
       ["phone", "phone", en["instances.inactive"], true],
     ]);
   });
 
   it("dims nothing while the group is still coming back, and says it is being checked", () => {
-    expect(groupNodes(away(true), [], t).map((n) => [n.key, n.sub, n.dim])).toEqual([
+    expect(groupNodes(away(true), [], t, "en").map((n) => [n.key, n.sub, n.dim])).toEqual([
       ["m1", en["instances.checking"], false],
       ["phone", en["instances.checking"], false],
     ]);

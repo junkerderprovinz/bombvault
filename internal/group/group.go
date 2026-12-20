@@ -110,12 +110,18 @@ type Config struct {
 	// InstanceID is the id this instance goes by in BombVault.
 	InstanceID string
 	Name       string
+	// Deployment is how this instance runs: "container", "desktop" or
+	// "server".
+	Deployment string
 	// DirectURL is where this instance answers, as a browser reached it.
 	DirectURL string
 	Mode      Mode
 	// RelayURL is the own relay's address, used in ModeOwn only.
 	RelayURL string
-	Store    kitgroup.Store
+	// ServedRelay is the address of the relay this instance serves its group,
+	// which the approved members then call over first. Empty for none.
+	ServedRelay string
+	Store       kitgroup.Store
 	// Former is what this instance knew of its group before the kit kept it,
 	// taken in once, the first time the group opens with an empty Store.
 	Former func() (kitgroup.Roster, error)
@@ -140,10 +146,15 @@ type Member struct {
 	Direct bool `json:"direct"`
 	// Relay is true when the member is connected to the same relay.
 	Relay bool `json:"relay"`
+	// Linked is true while a link punched past the relay carries the
+	// member's calls over Yggdrasil.
+	Linked bool `json:"linked"`
 	// Address is where the member's pages are, when it said.
 	Address string `json:"address"`
 	// Kind is KindPhone for a phone, empty for an instance.
 	Kind string `json:"kind,omitempty"`
+	// Deployment is how an instance says it runs, empty for a phone.
+	Deployment string `json:"deployment,omitempty"`
 }
 
 // Waiting is a member that asked to join and waits for a person here, or one
@@ -153,6 +164,8 @@ type Waiting struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 	Kind string `json:"kind,omitempty"`
+	// Deployment is how an instance says it runs, empty for a phone.
+	Deployment string `json:"deployment,omitempty"`
 	// Fingerprint is how its key reads to compare by eye.
 	Fingerprint string `json:"fingerprint,omitempty"`
 	Online      bool   `json:"online"`
@@ -314,7 +327,7 @@ func (m *Manager) Close() {
 func (m *Manager) Apply(cfg Config) {
 	m.applyMu.Lock()
 	defer m.applyMu.Unlock()
-	self := kitgroup.Self{Name: cfg.Name, Deployment: "container", Address: cfg.DirectURL, DirectURL: cfg.DirectURL}
+	self := kitgroup.Self{Name: cfg.Name, Deployment: cfg.Deployment, Address: cfg.DirectURL, DirectURL: cfg.DirectURL, ServedRelay: cfg.ServedRelay}
 	m.mu.Lock()
 	prev, old := m.cfg, m.g
 	m.cfg = cfg
@@ -322,7 +335,7 @@ func (m *Manager) Apply(cfg Config) {
 		m.mu.Unlock()
 		// SetSelf dials the relay again, which members see as this
 		// instance leaving and coming back.
-		if prev.Name != cfg.Name || prev.DirectURL != cfg.DirectURL {
+		if prev.Name != cfg.Name || prev.DirectURL != cfg.DirectURL || prev.ServedRelay != cfg.ServedRelay {
 			old.SetSelf(self)
 		}
 		return
@@ -498,6 +511,35 @@ func (m *Manager) RelayConnected() bool {
 	return g != nil && g.RelayConnected()
 }
 
+// RelayUsage reports what the relay carried for this group today and its daily
+// limit, 0 for none, false while the relay has said nothing.
+func (m *Manager) RelayUsage() (relay.Usage, bool) {
+	g, _ := m.group()
+	if g == nil {
+		return relay.Usage{}, false
+	}
+	return g.RelayUsage()
+}
+
+// RelayFollowed names the member whose served relay this instance is
+// connected to and calls over first, "" while it follows none.
+func (m *Manager) RelayFollowed() string {
+	g, _ := m.group()
+	if g == nil {
+		return ""
+	}
+	addr, connected := g.Following()
+	if !connected {
+		return ""
+	}
+	for _, km := range g.Members() {
+		if km.ServedRelay == addr {
+			return km.Name
+		}
+	}
+	return ""
+}
+
 // AdmitsRelayKey reports whether key is this group's relay key, the only key a
 // relay served by this instance lets in.
 func (m *Manager) AdmitsRelayKey(key string) bool {
@@ -525,7 +567,23 @@ func (m *Manager) Members() []Member {
 		if !ok || gone[id] {
 			continue
 		}
-		out = append(out, Member{ID: id, Name: km.Name, Direct: km.Direct, Relay: km.Relay, Address: km.Address, Kind: kindOf(km.Kind)})
+		out = append(out, Member{ID: id, Name: km.Name, Direct: km.Direct, Relay: km.Relay, Linked: km.Linked, Address: km.Address, Kind: kindOf(km.Kind), Deployment: deploymentOf(km)})
+	}
+	return out
+}
+
+// Deployments says how the approved instances run, as each last announced it,
+// by BombVault id. An instance that is away is among them.
+func (m *Manager) Deployments() map[string]string {
+	out := map[string]string{}
+	g, _ := m.group()
+	if g == nil {
+		return out
+	}
+	for _, km := range g.Members() {
+		if id, ok := m.known(km.ID, km.Kind, km.Key); ok && km.State == kitgroup.StateApproved {
+			out[id] = deploymentOf(km)
+		}
 	}
 	return out
 }
@@ -535,9 +593,10 @@ func (m *Manager) Members() []Member {
 // its BombVault id where one is known, and carries no address: the owner
 // finds the device by its name.
 type LeftBehind struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-	Kind string `json:"kind,omitempty"`
+	ID         string `json:"id"`
+	Name       string `json:"name"`
+	Kind       string `json:"kind,omitempty"`
+	Deployment string `json:"deployment,omitempty"`
 }
 
 // Behind names ms, the members a fortress lists as left behind, the way the
@@ -558,7 +617,7 @@ func (m *Manager) Behind(ms []kitgroup.Member) []LeftBehind {
 		if !ok {
 			id = km.ID
 		}
-		out = append(out, LeftBehind{ID: id, Name: km.Name, Kind: kindOf(km.Kind)})
+		out = append(out, LeftBehind{ID: id, Name: km.Name, Kind: kindOf(km.Kind), Deployment: deploymentOf(km)})
 	}
 	return out
 }
@@ -605,7 +664,7 @@ func (m *Manager) Waiting() []Waiting {
 		return out
 	}
 	for _, km := range g.Members() {
-		w := Waiting{ID: km.ID, Name: km.Name, Kind: kindOf(km.Kind), Online: km.Online()}
+		w := Waiting{ID: km.ID, Name: km.Name, Kind: kindOf(km.Kind), Deployment: deploymentOf(km), Online: km.Online()}
 		if len(km.Key) > 0 {
 			w.Fingerprint = member.Fingerprint(km.Key)
 		}
@@ -892,4 +951,12 @@ func kindOf(k member.Kind) string {
 		return KindPhone
 	}
 	return ""
+}
+
+// deploymentOf is how the instance km runs. A phone announces its kind there.
+func deploymentOf(km kitgroup.Member) string {
+	if km.Kind == member.KindMobile {
+		return ""
+	}
+	return km.Deployment
 }

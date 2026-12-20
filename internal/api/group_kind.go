@@ -19,6 +19,10 @@ func (s *Service) groupKind() string {
 	return "container"
 }
 
+// canServeRelay reports whether the others can reach this instance at all. The
+// desktop app and the rescue stick answer on their own machine alone.
+func (s *Service) canServeRelay() bool { return s.groupKind() != "desktop" }
+
 // groupSystem is the system this instance runs on, as its owner knows it, or
 // "" where it cannot tell. A container sees the system of its image, so only
 // a host that is named by the platform counts for one.

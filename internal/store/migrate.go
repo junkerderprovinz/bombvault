@@ -4293,6 +4293,12 @@ CREATE INDEX IF NOT EXISTS idx_mcp_restore_requests_key ON mcp_restore_requests(
 		sql:              `ALTER TABLE mcp_keys ADD COLUMN can_request_restores INTEGER NOT NULL DEFAULT 0;`,
 	},
 	{
+		version:          relayServeURLMigration,
+		name:             "group_state_relay_serve_url",
+		alreadySatisfied: columnPresent("group_state", "relay_serve_url"),
+		sql:              `ALTER TABLE group_state ADD COLUMN relay_serve_url TEXT NOT NULL DEFAULT '';`,
+	},
+	{
 		// The templates of an Android phone's app backups, one JSON body each.
 		version: androidMigrationBase,
 		name:    "android_templates",
@@ -5151,6 +5157,10 @@ const restoreBatchesMigration = 1009
 // and the key permission to ask, 1010 and 1011.
 const restoreRequestMigration = restoreBatchesMigration + 1
 
+// relayServeURLMigration numbers the address the others reach the relay of
+// this instance at.
+const relayServeURLMigration = 1012
+
 // oneLineColumns are the names and locations the recovery kit prints.
 var oneLineColumns = []struct {
 	table string
@@ -5397,4 +5407,6 @@ func (r *Repo) DatabaseBornAt() (time.Time, error) {
 }
 
 // androidMigrationBase numbers the tables of an Android phone's app backups.
+// Every later migration counts on above them, because refuseNewerDatabase
+// knows a newer database by its highest number.
 const androidMigrationBase = 1100

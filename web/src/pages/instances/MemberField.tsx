@@ -7,7 +7,8 @@ import { useEffect, useId, useState } from "react";
 import { SelectField } from "../../components/SelectField";
 import { SettingRow } from "../../components/storage/rows";
 import { getGroup, memberRepos, type GroupMember, type MemberRepo } from "../../lib/api";
-import type { useT } from "../../lib/i18n";
+import { useT } from "../../lib/i18n";
+import { routeBadge } from "./route";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -32,6 +33,7 @@ export function MemberField({
   onPickLocation: (location: string) => void;
 }) {
   const id = useId();
+  const { lang } = useT();
   const [members, setMembers] = useState<GroupMember[] | null>(null);
   const [repos, setRepos] = useState<MemberRepo[]>([]);
 
@@ -65,7 +67,7 @@ export function MemberField({
     { value: "", label: keepOption ? t("pairing.memberKeep") : t("pairing.memberChoose") },
     ...members.map((m) => ({
       value: m.id,
-      label: `${m.name || m.id} (${m.direct ? t("pairing.direct") : t("pairing.viaRelay")})`,
+      label: `${m.name || m.id} (${routeBadge(m, lang).word})`,
     })),
   ];
 

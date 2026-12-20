@@ -1,10 +1,11 @@
 import { useState } from "react";
 
-import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { IconTrash } from "../../components/navGlyphs";
 import { deleteFleetPeer, removeMember } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
+import { useIsDesktop } from "../../lib/useMediaQuery";
 import type { Instance } from "./instancesModel";
 
 /** RemoveInstanceButton drops an instance's row on the second click.
@@ -16,14 +17,17 @@ import type { Instance } from "./instancesModel";
  *  key deposits hold data, so they stay, and the card with them. */
 export function RemoveInstanceButton({
   instance,
+  inRow = false,
   onRemoved,
 }: {
   instance: Pick<Instance, "memberId" | "peer" | "name" | "roles">;
+  /** Stands at the end of a bar, quiet, and as its glyph alone on a phone. */
+  inRow?: boolean;
   onRemoved: () => void;
 }) {
   const { t } = useT();
   const { push } = useToast();
-  const [armed, setArmed] = useState(false);
+  const desktop = useIsDesktop();
   const [removing, setRemoving] = useState(false);
   const [shake, setShake] = useState(0);
 
@@ -41,8 +45,6 @@ export function RemoveInstanceButton({
         onRemoved();
         return;
       }
-      // The button stays armed, so a retry needs no second click for a
-      // failure that was not the user's mistake.
       push(res.error ?? t("fleet.saveError"), "fail");
       setShake((n) => n + 1);
     } catch (err) {
@@ -53,22 +55,18 @@ export function RemoveInstanceButton({
     }
   }
 
-  if (!armed) {
-    return (
-      <Button label={t("fleet.remove")} labelKey="fleet.remove" glyph={<IconTrash />} tone="neutral" onClick={() => setArmed(true)} />
-    );
-  }
   return (
-    <Button
+    <ConfirmButton
       key={shake}
-      label={t("fleet.confirmRemove")}
-      labelKey="fleet.confirmRemove"
+      label={t("fleet.remove")}
+      labelKey="fleet.remove"
+      verb="remove"
       glyph={<IconTrash />}
-      tone="neutral"
-      onClick={() => void remove()}
+      tone={inRow ? "neutral" : "accent"}
+      glyphOnly={inRow && !desktop}
+      onConfirm={() => void remove()}
       disabled={removing}
       busy={removing}
-      title={removing ? t("fleet.removing") : undefined}
       className={shake ? "glim-shake" : ""}
     />
   );

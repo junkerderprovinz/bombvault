@@ -10,6 +10,7 @@
 // is connected, and fetches a connected member's scorecard once it has gone
 // stale.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { relayCardText } from "@glimstone/core/relayCardTexts";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { I18nProvider, countText, en } from "../lib/i18n";
@@ -87,6 +88,9 @@ let destinations: Destination[];
 let groupReceivers: GroupReceiver[];
 let memberships: SharedMembership[];
 let nodes: NodeView[];
+let about: { kind: string; system: string; version: string } | null;
+let ownKind: string;
+const ways = relayCardText("en");
 const switchedOff: string[] = [];
 const CODE = "K7QF2-M9XRT-4HPLD-W3NVC";
 const SINCE = new Date(2026, 2, 9, 12).toISOString();
@@ -119,7 +123,10 @@ vi.mock("../lib/api", async (importOriginal) => {
       }),
     getGroup: () =>
       answer("getGroup", { ok: true, active: members.length > 0, name: "cellar", selfAddress: "https://192.168.1.20:3443", members, away, settling }),
+    openMemberWindow: (id: string) => answer(`openMemberWindow:${id}`, `/remote/${id}/${"A".repeat(26)}/`),
     getHealth: () => Promise.resolve({ ok: true, version: "v9.2.1" }),
+    selfAbout: () => Promise.resolve({ kind: ownKind, system: "", version: "" }),
+    memberAbout: (id: string) => answer(`memberAbout:${id}`, about ? { ok: true, ...about } : { ok: false, error: "no answer" }),
     getFortress: () =>
       Promise.resolve({ ok: true, joined: false, phrase: false, defaultDevice: "Tower", passwordSet: true, members: [], permissions: [], pairedWith: [], removed: [], removedHere: false, ...fortress }),
     getStatus: () => Promise.resolve({ ok: true, domains: [] }),
@@ -278,6 +285,8 @@ beforeEach(() => {
   localStorage.clear();
   window.location.hash = "";
   fortress = {};
+  about = null;
+  ownKind = "container";
   flags = { receiverEnabled: true, fleetEnabled: true, pullEnabled: true, zfsEnabled: false };
   peers = [peer({})];
   members = [M1];
@@ -382,8 +391,8 @@ describe("the instances grid", () => {
     const status = (names.lastElementChild as HTMLElement).className;
     expect(status).toContain("shrink-0");
     expect(status).toContain("whitespace-nowrap");
-    expect(names.textContent).not.toContain(en["instances.kindApp"]);
-    expect(card("m3").textContent).toContain(en["instances.kindApp"]);
+    expect(names.textContent).not.toContain(en["fleet.kindAndroid"]);
+    expect(card("m3").textContent).toContain(en["fleet.kindAndroid"]);
   });
 
   it("says on every card what it is, in one caption under its name and in one style", async () => {
@@ -398,10 +407,10 @@ describe("the instances grid", () => {
       return [c.getAttribute("data-instance"), captions.map((caption) => caption.textContent).join("|"), captions[0]?.className];
     });
     expect(said.map(([key, text]) => [key, text])).toEqual([
-      ["self", en["nodes.kindServer"]],
+      ["self", en["entry.settings.container"]],
       ["m1", en["nodes.kindServer"]],
       [`zfs:${server().id}`, en["instances.kindZfs"]],
-      ["m3", en["instances.kindApp"]],
+      ["m3", en["fleet.kindAndroid"]],
       ["app-knightloader", "Container"],
     ]);
     expect(new Set(said.map(([, , style]) => style)).size).toBe(1);
@@ -427,7 +436,7 @@ describe("the instances grid", () => {
     for (const id of ["self", "m1", "gone"]) expect(card(id).textContent).not.toMatch(/192\.168\.1\.|https?:\/\//);
   });
 
-  it("says for each member whether it is connected, without naming the route", async () => {
+  it("says for each member whether it is connected and by which way it is reached", async () => {
     members = [];
     peers = [
       peer({ id: "p1", memberId: "direct", direct: true, relay: false }),
@@ -439,10 +448,48 @@ describe("the instances grid", () => {
     expect(card("relayed").textContent).toContain(en["instances.connected"]);
     expect(card("gone").textContent).toContain(en["instances.inactive"]);
     expect(card("gone").textContent).not.toContain(en["instances.notConnected"]);
-    for (const key of ["direct", "relayed", "gone"]) {
-      expect(card(key).textContent).not.toContain(en["pairing.viaRelay"]);
-      expect(card(key).textContent).not.toContain(en["pairing.direct"]);
-    }
+    const route = (key: string) => card(key).querySelector("[data-new-way='instance-route']")?.textContent;
+    expect(route("direct")).toBe(ways.viaLan);
+    expect(route("relayed")).toBe(ways.viaRelay);
+    expect(route("gone")).toBeUndefined();
+  });
+
+  it("names Yggdrasil as the way to a member whose link punched past the relay", async () => {
+    members = [groupMember({ id: "m1", name: "DXP480T", direct: false, relay: true, linked: true })];
+    peers = [peer({ id: "p1", memberId: "m1", direct: false, relay: true })];
+    await renderPage();
+    expect(card("m1").querySelector("[data-new-way='instance-route']")?.textContent).toBe(ways.viaYggdrasil);
+  });
+
+  it("says under a connected member's name what it runs on, what it is and its version", async () => {
+    about = { kind: "container", system: "Unraid", version: "v10.9.4" };
+    await renderPage();
+    expect(calls).toContain("memberAbout:m1");
+    expect(card("m1").textContent).toContain("Unraid · Container · v10.9.4");
+  });
+
+  it("says what an instance that is away last said it was", async () => {
+    peers = [];
+    away = [{ id: "m2", name: "desk", address: "", lastSeen: 1, deployment: "desktop" }];
+    await renderPage();
+    expect(card("m2").querySelector("[data-card-kind]")?.textContent).toBe(en["mcp.kindDesktop"]);
+  });
+
+  it("asks nobody about a member that is away and leaves the card as it was when none answers", async () => {
+    about = null;
+    peers = [peer({ id: "p1", memberId: "gone", direct: false, relay: false })];
+    await renderPage();
+    expect(calls).not.toContain("memberAbout:gone");
+    expect(card("gone").textContent).not.toContain("Unraid");
+  });
+
+  it("stands the buttons at the end of the row as Details, Remove and Open", async () => {
+    await renderPage();
+    const names = Array.from(card("m1").querySelectorAll("button")).map((b) => b.textContent);
+    const at = (word: string) => names.findIndex((n) => n === word);
+    expect(at(en["fleet.details"])).toBeGreaterThanOrEqual(0);
+    expect(at(en["fleet.details"])).toBeLessThan(at(en["fleet.remove"]));
+    expect(at(en["fleet.remove"])).toBeLessThan(at(en["instances.open"]));
   });
 
   it("says monitoring is off in place of the connection, and asks a row from before pairing to pair again", async () => {
@@ -466,8 +513,15 @@ describe("the instances grid", () => {
     await renderPage();
     await click(within(card("m1")).getByRole("button", { name: en["fleet.remove"] }));
     expect(removed).toEqual([]);
-    await click(within(card("m1")).getByRole("button", { name: en["fleet.confirmRemove"] }));
+    await click(within(card("m1")).getByRole("button", { name: en["confirmButton.remove"] }));
     expect(removed).toEqual(["p1"]);
+  });
+
+  it("asks with the shared confirm button before it removes a member", async () => {
+    await renderPage();
+    await click(within(card("m1")).getByRole("button", { name: en["fleet.remove"] }));
+    const ask = within(card("m1")).getByRole("button", { name: en["confirmButton.remove"] });
+    expect(ask.className).toContain("glim-confirm-button--armed");
   });
 
   it("opens pairing in Settings from the page's own action, the one filled button", async () => {
@@ -476,6 +530,16 @@ describe("the instances grid", () => {
     expect(pair.className).toContain("bg-accent");
     await click(pair);
     expect(screen.getByTestId("where").textContent).toBe("/settings/pairing");
+  });
+
+  it("opens a connected instance in a window of its own interface", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    await renderPage();
+    await click(within(card("m1")).getByRole("button", { name: en["instances.open"] }));
+    expect(calls).toContain("openMemberWindow:m1");
+    expect(document.querySelector("iframe")?.getAttribute("src")).toBe(`/remote/m1/${"A".repeat(26)}/`);
+    expect(open).not.toHaveBeenCalled();
+    open.mockRestore();
   });
 
   it("opens this server's own dashboard from its card", async () => {
@@ -1006,8 +1070,9 @@ describe("a paired phone", () => {
     await renderPage();
     const phone = card("m3");
     expect(phone.textContent).toContain("Pixel 8");
-    expect(phone.textContent).toContain(en["instances.kindApp"]);
+    expect(phone.textContent).toContain(en["fleet.kindAndroid"]);
     expect(phone.textContent).toContain(en["instances.connected"]);
+    expect(phone.textContent).toContain(ways.viaRelay);
     expect(phone.querySelector("[data-role]")).toBeNull();
     expect(phone.querySelector("img")?.getAttribute("src")).toBe("/logo.svg");
     expect(within(phone).queryByRole("button", { name: en["fleet.details"] })).toBeNull();
@@ -1082,7 +1147,7 @@ describe("an instance that is away", () => {
     await renderPage();
     expect(card("m1").textContent).toContain(en["instances.inactive"]);
     await click(within(card("m1")).getByRole("button", { name: en["fleet.remove"] }));
-    await click(within(card("m1")).getByRole("button", { name: en["fleet.confirmRemove"] }));
+    await click(within(card("m1")).getByRole("button", { name: en["confirmButton.remove"] }));
     expect(removed).toEqual(["m1"]);
     expect(called("getGroup")).toBeGreaterThan(1);
     expect(document.querySelector('[data-instance="m1"]')).toBeNull();
@@ -1093,7 +1158,7 @@ describe("an instance that is away", () => {
     roles = [memberRoles({ name: "DXP480T", reachable: false, byMember: roleSide({ fetcher: allowed() }) })];
     await renderPage();
     await click(within(card("m1")).getByRole("button", { name: en["fleet.remove"] }));
-    await click(within(card("m1")).getByRole("button", { name: en["fleet.confirmRemove"] }));
+    await click(within(card("m1")).getByRole("button", { name: en["confirmButton.remove"] }));
     expect(document.querySelector('[data-instance="m1"]')).toBeNull();
   });
 
@@ -1102,7 +1167,7 @@ describe("an instance that is away", () => {
     roles = [memberRoles({ name: "DXP480T", reachable: false, forMember: roleSide({ zfs: zfsRole("refused") }) })];
     await renderPage();
     await click(within(card("m1")).getByRole("button", { name: en["fleet.remove"] }));
-    await click(within(card("m1")).getByRole("button", { name: en["fleet.confirmRemove"] }));
+    await click(within(card("m1")).getByRole("button", { name: en["confirmButton.remove"] }));
     expect(document.querySelector('[data-instance="m1"]')).toBeNull();
     expect(screen.queryByText(en["instances.removeKeptByRoles"].replaceAll("{peer}", "DXP480T"))).toBeNull();
   });
@@ -1112,7 +1177,7 @@ describe("an instance that is away", () => {
     roles = [memberRoles({ name: "DXP480T", reachable: false, byMember: roleSide({ zfs: zfsRole("allowed") }) })];
     await renderPage();
     await click(within(card("m1")).getByRole("button", { name: en["fleet.remove"] }));
-    await click(within(card("m1")).getByRole("button", { name: en["fleet.confirmRemove"] }));
+    await click(within(card("m1")).getByRole("button", { name: en["confirmButton.remove"] }));
     expect(screen.getByText(en["instances.removeKeptByRoles"].replaceAll("{peer}", "DXP480T"))).toBeTruthy();
   });
 

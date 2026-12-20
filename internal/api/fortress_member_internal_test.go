@@ -7,6 +7,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/parleyport/kit/fortress"
 	"github.com/junkerderprovinz/parleyport/kit/status"
 )
@@ -61,6 +62,14 @@ func TestBombVaultOffersItsActionsAndFetchesBackups(t *testing.T) {
 	}
 	if !slices.Equal(cfg.Uses, []string{"backup.export", "backup.import", "updates.managed", "ui.open", "notify.deliver", "mcp.act"}) {
 		t.Fatalf("uses %v, want backup.export, backup.import, updates.managed, ui.open, notify.deliver and mcp.act once each", cfg.Uses)
+	}
+}
+
+func TestTheDesktopAppTellsTheFortressItRunsOnAComputer(t *testing.T) {
+	svc, _ := newFortressSvc(t)
+	svc.SetPlatform(platform.Desktop{})
+	if got := svc.fortressConfig(fortress.Config{}, nil).Self.Deployment; got != "desktop" {
+		t.Fatalf("deployment %q, want desktop", got)
 	}
 }
 

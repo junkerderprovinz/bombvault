@@ -132,7 +132,7 @@ func TestCSPAllowsTheGiveWindows(t *testing.T) {
 	want := map[string][]string{
 		"script-src":  paypal,
 		"connect-src": paypal,
-		"frame-src":   append(slices.Clone(paypal), "https://buymeacoffee.com"),
+		"frame-src":   append(slices.Clone(paypal), "https://buymeacoffee.com", "'self'"),
 		"img-src":     {"https://www.paypalobjects.com"},
 	}
 	for name, sources := range want {

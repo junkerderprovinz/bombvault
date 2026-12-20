@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import { basePath } from "../lib/base";
+
 /**
  * LateRedirect is Navigate for a page that redirects once its data is in. It
  * replaces the address only while the browser still shows that page: a tap
@@ -13,7 +15,8 @@ export function LateRedirect({ to }: { to: string }) {
   const { pathname, search, hash } = useLocation();
   useEffect(() => {
     const here = window.location;
-    if (here.pathname !== pathname || here.search !== search || here.hash !== hash) return;
+    // The router's pathname leaves out the prefix the page is served under.
+    if (here.pathname !== basePath() + pathname.slice(1) || here.search !== search || here.hash !== hash) return;
     navigate(to, { replace: true });
   }, [navigate, to, pathname, search, hash]);
   return null;

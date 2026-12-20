@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // The Pairing page of Settings: three numbered step cards that play one
 // scene, the one card of the phrase, the devices that wait, the members as
-// the cards of the Instances tab, the other apps of the fortress, the relay
-// card with its four routes and the ZFS servers. Outside a group the phrase
+// one bar each, the other apps of the fortress, the relay
+// card with its three ways and the ZFS servers. Outside a group the phrase
 // card offers two tiles, generate or enter a phrase, each opening a window;
 // the entry window checks typed words against the word list as they arrive.
 // On a phrase the card is the fortress's, with the name of this instance,
@@ -17,6 +17,9 @@ import { server } from "../../../components/zfs/replica/replica.testsupport";
 import { memberRoles, roleRequest, roleSide } from "../../instances/instances.testsupport";
 import { checkPhrase, splitPhrase } from "../../../lib/phraseWords";
 import { fortressText, storeShowOthers } from "@glimstone/core";
+import { relayCardText } from "@glimstone/core/relayCardTexts";
+import { ToastProvider } from "../../../lib/toast";
+import { DESKTOP_QUERY } from "../../../lib/useMediaQuery";
 
 let group: GroupState;
 let fortress: FortressState;
@@ -30,6 +33,18 @@ let joinAnswer: Record<string, unknown> = {};
 let left = 0;
 const decisions: string[] = [];
 const removed: string[] = [];
+// What each instance says it runs on, by its id, "self" for this one.
+let kinds: Record<string, string> = {};
+let decideFails = false;
+let width = 1280;
+window.matchMedia = ((query: string) => ({
+  get matches() {
+    return query === DESKTOP_QUERY && width >= 768;
+  },
+  media: query,
+  addEventListener: () => {},
+  removeEventListener: () => {},
+})) as unknown as typeof window.matchMedia;
 
 // The BIP39 test vector: twelve listed words that check out.
 const PHRASE = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
@@ -51,6 +66,8 @@ function makeGroup(over: Partial<GroupState> = {}): GroupState {
       connected: true,
       serve: false,
       fortress: false,
+      serveUrl: "",
+      canServe: true,
       serveClients: 0,
     },
     joinedAgo: 300,
@@ -83,6 +100,8 @@ vi.mock("../../../lib/api", async (importOriginal) => {
       fortress = noFortress();
       return Promise.resolve(fortress);
     },
+    selfAbout: () => (kinds.self ? Promise.resolve({ kind: kinds.self, system: "", version: "" }) : Promise.reject(new Error("no answer"))),
+    memberAbout: (id: string) => Promise.resolve(kinds[id] ? { ok: true, kind: kinds[id] } : { ok: false, error: "no answer" }),
     listRoles: () => Promise.resolve({ ok: true, members: roles, self: { receiver: [], fetcher: [], zfs: [] } }),
     listZFSReplicaServers: () => Promise.resolve(servers),
     getZFSReplicaKey: () => Promise.resolve({ publicKey: "ssh-ed25519 AAAA bombvault" }),
@@ -118,6 +137,7 @@ vi.mock("../../../lib/api", async (importOriginal) => {
       return Promise.resolve(group);
     },
     approveMember: (id: string) => {
+      if (decideFails) return Promise.resolve({ ok: false, error: "the relay is gone" });
       decisions.push("approve " + id);
       group = { ...group, waiting: group.waiting.filter((w) => w.id !== id) };
       return Promise.resolve(group);
@@ -153,6 +173,10 @@ function Tab() {
 
 let router: ReturnType<typeof createMemoryRouter>;
 
+const bar = (name: string) => screen.getByRole("group", { name });
+const badgesOf = (name: string) => [...bar(name).querySelectorAll(".glim-badge")].map((b) => b.textContent);
+const tileOf = (name: string) => bar(name).querySelector("[data-kind]")?.getAttribute("data-kind") ?? null;
+
 async function renderTab() {
   router = createMemoryRouter(
     [
@@ -160,7 +184,9 @@ async function renderTab() {
         path: "/settings/:page",
         element: (
           <I18nProvider>
-            <Tab />
+            <ToastProvider>
+              <Tab />
+            </ToastProvider>
           </I18nProvider>
         ),
       },
@@ -208,6 +234,9 @@ beforeEach(() => {
   left = 0;
   decisions.length = 0;
   removed.length = 0;
+  kinds = {};
+  decideFails = false;
+  width = 1280;
   localStorage.clear();
 });
 
@@ -271,6 +300,18 @@ describe("the tiles outside a group", () => {
     expect(tile("pairing.create").disabled).toBe(false);
     expect(tile("pairing.enter").disabled).toBe(false);
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("say which relay this instance will talk to, until it is in a group", async () => {
+    group = outside();
+    fortress = noFortress();
+    await renderTab();
+    expect(within(phraseCard()).getByText(en["pairing.relayNote"])).toBeTruthy();
+    cleanup();
+    group = makeGroup();
+    fortress = fortressOf();
+    await renderTab();
+    expect(screen.queryByText(en["pairing.relayNote"])).toBeNull();
   });
 
   it("say another app removed this instance, until it joins again", async () => {
@@ -464,22 +505,74 @@ describe("the badge and the members", () => {
     expect(screen.getByText(en["pairing.stateAlone"])).not.toBeNull();
   });
 
-  it("draws this instance first, then each member with how it is reached, as rows of the group card", async () => {
+  it("draws this instance first, then each member with the way it is reached at the end of its name's line", async () => {
     group = makeGroup({
       members: [
         { id: "m1", name: "attic", version: "v9.2.0", direct: false, relay: true, address: "" },
-        { id: "m2", name: "garage", version: "v9.2.0", direct: true, relay: false, address: "https://192.168.1.22:3443" },
+        { id: "m2", name: "garage", version: "v9.2.0", direct: true, relay: true, address: "https://192.168.1.22:3443" },
+        { id: "m3", name: "barn", version: "v9.2.0", direct: false, linked: true, relay: true, address: "" },
       ],
     });
     await renderTab();
-    expect(within(screen.getByTestId("members")).getByText(en["pairing.paired"])).toBeTruthy();
+    const words = relayCardText("en");
     const rows = [...screen.getByTestId("members").querySelectorAll<HTMLElement>("[data-instance-row]")];
-    expect(rows).toHaveLength(3);
-    expect(rows[0].textContent).toContain("cellar");
-    expect(rows[0].textContent).toContain(en["instances.thisInstance"]);
-    expect(rows[1].textContent).toContain("attic");
-    expect(rows[1].textContent).toContain(en["instances.connected"]);
-    expect(rows[2].textContent).toContain("garage");
+    expect(rows.map((row) => within(row).getByRole("group").getAttribute("aria-label"))).toEqual(["cellar", "attic", "garage", "barn"]);
+    const heads = rows.map((row) => row.querySelector(".glim-connection-head .glim-connection-badges")?.textContent);
+    expect(heads).toEqual([en["instances.thisInstance"], words.viaRelay, words.viaLan, words.viaYggdrasil]);
+  });
+
+  it("says nowhere on the bars that an instance is paired or connected", async () => {
+    await renderTab();
+    const members = within(screen.getByTestId("members"));
+    expect(members.queryByText(en["pairing.paired"])).toBeNull();
+    expect(members.queryByText(en["instances.connected"])).toBeNull();
+    expect(badgesOf("cellar")).toEqual([en["instances.thisInstance"]]);
+  });
+
+  it("shows where each instance runs, in its tile and first in the line under its name", async () => {
+    kinds = { self: "container", m1: "server", m2: "desktop" };
+    group = makeGroup({
+      members: [
+        { id: "m1", name: "attic", version: "v9.2.0", direct: true, relay: true, address: "" },
+        { id: "m2", name: "desk", version: "v9.2.0", direct: true, relay: true, address: "" },
+        { id: "m3", name: "Pixel 8", version: "", direct: false, relay: true, address: "", kind: "android" },
+      ],
+    });
+    await renderTab();
+    const about = (name: string) => bar(name).querySelector(".glim-connection-about .glim-badge")?.textContent;
+    expect(["cellar", "attic", "desk", "Pixel 8"].map(tileOf)).toEqual(["container", "server", "desktop", "phone"]);
+    expect(["cellar", "attic", "desk", "Pixel 8"].map(about)).toEqual([
+      en["entry.settings.container"],
+      en["nodes.kindServer"],
+      en["mcp.kindDesktop"],
+      en["fleet.kindAndroid"],
+    ]);
+  });
+
+  it("keeps the kind an instance last announced while it is away, waits or was left behind", async () => {
+    group = makeGroup({
+      members: [{ id: "m1", name: "attic", version: "v9.2.0", direct: true, relay: true, address: "", deployment: "server" }],
+      away: [{ id: "m2", name: "desk", address: "", lastSeen: 1, deployment: "desktop" }],
+      waiting: [{ id: "c".repeat(40), name: "barn", online: true, deployment: "container" }],
+      behind: [{ id: "m4", name: "office", deployment: "desktop" }],
+    });
+    await renderTab();
+    expect(["attic", "desk", "barn", "office"].map(tileOf)).toEqual(["server", "desktop", "container", "desktop"]);
+    expect(bar("desk").textContent).toContain(en["mcp.kindDesktop"]);
+  });
+
+  it("believes what a connected instance answers over what it announced", async () => {
+    kinds = { m1: "desktop" };
+    group = makeGroup({ members: [{ id: "m1", name: "attic", version: "v9.2.0", direct: true, relay: true, address: "", deployment: "container" }] });
+    await renderTab();
+    expect(tileOf("attic")).toBe("desktop");
+  });
+
+  it("keeps the app's logo on an instance that does not say where it runs", async () => {
+    await renderTab();
+    expect(tileOf("attic")).toBeNull();
+    expect(bar("attic").querySelector(".glim-connection-tile img")).toBeTruthy();
+    expect(bar("attic").querySelector(".glim-connection-about .glim-badge")).toBeNull();
   });
 
   it("offers no second way to words once paired, since the card holds the one phrase", async () => {
@@ -516,16 +609,7 @@ describe("the badge and the members", () => {
     }
   });
 
-  it("marks a phone that runs the app", async () => {
-    group = makeGroup({
-      members: [{ id: "m3", name: "Pixel 8", version: "", direct: false, relay: true, address: "", kind: "android" }],
-    });
-    await renderTab();
-    const row = screen.getByText("Pixel 8").closest("[data-instance-row]")!;
-    expect(row.textContent).toContain(en["instances.kindApp"]);
-  });
-
-  it("keeps a server that is shut down and a phone with the app closed as inactive, with when each was last seen", async () => {
+  it("keeps a server that is shut down and a phone with the app closed as not reachable, with when each was last seen", async () => {
     const now = Math.floor(Date.now() / 1000);
     group = makeGroup({
       away: [
@@ -539,12 +623,12 @@ describe("the badge and the members", () => {
     const ago = (key: "time.hoursAgo" | "time.daysAgo", n: number) => en["instances.lastSeen"].replace("{time}", countText(en[key], "en", n));
     expect(rows[2].textContent).toContain("garage");
     expect(rows[2].textContent).toContain(ago("time.hoursAgo", 2));
-    expect(rows[3].textContent).toContain(en["instances.kindApp"]);
+    expect(rows[3].textContent).toContain(en["fleet.kindAndroid"]);
     expect(rows[3].textContent).toContain(ago("time.daysAgo", 1));
     for (const row of rows.slice(2)) {
-      const badge = within(row).getByText(en["instances.inactive"]);
+      const badge = within(row).getByText(en["instances.notReachable"]);
       expect(badge.closest('[data-new="pairing-inactive"]')).toBeTruthy();
-      expect(row.textContent).not.toContain(en["instances.connected"]);
+      expect(row.querySelector(".glim-connection-head .glim-badge")).toBeNull();
     }
   });
 
@@ -553,7 +637,7 @@ describe("the badge and the members", () => {
     await renderTab();
     const row = screen.getByText("garage").closest("[data-instance-row]")!;
     expect(row.textContent).toContain(en["instances.checking"]);
-    expect(row.textContent).not.toContain(en["instances.inactive"]);
+    expect(row.textContent).not.toContain(en["instances.notReachable"]);
   });
 
   it("takes a member out on the second click", async () => {
@@ -565,9 +649,24 @@ describe("the badge and the members", () => {
     });
     expect(removed).toEqual([]);
     await act(async () => {
-      fireEvent.click(within(row).getByRole("button", { name: en["fleet.confirmRemove"] }));
+      fireEvent.click(within(row).getByRole("button", { name: en["confirmButton.remove"] }));
     });
     expect(removed).toEqual(["m1"]);
+  });
+
+  it("keeps every button of the bars quiet, and its glyph alone on a phone", async () => {
+    const waiting = [{ id: "c".repeat(40), name: "barn", fingerprint: "0000 1111 2222 3333", online: true }];
+    group = makeGroup({ waiting });
+    await renderTab();
+    const buttons = () => [...screen.getByTestId("members").querySelectorAll<HTMLButtonElement>(".glim-connection button")];
+    const names = [en["pairing.refuse"], en["pairing.approve"], en["fleet.remove"]];
+    expect(buttons().map((b) => b.textContent)).toEqual(names);
+    expect(buttons().filter((b) => b.classList.contains("bg-accent"))).toEqual([]);
+    cleanup();
+    width = 390;
+    group = makeGroup({ waiting });
+    await renderTab();
+    expect(buttons().map((b) => b.querySelector(".sr-only")?.textContent)).toEqual(names);
   });
 
   it("shows the words again in a window", async () => {
@@ -647,8 +746,24 @@ describe("devices that wait", () => {
     await act(async () => {
       fireEvent.click(within(screen.getByTestId("waiting")).getByRole("button", { name: en["pairing.refuse"] }));
     });
+    expect(decisions).toEqual(["approve " + phone]);
+    await act(async () => {
+      fireEvent.click(within(screen.getByTestId("waiting")).getByRole("button", { name: en["pairing.refuseAsk"] }));
+    });
     expect(decisions).toEqual(["approve " + phone, "refuse " + "c".repeat(40)]);
     expect(screen.queryByTestId("waiting")).toBeNull();
+  });
+
+  it("says in a toast why a device could not be let in, and keeps it waiting", async () => {
+    decideFails = true;
+    group = makeGroup({ waiting: [{ id: phone, name: "Pixel", kind: "android", online: true }] });
+    await renderTab();
+    await act(async () => {
+      fireEvent.click(within(bar("Pixel")).getByRole("button", { name: en["pairing.approve"] }));
+    });
+    expect(screen.getByText("the relay is gone")).toBeTruthy();
+    expect(within(screen.getByTestId("members")).queryByText("the relay is gone")).toBeNull();
+    expect(bar("Pixel")).toBeTruthy();
   });
 
   it("says when this instance waits on another one, with nothing to press", async () => {
@@ -754,6 +869,36 @@ describe("relay card", () => {
     expect(relayCalls[1]).toMatchObject({ serve: true });
   });
 
+  it("names each way the members take once, beside the state", async () => {
+    group = makeGroup({
+      members: [
+        { id: "m1", name: "attic", version: "", direct: false, relay: true, address: "" },
+        { id: "m2", name: "barn", version: "", direct: false, relay: true, address: "" },
+        { id: "m3", name: "garage", version: "", direct: true, relay: true, address: "" },
+      ],
+    });
+    await renderTab();
+    const ways = [...relayCard().querySelectorAll("[data-relay=via]")].map((b) => b.getAttribute("data-route"));
+    expect(ways).toEqual(["lan", "relay"]);
+  });
+
+  it("counts today's traffic against the limit of the project's relay", async () => {
+    group = makeGroup({ relay: { ...makeGroup().relay, usage: { used: 340e6, daily: 2e9 } } });
+    await renderTab();
+    const count = relayCard().querySelector<HTMLElement>("[data-relay=count]")!;
+    expect(count.textContent).toContain("340 MB of 2 GB");
+    expect(within(count).getByRole("meter").getAttribute("aria-valuenow")).toBeTruthy();
+  });
+
+  it("promises no unlimited relay while the project's has not said its limit", async () => {
+    await renderTab();
+    expect(relayCard().querySelector("[data-relay=count]")!.textContent).toBe("");
+    cleanup();
+    group = makeGroup({ relay: { ...makeGroup().relay, mode: "own", url: "wss://relay.example.org" } });
+    await renderTab();
+    expect(relayCard().querySelector("[data-relay=count]")!.textContent).toBe(relayCardText("en").noLimitOwn);
+  });
+
   it("starts on the instance route while this instance serves the relay", async () => {
     group = makeGroup({ relay: { ...makeGroup().relay, serve: true } });
     await renderTab();
@@ -853,8 +998,7 @@ describe("a group that moved into the fortress", () => {
     const cards = [...list.querySelectorAll<HTMLElement>("[data-instance-row]")];
     expect(cards.map((c) => c.textContent)).toEqual([expect.stringContaining("barn"), expect.stringContaining("Pixel 8")]);
     expect(list.textContent).toContain(en["pairing.behindTitle"]);
-    expect(cards[0].textContent).toContain(en["nodes.kindServer"]);
-    expect(cards[1].textContent).toContain(en["instances.kindApp"]);
+    expect(cards[1].textContent).toContain(en["fleet.kindAndroid"]);
     expect(within(list).getByLabelText(en["pairing.behindTip"])).toBeTruthy();
     expect(list.textContent).not.toMatch(/192\.168|:3443/);
 
@@ -863,7 +1007,7 @@ describe("a group that moved into the fortress", () => {
     });
     expect(removed).toEqual([]);
     await act(async () => {
-      fireEvent.click(within(cards[0]).getByRole("button", { name: en["fleet.confirmRemove"] }));
+      fireEvent.click(within(cards[0]).getByRole("button", { name: en["confirmButton.remove"] }));
     });
     expect(removed).toEqual(["m3"]);
     expect(screen.getByTestId("behind").querySelectorAll("[data-instance-row]")).toHaveLength(1);

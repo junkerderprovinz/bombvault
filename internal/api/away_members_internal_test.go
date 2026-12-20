@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
@@ -54,6 +55,23 @@ func TestAnInstanceThatWasShutDownStaysInTheGroupAsAway(t *testing.T) {
 	}
 	if seen, _ := away[0]["lastSeen"].(float64); seen <= 0 || int64(seen) > time.Now().Unix() {
 		t.Fatalf("attic last seen at %v, want a time up to now", away[0]["lastSeen"])
+	}
+}
+
+func TestAnAwayComputerIsStillListedAsOne(t *testing.T) {
+	a := newInstance(t, "cellar", strings.Repeat("a1", 32))
+	b := newInstance(t, "attic", strings.Repeat("b2", 32))
+	b.svc.SetPlatform(platform.Desktop{})
+	pairThroughRelay(t, a, b)
+	_, out := a.do(t, http.MethodGet, "/api/group", nil)
+	if here := listIn(t, out, "members"); len(here) != 1 || here[0]["deployment"] != "desktop" {
+		t.Fatalf("members = %v, want attic as a desktop", here)
+	}
+	b.svc.StopGroup()
+	waitLong(t, "attic to be away", func() bool { return len(a.svc.pairing().Members()) == 0 })
+	_, out = a.do(t, http.MethodGet, "/api/group", nil)
+	if away := awayIn(t, out); len(away) != 1 || away[0]["deployment"] != "desktop" {
+		t.Fatalf("away = %v, want attic as a desktop", away)
 	}
 }
 

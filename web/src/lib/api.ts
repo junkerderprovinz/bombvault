@@ -7211,6 +7211,8 @@ export interface GroupMember {
   id: string;
   name: string;
   version: string;
+  /** Its calls travel over a Yggdrasil link past the relay. */
+  linked?: boolean;
   /** Announced itself on this network, so calls go to it directly. */
   direct: boolean;
   /** Connected to the same relay. */
@@ -7219,6 +7221,8 @@ export interface GroupMember {
   address: string;
   /** "android" for the app; absent for an instance. */
   kind?: string;
+  /** How an instance last said it runs: "container", "desktop" or "server". */
+  deployment?: string;
   /** The system it runs on as it names itself, such as "Unraid 7.2". */
   os?: string;
 }
@@ -7230,6 +7234,8 @@ export interface WaitingMember {
   name: string;
   /** "android" for the app; absent for an instance. */
   kind?: string;
+  /** How an instance last said it runs: "container", "desktop" or "server". */
+  deployment?: string;
   /** Its key's fingerprint, to compare with what the device shows. */
   fingerprint?: string;
   online: boolean;
@@ -7243,6 +7249,8 @@ export interface AwayMember {
   name: string;
   /** "android" for the app; absent for an instance. */
   kind?: string;
+  /** How an instance last said it runs: "container", "desktop" or "server". */
+  deployment?: string;
   /** Where it took direct calls; "" when none is known. */
   address: string;
   /** Unix seconds. */
@@ -7256,6 +7264,8 @@ export interface LeftBehindMember {
   name: string;
   /** "android" for a phone, absent for an instance. */
   kind?: string;
+  /** How an instance last said it runs: "container", "desktop" or "server". */
+  deployment?: string;
 }
 
 export type RelayMode = "project" | "own";
@@ -7271,8 +7281,19 @@ export interface RelayState {
   fortress: boolean;
   /** This instance serves a relay under /relay/connect. */
   serve: boolean;
+  /** Where the others reach the relay served here. Without it they hear of
+   *  none and stay on theirs. */
+  serveUrl: string;
+  /** The others can reach this instance at all, which the desktop app's cannot. */
+  canServe: boolean;
   /** How many instances use this one as their relay right now. */
   serveClients: number;
+  /** What the relay carried for the group today, in bytes, and the most it
+   *  lets through a day, 0 for no limit. Absent while the relay has said nothing. */
+  usage?: { used: number; daily: number };
+  /** The instance of the group whose served relay this one is connected to
+   *  and calls over first. Absent while it follows none. */
+  follows?: string;
 }
 
 export interface GroupState extends OkEnvelope {
@@ -7385,9 +7406,17 @@ export function leaveGroup(): Promise<GroupState> {
   return fetchJSON("/api/group", { method: "DELETE" });
 }
 
-/** PUT /api/group/relay - change the relay route, the own relay's address or
- *  the serve switch; fields left out keep their value. */
-export function setRelay(patch: { mode?: RelayMode; url?: string; serve?: boolean }): Promise<GroupState> {
+export interface RelayChange {
+  mode?: RelayMode;
+  url?: string;
+  serve?: boolean;
+  serveUrl?: string;
+}
+
+/** PUT /api/group/relay - change the relay route, the own relay's address, the
+ *  serve switch or the address it is served at; fields left out keep their
+ *  value. */
+export function setRelay(patch: RelayChange): Promise<GroupState> {
   return fetchJSON("/api/group/relay", { method: "PUT", body: JSON.stringify(patch) });
 }
 
@@ -7532,6 +7561,16 @@ export function approveMember(id: string): Promise<GroupState> {
  *  good. */
 export function refuseMember(id: string): Promise<GroupState> {
   return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/refuse`, { method: "POST" });
+}
+
+/** GET /api/system/about: what this instance runs on, as its members hear it. */
+export function selfAbout(): Promise<{ kind: string; system: string; version: string }> {
+  return fetchJSON("/api/system/about");
+}
+
+/** GET /api/group/members/{id}/about: what a member says about itself. */
+export function memberAbout(id: string): Promise<OkEnvelope & { kind?: string; system?: string; version?: string }> {
+  return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/about`);
 }
 
 /** GET /api/group/members/{id}/repos: the locations a member offers. */
@@ -9939,4 +9978,13 @@ export function getAndroidLabels(): Promise<OkEnvelope & { labels?: string[] }> 
 /** POST /api/android/templates/preview: the installed apps a rule takes. */
 export function previewAndroidTemplate(select: AppSelector): Promise<OkEnvelope & { apps?: { package: string; label: string; system: boolean }[] }> {
   return fetchJSON("/api/android/templates/preview", { method: "POST", body: JSON.stringify({ select }) });
+}
+
+/** openMemberWindow asks for the one-time address of a paired instance's
+ *  remote control window. */
+export async function openMemberWindow(id: string): Promise<string> {
+  const res = await fetchJSON<OkEnvelope & { path: string }>(`/api/group/members/${encodeURIComponent(id)}/window`, {
+    method: "POST",
+  });
+  return withinBase("/" + res.path);
 }

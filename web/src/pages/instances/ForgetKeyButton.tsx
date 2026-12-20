@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { forgetMemberKey } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
@@ -11,7 +11,6 @@ import { useToast } from "../../lib/toast";
 export function ForgetKeyButton({ memberId }: { memberId: string }) {
   const { t } = useT();
   const { push } = useToast();
-  const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function forget() {
@@ -19,7 +18,6 @@ export function ForgetKeyButton({ memberId }: { memberId: string }) {
     try {
       const res = await forgetMemberKey(memberId);
       if (res.ok) {
-        setArmed(false);
         push(t("instances.keyForgotten"), "success");
         return;
       }
@@ -32,12 +30,13 @@ export function ForgetKeyButton({ memberId }: { memberId: string }) {
   }
 
   return (
-    <Button
-      label={t(armed ? "instances.forgetKeyConfirm" : "instances.forgetKey")}
-      labelKey={armed ? "instances.forgetKeyConfirm" : "instances.forgetKey"}
-      tone="neutral"
+    <ConfirmButton
+      label={t("instances.forgetKey")}
+      labelKey="instances.forgetKey"
+      verb="remove"
+      question={t("instances.forgetKeyConfirm")}
       hint={t("instances.forgetKeyHint")}
-      onClick={() => (armed ? void forget() : setArmed(true))}
+      onConfirm={() => void forget()}
       disabled={busy}
       busy={busy}
     />

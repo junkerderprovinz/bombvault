@@ -49,6 +49,7 @@ describe("a card that applies a picked file after one question", () => {
     expect(applyImport).not.toHaveBeenCalled();
 
     await press(en["settingsIO.confirmButton"]);
+    await press(en["confirmButton.overwrite"]);
 
     expect(applyImport).toHaveBeenCalledWith('{"version":1}', "");
     expect(screen.getByText(en["settingsIO.importSuccess"])).toBeTruthy();
@@ -64,11 +65,13 @@ describe("a card that applies a picked file after one question", () => {
     const field = () => within(screen.getByRole("dialog")).getByLabelText(en["settingsFile.password"]);
     fireEvent.change(field(), { target: { value: "wrong" } });
     await press(en["settingsIO.confirmButton"]);
+    await press(en["confirmButton.overwrite"]);
     expect(applyImport).toHaveBeenLastCalledWith(LOCKED, "wrong");
     expect(screen.getByText(en["settingsFile.wrong"])).toBeTruthy();
 
     fireEvent.change(field(), { target: { value: "correct horse" } });
     await press(en["settingsIO.confirmButton"]);
+    await press(en["confirmButton.overwrite"]);
     expect(applyImport).toHaveBeenLastCalledWith(LOCKED, "correct horse");
   });
 });

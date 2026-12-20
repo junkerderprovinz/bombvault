@@ -21,13 +21,12 @@ export function pairStage(g: Pick<GroupState, "active" | "members" | "memberSeen
   return g.createdHere ? "new" : "searching";
 }
 
-/** The badge each stage shows once there is a group. */
-export const STAGE_BADGE: Record<Exclude<PairStage, "unpaired">, { tone: BadgeTone; key: TranslationKey }> = {
+/** The badge on this instance's bar while the group is not settled. */
+export const STAGE_BADGE: Record<Exclude<PairStage, "unpaired" | "paired">, { tone: BadgeTone; key: TranslationKey }> = {
   new: { tone: "active", key: "pairing.stateNew" },
   searching: { tone: "neutral", key: "pairing.stateSearching" },
   gone: { tone: "neutral", key: "pairing.stateSearching" },
   alone: { tone: "warn", key: "pairing.stateAlone" },
-  paired: { tone: "ok", key: "pairing.paired" },
 };
 
 /** clock writes seconds as minutes and seconds, 75 as "1:15". */

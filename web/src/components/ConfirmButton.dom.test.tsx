@@ -42,6 +42,23 @@ it("performs the action on the second click and rests again", () => {
   expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
 });
 
+it("rests in the tone of the buttons around it and asks in the danger fill", () => {
+  renderButton({ tone: "neutral" });
+  expect(screen.getByRole("button", { name: "Delete" }).className).toContain("glim-btn-neutral");
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  const asking = screen.getByRole("button", { name: "Really delete?" });
+  expect(asking.className).not.toContain("glim-btn-neutral");
+  expect(asking.className).toContain("glim-confirm-button--armed");
+});
+
+it("shows its glyph alone where there is no room, and the question in words", () => {
+  renderButton({ glyphOnly: true });
+  const rest = screen.getByRole("button", { name: "Delete" });
+  expect(rest.querySelector(".sr-only")?.textContent).toBe("Delete");
+  fireEvent.click(rest);
+  expect(screen.getByRole("button", { name: "Really delete?" }).querySelector(".glim-btn-label")?.textContent).toBe("Really delete?");
+});
+
 it("asks the question of its verb", () => {
   renderButton({ verb: "remove" });
   fireEvent.click(screen.getByRole("button", { name: "Delete" }));
@@ -126,12 +143,16 @@ it("grows from its glyph to the question where buttons show glyphs alone", () =>
   expect(screen.getByRole("button", { name: "Really delete?" }).querySelector(".glim-btn-label")?.textContent).toBe("Really delete?");
 });
 
-it("keeps a fixed width at rest and armed when the caller sets none", () => {
+it("rests at the width of its own word and grows only when it asks", () => {
   renderButton();
-  const rest = screen.getByRole("button", { name: "Delete" }).style.width;
-  expect(rest).not.toBe("");
-  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
-  expect(screen.getByRole("button", { name: "Really delete?" }).style.width).toBe(rest);
+  const stageOf = (el: HTMLElement) => el.className.match(/glim-btn-(xs|sm|md|lg)\b/)?.[1];
+  const rest = screen.getByRole("button", { name: "Delete" });
+  expect(rest.style.width).toBe("");
+  const restStage = stageOf(rest);
+  fireEvent.click(rest);
+  const asked = screen.getByRole("button", { name: "Really delete?" });
+  expect(asked.style.width).toBe("");
+  expect(stageOf(asked)).not.toBe(restStage);
 });
 
 it("leaves the width to a width class of the caller, at rest and armed", () => {

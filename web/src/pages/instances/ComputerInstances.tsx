@@ -11,23 +11,30 @@ import { Rows, SettingRow } from "../../components/storage/rows";
 import { getGroup, getHealth, getStatus, type DomainStatus, type GroupMember, type GroupState } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { joinedServer, useLeaveServer } from "../settings/pairing/DesktopServer";
+import { kindWord } from "./about";
 import { Facts, InstanceCard, ProtectionFigures, ThisInstanceBadge } from "./InstanceCard";
+import { RouteBadge } from "./route";
 
 /** ServerCard is the server this computer joined, and who plans its backups. */
 function ServerCard({ server, plans, onLeft, index }: { server: GroupMember; plans: boolean; onLeft: () => void; index: number }) {
   const { t } = useT();
   const { leave, confirmDialog } = useLeaveServer(onLeft);
+  const kind = kindWord(server.deployment);
 
   return (
     <InstanceCard
       cardKey={`member:${server.id}`}
       name={server.name}
       kind="member"
+      caption={kind && t(kind)}
       os={server.os}
       badges={
-        <Badge tone="ok" size="large">
-          {t("instances.connected")}
-        </Badge>
+        <>
+          <RouteBadge member={server} size="large" />
+          <Badge tone="ok" size="large">
+            {t("instances.connected")}
+          </Badge>
+        </>
       }
       facts={<Facts items={[server.version]} />}
       actions={<Button label={t("desktop.leave")} labelKey="desktop.leave" glyph={<IconUnlink />} tone="neutral" onClick={() => void leave(server)} />}
@@ -84,7 +91,7 @@ export function ComputerInstances({ name }: { name: string }) {
             cardKey="self"
             name={name || t("instances.thisInstance")}
             kind="self"
-            caption={t("nodes.kindComputer")}
+            caption={t("mcp.kindDesktop")}
             os={health.os}
             badges={<ThisInstanceBadge />}
             facts={<Facts items={[health.version]} />}

@@ -195,20 +195,31 @@ func (s *Service) applyGroupConfig() (store.GroupState, bool) {
 		}
 	}
 	s.pairing().Apply(group.Config{
-		Secret:     sec,
-		Seed:       seed,
-		InstanceID: g.InstanceID,
-		Name:       s.pairName(),
-		DirectURL:  s.directURL(g),
-		Mode:       group.Mode(g.RelayMode),
-		RelayURL:   g.RelayURL,
-		Store:      kitStore{s},
-		Former:     s.formerRoster,
-		OnRemoved:  s.removedFromGroup,
-		Keeper:     moveKeeper{s},
-		Fortress:   s.fortressNow,
+		Secret:      sec,
+		Seed:        seed,
+		InstanceID:  g.InstanceID,
+		Name:        s.pairName(),
+		Deployment:  s.groupKind(),
+		DirectURL:   s.directURL(g),
+		Mode:        group.Mode(g.RelayMode),
+		RelayURL:    g.RelayURL,
+		ServedRelay: s.servedRelayURL(g),
+		Store:       kitStore{s},
+		Former:      s.formerRoster,
+		OnRemoved:   s.removedFromGroup,
+		Keeper:      moveKeeper{s},
+		Fortress:    s.fortressNow,
 	})
 	return g, true
+}
+
+// servedRelayURL is where the members reach the relay this instance serves, ""
+// while it serves none or nobody said where it is reached from outside.
+func (s *Service) servedRelayURL(g store.GroupState) string {
+	if !g.RelayServe || g.RelayServeURL == "" || !s.canServeRelay() {
+		return ""
+	}
+	return strings.TrimSuffix(g.RelayServeURL, relayConnectPath) + relayConnectPath
 }
 
 // kitStore keeps the group's state as the kit writes it, sealed under the
@@ -417,7 +428,8 @@ type peerRoute struct {
 // answer and the withdrawal that go with it, a way into the shared
 // repository this instance holds, what runs here and how it looks
 // for the Android app, a session for a phone of the group and the pages it
-// opens away from home, the word that a member leaves the group, what the
+// opens away from home, the pages of this instance in a window of another one,
+// the word that a member leaves the group, what the
 // owner of a shared repository says about its upkeep, the keys a phone
 // follows the group into a fortress with, whether this instance can be the
 // asking one's node and the ask to become it, and the bare hello a blind
@@ -452,8 +464,10 @@ func peerRoutes() []peerRoute {
 		{"POST /api/group/peer/run/{job}", (*Service).handlePeerRun},
 		{"POST /api/group/peer/cancel", (*Service).handlePeerCancel},
 		{"GET /api/group/peer/display-prefs", (*Service).handlePeerDisplayPrefs},
+		{"GET /api/group/peer/about", (*Service).handlePeerAbout},
 		{"POST /api/group/peer/session", (*Service).handlePeerSession},
 		{"POST /api/group/peer/page", (*Service).handlePeerPage},
+		{"POST " + windowPeerPath, (*Service).handlePeerWindow},
 		{"POST /api/group/peer/leave", (*Service).handlePeerLeave},
 		{"POST /api/group/peer/shared-upkeep", (*Service).handlePeerSharedUpkeep},
 		{"POST /api/group/peer/shared-holder", (*Service).handlePeerSharedHolder},
@@ -792,8 +806,24 @@ type relayView struct {
 	// and not the pairing's.
 	Fortress bool `json:"fortress"`
 	Serve    bool `json:"serve"`
+	// ServeURL is where the others reach the relay served here. Without it
+	// they hear of none and stay on theirs.
+	ServeURL string `json:"serveUrl"`
+	CanServe bool   `json:"canServe"`
 	// ServeClients is how many instances use this one as their relay now.
 	ServeClients int `json:"serveClients"`
+	// Usage is what the relay carried for the group today, nil while the
+	// relay has said nothing.
+	Usage *relayUsage `json:"usage,omitempty"`
+	// Follows names the instance of the group whose served relay this one is
+	// connected to and calls over first.
+	Follows string `json:"follows,omitempty"`
+}
+
+// relayUsage counts in bytes. Daily is 0 for a relay without a limit.
+type relayUsage struct {
+	Used  int64 `json:"used"`
+	Daily int64 `json:"daily"`
 }
 
 func (h *Handler) groupViewNow() (groupView, error) {
@@ -831,6 +861,16 @@ func (h *Handler) groupViewNow() (groupView, error) {
 	if f != nil {
 		connected = f.RelayConnected()
 	}
+	var usage *relayUsage
+	if use, ok := h.svc.pairing().RelayUsage(); ok {
+		usage = &relayUsage{Used: use.Used, Daily: use.Daily}
+	}
+	canServe := h.svc.canServeRelay()
+	serve := g.RelayServe && canServe
+	follows := ""
+	if !serve {
+		follows = h.svc.pairing().RelayFollowed()
+	}
 	return groupView{
 		OK:          true,
 		Fingerprint: fingerprint,
@@ -849,8 +889,12 @@ func (h *Handler) groupViewNow() (groupView, error) {
 			ProjectURL:   relay.DefaultURL,
 			Connected:    connected,
 			Fortress:     f != nil,
-			Serve:        g.RelayServe,
+			Serve:        serve,
+			ServeURL:     g.RelayServeURL,
+			CanServe:     canServe,
 			ServeClients: clients,
+			Usage:        usage,
+			Follows:      follows,
 		},
 		JoinedAgo:    joinedAgo,
 		MemberSeen:   !g.MemberSeenAt.IsZero(),
@@ -1197,9 +1241,10 @@ func (s *Service) handlePeerLeave(w http.ResponseWriter, r *http.Request) {
 // saves only what it changed. PUT /api/group/relay
 func (h *Handler) handleGroupRelay(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Mode  *string `json:"mode"`
-		URL   *string `json:"url"`
-		Serve *bool   `json:"serve"`
+		Mode     *string `json:"mode"`
+		URL      *string `json:"url"`
+		Serve    *bool   `json:"serve"`
+		ServeURL *string `json:"serveUrl"`
 	}
 	if !decodeBody(w, r, &body) {
 		return
@@ -1224,10 +1269,26 @@ func (h *Handler) handleGroupRelay(w http.ResponseWriter, r *http.Request) {
 		}
 		g.RelayURL = u
 	}
+	if body.ServeURL != nil {
+		u, msg := normalizeRelayURL(*body.ServeURL)
+		if msg != "" {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": msg})
+			return
+		}
+		g.RelayServeURL = u
+	}
 	if body.Serve != nil {
+		if *body.Serve && !h.svc.canServeRelay() {
+			writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": "the others cannot reach the desktop app, so it serves no relay"})
+			return
+		}
 		g.RelayServe = *body.Serve
 	}
 	if err := h.store.SetGroupRelay(g.RelayMode, g.RelayURL, g.RelayServe); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	if err := h.store.SetGroupServeURL(g.RelayServeURL); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}

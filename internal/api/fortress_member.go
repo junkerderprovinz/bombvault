@@ -101,7 +101,7 @@ func (s *Service) fortressDir() string { return filepath.Join(s.cfg.DataDir, "fo
 func (s *Service) fortressConfig(cfg fortress.Config, src status.Source, offers ...fortress.Action) fortress.Config {
 	cfg.App = fortress.App{ID: "bombvault", Name: "BombVault", Version: Version, Icon: appIcon}
 	cfg.Host = s.serverName()
-	cfg.Self.Deployment = "container"
+	cfg.Self.Deployment = s.groupKind()
 	if addr := s.selfDirectURL(); addr != "" {
 		cfg.Self.Address, cfg.Self.DirectURL = addr, addr
 	}
@@ -243,7 +243,25 @@ func (s *Service) startFortress(paired bool) (*fortress.Fortress, fortress.Confi
 	s.house.mu.Lock()
 	s.house.f, s.house.lan, s.house.device, s.house.forget = f, cfg.LAN, cfg.Self.Name, forget
 	s.house.mu.Unlock()
+	s.announceServedRelay(f, cfg.Self)
 	return f, cfg, gen, nil
+}
+
+// announceServedRelay names the relay this instance serves to the pairing in
+// f, as self. The fortress itself hears nothing of it: the other apps in it
+// hold another relay key, which that relay turns away.
+func (s *Service) announceServedRelay(f *fortress.Fortress, self group.Self) {
+	if f.Pairing() == nil {
+		return
+	}
+	g, err := s.store.GetGroupState()
+	if err != nil {
+		log.Printf("fortress: announce the served relay: %v", err)
+		return
+	}
+	if self.ServedRelay = s.servedRelayURL(g); self.ServedRelay != "" {
+		f.Pairing().SetSelf(self)
+	}
 }
 
 // turnedAway waits until the members of f take this instance or turn it
@@ -421,7 +439,9 @@ func (s *Service) announceInFortress(addr string) {
 	if f == nil || addr == "" {
 		return
 	}
-	f.SetSelf(group.Self{Name: device, Deployment: "container", Address: addr, DirectURL: addr})
+	self := group.Self{Name: device, Deployment: s.groupKind(), Address: addr, DirectURL: addr}
+	f.SetSelf(self)
+	s.announceServedRelay(f, self)
 }
 
 // CloseFortress closes the fortress for this run and keeps the membership
