@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Idatzi Applek zure beste gailuetan erakusten duen kodea. Idatzi sms mezu bidez jasotzeko.</string>
     <string name="cloud_ask_number">Zein zenbakik jaso behar du kodea?</string>
     <string name="cloud_ask_drive">Idatzi zure kDriveren zenbakia. Ireki kDrive nabigatzailean eta helbidean aurkituko duzu, /drive/ ondoren.</string>
+    <string name="cloud_signed_out">Biltegiak saioa itxi dizu</string>
+    <string name="cloud_again">Hasi saioa berriro</string>
+    <string name="cloud_renewed">Saioa berriro hasi duzu. Zure babeskopiek lehen bezala jarraitzen dute.</string>
+    <string name="cloud_other_account">Zure babeskopiak ez daude kontu honetan. Hasi saioa lehen erabiltzen zenuenarekin.</string>
 </resources>

@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">أدخل الرمز الذي تعرضه Apple على أجهزتك الأخرى. اكتب sms لتصلك رسالة نصية به.</string>
     <string name="cloud_ask_number">أي رقم يجب أن يصله الرمز؟</string>
     <string name="cloud_ask_drive">أدخل رقم kDrive الخاص بك. افتح kDrive في المتصفح وستجده في العنوان بعد ‎/drive/.</string>
+    <string name="cloud_signed_out">سجّل التخزين خروجك</string>
+    <string name="cloud_again">سجّل الدخول من جديد</string>
+    <string name="cloud_renewed">سجّلت الدخول من جديد. تستمر نسخك الاحتياطية كما كانت.</string>
+    <string name="cloud_other_account">لا توجد نسخك الاحتياطية في هذا الحساب. سجّل الدخول بالحساب الذي استخدمته من قبل.</string>
 </resources>

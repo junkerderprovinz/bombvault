@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Masukkan kod yang Apple tunjukkan pada peranti anda yang lain. Taip sms untuk menerimanya melalui mesej.</string>
     <string name="cloud_ask_number">Nombor mana patut menerima kod?</string>
     <string name="cloud_ask_drive">Masukkan nombor kDrive anda. Buka kDrive dalam pelayar dan nombor itu ada pada alamat selepas /drive/.</string>
+    <string name="cloud_signed_out">Storan anda telah melog keluar anda</string>
+    <string name="cloud_again">Log masuk semula</string>
+    <string name="cloud_renewed">Anda sudah log masuk semula. Sandaran anda diteruskan seperti biasa.</string>
+    <string name="cloud_other_account">Sandaran anda tiada dalam akaun ini. Log masuk dengan akaun yang anda gunakan dahulu.</string>
 </resources>

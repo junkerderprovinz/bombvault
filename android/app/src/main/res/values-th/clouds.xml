@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">ใส่รหัสที่ Apple แสดงบนอุปกรณ์อื่นของคุณ พิมพ์ sms เพื่อรับรหัสทางข้อความ</string>
     <string name="cloud_ask_number">ให้ส่งรหัสไปที่หมายเลขใด</string>
     <string name="cloud_ask_drive">ใส่หมายเลข kDrive ของคุณ เปิด kDrive ในเบราว์เซอร์แล้วดูในที่อยู่หลัง /drive/</string>
+    <string name="cloud_signed_out">พื้นที่จัดเก็บนำคุณออกจากระบบแล้ว</string>
+    <string name="cloud_again">ลงชื่อเข้าใช้อีกครั้ง</string>
+    <string name="cloud_renewed">คุณลงชื่อเข้าใช้อีกครั้งแล้ว การสำรองข้อมูลของคุณดำเนินต่อเหมือนเดิม</string>
+    <string name="cloud_other_account">บัญชีนี้ไม่มีข้อมูลสำรองของคุณ โปรดลงชื่อเข้าใช้ด้วยบัญชีที่คุณเคยใช้</string>
 </resources>

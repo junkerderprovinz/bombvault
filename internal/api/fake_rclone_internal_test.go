@@ -35,7 +35,8 @@ func useFakeRclone(t *testing.T, s *Service) {
 // backends of rclone 1.76.1, obscures a password by putting "obscured-" in
 // front of it, and lists no folders in a saved remote. A draft lists its own
 // settings as folders named option=value, so a test sees what rclone was
-// handed. A remote whose host is "down" refuses the listing. Like rclone it
+// handed. A remote whose host is "down" refuses the listing, and one described
+// as "signed out" or with the password "wrong" the sign-in. Like rclone it
 // writes back what a listing refreshes: a token that starts with "rotate-" is
 // replaced by a new one, and a Mega sign-in without a session opens one.
 // `config update` plays the setup of OneDrive, Jottacloud, Zoho, Internxt,
@@ -58,6 +59,10 @@ func runFakeRclone(args []string) int {
 		options := fakeRemoteOptions(remote)
 		if options["host"] == "down" {
 			fmt.Fprintln(os.Stderr, "2026/01/01 00:00:00 ERROR : error listing: connection refused")
+			return 1
+		}
+		if options["description"] == "signed out" || options["password"] == "obscured-wrong" {
+			fmt.Fprintln(os.Stderr, "2026/01/01 00:00:00 ERROR : error listing: 401 Unauthorized")
 			return 1
 		}
 		if token, ok := strings.CutPrefix(options["token"], "rotate-"); ok {

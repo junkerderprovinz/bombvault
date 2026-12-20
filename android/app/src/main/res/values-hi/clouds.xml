@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">वह कोड डालो जो Apple तुम्हारे दूसरे डिवाइस पर दिखाता है। उसे संदेश से पाने के लिए sms लिखो।</string>
     <string name="cloud_ask_number">कोड किस नंबर पर आए?</string>
     <string name="cloud_ask_drive">अपने kDrive का नंबर डालो। ब्राउज़र में kDrive खोलो, वह पते में /drive/ के बाद दिखेगा।</string>
+    <string name="cloud_signed_out">आपके स्टोरेज ने आपको साइन आउट कर दिया</string>
+    <string name="cloud_again">फिर से साइन इन करें</string>
+    <string name="cloud_renewed">आप फिर से साइन इन हो गए हैं। आपके बैकअप पहले की तरह चलते रहेंगे।</string>
+    <string name="cloud_other_account">इस खाते में आपके बैकअप नहीं हैं। उसी खाते से साइन इन करें जो आप पहले इस्तेमाल करते थे।</string>
 </resources>

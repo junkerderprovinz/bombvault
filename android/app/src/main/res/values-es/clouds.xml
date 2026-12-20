@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Escribe el código que Apple muestra en tus otros dispositivos. Escribe sms para recibirlo en un mensaje.</string>
     <string name="cloud_ask_number">¿Qué número debe recibir el código?</string>
     <string name="cloud_ask_drive">Escribe el número de tu kDrive. Abre kDrive en el navegador y lo verás en la dirección después de /drive/.</string>
+    <string name="cloud_signed_out">Tu almacenamiento ha cerrado tu sesión</string>
+    <string name="cloud_again">Volver a iniciar sesión</string>
+    <string name="cloud_renewed">Has vuelto a iniciar sesión. Tus copias siguen como antes.</string>
+    <string name="cloud_other_account">Tus copias no están en esta cuenta. Inicia sesión con la que usabas antes.</string>
 </resources>

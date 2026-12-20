@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.update
 
 /** Something the overview asks the person to settle. */
 sealed interface OpenPoint {
+    /** The [place] of the backups refuses the sign-in it was connected with. */
+    data class SignedOut(val place: Storage) : OpenPoint
     data object KeyNotWritten : OpenPoint
     data object BatteryOptimised : OpenPoint
     data class StorageFull(val percent: Int) : OpenPoint
@@ -21,7 +23,7 @@ class OpenPointsModel(
     private val battery: StateFlow<BatteryState>,
     private val room: StateFlow<PlaceRoom>,
 ) {
-    private class Own(val backsUp: Boolean, val keyWritten: Boolean)
+    private class Own(val place: Storage?, val keyWritten: Boolean)
 
     private val own = MutableStateFlow(readOwn())
     private val failed = MutableStateFlow<Map<String, OpenPoint.ServerJobFailed>>(emptyMap())
@@ -50,11 +52,12 @@ class OpenPointsModel(
     /** Drops the points of a server that was removed from the app. */
     fun forgetServer(id: String) = failed.update { it - id }
 
-    private fun readOwn() = Own(backsUp = store.phoneMode && store.storage != null, keyWritten = store.keyWritten)
+    private fun readOwn() = Own(place = store.storage.takeIf { store.phoneMode }, keyWritten = store.keyWritten)
 
     private fun pointsOf(own: Own, battery: BatteryState, room: PlaceRoom, failed: Map<String, OpenPoint.ServerJobFailed>): List<OpenPoint> =
         buildList {
-            if (own.backsUp) {
+            if (own.place != null) {
+                if (room.signedOut) add(OpenPoint.SignedOut(own.place))
                 if (!own.keyWritten) add(OpenPoint.KeyNotWritten)
                 if (battery == BatteryState.Optimised) add(OpenPoint.BatteryOptimised)
                 room.percent?.takeIf { room.full }?.let { add(OpenPoint.StorageFull(it)) }

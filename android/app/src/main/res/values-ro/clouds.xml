@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Scrie codul pe care Apple îl arată pe celelalte dispozitive ale tale. Scrie sms ca să îl primești în mesaj.</string>
     <string name="cloud_ask_number">Ce număr să primească codul?</string>
     <string name="cloud_ask_drive">Scrie numărul kDrive-ului tău. Deschide kDrive în browser și îl găsești în adresă după /drive/.</string>
+    <string name="cloud_signed_out">Spațiul de stocare te-a deconectat</string>
+    <string name="cloud_again">Conectează-te din nou</string>
+    <string name="cloud_renewed">Te-ai conectat din nou. Copiile tale continuă ca înainte.</string>
+    <string name="cloud_other_account">Copiile tale nu sunt în acest cont. Conectează-te cu cel folosit înainte.</string>
 </resources>

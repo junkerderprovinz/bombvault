@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Wpisz kod, który Apple pokazuje na twoich innych urządzeniach. Wpisz sms, aby dostać go w wiadomości.</string>
     <string name="cloud_ask_number">Na który numer ma przyjść kod?</string>
     <string name="cloud_ask_drive">Wpisz numer swojego kDrive. Otwórz kDrive w przeglądarce, a znajdziesz go w adresie po /drive/.</string>
+    <string name="cloud_signed_out">Magazyn wylogował cię</string>
+    <string name="cloud_again">Zaloguj się ponownie</string>
+    <string name="cloud_renewed">Logowanie znów działa. Twoje kopie powstają dalej jak dotąd.</string>
+    <string name="cloud_other_account">Na tym koncie nie ma twoich kopii. Zaloguj się na poprzednie konto.</string>
 </resources>

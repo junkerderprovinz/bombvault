@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Vpiši kodo, ki jo Apple pokaže na tvojih drugih napravah. Vpiši sms, da jo dobiš v sporočilu.</string>
     <string name="cloud_ask_number">Na katero številko naj pride koda?</string>
     <string name="cloud_ask_drive">Vpiši številko svojega kDrive. Odpri kDrive v brskalniku, v naslovu je za /drive/.</string>
+    <string name="cloud_signed_out">Shramba te je odjavila</string>
+    <string name="cloud_again">Znova se prijavi</string>
+    <string name="cloud_renewed">Prijava spet deluje. Tvoje varnostne kopije se nadaljujejo kot prej.</string>
+    <string name="cloud_other_account">V tem računu ni tvojih varnostnih kopij. Prijavi se s prejšnjim računom.</string>
 </resources>

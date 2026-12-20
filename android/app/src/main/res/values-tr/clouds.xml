@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Apple\'ın diğer cihazlarında gösterdiği kodu gir. Mesajla almak için sms yaz.</string>
     <string name="cloud_ask_number">Kod hangi numaraya gelsin?</string>
     <string name="cloud_ask_drive">kDrive numaranı gir. kDrive\'ı tarayıcıda aç, adreste /drive/ ifadesinden sonra yazar.</string>
+    <string name="cloud_signed_out">Depolama alanın oturumunu kapattı</string>
+    <string name="cloud_again">Yeniden oturum aç</string>
+    <string name="cloud_renewed">Yeniden oturum açtın. Yedeklerin eskisi gibi devam ediyor.</string>
+    <string name="cloud_other_account">Yedeklerin bu hesapta değil. Daha önce kullandığın hesapla oturum aç.</string>
 </resources>

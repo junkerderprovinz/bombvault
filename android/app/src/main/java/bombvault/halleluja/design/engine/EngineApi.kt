@@ -146,8 +146,8 @@ data class Connection(val location: String, val question: Question? = null, val 
 /** Where a sign-in in the browser stands. One the engine lost in a restart has failed. */
 enum class SignInPhase { Waiting, Done, Failed }
 
-/** How full a storage place is, with null for what the place cannot say. */
-data class PlaceRoom(val used: Long? = null, val free: Long? = null) {
+/** How full a storage place is, with null for what the place cannot say. [signedOut] is set once it refuses the sign-in it was connected with. */
+data class PlaceRoom(val used: Long? = null, val free: Long? = null, val signedOut: Boolean = false) {
     /** How much of the place is taken in percent, or null when that is unknown. */
     val percent: Int? get() = if (used == null || free == null || used + free <= 0) null else (used * 100 / (used + free)).toInt()
 
@@ -386,9 +386,13 @@ class EngineApi(private val transport: Transport) {
     /**
      * Signs into a storage and keeps it once it answered, under [name] or a free
      * one. [settings] are the options rclone has for the [provider].
+     * [renew] is the engine's repository of a place to sign into again, whose
+     * remote and folder stay. One the login does not open is refused with the
+     * code [OTHER_ACCOUNT], and the old login is kept.
      */
-    suspend fun connect(provider: String, settings: Map<String, String>, dir: String = "", name: String = ""): Connection {
+    suspend fun connect(provider: String, settings: Map<String, String>, dir: String = "", name: String = "", renew: String = ""): Connection {
         val body = JSONObject().put("provider", provider).put("settings", JSONObject(settings)).put("dir", dir).put("name", name)
+        if (renew.isNotEmpty()) body.put("repo", renew)
         val o = post("/api/android/connect", body)
         val question = o.optJSONObject("question")?.let { q ->
             Question(q.getString("name"), list(q.optJSONArray("choices")) { Choice(it.getString("value"), it.optString("help")) })
@@ -596,7 +600,10 @@ class EngineApi(private val transport: Transport) {
     private fun <T> list(a: JSONArray?, read: (JSONObject) -> T): List<T> =
         if (a == null) emptyList() else (0 until a.length()).mapNotNull { a.optJSONObject(it)?.let(read) }
 
-    private companion object {
-        const val CLEANUP = "cleanup"
+    companion object {
+        /** The code of a place that answered and refused the sign-in it has. */
+        const val SIGNED_OUT = "signed-out"
+        const val OTHER_ACCOUNT = "other-account"
+        private const val CLEANUP = "cleanup"
     }
 }

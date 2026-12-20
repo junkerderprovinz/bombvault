@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Zadej kód, který Apple ukazuje na tvých ostatních zařízeních. Napiš sms a přijde ti jako zpráva.</string>
     <string name="cloud_ask_number">Na které číslo má kód přijít?</string>
     <string name="cloud_ask_drive">Zadej číslo svého kDrive. Otevři kDrive v prohlížeči a najdeš ho v adrese za /drive/.</string>
+    <string name="cloud_signed_out">Úložiště tě odhlásilo</string>
+    <string name="cloud_again">Přihlásit se znovu</string>
+    <string name="cloud_renewed">Přihlášení zase funguje. Tvoje zálohy pokračují jako dřív.</string>
+    <string name="cloud_other_account">V tomto účtu tvoje zálohy nejsou. Přihlas se tím předchozím.</string>
 </resources>

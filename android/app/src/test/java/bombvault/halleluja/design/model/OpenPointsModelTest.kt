@@ -79,6 +79,21 @@ class OpenPointsModelTest {
     }
 
     @Test
+    fun anEndedSignInIsAPointUntilThePlaceAnswersAgain() = runBlocking {
+        val engine = FakeEngine("GET /api/android/storage" to """{"ok":false,"error":"trust token expired","code":"signed-out"}""")
+        val store = phoneStore().also { it.keyWritten = true }
+        val place = StorageRoomModel(EngineApi(engine), store)
+        val m = OpenPointsModel(store, battery, place.state)
+
+        place.refresh()
+        assertEquals(listOf(OpenPoint.SignedOut(store.storage!!)), m.current())
+
+        engine.answer("GET /api/android/storage", """{"ok":false,"error":"no such host"}""")
+        place.refresh()
+        assertEquals(emptyList<OpenPoint>(), m.current())
+    }
+
+    @Test
     fun theBatteryRequestIsSkippedOnceTheAppIsExempt() {
         var exempt = false
         var opened = 0

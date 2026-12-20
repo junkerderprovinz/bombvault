@@ -157,6 +157,7 @@ private fun NeedsCard(c: AppController, servers: List<Server>) {
     }
     val needs = points.map { point ->
         when (point) {
+            is OpenPoint.SignedOut -> Need(stringResource(R.string.cloud_signed_out), true, stringResource(R.string.cloud_again), GlimGlyphs.unlock) { c.go(AppController.STORAGE) }
             OpenPoint.KeyNotWritten -> Need(stringResource(R.string.ui_need_key), false, open, GlimGlyphs.forward) { c.go(AppController.KEY) }
             OpenPoint.BatteryOptimised -> Need(stringResource(R.string.ui_need_battery), false, open, GlimGlyphs.forward) { c.go(AppController.ACCESS) }
             is OpenPoint.StorageFull -> Need(stringResource(R.string.ui_need_storage), false, stringResource(R.string.ui_clean), GlimGlyphs.prune) { c.window = Window.Cleanup }

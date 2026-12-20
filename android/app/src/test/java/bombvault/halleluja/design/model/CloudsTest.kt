@@ -133,6 +133,41 @@ class CloudsTest {
         assertEquals(R.string.ui_signin_pick, askText("onedrive", Question("config_driveid", listOf(Choice("a", "Own")))))
     }
 
+    private val place = Storage("icloud", "iCloud Drive/BombVault", "r7")
+
+    @Test
+    fun theLoginOfAPlaceIsRenewedWithoutAskingForAPlace() = runBlocking {
+        engine.answer(
+            "POST /api/android/connect",
+            """{"ok":true,"location":"","question":{"name":"config_2fa","choices":null}}""",
+            """{"ok":true,"location":"rclone:icloud:BombVault","question":null}""",
+        )
+        model.renew(place, mapOf("apple_id" to "anna@example.org", "password" to "pw"))
+        assertEquals(CloudStep.Ask(Question("config_2fa", emptyList()), R.string.cloud_ask_icloud), model.state.value)
+        model.answer("123456")
+
+        assertEquals(CloudStep.Renewed(""), model.state.value)
+        val sent = engine.bodies("POST /api/android/connect")
+        assertEquals(listOf("r7", "r7"), sent.map { it.getString("repo") })
+        assertEquals("icloud", sent.last().getString("provider"))
+    }
+
+    @Test
+    fun anAccountWithoutTheBackupsIsToldApart() = runBlocking {
+        engine.answer("POST /api/android/connect", """{"ok":false,"error":"another account","code":"other-account"}""")
+        model.renew(place, mapOf("apple_id" to "eve@example.org", "password" to "pw"))
+        assertEquals(CloudStep.OtherAccount, model.state.value)
+    }
+
+    @Test
+    fun aConnectionAfterARenewalIsANewPlaceAgain() = runBlocking {
+        model.renew(place, mapOf("apple_id" to "anna@example.org", "password" to "pw"))
+        model.reset()
+        model.connect(Clouds.of("fichier")!!, mapOf("api_key" to "ab12"))
+        assertFalse(engine.bodies("POST /api/android/connect").last().has("repo"))
+        assertEquals(CloudStep.Done("rclone:fichier:", ""), model.state.value)
+    }
+
     @Test
     fun aRefusedLoginGoesBackToTheForm() = runBlocking {
         engine.answer("POST /api/android/connect", """{"ok":false,"error":"wrong key"}""")

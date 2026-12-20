@@ -9,6 +9,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -226,6 +227,8 @@ private fun CloudFormPage(c: AppController, p: Provider, service: CloudService) 
         CloudStep.Waiting -> WaitCard(stringResource(R.string.ui_conn_waiting), onCancel = ::reset)
         is CloudStep.Ask -> AskCard(now.question, stringResource(now.text, p.name), now.refused) { work = c.scope.launch { c.cloud.answer(it) } }
         CloudStep.Failed -> ConnFailed(stringResource(R.string.ui_conn_fail_sub), ::reset) { c.back() }
+        CloudStep.OtherAccount -> ConnFailed(stringResource(R.string.cloud_other_account), ::reset) { c.back() }
+        is CloudStep.Renewed -> Renewed(c)
         is CloudStep.Done -> CloudDone(c, p, now.location, now.account)
     }
 }
@@ -266,6 +269,13 @@ private fun CloudDone(c: AppController, p: Provider, location: String, account: 
     if (account.isEmpty()) stringResource(R.string.ui_conn_done_sub, p.name) else stringResource(R.string.ui_signin_as, account),
 ) { folder -> c.chooseRemote(p.id, p.name, location, folder) }
 
+/** A place that is signed into again. Its room is read afresh, which settles the open point. */
+@Composable
+private fun Renewed(c: AppController) {
+    LaunchedEffect(Unit) { c.room.refresh() }
+    GlimEmptyState(stringResource(R.string.ui_connected), art = GlimPictures.statusOk, hint = stringResource(R.string.cloud_renewed))
+}
+
 /** Connects a cloud whose sign-in is a page in the browser. Leaving the page gives the sign-in up. */
 @Composable
 private fun SignInPage(c: AppController, p: Provider) = SubPage(c, p.name, stringResource(R.string.ui_signin_tip)) {
@@ -294,9 +304,11 @@ private fun SignInPage(c: AppController, p: Provider) = SubPage(c, p.name, strin
                 SignInFault.Cancelled -> R.string.ui_signin_off
                 SignInFault.Unreachable -> R.string.ui_move_away
                 SignInFault.NoBrowser -> R.string.ui_signin_none
+                SignInFault.OtherAccount -> R.string.cloud_other_account
             }
             ConnFailed(stringResource(why), ::cancel) { c.back() }
         }
+        is SignInStep.Renewed -> Renewed(c)
         is SignInStep.Done -> CloudDone(c, p, now.location, now.account)
     }
 }

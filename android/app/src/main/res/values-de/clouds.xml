@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Gib den Code ein, den Apple auf deinen anderen Geräten zeigt. Tipp sms ein, dann kommt er als Textnachricht.</string>
     <string name="cloud_ask_number">Welche Nummer soll den Code bekommen?</string>
     <string name="cloud_ask_drive">Gib die Nummer deines kDrive ein. Öffne kDrive im Browser, dann steht sie in der Adresse hinter /drive/.</string>
+    <string name="cloud_signed_out">Dein Speicher hat dich abgemeldet</string>
+    <string name="cloud_again">Neu anmelden</string>
+    <string name="cloud_renewed">Du bist wieder angemeldet. Deine Sicherungen laufen weiter wie bisher.</string>
+    <string name="cloud_other_account">In diesem Konto liegen deine Sicherungen nicht. Nimm bitte das Konto, das du vorher genutzt hast.</string>
 </resources>

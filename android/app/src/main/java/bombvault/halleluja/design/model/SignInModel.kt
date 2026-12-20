@@ -8,7 +8,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-enum class SignInFault { Cancelled, Unreachable, NoBrowser }
+/** Why a sign-in failed. With [OtherAccount] it worked and does not open the backups of the place, which kept its old one. */
+enum class SignInFault { Cancelled, Unreachable, NoBrowser, OtherAccount }
 
 sealed interface SignInStep {
     data object Idle : SignInStep
@@ -19,6 +20,9 @@ sealed interface SignInStep {
 
     /** [location] is what [StorageModel.saveFolder] takes. [account] is empty where the service does not name it. */
     data class Done(val location: String, val account: String) : SignInStep
+
+    /** The place is signed into again, and its backups go on where they were. */
+    data class Renewed(val account: String) : SignInStep
     data class Failed(val fault: SignInFault) : SignInStep
 }
 
@@ -36,10 +40,17 @@ class SignInModel(
     private val step = MutableStateFlow<SignInStep>(SignInStep.Idle)
     val state: StateFlow<SignInStep> = step
     private var provider = ""
+    private var renewed = ""
 
     /** Runs until the person has signed in to [provider], the name of a [CloudService] without a form, and the storage answered. */
-    suspend fun start(provider: String) {
+    suspend fun start(provider: String) = begin(provider, "")
+
+    /** Signs into a [place] again, and ends in [SignInStep.Renewed]. */
+    suspend fun renew(place: Storage) = begin(place.kind, place.repo)
+
+    private suspend fun begin(provider: String, renewed: String) {
         this.provider = provider
+        this.renewed = renewed
         step.value = SignInStep.Waiting
         try {
             val settings = if (provider == "zoho") mapOf("region" to zohoRegion()) else emptyMap()
@@ -54,8 +65,8 @@ class SignInModel(
                 phase = api.signInPhase()
             }
             if (phase == SignInPhase.Done) connect(emptyMap()) else step.value = SignInStep.Failed(SignInFault.Cancelled)
-        } catch (_: EngineRefused) {
-            step.value = SignInStep.Failed(SignInFault.Unreachable)
+        } catch (e: EngineRefused) {
+            step.value = refused(e)
         }
     }
 
@@ -65,8 +76,8 @@ class SignInModel(
         step.value = SignInStep.Waiting
         try {
             connect(mapOf(question.name to value.trim()))
-        } catch (_: EngineRefused) {
-            step.value = SignInStep.Failed(SignInFault.Unreachable)
+        } catch (e: EngineRefused) {
+            step.value = refused(e)
         }
     }
 
@@ -76,9 +87,17 @@ class SignInModel(
     }
 
     private suspend fun connect(answers: Map<String, String>) {
-        val got = api.connect(provider, answers)
-        step.value = got.question?.let { SignInStep.Choose(it) } ?: SignInStep.Done(got.location, got.account)
+        val got = api.connect(provider, answers, renew = renewed)
+        val asked = got.question
+        step.value = when {
+            asked != null -> SignInStep.Choose(asked)
+            renewed.isEmpty() -> SignInStep.Done(got.location, got.account)
+            else -> SignInStep.Renewed(got.account)
+        }
     }
+
+    private fun refused(e: EngineRefused) =
+        SignInStep.Failed(if (e.code == EngineApi.OTHER_ACCOUNT) SignInFault.OtherAccount else SignInFault.Unreachable)
 
     // Zoho keeps accounts apart by region and turns one from another region away.
     private fun zohoRegion() = when {

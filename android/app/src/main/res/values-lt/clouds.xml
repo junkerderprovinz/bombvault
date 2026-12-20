@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Įvesk kodą, kurį Apple rodo kituose tavo įrenginiuose. Parašyk sms, kad gautum jį žinute.</string>
     <string name="cloud_ask_number">Kuriuo numeriu siųsti kodą?</string>
     <string name="cloud_ask_drive">Įvesk savo kDrive numerį. Atidaryk kDrive naršyklėje ir rasi jį adrese po /drive/.</string>
+    <string name="cloud_signed_out">Saugykla tave atjungė</string>
+    <string name="cloud_again">Prisijungti iš naujo</string>
+    <string name="cloud_renewed">Prisijungimas vėl veikia. Tavo atsarginės kopijos tęsiasi kaip anksčiau.</string>
+    <string name="cloud_other_account">Šioje paskyroje tavo atsarginių kopijų nėra. Prisijunk ta, kurią naudojai anksčiau.</string>
 </resources>

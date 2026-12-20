@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">کدی را که Apple روی دستگاه‌های دیگرت نشان می‌دهد وارد کن. برای گرفتن آن با پیامک بنویس sms.</string>
     <string name="cloud_ask_number">کد به کدام شماره برود؟</string>
     <string name="cloud_ask_drive">شمارهٔ kDrive خودت را وارد کن. kDrive را در مرورگر باز کن، در نشانی بعد از ‎/drive/ آن را می‌بینی.</string>
+    <string name="cloud_signed_out">فضای ذخیره‌سازی تو را از حساب خارج کرد</string>
+    <string name="cloud_again">دوباره وارد شو</string>
+    <string name="cloud_renewed">دوباره وارد شدی. پشتیبان‌گیری مثل قبل ادامه دارد.</string>
+    <string name="cloud_other_account">پشتیبان‌های تو در این حساب نیستند. با همان حسابی وارد شو که قبلاً داشتی.</string>
 </resources>

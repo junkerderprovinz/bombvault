@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
@@ -62,6 +63,11 @@ func (s *Service) remoteRoom(ctx context.Context, repo string) (placeRoom, error
 		_, sample, err := s.probeVolume(ctx, domainRepoRef{Loc: repo}, map[string]int64{}, now)
 		switch {
 		case errors.Is(err, errAboutUnsupported):
+			// Such a storage answers without looking at the sign-in.
+			remote, dir, _ := strings.Cut(strings.TrimPrefix(repo, "rclone:"), ":")
+			if _, err := s.remotes().Folders(ctx, remote, nil, dir); isSignedOut(err) {
+				return placeRoom{}, err
+			}
 			v = probedVolume{sample: store.VolumeSample{At: now}, unsupported: true}
 		case err != nil:
 			return placeRoom{}, err
@@ -98,6 +104,10 @@ func (h *Handler) handleAndroidStorage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	room, err := h.svc.androidRoom(r.Context(), r.URL.Query().Get("repo"))
+	if isSignedOut(err) {
+		writeJSON(w, http.StatusOK, codedFailEnvelope(err, codeSignedOut))
+		return
+	}
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return

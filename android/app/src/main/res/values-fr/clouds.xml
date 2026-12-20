@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Saisis le code qu\'Apple affiche sur tes autres appareils. Tape sms pour le recevoir par message.</string>
     <string name="cloud_ask_number">Quel numéro doit recevoir le code ?</string>
     <string name="cloud_ask_drive">Saisis le numéro de ton kDrive. Ouvre kDrive dans le navigateur, il est dans l\'adresse après /drive/.</string>
+    <string name="cloud_signed_out">Ton stockage t\'a déconnecté</string>
+    <string name="cloud_again">Se reconnecter</string>
+    <string name="cloud_renewed">La connexion fonctionne à nouveau. Tes sauvegardes continuent comme avant.</string>
+    <string name="cloud_other_account">Tes sauvegardes ne sont pas sur ce compte. Connecte-toi avec celui que tu utilisais avant.</string>
 </resources>
