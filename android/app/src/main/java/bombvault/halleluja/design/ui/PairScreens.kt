@@ -81,6 +81,7 @@ fun PairPage(c: AppController) = SubPage(c, stringResource(R.string.ui_pair_serv
                 )
                 PasteWords(c, fields) { fields = it }
                 Btn(stringResource(R.string.ui_pair_go), GlimGlyphs.link, if (fields.complete) ({ c.pairGo(fields.phrase) }) else null, Modifier.fillMaxWidth(), main = true, key = true)
+                Btn(stringResource(R.string.ui_scan), QrGlyph, { c.window = Window.Scan }, Modifier.fillMaxWidth(), key = true)
             }
         }
     }

@@ -89,7 +89,7 @@ fun backupsText(count: Int): String = pluralStringResource(R.plurals.ui_backups,
 
 /** The window that is open over the page, if one is. */
 @Composable
-fun Windows(c: AppController, route: String) {
+fun Windows(c: AppController, host: HostState, route: String) {
     val close = { c.window = null }
     val window = c.window
     key(window) {
@@ -103,6 +103,7 @@ fun Windows(c: AppController, route: String) {
             Window.Cleanup -> CleanupSheet(c, null, close)
             Window.Tile -> TileSheet(c, close)
             Window.News -> NewsSheet(c, close)
+            Window.Scan -> ScanSheet(c, host, close)
             null -> {
                 val restore by c.restore.state.collectAsState()
                 restore.sheet?.let { RestoreSheet(c, it) }

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BombVault</title>
+    <style>
+      body {
+        margin: 0;
+        background: #000;
+      }
+      video {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        object-fit: cover;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- An empty poster, or the WebView draws its own play button until the first frame. -->
+    <video
+      muted
+      playsinline
+      poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+    ></video>
+    <script type="module" src="/src/scanner/main.ts"></script>
+  </body>
+</html>

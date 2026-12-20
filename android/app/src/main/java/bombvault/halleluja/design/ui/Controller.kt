@@ -89,6 +89,7 @@ sealed interface Window {
     data object Cleanup : Window
     data object Tile : Window
     data object News : Window
+    data object Scan : Window
 }
 
 /** The state of the screens and what they ask of the engine and the activity. */
@@ -588,6 +589,13 @@ class AppController(
             val servers = host.state.value.servers
             pair = (servers.firstOrNull { it.id !in known } ?: servers.firstOrNull())?.let { PairUi.Done(it.name) } ?: PairUi.Failed
         }
+    }
+
+    /** Pairs with the [code] of a scan, which can name a relay of its own after the words. */
+    fun scanned(code: String) {
+        window = null
+        say(R.string.ui_scan_done)
+        pairGo(code)
     }
 
     private suspend fun waitFor(atMost: Long, there: () -> Boolean): Boolean {
