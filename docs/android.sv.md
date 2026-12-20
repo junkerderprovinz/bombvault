@@ -1,9 +1,8 @@
 # Android-app
 
-Android-appen ger dig alla BombVault-servrar i din grupp i telefonen. Den startar med en lista över dina servrar med aktivitetsloggen för dem alla överst, samma rader som översikten visar, och öppnar telefonvyn för den server du trycker på. Appen säkerhetskopierar ingenting själv.
+Android-appen gör två saker, och du kan använda den ena eller båda. Den säkerhetskopierar själva telefonen med dess appar och mappar, och den styr BombVault-servrarna i din grupp. Första gången du öppnar den frågar den om du vill **Säkerhetskopiera den här telefonen**, **Styr en server** eller båda delarna. Det andra kan du lägga till senare i inställningarna.
 
-![Appens startskärm: aktivitetsloggen för alla servrar överst, sedan listan över servrar.](assets/screenshots/android/start-dark.png#only-dark)
-![Appens startskärm: aktivitetsloggen för alla servrar överst, sedan listan över servrar.](assets/screenshots/android/start-light.png#only-light)
+Längst ner finns flikarna **Översikt**, **Backup**, **Återställ**, **Historik** och **Server**. Översikten visar den senaste och nästa säkerhetskopia, hur dina servrar mår och under **Här behövs du** vad som återstår, till exempel en återställningsnyckel som du inte har skrivit ner än.
 
 ## Skaffa appen {#install}
 
@@ -12,30 +11,79 @@ Android-appen ger dig alla BombVault-servrar i din grupp i telefonen. Den starta
 - **Google Play:** [BombVault på Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). Den är signerad med samma nyckel som APK:n, så den ena kan installeras ovanpå den andra.
 - **F-Droid:** [BombVault på F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid bygger appen själv från källkoden och signerar den med en egen nyckel, så en ny version når dit några dagar senare. Vill du byta mellan F-Droid-appen och APK:n, avinstallera den andra först.
 
-Parkoppla appen med servrar på version 9.7.0 eller senare. En server på en äldre version kan finnas i samma grupp, men den visar telefonen som en vanlig instans, och appen läser den serverns aktivitet först efter en inloggning.
+Parkoppla appen med servrar på version 9.7.0 eller senare. En server på en äldre version kan finnas i samma grupp, men den visar telefonen som en vanlig instans.
+
+## BombVault på telefonen {#phone}
+
+BombVault körs på själva telefonen och behöver ingen server för det. Det krävs en telefon med 64-bitars ARM. restic och rclone följer med appen, och varje säkerhetskopia är krypterad.
+
+Så länge BombVault körs ser du en avisering som ser till att Android inte stänger det. Efter en omstart av telefonen startar det av sig självt igen. Android frågar en gång om appen får skicka aviseringar.
+
+### Lagringsplats {#storage}
+
+Du väljer den under **Inställningar, Lagringsplats**:
+
+- **På den här telefonen:** en mapp i telefonens lagring, på ett SD-kort eller på ett USB-minne.
+- **På nätverket:** SMB, SFTP, WebDAV eller en parkopplad BombVault-server.
+- **I molnet:** Google Drive, OneDrive, Dropbox och andra med inloggning i webbläsaren, tjänster som MEGA och Proton Drive med dina inloggningsuppgifter, och Nextcloud, ownCloud, OpenCloud, OxiCloud eller Seafile på din egen server. Ett konto som ber om en andra kod vid inloggningen fungerar bara där webbläsaren öppnas.
+- **Objektlagring:** Amazon S3 och tjänster som fungerar på samma sätt.
+
+BombVault provar anslutningen innan något sparas, så en felaktig adress eller ett felaktigt lösenord märks direkt. När utrymmet börjar ta slut säger översikten till, och **Gör plats** visar vilka säkerhetskopior du kan ta bort. Skyddade säkerhetskopior och den nyaste ligger alltid kvar.
+
+### Appar, mappar och planer {#plans}
+
+Under **Backup** väljer du appar och mappar, och om telefonens sparade wifi-nätverk ska följa med. Huvudplanen säkerhetskopierar allt enligt ditt schema, bara på wifi eller bara under laddning om du vill. Du kan lägga till egna planer för appar, mappar eller wifi-nätverk och en plan som tar bort säkerhetskopior av appar du avinstallerade för länge sedan. Rutan **Säkerhetskopiera nu** i snabbinställningarna startar en säkerhetskopiering utan att du öppnar appen.
+
+Med root säkerhetskopieras även varje apps behörigheter. Tryck på en app i listan om du vill lämna dess behörigheter utanför.
+
+### Åtkomst {#access}
+
+**Inställningar, Åtkomst** visar vad BombVault får göra på telefonen:
+
+- **Alla filer:** utan den här åtkomsten ser BombVault inte dina mappar. Android öppnar sidan där du ger den.
+- **Root:** Android låter ingen app läsa en annans data, så utan root säkerhetskopieras bara själva apparna. Med root följer deras inställningar, konton och sparade spel med, och även wifi-nätverken. Din root-hanterare frågar dig en gång, och på samma sida kan du stänga av root igen.
+- **Shizuku:** installerar återställda appar utan root och utan att fråga dig om var och en. Du startar det själv efter varje omstart av telefonen.
+- **Batterioptimering:** stäng av den för BombVault, annars kan Android stoppa en säkerhetskopiering på natten.
+
+### Återställningsnyckel {#key}
+
+Nyckeln är tolv ord. Skriv dem på papper under **Inställningar, Återställningsnyckel** och förvara lappen på ett säkert ställe. Utan dem kan ingen öppna säkerhetskopian när telefonen är borta, inte ens du.
+
+### Återställa {#restore}
+
+Under **Återställ** väljer du en säkerhetskopia och hämtar tillbaka allt, alla appar, alla mappar eller enstaka poster. Du bestämmer vilka delar av en app som kommer tillbaka och om de ska till den ursprungliga platsen eller till en mapp du väljer. Utan root frågar Android dig om varje app som installeras, om inte Shizuku körs.
+
+Med root kan du också ta över apparnas enhets-ID. Androids gränssnitt startar då om en gång på slutet.
+
+### Flytta till en ny telefon {#move}
+
+Installera appen på den nya telefonen och tryck på **Flytta från en gammal telefon**. Sätt i SD-kortet eller USB-minnet, eller anslut till platsen där säkerhetskopian finns. Skriv sedan in den gamla telefonens tolv ord. BombVault visar vad det hittade, och du tar över allt eller ett urval, tillsammans med dina planer och inställningar.
 
 ## Parkoppling med QR-kod {#pairing}
 
 1. Öppna **Inställningar, Parkoppling** på valfri server i din grupp och välj **Visa fras**. De tolv orden visas med en QR-kod bredvid.
-2. Tryck på **Skanna QR-kod** i appen och rikta telefonen mot koden. Du kan också klistra in eller skriva orden.
-3. Appen listar servrarna i gruppen innan den sparar något. **Lägg till alla** lägger till alla.
-4. Telefonen väntar sedan i kortet **Väntar på godkännande** under **Inställningar, Parkoppling** på gruppens servrar. Tryck på **Godkänn** på en av dem, så visar appen servrarna som **Ansluten**. Orden ensamma släpper inte in någon ny enhet, se [Parkoppling av instanser](offsite-recovery.md#pairing).
+2. Öppna **Inställningar, Server** i appen och tryck på **Parkoppla server**. Tryck på **Skanna QR-kod** och rikta telefonen mot koden, eller klistra in eller skriv orden. Första gången du öppnar skannern frågar Android om kameran.
+3. Telefonen väntar sedan i kortet **Väntar på godkännande** under **Inställningar, Parkoppling** på gruppens servrar. Tryck på **Godkänn** på en av dem. Orden ensamma släpper inte in någon ny enhet, se [Parkoppling av instanser](offsite-recovery.md#pairing).
 
-Telefonen går sedan med i gruppen som ännu en instans. Den läser via gruppen vad som körs på varje server utan inloggning, direkt hemma och via reläet borta. Hur själva gruppen fungerar beskrivs under [Parkoppling av instanser](offsite-recovery.md#pairing).
+Telefonen går med i gruppen som ännu en instans och får alla servrar i den. Den läser via gruppen vad som körs på varje server utan inloggning, direkt hemma och via reläet borta. Hur själva gruppen fungerar beskrivs under [Parkoppling av instanser](offsite-recovery.md#pairing).
 
 Appen går med i gruppen via reläet, även hemma. Står din instans på **Inget relä**, välj ett under **Inställningar, Parkoppling** innan du skannar koden.
 
+**Koppla från** bredvid en server tar bort den från telefonen. När du tar bort den sista lämnar telefonen gruppen.
+
 ## Borta från hemmet {#away}
 
-Appen provar först en server på dess egen adress. Svarar den inte, till exempel i mobilnätet, öppnar appen i stället serverns gränssnitt via gruppens relä. En server i gruppen vars adress appen ännu inte känner till öppnas på samma sätt. Svarar varken adressen eller reläet visar startskärmen det på serverns kort.
+Appen provar först en server på dess egen adress. Svarar den inte, till exempel i mobilnätet, öppnar appen i stället serverns gränssnitt via gruppens relä. En server i gruppen vars adress appen ännu inte känner till öppnas på samma sätt. Svarar varken adressen eller reläet visar fliken **Server** servern som **Onåbar**.
 
 Via reläet når sidan det en parkopplad telefon når hemma, som beskrivs nedan. Inloggning med lösenordet och sparande av filer fungerar bara på serverns egen adress. Förloppsindikatorer uppdateras varannan sekund i stället för löpande. Gränssnittets filer blir kvar på telefonen efter det första besöket, så senare besök laddas snabbare. En server äldre än 10.0.0 öppnas bara på sin egen adress.
 
-Appen tar bara emot ett svar om servern har signerat det med nyckeln som appen fäste när den första gången träffade servern. Svarar servern senare med en annan nyckel visar startskärmen den nya nyckelns fingeravtryck, och sidan öppnas först när du litar på den.
+Appen tar bara emot ett svar om servern har signerat det med nyckeln som appen fäste när den första gången träffade servern. Svarar servern senare med en annan nyckel visar appen dig den nya nyckelns fingeravtryck, och sidan öppnas först när du litar på den.
 
 ## Byta server {#switch}
 
-När en server är öppen visar översikten överst serverns namn, med en bakåtpil före. Pilen leder till appens översikt, startskärmen, som listar varje server som appen känner till med sitt tillstånd: **Ansluten**, **Inte ansluten**, **Inloggning behövs** eller **Kontrollera certifikat**. En server i gruppen som inte svarar är **Inaktiv**, i grått, med när gruppen senast såg den, och en som appen ännu inte har hört av visar **Kontrollerar**. Varje gång appen ansluter läser den gruppens lista från en av instanserna, så även en instans som den aldrig har mött via reläet, till exempel en som var avstängd när telefonen parkopplades, finns med i listan. Tryck där på en annan för att öppna den, direkt hemma och annars via reläet.
+Fliken **Server** visar en server i taget, med dess jobb, de senaste körningarna och om den är **Online** eller **Onåbar**. Där kan du starta ett jobb eller avbryta ett som pågår. Har du flera servrar trycker du på namnet högst upp för att byta.
+
+Tryck på **Öppna hela gränssnittet** så öppnas serverns egna sidor i ett fönster, direkt hemma och annars via reläet. Bakåtpilen bredvid serverns namn stänger det.
 
 ## Inloggad på en parkopplad telefon {#sign-in}
 
@@ -53,11 +101,11 @@ Varje telefon som gruppen har släppt in loggar in av sig själv, och det finns 
 
 ## Certifikat {#certificates}
 
-Ett självsignerat certifikat betros en gång utifrån sitt SHA-256-fingeravtryck. Om servern senare visar ett annat varnar appen dig och öppnar servern först när du litar på det nya certifikatet.
+Ett självsignerat certifikat betros en gång utifrån sitt SHA-256-fingeravtryck. Appen frågar första gången du öppnar serverns fullständiga gränssnitt. Om servern senare visar ett annat varnar appen dig och öppnar servern först när du litar på det nya certifikatet.
 
 ## Telefonen på Instanser-sidan {#instances}
 
-Telefonen får ett eget kort på Instanser-sidan på varje server i gruppen, markerat som Android-app och med det namn du har gett telefonen. Den har inget poängkort eftersom den inte säkerhetskopierar något. **Ta bort** tar bort den från sidan och avslutar dess session direkt, precis som när du stänger av **Fråga av den här instansen** under **Övervakning** i dess detaljer. Telefonen kan fortfarande orden, så den dyker upp igen när dess app öppnas, men avstängd, och den får ingen session förrän någon slår på den. För en borttappad telefon tar du bort dess kort på varje server, eller låter varje instans välja **Lämna gruppen** och parkopplar dem på nytt med nya ord.
+Telefonen får ett eget kort på Instanser-sidan på varje server i gruppen, markerat som Android-app och med det namn telefonen har i Androids inställningar. Den har inget poängkort eftersom telefonen behåller sina egna säkerhetskopior för sig själv. **Ta bort** tar bort den från sidan och avslutar dess session direkt, precis som när du stänger av **Fråga av den här instansen** under **Övervakning** i dess detaljer. Telefonen kan fortfarande orden, så den dyker upp igen när dess app öppnas, men avstängd, och den får ingen session förrän någon slår på den. För en borttappad telefon tar du bort dess kort på varje server, eller låter varje instans välja **Lämna gruppen** och parkopplar dem på nytt med nya ord.
 
 En telefon som parkopplades före 10.0.0 börjar signera sina anrop vid första besöket efter uppdateringen, och varje server behåller den första nyckeln den får för telefonen. Om någon annan som kan gruppens ord hinner först medan telefonen är offline, avvisar den servern telefonen från och med då, och appen kan inte längre öppna den via reläet. Så här åtgärdar du det: logga in på den servern i en webbläsare, välj **Glöm nyckeln** på telefonens kort på Instanser-sidan och sedan **Bekräfta att glömma**, och öppna appen igen. Servern tar telefonens egen nyckel vid nästa anrop. Avvisas telefonen igen har någon annan orden: låt varje instans välja **Lämna gruppen** och parkoppla dem på nytt med nya ord, som för en borttappad telefon.
 
@@ -67,14 +115,15 @@ En telefon som parkopplades före 10.0.0 börjar signera sina anrop vid första 
 
 ## Inställningar {#settings}
 
-Kugghjulet bredvid plustecknet öppnar appens inställningar:
+Kugghjulet öppnar appens inställningar. Förutom lagringsplats, schema, återställningsnyckel, åtkomst och server finns där:
 
-- språket och namnet som telefonen visar på Instanser-sidan (tomt betyder telefonens modell),
-- utseendet, som följer den första servern i listan tills du ställer in ett eget, och animationerna, som har en egen inställning,
-- kortet Version, som nämner butiken som uppdateringarna kommer från (Google Play, F-Droid eller GitHub Releases) och öppnar anteckningarna för den här versionen under **Nyheter**, och kortet Komponenter,
-- en rapport att kopiera när du rapporterar ett problem. Den innehåller ingen adress, inget namn och ingen fras,
-- kortet Om appen med integritetspolicyn,
-- **Ta bort alla servrar**, som tar bort alla servrar från appen och lämnar gruppen. Varje server som telefonen fortfarande når tar bort den från sin Instanser-sida.
+- **Utseende:** ljust eller mörkt, färger, hörn, etiketter, animationer och mer. Utseendet gäller bara den här telefonen och lämnar dina servrar som de är. Meddelanden du har stängt får du också tillbaka här.
+- **Applås:** ber om ditt skärmlås när du öppnar appen, med fingeravtryck eller ansikte om du vill, och igen efter den tid du väljer.
+- **Rutan ”Säkerhetskopiera nu”:** lägger rutan i snabbinställningarna.
+- **Säkerhetskopia av inställningar:** sparar dina servrar och appens inställningar i en fil och hämtar tillbaka dem. Med ett lösenord är hela filen krypterad och kan innehålla dina inloggningar. Innan något ersätts visar appen vad filen innehåller.
+- **Info:** versionen, **Nyheter**, komponenterna och en rapport att kopiera när något går fel. Den innehåller ingen adress, inget namn och ingen fras.
+
+Appen talar din telefons språk.
 
 ## Nedladdningar och uppladdningar {#files}
 
@@ -90,4 +139,4 @@ Chrome och Edge kan installera BombVaults webbgränssnitt som en app i ett eget 
 
 ## Integritet {#privacy}
 
-Appen har inga konton, ingen reklam och ingen analys, och den kör ingenting i bakgrunden. Dess [integritetspolicy](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) listar vad den sparar och vad den skickar vart.
+Appen har inga konton, ingen reklam och ingen analys. Den körs i bakgrunden bara för att säkerhetskopiera telefonen, om du har bett om det. Dess [integritetspolicy](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) listar vad den sparar och vad den skickar vart.

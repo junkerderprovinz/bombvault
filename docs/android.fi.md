@@ -1,9 +1,8 @@
 # Android-sovellus
 
-Android-sovellus tuo ryhmäsi kaikki BombVault-palvelimet puhelimeesi. Se avautuu palvelinluetteloon, jonka yläpuolella on kaikkien palvelinten toimintaloki, samat rivit kuin yleiskatsauksessa, ja avaa napauttamasi palvelimen puhelinnäkymän. Sovellus itse ei varmuuskopioi mitään.
+Android-sovellus tekee kahta asiaa, ja voit käyttää niistä toista tai molempia. Se varmuuskopioi itse puhelimen sovelluksineen ja kansioineen, ja sillä ohjaat ryhmäsi BombVault-palvelimia. Kun avaat sen ensimmäisen kerran, se kysyy, mitä haluat: **Varmuuskopioi tämä puhelin**, **Ohjaa palvelinta** vai molemmat. Toisen voit lisätä myöhemmin asetuksissa.
 
-![Sovelluksen aloitusnäyttö: kaikkien palvelinten toimintaloki ylhäällä, sen alla palvelinluettelo.](assets/screenshots/android/start-dark.png#only-dark)
-![Sovelluksen aloitusnäyttö: kaikkien palvelinten toimintaloki ylhäällä, sen alla palvelinluettelo.](assets/screenshots/android/start-light.png#only-light)
+Alareunassa ovat välilehdet **Yleiskatsaus**, **Varmuuskopioi**, **Palauta**, **Historia** ja **Palvelin**. Yleiskatsaus näyttää viimeisimmän ja seuraavan varmuuskopion, palvelintesi tilan ja kohdassa **Tässä tarvitaan sinua** sen, mikä on vielä kesken, esimerkiksi palautusavaimen, jota et ole vielä kirjoittanut muistiin.
 
 ## Sovelluksen hankkiminen {#install}
 
@@ -12,30 +11,79 @@ Android-sovellus tuo ryhmäsi kaikki BombVault-palvelimet puhelimeesi. Se avautu
 - **Google Play:** [BombVault Google Playssa](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). Se on allekirjoitettu samalla avaimella kuin APK, joten kumpi tahansa asentuu toisen päälle.
 - **F-Droid:** [BombVault F-Droidissa](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid kääntää sovelluksen itse lähdekoodista ja allekirjoittaa sen omalla avaimellaan, joten uusi julkaisu tulee sinne muutaman päivän myöhemmin. Jos haluat vaihtaa F-Droidin sovelluksen ja APK:n välillä, poista toinen ensin.
 
-Pariliitä sovellus palvelimiin, joiden versio on 9.7.0 tai uudempi. Vanhemman version palvelin voi olla samassa ryhmässä, mutta se näyttää puhelimen tavallisena instanssina, ja sovellus lukee kyseisen palvelimen toimintaa vasta kirjautumisen jälkeen.
+Pariliitä sovellus palvelimiin, joiden versio on 9.7.0 tai uudempi. Vanhemman version palvelin voi olla samassa ryhmässä, mutta se näyttää puhelimen tavallisena instanssina.
+
+## BombVault puhelimessa {#phone}
+
+BombVault toimii itse puhelimessa eikä tarvitse siihen palvelinta. Puhelimessa on oltava 64-bittinen ARM-suoritin. restic ja rclone tulevat sovelluksen mukana, ja jokainen varmuuskopio on salattu.
+
+Kun BombVault on käynnissä, näet ilmoituksen, joka estää Androidia sulkemasta sitä. Puhelimen uudelleenkäynnistyksen jälkeen se käynnistyy itsestään. Android kysyy kerran, saako sovellus lähettää ilmoituksia.
+
+### Tallennuspaikka {#storage}
+
+Valitset sen kohdassa **Asetukset, Tallennuspaikka**:
+
+- **Tässä puhelimessa:** kansio puhelimen muistissa, SD-kortilla tai USB-tikulla.
+- **Verkossa:** SMB, SFTP, WebDAV tai pariliitetty BombVault-palvelin.
+- **Pilvessä:** Google Drive, OneDrive, Dropbox ja muut, joihin kirjaudutaan selaimessa, palvelut kuten MEGA ja Proton Drive omilla tunnuksillasi sekä Nextcloud, ownCloud, OpenCloud, OxiCloud tai Seafile omalla palvelimellasi. Tili, joka pyytää kirjautuessa toisen koodin, toimii vain siellä, missä selain avautuu.
+- **Objektitallennus:** Amazon S3 ja samalla tavalla toimivat palvelut.
+
+BombVault kokeilee yhteyttä ennen kuin se tallentaa mitään, joten väärä osoite tai salasana huomataan heti. Kun tila käy vähiin, yleiskatsaus kertoo siitä ja **Tee tilaa** luettelee varmuuskopiot, jotka voit poistaa. Suojatut varmuuskopiot ja uusin säilyvät aina.
+
+### Sovellukset, kansiot ja suunnitelmat {#plans}
+
+Välilehdellä **Varmuuskopioi** valitset sovellukset ja kansiot sekä sen, otetaanko puhelimen tallennetut Wi-Fi-verkot mukaan. Pääsuunnitelma varmuuskopioi kaiken aikataulusi mukaan, halutessasi vain Wi-Fi-yhteydellä tai vain latauksen aikana. Voit lisätä omia suunnitelmia sovelluksille, kansioille tai Wi-Fi-verkoille sekä suunnitelman, joka poistaa kauan sitten poistamiesi sovellusten varmuuskopiot. Pika-asetusten ruutu **Varmuuskopioi nyt** aloittaa varmuuskopioinnin avaamatta sovellusta.
+
+Rootin kanssa myös kunkin sovelluksen käyttöoikeudet varmuuskopioidaan. Napauta sovellusta luettelossa, jos haluat jättää sen käyttöoikeudet pois.
+
+### Käyttöoikeus {#access}
+
+**Asetukset, Käyttöoikeus** näyttää, mitä BombVault saa tehdä puhelimessa:
+
+- **Kaikki tiedostot:** ilman tätä lupaa BombVault ei näe kansioitasi. Android avaa sivun, jolla annat sen.
+- **Root:** Android ei anna minkään sovelluksen lukea toisen tietoja, joten ilman rootia varmuuskopioidaan vain itse sovellukset. Rootin kanssa mukaan tulevat niiden asetukset, tilit ja pelitallennukset, samoin Wi-Fi-verkot. Root-hallinta kysyy sinulta kerran, ja samalla sivulla voit poistaa rootin taas käytöstä.
+- **Shizuku:** asentaa palautetut sovellukset ilman rootia ja kysymättä jokaisesta erikseen. Käynnistät sen itse puhelimen jokaisen uudelleenkäynnistyksen jälkeen.
+- **Akun optimointi:** poista se käytöstä BombVaultilta, muuten Android voi keskeyttää varmuuskopioinnin yöllä.
+
+### Palautusavain {#key}
+
+Avain on kaksitoista sanaa. Kirjoita ne paperille kohdassa **Asetukset, Palautusavain** ja säilytä lappu turvallisessa paikassa. Ilman niitä kukaan ei voi avata varmuuskopiota, kun puhelin on poissa, et edes sinä.
+
+### Palauttaminen {#restore}
+
+Välilehdellä **Palauta** valitset varmuuskopion ja tuot takaisin kaiken, kaikki sovellukset, kaikki kansiot tai yksittäisiä kohteita. Päätät itse, mitkä sovelluksen osat palautetaan ja menevätkö ne alkuperäiselle paikalleen vai valitsemaasi kansioon. Ilman rootia Android kysyy sinulta jokaisesta asentamastaan sovelluksesta, ellei Shizuku ole käynnissä.
+
+Rootin kanssa voit ottaa mukaan myös sovellusten laitetunnuksen. Androidin käyttöliittymä käynnistyy silloin lopuksi kerran uudelleen.
+
+### Siirtyminen uuteen puhelimeen {#move}
+
+Asenna sovellus uuteen puhelimeen ja napauta **Siirrä vanhasta puhelimesta**. Aseta SD-kortti tai USB-tikku paikalleen tai yhdistä paikkaan, jossa varmuuskopio on. Anna sitten vanhan puhelimen kaksitoista sanaa. BombVault näyttää, mitä se löysi, ja tuot mukanasi kaiken tai osan sekä suunnitelmasi ja asetuksesi.
 
 ## Pariliitos QR-koodilla {#pairing}
 
 1. Avaa millä tahansa ryhmäsi palvelimella **Asetukset, Pariliitos** ja valitse **Näytä lause**. Kaksitoista sanaa tulevat näkyviin, ja niiden vieressä on QR-koodi.
-2. Napauta sovelluksessa **Skannaa QR-koodi** ja osoita puhelimella koodia. Voit myös liittää tai kirjoittaa sanat.
-3. Sovellus näyttää ryhmän palvelimet ennen kuin tallentaa mitään. **Lisää kaikki** lisää ne kaikki.
-4. Puhelin odottaa sitten ryhmän palvelimilla kortissa **Odottaa hyväksyntää** kohdassa **Asetukset, Pariliitos**. Paina jollakin niistä **Hyväksy**, niin sovellus näyttää palvelimet tilassa **Yhdistetty**. Pelkät sanat eivät päästä sisään uutta laitetta, katso [Instanssien pariliitos](offsite-recovery.md#pairing).
+2. Avaa sovelluksessa **Asetukset, Palvelin** ja napauta **Yhdistä palvelin**. Napauta **Skannaa QR-koodi** ja osoita puhelimella koodia, tai liitä tai kirjoita sanat. Kun avaat skannerin ensimmäisen kerran, Android pyytää lupaa kameraan.
+3. Puhelin odottaa sitten ryhmän palvelimilla kortissa **Odottaa hyväksyntää** kohdassa **Asetukset, Pariliitos**. Paina jollakin niistä **Hyväksy**. Pelkät sanat eivät päästä sisään uutta laitetta, katso [Instanssien pariliitos](offsite-recovery.md#pairing).
 
-Puhelin liittyy sitten ryhmään kuin mikä tahansa muu instanssi. Se lukee ryhmän kautta ilman kirjautumista, mitä kullakin palvelimella on käynnissä: kotona suoraan ja kodin ulkopuolella releen kautta. Itse ryhmän toiminta kuvataan kohdassa [Instanssien pariliitos](offsite-recovery.md#pairing).
+Puhelin liittyy ryhmään kuin mikä tahansa muu instanssi ja saa kaikki sen palvelimet. Se lukee ryhmän kautta ilman kirjautumista, mitä kullakin palvelimella on käynnissä: kotona suoraan ja kodin ulkopuolella releen kautta. Itse ryhmän toiminta kuvataan kohdassa [Instanssien pariliitos](offsite-recovery.md#pairing).
 
 Sovellus liittyy ryhmään releen kautta, myös kotona. Jos instanssisi asetuksena on **Ei relettä**, valitse rele kohdassa **Asetukset, Pariliitos** ennen kuin skannaat koodin.
 
+Palvelimen vieressä oleva **Katkaise** poistaa sen puhelimesta. Kun poistat viimeisen, puhelin poistuu ryhmästä.
+
 ## Poissa kotoa {#away}
 
-Sovellus kokeilee palvelinta ensin sen omassa osoitteessa. Jos osoite ei vastaa, esimerkiksi mobiiliverkossa, se avaa palvelimen käyttöliittymän ryhmän releen kautta. Ryhmän palvelin, jonka osoitetta sovellus ei vielä tunne, avautuu samalla tavalla. Jos ei osoite eikä rele vastaa, aloitusnäyttö kertoo sen palvelimen kortissa.
+Sovellus kokeilee palvelinta ensin sen omassa osoitteessa. Jos osoite ei vastaa, esimerkiksi mobiiliverkossa, se avaa palvelimen käyttöliittymän ryhmän releen kautta. Ryhmän palvelin, jonka osoitetta sovellus ei vielä tunne, avautuu samalla tavalla. Jos ei osoite eikä rele vastaa, välilehti **Palvelin** näyttää palvelimen tilassa **Ei tavoitettavissa**.
 
 Releen kautta sivu yltää siihen, mihin pariliitetty puhelin yltää kotona, kuten alla kuvataan. Salasanalla kirjautuminen ja tiedostojen tallennus toimivat vain palvelimen omassa osoitteessa. Edistymispalkit päivittyvät kahden sekunnin välein eivätkä jatkuvasti. Käyttöliittymän tiedostot jäävät puhelimeen ensimmäisen käynnin jälkeen, joten myöhemmät käynnit latautuvat nopeammin. Ennen versiota 10.0.0 oleva palvelin avautuu vain omassa osoitteessaan.
 
-Sovellus hyväksyy vastauksen vain, jos palvelin on allekirjoittanut sen avaimella, jonka sovellus kiinnitti, kun se tapasi palvelimen ensimmäisen kerran. Jos palvelin vastaa myöhemmin toisella avaimella, aloitusnäyttö näyttää uuden avaimen sormenjäljen, ja sivu avautuu vasta, kun luotat siihen.
+Sovellus hyväksyy vastauksen vain, jos palvelin on allekirjoittanut sen avaimella, jonka sovellus kiinnitti, kun se tapasi palvelimen ensimmäisen kerran. Jos palvelin vastaa myöhemmin toisella avaimella, sovellus näyttää sinulle uuden avaimen sormenjäljen, ja sivu avautuu vasta, kun luotat siihen.
 
 ## Palvelimen vaihtaminen {#switch}
 
-Kun palvelin on auki, sen yleiskatsauksen yläreunassa näkyy palvelimen nimi ja sen edessä paluunuoli. Nuoli vie sovelluksen yleiskatsaukseen eli aloitusnäyttöön, joka luettelee kaikki sovelluksen tuntemat palvelimet tiloineen: **Yhdistetty**, **Ei yhteyttä**, **Kirjautuminen tarvitaan** tai **Tarkista varmenne**. Ryhmän palvelin, joka ei vastaa, on **Ei aktiivinen**, harmaana, ja sen kohdalla lukee, milloin ryhmä näki sen viimeksi, ja palvelin, josta sovellus ei ole vielä kuullut, näyttää **Tarkistetaan**. Joka kerta yhdistäessään sovellus lukee ryhmän luettelon yhdeltä sen ilmentymistä, joten luettelossa on myös ilmentymä, jota sovellus ei ole koskaan tavannut releen kautta, esimerkiksi sellainen, joka oli sammutettuna, kun puhelin liittyi ryhmään. Napauta siellä toista avataksesi sen, kotona suoraan ja muulloin releen kautta.
+Välilehti **Palvelin** näyttää yhden palvelimen kerrallaan: sen työt, viimeisimmät ajot ja sen, onko se **Verkossa** vai **Ei tavoitettavissa**. Voit aloittaa siellä työn tai peruuttaa käynnissä olevan. Jos palvelimia on useita, vaihda napauttamalla nimeä yläreunassa.
+
+Napauta **Avaa koko käyttöliittymä**, niin palvelimen omat sivut avautuvat ikkunaan, kotona suoraan ja muuten releen kautta. Palvelimen nimen vieressä oleva takaisin-nuoli sulkee sen.
 
 ## Kirjautuneena pariliitetyllä puhelimella {#sign-in}
 
@@ -53,11 +101,11 @@ Jokainen puhelin, jonka ryhmä on päästänyt sisään, kirjautuu itse, eikä s
 
 ## Varmenteet {#certificates}
 
-Itse allekirjoitettuun varmenteeseen luotetaan kerran sen SHA-256-sormenjäljen perusteella. Jos palvelin myöhemmin näyttää eri varmenteen, sovellus varoittaa sinua ja avaa sen vasta, kun luotat uuteen varmenteeseen.
+Itse allekirjoitettuun varmenteeseen luotetaan kerran sen SHA-256-sormenjäljen perusteella. Sovellus kysyy sitä, kun avaat palvelimen koko käyttöliittymän ensimmäisen kerran. Jos palvelin myöhemmin näyttää eri varmenteen, sovellus varoittaa sinua ja avaa sen vasta, kun luotat uuteen varmenteeseen.
 
 ## Puhelin Ilmentymät-sivulla {#instances}
 
-Puhelin saa oman korttinsa ryhmän jokaisen palvelimen Ilmentymät-sivulle, merkittynä Android-sovellukseksi ja nimettynä puhelimelle antamasi nimen mukaan. Sillä ei ole tuloskorttia, koska se ei varmuuskopioi mitään. **Poista** poistaa sen sivulta ja päättää sen istunnon heti, samoin kuin **Kysele tätä instanssia** -kohdan kytkeminen pois sen tietojen kohdassa **Valvonta**. Puhelin tuntee yhä sanat, joten se ilmestyy takaisin, kun sen sovellus avataan, mutta pois kytkettynä, eikä se saa istuntoa ennen kuin joku kytkee sen päälle. Kadonneen puhelimen kohdalla poista sen kortti jokaiselta palvelimelta tai anna jokaisen ilmentymän valita **Poistu ryhmästä** ja pariuta ne uudelleen uusilla sanoilla.
+Puhelin saa oman korttinsa ryhmän jokaisen palvelimen Ilmentymät-sivulle, merkittynä Android-sovellukseksi ja sillä nimellä, joka puhelimella on Androidin asetuksissa. Sillä ei ole tuloskorttia, koska puhelin pitää omat varmuuskopionsa itsellään. **Poista** poistaa sen sivulta ja päättää sen istunnon heti, samoin kuin **Kysele tätä instanssia** -kohdan kytkeminen pois sen tietojen kohdassa **Valvonta**. Puhelin tuntee yhä sanat, joten se ilmestyy takaisin, kun sen sovellus avataan, mutta pois kytkettynä, eikä se saa istuntoa ennen kuin joku kytkee sen päälle. Kadonneen puhelimen kohdalla poista sen kortti jokaiselta palvelimelta tai anna jokaisen ilmentymän valita **Poistu ryhmästä** ja pariuta ne uudelleen uusilla sanoilla.
 
 Ennen versiota 10.0.0 pariutettu puhelin alkaa allekirjoittaa kutsunsa ensimmäisellä käynnillä päivityksen jälkeen, ja jokainen palvelin pitää ensimmäisen puhelimelle saamansa avaimen. Jos joku muu, joka tuntee ryhmän sanat, ehtii ensin puhelimen ollessa offline-tilassa, palvelin hylkää puhelimen siitä lähtien, eikä sovellus enää voi avata sitä releen kautta. Korjaa tämä kirjautumalla kyseiselle palvelimelle selaimella, valitsemalla puhelimen kortista Ilmentymät-sivulla **Unohda avain** ja sitten **Vahvista unohtaminen**, ja avaamalla sovellus uudelleen. Palvelin ottaa puhelimen oman avaimen seuraavassa kutsussa. Jos puhelin hylätään uudelleen, joku muu tuntee sanat: anna jokaisen ilmentymän valita **Poistu ryhmästä** ja pariuta ne uudelleen uusilla sanoilla, kuten kadonneen puhelimen kohdalla.
 
@@ -67,14 +115,15 @@ Ennen versiota 10.0.0 pariutettu puhelin alkaa allekirjoittaa kutsunsa ensimmäi
 
 ## Asetukset {#settings}
 
-Plussan vieressä oleva ratas avaa sovelluksen asetukset:
+Hammasratas avaa sovelluksen asetukset. Tallennuspaikan, aikataulun, palautusavaimen, käyttöoikeuden ja palvelimen lisäksi löydät sieltä:
 
-- kieli sekä nimi, jolla puhelin näkyy Ilmentymät-sivulla (tyhjä tarkoittaa puhelimen mallia),
-- ulkoasu, joka seuraa luettelon ensimmäistä palvelinta, kunnes asetat oman, sekä animaatiot, joilla on oma asetuksensa,
-- Versio-kortti, joka kertoo, mistä kaupasta päivitykset tulevat (Google Play, F-Droid tai GitHub Releases), ja avaa tämän version tiedot kohdasta **Uutta**, sekä Komponentit-kortti,
-- raportti kopioitavaksi, kun ilmoitat ongelmasta. Se ei sisällä osoitetta, nimeä eikä lausetta,
-- Tietoja-kortti tietosuojaselosteineen,
-- **Poista kaikki palvelimet**, joka poistaa sovelluksesta kaikki palvelimet ja eroaa ryhmästä. Jokainen palvelin, jonka puhelin vielä tavoittaa, poistaa sen Ilmentymät-sivultaan.
+- **Ulkoasu:** vaalea tai tumma, värit, kulmat, selitteet, animaatiot ja paljon muuta. Ulkoasu koskee vain tätä puhelinta ja jättää palvelimesi ennalleen. Täältä saat takaisin myös sulkemasi ilmoitukset.
+- **Sovelluslukko:** pyytää näytön lukituksen avausta, kun avaat sovelluksen, halutessasi sormenjäljellä tai kasvoilla, ja uudelleen valitsemasi ajan jälkeen.
+- **Ruutu ”Varmuuskopioi nyt”:** lisää ruudun pika-asetuksiin.
+- **Asetusten varmuuskopio:** tallentaa palvelimesi ja sovelluksen asetukset tiedostoon ja tuo ne takaisin. Salasanalla koko tiedosto salataan, ja se voi sisältää kirjautumistietosi. Ennen kuin mitään korvataan, sovellus näyttää, mitä tiedosto sisältää.
+- **Tietoja:** versio, **Uutta**, komponentit ja raportti, jonka voit kopioida, kun jokin menee vikaan. Siinä ei ole osoitetta, nimeä eikä lausetta.
+
+Sovellus puhuu puhelimesi kieltä.
 
 ## Lataukset ja lähetykset {#files}
 
@@ -90,4 +139,4 @@ Chrome ja Edge voivat asentaa BombVaultin verkkokäyttöliittymän sovellukseksi
 
 ## Tietosuoja {#privacy}
 
-Sovelluksessa ei ole tilejä, mainoksia eikä analytiikkaa, eikä se aja mitään taustalla. Sen [tietosuojaseloste](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) kertoo, mitä se tallentaa ja mitä se lähettää minne.
+Sovelluksessa ei ole tilejä, mainoksia eikä analytiikkaa. Taustalla se toimii vain varmuuskopioidakseen puhelimen, jos olet pyytänyt sitä. Sen [tietosuojaseloste](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) kertoo, mitä se tallentaa ja mitä se lähettää minne.

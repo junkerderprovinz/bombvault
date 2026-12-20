@@ -1,9 +1,8 @@
 # Android-app
 
-De Android-app zet elke BombVault-server van je groep op je telefoon. Hij start met een lijst van je servers met bovenaan het activiteitenlogboek van allemaal, dezelfde regels als in het overzicht, en opent de telefoonweergave van de server die je aantikt. De app maakt zelf geen back-ups.
+De Android-app doet twee dingen, en je kunt er één van gebruiken of allebei. Hij maakt een back-up van de telefoon zelf, met de apps en mappen, en hij bedient de BombVault-servers van je groep. Als je hem voor het eerst opent, vraagt hij of je **Deze telefoon back-uppen**, **Een server bedienen** of allebei wilt. Het andere kun je later in de instellingen toevoegen.
 
-![Het startscherm van de app: bovenaan het activiteitenlogboek van alle servers, daaronder de lijst met servers.](assets/screenshots/android/start-dark.png#only-dark)
-![Het startscherm van de app: bovenaan het activiteitenlogboek van alle servers, daaronder de lijst met servers.](assets/screenshots/android/start-light.png#only-light)
+Onderaan staan de tabbladen **Overzicht**, **Back-up**, **Herstellen**, **Geschiedenis** en **Server**. Het overzicht toont de laatste en de volgende back-up, hoe het met je servers gaat en onder **Hier ben jij nodig** wat er nog open staat, zoals een herstelsleutel die je nog niet hebt opgeschreven.
 
 ## De app downloaden {#install}
 
@@ -12,30 +11,79 @@ De Android-app zet elke BombVault-server van je groep op je telefoon. Hij start 
 - **Google Play:** [BombVault op Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). Hij is ondertekend met dezelfde sleutel als de APK, dus de een installeert over de ander heen.
 - **F-Droid:** [BombVault op F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid bouwt de app zelf uit de broncode en ondertekent hem met een eigen sleutel, dus een nieuwe release komt daar een paar dagen later aan. Wil je wisselen tussen de F-Droid-app en de APK, verwijder dan eerst de andere.
 
-Koppel de app met servers op versie 9.7.0 of nieuwer. Een server op een oudere versie kan in dezelfde groep zitten, maar toont de telefoon als een gewone instantie, en de app leest de activiteit van die server pas na aanmelden.
+Koppel de app met servers op versie 9.7.0 of nieuwer. Een server op een oudere versie kan in dezelfde groep zitten, maar toont de telefoon als een gewone instantie.
+
+## BombVault op de telefoon {#phone}
+
+BombVault draait op de telefoon zelf en heeft daar geen server voor nodig. Je hebt een telefoon met 64-bits ARM nodig. restic en rclone zitten in de app, en elke back-up is versleuteld.
+
+Zolang BombVault draait, zie je een melding die ervoor zorgt dat Android het niet afsluit. Na een herstart van de telefoon start het vanzelf weer. Android vraagt één keer of de app meldingen mag sturen.
+
+### Opslaglocatie {#storage}
+
+Je kiest hem onder **Instellingen, Opslaglocatie**:
+
+- **Op deze telefoon:** een map in de opslag van de telefoon, op een SD-kaart of op een USB-stick.
+- **In het netwerk:** SMB, SFTP, WebDAV of een gekoppelde BombVault-server.
+- **In de cloud:** Google Drive, OneDrive, Dropbox en andere met aanmelden in de browser, diensten zoals MEGA en Proton Drive met je inloggegevens, en Nextcloud, ownCloud, OpenCloud, OxiCloud of Seafile op je eigen server. Een account dat bij het aanmelden om een tweede code vraagt, werkt alleen waar de browser opent.
+- **Objectopslag:** Amazon S3 en diensten die net zo werken.
+
+BombVault probeert de verbinding voordat het iets opslaat, dus een verkeerd adres of wachtwoord valt meteen op. Raakt de ruimte vol, dan zegt het overzicht dat, en **Ruimte maken** laat zien welke back-ups je kunt verwijderen. Beveiligde back-ups en de nieuwste blijven altijd staan.
+
+### Apps, mappen en plannen {#plans}
+
+Onder **Back-up** kies je de apps en mappen, en of de opgeslagen wifi-netwerken van de telefoon meegaan. Het hoofdplan maakt volgens jouw schema een back-up van alles, als je wilt alleen via wifi of alleen tijdens het opladen. Je kunt eigen plannen toevoegen voor apps, mappen of wifi-netwerken, en een plan dat back-ups wist van apps die je allang hebt verwijderd. De tegel **Nu back-uppen** in de snelle instellingen start een back-up zonder dat je de app opent.
+
+Met root gaan ook de machtigingen van elke app mee. Tik op een app in de lijst als je de machtigingen ervan wilt weglaten.
+
+### Toegang {#access}
+
+**Instellingen, Toegang** laat zien wat BombVault op de telefoon mag:
+
+- **Alle bestanden:** zonder deze toegang ziet BombVault je mappen niet. Android opent de pagina waar je die geeft.
+- **Root:** Android laat geen enkele app de gegevens van een andere lezen, dus zonder root gaan alleen de apps zelf mee in de back-up. Met root komen hun instellingen, accounts en opgeslagen spellen erbij, en ook de wifi-netwerken. Je rootmanager vraagt het je één keer, en op dezelfde pagina zet je root weer uit.
+- **Shizuku:** installeert teruggezette apps zonder root en zonder het je per app te vragen. Na elke herstart van de telefoon start je het zelf.
+- **Accu-optimalisatie:** zet dit uit voor BombVault, anders stopt Android 's nachts misschien een back-up.
+
+### Herstelsleutel {#key}
+
+De sleutel bestaat uit twaalf woorden. Schrijf ze onder **Instellingen, Herstelsleutel** op papier en bewaar het briefje goed. Zonder die woorden kan niemand de back-up openen als de telefoon weg is, ook jij niet.
+
+### Terugzetten {#restore}
+
+Onder **Herstellen** kies je een back-up en haal je alles terug, alle apps, alle mappen of losse onderdelen. Jij bepaalt welke delen van een app terugkomen en of ze naar de oorspronkelijke plek gaan of naar een map die je kiest. Zonder root vraagt Android het je bij elke app die het installeert, tenzij Shizuku draait.
+
+Met root kun je ook de apparaat-ID van de apps overnemen. De interface van Android start dan aan het eind één keer opnieuw.
+
+### Overstappen op een nieuwe telefoon {#move}
+
+Installeer de app op de nieuwe telefoon en tik op **Overzetten van een oude telefoon**. Plaats de SD-kaart of USB-stick, of maak verbinding met de plek waar de back-up staat. Voer daarna de twaalf woorden van de oude telefoon in. BombVault laat zien wat het heeft gevonden, en je neemt alles of een selectie over, samen met je plannen en instellingen.
 
 ## Koppelen via QR-code {#pairing}
 
 1. Open op een willekeurige server van je groep **Instellingen, Koppeling** en kies **Frase tonen**. De twaalf woorden verschijnen met een QR-code ernaast.
-2. Tik in de app op **QR-code scannen** en richt de telefoon op de code. Je kunt de woorden ook plakken of typen.
-3. De app toont de servers van die groep voordat hij iets opslaat. **Alle toevoegen** voegt ze allemaal toe.
-4. De telefoon wacht daarna in de kaart **Wacht op goedkeuring** onder **Instellingen, Koppeling** op de servers van de groep. Druk op een ervan op **Goedkeuren**, en de app toont de servers als **Verbonden**. De woorden alleen laten geen nieuw apparaat binnen, zie [Instanties koppelen](offsite-recovery.md#pairing).
+2. Open in de app **Instellingen, Server** en tik op **Server koppelen**. Tik op **QR-code scannen** en richt de telefoon op de code, of plak of typ de woorden. De eerste keer dat je de scanner opent, vraagt Android om de camera.
+3. De telefoon wacht daarna in de kaart **Wacht op goedkeuring** onder **Instellingen, Koppeling** op de servers van de groep. Druk op een ervan op **Goedkeuren**. De woorden alleen laten geen nieuw apparaat binnen, zie [Instanties koppelen](offsite-recovery.md#pairing).
 
-De telefoon treedt daarna tot de groep toe als een extra instantie. Hij leest via de groep zonder aanmelden wat er op elke server draait, thuis rechtstreeks en onderweg via de relay. Hoe de groep zelf werkt, staat bij [Instanties koppelen](offsite-recovery.md#pairing).
+De telefoon treedt tot de groep toe als een extra instantie en krijgt alle servers die erin zitten. Hij leest via de groep zonder aanmelden wat er op elke server draait, thuis rechtstreeks en onderweg via de relay. Hoe de groep zelf werkt, staat bij [Instanties koppelen](offsite-recovery.md#pairing).
 
 De app treedt via de relay tot de groep toe, ook thuis. Staan je instanties op **Geen relay**, kies er dan een onder **Instellingen, Koppeling** voordat je de code scant.
 
+**Ontkoppelen** naast een server haalt hem van de telefoon. Haal je de laatste weg, dan verlaat de telefoon de groep.
+
 ## Onderweg {#away}
 
-De app probeert een server eerst op zijn eigen adres. Antwoordt dat niet, bijvoorbeeld op het mobiele netwerk, dan opent hij de interface van de server via de relay van de groep. Een server van de groep waarvan de app het adres nog niet kent, opent op dezelfde manier. Antwoorden noch het adres noch de relay, dan meldt het startscherm dat op de kaart van de server.
+De app probeert een server eerst op zijn eigen adres. Antwoordt dat niet, bijvoorbeeld op het mobiele netwerk, dan opent hij de interface van de server via de relay van de groep. Een server van de groep waarvan de app het adres nog niet kent, opent op dezelfde manier. Antwoorden noch het adres noch de relay, dan staat de server op het tabblad **Server** als **Onbereikbaar**.
 
 Via de relay bereikt de pagina wat een gekoppelde telefoon thuis bereikt, zoals hieronder beschreven. Aanmelden met het wachtwoord en bestanden opslaan werken alleen op het eigen adres van de server. Voortgangsbalken worden elke twee seconden bijgewerkt in plaats van doorlopend. De bestanden van de interface blijven na het eerste bezoek op de telefoon, dus latere bezoeken laden sneller. Een server ouder dan 10.0.0 opent alleen op zijn eigen adres.
 
-De app neemt een antwoord alleen aan als de server het heeft ondertekend met de sleutel die de app vastzette toen hij die server voor het eerst tegenkwam. Antwoordt de server later met een andere sleutel, dan toont het startscherm de vingerafdruk van de nieuwe sleutel en opent de pagina pas nadat je die vertrouwt.
+De app neemt een antwoord alleen aan als de server het heeft ondertekend met de sleutel die de app vastzette toen hij die server voor het eerst tegenkwam. Antwoordt de server later met een andere sleutel, dan toont de app je de vingerafdruk van de nieuwe sleutel en opent de pagina pas nadat je die vertrouwt.
 
 ## Van server wisselen {#switch}
 
-Is een server open, dan staat bovenaan zijn overzicht zijn naam, met een pijl terug ervoor. De pijl leidt naar het overzicht van de app, het startscherm, dat elke server die de app kent met zijn status toont: **Verbonden**, **Niet verbonden**, **Aanmelden nodig** of **Certificaat controleren**. Een server van de groep die niet antwoordt, staat op **Inactief**, in grijs, met wanneer de groep hem voor het laatst zag, en een server waarvan de app nog niets heeft gehoord, toont **Controleren**. Bij elke verbinding leest de app de lijst van de groep bij een van de instanties, dus staat ook een instantie die de app nooit via de relay heeft gezien in de lijst, zoals een die uit stond toen de telefoon koppelde. Tik daar op een andere om hem te openen, thuis rechtstreeks en anders via de relay.
+Het tabblad **Server** toont één server tegelijk, met zijn taken, de laatste runs en of hij **Online** of **Onbereikbaar** is. Je kunt er een taak starten of een lopende annuleren. Heb je meer servers, tik dan bovenaan op de naam om te wisselen.
+
+Tik op **Volledige interface openen** en de pagina's van de server openen in een venster, thuis rechtstreeks en anders via de relay. De pijl terug naast de naam van de server sluit het.
 
 ## Aangemeld op een gekoppelde telefoon {#sign-in}
 
@@ -53,11 +101,11 @@ Elke telefoon die de groep heeft binnengelaten, meldt zich zelf aan, en daar is 
 
 ## Certificaten {#certificates}
 
-Een zelfondertekend certificaat wordt één keer vertrouwd op basis van de SHA-256-vingerafdruk. Toont de server later een ander certificaat, dan waarschuwt de app je en opent hij de server pas nadat je het nieuwe certificaat vertrouwt.
+Een zelfondertekend certificaat wordt één keer vertrouwd op basis van de SHA-256-vingerafdruk. De app vraagt erom als je de volledige interface van de server voor het eerst opent. Toont de server later een ander certificaat, dan waarschuwt de app je en opent hij de server pas nadat je het nieuwe certificaat vertrouwt.
 
 ## De telefoon op de Instanties-pagina {#instances}
 
-De telefoon krijgt een eigen kaart op de Instanties-pagina van elke server in de groep, gemarkeerd als Android-app en met de naam die je de telefoon hebt gegeven. Hij heeft geen scorecard omdat hij geen back-ups maakt. **Verwijder voor een verloren telefoon zijn kaart op elke server, of laat elke instantie **Groep verlaten** en koppel ze opnieuw met nieuwe woorden.
+De telefoon krijgt een eigen kaart op de Instanties-pagina van elke server in de groep, gemarkeerd als Android-app en met de naam die de telefoon in de instellingen van Android heeft. Hij heeft geen scorecard, omdat de telefoon zijn eigen back-ups voor zichzelf houdt. **Verwijderen** haalt hem van de pagina en beëindigt meteen zijn sessie, net als het uitzetten van **Deze instantie bevragen** onder **Bewaking** in de details. De telefoon kent de woorden nog, dus hij duikt weer op als zijn app opent, maar uitgeschakeld, en hij krijgt geen sessie tot iemand hem inschakelt. Verwijder voor een verloren telefoon zijn kaart op elke server, of laat elke instantie **Groep verlaten** en koppel ze opnieuw met nieuwe woorden.
 
 Een telefoon die voor 10.0.0 is gekoppeld, gaat zijn aanroepen ondertekenen bij het eerste bezoek na de update, en elke server bewaart de eerste sleutel die hij voor de telefoon krijgt. Als iemand anders die de woorden van de groep kent er eerder bij is terwijl de telefoon offline is, wijst die server de telefoon vanaf dat moment af, en kan de app hem niet meer openen via de relay. Los dit op door in een browser in te loggen op die server, op de kaart van de telefoon op de Instanties-pagina **Sleutel vergeten** te kiezen en daarna **Vergeten bevestigen**, en de app opnieuw te openen. De server neemt bij de volgende aanroep de eigen sleutel van de telefoon over. Wordt de telefoon opnieuw afgewezen, dan heeft iemand anders de woorden. Laat dan elke instantie **Groep verlaten** en koppel ze opnieuw met nieuwe woorden, net als bij een verloren telefoon.
 
@@ -67,14 +115,15 @@ Een telefoon die voor 10.0.0 is gekoppeld, gaat zijn aanroepen ondertekenen bij 
 
 ## Instellingen {#settings}
 
-Het tandwiel naast het plusteken opent de instellingen van de app:
+Het tandwiel opent de instellingen van de app. Naast opslagplek, schema, herstelsleutel, toegang en server vind je daar:
 
-- de taal, en de naam die de telefoon op de Instanties-pagina toont (leeg betekent het model van de telefoon),
-- het uiterlijk, dat de eerste server in de lijst volgt tot je zelf iets instelt, en de animaties, die een eigen instelling hebben,
-- de kaart Versie, die de winkel noemt waar de updates vandaan komen (Google Play, F-Droid of GitHub Releases) en onder **Nieuw** de notities van deze versie opent, en de kaart Onderdelen,
-- een rapport om te kopiëren als je een probleem meldt. Het bevat geen adres, naam of frase,
-- de kaart Over deze app met het privacybeleid,
-- **Alle servers verwijderen**, dat elke server uit de app verwijdert en de groep verlaat. Elke server die de telefoon nog bereikt, haalt hem van zijn Instanties-pagina.
+- **Uiterlijk:** licht of donker, kleuren, hoeken, labels, animaties en meer. Het uiterlijk hoort bij deze telefoon en laat je servers zoals ze zijn. Gesloten meldingen haal je hier ook terug.
+- **Appvergrendeling:** vraagt om je schermvergrendeling als je de app opent, met vingerafdruk of gezicht als je wilt, en opnieuw na de tijd die je kiest.
+- **Tegel ‘Nu back-uppen’:** zet de tegel in de snelle instellingen.
+- **Back-up van instellingen:** bewaart je servers en de instellingen van de app in een bestand en haalt ze terug. Met een wachtwoord is het hele bestand versleuteld en kan het je inloggegevens bevatten. Voordat er iets wordt vervangen, laat de app zien wat er in het bestand zit.
+- **Info:** de versie, **Nieuw**, de componenten en een rapport om te kopiëren als er iets misgaat. Er staat geen adres, naam of frase in.
+
+De app spreekt de taal van je telefoon.
 
 ## Downloads en uploads {#files}
 
@@ -90,4 +139,4 @@ Chrome en Edge kunnen de webinterface van BombVault installeren als app in een e
 
 ## Privacy {#privacy}
 
-De app heeft geen accounts, geen advertenties en geen analytics, en hij draait niets op de achtergrond. Het [privacybeleid](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) vermeldt wat de app opslaat en wat hij waarheen stuurt.
+De app heeft geen accounts, geen advertenties en geen analytics. Op de achtergrond draait hij alleen om een back-up van de telefoon te maken, als je daarom hebt gevraagd. Het [privacybeleid](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) vermeldt wat de app opslaat en wat hij waarheen stuurt.

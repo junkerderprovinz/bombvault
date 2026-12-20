@@ -1,9 +1,8 @@
 # App Android
 
-L'app Android porta sul telefono tutti i server BombVault del tuo gruppo. Si apre su un elenco dei tuoi server, con in cima il registro attività di tutti, le stesse righe che mostra la panoramica, e apre la vista per telefono del server che tocchi. L'app non salva nulla da sola.
+L'app Android fa due cose, e puoi usarne una o entrambe. Fa il backup del telefono stesso, con le sue app e cartelle, e controlla i server BombVault del tuo gruppo. Alla prima apertura chiede cosa vuoi fare: **Fai il backup di questo telefono**, **Controlla un server** o tutte e due. L'altra la puoi aggiungere più avanti nelle impostazioni.
 
-![La schermata iniziale dell'app: in cima il registro attività di tutti i server, poi l'elenco dei server.](assets/screenshots/android/start-dark.png#only-dark)
-![La schermata iniziale dell'app: in cima il registro attività di tutti i server, poi l'elenco dei server.](assets/screenshots/android/start-light.png#only-light)
+In basso ci sono le schede **Panoramica**, **Backup**, **Ripristina**, **Cronologia** e **Server**. La panoramica mostra l'ultimo backup e il prossimo, come stanno i tuoi server e, in **Qui servi tu**, cosa resta da fare, per esempio una chiave di ripristino che non hai ancora annotato.
 
 ## Come ottenere l'app {#install}
 
@@ -12,30 +11,79 @@ L'app Android porta sul telefono tutti i server BombVault del tuo gruppo. Si apr
 - **Google Play:** [BombVault su Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). È firmata con la stessa chiave dell'APK, quindi l'una si installa sopra l'altra.
 - **F-Droid:** [BombVault su F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid compila l'app dal sorgente e la firma con la propria chiave, quindi una nuova release gli arriva dopo qualche giorno. Per passare dall'app F-Droid all'APK, disinstalla prima l'altra.
 
-Associa l'app a server con la versione 9.7.0 o successiva. Un server con una versione più vecchia può stare nello stesso gruppo, ma mostra il telefono come una semplice istanza, e l'app legge l'attività di quel server solo dopo un accesso.
+Associa l'app a server con la versione 9.7.0 o successiva. Un server con una versione più vecchia può stare nello stesso gruppo, ma mostra il telefono come una semplice istanza.
+
+## BombVault sul telefono {#phone}
+
+BombVault gira sul telefono stesso e per farlo non ha bisogno di un server. Serve un telefono con ARM a 64 bit. restic e rclone sono già nell'app, e ogni backup è cifrato.
+
+Finché BombVault è attivo vedi una notifica, che evita che Android lo chiuda. Dopo un riavvio del telefono riparte da solo. Android chiede una volta se l'app può inviare notifiche.
+
+### Posizione di archiviazione {#storage}
+
+La scegli in **Impostazioni, Posizione di archiviazione**:
+
+- **Su questo telefono:** una cartella nella memoria del telefono, su una scheda SD o su una chiavetta USB.
+- **In rete:** SMB, SFTP, WebDAV o un server BombVault associato.
+- **Nel cloud:** Google Drive, OneDrive, Dropbox e altri con accesso nel browser, servizi come MEGA e Proton Drive con i tuoi dati di accesso, e Nextcloud, ownCloud, OpenCloud, OxiCloud o Seafile sul tuo server. Un account che chiede un secondo codice all'accesso funziona solo dove si apre il browser.
+- **Archiviazione a oggetti:** Amazon S3 e i servizi che funzionano allo stesso modo.
+
+BombVault prova la connessione prima di salvare qualcosa, quindi un indirizzo o una password sbagliata si nota subito. Quando lo spazio scarseggia la panoramica te lo dice, e **Fai spazio** elenca i backup che puoi eliminare. I backup protetti e il più recente restano sempre.
+
+### App, cartelle e piani {#plans}
+
+In **Backup** scegli le app e le cartelle, e se includere le reti Wi-Fi salvate del telefono. Il piano principale salva tutto secondo il tuo orario, se vuoi solo con il Wi-Fi o solo in carica. Puoi aggiungere piani tuoi per app, cartelle o reti Wi-Fi, e uno che elimina i backup delle app che hai tolto da tempo. Il riquadro **Fai il backup ora** nelle impostazioni rapide avvia un backup senza aprire l'app.
+
+Con il root vengono salvate anche le autorizzazioni di ogni app. Tocca un'app nell'elenco se vuoi lasciare fuori le sue.
+
+### Accesso {#access}
+
+**Impostazioni, Accesso** mostra cosa può fare BombVault sul telefono:
+
+- **Tutti i file:** senza questo permesso BombVault non vede le tue cartelle. Android apre la pagina in cui lo concedi.
+- **Root:** Android non lascia che un'app legga i dati di un'altra, quindi senza root vengono salvate solo le app stesse. Con il root si aggiungono le loro impostazioni, gli account e i salvataggi dei giochi, e anche le reti Wi-Fi. Il tuo gestore root te lo chiede una volta, e nella stessa pagina puoi disattivarlo di nuovo.
+- **Shizuku:** installa le app ripristinate senza root e senza chiederti ogni volta. Lo avvii tu dopo ogni riavvio del telefono.
+- **Ottimizzazione della batteria:** disattivala per BombVault, altrimenti Android potrebbe fermare un backup di notte.
+
+### Chiave di ripristino {#key}
+
+La chiave è fatta di dodici parole. Scrivile su carta in **Impostazioni, Chiave di ripristino** e conserva il foglio in un posto sicuro. Senza di esse nessuno può aprire il backup quando il telefono non c'è più, nemmeno tu.
+
+### Ripristinare {#restore}
+
+In **Ripristina** scegli un backup e recuperi tutto, tutte le app, tutte le cartelle o singole voci. Decidi tu quali parti di un'app tornano e se vanno al posto originale o in una cartella a tua scelta. Senza root Android ti chiede conferma per ogni app che installa, a meno che Shizuku non sia attivo.
+
+Con il root puoi riprendere anche l'ID dispositivo delle app. In quel caso l'interfaccia di Android si riavvia una volta alla fine.
+
+### Passare a un telefono nuovo {#move}
+
+Installa l'app sul telefono nuovo e tocca **Trasferisci da un vecchio telefono**. Inserisci la scheda SD o la chiavetta USB, oppure collegati al posto in cui si trova il backup. Poi inserisci le dodici parole del vecchio telefono. BombVault mostra cosa ha trovato, e tu porti con te tutto o una selezione, insieme ai tuoi piani e alle impostazioni.
 
 ## Associazione con il codice QR {#pairing}
 
 1. Su un server qualsiasi del tuo gruppo apri **Impostazioni, Associazione** e scegli **Mostra frase**. Compaiono le dodici parole con un codice QR accanto.
-2. Nell'app tocca **Inquadra codice QR** e punta il telefono sul codice. Puoi anche incollare o digitare le parole.
-3. L'app elenca i server di quel gruppo prima di salvare qualsiasi cosa. **Aggiungi tutte** le aggiunge tutte.
-4. Il telefono aspetta poi nella scheda **In attesa di approvazione** in **Impostazioni, Associazione** sui server del gruppo. Premi **Approva** su uno di essi, e l'app mostra i server come **Connessa**. Le parole da sole non fanno entrare nessun nuovo dispositivo, vedi [Associare le istanze](offsite-recovery.md#pairing).
+2. Nell'app apri **Impostazioni, Server** e tocca **Collega il server**. Tocca **Inquadra codice QR** e punta il telefono sul codice, oppure incolla o digita le parole. La prima volta che apri lo scanner, Android chiede l'accesso alla fotocamera.
+3. Il telefono aspetta poi nella scheda **In attesa di approvazione** in **Impostazioni, Associazione** sui server del gruppo. Premi **Approva** su uno di essi. Le parole da sole non fanno entrare nessun nuovo dispositivo, vedi [Associare le istanze](offsite-recovery.md#pairing).
 
-Il telefono entra poi nel gruppo come un'altra istanza. Legge ciò che gira su ogni server attraverso il gruppo senza un accesso, a casa direttamente e fuori casa tramite il relay. Come funziona il gruppo in sé è descritto in [Associare le istanze](offsite-recovery.md#pairing).
+Il telefono entra nel gruppo come un'altra istanza e riceve tutti i suoi server. Legge ciò che gira su ogni server attraverso il gruppo senza un accesso, a casa direttamente e fuori casa tramite il relay. Come funziona il gruppo in sé è descritto in [Associare le istanze](offsite-recovery.md#pairing).
 
 L'app entra nel gruppo tramite il relay, anche a casa. Se le tue istanze usano **Nessun relay**, scegline uno in **Impostazioni, Associazione** prima di inquadrare il codice.
 
+**Scollega** accanto a un server lo toglie dal telefono. Quando togli l'ultimo, il telefono esce dal gruppo.
+
 ## Fuori casa {#away}
 
-L'app prova prima un server al suo indirizzo. Quando non risponde, come sulla rete mobile, apre invece l'interfaccia del server tramite il relay del gruppo. Un server del gruppo di cui l'app non conosce ancora l'indirizzo si apre allo stesso modo. Se né l'indirizzo né il relay rispondono, la schermata iniziale lo dice sulla scheda del server.
+L'app prova prima un server al suo indirizzo. Quando non risponde, come sulla rete mobile, apre invece l'interfaccia del server tramite il relay del gruppo. Un server del gruppo di cui l'app non conosce ancora l'indirizzo si apre allo stesso modo. Se né l'indirizzo né il relay rispondono, la scheda **Server** lo mostra come **Non raggiungibile**.
 
 Tramite il relay la pagina raggiunge ciò che un telefono associato raggiunge a casa, come descritto più sotto. L'accesso con la password e il salvataggio di file funzionano solo all'indirizzo del server. Le barre di avanzamento si aggiornano ogni due secondi invece che in continuo. I file dell'interfaccia restano sul telefono dopo la prima visita, così le visite successive si caricano più in fretta. Un server più vecchio della 10.0.0 si apre solo al suo indirizzo.
 
-L'app accetta una risposta solo se il server l'ha firmata con la chiave che l'app ha fissato quando ha incontrato quel server per la prima volta. Se in seguito il server risponde con un'altra chiave, la schermata iniziale mostra l'impronta della nuova chiave, e la pagina si apre solo dopo che ti sei fidato.
+L'app accetta una risposta solo se il server l'ha firmata con la chiave che l'app ha fissato quando ha incontrato quel server per la prima volta. Se in seguito il server risponde con un'altra chiave, l'app ti mostra l'impronta della nuova chiave, e la pagina si apre solo dopo che ti sei fidato.
 
 ## Cambiare server {#switch}
 
-Con un server aperto, in cima alla sua panoramica compare il nome del server, preceduto da una freccia indietro. La freccia porta alla panoramica dell'app, la schermata iniziale, che elenca ogni server noto all'app con il suo stato: **Collegato**, **Non collegato**, **Accesso necessario** o **Verifica certificato**. Un server del gruppo che non risponde è **Inattiva**, in grigio, con l'indicazione di quando il gruppo l'ha visto per l'ultima volta, e uno da cui l'app non ha ancora ricevuto nulla dice **Controllo in corso**. Ogni volta che si collega, l'app legge l'elenco del gruppo da una delle sue istanze, quindi viene elencata anche un'istanza mai incontrata sul relay, per esempio una spenta quando il telefono è entrato. Tocca un altro server per aprirlo, direttamente a casa e altrimenti tramite il relay.
+La scheda **Server** mostra un server alla volta, con i suoi job, le ultime esecuzioni e se è **Online** o **Non raggiungibile**. Da lì puoi avviare un job o annullarne uno in corso. Se hai più server, tocca il nome in alto per cambiare.
+
+Tocca **Apri l'interfaccia completa** e le pagine del server si aprono in una finestra, a casa direttamente e altrimenti tramite il relay. La freccia indietro accanto al nome del server la chiude.
 
 ## Accesso su un telefono associato {#sign-in}
 
@@ -53,11 +101,11 @@ Ogni telefono che il gruppo ha fatto entrare accede da solo, e non c'è nessun i
 
 ## Certificati {#certificates}
 
-Un certificato autofirmato viene considerato attendibile una volta, tramite la sua impronta SHA-256. Quando in seguito il server ne mostra uno diverso, l'app ti avvisa e lo apre solo dopo che ti fidi del nuovo certificato.
+Un certificato autofirmato viene considerato attendibile una volta, tramite la sua impronta SHA-256. L'app te lo chiede la prima volta che apri l'interfaccia completa del server. Quando in seguito il server ne mostra uno diverso, l'app ti avvisa e lo apre solo dopo che ti fidi del nuovo certificato.
 
 ## Il telefono nella pagina Istanze {#instances}
 
-Il telefono ha una scheda propria nella pagina Istanze di ogni server del gruppo, contrassegnata come app Android e col nome che hai dato al telefono. Non ha un riepilogo, perché non salva nulla. **Rimuovi** la toglie dalla pagina e termina subito la sua sessione, come fa anche disattivare **Interroga questa istanza** sotto **Monitoraggio** nei suoi dettagli. Il telefono conosce ancora le parole, quindi riappare quando si apre la sua app, ma disattivato, e non riceve una sessione finché qualcuno non lo riattiva. Per un telefono perso rimuovi la sua scheda su ogni server, oppure fai **Lascia il gruppo** a ogni istanza e associale di nuovo con parole nuove.
+Il telefono ha una scheda propria nella pagina Istanze di ogni server del gruppo, contrassegnata come app Android e col nome che il telefono ha nelle impostazioni di Android. Non ha un riepilogo, perché il telefono tiene per sé i propri backup. **Rimuovi** la toglie dalla pagina e termina subito la sua sessione, come fa anche disattivare **Interroga questa istanza** sotto **Monitoraggio** nei suoi dettagli. Il telefono conosce ancora le parole, quindi riappare quando si apre la sua app, ma disattivato, e non riceve una sessione finché qualcuno non lo riattiva. Per un telefono perso rimuovi la sua scheda su ogni server, oppure fai **Lascia il gruppo** a ogni istanza e associale di nuovo con parole nuove.
 
 Un telefono associato prima della 10.0.0 comincia a firmare le sue chiamate alla prima visita dopo l'aggiornamento, e ogni server tiene la prima chiave che riceve per il telefono. Se qualcun altro che conosce le parole del gruppo arriva prima mentre il telefono è offline, quel server respinge da quel momento il telefono, e l'app non riesce più ad aprirlo tramite il relay. Per rimediare, accedi a quel server in un browser, scegli **Dimentica chiave** sulla scheda del telefono nella pagina Istanze e poi **Conferma di dimenticare**, e riapri l'app. Il server prende la chiave del telefono alla chiamata successiva. Se il telefono viene respinto di nuovo, qualcun altro ha le parole: fai **Lascia il gruppo** a ogni istanza e associale di nuovo con parole nuove, come per un telefono perso.
 
@@ -67,14 +115,15 @@ I [nodi](nodes.md) si gestiscono nell'interfaccia web. La sessione di un telefon
 
 ## Impostazioni {#settings}
 
-L'ingranaggio accanto al più apre le impostazioni dell'app:
+L'ingranaggio apre le impostazioni dell'app. Oltre a posizione di archiviazione, orario, chiave di ripristino, accesso e server ci trovi:
 
-- la lingua e il nome che il telefono mostra nella pagina Istanze (vuoto significa il modello del telefono),
-- l'aspetto, che segue il primo server dell'elenco finché non ne imposti uno tuo, e le animazioni, che hanno un'impostazione a parte,
-- la scheda Versione, che nomina lo store da cui arrivano gli aggiornamenti (Google Play, F-Droid o GitHub Releases) e apre le note di questa versione sotto **Novità**, e la scheda Componenti,
-- un rapporto da copiare quando segnali un problema. Non contiene indirizzi, nomi né frasi,
-- la scheda Informazioni con l'informativa sulla privacy,
-- **Rimuovi tutti i server**, che toglie dall'app ogni server e lascia il gruppo. Ogni server che il telefono raggiunge ancora lo toglie dalla sua pagina Istanze.
+- **Aspetto:** chiaro o scuro, colori, angoli, etichette, animazioni e altro. L'aspetto vale solo per questo telefono e lascia i tuoi server come sono. Qui recuperi anche gli avvisi che hai chiuso.
+- **Blocco dell'app:** chiede il blocco schermo quando apri l'app, con impronta o volto se vuoi, e di nuovo dopo il tempo che scegli.
+- **Riquadro «Fai il backup ora»:** aggiunge il riquadro alle impostazioni rapide.
+- **Backup delle impostazioni:** salva i tuoi server e le impostazioni dell'app in un file e li recupera. Con una password tutto il file è cifrato e può contenere i tuoi dati di accesso. Prima di sostituire qualcosa, l'app mostra cosa contiene il file.
+- **Info:** la versione, **Novità**, i componenti e un rapporto da copiare quando qualcosa va storto. Non contiene indirizzi, nomi o frasi.
+
+L'app parla la lingua del tuo telefono.
 
 ## Download e upload {#files}
 
@@ -90,4 +139,4 @@ Chrome ed Edge possono installare l'interfaccia web di BombVault come app in una
 
 ## Privacy {#privacy}
 
-L'app non ha account, pubblicità né analytics, e non esegue nulla in background. La sua [informativa sulla privacy](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) elenca cosa memorizza e cosa invia e dove.
+L'app non ha account, pubblicità né analytics. Lavora in background solo per fare il backup del telefono, se lo hai chiesto tu. La sua [informativa sulla privacy](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) elenca cosa memorizza e cosa invia e dove.

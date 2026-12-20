@@ -1,9 +1,8 @@
 # Android-App
 
-Die Android-App bringt jeden BombVault-Server deiner Gruppe aufs Handy. Sie startet mit einer Liste deiner Server, darüber das Aktivitätsprotokoll von allen, dieselben Zeilen wie in der Übersicht, und öffnet die Handy-Ansicht des Servers, auf den du tippst. Die App sichert selbst nichts.
+Die Android-App kann zweierlei, und du kannst eins davon nutzen oder beides. Sie sichert das Handy selbst mit seinen Apps und Ordnern, und sie steuert die BombVault-Server deiner Gruppe. Beim ersten Öffnen fragt sie, ob du **Dieses Handy sichern**, **Einen Server fernsteuern** oder beides möchtest. Das andere kannst du später in den Einstellungen ergänzen.
 
-![Der Startbildschirm der App: oben das Aktivitätsprotokoll aller Server, darunter die Liste der Server.](assets/screenshots/android/start-dark.png#only-dark)
-![Der Startbildschirm der App: oben das Aktivitätsprotokoll aller Server, darunter die Liste der Server.](assets/screenshots/android/start-light.png#only-light)
+Unten findest du die Reiter **Übersicht**, **Sichern**, **Wiederherstellen**, **Verlauf** und **Server**. Die Übersicht zeigt die letzte und die nächste Sicherung, wie es deinen Servern geht und unter **Das braucht dich**, was noch offen ist, zum Beispiel ein Wiederherstellungsschlüssel, den du noch nicht aufgeschrieben hast.
 
 ## Die App besorgen {#install}
 
@@ -12,30 +11,79 @@ Die Android-App bringt jeden BombVault-Server deiner Gruppe aufs Handy. Sie star
 - **Google Play:** [BombVault auf Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). Die App ist mit demselben Schlüssel signiert wie die APK, also lässt sich die eine über die andere installieren.
 - **F-Droid:** [BombVault auf F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid baut die App aus dem Quellcode und signiert sie mit seinem eigenen Schlüssel, sodass eine neue Version ein paar Tage später dort ankommt. Um zwischen der F-Droid-App und der APK zu wechseln, deinstalliere zuerst die jeweils andere.
 
-Koppele die App mit Servern ab Version 9.7.0. Ein Server mit einer älteren Version kann in derselben Gruppe sein, zeigt das Handy aber als gewöhnliche Instanz, und die App liest die Aktivität dieses Servers erst nach einer Anmeldung.
+Koppele die App mit Servern ab Version 9.7.0. Ein Server mit einer älteren Version kann in derselben Gruppe sein, zeigt das Handy aber als gewöhnliche Instanz.
+
+## BombVault auf dem Handy {#phone}
+
+BombVault läuft auf dem Handy selbst und braucht dafür keinen Server. Nötig ist ein Handy mit 64-Bit-ARM. restic und rclone bringt die App mit, und jede Sicherung ist verschlüsselt.
+
+Solange BombVault läuft, siehst du eine Benachrichtigung. Sie sorgt dafür, dass Android es nicht beendet. Nach einem Neustart des Handys startet BombVault von selbst wieder. Android fragt einmal, ob die App Benachrichtigungen senden darf.
+
+### Speicherort {#storage}
+
+Du wählst ihn unter **Einstellungen, Speicherort**:
+
+- **Auf diesem Handy:** ein Ordner im Speicher des Handys, auf einer SD-Karte oder auf einem USB-Stick.
+- **Im Netzwerk:** SMB, SFTP, WebDAV oder ein gekoppelter BombVault-Server.
+- **In der Cloud:** Google Drive, OneDrive, Dropbox und andere mit einer Anmeldung im Browser, Dienste wie MEGA und Proton Drive mit deinen Zugangsdaten und Nextcloud, ownCloud, OpenCloud, OxiCloud oder Seafile auf deinem eigenen Server. Ein Konto, das bei der Anmeldung nach einem zweiten Code fragt, geht nur dort, wo sich der Browser öffnet.
+- **Objektspeicher:** Amazon S3 und Dienste, die genauso arbeiten.
+
+Bevor BombVault etwas speichert, probiert es die Verbindung aus. Eine falsche Adresse oder ein falsches Passwort fällt also sofort auf. Wird der Platz knapp, sagt dir das die Übersicht, und **Platz schaffen** listet die Sicherungen auf, die du löschen kannst. Geschützte Sicherungen und die neueste bleiben immer.
+
+### Apps, Ordner und Pläne {#plans}
+
+Unter **Sichern** wählst du die Apps und Ordner aus und ob die gespeicherten WLANs des Handys mitkommen. Der Hauptplan sichert alles nach deinem Zeitplan, auf Wunsch nur im WLAN oder nur beim Laden. Dazu kannst du eigene Pläne für Apps, Ordner oder WLANs anlegen und einen, der die Sicherungen von Apps löscht, die du schon lange entfernt hast. Die Kachel **Jetzt sichern** in den Schnelleinstellungen startet eine Sicherung, ohne dass du die App öffnest.
+
+Mit Root werden auch die Berechtigungen jeder App mitgesichert. Tippe eine App in der Liste an, wenn ihre Berechtigungen draußen bleiben sollen.
+
+### Zugriff {#access}
+
+**Einstellungen, Zugriff** zeigt, was BombVault auf dem Handy darf:
+
+- **Alle Dateien:** Ohne diese Erlaubnis sieht BombVault deine Ordner nicht. Android öffnet die Seite, auf der du sie gibst.
+- **Root:** Android lässt keine App die Daten einer anderen lesen, deshalb werden ohne Root nur die Apps selbst gesichert. Mit Root kommen ihre Einstellungen, Konten und Spielstände mit, und auch die WLANs. Dein Root-Manager fragt dich einmal, und auf derselben Seite schaltest du Root wieder aus.
+- **Shizuku:** installiert wiederhergestellte Apps ohne Root und ohne dich bei jeder einzeln zu fragen. Nach jedem Neustart des Handys startest du es selbst.
+- **Akku-Optimierung:** Schalte sie für BombVault aus, sonst beendet Android nachts womöglich eine Sicherung.
+
+### Wiederherstellungsschlüssel {#key}
+
+Der Schlüssel besteht aus zwölf Wörtern. Schreib sie unter **Einstellungen, Wiederherstellungsschlüssel** auf Papier und bewahre den Zettel gut auf. Ohne sie kann niemand die Sicherung öffnen, wenn das Handy weg ist, auch du nicht.
+
+### Wiederherstellen {#restore}
+
+Unter **Wiederherstellen** suchst du eine Sicherung aus und holst alles zurück, alle Apps, alle Ordner oder einzelne Einträge. Du entscheidest, welche Teile einer App zurückkommen und ob sie an den ursprünglichen Ort gehen oder in einen Ordner deiner Wahl. Ohne Root fragt Android bei jeder App nach, die es installiert, es sei denn, Shizuku läuft.
+
+Mit Root kannst du auch die Geräte-ID der Apps übernehmen. Die Oberfläche von Android startet dann am Ende einmal neu.
+
+### Umzug auf ein neues Handy {#move}
+
+Installiere die App auf dem neuen Handy und tippe auf **Von einem alten Handy übernehmen**. Steck die SD-Karte oder den USB-Stick ein, oder verbinde dich mit dem Ort, an dem die Sicherung liegt. Gib dann die zwölf Wörter des alten Handys ein. BombVault zeigt, was es gefunden hat, und du holst alles oder eine Auswahl herüber, zusammen mit deinen Plänen und Einstellungen.
 
 ## Koppeln per QR-Code {#pairing}
 
 1. Öffne auf einem beliebigen Server deiner Gruppe **Einstellungen, Kopplung** und wähle **Phrase zeigen**. Die zwölf Wörter erscheinen mit einem QR-Code daneben.
-2. Tippe in der App auf **QR-Code scannen** und richte das Handy auf den Code. Du kannst die Wörter auch einfügen oder eintippen.
-3. Die App listet die Server dieser Gruppe auf, bevor sie etwas speichert. **Alle übernehmen** fügt jeden davon hinzu.
-4. Das Handy wartet dann in der Karte **Wartet auf Freigabe** unter **Einstellungen, Kopplung** auf den Servern der Gruppe. Drück auf einem davon **Freigeben**, und die App zeigt die Server als **Verbunden**. Die Wörter allein lassen kein neues Gerät herein, siehe [Instanzen koppeln](offsite-recovery.md#pairing).
+2. Öffne in der App **Einstellungen, Server** und tippe auf **Server koppeln**. Mit **QR-Code scannen** liest das Handy den Code ein. Du kannst die Wörter auch einfügen oder eintippen. Beim ersten Öffnen des Scanners fragt Android nach der Kamera.
+3. Das Handy wartet dann in der Karte **Wartet auf Freigabe** unter **Einstellungen, Kopplung** auf den Servern der Gruppe. Drück auf einem davon **Freigeben**. Die Wörter allein lassen kein neues Gerät herein, siehe [Instanzen koppeln](offsite-recovery.md#pairing).
 
-Das Handy tritt der Gruppe dann wie eine weitere Instanz bei. Es liest über die Gruppe ohne Anmeldung, was auf jedem Server läuft, zu Hause direkt und unterwegs über das Relay. Wie die Gruppe selbst funktioniert, beschreibt [Instanzen koppeln](offsite-recovery.md#pairing).
+Das Handy tritt der Gruppe wie eine weitere Instanz bei und bekommt jeden Server darin. Es liest über die Gruppe ohne Anmeldung, was auf jedem Server läuft, zu Hause direkt und unterwegs über das Relay. Wie die Gruppe selbst funktioniert, beschreibt [Instanzen koppeln](offsite-recovery.md#pairing).
 
 Die App tritt der Gruppe über das Relay bei, auch zu Hause. Wenn deine Instanzen **Kein Relay** nutzen, wähle unter **Einstellungen, Kopplung** eines aus, bevor du den Code scannst.
 
+**Trennen** neben einem Server nimmt ihn vom Handy. Entkoppelst du den letzten, verlässt das Handy die Gruppe.
+
 ## Unterwegs {#away}
 
-Die App versucht es zuerst mit einem Server unter seiner eigenen Adresse. Antwortet die nicht, etwa im Mobilfunknetz, öffnet sie stattdessen die Oberfläche des Servers über das Relay der Gruppe. Ein Server der Gruppe, dessen Adresse die App noch nicht kennt, wird genauso geöffnet. Antworten weder die Adresse noch das Relay, sagt der Startbildschirm das auf der Karte des Servers.
+Die App versucht es zuerst mit einem Server unter seiner eigenen Adresse. Antwortet die nicht, etwa im Mobilfunknetz, öffnet sie stattdessen die Oberfläche des Servers über das Relay der Gruppe. Ein Server der Gruppe, dessen Adresse die App noch nicht kennt, wird genauso geöffnet. Antworten weder die Adresse noch das Relay, steht der Server im Reiter **Server** als **Nicht erreichbar**.
 
 Über das Relay erreicht die Seite, was ein gekoppeltes Handy zu Hause erreicht, siehe unten. Das Anmelden mit dem Passwort und das Speichern von Dateien funktionieren nur unter der eigenen Adresse des Servers. Fortschrittsbalken aktualisieren sich alle zwei Sekunden statt fortlaufend. Die Dateien der Oberfläche bleiben nach dem ersten Besuch auf dem Handy, spätere Besuche laden also schneller. Ein Server älter als 10.0.0 öffnet sich nur unter seiner eigenen Adresse.
 
-Die App nimmt eine Antwort nur an, wenn der Server sie mit dem Schlüssel signiert hat, den die App beim ersten Kennenlernen dieses Servers festgehalten hat. Antwortet der Server später mit einem anderen Schlüssel, zeigt der Startbildschirm den Fingerabdruck des neuen Schlüssels, und die Seite öffnet sich erst, nachdem du ihm vertraust.
+Die App nimmt eine Antwort nur an, wenn der Server sie mit dem Schlüssel signiert hat, den die App beim ersten Kennenlernen dieses Servers festgehalten hat. Antwortet der Server später mit einem anderen Schlüssel, zeigt dir die App den Fingerabdruck des neuen Schlüssels, und die Seite öffnet sich erst, nachdem du ihm vertraust.
 
 ## Server wechseln {#switch}
 
-Bei einem geöffneten Server zeigt der Kopf seiner Übersicht den Namen des Servers, mit einem Zurück-Pfeil davor. Der Pfeil führt zur Übersicht der App, dem Startbildschirm, der jeden Server auflistet, den die App kennt, mit seinem Zustand: **Verbunden**, **Nicht verbunden**, **Anmeldung nötig** oder **Zertifikat prüfen**. Ein Server der Gruppe, der nicht antwortet, ist **Inaktiv**, in Grau, mit dem Zeitpunkt, zu dem die Gruppe ihn zuletzt gesehen hat, und einer, von dem die App noch nichts gehört hat, sagt **Wird geprüft**. Bei jeder Verbindung liest die App die Liste der Gruppe von einer ihrer Instanzen, sodass auch eine Instanz aufgelistet wird, der sie auf dem Relay nie begegnet ist, etwa eine, die beim Beitritt des Handys ausgeschaltet war. Tippe dort auf einen anderen, um ihn zu öffnen, zu Hause direkt und sonst über das Relay.
+Der Reiter **Server** zeigt immer einen Server, mit seinen Jobs, den letzten Läufen und ob er **Online** oder **Nicht erreichbar** ist. Du kannst dort einen Job starten oder einen laufenden abbrechen. Hast du mehrere Server, tippe oben auf den Namen, um zu wechseln.
+
+Tippe auf **Ganze Oberfläche öffnen**, und die Seiten des Servers erscheinen in einem eigenen Fenster, zu Hause direkt und sonst über das Relay. Der Zurück-Pfeil neben dem Namen des Servers schließt es.
 
 ## Auf einem gekoppelten Handy angemeldet {#sign-in}
 
@@ -53,11 +101,11 @@ Jedes Handy, das die Gruppe hereingelassen hat, meldet sich von selbst an, und d
 
 ## Zertifikate {#certificates}
 
-Ein selbstsigniertes Zertifikat wird einmal über seinen SHA-256-Fingerabdruck als vertrauenswürdig eingestuft. Zeigt der Server später ein anderes, warnt dich die App und öffnet ihn erst, nachdem du dem neuen Zertifikat vertraust.
+Ein selbstsigniertes Zertifikat wird einmal über seinen SHA-256-Fingerabdruck als vertrauenswürdig eingestuft. Die App fragt danach, wenn du die ganze Oberfläche des Servers zum ersten Mal öffnest. Zeigt der Server später ein anderes, warnt dich die App und öffnet ihn erst, nachdem du dem neuen Zertifikat vertraust.
 
 ## Das Handy auf der Seite Instanzen {#instances}
 
-Das Handy bekommt auf der Seite Instanzen jedes Servers der Gruppe eine eigene Karte, als Android-App gekennzeichnet und nach dem Namen benannt, den du dem Handy gegeben hast. Sie hat keine Bewertungskarte, weil es nichts sichert. **Entfernen** nimmt es von der Seite und beendet sofort seine Sitzung, genauso wie das Ausschalten von **Diese Instanz abfragen** unter **Überwachung** in seinen Details. Das Handy kennt die Wörter weiter, taucht also wieder auf, wenn seine App sich öffnet, aber ausgeschaltet, und es bekommt keine Sitzung, bis jemand es einschaltet. Bei einem verlorenen Handy entferne seine Karte auf jedem Server, oder lass jede Instanz **Gruppe verlassen** und koppele sie mit neuen Wörtern neu.
+Das Handy bekommt auf der Seite Instanzen jedes Servers der Gruppe eine eigene Karte, als Android-App gekennzeichnet und mit dem Namen, den das Handy in den Einstellungen von Android hat. Sie hat keine Bewertungskarte, weil das Handy seine eigenen Sicherungen für sich behält. **Entfernen** nimmt es von der Seite und beendet sofort seine Sitzung, genauso wie das Ausschalten von **Diese Instanz abfragen** unter **Überwachung** in seinen Details. Das Handy kennt die Wörter weiter, taucht also wieder auf, wenn seine App sich öffnet, aber ausgeschaltet, und es bekommt keine Sitzung, bis jemand es einschaltet. Bei einem verlorenen Handy entferne seine Karte auf jedem Server, oder lass jede Instanz **Gruppe verlassen** und koppele sie mit neuen Wörtern neu.
 
 Ein Handy, das vor 10.0.0 gekoppelt wurde, beginnt bei seinem ersten Besuch nach dem Update, seine Aufrufe zu signieren, und jeder Server behält den ersten Schlüssel, den er für das Handy bekommt. Kommt jemand anderes, der die Wörter der Gruppe kennt, zuerst dorthin, während das Handy offline ist, weist dieser Server das Handy von da an ab, und die App kann ihn über das Relay nicht mehr öffnen. Zur Behebung melde dich an diesem Server in einem Browser an, wähle auf der Karte des Handys auf der Seite Instanzen **Schlüssel vergessen** und dann **Vergessen bestätigen**, und öffne die App wieder. Der Server nimmt bei seinem nächsten Aufruf den eigenen Schlüssel des Handys. Wird das Handy wieder abgewiesen, hat jemand anderes die Wörter: Lass jede Instanz **Gruppe verlassen** und koppele sie mit neuen Wörtern neu, wie bei einem verlorenen Handy.
 
@@ -67,14 +115,15 @@ Ein Handy, das vor 10.0.0 gekoppelt wurde, beginnt bei seinem ersten Besuch nach
 
 ## Einstellungen {#settings}
 
-Das Zahnrad neben dem Plus öffnet die Einstellungen der App:
+Das Zahnrad öffnet die Einstellungen der App. Neben Speicherort, Zeitplan, Wiederherstellungsschlüssel, Zugriff und Server findest du dort:
 
-- die Sprache und den Namen, den das Handy auf der Seite Instanzen zeigt (leer heißt: das Modell des Handys),
-- das Aussehen, das dem ersten Server der Liste folgt, bis du ein eigenes festlegst, und Animationen, die eine eigene Einstellung haben,
-- die Karte Version, die den Store nennt, über den die Updates kommen (Google Play, F-Droid oder GitHub Releases), und unter **Neuigkeiten** die Hinweise dieser Version öffnet, und die Karte Komponenten,
-- einen Bericht zum Kopieren, wenn du ein Problem meldest. Er enthält keine Adresse, keinen Namen und keine Phrase,
-- die Karte Über mit der Datenschutzerklärung,
-- **Alle Server entfernen**, was jeden Server aus der App entfernt und die Gruppe verlässt. Jeder Server, den das Handy noch erreicht, nimmt es von seiner Seite Instanzen.
+- **Aussehen:** hell oder dunkel, Farben, Ecken, Beschriftungen, Animationen und mehr. Das Aussehen gilt nur für dieses Handy, deine Server bleiben, wie sie sind. Geschlossene Hinweise holst du hier auch zurück.
+- **App-Sperre:** fragt beim Öffnen der App nach der Bildschirmsperre, auf Wunsch per Fingerabdruck oder Gesicht, und nach der Zeit, die du wählst, noch einmal.
+- **Kachel „Jetzt sichern“:** legt die Kachel in die Schnelleinstellungen.
+- **Einstellungssicherung:** speichert deine Server und die Einstellungen der App in einer Datei und holt sie zurück. Mit einem Passwort ist die ganze Datei verschlüsselt und kann deine Zugangsdaten enthalten. Bevor etwas ersetzt wird, zeigt die App, was in der Datei steckt.
+- **Info:** die Version, **Neuigkeiten**, die Komponenten und ein Bericht zum Kopieren, falls etwas schiefgeht. Er enthält keine Adresse, keinen Namen und keine Phrase.
+
+Die App spricht die Sprache deines Handys.
 
 ## Downloads und Uploads {#files}
 
@@ -90,4 +139,4 @@ Chrome und Edge können die Weboberfläche von BombVault als App in einem eigene
 
 ## Datenschutz {#privacy}
 
-Die App hat keine Konten, keine Werbung und keine Analyse, und sie führt nichts im Hintergrund aus. Ihre [Datenschutzerklärung](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) listet auf, was sie speichert und was sie wohin sendet.
+Die App hat keine Konten, keine Werbung und keine Analyse. Im Hintergrund läuft sie nur, um das Handy zu sichern, wenn du das möchtest. Ihre [Datenschutzerklärung](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) listet auf, was sie speichert und was sie wohin sendet.

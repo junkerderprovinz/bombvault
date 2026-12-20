@@ -1,9 +1,8 @@
 # Android-alkalmazás
 
-Az Android-alkalmazás a csoportod összes BombVault-szerverét a telefonodra hozza. A szervereid listájával indul, felette mindegyikük tevékenységnaplójával, ugyanazokkal a sorokkal, amelyeket az Irányítópult mutat, és annak a szervernek a telefonos nézetét nyitja meg, amelyikre koppintasz. Maga az alkalmazás semmit sem ment.
+Az Android-alkalmazás két dolgot tud, és használhatod az egyiket vagy mindkettőt. Menti magát a telefont az alkalmazásaival és a mappáival, és irányítja a csoportod BombVault-szervereit. Az első megnyitáskor megkérdezi, mit szeretnél: **Ennek a telefonnak a mentése**, **Szerver távvezérlése** vagy mindkettő. A másikat később is hozzáadhatod a beállításokban.
 
-![Az alkalmazás kezdőképernyője: felül az összes szerver tevékenységnaplója, alatta a szerverek listája.](assets/screenshots/android/start-dark.png#only-dark)
-![Az alkalmazás kezdőképernyője: felül az összes szerver tevékenységnaplója, alatta a szerverek listája.](assets/screenshots/android/start-light.png#only-light)
+Alul a következő lapok vannak: **Áttekintés**, **Mentés**, **Visszaállítás**, **Előzmények** és **Szerver**. Az áttekintés megmutatja a legutóbbi és a következő mentést, hogy vannak a szervereid, és a **Itt rád van szükség** részben azt, ami még hátravan, például egy helyreállítási kulcsot, amelyet még nem írtál le.
 
 ## Az alkalmazás beszerzése {#install}
 
@@ -12,30 +11,79 @@ Az Android-alkalmazás a csoportod összes BombVault-szerverét a telefonodra ho
 - **Google Play:** [A BombVault a Google Playen](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). Ugyanazzal a kulccsal van aláírva, mint az APK, így bármelyik telepíthető a másikra.
 - **F-Droid:** [A BombVault az F-Droidon](https://f-droid.org/packages/bombvault.halleluja.design/). Az F-Droid maga fordítja le az alkalmazást a forráskódból, és a saját kulcsával írja alá, ezért egy új kiadás néhány nappal később ér oda. Ha váltanál az F-Droidos alkalmazás és az APK között, előbb távolítsd el a másikat.
 
-Az alkalmazást 9.7.0-s vagy újabb verziójú szerverekkel párosítsd. Egy régebbi verziójú szerver lehet ugyanabban a csoportban, de a telefont sima példányként mutatja, és az alkalmazás csak bejelentkezés után olvassa annak a szervernek a tevékenységét.
+Az alkalmazást 9.7.0-s vagy újabb verziójú szerverekkel párosítsd. Egy régebbi verziójú szerver lehet ugyanabban a csoportban, de a telefont sima példányként mutatja.
+
+## BombVault a telefonon {#phone}
+
+A BombVault magán a telefonon fut, és ehhez nincs szüksége szerverre. 64 bites ARM-telefon kell hozzá. A restic és az rclone az alkalmazás része, és minden mentés titkosított.
+
+Amíg a BombVault fut, egy értesítést látsz, amely gondoskodik róla, hogy az Android ne zárja be. A telefon újraindítása után magától újra elindul. Az Android egyszer megkérdezi, küldhet-e értesítéseket az alkalmazás.
+
+### Tárhely {#storage}
+
+A **Beállítások, Tárhely** oldalon választod ki:
+
+- **Ezen a telefonon:** mappa a telefon tárhelyén, egy SD-kártyán vagy egy pendrive-on.
+- **A hálózaton:** SMB, SFTP, WebDAV vagy egy párosított BombVault-szerver.
+- **A felhőben:** Google Drive, OneDrive, Dropbox és mások böngészős bejelentkezéssel, olyan szolgáltatások, mint a MEGA és a Proton Drive a belépési adataiddal, valamint Nextcloud, ownCloud, OpenCloud, OxiCloud vagy Seafile a saját szervereden. Az a fiók, amely bejelentkezéskor második kódot is kér, csak ott működik, ahol a böngésző megnyílik.
+- **Objektumtár:** Amazon S3 és a hozzá hasonlóan működő szolgáltatások.
+
+A BombVault kipróbálja a kapcsolatot, mielőtt bármit elmentene, így a hibás cím vagy jelszó azonnal kiderül. Ha fogy a hely, az áttekintés szól, a **Hely felszabadítása** pedig felsorolja a törölhető mentéseket. A védett mentések és a legfrissebb mindig megmaradnak.
+
+### Alkalmazások, mappák és tervek {#plans}
+
+A **Mentés** lapon választod ki az alkalmazásokat és a mappákat, és azt is, hogy a telefon mentett wifi-hálózatai bekerüljenek-e. A fő terv mindent az ütemezésed szerint ment, ha szeretnéd, csak wifin vagy csak töltés közben. Saját terveket is hozzáadhatsz alkalmazásokhoz, mappákhoz vagy wifi-hálózatokhoz, és olyat is, amely törli a rég eltávolított alkalmazások mentéseit. A gyorsbeállításokban lévő **Mentés most** csempe az alkalmazás megnyitása nélkül indít mentést.
+
+Roottal az egyes alkalmazások engedélyei is bekerülnek a mentésbe. Koppints egy alkalmazásra a listában, ha az övéit ki szeretnéd hagyni.
+
+### Hozzáférés {#access}
+
+A **Beállítások, Hozzáférés** oldal megmutatja, mit tehet a BombVault a telefonon:
+
+- **Minden fájl:** enélkül a BombVault nem látja a mappáidat. Az Android megnyitja azt az oldalt, ahol megadhatod.
+- **Root:** az Android egyetlen alkalmazásnak sem engedi, hogy egy másik adatait olvassa, ezért root nélkül csak maguk az alkalmazások kerülnek mentésre. Roottal a beállításaik, fiókjaik és játékállásaik is velük mennek, és a wifi-hálózatok is. A rootkezelőd egyszer kérdez meg, és ugyanazon az oldalon a rootot ki is kapcsolhatod.
+- **Shizuku:** root nélkül telepíti a visszaállított alkalmazásokat, és nem kérdez rá mindegyikre. A telefon minden újraindítása után te indítod el.
+- **Akkumulátor-optimalizálás:** kapcsold ki a BombVaultnál, különben az Android éjszaka leállíthat egy mentést.
+
+### Helyreállítási kulcs {#key}
+
+A kulcs tizenkét szó. Írd fel őket papírra a **Beállítások, Helyreállítási kulcs** oldalon, és tedd a cetlit biztos helyre. Nélkülük senki sem tudja megnyitni a mentést, ha a telefon elveszett, még te sem.
+
+### Visszaállítás {#restore}
+
+A **Visszaállítás** lapon kiválasztasz egy mentést, és visszahozol mindent, az összes alkalmazást, az összes mappát vagy egyes elemeket. Te döntöd el, egy alkalmazás mely részei térjenek vissza, és hogy az eredeti helyükre vagy egy általad választott mappába kerüljenek. Root nélkül az Android minden telepített alkalmazásnál megkérdez, hacsak nem fut a Shizuku.
+
+Roottal az alkalmazások eszközazonosítóját is átveheted. Az Android felülete ilyenkor a végén egyszer újraindul.
+
+### Költözés új telefonra {#move}
+
+Telepítsd az alkalmazást az új telefonra, és koppints az **Áthozás régi telefonról** gombra. Tedd be az SD-kártyát vagy a pendrive-ot, vagy csatlakozz ahhoz a helyhez, ahol a mentés van. Ezután írd be a régi telefon tizenkét szavát. A BombVault megmutatja, mit talált, te pedig áthozol mindent vagy egy részét, a terveiddel és a beállításaiddal együtt.
 
 ## Párosítás QR-kóddal {#pairing}
 
 1. A csoportod bármelyik szerverén nyisd meg a **Beállítások, Párosítás** oldalt, és válaszd a **Jelmondat megjelenítése** lehetőséget. Megjelenik a tizenkét szó, mellettük egy QR-kóddal.
-2. Az alkalmazásban koppints a **QR-kód beolvasása** gombra, és irányítsd a telefont a kódra. A szavakat be is illesztheted vagy begépelheted.
-3. Mielőtt bármit mentene, az alkalmazás felsorolja a csoport szervereit. A **Mind a(z) N hozzáadása** gomb mindegyiket felveszi.
-4. A telefon ezután a csoport szerverein a **Beállítások, Párosítás** alatti **Jóváhagyásra vár** kártyán várakozik. Nyomd meg valamelyiken a **Jóváhagyás** gombot, és az alkalmazás **Csatlakozva** állapotban mutatja a szervereket. A szavak önmagukban egyetlen új eszközt sem engednek be, lásd [Példányok párosítása](offsite-recovery.md#pairing).
+2. Az alkalmazásban nyisd meg a **Beállítások, Szerver** oldalt, és koppints a **Szerver párosítása** gombra. Koppints a **QR-kód beolvasása** gombra, és irányítsd a telefont a kódra, vagy illeszd be, illetve gépeld be a szavakat. A beolvasó első megnyitásakor az Android engedélyt kér a kamerához.
+3. A telefon ezután a csoport szerverein a **Beállítások, Párosítás** alatti **Jóváhagyásra vár** kártyán várakozik. Nyomd meg valamelyiken a **Jóváhagyás** gombot. A szavak önmagukban egyetlen új eszközt sem engednek be, lásd [Példányok párosítása](offsite-recovery.md#pairing).
 
-Ezután a telefon egy újabb példányként csatlakozik a csoporthoz. Azt, hogy mi fut az egyes szervereken, bejelentkezés nélkül, a csoporton keresztül olvassa: otthon közvetlenül, otthonon kívül a relén át. Magának a csoportnak a működését a [Példányok párosítása](offsite-recovery.md#pairing) írja le.
+A telefon újabb példányként csatlakozik a csoporthoz, és megkapja annak minden szerverét. Azt, hogy mi fut az egyes szervereken, bejelentkezés nélkül, a csoporton keresztül olvassa: otthon közvetlenül, otthonon kívül a relén át. Magának a csoportnak a működését a [Példányok párosítása](offsite-recovery.md#pairing) írja le.
 
 Az alkalmazás a relén keresztül csatlakozik a csoporthoz, otthon is. Ha a példányod **Nincs relay** beállításon van, a kód beolvasása előtt válassz egyet a **Beállítások, Párosítás** oldalon.
 
+A szerver mellett lévő **Leválasztás** leveszi azt a telefonról. Amikor az utolsót is leveszed, a telefon kilép a csoportból.
+
 ## Otthonról távol {#away}
 
-Az alkalmazás először a szerver saját címén próbálkozik. Ha az nem válaszol, például mobilhálózaton, a szerver felületét a csoport relayén keresztül nyitja meg. A csoport olyan szervere, amelynek címét az alkalmazás még nem ismeri, ugyanígy nyílik meg. Ha sem a cím, sem a relay nem válaszol, a kezdőképernyő ezt a szerver kártyáján jelzi.
+Az alkalmazás először a szerver saját címén próbálkozik. Ha az nem válaszol, például mobilhálózaton, a szerver felületét a csoport relayén keresztül nyitja meg. A csoport olyan szervere, amelynek címét az alkalmazás még nem ismeri, ugyanígy nyílik meg. Ha sem a cím, sem a relay nem válaszol, a **Szerver** lapon ez látszik: **Nem elérhető**.
 
 A relayen át az oldal azt éri el, amit egy párosított telefon otthon, ahogy lent le van írva. A jelszavas bejelentkezés és a fájlmentés csak a szerver saját címén működik. A folyamatjelzők kétmásodpercenként frissülnek folyamatos helyett. A felület fájljai az első látogatás után a telefonon maradnak, így a későbbi látogatások gyorsabban töltenek be. A 10.0.0-nál régebbi szerver csak a saját címén nyílik meg.
 
-Az alkalmazás csak akkor fogad el választ, ha a szerver azt azzal a kulccsal írta alá, amelyet az alkalmazás a szerverrel való első találkozáskor rögzített. Ha a szerver később más kulccsal válaszol, a kezdőképernyő az új kulcs ujjlenyomatát mutatja, és az oldal csak azután nyílik meg, hogy megbízhatónak jelölted.
+Az alkalmazás csak akkor fogad el választ, ha a szerver azt azzal a kulccsal írta alá, amelyet az alkalmazás a szerverrel való első találkozáskor rögzített. Ha a szerver később más kulccsal válaszol, az alkalmazás megmutatja az új kulcs ujjlenyomatát, és az oldal csak azután nyílik meg, hogy megbízhatónak jelölted.
 
 ## Szerverváltás {#switch}
 
-Ha egy szerver meg van nyitva, az áttekintése tetején a szerver neve áll, előtte egy vissza nyíllal. A nyíl az alkalmazás áttekintéséhez, a kezdőképernyőre visz, amely felsorolja az összes szervert, amelyet az alkalmazás ismer, az állapotukkal: **Csatlakozva**, **Nincs csatlakozva**, **Bejelentkezés szükséges** vagy **Tanúsítvány ellenőrzése**. A csoport olyan szervere, amely nem válaszol, **Inaktív**, szürkén, azzal együtt, hogy a csoport mikor látta utoljára, az pedig, amelyről az alkalmazás még nem hallott, **Ellenőrzés** állapotot mutat. Az alkalmazás minden csatlakozáskor beolvassa a csoport listáját az egyik példányától, így olyan példány is szerepel a listán, amellyel a relayen át soha nem találkozott, például egy olyan, amely ki volt kapcsolva, amikor a telefon csatlakozott a csoporthoz. Ott koppints egy másikra a megnyitásához, otthon közvetlenül, egyébként a relayen át.
+A **Szerver** lap egyszerre egy szervert mutat a feladataival, az utolsó futásaival és az állapotával, amely **Online** vagy **Nem elérhető**. Itt elindíthatsz egy feladatot, vagy megszakíthatsz egy futót. Ha több szervered van, felül a névre koppintva váltasz.
+
+Koppints a **Teljes felület megnyitása** gombra, és a szerver saját oldalai egy ablakban nyílnak meg, otthon közvetlenül, máskor a relayen át. A szerver neve melletti vissza nyíl bezárja.
 
 ## Bejelentkezve a párosított telefonon {#sign-in}
 
@@ -53,11 +101,11 @@ Minden telefon, amelyet a csoport beengedett, magától bejelentkezik, és ehhez
 
 ## Tanúsítványok {#certificates}
 
-Egy önaláírt tanúsítványt egyszer, az SHA-256 ujjlenyomata alapján fogadsz el megbízhatóként. Ha a szerver később másikat mutat, az alkalmazás figyelmeztet, és csak azután nyitja meg, hogy az új tanúsítványt is megbízhatónak jelölted.
+Egy önaláírt tanúsítványt egyszer, az SHA-256 ujjlenyomata alapján fogadsz el megbízhatóként. Az alkalmazás akkor kérdez rá, amikor először nyitod meg a szerver teljes felületét. Ha a szerver később másikat mutat, az alkalmazás figyelmeztet, és csak azután nyitja meg, hogy az új tanúsítványt is megbízhatónak jelölted.
 
 ## A telefon a Példányok oldalon {#instances}
 
-A telefon saját kártyát kap a csoport minden szerverének Példányok oldalán, Android-alkalmazásként megjelölve, és azon a néven, amelyet a telefonnak adtál. Nincs eredménytáblája, mert semmit sem ment. Az **Eltávolítás** leveszi az oldalról, és azonnal lezárja a munkamenetét, ahogy az is, ha a részleteiben a **Felügyelet** alatt kikapcsolod az **Ennek a példánynak a lekérdezése** kapcsolót. A telefon továbbra is ismeri a szavakat, így újra megjelenik, amikor megnyílik az alkalmazása, de kikapcsolva, és addig nem kap munkamenetet, amíg valaki be nem kapcsolja. Elveszett telefonnál távolítsd el a kártyáját minden szerveren, vagy válaszd minden példánynál a **Csoport elhagyása** lehetőséget, és párosítsd őket újra új szavakkal.
+A telefon saját kártyát kap a csoport minden szerverének Példányok oldalán, Android-alkalmazásként megjelölve, és azon a néven, amelyet a telefon az Android beállításaiban visel. Nincs eredménytáblája, mert a telefon megtartja magának a saját mentéseit. Az **Eltávolítás** leveszi az oldalról, és azonnal lezárja a munkamenetét, ahogy az is, ha a részleteiben a **Felügyelet** alatt kikapcsolod az **Ennek a példánynak a lekérdezése** kapcsolót. A telefon továbbra is ismeri a szavakat, így újra megjelenik, amikor megnyílik az alkalmazása, de kikapcsolva, és addig nem kap munkamenetet, amíg valaki be nem kapcsolja. Elveszett telefonnál távolítsd el a kártyáját minden szerveren, vagy válaszd minden példánynál a **Csoport elhagyása** lehetőséget, és párosítsd őket újra új szavakkal.
 
 A 10.0.0 előtt párosított telefon a frissítés utáni első látogatásakor kezdi aláírni a hívásait, és minden szerver megtartja az első kulcsot, amelyet a telefonhoz kap. Ha a telefon offline állapota alatt valaki más, aki ismeri a csoport szavait, előbb ér oda, az a szerver attól kezdve elutasítja a telefont, és az alkalmazás már nem tudja megnyitni a relayen keresztül. A javításhoz jelentkezz be arra a szerverre böngészőből, válaszd a **Kulcs elfelejtése** gombot a telefon kártyáján a Példányok oldalon, majd az **Elfelejtés megerősítése** gombot, és nyisd meg újra az alkalmazást. A szerver a következő híváskor a telefon saját kulcsát veszi át. Ha a telefont újra elutasítják, valaki másnak megvannak a szavak: válaszd minden példánynál a **Csoport elhagyása** lehetőséget, és párosítsd őket újra új szavakkal, mint elveszett telefon esetén.
 
@@ -67,14 +115,15 @@ A [csomópontokat](nodes.md) a webes felületen kezeled. Egy párosított telefo
 
 ## Beállítások {#settings}
 
-A plusz melletti fogaskerék nyitja meg az alkalmazás beállításait:
+A fogaskerék megnyitja az alkalmazás beállításait. A tárhely, az ütemezés, a helyreállítási kulcs, a hozzáférés és a szerver mellett ezeket találod ott:
 
-- a nyelv, és az a név, amellyel a telefon a Példányok oldalon megjelenik (üresen hagyva a telefon típusa),
-- a megjelenés, amely a lista első szerverét követi, amíg sajátot nem állítasz be, valamint az animációk, amelyeknek külön beállításuk van,
-- a Verzió kártya, amely megnevezi a boltot, ahonnan a frissítések érkeznek (Google Play, F-Droid vagy GitHub Releases), és az **Újdonságok** alatt megnyitja ennek a verziónak a jegyzeteit, valamint az Összetevők kártya,
-- egy másolható jelentés, ha hibát jelentesz. Nincs benne cím, név vagy jelmondat,
-- a Névjegy kártya az adatvédelmi irányelvekkel,
-- a **Minden szerver eltávolítása**, amely minden szervert eltávolít az alkalmazásból, és kilép a csoportból. Minden szerver, amelyet a telefon még elér, leveszi a telefont a Példányok oldaláról.
+- **Megjelenés:** világos vagy sötét, színek, sarkok, címkék, animációk és még több. A megjelenés csak erre a telefonra vonatkozik, a szervereid maradnak, ahogy vannak. A bezárt értesítéseket is itt hozhatod vissza.
+- **Appzár:** az alkalmazás megnyitásakor a képernyőzárat kéri, ha szeretnéd, ujjlenyomattal vagy arccal, és a választott idő után újra.
+- **„Mentés most” csempe:** felveszi a csempét a gyorsbeállításokba.
+- **Beállítások biztonsági mentése:** fájlba menti a szervereidet és az alkalmazás beállításait, és vissza is hozza őket. Jelszóval az egész fájl titkosított, és a belépési adataidat is tartalmazhatja. Mielőtt bármit lecserélne, az alkalmazás megmutatja, mi van a fájlban.
+- **Infó:** a verzió, **Újdonságok**, az összetevők és egy kimásolható jelentés, ha valami elromlik. Nincs benne cím, név vagy kifejezés.
+
+Az alkalmazás a telefonod nyelvén beszél.
 
 ## Letöltések és feltöltések {#files}
 
@@ -90,4 +139,4 @@ A Chrome és az Edge a BombVault webes felületét saját ablakban futó alkalma
 
 ## Adatvédelem {#privacy}
 
-Az alkalmazásban nincsenek fiókok, hirdetések és analitika, és semmit sem futtat a háttérben. Az [adatvédelmi irányelvei](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) felsorolják, mit tárol, és mit hova küld.
+Az alkalmazásban nincsenek fiókok, hirdetések és analitika. A háttérben csak a telefon mentéséért fut, ha ezt kérted. Az [adatvédelmi irányelvei](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) felsorolják, mit tárol, és mit hova küld.
