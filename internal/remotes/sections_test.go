@@ -15,7 +15,7 @@ import (
 // parsing it checks.
 func markedSecret(t *testing.T) map[string]map[string]bool {
 	t.Helper()
-	raw, err := os.ReadFile("testdata/rclone-1.75.1-providers.json")
+	raw, err := os.ReadFile("testdata/rclone-1.76.1-providers.json")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">مفتاح API</string>
+    <string name="cloud_token">الرمز المميز</string>
+    <string name="cloud_code">رمز التحقق بخطوتين</string>
+    <string name="cloud_site">النطاق الفرعي</string>
+    <string name="cloud_drive">معرّف القرص</string>
+    <string name="cloud_workspace">معرّف مساحة العمل</string>
+    <string name="cloud_hint_copy">انسخه من حسابك في %1$s.</string>
+    <string name="cloud_hint_app_password">أنشئها في حسابك في %1$s. كلمة مرورك العادية لا تعمل هنا.</string>
+    <string name="cloud_hint_make">يمكنك إنشاؤها في إعدادات %1$s.</string>
+    <string name="cloud_hint_login_token">أنشئ رمز دخول شخصيًا في إعدادات الأمان في Jottacloud. كل رمز يعمل مرة واحدة.</string>
+    <string name="cloud_hint_filen">تحصل على هذا المفتاح من الكمبيوتر بأداة سطر الأوامر من Filen. الأمر هو filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">تحصل على هذا الرمز من دعم Ulož.to.</string>
+    <string name="cloud_hint_code">املأ هذا فقط إذا كان حسابك يستخدم التحقق بخطوتين.</string>
+    <string name="cloud_hint_workspace">اتركه فارغًا إذا كانت لديك مساحة عمل واحدة فقط.</string>
+    <string name="cloud_hint_site">الجزء من عنوانك قبل ‎.files.com.</string>
+    <string name="cloud_note_paid">تحتاج إلى اشتراك مدفوع في %1$s.</string>
+    <string name="cloud_note_icloud">بعد 30 يومًا يطلب iCloud منك تسجيل الدخول من جديد.</string>
+    <string name="cloud_no_photos">لا يقبل Google Photos إلا الصور ومقاطع الفيديو، لذلك لا يمكنه حفظ نسخك الاحتياطية.</string>
+    <string name="cloud_ask_code">أدخل رمز حسابك في %1$s.</string>
+    <string name="cloud_ask_icloud">أدخل الرمز الذي تعرضه Apple على أجهزتك الأخرى. اكتب sms لتصلك رسالة نصية به.</string>
+    <string name="cloud_ask_number">أي رقم يجب أن يصله الرمز؟</string>
+    <string name="cloud_ask_drive">أدخل رقم kDrive الخاص بك. افتح kDrive في المتصفح وستجده في العنوان بعد ‎/drive/.</string>
+</resources>

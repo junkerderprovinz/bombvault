@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Khóa API</string>
+    <string name="cloud_token">Mã truy cập</string>
+    <string name="cloud_code">Mã hai bước</string>
+    <string name="cloud_site">Tên miền phụ</string>
+    <string name="cloud_drive">ID ổ đĩa</string>
+    <string name="cloud_workspace">ID không gian làm việc</string>
+    <string name="cloud_hint_copy">Sao chép từ tài khoản %1$s của bạn.</string>
+    <string name="cloud_hint_app_password">Tạo trong tài khoản %1$s của bạn. Mật khẩu thường không dùng được ở đây.</string>
+    <string name="cloud_hint_make">Bạn có thể tạo trong phần cài đặt của %1$s.</string>
+    <string name="cloud_hint_login_token">Tạo mã đăng nhập cá nhân trong phần cài đặt bảo mật của Jottacloud. Mỗi mã chỉ dùng được một lần.</string>
+    <string name="cloud_hint_filen">Bạn lấy khóa này trên máy tính bằng công cụ dòng lệnh của Filen. Lệnh là filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Bộ phận hỗ trợ của Ulož.to cấp mã này cho bạn.</string>
+    <string name="cloud_hint_code">Chỉ điền nếu tài khoản của bạn dùng đăng nhập hai bước.</string>
+    <string name="cloud_hint_workspace">Để trống nếu bạn chỉ có một không gian làm việc.</string>
+    <string name="cloud_hint_site">Phần địa chỉ của bạn trước .files.com.</string>
+    <string name="cloud_note_paid">Bạn cần gói trả phí của %1$s.</string>
+    <string name="cloud_note_icloud">Sau 30 ngày iCloud sẽ yêu cầu bạn đăng nhập lại.</string>
+    <string name="cloud_no_photos">Google Photos chỉ nhận ảnh và video nên không thể chứa bản sao lưu của bạn.</string>
+    <string name="cloud_ask_code">Nhập mã cho tài khoản %1$s của bạn.</string>
+    <string name="cloud_ask_icloud">Nhập mã mà Apple hiện trên các thiết bị khác của bạn. Gõ sms để nhận mã qua tin nhắn.</string>
+    <string name="cloud_ask_number">Gửi mã đến số nào?</string>
+    <string name="cloud_ask_drive">Nhập số kDrive của bạn. Mở kDrive trong trình duyệt, số nằm trong địa chỉ sau /drive/.</string>
+</resources>

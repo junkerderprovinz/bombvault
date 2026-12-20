@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">คีย์ API</string>
+    <string name="cloud_token">โทเค็น</string>
+    <string name="cloud_code">รหัสสองขั้นตอน</string>
+    <string name="cloud_site">โดเมนย่อย</string>
+    <string name="cloud_drive">ID ไดรฟ์</string>
+    <string name="cloud_workspace">ID พื้นที่ทำงาน</string>
+    <string name="cloud_hint_copy">คัดลอกจากบัญชี %1$s ของคุณ</string>
+    <string name="cloud_hint_app_password">สร้างในบัญชี %1$s ของคุณ รหัสผ่านปกติใช้ที่นี่ไม่ได้</string>
+    <string name="cloud_hint_make">สร้างได้ในการตั้งค่าของ %1$s</string>
+    <string name="cloud_hint_login_token">สร้างโทเค็นเข้าสู่ระบบส่วนตัวในการตั้งค่าความปลอดภัยของ Jottacloud แต่ละโทเค็นใช้ได้ครั้งเดียว</string>
+    <string name="cloud_hint_filen">รับคีย์นี้บนคอมพิวเตอร์ด้วยเครื่องมือบรรทัดคำสั่งของ Filen คำสั่งคือ filen export-api-key</string>
+    <string name="cloud_hint_ulozto">ฝ่ายช่วยเหลือของ Ulož.to จะให้โทเค็นนี้กับคุณ</string>
+    <string name="cloud_hint_code">กรอกเฉพาะเมื่อบัญชีของคุณใช้การเข้าสู่ระบบสองขั้นตอน</string>
+    <string name="cloud_hint_workspace">เว้นว่างไว้ถ้าคุณมีพื้นที่ทำงานเดียว</string>
+    <string name="cloud_hint_site">ส่วนของที่อยู่ของคุณก่อน .files.com</string>
+    <string name="cloud_note_paid">ต้องมีแพ็กเกจแบบชำระเงินของ %1$s</string>
+    <string name="cloud_note_icloud">หลัง 30 วัน iCloud จะขอให้คุณเข้าสู่ระบบอีกครั้ง</string>
+    <string name="cloud_no_photos">Google Photos รับเฉพาะรูปภาพและวิดีโอ จึงเก็บข้อมูลสำรองของคุณไม่ได้</string>
+    <string name="cloud_ask_code">ใส่รหัสสำหรับบัญชี %1$s ของคุณ</string>
+    <string name="cloud_ask_icloud">ใส่รหัสที่ Apple แสดงบนอุปกรณ์อื่นของคุณ พิมพ์ sms เพื่อรับรหัสทางข้อความ</string>
+    <string name="cloud_ask_number">ให้ส่งรหัสไปที่หมายเลขใด</string>
+    <string name="cloud_ask_drive">ใส่หมายเลข kDrive ของคุณ เปิด kDrive ในเบราว์เซอร์แล้วดูในที่อยู่หลัง /drive/</string>
+</resources>

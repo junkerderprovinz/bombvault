@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Klucz API</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Kod dwuetapowy</string>
+    <string name="cloud_site">Subdomena</string>
+    <string name="cloud_drive">ID dysku</string>
+    <string name="cloud_workspace">ID obszaru roboczego</string>
+    <string name="cloud_hint_copy">Skopiuj to ze swojego konta %1$s.</string>
+    <string name="cloud_hint_app_password">Utwórz je na swoim koncie %1$s. Zwykłe hasło tu nie działa.</string>
+    <string name="cloud_hint_make">Możesz je utworzyć w ustawieniach %1$s.</string>
+    <string name="cloud_hint_login_token">Utwórz osobisty token logowania w ustawieniach bezpieczeństwa Jottacloud. Każdy token działa tylko raz.</string>
+    <string name="cloud_hint_filen">Ten klucz dostaniesz na komputerze w narzędziu wiersza poleceń Filen. Polecenie to filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Ten token dostaniesz od pomocy Ulož.to.</string>
+    <string name="cloud_hint_code">Wypełnij to tylko wtedy, gdy twoje konto używa logowania dwuetapowego.</string>
+    <string name="cloud_hint_workspace">Zostaw puste, jeśli masz tylko jeden obszar roboczy.</string>
+    <string name="cloud_hint_site">Część twojego adresu przed .files.com.</string>
+    <string name="cloud_note_paid">Potrzebujesz do tego płatnego planu %1$s.</string>
+    <string name="cloud_note_icloud">Po 30 dniach iCloud poprosi cię o ponowne zalogowanie.</string>
+    <string name="cloud_no_photos">Zdjęcia Google przyjmują tylko zdjęcia i filmy, więc kopie się tam nie zmieszczą.</string>
+    <string name="cloud_ask_code">Wpisz kod do swojego konta %1$s.</string>
+    <string name="cloud_ask_icloud">Wpisz kod, który Apple pokazuje na twoich innych urządzeniach. Wpisz sms, aby dostać go w wiadomości.</string>
+    <string name="cloud_ask_number">Na który numer ma przyjść kod?</string>
+    <string name="cloud_ask_drive">Wpisz numer swojego kDrive. Otwórz kDrive w przeglądarce, a znajdziesz go w adresie po /drive/.</string>
+</resources>

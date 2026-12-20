@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API कुंजी</string>
+    <string name="cloud_token">टोकन</string>
+    <string name="cloud_code">दो-चरणीय कोड</string>
+    <string name="cloud_site">सबडोमेन</string>
+    <string name="cloud_drive">ड्राइव ID</string>
+    <string name="cloud_workspace">वर्कस्पेस ID</string>
+    <string name="cloud_hint_copy">इसे अपने %1$s खाते से कॉपी करो।</string>
+    <string name="cloud_hint_app_password">इसे अपने %1$s खाते में बनाओ। तुम्हारा सामान्य पासवर्ड यहाँ काम नहीं करता।</string>
+    <string name="cloud_hint_make">इसे तुम %1$s की सेटिंग में बना सकते हो।</string>
+    <string name="cloud_hint_login_token">Jottacloud की सुरक्षा सेटिंग में एक निजी लॉगिन टोकन बनाओ। हर टोकन एक ही बार काम करता है।</string>
+    <string name="cloud_hint_filen">यह कुंजी कंप्यूटर पर Filen के कमांड लाइन टूल से मिलती है। कमांड है filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">यह टोकन Ulož.to की सहायता टीम देती है।</string>
+    <string name="cloud_hint_code">इसे तभी भरो जब तुम्हारे खाते में दो-चरणीय साइन-इन हो।</string>
+    <string name="cloud_hint_workspace">अगर तुम्हारा एक ही वर्कस्पेस है तो इसे खाली छोड़ो।</string>
+    <string name="cloud_hint_site">तुम्हारे पते का .files.com से पहले वाला हिस्सा।</string>
+    <string name="cloud_note_paid">इसके लिए %1$s का सशुल्क प्लान चाहिए।</string>
+    <string name="cloud_note_icloud">30 दिन बाद iCloud फिर से साइन इन करने को कहता है।</string>
+    <string name="cloud_no_photos">Google Photos सिर्फ़ फ़ोटो और वीडियो लेता है, इसलिए तुम्हारे बैकअप उसमें नहीं रखे जा सकते।</string>
+    <string name="cloud_ask_code">अपने %1$s खाते का कोड डालो।</string>
+    <string name="cloud_ask_icloud">वह कोड डालो जो Apple तुम्हारे दूसरे डिवाइस पर दिखाता है। उसे संदेश से पाने के लिए sms लिखो।</string>
+    <string name="cloud_ask_number">कोड किस नंबर पर आए?</string>
+    <string name="cloud_ask_drive">अपने kDrive का नंबर डालो। ब्राउज़र में kDrive खोलो, वह पते में /drive/ के बाद दिखेगा।</string>
+</resources>

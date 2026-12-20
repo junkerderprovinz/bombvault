@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API キー</string>
+    <string name="cloud_token">トークン</string>
+    <string name="cloud_code">2 段階認証コード</string>
+    <string name="cloud_site">サブドメイン</string>
+    <string name="cloud_drive">ドライブ ID</string>
+    <string name="cloud_workspace">ワークスペース ID</string>
+    <string name="cloud_hint_copy">%1$s のアカウントからコピーしてください。</string>
+    <string name="cloud_hint_app_password">%1$s のアカウントで作成してください。普段のパスワードはここでは使えません。</string>
+    <string name="cloud_hint_make">%1$s の設定で作成できます。</string>
+    <string name="cloud_hint_login_token">Jottacloud のセキュリティ設定で個人用ログイントークンを作成してください。トークンは 1 回だけ使えます。</string>
+    <string name="cloud_hint_filen">このキーはパソコンで Filen のコマンドラインツールから取得します。コマンドは filen export-api-key です。</string>
+    <string name="cloud_hint_ulozto">このトークンは Ulož.to のサポートからもらえます。</string>
+    <string name="cloud_hint_code">アカウントで 2 段階認証を使っているときだけ入力してください。</string>
+    <string name="cloud_hint_workspace">ワークスペースが 1 つだけなら空のままにしてください。</string>
+    <string name="cloud_hint_site">アドレスのうち .files.com より前の部分です。</string>
+    <string name="cloud_note_paid">これには %1$s の有料プランが必要です。</string>
+    <string name="cloud_note_icloud">30 日後に iCloud からもう一度ログインを求められます。</string>
+    <string name="cloud_no_photos">Google フォトは写真と動画しか受け付けないため、バックアップは保存できません。</string>
+    <string name="cloud_ask_code">%1$s のアカウントのコードを入力してください。</string>
+    <string name="cloud_ask_icloud">Apple がほかのデバイスに表示するコードを入力してください。sms と入力するとメッセージで届きます。</string>
+    <string name="cloud_ask_number">どの番号にコードを送りますか？</string>
+    <string name="cloud_ask_drive">kDrive の番号を入力してください。ブラウザーで kDrive を開くと、アドレスの /drive/ の後にあります。</string>
+</resources>

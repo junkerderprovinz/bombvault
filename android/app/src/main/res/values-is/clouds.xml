@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API-lykill</string>
+    <string name="cloud_token">Tóki</string>
+    <string name="cloud_code">Tveggja þrepa kóði</string>
+    <string name="cloud_site">Undirlén</string>
+    <string name="cloud_drive">Auðkenni drifs</string>
+    <string name="cloud_workspace">Auðkenni vinnusvæðis</string>
+    <string name="cloud_hint_copy">Afritaðu þetta af %1$s-reikningnum þínum.</string>
+    <string name="cloud_hint_app_password">Búðu þetta til á %1$s-reikningnum þínum. Venjulega lykilorðið virkar ekki hér.</string>
+    <string name="cloud_hint_make">Þú getur búið þetta til í stillingum %1$s.</string>
+    <string name="cloud_hint_login_token">Búðu til persónulegan innskráningartóka í öryggisstillingum Jottacloud. Hver tóki virkar einu sinni.</string>
+    <string name="cloud_hint_filen">Þennan lykil færðu í tölvu með skipanalínutóli Filen. Skipunin er filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Þjónustuver Ulož.to lætur þig fá þennan tóka.</string>
+    <string name="cloud_hint_code">Fylltu þetta aðeins út ef reikningurinn þinn notar tveggja þrepa innskráningu.</string>
+    <string name="cloud_hint_workspace">Hafðu þetta autt ef þú ert bara með eitt vinnusvæði.</string>
+    <string name="cloud_hint_site">Sá hluti vistfangsins þíns sem er á undan .files.com.</string>
+    <string name="cloud_note_paid">Til þess þarftu greidda áskrift hjá %1$s.</string>
+    <string name="cloud_note_icloud">Eftir 30 daga biður iCloud þig um að skrá þig inn aftur.</string>
+    <string name="cloud_no_photos">Google Photos tekur bara við myndum og myndskeiðum, svo afritin þín komast ekki þar fyrir.</string>
+    <string name="cloud_ask_code">Sláðu inn kóðann fyrir %1$s-reikninginn þinn.</string>
+    <string name="cloud_ask_icloud">Sláðu inn kóðann sem Apple sýnir í hinum tækjunum þínum. Skrifaðu sms til að fá hann í skilaboðum.</string>
+    <string name="cloud_ask_number">Í hvaða númer á kóðinn að fara?</string>
+    <string name="cloud_ask_drive">Sláðu inn númerið á kDrive-drifinu þínu. Opnaðu kDrive í vafranum, það er í vistfanginu á eftir /drive/.</string>
+</resources>

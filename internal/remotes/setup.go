@@ -16,7 +16,8 @@ import (
 
 // Question is a choice rclone's own setup of a backend leaves to the person
 // setting it up, such as which of several drives a sign-in opens. The answer
-// goes back as the setting Name.
+// goes back as the setting Name. Without choices it is typed in, such as the
+// code a service sent to another device.
 type Question struct {
 	Name    string    `json:"name"`
 	Choices []Example `json:"choices"`
@@ -32,7 +33,13 @@ type setupStep struct {
 	// asked maps a question of the setup to the setting that answers it. The
 	// setting stays out of the config the setup starts from.
 	asked map[string]string
+	// typed marks a setup that asks for a code the service sends once the setup
+	// began. It goes on where it stopped, since a new start sends a new code.
+	typed bool
 }
+
+// Pause is where a setup waits for the answer to Question.
+type Pause struct{ Question, State string }
 
 func hasToken(s map[string]string) bool { return strings.TrimSpace(s["token"]) != "" }
 
@@ -60,6 +67,19 @@ var setupSteps = map[string]setupStep{
 		due:   func(s map[string]string) bool { return !hasToken(s) },
 		asked: map[string]string{"config_2fa": "2fa"},
 	},
+	// SugarSync trades the login for a token and keeps neither.
+	"sugarsync": {
+		due: func(s map[string]string) bool {
+			return s["refresh_token"] == "" && s["username"] != "" && s["password"] != ""
+		},
+		asked: map[string]string{"config_username": "username", "config_password": "password"},
+	},
+	// iCloud Drive opens with the session of a two-factor sign-in, which a form
+	// without room for the code takes from another machine.
+	"iclouddrive": {
+		due:   func(s map[string]string) bool { return s["trust_token"] == "" },
+		typed: true,
+	},
 	// Zoho WorkDrive needs the workspace to work in.
 	"zoho": {
 		due:     func(s map[string]string) bool { return hasToken(s) && s["root_folder_id"] == "" },
@@ -71,7 +91,7 @@ var setupSteps = map[string]setupStep{
 // before the remote can be reached.
 func SetupDue(d Draft) bool {
 	step, ok := setupSteps[d.Backend]
-	return ok && step.due(known(d))
+	return ok && (d.Asks || !step.typed) && step.due(known(d))
 }
 
 // configOut is what `rclone config --non-interactive` prints: the next
@@ -91,17 +111,19 @@ type configOut struct {
 // the setup wrote into the remote lands in d.Settings and d.Learned; a choice
 // with more than one way to go comes back as a question.
 func (r *Rclone) Setup(ctx context.Context, d *Draft, picked map[string]string) (*Question, error) {
-	step, ok := setupSteps[d.Backend]
-	if !ok || !step.due(known(*d)) {
+	if !SetupDue(*d) {
 		return nil, nil
 	}
+	step := setupSteps[d.Backend]
 	settings, err := r.Settings(ctx, *d)
 	if err != nil {
 		return nil, err
 	}
 	answers := map[string]string{}
 	for question, setting := range step.asked {
-		answers[question] = settings[setting]
+		if settings[setting] != "" || !d.Asks {
+			answers[question] = settings[setting]
+		}
 		delete(settings, setting)
 	}
 	section, err := draftSection(d.Backend, settings)
@@ -124,29 +146,58 @@ func (r *Rclone) Setup(ctx context.Context, d *Draft, picked map[string]string) 
 		answers[k] = v
 	}
 
+	var at resume
+	if a, ok := answers[d.Paused.Question]; ok && step.typed {
+		at = resume{d.Paused.State, a}
+		delete(answers, d.Paused.Question)
+	}
 	// A choice with a single way to go is taken, and the setup runs again
-	// with it; each run starts over from what the last one wrote.
+	// with it; each run starts over from what the last one wrote, unless the
+	// setup goes on where it stopped.
 	for range 6 {
-		q, err := r.runSetup(ctx, conf, answers)
+		q, state, err := r.runSetup(ctx, conf, answers, at)
 		if err != nil {
 			return nil, err
 		}
 		if q == nil {
-			d.learn(readFile(conf), settings)
+			after := readFile(conf)
+			d.learn(after, settings)
+			kept := sectionValues(after, DraftName)
+			for _, setting := range step.asked {
+				if kept[setting] == "" {
+					d.forget(setting)
+				}
+			}
 			return nil, nil
 		}
+		if len(q.Choices) == 0 && !d.Asks {
+			return nil, fmt.Errorf("rclone's setup asks for %s, which this form cannot answer", q.Name)
+		}
 		if len(q.Choices) != 1 {
+			if step.typed {
+				d.learn(readFile(conf), settings)
+				d.Paused = Pause{Question: q.Name, State: state}
+			}
 			return q, nil
 		}
-		answers[q.Name] = q.Choices[0].Value
+		if step.typed {
+			at = resume{state, q.Choices[0].Value}
+		} else {
+			answers[q.Name] = q.Choices[0].Value
+		}
 	}
 	return nil, errors.New("rclone's setup kept asking")
 }
 
-// runSetup runs the setup once. The answers go on the command line, the only
-// place rclone's setup takes them from; the one secret among them is a login
-// token the run itself uses up.
-func (r *Rclone) runSetup(ctx context.Context, conf string, answers map[string]string) (*Question, error) {
+// resume is the state a setup stopped in and the answer it waited for. An
+// empty one starts the setup.
+type resume struct{ state, result string }
+
+// runSetup runs the setup once and returns its next question with the state it
+// stopped in. The answers go on the command line, the only place rclone's
+// setup takes them from; the secrets among them are a login token or a code
+// the run itself uses up, and an obscured password.
+func (r *Rclone) runSetup(ctx context.Context, conf string, answers map[string]string, at resume) (*Question, string, error) {
 	ctx, cancel := context.WithTimeout(ctx, Timeout)
 	defer cancel()
 	args := []string{"config", "update", DraftName}
@@ -158,27 +209,30 @@ func (r *Rclone) runSetup(ctx context.Context, conf string, answers map[string]s
 	for _, k := range keys {
 		args = append(args, k+"="+answers[k])
 	}
-	out, err := r.run(ctx, []string{"RCLONE_CONFIG=" + conf}, "", append(args, "--non-interactive")...)
+	if at.state == "" {
+		args = append(args, "--non-interactive")
+	} else {
+		args = append(args, "--continue", "--state", at.state, "--result", at.result)
+	}
+	out, err := r.run(ctx, []string{"RCLONE_CONFIG=" + conf}, "", args...)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	var next configOut
 	if err := json.Unmarshal(out, &next); err != nil {
-		return nil, fmt.Errorf("read rclone's setup: %w", err)
+		return nil, "", fmt.Errorf("read rclone's setup: %w", err)
 	}
 	switch {
 	case next.Error != "":
-		return nil, errors.New(firstLine(next.Error))
+		return nil, "", errors.New(firstLine(next.Error))
 	case next.State == "" || next.Option == nil:
-		return nil, nil
-	case len(next.Option.Examples) == 0:
-		return nil, fmt.Errorf("rclone's setup asks for %s, which this form cannot answer: %s", next.Option.Name, firstLine(next.Option.Help))
+		return nil, "", nil
 	}
 	q := &Question{Name: next.Option.Name}
 	for _, e := range next.Option.Examples {
 		q.Choices = append(q.Choices, Example{Value: e.Value, Help: firstLine(e.Help)})
 	}
-	return q, nil
+	return q, next.State, nil
 }
 
 // draftSection renders the draft as the remote DraftName of a config file.

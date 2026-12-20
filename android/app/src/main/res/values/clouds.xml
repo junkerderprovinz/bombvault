@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API key</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Two-factor code</string>
+    <string name="cloud_site">Subdomain</string>
+    <string name="cloud_drive">Drive ID</string>
+    <string name="cloud_workspace">Workspace ID</string>
+    <string name="cloud_hint_copy">Copy this from your %1$s account.</string>
+    <string name="cloud_hint_app_password">Create this in your %1$s account. Your normal password won\'t work here.</string>
+    <string name="cloud_hint_make">You can create this in your %1$s settings.</string>
+    <string name="cloud_hint_login_token">Create a personal login token in Jottacloud\'s security settings. Each token works once.</string>
+    <string name="cloud_hint_filen">You get this key on a computer with Filen\'s command line tool. The command is filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Ulož.to support gives you this token.</string>
+    <string name="cloud_hint_code">Fill this in only if your account uses two-factor sign-in.</string>
+    <string name="cloud_hint_workspace">Leave this empty if you only have one workspace.</string>
+    <string name="cloud_hint_site">The part of your address before .files.com.</string>
+    <string name="cloud_note_paid">You need a paid %1$s plan for this.</string>
+    <string name="cloud_note_icloud">After 30 days iCloud asks you to sign in again.</string>
+    <string name="cloud_no_photos">Google Photos only takes pictures and videos, so it can\'t hold your backups.</string>
+    <string name="cloud_ask_code">Enter the code for your %1$s account.</string>
+    <string name="cloud_ask_icloud">Enter the code Apple shows on your other devices. Type sms to get it as a text message.</string>
+    <string name="cloud_ask_number">Which number should get the code?</string>
+    <string name="cloud_ask_drive">Enter the number of your kDrive. Open kDrive in the browser and you find it in the address after /drive/.</string>
+</resources>

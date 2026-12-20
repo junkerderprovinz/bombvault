@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Kľúč API</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Dvojfázový kód</string>
+    <string name="cloud_site">Subdoména</string>
+    <string name="cloud_drive">ID disku</string>
+    <string name="cloud_workspace">ID pracovného priestoru</string>
+    <string name="cloud_hint_copy">Skopíruj to zo svojho účtu %1$s.</string>
+    <string name="cloud_hint_app_password">Vytvor si ho vo svojom účte %1$s. Bežné heslo tu nefunguje.</string>
+    <string name="cloud_hint_make">Vytvoríš si ho v nastaveniach %1$s.</string>
+    <string name="cloud_hint_login_token">Vytvor si osobný prihlasovací token v nastaveniach zabezpečenia Jottacloudu. Každý token platí iba raz.</string>
+    <string name="cloud_hint_filen">Tento kľúč získaš na počítači v nástroji Filen pre príkazový riadok. Príkaz je filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Tento token ti dá podpora Ulož.to.</string>
+    <string name="cloud_hint_code">Vyplň to, iba ak má tvoj účet dvojfázové prihlásenie.</string>
+    <string name="cloud_hint_workspace">Nechaj prázdne, ak máš iba jeden pracovný priestor.</string>
+    <string name="cloud_hint_site">Časť tvojej adresy pred .files.com.</string>
+    <string name="cloud_note_paid">Potrebuješ na to platený program %1$s.</string>
+    <string name="cloud_note_icloud">Po 30 dňoch ťa iCloud požiada o nové prihlásenie.</string>
+    <string name="cloud_no_photos">Fotky Google berú iba obrázky a videá, zálohy sa tam preto uložiť nedajú.</string>
+    <string name="cloud_ask_code">Zadaj kód pre svoj účet %1$s.</string>
+    <string name="cloud_ask_icloud">Zadaj kód, ktorý Apple ukazuje na tvojich ostatných zariadeniach. Napíš sms a príde ti ako správa.</string>
+    <string name="cloud_ask_number">Na ktoré číslo má kód prísť?</string>
+    <string name="cloud_ask_drive">Zadaj číslo svojho kDrive. Otvor kDrive v prehliadači a nájdeš ho v adrese za /drive/.</string>
+</resources>

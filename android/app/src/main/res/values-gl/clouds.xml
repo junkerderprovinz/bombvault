@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Clave de API</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Código de dous factores</string>
+    <string name="cloud_site">Subdominio</string>
+    <string name="cloud_drive">ID da unidade</string>
+    <string name="cloud_workspace">ID do espazo de traballo</string>
+    <string name="cloud_hint_copy">Copia isto da túa conta de %1$s.</string>
+    <string name="cloud_hint_app_password">Créao na túa conta de %1$s. O teu contrasinal normal non funciona aquí.</string>
+    <string name="cloud_hint_make">Podes crealo nos axustes de %1$s.</string>
+    <string name="cloud_hint_login_token">Crea un token de inicio de sesión persoal nos axustes de seguridade de Jottacloud. Cada token serve unha soa vez.</string>
+    <string name="cloud_hint_filen">Esta clave consíguese nun ordenador coa ferramenta de liña de ordes de Filen. A orde é filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Este token dácho o soporte de Ulož.to.</string>
+    <string name="cloud_hint_code">Énchao só se a túa conta usa dous factores.</string>
+    <string name="cloud_hint_workspace">Déixao baleiro se só tes un espazo de traballo.</string>
+    <string name="cloud_hint_site">A parte do teu enderezo antes de .files.com.</string>
+    <string name="cloud_note_paid">Para isto precisas un plan de pago de %1$s.</string>
+    <string name="cloud_note_icloud">Aos 30 días iCloud pídeche que volvas iniciar sesión.</string>
+    <string name="cloud_no_photos">Google Photos só admite fotos e vídeos, así que as túas copias non caben aí.</string>
+    <string name="cloud_ask_code">Escribe o código da túa conta de %1$s.</string>
+    <string name="cloud_ask_icloud">Escribe o código que Apple mostra nos teus outros dispositivos. Escribe sms para recibilo nunha mensaxe.</string>
+    <string name="cloud_ask_number">Que número debe recibir o código?</string>
+    <string name="cloud_ask_drive">Escribe o número do teu kDrive. Abre kDrive no navegador e veralo no enderezo despois de /drive/.</string>
+</resources>

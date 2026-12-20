@@ -26,7 +26,7 @@ func fakeRclone(dir string) {
 		_, _ = os.Stderr.WriteString("ERROR : out of memory\n")
 		os.Exit(1)
 	}
-	raw, err := os.ReadFile("testdata/rclone-1.75.1-providers.json")
+	raw, err := os.ReadFile("testdata/rclone-1.76.1-providers.json")
 	if err != nil {
 		os.Exit(2)
 	}

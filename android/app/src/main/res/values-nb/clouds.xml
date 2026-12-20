@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API-nøkkel</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Totrinnskode</string>
+    <string name="cloud_site">Underdomene</string>
+    <string name="cloud_drive">Disk-ID</string>
+    <string name="cloud_workspace">ID for arbeidsområde</string>
+    <string name="cloud_hint_copy">Kopier dette fra %1$s-kontoen din.</string>
+    <string name="cloud_hint_app_password">Lag det på %1$s-kontoen din. Det vanlige passordet virker ikke her.</string>
+    <string name="cloud_hint_make">Du kan lage det i innstillingene til %1$s.</string>
+    <string name="cloud_hint_login_token">Lag et personlig innloggingstoken i sikkerhetsinnstillingene til Jottacloud. Hvert token virker én gang.</string>
+    <string name="cloud_hint_filen">Du får denne nøkkelen på en datamaskin med kommandolinjeverktøyet til Filen. Kommandoen er filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Du får dette tokenet av kundestøtten til Ulož.to.</string>
+    <string name="cloud_hint_code">Fyll ut dette bare hvis kontoen din bruker totrinnsinnlogging.</string>
+    <string name="cloud_hint_workspace">La det stå tomt hvis du bare har ett arbeidsområde.</string>
+    <string name="cloud_hint_site">Den delen av adressen din som står før .files.com.</string>
+    <string name="cloud_note_paid">Til dette trenger du et betalt abonnement hos %1$s.</string>
+    <string name="cloud_note_icloud">Etter 30 dager ber iCloud deg logge inn på nytt.</string>
+    <string name="cloud_no_photos">Google Foto tar bare imot bilder og videoer, så sikkerhetskopiene dine kan ikke ligge der.</string>
+    <string name="cloud_ask_code">Skriv inn koden for %1$s-kontoen din.</string>
+    <string name="cloud_ask_icloud">Skriv inn koden Apple viser på de andre enhetene dine. Skriv sms for å få den som melding.</string>
+    <string name="cloud_ask_number">Hvilket nummer skal få koden?</string>
+    <string name="cloud_ask_drive">Skriv inn nummeret på kDrive-en din. Åpne kDrive i nettleseren, så står det i adressen etter /drive/.</string>
+</resources>

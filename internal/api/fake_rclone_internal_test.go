@@ -32,19 +32,19 @@ func useFakeRclone(t *testing.T, s *Service) {
 }
 
 // runFakeRclone answers the calls the service makes. It describes the
-// backends of rclone 1.75.1, obscures a password by putting "obscured-" in
+// backends of rclone 1.76.1, obscures a password by putting "obscured-" in
 // front of it, and lists no folders in a saved remote. A draft lists its own
 // settings as folders named option=value, so a test sees what rclone was
 // handed. A remote whose host is "down" refuses the listing. Like rclone it
 // writes back what a listing refreshes: a token that starts with "rotate-" is
 // replaced by a new one, and a Mega sign-in without a session opens one.
-// `config update` plays the setup of OneDrive, Jottacloud, Zoho and Internxt,
-// and `authorize` a sign-in that whoever opens its address has passed.
+// `config update` plays the setup of OneDrive, Jottacloud, Zoho, Internxt,
+// SugarSync and iCloud Drive, and `authorize` a sign-in that whoever opens its address has passed.
 func runFakeRclone(args []string) int {
 	draft := "RCLONE_CONFIG_" + remotes.DraftName + "_"
 	switch {
 	case len(args) >= 2 && args[0] == "config" && args[1] == "providers":
-		raw, err := os.ReadFile("../remotes/testdata/rclone-1.75.1-providers.json")
+		raw, err := os.ReadFile("../remotes/testdata/rclone-1.76.1-providers.json")
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			return 1
@@ -149,12 +149,18 @@ func fakeRcloneSignIn(backend string) int {
 }
 
 // fakeRcloneSetup plays rclone's setup of a remote: it asks for the OneDrive
-// drive among two, trades a Jottacloud login token, and picks the only Zoho
-// workspace there is.
+// drive among two, trades a Jottacloud login token, picks the only Zoho
+// workspace there is, and opens iCloud Drive with the code 123456.
 func fakeRcloneSetup(remote string, args []string) int {
 	answers := map[string]string{}
-	for _, a := range args {
-		if k, v, ok := strings.Cut(a, "="); ok {
+	state, result := "", ""
+	for i, a := range args {
+		switch k, v, ok := strings.Cut(a, "="); {
+		case a == "--state":
+			state = args[i+1]
+		case a == "--result":
+			result = args[i+1]
+		case ok:
 			answers[k] = v
 		}
 	}
@@ -186,10 +192,29 @@ func fakeRcloneSetup(remote string, args []string) int {
 			"token": `{"access_token":"for-` + answers["config_login_token"] + `"}`, "configVersion": "1", "client_id": "jottacli",
 		})
 	case "internxt":
+		if _, ok := answers["config_2fa"]; !ok && strings.HasPrefix(options["email"], "coded") {
+			return ask("config_2fa")
+		}
 		fakeRcloneSets(remote, map[string]string{
 			"mnemonic": "obscured-mnemonic-of-" + options["email"],
 			"token":    `{"access_token":"for-` + options["email"] + `-code-` + answers["config_2fa"] + `"}`,
 		})
+	case "sugarsync":
+		if options["password"] != "" {
+			fmt.Fprintln(os.Stderr, "the password has to answer the setup's question")
+			return 1
+		}
+		fakeRcloneSets(remote, map[string]string{"refresh_token": "for-" + answers["config_username"] + "-" + answers["config_password"]})
+	case "iclouddrive":
+		if state == "" {
+			fakeRcloneSets(remote, map[string]string{"_auth_session": "session-1"})
+			return ask("config_2fa")
+		}
+		if state != "next" || result != "123456" {
+			fmt.Fprintln(os.Stderr, "Error: invalid code")
+			return 1
+		}
+		fakeRcloneSets(remote, map[string]string{"trust_token": "trusted-by-" + options["_auth_session"], "cookies": "c=1", "_auth_session": ""})
 	case "zoho":
 		if answers["config_workspace"] == "" {
 			return ask("config_workspace", "only-workspace")

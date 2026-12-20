@@ -269,6 +269,15 @@ var providers = []Provider{
 		Auth: AuthAppPassword, SelfHosted: true, URLHint: "https://seafile.example.com/"},
 }
 
+// phoneClouds are services only the phone app offers. They keep big files for
+// sharing and download, or are too new for the server's picker.
+var phoneClouds = []Provider{
+	cloud("dosya", "dosya.dev", "dosya", "", AuthAPIKey),
+	cloud("gofile", "Gofile", "gofile", "", AuthAPIKey),
+	cloud("kdrive", "kDrive", "kdrive", "", AuthToken),
+	cloud("premiumize", "premiumize.me", "premiumizeme", "", AuthToken),
+}
+
 var groupRank = map[Group]int{GroupStorage: 0, GroupSelfS3: 1, GroupServer: 2, GroupCloud: 3}
 
 // Providers lists every provider by group, alphabetically within a group.
@@ -282,6 +291,17 @@ func Providers() []Provider {
 		return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name)
 	})
 	return out
+}
+
+// FindPhoneProvider returns the provider with this id among all the phone app
+// offers.
+func FindPhoneProvider(id string) (Provider, bool) {
+	for _, p := range phoneClouds {
+		if p.ID == id {
+			return p, true
+		}
+	}
+	return FindProvider(id)
 }
 
 // FindProvider returns the provider with this id.

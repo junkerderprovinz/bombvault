@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API atslēga</string>
+    <string name="cloud_token">Pilnvara</string>
+    <string name="cloud_code">Divu faktoru kods</string>
+    <string name="cloud_site">Apakšdomēns</string>
+    <string name="cloud_drive">Diska ID</string>
+    <string name="cloud_workspace">Darbvietas ID</string>
+    <string name="cloud_hint_copy">Nokopē to no sava %1$s konta.</string>
+    <string name="cloud_hint_app_password">Izveido to savā %1$s kontā. Parastā parole šeit neder.</string>
+    <string name="cloud_hint_make">To vari izveidot %1$s iestatījumos.</string>
+    <string name="cloud_hint_login_token">Izveido personīgo pieteikšanās pilnvaru Jottacloud drošības iestatījumos. Katra pilnvara der vienu reizi.</string>
+    <string name="cloud_hint_filen">Šo atslēgu iegūsti datorā ar Filen komandrindas rīku. Komanda ir filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Šo pilnvaru tev iedos Ulož.to atbalsts.</string>
+    <string name="cloud_hint_code">Aizpildi tikai tad, ja tavs konts izmanto divu faktoru pieteikšanos.</string>
+    <string name="cloud_hint_workspace">Atstāj tukšu, ja tev ir tikai viena darbvieta.</string>
+    <string name="cloud_hint_site">Tavas adreses daļa pirms .files.com.</string>
+    <string name="cloud_note_paid">Tam vajadzīgs maksas %1$s plāns.</string>
+    <string name="cloud_note_icloud">Pēc 30 dienām iCloud lūgs pieteikties vēlreiz.</string>
+    <string name="cloud_no_photos">Google Photos pieņem tikai attēlus un video, tāpēc dublējumus tur glabāt nevar.</string>
+    <string name="cloud_ask_code">Ievadi sava %1$s konta kodu.</string>
+    <string name="cloud_ask_icloud">Ievadi kodu, ko Apple rāda citās tavās ierīcēs. Ieraksti sms, lai saņemtu to īsziņā.</string>
+    <string name="cloud_ask_number">Uz kuru numuru sūtīt kodu?</string>
+    <string name="cloud_ask_drive">Ievadi sava kDrive numuru. Atver kDrive pārlūkā, un tu to atradīsi adresē aiz /drive/.</string>
+</resources>

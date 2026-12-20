@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">کلید API</string>
+    <string name="cloud_token">توکن</string>
+    <string name="cloud_code">کد دومرحله‌ای</string>
+    <string name="cloud_site">زیردامنه</string>
+    <string name="cloud_drive">شناسهٔ درایو</string>
+    <string name="cloud_workspace">شناسهٔ فضای کاری</string>
+    <string name="cloud_hint_copy">این را از حسابت در %1$s کپی کن.</string>
+    <string name="cloud_hint_app_password">این را در حسابت در %1$s بساز. رمز معمولی‌ات اینجا کار نمی‌کند.</string>
+    <string name="cloud_hint_make">می‌توانی آن را در تنظیمات %1$s بسازی.</string>
+    <string name="cloud_hint_login_token">در تنظیمات امنیتی Jottacloud یک توکن ورود شخصی بساز. هر توکن فقط یک بار کار می‌کند.</string>
+    <string name="cloud_hint_filen">این کلید را روی کامپیوتر با ابزار خط فرمان Filen می‌گیری. دستورش filen export-api-key است.</string>
+    <string name="cloud_hint_ulozto">این توکن را پشتیبانی Ulož.to به تو می‌دهد.</string>
+    <string name="cloud_hint_code">فقط اگر حسابت ورود دومرحله‌ای دارد این را پر کن.</string>
+    <string name="cloud_hint_workspace">اگر فقط یک فضای کاری داری، خالی بگذار.</string>
+    <string name="cloud_hint_site">بخشی از نشانی‌ات که پیش از ‎.files.com می‌آید.</string>
+    <string name="cloud_note_paid">برای این کار اشتراک پولی %1$s لازم است.</string>
+    <string name="cloud_note_icloud">بعد از ۳۰ روز iCloud می‌خواهد دوباره وارد شوی.</string>
+    <string name="cloud_no_photos">Google Photos فقط عکس و ویدیو می‌پذیرد، پس جای پشتیبان‌های تو نیست.</string>
+    <string name="cloud_ask_code">کد حسابت در %1$s را وارد کن.</string>
+    <string name="cloud_ask_icloud">کدی را که Apple روی دستگاه‌های دیگرت نشان می‌دهد وارد کن. برای گرفتن آن با پیامک بنویس sms.</string>
+    <string name="cloud_ask_number">کد به کدام شماره برود؟</string>
+    <string name="cloud_ask_drive">شمارهٔ kDrive خودت را وارد کن. kDrive را در مرورگر باز کن، در نشانی بعد از ‎/drive/ آن را می‌بینی.</string>
+</resources>

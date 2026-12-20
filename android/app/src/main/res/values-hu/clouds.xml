@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API-kulcs</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Kétlépcsős kód</string>
+    <string name="cloud_site">Aldomain</string>
+    <string name="cloud_drive">Meghajtó azonosítója</string>
+    <string name="cloud_workspace">Munkaterület azonosítója</string>
+    <string name="cloud_hint_copy">Másold ki a %1$s fiókodból.</string>
+    <string name="cloud_hint_app_password">Hozd létre a %1$s fiókodban. A szokásos jelszavad itt nem működik.</string>
+    <string name="cloud_hint_make">A %1$s beállításaiban hozhatod létre.</string>
+    <string name="cloud_hint_login_token">Hozz létre egy személyes belépési tokent a Jottacloud biztonsági beállításaiban. Minden token egyszer használható.</string>
+    <string name="cloud_hint_filen">Ezt a kulcsot számítógépen kapod meg a Filen parancssori eszközével. A parancs: filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Ezt a tokent az Ulož.to ügyfélszolgálata adja.</string>
+    <string name="cloud_hint_code">Csak akkor töltsd ki, ha a fiókod kétlépcsős belépést használ.</string>
+    <string name="cloud_hint_workspace">Hagyd üresen, ha csak egy munkaterületed van.</string>
+    <string name="cloud_hint_site">A címed .files.com előtti része.</string>
+    <string name="cloud_note_paid">Ehhez fizetős %1$s előfizetés kell.</string>
+    <string name="cloud_note_icloud">30 nap után az iCloud újra belépést kér.</string>
+    <string name="cloud_no_photos">A Google Fotók csak képeket és videókat fogad, ezért a mentéseid nem férnek el benne.</string>
+    <string name="cloud_ask_code">Írd be a %1$s fiókod kódját.</string>
+    <string name="cloud_ask_icloud">Írd be a kódot, amelyet az Apple a többi eszközödön mutat. Írd be, hogy sms, és üzenetben kapod meg.</string>
+    <string name="cloud_ask_number">Melyik számra érkezzen a kód?</string>
+    <string name="cloud_ask_drive">Írd be a kDrive-od számát. Nyisd meg a kDrive-ot a böngészőben, a címben a /drive/ után találod.</string>
+</resources>

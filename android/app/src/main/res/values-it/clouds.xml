@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Chiave API</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Codice a due fattori</string>
+    <string name="cloud_site">Sottodominio</string>
+    <string name="cloud_drive">ID dell\'unità</string>
+    <string name="cloud_workspace">ID dell\'area di lavoro</string>
+    <string name="cloud_hint_copy">Copialo dal tuo account %1$s.</string>
+    <string name="cloud_hint_app_password">Creala nel tuo account %1$s. La tua password normale qui non funziona.</string>
+    <string name="cloud_hint_make">Puoi crearla nelle impostazioni di %1$s.</string>
+    <string name="cloud_hint_login_token">Crea un token di accesso personale nelle impostazioni di sicurezza di Jottacloud. Ogni token vale una volta sola.</string>
+    <string name="cloud_hint_filen">Questa chiave si ottiene su un computer con lo strumento a riga di comando di Filen. Il comando è filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Questo token te lo dà l\'assistenza di Ulož.to.</string>
+    <string name="cloud_hint_code">Compilalo solo se il tuo account usa l\'accesso a due fattori.</string>
+    <string name="cloud_hint_workspace">Lascialo vuoto se hai una sola area di lavoro.</string>
+    <string name="cloud_hint_site">La parte del tuo indirizzo prima di .files.com.</string>
+    <string name="cloud_note_paid">Per questo ti serve un piano a pagamento di %1$s.</string>
+    <string name="cloud_note_icloud">Dopo 30 giorni iCloud ti chiede di accedere di nuovo.</string>
+    <string name="cloud_no_photos">Google Foto accetta solo foto e video, quindi i tuoi backup lì non ci stanno.</string>
+    <string name="cloud_ask_code">Inserisci il codice del tuo account %1$s.</string>
+    <string name="cloud_ask_icloud">Inserisci il codice che Apple mostra sugli altri tuoi dispositivi. Scrivi sms per riceverlo in un messaggio.</string>
+    <string name="cloud_ask_number">Quale numero deve ricevere il codice?</string>
+    <string name="cloud_ask_drive">Inserisci il numero del tuo kDrive. Apri kDrive nel browser, lo trovi nell\'indirizzo dopo /drive/.</string>
+</resources>

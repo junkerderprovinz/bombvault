@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API anahtarı</string>
+    <string name="cloud_token">Belirteç</string>
+    <string name="cloud_code">İki adımlı kod</string>
+    <string name="cloud_site">Alt alan adı</string>
+    <string name="cloud_drive">Sürücü kimliği</string>
+    <string name="cloud_workspace">Çalışma alanı kimliği</string>
+    <string name="cloud_hint_copy">Bunu %1$s hesabından kopyala.</string>
+    <string name="cloud_hint_app_password">Bunu %1$s hesabında oluştur. Normal parolan burada çalışmaz.</string>
+    <string name="cloud_hint_make">Bunu %1$s ayarlarında oluşturabilirsin.</string>
+    <string name="cloud_hint_login_token">Jottacloud güvenlik ayarlarında kişisel bir giriş belirteci oluştur. Her belirteç bir kez kullanılır.</string>
+    <string name="cloud_hint_filen">Bu anahtarı bilgisayarda Filen komut satırı aracıyla alırsın. Komut: filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Bu belirteci Ulož.to desteği verir.</string>
+    <string name="cloud_hint_code">Bunu yalnızca hesabında iki adımlı giriş varsa doldur.</string>
+    <string name="cloud_hint_workspace">Tek bir çalışma alanın varsa boş bırak.</string>
+    <string name="cloud_hint_site">Adresinin .files.com öncesindeki kısmı.</string>
+    <string name="cloud_note_paid">Bunun için ücretli bir %1$s planı gerekir.</string>
+    <string name="cloud_note_icloud">30 gün sonra iCloud yeniden giriş yapmanı ister.</string>
+    <string name="cloud_no_photos">Google Fotoğraflar yalnızca fotoğraf ve video kabul eder, bu yüzden yedeklerin oraya konamaz.</string>
+    <string name="cloud_ask_code">%1$s hesabının kodunu gir.</string>
+    <string name="cloud_ask_icloud">Apple\'ın diğer cihazlarında gösterdiği kodu gir. Mesajla almak için sms yaz.</string>
+    <string name="cloud_ask_number">Kod hangi numaraya gelsin?</string>
+    <string name="cloud_ask_drive">kDrive numaranı gir. kDrive\'ı tarayıcıda aç, adreste /drive/ ifadesinden sonra yazar.</string>
+</resources>

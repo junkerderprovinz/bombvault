@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API-nøgle</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Totrinskode</string>
+    <string name="cloud_site">Underdomæne</string>
+    <string name="cloud_drive">Drev-id</string>
+    <string name="cloud_workspace">Arbejdsområde-id</string>
+    <string name="cloud_hint_copy">Kopiér det fra din %1$s-konto.</string>
+    <string name="cloud_hint_app_password">Opret den på din %1$s-konto. Din normale adgangskode virker ikke her.</string>
+    <string name="cloud_hint_make">Du kan oprette den i indstillingerne for %1$s.</string>
+    <string name="cloud_hint_login_token">Opret et personligt login-token i Jottaclouds sikkerhedsindstillinger. Hvert token virker kun én gang.</string>
+    <string name="cloud_hint_filen">Du får nøglen på en computer med Filens kommandolinjeværktøj. Kommandoen er filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Du får dette token af supporten hos Ulož.to.</string>
+    <string name="cloud_hint_code">Udfyld kun dette, hvis din konto bruger totrinslogin.</string>
+    <string name="cloud_hint_workspace">Lad det stå tomt, hvis du kun har ét arbejdsområde.</string>
+    <string name="cloud_hint_site">Den del af din adresse, der står før .files.com.</string>
+    <string name="cloud_note_paid">Det kræver et betalt abonnement hos %1$s.</string>
+    <string name="cloud_note_icloud">Efter 30 dage beder iCloud dig om at logge ind igen.</string>
+    <string name="cloud_no_photos">Google Fotos tager kun billeder og videoer, så dine sikkerhedskopier kan ikke ligge der.</string>
+    <string name="cloud_ask_code">Skriv koden til din %1$s-konto.</string>
+    <string name="cloud_ask_icloud">Skriv koden, som Apple viser på dine andre enheder. Skriv sms for at få den som sms.</string>
+    <string name="cloud_ask_number">Hvilket nummer skal have koden?</string>
+    <string name="cloud_ask_drive">Skriv nummeret på dit kDrive. Åbn kDrive i browseren, så står det i adressen efter /drive/.</string>
+</resources>

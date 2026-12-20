@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Kunci API</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Kode dua faktor</string>
+    <string name="cloud_site">Subdomain</string>
+    <string name="cloud_drive">ID drive</string>
+    <string name="cloud_workspace">ID ruang kerja</string>
+    <string name="cloud_hint_copy">Salin ini dari akun %1$s kamu.</string>
+    <string name="cloud_hint_app_password">Buat ini di akun %1$s kamu. Kata sandi biasamu tidak berlaku di sini.</string>
+    <string name="cloud_hint_make">Kamu bisa membuatnya di pengaturan %1$s.</string>
+    <string name="cloud_hint_login_token">Buat token masuk pribadi di pengaturan keamanan Jottacloud. Setiap token hanya berlaku sekali.</string>
+    <string name="cloud_hint_filen">Kunci ini didapat di komputer dengan alat baris perintah Filen. Perintahnya filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Token ini kamu dapat dari dukungan Ulož.to.</string>
+    <string name="cloud_hint_code">Isi ini hanya jika akunmu memakai masuk dua faktor.</string>
+    <string name="cloud_hint_workspace">Biarkan kosong jika kamu hanya punya satu ruang kerja.</string>
+    <string name="cloud_hint_site">Bagian alamatmu sebelum .files.com.</string>
+    <string name="cloud_note_paid">Untuk ini kamu perlu paket berbayar %1$s.</string>
+    <string name="cloud_note_icloud">Setelah 30 hari iCloud memintamu masuk lagi.</string>
+    <string name="cloud_no_photos">Google Foto hanya menerima foto dan video, jadi cadanganmu tidak bisa disimpan di sana.</string>
+    <string name="cloud_ask_code">Masukkan kode untuk akun %1$s kamu.</string>
+    <string name="cloud_ask_icloud">Masukkan kode yang ditampilkan Apple di perangkatmu yang lain. Ketik sms untuk menerimanya lewat pesan.</string>
+    <string name="cloud_ask_number">Nomor mana yang akan menerima kode?</string>
+    <string name="cloud_ask_drive">Masukkan nomor kDrive kamu. Buka kDrive di browser, nomornya ada di alamat setelah /drive/.</string>
+</resources>

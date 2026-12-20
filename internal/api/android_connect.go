@@ -3,8 +3,11 @@ package api
 import (
 	"cmp"
 	"context"
+	"fmt"
+	"maps"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 
 	"github.com/junkerderprovinz/bombvault/internal/remotes"
@@ -31,9 +34,9 @@ type connection struct {
 
 // connectRemote signs into a storage and keeps it as a remote once it answered.
 func (s *Service) connectRemote(ctx context.Context, req connectRequest) (connection, error) {
-	p, err := findProvider(req.Provider)
-	if err != nil {
-		return connection{}, err
+	p, ok := remotes.FindPhoneProvider(req.Provider)
+	if !ok {
+		return connection{}, fmt.Errorf("unknown provider %q", req.Provider)
 	}
 	settings, err := s.signedIn(p.ID, req.Settings)
 	if err != nil {
@@ -42,17 +45,38 @@ func (s *Service) connectRemote(ctx context.Context, req connectRequest) (connec
 	if settings["url"] != "" {
 		settings["url"] = filesAddress(p, settings["url"], settings["user"])
 	}
-	d, key, err := s.wizardDraft(p, settings)
+	if host := settings["host"]; host != "" {
+		if _, after, ok := strings.Cut(host, "://"); ok {
+			host = after
+		}
+		settings["host"] = strings.TrimRight(strings.TrimSpace(host), "/")
+	}
+	d, err := s.draftFor(p, settings)
 	if err != nil {
 		return connection{}, err
 	}
+	d.Asks = true
+	// A question is answered in a call with one field more than the one that
+	// brought it up, so what that one learned is kept under the login alone.
+	answers := setupAnswers(settings)
+	login := maps.Clone(settings)
+	maps.DeleteFunc(login, func(k, _ string) bool { _, ok := answers[k]; return ok })
+	asked, key := draftKey(p.ID, "", login), draftKey(p.ID, "", settings)
+	s.drafts.recall(asked, &d)
+	s.drafts.recall(key, &d)
 	// A phone has no SSH key of its own, and rclone gives up on a missing one.
 	delete(d.Settings, "key_file")
 	if d.Backend == "webdav" && d.Settings["vendor"] == "" {
 		d.Settings["vendor"] = "other"
 	}
 	defer func() { s.drafts.keep(key, d) }()
-	question, err := s.remotes().Setup(ctx, &d, setupAnswers(settings))
+	question, err := s.remotes().Setup(ctx, &d, answers)
+	if question == nil && err == nil && d.Backend == "kdrive" && d.Settings["drive_id"] == "" {
+		question = pickKDrive(ctx, &d)
+	}
+	if question != nil {
+		key = asked
+	}
 	if err != nil || question != nil {
 		return connection{Question: question}, err
 	}
@@ -77,6 +101,34 @@ func (s *Service) connectRemote(ctx context.Context, req connectRequest) (connec
 	}
 	s.cancelSignIn(p.ID)
 	return connection{Location: "rclone:" + remote + ":" + dir, draft: d}, nil
+}
+
+// kDriveList is where Infomaniak lists the drives a sign-in opens.
+var kDriveList = "https://api.infomaniak.com/2/drive/init?with=drives"
+
+// pickKDrive sets the only drive the sign-in opens. Otherwise it asks which
+// one, with no choices when the service does not list them.
+func pickKDrive(ctx context.Context, d *remotes.Draft) *remotes.Question {
+	q := &remotes.Question{Name: "drive_id"}
+	var list struct {
+		Data struct {
+			Drives []struct {
+				ID   int64  `json:"id"`
+				Name string `json:"name"`
+			} `json:"drives"`
+		} `json:"data"`
+	}
+	if err := askWithToken(ctx, http.DefaultClient, accountCall{method: "GET", url: kDriveList, scheme: "Bearer"}, d.Settings["token"], &list); err != nil {
+		return q
+	}
+	for _, drive := range list.Data.Drives {
+		q.Choices = append(q.Choices, remotes.Example{Value: strconv.FormatInt(drive.ID, 10), Help: drive.Name})
+	}
+	if len(q.Choices) != 1 {
+		return q
+	}
+	d.Settings["drive_id"] = q.Choices[0].Value
+	return nil
 }
 
 // filesAddress completes the address of a cloud, as people have it in their
