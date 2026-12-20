@@ -29,6 +29,7 @@ class SettingsModelsTest {
                 path == "/api/repos" && method == "POST" -> Reply(200, JSONObject().put("ok", true).put("repo", JSONObject().put("id", "r9").put("name", json.getString("name")).put("repo", json.getString("repo"))).toString())
                 path == "/api/settings" -> Reply(200, """{"ok":true,"settings":{"filesEnabled":false,"filesSchedule":"off","language":"de"}}""")
                 path == "/api/files" -> Reply(200, """{"ok":true,"fileSets":[{"id":"s1","name":"DCIM","path":"DCIM"}]}""")
+                path == "/api/android/status" -> Reply(200, """{"ok":true,"storage":"/storage/emulated/0"}""")
                 path == "/api/android/connect" -> Reply(200, """{"ok":true,"location":"rclone:${json.getString("name")}:${json.getString("dir")}","question":null}""")
                 else -> Reply(200, """{"ok":true}""")
             }
