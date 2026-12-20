@@ -1938,6 +1938,7 @@ const sr: Partial<Translations> = {
   "pairing.fingerprint": "Кључ {fingerprint}",
   "pairing.approve": "Одобри",
   "pairing.refuse": "Одбиј",
+  "pairing.refuseAsk": "Заиста одбити?",
   "pairing.awaiting": "Ова инстанца чека одобрење од {names}. Одобри је на једној од њих у Подешавањима, Упаривање.",
   "pairing.offRelay": "Тренутно није на овом релеју. Обе инстанце морају да користе исти релеј.",
   "pairing.ownKey": "Кључ ове инстанце: {fingerprint}",

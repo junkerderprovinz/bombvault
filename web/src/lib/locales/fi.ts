@@ -3180,6 +3180,7 @@ const fi: Partial<Translations> = {
   "pairing.fingerprint": "Avain {fingerprint}",
   "pairing.approve": "Hyväksy",
   "pairing.refuse": "Hylkää",
+  "pairing.refuseAsk": "Hylätäänkö varmasti?",
   "pairing.awaiting": "Tämä instanssi odottaa hyväksyntää taholta {names}. Hyväksy se jossakin niistä kohdassa Asetukset, Pariliitos.",
   "pairing.offRelay": "Ei ole juuri nyt tällä releellä. Molempien instanssien täytyy käyttää samaa relettä.",
   "pairing.ownKey": "Tämän instanssin avain: {fingerprint}",

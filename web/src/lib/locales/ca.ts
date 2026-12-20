@@ -1944,6 +1944,7 @@ const ca: Partial<Translations> = {
   "pairing.fingerprint": "Clau {fingerprint}",
   "pairing.approve": "Aprova",
   "pairing.refuse": "Rebutja",
+  "pairing.refuseAsk": "Segur que el vols rebutjar?",
   "pairing.awaiting": "Aquesta instància espera l'aprovació de {names}. Aprova-la en una d'elles a Configuració, Aparellament.",
   "pairing.offRelay": "Ara mateix no és en aquest repetidor. Les dues instàncies han d'usar el mateix repetidor.",
   "pairing.ownKey": "Clau d'aquesta instància: {fingerprint}",

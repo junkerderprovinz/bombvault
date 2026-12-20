@@ -1944,6 +1944,7 @@ const et: Partial<Translations> = {
   "pairing.fingerprint": "Võti {fingerprint}",
   "pairing.approve": "Kinnita",
   "pairing.refuse": "Keeldu",
+  "pairing.refuseAsk": "Kas tõesti keelduda?",
   "pairing.awaiting": "See eksemplar ootab, et {names} selle kinnitaks. Kinnita see ühes neist jaotises Seaded, Sidumine.",
   "pairing.offRelay": "Praegu pole sellel edastajal. Mõlemad eksemplarid peavad kasutama sama edastajat.",
   "pairing.ownKey": "Selle eksemplari võti: {fingerprint}",

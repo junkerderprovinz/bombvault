@@ -3178,6 +3178,7 @@ const cs: Partial<Translations> = {
   "pairing.fingerprint": "Klíč {fingerprint}",
   "pairing.approve": "Schválit",
   "pairing.refuse": "Odmítnout",
+  "pairing.refuseAsk": "Opravdu odmítnout?",
   "pairing.awaiting": "Tato instance čeká na schválení od {names}. Schval ji na jedné z nich v Nastavení, Párování.",
   "pairing.offRelay": "Teď není na tomto přeposílači. Obě instance musí používat stejný přeposílač.",
   "pairing.ownKey": "Klíč této instance: {fingerprint}",

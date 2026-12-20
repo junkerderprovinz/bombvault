@@ -1944,6 +1944,7 @@ const id: Partial<Translations> = {
   "pairing.fingerprint": "Kunci {fingerprint}",
   "pairing.approve": "Setujui",
   "pairing.refuse": "Tolak",
+  "pairing.refuseAsk": "Yakin ingin menolak?",
   "pairing.awaiting": "Instance ini menunggu persetujuan dari {names}. Setujui di salah satunya di Pengaturan, Pemasangan.",
   "pairing.offRelay": "Saat ini tidak ada di relay ini. Kedua instance harus memakai relay yang sama.",
   "pairing.ownKey": "Kunci instance ini: {fingerprint}",

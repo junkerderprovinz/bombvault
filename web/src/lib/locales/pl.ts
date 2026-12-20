@@ -3178,6 +3178,7 @@ const pl: Partial<Translations> = {
   "pairing.fingerprint": "Klucz {fingerprint}",
   "pairing.approve": "Zatwierdź",
   "pairing.refuse": "Odrzuć",
+  "pairing.refuseAsk": "Na pewno odrzucić?",
   "pairing.awaiting": "Ta instancja czeka na zatwierdzenie przez {names}. Zatwierdź ją na jednej z nich w Ustawieniach, Parowanie.",
   "pairing.offRelay": "Teraz nie ma go na tym relay. Obie instancje muszą używać tego samego relay.",
   "pairing.ownKey": "Klucz tej instancji: {fingerprint}",

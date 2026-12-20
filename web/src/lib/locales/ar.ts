@@ -3181,6 +3181,7 @@ const ar: Partial<Translations> = {
   "pairing.fingerprint": "المفتاح {fingerprint}",
   "pairing.approve": "موافقة",
   "pairing.refuse": "رفض",
+  "pairing.refuseAsk": "أتريد الرفض فعلًا؟",
   "pairing.awaiting": "ينتظر هذا المثيل موافقة {names}. وافق عليه في أحدها من الإعدادات، الاقتران.",
   "pairing.offRelay": "ليس على هذا المُرحِّل الآن. يجب أن تستخدم النسختان المُرحِّل نفسه.",
   "pairing.ownKey": "مفتاح هذا المثيل: {fingerprint}",

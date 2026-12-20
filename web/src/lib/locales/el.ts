@@ -3180,6 +3180,7 @@ const el: Partial<Translations> = {
   "pairing.fingerprint": "Κλειδί {fingerprint}",
   "pairing.approve": "Έγκριση",
   "pairing.refuse": "Απόρριψη",
+  "pairing.refuseAsk": "Σίγουρα απόρριψη;",
   "pairing.awaiting": "Αυτή η εγκατάσταση περιμένει έγκριση από {names}. Ενέκρινέ την σε μία από αυτές στις Ρυθμίσεις, Σύζευξη.",
   "pairing.offRelay": "Αυτή τη στιγμή δεν είναι σε αυτόν τον αναμεταδότη. Και οι δύο εγκαταστάσεις πρέπει να χρησιμοποιούν τον ίδιο αναμεταδότη.",
   "pairing.ownKey": "Κλειδί αυτής της εγκατάστασης: {fingerprint}",

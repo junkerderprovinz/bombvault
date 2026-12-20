@@ -3178,6 +3178,7 @@ const es: Partial<Translations> = {
   "pairing.fingerprint": "Clave {fingerprint}",
   "pairing.approve": "Aprobar",
   "pairing.refuse": "Rechazar",
+  "pairing.refuseAsk": "¿Seguro que quieres rechazarlo?",
   "pairing.awaiting": "Esta instancia espera la aprobación de {names}. Apruébala en una de ellas en Ajustes, Emparejamiento.",
   "pairing.offRelay": "Ahora mismo no está en este repetidor. Las dos instancias deben usar el mismo repetidor.",
   "pairing.ownKey": "Clave de esta instancia: {fingerprint}",

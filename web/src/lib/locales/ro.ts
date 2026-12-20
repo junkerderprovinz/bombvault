@@ -3181,6 +3181,7 @@ const ro: Partial<Translations> = {
   "pairing.fingerprint": "Cheie {fingerprint}",
   "pairing.approve": "Aprobă",
   "pairing.refuse": "Refuză",
+  "pairing.refuseAsk": "Sigur refuzi?",
   "pairing.awaiting": "Această instanță așteaptă aprobarea de la {names}. Aprob-o pe una dintre ele în Setări, Împerechere.",
   "pairing.offRelay": "Momentan nu este pe acest relay. Ambele instanțe trebuie să folosească același relay.",
   "pairing.ownKey": "Cheia acestei instanțe: {fingerprint}",

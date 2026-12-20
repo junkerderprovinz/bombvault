@@ -725,6 +725,10 @@ describe("devices that wait", () => {
     await act(async () => {
       fireEvent.click(within(screen.getByTestId("waiting")).getByRole("button", { name: en["pairing.refuse"] }));
     });
+    expect(decisions).toEqual(["approve " + phone]);
+    await act(async () => {
+      fireEvent.click(within(screen.getByTestId("waiting")).getByRole("button", { name: en["pairing.refuseAsk"] }));
+    });
     expect(decisions).toEqual(["approve " + phone, "refuse " + "c".repeat(40)]);
     expect(screen.queryByTestId("waiting")).toBeNull();
   });

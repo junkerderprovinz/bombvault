@@ -3181,6 +3181,7 @@ const hu: Partial<Translations> = {
   "pairing.fingerprint": "Kulcs {fingerprint}",
   "pairing.approve": "Jóváhagyás",
   "pairing.refuse": "Elutasítás",
+  "pairing.refuseAsk": "Biztosan elutasítod?",
   "pairing.awaiting": "Ez a példány {names} jóváhagyására vár. Hagyd jóvá valamelyiken a Beállítások, Párosítás alatt.",
   "pairing.offRelay": "Most nincs ezen a relayen. Mindkét példánynak ugyanazt a relayt kell használnia.",
   "pairing.ownKey": "Ennek a példánynak a kulcsa: {fingerprint}",

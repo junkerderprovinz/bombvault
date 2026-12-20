@@ -3171,6 +3171,7 @@ const ko: Partial<Translations> = {
   "pairing.fingerprint": "키 {fingerprint}",
   "pairing.approve": "승인",
   "pairing.refuse": "거부",
+  "pairing.refuseAsk": "정말 거부할까요?",
   "pairing.awaiting": "이 인스턴스는 {names}의 승인을 기다리고 있습니다. 그중 하나의 설정, 페어링에서 승인하세요.",
   "pairing.offRelay": "지금은 이 릴레이에 없습니다. 두 인스턴스가 같은 릴레이를 사용해야 합니다.",
   "pairing.ownKey": "이 인스턴스의 키: {fingerprint}",

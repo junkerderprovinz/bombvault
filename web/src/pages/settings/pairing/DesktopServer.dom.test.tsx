@@ -3,7 +3,7 @@
 // server's group, the server may still wait for the computer's approval, and
 // the card offers it.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { I18nProvider, en } from "../../../lib/i18n";
 import { ToastProvider } from "../../../lib/toast";
 import type { GroupState } from "../../../lib/api";
@@ -12,6 +12,7 @@ import { DesktopServer } from "./DesktopServer";
 const SERVER = "s".repeat(40);
 let group: GroupState;
 const approved: string[] = [];
+const refused: string[] = [];
 
 function joinedAlone(over: Partial<GroupState> = {}): GroupState {
   return {
@@ -43,6 +44,11 @@ vi.mock("../../../lib/api", async (importOriginal) => {
       group = joinedAlone({ waiting: [], members: [{ id: SERVER, name: "BombVault", version: "v10.9.1", direct: false, relay: true, address: "" }] });
       return Promise.resolve(group);
     },
+    refuseMember: (id: string) => {
+      refused.push(id);
+      group = joinedAlone({ waiting: [] });
+      return Promise.resolve(group);
+    },
   };
 });
 
@@ -59,6 +65,7 @@ function renderCard() {
 afterEach(() => {
   cleanup();
   approved.length = 0;
+  refused.length = 0;
 });
 
 describe("DesktopServer", () => {
@@ -70,5 +77,16 @@ describe("DesktopServer", () => {
     fireEvent.click(row.getByRole("button", { name: en["pairing.approve"] }));
     await screen.findByText(en["desk.plannedBy"]);
     expect(approved).toEqual([SERVER]);
+  });
+
+  it("turns the waiting server away on the second press", async () => {
+    group = joinedAlone();
+    renderCard();
+    const row = within(await screen.findByTestId("waiting"));
+    fireEvent.click(row.getByRole("button", { name: en["pairing.refuse"] }));
+    expect(refused).toEqual([]);
+    fireEvent.click(row.getByRole("button", { name: en["pairing.refuseAsk"] }));
+    await waitFor(() => expect(screen.queryByTestId("waiting")).toBeNull());
+    expect(refused).toEqual([SERVER]);
   });
 });

@@ -1944,6 +1944,7 @@ const hr: Partial<Translations> = {
   "pairing.fingerprint": "Ključ {fingerprint}",
   "pairing.approve": "Odobri",
   "pairing.refuse": "Odbij",
+  "pairing.refuseAsk": "Stvarno odbiti?",
   "pairing.awaiting": "Ova instanca čeka odobrenje od {names}. Odobri je na jednoj od njih u Postavkama, Uparivanje.",
   "pairing.offRelay": "Trenutačno nije na ovom releju. Obje instance moraju koristiti isti relej.",
   "pairing.ownKey": "Ključ ove instance: {fingerprint}",

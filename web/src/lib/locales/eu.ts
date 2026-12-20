@@ -1944,6 +1944,7 @@ const eu: Partial<Translations> = {
   "pairing.fingerprint": "Gakoa {fingerprint}",
   "pairing.approve": "Onartu",
   "pairing.refuse": "Ukatu",
+  "pairing.refuseAsk": "Benetan ukatu?",
   "pairing.awaiting": "Instantzia hau onarpenaren zain dago {names} aldetik. Onartu horietako batean, Ezarpenak, Parekatzea atalean.",
   "pairing.offRelay": "Une honetan ez dago bitartekari honetan. Bi instantziek bitartekari bera erabili behar dute.",
   "pairing.ownKey": "Instantzia honen gakoa: {fingerprint}",

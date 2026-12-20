@@ -3180,6 +3180,7 @@ const pt: Partial<Translations> = {
   "pairing.fingerprint": "Chave {fingerprint}",
   "pairing.approve": "Aprovar",
   "pairing.refuse": "Recusar",
+  "pairing.refuseAsk": "Recusar mesmo?",
   "pairing.awaiting": "Esta instância está à espera da aprovação de {names}. Aprova-a numa delas em Definições, Emparelhamento.",
   "pairing.offRelay": "De momento não está neste relay. As duas instâncias têm de usar o mesmo relay.",
   "pairing.ownKey": "Chave desta instância: {fingerprint}",

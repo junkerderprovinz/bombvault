@@ -3178,6 +3178,7 @@ const uk: Partial<Translations> = {
   "pairing.fingerprint": "Ключ {fingerprint}",
   "pairing.approve": "Схвалити",
   "pairing.refuse": "Відхилити",
+  "pairing.refuseAsk": "Справді відхилити?",
   "pairing.awaiting": "Цей екземпляр чекає на схвалення від {names}. Схвали його на одному з них у Налаштуваннях, Спарювання.",
   "pairing.offRelay": "Зараз його немає на цьому реле. Обидва екземпляри мають використовувати одне й те саме реле.",
   "pairing.ownKey": "Ключ цього екземпляра: {fingerprint}",

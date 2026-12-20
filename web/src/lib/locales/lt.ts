@@ -1944,6 +1944,7 @@ const lt: Partial<Translations> = {
   "pairing.fingerprint": "Raktas {fingerprint}",
   "pairing.approve": "Patvirtinti",
   "pairing.refuse": "Atmesti",
+  "pairing.refuseAsk": "Tikrai atmesti?",
   "pairing.awaiting": "Šis egzempliorius laukia {names} patvirtinimo. Patvirtink jį viename iš jų skiltyje Nustatymai, Susiejimas.",
   "pairing.offRelay": "Šiuo metu nėra šiame relay. Abu egzemplioriai turi naudoti tą patį relay.",
   "pairing.ownKey": "Šio egzemplioriaus raktas: {fingerprint}",

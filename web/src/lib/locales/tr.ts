@@ -3180,6 +3180,7 @@ const tr: Partial<Translations> = {
   "pairing.fingerprint": "Anahtar {fingerprint}",
   "pairing.approve": "Onayla",
   "pairing.refuse": "Reddet",
+  "pairing.refuseAsk": "Gerçekten reddedilsin mi?",
   "pairing.awaiting": "Bu örnek, {names} tarafından onaylanmayı bekliyor. Onlardan birinde Ayarlar, Eşleştirme altında onayla.",
   "pairing.offRelay": "Şu anda bu rölede değil. İki örnek de aynı röleyi kullanmalı.",
   "pairing.ownKey": "Bu örneğin anahtarı: {fingerprint}",

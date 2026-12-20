@@ -3180,6 +3180,7 @@ const da: Partial<Translations> = {
   "pairing.fingerprint": "Nøgle {fingerprint}",
   "pairing.approve": "Godkend",
   "pairing.refuse": "Afvis",
+  "pairing.refuseAsk": "Vil du virkelig afvise?",
   "pairing.awaiting": "Denne instans venter på godkendelse fra {names}. Godkend den på en af dem under Indstillinger, Parring.",
   "pairing.offRelay": "Er ikke på denne videresender lige nu. Begge instanser skal bruge den samme videresender.",
   "pairing.ownKey": "Nøgle til denne instans: {fingerprint}",

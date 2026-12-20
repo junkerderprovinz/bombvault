@@ -1944,6 +1944,7 @@ const sk: Partial<Translations> = {
   "pairing.fingerprint": "Kľúč {fingerprint}",
   "pairing.approve": "Schváliť",
   "pairing.refuse": "Odmietnuť",
+  "pairing.refuseAsk": "Naozaj odmietnuť?",
   "pairing.awaiting": "Táto inštancia čaká na schválenie od {names}. Schváľ ju na jednej z nich v Nastaveniach, Párovanie.",
   "pairing.offRelay": "Teraz nie je na tomto relay. Obe inštancie musia používať ten istý relay.",
   "pairing.ownKey": "Kľúč tejto inštancie: {fingerprint}",

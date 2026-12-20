@@ -3171,6 +3171,7 @@ const zh: Partial<Translations> = {
   "pairing.fingerprint": "密钥 {fingerprint}",
   "pairing.approve": "批准",
   "pairing.refuse": "拒绝",
+  "pairing.refuseAsk": "确定拒绝？",
   "pairing.awaiting": "此实例正在等待{names}批准。请在其中一个实例的“设置”的“配对”中批准它。",
   "pairing.offRelay": "目前不在这个中继上。两个实例必须使用同一个中继。",
   "pairing.ownKey": "此实例的密钥：{fingerprint}",

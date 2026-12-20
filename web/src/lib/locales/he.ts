@@ -3180,6 +3180,7 @@ const he: Partial<Translations> = {
   "pairing.fingerprint": "מפתח {fingerprint}",
   "pairing.approve": "אישור",
   "pairing.refuse": "דחייה",
+  "pairing.refuseAsk": "באמת לדחות?",
   "pairing.awaiting": "המופע הזה ממתין לאישור של {names}. אשר אותו באחד מהם תחת הגדרות, צימוד.",
   "pairing.offRelay": "כרגע לא על הממסר הזה. שני המופעים צריכים להשתמש באותו ממסר.",
   "pairing.ownKey": "המפתח של המופע הזה: {fingerprint}",

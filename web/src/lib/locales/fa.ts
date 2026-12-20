@@ -1944,6 +1944,7 @@ const fa: Partial<Translations> = {
   "pairing.fingerprint": "کلید {fingerprint}",
   "pairing.approve": "تأیید",
   "pairing.refuse": "رد",
+  "pairing.refuseAsk": "واقعاً رد شود؟",
   "pairing.awaiting": "این نمونه منتظر تأیید {names} است. آن را روی یکی از آن‌ها در تنظیمات، جفت‌سازی تأیید کن.",
   "pairing.offRelay": "اکنون روی این رله نیست. هر دو نمونه باید از یک رله استفاده کنند.",
   "pairing.ownKey": "کلید این نمونه: {fingerprint}",

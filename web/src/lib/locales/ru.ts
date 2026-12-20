@@ -3178,6 +3178,7 @@ const ru: Partial<Translations> = {
   "pairing.fingerprint": "Ключ {fingerprint}",
   "pairing.approve": "Одобрить",
   "pairing.refuse": "Отклонить",
+  "pairing.refuseAsk": "Точно отклонить?",
   "pairing.awaiting": "Этот экземпляр ждёт одобрения от {names}. Одобри его на одном из них в разделе Настройки, Сопряжение.",
   "pairing.offRelay": "Сейчас его нет на этом Relay. Оба экземпляра должны использовать один и тот же Relay.",
   "pairing.ownKey": "Ключ этого экземпляра: {fingerprint}",

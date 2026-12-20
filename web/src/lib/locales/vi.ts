@@ -3171,6 +3171,7 @@ const vi: Partial<Translations> = {
   "pairing.fingerprint": "Khóa {fingerprint}",
   "pairing.approve": "Duyệt",
   "pairing.refuse": "Từ chối",
+  "pairing.refuseAsk": "Từ chối thật chứ?",
   "pairing.awaiting": "Phiên bản này đang chờ {names} duyệt. Hãy duyệt nó trên một trong số đó tại Cài đặt, Ghép nối.",
   "pairing.offRelay": "Hiện không ở trên relay này. Cả hai phiên bản phải dùng cùng một relay.",
   "pairing.ownKey": "Khóa của phiên bản này: {fingerprint}",

@@ -3180,6 +3180,7 @@ const nl: Partial<Translations> = {
   "pairing.fingerprint": "Sleutel {fingerprint}",
   "pairing.approve": "Goedkeuren",
   "pairing.refuse": "Weigeren",
+  "pairing.refuseAsk": "Echt weigeren?",
   "pairing.awaiting": "Deze instantie wacht op goedkeuring door {names}. Keur haar op een ervan goed onder Instellingen, Koppeling.",
   "pairing.offRelay": "Op dit moment niet op deze relay. Beide instanties moeten dezelfde relay gebruiken.",
   "pairing.ownKey": "Sleutel van deze instantie: {fingerprint}",

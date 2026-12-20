@@ -3171,6 +3171,7 @@ const ja: Partial<Translations> = {
   "pairing.fingerprint": "鍵 {fingerprint}",
   "pairing.approve": "承認",
   "pairing.refuse": "拒否",
+  "pairing.refuseAsk": "本当に拒否しますか？",
   "pairing.awaiting": "このインスタンスは{names}からの承認を待っています。そのうちの 1 つで「設定」の「ペアリング」から承認してください。",
   "pairing.offRelay": "いまはこのリレーにいません。2つのインスタンスは同じリレーを使う必要があります。",
   "pairing.ownKey": "このインスタンスの鍵: {fingerprint}",

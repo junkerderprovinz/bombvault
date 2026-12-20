@@ -3180,6 +3180,7 @@ const sv: Partial<Translations> = {
   "pairing.fingerprint": "Nyckel {fingerprint}",
   "pairing.approve": "Godkänn",
   "pairing.refuse": "Neka",
+  "pairing.refuseAsk": "Neka på riktigt?",
   "pairing.awaiting": "Den här instansen väntar på godkännande från {names}. Godkänn den på en av dem under Inställningar, Parkoppling.",
   "pairing.offRelay": "Finns inte på det här reläet just nu. Båda instanserna måste använda samma relä.",
   "pairing.ownKey": "Den här instansens nyckel: {fingerprint}",

@@ -1944,6 +1944,7 @@ const is: Partial<Translations> = {
   "pairing.fingerprint": "Lykill {fingerprint}",
   "pairing.approve": "Samþykkja",
   "pairing.refuse": "Hafna",
+  "pairing.refuseAsk": "Hafna í alvöru?",
   "pairing.awaiting": "Þetta tilvik bíður samþykkis frá {names}. Samþykktu það á einu þeirra undir Stillingar, Pörun.",
   "pairing.offRelay": "Er ekki á þessu relay núna. Bæði tilvikin verða að nota sama relay.",
   "pairing.ownKey": "Lykill þessa tilviks: {fingerprint}",

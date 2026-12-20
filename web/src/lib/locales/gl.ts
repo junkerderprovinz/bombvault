@@ -1944,6 +1944,7 @@ const gl: Partial<Translations> = {
   "pairing.fingerprint": "Chave {fingerprint}",
   "pairing.approve": "Aprobar",
   "pairing.refuse": "Rexeitar",
+  "pairing.refuseAsk": "Seguro que o queres rexeitar?",
   "pairing.awaiting": "Esta instancia agarda a aprobación de {names}. Apróbaa nunha delas en Configuración, Emparellamento.",
   "pairing.offRelay": "Agora mesmo non está neste relé. As dúas instancias deben usar o mesmo relé.",
   "pairing.ownKey": "Chave desta instancia: {fingerprint}",

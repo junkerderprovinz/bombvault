@@ -1944,6 +1944,7 @@ const lv: Partial<Translations> = {
   "pairing.fingerprint": "Atslēga {fingerprint}",
   "pairing.approve": "Apstiprināt",
   "pairing.refuse": "Noraidīt",
+  "pairing.refuseAsk": "Tiešām noraidīt?",
   "pairing.awaiting": "Šī instance gaida apstiprinājumu no {names}. Apstiprini to kādā no tām sadaļā Iestatījumi, Pārošana.",
   "pairing.offRelay": "Pašlaik nav šajā relay. Abām instancēm jāizmanto viens un tas pats relay.",
   "pairing.ownKey": "Šīs instances atslēga: {fingerprint}",

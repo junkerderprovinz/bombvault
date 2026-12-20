@@ -3180,6 +3180,7 @@ const fr: Partial<Translations> = {
   "pairing.fingerprint": "Clé {fingerprint}",
   "pairing.approve": "Approuver",
   "pairing.refuse": "Refuser",
+  "pairing.refuseAsk": "Vraiment refuser ?",
   "pairing.awaiting": "Cette instance attend l'approbation de {names}. Approuvez-la sur l'une d'elles dans Paramètres, Appairage.",
   "pairing.offRelay": "Pas sur ce relais pour le moment. Les deux instances doivent utiliser le même relais.",
   "pairing.ownKey": "Clé de cette instance : {fingerprint}",

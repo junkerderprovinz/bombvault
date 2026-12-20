@@ -1944,6 +1944,7 @@ const hi: Partial<Translations> = {
   "pairing.fingerprint": "कुंजी {fingerprint}",
   "pairing.approve": "मंज़ूर करें",
   "pairing.refuse": "अस्वीकार करें",
+  "pairing.refuseAsk": "सच में अस्वीकार करें?",
   "pairing.awaiting": "यह इंस्टेंस {names} से मंज़ूरी की प्रतीक्षा में है। उनमें से किसी एक पर सेटिंग्स, पेयरिंग में इसे मंज़ूर करें।",
   "pairing.offRelay": "अभी इस रिले पर नहीं है। दोनों इंस्टेंस को एक ही रिले इस्तेमाल करना होगा।",
   "pairing.ownKey": "इस इंस्टेंस की कुंजी: {fingerprint}",

@@ -4,6 +4,7 @@ import { Badge } from "@glimstone/react/Badge";
 import { Notice } from "@glimstone/react/Notice";
 import { useState, type ReactNode } from "react";
 import { Button } from "../../../components/Button";
+import { ConfirmButton } from "../../../components/ConfirmButton";
 import { IconConfirm, IconReject } from "../../../components/glyphs";
 import { approveMember, refuseMember, type GroupMember, type GroupState, type WaitingMember } from "../../../lib/api";
 import { useT } from "../../../lib/i18n";
@@ -88,12 +89,14 @@ export function GroupCard({
                       .filter(Boolean)
                       .join(" · ")}
                   >
-                    <Button
+                    <ConfirmButton
                       label={t("pairing.refuse")}
                       labelKey="pairing.refuse"
+                      question={t("pairing.refuseAsk")}
                       glyph={<IconReject />}
+                      tone="neutral"
                       glyphOnly={!desktop}
-                      onClick={() => void decide(w, false)}
+                      onConfirm={() => void decide(w, false)}
                       disabled={busy !== null}
                     />
                     <Button

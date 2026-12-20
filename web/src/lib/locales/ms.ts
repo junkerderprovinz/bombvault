@@ -1944,6 +1944,7 @@ const ms: Partial<Translations> = {
   "pairing.fingerprint": "Kunci {fingerprint}",
   "pairing.approve": "Luluskan",
   "pairing.refuse": "Tolak",
+  "pairing.refuseAsk": "Betul mahu tolak?",
   "pairing.awaiting": "Instans ini menunggu kelulusan daripada {names}. Luluskannya pada salah satu daripadanya di Tetapan, Gandingan.",
   "pairing.offRelay": "Buat masa ini tiada pada relay ini. Kedua-dua instans mesti menggunakan relay yang sama.",
   "pairing.ownKey": "Kunci instans ini: {fingerprint}",

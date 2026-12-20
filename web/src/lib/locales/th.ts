@@ -3181,6 +3181,7 @@ const th: Partial<Translations> = {
   "pairing.fingerprint": "คีย์ {fingerprint}",
   "pairing.approve": "อนุมัติ",
   "pairing.refuse": "ปฏิเสธ",
+  "pairing.refuseAsk": "ปฏิเสธจริงไหม?",
   "pairing.awaiting": "อินสแตนซ์นี้กำลังรอการอนุมัติจาก {names} อนุมัติได้บนอินสแตนซ์ใดก็ได้ที่การตั้งค่า การจับคู่",
   "pairing.offRelay": "ตอนนี้ไม่ได้อยู่บนรีเลย์นี้ ทั้งสองอินสแตนซ์ต้องใช้รีเลย์เดียวกัน",
   "pairing.ownKey": "คีย์ของอินสแตนซ์นี้: {fingerprint}",

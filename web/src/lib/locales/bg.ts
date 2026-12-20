@@ -1944,6 +1944,7 @@ const bg: Partial<Translations> = {
   "pairing.fingerprint": "Ключ {fingerprint}",
   "pairing.approve": "Одобри",
   "pairing.refuse": "Откажи",
+  "pairing.refuseAsk": "Наистина ли да се откаже?",
   "pairing.awaiting": "Тази инстанция чака одобрение от {names}. Одобри я на някоя от тях в Настройки, Сдвояване.",
   "pairing.offRelay": "В момента не е на този препредавател. И двете инстанции трябва да ползват един и същ препредавател.",
   "pairing.ownKey": "Ключ на тази инстанция: {fingerprint}",
