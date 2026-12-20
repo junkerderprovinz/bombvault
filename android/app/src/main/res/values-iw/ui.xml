@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">לנתק באמת?</string>
     <string name="ui_unpaired">השרת %1$s נותק</string>
     <string name="ui_server_none_sub">צמד את הטלפון לשרת BombVault שלך ותשלוט בו מכאן.</string>
-    <string name="ui_pair_intro">הזן את שתים עשרה המילים של השרת שלך או סרוק את קוד ה QR שלו. שניהם נמצאים בדף צימוד טלפון בשרת.</string>
-    <string name="ui_pair_phrase">משפט צימוד</string>
+    <string name="ui_pair_intro">הזן את שתים עשרה המילים של השרת שלך או סרוק את קוד ה QR שלו. שניהם נמצאים בשרת תחת הגדרות, צימוד.</string>
+    <string name="ui_pair_phrase">ביטוי</string>
     <string name="ui_pair_paste">הדבקה</string>
     <string name="ui_pair_go">צימוד</string>
     <string name="ui_pair_busy">מחפש את השרת</string>
     <string name="ui_pair_fail">אני לא מוצא את השרת</string>
-    <string name="ui_pair_fail_sub">בדוק את המילים ואת זה שהשרת באותה רשת.</string>
+    <string name="ui_pair_fail_sub">בדוק את המילים ואת החיבור לאינטרנט. אם השרת שלך משתמש בממסר משלו, סרוק את קוד ה QR, כי המילים לא כוללות את הכתובת שלו.</string>
     <string name="ui_pair_ok">מצומד עם %1$s</string>
     <string name="ui_pair_ok_sub">עכשיו תמצא את השרת בלשונית שרת.</string>
     <string name="ui_pair_err_count">יש כאן %1$d מילים. צריך בדיוק שתים עשרה.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">גיבוי הגדרות</string>
     <string name="ui_file_ask_password">לקובץ הזה יש סיסמה. הזן אותה וההגדרות שלך יחזרו.</string>
     <string name="ui_file_wrong">הסיסמה הזאת לא פותחת את הקובץ.</string>
-    <string name="ui_file_ask_words">אין בקובץ הזה פרטי התחברות. שתים עשרה מילות השחזור שלך יחזירו את הצימוד.</string>
-    <string name="ui_file_words">מילות שחזור</string>
+    <string name="ui_file_ask_words">אין בקובץ הזה פרטי התחברות. שתים עשרה המילים של השרת שלך יחזירו את הצימוד.</string>
+    <string name="ui_file_words">שתים עשרה המילים</string>
     <string name="ui_file_loaded">ההגדרות שוחזרו</string>
     <string name="ui_file_refused">קובץ ההגדרות הזה פגום או שאי אפשר לקרוא אותו.</string>
     <string name="ui_file_refused_kind">זה לא קובץ הגדרות של BombVault.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">הגדרות האפליקציה</string>
     <string name="ui_file_settings_tip">אחרי הייבוא הכול נראה ועובד כמו קודם.</string>
     <string name="ui_file_secrets">סוד הצימוד, סיסמאות ופרטי התחברות</string>
-    <string name="ui_file_secrets_tip">הם נכנסים לקובץ רק עם סיסמה, ותמיד מוצפנים. אם הם חסרים, תקליד בייבוא את שתים עשרה מילות השחזור שלך.</string>
+    <string name="ui_file_secrets_tip">הם נכנסים לקובץ רק עם סיסמה, ותמיד מוצפנים. אם הם חסרים, תקליד בייבוא את שתים עשרה המילים של השרת שלך.</string>
     <string name="ui_file_backups">גיבויים והיסטוריה</string>
     <string name="ui_file_backups_tip">הם נשארים כמו שהם, גם בייצוא וגם בייבוא.</string>
     <string name="ui_file_move">ייצוא וייבוא</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">הסיסמאות לא זהות.</string>
     <string name="ui_file_password_tip">הסיסמה מצפינה את כל הקובץ. תצטרך אותה שוב בייבוא.</string>
     <string name="ui_file_creds">לכלול פרטי התחברות</string>
-    <string name="ui_file_creds_tip">אלה סוד הצימוד, הסיסמאות ופרטי ההתחברות. בלעדיהם תקליד בייבוא הקובץ את שתים עשרה מילות השחזור שלך.</string>
+    <string name="ui_file_creds_tip">אלה סוד הצימוד, הסיסמאות ופרטי ההתחברות. בלעדיהם תקליד בייבוא הקובץ את שתים עשרה המילים של השרת שלך.</string>
     <string name="ui_file_export">ייצוא</string>
     <string name="ui_file_import">ייבוא</string>
     <string name="ui_give_coffee">קנו לי קפה</string>

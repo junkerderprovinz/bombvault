@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Wirklich trennen?</string>
     <string name="ui_unpaired">%1$s ist getrennt</string>
     <string name="ui_server_none_sub">Koppele das Handy mit deinem BombVault Server, dann steuerst du ihn von hier.</string>
-    <string name="ui_pair_intro">Gib die zwölf Wörter deines Servers ein oder scanne seinen QR-Code. Du findest beides auf der Seite Handy koppeln deines Servers.</string>
-    <string name="ui_pair_phrase">Kopplungsphrase</string>
+    <string name="ui_pair_intro">Gib die zwölf Wörter deines Servers ein oder scanne seinen QR-Code. Du findest beides auf deinem Server unter Einstellungen, Kopplung.</string>
+    <string name="ui_pair_phrase">Phrase</string>
     <string name="ui_pair_paste">Einfügen</string>
     <string name="ui_pair_go">Koppeln</string>
     <string name="ui_pair_busy">Ich suche den Server</string>
     <string name="ui_pair_fail">Ich finde den Server nicht</string>
-    <string name="ui_pair_fail_sub">Prüfe die Wörter und ob der Server im selben Netz hängt.</string>
+    <string name="ui_pair_fail_sub">Prüfe die Wörter und deine Internetverbindung. Nutzt dein Server ein eigenes Relay, scanne den QR-Code, denn in den Wörtern steht die Adresse nicht.</string>
     <string name="ui_pair_ok">Gekoppelt mit %1$s</string>
     <string name="ui_pair_ok_sub">Den Server findest du jetzt unten im Reiter Server.</string>
     <string name="ui_pair_err_count">Das sind %1$d Wörter. Es müssen genau zwölf sein.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Einstellungssicherung</string>
     <string name="ui_file_ask_password">Diese Datei hat ein Passwort. Gib es ein, dann kommen deine Einstellungen zurück.</string>
     <string name="ui_file_wrong">Mit diesem Passwort geht die Datei nicht auf.</string>
-    <string name="ui_file_ask_words">In dieser Datei stecken keine Zugangsdaten. Mit deinen zwölf Wiederherstellungswörtern holst du die Kopplung zurück.</string>
-    <string name="ui_file_words">Wiederherstellungswörter</string>
+    <string name="ui_file_ask_words">In dieser Datei stecken keine Zugangsdaten. Mit den zwölf Wörtern deines Servers holst du die Kopplung zurück.</string>
+    <string name="ui_file_words">Die zwölf Wörter</string>
     <string name="ui_file_loaded">Einstellungen wiederhergestellt</string>
     <string name="ui_file_refused">Diese Einstellungsdatei ist beschädigt oder lässt sich nicht lesen.</string>
     <string name="ui_file_refused_kind">Das ist keine Einstellungsdatei von BombVault.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">App-Einstellungen</string>
     <string name="ui_file_settings_tip">Nach dem Import sieht alles wieder so aus und läuft wie vorher.</string>
     <string name="ui_file_secrets">Kopplungsgeheimnis, Passwörter und Zugangsdaten</string>
-    <string name="ui_file_secrets_tip">Sie kommen nur mit einem Passwort in die Datei, und dann verschlüsselt. Fehlen sie, tippst du beim Import deine zwölf Wiederherstellungswörter.</string>
+    <string name="ui_file_secrets_tip">Sie kommen nur mit einem Passwort in die Datei, und dann verschlüsselt. Fehlen sie, tippst du beim Import die zwölf Wörter deines Servers.</string>
     <string name="ui_file_backups">Sicherungen und Verlauf</string>
     <string name="ui_file_backups_tip">Sie bleiben unberührt, beim Export und beim Import.</string>
     <string name="ui_file_move">Exportieren und importieren</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">Die Passwörter sind nicht gleich.</string>
     <string name="ui_file_password_tip">Mit dem Passwort wird die ganze Datei verschlüsselt. Beim Import brauchst du es wieder.</string>
     <string name="ui_file_creds">Zugangsdaten mitsichern</string>
-    <string name="ui_file_creds_tip">Das sind Kopplungsgeheimnis, Passwörter und Zugangsdaten. Ohne sie tippst du beim Import deine zwölf Wiederherstellungswörter.</string>
+    <string name="ui_file_creds_tip">Das sind Kopplungsgeheimnis, Passwörter und Zugangsdaten. Ohne sie tippst du beim Import die zwölf Wörter deines Servers.</string>
     <string name="ui_file_export">Exportieren</string>
     <string name="ui_file_import">Importieren</string>
     <string name="ui_give_coffee">Kaffee spendieren</string>

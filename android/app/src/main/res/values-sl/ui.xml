@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Res prekiniti?</string>
     <string name="ui_unpaired">Povezava prekinjena: %1$s</string>
     <string name="ui_server_none_sub">Seznani telefon s strežnikom BombVault in upravljaj ga od tukaj.</string>
-    <string name="ui_pair_intro">Vnesi dvanajst besed svojega strežnika ali skeniraj njegovo kodo QR. Oboje najdeš na strani Seznani telefon na strežniku.</string>
-    <string name="ui_pair_phrase">Besede za seznanitev</string>
+    <string name="ui_pair_intro">Vnesi dvanajst besed svojega strežnika ali skeniraj njegovo kodo QR. Oboje najdeš na svojem strežniku pod Nastavitve, Seznanjanje.</string>
+    <string name="ui_pair_phrase">Fraza</string>
     <string name="ui_pair_paste">Prilepi</string>
     <string name="ui_pair_go">Seznani</string>
     <string name="ui_pair_busy">Iščem strežnik</string>
     <string name="ui_pair_fail">Strežnika ne najdem</string>
-    <string name="ui_pair_fail_sub">Preveri besede in ali je strežnik v istem omrežju.</string>
+    <string name="ui_pair_fail_sub">Preveri besede in internetno povezavo. Če tvoj strežnik uporablja lasten relay, skeniraj kodo QR, ker besede ne vsebujejo njegovega naslova.</string>
     <string name="ui_pair_ok">Seznanjeno s: %1$s</string>
     <string name="ui_pair_ok_sub">Strežnik zdaj najdeš v zavihku Strežnik.</string>
     <string name="ui_pair_err_count">To je %1$d besed. Potrebnih je natanko dvanajst.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Varnostna kopija nastavitev</string>
     <string name="ui_file_ask_password">Ta datoteka ima geslo. Vpiši ga in tvoje nastavitve se vrnejo.</string>
     <string name="ui_file_wrong">To geslo datoteke ne odpre.</string>
-    <string name="ui_file_ask_words">V tej datoteki ni prijav. Seznanitev vrneš s svojimi dvanajstimi besedami za obnovitev.</string>
-    <string name="ui_file_words">Obnovitvene besede</string>
+    <string name="ui_file_ask_words">V tej datoteki ni prijav. Seznanitev vrneš z dvanajstimi besedami svojega strežnika.</string>
+    <string name="ui_file_words">Dvanajst besed</string>
     <string name="ui_file_loaded">Nastavitve obnovljene</string>
     <string name="ui_file_refused">Ta datoteka z nastavitvami je poškodovana ali je ni mogoče prebrati.</string>
     <string name="ui_file_refused_kind">To ni datoteka z nastavitvami BombVault.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">Nastavitve aplikacije</string>
     <string name="ui_file_settings_tip">Tako je po uvozu vse videti in deluje kot prej.</string>
     <string name="ui_file_secrets">Skrivnost seznanitve, gesla in prijave</string>
-    <string name="ui_file_secrets_tip">V datoteko gredo samo z geslom in vedno šifrirani. Če manjkajo, ob uvozu vpišeš svojih dvanajst besed za obnovitev.</string>
+    <string name="ui_file_secrets_tip">V datoteko gredo samo z geslom in vedno šifrirani. Če manjkajo, ob uvozu vpišeš dvanajst besed svojega strežnika.</string>
     <string name="ui_file_backups">Varnostne kopije in zgodovina</string>
     <string name="ui_file_backups_tip">Ostanejo nedotaknjene, tako ob izvozu kot ob uvozu.</string>
     <string name="ui_file_move">Izvoz in uvoz</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">Gesli se ne ujemata.</string>
     <string name="ui_file_password_tip">Geslo šifrira celotno datoteko. Ob uvozu ga spet potrebuješ.</string>
     <string name="ui_file_creds">Vključi podatke za prijavo</string>
-    <string name="ui_file_creds_tip">To so skrivnost seznanitve, gesla in prijave. Brez njih ob uvozu vpišeš svojih dvanajst besed za obnovitev.</string>
+    <string name="ui_file_creds_tip">To so skrivnost seznanitve, gesla in prijave. Brez njih ob uvozu vpišeš dvanajst besed svojega strežnika.</string>
     <string name="ui_file_export">Izvozi</string>
     <string name="ui_file_import">Uvoz</string>
     <string name="ui_give_coffee">Časti kavo</string>

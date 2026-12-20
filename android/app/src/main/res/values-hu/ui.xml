@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Tényleg leválasztod?</string>
     <string name="ui_unpaired">%1$s leválasztva</string>
     <string name="ui_server_none_sub">Párosítsd a telefont a BombVault szerveroddel, és innen vezérelheted.</string>
-    <string name="ui_pair_intro">Add meg a szervered tizenkét szavát, vagy olvasd be a QR-kódját. Mindkettőt a szervered Telefon párosítása oldalán találod.</string>
-    <string name="ui_pair_phrase">Párosító szavak</string>
+    <string name="ui_pair_intro">Add meg a szervered tizenkét szavát, vagy olvasd be a QR-kódját. Mindkettőt a szervereden találod a Beállítások, Párosítás alatt.</string>
+    <string name="ui_pair_phrase">Jelmondat</string>
     <string name="ui_pair_paste">Beillesztés</string>
     <string name="ui_pair_go">Párosítás</string>
     <string name="ui_pair_busy">Keresem a szervert</string>
     <string name="ui_pair_fail">Nem találom a szervert</string>
-    <string name="ui_pair_fail_sub">Ellenőrizd a szavakat, és hogy a szerver ugyanabban a hálózatban van-e.</string>
+    <string name="ui_pair_fail_sub">Ellenőrizd a szavakat és az internetkapcsolatodat. Ha a szervered saját relayt használ, olvasd be a QR-kódot, mert a szavakban nincs benne a címe.</string>
     <string name="ui_pair_ok">Párosítva ezzel: %1$s</string>
     <string name="ui_pair_ok_sub">A szervert most a Szerver fülön találod.</string>
     <string name="ui_pair_err_count">Ez %1$d szó. Pontosan tizenkettőre van szükség.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Beállítások biztonsági mentése</string>
     <string name="ui_file_ask_password">Ehhez a fájlhoz jelszó tartozik. Add meg, és visszatérnek a beállításaid.</string>
     <string name="ui_file_wrong">Ez a jelszó nem nyitja meg a fájlt.</string>
-    <string name="ui_file_ask_words">Ebben a fájlban nincsenek bejelentkezések. A tizenkét helyreállítási szavad visszahozza a párosítást.</string>
-    <string name="ui_file_words">Helyreállítási szavak</string>
+    <string name="ui_file_ask_words">Ebben a fájlban nincsenek bejelentkezések. A szervered tizenkét szava visszahozza a párosítást.</string>
+    <string name="ui_file_words">A tizenkét szó</string>
     <string name="ui_file_loaded">Beállítások visszaállítva</string>
     <string name="ui_file_refused">Ez a beállításfájl sérült, vagy nem olvasható.</string>
     <string name="ui_file_refused_kind">Ez nem BombVault beállításfájl.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">Appbeállítások</string>
     <string name="ui_file_settings_tip">Így importálás után minden úgy néz ki és úgy működik, mint előtte.</string>
     <string name="ui_file_secrets">Párosítási titok, jelszavak és bejelentkezések</string>
-    <string name="ui_file_secrets_tip">Csak jelszóval kerülnek a fájlba, és akkor titkosítva. Ha hiányoznak, importáláskor a tizenkét helyreállítási szavadat írod be.</string>
+    <string name="ui_file_secrets_tip">Csak jelszóval kerülnek a fájlba, és akkor titkosítva. Ha hiányoznak, importáláskor a szervered tizenkét szavát írod be.</string>
     <string name="ui_file_backups">Mentések és előzmények</string>
     <string name="ui_file_backups_tip">Érintetlenek maradnak exportáláskor és importáláskor is.</string>
     <string name="ui_file_move">Exportálás és importálás</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">A két jelszó nem egyezik.</string>
     <string name="ui_file_password_tip">A jelszó az egész fájlt titkosítja. Importáláskor újra szükséged lesz rá.</string>
     <string name="ui_file_creds">Belépési adatok mentése is</string>
-    <string name="ui_file_creds_tip">Ez a párosítási titok, a jelszavak és a bejelentkezések. Nélkülük a fájl importálásakor a tizenkét helyreállítási szavadat írod be.</string>
+    <string name="ui_file_creds_tip">Ez a párosítási titok, a jelszavak és a bejelentkezések. Nélkülük a fájl importálásakor a szervered tizenkét szavát írod be.</string>
     <string name="ui_file_export">Exportálás</string>
     <string name="ui_file_import">Importálás</string>
     <string name="ui_give_coffee">Hívj meg egy kávéra</string>

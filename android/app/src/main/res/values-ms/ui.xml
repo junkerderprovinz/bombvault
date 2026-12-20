@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Betul mahu putuskan gandingan?</string>
     <string name="ui_unpaired">Gandingan %1$s diputuskan</string>
     <string name="ui_server_none_sub">Gandingkan telefon dengan pelayan BombVault anda dan anda mengawalnya dari sini.</string>
-    <string name="ui_pair_intro">Masukkan dua belas perkataan pelayan anda atau imbas kod QR-nya. Kedua-duanya ada pada halaman Pair phone pada pelayan anda.</string>
-    <string name="ui_pair_phrase">Perkataan gandingan</string>
+    <string name="ui_pair_intro">Masukkan dua belas perkataan pelayan anda atau imbas kod QR-nya. Kedua-duanya ada pada pelayan anda di bawah Tetapan, Gandingan.</string>
+    <string name="ui_pair_phrase">Frasa</string>
     <string name="ui_pair_paste">Tampal</string>
     <string name="ui_pair_go">Gandingkan</string>
     <string name="ui_pair_busy">Mencari pelayan</string>
     <string name="ui_pair_fail">Saya tidak menemui pelayan</string>
-    <string name="ui_pair_fail_sub">Semak perkataan itu dan pastikan pelayan berada dalam rangkaian yang sama.</string>
+    <string name="ui_pair_fail_sub">Semak perkataan itu dan sambungan internet anda. Jika pelayan anda menggunakan relay sendiri, imbas kod QR, kerana perkataan itu tidak mengandungi alamatnya.</string>
     <string name="ui_pair_ok">Digandingkan dengan %1$s</string>
     <string name="ui_pair_ok_sub">Anda menemui pelayan dalam tab Pelayan sekarang.</string>
     <string name="ui_pair_err_count">Itu %1$d perkataan. Ia perlukan tepat dua belas.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Sandaran tetapan</string>
     <string name="ui_file_ask_password">Fail ini ada kata laluan. Masukkannya dan tetapan anda akan kembali.</string>
     <string name="ui_file_wrong">Kata laluan itu tidak membuka fail ini.</string>
-    <string name="ui_file_ask_words">Tiada butiran log masuk dalam fail ini. Dua belas perkataan pemulihan anda akan mengembalikan gandingan.</string>
-    <string name="ui_file_words">Perkataan pemulihan</string>
+    <string name="ui_file_ask_words">Tiada butiran log masuk dalam fail ini. Dua belas perkataan pelayan anda akan mengembalikan gandingan.</string>
+    <string name="ui_file_words">Dua belas perkataan itu</string>
     <string name="ui_file_loaded">Tetapan dipulihkan</string>
     <string name="ui_file_refused">Fail tetapan ini rosak atau tidak dapat dibaca.</string>
     <string name="ui_file_refused_kind">Ini bukan fail tetapan BombVault.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">Tetapan apl</string>
     <string name="ui_file_settings_tip">Selepas diimport, semuanya kelihatan dan berjalan seperti dahulu.</string>
     <string name="ui_file_secrets">Rahsia gandingan, kata laluan dan butiran log masuk</string>
-    <string name="ui_file_secrets_tip">Ia dimasukkan ke dalam fail hanya dengan kata laluan, dan sentiasa disulitkan. Jika tiada, anda menaip dua belas perkataan pemulihan semasa mengimport.</string>
+    <string name="ui_file_secrets_tip">Ia dimasukkan ke dalam fail hanya dengan kata laluan, dan sentiasa disulitkan. Jika tiada, anda menaip dua belas perkataan pelayan anda semasa mengimport.</string>
     <string name="ui_file_backups">Sandaran dan sejarah</string>
     <string name="ui_file_backups_tip">Ia kekal tidak disentuh, semasa eksport mahupun import.</string>
     <string name="ui_file_move">Eksport dan import</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">Kata laluan tidak sepadan.</string>
     <string name="ui_file_password_tip">Kata laluan ini menyulitkan seluruh fail. Anda memerlukannya lagi semasa mengimport.</string>
     <string name="ui_file_creds">Sertakan kelayakan log masuk</string>
-    <string name="ui_file_creds_tip">Ini ialah rahsia gandingan, kata laluan dan butiran log masuk. Tanpanya anda menaip dua belas perkataan pemulihan semasa mengimport fail.</string>
+    <string name="ui_file_creds_tip">Ini ialah rahsia gandingan, kata laluan dan butiran log masuk. Tanpanya anda menaip dua belas perkataan pelayan anda semasa mengimport fail.</string>
     <string name="ui_file_export">Eksport</string>
     <string name="ui_file_import">Import</string>
     <string name="ui_give_coffee">Belanja saya kopi</string>

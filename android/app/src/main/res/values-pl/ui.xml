@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Na pewno rozłączyć?</string>
     <string name="ui_unpaired">Rozłączono: %1$s</string>
     <string name="ui_server_none_sub">Sparuj telefon ze swoim serwerem BombVault, a stąd nim pokierujesz.</string>
-    <string name="ui_pair_intro">Wpisz dwanaście słów ze swojego serwera albo zeskanuj jego kod QR. Jedno i drugie znajdziesz na stronie Sparuj telefon na serwerze.</string>
-    <string name="ui_pair_phrase">Słowa parowania</string>
+    <string name="ui_pair_intro">Wpisz dwanaście słów ze swojego serwera albo zeskanuj jego kod QR. Jedno i drugie znajdziesz na serwerze w Ustawieniach, Parowanie.</string>
+    <string name="ui_pair_phrase">Fraza</string>
     <string name="ui_pair_paste">Wklej</string>
     <string name="ui_pair_go">Sparuj</string>
     <string name="ui_pair_busy">Szukam serwera</string>
     <string name="ui_pair_fail">Nie mogę znaleźć serwera</string>
-    <string name="ui_pair_fail_sub">Sprawdź słowa i czy serwer jest w tej samej sieci.</string>
+    <string name="ui_pair_fail_sub">Sprawdź słowa i połączenie z internetem. Jeśli twój serwer używa własnego relay, zeskanuj kod QR, bo słowa nie zawierają jego adresu.</string>
     <string name="ui_pair_ok">Sparowano z %1$s</string>
     <string name="ui_pair_ok_sub">Serwer znajdziesz teraz na dole w zakładce Serwer.</string>
     <string name="ui_pair_err_count">To jest %1$d słów. Potrzeba dokładnie dwunastu.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Kopia zapasowa ustawień</string>
     <string name="ui_file_ask_password">Ten plik ma hasło. Wpisz je, a twoje ustawienia wrócą.</string>
     <string name="ui_file_wrong">To hasło nie otwiera pliku.</string>
-    <string name="ui_file_ask_words">W tym pliku nie ma danych logowania. Parowanie przywrócisz swoimi dwunastoma słowami odzyskiwania.</string>
-    <string name="ui_file_words">Słowa odzyskiwania</string>
+    <string name="ui_file_ask_words">W tym pliku nie ma danych logowania. Parowanie przywrócisz dwunastoma słowami ze swojego serwera.</string>
+    <string name="ui_file_words">Dwanaście słów</string>
     <string name="ui_file_loaded">Ustawienia przywrócone</string>
     <string name="ui_file_refused">Ten plik ustawień jest uszkodzony albo nie da się go odczytać.</string>
     <string name="ui_file_refused_kind">To nie jest plik ustawień BombVault.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">Ustawienia aplikacji</string>
     <string name="ui_file_settings_tip">Dzięki nim po imporcie wszystko wygląda i działa jak wcześniej.</string>
     <string name="ui_file_secrets">Sekret parowania, hasła i dane logowania</string>
-    <string name="ui_file_secrets_tip">Trafiają do pliku tylko z hasłem i zawsze zaszyfrowane. Jeśli ich zabraknie, przy imporcie wpiszesz swoje dwanaście słów odzyskiwania.</string>
+    <string name="ui_file_secrets_tip">Trafiają do pliku tylko z hasłem i zawsze zaszyfrowane. Jeśli ich zabraknie, przy imporcie wpiszesz dwanaście słów ze swojego serwera.</string>
     <string name="ui_file_backups">Kopie i historia</string>
     <string name="ui_file_backups_tip">Pozostają nietknięte, zarówno przy eksporcie, jak i przy imporcie.</string>
     <string name="ui_file_move">Eksport i import</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">Hasła nie są takie same.</string>
     <string name="ui_file_password_tip">Hasło szyfruje cały plik. Będzie ci znów potrzebne przy imporcie.</string>
     <string name="ui_file_creds">Dołącz dane logowania</string>
-    <string name="ui_file_creds_tip">To sekret parowania, hasła i dane logowania. Bez nich przy imporcie wpiszesz swoje dwanaście słów odzyskiwania.</string>
+    <string name="ui_file_creds_tip">To sekret parowania, hasła i dane logowania. Bez nich przy imporcie wpiszesz dwanaście słów ze swojego serwera.</string>
     <string name="ui_file_export">Eksportuj</string>
     <string name="ui_file_import">Import</string>
     <string name="ui_give_coffee">Postaw mi kawę</string>

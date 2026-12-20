@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Kas eraldad tõesti?</string>
     <string name="ui_unpaired">%1$s on eraldatud</string>
     <string name="ui_server_none_sub">Seo telefon oma BombVaulti serveriga ja juhid seda siit.</string>
-    <string name="ui_pair_intro">Sisesta oma serveri kaksteist sõna või skanni selle QR-kood. Leiad mõlemad oma serveri lehelt Seo telefon.</string>
-    <string name="ui_pair_phrase">Sidumissõnad</string>
+    <string name="ui_pair_intro">Sisesta oma serveri kaksteist sõna või skanni selle QR-kood. Leiad mõlemad oma serverist: Seaded, Sidumine.</string>
+    <string name="ui_pair_phrase">Fraas</string>
     <string name="ui_pair_paste">Kleebi</string>
     <string name="ui_pair_go">Seo</string>
     <string name="ui_pair_busy">Otsin serverit</string>
     <string name="ui_pair_fail">Ma ei leia serverit</string>
-    <string name="ui_pair_fail_sub">Kontrolli sõnu ja seda, et server on samas võrgus.</string>
+    <string name="ui_pair_fail_sub">Kontrolli sõnu ja internetiühendust. Kui su server kasutab oma edastajat, skanni QR-kood, sest sõnades selle aadressi pole.</string>
     <string name="ui_pair_ok">Seotud serveriga %1$s</string>
     <string name="ui_pair_ok_sub">Serveri leiad nüüd vahekaardilt Server.</string>
     <string name="ui_pair_err_count">See on %1$d sõna. Vaja on täpselt kaksteist.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Seadete varukoopia</string>
     <string name="ui_file_ask_password">Sellel failil on parool. Sisesta see ja sinu seaded tulevad tagasi.</string>
     <string name="ui_file_wrong">See parool ei ava faili.</string>
-    <string name="ui_file_ask_words">Selles failis pole sisselogimisi. Sinu kaksteist taastesõna toovad sidumise tagasi.</string>
-    <string name="ui_file_words">Taastesõnad</string>
+    <string name="ui_file_ask_words">Selles failis pole sisselogimisi. Sinu serveri kaksteist sõna toovad sidumise tagasi.</string>
+    <string name="ui_file_words">Kaksteist sõna</string>
     <string name="ui_file_loaded">Seaded taastatud</string>
     <string name="ui_file_refused">See seadetefail on rikutud või seda ei saa lugeda.</string>
     <string name="ui_file_refused_kind">See pole BombVaulti seadetefail.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">Rakenduse seaded</string>
     <string name="ui_file_settings_tip">Nii näeb kõik pärast importi välja ja töötab nagu enne.</string>
     <string name="ui_file_secrets">Sidumissaladus, paroolid ja sisselogimised</string>
-    <string name="ui_file_secrets_tip">Need lähevad faili ainult parooliga ja siis krüpteeritult. Kui need puuduvad, sisestad importimisel oma kaksteist taastesõna.</string>
+    <string name="ui_file_secrets_tip">Need lähevad faili ainult parooliga ja siis krüpteeritult. Kui need puuduvad, sisestad importimisel oma serveri kaksteist sõna.</string>
     <string name="ui_file_backups">Varukoopiad ja ajalugu</string>
     <string name="ui_file_backups_tip">Need jäävad puutumata, nii eksportimisel kui ka importimisel.</string>
     <string name="ui_file_move">Eksport ja import</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">Paroolid ei kattu.</string>
     <string name="ui_file_password_tip">Parool krüpteerib kogu faili. Importimisel on sul seda jälle vaja.</string>
     <string name="ui_file_creds">Kaasa sisselogimisandmed</string>
-    <string name="ui_file_creds_tip">Need on sidumissaladus, paroolid ja sisselogimised. Ilma nendeta sisestad faili importimisel oma kaksteist taastesõna.</string>
+    <string name="ui_file_creds_tip">Need on sidumissaladus, paroolid ja sisselogimised. Ilma nendeta sisestad faili importimisel oma serveri kaksteist sõna.</string>
     <string name="ui_file_export">Ekspordi</string>
     <string name="ui_file_import">Impordi</string>
     <string name="ui_give_coffee">Osta mulle kohv</string>

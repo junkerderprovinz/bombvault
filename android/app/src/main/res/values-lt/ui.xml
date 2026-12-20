@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Tikrai atsieti?</string>
     <string name="ui_unpaired">Atsieta: %1$s</string>
     <string name="ui_server_none_sub">Susiek telefoną su savo BombVault serveriu ir valdyk jį iš čia.</string>
-    <string name="ui_pair_intro">Įvesk dvylika savo serverio žodžių arba nuskaityk jo QR kodą. Abu rasi serverio puslapyje Susieti telefoną.</string>
-    <string name="ui_pair_phrase">Susiejimo žodžiai</string>
+    <string name="ui_pair_intro">Įvesk dvylika savo serverio žodžių arba nuskaityk jo QR kodą. Abu rasi savo serveryje, skiltyje Nustatymai, Susiejimas.</string>
+    <string name="ui_pair_phrase">Frazė</string>
     <string name="ui_pair_paste">Įklijuoti</string>
     <string name="ui_pair_go">Susieti</string>
     <string name="ui_pair_busy">Ieškau serverio</string>
     <string name="ui_pair_fail">Nerandu serverio</string>
-    <string name="ui_pair_fail_sub">Patikrink žodžius ir ar serveris tame pačiame tinkle.</string>
+    <string name="ui_pair_fail_sub">Patikrink žodžius ir interneto ryšį. Jei tavo serveris naudoja savo relay, nuskaityk QR kodą, nes žodžiuose jo adreso nėra.</string>
     <string name="ui_pair_ok">Susieta su %1$s</string>
     <string name="ui_pair_ok_sub">Serverį dabar rasi skirtuke Serveris.</string>
     <string name="ui_pair_err_count">Tai %1$d žodžiai. Reikia lygiai dvylikos.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Nustatymų atsarginė kopija</string>
     <string name="ui_file_ask_password">Šis failas turi slaptažodį. Įvesk jį ir tavo nustatymai sugrįš.</string>
     <string name="ui_file_wrong">Šis slaptažodis neatidaro failo.</string>
-    <string name="ui_file_ask_words">Šiame faile nėra prisijungimų. Susiejimą sugrąžinsi savo dvylika atkūrimo žodžių.</string>
-    <string name="ui_file_words">Atkūrimo žodžiai</string>
+    <string name="ui_file_ask_words">Šiame faile nėra prisijungimų. Susiejimą sugrąžinsi dvylika savo serverio žodžių.</string>
+    <string name="ui_file_words">Dvylika žodžių</string>
     <string name="ui_file_loaded">Nustatymai atkurti</string>
     <string name="ui_file_refused">Šis nustatymų failas pažeistas arba jo nepavyksta perskaityti.</string>
     <string name="ui_file_refused_kind">Tai ne BombVault nustatymų failas.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">Programos nustatymai</string>
     <string name="ui_file_settings_tip">Su jais po importo viskas atrodo ir veikia kaip anksčiau.</string>
     <string name="ui_file_secrets">Susiejimo paslaptis, slaptažodžiai ir prisijungimai</string>
-    <string name="ui_file_secrets_tip">Į failą jie patenka tik su slaptažodžiu ir užšifruoti. Jei jų nėra, importuojant įvesi savo dvylika atkūrimo žodžių.</string>
+    <string name="ui_file_secrets_tip">Į failą jie patenka tik su slaptažodžiu ir užšifruoti. Jei jų nėra, importuojant įvesi dvylika savo serverio žodžių.</string>
     <string name="ui_file_backups">Kopijos ir istorija</string>
     <string name="ui_file_backups_tip">Jos lieka nepaliestos ir eksportuojant, ir importuojant.</string>
     <string name="ui_file_move">Eksportas ir importas</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">Slaptažodžiai nesutampa.</string>
     <string name="ui_file_password_tip">Slaptažodis užšifruoja visą failą. Importuojant jo vėl prireiks.</string>
     <string name="ui_file_creds">Įtraukti prisijungimo duomenis</string>
-    <string name="ui_file_creds_tip">Tai susiejimo paslaptis, slaptažodžiai ir prisijungimai. Be jų importuojant įvesi savo dvylika atkūrimo žodžių.</string>
+    <string name="ui_file_creds_tip">Tai susiejimo paslaptis, slaptažodžiai ir prisijungimai. Be jų importuojant įvesi dvylika savo serverio žodžių.</string>
     <string name="ui_file_export">Eksportuoti</string>
     <string name="ui_file_import">Importuoti</string>
     <string name="ui_give_coffee">Pavaišinti kava</string>

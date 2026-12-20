@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Really unpair?</string>
     <string name="ui_unpaired">%1$s is unpaired</string>
     <string name="ui_server_none_sub">Pair the phone with your BombVault server and you control it from here.</string>
-    <string name="ui_pair_intro">Enter the twelve words of your server or scan its QR code. You find both on the page Pair phone of your server.</string>
-    <string name="ui_pair_phrase">Pairing phrase</string>
+    <string name="ui_pair_intro">Enter the twelve words of your server or scan its QR code. You find both on your server under Settings, Pairing.</string>
+    <string name="ui_pair_phrase">Phrase</string>
     <string name="ui_pair_paste">Paste</string>
     <string name="ui_pair_go">Pair</string>
     <string name="ui_pair_busy">Looking for the server</string>
     <string name="ui_pair_fail">I can\'t find the server</string>
-    <string name="ui_pair_fail_sub">Check the words and that the server is in the same network.</string>
+    <string name="ui_pair_fail_sub">Check the words and your internet connection. If your server uses its own relay, scan the QR code, because the words don\'t contain its address.</string>
     <string name="ui_pair_ok">Paired with %1$s</string>
     <string name="ui_pair_ok_sub">You find the server in the Server tab now.</string>
     <string name="ui_pair_err_count">That is %1$d words. It needs exactly twelve.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Settings backup</string>
     <string name="ui_file_ask_password">This file has a password. Enter it and your settings come back.</string>
     <string name="ui_file_wrong">That password doesn\'t open this file.</string>
-    <string name="ui_file_ask_words">There are no logins in this file. Your twelve recovery words bring the pairing back.</string>
-    <string name="ui_file_words">Recovery words</string>
+    <string name="ui_file_ask_words">There are no logins in this file. The twelve words of your server bring the pairing back.</string>
+    <string name="ui_file_words">The twelve words</string>
     <string name="ui_file_loaded">Settings restored</string>
     <string name="ui_file_refused">This settings file is damaged or can\'t be read.</string>
     <string name="ui_file_refused_kind">This is not a BombVault settings file.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">App settings</string>
     <string name="ui_file_settings_tip">So everything looks and runs as before once you import it.</string>
     <string name="ui_file_secrets">Pairing secret, passwords and logins</string>
-    <string name="ui_file_secrets_tip">They go into the file only with a password, and then encrypted. If they are missing, you type your twelve recovery words when you import it.</string>
+    <string name="ui_file_secrets_tip">They go into the file only with a password, and then encrypted. If they are missing, you type the twelve words of your server when you import it.</string>
     <string name="ui_file_backups">Backups and history</string>
     <string name="ui_file_backups_tip">They stay untouched, both when you export and when you import.</string>
     <string name="ui_file_move">Export and import</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">The passwords don\'t match.</string>
     <string name="ui_file_password_tip">The password encrypts the whole file. You need it again when you import it.</string>
     <string name="ui_file_creds">Include logins</string>
-    <string name="ui_file_creds_tip">These are the pairing secret, passwords and logins. Without them you type your twelve recovery words when you import the file.</string>
+    <string name="ui_file_creds_tip">These are the pairing secret, passwords and logins. Without them you type the twelve words of your server when you import the file.</string>
     <string name="ui_file_export">Export</string>
     <string name="ui_file_import">Import</string>
     <string name="ui_give_coffee">Buy me a coffee</string>

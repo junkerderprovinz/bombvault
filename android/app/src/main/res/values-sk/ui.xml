@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Naozaj odpojiť?</string>
     <string name="ui_unpaired">Odpojené: %1$s</string>
     <string name="ui_server_none_sub">Spáruj telefón so svojím serverom BombVault a môžeš ho odtiaľto ovládať.</string>
-    <string name="ui_pair_intro">Zadaj dvanásť slov svojho servera alebo naskenuj jeho QR kód. Oboje nájdeš na stránke Spárovať telefón na serveri.</string>
-    <string name="ui_pair_phrase">Párovacie slová</string>
+    <string name="ui_pair_intro">Zadaj dvanásť slov svojho servera alebo naskenuj jeho QR kód. Oboje nájdeš na svojom serveri v Nastaveniach, Párovanie.</string>
+    <string name="ui_pair_phrase">Fráza</string>
     <string name="ui_pair_paste">Vložiť</string>
     <string name="ui_pair_go">Spárovať</string>
     <string name="ui_pair_busy">Hľadám server</string>
     <string name="ui_pair_fail">Server nenachádzam</string>
-    <string name="ui_pair_fail_sub">Skontroluj slová a či je server v rovnakej sieti.</string>
+    <string name="ui_pair_fail_sub">Skontroluj slová a pripojenie na internet. Ak tvoj server používa vlastný relay, naskenuj QR kód, pretože slová jeho adresu neobsahujú.</string>
     <string name="ui_pair_ok">Spárované so serverom %1$s</string>
     <string name="ui_pair_ok_sub">Server teraz nájdeš dolu na karte Server.</string>
     <string name="ui_pair_err_count">To je %1$d slov. Potrebných je presne dvanásť.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Záloha nastavení</string>
     <string name="ui_file_ask_password">Tento súbor má heslo. Zadaj ho a tvoje nastavenia sa vrátia.</string>
     <string name="ui_file_wrong">Toto heslo súbor neotvorí.</string>
-    <string name="ui_file_ask_words">V tomto súbore nie sú prihlasovacie údaje. Spárovanie vrátiš svojimi dvanástimi slovami na obnovenie.</string>
-    <string name="ui_file_words">Obnovovacie slová</string>
+    <string name="ui_file_ask_words">V tomto súbore nie sú prihlasovacie údaje. Spárovanie vrátiš dvanástimi slovami svojho servera.</string>
+    <string name="ui_file_words">Dvanásť slov</string>
     <string name="ui_file_loaded">Nastavenia obnovené</string>
     <string name="ui_file_refused">Tento súbor nastavení je poškodený alebo sa nedá prečítať.</string>
     <string name="ui_file_refused_kind">Toto nie je súbor nastavení BombVault.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">Nastavenia aplikácie</string>
     <string name="ui_file_settings_tip">Po importe potom všetko vyzerá a funguje ako predtým.</string>
     <string name="ui_file_secrets">Párovacie tajomstvo, heslá a prihlasovacie údaje</string>
-    <string name="ui_file_secrets_tip">Do súboru sa dostanú iba s heslom, a to zašifrované. Ak chýbajú, pri importe zadáš svojich dvanásť slov na obnovenie.</string>
+    <string name="ui_file_secrets_tip">Do súboru sa dostanú iba s heslom, a to zašifrované. Ak chýbajú, pri importe zadáš dvanásť slov svojho servera.</string>
     <string name="ui_file_backups">Zálohy a história</string>
     <string name="ui_file_backups_tip">Zostanú nedotknuté pri exporte aj pri importe.</string>
     <string name="ui_file_move">Export a import</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">Heslá sa nezhodujú.</string>
     <string name="ui_file_password_tip">Heslo zašifruje celý súbor. Pri importe ho budeš znova potrebovať.</string>
     <string name="ui_file_creds">Zahrnúť prihlasovacie údaje</string>
-    <string name="ui_file_creds_tip">To je párovacie tajomstvo, heslá a prihlasovacie údaje. Bez nich pri importe zadáš svojich dvanásť slov na obnovenie.</string>
+    <string name="ui_file_creds_tip">To je párovacie tajomstvo, heslá a prihlasovacie údaje. Bez nich pri importe zadáš dvanásť slov svojho servera.</string>
     <string name="ui_file_export">Exportovať</string>
     <string name="ui_file_import">Import</string>
     <string name="ui_give_coffee">Kúp mi kávu</string>

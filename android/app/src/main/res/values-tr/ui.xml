@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Eşleşme gerçekten kaldırılsın mı?</string>
     <string name="ui_unpaired">%1$s eşleşmesi kaldırıldı</string>
     <string name="ui_server_none_sub">Telefonu BombVault sunucunla eşleştir, buradan yönet.</string>
-    <string name="ui_pair_intro">Sunucunun on iki kelimesini gir veya QR kodunu tara. İkisini de sunucundaki Telefonu eşleştir sayfasında bulursun.</string>
-    <string name="ui_pair_phrase">Eşleştirme ifadesi</string>
+    <string name="ui_pair_intro">Sunucunun on iki kelimesini gir veya QR kodunu tara. İkisini de sunucunda Ayarlar, Eşleştirme altında bulursun.</string>
+    <string name="ui_pair_phrase">İfade</string>
     <string name="ui_pair_paste">Yapıştır</string>
     <string name="ui_pair_go">Eşleştir</string>
     <string name="ui_pair_busy">Sunucu aranıyor</string>
     <string name="ui_pair_fail">Sunucuyu bulamıyorum</string>
-    <string name="ui_pair_fail_sub">Kelimeleri ve sunucunun aynı ağda olduğunu kontrol et.</string>
+    <string name="ui_pair_fail_sub">Kelimeleri ve internet bağlantını kontrol et. Sunucun kendi rölesini kullanıyorsa QR kodunu tara, çünkü kelimelerde rölenin adresi yok.</string>
     <string name="ui_pair_ok">%1$s ile eşleşti</string>
     <string name="ui_pair_ok_sub">Sunucuyu artık Sunucu sekmesinde bulursun.</string>
     <string name="ui_pair_err_count">Bu %1$d kelime. Tam olarak on iki kelime gerekiyor.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Ayar yedeği</string>
     <string name="ui_file_ask_password">Bu dosyanın parolası var. Gir, ayarların geri gelsin.</string>
     <string name="ui_file_wrong">Bu parola dosyayı açmıyor.</string>
-    <string name="ui_file_ask_words">Bu dosyada giriş bilgisi yok. On iki kurtarma kelimen eşleşmeyi geri getirir.</string>
-    <string name="ui_file_words">Kurtarma kelimeleri</string>
+    <string name="ui_file_ask_words">Bu dosyada giriş bilgisi yok. Sunucunun on iki kelimesi eşleşmeyi geri getirir.</string>
+    <string name="ui_file_words">On iki kelime</string>
     <string name="ui_file_loaded">Ayarlar geri yüklendi</string>
     <string name="ui_file_refused">Bu ayar dosyası bozuk ya da okunamıyor.</string>
     <string name="ui_file_refused_kind">Bu bir BombVault ayar dosyası değil.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">Uygulama ayarları</string>
     <string name="ui_file_settings_tip">İçe aktardıktan sonra her şey eskisi gibi görünür ve çalışır.</string>
     <string name="ui_file_secrets">Eşleştirme sırrı, parolalar ve giriş bilgileri</string>
-    <string name="ui_file_secrets_tip">Dosyaya yalnızca parolayla ve şifrelenmiş olarak girerler. Eksiklerse içe aktarırken on iki kurtarma kelimeni yazarsın.</string>
+    <string name="ui_file_secrets_tip">Dosyaya yalnızca parolayla ve şifrelenmiş olarak girerler. Eksiklerse içe aktarırken sunucunun on iki kelimesini yazarsın.</string>
     <string name="ui_file_backups">Yedekler ve geçmiş</string>
     <string name="ui_file_backups_tip">Dışa aktarırken de içe aktarırken de olduğu gibi kalırlar.</string>
     <string name="ui_file_move">Dışa ve içe aktar</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">Parolalar aynı değil.</string>
     <string name="ui_file_password_tip">Parola tüm dosyayı şifreler. İçe aktarırken yine gerekir.</string>
     <string name="ui_file_creds">Giriş bilgilerini dahil et</string>
-    <string name="ui_file_creds_tip">Bunlar eşleştirme sırrı, parolalar ve giriş bilgileridir. Onlar olmadan dosyayı içe aktarırken on iki kurtarma kelimeni yazarsın.</string>
+    <string name="ui_file_creds_tip">Bunlar eşleştirme sırrı, parolalar ve giriş bilgileridir. Onlar olmadan dosyayı içe aktarırken sunucunun on iki kelimesini yazarsın.</string>
     <string name="ui_file_export">Dışa aktar</string>
     <string name="ui_file_import">İçe aktar</string>
     <string name="ui_give_coffee">Bana bir kahve ısmarla</string>

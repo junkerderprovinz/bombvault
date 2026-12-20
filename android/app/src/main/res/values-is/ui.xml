@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Viltu örugglega aftengja?</string>
     <string name="ui_unpaired">Þjónninn %1$s er aftengdur</string>
     <string name="ui_server_none_sub">Paraðu símann við BombVault þjóninn þinn og stjórnaðu honum héðan.</string>
-    <string name="ui_pair_intro">Sláðu inn orðin tólf frá þjóninum þínum eða skannaðu QR-kóðann hans. Þú finnur hvort tveggja á síðunni Para síma á þjóninum.</string>
-    <string name="ui_pair_phrase">Paraorð</string>
+    <string name="ui_pair_intro">Sláðu inn orðin tólf frá þjóninum þínum eða skannaðu QR-kóðann hans. Þú finnur hvort tveggja á þjóninum undir Stillingar, Pörun.</string>
+    <string name="ui_pair_phrase">Setning</string>
     <string name="ui_pair_paste">Líma</string>
     <string name="ui_pair_go">Para</string>
     <string name="ui_pair_busy">Leita að þjóninum</string>
     <string name="ui_pair_fail">Ég finn ekki þjóninn</string>
-    <string name="ui_pair_fail_sub">Athugaðu orðin og hvort þjónninn sé á sama neti.</string>
+    <string name="ui_pair_fail_sub">Athugaðu orðin og nettenginguna þína. Ef þjónninn þinn notar eigið relay skaltu skanna QR-kóðann, því orðin innihalda ekki vistfang þess.</string>
     <string name="ui_pair_ok">Parað við %1$s</string>
     <string name="ui_pair_ok_sub">Þú finnur þjóninn núna í flipanum Þjónn.</string>
     <string name="ui_pair_err_count">Það eru %1$d orð. Það þurfa að vera nákvæmlega tólf.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Öryggisafrit stillinga</string>
     <string name="ui_file_ask_password">Þessi skrá er með lykilorð. Sláðu það inn og þá koma stillingarnar þínar aftur.</string>
     <string name="ui_file_wrong">Þetta lykilorð opnar ekki skrána.</string>
-    <string name="ui_file_ask_words">Engar innskráningar eru í þessari skrá. Endurheimtarorðin þín tólf koma pöruninni aftur á.</string>
-    <string name="ui_file_words">Endurheimtarorð</string>
+    <string name="ui_file_ask_words">Engar innskráningar eru í þessari skrá. Orðin tólf frá þjóninum þínum koma pöruninni aftur á.</string>
+    <string name="ui_file_words">Orðin tólf</string>
     <string name="ui_file_loaded">Stillingar endurheimtar</string>
     <string name="ui_file_refused">Þessi stillingaskrá er skemmd eða ólæsileg.</string>
     <string name="ui_file_refused_kind">Þetta er ekki stillingaskrá frá BombVault.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">Stillingar forritsins</string>
     <string name="ui_file_settings_tip">Þá lítur allt út og virkar eins og áður eftir innflutninginn.</string>
     <string name="ui_file_secrets">Pörunarleyndarmál, lykilorð og innskráningar</string>
-    <string name="ui_file_secrets_tip">Þau fara aðeins í skrána með lykilorði og eru þá dulkóðuð. Ef þau vantar slærðu inn endurheimtarorðin þín tólf við innflutning.</string>
+    <string name="ui_file_secrets_tip">Þau fara aðeins í skrána með lykilorði og eru þá dulkóðuð. Ef þau vantar slærðu inn orðin tólf frá þjóninum þínum við innflutning.</string>
     <string name="ui_file_backups">Afrit og saga</string>
     <string name="ui_file_backups_tip">Þau haldast ósnert, bæði við útflutning og innflutning.</string>
     <string name="ui_file_move">Flytja út og inn</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">Lykilorðin eru ekki eins.</string>
     <string name="ui_file_password_tip">Lykilorðið dulkóðar alla skrána. Þú þarft það aftur við innflutning.</string>
     <string name="ui_file_creds">Taka innskráningarupplýsingar með</string>
-    <string name="ui_file_creds_tip">Þetta eru pörunarleyndarmálið, lykilorð og innskráningar. Án þeirra slærðu inn endurheimtarorðin þín tólf þegar þú flytur skrána inn.</string>
+    <string name="ui_file_creds_tip">Þetta eru pörunarleyndarmálið, lykilorð og innskráningar. Án þeirra slærðu inn orðin tólf frá þjóninum þínum þegar þú flytur skrána inn.</string>
     <string name="ui_file_export">Flytja út</string>
     <string name="ui_file_import">Flytja inn</string>
     <string name="ui_give_coffee">Bjóddu mér kaffi</string>

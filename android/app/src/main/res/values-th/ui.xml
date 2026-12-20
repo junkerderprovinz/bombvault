@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">ยกเลิกการจับคู่จริงหรือ</string>
     <string name="ui_unpaired">ยกเลิกการจับคู่ %1$s แล้ว</string>
     <string name="ui_server_none_sub">จับคู่โทรศัพท์กับเซิร์ฟเวอร์ BombVault แล้วคุณจะควบคุมได้จากที่นี่</string>
-    <string name="ui_pair_intro">ใส่คำสิบสองคำของเซิร์ฟเวอร์หรือสแกนคิวอาร์โค้ด คุณจะพบทั้งสองอย่างในหน้าจับคู่โทรศัพท์บนเซิร์ฟเวอร์</string>
-    <string name="ui_pair_phrase">คำจับคู่</string>
+    <string name="ui_pair_intro">ใส่คำสิบสองคำของเซิร์ฟเวอร์หรือสแกนคิวอาร์โค้ด คุณจะพบทั้งสองอย่างบนเซิร์ฟเวอร์ที่การตั้งค่า, การจับคู่</string>
+    <string name="ui_pair_phrase">วลี</string>
     <string name="ui_pair_paste">วาง</string>
     <string name="ui_pair_go">จับคู่</string>
     <string name="ui_pair_busy">กำลังหาเซิร์ฟเวอร์</string>
     <string name="ui_pair_fail">หาเซิร์ฟเวอร์ไม่พบ</string>
-    <string name="ui_pair_fail_sub">ตรวจสอบคำและดูว่าเซิร์ฟเวอร์อยู่ในเครือข่ายเดียวกัน</string>
+    <string name="ui_pair_fail_sub">ตรวจสอบคำและการเชื่อมต่ออินเทอร์เน็ต ถ้าเซิร์ฟเวอร์ของคุณใช้รีเลย์ของตัวเอง ให้สแกนคิวอาร์โค้ด เพราะในคำไม่มีที่อยู่ของรีเลย์</string>
     <string name="ui_pair_ok">จับคู่กับ %1$s แล้ว</string>
     <string name="ui_pair_ok_sub">ตอนนี้คุณจะพบเซิร์ฟเวอร์ในแท็บเซิร์ฟเวอร์</string>
     <string name="ui_pair_err_count">นี่คือ %1$d คำ ต้องมีสิบสองคำพอดี</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">สำรองข้อมูลการตั้งค่า</string>
     <string name="ui_file_ask_password">ไฟล์นี้มีรหัสผ่าน ใส่รหัสแล้วการตั้งค่าของคุณจะกลับมา</string>
     <string name="ui_file_wrong">รหัสผ่านนี้เปิดไฟล์ไม่ได้</string>
-    <string name="ui_file_ask_words">ไฟล์นี้ไม่มีข้อมูลเข้าสู่ระบบ ใส่คำกู้คืนสิบสองคำของคุณ แล้วการจับคู่จะกลับมา</string>
-    <string name="ui_file_words">คำกู้คืน</string>
+    <string name="ui_file_ask_words">ไฟล์นี้ไม่มีข้อมูลเข้าสู่ระบบ ใส่คำสิบสองคำของเซิร์ฟเวอร์ แล้วการจับคู่จะกลับมา</string>
+    <string name="ui_file_words">สิบสองคำ</string>
     <string name="ui_file_loaded">กู้คืนการตั้งค่าแล้ว</string>
     <string name="ui_file_refused">ไฟล์การตั้งค่านี้เสียหายหรืออ่านไม่ได้</string>
     <string name="ui_file_refused_kind">นี่ไม่ใช่ไฟล์การตั้งค่าของ BombVault</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">การตั้งค่าแอป</string>
     <string name="ui_file_settings_tip">เมื่อนำเข้าแล้ว ทุกอย่างจะดูและทำงานเหมือนเดิม</string>
     <string name="ui_file_secrets">รหัสลับการจับคู่ รหัสผ่าน และข้อมูลเข้าสู่ระบบ</string>
-    <string name="ui_file_secrets_tip">จะใส่ในไฟล์แบบเข้ารหัสเฉพาะเมื่อตั้งรหัสผ่านเท่านั้น ถ้าไม่มี คุณแค่พิมพ์คำกู้คืนสิบสองคำตอนนำเข้า</string>
+    <string name="ui_file_secrets_tip">จะใส่ในไฟล์แบบเข้ารหัสเฉพาะเมื่อตั้งรหัสผ่านเท่านั้น ถ้าไม่มี คุณแค่พิมพ์คำสิบสองคำของเซิร์ฟเวอร์ตอนนำเข้า</string>
     <string name="ui_file_backups">ข้อมูลสำรองและประวัติ</string>
     <string name="ui_file_backups_tip">ยังอยู่เหมือนเดิม ทั้งตอนส่งออกและตอนนำเข้า</string>
     <string name="ui_file_move">ส่งออกและนำเข้า</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">รหัสผ่านไม่ตรงกัน</string>
     <string name="ui_file_password_tip">รหัสผ่านนี้ใช้เข้ารหัสทั้งไฟล์ คุณจะต้องใช้อีกครั้งตอนนำเข้า</string>
     <string name="ui_file_creds">รวมข้อมูลเข้าสู่ระบบด้วย</string>
-    <string name="ui_file_creds_tip">คือรหัสลับการจับคู่ รหัสผ่าน และข้อมูลเข้าสู่ระบบ ถ้าไม่มี คุณแค่พิมพ์คำกู้คืนสิบสองคำตอนนำเข้าไฟล์</string>
+    <string name="ui_file_creds_tip">คือรหัสลับการจับคู่ รหัสผ่าน และข้อมูลเข้าสู่ระบบ ถ้าไม่มี คุณแค่พิมพ์คำสิบสองคำของเซิร์ฟเวอร์ตอนนำเข้าไฟล์</string>
     <string name="ui_file_export">ส่งออก</string>
     <string name="ui_file_import">นำเข้า</string>
     <string name="ui_give_coffee">เลี้ยงกาแฟ</string>

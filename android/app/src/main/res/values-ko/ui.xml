@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">정말 해제할까요?</string>
     <string name="ui_unpaired">%1$s 페어링을 해제했어요</string>
     <string name="ui_server_none_sub">휴대폰을 내 BombVault 서버와 페어링하면 여기서 제어할 수 있어요.</string>
-    <string name="ui_pair_intro">서버의 열두 단어를 입력하거나 QR 코드를 스캔해 주세요. 둘 다 서버의 휴대폰 페어링 페이지에 있어요.</string>
-    <string name="ui_pair_phrase">페어링 단어</string>
+    <string name="ui_pair_intro">서버의 열두 단어를 입력하거나 QR 코드를 스캔해 주세요. 둘 다 서버의 설정, 페어링에 있어요.</string>
+    <string name="ui_pair_phrase">문구</string>
     <string name="ui_pair_paste">붙여넣기</string>
     <string name="ui_pair_go">페어링</string>
     <string name="ui_pair_busy">서버를 찾는 중</string>
     <string name="ui_pair_fail">서버를 찾을 수 없어요</string>
-    <string name="ui_pair_fail_sub">단어와 서버가 같은 네트워크에 있는지 확인해 주세요.</string>
+    <string name="ui_pair_fail_sub">단어와 인터넷 연결을 확인해 주세요. 서버가 자체 릴레이를 쓴다면 QR 코드를 스캔해 주세요. 단어에는 릴레이 주소가 들어 있지 않아요.</string>
     <string name="ui_pair_ok">%1$s와(과) 페어링됐어요</string>
     <string name="ui_pair_ok_sub">이제 서버 탭에서 서버를 볼 수 있어요.</string>
     <string name="ui_pair_err_count">%1$d개의 단어입니다. 정확히 12개가 필요합니다.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">설정 백업</string>
     <string name="ui_file_ask_password">이 파일에는 비밀번호가 있어요. 입력하면 설정이 돌아와요.</string>
     <string name="ui_file_wrong">이 비밀번호로는 파일을 열 수 없습니다.</string>
-    <string name="ui_file_ask_words">이 파일에는 로그인 정보가 없어요. 복구 단어 열두 개를 입력하면 페어링이 돌아와요.</string>
-    <string name="ui_file_words">복구 단어</string>
+    <string name="ui_file_ask_words">이 파일에는 로그인 정보가 없어요. 서버의 열두 단어를 입력하면 페어링이 돌아와요.</string>
+    <string name="ui_file_words">12개의 단어</string>
     <string name="ui_file_loaded">설정을 복원했습니다</string>
     <string name="ui_file_refused">이 설정 파일은 손상되었거나 읽을 수 없습니다.</string>
     <string name="ui_file_refused_kind">BombVault 설정 파일이 아닙니다.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">앱 설정</string>
     <string name="ui_file_settings_tip">가져오면 모양도 동작도 예전 그대로예요.</string>
     <string name="ui_file_secrets">페어링 비밀 정보, 비밀번호, 로그인 정보</string>
-    <string name="ui_file_secrets_tip">비밀번호를 정했을 때만 암호화해서 파일에 넣어요. 없으면 가져올 때 복구 단어 열두 개를 입력하면 돼요.</string>
+    <string name="ui_file_secrets_tip">비밀번호를 정했을 때만 암호화해서 파일에 넣어요. 없으면 가져올 때 서버의 열두 단어를 입력하면 돼요.</string>
     <string name="ui_file_backups">백업과 기록</string>
     <string name="ui_file_backups_tip">내보낼 때도 가져올 때도 그대로 남아 있어요.</string>
     <string name="ui_file_move">내보내기와 가져오기</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">비밀번호가 서로 달라요.</string>
     <string name="ui_file_password_tip">이 비밀번호로 파일 전체를 암호화해요. 가져올 때 다시 필요해요.</string>
     <string name="ui_file_creds">로그인 정보 포함</string>
-    <string name="ui_file_creds_tip">페어링 비밀 정보, 비밀번호, 로그인 정보를 말해요. 넣지 않으면 파일을 가져올 때 복구 단어 열두 개를 입력하면 돼요.</string>
+    <string name="ui_file_creds_tip">페어링 비밀 정보, 비밀번호, 로그인 정보를 말해요. 넣지 않으면 파일을 가져올 때 서버의 열두 단어를 입력하면 돼요.</string>
     <string name="ui_file_export">내보내기</string>
     <string name="ui_file_import">가져오기</string>
     <string name="ui_give_coffee">커피 사주기</string>

@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Yakin ingin memutuskan?</string>
     <string name="ui_unpaired">%1$s sudah diputuskan</string>
     <string name="ui_server_none_sub">Pasangkan ponsel dengan server BombVault milikmu dan kamu bisa mengendalikannya dari sini.</string>
-    <string name="ui_pair_intro">Masukkan dua belas kata dari servermu atau pindai kode QR-nya. Keduanya ada di halaman Pasangkan ponsel di servermu.</string>
-    <string name="ui_pair_phrase">Kata pemasangan</string>
+    <string name="ui_pair_intro">Masukkan dua belas kata dari servermu atau pindai kode QR-nya. Keduanya ada di servermu di Pengaturan, Pemasangan.</string>
+    <string name="ui_pair_phrase">Frasa</string>
     <string name="ui_pair_paste">Tempel</string>
     <string name="ui_pair_go">Pasangkan</string>
     <string name="ui_pair_busy">Mencari server</string>
     <string name="ui_pair_fail">Aku tidak menemukan server</string>
-    <string name="ui_pair_fail_sub">Periksa kata-katanya dan pastikan server ada di jaringan yang sama.</string>
+    <string name="ui_pair_fail_sub">Periksa kata-katanya dan koneksi internetmu. Kalau servermu memakai relay sendiri, pindai kode QR, karena kata-katanya tidak memuat alamatnya.</string>
     <string name="ui_pair_ok">Terpasang dengan %1$s</string>
     <string name="ui_pair_ok_sub">Sekarang servernya ada di tab Server.</string>
     <string name="ui_pair_err_count">Itu %1$d kata. Dibutuhkan tepat dua belas.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Cadangan pengaturan</string>
     <string name="ui_file_ask_password">File ini punya kata sandi. Masukkan, dan pengaturanmu akan kembali.</string>
     <string name="ui_file_wrong">Kata sandi itu tidak membuka berkas ini.</string>
-    <string name="ui_file_ask_words">Tidak ada data login dalam file ini. Dua belas kata pemulihanmu akan mengembalikan pemasangannya.</string>
-    <string name="ui_file_words">Kata pemulihan</string>
+    <string name="ui_file_ask_words">Tidak ada data login dalam file ini. Dua belas kata dari servermu akan mengembalikan pemasangannya.</string>
+    <string name="ui_file_words">Dua belas kata</string>
     <string name="ui_file_loaded">Pengaturan dipulihkan</string>
     <string name="ui_file_refused">Berkas pengaturan ini rusak atau tidak bisa dibaca.</string>
     <string name="ui_file_refused_kind">Ini bukan berkas pengaturan BombVault.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">Pengaturan aplikasi</string>
     <string name="ui_file_settings_tip">Setelah diimpor, semuanya tampil dan berjalan seperti sebelumnya.</string>
     <string name="ui_file_secrets">Rahasia pemasangan, kata sandi, dan data login</string>
-    <string name="ui_file_secrets_tip">Semua ini masuk ke file hanya dengan kata sandi, dan selalu terenkripsi. Kalau tidak ada, kamu mengetik dua belas kata pemulihan saat mengimpor.</string>
+    <string name="ui_file_secrets_tip">Semua ini masuk ke file hanya dengan kata sandi, dan selalu terenkripsi. Kalau tidak ada, kamu mengetik dua belas kata dari servermu saat mengimpor.</string>
     <string name="ui_file_backups">Cadangan dan riwayat</string>
     <string name="ui_file_backups_tip">Tetap utuh, baik saat ekspor maupun impor.</string>
     <string name="ui_file_move">Ekspor dan impor</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">Kata sandinya tidak sama.</string>
     <string name="ui_file_password_tip">Kata sandi ini mengenkripsi seluruh file. Kamu membutuhkannya lagi saat mengimpor.</string>
     <string name="ui_file_creds">Sertakan kredensial</string>
-    <string name="ui_file_creds_tip">Ini rahasia pemasangan, kata sandi, dan data login. Tanpa ini, kamu mengetik dua belas kata pemulihan saat mengimpor file.</string>
+    <string name="ui_file_creds_tip">Ini rahasia pemasangan, kata sandi, dan data login. Tanpa ini, kamu mengetik dua belas kata dari servermu saat mengimpor file.</string>
     <string name="ui_file_export">Ekspor</string>
     <string name="ui_file_import">Impor</string>
     <string name="ui_give_coffee">Traktir saya kopi</string>

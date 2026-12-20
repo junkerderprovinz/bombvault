@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">本当に解除しますか？</string>
     <string name="ui_unpaired">%1$sのペアリングを解除しました</string>
     <string name="ui_server_none_sub">スマホをあなたのBombVaultサーバーとペアリングすると、ここから操作できます。</string>
-    <string name="ui_pair_intro">サーバーの12個の単語を入力するか、QRコードをスキャンしてください。どちらもサーバーの「スマホをペアリング」ページにあります。</string>
-    <string name="ui_pair_phrase">ペアリング用の単語</string>
+    <string name="ui_pair_intro">サーバーの12個の単語を入力するか、QRコードをスキャンしてください。どちらもサーバーの「設定、ペアリング」にあります。</string>
+    <string name="ui_pair_phrase">フレーズ</string>
     <string name="ui_pair_paste">貼り付け</string>
     <string name="ui_pair_go">ペアリング</string>
     <string name="ui_pair_busy">サーバーを探しています</string>
     <string name="ui_pair_fail">サーバーが見つかりません</string>
-    <string name="ui_pair_fail_sub">単語と、サーバーが同じネットワークにあるかを確認してください。</string>
+    <string name="ui_pair_fail_sub">単語とインターネット接続を確認してください。サーバーが独自のリレーを使っている場合は、QRコードをスキャンしてください。単語にはリレーのアドレスが含まれていません。</string>
     <string name="ui_pair_ok">%1$sとペアリングしました</string>
     <string name="ui_pair_ok_sub">サーバーは、サーバータブにあります。</string>
     <string name="ui_pair_err_count">%1$d語あります。ちょうど12語必要です。</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">設定のバックアップ</string>
     <string name="ui_file_ask_password">このファイルにはパスワードがあります。入力すると設定が戻ります。</string>
     <string name="ui_file_wrong">そのパスワードではファイルを開けません。</string>
-    <string name="ui_file_ask_words">このファイルにログイン情報は入っていません。復元用の12個の単語を入力すると、ペアリングが戻ります。</string>
-    <string name="ui_file_words">リカバリーワード</string>
+    <string name="ui_file_ask_words">このファイルにログイン情報は入っていません。サーバーの12個の単語を入力すると、ペアリングが戻ります。</string>
+    <string name="ui_file_words">12個の単語</string>
     <string name="ui_file_loaded">設定を復元しました</string>
     <string name="ui_file_refused">この設定ファイルは壊れているか、読み込めません。</string>
     <string name="ui_file_refused_kind">BombVaultの設定ファイルではありません。</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">アプリの設定</string>
     <string name="ui_file_settings_tip">読み込むと、見た目も動きも前と同じに戻ります。</string>
     <string name="ui_file_secrets">ペアリングの秘密情報、パスワード、ログイン情報</string>
-    <string name="ui_file_secrets_tip">パスワードを付けたときだけ、暗号化してファイルに入れます。入っていない場合は、読み込むときに復元用の12個の単語を入力します。</string>
+    <string name="ui_file_secrets_tip">パスワードを付けたときだけ、暗号化してファイルに入れます。入っていない場合は、読み込むときにサーバーの12個の単語を入力します。</string>
     <string name="ui_file_backups">バックアップと履歴</string>
     <string name="ui_file_backups_tip">書き出しても読み込んでも、そのまま変わりません。</string>
     <string name="ui_file_move">書き出しと読み込み</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">パスワードが一致しません。</string>
     <string name="ui_file_password_tip">このパスワードでファイル全体を暗号化します。読み込むときにも必要です。</string>
     <string name="ui_file_creds">ログイン情報も含める</string>
-    <string name="ui_file_creds_tip">ペアリングの秘密情報、パスワード、ログイン情報のことです。入れない場合は、ファイルを読み込むときに復元用の12個の単語を入力します。</string>
+    <string name="ui_file_creds_tip">ペアリングの秘密情報、パスワード、ログイン情報のことです。入れない場合は、ファイルを読み込むときにサーバーの12個の単語を入力します。</string>
     <string name="ui_file_export">エクスポート</string>
     <string name="ui_file_import">取り込み</string>
     <string name="ui_give_coffee">コーヒーをおごる</string>

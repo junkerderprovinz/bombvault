@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">确定取消配对？</string>
     <string name="ui_unpaired">%1$s 已取消配对</string>
     <string name="ui_server_none_sub">把手机与你的 BombVault 服务器配对，就能在这里控制它。</string>
-    <string name="ui_pair_intro">输入服务器的十二个单词，或扫描它的二维码。两者都在服务器的“配对手机”页面。</string>
-    <string name="ui_pair_phrase">配对词</string>
+    <string name="ui_pair_intro">输入服务器的十二个单词，或扫描它的二维码。两者都在服务器的“设置、配对”下。</string>
+    <string name="ui_pair_phrase">口令</string>
     <string name="ui_pair_paste">粘贴</string>
     <string name="ui_pair_go">配对</string>
     <string name="ui_pair_busy">正在查找服务器</string>
     <string name="ui_pair_fail">我找不到服务器</string>
-    <string name="ui_pair_fail_sub">请检查这些词，以及服务器是否在同一网络。</string>
+    <string name="ui_pair_fail_sub">请检查这些单词和你的网络连接。如果服务器使用自己的中继，请扫描二维码，因为单词里不包含中继的地址。</string>
     <string name="ui_pair_ok">已与 %1$s 配对</string>
     <string name="ui_pair_ok_sub">现在可以在“服务器”标签页找到服务器。</string>
     <string name="ui_pair_err_count">这是 %1$d 个单词，需要正好十二个。</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">设置备份</string>
     <string name="ui_file_ask_password">这个文件有密码。输入密码，你的设置就回来了。</string>
     <string name="ui_file_wrong">这个密码打不开该文件。</string>
-    <string name="ui_file_ask_words">这个文件里没有登录信息。输入你的十二个恢复词，就能恢复配对。</string>
-    <string name="ui_file_words">恢复词</string>
+    <string name="ui_file_ask_words">这个文件里没有登录信息。输入服务器的十二个单词，就能恢复配对。</string>
+    <string name="ui_file_words">这十二个单词</string>
     <string name="ui_file_loaded">设置已恢复</string>
     <string name="ui_file_refused">这个设置文件已损坏，或无法读取。</string>
     <string name="ui_file_refused_kind">这不是 BombVault 的设置文件。</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">应用设置</string>
     <string name="ui_file_settings_tip">导入后，一切看起来、用起来都和以前一样。</string>
     <string name="ui_file_secrets">配对密钥、密码和登录信息</string>
-    <string name="ui_file_secrets_tip">只有设了密码，它们才会加密后放入文件。如果没有放入，导入时输入你的十二个恢复词就行。</string>
+    <string name="ui_file_secrets_tip">只有设了密码，它们才会加密后放入文件。如果没有放入，导入时输入服务器的十二个单词就行。</string>
     <string name="ui_file_backups">备份和历史记录</string>
     <string name="ui_file_backups_tip">无论导出还是导入，它们都保持不变。</string>
     <string name="ui_file_move">导出和导入</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">两次输入的密码不一样。</string>
     <string name="ui_file_password_tip">这个密码会加密整个文件。导入时还需要用到它。</string>
     <string name="ui_file_creds">包含登录凭据</string>
-    <string name="ui_file_creds_tip">这里指配对密钥、密码和登录信息。没有它们，导入文件时输入你的十二个恢复词就行。</string>
+    <string name="ui_file_creds_tip">这里指配对密钥、密码和登录信息。没有它们，导入文件时输入服务器的十二个单词就行。</string>
     <string name="ui_file_export">导出</string>
     <string name="ui_file_import">导入</string>
     <string name="ui_give_coffee">请我喝杯咖啡</string>

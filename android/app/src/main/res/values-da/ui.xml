@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Fjern parringen helt sikkert?</string>
     <string name="ui_unpaired">%1$s er ikke parret mere</string>
     <string name="ui_server_none_sub">Par telefonen med din BombVault-server, så styrer du den herfra.</string>
-    <string name="ui_pair_intro">Indtast de tolv ord fra din server, eller scan dens QR-kode. Du finder begge dele på siden Par telefon på din server.</string>
-    <string name="ui_pair_phrase">Parringsord</string>
+    <string name="ui_pair_intro">Indtast de tolv ord fra din server, eller scan dens QR-kode. Du finder begge dele på din server under Indstillinger, Parring.</string>
+    <string name="ui_pair_phrase">Sætning</string>
     <string name="ui_pair_paste">Indsæt</string>
     <string name="ui_pair_go">Par</string>
     <string name="ui_pair_busy">Leder efter serveren</string>
     <string name="ui_pair_fail">Jeg kan ikke finde serveren</string>
-    <string name="ui_pair_fail_sub">Tjek ordene, og at serveren er på samme netværk.</string>
+    <string name="ui_pair_fail_sub">Tjek ordene og din internetforbindelse. Bruger din server sin egen videresender, så scan QR-koden, for ordene indeholder ikke dens adresse.</string>
     <string name="ui_pair_ok">Parret med %1$s</string>
     <string name="ui_pair_ok_sub">Du finder nu serveren under fanen Server.</string>
     <string name="ui_pair_err_count">Det er %1$d ord. Der skal bruges præcis tolv.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Sikkerhedskopi af indstillinger</string>
     <string name="ui_file_ask_password">Denne fil har en adgangskode. Skriv den, så kommer dine indstillinger tilbage.</string>
     <string name="ui_file_wrong">Den adgangskode åbner ikke filen.</string>
-    <string name="ui_file_ask_words">Der er ingen logins i denne fil. Dine tolv gendannelsesord henter parringen tilbage.</string>
-    <string name="ui_file_words">Gendannelsesord</string>
+    <string name="ui_file_ask_words">Der er ingen logins i denne fil. De tolv ord fra din server henter parringen tilbage.</string>
+    <string name="ui_file_words">De tolv ord</string>
     <string name="ui_file_loaded">Indstillinger gendannet</string>
     <string name="ui_file_refused">Denne indstillingsfil er beskadiget eller kan ikke læses.</string>
     <string name="ui_file_refused_kind">Det er ikke en indstillingsfil fra BombVault.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">Appindstillinger</string>
     <string name="ui_file_settings_tip">Så ser alt ud og kører som før, når du har importeret filen.</string>
     <string name="ui_file_secrets">Parringshemmelighed, adgangskoder og logins</string>
-    <string name="ui_file_secrets_tip">De kommer kun med i filen, hvis den har en adgangskode, og så er de krypteret. Mangler de, skriver du dine tolv gendannelsesord, når du importerer.</string>
+    <string name="ui_file_secrets_tip">De kommer kun med i filen, hvis den har en adgangskode, og så er de krypteret. Mangler de, skriver du de tolv ord fra din server, når du importerer.</string>
     <string name="ui_file_backups">Sikkerhedskopier og historik</string>
     <string name="ui_file_backups_tip">De bliver ikke rørt, hverken når du eksporterer eller importerer.</string>
     <string name="ui_file_move">Eksportér og importér</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">Adgangskoderne er ikke ens.</string>
     <string name="ui_file_password_tip">Adgangskoden krypterer hele filen. Du skal bruge den igen, når du importerer.</string>
     <string name="ui_file_creds">Tag loginoplysninger med</string>
-    <string name="ui_file_creds_tip">Det er parringshemmeligheden, adgangskoder og logins. Uden dem skriver du dine tolv gendannelsesord, når du importerer filen.</string>
+    <string name="ui_file_creds_tip">Det er parringshemmeligheden, adgangskoder og logins. Uden dem skriver du de tolv ord fra din server, når du importerer filen.</string>
     <string name="ui_file_export">Eksportér</string>
     <string name="ui_file_import">Importér</string>
     <string name="ui_give_coffee">Køb mig en kaffe</string>

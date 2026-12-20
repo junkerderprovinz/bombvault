@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Echt ontkoppelen?</string>
     <string name="ui_unpaired">%1$s is ontkoppeld</string>
     <string name="ui_server_none_sub">Koppel de telefoon aan je BombVault server, dan bedien je hem vanaf hier.</string>
-    <string name="ui_pair_intro">Voer de twaalf woorden van je server in of scan de QR-code. Je vindt allebei op de pagina Telefoon koppelen van je server.</string>
-    <string name="ui_pair_phrase">Koppelwoorden</string>
+    <string name="ui_pair_intro">Voer de twaalf woorden van je server in of scan de QR-code. Je vindt allebei op je server onder Instellingen, Koppeling.</string>
+    <string name="ui_pair_phrase">Frase</string>
     <string name="ui_pair_paste">Plakken</string>
     <string name="ui_pair_go">Koppelen</string>
     <string name="ui_pair_busy">Ik zoek de server</string>
     <string name="ui_pair_fail">Ik kan de server niet vinden</string>
-    <string name="ui_pair_fail_sub">Controleer de woorden en of de server in hetzelfde netwerk zit.</string>
+    <string name="ui_pair_fail_sub">Controleer de woorden en je internetverbinding. Gebruikt je server een eigen relay, scan dan de QR-code, want in de woorden staat het adres niet.</string>
     <string name="ui_pair_ok">Gekoppeld met %1$s</string>
     <string name="ui_pair_ok_sub">Je vindt de server nu onderaan op het tabblad Server.</string>
     <string name="ui_pair_err_count">Dat zijn %1$d woorden. Er moeten er precies twaalf zijn.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Back-up van instellingen</string>
     <string name="ui_file_ask_password">Dit bestand heeft een wachtwoord. Voer het in, dan komen je instellingen terug.</string>
     <string name="ui_file_wrong">Dat wachtwoord opent dit bestand niet.</string>
-    <string name="ui_file_ask_words">In dit bestand zitten geen logins. Met je twaalf herstelwoorden haal je de koppeling terug.</string>
-    <string name="ui_file_words">Herstelwoorden</string>
+    <string name="ui_file_ask_words">In dit bestand zitten geen logins. Met de twaalf woorden van je server haal je de koppeling terug.</string>
+    <string name="ui_file_words">De twaalf woorden</string>
     <string name="ui_file_loaded">Instellingen hersteld</string>
     <string name="ui_file_refused">Dit instellingenbestand is beschadigd of niet te lezen.</string>
     <string name="ui_file_refused_kind">Dit is geen instellingenbestand van BombVault.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">App-instellingen</string>
     <string name="ui_file_settings_tip">Zo ziet alles er na het importeren weer uit als eerst en werkt het ook zo.</string>
     <string name="ui_file_secrets">Koppelgeheim, wachtwoorden en logins</string>
-    <string name="ui_file_secrets_tip">Ze komen alleen met een wachtwoord in het bestand, en dan versleuteld. Ontbreken ze, dan typ je bij het importeren je twaalf herstelwoorden.</string>
+    <string name="ui_file_secrets_tip">Ze komen alleen met een wachtwoord in het bestand, en dan versleuteld. Ontbreken ze, dan typ je bij het importeren de twaalf woorden van je server.</string>
     <string name="ui_file_backups">Back-ups en geschiedenis</string>
     <string name="ui_file_backups_tip">Die blijven onaangeroerd, bij het exporteren en bij het importeren.</string>
     <string name="ui_file_move">Exporteren en importeren</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">De wachtwoorden zijn niet gelijk.</string>
     <string name="ui_file_password_tip">Het wachtwoord versleutelt het hele bestand. Je hebt het bij het importeren weer nodig.</string>
     <string name="ui_file_creds">Inloggegevens meenemen</string>
-    <string name="ui_file_creds_tip">Dit zijn het koppelgeheim, wachtwoorden en logins. Zonder deze gegevens typ je bij het importeren je twaalf herstelwoorden.</string>
+    <string name="ui_file_creds_tip">Dit zijn het koppelgeheim, wachtwoorden en logins. Zonder deze gegevens typ je bij het importeren de twaalf woorden van je server.</string>
     <string name="ui_file_export">Exporteren</string>
     <string name="ui_file_import">Importeren</string>
     <string name="ui_give_coffee">Trakteer op koffie</string>

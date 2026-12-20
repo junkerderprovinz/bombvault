@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">واقعاً قطع بشه؟</string>
     <string name="ui_unpaired">جفت‌سازی با %1$s قطع شد</string>
     <string name="ui_server_none_sub">گوشی را با سرور BombVault خودت جفت کن تا از اینجا کنترلش کنی.</string>
-    <string name="ui_pair_intro">دوازده کلمه سرورت رو وارد کن یا کد QR اون رو اسکن کن. هر دو رو توی صفحه جفت کردن گوشی روی سرورت پیدا می‌کنی.</string>
-    <string name="ui_pair_phrase">عبارت جفت‌سازی</string>
+    <string name="ui_pair_intro">دوازده کلمه سرورت رو وارد کن یا کد QR اون رو اسکن کن. هر دو رو روی سرورت توی تنظیمات، جفت‌سازی پیدا می‌کنی.</string>
+    <string name="ui_pair_phrase">عبارت</string>
     <string name="ui_pair_paste">چسباندن</string>
     <string name="ui_pair_go">جفت کن</string>
     <string name="ui_pair_busy">دنبال سرور می‌گردم</string>
     <string name="ui_pair_fail">سرور را پیدا نمی‌کنم</string>
-    <string name="ui_pair_fail_sub">کلمه‌ها را بررسی کن و ببین سرور در همون شبکه هست یا نه.</string>
+    <string name="ui_pair_fail_sub">کلمه‌ها و اتصال اینترنتت رو بررسی کن. اگه سرورت رله خودش رو داره، کد QR رو اسکن کن، چون کلمه‌ها آدرس اون رو ندارن.</string>
     <string name="ui_pair_ok">با %1$s جفت شد</string>
     <string name="ui_pair_ok_sub">سرور را حالا توی زبانه سرور پیدا می‌کنی.</string>
     <string name="ui_pair_err_count">این %1$d کلمه است. باید دقیقاً دوازده‌تا باشد.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">پشتیبان تنظیمات</string>
     <string name="ui_file_ask_password">این فایل رمز عبور داره. واردش کن تا تنظیماتت برگرده.</string>
     <string name="ui_file_wrong">این گذرواژه فایل را باز نمی‌کند.</string>
-    <string name="ui_file_ask_words">در این فایل اطلاعات ورود نیست. دوازده کلمه بازیابی‌ات جفت‌سازی را برمی‌گردونه.</string>
-    <string name="ui_file_words">کلمات بازیابی</string>
+    <string name="ui_file_ask_words">در این فایل اطلاعات ورود نیست. دوازده کلمه سرورت جفت‌سازی رو برمی‌گردونه.</string>
+    <string name="ui_file_words">دوازده کلمه</string>
     <string name="ui_file_loaded">تنظیمات بازیابی شد</string>
     <string name="ui_file_refused">این فایل تنظیمات خراب است یا خوانده نمی‌شود.</string>
     <string name="ui_file_refused_kind">این فایل تنظیمات BombVault نیست.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">تنظیمات برنامه</string>
     <string name="ui_file_settings_tip">بعد از وارد کردن فایل، همه چیز مثل قبل دیده می‌شه و کار می‌کنه.</string>
     <string name="ui_file_secrets">راز جفت‌سازی، رمزها و اطلاعات ورود</string>
-    <string name="ui_file_secrets_tip">فقط با رمز عبور و به شکل رمزنگاری‌شده وارد فایل می‌شن. اگه نباشن، موقع وارد کردن فایل دوازده کلمه بازیابی‌ات را می‌نویسی.</string>
+    <string name="ui_file_secrets_tip">فقط با رمز عبور و به شکل رمزنگاری‌شده وارد فایل می‌شن. اگه نباشن، موقع وارد کردن فایل دوازده کلمه سرورت را می‌نویسی.</string>
     <string name="ui_file_backups">پشتیبان‌ها و تاریخچه</string>
     <string name="ui_file_backups_tip">هم موقع خروجی گرفتن و هم موقع وارد کردن دست‌نخورده می‌مونن.</string>
     <string name="ui_file_move">خروجی گرفتن و وارد کردن</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">رمزها یکی نیستند.</string>
     <string name="ui_file_password_tip">رمز عبور کل فایل را رمزنگاری می‌کنه. موقع وارد کردن فایل دوباره لازمش داری.</string>
     <string name="ui_file_creds">همراه کردن اطلاعات ورود</string>
-    <string name="ui_file_creds_tip">این‌ها راز جفت‌سازی، رمزها و اطلاعات ورود هستند. بدون آن‌ها موقع وارد کردن فایل دوازده کلمه بازیابی‌ات را می‌نویسی.</string>
+    <string name="ui_file_creds_tip">این‌ها راز جفت‌سازی، رمزها و اطلاعات ورود هستند. بدون آن‌ها موقع وارد کردن فایل دوازده کلمه سرورت را می‌نویسی.</string>
     <string name="ui_file_export">برون‌بری</string>
     <string name="ui_file_import">وارد کردن</string>
     <string name="ui_give_coffee">یک قهوه مهمانم کن</string>

@@ -190,13 +190,13 @@
     <string name="ui_unpair_ask">Koppla från på riktigt?</string>
     <string name="ui_unpaired">%1$s är frånkopplad</string>
     <string name="ui_server_none_sub">Parkoppla telefonen med din BombVault-server så styr du den härifrån.</string>
-    <string name="ui_pair_intro">Ange de tolv orden för din server eller skanna dess QR-kod. Du hittar båda på sidan Parkoppla telefon på din server.</string>
-    <string name="ui_pair_phrase">Parkopplingsord</string>
+    <string name="ui_pair_intro">Ange de tolv orden för din server eller skanna dess QR-kod. Du hittar båda på din server under Inställningar, Parkoppling.</string>
+    <string name="ui_pair_phrase">Fras</string>
     <string name="ui_pair_paste">Klistra in</string>
     <string name="ui_pair_go">Parkoppla</string>
     <string name="ui_pair_busy">Letar efter servern</string>
     <string name="ui_pair_fail">Jag hittar inte servern</string>
-    <string name="ui_pair_fail_sub">Kontrollera orden och att servern är i samma nätverk.</string>
+    <string name="ui_pair_fail_sub">Kontrollera orden och din internetanslutning. Om din server använder ett eget relä skannar du QR-koden, eftersom orden inte innehåller dess adress.</string>
     <string name="ui_pair_ok">Parkopplad med %1$s</string>
     <string name="ui_pair_ok_sub">Du hittar servern under fliken Server nu.</string>
     <string name="ui_pair_err_count">Det är %1$d ord. Det behövs exakt tolv.</string>
@@ -223,8 +223,8 @@
     <string name="ui_set_file">Säkerhetskopia av inställningar</string>
     <string name="ui_file_ask_password">Den här filen har ett lösenord. Ange det så kommer dina inställningar tillbaka.</string>
     <string name="ui_file_wrong">Det lösenordet öppnar inte filen.</string>
-    <string name="ui_file_ask_words">Det finns inga inloggningar i den här filen. Dina tolv återställningsord hämtar tillbaka parkopplingen.</string>
-    <string name="ui_file_words">Återställningsord</string>
+    <string name="ui_file_ask_words">Det finns inga inloggningar i den här filen. De tolv orden för din server hämtar tillbaka parkopplingen.</string>
+    <string name="ui_file_words">De tolv orden</string>
     <string name="ui_file_loaded">Inställningarna är återställda</string>
     <string name="ui_file_refused">Den här inställningsfilen är skadad eller går inte att läsa.</string>
     <string name="ui_file_refused_kind">Det här är ingen inställningsfil från BombVault.</string>
@@ -406,7 +406,7 @@
     <string name="ui_file_settings">Appinställningar</string>
     <string name="ui_file_settings_tip">Så att allt ser ut och fungerar som förut när du har importerat filen.</string>
     <string name="ui_file_secrets">Parkopplingshemlighet, lösenord och inloggningar</string>
-    <string name="ui_file_secrets_tip">De följer bara med i filen om den har ett lösenord, och då krypterade. Om de saknas skriver du dina tolv återställningsord när du importerar.</string>
+    <string name="ui_file_secrets_tip">De följer bara med i filen om den har ett lösenord, och då krypterade. Om de saknas skriver du de tolv orden för din server när du importerar.</string>
     <string name="ui_file_backups">Säkerhetskopior och historik</string>
     <string name="ui_file_backups_tip">De lämnas orörda, både när du exporterar och när du importerar.</string>
     <string name="ui_file_move">Exportera och importera</string>
@@ -419,7 +419,7 @@
     <string name="ui_file_password_differs">Lösenorden stämmer inte överens.</string>
     <string name="ui_file_password_tip">Lösenordet krypterar hela filen. Du behöver det igen när du importerar.</string>
     <string name="ui_file_creds">Ta med inloggningsuppgifter</string>
-    <string name="ui_file_creds_tip">Det här är parkopplingshemligheten, lösenord och inloggningar. Utan dem skriver du dina tolv återställningsord när du importerar filen.</string>
+    <string name="ui_file_creds_tip">Det här är parkopplingshemligheten, lösenord och inloggningar. Utan dem skriver du de tolv orden för din server när du importerar filen.</string>
     <string name="ui_file_export">Exportera</string>
     <string name="ui_file_import">Importera</string>
     <string name="ui_give_coffee">Bjud på en kaffe</string>
