@@ -24,6 +24,9 @@ type Repo interface {
 	// Restore writes the snapshot below target. Restoring into "/" puts every
 	// file back where it was backed up from.
 	Restore(ctx context.Context, snapshot, target string) error
+	// Extract writes what the snapshot holds straight into dir, without the
+	// folders that led to it.
+	Extract(ctx context.Context, snapshot, dir string) error
 }
 
 // Protector is a Repo that can mark a snapshot as one a keep rule spares. The
@@ -199,7 +202,7 @@ func needsStop(parts []Part) bool {
 // cacheExcludes leaves out what an app rebuilds by itself. The lib link in a
 // data folder points at the native libraries the install made.
 func cacheExcludes(paths []string, part Part) []string {
-	if part != PartData && part != PartDeviceData {
+	if part != PartData && part != PartDeviceData && part != PartExternal {
 		return nil
 	}
 	var out []string
@@ -297,6 +300,36 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 	return nil
 }
 
+// folderOf names the folder a part is written to when it goes into a folder of
+// the person instead of back into the app. A part without one has no files.
+var folderOf = map[Part]string{PartAPK: "app", PartData: "data", PartDeviceData: "protected", PartExternal: "shared", PartMedia: "media"}
+
+// ExtractApp writes the files of the given snapshots into a folder of the app
+// below dir. It leaves the app itself alone and so needs no root.
+func (e *Engine) ExtractApp(ctx context.Context, app App, snaps map[Part]string, dir string) error {
+	if err := checkPackage(app.Package); err != nil {
+		return err
+	}
+	for _, part := range AllParts {
+		snap, folder := snaps[part], folderOf[part]
+		if snap == "" || folder == "" {
+			continue
+		}
+		if err := e.Repo.Extract(ctx, snap, path.Join(dir, app.Package, folder)); err != nil {
+			return fmt.Errorf("%s: restoring %s: %w", app.Package, part, err)
+		}
+	}
+	return nil
+}
+
+// checkPackage refuses a name that would lead out of the folder it names.
+func checkPackage(pkg string) error {
+	if pkg == "" || filepath.Base(pkg) != pkg || pkg == ".." {
+		return fmt.Errorf("%q is no package name", pkg)
+	}
+	return nil
+}
+
 // checkParts refuses parts a restore without root cannot put back. The
 // permissions can be granted by the Android app when it has Shizuku.
 func (e *Engine) checkParts(app App, parts []Part) error {
@@ -311,8 +344,8 @@ func (e *Engine) checkParts(app App, parts []Part) error {
 // of a permissions snapshot for it to grant. The request file comes last, so
 // the app never reads a half written folder.
 func (e *Engine) handOff(ctx context.Context, app App, snapshot, permissions string) error {
-	if app.Package == "" || filepath.Base(app.Package) != app.Package || app.Package == ".." {
-		return fmt.Errorf("%q is no package name", app.Package)
+	if err := checkPackage(app.Package); err != nil {
+		return err
 	}
 	tmp, err := os.MkdirTemp(e.Scratch, "apk-")
 	if err != nil {

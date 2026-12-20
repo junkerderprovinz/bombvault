@@ -9,6 +9,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -19,6 +20,8 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/androidapps"
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
+	"github.com/junkerderprovinz/bombvault/internal/paths"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
@@ -265,6 +268,28 @@ func (r *resticAppRepo) Restore(ctx context.Context, snapshot, target string) er
 	return nil
 }
 
+func (r *resticAppRepo) Extract(ctx context.Context, snapshot, dir string) error {
+	r.once.Do(func() { r.snaps, r.err = r.engine.Snapshots(ctx, r.repo, r.mode) })
+	if r.err != nil {
+		return r.err
+	}
+	root := snapshotRestoreRoot(r.snaps, snapshot)
+	if root == "" {
+		return fmt.Errorf("snapshot %s names no folder to restore", snapshot)
+	}
+	file, err := r.engine.HoldsFile(ctx, r.repo, snapshot, root, r.mode)
+	if err != nil {
+		return err
+	}
+	if err := paths.EnsureDirReadable(hostfs.Native(dir)); err != nil {
+		return err
+	}
+	if file {
+		dir = path.Join(dir, path.Base(root))
+	}
+	return r.engine.RestoreSubtreeTo(ctx, r.repo, snapshot, root, hostfs.Native(dir), r.mode)
+}
+
 // openAndroidRepo opens the repository of a template: the storage location it
 // names, or the one the folders back up to.
 func (s *Service) openAndroidRepo(ctx context.Context, repoID string) (androidapps.Repo, error) {
@@ -350,6 +375,8 @@ type androidRun struct {
 	fresh   int
 	// ssaid makes a restore take the device IDs along, which needs root.
 	ssaid bool
+	// target is the folder a restore writes to instead of into the apps.
+	target string
 }
 
 // startAndroidRun begins a run in the background. Only one runs at a time.
@@ -365,7 +392,7 @@ func (s *Service) startAndroidRun(run androidRun) error {
 // claimAndroidRun marks run as the one that goes, for runAndroid to carry out
 // under the returned context.
 func (s *Service) claimAndroidRun(run androidRun) (context.Context, error) {
-	needsRoot := func(p androidapps.Part) bool { return !s.androidWithoutRoot(run.kind, p) }
+	needsRoot := func(p androidapps.Part) bool { return run.target == "" && !s.androidWithoutRoot(run.kind, p) }
 	if !s.androidRoot() && slices.ContainsFunc(run.items, func(it androidItem) bool { return slices.ContainsFunc(it.parts, needsRoot) }) {
 		return nil, androidapps.ErrNoRoot
 	}
@@ -477,6 +504,8 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 		switch {
 		case run.kind != "restore":
 			err = s.backupAndroidApp(ctx, *place, it, run.keep, rec)
+		case run.target != "":
+			err = place.eng.ExtractApp(ctx, it.app, it.snaps, run.target)
 		case it.snaps != nil:
 			err = place.eng.RestoreAppFrom(ctx, it.app, it.snaps)
 		default:
@@ -839,6 +868,9 @@ type androidRunRequest struct {
 	// Versions are the backups a restore puts back instead of the newest ones
 	// of Packages.
 	Versions []int64 `json:"versions"`
+	// Target is the folder below the shared storage that takes the files of
+	// Versions instead of the apps.
+	Target string `json:"target"`
 }
 
 func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind string) {
@@ -855,6 +887,14 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 		if req.Wifi {
 			run.items = itemsOf([]androidapps.App{wifiApp}, []androidapps.Part{androidapps.PartWifi}, req.Repo)
 		}
+	}
+	if kind == "restore" && strings.TrimSpace(req.Target) != "" {
+		target, err := h.svc.androidTarget(req)
+		if err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		run.target = target
 	}
 	if kind == "restore" && len(req.Versions) > 0 {
 		items, err := h.svc.itemsOfVersions(req.Versions)
@@ -882,6 +922,18 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 		return
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"started": true}))
+}
+
+// androidTarget resolves the folder an app restore was pointed at.
+func (s *Service) androidTarget(req androidRunRequest) (string, error) {
+	if len(req.Versions) == 0 {
+		return "", errors.New("choose the backups that go into the folder")
+	}
+	target, err := paths.ResolveForWrite(s.cfg.HostMountRoot, strings.TrimSpace(req.Target))
+	if err != nil {
+		return "", s.folderRefusal(req.Target, err, "the folder has to lie in the shared storage of the phone")
+	}
+	return target, s.guardRestoreFolder(target)
 }
 
 // POST /api/android/cancel

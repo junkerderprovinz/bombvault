@@ -60,6 +60,7 @@ func (r phoneRepo) Backup(_ context.Context, paths, tags, _ []string) (androidap
 	return androidapps.Result{SnapshotID: "snap", Bytes: 2048}, nil
 }
 func (r phoneRepo) Latest(context.Context, []string) (string, error) { return "", nil }
+func (r phoneRepo) Extract(context.Context, string, string) error    { return nil }
 func (r phoneRepo) Restore(_ context.Context, snapshot, target string) error {
 	r.log.add("restore " + snapshot + " " + target)
 	if target == "/" {

@@ -262,9 +262,9 @@ class EngineApi(private val transport: Transport) {
     /** Stops the app run that goes now, after the app it is on. */
     suspend fun cancel(): Boolean = post("/api/android/cancel", JSONObject()).optBoolean("cancelled")
 
-    /** Brings the backups [ids] back in one run. */
-    suspend fun restoreVersions(ids: List<Long>, deviceIds: Boolean = false) {
-        post("/api/android/apps/restore", JSONObject().put("versions", JSONArray(ids)).put("ssaid", deviceIds))
+    /** Brings the backups [ids] back in one run, into their apps or as files into the folder [target] below shared storage. */
+    suspend fun restoreVersions(ids: List<Long>, deviceIds: Boolean = false, target: String? = null) {
+        post("/api/android/apps/restore", JSONObject().put("versions", JSONArray(ids)).put("ssaid", deviceIds).put("target", target ?: ""))
     }
 
     suspend fun wifi(): WifiState = get("/api/android/wifi").let { WifiState(it.optInt("saved"), it.optLong("lastBackup")) }

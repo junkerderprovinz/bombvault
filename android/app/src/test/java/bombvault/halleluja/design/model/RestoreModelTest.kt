@@ -6,6 +6,7 @@ import bombvault.halleluja.design.engine.Transport
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -187,6 +188,18 @@ class RestoreModelTest {
         assertEquals(listOf("/api/files/sets/s1/restore", "/api/files/sets/s2/restore").sorted(), engine.posts.map { it.first }.sorted())
         assertTrue(engine.posts.all { it.second.getString("targetPath") == "Download/Alt" })
         assertEquals(Sheet.Phase.Done, m.state.value.sheet!!.phase)
+    }
+
+    @Test
+    fun appsGoIntoTheChosenFolderWithoutTheirDeviceIds() = runBlocking {
+        val (m, engine) = loaded()
+        m.open(Scope.Apps)
+        m.target("Download/Alt")
+        m.restore()
+        val body = engine.posts.single().second
+        assertEquals("Download/Alt", body.getString("target"))
+        assertFalse(body.getBoolean("ssaid"))
+        assertEquals(listOf(3L, 4L, 5L, 6L), body.ids())
     }
 
     @Test

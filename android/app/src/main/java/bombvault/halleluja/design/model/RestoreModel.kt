@@ -28,7 +28,7 @@ data class Sheet(
     val held: Set<Part>,
     val parts: Set<Part> = emptySet(),
     val deviceIds: Boolean = false,
-    /** Where the folders go below shared storage, or null for where they came from. */
+    /** The folder below shared storage that takes the files of the apps and folders, or null for where they came from. */
     val target: String? = null,
     val phase: Phase = Phase.Choose,
     val percent: Int = 0,
@@ -162,9 +162,9 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
     }
 
     private suspend fun restoreApps(s: RestoreUi, sheet: Sheet, run: BackupRun) {
-        val parts = sheet.parts.map { it.engine } + if (s.root && Part.App in sheet.parts) listOf(PERMISSIONS) else emptyList()
+        val parts = sheet.parts.map { it.engine } + if (s.root && sheet.target == null && Part.App in sheet.parts) listOf(PERMISSIONS) else emptyList()
         val wanted = run.versions.filter { it.packageName in sheet.packages && it.part in parts }
-        api.restoreVersions(wanted.map { it.id }, sheet.deviceIds)
+        api.restoreVersions(wanted.map { it.id }, sheet.deviceIds && sheet.target == null, sheet.target)
         follow { percent -> change { it.copy(percent = percent) } }
     }
 

@@ -111,7 +111,7 @@ class BackupModelTest {
         m.refresh()
         m.backupAll()
         val parts = engine.apps().getJSONArray("parts")
-        assertEquals(listOf("apk", "data", "devdata", "perms"), (0 until parts.length()).map { parts.getString(it) })
+        assertEquals(listOf("apk", "data", "devdata", "extdata", "media", "perms"), (0 until parts.length()).map { parts.getString(it) })
     }
 
     @Test
