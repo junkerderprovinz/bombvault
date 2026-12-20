@@ -37,7 +37,7 @@ class BackupTileService : TileService() {
     override fun onTileRemoved() = BackupTile.setAdded(this, false)
 
     override fun onStartListening() {
-        // The note that the tile was added is lost with the app data, while the tile stays.
+        // Clearing the app data loses the record of the tile, while the tile stays.
         BackupTile.setAdded(this, true)
         watching = main.launch {
             while (isActive) {
