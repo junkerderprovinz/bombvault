@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault på denne telefon</string>
     <string name="engine_running">Klar til backup. Tryk for at åbne.</string>
     <string name="engine_stop">Sluk</string>
+    <string name="tile_running">Kører, %1$d %%</string>
+    <string name="tile_just_now">Lige nu</string>
+    <string name="tile_not_set_up">Ikke sat op endnu</string>
+    <string name="tile_never">Ingen sikkerhedskopi endnu</string>
 </resources>

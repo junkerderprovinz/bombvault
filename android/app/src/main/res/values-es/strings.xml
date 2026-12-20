@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault en este teléfono</string>
     <string name="engine_running">Listo para copias de seguridad. Toca para abrir.</string>
     <string name="engine_stop">Apagar</string>
+    <string name="tile_running">En marcha, %1$d %%</string>
+    <string name="tile_just_now">Ahora mismo</string>
+    <string name="tile_not_set_up">Aún sin configurar</string>
+    <string name="tile_never">Aún sin copia</string>
 </resources>

@@ -13,4 +13,8 @@
     <string name="engine_channel">このスマホのBombVault</string>
     <string name="engine_running">バックアップの準備ができました。タップして開きます。</string>
     <string name="engine_stop">オフにする</string>
+    <string name="tile_running">実行中、%1$d%%</string>
+    <string name="tile_just_now">たった今</string>
+    <string name="tile_not_set_up">まだ設定されていません</string>
+    <string name="tile_never">まだバックアップなし</string>
 </resources>

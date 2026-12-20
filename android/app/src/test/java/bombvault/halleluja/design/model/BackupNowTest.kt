@@ -2,7 +2,6 @@ package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
-import bombvault.halleluja.design.engine.Run
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.junit.Assert.assertEquals
@@ -68,27 +67,5 @@ class BackupNowTest {
     fun aPhoneWithoutAPlaceIsNotReady() {
         assertFalse(backup(engine(false), PhoneStore(MemoryValues())).ready)
         assertTrue(backup(engine(false)).ready)
-    }
-
-    private fun face(
-        ready: Boolean = true,
-        starting: Boolean = false,
-        failed: Boolean = false,
-        run: Run = Run(),
-        files: Boolean = false,
-        last: Long = 0,
-    ) = tileFace(ready, starting, failed, run, files, last, now = 10_000)
-
-    @Test
-    fun theTileSaysWhatIsGoingOn() {
-        assertEquals(TileFace.NotSetUp, face(ready = false, files = true))
-        assertEquals(TileFace.Running(25), face(run = Run(running = true, kind = "backup", total = 4, done = 1)))
-        assertEquals(TileFace.Running(null), face(starting = true, last = 9_990))
-        assertEquals(TileFace.Running(null), face(files = true))
-        assertEquals(TileFace.Failed, face(failed = true, last = 9_990))
-        assertEquals(TileFace.Failed, face(run = Run(kind = "backup", errors = listOf("x")), last = 9_990))
-        assertEquals(TileFace.JustNow, face(run = Run(kind = "restore", errors = listOf("x")), last = 9_990))
-        assertEquals(TileFace.Last(5_000), face(last = 5_000))
-        assertEquals(TileFace.Never, face())
     }
 }

@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault trên điện thoại này</string>
     <string name="engine_running">Sẵn sàng sao lưu. Chạm để mở.</string>
     <string name="engine_stop">Tắt</string>
+    <string name="tile_running">Đang chạy, %1$d%%</string>
+    <string name="tile_just_now">Vừa xong</string>
+    <string name="tile_not_set_up">Chưa thiết lập</string>
+    <string name="tile_never">Chưa có bản sao lưu</string>
 </resources>

@@ -2,34 +2,9 @@ package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
-import bombvault.halleluja.design.engine.Run
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-
-/** What the quick settings tile shows under its name. */
-sealed interface TileFace {
-    data object NotSetUp : TileFace
-
-    /** [percent] is null while nothing can be counted, as with folders. */
-    data class Running(val percent: Int?) : TileFace
-    data object JustNow : TileFace
-    data class Last(val at: Long) : TileFace
-    data object Never : TileFace
-    data object Failed : TileFace
-}
-
-private const val JUST_NOW_S = 120L
-
-fun tileFace(ready: Boolean, starting: Boolean, failed: Boolean, run: Run, filesRunning: Boolean, lastRun: Long, now: Long): TileFace = when {
-    !ready -> TileFace.NotSetUp
-    run.running && run.kind == "backup" -> TileFace.Running(run.percent())
-    starting || filesRunning -> TileFace.Running(null)
-    failed || (run.kind == "backup" && run.errors.isNotEmpty()) -> TileFace.Failed
-    lastRun == 0L -> TileFace.Never
-    now - lastRun < JUST_NOW_S -> TileFace.JustNow
-    else -> TileFace.Last(lastRun)
-}
 
 /** Backs up everything the person chose, without a screen. */
 class BackupNow(
@@ -71,15 +46,5 @@ class BackupNow(
             add(files.videoSet())
         }
         if (store.group("files")) withContext(Dispatchers.IO) { files.folders() }.forEach { add(files.folderSet(it)) }
-    }
-
-    /** What the tile shows, from the engine or from the phone alone while [engineUp] is false. */
-    suspend fun face(engineUp: Boolean, starting: Boolean, failed: Boolean, now: Long): TileFace {
-        val (run, files) = try {
-            if (engineUp) api.status().run to api.filesRunning() else Run() to emptyList()
-        } catch (_: EngineRefused) {
-            Run() to emptyList()
-        }
-        return tileFace(ready, starting, failed, run, files.isNotEmpty(), store.lastRun, now)
     }
 }

@@ -14,4 +14,8 @@
     <string name="engine_channel">BombVault on this phone</string>
     <string name="engine_running">Ready for backups. Tap to open.</string>
     <string name="engine_stop">Turn off</string>
+    <string name="tile_running">Running, %1$d%%</string>
+    <string name="tile_just_now">Just now</string>
+    <string name="tile_not_set_up">Not set up yet</string>
+    <string name="tile_never">No backup yet</string>
 </resources>

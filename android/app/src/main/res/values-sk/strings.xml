@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault v tomto telefóne</string>
     <string name="engine_running">Pripravené na zálohovanie. Klepnutím otvoríš.</string>
     <string name="engine_stop">Vypnúť</string>
+    <string name="tile_running">Beží, %1$d %%</string>
+    <string name="tile_just_now">Práve teraz</string>
+    <string name="tile_not_set_up">Zatiaľ nenastavené</string>
+    <string name="tile_never">Zatiaľ bez zálohy</string>
 </resources>

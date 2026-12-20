@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault selles telefonis</string>
     <string name="engine_running">Valmis varundama. Puuduta avamiseks.</string>
     <string name="engine_stop">Lülita välja</string>
+    <string name="tile_running">Töötab, %1$d%%</string>
+    <string name="tile_just_now">Äsja</string>
+    <string name="tile_not_set_up">Veel seadistamata</string>
+    <string name="tile_never">Varukoopiat veel pole</string>
 </resources>

@@ -71,6 +71,18 @@
                 android:value="Runs the backup server on this phone and keeps it reachable on the loopback address." />
         </service>
 
+        <!-- Android binds the tile from outside the app, and only Android may. -->
+        <service
+            android:name=".BackupTileService"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_monochrome"
+            android:label="@string/ui_backup_now"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- Shizuku hands its binder to the app through this provider. -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

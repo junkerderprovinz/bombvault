@@ -13,4 +13,8 @@
     <string name="engine_channel">这部手机上的 BombVault</string>
     <string name="engine_running">已可备份。点按即可打开。</string>
     <string name="engine_stop">关闭</string>
+    <string name="tile_running">正在运行，%1$d%%</string>
+    <string name="tile_just_now">刚刚</string>
+    <string name="tile_not_set_up">尚未设置</string>
+    <string name="tile_never">尚无备份</string>
 </resources>

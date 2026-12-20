@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault ezen a telefonon</string>
     <string name="engine_running">Készen áll a mentésre. Koppints a megnyitáshoz.</string>
     <string name="engine_stop">Kikapcsolás</string>
+    <string name="tile_running">Fut, %1$d%%</string>
+    <string name="tile_just_now">Épp most</string>
+    <string name="tile_not_set_up">Még nincs beállítva</string>
+    <string name="tile_never">Még nincs mentés</string>
 </resources>

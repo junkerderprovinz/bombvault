@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault на цьому телефоні</string>
     <string name="engine_running">Готовий до резервного копіювання. Торкнись, щоб відкрити.</string>
     <string name="engine_stop">Вимкнути</string>
+    <string name="tile_running">Виконується, %1$d %%</string>
+    <string name="tile_just_now">Щойно</string>
+    <string name="tile_not_set_up">Ще не налаштовано</string>
+    <string name="tile_never">Копії ще немає</string>
 </resources>

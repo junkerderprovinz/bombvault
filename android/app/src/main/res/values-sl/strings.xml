@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault v tem telefonu</string>
     <string name="engine_running">Pripravljen na varnostno kopiranje. Tapni, da odpreš.</string>
     <string name="engine_stop">Izklopi</string>
+    <string name="tile_running">Teče, %1$d %%</string>
+    <string name="tile_just_now">Pravkar</string>
+    <string name="tile_not_set_up">Še ni nastavljeno</string>
+    <string name="tile_never">Še ni varnostne kopije</string>
 </resources>

@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault tässä puhelimessa</string>
     <string name="engine_running">Valmis varmuuskopioimaan. Avaa napauttamalla.</string>
     <string name="engine_stop">Sammuta</string>
+    <string name="tile_running">Käynnissä, %1$d %%</string>
+    <string name="tile_just_now">Juuri nyt</string>
+    <string name="tile_not_set_up">Ei vielä määritetty</string>
+    <string name="tile_never">Ei vielä varmuuskopiota</string>
 </resources>

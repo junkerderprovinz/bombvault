@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault telefono honetan</string>
     <string name="engine_running">Babeskopietarako prest. Ukitu irekitzeko.</string>
     <string name="engine_stop">Itzali</string>
+    <string name="tile_running">Martxan, %%%1$d</string>
+    <string name="tile_just_now">Oraintxe</string>
+    <string name="tile_not_set_up">Oraindik konfiguratu gabe</string>
+    <string name="tile_never">Oraindik babeskopiarik ez</string>
 </resources>

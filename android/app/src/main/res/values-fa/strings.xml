@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault روی این گوشی</string>
     <string name="engine_running">آماده پشتیبان‌گیری. برای باز کردن لمس کن.</string>
     <string name="engine_stop">خاموش کردن</string>
+    <string name="tile_running">در حال اجرا، %1$d%%</string>
+    <string name="tile_just_now">همین حالا</string>
+    <string name="tile_not_set_up">هنوز راه‌اندازی نشده</string>
+    <string name="tile_never">هنوز پشتیبانی نیست</string>
 </resources>

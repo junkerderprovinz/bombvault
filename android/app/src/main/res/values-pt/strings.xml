@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault neste telemóvel</string>
     <string name="engine_running">Pronto para cópias de segurança. Toca para abrir.</string>
     <string name="engine_stop">Desligar</string>
+    <string name="tile_running">Rodando, %1$d%%</string>
+    <string name="tile_just_now">Agora mesmo</string>
+    <string name="tile_not_set_up">Ainda não configurado</string>
+    <string name="tile_never">Ainda sem backup</string>
 </resources>

@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault pe acest telefon</string>
     <string name="engine_running">Gata de backup. Atinge pentru a deschide.</string>
     <string name="engine_stop">Oprește</string>
+    <string name="tile_running">Rulează, %1$d %%</string>
+    <string name="tile_just_now">Chiar acum</string>
+    <string name="tile_not_set_up">Încă neconfigurat</string>
+    <string name="tile_never">Încă nicio copie</string>
 </resources>

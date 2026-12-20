@@ -24,4 +24,11 @@ class ManifestTest {
             assertTrue("$call needs $permission", "android:name=\"$permission\"" in manifest)
         }
     }
+
+    @Test
+    fun onlyTheSystemMayBindTheTile() {
+        val tile = manifest.substringAfter("android:name=\".BackupTileService\"").substringBefore("</service>")
+        assertTrue("android.permission.BIND_QUICK_SETTINGS_TILE" in tile)
+        assertTrue("android.service.quicksettings.action.QS_TILE" in tile)
+    }
 }
