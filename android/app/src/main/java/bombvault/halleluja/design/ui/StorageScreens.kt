@@ -103,7 +103,7 @@ private fun SignInAgainPage(c: AppController, host: HostState) {
     val again = stringResource(R.string.cloud_again)
     when {
         cloud != null -> CloudConnectPage(c, cloud, place)
-        place.kind == "bombvault" -> ReceiverPage(c, host)
+        place.kind == "bombvault" -> ReceiverPage(c, host, place)
         // A new key to a bucket comes with a new name of its own.
         place.kind == "s3" -> ConnectPage(c, place.kind, again, null, listOf(Slot.User, Slot.Password), place)
         else -> ConnectPage(c, place.kind, again, null, listOf(Slot.Password), place)
@@ -436,9 +436,9 @@ private fun ConnDone(hint: String, onSave: (folder: String) -> Unit) {
     }
 }
 
-/** Keeps the backups on the receiver of a paired server. */
+/** Keeps the backups on the receiver of a paired server, or signs the place [again] into it with the login the server hands out. */
 @Composable
-private fun ReceiverPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.string.ui_net_bv)) {
+private fun ReceiverPage(c: AppController, host: HostState, again: Storage? = null) = SubPage(c, stringResource(R.string.ui_net_bv)) {
     var phase by remember { mutableStateOf<Conn>(Conn.Form) }
     var work by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
@@ -449,10 +449,23 @@ private fun ReceiverPage(c: AppController, host: HostState) = SubPage(c, stringR
             }
         } else {
             Card {
+                if (again != null) GlimText(again.label)
                 host.servers.forEach { server ->
                     ListRow(server.name, glyph = GlimGlyphs.server, onClick = {
                         phase = Conn.Wait
-                        work = scope.launch { phase = c.receiverLocation(server)?.let { Conn.Done(server.name, it) } ?: Conn.Fail() }
+                        work = scope.launch {
+                            val location = c.receiverLocation(server)
+                            phase = when {
+                                location == null -> Conn.Fail()
+                                again == null -> Conn.Done(server.name, location)
+                                else -> try {
+                                    c.storage.renewReceiver(again, location)
+                                    Conn.Renewed
+                                } catch (e: EngineRefused) {
+                                    if (e.code == EngineApi.OTHER_ACCOUNT) Conn.Fail(R.string.cloud_other_server) else Conn.Fail()
+                                }
+                            }
+                        }
                     }) { ReachBadge(c.serverUi(server)) }
                 }
             }
