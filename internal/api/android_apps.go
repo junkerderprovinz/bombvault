@@ -33,6 +33,12 @@ type androidHost struct {
 	exists func(string) bool
 	open   func(ctx context.Context, repoID string) (androidapps.Repo, error)
 	job    androidJob
+	// cleanup is the clean-up that deletes chosen backups.
+	cleanup androidCleanup
+	// move is the move from an old phone.
+	move androidMove
+	// profiles is what was last written beside the backups, by repository.
+	profiles map[string][]byte
 	// cancel ends the run that goes now after the app it is on.
 	cancel context.CancelFunc
 	// wifiStores replaces where the saved Wi-Fi networks are read from.
@@ -268,7 +274,7 @@ func (s *Service) openAndroidRepo(ctx context.Context, repoID string) (androidap
 	if err != nil {
 		return nil, err
 	}
-	repo, err := s.itemRepoPath(repoID, func() (string, error) { return s.repoFor(settings, "files", "local") })
+	repo, err := s.androidRepoPlace(settings, repoID)
 	if err != nil {
 		return nil, err
 	}
@@ -328,29 +334,50 @@ type androidRun struct {
 	fresh    int
 	// snaps, when set, are the snapshots a restore puts back instead of the newest.
 	snaps map[androidapps.Part]string
+	// perApp is snaps for a restore of several apps, by package.
+	perApp map[string]map[androidapps.Part]string
 	// ssaid makes a restore take the device IDs along, which needs root.
 	ssaid bool
 }
 
+// snapsOf is the backup of each part a restore of app puts back, nil for the
+// newest.
+func (r androidRun) snapsOf(app androidapps.App) map[androidapps.Part]string {
+	if r.perApp != nil {
+		return r.perApp[app.Package]
+	}
+	return r.snaps
+}
+
 // startAndroidRun begins a run in the background. Only one runs at a time.
 func (s *Service) startAndroidRun(run androidRun) error {
+	ctx, err := s.claimAndroidRun(run)
+	if err != nil {
+		return err
+	}
+	go s.runAndroid(ctx, run)
+	return nil
+}
+
+// claimAndroidRun marks run as the one that goes, for runAndroid to carry out
+// under the returned context.
+func (s *Service) claimAndroidRun(run androidRun) (context.Context, error) {
 	if !s.androidRoot() && slices.ContainsFunc(run.parts, func(p androidapps.Part) bool { return !s.androidWithoutRoot(run.kind, p) }) {
-		return androidapps.ErrNoRoot
+		return nil, androidapps.ErrNoRoot
 	}
 	if len(run.apps) == 0 {
-		return errors.New("no app to back up")
+		return nil, errors.New("no app to back up")
 	}
 	s.android.mu.Lock()
 	if s.android.job.Running {
 		s.android.mu.Unlock()
-		return errors.New("another app run is going")
+		return nil, errors.New("another app run is going")
 	}
 	s.android.job = androidJob{Running: true, Kind: run.kind, Template: run.template, Total: len(run.apps), Fresh: run.fresh, Errors: []string{}, Notes: []string{}}
 	ctx, cancel := context.WithCancel(context.Background())
 	s.android.cancel = cancel
 	s.android.mu.Unlock()
-	go s.runAndroid(ctx, run)
-	return nil
+	return ctx, nil
 }
 
 // androidWithoutRoot is whether a part can be part of a run on a phone without
@@ -415,8 +442,8 @@ func (s *Service) runAndroid(ctx context.Context, run androidRun) {
 		s.setAndroidJob(func(j *androidJob) { j.Current = cmp.Or(app.Label, app.Package) })
 		var err error
 		if run.kind == "restore" {
-			if run.snaps != nil {
-				err = eng.RestoreAppFrom(ctx, app, run.snaps)
+			if snaps := run.snapsOf(app); snaps != nil {
+				err = eng.RestoreAppFrom(ctx, app, snaps)
 			} else {
 				err = eng.RestoreApp(ctx, app, run.parts)
 			}
@@ -432,6 +459,8 @@ func (s *Service) runAndroid(ctx context.Context, run androidRun) {
 	}
 	if run.kind == "restore" {
 		restart = s.writeAndroidSSAID(ctx, eng)
+	} else if r, ok := repo.(*resticAppRepo); ok {
+		s.keepPhoneProfile(ctx, r)
 	}
 }
 
@@ -915,13 +944,19 @@ func (s *Service) saveAndroidTemplate(t androidapps.Template) error {
 	return err
 }
 
-// runningJobs counts the backups, restores and app runs going now, which the
-// phone's app reads to hold a wake lock.
+// runningJobs counts the backups, restores, app runs, clean-ups and moves going
+// now, which the phone's app reads to hold a wake lock.
 func (s *Service) runningJobs() int {
 	s.cancelMu.Lock()
 	n := len(s.backupCancels) + len(s.runCancels)
 	s.cancelMu.Unlock()
 	if s.androidJobNow().Running {
+		n++
+	}
+	if s.androidCleanupNow().Running {
+		n++
+	}
+	if s.androidMoveNow().Running {
 		n++
 	}
 	return n

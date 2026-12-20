@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault šajā tālrunī</string>
     <string name="engine_running">Gatavs kopijām. Pieskaries, lai atvērtu.</string>
     <string name="engine_stop">Izslēgt</string>
+    <string name="tile_running">Darbojas, %1$d %%</string>
+    <string name="tile_just_now">Tikko</string>
+    <string name="tile_not_set_up">Vēl nav iestatīts</string>
+    <string name="tile_never">Vēl nav dublējuma</string>
 </resources>

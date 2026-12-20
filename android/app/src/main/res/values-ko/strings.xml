@@ -13,4 +13,8 @@
     <string name="engine_channel">이 휴대폰의 BombVault</string>
     <string name="engine_running">백업할 준비가 됐어요. 탭해서 여세요.</string>
     <string name="engine_stop">끄기</string>
+    <string name="tile_running">실행 중, %1$d%%</string>
+    <string name="tile_just_now">방금</string>
+    <string name="tile_not_set_up">아직 설정 안 됨</string>
+    <string name="tile_never">아직 백업 없음</string>
 </resources>

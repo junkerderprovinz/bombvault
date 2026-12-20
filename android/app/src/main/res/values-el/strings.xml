@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault σε αυτό το τηλέφωνο</string>
     <string name="engine_running">Έτοιμο για αντίγραφα ασφαλείας. Πάτησε για άνοιγμα.</string>
     <string name="engine_stop">Απενεργοποίηση</string>
+    <string name="tile_running">Τρέχει, %1$d%%</string>
+    <string name="tile_just_now">Μόλις τώρα</string>
+    <string name="tile_not_set_up">Δεν έχει ρυθμιστεί ακόμα</string>
+    <string name="tile_never">Κανένα αντίγραφο ακόμα</string>
 </resources>

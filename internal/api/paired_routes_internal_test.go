@@ -259,6 +259,15 @@ var pairedRefused = []string{
 	"GET /api/android/wifi",
 	"POST /api/android/wifi/backup",
 	"POST /api/android/wifi/restore",
+	"GET /api/android/storage",
+	"GET /api/android/backups",
+	"GET /api/android/cleanup",
+	"POST /api/android/cancel",
+	"POST /api/android/cleanup",
+	"PUT /api/android/choices",
+	"POST /api/android/move/look",
+	"GET /api/android/move",
+	"POST /api/android/move",
 	"PUT /api/settings/backup-password",
 	// The address passkeys and sign-in services go by, tokens, MCP keys and
 	// OAuth. The sign-in itself refuses a phone what it may not do there.

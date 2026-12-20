@@ -13,4 +13,8 @@
     <string name="engine_channel">इस फ़ोन पर BombVault</string>
     <string name="engine_running">बैकअप के लिए तैयार। खोलने के लिए टैप करें।</string>
     <string name="engine_stop">बंद करें</string>
+    <string name="tile_running">चल रहा है, %1$d%%</string>
+    <string name="tile_just_now">अभी-अभी</string>
+    <string name="tile_not_set_up">अभी सेट अप नहीं हुआ</string>
+    <string name="tile_never">अभी कोई बैकअप नहीं</string>
 </resources>

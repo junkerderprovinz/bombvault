@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault на овом телефону</string>
     <string name="engine_running">Спреман за резервне копије. Додирни да отвориш.</string>
     <string name="engine_stop">Искључи</string>
+    <string name="tile_running">Radi, %1$d%%</string>
+    <string name="tile_just_now">Upravo sada</string>
+    <string name="tile_not_set_up">Još nije podešeno</string>
+    <string name="tile_never">Još nema bekapa</string>
 </resources>

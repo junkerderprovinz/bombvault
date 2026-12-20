@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault di ponsel ini</string>
     <string name="engine_running">Siap untuk pencadangan. Ketuk untuk membuka.</string>
     <string name="engine_stop">Matikan</string>
+    <string name="tile_running">Berjalan, %1$d%%</string>
+    <string name="tile_just_now">Baru saja</string>
+    <string name="tile_not_set_up">Belum disiapkan</string>
+    <string name="tile_never">Belum ada cadangan</string>
 </resources>

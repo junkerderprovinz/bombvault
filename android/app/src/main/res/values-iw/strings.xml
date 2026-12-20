@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault בטלפון הזה</string>
     <string name="engine_running">מוכן לגיבויים. הקש כדי לפתוח.</string>
     <string name="engine_stop">כיבוי</string>
+    <string name="tile_running">רץ, %1$d%%</string>
+    <string name="tile_just_now">ממש עכשיו</string>
+    <string name="tile_not_set_up">עדיין לא הוגדר</string>
+    <string name="tile_never">עדיין אין גיבוי</string>
 </resources>

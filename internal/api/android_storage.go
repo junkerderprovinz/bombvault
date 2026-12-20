@@ -1,0 +1,106 @@
+package api
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"os"
+	"path/filepath"
+
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
+	"github.com/junkerderprovinz/bombvault/internal/store"
+)
+
+// placeRoom is how full a storage place is. The fields are null where the place
+// cannot say.
+type placeRoom struct {
+	Used  *int64 `json:"used"`
+	Free  *int64 `json:"free"`
+	Total *int64 `json:"total"`
+}
+
+func roomOf(used, free, total int64) placeRoom {
+	return placeRoom{Used: &used, Free: &free, Total: &total}
+}
+
+// androidRepoPlace is the repository a phone backs up to: the storage location
+// repoID names, or the one its folders use.
+func (s *Service) androidRepoPlace(settings store.Settings, repoID string) (string, error) {
+	return s.itemRepoPath(repoID, func() (string, error) { return s.repoFor(settings, "files", "local") })
+}
+
+// androidRoom reads how full the place repoID names is.
+func (s *Service) androidRoom(ctx context.Context, repoID string) (placeRoom, error) {
+	settings, err := s.store.GetSettings()
+	if err != nil {
+		return placeRoom{}, err
+	}
+	repo, err := s.androidRepoPlace(settings, repoID)
+	if err != nil {
+		return placeRoom{}, err
+	}
+	if !restic.IsRemoteRepo(repo) {
+		res, err := s.diskStatFn()(nearestFolder(hostfs.Native(repo)))
+		if err != nil {
+			return placeRoom{}, nil //nolint:nilerr // a place that cannot say is an answer
+		}
+		return roomOf(clampToInt64(res.Used), clampToInt64(res.Free), clampToInt64(res.Total)), nil
+	}
+	if remoteVolumeSource(repo) == "" {
+		return placeRoom{}, nil
+	}
+	return s.remoteRoom(ctx, repo)
+}
+
+// remoteRoom asks a remote for its room and answers from the last reading while
+// that is fresh, since the overview asks on every look.
+func (s *Service) remoteRoom(ctx context.Context, repo string) (placeRoom, error) {
+	key, now := remoteVolumeKey(repo), s.anomalies.nowUnix()
+	v, ok := s.probedVolume(key)
+	if !ok || now-v.sample.At >= capacityRefreshEvery {
+		_, sample, err := s.probeVolume(ctx, domainRepoRef{Loc: repo}, map[string]int64{}, now)
+		switch {
+		case errors.Is(err, errAboutUnsupported):
+			v = probedVolume{sample: store.VolumeSample{At: now}, unsupported: true}
+		case err != nil:
+			return placeRoom{}, err
+		default:
+			v = probedVolume{sample: *sample}
+		}
+		s.keepProbedVolume(key, v)
+	}
+	if v.unsupported || v.sample.TotalBytes == nil {
+		return placeRoom{}, nil
+	}
+	total := *v.sample.TotalBytes
+	return roomOf(max(0, total-v.sample.FreeBytes), v.sample.FreeBytes, total), nil
+}
+
+// nearestFolder is path, or the closest folder above it that exists. A place
+// has no folder of its own before its first backup.
+func nearestFolder(path string) string {
+	for {
+		if _, err := os.Stat(path); err == nil { //nolint:gosec // G703: path is a place this phone was set up to back up to
+			return path
+		}
+		up := filepath.Dir(path)
+		if up == path {
+			return path
+		}
+		path = up
+	}
+}
+
+// GET /api/android/storage
+func (h *Handler) handleAndroidStorage(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	room, err := h.svc.androidRoom(r.Context(), r.URL.Query().Get("repo"))
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"used": room.Used, "free": room.Free, "total": room.Total}))
+}

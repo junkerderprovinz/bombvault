@@ -15,6 +15,7 @@ import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.Versions
 import bombvault.halleluja.design.model.BackupModel
+import bombvault.halleluja.design.model.BackupNow
 import bombvault.halleluja.design.model.FilesModel
 import bombvault.halleluja.design.model.Folder
 import bombvault.halleluja.design.model.LockAfter
@@ -30,6 +31,7 @@ import bombvault.halleluja.design.model.StorageModel
 import bombvault.halleluja.design.model.Theme
 import bombvault.halleluja.design.model.Timing
 import bombvault.halleluja.design.model.readActivity
+import bombvault.halleluja.design.phoneName
 import io.github.junkerderprovinz.glimstone.GlimListSelection
 import io.github.junkerderprovinz.glimstone.GlimToastAction
 import io.github.junkerderprovinz.glimstone.GlimToastSeverity
@@ -76,7 +78,8 @@ class AppController(
     private val api: EngineApi,
     val scope: CoroutineScope,
 ) {
-    val backup = BackupModel(api, store, FilesModel(api, Environment.getExternalStorageDirectory()))
+    private val device = phoneName(context)
+    val backup = BackupModel(api, store, FilesModel(api, Environment.getExternalStorageDirectory()), BackupNow(api, store, device))
     val restore = RestoreModel(api, store)
     val storage = StorageModel(api, store)
     private val schedule = ScheduleModel(api, store)

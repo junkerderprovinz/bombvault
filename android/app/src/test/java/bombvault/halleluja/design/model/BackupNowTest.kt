@@ -1,0 +1,85 @@
+package bombvault.halleluja.design.model
+
+import bombvault.halleluja.design.engine.EngineApi
+import bombvault.halleluja.design.engine.EngineRefused
+import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+
+class BackupNowTest {
+    private fun status(root: Boolean, running: Boolean = false) =
+        """{"ok":true,"root":$root,"storageAccess":true,"storage":"/s","run":{"running":$running,"kind":"backup","total":4,"done":1,"errors":[]}}"""
+
+    private fun engine(root: Boolean) = FakeEngine(
+        "GET /api/android/status" to status(root),
+        "GET /api/android/apps" to """{"ok":true,"apps":[{"package":"a.one","label":"One"}]}""",
+        "GET /api/android/wifi" to """{"ok":true,"saved":3}""",
+        "GET /api/files" to """{"ok":true,"fileSets":[{"id":"s1","name":"DCIM","path":"DCIM"},{"id":"s2","name":"Music","path":"Music"}]}""",
+    )
+
+    private fun backup(engine: FakeEngine, store: PhoneStore = phoneStore()) =
+        BackupNow(EngineApi(engine), store, "My phone", pollMs = 1)
+
+    private fun parts(engine: FakeEngine): JSONArray = engine.bodies("POST /api/android/apps/backup").single().getJSONArray("parts")
+
+    @Test
+    fun withRootTheNetworksGoFirstAndTheAppsWaitForThem() = runBlocking {
+        val engine = engine(root = true)
+        engine.answer("GET /api/android/status", status(true), status(true, running = true), status(true))
+        assertTrue(backup(engine).start())
+
+        assertEquals("""["apk","data","devdata","perms"]""", parts(engine).toString())
+        val order = engine.sent.map { it.first }
+        val wifi = order.indexOf("POST /api/android/wifi/backup")
+        val apps = order.indexOf("POST /api/android/apps/backup")
+        assertTrue(wifi in 0 until apps)
+        assertEquals(2, order.subList(wifi, apps).count { it == "GET /api/android/status" })
+        assertEquals("""["s1","s2"]""", engine.bodies("POST /api/files/backup-all").single().getJSONArray("ids").toString())
+        assertEquals("My phone", engine.bodies("PUT /api/android/choices").single().getString("device"))
+    }
+
+    @Test
+    fun withoutRootOnlyTheInstallersAreAskedFor() = runBlocking {
+        val engine = engine(root = false)
+        backup(engine).start()
+        assertEquals("""["apk"]""", parts(engine).toString())
+        assertTrue(engine.bodies("POST /api/android/wifi/backup").isEmpty())
+    }
+
+    @Test
+    fun networksThatWereNotSavedAreToldAndHoldNothingUp() = runBlocking {
+        val engine = engine(root = true)
+        engine.answer("POST /api/android/wifi/backup", """{"ok":false,"error":"no"}""")
+        assertFalse(backup(engine).start())
+        assertEquals(1, engine.bodies("POST /api/android/apps/backup").size)
+    }
+
+    @Test
+    fun networksStayOutWhenTheirSwitchIsOff() = runBlocking {
+        val engine = engine(root = true)
+        assertTrue(backup(engine, phoneStore().also { it.wifi = false }).start())
+        assertTrue(engine.bodies("POST /api/android/wifi/backup").isEmpty())
+    }
+
+    @Test
+    fun aRefusalReachesTheCaller() = runBlocking {
+        val engine = engine(root = false)
+        engine.answer("POST /api/android/apps/backup", """{"ok":false,"error":"another app run is going"}""")
+        try {
+            backup(engine).start()
+            fail("a refused backup looked like a started one")
+        } catch (e: EngineRefused) {
+            assertEquals("another app run is going", e.message)
+        }
+    }
+
+    @Test
+    fun aPhoneWithoutAPlaceIsNotReady() {
+        assertFalse(backup(engine(false), PhoneStore(MemoryValues())).ready)
+        assertTrue(backup(engine(false)).ready)
+    }
+}

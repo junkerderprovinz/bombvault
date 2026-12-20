@@ -5,7 +5,6 @@ import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.Run
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -36,7 +35,12 @@ data class BackupUi(
 }
 
 /** What Sichern shows: the apps, the folders and the run in progress. */
-class BackupModel(private val api: EngineApi, private val store: PhoneStore, private val files: FilesModel) {
+class BackupModel(
+    private val api: EngineApi,
+    private val store: PhoneStore,
+    private val files: FilesModel,
+    private val everything: BackupNow,
+) {
     private val ui = MutableStateFlow(BackupUi(excluded = store.excluded))
     val state: StateFlow<BackupUi> = ui
 
@@ -81,29 +85,20 @@ class BackupModel(private val api: EngineApi, private val store: PhoneStore, pri
 
     /** Backs up every app and folder that is in the backup, and returns whether the networks that belong to it are safe too. */
     suspend fun backupAll(): Boolean {
-        val apps = ui.value.picked.map { it.packageName }
-        val folders = ui.value.folders.map { it.id }
-        var networks = true
-        start {
-            if (ui.value.root && store.wifi) networks = or(false) { backupNetworks() }
-            if (apps.isNotEmpty()) api.backup(apps, parts(), store.storage?.repo ?: "")
-            if (folders.isNotEmpty()) api.backupFileSets(folders)
-        }
-        return networks
-    }
-
-    // The engine does one run at a time, and this one is over in a moment.
-    private suspend fun backupNetworks(): Boolean {
-        api.backupWifi(store.storage?.repo ?: "")
-        while (true) {
-            val run = api.status().run
-            if (!run.running) return run.errors.isEmpty()
-            delay(POLL_MS)
+        try {
+            return everything.start()
+        } finally {
+            refresh()
         }
     }
 
     suspend fun backup(packages: List<String>) {
-        start { api.backup(packages, parts(), store.storage?.repo ?: "") }
+        try {
+            api.backup(packages, partsWith(ui.value.root), store.storage?.repo ?: "")
+            store.lastRun = System.currentTimeMillis() / 1000
+        } finally {
+            refresh()
+        }
     }
 
     /** Stops what runs: the apps after the one they are on, and each file set at once. */
@@ -121,17 +116,6 @@ class BackupModel(private val api: EngineApi, private val store: PhoneStore, pri
         ui.update { it.copy(excluded = packages) }
     }
 
-    private fun parts() = if (ui.value.root) ROOT_PARTS else listOf("apk")
-
-    private suspend fun start(send: suspend () -> Unit) {
-        try {
-            send()
-            store.lastRun = System.currentTimeMillis() / 1000
-        } finally {
-            refresh()
-        }
-    }
-
     private suspend fun <T> or(fallback: T, ask: suspend () -> T): T = try {
         ask()
     } catch (_: EngineRefused) {
@@ -141,6 +125,7 @@ class BackupModel(private val api: EngineApi, private val store: PhoneStore, pri
     companion object {
         /** An app's permissions belong to the app and so go along with it. */
         val ROOT_PARTS = listOf("apk", "data", "devdata", "perms")
-        private const val POLL_MS = 500L
+
+        fun partsWith(root: Boolean) = if (root) ROOT_PARTS else listOf("apk")
     }
 }

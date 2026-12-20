@@ -22,6 +22,8 @@ class BackupModelTest {
             {"package":"b.two","label":"Two","versionName":"2","system":false,"lastBackup":0,"bytes":20,"parts":[]},
             {"package":"sys.three","label":"Three","versionName":"3","system":true,"lastBackup":0,"bytes":1,"parts":[]}]"""
 
+        fun apps() = posts.single { it.first == "/api/android/apps/backup" }.second
+
         override suspend fun send(method: String, path: String, body: String?): Reply = when {
             path == "/api/android/status" -> Reply(
                 200,
@@ -34,6 +36,7 @@ class BackupModelTest {
                 posts += path to JSONObject(body ?: "{}")
                 Reply(200, """{"ok":true}""")
             }
+            method == "PUT" -> Reply(200, """{"ok":true}""")
             else -> Reply(404, "")
         }
     }
@@ -44,7 +47,7 @@ class BackupModelTest {
     }
 
     private fun model(engine: Engine = Engine(), store: PhoneStore = store()) =
-        BackupModel(EngineApi(engine), store, FilesModel(EngineApi(engine), File("none"))) to engine
+        EngineApi(engine).let { BackupModel(it, store, FilesModel(it, File("none")), BackupNow(it, store, "My phone")) } to engine
 
     @Test
     fun theListHoldsTheUserAppsOnly() = runBlocking {
@@ -66,8 +69,7 @@ class BackupModelTest {
         val (m, engine) = model(store = store)
         m.refresh()
         m.backupAll()
-        val (path, body) = engine.posts.single()
-        assertEquals("/api/android/apps/backup", path)
+        val body = engine.apps()
         assertEquals("a.one", body.getJSONArray("packages").getString(0))
         assertEquals(1, body.getJSONArray("packages").length())
         assertEquals("r1", body.getString("repo"))
@@ -78,7 +80,7 @@ class BackupModelTest {
         val (m, engine) = model(Engine().apply { root = false })
         m.refresh()
         m.backupAll()
-        assertEquals(1, engine.posts.single().second.getJSONArray("parts").length())
+        assertEquals(1, engine.apps().getJSONArray("parts").length())
     }
 
     @Test
@@ -94,7 +96,7 @@ class BackupModelTest {
         val (m, engine) = model()
         m.refresh()
         m.backupAll()
-        val parts = engine.posts.single().second.getJSONArray("parts")
+        val parts = engine.apps().getJSONArray("parts")
         assertEquals(listOf("apk", "data", "devdata", "perms"), (0 until parts.length()).map { parts.getString(it) })
     }
 
@@ -107,23 +109,6 @@ class BackupModelTest {
         assertEquals(listOf("/api/android/apps/backup", "/api/files/backup-all"), engine.posts.map { it.first })
         assertEquals("s1", engine.posts.last().second.getJSONArray("ids").getString(0))
         assertEquals(700L, m.state.value.lastBackup)
-    }
-
-    @Test
-    fun theNetworksGoBeforeTheAppsWhereRootIsThere() = runBlocking {
-        val (m, engine) = model(store = store().also { it.wifi = true })
-        m.refresh()
-        assertTrue(m.backupAll())
-        assertEquals(listOf("/api/android/wifi/backup", "/api/android/apps/backup"), engine.posts.map { it.first })
-        assertEquals("r1", engine.posts.first().second.getString("repo"))
-    }
-
-    @Test
-    fun theNetworksStayOutWhenTheirSwitchIsOff() = runBlocking {
-        val (m, engine) = model()
-        m.refresh()
-        m.backupAll()
-        assertEquals(listOf("/api/android/apps/backup"), engine.posts.map { it.first })
     }
 
     @Test

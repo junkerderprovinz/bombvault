@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault на този телефон</string>
     <string name="engine_running">Готов за архивиране. Докосни, за да отвориш.</string>
     <string name="engine_stop">Изключи</string>
+    <string name="tile_running">Върви, %1$d%%</string>
+    <string name="tile_just_now">Току-що</string>
+    <string name="tile_not_set_up">Още не е настроено</string>
+    <string name="tile_never">Още няма архив</string>
 </resources>

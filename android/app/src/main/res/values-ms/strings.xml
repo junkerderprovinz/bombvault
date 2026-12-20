@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault pada telefon ini</string>
     <string name="engine_running">Sedia untuk sandaran. Ketik untuk membuka.</string>
     <string name="engine_stop">Matikan</string>
+    <string name="tile_running">Berjalan, %1$d%%</string>
+    <string name="tile_just_now">Baru sahaja</string>
+    <string name="tile_not_set_up">Belum disediakan</string>
+    <string name="tile_never">Belum ada sandaran</string>
 </resources>

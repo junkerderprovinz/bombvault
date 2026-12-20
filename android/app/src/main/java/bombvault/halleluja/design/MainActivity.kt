@@ -737,7 +737,7 @@ class MainActivity : ComponentActivity(), Host {
         lifecycleScope.launch {
             try {
                 withContext(Dispatchers.Default) {
-                    val text = backup.export(values, chars, withCredentials)
+                    val text = backup.export(values, chars, withCredentials, version())
                     Downloads.fromPage(this@MainActivity, SETTINGS_FILE, "application/json", Base64.encodeToString(text.toByteArray(), Base64.NO_WRAP))
                 }
                 toast(getString(R.string.saved, SETTINGS_FILE))
@@ -813,7 +813,7 @@ class MainActivity : ComponentActivity(), Host {
                 finishRestore(JSONObject().put("stage", "refused").put("why", "broken"))
                 return@launch
             }
-            finishRestore(applied(parsed, secrets))
+            if (parsed.needsWords) askRestore(JSONObject().put("stage", "words")) else finishRestore(applied(parsed, secrets))
         }
     }
 
@@ -932,7 +932,6 @@ class MainActivity : ComponentActivity(), Host {
 
     private fun publish() {
         val phone = phoneState()
-        val info = packageManager.getPackageInfo(packageName, 0)
         val access = Access(
             supported = phone.getBoolean("supported"),
             engine = Engine.state,
@@ -963,8 +962,8 @@ class MainActivity : ComponentActivity(), Host {
             lockAvailable = deviceSecure(),
             oled = oled,
             quiet = quiet,
-            version = info.versionName ?: "",
-            versionCode = info.longVersionCode,
+            version = version(),
+            versionCode = packageInfo().longVersionCode,
             restore = restoreState(),
         )
         syncCompose()
@@ -1111,8 +1110,12 @@ class MainActivity : ComponentActivity(), Host {
         }
     }
 
+    private fun packageInfo() = packageManager.getPackageInfo(packageName, 0)
+
+    private fun version(): String = packageInfo().versionName ?: ""
+
     private fun appInfo(): JSONObject {
-        val info = packageManager.getPackageInfo(packageName, 0)
+        val info = packageInfo()
         return JSONObject()
             .put("version", info.versionName ?: "")
             .put("versionCode", info.longVersionCode)

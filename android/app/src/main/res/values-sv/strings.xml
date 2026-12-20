@@ -13,4 +13,8 @@
     <string name="engine_channel">BombVault på den här telefonen</string>
     <string name="engine_running">Redo för säkerhetskopiering. Tryck för att öppna.</string>
     <string name="engine_stop">Stäng av</string>
+    <string name="tile_running">Körs, %1$d %%</string>
+    <string name="tile_just_now">Alldeles nyss</string>
+    <string name="tile_not_set_up">Inte konfigurerat än</string>
+    <string name="tile_never">Ingen säkerhetskopia än</string>
 </resources>

@@ -81,4 +81,23 @@ class EngineApiTest {
         assertEquals(listOf(7L, 6L), versions.map { it.id })
         assertTrue(versions[0].protected)
     }
+
+    @Test
+    fun foldersOfThePhoneGoToTheEngineRelativeToItsStorage() = runBlocking {
+        val (api, fake) = api(
+            "GET /api/android/status" to """{"ok":true,"storage":"/storage/emulated/0"}""",
+            "POST /api/repos" to """{"ok":true,"repo":{"id":"r1"}}""",
+            "POST /api/files/sets" to """{"ok":true,"id":"s1"}""",
+            "GET /api/files" to """{"ok":true,"fileSets":[{"id":"s1","name":"BombVault_Fotos"},{"id":"s2","name":"my_own"}]}""",
+        )
+        api.createRepo("Phone", "/storage/emulated/0/Backups")
+        api.createRepo("NAS", "sftp:me@nas:/backups")
+        api.createFileSet("BombVault Fotos", "/storage/emulated/0/DCIM", emptyList(), "r1")
+
+        val repos = fake.sent.filter { it.second == "/api/repos" }.map { org.json.JSONObject(it.third!!).getString("repo") }
+        assertEquals(listOf("Backups", "sftp:me@nas:/backups"), repos)
+        val set = org.json.JSONObject(fake.sent.last().third!!)
+        assertEquals("BombVault_Fotos" to "DCIM", set.getString("name") to set.getString("path"))
+        assertEquals(listOf("BombVault Fotos", "my_own"), api.fileSets().map { it.name })
+    }
 }
