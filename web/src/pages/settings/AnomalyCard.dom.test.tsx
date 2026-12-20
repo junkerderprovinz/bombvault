@@ -114,7 +114,9 @@ describe("AnomalyCard", () => {
       warnText("Items that could not be checked in the last pass: 4. The log names them.")
     ).toBeTruthy();
     expect(warnText(en["anomaly.settings.notifyMuted"])).toBeTruthy();
-    expect(screen.getByRole("link", { name: en["anomaly.settings.openNotifications"] })).toBeTruthy();
+    expect(screen.getByRole("link", { name: en["anomaly.settings.openNotifications"] }).getAttribute("href")).toBe(
+      "/settings/notifications",
+    );
   });
 
   it("names the repositories with no free-space figure", () => {

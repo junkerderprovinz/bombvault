@@ -78,13 +78,11 @@ export function AnomalyCard({
           {summary?.notifyMuted && (
             <p className="text-xs text-statusWarn">
               {t("anomaly.settings.notifyMuted")}{" "}
-              {/* A hash link, because the settings page switches tabs on
-                  hashchange and a router navigation does not fire one. */}
               {/* An inline box's padding does not move the lines, so it
                   only widens the target. */}
-              <a href="#notifications" className="text-accentText hover:underline pointer-coarse:py-1.5">
+              <Link to="/settings/notifications" className="text-accentText hover:underline pointer-coarse:py-1.5">
                 {t("anomaly.settings.openNotifications")}
-              </a>
+              </Link>
             </p>
           )}
 
