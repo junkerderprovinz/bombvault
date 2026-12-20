@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s از طریق رله با کلیدی متفاوت از کلیدی که این برنامه می‌شناسد پاسخ داد. این زمانی رخ می‌دهد که سرور دوباره راه‌اندازی شده باشد یا کسی در گروه تو خود را جای آن جا بزند. فقط در صورتی به کلید جدید اعتماد کن که بدانی چرا تغییر کرده است.</string>
     <string name="ui_skey_trust">اعتماد به کلید جدید</string>
     <string name="ui_fingerprint">اثر انگشت SHA-256</string>
+    <string name="ui_last_took">مدت زمان</string>
+    <string name="ui_last_new">تازه</string>
+    <string name="ui_last_changed">تغییرکرده</string>
+    <string name="ui_last_removed">حذف‌شده</string>
+    <string name="ui_by_hand">دستی</string>
+    <string name="ui_last_changes">تغییرات</string>
     <plurals name="ui_apps">
         <item quantity="one">%d برنامه</item>
         <item quantity="other">%d برنامه</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">پشتیبان‌های قدیمی‌تر %d برنامه حذف شد</item>
         <item quantity="other">پشتیبان‌های قدیمی‌تر %d برنامه حذف شد</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d فایل</item>
+        <item quantity="other">%d فایل</item>
     </plurals>
 </resources>

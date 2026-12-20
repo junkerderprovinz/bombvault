@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s이(가) 릴레이를 통해 이 앱이 아는 키와 다른 키로 응답했습니다. 서버를 다시 설정했거나 그룹의 누군가 서버인 척할 때 일어납니다. 왜 바뀌었는지 아는 경우에만 새 키를 신뢰하세요.</string>
     <string name="ui_skey_trust">새 키 신뢰</string>
     <string name="ui_fingerprint">SHA-256 지문</string>
+    <string name="ui_last_took">소요 시간</string>
+    <string name="ui_last_new">새 파일</string>
+    <string name="ui_last_changed">변경됨</string>
+    <string name="ui_last_removed">삭제됨</string>
+    <string name="ui_by_hand">수동</string>
+    <string name="ui_last_changes">변경 사항</string>
     <plurals name="ui_apps">
         <item quantity="other">앱 %d개</item>
     </plurals>
@@ -612,5 +618,8 @@
     </plurals>
     <plurals name="ui_gone_done">
         <item quantity="other">앱 %d개의 오래된 백업을 지웠어요</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="other">파일 %d개</item>
     </plurals>
 </resources>

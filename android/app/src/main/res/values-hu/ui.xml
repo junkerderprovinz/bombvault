@@ -577,6 +577,12 @@
     <string name="ui_skey_body">A(z) %1$s a relayen keresztül más kulccsal válaszolt, mint amelyet ez az alkalmazás ismer. Ez akkor fordul elő, ha a szervert újra beállították, vagy ha valaki a csoportodban annak adja ki magát. Csak akkor bízz meg az új kulcsban, ha tudod, miért változott.</string>
     <string name="ui_skey_trust">Megbízom az új kulcsban</string>
     <string name="ui_fingerprint">SHA-256 ujjlenyomat</string>
+    <string name="ui_last_took">Időtartam</string>
+    <string name="ui_last_new">Új</string>
+    <string name="ui_last_changed">Módosítva</string>
+    <string name="ui_last_removed">Eltávolítva</string>
+    <string name="ui_by_hand">Kézzel</string>
+    <string name="ui_last_changes">Változások</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d app</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">%d app régebbi mentései törölve</item>
         <item quantity="other">%d app régebbi mentései törölve</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d fájl</item>
+        <item quantity="other">%d fájl</item>
     </plurals>
 </resources>

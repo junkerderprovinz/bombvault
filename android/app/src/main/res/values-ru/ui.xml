@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s ответил через Relay с ключом, отличным от того, который знает это приложение. Это происходит, если сервер настроили заново, либо если кто-то из вашей группы выдаёт себя за него. Доверяйте новому ключу, только если знаете, почему он изменился.</string>
     <string name="ui_skey_trust">Довериться новому ключу</string>
     <string name="ui_fingerprint">Отпечаток SHA-256</string>
+    <string name="ui_last_took">Длительность</string>
+    <string name="ui_last_new">Новые</string>
+    <string name="ui_last_changed">Изменено</string>
+    <string name="ui_last_removed">Удалено</string>
+    <string name="ui_by_hand">Вручную</string>
+    <string name="ui_last_changes">Изменения</string>
     <plurals name="ui_apps">
         <item quantity="one">%d приложение</item>
         <item quantity="few">%d приложения</item>
@@ -648,5 +654,11 @@
         <item quantity="few">Удалены старые копии %d приложений</item>
         <item quantity="many">Удалены старые копии %d приложений</item>
         <item quantity="other">Удалены старые копии %d приложения</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d файл</item>
+        <item quantity="few">%d файла</item>
+        <item quantity="many">%d файлов</item>
+        <item quantity="other">%d файла</item>
     </plurals>
 </resources>

@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s відповів через реле з ключем, відмінним від того, який знає цей застосунок. Це трапляється, якщо сервер налаштували заново, або якщо хтось у вашій групі видає себе за нього. Довіряйте новому ключу, тільки якщо знаєте, чому він змінився.</string>
     <string name="ui_skey_trust">Довіритися новому ключу</string>
     <string name="ui_fingerprint">Відбиток SHA-256</string>
+    <string name="ui_last_took">Тривалість</string>
+    <string name="ui_last_new">Нові</string>
+    <string name="ui_last_changed">Змінено</string>
+    <string name="ui_last_removed">Видалено</string>
+    <string name="ui_by_hand">Вручну</string>
+    <string name="ui_last_changes">Зміни</string>
     <plurals name="ui_apps">
         <item quantity="one">%d застосунок</item>
         <item quantity="few">%d застосунки</item>
@@ -648,5 +654,11 @@
         <item quantity="few">Видалено старіші копії %d застосунків</item>
         <item quantity="many">Видалено старіші копії %d застосунків</item>
         <item quantity="other">Видалено старіші копії %d застосунку</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d файл</item>
+        <item quantity="few">%d файли</item>
+        <item quantity="many">%d файлів</item>
+        <item quantity="other">%d файлу</item>
     </plurals>
 </resources>

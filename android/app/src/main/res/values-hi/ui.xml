@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s ने रिले के ज़रिए उस कुंजी से अलग कुंजी के साथ जवाब दिया जिसे यह ऐप जानता है। ऐसा तब होता है जब सर्वर दोबारा सेट अप किया गया हो, या जब आपके समूह में कोई खुद को सर्वर बताकर पेश करे। नई कुंजी पर तभी भरोसा करें जब आपको पता हो कि यह क्यों बदली।</string>
     <string name="ui_skey_trust">नई कुंजी पर भरोसा करें</string>
     <string name="ui_fingerprint">SHA-256 फ़िंगरप्रिंट</string>
+    <string name="ui_last_took">अवधि</string>
+    <string name="ui_last_new">नए</string>
+    <string name="ui_last_changed">बदले गए</string>
+    <string name="ui_last_removed">हटाए गए</string>
+    <string name="ui_by_hand">हाथ से</string>
+    <string name="ui_last_changes">बदलाव</string>
     <plurals name="ui_apps">
         <item quantity="one">%d ऐप</item>
         <item quantity="other">%d ऐप्स</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">%d ऐप के पुराने बैकअप हटाए गए</item>
         <item quantity="other">%d ऐप्स के पुराने बैकअप हटाए गए</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d फ़ाइल</item>
+        <item quantity="other">%d फ़ाइलें</item>
     </plurals>
 </resources>

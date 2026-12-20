@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s respondió por el repetidor con una clave distinta de la que conoce esta app. Esto ocurre cuando el servidor se ha vuelto a configurar, o cuando alguien de tu grupo se hace pasar por él. Confía en la clave nueva solo si sabes por qué cambió.</string>
     <string name="ui_skey_trust">Confiar en la nueva clave</string>
     <string name="ui_fingerprint">Huella SHA-256</string>
+    <string name="ui_last_took">Duración</string>
+    <string name="ui_last_new">Nuevos</string>
+    <string name="ui_last_changed">Modificados</string>
+    <string name="ui_last_removed">Eliminados</string>
+    <string name="ui_by_hand">A mano</string>
+    <string name="ui_last_changes">Cambios</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="many">%d de apps</item>
@@ -636,5 +642,10 @@
         <item quantity="one">Copias antiguas de %d app borradas</item>
         <item quantity="many">Copias antiguas de %d de apps borradas</item>
         <item quantity="other">Copias antiguas de %d apps borradas</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d archivo</item>
+        <item quantity="many">%d de archivos</item>
+        <item quantity="other">%d archivos</item>
     </plurals>
 </resources>

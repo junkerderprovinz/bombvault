@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s je odgovorio putem releja s drugim ključem od onoga koji ova aplikacija poznaje. To se događa kad se poslužitelj ponovno postavi ili kad se netko u vašoj grupi lažno predstavlja kao on. Vjerujte novom ključu samo ako znate zašto se promijenio.</string>
     <string name="ui_skey_trust">Vjeruj novom ključu</string>
     <string name="ui_fingerprint">SHA-256 otisak</string>
+    <string name="ui_last_took">Trajanje</string>
+    <string name="ui_last_new">Novo</string>
+    <string name="ui_last_changed">Promijenjeno</string>
+    <string name="ui_last_removed">Uklonjeno</string>
+    <string name="ui_by_hand">Ručno</string>
+    <string name="ui_last_changes">Promjene</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikacija</item>
         <item quantity="few">%d aplikacije</item>
@@ -636,5 +642,10 @@
         <item quantity="one">Izbrisane su starije kopije %d aplikacije</item>
         <item quantity="few">Izbrisane su starije kopije %d aplikacije</item>
         <item quantity="other">Izbrisane su starije kopije %d aplikacija</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d datoteka</item>
+        <item quantity="few">%d datoteke</item>
+        <item quantity="other">%d datoteka</item>
     </plurals>
 </resources>

@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s 通过中继返回的密钥与此应用已知的不同。这会在服务器重新设置时发生，也会在你的群组中有人冒充它时发生。只有在你知道密钥为什么变化时才信任新密钥。</string>
     <string name="ui_skey_trust">信任新密钥</string>
     <string name="ui_fingerprint">SHA-256 指纹</string>
+    <string name="ui_last_took">时长</string>
+    <string name="ui_last_new">新增</string>
+    <string name="ui_last_changed">已更改</string>
+    <string name="ui_last_removed">已删除</string>
+    <string name="ui_by_hand">手动</string>
+    <string name="ui_last_changes">变更</string>
     <plurals name="ui_apps">
         <item quantity="other">%d 个应用</item>
     </plurals>
@@ -612,5 +618,8 @@
     </plurals>
     <plurals name="ui_gone_done">
         <item quantity="other">已删除 %d 个应用的旧备份</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="other">%d 个文件</item>
     </plurals>
 </resources>

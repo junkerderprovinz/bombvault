@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s odpowiedział przez relay innym kluczem niż ten, który zna ta aplikacja. Dzieje się tak, gdy serwer skonfigurowano od nowa albo gdy ktoś z twojej grupy podszywa się pod niego. Zaufaj nowemu kluczowi tylko, jeśli wiesz, dlaczego się zmienił.</string>
     <string name="ui_skey_trust">Zaufaj nowemu kluczowi</string>
     <string name="ui_fingerprint">Odcisk SHA-256</string>
+    <string name="ui_last_took">Czas trwania</string>
+    <string name="ui_last_new">Nowe</string>
+    <string name="ui_last_changed">Zmienione</string>
+    <string name="ui_last_removed">Usunięte</string>
+    <string name="ui_by_hand">Ręcznie</string>
+    <string name="ui_last_changes">Zmiany</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikacja</item>
         <item quantity="few">%d aplikacje</item>
@@ -648,5 +654,11 @@
         <item quantity="few">Usunięto starsze kopie %d aplikacji</item>
         <item quantity="many">Usunięto starsze kopie %d aplikacji</item>
         <item quantity="other">Usunięto starsze kopie %d aplikacji</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d plik</item>
+        <item quantity="few">%d pliki</item>
+        <item quantity="many">%d plików</item>
+        <item quantity="other">%d pliku</item>
     </plurals>
 </resources>

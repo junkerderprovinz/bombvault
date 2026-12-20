@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s hat über das Relay mit einem anderen Schlüssel geantwortet als dem, den diese App kennt. Das passiert, wenn der Server neu eingerichtet wurde oder wenn sich jemand in deiner Gruppe als er ausgibt. Vertrau dem neuen Schlüssel nur, wenn du weißt, warum er sich geändert hat.</string>
     <string name="ui_skey_trust">Neuem Schlüssel vertrauen</string>
     <string name="ui_fingerprint">SHA-256-Fingerabdruck</string>
+    <string name="ui_last_took">Dauer</string>
+    <string name="ui_last_new">Neu</string>
+    <string name="ui_last_changed">Geändert</string>
+    <string name="ui_last_removed">Entfernt</string>
+    <string name="ui_by_hand">Von Hand</string>
+    <string name="ui_last_changes">Änderungen</string>
     <plurals name="ui_apps">
         <item quantity="one">%d App</item>
         <item quantity="other">%d Apps</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">Ältere Sicherungen von %d App gelöscht</item>
         <item quantity="other">Ältere Sicherungen von %d Apps gelöscht</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d Datei</item>
+        <item quantity="other">%d Dateien</item>
     </plurals>
 </resources>

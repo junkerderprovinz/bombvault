@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s отговори през препредавателя с ключ, различен от този, който приложението познава. Това се случва, когато сървърът е настроен наново или когато някой в твоята група се представя за него. Доверявай се на новия ключ само ако знаеш защо се е променил.</string>
     <string name="ui_skey_trust">Довери се на новия ключ</string>
     <string name="ui_fingerprint">SHA-256 отпечатък</string>
+    <string name="ui_last_took">Продължителност</string>
+    <string name="ui_last_new">Нови</string>
+    <string name="ui_last_changed">Променени</string>
+    <string name="ui_last_removed">Премахнати</string>
+    <string name="ui_by_hand">Ръчно</string>
+    <string name="ui_last_changes">Промени</string>
     <plurals name="ui_apps">
         <item quantity="one">%d приложение</item>
         <item quantity="other">%d приложения</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">Изтрити са по-старите архиви на %d приложение</item>
         <item quantity="other">Изтрити са по-старите архиви на %d приложения</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d файл</item>
+        <item quantity="other">%d файла</item>
     </plurals>
 </resources>

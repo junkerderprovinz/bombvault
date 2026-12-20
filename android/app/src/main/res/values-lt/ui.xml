@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s atsakė per relay kitu raktu nei tas, kurį pažįsta ši programėlė. Taip nutinka, kai serveris buvo nustatytas iš naujo arba kai kažkas tavo grupėje apsimeta juo. Pasitikėk nauju raktu tik jei žinai, kodėl jis pasikeitė.</string>
     <string name="ui_skey_trust">Pasitikėti nauju raktu</string>
     <string name="ui_fingerprint">SHA-256 atspaudas</string>
+    <string name="ui_last_took">Trukmė</string>
+    <string name="ui_last_new">Nauji</string>
+    <string name="ui_last_changed">Pakeista</string>
+    <string name="ui_last_removed">Pašalinta</string>
+    <string name="ui_by_hand">Rankiniu būdu</string>
+    <string name="ui_last_changes">Pakeitimai</string>
     <plurals name="ui_apps">
         <item quantity="one">%d programa</item>
         <item quantity="few">%d programos</item>
@@ -648,5 +654,11 @@
         <item quantity="few">Ištrintos senesnės %d programų kopijos</item>
         <item quantity="many">Ištrintos senesnės %d programos kopijos</item>
         <item quantity="other">Ištrintos senesnės %d programų kopijos</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d failas</item>
+        <item quantity="few">%d failai</item>
+        <item quantity="many">%d failo</item>
+        <item quantity="other">%d failų</item>
     </plurals>
 </resources>

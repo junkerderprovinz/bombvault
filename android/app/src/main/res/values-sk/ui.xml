@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s odpovedal cez relay iným kľúčom, než aký pozná táto aplikácia. To sa stane, keď bol server nastavený odznova, alebo keď sa za neho niekto v tvojej skupine vydáva. Novému kľúču dôveruj len vtedy, ak vieš, prečo sa zmenil.</string>
     <string name="ui_skey_trust">Dôverovať novému kľúču</string>
     <string name="ui_fingerprint">Odtlačok SHA-256</string>
+    <string name="ui_last_took">Trvanie</string>
+    <string name="ui_last_new">Nové</string>
+    <string name="ui_last_changed">Zmenené</string>
+    <string name="ui_last_removed">Odstránené</string>
+    <string name="ui_by_hand">Ručne</string>
+    <string name="ui_last_changes">Zmeny</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikácia</item>
         <item quantity="few">%d aplikácie</item>
@@ -648,5 +654,11 @@
         <item quantity="few">Zmazané staršie zálohy %d aplikácií</item>
         <item quantity="many">Zmazané staršie zálohy %d aplikácie</item>
         <item quantity="other">Zmazané staršie zálohy %d aplikácií</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d súbor</item>
+        <item quantity="few">%d súbory</item>
+        <item quantity="many">%d súboru</item>
+        <item quantity="other">%d súborov</item>
     </plurals>
 </resources>

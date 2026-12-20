@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s a răspuns prin relay cu o cheie diferită de cea pe care o cunoaște această aplicație. Asta se întâmplă când serverul a fost configurat din nou sau când cineva din grupul tău se dă drept el. Ai încredere în noua cheie doar dacă știi de ce s-a schimbat.</string>
     <string name="ui_skey_trust">Ai încredere în noua cheie</string>
     <string name="ui_fingerprint">Amprentă SHA-256</string>
+    <string name="ui_last_took">Durată</string>
+    <string name="ui_last_new">Noi</string>
+    <string name="ui_last_changed">Modificate</string>
+    <string name="ui_last_removed">Eliminate</string>
+    <string name="ui_by_hand">Manual</string>
+    <string name="ui_last_changes">Modificări</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplicație</item>
         <item quantity="few">%d aplicații</item>
@@ -636,5 +642,10 @@
         <item quantity="one">Copiile mai vechi ale unei aplicații (%d) au fost șterse</item>
         <item quantity="few">Copiile mai vechi ale %d aplicații au fost șterse</item>
         <item quantity="other">Copiile mai vechi ale %d de aplicații au fost șterse</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d fișier</item>
+        <item quantity="few">%d fișiere</item>
+        <item quantity="other">%d de fișiere</item>
     </plurals>
 </resources>

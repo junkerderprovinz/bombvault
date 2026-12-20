@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s svaraði í gegnum relay með öðrum lykli en þeim sem þetta forrit þekkir. Það gerist þegar netþjónninn hefur verið settur upp aftur, eða þegar einhver í hópnum þínum þykist vera hann. Treystu nýja lyklinum aðeins ef þú veist hvers vegna hann breyttist.</string>
     <string name="ui_skey_trust">Treysta nýjum lykli</string>
     <string name="ui_fingerprint">SHA-256 fingrafar</string>
+    <string name="ui_last_took">Tímalengd</string>
+    <string name="ui_last_new">Nýjar</string>
+    <string name="ui_last_changed">Breytt</string>
+    <string name="ui_last_removed">Fjarlægt</string>
+    <string name="ui_by_hand">Handvirkt</string>
+    <string name="ui_last_changes">Breytingar</string>
     <plurals name="ui_apps">
         <item quantity="one">%d forrit</item>
         <item quantity="other">%d forrit</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">Eldri afritum af %d forriti eytt</item>
         <item quantity="other">Eldri afritum af %d forritum eytt</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d skrá</item>
+        <item quantity="other">%d skrár</item>
     </plurals>
 </resources>

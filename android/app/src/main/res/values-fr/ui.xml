@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s a répondu par le relais avec une clé différente de celle que connaît cette application. Cela arrive quand le serveur a été reconfiguré, ou quand quelqu\'un de votre groupe se fait passer pour lui. Ne faites confiance à la nouvelle clé que si vous savez pourquoi elle a changé.</string>
     <string name="ui_skey_trust">Faire confiance à la nouvelle clé</string>
     <string name="ui_fingerprint">Empreinte SHA-256</string>
+    <string name="ui_last_took">Durée</string>
+    <string name="ui_last_new">Nouveaux</string>
+    <string name="ui_last_changed">Modifiés</string>
+    <string name="ui_last_removed">Supprimés</string>
+    <string name="ui_by_hand">À la main</string>
+    <string name="ui_last_changes">Modifications</string>
     <plurals name="ui_apps">
         <item quantity="one">%d appli</item>
         <item quantity="many">%d d\'applis</item>
@@ -637,5 +643,10 @@
         <item quantity="one">Anciennes sauvegardes de %d appli supprimées</item>
         <item quantity="many">Anciennes sauvegardes de %d d\'applis supprimées</item>
         <item quantity="other">Anciennes sauvegardes de %d applis supprimées</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d fichier</item>
+        <item quantity="many">%d de fichiers</item>
+        <item quantity="other">%d fichiers</item>
     </plurals>
 </resources>

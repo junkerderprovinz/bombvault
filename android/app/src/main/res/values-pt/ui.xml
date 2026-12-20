@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s respondeu pelo relay com uma chave diferente da que esta app conhece. Isso acontece quando o servidor foi configurado de novo, ou quando alguém do teu grupo se faz passar por ele. Só confia na nova chave se souberes porque mudou.</string>
     <string name="ui_skey_trust">Confiar na nova chave</string>
     <string name="ui_fingerprint">Impressão digital SHA-256</string>
+    <string name="ui_last_took">Duração</string>
+    <string name="ui_last_new">Novos</string>
+    <string name="ui_last_changed">Alterados</string>
+    <string name="ui_last_removed">Removidos</string>
+    <string name="ui_by_hand">À mão</string>
+    <string name="ui_last_changes">Alterações</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="many">%d de apps</item>
@@ -637,5 +643,10 @@
         <item quantity="one">Backups antigos de %d app excluídos</item>
         <item quantity="many">Backups antigos de %d de apps excluídos</item>
         <item quantity="other">Backups antigos de %d apps excluídos</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d arquivo</item>
+        <item quantity="many">%d de arquivos</item>
+        <item quantity="other">%d arquivos</item>
     </plurals>
 </resources>

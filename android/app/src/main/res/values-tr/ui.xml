@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s, röle üzerinden bu uygulamanın bildiğinden farklı bir anahtarla yanıt verdi. Bu, sunucu yeniden kurulduğunda ya da grubundaki biri sunucu gibi davrandığında olur. Yeni anahtara yalnızca neden değiştiğini biliyorsan güven.</string>
     <string name="ui_skey_trust">Yeni anahtara güven</string>
     <string name="ui_fingerprint">SHA-256 parmak izi</string>
+    <string name="ui_last_took">Süre</string>
+    <string name="ui_last_new">Yeni</string>
+    <string name="ui_last_changed">Değişti</string>
+    <string name="ui_last_removed">Kaldırıldı</string>
+    <string name="ui_by_hand">Elle</string>
+    <string name="ui_last_changes">Değişiklikler</string>
     <plurals name="ui_apps">
         <item quantity="one">%d uygulama</item>
         <item quantity="other">%d uygulama</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">%d uygulamanın eski yedekleri silindi</item>
         <item quantity="other">%d uygulamanın eski yedekleri silindi</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d dosya</item>
+        <item quantity="other">%d dosya</item>
     </plurals>
 </resources>

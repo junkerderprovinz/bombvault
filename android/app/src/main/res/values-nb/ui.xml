@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s svarte via relay med en annen nøkkel enn den denne appen kjenner. Det skjer når serveren er satt opp på nytt, eller når noen i gruppen din utgir seg for å være den. Stol bare på den nye nøkkelen hvis du vet hvorfor den endret seg.</string>
     <string name="ui_skey_trust">Stol på ny nøkkel</string>
     <string name="ui_fingerprint">SHA-256-fingeravtrykk</string>
+    <string name="ui_last_took">Varighet</string>
+    <string name="ui_last_new">Nye</string>
+    <string name="ui_last_changed">Endret</string>
+    <string name="ui_last_removed">Fjernet</string>
+    <string name="ui_by_hand">Manuelt</string>
+    <string name="ui_last_changes">Endringer</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apper</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">Eldre sikkerhetskopier av %d app slettet</item>
         <item quantity="other">Eldre sikkerhetskopier av %d apper slettet</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d fil</item>
+        <item quantity="other">%d filer</item>
     </plurals>
 </resources>

@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s vastasi releen kautta eri avaimella kuin se, jonka tämä sovellus tuntee. Näin käy, kun palvelin on otettu käyttöön uudelleen tai kun joku ryhmässäsi esiintyy sen nimissä. Luota uuteen avaimeen vain, jos tiedät miksi se muuttui.</string>
     <string name="ui_skey_trust">Luota uuteen avaimeen</string>
     <string name="ui_fingerprint">SHA-256-sormenjälki</string>
+    <string name="ui_last_took">Kesto</string>
+    <string name="ui_last_new">Uudet</string>
+    <string name="ui_last_changed">Muuttunut</string>
+    <string name="ui_last_removed">Poistettu</string>
+    <string name="ui_by_hand">Käsin</string>
+    <string name="ui_last_changes">Muutokset</string>
     <plurals name="ui_apps">
         <item quantity="one">%d sovellus</item>
         <item quantity="other">%d sovellusta</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">%d sovelluksen vanhemmat varmuuskopiot poistettu</item>
         <item quantity="other">%d sovelluksen vanhemmat varmuuskopiot poistettu</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d tiedosto</item>
+        <item quantity="other">%d tiedostoa</item>
     </plurals>
 </resources>

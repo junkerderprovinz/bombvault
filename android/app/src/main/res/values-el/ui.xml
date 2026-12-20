@@ -577,6 +577,12 @@
     <string name="ui_skey_body">Το %1$s απάντησε μέσω του αναμεταδότη με διαφορετικό κλειδί από αυτό που γνωρίζει αυτή η εφαρμογή. Αυτό συμβαίνει όταν ο διακομιστής ρυθμίστηκε ξανά ή όταν κάποιος στην ομάδα σας παριστάνει τον διακομιστή. Εμπιστευτείτε το νέο κλειδί μόνο αν ξέρετε γιατί άλλαξε.</string>
     <string name="ui_skey_trust">Εμπιστοσύνη στο νέο κλειδί</string>
     <string name="ui_fingerprint">Αποτύπωμα SHA-256</string>
+    <string name="ui_last_took">Διάρκεια</string>
+    <string name="ui_last_new">Νέα</string>
+    <string name="ui_last_changed">Άλλαξαν</string>
+    <string name="ui_last_removed">Αφαιρέθηκαν</string>
+    <string name="ui_by_hand">Χειροκίνητα</string>
+    <string name="ui_last_changes">Αλλαγές</string>
     <plurals name="ui_apps">
         <item quantity="one">%d εφαρμογή</item>
         <item quantity="other">%d εφαρμογές</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">Διαγράφηκαν παλιότερα αντίγραφα %d εφαρμογής</item>
         <item quantity="other">Διαγράφηκαν παλιότερα αντίγραφα %d εφαρμογών</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d αρχείο</item>
+        <item quantity="other">%d αρχεία</item>
     </plurals>
 </resources>

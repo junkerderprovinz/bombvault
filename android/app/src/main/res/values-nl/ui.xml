@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s antwoordde via de relay met een andere sleutel dan die deze app kent. Dat gebeurt als de server opnieuw is ingesteld, of als iemand in je groep zich als de server voordoet. Vertrouw de nieuwe sleutel alleen als je weet waarom die is veranderd.</string>
     <string name="ui_skey_trust">Nieuwe sleutel vertrouwen</string>
     <string name="ui_fingerprint">SHA-256-vingerafdruk</string>
+    <string name="ui_last_took">Duur</string>
+    <string name="ui_last_new">Nieuw</string>
+    <string name="ui_last_changed">Gewijzigd</string>
+    <string name="ui_last_removed">Verwijderd</string>
+    <string name="ui_by_hand">Handmatig</string>
+    <string name="ui_last_changes">Wijzigingen</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">Oudere back-ups van %d app verwijderd</item>
         <item quantity="other">Oudere back-ups van %d apps verwijderd</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d bestand</item>
+        <item quantity="other">%d bestanden</item>
     </plurals>
 </resources>

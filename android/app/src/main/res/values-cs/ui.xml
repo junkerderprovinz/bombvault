@@ -577,6 +577,12 @@
     <string name="ui_skey_body">Server %1$s odpověděl přes přeposílač jiným klíčem, než jaký tato aplikace zná. To se stane, když byl server nastaven znovu, nebo když se za něj někdo ve tvé skupině vydává. Novému klíči důvěřuj jen tehdy, pokud víš, proč se změnil.</string>
     <string name="ui_skey_trust">Důvěřovat novému klíči</string>
     <string name="ui_fingerprint">Otisk SHA-256</string>
+    <string name="ui_last_took">Doba trvání</string>
+    <string name="ui_last_new">Nové</string>
+    <string name="ui_last_changed">Změněno</string>
+    <string name="ui_last_removed">Odebráno</string>
+    <string name="ui_by_hand">Ručně</string>
+    <string name="ui_last_changes">Změny</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikace</item>
         <item quantity="few">%d aplikace</item>
@@ -648,5 +654,11 @@
         <item quantity="few">Smazány starší zálohy %d aplikací</item>
         <item quantity="many">Smazány starší zálohy %d aplikace</item>
         <item quantity="other">Smazány starší zálohy %d aplikací</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d soubor</item>
+        <item quantity="few">%d soubory</item>
+        <item quantity="many">%d souboru</item>
+        <item quantity="other">%d souborů</item>
     </plurals>
 </resources>

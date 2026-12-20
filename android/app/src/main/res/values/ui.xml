@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s answered over the relay with a different key from the one this app knows. That happens when the server was set up again, or when someone in your group poses as it. Only trust the new key if you know why it changed.</string>
     <string name="ui_skey_trust">Trust new key</string>
     <string name="ui_fingerprint">SHA-256 fingerprint</string>
+    <string name="ui_last_took">Duration</string>
+    <string name="ui_last_new">New</string>
+    <string name="ui_last_changed">Changed</string>
+    <string name="ui_last_removed">Removed</string>
+    <string name="ui_by_hand">By hand</string>
+    <string name="ui_last_changes">Changes</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">Older backups of %d app deleted</item>
         <item quantity="other">Older backups of %d apps deleted</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
     </plurals>
 </resources>

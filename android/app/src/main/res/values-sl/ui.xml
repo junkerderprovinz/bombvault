@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s je odgovoril prek relaya z drugačnim ključem od tistega, ki ga pozna ta aplikacija. To se zgodi, kadar je strežnik nastavljen znova ali kadar se nekdo v tvoji skupini izdaja zanj. Novemu ključu zaupaj le, če veš, zakaj se je spremenil.</string>
     <string name="ui_skey_trust">Zaupaj novemu ključu</string>
     <string name="ui_fingerprint">Prstni odtis SHA-256</string>
+    <string name="ui_last_took">Trajanje</string>
+    <string name="ui_last_new">Novo</string>
+    <string name="ui_last_changed">Spremenjeno</string>
+    <string name="ui_last_removed">Odstranjeno</string>
+    <string name="ui_by_hand">Ročno</string>
+    <string name="ui_last_changes">Spremembe</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikacija</item>
         <item quantity="two">%d aplikaciji</item>
@@ -648,5 +654,11 @@
         <item quantity="two">Izbrisane starejše kopije %d aplikacij</item>
         <item quantity="few">Izbrisane starejše kopije %d aplikacij</item>
         <item quantity="other">Izbrisane starejše kopije %d aplikacij</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d datoteka</item>
+        <item quantity="two">%d datoteki</item>
+        <item quantity="few">%d datoteke</item>
+        <item quantity="other">%d datotek</item>
     </plurals>
 </resources>

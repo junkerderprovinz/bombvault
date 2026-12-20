@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s је одговорио преко релеја другачијим кључем од оног који ова апликација познаје. До тога долази када је сервер поново подешен или када се неко у твојој групи представља као он. Веруј новом кључу само ако знаш зашто се променио.</string>
     <string name="ui_skey_trust">Веруј новом кључу</string>
     <string name="ui_fingerprint">SHA-256 отисак</string>
+    <string name="ui_last_took">Трајање</string>
+    <string name="ui_last_new">Ново</string>
+    <string name="ui_last_changed">Промењено</string>
+    <string name="ui_last_removed">Уклоњено</string>
+    <string name="ui_by_hand">Ручно</string>
+    <string name="ui_last_changes">Промене</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikacija</item>
         <item quantity="few">%d aplikacije</item>
@@ -636,5 +642,10 @@
         <item quantity="one">Obrisani su stariji bekapi %d aplikacije</item>
         <item quantity="few">Obrisani su stariji bekapi %d aplikacije</item>
         <item quantity="other">Obrisani su stariji bekapi %d aplikacija</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d датотека</item>
+        <item quantity="few">%d датотеке</item>
+        <item quantity="other">%d датотека</item>
     </plurals>
 </resources>

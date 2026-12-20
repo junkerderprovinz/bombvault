@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s đã trả lời qua relay bằng một khóa khác với khóa mà ứng dụng này biết. Điều này xảy ra khi máy chủ được thiết lập lại, hoặc khi ai đó trong nhóm của bạn giả danh máy chủ. Chỉ tin tưởng khóa mới nếu bạn biết vì sao nó thay đổi.</string>
     <string name="ui_skey_trust">Tin tưởng khóa mới</string>
     <string name="ui_fingerprint">Vân tay SHA-256</string>
+    <string name="ui_last_took">Thời lượng</string>
+    <string name="ui_last_new">Mới</string>
+    <string name="ui_last_changed">Đã đổi</string>
+    <string name="ui_last_removed">Đã xóa</string>
+    <string name="ui_by_hand">Thủ công</string>
+    <string name="ui_last_changes">Thay đổi</string>
     <plurals name="ui_apps">
         <item quantity="other">%d ứng dụng</item>
     </plurals>
@@ -612,5 +618,8 @@
     </plurals>
     <plurals name="ui_gone_done">
         <item quantity="other">Đã xóa bản sao lưu cũ của %d ứng dụng</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="other">%d tệp</item>
     </plurals>
 </resources>

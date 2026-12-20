@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s は、リレー経由で、このアプリが知っているものとは違うキーで応答しました。サーバーが設定し直されたとき、またはグループ内の誰かがサーバーになりすましているときに起こります。なぜ変わったか分かる場合だけ、新しいキーを信頼してください。</string>
     <string name="ui_skey_trust">新しいキーを信頼する</string>
     <string name="ui_fingerprint">SHA-256 フィンガープリント</string>
+    <string name="ui_last_took">所要時間</string>
+    <string name="ui_last_new">新規</string>
+    <string name="ui_last_changed">変更</string>
+    <string name="ui_last_removed">削除</string>
+    <string name="ui_by_hand">手動</string>
+    <string name="ui_last_changes">変更点</string>
     <plurals name="ui_apps">
         <item quantity="other">%d個のアプリ</item>
     </plurals>
@@ -612,5 +618,8 @@
     </plurals>
     <plurals name="ui_gone_done">
         <item quantity="other">%d個のアプリの古いバックアップを削除しました</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="other">%d 個のファイル</item>
     </plurals>
 </resources>

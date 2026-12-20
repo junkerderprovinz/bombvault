@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s(e)k bitartekariaren bidez erantzun du, aplikazio honek ezagutzen duenaz bestelako gako batekin. Hori gertatzen da zerbitzaria berriz konfiguratu denean, edo zure taldeko norbaitek zerbitzari gisa aurkezten duenean bere burua. Konfiantza izan ezazu gako berrian bakarrik zergatik aldatu den badakizu.</string>
     <string name="ui_skey_trust">Konfiantza izan gako berrian</string>
     <string name="ui_fingerprint">SHA-256 hatz-marka</string>
+    <string name="ui_last_took">Iraupena</string>
+    <string name="ui_last_new">Berriak</string>
+    <string name="ui_last_changed">Aldatuak</string>
+    <string name="ui_last_removed">Kenduak</string>
+    <string name="ui_by_hand">Eskuz</string>
+    <string name="ui_last_changes">Aldaketak</string>
     <plurals name="ui_apps">
         <item quantity="one">aplikazio %d</item>
         <item quantity="other">%d aplikazio</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">Aplikazio baten (%d) babeskopia zaharrak ezabatu dira</item>
         <item quantity="other">%d aplikazioren babeskopia zaharrak ezabatu dira</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">Fitxategi %d</item>
+        <item quantity="other">%d fitxategi</item>
     </plurals>
 </resources>

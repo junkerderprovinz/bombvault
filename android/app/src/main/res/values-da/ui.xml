@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s svarede via videresenderen med en anden nøgle end den, denne app kender. Det sker, når serveren er sat op igen, eller når nogen i din gruppe udgiver sig for at være den. Stol kun på den nye nøgle, hvis du ved hvorfor den ændrede sig.</string>
     <string name="ui_skey_trust">Stol på ny nøgle</string>
     <string name="ui_fingerprint">SHA-256-fingeraftryk</string>
+    <string name="ui_last_took">Varighed</string>
+    <string name="ui_last_new">Nye</string>
+    <string name="ui_last_changed">Ændret</string>
+    <string name="ui_last_removed">Fjernet</string>
+    <string name="ui_by_hand">Manuelt</string>
+    <string name="ui_last_changes">Ændringer</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">Ældre sikkerhedskopier af %d app slettet</item>
         <item quantity="other">Ældre sikkerhedskopier af %d apps slettet</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d fil</item>
+        <item quantity="other">%d filer</item>
     </plurals>
 </resources>

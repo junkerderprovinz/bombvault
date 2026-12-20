@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s vastas edastaja kaudu teistsuguse võtmega kui see, mida see rakendus tunneb. See juhtub, kui server seadistati uuesti või kui keegi sinu grupis esineb selle nime all. Usalda uut võtit ainult siis, kui tead, miks see muutus.</string>
     <string name="ui_skey_trust">Usalda uut võtit</string>
     <string name="ui_fingerprint">SHA-256 sõrmejälg</string>
+    <string name="ui_last_took">Kestus</string>
+    <string name="ui_last_new">Uued</string>
+    <string name="ui_last_changed">Muudetud</string>
+    <string name="ui_last_removed">Eemaldatud</string>
+    <string name="ui_by_hand">Käsitsi</string>
+    <string name="ui_last_changes">Muudatused</string>
     <plurals name="ui_apps">
         <item quantity="one">%d rakendus</item>
         <item quantity="other">%d rakendust</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">%d rakenduse vanemad varundused kustutatud</item>
         <item quantity="other">%d rakenduse vanemad varundused kustutatud</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d fail</item>
+        <item quantity="other">%d faili</item>
     </plurals>
 </resources>

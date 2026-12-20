@@ -1,5 +1,8 @@
 package bombvault.halleluja.design.ui
 
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import android.text.format.DateUtils
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
@@ -55,6 +58,21 @@ fun whenText(seconds: Long): String =
 
 @Composable
 fun appsText(count: Int): String = pluralStringResource(R.plurals.ui_apps, count, count)
+
+@Composable
+fun filesText(count: Long): String = pluralStringResource(R.plurals.ui_files, count.toInt(), count.toInt())
+
+/** How long something took, to the minute once it took one. */
+@Composable
+fun durationText(seconds: Long): String {
+    val minutes = (seconds + 30) / 60
+    val parts = when {
+        seconds < 60 -> listOf(Measure(seconds, MeasureUnit.SECOND))
+        minutes < 60 -> listOf(Measure(minutes, MeasureUnit.MINUTE))
+        else -> listOf(Measure(minutes / 60, MeasureUnit.HOUR), Measure(minutes % 60, MeasureUnit.MINUTE)).filter { it.number.toLong() > 0 }
+    }
+    return MeasureFormat.getInstance(appLocale(), MeasureFormat.FormatWidth.WIDE).formatMeasures(*parts.toTypedArray())
+}
 
 /** What a state of the phone holds, in apps or else folders, and how much room it takes. */
 @Composable

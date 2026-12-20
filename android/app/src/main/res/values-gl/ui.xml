@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s respondeu a través do relé cunha chave diferente da que coñece esta app. Iso ocorre cando o servidor se configurou de novo, ou cando alguén do teu grupo se fai pasar por el. Confía na chave nova só se sabes por que cambiou.</string>
     <string name="ui_skey_trust">Confiar na nova chave</string>
     <string name="ui_fingerprint">Pegada dixital SHA-256</string>
+    <string name="ui_last_took">Duración</string>
+    <string name="ui_last_new">Novos</string>
+    <string name="ui_last_changed">Cambiados</string>
+    <string name="ui_last_removed">Eliminados</string>
+    <string name="ui_by_hand">Á man</string>
+    <string name="ui_last_changes">Cambios</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">Copias antigas de %d app borradas</item>
         <item quantity="other">Copias antigas de %d apps borradas</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d ficheiro</item>
+        <item quantity="other">%d ficheiros</item>
     </plurals>
 </resources>

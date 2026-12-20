@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s ตอบกลับผ่านรีเลย์ด้วยคีย์ที่ต่างจากคีย์ที่แอปนี้รู้จัก สิ่งนี้เกิดขึ้นเมื่อมีการตั้งค่าเซิร์ฟเวอร์ใหม่ หรือเมื่อมีใครในกลุ่มของคุณแอบอ้างเป็นเซิร์ฟเวอร์ เชื่อถือคีย์ใหม่ก็ต่อเมื่อคุณรู้ว่าทำไมมันถึงเปลี่ยน</string>
     <string name="ui_skey_trust">เชื่อถือคีย์ใหม่</string>
     <string name="ui_fingerprint">ลายนิ้วมือ SHA-256</string>
+    <string name="ui_last_took">ระยะเวลา</string>
+    <string name="ui_last_new">ใหม่</string>
+    <string name="ui_last_changed">เปลี่ยนแล้ว</string>
+    <string name="ui_last_removed">ลบแล้ว</string>
+    <string name="ui_by_hand">ทำเอง</string>
+    <string name="ui_last_changes">การเปลี่ยนแปลง</string>
     <plurals name="ui_apps">
         <item quantity="other">%d แอป</item>
     </plurals>
@@ -612,5 +618,8 @@
     </plurals>
     <plurals name="ui_gone_done">
         <item quantity="other">ลบข้อมูลสำรองเก่าของ %d แอปแล้ว</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="other">%d ไฟล์</item>
     </plurals>
 </resources>

@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s atbildēja caur relay ar citu atslēgu nekā to, ko pazīst šī lietotne. Tas notiek, ja serveris ir iestatīts no jauna vai ja kāds jūsu grupā uzdodas par to. Uzticieties jaunajai atslēgai tikai tad, ja zināt, kāpēc tā mainījusies.</string>
     <string name="ui_skey_trust">Uzticēties jaunajai atslēgai</string>
     <string name="ui_fingerprint">SHA-256 nospiedums</string>
+    <string name="ui_last_took">Ilgums</string>
+    <string name="ui_last_new">Jauni</string>
+    <string name="ui_last_changed">Mainīts</string>
+    <string name="ui_last_removed">Noņemts</string>
+    <string name="ui_by_hand">Manuāli</string>
+    <string name="ui_last_changes">Izmaiņas</string>
     <plurals name="ui_apps">
         <item quantity="zero">%d lietotņu</item>
         <item quantity="one">%d lietotne</item>
@@ -636,5 +642,10 @@
         <item quantity="zero">Dzēsti %d lietotņu vecākie dublējumi</item>
         <item quantity="one">Dzēsti %d lietotnes vecākie dublējumi</item>
         <item quantity="other">Dzēsti %d lietotņu vecākie dublējumi</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="zero">%d failu</item>
+        <item quantity="one">%d fails</item>
+        <item quantity="other">%d faili</item>
     </plurals>
 </resources>

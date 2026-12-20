@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s menjawab melalui relay dengan kunci yang berbeza daripada yang dikenali aplikasi ini. Ini berlaku apabila pelayan disediakan semula, atau apabila seseorang dalam kumpulan anda menyamar sebagai pelayan itu. Percayai kunci baharu hanya jika anda tahu sebabnya ia berubah.</string>
     <string name="ui_skey_trust">Percayai kunci baharu</string>
     <string name="ui_fingerprint">Cap jari SHA-256</string>
+    <string name="ui_last_took">Tempoh</string>
+    <string name="ui_last_new">Baharu</string>
+    <string name="ui_last_changed">Diubah</string>
+    <string name="ui_last_removed">Dialih keluar</string>
+    <string name="ui_by_hand">Secara manual</string>
+    <string name="ui_last_changes">Perubahan</string>
     <plurals name="ui_apps">
         <item quantity="other">%d apl</item>
     </plurals>
@@ -612,5 +618,8 @@
     </plurals>
     <plurals name="ui_gone_done">
         <item quantity="other">Sandaran lama bagi %d apl dipadam</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="other">%d fail</item>
     </plurals>
 </resources>

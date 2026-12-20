@@ -188,8 +188,17 @@ private fun LastCard(c: AppController) {
     val ui by c.restore.state.collectAsState()
     val run = ui.runs.firstOrNull() ?: return
     Card(stringResource(R.string.ui_card_last)) {
-        GlimFieldRow(stringResource(R.string.ui_last_start), whenText(run.at))
+        val by = run.by?.takeIf { !it.running }
+        GlimFieldRow(stringResource(R.string.ui_last_start), whenText(by?.startedAt ?: run.at))
+        if (by != null) GlimFieldRow(stringResource(R.string.ui_last_took), durationText(by.seconds))
         GlimFieldRow(stringResource(R.string.ui_last_saved), contentsOf(run))
+        // A storage that counts no files leaves all three at zero.
+        if (by != null && by.filesNew + by.filesChanged + by.filesRemoved > 0) {
+            GlimText(stringResource(R.string.ui_last_changes), Modifier.padding(top = GlimMetrics.space4), GlimTextStep.Meta, color = GlimTheme.colors.stoneTextMuted)
+            GlimFieldRow(stringResource(R.string.ui_last_new), filesText(by.filesNew))
+            GlimFieldRow(stringResource(R.string.ui_last_changed), filesText(by.filesChanged))
+            GlimFieldRow(stringResource(R.string.ui_last_removed), filesText(by.filesRemoved))
+        }
     }
 }
 

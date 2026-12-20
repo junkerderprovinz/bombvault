@@ -577,6 +577,12 @@
     <string name="ui_skey_body">השרת %1$s השיב דרך הממסר עם מפתח שונה מזה שהאפליקציה הזאת מכירה. זה קורה כשהשרת הוגדר מחדש, או כשמישהו בקבוצה מתחזה אליו. לבטוח במפתח החדש רק אם ידוע למה הוא השתנה.</string>
     <string name="ui_skey_trust">לבטוח במפתח החדש</string>
     <string name="ui_fingerprint">טביעת אצבע SHA-256</string>
+    <string name="ui_last_took">משך</string>
+    <string name="ui_last_new">חדשים</string>
+    <string name="ui_last_changed">שונו</string>
+    <string name="ui_last_removed">הוסרו</string>
+    <string name="ui_by_hand">ידנית</string>
+    <string name="ui_last_changes">שינויים</string>
     <plurals name="ui_apps">
         <item quantity="one">אפליקציה אחת</item>
         <item quantity="two">שתי אפליקציות</item>
@@ -636,5 +642,10 @@
         <item quantity="one">נמחקו גיבויים ישנים של אפליקציה אחת</item>
         <item quantity="two">נמחקו גיבויים ישנים של שתי אפליקציות</item>
         <item quantity="other">נמחקו גיבויים ישנים של %d אפליקציות</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">קובץ %d</item>
+        <item quantity="two">%d קבצים</item>
+        <item quantity="other">%d קבצים</item>
     </plurals>
 </resources>

@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s ردّ عبر المُرحِّل بمفتاح مختلف عن المفتاح الذي يعرفه هذا التطبيق. يحدث هذا عند إعادة إعداد الخادم، أو عندما ينتحل أحدٌ في المجموعة صفته. لا يجوز الوثوق بالمفتاح الجديد إلا عند معرفة سبب تغيّره.</string>
     <string name="ui_skey_trust">الثقة بالمفتاح الجديد</string>
     <string name="ui_fingerprint">بصمة SHA-256</string>
+    <string name="ui_last_took">المدة</string>
+    <string name="ui_last_new">الجديدة</string>
+    <string name="ui_last_changed">المعدّلة</string>
+    <string name="ui_last_removed">المحذوفة</string>
+    <string name="ui_by_hand">يدويًا</string>
+    <string name="ui_last_changes">التغييرات</string>
     <plurals name="ui_apps">
         <item quantity="zero">لا تطبيقات</item>
         <item quantity="one">تطبيق واحد</item>
@@ -672,5 +678,13 @@
         <item quantity="few">حُذفت النسخ الأقدم لعدد %d تطبيقات</item>
         <item quantity="many">حُذفت النسخ الأقدم لعدد %d تطبيقًا</item>
         <item quantity="other">حُذفت النسخ الأقدم لعدد %d تطبيق</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="zero">%d ملف</item>
+        <item quantity="one">%d ملف</item>
+        <item quantity="two">%d ملفان</item>
+        <item quantity="few">%d ملفات</item>
+        <item quantity="many">%d ملفًا</item>
+        <item quantity="other">%d ملف</item>
     </plurals>
 </resources>

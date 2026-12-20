@@ -577,6 +577,12 @@
     <string name="ui_skey_body">%1$s svarade via reläet med en annan nyckel än den som den här appen känner till. Det händer när servern har ställts in på nytt, eller när någon i din grupp utger sig för att vara den. Lita bara på den nya nyckeln om du vet varför den ändrades.</string>
     <string name="ui_skey_trust">Lita på ny nyckel</string>
     <string name="ui_fingerprint">SHA-256-fingeravtryck</string>
+    <string name="ui_last_took">Varaktighet</string>
+    <string name="ui_last_new">Nya</string>
+    <string name="ui_last_changed">Ändrat</string>
+    <string name="ui_last_removed">Borttaget</string>
+    <string name="ui_by_hand">Manuellt</string>
+    <string name="ui_last_changes">Ändringar</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d appar</item>
@@ -624,5 +630,9 @@
     <plurals name="ui_gone_done">
         <item quantity="one">Äldre säkerhetskopior av %d app borttagna</item>
         <item quantity="other">Äldre säkerhetskopior av %d appar borttagna</item>
+    </plurals>
+    <plurals name="ui_files">
+        <item quantity="one">%d fil</item>
+        <item quantity="other">%d filer</item>
     </plurals>
 </resources>
