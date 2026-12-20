@@ -33,9 +33,9 @@ import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimTone
 import io.github.junkerderprovinz.glimstone.LocalGlimColors
 import io.github.junkerderprovinz.glimstone.withAccent
-import kotlinx.coroutines.delay
 import kotlin.math.floor
 import kotlin.random.Random
+import kotlinx.coroutines.delay
 
 /** The look in force, for the choices the theme itself does not carry. */
 val LocalLook = compositionLocalOf { Look() }

@@ -22,6 +22,7 @@ import bombvault.halleluja.design.model.RestoreUi
 import bombvault.halleluja.design.model.Scope
 import bombvault.halleluja.design.model.Sheet
 import io.github.junkerderprovinz.glimstone.GlimArt
+import io.github.junkerderprovinz.glimstone.GlimArtData
 import io.github.junkerderprovinz.glimstone.GlimCard
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
@@ -203,7 +204,7 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
 }
 
 @Composable
-private fun Outcome(art: io.github.junkerderprovinz.glimstone.GlimArtData, title: String, text: String, close: () -> Unit, actions: @Composable (() -> Unit) -> Unit) =
+private fun Outcome(art: GlimArtData, title: String, text: String, close: () -> Unit, actions: @Composable (() -> Unit) -> Unit) =
     BottomSheet(title, close, actions = actions) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(GlimMetrics.space5)) {
             GlimArt(art, Modifier.width(96.dp))

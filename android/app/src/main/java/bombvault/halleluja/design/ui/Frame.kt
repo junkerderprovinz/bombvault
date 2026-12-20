@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,7 +46,6 @@ import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimType
 import io.github.junkerderprovinz.glimstone.glimSurface
-import androidx.compose.ui.graphics.RectangleShape
 
 private val CARD_GAP = 22.dp
 
@@ -85,7 +86,7 @@ fun SubPage(c: AppController, title: String, tip: String? = null, content: @Comp
 }
 
 @Composable
-private fun Framed(bottom: Dp, content: @Composable ColumnScope.() -> Unit, head: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+private fun Framed(bottom: Dp, content: @Composable ColumnScope.() -> Unit, head: @Composable RowScope.() -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = GlimMetrics.space2), verticalAlignment = Alignment.CenterVertically, content = head)
         Column(

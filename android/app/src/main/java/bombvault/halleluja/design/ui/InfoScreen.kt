@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -91,7 +92,7 @@ private fun Report(c: AppController, host: HostState) {
         look:     theme=${c.theme.name.lowercase()} accent=${look.accent.ifEmpty { "system" }} rainbow=${if (look.rainbow) "on" else "off"}
     """.trimIndent()
     SelectionContainer {
-        androidx.compose.material3.Text(
+        Text(
             report,
             Modifier.fillMaxWidth().glimSurface(colors.stoneSurface2, glimOutline(colors.shape.control)).padding(GlimMetrics.space6),
             style = glimType(GlimMetrics.textMeta, 0f, color = colors.stoneTextSub).copy(fontFamily = FontFamily.Monospace),

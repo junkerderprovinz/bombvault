@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -35,6 +36,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -63,9 +65,9 @@ import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimType
 import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
-import kotlinx.coroutines.flow.drop
 import java.time.DayOfWeek
 import java.time.format.TextStyle
+import kotlinx.coroutines.flow.drop
 
 /** One choice of a [Strip] or a [Dropdown]. */
 class Choice<T>(val value: T, val label: String, val glyph: GlimGlyphData? = null)
@@ -115,7 +117,7 @@ fun DayStrip(days: Set<DayOfWeek>, onToggle: (DayOfWeek) -> Unit) {
 }
 
 @Composable
-private fun Segments(label: String, modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) = Hued(modifier) {
+private fun Segments(label: String, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) = Hued(modifier) {
     val c = GlimTheme.colors
     Row(
         Modifier.fillMaxWidth().glimSurface(c.stoneSurface3, glimOutline(c.shape.pill)).padding(GlimMetrics.space2).semantics { contentDescription = label },
@@ -166,7 +168,7 @@ private fun Option(text: String, on: Boolean, modifier: Modifier = Modifier, onC
     Box(
         modifier
             .heightIn(min = 44.dp)
-            .glimSurface(if (on) c.accentSoft else androidx.compose.ui.graphics.Color.Transparent, glimOutline(c.shape.control))
+            .glimSurface(if (on) c.accentSoft else Color.Transparent, glimOutline(c.shape.control))
             .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.RadioButton, onClick = onClick)
             .semantics { selected = on }
             .padding(horizontal = GlimMetrics.space6),

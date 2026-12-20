@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -172,7 +173,7 @@ private fun KeyBlocks(key: String, shown: Boolean) {
             row.forEach { (i, group) ->
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
                     GlimText("${i + 1}", step = GlimTextStep.Meta, color = c.stoneTextMuted)
-                    androidx.compose.material3.Text(
+                    Text(
                         if (shown) group else "\u2022".repeat(group.length),
                         style = glimType(GlimMetrics.textBody, 0f, GlimType.medium, c.stoneText).copy(fontFamily = FontFamily.Monospace),
                         maxLines = 1,
