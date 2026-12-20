@@ -7,13 +7,18 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.content.pm.PermissionInfo
 import android.content.res.Configuration
 import android.graphics.Color
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
 import android.net.Uri
 import android.net.http.SslError
 import android.os.Build
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -62,7 +67,9 @@ import bombvault.halleluja.design.ui.Group
 import bombvault.halleluja.design.ui.Host
 import bombvault.halleluja.design.ui.HostState
 import bombvault.halleluja.design.ui.Joining
+import bombvault.halleluja.design.ui.Permission
 import bombvault.halleluja.design.ui.PhoneVolume
+import bombvault.halleluja.design.ui.RootLevel
 import bombvault.halleluja.design.ui.SettingsRestore
 import bombvault.halleluja.design.ui.ShizukuLevel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -130,6 +137,9 @@ class MainActivity : ComponentActivity(), Host {
     private var handedOff = false
 
     private var afterConfirm: (() -> Unit)? = null
+
+    /** Set while the root manager may be asking the person. */
+    private var askingRoot = false
 
     private val confirmLock = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         handedOff = false
@@ -464,7 +474,7 @@ class MainActivity : ComponentActivity(), Host {
     /** Covers the page when the lock calls for it, and asks for the phone's lock right away. */
     private fun checkLock() {
         val secure = deviceSecure()
-        val locked = lock.entered(lockOn, secure, SystemClock.elapsedRealtime())
+        val locked = lock.entered(lockOn, secure, SystemClock.elapsedRealtime(), phoneStore.lockAfter.millis)
         cover.visibility = if (locked) View.VISIBLE else View.GONE
         web.importantForAccessibility =
             if (locked) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
@@ -478,8 +488,19 @@ class MainActivity : ComponentActivity(), Host {
         checkLock()
     }
 
-    /** Asks for the phone's own lock, fingerprint included where it is set up, and runs [then] once it is given. */
+    /** Asks for the phone's own lock, by fingerprint too unless the person turned that off, and runs [then] once it is given. */
     private fun confirm(title: Int, then: () -> Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !phoneStore.lockBiometrics) {
+            BiometricPrompt.Builder(this)
+                .setTitle(getString(title))
+                .setDescription(getString(R.string.lock_hint))
+                .setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                .build()
+                .authenticate(CancellationSignal(), mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = then()
+                })
+            return
+        }
         val intent = getSystemService(KeyguardManager::class.java)
             ?.createConfirmDeviceCredentialIntent(getString(title), getString(R.string.lock_hint)) ?: return
         handedOff = true
@@ -662,7 +683,7 @@ class MainActivity : ComponentActivity(), Host {
                     )
                 }
             }
-            "exportSettings" -> exportSettings(msg.optString("password"), msg.optJSONObject("launcher"))
+            "exportSettings" -> writeSettings(msg.optString("password"), true, msg.optJSONObject("launcher"))
             "restoreSettings" -> {
                 handedOff = true
                 pickSettings.launch(arrayOf("*/*"))
@@ -709,14 +730,14 @@ class MainActivity : ComponentActivity(), Host {
         }
     }
 
-    /** Writes the settings file to Downloads. An empty [password] leaves the pairing secrets out. */
-    private fun exportSettings(password: String, launcher: JSONObject?) {
+    /** Writes the settings file to Downloads. An empty [password] leaves the pairing secrets out, whatever [withCredentials] says. */
+    private fun writeSettings(password: String, withCredentials: Boolean, launcher: JSONObject?) {
         val chars = password.toCharArray().takeIf { it.isNotEmpty() }
         val values = launcher?.let { o -> o.keys().asSequence().associateWith { o.getString(it) } } ?: emptyMap()
         lifecycleScope.launch {
             try {
                 withContext(Dispatchers.Default) {
-                    val text = backup.export(values, chars)
+                    val text = backup.export(values, chars, withCredentials)
                     Downloads.fromPage(this@MainActivity, SETTINGS_FILE, "application/json", Base64.encodeToString(text.toByteArray(), Base64.NO_WRAP))
                 }
                 toast(getString(R.string.saved, SETTINGS_FILE))
@@ -894,7 +915,10 @@ class MainActivity : ComponentActivity(), Host {
     /** su may wait for the person at the root manager's prompt, so it runs off the main thread. */
     override fun switchRoot(on: Boolean) {
         lifecycleScope.launch {
+            askingRoot = on
+            publish()
             withContext(Dispatchers.IO) { Root.use(this@MainActivity, on) }
+            askingRoot = false
             // The engine reads its environment once, so a running one starts over.
             if (Engine.wanted(this@MainActivity)) EngineService.restart(this@MainActivity)
             pushState()
@@ -908,14 +932,18 @@ class MainActivity : ComponentActivity(), Host {
 
     private fun publish() {
         val phone = phoneState()
-        val root = phone.getJSONObject("root")
+        val info = packageManager.getPackageInfo(packageName, 0)
         val access = Access(
             supported = phone.getBoolean("supported"),
             engine = Engine.state,
             files = phone.getBoolean("files"),
             battery = phone.getBoolean("battery"),
-            rootOn = root.getBoolean("on"),
-            rootDenied = root.getBoolean("denied"),
+            root = if (askingRoot) RootLevel.Asking else when (Root.known(this)) {
+                null -> RootLevel.Unasked
+                RootState.Granted -> if (Root.enabled(this)) RootLevel.On else RootLevel.Off
+                RootState.Denied -> RootLevel.Denied
+                RootState.Absent -> RootLevel.Absent
+            },
             shizuku = when (ShizukuAccess.state(this)) {
                 ShizukuState.Missing -> ShizukuLevel.None
                 ShizukuState.Ready -> ShizukuLevel.On
@@ -934,8 +962,9 @@ class MainActivity : ComponentActivity(), Host {
             lockOn = lockOn,
             lockAvailable = deviceSecure(),
             oled = oled,
-            version = packageManager.getPackageInfo(packageName, 0).versionName ?: "",
-            deviceName = pairing.deviceName,
+            quiet = quiet,
+            version = info.versionName ?: "",
+            versionCode = info.longVersionCode,
             restore = restoreState(),
         )
         syncCompose()
@@ -961,7 +990,8 @@ class MainActivity : ComponentActivity(), Host {
         }
     }
 
-    override fun exportSettings(password: String) = exportSettings(password, JSONObject(phoneStore.snapshot()))
+    override fun exportSettings(password: String?, withCredentials: Boolean) =
+        writeSettings(password.orEmpty(), withCredentials, JSONObject(phoneStore.snapshot()))
 
     override fun pickSettings() {
         handedOff = true
@@ -999,6 +1029,11 @@ class MainActivity : ComponentActivity(), Host {
         pushState()
     }
 
+    override fun useQuiet(on: Boolean) {
+        applyQuiet(on)
+        pushState()
+    }
+
     override fun askShizuku() = ShizukuAccess.requestPermission()
 
     override fun openFilesAccess() = openPhoneSettings(PhoneAccess.allFilesIntent(this))
@@ -1032,14 +1067,32 @@ class MainActivity : ComponentActivity(), Host {
     override fun volumes(): List<PhoneVolume> {
         val manager = getSystemService(StorageManager::class.java)
         val own = Environment.getExternalStorageDirectory()
-        val found = mutableListOf(PhoneVolume(Volume("handy", own, own.usableSpace), getString(R.string.ui_stor_phone_name), false))
+        val found = mutableListOf(PhoneVolume(Volume("handy", own, own.usableSpace, own.totalSpace), getString(R.string.ui_stor_phone_name), false))
         // Cards and sticks show up as the app's own folder on them, whose parent chain ends at the volume's root.
         getExternalFilesDirs(null).drop(1).filterNotNull().forEachIndexed { i, dir ->
             val root = File(dir.path.substringBefore("/Android/"))
             val label = manager.getStorageVolume(dir)?.getDescription(this) ?: root.name
-            found += PhoneVolume(Volume("extern$i", root, root.usableSpace), label, true)
+            found += PhoneVolume(Volume("extern$i", root, root.usableSpace, root.totalSpace), label, true)
         }
         return found
+    }
+
+    override fun permissions(packageName: String): List<Permission> {
+        val app = try {
+            packageManager.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS)
+        } catch (_: PackageManager.NameNotFoundException) {
+            return emptyList()
+        }
+        val flags = app.requestedPermissionsFlags ?: return emptyList()
+        return app.requestedPermissions.orEmpty().mapIndexedNotNull { i, name ->
+            val asked = try {
+                packageManager.getPermissionInfo(name, 0)
+            } catch (_: PackageManager.NameNotFoundException) {
+                null
+            }
+            if (asked?.protection != PermissionInfo.PROTECTION_DANGEROUS) return@mapIndexedNotNull null
+            Permission(asked.loadLabel(packageManager).toString(), flags[i] and PackageInfo.REQUESTED_PERMISSION_GRANTED != 0)
+        }.distinctBy { it.name }.sortedBy { it.name.lowercase() }
     }
 
     override fun openWindow(server: Server) = startActivity(WindowActivity.intent(this, server))

@@ -1,0 +1,62 @@
+package bombvault.halleluja.design.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import bombvault.halleluja.design.R
+import bombvault.halleluja.design.engine.AppEntry
+import bombvault.halleluja.design.model.Happened
+import bombvault.halleluja.design.model.history
+import io.github.junkerderprovinz.glimstone.GlimGlyphs
+import io.github.junkerderprovinz.glimstone.GlimMetrics
+import io.github.junkerderprovinz.glimstone.GlimText
+import io.github.junkerderprovinz.glimstone.GlimTextStep
+import io.github.junkerderprovinz.glimstone.GlimTheme
+import java.time.ZoneId
+
+@Composable
+fun HistoryScreen(c: AppController, host: HostState) = TabPage(c, stringResource(R.string.ui_tab_history)) {
+    val ui by c.restore.state.collectAsState()
+    if (noBackups(c, host, ui)) return@TabPage
+    val servers = host.servers.mapNotNull { s -> (c.serverUi(s) as? ServerUi.Ready)?.let { s.name to it.view } }.toMap()
+    val days = remember(ui.runs, ui.events, servers) { history(ui.runs, ui.events, servers, ZoneId.systemDefault()) }
+    days.forEach { (day, events) ->
+        Column(Modifier.padding(horizontal = GlimMetrics.space4)) {
+            GlimText(dayText(day), Modifier.semantics { heading() }, GlimTextStep.Meta, color = GlimTheme.colors.stoneTextMuted)
+            events.forEach { EventRow(c, it, ui.labels) }
+        }
+    }
+}
+
+@Composable
+private fun EventRow(c: AppController, event: Happened, labels: Map<String, AppEntry>) {
+    val time = clockOf(event.at)
+    fun named(target: String) = labels[target]?.label ?: target
+    when (event) {
+        is Happened.Backup -> ListRow(
+            stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow, sub = time + " · " + contentsOf(event.run),
+            onClick = {
+                c.restore.choose(event.index)
+                c.go(AppController.RESTORE)
+            },
+        ) { if (event.run.protected) OkBadge(stringResource(R.string.ui_protected)) }
+        is Happened.BackupFailed -> ListRow(
+            stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,
+            sub = listOf(time, named(event.target), event.error).filter { it.isNotEmpty() }.joinToString(" · "),
+        ) { FailBadge(stringResource(R.string.ui_run_failed)) }
+        is Happened.Restore -> ListRow(
+            stringResource(R.string.ui_event_restore), glyph = GlimGlyphs.restore,
+            sub = listOfNotNull(time, named(event.target), event.bytes.takeIf { it > 0 }?.let { sizeOf(it) }).joinToString(" · "),
+        ) { if (event.ok) OkBadge(stringResource(R.string.ui_run_ok)) else FailBadge(stringResource(R.string.ui_run_failed)) }
+        is Happened.ServerFailed -> ListRow(
+            stringResource(R.string.ui_event_server), glyph = GlimGlyphs.server, sub = time + " · " + event.server + ", " + event.job,
+        ) { FailBadge(stringResource(R.string.ui_run_failed)) }
+    }
+}

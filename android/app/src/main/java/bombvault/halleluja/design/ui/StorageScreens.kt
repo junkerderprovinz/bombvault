@@ -1,345 +1,197 @@
 package bombvault.halleluja.design.ui
 
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.engine.EngineRefused
-import bombvault.halleluja.design.model.FolderPicker
-import bombvault.halleluja.design.model.sizeText
-import io.github.junkerderprovinz.glimstone.GlimArtData
-import io.github.junkerderprovinz.glimstone.GlimNotice
-import io.github.junkerderprovinz.glimstone.GlimNoticeTone
-import io.github.junkerderprovinz.glimstone.GlimBusyRing
 import io.github.junkerderprovinz.glimstone.GlimBrandMark
-import io.github.junkerderprovinz.glimstone.GlimChoice
-import io.github.junkerderprovinz.glimstone.GlimGlyph
+import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
-import io.github.junkerderprovinz.glimstone.GlimMark
+import io.github.junkerderprovinz.glimstone.GlimMetrics
+import io.github.junkerderprovinz.glimstone.GlimNotice
+import io.github.junkerderprovinz.glimstone.GlimNoticeTone
 import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimStorageMarks
-import io.github.junkerderprovinz.glimstone.GlimTextField
+import io.github.junkerderprovinz.glimstone.GlimText
+import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
-import io.github.junkerderprovinz.glimstone.glimOutline
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-private const val BASE = "einstellungen/speicherort"
+private const val NETWORK = "${AppController.STORAGE}/netzwerk"
+private const val CLOUD = "${AppController.STORAGE}/cloud"
+private const val OBJECTS = "${AppController.STORAGE}/objekt"
+private const val FOLDER = "BombVault/Handy"
 
-private class Provider(val id: String, val name: String, val kind: Kind, val vendor: String = "")
+/** The place of the backups and everything under it. [path] is the part of the route after the page itself. */
+@Composable
+fun StoragePage(c: AppController, host: HostState, path: List<String>) {
+    val id = path.getOrNull(1)
+    when (path.firstOrNull()) {
+        null -> StorageHome(c)
+        "netzwerk" -> when (id) {
+            null -> NetworkPage(c)
+            "bombvault" -> ReceiverPage(c, host)
+            else -> NetworkKinds.first { it.kind == id }.let { ConnectPage(c, it.kind, it.name, null, it.fields) }
+        }
+        "cloud" -> if (id == null) CloudPage(c) else CloudConnectPage(c, Clouds.first { it.id == id })
+        else -> if (id == null) ObjectsPage(c) else ObjectsConnectPage(c, ObjectStores.firstOrNull { it.id == id })
+    }
+}
 
-private enum class Kind { OAuth, Login, Dav, S3 }
+@Composable
+private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.ui_set_storage)) {
+    Card(stringResource(R.string.ui_stor_now)) {
+        GlimText(c.storageChoice?.label ?: stringResource(R.string.ui_set_storage_none))
+        storageVolume(c)?.let { volume ->
+            FillBar(volume)
+            GlimText(stringResource(R.string.ui_stor_free, sizeOf(volume.freeBytes)), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+        }
+    }
+    Card(stringResource(R.string.ui_stor_new)) {
+        Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+            PictureTile(stringResource(R.string.ui_stor_phone), stringResource(R.string.ui_stor_phone_sub), GlimPictures.emptyDrives, { c.window = Window.PickFolder(FolderUse.Storage) })
+            PictureTile(stringResource(R.string.ui_stor_net), stringResource(R.string.ui_stor_net_sub), GlimPictures.emptyShares, { c.go(NETWORK) })
+            PictureTile(stringResource(R.string.ui_stor_cloud), stringResource(R.string.ui_stor_cloud_sub), GlimPictures.emptyCloud, { c.go(CLOUD) })
+            PictureTile(stringResource(R.string.ui_stor_obj), stringResource(R.string.ui_stor_obj_sub), GlimPictures.emptyStorage, { c.go(OBJECTS) })
+        }
+    }
+}
+
+private enum class Slot { Host, Port, Url, Share, User, Password }
+
+private class NetworkKind(val kind: String, val name: String, val tip: Int, val glyph: GlimGlyphData, val fields: List<Slot>)
+
+private val NetworkKinds = listOf(
+    NetworkKind("smb", "SMB", R.string.ui_net_smb_sub, GlimGlyphs.folder, listOf(Slot.Host, Slot.Share, Slot.User, Slot.Password)),
+    NetworkKind("sftp", "SFTP", R.string.ui_net_sftp_sub, GlimGlyphs.unlock, listOf(Slot.Host, Slot.Port, Slot.User, Slot.Password)),
+    NetworkKind("webdav", "WebDAV", R.string.ui_net_webdav_sub, GlimGlyphs.link, listOf(Slot.Url, Slot.User, Slot.Password)),
+)
+
+@Composable
+private fun NetworkPage(c: AppController) = SubPage(c, stringResource(R.string.ui_stor_net)) {
+    Card {
+        NetworkKinds.forEach { n -> TipRow(n.name, stringResource(n.tip), n.glyph, onClick = { c.go("$NETWORK/${n.kind}") }) }
+        TipRow(stringResource(R.string.ui_net_bv), stringResource(R.string.ui_net_bv_sub), GlimGlyphs.server, onClick = { c.go(AppController.RECEIVER) })
+    }
+}
+
+/** A provider's id in the app, its name and the mark GlimStone knows it by. */
+private class Provider(val id: String, val name: String, mark: String = id, val place: String = "") {
+    val mark: GlimBrandMark? = GlimStorageMarks.byName[mark]
+}
+
+// The ones that speak WebDAV the app can set up, with rclone's name for the dialect each speaks.
+private val DavVendors = mapOf("nextcloud" to "nextcloud", "owncloud" to "owncloud", "opencloud" to "other", "oxicloud" to "other", "seafile" to "other")
 
 private val Clouds = listOf(
-    Provider("googledrive", "Google Drive", Kind.OAuth), Provider("onedrive", "OneDrive", Kind.OAuth), Provider("dropbox", "Dropbox", Kind.OAuth),
-    Provider("pcloud", "pCloud", Kind.OAuth), Provider("box", "Box", Kind.OAuth), Provider("icloud", "iCloud Drive", Kind.Login),
-    Provider("mega", "MEGA", Kind.Login), Provider("jottacloud", "Jottacloud", Kind.Login), Provider("kdrive", "kDrive", Kind.Login),
-    Provider("koofr", "Koofr", Kind.Login), Provider("protondrive", "Proton Drive", Kind.Login), Provider("internxt", "Internxt", Kind.Login),
-    Provider("filen", "Filen", Kind.Login), Provider("ionos", "IONOS HiDrive", Kind.Login), Provider("nextcloud", "Nextcloud", Kind.Dav, "nextcloud"),
-    Provider("owncloud", "ownCloud", Kind.Dav, "owncloud"), Provider("seafile", "Seafile", Kind.Dav, "other"),
+    Provider("gdrive", "Google Drive", "googledrive"),
+    Provider("onedrive", "OneDrive"),
+    Provider("dropbox", "Dropbox"),
+    Provider("pcloud", "pCloud"),
+    Provider("fichier", "1Fichier"),
+    Provider("box", "Box"),
+    Provider("dosya", "dosya.dev"),
+    Provider("drime", "Drime"),
+    Provider("filefabric", "Enterprise File Fabric"),
+    Provider("filelu", "FileLu"),
+    Provider("filen", "Filen"),
+    Provider("filescom", "Files.com"),
+    Provider("gofile", "Gofile"),
+    Provider("googlephotos", "Google Photos"),
+    Provider("huaweidrive", "Huawei Drive", "huawei"),
+    Provider("icloud", "iCloud Drive"),
+    Provider("internxt", "Internxt"),
+    Provider("hidrive", "IONOS HiDrive", "ionos"),
+    Provider("jottacloud", "Jottacloud"),
+    Provider("kdrive", "kDrive"),
+    Provider("koofr", "Koofr"),
+    Provider("mailru", "Mail.ru Cloud"),
+    Provider("mega", "MEGA"),
+    Provider("nextcloud", "Nextcloud"),
+    Provider("opencloud", "OpenCloud"),
+    Provider("opendrive", "OpenDrive"),
+    Provider("owncloud", "ownCloud"),
+    Provider("oxicloud", "OxiCloud"),
+    Provider("pikpak", "PikPak"),
+    Provider("pixeldrain", "Pixeldrain"),
+    Provider("premiumize", "premiumize.me"),
+    Provider("protondrive", "Proton Drive"),
+    Provider("putio", "put.io"),
+    Provider("quatrix", "Quatrix"),
+    Provider("seafile", "Seafile"),
+    Provider("shade", "Shade"),
+    Provider("sharefile", "ShareFile", "citrix"),
+    Provider("sugarsync", "SugarSync"),
+    Provider("linkbox", "TeleBox"),
+    Provider("ulozto", "Ulož.to"),
+    Provider("yandex", "Yandex Disk", "yandexcloud"),
+    Provider("zoho", "Zoho WorkDrive"),
 )
 
-private val Objects = listOf(
-    Provider("aws", "Amazon S3", Kind.S3), Provider("backblaze", "Backblaze B2", Kind.S3), Provider("wasabi", "Wasabi", Kind.S3),
-    Provider("cloudflare", "Cloudflare R2", Kind.S3), Provider("hetzner", "Hetzner", Kind.S3), Provider("digitalocean", "DigitalOcean", Kind.S3),
-    Provider("scaleway", "Scaleway", Kind.S3), Provider("minio", "MinIO", Kind.S3),
+private val ObjectStores = listOf(
+    Provider("aws", "Amazon S3", place = "s3.eu-central-1.amazonaws.com"),
+    Provider("backblaze", "Backblaze B2", place = "s3.eu-central-003.backblazeb2.com"),
+    Provider("wasabi", "Wasabi", place = "s3.eu-central-1.wasabisys.com"),
+    Provider("cloudflare", "Cloudflare R2", place = "account.r2.cloudflarestorage.com"),
+    Provider("hetzner", "Hetzner", place = "fsn1.your-objectstorage.com"),
+    Provider("digitalocean", "DigitalOcean", place = "fra1.digitaloceanspaces.com"),
+    Provider("scaleway", "Scaleway", place = "s3.fr-par.scw.cloud"),
+    Provider("minio", "MinIO", place = "minio.example.org:9000"),
 )
 
 @Composable
-fun StorageScreen(c: AppController, rest: String) {
-    val parts = rest.split('/')
-    when {
-        parts.size == 1 -> StorageHome(c)
-        parts[1] == "handy" && parts.size == 2 -> VolumeList(c)
-        parts[1] == "handy" -> FolderPage(c, parts[2])
-        parts[1] == "netzwerk" && parts.size == 2 -> NetworkList(c)
-        parts[1] == "netzwerk" -> when (parts[2]) {
-            "smb" -> ConnectPage(c, "smb", "SMB", null, setOf("host", "share", "user", "pw"))
-            "webdav" -> ConnectPage(c, "webdav", "WebDAV", null, setOf("url", "user", "pw"))
-            "sftp" -> ConnectPage(c, "sftp", "SFTP", null, setOf("host", "port", "user", "pw"))
-            else -> BombVaultPage(c)
-        }
-        parts[1] == "cloud" && parts.size == 2 -> BrandGrid(c, Clouds, "cloud")
-        parts[1] == "cloud" -> Clouds.firstOrNull { it.id == parts[2] }?.let { p ->
-            if (p.kind == Kind.Dav) ConnectPage(c, p.id, p.name, p, setOf("url", "user", "pw")) else Unsupported(p.name, p)
-        }
-        parts[1] == "objekt" && parts.size == 2 -> {
-            BrandGrid(c, Objects, "objekt")
-            QuietButton(stringResource(R.string.ui_obj_other), { c.go("$BASE/objekt/s3") }, Modifier.fillMaxWidth())
-        }
-        parts[1] == "objekt" -> {
-            val p = Objects.firstOrNull { it.id == parts[2] }
-            ConnectPage(c, "s3", p?.name ?: stringResource(R.string.ui_obj_s3), p, setOf("url", "share", "user", "pw"))
-        }
-    }
+private fun CloudPage(c: AppController) = SubPage(c, stringResource(R.string.ui_stor_cloud), stringResource(R.string.ui_cloud_tip)) { ProviderCard(c, Clouds, CLOUD) }
+
+@Composable
+private fun ObjectsPage(c: AppController) = SubPage(c, stringResource(R.string.ui_stor_obj)) {
+    ProviderCard(c, ObjectStores, OBJECTS)
+    Btn(stringResource(R.string.ui_obj_other), GlimGlyphs.tabStorage, { c.go("$OBJECTS/s3") }, Modifier.fillMaxWidth(), key = true)
 }
 
 @Composable
-private fun StorageHome(c: AppController) {
-    NotchCard(stringResource(R.string.ui_stor_now)) {
-        ListRow(
-            c.storageChoice?.label ?: stringResource(R.string.ui_set_storage_none),
-            sub = stringResource(R.string.ui_stor_here), glyph = GlimGlyphs.local,
-        )
-    }
-    NotchCard(stringResource(R.string.ui_stor_new)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Tile(R.string.ui_stor_phone, R.string.ui_stor_phone_sub, GlimPictures.emptyDrives) { c.go("$BASE/handy") }
-            Tile(R.string.ui_stor_net, R.string.ui_stor_net_sub, GlimPictures.emptyShares) { c.go("$BASE/netzwerk") }
-            Tile(R.string.ui_stor_cloud, R.string.ui_stor_cloud_sub, GlimPictures.emptyCloud) { c.go("$BASE/cloud") }
-            Tile(R.string.ui_stor_obj, R.string.ui_stor_obj_sub, GlimPictures.emptyStorage) { c.go("$BASE/objekt") }
-        }
-    }
-}
-
-@Composable
-private fun Tile(title: Int, sub: Int, art: GlimArtData, onClick: () -> Unit) {
-    GlimChoice(stringResource(title), onClick, Modifier.fillMaxWidth(), sub = stringResource(sub), art = art, stacked = true)
-}
-
-@Composable
-private fun VolumeList(c: AppController) {
-    val locale = LocalConfiguration.current.locales[0]
-    val volumes = remember { c.host.volumes() }
-    NotchCard(stringResource(R.string.ui_stor_where)) {
-        volumes.forEach { v ->
-            PickRow(
-                false, v.label, { c.go("$BASE/handy/${v.volume.id}") }, Modifier.padding(bottom = 6.dp),
-                sub = stringResource(R.string.ui_stor_free, sizeText(v.volume.freeBytes, locale)),
-                leading = { GlyphTile(if (v.removable) GlimGlyphs.flash else GlimGlyphs.phone) },
-                trailing = { GlimGlyph(GlimGlyphs.forward, size = 18.dp, color = GlimTheme.colors.stoneTextMuted) },
-                role = Role.Button,
-            )
-        }
-        if (volumes.none { it.removable }) Text(stringResource(R.string.ui_stor_usb_hint), Modifier.padding(8.dp), style = Txt.sub)
-    }
-}
-
-@Composable
-private fun FolderPage(c: AppController, id: String) {
-    val volume = remember(id) { c.host.volumes().firstOrNull { it.volume.id == id } } ?: return
-    val picker = remember(id) { FolderPicker(volume.volume) }
-    var version by remember { mutableIntStateOf(0) }
-    var creating by remember { mutableStateOf(false) }
-    val name = rememberTextFieldState()
-    val kids = remember(version) { picker.children() }
-    val failed = stringResource(R.string.ui_stor_fail)
-    BackHandler(enabled = picker.path.isNotEmpty()) {
-        picker.up()
-        version++
-    }
-    NotchCard(stringResource(R.string.ui_card_folder)) {
-        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            (listOf(volume.label) + picker.path).forEachIndexed { i, crumb ->
-                if (i > 0) GlimGlyph(GlimGlyphs.forward, size = 14.dp, color = GlimTheme.colors.stoneTextMuted)
-                Text(
-                    crumb, Modifier.clickable(role = Role.Button) { picker.goTo(i); version++ }.heightIn(min = 40.dp).padding(horizontal = 6.dp).wrapMiddle(),
-                    style = Txt.name,
-                )
+private fun ProviderCard(c: AppController, providers: List<Provider>, area: String) = Card {
+    Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+        providers.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+                row.forEach { p -> ProviderTile(p.name, p.mark, { c.go("$area/${p.id}") }, Modifier.weight(1f)) }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
-        if (kids.isEmpty()) {
-            Empty(GlimPictures.emptyDrives, stringResource(R.string.ui_folder_empty), stringResource(R.string.ui_folder_empty_sub))
-        }
-        kids.forEach { kid ->
-            ListRow(
-                kid, glyph = GlimGlyphs.folder,
-                trailing = { GlimGlyph(GlimGlyphs.forward, size = 18.dp, color = GlimTheme.colors.stoneTextMuted) },
-                onClick = { picker.enter(kid); version++ },
-            )
-        }
-    }
-    if (creating) {
-        NotchCard(stringResource(R.string.ui_folder_new)) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                GlimTextField(name, stringResource(R.string.ui_folder_name))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    QuietButton(stringResource(R.string.ui_cancel), { creating = false })
-                    QuietButton(
-                        stringResource(R.string.ui_save),
-                        {
-                            if (name.text.isNotBlank() && picker.createFolder(name.text.toString())) {
-                                creating = false
-                                name.setTextAndPlaceCursorAtEnd("")
-                                version++
-                            }
-                        },
-                        primary = true,
-                    )
-                }
-            }
-        }
-    } else {
-        QuietButton(stringResource(R.string.ui_folder_new), { creating = true }, Modifier.fillMaxWidth(), glyph = GlimGlyphs.add)
-    }
-    BigButton(
-        stringResource(R.string.ui_folder_choose),
-        {
-            val label = (listOf(volume.label) + picker.path).joinToString("/")
-            c.scope.launch {
-                try {
-                    c.storage.chooseFolder(volume.volume, picker.path, label)
-                    c.storageSaved()
-                } catch (_: EngineRefused) {
-                    c.toasts.show(failed)
-                }
-            }
-        },
-    )
-}
-
-private fun Modifier.wrapMiddle(): Modifier = this.then(Modifier.padding(vertical = 8.dp))
-
-@Composable
-private fun NetworkList(c: AppController) {
-    NotchCard(stringResource(R.string.ui_net_how)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Net("smb", "SMB", stringResource(R.string.ui_net_smb_sub), GlimGlyphs.folder, c)
-            Net("sftp", "SFTP", stringResource(R.string.ui_net_sftp_sub), GlimGlyphs.unlock, c)
-            Net("webdav", "WebDAV", stringResource(R.string.ui_net_webdav_sub), GlimGlyphs.link, c)
-            Net("bombvault", stringResource(R.string.ui_net_bv), stringResource(R.string.ui_net_bv_sub), GlimGlyphs.server, c)
-        }
     }
 }
 
 @Composable
-private fun Net(id: String, title: String, sub: String, glyph: GlimGlyphData, c: AppController) {
-    GlimChoice(title, { c.go("$BASE/netzwerk/$id") }, Modifier.fillMaxWidth(), sub = sub, glyph = glyph, stacked = true)
-}
-
-@Composable
-private fun BombVaultPage(c: AppController) {
-    val host by c.host.state.collectAsState()
-    if (host.servers.isEmpty()) {
-        NotchCard(null) {
-            Empty(GlimPictures.emptyConnections, stringResource(R.string.ui_bv_none), stringResource(R.string.ui_bv_none_sub), stringResource(R.string.ui_pair_server)) { c.go("einstellungen/server/koppeln") }
-        }
+private fun CloudConnectPage(c: AppController, p: Provider) {
+    val vendor = DavVendors[p.id]
+    if (vendor != null) {
+        ConnectPage(c, p.id, p.name, p, listOf(Slot.Url, Slot.User, Slot.Password), vendor)
         return
     }
-    var phase by remember { mutableStateOf<Conn>(Conn.Form) }
-    val folder = rememberTextFieldState("BombVault/Handy")
-    when (val now = phase) {
-        Conn.Form -> NotchCard(stringResource(R.string.ui_card_paired_servers)) {
-            host.servers.forEach { s ->
-                PickRow(
-                    false, s.name,
-                    {
-                        phase = Conn.Wait
-                        c.scope.launch { phase = c.receiverLocation(s)?.let { Conn.Done(s.name, it) } ?: Conn.Fail }
-                    },
-                    Modifier.padding(bottom = 6.dp),
-                    sub = stringResource(if (s.seen > 0) R.string.ui_server_online else R.string.ui_server_offline),
-                    leading = { GlyphTile(GlimGlyphs.server) }, role = Role.Button,
-                )
-            }
-        }
-        Conn.Wait -> NotchCard(null) {
-            Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                GlimBusyRing()
-                Text(stringResource(R.string.ui_conn_waiting), style = Txt.title)
-                Text(stringResource(R.string.ui_conn_waiting_sub), style = Txt.sub)
-            }
-        }
-        Conn.Fail -> NotchCard(null) {
-            Empty(GlimPictures.statusFail, stringResource(R.string.ui_failed_title), stringResource(R.string.ui_conn_fail_sub), stringResource(R.string.ui_try_again)) { phase = Conn.Form }
-        }
-        is Conn.Done -> NotchCard(null) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Empty(GlimPictures.statusOk, stringResource(R.string.ui_connected), stringResource(R.string.ui_conn_done_sub, now.remote))
-                GlimTextField(folder, stringResource(R.string.ui_card_folder), mono = true)
-                BigButton(
-                    stringResource(R.string.ui_save),
-                    {
-                        c.scope.launch {
-                            try {
-                                c.storage.saveFolder("bombvault", now.remote, now.location, folder.text.toString())
-                                c.storageSaved()
-                            } catch (_: EngineRefused) {
-                                c.toasts.show(c.failedText())
-                            }
-                        }
-                    },
-                )
-            }
-        }
+    SubPage(c, p.name) {
+        if (p.mark != null) Card { ProviderHead(p.name, p.mark) }
+        GlimNotice(stringResource(R.string.ui_conn_unsupported), tone = GlimNoticeTone.Warn)
     }
 }
 
 @Composable
-private fun BrandGrid(c: AppController, list: List<Provider>, area: String) {
-    NotchCard(stringResource(R.string.ui_brand_provider)) {
-        list.chunked(3).forEach { row ->
-            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                row.forEach { p -> Box(Modifier.weight(1f)) { Brand(p) { c.go("$BASE/$area/${p.id}") } } }
-                repeat(3 - row.size) { Box(Modifier.weight(1f)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Brand(p: Provider, onClick: () -> Unit) {
-    val mark = GlimStorageMarks.byName[p.id]
-    Column(
-        Modifier.fillMaxWidth().heightIn(min = 84.dp).clip(glimOutline(GlimTheme.colors.shape.control)).background(mark?.tile ?: GlimTheme.colors.stoneSurface3)
-            .clickable(role = Role.Button, onClick = onClick).padding(8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
-    ) {
-        if (mark != null) GlimMark(mark, Modifier.size(36.dp, 28.dp))
-        Text(p.name, Modifier.padding(top = 6.dp), style = Txt.meta.copy(color = mark?.ink ?: GlimTheme.colors.stoneText), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-    }
-}
-
-@Composable
-private fun ProviderHead(name: String, p: Provider?, sub: String?) {
-    val mark: GlimBrandMark? = p?.let { GlimStorageMarks.byName[it.id] }
-    Row(
-        Modifier.fillMaxWidth().clip(glimOutline(GlimTheme.colors.shape.control)).background(mark?.tile ?: GlimTheme.colors.stoneSurface2).padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (mark != null) GlimMark(mark, Modifier.size(36.dp, 28.dp))
-        Column {
-            Text(name, style = Txt.title.copy(color = mark?.ink ?: GlimTheme.colors.stoneText))
-            if (sub != null) Text(sub, style = Txt.sub.copy(color = mark?.ink ?: GlimTheme.colors.stoneTextSub))
-        }
-    }
-}
-
-@Composable
-private fun Unsupported(name: String, p: Provider?) {
-    NotchCard(null) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ProviderHead(name, p, null)
-            GlimNotice(stringResource(R.string.ui_conn_unsupported), tone = GlimNoticeTone.Warn)
-        }
-    }
-}
+private fun ObjectsConnectPage(c: AppController, p: Provider?) =
+    ConnectPage(c, "s3", p?.name ?: stringResource(R.string.ui_obj_s3), p, listOf(Slot.Url, Slot.Share, Slot.User, Slot.Password))
 
 private sealed interface Conn {
     data object Form : Conn
@@ -348,95 +200,107 @@ private sealed interface Conn {
     class Done(val remote: String, val location: String) : Conn
 }
 
+/** Asks for the address and login of a storage and, once it answered, for the folder on it. */
 @Composable
-private fun ConnectPage(c: AppController, kind: String, name: String, p: Provider?, fields: Set<String>) {
+private fun ConnectPage(c: AppController, kind: String, name: String, provider: Provider?, fields: List<Slot>, vendor: String? = null) = SubPage(c, name) {
     var phase by remember { mutableStateOf<Conn>(Conn.Form) }
-    val host = rememberTextFieldState()
-    val port = rememberTextFieldState()
-    val share = rememberTextFieldState()
-    val url = rememberTextFieldState()
-    val user = rememberTextFieldState()
-    val pw = rememberTextFieldState()
-    val folder = rememberTextFieldState("BombVault/Handy")
-    val bucket = kind == "s3"
-    val ready = fields.all { f ->
-        when (f) {
-            "host" -> host.text.isNotBlank()
-            "port" -> true
-            "share" -> share.text.isNotBlank()
-            "url" -> url.text.isNotBlank()
-            "user" -> user.text.isNotBlank()
-            else -> pw.text.isNotBlank()
+    var work by remember { mutableStateOf<Job?>(null) }
+    val scope = rememberCoroutineScope()
+    val values = remember { fields.associateWith { TextFieldState() } }
+    fun text(slot: Slot) = values[slot]?.text?.trim()?.toString().orEmpty()
+    when (val now = phase) {
+        Conn.Form -> Card {
+            Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
+                if (provider?.mark != null) ProviderHead(name, provider.mark)
+                fields.forEach { SlotField(it, values.getValue(it), kind == "s3", provider) }
+                val connect = {
+                    phase = Conn.Wait
+                    work = scope.launch {
+                        val place = text(Slot.Host).ifEmpty { text(Slot.Url).substringAfter("://").substringBefore('/') }
+                        val remote = "$kind-$place".replace(Regex("[^A-Za-z0-9_-]"), "-")
+                        val login = fields.filter { it != Slot.Password && text(it).isNotEmpty() }.associate { it.name.lowercase() to text(it) }
+                        phase = try {
+                            Conn.Done(remote, c.storage.addRemote(kind, remote, if (vendor != null) login + ("vendor" to vendor) else login, values.getValue(Slot.Password).text.toString()))
+                        } catch (_: EngineRefused) {
+                            Conn.Fail
+                        }
+                    }
+                }
+                val ready = fields.all { it == Slot.Port || text(it).isNotEmpty() }
+                Btn(stringResource(R.string.ui_connect), GlimGlyphs.link, if (ready) connect else null, Modifier.fillMaxWidth(), main = true, key = true)
+            }
+        }
+        Conn.Wait -> WaitCard(stringResource(R.string.ui_conn_waiting)) {
+            work?.cancel()
+            phase = Conn.Form
+        }
+        Conn.Fail -> ConnFailed({ phase = Conn.Form }) { c.back() }
+        is Conn.Done -> ConnDone(name) { folder -> c.chooseRemote(kind, now.remote, now.location, folder) }
+    }
+}
+
+@Composable
+private fun SlotField(slot: Slot, state: TextFieldState, bucket: Boolean, provider: Provider?) {
+    when (slot) {
+        Slot.Host -> Field(stringResource(R.string.ui_f_host), state, "nas.example.org")
+        Slot.Port -> Field(stringResource(R.string.ui_f_port), state, "22", KeyboardType.Number)
+        Slot.Url -> if (bucket) {
+            Field(stringResource(R.string.ui_f_endpoint), state, provider?.place ?: "s3.example.org", KeyboardType.Uri)
+        } else {
+            Field(stringResource(R.string.ui_f_url), state, if (provider != null) "https://cloud.example.org" else "https://nas.example.org/dav", KeyboardType.Uri)
+        }
+        Slot.Share -> if (bucket) Field(stringResource(R.string.ui_f_bucket), state, "my-bucket") else Field(stringResource(R.string.ui_f_share), state, "backup")
+        Slot.User -> Field(stringResource(if (bucket) R.string.ui_f_access else R.string.ui_f_user), state)
+        Slot.Password -> SecretField(stringResource(if (bucket) R.string.ui_f_secret else if (provider != null) R.string.ui_f_app_password else R.string.ui_f_password), state)
+    }
+}
+
+@Composable
+private fun ConnFailed(onRetry: () -> Unit, onBack: () -> Unit) =
+    GlimEmptyState(stringResource(R.string.ui_failed_title), art = GlimPictures.statusFail, hint = stringResource(R.string.ui_conn_fail_sub)) {
+        Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+            Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, onRetry, Modifier.fillMaxWidth(), main = true, key = true)
+            Btn(stringResource(R.string.ui_back), GlimGlyphs.back, onBack, Modifier.fillMaxWidth(), key = true)
         }
     }
-    NotchCard(null) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ProviderHead(name, p, stringResource(R.string.ui_conn_login_sub))
-            when (val now = phase) {
-                Conn.Wait -> Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlimBusyRing()
-                    Text(stringResource(R.string.ui_conn_waiting), style = Txt.title)
-                    Text(stringResource(R.string.ui_conn_waiting_sub), style = Txt.sub)
-                }
-                Conn.Fail -> {
-                    Empty(GlimPictures.statusFail, stringResource(R.string.ui_failed_title), stringResource(R.string.ui_conn_fail_sub), stringResource(R.string.ui_try_again)) { phase = Conn.Form }
-                }
-                is Conn.Done -> {
-                    Empty(GlimPictures.statusOk, stringResource(R.string.ui_connected), stringResource(R.string.ui_conn_done_sub, name))
-                    GlimTextField(folder, stringResource(R.string.ui_card_folder), mono = true)
-                    BigButton(
-                        stringResource(R.string.ui_save),
-                        {
-                            c.scope.launch {
-                                try {
-                                    c.storage.saveFolder(kind, now.remote, now.location, folder.text.toString())
-                                    c.storageSaved()
-                                } catch (_: EngineRefused) {
-                                    c.toasts.show(c.failedText())
-                                }
-                            }
-                        },
-                    )
-                }
-                Conn.Form -> {
-                    if ("host" in fields) GlimTextField(host, stringResource(R.string.ui_f_host), placeholder = "nas.example.org")
-                    if ("port" in fields) GlimTextField(port, stringResource(R.string.ui_f_port), placeholder = "22", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-                    if ("url" in fields) {
-                        GlimTextField(
-                            url, stringResource(if (bucket) R.string.ui_f_endpoint else R.string.ui_f_url),
-                            placeholder = if (bucket) "https://s3.example.org" else "https://cloud.example.org", keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                        )
-                    }
-                    if ("share" in fields) GlimTextField(share, stringResource(if (bucket) R.string.ui_f_bucket else R.string.ui_f_share), placeholder = "backup")
-                    GlimTextField(user, stringResource(if (bucket) R.string.ui_f_access else R.string.ui_f_user))
-                    GlimTextField(pw, stringResource(if (bucket) R.string.ui_f_secret else R.string.ui_f_password), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-                    BigButton(
-                        stringResource(R.string.ui_conn_connect),
-                        if (ready) ({
-                            phase = Conn.Wait
-                            c.scope.launch {
-                                val place = (if ("host" in fields) host.text.toString() else Uri(url.text.toString())).trim()
-                                val remote = "$kind-$place".replace(Regex("[^A-Za-z0-9_-]"), "-")
-                                val values = buildMap {
-                                    if ("host" in fields) put("host", host.text.toString())
-                                    if (port.text.isNotBlank()) put("port", port.text.toString())
-                                    if ("share" in fields) put("share", share.text.toString())
-                                    if ("url" in fields) put("url", url.text.toString())
-                                    if (p?.vendor?.isNotEmpty() == true) put("vendor", p.vendor)
-                                    put("user", user.text.toString())
-                                }
-                                phase = try {
-                                    Conn.Done(remote, c.storage.addRemote(kind, remote, values, pw.text.toString()))
-                                } catch (_: EngineRefused) {
-                                    Conn.Fail
-                                }
-                            }
-                        }) else null,
-                    )
-                }
-            }
+
+@Composable
+private fun ConnDone(name: String, onSave: (folder: String) -> Unit) {
+    val folder = rememberTextFieldState(FOLDER)
+    GlimEmptyState(stringResource(R.string.ui_connected), art = GlimPictures.statusOk, hint = stringResource(R.string.ui_conn_done_sub, name)) {
+        Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
+            Field(stringResource(R.string.ui_card_folder), folder)
+            Btn(stringResource(R.string.ui_save), GlimGlyphs.save, { onSave(folder.text.toString()) }, Modifier.fillMaxWidth(), main = true, key = true)
         }
     }
 }
 
-private fun Uri(url: String): String = url.substringAfter("://").substringBefore('/')
+/** Keeps the backups on the receiver of a paired server. */
+@Composable
+private fun ReceiverPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.string.ui_net_bv)) {
+    var phase by remember { mutableStateOf<Conn>(Conn.Form) }
+    var work by remember { mutableStateOf<Job?>(null) }
+    val scope = rememberCoroutineScope()
+    when (val now = phase) {
+        Conn.Form -> if (host.servers.isEmpty()) {
+            GlimEmptyState(stringResource(R.string.ui_bv_none), art = GlimPictures.emptyConnections) {
+                Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, main = true, key = true)
+            }
+        } else {
+            Card {
+                host.servers.forEach { server ->
+                    ListRow(server.name, glyph = GlimGlyphs.server, onClick = {
+                        phase = Conn.Wait
+                        work = scope.launch { phase = c.receiverLocation(server)?.let { Conn.Done(server.name, it) } ?: Conn.Fail }
+                    }) { ReachBadge(c.serverUi(server)) }
+                }
+            }
+        }
+        Conn.Wait -> WaitCard(stringResource(R.string.ui_conn_waiting)) {
+            work?.cancel()
+            phase = Conn.Form
+        }
+        Conn.Fail -> ConnFailed({ phase = Conn.Form }) { c.back() }
+        is Conn.Done -> ConnDone(now.remote) { folder -> c.chooseRemote("bombvault", now.remote, now.location, folder) }
+    }
+}

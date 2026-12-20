@@ -1,0 +1,113 @@
+package bombvault.halleluja.design.ui
+
+import android.text.format.DateUtils
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import bombvault.halleluja.design.PhraseError
+import bombvault.halleluja.design.R
+import bombvault.halleluja.design.model.BackupRun
+import bombvault.halleluja.design.model.Rhythm
+import bombvault.halleluja.design.model.Span
+import bombvault.halleluja.design.model.Timing
+import bombvault.halleluja.design.model.sizeText
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.time.format.TextStyle
+import java.util.Locale
+
+@Composable
+fun appLocale(): Locale = LocalConfiguration.current.locales[0]
+
+@Composable
+fun sizeOf(bytes: Long): String = sizeText(bytes, appLocale())
+
+@Composable
+fun timeAgo(seconds: Long): String =
+    DateUtils.getRelativeTimeSpanString(seconds * 1000, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+
+fun clockText(minutes: Int): String = "%02d:%02d".format(minutes / 60, minutes % 60)
+
+@Composable
+fun clockOf(seconds: Long): String = DateUtils.formatDateTime(LocalContext.current, seconds * 1000, DateUtils.FORMAT_SHOW_TIME)
+
+/** Today, yesterday, or the date with its weekday. */
+@Composable
+fun dayText(day: LocalDate): String = when (day) {
+    LocalDate.now() -> stringResource(R.string.ui_today)
+    LocalDate.now().minusDays(1) -> stringResource(R.string.ui_yesterday)
+    else -> DateUtils.formatDateTime(
+        LocalContext.current,
+        day.atStartOfDay(ZoneId.systemDefault()).toEpochSecond() * 1000,
+        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY,
+    )
+}
+
+@Composable
+fun whenText(seconds: Long): String =
+    stringResource(R.string.ui_day_time, dayText(Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault()).toLocalDate()), clockOf(seconds))
+
+@Composable
+fun appsText(count: Int): String = pluralStringResource(R.plurals.ui_apps, count, count)
+
+/** What a state of the phone holds, in apps or else folders, and how much room it takes. */
+@Composable
+fun contentsOf(run: BackupRun): String {
+    val what = if (run.packages.isNotEmpty() || run.folders.isEmpty()) appsText(run.packages.size) else pluralStringResource(R.plurals.ui_folders, run.folders.size, run.folders.size)
+    return "$what · ${sizeOf(run.bytes)}"
+}
+
+/** How often a plan runs, such as every day at two. */
+@Composable
+fun timingText(t: Timing): String {
+    val locale = appLocale()
+    return when (t.rhythm) {
+        Rhythm.Daily -> stringResource(R.string.ui_day_time, stringResource(R.string.ui_rep_daily), clockText(t.minutes))
+        Rhythm.Weekdays -> stringResource(R.string.ui_day_time, t.days.sorted().joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale).trimEnd('.') }, clockText(t.minutes))
+        Rhythm.Every -> pluralStringResource(
+            when (t.span) {
+                Span.Hours -> R.plurals.ui_every_hours
+                Span.Days -> R.plurals.ui_every_days
+                Span.Weeks -> R.plurals.ui_every_weeks
+            },
+            t.count,
+            t.count,
+        )
+    }
+}
+
+/** When a plan runs next, or how often where it counts from its last run. */
+@Composable
+fun nextText(t: Timing): String {
+    val now = LocalDateTime.now()
+    val next = t.next(now) ?: return timingText(t)
+    val day = when (next.toLocalDate()) {
+        now.toLocalDate() -> stringResource(R.string.ui_today)
+        now.toLocalDate().plusDays(1) -> stringResource(R.string.ui_tomorrow)
+        else -> next.dayOfWeek.getDisplayName(TextStyle.FULL, appLocale())
+    }
+    return stringResource(R.string.ui_day_time, day, next.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(appLocale())))
+}
+
+@Composable
+fun conditionsText(wifi: Boolean, charging: Boolean): String = stringResource(
+    when {
+        wifi && charging -> R.string.ui_cond_wifi_charge
+        wifi -> R.string.ui_cond_wifi
+        charging -> R.string.ui_cond_charge
+        else -> R.string.ui_cond_any
+    },
+)
+
+@Composable
+fun phraseError(e: PhraseError): String = when (e) {
+    is PhraseError.WordCount -> stringResource(R.string.ui_pair_err_count, e.count)
+    is PhraseError.UnknownWord -> stringResource(R.string.ui_pair_err_word, e.word, e.position)
+    PhraseError.Checksum -> stringResource(R.string.ui_pair_err_sum)
+}

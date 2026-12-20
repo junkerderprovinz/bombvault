@@ -9,17 +9,19 @@ import kotlinx.coroutines.flow.StateFlow
 
 enum class ShizukuLevel { None, Off, On }
 
+/** What is known about root: [Unasked] until the root manager was asked once, and [Off] when it said yes and the person turned it off. */
+enum class RootLevel { Unasked, Asking, On, Off, Denied, Absent }
+
 data class Access(
     val supported: Boolean = true,
     val engine: EngineState = EngineState.Off,
     val files: Boolean = false,
     val battery: Boolean = false,
-    val rootOn: Boolean = false,
-    val rootDenied: Boolean = false,
+    val root: RootLevel = RootLevel.Unasked,
     val shizuku: ShizukuLevel = ShizukuLevel.None,
     val detail: String = "",
 ) {
-    val anyAccess: Boolean get() = files || rootOn || shizuku == ShizukuLevel.On
+    val anyAccess: Boolean get() = files || root == RootLevel.On || shizuku == ShizukuLevel.On
 }
 
 data class Joining(val names: List<String>, val connected: Boolean)
@@ -35,6 +37,9 @@ sealed interface SettingsRestore {
 
 data class Group(val paired: Boolean = false, val connected: Boolean = false, val joining: Joining? = null)
 
+/** A permission an app asks for, under the name the system gives it. */
+data class Permission(val name: String, val granted: Boolean)
+
 /** What the activity knows and the screens show: the phone's access, the paired servers and the lock. */
 data class HostState(
     val access: Access = Access(),
@@ -43,8 +48,9 @@ data class HostState(
     val lockOn: Boolean = false,
     val lockAvailable: Boolean = false,
     val oled: Boolean = false,
+    val quiet: Boolean = false,
     val version: String = "",
-    val deviceName: String = "",
+    val versionCode: Long = 0,
     val restore: SettingsRestore = SettingsRestore.None,
 )
 
@@ -61,6 +67,7 @@ interface Host {
     fun openBattery()
     fun setLock(on: Boolean)
     fun useOled(on: Boolean)
+    fun useQuiet(on: Boolean)
 
     /** Looks at a pairing phrase, and says why it is no phrase when it is not. */
     fun lookAt(phrase: String): PhraseError?
@@ -73,13 +80,16 @@ interface Host {
     fun paste(): String
     fun copy(text: String)
 
-    /** Writes the settings file to Downloads. An empty [password] leaves the pairing secrets out. */
-    fun exportSettings(password: String)
+    /** Writes the settings file to Downloads. Only a file with a [password] can carry the pairing secrets, and does so [withCredentials]. */
+    fun exportSettings(password: String?, withCredentials: Boolean)
     fun pickSettings()
     fun restorePassword(password: String)
     fun restoreWords(words: String)
     fun restoreCancel()
     fun volumes(): List<PhoneVolume>
+
+    /** What [packageName] may do of what it asks for, or nothing for an app that is not installed. */
+    fun permissions(packageName: String): List<Permission>
 
     /** The server's own interface, in the remote window. */
     fun openWindow(server: Server)

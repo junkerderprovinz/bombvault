@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <!-- The pairing code is scanned in the launcher, which asks for the camera
          when the scanner opens. Typing the words works on a phone without one. -->

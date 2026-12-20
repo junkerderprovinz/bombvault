@@ -1,0 +1,113 @@
+package bombvault.halleluja.design.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import bombvault.halleluja.design.R
+import bombvault.halleluja.design.Server
+import bombvault.halleluja.design.model.PhraseFields
+import io.github.junkerderprovinz.glimstone.GlimBusyRing
+import io.github.junkerderprovinz.glimstone.GlimBusyRingSize
+import io.github.junkerderprovinz.glimstone.GlimCard
+import io.github.junkerderprovinz.glimstone.GlimEmptyState
+import io.github.junkerderprovinz.glimstone.GlimGlyphs
+import io.github.junkerderprovinz.glimstone.GlimMetrics
+import io.github.junkerderprovinz.glimstone.GlimPictures
+import io.github.junkerderprovinz.glimstone.GlimText
+import io.github.junkerderprovinz.glimstone.GlimTextStep
+import io.github.junkerderprovinz.glimstone.GlimTheme
+
+@Composable
+fun ServersPage(c: AppController, servers: List<Server>) = SubPage(c, stringResource(R.string.ui_set_server)) {
+    if (servers.isEmpty()) {
+        GlimEmptyState(stringResource(R.string.ui_bv_none), art = GlimPictures.emptyConnections, hint = stringResource(R.string.ui_server_none_sub)) {
+            Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, main = true, key = true)
+        }
+        return@SubPage
+    }
+    Card {
+        servers.forEach { server ->
+            TipRow(server.name, null, GlimGlyphs.server, end = {
+                ReachBadge(c.serverUi(server))
+                AskBtn(stringResource(R.string.ui_unpair), GlimGlyphs.unlink, stringResource(R.string.ui_unpair_ask), { c.unpair(server) })
+            })
+        }
+    }
+    Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, Modifier.fillMaxWidth(), main = true, key = true)
+}
+
+/** Whether a server answered, or nothing while it is still being asked. */
+@Composable
+fun ReachBadge(ui: ServerUi) {
+    when (ui) {
+        is ServerUi.Ready -> OkBadge(stringResource(R.string.ui_server_online))
+        ServerUi.Unreachable -> FailBadge(stringResource(R.string.ui_unreachable))
+        ServerUi.Asking -> Unit
+    }
+}
+
+@Composable
+fun PairPage(c: AppController) = SubPage(c, stringResource(R.string.ui_pair_server)) {
+    LaunchedEffect(Unit) { c.pairReset() }
+    var fields by remember { mutableStateOf(PhraseFields()) }
+    when (val ui = c.pair) {
+        is PairUi.Done -> GlimEmptyState(stringResource(R.string.ui_pair_ok, ui.name), art = GlimPictures.statusOk, hint = stringResource(R.string.ui_pair_ok_sub)) {
+            Btn(stringResource(R.string.ui_done), GlimGlyphs.check, { c.back() }, Modifier.fillMaxWidth(), main = true, key = true)
+        }
+        PairUi.Busy -> WaitCard(stringResource(R.string.ui_pair_busy))
+        PairUi.Failed -> GlimEmptyState(stringResource(R.string.ui_pair_fail), art = GlimPictures.statusFail, hint = stringResource(R.string.ui_pair_fail_sub)) {
+            Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, c::pairReset, Modifier.fillMaxWidth(), main = true, key = true)
+        }
+        is PairUi.Form -> Card {
+            Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
+                PhraseGrid(
+                    stringResource(R.string.ui_pair_phrase), fields,
+                    {
+                        fields = it
+                        c.pairReset()
+                    },
+                    stringResource(R.string.ui_pair_intro),
+                    fields.tooMany?.let { stringResource(R.string.ui_pair_err_count, it) } ?: ui.refused?.let { phraseError(it) },
+                )
+                PasteWords(c, fields) { fields = it }
+                Btn(stringResource(R.string.ui_pair_go), GlimGlyphs.link, if (fields.complete) ({ c.pairGo(fields.phrase) }) else null, Modifier.fillMaxWidth(), main = true, key = true)
+            }
+        }
+    }
+}
+
+/** Fills the fields of a phrase from the clipboard. */
+@Composable
+fun PasteWords(c: AppController, fields: PhraseFields, onPaste: (PhraseFields) -> Unit) = Btn(
+    stringResource(R.string.ui_pair_paste), GlimGlyphs.paste,
+    {
+        val text = c.host.paste()
+        if (text.isNotBlank()) onPaste(fields.put(0, text))
+    },
+    Modifier.fillMaxWidth(), key = true,
+)
+
+/** Stands in for a form while a server or a storage answers. */
+@Composable
+fun WaitCard(title: String, onCancel: (() -> Unit)? = null) = GlimCard {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = GlimMetrics.space8),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(GlimMetrics.space6),
+    ) {
+        GlimBusyRing(size = GlimBusyRingSize.Large)
+        GlimText(title)
+        GlimText(stringResource(R.string.ui_conn_waiting_sub), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+        if (onCancel != null) Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, onCancel)
+    }
+}

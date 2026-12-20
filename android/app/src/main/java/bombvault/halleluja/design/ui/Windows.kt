@@ -1,0 +1,237 @@
+package bombvault.halleluja.design.ui
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import bombvault.halleluja.design.R
+import io.github.junkerderprovinz.glimstone.GlimGlyph
+import io.github.junkerderprovinz.glimstone.GlimGlyphData
+import io.github.junkerderprovinz.glimstone.GlimGlyphs
+import io.github.junkerderprovinz.glimstone.GlimMetrics
+import io.github.junkerderprovinz.glimstone.GlimText
+import io.github.junkerderprovinz.glimstone.GlimTextStep
+import io.github.junkerderprovinz.glimstone.GlimTheme
+import io.github.junkerderprovinz.glimstone.glimOutline
+import io.github.junkerderprovinz.glimstone.glimSurface
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+private const val FLING = 1200f
+
+/**
+ * A window that comes up from below, with a grip and a plain title. It is swiped down to close, from
+ * its head at any time and from its body while that stands at the top. [actions] get a function that
+ * closes the window with the same slide. With a [list] the [content] stands still over it.
+ */
+@Composable
+fun BottomSheet(
+    title: String,
+    onClose: () -> Unit,
+    tip: String? = null,
+    sub: String? = null,
+    actions: (@Composable (close: () -> Unit) -> Unit)? = null,
+    list: (LazyListScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val motion = GlimTheme.motion
+    val scope = rememberCoroutineScope()
+    var height by remember { mutableIntStateOf(0) }
+    val down = remember { Animatable(1f) }
+    LaunchedEffect(Unit) { down.animateTo(0f, tween(motion.modalDur, easing = motion.ease)) }
+    val leave: () -> Unit = {
+        scope.launch {
+            down.animateTo(1f, tween(motion.modalDur, easing = motion.ease))
+            onClose()
+        }
+    }
+    val drag: (Float) -> Unit = { by -> if (height > 0) scope.launch { down.snapTo((down.value + by / height).coerceIn(0f, 1f)) } }
+    val drop: (Float) -> Unit = { speed ->
+        if (down.value > 0.25f || speed > FLING) leave() else scope.launch { down.animateTo(0f, tween(motion.controlDur, easing = motion.ease)) }
+    }
+    Dialog(leave, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect { window?.setDimAmount(0f) }
+        val c = GlimTheme.colors
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            Box(
+                Modifier.fillMaxSize().alpha(1f - down.value).background(c.glimScrim)
+                    .clickable(remember { MutableInteractionSource() }, indication = null, onClick = leave),
+            )
+            val corner = glimOutline(c.shape.card)
+            Column(
+                Modifier
+                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                    .padding(GlimMetrics.space4)
+                    .fillMaxWidth()
+                    .heightIn(max = LocalWindowInfo.current.containerDpSize.height * 0.85f)
+                    .onSizeChanged { height = it.height }
+                    .offset { IntOffset(0, (down.value * height * 1.1f).roundToInt()) }
+                    .glimSurface(c.surfaceOverlay, corner, GlimTheme.lighting.modal)
+                    .semantics { paneTitle = title },
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().draggable(rememberDraggableState(drag), Orientation.Vertical, onDragStopped = { drop(it) })
+                        .padding(start = GlimMetrics.space8, end = GlimMetrics.space8, top = GlimMetrics.space4, bottom = GlimMetrics.space4),
+                ) {
+                    Box(Modifier.align(Alignment.CenterHorizontally).size(36.dp, 4.dp).glimSurface(c.stoneSurface3, glimOutline(2f)))
+                    Named(title, tip, Modifier.padding(top = GlimMetrics.space4).heightIn(min = 28.dp), GlimTextStep.Title)
+                    if (sub != null) GlimText(sub, Modifier.padding(top = GlimMetrics.space2), GlimTextStep.Subline, color = c.stoneTextSub)
+                }
+                val pull = Modifier.nestedScroll(remember { PullDown(drag, drop) { down.value > 0f } })
+                val sides = Modifier.padding(horizontal = GlimMetrics.space8, vertical = GlimMetrics.space3)
+                Column(
+                    if (list == null) Modifier.weight(1f, fill = false).then(pull).verticalScroll(rememberScrollState()).then(sides) else sides,
+                    verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4),
+                    content = content,
+                )
+                if (list != null) {
+                    LazyColumn(
+                        Modifier.weight(1f, fill = false).then(pull).fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = GlimMetrics.space8, vertical = GlimMetrics.space3),
+                        verticalArrangement = Arrangement.spacedBy(GlimMetrics.space2),
+                        content = list,
+                    )
+                }
+                if (actions != null) EqualButtons { actions(leave) }
+            }
+        }
+    }
+}
+
+// The buttons of a window stand at its end, each as wide as the widest of them.
+@Composable
+private fun EqualButtons(buttons: @Composable () -> Unit) = Layout(buttons, Modifier.fillMaxWidth().padding(GlimMetrics.space8)) { items, constraints ->
+    val gap = GlimMetrics.space4.roundToPx()
+    val room = (constraints.maxWidth - gap * (items.size - 1)) / items.size
+    val width = items.maxOf { it.maxIntrinsicWidth(Constraints.Infinity) }.coerceAtMost(room)
+    val placed = items.map { it.measure(Constraints.fixedWidth(width)) }
+    layout(constraints.maxWidth, placed.maxOf { it.height }) {
+        placed.forEachIndexed { i, b -> b.placeRelative(constraints.maxWidth - (items.size - i) * width - (items.size - 1 - i) * gap, 0) }
+    }
+}
+
+// What the body cannot scroll any further moves the window instead.
+private class PullDown(private val drag: (Float) -> Unit, private val drop: (Float) -> Unit, private val moved: () -> Boolean) : NestedScrollConnection {
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (!moved() || source != NestedScrollSource.UserInput) return Offset.Zero
+        drag(available.y)
+        return available
+    }
+
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        if (available.y <= 0f || source != NestedScrollSource.UserInput) return Offset.Zero
+        drag(available.y)
+        return available
+    }
+
+    override suspend fun onPreFling(available: Velocity): Velocity {
+        if (!moved()) return Velocity.Zero
+        drop(available.y)
+        return available
+    }
+}
+
+/** One entry of a [Fab]. */
+class FabEntry(val label: String, val glyph: GlimGlyphData, val main: Boolean = false, val onClick: () -> Unit)
+
+/** The floating button at the lower end of a page, which opens its [entries] above itself. */
+@Composable
+fun BoxScope.Fab(label: String, glyph: GlimGlyphData, entries: List<FabEntry>) {
+    var open by remember { mutableStateOf(false) }
+    val c = GlimTheme.colors
+    val motion = GlimTheme.motion
+    AnimatedVisibility(open, Modifier.matchParentSize(), enter = fadeIn(tween(motion.contentDur)), exit = fadeOut(tween(motion.contentDur))) {
+        Box(Modifier.fillMaxSize().background(c.glimScrim).clickable(remember { MutableInteractionSource() }, indication = null) { open = false })
+    }
+    Column(
+        Modifier.align(Alignment.BottomEnd).padding(GlimMetrics.space8),
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(GlimMetrics.space6),
+    ) {
+        AnimatedVisibility(
+            open,
+            enter = fadeIn(tween(motion.contentDur)) + slideInVertically(tween(motion.contentDur, easing = motion.ease)) { it / 6 },
+            exit = fadeOut(tween(motion.contentDur)) + slideOutVertically(tween(motion.contentDur, easing = motion.ease)) { it / 6 },
+        ) {
+            Column(Modifier.width(IntrinsicSize.Max), verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+                entries.forEach { e ->
+                    Btn(e.label, e.glyph, { open = false; e.onClick() }, Modifier.fillMaxWidth(), main = e.main, key = true)
+                }
+            }
+        }
+        val name = if (open) stringResource(R.string.ui_close) else label
+        Box(
+            Modifier
+                .size(56.dp)
+                .glimSurface(c.accent, glimOutline(c.shape.card), GlimTheme.lighting.float, GlimTheme.lighting.sheen)
+                .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button) { open = !open }
+                .semantics { contentDescription = name },
+            contentAlignment = Alignment.Center,
+        ) { GlimGlyph(if (open) GlimGlyphs.close else glyph, size = 26.dp, color = c.accentContrast) }
+    }
+}

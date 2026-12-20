@@ -1,0 +1,243 @@
+package bombvault.halleluja.design.ui
+
+import android.content.pm.PackageManager
+import android.util.LruCache
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
+import bombvault.halleluja.design.R
+import bombvault.halleluja.design.engine.AppEntry
+import bombvault.halleluja.design.model.Scope
+import io.github.junkerderprovinz.glimstone.GlimAppTile
+import io.github.junkerderprovinz.glimstone.GlimBadge
+import io.github.junkerderprovinz.glimstone.GlimGlyphs
+import io.github.junkerderprovinz.glimstone.GlimMetrics
+import io.github.junkerderprovinz.glimstone.GlimText
+import io.github.junkerderprovinz.glimstone.GlimTextField
+import io.github.junkerderprovinz.glimstone.GlimTextStep
+import io.github.junkerderprovinz.glimstone.GlimTheme
+import io.github.junkerderprovinz.glimstone.GlimType
+import io.github.junkerderprovinz.glimstone.glimOutline
+import io.github.junkerderprovinz.glimstone.glimSurface
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+private const val ICON_PX = 144
+private val icons = LruCache<String, ImageBitmap>(200)
+
+private val LETTER_GROUNDS = listOf("#9CC2EB", "#2FDB94", "#FAA963", "#AC83E8", "#C98B00", "#00AFA7", "#F779BA", "#EE656E")
+private const val LETTER_INK = "#161616"
+
+/** The icon of [packageName], or the first letter of its [label] on a colour of its own while the phone has none. */
+@Composable
+fun AppIcon(packageName: String, label: String) {
+    val packages = LocalContext.current.packageManager
+    val icon by produceState(icons[packageName], packageName) {
+        if (value == null) {
+            value = withContext(Dispatchers.IO) {
+                try {
+                    packages.getApplicationIcon(packageName).toBitmap(ICON_PX, ICON_PX).asImageBitmap().also { icons.put(packageName, it) }
+                } catch (_: PackageManager.NameNotFoundException) {
+                    null
+                }
+            }
+        }
+    }
+    val shown = icon
+    if (shown != null) {
+        GlimAppTile(BitmapPainter(shown), size = 40.dp)
+    } else {
+        Box(
+            Modifier.size(40.dp).glimSurface(colourOf(LETTER_GROUNDS[packageName.hashCode().mod(LETTER_GROUNDS.size)]), glimOutline(GlimTheme.colors.shape.control)),
+            contentAlignment = Alignment.Center,
+        ) { GlimText(label.take(1).uppercase(), step = GlimTextStep.Title, weight = GlimType.strong, color = colourOf(LETTER_INK)) }
+    }
+}
+
+@Composable
+fun backupSub(app: AppEntry, out: Boolean): String = when {
+    out -> stringResource(R.string.ui_app_out)
+    app.lastBackup == 0L -> stringResource(R.string.ui_app_sub_never, app.versionName)
+    else -> stringResource(R.string.ui_app_sub_backup, app.versionName, timeAgo(app.lastBackup))
+}
+
+@Composable
+fun backupsText(count: Int): String = pluralStringResource(R.plurals.ui_backups, count, count)
+
+/** The window that is open over the page, if one is. */
+@Composable
+fun Windows(c: AppController, route: String) {
+    val close = { c.window = null }
+    val window = c.window
+    key(window) {
+        when (window) {
+            Window.AllApps -> AllAppsSheet(c, route, close)
+            is Window.OneApp -> AppSheet(c, route, window, close)
+            Window.PickApps -> PickAppsSheet(c, close)
+            is Window.Quick -> QuickSheet(c, window.lot, close)
+            Window.NewPlan -> PlanSheet(c, close)
+            is Window.PickFolder -> FolderSheet(c, window.use, close)
+            null -> {
+                val restore by c.restore.state.collectAsState()
+                restore.sheet?.let { RestoreSheet(c, it) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AllAppsSheet(c: AppController, route: String, close: () -> Unit) {
+    val backup by c.backup.state.collectAsState()
+    val restore by c.restore.state.collectAsState()
+    val saving = route == AppController.BACKUP
+    val run = restore.run
+    val apps = if (saving) backup.apps.map { it.packageName to it.label } else run?.packages.orEmpty().map { it to (restore.labels[it]?.label ?: it) }.sortedBy { it.second.lowercase() }
+    val search = rememberTextFieldState()
+    val found = apps.filter { it.second.contains(search.text.trim(), ignoreCase = true) }
+    BottomSheet(
+        stringResource(if (saving) R.string.ui_apps_of_backup else R.string.ui_apps_of_stand), close,
+        sub = if (saving) null else run?.let { whenText(it.at) },
+        actions = { leave -> Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave) },
+        list = {
+            if (found.isEmpty()) item { GlimText(stringResource(R.string.ui_app_search_none), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub) }
+            items(found, key = { it.first }) { (id, label) ->
+                val app = backup.apps.firstOrNull { it.packageName == id }
+                val out = saving && id in backup.excluded
+                ListRow(
+                    label,
+                    lead = { AppIcon(id, label) },
+                    sub = if (saving && app != null) backupSub(app, out) else backupsText(restore.backupsOf(id).size),
+                    dim = out,
+                    onClick = { c.window = Window.OneApp(id, fromList = true) },
+                )
+            }
+        },
+    ) {
+        val name = stringResource(R.string.ui_app_search)
+        GlimTextField(search, name, Modifier.fillMaxWidth(), name)
+    }
+}
+
+@Composable
+private fun AppSheet(c: AppController, route: String, window: Window.OneApp, close: () -> Unit) {
+    val backup by c.backup.state.collectAsState()
+    val restore by c.restore.state.collectAsState()
+    val id = window.packageName
+    val saving = route == AppController.BACKUP
+    val app = backup.apps.firstOrNull { it.packageName == id } ?: restore.labels[id]
+    val label = app?.label ?: id
+    val stands = restore.backupsOf(id)
+    var at by remember { mutableIntStateOf(restore.chosen) }
+    val stand = stands.lastOrNull { it <= at } ?: stands.firstOrNull()
+    val bytes = if (saving) app?.bytes ?: 0 else stand?.let { restore.runs[it].bytesOf(id) } ?: 0
+    BottomSheet(
+        label, close,
+        actions = { leave ->
+            if (window.fromList) Btn(stringResource(R.string.ui_app_to_list), GlimGlyphs.back, { c.window = Window.AllApps }) else Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave)
+            if (!saving && stand != null) {
+                Btn(
+                    stringResource(R.string.ui_restore_btn), GlimGlyphs.restore,
+                    {
+                        c.restore.choose(stand)
+                        c.restore.open(Scope.Picked, setOf(id))
+                        c.window = null
+                    },
+                    main = true,
+                )
+            }
+        },
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6), verticalAlignment = Alignment.CenterVertically) {
+            AppIcon(id, label)
+            val size = sizeOf(bytes)
+            GlimText(if (saving && app != null) stringResource(R.string.ui_app_version, app.versionName) + " · " + size else size, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+        }
+        when {
+            stands.isEmpty() -> ListRow(stringResource(R.string.ui_app_no_backup), glyph = GlimGlyphs.log)
+            saving -> ListRow(backupsText(stands.size), glyph = GlimGlyphs.log, sub = stringResource(R.string.ui_app_newest, whenText(restore.runs[stands.first()].at)))
+            else -> {
+                val name = stringResource(R.string.ui_app_pick_backup, stands.size)
+                FormRow(name, wide = true) {
+                    Dropdown(name, stands.map { Choice(it, whenText(restore.runs[it].at)) }, stand!!, { at = it }, Modifier.fillMaxWidth())
+                }
+            }
+        }
+        GroupHead(stringResource(R.string.ui_app_perms), if (saving) null else stringResource(R.string.ui_app_perms_tip))
+        val permissions = remember(id) { c.host.permissions(id) }
+        if (permissions.isEmpty()) GlimText(stringResource(R.string.ui_app_perms_none), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+        permissions.forEach { p ->
+            FormRow(p.name) { if (p.granted) OkBadge(stringResource(R.string.ui_allowed)) else GlimBadge(stringResource(R.string.ui_perm_no)) }
+        }
+    }
+}
+
+@Composable
+private fun PickAppsSheet(c: AppController, close: () -> Unit) {
+    val ui by c.backup.state.collectAsState()
+    var picked by remember { mutableStateOf(ui.picked.map { it.packageName }.toSet()) }
+    BottomSheet(
+        stringResource(R.string.ui_apps_pick), close, stringResource(R.string.ui_apps_pick_tip),
+        actions = { leave ->
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_done), GlimGlyphs.check, { c.exclude(ui.apps.map { it.packageName }.toSet() - picked); leave() }, main = true)
+        },
+        list = {
+            items(ui.apps, key = { it.packageName }) { app ->
+                val id = app.packageName
+                TipRow(
+                    app.label, null,
+                    lead = { AppIcon(id, app.label) },
+                    sub = stringResource(R.string.ui_app_version, app.versionName),
+                    picked = id in picked,
+                    onClick = { picked = if (id in picked) picked - id else picked + id },
+                )
+            }
+        },
+    ) {}
+}
+
+@Composable
+private fun QuickSheet(c: AppController, lot: Lot, close: () -> Unit) {
+    val ui by c.backup.state.collectAsState()
+    val apps = if (lot == Lot.Missing) ui.missing else ui.updated
+    val title = stringResource(if (lot == Lot.Missing) R.string.ui_quick_missing else R.string.ui_quick_updated)
+    if (apps.isEmpty()) {
+        BottomSheet(title, close, sub = stringResource(R.string.ui_quick_none), actions = { leave -> Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave) }) {}
+        return
+    }
+    BottomSheet(
+        title, close, stringResource(if (lot == Lot.Missing) R.string.ui_quick_missing_tip else R.string.ui_quick_updated_tip), appsText(apps.size),
+        actions = { leave ->
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_start), GlimGlyphs.play, { c.backup(apps.map { it.packageName }) }, main = true)
+        },
+        list = {
+            items(apps, key = { it.packageName }) { app ->
+                ListRow(app.label, lead = { AppIcon(app.packageName, app.label) }, sub = stringResource(R.string.ui_app_version, app.versionName))
+            }
+        },
+    ) {}
+}

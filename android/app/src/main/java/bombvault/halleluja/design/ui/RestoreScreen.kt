@@ -1,232 +1,133 @@
 package bombvault.halleluja.design.ui
 
-import androidx.compose.runtime.getValue
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.EngineState
 import bombvault.halleluja.design.R
-import bombvault.halleluja.design.model.BackupRun
 import bombvault.halleluja.design.model.Part
+import bombvault.halleluja.design.model.RestoreUi
+import bombvault.halleluja.design.model.Scope
 import bombvault.halleluja.design.model.Sheet
-import bombvault.halleluja.design.model.sizeText
 import io.github.junkerderprovinz.glimstone.GlimArt
+import io.github.junkerderprovinz.glimstone.GlimCard
+import io.github.junkerderprovinz.glimstone.GlimEmptyState
+import io.github.junkerderprovinz.glimstone.GlimGlyphs
+import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimNotice
 import io.github.junkerderprovinz.glimstone.GlimNoticeTone
-import io.github.junkerderprovinz.glimstone.GlimSkeletonRow
-import io.github.junkerderprovinz.glimstone.GlimProgressBar
-import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimPictures
-import io.github.junkerderprovinz.glimstone.GlimSheet
-import io.github.junkerderprovinz.glimstone.GlimSheetAction
-import io.github.junkerderprovinz.glimstone.GlimSwitchRow
-import bombvault.halleluja.design.model.FilesModel
+import io.github.junkerderprovinz.glimstone.GlimProgressBar
+import io.github.junkerderprovinz.glimstone.GlimSkeletonRow
+import io.github.junkerderprovinz.glimstone.GlimSwitch
+import io.github.junkerderprovinz.glimstone.GlimText
+import io.github.junkerderprovinz.glimstone.GlimTextStep
+import io.github.junkerderprovinz.glimstone.GlimTheme
 import kotlinx.coroutines.launch
 
-@Composable
-private fun whenText(seconds: Long): String {
-    val flags = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_ALL
-    return DateUtils.formatDateTime(LocalContext.current, seconds * 1000, flags)
-}
+private const val FIRST_APPS = 4
 
 @Composable
-fun RestoreScreen(c: AppController) {
+fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource(R.string.ui_tab_restore), FAB_ROOM) {
     val ui by c.restore.state.collectAsState()
-    val host by c.host.state.collectAsState()
-    val engine = host.access.engine
-    LaunchedEffect(engine) { if (engine == EngineState.Running) c.restore.refresh() }
-    val locale = LocalConfiguration.current.locales[0]
-    val hint = stringResource(R.string.ui_tap_hold_hint)
-    Box {
-        Scrolling(bottom = if (ui.selected.isEmpty()) 16.dp else 168.dp) {
-            when {
-                !ui.loaded || engine != EngineState.Running -> repeat(2) {
-                    NotchCard(null) { repeat(3) { GlimSkeletonRow(index = it) } }
-                }
-                ui.problem != null -> {
-                    GlimNotice(
-                        stringResource(R.string.ui_restore_fail) + " " + stringResource(R.string.ui_restore_fail_sub), tone = GlimNoticeTone.Fail,
-                        action = {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            QuietButton(stringResource(R.string.ui_try_again), { c.scope.launchRefresh(c) })
-                            QuietButton(stringResource(R.string.ui_check_storage), { c.go("einstellungen/speicherort") }, accentText = true)
-                            }
-                        },
-                    )
-                    Empty(GlimPictures.emptyDrives, stringResource(R.string.ui_restore_nolink), stringResource(R.string.ui_restore_nolink_sub))
-                }
-                ui.runs.isEmpty() -> NotchCard(null) {
-                    Empty(
-                        GlimPictures.emptyBackups, stringResource(R.string.ui_restore_empty), stringResource(R.string.ui_restore_empty_sub),
-                        stringResource(R.string.ui_restore_to_backup),
-                    ) { c.go(AppController.BACKUP) }
-                }
-                else -> {
-                    NotchCard(stringResource(R.string.ui_card_version)) {
-                        ui.runs.take(MAX_RUNS).forEachIndexed { i, run ->
-                            PickRow(
-                                i == ui.chosen, whenText(run.at), { c.restore.choose(i) },
-                                Modifier.padding(bottom = 6.dp),
-                                sub = stringResource(R.string.ui_version_sub, run.packages.size, sizeText(run.bytes, locale)),
-                                trailing = { if (run.protected) Badge(stringResource(R.string.ui_protected), Mood.Ok, GlimGlyphs.shieldOn) },
-                            )
-                        }
-                        BigButton(stringResource(R.string.ui_restore_btn), { c.restore.open(true) }, Modifier.padding(top = 6.dp))
-                        Text(stringResource(R.string.ui_restore_hint), Modifier.padding(top = 10.dp, start = 8.dp, end = 8.dp), style = Txt.sub)
-                    }
-                    ui.run?.let { run ->
-                        NotchCard(stringResource(R.string.ui_card_apps_version)) {
-                            run.packages.mapNotNull { ui.labels[it] }.forEach { app ->
-                                ListRow(
-                                    app.label,
-                                    sub = stringResource(R.string.ui_app_version, app.versionName),
-                                    leading = { AppTile(app) },
-                                    selected = app.packageName in ui.selected,
-                                    onClick = { if (ui.selected.isEmpty()) c.toasts.show(hint) else c.restore.toggle(app.packageName) },
-                                    onLongClick = { c.restore.toggle(app.packageName) },
-                                )
-                            }
-                        }
-                        RestoreGroups(c, run.packages)
-                    }
-                }
-            }
-        }
-        val count = ui.run?.packages?.size ?: 0
-        if (ui.selected.isNotEmpty()) {
-            SelectionBar(
-                ui.selected.size, ui.selected.size == count, c.restore::clearSelection,
-                { c.restore.selectAll(ui.selected.size != count) }, Modifier.align(Alignment.BottomCenter),
-            ) { QuietButton(stringResource(R.string.ui_restore_btn), { c.restore.open(false) }, primary = true) }
+    if (noBackups(c, host, ui)) return@TabPage
+    val run = ui.run ?: return@TabPage
+    Card(stringResource(R.string.ui_card_stand), stringResource(R.string.ui_restore_tip)) {
+        ListRow(whenText(run.at), sub = contentsOf(run)) {
+            if (run.protected) OkBadge(stringResource(R.string.ui_protected))
+            Btn(stringResource(R.string.ui_change), GlimGlyphs.pencil, { c.go(AppController.HISTORY) })
         }
     }
-    RestoreSheet(c, ui.sheet, ui.run, ui.selected.size, ui.root)
+    if (run.packages.isNotEmpty()) {
+        Card(stringResource(R.string.ui_restore_apps)) {
+            shownApps(ui).forEach { id ->
+                val label = ui.labels[id]?.label ?: id
+                MarkRow(c, id, label, backupsText(ui.backupsOf(id).size) + " · " + sizeOf(run.bytesOf(id)), lead = { AppIcon(id, label) }) { c.window = Window.OneApp(id, fromList = false) }
+            }
+            if (run.packages.size > FIRST_APPS) AllAppsButton(c, run.packages.size)
+        }
+    }
+    val hint = { c.say(R.string.ui_tap_hold_hint) }
+    if (run.folders.isNotEmpty()) {
+        Card(stringResource(R.string.ui_restore_folders)) {
+            run.folders.forEach { f -> MarkRow(c, f.setId, f.name, sizeOf(f.bytes), opens = false, lead = { Tile(GlimGlyphs.folder) }, onOpen = hint) }
+        }
+    }
+    if (ui.wifi.lastBackup > 0) {
+        Card(stringResource(R.string.ui_group_phone)) {
+            MarkRow(c, RestoreUi.WIFI, stringResource(R.string.ui_wifi_name), timeAgo(ui.wifi.lastBackup), opens = false, lead = { Tile(GlimGlyphs.network) }, onOpen = hint)
+        }
+    }
 }
 
+private fun shownApps(ui: RestoreUi): List<String> = ui.run?.packages.orEmpty().sortedBy { (ui.labels[it]?.label ?: it).lowercase() }.take(FIRST_APPS)
+
+/** Shows why there is no backup to choose from, and returns whether it did. */
 @Composable
-private fun RestoreGroups(c: AppController, packages: List<String>) {
-    val restore = stringResource(R.string.ui_restore_btn)
-    val folders by c.backup.state.collectAsState()
-    LaunchedEffect(Unit) { c.backup.scanFiles() }
-    NotchCard(stringResource(R.string.ui_group_media)) {
-        ListRow(
-            stringResource(R.string.ui_photos), glyph = GlimGlyphs.fileImage,
-            trailing = { QuietButton(restore, { c.restoreSets(listOf(FilesModel.PHOTOS)) }) },
-        )
-        ListRow(
-            stringResource(R.string.ui_videos), glyph = GlimGlyphs.fileVideo,
-            trailing = { QuietButton(restore, { c.restoreSets(listOf(FilesModel.VIDEOS)) }) },
-        )
-    }
-    NotchCard(stringResource(R.string.ui_group_files)) {
-        if (folders.folders.isEmpty()) Text(stringResource(R.string.ui_files_none), Modifier.padding(8.dp), style = Txt.sub)
-        folders.folders.forEach { f ->
-            ListRow(
-                f.name, glyph = GlimGlyphs.folder,
-                trailing = { QuietButton(restore, { c.restoreSets(listOf(FilesModel.FOLDER_PREFIX + f.name)) }) },
+fun noBackups(c: AppController, host: HostState, ui: RestoreUi): Boolean {
+    when {
+        host.access.engine == EngineState.Running && ui.problem != null -> {
+            GlimNotice(
+                stringResource(R.string.ui_restore_fail) + " " + stringResource(R.string.ui_restore_fail_sub), tone = GlimNoticeTone.Fail,
+                action = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+                        Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, { c.scope.launch { c.restore.refresh() } })
+                        Btn(stringResource(R.string.ui_check_storage), GlimGlyphs.tabStorage, { c.go(AppController.STORAGE) })
+                    }
+                },
             )
+            GlimEmptyState(stringResource(R.string.ui_restore_nolink), art = GlimPictures.emptyDrives, hint = stringResource(R.string.ui_restore_nolink_sub))
         }
-    }
-    NotchCard(stringResource(R.string.ui_group_phone)) {
-        ListRow(
-            stringResource(R.string.ui_wifi_name), sub = stringResource(R.string.ui_wifi_sub), glyph = GlimGlyphs.network,
-            trailing = { QuietButton(restore, c::restoreWifi) },
-        )
-        ListRow(
-            stringResource(R.string.ui_perms_name), sub = stringResource(R.string.ui_perms_sub), glyph = GlimGlyphs.tabSecurity,
-            trailing = { QuietButton(restore, { c.restorePermissions(packages) }) },
-        )
-    }
-}
-
-private const val MAX_RUNS = 6
-
-private fun kotlinx.coroutines.CoroutineScope.launchRefresh(c: AppController) {
-    launch { c.restore.refresh() }
-}
-
-@Composable
-fun Empty(art: io.github.junkerderprovinz.glimstone.GlimArtData, title: String, hint: String, action: String? = null, onAction: () -> Unit = {}) {
-    Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        GlimArt(art, Modifier.size(180.dp))
-        Text(title, style = Txt.title)
-        Text(hint, style = Txt.sub, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-        if (action != null) QuietButton(action, onAction, Modifier.padding(top = 8.dp), primary = true)
-    }
-}
-
-@Composable
-private fun RestoreSheet(c: AppController, sheet: Sheet?, run: BackupRun?, picked: Int, root: Boolean) {
-    val shown = sheet != null
-    val what = when {
-        run == null -> ""
-        sheet?.all == true -> stringResource(R.string.ui_sheet_all, whenText(run.at))
-        else -> stringResource(R.string.ui_sheet_some, whenText(run.at))
-    }
-    val title = when (sheet?.phase) {
-        Sheet.Phase.Running -> stringResource(R.string.ui_restoring)
-        Sheet.Phase.Done -> stringResource(R.string.ui_restored)
-        Sheet.Phase.Error -> stringResource(R.string.ui_failed_title)
-        else -> stringResource(R.string.ui_sheet_title)
-    }
-    val actions = when (sheet?.phase) {
-        Sheet.Phase.Choose -> listOf(GlimSheetAction(stringResource(R.string.ui_restore_btn), { c.scope.launchRestore(c); false }, primary = true))
-        Sheet.Phase.Error -> listOf(GlimSheetAction(stringResource(R.string.ui_try_again), { c.scope.launchRestore(c); false }, primary = true))
-        else -> emptyList()
-    }
-    GlimSheet(
-        open = shown, title = title, onClose = c.restore::close, actions = actions,
-        cancelLabel = stringResource(R.string.ui_cancel), closeLabel = stringResource(R.string.ui_close), dismissLabel = stringResource(R.string.ui_close),
-    ) {
-        if (sheet == null) return@GlimSheet
-        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(what, style = Txt.sub)
-            when (sheet.phase) {
-                Sheet.Phase.Choose -> {
-                    Part.entries.forEach { part ->
-                        val needsRoot = part == Part.Protected && !root
-                        PickRow(
-                            part in sheet.parts && !needsRoot, partName(part), if (needsRoot) null else ({ c.restore.togglePart(part) }),
-                            sub = if (needsRoot) stringResource(R.string.ui_part_needs_root) else partHint(part), role = Role.Checkbox,
-                        )
-                    }
-                    Text(stringResource(R.string.ui_advanced), Modifier.padding(top = 8.dp), style = Txt.meta)
-                    GlimSwitchRow(stringResource(R.string.ui_devid), sheet.deviceIds && root, if (root) ({ c.restore.toggleDeviceIds() }) else null)
-                    Text(if (root) stringResource(R.string.ui_devid_sub) else stringResource(R.string.ui_needs_root), style = Txt.sub)
-                }
-                Sheet.Phase.Running -> {
-                    GlimProgressBar(sheet.percent / 100f, stringResource(R.string.ui_restoring))
-                    Text(stringResource(R.string.ui_percent, sheet.percent), style = Txt.sub)
-                }
-                Sheet.Phase.Done -> Empty(GlimPictures.statusOk, stringResource(R.string.ui_restored), if (sheet.deviceIds) stringResource(R.string.ui_restored_restart) else what)
-                Sheet.Phase.Error -> Empty(GlimPictures.statusFail, stringResource(R.string.ui_failed_title), stringResource(R.string.ui_restore_failed_sub))
-            }
+        host.access.engine != EngineState.Running || !ui.loaded -> repeat(2) { GlimCard { Column { repeat(3) { GlimSkeletonRow(index = it) } } } }
+        ui.runs.isEmpty() -> GlimEmptyState(stringResource(R.string.ui_restore_empty), art = GlimPictures.emptyBackups, hint = stringResource(R.string.ui_restore_empty_sub)) {
+            Btn(stringResource(R.string.ui_restore_to_backup), GlimGlyphs.shieldOn, { c.go(AppController.BACKUP) }, main = true, key = true)
         }
+        else -> return false
     }
+    return true
 }
 
-private fun kotlinx.coroutines.CoroutineScope.launchRestore(c: AppController) {
-    launch { c.restore.restore() }
+/** The rows of the page that can be marked. */
+@Composable
+fun restoreKeys(c: AppController): List<String> {
+    val ui by c.restore.state.collectAsState()
+    return shownApps(ui) + ui.run?.folders.orEmpty().map { it.setId } + if (ui.wifi.lastBackup > 0) listOf(RestoreUi.WIFI) else emptyList()
 }
 
 @Composable
-private fun partName(p: Part) = stringResource(
-    when (p) {
+fun RestoreMarked(c: AppController) =
+    Btn(stringResource(R.string.ui_restore_btn), GlimGlyphs.restore, { c.restore.open(Scope.Picked, c.marked.selected.toSet()) }, main = true)
+
+@Composable
+fun BoxScope.RestoreFab(c: AppController) {
+    val ui by c.restore.state.collectAsState()
+    val run = ui.run ?: return
+    if (ui.problem != null) return
+    Fab(
+        stringResource(R.string.ui_restore_all), GlimGlyphs.restore,
+        listOfNotNull(
+            FabEntry(stringResource(R.string.ui_restore_all_apps), GlimGlyphs.modules) { c.restore.open(Scope.Apps) }.takeIf { run.packages.isNotEmpty() },
+            FabEntry(stringResource(R.string.ui_restore_all_folders), GlimGlyphs.files) { c.restore.open(Scope.Folders) }.takeIf { run.folders.isNotEmpty() },
+            FabEntry(stringResource(R.string.ui_restore_all), GlimGlyphs.restore) { c.restore.open(Scope.All) },
+        ),
+    )
+}
+
+@Composable
+private fun partName(part: Part) = stringResource(
+    when (part) {
         Part.App -> R.string.ui_part_app
         Part.Data -> R.string.ui_part_data
         Part.Protected -> R.string.ui_part_prot
@@ -236,8 +137,8 @@ private fun partName(p: Part) = stringResource(
 )
 
 @Composable
-private fun partHint(p: Part) = stringResource(
-    when (p) {
+private fun partTip(part: Part) = stringResource(
+    when (part) {
         Part.App -> R.string.ui_part_app_sub
         Part.Data -> R.string.ui_part_data_sub
         Part.Protected -> R.string.ui_part_prot_sub
@@ -245,3 +146,100 @@ private fun partHint(p: Part) = stringResource(
         Part.Media -> R.string.ui_part_media_sub
     },
 )
+
+private fun partGlyph(part: Part) = when (part) {
+    Part.App -> GlimGlyphs.install
+    Part.Data -> GlimGlyphs.database
+    Part.Protected -> GlimGlyphs.shieldOn
+    Part.Shared -> GlimGlyphs.files
+    Part.Media -> GlimGlyphs.fileVideo
+}
+
+/** Asks what comes back and where it goes, and then shows how the restore gets on. */
+@Composable
+fun RestoreSheet(c: AppController, sheet: Sheet) {
+    val ui by c.restore.state.collectAsState()
+    val at = ui.run?.let { whenText(it.at) }.orEmpty()
+    val what = when (sheet.scope) {
+        Scope.All -> stringResource(R.string.ui_sheet_all, at)
+        Scope.Apps -> stringResource(R.string.ui_sheet_apps, at)
+        Scope.Folders -> stringResource(R.string.ui_sheet_folders, at)
+        Scope.Picked -> pluralStringResource(R.plurals.ui_sheet_picked, sheet.count, sheet.count, at)
+    }
+    val go: () -> Unit = {
+        c.marked.clear()
+        c.scope.launch { c.restore.restore() }
+    }
+    val close = c.restore::close
+    when (sheet.phase) {
+        Sheet.Phase.Choose -> BottomSheet(
+            stringResource(R.string.ui_sheet_title), close, sub = what,
+            actions = { leave ->
+                Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+                Btn(stringResource(R.string.ui_restore_btn), GlimGlyphs.restore, if (sheet.ready) go else null, main = true)
+            },
+        ) {
+            if (sheet.packages.isNotEmpty()) Parts(c, sheet, ui.root)
+            if (sheet.folders.isNotEmpty()) Target(c, sheet)
+            if (sheet.packages.isNotEmpty()) DeviceIds(c, sheet, ui.root)
+        }
+        Sheet.Phase.Running -> BottomSheet(stringResource(R.string.ui_restoring), close, sub = what) {
+            GlimProgressBar(sheet.percent.takeIf { it > 0 }?.let { it / 100f }, stringResource(R.string.ui_restoring))
+            GlimText(stringResource(R.string.ui_percent, sheet.percent), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+        }
+        Sheet.Phase.Error -> Outcome(
+            GlimPictures.statusFail, stringResource(R.string.ui_failed_title), sheet.problem ?: stringResource(R.string.ui_restore_failed_sub), close,
+            actions = { leave ->
+                Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave)
+                Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, go, main = true)
+            },
+        )
+        Sheet.Phase.Done -> Outcome(
+            GlimPictures.statusOk, stringResource(R.string.ui_restored),
+            if (sheet.packages.isNotEmpty() && sheet.deviceIds) stringResource(R.string.ui_restored_restart) else what, close,
+            actions = { leave -> Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave, main = true) },
+        )
+    }
+}
+
+@Composable
+private fun Outcome(art: io.github.junkerderprovinz.glimstone.GlimArtData, title: String, text: String, close: () -> Unit, actions: @Composable (() -> Unit) -> Unit) =
+    BottomSheet(title, close, actions = actions) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(GlimMetrics.space5)) {
+            GlimArt(art, Modifier.width(96.dp))
+            GlimText(text, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+        }
+    }
+
+@Composable
+private fun Parts(c: AppController, sheet: Sheet, root: Boolean) = Part.entries.forEach { part ->
+    val allowed = root || part == Part.App
+    val enabled = allowed && part in sheet.held
+    TipRow(
+        partName(part), partTip(part), partGlyph(part),
+        sub = if (!allowed) stringResource(R.string.ui_needs_root) else if (!enabled) stringResource(R.string.ui_part_not_held) else null,
+        picked = part in sheet.parts, enabled = enabled, onClick = { c.restore.togglePart(part) },
+    )
+}
+
+@Composable
+private fun Target(c: AppController, sheet: Sheet) {
+    GroupHead(stringResource(R.string.ui_where))
+    val target = sheet.target
+    TipRow(
+        target ?: stringResource(R.string.ui_where_origin),
+        stringResource(if (target == null) R.string.ui_where_origin_tip else R.string.ui_where_chosen_tip), GlimGlyphs.folder,
+    ) {
+        if (target != null) GlyphBtn(GlimGlyphs.undo, stringResource(R.string.ui_reset), { c.restore.target(null) })
+        Btn(stringResource(R.string.ui_change), GlimGlyphs.pencil, { c.window = Window.PickFolder(FolderUse.Restore) })
+    }
+}
+
+@Composable
+private fun DeviceIds(c: AppController, sheet: Sheet, root: Boolean) {
+    GroupHead(stringResource(R.string.ui_advanced))
+    val name = stringResource(R.string.ui_devid)
+    TipRow(name, stringResource(R.string.ui_devid_tip), GlimGlyphs.hash, sub = if (root) null else stringResource(R.string.ui_needs_root), enabled = root) {
+        Box { GlimSwitch(name, sheet.deviceIds, if (root) ({ c.restore.toggleDeviceIds() }) else null, hideLabel = true) }
+    }
+}
