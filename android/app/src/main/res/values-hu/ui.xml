@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Beállítási területek</string>
     <string name="ui_file_replaces">Ez lecseréli a jelenlegi BombVault-beállításait. A biztonsági mentési adatai és előzményei nem módosulnak.</string>
     <string name="ui_file_replace">Felülírás</string>
+    <string name="ui_signin_go">Bejelentkezés: %1$s</string>
+    <string name="ui_f_email">E-mail</string>
+    <string name="ui_signin_tip">A böngészőben, a szolgáltató saját oldalán jelentkezel be, így a BombVault soha nem látja a jelszavadat.</string>
+    <string name="ui_signin_wait">Várakozás a bejelentkezésre</string>
+    <string name="ui_signin_wait_sub">Jelentkezz be a böngészőben, aztán gyere vissza ide.</string>
+    <string name="ui_signin_off">A bejelentkezés megszakadt.</string>
+    <string name="ui_signin_as">Bejelentkezve mint %1$s</string>
+    <string name="ui_signin_none">Ezen a telefonon nincs böngésző a bejelentkezéshez.</string>
+    <string name="ui_signin_pick">Hová kerüljenek a mentések?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d app</item>

@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Obszary ustawień</string>
     <string name="ui_file_replaces">To zastąpi Twoje bieżące ustawienia BombVault. Dane kopii zapasowych i historia nie są naruszane.</string>
     <string name="ui_file_replace">Zastąp</string>
+    <string name="ui_signin_go">Zaloguj się do %1$s</string>
+    <string name="ui_f_email">E-mail</string>
+    <string name="ui_signin_tip">Logujesz się w przeglądarce na stronie samego dostawcy, więc BombVault nigdy nie widzi twojego hasła.</string>
+    <string name="ui_signin_wait">Czekam na zalogowanie</string>
+    <string name="ui_signin_wait_sub">Zaloguj się w przeglądarce, a potem wróć tutaj.</string>
+    <string name="ui_signin_off">Logowanie zostało anulowane.</string>
+    <string name="ui_signin_as">Zalogowano jako %1$s</string>
+    <string name="ui_signin_none">Na tym telefonie nie ma przeglądarki do logowania.</string>
+    <string name="ui_signin_pick">Dokąd mają trafiać kopie?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikacja</item>
         <item quantity="few">%d aplikacje</item>

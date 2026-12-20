@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Instellingsgebieden</string>
     <string name="ui_file_replaces">Dit vervangt je huidige BombVault-instellingen. Je back-upgegevens en geschiedenis blijven ongewijzigd.</string>
     <string name="ui_file_replace">Vervangen</string>
+    <string name="ui_signin_go">Aanmelden bij %1$s</string>
+    <string name="ui_f_email">E-mail</string>
+    <string name="ui_signin_tip">Je logt in de browser in op de pagina van de aanbieder zelf, dus BombVault ziet je wachtwoord nooit.</string>
+    <string name="ui_signin_wait">Wachten tot je bent ingelogd</string>
+    <string name="ui_signin_wait_sub">Log in via de browser en kom dan hier terug.</string>
+    <string name="ui_signin_off">Het inloggen is geannuleerd.</string>
+    <string name="ui_signin_as">Ingelogd als %1$s</string>
+    <string name="ui_signin_none">Op deze telefoon staat geen browser om mee in te loggen.</string>
+    <string name="ui_signin_pick">Waar moeten de back-ups naartoe?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Nustatymų sritys</string>
     <string name="ui_file_replaces">Tai pakeis tavo dabartinius BombVault nustatymus. Tavo atsarginio kopijavimo duomenims ir istorijai tai neturi įtakos.</string>
     <string name="ui_file_replace">Pakeisti</string>
+    <string name="ui_signin_go">Prisijunk prie %1$s</string>
+    <string name="ui_f_email">El. paštas</string>
+    <string name="ui_signin_tip">Prisijungi naršyklėje, paties teikėjo puslapyje, todėl BombVault niekada nemato tavo slaptažodžio.</string>
+    <string name="ui_signin_wait">Laukiama prisijungimo</string>
+    <string name="ui_signin_wait_sub">Prisijunk naršyklėje ir grįžk čia.</string>
+    <string name="ui_signin_off">Prisijungimas atšauktas.</string>
+    <string name="ui_signin_as">Prisijungta kaip %1$s</string>
+    <string name="ui_signin_none">Šiame telefone nėra naršyklės prisijungti.</string>
+    <string name="ui_signin_pick">Kur dėti atsargines kopijas?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d programa</item>
         <item quantity="few">%d programos</item>

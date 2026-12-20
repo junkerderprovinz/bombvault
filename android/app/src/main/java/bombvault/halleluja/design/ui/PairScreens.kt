@@ -106,7 +106,7 @@ fun PasteWords(c: AppController, fields: PhraseFields, onPaste: (PhraseFields) -
 
 /** Stands in for a form while a server or a storage answers. */
 @Composable
-fun WaitCard(title: String, onCancel: (() -> Unit)? = null) = GlimCard {
+fun WaitCard(title: String, hint: String = stringResource(R.string.ui_conn_waiting_sub), onCancel: (() -> Unit)? = null) = GlimCard {
     Column(
         Modifier.fillMaxWidth().padding(vertical = GlimMetrics.space8),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -114,7 +114,7 @@ fun WaitCard(title: String, onCancel: (() -> Unit)? = null) = GlimCard {
     ) {
         GlimBusyRing(size = GlimBusyRingSize.Large)
         GlimText(title)
-        GlimText(stringResource(R.string.ui_conn_waiting_sub), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+        GlimText(hint, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
         if (onCancel != null) Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, onCancel)
     }
 }

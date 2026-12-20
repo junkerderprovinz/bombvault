@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Περιοχές ρυθμίσεων</string>
     <string name="ui_file_replaces">Αυτό αντικαθιστά τις τρέχουσες ρυθμίσεις σας στο BombVault. Τα δεδομένα αντιγράφων ασφαλείας και το ιστορικό σας δεν επηρεάζονται.</string>
     <string name="ui_file_replace">Αντικατάσταση</string>
+    <string name="ui_signin_go">Σύνδεση στο %1$s</string>
+    <string name="ui_f_email">Email</string>
+    <string name="ui_signin_tip">Συνδέεσαι στον περιηγητή, στη σελίδα του ίδιου του παρόχου, οπότε το BombVault δεν βλέπει ποτέ τον κωδικό σου.</string>
+    <string name="ui_signin_wait">Αναμονή για τη σύνδεση</string>
+    <string name="ui_signin_wait_sub">Συνδέσου στον περιηγητή και μετά γύρνα εδώ.</string>
+    <string name="ui_signin_off">Η σύνδεση ακυρώθηκε.</string>
+    <string name="ui_signin_as">Συνδεδεμένος ως %1$s</string>
+    <string name="ui_signin_none">Αυτό το τηλέφωνο δεν έχει περιηγητή για τη σύνδεση.</string>
+    <string name="ui_signin_pick">Πού θέλεις να πάνε τα αντίγραφα;</string>
     <plurals name="ui_apps">
         <item quantity="one">%d εφαρμογή</item>
         <item quantity="other">%d εφαρμογές</item>

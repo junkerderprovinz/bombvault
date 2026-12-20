@@ -49,6 +49,7 @@ import bombvault.halleluja.design.model.releasesToShow
 import bombvault.halleluja.design.moveModel
 import bombvault.halleluja.design.phoneName
 import bombvault.halleluja.design.recoveryModel
+import bombvault.halleluja.design.signInModel
 import bombvault.halleluja.design.rootModel
 import io.github.junkerderprovinz.glimstone.GlimListSelection
 import io.github.junkerderprovinz.glimstone.GlimToastAction
@@ -117,6 +118,7 @@ class AppController(
     val cleanup = CleanupModel(api, store, room)
     val move = moveModel(context, api, store)
     val recovery = recoveryModel(context, api)
+    val signIn = signInModel(context, api)
     val toasts = GlimToastState()
 
     /** The rows of the page the person marked by a long press. */
@@ -360,6 +362,16 @@ class AppController(
         moveWaits = false
         scope.launch { move.cancel() }
         if (!store.phoneMode) host.switchPhone(false)
+    }
+
+    fun cancelSignIn() {
+        scope.launch {
+            try {
+                signIn.cancel()
+            } catch (_: EngineRefused) {
+                // An engine that does not answer has no sign-in open either.
+            }
+        }
     }
 
     fun askBattery() {

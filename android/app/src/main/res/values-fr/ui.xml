@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Domaines de paramètres</string>
     <string name="ui_file_replaces">Ceci remplace vos paramètres BombVault actuels. Vos données de sauvegarde et l\'historique ne sont pas affectés.</string>
     <string name="ui_file_replace">Remplacer</string>
+    <string name="ui_signin_go">Se connecter à %1$s</string>
+    <string name="ui_f_email">E-mail</string>
+    <string name="ui_signin_tip">Tu te connectes dans le navigateur, sur la page du fournisseur lui-même. BombVault ne voit donc jamais ton mot de passe.</string>
+    <string name="ui_signin_wait">En attente de la connexion</string>
+    <string name="ui_signin_wait_sub">Connecte-toi dans le navigateur, puis reviens ici.</string>
+    <string name="ui_signin_off">La connexion a été annulée.</string>
+    <string name="ui_signin_as">Connecté en tant que %1$s</string>
+    <string name="ui_signin_none">Ce téléphone n\'a pas de navigateur pour se connecter.</string>
+    <string name="ui_signin_pick">Où doivent aller les sauvegardes ?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d appli</item>
         <item quantity="many">%d d\'applis</item>

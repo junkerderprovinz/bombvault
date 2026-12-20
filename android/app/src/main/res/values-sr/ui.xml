@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Области подешавања</string>
     <string name="ui_file_replaces">Ово замењује твоја тренутна BombVault подешавања. Твоји подаци и историја резервних копија остају нетакнути.</string>
     <string name="ui_file_replace">Замени</string>
+    <string name="ui_signin_go">Пријава на %1$s</string>
+    <string name="ui_f_email">Е-пошта</string>
+    <string name="ui_signin_tip">Пријављујеш се у прегледачу, на страници самог пружаоца, па BombVault никад не види твоју лозинку.</string>
+    <string name="ui_signin_wait">Чека се пријава</string>
+    <string name="ui_signin_wait_sub">Пријави се у прегледачу, па се врати овде.</string>
+    <string name="ui_signin_off">Пријава је отказана.</string>
+    <string name="ui_signin_as">Пријављено као %1$s</string>
+    <string name="ui_signin_none">На овом телефону нема прегледача за пријаву.</string>
+    <string name="ui_signin_pick">Где да иду резервне копије?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d апликација</item>
         <item quantity="few">%d апликације</item>

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.engine.EngineRefused
+import bombvault.halleluja.design.model.SignInFault
+import bombvault.halleluja.design.model.SignInModel
+import bombvault.halleluja.design.model.SignInStep
 import io.github.junkerderprovinz.glimstone.GlimBrandMark
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
@@ -75,7 +79,7 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
     }
 }
 
-private enum class Slot { Host, Port, Url, Share, User, Password, Dir }
+private enum class Slot { Host, Port, Url, Share, User, Email, Password, Dir }
 
 private class NetworkKind(val kind: String, val name: String, val tip: Int, val glyph: GlimGlyphData, val fields: List<Slot>)
 
@@ -99,6 +103,10 @@ private class Provider(val id: String, val name: String, mark: String = id, val 
 }
 
 private val OwnClouds = setOf("nextcloud", "owncloud", "opencloud", "oxicloud", "seafile")
+private val LoginClouds = setOf("internxt", "koofr", "mailru", "mega", "opendrive", "pikpak", "protondrive")
+
+/** The clouds that want an app password and turn the one of the account away. */
+private val AppPassword = OwnClouds + setOf("koofr", "mailru")
 
 private val Clouds = listOf(
     Provider("gdrive", "Google Drive", "googledrive"),
@@ -178,14 +186,54 @@ private fun ProviderCard(c: AppController, providers: List<Provider>, area: Stri
 }
 
 @Composable
-private fun CloudConnectPage(c: AppController, p: Provider) {
-    if (p.id in OwnClouds) {
-        ConnectPage(c, p.id, p.name, p, listOf(Slot.Url, Slot.User, Slot.Password))
-        return
-    }
-    SubPage(c, p.name) {
+private fun CloudConnectPage(c: AppController, p: Provider) = when (p.id) {
+    in SignInModel.SERVICES -> SignInPage(c, p)
+    in OwnClouds -> ConnectPage(c, p.id, p.name, p, listOf(Slot.Url, Slot.User, Slot.Password))
+    in LoginClouds -> ConnectPage(c, p.id, p.name, p, listOf(Slot.Email, Slot.Password))
+    else -> SubPage(c, p.name) {
         if (p.mark != null) Card { ProviderHead(p.name, p.mark) }
         GlimNotice(stringResource(R.string.ui_conn_unsupported), tone = GlimNoticeTone.Warn)
+    }
+}
+
+/** Connects a cloud whose sign-in is a page in the browser. Leaving the page gives the sign-in up. */
+@Composable
+private fun SignInPage(c: AppController, p: Provider) = SubPage(c, p.name, stringResource(R.string.ui_signin_tip)) {
+    val step by c.signIn.state.collectAsState()
+    var work by remember { mutableStateOf<Job?>(null) }
+    fun cancel() {
+        work?.cancel()
+        c.cancelSignIn()
+    }
+    DisposableEffect(Unit) { onDispose(::cancel) }
+    when (val now = step) {
+        SignInStep.Idle -> Card {
+            Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
+                if (p.mark != null) ProviderHead(p.name, p.mark)
+                Btn(
+                    stringResource(R.string.ui_signin_go, p.name), GlimGlyphs.link,
+                    { work = c.scope.launch { c.signIn.start(p.id) } },
+                    Modifier.fillMaxWidth(), main = true, key = true,
+                )
+            }
+        }
+        SignInStep.Waiting -> WaitCard(stringResource(R.string.ui_signin_wait), stringResource(R.string.ui_signin_wait_sub), ::cancel)
+        is SignInStep.Choose -> Card(stringResource(R.string.ui_signin_pick)) {
+            now.question.choices.forEach { choice ->
+                ListRow(choice.label.ifEmpty { choice.value }, glyph = GlimGlyphs.folder, onClick = { work = c.scope.launch { c.signIn.answer(choice.value) } })
+            }
+        }
+        is SignInStep.Failed -> {
+            val why = when (now.fault) {
+                SignInFault.Cancelled -> R.string.ui_signin_off
+                SignInFault.Unreachable -> R.string.ui_move_away
+                SignInFault.NoBrowser -> R.string.ui_signin_none
+            }
+            ConnFailed(stringResource(why), ::cancel) { c.back() }
+        }
+        is SignInStep.Done -> ConnDone(
+            if (now.account.isEmpty()) stringResource(R.string.ui_conn_done_sub, p.name) else stringResource(R.string.ui_signin_as, now.account),
+        ) { folder -> c.chooseRemote(p.id, p.name, now.location, folder) }
     }
 }
 
@@ -216,9 +264,9 @@ private fun ConnectPage(c: AppController, kind: String, name: String, provider: 
                 val connect = {
                     phase = Conn.Wait
                     work = scope.launch {
-                        val place = text(Slot.Host).ifEmpty { text(Slot.Url).substringAfter("://").substringBefore('/') }
+                        val place = text(Slot.Host).ifEmpty { text(Slot.Url).substringAfter("://").substringBefore('/') }.ifEmpty { text(Slot.Email) }
                         val remote = "$kind-$place".replace(Regex("[^A-Za-z0-9_-]"), "-")
-                        val login = fields.filter { it != Slot.Password && text(it).isNotEmpty() }.associate { it.name.lowercase() to text(it) }
+                        val login = fields.filter { it != Slot.Password && text(it).isNotEmpty() }.associate { (if (it == Slot.Email) Slot.User else it).name.lowercase() to text(it) }
                         phase = try {
                             Conn.Done(remote, c.storage.addRemote(kind, remote, login, values.getValue(Slot.Password).text.toString()))
                         } catch (_: EngineRefused) {
@@ -234,8 +282,8 @@ private fun ConnectPage(c: AppController, kind: String, name: String, provider: 
             work?.cancel()
             phase = Conn.Form
         }
-        Conn.Fail -> ConnFailed({ phase = Conn.Form }) { c.back() }
-        is Conn.Done -> ConnDone(name) { folder -> c.chooseRemote(kind, now.remote, now.location, folder) }
+        Conn.Fail -> ConnFailed(stringResource(R.string.ui_conn_fail_sub), { phase = Conn.Form }) { c.back() }
+        is Conn.Done -> ConnDone(stringResource(R.string.ui_conn_done_sub, name)) { folder -> c.chooseRemote(kind, now.remote, now.location, folder) }
     }
 }
 
@@ -252,13 +300,14 @@ private fun SlotField(slot: Slot, state: TextFieldState, bucket: Boolean, provid
         Slot.Share -> if (bucket) Field(stringResource(R.string.ui_f_bucket), state, "my-bucket") else Field(stringResource(R.string.ui_f_share), state, "backup")
         Slot.Dir -> Field(stringResource(R.string.ui_card_folder), state, "/backup")
         Slot.User -> Field(stringResource(if (bucket) R.string.ui_f_access else R.string.ui_f_user), state)
-        Slot.Password -> SecretField(stringResource(if (bucket) R.string.ui_f_secret else if (provider != null) R.string.ui_f_app_password else R.string.ui_f_password), state)
+        Slot.Email -> Field(stringResource(R.string.ui_f_email), state, "anna@example.org", KeyboardType.Email)
+        Slot.Password -> SecretField(stringResource(if (bucket) R.string.ui_f_secret else if (provider?.id in AppPassword) R.string.ui_f_app_password else R.string.ui_f_password), state)
     }
 }
 
 @Composable
-private fun ConnFailed(onRetry: () -> Unit, onBack: () -> Unit) =
-    GlimEmptyState(stringResource(R.string.ui_failed_title), art = GlimPictures.statusFail, hint = stringResource(R.string.ui_conn_fail_sub)) {
+private fun ConnFailed(hint: String, onRetry: () -> Unit, onBack: () -> Unit) =
+    GlimEmptyState(stringResource(R.string.ui_failed_title), art = GlimPictures.statusFail, hint = hint) {
         Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
             Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, onRetry, Modifier.fillMaxWidth(), main = true, key = true)
             Btn(stringResource(R.string.ui_back), GlimGlyphs.back, onBack, Modifier.fillMaxWidth(), key = true)
@@ -266,9 +315,9 @@ private fun ConnFailed(onRetry: () -> Unit, onBack: () -> Unit) =
     }
 
 @Composable
-private fun ConnDone(name: String, onSave: (folder: String) -> Unit) {
+private fun ConnDone(hint: String, onSave: (folder: String) -> Unit) {
     val folder = rememberTextFieldState(FOLDER)
-    GlimEmptyState(stringResource(R.string.ui_connected), art = GlimPictures.statusOk, hint = stringResource(R.string.ui_conn_done_sub, name)) {
+    GlimEmptyState(stringResource(R.string.ui_connected), art = GlimPictures.statusOk, hint = hint) {
         Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
             Field(stringResource(R.string.ui_card_folder), folder)
             Btn(stringResource(R.string.ui_save), GlimGlyphs.save, { onSave(folder.text.toString()) }, Modifier.fillMaxWidth(), main = true, key = true)
@@ -301,7 +350,7 @@ private fun ReceiverPage(c: AppController, host: HostState) = SubPage(c, stringR
             work?.cancel()
             phase = Conn.Form
         }
-        Conn.Fail -> ConnFailed({ phase = Conn.Form }) { c.back() }
-        is Conn.Done -> ConnDone(now.remote) { folder -> c.chooseRemote("bombvault", now.remote, now.location, folder) }
+        Conn.Fail -> ConnFailed(stringResource(R.string.ui_conn_fail_sub), { phase = Conn.Form }) { c.back() }
+        is Conn.Done -> ConnDone(stringResource(R.string.ui_conn_done_sub, now.remote)) { folder -> c.chooseRemote("bombvault", now.remote, now.location, folder) }
     }
 }

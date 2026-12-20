@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Asetusalueet</string>
     <string name="ui_file_replaces">Tämä korvaa nykyiset BombVault-asetuksesi. Varmuuskopiotietoihisi ja historiaan ei kosketa.</string>
     <string name="ui_file_replace">Korvaa</string>
+    <string name="ui_signin_go">Kirjaudu palveluun %1$s</string>
+    <string name="ui_f_email">Sähköposti</string>
+    <string name="ui_signin_tip">Kirjaudut selaimessa palveluntarjoajan omalla sivulla, joten BombVault ei koskaan näe salasanaasi.</string>
+    <string name="ui_signin_wait">Odotetaan kirjautumista</string>
+    <string name="ui_signin_wait_sub">Kirjaudu selaimessa ja palaa sitten tänne.</string>
+    <string name="ui_signin_off">Kirjautuminen peruttiin.</string>
+    <string name="ui_signin_as">Kirjautunut käyttäjänä %1$s</string>
+    <string name="ui_signin_none">Tässä puhelimessa ei ole selainta kirjautumiseen.</string>
+    <string name="ui_signin_pick">Minne varmuuskopiot menevät?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d sovellus</item>
         <item quantity="other">%d sovellusta</item>

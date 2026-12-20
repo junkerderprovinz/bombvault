@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Oblasti nastavení</string>
     <string name="ui_file_replaces">Tímto nahradíš svá aktuální nastavení BombVault. Tvoje zálohovaná data a historie nejsou dotčeny.</string>
     <string name="ui_file_replace">Nahradit</string>
+    <string name="ui_signin_go">Přihlášení k %1$s</string>
+    <string name="ui_f_email">E-mail</string>
+    <string name="ui_signin_tip">Přihlásíš se v prohlížeči přímo na stránce poskytovatele, takže BombVault tvé heslo nikdy neuvidí.</string>
+    <string name="ui_signin_wait">Čeká se na přihlášení</string>
+    <string name="ui_signin_wait_sub">Přihlas se v prohlížeči a pak se vrať sem.</string>
+    <string name="ui_signin_off">Přihlášení bylo zrušeno.</string>
+    <string name="ui_signin_as">Přihlášeno jako %1$s</string>
+    <string name="ui_signin_none">V tomto telefonu není prohlížeč pro přihlášení.</string>
+    <string name="ui_signin_pick">Kam mají zálohy jít?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikace</item>
         <item quantity="few">%d aplikace</item>

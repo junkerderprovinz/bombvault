@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Ayar alanları</string>
     <string name="ui_file_replaces">Bu, mevcut BombVault ayarlarını değiştirir. Yedekleme verilerin ve geçmişin etkilenmez.</string>
     <string name="ui_file_replace">Değiştir</string>
+    <string name="ui_signin_go">%1$s hesabında oturum aç</string>
+    <string name="ui_f_email">E-posta</string>
+    <string name="ui_signin_tip">Tarayıcıda sağlayıcının kendi sayfasında oturum açarsın, yani BombVault parolanı asla görmez.</string>
+    <string name="ui_signin_wait">Oturum açman bekleniyor</string>
+    <string name="ui_signin_wait_sub">Tarayıcıda oturum aç, sonra buraya dön.</string>
+    <string name="ui_signin_off">Oturum açma iptal edildi.</string>
+    <string name="ui_signin_as">%1$s olarak oturum açıldı</string>
+    <string name="ui_signin_none">Bu telefonda oturum açacak bir tarayıcı yok.</string>
+    <string name="ui_signin_pick">Yedekler nereye gitsin?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d uygulama</item>
         <item quantity="other">%d uygulama</item>

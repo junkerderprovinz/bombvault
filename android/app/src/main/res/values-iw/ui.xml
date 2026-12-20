@@ -601,6 +601,15 @@
     <string name="ui_file_areas">אזורי הגדרות</string>
     <string name="ui_file_replaces">פעולה זו מחליפה את הגדרות BombVault הנוכחיות. נתוני הגיבוי וההיסטוריה אינם מושפעים.</string>
     <string name="ui_file_replace">החלפה</string>
+    <string name="ui_signin_go">התחברות אל %1$s</string>
+    <string name="ui_f_email">אימייל</string>
+    <string name="ui_signin_tip">הכניסה נעשית בדפדפן, בדף של הספק עצמו, ולכן BombVault אף פעם לא רואה את הסיסמה שלך.</string>
+    <string name="ui_signin_wait">ממתין לכניסה</string>
+    <string name="ui_signin_wait_sub">יש להיכנס בדפדפן ואז לחזור לכאן.</string>
+    <string name="ui_signin_off">הכניסה בוטלה.</string>
+    <string name="ui_signin_as">מחובר בתור %1$s</string>
+    <string name="ui_signin_none">אין בטלפון הזה דפדפן לכניסה.</string>
+    <string name="ui_signin_pick">לאן יישמרו הגיבויים?</string>
     <plurals name="ui_apps">
         <item quantity="one">אפליקציה אחת</item>
         <item quantity="two">שתי אפליקציות</item>

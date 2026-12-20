@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Ezarpen-arloak</string>
     <string name="ui_file_replaces">Honek zure uneko BombVault ezarpenak ordezkatzen ditu. Zure babeskopia-datuak eta historia ez dira eragiten.</string>
     <string name="ui_file_replace">Ordezkatu</string>
+    <string name="ui_signin_go">Hasi saioa %1$s zerbitzuan</string>
+    <string name="ui_f_email">Posta elektronikoa</string>
+    <string name="ui_signin_tip">Nabigatzailean hasten duzu saioa, hornitzailearen orrian bertan, eta BombVaultek ez du inoiz zure pasahitza ikusten.</string>
+    <string name="ui_signin_wait">Saioa hasteko zain</string>
+    <string name="ui_signin_wait_sub">Hasi saioa nabigatzailean eta itzuli gero hona.</string>
+    <string name="ui_signin_off">Saio-hasiera bertan behera utzi da.</string>
+    <string name="ui_signin_as">Saioa hasita: %1$s</string>
+    <string name="ui_signin_none">Telefono honetan ez dago saioa hasteko nabigatzailerik.</string>
+    <string name="ui_signin_pick">Nora joan behar dute babeskopiek?</string>
     <plurals name="ui_apps">
         <item quantity="one">aplikazio %d</item>
         <item quantity="other">%d aplikazio</item>

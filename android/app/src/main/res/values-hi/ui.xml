@@ -601,6 +601,15 @@
     <string name="ui_file_areas">सेटिंग्स क्षेत्र</string>
     <string name="ui_file_replaces">यह आपकी मौजूदा BombVault सेटिंग्स की जगह ले लेता है। आपका बैकअप डेटा और इतिहास प्रभावित नहीं होते।</string>
     <string name="ui_file_replace">बदलें</string>
+    <string name="ui_signin_go">%1$s में साइन इन करें</string>
+    <string name="ui_f_email">ईमेल</string>
+    <string name="ui_signin_tip">आप ब्राउज़र में सेवा के अपने पेज पर साइन इन करते हैं, इसलिए BombVault आपका पासवर्ड कभी नहीं देखता।</string>
+    <string name="ui_signin_wait">साइन इन का इंतज़ार है</string>
+    <string name="ui_signin_wait_sub">ब्राउज़र में साइन इन करें और फिर यहाँ लौट आएँ।</string>
+    <string name="ui_signin_off">साइन इन रद्द किया गया।</string>
+    <string name="ui_signin_as">%1$s के रूप में साइन इन है</string>
+    <string name="ui_signin_none">इस फ़ोन में साइन इन करने के लिए कोई ब्राउज़र नहीं है।</string>
+    <string name="ui_signin_pick">बैकअप कहाँ जाएँ?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d ऐप</item>
         <item quantity="other">%d ऐप्स</item>

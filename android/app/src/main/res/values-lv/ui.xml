@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Iestatījumu jomas</string>
     <string name="ui_file_replaces">Tas aizstās jūsu pašreizējos BombVault iestatījumus. Jūsu rezerves kopēšanas datus un vēsturi tas neietekmē.</string>
     <string name="ui_file_replace">Aizstāt</string>
+    <string name="ui_signin_go">Pierakstīties pakalpojumā %1$s</string>
+    <string name="ui_f_email">E-pasts</string>
+    <string name="ui_signin_tip">Tu pieraksties pārlūkā, paša pakalpojuma lapā, tāpēc BombVault nekad neredz tavu paroli.</string>
+    <string name="ui_signin_wait">Gaida pierakstīšanos</string>
+    <string name="ui_signin_wait_sub">Pieraksties pārlūkā un tad atgriezies šeit.</string>
+    <string name="ui_signin_off">Pierakstīšanās tika atcelta.</string>
+    <string name="ui_signin_as">Pierakstījies kā %1$s</string>
+    <string name="ui_signin_none">Šajā tālrunī nav pārlūka, ar ko pierakstīties.</string>
+    <string name="ui_signin_pick">Kur likt rezerves kopijas?</string>
     <plurals name="ui_apps">
         <item quantity="zero">%d lietotņu</item>
         <item quantity="one">%d lietotne</item>

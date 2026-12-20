@@ -247,6 +247,15 @@ class RemoteFieldsTest {
     }
 
     @Test
+    fun aCloudGetsTheLoginUnderItsOwnNames() = runBlocking {
+        for ((kind, names) in mapOf("mega" to ("user" to "pass"), "protondrive" to ("username" to "password"), "internxt" to ("email" to "pass"))) {
+            model.addRemote(kind, kind, mapOf("user" to "anna@example.org"), "pw")
+            val (user, password) = names
+            assertEquals(mapOf(user to "anna@example.org", password to "pw"), engine.bodies("POST /api/android/connect").last().getJSONObject("settings").texts())
+        }
+    }
+
+    @Test
     fun theStartFolderOfAServerHoldsTheBackups() = runBlocking {
         val at = model.addRemote("sftp", "x", mapOf("host" to "nas", "user" to "anna", "dir" to "/"), "pw")
         assertEquals("/", sent().getString("dir"))

@@ -601,6 +601,15 @@
     <string name="ui_file_areas">พื้นที่การตั้งค่า</string>
     <string name="ui_file_replaces">การดำเนินการนี้จะแทนที่การตั้งค่า BombVault ปัจจุบันของคุณ ข้อมูลสำรองและประวัติของคุณจะไม่ได้รับผลกระทบ</string>
     <string name="ui_file_replace">แทนที่</string>
+    <string name="ui_signin_go">ลงชื่อเข้าใช้ %1$s</string>
+    <string name="ui_f_email">อีเมล</string>
+    <string name="ui_signin_tip">คุณลงชื่อเข้าใช้ในเบราว์เซอร์บนหน้าของผู้ให้บริการเอง BombVault จึงไม่เห็นรหัสผ่านของคุณเลย</string>
+    <string name="ui_signin_wait">กำลังรอการลงชื่อเข้าใช้</string>
+    <string name="ui_signin_wait_sub">ลงชื่อเข้าใช้ในเบราว์เซอร์ แล้วกลับมาที่นี่</string>
+    <string name="ui_signin_off">การลงชื่อเข้าใช้ถูกยกเลิก</string>
+    <string name="ui_signin_as">ลงชื่อเข้าใช้เป็น %1$s</string>
+    <string name="ui_signin_none">โทรศัพท์เครื่องนี้ไม่มีเบราว์เซอร์สำหรับลงชื่อเข้าใช้</string>
+    <string name="ui_signin_pick">ให้เก็บข้อมูลสำรองไว้ที่ไหน</string>
     <plurals name="ui_apps">
         <item quantity="other">%d แอป</item>
     </plurals>

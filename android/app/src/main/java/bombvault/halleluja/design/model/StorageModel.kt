@@ -70,9 +70,9 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore, pr
      * share or bucket and dir for the folder a server starts in.
      */
     suspend fun addRemote(kind: String, name: String, fields: Map<String, String>, password: String): String {
-        val settings = fields.filterKeys { it !in PLACES }.mapKeys { (k, _) -> if (kind == "s3") BUCKET[k] ?: k else k }
-        val secret = if (kind == "s3") "secret_access_key" else "pass"
-        return api.connect(if (kind == "oxicloud") "webdav" else kind, settings + (secret to password), PLACES.firstNotNullOfOrNull { fields[it] } ?: "", name).location
+        val names = NAMES[kind].orEmpty()
+        val settings = (fields.filterKeys { it !in PLACES } + ("pass" to password)).mapKeys { (k, _) -> names[k] ?: k }
+        return api.connect(if (kind == "oxicloud") "webdav" else kind, settings, PLACES.firstNotNullOfOrNull { fields[it] } ?: "", name).location
     }
 
     /** Puts a repository in [folder] on the remote at [location] and makes it the place of the backups. */
@@ -99,8 +99,14 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore, pr
     private companion object {
         val PLACES = listOf("share", "dir")
 
-        /** The fields of a bucket under the names rclone has for them. */
-        val BUCKET = mapOf("url" to "endpoint", "user" to "access_key_id")
+        /** The fields that rclone knows under another name for one kind of storage. */
+        val NAMES = mapOf(
+            "s3" to mapOf("url" to "endpoint", "user" to "access_key_id", "pass" to "secret_access_key"),
+            "internxt" to mapOf("user" to "email"),
+            "koofr" to mapOf("pass" to "password"),
+            "opendrive" to mapOf("user" to "username", "pass" to "password"),
+            "protondrive" to mapOf("user" to "username", "pass" to "password"),
+        )
     }
 }
 

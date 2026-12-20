@@ -46,7 +46,7 @@ fun MoveScreen(c: AppController) = SubPage(c, stringResource(R.string.ui_move_pa
     }
     if (ui.problem != null && ui.problem != MoveProblem.NotAKey) GlimNotice(problemText(ui), tone = GlimNoticeTone.Fail)
     when {
-        c.moveWaits -> WaitCard(stringResource(R.string.ui_engine_wait), { c.back() })
+        c.moveWaits -> WaitCard(stringResource(R.string.ui_engine_wait), onCancel = { c.back() })
         ui.step == MoveStep.Where -> WhereCard(c)
         ui.step == MoveStep.Key -> KeyCard(c, ui)
         ui.step == MoveStep.Search -> GlimEmptyState(stringResource(R.string.ui_move_opening), hint = ui.place?.label) { GlimBusyRing(size = GlimBusyRingSize.Large) }

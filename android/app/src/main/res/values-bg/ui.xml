@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Области на настройките</string>
     <string name="ui_file_replaces">Това заменя текущите ти BombVault настройки. Данните за архивиране и историята ти не се засягат.</string>
     <string name="ui_file_replace">Замени</string>
+    <string name="ui_signin_go">Вход в %1$s</string>
+    <string name="ui_f_email">Имейл</string>
+    <string name="ui_signin_tip">Влизаш в браузъра на страницата на самия доставчик, така че BombVault никога не вижда паролата ти.</string>
+    <string name="ui_signin_wait">Изчаква се влизането</string>
+    <string name="ui_signin_wait_sub">Влез в браузъра и после се върни тук.</string>
+    <string name="ui_signin_off">Влизането беше отказано.</string>
+    <string name="ui_signin_as">Влязъл като %1$s</string>
+    <string name="ui_signin_none">На този телефон няма браузър за влизане.</string>
+    <string name="ui_signin_pick">Къде да отиват архивите?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d приложение</item>
         <item quantity="other">%d приложения</item>

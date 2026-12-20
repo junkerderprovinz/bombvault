@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Áreas de configuração</string>
     <string name="ui_file_replaces">Isto substitui as tuas configurações atuais do BombVault. Os teus dados de backup e o histórico não são afetados.</string>
     <string name="ui_file_replace">Substituir</string>
+    <string name="ui_signin_go">Iniciar sessão em %1$s</string>
+    <string name="ui_f_email">E-mail</string>
+    <string name="ui_signin_tip">Inicias sessão no navegador, na página do próprio fornecedor, por isso o BombVault nunca vê a tua palavra-passe.</string>
+    <string name="ui_signin_wait">À espera do início de sessão</string>
+    <string name="ui_signin_wait_sub">Inicia sessão no navegador e depois volta aqui.</string>
+    <string name="ui_signin_off">O início de sessão foi cancelado.</string>
+    <string name="ui_signin_as">Sessão iniciada como %1$s</string>
+    <string name="ui_signin_none">Este telemóvel não tem navegador para iniciar sessão.</string>
+    <string name="ui_signin_pick">Para onde devem ir as cópias?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="many">%d de apps</item>

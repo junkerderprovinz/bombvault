@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Seadete alad</string>
     <string name="ui_file_replaces">See asendab sinu praeguse BombVaulti seadistuse. Sinu varundusandmeid ja ajalugu see ei mõjuta.</string>
     <string name="ui_file_replace">Asenda</string>
+    <string name="ui_signin_go">Logi sisse teenusesse %1$s</string>
+    <string name="ui_f_email">E-post</string>
+    <string name="ui_signin_tip">Logid sisse brauseris teenusepakkuja enda lehel, nii et BombVault ei näe sinu parooli kunagi.</string>
+    <string name="ui_signin_wait">Sisselogimise ootel</string>
+    <string name="ui_signin_wait_sub">Logi brauseris sisse ja tule siis siia tagasi.</string>
+    <string name="ui_signin_off">Sisselogimine katkestati.</string>
+    <string name="ui_signin_as">Sisse logitud kui %1$s</string>
+    <string name="ui_signin_none">Selles telefonis pole brauserit, millega sisse logida.</string>
+    <string name="ui_signin_pick">Kuhu peaksid varukoopiad minema?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d rakendus</item>
         <item quantity="other">%d rakendust</item>

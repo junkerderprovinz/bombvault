@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Innstillingsområder</string>
     <string name="ui_file_replaces">Dette erstatter dine nåværende BombVault-innstillinger. Sikkerhetskopidataene og historikken din påvirkes ikke.</string>
     <string name="ui_file_replace">Erstatt</string>
+    <string name="ui_signin_go">Logg på %1$s</string>
+    <string name="ui_f_email">E-post</string>
+    <string name="ui_signin_tip">Du logger inn i nettleseren på leverandørens egen side, så BombVault ser aldri passordet ditt.</string>
+    <string name="ui_signin_wait">Venter på innloggingen</string>
+    <string name="ui_signin_wait_sub">Logg inn i nettleseren, og kom så tilbake hit.</string>
+    <string name="ui_signin_off">Innloggingen ble avbrutt.</string>
+    <string name="ui_signin_as">Logget inn som %1$s</string>
+    <string name="ui_signin_none">Denne telefonen har ingen nettleser å logge inn med.</string>
+    <string name="ui_signin_pick">Hvor skal sikkerhetskopiene ligge?</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apper</item>

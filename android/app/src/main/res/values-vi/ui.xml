@@ -601,6 +601,15 @@
     <string name="ui_file_areas">Khu vực cài đặt</string>
     <string name="ui_file_replaces">Thao tác này thay thế cài đặt BombVault hiện tại của bạn. Dữ liệu sao lưu và lịch sử của bạn không bị ảnh hưởng.</string>
     <string name="ui_file_replace">Thay thế</string>
+    <string name="ui_signin_go">Đăng nhập vào %1$s</string>
+    <string name="ui_f_email">Email</string>
+    <string name="ui_signin_tip">Bạn đăng nhập trong trình duyệt, ngay trên trang của nhà cung cấp, nên BombVault không bao giờ thấy mật khẩu của bạn.</string>
+    <string name="ui_signin_wait">Đang chờ đăng nhập</string>
+    <string name="ui_signin_wait_sub">Hãy đăng nhập trong trình duyệt rồi quay lại đây.</string>
+    <string name="ui_signin_off">Đã hủy đăng nhập.</string>
+    <string name="ui_signin_as">Đã đăng nhập với tên %1$s</string>
+    <string name="ui_signin_none">Điện thoại này không có trình duyệt để đăng nhập.</string>
+    <string name="ui_signin_pick">Lưu bản sao lưu ở đâu?</string>
     <plurals name="ui_apps">
         <item quantity="other">%d ứng dụng</item>
     </plurals>
