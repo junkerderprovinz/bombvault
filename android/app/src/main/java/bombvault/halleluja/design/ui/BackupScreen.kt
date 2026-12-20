@@ -37,6 +37,7 @@ fun BackupScreen(c: AppController) = TabPage(c, stringResource(R.string.ui_tab_b
     Card(stringResource(R.string.ui_card_quick)) {
         ListRow(stringResource(R.string.ui_quick_missing), glyph = GlimGlyphs.backupNow, onClick = { c.window = Window.Quick(Lot.Missing) })
         ListRow(stringResource(R.string.ui_quick_updated), glyph = GlimGlyphs.update, onClick = { c.window = Window.Quick(Lot.Updated) })
+        ListRow(stringResource(R.string.ui_quick_gone), glyph = GlimGlyphs.prune, onClick = { c.window = Window.Quick(Lot.Removed) })
     }
     AppsCard(c, ui)
     Card(stringResource(R.string.ui_card_folders)) {

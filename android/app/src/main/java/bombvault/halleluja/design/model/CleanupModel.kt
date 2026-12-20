@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.update
 /** A backup run the clean-up offers. [ids] leaves out what is still the newest backup of an app or a folder. */
 data class CleanupOffer(val at: Long, val ids: List<String>, val frees: Long, val apps: Int, val sets: List<String>)
 
+/** An app in the backup that is gone from the phone. [ids] leaves out its newest backup, which the engine keeps. */
+data class RemovedApp(val packageName: String, val ids: List<String>, val frees: Long)
+
 enum class CleanupProblem { HasToStay, ListIsOld, AppendOnly, Busy, Other }
 
 data class CleanupUi(
@@ -19,6 +22,8 @@ data class CleanupUi(
     val offers: List<CleanupOffer> = emptyList(),
     /** The [CleanupOffer.at] of the chosen runs. */
     val chosen: Set<Long> = emptySet(),
+    /** The apps whose older backups go, in the clean-up for removed apps. */
+    val removed: List<RemovedApp> = emptyList(),
     val job: CleanupJob = CleanupJob(),
     val problem: CleanupProblem? = null,
     /** The engine's own words behind [problem]. */
@@ -26,8 +31,13 @@ data class CleanupUi(
 ) {
     enum class Phase { Loading, Choose, Running, Done, Failed }
 
+    private val picked get() = offers.filter { it.at in chosen }
+
     /** About how much the chosen backups free, going by what each of them wrote. */
-    val frees: Long get() = offers.filter { it.at in chosen }.sumOf { it.frees }
+    val frees: Long get() = picked.sumOf { it.frees } + removed.sumOf { it.frees }
+
+    /** The backups that go when the clean-up starts. */
+    val ids: List<String> get() = picked.flatMap { it.ids } + removed.flatMap { it.ids }
 }
 
 // What the engine writes within this span of each other belongs to one run.
@@ -53,6 +63,13 @@ fun cleanupOffers(backups: List<PhoneBackup>): List<CleanupOffer> {
     }
 }
 
+/** The apps in [backups] that are not [installed], each with what may go of it. */
+fun removedApps(backups: List<PhoneBackup>, installed: Set<String>): List<RemovedApp> =
+    backups.filter { it.packageName.isNotEmpty() && it.packageName !in installed && !it.newest && !it.protected }
+        .groupBy { it.packageName }
+        .map { (name, old) -> RemovedApp(name, old.map { it.id }, old.sumOf { it.added }) }
+        .sortedBy { it.packageName }
+
 /** Frees room in the chosen place by deleting old backups. */
 class CleanupModel(
     private val api: EngineApi,
@@ -66,12 +83,22 @@ class CleanupModel(
     private val repo get() = store.storage?.repo ?: ""
 
     /** Lists what may go and chooses all but the [KEEP] newest of it, or follows a clean-up that is under way. */
-    suspend fun open() {
+    suspend fun open() = open {
+        val offers = cleanupOffers(api.phoneBackups(repo))
+        CleanupUi(CleanupUi.Phase.Choose, offers, offers.drop(KEEP).map { it.at }.toSet())
+    }
+
+    /** Lists the apps that are gone from the phone, or follows a clean-up that is under way. */
+    suspend fun openRemoved() = open {
+        val installed = api.apps().map { it.packageName }.toSet()
+        CleanupUi(CleanupUi.Phase.Choose, removed = removedApps(api.phoneBackups(repo), installed))
+    }
+
+    private suspend fun open(read: suspend () -> CleanupUi) {
         ui.value = CleanupUi()
         try {
             if (api.cleanup().running) return watch()
-            val offers = cleanupOffers(api.phoneBackups(repo))
-            ui.value = CleanupUi(CleanupUi.Phase.Choose, offers, offers.drop(KEEP).map { it.at }.toSet())
+            ui.value = read()
         } catch (e: EngineRefused) {
             fail(e)
         }
@@ -81,9 +108,8 @@ class CleanupModel(
 
     /** Deletes the chosen backups and returns once that ended. Deleting is final, so the screen asks before it. */
     suspend fun start() {
-        val now = ui.value
-        val ids = now.offers.filter { it.at in now.chosen }.flatMap { it.ids }
-        if (ids.isEmpty() || now.phase != CleanupUi.Phase.Choose) return
+        val ids = ui.value.ids
+        if (ids.isEmpty() || ui.value.phase != CleanupUi.Phase.Choose) return
         ui.update { it.copy(phase = CleanupUi.Phase.Running, job = CleanupJob(running = true), problem = null) }
         try {
             api.startCleanup(repo, ids)

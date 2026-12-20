@@ -136,6 +136,7 @@ fun WelcomeScreen(c: AppController) {
             Named(stringResource(R.string.ui_welcome_title), stringResource(R.string.ui_welcome_sub), step = GlimTextStep.Status)
             PictureTile(stringResource(R.string.ui_welcome_phone), stringResource(R.string.ui_welcome_phone_sub), GlimPictures.choiceAlone, { phone = !phone }, selected = phone)
             PictureTile(stringResource(R.string.ui_welcome_server), stringResource(R.string.ui_welcome_server_sub), GlimPictures.choiceServer, { server = !server }, selected = server)
+            Card { TipRow(stringResource(R.string.ui_move), stringResource(R.string.ui_move_tip), GlimGlyphs.phone, onClick = c::startMove) }
         }
         Column(Modifier.padding(top = GlimMetrics.space6), verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
             Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (phone || server) ({ c.welcomeDone(phone, server) }) else null, Modifier.fillMaxWidth(), main = true, key = true)

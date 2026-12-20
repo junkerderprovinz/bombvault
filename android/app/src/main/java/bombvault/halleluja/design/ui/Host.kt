@@ -9,20 +9,13 @@ import kotlinx.coroutines.flow.StateFlow
 
 enum class ShizukuLevel { None, Off, On }
 
-/** What is known about root: [Unasked] until the root manager was asked once, and [Off] when it said yes and the person turned it off. */
-enum class RootLevel { Unasked, Asking, On, Off, Denied, Absent }
-
 data class Access(
     val supported: Boolean = true,
     val engine: EngineState = EngineState.Off,
     val files: Boolean = false,
-    val battery: Boolean = false,
-    val root: RootLevel = RootLevel.Unasked,
     val shizuku: ShizukuLevel = ShizukuLevel.None,
     val detail: String = "",
-) {
-    val anyAccess: Boolean get() = files || root == RootLevel.On || shizuku == ShizukuLevel.On
-}
+)
 
 data class Joining(val names: List<String>, val connected: Boolean)
 
@@ -61,10 +54,11 @@ class PhoneVolume(val volume: Volume, val label: String, val removable: Boolean)
 interface Host {
     val state: StateFlow<HostState>
     fun switchPhone(on: Boolean)
-    fun switchRoot(on: Boolean)
     fun askShizuku()
     fun openFilesAccess()
-    fun openBattery()
+
+    /** Asks Android to leave the app out of battery optimisation. Returns false when this phone has no page for it. */
+    fun openBattery(): Boolean
     fun setLock(on: Boolean)
     fun useOled(on: Boolean)
     fun useQuiet(on: Boolean)

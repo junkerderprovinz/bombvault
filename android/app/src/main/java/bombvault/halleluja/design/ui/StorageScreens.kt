@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -33,9 +35,9 @@ import io.github.junkerderprovinz.glimstone.GlimTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-private const val NETWORK = "${AppController.STORAGE}/netzwerk"
-private const val CLOUD = "${AppController.STORAGE}/cloud"
-private const val OBJECTS = "${AppController.STORAGE}/objekt"
+const val NETWORK = "${AppController.STORAGE}/netzwerk"
+const val CLOUD = "${AppController.STORAGE}/cloud"
+const val OBJECTS = "${AppController.STORAGE}/objekt"
 private const val FOLDER = "BombVault/Handy"
 
 /** The place of the backups and everything under it. [path] is the part of the route after the page itself. */
@@ -58,10 +60,10 @@ fun StoragePage(c: AppController, host: HostState, path: List<String>) {
 private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.ui_set_storage)) {
     Card(stringResource(R.string.ui_stor_now)) {
         GlimText(c.storageChoice?.label ?: stringResource(R.string.ui_set_storage_none))
-        storageVolume(c)?.let { volume ->
-            FillBar(volume)
-            GlimText(stringResource(R.string.ui_stor_free, sizeOf(volume.freeBytes)), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
-        }
+        val room by c.room.state.collectAsState()
+        FillBar(room)
+        roomText(room)?.let { GlimText(it, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub) }
+        if (room.full) Btn(stringResource(R.string.ui_clean), GlimGlyphs.prune, { c.window = Window.Cleanup }, Modifier.align(Alignment.End))
     }
     Card(stringResource(R.string.ui_stor_new)) {
         Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {

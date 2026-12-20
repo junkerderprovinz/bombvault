@@ -7,12 +7,7 @@ import java.io.File
 import java.net.URLEncoder
 
 /** A place of the phone that holds files: its own storage, a card or a stick. */
-class Volume(val id: String, val dir: File, val freeBytes: Long, val totalBytes: Long = 0) {
-    val filled: Float get() = if (totalBytes <= 0) 0f else 1f - freeBytes.toFloat() / totalBytes
-
-    /** Whether the folder at [path] lies on this volume. */
-    fun holds(path: String): Boolean = path == dir.path || path.startsWith(dir.path + File.separator)
-}
+class Volume(val id: String, val dir: File)
 
 /** Why a folder cannot be called that. */
 enum class NameFault { Characters, Taken }

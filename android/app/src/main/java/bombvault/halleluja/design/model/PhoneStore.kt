@@ -119,6 +119,18 @@ class PhoneStore(private val v: Values) {
         get() = v.text("dismissed").split('\n').filter { it.isNotEmpty() }.toSet()
         set(s) = v.put("dismissed", s.joinToString("\n"))
 
+    /** The release whose news the person saw last. */
+    var newsSeen: String
+        get() = v.text("newsSeen")
+        set(version) = v.put("newsSeen", version)
+
+    /** Nothing is new to someone who sets the app up, so a fresh install counts its own release as seen. */
+    fun beginNews(running: String) {
+        if (!welcomed) newsSeen = running
+    }
+
+    fun newsWaits(running: String): Boolean = newsSeen != running
+
     var lockAfter: LockAfter
         get() = LockAfter(
             v.text("lock.after").takeIf { it in LockAfter.CHOICES } ?: "1",

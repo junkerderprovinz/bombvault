@@ -69,7 +69,6 @@ import bombvault.halleluja.design.ui.HostState
 import bombvault.halleluja.design.ui.Joining
 import bombvault.halleluja.design.ui.Permission
 import bombvault.halleluja.design.ui.PhoneVolume
-import bombvault.halleluja.design.ui.RootLevel
 import bombvault.halleluja.design.ui.SettingsRestore
 import bombvault.halleluja.design.ui.ShizukuLevel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -101,6 +100,7 @@ import javax.net.ssl.SSLException
 class MainActivity : ComponentActivity(), Host {
     private lateinit var root: FrameLayout
     private lateinit var compose: ComposeView
+    private lateinit var controller: AppController
     private val hostState = MutableStateFlow(HostState())
     private lateinit var web: WebView
     private lateinit var servers: Servers
@@ -137,9 +137,6 @@ class MainActivity : ComponentActivity(), Host {
     private var handedOff = false
 
     private var afterConfirm: (() -> Unit)? = null
-
-    /** Set while the root manager may be asking the person. */
-    private var askingRoot = false
 
     private val confirmLock = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         handedOff = false
@@ -261,9 +258,10 @@ class MainActivity : ComponentActivity(), Host {
                 addView(web, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
             },
         )
+        publish()
         compose = ComposeView(this).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            val controller = AppController(
+            controller = AppController(
                 this@MainActivity,
                 this@MainActivity,
                 phoneStore,
@@ -433,6 +431,7 @@ class MainActivity : ComponentActivity(), Host {
         // and the palette changed with the wallpaper.
         pushState()
         tellDevice()
+        controller.resumed()
         ApkInstaller.resetPrompt()
         main.post(installs)
     }
@@ -636,7 +635,6 @@ class MainActivity : ComponentActivity(), Host {
             "quiet" -> applyQuiet(msg.optBoolean("on"))
             "open" -> servers.get(msg.getString("id"))?.takeIf { it.opens }?.let(::open)
             "phone" -> switchPhone(msg.optBoolean("on"))
-            "phoneRoot" -> switchRoot(msg.optBoolean("on"))
             "phoneShizuku" -> ShizukuAccess.requestPermission()
             "phoneFiles" -> openPhoneSettings(PhoneAccess.allFilesIntent(this))
             "phoneBattery" -> openPhoneSettings(
@@ -912,22 +910,9 @@ class MainActivity : ComponentActivity(), Host {
         pushState()
     }
 
-    /** su may wait for the person at the root manager's prompt, so it runs off the main thread. */
-    override fun switchRoot(on: Boolean) {
-        lifecycleScope.launch {
-            askingRoot = on
-            publish()
-            withContext(Dispatchers.IO) { Root.use(this@MainActivity, on) }
-            askingRoot = false
-            // The engine reads its environment once, so a running one starts over.
-            if (Engine.wanted(this@MainActivity)) EngineService.restart(this@MainActivity)
-            pushState()
-        }
-    }
-
     /** The Compose screens are in front unless a server's page is, or the launcher has a problem to tell. */
     private fun syncCompose() {
-        compose.visibility = if (current == null && problem == null) View.VISIBLE else View.GONE
+        if (::compose.isInitialized) compose.visibility = if (current == null && problem == null) View.VISIBLE else View.GONE
     }
 
     private fun publish() {
@@ -936,13 +921,6 @@ class MainActivity : ComponentActivity(), Host {
             supported = phone.getBoolean("supported"),
             engine = Engine.state,
             files = phone.getBoolean("files"),
-            battery = phone.getBoolean("battery"),
-            root = if (askingRoot) RootLevel.Asking else when (Root.known(this)) {
-                null -> RootLevel.Unasked
-                RootState.Granted -> if (Root.enabled(this)) RootLevel.On else RootLevel.Off
-                RootState.Denied -> RootLevel.Denied
-                RootState.Absent -> RootLevel.Absent
-            },
             shizuku = when (ShizukuAccess.state(this)) {
                 ShizukuState.Missing -> ShizukuLevel.None
                 ShizukuState.Ready -> ShizukuLevel.On
@@ -1035,11 +1013,13 @@ class MainActivity : ComponentActivity(), Host {
 
     override fun askShizuku() = ShizukuAccess.requestPermission()
 
-    override fun openFilesAccess() = openPhoneSettings(PhoneAccess.allFilesIntent(this))
+    override fun openFilesAccess() {
+        if (!openPhoneSettings(PhoneAccess.allFilesIntent(this))) toast(getString(R.string.no_app))
+    }
 
-    override fun openBattery() = openPhoneSettings(
-        if (PhoneAccess.battery(this)) Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS) else PhoneAccess.batteryIntent(this),
-    )
+    // Some phones leave the question out and have only the list of apps.
+    override fun openBattery() =
+        openPhoneSettings(PhoneAccess.batteryIntent(this)) || openPhoneSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
 
     override fun lookAt(phrase: String): PhraseError? = pairing.join(phrase).also { pushState() }
 
@@ -1066,12 +1046,12 @@ class MainActivity : ComponentActivity(), Host {
     override fun volumes(): List<PhoneVolume> {
         val manager = getSystemService(StorageManager::class.java)
         val own = Environment.getExternalStorageDirectory()
-        val found = mutableListOf(PhoneVolume(Volume("handy", own, own.usableSpace, own.totalSpace), getString(R.string.ui_stor_phone_name), false))
+        val found = mutableListOf(PhoneVolume(Volume("handy", own), getString(R.string.ui_stor_phone_name), false))
         // Cards and sticks show up as the app's own folder on them, whose parent chain ends at the volume's root.
         getExternalFilesDirs(null).drop(1).filterNotNull().forEachIndexed { i, dir ->
             val root = File(dir.path.substringBefore("/Android/"))
             val label = manager.getStorageVolume(dir)?.getDescription(this) ?: root.name
-            found += PhoneVolume(Volume("extern$i", root, root.usableSpace, root.totalSpace), label, true)
+            found += PhoneVolume(Volume("extern$i", root), label, true)
         }
         return found
     }
@@ -1100,13 +1080,14 @@ class MainActivity : ComponentActivity(), Host {
 
     override fun link(url: String) = openElsewhere(Uri.parse(url))
 
-    private fun openPhoneSettings(intent: Intent) {
+    private fun openPhoneSettings(intent: Intent): Boolean {
         handedOff = true
-        try {
+        return try {
             phoneSettings.launch(intent)
+            true
         } catch (_: ActivityNotFoundException) {
             handedOff = false
-            toast(getString(R.string.no_app))
+            false
         }
     }
 

@@ -109,4 +109,33 @@ class CleanupModelTest {
         m.start()
         assertTrue(engine.bodies("POST /api/android/cleanup").isEmpty())
     }
+
+    @Test
+    fun removedAppsAreThoseThePhoneDoesNotHaveWithMoreThanTheirNewestBackup() {
+        val backups = listOf(
+            app("gone-new", 9 * day, "b.gone", newest = true),
+            app("gone-old", 8 * day, "b.gone"),
+            app("gone-kept", 7 * day, "b.gone", protected = true),
+            app("here", 8 * day, "a.one"),
+            app("single", 8 * day, "c.single", newest = true),
+            PhoneBackup("photos", 8 * day, set = "BombVault Fotos"),
+        )
+        assertEquals(listOf(RemovedApp("b.gone", listOf("gone-old"), 10)), removedApps(backups, setOf("a.one")))
+    }
+
+    @Test
+    fun theOlderBackupsOfRemovedAppsAreDeletedTogether() = runBlocking {
+        val engine = FakeEngine(
+            "GET /api/android/backups" to list,
+            "GET /api/android/cleanup" to idle,
+            "GET /api/android/apps" to """{"ok":true,"apps":[{"package":"b.two","label":"Two"}]}""",
+        )
+        val m = model(engine)
+        m.openRemoved()
+        assertEquals(listOf("a.one"), m.state.value.removed.map { it.packageName })
+        assertEquals(80, m.state.value.frees)
+        m.start()
+        assertEquals(8, engine.bodies("POST /api/android/cleanup").single().getJSONArray("snapshots").length())
+        assertEquals(CleanupUi.Phase.Done, m.state.value.phase)
+    }
 }

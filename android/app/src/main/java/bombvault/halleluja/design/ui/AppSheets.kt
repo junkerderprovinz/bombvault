@@ -97,9 +97,11 @@ fun Windows(c: AppController, route: String) {
             Window.AllApps -> AllAppsSheet(c, route, close)
             is Window.OneApp -> AppSheet(c, route, window, close)
             Window.PickApps -> PickAppsSheet(c, close)
-            is Window.Quick -> QuickSheet(c, window.lot, close)
+            is Window.Quick -> if (window.lot == Lot.Removed) CleanupSheet(c, window.lot, close) else QuickSheet(c, window.lot, close)
             Window.NewPlan -> PlanSheet(c, close)
             is Window.PickFolder -> FolderSheet(c, window.use, close)
+            Window.Cleanup -> CleanupSheet(c, null, close)
+            Window.Tile -> TileSheet(c, close)
             null -> {
                 val restore by c.restore.state.collectAsState()
                 restore.sheet?.let { RestoreSheet(c, it) }

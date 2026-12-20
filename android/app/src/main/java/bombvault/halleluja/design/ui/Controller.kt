@@ -8,6 +8,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import bombvault.halleluja.design.BackupTile
+import bombvault.halleluja.design.EngineState
+import bombvault.halleluja.design.PhoneAccess
 import bombvault.halleluja.design.PhraseError
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.Server
@@ -16,27 +19,39 @@ import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.Versions
 import bombvault.halleluja.design.model.BackupModel
 import bombvault.halleluja.design.model.BackupNow
+import bombvault.halleluja.design.model.BatteryModel
+import bombvault.halleluja.design.model.BatteryState
+import bombvault.halleluja.design.model.CleanupModel
+import bombvault.halleluja.design.model.CleanupUi
 import bombvault.halleluja.design.model.FilesModel
 import bombvault.halleluja.design.model.Folder
 import bombvault.halleluja.design.model.LockAfter
 import bombvault.halleluja.design.model.Look
+import bombvault.halleluja.design.model.MoveStep
+import bombvault.halleluja.design.model.OpenPointsModel
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.Plan
 import bombvault.halleluja.design.model.RestoreModel
+import bombvault.halleluja.design.model.RootStep
 import bombvault.halleluja.design.model.ScheduleModel
 import bombvault.halleluja.design.model.ServerJob
 import bombvault.halleluja.design.model.ServerView
 import bombvault.halleluja.design.model.Storage
 import bombvault.halleluja.design.model.StorageModel
+import bombvault.halleluja.design.model.StorageRoomModel
 import bombvault.halleluja.design.model.Theme
 import bombvault.halleluja.design.model.Timing
 import bombvault.halleluja.design.model.readActivity
+import bombvault.halleluja.design.moveModel
 import bombvault.halleluja.design.phoneName
+import bombvault.halleluja.design.recoveryModel
+import bombvault.halleluja.design.rootModel
 import io.github.junkerderprovinz.glimstone.GlimListSelection
 import io.github.junkerderprovinz.glimstone.GlimToastAction
 import io.github.junkerderprovinz.glimstone.GlimToastSeverity
 import io.github.junkerderprovinz.glimstone.GlimToastState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -55,10 +70,10 @@ sealed interface ServerUi {
 }
 
 /** Apps a quick action backs up together. */
-enum class Lot { Missing, Updated }
+enum class Lot { Missing, Updated, Removed }
 
 /** What a folder is chosen for. */
-enum class FolderUse { Storage, Backup, Restore }
+enum class FolderUse { Storage, Backup, Restore, Move }
 
 /** The window over the page. */
 sealed interface Window {
@@ -68,6 +83,8 @@ sealed interface Window {
     data class Quick(val lot: Lot) : Window
     data object NewPlan : Window
     data class PickFolder(val use: FolderUse) : Window
+    data object Cleanup : Window
+    data object Tile : Window
 }
 
 /** The state of the screens and what they ask of the engine and the activity. */
@@ -83,6 +100,14 @@ class AppController(
     val restore = RestoreModel(api, store)
     val storage = StorageModel(api, store)
     private val schedule = ScheduleModel(api, store)
+    val battery = BatteryModel({ PhoneAccess.battery(context) }, host::openBattery)
+    val root = rootModel(context)
+    val tile = BackupTile.model(context)
+    val room = StorageRoomModel(api, store)
+    val openPoints = OpenPointsModel(store, battery.state, room.state)
+    val cleanup = CleanupModel(api, store, room)
+    val move = moveModel(context, api, store)
+    val recovery = recoveryModel(context, api)
     val toasts = GlimToastState()
 
     /** The rows of the page the person marked by a long press. */
@@ -96,7 +121,21 @@ class AppController(
 
     private fun write(f: () -> Unit) {
         f()
+        changed()
+    }
+
+    private fun changed() {
         rev++
+        openPoints.refresh()
+    }
+
+    /** Reads again what Android may have changed while another page was in front. */
+    fun resumed() {
+        val before = battery.state.value
+        battery.refresh()
+        root.refresh()
+        tile.refresh()
+        if (before == BatteryState.Optimised && battery.state.value == BatteryState.Exempt) say(R.string.ui_battery_done)
     }
 
     var route by mutableStateOf(if (store.welcomed) OVERVIEW else WELCOME)
@@ -108,13 +147,14 @@ class AppController(
     private var tab = OVERVIEW
 
     fun go(to: String) {
-        if (to.startsWith(SETTINGS) && !route.startsWith(SETTINGS) && route != WELCOME) tab = route
+        if (to.startsWith(SETTINGS) && !route.startsWith(SETTINGS) && route != WELCOME && !moving) tab = route
         show(to)
     }
 
     private fun show(to: String) {
         marked.clear()
         window = null
+        if (moving && to != MOVE && !to.startsWith(STORAGE)) leaveMove()
         route = to
     }
 
@@ -122,6 +162,8 @@ class AppController(
     fun back(): Boolean {
         val i = route.lastIndexOf('/')
         when {
+            route == MOVE -> moveBack()
+            moving && route.substringBeforeLast('/') == STORAGE -> show(MOVE)
             i >= 0 -> show(route.substring(0, i))
             route == SETTINGS -> show(tab)
             route != OVERVIEW && route != WELCOME -> show(OVERVIEW)
@@ -186,7 +228,7 @@ class AppController(
     }
 
     private fun storageSaved() {
-        rev++
+        changed()
         show(STORAGE)
         say(R.string.ui_stor_saved)
     }
@@ -198,10 +240,135 @@ class AppController(
     }
 
     /** Makes [folder] on the remote called [name] at [location] the place of the backups. */
-    fun chooseRemote(kind: String, name: String, location: String, folder: String) = attempt(R.string.ui_stor_fail) {
-        storage.saveFolder(kind, name, location, folder)
-        storageSaved()
+    fun chooseRemote(kind: String, name: String, location: String, folder: String) {
+        if (moving) {
+            show(MOVE)
+            withEngine { move.chooseRemote(kind, name, location, folder) }
+            return
+        }
+        attempt(R.string.ui_stor_fail) {
+            storage.saveFolder(kind, name, location, folder)
+            storageSaved()
+        }
     }
+
+    /** Whether the backups of an old phone are being brought over, where the storage pages choose its place and not this phone's own. */
+    var moving by mutableStateOf(false)
+        private set
+
+    /** Whether the move waits for the engine, which a phone that is being set up starts only now. */
+    var moveWaits by mutableStateOf(false)
+        private set
+    private var moveWork: Job? = null
+    private var moveFrom = WELCOME
+
+    fun startMove() {
+        moveFrom = route
+        moving = true
+        if (!store.phoneMode) host.switchPhone(true)
+        show(MOVE)
+    }
+
+    /** Shows a move that went on while the app was closed. */
+    fun followMove() {
+        if (moving) return
+        moving = true
+        show(MOVE)
+    }
+
+    fun moveFolder(volume: PhoneVolume, path: List<String>) =
+        withEngine { move.chooseFolder(volume.volume, path, (listOf(volume.label) + path).joinToString("/")) }
+
+    fun moveLook(key: String) = withEngine { move.look(key) }
+
+    /** Asks for root and looks again, since root brings in the data of the apps. */
+    fun moveRoot(on: Boolean) = withEngine {
+        val before = root.state.value.on
+        switchRoot(on)
+        if (root.state.value.on == before) return@withEngine
+        // The engine starts over with the new rights.
+        waitFor(RESTART_MS) { !engineRuns }
+        if (waitFor(ENGINE_MS) { engineRuns }) move.lookAgain()
+    }
+
+    fun moveGo() {
+        scope.launch {
+            move.start()
+            if (store.storage != null) changed()
+        }
+    }
+
+    fun moveDone() {
+        write { store.welcomed = true }
+        show(OVERVIEW)
+    }
+
+    private val engineRuns get() = host.state.value.access.engine == EngineState.Running
+
+    private fun withEngine(work: suspend () -> Unit) {
+        moveWork = scope.launch {
+            moveWaits = !engineRuns
+            val up = waitFor(ENGINE_MS) { engineRuns }
+            moveWaits = false
+            if (up) work() else warn(R.string.ui_engine_failed)
+        }
+    }
+
+    private fun moveBack() {
+        val step = move.state.value.step
+        if (step == MoveStep.Run) return
+        if (step == MoveStep.Done) return moveDone()
+        moveWork?.cancel()
+        moveWaits = false
+        scope.launch { if (!move.back()) show(moveFrom) }
+    }
+
+    private fun leaveMove() {
+        moving = false
+        moveWork?.cancel()
+        moveWaits = false
+        scope.launch { move.cancel() }
+        if (!store.phoneMode) host.switchPhone(false)
+    }
+
+    fun askBattery() {
+        if (!battery.ask()) warn(R.string.no_app)
+    }
+
+    /** Turns root on or off and says what the root manager answered. */
+    private suspend fun switchRoot(on: Boolean) {
+        if (!on) return root.turnOff()
+        root.turnOn()
+        val now = root.state.value
+        if (now.on) say(R.string.ui_root_yes) else if (now.step == RootStep.Refused) warn(R.string.ui_root_no)
+    }
+
+    fun useRoot(on: Boolean) {
+        scope.launch { switchRoot(on) }
+    }
+
+    /** Lists what the clean-up window offers, after one that still runs has ended. */
+    suspend fun listCleanUp(lot: Lot?) {
+        do {
+            if (lot == null) cleanup.open() else cleanup.openRemoved()
+        } while (cleanup.state.value.phase == CleanupUi.Phase.Done)
+    }
+
+    /** Deletes what the open clean-up window lists. It goes on when that is closed. */
+    fun cleanUp(lot: Lot?) {
+        scope.launch {
+            val ui = cleanup.state.value
+            val (text, count) = if (lot == null) R.plurals.ui_clean_done to ui.chosen.size else R.plurals.ui_gone_done to ui.removed.size
+            cleanup.start()
+            if (cleanup.state.value.phase != CleanupUi.Phase.Done) return@launch
+            if (window == Window.Cleanup || window == Window.Quick(Lot.Removed)) window = null
+            sayText(many(text, count))
+            restore.refresh()
+        }
+    }
+
+    /** Closes a notice for good, until the hidden ones are asked for again. */
+    fun dismiss(notice: String) = write { store.dismissed += notice }
 
     fun welcomeDone(phone: Boolean, server: Boolean) {
         write {
@@ -296,7 +463,11 @@ class AppController(
 
     private fun saveSchedule() {
         rev++
-        attempt(R.string.ui_sched_fail) { schedule.save() }
+        attempt(R.string.ui_sched_fail) {
+            schedule.save()
+            // A planned backup starts in the engine, which hands these on to a later phone.
+            api.keepChoices(device, store.snapshot())
+        }
     }
 
     fun setScheduleOn(on: Boolean) {
@@ -354,27 +525,14 @@ class AppController(
         }
     }
 
-    var keyText by mutableStateOf<String?>(null)
-        private set
-    var keyFailed by mutableStateOf(false)
-        private set
-
-    suspend fun loadKey() {
-        try {
-            keyText = api.backupKey()
-            keyFailed = false
-        } catch (_: EngineRefused) {
-            keyFailed = true
-        }
-    }
-
     fun keyWrittenDown() {
         write { store.keyWritten = true }
         say(R.string.ui_key_thanks)
     }
 
     fun copyKey() {
-        host.copy(keyText ?: return)
+        val key = recovery.state.value
+        host.copy(key.words.joinToString(" ").ifEmpty { key.hex })
         say(R.string.ui_key_copied)
     }
 
@@ -394,21 +552,21 @@ class AppController(
         pair = PairUi.Busy
         val known = host.state.value.servers.map { it.id }.toSet()
         scope.launch {
-            if (!waitFor { host.state.value.group.joining?.connected == true }) {
+            if (!waitFor(PAIR_WAIT_MS) { host.state.value.group.joining?.connected == true }) {
                 host.cancelJoin()
                 pair = PairUi.Failed
                 return@launch
             }
             host.adopt()
-            waitFor { host.state.value.servers.any { it.id !in known } }
+            waitFor(PAIR_WAIT_MS) { host.state.value.servers.any { it.id !in known } }
             val servers = host.state.value.servers
             pair = (servers.firstOrNull { it.id !in known } ?: servers.firstOrNull())?.let { PairUi.Done(it.name) } ?: PairUi.Failed
         }
     }
 
-    private suspend fun waitFor(there: () -> Boolean): Boolean {
+    private suspend fun waitFor(atMost: Long, there: () -> Boolean): Boolean {
         var waited = 0L
-        while (!there() && waited < PAIR_WAIT_MS) {
+        while (!there() && waited < atMost) {
             delay(POLL_MS)
             waited += POLL_MS
         }
@@ -424,6 +582,7 @@ class AppController(
         val answer = host.activity(server)
         val view = if (answer.status == 200) readActivity(answer.body) else null
         asked = asked + (server.id to if (view == null) ServerUi.Unreachable else ServerUi.Ready(view))
+        if (view != null) openPoints.server(server.id, server.name, view)
     }
 
     /** Asks [server] for a login on its receiver and returns the address of this phone's folder there, or null. */
@@ -434,6 +593,7 @@ class AppController(
 
     fun unpair(server: Server) {
         host.unpair(server)
+        openPoints.forgetServer(server.id)
         say(R.string.ui_unpaired, server.name)
     }
 
@@ -457,13 +617,14 @@ class AppController(
 
     /** Picks the settings back up once a file has been put in, and lets go of the step. */
     fun settingsRestored() {
-        rev++
+        changed()
         host.restoreCancel()
         say(R.string.ui_file_loaded)
     }
 
     companion object {
         const val WELCOME = "willkommen"
+        const val MOVE = "umzug"
         const val OVERVIEW = "uebersicht"
         const val BACKUP = "sichern"
         const val RESTORE = "wiederherstellen"
@@ -482,6 +643,10 @@ class AppController(
         const val PAIR = "$SERVERS/koppeln"
         const val RECEIVER = "$STORAGE/netzwerk/bombvault"
         private const val PAIR_WAIT_MS = 20_000L
+
+        /** Longer than the engine itself waits for its first answer. */
+        private const val ENGINE_MS = 100_000L
+        private const val RESTART_MS = 5000L
         private const val POLL_MS = 400L
     }
 }

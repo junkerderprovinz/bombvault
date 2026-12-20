@@ -93,12 +93,10 @@ class SettingsModelsTest {
         java.io.File(root, "Sicherungen").mkdirs()
         val engine = Engine()
         val store = PhoneStore(MemoryValues())
-        val volume = Volume("handy", root, 1)
-        StorageModel(EngineApi(engine), store).chooseFolder(volume, listOf("Sicherungen"), label = "Handy-Speicher/Sicherungen")
+        StorageModel(EngineApi(engine), store).chooseFolder(Volume("handy", root), listOf("Sicherungen"), label = "Handy-Speicher/Sicherungen")
         val body = engine.sent.single { it.second == "/api/repos" }.third
         assertEquals(java.io.File(root, "Sicherungen").path.replace('\\', '/'), body.getString("repo").replace('\\', '/'))
         assertEquals(Storage("local", "Handy-Speicher/Sicherungen", "r9", java.io.File(root, "Sicherungen").path), store.storage)
-        assertTrue(volume.holds(store.storage!!.path))
     }
 
     @Test
@@ -107,14 +105,14 @@ class SettingsModelsTest {
         java.io.File(root, "DCIM").mkdirs()
         java.io.File(root, ".hidden").mkdirs()
         java.io.File(root, "file.txt").writeText("x")
-        assertEquals(listOf("DCIM"), FolderPicker(Volume("handy", root, 1)).children())
+        assertEquals(listOf("DCIM"), FolderPicker(Volume("handy", root)).children())
     }
 
     @Test
     fun theFolderPickerWalksIntoAFolderAndBack() {
         val root = folder.newFolder("storage")
         java.io.File(root, "A/B").mkdirs()
-        val picker = FolderPicker(Volume("handy", root, 1))
+        val picker = FolderPicker(Volume("handy", root))
         picker.enter("A")
         assertEquals(listOf("B"), picker.children())
         picker.up()
@@ -124,7 +122,7 @@ class SettingsModelsTest {
     @Test
     fun aNewFolderIsMadeBelowThePath() {
         val root = folder.newFolder("storage")
-        val picker = FolderPicker(Volume("handy", root, 1))
+        val picker = FolderPicker(Volume("handy", root))
         assertEquals(null, picker.create(" Neu "))
         assertEquals(listOf("Neu"), picker.path)
         picker.up()
@@ -135,7 +133,7 @@ class SettingsModelsTest {
     fun aFolderNameThatDoesNotWorkSaysWhy() {
         val root = folder.newFolder("storage")
         java.io.File(root, "Urlaub").mkdirs()
-        val picker = FolderPicker(Volume("handy", root, 1))
+        val picker = FolderPicker(Volume("handy", root))
         assertEquals(NameFault.Characters, picker.create("a/b"))
         assertEquals(NameFault.Characters, picker.create(".."))
         assertEquals(NameFault.Taken, picker.create("urlaub"))
@@ -146,7 +144,7 @@ class SettingsModelsTest {
     fun theSearchKeepsTheFoldersThatHoldTheText() {
         val root = folder.newFolder("storage")
         listOf("Download", "Documents", "Music").forEach { java.io.File(root, it).mkdirs() }
-        assertEquals(listOf("Documents", "Download"), FolderPicker(Volume("handy", root, 1)).matching("DO"))
+        assertEquals(listOf("Documents", "Download"), FolderPicker(Volume("handy", root)).matching("DO"))
     }
 
     @Test

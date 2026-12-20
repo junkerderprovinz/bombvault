@@ -2,7 +2,7 @@
 <resources>
     <string name="saved">डाउनलोड में सहेजा गया: %1$s</string>
     <string name="save_failed">फ़ाइल सहेजी नहीं जा सकी: %1$s</string>
-    <string name="save_untrusted">सर्वर का प्रमाणपत्र बदल गया है। नया प्रमाणपत्र जाँचने के लिए इसे स्टार्ट स्क्रीन से फिर से खोलें।</string>
+    <string name="save_untrusted">सर्वर का प्रमाणपत्र बदल गया है। नया प्रमाणपत्र जाँचने के लिए सर्वर को फिर से खोलो।</string>
     <string name="no_app">इस फ़ोन पर कोई भी ऐप यह लिंक नहीं खोलता।</string>
     <string name="relay_no_download">फ़ाइलें सहेजना सिर्फ़ सर्वर के अपने पते पर काम करता है, रिले के ज़रिए नहीं।</string>
     <string name="page_crashed">पेज क्रैश हो गया, इसलिए ऐप ने उसे बंद कर दिया। सर्वर को फिर से खोलें।</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="saved">In Downloads gespeichert: %1$s</string>
     <string name="save_failed">Die Datei konnte nicht gespeichert werden: %1$s</string>
-    <string name="save_untrusted">Das Zertifikat des Servers hat sich geändert. Öffne ihn erneut über den Startbildschirm, um das neue zu prüfen.</string>
+    <string name="save_untrusted">Das Zertifikat des Servers hat sich geändert. Öffne den Server noch einmal, um das neue zu prüfen.</string>
     <string name="no_app">Keine App auf diesem Handy öffnet diesen Link.</string>
     <string name="relay_no_download">Dateien speichern geht nur unter der eigenen Adresse des Servers, nicht über das Relay.</string>
     <string name="page_crashed">Die Seite ist abgestürzt, deshalb hat die App sie geschlossen. Öffne den Server noch einmal.</string>
