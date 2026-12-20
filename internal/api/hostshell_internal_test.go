@@ -56,7 +56,7 @@ func TestSetHostShellOverridesDefault(t *testing.T) {
 
 func TestHookShellOnAndroidIsStartedByAbsolutePath(t *testing.T) {
 	sh := filepath.Join(t.TempDir(), "sh")
-	if err := os.WriteFile(sh, nil, 0o755); err != nil {
+	if err := os.WriteFile(sh, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	old := androidShell

@@ -12,7 +12,7 @@ import (
 
 func (p phone) writeDeviceState(t *testing.T, body string) {
 	t.Helper()
-	if err := os.WriteFile(filepath.Join(p.dir, "android", "conditions.json"), []byte(body), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(p.dir, "android", "conditions.json"), []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
 }

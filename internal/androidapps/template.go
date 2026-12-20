@@ -67,7 +67,7 @@ func (s Selector) Takes(a App, tags []string, now time.Time) bool {
 	if !scoped && name == "" && len(s.Tags) == 0 {
 		return false
 	}
-	if scoped && !(s.User && !a.System || s.System && a.System) {
+	if scoped && (a.System && !s.System || !a.System && !s.User) {
 		return false
 	}
 	if name != "" && !strings.Contains(strings.ToLower(a.Label), name) {

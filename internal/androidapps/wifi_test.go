@@ -75,7 +75,7 @@ func TestSavedNetworksAreReadWithTheirSecurityAndPassphrase(t *testing.T) {
 
 func TestPrintingANetworkNeverShowsItsPassphrase(t *testing.T) {
 	n := androidapps.WifiNetwork{SSID: "Home", Security: "wpa2", Passphrase: "correct horse"}
-	for _, s := range []string{fmt.Sprintf("%v", n), fmt.Sprintf("%+v", n), fmt.Sprintf("%s", n), fmt.Sprintf("%#v", n)} { //nolint:gosimple // the verbs are the point
+	for _, s := range []string{fmt.Sprintf("%v", n), fmt.Sprintf("%+v", n), fmt.Sprintf("%s", n), fmt.Sprintf("%#v", n)} { //nolint:staticcheck // S1025: a verb can print what another hides
 		if strings.Contains(s, "correct horse") {
 			t.Fatalf("leaked in %q", s)
 		}

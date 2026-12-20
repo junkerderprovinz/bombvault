@@ -333,7 +333,7 @@ func checkPackage(pkg string) error {
 // checkParts refuses parts a restore without root cannot put back. The
 // permissions can be granted by the Android app when it has Shizuku.
 func (e *Engine) checkParts(app App, parts []Part) error {
-	if e.InstallDir != "" && slices.ContainsFunc(parts, func(p Part) bool { return p != PartAPK && !(p == PartPermissions && e.Shizuku) }) {
+	if e.InstallDir != "" && slices.ContainsFunc(parts, func(p Part) bool { return p != PartAPK && (p != PartPermissions || !e.Shizuku) }) {
 		return fmt.Errorf("%s: restoring data needs root, only the app itself can be restored without it", app.Package)
 	}
 	return nil

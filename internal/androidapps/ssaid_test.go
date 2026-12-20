@@ -26,7 +26,7 @@ type capturingRepo struct {
 
 func (c *capturingRepo) Backup(ctx context.Context, paths, tags, excludes []string) (androidapps.Result, error) {
 	for _, p := range paths {
-		if b, err := os.ReadFile(p); err == nil {
+		if b, err := os.ReadFile(p); err == nil { //nolint:gosec // G304: the scratch file the engine wrote
 			c.saved[filepath.Base(p)] = string(b)
 		}
 	}
@@ -45,13 +45,13 @@ func (a abxRunner) Run(ctx context.Context, name string, args ...string) (string
 		if rErr != nil {
 			return "", rErr
 		}
-		return out, os.WriteFile(args[1], b[4:], 0o600)
+		return out, os.WriteFile(args[1], b[4:], 0o600) //nolint:gosec // G703: the scratch file the engine named
 	case "/system/bin/xml2abx":
 		b, rErr := os.ReadFile(args[0])
 		if rErr != nil {
 			return "", rErr
 		}
-		return out, os.WriteFile(args[1], append([]byte("ABX\x00"), b...), 0o600)
+		return out, os.WriteFile(args[1], append([]byte("ABX\x00"), b...), 0o600) //nolint:gosec // G703: as above
 	}
 	return out, err
 }
@@ -99,7 +99,7 @@ func TestTheDeviceIDIsReadFromTheBinaryFormatThroughAbx2xml(t *testing.T) {
 	if l.index("/system/bin/abx2xml ") < 0 || !strings.Contains(cap.saved["permissions.json"], "aaaa1111bbbb2222") {
 		t.Fatalf("log %v saved %q", l.lines, cap.saved["permissions.json"])
 	}
-	if b, _ := os.ReadFile(file); !strings.HasPrefix(string(b), "ABX\x00") {
+	if b, _ := os.ReadFile(file); !strings.HasPrefix(string(b), "ABX\x00") { //nolint:gosec // G304: a file of the test
 		t.Fatal("a backup must not change the file")
 	}
 }
@@ -126,14 +126,14 @@ func TestRestoredDeviceIDsAreWrittenOnceAfterTheRunAndNotBefore(t *testing.T) {
 	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartPermissions}); err != nil {
 		t.Fatal(err)
 	}
-	if b, _ := os.ReadFile(file); string(b) != ssaidXML {
+	if b, _ := os.ReadFile(file); string(b) != ssaidXML { //nolint:gosec // G304: a file of the test
 		t.Fatal("the file changed before the run was over")
 	}
 	n, err := e.WriteSSAID(context.Background())
 	if err != nil || n != 1 {
 		t.Fatalf("n=%d err=%v", n, err)
 	}
-	b, _ := os.ReadFile(file)
+	b, _ := os.ReadFile(file) //nolint:gosec // G304: a file of the test
 	got := string(b)
 	if !strings.Contains(got, `name="10333" value="0123456789abcdef" package="org.example.notes"`) {
 		t.Fatalf("file %s", got)
@@ -156,7 +156,7 @@ func TestADeviceIDForAnAppWithoutAnEntryGetsANewOne(t *testing.T) {
 	if _, err := e.WriteSSAID(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	b, _ := os.ReadFile(file)
+	b, _ := os.ReadFile(file) //nolint:gosec // G304: a file of the test
 	if !strings.Contains(string(b), `id="10" name="10333" value="0123456789abcdef" package="org.example.notes"`) {
 		t.Fatalf("file %s", b)
 	}
@@ -173,7 +173,7 @@ func TestTheBinaryFormatIsWrittenBackAsBinary(t *testing.T) {
 	if _, err := e.WriteSSAID(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	b, _ := os.ReadFile(file)
+	b, _ := os.ReadFile(file) //nolint:gosec // G304: a file of the test
 	if !strings.HasPrefix(string(b), "ABX\x00") || !strings.Contains(string(b), "0123456789abcdef") {
 		t.Fatalf("file %q", b)
 	}
@@ -189,7 +189,7 @@ func TestWithTheSwitchOffNoDeviceIDIsTouched(t *testing.T) {
 	if err != nil || n != 0 {
 		t.Fatalf("n=%d err=%v", n, err)
 	}
-	if b, _ := os.ReadFile(file); string(b) != ssaidXML {
+	if b, _ := os.ReadFile(file); string(b) != ssaidXML { //nolint:gosec // G304: a file of the test
 		t.Fatal("the file changed")
 	}
 }
@@ -211,7 +211,7 @@ func TestADeviceIDOfAnAppThatIsNotInstalledIsSkippedAndNoted(t *testing.T) {
 	if len(seen) != 1 || !strings.Contains(seen[0], "not installed") {
 		t.Fatalf("notes %v", seen)
 	}
-	if b, _ := os.ReadFile(file); string(b) != ssaidXML {
+	if b, _ := os.ReadFile(file); string(b) != ssaidXML { //nolint:gosec // G304: a file of the test
 		t.Fatal("the file changed")
 	}
 }

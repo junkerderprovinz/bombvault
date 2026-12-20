@@ -90,13 +90,13 @@ type phone struct {
 func newPhone(t *testing.T, root bool) phone {
 	t.Helper()
 	dir := t.TempDir()
-	if err := os.MkdirAll(filepath.Join(dir, "android", "icons"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "android", "icons"), 0o750); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "android", "apps.json"), []byte(phoneApps), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "android", "apps.json"), []byte(phoneApps), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "android", "icons", "org.example.notes.png"), []byte("png"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "android", "icons", "org.example.notes.png"), []byte("png"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	cfg := config.Config{
@@ -345,7 +345,7 @@ func TestATemplateRunPicksUpAnAppInstalledSinceTheLastRun(t *testing.T) {
 		t.Fatalf("first run = %v", run)
 	}
 	apps := strings.TrimSuffix(strings.TrimSpace(phoneApps), "]") + `,{"package":"org.example.maps","label":"Maps","uid":10002,"system":false,"apks":["/data/app/m/base.apk"]}]`
-	if err := os.WriteFile(filepath.Join(p.dir, "android", "apps.json"), []byte(apps), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(p.dir, "android", "apps.json"), []byte(apps), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	p.call(t, http.MethodPost, "/api/android/templates/"+id+"/run", "")
