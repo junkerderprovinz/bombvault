@@ -1,5 +1,8 @@
 package bombvault.halleluja.design.model
 
+import bombvault.halleluja.design.Phrase
+import bombvault.halleluja.design.PhraseError
+import bombvault.halleluja.design.RecoveryKey
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.MoveJob
@@ -19,6 +22,8 @@ data class MoveUi(
     val problem: MoveProblem? = null,
     /** The engine's own words behind [problem]. */
     val detail: String = "",
+    /** What is wrong with the typed words, with [MoveProblem.NotAKey]. */
+    val refused: PhraseError? = null,
     val place: Storage? = null,
     val phone: OldPhone? = null,
     val root: Boolean = false,
@@ -33,11 +38,6 @@ data class MoveUi(
     val movable: List<OldApp> get() = phone?.apps.orEmpty().filter { root || "apk" in it.parts }
 }
 
-private val KEY = Regex("[0-9a-f]{64}")
-
-/** The recovery key in [typed], whether written in blocks or in capitals, or null for anything else. */
-fun recoveryKey(typed: String): String? = typed.filterNot { it.isWhitespace() }.lowercase().takeIf { KEY.matches(it) }
-
 /**
  * Brings the last backup of an old phone to this one. Until [start] the old
  * place is only read. From then on this phone backs up there as well.
@@ -46,6 +46,9 @@ class MoveModel(
     private val api: EngineApi,
     private val store: PhoneStore,
     private val device: String,
+    private val phrase: Phrase,
+    /** Keeps the secret behind the typed words, so this phone can show them later. */
+    private val keepSecret: (ByteArray) -> Unit,
     private val pollMs: Long = 1000,
 ) {
     private val ui = MutableStateFlow(MoveUi())
@@ -53,7 +56,7 @@ class MoveModel(
 
     // The place becomes this phone's own when the person confirms, so until then it is kept out of the store.
     private val places = StorageModel(api, PhoneStore(MemoryValues()))
-    private var key = ""
+    private var key: RecoveryKey? = null
 
     /** The place that was added for this move and goes again when it is left. */
     private var added: Storage? = null
@@ -81,16 +84,15 @@ class MoveModel(
     /** Opens the place with the key as typed and shows what it holds. */
     suspend fun look(typed: String) {
         val place = ui.value.place ?: return
-        val cleaned = recoveryKey(typed)
-        if (cleaned == null) {
-            ui.update { it.copy(step = MoveStep.Key, problem = MoveProblem.NotAKey, detail = "") }
+        val read = RecoveryKey.read(typed, phrase).getOrElse { e ->
+            ui.update { it.copy(step = MoveStep.Key, problem = MoveProblem.NotAKey, detail = "", refused = (e as Phrase.Refused).reason) }
             return
         }
-        ui.update { it.copy(step = MoveStep.Search, problem = null, detail = "") }
+        ui.update { it.copy(step = MoveStep.Search, problem = null, detail = "", refused = null) }
         try {
             val root = api.status().root
-            val phone = api.lookAtOldPhone(place.repo, cleaned)
-            key = cleaned
+            val phone = api.lookAtOldPhone(place.repo, read.hex)
+            key = read
             val found = MoveUi(step = MoveStep.Found, place = place, phone = phone, root = root)
             ui.value = found.copy(
                 apps = found.movable.map { it.packageName }.toSet(),
@@ -117,15 +119,17 @@ class MoveModel(
     suspend fun start() {
         val now = ui.value
         val place = now.place ?: return
+        val opened = key ?: return
         if (now.step != MoveStep.Found) return
         ui.update { it.copy(step = MoveStep.Run, problem = null, job = MoveJob(running = true)) }
         try {
-            api.startMove(place.repo, key, now.apps.toList(), now.sets.associateWith { emptyList() }, now.wifi)
+            api.startMove(place.repo, opened.hex, now.apps.toList(), now.sets.associateWith { emptyList() }, now.wifi)
         } catch (e: EngineRefused) {
             return refused(e, MoveStep.Found)
         }
+        opened.secret?.let(keepSecret)
         added = null
-        key = ""
+        key = null
         goOnFromHere(place, if (now.settings) now.phone?.settings else null)
         watch()
     }
@@ -145,7 +149,7 @@ class MoveModel(
     /** Leaves the move. The old place and its backups stay as they are. */
     suspend fun cancel() {
         dropAdded()
-        key = ""
+        key = null
         ui.value = MoveUi()
     }
 

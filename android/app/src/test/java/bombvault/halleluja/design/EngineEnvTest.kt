@@ -84,7 +84,7 @@ class EngineEnvTest {
 
     @Test
     fun aKeyIsSixtyFourLowercaseHexCharacters() {
-        val key = toHex(newKey())
+        val key = RecoveryKey(newSecret()).hex
         assertTrue(Regex("[0-9a-f]{64}").matches(key))
         assertEquals("000fff", toHex(byteArrayOf(0, 15, -1)))
     }

@@ -1,7 +1,11 @@
 package bombvault.halleluja.design.model
 
+import bombvault.halleluja.design.Phrase
+import bombvault.halleluja.design.PhraseError
+import bombvault.halleluja.design.RecoveryKey
 import bombvault.halleluja.design.engine.EngineApi
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,6 +16,9 @@ import java.io.File
 class MoveModelTest {
     private val key = "ab12".repeat(16)
     private val typed = key.uppercase().chunked(8).joinToString(" ")
+    private val phrase = Phrase(File("src/main/assets/bip39-english.txt").readLines().filter { it.isNotBlank() })
+    private val words = "legal winner thank year wave sausage worth useful legal winner thank yellow"
+    private val kept = mutableListOf<ByteArray>()
 
     private val phone = """{"ok":true,"phone":{"device":"Old phone","at":500,"wifi":true,
         "apps":[{"package":"a.one","label":"One","parts":["apk","data"],"at":500,"bytes":10},
@@ -31,17 +38,35 @@ class MoveModelTest {
     private fun emptyStore() = PhoneStore(MemoryValues())
 
     private fun model(engine: FakeEngine, store: PhoneStore): MoveModel {
-        return MoveModel(EngineApi(engine), store, "New phone", pollMs = 1)
+        return MoveModel(EngineApi(engine), store, "New phone", phrase, { kept += it }, pollMs = 1)
     }
 
     private val volume = Volume("phone", File("/storage/emulated/0"), 0)
 
     @Test
-    fun aKeyIsReadHoweverItIsWritten() {
-        assertEquals(key, recoveryKey(typed))
-        assertEquals(key, recoveryKey("\n$key "))
-        assertNull(recoveryKey(key.dropLast(1)))
-        assertNull(recoveryKey("one two three four five six seven eight nine ten eleven twelve"))
+    fun theWordsOfTheOldPhoneOpenItsBackupsAndAreKept() = runBlocking {
+        val engine = engine(root = true)
+        val m = model(engine, emptyStore())
+        m.chooseFolder(volume, listOf("Backups"), "Old")
+        m.look(words)
+        assertTrue(kept.isEmpty())
+        m.start()
+
+        val wanted = RecoveryKey.read(words, phrase).getOrThrow()
+        assertEquals(wanted.hex, engine.bodies("POST /api/android/move/look").single().getString("key"))
+        assertEquals(wanted.hex, engine.bodies("POST /api/android/move").single().getString("key"))
+        assertArrayEquals(wanted.secret, kept.single())
+    }
+
+    @Test
+    fun aMistypedWordIsRefusedBeforeThePlaceIsAsked() = runBlocking {
+        val engine = engine(root = true)
+        val m = model(engine, emptyStore())
+        m.chooseFolder(volume, listOf("Backups"), "Old")
+        m.look(words.replace("sausage", "sausages"))
+        assertEquals(MoveProblem.NotAKey, m.state.value.problem)
+        assertEquals(PhraseError.UnknownWord("sausages", 6), m.state.value.refused)
+        assertTrue(engine.bodies("POST /api/android/move/look").isEmpty())
     }
 
     @Test
@@ -106,6 +131,7 @@ class MoveModelTest {
 
         val asked = engine.bodies("POST /api/android/move").single()
         assertEquals(key, asked.getString("key"))
+        assertTrue(kept.isEmpty())
         assertEquals("""["a.one"]""", asked.getJSONArray("apps").toString())
         val set = asked.getJSONArray("sets").getJSONObject(0)
         assertEquals("BombVault_Fotos", set.getString("name"))

@@ -20,6 +20,9 @@ import javax.crypto.spec.GCMParameterSpec
 object EngineKey {
     private const val PREFS = "engine"
     private const val WRAPPED = "appKey"
+
+    /** The secrets behind the twelve words, one wrapped secret per line. */
+    private const val RECOVERY = "recovery"
     private const val ALIAS = "engine"
     private const val IV_SIZE = 12
 
@@ -27,9 +30,22 @@ object EngineKey {
     fun hex(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs.getString(WRAPPED, null)?.let { return toHex(unwrap(it)) }
-        val fresh = newKey()
-        prefs.edit().putString(WRAPPED, wrap(fresh)).commit()
-        return toHex(fresh)
+        val fresh = RecoveryKey(newSecret())
+        prefs.edit().putString(WRAPPED, wrap(fromHex(fresh.hex))).putString(RECOVERY, wrap(fresh.secret!!)).commit()
+        return fresh.hex
+    }
+
+    /** The secrets whose words this phone can show: its own, and those of phones it took over. */
+    @Synchronized
+    fun secrets(context: Context): List<ByteArray> =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(RECOVERY, "")!!.lines().filter { it.isNotEmpty() }.map(::unwrap)
+
+    /** Keeps the [secret] of a phone this one took over, so its words can be shown again. */
+    @Synchronized
+    fun keep(context: Context, secret: ByteArray) {
+        if (secrets(context).any(secret::contentEquals)) return
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        prefs.edit().putString(RECOVERY, listOf(prefs.getString(RECOVERY, "")!!, wrap(secret)).filter { it.isNotEmpty() }.joinToString("\n")).commit()
     }
 
     private fun secretKey(): SecretKey {
@@ -58,7 +74,9 @@ object EngineKey {
     }
 }
 
-internal fun newKey(random: SecureRandom = SecureRandom()): ByteArray = ByteArray(32).also(random::nextBytes)
+internal fun newSecret(random: SecureRandom = SecureRandom()): ByteArray = ByteArray(Phrase.SECRET_LEN).also(random::nextBytes)
 
 /** The form the engine reads: 64 lowercase hex characters. */
 internal fun toHex(key: ByteArray): String = key.joinToString("") { "%02x".format(it) }
+
+internal fun fromHex(key: String): ByteArray = key.chunked(2).map { it.toInt(16).toByte() }.toByteArray()

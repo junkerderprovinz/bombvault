@@ -11,11 +11,10 @@ sealed class PhraseError {
 }
 
 /**
- * Phrase decodes the twelve pairing words into the group secret, the way
- * internal/seedphrase does on the server: BIP39 English, 128 bits and a 4-bit
- * checksum.
+ * Phrase writes a 128-bit secret as twelve words and reads it back, the way the
+ * server does: BIP39 English with a 4-bit checksum.
  */
-class Phrase(words: List<String>) {
+class Phrase(private val words: List<String>) {
     constructor(context: Context) : this(context.assets.open("bip39-english.txt").bufferedReader().readLines().filter { it.isNotBlank() })
 
     private val index = words.withIndex().associate { (i, w) -> w to i }
@@ -39,12 +38,23 @@ class Phrase(words: List<String>) {
         return if (want == have) Result.success(secret) else Result.failure(Refused(PhraseError.Checksum))
     }
 
+    fun encode(secret: ByteArray): List<String> {
+        require(secret.size == SECRET_LEN)
+        val full = secret + MessageDigest.getInstance("SHA-256").digest(secret)[0]
+        return List(WORDS) { i ->
+            words[(0 until BITS).fold(0) { acc, b ->
+                val bit = i * BITS + b
+                acc shl 1 or (full[bit / 8].toInt() shr (7 - bit % 8) and 1)
+            }]
+        }
+    }
+
     class Refused(val reason: PhraseError) : Exception()
 
     companion object {
         private const val WORDS = 12
         private const val BITS = 11
-        private const val SECRET_LEN = 16
+        const val SECRET_LEN = 16
         private const val CHECKSUM_BITS = 4
     }
 }
