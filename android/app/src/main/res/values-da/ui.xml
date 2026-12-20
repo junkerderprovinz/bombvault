@@ -610,6 +610,8 @@
     <string name="ui_signin_as">Logget ind som %1$s</string>
     <string name="ui_signin_none">Der er ingen browser på denne telefon at logge ind med.</string>
     <string name="ui_signin_pick">Hvor skal sikkerhedskopierne hen?</string>
+    <string name="ui_app_perms_save">Sikkerhedskopiér også tilladelser</string>
+    <string name="ui_app_perms_save_tip">BombVault husker, hvad appen må.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

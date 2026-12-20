@@ -1,7 +1,7 @@
 # Privacy policy: BombVault Android app
 
-Last updated: 20 December 2026. Applies to version 9.7.0 and later, until this
-date changes.
+Last updated: 20 December 2026. This policy applies to app releases from that
+date on.
 
 ## The short version
 

@@ -240,8 +240,12 @@ class EngineApi(private val transport: Transport) {
     }
 
     /** Backs up the apps, the networks and then the file sets [folders] in one run. */
-    suspend fun backup(packages: List<String>, parts: List<String>, repo: String = "", folders: List<String> = emptyList(), wifi: Boolean = false) {
-        post("/api/android/apps/backup", runBody(packages, parts, repo).put("folders", JSONArray(folders)).put("wifi", wifi))
+    suspend fun backup(
+        packages: List<String>, parts: List<String>, repo: String = "", withoutPermissions: Set<String> = emptySet(),
+        folders: List<String> = emptyList(), wifi: Boolean = false,
+    ) {
+        val body = runBody(packages, parts, repo).put("withoutPermissions", JSONArray(withoutPermissions.sorted()))
+        post("/api/android/apps/backup", body.put("folders", JSONArray(folders)).put("wifi", wifi))
     }
 
     /** The last backups, restores and clean-ups of the phone, the newest first. */
@@ -430,11 +434,12 @@ class EngineApi(private val transport: Transport) {
     }
 
     /** Saves [t], whose apps are the ones the person installed but for the [excluded] ones, as a new template when it has no id. */
-    suspend fun saveTemplate(t: Template, excluded: Set<String>, repo: String) {
+    suspend fun saveTemplate(t: Template, excluded: Set<String>, withoutPermissions: Set<String>, repo: String) {
         val body = JSONObject()
             .put("name", t.name)
             .put("select", JSONObject().put("user", true).put("system", false).put("exclude", JSONArray(excluded.sorted())))
             .put("parts", JSONArray(t.parts))
+            .put("withoutPermissions", JSONArray(withoutPermissions.sorted()))
             .put("folders", t.folders)
             .put("phone", t.phone)
             .put("task", if (t.cleanup) CLEANUP else "")

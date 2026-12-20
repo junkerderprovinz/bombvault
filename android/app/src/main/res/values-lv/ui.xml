@@ -610,6 +610,8 @@
     <string name="ui_signin_as">Pierakstījies kā %1$s</string>
     <string name="ui_signin_none">Šajā tālrunī nav pārlūka, ar ko pierakstīties.</string>
     <string name="ui_signin_pick">Kur likt rezerves kopijas?</string>
+    <string name="ui_app_perms_save">Dublēt arī atļaujas</string>
+    <string name="ui_app_perms_save_tip">BombVault atceras, ko lietotnei atļauts darīt.</string>
     <plurals name="ui_apps">
         <item quantity="zero">%d lietotņu</item>
         <item quantity="one">%d lietotne</item>

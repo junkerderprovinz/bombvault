@@ -280,8 +280,9 @@ fun TipRow(
 
 /** A setting: its name at the start and its control at the end, or under the name where both do not fit. A [wide] control takes the room there is. */
 @Composable
-fun FormRow(label: String, tip: String? = null, wide: Boolean = false, control: @Composable () -> Unit) {
-    Layout({ Named(label, tip); Box(propagateMinConstraints = true) { control() } }, Modifier.fillMaxWidth().padding(vertical = GlimMetrics.space3)) { (name, slot), constraints ->
+fun FormRow(label: String, tip: String? = null, wide: Boolean = false, dim: Boolean = false, control: @Composable () -> Unit) {
+    val color = if (dim) GlimTheme.colors.stoneTextMuted else GlimTheme.colors.stoneText
+    Layout({ Named(label, tip, color = color); Box(propagateMinConstraints = true) { control() } }, Modifier.fillMaxWidth().padding(vertical = GlimMetrics.space3)) { (name, slot), constraints ->
         val width = constraints.maxWidth
         val gap = GlimMetrics.space6.roundToPx()
         val n = name.measure(Constraints(maxWidth = width))

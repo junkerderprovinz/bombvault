@@ -610,6 +610,8 @@
     <string name="ui_signin_as">Zalogowano jako %1$s</string>
     <string name="ui_signin_none">Na tym telefonie nie ma przeglądarki do logowania.</string>
     <string name="ui_signin_pick">Dokąd mają trafiać kopie?</string>
+    <string name="ui_app_perms_save">Zapisuj też uprawnienia</string>
+    <string name="ui_app_perms_save_tip">BombVault pamięta, co wolno aplikacji.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikacja</item>
         <item quantity="few">%d aplikacje</item>

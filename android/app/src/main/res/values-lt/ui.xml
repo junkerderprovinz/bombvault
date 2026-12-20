@@ -610,6 +610,8 @@
     <string name="ui_signin_as">Prisijungta kaip %1$s</string>
     <string name="ui_signin_none">Šiame telefone nėra naršyklės prisijungti.</string>
     <string name="ui_signin_pick">Kur dėti atsargines kopijas?</string>
+    <string name="ui_app_perms_save">Kopijuoti ir leidimus</string>
+    <string name="ui_app_perms_save_tip">BombVault įsimena, kas programai leidžiama.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d programa</item>
         <item quantity="few">%d programos</item>

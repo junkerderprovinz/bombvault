@@ -23,7 +23,7 @@ data class Plan(
 
 /** Keeps the plans as the templates the engine runs on time, the main one and the person's own. */
 class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
-    /** Writes the main plan, and the place, the conditions and the left out apps into the others. */
+    /** Writes the main plan, and the place, the conditions and what stays out into the others. */
     suspend fun save() {
         val cadence = if (store.scheduleOn) store.timing.cadence else "off"
         val templates = api.templates()
@@ -73,7 +73,7 @@ class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
         phone = PlanPart.Phone in parts,
     )
 
-    private suspend fun put(t: Template) = api.saveTemplate(t, store.excluded, store.storage?.repo ?: "")
+    private suspend fun put(t: Template) = api.saveTemplate(t, store.excluded, store.withoutPermissions, store.storage?.repo ?: "")
 
     companion object {
         const val NAME = "BombVault Handy"

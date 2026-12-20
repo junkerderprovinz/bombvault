@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+
+        <!-- Exported, because adb opens it for the store pictures. -->
+        <activity
+            android:name=".ExampleActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:label="BombVault Example" />
+
+    </application>
+
+</manifest>

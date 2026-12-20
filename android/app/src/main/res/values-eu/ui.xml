@@ -610,6 +610,8 @@
     <string name="ui_signin_as">Saioa hasita: %1$s</string>
     <string name="ui_signin_none">Telefono honetan ez dago saioa hasteko nabigatzailerik.</string>
     <string name="ui_signin_pick">Nora joan behar dute babeskopiek?</string>
+    <string name="ui_app_perms_save">Gorde baimenak ere</string>
+    <string name="ui_app_perms_save_tip">BombVaultek gogoan du aplikazioak zer egin dezakeen.</string>
     <plurals name="ui_apps">
         <item quantity="one">aplikazio %d</item>
         <item quantity="other">%d aplikazio</item>

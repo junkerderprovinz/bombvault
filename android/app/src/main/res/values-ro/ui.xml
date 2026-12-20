@@ -610,6 +610,8 @@
     <string name="ui_signin_as">Autentificat ca %1$s</string>
     <string name="ui_signin_none">Pe acest telefon nu există un browser pentru autentificare.</string>
     <string name="ui_signin_pick">Unde să ajungă copiile de rezervă?</string>
+    <string name="ui_app_perms_save">Salvează și permisiunile</string>
+    <string name="ui_app_perms_save_tip">BombVault ține minte ce are voie să facă aplicația.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplicație</item>
         <item quantity="few">%d aplicații</item>

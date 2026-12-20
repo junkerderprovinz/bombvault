@@ -38,6 +38,13 @@ class BackupNowTest {
     }
 
     @Test
+    fun permissionsStayOutForTheAppsThatLeaveThemOut() = runBlocking {
+        val engine = engine(root = true)
+        backup(engine, phoneStore().also { it.withoutPermissions = setOf("a.one") }).start()
+        assertEquals("""["a.one"]""", sent(engine).getJSONArray("withoutPermissions").toString())
+    }
+
+    @Test
     fun withoutRootOnlyTheInstallersAreAskedFor() = runBlocking {
         val engine = engine(root = false)
         assertTrue(backup(engine).start())

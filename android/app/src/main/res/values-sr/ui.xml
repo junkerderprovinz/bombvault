@@ -610,6 +610,8 @@
     <string name="ui_signin_as">Пријављено као %1$s</string>
     <string name="ui_signin_none">На овом телефону нема прегледача за пријаву.</string>
     <string name="ui_signin_pick">Где да иду резервне копије?</string>
+    <string name="ui_app_perms_save">Чувај и дозволе</string>
+    <string name="ui_app_perms_save_tip">BombVault памти шта апликација сме да ради.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d апликација</item>
         <item quantity="few">%d апликације</item>

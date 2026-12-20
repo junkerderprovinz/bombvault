@@ -17,8 +17,8 @@ sealed interface ImportStep {
     data class Password(val wrong: Boolean) : ImportStep
     data class Words(val error: PhraseError?) : ImportStep
 
-    /** What the file holds. [exportedAt] is 0 and [app] empty in a file that does not say. */
-    data class Preview(val exportedAt: Long, val app: String, val servers: Int, val withCredentials: Boolean, val areas: List<SettingsArea>) : ImportStep
+    /** What the file [name] holds. [exportedAt] is 0 and [app] empty in a file that does not say. */
+    data class Preview(val name: String, val exportedAt: Long, val app: String, val servers: Int, val withCredentials: Boolean, val areas: List<SettingsArea>) : ImportStep
     data object Done : ImportStep
     data class Refused(val why: SettingsFile.Why) : ImportStep
 }
@@ -33,11 +33,13 @@ class ImportModel(
     val state: StateFlow<ImportStep> = step
 
     private var file: SettingsFile.Parsed? = null
+    private var name = ""
     private var secrets = emptyMap<String, String>()
 
-    /** Takes the content of a file, or null for one that could not be read. */
-    fun open(text: String?) {
+    /** Takes the content of the file called [name], or null for one that could not be read. */
+    fun open(text: String?, name: String = "") {
         cancel()
+        this.name = name
         try {
             val parsed = SettingsFile.parse(text ?: throw SettingsFile.Refused(SettingsFile.Why.Broken))
             file = parsed
@@ -95,6 +97,6 @@ class ImportModel(
             SettingsArea.Look.takeIf { look.isNotEmpty() || "oled" in parsed.backup.phone },
             SettingsArea.Phone.takeIf { phone.isNotEmpty() || parsed.backup.phone.keys.any { it != "oled" } },
         )
-        return ImportStep.Preview(parsed.origin.exportedAt, parsed.origin.app, parsed.backup.servers.size, parsed.withCredentials, areas)
+        return ImportStep.Preview(name, parsed.origin.exportedAt, parsed.origin.app, parsed.backup.servers.size, parsed.withCredentials, areas)
     }
 }

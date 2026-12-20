@@ -610,6 +610,8 @@
     <string name="ui_signin_as">Виконано вхід: %1$s</string>
     <string name="ui_signin_none">На цьому телефоні немає браузера для входу.</string>
     <string name="ui_signin_pick">Куди зберігати копії?</string>
+    <string name="ui_app_perms_save">Зберігати й дозволи</string>
+    <string name="ui_app_perms_save_tip">BombVault пам\'ятає, що дозволено застосунку.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d застосунок</item>
         <item quantity="few">%d застосунки</item>

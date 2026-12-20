@@ -92,6 +92,8 @@ type Template struct {
 	Builtin bool     `json:"builtin,omitempty"`
 	Select  Selector `json:"select"`
 	Parts   []Part   `json:"parts"`
+	// WithoutPermissions lists packages whose permissions stay out of Parts.
+	WithoutPermissions []string `json:"withoutPermissions,omitempty"`
 	// Repo is the id of the storage location, empty for the default one.
 	Repo string `json:"repo,omitempty"`
 	// Cadence is a schedule in the words the other schedules use or "hours N",
@@ -157,6 +159,7 @@ func (t Template) Copy(name string) Template {
 	c.ID, c.Builtin, c.LastRunAt, c.ScheduledAt = "", false, 0, 0
 	c.Name = name
 	c.Parts = slices.Clone(t.Parts)
+	c.WithoutPermissions = slices.Clone(t.WithoutPermissions)
 	c.Select.Packages = slices.Clone(t.Select.Packages)
 	c.Select.Tags = slices.Clone(t.Select.Tags)
 	c.Select.Exclude = slices.Clone(t.Select.Exclude)

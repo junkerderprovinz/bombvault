@@ -495,6 +495,11 @@ class AppController(
         saveSchedule()
     }
 
+    fun savePermissions(app: String, on: Boolean) {
+        backup.savePermissions(app, on)
+        saveSchedule()
+    }
+
     fun addFolder(path: List<String>) = attempt(R.string.ui_folder_fail) {
         if (backup.addFolder(path)) say(R.string.ui_folder_added) else warn(R.string.ui_folder_taken)
     }

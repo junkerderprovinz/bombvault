@@ -102,8 +102,13 @@ class PhoneStore(private val v: Values) {
 
     /** Packages left out of the backup, which the engine takes as part of what each run names. */
     var excluded: Set<String>
-        get() = v.text("excluded").split('\n').filter { it.isNotEmpty() }.toSet()
+        get() = packages("excluded")
         set(s) = v.put("excluded", s.joinToString("\n"))
+
+    /** Packages whose permissions stay out of their backups. */
+    var withoutPermissions: Set<String>
+        get() = packages("withoutPermissions")
+        set(s) = v.put("withoutPermissions", s.joinToString("\n"))
 
     /** Whether the saved Wi-Fi networks go into the backup. */
     var wifi: Boolean
@@ -205,10 +210,12 @@ class PhoneStore(private val v: Values) {
         }
     }
 
+    private fun packages(key: String) = v.text(key).split('\n').filter { it.isNotEmpty() }.toSet()
+
     private fun carried(key: String) = key != "sched.template" && CARRIED.any { key == it || key.startsWith("$it.") }
 
     private companion object {
-        val CARRIED = listOf("theme", "keyWritten", "sched", "excluded", "wifi", "lock", "look")
+        val CARRIED = listOf("theme", "keyWritten", "sched", "excluded", "withoutPermissions", "wifi", "lock", "look")
         val NUMBERS = setOf("sched.min", "sched.n", "lock.count")
         val SWITCHES = setOf(
             "keyWritten", "wifi", "sched.on", "sched.wifi", "sched.charge", "lock.bio", "lock.hours",

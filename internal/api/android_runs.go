@@ -14,12 +14,25 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
-func itemsOf(apps []androidapps.App, parts []androidapps.Part, repoID string) []androidItem {
+// itemsOf takes parts of each app, but no permissions of the packages in
+// withoutPerms. An app with nothing left to take is not in the result.
+func itemsOf(apps []androidapps.App, parts []androidapps.Part, repoID string, withoutPerms []string) []androidItem {
+	fewer := slices.DeleteFunc(slices.Clone(parts), func(p androidapps.Part) bool { return p == androidapps.PartPermissions })
 	items := make([]androidItem, 0, len(apps))
 	for _, a := range apps {
-		items = append(items, androidItem{app: a, parts: parts, repoID: repoID})
+		it := androidItem{app: a, parts: parts, repoID: repoID}
+		if slices.Contains(withoutPerms, a.Package) {
+			it.parts = fewer
+		}
+		if len(it.parts) > 0 {
+			items = append(items, it)
+		}
 	}
 	return items
+}
+
+func wifiItem(repoID string) androidItem {
+	return androidItem{app: wifiApp, parts: []androidapps.Part{androidapps.PartWifi}, repoID: repoID}
 }
 
 // itemsOfVersions are the restores that put the given backups back, one for each

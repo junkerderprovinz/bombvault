@@ -192,9 +192,13 @@ private fun AppSheet(c: AppController, route: String, window: Window.OneApp, clo
         }
         GroupHead(stringResource(R.string.ui_app_perms), if (saving) null else stringResource(R.string.ui_app_perms_tip))
         val permissions = remember(id) { c.host.permissions(id) }
+        val kept = !saving || id !in backup.withoutPermissions
         if (permissions.isEmpty()) GlimText(stringResource(R.string.ui_app_perms_none), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
         permissions.forEach { p ->
-            FormRow(p.name) { if (p.granted) OkBadge(stringResource(R.string.ui_allowed)) else GlimBadge(stringResource(R.string.ui_perm_no)) }
+            FormRow(p.name, dim = !kept) { if (p.granted) OkBadge(stringResource(R.string.ui_allowed)) else GlimBadge(stringResource(R.string.ui_perm_no)) }
+        }
+        if (saving && backup.root) {
+            SwitchRow(stringResource(R.string.ui_app_perms_save), kept, { c.savePermissions(id, it) }, stringResource(R.string.ui_app_perms_save_tip))
         }
     }
 }

@@ -22,7 +22,10 @@ class BackupNow(
         val folders = api.fileSets().map { it.id }
         api.keepChoices(device, store.snapshot())
         val networks = if (root && store.wifi) savedNetworks() else 0
-        api.backup(packages, BackupModel.partsWith(root), store.storage?.repo ?: "", folders, wifi = networks != null && networks > 0)
+        api.backup(
+            packages, BackupModel.partsWith(root), store.storage?.repo ?: "", store.withoutPermissions,
+            folders, wifi = networks != null && networks > 0,
+        )
         store.lastRun = System.currentTimeMillis() / 1000
         return networks != null
     }
