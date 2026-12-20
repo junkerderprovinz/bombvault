@@ -38,6 +38,7 @@ data class HostState(
     val access: Access = Access(),
     val servers: List<Server> = emptyList(),
     val group: Group = Group(),
+    val camera: Boolean = false,
     val lockOn: Boolean = false,
     val lockAvailable: Boolean = false,
     val oled: Boolean = false,
@@ -59,6 +60,9 @@ interface Host {
 
     /** Asks Android to leave the app out of battery optimisation. Returns false when this phone has no page for it. */
     fun openBattery(): Boolean
+
+    /** Asks for the camera, or opens its settings page once Android stops asking. */
+    fun askCamera()
     fun setLock(on: Boolean)
     fun useOled(on: Boolean)
     fun useQuiet(on: Boolean)

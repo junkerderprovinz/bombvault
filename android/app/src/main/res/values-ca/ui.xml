@@ -583,6 +583,8 @@
     <string name="ui_last_removed">Eliminats</string>
     <string name="ui_by_hand">A mà</string>
     <string name="ui_last_changes">Canvis</string>
+    <string name="ui_quick_back">Restaura les apps que falten</string>
+    <string name="ui_quick_newer">Restaura les versions més noves</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="many">%d d\'apps</item>

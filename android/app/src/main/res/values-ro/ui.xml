@@ -583,6 +583,8 @@
     <string name="ui_last_removed">Eliminate</string>
     <string name="ui_by_hand">Manual</string>
     <string name="ui_last_changes">Modificări</string>
+    <string name="ui_quick_back">Restaurează aplicațiile lipsă</string>
+    <string name="ui_quick_newer">Restaurează versiunile mai noi</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplicație</item>
         <item quantity="few">%d aplicații</item>

@@ -583,6 +583,8 @@
     <string name="ui_last_removed">Kenduak</string>
     <string name="ui_by_hand">Eskuz</string>
     <string name="ui_last_changes">Aldaketak</string>
+    <string name="ui_quick_back">Berreskuratu falta diren aplikazioak</string>
+    <string name="ui_quick_newer">Berreskuratu bertsio berriagoak</string>
     <plurals name="ui_apps">
         <item quantity="one">aplikazio %d</item>
         <item quantity="other">%d aplikazio</item>

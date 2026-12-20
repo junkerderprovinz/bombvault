@@ -583,6 +583,8 @@
     <string name="ui_last_removed">Видалено</string>
     <string name="ui_by_hand">Вручну</string>
     <string name="ui_last_changes">Зміни</string>
+    <string name="ui_quick_back">Відновити відсутні застосунки</string>
+    <string name="ui_quick_newer">Відновити новіші версії</string>
     <plurals name="ui_apps">
         <item quantity="one">%d застосунок</item>
         <item quantity="few">%d застосунки</item>

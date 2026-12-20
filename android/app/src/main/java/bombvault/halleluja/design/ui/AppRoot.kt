@@ -85,7 +85,7 @@ private fun Shell(c: AppController, host: HostState) {
         }
         if (c.marked.active) SelectionDock(c, route) else if (!c.moving) GlimBottomNav(tabs.map { tabOf(it) }, route, c::go)
     }
-    Windows(c, route)
+    Windows(c, host, route)
     GlimTour(
         tour,
         c.tour.map { tourStep(c, it) },

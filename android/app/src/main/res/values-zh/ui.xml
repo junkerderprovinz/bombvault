@@ -583,6 +583,8 @@
     <string name="ui_last_removed">已删除</string>
     <string name="ui_by_hand">手动</string>
     <string name="ui_last_changes">变更</string>
+    <string name="ui_quick_back">恢复缺少的应用</string>
+    <string name="ui_quick_newer">恢复较新的版本</string>
     <plurals name="ui_apps">
         <item quantity="other">%d 个应用</item>
     </plurals>

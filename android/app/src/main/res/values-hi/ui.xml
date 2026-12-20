@@ -583,6 +583,8 @@
     <string name="ui_last_removed">हटाए गए</string>
     <string name="ui_by_hand">हाथ से</string>
     <string name="ui_last_changes">बदलाव</string>
+    <string name="ui_quick_back">छूटे हुए ऐप्स रीस्टोर करो</string>
+    <string name="ui_quick_newer">नए वर्शन रीस्टोर करो</string>
     <plurals name="ui_apps">
         <item quantity="one">%d ऐप</item>
         <item quantity="other">%d ऐप्स</item>

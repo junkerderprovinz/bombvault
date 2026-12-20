@@ -89,7 +89,7 @@ fun backupsText(count: Int): String = pluralStringResource(R.plurals.ui_backups,
 
 /** The window that is open over the page, if one is. */
 @Composable
-fun Windows(c: AppController, route: String) {
+fun Windows(c: AppController, host: HostState, route: String) {
     val close = { c.window = null }
     val window = c.window
     key(window) {
@@ -103,6 +103,7 @@ fun Windows(c: AppController, route: String) {
             Window.Cleanup -> CleanupSheet(c, null, close)
             Window.Tile -> TileSheet(c, close)
             Window.News -> NewsSheet(c, close)
+            Window.Scan -> ScanSheet(c, host, close)
             null -> {
                 val restore by c.restore.state.collectAsState()
                 restore.sheet?.let { RestoreSheet(c, it) }
@@ -132,7 +133,7 @@ private fun AllAppsSheet(c: AppController, route: String, close: () -> Unit) {
                 ListRow(
                     label,
                     lead = { AppIcon(id, label) },
-                    sub = if (saving && app != null) backupSub(app, out) else backupsText(restore.backupsOf(id).size),
+                    sub = if (saving && app != null) backupSub(app, out) else stored(run?.versionOf(id).orEmpty(), backupsText(restore.backupsOf(id).size)),
                     dim = out,
                     onClick = { c.window = Window.OneApp(id, fromList = true) },
                 )
@@ -176,7 +177,8 @@ private fun AppSheet(c: AppController, route: String, window: Window.OneApp, clo
         Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6), verticalAlignment = Alignment.CenterVertically) {
             AppIcon(id, label)
             val size = sizeOf(bytes)
-            GlimText(if (saving && app != null) stringResource(R.string.ui_app_version, app.versionName) + " · " + size else size, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+            val version = if (saving) app?.versionName else stand?.let { restore.runs[it].versionOf(id) }
+            GlimText(stored(version.orEmpty(), size), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
         }
         when {
             stands.isEmpty() -> ListRow(stringResource(R.string.ui_app_no_backup), glyph = GlimGlyphs.log)

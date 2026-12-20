@@ -583,6 +583,8 @@
     <string name="ui_last_removed">Odebráno</string>
     <string name="ui_by_hand">Ručně</string>
     <string name="ui_last_changes">Změny</string>
+    <string name="ui_quick_back">Obnovit chybějící aplikace</string>
+    <string name="ui_quick_newer">Obnovit novější verze</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikace</item>
         <item quantity="few">%d aplikace</item>

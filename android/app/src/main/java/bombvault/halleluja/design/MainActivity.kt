@@ -185,7 +185,7 @@ class MainActivity : ComponentActivity(), Host {
 
     private val shizukuChanged: () -> Unit = { runOnUiThread { pushState() } }
 
-    private val askCamera = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    private val cameraAnswer = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         // After a second refusal Android answers without asking.
         cameraBlocked = !granted && !shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
         pushState()
@@ -713,13 +713,7 @@ class MainActivity : ComponentActivity(), Host {
                 pushState()
             }
             "leave" -> leaveGroup()
-            "camera" -> when {
-                cameraAllowed() -> pushState()
-                cameraBlocked -> startActivity(
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
-                )
-                else -> askCamera.launch(Manifest.permission.CAMERA)
-            }
+            "camera" -> if (cameraAllowed()) pushState() else askCamera()
             "paste" -> {
                 val clip = getSystemService(ClipboardManager::class.java).primaryClip
                 val text = clip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString() ?: ""
@@ -852,6 +846,14 @@ class MainActivity : ComponentActivity(), Host {
         tellDevice()
     }
 
+    override fun askCamera() {
+        if (cameraBlocked) {
+            openPhoneSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+        } else {
+            cameraAnswer.launch(Manifest.permission.CAMERA)
+        }
+    }
+
     private fun cameraAllowed() =
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
@@ -936,6 +938,7 @@ class MainActivity : ComponentActivity(), Host {
                 pairing.connected,
                 pairing.joining?.let { members -> Joining(members.map { it.name }, pairing.joiningConnected) },
             ),
+            camera = cameraAllowed(),
             lockOn = lockOn,
             lockAvailable = deviceSecure(),
             oled = oled,

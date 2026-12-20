@@ -583,6 +583,8 @@
     <string name="ui_last_removed">حذف‌شده</string>
     <string name="ui_by_hand">دستی</string>
     <string name="ui_last_changes">تغییرات</string>
+    <string name="ui_quick_back">بازیابی برنامه‌های جامانده</string>
+    <string name="ui_quick_newer">بازیابی نسخه‌های تازه‌تر</string>
     <plurals name="ui_apps">
         <item quantity="one">%d برنامه</item>
         <item quantity="other">%d برنامه</item>

@@ -98,6 +98,7 @@ jobs:
         run: |
           npm ci
           npm run build:launcher
+          npm run build:scanner
           npm run build
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7

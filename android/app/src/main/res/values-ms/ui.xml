@@ -583,6 +583,8 @@
     <string name="ui_last_removed">Dialih keluar</string>
     <string name="ui_by_hand">Secara manual</string>
     <string name="ui_last_changes">Perubahan</string>
+    <string name="ui_quick_back">Pulihkan apl yang belum ada</string>
+    <string name="ui_quick_newer">Pulihkan versi yang lebih baharu</string>
     <plurals name="ui_apps">
         <item quantity="other">%d apl</item>
     </plurals>

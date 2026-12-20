@@ -583,6 +583,8 @@
     <string name="ui_last_removed">ลบแล้ว</string>
     <string name="ui_by_hand">ทำเอง</string>
     <string name="ui_last_changes">การเปลี่ยนแปลง</string>
+    <string name="ui_quick_back">กู้คืนแอปที่ยังขาด</string>
+    <string name="ui_quick_newer">กู้คืนเวอร์ชันที่ใหม่กว่า</string>
     <plurals name="ui_apps">
         <item quantity="other">%d แอป</item>
     </plurals>
