@@ -1,0 +1,217 @@
+package bombvault.halleluja.design.model
+
+import bombvault.halleluja.design.engine.EngineApi
+import bombvault.halleluja.design.engine.EngineRefused
+import bombvault.halleluja.design.engine.MoveJob
+import bombvault.halleluja.design.engine.OldApp
+import bombvault.halleluja.design.engine.OldPhone
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+
+enum class MoveStep { Where, Key, Search, Found, Run, Done }
+
+enum class MoveProblem { NotAKey, WrongKey, NothingFound, Unreachable, OwnBackups, Busy, Other }
+
+data class MoveUi(
+    val step: MoveStep = MoveStep.Where,
+    val problem: MoveProblem? = null,
+    /** The engine's own words behind [problem]. */
+    val detail: String = "",
+    val place: Storage? = null,
+    val phone: OldPhone? = null,
+    val root: Boolean = false,
+    val apps: Set<String> = emptySet(),
+    val sets: Set<String> = emptySet(),
+    /** Whether the plans and settings of the old phone come along. */
+    val settings: Boolean = false,
+    val wifi: Boolean = false,
+    val job: MoveJob = MoveJob(),
+) {
+    /** The apps this phone can bring back. Without root that takes a backup of the app itself. */
+    val movable: List<OldApp> get() = phone?.apps.orEmpty().filter { root || "apk" in it.parts }
+}
+
+private val KEY = Regex("[0-9a-f]{64}")
+
+/** The recovery key in [typed], whether written in blocks or in capitals, or null for anything else. */
+fun recoveryKey(typed: String): String? = typed.filterNot { it.isWhitespace() }.lowercase().takeIf { KEY.matches(it) }
+
+/**
+ * Brings the last backup of an old phone to this one. Until [start] the old
+ * place is only read. From then on this phone backs up there as well.
+ */
+class MoveModel(
+    private val api: EngineApi,
+    private val store: PhoneStore,
+    private val files: FilesModel,
+    private val device: String,
+    private val pollMs: Long = 1000,
+) {
+    private val ui = MutableStateFlow(MoveUi())
+    val state: StateFlow<MoveUi> = ui
+
+    // The place becomes this phone's own when the person confirms, so until then it is kept out of the store.
+    private val places = StorageModel(api, PhoneStore(MemoryValues()))
+    private var key = ""
+
+    /** The place that was added for this move and goes again when it is left. */
+    private var added: Storage? = null
+
+    suspend fun chooseFolder(volume: Volume, path: List<String>, label: String) = choose { places.chooseFolder(volume, path, label) }
+
+    suspend fun connect(kind: String, name: String, fields: Map<String, String>, password: String, folder: String) =
+        choose { places.connect(kind, name, fields, password, folder) }
+
+    private suspend fun choose(add: suspend () -> Storage) {
+        dropAdded()
+        ui.value = try {
+            MoveUi(step = MoveStep.Key, place = add().also { added = it })
+        } catch (e: EngineRefused) {
+            MoveUi(problem = MoveProblem.Other, detail = e.message ?: "")
+        }
+    }
+
+    /** Looks in a place the engine knows already, such as the one this phone was set up with. */
+    suspend fun usePlace(place: Storage) {
+        dropAdded()
+        ui.value = MoveUi(step = MoveStep.Key, place = place)
+    }
+
+    /** Opens the place with the key as typed and shows what it holds. */
+    suspend fun look(typed: String) {
+        val place = ui.value.place ?: return
+        val cleaned = recoveryKey(typed)
+        if (cleaned == null) {
+            ui.update { it.copy(step = MoveStep.Key, problem = MoveProblem.NotAKey, detail = "") }
+            return
+        }
+        ui.update { it.copy(step = MoveStep.Search, problem = null, detail = "") }
+        try {
+            val root = api.status().root
+            val phone = api.lookAtOldPhone(place.repo, cleaned)
+            key = cleaned
+            val found = MoveUi(step = MoveStep.Found, place = place, phone = phone, root = root)
+            ui.value = found.copy(
+                apps = found.movable.map { it.packageName }.toSet(),
+                sets = phone.sets.filter { it.path.isNotEmpty() }.map { it.name }.toSet(),
+                settings = phone.settings != null,
+                wifi = root && phone.wifi,
+            )
+        } catch (e: EngineRefused) {
+            refused(e, if (e.code == "move-wrong-key") MoveStep.Key else MoveStep.Where)
+        }
+    }
+
+    fun toggleApp(pkg: String) = ui.update { it.copy(apps = if (pkg in it.apps) it.apps - pkg else it.apps + pkg) }
+
+    fun allApps(on: Boolean) = ui.update { it.copy(apps = if (on) it.movable.map { app -> app.packageName }.toSet() else emptySet()) }
+
+    fun toggleSet(name: String) = ui.update { it.copy(sets = if (name in it.sets) it.sets - name else it.sets + name) }
+
+    fun setSettings(on: Boolean) = ui.update { it.copy(settings = on && it.phone?.settings != null) }
+
+    fun setWifi(on: Boolean) = ui.update { it.copy(wifi = on && it.root && it.phone?.wifi == true) }
+
+    /** Restores what is chosen, makes the place this phone's own and returns once the restore ended. */
+    suspend fun start() {
+        val now = ui.value
+        val place = now.place ?: return
+        if (now.step != MoveStep.Found) return
+        ui.update { it.copy(step = MoveStep.Run, problem = null, job = MoveJob(running = true)) }
+        try {
+            api.startMove(place.repo, key, now.apps.toList(), now.sets.associateWith(::excludesOf), now.wifi)
+        } catch (e: EngineRefused) {
+            return refused(e, MoveStep.Found)
+        }
+        added = null
+        key = ""
+        goOnFromHere(place, if (now.settings) now.phone?.settings else null)
+        watch()
+    }
+
+    /** Follows a move that was under way when the app was opened again. */
+    suspend fun resume() {
+        val job = try {
+            api.move()
+        } catch (_: EngineRefused) {
+            return
+        }
+        if (!job.running) return
+        ui.update { it.copy(step = MoveStep.Run, job = job) }
+        watch()
+    }
+
+    /** Leaves the move. The old place and its backups stay as they are. */
+    suspend fun cancel() {
+        dropAdded()
+        key = ""
+        ui.value = MoveUi()
+    }
+
+    private suspend fun goOnFromHere(place: Storage, settings: Map<String, String>?) {
+        settings?.let(store::restore)
+        store.storage = place
+        store.phoneMode = true
+        // Whoever typed the key has it.
+        store.keyWritten = true
+        try {
+            ScheduleModel(api, store).save()
+            api.keepChoices(device, store.snapshot())
+        } catch (e: EngineRefused) {
+            ui.update { it.copy(problem = MoveProblem.Other, detail = e.message ?: "") }
+        }
+    }
+
+    private suspend fun watch() {
+        var missed = 0
+        while (missed < MISSED_MAX) {
+            try {
+                val job = api.move()
+                missed = 0
+                ui.update { it.copy(job = job) }
+                if (!job.running) return ui.update { it.copy(step = MoveStep.Done) }
+            } catch (e: EngineRefused) {
+                // The engine can be slow to answer while it restores a large folder.
+                missed++
+                ui.update { it.copy(detail = e.message ?: "") }
+            }
+            delay(pollMs)
+        }
+        ui.update { it.copy(step = MoveStep.Done, problem = MoveProblem.Other, job = it.job.copy(running = false)) }
+    }
+
+    private fun excludesOf(set: String): List<String> = when (set) {
+        FilesModel.PHOTOS -> files.photoSet().excludes
+        FilesModel.VIDEOS -> files.videoSet().excludes
+        else -> emptyList()
+    }
+
+    private suspend fun dropAdded() {
+        val place = added ?: return
+        added = null
+        try {
+            api.deleteRepo(place.repo)
+        } catch (_: EngineRefused) {
+            // An unused place left in the engine's list does no harm.
+        }
+    }
+
+    private fun refused(e: EngineRefused, step: MoveStep) {
+        val problem = when (e.code) {
+            "move-wrong-key" -> MoveProblem.WrongKey
+            "move-nothing-found" -> MoveProblem.NothingFound
+            "move-unreachable" -> MoveProblem.Unreachable
+            "adopt-own-backups" -> MoveProblem.OwnBackups
+            "adopt-busy" -> MoveProblem.Busy
+            else -> MoveProblem.Other
+        }
+        ui.update { it.copy(step = step, problem = problem, detail = e.message ?: "") }
+    }
+
+    private companion object {
+        /** How many questions in a row may stay unanswered before the move counts as lost. */
+        const val MISSED_MAX = 30
+    }
+}
