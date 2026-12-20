@@ -3237,6 +3237,8 @@ const fi: Partial<Translations> = {
   "apps.repoSub": "Lähdekoodi ja dokumentaatio",
   "relay.serve": "Toimi releenä",
   "relay.serveHint": "Kytke tämä päälle instanssissa, joka on tavoitettavissa ulkopuolelta. Se vastaa sitten ryhmäsi muille instansseille osoitteessa /relay/connect, /relay/bridge ja /relay/ygg omalla osoitteellaan. Anna käänteisen välityspalvelimesi päästää kaikki kolme polkua läpi WebSocket-päivityksin. Jotta instanssisi yhdistyvät suoraan, ohjaa myös UDP tuon osoitteen portista kontin verkkokäyttöliittymän porttiin, oletuksena 3443/udp.",
+  "relay.serveAddress": "Tämän instanssin osoite ulkopuolelta",
+  "relay.serveNoAddress": "Tämä instanssi toimii ryhmäsi releenä, kun annat sen osoitteen ulkopuolelta. Muut siirtyvät siihen sitten itsestään.",
   "relay.instanceCert": "Rele toimii sitten osoitteessa /relay/connect sen osoitteessa, saman käänteisen välityspalvelimen ja varmenteen takana.",
   "relay.addressLabel": "Releesi osoite",
   "relay.addressTip": "Tämä osoite koskee vain tätä instanssia. Syötä se jokaiseen instanssiin, jonka pitäisi olla tavoitettavissa releesi kautta.",

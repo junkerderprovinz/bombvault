@@ -2001,6 +2001,8 @@ const ca: Partial<Translations> = {
   "apps.repoSub": "Codi font i documentació",
   "relay.serve": "Actua com a repetidor",
   "relay.serveHint": "Activa això a la instància accessible des de fora. Llavors respondrà a les altres instàncies del teu grup a /relay/connect, /relay/bridge i /relay/ygg a la seva pròpia adreça. Fes que el teu proxy invers deixi passar els tres camins amb actualitzacions WebSocket. Per a connexions directes entre les teves instàncies, redirigeix també UDP al port d'aquesta adreça cap al port de la interfície web del contenidor, 3443/udp per defecte.",
+  "relay.serveAddress": "Adreça d'aquesta instància des de fora",
+  "relay.serveNoAddress": "Aquesta instància farà de repetidor per al teu grup quan n'introdueixis l'adreça des de fora. Aleshores les altres hi canvien per si soles.",
   "relay.instanceCert": "El repetidor llavors funciona a /relay/connect a la seva adreça, darrere el mateix proxy invers i certificat.",
   "relay.addressLabel": "L'adreça del teu repetidor",
   "relay.addressTip": "Aquesta adreça s'aplica només a aquesta instància. Introdueix-la a cada instància que hagi de ser accessible a través del teu repetidor.",

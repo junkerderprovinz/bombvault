@@ -2001,6 +2001,8 @@ const gl: Partial<Translations> = {
   "apps.repoSub": "Código fonte e documentación",
   "relay.serve": "Actuar como relé",
   "relay.serveHint": "Activa isto na instancia que é accesible desde fóra. A partir de aí responde ás outras instancias do teu grupo en /relay/connect, /relay/bridge e /relay/ygg, no seu propio enderezo. Deixa que o teu proxy inverso pase os tres camiños con actualizacións WebSocket. Para conexións directas entre as túas instancias, redirixe tamén UDP no porto dese enderezo ao porto da interface web do contedor, 3443/udp por defecto.",
+  "relay.serveAddress": "Enderezo desta instancia desde fóra",
+  "relay.serveNoAddress": "Esta instancia serve de relé para o teu grupo en canto introduzas o seu enderezo desde fóra. Entón as demais pasan a ela soas.",
   "relay.instanceCert": "O relé pasa entón a funcionar en /relay/connect no seu enderezo, detrás do mesmo proxy inverso e certificado.",
   "relay.addressLabel": "Enderezo do teu relé",
   "relay.addressTip": "Este enderezo só se aplica a esta instancia. Introdúceo en cada instancia que deba ser accesible a través do teu relé.",

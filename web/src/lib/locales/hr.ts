@@ -2001,6 +2001,8 @@ const hr: Partial<Translations> = {
   "apps.repoSub": "Izvorni kod i dokumentacija",
   "relay.serve": "Djeluj kao relej",
   "relay.serveHint": "Uključite ovo na instanci koja je dostupna izvana. Ona zatim odgovara drugim instancama vaše skupine na /relay/connect, /relay/bridge i /relay/ygg, na vlastitoj adresi. Neka vaš obrnuti proxy propušta sve tri putanje s WebSocket nadogradnjama. Za izravne veze između vaših instanci proslijedite i UDP na portu te adrese na port web sučelja kontejnera, zadano 3443/udp.",
+  "relay.serveAddress": "Adresa ove instance izvana",
+  "relay.serveNoAddress": "Ova instanca služi tvojoj grupi kao relej čim uneseš njezinu adresu izvana. Ostale tada same prelaze na nju.",
   "relay.instanceCert": "Relej tada radi na /relay/connect na njezinoj adresi, iza istog obrnutog proxyja i certifikata.",
   "relay.addressLabel": "Adresa vašeg releja",
   "relay.addressTip": "Ova se adresa odnosi samo na ovu instancu. Unesite je na svakoj instanci koja treba biti dostupna preko vašeg releja.",

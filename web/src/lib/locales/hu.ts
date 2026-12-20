@@ -3238,6 +3238,8 @@ const hu: Partial<Translations> = {
   "apps.repoSub": "Forráskód és dokumentáció",
   "relay.serve": "Szolgáljon relayként",
   "relay.serveHint": "Kapcsold be azon a példányon, amelyik kívülről elérhető. Ez ezután a saját címén, a /relay/connect, /relay/bridge és /relay/ygg alatt válaszol a csoportod többi példányának. A reverse proxyd engedje át mindhárom útvonalat WebSocket-frissítéssel. A példányaid közötti közvetlen kapcsolatokhoz továbbítsd az UDP-t is ennek a címnek a portjáról a konténer webes felületének portjára, alapértelmezés szerint 3443/udp.",
+  "relay.serveAddress": "Ennek a példánynak a címe kívülről",
+  "relay.serveNoAddress": "Ez a példány a csoportod relayeként szolgál, amint megadod a külső címét. A többiek ekkor maguktól átállnak rá.",
   "relay.instanceCert": "A relay ezután a címén, a /relay/connect alatt fut, ugyanazon fordított proxy és tanúsítvány mögött.",
   "relay.addressLabel": "A relayed címe",
   "relay.addressTip": "Ez a cím csak erre a példányra vonatkozik. Add meg minden példányon, amelynek elérhetőnek kell lennie a relayeden keresztül.",

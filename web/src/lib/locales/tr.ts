@@ -3237,6 +3237,8 @@ const tr: Partial<Translations> = {
   "apps.repoSub": "Kaynak kodu ve belgeler",
   "relay.serve": "Röle olarak çalış",
   "relay.serveHint": "Bunu dışarıdan erişilebilen örnekte aç. O zaman grubundaki diğer örneklere kendi adresinde /relay/connect, /relay/bridge ve /relay/ygg üzerinden yanıt verir. Ters proxy'nin üç yolu da WebSocket yükseltmeleriyle geçirmesini sağla. Örneklerin arasında doğrudan bağlantılar için o adresin portundaki UDP'yi de kapsayıcının web arayüzü portuna yönlendir, varsayılan olarak 3443/udp.",
+  "relay.serveAddress": "Bu örneğin dışarıdan adresi",
+  "relay.serveNoAddress": "Dışarıdan adresini girdiğin anda bu örnek grubun için röle görevi görür. Diğerleri de kendiliğinden ona geçer.",
   "relay.instanceCert": "Röle daha sonra kendi adresinde, aynı ters proxy ve sertifikanın arkasında /relay/connect üzerinden çalışır.",
   "relay.addressLabel": "Rölenin adresi",
   "relay.addressTip": "Bu adres yalnızca bu örnek için geçerlidir. Rölen üzerinden erişilebilir olması gereken her örneğe gir.",

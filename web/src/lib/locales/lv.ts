@@ -2001,6 +2001,8 @@ const lv: Partial<Translations> = {
   "apps.repoSub": "Pirmkods un dokumentācija",
   "relay.serve": "Kalpot kā relay",
   "relay.serveHint": "Ieslēdziet to instancē, kas sasniedzama no ārpuses. Tā tad atbildēs jūsu grupas pārējām instancēm adresē /relay/connect, /relay/bridge un /relay/ygg savā adresē. Ļaujiet savam reversajam starpniekserverim laist cauri visus trīs ceļus ar WebSocket jauninājumiem. Tiešiem savienojumiem starp jūsu instancēm pārsūtiet arī UDP šīs adreses portā uz konteinera tīmekļa saskarnes portu, pēc noklusējuma 3443/udp.",
+  "relay.serveAddress": "Šīs instances adrese no ārpuses",
+  "relay.serveNoAddress": "Šī instance kalpos tavai grupai kā relay, tiklīdz ievadīsi tās adresi no ārpuses. Tad pārējās pašas pārslēgsies uz to.",
   "relay.instanceCert": "Relay tad darbojas adresē /relay/connect tās adresē, aiz tā paša reversā starpniekservera un sertifikāta.",
   "relay.addressLabel": "Jūsu relay adrese",
   "relay.addressTip": "Šī adrese attiecas tikai uz šo instanci. Ievadiet to katrā instancē, kurai jābūt sasniedzamai caur jūsu relay.",

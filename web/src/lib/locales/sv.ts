@@ -3237,6 +3237,8 @@ const sv: Partial<Translations> = {
   "apps.repoSub": "Källkod och dokumentation",
   "relay.serve": "Fungera som relä",
   "relay.serveHint": "Slå på det här på instansen som går att nå utifrån. Den svarar sedan de andra instanserna i din grupp på /relay/connect, /relay/bridge och /relay/ygg på sin egen adress. Låt din omvända proxy släppa igenom alla tre sökvägarna med WebSocket-uppgraderingar. För direkta förbindelser mellan dina instanser vidarebefordrar du också UDP på adressens port till containerns webbgränssnittsport, som standard 3443/udp.",
+  "relay.serveAddress": "Den här instansens adress utifrån",
+  "relay.serveNoAddress": "Den här instansen fungerar som relä för din grupp så snart du anger dess adress utifrån. De andra byter då över till den av sig själva.",
   "relay.instanceCert": "Reläet körs sedan på /relay/connect på dess adress, bakom samma omvända proxy och certifikat.",
   "relay.addressLabel": "Adressen till ditt relä",
   "relay.addressTip": "Den här adressen gäller bara den här instansen. Ange den på varje instans som ska gå att nå via ditt relä.",

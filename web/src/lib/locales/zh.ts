@@ -3228,6 +3228,8 @@ const zh: Partial<Translations> = {
   "apps.repoSub": "源代码和文档",
   "relay.serve": "作为中继运行",
   "relay.serveHint": "在能从外部访问的那台实例上打开这个开关。之后它会在自己的地址上，通过 /relay/connect、/relay/bridge 和 /relay/ygg 响应你组里的其他实例。请让你的反向代理以 WebSocket 升级方式放行这三个路径。如需实例之间直接连接，还要把该地址端口上的 UDP 转发到容器的 Web 界面端口，默认是 3443/udp。",
+  "relay.serveAddress": "这台实例的外部地址",
+  "relay.serveNoAddress": "输入这台实例的外部地址后，它就会为你的群组充当中继，其他实例随后会自动切换过来。",
   "relay.instanceCert": "之后中继会在它的地址上以 /relay/connect 运行，处在同一个反向代理和证书后面。",
   "relay.addressLabel": "你的中继地址",
   "relay.addressTip": "这个地址只适用于这台实例。请在每台需要通过你的中继访问的实例上都填写它。",

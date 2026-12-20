@@ -3228,6 +3228,8 @@ const vi: Partial<Translations> = {
   "apps.repoSub": "Mã nguồn và tài liệu",
   "relay.serve": "Đóng vai trò relay",
   "relay.serveHint": "Bật tính năng này trên phiên bản có thể truy cập từ bên ngoài. Nó sẽ phản hồi các phiên bản khác trong nhóm của bạn tại /relay/connect, /relay/bridge và /relay/ygg trên địa chỉ của chính nó. Hãy để reverse proxy của bạn cho cả ba đường dẫn đi qua kèm nâng cấp WebSocket. Để các phiên bản kết nối trực tiếp với nhau, hãy chuyển tiếp cả UDP trên cổng của địa chỉ đó tới cổng giao diện web của container, mặc định là 3443/udp.",
+  "relay.serveAddress": "Địa chỉ của phiên bản này từ bên ngoài",
+  "relay.serveNoAddress": "Phiên bản này làm relay cho nhóm của bạn ngay khi bạn nhập địa chỉ của nó từ bên ngoài. Sau đó các phiên bản khác tự chuyển sang nó.",
   "relay.instanceCert": "Sau đó relay chạy tại /relay/connect trên địa chỉ của nó, đứng sau cùng một reverse proxy và chứng chỉ.",
   "relay.addressLabel": "Địa chỉ relay của bạn",
   "relay.addressTip": "Địa chỉ này chỉ áp dụng cho phiên bản này. Nhập nó trên mọi phiên bản cần truy cập được qua relay của bạn.",

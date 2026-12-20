@@ -3238,6 +3238,8 @@ const ro: Partial<Translations> = {
   "apps.repoSub": "Codul sursă și documentația",
   "relay.serve": "Servește ca relay",
   "relay.serveHint": "Activează asta pe instanța accesibilă din exterior. Ea va răspunde apoi celorlalte instanțe din grupul tău la /relay/connect, /relay/bridge și /relay/ygg, pe propria adresă. Lasă reverse proxy-ul tău să treacă toate cele trei căi cu upgrade WebSocket. Pentru legături directe între instanțele tale, redirecționează și UDP de pe portul acelei adrese către portul interfeței web a containerului, implicit 3443/udp.",
+  "relay.serveAddress": "Adresa acestei instanțe din exterior",
+  "relay.serveNoAddress": "Această instanță servește drept relay pentru grupul tău de îndată ce îi introduci adresa din exterior. Celelalte trec apoi singure pe ea.",
   "relay.instanceCert": "Relay-ul rulează atunci la /relay/connect pe adresa ei, în spatele aceluiași proxy invers și certificat.",
   "relay.addressLabel": "Adresa relay-ului tău",
   "relay.addressTip": "Această adresă se aplică doar acestei instanțe. Introdu-o pe fiecare instanță care ar trebui să fie accesibilă prin relay-ul tău.",

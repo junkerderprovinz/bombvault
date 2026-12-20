@@ -3237,6 +3237,8 @@ const fr: Partial<Translations> = {
   "apps.repoSub": "Code source et documentation",
   "relay.serve": "Servir de relais",
   "relay.serveHint": "Activez ceci sur l'instance joignable depuis l'extérieur. Elle répond alors aux autres instances de votre groupe sur /relay/connect, /relay/bridge et /relay/ygg, à sa propre adresse. Votre reverse proxy doit laisser passer ces trois chemins avec les mises à niveau WebSocket. Pour des liaisons directes entre vos instances, redirigez aussi l'UDP du port de cette adresse vers le port de l'interface web du conteneur, 3443/udp par défaut.",
+  "relay.serveAddress": "Adresse de cette instance depuis l'extérieur",
+  "relay.serveNoAddress": "Cette instance sert de relais à votre groupe dès que vous saisissez son adresse depuis l'extérieur. Les autres y passent alors d'elles-mêmes.",
   "relay.instanceCert": "Le relais tourne alors sur /relay/connect à son adresse, derrière le même proxy inverse et le même certificat.",
   "relay.addressLabel": "Adresse de votre relais",
   "relay.addressTip": "Cette adresse ne s'applique qu'à cette instance. Saisissez-la sur chaque instance qui doit être joignable via votre relais.",

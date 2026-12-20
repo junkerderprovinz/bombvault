@@ -3237,6 +3237,8 @@ const it: Partial<Translations> = {
   "apps.repoSub": "Codice sorgente e documentazione",
   "relay.serve": "Funge da relay",
   "relay.serveHint": "Attivalo sull'istanza raggiungibile dall'esterno. Da quel momento risponde alle altre istanze del tuo gruppo su /relay/connect, /relay/bridge e /relay/ygg al proprio indirizzo. Il tuo reverse proxy deve lasciar passare tutti e tre i percorsi con gli upgrade WebSocket. Per collegamenti diretti tra le tue istanze, inoltra anche l'UDP sulla porta di quell'indirizzo alla porta dell'interfaccia web del container, 3443/udp di default.",
+  "relay.serveAddress": "Indirizzo di questa istanza dall'esterno",
+  "relay.serveNoAddress": "Questa istanza fa da relay per il tuo gruppo non appena inserisci il suo indirizzo dall'esterno. A quel punto le altre passano a lei da sole.",
   "relay.instanceCert": "Il relay gira poi su /relay/connect al suo indirizzo, dietro lo stesso reverse proxy e certificato.",
   "relay.addressLabel": "L'indirizzo del tuo relay",
   "relay.addressTip": "Questo indirizzo vale solo per questa istanza. Inseriscilo su ogni istanza che deve essere raggiungibile tramite il tuo relay.",

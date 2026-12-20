@@ -3237,6 +3237,8 @@ const pt: Partial<Translations> = {
   "apps.repoSub": "Código-fonte e documentação",
   "relay.serve": "Servir como relay",
   "relay.serveHint": "Ativa isto na instância acessível a partir do exterior. Ela passa então a responder às outras instâncias do teu grupo em /relay/connect, /relay/bridge e /relay/ygg, no seu próprio endereço. Deixa o teu proxy inverso passar os três caminhos com upgrades de WebSocket. Para ligações diretas entre as tuas instâncias, reencaminha também UDP na porta desse endereço para a porta da interface web do contentor, 3443/udp por omissão.",
+  "relay.serveAddress": "Endereço desta instância a partir do exterior",
+  "relay.serveNoAddress": "Esta instância serve de relay ao teu grupo assim que introduzires o endereço dela a partir do exterior. As outras passam então para ela sozinhas.",
   "relay.instanceCert": "O relay passa então a correr em /relay/connect no seu endereço, atrás do mesmo proxy inverso e certificado.",
   "relay.addressLabel": "O endereço do teu relay",
   "relay.addressTip": "Este endereço aplica-se apenas a esta instância. Introduz-o em cada instância que deva ficar acessível através do teu relay.",

@@ -24,7 +24,7 @@ function joinedAlone(over: Partial<GroupState> = {}): GroupState {
     members: [],
     away: [],
     settling: false,
-    relay: { mode: "project", url: "", projectUrl: "", connected: true, serve: false, fortress: false, serveClients: 0 },
+    relay: { mode: "project", url: "", projectUrl: "", connected: true, serve: false, serveUrl: "", canServe: true, fortress: false, serveClients: 0 },
     joinedAgo: 900,
     memberSeen: false,
     createdHere: false,

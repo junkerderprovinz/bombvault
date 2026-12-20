@@ -2001,6 +2001,8 @@ const id: Partial<Translations> = {
   "apps.repoSub": "Kode sumber dan dokumentasi",
   "relay.serve": "Jadikan sebagai relay",
   "relay.serveHint": "Nyalakan ini pada instance yang dapat dijangkau dari luar. Instance itu kemudian menjawab instance lain di grup Anda di /relay/connect, /relay/bridge dan /relay/ygg pada alamatnya sendiri. Biarkan reverse proxy Anda meneruskan ketiga jalur itu dengan upgrade WebSocket. Untuk koneksi langsung antar-instance Anda, teruskan juga UDP di port alamat itu ke port UI web container, secara default 3443/udp.",
+  "relay.serveAddress": "Alamat instance ini dari luar",
+  "relay.serveNoAddress": "Instance ini menjadi relay untuk grup Anda begitu Anda memasukkan alamatnya dari luar. Setelah itu instance lain beralih ke sana dengan sendirinya.",
   "relay.instanceCert": "Relay kemudian berjalan di /relay/connect pada alamatnya, di belakang reverse proxy dan sertifikat yang sama.",
   "relay.addressLabel": "Alamat relay Anda",
   "relay.addressTip": "Alamat ini hanya berlaku untuk instance ini. Masukkan pada setiap instance yang seharusnya dapat dijangkau melalui relay Anda.",

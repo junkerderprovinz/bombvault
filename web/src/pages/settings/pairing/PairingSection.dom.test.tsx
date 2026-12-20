@@ -66,6 +66,8 @@ function makeGroup(over: Partial<GroupState> = {}): GroupState {
       connected: true,
       serve: false,
       fortress: false,
+      serveUrl: "",
+      canServe: true,
       serveClients: 0,
     },
     joinedAgo: 300,

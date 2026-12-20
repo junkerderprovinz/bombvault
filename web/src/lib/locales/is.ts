@@ -2001,6 +2001,8 @@ const is: Partial<Translations> = {
   "apps.repoSub": "Frumkóði og skjöl",
   "relay.serve": "Þjóna sem relay",
   "relay.serveHint": "Kveiktu á þessu á tilvikinu sem er aðgengilegt utan frá. Það svarar þá hinum tilvikum hópsins þíns á /relay/connect, /relay/bridge og /relay/ygg á eigin vistfangi. Láttu öfuga milliþjóninn þinn hleypa öllum þremur slóðunum í gegn með WebSocket-uppfærslum. Fyrir beinar tengingar milli tilvikanna þinna skaltu líka áframsenda UDP á gátt þessa vistfangs á vefviðmótsgátt gámsins, sjálfgefið 3443/udp.",
+  "relay.serveAddress": "Vistfang þessa tilviks utan frá",
+  "relay.serveNoAddress": "Þetta tilvik þjónar sem relay fyrir hópinn þinn um leið og þú slærð inn vistfang þess utan frá. Hin skipta þá sjálfkrafa yfir á það.",
   "relay.instanceCert": "Relayið keyrir þá á /relay/connect á vistfangi þess, á bak við sama öfuga milliþjón og vottorð.",
   "relay.addressLabel": "Vistfang relaysins þíns",
   "relay.addressTip": "Þetta vistfang á aðeins við um þetta tilvik. Sláðu það inn á hverju tilviki sem á að vera aðgengilegt um relayið þitt.",

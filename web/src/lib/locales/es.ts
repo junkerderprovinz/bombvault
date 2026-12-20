@@ -3235,6 +3235,8 @@ const es: Partial<Translations> = {
   "apps.repoSub": "Código fuente y documentación",
   "relay.serve": "Actuar como repetidor",
   "relay.serveHint": "Activa esto en la instancia que sea accesible desde fuera. Entonces responderá a las otras instancias de tu grupo en /relay/connect, /relay/bridge y /relay/ygg en su propia dirección. Deja que tu proxy inverso pase las tres rutas con actualizaciones WebSocket. Para conexiones directas entre tus instancias, reenvía también UDP en el puerto de esa dirección al puerto de la interfaz web del contenedor, 3443/udp por defecto.",
+  "relay.serveAddress": "Dirección de esta instancia desde fuera",
+  "relay.serveNoAddress": "Esta instancia sirve de repetidor para tu grupo en cuanto introduces su dirección desde fuera. Entonces las demás se pasan a ella solas.",
   "relay.instanceCert": "El repetidor entonces funciona en /relay/connect en su dirección, detrás del mismo proxy inverso y certificado.",
   "relay.addressLabel": "La dirección de tu repetidor",
   "relay.addressTip": "Esta dirección se aplica solo a esta instancia. Introdúcela en cada instancia que deba ser accesible a través de tu repetidor.",

@@ -2001,6 +2001,8 @@ const lt: Partial<Translations> = {
   "apps.repoSub": "Šaltinio kodas ir dokumentacija",
   "relay.serve": "Veikti kaip relay",
   "relay.serveHint": "Įjunk tai egzemplioriuje, kuris pasiekiamas iš išorės. Tada jis atsakys kitiems tavo grupės egzemplioriams adresu /relay/connect, /relay/bridge ir /relay/ygg savo pačiame adrese. Leisk savo atvirkštiniam tarpiniam serveriui praleisti visus tris kelius su WebSocket atnaujinimais. Kad egzemplioriai jungtųsi tiesiogiai, peradresuok ir to adreso prievado UDP į konteinerio žiniatinklio sąsajos prievadą, pagal numatymą 3443/udp.",
+  "relay.serveAddress": "Šio egzemplioriaus adresas iš išorės",
+  "relay.serveNoAddress": "Šis egzempliorius taps tavo grupės relay, kai tik įvesi jo adresą iš išorės. Tada kiti patys persijungs į jį.",
   "relay.instanceCert": "Tada relay veikia adresu /relay/connect jo adrese, už to paties atvirkštinio tarpinio serverio ir sertifikato.",
   "relay.addressLabel": "Tavo relay adresas",
   "relay.addressTip": "Šis adresas galioja tik šiam egzemplioriui. Įvesk jį kiekviename egzemplioriuje, kuris turi būti pasiekiamas per tavo relay.",

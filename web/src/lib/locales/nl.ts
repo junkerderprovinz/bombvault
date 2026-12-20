@@ -3237,6 +3237,8 @@ const nl: Partial<Translations> = {
   "apps.repoSub": "Broncode en documentatie",
   "relay.serve": "Als relay dienen",
   "relay.serveHint": "Zet dit aan op de instantie die van buitenaf bereikbaar is. Hij beantwoordt dan de andere instanties van je groep op /relay/connect, /relay/bridge en /relay/ygg op zijn eigen adres. Laat je reverse proxy alle drie de paden doorlaten met WebSocket-upgrades. Voor directe verbindingen tussen je instanties stuur je ook UDP op de poort van dat adres door naar de webinterfacepoort van de container, standaard 3443/udp.",
+  "relay.serveAddress": "Adres van deze instantie van buitenaf",
+  "relay.serveNoAddress": "Deze instantie dient als relay voor je groep zodra je haar adres van buitenaf invult. De andere schakelen er dan vanzelf naar over.",
   "relay.instanceCert": "De relay draait dan op /relay/connect op zijn adres, achter dezelfde reverse proxy en hetzelfde certificaat.",
   "relay.addressLabel": "Het adres van je relay",
   "relay.addressTip": "Dit adres geldt alleen voor deze instantie. Voer het in op elke instantie die via je relay bereikbaar moet zijn.",

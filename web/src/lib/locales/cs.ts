@@ -3235,6 +3235,8 @@ const cs: Partial<Translations> = {
   "apps.repoSub": "Zdrojový kód a dokumentace",
   "relay.serve": "Sloužit jako přeposílač",
   "relay.serveHint": "Zapni toto na instanci, která je dostupná zvenčí. Ta pak odpovídá ostatním instancím tvé skupiny na /relay/connect, /relay/bridge a /relay/ygg na své vlastní adrese. Nech svou reverzní proxy propouštět všechny tři cesty s WebSocket upgrady. Pro přímá spojení mezi tvými instancemi přesměruj také UDP na portu této adresy na port webového rozhraní kontejneru, ve výchozím stavu 3443/udp.",
+  "relay.serveAddress": "Adresa této instance zvenčí",
+  "relay.serveNoAddress": "Tato instance poslouží tvé skupině jako přeposílač, jakmile zadáš její adresu zvenčí. Ostatní se na ni pak přepnou samy.",
   "relay.instanceCert": "Přeposílač pak běží na /relay/connect na její adrese, za stejným reverzním proxy a certifikátem.",
   "relay.addressLabel": "Adresa tvého přeposílače",
   "relay.addressTip": "Tato adresa platí jen pro tuto instanci. Zadej ji na každé instanci, která má být dostupná přes tvůj přeposílač.",

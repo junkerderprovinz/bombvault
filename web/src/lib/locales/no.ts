@@ -3237,6 +3237,8 @@ const no: Partial<Translations> = {
   "apps.repoSub": "Kildekode og dokumentasjon",
   "relay.serve": "Fungere som relay",
   "relay.serveHint": "Slå dette på på instansen som er tilgjengelig utenfra. Den svarer da de andre instansene i gruppen din på /relay/connect, /relay/bridge og /relay/ygg på sin egen adresse. La den omvendte proxyen din slippe gjennom alle tre stiene med WebSocket-oppgraderinger. For direkte forbindelser mellom instansene dine videresender du også UDP på porten til den adressen til containerens nettgrensesnittport, som standard 3443/udp.",
+  "relay.serveAddress": "Adressen til denne instansen utenfra",
+  "relay.serveNoAddress": "Denne instansen fungerer som relay for gruppen din så snart du oppgir adressen til den utenfra. De andre bytter da over til den av seg selv.",
   "relay.instanceCert": "Relayet kjører da på /relay/connect på adressen dens, bak samme reverse proxy og sertifikat.",
   "relay.addressLabel": "Adressen til relayet ditt",
   "relay.addressTip": "Denne adressen gjelder bare for denne instansen. Angi den på hver instans som skal være tilgjengelig via relayet ditt.",

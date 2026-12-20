@@ -3237,6 +3237,8 @@ const da: Partial<Translations> = {
   "apps.repoSub": "Kildekode og dokumentation",
   "relay.serve": "Fungere som videresender",
   "relay.serveHint": "Slå dette til på den instans, der er tilgængelig udefra. Den svarer så de andre instanser i din gruppe på /relay/connect, /relay/bridge og /relay/ygg på sin egen adresse. Lad din reverse proxy sende alle tre stier videre med WebSocket-opgraderinger. Til direkte forbindelser mellem dine instanser skal du også videresende UDP på den adresses port til containerens web-UI-port, som standard 3443/udp.",
+  "relay.serveAddress": "Denne instans' adresse udefra",
+  "relay.serveNoAddress": "Denne instans fungerer som videresender for din gruppe, så snart du angiver dens adresse udefra. De andre skifter derefter selv over til den.",
   "relay.instanceCert": "Videresenderen kører så på /relay/connect på dens adresse, bag den samme reverse proxy og certifikat.",
   "relay.addressLabel": "Din videresenders adresse",
   "relay.addressTip": "Denne adresse gælder kun for denne instans. Indtast den på hver instans, der skal være tilgængelig gennem din videresender.",

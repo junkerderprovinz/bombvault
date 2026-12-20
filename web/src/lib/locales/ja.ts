@@ -3228,6 +3228,8 @@ const ja: Partial<Translations> = {
   "apps.repoSub": "ソースコードとドキュメント",
   "relay.serve": "リレーとして機能させる",
   "relay.serveHint": "外部から到達可能なインスタンスでこれをオンにしてください。以後、そのインスタンスは自分のアドレスの/relay/connect、/relay/bridge、/relay/yggでグループの他のインスタンスに応答します。リバースプロキシでは、この3つのパスを WebSocket のアップグレード付きで通してください。インスタンス同士を直接つなぐには、そのアドレスのポートの UDP もコンテナの Web UI のポート（既定は 3443/udp）へ転送してください。",
+  "relay.serveAddress": "外部から見たこのインスタンスのアドレス",
+  "relay.serveNoAddress": "外部から見たアドレスを入力すると、このインスタンスがグループのリレーになります。その後、ほかのインスタンスは自動でこちらに切り替わります。",
   "relay.instanceCert": "リレーはその後、そのアドレスの/relay/connectで、同じリバースプロキシと証明書の背後で動作します。",
   "relay.addressLabel": "あなたのリレーのアドレス",
   "relay.addressTip": "このアドレスはこのインスタンスにのみ適用されます。リレー経由で到達可能にしたい各インスタンスに入力してください。",

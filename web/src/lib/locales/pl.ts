@@ -3235,6 +3235,8 @@ const pl: Partial<Translations> = {
   "apps.repoSub": "Kod źródłowy i dokumentacja",
   "relay.serve": "Działaj jako relay",
   "relay.serveHint": "Włącz to na instancji osiągalnej z zewnątrz. Będzie ona wtedy odpowiadać innym instancjom twojej grupy pod /relay/connect, /relay/bridge i /relay/ygg na własnym adresie. Pozwól swojemu odwrotnemu proxy przepuszczać wszystkie trzy ścieżki z aktualizacjami WebSocket. Aby twoje instancje łączyły się bezpośrednio, przekieruj też UDP z portu tego adresu na port interfejsu WWW kontenera, domyślnie 3443/udp.",
+  "relay.serveAddress": "Adres tej instancji z zewnątrz",
+  "relay.serveNoAddress": "Ta instancja posłuży twojej grupie jako relay, gdy tylko podasz jej adres z zewnątrz. Pozostałe same się wtedy na nią przełączą.",
   "relay.instanceCert": "Relay działa wtedy pod /relay/connect na jej adresie, za tym samym reverse proxy i certyfikatem.",
   "relay.addressLabel": "Adres twojego relay",
   "relay.addressTip": "Ten adres dotyczy tylko tej instancji. Wpisz go na każdej instancji, która ma być osiągalna przez twój relay.",

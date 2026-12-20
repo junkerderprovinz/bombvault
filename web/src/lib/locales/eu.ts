@@ -2001,6 +2001,8 @@ const eu: Partial<Translations> = {
   "apps.repoSub": "Iturburu-kodea eta dokumentazioa",
   "relay.serve": "Bitartekari gisa aritu",
   "relay.serveHint": "Piztu hau kanpotik eskuragarri dagoen instantzian. Ondoren, zure taldeko beste instantziei erantzungo die /relay/connect, /relay/bridge eta /relay/ygg helbidean, bere helbide propioan. Utzi zure alderantzizko proxyari hiru bideak WebSocket eguneratzeekin pasatzen. Zure instantzien arteko konexio zuzenetarako, birbideratu helbide horren atakako UDP ere edukiontziaren web-interfazearen atakara, lehenespenez 3443/udp.",
+  "relay.serveAddress": "Instantzia honen helbidea kanpotik",
+  "relay.serveNoAddress": "Instantzia hau zure taldearen bitartekaria izango da haren kanpoko helbidea sartu bezain laster. Orduan besteak berez aldatuko dira hartara.",
   "relay.instanceCert": "Bitartekariak orduan /relay/connect helbidean funtzionatzen du, alderantzizko proxy eta ziurtagiri beraren atzean.",
   "relay.addressLabel": "Zure bitartekariaren helbidea",
   "relay.addressTip": "Helbide hau instantzia honi bakarrik dagokio. Sartu zure bitartekariaren bidez eskuragarri egon behar duen instantzia bakoitzean.",

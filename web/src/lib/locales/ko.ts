@@ -3228,6 +3228,8 @@ const ko: Partial<Translations> = {
   "apps.repoSub": "소스 코드와 문서",
   "relay.serve": "릴레이 역할 수행",
   "relay.serveHint": "외부에서 접근 가능한 인스턴스에서 이 기능을 켜세요. 그러면 해당 인스턴스가 자신의 주소에서 /relay/connect, /relay/bridge, /relay/ygg로 그룹 내 다른 인스턴스에 응답합니다. 리버스 프록시가 세 경로 모두를 WebSocket 업그레이드와 함께 통과시키도록 하세요. 인스턴스끼리 직접 연결하려면 그 주소의 포트로 들어오는 UDP도 컨테이너의 웹 UI 포트로 전달하세요. 기본값은 3443/udp입니다.",
+  "relay.serveAddress": "외부에서 본 이 인스턴스의 주소",
+  "relay.serveNoAddress": "외부에서 본 주소를 입력하면 이 인스턴스가 그룹의 릴레이 역할을 합니다. 그러면 다른 인스턴스는 알아서 이쪽으로 전환합니다.",
   "relay.instanceCert": "그러면 릴레이는 해당 인스턴스의 주소에서 /relay/connect로, 동일한 리버스 프록시와 인증서 뒤에서 작동합니다.",
   "relay.addressLabel": "릴레이 주소",
   "relay.addressTip": "이 주소는 이 인스턴스에만 적용됩니다. 릴레이를 통해 접근 가능해야 하는 각 인스턴스에 입력하세요.",

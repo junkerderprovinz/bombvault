@@ -2001,6 +2001,8 @@ const sk: Partial<Translations> = {
   "apps.repoSub": "Zdrojový kód a dokumentácia",
   "relay.serve": "Slúžiť ako relay",
   "relay.serveHint": "Zapni toto na inštancii, ktorá je dostupná zvonku. Potom bude odpovedať ostatným inštanciám tvojej skupiny na /relay/connect, /relay/bridge a /relay/ygg na svojej vlastnej adrese. Nechaj svoju reverznú proxy prepúšťať všetky tri cesty s WebSocket upgradmi. Na priame spojenia medzi tvojimi inštanciami presmeruj aj UDP na porte tejto adresy na port webového rozhrania kontajnera, predvolene 3443/udp.",
+  "relay.serveAddress": "Adresa tejto inštancie zvonku",
+  "relay.serveNoAddress": "Táto inštancia poslúži tvojej skupine ako relay, len čo zadáš jej adresu zvonku. Ostatné sa na ňu potom prepnú samy.",
   "relay.instanceCert": "Relay potom beží na /relay/connect na jej adrese, za rovnakým reverzným proxy a certifikátom.",
   "relay.addressLabel": "Adresa tvojho relay",
   "relay.addressTip": "Táto adresa platí len pre túto inštanciu. Zadaj ju na každej inštancii, ktorá by mala byť dostupná cez tvoj relay.",

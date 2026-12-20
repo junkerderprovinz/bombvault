@@ -2001,6 +2001,8 @@ const et: Partial<Translations> = {
   "apps.repoSub": "Lähtekood ja dokumentatsioon",
   "relay.serve": "Tegutse edastajana",
   "relay.serveHint": "Lülita see sisse eksemplaris, mis on väljastpoolt kättesaadav. See vastab siis su grupi teistele eksemplaridele aadressil /relay/connect, /relay/bridge ja /relay/ygg oma aadressil. Lase oma pöördproksil kõik kolm teed WebSocketi uuendustega läbi. Otseühenduste jaoks su eksemplaride vahel suuna ka selle aadressi pordi UDP konteineri veebiliidese porti, vaikimisi 3443/udp.",
+  "relay.serveAddress": "Selle eksemplari aadress väljastpoolt",
+  "relay.serveNoAddress": "See eksemplar on sinu grupi edastaja kohe, kui sisestad selle aadressi väljastpoolt. Seejärel lähevad teised sellele ise üle.",
   "relay.instanceCert": "Edastaja töötab siis aadressil /relay/connect selle aadressil, sama pöördproksi ja sertifikaadi taga.",
   "relay.addressLabel": "Su edastaja aadress",
   "relay.addressTip": "See aadress kehtib ainult selle eksemplari kohta. Sisesta see igasse eksemplari, mis peaks olema su edastaja kaudu kättesaadav.",

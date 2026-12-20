@@ -2001,6 +2001,8 @@ const ms: Partial<Translations> = {
   "apps.repoSub": "Kod sumber dan dokumentasi",
   "relay.serve": "Berkhidmat sebagai relay",
   "relay.serveHint": "Hidupkan ini pada instans yang boleh dicapai dari luar. Ia kemudian akan menjawab instans lain dalam kumpulan anda di /relay/connect, /relay/bridge dan /relay/ygg pada alamatnya sendiri. Biarkan proksi songsang anda melepasi ketiga-tiga laluan itu dengan naik taraf WebSocket. Untuk sambungan terus antara instans anda, majukan juga UDP pada port alamat itu ke port UI web bekas, secara lalai 3443/udp.",
+  "relay.serveAddress": "Alamat instans ini dari luar",
+  "relay.serveNoAddress": "Instans ini berfungsi sebagai relay untuk kumpulan anda sebaik sahaja anda memasukkan alamatnya dari luar. Selepas itu instans lain beralih kepadanya dengan sendiri.",
   "relay.instanceCert": "Relay itu kemudian berjalan di /relay/connect pada alamatnya, di belakang reverse proxy dan sijil yang sama.",
   "relay.addressLabel": "Alamat relay anda",
   "relay.addressTip": "Alamat ini hanya terpakai untuk instans ini. Masukkan pada setiap instans yang patut boleh dicapai melalui relay anda.",

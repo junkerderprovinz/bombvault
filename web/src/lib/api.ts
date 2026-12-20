@@ -7281,11 +7281,19 @@ export interface RelayState {
   fortress: boolean;
   /** This instance serves a relay under /relay/connect. */
   serve: boolean;
+  /** Where the others reach the relay served here. Without it they hear of
+   *  none and stay on theirs. */
+  serveUrl: string;
+  /** The others can reach this instance at all, which the desktop app's cannot. */
+  canServe: boolean;
   /** How many instances use this one as their relay right now. */
   serveClients: number;
   /** What the relay carried for the group today, in bytes, and the most it
    *  lets through a day, 0 for no limit. Absent while the relay has said nothing. */
   usage?: { used: number; daily: number };
+  /** The instance of the group whose served relay this one is connected to
+   *  and calls over first. Absent while it follows none. */
+  follows?: string;
 }
 
 export interface GroupState extends OkEnvelope {
@@ -7398,9 +7406,17 @@ export function leaveGroup(): Promise<GroupState> {
   return fetchJSON("/api/group", { method: "DELETE" });
 }
 
-/** PUT /api/group/relay - change the relay route, the own relay's address or
- *  the serve switch; fields left out keep their value. */
-export function setRelay(patch: { mode?: RelayMode; url?: string; serve?: boolean }): Promise<GroupState> {
+export interface RelayChange {
+  mode?: RelayMode;
+  url?: string;
+  serve?: boolean;
+  serveUrl?: string;
+}
+
+/** PUT /api/group/relay - change the relay route, the own relay's address, the
+ *  serve switch or the address it is served at; fields left out keep their
+ *  value. */
+export function setRelay(patch: RelayChange): Promise<GroupState> {
   return fetchJSON("/api/group/relay", { method: "PUT", body: JSON.stringify(patch) });
 }
 
