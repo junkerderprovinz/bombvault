@@ -72,7 +72,7 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore, pr
     suspend fun addRemote(kind: String, name: String, fields: Map<String, String>, password: String): String {
         val names = NAMES[kind].orEmpty()
         val settings = (fields.filterKeys { it !in PLACES } + ("pass" to password)).mapKeys { (k, _) -> names[k] ?: k }
-        return api.connect(if (kind == "oxicloud") "webdav" else kind, settings, PLACES.firstNotNullOfOrNull { fields[it] } ?: "", name).location
+        return api.connect(kind, settings, PLACES.firstNotNullOfOrNull { fields[it] } ?: "", name).location
     }
 
     /** Puts a repository in [folder] on the remote at [location] and makes it the place of the backups. */
@@ -100,13 +100,7 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore, pr
         val PLACES = listOf("share", "dir")
 
         /** The fields that rclone knows under another name for one kind of storage. */
-        val NAMES = mapOf(
-            "s3" to mapOf("url" to "endpoint", "user" to "access_key_id", "pass" to "secret_access_key"),
-            "internxt" to mapOf("user" to "email"),
-            "koofr" to mapOf("pass" to "password"),
-            "opendrive" to mapOf("user" to "username", "pass" to "password"),
-            "protondrive" to mapOf("user" to "username", "pass" to "password"),
-        )
+        val NAMES = mapOf("s3" to mapOf("url" to "endpoint", "user" to "access_key_id", "pass" to "secret_access_key"))
     }
 }
 

@@ -1,9 +1,8 @@
 # Aplicația Android
 
-Aplicația Android pune pe telefon toate serverele BombVault din grupul tău. Pornește cu o listă a serverelor tale, cu jurnalul de activitate al tuturor deasupra, aceleași rânduri pe care le arată prezentarea, și deschide vizualizarea pentru telefon a serverului pe care îl atingi. Aplicația nu face ea însăși niciun backup.
+Aplicația Android face două lucruri și poți folosi unul sau pe amândouă. Face copii de siguranță ale telefonului însuși, cu aplicațiile și dosarele lui, și controlează serverele BombVault din grupul tău. La prima deschidere te întreabă ce vrei: **Fă copie telefonului**, **Controlează un server** sau ambele. Pe celălalt îl poți adăuga mai târziu în setări.
 
-![Ecranul de start al aplicației: jurnalul de activitate al tuturor serverelor deasupra, apoi lista serverelor.](assets/screenshots/android/start-dark.png#only-dark)
-![Ecranul de start al aplicației: jurnalul de activitate al tuturor serverelor deasupra, apoi lista serverelor.](assets/screenshots/android/start-light.png#only-light)
+Jos sunt filele **Prezentare**, **Copie**, **Restaurare**, **Istoric** și **Server**. Prezentarea arată ultima copie și următoarea, cum stau serverele tale și, la **Are nevoie de tine**, ce a mai rămas de făcut, de exemplu o cheie de recuperare pe care nu ai notat-o încă.
 
 ## Obținerea aplicației {#install}
 
@@ -12,30 +11,79 @@ Aplicația Android pune pe telefon toate serverele BombVault din grupul tău. Po
 - **Google Play:** [BombVault pe Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). Este semnată cu aceeași cheie ca APK-ul, așa că una se instalează peste cealaltă.
 - **F-Droid:** [BombVault pe F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid construiește singur aplicația din codul sursă și o semnează cu propria cheie, așa că o versiune nouă ajunge acolo câteva zile mai târziu. Ca să treci între aplicația din F-Droid și APK, dezinstalează mai întâi cealaltă variantă.
 
-Împerechează aplicația cu servere la versiunea 9.7.0 sau mai nouă. Un server cu o versiune mai veche poate fi în același grup, dar afișează telefonul ca pe o instanță obișnuită, iar aplicația citește activitatea acelui server doar după o autentificare.
+Împerechează aplicația cu servere la versiunea 9.7.0 sau mai nouă. Un server cu o versiune mai veche poate fi în același grup, dar afișează telefonul ca pe o instanță obișnuită.
+
+## BombVault pe telefon {#phone}
+
+BombVault rulează chiar pe telefon și nu are nevoie de un server pentru asta. Este nevoie de un telefon ARM pe 64 de biți. restic și rclone vin odată cu aplicația, iar fiecare copie este criptată.
+
+Cât timp BombVault rulează, vezi o notificare care are grijă ca Android să nu îl închidă. După o repornire a telefonului pornește singur din nou. Android întreabă o dată dacă aplicația poate trimite notificări.
+
+### Loc de stocare {#storage}
+
+Îl alegi în **Setări, Loc de stocare**:
+
+- **Pe acest telefon:** un dosar din memoria telefonului, de pe un card SD sau de pe un stick USB.
+- **În rețea:** SMB, SFTP, WebDAV sau un server BombVault împerecheat.
+- **În cloud:** Google Drive, OneDrive, Dropbox și altele cu autentificare în browser, servicii precum MEGA și Proton Drive cu datele tale de conectare, altele cu o cheie API sau un token din contul tău, și Nextcloud, ownCloud, OpenCloud, OxiCloud sau Seafile pe serverul tău. Dacă folosești autentificarea în doi pași, la MEGA, Proton Drive, iCloud Drive și Internxt poți introduce și codul.
+- **Stocare de obiecte:** Amazon S3 și serviciile care funcționează la fel.
+
+BombVault încearcă conexiunea înainte să salveze ceva, așa că o adresă sau o parolă greșită se vede imediat. Când locul se umple, prezentarea îți spune, iar **Fă loc** arată copiile pe care le poți șterge. Copiile protejate și cea mai nouă rămân mereu.
+
+### Aplicații, dosare și planuri {#plans}
+
+La **Copie** alegi aplicațiile și dosarele și dacă se copiază și rețelele Wi-Fi salvate ale telefonului. Planul principal copiază totul după programul tău, la cerere doar pe Wi-Fi sau doar la încărcat. Poți adăuga planuri proprii pentru aplicații, dosare sau rețele Wi-Fi și unul care șterge copiile aplicațiilor pe care le-ai scos de mult. Dala **Fă copie acum** din setările rapide pornește o copie fără să deschizi aplicația.
+
+Cu root se copiază și permisiunile fiecărei aplicații. Atinge o aplicație din listă dacă vrei să le lași pe ale ei deoparte.
+
+### Acces {#access}
+
+**Setări, Acces** arată ce are voie BombVault pe telefon:
+
+- **Toate fișierele:** fără acest acces, BombVault nu îți vede dosarele. Android deschide pagina unde îl acorzi.
+- **Root:** Android nu lasă nicio aplicație să citească datele alteia, așa că fără root se copiază doar aplicațiile în sine. Cu root vin și setările, conturile și jocurile salvate, la fel și rețelele Wi-Fi. Managerul tău de root te întreabă o dată, iar pe aceeași pagină poți opri rootul din nou.
+- **Shizuku:** instalează aplicațiile restaurate fără root și fără să te întrebe la fiecare. Îl pornești chiar tu după fiecare repornire a telefonului.
+- **Optimizarea bateriei:** oprește-o pentru BombVault, altfel Android poate opri o copie în timpul nopții.
+
+### Cheia de recuperare {#key}
+
+Cheia are douăsprezece cuvinte. Scrie-le pe hârtie la **Setări, Cheia de recuperare** și păstrează biletul într-un loc sigur. Fără ele nimeni nu poate deschide copia după ce telefonul s-a pierdut, nici măcar tu.
+
+### Restaurare {#restore}
+
+La **Restaurare** alegi o copie și aduci înapoi totul, toate aplicațiile, toate dosarele sau elemente separate. Tu hotărăști ce părți ale unei aplicații revin și dacă merg în locul inițial sau într-un dosar ales de tine. Fără root, Android te întreabă la fiecare aplicație pe care o instalează, în afară de cazul în care rulează Shizuku.
+
+Cu root poți prelua și ID-ul de dispozitiv al aplicațiilor. Interfața Android repornește atunci o dată la final.
+
+### Mutarea pe un telefon nou {#move}
+
+Instalează aplicația pe telefonul nou și atinge **Mută de pe un telefon vechi**. Introdu cardul SD sau stickul USB, ori conectează-te la locul unde se află copia. Scrie apoi cele douăsprezece cuvinte ale telefonului vechi. BombVault arată ce a găsit, iar tu aduci totul sau o selecție, împreună cu planurile și setările tale.
 
 ## Împerechere prin cod QR {#pairing}
 
 1. Pe oricare server din grupul tău, deschide **Setări, Împerechere** și alege **Arată fraza**. Cele douăsprezece cuvinte apar cu un cod QR alături.
-2. În aplicație, atinge **Scanează cod QR** și îndreaptă telefonul spre cod. Poți și să lipești sau să tastezi cuvintele.
-3. Aplicația listează serverele din acel grup înainte să salveze ceva. **Adaugă toate cele N** le adaugă pe toate.
-4. Telefonul așteaptă apoi în cardul **Așteaptă aprobarea** de la **Setări, Împerechere** pe serverele grupului. Apasă **Aprobă** pe unul dintre ele, iar aplicația arată serverele ca **Conectată**. Cuvintele singure nu lasă să intre niciun dispozitiv nou, vezi [Împerecherea instanțelor](offsite-recovery.md#pairing).
+2. În aplicație, deschide **Setări, Server** și atinge **Asociază serverul**. Atinge **Scanează cod QR** și îndreaptă telefonul spre cod, sau lipește ori tastează cuvintele. Prima dată când deschizi scanerul, Android cere acces la cameră.
+3. Telefonul așteaptă apoi în cardul **Așteaptă aprobarea** de la **Setări, Împerechere** pe serverele grupului. Apasă **Aprobă** pe unul dintre ele. Cuvintele singure nu lasă să intre niciun dispozitiv nou, vezi [Împerecherea instanțelor](offsite-recovery.md#pairing).
 
-Telefonul intră apoi în grup ca încă o instanță. Citește ce rulează pe fiecare server prin grup, fără autentificare, direct când ești acasă și prin releu când ești plecat. Felul în care funcționează grupul însuși este descris la [Împerecherea instanțelor](offsite-recovery.md#pairing).
+Telefonul intră în grup ca încă o instanță și primește toate serverele din el. Citește ce rulează pe fiecare server prin grup, fără autentificare, direct când ești acasă și prin releu când ești plecat. Felul în care funcționează grupul însuși este descris la [Împerecherea instanțelor](offsite-recovery.md#pairing).
 
 Aplicația intră în grup prin releu, și acasă. Dacă instanța ta este pe **Fără relay**, alege unul în **Setări, Împerechere** înainte să scanezi codul.
 
+**Dezasociază**, lângă un server, îl scoate de pe telefon. Când îl scoți pe ultimul, telefonul părăsește grupul.
+
 ## În afara casei {#away}
 
-Aplicația încearcă mai întâi serverul la adresa lui proprie pentru asta. Când aceasta nu răspunde, de exemplu în rețeaua mobilă, deschide în schimb interfața serverului prin releul grupului. Un server al grupului a cărui adresă aplicația încă nu o cunoaște se deschide la fel. Dacă nu răspunde nici adresa, nici releul, ecranul de pornire arată asta pe cardul serverului.
+Aplicația încearcă mai întâi serverul la adresa lui proprie. Când aceasta nu răspunde, de exemplu în rețeaua mobilă, deschide în schimb interfața serverului prin releul grupului. Un server al grupului a cărui adresă aplicația încă nu o cunoaște se deschide la fel. Dacă nu răspunde nici adresa, nici releul, fila **Server** îl arată ca **Inaccesibil**.
 
 Prin releu, pagina ajunge la ce ajunge un telefon împerecheat acasă, așa cum este descris mai jos. Autentificarea cu parola și salvarea fișierelor funcționează doar la adresa proprie a serverului. Barele de progres se actualizează o dată la două secunde, nu continuu. Fișierele interfeței rămân pe telefon după prima vizită, deci vizitele următoare se încarcă mai repede. Un server mai vechi de 10.0.0 se deschide doar la adresa lui proprie.
 
-Aplicația acceptă un răspuns doar dacă serverul l-a semnat cu cheia pe care aplicația a fixat-o la prima întâlnire cu acel server. Dacă serverul răspunde mai târziu cu altă cheie, ecranul de pornire arată amprenta noii chei, iar pagina se deschide doar după ce ai acceptat-o.
+Aplicația acceptă un răspuns doar dacă serverul l-a semnat cu cheia pe care aplicația a fixat-o la prima întâlnire cu acel server. Dacă serverul răspunde mai târziu cu altă cheie, aplicația îți arată amprenta noii chei, iar pagina se deschide doar după ce ai acceptat-o.
 
 ## Schimbarea serverului {#switch}
 
-Cu un server deschis, partea de sus a prezentării lui arată numele serverului, cu o săgeată înapoi în fața lui. Săgeata duce la prezentarea generală a aplicației, ecranul de pornire, care listează fiecare server pe care îl cunoaște aplicația, cu starea lui: **Conectată**, **Neconectată**, **Este nevoie de autentificare** sau **Verifică certificatul**. Un server al grupului care nu răspunde apare ca **Inactivă**, în gri, cu momentul în care grupul l-a văzut ultima dată, iar unul de la care aplicația nu a primit încă nimic arată **Se verifică**. La fiecare conectare, aplicația citește lista grupului de la una dintre instanțele lui, așa că apare și o instanță pe care nu a întâlnit-o niciodată prin releu, de exemplu una care era oprită când telefonul a intrat în grup. Atinge acolo altul ca să-l deschizi, direct acasă și altfel prin releu.
+Fila **Server** arată câte un server, cu sarcinile lui, ultimele rulări și starea lui, **Online** sau **Inaccesibil**. De acolo poți porni o sarcină sau anula una care rulează. Dacă ai mai multe servere, atinge numele de sus ca să schimbi.
+
+Atinge **Deschide interfața completă** și paginile serverului se deschid într-o fereastră, acasă direct, iar în rest prin releu. Săgeata înapoi de lângă numele serverului o închide.
 
 ## Autentificat pe un telefon împerecheat {#sign-in}
 
@@ -53,11 +101,11 @@ Orice telefon pe care grupul l-a lăsat să intre se conectează singur, și nu 
 
 ## Certificate {#certificates}
 
-Un certificat autosemnat este acceptat o dată, după amprenta sa SHA-256. Când serverul arată mai târziu un alt certificat, aplicația te avertizează și îl deschide doar după ce ai acceptat noul certificat.
+Un certificat autosemnat este acceptat o dată, după amprenta sa SHA-256. Aplicația te întreabă prima dată când deschizi interfața completă a serverului. Când serverul arată mai târziu un alt certificat, aplicația te avertizează și îl deschide doar după ce ai acceptat noul certificat.
 
 ## Telefonul pe pagina Instanțe {#instances}
 
-Telefonul primește propriul card pe pagina Instanțe a fiecărui server din grup, marcat ca aplicație Android și numit după numele pe care l-ai dat telefonului. Nu are fișă de evaluare, pentru că nu face backup la nimic. **Elimină** îl scoate de pe pagină și îi încheie imediat sesiunea, la fel ca dezactivarea lui **Interoghează această instanță** la **Monitorizare** în detaliile lui. Telefonul cunoaște în continuare cuvintele, așa că reapare când i se deschide aplicația, dar dezactivat, și nu primește nicio sesiune până când cineva îl activează. Pentru un telefon pierdut elimină-i cardul pe fiecare server sau lasă fiecare instanță să aleagă **Părăsește grupul** și împerechează-le din nou cu cuvinte noi.
+Telefonul primește propriul card pe pagina Instanțe a fiecărui server din grup, marcat ca aplicație Android și cu numele pe care telefonul îl are în setările Android. Nu are fișă de evaluare, pentru că telefonul își ține copiile pentru el. **Elimină** îl scoate de pe pagină și îi încheie imediat sesiunea, la fel ca dezactivarea lui **Interoghează această instanță** la **Monitorizare** în detaliile lui. Telefonul cunoaște în continuare cuvintele, așa că reapare când i se deschide aplicația, dar dezactivat, și nu primește nicio sesiune până când cineva îl activează. Pentru un telefon pierdut elimină-i cardul pe fiecare server sau lasă fiecare instanță să aleagă **Părăsește grupul** și împerechează-le din nou cu cuvinte noi.
 
 Un telefon împerecheat înainte de 10.0.0 începe să-și semneze apelurile la prima vizită după actualizare, iar fiecare server păstrează prima cheie pe care o primește pentru telefon. Dacă altcineva care cunoaște cuvintele grupului ajunge primul în timp ce telefonul este offline, serverul acela respinge telefonul din acel moment, iar aplicația nu-l mai poate deschide prin relay. Ca să rezolvi, autentifică-te pe serverul respectiv într-un browser, alege **Uită cheia** pe cardul telefonului din pagina Instanțe, apoi **Confirmă uitarea**, și deschide din nou aplicația. Serverul preia cheia proprie a telefonului la următorul apel. Dacă telefonul este respins din nou, altcineva are cuvintele: lasă fiecare instanță să aleagă **Părăsește grupul** și împerechează-le din nou cu cuvinte noi, ca în cazul unui telefon pierdut.
 
@@ -67,14 +115,15 @@ Un telefon împerecheat înainte de 10.0.0 începe să-și semneze apelurile la 
 
 ## Setări {#settings}
 
-Rotița de lângă butonul + deschide setările aplicației:
+Rotița deschide setările aplicației. Pe lângă locul de stocare, program, cheia de recuperare, acces și server, găsești acolo:
 
-- limba și numele pe care telefonul îl arată pe pagina Instanțe (gol înseamnă modelul telefonului),
-- aspectul, care urmează primul server din listă până când îl setezi pe al tău, și animațiile, care au o setare proprie,
-- cardul Versiune, care numește magazinul din care vin actualizările (Google Play, F-Droid sau GitHub Releases) și deschide notele acestei versiuni la **Noutăți**, și cardul Componente,
-- un raport de copiat când raportezi o problemă. Nu conține nicio adresă, niciun nume și nicio frază,
-- cardul **Despre** cu politica de confidențialitate,
-- **Elimină toate serverele**, care scoate toate serverele din aplicație și părăsește grupul. Fiecare server la care telefonul mai ajunge îl scoate de pe pagina sa Instanțe.
+- **Aspect:** luminos sau întunecat, culori, colțuri, etichete, animații și altele. Aspectul ține doar de acest telefon și lasă serverele tale așa cum sunt. Tot aici readuci și anunțurile închise.
+- **Blocare aplicație:** cere blocarea ecranului când deschizi aplicația, cu amprentă sau față dacă vrei, și din nou după timpul pe care îl alegi.
+- **Dala „Fă copie acum”:** pune dala în setările rapide.
+- **Copie de siguranță a setărilor:** salvează serverele tale și setările aplicației într-un fișier și le aduce înapoi. Cu o parolă, tot fișierul este criptat și poate conține datele tale de conectare. Înainte să înlocuiască ceva, aplicația arată ce conține fișierul.
+- **Info:** versiunea, **Noutăți**, componentele și un raport de copiat când ceva nu merge. Nu conține nicio adresă, niciun nume și nicio frază.
+
+Aplicația vorbește limba telefonului tău.
 
 ## Descărcări și încărcări {#files}
 
@@ -90,4 +139,4 @@ Chrome și Edge pot instala interfața web BombVault ca aplicație în propria f
 
 ## Confidențialitate {#privacy}
 
-Aplicația nu are conturi, publicitate sau statistici de utilizare și nu rulează nimic în fundal. [Politica de confidențialitate](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) a aplicației arată ce stochează și ce trimite și unde.
+Aplicația nu are conturi, publicitate sau statistici de utilizare. Rulează în fundal doar ca să facă o copie a telefonului, dacă ai cerut asta. [Politica de confidențialitate](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) a aplicației arată ce stochează și ce trimite și unde.

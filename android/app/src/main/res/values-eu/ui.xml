@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Konektatzen</string>
     <string name="ui_conn_waiting_sub">Une bat behar du.</string>
     <string name="ui_conn_fail_sub">Ezin dut biltegia lortu. Egiaztatu helbidea eta saio datuak.</string>
-    <string name="ui_conn_unsupported">Aplikazioak ezin du oraindik konexio hau konfiguratu. Erabili SMB, SFTP, WebDAV edo S3, edo konfiguratu zure zerbitzarian.</string>
     <string name="ui_f_host">Zerbitzaria</string>
     <string name="ui_f_share">Partekatzea</string>
     <string name="ui_f_url">Zerbitzariaren helbidea</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Nora joan behar dute babeskopiek?</string>
     <string name="ui_app_perms_save">Gorde baimenak ere</string>
     <string name="ui_app_perms_save_tip">BombVaultek gogoan du aplikazioak zer egin dezakeen.</string>
+    <string name="ui_cloud_open">Ireki %1$s</string>
+    <string name="ui_ask_wrong">Ez du funtzionatu. Egiaztatu eta saiatu berriro.</string>
     <plurals name="ui_apps">
         <item quantity="one">aplikazio %d</item>
         <item quantity="other">%d aplikazio</item>

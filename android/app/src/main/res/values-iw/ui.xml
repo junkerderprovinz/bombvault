@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">מתחבר</string>
     <string name="ui_conn_waiting_sub">זה לוקח רגע.</string>
     <string name="ui_conn_fail_sub">אני לא מצליח להגיע לאחסון. בדוק את הכתובת ואת פרטי ההתחברות.</string>
-    <string name="ui_conn_unsupported">האפליקציה עדיין לא יכולה להגדיר את החיבור הזה. השתמש ב SMB, ב SFTP, ב WebDAV או ב S3, או הגדר אותו בשרת שלך.</string>
     <string name="ui_f_host">שרת</string>
     <string name="ui_f_share">שיתוף</string>
     <string name="ui_f_url">כתובת השרת</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">לאן יישמרו הגיבויים?</string>
     <string name="ui_app_perms_save">לגבות גם את ההרשאות</string>
     <string name="ui_app_perms_save_tip">BombVault זוכר מה מותר לאפליקציה לעשות.</string>
+    <string name="ui_cloud_open">פתיחת %1$s</string>
+    <string name="ui_ask_wrong">זה לא הצליח. כדאי לבדוק ולנסות שוב.</string>
     <plurals name="ui_apps">
         <item quantity="one">אפליקציה אחת</item>
         <item quantity="two">שתי אפליקציות</item>

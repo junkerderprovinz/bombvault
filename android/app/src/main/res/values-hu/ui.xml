@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Csatlakozom</string>
     <string name="ui_conn_waiting_sub">Ez egy pillanatig tart.</string>
     <string name="ui_conn_fail_sub">Nem érem el a tárhelyet. Ellenőrizd a címet és a bejelentkezési adatokat.</string>
-    <string name="ui_conn_unsupported">Az app ezt a kapcsolatot még nem tudja beállítani. Használj SMB-t, SFTP-t, WebDAV-ot vagy S3-at, vagy állítsd be a szervereden.</string>
     <string name="ui_f_host">Szerver</string>
     <string name="ui_f_share">Megosztás</string>
     <string name="ui_f_url">Szerver címe</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Hová kerüljenek a mentések?</string>
     <string name="ui_app_perms_save">Engedélyek mentése is</string>
     <string name="ui_app_perms_save_tip">A BombVault megjegyzi, mit tehet az app.</string>
+    <string name="ui_cloud_open">%1$s megnyitása</string>
+    <string name="ui_ask_wrong">Ez nem sikerült. Nézd át, és próbáld újra.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d app</item>

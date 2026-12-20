@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Povezujem se</string>
     <string name="ui_conn_waiting_sub">To traja trenutek.</string>
     <string name="ui_conn_fail_sub">Shrambe ne dosežem. Preveri naslov in podatke za prijavo.</string>
-    <string name="ui_conn_unsupported">Aplikacija te povezave še ne more nastaviti. Uporabi SMB, SFTP, WebDAV ali S3 ali jo nastavi na svojem strežniku.</string>
     <string name="ui_f_host">Strežnik</string>
     <string name="ui_f_share">Skupna raba</string>
     <string name="ui_f_url">Naslov strežnika</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Kam naj gredo varnostne kopije?</string>
     <string name="ui_app_perms_save">Varnostno kopiraj tudi dovoljenja</string>
     <string name="ui_app_perms_save_tip">BombVault si zapomni, kaj aplikacija sme.</string>
+    <string name="ui_cloud_open">Odpri %1$s</string>
+    <string name="ui_ask_wrong">To ni uspelo. Preveri in poskusi znova.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikacija</item>
         <item quantity="two">%d aplikaciji</item>

@@ -22,6 +22,7 @@ import bombvault.halleluja.design.model.BackupNow
 import bombvault.halleluja.design.model.BatteryModel
 import bombvault.halleluja.design.model.BatteryState
 import bombvault.halleluja.design.model.CleanupModel
+import bombvault.halleluja.design.model.CloudModel
 import bombvault.halleluja.design.model.CleanupUi
 import bombvault.halleluja.design.model.FilesModel
 import bombvault.halleluja.design.model.Folder
@@ -119,6 +120,7 @@ class AppController(
     val move = moveModel(context, api, store)
     val recovery = recoveryModel(context, api)
     val signIn = signInModel(context, api)
+    val cloud = CloudModel(api)
     val toasts = GlimToastState()
 
     /** The rows of the page the person marked by a long press. */

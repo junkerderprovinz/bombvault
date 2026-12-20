@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Підключаюся</string>
     <string name="ui_conn_waiting_sub">Це займе хвилину.</string>
     <string name="ui_conn_fail_sub">Не можу дістатися до сховища. Перевір адресу та дані для входу.</string>
-    <string name="ui_conn_unsupported">Застосунок поки не вміє налаштувати це підключення. Скористайся SMB, SFTP, WebDAV чи S3 або налаштуй його на своєму сервері.</string>
     <string name="ui_f_host">Сервер</string>
     <string name="ui_f_share">Спільна папка</string>
     <string name="ui_f_url">Адреса сервера</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Куди зберігати копії?</string>
     <string name="ui_app_perms_save">Зберігати й дозволи</string>
     <string name="ui_app_perms_save_tip">BombVault пам\'ятає, що дозволено застосунку.</string>
+    <string name="ui_cloud_open">Відкрити %1$s</string>
+    <string name="ui_ask_wrong">Не вийшло. Перевір і спробуй ще раз.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d застосунок</item>
         <item quantity="few">%d застосунки</item>

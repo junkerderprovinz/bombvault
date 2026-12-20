@@ -1,9 +1,8 @@
 # App de Android
 
-La app de Android lleva a tu teléfono todos los servidores BombVault de tu grupo. Arranca con una lista de tus servidores y, encima, el registro de actividad de todos ellos, las mismas líneas que muestra el resumen, y abre la vista de teléfono del servidor que toques. La app no copia nada por sí misma.
+La app de Android hace dos cosas, y puedes usar una de ellas o las dos. Copia el propio teléfono, con sus apps y carpetas, y controla los servidores BombVault de tu grupo. La primera vez que la abres te pregunta si quieres **Copiar este móvil**, **Controlar un servidor** o ambas cosas. La otra la puedes añadir más tarde en los ajustes.
 
-![La pantalla de inicio de la app: el registro de actividad de todos los servidores arriba y debajo la lista de servidores.](assets/screenshots/android/start-dark.png#only-dark)
-![La pantalla de inicio de la app: el registro de actividad de todos los servidores arriba y debajo la lista de servidores.](assets/screenshots/android/start-light.png#only-light)
+Abajo están las pestañas **Resumen**, **Copia**, **Restaurar**, **Historial** y **Servidor**. El resumen muestra la última copia y la siguiente, cómo están tus servidores y, en **Necesita tu atención**, lo que queda pendiente, por ejemplo una clave de recuperación que aún no has apuntado.
 
 ## Cómo conseguir la app {#install}
 
@@ -12,30 +11,79 @@ La app de Android lleva a tu teléfono todos los servidores BombVault de tu grup
 - **Google Play:** [BombVault en Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). Está firmada con la misma clave que el APK, así que una se instala sobre la otra.
 - **F-Droid:** [BombVault en F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid compila la app a partir del código fuente y la firma con su propia clave, así que una versión nueva le llega unos días más tarde. Para cambiar entre la app de F-Droid y el APK, desinstala antes la otra.
 
-Empareja la app con servidores de la versión 9.7.0 o posterior. Un servidor de una versión anterior puede estar en el mismo grupo, pero muestra el teléfono como una instancia normal, y la app solo lee la actividad de ese servidor después de iniciar sesión.
+Empareja la app con servidores de la versión 9.7.0 o posterior. Un servidor de una versión anterior puede estar en el mismo grupo, pero muestra el teléfono como una instancia normal.
+
+## BombVault en el teléfono {#phone}
+
+BombVault funciona en el propio teléfono y no necesita ningún servidor para ello. Hace falta un teléfono con ARM de 64 bits. restic y rclone vienen con la app, y todas las copias van cifradas.
+
+Mientras BombVault está en marcha ves una notificación que evita que Android lo cierre. Tras reiniciar el teléfono vuelve a arrancar solo. Android pregunta una vez si la app puede enviar notificaciones.
+
+### Lugar de almacenamiento {#storage}
+
+Lo eliges en **Ajustes, Lugar de almacenamiento**:
+
+- **En este móvil:** una carpeta en la memoria del teléfono, en una tarjeta SD o en una memoria USB.
+- **En la red:** SMB, SFTP, WebDAV o un servidor BombVault emparejado.
+- **En la nube:** Google Drive, OneDrive, Dropbox y otros con inicio de sesión en el navegador, servicios como MEGA y Proton Drive con tus datos de acceso, otros con una clave de API o un token de tu cuenta, y Nextcloud, ownCloud, OpenCloud, OxiCloud o Seafile en tu propio servidor. Si tu cuenta usa la verificación en dos pasos, en MEGA, Proton Drive, iCloud Drive e Internxt también puedes escribir el código.
+- **Almacenamiento de objetos:** Amazon S3 y servicios que funcionan igual.
+
+BombVault prueba la conexión antes de guardar nada, así que una dirección o una contraseña incorrecta se nota enseguida. Cuando queda poco espacio, el resumen te avisa y **Hacer sitio** muestra las copias que puedes borrar. Las copias protegidas y la más reciente se quedan siempre.
+
+### Apps, carpetas y planes {#plans}
+
+En **Copia** eliges las apps y las carpetas, y si también se copian las redes wifi guardadas del teléfono. El plan principal lo copia todo según tu horario y, si quieres, solo con wifi o solo mientras se carga. Puedes añadir planes propios para apps, carpetas o redes wifi, y uno que borra las copias de las apps que quitaste hace tiempo. El mosaico **Copiar ahora** de los ajustes rápidos inicia una copia sin abrir la app.
+
+Con root también se copian los permisos de cada app. Toca una app de la lista si quieres dejar fuera los suyos.
+
+### Acceso {#access}
+
+**Ajustes, Acceso** muestra lo que BombVault puede hacer en el teléfono:
+
+- **Todos los archivos:** sin este permiso, BombVault no ve tus carpetas. Android abre la página donde lo concedes.
+- **Root:** Android no deja que ninguna app lea los datos de otra, así que sin root solo se copian las propias apps. Con root se añaden sus ajustes, cuentas y partidas guardadas, y también las redes wifi. Tu gestor de root te pregunta una vez, y en la misma página puedes volver a desactivarlo.
+- **Shizuku:** instala las apps restauradas sin root y sin preguntarte por cada una. Lo inicias tú después de cada reinicio del teléfono.
+- **Optimización de batería:** desactívala para BombVault, o Android podría detener una copia por la noche.
+
+### Clave de recuperación {#key}
+
+La clave son doce palabras. Escríbelas en papel en **Ajustes, Clave de recuperación** y guarda la nota en un lugar seguro. Sin ellas nadie puede abrir la copia si pierdes el teléfono, ni siquiera tú.
+
+### Restaurar {#restore}
+
+En **Restaurar** eliges una copia y recuperas todo, todas las apps, todas las carpetas o elementos sueltos. Tú decides qué partes de una app vuelven y si van a su lugar original o a una carpeta que elijas. Sin root, Android te pregunta por cada app que instala, salvo que Shizuku esté en marcha.
+
+Con root también puedes conservar el ID de dispositivo de las apps. La interfaz de Android se reinicia entonces una vez al final.
+
+### Cambiar a un teléfono nuevo {#move}
+
+Instala la app en el teléfono nuevo y toca **Traer desde un móvil antiguo**. Conecta la tarjeta SD o la memoria USB, o conéctate al lugar donde está la copia. Después escribe las doce palabras del teléfono antiguo. BombVault muestra lo que ha encontrado, y te llevas todo o una selección, junto con tus planes y ajustes.
 
 ## Emparejar con un código QR {#pairing}
 
 1. En cualquier servidor de tu grupo, abre **Ajustes, Emparejamiento** y elige **Mostrar frase**. Aparecen las doce palabras con un código QR al lado.
-2. En la app, toca **Escanear código QR** y apunta el teléfono al código. También puedes pegar o escribir las palabras.
-3. La app muestra la lista de servidores de ese grupo antes de guardar nada. **Añadir todos** añade todos de una vez.
-4. Después, el teléfono espera en la tarjeta **Esperando aprobación** de **Ajustes, Emparejamiento** en los servidores del grupo. Pulsa **Aprobar** en uno de ellos y la app muestra los servidores como **Conectada**. Las palabras solas no dejan entrar a ningún dispositivo nuevo, consulta [Emparejar instancias](offsite-recovery.md#pairing).
+2. En la app, abre **Ajustes, Servidor** y toca **Vincular servidor**. Toca **Escanear código QR** y apunta el teléfono al código, o pega o escribe las palabras. La primera vez que abres el escáner, Android pide permiso para la cámara.
+3. Después, el teléfono espera en la tarjeta **Esperando aprobación** de **Ajustes, Emparejamiento** en los servidores del grupo. Pulsa **Aprobar** en uno de ellos. Las palabras solas no dejan entrar a ningún dispositivo nuevo, consulta [Emparejar instancias](offsite-recovery.md#pairing).
 
-Después el teléfono se une al grupo como una instancia más. Lee lo que se ejecuta en cada servidor a través del grupo sin iniciar sesión, en casa directamente y fuera de casa mediante el repetidor. Cómo funciona el grupo en sí se explica en [Emparejar instancias](offsite-recovery.md#pairing).
+El teléfono se une al grupo como una instancia más y recibe todos sus servidores. Lee lo que se ejecuta en cada servidor a través del grupo sin iniciar sesión, en casa directamente y fuera de casa mediante el repetidor. Cómo funciona el grupo en sí se explica en [Emparejar instancias](offsite-recovery.md#pairing).
 
 La app se une al grupo a través del repetidor, también en casa. Si tus instancias usan **Sin repetidor**, elige uno en **Ajustes, Emparejamiento** antes de escanear el código.
 
+**Desvincular**, junto a un servidor, lo quita del teléfono. Cuando quitas el último, el teléfono sale del grupo.
+
 ## Fuera de casa {#away}
 
-La app prueba primero un servidor en su propia dirección. Cuando no responde, como ocurre con la red móvil, abre en su lugar la interfaz del servidor a través del repetidor del grupo. Un servidor del grupo cuya dirección la app aún no conoce se abre de la misma forma. Si no responden ni la dirección ni el repetidor, la pantalla de inicio lo indica en la tarjeta del servidor.
+La app prueba primero un servidor en su propia dirección. Cuando no responde, como ocurre con la red móvil, abre en su lugar la interfaz del servidor a través del repetidor del grupo. Un servidor del grupo cuya dirección la app aún no conoce se abre de la misma forma. Si no responden ni la dirección ni el repetidor, la pestaña **Servidor** lo muestra como **Inaccesible**.
 
 Por el repetidor la página llega a lo mismo que alcanza un teléfono emparejado en casa, como se describe más abajo. Iniciar sesión con la contraseña y guardar archivos solo funcionan en la propia dirección del servidor. Las barras de progreso se actualizan cada dos segundos en lugar de de forma continua. Los archivos de la interfaz se quedan en el teléfono tras la primera visita, así que las siguientes cargan más rápido. Un servidor anterior a la 10.0.0 solo se abre en su propia dirección.
 
-La app solo acepta una respuesta si el servidor la firmó con la clave que la app fijó cuando conoció a ese servidor. Si más tarde el servidor responde con otra clave, la pantalla de inicio muestra la huella de la clave nueva y la página solo se abre después de que confíes en ella.
+La app solo acepta una respuesta si el servidor la firmó con la clave que la app fijó cuando conoció a ese servidor. Si más tarde el servidor responde con otra clave, la app te muestra la huella de la clave nueva y la página solo se abre después de que confíes en ella.
 
 ## Cambiar de servidor {#switch}
 
-Con un servidor abierto, la parte superior de su resumen muestra el nombre del servidor, con una flecha de retroceso delante. La flecha lleva al resumen de la app, la pantalla de inicio, que lista todos los servidores que la app conoce con su estado: **Conectado**, **Sin conexión**, **Inicio de sesión necesario** o **Comprobar certificado**. Un servidor del grupo que no responde figura como **Inactiva**, en gris, con la última vez que el grupo lo vio, y uno del que la app aún no ha sabido nada dice **Comprobando**. Cada vez que se conecta, la app lee la lista del grupo de una de sus instancias, así que también aparece una instancia que nunca conoció por el repetidor, por ejemplo una que estaba apagada cuando el teléfono se unió. Toca otro servidor ahí para abrirlo, directamente en casa y por el repetidor en cualquier otro sitio.
+La pestaña **Servidor** muestra un servidor cada vez, con sus tareas, las últimas ejecuciones y si está **En línea** o **Inaccesible**. Desde ahí puedes iniciar una tarea o cancelar una que esté en marcha. Si tienes más de un servidor, toca el nombre de arriba para cambiar.
+
+Toca **Abrir la interfaz completa** y las páginas del servidor se abren en una ventana, en casa directamente y fuera mediante el repetidor. La flecha de volver, junto al nombre del servidor, la cierra.
 
 ## Con sesión iniciada en un teléfono emparejado {#sign-in}
 
@@ -53,11 +101,11 @@ Todo teléfono que el grupo haya dejado entrar inicia sesión por sí solo, y no
 
 ## Certificados {#certificates}
 
-Un certificado autofirmado se acepta una vez por su huella SHA-256. Cuando el servidor muestra más tarde otro distinto, la app te avisa y solo lo abre después de que confíes en el certificado nuevo.
+Un certificado autofirmado se acepta una vez por su huella SHA-256. La app lo pregunta la primera vez que abres la interfaz completa del servidor. Cuando el servidor muestra más tarde otro distinto, la app te avisa y solo lo abre después de que confíes en el certificado nuevo.
 
 ## El teléfono en la página Instancias {#instances}
 
-El teléfono tiene su propia tarjeta en la página Instancias de cada servidor del grupo, marcada como app de Android y con el nombre que le diste al teléfono. No tiene marcador porque no copia nada. **Eliminar** la quita de la página y termina su sesión al instante, igual que desactivar **Consultar esta instancia** en **Supervisión** dentro de sus detalles. El teléfono sigue conociendo las palabras, así que vuelve a aparecer cuando se abre su app, pero desactivado, y no recibe sesión hasta que alguien lo active. Si pierdes un teléfono, elimina su tarjeta en cada servidor, o deja que cada instancia use **Salir del grupo** y empareja de nuevo con palabras nuevas.
+El teléfono tiene su propia tarjeta en la página Instancias de cada servidor del grupo, marcada como app de Android y con el nombre que el teléfono tiene en los ajustes de Android. No tiene marcador porque el teléfono se guarda sus copias para sí. **Eliminar** la quita de la página y termina su sesión al instante, igual que desactivar **Consultar esta instancia** en **Supervisión** dentro de sus detalles. El teléfono sigue conociendo las palabras, así que vuelve a aparecer cuando se abre su app, pero desactivado, y no recibe sesión hasta que alguien lo active. Si pierdes un teléfono, elimina su tarjeta en cada servidor, o deja que cada instancia use **Salir del grupo** y empareja de nuevo con palabras nuevas.
 
 Un teléfono emparejado antes de la 10.0.0 empieza a firmar sus llamadas en su primera visita tras la actualización, y cada servidor se queda con la primera clave que recibe del teléfono. Si otra persona que conoce las palabras del grupo llega antes mientras el teléfono está sin conexión, ese servidor rechaza el teléfono desde ese momento y la app ya no puede abrirlo por el repetidor. Para arreglarlo, inicia sesión en ese servidor en un navegador, elige **Olvidar la clave** en la tarjeta del teléfono de la página Instancias y luego **Confirmar olvido**, y abre la app otra vez. El servidor toma la clave propia del teléfono en su siguiente llamada. Si el teléfono vuelve a ser rechazado, otra persona tiene las palabras: deja que cada instancia use **Salir del grupo** y empareja de nuevo con palabras nuevas, como con un teléfono perdido.
 
@@ -67,14 +115,15 @@ Los [nodos](nodes.md) se gestionan en la interfaz web. La sesión de un teléfon
 
 ## Ajustes {#settings}
 
-El engranaje junto al signo más abre los ajustes de la app:
+La rueda dentada abre los ajustes de la app. Además del lugar de almacenamiento, el horario, la clave de recuperación, el acceso y el servidor, ahí encuentras:
 
-- el idioma y el nombre que muestra el teléfono en la página Instancias (vacío significa el modelo del teléfono),
-- el aspecto, que sigue al primer servidor de la lista hasta que pongas el tuyo, y las animaciones, que tienen su propio ajuste,
-- la tarjeta Versión, que nombra la tienda de la que llegan las actualizaciones (Google Play, F-Droid o GitHub Releases) y abre las notas de esta versión en **Novedades**, y la tarjeta Componentes,
-- un informe para copiar cuando comuniques un problema. No contiene ninguna dirección, nombre ni frase,
-- la tarjeta Acerca de con la política de privacidad,
-- **Quitar todos los servidores**, que quita todos los servidores de la app y sale del grupo. Cada servidor al que el teléfono aún llega lo elimina de su página Instancias.
+- **Apariencia:** claro u oscuro, colores, esquinas, etiquetas, animaciones y más. El aspecto es solo de este teléfono y deja tus servidores como están. Aquí también recuperas los avisos que cerraste.
+- **Bloqueo de la app:** pide el bloqueo de pantalla al abrir la app, con huella o cara si quieres, y otra vez pasado el tiempo que elijas.
+- **Mosaico «Copiar ahora»:** añade el mosaico a los ajustes rápidos.
+- **Copia de seguridad de ajustes:** guarda tus servidores y los ajustes de la app en un archivo y los recupera. Con una contraseña, todo el archivo va cifrado y puede incluir tus datos de acceso. Antes de reemplazar nada, la app muestra lo que contiene el archivo.
+- **Info:** la versión, **Novedades**, los componentes y un informe para copiar cuando algo falla. El informe no contiene ninguna dirección, nombre ni frase.
+
+La app habla el idioma de tu teléfono.
 
 ## Descargas y subidas {#files}
 
@@ -90,4 +139,4 @@ Chrome y Edge pueden instalar la interfaz web de BombVault como una app en su pr
 
 ## Privacidad {#privacy}
 
-La app no tiene cuentas, ni publicidad, ni analíticas, y no ejecuta nada en segundo plano. Su [política de privacidad](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) enumera lo que guarda y lo que envía y adónde.
+La app no tiene cuentas, ni publicidad, ni analíticas. Solo funciona en segundo plano para copiar el teléfono, si tú lo has pedido. Su [política de privacidad](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) enumera lo que guarda y lo que envía y adónde.

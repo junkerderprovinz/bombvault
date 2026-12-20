@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">أتصل الآن</string>
     <string name="ui_conn_waiting_sub">يستغرق هذا لحظة.</string>
     <string name="ui_conn_fail_sub">لا أستطيع الوصول إلى التخزين. تحقق من العنوان وبيانات الدخول.</string>
-    <string name="ui_conn_unsupported">لا يستطيع التطبيق إعداد هذا الاتصال بعد. استخدم SMB أو SFTP أو WebDAV أو S3، أو أعده على خادمك.</string>
     <string name="ui_f_host">الخادم</string>
     <string name="ui_f_share">المشاركة</string>
     <string name="ui_f_url">عنوان الخادم</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">أين تُحفظ النسخ الاحتياطية؟</string>
     <string name="ui_app_perms_save">نسخ الأذونات احتياطيًا أيضًا</string>
     <string name="ui_app_perms_save_tip">يتذكّر BombVault ما يُسمح للتطبيق بفعله.</string>
+    <string name="ui_cloud_open">افتح %1$s</string>
+    <string name="ui_ask_wrong">لم ينجح ذلك. تحقق منه وحاول مرة أخرى.</string>
     <plurals name="ui_apps">
         <item quantity="zero">لا تطبيقات</item>
         <item quantity="one">تطبيق واحد</item>

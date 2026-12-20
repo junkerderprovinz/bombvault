@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Συνδέομαι</string>
     <string name="ui_conn_waiting_sub">Θα πάρει λίγο χρόνο.</string>
     <string name="ui_conn_fail_sub">Δεν φτάνω στον αποθηκευτικό χώρο. Έλεγξε τη διεύθυνση και τα στοιχεία σύνδεσης.</string>
-    <string name="ui_conn_unsupported">Η εφαρμογή δεν μπορεί ακόμη να ρυθμίσει αυτή τη σύνδεση. Χρησιμοποίησε SMB, SFTP, WebDAV ή S3 ή ρύθμισέ την στον διακομιστή σου.</string>
     <string name="ui_f_host">Διακομιστής</string>
     <string name="ui_f_share">Κοινόχρηστος φάκελος</string>
     <string name="ui_f_url">Διεύθυνση διακομιστή</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Πού θέλεις να πάνε τα αντίγραφα;</string>
     <string name="ui_app_perms_save">Αντίγραφο και για τα δικαιώματα</string>
     <string name="ui_app_perms_save_tip">Το BombVault θυμάται τι επιτρέπεται να κάνει η εφαρμογή.</string>
+    <string name="ui_cloud_open">Άνοιγμα %1$s</string>
+    <string name="ui_ask_wrong">Δεν πέτυχε. Έλεγξέ το και δοκίμασε ξανά.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d εφαρμογή</item>
         <item quantity="other">%d εφαρμογές</item>

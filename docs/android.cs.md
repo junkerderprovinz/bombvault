@@ -1,9 +1,8 @@
 # Aplikace pro Android
 
-Aplikace pro Android ti dá do telefonu všechny servery BombVault z tvé skupiny. Začíná seznamem tvých serverů, nad kterým je protokol aktivit všech z nich, tytéž řádky, jaké ukazuje Přehled, a po klepnutí na server otevře jeho zobrazení pro telefon. Sama aplikace nic nezálohuje.
+Aplikace pro Android umí dvě věci a ty můžeš používat jednu z nich nebo obě. Zálohuje samotný telefon s jeho aplikacemi a složkami a ovládá servery BombVault tvé skupiny. Při prvním otevření se zeptá, jestli chceš **Zálohovat tento telefon**, **Ovládat server**, nebo obojí. To druhé můžeš přidat později v nastavení.
 
-![Úvodní obrazovka aplikace: nahoře protokol aktivit všech serverů, pod ním seznam serverů.](assets/screenshots/android/start-dark.png#only-dark)
-![Úvodní obrazovka aplikace: nahoře protokol aktivit všech serverů, pod ním seznam serverů.](assets/screenshots/android/start-light.png#only-light)
+Dole jsou karty **Přehled**, **Záloha**, **Obnova**, **Historie** a **Server**. Přehled ukazuje poslední a příští zálohu, jak se daří tvým serverům, a v části **Tohle čeká na tebe** to, co ještě zbývá, třeba záchranný klíč, který sis zatím nezapsal.
 
 ## Získání aplikace {#install}
 
@@ -12,30 +11,79 @@ Aplikace pro Android ti dá do telefonu všechny servery BombVault z tvé skupin
 - **Google Play:** [BombVault na Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). Je podepsaný stejným klíčem jako APK, takže jedno lze nainstalovat přes druhé.
 - **F-Droid:** [BombVault na F-Droidu](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid sestavuje aplikaci sám ze zdrojového kódu a podepisuje ji vlastním klíčem, proto tam nové vydání dorazí o pár dní později. Pokud chceš přejít mezi aplikací z F-Droidu a APK, nejdřív tu druhou odinstaluj.
 
-Spáruj aplikaci se servery ve verzi 9.7.0 nebo novější. Server se starší verzí může být ve stejné skupině, ale telefon u sebe ukáže jako obyčejnou instanci a aplikace čte aktivitu tohoto serveru až po přihlášení.
+Spáruj aplikaci se servery ve verzi 9.7.0 nebo novější. Server se starší verzí může být ve stejné skupině, ale telefon u sebe ukáže jako obyčejnou instanci.
+
+## BombVault v telefonu {#phone}
+
+BombVault běží přímo v telefonu a nepotřebuje k tomu žádný server. Telefon musí mít 64bitový procesor ARM. restic a rclone jsou součástí aplikace a každá záloha je zašifrovaná.
+
+Dokud BombVault běží, vidíš oznámení, díky kterému ho Android neukončí. Po restartu telefonu se spustí sám. Android se jednou zeptá, jestli smí posílat oznámení.
+
+### Místo uložení {#storage}
+
+Vybereš ho v části **Nastavení, Místo uložení**:
+
+- **V tomto telefonu:** složka v paměti telefonu, na SD kartě nebo na USB disku.
+- **V síti:** SMB, SFTP, WebDAV nebo spárovaný server BombVault.
+- **V cloudu:** Google Drive, OneDrive, Dropbox a další s přihlášením v prohlížeči, služby jako MEGA a Proton Drive s tvými přihlašovacími údaji, jiné s klíčem API nebo tokenem z tvého účtu a Nextcloud, ownCloud, OpenCloud, OxiCloud nebo Seafile na tvém vlastním serveru. Když má tvůj účet dvoufázové přihlášení, můžeš u služeb MEGA, Proton Drive, iCloud Drive a Internxt zadat i kód.
+- **Objektové úložiště:** Amazon S3 a služby, které fungují stejně.
+
+Než BombVault něco uloží, vyzkouší připojení, takže špatnou adresu nebo heslo poznáš hned. Když dochází místo, řekne ti to přehled a **Uvolnit místo** vypíše zálohy, které můžeš smazat. Chráněné zálohy a ta nejnovější vždy zůstanou.
+
+### Aplikace, složky a plány {#plans}
+
+Na kartě **Záloha** vybíráš aplikace a složky a také to, jestli se mají zálohovat uložené sítě Wi-Fi. Hlavní plán zálohuje všechno podle tvého rozvrhu, když chceš, jen přes Wi-Fi nebo jen při nabíjení. Můžeš si přidat vlastní plány pro aplikace, složky nebo sítě Wi-Fi a taky plán, který maže zálohy dávno odinstalovaných aplikací. Dlaždice **Zálohovat teď** v rychlém nastavení spustí zálohu, aniž bys aplikaci otevřel.
+
+S rootem se zálohují i oprávnění každé aplikace. Když je u některé vynechat chceš, klepni na ni v seznamu.
+
+### Přístup {#access}
+
+**Nastavení, Přístup** ukazuje, co BombVault v telefonu smí:
+
+- **Všechny soubory:** bez toho BombVault tvé složky nevidí. Android otevře stránku, kde to povolíš.
+- **Root:** Android nedovolí žádné aplikaci číst data jiné, takže se bez rootu zálohují jen aplikace samotné. S rootem se přidají jejich nastavení, účty a uložené hry a také sítě Wi-Fi. Správce rootu se tě zeptá jednou a na stejné stránce root zase vypneš.
+- **Shizuku:** instaluje obnovené aplikace bez rootu a bez dotazu u každé z nich. Po každém restartu telefonu ho spouštíš sám.
+- **Optimalizace baterie:** pro BombVault ji vypni, jinak může Android noční zálohu ukončit.
+
+### Obnovovací klíč {#key}
+
+Klíč tvoří dvanáct slov. V části **Nastavení, Obnovovací klíč** si je napiš na papír a lístek dobře uschovej. Bez nich zálohu po ztrátě telefonu nikdo neotevře, ani ty.
+
+### Obnovení {#restore}
+
+Na kartě **Obnova** vybereš zálohu a vrátíš všechno, všechny aplikace, všechny složky nebo jednotlivé položky. Rozhodneš, které části aplikace se vrátí a jestli půjdou na původní místo, nebo do složky podle tvého výběru. Bez rootu se Android ptá u každé aplikace, kterou instaluje, pokud neběží Shizuku.
+
+S rootem můžeš převzít i ID zařízení, které aplikace znají. Rozhraní Androidu se pak na konci jednou restartuje.
+
+### Přechod na nový telefon {#move}
+
+Nainstaluj aplikaci do nového telefonu a klepni na **Přenést ze starého telefonu**. Zasuň SD kartu nebo USB disk, nebo se připoj k místu, kde záloha leží. Potom zadej dvanáct slov starého telefonu. BombVault ukáže, co našel, a ty přeneseš všechno nebo výběr, i se svými plány a nastavením.
 
 ## Párování QR kódem {#pairing}
 
 1. Na kterémkoli serveru své skupiny otevři **Nastavení, Párování** a zvol **Zobrazit frázi**. Objeví se dvanáct slov a vedle nich QR kód.
-2. V aplikaci klepni na **Naskenovat QR kód** a namiř telefon na kód. Slova můžeš také vložit nebo napsat.
-3. Než aplikace cokoli uloží, vypíše servery dané skupiny. **Přidat všech** přidá každý z nich.
-4. Telefon pak čeká v kartě **Čeká na schválení** v části **Nastavení, Párování** na serverech skupiny. Na jednom z nich stiskni **Schválit** a aplikace ukáže servery jako **Připojeno**. Samotná slova žádné nové zařízení nepustí, viz [Párování instancí](offsite-recovery.md#pairing).
+2. V aplikaci otevři **Nastavení, Server** a klepni na **Spárovat server**. Klepni na **Naskenovat QR kód** a namiř telefon na kód, nebo slova vlož či napiš. Při prvním otevření skeneru si Android řekne o přístup k fotoaparátu.
+3. Telefon pak čeká v kartě **Čeká na schválení** v části **Nastavení, Párování** na serverech skupiny. Na jednom z nich stiskni **Schválit**. Samotná slova žádné nové zařízení nepustí, viz [Párování instancí](offsite-recovery.md#pairing).
 
-Telefon se pak připojí ke skupině jako další instance. Co na jednotlivých serverech běží, čte přes skupinu bez přihlášení, doma přímo a mimo domov přes relay. Jak funguje samotná skupina, popisuje [Párování instancí](offsite-recovery.md#pairing).
+Telefon se připojí ke skupině jako další instance a dostane všechny její servery. Co na jednotlivých serverech běží, čte přes skupinu bez přihlášení, doma přímo a mimo domov přes relay. Jak funguje samotná skupina, popisuje [Párování instancí](offsite-recovery.md#pairing).
 
 Aplikace se ke skupině připojuje přes relay, i doma. Pokud je tvoje instance nastavená na **Bez přeposílače**, vyber v **Nastavení, Párování** relay dřív, než kód naskenuješ.
 
+**Odpárovat** vedle serveru ho z telefonu odebere. Když odebereš poslední, telefon skupinu opustí.
+
 ## Mimo domov {#away}
 
-Aplikace zkusí server nejdřív na jeho vlastní adrese. Když neodpoví, třeba v mobilní síti, otevře rozhraní serveru místo toho přes relay skupiny. Stejně se otevře server skupiny, jehož adresu aplikace ještě nezná. Pokud neodpoví ani adresa, ani relay, uvede to úvodní obrazovka na kartě serveru.
+Aplikace zkusí server nejdřív na jeho vlastní adrese. Když neodpoví, třeba v mobilní síti, otevře rozhraní serveru místo toho přes relay skupiny. Stejně se otevře server skupiny, jehož adresu aplikace ještě nezná. Pokud neodpoví ani adresa, ani relay, ukáže ho karta **Server** jako **Nedostupný**.
 
 Přes relay stránka dosáhne na to, na co spárovaný telefon dosáhne doma, jak je popsáno níže. Přihlášení heslem a ukládání souborů fungují jen na vlastní adrese serveru. Ukazatele průběhu se obnovují každé dvě sekundy, ne průběžně. Soubory rozhraní zůstanou po první návštěvě v telefonu, takže se další návštěvy načtou rychleji. Server starší než 10.0.0 se otevře jen na vlastní adrese.
 
-Aplikace přijme odpověď jen tehdy, když ji server podepsal klíčem, který si aplikace připnula při prvním setkání s tímto serverem. Odpoví-li server později jiným klíčem, úvodní obrazovka ukáže otisk nového klíče a stránka se otevře až poté, co mu důvěřuješ.
+Aplikace přijme odpověď jen tehdy, když ji server podepsal klíčem, který si aplikace připnula při prvním setkání s tímto serverem. Odpoví-li server později jiným klíčem, aplikace ti ukáže otisk nového klíče a stránka se otevře až poté, co mu důvěřuješ.
 
 ## Přepínání serverů {#switch}
 
-Když je server otevřený, nahoře v jeho přehledu stojí jeho název a před ním šipka zpět. Šipka vede do přehledu aplikace, na úvodní obrazovku, která vypíše každý server, který aplikace zná, s jeho stavem: **Připojeno**, **Nepřipojeno**, **Je nutné přihlášení** nebo **Zkontrolovat certifikát**. Server skupiny, který neodpovídá, je **Neaktivní**, šedý a s údajem, kdy ho skupina viděla naposledy, a server, od kterého aplikace ještě nic neslyšela, ukazuje **Ověřuje se**. Při každém připojení aplikace načte seznam skupiny z jedné z jejích instancí, takže v seznamu je i instance, kterou přes relay nikdy nepotkala, třeba taková, která byla vypnutá, když se telefon ke skupině připojoval. Klepnutím na jiný ho tam otevřeš, doma přímo a jinak přes relay.
+Karta **Server** ukazuje vždy jeden server s jeho úlohami, posledními běhy a stavem **Online** nebo **Nedostupný**. Úlohu tu můžeš spustit nebo běžící zrušit. Máš-li serverů víc, přepínáš klepnutím na název nahoře.
+
+Klepni na **Otevřít celé rozhraní** a stránky serveru se otevřou v okně, doma přímo a jinak přes relay. Zavřeš ho šipkou zpět vedle názvu serveru.
 
 ## Přihlášení na spárovaném telefonu {#sign-in}
 
@@ -53,11 +101,11 @@ Každý telefon, který skupina pustila dovnitř, se přihlásí sám a žádný
 
 ## Certifikáty {#certificates}
 
-Samopodepsanému certifikátu se důvěřuje jednou podle jeho otisku SHA-256. Když server později ukáže jiný, aplikace tě upozorní a otevře ho až poté, co novému certifikátu důvěřuješ.
+Samopodepsanému certifikátu se důvěřuje jednou podle jeho otisku SHA-256. Aplikace se zeptá, když poprvé otevřeš celé rozhraní serveru. Když server později ukáže jiný, aplikace tě upozorní a otevře ho až poté, co novému certifikátu důvěřuješ.
 
 ## Telefon na stránce Instance {#instances}
 
-Telefon dostane na stránce Instance každého serveru ve skupině vlastní kartu, označenou jako aplikace pro Android a pojmenovanou podle názvu, který jsi telefonu dal. Nemá vysvědčení, protože nic nezálohuje. **Odebrat** ho ze stránky odstraní a hned ukončí jeho relaci, stejně jako vypnutí **Dotázat se na tuto instanci** v části **Sledování** v jeho podrobnostech. Telefon slova dál zná, takže se znovu objeví, když se jeho aplikace otevře, ale vypnutý, a relaci nedostane, dokud ho někdo nezapne. U ztraceného telefonu odeber jeho kartu na každém serveru nebo nech každou instanci opustit skupinu přes **Opustit skupinu** a spáruj je znovu s novými slovy.
+Telefon dostane na stránce Instance každého serveru ve skupině vlastní kartu, označenou jako aplikace pro Android a s názvem, který má telefon v nastavení Androidu. Nemá vysvědčení, protože si telefon své zálohy nechává pro sebe. **Odebrat** ho ze stránky odstraní a hned ukončí jeho relaci, stejně jako vypnutí **Dotázat se na tuto instanci** v části **Sledování** v jeho podrobnostech. Telefon slova dál zná, takže se znovu objeví, když se jeho aplikace otevře, ale vypnutý, a relaci nedostane, dokud ho někdo nezapne. U ztraceného telefonu odeber jeho kartu na každém serveru nebo nech každou instanci opustit skupinu přes **Opustit skupinu** a spáruj je znovu s novými slovy.
 
 Telefon spárovaný před verzí 10.0.0 začne své požadavky podepisovat při první návštěvě po aktualizaci a každý server si ponechá první klíč, který pro telefon dostane. Pokud je mu někdo jiný, kdo zná slova skupiny, v patách a telefon je offline, takový server telefon od té chvíle odmítá a aplikace ho už nemůže otevřít přes relay. Oprava: přihlas se k tomu serveru v prohlížeči, na kartě telefonu na stránce Instance zvol **Zapomenout klíč**, potom **Potvrdit zapomenutí** a aplikaci otevři znovu. Server si při dalším požadavku převezme vlastní klíč telefonu. Pokud je telefon odmítnut znovu, slova má někdo jiný: nech každou instanci **Opustit skupinu** a spáruj je znovu s novými slovy, stejně jako u ztraceného telefonu.
 
@@ -67,14 +115,15 @@ O [uzly](nodes.md) se staráš ve webovém rozhraní. Relace spárovaného telef
 
 ## Nastavení {#settings}
 
-Ozubené kolo vedle plusu otevře nastavení aplikace:
+Ozubené kolo otevře nastavení aplikace. Kromě místa pro zálohy, rozvrhu, záchranného klíče, přístupu a serverů tam najdeš:
 
-- jazyk a název, pod kterým se telefon zobrazuje na stránce Instance (prázdné pole znamená model telefonu),
-- vzhled, který se řídí prvním serverem v seznamu, dokud si nenastavíš vlastní, a animace, které mají vlastní nastavení,
-- kartu Verze, která uvádí obchod, odkud přicházejí aktualizace (Google Play, F-Droid nebo GitHub Releases), a pod **Novinky** otevře poznámky této verze, a kartu Komponenty,
-- hlášení ke zkopírování, když hlásíš problém. Neobsahuje žádnou adresu, název ani frázi,
-- kartu O aplikaci se zásadami ochrany osobních údajů,
-- **Odebrat všechny servery**, které z aplikace odebere všechny servery a opustí skupinu. Každý server, na který telefon ještě dosáhne, ho odebere ze své stránky Instance.
+- **Vzhled:** světlý nebo tmavý režim, barvy, rohy, popisky, animace a další. Vzhled platí jen pro tento telefon a tvé servery nechá být. Vrátíš tu i zavřená upozornění.
+- **Zámek aplikace:** při otevření aplikace chce zámek obrazovky, klidně i otisk prstu nebo obličej, a po době, kterou si zvolíš, znovu.
+- **Dlaždice „Zálohovat teď“:** přidá dlaždici do rychlého nastavení.
+- **Záloha nastavení:** uloží tvé servery a nastavení aplikace do souboru a zase je vrátí. S heslem je celý soubor zašifrovaný a může obsahovat i přihlašovací údaje. Než se něco nahradí, aplikace ukáže, co v souboru je.
+- **Info:** verze, **Novinky**, komponenty a zpráva ke zkopírování, když se něco pokazí. Neobsahuje žádnou adresu, jméno ani frázi.
+
+Aplikace mluví jazykem tvého telefonu.
 
 ## Stahování a nahrávání {#files}
 
@@ -90,4 +139,4 @@ Chrome a Edge umí webové rozhraní BombVault nainstalovat jako aplikaci ve vla
 
 ## Soukromí {#privacy}
 
-Aplikace nemá účty, reklamy ani analytiku a na pozadí nic nespouští. Její [zásady ochrany osobních údajů](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) uvádějí, co ukládá a co kam odesílá.
+Aplikace nemá účty, reklamy ani analytiku. Na pozadí běží jen kvůli zálohování telefonu, když o ně stojíš. Její [zásady ochrany osobních údajů](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) uvádějí, co ukládá a co kam odesílá.

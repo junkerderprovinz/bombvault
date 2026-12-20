@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Tengist</string>
     <string name="ui_conn_waiting_sub">Þetta tekur smástund.</string>
     <string name="ui_conn_fail_sub">Ég næ ekki sambandi við geymsluna. Athugaðu slóðina og innskráningarupplýsingarnar.</string>
-    <string name="ui_conn_unsupported">Appið getur ekki sett upp þessa tengingu enn. Notaðu SMB, SFTP, WebDAV eða S3, eða settu hana upp á þjóninum þínum.</string>
     <string name="ui_f_host">Þjónn</string>
     <string name="ui_f_share">Sameign</string>
     <string name="ui_f_url">Slóð þjóns</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Hvert eiga afritin að fara?</string>
     <string name="ui_app_perms_save">Afrita heimildir líka</string>
     <string name="ui_app_perms_save_tip">BombVault man hvað forritið má gera.</string>
+    <string name="ui_cloud_open">Opna %1$s</string>
+    <string name="ui_ask_wrong">Þetta tókst ekki. Farðu yfir þetta og reyndu aftur.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d forrit</item>
         <item quantity="other">%d forrit</item>

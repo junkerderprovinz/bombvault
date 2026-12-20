@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Menyambung</string>
     <string name="ui_conn_waiting_sub">Ini mengambil sedikit masa.</string>
     <string name="ui_conn_fail_sub">Saya tidak dapat mencapai storan. Semak alamat dan butiran log masuk.</string>
-    <string name="ui_conn_unsupported">Aplikasi belum dapat menyediakan sambungan ini. Gunakan SMB, SFTP, WebDAV atau S3, atau sediakannya pada pelayan anda.</string>
     <string name="ui_f_host">Pelayan</string>
     <string name="ui_f_share">Kongsi</string>
     <string name="ui_f_url">Alamat pelayan</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Di mana sandaran patut disimpan?</string>
     <string name="ui_app_perms_save">Sandarkan kebenaran juga</string>
     <string name="ui_app_perms_save_tip">BombVault ingat apa yang apl ini dibenarkan lakukan.</string>
+    <string name="ui_cloud_open">Buka %1$s</string>
+    <string name="ui_ask_wrong">Itu tidak berjaya. Semak dan cuba lagi.</string>
     <plurals name="ui_apps">
         <item quantity="other">%d apl</item>
     </plurals>

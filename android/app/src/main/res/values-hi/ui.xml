@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">जुड़ रहा है</string>
     <string name="ui_conn_waiting_sub">इसमें थोड़ा समय लगता है।</string>
     <string name="ui_conn_fail_sub">मैं स्टोरेज तक नहीं पहुँच पा रहा हूँ। पता और लॉगिन विवरण जाँचो।</string>
-    <string name="ui_conn_unsupported">ऐप अभी यह कनेक्शन सेट नहीं कर सकता। SMB, SFTP, WebDAV या S3 इस्तेमाल करो, या इसे अपने सर्वर पर सेट करो।</string>
     <string name="ui_f_host">सर्वर</string>
     <string name="ui_f_share">शेयर</string>
     <string name="ui_f_url">सर्वर का पता</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">बैकअप कहाँ जाएँ?</string>
     <string name="ui_app_perms_save">अनुमतियों का भी बैकअप लें</string>
     <string name="ui_app_perms_save_tip">BombVault याद रखता है कि ऐप को क्या करने की अनुमति है।</string>
+    <string name="ui_cloud_open">%1$s खोलें</string>
+    <string name="ui_ask_wrong">यह काम नहीं किया। इसे जाँचें और फिर से कोशिश करें।</string>
     <plurals name="ui_apps">
         <item quantity="one">%d ऐप</item>
         <item quantity="other">%d ऐप्स</item>

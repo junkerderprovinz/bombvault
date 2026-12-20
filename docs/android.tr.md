@@ -1,9 +1,8 @@
 # Android uygulaması
 
-Android uygulaması grubundaki her BombVault sunucusunu telefonuna getirir. Sunucularının bir listesiyle açılır, en üstte hepsinin etkinlik günlüğü, genel bakışın gösterdiği aynı satırlar bulunur, dokunduğun sunucunun telefon görünümünü açar. Uygulamanın kendisi hiçbir şey yedeklemez.
+Android uygulaması iki iş yapar ve sen birini ya da ikisini birden kullanabilirsin. Telefonun kendisini uygulamaları ve klasörleriyle yedekler ve grubundaki BombVault sunucularını yönetir. İlk açtığında ne istediğini sorar: **Bu telefonu yedekle**, **Sunucuyu uzaktan yönet** ya da ikisi birden. Diğerini daha sonra ayarlardan ekleyebilirsin.
 
-![Uygulamanın başlangıç ekranı: en üstte tüm sunucuların etkinlik günlüğü, ardından sunucu listesi.](assets/screenshots/android/start-dark.png#only-dark)
-![Uygulamanın başlangıç ekranı: en üstte tüm sunucuların etkinlik günlüğü, ardından sunucu listesi.](assets/screenshots/android/start-light.png#only-light)
+Altta **Genel bakış**, **Yedekle**, **Geri yükle**, **Geçmiş** ve **Sunucu** sekmeleri var. Genel bakış son ve sıradaki yedeği, sunucularının durumunu ve **Burada sana ihtiyaç var** altında geriye ne kaldığını gösterir, örneğin henüz yazmadığın bir kurtarma anahtarı.
 
 ## Uygulamayı edinmek {#install}
 
@@ -12,30 +11,79 @@ Android uygulaması grubundaki her BombVault sunucusunu telefonuna getirir. Sunu
 - **Google Play:** [Google Play'de BombVault](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). APK ile aynı anahtarla imzalandığı için biri diğerinin üzerine kurulabilir.
 - **F-Droid:** [F-Droid'de BombVault](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid uygulamayı kaynaktan derler ve kendi anahtarıyla imzalar, bu yüzden yeni bir sürüm oraya birkaç gün sonra ulaşır. F-Droid uygulaması ile APK arasında geçmek için önce diğerini kaldır.
 
-Uygulamayı 9.7.0 ve üstü sürümdeki sunucularla eşleştir. Daha eski bir sürümdeki sunucu aynı grupta olabilir, ama telefonu sıradan bir örnek olarak gösterir ve uygulama o sunucunun etkinliğini ancak oturum açtıktan sonra okur.
+Uygulamayı 9.7.0 ve üstü sürümdeki sunucularla eşleştir. Daha eski bir sürümdeki sunucu aynı grupta olabilir, ama telefonu sıradan bir örnek olarak gösterir.
+
+## Telefonda BombVault {#phone}
+
+BombVault telefonun kendisinde çalışır ve bunun için sunucuya ihtiyaç duymaz. 64 bit ARM bir telefon gerekir. restic ve rclone uygulamayla gelir ve her yedek şifrelenir.
+
+BombVault çalışırken bir bildirim görürsün, bu bildirim Android'in onu kapatmasını önler. Telefon yeniden başladıktan sonra kendiliğinden tekrar çalışır. Android, uygulamanın bildirim gönderip gönderemeyeceğini bir kez sorar.
+
+### Depolama yeri {#storage}
+
+Onu **Ayarlar, Depolama yeri** altında seçersin:
+
+- **Bu telefonda:** telefonun depolama alanında, bir SD kartta ya da bir USB bellekte bir klasör.
+- **Ağda:** SMB, SFTP, WebDAV ya da eşleştirilmiş bir BombVault sunucusu.
+- **Bulutta:** tarayıcıda oturum açılan Google Drive, OneDrive, Dropbox ve diğerleri, giriş bilgilerinle MEGA ve Proton Drive gibi hizmetler, hesabından alacağın bir API anahtarı ya da token ile bağlanan başka hizmetler, bir de kendi sunucundaki Nextcloud, ownCloud, OpenCloud, OxiCloud ya da Seafile. Hesabın iki adımlı doğrulama kullanıyorsa MEGA, Proton Drive, iCloud Drive ve Internxt için kodu da girebilirsin.
+- **Nesne depolama:** Amazon S3 ve onun gibi çalışan hizmetler.
+
+BombVault bir şey kaydetmeden önce bağlantıyı dener, böylece yanlış bir adres ya da parola hemen belli olur. Yer azaldığında genel bakış bunu söyler ve **Yer aç** silebileceğin yedekleri listeler. Korunan yedekler ve en yenisi her zaman kalır.
+
+### Uygulamalar, klasörler ve planlar {#plans}
+
+**Yedekle** sekmesinde uygulamaları ve klasörleri, ayrıca telefonun kayıtlı Wi-Fi ağlarının dahil olup olmayacağını seçersin. Ana plan her şeyi senin zamanlamana göre yedekler, istersen yalnızca Wi-Fi üzerinden ya da yalnızca şarj olurken. Uygulamalar, klasörler ya da Wi-Fi ağları için kendi planlarını ve çoktan kaldırdığın uygulamaların yedeklerini silen bir plan ekleyebilirsin. Hızlı ayarlardaki **Şimdi yedekle** kutucuğu uygulamayı açmadan yedeklemeyi başlatır.
+
+Root ile her uygulamanın izinleri de yedeklenir. İzinlerini dışarıda bırakmak istediğin uygulamaya listede dokun.
+
+### Erişim {#access}
+
+**Ayarlar, Erişim**, BombVault'un telefonda neler yapabileceğini gösterir:
+
+- **Tüm dosyalar:** bu izin olmadan BombVault klasörlerini göremez. Android, izni verdiğin sayfayı açar.
+- **Root:** Android hiçbir uygulamanın bir başkasının verilerini okumasına izin vermez, bu yüzden root olmadan yalnızca uygulamaların kendisi yedeklenir. Root ile ayarları, hesapları ve oyun kayıtları da gelir, Wi-Fi ağları da öyle. Root yöneticin sana bir kez sorar ve aynı sayfada root'u yeniden kapatabilirsin.
+- **Shizuku:** geri yüklenen uygulamaları root olmadan ve her birini tek tek sormadan kurar. Telefonun her yeniden başlatılışından sonra onu sen başlatırsın.
+- **Pil optimizasyonu:** BombVault için kapat, yoksa Android gece bir yedeklemeyi durdurabilir.
+
+### Kurtarma anahtarı {#key}
+
+Anahtar on iki kelimedir. Onları **Ayarlar, Kurtarma anahtarı** altında kâğıda yaz ve notu güvenli bir yerde sakla. Telefon kaybolduğunda onlar olmadan yedeği kimse açamaz, sen bile.
+
+### Geri yükleme {#restore}
+
+**Geri yükle** sekmesinde bir yedek seçer ve her şeyi, tüm uygulamaları, tüm klasörleri ya da tek tek öğeleri geri getirirsin. Bir uygulamanın hangi bölümlerinin döneceğine ve bunların eski yerine mi yoksa seçtiğin bir klasöre mi gideceğine sen karar verirsin. Root yoksa Android kurduğu her uygulama için sana sorar, Shizuku çalışıyorsa sormaz.
+
+Root ile uygulamaların cihaz kimliğini de devralabilirsin. O zaman Android arayüzü en sonda bir kez yeniden başlar.
+
+### Yeni bir telefona geçiş {#move}
+
+Uygulamayı yeni telefona kur ve **Eski telefondan taşı** düğmesine dokun. SD kartı ya da USB belleği tak veya yedeğin bulunduğu yere bağlan. Ardından eski telefonun on iki kelimesini gir. BombVault ne bulduğunu gösterir, sen de planların ve ayarlarınla birlikte hepsini ya da bir kısmını taşırsın.
 
 ## QR kodla eşleştirme {#pairing}
 
 1. Grubundaki herhangi bir sunucuda **Ayarlar, Eşleştirme**'yi aç ve **İfadeyi göster**'i seç. On iki kelime, yanında bir QR kodla görünür.
-2. Uygulamada **QR kodu tara**'ya dokun ve telefonu koda tut. Kelimeleri yapıştırabilir ya da yazabilirsin de.
-3. Uygulama bir şey kaydetmeden önce o grubun sunucularını listeler. **Tümünü ekle** hepsini ekler.
-4. Telefon ardından grubun sunucularında **Ayarlar, Eşleştirme** altındaki **Onay bekliyor** kartında bekler. Bunlardan birinde **Onayla**'ya bas, uygulama sunucuları **Bağlı** olarak gösterir. Kelimeler tek başına hiçbir yeni cihazı içeri almaz, bkz. [Örnekleri eşleştirme](offsite-recovery.md#pairing).
+2. Uygulamada **Ayarlar, Sunucu** sayfasını aç ve **Sunucuyu eşleştir** düğmesine dokun. **QR kodu tara** düğmesine dokunup telefonu koda tut ya da kelimeleri yapıştır veya yaz. Tarayıcıyı ilk açtığında Android kamera için izin ister.
+3. Telefon ardından grubun sunucularında **Ayarlar, Eşleştirme** altındaki **Onay bekliyor** kartında bekler. Bunlardan birinde **Onayla**'ya bas. Kelimeler tek başına hiçbir yeni cihazı içeri almaz, bkz. [Örnekleri eşleştirme](offsite-recovery.md#pairing).
 
-Telefon sonra gruba başka bir örnek gibi katılır. Her sunucuda ne çalıştığını oturum açmadan grup üzerinden okur, evdeyken doğrudan, evden uzaktayken röle üzerinden. Grubun kendisinin nasıl çalıştığı [Örnekleri eşleştirme](offsite-recovery.md#pairing) altında anlatılır.
+Telefon gruba başka bir örnek gibi katılır ve gruptaki tüm sunucuları alır. Her sunucuda ne çalıştığını oturum açmadan grup üzerinden okur, evdeyken doğrudan, evden uzaktayken röle üzerinden. Grubun kendisinin nasıl çalıştığı [Örnekleri eşleştirme](offsite-recovery.md#pairing) altında anlatılır.
 
 Uygulama gruba, evde de, röle üzerinden katılır. Örneklerin **Röle yok** kullanıyorsa, kodu taramadan önce **Ayarlar, Eşleştirme** altında birini seç.
 
+Bir sunucunun yanındaki **Eşleşmeyi kaldır** onu telefondan kaldırır. Sonuncusunu da kaldırdığında telefon gruptan ayrılır.
+
 ## Evden uzakta {#away}
 
-Uygulama önce bir sunucuyu kendi adresinden dener. Bu yanıt vermediğinde, mobil ağda olduğu gibi, sunucunun arayüzünü grubun rölesi üzerinden açar. Uygulamanın adresini henüz bilmediği bir grup sunucusu da aynı şekilde açılır. Ne adres ne röle yanıt veriyorsa başlangıç ekranı bunu sunucunun kartında söyler.
+Uygulama önce bir sunucuyu kendi adresinden dener. Bu yanıt vermediğinde, mobil ağda olduğu gibi, sunucunun arayüzünü grubun rölesi üzerinden açar. Uygulamanın adresini henüz bilmediği bir grup sunucusu da aynı şekilde açılır. Ne adres ne röle yanıt veriyorsa **Sunucu** sekmesi onu **Erişilemez** olarak gösterir.
 
 Röle üzerinden sayfa, aşağıda anlatıldığı gibi, eşleşmiş bir telefonun evde ulaştığı şeye ulaşır. Parolayla oturum açma ve dosya kaydetme yalnızca sunucunun kendi adresinde çalışır. İlerleme çubukları sürekli değil iki saniyede bir güncellenir. Arayüzün dosyaları ilk ziyaretten sonra telefonda kalır, bu yüzden sonraki ziyaretler daha hızlı yüklenir. 10.0.0'dan eski bir sunucu yalnızca kendi adresinde açılır.
 
-Uygulama bir yanıtı yalnızca sunucu onu, uygulamanın o sunucuyla ilk tanıştığında sabitlediği anahtarla imzalamışsa kabul eder. Sunucu sonradan başka bir anahtarla yanıt verirse başlangıç ekranı yeni anahtarın parmak izini gösterir ve sayfa yalnızca ona güvendikten sonra açılır.
+Uygulama bir yanıtı yalnızca sunucu onu, uygulamanın o sunucuyla ilk tanıştığında sabitlediği anahtarla imzalamışsa kabul eder. Sunucu sonradan başka bir anahtarla yanıt verirse uygulama sana yeni anahtarın parmak izini gösterir ve sayfa yalnızca ona güvendikten sonra açılır.
 
 ## Sunucu değiştirmek {#switch}
 
-Bir sunucu açıkken genel bakışının en üstünde, önünde bir geri okuyla birlikte sunucunun adı görünür. Ok uygulamanın genel bakışına, yani başlangıç ekranına götürür, orada uygulamanın bildiği her sunucu durumuyla listelenir: **Bağlandı**, **Bağlı değil**, **Oturum açma gerekiyor** ya da **Sertifikayı kontrol et**. Yanıt vermeyen bir grup sunucusu gri renkte **Etkin değil** olur ve grubun onu son ne zaman gördüğü yazar, uygulamanın henüz haber almadığı biri ise **Denetleniyor** der. Uygulama her bağlandığında grubun listesini örneklerinden birinden okur, böylece röle üzerinde hiç tanışmadığı bir örnek, örneğin telefon katıldığında kapalı olan, de listelenir. Birini açmak için orada dokun: evdeyken doğrudan, aksi halde röle üzerinden.
+**Sunucu** sekmesi her seferinde bir sunucuyu işleri, son çalıştırmaları ve **Çevrimiçi** mi yoksa **Erişilemez** mı olduğuyla gösterir. Orada bir iş başlatabilir ya da çalışan bir işi iptal edebilirsin. Birden çok sunucun varsa geçiş yapmak için üstteki ada dokun.
+
+**Tam arayüzü aç** düğmesine dokun, sunucunun kendi sayfaları bir pencerede açılır, evde doğrudan, dışarıda röle üzerinden. Sunucu adının yanındaki geri oku pencereyi kapatır.
 
 ## Eşleşmiş bir telefonda oturum açma {#sign-in}
 
@@ -53,11 +101,11 @@ Grubun içeri aldığı her telefon kendiliğinden oturum açar ve bunun için b
 
 ## Sertifikalar {#certificates}
 
-Kendi kendine imzalı bir sertifikaya SHA-256 parmak iziyle bir kez güvenilir. Sunucu sonradan farklı bir tane gösterirse uygulama seni uyarır ve yalnızca yeni sertifikaya güvendikten sonra açar.
+Kendi kendine imzalı bir sertifikaya SHA-256 parmak iziyle bir kez güvenilir. Uygulama bunu, sunucunun tam arayüzünü ilk açtığında sorar. Sunucu sonradan farklı bir tane gösterirse uygulama seni uyarır ve yalnızca yeni sertifikaya güvendikten sonra açar.
 
 ## Örnekler sayfasında telefon {#instances}
 
-Telefon, gruptaki her sunucunun Örnekler sayfasında kendi kartını alır, Android uygulaması olarak işaretlenmiş ve telefona verdiğin adı taşır. Hiçbir şey yedeklemediği için puan tablosu yoktur. **Kaldır** onu sayfadan alır ve oturumunu hemen sonlandırır, ayrıntılarında **İzleme** altındaki **Bu örneği sorgula**'yı kapatmak da öyle. Telefon kelimeleri hâlâ bilir, bu yüzden uygulaması yeniden açıldığında tekrar görünür, ama kapalı olarak, ve biri açana kadar oturum almaz. Kayıp bir telefon için kartını her sunucuda kaldır, ya da her örneğin **Gruptan ayrıl**'ını yapmasını sağla ve onları yeni kelimelerle yeniden eşleştir.
+Telefon, gruptaki her sunucunun Örnekler sayfasında kendi kartını alır, Android uygulaması olarak işaretlenmiş ve telefonun Android ayarlarındaki adını taşır. Telefon kendi yedeklerini kendine sakladığı için puan tablosu yoktur. **Kaldır** onu sayfadan alır ve oturumunu hemen sonlandırır, ayrıntılarında **İzleme** altındaki **Bu örneği sorgula**'yı kapatmak da öyle. Telefon kelimeleri hâlâ bilir, bu yüzden uygulaması yeniden açıldığında tekrar görünür, ama kapalı olarak, ve biri açana kadar oturum almaz. Kayıp bir telefon için kartını her sunucuda kaldır, ya da her örneğin **Gruptan ayrıl**'ını yapmasını sağla ve onları yeni kelimelerle yeniden eşleştir.
 
 10.0.0'dan önce eşleşmiş bir telefon, güncellemeden sonraki ilk ziyaretinde çağrılarını imzalamaya başlar ve her sunucu telefon için aldığı ilk anahtarı tutar. Grubun kelimelerini bilen başka biri, telefon çevrimdışıyken oraya önce ulaşırsa, o sunucu telefonu o andan sonra geri çevirir ve uygulama onu artık röle üzerinden açamaz. Bunu düzeltmek için o sunucuda bir tarayıcıda oturum aç, Örnekler sayfasındaki telefonun kartında **Anahtarı unut**'u, sonra **Unutmayı onayla**'yı seç ve uygulamayı yeniden aç. Sunucu bir sonraki çağrıda telefonun kendi anahtarını alır. Telefon yine geri çevrilirse kelimeleri başkası biliyor demektir: her örnek **Gruptan ayrıl** yapsın ve onları kayıp bir telefonda olduğu gibi yeni kelimelerle yeniden eşleştir.
 
@@ -67,14 +115,15 @@ Telefon, gruptaki her sunucunun Örnekler sayfasında kendi kartını alır, And
 
 ## Ayarlar {#settings}
 
-Artının yanındaki dişli uygulamanın ayarlarını açar:
+Dişli, uygulamanın ayarlarını açar. Depolama yeri, zamanlama, kurtarma anahtarı, erişim ve sunucunun yanında orada şunları bulursun:
 
-- dil ve telefonun Örnekler sayfasında gösterdiği ad (boş, telefonun modeli demektir),
-- kendi görünümünü ayarlayana kadar listedeki ilk sunucuyu izleyen görünüm ve kendi ayarı olan animasyonlar,
-- güncellemelerin geldiği mağazayı (Google Play, F-Droid ya da GitHub Releases) söyleyen ve **Yenilikler** altında bu sürümün notlarını açan Sürüm kartı ile Bileşenler kartı,
-- bir sorun bildirirken kopyalanacak bir rapor. Adres, ad ya da ifade içermez,
-- gizlilik politikasıyla Hakkında kartı,
-- uygulamadan her sunucuyu kaldıran ve gruptan ayrılan **Tüm sunucuları kaldır**. Telefonun hâlâ ulaşabildiği her sunucu onu kendi Örnekler sayfasından alır.
+- **Görünüm:** açık ya da koyu, renkler, köşeler, etiketler, animasyonlar ve dahası. Görünüm yalnızca bu telefona aittir ve sunucularını olduğu gibi bırakır. Kapattığın bildirimleri de buradan geri getirirsin.
+- **Uygulama kilidi:** uygulamayı açtığında ekran kilidini ister, istersen parmak izi ya da yüzle, ve seçtiğin süre sonunda yeniden.
+- **“Şimdi yedekle” kutucuğu:** kutucuğu hızlı ayarlara ekler.
+- **Ayar yedeği:** sunucularını ve uygulamanın ayarlarını bir dosyaya kaydeder ve geri getirir. Parola ile dosyanın tamamı şifrelenir ve giriş bilgilerini içerebilir. Bir şey değiştirilmeden önce uygulama dosyada ne olduğunu gösterir.
+- **Bilgi:** sürüm, **Yenilikler**, bileşenler ve bir şey ters gittiğinde kopyalayabileceğin bir rapor. Raporda adres, ad ya da ifade bulunmaz.
+
+Uygulama telefonunun dilini konuşur.
 
 ## İndirmeler ve yüklemeler {#files}
 
@@ -90,4 +139,4 @@ Chrome ve Edge, BombVault'un web arayüzünü kendi penceresinde bir uygulama ol
 
 ## Gizlilik {#privacy}
 
-Uygulamada hesap, reklam ve analitik yoktur ve arka planda hiçbir şey çalıştırmaz. [Gizlilik politikası](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) neyi sakladığını ve neyi nereye gönderdiğini listeler.
+Uygulamada hesap, reklam ve analitik yoktur. Arka planda yalnızca telefonu yedeklemek için çalışır, o da sen istediysen. [Gizlilik politikası](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) neyi sakladığını ve neyi nereye gönderdiğini listeler.

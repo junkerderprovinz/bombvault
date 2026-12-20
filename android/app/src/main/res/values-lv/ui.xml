@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Savienojos</string>
     <string name="ui_conn_waiting_sub">Tas aizņem brīdi.</string>
     <string name="ui_conn_fail_sub">Nevaru sasniegt krātuvi. Pārbaudi adresi un pieteikšanās datus.</string>
-    <string name="ui_conn_unsupported">Lietotne šo savienojumu vēl nevar iestatīt. Izmanto SMB, SFTP, WebDAV vai S3 vai iestati to savā serverī.</string>
     <string name="ui_f_host">Serveris</string>
     <string name="ui_f_share">Koplietojums</string>
     <string name="ui_f_url">Servera adrese</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Kur likt rezerves kopijas?</string>
     <string name="ui_app_perms_save">Dublēt arī atļaujas</string>
     <string name="ui_app_perms_save_tip">BombVault atceras, ko lietotnei atļauts darīt.</string>
+    <string name="ui_cloud_open">Atvērt %1$s</string>
+    <string name="ui_ask_wrong">Tas neizdevās. Pārbaudi un mēģini vēlreiz.</string>
     <plurals name="ui_apps">
         <item quantity="zero">%d lietotņu</item>
         <item quantity="one">%d lietotne</item>

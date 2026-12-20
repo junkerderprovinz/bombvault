@@ -1,9 +1,8 @@
 # Application Android
 
-L'application Android met tous les serveurs BombVault de votre groupe sur votre téléphone. Elle s'ouvre sur la liste de vos serveurs, avec en haut le journal d'activité de tous, les mêmes lignes que celles de l'aperçu, et ouvre la vue mobile du serveur que vous touchez. L'application ne sauvegarde rien elle-même.
+L'application Android fait deux choses, et vous pouvez utiliser l'une, l'autre ou les deux. Elle sauvegarde le téléphone lui-même, avec ses applis et ses dossiers, et elle pilote les serveurs BombVault de votre groupe. À la première ouverture, elle vous demande si vous voulez **Sauvegarder ce téléphone**, **Piloter un serveur** ou les deux. Vous pourrez ajouter l'autre plus tard dans les réglages.
 
-![L'écran d'accueil de l'application : en haut le journal d'activité de tous les serveurs, puis la liste des serveurs.](assets/screenshots/android/start-dark.png#only-dark)
-![L'écran d'accueil de l'application : en haut le journal d'activité de tous les serveurs, puis la liste des serveurs.](assets/screenshots/android/start-light.png#only-light)
+En bas se trouvent les onglets **Aperçu**, **Sauvegarder**, **Restaurer**, **Historique** et **Serveur**. L'aperçu montre la dernière sauvegarde et la prochaine, l'état de vos serveurs et, sous **À toi de jouer**, ce qui reste à faire, par exemple une clé de récupération que vous n'avez pas encore notée.
 
 ## Obtenir l'application {#install}
 
@@ -12,30 +11,79 @@ L'application Android met tous les serveurs BombVault de votre groupe sur votre 
 - **Google Play :** [BombVault sur Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). Elle est signée avec la même clé que l'APK, l'une s'installe donc par-dessus l'autre.
 - **F-Droid :** [BombVault sur F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid compile lui-même l'application à partir du code source et la signe avec sa propre clé, une nouvelle version y arrive donc quelques jours plus tard. Pour passer de l'application F-Droid à l'APK ou inversement, désinstallez d'abord l'autre.
 
-Appairez l'application avec des serveurs en version 9.7.0 ou ultérieure. Un serveur d'une version plus ancienne peut faire partie du même groupe, mais il affiche le téléphone comme une simple instance, et l'application ne lit l'activité de ce serveur qu'après une connexion.
+Appairez l'application avec des serveurs en version 9.7.0 ou ultérieure. Un serveur d'une version plus ancienne peut faire partie du même groupe, mais il affiche le téléphone comme une simple instance.
+
+## BombVault sur le téléphone {#phone}
+
+BombVault tourne sur le téléphone lui-même et n'a pas besoin de serveur pour cela. Il faut un téléphone ARM 64 bits. restic et rclone sont fournis avec l'application, et chaque sauvegarde est chiffrée.
+
+Tant que BombVault tourne, vous voyez une notification qui empêche Android de l'arrêter. Après un redémarrage du téléphone, il repart tout seul. Android demande une fois si l'application peut envoyer des notifications.
+
+### Lieu de stockage {#storage}
+
+Vous le choisissez dans **Réglages, Lieu de stockage** :
+
+- **Sur ce téléphone :** un dossier dans la mémoire du téléphone, sur une carte SD ou sur une clé USB.
+- **Sur le réseau :** SMB, SFTP, WebDAV ou un serveur BombVault appairé.
+- **Dans le cloud :** Google Drive, OneDrive, Dropbox et d'autres avec une connexion dans le navigateur, des services comme MEGA et Proton Drive avec vos identifiants, d'autres avec une clé API ou un jeton de votre compte, et Nextcloud, ownCloud, OpenCloud, OxiCloud ou Seafile sur votre propre serveur. Si votre compte utilise la double authentification, vous pouvez aussi saisir le code pour MEGA, Proton Drive, iCloud Drive et Internxt.
+- **Stockage objet :** Amazon S3 et les services qui fonctionnent de la même façon.
+
+BombVault essaie la connexion avant d'enregistrer quoi que ce soit, si bien qu'une mauvaise adresse ou un mauvais mot de passe se voit tout de suite. Quand la place vient à manquer, l'aperçu le signale et **Faire de la place** liste les sauvegardes que vous pouvez supprimer. Les sauvegardes protégées et la plus récente restent toujours.
+
+### Applis, dossiers et plans {#plans}
+
+Sous **Sauvegarder**, vous choisissez les applis et les dossiers, et si les réseaux Wi-Fi enregistrés du téléphone sont inclus. Le plan principal sauvegarde tout selon votre horaire, uniquement en Wi-Fi ou uniquement en charge si vous le souhaitez. Vous pouvez ajouter vos propres plans pour des applis, des dossiers ou des réseaux Wi-Fi, et un plan qui supprime les sauvegardes des applis désinstallées depuis longtemps. La tuile **Sauvegarder maintenant** des réglages rapides lance une sauvegarde sans ouvrir l'application.
+
+Avec root, les autorisations de chaque appli sont sauvegardées aussi. Touchez une appli dans la liste pour laisser les siennes de côté.
+
+### Accès {#access}
+
+**Réglages, Accès** montre ce que BombVault peut faire sur le téléphone :
+
+- **Tous les fichiers :** sans cet accès, BombVault ne voit pas vos dossiers. Android ouvre la page où vous l'accordez.
+- **Root :** Android ne laisse aucune appli lire les données d'une autre, donc sans root seules les applis elles-mêmes sont sauvegardées. Avec root s'y ajoutent leurs réglages, leurs comptes et leurs parties, ainsi que les réseaux Wi-Fi. Votre gestionnaire root vous demande une fois, et la même page permet de désactiver root.
+- **Shizuku :** installe les applis restaurées sans root et sans vous demander pour chacune. Vous le lancez vous-même après chaque redémarrage du téléphone.
+- **Optimisation de la batterie :** désactivez-la pour BombVault, sinon Android risque d'arrêter une sauvegarde la nuit.
+
+### Clé de récupération {#key}
+
+La clé se compose de douze mots. Écrivez-les sur papier sous **Réglages, Clé de récupération** et gardez la feuille en lieu sûr. Sans eux, personne ne peut ouvrir la sauvegarde une fois le téléphone perdu, pas même vous.
+
+### Restaurer {#restore}
+
+Sous **Restaurer**, vous choisissez une sauvegarde et récupérez tout, toutes les applis, tous les dossiers ou des éléments isolés. Vous décidez quelles parties d'une appli reviennent et si elles vont à leur place d'origine ou dans un dossier de votre choix. Sans root, Android vous interroge pour chaque appli qu'il installe, sauf si Shizuku tourne.
+
+Avec root, vous pouvez aussi reprendre l'identifiant d'appareil des applis. L'interface d'Android redémarre alors une fois à la fin.
+
+### Passer à un nouveau téléphone {#move}
+
+Installez l'application sur le nouveau téléphone et touchez **Reprendre un ancien téléphone**. Insérez la carte SD ou la clé USB, ou connectez-vous à l'endroit où se trouve la sauvegarde. Saisissez ensuite les douze mots de l'ancien téléphone. BombVault montre ce qu'il a trouvé, et vous reprenez tout ou une sélection, avec vos plans et vos réglages.
 
 ## Appairage par code QR {#pairing}
 
 1. Sur n'importe quel serveur de votre groupe, ouvrez **Paramètres, Appairage** et choisissez **Afficher la phrase**. Les douze mots apparaissent avec un code QR à côté.
-2. Dans l'application, touchez **Scanner un code QR** et pointez le téléphone vers le code. Vous pouvez aussi coller ou saisir les mots.
-3. L'application liste les serveurs de ce groupe avant d'enregistrer quoi que ce soit. **Ajouter les N** les ajoute tous.
-4. Le téléphone attend ensuite dans la carte **En attente d'approbation** sous **Paramètres, Appairage** sur les serveurs du groupe. Appuyez sur **Approuver** sur l'un d'eux, et l'application affiche les serveurs comme **Connectée**. Les mots seuls ne font entrer aucun nouvel appareil, voir [Appairage des instances](offsite-recovery.md#pairing).
+2. Dans l'application, ouvrez **Réglages, Serveur** et touchez **Associer le serveur**. Touchez **Scanner un code QR** et pointez le téléphone vers le code, ou collez ou saisissez les mots. À la première ouverture du scanner, Android demande l'accès à l'appareil photo.
+3. Le téléphone attend ensuite dans la carte **En attente d'approbation** sous **Paramètres, Appairage** sur les serveurs du groupe. Appuyez sur **Approuver** sur l'un d'eux. Les mots seuls ne font entrer aucun nouvel appareil, voir [Appairage des instances](offsite-recovery.md#pairing).
 
-Le téléphone rejoint alors le groupe comme une instance de plus. Il lit ce qui tourne sur chaque serveur via le groupe, sans connexion, directement à la maison et via le relais à l'extérieur. Le fonctionnement du groupe lui-même est décrit sous [Appairage des instances](offsite-recovery.md#pairing).
+Le téléphone rejoint le groupe comme une instance de plus et reçoit tous ses serveurs. Il lit ce qui tourne sur chaque serveur via le groupe, sans connexion, directement à la maison et via le relais à l'extérieur. Le fonctionnement du groupe lui-même est décrit sous [Appairage des instances](offsite-recovery.md#pairing).
 
 L'application rejoint le groupe via le relais, même à la maison. Si votre instance est sur **Aucun relais**, choisissez-en un sous **Paramètres, Appairage** avant de scanner le code.
 
+**Dissocier**, à côté d'un serveur, le retire du téléphone. Quand vous retirez le dernier, le téléphone quitte le groupe.
+
 ## Hors de chez soi {#away}
 
-L'application essaie d'abord un serveur à sa propre adresse. Quand celle-ci ne répond pas, par exemple sur le réseau mobile, elle ouvre l'interface du serveur via le relais du groupe. Un serveur du groupe dont l'application ne connaît pas encore l'adresse s'ouvre de la même façon. Si ni l'adresse ni le relais ne répondent, l'écran d'accueil le signale sur la carte du serveur.
+L'application essaie d'abord un serveur à sa propre adresse. Quand celle-ci ne répond pas, par exemple sur le réseau mobile, elle ouvre l'interface du serveur via le relais du groupe. Un serveur du groupe dont l'application ne connaît pas encore l'adresse s'ouvre de la même façon. Si ni l'adresse ni le relais ne répondent, l'onglet **Serveur** l'affiche comme **Inaccessible**.
 
 Via le relais, la page atteint ce qu'un téléphone appairé atteint à la maison, comme décrit plus bas. La connexion avec le mot de passe et l'enregistrement de fichiers ne fonctionnent qu'à l'adresse propre du serveur. Les barres de progression se mettent à jour toutes les deux secondes au lieu de façon continue. Les fichiers de l'interface restent sur le téléphone après la première visite, donc les visites suivantes se chargent plus vite. Un serveur antérieur à 10.0.0 ne s'ouvre qu'à sa propre adresse.
 
-L'application n'accepte une réponse que si le serveur l'a signée avec la clé que l'application a épinglée lors de son premier contact avec ce serveur. Si le serveur répond plus tard avec une autre clé, l'écran d'accueil affiche l'empreinte de la nouvelle clé, et la page ne s'ouvre qu'après que vous l'avez approuvée.
+L'application n'accepte une réponse que si le serveur l'a signée avec la clé que l'application a épinglée lors de son premier contact avec ce serveur. Si le serveur répond plus tard avec une autre clé, l'application vous montre l'empreinte de la nouvelle clé, et la page ne s'ouvre qu'après que vous l'avez approuvée.
 
 ## Changer de serveur {#switch}
 
-Quand un serveur est ouvert, le haut de son aperçu affiche le nom du serveur, précédé d'une flèche de retour. La flèche mène à l'aperçu de l'application, l'écran d'accueil, qui liste tous les serveurs que l'application connaît avec leur état : **Connectée**, **Non connectée**, **Connexion nécessaire** ou **Vérifier le certificat**. Un serveur du groupe qui ne répond pas porte la mention **Inactive**, en gris, avec le moment où le groupe l'a vu pour la dernière fois, et un serveur dont l'application n'a encore rien reçu affiche **Vérification**. À chaque connexion, l'application lit la liste du groupe auprès de l'une de ses instances, si bien qu'une instance qu'elle n'a jamais rencontrée via le relais, par exemple une instance éteinte au moment où le téléphone a rejoint le groupe, figure aussi dans la liste. Touchez-y un autre serveur pour l'ouvrir, directement à la maison et via le relais sinon.
+L'onglet **Serveur** montre un serveur à la fois, avec ses tâches, ses dernières exécutions et son état, **En ligne** ou **Inaccessible**. Vous pouvez y lancer une tâche ou annuler celle qui tourne. Si vous avez plusieurs serveurs, touchez le nom en haut pour en changer.
+
+Touchez **Ouvrir l'interface complète** et les pages du serveur s'ouvrent dans une fenêtre, directement à la maison et sinon via le relais. La flèche de retour à côté du nom du serveur la ferme.
 
 ## Connecté d'office sur un téléphone appairé {#sign-in}
 
@@ -53,11 +101,11 @@ Chaque téléphone que le groupe a laissé entrer se connecte tout seul, et aucu
 
 ## Certificats {#certificates}
 
-Un certificat auto-signé est approuvé une fois, par son empreinte SHA-256. Si le serveur en présente plus tard un autre, l'application vous avertit et ne l'ouvre qu'après que vous avez approuvé le nouveau certificat.
+Un certificat auto-signé est approuvé une fois, par son empreinte SHA-256. L'application vous le demande la première fois que vous ouvrez l'interface complète du serveur. Si le serveur en présente plus tard un autre, l'application vous avertit et ne l'ouvre qu'après que vous avez approuvé le nouveau certificat.
 
 ## Le téléphone sur la page Instances {#instances}
 
-Le téléphone obtient sa propre carte sur la page Instances de chaque serveur du groupe, marquée comme application Android et portant le nom que vous avez donné au téléphone. Elle n'a pas de fiche de protection, puisque le téléphone ne sauvegarde rien. **Supprimer** la retire de la page et met fin à sa session sur-le-champ, tout comme la désactivation de **Interroger cette instance** sous **Surveillance** dans ses détails. Le téléphone connaît toujours les mots, il réapparaît donc quand son application s'ouvre, mais désactivé, et il n'obtient aucune session tant que personne ne l'active. Pour un téléphone perdu, supprimez sa carte sur chaque serveur, ou faites **Quitter le groupe** sur chaque instance et appairez-les de nouveau avec de nouveaux mots.
+Le téléphone obtient sa propre carte sur la page Instances de chaque serveur du groupe, marquée comme application Android et portant le nom que le téléphone a dans les réglages d'Android. Elle n'a pas de fiche de protection, puisque le téléphone garde ses propres sauvegardes pour lui. **Supprimer** la retire de la page et met fin à sa session sur-le-champ, tout comme la désactivation de **Interroger cette instance** sous **Surveillance** dans ses détails. Le téléphone connaît toujours les mots, il réapparaît donc quand son application s'ouvre, mais désactivé, et il n'obtient aucune session tant que personne ne l'active. Pour un téléphone perdu, supprimez sa carte sur chaque serveur, ou faites **Quitter le groupe** sur chaque instance et appairez-les de nouveau avec de nouveaux mots.
 
 Un téléphone appairé avant la version 10.0.0 commence à signer ses appels lors de sa première visite après la mise à jour, et chaque serveur garde la première clé qu'il reçoit pour ce téléphone. Si quelqu'un d'autre qui connaît les mots du groupe arrive le premier pendant que le téléphone est hors ligne, ce serveur refuse alors le téléphone, et l'application ne peut plus l'ouvrir via le relais. Pour y remédier, connectez-vous à ce serveur dans un navigateur, choisissez **Oublier la clé** sur la carte du téléphone dans la page Instances, puis **Confirmer l'oubli**, et rouvrez l'application. Le serveur prend la clé propre du téléphone à son prochain appel. Si le téléphone est de nouveau refusé, quelqu'un d'autre a les mots : faites **Quitter le groupe** sur chaque instance et appairez-les de nouveau avec de nouveaux mots, comme pour un téléphone perdu.
 
@@ -67,14 +115,15 @@ Les [nœuds](nodes.md) se gèrent dans l'interface web. La session d'un téléph
 
 ## Paramètres {#settings}
 
-La roue dentée à côté du bouton + ouvre les paramètres de l'application :
+La roue dentée ouvre les réglages de l'application. En plus du lieu de stockage, de l'horaire, de la clé de récupération, de l'accès et du serveur, vous y trouvez :
 
-- la langue, et le nom que le téléphone affiche sur la page Instances (vide, c'est le modèle du téléphone),
-- l'apparence, qui suit le premier serveur de la liste jusqu'à ce que vous définissiez la vôtre, et les animations, qui ont leur propre réglage,
-- la carte **Version**, qui nomme la boutique d'où viennent les mises à jour (Google Play, F-Droid ou GitHub Releases) et ouvre les notes de cette version sous **Nouveautés**, puis la carte **Composants**,
-- un rapport à copier quand vous signalez un problème. Il ne contient ni adresse, ni nom, ni phrase,
-- la carte **À propos** avec la politique de confidentialité,
-- **Supprimer tous les serveurs**, qui retire tous les serveurs de l'application et quitte le groupe. Chaque serveur que le téléphone joint encore le retire de sa page Instances.
+- **Apparence :** clair ou sombre, couleurs, coins, libellés, animations et plus encore. L'apparence ne concerne que ce téléphone et laisse vos serveurs tels quels. Vous y retrouvez aussi les avis que vous avez fermés.
+- **Verrouillage de l'appli :** demande le verrouillage de l'écran à l'ouverture de l'application, par empreinte ou visage si vous le souhaitez, et de nouveau après le délai que vous choisissez.
+- **Tuile « Sauvegarder maintenant » :** ajoute la tuile aux réglages rapides.
+- **Sauvegarde des réglages :** enregistre vos serveurs et les réglages de l'application dans un fichier et les récupère. Avec un mot de passe, tout le fichier est chiffré et peut contenir vos identifiants. Avant de remplacer quoi que ce soit, l'application montre ce que contient le fichier.
+- **Infos :** la version, **Nouveautés**, les composants et un rapport à copier en cas de problème. Il ne contient ni adresse, ni nom, ni phrase.
+
+L'application parle la langue de votre téléphone.
 
 ## Téléchargements et envois {#files}
 
@@ -90,4 +139,4 @@ Chrome et Edge peuvent installer l'interface web de BombVault comme une applicat
 
 ## Confidentialité {#privacy}
 
-L'application n'a ni comptes, ni publicité, ni statistiques d'utilisation, et n'exécute rien en arrière-plan. Sa [politique de confidentialité](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) indique ce qu'elle stocke et ce qu'elle envoie, et à qui.
+L'application n'a ni comptes, ni publicité, ni statistiques d'utilisation. Elle ne tourne en arrière-plan que pour sauvegarder le téléphone, si vous l'avez demandé. Sa [politique de confidentialité](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) indique ce qu'elle stocke et ce qu'elle envoie, et à qui.

@@ -21,9 +21,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.engine.EngineRefused
+import bombvault.halleluja.design.engine.Question
+import bombvault.halleluja.design.model.CloudField
+import bombvault.halleluja.design.model.CloudService
+import bombvault.halleluja.design.model.CloudStep
+import bombvault.halleluja.design.model.Clouds
+import bombvault.halleluja.design.model.FieldKind
 import bombvault.halleluja.design.model.SignInFault
-import bombvault.halleluja.design.model.SignInModel
 import bombvault.halleluja.design.model.SignInStep
+import bombvault.halleluja.design.model.askText
 import io.github.junkerderprovinz.glimstone.GlimBrandMark
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
@@ -55,7 +61,7 @@ fun StoragePage(c: AppController, host: HostState, path: List<String>) {
             "bombvault" -> ReceiverPage(c, host)
             else -> NetworkKinds.first { it.kind == id }.let { ConnectPage(c, it.kind, it.name, null, it.fields) }
         }
-        "cloud" -> if (id == null) CloudPage(c) else CloudConnectPage(c, Clouds.first { it.id == id })
+        "cloud" -> if (id == null) CloudPage(c) else CloudConnectPage(c, CloudProviders.first { it.id == id })
         else -> if (id == null) ObjectsPage(c) else ObjectsConnectPage(c, ObjectStores.firstOrNull { it.id == id })
     }
 }
@@ -79,7 +85,7 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
     }
 }
 
-private enum class Slot { Host, Port, Url, Share, User, Email, Password, Dir }
+private enum class Slot { Host, Port, Url, Share, User, Password, Dir }
 
 private class NetworkKind(val kind: String, val name: String, val tip: Int, val glyph: GlimGlyphData, val fields: List<Slot>)
 
@@ -98,17 +104,11 @@ private fun NetworkPage(c: AppController) = SubPage(c, stringResource(R.string.u
 }
 
 /** A provider's id in the app, its name and the mark GlimStone knows it by. */
-private class Provider(val id: String, val name: String, mark: String = id, val place: String = "") {
+internal class Provider(val id: String, val name: String, mark: String = id, val place: String = "") {
     val mark: GlimBrandMark? = GlimStorageMarks.byName[mark]
 }
 
-private val OwnClouds = setOf("nextcloud", "owncloud", "opencloud", "oxicloud", "seafile")
-private val LoginClouds = setOf("internxt", "koofr", "mailru", "mega", "opendrive", "pikpak", "protondrive")
-
-/** The clouds that want an app password and turn the one of the account away. */
-private val AppPassword = OwnClouds + setOf("koofr", "mailru")
-
-private val Clouds = listOf(
+internal val CloudProviders = listOf(
     Provider("gdrive", "Google Drive", "googledrive"),
     Provider("onedrive", "OneDrive"),
     Provider("dropbox", "Dropbox"),
@@ -165,7 +165,7 @@ private val ObjectStores = listOf(
 )
 
 @Composable
-private fun CloudPage(c: AppController) = SubPage(c, stringResource(R.string.ui_stor_cloud), stringResource(R.string.ui_cloud_tip)) { ProviderCard(c, Clouds, CLOUD) }
+private fun CloudPage(c: AppController) = SubPage(c, stringResource(R.string.ui_stor_cloud), stringResource(R.string.ui_cloud_tip)) { ProviderCard(c, CloudProviders, CLOUD) }
 
 @Composable
 private fun ObjectsPage(c: AppController) = SubPage(c, stringResource(R.string.ui_stor_obj)) {
@@ -186,15 +186,85 @@ private fun ProviderCard(c: AppController, providers: List<Provider>, area: Stri
 }
 
 @Composable
-private fun CloudConnectPage(c: AppController, p: Provider) = when (p.id) {
-    in SignInModel.SERVICES -> SignInPage(c, p)
-    in OwnClouds -> ConnectPage(c, p.id, p.name, p, listOf(Slot.Url, Slot.User, Slot.Password))
-    in LoginClouds -> ConnectPage(c, p.id, p.name, p, listOf(Slot.Email, Slot.Password))
-    else -> SubPage(c, p.name) {
-        if (p.mark != null) Card { ProviderHead(p.name, p.mark) }
-        GlimNotice(stringResource(R.string.ui_conn_unsupported), tone = GlimNoticeTone.Warn)
+private fun CloudConnectPage(c: AppController, p: Provider) {
+    val service = Clouds.of(p.id)
+    when {
+        service == null -> SubPage(c, p.name) {
+            if (p.mark != null) Card { ProviderHead(p.name, p.mark) }
+            Clouds.reasonAgainst(p.id)?.let { GlimNotice(stringResource(it), tone = GlimNoticeTone.Warn) }
+        }
+        service.inBrowser -> SignInPage(c, p)
+        else -> CloudFormPage(c, p, service)
     }
 }
+
+/** Connects a cloud with the fields its [service] asks for. Leaving the page gives it up. */
+@Composable
+private fun CloudFormPage(c: AppController, p: Provider, service: CloudService) = SubPage(c, p.name) {
+    val step by c.cloud.state.collectAsState()
+    var work by remember { mutableStateOf<Job?>(null) }
+    val typed = remember { service.fields.associateWith { TextFieldState() } }
+    fun values() = typed.entries.associate { (field, state) -> field.option to state.text.toString() }
+    fun reset() {
+        work?.cancel()
+        c.cloud.reset()
+    }
+    DisposableEffect(Unit) { onDispose(::reset) }
+    when (val now = step) {
+        CloudStep.Form -> Card {
+            Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
+                if (p.mark != null) ProviderHead(p.name, p.mark)
+                service.note?.let { GlimNotice(stringResource(it, p.name)) }
+                typed.forEach { (field, state) -> CloudInput(field, state, p.name) }
+                service.keyPage?.let { page ->
+                    Btn(stringResource(R.string.ui_cloud_open, p.name), GlimGlyphs.externalLink, { c.host.link(page) }, Modifier.fillMaxWidth(), key = true)
+                }
+                val connect = { work = c.scope.launch { c.cloud.connect(service, values()) } }
+                Btn(stringResource(R.string.ui_connect), GlimGlyphs.link, if (service.ready(values())) connect else null, Modifier.fillMaxWidth(), main = true, key = true)
+            }
+        }
+        CloudStep.Waiting -> WaitCard(stringResource(R.string.ui_conn_waiting), onCancel = ::reset)
+        is CloudStep.Ask -> AskCard(now.question, stringResource(now.text, p.name), now.refused) { work = c.scope.launch { c.cloud.answer(it) } }
+        CloudStep.Failed -> ConnFailed(stringResource(R.string.ui_conn_fail_sub), ::reset) { c.back() }
+        is CloudStep.Done -> CloudDone(c, p, now.location, now.account)
+    }
+}
+
+@Composable
+private fun CloudInput(field: CloudField, state: TextFieldState, service: String) {
+    val label = stringResource(field.label)
+    val tip = field.hint?.let { stringResource(it, service) }
+    when (field.kind) {
+        FieldKind.Password, FieldKind.Key -> SecretField(label, state, tip = tip)
+        FieldKind.Address -> Field(label, state, "https://cloud.example.org", KeyboardType.Uri, tip = tip)
+        FieldKind.Email -> Field(label, state, "anna@example.org", KeyboardType.Email, tip = tip)
+        FieldKind.Number -> Field(label, state, keyboard = KeyboardType.Number, tip = tip)
+        FieldKind.Text -> Field(label, state, tip = tip)
+    }
+}
+
+/** What a service asks while it connects, as a list of its choices or as a field when it names none. */
+@Composable
+private fun AskCard(question: Question, text: String, refused: Boolean, onAnswer: (String) -> Unit) {
+    val answer = rememberTextFieldState()
+    Card(text.takeIf { question.choices.isNotEmpty() }) {
+        if (refused) GlimNotice(stringResource(R.string.ui_ask_wrong), tone = GlimNoticeTone.Fail)
+        question.choices.forEach { ListRow(it.label.ifEmpty { it.value }, onClick = { onAnswer(it.value) }) }
+        if (question.choices.isEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
+                GlimText(text)
+                Field(stringResource(if (question.name == "drive_id") R.string.cloud_drive else R.string.cloud_code), answer)
+                val send = { onAnswer(answer.text.toString()) }
+                Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (answer.text.isBlank()) null else send, Modifier.fillMaxWidth(), main = true, key = true)
+            }
+        }
+    }
+}
+
+@Composable
+private fun CloudDone(c: AppController, p: Provider, location: String, account: String) = ConnDone(
+    if (account.isEmpty()) stringResource(R.string.ui_conn_done_sub, p.name) else stringResource(R.string.ui_signin_as, account),
+) { folder -> c.chooseRemote(p.id, p.name, location, folder) }
 
 /** Connects a cloud whose sign-in is a page in the browser. Leaving the page gives the sign-in up. */
 @Composable
@@ -218,11 +288,7 @@ private fun SignInPage(c: AppController, p: Provider) = SubPage(c, p.name, strin
             }
         }
         SignInStep.Waiting -> WaitCard(stringResource(R.string.ui_signin_wait), stringResource(R.string.ui_signin_wait_sub), ::cancel)
-        is SignInStep.Choose -> Card(stringResource(R.string.ui_signin_pick)) {
-            now.question.choices.forEach { choice ->
-                ListRow(choice.label.ifEmpty { choice.value }, glyph = GlimGlyphs.folder, onClick = { work = c.scope.launch { c.signIn.answer(choice.value) } })
-            }
-        }
+        is SignInStep.Choose -> AskCard(now.question, stringResource(askText(p.id, now.question), p.name), refused = false) { work = c.scope.launch { c.signIn.answer(it) } }
         is SignInStep.Failed -> {
             val why = when (now.fault) {
                 SignInFault.Cancelled -> R.string.ui_signin_off
@@ -231,9 +297,7 @@ private fun SignInPage(c: AppController, p: Provider) = SubPage(c, p.name, strin
             }
             ConnFailed(stringResource(why), ::cancel) { c.back() }
         }
-        is SignInStep.Done -> ConnDone(
-            if (now.account.isEmpty()) stringResource(R.string.ui_conn_done_sub, p.name) else stringResource(R.string.ui_signin_as, now.account),
-        ) { folder -> c.chooseRemote(p.id, p.name, now.location, folder) }
+        is SignInStep.Done -> CloudDone(c, p, now.location, now.account)
     }
 }
 
@@ -264,9 +328,9 @@ private fun ConnectPage(c: AppController, kind: String, name: String, provider: 
                 val connect = {
                     phase = Conn.Wait
                     work = scope.launch {
-                        val place = text(Slot.Host).ifEmpty { text(Slot.Url).substringAfter("://").substringBefore('/') }.ifEmpty { text(Slot.Email) }
+                        val place = text(Slot.Host).ifEmpty { text(Slot.Url).substringAfter("://").substringBefore('/') }
                         val remote = "$kind-$place".replace(Regex("[^A-Za-z0-9_-]"), "-")
-                        val login = fields.filter { it != Slot.Password && text(it).isNotEmpty() }.associate { (if (it == Slot.Email) Slot.User else it).name.lowercase() to text(it) }
+                        val login = fields.filter { it != Slot.Password && text(it).isNotEmpty() }.associate { it.name.lowercase() to text(it) }
                         phase = try {
                             Conn.Done(remote, c.storage.addRemote(kind, remote, login, values.getValue(Slot.Password).text.toString()))
                         } catch (_: EngineRefused) {
@@ -295,13 +359,12 @@ private fun SlotField(slot: Slot, state: TextFieldState, bucket: Boolean, provid
         Slot.Url -> if (bucket) {
             Field(stringResource(R.string.ui_f_endpoint), state, provider?.place ?: "s3.example.org", KeyboardType.Uri)
         } else {
-            Field(stringResource(R.string.ui_f_url), state, if (provider != null) "https://cloud.example.org" else "https://nas.example.org/dav", KeyboardType.Uri)
+            Field(stringResource(R.string.ui_f_url), state, "https://nas.example.org/dav", KeyboardType.Uri)
         }
         Slot.Share -> if (bucket) Field(stringResource(R.string.ui_f_bucket), state, "my-bucket") else Field(stringResource(R.string.ui_f_share), state, "backup")
         Slot.Dir -> Field(stringResource(R.string.ui_card_folder), state, "/backup")
         Slot.User -> Field(stringResource(if (bucket) R.string.ui_f_access else R.string.ui_f_user), state)
-        Slot.Email -> Field(stringResource(R.string.ui_f_email), state, "anna@example.org", KeyboardType.Email)
-        Slot.Password -> SecretField(stringResource(if (bucket) R.string.ui_f_secret else if (provider?.id in AppPassword) R.string.ui_f_app_password else R.string.ui_f_password), state)
+        Slot.Password -> SecretField(stringResource(if (bucket) R.string.ui_f_secret else R.string.ui_f_password), state)
     }
 }
 

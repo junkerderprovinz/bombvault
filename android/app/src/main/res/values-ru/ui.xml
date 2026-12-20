@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Подключаюсь</string>
     <string name="ui_conn_waiting_sub">Это займёт немного времени.</string>
     <string name="ui_conn_fail_sub">Не могу связаться с хранилищем. Проверь адрес и данные для входа.</string>
-    <string name="ui_conn_unsupported">Приложение пока не умеет настраивать такое подключение. Возьми SMB, SFTP, WebDAV или S3 или настрой его на своём сервере.</string>
     <string name="ui_f_host">Сервер</string>
     <string name="ui_f_share">Общий ресурс</string>
     <string name="ui_f_url">Адрес сервера</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Куда сохранять копии?</string>
     <string name="ui_app_perms_save">Сохранять и разрешения</string>
     <string name="ui_app_perms_save_tip">BombVault помнит, что приложению разрешено делать.</string>
+    <string name="ui_cloud_open">Открыть %1$s</string>
+    <string name="ui_ask_wrong">Не получилось. Проверь и попробуй ещё раз.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d приложение</item>
         <item quantity="few">%d приложения</item>

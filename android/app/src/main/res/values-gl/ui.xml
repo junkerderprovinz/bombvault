@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Conectando</string>
     <string name="ui_conn_waiting_sub">Tarda un momento.</string>
     <string name="ui_conn_fail_sub">Non podo acceder ao almacenamento. Comproba o enderezo e os datos de acceso.</string>
-    <string name="ui_conn_unsupported">A app aínda non pode configurar esta conexión. Usa SMB, SFTP, WebDAV ou S3, ou configúraa no teu servidor.</string>
     <string name="ui_f_host">Servidor</string>
     <string name="ui_f_share">Recurso compartido</string>
     <string name="ui_f_url">Enderezo do servidor</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Onde deben ir as copias?</string>
     <string name="ui_app_perms_save">Gardar tamén os permisos</string>
     <string name="ui_app_perms_save_tip">BombVault lembra o que a app pode facer.</string>
+    <string name="ui_cloud_open">Abrir %1$s</string>
+    <string name="ui_ask_wrong">Non funcionou. Compróbao e téntao de novo.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

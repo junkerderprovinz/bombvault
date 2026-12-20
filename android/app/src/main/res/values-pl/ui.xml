@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Łączę</string>
     <string name="ui_conn_waiting_sub">To chwilę potrwa.</string>
     <string name="ui_conn_fail_sub">Nie mogę połączyć się z magazynem. Sprawdź adres i dane logowania.</string>
-    <string name="ui_conn_unsupported">Aplikacja nie potrafi jeszcze skonfigurować tego połączenia. Użyj SMB, SFTP, WebDAV lub S3 albo skonfiguruj je na swoim serwerze.</string>
     <string name="ui_f_host">Serwer</string>
     <string name="ui_f_share">Udział</string>
     <string name="ui_f_url">Adres serwera</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Dokąd mają trafiać kopie?</string>
     <string name="ui_app_perms_save">Zapisuj też uprawnienia</string>
     <string name="ui_app_perms_save_tip">BombVault pamięta, co wolno aplikacji.</string>
+    <string name="ui_cloud_open">Otwórz %1$s</string>
+    <string name="ui_ask_wrong">Nie udało się. Sprawdź i spróbuj ponownie.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikacja</item>
         <item quantity="few">%d aplikacje</item>

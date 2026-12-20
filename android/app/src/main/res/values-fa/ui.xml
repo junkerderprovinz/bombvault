@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">در حال اتصال</string>
     <string name="ui_conn_waiting_sub">یه لحظه طول می‌کشه.</string>
     <string name="ui_conn_fail_sub">به حافظه دسترسی ندارم. آدرس و اطلاعات ورود را بررسی کن.</string>
-    <string name="ui_conn_unsupported">برنامه هنوز نمی‌تواند این اتصال را راه‌اندازی کند. از SMB، SFTP، WebDAV یا S3 استفاده کن یا آن را روی سرورت راه‌اندازی کن.</string>
     <string name="ui_f_host">سرور</string>
     <string name="ui_f_share">اشتراک</string>
     <string name="ui_f_url">آدرس سرور</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">پشتیبان‌ها کجا بروند؟</string>
     <string name="ui_app_perms_save">پشتیبان‌گیری از مجوزها</string>
     <string name="ui_app_perms_save_tip">BombVault یادش می‌ماند این برنامه اجازهٔ چه کارهایی را دارد.</string>
+    <string name="ui_cloud_open">باز کردن %1$s</string>
+    <string name="ui_ask_wrong">نشد. بررسی‌اش کن و دوباره امتحان کن.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d برنامه</item>
         <item quantity="other">%d برنامه</item>

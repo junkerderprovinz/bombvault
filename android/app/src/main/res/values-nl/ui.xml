@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Ik maak verbinding</string>
     <string name="ui_conn_waiting_sub">Dit duurt even.</string>
     <string name="ui_conn_fail_sub">Ik kan de opslag niet bereiken. Controleer het adres en de inloggegevens.</string>
-    <string name="ui_conn_unsupported">De app kan deze verbinding nog niet instellen. Gebruik SMB, SFTP, WebDAV of S3, of stel hem in op je server.</string>
     <string name="ui_f_host">Server</string>
     <string name="ui_f_share">Share</string>
     <string name="ui_f_url">Serveradres</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Waar moeten de back-ups naartoe?</string>
     <string name="ui_app_perms_save">Ook machtigingen back-uppen</string>
     <string name="ui_app_perms_save_tip">BombVault onthoudt wat de app mag.</string>
+    <string name="ui_cloud_open">%1$s openen</string>
+    <string name="ui_ask_wrong">Dat lukte niet. Kijk het na en probeer het opnieuw.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

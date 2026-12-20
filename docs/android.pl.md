@@ -1,9 +1,8 @@
 # Aplikacja na Androida
 
-Aplikacja na Androida przenosi na telefon wszystkie serwery BombVault z Twojej grupy. Startuje od listy Twoich serwerów, nad którą widać dziennik aktywności ich wszystkich, te same wiersze, które pokazuje przegląd, i otwiera widok telefoniczny serwera, który stukniesz. Sama aplikacja nie tworzy żadnych kopii zapasowych.
+Aplikacja na Androida robi dwie rzeczy i możesz korzystać z jednej albo z obu. Tworzy kopię samego telefonu z jego aplikacjami i folderami oraz steruje serwerami BombVault twojej grupy. Przy pierwszym otwarciu pyta, czego chcesz: **Kopia zapasowa tego telefonu**, **Sterowanie serwerem** czy obu naraz. Drugą rzecz możesz dodać później w ustawieniach.
 
-![Ekran startowy aplikacji: dziennik aktywności wszystkich serwerów na górze, potem lista serwerów.](assets/screenshots/android/start-dark.png#only-dark)
-![Ekran startowy aplikacji: dziennik aktywności wszystkich serwerów na górze, potem lista serwerów.](assets/screenshots/android/start-light.png#only-light)
+Na dole są karty **Przegląd**, **Kopia**, **Przywracanie**, **Historia** i **Serwer**. Przegląd pokazuje ostatnią i następną kopię, stan twoich serwerów, a w części **To czeka na ciebie** to, co zostało jeszcze do zrobienia, na przykład klucz odzyskiwania, którego nie masz jeszcze zapisanego.
 
 ## Instalacja aplikacji {#install}
 
@@ -12,30 +11,79 @@ Aplikacja na Androida przenosi na telefon wszystkie serwery BombVault z Twojej g
 - **Google Play:** [BombVault w Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). Jest podpisana tym samym kluczem co APK, więc jedną można zainstalować na drugiej.
 - **F-Droid:** [BombVault w F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid sam buduje aplikację z kodu źródłowego i podpisuje ją własnym kluczem, dlatego nowe wydanie trafia tam kilka dni później. Jeśli chcesz przejść między aplikacją z F-Droid a APK, najpierw odinstaluj tę drugą.
 
-Paruj aplikację z serwerami w wersji 9.7.0 lub nowszej. Serwer w starszej wersji może być w tej samej grupie, ale pokazuje telefon jako zwykłą instancję, a aplikacja odczytuje aktywność tego serwera dopiero po zalogowaniu.
+Paruj aplikację z serwerami w wersji 9.7.0 lub nowszej. Serwer w starszej wersji może być w tej samej grupie, ale pokazuje telefon jako zwykłą instancję.
+
+## BombVault na telefonie {#phone}
+
+BombVault działa na samym telefonie i nie potrzebuje do tego serwera. Wymagany jest telefon z 64-bitowym procesorem ARM. restic i rclone są częścią aplikacji, a każda kopia jest zaszyfrowana.
+
+Dopóki BombVault działa, widzisz powiadomienie, dzięki któremu Android go nie zamknie. Po ponownym uruchomieniu telefonu włącza się sam. Android raz pyta, czy aplikacja może wysyłać powiadomienia.
+
+### Miejsce zapisu {#storage}
+
+Wybierasz je w **Ustawienia, Miejsce zapisu**:
+
+- **Na tym telefonie:** folder w pamięci telefonu, na karcie SD albo na pendrivie.
+- **W sieci:** SMB, SFTP, WebDAV albo sparowany serwer BombVault.
+- **W chmurze:** Google Drive, OneDrive, Dropbox i inne z logowaniem w przeglądarce, usługi takie jak MEGA i Proton Drive z twoimi danymi logowania, inne z kluczem API lub tokenem z twojego konta oraz Nextcloud, ownCloud, OpenCloud, OxiCloud albo Seafile na twoim własnym serwerze. Jeśli twoje konto używa logowania dwuetapowego, w MEGA, Proton Drive, iCloud Drive i Internxt możesz wpisać też kod.
+- **Magazyn obiektowy:** Amazon S3 i usługi, które działają tak samo.
+
+BombVault sprawdza połączenie, zanim cokolwiek zapisze, więc zły adres albo hasło widać od razu. Gdy kończy się miejsce, przegląd o tym mówi, a **Zrób miejsce** pokazuje kopie, które możesz usunąć. Chronione kopie i najnowsza zawsze zostają.
+
+### Aplikacje, foldery i plany {#plans}
+
+W karcie **Kopia** wybierasz aplikacje i foldery oraz to, czy dołączyć zapisane sieci Wi-Fi telefonu. Główny plan kopiuje wszystko według twojego harmonogramu, a jeśli chcesz, tylko przez Wi-Fi albo tylko podczas ładowania. Możesz dodać własne plany dla aplikacji, folderów lub sieci Wi-Fi oraz plan, który usuwa kopie aplikacji dawno odinstalowanych. Kafelek **Zrób kopię teraz** w szybkich ustawieniach uruchamia kopię bez otwierania aplikacji.
+
+Z rootem kopiowane są też uprawnienia każdej aplikacji. Stuknij aplikację na liście, jeśli jej uprawnienia mają zostać pominięte.
+
+### Dostęp {#access}
+
+**Ustawienia, Dostęp** pokazuje, co BombVault może robić na telefonie:
+
+- **Wszystkie pliki:** bez tego BombVault nie widzi twoich folderów. Android otwiera stronę, na której na to pozwalasz.
+- **Root:** Android nie pozwala żadnej aplikacji czytać danych innej, więc bez roota kopiowane są tylko same aplikacje. Z rootem dochodzą ich ustawienia, konta i zapisane gry, a także sieci Wi-Fi. Menedżer roota zapyta cię raz, a na tej samej stronie możesz roota znowu wyłączyć.
+- **Shizuku:** instaluje przywrócone aplikacje bez roota i bez pytania o każdą z nich. Włączasz go samodzielnie po każdym restarcie telefonu.
+- **Optymalizacja baterii:** wyłącz ją dla BombVault, bo inaczej Android może w nocy przerwać kopię.
+
+### Klucz odzyskiwania {#key}
+
+Klucz to dwanaście słów. Zapisz je na papierze w **Ustawienia, Klucz odzyskiwania** i trzymaj kartkę w bezpiecznym miejscu. Bez nich nikt nie otworzy kopii po utracie telefonu, nawet ty.
+
+### Przywracanie {#restore}
+
+W karcie **Przywracanie** wybierasz kopię i odzyskujesz wszystko, wszystkie aplikacje, wszystkie foldery albo pojedyncze pozycje. Decydujesz, które części aplikacji wracają i czy trafią na pierwotne miejsce, czy do wybranego folderu. Bez roota Android pyta o każdą instalowaną aplikację, chyba że działa Shizuku.
+
+Z rootem możesz też przejąć identyfikator urządzenia aplikacji. Interfejs Androida uruchamia się wtedy na końcu raz od nowa.
+
+### Przejście na nowy telefon {#move}
+
+Zainstaluj aplikację na nowym telefonie i stuknij **Przenieś ze starego telefonu**. Włóż kartę SD albo pendrive, lub połącz się z miejscem, w którym leży kopia. Potem wpisz dwanaście słów starego telefonu. BombVault pokaże, co znalazł, a ty przeniesiesz wszystko albo wybrane rzeczy razem z planami i ustawieniami.
 
 ## Parowanie kodem QR {#pairing}
 
 1. Na dowolnym serwerze swojej grupy otwórz **Ustawienia, Parowanie** i wybierz **Pokaż frazę**. Pojawi się dwanaście słów, a obok nich kod QR.
-2. W aplikacji stuknij **Zeskanuj kod QR** i skieruj telefon na kod. Możesz też wkleić albo wpisać słowa.
-3. Zanim aplikacja cokolwiek zapisze, wyświetla listę serwerów tej grupy. **Dodaj wszystkie** dodaje każdy z nich.
-4. Telefon czeka potem w karcie **Czeka na zatwierdzenie** w **Ustawienia, Parowanie** na serwerach grupy. Naciśnij **Zatwierdź** na jednym z nich, a aplikacja pokaże serwery jako **Połączono**. Same słowa nie wpuszczają żadnego nowego urządzenia, zobacz [Parowanie instancji](offsite-recovery.md#pairing).
+2. W aplikacji otwórz **Ustawienia, Serwer** i stuknij **Sparuj serwer**. Stuknij **Zeskanuj kod QR** i skieruj telefon na kod albo wklej lub wpisz słowa. Przy pierwszym otwarciu skanera Android prosi o dostęp do aparatu.
+3. Telefon czeka potem w karcie **Czeka na zatwierdzenie** w **Ustawienia, Parowanie** na serwerach grupy. Naciśnij **Zatwierdź** na jednym z nich. Same słowa nie wpuszczają żadnego nowego urządzenia, zobacz [Parowanie instancji](offsite-recovery.md#pairing).
 
-Telefon dołącza wtedy do grupy jak kolejna instancja. To, co działa na każdym serwerze, odczytuje przez grupę bez logowania, w domu bezpośrednio, a poza domem przez przekaźnik. Jak działa sama grupa, opisuje [Parowanie instancji](offsite-recovery.md#pairing).
+Telefon dołącza do grupy jak kolejna instancja i dostaje wszystkie jej serwery. To, co działa na każdym serwerze, odczytuje przez grupę bez logowania, w domu bezpośrednio, a poza domem przez przekaźnik. Jak działa sama grupa, opisuje [Parowanie instancji](offsite-recovery.md#pairing).
 
 Aplikacja dołącza do grupy przez przekaźnik, także w domu. Jeśli twoja instancja ma ustawione **Brak relay**, otwórz **Ustawienia, Parowanie** i wybierz przekaźnik, zanim zeskanujesz kod.
 
+**Rozłącz** obok serwera usuwa go z telefonu. Gdy usuniesz ostatni, telefon opuści grupę.
+
 ## Poza domem {#away}
 
-Aplikacja najpierw próbuje połączyć się z serwerem pod jego własnym adresem. Gdy ten nie odpowiada, na przykład w sieci komórkowej, otwiera interfejs serwera przez przekaźnik grupy. Serwer grupy, którego adresu aplikacja jeszcze nie zna, otwiera się tak samo. Jeśli nie odpowiada ani adres, ani przekaźnik, informuje o tym ekran startowy na karcie serwera.
+Aplikacja najpierw próbuje połączyć się z serwerem pod jego własnym adresem. Gdy ten nie odpowiada, na przykład w sieci komórkowej, otwiera interfejs serwera przez przekaźnik grupy. Serwer grupy, którego adresu aplikacja jeszcze nie zna, otwiera się tak samo. Jeśli nie odpowiada ani adres, ani przekaźnik, karta **Serwer** pokazuje go jako **Nieosiągalne**.
 
 Przez przekaźnik strona sięga tego, czego sparowany telefon sięga w domu, jak opisano niżej. Logowanie hasłem i zapisywanie plików działają tylko pod własnym adresem serwera. Paski postępu odświeżają się co dwie sekundy, a nie na bieżąco. Pliki interfejsu zostają w telefonie po pierwszej wizycie, więc kolejne wizyty ładują się szybciej. Serwer starszy niż 10.0.0 otwiera się tylko pod własnym adresem.
 
-Aplikacja przyjmuje odpowiedź tylko wtedy, gdy serwer podpisał ją kluczem, który aplikacja przypięła przy pierwszym kontakcie z tym serwerem. Jeśli serwer później odpowie innym kluczem, ekran startowy pokaże odcisk nowego klucza, a strona otworzy się dopiero wtedy, gdy mu zaufasz.
+Aplikacja przyjmuje odpowiedź tylko wtedy, gdy serwer podpisał ją kluczem, który aplikacja przypięła przy pierwszym kontakcie z tym serwerem. Jeśli serwer później odpowie innym kluczem, aplikacja pokaże ci odcisk nowego klucza, a strona otworzy się dopiero wtedy, gdy mu zaufasz.
 
 ## Przełączanie serwerów {#switch}
 
-Gdy serwer jest otwarty, u góry jego przeglądu widnieje nazwa serwera, a przed nią strzałka powrotu. Strzałka prowadzi do przeglądu aplikacji, czyli ekranu startowego, który wyświetla wszystkie serwery znane aplikacji wraz z ich stanem: **Połączono**, **Brak połączenia**, **Wymagane logowanie** lub **Sprawdź certyfikat**. Serwer z grupy, który nie odpowiada, ma stan **Nieaktywne**, jest szary i pokazuje, kiedy grupa widziała go ostatnio, a serwer, od którego aplikacja jeszcze nic nie usłyszała, pokazuje **Sprawdzanie**. Przy każdym połączeniu aplikacja odczytuje listę grupy z jednej z jej instancji, więc na liście jest też instancja, której nigdy nie spotkała przez przekaźnik, na przykład taka, która była wyłączona, gdy telefon dołączał do grupy. Dotknij tam innego, aby go otworzyć, w domu bezpośrednio, a poza domem przez przekaźnik.
+Karta **Serwer** pokazuje jeden serwer naraz, z jego zadaniami, ostatnimi przebiegami i stanem **Online** albo **Nieosiągalne**. Możesz tam uruchomić zadanie albo przerwać trwające. Jeśli masz więcej serwerów, stuknij nazwę u góry, żeby przełączyć.
+
+Stuknij **Otwórz pełny interfejs**, a strony serwera otworzą się w oknie, w domu bezpośrednio, a poza nim przez przekaźnik. Zamyka je strzałka wstecz obok nazwy serwera.
 
 ## Logowanie na sparowanym telefonie {#sign-in}
 
@@ -52,11 +100,11 @@ Każdy telefon, który grupa wpuściła, loguje się sam i nie ma do tego żadne
 
 ## Certyfikaty {#certificates}
 
-Certyfikatowi samopodpisanemu ufa się raz, na podstawie jego odcisku SHA-256. Gdy serwer później pokaże inny, aplikacja Cię ostrzeże i otworzy go dopiero wtedy, gdy zaufasz nowemu certyfikatowi.
+Certyfikatowi samopodpisanemu ufa się raz, na podstawie jego odcisku SHA-256. Aplikacja pyta o to, gdy pierwszy raz otwierasz pełny interfejs serwera. Gdy serwer później pokaże inny, aplikacja Cię ostrzeże i otworzy go dopiero wtedy, gdy zaufasz nowemu certyfikatowi.
 
 ## Telefon na stronie Instancje {#instances}
 
-Telefon dostaje własną kartę na stronie Instancje każdego serwera w grupie, oznaczoną jako aplikacja na Androida i z nazwą nadaną telefonowi. Nie ma karty wyników, bo niczego nie kopiuje. **Usuń** zdejmuje go ze strony i od razu kończy jego sesję, podobnie jak wyłączenie **Odpytuj tę instancję** w sekcji **Monitorowanie** w jego szczegółach. Telefon nadal zna słowa, więc pojawia się znowu, gdy otworzy się jego aplikacja, ale wyłączony, i nie dostaje sesji, dopóki ktoś go nie włączy. W razie zgubienia telefonu usuń jego kartę na każdym serwerze albo na każdej instancji wybierz **Opuść grupę** i sparuj je ponownie z nowymi słowami.
+Telefon dostaje własną kartę na stronie Instancje każdego serwera w grupie, oznaczoną jako aplikacja na Androida i z nazwą, którą telefon ma w ustawieniach Androida. Nie ma karty wyników, bo telefon zachowuje swoje kopie dla siebie. **Usuń** zdejmuje go ze strony i od razu kończy jego sesję, podobnie jak wyłączenie **Odpytuj tę instancję** w sekcji **Monitorowanie** w jego szczegółach. Telefon nadal zna słowa, więc pojawia się znowu, gdy otworzy się jego aplikacja, ale wyłączony, i nie dostaje sesji, dopóki ktoś go nie włączy. W razie zgubienia telefonu usuń jego kartę na każdym serwerze albo na każdej instancji wybierz **Opuść grupę** i sparuj je ponownie z nowymi słowami.
 
 Telefon sparowany przed wersją 10.0.0 zaczyna podpisywać swoje wywołania przy pierwszej wizycie po aktualizacji, a każdy serwer zachowuje pierwszy klucz, jaki dostanie dla telefonu. Jeśli ktoś inny, kto zna słowa grupy, zdąży pierwszy, gdy telefon jest offline, ten serwer od tej pory odrzuca telefon, a aplikacja nie może go już otworzyć przez relay. Aby to naprawić, zaloguj się na ten serwer w przeglądarce, wybierz **Zapomnij klucz** na karcie telefonu na stronie Instancje, potem **Potwierdź zapomnienie** i otwórz aplikację ponownie. Serwer przejmie własny klucz telefonu przy następnym wywołaniu. Jeśli telefon zostanie odrzucony ponownie, słowa ma ktoś inny: na każdej instancji wybierz **Opuść grupę** i sparuj je ponownie z nowymi słowami, tak jak w przypadku zgubionego telefonu.
 
@@ -66,14 +114,15 @@ Telefon sparowany przed wersją 10.0.0 zaczyna podpisywać swoje wywołania przy
 
 ## Ustawienia {#settings}
 
-Zębatka obok plusa otwiera ustawienia aplikacji:
+Koło zębate otwiera ustawienia aplikacji. Oprócz miejsca zapisu, harmonogramu, klucza odzyskiwania, dostępu i serwera znajdziesz tam:
 
-- język oraz nazwa, pod którą telefon widnieje na stronie Instancje (puste pole oznacza model telefonu),
-- wygląd, który podąża za pierwszym serwerem na liście, dopóki nie ustawisz własnego, oraz animacje, które mają osobne ustawienie,
-- kartę Wersja, która podaje sklep, z którego przychodzą aktualizacje (Google Play, F-Droid albo GitHub Releases), i pod **Nowości** otwiera notatki tej wersji, oraz kartę Komponenty,
-- raport do skopiowania, gdy zgłaszasz problem; nie zawiera adresu, nazwy ani frazy,
-- karta O aplikacji z polityką prywatności,
-- **Usuń wszystkie serwery**, które usuwa z aplikacji wszystkie serwery i opuszcza grupę. Każdy serwer, do którego telefon jeszcze dociera, usuwa go ze swojej strony Instancje.
+- **Wygląd:** jasny lub ciemny, kolory, rogi, etykiety, animacje i inne. Wygląd dotyczy tylko tego telefonu, a twoje serwery zostają takie, jakie są. Tu też przywrócisz zamknięte powiadomienia.
+- **Blokada aplikacji:** prosi o blokadę ekranu przy otwarciu aplikacji, jeśli chcesz, odciskiem palca lub twarzą, i ponownie po wybranym czasie.
+- **Kafelek „Zrób kopię teraz”:** dodaje kafelek do szybkich ustawień.
+- **Kopia zapasowa ustawień:** zapisuje twoje serwery i ustawienia aplikacji do pliku i je przywraca. Z hasłem cały plik jest zaszyfrowany i może zawierać dane logowania. Zanim coś zostanie zastąpione, aplikacja pokazuje, co jest w pliku.
+- **Informacje:** wersja, **Nowości**, komponenty i raport do skopiowania, gdy coś pójdzie nie tak. Nie zawiera adresów, nazw ani frazy.
+
+Aplikacja mówi językiem twojego telefonu.
 
 ## Pobieranie i wysyłanie plików {#files}
 
@@ -89,4 +138,4 @@ Chrome i Edge mogą zainstalować interfejs WWW BombVault jako aplikację we wł
 
 ## Prywatność {#privacy}
 
-Aplikacja nie ma kont, reklam ani analityki i nie uruchamia niczego w tle. Jej [polityka prywatności](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) wymienia, co przechowuje i co dokąd wysyła.
+Aplikacja nie ma kont, reklam ani analityki. W tle działa tylko po to, żeby zrobić kopię telefonu, jeśli o to prosisz. Jej [polityka prywatności](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) wymienia, co przechowuje i co dokąd wysyła.

@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">연결하는 중</string>
     <string name="ui_conn_waiting_sub">잠시 걸려요.</string>
     <string name="ui_conn_fail_sub">저장소에 연결할 수 없어요. 주소와 로그인 정보를 확인해 주세요.</string>
-    <string name="ui_conn_unsupported">앱이 아직 이 연결을 설정할 수 없어요. SMB, SFTP, WebDAV 또는 S3를 쓰거나 서버에서 설정하세요.</string>
     <string name="ui_f_host">서버</string>
     <string name="ui_f_share">공유 이름</string>
     <string name="ui_f_url">서버 주소</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">백업을 어디에 둘까요?</string>
     <string name="ui_app_perms_save">권한도 함께 백업</string>
     <string name="ui_app_perms_save_tip">앱에 허용된 작업을 BombVault가 기억해 둬요.</string>
+    <string name="ui_cloud_open">%1$s 열기</string>
+    <string name="ui_ask_wrong">잘되지 않았어요. 확인하고 다시 시도해 주세요.</string>
     <plurals name="ui_apps">
         <item quantity="other">앱 %d개</item>
     </plurals>

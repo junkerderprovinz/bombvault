@@ -156,7 +156,6 @@
     <string name="ui_conn_waiting">Připojuju</string>
     <string name="ui_conn_waiting_sub">Chvíli to potrvá.</string>
     <string name="ui_conn_fail_sub">K úložišti se nedostanu. Zkontroluj adresu a přihlašovací údaje.</string>
-    <string name="ui_conn_unsupported">Aplikace tohle spojení zatím neumí nastavit. Použij SMB, SFTP, WebDAV nebo S3, nebo ho nastav na svém serveru.</string>
     <string name="ui_f_host">Server</string>
     <string name="ui_f_share">Sdílená složka</string>
     <string name="ui_f_url">Adresa serveru</string>
@@ -612,6 +611,8 @@
     <string name="ui_signin_pick">Kam mají zálohy jít?</string>
     <string name="ui_app_perms_save">Zálohovat i oprávnění</string>
     <string name="ui_app_perms_save_tip">BombVault si zapamatuje, co aplikace smí.</string>
+    <string name="ui_cloud_open">Otevřít %1$s</string>
+    <string name="ui_ask_wrong">To se nepovedlo. Zkontroluj to a zkus to znovu.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikace</item>
         <item quantity="few">%d aplikace</item>

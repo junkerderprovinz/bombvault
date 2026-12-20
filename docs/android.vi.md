@@ -1,9 +1,8 @@
 # Ứng dụng Android
 
-Ứng dụng Android đưa mọi máy chủ BombVault trong nhóm của bạn lên điện thoại. Khi mở, ứng dụng hiện danh sách máy chủ, phía trên là nhật ký hoạt động của tất cả các máy, gồm đúng những dòng mà Tổng quan hiển thị, và chạm vào máy chủ nào thì giao diện điện thoại của máy chủ đó sẽ mở ra. Bản thân ứng dụng không sao lưu gì cả.
+Ứng dụng Android làm hai việc, và bạn có thể dùng một hoặc cả hai. Nó sao lưu chính điện thoại cùng các ứng dụng và thư mục, và nó điều khiển các máy chủ BombVault trong nhóm của bạn. Khi mở lần đầu, nó hỏi bạn muốn gì: **Sao lưu điện thoại này**, **Điều khiển máy chủ** hay cả hai. Việc còn lại bạn có thể thêm sau trong phần cài đặt.
 
-![Màn hình bắt đầu của ứng dụng: nhật ký hoạt động của mọi máy chủ ở trên cùng, rồi đến danh sách máy chủ.](assets/screenshots/android/start-dark.png#only-dark)
-![Màn hình bắt đầu của ứng dụng: nhật ký hoạt động của mọi máy chủ ở trên cùng, rồi đến danh sách máy chủ.](assets/screenshots/android/start-light.png#only-light)
+Ở dưới cùng là các thẻ **Tổng quan**, **Sao lưu**, **Khôi phục**, **Lịch sử** và **Máy chủ**. Phần tổng quan cho thấy bản sao lưu gần nhất và lần kế tiếp, tình trạng các máy chủ của bạn, và trong **Cần bạn xem qua** là những gì còn phải làm, chẳng hạn một khóa khôi phục bạn chưa ghi lại.
 
 ## Tải ứng dụng {#install}
 
@@ -12,30 +11,79 @@
 - **Google Play:** [BombVault trên Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). Ứng dụng được ký bằng cùng khóa với APK, nên bản này cài đè lên bản kia được.
 - **F-Droid:** [BombVault trên F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid tự build ứng dụng từ mã nguồn và ký bằng khóa riêng, nên bản phát hành mới đến đó muộn hơn vài ngày. Để chuyển giữa ứng dụng từ F-Droid và APK, hãy gỡ cài đặt bản còn lại trước.
 
-Hãy ghép nối ứng dụng với các máy chủ phiên bản 9.7.0 trở lên. Một máy chủ chạy phiên bản cũ hơn vẫn có thể ở trong cùng nhóm, nhưng nó hiển thị điện thoại như một phiên bản bình thường, và ứng dụng chỉ đọc được hoạt động của máy chủ đó sau khi đăng nhập.
+Hãy ghép nối ứng dụng với các máy chủ phiên bản 9.7.0 trở lên. Một máy chủ chạy phiên bản cũ hơn vẫn có thể ở trong cùng nhóm, nhưng nó hiển thị điện thoại như một phiên bản bình thường.
+
+## BombVault trên điện thoại {#phone}
+
+BombVault chạy ngay trên điện thoại và không cần máy chủ cho việc này. Điện thoại cần có bộ xử lý ARM 64 bit. restic và rclone đi kèm với ứng dụng, và mọi bản sao lưu đều được mã hóa.
+
+Khi BombVault đang chạy, bạn thấy một thông báo giúp Android không đóng nó. Sau khi điện thoại khởi động lại, nó tự chạy lại. Android hỏi một lần xem ứng dụng có được gửi thông báo không.
+
+### Nơi lưu trữ {#storage}
+
+Bạn chọn nơi này trong **Cài đặt, Nơi lưu trữ**:
+
+- **Trên điện thoại này:** một thư mục trong bộ nhớ điện thoại, trên thẻ SD hoặc trên USB.
+- **Trên mạng:** SMB, SFTP, WebDAV hoặc một máy chủ BombVault đã ghép nối.
+- **Trên đám mây:** Google Drive, OneDrive, Dropbox và các dịch vụ khác đăng nhập trong trình duyệt, các dịch vụ như MEGA và Proton Drive với thông tin đăng nhập của bạn, các dịch vụ khác với khóa API hoặc token từ tài khoản của bạn, và Nextcloud, ownCloud, OpenCloud, OxiCloud hoặc Seafile trên máy chủ của chính bạn. Nếu tài khoản của bạn dùng xác thực hai bước, bạn cũng có thể nhập mã cho MEGA, Proton Drive, iCloud Drive và Internxt.
+- **Lưu trữ đối tượng:** Amazon S3 và các dịch vụ hoạt động giống như vậy.
+
+BombVault thử kết nối trước khi lưu bất cứ thứ gì, nên địa chỉ hay mật khẩu sai sẽ lộ ra ngay. Khi sắp hết chỗ, phần tổng quan sẽ báo và **Dọn chỗ trống** liệt kê các bản sao lưu bạn có thể xóa. Các bản sao lưu được bảo vệ và bản mới nhất luôn được giữ lại.
+
+### Ứng dụng, thư mục và kế hoạch {#plans}
+
+Trong **Sao lưu** bạn chọn ứng dụng và thư mục, và có sao lưu cả các mạng Wi-Fi đã lưu trên điện thoại hay không. Kế hoạch chính sao lưu mọi thứ theo lịch của bạn, nếu muốn thì chỉ khi có Wi-Fi hoặc chỉ khi đang sạc. Bạn có thể thêm kế hoạch riêng cho ứng dụng, thư mục hoặc mạng Wi-Fi, và một kế hoạch xóa bản sao lưu của những ứng dụng bạn đã gỡ từ lâu. Ô **Sao lưu ngay** trong cài đặt nhanh bắt đầu sao lưu mà không cần mở ứng dụng.
+
+Khi có root, quyền của từng ứng dụng cũng được sao lưu. Chạm vào một ứng dụng trong danh sách nếu bạn muốn bỏ qua quyền của nó.
+
+### Quyền truy cập {#access}
+
+**Cài đặt, Quyền truy cập** cho thấy BombVault được làm gì trên điện thoại:
+
+- **Tất cả tệp:** thiếu quyền này, BombVault không thấy các thư mục của bạn. Android mở trang để bạn cấp quyền.
+- **Root:** Android không cho ứng dụng nào đọc dữ liệu của ứng dụng khác, nên khi không có root thì chỉ bản thân ứng dụng được sao lưu. Khi có root, cài đặt, tài khoản và dữ liệu trò chơi đã lưu của chúng cũng đi kèm, cả các mạng Wi-Fi nữa. Trình quản lý root hỏi bạn một lần, và trên cùng trang đó bạn có thể tắt root.
+- **Shizuku:** cài các ứng dụng được khôi phục mà không cần root và không hỏi bạn từng cái. Bạn tự khởi động nó sau mỗi lần điện thoại khởi động lại.
+- **Tối ưu hóa pin:** hãy tắt nó cho BombVault, nếu không Android có thể dừng một lần sao lưu vào ban đêm.
+
+### Khóa khôi phục {#key}
+
+Khóa gồm mười hai từ. Hãy chép chúng ra giấy trong **Cài đặt, Khóa khôi phục** và cất tờ giấy ở nơi an toàn. Nếu mất điện thoại mà không có các từ này thì không ai mở được bản sao lưu, kể cả bạn.
+
+### Khôi phục {#restore}
+
+Trong **Khôi phục** bạn chọn một bản sao lưu và lấy lại mọi thứ, tất cả ứng dụng, tất cả thư mục hoặc từng mục riêng. Bạn quyết định phần nào của ứng dụng được lấy lại và chúng về chỗ cũ hay vào một thư mục bạn chọn. Khi không có root, Android hỏi bạn về từng ứng dụng nó cài, trừ khi Shizuku đang chạy.
+
+Khi có root, bạn còn có thể giữ ID thiết bị của các ứng dụng. Khi đó giao diện Android khởi động lại một lần ở cuối.
+
+### Chuyển sang điện thoại mới {#move}
+
+Cài ứng dụng trên điện thoại mới và chạm vào **Chuyển từ điện thoại cũ**. Cắm thẻ SD hoặc USB, hoặc kết nối tới nơi chứa bản sao lưu. Sau đó nhập mười hai từ của điện thoại cũ. BombVault cho thấy nó đã tìm được gì, và bạn mang theo tất cả hoặc một phần, cùng với các kế hoạch và cài đặt của mình.
 
 ## Ghép nối bằng mã QR {#pairing}
 
 1. Trên bất kỳ máy chủ nào trong nhóm, mở **Cài đặt, Ghép nối** và chọn **Hiện cụm từ**. Mười hai từ hiện ra, bên cạnh là một mã QR.
-2. Trong ứng dụng, chạm vào **Quét mã QR** và hướng điện thoại vào mã. Bạn cũng có thể dán hoặc gõ các từ.
-3. Ứng dụng liệt kê các máy chủ của nhóm đó trước khi lưu bất cứ thứ gì. **Thêm tất cả** sẽ thêm toàn bộ.
-4. Sau đó điện thoại chờ trong thẻ **Đang chờ duyệt** ở **Cài đặt, Ghép nối** trên các máy chủ của nhóm. Bấm **Duyệt** trên một máy chủ trong số đó, ứng dụng sẽ hiện các máy chủ là **Đã kết nối**. Chỉ riêng các từ thì không cho thiết bị mới nào vào, xem [Ghép nối các phiên bản](offsite-recovery.md#pairing).
+2. Trong ứng dụng, mở **Cài đặt, Máy chủ** và chạm vào **Ghép đôi máy chủ**. Chạm vào **Quét mã QR** và hướng điện thoại vào mã, hoặc dán hay gõ các từ. Lần đầu bạn mở trình quét, Android xin quyền dùng máy ảnh.
+3. Sau đó điện thoại chờ trong thẻ **Đang chờ duyệt** ở **Cài đặt, Ghép nối** trên các máy chủ của nhóm. Bấm **Duyệt** trên một máy chủ trong số đó. Chỉ riêng các từ thì không cho thiết bị mới nào vào, xem [Ghép nối các phiên bản](offsite-recovery.md#pairing).
 
-Sau đó điện thoại gia nhập nhóm như một phiên bản khác. Nó đọc những gì đang chạy trên từng máy chủ qua nhóm mà không cần đăng nhập: ở nhà thì kết nối trực tiếp, khi ra ngoài thì qua relay. Cách nhóm hoạt động được mô tả trong [Ghép nối các phiên bản](offsite-recovery.md#pairing).
+Điện thoại gia nhập nhóm như một phiên bản khác và nhận mọi máy chủ trong nhóm. Nó đọc những gì đang chạy trên từng máy chủ qua nhóm mà không cần đăng nhập: ở nhà thì kết nối trực tiếp, khi ra ngoài thì qua relay. Cách nhóm hoạt động được mô tả trong [Ghép nối các phiên bản](offsite-recovery.md#pairing).
 
 Ứng dụng gia nhập nhóm qua relay, kể cả khi ở nhà. Nếu phiên bản của bạn đang để **Không dùng relay**, hãy chọn một relay trong **Cài đặt, Ghép nối** trước khi quét mã.
 
+**Hủy ghép đôi** bên cạnh một máy chủ gỡ nó khỏi điện thoại. Khi bạn gỡ máy chủ cuối cùng, điện thoại rời nhóm.
+
 ## Khi ở xa nhà {#away}
 
-Ứng dụng thử máy chủ ở địa chỉ riêng của nó trước. Khi địa chỉ đó không trả lời, chẳng hạn trên mạng di động, ứng dụng mở giao diện của máy chủ qua relay của nhóm. Một máy chủ của nhóm mà ứng dụng chưa biết địa chỉ cũng được mở theo cách này. Nếu cả địa chỉ lẫn relay đều không trả lời, màn hình chính báo điều đó trên thẻ của máy chủ.
+Ứng dụng thử máy chủ ở địa chỉ riêng của nó trước. Khi địa chỉ đó không trả lời, chẳng hạn trên mạng di động, ứng dụng mở giao diện của máy chủ qua relay của nhóm. Một máy chủ của nhóm mà ứng dụng chưa biết địa chỉ cũng được mở theo cách này. Nếu cả địa chỉ lẫn relay đều không trả lời, thẻ **Máy chủ** hiện máy chủ đó là **Không thể truy cập**.
 
 Qua relay, trang chạm tới những gì một điện thoại đã ghép nối chạm tới ở nhà, như mô tả bên dưới. Đăng nhập bằng mật khẩu và lưu tệp chỉ hoạt động ở địa chỉ riêng của máy chủ. Thanh tiến trình cập nhật mỗi hai giây thay vì liên tục. Các tệp của giao diện được giữ lại trên điện thoại sau lần truy cập đầu, nên những lần sau tải nhanh hơn. Máy chủ cũ hơn 10.0.0 chỉ mở được ở địa chỉ riêng của nó.
 
-Ứng dụng chỉ nhận một phản hồi khi máy chủ đã ký nó bằng khóa mà ứng dụng đã ghim lần đầu gặp máy chủ đó. Nếu sau này máy chủ phản hồi bằng khóa khác, màn hình chính hiển thị dấu vân tay của khóa mới, và trang chỉ mở sau khi bạn tin cậy khóa đó.
+Ứng dụng chỉ nhận một phản hồi khi máy chủ đã ký nó bằng khóa mà ứng dụng đã ghim lần đầu gặp máy chủ đó. Nếu sau này máy chủ phản hồi bằng khóa khác, ứng dụng cho bạn xem dấu vân tay của khóa mới, và trang chỉ mở sau khi bạn tin cậy khóa đó.
 
 ## Chuyển máy chủ {#switch}
 
-Khi một máy chủ đang mở, đầu trang Tổng quan của nó hiển thị tên máy chủ, với một mũi tên quay lại phía trước. Mũi tên dẫn về tổng quan của ứng dụng, tức màn hình chính, nơi liệt kê mọi máy chủ mà ứng dụng biết kèm trạng thái: **Đã kết nối**, **Chưa kết nối**, **Cần đăng nhập** hoặc **Kiểm tra chứng chỉ**. Một máy chủ của nhóm không phản hồi sẽ hiện **Không hoạt động**, màu xám, kèm thời điểm nhóm thấy nó lần cuối, còn máy chủ mà ứng dụng chưa nhận được tin gì sẽ hiện **Đang kiểm tra**. Mỗi lần kết nối, ứng dụng đọc danh sách của nhóm từ một trong các phiên bản của nhóm, nên danh sách có cả phiên bản mà ứng dụng chưa từng gặp qua relay, chẳng hạn một phiên bản đang tắt lúc điện thoại ghép nối. Chạm vào máy chủ khác ở đó để mở nó, trực tiếp khi ở nhà và qua relay trong các trường hợp còn lại.
+Thẻ **Máy chủ** hiện từng máy chủ một, với các tác vụ, những lần chạy gần nhất và trạng thái **Trực tuyến** hay **Không thể truy cập**. Bạn có thể bắt đầu một tác vụ ở đó hoặc hủy tác vụ đang chạy. Nếu có nhiều máy chủ, hãy chạm vào tên ở trên cùng để chuyển.
+
+Chạm vào **Mở giao diện đầy đủ** để mở các trang của máy chủ trong một cửa sổ, ở nhà thì kết nối trực tiếp, nơi khác thì qua relay. Mũi tên quay lại bên cạnh tên máy chủ sẽ đóng cửa sổ.
 
 ## Đăng nhập trên điện thoại đã ghép nối {#sign-in}
 
@@ -53,11 +101,11 @@ Mọi điện thoại mà nhóm đã cho vào đều tự đăng nhập, và kh�
 
 ## Chứng chỉ {#certificates}
 
-Chứng chỉ tự ký được tin cậy một lần theo dấu vân tay SHA-256 của nó. Nếu sau này máy chủ đưa ra một chứng chỉ khác, ứng dụng sẽ cảnh báo bạn và chỉ mở máy chủ sau khi bạn tin cậy chứng chỉ mới.
+Chứng chỉ tự ký được tin cậy một lần theo dấu vân tay SHA-256 của nó. Ứng dụng hỏi bạn khi bạn mở giao diện đầy đủ của máy chủ lần đầu. Nếu sau này máy chủ đưa ra một chứng chỉ khác, ứng dụng sẽ cảnh báo bạn và chỉ mở máy chủ sau khi bạn tin cậy chứng chỉ mới.
 
 ## Điện thoại trên trang Phiên bản {#instances}
 
-Điện thoại có thẻ riêng trên trang Phiên bản của mọi máy chủ trong nhóm, được đánh dấu là ứng dụng Android và mang tên bạn đặt cho điện thoại. Thẻ này không có bảng điểm vì điện thoại không sao lưu gì. **Xóa** gỡ nó khỏi trang và kết thúc phiên của nó ngay lập tức, giống như khi tắt **Truy vấn phiên bản này** trong **Giám sát** ở phần chi tiết của nó. Điện thoại vẫn biết các từ, nên nó xuất hiện lại khi ứng dụng của nó mở ra, nhưng ở trạng thái tắt, và không nhận được phiên nào cho đến khi có người bật nó lên. Với điện thoại bị mất, hãy xóa thẻ của nó trên mọi máy chủ, hoặc cho từng phiên bản chọn **Rời nhóm** rồi ghép nối lại bằng các từ mới.
+Điện thoại có thẻ riêng trên trang Phiên bản của mọi máy chủ trong nhóm, được đánh dấu là ứng dụng Android và mang tên của điện thoại trong phần cài đặt Android. Thẻ này không có bảng điểm vì điện thoại giữ các bản sao lưu của mình cho riêng nó. **Xóa** gỡ nó khỏi trang và kết thúc phiên của nó ngay lập tức, giống như khi tắt **Truy vấn phiên bản này** trong **Giám sát** ở phần chi tiết của nó. Điện thoại vẫn biết các từ, nên nó xuất hiện lại khi ứng dụng của nó mở ra, nhưng ở trạng thái tắt, và không nhận được phiên nào cho đến khi có người bật nó lên. Với điện thoại bị mất, hãy xóa thẻ của nó trên mọi máy chủ, hoặc cho từng phiên bản chọn **Rời nhóm** rồi ghép nối lại bằng các từ mới.
 
 Điện thoại đã ghép nối trước 10.0.0 sẽ bắt đầu ký các lệnh gọi của mình ở lần truy cập đầu tiên sau khi cập nhật, và mỗi máy chủ giữ khóa đầu tiên nhận được cho điện thoại đó. Nếu một người khác biết các từ của nhóm đến trước khi điện thoại đang ngoại tuyến, máy chủ đó sẽ từ chối điện thoại kể từ lúc ấy, và ứng dụng không còn mở được nó qua relay. Để khắc phục, hãy đăng nhập vào máy chủ đó bằng trình duyệt, chọn **Quên khóa** trên thẻ của điện thoại ở trang Phiên bản rồi chọn **Xác nhận quên**, sau đó mở lại ứng dụng. Máy chủ sẽ lấy khóa riêng của điện thoại ở lệnh gọi tiếp theo. Nếu điện thoại lại bị từ chối, nghĩa là người khác có các từ: hãy cho từng phiên bản chọn **Rời nhóm** rồi ghép nối lại bằng các từ mới, như với điện thoại bị mất.
 
@@ -67,14 +115,15 @@ Chứng chỉ tự ký được tin cậy một lần theo dấu vân tay SHA-25
 
 ## Cài đặt {#settings}
 
-Biểu tượng bánh răng cạnh dấu cộng mở phần cài đặt của ứng dụng:
+Biểu tượng bánh răng mở phần cài đặt của ứng dụng. Ngoài nơi lưu trữ, lịch, khóa khôi phục, quyền truy cập và máy chủ, ở đó có:
 
-- ngôn ngữ, và tên mà điện thoại hiển thị trên trang Phiên bản (để trống thì dùng tên mẫu điện thoại),
-- giao diện, theo máy chủ đầu tiên trong danh sách cho đến khi bạn tự chọn, còn hiệu ứng chuyển động có cài đặt riêng,
-- thẻ Phiên bản, cho biết cửa hàng mà bản cập nhật đến từ đó (Google Play, F-Droid hoặc GitHub Releases) và mở ghi chú của phiên bản này trong **Có gì mới**, cùng thẻ Thành phần,
-- một bản báo cáo để sao chép khi báo lỗi. Nó không chứa địa chỉ, tên hay cụm từ nào,
-- thẻ Giới thiệu kèm chính sách quyền riêng tư,
-- **Xóa tất cả máy chủ**, xóa mọi máy chủ khỏi ứng dụng và rời nhóm. Mỗi máy chủ mà điện thoại còn kết nối được sẽ gỡ điện thoại khỏi trang Phiên bản của nó.
+- **Giao diện:** sáng hoặc tối, màu sắc, góc, nhãn, hoạt ảnh và nhiều thứ khác. Giao diện này chỉ thuộc về điện thoại này và giữ nguyên các máy chủ của bạn. Những thông báo bạn đã đóng cũng lấy lại được ở đây.
+- **Khóa ứng dụng:** hỏi khóa màn hình khi bạn mở ứng dụng, bằng vân tay hoặc khuôn mặt nếu muốn, và hỏi lại sau khoảng thời gian bạn chọn.
+- **Ô “Sao lưu ngay”:** thêm ô vào cài đặt nhanh.
+- **Sao lưu cài đặt:** lưu các máy chủ và cài đặt của ứng dụng vào một tệp rồi lấy lại được. Khi đặt mật khẩu, toàn bộ tệp được mã hóa và có thể chứa thông tin đăng nhập của bạn. Trước khi thay thế bất cứ thứ gì, ứng dụng cho bạn xem tệp chứa gì.
+- **Thông tin:** phiên bản, **Có gì mới**, các thành phần và một báo cáo để sao chép khi có trục trặc. Báo cáo không chứa địa chỉ, tên hay cụm từ nào.
+
+Ứng dụng dùng ngôn ngữ của điện thoại bạn.
 
 ## Tải xuống và tải lên {#files}
 
@@ -90,4 +139,4 @@ Chrome và Edge có thể cài giao diện web của BombVault thành một ứn
 
 ## Quyền riêng tư {#privacy}
 
-Ứng dụng không có tài khoản, không có quảng cáo, không có phân tích sử dụng, và không chạy gì ở chế độ nền. [Chính sách quyền riêng tư](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) của ứng dụng liệt kê những gì nó lưu và những gì nó gửi đi đâu.
+Ứng dụng không có tài khoản, không có quảng cáo, không có phân tích sử dụng. Nó chỉ chạy nền để sao lưu điện thoại, khi bạn đã yêu cầu. [Chính sách quyền riêng tư](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) của ứng dụng liệt kê những gì nó lưu và những gì nó gửi đi đâu.

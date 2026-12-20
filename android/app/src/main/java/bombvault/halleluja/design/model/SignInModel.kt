@@ -37,7 +37,7 @@ class SignInModel(
     val state: StateFlow<SignInStep> = step
     private var provider = ""
 
-    /** Runs until the person has signed in to [provider], one of [SERVICES], and the storage answered. */
+    /** Runs until the person has signed in to [provider], the name of a [CloudService] without a form, and the storage answered. */
     suspend fun start(provider: String) {
         this.provider = provider
         step.value = SignInStep.Waiting
@@ -64,7 +64,7 @@ class SignInModel(
         val question = (step.value as? SignInStep.Choose)?.question ?: return
         step.value = SignInStep.Waiting
         try {
-            connect(mapOf(question.name to value))
+            connect(mapOf(question.name to value.trim()))
         } catch (_: EngineRefused) {
             step.value = SignInStep.Failed(SignInFault.Unreachable)
         }
@@ -88,10 +88,5 @@ class SignInModel(
         timeZone == "Asia/Tokyo" -> "jp"
         timeZone == "Asia/Shanghai" -> "com.cn"
         else -> "com"
-    }
-
-    companion object {
-        /** The storages that can be signed into in the browser, under the engine's names. */
-        val SERVICES: Set<String> = Clouds.all.filter { it.inBrowser }.map { it.id }.toSet()
     }
 }
