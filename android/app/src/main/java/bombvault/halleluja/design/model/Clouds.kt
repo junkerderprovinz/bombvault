@@ -40,8 +40,14 @@ data class CloudService(
 ) {
     val inBrowser: Boolean get() = fields.isEmpty()
 
+    /** The fields that sign into a place again, which keeps its address and account. */
+    val renewing: List<CloudField> get() = fields.filter { it.secret || it.kind == FieldKind.Number }
+
     /** Whether [values], by their options, hold all the form needs. */
     fun ready(values: Map<String, String>): Boolean = fields.all { it.optional || !values[it.option].isNullOrBlank() }
+
+    /** Whether [values] hold enough to sign in again, where a secret left out stays as it was. */
+    fun readyToRenew(values: Map<String, String>): Boolean = fields.any { it.secret && !values[it.option].isNullOrBlank() }
 }
 
 object Clouds {

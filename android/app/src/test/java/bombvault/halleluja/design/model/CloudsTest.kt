@@ -153,6 +153,15 @@ class CloudsTest {
     }
 
     @Test
+    fun aPlaceAsksAgainOnlyForWhatSignsIn() {
+        val mega = Clouds.of("mega")!!
+        assertEquals(listOf("pass", "2fa"), mega.renewing.map { it.option })
+        assertFalse(mega.readyToRenew(mapOf("pass" to " ", "2fa" to "123456")))
+        assertTrue(mega.readyToRenew(mapOf("pass" to "new")))
+        for (service in Clouds.all) assertEquals(service.id, service.inBrowser, service.renewing.isEmpty())
+    }
+
+    @Test
     fun anAccountWithoutTheBackupsIsToldApart() = runBlocking {
         engine.answer("POST /api/android/connect", """{"ok":false,"error":"another account","code":"other-account"}""")
         model.renew(place, mapOf("apple_id" to "eve@example.org", "password" to "pw"))
