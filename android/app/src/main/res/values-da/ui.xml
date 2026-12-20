@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Utilgængelig</string>
     <string name="ui_need_battery">Batterioptimering kan stoppe sikkerhedskopien om natten</string>
     <string name="ui_need_storage">Lagringsstedet er næsten fuldt</string>
+    <string name="ui_need_card">Kortet eller USB-nøglen med dine sikkerhedskopier sidder ikke i telefonen</string>
     <string name="ui_stor_full">%1$d procent fuldt, %2$s tilbage</string>
     <string name="ui_clean">Skab plads</string>
     <string name="ui_clean_tip">Tryk på de sikkerhedskopier, der kan slettes. Beskyttede kopier og den nyeste bliver altid.</string>

@@ -504,6 +504,7 @@
     <string name="ui_unreachable">לא נגיש</string>
     <string name="ui_need_battery">אופטימיזציית הסוללה עלולה לעצור את הגיבוי בלילה</string>
     <string name="ui_need_storage">מקום האחסון כמעט מלא</string>
+    <string name="ui_need_card">הכרטיס או הדיסק און קי עם הגיבויים שלך לא בטלפון</string>
     <string name="ui_stor_full">מלא ב %1$d אחוז, נותרו %2$s</string>
     <string name="ui_clean">לפנות מקום</string>
     <string name="ui_clean_tip">הקש על הגיבויים שאפשר למחוק. גיבויים מוגנים והגיבוי החדש ביותר תמיד נשארים.</string>

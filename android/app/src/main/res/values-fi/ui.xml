@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Ei tavoitettavissa</string>
     <string name="ui_need_battery">Akun optimointi voi pysäyttää varmuuskopioinnin yöllä</string>
     <string name="ui_need_storage">Tallennuspaikka on melkein täynnä</string>
+    <string name="ui_need_card">Kortti tai muistitikku, jolla varmuuskopiosi ovat, ei ole puhelimessa</string>
     <string name="ui_stor_full">%1$d prosenttia täynnä, vapaana %2$s</string>
     <string name="ui_clean">Tee tilaa</string>
     <string name="ui_clean_tip">Napauta varmuuskopioita, jotka voivat mennä. Suojatut varmuuskopiot ja uusin säilyvät aina.</string>

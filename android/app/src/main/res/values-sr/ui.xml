@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Недоступно</string>
     <string name="ui_need_battery">Оптимизација батерије може ноћу да заустави бекап</string>
     <string name="ui_need_storage">Место чувања је скоро пуно</string>
+    <string name="ui_need_card">Картица или флеш са твојим копијама није у телефону</string>
     <string name="ui_stor_full">Пуно %1$d одсто, преостало је %2$s</string>
     <string name="ui_clean">Ослободи место</string>
     <string name="ui_clean_tip">Додирни бекапе који могу да оду. Заштићени бекапи и најновији увек остају.</string>

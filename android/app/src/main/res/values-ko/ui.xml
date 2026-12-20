@@ -504,6 +504,7 @@
     <string name="ui_unreachable">연결 불가</string>
     <string name="ui_need_battery">배터리 최적화 때문에 밤에 백업이 멈출 수 있어요</string>
     <string name="ui_need_storage">저장 위치가 거의 찼어요</string>
+    <string name="ui_need_card">백업이 담긴 카드나 USB가 휴대폰에 없어요</string>
     <string name="ui_stor_full">%1$d퍼센트 사용 중, %2$s 남음</string>
     <string name="ui_clean">공간 확보</string>
     <string name="ui_clean_tip">지워도 되는 백업을 누르세요. 보호된 백업과 가장 최신 백업은 항상 남아요.</string>

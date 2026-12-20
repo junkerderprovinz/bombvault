@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Tidak boleh dicapai</string>
     <string name="ui_need_battery">Pengoptimuman bateri boleh menghentikan sandaran pada waktu malam</string>
     <string name="ui_need_storage">Tempat simpanan hampir penuh</string>
+    <string name="ui_need_card">Kad atau pemacu pena yang ada sandaran anda tiada dalam telefon</string>
     <string name="ui_stor_full">%1$d peratus penuh, tinggal %2$s</string>
     <string name="ui_clean">Kosongkan ruang</string>
     <string name="ui_clean_tip">Ketik sandaran yang boleh dipadam. Sandaran yang dilindungi dan yang terbaharu sentiasa kekal.</string>

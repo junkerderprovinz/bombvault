@@ -94,6 +94,21 @@ class OpenPointsModelTest {
     }
 
     @Test
+    fun aMissingCardIsAPointUntilItIsBackInThePhone() = runBlocking {
+        val engine = FakeEngine("GET /api/android/storage" to """{"ok":false,"error":"the card or stick that holds this place is not in the phone","code":"card-missing"}""")
+        val store = phoneStore().also { it.keyWritten = true }
+        val place = StorageRoomModel(EngineApi(engine), store)
+        val m = OpenPointsModel(store, battery, place.state)
+
+        place.refresh()
+        assertEquals(listOf(OpenPoint.CardMissing), m.current())
+
+        engine.answer("GET /api/android/storage", """{"ok":true,"used":10,"free":990,"total":1000}""")
+        place.refresh()
+        assertEquals(emptyList<OpenPoint>(), m.current())
+    }
+
+    @Test
     fun theBatteryRequestIsSkippedOnceTheAppIsExempt() {
         var exempt = false
         var opened = 0

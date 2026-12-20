@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Недостъпно</string>
     <string name="ui_need_battery">Оптимизацията на батерията може да спре архивирането през нощта</string>
     <string name="ui_need_storage">Мястото за съхранение е почти пълно</string>
+    <string name="ui_need_card">Картата или флашката с архивите ти не е в телефона</string>
     <string name="ui_stor_full">Пълно на %1$d процента, остават %2$s</string>
     <string name="ui_clean">Освободи място</string>
     <string name="ui_clean_tip">Докосни архивите, които могат да изчезнат. Защитените архиви и най-новият винаги остават.</string>

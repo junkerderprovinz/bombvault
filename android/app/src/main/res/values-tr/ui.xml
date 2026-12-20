@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Erişilemez</string>
     <string name="ui_need_battery">Pil optimizasyonu geceleri yedeklemeyi durdurabilir</string>
     <string name="ui_need_storage">Depolama yeri neredeyse dolu</string>
+    <string name="ui_need_card">Yedeklerinin olduğu kart ya da bellek telefonda değil</string>
     <string name="ui_stor_full">Yüzde %1$d dolu, %2$s kaldı</string>
     <string name="ui_clean">Yer aç</string>
     <string name="ui_clean_tip">Gidebilecek yedeklere dokun. Korunan yedekler ve en yenisi her zaman kalır.</string>

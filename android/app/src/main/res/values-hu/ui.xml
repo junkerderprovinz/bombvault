@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Nem elérhető</string>
     <string name="ui_need_battery">Az akkumulátor-optimalizálás éjjel leállíthatja a mentést</string>
     <string name="ui_need_storage">A tárhely majdnem megtelt</string>
+    <string name="ui_need_card">A mentéseidet tartalmazó kártya vagy pendrive nincs a telefonban</string>
     <string name="ui_stor_full">%1$d százalékig tele, %2$s szabad</string>
     <string name="ui_clean">Hely felszabadítása</string>
     <string name="ui_clean_tip">Koppints azokra a mentésekre, amelyek mehetnek. A védett mentések és a legújabb mindig megmaradnak.</string>

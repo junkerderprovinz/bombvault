@@ -111,6 +111,10 @@ func (h *Handler) handleAndroidStorage(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, codedFailEnvelope(err, codeSignedOut))
 		return
 	}
+	if errors.Is(err, errCardMissing) {
+		writeJSON(w, http.StatusOK, codedFailEnvelope(err, codeCardMissing))
+		return
+	}
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return

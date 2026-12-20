@@ -504,6 +504,7 @@
     <string name="ui_unreachable">เข้าถึงไม่ได้</string>
     <string name="ui_need_battery">การเพิ่มประสิทธิภาพแบตเตอรี่อาจหยุดการสำรองข้อมูลตอนกลางคืน</string>
     <string name="ui_need_storage">ที่เก็บข้อมูลใกล้เต็มแล้ว</string>
+    <string name="ui_need_card">การ์ดหรือแฟลชไดรฟ์ที่มีข้อมูลสำรองของคุณไม่ได้อยู่ในโทรศัพท์</string>
     <string name="ui_stor_full">เต็ม %1$d เปอร์เซ็นต์ เหลือ %2$s</string>
     <string name="ui_clean">เพิ่มพื้นที่ว่าง</string>
     <string name="ui_clean_tip">แตะข้อมูลสำรองที่ลบได้ ข้อมูลสำรองที่ป้องกันไว้และอันล่าสุดจะอยู่เสมอ</string>

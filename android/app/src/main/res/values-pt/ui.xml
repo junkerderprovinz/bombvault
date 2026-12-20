@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Inacessível</string>
     <string name="ui_need_battery">A otimização de bateria pode parar o backup à noite</string>
     <string name="ui_need_storage">O local de armazenamento está quase cheio</string>
+    <string name="ui_need_card">O cartão ou a pen com as tuas cópias não está no telefone</string>
     <string name="ui_stor_full">%1$d por cento cheio, restam %2$s</string>
     <string name="ui_clean">Liberar espaço</string>
     <string name="ui_clean_tip">Toque nos backups que podem sair. Os backups protegidos e o mais novo sempre ficam.</string>

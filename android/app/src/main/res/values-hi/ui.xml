@@ -504,6 +504,7 @@
     <string name="ui_unreachable">पहुँच योग्य नहीं</string>
     <string name="ui_need_battery">बैटरी ऑप्टिमाइज़ेशन रात में बैकअप रोक सकता है</string>
     <string name="ui_need_storage">स्टोरेज की जगह लगभग भर गई है</string>
+    <string name="ui_need_card">आपके बैकअप वाला कार्ड या स्टिक फ़ोन में नहीं है</string>
     <string name="ui_stor_full">%1$d प्रतिशत भरा, %2$s बाकी</string>
     <string name="ui_clean">जगह बनाओ</string>
     <string name="ui_clean_tip">जो बैकअप हट सकते हैं उन पर टैप करो। सुरक्षित बैकअप और सबसे नया बैकअप हमेशा रहते हैं।</string>

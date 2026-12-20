@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Pole kättesaadav</string>
     <string name="ui_need_battery">Aku optimeerimine võib öösel varunduse peatada</string>
     <string name="ui_need_storage">Salvestuskoht on peaaegu täis</string>
+    <string name="ui_need_card">Kaart või mälupulk sinu varukoopiatega pole telefonis</string>
     <string name="ui_stor_full">%1$d protsenti täis, vaba on %2$s</string>
     <string name="ui_clean">Tee ruumi</string>
     <string name="ui_clean_tip">Puuduta varundusi, mis võivad minna. Kaitstud varundused ja kõige uuem jäävad alati alles.</string>

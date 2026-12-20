@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Nepasiekiama</string>
     <string name="ui_need_battery">Baterijos optimizavimas naktį gali sustabdyti kopijavimą</string>
     <string name="ui_need_storage">Saugojimo vieta beveik pilna</string>
+    <string name="ui_need_card">Kortelės ar atmintuko su tavo atsarginėmis kopijomis nėra telefone</string>
     <string name="ui_stor_full">Užpildyta %1$d procentų, liko %2$s</string>
     <string name="ui_clean">Atlaisvinti vietos</string>
     <string name="ui_clean_tip">Bakstelėk kopijas, kurias galima ištrinti. Apsaugotos kopijos ir naujausia visada lieka.</string>

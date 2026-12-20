@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Inaccesible</string>
     <string name="ui_need_battery">La optimización de batería puede detener la copia por la noche</string>
     <string name="ui_need_storage">El lugar de almacenamiento está casi lleno</string>
+    <string name="ui_need_card">La tarjeta o el pendrive con tus copias no está en el teléfono</string>
     <string name="ui_stor_full">%1$d por ciento lleno, quedan %2$s</string>
     <string name="ui_clean">Hacer sitio</string>
     <string name="ui_clean_tip">Toca las copias que pueden irse. Las copias protegidas y la más reciente se quedan siempre.</string>

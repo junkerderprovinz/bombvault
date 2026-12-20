@@ -82,6 +82,7 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
                 Btn(stringResource(R.string.cloud_again), GlimGlyphs.unlock, { c.go(AppController.SIGN_IN_AGAIN) })
             }
         }
+        if (room.cardMissing) GlimNotice(stringResource(R.string.ui_need_card), tone = GlimNoticeTone.Warn)
         if (room.full) Btn(stringResource(R.string.ui_clean), GlimGlyphs.prune, { c.window = Window.Cleanup }, Modifier.align(Alignment.End))
     }
     Card(stringResource(R.string.ui_stor_new)) {

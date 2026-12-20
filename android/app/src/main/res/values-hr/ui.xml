@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Nedostupno</string>
     <string name="ui_need_battery">Optimizacija baterije može noću zaustaviti sigurnosno kopiranje</string>
     <string name="ui_need_storage">Mjesto pohrane je gotovo puno</string>
+    <string name="ui_need_card">Kartica ili stick s tvojim sigurnosnim kopijama nije u telefonu</string>
     <string name="ui_stor_full">Puno %1$d posto, preostalo je %2$s</string>
     <string name="ui_clean">Oslobodi mjesto</string>
     <string name="ui_clean_tip">Dodirni kopije koje mogu otići. Zaštićene kopije i najnovija uvijek ostaju.</string>

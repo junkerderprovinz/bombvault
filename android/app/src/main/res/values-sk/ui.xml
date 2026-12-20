@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Nedostupné</string>
     <string name="ui_need_battery">Optimalizácia batérie môže v noci zastaviť zálohu</string>
     <string name="ui_need_storage">Úložisko je takmer plné</string>
+    <string name="ui_need_card">Karta alebo kľúč s tvojimi zálohami nie je v telefóne</string>
     <string name="ui_stor_full">Zaplnené na %1$d percent, zostáva %2$s</string>
     <string name="ui_clean">Uvoľniť miesto</string>
     <string name="ui_clean_tip">Ťukni na zálohy, ktoré môžu preč. Chránené zálohy a najnovšia vždy zostanú.</string>

@@ -504,6 +504,7 @@
     <string name="ui_unreachable">No accessible</string>
     <string name="ui_need_battery">L\'optimització de la bateria pot aturar la còpia a la nit</string>
     <string name="ui_need_storage">El lloc d\'emmagatzematge és gairebé ple</string>
+    <string name="ui_need_card">La targeta o el llapis amb les teves còpies no és al telèfon</string>
     <string name="ui_stor_full">%1$d per cent ple, en queden %2$s</string>
     <string name="ui_clean">Fes espai</string>
     <string name="ui_clean_tip">Toca les còpies que poden marxar. Les còpies protegides i la més nova es queden sempre.</string>

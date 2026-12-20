@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Ekki aðgengilegt</string>
     <string name="ui_need_battery">Rafhlöðusparnaður getur stöðvað afritun á nóttunni</string>
     <string name="ui_need_storage">Geymslustaðurinn er næstum fullur</string>
+    <string name="ui_need_card">Kortið eða lykillinn með afritunum þínum er ekki í símanum</string>
     <string name="ui_stor_full">%1$d prósent fullt, %2$s eftir</string>
     <string name="ui_clean">Losa pláss</string>
     <string name="ui_clean_tip">Ýttu á afritin sem mega fara. Varin afrit og það nýjasta verða alltaf eftir.</string>

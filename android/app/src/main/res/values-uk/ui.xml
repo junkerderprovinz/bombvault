@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Недоступний</string>
     <string name="ui_need_battery">Оптимізація акумулятора може зупинити копіювання вночі</string>
     <string name="ui_need_storage">Місце зберігання майже заповнене</string>
+    <string name="ui_need_card">Картки чи флешки з твоїми копіями немає в телефоні</string>
     <string name="ui_stor_full">Заповнено на %1$d відсотків, залишилося %2$s</string>
     <string name="ui_clean">Звільнити місце</string>
     <string name="ui_clean_tip">Торкнися копій, які можна видалити. Захищені копії та найновіша завжди лишаються.</string>
