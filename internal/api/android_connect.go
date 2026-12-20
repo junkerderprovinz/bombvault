@@ -24,8 +24,9 @@ type connectRequest struct {
 // connection is a storage the phone reached, or a question to answer before it
 // can be reached.
 type connection struct {
-	Location string            `json:"location,omitempty"`
-	Question *remotes.Question `json:"question,omitempty"`
+	Location string
+	Question *remotes.Question
+	draft    remotes.Draft
 }
 
 // connectRemote signs into a storage and keeps it as a remote once it answered.
@@ -34,7 +35,10 @@ func (s *Service) connectRemote(ctx context.Context, req connectRequest) (connec
 	if err != nil {
 		return connection{}, err
 	}
-	settings := req.Settings
+	settings, err := s.signedIn(p.ID, req.Settings)
+	if err != nil {
+		return connection{}, err
+	}
 	if settings["url"] != "" {
 		settings["url"] = filesAddress(p, settings["url"], settings["user"])
 	}
@@ -71,7 +75,8 @@ func (s *Service) connectRemote(ctx context.Context, req connectRequest) (connec
 	if err != nil {
 		return connection{}, err
 	}
-	return connection{Location: "rclone:" + remote + ":" + dir}, nil
+	s.cancelSignIn(p.ID)
+	return connection{Location: "rclone:" + remote + ":" + dir, draft: d}, nil
 }
 
 // filesAddress completes the address of a cloud, as people have it in their
@@ -102,5 +107,5 @@ func (h *Handler) handleAndroidConnect(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
-	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"location": got.Location, "question": got.Question}))
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"location": got.Location, "account": accountName(r.Context(), got.draft), "question": got.Question}))
 }

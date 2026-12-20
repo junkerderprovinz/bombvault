@@ -326,6 +326,7 @@ type Service struct {
 	restingSignIns restingRemotes
 	// drafts holds what rclone learned about a destination being set up.
 	drafts draftMemory
+	signIn phoneSignIn
 	// receiverMu keeps two partners asking for a login at once from
 	// rewriting the receiver's htpasswd file over each other.
 	receiverMu sync.Mutex
