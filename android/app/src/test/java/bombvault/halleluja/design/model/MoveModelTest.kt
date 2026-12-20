@@ -41,7 +41,7 @@ class MoveModelTest {
         return MoveModel(EngineApi(engine), store, "New phone", phrase, { kept += it }, pollMs = 1)
     }
 
-    private val volume = Volume("phone", File("/storage/emulated/0"), 0)
+    private val volume = Volume("phone", File("/storage/emulated/0"))
 
     @Test
     fun theWordsOfTheOldPhoneOpenItsBackupsAndAreKept() = runBlocking {
@@ -161,5 +161,45 @@ class MoveModelTest {
         assertEquals(MoveProblem.OwnBackups, m.state.value.problem)
         assertEquals(MoveStep.Found, m.state.value.step)
         assertEquals("r1", store.storage?.repo)
+    }
+
+    @Test
+    fun backLeadsOverTheKeyToThePlaceAndTakesItOutAgain() = runBlocking {
+        val engine = engine(root = true)
+        val m = model(engine, emptyStore())
+        m.chooseFolder(volume, listOf("Backups"), "Old")
+        m.look(typed)
+
+        assertTrue(m.back())
+        assertEquals(MoveStep.Key, m.state.value.step)
+        assertTrue(m.back())
+        assertEquals(MoveStep.Where, m.state.value.step)
+        assertEquals(1, engine.sent.count { it.first == "DELETE /api/repos/old" })
+        assertFalse(m.back())
+    }
+
+    @Test
+    fun allFoldersAreTheOnesThatCanBePutBack() = runBlocking {
+        val m = model(engine(root = true), emptyStore())
+        m.chooseFolder(volume, listOf("Backups"), "Old")
+        m.look(typed)
+        m.allSets(false)
+        assertEquals(emptySet<String>(), m.state.value.sets)
+        m.allSets(true)
+        assertEquals(setOf("BombVault Fotos"), m.state.value.sets)
+    }
+
+    @Test
+    fun lookingAgainAfterRootWasAllowedOffersEveryApp() = runBlocking {
+        val engine = engine(root = false)
+        val m = model(engine, emptyStore())
+        m.chooseFolder(volume, listOf("Backups"), "Old")
+        m.look(typed)
+        assertEquals(setOf("a.one"), m.state.value.apps)
+
+        engine.answer("GET /api/android/status", """{"ok":true,"root":true,"storage":"/storage/emulated/0","run":{}}""")
+        m.lookAgain()
+        assertEquals(setOf("a.one", "b.two"), m.state.value.apps)
+        assertEquals(2, engine.bodies("POST /api/android/move/look").size)
     }
 }

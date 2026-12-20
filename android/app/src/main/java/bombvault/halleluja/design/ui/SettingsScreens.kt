@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -20,8 +21,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
+import bombvault.halleluja.design.model.BatteryState
 import bombvault.halleluja.design.model.LockAfter
 import bombvault.halleluja.design.model.Rhythm
+import bombvault.halleluja.design.model.RootStep
 import bombvault.halleluja.design.model.Span
 import bombvault.halleluja.design.model.keyGroups
 import io.github.junkerderprovinz.glimstone.GlimBadge
@@ -42,6 +45,8 @@ import io.github.junkerderprovinz.glimstone.GlimType
 import io.github.junkerderprovinz.glimstone.glimTourTarget
 import io.github.junkerderprovinz.glimstone.glimType
 
+/** How many dots stand for a hidden part of the key, which keeps its length to itself. */
+private const val DOTS = 8
 private const val SHIZUKU = "https://shizuku.rikka.app/download/"
 
 @Composable
@@ -64,15 +69,18 @@ fun SettingsPage(c: AppController, host: HostState, route: String, tour: GlimTou
 @Composable
 private fun SettingsHome(c: AppController, host: HostState, tour: GlimTourState) = SubPage(c, stringResource(R.string.ui_tab_settings)) {
     @Composable
-    fun row(page: String, name: Int, glyph: GlimGlyphData, open: Boolean = false) = ListRow(
+    fun row(page: String, name: Int, glyph: GlimGlyphData, open: Boolean = false, end: @Composable () -> Unit = { if (open) OpenBadge() }) = ListRow(
         stringResource(name), Modifier.glimTourTarget(tour, page, 8.dp), glyph, onClick = { c.go("${AppController.SETTINGS}/$page") },
-    ) { if (open) OpenBadge() }
+    ) { end() }
     if (c.phoneMode) {
+        val root by c.root.state.collectAsState()
+        val battery by c.battery.state.collectAsState()
+        val access = host.access.files || root.on || host.access.shizuku == ShizukuLevel.On
         Card(stringResource(R.string.ui_sec_backup)) {
             row(AppController.TOUR_STORAGE, R.string.ui_set_storage, GlimGlyphs.local, c.storageChoice == null)
             row("zeitplan", R.string.ui_set_schedule, GlimGlyphs.schedules)
             row(AppController.TOUR_KEY, R.string.ui_set_key, GlimGlyphs.key, !c.keyWritten)
-            row(AppController.TOUR_ACCESS, R.string.ui_set_access, GlimGlyphs.tabSecurity, !host.access.anyAccess || !host.access.battery)
+            row(AppController.TOUR_ACCESS, R.string.ui_set_access, GlimGlyphs.tabSecurity, !access || battery == BatteryState.Optimised)
         }
     } else {
         Card(stringResource(R.string.ui_sec_phone)) {
@@ -83,8 +91,9 @@ private fun SettingsHome(c: AppController, host: HostState, tour: GlimTourState)
     Card(stringResource(R.string.ui_sec_app)) {
         row("aussehen", R.string.ui_set_look, GlimGlyphs.sun)
         row("sperre", R.string.ui_set_lock, GlimGlyphs.unlock)
+        if (c.phoneMode) ListRow(stringResource(R.string.ui_tile), glyph = GlimGlyphs.backupNow, onClick = { c.window = Window.Tile })
         row("sicherung", R.string.ui_set_file, GlimGlyphs.exportGlyph)
-        row("info", R.string.ui_set_info, GlimGlyphs.info)
+        row("info", R.string.ui_set_info, GlimGlyphs.info) { NewsDot(c) }
     }
 }
 
@@ -141,17 +150,17 @@ private fun ColumnScope.TimingFields(c: AppController) {
 
 @Composable
 private fun KeyPage(c: AppController) = SubPage(c, stringResource(R.string.ui_set_key)) {
-    LaunchedEffect(Unit) { c.loadKey() }
+    LaunchedEffect(Unit) { c.recovery.refresh() }
+    val key by c.recovery.state.collectAsState()
     var shown by remember { mutableStateOf(false) }
     GlimCard { PictureHead(GlimPictures.safe, stringResource(R.string.ui_key_paper), stringResource(R.string.ui_key_intro)) }
-    if (!c.keyWritten) GlimNotice(stringResource(R.string.ui_key_notwritten), tone = GlimNoticeTone.Warn)
-    if (c.keyFailed) GlimNotice(stringResource(R.string.ui_key_fail), tone = GlimNoticeTone.Fail)
+    if (!c.keyWritten) ClosableNotice(c, "key", stringResource(R.string.ui_key_notwritten))
+    if (key.failed) GlimNotice(stringResource(R.string.ui_key_fail), tone = GlimNoticeTone.Fail)
     Card(stringResource(R.string.ui_key_card)) {
-        val key = c.keyText
-        if (key == null) {
+        if (key.hex.isEmpty()) {
             repeat(2) { GlimSkeletonRow(index = it) }
         } else {
-            KeyBlocks(key, shown)
+            KeyParts(key.words.ifEmpty { keyGroups(key.hex) }, shown)
             Row(Modifier.fillMaxWidth().padding(top = GlimMetrics.space4), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4, Alignment.End)) {
                 if (shown) Btn(stringResource(R.string.ui_key_copy), GlimGlyphs.copy, c::copyKey)
                 Btn(stringResource(if (shown) R.string.ui_key_hide else R.string.ui_key_show), if (shown) GlimGlyphs.eyeOff else GlimGlyphs.eye, { shown = !shown })
@@ -166,15 +175,15 @@ private fun KeyPage(c: AppController) = SubPage(c, stringResource(R.string.ui_se
 }
 
 @Composable
-private fun KeyBlocks(key: String, shown: Boolean) {
+private fun KeyParts(parts: List<String>, shown: Boolean) {
     val c = GlimTheme.colors
-    keyGroups(key).withIndex().chunked(2).forEach { row ->
+    parts.withIndex().chunked(2).forEach { row ->
         Row(Modifier.fillMaxWidth().padding(vertical = GlimMetrics.space2), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-            row.forEach { (i, group) ->
+            row.forEach { (i, part) ->
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
                     GlimText("${i + 1}", step = GlimTextStep.Meta, color = c.stoneTextMuted)
                     Text(
-                        if (shown) group else "\u2022".repeat(group.length),
+                        if (shown) part else "\u2022".repeat(DOTS),
                         style = glimType(GlimMetrics.textBody, 0f, GlimType.medium, c.stoneText).copy(fontFamily = FontFamily.Monospace),
                         maxLines = 1,
                     )
@@ -186,6 +195,8 @@ private fun KeyBlocks(key: String, shown: Boolean) {
 
 @Composable
 private fun AccessPage(c: AppController, a: Access) = SubPage(c, stringResource(R.string.ui_set_access)) {
+    val root by c.root.state.collectAsState()
+    val battery by c.battery.state.collectAsState()
     Card {
         val allow = stringResource(R.string.ui_allow)
         TipRow(stringResource(R.string.ui_acc_files), stringResource(R.string.ui_acc_files_off), GlimGlyphs.files) {
@@ -194,27 +205,25 @@ private fun AccessPage(c: AppController, a: Access) = SubPage(c, stringResource(
         TipRow(
             stringResource(R.string.ui_acc_root),
             stringResource(
-                when (a.root) {
-                    RootLevel.Unasked -> R.string.ui_acc_root_unasked
-                    RootLevel.Asking -> R.string.ui_acc_root_asking
-                    RootLevel.On -> R.string.ui_acc_root_found
-                    RootLevel.Off -> R.string.ui_acc_root_off
-                    RootLevel.Denied -> R.string.ui_acc_root_denied
-                    RootLevel.Absent -> R.string.ui_acc_root_none
+                when (root.step) {
+                    RootStep.NotAsked -> R.string.ui_acc_root_unasked
+                    RootStep.Waiting -> R.string.ui_acc_root_asking
+                    RootStep.Allowed -> if (root.on) R.string.ui_acc_root_found else R.string.ui_acc_root_off
+                    RootStep.Refused -> R.string.ui_acc_root_denied
+                    RootStep.NotFound -> R.string.ui_acc_root_none
                 },
             ),
             GlimGlyphs.key,
         ) {
-            when (a.root) {
-                RootLevel.Unasked -> GlimBadge(stringResource(R.string.ui_root_unasked))
-                RootLevel.Asking -> GlimBadge(stringResource(R.string.ui_root_asking))
-                RootLevel.On -> OkBadge(stringResource(R.string.ui_allowed))
-                RootLevel.Off -> Unit
-                RootLevel.Denied -> FailBadge(stringResource(R.string.ui_root_denied))
-                RootLevel.Absent -> GlimBadge(stringResource(R.string.ui_root_none))
+            when (root.step) {
+                RootStep.NotAsked -> GlimBadge(stringResource(R.string.ui_root_unasked))
+                RootStep.Waiting -> GlimBadge(stringResource(R.string.ui_root_asking))
+                RootStep.Allowed -> if (root.on) OkBadge(stringResource(R.string.ui_allowed))
+                RootStep.Refused -> FailBadge(stringResource(R.string.ui_root_denied))
+                RootStep.NotFound -> GlimBadge(stringResource(R.string.ui_root_none))
             }
-            if (a.root != RootLevel.Absent) {
-                GlimSwitch(stringResource(R.string.ui_use_root), a.root == RootLevel.On, if (a.root == RootLevel.Asking) null else c.host::switchRoot, hideLabel = true)
+            if (root.step != RootStep.NotFound) {
+                GlimSwitch(stringResource(R.string.ui_use_root), root.on, if (root.step == RootStep.Waiting) null else c::useRoot, hideLabel = true)
             }
         }
         TipRow(
@@ -234,15 +243,16 @@ private fun AccessPage(c: AppController, a: Access) = SubPage(c, stringResource(
                 ShizukuLevel.On -> OkBadge(stringResource(R.string.ui_connected))
             }
         }
-        TipRow(stringResource(R.string.ui_acc_battery), stringResource(if (a.battery) R.string.ui_acc_battery_off else R.string.ui_acc_battery_on), GlimGlyphs.power) {
-            if (a.battery) OkBadge(stringResource(R.string.ui_off)) else Btn(stringResource(R.string.ui_turn_off), GlimGlyphs.power, c.host::openBattery)
+        val exempt = battery == BatteryState.Exempt
+        TipRow(stringResource(R.string.ui_acc_battery), stringResource(if (exempt) R.string.ui_acc_battery_off else R.string.ui_acc_battery_on), GlimGlyphs.power) {
+            if (exempt) OkBadge(stringResource(R.string.ui_off)) else Btn(stringResource(R.string.ui_turn_off), GlimGlyphs.power, c::askBattery)
         }
     }
 }
 
 @Composable
 private fun LockPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.string.ui_set_lock)) {
-    if (!host.lockAvailable) GlimNotice(stringResource(R.string.ui_lock_unavailable), tone = GlimNoticeTone.Warn)
+    if (!host.lockAvailable) ClosableNotice(c, "lock", stringResource(R.string.ui_lock_unavailable))
     Card {
         SwitchRow(stringResource(R.string.ui_set_lock), host.lockOn, if (host.lockAvailable || host.lockOn) c.host::setLock else null, stringResource(R.string.ui_lock_sub))
         Reveal(host.lockOn) {

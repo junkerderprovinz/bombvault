@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,14 +19,16 @@ import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.EngineState
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.Server
+import bombvault.halleluja.design.engine.PlaceRoom
 import bombvault.halleluja.design.model.BackupUi
 import bombvault.halleluja.design.model.Hero
-import bombvault.halleluja.design.model.Volume
+import bombvault.halleluja.design.model.OpenPoint
 import bombvault.halleluja.design.model.percent
 import io.github.junkerderprovinz.glimstone.GlimCard
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimFieldRow
 import io.github.junkerderprovinz.glimstone.GlimGlyph
+import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimNotice
@@ -39,6 +41,7 @@ import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimType
+import io.github.junkerderprovinz.glimstone.LocalGlimColors
 import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
 import io.github.junkerderprovinz.glimstone.statusFailBg
@@ -51,6 +54,7 @@ fun OverviewScreen(c: AppController, host: HostState) = TabPage(c, stringResourc
             Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
                 Btn(stringResource(R.string.ui_welcome_phone), GlimGlyphs.phone, c::addPhone, Modifier.fillMaxWidth(), main = true, key = true)
                 Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, Modifier.fillMaxWidth(), key = true)
+                Btn(stringResource(R.string.ui_move), GlimGlyphs.phone, c::startMove, Modifier.fillMaxWidth(), key = true)
             }
         }
         return@TabPage
@@ -136,22 +140,28 @@ fun RunCard(c: AppController, ui: BackupUi) {
     }
 }
 
-private class Need(val text: String, val urgent: Boolean, val open: () -> Unit)
+private class Need(val text: String, val urgent: Boolean, val verb: String, val glyph: GlimGlyphData, val act: () -> Unit)
 
 /** What waits for the person, one row each. The card is there only while something does. */
 @Composable
 private fun NeedsCard(c: AppController, servers: List<Server>) {
-    val needs = buildList {
-        if (c.phoneMode && !c.keyWritten) add(Need(stringResource(R.string.ui_need_key), false) { c.go(AppController.KEY) })
-        servers.forEachIndexed { i, server ->
-            val ui = c.serverUi(server)
-            if (ui is ServerUi.Unreachable) {
-                add(Need(stringResource(R.string.ui_need_server, server.name), true) { c.serverAt = i; c.go(AppController.SERVER) })
-            }
-            if (ui is ServerUi.Ready && ui.view.warning != null) {
-                add(Need(stringResource(R.string.ui_need_job), false) { c.go(if (c.phoneMode) AppController.HISTORY else AppController.SERVER) })
+    val points by c.openPoints.points.collectAsState(c.openPoints.current())
+    val open = stringResource(R.string.ui_open)
+    fun toServer(id: String) {
+        c.serverAt = servers.indexOfFirst { it.id == id }.coerceAtLeast(0)
+        c.go(AppController.SERVER)
+    }
+    val needs = points.map { point ->
+        when (point) {
+            OpenPoint.KeyNotWritten -> Need(stringResource(R.string.ui_need_key), false, open, GlimGlyphs.forward) { c.go(AppController.KEY) }
+            OpenPoint.BatteryOptimised -> Need(stringResource(R.string.ui_need_battery), false, open, GlimGlyphs.forward) { c.go(AppController.ACCESS) }
+            is OpenPoint.StorageFull -> Need(stringResource(R.string.ui_need_storage), false, stringResource(R.string.ui_clean), GlimGlyphs.prune) { c.window = Window.Cleanup }
+            is OpenPoint.ServerJobFailed -> Need(stringResource(R.string.ui_need_job), false, open, GlimGlyphs.forward) {
+                if (c.phoneMode) c.go(AppController.HISTORY) else toServer(point.serverId)
             }
         }
+    } + servers.filter { c.serverUi(it) is ServerUi.Unreachable }.map { server ->
+        Need(stringResource(R.string.ui_need_server, server.name), true, open, GlimGlyphs.forward) { toServer(server.id) }
     }
     if (needs.isEmpty()) return
     Card(stringResource(R.string.ui_card_needs)) {
@@ -159,7 +169,7 @@ private fun NeedsCard(c: AppController, servers: List<Server>) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6), verticalAlignment = Alignment.CenterVertically) {
                 Count(n.urgent)
                 GlimText(n.text, Modifier.weight(1f))
-                Btn(stringResource(R.string.ui_open), GlimGlyphs.forward, n.open)
+                Btn(n.verb, n.glyph, n.act)
             }
         }
     }
@@ -178,33 +188,48 @@ private fun LastCard(c: AppController) {
     val ui by c.restore.state.collectAsState()
     val run = ui.runs.firstOrNull() ?: return
     Card(stringResource(R.string.ui_card_last)) {
-        GlimFieldRow(stringResource(R.string.ui_last_start), whenText(run.at))
+        val by = run.by?.takeIf { !it.running }
+        GlimFieldRow(stringResource(R.string.ui_last_start), whenText(by?.startedAt ?: run.at))
+        if (by != null) GlimFieldRow(stringResource(R.string.ui_last_took), durationText(by.seconds))
         GlimFieldRow(stringResource(R.string.ui_last_saved), contentsOf(run))
+        // A storage that counts no files leaves all three at zero.
+        if (by != null && by.filesNew + by.filesChanged + by.filesRemoved > 0) {
+            GlimText(stringResource(R.string.ui_last_changes), Modifier.padding(top = GlimMetrics.space4), GlimTextStep.Meta, color = GlimTheme.colors.stoneTextMuted)
+            GlimFieldRow(stringResource(R.string.ui_last_new), filesText(by.filesNew))
+            GlimFieldRow(stringResource(R.string.ui_last_changed), filesText(by.filesChanged))
+            GlimFieldRow(stringResource(R.string.ui_last_removed), filesText(by.filesRemoved))
+        }
     }
-}
-
-/** The volume of the phone the backups lie on, or null for a place elsewhere. */
-@Composable
-fun storageVolume(c: AppController): Volume? {
-    val path = c.storageChoice?.path?.takeIf { it.isNotEmpty() } ?: return null
-    return remember(path) { c.host.volumes().map { it.volume }.filter { it.holds(path) }.maxByOrNull { it.dir.path.length } }
 }
 
 @Composable
 private fun StorageCard(c: AppController) = Card(stringResource(R.string.ui_set_storage)) {
     val storage = c.storageChoice
-    val volume = storageVolume(c)
+    val room by c.room.state.collectAsState()
     ListRow(
         storage?.label ?: stringResource(R.string.ui_set_storage_none), glyph = GlimGlyphs.local,
-        sub = volume?.let { stringResource(R.string.ui_stor_free, sizeOf(it.freeBytes)) },
+        sub = roomText(room),
         onClick = { c.go(AppController.STORAGE) },
-    ) { if (storage == null) OpenBadge() else if (volume != null) OkBadge(stringResource(R.string.ui_stor_reachable)) }
-    if (volume != null) FillBar(volume)
+    ) { if (storage == null) OpenBadge() else if (room.percent != null) OkBadge(stringResource(R.string.ui_stor_reachable)) }
+    FillBar(room)
 }
 
-/** How full [volume] is. */
+/** How much room the place of the backups has left, or null while it cannot say. */
 @Composable
-fun FillBar(volume: Volume) = GlimProgressBar(volume.filled, stringResource(R.string.ui_stor_free, sizeOf(volume.freeBytes)), Modifier.padding(bottom = GlimMetrics.space3))
+fun roomText(room: PlaceRoom): String? {
+    val free = sizeOf(room.free ?: return null)
+    return if (room.full) stringResource(R.string.ui_stor_full, room.percent!!, free) else stringResource(R.string.ui_stor_free, free)
+}
+
+/** How full the place of the backups is, in the colour of a warning once it is nearly full. */
+@Composable
+fun FillBar(room: PlaceRoom) {
+    val percent = room.percent ?: return
+    val colors = GlimTheme.colors
+    CompositionLocalProvider(LocalGlimColors provides if (room.full) colors.copy(accent = colors.statusWarnSolid) else colors) {
+        GlimProgressBar(percent / 100f, roomText(room).orEmpty(), Modifier.padding(bottom = GlimMetrics.space3))
+    }
+}
 
 @Composable
 private fun ServerCard(c: AppController, server: Server, index: Int) = Card(server.name) {

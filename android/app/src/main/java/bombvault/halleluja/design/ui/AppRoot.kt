@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.EngineState
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.Hero
+import bombvault.halleluja.design.model.MoveStep
 import bombvault.halleluja.design.model.Theme
 import io.github.junkerderprovinz.glimstone.GlimBottomNav
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
@@ -48,13 +49,23 @@ fun AppRoot(c: AppController) {
             if (c.route == AppController.WELCOME) WelcomeScreen(c) else Shell(c, host)
         }
     }
+    FollowMove(c, host)
+}
+
+/** Brings the move back on screen when the app was closed in the middle of it. */
+@Composable
+private fun FollowMove(c: AppController, host: HostState) {
+    val running = host.access.engine == EngineState.Running
+    LaunchedEffect(running) { if (running && !c.moving) c.move.resume() }
+    val move by c.move.state.collectAsState()
+    LaunchedEffect(move.step) { if (move.step == MoveStep.Run) c.followMove() }
 }
 
 @Composable
 private fun Shell(c: AppController, host: HostState) {
     val tabs = c.tabs(host.servers)
     val top = c.route.substringBefore('/')
-    val route = if (top in tabs || top == AppController.SETTINGS) c.route else AppController.OVERVIEW
+    val route = if (top in tabs || top == AppController.SETTINGS || top == AppController.MOVE) c.route else AppController.OVERVIEW
     KeepFresh(c, host, route)
     BackHandler(route != AppController.OVERVIEW) { c.back() }
     BackHandler(c.marked.active) { c.marked.clear() }
@@ -72,7 +83,7 @@ private fun Shell(c: AppController, host: HostState) {
             }
             GlimToastHost(c.toasts, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), dismissLabel = stringResource(R.string.ui_close))
         }
-        if (c.marked.active) SelectionDock(c, route) else GlimBottomNav(tabs.map { tabOf(it) }, route, c::go)
+        if (c.marked.active) SelectionDock(c, route) else if (!c.moving) GlimBottomNav(tabs.map { tabOf(it) }, route, c::go)
     }
     Windows(c, route)
     GlimTour(
@@ -101,6 +112,7 @@ private fun KeepFresh(c: AppController, host: HostState, route: String) {
             c.loadPlans()
         }
     }
+    LaunchedEffect(phone, c.storageChoice, backup.lastBackup) { if (phone) c.room.refresh() }
     val past = route in listOf(AppController.OVERVIEW, AppController.BACKUP, AppController.RESTORE, AppController.HISTORY)
     LaunchedEffect(phone, past, backup.lastBackup) { if (phone && past) c.restore.refresh() }
     val remote = route in listOf(AppController.OVERVIEW, AppController.HISTORY, AppController.SERVER, AppController.SERVERS, AppController.RECEIVER)
@@ -140,6 +152,7 @@ private fun Page(c: AppController, host: HostState, route: String, tour: GlimTou
         AppController.RESTORE -> RestoreScreen(c, host)
         AppController.HISTORY -> HistoryScreen(c, host)
         AppController.SERVER -> ServerScreen(c, host.servers)
+        AppController.MOVE -> MoveScreen(c)
         else -> SettingsPage(c, host, route, tour)
     }
 }

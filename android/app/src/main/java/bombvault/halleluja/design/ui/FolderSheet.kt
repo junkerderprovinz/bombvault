@@ -48,12 +48,14 @@ import io.github.junkerderprovinz.glimstone.accentInk
 import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
 
+private fun anywhere(use: FolderUse) = use == FolderUse.Storage || use == FolderUse.Move
+
 /** Chooses a folder of the phone. A backup and a restore stay on the phone's own storage, which is all the engine reaches there. */
 @Composable
 fun FolderSheet(c: AppController, use: FolderUse, close: () -> Unit) {
     val host by c.host.state.collectAsState()
-    val volumes = remember { c.host.volumes().filter { use == FolderUse.Storage || !it.removable } }
-    var volume by remember { mutableStateOf(volumes.first()) }
+    val volumes = remember { c.host.volumes().filter { anywhere(use) || !it.removable } }
+    var volume by remember { mutableStateOf(if (use == FolderUse.Move) volumes.last() else volumes.first()) }
     val picker = remember(volume) { FolderPicker(volume.volume) }
     var moves by remember(picker) { mutableIntStateOf(0) }
     val search = rememberTextFieldState()
@@ -68,20 +70,33 @@ fun FolderSheet(c: AppController, use: FolderUse, close: () -> Unit) {
             FolderUse.Storage -> c.chooseStorage(volume, path)
             FolderUse.Backup -> c.addFolder(path)
             FolderUse.Restore -> c.restore.target(path.joinToString("/"))
+            FolderUse.Move -> c.moveFolder(volume, path)
         }
         close()
     }
     BottomSheet(
-        stringResource(if (use == FolderUse.Storage) R.string.ui_pick_storage else if (use == FolderUse.Backup) R.string.ui_folder_add else R.string.ui_pick_restore), close,
+        stringResource(
+            when (use) {
+                FolderUse.Storage -> R.string.ui_pick_storage
+                FolderUse.Backup -> R.string.ui_folder_add
+                FolderUse.Restore -> R.string.ui_pick_restore
+                FolderUse.Move -> R.string.ui_move_where
+            },
+        ),
+        close,
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
-            Btn(stringResource(R.string.ui_pick_use), GlimGlyphs.check, if (use == FolderUse.Storage || path.isNotEmpty()) choose else null, main = true)
+            Btn(stringResource(R.string.ui_pick_use), GlimGlyphs.check, if (anywhere(use) || path.isNotEmpty()) choose else null, main = true)
         },
     ) {
         if (volumes.size > 1) {
             Strip(stringResource(R.string.ui_pick_volume), volumes.map { Choice(it, it.label, if (it.removable) GlimGlyphs.flash else GlimGlyphs.phone) }, volume, { volume = it })
         }
-        if (!host.access.files) GlimNotice(stringResource(R.string.ui_files_none), tone = GlimNoticeTone.Warn)
+        if (!host.access.files) {
+            GlimNotice(stringResource(R.string.ui_files_none), tone = GlimNoticeTone.Warn) {
+                Btn(stringResource(R.string.ui_allow), GlimGlyphs.check, c.host::openFilesAccess)
+            }
+        }
         PathBand(listOf(volume.label) + path) { depth -> move { picker.goTo(depth) } }
         val find = stringResource(R.string.ui_pick_search)
         GlimTextField(search, find, Modifier.fillMaxWidth(), find)

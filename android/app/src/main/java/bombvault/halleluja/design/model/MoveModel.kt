@@ -8,6 +8,7 @@ import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.MoveJob
 import bombvault.halleluja.design.engine.OldApp
 import bombvault.halleluja.design.engine.OldPhone
+import bombvault.halleluja.design.engine.OldSet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +37,9 @@ data class MoveUi(
 ) {
     /** The apps this phone can bring back. Without root that takes a backup of the app itself. */
     val movable: List<OldApp> get() = phone?.apps.orEmpty().filter { root || "apk" in it.parts }
+
+    /** The folders that can be put back where they were. */
+    val movableSets: List<OldSet> get() = phone?.sets.orEmpty().filter { it.path.isNotEmpty() }
 }
 
 /**
@@ -88,6 +92,15 @@ class MoveModel(
             ui.update { it.copy(step = MoveStep.Key, problem = MoveProblem.NotAKey, detail = "", refused = (e as Phrase.Refused).reason) }
             return
         }
+        open(place, read)
+    }
+
+    /** Reads the place once more, as after root was allowed, which brings in more of it. */
+    suspend fun lookAgain() {
+        open(ui.value.place ?: return, key ?: return)
+    }
+
+    private suspend fun open(place: Storage, read: RecoveryKey) {
         ui.update { it.copy(step = MoveStep.Search, problem = null, detail = "", refused = null) }
         try {
             val root = api.status().root
@@ -96,7 +109,7 @@ class MoveModel(
             val found = MoveUi(step = MoveStep.Found, place = place, phone = phone, root = root)
             ui.value = found.copy(
                 apps = found.movable.map { it.packageName }.toSet(),
-                sets = phone.sets.filter { it.path.isNotEmpty() }.map { it.name }.toSet(),
+                sets = found.movableSets.map { it.name }.toSet(),
                 settings = phone.settings != null,
                 wifi = root && phone.wifi,
             )
@@ -105,9 +118,21 @@ class MoveModel(
         }
     }
 
+    /** One step back, or false on the first, where Back leaves the move. */
+    suspend fun back(): Boolean {
+        when (ui.value.step) {
+            MoveStep.Where -> return false
+            MoveStep.Key -> cancel()
+            else -> ui.update { MoveUi(step = MoveStep.Key, place = it.place) }
+        }
+        return true
+    }
+
     fun toggleApp(pkg: String) = ui.update { it.copy(apps = if (pkg in it.apps) it.apps - pkg else it.apps + pkg) }
 
     fun allApps(on: Boolean) = ui.update { it.copy(apps = if (on) it.movable.map { app -> app.packageName }.toSet() else emptySet()) }
+
+    fun allSets(on: Boolean) = ui.update { it.copy(sets = if (on) it.movableSets.map { set -> set.name }.toSet() else emptySet()) }
 
     fun toggleSet(name: String) = ui.update { it.copy(sets = if (name in it.sets) it.sets - name else it.sets + name) }
 

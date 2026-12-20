@@ -65,6 +65,8 @@ import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimListRow
 import io.github.junkerderprovinz.glimstone.GlimMetrics
+import io.github.junkerderprovinz.glimstone.GlimNotice
+import io.github.junkerderprovinz.glimstone.GlimNoticeTone
 import io.github.junkerderprovinz.glimstone.GlimSwitch
 import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
@@ -369,3 +371,9 @@ fun FailBadge(text: String) = GlimBadge(text, tone = GlimBadgeTone.Fail)
 /** Marks what still waits for the person. */
 @Composable
 fun OpenBadge() = GlimBadge(stringResource(R.string.ui_open_badge), tone = GlimBadgeTone.Warn)
+
+/** A warning the person can close. [name] keeps it closed until the hidden notices are asked for again. */
+@Composable
+fun ClosableNotice(c: AppController, name: String, text: String) {
+    if (name !in c.dismissed) GlimNotice(text, tone = GlimNoticeTone.Warn, onDismiss = { c.dismiss(name) }, dismissLabel = stringResource(R.string.ui_close))
+}

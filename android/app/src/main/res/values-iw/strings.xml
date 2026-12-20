@@ -2,7 +2,7 @@
 <resources>
     <string name="saved">נשמר בהורדות: %1$s</string>
     <string name="save_failed">לא ניתן היה לשמור את הקובץ: %1$s</string>
-    <string name="save_untrusted">תעודת השרת השתנתה. יש לפתוח אותו שוב ממסך הפתיחה כדי לבדוק את התעודה החדשה.</string>
+    <string name="save_untrusted">תעודת השרת השתנתה. פתח שוב את השרת כדי לבדוק את התעודה החדשה.</string>
     <string name="no_app">אין אפליקציה בטלפון הזה שפותחת את הקישור הזה.</string>
     <string name="relay_no_download">שמירת קבצים עובדת רק בכתובת של השרת עצמו, לא דרך הממסר.</string>
     <string name="page_crashed">הדף קרס, ולכן האפליקציה סגרה אותו. יש לפתוח את השרת שוב.</string>
