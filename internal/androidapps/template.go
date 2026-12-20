@@ -8,8 +8,6 @@ import (
 	"sort"
 	"strings"
 	"time"
-
-	"github.com/junkerderprovinz/bombvault/internal/schedule"
 )
 
 // Selector says which apps a template covers. User, System, NameContains and
@@ -96,12 +94,21 @@ type Template struct {
 	Parts   []Part   `json:"parts"`
 	// Repo is the id of the storage location, empty for the default one.
 	Repo string `json:"repo,omitempty"`
-	// Cadence is a schedule in the words the other schedules use, empty or
-	// "off" for none.
+	// Cadence is a schedule in the words the other schedules use or "hours N",
+	// empty or "off" for none.
 	Cadence string `json:"cadence,omitempty"`
 	// Conditions hold a due scheduled run back until the phone meets them.
 	Conditions Conditions `json:"conditions"`
 	LastRunAt  int64      `json:"lastRunAt,omitempty"`
+	// ScheduledAt is when Cadence was set.
+	ScheduledAt int64 `json:"scheduledAt,omitempty"`
+	// Folders takes every enabled file set along, Phone the saved networks.
+	Folders bool `json:"folders,omitempty"`
+	Phone   bool `json:"phone,omitempty"`
+	// Task is empty for a backup or TaskCleanup.
+	Task string `json:"task,omitempty"`
+	// OlderThanDays spares younger backups in a clean-up, zero spares none.
+	OlderThanDays int `json:"olderThanDays,omitempty"`
 	// Keep is how many backups of each part stay. Zero means DefaultKeep.
 	Keep int `json:"keep,omitempty"`
 }
@@ -147,7 +154,7 @@ func (t Template) Pick(apps []App, tags map[string][]string, now time.Time, back
 // Copy is an editable template of its own with the rule and parts of t.
 func (t Template) Copy(name string) Template {
 	c := t
-	c.ID, c.Builtin, c.LastRunAt = "", false, 0
+	c.ID, c.Builtin, c.LastRunAt, c.ScheduledAt = "", false, 0, 0
 	c.Name = name
 	c.Parts = slices.Clone(t.Parts)
 	c.Select.Packages = slices.Clone(t.Select.Packages)
@@ -161,6 +168,27 @@ func (t Template) Validate() error {
 	if strings.TrimSpace(t.Name) == "" {
 		return errors.New("a template needs a name")
 	}
+	if t.Task != "" && t.Task != TaskCleanup {
+		return fmt.Errorf("unknown task %q", t.Task)
+	}
+	if t.OlderThanDays < 0 || t.OlderThanDays > 3650 {
+		return errors.New("older than between 0 and 3650 days")
+	}
+	if t.Task != TaskCleanup && !(len(t.Parts) == 0 && (t.Folders || t.Phone)) {
+		if err := t.validateApps(); err != nil {
+			return err
+		}
+	}
+	if t.Keep < 0 || t.Keep > 365 {
+		return errors.New("keep between 1 and 365 backups")
+	}
+	if err := checkCadence(t.Cadence); err != nil {
+		return fmt.Errorf("schedule: %w", err)
+	}
+	return t.Conditions.Validate()
+}
+
+func (t Template) validateApps() error {
 	if t.Select.Empty() {
 		return errors.New("pick which apps the template covers")
 	}
@@ -171,19 +199,8 @@ func (t Template) Validate() error {
 	for i, p := range t.Parts {
 		names[i] = string(p)
 	}
-	if _, err := ParseParts(names); err != nil {
-		return err
-	}
-	if t.Keep < 0 || t.Keep > 365 {
-		return errors.New("keep between 1 and 365 backups")
-	}
-	if _, err := schedule.ParseCadence(t.Cadence); err != nil {
-		return fmt.Errorf("schedule: %w", err)
-	}
-	if err := t.Conditions.Validate(); err != nil {
-		return err
-	}
-	return nil
+	_, err := ParseParts(names)
+	return err
 }
 
 // ReadyTemplates are the three templates every phone starts with. They cannot

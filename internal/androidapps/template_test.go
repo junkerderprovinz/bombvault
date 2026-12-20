@@ -200,6 +200,10 @@ func TestValidate(t *testing.T) {
 		"unknown part": {Name: "x", Select: ok.Select, Parts: []androidapps.Part{"photos"}},
 		"bad days":     {Name: "x", Select: androidapps.Selector{User: true, UpdatedWithinDays: -1}, Parts: ok.Parts},
 		"bad cadence":  {Name: "x", Select: ok.Select, Parts: ok.Parts, Cadence: "whenever"},
+		"no hours":     {Name: "x", Select: ok.Select, Parts: ok.Parts, Cadence: "hours 0"},
+		"broken hours": {Name: "x", Select: ok.Select, Parts: ok.Parts, Cadence: "hours 6 02:00"},
+		"unknown task": {Name: "x", Select: ok.Select, Parts: ok.Parts, Task: "dance"},
+		"bad age":      {Name: "x", Task: androidapps.TaskCleanup, OlderThanDays: -1},
 	}
 	for name, tpl := range bad {
 		if tpl.Validate() == nil {

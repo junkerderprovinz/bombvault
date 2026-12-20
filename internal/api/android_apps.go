@@ -9,6 +9,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -19,9 +20,10 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/androidapps"
+	"github.com/junkerderprovinz/bombvault/internal/hostfs"
+	"github.com/junkerderprovinz/bombvault/internal/paths"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
-	"github.com/junkerderprovinz/bombvault/internal/schedule"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
@@ -265,6 +267,28 @@ func (r *resticAppRepo) Restore(ctx context.Context, snapshot, target string) er
 	return nil
 }
 
+func (r *resticAppRepo) Extract(ctx context.Context, snapshot, dir string) error {
+	r.once.Do(func() { r.snaps, r.err = r.engine.Snapshots(ctx, r.repo, r.mode) })
+	if r.err != nil {
+		return r.err
+	}
+	root := snapshotRestoreRoot(r.snaps, snapshot)
+	if root == "" {
+		return fmt.Errorf("snapshot %s names no folder to restore", snapshot)
+	}
+	file, err := r.engine.HoldsFile(ctx, r.repo, snapshot, root, r.mode)
+	if err != nil {
+		return err
+	}
+	if err := paths.EnsureDirReadable(hostfs.Native(dir)); err != nil {
+		return err
+	}
+	if file {
+		dir = path.Join(dir, path.Base(root))
+	}
+	return r.engine.RestoreSubtreeTo(ctx, r.repo, snapshot, root, hostfs.Native(dir), r.mode)
+}
+
 // openAndroidRepo opens the repository of a template: the storage location it
 // names, or the one the folders back up to.
 func (s *Service) openAndroidRepo(ctx context.Context, repoID string) (androidapps.Repo, error) {
@@ -350,6 +374,8 @@ type androidRun struct {
 	fresh   int
 	// ssaid makes a restore take the device IDs along, which needs root.
 	ssaid bool
+	// target is the folder a restore writes to instead of into the apps.
+	target string
 }
 
 // startAndroidRun begins a run in the background. Only one runs at a time.
@@ -365,7 +391,7 @@ func (s *Service) startAndroidRun(run androidRun) error {
 // claimAndroidRun marks run as the one that goes, for runAndroid to carry out
 // under the returned context.
 func (s *Service) claimAndroidRun(run androidRun) (context.Context, error) {
-	needsRoot := func(p androidapps.Part) bool { return !s.androidWithoutRoot(run.kind, p) }
+	needsRoot := func(p androidapps.Part) bool { return run.target == "" && !s.androidWithoutRoot(run.kind, p) }
 	if !s.androidRoot() && slices.ContainsFunc(run.items, func(it androidItem) bool { return slices.ContainsFunc(it.parts, needsRoot) }) {
 		return nil, androidapps.ErrNoRoot
 	}
@@ -477,6 +503,8 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 		switch {
 		case run.kind != "restore":
 			err = s.backupAndroidApp(ctx, *place, it, run.keep, rec)
+		case run.target != "":
+			err = place.eng.ExtractApp(ctx, it.app, it.snaps, run.target)
 		case it.snaps != nil:
 			err = place.eng.RestoreAppFrom(ctx, it.app, it.snaps)
 		default:
@@ -623,10 +651,56 @@ func (s *Service) androidTemplates() ([]androidapps.Template, error) {
 	return all, nil
 }
 
-// runAndroidTemplate backs up what a template covers on the phone now, so an
-// app installed since the last run is in it. scheduled is whether its time had
-// come, and not a person, that started it.
+// runAndroidTemplate starts what a template does. scheduled is whether its time
+// had come, and not a person, that started it.
 func (s *Service) runAndroidTemplate(t androidapps.Template, scheduled bool) error {
+	plan := ""
+	if scheduled {
+		plan = t.Name
+	}
+	start := s.startAndroidBackupPlan
+	if t.Task == androidapps.TaskCleanup {
+		start = s.startAndroidCleanupPlan
+	}
+	if err := start(t, plan); err != nil || t.Builtin {
+		return err
+	}
+	t.LastRunAt = time.Now().Unix()
+	return s.saveAndroidTemplate(t)
+}
+
+// startAndroidBackupPlan backs up what a template covers on the phone now, so an
+// app installed since the last run is in it.
+func (s *Service) startAndroidBackupPlan(t androidapps.Template, plan string) error {
+	run := androidRun{kind: "backup", template: t.Name, plan: plan, keep: t.KeepOrDefault()}
+	err := s.addPlannedApps(&run, t)
+	if t.Phone && s.androidRoot() {
+		run.items = append(run.items, itemsOf([]androidapps.App{wifiApp}, []androidapps.Part{androidapps.PartWifi}, t.Repo)...)
+	}
+	if t.Folders {
+		sets, lErr := s.store.ListFileSets()
+		if lErr != nil {
+			return lErr
+		}
+		for _, set := range sets {
+			if set.Enabled {
+				run.folders = append(run.folders, set.ID)
+			}
+		}
+	}
+	// Apps that cannot be backed up do not keep the folders from it.
+	if err != nil && len(run.items)+len(run.folders) == 0 {
+		return err
+	}
+	return s.startAndroidRun(run)
+}
+
+// addPlannedApps puts the apps of a template into run, or says why there are
+// none.
+func (s *Service) addPlannedApps(run *androidRun, t androidapps.Template) error {
+	if len(t.Parts) == 0 {
+		return nil
+	}
 	apps, err := androidapps.Load(s.cfg.DataDir)
 	if err != nil {
 		return err
@@ -654,24 +728,11 @@ func (s *Service) runAndroidTemplate(t androidapps.Template, scheduled bool) err
 			return androidapps.ErrNoRoot
 		}
 	}
-	run := androidRun{kind: "backup", template: t.Name, items: itemsOf(matched, parts, t.Repo), keep: t.KeepOrDefault(), fresh: len(fresh)}
-	if scheduled {
-		run.plan = t.Name
-	}
-	if err := s.startAndroidRun(run); err != nil {
-		return err
-	}
-	if !t.Builtin {
-		t.LastRunAt = time.Now().Unix()
-		if err := s.saveAndroidTemplate(t); err != nil {
-			return err
-		}
-	}
+	run.items, run.fresh = itemsOf(matched, parts, t.Repo), len(fresh)
 	return nil
 }
 
-// androidScheduleTick starts the template whose schedule came due. A template
-// that never ran counts from the moment it was made.
+// androidScheduleTick starts the template whose schedule came due.
 func (s *Service) androidScheduleTick(now time.Time) {
 	if s.androidJobNow().Running {
 		return
@@ -681,11 +742,7 @@ func (s *Service) androidScheduleTick(now time.Time) {
 		return
 	}
 	for _, t := range all {
-		cad, err := schedule.ParseCadence(t.Cadence)
-		if err != nil || !cad.Enabled || t.Builtin {
-			continue
-		}
-		if !cad.FireDue(time.Unix(t.LastRunAt, 0), now) {
+		if t.Builtin || !t.Due(now) {
 			continue
 		}
 		if t.Conditions.Any() && t.Conditions.Unmet(s.androidDeviceState(), now) != "" {
@@ -839,6 +896,9 @@ type androidRunRequest struct {
 	// Versions are the backups a restore puts back instead of the newest ones
 	// of Packages.
 	Versions []int64 `json:"versions"`
+	// Target is the folder below the shared storage that takes the files of
+	// Versions instead of the apps.
+	Target string `json:"target"`
 }
 
 func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind string) {
@@ -855,6 +915,14 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 		if req.Wifi {
 			run.items = itemsOf([]androidapps.App{wifiApp}, []androidapps.Part{androidapps.PartWifi}, req.Repo)
 		}
+	}
+	if kind == "restore" && strings.TrimSpace(req.Target) != "" {
+		target, err := h.svc.androidTarget(req)
+		if err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		run.target = target
 	}
 	if kind == "restore" && len(req.Versions) > 0 {
 		items, err := h.svc.itemsOfVersions(req.Versions)
@@ -884,6 +952,18 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"started": true}))
 }
 
+// androidTarget resolves the folder an app restore was pointed at.
+func (s *Service) androidTarget(req androidRunRequest) (string, error) {
+	if len(req.Versions) == 0 {
+		return "", errors.New("choose the backups that go into the folder")
+	}
+	target, err := paths.ResolveForWrite(s.cfg.HostMountRoot, strings.TrimSpace(req.Target))
+	if err != nil {
+		return "", s.folderRefusal(req.Target, err, "the folder has to lie in the shared storage of the phone")
+	}
+	return target, s.guardRestoreFolder(target)
+}
+
 // POST /api/android/cancel
 func (h *Handler) handleAndroidCancel(w http.ResponseWriter, _ *http.Request) {
 	if !h.onlyOnAndroid(w) {
@@ -907,6 +987,8 @@ type templateView struct {
 	androidapps.Template
 	Matches int `json:"matches"`
 	New     int `json:"new"`
+	// NextRunAt is zero for a template without a schedule.
+	NextRunAt int64 `json:"nextRunAt"`
 }
 
 // GET /api/android/templates
@@ -926,10 +1008,15 @@ func (h *Handler) handleAndroidTemplates(w http.ResponseWriter, _ *http.Request)
 	for _, row := range rows {
 		have[row.Package] = true
 	}
+	now := time.Now()
 	views := make([]templateView, 0, len(all))
 	for _, t := range all {
-		matched, fresh := t.Pick(apps, labels, time.Now(), have)
-		views = append(views, templateView{Template: t, Matches: len(matched), New: len(fresh)})
+		matched, fresh := t.Pick(apps, labels, now, have)
+		v := templateView{Template: t, Matches: len(matched), New: len(fresh)}
+		if next := t.Next(now); !next.IsZero() {
+			v.NextRunAt = next.Unix()
+		}
+		views = append(views, v)
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"templates": views}))
 }
@@ -954,6 +1041,20 @@ func (h *Handler) handleSaveAndroidTemplate(w http.ResponseWriter, r *http.Reque
 	if err := t.Validate(); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
+	}
+	before, err := h.svc.androidTemplates()
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	// The client does not know when a plan ran, and without it the plan would run
+	// right away.
+	t.LastRunAt, t.ScheduledAt = 0, time.Now().Unix()
+	if i := slices.IndexFunc(before, func(c androidapps.Template) bool { return t.ID != "" && c.ID == t.ID }); i >= 0 {
+		t.LastRunAt = before[i].LastRunAt
+		if before[i].Cadence == t.Cadence {
+			t.ScheduledAt = before[i].ScheduledAt
+		}
 	}
 	if err := h.svc.saveAndroidTemplate(t); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))

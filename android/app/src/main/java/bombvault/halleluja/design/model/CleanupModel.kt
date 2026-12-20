@@ -4,6 +4,7 @@ import bombvault.halleluja.design.engine.CleanupJob
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.PhoneBackup
+import bombvault.halleluja.design.engine.RemovedApp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,9 +13,6 @@ import kotlinx.coroutines.flow.update
 /** A backup run the clean-up offers. [ids] leaves out what is still the newest backup of an app or a folder. */
 data class CleanupOffer(val at: Long, val ids: List<String>, val frees: Long, val apps: Int, val sets: List<String>)
 
-/** An app in the backup that is gone from the phone. [ids] leaves out its newest backup, which the engine keeps. */
-data class RemovedApp(val packageName: String, val ids: List<String>, val frees: Long)
-
 enum class CleanupProblem { HasToStay, ListIsOld, AppendOnly, Busy, Other }
 
 data class CleanupUi(
@@ -22,7 +20,7 @@ data class CleanupUi(
     val offers: List<CleanupOffer> = emptyList(),
     /** The [CleanupOffer.at] of the chosen runs. */
     val chosen: Set<Long> = emptySet(),
-    /** The apps whose older backups go, in the clean-up for removed apps. */
+    /** The apps whose backups go, in the clean-up for removed apps. */
     val removed: List<RemovedApp> = emptyList(),
     val job: CleanupJob = CleanupJob(),
     val problem: CleanupProblem? = null,
@@ -63,13 +61,6 @@ fun cleanupOffers(backups: List<PhoneBackup>): List<CleanupOffer> {
     }
 }
 
-/** The apps in [backups] that are not [installed], each with what may go of it. */
-fun removedApps(backups: List<PhoneBackup>, installed: Set<String>): List<RemovedApp> =
-    backups.filter { it.packageName.isNotEmpty() && it.packageName !in installed && !it.newest && !it.protected }
-        .groupBy { it.packageName }
-        .map { (name, old) -> RemovedApp(name, old.map { it.id }, old.sumOf { it.added }) }
-        .sortedBy { it.packageName }
-
 /** Frees room in the chosen place by deleting old backups. */
 class CleanupModel(
     private val api: EngineApi,
@@ -89,10 +80,7 @@ class CleanupModel(
     }
 
     /** Lists the apps that are gone from the phone, or follows a clean-up that is under way. */
-    suspend fun openRemoved() = open {
-        val installed = api.apps().map { it.packageName }.toSet()
-        CleanupUi(CleanupUi.Phase.Choose, removed = removedApps(api.phoneBackups(repo), installed))
-    }
+    suspend fun openRemoved() = open { CleanupUi(CleanupUi.Phase.Choose, removed = api.removedApps(repo)) }
 
     private suspend fun open(read: suspend () -> CleanupUi) {
         ui.value = CleanupUi()
@@ -109,10 +97,11 @@ class CleanupModel(
     /** Deletes the chosen backups and returns once that ended. Deleting is final, so the screen asks before it. */
     suspend fun start() {
         val ids = ui.value.ids
+        val removed = ui.value.removed.map { it.packageName }
         if (ids.isEmpty() || ui.value.phase != CleanupUi.Phase.Choose) return
         ui.update { it.copy(phase = CleanupUi.Phase.Running, job = CleanupJob(running = true), problem = null) }
         try {
-            api.startCleanup(repo, ids)
+            if (removed.isEmpty()) api.startCleanup(repo, ids) else api.startCleanupOfApps(repo, removed)
             watch()
         } catch (e: EngineRefused) {
             fail(e)

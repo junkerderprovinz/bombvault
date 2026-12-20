@@ -100,6 +100,11 @@ func (r *fakeRepo) Restore(_ context.Context, snapshot, target string) error {
 	return nil
 }
 
+func (r *fakeRepo) Extract(_ context.Context, snapshot, dir string) error {
+	r.log.add("restic extract " + snapshot + " -> " + filepath.ToSlash(dir))
+	return r.fail
+}
+
 var notes = androidapps.App{
 	Package: "org.example.notes", Label: "Notes", UID: 10231,
 	APKs:                   []string{"/data/app/x/base.apk", "/data/app/x/split_config.apk"},
@@ -410,5 +415,42 @@ func TestDataOfAnAppThatIsGoneIsNotWrittenWithoutTheApp(t *testing.T) {
 	err := e.RestoreAppFrom(context.Background(), androidapps.App{Package: "org.notes"}, map[androidapps.Part]string{androidapps.PartData: "s"})
 	if err == nil || l.index("restic restore") >= 0 {
 		t.Fatalf("got %v after %v", err, l.lines)
+	}
+}
+
+func TestAnAppGoesIntoAFolderWithoutBeingTouched(t *testing.T) {
+	e, l, _, _ := newEngine(t)
+	err := e.ExtractApp(context.Background(), notes, map[androidapps.Part]string{
+		androidapps.PartMedia: "s3", androidapps.PartAPK: "s1", androidapps.PartData: "s2", androidapps.PartPermissions: "s4",
+	}, "/storage/emulated/0/Old")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"restic extract s1 -> /storage/emulated/0/Old/org.example.notes/app",
+		"restic extract s2 -> /storage/emulated/0/Old/org.example.notes/data",
+		"restic extract s3 -> /storage/emulated/0/Old/org.example.notes/media",
+	}
+	if !slices.Equal(l.lines, want) {
+		t.Fatalf("got %v", l.lines)
+	}
+}
+
+func TestAPackageNameThatLeavesTheFolderIsRefused(t *testing.T) {
+	for _, pkg := range []string{"", "..", "../x", "a/b"} {
+		e, l, _, _ := newEngine(t)
+		if err := e.ExtractApp(context.Background(), androidapps.App{Package: pkg}, map[androidapps.Part]string{androidapps.PartAPK: "s"}, "/storage/emulated/0/Old"); err == nil || len(l.lines) > 0 {
+			t.Errorf("%q: %v after %v", pkg, err, l.lines)
+		}
+	}
+}
+
+func TestTheCacheOfAnAppOnSharedStorageStaysOut(t *testing.T) {
+	e, l, _, _ := newEngine(t)
+	if _, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartExternal}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(l.lines[l.index("restic backup")], "exclude=/storage/emulated/0/Android/data/org.example.notes/cache") {
+		t.Fatalf("got %v", l.lines)
 	}
 }

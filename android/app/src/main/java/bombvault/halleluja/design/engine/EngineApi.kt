@@ -122,6 +122,16 @@ data class Template(
     val unmeteredWifi: Boolean,
     val builtin: Boolean,
     val lastRunAt: Long = 0,
+    /** When it runs next if nothing holds it back, or 0 without a schedule. */
+    val nextRunAt: Long = 0,
+    val parts: List<String> = emptyList(),
+    val folders: Boolean = false,
+    /** Whether the saved networks go along. */
+    val phone: Boolean = false,
+    /** Whether it deletes the backups of removed apps instead of making any. */
+    val cleanup: Boolean = false,
+    /** Spares younger backups in a clean-up, and 0 spares none. */
+    val olderThanDays: Int = 0,
 )
 
 /** How full a storage place is, with null for what the place cannot say. */
@@ -148,6 +158,9 @@ data class PhoneBackup(
     val protected: Boolean = false,
     val newest: Boolean = false,
 )
+
+/** An app that is gone from the phone, with the backups [ids] of it that a clean-up deletes. */
+data class RemovedApp(val packageName: String, val ids: List<String>, val frees: Long, val label: String = "", val versionName: String = "")
 
 /** The clean-up the engine runs or ran last. [freed] is null where the place cannot be measured. */
 data class CleanupJob(
@@ -262,9 +275,9 @@ class EngineApi(private val transport: Transport) {
     /** Stops the app run that goes now, after the app it is on. */
     suspend fun cancel(): Boolean = post("/api/android/cancel", JSONObject()).optBoolean("cancelled")
 
-    /** Brings the backups [ids] back in one run. */
-    suspend fun restoreVersions(ids: List<Long>, deviceIds: Boolean = false) {
-        post("/api/android/apps/restore", JSONObject().put("versions", JSONArray(ids)).put("ssaid", deviceIds))
+    /** Brings the backups [ids] back in one run, into their apps or as files into the folder [target] below shared storage. */
+    suspend fun restoreVersions(ids: List<Long>, deviceIds: Boolean = false, target: String? = null) {
+        post("/api/android/apps/restore", JSONObject().put("versions", JSONArray(ids)).put("ssaid", deviceIds).put("target", target ?: ""))
     }
 
     suspend fun wifi(): WifiState = get("/api/android/wifi").let { WifiState(it.optInt("saved"), it.optLong("lastBackup")) }
@@ -296,6 +309,11 @@ class EngineApi(private val transport: Transport) {
 
     suspend fun deleteFileSet(id: String) {
         send("DELETE", "/api/files/sets/$id", null)
+    }
+
+    /** Lets the backups of a file set go to the place [repo], which the engine refuses once there are some elsewhere. */
+    suspend fun placeFileSet(id: String, repo: String) {
+        send("PATCH", "/api/files/sets/$id", JSONObject().put("repo", repo))
     }
 
     suspend fun backupFileSets(ids: List<String>) {
@@ -366,28 +384,29 @@ class EngineApi(private val transport: Transport) {
             unmeteredWifi = c?.optBoolean("unmeteredWifi") ?: false,
             builtin = t.optBoolean("builtin"),
             lastRunAt = t.optLong("lastRunAt"),
+            nextRunAt = t.optLong("nextRunAt"),
+            parts = strings(t.optJSONArray("parts")),
+            folders = t.optBoolean("folders"),
+            phone = t.optBoolean("phone"),
+            cleanup = t.optString("task") == CLEANUP,
+            olderThanDays = t.optInt("olderThanDays"),
         )
     }
 
-    /** Saves a template for the apps the person installed but for the [excluded] ones, new when [id] is empty. */
-    suspend fun saveTemplate(
-        id: String,
-        name: String,
-        cadence: String,
-        parts: List<String>,
-        excluded: Set<String>,
-        charging: Boolean,
-        unmeteredWifi: Boolean,
-        repo: String,
-    ) {
+    /** Saves [t], whose apps are the ones the person installed but for the [excluded] ones, as a new template when it has no id. */
+    suspend fun saveTemplate(t: Template, excluded: Set<String>, repo: String) {
         val body = JSONObject()
-            .put("name", name)
+            .put("name", t.name)
             .put("select", JSONObject().put("user", true).put("system", false).put("exclude", JSONArray(excluded.sorted())))
-            .put("parts", JSONArray(parts))
-            .put("cadence", cadence)
-            .put("conditions", JSONObject().put("charging", charging).put("unmeteredWifi", unmeteredWifi))
+            .put("parts", JSONArray(t.parts))
+            .put("folders", t.folders)
+            .put("phone", t.phone)
+            .put("task", if (t.cleanup) CLEANUP else "")
+            .put("olderThanDays", t.olderThanDays)
+            .put("cadence", t.cadence)
+            .put("conditions", JSONObject().put("charging", t.charging).put("unmeteredWifi", t.unmeteredWifi))
         if (repo.isNotEmpty()) body.put("repo", repo)
-        if (id.isEmpty()) post("/api/android/templates", body) else send("PUT", "/api/android/templates/$id", body)
+        if (t.id.isEmpty()) post("/api/android/templates", body) else send("PUT", "/api/android/templates/${t.id}", body)
     }
 
     suspend fun deleteTemplate(id: String) {
@@ -419,6 +438,16 @@ class EngineApi(private val transport: Transport) {
     /** Deletes the backups [ids] and frees their space. The engine deletes none when one of them has to stay. */
     suspend fun startCleanup(repo: String, ids: List<String>) {
         post("/api/android/cleanup", JSONObject().put("repo", repo).put("snapshots", JSONArray(ids)))
+    }
+
+    /** The apps that are gone from the phone and have backups in the place [repo]. */
+    suspend fun removedApps(repo: String): List<RemovedApp> = list(get("/api/android/removed?repo=$repo").optJSONArray("apps")) { a ->
+        RemovedApp(a.getString("package"), strings(a.optJSONArray("ids")), a.optLong("bytes"), a.optString("label"), a.optString("versionName"))
+    }
+
+    /** Deletes every backup of the removed apps [packages] that is not protected. */
+    suspend fun startCleanupOfApps(repo: String, packages: List<String>) {
+        post("/api/android/cleanup", JSONObject().put("repo", repo).put("packages", JSONArray(packages)))
     }
 
     suspend fun cleanup(): CleanupJob {
@@ -525,4 +554,8 @@ class EngineApi(private val transport: Transport) {
 
     private fun <T> list(a: JSONArray?, read: (JSONObject) -> T): List<T> =
         if (a == null) emptyList() else (0 until a.length()).mapNotNull { a.optJSONObject(it)?.let(read) }
+
+    private companion object {
+        const val CLEANUP = "cleanup"
+    }
 }

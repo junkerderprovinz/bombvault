@@ -1,38 +1,79 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineApi
+import bombvault.halleluja.design.engine.Template
+
+enum class PlanPart { Apps, Folders, Phone }
 
 /** A plan of the person's own beside the main one. [timing] is null for a cadence this app did not write. */
-data class Plan(val id: String, val name: String, val timing: Timing?, val lastRun: Long)
+data class Plan(
+    val id: String,
+    val name: String,
+    val timing: Timing?,
+    val lastRun: Long,
+    /** What it backs up, empty for a clean-up. */
+    val parts: Set<PlanPart> = emptySet(),
+    /** Whether it deletes the backups of removed apps. */
+    val cleanup: Boolean = false,
+    /** Spares younger backups in a clean-up, and 0 spares none. */
+    val olderThanDays: Int = 0,
+    /** When it runs next if its conditions hold, or 0 when that is unknown. */
+    val nextRun: Long = 0,
+)
 
 /** Keeps the plans as the templates the engine runs on time, the main one and the person's own. */
 class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
+    /** Writes the main plan, and the place, the conditions and the left out apps into the others. */
     suspend fun save() {
         val cadence = if (store.scheduleOn) store.timing.cadence else "off"
         val templates = api.templates()
-        val existing = templates.firstOrNull { it.id == store.templateId } ?: templates.firstOrNull { it.name == NAME && !it.builtin }
-        put(existing?.id ?: "", NAME, cadence)
-        api.templates().firstOrNull { it.name == NAME && !it.builtin }?.let { store.templateId = it.id }
-        api.scheduleFiles(cadence)
+        val existing = main(templates)
+        val parts = if (store.wifi) PlanPart.entries.toSet() else setOf(PlanPart.Apps, PlanPart.Folders)
+        put(template(NAME, cadence, parts).copy(id = existing?.id ?: ""))
+        own(templates).forEach { put(it.copy(charging = store.onlyCharging, unmeteredWifi = store.onlyWifi)) }
+        main(api.templates())?.let { store.templateId = it.id }
+        // The main plan takes the folders along, and a schedule of their own would not know its conditions.
+        api.scheduleFiles("off")
     }
 
-    suspend fun plans(): List<Plan> = api.templates().filter { !it.builtin && it.name != NAME && it.cadence.isNotEmpty() }
-        .map { Plan(it.id, it.name, Timing.of(it.cadence), it.lastRunAt) }
+    suspend fun plans(): List<Plan> = own(api.templates()).map {
+        val parts = setOfNotNull(
+            PlanPart.Apps.takeIf { _ -> it.parts.isNotEmpty() },
+            PlanPart.Folders.takeIf { _ -> it.folders },
+            PlanPart.Phone.takeIf { _ -> it.phone },
+        )
+        Plan(it.id, it.name, Timing.of(it.cadence), it.lastRunAt, parts, it.cleanup, it.olderThanDays, it.nextRunAt)
+    }
 
-    suspend fun add(name: String, timing: Timing) = put("", name, timing.cadence)
+    /** When the main plan runs next if its conditions hold, or null while it is off. */
+    suspend fun nextRun(): Long? = main(api.templates())?.nextRunAt?.takeIf { it > 0 }
+
+    suspend fun add(name: String, timing: Timing, parts: Set<PlanPart> = setOf(PlanPart.Apps)) = put(template(name, timing.cadence, parts))
+
+    /** Adds a plan that deletes the backups of removed apps that are older than [olderThanDays], or all of them for 0. */
+    suspend fun addCleanup(name: String, timing: Timing, olderThanDays: Int = 0) =
+        put(template(name, timing.cadence, emptySet()).copy(cleanup = true, olderThanDays = olderThanDays))
 
     suspend fun delete(id: String) = api.deleteTemplate(id)
 
-    private suspend fun put(id: String, name: String, cadence: String) = api.saveTemplate(
-        id = id,
+    private fun main(templates: List<Template>) =
+        templates.firstOrNull { it.id == store.templateId } ?: templates.firstOrNull { it.name == NAME && !it.builtin }
+
+    private fun own(templates: List<Template>) = templates.filter { !it.builtin && it.name != NAME && it.cadence.isNotEmpty() }
+
+    private fun template(name: String, cadence: String, parts: Set<PlanPart>) = Template(
+        id = "",
         name = name,
         cadence = cadence,
-        parts = BackupModel.ROOT_PARTS,
-        excluded = store.excluded,
         charging = store.onlyCharging,
         unmeteredWifi = store.onlyWifi,
-        repo = store.storage?.repo ?: "",
+        builtin = false,
+        parts = if (PlanPart.Apps in parts) BackupModel.ROOT_PARTS else emptyList(),
+        folders = PlanPart.Folders in parts,
+        phone = PlanPart.Phone in parts,
     )
+
+    private suspend fun put(t: Template) = api.saveTemplate(t, store.excluded, store.storage?.repo ?: "")
 
     companion object {
         const val NAME = "BombVault Handy"

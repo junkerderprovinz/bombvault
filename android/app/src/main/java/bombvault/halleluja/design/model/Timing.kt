@@ -22,8 +22,7 @@ data class Timing(
             Rhythm.Daily -> "daily $clock"
             Rhythm.Weekdays -> "weekly ${days.sorted().joinToString(",") { SHORT.getValue(it) }} $clock"
             Rhythm.Every -> when (span) {
-                // The engine counts days itself, while hours are steps of a cron line that starts over at midnight.
-                Span.Hours -> if (count % HOURS == 0) "everyN ${count / HOURS} $clock" else "${minutes % 60} */${count.coerceIn(1, HOURS - 1)} * * *"
+                Span.Hours -> "hours $count"
                 Span.Days -> "everyN $count $clock"
                 Span.Weeks -> "everyN ${count * 7} $clock"
             }
@@ -45,11 +44,10 @@ data class Timing(
     }
 
     companion object {
-        private const val HOURS = 24
         val WORKDAYS = DayOfWeek.entries.filter { it < DayOfWeek.SATURDAY }.toSet()
         private val SHORT = DayOfWeek.entries.associateWith { it.name.take(3).lowercase().replaceFirstChar(Char::uppercase) }
 
-        /** Reads back a cadence [Timing.cadence] wrote, or null for any other. */
+        /** Reads a cadence [Timing.cadence] writes or an hourly step of a cron line, and null for any other. */
         fun of(cadence: String): Timing? {
             val p = cadence.trim().split(Regex("\\s+"))
             val minutes = p.last().split(":").mapNotNull { it.toIntOrNull() }.takeIf { it.size == 2 }?.let { (h, m) -> h * 60 + m }
@@ -58,6 +56,7 @@ data class Timing(
                     val hours = p[1].drop(2).toIntOrNull() ?: return null
                     Timing(Rhythm.Every, hours, Span.Hours, minutes = p[0].toIntOrNull() ?: return null)
                 }
+                p.size == 2 && p[0] == "hours" -> p[1].toIntOrNull()?.let { Timing(Rhythm.Every, it, Span.Hours) }
                 minutes == null -> null
                 p.size == 2 && p[0] == "daily" -> Timing(minutes = minutes)
                 p.size == 3 && p[0] == "everyN" -> {

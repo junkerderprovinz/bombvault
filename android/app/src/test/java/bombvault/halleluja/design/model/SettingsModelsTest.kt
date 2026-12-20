@@ -28,6 +28,7 @@ class SettingsModelsTest {
                 path == "/api/android/templates" && method == "GET" -> Reply(200, """{"ok":true,"templates":$templates}""")
                 path == "/api/repos" && method == "POST" -> Reply(200, JSONObject().put("ok", true).put("repo", JSONObject().put("id", "r9").put("name", json.getString("name")).put("repo", json.getString("repo"))).toString())
                 path == "/api/settings" -> Reply(200, """{"ok":true,"settings":{"filesEnabled":false,"filesSchedule":"off","language":"de"}}""")
+                path == "/api/files" -> Reply(200, """{"ok":true,"fileSets":[{"id":"s1","name":"DCIM","path":"DCIM"}]}""")
                 path == "/api/offsite/rclone-remote" -> Reply(200, """{"ok":true,"location":"rclone:nas:share"}""")
                 else -> Reply(200, """{"ok":true}""")
             }
@@ -49,23 +50,86 @@ class SettingsModelsTest {
     }
 
     @Test
-    fun theFoldersTakeTheScheduleAndTheOtherSettingsStay() = runBlocking {
+    fun theMainPlanTakesTheFoldersAndNetworksSoItsConditionsHoldForThem() = runBlocking {
         val engine = Engine()
-        ScheduleModel(EngineApi(engine), PhoneStore(MemoryValues())).save()
-        val body = engine.sent.single { it.first == "PUT" && it.second == "/api/settings" }.third
-        assertEquals("daily 02:00", body.getString("filesSchedule"))
-        assertTrue(body.getBoolean("filesEnabled"))
-        assertEquals("de", body.getString("language"))
+        val store = PhoneStore(MemoryValues()).also { it.wifi = false }
+        ScheduleModel(EngineApi(engine), store).save()
+        val plan = engine.sent.first { it.first == "POST" && it.second == "/api/android/templates" }.third
+        assertTrue(plan.getBoolean("folders"))
+        assertFalse(plan.getBoolean("phone"))
+        val settings = engine.sent.single { it.first == "PUT" && it.second == "/api/settings" }.third
+        assertEquals("off", settings.getString("filesSchedule"))
+        assertTrue(settings.getBoolean("filesEnabled"))
+        assertEquals("de", settings.getString("language"))
+    }
+
+    @Test
+    fun aNewPlanBacksUpTheChosenParts() = runBlocking {
+        val engine = Engine()
+        ScheduleModel(EngineApi(engine), phoneStore()).add("Photos", Timing(Rhythm.Every, 5, Span.Hours), setOf(PlanPart.Folders, PlanPart.Phone))
+        val body = engine.sent.single().third
+        assertEquals("hours 5", body.getString("cadence"))
+        assertEquals(0, body.getJSONArray("parts").length())
+        assertTrue(body.getBoolean("folders") && body.getBoolean("phone"))
+        assertEquals("r1", body.getString("repo"))
+    }
+
+    @Test
+    fun aCleanUpPlanNamesTheAgeOfWhatGoes() = runBlocking {
+        val engine = Engine()
+        ScheduleModel(EngineApi(engine), phoneStore()).addCleanup("Tidy", Timing(), olderThanDays = 90)
+        val body = engine.sent.single().third
+        assertEquals("cleanup", body.getString("task"))
+        assertEquals(90, body.getInt("olderThanDays"))
+        assertFalse(body.getBoolean("folders"))
+    }
+
+    @Test
+    fun aPlanSaysWhatItDoesAndWhenItRunsNext() = runBlocking {
+        val engine = Engine().apply {
+            templates = """[{"id":"t1","name":"${ScheduleModel.NAME}","cadence":"hours 6","nextRunAt":500},
+                {"id":"t2","name":"Photos","cadence":"hours 5","parts":[],"folders":true,"phone":true,"nextRunAt":900},
+                {"id":"t3","name":"Tidy","cadence":"daily 03:00","task":"cleanup","olderThanDays":30}]"""
+        }
+        val model = ScheduleModel(EngineApi(engine), phoneStore())
+        val (photos, tidy) = model.plans()
+        assertEquals(setOf(PlanPart.Folders, PlanPart.Phone), photos.parts)
+        assertEquals(900, photos.nextRun)
+        assertTrue(tidy.cleanup)
+        assertEquals(30, tidy.olderThanDays)
+        assertEquals(500L, model.nextRun())
+    }
+
+    @Test
+    fun savingTheMainPlanCarriesItsPlaceAndChoicesIntoTheOthers() = runBlocking {
+        val engine = Engine().apply {
+            templates = """[{"id":"t1","name":"${ScheduleModel.NAME}","cadence":"daily 01:00"},{"id":"t2","name":"All","builtin":true,"cadence":""},
+                {"id":"t3","name":"Games","cadence":"30 4 1 * *","parts":["apk"]}]"""
+        }
+        ScheduleModel(EngineApi(engine), phoneStore().also { it.excluded = setOf("a.b") }).save()
+        val body = engine.sent.single { it.second == "/api/android/templates/t3" }.third
+        assertEquals("30 4 1 * *", body.getString("cadence"))
+        assertEquals("r1", body.getString("repo"))
+        assertEquals("a.b", body.getJSONObject("select").getJSONArray("exclude").getString(0))
+    }
+
+    @Test
+    fun anotherPlaceTakesThePlansAndTheFoldersAlong() = runBlocking {
+        val root = folder.newFolder("storage")
+        val engine = Engine()
+        StorageModel(EngineApi(engine), phoneStore()).chooseFolder(Volume("handy", root), emptyList(), label = "Handy")
+        assertEquals("r9", engine.sent.single { it.first == "PATCH" && it.second == "/api/files/sets/s1" }.third.getString("repo"))
+        assertEquals("r9", engine.sent.first { it.first == "POST" && it.second == "/api/android/templates" }.third.getString("repo"))
     }
 
     @Test
     fun ownPlansAreTheTemplatesBesideTheMainOne() = runBlocking {
         val engine = Engine().apply {
             templates = """[{"id":"t1","name":"${ScheduleModel.NAME}","cadence":"daily 01:00"},{"id":"t2","name":"All","builtin":true,"cadence":""},
-                {"id":"t3","name":"Games","cadence":"everyN 2 03:00","lastRunAt":40}]"""
+                {"id":"t3","name":"Games","cadence":"everyN 2 03:00","lastRunAt":40,"parts":["apk"]}]"""
         }
         val model = ScheduleModel(EngineApi(engine), PhoneStore(MemoryValues()))
-        assertEquals(listOf(Plan("t3", "Games", Timing(Rhythm.Every, 2, Span.Days, minutes = 180), 40)), model.plans())
+        assertEquals(listOf(Plan("t3", "Games", Timing(Rhythm.Every, 2, Span.Days, minutes = 180), 40, setOf(PlanPart.Apps))), model.plans())
         model.delete("t3")
         assertEquals("DELETE" to "/api/android/templates/t3", engine.sent.last().let { it.first to it.second })
     }

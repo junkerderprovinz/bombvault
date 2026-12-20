@@ -32,7 +32,7 @@ class BackupNowTest {
         assertEquals("My phone", engine.bodies("PUT /api/android/choices").single().getString("device"))
         val body = sent(engine)
         assertEquals("""["a.one"]""", body.getJSONArray("packages").toString())
-        assertEquals("""["apk","data","devdata","perms"]""", body.getJSONArray("parts").toString())
+        assertEquals("""["apk","data","devdata","extdata","media","perms"]""", body.getJSONArray("parts").toString())
         assertEquals("""["s1","s2"]""", body.getJSONArray("folders").toString())
         assertTrue(body.getBoolean("wifi"))
     }

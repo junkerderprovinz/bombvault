@@ -60,6 +60,7 @@ func (r phoneRepo) Backup(_ context.Context, paths, tags, _ []string) (androidap
 	return androidapps.Result{SnapshotID: "snap", Bytes: 2048}, nil
 }
 func (r phoneRepo) Latest(context.Context, []string) (string, error) { return "", nil }
+func (r phoneRepo) Extract(context.Context, string, string) error    { return nil }
 func (r phoneRepo) Restore(_ context.Context, snapshot, target string) error {
 	r.log.add("restore " + snapshot + " " + target)
 	if target == "/" {
@@ -236,7 +237,7 @@ func TestWithoutRootATemplateOfDataOnlyHasNothingToRun(t *testing.T) {
 func TestWithoutRootAScheduledTemplateStillRuns(t *testing.T) {
 	p := newPhone(t, false)
 	p.scheduled(t, `{}`)
-	p.svc.AndroidScheduleTick(time.Now())
+	p.svc.AndroidScheduleTick(time.Now().AddDate(0, 0, 1))
 	p.finish(t)
 	if !p.backedUp() {
 		t.Fatalf("nothing ran: %v", p.log.snapshot())

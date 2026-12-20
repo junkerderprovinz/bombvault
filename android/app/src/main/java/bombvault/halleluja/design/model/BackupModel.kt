@@ -128,7 +128,7 @@ class BackupModel(
 
     companion object {
         /** An app's permissions belong to the app and so go along with it. */
-        val ROOT_PARTS = listOf("apk", "data", "devdata", "perms")
+        val ROOT_PARTS = listOf("apk", "data", "devdata", "extdata", "media", "perms")
 
         fun partsWith(root: Boolean) = if (root) ROOT_PARTS else listOf("apk")
     }

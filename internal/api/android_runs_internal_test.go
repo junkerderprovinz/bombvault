@@ -68,6 +68,20 @@ func (e landingEngine) RestoreInclude(ctx context.Context, repo, snapshot, inclu
 	return e.ResticEngine.RestoreInclude(ctx, repo, snapshot, include, target, mode)
 }
 
+// Snapshots names the paths the way the snapshot tree does, which on Windows has
+// the drive as its first folder.
+func (e landingEngine) Snapshots(ctx context.Context, repo string, mode restic.Mode) ([]restic.Snapshot, error) {
+	snaps, err := e.ResticEngine.Snapshots(ctx, repo, mode)
+	for _, sn := range snaps {
+		for i, p := range sn.Paths {
+			if drive := filepath.VolumeName(p); drive != "" {
+				sn.Paths[i] = "/" + strings.TrimSuffix(drive, ":") + filepath.ToSlash(strings.TrimPrefix(p, drive))
+			}
+		}
+	}
+	return snaps, err
+}
+
 // landed reads a file of a source folder that a restore put back.
 func (f *resticFixture) landed(source string) string {
 	f.t.Helper()

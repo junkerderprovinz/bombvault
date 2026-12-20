@@ -3,7 +3,9 @@ package bombvault.halleluja.design.model
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.PhoneBackup
 import kotlinx.coroutines.runBlocking
+import bombvault.halleluja.design.engine.RemovedApp
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -111,31 +113,20 @@ class CleanupModelTest {
     }
 
     @Test
-    fun removedAppsAreThoseThePhoneDoesNotHaveWithMoreThanTheirNewestBackup() {
-        val backups = listOf(
-            app("gone-new", 9 * day, "b.gone", newest = true),
-            app("gone-old", 8 * day, "b.gone"),
-            app("gone-kept", 7 * day, "b.gone", protected = true),
-            app("here", 8 * day, "a.one"),
-            app("single", 8 * day, "c.single", newest = true),
-            PhoneBackup("photos", 8 * day, set = "BombVault Fotos"),
-        )
-        assertEquals(listOf(RemovedApp("b.gone", listOf("gone-old"), 10)), removedApps(backups, setOf("a.one")))
-    }
-
-    @Test
-    fun theOlderBackupsOfRemovedAppsAreDeletedTogether() = runBlocking {
+    fun theBackupsOfRemovedAppsAreDeletedTogether() = runBlocking {
         val engine = FakeEngine(
-            "GET /api/android/backups" to list,
+            "GET /api/android/removed" to """{"ok":true,"apps":[
+                {"package":"a.one","label":"One","versionName":"1.2","ids":["s1","s2"],"bytes":80},{"package":"b.two","label":"b.two","versionName":"","ids":["s3"],"bytes":5}]}""",
             "GET /api/android/cleanup" to idle,
-            "GET /api/android/apps" to """{"ok":true,"apps":[{"package":"b.two","label":"Two"}]}""",
         )
         val m = model(engine)
         m.openRemoved()
-        assertEquals(listOf("a.one"), m.state.value.removed.map { it.packageName })
-        assertEquals(80, m.state.value.frees)
+        assertEquals(RemovedApp("a.one", listOf("s1", "s2"), 80, "One", "1.2"), m.state.value.removed.first())
+        assertEquals(85, m.state.value.frees)
         m.start()
-        assertEquals(8, engine.bodies("POST /api/android/cleanup").single().getJSONArray("snapshots").length())
+        val asked = engine.bodies("POST /api/android/cleanup").single()
+        assertEquals("""["a.one","b.two"]""", asked.getJSONArray("packages").toString())
+        assertFalse(asked.has("snapshots"))
         assertEquals(CleanupUi.Phase.Done, m.state.value.phase)
     }
 }
