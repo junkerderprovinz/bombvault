@@ -288,7 +288,7 @@ func TestAPlaceWithoutABackupYetIsRenewed(t *testing.T) {
 func TestALocalPlaceHasNoLoginToRenew(t *testing.T) {
 	svc, st, _ := newConnectionSvc(t, nil)
 	useFakeRclone(t, svc)
-	place, err := st.UpsertOffsiteTarget(store.OffsiteTarget{Role: store.RoleRepo, Name: "card", Repo: t.TempDir(), Enabled: true})
+	place, err := st.UpsertOffsiteTarget(store.OffsiteTarget{Role: store.RoleRepo, Name: "card", Repo: "backups/files", Enabled: true})
 	if err != nil {
 		t.Fatal(err)
 	}
