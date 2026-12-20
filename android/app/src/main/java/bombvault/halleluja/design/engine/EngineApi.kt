@@ -140,8 +140,11 @@ data class Choice(val value: String, val label: String)
 /** What a storage asks before it can be used, such as which of several drives. The answer goes back as the setting [name]. */
 data class Question(val name: String, val choices: List<Choice>)
 
-/** The address restic reaches a storage at, or the [question] to answer first. */
-data class Connection(val location: String, val question: Question? = null)
+/** The address restic reaches a storage at, or the [question] to answer first. [account] is empty where the storage does not name it. */
+data class Connection(val location: String, val question: Question? = null, val account: String = "")
+
+/** Where a sign-in in the browser stands. One the engine lost in a restart has failed. */
+enum class SignInPhase { Waiting, Done, Failed }
 
 /** How full a storage place is, with null for what the place cannot say. */
 data class PlaceRoom(val used: Long? = null, val free: Long? = null) {
@@ -386,7 +389,25 @@ class EngineApi(private val transport: Transport) {
         val question = o.optJSONObject("question")?.let { q ->
             Question(q.getString("name"), list(q.optJSONArray("choices")) { Choice(it.getString("value"), it.optString("help")) })
         }
-        return Connection(o.optString("location"), question)
+        return Connection(o.optString("location"), question, o.optString("account"))
+    }
+
+    /**
+     * Starts the sign-in of a storage and returns the address of its page, which
+     * has to open in a browser of this phone. [done] and [failed] are the lines
+     * that page can end with.
+     */
+    suspend fun startSignIn(provider: String, settings: Map<String, String>, done: String, failed: String): String =
+        post("/api/android/signin", JSONObject().put("provider", provider).put("settings", JSONObject(settings)).put("done", done).put("failed", failed)).getString("url")
+
+    suspend fun signInPhase(): SignInPhase = when (get("/api/android/signin").optString("phase")) {
+        "waiting" -> SignInPhase.Waiting
+        "done" -> SignInPhase.Done
+        else -> SignInPhase.Failed
+    }
+
+    suspend fun cancelSignIn() {
+        send("DELETE", "/api/android/signin", null)
     }
 
     suspend fun templates(): List<Template> = list(get("/api/android/templates").optJSONArray("templates")) { t ->

@@ -1,9 +1,13 @@
 package api
 
 import (
+	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
+	"net/http"
 	"os"
 	"strings"
 	"testing"
@@ -34,7 +38,8 @@ func useFakeRclone(t *testing.T, s *Service) {
 // handed. A remote whose host is "down" refuses the listing. Like rclone it
 // writes back what a listing refreshes: a token that starts with "rotate-" is
 // replaced by a new one, and a Mega sign-in without a session opens one.
-// `config update` plays the setup of OneDrive, Jottacloud, Zoho and Internxt.
+// `config update` plays the setup of OneDrive, Jottacloud, Zoho and Internxt,
+// and `authorize` a sign-in that whoever opens its address has passed.
 func runFakeRclone(args []string) int {
 	draft := "RCLONE_CONFIG_" + remotes.DraftName + "_"
 	switch {
@@ -78,6 +83,8 @@ func runFakeRclone(args []string) int {
 		_, _ = os.Stdout.Write(out)
 	case len(args) >= 3 && args[0] == "config" && args[1] == "update":
 		return fakeRcloneSetup(args[2], args[3:])
+	case len(args) >= 3 && args[0] == "authorize":
+		return fakeRcloneSignIn(args[1])
 	default:
 		fmt.Fprintln(os.Stderr, "the fake rclone does not know:", args)
 		return 2
@@ -118,6 +125,27 @@ func fakeRcloneSets(remote string, values map[string]string) {
 		text = setSectionOption(text, k, v)
 	}
 	_ = os.WriteFile(path, []byte(replaceRcloneSection(string(raw), remote, text)), 0o600) //nolint:gosec // G703: as above
+}
+
+func fakeRcloneSignIn(backend string) int {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		return 1
+	}
+	fmt.Fprintf(os.Stderr, "NOTICE: Please go to the following link: http://%s/auth?state=x\n", l.Addr())
+	refused := make(chan string, 1)
+	srv := &http.Server{Handler: http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { refused <- r.FormValue("error") })} //nolint:gosec // G112: one request of the test itself
+	go func() { _ = srv.Serve(l) }()
+	why := <-refused
+	_ = srv.Shutdown(context.Background())
+	if why != "" {
+		fmt.Fprintf(os.Stderr, "Error: Auth Error\nDescription: No code returned by remote server: %s\n", why)
+		return 1
+	}
+	blob := fmt.Sprintf(`{"token":"{\"access_token\":\"signed-in-at-%s\"}"}`, backend)
+	fmt.Printf("Paste the following into your remote machine --->\n%s\n<---End paste\n", base64.RawStdEncoding.EncodeToString([]byte(blob)))
+	return 0
 }
 
 // fakeRcloneSetup plays rclone's setup of a remote: it asks for the OneDrive
