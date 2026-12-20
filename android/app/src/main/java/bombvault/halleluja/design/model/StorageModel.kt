@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineApi
+import bombvault.halleluja.design.engine.EngineRefused
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
@@ -55,12 +56,12 @@ class FolderPicker(val volume: Volume) {
     }
 }
 
-/** Chooses where the backups are kept and tells the engine. */
-class StorageModel(private val api: EngineApi, private val store: PhoneStore) {
+/** Chooses where the backups are kept and tells the engine. Without [backsUp] the place is only looked at. */
+class StorageModel(private val api: EngineApi, private val store: PhoneStore, private val backsUp: Boolean = true) {
     suspend fun chooseFolder(volume: Volume, path: List<String>, label: String): Storage {
         val dir = path.fold(volume.dir) { d, name -> File(d, name) }
         val repo = api.createRepo(label, dir.path)
-        return Storage("local", label, repo.id, dir.path).also { store.storage = it }
+        return Storage("local", label, repo.id, dir.path).also { use(it) }
     }
 
     /** Stores a share, server or bucket the engine reaches through rclone and returns the location restic reaches it at. */
@@ -72,7 +73,20 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore) {
         val at = folder.trim('/')
         val address = if (at.isEmpty()) location else if (location.endsWith(":")) location + at else "$location/$at"
         val repo = api.createRepo("$name/$at", address)
-        return Storage(kind, "$name/$at".trimEnd('/'), repo.id).also { store.storage = it }
+        return Storage(kind, "$name/$at".trimEnd('/'), repo.id).also { use(it) }
+    }
+
+    private suspend fun use(place: Storage) {
+        store.storage = place
+        if (!backsUp) return
+        ScheduleModel(api, store).save()
+        for (set in api.fileSets()) {
+            try {
+                api.placeFileSet(set.id, place.repo)
+            } catch (_: EngineRefused) {
+                // A folder with backups stays where they are.
+            }
+        }
     }
 }
 

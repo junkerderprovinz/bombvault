@@ -15,12 +15,13 @@ class TimingTest {
         assertEquals("weekly Mon,Fri 23:05", Timing(Rhythm.Weekdays, days = setOf(DayOfWeek.FRIDAY, DayOfWeek.MONDAY), minutes = 1385).cadence)
         assertEquals("everyN 3 02:00", Timing(Rhythm.Every, 3, Span.Days).cadence)
         assertEquals("everyN 14 02:00", Timing(Rhythm.Every, 2, Span.Weeks).cadence)
-        assertEquals("15 */6 * * *", Timing(Rhythm.Every, 6, Span.Hours, minutes = 135).cadence)
+        assertEquals("hours 6", Timing(Rhythm.Every, 6, Span.Hours, minutes = 135).cadence)
+        assertEquals("hours 48", Timing(Rhythm.Every, 48, Span.Hours).cadence)
     }
 
     @Test
-    fun hoursThatFillWholeDaysCountAsDays() {
-        assertEquals("everyN 2 02:00", Timing(Rhythm.Every, 48, Span.Hours).cadence)
+    fun stepsOfACronLineReadAsHours() {
+        assertEquals(Timing(Rhythm.Every, 6, Span.Hours, minutes = 15), Timing.of("15 */6 * * *"))
     }
 
     @Test
@@ -30,7 +31,7 @@ class TimingTest {
             Timing(Rhythm.Weekdays, days = setOf(DayOfWeek.SUNDAY), minutes = 5),
             Timing(Rhythm.Every, 3, Span.Days),
             Timing(Rhythm.Every, 2, Span.Weeks),
-            Timing(Rhythm.Every, 6, Span.Hours, minutes = 15),
+            Timing(Rhythm.Every, 7, Span.Hours),
         ).forEach { assertEquals(it.cadence, Timing.of(it.cadence)?.cadence) }
         assertNull(Timing.of("off"))
         assertNull(Timing.of("0 2 1 * *"))

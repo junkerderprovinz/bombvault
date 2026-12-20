@@ -59,7 +59,7 @@ class MoveModel(
     val state: StateFlow<MoveUi> = ui
 
     // The place becomes this phone's own when the person confirms, so until then it is kept out of the store.
-    private val places = StorageModel(api, PhoneStore(MemoryValues()))
+    private val places = StorageModel(api, PhoneStore(MemoryValues()), backsUp = false)
     private var key: RecoveryKey? = null
 
     /** The place that was added for this move and goes again when it is left. */

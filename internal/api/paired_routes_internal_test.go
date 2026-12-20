@@ -245,6 +245,7 @@ var pairedRefused = []string{
 	"GET /api/android/icons/{name}",
 	"GET /api/android/runs",
 	"GET /api/android/versions",
+	"GET /api/android/removed",
 	"GET /api/android/status",
 	"GET /api/android/templates",
 	"POST /api/android/apps/backup",

@@ -41,7 +41,7 @@ func (p phone) backedUp() bool {
 func TestADueRunWaitsWhileAConditionIsNotMet(t *testing.T) {
 	p := newPhone(t, true)
 	p.scheduled(t, `{"charging":true}`)
-	now := time.Now()
+	now := time.Now().AddDate(0, 0, 1)
 	p.writeDeviceState(t, deviceState(false, now))
 	p.svc.AndroidScheduleTick(now)
 	time.Sleep(100 * time.Millisecond)
@@ -53,7 +53,7 @@ func TestADueRunWaitsWhileAConditionIsNotMet(t *testing.T) {
 func TestADueRunStartsOnceTheConditionsHold(t *testing.T) {
 	p := newPhone(t, true)
 	p.scheduled(t, `{"charging":true,"unmeteredWifi":true,"minBattery":50}`)
-	now := time.Now()
+	now := time.Now().AddDate(0, 0, 1)
 	p.writeDeviceState(t, deviceState(false, now))
 	p.svc.AndroidScheduleTick(now)
 	p.writeDeviceState(t, deviceState(true, now))
@@ -67,7 +67,7 @@ func TestADueRunStartsOnceTheConditionsHold(t *testing.T) {
 func TestADueRunWithConditionsDoesNotStartWithoutOrWithAStaleDeviceState(t *testing.T) {
 	p := newPhone(t, true)
 	p.scheduled(t, `{"idle":true}`)
-	now := time.Now()
+	now := time.Now().AddDate(0, 0, 1)
 	p.svc.AndroidScheduleTick(now)
 	p.writeDeviceState(t, deviceState(true, now.Add(-time.Hour)))
 	p.svc.AndroidScheduleTick(now)
@@ -80,7 +80,7 @@ func TestADueRunWithConditionsDoesNotStartWithoutOrWithAStaleDeviceState(t *test
 func TestADueRunWithoutConditionsIgnoresTheDeviceState(t *testing.T) {
 	p := newPhone(t, true)
 	p.scheduled(t, `{}`)
-	p.svc.AndroidScheduleTick(time.Now())
+	p.svc.AndroidScheduleTick(time.Now().AddDate(0, 0, 1))
 	p.finish(t)
 	if !p.backedUp() {
 		t.Fatalf("nothing ran: %v", p.log.snapshot())

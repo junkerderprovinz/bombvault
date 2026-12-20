@@ -194,10 +194,11 @@ func chosenForCleanup(list []phoneBackup, ids []string) ([]phoneBackup, error) {
 	return out, nil
 }
 
-// startAndroidCleanup deletes the chosen backups and gives their space back.
-// It checks them against a fresh listing under the lock it deletes with, and
-// deletes none when one of them has to stay. It returns how many will go.
-func (s *Service) startAndroidCleanup(ctx context.Context, repoID string, ids []string) (int, error) {
+// startAndroidCleanup deletes the backups choose picks and gives their space
+// back. choose gets a fresh listing, made under the lock the clean-up deletes
+// with. plan names the plan whose time had come, empty for a person. It returns
+// how many will go.
+func (s *Service) startAndroidCleanup(ctx context.Context, repoID, plan string, choose func([]phoneBackup) ([]phoneBackup, error)) (int, error) {
 	repo, mode, err := s.androidRepoAndMode(repoID)
 	if err != nil {
 		return 0, err
@@ -211,7 +212,7 @@ func (s *Service) startAndroidCleanup(ctx context.Context, repoID string, ids []
 	}
 	chosen, err := func() ([]phoneBackup, error) {
 		if localRepoMissing(repo) {
-			return chosenForCleanup(nil, ids)
+			return choose(nil)
 		}
 		snaps, err := s.engine.Snapshots(ctx, repo, mode)
 		if err != nil {
@@ -221,9 +222,9 @@ func (s *Service) startAndroidCleanup(ctx context.Context, repoID string, ids []
 		if err != nil {
 			return nil, err
 		}
-		return chosenForCleanup(list, ids)
+		return choose(list)
 	}()
-	if err != nil {
+	if err != nil || len(chosen) == 0 {
 		unlock()
 		return 0, err
 	}
@@ -232,12 +233,39 @@ func (s *Service) startAndroidCleanup(ctx context.Context, repoID string, ids []
 	go func() {
 		defer s.deletePrunes.Done()
 		defer unlock()
+		rec := s.noteAndroidCleanup(plan, chosen)
 		err := s.runAndroidCleanup(repoID, repo, mode, chosen)
+		if freed := s.androidCleanupNow().Freed; freed != nil {
+			rec.Bytes = *freed
+		}
+		if err != nil {
+			rec.Failed, rec.Error = 1, scrubError(err)
+		}
+		s.finishAndroidRun(rec)
 		s.setAndroidCleanup(func(c *androidCleanup) {
 			c.Running, c.EndedAt, c.Error = false, time.Now().Unix(), scrubError(err)
 		})
 	}()
 	return len(chosen), nil
+}
+
+// noteAndroidCleanup opens the history row of a clean-up, with the number of
+// apps and folders it deletes backups of.
+func (s *Service) noteAndroidCleanup(plan string, chosen []phoneBackup) store.AndroidRun {
+	rec, err := s.store.StartAndroidRun(store.AndroidRun{Kind: "cleanup", Plan: plan})
+	if err != nil {
+		log.Printf("android: noting the clean-up: %v", err)
+	}
+	apps, sets := map[string]bool{}, map[string]bool{}
+	for _, b := range chosen {
+		if b.Package != "" {
+			apps[b.Package] = true
+		} else {
+			sets[b.Set] = true
+		}
+	}
+	rec.Apps, rec.Folders = len(apps), len(sets)
+	return rec
 }
 
 func (s *Service) runAndroidCleanup(repoID, repo string, mode restic.Mode, chosen []phoneBackup) (err error) {
@@ -365,11 +393,17 @@ func (h *Handler) handleStartAndroidCleanup(w http.ResponseWriter, r *http.Reque
 	var body struct {
 		Repo      string   `json:"repo"`
 		Snapshots []string `json:"snapshots"`
+		// Packages are removed apps whose backups all go, in place of Snapshots.
+		Packages []string `json:"packages"`
 	}
 	if !decodeBody(w, r, &body) {
 		return
 	}
-	n, err := h.svc.startAndroidCleanup(r.Context(), body.Repo, body.Snapshots)
+	choose := func(list []phoneBackup) ([]phoneBackup, error) { return chosenForCleanup(list, body.Snapshots) }
+	if len(body.Packages) > 0 {
+		choose = func(list []phoneBackup) ([]phoneBackup, error) { return h.svc.chosenRemovedApps(list, body.Packages) }
+	}
+	n, err := h.svc.startAndroidCleanup(r.Context(), body.Repo, "", choose)
 	if refused, ok := errors.AsType[*cleanupRefusal](err); ok {
 		writeJSON(w, http.StatusOK, codedFailEnvelope(err, refused.code))
 		return

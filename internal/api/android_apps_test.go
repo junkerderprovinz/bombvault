@@ -237,7 +237,7 @@ func TestWithoutRootATemplateOfDataOnlyHasNothingToRun(t *testing.T) {
 func TestWithoutRootAScheduledTemplateStillRuns(t *testing.T) {
 	p := newPhone(t, false)
 	p.scheduled(t, `{}`)
-	p.svc.AndroidScheduleTick(time.Now())
+	p.svc.AndroidScheduleTick(time.Now().AddDate(0, 0, 1))
 	p.finish(t)
 	if !p.backedUp() {
 		t.Fatalf("nothing ran: %v", p.log.snapshot())
