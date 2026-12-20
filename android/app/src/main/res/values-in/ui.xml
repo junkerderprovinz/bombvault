@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Folder</string>
     <string name="ui_plan_main">Rencana utama</string>
     <string name="ui_plan_new">Rencana baru</string>
-    <string name="ui_plan_new_tip">Setiap rencana mencadangkan aplikasimu dengan jadwalnya sendiri.</string>
+    <string name="ui_plan_new_tip">Setiap rencana mencadangkan pilihanmu dengan jadwalnya sendiri.</string>
     <string name="ui_plan_name">Nama</string>
     <string name="ui_plan_at">Pukul</string>
     <string name="ui_create">Buat</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">Tidak ada yang bisa dihapus di tempat penyimpanan ini.</string>
     <string name="ui_busy">Masih ada hal lain yang berjalan. Coba lagi sebentar lagi.</string>
     <string name="ui_quick_gone">Hapus cadangan aplikasi yang sudah dicopot</string>
-    <string name="ui_quick_gone_tip">Aplikasi ini sudah tidak ada di ponsel. Cadangan lamanya dihapus dan yang terbaru tetap ada.</string>
+    <string name="ui_quick_gone_tip">Aplikasi ini sudah tidak ada di ponsel. Cadangannya dihapus dan hanya yang dilindungi tetap ada.</string>
     <string name="ui_tile">Ubin “Cadangkan sekarang”</string>
     <string name="ui_tile_tip">Geser ke bawah dari bagian atas ponsel lalu ketuk ubinnya. BombVault langsung mencadangkan tanpa kamu membuka aplikasi. Kamu bisa mencobanya di sini.</string>
     <string name="ui_tile_hand">Buka setelan cepat, ketuk pensil, lalu seret ubin ke atas.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Pulihkan aplikasi yang belum ada</string>
     <string name="ui_quick_newer">Pulihkan versi yang lebih baru</string>
     <string name="ui_pair_waiting">Ponsel ini menunggu persetujuan. Di salah satu server BombVault Anda, buka Pengaturan &gt; Pemasangan dan setujui di sana.</string>
+    <string name="ui_plan_task">Tugas</string>
+    <string name="ui_plan_clean">Bersihkan</string>
+    <string name="ui_plan_parts">Apa yang dimasukkan?</string>
+    <string name="ui_plan_which">Cadangan yang mana</string>
+    <string name="ui_plan_all">Semua aplikasi yang dicopot</string>
+    <string name="ui_plan_old">Lebih lama dari %1$d hari</string>
+    <string name="ui_plan_clean_tip">Setiap rencana membersihkan dengan jadwalnya sendiri.</string>
+    <string name="ui_plan_which_tip">Ini menghapus cadangan aplikasi yang sudah tidak ada di ponsel.</string>
     <plurals name="ui_apps">
         <item quantity="other">%d aplikasi</item>
     </plurals>

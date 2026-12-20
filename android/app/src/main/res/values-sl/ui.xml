@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Mape</string>
     <string name="ui_plan_main">Glavni načrt</string>
     <string name="ui_plan_new">Nov načrt</string>
-    <string name="ui_plan_new_tip">Načrt varnostno kopira tvoje aplikacije po svojem urniku.</string>
+    <string name="ui_plan_new_tip">Načrt varnostno kopira, kar izbereš, po svojem urniku.</string>
     <string name="ui_plan_name">Ime</string>
     <string name="ui_plan_at">Čas</string>
     <string name="ui_create">Ustvari</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">Na tem mestu shranjevanja ni mogoče ničesar izbrisati.</string>
     <string name="ui_busy">Nekaj drugega še teče. Poskusi znova čez trenutek.</string>
     <string name="ui_quick_gone">Izbriši kopije odstranjenih aplikacij</string>
-    <string name="ui_quick_gone_tip">Teh aplikacij ni več v telefonu. Njihove starejše kopije se izbrišejo, najnovejša pa ostane.</string>
+    <string name="ui_quick_gone_tip">Teh aplikacij ni več v telefonu. Njihove kopije se izbrišejo, ostanejo samo zaščitene.</string>
     <string name="ui_tile">Ploščica „Varnostno kopiraj zdaj“</string>
     <string name="ui_tile_tip">Povleci navzdol z vrha telefona in tapni ploščico. BombVault takoj naredi kopijo, ne da bi odprl aplikacijo. Tukaj jo lahko preizkusiš.</string>
     <string name="ui_tile_hand">Odpri hitre nastavitve, tapni svinčnik in povleci ploščico navzgor.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Obnovi manjkajoče aplikacije</string>
     <string name="ui_quick_newer">Obnovi novejše različice</string>
     <string name="ui_pair_waiting">Ta telefon čaka na odobritev. Na enem od svojih strežnikov BombVault odpri Nastavitve &gt; Seznanjanje in ga tam odobri.</string>
+    <string name="ui_plan_task">Opravilo</string>
+    <string name="ui_plan_clean">Čiščenje</string>
+    <string name="ui_plan_parts">Kaj naj vsebuje?</string>
+    <string name="ui_plan_which">Katere kopije</string>
+    <string name="ui_plan_all">Vse odstranjene aplikacije</string>
+    <string name="ui_plan_old">Starejše od %1$d dni</string>
+    <string name="ui_plan_clean_tip">Načrt čisti po svojem urniku.</string>
+    <string name="ui_plan_which_tip">To izbriše kopije aplikacij, ki jih ni več v telefonu.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikacija</item>
         <item quantity="two">%d aplikaciji</item>

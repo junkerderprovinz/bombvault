@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Foldere</string>
     <string name="ui_plan_main">Plan principal</string>
     <string name="ui_plan_new">Plan nou</string>
-    <string name="ui_plan_new_tip">Un plan îți copiază aplicațiile după propriul program.</string>
+    <string name="ui_plan_new_tip">Un plan copiază ce alegi după propriul program.</string>
     <string name="ui_plan_name">Nume</string>
     <string name="ui_plan_at">La ora</string>
     <string name="ui_create">Creează</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">În acest loc de stocare nu se poate șterge nimic.</string>
     <string name="ui_busy">Încă rulează altceva. Încearcă din nou imediat.</string>
     <string name="ui_quick_gone">Șterge copiile aplicațiilor eliminate</string>
-    <string name="ui_quick_gone_tip">Aceste aplicații nu mai sunt pe telefon. Copiile lor mai vechi se șterg, iar cea mai nouă rămâne.</string>
+    <string name="ui_quick_gone_tip">Aceste aplicații nu mai sunt pe telefon. Copiile lor se șterg și rămân doar cele protejate.</string>
     <string name="ui_tile">Dala „Fă copie acum”</string>
     <string name="ui_tile_tip">Glisează în jos din partea de sus a telefonului și atinge dala. BombVault face copia imediat, fără să deschizi aplicația. O poți încerca aici.</string>
     <string name="ui_tile_hand">Deschide setările rapide, atinge creionul și trage dala în sus.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Restaurează aplicațiile lipsă</string>
     <string name="ui_quick_newer">Restaurează versiunile mai noi</string>
     <string name="ui_pair_waiting">Acest telefon așteaptă aprobarea. Pe unul dintre serverele tale BombVault, deschide Setări &gt; Împerechere și aprobă-l acolo.</string>
+    <string name="ui_plan_task">Sarcină</string>
+    <string name="ui_plan_clean">Curățenie</string>
+    <string name="ui_plan_parts">Ce să conțină?</string>
+    <string name="ui_plan_which">Ce copii</string>
+    <string name="ui_plan_all">Toate aplicațiile eliminate</string>
+    <string name="ui_plan_old">Mai vechi de %1$d de zile</string>
+    <string name="ui_plan_clean_tip">Un plan face curățenie după propriul program.</string>
+    <string name="ui_plan_which_tip">Se șterg copiile aplicațiilor care nu mai sunt pe telefon.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplicație</item>
         <item quantity="few">%d aplicații</item>

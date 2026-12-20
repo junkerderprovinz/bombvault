@@ -296,7 +296,7 @@
     <string name="ui_card_folders">پوشه‌ها</string>
     <string name="ui_plan_main">برنامه زمانی اصلی</string>
     <string name="ui_plan_new">برنامه زمانی جدید</string>
-    <string name="ui_plan_new_tip">هر برنامه زمانی طبق زمان‌بندی خودش از برنامه‌هایت پشتیبان می‌گیره.</string>
+    <string name="ui_plan_new_tip">هر برنامه زمانی از چیزی که انتخاب می‌کنی طبق زمان‌بندی خودش پشتیبان می‌گیره.</string>
     <string name="ui_plan_name">نام</string>
     <string name="ui_plan_at">ساعت</string>
     <string name="ui_create">ساخت</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">توی این محل ذخیره نمی‌شه چیزی حذف کرد.</string>
     <string name="ui_busy">یه کار دیگه هنوز در حال اجراست. چند لحظه دیگه دوباره امتحان کن.</string>
     <string name="ui_quick_gone">حذف پشتیبان برنامه‌های پاک‌شده</string>
-    <string name="ui_quick_gone_tip">این برنامه‌ها دیگه روی گوشی نیستن. پشتیبان‌های قدیمی‌ترشون حذف می‌شه و جدیدترین می‌مونه.</string>
+    <string name="ui_quick_gone_tip">این برنامه‌ها دیگه روی گوشی نیستن. پشتیبان‌هاشون حذف می‌شه و فقط محافظت‌شده‌ها می‌مونن.</string>
     <string name="ui_tile">کاشی «همین حالا پشتیبان بگیر»</string>
     <string name="ui_tile_tip">از بالای گوشی به پایین بکش و روی کاشی بزن. BombVault بدون باز کردن برنامه فوراً پشتیبان می‌گیره. اینجا می‌تونی امتحانش کنی.</string>
     <string name="ui_tile_hand">تنظیمات سریع رو باز کن، روی مداد بزن و کاشی رو بکش بالا.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">بازیابی برنامه‌های جامانده</string>
     <string name="ui_quick_newer">بازیابی نسخه‌های تازه‌تر</string>
     <string name="ui_pair_waiting">این گوشی منتظر تأیید است. روی یکی از سرورهای BombVault خودت، تنظیمات &gt; جفت‌سازی را باز کن و آن را همان‌جا تأیید کن.</string>
+    <string name="ui_plan_task">کار</string>
+    <string name="ui_plan_clean">پاک‌سازی</string>
+    <string name="ui_plan_parts">چی داخلش باشه؟</string>
+    <string name="ui_plan_which">کدوم پشتیبان‌ها</string>
+    <string name="ui_plan_all">همه برنامه‌های پاک‌شده</string>
+    <string name="ui_plan_old">قدیمی‌تر از %1$d روز</string>
+    <string name="ui_plan_clean_tip">هر برنامه زمانی طبق زمان‌بندی خودش پاک‌سازی می‌کنه.</string>
+    <string name="ui_plan_which_tip">پشتیبان برنامه‌هایی که دیگه روی گوشی نیستن حذف می‌شه.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d برنامه</item>
         <item quantity="other">%d برنامه</item>

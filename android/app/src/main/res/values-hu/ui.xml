@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Mappák</string>
     <string name="ui_plan_main">Fő terv</string>
     <string name="ui_plan_new">Új terv</string>
-    <string name="ui_plan_new_tip">Egy terv a saját ütemezése szerint menti az appjaidat.</string>
+    <string name="ui_plan_new_tip">Egy terv a saját ütemezése szerint menti, amit kiválasztasz.</string>
     <string name="ui_plan_name">Név</string>
     <string name="ui_plan_at">Időpont</string>
     <string name="ui_create">Létrehozás</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">Ezen a tárhelyen nem lehet törölni.</string>
     <string name="ui_busy">Valami más még fut. Próbáld újra egy kicsit később.</string>
     <string name="ui_quick_gone">Eltávolított appok mentéseinek törlése</string>
-    <string name="ui_quick_gone_tip">Ezek az appok már nincsenek a telefonon. A régebbi mentéseik törlődnek, a legújabb megmarad.</string>
+    <string name="ui_quick_gone_tip">Ezek az appok már nincsenek a telefonon. A mentéseik törlődnek, csak a védettek maradnak meg.</string>
     <string name="ui_tile">„Mentés most” csempe</string>
     <string name="ui_tile_tip">Húzd le az ujjad a telefon tetejéről, és koppints a csempére. A BombVault azonnal ment, anélkül hogy megnyitnád az appot. Itt ki is próbálhatod.</string>
     <string name="ui_tile_hand">Nyisd meg a gyorsbeállításokat, koppints a ceruzára, és húzd fel a csempét.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Hiányzó appok visszaállítása</string>
     <string name="ui_quick_newer">Újabb verziók visszaállítása</string>
     <string name="ui_pair_waiting">Ez a telefon jóváhagyásra vár. Az egyik BombVault szervereden nyisd meg a Beállítások &gt; Párosítás menüt, és hagyd jóvá ott.</string>
+    <string name="ui_plan_task">Feladat</string>
+    <string name="ui_plan_clean">Takarítás</string>
+    <string name="ui_plan_parts">Mi kerüljön bele?</string>
+    <string name="ui_plan_which">Melyik mentések</string>
+    <string name="ui_plan_all">Minden eltávolított app</string>
+    <string name="ui_plan_old">%1$d napnál régebbiek</string>
+    <string name="ui_plan_clean_tip">Egy terv a saját ütemezése szerint takarít.</string>
+    <string name="ui_plan_which_tip">Ez törli azoknak az appoknak a mentéseit, amelyek már nincsenek a telefonon.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d app</item>

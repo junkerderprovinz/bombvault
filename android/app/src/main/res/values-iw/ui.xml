@@ -296,7 +296,7 @@
     <string name="ui_card_folders">תיקיות</string>
     <string name="ui_plan_main">תוכנית ראשית</string>
     <string name="ui_plan_new">תוכנית חדשה</string>
-    <string name="ui_plan_new_tip">תוכנית מגבה את האפליקציות שלך לפי תזמון משלה.</string>
+    <string name="ui_plan_new_tip">תוכנית מגבה את מה שבחרת לפי תזמון משלה.</string>
     <string name="ui_plan_name">שם</string>
     <string name="ui_plan_at">בשעה</string>
     <string name="ui_create">יצירה</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">במקום האחסון הזה אי אפשר למחוק.</string>
     <string name="ui_busy">משהו אחר עדיין פועל. נסה שוב בעוד רגע.</string>
     <string name="ui_quick_gone">למחוק גיבויים של אפליקציות שהוסרו</string>
-    <string name="ui_quick_gone_tip">האפליקציות האלה כבר לא בטלפון. הגיבויים הישנים שלהן נמחקים והחדש ביותר נשאר.</string>
+    <string name="ui_quick_gone_tip">האפליקציות האלה כבר לא בטלפון. הגיבויים שלהן נמחקים ורק המוגנים נשארים.</string>
     <string name="ui_tile">האריח ״לגבות עכשיו״</string>
     <string name="ui_tile_tip">החלק מלמעלה למטה בטלפון והקש על האריח. BombVault מגבה מיד בלי לפתוח את האפליקציה. אפשר לנסות את זה כאן.</string>
     <string name="ui_tile_hand">פתח את ההגדרות המהירות, הקש על העיפרון וגרור את האריח למעלה.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">שחזור אפליקציות חסרות</string>
     <string name="ui_quick_newer">שחזור גרסאות חדשות יותר</string>
     <string name="ui_pair_waiting">הטלפון הזה ממתין לאישור. באחד משרתי ה-BombVault, פותחים הגדרות &gt; צימוד ומאשרים אותו שם.</string>
+    <string name="ui_plan_task">משימה</string>
+    <string name="ui_plan_clean">ניקוי</string>
+    <string name="ui_plan_parts">מה ייכנס?</string>
+    <string name="ui_plan_which">אילו גיבויים</string>
+    <string name="ui_plan_all">כל האפליקציות שהוסרו</string>
+    <string name="ui_plan_old">ישנים מ-%1$d ימים</string>
+    <string name="ui_plan_clean_tip">תוכנית מנקה לפי תזמון משלה.</string>
+    <string name="ui_plan_which_tip">זה מוחק גיבויים של אפליקציות שכבר לא בטלפון.</string>
     <plurals name="ui_apps">
         <item quantity="one">אפליקציה אחת</item>
         <item quantity="two">שתי אפליקציות</item>

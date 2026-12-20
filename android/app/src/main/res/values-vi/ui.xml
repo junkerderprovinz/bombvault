@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Thư mục</string>
     <string name="ui_plan_main">Kế hoạch chính</string>
     <string name="ui_plan_new">Kế hoạch mới</string>
-    <string name="ui_plan_new_tip">Mỗi kế hoạch sao lưu ứng dụng của bạn theo lịch riêng.</string>
+    <string name="ui_plan_new_tip">Mỗi kế hoạch sao lưu những gì bạn chọn theo lịch riêng.</string>
     <string name="ui_plan_name">Tên</string>
     <string name="ui_plan_at">Lúc</string>
     <string name="ui_create">Tạo</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">Không thể xóa gì ở nơi lưu trữ này.</string>
     <string name="ui_busy">Có việc khác vẫn đang chạy. Hãy thử lại sau giây lát.</string>
     <string name="ui_quick_gone">Xóa bản sao lưu của ứng dụng đã gỡ</string>
-    <string name="ui_quick_gone_tip">Các ứng dụng này không còn trên điện thoại. Bản sao lưu cũ của chúng bị xóa và bản mới nhất ở lại.</string>
+    <string name="ui_quick_gone_tip">Các ứng dụng này không còn trên điện thoại. Bản sao lưu của chúng bị xóa và chỉ còn những bản được bảo vệ.</string>
     <string name="ui_tile">Ô “Sao lưu ngay”</string>
     <string name="ui_tile_tip">Vuốt xuống từ đầu màn hình điện thoại rồi chạm vào ô. BombVault sao lưu ngay mà bạn không cần mở ứng dụng. Bạn có thể thử ở đây.</string>
     <string name="ui_tile_hand">Mở cài đặt nhanh, chạm vào bút chì rồi kéo ô lên trên.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Khôi phục ứng dụng còn thiếu</string>
     <string name="ui_quick_newer">Khôi phục phiên bản mới hơn</string>
     <string name="ui_pair_waiting">Điện thoại này đang chờ duyệt. Trên một trong các máy chủ BombVault của bạn, mở Cài đặt &gt; Ghép nối và duyệt nó ở đó.</string>
+    <string name="ui_plan_task">Nhiệm vụ</string>
+    <string name="ui_plan_clean">Dọn dẹp</string>
+    <string name="ui_plan_parts">Gồm những gì?</string>
+    <string name="ui_plan_which">Bản sao lưu nào</string>
+    <string name="ui_plan_all">Mọi ứng dụng đã gỡ</string>
+    <string name="ui_plan_old">Cũ hơn %1$d ngày</string>
+    <string name="ui_plan_clean_tip">Mỗi kế hoạch dọn dẹp theo lịch riêng.</string>
+    <string name="ui_plan_which_tip">Việc này xóa bản sao lưu của các ứng dụng không còn trên điện thoại.</string>
     <plurals name="ui_apps">
         <item quantity="other">%d ứng dụng</item>
     </plurals>

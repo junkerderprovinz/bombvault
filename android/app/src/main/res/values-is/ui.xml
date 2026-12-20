@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Möppur</string>
     <string name="ui_plan_main">Aðaláætlun</string>
     <string name="ui_plan_new">Ný áætlun</string>
-    <string name="ui_plan_new_tip">Hver áætlun afritar forritin þín á sínum eigin tíma.</string>
+    <string name="ui_plan_new_tip">Hver áætlun afritar það sem þú velur á sínum eigin tíma.</string>
     <string name="ui_plan_name">Heiti</string>
     <string name="ui_plan_at">Kl</string>
     <string name="ui_create">Búa til</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">Engu er hægt að eyða á þessum geymslustað.</string>
     <string name="ui_busy">Eitthvað annað er enn í gangi. Reyndu aftur eftir augnablik.</string>
     <string name="ui_quick_gone">Eyða afritum af fjarlægðum forritum</string>
-    <string name="ui_quick_gone_tip">Þessi forrit eru ekki lengur í símanum. Eldri afritum þeirra er eytt og það nýjasta verður eftir.</string>
+    <string name="ui_quick_gone_tip">Þessi forrit eru ekki lengur í símanum. Afritum þeirra er eytt og aðeins þau vernduðu verða eftir.</string>
     <string name="ui_tile">Flísin „Afrita núna“</string>
     <string name="ui_tile_tip">Strjúktu niður frá efri brún símans og ýttu á flísina. BombVault afritar strax án þess að þú opnir forritið. Þú getur prófað það hér.</string>
     <string name="ui_tile_hand">Opnaðu flýtistillingar, ýttu á blýantinn og dragðu flísina upp.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Endurheimta forrit sem vantar</string>
     <string name="ui_quick_newer">Endurheimta nýrri útgáfur</string>
     <string name="ui_pair_waiting">Þessi sími bíður samþykkis. Á einum af BombVault netþjónunum þínum skaltu opna Stillingar &gt; Pörun og samþykkja hann þar.</string>
+    <string name="ui_plan_task">Verkefni</string>
+    <string name="ui_plan_clean">Tiltekt</string>
+    <string name="ui_plan_parts">Hvað á að fara með?</string>
+    <string name="ui_plan_which">Hvaða afrit</string>
+    <string name="ui_plan_all">Öll fjarlægð forrit</string>
+    <string name="ui_plan_old">Eldri en %1$d daga</string>
+    <string name="ui_plan_clean_tip">Hver áætlun tekur til á sínum eigin tíma.</string>
+    <string name="ui_plan_which_tip">Þetta eyðir afritum af forritum sem eru ekki lengur í símanum.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d forrit</item>
         <item quantity="other">%d forrit</item>

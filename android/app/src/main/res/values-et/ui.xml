@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Kaustad</string>
     <string name="ui_plan_main">Põhiplaan</string>
     <string name="ui_plan_new">Uus plaan</string>
-    <string name="ui_plan_new_tip">Plaan varundab sinu rakendusi oma ajakava järgi.</string>
+    <string name="ui_plan_new_tip">Plaan varundab sinu valitu oma ajakava järgi.</string>
     <string name="ui_plan_name">Nimi</string>
     <string name="ui_plan_at">Kell</string>
     <string name="ui_create">Loo</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">Selles salvestuskohas ei saa midagi kustutada.</string>
     <string name="ui_busy">Midagi muud veel töötab. Proovi hetke pärast uuesti.</string>
     <string name="ui_quick_gone">Kustuta eemaldatud rakenduste varundused</string>
-    <string name="ui_quick_gone_tip">Neid rakendusi pole enam telefonis. Nende vanemad varundused kustutatakse ja uusim jääb alles.</string>
+    <string name="ui_quick_gone_tip">Neid rakendusi pole enam telefonis. Nende varundused kustutatakse ja alles jäävad vaid kaitstud.</string>
     <string name="ui_tile">Paan „Varunda kohe“</string>
     <string name="ui_tile_tip">Tõmba telefoni ülaservast alla ja puuduta paani. BombVault varundab kohe, ilma et sa rakendust avaksid. Siin saad seda proovida.</string>
     <string name="ui_tile_hand">Ava kiirseaded, puuduta pliiatsit ja lohista paan üles.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Taasta puuduvad rakendused</string>
     <string name="ui_quick_newer">Taasta uuemad versioonid</string>
     <string name="ui_pair_waiting">See telefon ootab kinnitamist. Ava ühes oma BombVault serveris Seaded &gt; Sidumine ja kinnita see seal.</string>
+    <string name="ui_plan_task">Ülesanne</string>
+    <string name="ui_plan_clean">Koristamine</string>
+    <string name="ui_plan_parts">Mis läheb sisse?</string>
+    <string name="ui_plan_which">Millised varundused</string>
+    <string name="ui_plan_all">Kõik eemaldatud rakendused</string>
+    <string name="ui_plan_old">Vanemad kui %1$d päeva</string>
+    <string name="ui_plan_clean_tip">Plaan koristab oma ajakava järgi.</string>
+    <string name="ui_plan_which_tip">See kustutab nende rakenduste varundused, mida enam telefonis pole.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d rakendus</item>
         <item quantity="other">%d rakendust</item>

@@ -296,7 +296,7 @@
     <string name="ui_card_folders">โฟลเดอร์</string>
     <string name="ui_plan_main">แผนหลัก</string>
     <string name="ui_plan_new">แผนใหม่</string>
-    <string name="ui_plan_new_tip">แต่ละแผนสำรองแอปของคุณตามตารางเวลาของตัวเอง</string>
+    <string name="ui_plan_new_tip">แต่ละแผนสำรองสิ่งที่คุณเลือกตามตารางเวลาของตัวเอง</string>
     <string name="ui_plan_name">ชื่อ</string>
     <string name="ui_plan_at">เวลา</string>
     <string name="ui_create">สร้าง</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">ลบอะไรในที่เก็บข้อมูลนี้ไม่ได้</string>
     <string name="ui_busy">ยังมีงานอื่นทำอยู่ ลองใหม่อีกครั้งในอีกสักครู่</string>
     <string name="ui_quick_gone">ลบข้อมูลสำรองของแอปที่ถอนแล้ว</string>
-    <string name="ui_quick_gone_tip">แอปเหล่านี้ไม่อยู่ในโทรศัพท์แล้ว ข้อมูลสำรองเก่าจะถูกลบและอันล่าสุดจะอยู่ต่อ</string>
+    <string name="ui_quick_gone_tip">แอปเหล่านี้ไม่อยู่ในโทรศัพท์แล้ว ข้อมูลสำรองจะถูกลบและเหลือเฉพาะที่ป้องกันไว้</string>
     <string name="ui_tile">ไทล์ “สำรองข้อมูลตอนนี้”</string>
     <string name="ui_tile_tip">ปัดลงจากด้านบนของโทรศัพท์แล้วแตะไทล์ BombVault จะสำรองข้อมูลทันทีโดยไม่ต้องเปิดแอป คุณลองได้ที่นี่</string>
     <string name="ui_tile_hand">เปิดการตั้งค่าด่วน แตะดินสอ แล้วลากไทล์ขึ้นไป</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">กู้คืนแอปที่ยังขาด</string>
     <string name="ui_quick_newer">กู้คืนเวอร์ชันที่ใหม่กว่า</string>
     <string name="ui_pair_waiting">โทรศัพท์เครื่องนี้กำลังรอการอนุมัติ เปิดการตั้งค่า &gt; การจับคู่ บนเซิร์ฟเวอร์ BombVault เครื่องหนึ่งของคุณ แล้วอนุมัติที่นั่น</string>
+    <string name="ui_plan_task">งาน</string>
+    <string name="ui_plan_clean">ล้างข้อมูล</string>
+    <string name="ui_plan_parts">จะใส่อะไรบ้าง</string>
+    <string name="ui_plan_which">ข้อมูลสำรองใด</string>
+    <string name="ui_plan_all">แอปที่ถอนแล้วทั้งหมด</string>
+    <string name="ui_plan_old">เก่ากว่า %1$d วัน</string>
+    <string name="ui_plan_clean_tip">แต่ละแผนล้างข้อมูลตามตารางเวลาของตัวเอง</string>
+    <string name="ui_plan_which_tip">ลบข้อมูลสำรองของแอปที่ไม่อยู่ในโทรศัพท์แล้ว</string>
     <plurals name="ui_apps">
         <item quantity="other">%d แอป</item>
     </plurals>

@@ -296,7 +296,7 @@
     <string name="ui_card_folders">文件夹</string>
     <string name="ui_plan_main">主计划</string>
     <string name="ui_plan_new">新计划</string>
-    <string name="ui_plan_new_tip">每个计划都按自己的时间备份你的应用。</string>
+    <string name="ui_plan_new_tip">每个计划都按自己的时间备份你选择的内容。</string>
     <string name="ui_plan_name">名称</string>
     <string name="ui_plan_at">时间</string>
     <string name="ui_create">创建</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">这个存储位置上无法删除任何内容。</string>
     <string name="ui_busy">还有其他任务在运行，请稍后再试。</string>
     <string name="ui_quick_gone">删除已卸载应用的备份</string>
-    <string name="ui_quick_gone_tip">这些应用已不在手机上。较旧的备份会被删除，最新的会保留。</string>
+    <string name="ui_quick_gone_tip">这些应用已不在手机上。它们的备份会被删除，只保留受保护的。</string>
     <string name="ui_tile">“立即备份”磁贴</string>
     <string name="ui_tile_tip">从手机顶部向下滑动，然后点按磁贴。无需打开应用，BombVault 就会立即备份。你可以在这里试试。</string>
     <string name="ui_tile_hand">打开快捷设置，点按铅笔，然后把磁贴拖到上方。</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">恢复缺少的应用</string>
     <string name="ui_quick_newer">恢复较新的版本</string>
     <string name="ui_pair_waiting">这部手机正在等待批准。在你的某台 BombVault 服务器上，打开设置 &gt; 配对并在那里批准它。</string>
+    <string name="ui_plan_task">任务</string>
+    <string name="ui_plan_clean">清理</string>
+    <string name="ui_plan_parts">要包含什么?</string>
+    <string name="ui_plan_which">哪些备份</string>
+    <string name="ui_plan_all">所有已卸载的应用</string>
+    <string name="ui_plan_old">早于 %1$d 天</string>
+    <string name="ui_plan_clean_tip">每个计划都按自己的时间清理。</string>
+    <string name="ui_plan_which_tip">这会删除已不在手机上的应用的备份。</string>
     <plurals name="ui_apps">
         <item quantity="other">%d 个应用</item>
     </plurals>

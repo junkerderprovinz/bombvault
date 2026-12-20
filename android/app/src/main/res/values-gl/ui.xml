@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Cartafoles</string>
     <string name="ui_plan_main">Plan principal</string>
     <string name="ui_plan_new">Plan novo</string>
-    <string name="ui_plan_new_tip">Un plan fai copia das túas apps coa súa propia planificación.</string>
+    <string name="ui_plan_new_tip">Un plan fai copia do que escollas coa súa propia planificación.</string>
     <string name="ui_plan_name">Nome</string>
     <string name="ui_plan_at">Ás</string>
     <string name="ui_create">Crear</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">Neste lugar de almacenamento non se pode borrar nada.</string>
     <string name="ui_busy">Aínda hai outra cousa en marcha. Téntao de novo nun momento.</string>
     <string name="ui_quick_gone">Borrar copias de apps desinstaladas</string>
-    <string name="ui_quick_gone_tip">Estas apps xa non están no móbil. Bórranse as súas copias máis antigas e a máis recente queda.</string>
+    <string name="ui_quick_gone_tip">Estas apps xa non están no móbil. Bórranse as súas copias e só quedan as protexidas.</string>
     <string name="ui_tile">Tella «Facer copia agora»</string>
     <string name="ui_tile_tip">Pasa o dedo cara abaixo desde a parte superior do móbil e toca a tella. BombVault fai a copia ao momento, sen que abras a app. Podes probala aquí.</string>
     <string name="ui_tile_hand">Abre os axustes rápidos, toca o lapis e arrastra a tella cara arriba.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Restaurar as apps que faltan</string>
     <string name="ui_quick_newer">Restaurar as versións máis novas</string>
     <string name="ui_pair_waiting">Este teléfono agarda a aprobación. Nun dos teus servidores BombVault, abre Configuración &gt; Emparellamento e apróbao alí.</string>
+    <string name="ui_plan_task">Tarefa</string>
+    <string name="ui_plan_clean">Limpar</string>
+    <string name="ui_plan_parts">Que debe incluír?</string>
+    <string name="ui_plan_which">Que copias</string>
+    <string name="ui_plan_all">Todas as apps desinstaladas</string>
+    <string name="ui_plan_old">De hai máis de %1$d días</string>
+    <string name="ui_plan_clean_tip">Un plan limpa coa súa propia planificación.</string>
+    <string name="ui_plan_which_tip">Isto borra as copias de apps que xa non están no móbil.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

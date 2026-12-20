@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Složky</string>
     <string name="ui_plan_main">Hlavní plán</string>
     <string name="ui_plan_new">Nový plán</string>
-    <string name="ui_plan_new_tip">Plán zálohuje tvoje aplikace podle vlastního rozvrhu.</string>
+    <string name="ui_plan_new_tip">Plán zálohuje, co si vybereš, podle vlastního rozvrhu.</string>
     <string name="ui_plan_name">Název</string>
     <string name="ui_plan_at">Čas</string>
     <string name="ui_create">Vytvořit</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">Na tomto místě uložení nejde nic smazat.</string>
     <string name="ui_busy">Ještě běží něco jiného. Zkus to za chvíli znovu.</string>
     <string name="ui_quick_gone">Smazat zálohy odebraných aplikací</string>
-    <string name="ui_quick_gone_tip">Tyto aplikace už v telefonu nejsou. Jejich starší zálohy se smažou a nejnovější zůstane.</string>
+    <string name="ui_quick_gone_tip">Tyto aplikace už v telefonu nejsou. Jejich zálohy se smažou a zůstanou jen chráněné.</string>
     <string name="ui_tile">Dlaždice „Zálohovat teď“</string>
     <string name="ui_tile_tip">Přejeď od horního okraje telefonu dolů a ťukni na dlaždici. BombVault hned zálohuje, aniž bys otevřel aplikaci. Tady si ji můžeš vyzkoušet.</string>
     <string name="ui_tile_hand">Otevři rychlé nastavení, ťukni na tužku a přetáhni dlaždici nahoru.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Obnovit chybějící aplikace</string>
     <string name="ui_quick_newer">Obnovit novější verze</string>
     <string name="ui_pair_waiting">Tento telefon čeká na schválení. Na jednom ze svých serverů BombVault otevři Nastavení &gt; Párování a schval ho tam.</string>
+    <string name="ui_plan_task">Úloha</string>
+    <string name="ui_plan_clean">Úklid</string>
+    <string name="ui_plan_parts">Co má být uvnitř?</string>
+    <string name="ui_plan_which">Které zálohy</string>
+    <string name="ui_plan_all">Všechny odebrané aplikace</string>
+    <string name="ui_plan_old">Starší než %1$d dní</string>
+    <string name="ui_plan_clean_tip">Plán uklízí podle vlastního rozvrhu.</string>
+    <string name="ui_plan_which_tip">Smaže zálohy aplikací, které už v telefonu nejsou.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikace</item>
         <item quantity="few">%d aplikace</item>

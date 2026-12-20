@@ -1,7 +1,6 @@
 package bombvault.halleluja.design.model
 
 import java.time.DayOfWeek
-import java.time.LocalDateTime
 
 enum class Span { Hours, Days, Weeks }
 
@@ -27,13 +26,6 @@ data class Timing(
                 Span.Weeks -> "everyN ${count * 7} $clock"
             }
         }
-    }
-
-    /** The next time of a plan that names one, or null for a plan that counts from its last run. */
-    fun next(now: LocalDateTime): LocalDateTime? {
-        if (rhythm == Rhythm.Every) return null
-        val today = now.toLocalDate().atStartOfDay().plusMinutes(minutes.toLong())
-        return (0L..7L).map { today.plusDays(it) }.firstOrNull { it.isAfter(now) && (rhythm == Rhythm.Daily || it.dayOfWeek in days) }
     }
 
     /** Takes [day] in or out and keeps at least one. */

@@ -296,7 +296,7 @@
     <string name="ui_card_folders">フォルダー</string>
     <string name="ui_plan_main">メインプラン</string>
     <string name="ui_plan_new">新しいプラン</string>
-    <string name="ui_plan_new_tip">プランごとに、独自のスケジュールでアプリをバックアップします。</string>
+    <string name="ui_plan_new_tip">プランごとに、独自のスケジュールで選んだものをバックアップします。</string>
     <string name="ui_plan_name">名前</string>
     <string name="ui_plan_at">時刻</string>
     <string name="ui_create">作成</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">この保存先では何も削除できません。</string>
     <string name="ui_busy">別の処理がまだ動いています。少ししてからもう一度お試しください。</string>
     <string name="ui_quick_gone">削除済みアプリのバックアップを消す</string>
-    <string name="ui_quick_gone_tip">これらのアプリはもうスマホにありません。古いバックアップは削除され、最新のものは残ります。</string>
+    <string name="ui_quick_gone_tip">これらのアプリはもうスマホにありません。バックアップは削除され、保護されたものだけが残ります。</string>
     <string name="ui_tile">タイル「今すぐバックアップ」</string>
     <string name="ui_tile_tip">スマホの上端から下にスワイプしてタイルをタップします。アプリを開かなくても、BombVaultがすぐにバックアップします。ここで試せます。</string>
     <string name="ui_tile_hand">クイック設定を開き、鉛筆をタップして、タイルを上へドラッグしてください。</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">足りないアプリを復元</string>
     <string name="ui_quick_newer">新しいバージョンを復元</string>
     <string name="ui_pair_waiting">このスマホは承認を待っています。BombVault サーバーのひとつで設定 &gt; ペアリングを開き、そこで承認してください。</string>
+    <string name="ui_plan_task">タスク</string>
+    <string name="ui_plan_clean">整理</string>
+    <string name="ui_plan_parts">何を入れる?</string>
+    <string name="ui_plan_which">どのバックアップ</string>
+    <string name="ui_plan_all">削除済みのすべてのアプリ</string>
+    <string name="ui_plan_old">%1$d日より古いもの</string>
+    <string name="ui_plan_clean_tip">プランごとに、独自のスケジュールで整理します。</string>
+    <string name="ui_plan_which_tip">スマホにもうないアプリのバックアップを削除します。</string>
     <plurals name="ui_apps">
         <item quantity="other">%d個のアプリ</item>
     </plurals>

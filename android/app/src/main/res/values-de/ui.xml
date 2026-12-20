@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Ordner</string>
     <string name="ui_plan_main">Hauptplan</string>
     <string name="ui_plan_new">Neuer Plan</string>
-    <string name="ui_plan_new_tip">Ein Plan sichert deine Apps nach seinem eigenen Zeitplan.</string>
+    <string name="ui_plan_new_tip">Ein Plan sichert, was du wählst, nach seinem eigenen Zeitplan.</string>
     <string name="ui_plan_name">Name</string>
     <string name="ui_plan_at">Um</string>
     <string name="ui_create">Anlegen</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">An diesem Speicherort lässt sich nichts löschen.</string>
     <string name="ui_busy">Gerade läuft noch etwas anderes. Versuch es gleich noch einmal.</string>
     <string name="ui_quick_gone">Sicherungen entfernter Apps löschen</string>
-    <string name="ui_quick_gone_tip">Diese Apps sind nicht mehr auf dem Handy. Ihre älteren Sicherungen werden gelöscht, die neueste bleibt.</string>
+    <string name="ui_quick_gone_tip">Diese Apps sind nicht mehr auf dem Handy. Ihre Sicherungen werden gelöscht, nur geschützte bleiben.</string>
     <string name="ui_tile">Kachel „Jetzt sichern“</string>
     <string name="ui_tile_tip">Zieh am Handy von oben herunter und tippe auf die Kachel. Dann sichert BombVault sofort, ohne dass du die App öffnest. Hier kannst du sie ausprobieren.</string>
     <string name="ui_tile_hand">Öffne die Schnelleinstellungen, tippe auf den Stift und zieh die Kachel nach oben.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Fehlende Apps wiederherstellen</string>
     <string name="ui_quick_newer">Neue Versionen wiederherstellen</string>
     <string name="ui_pair_waiting">Dieses Handy wartet auf Freigabe. Öffne auf einem deiner BombVault-Server Einstellungen &gt; Kopplung und gib es dort frei.</string>
+    <string name="ui_plan_task">Aufgabe</string>
+    <string name="ui_plan_clean">Aufräumen</string>
+    <string name="ui_plan_parts">Was soll hinein?</string>
+    <string name="ui_plan_which">Welche Sicherungen</string>
+    <string name="ui_plan_all">Alle entfernten Apps</string>
+    <string name="ui_plan_old">Älter als %1$d Tage</string>
+    <string name="ui_plan_clean_tip">Ein Plan räumt nach seinem eigenen Zeitplan auf.</string>
+    <string name="ui_plan_which_tip">Das löscht die Sicherungen von Apps, die nicht mehr auf dem Handy sind.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d App</item>
         <item quantity="other">%d Apps</item>

@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Папки</string>
     <string name="ui_plan_main">Основний план</string>
     <string name="ui_plan_new">Новий план</string>
-    <string name="ui_plan_new_tip">План копіює твої застосунки за власним розкладом.</string>
+    <string name="ui_plan_new_tip">План копіює те, що ти вибереш, за власним розкладом.</string>
     <string name="ui_plan_name">Назва</string>
     <string name="ui_plan_at">Час</string>
     <string name="ui_create">Створити</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">У цьому місці зберігання нічого не можна видалити.</string>
     <string name="ui_busy">Зараз працює щось інше. Спробуй ще раз за мить.</string>
     <string name="ui_quick_gone">Видалити копії вилучених застосунків</string>
-    <string name="ui_quick_gone_tip">Цих застосунків уже нема на телефоні. Їхні старіші копії видаляються, а найновіша лишається.</string>
+    <string name="ui_quick_gone_tip">Цих застосунків уже нема на телефоні. Їхні копії видаляються, лишаються тільки захищені.</string>
     <string name="ui_tile">Плитка «Копіювати зараз»</string>
     <string name="ui_tile_tip">Проведи вниз від верхнього краю телефона й торкнися плитки. BombVault одразу зробить копію, навіть якщо застосунок закритий. Тут її можна спробувати.</string>
     <string name="ui_tile_hand">Відкрий швидкі налаштування, торкнися олівця й перетягни плитку вгору.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Відновити відсутні застосунки</string>
     <string name="ui_quick_newer">Відновити новіші версії</string>
     <string name="ui_pair_waiting">Цей телефон чекає на схвалення. На одному зі своїх серверів BombVault відкрийте Налаштування &gt; Спарювання і схваліть його там.</string>
+    <string name="ui_plan_task">Завдання</string>
+    <string name="ui_plan_clean">Очищення</string>
+    <string name="ui_plan_parts">Що має увійти?</string>
+    <string name="ui_plan_which">Які копії</string>
+    <string name="ui_plan_all">Усі вилучені застосунки</string>
+    <string name="ui_plan_old">Старіші за %1$d днів</string>
+    <string name="ui_plan_clean_tip">План очищає за власним розкладом.</string>
+    <string name="ui_plan_which_tip">Це видаляє копії застосунків, яких уже нема на телефоні.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d застосунок</item>
         <item quantity="few">%d застосунки</item>

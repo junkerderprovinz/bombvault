@@ -197,7 +197,7 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
             },
         ) {
             if (sheet.packages.isNotEmpty()) Parts(c, sheet, ui.root)
-            if (sheet.folders.isNotEmpty()) Target(c, sheet)
+            if (sheet.packages.isNotEmpty() || sheet.folders.isNotEmpty()) Target(c, sheet)
             if (sheet.packages.isNotEmpty()) DeviceIds(c, sheet, ui.root)
         }
         Sheet.Phase.Running -> BottomSheet(stringResource(R.string.ui_restoring), close, sub = what) {
@@ -213,7 +213,7 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
         )
         Sheet.Phase.Done -> Outcome(
             GlimPictures.statusOk, stringResource(R.string.ui_restored),
-            if (sheet.packages.isNotEmpty() && sheet.deviceIds) stringResource(R.string.ui_restored_restart) else what, close,
+            if (sheet.packages.isNotEmpty() && sheet.deviceIds && sheet.target == null) stringResource(R.string.ui_restored_restart) else what, close,
             actions = { leave -> Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave, main = true) },
         )
     }
@@ -254,9 +254,11 @@ private fun Target(c: AppController, sheet: Sheet) {
 
 @Composable
 private fun DeviceIds(c: AppController, sheet: Sheet, root: Boolean) {
+    // Files in a folder leave the installed apps as they are.
+    val enabled = root && sheet.target == null
     GroupHead(stringResource(R.string.ui_advanced))
     val name = stringResource(R.string.ui_devid)
-    TipRow(name, stringResource(R.string.ui_devid_tip), GlimGlyphs.hash, sub = if (root) null else stringResource(R.string.ui_needs_root), enabled = root) {
-        Box { GlimSwitch(name, sheet.deviceIds, if (root) ({ c.restore.toggleDeviceIds() }) else null, hideLabel = true) }
+    TipRow(name, stringResource(R.string.ui_devid_tip), GlimGlyphs.hash, sub = if (root) null else stringResource(R.string.ui_needs_root), enabled = enabled) {
+        Box { GlimSwitch(name, sheet.deviceIds && enabled, if (enabled) ({ c.restore.toggleDeviceIds() }) else null, hideLabel = true) }
     }
 }

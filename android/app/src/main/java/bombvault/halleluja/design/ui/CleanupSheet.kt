@@ -24,7 +24,6 @@ import io.github.junkerderprovinz.glimstone.GlimTheme
 @Composable
 fun CleanupSheet(c: AppController, lot: Lot?, close: () -> Unit) {
     val ui by c.cleanup.state.collectAsState()
-    val labels = c.restore.state.collectAsState().value.labels
     val room by c.room.state.collectAsState()
     LaunchedEffect(Unit) { c.listCleanUp(lot) }
     val empty = ui.offers.isEmpty() && ui.removed.isEmpty()
@@ -46,7 +45,7 @@ fun CleanupSheet(c: AppController, lot: Lot?, close: () -> Unit) {
                 TipRow(whenText(offer.at), null, GlimGlyphs.backupNow, sub = offerText(offer), picked = offer.at in ui.chosen, onClick = { c.cleanup.toggle(offer.at) })
             }
             items(ui.removed, key = { it.packageName }) { app ->
-                val label = labels[app.packageName]?.label ?: app.packageName
+                val label = app.label.ifEmpty { app.packageName }
                 ListRow(label, lead = { AppIcon(app.packageName, label) }, sub = "${backupsText(app.ids.size)} · ${sizeOf(app.frees)}")
             }
         },

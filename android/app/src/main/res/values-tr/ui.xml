@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Klasörler</string>
     <string name="ui_plan_main">Ana plan</string>
     <string name="ui_plan_new">Yeni plan</string>
-    <string name="ui_plan_new_tip">Bir plan, uygulamalarını kendi zamanlamasına göre yedekler.</string>
+    <string name="ui_plan_new_tip">Bir plan, seçtiklerini kendi zamanlamasına göre yedekler.</string>
     <string name="ui_plan_name">Ad</string>
     <string name="ui_plan_at">Saat</string>
     <string name="ui_create">Oluştur</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">Bu depolama yerinde hiçbir şey silinemez.</string>
     <string name="ui_busy">Başka bir işlem hâlâ sürüyor. Birazdan yeniden dene.</string>
     <string name="ui_quick_gone">Kaldırılan uygulamaların yedeklerini sil</string>
-    <string name="ui_quick_gone_tip">Bu uygulamalar artık telefonda değil. Eski yedekleri silinir, en yenisi kalır.</string>
+    <string name="ui_quick_gone_tip">Bu uygulamalar artık telefonda değil. Yedekleri silinir, yalnızca korunanlar kalır.</string>
     <string name="ui_tile">“Şimdi yedekle” kutucuğu</string>
     <string name="ui_tile_tip">Telefonun üstünden aşağı kaydır ve kutucuğa dokun. BombVault, sen uygulamayı açmadan hemen yedekler. Burada deneyebilirsin.</string>
     <string name="ui_tile_hand">Hızlı ayarları aç, kaleme dokun ve kutucuğu yukarı sürükle.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Eksik uygulamaları geri yükle</string>
     <string name="ui_quick_newer">Daha yeni sürümleri geri yükle</string>
     <string name="ui_pair_waiting">Bu telefon onay bekliyor. BombVault sunucularından birinde Ayarlar &gt; Eşleştirme bölümünü aç ve orada onayla.</string>
+    <string name="ui_plan_task">Görev</string>
+    <string name="ui_plan_clean">Temizlik</string>
+    <string name="ui_plan_parts">İçinde ne olsun?</string>
+    <string name="ui_plan_which">Hangi yedekler</string>
+    <string name="ui_plan_all">Kaldırılan tüm uygulamalar</string>
+    <string name="ui_plan_old">%1$d günden eski olanlar</string>
+    <string name="ui_plan_clean_tip">Bir plan kendi zamanlamasına göre temizlik yapar.</string>
+    <string name="ui_plan_which_tip">Artık telefonda olmayan uygulamaların yedeklerini siler.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d uygulama</item>
         <item quantity="other">%d uygulama</item>

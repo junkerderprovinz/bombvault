@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Mapes</string>
     <string name="ui_plan_main">Galvenais plāns</string>
     <string name="ui_plan_new">Jauns plāns</string>
-    <string name="ui_plan_new_tip">Plāns dublē tavas lietotnes pēc sava grafika.</string>
+    <string name="ui_plan_new_tip">Plāns dublē to, ko izvēlies, pēc sava grafika.</string>
     <string name="ui_plan_name">Nosaukums</string>
     <string name="ui_plan_at">Laiks</string>
     <string name="ui_create">Izveidot</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">Šajā glabāšanas vietā neko nevar dzēst.</string>
     <string name="ui_busy">Vēl darbojas kas cits. Mēģini vēlreiz pēc brīža.</string>
     <string name="ui_quick_gone">Dzēst noņemto lietotņu dublējumus</string>
-    <string name="ui_quick_gone_tip">Šo lietotņu tālrunī vairs nav. Vecākie dublējumi tiek dzēsti, un jaunākais paliek.</string>
+    <string name="ui_quick_gone_tip">Šo lietotņu tālrunī vairs nav. To dublējumi tiek dzēsti, un paliek tikai aizsargātie.</string>
     <string name="ui_tile">Flīze „Dublēt tūlīt“</string>
     <string name="ui_tile_tip">Velc lejup no tālruņa augšmalas un pieskaries flīzei. BombVault uzreiz dublē, tev neatverot lietotni. Šeit vari to izmēģināt.</string>
     <string name="ui_tile_hand">Atver ātros iestatījumus, pieskaries zīmulim un velc flīzi uz augšu.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Atjaunot trūkstošās lietotnes</string>
     <string name="ui_quick_newer">Atjaunot jaunākas versijas</string>
     <string name="ui_pair_waiting">Šis tālrunis gaida apstiprinājumu. Vienā no saviem BombVault serveriem atveriet Iestatījumi &gt; Pārošana un apstipriniet to tur.</string>
+    <string name="ui_plan_task">Uzdevums</string>
+    <string name="ui_plan_clean">Tīrīšana</string>
+    <string name="ui_plan_parts">Ko iekļaut?</string>
+    <string name="ui_plan_which">Kuri dublējumi</string>
+    <string name="ui_plan_all">Visas noņemtās lietotnes</string>
+    <string name="ui_plan_old">Vecāki par %1$d dienām</string>
+    <string name="ui_plan_clean_tip">Plāns tīra pēc sava grafika.</string>
+    <string name="ui_plan_which_tip">Tas dzēš to lietotņu dublējumus, kuru tālrunī vairs nav.</string>
     <plurals name="ui_apps">
         <item quantity="zero">%d lietotņu</item>
         <item quantity="one">%d lietotne</item>

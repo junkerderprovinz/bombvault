@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Karpetak</string>
     <string name="ui_plan_main">Plan nagusia</string>
     <string name="ui_plan_new">Plan berria</string>
-    <string name="ui_plan_new_tip">Plan batek zure aplikazioen babeskopia egiten du bere ordutegiarekin.</string>
+    <string name="ui_plan_new_tip">Plan batek aukeratzen duzunaren babeskopia egiten du bere ordutegiarekin.</string>
     <string name="ui_plan_name">Izena</string>
     <string name="ui_plan_at">Ordua</string>
     <string name="ui_create">Sortu</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">Biltegiratze leku honetan ezin da ezer ezabatu.</string>
     <string name="ui_busy">Beste zerbait martxan dago oraindik. Saiatu berriro une batean.</string>
     <string name="ui_quick_gone">Ezabatu kendutako aplikazioen babeskopiak</string>
-    <string name="ui_quick_gone_tip">Aplikazio hauek ez daude jada telefonoan. Haien babeskopia zaharrak ezabatzen dira eta berriena geratzen da.</string>
+    <string name="ui_quick_gone_tip">Aplikazio hauek ez daude jada telefonoan. Haien babeskopiak ezabatzen dira eta babestuak bakarrik geratzen dira.</string>
     <string name="ui_tile">«Egin babeskopia orain» lauza</string>
     <string name="ui_tile_tip">Pasatu hatza beherantz telefonoaren goiko aldetik eta sakatu lauza. BombVaultek berehala egiten du babeskopia, aplikazioa ireki gabe. Hemen proba dezakezu.</string>
     <string name="ui_tile_hand">Ireki ezarpen bizkorrak, sakatu arkatza eta arrastatu lauza gora.</string>
@@ -586,6 +586,14 @@
     <string name="ui_quick_back">Berreskuratu falta diren aplikazioak</string>
     <string name="ui_quick_newer">Berreskuratu bertsio berriagoak</string>
     <string name="ui_pair_waiting">Telefono honek onarpenaren zain dago. Zure BombVault zerbitzarietako batean, ireki Ezarpenak &gt; Parekatzea eta onartu han.</string>
+    <string name="ui_plan_task">Zeregina</string>
+    <string name="ui_plan_clean">Garbitu</string>
+    <string name="ui_plan_parts">Zer sartu behar da?</string>
+    <string name="ui_plan_which">Zein babeskopia</string>
+    <string name="ui_plan_all">Kendutako aplikazio guztiak</string>
+    <string name="ui_plan_old">%1$d egun baino zaharragoak</string>
+    <string name="ui_plan_clean_tip">Plan batek bere ordutegiarekin garbitzen du.</string>
+    <string name="ui_plan_which_tip">Honek jada telefonoan ez dauden aplikazioen babeskopiak ezabatzen ditu.</string>
     <plurals name="ui_apps">
         <item quantity="one">aplikazio %d</item>
         <item quantity="other">%d aplikazio</item>
