@@ -583,6 +583,8 @@
     <string name="ui_last_removed">Fjarlægt</string>
     <string name="ui_by_hand">Handvirkt</string>
     <string name="ui_last_changes">Breytingar</string>
+    <string name="ui_quick_back">Endurheimta forrit sem vantar</string>
+    <string name="ui_quick_newer">Endurheimta nýrri útgáfur</string>
     <plurals name="ui_apps">
         <item quantity="one">%d forrit</item>
         <item quantity="other">%d forrit</item>

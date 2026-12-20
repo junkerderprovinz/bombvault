@@ -583,6 +583,8 @@
     <string name="ui_last_removed">Fjernet</string>
     <string name="ui_by_hand">Manuelt</string>
     <string name="ui_last_changes">Endringer</string>
+    <string name="ui_quick_back">Gjenopprett apper som mangler</string>
+    <string name="ui_quick_newer">Gjenopprett nyere versjoner</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apper</item>

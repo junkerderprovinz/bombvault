@@ -583,6 +583,8 @@
     <string name="ui_last_removed">Poistettu</string>
     <string name="ui_by_hand">Käsin</string>
     <string name="ui_last_changes">Muutokset</string>
+    <string name="ui_quick_back">Palauta puuttuvat sovellukset</string>
+    <string name="ui_quick_newer">Palauta uudemmat versiot</string>
     <plurals name="ui_apps">
         <item quantity="one">%d sovellus</item>
         <item quantity="other">%d sovellusta</item>

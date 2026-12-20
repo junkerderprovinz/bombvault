@@ -583,6 +583,8 @@
     <string name="ui_last_removed">Supprimés</string>
     <string name="ui_by_hand">À la main</string>
     <string name="ui_last_changes">Modifications</string>
+    <string name="ui_quick_back">Restaurer les applis manquantes</string>
+    <string name="ui_quick_newer">Restaurer les versions plus récentes</string>
     <plurals name="ui_apps">
         <item quantity="one">%d appli</item>
         <item quantity="many">%d d\'applis</item>

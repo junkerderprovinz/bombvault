@@ -583,6 +583,8 @@
     <string name="ui_last_removed">Odstranjeno</string>
     <string name="ui_by_hand">Ročno</string>
     <string name="ui_last_changes">Spremembe</string>
+    <string name="ui_quick_back">Obnovi manjkajoče aplikacije</string>
+    <string name="ui_quick_newer">Obnovi novejše različice</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikacija</item>
         <item quantity="two">%d aplikaciji</item>

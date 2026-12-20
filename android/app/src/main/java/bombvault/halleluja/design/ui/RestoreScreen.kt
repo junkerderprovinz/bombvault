@@ -25,6 +25,7 @@ import io.github.junkerderprovinz.glimstone.GlimArt
 import io.github.junkerderprovinz.glimstone.GlimArtData
 import io.github.junkerderprovinz.glimstone.GlimCard
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
+import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimNotice
@@ -52,10 +53,14 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
         }
     }
     if (run.packages.isNotEmpty()) {
+        Card(stringResource(R.string.ui_card_quick)) {
+            QuickRow(c, stringResource(R.string.ui_quick_back), GlimGlyphs.restore, ui.missing)
+            QuickRow(c, stringResource(R.string.ui_quick_newer), GlimGlyphs.updateAvailable, ui.newer)
+        }
         Card(stringResource(R.string.ui_restore_apps)) {
             shownApps(ui).forEach { id ->
                 val label = ui.labels[id]?.label ?: id
-                MarkRow(c, id, label, backupsText(ui.backupsOf(id).size) + " · " + sizeOf(run.bytesOf(id)), lead = { AppIcon(id, label) }) { c.window = Window.OneApp(id, fromList = false) }
+                MarkRow(c, id, label, stored(run.versionOf(id), backupsText(ui.backupsOf(id).size)), lead = { AppIcon(id, label) }) { c.window = Window.OneApp(id, fromList = false) }
             }
             if (run.packages.size > FIRST_APPS) AllAppsButton(c, run.packages.size)
         }
@@ -72,6 +77,17 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
         }
     }
 }
+
+/** A lot of apps that comes back in one go, or nothing to press while the backup holds none. */
+@Composable
+private fun QuickRow(c: AppController, name: String, glyph: GlimGlyphData, apps: List<String>) = ListRow(
+    name, glyph = glyph, sub = if (apps.isEmpty()) stringResource(R.string.ui_quick_none) else appsText(apps.size), dim = apps.isEmpty(),
+    onClick = if (apps.isEmpty()) null else ({ c.restore.open(Scope.Picked, apps.toSet()) }),
+)
+
+/** The release of an app in a backup, where the backup knows it, and then [more]. */
+@Composable
+fun stored(version: String, more: String): String = if (version.isEmpty()) more else stringResource(R.string.ui_app_version, version) + " · " + more
 
 private fun shownApps(ui: RestoreUi): List<String> = ui.run?.packages.orEmpty().sortedBy { (ui.labels[it]?.label ?: it).lowercase() }.take(FIRST_APPS)
 

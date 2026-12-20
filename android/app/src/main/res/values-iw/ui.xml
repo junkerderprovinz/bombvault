@@ -583,6 +583,8 @@
     <string name="ui_last_removed">הוסרו</string>
     <string name="ui_by_hand">ידנית</string>
     <string name="ui_last_changes">שינויים</string>
+    <string name="ui_quick_back">שחזור אפליקציות חסרות</string>
+    <string name="ui_quick_newer">שחזור גרסאות חדשות יותר</string>
     <plurals name="ui_apps">
         <item quantity="one">אפליקציה אחת</item>
         <item quantity="two">שתי אפליקציות</item>

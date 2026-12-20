@@ -583,6 +583,8 @@
     <string name="ui_last_removed">Verwijderd</string>
     <string name="ui_by_hand">Handmatig</string>
     <string name="ui_last_changes">Wijzigingen</string>
+    <string name="ui_quick_back">Ontbrekende apps herstellen</string>
+    <string name="ui_quick_newer">Nieuwere versies herstellen</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

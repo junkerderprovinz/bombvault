@@ -583,6 +583,8 @@
     <string name="ui_last_removed">삭제됨</string>
     <string name="ui_by_hand">수동</string>
     <string name="ui_last_changes">변경 사항</string>
+    <string name="ui_quick_back">없는 앱 복원</string>
+    <string name="ui_quick_newer">더 새로운 버전 복원</string>
     <plurals name="ui_apps">
         <item quantity="other">앱 %d개</item>
     </plurals>
