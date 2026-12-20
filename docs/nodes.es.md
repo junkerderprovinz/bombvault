@@ -14,7 +14,7 @@ Un nodo es otro BombVault que se ha unido al tuyo con la frase de doce palabras,
 - **Un servidor copia contenedores y conjuntos de carpetas, un equipo copia carpetas.** Las VMs, la unidad flash, los conjuntos de datos ZFS y la autocopia se quedan en las instalaciones completas.
 - **Los nodos añadidos con un archivo compose siguen funcionando.** Un nodo así conserva su `APP_KEY` y su `NODE_HOME`, y esta página también se aplica a él. Los nodos nuevos se unen con la frase.
 
-El enlace usa el repetidor propio de la instancia base cuando su grupo tiene uno, y si no, el repetidor del proyecto, incluso cuando la instancia base se empareja sin repetidor.
+El enlace usa el repetidor propio de la instancia base cuando su grupo tiene uno, y si no, el repetidor del proyecto.
 
 ## Antes de empezar {#before-you-start}
 

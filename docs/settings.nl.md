@@ -75,7 +75,7 @@ Een aantal dingen vraagt om een inlogwachtwoord, zoals de herstelkit en bewaarko
 
 ## Koppeling {#pairing}
 
-**Koppeling** met de stapkaarten en **Frase genereren** of **Frase invoeren**. Zodra BombVault een frase heeft, bevat de kaart **Vesting** de naam van deze instantie, **Frase tonen**, **Wijzigen** en **Verlaten**, en dezelfde woorden halen je instanties, je telefoons en de andere apps van de familie binnen. Daaronder komen de apparaten die op **Goedkeuren** wachten, de leden als de kaarten van de pagina Instanties, de andere apps van de vesting met een schakelaar voor elke toestemming tussen de apps en **Back-ups teruggeven aan apps**, en de kaart **Relay** met zijn vier vormen en **Wat de relay ziet**. Zie [Instanties koppelen](offsite-recovery.md#pairing) en [De vesting](offsite-recovery.md#fortress).
+**Koppeling** met de stapkaarten en **Frase genereren** of **Frase invoeren**. Zodra BombVault een frase heeft, bevat de kaart **Vesting** de naam van deze instantie, **Frase tonen**, **Wijzigen** en **Verlaten**, en dezelfde woorden halen je instanties, je telefoons en de andere apps van de familie binnen. Daaronder komen de apparaten die op **Goedkeuren** wachten, de leden als de kaarten van de pagina Instanties, de andere apps van de vesting met een schakelaar voor elke toestemming tussen de apps en **Back-ups teruggeven aan apps**, en de kaart **Relay** met zijn drie vormen en **Wat de relay ziet**. Zie [Instanties koppelen](offsite-recovery.md#pairing) en [De vesting](offsite-recovery.md#fortress).
 
 ## Integraties {#integrations}
 

@@ -205,7 +205,7 @@ Healthchecks pingleri **Bildir** ayarına bağlı değildir, bkz. [Healthchecks]
 
 Başlangıç ekranı nedenini sunucunun kartında söyler:
 
-- **Bağlı değil:** ne sunucunun adresi ne de röle yanıt veriyor. **Röle yok** ile uygulama bir sunucuya yalnızca kendi adresinden ulaşır.
+- **Bağlı değil:** ne sunucunun adresi ne de röle yanıt veriyor.
 - **Sertifikayı kontrol et:** sunucu güvendiğinden başka bir sertifika gösteriyor. Uygulama onu yalnızca yenisine güvendikten sonra açar, bu yüzden değişikliğin senin olduğundan emin ol.
 - **Oturum açma gerekiyor:** adresiyle eklenen bir sunucu parola ister. Bkz. ayrıca [Bir telefon giriş sayfasına düşüyor](#a-phone-lands-on-the-login-page).
 - **Anahtar değişti:** başlangıç ekranı yeni anahtarın parmak izini gösterir ve sayfa yalnızca ona güvendikten sonra açılır. Bkz. [Evden uzakta](android.md#away).

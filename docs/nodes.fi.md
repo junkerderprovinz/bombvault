@@ -14,7 +14,7 @@ Solmu on toinen BombVault, joka on liittynyt omaasi kahdentoista sanan lauseella
 - **Palvelin varmuuskopioi kontteja ja kansiojoukkoja, tietokone kansioita.** Virtuaalikoneet, flash-asema, ZFS-tietojoukot ja itsevarmuuskopio jäävät täysille asennuksille.
 - **Compose-tiedostolla lisätyt solmut toimivat edelleen.** Tällainen solmu pitää `APP_KEY`- ja `NODE_HOME`-arvonsa, ja tämä sivu koskee myös sitä. Uudet solmut liittyvät lauseella.
 
-Yhteys käyttää kotiinstanssin omaa relettä, kun sen ryhmällä on sellainen, ja muuten projektin relettä, myös silloin kun kotiinstanssi pariutuu ilman relettä.
+Yhteys käyttää kotiinstanssin omaa relettä, kun sen ryhmällä on sellainen, ja muuten projektin relettä.
 
 ## Ennen kuin aloitat {#before-you-start}
 

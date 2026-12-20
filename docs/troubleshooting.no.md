@@ -205,7 +205,7 @@ Healthchecks-pingene er uavhengige av **Varsle**, se [Healthchecks](notification
 
 Startskjermen sier hvorfor på serverens kort:
 
-- **Ikke tilkoblet:** verken serverens adresse eller relayet svarer. Ved **Ingen relay** når appen en server bare på dens egen adresse.
+- **Ikke tilkoblet:** verken serverens adresse eller relayet svarer.
 - **Sjekk sertifikat:** serveren viser et annet sertifikat enn det du stolte på. Appen åpner den først når du stoler på det nye, så pass på at endringen er din.
 - **Innlogging kreves:** en server som er lagt til med adressen sin, spør etter passordet. Se også [En telefon havner på innloggingssiden](#a-phone-lands-on-the-login-page).
 - **Nøkkelen er endret:** startskjermen viser fingeravtrykket til den nye nøkkelen, og siden åpnes først når du stoler på den. Se [Borte fra hjemmet](android.md#away).

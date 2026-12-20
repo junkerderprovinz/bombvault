@@ -67,7 +67,7 @@ Uygulamayı yeni telefona kur ve **Eski telefondan taşı** düğmesine dokun. S
 
 Telefon gruba başka bir örnek gibi katılır ve gruptaki tüm sunucuları alır. Her sunucuda ne çalıştığını oturum açmadan grup üzerinden okur, evdeyken doğrudan, evden uzaktayken röle üzerinden. Grubun kendisinin nasıl çalıştığı [Örnekleri eşleştirme](offsite-recovery.md#pairing) altında anlatılır.
 
-Uygulama gruba, evde de, röle üzerinden katılır. Örneklerin **Röle yok** kullanıyorsa, kodu taramadan önce **Ayarlar, Eşleştirme** altında birini seç.
+Uygulama gruba, evde de, grubun rölesi üzerinden katılır. Örneklerinin rölesi **Kendi sunucun** olarak ayarlıysa kodu tara: rölenin adresi kodda vardır, on iki kelimede tek başına yoktur. **Bu örnek** seçildiğinde örneklerin o röleye geçer, telefon ise **ParleyPort** üzerinde kalır.
 
 Bir sunucunun yanındaki **Eşleşmeyi kaldır** onu telefondan kaldırır. Sonuncusunu da kaldırdığında telefon gruptan ayrılır.
 

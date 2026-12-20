@@ -14,7 +14,7 @@ Un nod este un alt BombVault care s-a alăturat celui al tău cu fraza de douăs
 - **Un server face copii ale containerelor și ale seturilor de foldere, un computer face copii ale folderelor.** VM-urile, unitatea flash, seturile de date ZFS și auto-backupul rămân la instalările complete.
 - **Nodurile adăugate cu un fișier compose funcționează în continuare.** Un astfel de nod își păstrează `APP_KEY` și `NODE_HOME`, iar pagina aceasta i se aplică și lui. Nodurile noi se alătură cu fraza.
 
-Legătura folosește relay-ul propriu al instanței-mamă când grupul ei are unul, iar altfel relay-ul proiectului, chiar și când instanța-mamă se împerechează fără relay.
+Legătura folosește relay-ul propriu al instanței-mamă când grupul ei are unul, iar altfel relay-ul proiectului.
 
 ## Înainte să începi {#before-you-start}
 

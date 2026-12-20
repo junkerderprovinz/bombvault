@@ -205,7 +205,7 @@ A Healthchecks pingek nem függnek az **Értesítés** beállítástól, lásd: 
 
 A kezdőképernyő a szerver kártyáján megmondja, miért:
 
-- **Nincs kapcsolat:** sem a szerver címe, sem a relay nem válaszol. A **Nincs relay** esetén az alkalmazás egy szervert csak a saját címén ér el.
+- **Nincs kapcsolat:** sem a szerver címe, sem a relay nem válaszol.
 - **Ellenőrizd a tanúsítványt:** a szerver más tanúsítványt mutat, mint amelyiket elfogadtál. Az alkalmazás csak az új elfogadása után nyitja meg, ezért győződj meg róla, hogy a változás a te műved.
 - **Bejelentkezés szükséges:** a címével hozzáadott szerver a jelszót kéri. Lásd még: [Egy telefon a bejelentkezési oldalra érkezik](#a-phone-lands-on-the-login-page).
 - **A kulcs megváltozott:** a kezdőképernyő az új kulcs ujjlenyomatát mutatja, és az oldal csak az elfogadása után nyílik meg. Lásd: [Otthonról távol](android.md#away).

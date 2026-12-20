@@ -67,7 +67,7 @@ Installa l'app sul telefono nuovo e tocca **Trasferisci da un vecchio telefono**
 
 Il telefono entra nel gruppo come un'altra istanza e riceve tutti i suoi server. Legge ciò che gira su ogni server attraverso il gruppo senza un accesso, a casa direttamente e fuori casa tramite il relay. Come funziona il gruppo in sé è descritto in [Associare le istanze](offsite-recovery.md#pairing).
 
-L'app entra nel gruppo tramite il relay, anche a casa. Se le tue istanze usano **Nessun relay**, scegline uno in **Impostazioni, Associazione** prima di inquadrare il codice.
+L'app entra nel gruppo tramite il suo relay, anche a casa. Se il relay delle tue istanze è su **Auto-ospitato**, inquadra il codice: contiene l'indirizzo del relay, le dodici parole da sole no. Con **Questa istanza** le tue istanze passano a quel relay e il telefono resta su **ParleyPort**.
 
 **Scollega** accanto a un server lo toglie dal telefono. Quando togli l'ultimo, il telefono esce dal gruppo.
 

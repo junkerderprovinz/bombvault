@@ -14,7 +14,7 @@ Een node is een andere BombVault die zich met de frase van twaalf woorden bij de
 - **Een server maakt back-ups van containers en mappensets, een computer van mappen.** VM's, de flash, ZFS-datasets en de zelf-back-up blijven bij volledige installaties.
 - **Nodes die met een compose-bestand zijn toegevoegd, blijven werken.** Zo'n node houdt zijn `APP_KEY` en `NODE_HOME`, en deze pagina geldt ook voor hem. Nieuwe nodes sluiten zich aan met de frase.
 
-De verbinding gebruikt de eigen relay van de thuisinstantie als haar groep er een heeft, en anders de relay van het project, ook als de thuisinstantie zonder relay koppelt.
+De verbinding gebruikt de eigen relay van de thuisinstantie als haar groep er een heeft, en anders de relay van het project.
 
 ## Voordat je begint {#before-you-start}
 

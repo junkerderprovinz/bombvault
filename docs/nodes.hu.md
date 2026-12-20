@@ -14,7 +14,7 @@ A csomópont egy másik BombVault, amely a tizenkét szavas jelmondattal csatlak
 - **A szerver konténereket és mappakészleteket ment, a számítógép mappákat.** A VM-ek, a flash, a ZFS-adatkészletek és az önmentés a teljes telepítéseknél maradnak.
 - **A compose fájllal hozzáadott csomópontok továbbra is működnek.** Egy ilyen csomópont megtartja az `APP_KEY` és a `NODE_HOME` értékét, és ez az oldal rá is vonatkozik. Az új csomópontok a jelmondattal csatlakoznak.
 
-A kapcsolat az anyapéldány saját relayét használja, ha a csoportjának van ilyen, egyébként a projekt relayét, akkor is, ha az anyapéldány relay nélkül párosít.
+A kapcsolat az anyapéldány saját relayét használja, ha a csoportjának van ilyen, egyébként a projekt relayét.
 
 ## Mielőtt elkezded {#before-you-start}
 

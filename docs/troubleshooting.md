@@ -205,7 +205,7 @@ Healthchecks pings do not depend on **Notify**, see [Healthchecks](notifications
 
 The start screen says why on the server's card:
 
-- **Not connected:** neither the server's address nor the relay answers. On **No relay**, the app reaches a server only at its own address.
+- **Not connected:** neither the server's address nor the relay answers.
 - **Check certificate:** the server shows another certificate than the one you trusted. The app opens it only after you trust the new one, so make sure the change is yours.
 - **Sign-in needed:** a server added by its address asks for the password. See also [A phone lands on the login page](#a-phone-lands-on-the-login-page).
 - **The key changed:** the start screen shows the new key's fingerprint, and the page opens only after you trust it. See [Away from home](android.md#away).

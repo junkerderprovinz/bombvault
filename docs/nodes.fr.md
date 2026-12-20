@@ -14,7 +14,7 @@ Un nœud est un autre BombVault qui a rejoint le vôtre avec la phrase de douze 
 - **Un serveur sauvegarde des conteneurs et des ensembles de dossiers, un ordinateur sauvegarde des dossiers.** Les VMs, la clé flash, les jeux de données ZFS et l'auto-sauvegarde restent réservés aux installations complètes.
 - **Les nœuds ajoutés avec un fichier compose continuent de fonctionner.** Un tel nœud garde son `APP_KEY` et son `NODE_HOME`, et cette page s'applique aussi à lui. Les nouveaux nœuds rejoignent avec la phrase.
 
-Le lien passe par le relais propre de l'instance d'attache quand son groupe en a un, et sinon par le relais du projet, même quand l'instance d'attache s'appaire sans relais.
+Le lien passe par le relais propre de l'instance d'attache quand son groupe en a un, et sinon par le relais du projet.
 
 ## Avant de commencer {#before-you-start}
 

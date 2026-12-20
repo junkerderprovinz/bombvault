@@ -67,7 +67,7 @@ Zainstaluj aplikację na nowym telefonie i stuknij **Przenieś ze starego telefo
 
 Telefon dołącza do grupy jak kolejna instancja i dostaje wszystkie jej serwery. To, co działa na każdym serwerze, odczytuje przez grupę bez logowania, w domu bezpośrednio, a poza domem przez przekaźnik. Jak działa sama grupa, opisuje [Parowanie instancji](offsite-recovery.md#pairing).
 
-Aplikacja dołącza do grupy przez przekaźnik, także w domu. Jeśli twoja instancja ma ustawione **Brak relay**, otwórz **Ustawienia, Parowanie** i wybierz przekaźnik, zanim zeskanujesz kod.
+Aplikacja dołącza do grupy przez jej przekaźnik, także w domu. Jeśli przekaźnik twoich instancji jest ustawiony na **Własny**, zeskanuj kod: zawiera adres przekaźnika, którego w samych dwunastu słowach nie ma. Przy opcji **Ta instancja** twoje instancje przechodzą na ten przekaźnik, a telefon zostaje przy **ParleyPort**.
 
 **Rozłącz** obok serwera usuwa go z telefonu. Gdy usuniesz ostatni, telefon opuści grupę.
 

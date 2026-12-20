@@ -205,7 +205,7 @@ Healthchecks-pingar beror inte på **Avisera**, se [Healthchecks](notifications.
 
 Startskärmen säger varför på serverns kort:
 
-- **Inte ansluten:** varken serverns adress eller reläet svarar. På **Inget relä** når appen en server bara på dess egen adress.
+- **Inte ansluten:** varken serverns adress eller reläet svarar.
 - **Kontrollera certifikat:** servern visar ett annat certifikat än det du litade på. Appen öppnar den först när du litar på det nya, så se till att ändringen är din.
 - **Inloggning behövs:** en server som lagts till med sin adress frågar efter lösenordet. Se även [En telefon hamnar på inloggningssidan](#a-phone-lands-on-the-login-page).
 - **Nyckeln ändrades:** startskärmen visar den nya nyckelns fingeravtryck, och sidan öppnas först när du litar på den. Se [Borta från hemmet](android.md#away).

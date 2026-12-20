@@ -205,7 +205,7 @@ Pingy Healthchecks nezávisejí na **Oznámit**, viz [Healthchecks](notification
 
 Úvodní obrazovka řekne důvod na kartě serveru:
 
-- **Nepřipojeno:** neodpovídá ani adresa serveru, ani relay. U **Bez přeposílače** aplikace dosáhne na server jen na jeho vlastní adrese.
+- **Nepřipojeno:** neodpovídá ani adresa serveru, ani relay.
 - **Zkontroluj certifikát:** server ukazuje jiný certifikát než ten, kterému jsi důvěřoval. Aplikace ho otevře, až když novému důvěřuješ, takže se ujisti, že ta změna je tvoje.
 - **Nutné přihlášení:** server přidaný podle adresy se ptá na heslo. Viz také [Telefon skončí na přihlašovací stránce](#a-phone-lands-on-the-login-page).
 - **Klíč se změnil:** úvodní obrazovka ukáže otisk nového klíče a stránka se otevře, až mu důvěřuješ. Viz [Mimo domov](android.md#away).

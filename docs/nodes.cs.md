@@ -14,7 +14,7 @@ Uzel je další BombVault, který se k tvému připojil frází z dvanácti slov
 - **Server zálohuje kontejnery a sady složek, počítač zálohuje složky.** VM, flashka, datové sady ZFS a autozáloha zůstávají plným instalacím.
 - **Uzly přidané souborem compose fungují dál.** Takový uzel si ponechá svůj `APP_KEY` a `NODE_HOME` a tato stránka platí i pro něj. Nové uzly se připojují frází.
 
-Spojení používá vlastní přeposílač domovské instance, když ho její skupina má, a jinak přeposílač projektu, i když se domovská instance páruje bez přeposílače.
+Spojení používá vlastní přeposílač domovské instance, když ho její skupina má, a jinak přeposílač projektu.
 
 ## Než začneš {#before-you-start}
 

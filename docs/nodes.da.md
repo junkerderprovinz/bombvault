@@ -14,7 +14,7 @@ En node er en anden BombVault, der har sluttet sig til din med sætningen på to
 - **En server tager sikkerhedskopier af containere og mappesæt, en computer af mapper.** VM'er, flashdrevet, ZFS-datasæt og auto-sikkerhedskopien bliver hos fulde installationer.
 - **Noder, der blev tilføjet med en compose-fil, virker fortsat.** Sådan en node beholder sin `APP_KEY` og sin `NODE_HOME`, og denne side gælder også for den. Nye noder slutter sig til med sætningen.
 
-Forbindelsen bruger hjemmeinstansens egen videresender, når dens gruppe har en, og ellers projektets videresender, også når hjemmeinstansen parrer uden videresender.
+Forbindelsen bruger hjemmeinstansens egen videresender, når dens gruppe har en, og ellers projektets videresender.
 
 ## Før du går i gang {#before-you-start}
 

@@ -14,7 +14,7 @@ En node er en annen BombVault som har blitt med i din med frasen på tolv ord, f
 - **En server tar sikkerhetskopi av containere og mappesett, en datamaskin av mapper.** VM-er, flash-stasjonen, ZFS-datasett og auto-sikkerhetskopien blir hos fullstendige installasjoner.
 - **Noder som ble lagt til med en compose-fil, virker fortsatt.** En slik node beholder `APP_KEY` og `NODE_HOME`, og denne siden gjelder også for den. Nye noder blir med ved hjelp av frasen.
 
-Forbindelsen bruker hjemmeinstansens eget relay når gruppen har et, og ellers prosjektets relay, også når hjemmeinstansen parer uten relay.
+Forbindelsen bruker hjemmeinstansens eget relay når gruppen har et, og ellers prosjektets relay.
 
 ## Før du begynner {#before-you-start}
 

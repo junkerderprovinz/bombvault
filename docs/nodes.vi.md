@@ -14,7 +14,7 @@ Node là một BombVault khác đã tham gia vào BombVault của bạn bằng c
 - **Máy chủ sao lưu container và bộ thư mục, máy tính sao lưu thư mục.** VM, ổ flash, tập dữ liệu ZFS và bản tự sao lưu vẫn là việc của bản cài đầy đủ.
 - **Node được thêm bằng tệp compose vẫn chạy tiếp.** Một node như vậy giữ `APP_KEY` và `NODE_HOME` của nó, và trang này cũng áp dụng cho nó. Node mới tham gia bằng cụm từ.
 
-Kết nối dùng relay riêng của phiên bản chủ khi nhóm của phiên bản chủ có relay riêng, nếu không thì dùng relay của dự án, kể cả khi phiên bản chủ ghép nối mà không dùng relay.
+Kết nối dùng relay riêng của phiên bản chủ khi nhóm của phiên bản chủ có relay riêng, nếu không thì dùng relay của dự án.
 
 ## Trước khi bắt đầu {#before-you-start}
 

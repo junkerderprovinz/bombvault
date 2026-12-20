@@ -14,7 +14,7 @@ Węzeł to inny BombVault, który dołączył do Twojego za pomocą frazy z dwun
 - **Serwer kopiuje kontenery i zestawy folderów, komputer kopiuje foldery.** Maszyny wirtualne, dysk flash, zbiory danych ZFS i autokopia zostają przy pełnych instalacjach.
 - **Węzły dodane plikiem compose działają dalej.** Taki węzeł zachowuje swój `APP_KEY` i `NODE_HOME`, a ta strona dotyczy także jego. Nowe węzły dołączają za pomocą frazy.
 
-Łącze używa własnego relay instancji domowej, gdy jej grupa go ma, a w przeciwnym razie relay projektu, także wtedy, gdy instancja domowa paruje się bez relay.
+Łącze używa własnego relay instancji domowej, gdy jej grupa go ma, a w przeciwnym razie relay projektu.
 
 ## Zanim zaczniesz {#before-you-start}
 

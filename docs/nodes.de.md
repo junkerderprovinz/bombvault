@@ -14,7 +14,7 @@ Ein Knoten ist ein weiteres BombVault, das deinem mit der Phrase aus zwölf Wör
 - **Ein Server sichert Container und Ordner-Sets, ein Computer sichert Ordner.** VMs, der Flash, ZFS-Datasets und das Selbstbackup bleiben vollen Installationen vorbehalten.
 - **Knoten, die mit einer Compose-Datei hinzugefügt wurden, laufen weiter.** So ein Knoten behält seinen `APP_KEY` und sein `NODE_HOME`, und diese Seite gilt auch für ihn. Neue Knoten treten mit der Phrase bei.
 
-Die Verbindung nutzt das eigene Relay der Heiminstanz, wenn ihre Gruppe eines hat, sonst das Relay des Projekts. Das gilt auch, wenn die Heiminstanz ohne Relay koppelt.
+Die Verbindung nutzt das eigene Relay der Heiminstanz, wenn ihre Gruppe eines hat, sonst das Relay des Projekts.
 
 ## Bevor du anfängst {#before-you-start}
 

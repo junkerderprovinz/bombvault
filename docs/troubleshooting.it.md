@@ -205,7 +205,7 @@ I ping di Healthchecks non dipendono da **Notifica**, vedi [Healthchecks](notifi
 
 La schermata iniziale dice il perché sulla scheda del server:
 
-- **Non collegato:** né l'indirizzo del server né il relay rispondono. Con **Nessun relay**, l'app raggiunge un server solo al suo indirizzo.
+- **Non collegato:** né l'indirizzo del server né il relay rispondono.
 - **Verifica certificato:** il server mostra un certificato diverso da quello di cui ti sei fidato. L'app lo apre solo dopo che ti fidi del nuovo, quindi assicurati che il cambio sia tuo.
 - **Accesso necessario:** un server aggiunto con il suo indirizzo chiede la password. Vedi anche [Un telefono finisce nella pagina di accesso](#a-phone-lands-on-the-login-page).
 - **La chiave è cambiata:** la schermata iniziale mostra l'impronta della nuova chiave, e la pagina si apre solo dopo che ti fidi. Vedi [Fuori casa](android.md#away).

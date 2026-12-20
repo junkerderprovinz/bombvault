@@ -75,7 +75,7 @@ Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tal
 
 ## Pariliitos {#pairing}
 
-**Pariliitos** vaihekortteineen sekä **Luo lause** tai **Syötä lause**. Kun BombVaultilla on lause, **Linnoitus**-kortissa ovat tämän ilmentymän nimi, **Näytä lause**, **Vaihda** ja **Poistu**, ja samat sanat tuovat mukaan instanssisi, puhelimesi ja perheen muut sovellukset. Sen alla ovat laitteet, jotka odottavat **Hyväksy**-painallusta, jäsenet Ilmentymät-sivun kortteina, linnoituksen muut sovellukset, joissa on kytkin jokaiselle sovellusten väliselle luvalle ja **Palauta varmuuskopiot sovelluksille**, sekä **Rele**-kortti neljine lomakkeineen ja **Mitä rele näkee**. Katso [Ilmentymien pariliitos](offsite-recovery.md#pairing) ja [Linnoitus](offsite-recovery.md#fortress).
+**Pariliitos** vaihekortteineen sekä **Luo lause** tai **Syötä lause**. Kun BombVaultilla on lause, **Linnoitus**-kortissa ovat tämän ilmentymän nimi, **Näytä lause**, **Vaihda** ja **Poistu**, ja samat sanat tuovat mukaan instanssisi, puhelimesi ja perheen muut sovellukset. Sen alla ovat laitteet, jotka odottavat **Hyväksy**-painallusta, jäsenet Ilmentymät-sivun kortteina, linnoituksen muut sovellukset, joissa on kytkin jokaiselle sovellusten väliselle luvalle ja **Palauta varmuuskopiot sovelluksille**, sekä **Rele**-kortti kolmine muotoineen ja **Mitä rele näkee**. Katso [Ilmentymien pariliitos](offsite-recovery.md#pairing) ja [Linnoitus](offsite-recovery.md#fortress).
 
 ## Integraatiot {#integrations}
 

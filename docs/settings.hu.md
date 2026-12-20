@@ -75,7 +75,7 @@ Néhány dologhoz belépési jelszó kell, például a helyreállítási csomagh
 
 ## Párosítás {#pairing}
 
-A **Párosítás** a lépéskártyákkal és a **Jelmondat létrehozása** vagy a **Jelmondat megadása** lehetőséggel. Amint a BombVaultnak van jelmondata, az **Erőd** kártyán ott van ennek a példánynak a neve, a **Jelmondat megjelenítése**, a **Módosítás** és a **Kilépés**, és ugyanezek a szavak hozzák be a példányaidat, a telefonjaidat és a család többi alkalmazását. Alatta jönnek a **Jóváhagyás** gombra váró eszközök, a tagok a Példányok oldal kártyáiként, az erőd többi alkalmazása az alkalmazások közötti minden engedélyhez saját kapcsolóval és a **Mentések visszaadása az alkalmazásoknak** elemmel, valamint a **Relay** kártya a négy formájával és a **Mit lát a relay** résszel. Lásd: [Példányok párosítása](offsite-recovery.md#pairing) és [Az erőd](offsite-recovery.md#fortress).
+A **Párosítás** a lépéskártyákkal és a **Jelmondat létrehozása** vagy a **Jelmondat megadása** lehetőséggel. Amint a BombVaultnak van jelmondata, az **Erőd** kártyán ott van ennek a példánynak a neve, a **Jelmondat megjelenítése**, a **Módosítás** és a **Kilépés**, és ugyanezek a szavak hozzák be a példányaidat, a telefonjaidat és a család többi alkalmazását. Alatta jönnek a **Jóváhagyás** gombra váró eszközök, a tagok a Példányok oldal kártyáiként, az erőd többi alkalmazása az alkalmazások közötti minden engedélyhez saját kapcsolóval és a **Mentések visszaadása az alkalmazásoknak** elemmel, valamint a **Relay** kártya a három formájával és a **Mit lát a relay** résszel. Lásd: [Példányok párosítása](offsite-recovery.md#pairing) és [Az erőd](offsite-recovery.md#fortress).
 
 ## Integrációk {#integrations}
 

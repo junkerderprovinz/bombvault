@@ -205,7 +205,7 @@ Các ping Healthchecks không phụ thuộc vào **Thông báo**, xem [Healthche
 
 Màn hình bắt đầu cho biết lý do trên thẻ của máy chủ:
 
-- **Chưa kết nối:** cả địa chỉ của máy chủ lẫn relay đều không trả lời. Với **Không dùng relay**, ứng dụng chỉ tới được máy chủ ở địa chỉ riêng của nó.
+- **Chưa kết nối:** cả địa chỉ của máy chủ lẫn relay đều không trả lời.
 - **Kiểm tra chứng chỉ:** máy chủ trình ra một chứng chỉ khác với cái bạn đã tin cậy. Ứng dụng chỉ mở nó sau khi bạn tin cậy chứng chỉ mới, nên hãy chắc rằng thay đổi đó là của bạn.
 - **Cần đăng nhập:** một máy chủ được thêm bằng địa chỉ sẽ hỏi mật khẩu. Xem thêm [Điện thoại bị đưa tới trang đăng nhập](#a-phone-lands-on-the-login-page).
 - **Khóa của máy chủ đã thay đổi:** màn hình bắt đầu hiện dấu vân tay của khóa mới, và trang chỉ mở sau khi bạn tin cậy nó. Xem [Khi ở xa nhà](android.md#away).

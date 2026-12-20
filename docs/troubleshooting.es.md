@@ -205,7 +205,7 @@ Los pings de Healthchecks no dependen de **Notificar**, consulta [Healthchecks](
 
 La pantalla de inicio dice por qué en la tarjeta del servidor:
 
-- **Sin conexión:** no responden ni la dirección del servidor ni el repetidor. Con **Sin repetidor**, la app llega a un servidor solo en su propia dirección.
+- **Sin conexión:** no responden ni la dirección del servidor ni el repetidor.
 - **Comprobar certificado:** el servidor muestra otro certificado distinto del que habías aceptado. La app solo lo abre después de que confíes en el nuevo, así que asegúrate de que el cambio es tuyo.
 - **Inicio de sesión necesario:** un servidor añadido por su dirección pide la contraseña. Consulta también [Un teléfono acaba en la página de inicio de sesión](#a-phone-lands-on-the-login-page).
 - **La clave cambió:** la pantalla de inicio muestra la huella de la clave nueva, y la página solo se abre después de que confíes en ella. Consulta [Fuera de casa](android.md#away).

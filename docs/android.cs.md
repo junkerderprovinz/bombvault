@@ -67,7 +67,7 @@ Nainstaluj aplikaci do nového telefonu a klepni na **Přenést ze starého tele
 
 Telefon se připojí ke skupině jako další instance a dostane všechny její servery. Co na jednotlivých serverech běží, čte přes skupinu bez přihlášení, doma přímo a mimo domov přes relay. Jak funguje samotná skupina, popisuje [Párování instancí](offsite-recovery.md#pairing).
 
-Aplikace se ke skupině připojuje přes relay, i doma. Pokud je tvoje instance nastavená na **Bez přeposílače**, vyber v **Nastavení, Párování** relay dřív, než kód naskenuješ.
+Aplikace se ke skupině připojuje přes její relay, i doma. Pokud mají tvoje instance relay nastavené na **Vlastní server**, naskenuj kód: obsahuje adresu relay, kterou samotných dvanáct slov nemá. U volby **Tato instance** přejdou tvoje instance na toto relay a telefon zůstane u **ParleyPort**.
 
 **Odpárovat** vedle serveru ho z telefonu odebere. Když odebereš poslední, telefon skupinu opustí.
 

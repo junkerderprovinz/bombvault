@@ -205,7 +205,7 @@ Os pings do Healthchecks não dependem de **Notificar**, vê [Healthchecks](noti
 
 O ecrã inicial diz porquê no cartão do servidor:
 
-- **Não ligada:** nem o endereço do servidor nem o relay respondem. Em **Sem relay**, a aplicação só alcança um servidor no seu próprio endereço.
+- **Não ligada:** nem o endereço do servidor nem o relay respondem.
 - **Verificar certificado:** o servidor mostra outro certificado, diferente daquele em que confiaste. A aplicação só o abre depois de confiares no novo, por isso garante que a mudança é tua.
 - **Início de sessão necessário:** um servidor adicionado pelo endereço pede a palavra-passe. Vê também [Um telemóvel vai parar à página de início de sessão](#a-phone-lands-on-the-login-page).
 - **A chave mudou:** o ecrã inicial mostra a impressão digital da chave nova, e a página só abre depois de confiares nela. Vê [Fora de casa](android.md#away).

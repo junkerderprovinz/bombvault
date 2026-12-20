@@ -67,7 +67,7 @@ Instala la app en el teléfono nuevo y toca **Traer desde un móvil antiguo**. C
 
 El teléfono se une al grupo como una instancia más y recibe todos sus servidores. Lee lo que se ejecuta en cada servidor a través del grupo sin iniciar sesión, en casa directamente y fuera de casa mediante el repetidor. Cómo funciona el grupo en sí se explica en [Emparejar instancias](offsite-recovery.md#pairing).
 
-La app se une al grupo a través del repetidor, también en casa. Si tus instancias usan **Sin repetidor**, elige uno en **Ajustes, Emparejamiento** antes de escanear el código.
+La app se une al grupo a través de su repetidor, también en casa. Si el repetidor de tus instancias está en **Autoalojado**, escanea el código: lleva la dirección del repetidor, y las doce palabras por sí solas no. Con **Esta instancia**, tus instancias pasan a ese repetidor y el móvil sigue en **ParleyPort**.
 
 **Desvincular**, junto a un servidor, lo quita del teléfono. Cuando quitas el último, el teléfono sale del grupo.
 

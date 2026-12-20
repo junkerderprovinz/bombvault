@@ -14,7 +14,7 @@ Um nó é outro BombVault que se juntou ao teu com a frase de doze palavras, por
 - **Um servidor faz backup de containers e conjuntos de pastas, um computador faz backup de pastas.** As VMs, a unidade flash, os conjuntos de dados ZFS e o auto-backup ficam para as instalações completas.
 - **Os nós adicionados com um ficheiro compose continuam a funcionar.** Um nó assim mantém a sua `APP_KEY` e o seu `NODE_HOME`, e esta página também se aplica a ele. Os nós novos juntam-se com a frase.
 
-A ligação usa o relay próprio da instância base quando o seu grupo tem um, e caso contrário o relay do projeto, mesmo quando a instância base emparelha sem relay.
+A ligação usa o relay próprio da instância base quando o seu grupo tem um, e caso contrário o relay do projeto.
 
 ## Antes de começar {#before-you-start}
 

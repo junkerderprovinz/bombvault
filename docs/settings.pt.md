@@ -75,7 +75,7 @@ Várias coisas precisam de uma palavra-passe de acesso, como o kit de recuperaç
 
 ## Emparelhamento {#pairing}
 
-**Emparelhamento** com os cartões de passos e **Gerar frase** ou **Introduzir frase**. Assim que o BombVault tem uma frase, o cartão **Fortaleza** reúne o nome desta instância, **Mostrar frase**, **Alterar** e **Sair**, e as mesmas palavras trazem as tuas instâncias, os teus telemóveis e as outras apps da família. Por baixo vêm os dispositivos à espera de **Aprovar**, os membros nos cartões da página Instâncias, as outras apps da fortaleza com um interruptor para cada permissão entre as apps e **Devolver backups às apps**, e o cartão **Relay** com as suas quatro formas e **O que o relay vê**. Vê [Emparelhar instâncias](offsite-recovery.md#pairing) e [A fortaleza](offsite-recovery.md#fortress).
+**Emparelhamento** com os cartões de passos e **Gerar frase** ou **Introduzir frase**. Assim que o BombVault tem uma frase, o cartão **Fortaleza** reúne o nome desta instância, **Mostrar frase**, **Alterar** e **Sair**, e as mesmas palavras trazem as tuas instâncias, os teus telemóveis e as outras apps da família. Por baixo vêm os dispositivos à espera de **Aprovar**, os membros nos cartões da página Instâncias, as outras apps da fortaleza com um interruptor para cada permissão entre as apps e **Devolver backups às apps**, e o cartão **Relay** com as suas três formas e **O que o relay vê**. Vê [Emparelhar instâncias](offsite-recovery.md#pairing) e [A fortaleza](offsite-recovery.md#fortress).
 
 ## Integrações {#integrations}
 

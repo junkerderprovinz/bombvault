@@ -67,7 +67,7 @@ Installera appen på den nya telefonen och tryck på **Flytta från en gammal te
 
 Telefonen går med i gruppen som ännu en instans och får alla servrar i den. Den läser via gruppen vad som körs på varje server utan inloggning, direkt hemma och via reläet borta. Hur själva gruppen fungerar beskrivs under [Parkoppling av instanser](offsite-recovery.md#pairing).
 
-Appen går med i gruppen via reläet, även hemma. Står din instans på **Inget relä**, välj ett under **Inställningar, Parkoppling** innan du skannar koden.
+Appen går med i gruppen via gruppens relä, även hemma. Står reläet för dina instanser på **Självhostad** skannar du koden: den innehåller reläets adress, och det gör inte de tolv orden ensamma. Med **Den här instansen** går dina instanser över till det reläet medan telefonen stannar på **ParleyPort**.
 
 **Koppla från** bredvid en server tar bort den från telefonen. När du tar bort den sista lämnar telefonen gruppen.
 

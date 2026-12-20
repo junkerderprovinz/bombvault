@@ -205,7 +205,7 @@ Healthchecks-pings zijn niet afhankelijk van **Melden**, zie [Healthchecks](noti
 
 Het startscherm zegt op de kaart van de server waarom:
 
-- **Niet verbonden:** noch het adres van de server noch de relay antwoordt. Op **Geen relay** bereikt de app een server alleen op zijn eigen adres.
+- **Niet verbonden:** noch het adres van de server noch de relay antwoordt.
 - **Certificaat controleren:** de server toont een ander certificaat dan het certificaat dat je vertrouwde. De app opent hem pas nadat je het nieuwe vertrouwt, dus zorg dat de wijziging van jou is.
 - **Aanmelden nodig:** een server die via zijn adres is toegevoegd, vraagt om het wachtwoord. Zie ook [Een telefoon belandt op de inlogpagina](#a-phone-lands-on-the-login-page).
 - **De sleutel is veranderd:** het startscherm toont de vingerafdruk van de nieuwe sleutel, en de pagina opent pas nadat je hem vertrouwt. Zie [Onderweg](android.md#away).

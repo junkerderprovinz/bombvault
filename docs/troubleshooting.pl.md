@@ -205,7 +205,7 @@ Pingi Healthchecks nie zależą od **Powiadom**, zobacz [Healthchecks](notificat
 
 Ekran startowy mówi na karcie serwera dlaczego:
 
-- **Brak połączenia:** nie odpowiada ani adres serwera, ani relay. Przy **Bez relay** aplikacja dociera do serwera tylko pod jego własnym adresem.
+- **Brak połączenia:** nie odpowiada ani adres serwera, ani relay.
 - **Sprawdź certyfikat:** serwer pokazuje inny certyfikat niż ten, któremu zaufałeś. Aplikacja otwiera go dopiero po zaufaniu nowemu, więc upewnij się, że zmiana jest Twoja.
 - **Wymagane logowanie:** serwer dodany po adresie pyta o hasło. Zobacz też [Telefon trafia na stronę logowania](#a-phone-lands-on-the-login-page).
 - **Klucz się zmienił:** ekran startowy pokazuje odcisk nowego klucza, a strona otwiera się dopiero po zaufaniu mu. Zobacz [Poza domem](android.md#away).

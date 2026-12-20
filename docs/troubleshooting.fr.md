@@ -205,7 +205,7 @@ Les pings Healthchecks ne dépendent pas de **Notifier**, voir [Healthchecks](no
 
 L'écran d'accueil dit pourquoi sur la carte du serveur :
 
-- **Non connecté :** ni l'adresse du serveur ni le relais ne répondent. Avec **Aucun relais**, l'application n'atteint un serveur qu'à son adresse propre.
+- **Non connecté :** ni l'adresse du serveur ni le relais ne répondent.
 - **Vérifier le certificat :** le serveur présente un autre certificat que celui que vous aviez approuvé. L'application ne l'ouvre qu'après que vous avez approuvé le nouveau, assurez-vous donc que le changement vient de vous.
 - **Connexion nécessaire :** un serveur ajouté par son adresse demande le mot de passe. Voir aussi [Un téléphone arrive sur la page de connexion](#a-phone-lands-on-the-login-page).
 - **La clé a changé :** l'écran d'accueil montre l'empreinte de la nouvelle clé, et la page ne s'ouvre qu'après que vous l'avez approuvée. Voir [Hors de chez soi](android.md#away).

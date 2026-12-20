@@ -14,7 +14,7 @@ A node is another BombVault that joined yours with the twelve-word phrase, for e
 - **A server backs up containers and folder sets, a computer backs up folders.** VMs, the flash drive, ZFS datasets and the self-backup stay with full installs.
 - **Nodes added with a compose file keep working.** Such a node keeps its `APP_KEY` and `NODE_HOME`, and this page applies to it as well. New nodes join with the phrase.
 
-The link uses home's own relay when its group has one, and the project relay otherwise, even when home pairs without a relay.
+The link uses home's own relay when its group has one, and the project relay otherwise.
 
 ## Before you start {#before-you-start}
 

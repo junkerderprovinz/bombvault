@@ -14,7 +14,7 @@ En nod är en annan BombVault som har gått med i din med frasen på tolv ord, t
 - **En server säkerhetskopierar containrar och mappuppsättningar, en dator säkerhetskopierar mappar.** VM:ar, flashenheten, ZFS-datauppsättningar och auto-säkerhetskopian stannar hos fullständiga installationer.
 - **Noder som lagts till med en compose-fil fungerar som förut.** En sådan nod behåller sin `APP_KEY` och sin `NODE_HOME`, och den här sidan gäller för den också. Nya noder går med via frasen.
 
-Länken använder hemmainstansens eget relä när dess grupp har ett, och annars projektets relä, även när hemmainstansen parkopplar utan relä.
+Länken använder hemmainstansens eget relä när dess grupp har ett, och annars projektets relä.
 
 ## Innan du börjar {#before-you-start}
 

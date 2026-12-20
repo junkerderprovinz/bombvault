@@ -67,7 +67,7 @@ Instalează aplicația pe telefonul nou și atinge **Mută de pe un telefon vech
 
 Telefonul intră în grup ca încă o instanță și primește toate serverele din el. Citește ce rulează pe fiecare server prin grup, fără autentificare, direct când ești acasă și prin releu când ești plecat. Felul în care funcționează grupul însuși este descris la [Împerecherea instanțelor](offsite-recovery.md#pairing).
 
-Aplicația intră în grup prin releu, și acasă. Dacă instanța ta este pe **Fără relay**, alege unul în **Setări, Împerechere** înainte să scanezi codul.
+Aplicația intră în grup prin releul acestuia, și acasă. Dacă releul instanțelor tale este pe **Auto-găzduit**, scanează codul: el conține adresa releului, iar cele douăsprezece cuvinte singure nu. Cu **Această instanță**, instanțele tale trec pe acel releu, iar telefonul rămâne pe **ParleyPort**.
 
 **Dezasociază**, lângă un server, îl scoate de pe telefon. Când îl scoți pe ultimul, telefonul părăsește grupul.
 

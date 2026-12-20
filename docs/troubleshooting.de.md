@@ -205,7 +205,7 @@ Die Healthchecks-Pings hängen nicht von **Benachrichtigen** ab, siehe [Healthch
 
 Der Startbildschirm sagt auf der Karte des Servers warum:
 
-- **Nicht verbunden:** Weder die Adresse des Servers noch das Relay antwortet. Bei **Kein Relay** erreicht die App einen Server nur unter seiner eigenen Adresse.
+- **Nicht verbunden:** Weder die Adresse des Servers noch das Relay antwortet.
 - **Zertifikat prüfen:** Der Server zeigt ein anderes Zertifikat als das, dem du vertraut hast. Die App öffnet ihn erst, nachdem du dem neuen vertraust, stelle also sicher, dass die Änderung von dir kam.
 - **Anmeldung nötig:** Ein über seine Adresse hinzugefügter Server fragt nach dem Passwort. Siehe auch [Ein Handy landet auf der Login-Seite](#a-phone-lands-on-the-login-page).
 - **Der Schlüssel hat sich geändert:** Der Startbildschirm zeigt den Fingerabdruck des neuen Schlüssels, und die Seite öffnet sich erst, nachdem du ihm vertraust. Siehe [Unterwegs](android.md#away).

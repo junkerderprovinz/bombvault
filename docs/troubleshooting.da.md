@@ -205,7 +205,7 @@ Healthchecks-ping afhænger ikke af **Underret**, se [Healthchecks](notification
 
 Startskærmen siger hvorfor på serverens kort:
 
-- **Ikke forbundet:** Hverken serverens adresse eller relayet svarer. Ved **Ingen videresender** når appen kun en server på dens egen adresse.
+- **Ikke forbundet:** Hverken serverens adresse eller relayet svarer.
 - **Tjek certifikat:** Serveren viser et andet certifikat end det, du stolede på. Appen åbner den først, når du stoler på det nye, så sørg for, at ændringen er din.
 - **Login påkrævet:** En server tilføjet med sin adresse beder om adgangskoden. Se også [En telefon havner på loginsiden](#a-phone-lands-on-the-login-page).
 - **Nøglen er ændret:** Startskærmen viser den nye nøgles fingeraftryk, og siden åbner først, når du stoler på den. Se [Væk hjemmefra](android.md#away).

@@ -75,7 +75,7 @@ Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a u
 
 ## Párování {#pairing}
 
-**Párování** s kartami kroků a **Vygenerovat frázi** nebo **Zadat frázi**. Jakmile má BombVault frázi, karta **Pevnost** obsahuje jméno této instance, **Zobrazit frázi**, **Změnit** a **Opustit**, a stejná slova přivedou tvoje instance, tvoje telefony i ostatní aplikace z rodiny. Pod ní jsou zařízení čekající na **Schválit**, členové jako karty ze stránky Instance, ostatní aplikace pevnosti s přepínačem pro každé oprávnění mezi aplikacemi a **Vracet zálohy aplikacím** a karta **Přeposílač** se svými čtyřmi podobami a **Co přeposílač vidí**. Viz [Párování instancí](offsite-recovery.md#pairing) a [Pevnost](offsite-recovery.md#fortress).
+**Párování** s kartami kroků a **Vygenerovat frázi** nebo **Zadat frázi**. Jakmile má BombVault frázi, karta **Pevnost** obsahuje jméno této instance, **Zobrazit frázi**, **Změnit** a **Opustit**, a stejná slova přivedou tvoje instance, tvoje telefony i ostatní aplikace z rodiny. Pod ní jsou zařízení čekající na **Schválit**, členové jako karty ze stránky Instance, ostatní aplikace pevnosti s přepínačem pro každé oprávnění mezi aplikacemi a **Vracet zálohy aplikacím** a karta **Přeposílač** se svými třemi podobami a **Co přeposílač vidí**. Viz [Párování instancí](offsite-recovery.md#pairing) a [Pevnost](offsite-recovery.md#fortress).
 
 ## Integrace {#integrations}
 

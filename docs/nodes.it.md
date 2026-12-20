@@ -14,7 +14,7 @@ Un nodo è un altro BombVault che si è unito al tuo con la frase di dodici paro
 - **Un server fa il backup di container e set di cartelle, un computer di cartelle.** VM, chiavetta flash, dataset ZFS e auto-backup restano alle installazioni complete.
 - **I nodi aggiunti con un file compose continuano a funzionare.** Un nodo del genere mantiene la sua `APP_KEY` e il suo `NODE_HOME`, e questa pagina vale anche per lui. I nuovi nodi si uniscono con la frase.
 
-Il collegamento usa il relay dell'istanza madre quando il suo gruppo ne ha uno, altrimenti il relay del progetto, anche quando l'istanza madre si associa senza relay.
+Il collegamento usa il relay dell'istanza madre quando il suo gruppo ne ha uno, altrimenti il relay del progetto.
 
 ## Prima di iniziare {#before-you-start}
 

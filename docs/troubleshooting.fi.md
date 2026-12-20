@@ -205,7 +205,7 @@ Healthchecks-pingit eivät riipu **Ilmoita**-valinnasta, katso [Healthchecks](no
 
 Aloitusnäyttö kertoo syyn palvelimen kortilla:
 
-- **Ei yhteyttä:** palvelimen osoite eikä rele vastaa. Arvolla **Ei relettä** sovellus tavoittaa palvelimen vain sen omassa osoitteessa.
+- **Ei yhteyttä:** palvelimen osoite eikä rele vastaa.
 - **Tarkista varmenne:** palvelin näyttää toisen varmenteen kuin sen, johon luotit. Sovellus avaa sen vasta, kun luotat uuteen, joten varmista, että muutos on sinun.
 - **Kirjautuminen tarvitaan:** osoitteella lisätty palvelin kysyy salasanaa. Katso myös [Puhelin päätyy kirjautumissivulle](#a-phone-lands-on-the-login-page).
 - **Avain muuttui:** aloitusnäyttö näyttää uuden avaimen sormenjäljen, ja sivu aukeaa vasta, kun luotat siihen. Katso [Kodin ulkopuolella](android.md#away).

@@ -14,7 +14,7 @@ Düğüm, on iki kelimelik ifadeyle seninkine katılmış başka bir BombVault't
 - **Bir sunucu konteynerleri ve klasör kümelerini, bir bilgisayar klasörleri yedekler.** VM'ler, flash sürücü, ZFS veri kümeleri ve öz yedek tam kurulumlarda kalır.
 - **Compose dosyasıyla eklenmiş düğümler çalışmaya devam eder.** Böyle bir düğüm `APP_KEY` ve `NODE_HOME` değerlerini korur ve bu sayfa onun için de geçerlidir. Yeni düğümler ifadeyle katılır.
 
-Bağlantı, grubunda varsa ana örneğin kendi rölesini, yoksa projenin rölesini kullanır, ana örnek röle olmadan eşleşse bile.
+Bağlantı, grubunda varsa ana örneğin kendi rölesini, yoksa projenin rölesini kullanır.
 
 ## Başlamadan önce {#before-you-start}
 
