@@ -81,6 +81,9 @@ android {
         includeInApk = false
     }
 
+    // The news in the app are the notes of the releases.
+    sourceSets["main"].assets.srcDir("../../internal/releasenotes/notes")
+
     buildFeatures {
         compose = true
     }

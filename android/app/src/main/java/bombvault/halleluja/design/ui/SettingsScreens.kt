@@ -69,9 +69,9 @@ fun SettingsPage(c: AppController, host: HostState, route: String, tour: GlimTou
 @Composable
 private fun SettingsHome(c: AppController, host: HostState, tour: GlimTourState) = SubPage(c, stringResource(R.string.ui_tab_settings)) {
     @Composable
-    fun row(page: String, name: Int, glyph: GlimGlyphData, open: Boolean = false) = ListRow(
+    fun row(page: String, name: Int, glyph: GlimGlyphData, open: Boolean = false, end: @Composable () -> Unit = { if (open) OpenBadge() }) = ListRow(
         stringResource(name), Modifier.glimTourTarget(tour, page, 8.dp), glyph, onClick = { c.go("${AppController.SETTINGS}/$page") },
-    ) { if (open) OpenBadge() }
+    ) { end() }
     if (c.phoneMode) {
         val root by c.root.state.collectAsState()
         val battery by c.battery.state.collectAsState()
@@ -93,7 +93,7 @@ private fun SettingsHome(c: AppController, host: HostState, tour: GlimTourState)
         row("sperre", R.string.ui_set_lock, GlimGlyphs.unlock)
         if (c.phoneMode) ListRow(stringResource(R.string.ui_tile), glyph = GlimGlyphs.backupNow, onClick = { c.window = Window.Tile })
         row("sicherung", R.string.ui_set_file, GlimGlyphs.exportGlyph)
-        row("info", R.string.ui_set_info, GlimGlyphs.info)
+        row("info", R.string.ui_set_info, GlimGlyphs.info) { NewsDot(c) }
     }
 }
 

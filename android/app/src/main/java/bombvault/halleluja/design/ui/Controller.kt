@@ -28,6 +28,7 @@ import bombvault.halleluja.design.model.Folder
 import bombvault.halleluja.design.model.LockAfter
 import bombvault.halleluja.design.model.Look
 import bombvault.halleluja.design.model.MoveStep
+import bombvault.halleluja.design.model.NoteBlock
 import bombvault.halleluja.design.model.OpenPointsModel
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.Plan
@@ -41,7 +42,9 @@ import bombvault.halleluja.design.model.StorageModel
 import bombvault.halleluja.design.model.StorageRoomModel
 import bombvault.halleluja.design.model.Theme
 import bombvault.halleluja.design.model.Timing
+import bombvault.halleluja.design.model.noteBlocks
 import bombvault.halleluja.design.model.readActivity
+import bombvault.halleluja.design.model.releasesToShow
 import bombvault.halleluja.design.moveModel
 import bombvault.halleluja.design.phoneName
 import bombvault.halleluja.design.recoveryModel
@@ -85,6 +88,7 @@ sealed interface Window {
     data class PickFolder(val use: FolderUse) : Window
     data object Cleanup : Window
     data object Tile : Window
+    data object News : Window
 }
 
 /** The state of the screens and what they ask of the engine and the activity. */
@@ -127,6 +131,28 @@ class AppController(
     private fun changed() {
         rev++
         openPoints.refresh()
+    }
+
+    private val running get() = host.state.value.version
+
+    /** Whether an update brought something the person has not looked at. */
+    val newsWaits get() = read { store.newsWaits(running) }
+
+    /** Opens the news of every release since the last look, which counts as having seen them. */
+    fun openNews() {
+        newsShown = releasesToShow(context.assets.list("").orEmpty().asList(), store.newsSeen, running)
+        write { store.newsSeen = running }
+        window = Window.News
+    }
+
+    /** The releases the news window shows, the newest first. */
+    var newsShown by mutableStateOf<List<String>>(emptyList())
+        private set
+
+    fun notesOf(release: String): List<NoteBlock> = noteBlocks(context.assets.open("v$release.md").bufferedReader().use { it.readText() })
+
+    init {
+        store.beginNews(running)
     }
 
     /** Reads again what Android may have changed while another page was in front. */

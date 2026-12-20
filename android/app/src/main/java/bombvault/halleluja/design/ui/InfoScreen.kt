@@ -39,7 +39,7 @@ import io.github.junkerderprovinz.glimstone.glimType
 import kotlinx.coroutines.delay
 
 private const val HOME = "https://github.com/junkerderprovinz"
-private const val REPO = "$HOME/bombvault"
+const val REPO = "$HOME/bombvault"
 private const val BITCOIN = "bc1q078lt57t4n5zq5md3knz3ythum0w78zmjw5eda"
 
 // Goes up together with GLIMSTONE_REF in the Android workflow.
@@ -54,7 +54,10 @@ fun InfoPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.st
             GlimText(stringResource(R.string.app_name), Modifier.weight(1f), weight = GlimType.strong)
             VersionLink(c, host.version, page)
         }
-        Btn(stringResource(R.string.ui_news), GlimGlyphs.whatsNew, { c.host.link(page) }, Modifier.align(Alignment.End))
+        Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
+            NewsDot(c)
+            Btn(stringResource(R.string.ui_news), GlimGlyphs.whatsNew, c::openNews)
+        }
     }
     Card(stringResource(R.string.ui_card_components), stringResource(R.string.ui_components_tip)) {
         Component(c, "BombVault Engine", stringResource(R.string.ui_component_engine), host.version, REPO)

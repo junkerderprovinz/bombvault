@@ -75,7 +75,10 @@ fun TabPage(c: AppController, title: String, bottom: Dp = GlimMetrics.space8, co
 ) {
     Box(Modifier.padding(start = 12.dp, end = 10.dp)) { Logo(36.dp) }
     GlimText(title, Modifier.weight(1f).semantics { heading() }, GlimTextStep.Status, GlimType.strong, maxLines = 1)
-    GlyphBtn(GlimGlyphs.gear, stringResource(R.string.ui_tab_settings), { c.go(AppController.SETTINGS) })
+    Box {
+        GlyphBtn(GlimGlyphs.gear, stringResource(R.string.ui_tab_settings), { c.go(AppController.SETTINGS) })
+        NewsDot(c, Modifier.align(Alignment.TopEnd).padding(10.dp))
+    }
 }
 
 /** A page one level down, with the way back and its name over the cards. */

@@ -102,6 +102,7 @@ fun Windows(c: AppController, route: String) {
             is Window.PickFolder -> FolderSheet(c, window.use, close)
             Window.Cleanup -> CleanupSheet(c, null, close)
             Window.Tile -> TileSheet(c, close)
+            Window.News -> NewsSheet(c, close)
             null -> {
                 val restore by c.restore.state.collectAsState()
                 restore.sheet?.let { RestoreSheet(c, it) }
