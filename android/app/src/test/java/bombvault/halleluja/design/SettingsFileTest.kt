@@ -64,16 +64,18 @@ class SettingsFileTest {
 
         for (value in secrets.values) assertFalse(text.contains(value))
         assertFalse(text.contains("correct horse"))
+        assertFalse(text.contains("tower.lan"))
+        assertFalse(text.contains("My phone"))
         assertTrue(SettingsFile.parse(text).locked)
     }
 
     @Test
-    fun theLockedPartIsAnAgeFileWithAScryptRecipient() {
-        val locked = JSONObject(SettingsFile.build(backup, secrets, "pw".toCharArray())).getJSONObject("secrets")
+    fun aLockedFileIsAnAgeFileWithAScryptRecipient() {
+        val locked = JSONObject(SettingsFile.build(backup, secrets, "pw".toCharArray()))
         val age = Base64.getDecoder().decode(locked.getString("age"))
         val header = String(age, Charsets.ISO_8859_1).lines()
 
-        assertEquals(setOf("age"), locked.keys().asSequence().toSet())
+        assertEquals(setOf("kind", "version", "age"), locked.keys().asSequence().toSet())
         assertEquals("age-encryption.org/v1", header[0])
         assertTrue(header[1].startsWith("-> scrypt "))
         assertEquals("16", header[1].split(" ")[3])
@@ -84,6 +86,51 @@ class SettingsFileTest {
         val parsed = SettingsFile.parse(SettingsFile.build(backup, secrets, "correct horse".toCharArray()))
 
         assertEquals(secrets, parsed.unlock("correct horse".toCharArray()))
+    }
+
+    @Test
+    fun aLockedFileShowsItsContentAfterThePassword() {
+        val origin = SettingsFile.Origin(1_790_000_000, "1.2.3")
+        val parsed = SettingsFile.parse(SettingsFile.build(backup, secrets, "pw".toCharArray(), origin = origin))
+
+        assertFalse(parsed.readable)
+        parsed.unlock("pw".toCharArray())
+
+        assertEquals(backup, parsed.backup)
+        assertEquals(origin, parsed.origin)
+        assertTrue(parsed.withCredentials)
+        assertFalse(parsed.needsWords)
+    }
+
+    @Test
+    fun aPasswordAloneBringsNoCredentialsAlong() {
+        val parsed = SettingsFile.parse(SettingsFile.build(backup, secrets, "pw".toCharArray(), withCredentials = false))
+
+        assertTrue(parsed.locked)
+        assertEquals(emptyMap<String, String>(), parsed.unlock("pw".toCharArray()))
+        assertEquals(backup, parsed.backup)
+        assertFalse(parsed.withCredentials)
+        assertTrue(parsed.needsWords)
+    }
+
+    @Test
+    fun credentialsNeverGoInWithoutAPassword() {
+        val text = SettingsFile.build(backup, secrets, null, withCredentials = true)
+
+        assertFalse(JSONObject(text).has("credentials"))
+        assertFalse(SettingsFile.parse(text).withCredentials)
+    }
+
+    @Test
+    fun aFileOfTheFirstVersionWithLockedSecretsStillOpens() {
+        val age = javaClass.getResource("/age-interop.txt")!!.readText().trim()
+        val parsed = SettingsFile.parse(fileWith(Base64.getDecoder().decode(age)))
+
+        assertTrue(parsed.locked)
+        assertTrue(parsed.readable)
+        assertEquals(backup, parsed.backup)
+        assertFalse(parsed.needsWords)
+        assertEquals("AQIDBAUGBwgJCgsMDQ4PEA==", parsed.unlock("interop password".toCharArray())["secret"])
     }
 
     @Test
@@ -112,7 +159,7 @@ class SettingsFileTest {
     @Test
     fun aNewerVersionIsRefused() {
         try {
-            SettingsFile.parse("""{"kind":"bombvault-settings","version":2}""")
+            SettingsFile.parse("""{"kind":"bombvault-settings","version":3}""")
             fail("a newer version was taken")
         } catch (e: SettingsFile.Refused) {
             assertEquals(SettingsFile.Why.Version, e.why)

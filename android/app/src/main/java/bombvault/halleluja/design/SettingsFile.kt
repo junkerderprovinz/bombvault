@@ -16,7 +16,7 @@ import java.util.Base64
 /** The group a phone belongs to, without anything that opens it. */
 data class GroupInfo(val id: String, val name: String, val relay: String)
 
-/** Everything a settings file carries in the clear. */
+/** Everything a settings file carries besides what opens the pairing. */
 data class SettingsBackup(
     val servers: List<Server>,
     val memberKeys: Map<String, String>,
@@ -26,12 +26,15 @@ data class SettingsBackup(
 )
 
 /**
- * The settings file. What opens the pairing goes in as an age file locked with
- * a password, base64 under "age", as ArrowLoop writes its own.
+ * The settings file. Under a password all of it is an age file, base64 under
+ * "age". What opens the pairing goes in only there, and only when asked for.
  */
 object SettingsFile {
     const val KIND = "bombvault-settings"
     const val VERSION = 1
+
+    /** The version of a file locked as a whole, which an app that cannot open one refuses as newer. */
+    const val VERSION_LOCKED = 2
 
     enum class Why { Kind, Version, Broken }
 
@@ -39,14 +42,48 @@ object SettingsFile {
 
     class WrongPassword(cause: Throwable? = null) : Exception("wrong password", cause)
 
-    /** A file read in: the clear part, and the age file of the secrets when there is one. */
-    class Parsed(val backup: SettingsBackup, val lockedPart: ByteArray?) {
-        val locked: Boolean get() = lockedPart != null
+    /** When a file was written and by which version of the app, as far as it says. */
+    data class Origin(val exportedAt: Long = 0, val app: String = "")
+
+    private class Content(val backup: SettingsBackup, val origin: Origin, val secrets: Map<String, String>)
+
+    /**
+     * A file read in. One that is [locked] as a whole shows its content only
+     * after [unlock]; in one of the first version the pairing alone is locked.
+     */
+    class Parsed private constructor(private var content: Content?, private val whole: ByteArray?, private val secretsOnly: ByteArray?) {
+        private constructor(content: Content, secretsOnly: ByteArray?) : this(content, null, secretsOnly)
+
+        private val shown: Content get() = content ?: error("the file is still locked")
+
+        val locked: Boolean get() = whole != null || secretsOnly != null
+
+        val backup: SettingsBackup get() = shown.backup
+        val origin: Origin get() = shown.origin
+
+        /** Whether the file can be shown before it is put in. */
+        val readable: Boolean get() = content != null
+
+        /** Whether the file brings the pairing's credentials along, locked or not. */
+        val withCredentials: Boolean get() = secretsOnly != null || content?.secrets?.isNotEmpty() == true
 
         /** Whether the group's secret has to come from the twelve words, because the file holds none. */
-        val needsWords: Boolean get() = backup.group != null && lockedPart == null
+        val needsWords: Boolean get() = content?.backup?.group != null && !withCredentials
 
-        fun unlock(password: CharArray): Map<String, String> = open(lockedPart ?: throw Refused(Why.Broken), password)
+        /** Opens the file and returns the credentials in it, none when it was written without them. */
+        fun unlock(password: CharArray): Map<String, String> {
+            if (secretsOnly != null) return open(secretsOnly, password)
+            val opened = contentOf(openText(whole ?: throw Refused(Why.Broken), password))
+            content = opened
+            return opened.secrets
+        }
+
+        internal companion object {
+            // Credentials in the clear are nothing this app wrote, so they are not taken.
+            fun clear(json: JSONObject) = Parsed(contentOf(json.apply { remove("credentials") }), json.optJSONObject("secrets")?.let { ageOf(it.getString("age")) })
+
+            fun locked(age: ByteArray) = Parsed(null, age, null)
+        }
     }
 
     private const val WORK_EXPORT = 16
@@ -56,10 +93,17 @@ object SettingsFile {
     private const val HEADER_MAX = 4096
 
     /**
-     * Writes the file. [secrets] go in only under [password], which is
-     * cleared once it has been used.
+     * Writes the file, locked as a whole under [password], which is cleared
+     * once it has been used. [secrets] go in only with both a password and
+     * [withCredentials].
      */
-    fun build(backup: SettingsBackup, secrets: Map<String, String>, password: CharArray?): String {
+    fun build(
+        backup: SettingsBackup,
+        secrets: Map<String, String>,
+        password: CharArray?,
+        withCredentials: Boolean = true,
+        origin: Origin = Origin(),
+    ): String {
         val json = JSONObject()
             .put("kind", KIND)
             .put("version", VERSION)
@@ -68,12 +112,15 @@ object SettingsFile {
             .put("phone", JSONObject(backup.phone))
             .put("launcher", JSONObject(backup.launcher))
         backup.group?.let { json.put("group", JSONObject().put("id", it.id).put("name", it.name).put("relay", it.relay)) }
-        if (password != null && secrets.isNotEmpty()) {
-            json.put("secrets", JSONObject().put("age", seal(JSONObject(secrets).toString().toByteArray(), password)))
-        } else {
-            password?.fill('\u0000')
-        }
-        return json.toString(2)
+        if (origin.exportedAt > 0) json.put("exportedAt", origin.exportedAt)
+        if (origin.app.isNotEmpty()) json.put("app", origin.app)
+        if (password == null) return json.toString(2)
+        if (withCredentials) json.put("credentials", JSONObject(secrets))
+        return JSONObject()
+            .put("kind", KIND)
+            .put("version", VERSION_LOCKED)
+            .put("age", seal(json.toString().toByteArray(), password))
+            .toString(2)
     }
 
     /** Reads [text], or throws [Refused] for a file that is not a settings file of this version. */
@@ -84,26 +131,39 @@ object SettingsFile {
             throw Refused(Why.Kind)
         }
         if (json.optString("kind") != KIND) throw Refused(Why.Kind)
-        if (json.optInt("version") != VERSION) throw Refused(Why.Version)
+        try {
+            return when (json.optInt("version")) {
+                VERSION -> Parsed.clear(json)
+                VERSION_LOCKED -> Parsed.locked(ageOf(json.getString("age")))
+                else -> throw Refused(Why.Version)
+            }
+        } catch (_: JSONException) {
+            throw Refused(Why.Broken)
+        }
+    }
+
+    private fun contentOf(json: JSONObject): Content {
         try {
             val servers = json.getJSONArray("servers").let { list -> (0 until list.length()).map { serverOf(list.getJSONObject(it)) } }
             val phone = json.getJSONObject("phone").let { o -> o.keys().asSequence().associateWith { o.getBoolean(it) } }
             val group = json.optJSONObject("group")?.let { GroupInfo(it.getString("id"), it.getString("name"), it.getString("relay")) }
-            val locked = json.optJSONObject("secrets")?.let { ageOf(it.getString("age")) }
-            return Parsed(SettingsBackup(servers, strings(json.getJSONObject("memberKeys")), phone, group, strings(json.getJSONObject("launcher"))), locked)
+            val backup = SettingsBackup(servers, strings(json.getJSONObject("memberKeys")), phone, group, strings(json.getJSONObject("launcher")))
+            return Content(backup, Origin(json.optLong("exportedAt"), json.optString("app")), json.optJSONObject("credentials")?.let(::strings) ?: emptyMap())
         } catch (_: JSONException) {
             throw Refused(Why.Broken)
         }
     }
 
     /** Opens an age file locked with a password, clearing [password] on the way out. */
-    fun open(age: ByteArray, password: CharArray): Map<String, String> {
+    fun open(age: ByteArray, password: CharArray): Map<String, String> = strings(openText(age, password))
+
+    private fun openText(age: ByteArray, password: CharArray): JSONObject {
         val bytes = utf8(password)
         try {
             checkHeader(age)
             val out = ByteArrayOutputStream()
             Age.decryptStream(listOf(ScryptIdentity(bytes, WORK_MAX)), ByteArrayInputStream(age), out)
-            return strings(JSONObject(String(out.toByteArray())))
+            return JSONObject(String(out.toByteArray()))
         // The header was checked above, so what the scrypt identity can still refuse is the password.
         } catch (e: ScryptIdentityException) {
             throw WrongPassword(e)
