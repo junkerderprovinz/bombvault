@@ -7,6 +7,7 @@ import { useT } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
 import { useDebouncedSave } from "../../../lib/useDebouncedSave";
 import logo from "../../../../public/logo.svg?raw";
+import { memberRoutes } from "./routes";
 
 /** The logo the route picture draws for both instances. */
 const MARK = `data:image/svg+xml,${encodeURIComponent(logo)}`;
@@ -38,7 +39,10 @@ export function RelayCard({
   const [checking, setChecking] = useState(false);
   const typing = useRef(false);
   const { debouncedSave } = useDebouncedSave();
-  const text = useMemo(() => relayCardText(lang), [lang]);
+  // Without a count the card's line says the relay is the owner's own and has no limit, which is wrong for the project's.
+  const uncounted = form === "project" && !relay.usage;
+  const text = useMemo(() => ({ ...relayCardText(lang), ...(uncounted && { noLimitOwn: "" }) }), [lang, uncounted]);
+  const routes = useMemo(() => memberRoutes(group.members), [group.members]);
 
   // The page reads the group again every few seconds, which must not undo what is being typed.
   useEffect(() => {
@@ -99,8 +103,10 @@ export function RelayCard({
       address={address}
       addressError={addressError}
       connected={relay.connected}
+      routes={routes}
       grouped={group.active || relay.fortress}
       checking={checking}
+      usage={relay.usage}
       canServe
       onPick={pick}
       onAddress={type}

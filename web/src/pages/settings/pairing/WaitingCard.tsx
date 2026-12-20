@@ -93,7 +93,7 @@ export function WaitingCard({
                   label={t("pairing.approve")}
                   labelKey="pairing.approve"
                   glyph={<IconConfirm />}
-                  tone="accent"
+                  tone="neutral"
                   onClick={() => void decide(w, true)}
                   disabled={busy !== null}
                   busy={busy === w.id}

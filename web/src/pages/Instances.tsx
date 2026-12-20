@@ -17,10 +17,10 @@ import { IconEye, IconInfo, IconKey, IconLink } from "../components/glyphs";
 import { IconAdd, IconReceiver } from "../components/navGlyphs";
 import { AddReplicaServerDialog } from "../components/zfs/replica/AddReplicaServerDialog";
 import { useReplicaServers } from "../components/zfs/replica/replicaStore";
-import { getSettings, memberAbout } from "../lib/api";
+import { getSettings } from "../lib/api";
 import { inRemoteWindow } from "../lib/base";
 import type { RoleSection, SelfRoles, Settings } from "../lib/api";
-import { useT, type TranslationKey } from "../lib/i18n";
+import { useT } from "../lib/i18n";
 import { RemoteWindow } from "./instances/RemoteWindow";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { relativeTime } from "../lib/reltime";
@@ -29,6 +29,7 @@ import { ForgetKeyButton } from "./instances/ForgetKeyButton";
 import { FortressAppsSection } from "./settings/pairing/FortressApps";
 import { Facts, InstanceCard, InstanceMark, ProtectionFigures, ThisInstanceBadge } from "./instances/InstanceCard";
 import { NetPicture, useNetHover } from "./instances/NetPicture";
+import { ABOUT_KINDS, useAbout } from "./instances/about";
 import { AddNodeWindow } from "./instances/AddNodeWindow";
 import { KeyDepositWindow } from "./instances/KeyDepositWindow";
 import { NodeCards } from "./instances/NodeCards";
@@ -55,36 +56,6 @@ import { EmptyArt } from "../components/emptyArt";
 /** The state of a paired instance. Away is grey rather than red, since a
  *  server that was shut down or a phone with the app closed is no fault, and
  *  so is an instance not heard from yet since this server started. */
-/** How an instance says it runs, by the words the cards use for each. */
-const ABOUT_KINDS: Record<string, TranslationKey> = {
-  container: "entry.settings.container",
-  desktop: "mcp.kindDesktop",
-  server: "nodes.kindServer",
-};
-
-interface About {
-  kind: string;
-  system: string;
-  version: string;
-}
-
-/** useAbout asks a connected member what it runs on, once. A member on an
- *  older release answers nothing, and its card keeps what it showed. */
-function useAbout(memberId: string, ask: boolean): About | null {
-  const [about, setAbout] = useState<About | null>(null);
-  useEffect(() => {
-    if (!ask) return;
-    let live = true;
-    memberAbout(memberId)
-      .then((res) => live && res.ok && setAbout({ kind: res.kind ?? "", system: res.system ?? "", version: res.version ?? "" }))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [memberId, ask]);
-  return ask ? about : null;
-}
-
 function PresenceBadge({ presence }: { presence: Presence }) {
   const { t } = useT();
   if (presence === "connected") {

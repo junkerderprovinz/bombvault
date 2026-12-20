@@ -7275,6 +7275,9 @@ export interface RelayState {
   serve: boolean;
   /** How many instances use this one as their relay right now. */
   serveClients: number;
+  /** What the relay carried for the group today, in bytes, and the most it
+   *  lets through a day, 0 for no limit. Absent while the relay has said nothing. */
+  usage?: { used: number; daily: number };
 }
 
 export interface GroupState extends OkEnvelope {
@@ -7534,6 +7537,11 @@ export function approveMember(id: string): Promise<GroupState> {
  *  good. */
 export function refuseMember(id: string): Promise<GroupState> {
   return fetchJSON(`/api/group/members/${encodeURIComponent(id)}/refuse`, { method: "POST" });
+}
+
+/** GET /api/system/about - what this instance runs on, as its members hear it. */
+export function selfAbout(): Promise<{ kind: string; system: string; version: string }> {
+  return fetchJSON("/api/system/about");
 }
 
 /** GET /api/group/members/{id}/about - what a member says about itself. */

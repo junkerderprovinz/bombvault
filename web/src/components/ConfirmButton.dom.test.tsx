@@ -42,6 +42,23 @@ it("performs the action on the second click and rests again", () => {
   expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
 });
 
+it("rests in the tone of the buttons around it and asks in the danger fill", () => {
+  renderButton({ tone: "neutral" });
+  expect(screen.getByRole("button", { name: "Delete" }).className).toContain("glim-btn-neutral");
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  const asking = screen.getByRole("button", { name: "Really delete?" });
+  expect(asking.className).not.toContain("glim-btn-neutral");
+  expect(asking.className).toContain("glim-confirm-button--armed");
+});
+
+it("shows its glyph alone where there is no room, and the question in words", () => {
+  renderButton({ glyphOnly: true });
+  const rest = screen.getByRole("button", { name: "Delete" });
+  expect(rest.querySelector(".sr-only")?.textContent).toBe("Delete");
+  fireEvent.click(rest);
+  expect(screen.getByRole("button", { name: "Really delete?" }).querySelector(".glim-btn-label")?.textContent).toBe("Really delete?");
+});
+
 it("asks the question of its verb", () => {
   renderButton({ verb: "remove" });
   fireEvent.click(screen.getByRole("button", { name: "Delete" }));

@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { confirmLabel, confirmPress, watchArmed, type ConfirmButtonText, type ConfirmVerb } from "@glimstone/core";
 import { useT } from "../lib/i18n";
-import { Button } from "./Button";
+import { Button, type ButtonTone } from "./Button";
 
-// A button for an action that cannot be undone. It rests in the accent like
-// every button, and the first press turns its words into the question in the
-// danger hue, the second press does it. It falls back by itself after a few
-// seconds, on Escape, and when focus or a press goes elsewhere, so a stray
-// click never deletes anything. It rests at the width of its own word and
-// grows to the question only when it asks.
+// A button for an action that cannot be undone. It rests in the accent unless
+// its place asks for a quieter tone, and the first press turns its words into
+// the question in the danger hue, the second press does it. It falls back by
+// itself after a few seconds, on Escape, and when focus or a press goes
+// elsewhere, so a stray click never deletes anything. It rests at the width of
+// its own word and grows to the question only when it asks.
 
 export function ConfirmButton({
   label,
@@ -17,6 +17,8 @@ export function ConfirmButton({
   question,
   onConfirm,
   glyph,
+  tone = "accent",
+  glyphOnly,
   disabled,
   busy,
   className,
@@ -33,6 +35,10 @@ export function ConfirmButton({
   /** Called on the second press. */
   onConfirm: () => void;
   glyph?: ReactNode;
+  /** The surface at rest, quiet in a row of quiet buttons. */
+  tone?: ButtonTone;
+  /** Rests as its glyph alone, for a row with no room for words. */
+  glyphOnly?: boolean;
   disabled?: boolean;
   busy?: boolean;
   className?: string;
@@ -70,7 +76,8 @@ export function ConfirmButton({
         label={armed ? asked : label}
         labelKey={labelKey}
         glyph={glyph}
-        tone="accent"
+        tone={armed ? "accent" : tone}
+        glyphOnly={glyphOnly}
         disabled={disabled}
         busy={busy}
         keepLabel={armed}

@@ -5,6 +5,7 @@ import { IconTrash } from "../../components/navGlyphs";
 import { deleteFleetPeer, removeMember } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
+import { useIsDesktop } from "../../lib/useMediaQuery";
 import type { Instance } from "./instancesModel";
 
 /** RemoveInstanceButton drops an instance's row on the second click.
@@ -16,13 +17,17 @@ import type { Instance } from "./instancesModel";
  *  key deposits hold data, so they stay, and the card with them. */
 export function RemoveInstanceButton({
   instance,
+  inRow = false,
   onRemoved,
 }: {
   instance: Pick<Instance, "memberId" | "peer" | "name" | "roles">;
+  /** Stands at the end of a bar, quiet, and as its glyph alone on a phone. */
+  inRow?: boolean;
   onRemoved: () => void;
 }) {
   const { t } = useT();
   const { push } = useToast();
+  const desktop = useIsDesktop();
   const [removing, setRemoving] = useState(false);
   const [shake, setShake] = useState(0);
 
@@ -57,6 +62,8 @@ export function RemoveInstanceButton({
       labelKey="fleet.remove"
       verb="remove"
       glyph={<IconTrash />}
+      tone={inRow ? "neutral" : "accent"}
+      glyphOnly={inRow && !desktop}
       onConfirm={() => void remove()}
       disabled={removing}
       busy={removing}

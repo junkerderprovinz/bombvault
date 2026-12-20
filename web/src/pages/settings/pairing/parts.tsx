@@ -1,35 +1,71 @@
-// The small pieces the pairing cards share, drawn as BombVault's settings rows.
+// The small pieces the pairing cards share.
 import type { ReactNode } from "react";
+import { instanceKindOf } from "@glimstone/core";
+import { Badge } from "@glimstone/react/Badge";
+import { ConnectionRow } from "@glimstone/react/ConnectionRow";
+import { KindGlyph } from "@glimstone/react/KindGlyph";
+import { withinBase } from "../../../lib/base";
+import { useT } from "../../../lib/i18n";
+import { ABOUT_KINDS } from "../../instances/about";
 import { clock } from "./pairStage";
 
-/** A list of rows with a hairline between them. */
-export function Rows({ children, label }: { children: ReactNode; label?: string }) {
-  return (
-    <ul aria-label={label} className="flex flex-col divide-y divide-stone-border/60">
-      {children}
-    </ul>
-  );
+/** A stack of instance bars. */
+export function Rows({ children }: { children: ReactNode }) {
+  return <ul className="flex min-w-0 flex-col gap-3">{children}</ul>;
 }
 
-/** One instance of the group: a glyph, its name with a line under it, and what to say or do about it at the end. */
-export function Row({ glyph, name, note, children }: { glyph: ReactNode; name: string; note?: string; children?: ReactNode }) {
+const NO_STOCK = { test: "", edit: "", remove: "" };
+
+/**
+ * One instance of the group as a bar: the glyph of where it runs on its tile,
+ * the name with its route or the mark of this instance, its kind and anything
+ * amiss under that, and its buttons at the end. Being in the list already says
+ * it is paired. An instance that names no kind keeps the app's logo.
+ */
+export function InstanceBar({
+  name,
+  kind,
+  badges,
+  state,
+  note,
+  children,
+}: {
+  name: string;
+  /** "android" for a phone, or the word an instance reports for where it runs. */
+  kind?: string;
+  badges?: ReactNode;
+  state?: ReactNode;
+  note?: string;
+  /** The buttons at the end. */
+  children?: ReactNode;
+}) {
+  const { t } = useT();
+  const glyph = instanceKindOf(kind);
+  const word = kind === "android" ? "fleet.kindAndroid" : ABOUT_KINDS[kind ?? ""];
   return (
-    <li data-instance-row className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0 last:pb-0">
-      <div className={`flex min-w-0 flex-col gap-0.5 ${note ? "flex-1 basis-56" : ""}`}>
-        <span className="flex items-center gap-1.5 text-body text-stone-text">
-          <span className="inline-flex flex-none text-accentText [&_svg]:h-4.5 [&_svg]:w-4.5">{glyph}</span>
-          <span className="min-w-0 [overflow-wrap:anywhere]">{name}</span>
-        </span>
-        {note && <span className="text-xs text-stone-textMuted [overflow-wrap:anywhere]">{note}</span>}
-      </div>
-      {children && <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">{children}</div>}
+    <li data-instance-row>
+      <ConnectionRow
+        name={name}
+        title={name}
+        mark={glyph ? <KindGlyph kind={glyph} size={32} /> : <img src={withinBase("/logo.svg")} alt="" draggable={false} className="object-contain" />}
+        badges={badges}
+        text={NO_STOCK}
+      >
+        <div className="glim-connection-foot">
+          <div className="glim-connection-about">
+            {(word || state) && (
+              <div className="glim-connection-badges justify-start!">
+                {word && <Badge>{t(word)}</Badge>}
+                {state}
+              </div>
+            )}
+            {note && <p className="glim-connection-status text-meta text-stone-textMuted">{note}</p>}
+          </div>
+          {children && <span className="glim-connection-actions">{children}</span>}
+        </div>
+      </ConnectionRow>
     </li>
   );
-}
-
-/** A quiet word beside a name, such as what kind of instance it is. */
-export function Mark({ children }: { children: ReactNode }) {
-  return <span className="text-xs text-stone-textSub">{children}</span>;
 }
 
 /** A line under the group that says it is still waiting, with three breathing dots. */

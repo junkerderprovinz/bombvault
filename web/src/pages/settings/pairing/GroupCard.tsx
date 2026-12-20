@@ -1,28 +1,21 @@
-import { listOf } from "@glimstone/core";
+import { listOf, relayViaBadges } from "@glimstone/core";
+import { relayCardText } from "@glimstone/core/relayCardTexts";
+import { Badge } from "@glimstone/react/Badge";
 import { Notice } from "@glimstone/react/Notice";
 import { useState, type ReactNode } from "react";
-import { Badge } from "../../../components/Badge";
 import { Button } from "../../../components/Button";
-import { IconConfirm, IconPhone, IconReject, IconServer } from "../../../components/glyphs";
-import { approveMember, refuseMember, type GroupState, type WaitingMember } from "../../../lib/api";
+import { IconConfirm, IconReject } from "../../../components/glyphs";
+import { approveMember, refuseMember, type GroupMember, type GroupState, type WaitingMember } from "../../../lib/api";
 import { useT } from "../../../lib/i18n";
 import { relativeTime } from "../../../lib/reltime";
+import { useToast } from "../../../lib/toast";
+import { useIsDesktop } from "../../../lib/useMediaQuery";
+import { useAbout, useSelfAbout } from "../../instances/about";
 import { RemoveInstanceButton } from "../../instances/RemoveInstanceButton";
 import { Card, SubCard } from "../shared";
-import { Mark, Row, Rows, WaitRow } from "./parts";
+import { InstanceBar, Rows, WaitRow } from "./parts";
 import { STAGE_BADGE, type PairStage } from "./pairStage";
-
-const glyphOf = (kind: string | undefined) => (kind === "android" ? <IconPhone /> : <IconServer />);
-
-/** Paired is a state and nothing to press, so it is a dot and a word. */
-function Approved({ label }: { label: string }) {
-  return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm text-stone-textSub">
-      <i aria-hidden="true" className="h-[7px] w-[7px] flex-none rounded-full bg-statusOkSolid" />
-      {label}
-    </span>
-  );
-}
+import { memberRoute } from "./routes";
 
 /**
  * Who is in the group: the instances that wait for approval, those that did
@@ -46,8 +39,10 @@ export function GroupCard({
   hueIndex: number;
 }) {
   const { t, lang } = useT();
+  const { push } = useToast();
+  const desktop = useIsDesktop();
+  const self = useSelfAbout();
   const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const waiting = group.waiting ?? [];
   const asks = waiting.filter((w) => !w.there);
   const there = waiting.filter((w) => w.there);
@@ -58,21 +53,18 @@ export function GroupCard({
     setBusy(w.id);
     try {
       const res = await (approve ? approveMember(w.id) : refuseMember(w.id));
-      if (res.ok) {
-        onGroup(res);
-        setError(null);
-      } else {
-        setError(res.error ?? t("pairing.loadError"));
-      }
+      if (res.ok) onGroup(res);
+      else push(res.error ?? t("pairing.loadError"), "fail");
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("pairing.loadError"));
+      push(err instanceof Error ? err.message : t("pairing.loadError"), "fail");
     } finally {
       setBusy(null);
     }
   }
 
-  const remove = (id: string, name: string): ReactNode => <RemoveInstanceButton instance={{ memberId: id, name: name || id }} onRemoved={onRefresh} />;
-  const kind = (k: string | undefined) => (k === "android" ? <Mark>{t("instances.kindApp")}</Mark> : <Mark>{t("nodes.kindServer")}</Mark>);
+  const remove = (id: string, name: string) => (
+    <RemoveInstanceButton inRow instance={{ memberId: id, name: name || id }} onRemoved={onRefresh} />
+  );
 
   return (
     <Card title={t("instances.title")} hint={t("pairing.groupHint")} hueIndex={hueIndex}>
@@ -88,19 +80,19 @@ export function GroupCard({
             <SubCard title={t("pairing.pendingTitle")} hint={t("pairing.pendingTip")}>
               <Rows>
                 {asks.map((w) => (
-                  <Row
+                  <InstanceBar
                     key={w.id}
-                    glyph={glyphOf(w.kind)}
                     name={w.name || w.id}
+                    kind={w.kind}
                     note={[w.fingerprint && t("pairing.fingerprint").replace("{fingerprint}", () => w.fingerprint ?? ""), !w.online && t("pairing.offRelay")]
                       .filter(Boolean)
-                      .join(" ") || undefined}
+                      .join(" · ")}
                   >
                     <Button
                       label={t("pairing.refuse")}
                       labelKey="pairing.refuse"
                       glyph={<IconReject />}
-                      tone="neutral"
+                      glyphOnly={!desktop}
                       onClick={() => void decide(w, false)}
                       disabled={busy !== null}
                     />
@@ -108,12 +100,12 @@ export function GroupCard({
                       label={t("pairing.approve")}
                       labelKey="pairing.approve"
                       glyph={<IconConfirm />}
-                      tone="accent"
+                      glyphOnly={!desktop}
                       onClick={() => void decide(w, true)}
                       disabled={busy !== null}
                       busy={busy === w.id}
                     />
-                  </Row>
+                  </InstanceBar>
                 ))}
               </Rows>
             </SubCard>
@@ -125,47 +117,48 @@ export function GroupCard({
             <SubCard title={t("pairing.behindTitle")} hint={t("pairing.behindTip")}>
               <Rows>
                 {behind.map((m) => (
-                  <Row key={m.id} glyph={glyphOf(m.kind)} name={m.name || m.id}>
-                    {kind(m.kind)}
+                  <InstanceBar key={m.id} name={m.name || m.id} kind={m.kind}>
                     {remove(m.id, m.name)}
-                  </Row>
+                  </InstanceBar>
                 ))}
               </Rows>
             </SubCard>
           </div>
         )}
 
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-3">
           <Rows>
-            <Row glyph={<IconServer />} name={group.name}>
-              <Mark>{t("instances.thisInstance")}</Mark>
-              {stage === "paired" && <Approved label={t("pairing.paired")} />}
-              {badge && (
-                <span data-testid="pair-state" className="flex">
-                  <Badge tone={badge.tone}>{t(badge.key)}</Badge>
-                </span>
-              )}
-            </Row>
+            <InstanceBar
+              name={group.name}
+              kind={self?.kind}
+              badges={<Badge>{t("instances.thisInstance")}</Badge>}
+              state={
+                badge && (
+                  <span data-testid="pair-state" className="flex">
+                    <Badge tone={badge.tone}>{t(badge.key)}</Badge>
+                  </span>
+                )
+              }
+            />
             {group.members.map((m) => (
-              <Row key={m.id} glyph={glyphOf(m.kind)} name={m.name || m.id}>
-                {kind(m.kind)}
-                <Approved label={t("instances.connected")} />
+              <MemberBar key={m.id} member={m}>
                 {remove(m.id, m.name)}
-              </Row>
+              </MemberBar>
             ))}
             {group.away.map((m) => (
-              <Row
+              <InstanceBar
                 key={m.id}
-                glyph={glyphOf(m.kind)}
                 name={m.name || m.id}
+                kind={m.kind}
+                state={
+                  <span data-new="pairing-inactive" className="flex">
+                    <Badge>{t(group.settling ? "instances.checking" : "instances.notReachable")}</Badge>
+                  </span>
+                }
                 note={m.lastSeen > 0 && !group.settling ? t("instances.lastSeen").replace("{time}", () => relativeTime(t, m.lastSeen)) : undefined}
               >
-                {kind(m.kind)}
-                <span data-new="pairing-inactive" className="flex">
-                  <Badge tone="neutral">{t(group.settling ? "instances.checking" : "instances.inactive")}</Badge>
-                </span>
                 {remove(m.id, m.name)}
-              </Row>
+              </InstanceBar>
             ))}
           </Rows>
           {stage === "new" ? (
@@ -174,8 +167,19 @@ export function GroupCard({
             <WaitRow text={t("pairing.waitPhrase")} seconds={stage === "searching" ? joinedAgo : undefined} />
           ) : null}
         </div>
-        {error && <p className="text-caption text-statusFail">{error}</p>}
       </div>
     </Card>
+  );
+}
+
+/** A member in reach, with the way its calls take after its name in the relay card's words. */
+function MemberBar({ member, children }: { member: GroupMember; children: ReactNode }) {
+  const { lang } = useT();
+  const about = useAbout(member.id, member.kind !== "android");
+  const [via] = relayViaBadges([memberRoute(member)], relayCardText(lang));
+  return (
+    <InstanceBar name={member.name || member.id} kind={member.kind ?? about?.kind} badges={<Badge tone={via.tone}>{via.word}</Badge>}>
+      {children}
+    </InstanceBar>
   );
 }
