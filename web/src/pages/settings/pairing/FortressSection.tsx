@@ -25,7 +25,8 @@ import { Button } from "@glimstone/react/Button";
 import { FortressStatusWindow } from "@glimstone/react/FortressStatusWindow";
 import { glyphFor } from "@glimstone/react/glyphs";
 import { Window } from "@glimstone/react/Window";
-import { Fortress, FortressPairing, FortressPhraseRow, FortressSwitchRow } from "../../../components/glim-local/Fortress";
+import { FortressPhraseRow, FortressSwitchRow } from "@glimstone/react/Fortress";
+import { Fortress, FortressPairing } from "../../../components/glim-local/Fortress";
 import {
   changeFortressPhrase,
   failureOf,

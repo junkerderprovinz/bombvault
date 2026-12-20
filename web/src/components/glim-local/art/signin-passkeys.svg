@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" class="glim-art glim-art-scene" aria-hidden="true">
-  <defs>
-    <clipPath id="signin-passkeys-clip-1"><circle cx="70" cy="76" r="30" /><rect x="92" y="68" width="76" height="16" rx="8" /><rect x="140" y="80" width="10" height="20" rx="4" /><rect x="156" y="80" width="10" height="14" rx="4" /></clipPath>
-    <clipPath id="signin-passkeys-clip-2"><path d="M 145.5 29 H 154.5 V 37.5 H 163 V 46.5 H 154.5 V 55 H 145.5 V 46.5 H 137 V 37.5 H 145.5 Z" /></clipPath>
-  </defs>
-  <g id="signin-passkeys-key" data-part="key" class="glim-art-l1"><g clip-path="url(#signin-passkeys-clip-1)"><circle cx="70" cy="76" r="30" class="glim-art-fill-stone-shade" /><rect x="92" y="68" width="76" height="16" rx="8" class="glim-art-fill-stone-shade" /><rect x="140" y="80" width="10" height="20" rx="4" class="glim-art-fill-stone-shade" /><rect x="156" y="80" width="10" height="14" rx="4" class="glim-art-fill-stone-shade" /><polygon points="40,46 168,46 27,106 40,106" class="glim-art-fill-stone" /></g><circle cx="70" cy="76" r="11" class="glim-art-fill-deep" /></g>
-  <g id="signin-passkeys-plus" data-part="plus" class="glim-art-l5"><g class="glim-art-pop glim-art-idle"><g clip-path="url(#signin-passkeys-clip-2)"><path d="M 145.5 29 H 154.5 V 37.5 H 163 V 46.5 H 154.5 V 55 H 145.5 V 46.5 H 137 V 37.5 H 145.5 Z" class="glim-art-fill-accent-shade" /><polygon points="137,29 163,29 137,55" class="glim-art-fill-accent" /></g></g></g>
-</svg>

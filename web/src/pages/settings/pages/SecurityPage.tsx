@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { takeSignInCode, type SignInTileCard, type ToastSeverity } from "@glimstone/core";
 import { IDENTITY_PROVIDERS } from "@glimstone/core/identityProviders";
-import { SignInTile } from "../../../components/glim-local/SignInTile";
+import { SignInTile } from "@glimstone/react/SignInTile";
 import { explainedError, getPublicAddress, setPublicAddress } from "../../../lib/api";
 import { useT } from "../../../lib/i18n";
 import { formatTs } from "../../../lib/reltime";

@@ -265,8 +265,8 @@ export function SettingsPortabilityCard({
             error={refusedKeep}
           />
           <Button
-            label={row.action === "replace" ? t("settingsTransfer.change") : t("settingsTransfer.keep")}
-            labelKey={row.action === "replace" ? "settingsTransfer.change" : "settingsTransfer.keep"}
+            label={locked ? t("settingsTransfer.change") : t("settingsTransfer.keep")}
+            labelKey={locked ? "settingsTransfer.change" : "settingsTransfer.keep"}
             busy={keeping}
             disabled={!row.canSave || !typedConfirmed}
             onClick={() => void keepPassword(typed)}

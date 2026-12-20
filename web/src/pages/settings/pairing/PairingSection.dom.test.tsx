@@ -776,7 +776,7 @@ describe("relay card", () => {
   it("warns that an address without TLS carries the relay key in plain text", async () => {
     group = makeGroup({ relay: { ...makeGroup().relay, mode: "own", url: "ws://relay.lan:8760" } });
     await renderTab();
-    expect(relayCard().querySelector(".glim-relay-warning")).toBeTruthy();
+    expect(relayCard().querySelector("[data-glim=Notice].glim-notice--warn")).toBeTruthy();
   });
 });
 
