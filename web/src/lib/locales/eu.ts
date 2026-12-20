@@ -1979,7 +1979,7 @@ const eu: Partial<Translations> = {
   "relay.lead": "Zure aplikazioak etxetik kanpo ere elkarren artean iristeko.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android aplikazioa",
-  "apps.phone.hint": "BombVault Android telefonoetarako. Zure taldeko zerbitzari guztiak zerrendatzen ditu, haien jarduera erregistro bakar batean biltzen du eta hamabi hitzekin parekatzen da.",
+  "apps.phone.hint": "BombVault Android telefonoetarako. Telefonoko aplikazioen eta fitxategien babeskopiak egiten ditu, zure taldeko zerbitzari guztiak erakusten ditu eta hamabi hitzekin parekatzen da.",
   "apps.phone.qrCode": "QR kodea",
   "apps.soon": "Laster",
   "apps.parleyport.title": "ParleyPort",

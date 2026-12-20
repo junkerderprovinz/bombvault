@@ -3215,7 +3215,7 @@ const ro: Partial<Translations> = {
   "relay.lead": "Ca aplicațiile tale să se găsească și când nu ești acasă.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Aplicația Android",
-  "apps.phone.hint": "BombVault pentru telefoane Android. Listează fiecare server din grupul tău, adună activitatea lor într-un singur jurnal și se împerechează cu cele douăsprezece cuvinte.",
+  "apps.phone.hint": "BombVault pentru telefoane Android. Face copii de rezervă ale aplicațiilor și fișierelor de pe telefon, arată fiecare server din grupul tău și se împerechează cu cele douăsprezece cuvinte.",
   "apps.phone.qrCode": "Cod QR",
   "apps.soon": "În curând",
   "apps.parleyport.title": "ParleyPort",

@@ -1979,7 +1979,7 @@ const hi: Partial<Translations> = {
   "relay.lead": "ताकि आपके ऐप्स घर से बाहर भी एक-दूसरे तक पहुँचें।",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android ऐप",
-  "apps.phone.hint": "Android फ़ोन के लिए BombVault। यह आपके समूह का हर सर्वर दिखाता है, उनकी गतिविधि एक लॉग में जोड़ता है और बारह शब्दों से पेयर होता है।",
+  "apps.phone.hint": "Android फ़ोन के लिए BombVault। यह फ़ोन के ऐप और फ़ाइलों का बैकअप लेता है, आपके समूह का हर सर्वर दिखाता है और बारह शब्दों से पेयर होता है।",
   "apps.phone.qrCode": "QR कोड",
   "apps.soon": "जल्द ही",
   "apps.parleyport.title": "ParleyPort",

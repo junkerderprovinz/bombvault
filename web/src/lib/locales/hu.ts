@@ -3215,7 +3215,7 @@ const hu: Partial<Translations> = {
   "relay.lead": "Hogy az alkalmazásaid otthonon kívül is elérjék egymást.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android-alkalmazás",
-  "apps.phone.hint": "A BombVault Android-telefonokra. Felsorolja a csoportod minden szerverét, a tevékenységüket egy naplóban mutatja, és a tizenkét szóval párosítható.",
+  "apps.phone.hint": "A BombVault Android-telefonokra. Biztonsági mentést készít a telefon alkalmazásairól és fájljairól, megmutatja a csoportod minden szerverét, és a tizenkét szóval párosítható.",
   "apps.phone.qrCode": "QR-kód",
   "apps.soon": "Hamarosan",
   "apps.parleyport.title": "ParleyPort",

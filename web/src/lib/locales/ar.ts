@@ -3215,7 +3215,7 @@ const ar: Partial<Translations> = {
   "relay.lead": "لكي تصل تطبيقاتك إلى بعضها من أي مكان، لا في المنزل فقط.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "تطبيق Android",
-  "apps.phone.hint": "BombVault لهواتف Android. يعرض كل خادم في المجموعة، ويجمع نشاطها في سجل واحد ويقترن بالكلمات الاثنتي عشرة.",
+  "apps.phone.hint": "BombVault لهواتف Android. ينسخ تطبيقات الهاتف وملفاته احتياطيًا، ويعرض كل خادم في المجموعة ويقترن بالكلمات الاثنتي عشرة.",
   "apps.phone.qrCode": "رمز QR",
   "apps.soon": "قريبًا",
   "apps.parleyport.title": "ParleyPort",

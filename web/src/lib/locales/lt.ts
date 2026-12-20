@@ -1979,7 +1979,7 @@ const lt: Partial<Translations> = {
   "relay.lead": "Kad tavo programos pasiektų viena kitą ir ne namie.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android programėlė",
-  "apps.phone.hint": "BombVault Android telefonams. Ji išvardija kiekvieną tavo grupės serverį, jų veiklą surenka į vieną žurnalą ir susiejama dvylika žodžių.",
+  "apps.phone.hint": "BombVault Android telefonams. Ji kuria telefono programų ir failų atsargines kopijas, parodo kiekvieną tavo grupės serverį ir susiejama dvylika žodžių.",
   "apps.phone.qrCode": "QR kodas",
   "apps.soon": "Netrukus",
   "apps.parleyport.title": "ParleyPort",
