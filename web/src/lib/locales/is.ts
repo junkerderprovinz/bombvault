@@ -1983,7 +1983,7 @@ const is: Partial<Translations> = {
   "relay.lead": "Svo forritin þín nái saman líka þegar þú ert ekki heima.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android-forrit",
-  "apps.phone.hint": "BombVault fyrir Android-síma. Það sýnir alla þjóna í hópnum þínum, safnar virkni þeirra í eina skrá og parast með orðunum tólf.",
+  "apps.phone.hint": "BombVault fyrir Android-síma. Það tekur öryggisafrit af forritum og skrám símans, sýnir alla þjóna í hópnum þínum og parast með orðunum tólf.",
   "apps.phone.qrCode": "QR-kóði",
   "apps.soon": "Væntanlegt",
   "apps.parleyport.title": "ParleyPort",

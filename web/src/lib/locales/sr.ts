@@ -1977,7 +1977,7 @@ const sr: Partial<Translations> = {
   "relay.lead": "Да би се твоје апликације налазиле и ван куће.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android апликација",
-  "apps.phone.hint": "BombVault за Android телефоне. Приказује сваки сервер у твојој групи, њихову активност скупља у једном дневнику и упарује се са дванаест речи.",
+  "apps.phone.hint": "BombVault за Android телефоне. Прави резервне копије апликација и датотека са телефона, приказује сваки сервер у твојој групи и упарује се са дванаест речи.",
   "apps.phone.qrCode": "QR код",
   "apps.soon": "Ускоро",
   "apps.parleyport.title": "ParleyPort",

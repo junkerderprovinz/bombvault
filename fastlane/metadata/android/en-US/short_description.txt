@@ -1,1 +1,1 @@
-Watch and open the BombVault backup servers you run yourself.
+Backs up your phone, encrypted, to a place you choose. No server needed.

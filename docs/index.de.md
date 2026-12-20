@@ -69,7 +69,7 @@ Neu hier? Geh zu **[Erste Schritte](getting-started.md)**, um BombVault zu insta
 
 Jeder Bereich kann auf mehrere Speicherorte zugleich kopieren, ein gekoppeltes BombVault kann deine Off-site-Kopien auf einem Server verwahren, der Löschen verweigert, und der **Notfall-Assistent** holt einen verlorenen Server aus seinem Recovery-Kit zurück, über deine Gruppe oder mit seinem eingetippten Schlüssel. Um deine Konfiguration auf eine neue Box mitzunehmen, nutze die Karte **Einstellungen exportieren / importieren**. Siehe [Off-site und Wiederherstellung](offsite-recovery.md) und [Konfiguration](configuration.md#portable-settings-export-and-import).
 
-Die **[Android-App](android.md)** bringt jeden Server deiner Gruppe aufs Handy, mit dem Aktivitätsprotokoll von allen auf einem Bildschirm.
+Die **[Android-App](android.md)** sichert dein Handy ganz von allein und bringt jeden Server deiner Gruppe darauf.
 
 Die Dokumentation gibt es in 26 Sprachen und die Oberfläche in 42. Seiten, die noch keine Übersetzung haben, erscheinen auf Englisch.
 

@@ -34,7 +34,7 @@ Bevor BombVault etwas speichert, probiert es die Verbindung aus. Eine falsche Ad
 
 Unter **Sichern** wählst du die Apps und Ordner aus und ob die gespeicherten WLANs des Handys mitkommen. Der Hauptplan sichert alles nach deinem Zeitplan, auf Wunsch nur im WLAN oder nur beim Laden. Dazu kannst du eigene Pläne für Apps, Ordner oder WLANs anlegen und einen, der die Sicherungen von Apps löscht, die du schon lange entfernt hast. Die Kachel **Jetzt sichern** in den Schnelleinstellungen startet eine Sicherung, ohne dass du die App öffnest.
 
-Mit Root werden auch die Berechtigungen jeder App mitgesichert. Tippe eine App in der Liste an, wenn ihre Berechtigungen draußen bleiben sollen.
+Mit Root werden auch die Berechtigungen jeder App mitgesichert. Tippe eine App in der Liste an, wenn ihre Berechtigungen draußen bleiben sollen. Apps, die schon auf dem Handy waren, SMS, Kontakte und die Anrufliste werden nicht gesichert.
 
 ### Zugriff {#access}
 

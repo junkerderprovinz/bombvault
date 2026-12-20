@@ -9,6 +9,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import bombvault.halleluja.design.R
+import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.Question
 import bombvault.halleluja.design.model.CloudField
@@ -29,6 +31,7 @@ import bombvault.halleluja.design.model.Clouds
 import bombvault.halleluja.design.model.FieldKind
 import bombvault.halleluja.design.model.SignInFault
 import bombvault.halleluja.design.model.SignInStep
+import bombvault.halleluja.design.model.Storage
 import bombvault.halleluja.design.model.askText
 import io.github.junkerderprovinz.glimstone.GlimBrandMark
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
@@ -61,6 +64,7 @@ fun StoragePage(c: AppController, host: HostState, path: List<String>) {
             "bombvault" -> ReceiverPage(c, host)
             else -> NetworkKinds.first { it.kind == id }.let { ConnectPage(c, it.kind, it.name, null, it.fields) }
         }
+        "anmelden" -> SignInAgainPage(c, host)
         "cloud" -> if (id == null) CloudPage(c) else CloudConnectPage(c, CloudProviders.first { it.id == id })
         else -> if (id == null) ObjectsPage(c) else ObjectsConnectPage(c, ObjectStores.firstOrNull { it.id == id })
     }
@@ -73,6 +77,11 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
         val room by c.room.state.collectAsState()
         FillBar(room)
         roomText(room)?.let { GlimText(it, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub) }
+        if (room.signedOut) {
+            GlimNotice(stringResource(R.string.cloud_signed_out), tone = GlimNoticeTone.Warn) {
+                Btn(stringResource(R.string.cloud_again), GlimGlyphs.unlock, { c.go(AppController.SIGN_IN_AGAIN) })
+            }
+        }
         if (room.full) Btn(stringResource(R.string.ui_clean), GlimGlyphs.prune, { c.window = Window.Cleanup }, Modifier.align(Alignment.End))
     }
     Card(stringResource(R.string.ui_stor_new)) {
@@ -82,6 +91,21 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
             PictureTile(stringResource(R.string.ui_stor_cloud), stringResource(R.string.ui_stor_cloud_sub), GlimPictures.emptyCloud, { c.go(CLOUD) })
             PictureTile(stringResource(R.string.ui_stor_obj), stringResource(R.string.ui_stor_obj_sub), GlimPictures.emptyStorage, { c.go(OBJECTS) })
         }
+    }
+}
+
+/** Signs into the place of the backups again, with the page its kind is connected on. */
+@Composable
+private fun SignInAgainPage(c: AppController, host: HostState) {
+    val place = c.storageChoice ?: return StorageHome(c)
+    val cloud = CloudProviders.firstOrNull { it.id == place.kind }
+    val again = stringResource(R.string.cloud_again)
+    when {
+        cloud != null -> CloudConnectPage(c, cloud, place)
+        place.kind == "bombvault" -> ReceiverPage(c, host)
+        // A new key to a bucket comes with a new name of its own.
+        place.kind == "s3" -> ConnectPage(c, place.kind, again, null, listOf(Slot.User, Slot.Password), place)
+        else -> ConnectPage(c, place.kind, again, null, listOf(Slot.Password), place)
     }
 }
 
@@ -186,24 +210,24 @@ private fun ProviderCard(c: AppController, providers: List<Provider>, area: Stri
 }
 
 @Composable
-private fun CloudConnectPage(c: AppController, p: Provider) {
+private fun CloudConnectPage(c: AppController, p: Provider, again: Storage? = null) {
     val service = Clouds.of(p.id)
     when {
         service == null -> SubPage(c, p.name) {
             if (p.mark != null) Card { ProviderHead(p.name, p.mark) }
             Clouds.reasonAgainst(p.id)?.let { GlimNotice(stringResource(it), tone = GlimNoticeTone.Warn) }
         }
-        service.inBrowser -> SignInPage(c, p)
-        else -> CloudFormPage(c, p, service)
+        service.inBrowser -> SignInPage(c, p, again)
+        else -> CloudFormPage(c, p, service, again)
     }
 }
 
-/** Connects a cloud with the fields its [service] asks for. Leaving the page gives it up. */
+/** Connects a cloud with the fields its [service] asks for, or signs into the place [again]. Leaving the page gives it up. */
 @Composable
-private fun CloudFormPage(c: AppController, p: Provider, service: CloudService) = SubPage(c, p.name) {
+private fun CloudFormPage(c: AppController, p: Provider, service: CloudService, again: Storage?) = SubPage(c, p.name) {
     val step by c.cloud.state.collectAsState()
     var work by remember { mutableStateOf<Job?>(null) }
-    val typed = remember { service.fields.associateWith { TextFieldState() } }
+    val typed = remember { (if (again == null) service.fields else service.renewing).associateWith { TextFieldState() } }
     fun values() = typed.entries.associate { (field, state) -> field.option to state.text.toString() }
     fun reset() {
         work?.cancel()
@@ -219,13 +243,16 @@ private fun CloudFormPage(c: AppController, p: Provider, service: CloudService) 
                 service.keyPage?.let { page ->
                     Btn(stringResource(R.string.ui_cloud_open, p.name), GlimGlyphs.externalLink, { c.host.link(page) }, Modifier.fillMaxWidth(), key = true)
                 }
-                val connect = { work = c.scope.launch { c.cloud.connect(service, values()) } }
-                Btn(stringResource(R.string.ui_connect), GlimGlyphs.link, if (service.ready(values())) connect else null, Modifier.fillMaxWidth(), main = true, key = true)
+                val connect = { work = c.scope.launch { if (again == null) c.cloud.connect(service, values()) else c.cloud.renew(again, values()) } }
+                val ready = if (again == null) service.ready(values()) else service.readyToRenew(values())
+                Btn(stringResource(if (again == null) R.string.ui_connect else R.string.cloud_again), GlimGlyphs.link, if (ready) connect else null, Modifier.fillMaxWidth(), main = true, key = true)
             }
         }
         CloudStep.Waiting -> WaitCard(stringResource(R.string.ui_conn_waiting), onCancel = ::reset)
         is CloudStep.Ask -> AskCard(now.question, stringResource(now.text, p.name), now.refused) { work = c.scope.launch { c.cloud.answer(it) } }
         CloudStep.Failed -> ConnFailed(stringResource(R.string.ui_conn_fail_sub), ::reset) { c.back() }
+        CloudStep.OtherAccount -> ConnFailed(stringResource(R.string.cloud_other_account), ::reset) { c.back() }
+        is CloudStep.Renewed -> Renewed(c)
         is CloudStep.Done -> CloudDone(c, p, now.location, now.account)
     }
 }
@@ -266,9 +293,18 @@ private fun CloudDone(c: AppController, p: Provider, location: String, account: 
     if (account.isEmpty()) stringResource(R.string.ui_conn_done_sub, p.name) else stringResource(R.string.ui_signin_as, account),
 ) { folder -> c.chooseRemote(p.id, p.name, location, folder) }
 
-/** Connects a cloud whose sign-in is a page in the browser. Leaving the page gives the sign-in up. */
+/** A place that is signed into again. Its room is read afresh, which settles the open point. */
 @Composable
-private fun SignInPage(c: AppController, p: Provider) = SubPage(c, p.name, stringResource(R.string.ui_signin_tip)) {
+private fun Renewed(c: AppController) {
+    LaunchedEffect(Unit) { c.room.refresh() }
+    GlimEmptyState(stringResource(R.string.ui_connected), art = GlimPictures.statusOk, hint = stringResource(R.string.cloud_renewed)) {
+        Btn(stringResource(R.string.ui_back), GlimGlyphs.back, { c.back() }, Modifier.fillMaxWidth(), key = true)
+    }
+}
+
+/** Connects a cloud whose sign-in is a page in the browser, or signs into the place [again]. Leaving the page gives the sign-in up. */
+@Composable
+private fun SignInPage(c: AppController, p: Provider, again: Storage?) = SubPage(c, p.name, stringResource(R.string.ui_signin_tip)) {
     val step by c.signIn.state.collectAsState()
     var work by remember { mutableStateOf<Job?>(null) }
     fun cancel() {
@@ -282,7 +318,7 @@ private fun SignInPage(c: AppController, p: Provider) = SubPage(c, p.name, strin
                 if (p.mark != null) ProviderHead(p.name, p.mark)
                 Btn(
                     stringResource(R.string.ui_signin_go, p.name), GlimGlyphs.link,
-                    { work = c.scope.launch { c.signIn.start(p.id) } },
+                    { work = c.scope.launch { if (again == null) c.signIn.start(p.id) else c.signIn.renew(again) } },
                     Modifier.fillMaxWidth(), main = true, key = true,
                 )
             }
@@ -294,9 +330,11 @@ private fun SignInPage(c: AppController, p: Provider) = SubPage(c, p.name, strin
                 SignInFault.Cancelled -> R.string.ui_signin_off
                 SignInFault.Unreachable -> R.string.ui_move_away
                 SignInFault.NoBrowser -> R.string.ui_signin_none
+                SignInFault.OtherAccount -> R.string.cloud_other_account
             }
             ConnFailed(stringResource(why), ::cancel) { c.back() }
         }
+        is SignInStep.Renewed -> Renewed(c)
         is SignInStep.Done -> CloudDone(c, p, now.location, now.account)
     }
 }
@@ -308,13 +346,14 @@ private fun ObjectsConnectPage(c: AppController, p: Provider?) =
 private sealed interface Conn {
     data object Form : Conn
     data object Wait : Conn
-    data object Fail : Conn
+    class Fail(val why: Int = R.string.ui_conn_fail_sub) : Conn
+    data object Renewed : Conn
     class Done(val remote: String, val location: String) : Conn
 }
 
-/** Asks for the address and login of a storage and, once it answered, for the folder on it. */
+/** Asks for the address and login of a storage and, once it answered, for the folder on it, which a place signed into [again] keeps. */
 @Composable
-private fun ConnectPage(c: AppController, kind: String, name: String, provider: Provider?, fields: List<Slot>) = SubPage(c, name) {
+private fun ConnectPage(c: AppController, kind: String, name: String, provider: Provider?, fields: List<Slot>, again: Storage? = null) = SubPage(c, name) {
     var phase by remember { mutableStateOf<Conn>(Conn.Form) }
     var work by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
@@ -324,6 +363,7 @@ private fun ConnectPage(c: AppController, kind: String, name: String, provider: 
         Conn.Form -> Card {
             Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
                 if (provider?.mark != null) ProviderHead(name, provider.mark)
+                if (again != null) GlimText(again.label)
                 fields.forEach { SlotField(it, values.getValue(it), kind == "s3", provider) }
                 val connect = {
                     phase = Conn.Wait
@@ -332,21 +372,28 @@ private fun ConnectPage(c: AppController, kind: String, name: String, provider: 
                         val remote = "$kind-$place".replace(Regex("[^A-Za-z0-9_-]"), "-")
                         val login = fields.filter { it != Slot.Password && text(it).isNotEmpty() }.associate { it.name.lowercase() to text(it) }
                         phase = try {
-                            Conn.Done(remote, c.storage.addRemote(kind, remote, login, values.getValue(Slot.Password).text.toString()))
-                        } catch (_: EngineRefused) {
-                            Conn.Fail
+                            val password = values.getValue(Slot.Password).text.toString()
+                            if (again == null) {
+                                Conn.Done(remote, c.storage.addRemote(kind, remote, login, password))
+                            } else {
+                                c.storage.renewRemote(again, login, password)
+                                Conn.Renewed
+                            }
+                        } catch (e: EngineRefused) {
+                            if (e.code == EngineApi.OTHER_ACCOUNT) Conn.Fail(R.string.cloud_other_account) else Conn.Fail()
                         }
                     }
                 }
                 val ready = fields.all { it == Slot.Port || it == Slot.Dir || text(it).isNotEmpty() }
-                Btn(stringResource(R.string.ui_connect), GlimGlyphs.link, if (ready) connect else null, Modifier.fillMaxWidth(), main = true, key = true)
+                Btn(stringResource(if (again == null) R.string.ui_connect else R.string.cloud_again), GlimGlyphs.link, if (ready) connect else null, Modifier.fillMaxWidth(), main = true, key = true)
             }
         }
         Conn.Wait -> WaitCard(stringResource(R.string.ui_conn_waiting)) {
             work?.cancel()
             phase = Conn.Form
         }
-        Conn.Fail -> ConnFailed(stringResource(R.string.ui_conn_fail_sub), { phase = Conn.Form }) { c.back() }
+        is Conn.Fail -> ConnFailed(stringResource(now.why), { phase = Conn.Form }) { c.back() }
+        Conn.Renewed -> Renewed(c)
         is Conn.Done -> ConnDone(stringResource(R.string.ui_conn_done_sub, name)) { folder -> c.chooseRemote(kind, now.remote, now.location, folder) }
     }
 }
@@ -404,7 +451,7 @@ private fun ReceiverPage(c: AppController, host: HostState) = SubPage(c, stringR
                 host.servers.forEach { server ->
                     ListRow(server.name, glyph = GlimGlyphs.server, onClick = {
                         phase = Conn.Wait
-                        work = scope.launch { phase = c.receiverLocation(server)?.let { Conn.Done(server.name, it) } ?: Conn.Fail }
+                        work = scope.launch { phase = c.receiverLocation(server)?.let { Conn.Done(server.name, it) } ?: Conn.Fail() }
                     }) { ReachBadge(c.serverUi(server)) }
                 }
             }
@@ -413,7 +460,8 @@ private fun ReceiverPage(c: AppController, host: HostState) = SubPage(c, stringR
             work?.cancel()
             phase = Conn.Form
         }
-        Conn.Fail -> ConnFailed(stringResource(R.string.ui_conn_fail_sub), { phase = Conn.Form }) { c.back() }
+        is Conn.Fail -> ConnFailed(stringResource(now.why), { phase = Conn.Form }) { c.back() }
+        Conn.Renewed -> Renewed(c)
         is Conn.Done -> ConnDone(stringResource(R.string.ui_conn_done_sub, now.remote)) { folder -> c.chooseRemote("bombvault", now.remote, now.location, folder) }
     }
 }

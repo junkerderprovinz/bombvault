@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Ievadi kodu, ko Apple rāda citās tavās ierīcēs. Ieraksti sms, lai saņemtu to īsziņā.</string>
     <string name="cloud_ask_number">Uz kuru numuru sūtīt kodu?</string>
     <string name="cloud_ask_drive">Ievadi sava kDrive numuru. Atver kDrive pārlūkā, un tu to atradīsi adresē aiz /drive/.</string>
+    <string name="cloud_signed_out">Krātuve tevi izrakstīja</string>
+    <string name="cloud_again">Pierakstīties vēlreiz</string>
+    <string name="cloud_renewed">Tu atkal esi pierakstījies. Tavas dublējumkopijas turpinās kā iepriekš.</string>
+    <string name="cloud_other_account">Šajā kontā tavu dublējumkopiju nav. Pieraksties ar to, kuru lietoji iepriekš.</string>
 </resources>

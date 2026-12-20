@@ -3209,7 +3209,7 @@ const ko: Partial<Translations> = {
   "relay.lead": "밖에서도 앱끼리 서로 닿을 수 있게 해 줍니다.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android 앱",
-  "apps.phone.hint": "Android 휴대폰용 BombVault입니다. 그룹의 모든 서버를 나열하고, 활동을 하나의 로그로 모아 보여 주며, 12개 단어로 페어링합니다.",
+  "apps.phone.hint": "Android 휴대폰용 BombVault입니다. 휴대폰의 앱과 파일을 백업하고, 그룹의 모든 서버를 보여 주며, 12개 단어로 페어링합니다.",
   "apps.phone.qrCode": "QR 코드",
   "apps.soon": "곧 제공",
   "apps.parleyport.title": "ParleyPort",

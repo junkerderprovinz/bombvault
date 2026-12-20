@@ -40,8 +40,14 @@ data class CloudService(
 ) {
     val inBrowser: Boolean get() = fields.isEmpty()
 
+    /** The fields that sign into a place again, which keeps its address and account. */
+    val renewing: List<CloudField> get() = fields.filter { it.secret || it.kind == FieldKind.Number }
+
     /** Whether [values], by their options, hold all the form needs. */
     fun ready(values: Map<String, String>): Boolean = fields.all { it.optional || !values[it.option].isNullOrBlank() }
+
+    /** Whether [values] hold enough to sign in again, where a secret left out stays as it was. */
+    fun readyToRenew(values: Map<String, String>): Boolean = fields.any { it.secret && !values[it.option].isNullOrBlank() }
 }
 
 object Clouds {
@@ -144,6 +150,12 @@ sealed interface CloudStep {
 
     /** [location] is what [StorageModel.saveFolder] takes. [account] is empty where the service does not name it. */
     data class Done(val location: String, val account: String) : CloudStep
+
+    /** The place is signed into again, and its backups go on where they were. */
+    data class Renewed(val account: String) : CloudStep
+
+    /** The login works and does not open the backups of the place, which kept its old one. */
+    data object OtherAccount : CloudStep
     data object Failed : CloudStep
 }
 
@@ -154,9 +166,18 @@ class CloudModel(private val api: EngineApi) {
     private var provider = ""
     private var service = ""
     private var login = emptyMap<String, String>()
+    private var renewed = ""
 
     /** Connects [service] with what was typed, by the options of its fields. */
-    suspend fun connect(service: CloudService, values: Map<String, String>) {
+    suspend fun connect(service: CloudService, values: Map<String, String>) = begin(service, values, "")
+
+    /** Signs into a [place] again with what was typed in the form of its service, and ends in [CloudStep.Renewed]. */
+    suspend fun renew(place: Storage, values: Map<String, String>) {
+        Clouds.of(place.kind)?.let { begin(it, values, place.repo) }
+    }
+
+    private suspend fun begin(service: CloudService, values: Map<String, String>, renewed: String) {
+        this.renewed = renewed
         this.service = service.id
         provider = if (service.id == "oxicloud") "webdav" else service.id
         login = service.fields.filter { !values[it.option].isNullOrBlank() }.associate {
@@ -180,10 +201,15 @@ class CloudModel(private val api: EngineApi) {
     private suspend fun send(answer: Map<String, String>, refused: () -> CloudStep) {
         step.value = CloudStep.Waiting
         step.value = try {
-            val got = api.connect(provider, login + answer)
-            got.question?.let { CloudStep.Ask(it, askText(service, it)) } ?: CloudStep.Done(got.location, got.account)
-        } catch (_: EngineRefused) {
-            refused()
+            val got = api.connect(provider, login + answer, renew = renewed)
+            val asked = got.question
+            when {
+                asked != null -> CloudStep.Ask(asked, askText(service, asked))
+                renewed.isEmpty() -> CloudStep.Done(got.location, got.account)
+                else -> CloudStep.Renewed(got.account)
+            }
+        } catch (e: EngineRefused) {
+            if (e.code == EngineApi.OTHER_ACCOUNT) CloudStep.OtherAccount else refused()
         }
     }
 }

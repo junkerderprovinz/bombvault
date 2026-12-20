@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Sisesta kood, mida Apple sinu teistes seadmetes näitab. Kirjuta sms, et saada see sõnumina.</string>
     <string name="cloud_ask_number">Millisele numbrile kood saata?</string>
     <string name="cloud_ask_drive">Sisesta oma kDrive\'i number. Ava kDrive brauseris ja leiad selle aadressist pärast /drive/.</string>
+    <string name="cloud_signed_out">Salvestuskoht logis sind välja</string>
+    <string name="cloud_again">Logi uuesti sisse</string>
+    <string name="cloud_renewed">Oled jälle sisse logitud. Sinu varukoopiad jätkuvad nagu varem.</string>
+    <string name="cloud_other_account">Sellel kontol sinu varukoopiaid pole. Logi sisse kontoga, mida varem kasutasid.</string>
 </resources>

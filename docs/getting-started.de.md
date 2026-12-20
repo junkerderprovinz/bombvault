@@ -12,7 +12,7 @@ Diese Seite führt dich von einer frischen Unraid-Box bis zu deiner ersten Siche
 | **Unraid-Flash** (`/boot`) | Wird vom Template automatisch komplett gemountet (`/boot` nach `/host/boot`). Ermöglicht die Flash-Sicherung und lässt einen wiederhergestellten Container als normale, bearbeitbare Unraid-App wiedererscheinen. |
 | **KVM-VMs** (optional) | Die VM-Sicherung spricht über SSH mit libvirt, kein libvirt-Mount. Einzurichten unter **Einstellungen, Anbindungen, Host-SSH** (siehe [Konfiguration](configuration.md)). |
 | **ZFS-Datasets** (optional) | Dieselbe SSH-Verbindung wie bei der VM-Sicherung, `zfs` auf dem Host und Host Data als `/mnt` eingebunden mit dem Zugriffsmodus Read/Write - Slave, der Vorgabe des Templates. Siehe [ZFS-Datasets](zfs-datasets.md). |
-| **Android-App** (optional) | Android 10 oder neuer, gekoppelt mit Servern ab Version 9.7.0. Siehe [Android-App](android.md). |
+| **Android-App** (optional) | Android 10 oder neuer. Um das Handy zu sichern, braucht es 64-Bit-ARM, zum Koppeln Server ab Version 9.7.0. Siehe [Android-App](android.md). |
 
 ## Auf Unraid installieren {#install-on-unraid}
 
@@ -229,7 +229,7 @@ Der Bau der Oberfläche ist auch für `go run` nötig. Das Repository verfolgt u
 - Füge einen oder mehrere Speicherorte außer Haus hinzu (jeder Bereich kann auf mehrere zugleich kopieren) und sichere dein Recovery-Kit, wie unter **[Off-site und Wiederherstellung](offsite-recovery.md)** beschrieben. Das [S3-Beispiel](offsite-recovery.md#example-s3) führt durch einen.
 - Sorge mit **[Benachrichtigungen](notifications.md)** dafür, dass dich ein Fehler erreicht.
 - Prüfe unter **[Zeitpläne](schedules.md)**, wann was läuft.
-- Bring mit der **[Android-App](android.md)** jeden Server deiner Gruppe aufs Handy.
+- Sichere mit der **[Android-App](android.md)** dein Handy und kümmere dich von dort um die Server deiner Gruppe.
 - Sichere von hier aus einen VPS mit einem **[Knoten](nodes.md)**.
 - Die **[Praxisbeispiele](guides.md)** führen durch die üblichen Aufgaben, und **[Funktionen](features.md)** listet alles auf, was BombVault kann.
 - Eine Einrichtung klonen oder auf eine neue Box umziehen? Nimm deine ganze Konfiguration mit der Karte **Einstellungen exportieren / importieren** mit. Siehe [Konfiguration](configuration.md#portable-settings-export-and-import).

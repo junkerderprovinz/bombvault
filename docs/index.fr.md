@@ -60,7 +60,7 @@ Nouveau ici ? Rendez-vous sur **[Premiers pas](getting-started.md)** pour instal
 
 Chaque section peut copier vers plusieurs destinations à la fois, un BombVault appairé peut garder vos copies hors site sur un serveur qui refuse les suppressions, et l'**Assistant d'urgence** ramène un serveur perdu à partir de son kit de récupération, via votre groupe ou avec sa clé saisie. Pour reporter votre configuration sur un nouveau serveur, utilisez la carte **Exporter / importer les paramètres**. Voir [Hors site et récupération](offsite-recovery.md) et [Configuration](configuration.md#portable-settings-export-and-import).
 
-L'**[application Android](android.md)** met tous les serveurs de votre groupe sur votre téléphone, avec le journal d'activité de tous sur un seul écran.
+L'**[application Android](android.md)** sauvegarde d'elle-même votre téléphone et y met tous les serveurs de votre groupe.
 
 La documentation existe en 26 langues et l'interface en 42. Les pages qui n'ont pas encore de traduction s'affichent en anglais.
 

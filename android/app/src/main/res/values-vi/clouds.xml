@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Nhập mã mà Apple hiện trên các thiết bị khác của bạn. Gõ sms để nhận mã qua tin nhắn.</string>
     <string name="cloud_ask_number">Gửi mã đến số nào?</string>
     <string name="cloud_ask_drive">Nhập số kDrive của bạn. Mở kDrive trong trình duyệt, số nằm trong địa chỉ sau /drive/.</string>
+    <string name="cloud_signed_out">Nơi lưu trữ đã đăng xuất bạn</string>
+    <string name="cloud_again">Đăng nhập lại</string>
+    <string name="cloud_renewed">Bạn đã đăng nhập lại. Các bản sao lưu tiếp tục như trước.</string>
+    <string name="cloud_other_account">Tài khoản này không có bản sao lưu của bạn. Hãy đăng nhập bằng tài khoản bạn đã dùng trước đây.</string>
 </resources>

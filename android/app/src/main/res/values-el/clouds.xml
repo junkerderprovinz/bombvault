@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Γράψε τον κωδικό που δείχνει η Apple στις άλλες συσκευές σου. Γράψε sms για να έρθει σε μήνυμα.</string>
     <string name="cloud_ask_number">Σε ποιον αριθμό να σταλεί ο κωδικός;</string>
     <string name="cloud_ask_drive">Γράψε τον αριθμό του kDrive σου. Άνοιξε το kDrive στον browser και θα τον βρεις στη διεύθυνση μετά το /drive/.</string>
+    <string name="cloud_signed_out">Ο χώρος αποθήκευσης σε αποσύνδεσε</string>
+    <string name="cloud_again">Σύνδεση ξανά</string>
+    <string name="cloud_renewed">Συνδέθηκες ξανά. Τα αντίγραφά σου συνεχίζουν όπως πριν.</string>
+    <string name="cloud_other_account">Τα αντίγραφά σου δεν είναι σε αυτόν τον λογαριασμό. Συνδέσου με αυτόν που χρησιμοποιούσες πριν.</string>
 </resources>

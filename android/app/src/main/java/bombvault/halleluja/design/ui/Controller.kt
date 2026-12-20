@@ -715,6 +715,7 @@ class AppController(
         const val SERVERS = "$SETTINGS/$TOUR_SERVER"
         const val PAIR = "$SERVERS/koppeln"
         const val RECEIVER = "$STORAGE/netzwerk/bombvault"
+        const val SIGN_IN_AGAIN = "$STORAGE/anmelden"
         private const val PAIR_WAIT_MS = 20_000L
 
         /** Longer than the engine itself waits for its first answer. */

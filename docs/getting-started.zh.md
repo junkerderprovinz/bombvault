@@ -12,7 +12,7 @@
 | **Unraid 闪存**（`/boot`） | 由模板自动整个挂载（`/boot` 到 `/host/boot`）。它用于闪存备份，也能让恢复的容器重新成为正常、可编辑的 Unraid 应用。 |
 | **KVM 虚拟机**（可选） | 虚拟机备份通过 SSH 与 libvirt 通信，不挂载 libvirt。在**设置、集成、主机 SSH** 中设置（参见[配置](configuration.md)）。 |
 | **ZFS 数据集**（可选） | 和虚拟机备份相同的 SSH 连接，主机上要有 `zfs`，Host Data 要映射为 `/mnt`，访问模式为 Read/Write - Slave（模板默认值）。参见 [ZFS 数据集](zfs-datasets.md)。 |
-| **Android 应用**（可选） | Android 10 或更高版本，与 9.7.0 或更高版本的服务器配对。参见 [Android 应用](android.md)。 |
+| **Android 应用**（可选） | Android 10 或更高版本。备份手机需要 64 位 ARM 处理器，配对需要 9.7.0 或更高版本的服务器。参见 [Android 应用](android.md)。 |
 
 ## 在 Unraid 上安装 {#install-on-unraid}
 
@@ -229,7 +229,7 @@ go run ./cmd/bombvault         # serves https://localhost:3443 with a self-signe
 - 添加一个或多个场所之外的存储位置（每个分区可以同时复制到多个位置），并保存你的恢复工具包，详见**[异地与恢复](offsite-recovery.md)**。[S3 示例](offsite-recovery.md#example-s3)带你走了一遍。
 - 用**[通知](notifications.md)**确保失败的消息能到达你。
 - 在**[计划](schedules.md)**里查看各项何时运行。
-- 用 **[Android 应用](android.md)**把你组里的每台服务器都放到手机上。
+- 用 **[Android 应用](android.md)**备份手机，并在手机上照看你组里的服务器。
 - 用 **[节点](nodes.md)**从这里备份一台 VPS。
 - **[示例](guides.md)**把常见的工作走了一遍，**[功能](features.md)**列出了 BombVault 的全部功能。
 - 要复制一套配置，或者搬到新机器？用**导出 / 导入设置**卡片带上你的全部配置。参见[配置](configuration.md#portable-settings-export-and-import)。

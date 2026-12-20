@@ -34,7 +34,7 @@ BombVault kokeilee yhteyttä ennen kuin se tallentaa mitään, joten väärä os
 
 Välilehdellä **Varmuuskopioi** valitset sovellukset ja kansiot sekä sen, otetaanko puhelimen tallennetut Wi-Fi-verkot mukaan. Pääsuunnitelma varmuuskopioi kaiken aikataulusi mukaan, halutessasi vain Wi-Fi-yhteydellä tai vain latauksen aikana. Voit lisätä omia suunnitelmia sovelluksille, kansioille tai Wi-Fi-verkoille sekä suunnitelman, joka poistaa kauan sitten poistamiesi sovellusten varmuuskopiot. Pika-asetusten ruutu **Varmuuskopioi nyt** aloittaa varmuuskopioinnin avaamatta sovellusta.
 
-Rootin kanssa myös kunkin sovelluksen käyttöoikeudet varmuuskopioidaan. Napauta sovellusta luettelossa, jos haluat jättää sen käyttöoikeudet pois.
+Rootin kanssa myös kunkin sovelluksen käyttöoikeudet varmuuskopioidaan. Napauta sovellusta luettelossa, jos haluat jättää sen käyttöoikeudet pois. Puhelimen mukana tulleita sovelluksia, tekstiviestejä, yhteystietoja ja puheluluetteloa ei varmuuskopioida.
 
 ### Käyttöoikeus {#access}
 

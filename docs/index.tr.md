@@ -60,7 +60,7 @@ Burada yeni misin? BombVault'u kurmak ve ilk yedeğini almak için **[Başlarken
 
 Her bölüm aynı anda birden çok hedefe kopyalayabilir, eşleştirilmiş bir BombVault site dışı kopyalarını silmeyi reddeden bir sunucuda tutabilir ve **Acil durum sihirbazı** kayıp bir sunucuyu kurtarma kitinden, grubun üzerinden ya da yazılmış anahtarıyla geri getirir. Yapılandırmanı yeni bir makineye taşımak için **Ayarları dışa / içe aktar** kartını kullan. Bkz. [Site dışı ve kurtarma](offsite-recovery.md) ve [Yapılandırma](configuration.md#portable-settings-export-and-import).
 
-**[Android uygulaması](android.md)** grubundaki her sunucuyu, hepsinin etkinlik günlüğüyle birlikte tek ekranda telefonuna getirir.
+**[Android uygulaması](android.md)** telefonunu kendi kendine yedekler ve grubundaki her sunucuyu telefonuna getirir.
 
 Belgeler 26 dilde, arayüz ise 42 dilde sunulur. Henüz çevirisi olmayan sayfalar İngilizce görünür.
 

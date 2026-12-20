@@ -60,7 +60,7 @@ Ny her? Gå til **[Kom i gang](getting-started.md)** for å installere BombVault
 
 Hvert område kan kopiere til flere mål samtidig, en paret BombVault kan oppbevare de eksterne kopiene dine på en server som nekter sletting, og **Nødveiviser** henter en tapt server tilbake fra gjenopprettingssettet, via gruppen din eller med den inntastede nøkkelen. For å ta med konfigurasjonen til en ny boks bruker du kortet **Eksporter / importer innstillinger**. Se [Ekstern lagring og gjenoppretting](offsite-recovery.md) og [Konfigurasjon](configuration.md#portable-settings-export-and-import).
 
-**[Android-appen](android.md)** gir deg alle servere i gruppen din på telefonen, med aktivitetsloggen for alle på én skjerm.
+**[Android-appen](android.md)** sikkerhetskopierer telefonen din av seg selv og gir deg alle servere i gruppen din på den.
 
 Dokumentasjonen finnes på 26 språk og grensesnittet på 42. Sider som ikke er oversatt ennå, vises på engelsk.
 

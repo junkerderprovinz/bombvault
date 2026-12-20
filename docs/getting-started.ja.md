@@ -12,7 +12,7 @@
 | **Unraid フラッシュ**（`/boot`） | テンプレートが全体を自動でマウントします（`/boot` を `/host/boot` へ）。フラッシュのバックアップを支え、復元したコンテナを通常の編集可能な Unraid アプリとして再び表示させます。 |
 | **KVM VM**（任意） | VM のバックアップは SSH 経由で libvirt と通信し、libvirt のマウントは不要です。**設定、連携、ホスト SSH** で設定します（[設定](configuration.md)を参照）。 |
 | **ZFS データセット**（任意） | VM バックアップと同じ SSH 接続、ホスト上の `zfs`、そしてホストデータを `/mnt` として、アクセスモード Read/Write - Slave（テンプレートの標準）でマップすること。[ZFS データセット](zfs-datasets.md)を参照してください。 |
-| **Android アプリ**（任意） | Android 10 以降で、バージョン 9.7.0 以降のサーバーとペアリングします。[Android アプリ](android.md)を参照してください。 |
+| **Android アプリ**（任意） | Android 10 以降。スマートフォンのバックアップには64ビット ARM が、ペアリングにはバージョン 9.7.0 以降のサーバーが必要です。[Android アプリ](android.md)を参照してください。 |
 
 ## Unraid へのインストール {#install-on-unraid}
 
@@ -229,7 +229,7 @@ go run ./cmd/bombvault         # serves https://localhost:3443 with a self-signe
 - 設置場所の外にある保存先を 1 つ以上追加し（各セクションは複数に同時にコピーできます）、**[オフサイトと復旧](offsite-recovery.md)** の説明に従ってリカバリーキットを保存します。[S3 の例](offsite-recovery.md#example-s3)で一つ順に説明しています。
 - **[通知](notifications.md)** で、失敗が確実に届くようにします。
 - **[スケジュール](schedules.md)** で、いつ実行されるかを確認します。
-- **[Android アプリ](android.md)** で、グループ内のすべてのサーバーをスマートフォンに表示します。
+- **[Android アプリ](android.md)** で、スマートフォンをバックアップし、そこからグループのサーバーを管理します。
 - **[ノード](nodes.md)** で、ここから VPS をバックアップできます。
 - **[実践例](guides.md)** ではよくある作業を順に説明し、**[機能](features.md)** には BombVault ができることがすべて載っています。
 - セットアップの複製や、新しいマシンへの移行ですか？ **設定のエクスポート / インポート**カードで、設定全体を引き継げます。[設定](configuration.md#portable-settings-export-and-import)を参照してください。

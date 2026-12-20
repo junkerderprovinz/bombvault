@@ -1983,7 +1983,7 @@ const lv: Partial<Translations> = {
   "relay.lead": "Lai jūsu lietotnes sasniegtu cita citu arī ārpus mājām.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android lietotne",
-  "apps.phone.hint": "BombVault Android tālruņiem. Tā parāda katru jūsu grupas serveri, apkopo to darbību vienā žurnālā un pārojas ar divpadsmit vārdiem.",
+  "apps.phone.hint": "BombVault Android tālruņiem. Tā dublē tālruņa lietotnes un failus, parāda katru jūsu grupas serveri un pārojas ar divpadsmit vārdiem.",
   "apps.phone.qrCode": "QR kods",
   "apps.soon": "Drīz",
   "apps.parleyport.title": "ParleyPort",

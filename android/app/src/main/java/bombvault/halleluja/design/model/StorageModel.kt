@@ -69,10 +69,20 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore, pr
      * reaches it at. [fields] are host, port, url, user, share for the
      * share or bucket and dir for the folder a server starts in.
      */
-    suspend fun addRemote(kind: String, name: String, fields: Map<String, String>, password: String): String {
+    suspend fun addRemote(kind: String, name: String, fields: Map<String, String>, password: String): String =
+        api.connect(kind, settingsOf(kind, fields, password), PLACES.firstNotNullOfOrNull { fields[it] } ?: "", name).location
+
+    /**
+     * Signs into a share, server or bucket that is a [place] already. [fields]
+     * are those of [addRemote], and one left out stays as it was.
+     */
+    suspend fun renewRemote(place: Storage, fields: Map<String, String>, password: String) {
+        api.connect(place.kind, settingsOf(place.kind, fields, password), renew = place.repo)
+    }
+
+    private fun settingsOf(kind: String, fields: Map<String, String>, password: String): Map<String, String> {
         val names = NAMES[kind].orEmpty()
-        val settings = (fields.filterKeys { it !in PLACES } + ("pass" to password)).mapKeys { (k, _) -> names[k] ?: k }
-        return api.connect(kind, settings, PLACES.firstNotNullOfOrNull { fields[it] } ?: "", name).location
+        return (fields.filterKeys { it !in PLACES } + ("pass" to password)).mapKeys { (k, _) -> names[k] ?: k }
     }
 
     /** Puts a repository in [folder] on the remote at [location] and makes it the place of the backups. */

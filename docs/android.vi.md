@@ -34,7 +34,7 @@ BombVault thử kết nối trước khi lưu bất cứ thứ gì, nên địa 
 
 Trong **Sao lưu** bạn chọn ứng dụng và thư mục, và có sao lưu cả các mạng Wi-Fi đã lưu trên điện thoại hay không. Kế hoạch chính sao lưu mọi thứ theo lịch của bạn, nếu muốn thì chỉ khi có Wi-Fi hoặc chỉ khi đang sạc. Bạn có thể thêm kế hoạch riêng cho ứng dụng, thư mục hoặc mạng Wi-Fi, và một kế hoạch xóa bản sao lưu của những ứng dụng bạn đã gỡ từ lâu. Ô **Sao lưu ngay** trong cài đặt nhanh bắt đầu sao lưu mà không cần mở ứng dụng.
 
-Khi có root, quyền của từng ứng dụng cũng được sao lưu. Chạm vào một ứng dụng trong danh sách nếu bạn muốn bỏ qua quyền của nó.
+Khi có root, quyền của từng ứng dụng cũng được sao lưu. Chạm vào một ứng dụng trong danh sách nếu bạn muốn bỏ qua quyền của nó. Các ứng dụng có sẵn trên điện thoại, tin nhắn SMS, danh bạ và nhật ký cuộc gọi không được sao lưu.
 
 ### Quyền truy cập {#access}
 

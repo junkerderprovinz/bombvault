@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Въведи кода, който Apple показва на другите ти устройства. Напиши sms, за да го получиш като съобщение.</string>
     <string name="cloud_ask_number">На кой номер да дойде кодът?</string>
     <string name="cloud_ask_drive">Въведи номера на своя kDrive. Отвори kDrive в браузъра и ще го видиш в адреса след /drive/.</string>
+    <string name="cloud_signed_out">Хранилището прекрати входа ти</string>
+    <string name="cloud_again">Влез отново</string>
+    <string name="cloud_renewed">Входът отново работи. Архивите ти продължават както досега.</string>
+    <string name="cloud_other_account">Архивите ти не са в този профил. Влез с профила, който използваше преди.</string>
 </resources>

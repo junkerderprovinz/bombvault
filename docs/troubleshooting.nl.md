@@ -24,7 +24,7 @@ Deze server nam in de Noodassistent de back-upsleutel van een andere server over
 
 ## Een telefoon belandt op de inlogpagina {#a-phone-lands-on-the-login-page}
 
-Een gekoppelde telefoon krijgt zijn sessie via de groep zolang zijn kaart op de Instanties-pagina er is en aanstaat. Een app die ouder is dan de server krijgt ook geen sessie tot hij is bijgewerkt. Een server die via zijn adres is toegevoegd, vraagt altijd om het wachtwoord. Een telefoon die van de pagina Instanties is verwijderd, komt uitgeschakeld terug als zijn app weer opent. Schakel **Deze instantie bevragen** onder **Bewaking** in zijn details in om hem binnen te laten.
+Een gekoppelde telefoon krijgt zijn sessie via de groep zolang zijn kaart op de Instanties-pagina er is en aanstaat. Een app die ouder is dan de server krijgt ook geen sessie tot hij is bijgewerkt. Een telefoon die van de pagina Instanties is verwijderd, komt uitgeschakeld terug als zijn app weer opent. Schakel **Deze instantie bevragen** onder **Bewaking** in zijn details in om hem binnen te laten.
 
 ## VM-back-up kan niet verbinden {#vm-backup-will-not-connect}
 
@@ -203,12 +203,13 @@ Healthchecks-pings zijn niet afhankelijk van **Melden**, zie [Healthchecks](noti
 
 ## De Android-app kan een server niet openen {#android-cannot-open}
 
-Het startscherm zegt op de kaart van de server waarom:
+De app zegt waarom, op het tabblad **Server** of als je de volledige interface opent:
 
-- **Niet verbonden:** noch het adres van de server noch de relay antwoordt.
-- **Certificaat controleren:** de server toont een ander certificaat dan het certificaat dat je vertrouwde. De app opent hem pas nadat je het nieuwe vertrouwt, dus zorg dat de wijziging van jou is.
-- **Aanmelden nodig:** een server die via zijn adres is toegevoegd, vraagt om het wachtwoord. Zie ook [Een telefoon belandt op de inlogpagina](#a-phone-lands-on-the-login-page).
-- **De sleutel is veranderd:** het startscherm toont de vingerafdruk van de nieuwe sleutel, en de pagina opent pas nadat je hem vertrouwt. Zie [Onderweg](android.md#away).
+- **Onbereikbaar:** noch het adres van de server noch de relay antwoordt.
+- **Certificaat gewijzigd:** de server toont een ander certificaat dan het certificaat dat je vertrouwde. De app opent hem pas nadat je het nieuwe vertrouwt, dus zorg dat de wijziging van jou is.
+- **Sleutel van de server gewijzigd:** de server antwoordde via de relay met een andere sleutel dan de app kent. De app toont de vingerafdruk van de nieuwe sleutel en opent de pagina pas nadat je hem vertrouwt. Zie [Onderweg](android.md#away).
+
+Zie ook [Een telefoon belandt op de inlogpagina](#a-phone-lands-on-the-login-page).
 
 ## Een node blijft op "Wacht op de node" staan {#node-waiting}
 

@@ -243,6 +243,15 @@ class RemoteFieldsTest {
     }
 
     @Test
+    fun aNewPasswordGoesToTheShareThatIsThere() = runBlocking {
+        model.renewRemote(Storage("s3", "Bucket/BombVault", "r7"), emptyMap(), "new")
+        assertEquals("r7", sent().getString("repo"))
+        assertEquals("s3", sent().getString("provider"))
+        assertEquals(mapOf("secret_access_key" to "new"), sent().getJSONObject("settings").texts())
+        assertTrue(engine.bodies("POST /api/repos").isEmpty())
+    }
+
+    @Test
     fun theStartFolderOfAServerHoldsTheBackups() = runBlocking {
         val at = model.addRemote("sftp", "x", mapOf("host" to "nas", "user" to "anna", "dir" to "/"), "pw")
         assertEquals("/", sent().getString("dir"))

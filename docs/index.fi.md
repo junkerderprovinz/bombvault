@@ -60,7 +60,7 @@ Uusi täällä? Siirry kohtaan **[Aloitus](getting-started.md)** asentaaksesi Bo
 
 Kukin osio voi kopioida usealle kohteelle yhtä aikaa, pariliitoksella liitetty BombVault voi säilyttää etäkopiosi palvelimessa, joka kieltäytyy poistoista, ja **Hätäohjattu toiminto** palauttaa kadonneen palvelimen palautuspaketista, ryhmäsi kautta tai kirjoitetulla avaimella. Kokoonpanon siirrät uuteen laatikkoon **Vie / tuo asetukset** -kortilla. Katso [Etäsijainti ja palautus](offsite-recovery.md) ja [Asetukset](configuration.md#portable-settings-export-and-import).
 
-**[Android-sovellus](android.md)** tuo ryhmäsi kaikki palvelimet puhelimeesi, kaikkien toimintaloki yhdellä näytöllä.
+**[Android-sovellus](android.md)** varmuuskopioi puhelimesi itse ja tuo siihen ryhmäsi kaikki palvelimet.
 
 Dokumentaatio on saatavilla 26 kielellä ja käyttöliittymä 42 kielellä. Sivut, joilla ei vielä ole käännöstä, näkyvät englanniksi.
 

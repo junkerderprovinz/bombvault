@@ -1,7 +1,7 @@
 {
   "repo": "junkerderprovinz/bombvault",
   "accent": "#FCC419",
-  "alt": "The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 17 of them and three with a catch. Acronis True Image comes next with 16, then Macrium Reflect Home with 13. The same table follows as text.",
+  "alt": "The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 17 of them and four with a catch. Acronis True Image comes next with 16, then Macrium Reflect Home with 13. The same table follows as text.",
   "note": "The other programs were checked against their documentation and pricing pages on 13 December 2026, and Clonezilla's image check again on 14 December 2026.",
   "legend": {
     "yes": "yes",
@@ -278,7 +278,10 @@
     {
       "label": "Back up phones",
       "values": [
-        "no",
+        {
+          "mark": "partly",
+          "note": "Android only, with the BombVault phone app"
+        },
         "yes",
         "no",
         "no",

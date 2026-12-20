@@ -3218,7 +3218,7 @@ const tr: Partial<Translations> = {
   "relay.lead": "Uygulamaların evden uzaktayken de birbirine ulaşsın diye.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android uygulaması",
-  "apps.phone.hint": "Android telefonlar için BombVault. Grubundaki her sunucuyu listeler, etkinliklerini tek bir günlükte toplar ve on iki kelimeyle eşleşir.",
+  "apps.phone.hint": "Android telefonlar için BombVault. Telefondaki uygulamaları ve dosyaları yedekler, grubundaki her sunucuyu gösterir ve on iki kelimeyle eşleşir.",
   "apps.phone.qrCode": "QR kodu",
   "apps.soon": "Yakında",
   "apps.parleyport.title": "ParleyPort",

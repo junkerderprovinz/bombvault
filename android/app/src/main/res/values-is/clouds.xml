@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Sláðu inn kóðann sem Apple sýnir í hinum tækjunum þínum. Skrifaðu sms til að fá hann í skilaboðum.</string>
     <string name="cloud_ask_number">Í hvaða númer á kóðinn að fara?</string>
     <string name="cloud_ask_drive">Sláðu inn númerið á kDrive-drifinu þínu. Opnaðu kDrive í vafranum, það er í vistfanginu á eftir /drive/.</string>
+    <string name="cloud_signed_out">Geymslan skráði þig út</string>
+    <string name="cloud_again">Skrá inn aftur</string>
+    <string name="cloud_renewed">Innskráningin virkar aftur. Afritin þín halda áfram eins og áður.</string>
+    <string name="cloud_other_account">Afritin þín eru ekki á þessum reikningi. Skráðu þig inn með þeim sem þú notaðir áður.</string>
 </resources>

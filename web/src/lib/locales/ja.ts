@@ -3209,7 +3209,7 @@ const ja: Partial<Translations> = {
   "relay.lead": "外出先でもアプリ同士がつながるようにします。",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android アプリ",
-  "apps.phone.hint": "Android スマートフォン向けの BombVault です。グループ内のすべてのサーバーを一覧し、その動きを 1 つのログにまとめ、12 語でペアリングします。",
+  "apps.phone.hint": "Android スマートフォン向けの BombVault です。スマートフォンのアプリとファイルをバックアップし、グループ内のすべてのサーバーを表示し、12 語でペアリングします。",
   "apps.phone.qrCode": "QR コード",
   "apps.soon": "近日公開",
   "apps.parleyport.title": "ParleyPort",

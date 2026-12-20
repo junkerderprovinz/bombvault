@@ -34,7 +34,7 @@ BombVault probeert de verbinding voordat het iets opslaat, dus een verkeerd adre
 
 Onder **Back-up** kies je de apps en mappen, en of de opgeslagen wifi-netwerken van de telefoon meegaan. Het hoofdplan maakt volgens jouw schema een back-up van alles, als je wilt alleen via wifi of alleen tijdens het opladen. Je kunt eigen plannen toevoegen voor apps, mappen of wifi-netwerken, en een plan dat back-ups wist van apps die je allang hebt verwijderd. De tegel **Nu back-uppen** in de snelle instellingen start een back-up zonder dat je de app opent.
 
-Met root gaan ook de machtigingen van elke app mee. Tik op een app in de lijst als je de machtigingen ervan wilt weglaten.
+Met root gaan ook de machtigingen van elke app mee. Tik op een app in de lijst als je de machtigingen ervan wilt weglaten. Apps die al op de telefoon stonden, sms'jes, contacten en de oproeplijst gaan niet mee.
 
 ### Toegang {#access}
 

@@ -12,7 +12,7 @@ Tämä sivu opastaa sinut tuoreesta Unraid-laatikosta ensimmäiseen varmuuskopio
 | **Unraidin flash** (`/boot`) | Malli liittää kokonaan automaattisesti (`/boot` kohteeseen `/host/boot`). Mahdollistaa flash-varmuuskopioinnin ja sen, että palautettu kontti ilmestyy takaisin normaalina, muokattavana Unraid-sovelluksena. |
 | **KVM-virtuaalikoneet** (valinnainen) | VM-varmuuskopiointi keskustelee libvirtin kanssa SSH:n yli, ei libvirt-liitosta. Määritä se kohdassa **Asetukset, Integraatiot, Palvelimen SSH** (katso [Kokoonpano](configuration.md)). |
 | **ZFS-tietojoukot** (valinnainen) | Sama SSH-yhteys kuin virtuaalikoneiden varmuuskopioinnissa, `zfs` isännällä ja Host Data liitettynä polkuun `/mnt` käyttötilalla Read/Write - Slave, joka on mallin oletus. Katso [ZFS-tietojoukot](zfs-datasets.md). |
-| **Android-sovellus** (valinnainen) | Android 10 tai uudempi, pariliitettynä palvelimiin, joiden versio on 9.7.0 tai uudempi. Katso [Android-sovellus](android.md). |
+| **Android-sovellus** (valinnainen) | Android 10 tai uudempi. Puhelimen varmuuskopiointi vaatii 64-bittisen ARM-suorittimen, ja pariliitos vaatii palvelimet, joiden versio on 9.7.0 tai uudempi. Katso [Android-sovellus](android.md). |
 
 ## Asennus Unraidiin {#install-on-unraid}
 
@@ -229,7 +229,7 @@ Käyttöliittymän rakennus tarvitaan myös komentoon `go run`. Repo seuraa vain
 - Lisää yksi tai useampi kohde tiloista ulos (jokainen osio voi kopioida useaan kerralla) ja tallenna palautuspakettisi kuten kohdassa **[Etäsijainti ja palautus](offsite-recovery.md)** kuvataan. [S3-esimerkki](offsite-recovery.md#example-s3) opastaa yhden läpi.
 - Varmista, että epäonnistuminen tavoittaa sinut **[Ilmoitusten](notifications.md)** avulla.
 - Tarkista, milloin asiat ajetaan, **[Aikatauluista](schedules.md)**.
-- Tuo kaikki ryhmäsi palvelimet puhelimeesi **[Android-sovelluksella](android.md)**.
+- Varmuuskopioi puhelimesi ja huolehdi siitä käsin ryhmäsi palvelimista **[Android-sovelluksella](android.md)**.
 - Varmuuskopioi VPS täältä käsin **[solmun](nodes.md)** avulla.
 - **[Esimerkit vaihe vaiheelta](guides.md)** käyvät läpi yleiset työt, ja **[Ominaisuudet](features.md)** listaa kaiken, mitä BombVault tekee.
 - Kloonaatko asetuksen tai siirrytkö uuteen laatikkoon? Siirrä koko kokoonpanosi **Vie / tuo asetukset** -kortilla. Katso [Kokoonpano](configuration.md#portable-settings-export-and-import).

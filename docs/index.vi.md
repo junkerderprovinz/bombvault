@@ -60,7 +60,7 @@ Mới đến đây? Hãy vào **[Bắt đầu](getting-started.md)** để cài 
 
 Mỗi phần có thể sao chép tới nhiều đích sao lưu cùng lúc, một BombVault đã ghép nối có thể giữ các bản sao off-site của bạn trên một máy chủ từ chối xóa, và **Trình hướng dẫn khẩn cấp** đưa một máy chủ bị mất trở lại từ bộ khôi phục của nó, qua nhóm của bạn hoặc bằng khóa nhập tay. Để mang cấu hình sang một máy mới, hãy dùng thẻ **Xuất / nhập cài đặt**. Xem [Off-site & khôi phục](offsite-recovery.md) và [Cấu hình](configuration.md#portable-settings-export-and-import).
 
-**[Ứng dụng Android](android.md)** đưa mọi máy chủ trong nhóm của bạn lên điện thoại, với nhật ký hoạt động của tất cả trên một màn hình.
+**[Ứng dụng Android](android.md)** tự sao lưu điện thoại của bạn và đưa mọi máy chủ trong nhóm của bạn lên đó.
 
 Tài liệu có 26 ngôn ngữ và giao diện có 42. Các trang chưa có bản dịch sẽ hiện bằng tiếng Anh.
 

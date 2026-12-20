@@ -12,7 +12,7 @@ This page walks you from a fresh Unraid box to your first backup.
 | **Unraid flash** (`/boot`) | Mounted whole by the template automatically (`/boot` to `/host/boot`). Powers flash backup and lets a restored container reappear as a normal, editable Unraid app. |
 | **KVM VMs** (opt-in) | VM backup talks to libvirt over SSH, no libvirt mount. Set it up under **Settings, Integrations, Host SSH** (see [Configuration](configuration.md)). |
 | **ZFS datasets** (opt-in) | The same SSH link as VM backups, `zfs` on the host, and Host Data mapped as `/mnt` with access mode Read/Write - Slave, the template default. See [ZFS datasets](zfs-datasets.md). |
-| **Android app** (optional) | Android 10 or later, paired with servers on version 9.7.0 or later. See [Android app](android.md). |
+| **Android app** (optional) | Android 10 or later. Backing up the phone takes a 64-bit ARM phone, and pairing takes servers on version 9.7.0 or later. See [Android app](android.md). |
 
 ## Install on Unraid {#install-on-unraid}
 
@@ -229,7 +229,7 @@ The interface build is needed for `go run` too. The repository tracks only an em
 - Add one or more storage locations off the premises (each section can copy to several at once) and save your recovery kit, as described under **[Off-site & recovery](offsite-recovery.md)**. The [S3 example](offsite-recovery.md#example-s3) walks through one.
 - Make sure a failure reaches you with **[Notifications](notifications.md)**.
 - Check when things run under **[Schedules](schedules.md)**.
-- Put every server of your group on your phone with the **[Android app](android.md)**.
+- Back up your phone and look after the servers of your group from it with the **[Android app](android.md)**.
 - Back up a VPS from here with a **[node](nodes.md)**.
 - The **[worked examples](guides.md)** walk through the common jobs, and **[Features](features.md)** lists everything BombVault does.
 - Cloning a setup or moving to a new box? Carry your whole configuration over with the **Export / import settings** card. See [Configuration](configuration.md#portable-settings-export-and-import).

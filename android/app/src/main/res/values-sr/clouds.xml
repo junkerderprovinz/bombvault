@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Упиши код који Apple приказује на твојим другим уређајима. Упиши sms да га добијеш у поруци.</string>
     <string name="cloud_ask_number">На који број треба да стигне код?</string>
     <string name="cloud_ask_drive">Упиши број свог kDrive-а. Отвори kDrive у прегледачу и видећеш га у адреси иза /drive/.</string>
+    <string name="cloud_signed_out">Складиште те је одјавило</string>
+    <string name="cloud_again">Пријави се поново</string>
+    <string name="cloud_renewed">Пријава поново ради. Твоје копије се настављају као пре.</string>
+    <string name="cloud_other_account">Твоје копије нису на овом налогу. Пријави се претходним налогом.</string>
 </resources>

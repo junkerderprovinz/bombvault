@@ -47,6 +47,26 @@ class SignInModelTest {
     }
 
     @Test
+    fun aPlaceIsSignedIntoAgainInTheBrowser() = runBlocking {
+        val m = model()
+        m.renew(Storage("gdrive", "Google Drive/BombVault", "r7"))
+        assertEquals(SignInStep.Renewed("anna@example.org"), m.state.value)
+        assertEquals("gdrive", engine.bodies("POST /api/android/signin").single().getString("provider"))
+        assertEquals("r7", engine.bodies("POST /api/android/connect").single().getString("repo"))
+
+        m.start("gdrive")
+        assertFalse(engine.bodies("POST /api/android/connect").last().has("repo"))
+    }
+
+    @Test
+    fun theAccountWithoutTheBackupsIsToldApart() = runBlocking {
+        engine.answer("POST /api/android/connect", """{"ok":false,"error":"another account","code":"other-account"}""")
+        val m = model()
+        m.renew(Storage("gdrive", "Google Drive/BombVault", "r7"))
+        assertEquals(SignInStep.Failed(SignInFault.OtherAccount), m.state.value)
+    }
+
+    @Test
     fun aSignInThatWasTurnedDownConnectsNothing() = runBlocking {
         engine.answer("GET /api/android/signin", """{"ok":true,"phase":"failed","reason":"access_denied"}""")
         val m = model()

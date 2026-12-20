@@ -261,46 +261,55 @@ func (s *Service) editRemoteConnection(ctx context.Context, d store.OffsiteTarge
 	if err != nil {
 		return store.OffsiteTarget{}, err
 	}
-	sameSignInAsSaved := sameSignIn(options, stored)
 	pinned := remotes.Draft{Backend: draft.Backend, Stored: options}
 	if _, err := pinHostKey(ctx, &pinned); err != nil {
 		return store.OffsiteTarget{}, err
 	}
 	maps.Copy(options, pinned.Settings)
 
+	if err := s.replaceRemote(remote, draft.Backend, stored, options, func(check string) error {
+		if len(held) == 0 {
+			_, err := s.remotes().Folders(ctx, check, nil, dir)
+			return err
+		}
+		return s.heldOpen(ctx, held, func(t store.OffsiteTarget) (string, restic.Mode) {
+			return "rclone:" + check + strings.TrimPrefix(t.Repo, "rclone:"+remote), s.offsiteModeForTarget(settings, t)
+		})
+	}); err != nil {
+		return store.OffsiteTarget{}, err
+	}
+	d.Repo = repo
+	return s.store.SaveDestination(d)
+}
+
+// replaceRemote puts options in place of the stored ones of a remote once try
+// reached it with them, under the name of its own try is given.
+func (s *Service) replaceRemote(remote, backend string, stored, options map[string]string, try func(check string) error) error {
 	var check string
 	if err := s.editRcloneConf(func(conf string) (string, error) {
 		check = freeRemoteName(conf, remote+"-check")
-		section, err := settingsSection(check, draft.Backend, options)
+		section, err := settingsSection(check, backend, options)
 		if err != nil {
 			return "", err
 		}
 		return replaceRcloneSection(conf, check, section), nil
 	}); err != nil {
-		return store.OffsiteTarget{}, err
+		return err
 	}
 	defer s.removeRcloneRemote(check)
 
-	if len(held) == 0 {
-		_, err = s.remotes().Folders(ctx, check, nil, dir)
-	} else {
-		err = s.heldOpen(ctx, held, func(t store.OffsiteTarget) (string, restic.Mode) {
-			return "rclone:" + check + strings.TrimPrefix(t.Repo, "rclone:"+remote), s.offsiteModeForTarget(settings, t)
-		})
-	}
 	// The check may have refreshed the sign-in under its own name, and Box or
 	// Jottacloud void the token it refreshed from. A refused change keeps that
 	// refresh when it tried the saved sign-in, whatever else it changed.
-	if err != nil {
-		if sameSignInAsSaved {
+	if err := try(check); err != nil {
+		if sameSignIn(options, stored) {
 			_ = s.editRcloneConf(func(conf string) (string, error) {
 				return carrySignIn(conf, check, remote), nil
 			})
 		}
-		return store.OffsiteTarget{}, err
+		return err
 	}
-
-	if err := s.editRcloneConf(func(conf string) (string, error) {
+	return s.editRcloneConf(func(conf string) (string, error) {
 		if checked, ok := remoteOptions(conf, check); ok {
 			for _, key := range rcloneSignInKeys {
 				if v := checked[key]; v != "" {
@@ -308,16 +317,12 @@ func (s *Service) editRemoteConnection(ctx context.Context, d store.OffsiteTarge
 				}
 			}
 		}
-		section, err := settingsSection(remote, draft.Backend, options)
+		section, err := settingsSection(remote, backend, options)
 		if err != nil {
 			return "", err
 		}
 		return replaceRcloneSection(conf, remote, section), nil
-	}); err != nil {
-		return store.OffsiteTarget{}, err
-	}
-	d.Repo = repo
-	return s.store.SaveDestination(d)
+	})
 }
 
 // savedRemote returns the options of a remote of the stored rclone config,

@@ -34,7 +34,7 @@ BombVault prova la connessione prima di salvare qualcosa, quindi un indirizzo o 
 
 In **Backup** scegli le app e le cartelle, e se includere le reti Wi-Fi salvate del telefono. Il piano principale salva tutto secondo il tuo orario, se vuoi solo con il Wi-Fi o solo in carica. Puoi aggiungere piani tuoi per app, cartelle o reti Wi-Fi, e uno che elimina i backup delle app che hai tolto da tempo. Il riquadro **Fai il backup ora** nelle impostazioni rapide avvia un backup senza aprire l'app.
 
-Con il root vengono salvate anche le autorizzazioni di ogni app. Tocca un'app nell'elenco se vuoi lasciare fuori le sue.
+Con il root vengono salvate anche le autorizzazioni di ogni app. Tocca un'app nell'elenco se vuoi lasciare fuori le sue. Le app già presenti sul telefono, gli SMS, i contatti e il registro chiamate non entrano nel backup.
 
 ### Accesso {#access}
 

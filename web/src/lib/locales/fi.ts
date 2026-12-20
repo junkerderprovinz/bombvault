@@ -3218,7 +3218,7 @@ const fi: Partial<Translations> = {
   "relay.lead": "Jotta sovelluksesi tavoittavat toisensa myös kodin ulkopuolelta.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android-sovellus",
-  "apps.phone.hint": "BombVault Android-puhelimille. Se listaa ryhmäsi jokaisen palvelimen, näyttää niiden toiminnan yhdessä lokissa ja pariutuu kahdellatoista sanalla.",
+  "apps.phone.hint": "BombVault Android-puhelimille. Se varmuuskopioi puhelimen sovellukset ja tiedostot, näyttää ryhmäsi jokaisen palvelimen ja pariutuu kahdellatoista sanalla.",
   "apps.phone.qrCode": "QR-koodi",
   "apps.soon": "Pian",
   "apps.parleyport.title": "ParleyPort",

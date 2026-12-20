@@ -14,8 +14,8 @@ class StorageRoomModel(private val api: EngineApi, private val store: PhoneStore
     suspend fun refresh() {
         ui.value = try {
             store.storage?.let { api.room(it.repo) } ?: PlaceRoom()
-        } catch (_: EngineRefused) {
-            PlaceRoom()
+        } catch (e: EngineRefused) {
+            PlaceRoom(signedOut = e.code == EngineApi.SIGNED_OUT)
         }
     }
 }

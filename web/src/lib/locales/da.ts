@@ -3218,7 +3218,7 @@ const da: Partial<Translations> = {
   "relay.lead": "Så dine apps kan nå hinanden, også når du er ude.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android-app",
-  "apps.phone.hint": "BombVault til Android-telefoner. Den viser hver server i din gruppe, samler deres aktivitet i én log og parres med de tolv ord.",
+  "apps.phone.hint": "BombVault til Android-telefoner. Den sikkerhedskopierer telefonens apps og filer, viser hver server i din gruppe og parres med de tolv ord.",
   "apps.phone.qrCode": "QR-kode",
   "apps.soon": "Snart",
   "apps.parleyport.title": "ParleyPort",

@@ -1,17 +1,33 @@
-BombVault is a backup tool you run yourself, on Unraid or anywhere Docker runs. It backs up containers, virtual machines, the flash drive and folders with restic. This app is its companion on your phone: it shows what your servers are doing and opens each one's dashboard. The backups themselves run on your servers, never on the phone.
+BombVault backs up your phone by itself: your apps and your folders, to a place you choose. It needs no server and no account, and only you have the key.
 
-What you can do
-• See every server in your group on one screen, with the newest lines of its activity log
-• Open the whole activity log and switch between servers
-• Open a server's dashboard in the app, without typing its password once the phone is paired
-• Pick the language, light or dark, an accent colour and the corners, or let the app take its look from your first server
+Where your backup goes
+• The phone's own storage, an SD card or a USB stick
+• A NAS or another server, over SMB, SFTP or WebDAV
+• Google Drive, OneDrive, Dropbox, Nextcloud and many other clouds, or S3 storage
 
-To pair, scan the QR code your BombVault shows under Settings → Pairing, or type its twelve words. Every server in the group appears at once. You can also add a single server by its address.
+What goes into it
+Android lets no app read the data of another one, so this depends on your phone:
+• Without root: the folders you pick, such as photos and documents, and the apps themselves without their data. Android asks you about each app you bring back.
+• With Shizuku: the same backup, and your apps come back without a question for each one.
+• With root: also the data of your apps, such as settings, accounts and saved games, their permissions and your saved Wi-Fi networks.
 
-The activity log reaches the app through a relay: by default the project's relay at parleyport.halleluja.design, or your own ParleyPort if you enter its address on your servers. Requests and answers are end-to-end encrypted with a key that comes from your words, so the relay passes them on without being able to read them. When a server does not answer at its own address, away from home for example, the app opens its dashboard through the relay as well. The app shows no ads, tracks nothing and needs no account.
+Text messages, contacts, the call log and the apps that came with the phone are not backed up. After a restore, some apps ask you to sign in again.
 
-You need a running BombVault server. BombVault is free and open source under the AGPL-3.0: https://github.com/junkerderprovinz/bombvault
+On your schedule
+BombVault backs up when you tell it to, only on Wi-Fi or only while charging if you like. A tile in the quick settings starts a backup right away. On a new phone you connect to the place of your backup, enter your key and bring your apps and folders over.
 
-The app is new and changes quickly, and an update to your server can need an update to the app as well. Please report problems on GitHub.
+Only you can open it
+Every backup is encrypted on the phone before it goes anywhere. The key is twelve words. Please write them down and keep them safe, because without them nobody can open the backup, and I can't either.
 
-The app uses the camera only to scan the QR code.
+With your own BombVault server
+Do you run BombVault on Unraid, TrueNAS or another Docker host? Scan its QR code or type its twelve words, approve the phone on the server, and a tab shows you the jobs and latest runs of your servers. You can start a job there or open a server's full interface, at home and on the road.
+
+The phone joins your servers through a relay. By default that is the project's relay at parleyport.halleluja.design, and your own ParleyPort works too. Everything that goes through it is encrypted end to end, so the relay can't read it.
+
+Good to know
+• The app needs Android 10 or later. Backing up the phone takes a 64-bit ARM phone, which most are.
+• No ads, no tracking.
+• The camera is used only to scan the QR code.
+• BombVault is free and open source under the AGPL-3.0: https://github.com/junkerderprovinz/bombvault
+
+The app is still young. If something doesn't work, please tell me on GitHub. I'm happy about every report.

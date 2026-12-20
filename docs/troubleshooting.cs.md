@@ -24,7 +24,7 @@ Tento server převzal v Nouzovém průvodci zálohovací klíč jiného serveru 
 
 ## Telefon skončí na přihlašovací stránce {#a-phone-lands-on-the-login-page}
 
-Spárovaný telefon dostane relaci přes skupinu, dokud je jeho karta na stránce Instance na místě a zapnutá. Aplikace starší než server také nedostane relaci, dokud se neaktualizuje. Server přidaný podle adresy se na heslo ptá vždy. Telefon odebraný ze stránky Instance se po dalším otevření aplikace vrátí vypnutý. Abys ho pustil dovnitř, zapni v jeho podrobnostech v části **Sledování** volbu **Dotázat se na tuto instanci**.
+Spárovaný telefon dostane relaci přes skupinu, dokud je jeho karta na stránce Instance na místě a zapnutá. Aplikace starší než server také nedostane relaci, dokud se neaktualizuje. Telefon odebraný ze stránky Instance se po dalším otevření aplikace vrátí vypnutý. Abys ho pustil dovnitř, zapni v jeho podrobnostech v části **Sledování** volbu **Dotázat se na tuto instanci**.
 
 ## Záloha VM se nepřipojí {#vm-backup-will-not-connect}
 
@@ -203,12 +203,13 @@ Pingy Healthchecks nezávisejí na **Oznámit**, viz [Healthchecks](notification
 
 ## Aplikace pro Android neotevře server {#android-cannot-open}
 
-Úvodní obrazovka řekne důvod na kartě serveru:
+Aplikace ti řekne proč, na kartě **Server** nebo když otevřeš celé rozhraní:
 
-- **Nepřipojeno:** neodpovídá ani adresa serveru, ani relay.
-- **Zkontroluj certifikát:** server ukazuje jiný certifikát než ten, kterému jsi důvěřoval. Aplikace ho otevře, až když novému důvěřuješ, takže se ujisti, že ta změna je tvoje.
-- **Nutné přihlášení:** server přidaný podle adresy se ptá na heslo. Viz také [Telefon skončí na přihlašovací stránce](#a-phone-lands-on-the-login-page).
-- **Klíč se změnil:** úvodní obrazovka ukáže otisk nového klíče a stránka se otevře, až mu důvěřuješ. Viz [Mimo domov](android.md#away).
+- **Nedostupný:** neodpovídá ani adresa serveru, ani relay.
+- **Certifikát se změnil:** server ukazuje jiný certifikát než ten, kterému jsi důvěřoval. Aplikace ho otevře, až když novému důvěřuješ, takže se ujisti, že ta změna je tvoje.
+- **Klíč serveru se změnil:** server odpověděl přes relay jiným klíčem, než jaký aplikace zná. Ukáže ti otisk nového klíče a stránku otevře, až mu důvěřuješ. Viz [Mimo domov](android.md#away).
+
+Viz také [Telefon skončí na přihlašovací stránce](#a-phone-lands-on-the-login-page).
 
 ## Uzel zůstává na "Čeká se na uzel" {#node-waiting}
 

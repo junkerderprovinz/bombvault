@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">צריך להזין את הקוד ש-Apple מציגה במכשירים האחרים שלך. אפשר להקליד sms כדי לקבל אותו בהודעה.</string>
     <string name="cloud_ask_number">לאיזה מספר לשלוח את הקוד?</string>
     <string name="cloud_ask_drive">צריך להזין את המספר של kDrive שלך. פותחים את kDrive בדפדפן והוא מופיע בכתובת אחרי ‎/drive/.</string>
+    <string name="cloud_signed_out">האחסון ניתק אותך מהחשבון</string>
+    <string name="cloud_again">כניסה מחדש</string>
+    <string name="cloud_renewed">הכניסה חודשה. הגיבויים שלך ממשיכים כמו קודם.</string>
+    <string name="cloud_other_account">הגיבויים שלך לא נמצאים בחשבון הזה. יש להיכנס עם החשבון הקודם.</string>
 </resources>

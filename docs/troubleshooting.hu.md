@@ -24,7 +24,7 @@ Ez a szerver átvette egy másik szerver mentési kulcsát a Vészvarázslóban,
 
 ## Egy telefon a bejelentkezési oldalra érkezik {#a-phone-lands-on-the-login-page}
 
-Egy párosított telefon addig kap munkamenetet a csoporton át, amíg a kártyája ott van a Példányok oldalon, és be van kapcsolva. A szervernél régebbi alkalmazás sem kap munkamenetet, amíg frissítve nincs. A címével hozzáadott szerver mindig a jelszót kéri. A Példányok oldalról eltávolított telefon kikapcsolva tér vissza, amikor az alkalmazása újra megnyílik. Kapcsold be az **Ennek a példánynak a lekérdezése** beállítást a részleteiben a **Felügyelet** alatt, hogy beengedd.
+Egy párosított telefon addig kap munkamenetet a csoporton át, amíg a kártyája ott van a Példányok oldalon, és be van kapcsolva. A szervernél régebbi alkalmazás sem kap munkamenetet, amíg frissítve nincs. A Példányok oldalról eltávolított telefon kikapcsolva tér vissza, amikor az alkalmazása újra megnyílik. Kapcsold be az **Ennek a példánynak a lekérdezése** beállítást a részleteiben a **Felügyelet** alatt, hogy beengedd.
 
 ## A VM-mentés nem csatlakozik {#vm-backup-will-not-connect}
 
@@ -203,12 +203,13 @@ A Healthchecks pingek nem függnek az **Értesítés** beállítástól, lásd: 
 
 ## Az Android-alkalmazás nem tud megnyitni egy szervert {#android-cannot-open}
 
-A kezdőképernyő a szerver kártyáján megmondja, miért:
+Az alkalmazás a **Szerver** lapon vagy a teljes felület megnyitásakor megmondja, miért:
 
-- **Nincs kapcsolat:** sem a szerver címe, sem a relay nem válaszol.
-- **Ellenőrizd a tanúsítványt:** a szerver más tanúsítványt mutat, mint amelyiket elfogadtál. Az alkalmazás csak az új elfogadása után nyitja meg, ezért győződj meg róla, hogy a változás a te műved.
-- **Bejelentkezés szükséges:** a címével hozzáadott szerver a jelszót kéri. Lásd még: [Egy telefon a bejelentkezési oldalra érkezik](#a-phone-lands-on-the-login-page).
-- **A kulcs megváltozott:** a kezdőképernyő az új kulcs ujjlenyomatát mutatja, és az oldal csak az elfogadása után nyílik meg. Lásd: [Otthonról távol](android.md#away).
+- **Nem elérhető:** sem a szerver címe, sem a relay nem válaszol.
+- **A tanúsítvány megváltozott:** a szerver más tanúsítványt mutat, mint amelyiket elfogadtál. Az alkalmazás csak az új elfogadása után nyitja meg, ezért győződj meg róla, hogy a változás a te műved.
+- **A szerver kulcsa megváltozott:** a szerver a relayen át más kulccsal válaszolt, mint amelyiket az alkalmazás ismer. Az alkalmazás megmutatja az új kulcs ujjlenyomatát, és csak az elfogadása után nyitja meg az oldalt. Lásd: [Otthonról távol](android.md#away).
+
+Lásd még: [Egy telefon a bejelentkezési oldalra érkezik](#a-phone-lands-on-the-login-page).
 
 ## Egy csomópont a "Várakozás a csomópontra" állapotban marad {#node-waiting}
 

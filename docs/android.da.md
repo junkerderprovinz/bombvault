@@ -34,7 +34,7 @@ BombVault prøver forbindelsen, før det gemmer noget, så en forkert adresse el
 
 Under **Sikkerhedskopi** vælger du apps og mapper, og om telefonens gemte wi-fi-netværk skal med. Hovedplanen sikkerhedskopierer alt efter din tidsplan, kun på wi-fi eller kun under opladning, hvis du vil. Du kan tilføje dine egne planer for apps, mapper eller wi-fi-netværk og en plan, der sletter sikkerhedskopier af apps, du fjernede for længe siden. Feltet **Sikkerhedskopiér nu** i kvikmenuen starter en sikkerhedskopi, uden at du åbner appen.
 
-Med root kommer hver apps tilladelser også med. Tryk på en app på listen, hvis dens tilladelser skal blive ude.
+Med root kommer hver apps tilladelser også med. Tryk på en app på listen, hvis dens tilladelser skal blive ude. Apps, der fulgte med telefonen, sms'er, kontakter og opkaldslisten sikkerhedskopieres ikke.
 
 ### Adgang {#access}
 

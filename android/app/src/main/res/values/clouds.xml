@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Enter the code Apple shows on your other devices. Type sms to get it as a text message.</string>
     <string name="cloud_ask_number">Which number should get the code?</string>
     <string name="cloud_ask_drive">Enter the number of your kDrive. Open kDrive in the browser and you find it in the address after /drive/.</string>
+    <string name="cloud_signed_out">Your storage signed you out</string>
+    <string name="cloud_again">Sign in again</string>
+    <string name="cloud_renewed">You\'re signed in again. Your backups continue as before.</string>
+    <string name="cloud_other_account">This account doesn\'t have your backups. Sign in with the one you used before.</string>
 </resources>

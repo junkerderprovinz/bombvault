@@ -12,7 +12,7 @@ Ta strona przeprowadzi Cię od świeżej maszyny Unraid do Twojej pierwszej kopi
 | **Flash Unraid** (`/boot`) | Montowany w całości automatycznie przez szablon (`/boot` do `/host/boot`). Zasila kopię flash i pozwala przywróconemu kontenerowi pojawić się ponownie jako normalna, edytowalna aplikacja Unraid. |
 | **Maszyny wirtualne KVM** (opcjonalnie) | Kopia VM komunikuje się z libvirt przez SSH, bez montowania libvirt. Skonfiguruj to w **Ustawienia, Integracje, SSH hosta** (zobacz [Konfiguracja](configuration.md)). |
 | **Zbiory danych ZFS** (opcjonalnie) | To samo połączenie SSH co przy kopiach VM, `zfs` na hoście oraz Host Data zmapowane jako `/mnt` z trybem dostępu Read/Write - Slave, domyślnym w szablonie. Zobacz [Zbiory danych ZFS](zfs-datasets.md). |
-| **Aplikacja na Androida** (opcjonalnie) | Android 10 lub nowszy, sparowana z serwerami w wersji 9.7.0 lub nowszej. Zobacz [Aplikacja na Androida](android.md). |
+| **Aplikacja na Androida** (opcjonalnie) | Android 10 lub nowszy. Do kopii telefonu potrzebny jest 64-bitowy procesor ARM, a do parowania serwery w wersji 9.7.0 lub nowszej. Zobacz [Aplikacja na Androida](android.md). |
 
 ## Instalacja na Unraid {#install-on-unraid}
 
@@ -229,7 +229,7 @@ Zbudowanie interfejsu jest potrzebne także dla `go run`. Repozytorium śledzi p
 - Dodaj jedno lub więcej miejsc docelowych poza domem (każda sekcja może kopiować do kilku naraz) i zapisz swój zestaw odzyskiwania, jak opisano w **[Kopie poza siedzibą i odzyskiwanie](offsite-recovery.md)**. [Przykład z S3](offsite-recovery.md#example-s3) przeprowadza przez jedno z nich.
 - Zadbaj, żeby błąd do Ciebie dotarł, dzięki **[Powiadomieniom](notifications.md)**.
 - Sprawdź, kiedy co działa, w **[Harmonogramach](schedules.md)**.
-- Przenieś wszystkie serwery swojej grupy na telefon dzięki **[aplikacji na Androida](android.md)**.
+- Zrób kopię telefonu i dbaj z niego o serwery swojej grupy dzięki **[aplikacji na Androida](android.md)**.
 - Rób stąd kopie VPS-a jako **[węzła](nodes.md)**.
 - **[Przykłady krok po kroku](guides.md)** prowadzą przez typowe zadania, a **[Funkcje](features.md)** wymieniają wszystko, co robi BombVault.
 - Klonujesz konfigurację lub przenosisz się na nową maszynę? Przenieś całą swoją konfigurację za pomocą karty **Eksport / import ustawień**. Zobacz [Konfiguracja](configuration.md#portable-settings-export-and-import).

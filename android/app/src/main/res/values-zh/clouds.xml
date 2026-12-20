@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">输入 Apple 在你其他设备上显示的代码。输入 sms 可通过短信接收。</string>
     <string name="cloud_ask_number">哪个号码接收代码？</string>
     <string name="cloud_ask_drive">输入你的 kDrive 编号。在浏览器中打开 kDrive，它在地址中 /drive/ 后面。</string>
+    <string name="cloud_signed_out">存储空间已将你登出</string>
+    <string name="cloud_again">重新登录</string>
+    <string name="cloud_renewed">你已重新登录。备份会像以前一样继续。</string>
+    <string name="cloud_other_account">这个账号里没有你的备份。请用你之前使用的账号登录。</string>
 </resources>

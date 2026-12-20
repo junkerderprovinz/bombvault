@@ -60,7 +60,7 @@ A BombVault az orkesztrációs és felhasználói felületi réteg, nem a tárol
 
 Minden szakasz egyszerre több mentési célra is másolhat, egy párosított BombVault pedig egy olyan szerveren tarthatja a telephelyen kívüli másolataidat, amely megtagadja a törlést, a **Vészvarázsló** pedig a helyreállítási csomagjából hozza vissza az elveszett szervert, a csoportodon keresztül vagy a begépelt kulcsával. A konfigurációdat egy új gépre a **Beállítások exportálása / importálása** kártyával viheted át. Lásd: [Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md) és [Konfiguráció](configuration.md#portable-settings-export-and-import).
 
-Az **[Android-alkalmazás](android.md)** a csoportod összes szerverét a telefonodra hozza, mindegyikük tevékenységnaplójával egyetlen képernyőn.
+Az **[Android-alkalmazás](android.md)** magától menti a telefonodat, és ráhozza a csoportod összes szerverét.
 
 A dokumentáció 26 nyelven érhető el, a felület 42 nyelven. Azok az oldalak, amelyeknek még nincs fordítása, angolul jelennek meg.
 

@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Anna koodi, jonka Apple näyttää muilla laitteillasi. Kirjoita sms, niin saat sen tekstiviestinä.</string>
     <string name="cloud_ask_number">Mihin numeroon koodi lähetetään?</string>
     <string name="cloud_ask_drive">Anna kDrivesi numero. Avaa kDrive selaimessa, niin löydät sen osoitteesta kohdan /drive/ jälkeen.</string>
+    <string name="cloud_signed_out">Tallennustila kirjasi sinut ulos</string>
+    <string name="cloud_again">Kirjaudu uudelleen</string>
+    <string name="cloud_renewed">Olet taas kirjautunut sisään. Varmuuskopiosi jatkuvat kuten ennen.</string>
+    <string name="cloud_other_account">Varmuuskopiosi eivät ole tällä tilillä. Kirjaudu tilillä, jota käytit aiemmin.</string>
 </resources>

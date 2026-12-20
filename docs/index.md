@@ -58,7 +58,7 @@ New here? Head to **[Getting started](getting-started.md)** to install BombVault
 
 Each section can copy to several storage locations at once, a paired BombVault can keep your off-site copies in a server that refuses deletes, and the **Emergency wizard** brings a lost server back from its recovery kit, through your group or with its typed key. To carry your configuration to a new box, use the **Export / import settings** card. See [Off-site & recovery](offsite-recovery.md) and [Configuration](configuration.md#portable-settings-export-and-import).
 
-The **[Android app](android.md)** puts every server of your group on your phone, with the activity log of all of them on one screen.
+The **[Android app](android.md)** backs up your phone by itself and puts every server of your group on it.
 
 The documentation comes in 26 languages and the interface in 42. Pages that have no translation yet show in English.
 

@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Введи код, який Apple показує на інших твоїх пристроях. Напиши sms, щоб отримати його в повідомленні.</string>
     <string name="cloud_ask_number">На який номер надіслати код?</string>
     <string name="cloud_ask_drive">Введи номер свого kDrive. Відкрий kDrive у браузері, він буде в адресі після /drive/.</string>
+    <string name="cloud_signed_out">Сховище завершило твій сеанс</string>
+    <string name="cloud_again">Увійти знову</string>
+    <string name="cloud_renewed">Вхід знову виконано. Копії створюються далі, як раніше.</string>
+    <string name="cloud_other_account">У цьому обліковому записі немає твоїх копій. Увійди в попередній.</string>
 </resources>

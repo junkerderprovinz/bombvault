@@ -60,7 +60,7 @@ Jsi tu nový? Přejdi na **[Začínáme](getting-started.md)**, nainstaluj BombV
 
 Každá sekce může kopírovat do několika cílů najednou, spárovaný BombVault může držet tvé kopie mimo lokalitu na serveru, který odmítá mazání, a **Nouzový průvodce** vrátí ztracený server z jeho sady pro obnovu, přes tvou skupinu nebo napsaným klíčem. Konfiguraci na nový stroj přenese karta **Export / import nastavení**. Viz [Mimo lokalitu a obnova](offsite-recovery.md) a [Konfigurace](configuration.md#portable-settings-export-and-import).
 
-**[Aplikace pro Android](android.md)** ti dá do telefonu všechny servery tvé skupiny, s protokolem aktivit všech z nich na jedné obrazovce.
+**[Aplikace pro Android](android.md)** sama zálohuje tvůj telefon a dá ti do něj všechny servery tvé skupiny.
 
 Dokumentace je ve 26 jazycích a rozhraní ve 42. Stránky, které zatím nemají překlad, se ukazují anglicky.
 

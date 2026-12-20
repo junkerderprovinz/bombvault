@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Ange koden som Apple visar på dina andra enheter. Skriv sms för att få den som meddelande.</string>
     <string name="cloud_ask_number">Vilket nummer ska få koden?</string>
     <string name="cloud_ask_drive">Ange numret på din kDrive. Öppna kDrive i webbläsaren, det står i adressen efter /drive/.</string>
+    <string name="cloud_signed_out">Din lagring loggade ut dig</string>
+    <string name="cloud_again">Logga in igen</string>
+    <string name="cloud_renewed">Du är inloggad igen. Dina säkerhetskopior fortsätter som förut.</string>
+    <string name="cloud_other_account">Dina säkerhetskopior finns inte på det här kontot. Logga in med det du använde förut.</string>
 </resources>

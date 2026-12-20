@@ -3209,7 +3209,7 @@ const vi: Partial<Translations> = {
   "relay.lead": "Để các ứng dụng của bạn tìm thấy nhau cả khi bạn ra ngoài.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Ứng dụng Android",
-  "apps.phone.hint": "BombVault cho điện thoại Android. Ứng dụng liệt kê mọi máy chủ trong nhóm của bạn, gom hoạt động của chúng vào một nhật ký và ghép nối bằng mười hai từ.",
+  "apps.phone.hint": "BombVault cho điện thoại Android. Ứng dụng sao lưu các ứng dụng và tệp trên điện thoại, hiển thị mọi máy chủ trong nhóm của bạn và ghép nối bằng mười hai từ.",
   "apps.phone.qrCode": "Mã QR",
   "apps.soon": "Sắp có",
   "apps.parleyport.title": "ParleyPort",

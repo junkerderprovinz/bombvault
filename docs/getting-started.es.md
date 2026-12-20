@@ -12,7 +12,7 @@ Esta página te lleva desde un equipo Unraid recién instalado hasta tu primera 
 | **Flash de Unraid** (`/boot`) | La plantilla lo monta entero automáticamente (`/boot` en `/host/boot`). Hace posible la copia del flash y permite que un contenedor restaurado reaparezca como una app de Unraid normal y editable. |
 | **VMs KVM** (opcional) | La copia de VMs habla con libvirt por SSH, sin montaje de libvirt. Configúralo en **Ajustes, Integraciones, SSH del host** (consulta [Configuración](configuration.md)). |
 | **Conjuntos de datos ZFS** (opcional) | El mismo enlace SSH que las copias de VMs, `zfs` en el host, y Host Data asignado como `/mnt` con modo de acceso Read/Write - Slave, el valor predeterminado de la plantilla. Consulta [Conjuntos de datos ZFS](zfs-datasets.md). |
-| **App de Android** (opcional) | Android 10 o posterior, emparejada con servidores de la versión 9.7.0 o posterior. Consulta [App de Android](android.md). |
+| **App de Android** (opcional) | Android 10 o posterior. Para copiar el teléfono hace falta ARM de 64 bits, y para emparejarlo, servidores de la versión 9.7.0 o posterior. Consulta [App de Android](android.md). |
 
 ## Instalar en Unraid {#install-on-unraid}
 
@@ -229,7 +229,7 @@ La compilación de la interfaz también hace falta para `go run`. El repositorio
 - Añade uno o más destinos fuera de las instalaciones (cada sección puede copiar a varios a la vez) y guarda tu kit de recuperación, como se describe en **[Copias externas y recuperación](offsite-recovery.md)**. El [ejemplo de S3](offsite-recovery.md#example-s3) recorre uno.
 - Asegúrate de que un fallo te llegue con las **[Notificaciones](notifications.md)**.
 - Revisa cuándo se ejecuta cada cosa en **[Calendarios](schedules.md)**.
-- Lleva a tu teléfono todos los servidores de tu grupo con la **[app de Android](android.md)**.
+- Haz copias de tu teléfono y cuida desde él los servidores de tu grupo con la **[app de Android](android.md)**.
 - Copia un VPS desde aquí con un **[nodo](nodes.md)**.
 - Los **[ejemplos prácticos](guides.md)** recorren los trabajos habituales, y **[Funciones](features.md)** lista todo lo que hace BombVault.
 - ¿Clonas una configuración o te mudas a un equipo nuevo? Lleva toda tu configuración con la tarjeta **Exportar / importar ajustes**. Consulta [Configuración](configuration.md#portable-settings-export-and-import).

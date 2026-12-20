@@ -60,7 +60,7 @@ Novo por aqui? Vai a **[Introdução](getting-started.md)** para instalares o Bo
 
 Cada secção pode copiar para vários destinos ao mesmo tempo, um BombVault emparelhado pode guardar as tuas cópias externas num servidor que recusa eliminações, e o **Assistente de emergência** recupera um servidor perdido a partir do kit de recuperação, através do teu grupo ou com a chave escrita à mão. Para levares a configuração para uma máquina nova, usa o cartão **Exportar / importar configurações**. Vê [Externo e recuperação](offsite-recovery.md) e [Configuração](configuration.md#portable-settings-export-and-import).
 
-A **[Aplicação Android](android.md)** leva todos os servidores do teu grupo para o telemóvel, com o registo de atividade de todos eles num só ecrã.
+A **[Aplicação Android](android.md)** faz sozinha o backup do teu telemóvel e leva para ele todos os servidores do teu grupo.
 
 A documentação existe em 26 idiomas e a interface em 42. As páginas que ainda não têm tradução aparecem em inglês.
 

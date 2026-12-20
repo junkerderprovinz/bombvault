@@ -34,7 +34,7 @@ BombVault connects before it saves anything, so a wrong address or password show
 
 On **Back up** you choose the apps and folders, and whether the phone's saved Wi-Fi networks go along. The main plan backs everything up on the schedule you set, only on Wi-Fi or only while charging if you like. You can add plans of your own for apps, folders or Wi-Fi networks, and a plan that deletes the backups of apps you removed long ago. The **Back up now** tile in the quick settings starts a backup without opening the app.
 
-With root, the permissions of each app are backed up too. Tap an app in the list to leave its permissions out.
+With root, the permissions of each app are backed up too. Tap an app in the list to leave its permissions out. Apps that came with the phone, text messages, contacts and the call log are not backed up.
 
 ### Access {#access}
 

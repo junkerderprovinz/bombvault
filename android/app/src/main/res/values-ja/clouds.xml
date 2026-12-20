@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Apple がほかのデバイスに表示するコードを入力してください。sms と入力するとメッセージで届きます。</string>
     <string name="cloud_ask_number">どの番号にコードを送りますか？</string>
     <string name="cloud_ask_drive">kDrive の番号を入力してください。ブラウザーで kDrive を開くと、アドレスの /drive/ の後にあります。</string>
+    <string name="cloud_signed_out">保存先からログアウトされました</string>
+    <string name="cloud_again">もう一度ログイン</string>
+    <string name="cloud_renewed">ログインし直しました。バックアップはこれまでどおり続きます。</string>
+    <string name="cloud_other_account">このアカウントにはバックアップがありません。前に使っていたアカウントでログインしてください。</string>
 </resources>

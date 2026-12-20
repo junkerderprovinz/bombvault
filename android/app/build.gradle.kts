@@ -71,6 +71,9 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            // Gradle would strip them with whichever NDK the machine has, and
+            // F-Droid's build has to match ours byte for byte.
+            keepDebugSymbols += "**/*.so"
         }
     }
 

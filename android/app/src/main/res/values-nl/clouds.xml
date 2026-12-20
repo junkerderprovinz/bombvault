@@ -22,4 +22,8 @@
     <string name="cloud_ask_icloud">Vul de code in die Apple op je andere apparaten laat zien. Typ sms om hem als bericht te krijgen.</string>
     <string name="cloud_ask_number">Welk nummer moet de code krijgen?</string>
     <string name="cloud_ask_drive">Vul het nummer van je kDrive in. Open kDrive in de browser, dan staat het in het adres na /drive/.</string>
+    <string name="cloud_signed_out">Je opslag heeft je uitgelogd</string>
+    <string name="cloud_again">Opnieuw inloggen</string>
+    <string name="cloud_renewed">Je bent weer ingelogd. Je back-ups gaan verder zoals voorheen.</string>
+    <string name="cloud_other_account">Je back-ups staan niet in dit account. Log in met het account dat je eerder gebruikte.</string>
 </resources>

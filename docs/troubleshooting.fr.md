@@ -24,7 +24,7 @@ Ce serveur a repris la clé de sauvegarde d'un autre serveur dans l'assistant d'
 
 ## Un téléphone arrive sur la page de connexion {#a-phone-lands-on-the-login-page}
 
-Un téléphone appairé obtient sa session via le groupe tant que sa carte sur la page Instances existe et est activée. Une application plus ancienne que le serveur n'obtient pas non plus de session avant d'être mise à jour. Un serveur ajouté par son adresse demande toujours le mot de passe. Un téléphone retiré de la page Instances revient désactivé quand son application s'ouvre de nouveau. Activez **Interroger cette instance** sous **Surveillance** dans ses détails pour le laisser entrer.
+Un téléphone appairé obtient sa session via le groupe tant que sa carte sur la page Instances existe et est activée. Une application plus ancienne que le serveur n'obtient pas non plus de session avant d'être mise à jour. Un téléphone retiré de la page Instances revient désactivé quand son application s'ouvre de nouveau. Activez **Interroger cette instance** sous **Surveillance** dans ses détails pour le laisser entrer.
 
 ## La sauvegarde de VM ne se connecte pas {#vm-backup-will-not-connect}
 
@@ -203,12 +203,13 @@ Les pings Healthchecks ne dépendent pas de **Notifier**, voir [Healthchecks](no
 
 ## L'application Android n'arrive pas à ouvrir un serveur {#android-cannot-open}
 
-L'écran d'accueil dit pourquoi sur la carte du serveur :
+L'application vous dit pourquoi dans l'onglet **Serveur** ou quand vous ouvrez l'interface complète :
 
-- **Non connecté :** ni l'adresse du serveur ni le relais ne répondent.
-- **Vérifier le certificat :** le serveur présente un autre certificat que celui que vous aviez approuvé. L'application ne l'ouvre qu'après que vous avez approuvé le nouveau, assurez-vous donc que le changement vient de vous.
-- **Connexion nécessaire :** un serveur ajouté par son adresse demande le mot de passe. Voir aussi [Un téléphone arrive sur la page de connexion](#a-phone-lands-on-the-login-page).
-- **La clé a changé :** l'écran d'accueil montre l'empreinte de la nouvelle clé, et la page ne s'ouvre qu'après que vous l'avez approuvée. Voir [Hors de chez soi](android.md#away).
+- **Inaccessible :** ni l'adresse du serveur ni le relais ne répondent.
+- **Certificat modifié :** le serveur présente un autre certificat que celui que vous aviez approuvé. L'application ne l'ouvre qu'après que vous avez approuvé le nouveau, assurez-vous donc que le changement vient de vous.
+- **Clé du serveur modifiée :** le serveur a répondu par le relais avec une autre clé que celle que l'application connaît. L'application montre l'empreinte de la nouvelle clé et n'ouvre la page qu'après que vous l'avez approuvée. Voir [Hors de chez soi](android.md#away).
+
+Voir aussi [Un téléphone arrive sur la page de connexion](#a-phone-lands-on-the-login-page).
 
 ## Un nœud reste sur « En attente du nœud » {#node-waiting}
 

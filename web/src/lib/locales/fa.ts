@@ -1983,7 +1983,7 @@ const fa: Partial<Translations> = {
   "relay.lead": "تا برنامه‌هایت بیرون از خانه هم به هم برسند.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "برنامهٔ Android",
-  "apps.phone.hint": "BombVault برای گوشی‌های Android. همهٔ سرورهای گروه تو را فهرست می‌کند، فعالیت آن‌ها را در یک گزارش نشان می‌دهد و با دوازده کلمه جفت می‌شود.",
+  "apps.phone.hint": "BombVault برای گوشی‌های Android. از برنامه‌ها و فایل‌های گوشی پشتیبان می‌گیرد، همهٔ سرورهای گروه تو را نشان می‌دهد و با دوازده کلمه جفت می‌شود.",
   "apps.phone.qrCode": "کد QR",
   "apps.soon": "به‌زودی",
   "apps.parleyport.title": "ParleyPort",

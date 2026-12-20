@@ -24,7 +24,7 @@ Este servidor adoptó la clave de copias de otro servidor en el Asistente de eme
 
 ## Un teléfono acaba en la página de inicio de sesión {#a-phone-lands-on-the-login-page}
 
-Un teléfono emparejado recibe su sesión a través del grupo mientras su tarjeta en la página Instancias exista y esté activada. Una app más antigua que el servidor tampoco recibe sesión hasta que se actualice. Un servidor añadido por su dirección siempre pide la contraseña. Un teléfono quitado de la página Instancias vuelve desactivado cuando su app se abre de nuevo. Activa **Consultar esta instancia** en **Supervisión**, dentro de sus detalles, para dejarlo entrar.
+Un teléfono emparejado recibe su sesión a través del grupo mientras su tarjeta en la página Instancias exista y esté activada. Una app más antigua que el servidor tampoco recibe sesión hasta que se actualice. Un teléfono quitado de la página Instancias vuelve desactivado cuando su app se abre de nuevo. Activa **Consultar esta instancia** en **Supervisión**, dentro de sus detalles, para dejarlo entrar.
 
 ## La copia de VMs no conecta {#vm-backup-will-not-connect}
 
@@ -203,12 +203,13 @@ Los pings de Healthchecks no dependen de **Notificar**, consulta [Healthchecks](
 
 ## La app de Android no puede abrir un servidor {#android-cannot-open}
 
-La pantalla de inicio dice por qué en la tarjeta del servidor:
+La app te dice por qué en la pestaña **Servidor** o cuando abres la interfaz completa:
 
-- **Sin conexión:** no responden ni la dirección del servidor ni el repetidor.
-- **Comprobar certificado:** el servidor muestra otro certificado distinto del que habías aceptado. La app solo lo abre después de que confíes en el nuevo, así que asegúrate de que el cambio es tuyo.
-- **Inicio de sesión necesario:** un servidor añadido por su dirección pide la contraseña. Consulta también [Un teléfono acaba en la página de inicio de sesión](#a-phone-lands-on-the-login-page).
-- **La clave cambió:** la pantalla de inicio muestra la huella de la clave nueva, y la página solo se abre después de que confíes en ella. Consulta [Fuera de casa](android.md#away).
+- **Inaccesible:** no responden ni la dirección del servidor ni el repetidor.
+- **Certificado cambiado:** el servidor muestra otro certificado distinto del que habías aceptado. La app solo lo abre después de que confíes en el nuevo, así que asegúrate de que el cambio es tuyo.
+- **Clave del servidor cambiada:** el servidor respondió por el repetidor con otra clave distinta de la que conoce la app. La app muestra la huella de la clave nueva y solo abre la página después de que confíes en ella. Consulta [Fuera de casa](android.md#away).
+
+Consulta también [Un teléfono acaba en la página de inicio de sesión](#a-phone-lands-on-the-login-page).
 
 ## Un nodo se queda en "Esperando al nodo" {#node-waiting}
 

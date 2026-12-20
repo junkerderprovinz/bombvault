@@ -24,7 +24,7 @@ Tämä palvelin otti toisen palvelimen varmuuskopioavaimen käyttöön Hätäohj
 
 ## Puhelin päätyy kirjautumissivulle {#a-phone-lands-on-the-login-page}
 
-Pariliitetty puhelin saa istuntonsa ryhmän kautta niin kauan kuin sen kortti on Ilmentymät-sivulla ja päällä. Palvelinta vanhempi sovellus ei myöskään saa istuntoa, ennen kuin se päivitetään. Osoitteellaan lisätty palvelin kysyy aina salasanaa. Puhelin, joka poistettiin Ilmentymät-sivulta, palaa kytkettynä pois, kun sen sovellus avataan uudelleen. Kytke päälle **Kysele tätä instanssia** kohdassa **Valvonta** sen tiedoissa päästääksesi sen sisään.
+Pariliitetty puhelin saa istuntonsa ryhmän kautta niin kauan kuin sen kortti on Ilmentymät-sivulla ja päällä. Palvelinta vanhempi sovellus ei myöskään saa istuntoa, ennen kuin se päivitetään. Puhelin, joka poistettiin Ilmentymät-sivulta, palaa kytkettynä pois, kun sen sovellus avataan uudelleen. Kytke päälle **Kysele tätä instanssia** kohdassa **Valvonta** sen tiedoissa päästääksesi sen sisään.
 
 ## VM-varmuuskopio ei yhdisty {#vm-backup-will-not-connect}
 
@@ -203,12 +203,13 @@ Healthchecks-pingit eivät riipu **Ilmoita**-valinnasta, katso [Healthchecks](no
 
 ## Android-sovellus ei avaa palvelinta {#android-cannot-open}
 
-Aloitusnäyttö kertoo syyn palvelimen kortilla:
+Sovellus kertoo syyn **Palvelin**-välilehdellä tai kun avaat koko käyttöliittymän:
 
-- **Ei yhteyttä:** palvelimen osoite eikä rele vastaa.
-- **Tarkista varmenne:** palvelin näyttää toisen varmenteen kuin sen, johon luotit. Sovellus avaa sen vasta, kun luotat uuteen, joten varmista, että muutos on sinun.
-- **Kirjautuminen tarvitaan:** osoitteella lisätty palvelin kysyy salasanaa. Katso myös [Puhelin päätyy kirjautumissivulle](#a-phone-lands-on-the-login-page).
-- **Avain muuttui:** aloitusnäyttö näyttää uuden avaimen sormenjäljen, ja sivu aukeaa vasta, kun luotat siihen. Katso [Kodin ulkopuolella](android.md#away).
+- **Ei tavoitettavissa:** palvelimen osoite eikä rele vastaa.
+- **Varmenne muuttui:** palvelin näyttää toisen varmenteen kuin sen, johon luotit. Sovellus avaa sen vasta, kun luotat uuteen, joten varmista, että muutos on sinun.
+- **Palvelimen avain muuttui:** palvelin vastasi releen kautta toisella avaimella kuin sillä, jonka sovellus tuntee. Sovellus näyttää uuden avaimen sormenjäljen ja avaa sivun vasta, kun luotat siihen. Katso [Kodin ulkopuolella](android.md#away).
+
+Katso myös [Puhelin päätyy kirjautumissivulle](#a-phone-lands-on-the-login-page).
 
 ## Solmu jää tilaan "Odotetaan solmua" {#node-waiting}
 

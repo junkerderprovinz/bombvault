@@ -60,7 +60,7 @@ Zaczynasz? Przejdź do **[Pierwsze kroki](getting-started.md)**, aby zainstalowa
 
 Każda sekcja może kopiować naraz do kilku miejsc docelowych, sparowany BombVault może trzymać Twoje kopie poza siedzibą na serwerze, który odmawia usuwania, a **Kreator awaryjny** przywraca utracony serwer z zestawu odzyskiwania, przez Twoją grupę lub z wpisanym kluczem. Aby przenieść konfigurację na nową maszynę, użyj karty **Eksport / import ustawień**. Zobacz [Kopie poza siedzibą i odzyskiwanie](offsite-recovery.md) oraz [Konfiguracja](configuration.md#portable-settings-export-and-import).
 
-**[Aplikacja na Androida](android.md)** przenosi na telefon wszystkie serwery Twojej grupy, z dziennikiem aktywności ich wszystkich na jednym ekranie.
+**[Aplikacja na Androida](android.md)** sama robi kopię Twojego telefonu i przenosi na niego wszystkie serwery Twojej grupy.
 
 Dokumentacja jest w 26 językach, a interfejs w 42. Strony, które nie mają jeszcze tłumaczenia, pokazują się po angielsku.
 

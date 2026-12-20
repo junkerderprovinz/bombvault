@@ -60,7 +60,7 @@ Ny här? Gå till **[Kom igång](getting-started.md)** för att installera BombV
 
 Varje avsnitt kan kopiera till flera mål samtidigt, en parkopplad BombVault kan hålla dina off-site-kopior på en server som vägrar radering, och **Nödguide** tar tillbaka en förlorad server från dess återställningskit, via din grupp eller med den inskrivna nyckeln. Om du vill flytta din konfiguration till en ny box använder du kortet **Exportera / importera inställningar**. Se [Off-site och återställning](offsite-recovery.md) och [Konfiguration](configuration.md#portable-settings-export-and-import).
 
-**[Android-appen](android.md)** ger dig alla servrar i din grupp i telefonen, med aktivitetsloggen för dem alla på en skärm.
+**[Android-appen](android.md)** säkerhetskopierar din telefon på egen hand och ger dig alla servrar i din grupp i den.
 
 Dokumentationen finns på 26 språk och gränssnittet på 42. Sidor som ännu saknar översättning visas på engelska.
 

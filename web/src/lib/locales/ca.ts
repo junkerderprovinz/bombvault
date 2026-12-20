@@ -1983,7 +1983,7 @@ const ca: Partial<Translations> = {
   "relay.lead": "Perquè les teves apps s'arribin també quan ets fora de casa.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Aplicació per a Android",
-  "apps.phone.hint": "BombVault per a telèfons Android. Mostra tots els servidors del teu grup, reuneix la seva activitat en un sol registre i s'aparella amb les dotze paraules.",
+  "apps.phone.hint": "BombVault per a telèfons Android. Fa còpies de seguretat de les aplicacions i els fitxers del telèfon, mostra tots els servidors del teu grup i s'aparella amb les dotze paraules.",
   "apps.phone.qrCode": "Codi QR",
   "apps.soon": "Aviat",
   "apps.parleyport.title": "ParleyPort",
