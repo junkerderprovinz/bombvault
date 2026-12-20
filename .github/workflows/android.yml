@@ -147,7 +147,7 @@ jobs:
       # pin moves to a GlimStone release tag once there is one.
       - name: Check out GlimStone for Compose
         env:
-          GLIMSTONE_REF: bd66d84a50b97c4ddd36d4387ce00935ff81a2d3
+          GLIMSTONE_REF: 58d935750d5519ee1da128cbd0a8b4af2a8d2194
         run: |
           set -eux
           dir="$(dirname "$GITHUB_WORKSPACE")/gs-compose"
