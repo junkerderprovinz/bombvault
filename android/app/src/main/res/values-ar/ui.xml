@@ -594,6 +594,13 @@
     <string name="ui_plan_old">أقدم من %1$d يومًا</string>
     <string name="ui_plan_clean_tip">الخطة تنظّف وفق جدولها الخاص.</string>
     <string name="ui_plan_which_tip">يحذف هذا نسخ التطبيقات التي لم تعد على الهاتف.</string>
+    <string name="ui_file_holds">يحتوي هذا الملف على</string>
+    <string name="ui_file_exported">تم التصدير</string>
+    <string name="ui_file_version">من إصدار BombVault</string>
+    <string name="ui_file_logins">بيانات الاعتماد</string>
+    <string name="ui_file_areas">أقسام الإعدادات</string>
+    <string name="ui_file_replaces">سيؤدي هذا إلى استبدال إعدادات BombVault الحالية. لا تتأثر بيانات النسخ الاحتياطي والسجل.</string>
+    <string name="ui_file_replace">استبدال</string>
     <plurals name="ui_apps">
         <item quantity="zero">لا تطبيقات</item>
         <item quantity="one">تطبيق واحد</item>

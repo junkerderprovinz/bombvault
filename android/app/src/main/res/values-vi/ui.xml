@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Cũ hơn %1$d ngày</string>
     <string name="ui_plan_clean_tip">Mỗi kế hoạch dọn dẹp theo lịch riêng.</string>
     <string name="ui_plan_which_tip">Việc này xóa bản sao lưu của các ứng dụng không còn trên điện thoại.</string>
+    <string name="ui_file_holds">Tệp này chứa</string>
+    <string name="ui_file_exported">Đã xuất</string>
+    <string name="ui_file_version">Từ phiên bản BombVault</string>
+    <string name="ui_file_logins">Thông tin xác thực</string>
+    <string name="ui_file_areas">Khu vực cài đặt</string>
+    <string name="ui_file_replaces">Thao tác này thay thế cài đặt BombVault hiện tại của bạn. Dữ liệu sao lưu và lịch sử của bạn không bị ảnh hưởng.</string>
+    <string name="ui_file_replace">Thay thế</string>
     <plurals name="ui_apps">
         <item quantity="other">%d ứng dụng</item>
     </plurals>

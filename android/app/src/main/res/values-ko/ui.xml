@@ -594,6 +594,13 @@
     <string name="ui_plan_old">%1$d일보다 오래된 백업</string>
     <string name="ui_plan_clean_tip">플랜마다 따로 정한 일정에 맞춰 정리해요.</string>
     <string name="ui_plan_which_tip">휴대폰에 더 이상 없는 앱의 백업을 삭제해요.</string>
+    <string name="ui_file_holds">이 파일의 내용</string>
+    <string name="ui_file_exported">내보낸 시간</string>
+    <string name="ui_file_version">BombVault 버전</string>
+    <string name="ui_file_logins">자격 증명</string>
+    <string name="ui_file_areas">설정 영역</string>
+    <string name="ui_file_replaces">현재 BombVault 설정을 대체합니다. 백업 데이터와 기록에는 영향을 주지 않습니다.</string>
+    <string name="ui_file_replace">대체</string>
     <plurals name="ui_apps">
         <item quantity="other">앱 %d개</item>
     </plurals>

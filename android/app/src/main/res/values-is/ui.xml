@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Eldri en %1$d daga</string>
     <string name="ui_plan_clean_tip">Hver áætlun tekur til á sínum eigin tíma.</string>
     <string name="ui_plan_which_tip">Þetta eyðir afritum af forritum sem eru ekki lengur í símanum.</string>
+    <string name="ui_file_holds">Þessi skrá inniheldur</string>
+    <string name="ui_file_exported">Flutt út</string>
+    <string name="ui_file_version">Frá BombVault-útgáfu</string>
+    <string name="ui_file_logins">Aðgangsgögn</string>
+    <string name="ui_file_areas">Stillingasvæði</string>
+    <string name="ui_file_replaces">Þetta kemur í stað núverandi BombVault-stillinga þinna. Afritunargögn þín og saga verða ekki fyrir áhrifum.</string>
+    <string name="ui_file_replace">Skipta út</string>
     <plurals name="ui_apps">
         <item quantity="one">%d forrit</item>
         <item quantity="other">%d forrit</item>

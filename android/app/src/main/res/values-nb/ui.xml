@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Eldre enn %1$d dager</string>
     <string name="ui_plan_clean_tip">En plan rydder opp etter sin egen tidsplan.</string>
     <string name="ui_plan_which_tip">Dette sletter sikkerhetskopier av apper som ikke lenger er på telefonen.</string>
+    <string name="ui_file_holds">Denne filen inneholder</string>
+    <string name="ui_file_exported">Eksportert</string>
+    <string name="ui_file_version">Fra BombVault-versjon</string>
+    <string name="ui_file_logins">Legitimasjon</string>
+    <string name="ui_file_areas">Innstillingsområder</string>
+    <string name="ui_file_replaces">Dette erstatter dine nåværende BombVault-innstillinger. Sikkerhetskopidataene og historikken din påvirkes ikke.</string>
+    <string name="ui_file_replace">Erstatt</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apper</item>

@@ -594,6 +594,13 @@
     <string name="ui_plan_old">%1$d günden eski olanlar</string>
     <string name="ui_plan_clean_tip">Bir plan kendi zamanlamasına göre temizlik yapar.</string>
     <string name="ui_plan_which_tip">Artık telefonda olmayan uygulamaların yedeklerini siler.</string>
+    <string name="ui_file_holds">Bu dosya şunları içerir</string>
+    <string name="ui_file_exported">Dışa aktarıldı</string>
+    <string name="ui_file_version">BombVault sürümünden</string>
+    <string name="ui_file_logins">Kimlik bilgileri</string>
+    <string name="ui_file_areas">Ayar alanları</string>
+    <string name="ui_file_replaces">Bu, mevcut BombVault ayarlarını değiştirir. Yedekleme verilerin ve geçmişin etkilenmez.</string>
+    <string name="ui_file_replace">Değiştir</string>
     <plurals name="ui_apps">
         <item quantity="one">%d uygulama</item>
         <item quantity="other">%d uygulama</item>

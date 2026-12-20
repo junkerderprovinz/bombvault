@@ -594,6 +594,13 @@
     <string name="ui_plan_old">ישנים מ-%1$d ימים</string>
     <string name="ui_plan_clean_tip">תוכנית מנקה לפי תזמון משלה.</string>
     <string name="ui_plan_which_tip">זה מוחק גיבויים של אפליקציות שכבר לא בטלפון.</string>
+    <string name="ui_file_holds">קובץ זה מכיל</string>
+    <string name="ui_file_exported">יוצא</string>
+    <string name="ui_file_version">מגרסת BombVault</string>
+    <string name="ui_file_logins">אישורים</string>
+    <string name="ui_file_areas">אזורי הגדרות</string>
+    <string name="ui_file_replaces">פעולה זו מחליפה את הגדרות BombVault הנוכחיות. נתוני הגיבוי וההיסטוריה אינם מושפעים.</string>
+    <string name="ui_file_replace">החלפה</string>
     <plurals name="ui_apps">
         <item quantity="one">אפליקציה אחת</item>
         <item quantity="two">שתי אפליקציות</item>

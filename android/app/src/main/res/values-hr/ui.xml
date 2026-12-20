@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Starije od %1$d dana</string>
     <string name="ui_plan_clean_tip">Plan čisti prema vlastitom rasporedu.</string>
     <string name="ui_plan_which_tip">To briše kopije aplikacija kojih više nema na mobitelu.</string>
+    <string name="ui_file_holds">Ova datoteka sadrži</string>
+    <string name="ui_file_exported">Izvezeno</string>
+    <string name="ui_file_version">Iz verzije BombVaulta</string>
+    <string name="ui_file_logins">Vjerodajnice</string>
+    <string name="ui_file_areas">Područja postavki</string>
+    <string name="ui_file_replaces">Ovo zamjenjuje vaše trenutne BombVault postavke. Vaši podaci sigurnosne kopije i povijest nisu pogođeni.</string>
+    <string name="ui_file_replace">Zamijeni</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikacija</item>
         <item quantity="few">%d aplikacije</item>

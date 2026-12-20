@@ -594,6 +594,13 @@
     <string name="ui_plan_old">De hai máis de %1$d días</string>
     <string name="ui_plan_clean_tip">Un plan limpa coa súa propia planificación.</string>
     <string name="ui_plan_which_tip">Isto borra as copias de apps que xa non están no móbil.</string>
+    <string name="ui_file_holds">Este ficheiro contén</string>
+    <string name="ui_file_exported">Exportado</string>
+    <string name="ui_file_version">Desde a versión de BombVault</string>
+    <string name="ui_file_logins">Credenciais</string>
+    <string name="ui_file_areas">Áreas de configuración</string>
+    <string name="ui_file_replaces">Isto substitúe a túa configuración actual de BombVault. Os teus datos de copia e o historial non se ven afectados.</string>
+    <string name="ui_file_replace">Substituír</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Lebih lama dari %1$d hari</string>
     <string name="ui_plan_clean_tip">Setiap rencana membersihkan dengan jadwalnya sendiri.</string>
     <string name="ui_plan_which_tip">Ini menghapus cadangan aplikasi yang sudah tidak ada di ponsel.</string>
+    <string name="ui_file_holds">File ini berisi</string>
+    <string name="ui_file_exported">Diekspor</string>
+    <string name="ui_file_version">Dari versi BombVault</string>
+    <string name="ui_file_logins">Kredensial</string>
+    <string name="ui_file_areas">Area pengaturan</string>
+    <string name="ui_file_replaces">Ini akan mengganti pengaturan BombVault Anda saat ini. Data cadangan dan riwayat Anda tidak terpengaruh.</string>
+    <string name="ui_file_replace">Ganti</string>
     <plurals name="ui_apps">
         <item quantity="other">%d aplikasi</item>
     </plurals>

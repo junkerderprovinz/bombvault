@@ -66,11 +66,11 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore, pr
 
     /**
      * Signs into a share, server or bucket and returns the location restic
-     * reaches it at. [fields] are host, port, url, user, vendor, share for the
+     * reaches it at. [fields] are host, port, url, user, share for the
      * share or bucket and dir for the folder a server starts in.
      */
     suspend fun addRemote(kind: String, name: String, fields: Map<String, String>, password: String): String {
-        val settings = fields.filterKeys { it !in PLACES && it != "vendor" }.mapKeys { (k, _) -> if (kind == "s3") BUCKET[k] ?: k else k }
+        val settings = fields.filterKeys { it !in PLACES }.mapKeys { (k, _) -> if (kind == "s3") BUCKET[k] ?: k else k }
         val secret = if (kind == "s3") "secret_access_key" else "pass"
         return api.connect(if (kind == "oxicloud") "webdav" else kind, settings + (secret to password), PLACES.firstNotNullOfOrNull { fields[it] } ?: "", name).location
     }

@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Lebih lama daripada %1$d hari</string>
     <string name="ui_plan_clean_tip">Setiap pelan membersihkan mengikut jadualnya sendiri.</string>
     <string name="ui_plan_which_tip">Ini memadam sandaran apl yang tiada lagi pada telefon.</string>
+    <string name="ui_file_holds">Fail ini mengandungi</string>
+    <string name="ui_file_exported">Dieksport</string>
+    <string name="ui_file_version">Daripada versi BombVault</string>
+    <string name="ui_file_logins">Kelayakan</string>
+    <string name="ui_file_areas">Kawasan tetapan</string>
+    <string name="ui_file_replaces">Ini akan menggantikan tetapan BombVault semasa anda. Data sandaran dan sejarah anda tidak terjejas.</string>
+    <string name="ui_file_replace">Gantikan</string>
     <plurals name="ui_apps">
         <item quantity="other">%d apl</item>
     </plurals>

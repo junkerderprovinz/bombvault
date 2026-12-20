@@ -665,10 +665,14 @@ class AppController(
         }
     }
 
+    fun unlockSettings(password: String) {
+        scope.launch { host.importing.unlock(password) }
+    }
+
     /** Picks the settings back up once a file has been put in, and lets go of the step. */
     fun settingsRestored() {
         changed()
-        host.restoreCancel()
+        host.importing.cancel()
         say(R.string.ui_file_loaded)
     }
 

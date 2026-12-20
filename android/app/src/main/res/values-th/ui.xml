@@ -594,6 +594,13 @@
     <string name="ui_plan_old">เก่ากว่า %1$d วัน</string>
     <string name="ui_plan_clean_tip">แต่ละแผนล้างข้อมูลตามตารางเวลาของตัวเอง</string>
     <string name="ui_plan_which_tip">ลบข้อมูลสำรองของแอปที่ไม่อยู่ในโทรศัพท์แล้ว</string>
+    <string name="ui_file_holds">ไฟล์นี้ประกอบด้วย</string>
+    <string name="ui_file_exported">ส่งออกเมื่อ</string>
+    <string name="ui_file_version">จากเวอร์ชัน BombVault</string>
+    <string name="ui_file_logins">ข้อมูลรับรอง</string>
+    <string name="ui_file_areas">พื้นที่การตั้งค่า</string>
+    <string name="ui_file_replaces">การดำเนินการนี้จะแทนที่การตั้งค่า BombVault ปัจจุบันของคุณ ข้อมูลสำรองและประวัติของคุณจะไม่ได้รับผลกระทบ</string>
+    <string name="ui_file_replace">แทนที่</string>
     <plurals name="ui_apps">
         <item quantity="other">%d แอป</item>
     </plurals>

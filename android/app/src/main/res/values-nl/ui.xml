@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Ouder dan %1$d dagen</string>
     <string name="ui_plan_clean_tip">Een plan ruimt op volgens een eigen schema.</string>
     <string name="ui_plan_which_tip">Dit wist de back-ups van apps die niet meer op de telefoon staan.</string>
+    <string name="ui_file_holds">Dit bestand bevat</string>
+    <string name="ui_file_exported">Geëxporteerd</string>
+    <string name="ui_file_version">Van BombVault-versie</string>
+    <string name="ui_file_logins">Inloggegevens</string>
+    <string name="ui_file_areas">Instellingsgebieden</string>
+    <string name="ui_file_replaces">Dit vervangt je huidige BombVault-instellingen. Je back-upgegevens en geschiedenis blijven ongewijzigd.</string>
+    <string name="ui_file_replace">Vervangen</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

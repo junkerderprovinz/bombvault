@@ -594,6 +594,13 @@
     <string name="ui_plan_old">%1$d日より古いもの</string>
     <string name="ui_plan_clean_tip">プランごとに、独自のスケジュールで整理します。</string>
     <string name="ui_plan_which_tip">スマホにもうないアプリのバックアップを削除します。</string>
+    <string name="ui_file_holds">このファイルの内容</string>
+    <string name="ui_file_exported">エクスポート日時</string>
+    <string name="ui_file_version">BombVault バージョン</string>
+    <string name="ui_file_logins">認証情報</string>
+    <string name="ui_file_areas">設定領域</string>
+    <string name="ui_file_replaces">これにより現在の BombVault の設定が置き換えられます。バックアップデータと履歴には影響しません。</string>
+    <string name="ui_file_replace">置き換える</string>
     <plurals name="ui_apps">
         <item quantity="other">%d個のアプリ</item>
     </plurals>

@@ -594,6 +594,13 @@
     <string name="ui_plan_old">%1$d egun baino zaharragoak</string>
     <string name="ui_plan_clean_tip">Plan batek bere ordutegiarekin garbitzen du.</string>
     <string name="ui_plan_which_tip">Honek jada telefonoan ez dauden aplikazioen babeskopiak ezabatzen ditu.</string>
+    <string name="ui_file_holds">Fitxategi honek hau du</string>
+    <string name="ui_file_exported">Esportatuta</string>
+    <string name="ui_file_version">BombVaulten bertsiotik</string>
+    <string name="ui_file_logins">Kredentzialak</string>
+    <string name="ui_file_areas">Ezarpen-arloak</string>
+    <string name="ui_file_replaces">Honek zure uneko BombVault ezarpenak ordezkatzen ditu. Zure babeskopia-datuak eta historia ez dira eragiten.</string>
+    <string name="ui_file_replace">Ordezkatu</string>
     <plurals name="ui_apps">
         <item quantity="one">aplikazio %d</item>
         <item quantity="other">%d aplikazio</item>

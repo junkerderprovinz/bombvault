@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Mai vechi de %1$d de zile</string>
     <string name="ui_plan_clean_tip">Un plan face curățenie după propriul program.</string>
     <string name="ui_plan_which_tip">Se șterg copiile aplicațiilor care nu mai sunt pe telefon.</string>
+    <string name="ui_file_holds">Acest fișier conține</string>
+    <string name="ui_file_exported">Exportat</string>
+    <string name="ui_file_version">Din versiunea BombVault</string>
+    <string name="ui_file_logins">Acreditări</string>
+    <string name="ui_file_areas">Zone de setări</string>
+    <string name="ui_file_replaces">Aceasta înlocuiește setările tale actuale BombVault. Datele copiilor de rezervă și istoricul nu sunt afectate.</string>
+    <string name="ui_file_replace">Înlocuiește</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplicație</item>
         <item quantity="few">%d aplicații</item>

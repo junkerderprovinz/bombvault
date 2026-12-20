@@ -594,6 +594,13 @@
     <string name="ui_plan_old">%1$d napnál régebbiek</string>
     <string name="ui_plan_clean_tip">Egy terv a saját ütemezése szerint takarít.</string>
     <string name="ui_plan_which_tip">Ez törli azoknak az appoknak a mentéseit, amelyek már nincsenek a telefonon.</string>
+    <string name="ui_file_holds">Ez a fájl tartalmazza</string>
+    <string name="ui_file_exported">Exportálva</string>
+    <string name="ui_file_version">BombVault verzióból</string>
+    <string name="ui_file_logins">Hitelesítő adatok</string>
+    <string name="ui_file_areas">Beállítási területek</string>
+    <string name="ui_file_replaces">Ez lecseréli a jelenlegi BombVault-beállításait. A biztonsági mentési adatai és előzményei nem módosulnak.</string>
+    <string name="ui_file_replace">Felülírás</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d app</item>

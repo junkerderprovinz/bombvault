@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Starejše od %1$d dni</string>
     <string name="ui_plan_clean_tip">Načrt čisti po svojem urniku.</string>
     <string name="ui_plan_which_tip">To izbriše kopije aplikacij, ki jih ni več v telefonu.</string>
+    <string name="ui_file_holds">Ta datoteka vsebuje</string>
+    <string name="ui_file_exported">Izvoženo</string>
+    <string name="ui_file_version">Iz različice BombVault</string>
+    <string name="ui_file_logins">Poverilnice</string>
+    <string name="ui_file_areas">Področja nastavitev</string>
+    <string name="ui_file_replaces">S tem se zamenjajo tvoje trenutne nastavitve BombVault. Tvoji podatki in zgodovina varnostnih kopij ostanejo nedotaknjeni.</string>
+    <string name="ui_file_replace">Zamenjaj</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikacija</item>
         <item quantity="two">%d aplikaciji</item>

@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Äldre än %1$d dagar</string>
     <string name="ui_plan_clean_tip">En plan städar enligt ett eget schema.</string>
     <string name="ui_plan_which_tip">Det tar bort säkerhetskopior av appar som inte längre finns på telefonen.</string>
+    <string name="ui_file_holds">Den här filen innehåller</string>
+    <string name="ui_file_exported">Exporterad</string>
+    <string name="ui_file_version">Från BombVault-version</string>
+    <string name="ui_file_logins">Autentiseringsuppgifter</string>
+    <string name="ui_file_areas">Inställningsområden</string>
+    <string name="ui_file_replaces">Detta ersätter dina nuvarande BombVault-inställningar. Dina säkerhetskopieringsdata och historik påverkas inte.</string>
+    <string name="ui_file_replace">Ersätt</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d appar</item>

@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Yli %1$d päivää vanhat</string>
     <string name="ui_plan_clean_tip">Suunnitelma siivoaa omalla aikataulullaan.</string>
     <string name="ui_plan_which_tip">Tämä poistaa varmuuskopiot sovelluksista, joita ei enää ole puhelimessa.</string>
+    <string name="ui_file_holds">Tämä tiedosto sisältää</string>
+    <string name="ui_file_exported">Viety</string>
+    <string name="ui_file_version">BombVault-versiosta</string>
+    <string name="ui_file_logins">Tunnistetiedot</string>
+    <string name="ui_file_areas">Asetusalueet</string>
+    <string name="ui_file_replaces">Tämä korvaa nykyiset BombVault-asetuksesi. Varmuuskopiotietoihisi ja historiaan ei kosketa.</string>
+    <string name="ui_file_replace">Korvaa</string>
     <plurals name="ui_apps">
         <item quantity="one">%d sovellus</item>
         <item quantity="other">%d sovellusta</item>

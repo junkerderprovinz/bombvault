@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Senesnės nei %1$d dienų</string>
     <string name="ui_plan_clean_tip">Planas tvarko pagal savo tvarkaraštį.</string>
     <string name="ui_plan_which_tip">Taip ištrinamos programų, kurių telefone nebėra, kopijos.</string>
+    <string name="ui_file_holds">Šiame faile yra</string>
+    <string name="ui_file_exported">Eksportuota</string>
+    <string name="ui_file_version">Iš BombVault versijos</string>
+    <string name="ui_file_logins">Prisijungimo duomenys</string>
+    <string name="ui_file_areas">Nustatymų sritys</string>
+    <string name="ui_file_replaces">Tai pakeis tavo dabartinius BombVault nustatymus. Tavo atsarginio kopijavimo duomenims ir istorijai tai neturi įtakos.</string>
+    <string name="ui_file_replace">Pakeisti</string>
     <plurals name="ui_apps">
         <item quantity="one">%d programa</item>
         <item quantity="few">%d programos</item>

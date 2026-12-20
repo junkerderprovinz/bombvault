@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Vecāki par %1$d dienām</string>
     <string name="ui_plan_clean_tip">Plāns tīra pēc sava grafika.</string>
     <string name="ui_plan_which_tip">Tas dzēš to lietotņu dublējumus, kuru tālrunī vairs nav.</string>
+    <string name="ui_file_holds">Šajā failā ir</string>
+    <string name="ui_file_exported">Eksportēts</string>
+    <string name="ui_file_version">No BombVault versijas</string>
+    <string name="ui_file_logins">Akreditācijas dati</string>
+    <string name="ui_file_areas">Iestatījumu jomas</string>
+    <string name="ui_file_replaces">Tas aizstās jūsu pašreizējos BombVault iestatījumus. Jūsu rezerves kopēšanas datus un vēsturi tas neietekmē.</string>
+    <string name="ui_file_replace">Aizstāt</string>
     <plurals name="ui_apps">
         <item quantity="zero">%d lietotņu</item>
         <item quantity="one">%d lietotne</item>

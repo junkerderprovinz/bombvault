@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Παλιότερα από %1$d ημέρες</string>
     <string name="ui_plan_clean_tip">Ένα πλάνο καθαρίζει με το δικό του πρόγραμμα.</string>
     <string name="ui_plan_which_tip">Διαγράφει τα αντίγραφα εφαρμογών που δεν υπάρχουν πια στο κινητό.</string>
+    <string name="ui_file_holds">Αυτό το αρχείο περιέχει</string>
+    <string name="ui_file_exported">Εξήχθη</string>
+    <string name="ui_file_version">Από την έκδοση BombVault</string>
+    <string name="ui_file_logins">Διαπιστευτήρια</string>
+    <string name="ui_file_areas">Περιοχές ρυθμίσεων</string>
+    <string name="ui_file_replaces">Αυτό αντικαθιστά τις τρέχουσες ρυθμίσεις σας στο BombVault. Τα δεδομένα αντιγράφων ασφαλείας και το ιστορικό σας δεν επηρεάζονται.</string>
+    <string name="ui_file_replace">Αντικατάσταση</string>
     <plurals name="ui_apps">
         <item quantity="one">%d εφαρμογή</item>
         <item quantity="other">%d εφαρμογές</item>

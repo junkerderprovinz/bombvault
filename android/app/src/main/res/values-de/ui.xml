@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Älter als %1$d Tage</string>
     <string name="ui_plan_clean_tip">Ein Plan räumt nach seinem eigenen Zeitplan auf.</string>
     <string name="ui_plan_which_tip">Das löscht die Sicherungen von Apps, die nicht mehr auf dem Handy sind.</string>
+    <string name="ui_file_holds">Diese Datei enthält</string>
+    <string name="ui_file_exported">Exportiert</string>
+    <string name="ui_file_version">Aus BombVault-Version</string>
+    <string name="ui_file_logins">Zugangsdaten</string>
+    <string name="ui_file_areas">Einstellungsbereiche</string>
+    <string name="ui_file_replaces">Das ersetzt deine aktuellen BombVault-Einstellungen. Deine Sicherungsdaten und der Verlauf bleiben unberührt.</string>
+    <string name="ui_file_replace">Ersetzen</string>
     <plurals name="ui_apps">
         <item quantity="one">%d App</item>
         <item quantity="other">%d Apps</item>

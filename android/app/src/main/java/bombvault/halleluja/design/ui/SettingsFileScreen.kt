@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,8 +17,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import bombvault.halleluja.design.PhraseError
 import bombvault.halleluja.design.R
+import bombvault.halleluja.design.SettingsFile
+import bombvault.halleluja.design.model.ImportModel
+import bombvault.halleluja.design.model.ImportStep
 import bombvault.halleluja.design.model.PhraseFields
+import bombvault.halleluja.design.model.SettingsArea
 import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
@@ -32,8 +38,9 @@ import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
 
 @Composable
-fun SettingsFilePage(c: AppController, restore: SettingsRestore) = SubPage(c, stringResource(R.string.ui_set_file)) {
-    LaunchedEffect(restore) { if (restore == SettingsRestore.Done) c.settingsRestored() }
+fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_set_file)) {
+    val step by c.host.importing.state.collectAsState()
+    LaunchedEffect(step) { if (step == ImportStep.Done) c.settingsRestored() }
     var password by remember { mutableStateOf<String?>(null) }
     var credentials by remember { mutableStateOf(true) }
     var asking by remember { mutableStateOf(false) }
@@ -57,16 +64,16 @@ fun SettingsFilePage(c: AppController, restore: SettingsRestore) = SubPage(c, st
                 }
             }
             if (password != null) SwitchRow(stringResource(R.string.ui_file_creds), credentials, { credentials = it }, stringResource(R.string.ui_file_creds_tip))
-            if (restore is SettingsRestore.Refused) {
+            (step as? ImportStep.Refused)?.let {
                 GlimNotice(
                     stringResource(
-                        when (restore.why) {
-                            "kind" -> R.string.ui_file_refused_kind
-                            "version" -> R.string.ui_file_refused_version
-                            else -> R.string.ui_file_refused
+                        when (it.why) {
+                            SettingsFile.Why.Kind -> R.string.ui_file_refused_kind
+                            SettingsFile.Why.Version -> R.string.ui_file_refused_version
+                            SettingsFile.Why.Broken -> R.string.ui_file_refused
                         },
                     ),
-                    tone = GlimNoticeTone.Fail, onDismiss = c.host::restoreCancel, dismissLabel = stringResource(R.string.ui_close),
+                    tone = GlimNoticeTone.Fail, onDismiss = c.host.importing::cancel, dismissLabel = stringResource(R.string.ui_close),
                 )
             }
             Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
@@ -81,9 +88,10 @@ fun SettingsFilePage(c: AppController, restore: SettingsRestore) = SubPage(c, st
             credentials = true
         }
     }
-    when (restore) {
-        is SettingsRestore.Password -> UnlockSheet(c, restore.wrong)
-        is SettingsRestore.Words -> WordsSheet(c, restore)
+    when (val now = step) {
+        is ImportStep.Password -> UnlockSheet(c, now.wrong)
+        is ImportStep.Words -> WordsSheet(c, now.error)
+        is ImportStep.Preview -> PreviewSheet(c.host.importing, now)
         else -> Unit
     }
 }
@@ -126,28 +134,60 @@ private fun PasswordSheet(close: () -> Unit, onPick: (String) -> Unit) {
 private fun UnlockSheet(c: AppController, wrong: Boolean) {
     val password = rememberTextFieldState()
     BottomSheet(
-        stringResource(R.string.ui_file_import), c.host::restoreCancel, stringResource(R.string.ui_file_ask_password),
+        stringResource(R.string.ui_file_import), c.host.importing::cancel, stringResource(R.string.ui_file_ask_password),
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
-            Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (password.text.isNotEmpty()) ({ c.host.restorePassword(password.text.toString()) }) else null, main = true)
+            Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (password.text.isNotEmpty()) ({ c.unlockSettings(password.text.toString()) }) else null, main = true)
         },
     ) { SecretField(stringResource(R.string.ui_f_password), password, if (wrong) stringResource(R.string.ui_file_wrong) else null) }
 }
 
 @Composable
-private fun WordsSheet(c: AppController, step: SettingsRestore.Words) {
+private fun WordsSheet(c: AppController, error: PhraseError?) {
     var fields by remember { mutableStateOf(PhraseFields()) }
     BottomSheet(
-        stringResource(R.string.ui_file_import), c.host::restoreCancel,
+        stringResource(R.string.ui_file_import), c.host.importing::cancel,
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
-            Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (fields.complete) ({ c.host.restoreWords(fields.phrase) }) else null, main = true)
+            Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (fields.complete) ({ c.host.importing.words(fields.phrase) }) else null, main = true)
         },
     ) {
         PhraseGrid(
             stringResource(R.string.ui_file_words), fields, { fields = it }, stringResource(R.string.ui_file_ask_words),
-            fields.tooMany?.let { stringResource(R.string.ui_pair_err_count, it) } ?: step.error?.let { phraseError(it) },
+            fields.tooMany?.let { stringResource(R.string.ui_pair_err_count, it) } ?: error?.let { phraseError(it) },
         )
         PasteWords(c, fields) { fields = it }
     }
 }
+
+/** What the picked file holds, before it takes the place of the settings here. */
+@Composable
+private fun PreviewSheet(importing: ImportModel, file: ImportStep.Preview) {
+    BottomSheet(
+        stringResource(R.string.ui_file_import), importing::cancel,
+        actions = { leave ->
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_file_replace), GlimGlyphs.importGlyph, importing::confirm, main = true)
+        },
+    ) {
+        GlimText(stringResource(R.string.ui_file_holds), weight = GlimType.strong)
+        if (file.exportedAt > 0) Held(R.string.ui_file_exported, whenText(file.exportedAt))
+        if (file.app.isNotEmpty()) Held(R.string.ui_file_version, file.app)
+        Held(R.string.ui_set_server, file.servers.toString())
+        Held(R.string.ui_file_logins, stringResource(if (file.withCredentials) R.string.ui_file_in else R.string.ui_file_out))
+        val areas = file.areas.map {
+            stringResource(
+                when (it) {
+                    SettingsArea.Servers -> R.string.ui_set_server
+                    SettingsArea.Look -> R.string.ui_set_look
+                    SettingsArea.Phone -> R.string.ui_group_phone
+                },
+            )
+        }
+        Held(R.string.ui_file_areas, areas.joinToString())
+        GlimNotice(stringResource(R.string.ui_file_replaces), tone = GlimNoticeTone.Warn)
+    }
+}
+
+@Composable
+private fun Held(label: Int, value: String) = FormRow(stringResource(label)) { GlimText(value) }

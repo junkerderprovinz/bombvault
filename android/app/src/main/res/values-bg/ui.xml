@@ -594,6 +594,13 @@
     <string name="ui_plan_old">По-стари от %1$d дни</string>
     <string name="ui_plan_clean_tip">Планът почиства по свой собствен график.</string>
     <string name="ui_plan_which_tip">Това изтрива архивите на приложения, които вече не са на телефона.</string>
+    <string name="ui_file_holds">Този файл съдържа</string>
+    <string name="ui_file_exported">Експортирано</string>
+    <string name="ui_file_version">От версия на BombVault</string>
+    <string name="ui_file_logins">Данни за достъп</string>
+    <string name="ui_file_areas">Области на настройките</string>
+    <string name="ui_file_replaces">Това заменя текущите ти BombVault настройки. Данните за архивиране и историята ти не се засягат.</string>
+    <string name="ui_file_replace">Замени</string>
     <plurals name="ui_apps">
         <item quantity="one">%d приложение</item>
         <item quantity="other">%d приложения</item>

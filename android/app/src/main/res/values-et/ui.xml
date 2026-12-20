@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Vanemad kui %1$d päeva</string>
     <string name="ui_plan_clean_tip">Plaan koristab oma ajakava järgi.</string>
     <string name="ui_plan_which_tip">See kustutab nende rakenduste varundused, mida enam telefonis pole.</string>
+    <string name="ui_file_holds">See fail sisaldab</string>
+    <string name="ui_file_exported">Eksporditud</string>
+    <string name="ui_file_version">BombVaulti versioonist</string>
+    <string name="ui_file_logins">Mandaadid</string>
+    <string name="ui_file_areas">Seadete alad</string>
+    <string name="ui_file_replaces">See asendab sinu praeguse BombVaulti seadistuse. Sinu varundusandmeid ja ajalugu see ei mõjuta.</string>
+    <string name="ui_file_replace">Asenda</string>
     <plurals name="ui_apps">
         <item quantity="one">%d rakendus</item>
         <item quantity="other">%d rakendust</item>

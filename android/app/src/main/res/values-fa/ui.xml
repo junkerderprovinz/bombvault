@@ -594,6 +594,13 @@
     <string name="ui_plan_old">قدیمی‌تر از %1$d روز</string>
     <string name="ui_plan_clean_tip">هر برنامه زمانی طبق زمان‌بندی خودش پاک‌سازی می‌کنه.</string>
     <string name="ui_plan_which_tip">پشتیبان برنامه‌هایی که دیگه روی گوشی نیستن حذف می‌شه.</string>
+    <string name="ui_file_holds">این فایل شامل</string>
+    <string name="ui_file_exported">خروجی گرفته‌شده</string>
+    <string name="ui_file_version">از نسخه BombVault</string>
+    <string name="ui_file_logins">اطلاعات ورود</string>
+    <string name="ui_file_areas">قسمت‌های تنظیمات</string>
+    <string name="ui_file_replaces">این کار تنظیمات فعلی BombVault تو را جایگزین می‌کند. داده‌های پشتیبان و تاریخچه‌ات تحت تأثیر قرار نمی‌گیرند.</string>
+    <string name="ui_file_replace">جایگزین کن</string>
     <plurals name="ui_apps">
         <item quantity="one">%d برنامه</item>
         <item quantity="other">%d برنامه</item>

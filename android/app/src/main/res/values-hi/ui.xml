@@ -594,6 +594,13 @@
     <string name="ui_plan_old">%1$d दिन से पुराने</string>
     <string name="ui_plan_clean_tip">हर प्लान अपने अलग शेड्यूल पर सफ़ाई करता है।</string>
     <string name="ui_plan_which_tip">इससे उन ऐप्स के बैकअप मिट जाते हैं जो अब फ़ोन पर नहीं हैं।</string>
+    <string name="ui_file_holds">इस फ़ाइल में है</string>
+    <string name="ui_file_exported">एक्सपोर्ट किया गया</string>
+    <string name="ui_file_version">BombVault वर्ज़न से</string>
+    <string name="ui_file_logins">क्रेडेंशियल्स</string>
+    <string name="ui_file_areas">सेटिंग्स क्षेत्र</string>
+    <string name="ui_file_replaces">यह आपकी मौजूदा BombVault सेटिंग्स की जगह ले लेता है। आपका बैकअप डेटा और इतिहास प्रभावित नहीं होते।</string>
+    <string name="ui_file_replace">बदलें</string>
     <plurals name="ui_apps">
         <item quantity="one">%d ऐप</item>
         <item quantity="other">%d ऐप्स</item>

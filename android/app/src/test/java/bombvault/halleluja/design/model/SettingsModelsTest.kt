@@ -242,7 +242,7 @@ class RemoteFieldsTest {
 
     @Test
     fun aCloudTheEngineHasNoNameForIsPlainWebdav() = runBlocking {
-        model.addRemote("oxicloud", "oxi", mapOf("url" to "https://a.b", "user" to "anna", "vendor" to "other"), "pw")
+        model.addRemote("oxicloud", "oxi", mapOf("url" to "https://a.b", "user" to "anna"), "pw")
         assertEquals("webdav", sent().getString("provider"))
     }
 

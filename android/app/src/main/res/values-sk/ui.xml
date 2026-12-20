@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Staršie ako %1$d dní</string>
     <string name="ui_plan_clean_tip">Plán upratuje podľa vlastného rozvrhu.</string>
     <string name="ui_plan_which_tip">Zmaže zálohy aplikácií, ktoré už v telefóne nie sú.</string>
+    <string name="ui_file_holds">Tento súbor obsahuje</string>
+    <string name="ui_file_exported">Exportované</string>
+    <string name="ui_file_version">Z verzie BombVault</string>
+    <string name="ui_file_logins">Poverenia</string>
+    <string name="ui_file_areas">Oblasti nastavení</string>
+    <string name="ui_file_replaces">Toto nahradí tvoje súčasné nastavenia BombVault. Tvoje dáta zálohy a história nie sú ovplyvnené.</string>
+    <string name="ui_file_replace">Nahradiť</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikácia</item>
         <item quantity="few">%d aplikácie</item>

@@ -594,6 +594,13 @@
     <string name="ui_plan_old">早于 %1$d 天</string>
     <string name="ui_plan_clean_tip">每个计划都按自己的时间清理。</string>
     <string name="ui_plan_which_tip">这会删除已不在手机上的应用的备份。</string>
+    <string name="ui_file_holds">此文件包含</string>
+    <string name="ui_file_exported">导出时间</string>
+    <string name="ui_file_version">来自 BombVault 版本</string>
+    <string name="ui_file_logins">凭据</string>
+    <string name="ui_file_areas">设置区域</string>
+    <string name="ui_file_replaces">这将替换你当前的 BombVault 设置。你的备份数据和历史记录不受影响。</string>
+    <string name="ui_file_replace">替换</string>
     <plurals name="ui_apps">
         <item quantity="other">%d 个应用</item>
     </plurals>

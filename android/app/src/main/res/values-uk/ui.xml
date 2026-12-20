@@ -594,6 +594,13 @@
     <string name="ui_plan_old">Старіші за %1$d днів</string>
     <string name="ui_plan_clean_tip">План очищає за власним розкладом.</string>
     <string name="ui_plan_which_tip">Це видаляє копії застосунків, яких уже нема на телефоні.</string>
+    <string name="ui_file_holds">Цей файл містить</string>
+    <string name="ui_file_exported">Експортовано</string>
+    <string name="ui_file_version">З версії BombVault</string>
+    <string name="ui_file_logins">Облікові дані</string>
+    <string name="ui_file_areas">Розділи налаштувань</string>
+    <string name="ui_file_replaces">Це замінить ваші поточні налаштування BombVault. Дані резервних копій та історія не змінюються.</string>
+    <string name="ui_file_replace">Замінити</string>
     <plurals name="ui_apps">
         <item quantity="one">%d застосунок</item>
         <item quantity="few">%d застосунки</item>
