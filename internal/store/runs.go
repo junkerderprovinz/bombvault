@@ -624,7 +624,13 @@ func (r *Repo) ReapInterruptedRuns() (int64, error) {
 			return err
 		}
 		copies, _ := res.RowsAffected()
-		n = runs + copies
+		res, err = tx.Exec(`UPDATE android_runs SET status = 'failed', finished_at = ?, error = ? WHERE status = 'running'`,
+			now, ReasonInterrupted)
+		if err != nil {
+			return err
+		}
+		phone, _ := res.RowsAffected()
+		n = runs + copies + phone
 		return nil
 	})
 	if err != nil {

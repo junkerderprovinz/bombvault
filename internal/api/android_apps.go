@@ -165,7 +165,11 @@ func (r *resticAppRepo) Backup(ctx context.Context, paths, tags, excludes []stri
 	if err != nil {
 		return androidapps.Result{}, err
 	}
-	return androidapps.Result{SnapshotID: sum.SnapshotID, Bytes: sum.TotalBytesProcessed}, nil
+	res := androidapps.Result{SnapshotID: sum.SnapshotID, Bytes: sum.TotalBytesProcessed}
+	if m := backupSummaryFrom(sum); m.Measured {
+		res.Files = &androidapps.FileCounts{Total: m.SourceFiles, New: m.FilesNew, Changed: m.FilesChanged}
+	}
+	return res, nil
 }
 
 func (r *resticAppRepo) Latest(ctx context.Context, tags []string) (string, error) {
@@ -323,30 +327,29 @@ func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapp
 	return eng, repo, nil
 }
 
-// androidRun is one batch of app backups or restores.
+// androidItem is one app of a run, with its parts.
+type androidItem struct {
+	app    androidapps.App
+	parts  []androidapps.Part
+	repoID string
+	// snaps are the backups a restore puts back, nil for the newest of parts.
+	snaps map[androidapps.Part]string
+}
+
+// androidRun is one batch of app and folder backups, or of app restores.
 type androidRun struct {
 	kind     string
 	template string
-	apps     []androidapps.App
-	parts    []androidapps.Part
-	repoID   string
-	keep     int
-	fresh    int
-	// snaps, when set, are the snapshots a restore puts back instead of the newest.
-	snaps map[androidapps.Part]string
-	// perApp is snaps for a restore of several apps, by package.
-	perApp map[string]map[androidapps.Part]string
+	// plan is the name of the template whose time started the run, empty for a
+	// run a person started.
+	plan  string
+	items []androidItem
+	// folders are the ids of the file sets a backup takes along after the apps.
+	folders []string
+	keep    int
+	fresh   int
 	// ssaid makes a restore take the device IDs along, which needs root.
 	ssaid bool
-}
-
-// snapsOf is the backup of each part a restore of app puts back, nil for the
-// newest.
-func (r androidRun) snapsOf(app androidapps.App) map[androidapps.Part]string {
-	if r.perApp != nil {
-		return r.perApp[app.Package]
-	}
-	return r.snaps
 }
 
 // startAndroidRun begins a run in the background. Only one runs at a time.
@@ -362,10 +365,11 @@ func (s *Service) startAndroidRun(run androidRun) error {
 // claimAndroidRun marks run as the one that goes, for runAndroid to carry out
 // under the returned context.
 func (s *Service) claimAndroidRun(run androidRun) (context.Context, error) {
-	if !s.androidRoot() && slices.ContainsFunc(run.parts, func(p androidapps.Part) bool { return !s.androidWithoutRoot(run.kind, p) }) {
+	needsRoot := func(p androidapps.Part) bool { return !s.androidWithoutRoot(run.kind, p) }
+	if !s.androidRoot() && slices.ContainsFunc(run.items, func(it androidItem) bool { return slices.ContainsFunc(it.parts, needsRoot) }) {
 		return nil, androidapps.ErrNoRoot
 	}
-	if len(run.apps) == 0 {
+	if len(run.items)+len(run.folders) == 0 {
 		return nil, errors.New("no app to back up")
 	}
 	s.android.mu.Lock()
@@ -373,7 +377,7 @@ func (s *Service) claimAndroidRun(run androidRun) (context.Context, error) {
 		s.android.mu.Unlock()
 		return nil, errors.New("another app run is going")
 	}
-	s.android.job = androidJob{Running: true, Kind: run.kind, Template: run.template, Total: len(run.apps), Fresh: run.fresh, Errors: []string{}, Notes: []string{}}
+	s.android.job = androidJob{Running: true, Kind: run.kind, Template: run.template, Total: len(run.items) + len(run.folders), Fresh: run.fresh, Errors: []string{}, Notes: []string{}}
 	ctx, cancel := context.WithCancel(context.Background())
 	s.android.cancel = cancel
 	s.android.mu.Unlock()
@@ -397,8 +401,8 @@ func (s *Service) stopAndroidCancel() {
 	}
 }
 
-// CancelAndroidRun stops the app run that goes now, which ends after the app
-// it is on. It says whether one was going.
+// CancelAndroidRun stops the run that goes now, which ends after the app it is
+// on, or in the middle of a folder. It says whether one was going.
 func (s *Service) CancelAndroidRun() bool {
 	s.android.mu.Lock()
 	cancel := s.android.cancel
@@ -426,42 +430,79 @@ func (s *Service) runAndroid(ctx context.Context, run androidRun) {
 			restart()
 		}
 	}()
-	defer s.lockDomain("files")()
 	defer s.setAndroidJob(func(j *androidJob) { j.Running, j.Current, j.EndedAt = false, "", time.Now().Unix() })
-	eng, repo, err := s.androidEngine(ctx, run.repoID)
-	if err != nil {
-		s.setAndroidJob(func(j *androidJob) { j.Errors = append(j.Errors, scrubError(err)) })
-		return
+	rec := s.noteAndroidRun(run)
+	defer func() { s.finishAndroidRun(rec) }()
+	if len(run.items) > 0 {
+		restart = s.runAndroidItems(ctx, run, &rec)
 	}
-	eng.RestoreSSAID = run.ssaid && s.androidRoot()
-	for _, app := range run.apps {
+	if len(run.folders) > 0 {
+		s.backupAndroidFolders(ctx, run.folders, &rec)
+	}
+}
+
+// androidPlace is an opened repository of a run, or why it did not open.
+type androidPlace struct {
+	eng  *androidapps.Engine
+	repo androidapps.Repo
+	err  error
+}
+
+// runAndroidItems goes through the apps of a run and returns what restarts the
+// Android interface, nil when nothing needs that.
+func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *store.AndroidRun) func() {
+	defer s.lockDomain("files")()
+	places := map[string]*androidPlace{}
+	for _, it := range run.items {
 		if ctx.Err() != nil {
-			s.setAndroidJob(func(j *androidJob) { j.Cancelled = true })
+			s.cancelledAndroidRun(rec)
 			break
 		}
-		s.setAndroidJob(func(j *androidJob) { j.Current = cmp.Or(app.Label, app.Package) })
-		var err error
-		if run.kind == "restore" {
-			if snaps := run.snapsOf(app); snaps != nil {
-				err = eng.RestoreAppFrom(ctx, app, snaps)
+		s.setAndroidJob(func(j *androidJob) { j.Current = cmp.Or(it.app.Label, it.app.Package) })
+		place, opened := places[it.repoID]
+		if !opened {
+			place = &androidPlace{}
+			places[it.repoID] = place
+			if place.eng, place.repo, place.err = s.androidEngine(ctx, it.repoID); place.err != nil {
+				s.failAndroidItem(rec, "", place.err)
 			} else {
-				err = eng.RestoreApp(ctx, app, run.parts)
+				place.eng.RestoreSSAID = run.ssaid && s.androidRoot()
 			}
-		} else {
-			err = s.backupAndroidApp(ctx, eng, repo, app, run)
 		}
-		s.setAndroidJob(func(j *androidJob) {
-			j.Done++
-			if err != nil {
-				j.Errors = append(j.Errors, cmp.Or(app.Label, app.Package)+": "+scrubError(err))
+		if place.err != nil {
+			s.setAndroidJob(func(j *androidJob) { j.Done++ })
+			continue
+		}
+		var err error
+		switch {
+		case run.kind != "restore":
+			err = s.backupAndroidApp(ctx, *place, it, run.keep, rec)
+		case it.snaps != nil:
+			err = place.eng.RestoreAppFrom(ctx, it.app, it.snaps)
+		default:
+			err = place.eng.RestoreApp(ctx, it.app, it.parts)
+		}
+		if err != nil {
+			s.failAndroidItem(rec, cmp.Or(it.app.Label, it.app.Package), err)
+		} else if it.app.Package != androidapps.WifiPackage {
+			rec.Apps++
+		}
+		s.setAndroidJob(func(j *androidJob) { j.Done++ })
+	}
+	var restart func()
+	for _, place := range places {
+		if place.err != nil {
+			continue
+		}
+		if run.kind == "restore" {
+			if again := s.writeAndroidSSAID(ctx, place.eng); again != nil {
+				restart = again
 			}
-		})
+		} else if r, ok := place.repo.(*resticAppRepo); ok {
+			s.keepPhoneProfile(ctx, r)
+		}
 	}
-	if run.kind == "restore" {
-		restart = s.writeAndroidSSAID(ctx, eng)
-	} else if r, ok := repo.(*resticAppRepo); ok {
-		s.keepPhoneProfile(ctx, r)
-	}
+	return restart
 }
 
 // writeAndroidSSAID writes the device IDs the restores of a run queued, once.
@@ -490,18 +531,34 @@ func (s *Service) writeAndroidSSAID(ctx context.Context, eng *androidapps.Engine
 	}
 }
 
-func (s *Service) backupAndroidApp(ctx context.Context, eng *androidapps.Engine, repo androidapps.Repo, app androidapps.App, run androidRun) error {
-	rep, err := eng.BackupApp(ctx, app, run.parts)
+func (s *Service) backupAndroidApp(ctx context.Context, place androidPlace, it androidItem, keep int, rec *store.AndroidRun) error {
+	before, err := s.store.AndroidAppVersions(it.app.Package)
+	if err != nil {
+		return err
+	}
+	rep, err := place.eng.BackupApp(ctx, it.app, it.parts)
 	now := time.Now().Unix()
 	for _, p := range rep.Parts {
 		if p.Skipped {
 			continue
 		}
-		rec := store.AndroidAppBackup{Package: app.Package, Part: string(p.Part), Repo: run.repoID, SnapshotID: p.Snapshot, At: now, Bytes: int64(p.Bytes)} //nolint:gosec // G115: a size
-		if rErr := s.store.RecordAndroidAppBackup(rec); rErr != nil {
+		row := store.AndroidAppBackup{
+			Package: it.app.Package, Part: string(p.Part), Repo: it.repoID, SnapshotID: p.Snapshot, At: now, Bytes: clampToInt64(p.Bytes),
+			Label: it.app.Label, VersionName: it.app.VersionName, VersionCode: it.app.VersionCode,
+		}
+		if p.Files != nil {
+			row.Files = &p.Files.Total
+			had := int64(0)
+			if i := slices.IndexFunc(before, func(v store.AndroidAppVersion) bool { return v.Part == row.Part && v.Repo == row.Repo }); i >= 0 && before[i].Files != nil {
+				had = *before[i].Files
+			}
+			countFiles(rec, *p.Files, had)
+		}
+		rec.Bytes += row.Bytes
+		if rErr := s.store.RecordAndroidAppBackup(row); rErr != nil {
 			err = errors.Join(err, rErr)
 		}
-		s.keepAndroidBackups(ctx, repo, run.repoID, app.Package, p.Part, run.keep)
+		s.keepAndroidBackups(ctx, place.repo, it.repoID, it.app.Package, p.Part, keep)
 	}
 	return err
 }
@@ -567,8 +624,9 @@ func (s *Service) androidTemplates() ([]androidapps.Template, error) {
 }
 
 // runAndroidTemplate backs up what a template covers on the phone now, so an
-// app installed since the last run is in it.
-func (s *Service) runAndroidTemplate(t androidapps.Template) error {
+// app installed since the last run is in it. scheduled is whether its time had
+// come, and not a person, that started it.
+func (s *Service) runAndroidTemplate(t androidapps.Template, scheduled bool) error {
 	apps, err := androidapps.Load(s.cfg.DataDir)
 	if err != nil {
 		return err
@@ -596,7 +654,11 @@ func (s *Service) runAndroidTemplate(t androidapps.Template) error {
 			return androidapps.ErrNoRoot
 		}
 	}
-	if err := s.startAndroidRun(androidRun{kind: "backup", template: t.Name, apps: matched, parts: parts, repoID: t.Repo, keep: t.KeepOrDefault(), fresh: len(fresh)}); err != nil {
+	run := androidRun{kind: "backup", template: t.Name, items: itemsOf(matched, parts, t.Repo), keep: t.KeepOrDefault(), fresh: len(fresh)}
+	if scheduled {
+		run.plan = t.Name
+	}
+	if err := s.startAndroidRun(run); err != nil {
 		return err
 	}
 	if !t.Builtin {
@@ -629,7 +691,7 @@ func (s *Service) androidScheduleTick(now time.Time) {
 		if t.Conditions.Any() && t.Conditions.Unmet(s.androidDeviceState(), now) != "" {
 			continue
 		}
-		if err := s.runAndroidTemplate(t); err == nil {
+		if err := s.runAndroidTemplate(t, true); err == nil {
 			return
 		}
 	}
@@ -769,6 +831,10 @@ type androidRunRequest struct {
 	Parts    []string `json:"parts"`
 	Repo     string   `json:"repo"`
 	SSAID    bool     `json:"ssaid"`
+	// Folders are the ids of the file sets a backup takes along, and Wifi the
+	// saved networks of the phone.
+	Folders []string `json:"folders"`
+	Wifi    bool     `json:"wifi"`
 }
 
 func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind string) {
@@ -779,23 +845,28 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 	if !decodeBody(w, r, &req) {
 		return
 	}
-	parts, err := androidapps.ParseParts(req.Parts)
-	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
-	}
-	apps, err := androidapps.Load(h.svc.cfg.DataDir)
-	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
-	}
-	var picked []androidapps.App
-	for _, a := range apps {
-		if slices.Contains(req.Packages, a.Package) {
-			picked = append(picked, a)
+	run := androidRun{kind: kind, keep: androidapps.DefaultKeep, ssaid: req.SSAID}
+	if kind == "backup" {
+		run.folders = req.Folders
+		if req.Wifi {
+			run.items = itemsOf([]androidapps.App{wifiApp}, []androidapps.Part{androidapps.PartWifi}, req.Repo)
 		}
 	}
-	if err := h.svc.startAndroidRun(androidRun{kind: kind, apps: picked, parts: parts, repoID: req.Repo, keep: androidapps.DefaultKeep, ssaid: req.SSAID}); err != nil {
+	if len(req.Packages) > 0 || len(run.items)+len(run.folders) == 0 {
+		parts, err := androidapps.ParseParts(req.Parts)
+		if err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		apps, err := androidapps.Load(h.svc.cfg.DataDir)
+		if err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		picked := slices.DeleteFunc(apps, func(a androidapps.App) bool { return !slices.Contains(req.Packages, a.Package) })
+		run.items = append(run.items, itemsOf(picked, parts, req.Repo)...)
+	}
+	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
@@ -919,7 +990,7 @@ func (h *Handler) handleRunAndroidTemplate(w http.ResponseWriter, r *http.Reques
 		writeJSON(w, http.StatusOK, failEnvelope(errors.New("no such template")))
 		return
 	}
-	if err := h.svc.runAndroidTemplate(all[i]); err != nil {
+	if err := h.svc.runAndroidTemplate(all[i], false); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
@@ -1105,7 +1176,8 @@ func (h *Handler) handleAndroidVersionRestore(w http.ResponseWriter, r *http.Req
 		app = apps[i]
 	}
 	part := androidapps.Part(v.Part)
-	run := androidRun{kind: "restore", apps: []androidapps.App{app}, parts: []androidapps.Part{part}, repoID: v.Repo, snaps: map[androidapps.Part]string{part: v.SnapshotID}, ssaid: body.SSAID}
+	item := androidItem{app: app, parts: []androidapps.Part{part}, repoID: v.Repo, snaps: map[androidapps.Part]string{part: v.SnapshotID}}
+	run := androidRun{kind: "restore", items: []androidItem{item}, ssaid: body.SSAID}
 	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
@@ -1244,7 +1316,7 @@ func (h *Handler) handleAndroidWifiBackup(w http.ResponseWriter, r *http.Request
 	if !decodeBody(w, r, &body) {
 		return
 	}
-	run := androidRun{kind: "backup", apps: []androidapps.App{wifiApp}, parts: []androidapps.Part{androidapps.PartWifi}, repoID: body.Repo, keep: androidapps.DefaultKeep}
+	run := androidRun{kind: "backup", items: itemsOf([]androidapps.App{wifiApp}, []androidapps.Part{androidapps.PartWifi}, body.Repo), keep: androidapps.DefaultKeep}
 	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
@@ -1266,7 +1338,8 @@ func (h *Handler) handleAndroidWifiRestore(w http.ResponseWriter, _ *http.Reques
 		return
 	}
 	v := versions[0]
-	run := androidRun{kind: "restore", apps: []androidapps.App{wifiApp}, parts: []androidapps.Part{androidapps.PartWifi}, repoID: v.Repo, snaps: map[androidapps.Part]string{androidapps.PartWifi: v.SnapshotID}}
+	item := androidItem{app: wifiApp, parts: []androidapps.Part{androidapps.PartWifi}, repoID: v.Repo, snaps: map[androidapps.Part]string{androidapps.PartWifi: v.SnapshotID}}
+	run := androidRun{kind: "restore", items: []androidItem{item}}
 	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return

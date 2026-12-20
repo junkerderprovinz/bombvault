@@ -4344,6 +4344,42 @@ CREATE TABLE IF NOT EXISTS android_app_labels (
   PRIMARY KEY (package, label)
 );`,
 	},
+	{
+		// The runs of a phone over its apps and folders, for the history.
+		version: androidMigrationBase + 3,
+		name:    "android_runs",
+		sql: `CREATE TABLE IF NOT EXISTS android_runs (
+  id            TEXT    PRIMARY KEY,
+  kind          TEXT    NOT NULL,
+  plan          TEXT    NOT NULL DEFAULT '',
+  subject       TEXT    NOT NULL DEFAULT '',
+  status        TEXT    NOT NULL,
+  started_at    INTEGER NOT NULL,
+  finished_at   INTEGER NOT NULL DEFAULT 0,
+  apps          INTEGER NOT NULL DEFAULT 0,
+  folders       INTEGER NOT NULL DEFAULT 0,
+  failed        INTEGER NOT NULL DEFAULT 0,
+  bytes         INTEGER NOT NULL DEFAULT 0,
+  files_new     INTEGER NOT NULL DEFAULT 0,
+  files_changed INTEGER NOT NULL DEFAULT 0,
+  files_removed INTEGER NOT NULL DEFAULT 0,
+  error         TEXT    NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_android_runs_started ON android_runs(started_at);`,
+	},
+	{
+		// What a backup holds of an app, so an app that is gone from the phone
+		// still has a name and a version, and one brought over from another
+		// phone is known as such. files is NULL where nothing was counted.
+		version:          androidMigrationBase + 4,
+		name:             "android_app_versions_describe_the_app",
+		alreadySatisfied: columnPresent("android_app_versions", "imported"),
+		sql: `ALTER TABLE android_app_versions ADD COLUMN label TEXT NOT NULL DEFAULT '';
+ALTER TABLE android_app_versions ADD COLUMN version_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE android_app_versions ADD COLUMN version_code INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE android_app_versions ADD COLUMN files INTEGER;
+ALTER TABLE android_app_versions ADD COLUMN imported INTEGER NOT NULL DEFAULT 0;`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own

@@ -3,6 +3,7 @@ package bombvault.halleluja.design.model
 import bombvault.halleluja.design.engine.AppEntry
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
+import bombvault.halleluja.design.engine.PhoneRun
 import bombvault.halleluja.design.engine.Run
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +17,8 @@ data class BackupUi(
     val apps: List<AppEntry> = emptyList(),
     val excluded: Set<String> = emptySet(),
     val lastBackup: Long = 0,
+    /** The last backup that ended, or null before the first. */
+    val last: PhoneRun? = null,
     val loaded: Boolean = false,
     /** The engine's own words when it could not be asked. */
     val problem: String? = null,
@@ -51,6 +54,7 @@ class BackupModel(
             val last = maxOf(apps.maxOfOrNull { it.lastBackup } ?: 0, ui.value.folders.maxOfOrNull { it.lastBackup } ?: 0)
             val filesRunning = or(emptyList()) { api.runs().filter { it.running && it.domain == "files" && it.kind == "backup" }.map { it.target } }
             val wifi = or(ui.value.wifiSaved) { api.wifi().saved }
+            val ended = or(listOfNotNull(ui.value.last)) { api.phoneRuns() }.firstOrNull { it.kind == "backup" && !it.running }
             val hero = heroOf(
                 storageChosen = store.storage != null,
                 accessAllowed = status.root || status.shizuku || status.storageAccess,
@@ -61,7 +65,7 @@ class BackupModel(
             )
             ui.update {
                 it.copy(
-                    hero = hero, run = status.run, apps = apps, lastBackup = last, loaded = true, problem = null,
+                    hero = hero, run = status.run, apps = apps, lastBackup = last, last = ended, loaded = true, problem = null,
                     root = status.root, excluded = store.excluded, wifiSaved = wifi, filesRunning = filesRunning,
                 )
             }
@@ -83,7 +87,7 @@ class BackupModel(
         loadFolders()
     }
 
-    /** Backs up every app and folder that is in the backup, and returns whether the networks that belong to it are safe too. */
+    /** Backs up every app and folder that is in the backup, and returns whether the networks that belong to it go along. */
     suspend fun backupAll(): Boolean {
         try {
             return everything.start()

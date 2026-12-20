@@ -65,6 +65,36 @@ data class EngineRun(
     val ok: Boolean get() = status == "success"
 }
 
+/**
+ * One backup, restore or clean-up of the phone over its apps and folders. [plan] names the plan whose time had
+ * come and is empty for one a person started. [subject] is the one app it was about, empty for several.
+ */
+data class PhoneRun(
+    val id: String,
+    val kind: String,
+    val status: String,
+    val startedAt: Long,
+    val finishedAt: Long = 0,
+    val plan: String = "",
+    val subject: String = "",
+    val apps: Int = 0,
+    val folders: Int = 0,
+    val failed: Int = 0,
+    val bytes: Long = 0,
+    val filesNew: Long = 0,
+    val filesChanged: Long = 0,
+    val filesRemoved: Long = 0,
+    val error: String = "",
+) {
+    val running: Boolean get() = status == "running"
+    val ok: Boolean get() = status == "success"
+
+    /** How long it took in seconds, or 0 while it goes. */
+    val seconds: Long get() = if (running) 0 else finishedAt - startedAt
+
+    fun covers(at: Long): Boolean = at >= startedAt && (running || at <= finishedAt)
+}
+
 /** The versions of the programs the engine brings along, empty for one that did not answer. */
 data class Versions(val restic: String, val rclone: String)
 
@@ -171,8 +201,30 @@ class EngineApi(private val transport: Transport) {
         )
     }
 
-    suspend fun backup(packages: List<String>, parts: List<String>, repo: String = "") {
-        post("/api/android/apps/backup", runBody(packages, parts, repo))
+    /** Backs up the apps, the networks and then the file sets [folders] in one run. */
+    suspend fun backup(packages: List<String>, parts: List<String>, repo: String = "", folders: List<String> = emptyList(), wifi: Boolean = false) {
+        post("/api/android/apps/backup", runBody(packages, parts, repo).put("folders", JSONArray(folders)).put("wifi", wifi))
+    }
+
+    /** The last backups, restores and clean-ups of the phone, the newest first. */
+    suspend fun phoneRuns(limit: Int = 50): List<PhoneRun> = list(get("/api/android/runs?limit=$limit").optJSONArray("runs")) { r ->
+        PhoneRun(
+            id = r.getString("id"),
+            kind = r.optString("kind"),
+            status = r.optString("status"),
+            startedAt = r.optLong("startedAt"),
+            finishedAt = r.optLong("finishedAt"),
+            plan = r.optString("plan"),
+            subject = r.optString("subject"),
+            apps = r.optInt("apps"),
+            folders = r.optInt("folders"),
+            failed = r.optInt("failed"),
+            bytes = r.optLong("bytes"),
+            filesNew = r.optLong("filesNew"),
+            filesChanged = r.optLong("filesChanged"),
+            filesRemoved = r.optLong("filesRemoved"),
+            error = r.optString("error"),
+        )
     }
 
     suspend fun restore(packages: List<String>, parts: List<String>, repo: String = "", deviceIds: Boolean = false) {

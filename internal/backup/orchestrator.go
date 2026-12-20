@@ -79,7 +79,9 @@ type Summary struct {
 	SourceBytes int64
 	SourceFiles int64
 	FilesNew    int64
-	ResticMS    int64
+	// FilesChanged is how many files differ from the backup before.
+	FilesChanged int64
+	ResticMS     int64
 	// HasParent is filled in by the service adapter when it had to ask whether
 	// restic found a parent snapshot. Nil means unknown.
 	HasParent *bool
@@ -113,6 +115,7 @@ func (s Summary) Plus(o Summary) Summary {
 	s.SourceBytes += o.SourceBytes
 	s.SourceFiles += o.SourceFiles
 	s.FilesNew += o.FilesNew
+	s.FilesChanged += o.FilesChanged
 	s.ResticMS += o.ResticMS
 	s.Measured = s.Measured && o.Measured
 	if s.Unreadable == "" {

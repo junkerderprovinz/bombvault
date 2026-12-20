@@ -310,7 +310,7 @@ func (s *Service) startAndroidMove(ctx context.Context, req moveRequest) error {
 		sets = append(sets, plannedSet{entry: entry, old: old.Sets[i]})
 	}
 	var appsCtx context.Context
-	if len(run.apps) > 0 {
+	if len(run.items) > 0 {
 		if appsCtx, err = s.claimAndroidRun(run); err != nil {
 			return err
 		}
@@ -318,7 +318,7 @@ func (s *Service) startAndroidMove(ctx context.Context, req moveRequest) error {
 	s.setAndroidMove(func(m *androidMove) {
 		*m = androidMove{Running: true, Step: moveFiles, Total: len(sets), Errors: problems}
 		if appsCtx != nil {
-			m.Step, m.Total = moveApps, len(run.apps)
+			m.Step, m.Total = moveApps, len(run.items)
 		}
 	})
 	started = true
@@ -413,29 +413,31 @@ func (s *Service) protectImported(b store.AndroidAppBackup) error {
 // moveRun is the restore of the chosen apps, each from its newest backup and
 // without the parts this phone cannot write.
 func (s *Service) moveRun(repoID string, old oldPhone, req moveRequest, problems *[]string) androidRun {
-	run := androidRun{kind: "restore", repoID: repoID, perApp: map[string]map[androidapps.Part]string{}}
+	run := androidRun{kind: "restore"}
 	for _, pkg := range req.Apps {
 		i := slices.IndexFunc(old.Apps, func(a oldApp) bool { return a.Package == pkg })
 		if i < 0 {
 			*problems = append(*problems, pkg+": there is no backup of this app")
 			continue
 		}
-		snaps := map[androidapps.Part]string{}
+		it := androidItem{app: androidapps.App{Package: pkg, Label: old.Apps[i].Label}, repoID: repoID, snaps: map[androidapps.Part]string{}}
 		for part, id := range old.Apps[i].snaps {
 			if s.androidRoot() || s.androidWithoutRoot(run.kind, part) {
-				snaps[part] = id
+				it.snaps[part] = id
+				it.parts = append(it.parts, part)
 			}
 		}
-		if len(snaps) == 0 {
+		if len(it.snaps) == 0 {
 			*problems = append(*problems, old.Apps[i].Label+": this backup needs root")
 			continue
 		}
-		run.apps = append(run.apps, androidapps.App{Package: pkg, Label: old.Apps[i].Label})
-		run.perApp[pkg] = snaps
+		run.items = append(run.items, it)
 	}
 	if req.Wifi && old.Wifi && s.androidRoot() {
-		run.apps = append(run.apps, wifiApp)
-		run.perApp[wifiApp.Package] = map[androidapps.Part]string{androidapps.PartWifi: old.wifi}
+		run.items = append(run.items, androidItem{
+			app: wifiApp, parts: []androidapps.Part{androidapps.PartWifi}, repoID: repoID,
+			snaps: map[androidapps.Part]string{androidapps.PartWifi: old.wifi},
+		})
 	}
 	return run
 }

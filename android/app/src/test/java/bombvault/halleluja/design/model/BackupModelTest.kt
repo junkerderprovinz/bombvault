@@ -31,6 +31,11 @@ class BackupModelTest {
                     "run":{"running":$running,"kind":"backup","total":2,"done":1,"errors":[]}}""",
             )
             path == "/api/android/apps" -> Reply(200, """{"ok":true,"apps":$apps}""")
+            path.startsWith("/api/android/runs") -> Reply(
+                200,
+                """{"ok":true,"runs":[{"id":"p3","kind":"restore","status":"success"},{"id":"p2","kind":"backup","status":"running"},
+                    {"id":"p1","kind":"backup","status":"success","startedAt":400,"finishedAt":760,"plan":"Every night","apps":12,"folders":2,"bytes":2048,"filesNew":38,"filesChanged":112,"filesRemoved":4}]}""",
+            )
             path == "/api/files" -> Reply(200, """{"ok":true,"fileSets":[{"id":"s1","name":"DCIM","path":"DCIM","lastBackup":700}]}""")
             method == "POST" -> {
                 posts += path to JSONObject(body ?: "{}")
@@ -54,6 +59,15 @@ class BackupModelTest {
         val (m, _) = model()
         m.refresh()
         assertEquals(listOf("a.one", "b.two"), m.state.value.apps.map { it.packageName })
+    }
+
+    @Test
+    fun theLastBackupSaysHowLongItTookWhatChangedAndWhoStartedIt() = runBlocking {
+        val (m, _) = model()
+        m.refresh()
+        val last = m.state.value.last!!
+        assertEquals(listOf(360L, 12L, 38L, 112L, 4L), listOf(last.seconds, last.apps.toLong(), last.filesNew, last.filesChanged, last.filesRemoved))
+        assertEquals("Every night", last.plan)
     }
 
     @Test
@@ -106,8 +120,7 @@ class BackupModelTest {
         m.loadFolders()
         m.refresh()
         m.backupAll()
-        assertEquals(listOf("/api/android/apps/backup", "/api/files/backup-all"), engine.posts.map { it.first })
-        assertEquals("s1", engine.posts.last().second.getJSONArray("ids").getString(0))
+        assertEquals("""["s1"]""", engine.apps().getJSONArray("folders").toString())
         assertEquals(700L, m.state.value.lastBackup)
     }
 

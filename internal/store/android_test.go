@@ -176,3 +176,29 @@ func TestLabelsReplaceTheSetAndOutliveTheApp(t *testing.T) {
 		t.Fatalf("a cleared app keeps no labels: %v", got)
 	}
 }
+
+func TestAVersionKeepsTheAppAsItWas(t *testing.T) {
+	r := androidRepo(t)
+	files := int64(3)
+	made := store.AndroidAppBackup{
+		Package: "a.b", Part: "apk", SnapshotID: "s1", At: 100, Bytes: 10,
+		Label: "Notes", VersionName: "2.1", VersionCode: 21, Files: &files, Imported: true,
+	}
+	if err := r.RecordAndroidAppBackup(made); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.RecordAndroidAppBackup(store.AndroidAppBackup{Package: "c.d", Part: "apk", SnapshotID: "s2", At: 90}); err != nil {
+		t.Fatal(err)
+	}
+	all, err := r.AndroidAppVersions("")
+	if err != nil || len(all) != 2 {
+		t.Fatalf("every app's versions: %+v %v", all, err)
+	}
+	got := all[0]
+	if got.Label != "Notes" || got.VersionName != "2.1" || got.VersionCode != 21 || !got.Imported || got.Files == nil || *got.Files != 3 {
+		t.Fatalf("got %+v", got)
+	}
+	if all[1].Files != nil || all[1].Imported {
+		t.Fatalf("what is not known stays unknown: %+v", all[1])
+	}
+}

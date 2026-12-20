@@ -4,6 +4,7 @@ import bombvault.halleluja.design.engine.AppEntry
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.EngineRun
+import bombvault.halleluja.design.engine.PhoneRun
 import bombvault.halleluja.design.engine.WifiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,7 @@ data class RestoreUi(
     val problem: String? = null,
     val runs: List<BackupRun> = emptyList(),
     val events: List<EngineRun> = emptyList(),
+    val phoneRuns: List<PhoneRun> = emptyList(),
     val chosen: Int = 0,
     val labels: Map<String, AppEntry> = emptyMap(),
     val root: Boolean = false,
@@ -76,12 +78,13 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
             val folders = api.fileSets().flatMap { set ->
                 api.snapshots(set.id).map { FolderStand(set.id, set.name, set.path.trim('/'), it.id, it.at, it.bytes) }
             }
-            val runs = backupRuns(apps.associate { it.packageName to api.versions(it.packageName) }, folders)
+            val noted = api.phoneRuns(EVENTS)
+            val runs = backupRuns(apps.associate { it.packageName to api.versions(it.packageName) }, folders, noted)
             val wifi = api.wifi()
             val events = api.runs(EVENTS)
             ui.update {
                 it.copy(
-                    loaded = true, problem = null, runs = runs, events = events, labels = apps.associateBy { a -> a.packageName },
+                    loaded = true, problem = null, runs = runs, events = events, phoneRuns = noted, labels = apps.associateBy { a -> a.packageName },
                     root = status.root, wifi = wifi, chosen = it.chosen.coerceIn(0, (runs.size - 1).coerceAtLeast(0)),
                 )
             }
