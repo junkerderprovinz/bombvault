@@ -50,6 +50,68 @@ data class WifiState(val saved: Int, val lastBackup: Long)
 
 data class Template(val id: String, val name: String, val cadence: String, val charging: Boolean, val unmeteredWifi: Boolean, val builtin: Boolean)
 
+/** How full a storage place is, with null for what the place cannot say. */
+data class PlaceRoom(val used: Long? = null, val free: Long? = null) {
+    /** How much of the place is taken in percent, or null when that is unknown. */
+    val percent: Int? get() = if (used == null || free == null || used + free <= 0) null else (used * 100 / (used + free)).toInt()
+
+    val full: Boolean get() = (percent ?: 0) >= FULL_PERCENT
+
+    private companion object {
+        const val FULL_PERCENT = 90
+    }
+}
+
+/** One backup of an app's part or of a folder. [added] is what it wrote, which is close to what deleting it frees. */
+data class PhoneBackup(
+    val id: String,
+    val at: Long,
+    val bytes: Long = 0,
+    val added: Long = 0,
+    val packageName: String = "",
+    val part: String = "",
+    val set: String = "",
+    val protected: Boolean = false,
+    val newest: Boolean = false,
+)
+
+/** The clean-up the engine runs or ran last. [freed] is null where the place cannot be measured. */
+data class CleanupJob(
+    val running: Boolean = false,
+    val step: String = "",
+    val percent: Int = 0,
+    val deleted: Int = 0,
+    val freed: Long? = null,
+    val error: String = "",
+    val endedAt: Long = 0,
+)
+
+data class OldApp(val packageName: String, val label: String, val parts: List<String>, val at: Long, val bytes: Long)
+
+/** A folder of an old phone. [path] is empty when it lay outside the phone's storage, so it cannot be put back. */
+data class OldSet(val name: String, val path: String, val at: Long, val bytes: Long)
+
+/** What a storage place holds of an old phone. [settings] is null when its backups carry none. */
+data class OldPhone(
+    val device: String,
+    val at: Long,
+    val apps: List<OldApp>,
+    val sets: List<OldSet>,
+    val wifi: Boolean,
+    val settings: Map<String, String>?,
+)
+
+data class MoveJob(
+    val running: Boolean = false,
+    val step: String = "",
+    val total: Int = 0,
+    val done: Int = 0,
+    val current: String = "",
+    val installs: Int = 0,
+    val errors: List<String> = emptyList(),
+    val endedAt: Long = 0,
+)
+
 /** The engine's HTTP API as the app's screens use it. */
 class EngineApi(private val transport: Transport) {
     suspend fun status(): AndroidStatus {
@@ -118,17 +180,17 @@ class EngineApi(private val transport: Transport) {
     suspend fun repos(): List<Repo> = list(get("/api/repos").optJSONArray("repos")) { Repo(it.getString("id"), it.optString("name"), it.optString("repo")) }
 
     suspend fun createRepo(name: String, repo: String): Repo {
-        val o = post("/api/repos", JSONObject().put("name", name).put("repo", repo)).optJSONObject("repo")
+        val o = post("/api/repos", JSONObject().put("name", name).put("repo", belowStorage(repo))).optJSONObject("repo")
             ?: throw EngineRefused("the engine did not name the new place")
         return Repo(o.getString("id"), o.optString("name", name), o.optString("repo", repo))
     }
 
     suspend fun fileSets(): List<FileSet> = list(get("/api/files").optJSONArray("fileSets")) {
-        FileSet(it.getString("id"), it.optString("name"), it.optString("path"), it.optLong("lastBackup"))
+        FileSet(it.getString("id"), shownName(it.optString("name")), it.optString("path"), it.optLong("lastBackup"))
     }
 
     suspend fun createFileSet(name: String, path: String, excludes: List<String>, repo: String): FileSet {
-        val body = JSONObject().put("name", name).put("path", path).put("excludes", JSONArray(excludes)).put("repo", repo)
+        val body = JSONObject().put("name", engineName(name)).put("path", belowStorage(path)).put("excludes", JSONArray(excludes)).put("repo", repo)
         return FileSet(post("/api/files/sets", body).getString("id"), name, path, 0)
     }
 
@@ -142,12 +204,12 @@ class EngineApi(private val transport: Transport) {
 
     /** The names of the file sets whose backup runs now. */
     suspend fun filesRunning(): List<String> = list(get("/api/runs?limit=20").optJSONArray("runs")) { r ->
-        r.optString("target").takeIf { r.optString("domain") == "files" && r.optString("status") == "running" }
+        shownName(r.optString("target")).takeIf { r.optString("domain") == "files" && r.optString("status") == "running" }
     }.filterNotNull()
 
     /** Stops the backup of the file set [name], which the engine keys as files:name. */
     suspend fun cancelFileSet(name: String) {
-        post("/api/backup/cancel", JSONObject().put("key", "files:$name"))
+        post("/api/backup/cancel", JSONObject().put("key", "files:${engineName(name)}"))
     }
 
     suspend fun restoreFileSet(id: String) {
@@ -187,6 +249,101 @@ class EngineApi(private val transport: Transport) {
 
     /** The key that opens this phone's backups. */
     suspend fun backupKey(): String = get("/api/backup-key").getString("key")
+
+    suspend fun room(repo: String): PlaceRoom =
+        get("/api/android/storage?repo=$repo").let { PlaceRoom(it.longOrNull("used"), it.longOrNull("free")) }
+
+    /** What this phone has in the place [repo], the newest first. */
+    suspend fun phoneBackups(repo: String): List<PhoneBackup> =
+        list(get("/api/android/backups?repo=$repo").optJSONArray("backups")) { b ->
+            PhoneBackup(
+                id = b.getString("id"),
+                at = b.optLong("at"),
+                bytes = b.optLong("bytes"),
+                added = b.optLong("added"),
+                packageName = b.optString("package"),
+                part = b.optString("part"),
+                set = shownName(b.optString("set")),
+                protected = b.optBoolean("protected"),
+                newest = b.optBoolean("newest"),
+            )
+        }
+
+    /** Deletes the backups [ids] and frees their space. The engine deletes none when one of them has to stay. */
+    suspend fun startCleanup(repo: String, ids: List<String>) {
+        post("/api/android/cleanup", JSONObject().put("repo", repo).put("snapshots", JSONArray(ids)))
+    }
+
+    suspend fun cleanup(): CleanupJob {
+        val o = get("/api/android/cleanup").getJSONObject("cleanup")
+        return CleanupJob(
+            running = o.optBoolean("running"),
+            step = o.optString("step"),
+            percent = o.optDouble("percent", 0.0).toInt(),
+            deleted = o.optInt("deleted"),
+            freed = o.longOrNull("freed"),
+            error = o.optString("error"),
+            endedAt = o.optLong("endedAt"),
+        )
+    }
+
+    /** Hands over the name of this phone and the app's choices, which go along with the next backup for a later move. */
+    suspend fun keepChoices(device: String, settings: Map<String, String>) {
+        send("PUT", "/api/android/choices", JSONObject().put("device", device).put("settings", JSONObject(settings)))
+    }
+
+    suspend fun deleteRepo(id: String) {
+        send("DELETE", "/api/repos/$id", null)
+    }
+
+    /** Lists what the place [repo] holds of the phone whose backups [key] opens, without writing anything there. */
+    suspend fun lookAtOldPhone(repo: String, key: String): OldPhone {
+        val o = post("/api/android/move/look", JSONObject().put("repo", repo).put("key", key)).getJSONObject("phone")
+        return OldPhone(
+            device = o.optString("device"),
+            at = o.optLong("at"),
+            apps = list(o.optJSONArray("apps")) { a ->
+                OldApp(a.getString("package"), a.optString("label"), strings(a.optJSONArray("parts")), a.optLong("at"), a.optLong("bytes"))
+            },
+            sets = list(o.optJSONArray("sets")) { OldSet(shownName(it.getString("name")), it.optString("path"), it.optLong("at"), it.optLong("bytes")) },
+            wifi = o.optBoolean("wifi"),
+            settings = o.optJSONObject("settings")?.let { s -> s.keys().asSequence().associateWith { s.getString(it) } },
+        )
+    }
+
+    /** Takes over the key of the old phone and restores what was chosen. [sets] maps each folder to the patterns its backups leave out here. */
+    suspend fun startMove(repo: String, key: String, apps: List<String>, sets: Map<String, List<String>>, wifi: Boolean) {
+        val folders = sets.map { (name, excludes) -> JSONObject().put("name", engineName(name)).put("excludes", JSONArray(excludes)) }
+        post(
+            "/api/android/move",
+            JSONObject().put("repo", repo).put("key", key).put("apps", JSONArray(apps)).put("sets", JSONArray(folders)).put("wifi", wifi).put("confirm", true),
+        )
+    }
+
+    suspend fun move(): MoveJob {
+        val o = get("/api/android/move").getJSONObject("move")
+        return MoveJob(
+            running = o.optBoolean("running"),
+            step = o.optString("step"),
+            total = o.optInt("total"),
+            done = o.optInt("done"),
+            current = shownName(o.optString("current")),
+            installs = o.optInt("installs"),
+            errors = strings(o.optJSONArray("errors")),
+            endedAt = o.optLong("endedAt"),
+        )
+    }
+
+    /** [location] as the engine takes it: a folder relative to the shared storage, a remote unchanged. */
+    private suspend fun belowStorage(location: String): String =
+        if (location.startsWith("/")) location.removePrefix(status().storage.trimEnd('/') + "/") else location
+
+    // The engine allows no space in the name of a file set.
+    private fun engineName(name: String) = name.replace(' ', '_')
+
+    private fun shownName(name: String) = if (name.startsWith("BombVault_")) name.replace('_', ' ') else name
+
+    private fun JSONObject.longOrNull(key: String): Long? = if (isNull(key)) null else optLong(key)
 
     private fun runBody(packages: List<String>, parts: List<String>, repo: String) =
         JSONObject().put("packages", JSONArray(packages)).put("parts", JSONArray(parts)).put("repo", repo)
