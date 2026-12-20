@@ -31,7 +31,7 @@ type checkEngine struct {
 	// listing is what LsStreamNoLock emits, lsErr what it fails with.
 	listing []restic.FileEntry
 	lsErr   error
-	hook      func(ctx context.Context) error
+	hook    func(ctx context.Context) error
 	steps   []restic.PreviewStep
 	size    int64
 }
