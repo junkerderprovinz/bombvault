@@ -1,14 +1,14 @@
 # Privacy policy: BombVault Android app
 
-Last updated: 12 October 2026. Applies to version 9.7.0 and later, until this
+Last updated: 20 December 2026. Applies to version 9.7.0 and later, until this
 date changes.
 
 ## The short version
 
-The app opens the BombVault servers you run yourself and shows what runs on
-them. It has no accounts, no advertising and no analytics of its own, and it
-runs nothing in the background unless you turn on BombVault on the phone,
-described under "BombVault on this phone".
+The app backs up your phone to a place you choose, and it shows and controls the
+BombVault servers you run yourself. You can use either one alone. It has no
+accounts, no advertising and no analytics of its own. Your backups are encrypted
+on the phone and never pass through us.
 
 It talks to your servers directly, the way a browser does. Once it is paired
 with your group, it also reaches them through a relay operated by the party
@@ -18,56 +18,66 @@ so the relay passes it along without being able to read it. The relay does see
 that a phone is connected, from which IP address, and which server a message is
 addressed to.
 
-## BombVault on this phone
+## Backing up this phone
 
-If you turn on **Run BombVault on this phone**, the app runs BombVault itself
-on the phone, as a service with a notification, together with restic and
-rclone. It listens only on the phone's loopback address, so nothing on the
-network can reach it. It reads the list of installed apps and, when you allow
-all-files access, the files you choose to back up. Where the backups go is what
-you set up in that BombVault, and none of it passes through us. With **Use
-root** the same service runs as root, which you allow in your root app.
+If you choose **Back up this phone**, the app runs BombVault on the phone as a
+service with a notification, together with restic and rclone. It listens only on
+the phone's loopback address, so nothing on the network can reach it.
+
+- **What it reads:** the list of installed apps, the app files of those you back
+  up and the folders you choose. Android shows other apps' data to nobody, so
+  settings, accounts and saved games of your apps and the saved Wi-Fi networks
+  are only read when you allow root access.
+- **Where it goes:** to the storage place you choose, which can be the phone
+  itself, an SD card or USB stick, a server on your network, a cloud service or
+  object storage. restic encrypts everything on the phone before it leaves.
+- **Who can read it:** whoever has the recovery key of twelve words. The app
+  makes the key on your phone and sends it to nobody, so we cannot help you if it
+  is lost.
 
 ## What is stored on your phone
 
-We back none of this up ourselves, and uninstalling the app deletes all of it.
+We get none of this, and uninstalling the app deletes all of it.
 
-- Your server list: for each server the name you gave it, its address, the
-  SHA-256 fingerprint of a certificate you chose to trust, and, for a server
-  from your group, its instance ID.
+- Your server list: for each server of your group its name, its address, its
+  instance ID and the SHA-256 fingerprint of a certificate you chose to trust.
 - Your group's key, derived from the twelve words. It is sealed with a key that
   never leaves the Android keystore. The words themselves are not stored.
 - A random device ID such as `9f2c41d07a6e85b3c0d4e1f2a7b8c9d0`. It contains
   nothing about you or your phone. The group uses it to recognise this phone.
-- The name you give the phone in Settings, if you give one.
-- What the app's web view keeps for each server, as a browser would: the session
-  cookie once you sign in, and the interface settings the server's own pages
-  store.
+- What the app's web view keeps for each server whose full interface you open, as
+  a browser would: the session cookie once you sign in, and the interface
+  settings the server's own pages store.
 - For a server opened through the relay, the files of its interface (scripts,
   styles, fonts) in the app's cache, so they come through the relay only once.
   Android may clear this cache at any time.
-- Your settings: the interface language, the look (theme, OLED black, corner
-  shape, accent colour, rainbow mode with its reactive mode and colour rotation,
-  whether buttons show their labels, and whether to follow the first server's
-  look), the motion level, and whether notifications stay quiet.
+- If the phone backs itself up: the recovery key, sealed like the group key, the
+  address and login of your storage place, your plans and the history of your
+  backups.
+- Your settings, such as the look, the app lock and whether notifications stay
+  quiet.
 
-If you use Android's own backup, it may include the app's storage. The group
-key is sealed with a key that stays in this phone's keystore and is not part of
-any backup, so a restored copy cannot read it.
+The app takes no part in Android's own backup. If you export your settings, the
+file lands in your Downloads folder. It holds your servers and settings, and your
+logins only when you lock the file with a password.
 
 ## What leaves your phone
 
 ### To your own servers
 
-The app opens each server at the address you saved, over HTTPS or HTTP as the
-address says, and sends its session cookie the way a browser does. While the
-start screen is open it asks every server what runs there, and while the app
-follows the first server's look it asks that server for its look.
+The app asks each paired server what runs there while it is open, and opens the
+server's full interface when you tap it. It goes to the server's own address over
+HTTPS or HTTP, as the address says, and sends its session cookie the way a
+browser does.
 
-### On your local network
+### To your storage place
 
-While the start screen is open, the app listens for BombVault servers that
-announce themselves on the local network (DNS-SD). It announces nothing itself.
+Backups go straight from the phone to the place you chose, with the login you
+entered. For Google Drive, OneDrive, Dropbox and similar services you sign in on
+their own page in your browser. The service then hands the app a token, which
+stays on the phone, and some services also tell it the name of the account so the
+app can show you which one is connected. For what a service does with the
+encrypted files, its own privacy policy applies.
 
 ### To the relay
 
@@ -82,9 +92,9 @@ connection to it carries:
   relay needs for routing.
 - Encrypted messages (AES-256-GCM, with a second key derived from your phrase
   that the relay never receives). The relay cannot read their content, which
-  includes the phone's name, what runs on your servers and their look, and,
-  when a server does not answer at its own address, the pages of its interface
-  the app opens through the relay instead.
+  includes the phone's name, what runs on your servers and, when a server does
+  not answer at its own address, the pages of its interface the app opens
+  through the relay instead.
 - Your IP address, as with any connection on the internet.
 
 The relay keeps no record of who connects or what they send, and its error log
@@ -101,17 +111,12 @@ neither stores nor sends it. No one else takes part.
 
 ### When you open a link or donate
 
-- The GitHub, PayPal, mail, Unraid, Docker and source code buttons, and the
-  version numbers, open your browser or mail app. The app itself sends nothing
-  there.
-- The coffee button opens Buy Me a Coffee's own page inside the app, which then
-  receives what a browser would send it, under its own privacy policy.
-- The crypto window shows donation addresses and draws their QR codes on the
-  phone.
+The links to the manual, GitHub, Discord, PayPal, Buy Me a Coffee, Shizuku and
+the version numbers open in your browser. The app itself sends nothing there.
+**Crypto** copies a Bitcoin address to the clipboard.
 
-The "Copy report" button in Settings puts the app version, the Android API
-level, the language and the look on the clipboard, for you to paste into a bug
-report. Nothing is sent.
+**Copy report** puts the app version, the Android version, the language and the
+look on the clipboard, for you to paste into a bug report. Nothing is sent.
 
 The app makes no other network requests.
 
@@ -119,27 +124,39 @@ The app makes no other network requests.
 
 | Permission | Used for |
 | --- | --- |
-| Camera | Scanning the QR code of your phrase. Asked for when you open the scanner and press "Allow access". |
-| Internet | Reaching your servers and the relay. |
+| Internet and network state | Reaching your servers, the relay and your storage place, and backing up only on Wi-Fi if you want that. |
+| Camera | Scanning the QR code of your phrase. Asked for when you open the scanner. |
+| Biometrics | The app lock. Android checks your fingerprint or face and tells the app only whether it matched. |
+| Notifications | The notification that shows BombVault is running on the phone. |
+| Foreground service, start at boot and keeping the phone awake | Backing up on schedule while the app is closed, also after a restart. |
+| Battery optimisation | Asking you to leave BombVault out of it, so Android does not stop a backup. |
+| List of installed apps | Showing which apps you can back up. |
+| All files | Backing up and restoring your folders. You allow it on Android's own page. |
+| Installing apps | Bringing apps back from a backup. Android asks you about each one. |
 
-The app asks for no notification, location, contacts, storage or microphone
-permission. Files you export from a server are saved to Downloads through
-Android's own storage, which needs none. It shows no notifications and does no
-work while it is closed.
+Root and Shizuku are no Android permissions. The app uses them only after you
+turned on **Use root** or connected Shizuku and allowed it there. With root it
+reads and writes the data of other apps, the device ID of your apps and the
+saved Wi-Fi networks. With Shizuku it installs apps and gives them back their
+permissions without asking you about each one. You can withdraw both at any time.
+
+The app asks for no location, contacts or microphone permission. If you only
+control servers, it runs nothing in the background.
 
 ## What the app does not do
 
 - It has no analytics, telemetry or crash reporting of its own.
 - It shows no advertising, and we do not sell data or share it with anyone.
-- It backs nothing up itself. Backups run on your servers.
+- It never sends your backups, your recovery key or your logins to us.
 
 ## Keeping your data safe and deleting it
 
 - Everything between the app and your servers over the relay is encrypted as
   described above, and the connection to the relay uses TLS.
-- **Remove a server** with the pencil on its card, or all of them in Settings,
-  which also leaves the group.
-- **Uninstall the app** to delete everything it stored.
+- **Unpair a server** in Settings to remove it from the phone. Unpairing the last
+  one leaves the group.
+- **Uninstall the app** to delete everything it stored. Backups in your storage
+  place stay there until you delete them.
 - **Relay data:** while a connection is open, the relay holds what it needs to
   route it (your IP address, the group key, your device ID and the encrypted
   messages passing through) and drops all of it when the connection closes.
@@ -148,7 +165,7 @@ work while it is closed.
   contact address below.
 
 The phrase belongs to your whole group. Leaving the group on one phone does not
-change the phrase on your servers; to lock a lost phone out, remove its card on
+change the phrase on your servers. To lock a lost phone out, remove its card on
 the Instances page and pair your servers again with new words.
 
 ## Who is responsible
@@ -170,8 +187,8 @@ complain to a data protection supervisory authority.
 
 ## Children
 
-The app is a tool for operating your own server software and is not directed at
-children.
+The app is a tool for backups and for operating your own server software. It is
+not directed at children.
 
 ## Changes
 

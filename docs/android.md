@@ -1,9 +1,8 @@
 # Android app
 
-The Android app puts every BombVault server of your group on your phone. It starts on a list of your servers with the activity log of all of them on top, the same lines the overview shows, and opens the phone view of whichever server you tap. The app backs nothing up itself, unless you turn on [BombVault on the phone](#phone).
+The Android app does two things, and you can use either one or both. It backs up the phone itself, with its apps and folders, and it controls the BombVault servers of your group. When you open it for the first time, it asks whether you want to **Back up this phone**, **Control a server** or both. You can add the other one later in the settings.
 
-![The app's start screen: the activity log of all servers on top, then the list of servers.](assets/screenshots/android/start-dark.png#only-dark)
-![The app's start screen: the activity log of all servers on top, then the list of servers.](assets/screenshots/android/start-light.png#only-light)
+The tabs at the bottom are **Overview**, **Back up**, **Restore**, **History** and **Server**. The overview shows the last and the next backup, how your servers are doing and, under **This needs you**, what is still open, such as a recovery key you haven't written down.
 
 ## Getting the app {#install}
 
@@ -12,41 +11,77 @@ The Android app puts every BombVault server of your group on your phone. It star
 - **Google Play:** [BombVault on Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). It is signed with the same key as the APK, so either one installs over the other.
 - **F-Droid:** [BombVault on F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid builds the app from the source and signs it with its own key, so a new release reaches it a few days later. To switch between the F-Droid app and the APK, uninstall the other one first.
 
-Pair the app with servers on version 9.7.0 or later. A server on an older version can be in the same group, but it shows the phone as a plain instance, and the app reads that server's activity only after a sign-in.
+Pair the app with servers on version 9.7.0 or later. A server on an older version can be in the same group, but it shows the phone as a plain instance.
 
 ## BombVault on the phone {#phone}
 
-The app can run BombVault itself on the phone, so it backs up the phone's own apps and files. The start screen then shows a **This phone** card on top of the list. Turn on **Run BombVault on this phone**, and when the card says **Running**, tap it to open the phone's own BombVault. It needs a 64-bit ARM phone.
+BombVault runs on the phone itself and needs no server for this. It takes a 64-bit ARM phone. restic and rclone come with the app, and every backup is encrypted.
 
-While it runs, a notification keeps it alive, and it starts again after a restart of the phone unless you turned it off. Android asks once to allow notifications. **Run in the background** takes the app out of battery optimisation, so Android does not stop a backup halfway.
+While BombVault runs, a notification keeps it alive, and it starts again after a restart of the phone. Android asks once to allow notifications.
 
-- **Access to all files:** without it BombVault only sees the few folders every app may read. The switch opens Android's page where you allow it.
-- **Use root:** shown on a phone with su. BombVault then runs as root and can back up the data of other apps. Your root app asks once, and turning the switch off starts BombVault again without root.
+### Storage place {#storage}
 
-The apps BombVault lists are the ones installed on the phone, and the list follows installs and removals. restic and rclone come with the app, so the phone needs nothing else.
+Choose it under **Settings, Storage place**:
+
+- **On this phone:** a folder in the phone storage, on an SD card or on a USB stick.
+- **On the network:** SMB, SFTP, WebDAV or a paired BombVault server.
+- **In the cloud:** Google Drive, OneDrive, Dropbox and others with a sign-in in the browser, services such as MEGA and Proton Drive with your login, and Nextcloud, ownCloud, OpenCloud, OxiCloud or Seafile on your own server. An account that asks for a second code at the sign-in only works where the browser opens.
+- **Object storage:** Amazon S3 and services that work like it.
+
+BombVault connects before it saves anything, so a wrong address or password shows up right away. When the place gets full, the overview says so and **Make room** lists the backups you can delete. Protected backups and the newest one always stay.
+
+### Apps, folders and plans {#plans}
+
+On **Back up** you choose the apps and folders, and whether the phone's saved Wi-Fi networks go along. The main plan backs everything up on the schedule you set, only on Wi-Fi or only while charging if you like. You can add plans of your own for apps, folders or Wi-Fi networks, and a plan that deletes the backups of apps you removed long ago. The **Back up now** tile in the quick settings starts a backup without opening the app.
+
+### Access {#access}
+
+**Settings, Access** shows what BombVault may do on the phone:
+
+- **All files:** without it BombVault can't see your folders. Android opens the page where you allow it.
+- **Root:** Android lets no app read the data of another one, so without root only the apps themselves are backed up. With root their settings, accounts and saved games come along, and so do the Wi-Fi networks. Your root manager asks you once, and you can turn root off again on the same page.
+- **Shizuku:** installs restored apps without root and without asking you about each one. You start it yourself after every restart of the phone.
+- **Battery optimisation:** turn it off for BombVault, or Android may stop a backup at night.
+
+### Recovery key {#key}
+
+The key is twelve words. Write them on paper under **Settings, Recovery key** and keep the note somewhere safe. Without them nobody can open the backup once the phone is gone, not even you.
+
+### Restoring {#restore}
+
+On **Restore** you pick a backup and bring back everything, all apps, all folders or single entries. You decide which parts of an app come back and whether they go to the original place or into a folder of your choice. Without root Android asks you about each app it installs, unless Shizuku runs.
+
+With root you can also take over the device ID of the apps. The Android interface then restarts once at the end.
+
+### Moving to a new phone {#move}
+
+Install the app on the new phone and tap **Move from an old phone**. Plug in the SD card or USB stick, or connect to the place where the backup is. Then enter the twelve words of the old phone. BombVault shows what it found, and you bring over all of it or a selection, together with your plans and settings.
 
 ## Pairing by QR code {#pairing}
 
 1. On any server of your group, open **Settings, Pairing** and choose **Show phrase**. The twelve words appear with a QR code beside them.
-2. In the app, tap **Scan QR code** and point the phone at the code. You can also paste or type the words.
-3. The app lists the servers of that group before it saves anything. **Add all** adds every one of them.
-4. The phone then waits in the **Waiting for approval** card under **Settings, Pairing** on the servers of the group. Press **Approve** on one of them, and the app lists the servers as **Connected**. The words alone let no new device in, see [Pairing instances](offsite-recovery.md#pairing).
+2. In the app, open **Settings, Server** and tap **Pair server**. Tap **Scan QR code** and point the phone at the code, or paste or type the words. Android asks for the camera the first time you open the scanner.
+3. The phone then waits in the **Waiting for approval** card under **Settings, Pairing** on the servers of the group. Press **Approve** on one of them. The words alone let no new device in, see [Pairing instances](offsite-recovery.md#pairing).
 
-The phone then joins the group like another instance. It reads what runs on each server through the group without a sign-in, at home directly and away from home over the relay. How the group itself works is described under [Pairing instances](offsite-recovery.md#pairing).
+The phone joins the group like another instance and gets every server in it. It reads what runs on each server through the group without a sign-in, at home directly and away from home over the relay. How the group itself works is described under [Pairing instances](offsite-recovery.md#pairing).
 
 The app joins the group through the relay, also at home. If your instances use **No relay**, pick one under **Settings, Pairing** before you scan the code.
 
+**Unpair** beside a server takes it off the phone. When you unpair the last one, the phone leaves the group.
+
 ## Away from home {#away}
 
-The app first tries a server at its own address. When that does not answer, as on the mobile network, it opens the server's interface through the group's relay instead. A server of the group whose address the app does not know yet opens the same way. If neither the address nor the relay answers, the start screen says so on the server's card.
+The app first tries a server at its own address. When that does not answer, as on the mobile network, it opens the server's interface through the group's relay instead. A server of the group whose address the app does not know yet opens the same way. If neither the address nor the relay answers, the **Server** tab shows it as **Unreachable**.
 
 Over the relay the page reaches what a paired phone reaches at home, described below. Signing in with the password and saving files work only at the server's own address. Progress bars update every two seconds instead of continuously. The interface's files stay on the phone after the first visit, so later visits load faster. A server older than 10.0.0 opens only at its own address.
 
-The app takes an answer only when the server signed it with the key the app pinned when it first met that server. If the server later answers with another key, the start screen shows the new key's fingerprint, and the page opens only after you trust it.
+The app takes an answer only when the server signed it with the key the app pinned when it first met that server. If the server later answers with another key, the app shows you the new key's fingerprint, and the page opens only after you trust it.
 
 ## Switching servers {#switch}
 
-With a server open, the top of its overview shows the server's name, with a back arrow before it. The arrow leads to the app's overview, the start screen, which lists every server the app knows with its state: **Connected**, **Not connected**, **Sign-in needed** or **Check certificate**. A server of the group that does not answer is **Inactive**, in grey, with when the group last saw it, and one the app has not heard from yet says **Checking**. Each time it connects, the app reads the group's list from one of its instances, so an instance it never met on the relay, such as one that was shut down when the phone joined, is listed too. Tap another one there to open it, directly at home and through the relay otherwise.
+The **Server** tab shows one server at a time, with its jobs, its latest runs and whether it is **Online** or **Unreachable**. You can start a job there, or cancel one that runs. If you have more than one server, tap its name at the top to switch.
+
+**Open the full interface** opens the server's own pages in a window, directly at home and through the relay otherwise. The back arrow beside the server's name closes it.
 
 ## Signed in on a paired phone {#sign-in}
 
@@ -64,11 +99,11 @@ Every phone the group has let in signs in by itself, and there is no switch for 
 
 ## Certificates {#certificates}
 
-A self-signed certificate is trusted once by its SHA-256 fingerprint. When the server later shows a different one, the app warns you and opens it only after you trust the new certificate.
+A self-signed certificate is trusted once by its SHA-256 fingerprint. The app asks when you first open the server's full interface. When the server later shows a different certificate, the app warns you and opens it only after you trust the new one.
 
 ## The phone on the Instances page {#instances}
 
-The phone gets its own card on the Instances page of every server in the group, marked as an Android app and named after the name you gave the phone. It has no scorecard because it backs nothing up. **Remove** takes it off the page and ends its session at once, as does switching off **Poll this instance** under **Monitoring** in its details. The phone still knows the words, so it shows up again when its app opens, but switched off, and it gets no session until someone switches it on. For a lost phone remove its card on every server, or let every instance **Leave group** and pair them again with new words.
+The phone gets its own card on the Instances page of every server in the group, marked as an Android app and with the name the phone has in Android's settings. It has no scorecard, because the phone keeps its own backups to itself. **Remove** takes it off the page and ends its session at once, as does switching off **Poll this instance** under **Monitoring** in its details. The phone still knows the words, so it shows up again when its app opens, but switched off, and it gets no session until someone switches it on. For a lost phone remove its card on every server, or let every instance **Leave group** and pair them again with new words.
 
 A phone paired before 10.0.0 starts signing its calls on its first visit after the update, and each server keeps the first key it gets for the phone. If someone else who knows the group's words gets there first while the phone is offline, that server turns the phone away from then on, and the app can no longer open it over the relay. To fix this, sign in to that server in a browser, choose **Forget key** on the phone's card on the Instances page and then **Confirm forget**, and open the app again. The server takes the phone's own key on its next call. If the phone is turned away again, someone else has the words: let every instance **Leave group** and pair them again with new words, as for a lost phone.
 
@@ -78,14 +113,15 @@ A phone paired before 10.0.0 starts signing its calls on its first visit after t
 
 ## Settings {#settings}
 
-The gear beside the plus opens the app's settings:
+The gear opens the app's settings. Besides storage place, schedule, recovery key, access and server you find there:
 
-- the language, and the name the phone shows on the Instances page (empty means the phone's model),
-- the look, which follows the first server in the list until you set your own, and animations, which have a setting of their own,
-- the Version card, which names the store the updates come through (Google Play, F-Droid or GitHub Releases) and opens this version's notes under **What's new**, and the Components card,
-- a report to copy when you report a problem. It contains no address, name or phrase,
-- the About card with the privacy policy,
-- **Remove all servers**, which removes every server from the app and leaves the group. Every server the phone still reaches takes it off its Instances page.
+- **Appearance:** light or dark, colours, corners, labels, animation and more. The look belongs to this phone and leaves your servers as they are. Notices you closed come back here too.
+- **App lock:** asks for your screen lock when you open the app, with a fingerprint or face if you like, and again after the time you choose.
+- **Back up now tile:** adds the tile to the quick settings.
+- **Settings backup:** saves your servers and the app's settings in a file and brings them back. With a password the whole file is encrypted and can hold your logins. Before anything is replaced, the app shows what the file contains.
+- **Info:** the version, **What's new**, the components, and a report to copy when something goes wrong. The report contains no address, name or phrase.
+
+The app speaks the language of your phone.
 
 ## Downloads and uploads {#files}
 
@@ -101,4 +137,4 @@ Chrome and Edge can install BombVault's web interface as an app in its own windo
 
 ## Privacy {#privacy}
 
-The app has no accounts, no advertising and no analytics, and it runs nothing in the background. Its [privacy policy](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) lists what it stores and what it sends where.
+The app has no accounts, no advertising and no analytics. It runs in the background only to back up the phone, when you asked for that. Its [privacy policy](https://github.com/junkerderprovinz/bombvault/blob/main/android/PRIVACY.md) lists what it stores and what it sends where.
