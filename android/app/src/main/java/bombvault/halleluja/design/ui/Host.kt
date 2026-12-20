@@ -4,6 +4,7 @@ import bombvault.halleluja.design.Answer
 import bombvault.halleluja.design.EngineState
 import bombvault.halleluja.design.PhraseError
 import bombvault.halleluja.design.Server
+import bombvault.halleluja.design.model.ImportModel
 import bombvault.halleluja.design.model.Volume
 import kotlinx.coroutines.flow.StateFlow
 
@@ -18,15 +19,6 @@ data class Access(
 )
 
 data class Joining(val names: List<String>, val connected: Boolean)
-
-/** Where a restore of a settings file stands, which the screens answer step by step. */
-sealed interface SettingsRestore {
-    data object None : SettingsRestore
-    data class Password(val wrong: Boolean) : SettingsRestore
-    data class Words(val error: PhraseError?) : SettingsRestore
-    data object Done : SettingsRestore
-    data class Refused(val why: String) : SettingsRestore
-}
 
 /** Where the phone stands with its servers. [waiting] says that one of them has to let it in first. */
 data class Group(val paired: Boolean = false, val connected: Boolean = false, val waiting: Boolean = false, val joining: Joining? = null)
@@ -46,7 +38,6 @@ data class HostState(
     val quiet: Boolean = false,
     val version: String = "",
     val versionCode: Long = 0,
-    val restore: SettingsRestore = SettingsRestore.None,
 )
 
 /** A place on the phone that holds files, named the way the system names it. */
@@ -81,10 +72,10 @@ interface Host {
 
     /** Writes the settings file to Downloads. Only a file with a [password] can carry the pairing secrets, and does so [withCredentials]. */
     fun exportSettings(password: String?, withCredentials: Boolean)
+
+    /** Lets the person pick a settings file, which then goes through [importing]. */
     fun pickSettings()
-    fun restorePassword(password: String)
-    fun restoreWords(words: String)
-    fun restoreCancel()
+    val importing: ImportModel
     fun volumes(): List<PhoneVolume>
 
     /** What [packageName] may do of what it asks for, or nothing for an app that is not installed. */

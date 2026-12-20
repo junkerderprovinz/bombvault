@@ -18,10 +18,7 @@ import bombvault.halleluja.design.model.Timing
 import bombvault.halleluja.design.model.sizeText
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -100,17 +97,18 @@ fun timingText(t: Timing): String {
     }
 }
 
-/** When a plan runs next, or how often where it counts from its last run. */
+/** The day and time of a run that comes [at] Unix seconds. */
 @Composable
-fun nextText(t: Timing): String {
-    val now = LocalDateTime.now()
-    val next = t.next(now) ?: return timingText(t)
-    val day = when (next.toLocalDate()) {
-        now.toLocalDate() -> stringResource(R.string.ui_today)
-        now.toLocalDate().plusDays(1) -> stringResource(R.string.ui_tomorrow)
-        else -> next.dayOfWeek.getDisplayName(TextStyle.FULL, appLocale())
+fun nextText(at: Long): String {
+    val day = Instant.ofEpochSecond(at).atZone(ZoneId.systemDefault()).toLocalDate()
+    val today = LocalDate.now()
+    val name = when {
+        day <= today -> stringResource(R.string.ui_today)
+        day == today.plusDays(1) -> stringResource(R.string.ui_tomorrow)
+        day < today.plusDays(7) -> day.dayOfWeek.getDisplayName(TextStyle.FULL, appLocale())
+        else -> dayText(day)
     }
-    return stringResource(R.string.ui_day_time, day, next.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(appLocale())))
+    return stringResource(R.string.ui_day_time, name, clockOf(at))
 }
 
 @Composable

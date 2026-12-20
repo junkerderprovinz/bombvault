@@ -56,7 +56,6 @@ import bombvault.halleluja.design.ui.HostState
 import bombvault.halleluja.design.ui.Joining
 import bombvault.halleluja.design.ui.Permission
 import bombvault.halleluja.design.ui.PhoneVolume
-import bombvault.halleluja.design.ui.SettingsRestore
 import bombvault.halleluja.design.ui.ShizukuLevel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -117,10 +116,7 @@ class MainActivity : ComponentActivity(), Host {
         if (uri != null) readSettings(uri)
     }
 
-    /** The settings file picked and waiting for its password or the twelve words. */
-    private var restoring: SettingsFile.Parsed? = null
-
-    private var restoreStep: SettingsRestore = SettingsRestore.None
+    override val importing by lazy { importModel(this, ::putIn) }
 
     /** Set once Android stops asking for the camera, so the next tap opens its settings page instead. */
     private var cameraBlocked = false
@@ -351,18 +347,7 @@ class MainActivity : ComponentActivity(), Host {
                     null
                 }
             }
-            val parsed = try {
-                SettingsFile.parse(text ?: throw SettingsFile.Refused(SettingsFile.Why.Broken))
-            } catch (e: SettingsFile.Refused) {
-                finishRestore(SettingsRestore.Refused(e.why.name.lowercase()))
-                return@launch
-            }
-            restoring = parsed
-            when {
-                parsed.locked -> askRestore(SettingsRestore.Password(wrong = false))
-                parsed.needsWords -> askRestore(SettingsRestore.Words(null))
-                else -> finishRestore(applied(parsed, emptyMap()))
-            }
+            importing.open(text)
         }
     }
 
@@ -378,58 +363,17 @@ class MainActivity : ComponentActivity(), Host {
         }
     }
 
-    private fun askRestore(step: SettingsRestore) {
-        restoreStep = step
-        publish()
-    }
-
-    /** Shows how a restore ended, and lets go of the file. */
-    private fun finishRestore(step: SettingsRestore) {
-        restoring = null
-        restoreStep = step
-        publish()
-        restoreStep = SettingsRestore.None
-    }
-
-    override fun restorePassword(password: String) {
-        val parsed = restoring ?: return
-        lifecycleScope.launch {
-            val secrets = try {
-                withContext(Dispatchers.Default) { parsed.unlock(password.toCharArray()) }
-            } catch (_: SettingsFile.WrongPassword) {
-                askRestore(SettingsRestore.Password(wrong = true))
-                return@launch
-            } catch (_: SettingsFile.Refused) {
-                finishRestore(SettingsRestore.Refused("broken"))
-                return@launch
-            } catch (_: OutOfMemoryError) {
-                finishRestore(SettingsRestore.Refused("broken"))
-                return@launch
-            }
-            if (parsed.needsWords) askRestore(SettingsRestore.Words(null)) else finishRestore(applied(parsed, secrets))
-        }
-    }
-
-    override fun restoreWords(words: String) {
-        val parsed = restoring ?: return
-        val secret = Phrase(this).decode(words).getOrElse {
-            askRestore(SettingsRestore.Words((it as Phrase.Refused).reason))
-            return
-        }
-        finishRestore(applied(parsed, mapOf("secret" to Base64.encodeToString(secret, Base64.NO_WRAP))))
-    }
-
     /** Puts a settings file in, with the [secrets] it was unlocked with. */
-    private fun applied(parsed: SettingsFile.Parsed, secrets: Map<String, String>): SettingsRestore {
-        backup.merge(parsed.backup, secrets)
-        parsed.backup.phone["oled"]?.let { oled = it }
-        parsed.backup.phone["quiet"]?.let { quiet = it }
-        if (parsed.backup.phone["lock"] == true && deviceSecure) {
+    private fun putIn(file: SettingsBackup, secrets: Map<String, String>) {
+        backup.merge(file, secrets)
+        file.phone["oled"]?.let { oled = it }
+        file.phone["quiet"]?.let { quiet = it }
+        if (file.phone["lock"] == true && deviceSecure) {
             lockOn = true
             checkLock()
         }
-        phoneStore.restore(parsed.backup.launcher)
-        return SettingsRestore.Done
+        phoneStore.restore(file.launcher)
+        publish()
     }
 
     override fun askCamera() {
@@ -487,7 +431,6 @@ class MainActivity : ComponentActivity(), Host {
             quiet = quiet,
             version = version(),
             versionCode = packageInfo().longVersionCode,
-            restore = restoreStep,
         )
     }
 
@@ -513,12 +456,6 @@ class MainActivity : ComponentActivity(), Host {
     override fun pickSettings() {
         handedOff = true
         pickSettings.launch(arrayOf("*/*"))
-    }
-
-    override fun restoreCancel() {
-        restoring = null
-        restoreStep = SettingsRestore.None
-        publish()
     }
 
     override fun copy(text: String) {

@@ -75,13 +75,13 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
     }
 }
 
-private enum class Slot { Host, Port, Url, Share, User, Password }
+private enum class Slot { Host, Port, Url, Share, User, Password, Dir }
 
 private class NetworkKind(val kind: String, val name: String, val tip: Int, val glyph: GlimGlyphData, val fields: List<Slot>)
 
 private val NetworkKinds = listOf(
     NetworkKind("smb", "SMB", R.string.ui_net_smb_sub, GlimGlyphs.folder, listOf(Slot.Host, Slot.Share, Slot.User, Slot.Password)),
-    NetworkKind("sftp", "SFTP", R.string.ui_net_sftp_sub, GlimGlyphs.unlock, listOf(Slot.Host, Slot.Port, Slot.User, Slot.Password)),
+    NetworkKind("sftp", "SFTP", R.string.ui_net_sftp_sub, GlimGlyphs.unlock, listOf(Slot.Host, Slot.Port, Slot.User, Slot.Password, Slot.Dir)),
     NetworkKind("webdav", "WebDAV", R.string.ui_net_webdav_sub, GlimGlyphs.link, listOf(Slot.Url, Slot.User, Slot.Password)),
 )
 
@@ -98,8 +98,7 @@ private class Provider(val id: String, val name: String, mark: String = id, val 
     val mark: GlimBrandMark? = GlimStorageMarks.byName[mark]
 }
 
-// The ones that speak WebDAV the app can set up, with rclone's name for the dialect each speaks.
-private val DavVendors = mapOf("nextcloud" to "nextcloud", "owncloud" to "owncloud", "opencloud" to "other", "oxicloud" to "other", "seafile" to "other")
+private val OwnClouds = setOf("nextcloud", "owncloud", "opencloud", "oxicloud", "seafile")
 
 private val Clouds = listOf(
     Provider("gdrive", "Google Drive", "googledrive"),
@@ -180,9 +179,8 @@ private fun ProviderCard(c: AppController, providers: List<Provider>, area: Stri
 
 @Composable
 private fun CloudConnectPage(c: AppController, p: Provider) {
-    val vendor = DavVendors[p.id]
-    if (vendor != null) {
-        ConnectPage(c, p.id, p.name, p, listOf(Slot.Url, Slot.User, Slot.Password), vendor)
+    if (p.id in OwnClouds) {
+        ConnectPage(c, p.id, p.name, p, listOf(Slot.Url, Slot.User, Slot.Password))
         return
     }
     SubPage(c, p.name) {
@@ -204,7 +202,7 @@ private sealed interface Conn {
 
 /** Asks for the address and login of a storage and, once it answered, for the folder on it. */
 @Composable
-private fun ConnectPage(c: AppController, kind: String, name: String, provider: Provider?, fields: List<Slot>, vendor: String? = null) = SubPage(c, name) {
+private fun ConnectPage(c: AppController, kind: String, name: String, provider: Provider?, fields: List<Slot>) = SubPage(c, name) {
     var phase by remember { mutableStateOf<Conn>(Conn.Form) }
     var work by remember { mutableStateOf<Job?>(null) }
     val scope = rememberCoroutineScope()
@@ -222,13 +220,13 @@ private fun ConnectPage(c: AppController, kind: String, name: String, provider: 
                         val remote = "$kind-$place".replace(Regex("[^A-Za-z0-9_-]"), "-")
                         val login = fields.filter { it != Slot.Password && text(it).isNotEmpty() }.associate { it.name.lowercase() to text(it) }
                         phase = try {
-                            Conn.Done(remote, c.storage.addRemote(kind, remote, if (vendor != null) login + ("vendor" to vendor) else login, values.getValue(Slot.Password).text.toString()))
+                            Conn.Done(remote, c.storage.addRemote(kind, remote, login, values.getValue(Slot.Password).text.toString()))
                         } catch (_: EngineRefused) {
                             Conn.Fail
                         }
                     }
                 }
-                val ready = fields.all { it == Slot.Port || text(it).isNotEmpty() }
+                val ready = fields.all { it == Slot.Port || it == Slot.Dir || text(it).isNotEmpty() }
                 Btn(stringResource(R.string.ui_connect), GlimGlyphs.link, if (ready) connect else null, Modifier.fillMaxWidth(), main = true, key = true)
             }
         }
@@ -252,6 +250,7 @@ private fun SlotField(slot: Slot, state: TextFieldState, bucket: Boolean, provid
             Field(stringResource(R.string.ui_f_url), state, if (provider != null) "https://cloud.example.org" else "https://nas.example.org/dav", KeyboardType.Uri)
         }
         Slot.Share -> if (bucket) Field(stringResource(R.string.ui_f_bucket), state, "my-bucket") else Field(stringResource(R.string.ui_f_share), state, "backup")
+        Slot.Dir -> Field(stringResource(R.string.ui_card_folder), state, "/backup")
         Slot.User -> Field(stringResource(if (bucket) R.string.ui_f_access else R.string.ui_f_user), state)
         Slot.Password -> SecretField(stringResource(if (bucket) R.string.ui_f_secret else if (provider != null) R.string.ui_f_app_password else R.string.ui_f_password), state)
     }

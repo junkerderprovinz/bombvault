@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,6 +18,8 @@ import androidx.compose.ui.res.stringResource
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.BackupUi
 import bombvault.halleluja.design.model.Hero
+import bombvault.halleluja.design.model.Plan
+import bombvault.halleluja.design.model.PlanPart
 import bombvault.halleluja.design.model.Rhythm
 import bombvault.halleluja.design.model.Span
 import bombvault.halleluja.design.model.Timing
@@ -65,11 +68,40 @@ private fun PlansCard(c: AppController) = Card(stringResource(R.string.ui_card_p
         onClick = { c.go(AppController.SCHEDULE) },
     )
     c.plans.forEach { p ->
-        ListRow(p.name, glyph = GlimGlyphs.schedules, sub = p.timing?.let { stringResource(R.string.ui_tab_backup) + " · " + timingText(it) }) {
+        ListRow(p.name, glyph = if (p.cleanup) GlimGlyphs.prune else GlimGlyphs.schedules, sub = planText(p)) {
             AskBtn(stringResource(R.string.ui_delete), GlimGlyphs.trash, stringResource(R.string.ui_delete_ask), { c.deletePlan(p) })
         }
     }
 }
+
+@Composable
+private fun planText(p: Plan): String {
+    val task = stringResource(if (p.cleanup) R.string.ui_plan_clean else R.string.ui_tab_backup)
+    val what = if (p.cleanup) {
+        olderText(p.olderThanDays).replaceFirstChar { it.lowercase(appLocale()) }
+    } else {
+        p.parts.map { partName(it) }.joinToString(", ")
+    }
+    return "$task · " + listOfNotNull(p.timing?.let { timingText(it) }, what).joinToString(", ")
+}
+
+@Composable
+private fun partName(part: PlanPart) = stringResource(
+    when (part) {
+        PlanPart.Apps -> R.string.ui_group_apps
+        PlanPart.Folders -> R.string.ui_card_folders
+        PlanPart.Phone -> R.string.ui_group_phone
+    },
+)
+
+private fun partGlyph(part: PlanPart) = when (part) {
+    PlanPart.Apps -> GlimGlyphs.tabApps
+    PlanPart.Folders -> GlimGlyphs.folder
+    PlanPart.Phone -> GlimGlyphs.phone
+}
+
+@Composable
+private fun olderText(days: Int) = if (days == 0) stringResource(R.string.ui_plan_all) else stringResource(R.string.ui_plan_old, days)
 
 @Composable
 private fun AppsCard(c: AppController, ui: BackupUi) {
@@ -143,27 +175,57 @@ fun BoxScope.BackupFab(c: AppController) = Fab(
 
 private const val PLAN_MINUTES = 180
 
+private val OLDER = listOf(0, 30, 90, 180)
+
 @Composable
 fun PlanSheet(c: AppController, close: () -> Unit) {
-    val start = stringResource(R.string.ui_plan_new)
-    val name = rememberTextFieldState(start)
+    val backUp = stringResource(R.string.ui_plan_new)
+    val cleanUp = stringResource(R.string.ui_plan_clean)
+    var cleanup by remember { mutableStateOf(false) }
+    val start = if (cleanup) cleanUp else backUp
+    val name = rememberTextFieldState(backUp)
+    var parts by remember { mutableStateOf(setOf(PlanPart.Apps)) }
+    var older by remember { mutableIntStateOf(0) }
     var rhythm by remember { mutableStateOf(Timing()) }
     var minutes by remember { mutableIntStateOf(PLAN_MINUTES) }
     BottomSheet(
-        start, close, stringResource(R.string.ui_plan_new_tip),
+        backUp, close, stringResource(if (cleanup) R.string.ui_plan_clean_tip else R.string.ui_plan_new_tip),
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
             Btn(
                 stringResource(R.string.ui_create), GlimGlyphs.add,
-                {
-                    c.addPlan(name.text.toString().trim().ifEmpty { start }, rhythm.copy(minutes = minutes))
-                    leave()
+                if (cleanup || parts.isNotEmpty()) {
+                    {
+                        c.addPlan(name.text.toString().trim().ifEmpty { start }, rhythm.copy(minutes = minutes), if (cleanup) emptySet() else parts, older)
+                        leave()
+                    }
+                } else {
+                    null
                 },
                 main = true,
             )
         },
     ) {
+        val task = stringResource(R.string.ui_plan_task)
+        FormRow(task, wide = true) {
+            Strip(
+                task, listOf(Choice(false, stringResource(R.string.ui_tab_backup), GlimGlyphs.shieldOn), Choice(true, cleanUp, GlimGlyphs.prune)), cleanup,
+                {
+                    cleanup = it
+                    if (name.text.trim() in listOf(backUp, cleanUp)) name.setTextAndPlaceCursorAtEnd(if (it) cleanUp else backUp)
+                },
+            )
+        }
         Field(stringResource(R.string.ui_plan_name), name)
+        if (cleanup) {
+            val which = stringResource(R.string.ui_plan_which)
+            FormRow(which, stringResource(R.string.ui_plan_which_tip)) { Dropdown(which, OLDER.map { Choice(it, olderText(it)) }, older, { older = it }) }
+        } else {
+            GroupHead(stringResource(R.string.ui_plan_parts))
+            PlanPart.entries.forEach { part ->
+                TipRow(partName(part), null, partGlyph(part), picked = part in parts, onClick = { parts = if (part in parts) parts - part else parts + part })
+            }
+        }
         val repeat = stringResource(R.string.ui_repeat)
         FormRow(repeat) {
             Dropdown(

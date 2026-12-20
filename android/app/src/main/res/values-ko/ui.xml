@@ -296,7 +296,7 @@
     <string name="ui_card_folders">폴더</string>
     <string name="ui_plan_main">기본 플랜</string>
     <string name="ui_plan_new">새 플랜</string>
-    <string name="ui_plan_new_tip">플랜마다 따로 정한 일정에 맞춰 앱을 백업해요.</string>
+    <string name="ui_plan_new_tip">플랜마다 따로 정한 일정에 맞춰 고른 것을 백업해요.</string>
     <string name="ui_plan_name">이름</string>
     <string name="ui_plan_at">시각</string>
     <string name="ui_create">만들기</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">이 저장 위치에서는 아무것도 지울 수 없어요.</string>
     <string name="ui_busy">다른 작업이 아직 실행 중이에요. 잠시 후 다시 시도해 주세요.</string>
     <string name="ui_quick_gone">제거된 앱의 백업 삭제</string>
-    <string name="ui_quick_gone_tip">이 앱들은 이제 휴대폰에 없어요. 오래된 백업은 지워지고 가장 최신 백업은 남아요.</string>
+    <string name="ui_quick_gone_tip">이 앱들은 이제 휴대폰에 없어요. 백업은 지워지고 보호된 것만 남아요.</string>
     <string name="ui_tile">‘지금 백업’ 타일</string>
     <string name="ui_tile_tip">휴대폰 위쪽에서 아래로 쓸어내려 타일을 누르세요. 앱을 열지 않아도 BombVault가 바로 백업해요. 여기에서 써 볼 수 있어요.</string>
     <string name="ui_tile_hand">빠른 설정을 열고 연필을 누른 다음 타일을 위로 끌어다 놓으세요.</string>
@@ -586,6 +586,21 @@
     <string name="ui_quick_back">없는 앱 복원</string>
     <string name="ui_quick_newer">더 새로운 버전 복원</string>
     <string name="ui_pair_waiting">이 휴대폰은 승인을 기다리고 있습니다. BombVault 서버 중 하나에서 설정 &gt; 페어링을 열고 거기서 승인하세요.</string>
+    <string name="ui_plan_task">작업</string>
+    <string name="ui_plan_clean">정리</string>
+    <string name="ui_plan_parts">무엇을 넣을까요?</string>
+    <string name="ui_plan_which">어떤 백업</string>
+    <string name="ui_plan_all">제거된 모든 앱</string>
+    <string name="ui_plan_old">%1$d일보다 오래된 백업</string>
+    <string name="ui_plan_clean_tip">플랜마다 따로 정한 일정에 맞춰 정리해요.</string>
+    <string name="ui_plan_which_tip">휴대폰에 더 이상 없는 앱의 백업을 삭제해요.</string>
+    <string name="ui_file_holds">이 파일의 내용</string>
+    <string name="ui_file_exported">내보낸 시간</string>
+    <string name="ui_file_version">BombVault 버전</string>
+    <string name="ui_file_logins">자격 증명</string>
+    <string name="ui_file_areas">설정 영역</string>
+    <string name="ui_file_replaces">현재 BombVault 설정을 대체합니다. 백업 데이터와 기록에는 영향을 주지 않습니다.</string>
+    <string name="ui_file_replace">대체</string>
     <plurals name="ui_apps">
         <item quantity="other">앱 %d개</item>
     </plurals>

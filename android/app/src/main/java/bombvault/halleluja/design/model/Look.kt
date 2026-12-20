@@ -43,7 +43,7 @@ data class Look(
     }
 
     companion object {
-        val ACCENTS = listOf("#FCC419", "#1D99F3", "#6FDC8C", "#FF8389", "#BE95FF", "#FF832B", "#FF7EB6")
+        val ACCENTS = listOf("#FCC419", "#1D99F3", "#6FDC8C", "#FF8389", "#BE95FF", "#FF832B", "#3DDBD9", "#FF7EB6")
         val PALETTE = listOf("#FF8389", "#FF832B", "#FCC419", "#6FDC8C", "#3DDBD9", "#1D99F3", "#BE95FF", "#FF7EB6")
     }
 }

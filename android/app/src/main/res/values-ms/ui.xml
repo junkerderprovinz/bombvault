@@ -296,7 +296,7 @@
     <string name="ui_card_folders">Folder</string>
     <string name="ui_plan_main">Pelan utama</string>
     <string name="ui_plan_new">Pelan baharu</string>
-    <string name="ui_plan_new_tip">Setiap pelan menyandarkan apl anda mengikut jadualnya sendiri.</string>
+    <string name="ui_plan_new_tip">Setiap pelan menyandarkan pilihan anda mengikut jadualnya sendiri.</string>
     <string name="ui_plan_name">Nama</string>
     <string name="ui_plan_at">Masa</string>
     <string name="ui_create">Cipta</string>
@@ -516,7 +516,7 @@
     <string name="ui_clean_locked">Tiada apa boleh dipadam di tempat simpanan ini.</string>
     <string name="ui_busy">Sesuatu yang lain masih berjalan. Cuba lagi sebentar nanti.</string>
     <string name="ui_quick_gone">Padam sandaran apl yang dialih keluar</string>
-    <string name="ui_quick_gone_tip">Apl ini tiada lagi pada telefon. Sandaran lamanya dipadam dan yang terbaharu kekal.</string>
+    <string name="ui_quick_gone_tip">Apl ini tiada lagi pada telefon. Sandarannya dipadam dan hanya yang dilindungi kekal.</string>
     <string name="ui_tile">Jubin “Sandar sekarang”</string>
     <string name="ui_tile_tip">Leret ke bawah dari bahagian atas telefon dan ketik jubin itu. BombVault terus menyandar tanpa anda membuka apl. Anda boleh mencubanya di sini.</string>
     <string name="ui_tile_hand">Buka tetapan pantas, ketik pensel dan seret jubin ke atas.</string>
@@ -586,6 +586,21 @@
     <string name="ui_quick_back">Pulihkan apl yang belum ada</string>
     <string name="ui_quick_newer">Pulihkan versi yang lebih baharu</string>
     <string name="ui_pair_waiting">Telefon ini menunggu kelulusan. Pada salah satu pelayan BombVault anda, buka Tetapan &gt; Gandingan dan luluskannya di sana.</string>
+    <string name="ui_plan_task">Tugas</string>
+    <string name="ui_plan_clean">Bersihkan</string>
+    <string name="ui_plan_parts">Apa yang dimasukkan?</string>
+    <string name="ui_plan_which">Sandaran yang mana</string>
+    <string name="ui_plan_all">Semua apl yang dialih keluar</string>
+    <string name="ui_plan_old">Lebih lama daripada %1$d hari</string>
+    <string name="ui_plan_clean_tip">Setiap pelan membersihkan mengikut jadualnya sendiri.</string>
+    <string name="ui_plan_which_tip">Ini memadam sandaran apl yang tiada lagi pada telefon.</string>
+    <string name="ui_file_holds">Fail ini mengandungi</string>
+    <string name="ui_file_exported">Dieksport</string>
+    <string name="ui_file_version">Daripada versi BombVault</string>
+    <string name="ui_file_logins">Kelayakan</string>
+    <string name="ui_file_areas">Kawasan tetapan</string>
+    <string name="ui_file_replaces">Ini akan menggantikan tetapan BombVault semasa anda. Data sandaran dan sejarah anda tidak terjejas.</string>
+    <string name="ui_file_replace">Gantikan</string>
     <plurals name="ui_apps">
         <item quantity="other">%d apl</item>
     </plurals>

@@ -32,6 +32,7 @@ import bombvault.halleluja.design.model.NoteBlock
 import bombvault.halleluja.design.model.OpenPointsModel
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.Plan
+import bombvault.halleluja.design.model.PlanPart
 import bombvault.halleluja.design.model.RestoreModel
 import bombvault.halleluja.design.model.RootStep
 import bombvault.halleluja.design.model.ScheduleModel
@@ -495,6 +496,7 @@ class AppController(
         rev++
         attempt(R.string.ui_sched_fail) {
             schedule.save()
+            loadPlans()
             // A planned backup starts in the engine, which hands these on to a later phone.
             api.keepChoices(device, store.snapshot())
         }
@@ -524,16 +526,22 @@ class AppController(
     var plans by mutableStateOf<List<Plan>>(emptyList())
         private set
 
+    /** When the main plan runs next in Unix seconds, or null while it is off or the engine has not said. */
+    var nextRun by mutableStateOf<Long?>(null)
+        private set
+
     suspend fun loadPlans() {
         try {
             plans = schedule.plans()
+            nextRun = schedule.nextRun()
         } catch (_: EngineRefused) {
             // The plans on screen stay until the engine answers again.
         }
     }
 
-    fun addPlan(name: String, timing: Timing) = attempt(R.string.ui_sched_fail) {
-        schedule.add(name, timing)
+    /** Adds a plan that backs up [parts], or a clean-up that spares backups younger than [olderThanDays] when there are none. */
+    fun addPlan(name: String, timing: Timing, parts: Set<PlanPart>, olderThanDays: Int) = attempt(R.string.ui_sched_fail) {
+        if (parts.isEmpty()) schedule.addCleanup(name, timing, olderThanDays) else schedule.add(name, timing, parts)
         loadPlans()
         say(R.string.ui_plan_added)
     }
@@ -657,10 +665,14 @@ class AppController(
         }
     }
 
+    fun unlockSettings(password: String) {
+        scope.launch { host.importing.unlock(password) }
+    }
+
     /** Picks the settings back up once a file has been put in, and lets go of the step. */
     fun settingsRestored() {
         changed()
-        host.restoreCancel()
+        host.importing.cancel()
         say(R.string.ui_file_loaded)
     }
 

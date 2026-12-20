@@ -4,11 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.DayOfWeek
-import java.time.LocalDateTime
 
 class TimingTest {
-    private val sunday = LocalDateTime.of(2026, 12, 20, 14, 0)
-
     @Test
     fun eachRhythmIsWrittenInTheEnginesWords() {
         assertEquals("daily 02:30", Timing(minutes = 150).cadence)
@@ -35,23 +32,6 @@ class TimingTest {
         ).forEach { assertEquals(it.cadence, Timing.of(it.cadence)?.cadence) }
         assertNull(Timing.of("off"))
         assertNull(Timing.of("0 2 1 * *"))
-    }
-
-    @Test
-    fun aDailyPlanRunsNextTodayOrTomorrow() {
-        assertEquals(LocalDateTime.of(2026, 12, 20, 22, 0), Timing(minutes = 22 * 60).next(sunday))
-        assertEquals(LocalDateTime.of(2026, 12, 21, 2, 0), Timing().next(sunday))
-    }
-
-    @Test
-    fun aPlanForDaysWaitsForTheNextOfThem() {
-        assertEquals(LocalDateTime.of(2026, 12, 23, 2, 0), Timing(Rhythm.Weekdays, days = setOf(DayOfWeek.WEDNESDAY)).next(sunday))
-        assertEquals(LocalDateTime.of(2026, 12, 27, 2, 0), Timing(Rhythm.Weekdays, days = setOf(DayOfWeek.SUNDAY)).next(sunday))
-    }
-
-    @Test
-    fun aPlanThatCountsFromItsLastRunNamesNoTime() {
-        assertNull(Timing(Rhythm.Every, 2, Span.Days).next(sunday))
     }
 
     @Test

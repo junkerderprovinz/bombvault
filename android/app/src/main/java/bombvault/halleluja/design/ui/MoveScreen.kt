@@ -145,7 +145,7 @@ private fun RunningCard(ui: MoveUi) {
 @Composable
 private fun DoneCard(c: AppController, ui: MoveUi) {
     if (ui.job.errors.isNotEmpty()) GlimNotice(stringResource(R.string.ui_move_left, ui.job.errors.joinToString("\n")), tone = GlimNoticeTone.Warn)
-    val next = if (c.scheduleOn) stringResource(R.string.ui_move_next, nextText(c.timing)) else stringResource(R.string.ui_move_no_plan)
+    val next = if (c.scheduleOn) stringResource(R.string.ui_move_next, nextRunText(c)) else stringResource(R.string.ui_move_no_plan)
     GlimEmptyState(stringResource(R.string.ui_move_done), art = GlimPictures.statusOk, hint = next) {
         Btn(stringResource(R.string.ui_move_home), GlimGlyphs.dashboard, c::moveDone, Modifier.fillMaxWidth(), main = true, key = true)
     }

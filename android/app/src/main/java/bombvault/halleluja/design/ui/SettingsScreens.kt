@@ -60,7 +60,7 @@ fun SettingsPage(c: AppController, host: HostState, route: String, tour: GlimTou
         "server/koppeln" -> PairPage(c)
         "aussehen" -> LookPage(c, host)
         "sperre" -> LockPage(c, host)
-        "sicherung" -> SettingsFilePage(c, host.restore)
+        "sicherung" -> SettingsFilePage(c)
         "info" -> InfoPage(c, host)
         else -> StoragePage(c, host, page.split('/').drop(1))
     }

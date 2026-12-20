@@ -64,8 +64,8 @@ fun OverviewScreen(c: AppController, host: HostState) = TabPage(c, stringResourc
     NeedsCard(c, host.servers)
     if (c.phoneMode) {
         Card(stringResource(R.string.ui_card_next)) {
-            GlimFieldRow(stringResource(R.string.ui_plan_main), if (c.scheduleOn) nextText(c.timing) else stringResource(R.string.ui_off))
-            c.plans.forEach { p -> GlimFieldRow(p.name, p.timing?.let { nextText(it) }.orEmpty()) }
+            GlimFieldRow(stringResource(R.string.ui_plan_main), if (c.scheduleOn) nextRunText(c) else stringResource(R.string.ui_off))
+            c.plans.forEach { p -> GlimFieldRow(p.name, if (p.nextRun > 0) nextText(p.nextRun) else p.timing?.let { timingText(it) }.orEmpty()) }
         }
         LastCard(c)
         StorageCard(c)
@@ -113,11 +113,15 @@ fun StatusCard(tone: GlimRowTone, title: String, sub: String, more: (@Composable
     }
 }
 
+/** When the main plan runs next, or how often until the engine says when. */
+@Composable
+fun nextRunText(c: AppController): String = c.nextRun?.let { nextText(it) } ?: timingText(c.timing)
+
 @Composable
 private fun NextLine(c: AppController) = Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
     val quiet = GlimTheme.colors.stoneTextSub
     GlimGlyph(GlimGlyphs.clock, size = 16.dp, color = quiet)
-    val text = if (c.scheduleOn) stringResource(R.string.ui_next_line, nextText(c.timing), conditionsText(c.onlyWifi, c.onlyCharging)) else stringResource(R.string.ui_sched_off)
+    val text = if (c.scheduleOn) stringResource(R.string.ui_next_line, nextRunText(c), conditionsText(c.onlyWifi, c.onlyCharging)) else stringResource(R.string.ui_sched_off)
     GlimText(text, step = GlimTextStep.Subline, color = quiet)
 }
 

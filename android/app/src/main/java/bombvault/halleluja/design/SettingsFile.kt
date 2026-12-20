@@ -171,6 +171,9 @@ object SettingsFile {
             throw WrongPassword(e)
         } catch (_: Exception) {
             throw Refused(Why.Broken)
+        // The file says how much memory opening it takes, which can be more than the phone gives.
+        } catch (_: OutOfMemoryError) {
+            throw Refused(Why.Broken)
         } finally {
             bytes.fill(0)
             password.fill('\u0000')
