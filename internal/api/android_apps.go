@@ -33,6 +33,8 @@ type androidHost struct {
 	exists func(string) bool
 	open   func(ctx context.Context, repoID string) (androidapps.Repo, error)
 	job    androidJob
+	// cleanup is the clean-up that deletes chosen backups.
+	cleanup androidCleanup
 	// cancel ends the run that goes now after the app it is on.
 	cancel context.CancelFunc
 	// wifiStores replaces where the saved Wi-Fi networks are read from.
@@ -268,7 +270,7 @@ func (s *Service) openAndroidRepo(ctx context.Context, repoID string) (androidap
 	if err != nil {
 		return nil, err
 	}
-	repo, err := s.itemRepoPath(repoID, func() (string, error) { return s.repoFor(settings, "files", "local") })
+	repo, err := s.androidRepoPlace(settings, repoID)
 	if err != nil {
 		return nil, err
 	}
@@ -915,13 +917,16 @@ func (s *Service) saveAndroidTemplate(t androidapps.Template) error {
 	return err
 }
 
-// runningJobs counts the backups, restores and app runs going now, which the
+// runningJobs counts the backups, restores, app runs and clean-ups going now, which the
 // phone's app reads to hold a wake lock.
 func (s *Service) runningJobs() int {
 	s.cancelMu.Lock()
 	n := len(s.backupCancels) + len(s.runCancels)
 	s.cancelMu.Unlock()
 	if s.androidJobNow().Running {
+		n++
+	}
+	if s.androidCleanupNow().Running {
 		n++
 	}
 	return n
