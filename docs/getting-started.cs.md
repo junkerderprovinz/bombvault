@@ -12,7 +12,7 @@ Tato stránka tě provede od čerstvého stroje s Unraidem až k tvé první zá
 | **Unraid flash** (`/boot`) | Připojen celý šablonou automaticky (`/boot` na `/host/boot`). Pohání zálohu flashe a umožňuje obnovenému kontejneru znovu se objevit jako běžná, editovatelná aplikace Unraidu. |
 | **KVM VM** (volitelné) | Záloha VM komunikuje s libvirt přes SSH, bez připojení libvirt. Nastav ji v **Nastavení, Integrace, SSH k hostiteli** (viz [Konfigurace](configuration.md)). |
 | **Datové sady ZFS** (volitelné) | Stejné spojení SSH jako u záloh VM, `zfs` na hostiteli a Host Data připojené jako `/mnt` s režimem přístupu Read/Write - Slave, což je výchozí nastavení šablony. Viz [Datové sady ZFS](zfs-datasets.md). |
-| **Aplikace pro Android** (nepovinné) | Android 10 nebo novější, spárovaná se servery ve verzi 9.7.0 nebo novější. Viz [Aplikace pro Android](android.md). |
+| **Aplikace pro Android** (nepovinné) | Android 10 nebo novější. K zálohování telefonu je potřeba 64bitový procesor ARM, ke spárování servery ve verzi 9.7.0 nebo novější. Viz [Aplikace pro Android](android.md). |
 
 ## Instalace na Unraid {#install-on-unraid}
 
@@ -229,7 +229,7 @@ Sestavení rozhraní je potřeba i pro `go run`. Repozitář obsahuje pod `web/d
 - Přidej jeden nebo více cílů mimo lokalitu (každá sekce může kopírovat do několika najednou) a ulož si sadu pro obnovu, jak je popsáno v **[Mimo lokalitu a obnova](offsite-recovery.md)**. [Příklad se S3](offsite-recovery.md#example-s3) jím provede.
 - Postarej se, aby se k tobě selhání dostalo, pomocí **[Oznámení](notifications.md)**.
 - Zkontroluj, kdy co běží, v **[Plánech](schedules.md)**.
-- Dej si všechny servery své skupiny do telefonu s **[aplikací pro Android](android.md)**.
+- Zálohuj telefon a starej se z něj o servery své skupiny pomocí **[aplikace pro Android](android.md)**.
 - Zálohuj odsud VPS pomocí **[uzlu](nodes.md)**.
 - **[Praktické příklady](guides.md)** provedou běžnými úkoly a **[Funkce](features.md)** vypisují všechno, co BombVault umí.
 - Klonuješ sestavu nebo přecházíš na nový stroj? Přenes celou svou konfiguraci pomocí karty **Export / import nastavení**. Viz [Konfigurace](configuration.md#portable-settings-export-and-import).

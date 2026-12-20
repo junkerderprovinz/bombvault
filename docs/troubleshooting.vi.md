@@ -24,7 +24,7 @@ Máy chủ này đã tiếp nhận khóa sao lưu của một máy chủ khác t
 
 ## Điện thoại bị đưa tới trang đăng nhập {#a-phone-lands-on-the-login-page}
 
-Một điện thoại đã ghép nối nhận phiên qua nhóm miễn là thẻ của nó trên trang Phiên bản vẫn còn và đang bật. Một ứng dụng cũ hơn máy chủ cũng không nhận được phiên cho đến khi được cập nhật. Máy chủ được thêm bằng địa chỉ luôn hỏi mật khẩu. Một điện thoại đã bị xóa khỏi trang Phiên bản sẽ quay lại ở trạng thái tắt khi ứng dụng của nó mở lại. Để cho nó vào, hãy bật **Truy vấn phiên bản này** trong **Giám sát** ở phần chi tiết của nó.
+Một điện thoại đã ghép nối nhận phiên qua nhóm miễn là thẻ của nó trên trang Phiên bản vẫn còn và đang bật. Một ứng dụng cũ hơn máy chủ cũng không nhận được phiên cho đến khi được cập nhật. Một điện thoại đã bị xóa khỏi trang Phiên bản sẽ quay lại ở trạng thái tắt khi ứng dụng của nó mở lại. Để cho nó vào, hãy bật **Truy vấn phiên bản này** trong **Giám sát** ở phần chi tiết của nó.
 
 ## Sao lưu VM không kết nối được {#vm-backup-will-not-connect}
 
@@ -203,12 +203,11 @@ Các ping Healthchecks không phụ thuộc vào **Thông báo**, xem [Healthche
 
 ## Ứng dụng Android không mở được một máy chủ {#android-cannot-open}
 
-Màn hình bắt đầu cho biết lý do trên thẻ của máy chủ:
+Ứng dụng cho bạn biết lý do trong thẻ **Máy chủ** hoặc khi bạn mở giao diện đầy đủ:
 
-- **Chưa kết nối:** cả địa chỉ của máy chủ lẫn relay đều không trả lời. Với **Không dùng relay**, ứng dụng chỉ tới được máy chủ ở địa chỉ riêng của nó.
-- **Kiểm tra chứng chỉ:** máy chủ trình ra một chứng chỉ khác với cái bạn đã tin cậy. Ứng dụng chỉ mở nó sau khi bạn tin cậy chứng chỉ mới, nên hãy chắc rằng thay đổi đó là của bạn.
-- **Cần đăng nhập:** một máy chủ được thêm bằng địa chỉ sẽ hỏi mật khẩu. Xem thêm [Điện thoại bị đưa tới trang đăng nhập](#a-phone-lands-on-the-login-page).
-- **Khóa của máy chủ đã thay đổi:** màn hình bắt đầu hiện dấu vân tay của khóa mới, và trang chỉ mở sau khi bạn tin cậy nó. Xem [Khi ở xa nhà](android.md#away).
+- **Không thể truy cập:** cả địa chỉ của máy chủ lẫn relay đều không trả lời. Với **Không dùng relay**, ứng dụng chỉ tới được máy chủ ở địa chỉ riêng của nó.
+- **Chứng chỉ đã thay đổi:** máy chủ trình ra một chứng chỉ khác với cái bạn đã tin cậy. Ứng dụng chỉ mở nó sau khi bạn tin cậy chứng chỉ mới, nên hãy chắc rằng thay đổi đó là của bạn.
+- **Khóa của máy chủ đã thay đổi:** máy chủ đã trả lời qua relay bằng một khóa khác với khóa mà ứng dụng biết. Ứng dụng hiện dấu vân tay của khóa mới và chỉ mở trang sau khi bạn tin cậy nó. Xem [Khi ở xa nhà](android.md#away).
 
 ## Một node đứng yên ở "Đang chờ node" {#node-waiting}
 

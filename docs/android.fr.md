@@ -34,7 +34,7 @@ BombVault essaie la connexion avant d'enregistrer quoi que ce soit, si bien qu'u
 
 Sous **Sauvegarder**, vous choisissez les applis et les dossiers, et si les réseaux Wi-Fi enregistrés du téléphone sont inclus. Le plan principal sauvegarde tout selon votre horaire, uniquement en Wi-Fi ou uniquement en charge si vous le souhaitez. Vous pouvez ajouter vos propres plans pour des applis, des dossiers ou des réseaux Wi-Fi, et un plan qui supprime les sauvegardes des applis désinstallées depuis longtemps. La tuile **Sauvegarder maintenant** des réglages rapides lance une sauvegarde sans ouvrir l'application.
 
-Avec root, les autorisations de chaque appli sont sauvegardées aussi. Touchez une appli dans la liste pour laisser les siennes de côté.
+Avec root, les autorisations de chaque appli sont sauvegardées aussi. Touchez une appli dans la liste pour laisser les siennes de côté. Les applis fournies avec le téléphone, les SMS, les contacts et le journal d'appels ne sont pas sauvegardés.
 
 ### Accès {#access}
 

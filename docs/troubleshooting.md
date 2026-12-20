@@ -24,7 +24,7 @@ This server took over another server's backup key in the Emergency wizard, and `
 
 ## A phone lands on the login page {#a-phone-lands-on-the-login-page}
 
-A paired phone gets its session over the group as long as its card on the Instances page is there and switched on. An app older than the server also gets no session until it is updated. A server added by its address always asks for the password. A phone removed from the Instances page comes back switched off when its app opens again. Switch on **Poll this instance** under **Monitoring** in its details to let it in.
+A paired phone gets its session over the group as long as its card on the Instances page is there and switched on. An app older than the server also gets no session until it is updated. A phone removed from the Instances page comes back switched off when its app opens again. Switch on **Poll this instance** under **Monitoring** in its details to let it in.
 
 ## VM backup will not connect {#vm-backup-will-not-connect}
 
@@ -203,12 +203,11 @@ Healthchecks pings do not depend on **Notify**, see [Healthchecks](notifications
 
 ## The Android app cannot open a server {#android-cannot-open}
 
-The start screen says why on the server's card:
+The app tells you why on the **Server** tab or when you open the full interface:
 
-- **Not connected:** neither the server's address nor the relay answers. On **No relay**, the app reaches a server only at its own address.
-- **Check certificate:** the server shows another certificate than the one you trusted. The app opens it only after you trust the new one, so make sure the change is yours.
-- **Sign-in needed:** a server added by its address asks for the password. See also [A phone lands on the login page](#a-phone-lands-on-the-login-page).
-- **The key changed:** the start screen shows the new key's fingerprint, and the page opens only after you trust it. See [Away from home](android.md#away).
+- **Unreachable:** neither the server's address nor the relay answers. On **No relay**, the app reaches a server only at its own address.
+- **Certificate changed:** the server shows another certificate than the one you trusted. The app opens it only after you trust the new one, so make sure the change is yours.
+- **Server key changed:** the server answered over the relay with another key than the one the app knows. The app shows the new key's fingerprint and opens the page only after you trust it. See [Away from home](android.md#away).
 
 ## A node stays at "Waiting for the node" {#node-waiting}
 

@@ -34,7 +34,7 @@ Než BombVault něco uloží, vyzkouší připojení, takže špatnou adresu neb
 
 Na kartě **Záloha** vybíráš aplikace a složky a také to, jestli se mají zálohovat uložené sítě Wi-Fi. Hlavní plán zálohuje všechno podle tvého rozvrhu, když chceš, jen přes Wi-Fi nebo jen při nabíjení. Můžeš si přidat vlastní plány pro aplikace, složky nebo sítě Wi-Fi a taky plán, který maže zálohy dávno odinstalovaných aplikací. Dlaždice **Zálohovat teď** v rychlém nastavení spustí zálohu, aniž bys aplikaci otevřel.
 
-S rootem se zálohují i oprávnění každé aplikace. Když je u některé vynechat chceš, klepni na ni v seznamu.
+S rootem se zálohují i oprávnění každé aplikace. Když je u některé vynechat chceš, klepni na ni v seznamu. Aplikace, které v telefonu byly už od začátku, SMS, kontakty a seznam hovorů se nezálohují.
 
 ### Přístup {#access}
 

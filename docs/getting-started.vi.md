@@ -12,7 +12,7 @@ Trang này dẫn bạn đi từ một máy Unraid mới tinh đến bản sao l�
 | **Unraid flash** (`/boot`) | Được template gắn kết toàn bộ tự động (`/boot` tới `/host/boot`). Nó cấp năng lượng cho việc sao lưu flash và cho phép một container đã khôi phục xuất hiện lại như một ứng dụng Unraid bình thường, có thể chỉnh sửa. |
 | **KVM VM** (tùy chọn tham gia) | Sao lưu VM kết nối libvirt qua SSH, không gắn kết libvirt. Hãy thiết lập tại **Cài đặt, Tích hợp, SSH máy chủ** (xem [Cấu hình](configuration.md)). |
 | **Tập dữ liệu ZFS** (tùy chọn tham gia) | Cùng liên kết SSH như sao lưu VM, `zfs` trên máy chủ, và Host Data được ánh xạ thành `/mnt` với chế độ truy cập Read/Write - Slave, là mặc định của template. Xem [Tập dữ liệu ZFS](zfs-datasets.md). |
-| **Ứng dụng Android** (không bắt buộc) | Android 10 trở lên, ghép nối với các máy chủ phiên bản 9.7.0 trở lên. Xem [Ứng dụng Android](android.md). |
+| **Ứng dụng Android** (không bắt buộc) | Android 10 trở lên. Sao lưu điện thoại cần bộ xử lý ARM 64 bit, còn ghép nối cần các máy chủ phiên bản 9.7.0 trở lên. Xem [Ứng dụng Android](android.md). |
 
 ## Cài đặt trên Unraid {#install-on-unraid}
 
@@ -231,7 +231,7 @@ go run ./cmd/bombvault         # phục vụ https://localhost:3443 với chứn
 - Thêm một hoặc nhiều đích sao lưu ngoài cơ sở (mỗi phần có thể sao chép tới nhiều đích cùng lúc) và lưu bộ khôi phục của bạn, như mô tả trong **[Off-site & khôi phục](offsite-recovery.md)**. [Ví dụ S3](offsite-recovery.md#example-s3) đi qua một trường hợp.
 - Hãy chắc chắn lỗi đến được với bạn bằng **[Thông báo](notifications.md)**.
 - Xem khi nào mọi thứ chạy trong **[Lịch trình](schedules.md)**.
-- Đưa mọi máy chủ trong nhóm của bạn lên điện thoại với **[Ứng dụng Android](android.md)**.
+- Sao lưu điện thoại và chăm sóc các máy chủ trong nhóm của bạn ngay từ đó với **[Ứng dụng Android](android.md)**.
 - Sao lưu một VPS từ đây bằng một **[node](nodes.md)**.
 - Các **[ví dụ thực hành](guides.md)** đi qua những việc thường gặp, và **[Tính năng](features.md)** liệt kê mọi thứ BombVault làm.
 - Nhân bản một thiết lập hay chuyển sang một máy mới? Mang toàn bộ cấu hình của bạn theo với thẻ **Xuất / nhập cài đặt**. Xem [Cấu hình](configuration.md#portable-settings-export-and-import).

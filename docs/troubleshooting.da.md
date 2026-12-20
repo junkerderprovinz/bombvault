@@ -24,7 +24,7 @@ Denne server overtog en anden servers sikkerhedskopinøgle i Nødguiden, og `APP
 
 ## En telefon havner på loginsiden {#a-phone-lands-on-the-login-page}
 
-En parret telefon får sin session via gruppen, så længe dens kort på Instanser-siden er der og slået til. En app, der er ældre end serveren, får heller ingen session, før den er opdateret. En server, der er tilføjet med sin adresse, beder altid om adgangskoden. En telefon, der er fjernet fra siden Instanser, kommer tilbage slået fra, når dens app åbner igen. Slå **Forespørg denne instans** til under **Overvågning** i dens detaljer for at lukke den ind.
+En parret telefon får sin session via gruppen, så længe dens kort på Instanser-siden er der og slået til. En app, der er ældre end serveren, får heller ingen session, før den er opdateret. En telefon, der er fjernet fra siden Instanser, kommer tilbage slået fra, når dens app åbner igen. Slå **Forespørg denne instans** til under **Overvågning** i dens detaljer for at lukke den ind.
 
 ## VM-sikkerhedskopiering vil ikke oprette forbindelse {#vm-backup-will-not-connect}
 
@@ -203,12 +203,11 @@ Healthchecks-ping afhænger ikke af **Underret**, se [Healthchecks](notification
 
 ## Android-appen kan ikke åbne en server {#android-cannot-open}
 
-Startskærmen siger hvorfor på serverens kort:
+Appen fortæller dig hvorfor på fanen **Server**, eller når du åbner hele brugerfladen:
 
-- **Ikke forbundet:** Hverken serverens adresse eller relayet svarer. Ved **Ingen videresender** når appen kun en server på dens egen adresse.
-- **Tjek certifikat:** Serveren viser et andet certifikat end det, du stolede på. Appen åbner den først, når du stoler på det nye, så sørg for, at ændringen er din.
-- **Login påkrævet:** En server tilføjet med sin adresse beder om adgangskoden. Se også [En telefon havner på loginsiden](#a-phone-lands-on-the-login-page).
-- **Nøglen er ændret:** Startskærmen viser den nye nøgles fingeraftryk, og siden åbner først, når du stoler på den. Se [Væk hjemmefra](android.md#away).
+- **Utilgængelig:** Hverken serverens adresse eller relayet svarer. Ved **Ingen videresender** når appen kun en server på dens egen adresse.
+- **Certifikat ændret:** Serveren viser et andet certifikat end det, du stolede på. Appen åbner den først, når du stoler på det nye, så sørg for, at ændringen er din.
+- **Serverens nøgle er ændret:** Serveren svarede via relayet med en anden nøgle end den, appen kender. Appen viser den nye nøgles fingeraftryk og åbner først siden, når du stoler på den. Se [Væk hjemmefra](android.md#away).
 
 ## En node bliver ved med at vise "Venter på noden" {#node-waiting}
 

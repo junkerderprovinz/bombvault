@@ -24,7 +24,7 @@ Questo server ha adottato la chiave dei backup di un altro server nella Procedur
 
 ## Un telefono finisce nella pagina di accesso {#a-phone-lands-on-the-login-page}
 
-Un telefono associato riceve la sessione tramite il gruppo finché la sua scheda nella pagina Istanze c'è ed è attiva. Anche un'app più vecchia del server non riceve una sessione finché non viene aggiornata. Un server aggiunto con il suo indirizzo chiede sempre la password. Un telefono rimosso dalla pagina Istanze torna disattivato quando la sua app si riapre. Attiva **Interroga questa istanza** sotto **Monitoraggio** nei suoi dettagli per farlo entrare.
+Un telefono associato riceve la sessione tramite il gruppo finché la sua scheda nella pagina Istanze c'è ed è attiva. Anche un'app più vecchia del server non riceve una sessione finché non viene aggiornata. Un telefono rimosso dalla pagina Istanze torna disattivato quando la sua app si riapre. Attiva **Interroga questa istanza** sotto **Monitoraggio** nei suoi dettagli per farlo entrare.
 
 ## Il backup delle VM non si connette {#vm-backup-will-not-connect}
 
@@ -203,12 +203,11 @@ I ping di Healthchecks non dipendono da **Notifica**, vedi [Healthchecks](notifi
 
 ## L'app Android non riesce ad aprire un server {#android-cannot-open}
 
-La schermata iniziale dice il perché sulla scheda del server:
+L'app ti dice il perché nella scheda **Server** o quando apri l'interfaccia completa:
 
-- **Non collegato:** né l'indirizzo del server né il relay rispondono. Con **Nessun relay**, l'app raggiunge un server solo al suo indirizzo.
-- **Verifica certificato:** il server mostra un certificato diverso da quello di cui ti sei fidato. L'app lo apre solo dopo che ti fidi del nuovo, quindi assicurati che il cambio sia tuo.
-- **Accesso necessario:** un server aggiunto con il suo indirizzo chiede la password. Vedi anche [Un telefono finisce nella pagina di accesso](#a-phone-lands-on-the-login-page).
-- **La chiave è cambiata:** la schermata iniziale mostra l'impronta della nuova chiave, e la pagina si apre solo dopo che ti fidi. Vedi [Fuori casa](android.md#away).
+- **Non raggiungibile:** né l'indirizzo del server né il relay rispondono. Con **Nessun relay**, l'app raggiunge un server solo al suo indirizzo.
+- **Certificato cambiato:** il server mostra un certificato diverso da quello di cui ti sei fidato. L'app lo apre solo dopo che ti fidi del nuovo, quindi assicurati che il cambio sia tuo.
+- **Chiave del server cambiata:** il server ha risposto tramite il relay con una chiave diversa da quella che l'app conosce. L'app mostra l'impronta della nuova chiave e apre la pagina solo dopo che ti fidi. Vedi [Fuori casa](android.md#away).
 
 ## Un nodo resta su "In attesa del nodo" {#node-waiting}
 

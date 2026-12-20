@@ -34,7 +34,7 @@ BombVault prueba la conexión antes de guardar nada, así que una dirección o u
 
 En **Copia** eliges las apps y las carpetas, y si también se copian las redes wifi guardadas del teléfono. El plan principal lo copia todo según tu horario y, si quieres, solo con wifi o solo mientras se carga. Puedes añadir planes propios para apps, carpetas o redes wifi, y uno que borra las copias de las apps que quitaste hace tiempo. El mosaico **Copiar ahora** de los ajustes rápidos inicia una copia sin abrir la app.
 
-Con root también se copian los permisos de cada app. Toca una app de la lista si quieres dejar fuera los suyos.
+Con root también se copian los permisos de cada app. Toca una app de la lista si quieres dejar fuera los suyos. Las apps que venían con el teléfono, los SMS, los contactos y el registro de llamadas no se copian.
 
 ### Acceso {#access}
 

@@ -34,7 +34,7 @@ BombVault sprawdza połączenie, zanim cokolwiek zapisze, więc zły adres albo 
 
 W karcie **Kopia** wybierasz aplikacje i foldery oraz to, czy dołączyć zapisane sieci Wi-Fi telefonu. Główny plan kopiuje wszystko według twojego harmonogramu, a jeśli chcesz, tylko przez Wi-Fi albo tylko podczas ładowania. Możesz dodać własne plany dla aplikacji, folderów lub sieci Wi-Fi oraz plan, który usuwa kopie aplikacji dawno odinstalowanych. Kafelek **Zrób kopię teraz** w szybkich ustawieniach uruchamia kopię bez otwierania aplikacji.
 
-Z rootem kopiowane są też uprawnienia każdej aplikacji. Stuknij aplikację na liście, jeśli jej uprawnienia mają zostać pominięte.
+Z rootem kopiowane są też uprawnienia każdej aplikacji. Stuknij aplikację na liście, jeśli jej uprawnienia mają zostać pominięte. Aplikacje, które były w telefonie od początku, SMS-y, kontakty i rejestr połączeń nie trafiają do kopii.
 
 ### Dostęp {#access}
 

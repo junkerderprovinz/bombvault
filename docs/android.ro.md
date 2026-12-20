@@ -34,7 +34,7 @@ BombVault încearcă conexiunea înainte să salveze ceva, așa că o adresă sa
 
 La **Copie** alegi aplicațiile și dosarele și dacă se copiază și rețelele Wi-Fi salvate ale telefonului. Planul principal copiază totul după programul tău, la cerere doar pe Wi-Fi sau doar la încărcat. Poți adăuga planuri proprii pentru aplicații, dosare sau rețele Wi-Fi și unul care șterge copiile aplicațiilor pe care le-ai scos de mult. Dala **Fă copie acum** din setările rapide pornește o copie fără să deschizi aplicația.
 
-Cu root se copiază și permisiunile fiecărei aplicații. Atinge o aplicație din listă dacă vrei să le lași pe ale ei deoparte.
+Cu root se copiază și permisiunile fiecărei aplicații. Atinge o aplicație din listă dacă vrei să le lași pe ale ei deoparte. Aplicațiile venite odată cu telefonul, SMS-urile, contactele și jurnalul de apeluri nu intră în copie.
 
 ### Acces {#access}
 

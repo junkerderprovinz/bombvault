@@ -12,7 +12,7 @@ Bu sayfa seni sıfırdan bir Unraid makinesinden ilk yedeğine kadar götürür.
 | **Unraid flash** (`/boot`) | Şablon tarafından bütün olarak kendiliğinden bağlanır (`/boot` içinde `/host/boot`). Flash yedeğine güç verir ve geri yüklenen bir konteynerin normal, düzenlenebilir bir Unraid uygulaması olarak yeniden görünmesini sağlar. |
 | **KVM VM'leri** (isteğe bağlı) | VM yedekleme libvirt ile SSH üzerinden konuşur, libvirt bağlaması yoktur. Bunu **Ayarlar, Entegrasyonlar, Ana makine SSH** altında kur (bkz. [Yapılandırma](configuration.md)). |
 | **ZFS veri kümeleri** (isteğe bağlı) | VM yedekleriyle aynı SSH bağlantısı, ana makinede `zfs` ve şablon varsayılanı olan Read/Write - Slave erişim kipiyle `/mnt` olarak eşlenmiş Host Data. Bkz. [ZFS veri kümeleri](zfs-datasets.md). |
-| **Android uygulaması** (isteğe bağlı) | Android 10 ya da üstü, 9.7.0 ve üstü sürümdeki sunucularla eşleştirilmiş. Bkz. [Android uygulaması](android.md). |
+| **Android uygulaması** (isteğe bağlı) | Android 10 ya da üstü. Telefonu yedeklemek için 64 bit ARM, eşleştirmek için 9.7.0 ve üstü sürümdeki sunucular gerekir. Bkz. [Android uygulaması](android.md). |
 
 ## Unraid'e kurulum {#install-on-unraid}
 
@@ -229,7 +229,7 @@ Arayüz derlemesi `go run` için de gerekir. Depo `web/dist` altında yalnızca 
 - Tesis dışında bir ya da daha fazla hedef ekle (her bölüm aynı anda birçoğuna kopyalayabilir) ve kurtarma kitini **[Site dışı ve kurtarma](offsite-recovery.md)** altında anlatıldığı gibi sakla. [S3 örneği](offsite-recovery.md#example-s3) birini adım adım gösterir.
 - Bir hatanın sana ulaştığından **[Bildirimler](notifications.md)** ile emin ol.
 - İşlerin ne zaman çalıştığına **[Zamanlamalar](schedules.md)** altında bak.
-- Grubundaki her sunucuyu **[Android uygulaması](android.md)** ile telefonuna taşı.
+- Telefonunu yedekle ve grubundaki sunuculara oradan göz kulak ol, **[Android uygulaması](android.md)** ile.
 - Bir VPS'i buradan bir **[düğümle](nodes.md)** yedekle.
 - **[Adım adım örnekler](guides.md)** yaygın işleri anlatır, **[Özellikler](features.md)** ise BombVault'un yaptığı her şeyi listeler.
 - Bir kurulumu klonluyor ya da yeni bir makineye mi taşınıyorsun? Tüm yapılandırmanı **Ayarları dışa / içe aktar** kartıyla taşı. Bkz. [Yapılandırma](configuration.md#portable-settings-export-and-import).

@@ -34,7 +34,7 @@ A BombVault kipróbálja a kapcsolatot, mielőtt bármit elmentene, így a hibá
 
 A **Mentés** lapon választod ki az alkalmazásokat és a mappákat, és azt is, hogy a telefon mentett wifi-hálózatai bekerüljenek-e. A fő terv mindent az ütemezésed szerint ment, ha szeretnéd, csak wifin vagy csak töltés közben. Saját terveket is hozzáadhatsz alkalmazásokhoz, mappákhoz vagy wifi-hálózatokhoz, és olyat is, amely törli a rég eltávolított alkalmazások mentéseit. A gyorsbeállításokban lévő **Mentés most** csempe az alkalmazás megnyitása nélkül indít mentést.
 
-Roottal az egyes alkalmazások engedélyei is bekerülnek a mentésbe. Koppints egy alkalmazásra a listában, ha az övéit ki szeretnéd hagyni.
+Roottal az egyes alkalmazások engedélyei is bekerülnek a mentésbe. Koppints egy alkalmazásra a listában, ha az övéit ki szeretnéd hagyni. A telefonnal együtt érkezett alkalmazások, az SMS-ek, a névjegyek és a hívásnapló nem kerülnek a mentésbe.
 
 ### Hozzáférés {#access}
 

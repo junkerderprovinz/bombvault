@@ -12,7 +12,7 @@ Cette page vous mène d'un serveur Unraid tout neuf à votre première sauvegard
 | **Flash Unraid** (`/boot`) | Monté en entier automatiquement par le modèle (`/boot` vers `/host/boot`). Il permet la sauvegarde de la clé flash et fait qu'un conteneur restauré réapparaît comme une application Unraid normale et modifiable. |
 | **VMs KVM** (facultatif) | La sauvegarde de VM parle à libvirt via SSH, sans montage libvirt. Configurez-la sous **Paramètres, Intégrations, SSH de l'hôte** (voir [Configuration](configuration.md)). |
 | **Jeux de données ZFS** (facultatif) | Le même lien SSH que les sauvegardes de VM, `zfs` sur l'hôte, et Host Data associé à `/mnt` avec le mode d'accès Read/Write - Slave, la valeur par défaut du modèle. Voir [Jeux de données ZFS](zfs-datasets.md). |
-| **Application Android** (facultatif) | Android 10 ou ultérieur, appairée avec des serveurs en version 9.7.0 ou ultérieure. Voir [Application Android](android.md). |
+| **Application Android** (facultatif) | Android 10 ou ultérieur. Sauvegarder le téléphone demande un processeur ARM 64 bits, et l'appairage des serveurs en version 9.7.0 ou ultérieure. Voir [Application Android](android.md). |
 
 ## Installer sur Unraid {#install-on-unraid}
 
@@ -229,7 +229,7 @@ La compilation de l'interface est nécessaire aussi pour `go run`. Le dépôt ne
 - Ajoutez une ou plusieurs destinations hors des locaux (chaque section peut copier vers plusieurs à la fois) et sauvegardez votre kit de récupération, comme décrit sous **[Hors site et récupération](offsite-recovery.md)**. L'[exemple S3](offsite-recovery.md#example-s3) en parcourt une.
 - Assurez-vous qu'un échec vous parvienne avec les **[Notifications](notifications.md)**.
 - Vérifiez quand les choses s'exécutent sous **[Plannings](schedules.md)**.
-- Mettez tous les serveurs de votre groupe sur votre téléphone avec l'**[application Android](android.md)**.
+- Sauvegardez votre téléphone et veillez depuis celui-ci sur les serveurs de votre groupe avec l'**[application Android](android.md)**.
 - Sauvegardez un VPS depuis ici avec un **[nœud](nodes.md)**.
 - Les **[exemples pas à pas](guides.md)** parcourent les tâches courantes, et **[Fonctionnalités](features.md)** liste tout ce que fait BombVault.
 - Vous clonez une installation ou vous passez à un nouveau serveur ? Reportez toute votre configuration avec la carte **Exporter / importer les paramètres**. Voir [Configuration](configuration.md#portable-settings-export-and-import).

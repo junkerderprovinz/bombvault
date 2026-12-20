@@ -24,7 +24,7 @@ Dieser Server hat im Notfall-Assistenten den Sicherungsschlüssel eines anderen 
 
 ## Ein Handy landet auf der Login-Seite {#a-phone-lands-on-the-login-page}
 
-Ein gekoppeltes Handy bekommt seine Sitzung über die Gruppe, solange seine Karte auf der Seite Instanzen da und eingeschaltet ist. Eine App, die älter ist als der Server, bekommt ebenfalls keine Sitzung, bis sie aktualisiert ist. Ein über seine Adresse hinzugefügter Server fragt immer nach dem Passwort. Ein Handy, das von der Seite Instanzen entfernt wurde, kommt ausgeschaltet zurück, wenn seine App wieder öffnet. Schalte **Diese Instanz abfragen** unter **Überwachung** in seinen Details ein, um es hereinzulassen.
+Ein gekoppeltes Handy bekommt seine Sitzung über die Gruppe, solange seine Karte auf der Seite Instanzen da und eingeschaltet ist. Eine App, die älter ist als der Server, bekommt ebenfalls keine Sitzung, bis sie aktualisiert ist. Ein Handy, das von der Seite Instanzen entfernt wurde, kommt ausgeschaltet zurück, wenn seine App wieder öffnet. Schalte **Diese Instanz abfragen** unter **Überwachung** in seinen Details ein, um es hereinzulassen.
 
 ## Die VM-Sicherung verbindet sich nicht {#vm-backup-will-not-connect}
 
@@ -203,12 +203,11 @@ Die Healthchecks-Pings hängen nicht von **Benachrichtigen** ab, siehe [Healthch
 
 ## Die Android-App kann einen Server nicht öffnen {#android-cannot-open}
 
-Der Startbildschirm sagt auf der Karte des Servers warum:
+Die App sagt dir warum, im Tab **Server** oder wenn du die ganze Oberfläche öffnest:
 
-- **Nicht verbunden:** Weder die Adresse des Servers noch das Relay antwortet. Bei **Kein Relay** erreicht die App einen Server nur unter seiner eigenen Adresse.
-- **Zertifikat prüfen:** Der Server zeigt ein anderes Zertifikat als das, dem du vertraut hast. Die App öffnet ihn erst, nachdem du dem neuen vertraust, stelle also sicher, dass die Änderung von dir kam.
-- **Anmeldung nötig:** Ein über seine Adresse hinzugefügter Server fragt nach dem Passwort. Siehe auch [Ein Handy landet auf der Login-Seite](#a-phone-lands-on-the-login-page).
-- **Der Schlüssel hat sich geändert:** Der Startbildschirm zeigt den Fingerabdruck des neuen Schlüssels, und die Seite öffnet sich erst, nachdem du ihm vertraust. Siehe [Unterwegs](android.md#away).
+- **Nicht erreichbar:** Weder die Adresse des Servers noch das Relay antwortet. Bei **Kein Relay** erreicht die App einen Server nur unter seiner eigenen Adresse.
+- **Zertifikat geändert:** Der Server zeigt ein anderes Zertifikat als das, dem du vertraut hast. Die App öffnet ihn erst, nachdem du dem neuen vertraust, stelle also sicher, dass die Änderung von dir kam.
+- **Schlüssel des Servers geändert:** Der Server hat über das Relay mit einem anderen Schlüssel geantwortet als dem, den die App kennt. Sie zeigt dir den Fingerabdruck des neuen Schlüssels und öffnet die Seite erst, nachdem du ihm vertraust. Siehe [Unterwegs](android.md#away).
 
 ## Ein Knoten bleibt bei „Wartet auf den Knoten“ {#node-waiting}
 

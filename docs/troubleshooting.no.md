@@ -24,7 +24,7 @@ Denne serveren overtok en annen servers sikkerhetskopinøkkel i nødveiviseren, 
 
 ## En telefon havner på innloggingssiden {#a-phone-lands-on-the-login-page}
 
-En paret telefon får økten sin over gruppen så lenge kortet dens på Instanser-siden er der og slått på. En app som er eldre enn serveren, får heller ingen økt før den er oppdatert. En server som er lagt til med adressen sin, spør alltid etter passordet. En telefon som er fjernet fra siden Instanser, kommer tilbake slått av når appen åpnes igjen. Slå på **Spør ut denne instansen** under **Overvåking** i detaljene for å slippe den inn.
+En paret telefon får økten sin over gruppen så lenge kortet dens på Instanser-siden er der og slått på. En app som er eldre enn serveren, får heller ingen økt før den er oppdatert. En telefon som er fjernet fra siden Instanser, kommer tilbake slått av når appen åpnes igjen. Slå på **Spør ut denne instansen** under **Overvåking** i detaljene for å slippe den inn.
 
 ## VM-sikkerhetskopiering vil ikke koble til {#vm-backup-will-not-connect}
 
@@ -203,12 +203,11 @@ Healthchecks-pingene er uavhengige av **Varsle**, se [Healthchecks](notification
 
 ## Android-appen kan ikke åpne en server {#android-cannot-open}
 
-Startskjermen sier hvorfor på serverens kort:
+Appen sier hvorfor på fanen **Server** eller når du åpner hele grensesnittet:
 
-- **Ikke tilkoblet:** verken serverens adresse eller relayet svarer. Ved **Ingen relay** når appen en server bare på dens egen adresse.
-- **Sjekk sertifikat:** serveren viser et annet sertifikat enn det du stolte på. Appen åpner den først når du stoler på det nye, så pass på at endringen er din.
-- **Innlogging kreves:** en server som er lagt til med adressen sin, spør etter passordet. Se også [En telefon havner på innloggingssiden](#a-phone-lands-on-the-login-page).
-- **Nøkkelen er endret:** startskjermen viser fingeravtrykket til den nye nøkkelen, og siden åpnes først når du stoler på den. Se [Borte fra hjemmet](android.md#away).
+- **Utilgjengelig:** verken serverens adresse eller relayet svarer. Ved **Ingen relay** når appen en server bare på dens egen adresse.
+- **Sertifikat endret:** serveren viser et annet sertifikat enn det du stolte på. Appen åpner den først når du stoler på det nye, så pass på at endringen er din.
+- **Serverens nøkkel er endret:** serveren svarte over relayet med en annen nøkkel enn den appen kjenner. Appen viser fingeravtrykket til den nye nøkkelen og åpner siden først når du stoler på den. Se [Borte fra hjemmet](android.md#away).
 
 ## En node blir stående på «Venter på noden» {#node-waiting}
 

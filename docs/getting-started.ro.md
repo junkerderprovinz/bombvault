@@ -12,7 +12,7 @@ Această pagină te conduce de la o stație Unraid nouă până la primul tău b
 | **Flash Unraid** (`/boot`) | Montat integral de șablon, automat (`/boot` la `/host/boot`). Alimentează backupul flash și permite ca un container restaurat să reapară ca o aplicație Unraid normală, editabilă. |
 | **VM-uri KVM** (opțional) | Backupul VM comunică cu libvirt prin SSH, fără montare libvirt. Configurează-l la **Setări, Integrări, SSH al gazdei** (vezi [Configurare](configuration.md)). |
 | **Seturi de date ZFS** (opțional) | Aceeași legătură SSH ca la backupul VM, `zfs` pe gazdă și Host Data mapat ca `/mnt` cu modul de acces Read/Write - Slave, valoarea implicită a șablonului. Vezi [Seturi de date ZFS](zfs-datasets.md). |
-| **Aplicația Android** (facultativ) | Android 10 sau mai nou, împerecheată cu servere la versiunea 9.7.0 sau mai nouă. Vezi [Aplicația Android](android.md). |
+| **Aplicația Android** (facultativ) | Android 10 sau mai nou. Pentru copia telefonului este nevoie de ARM pe 64 de biți, iar pentru împerechere de servere la versiunea 9.7.0 sau mai nouă. Vezi [Aplicația Android](android.md). |
 
 ## Instalare pe Unraid {#install-on-unraid}
 
@@ -229,7 +229,7 @@ Compilarea interfeței este necesară și pentru `go run`. Depozitul urmărește
 - Adaugă una sau mai multe destinații în afara locuinței (fiecare secțiune poate copia în mai multe simultan) și salvează-ți kitul de recuperare, așa cum este descris la **[Off-site și recuperare](offsite-recovery.md)**. [Exemplul S3](offsite-recovery.md#example-s3) parcurge una.
 - Asigură-te că un eșec ajunge la tine cu **[Notificările](notifications.md)**.
 - Verifică ce rulează când la **[Programări](schedules.md)**.
-- Pune toate serverele grupului tău pe telefon cu **[Aplicația Android](android.md)**.
+- Fă o copie a telefonului și ai grijă de pe el de serverele grupului tău cu **[Aplicația Android](android.md)**.
 - Fă de aici copii pentru un VPS cu un **[nod](nodes.md)**.
 - **[Exemplele lucrate](guides.md)** parcurg sarcinile obișnuite, iar **[Funcționalități](features.md)** enumeră tot ce face BombVault.
 - Clonezi o configurație sau te muți pe o stație nouă? Mută-ți întreaga configurație cu cardul **Exportă / importă setările**. Vezi [Configurare](configuration.md#portable-settings-export-and-import).

@@ -24,7 +24,7 @@ Acest server a preluat cheia de backup a altui server în Asistentul de urgenț�
 
 ## Un telefon ajunge pe pagina de autentificare {#a-phone-lands-on-the-login-page}
 
-Un telefon împerecheat primește sesiunea prin grup cât timp cardul lui de pe pagina Instanțe există și e pornit. O aplicație mai veche decât serverul nu primește nici ea sesiune până se actualizează. Un server adăugat după adresă cere mereu parola. Un telefon eliminat de pe pagina Instanțe revine dezactivat când i se deschide din nou aplicația. Pornește **Interoghează această instanță** la **Monitorizare** în detaliile lui ca să-l lași să intre.
+Un telefon împerecheat primește sesiunea prin grup cât timp cardul lui de pe pagina Instanțe există și e pornit. O aplicație mai veche decât serverul nu primește nici ea sesiune până se actualizează. Un telefon eliminat de pe pagina Instanțe revine dezactivat când i se deschide din nou aplicația. Pornește **Interoghează această instanță** la **Monitorizare** în detaliile lui ca să-l lași să intre.
 
 ## Backupul VM nu se conectează {#vm-backup-will-not-connect}
 
@@ -203,12 +203,11 @@ Pingurile Healthchecks nu depind de **Notifică**, vezi [Healthchecks](notificat
 
 ## Aplicația Android nu poate deschide un server {#android-cannot-open}
 
-Ecranul de start spune de ce, pe cardul serverului:
+Aplicația îți spune de ce în fila **Server** sau când deschizi interfața completă:
 
-- **Neconectat:** nici adresa serverului, nici relay-ul nu răspund. La **Fără relay**, aplicația ajunge la un server doar la adresa lui proprie.
-- **Verifică certificatul:** serverul arată alt certificat decât cel în care ai avut încredere. Aplicația îl deschide abia după ce ai încredere în cel nou, așa că asigură-te că schimbarea este a ta.
-- **Este nevoie de autentificare:** un server adăugat după adresă cere parola. Vezi și [Un telefon ajunge pe pagina de autentificare](#a-phone-lands-on-the-login-page).
-- **Cheia s-a schimbat:** ecranul de start arată amprenta cheii noi, iar pagina se deschide abia după ce ai încredere în ea. Vezi [În afara casei](android.md#away).
+- **Inaccesibil:** nici adresa serverului, nici relay-ul nu răspund. La **Fără relay**, aplicația ajunge la un server doar la adresa lui proprie.
+- **Certificat schimbat:** serverul arată alt certificat decât cel în care ai avut încredere. Aplicația îl deschide abia după ce ai încredere în cel nou, așa că asigură-te că schimbarea este a ta.
+- **Cheia serverului s-a schimbat:** serverul a răspuns prin relay cu altă cheie decât cea pe care o știe aplicația. Aplicația arată amprenta cheii noi și deschide pagina abia după ce ai încredere în ea. Vezi [În afara casei](android.md#away).
 
 ## Un nod rămâne la "Se așteaptă nodul" {#node-waiting}
 

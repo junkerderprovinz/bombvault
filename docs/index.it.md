@@ -60,7 +60,7 @@ Sei nuovo? Vai a **[Primi passi](getting-started.md)** per installare BombVault 
 
 Ogni sezione può copiare su più destinazioni contemporaneamente, un BombVault associato può tenere le tue copie off-site in un server che rifiuta le cancellazioni, e la **Procedura guidata di emergenza** riporta in vita un server perso dal suo kit di ripristino, tramite il tuo gruppo o con la chiave digitata. Per portare la configurazione su una nuova macchina usa la scheda **Esporta / importa impostazioni**. Vedi [Off-site e ripristino](offsite-recovery.md) e [Configurazione](configuration.md#portable-settings-export-and-import).
 
-L'**[App Android](android.md)** porta tutti i server del tuo gruppo sul telefono, con il registro attività di tutti quanti in un'unica schermata.
+L'**[App Android](android.md)** fa da sola il backup del tuo telefono e ci porta tutti i server del tuo gruppo.
 
 La documentazione è disponibile in 26 lingue e l'interfaccia in 42. Le pagine non ancora tradotte compaiono in inglese.
 

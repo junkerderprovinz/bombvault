@@ -12,7 +12,7 @@ Denne side fører dig fra en frisk Unraid-boks til din første sikkerhedskopi.
 | **Unraid-flash** (`/boot`) | Monteres i sin helhed automatisk af skabelonen (`/boot` til `/host/boot`). Driver flash-sikkerhedskopiering og lader en gendannet container dukke op igen som en normal, redigerbar Unraid-app. |
 | **KVM-VM'er** (tilvalg) | VM-sikkerhedskopiering taler med libvirt over SSH, ingen libvirt-montering. Sæt det op under **Indstillinger, Integrationer, Værts-SSH** (se [Konfiguration](configuration.md)). |
 | **ZFS-datasæt** (tilvalg) | Den samme SSH-forbindelse som til VM-sikkerhedskopier, `zfs` på værten og Host Data tilknyttet som `/mnt` med adgangstilstanden Read/Write - Slave, skabelonens standard. Se [ZFS-datasæt](zfs-datasets.md). |
-| **Android-app** (valgfri) | Android 10 eller nyere, parret med servere på version 9.7.0 eller nyere. Se [Android-app](android.md). |
+| **Android-app** (valgfri) | Android 10 eller nyere. Sikkerhedskopiering af telefonen kræver 64-bit ARM, og parring kræver servere på version 9.7.0 eller nyere. Se [Android-app](android.md). |
 
 ## Installer på Unraid {#install-on-unraid}
 
@@ -229,7 +229,7 @@ Grænsefladebygget er også nødvendigt for `go run`. Repositoriet indeholder ku
 - Tilføj en eller flere destinationer uden for huset (hvert område kan kopiere til flere på én gang), og gem dit gendannelseskit, som beskrevet under **[Off-site og gendannelse](offsite-recovery.md)**. [S3-eksemplet](offsite-recovery.md#example-s3) gennemgår en.
 - Sørg for, at en fejl når dig, med **[Notifikationer](notifications.md)**.
 - Se, hvornår tingene kører, under **[Tidsplaner](schedules.md)**.
-- Få alle servere i din gruppe på din telefon med **[Android-appen](android.md)**.
+- Sikkerhedskopiér din telefon, og hold øje med serverne i din gruppe fra den med **[Android-appen](android.md)**.
 - Tag sikkerhedskopi af en VPS herfra med en **[node](nodes.md)**.
 - De **[gennemgåede eksempler](guides.md)** følger de almindelige jobs, og **[Funktioner](features.md)** viser alt, BombVault kan.
 - Kloner du en opsætning eller flytter til en ny boks? Bær hele din konfiguration over med kortet **Eksportér / importér indstillinger**. Se [Konfiguration](configuration.md#portable-settings-export-and-import).

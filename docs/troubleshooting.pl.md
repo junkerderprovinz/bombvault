@@ -24,7 +24,7 @@ Ten serwer przejął w Kreatorze awaryjnym klucz kopii innego serwera, a potem z
 
 ## Telefon trafia na stronę logowania {#a-phone-lands-on-the-login-page}
 
-Sparowany telefon dostaje sesję przez grupę, dopóki jego karta na stronie Instancje istnieje i jest włączona. Aplikacja starsza niż serwer też nie dostaje sesji, dopóki nie zostanie zaktualizowana. Serwer dodany po adresie zawsze pyta o hasło. Telefon usunięty ze strony Instancje wraca wyłączony, gdy jego aplikacja znowu się otworzy. Aby go wpuścić, włącz **Odpytuj tę instancję** w sekcji **Monitorowanie** w jego szczegółach.
+Sparowany telefon dostaje sesję przez grupę, dopóki jego karta na stronie Instancje istnieje i jest włączona. Aplikacja starsza niż serwer też nie dostaje sesji, dopóki nie zostanie zaktualizowana. Telefon usunięty ze strony Instancje wraca wyłączony, gdy jego aplikacja znowu się otworzy. Aby go wpuścić, włącz **Odpytuj tę instancję** w sekcji **Monitorowanie** w jego szczegółach.
 
 ## Kopia VM nie łączy się {#vm-backup-will-not-connect}
 
@@ -203,12 +203,11 @@ Pingi Healthchecks nie zależą od **Powiadom**, zobacz [Healthchecks](notificat
 
 ## Aplikacja na Androida nie może otworzyć serwera {#android-cannot-open}
 
-Ekran startowy mówi na karcie serwera dlaczego:
+Aplikacja mówi dlaczego, w karcie **Serwer** albo gdy otwierasz pełny interfejs:
 
-- **Brak połączenia:** nie odpowiada ani adres serwera, ani relay. Przy **Bez relay** aplikacja dociera do serwera tylko pod jego własnym adresem.
-- **Sprawdź certyfikat:** serwer pokazuje inny certyfikat niż ten, któremu zaufałeś. Aplikacja otwiera go dopiero po zaufaniu nowemu, więc upewnij się, że zmiana jest Twoja.
-- **Wymagane logowanie:** serwer dodany po adresie pyta o hasło. Zobacz też [Telefon trafia na stronę logowania](#a-phone-lands-on-the-login-page).
-- **Klucz się zmienił:** ekran startowy pokazuje odcisk nowego klucza, a strona otwiera się dopiero po zaufaniu mu. Zobacz [Poza domem](android.md#away).
+- **Nieosiągalne:** nie odpowiada ani adres serwera, ani relay. Przy **Bez relay** aplikacja dociera do serwera tylko pod jego własnym adresem.
+- **Certyfikat się zmienił:** serwer pokazuje inny certyfikat niż ten, któremu zaufałeś. Aplikacja otwiera go dopiero po zaufaniu nowemu, więc upewnij się, że zmiana jest Twoja.
+- **Klucz serwera się zmienił:** serwer odpowiedział przez relay innym kluczem niż ten, który zna aplikacja. Aplikacja pokazuje odcisk nowego klucza i otwiera stronę dopiero po zaufaniu mu. Zobacz [Poza domem](android.md#away).
 
 ## Węzeł zostaje na "Oczekiwanie na węzeł" {#node-waiting}
 

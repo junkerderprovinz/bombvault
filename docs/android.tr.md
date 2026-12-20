@@ -34,7 +34,7 @@ BombVault bir şey kaydetmeden önce bağlantıyı dener, böylece yanlış bir 
 
 **Yedekle** sekmesinde uygulamaları ve klasörleri, ayrıca telefonun kayıtlı Wi-Fi ağlarının dahil olup olmayacağını seçersin. Ana plan her şeyi senin zamanlamana göre yedekler, istersen yalnızca Wi-Fi üzerinden ya da yalnızca şarj olurken. Uygulamalar, klasörler ya da Wi-Fi ağları için kendi planlarını ve çoktan kaldırdığın uygulamaların yedeklerini silen bir plan ekleyebilirsin. Hızlı ayarlardaki **Şimdi yedekle** kutucuğu uygulamayı açmadan yedeklemeyi başlatır.
 
-Root ile her uygulamanın izinleri de yedeklenir. İzinlerini dışarıda bırakmak istediğin uygulamaya listede dokun.
+Root ile her uygulamanın izinleri de yedeklenir. İzinlerini dışarıda bırakmak istediğin uygulamaya listede dokun. Telefonla birlikte gelen uygulamalar, SMS'ler, kişiler ve arama kaydı yedeklenmez.
 
 ### Erişim {#access}
 

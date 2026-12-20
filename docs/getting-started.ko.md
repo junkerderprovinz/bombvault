@@ -12,7 +12,7 @@
 | **Unraid 플래시** (`/boot`) | 템플릿이 전체를 자동으로 마운트합니다(`/boot`을 `/host/boot`로). 플래시 백업을 구동하고, 복원된 컨테이너가 정상적이고 편집 가능한 Unraid 앱으로 다시 나타나게 합니다. |
 | **KVM VM** (선택 사용) | VM 백업은 SSH를 통해 libvirt와 통신하며 libvirt 마운트가 없습니다. **설정, 연동, 호스트 SSH**에서 구성하세요([구성](configuration.md) 참고). |
 | **ZFS 데이터세트** (선택 사용) | VM 백업과 같은 SSH 연결, 호스트의 `zfs`, 그리고 접근 모드 Read/Write - Slave로 `/mnt`에 매핑된 Host Data(템플릿 기본값)가 필요합니다. [ZFS 데이터세트](zfs-datasets.md)를 참고하세요. |
-| **Android 앱** (선택) | Android 10 이상이며, 버전 9.7.0 이상인 서버와 페어링합니다. [Android 앱](android.md)을 참고하세요. |
+| **Android 앱** (선택) | Android 10 이상. 휴대폰 백업에는 64비트 ARM 휴대폰이, 페어링에는 버전 9.7.0 이상인 서버가 필요합니다. [Android 앱](android.md)을 참고하세요. |
 
 ## Unraid에 설치 {#install-on-unraid}
 
@@ -229,7 +229,7 @@ go run ./cmd/bombvault         # serves https://localhost:3443 with a self-signe
 - 현장 밖의 대상을 하나 이상 추가하고(각 섹션은 여러 대상에 동시에 복사할 수 있음) 복구 키트를 저장하세요. 방법은 **[오프사이트 및 복구](offsite-recovery.md)**에 있습니다. [S3 예시](offsite-recovery.md#example-s3)가 하나를 처음부터 안내합니다.
 - **[알림](notifications.md)**으로 실패가 꼭 전해지게 하세요.
 - **[일정](schedules.md)**에서 언제 실행되는지 확인하세요.
-- **[Android 앱](android.md)**으로 그룹의 모든 서버를 휴대폰에 담으세요.
+- **[Android 앱](android.md)**으로 휴대폰을 백업하고, 휴대폰에서 그룹의 서버를 돌보세요.
 - **[노드](nodes.md)**로 이곳에서 VPS를 백업하세요.
 - **[실전 예시](guides.md)**는 자주 하는 작업을 안내하고, **[기능](features.md)**은 BombVault가 하는 모든 일을 나열합니다.
 - 설정을 복제하거나 새 장비로 옮기시나요? **설정 내보내기 / 가져오기** 카드로 전체 구성을 옮기세요. [구성](configuration.md#portable-settings-export-and-import)을 참고하세요.

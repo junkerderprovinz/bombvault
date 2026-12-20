@@ -60,7 +60,7 @@ Ny her? Gå til **[Kom godt i gang](getting-started.md)** for at installere Bomb
 
 Hvert område kan kopiere til flere destinationer på én gang, en parret BombVault kan opbevare dine off-site-kopier på en server, der afviser sletninger, og **Nødguide** henter en tabt server tilbage fra dens gendannelseskit, gennem din gruppe eller med den indtastede nøgle. Brug kortet **Eksportér / importér indstillinger**, hvis du vil flytte din konfiguration til en ny boks. Se [Off-site og gendannelse](offsite-recovery.md) og [Konfiguration](configuration.md#portable-settings-export-and-import).
 
-**[Android-appen](android.md)** giver dig alle servere i din gruppe på din telefon, med aktivitetsloggen for dem alle på én skærm.
+**[Android-appen](android.md)** sikkerhedskopierer selv din telefon og giver dig alle servere i din gruppe på den.
 
 Dokumentationen findes på 26 sprog og brugerfladen på 42. Sider, der endnu ikke er oversat, vises på engelsk.
 

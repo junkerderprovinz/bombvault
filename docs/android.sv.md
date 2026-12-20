@@ -34,7 +34,7 @@ BombVault provar anslutningen innan något sparas, så en felaktig adress eller 
 
 Under **Backup** väljer du appar och mappar, och om telefonens sparade wifi-nätverk ska följa med. Huvudplanen säkerhetskopierar allt enligt ditt schema, bara på wifi eller bara under laddning om du vill. Du kan lägga till egna planer för appar, mappar eller wifi-nätverk och en plan som tar bort säkerhetskopior av appar du avinstallerade för länge sedan. Rutan **Säkerhetskopiera nu** i snabbinställningarna startar en säkerhetskopiering utan att du öppnar appen.
 
-Med root säkerhetskopieras även varje apps behörigheter. Tryck på en app i listan om du vill lämna dess behörigheter utanför.
+Med root säkerhetskopieras även varje apps behörigheter. Tryck på en app i listan om du vill lämna dess behörigheter utanför. Appar som följde med telefonen, sms, kontakter och samtalslistan säkerhetskopieras inte.
 
 ### Åtkomst {#access}
 

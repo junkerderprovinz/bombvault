@@ -12,7 +12,7 @@ Ez az oldal végigvezet egy friss Unraid-géptől az első mentésedig.
 | **Unraid flash** (`/boot`) | A sablon automatikusan, teljes egészében csatolja (`/boot` a `/host/boot` alá). Ez teszi lehetővé a flash-mentést, és azt, hogy egy visszaállított konténer normál, szerkeszthető Unraid-alkalmazásként jelenjen meg újra. |
 | **KVM VM-ek** (opcionális) | A VM-mentés SSH-n keresztül kommunikál a libvirttel, nincs libvirt-csatolás. Állítsd be a **Beállítások, Integrációk, Gazdagép SSH** alatt (lásd: [Konfiguráció](configuration.md)). |
 | **ZFS-adatkészletek** (opcionális) | Ugyanaz az SSH-kapcsolat, mint a VM-mentéseknél, `zfs` a hoszton, és a Host Data `/mnt`-ként leképezve, Read/Write - Slave hozzáférési móddal, ami a sablon alapértelmezése. Lásd: [ZFS-adatkészletek](zfs-datasets.md). |
-| **Android-alkalmazás** (nem kötelező) | Android 10 vagy újabb, 9.7.0-s vagy újabb verziójú szerverekkel párosítva. Lásd: [Android-alkalmazás](android.md). |
+| **Android-alkalmazás** (nem kötelező) | Android 10 vagy újabb. A telefon mentéséhez 64 bites ARM processzor kell, a párosításhoz 9.7.0-s vagy újabb verziójú szerverek. Lásd: [Android-alkalmazás](android.md). |
 
 ## Telepítés Unraidre {#install-on-unraid}
 
@@ -229,7 +229,7 @@ A felület fordítása a `go run`-hoz is kell. A repó a `web/dist` alatt csak e
 - Adj hozzá egy vagy több telephelyen kívüli célt (minden szakasz egyszerre több célra is másolhat), és mentsd el a helyreállítási csomagodat, ahogy a **[Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md)** leírja. Az [S3-példa](offsite-recovery.md#example-s3) végigvezet egyen.
 - Gondoskodj róla, hogy egy hiba eljusson hozzád az **[Értesítésekkel](notifications.md)**.
 - Nézd meg, mikor mi fut, az **[Ütemezéseknél](schedules.md)**.
-- Vidd a csoportod összes szerverét a telefonodra az **[Android-alkalmazással](android.md)**.
+- Mentsd a telefonodat, és tartsd rajta szemmel a csoportod szervereit az **[Android-alkalmazással](android.md)**.
 - Ments innen egy VPS-t egy **[csomóponttal](nodes.md)**.
 - A **[részletes példák](guides.md)** végigvezetnek a gyakori feladatokon, a **[Funkciók](features.md)** pedig felsorol mindent, amit a BombVault tud.
 - Egy beállítást klónozol, vagy új gépre költözöl? Vidd át a teljes konfigurációdat a **Beállítások exportálása / importálása** kártyával. Lásd: [Konfiguráció](configuration.md#portable-settings-export-and-import).

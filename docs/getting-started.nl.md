@@ -12,7 +12,7 @@ Deze pagina leidt je van een verse Unraid-machine naar je eerste back-up.
 | **Unraid-flash** (`/boot`) | In zijn geheel automatisch gemount door de template (`/boot` naar `/host/boot`). Maakt de flash-back-up mogelijk en laat een herstelde container weer verschijnen als een gewone, bewerkbare Unraid-app. |
 | **KVM-VM's** (optioneel) | VM-back-up praat met libvirt via SSH, zonder libvirt-mount. Stel het in onder **Instellingen, Integraties, Host-SSH** (zie [Configuratie](configuration.md)). |
 | **ZFS-datasets** (optioneel) | Dezelfde SSH-verbinding als bij VM-back-ups, `zfs` op de host, en Host Data gekoppeld als `/mnt` met toegangsmodus Read/Write - Slave, de standaard van de template. Zie [ZFS-datasets](zfs-datasets.md). |
-| **Android-app** (optioneel) | Android 10 of nieuwer, gekoppeld met servers op versie 9.7.0 of nieuwer. Zie [Android-app](android.md). |
+| **Android-app** (optioneel) | Android 10 of nieuwer. Voor een back-up van de telefoon is 64-bits ARM nodig, voor het koppelen servers op versie 9.7.0 of nieuwer. Zie [Android-app](android.md). |
 
 ## Installeren op Unraid {#install-on-unraid}
 
@@ -229,7 +229,7 @@ De interfacebuild is ook voor `go run` nodig. De repository volgt onder `web/dis
 - Voeg een of meer bestemmingen buiten de locatie toe (elk onderdeel kan naar meerdere tegelijk kopiëren) en bewaar je herstelkit, zoals beschreven onder **[Off-site en herstel](offsite-recovery.md)**. Het [S3-voorbeeld](offsite-recovery.md#example-s3) loopt er een door.
 - Zorg dat een mislukking je bereikt met **[Meldingen](notifications.md)**.
 - Kijk wanneer dingen draaien onder **[Planningen](schedules.md)**.
-- Zet elke server van je groep op je telefoon met de **[Android-app](android.md)**.
+- Maak een back-up van je telefoon en zorg van daaruit voor de servers van je groep met de **[Android-app](android.md)**.
 - Maak van hieruit back-ups van een VPS met een **[node](nodes.md)**.
 - De **[uitgewerkte voorbeelden](guides.md)** lopen de gebruikelijke klussen langs, en **[Functies](features.md)** toont alles wat BombVault doet.
 - Een opstelling klonen of naar een nieuwe machine verhuizen? Neem je hele configuratie mee met de kaart **Instellingen exporteren / importeren**. Zie [Configuratie](configuration.md#portable-settings-export-and-import).

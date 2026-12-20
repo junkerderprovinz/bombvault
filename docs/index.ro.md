@@ -60,7 +60,7 @@ Nou pe aici? Mergi la **[Primii pași](getting-started.md)** pentru a instala Bo
 
 Fiecare secțiune poate copia simultan în mai multe destinații, un BombVault împerecheat poate păstra copiile tale externe pe un server care refuză ștergerile, iar **Asistentul de urgență** readuce un server pierdut din kitul lui de recuperare, prin grupul tău sau cu cheia tastată. Ca să-ți muți configurația pe o stație nouă, folosește cardul **Exportă / importă setările**. Vezi [Off-site și recuperare](offsite-recovery.md) și [Configurare](configuration.md#portable-settings-export-and-import).
 
-**[Aplicația Android](android.md)** pune toate serverele grupului tău pe telefon, cu jurnalul de activitate al tuturor pe un singur ecran.
+**[Aplicația Android](android.md)** face singură copia telefonului tău și pune pe el toate serverele grupului tău.
 
 Documentația există în 26 de limbi, iar interfața în 42. Paginile care nu au încă traducere apar în engleză.
 

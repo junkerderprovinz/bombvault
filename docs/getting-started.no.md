@@ -12,7 +12,7 @@ Denne siden tar deg fra en ny Unraid-boks til din første sikkerhetskopi.
 | **Unraid-flash** (`/boot`) | Monteres i sin helhet automatisk av malen (`/boot` til `/host/boot`). Driver flash-sikkerhetskopiering og lar en gjenopprettet container dukke opp igjen som en normal, redigerbar Unraid-app. |
 | **KVM-VM-er** (valgfritt) | VM-sikkerhetskopiering snakker med libvirt over SSH, ingen libvirt-montering. Sett det opp under **Innstillinger, Integrasjoner, Verts-SSH** (se [Konfigurasjon](configuration.md)). |
 | **ZFS-datasett** (valgfritt) | Den samme SSH-forbindelsen som for VM-sikkerhetskopier, `zfs` på verten og Host Data tilordnet som `/mnt` med tilgangsmodusen Read/Write - Slave, malens standard. Se [ZFS-datasett](zfs-datasets.md). |
-| **Android-app** (valgfritt) | Android 10 eller nyere, paret med servere på versjon 9.7.0 eller nyere. Se [Android-app](android.md). |
+| **Android-app** (valgfritt) | Android 10 eller nyere. Sikkerhetskopiering av telefonen krever 64-biters ARM, og paring krever servere på versjon 9.7.0 eller nyere. Se [Android-app](android.md). |
 
 ## Installer på Unraid {#install-on-unraid}
 
@@ -229,7 +229,7 @@ Grensesnittbygget trengs også for `go run`. Arkivet inneholder bare en tom mark
 - Legg til ett eller flere mål utenfor huset (hvert område kan kopiere til flere samtidig) og lagre gjenopprettingssettet ditt, som beskrevet under **[Ekstern lagring og gjenoppretting](offsite-recovery.md)**. [S3-eksempelet](offsite-recovery.md#example-s3) går gjennom ett.
 - Sørg for at en feil når fram til deg med **[Varsler](notifications.md)**.
 - Sjekk når ting kjører under **[Tidsplaner](schedules.md)**.
-- Ha alle servere i gruppen din på telefonen med **[Android-appen](android.md)**.
+- Sikkerhetskopier telefonen din, og ta vare på serverne i gruppen din fra den med **[Android-appen](android.md)**.
 - Ta sikkerhetskopi av en VPS herfra med en **[node](nodes.md)**.
 - **[Gjennomgåtte eksempler](guides.md)** går gjennom de vanlige oppgavene, og **[Funksjoner](features.md)** lister alt BombVault gjør.
 - Kloner du et oppsett eller flytter til en ny boks? Ta med hele konfigurasjonen din via kortet **Eksporter / importer innstillinger**. Se [Konfigurasjon](configuration.md#portable-settings-export-and-import).

@@ -24,7 +24,7 @@ Bu sunucu Acil durum sihirbazında başka bir sunucunun yedek anahtarını devra
 
 ## Bir telefon giriş sayfasına düşüyor {#a-phone-lands-on-the-login-page}
 
-Eşleşmiş bir telefon, Örnekler sayfasındaki kartı yerinde ve açık olduğu sürece oturumunu grup üzerinden alır. Sunucudan eski bir uygulama da güncellenene kadar oturum almaz. Adresiyle eklenen bir sunucu her zaman parola ister. Örnekler sayfasından kaldırılan bir telefon, uygulaması yeniden açıldığında kapalı olarak geri gelir. İçeri almak için ayrıntılarında **İzleme** altındaki **Bu örneği sorgula**'yı aç.
+Eşleşmiş bir telefon, Örnekler sayfasındaki kartı yerinde ve açık olduğu sürece oturumunu grup üzerinden alır. Sunucudan eski bir uygulama da güncellenene kadar oturum almaz. Örnekler sayfasından kaldırılan bir telefon, uygulaması yeniden açıldığında kapalı olarak geri gelir. İçeri almak için ayrıntılarında **İzleme** altındaki **Bu örneği sorgula**'yı aç.
 
 ## VM yedekleme bağlanmıyor {#vm-backup-will-not-connect}
 
@@ -203,12 +203,11 @@ Healthchecks pingleri **Bildir** ayarına bağlı değildir, bkz. [Healthchecks]
 
 ## Android uygulaması bir sunucuyu açamıyor {#android-cannot-open}
 
-Başlangıç ekranı nedenini sunucunun kartında söyler:
+Uygulama nedenini **Sunucu** sekmesinde ya da tam arayüzü açtığında söyler:
 
-- **Bağlı değil:** ne sunucunun adresi ne de röle yanıt veriyor. **Röle yok** ile uygulama bir sunucuya yalnızca kendi adresinden ulaşır.
-- **Sertifikayı kontrol et:** sunucu güvendiğinden başka bir sertifika gösteriyor. Uygulama onu yalnızca yenisine güvendikten sonra açar, bu yüzden değişikliğin senin olduğundan emin ol.
-- **Oturum açma gerekiyor:** adresiyle eklenen bir sunucu parola ister. Bkz. ayrıca [Bir telefon giriş sayfasına düşüyor](#a-phone-lands-on-the-login-page).
-- **Anahtar değişti:** başlangıç ekranı yeni anahtarın parmak izini gösterir ve sayfa yalnızca ona güvendikten sonra açılır. Bkz. [Evden uzakta](android.md#away).
+- **Erişilemez:** ne sunucunun adresi ne de röle yanıt veriyor. **Röle yok** ile uygulama bir sunucuya yalnızca kendi adresinden ulaşır.
+- **Sertifika değişti:** sunucu güvendiğinden başka bir sertifika gösteriyor. Uygulama onu yalnızca yenisine güvendikten sonra açar, bu yüzden değişikliğin senin olduğundan emin ol.
+- **Sunucunun anahtarı değişti:** sunucu röle üzerinden uygulamanın bildiğinden başka bir anahtarla yanıt verdi. Uygulama yeni anahtarın parmak izini gösterir ve sayfayı yalnızca ona güvendikten sonra açar. Bkz. [Evden uzakta](android.md#away).
 
 ## Bir düğüm "Düğüm bekleniyor" durumunda kalıyor {#node-waiting}
 

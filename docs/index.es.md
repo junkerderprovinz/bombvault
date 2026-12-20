@@ -60,7 +60,7 @@ BombVault es la capa de orquestación y de interfaz, no el motor de almacenamien
 
 Cada sección puede copiar a varios destinos a la vez, un BombVault emparejado puede guardar tus copias externas en un servidor que rechaza los borrados, y el **Asistente de emergencia** recupera un servidor perdido a partir de su kit de recuperación, a través de tu grupo o con su clave escrita. Para llevar tu configuración a un equipo nuevo, usa la tarjeta **Exportar / importar ajustes**. Consulta [Copias externas y recuperación](offsite-recovery.md) y [Configuración](configuration.md#portable-settings-export-and-import).
 
-La **[app de Android](android.md)** lleva a tu teléfono todos los servidores de tu grupo, con el registro de actividad de todos ellos en una sola pantalla.
+La **[app de Android](android.md)** hace sola la copia de tu teléfono y lleva a él todos los servidores de tu grupo.
 
 La documentación está en 26 idiomas y la interfaz en 42. Las páginas que aún no tienen traducción se muestran en inglés.
 

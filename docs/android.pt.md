@@ -34,7 +34,7 @@ O BombVault experimenta a ligação antes de guardar seja o que for, por isso um
 
 Em **Backup** escolhes as aplicações e as pastas, e se as redes Wi-Fi guardadas do telemóvel também vão. O plano principal guarda tudo segundo o teu horário e, se quiseres, só com Wi-Fi ou só a carregar. Podes acrescentar planos teus para aplicações, pastas ou redes Wi-Fi, e um que apaga os backups de aplicações que removeste há muito tempo. O bloco **Fazer backup agora** nas definições rápidas inicia um backup sem abrires a aplicação.
 
-Com root, as permissões de cada aplicação também são guardadas. Toca numa aplicação da lista se quiseres deixar as dela de fora.
+Com root, as permissões de cada aplicação também são guardadas. Toca numa aplicação da lista se quiseres deixar as dela de fora. As aplicações que já vinham no telemóvel, as SMS, os contactos e o registo de chamadas não entram no backup.
 
 ### Acesso {#access}
 

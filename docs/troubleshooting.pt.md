@@ -24,7 +24,7 @@ Este servidor assumiu a chave de backup de outro servidor no assistente de emerg
 
 ## Um telemóvel vai parar à página de início de sessão {#a-phone-lands-on-the-login-page}
 
-Um telemóvel emparelhado recebe a sessão através do grupo enquanto o seu cartão na página Instâncias existir e estiver ligado. Uma aplicação mais antiga do que o servidor também não recebe sessão até ser atualizada. Um servidor adicionado pelo endereço pede sempre a palavra-passe. Um telemóvel removido da página Instâncias regressa desligado quando a sua aplicação volta a abrir. Liga **Consultar esta instância** em **Monitorização** nos seus detalhes para o deixar entrar.
+Um telemóvel emparelhado recebe a sessão através do grupo enquanto o seu cartão na página Instâncias existir e estiver ligado. Uma aplicação mais antiga do que o servidor também não recebe sessão até ser atualizada. Um telemóvel removido da página Instâncias regressa desligado quando a sua aplicação volta a abrir. Liga **Consultar esta instância** em **Monitorização** nos seus detalhes para o deixar entrar.
 
 ## O backup de VMs não se liga {#vm-backup-will-not-connect}
 
@@ -203,12 +203,11 @@ Os pings do Healthchecks não dependem de **Notificar**, vê [Healthchecks](noti
 
 ## A aplicação Android não consegue abrir um servidor {#android-cannot-open}
 
-O ecrã inicial diz porquê no cartão do servidor:
+A aplicação diz-te porquê no separador **Servidor** ou quando abres a interface completa:
 
-- **Não ligada:** nem o endereço do servidor nem o relay respondem. Em **Sem relay**, a aplicação só alcança um servidor no seu próprio endereço.
-- **Verificar certificado:** o servidor mostra outro certificado, diferente daquele em que confiaste. A aplicação só o abre depois de confiares no novo, por isso garante que a mudança é tua.
-- **Início de sessão necessário:** um servidor adicionado pelo endereço pede a palavra-passe. Vê também [Um telemóvel vai parar à página de início de sessão](#a-phone-lands-on-the-login-page).
-- **A chave mudou:** o ecrã inicial mostra a impressão digital da chave nova, e a página só abre depois de confiares nela. Vê [Fora de casa](android.md#away).
+- **Inacessível:** nem o endereço do servidor nem o relay respondem. Em **Sem relay**, a aplicação só alcança um servidor no seu próprio endereço.
+- **Certificado alterado:** o servidor mostra outro certificado, diferente daquele em que confiaste. A aplicação só o abre depois de confiares no novo, por isso garante que a mudança é tua.
+- **Chave do servidor alterada:** o servidor respondeu através do relay com uma chave diferente da que a aplicação conhece. A aplicação mostra a impressão digital da chave nova e só abre a página depois de confiares nela. Vê [Fora de casa](android.md#away).
 
 ## Um nó fica em "À espera do nó" {#node-waiting}
 

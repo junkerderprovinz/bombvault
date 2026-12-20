@@ -24,7 +24,7 @@ Den här servern tog över en annan servers säkerhetskopienyckel i Nödguiden, 
 
 ## En telefon hamnar på inloggningssidan {#a-phone-lands-on-the-login-page}
 
-En parkopplad telefon får sin session via gruppen så länge dess kort på Instanser-sidan finns och är påslaget. En app som är äldre än servern får heller ingen session förrän den uppdateras. En server som lagts till med sin adress frågar alltid efter lösenordet. En telefon som tagits bort från sidan Instanser kommer tillbaka avstängd när dess app öppnas igen. Slå på **Fråga av den här instansen** under **Övervakning** i dess detaljer för att släppa in den.
+En parkopplad telefon får sin session via gruppen så länge dess kort på Instanser-sidan finns och är påslaget. En app som är äldre än servern får heller ingen session förrän den uppdateras. En telefon som tagits bort från sidan Instanser kommer tillbaka avstängd när dess app öppnas igen. Slå på **Fråga av den här instansen** under **Övervakning** i dess detaljer för att släppa in den.
 
 ## VM-säkerhetskopiering ansluter inte {#vm-backup-will-not-connect}
 
@@ -203,12 +203,11 @@ Healthchecks-pingar beror inte på **Avisera**, se [Healthchecks](notifications.
 
 ## Android-appen kan inte öppna en server {#android-cannot-open}
 
-Startskärmen säger varför på serverns kort:
+Appen säger varför på fliken **Server** eller när du öppnar hela gränssnittet:
 
-- **Inte ansluten:** varken serverns adress eller reläet svarar. På **Inget relä** når appen en server bara på dess egen adress.
-- **Kontrollera certifikat:** servern visar ett annat certifikat än det du litade på. Appen öppnar den först när du litar på det nya, så se till att ändringen är din.
-- **Inloggning behövs:** en server som lagts till med sin adress frågar efter lösenordet. Se även [En telefon hamnar på inloggningssidan](#a-phone-lands-on-the-login-page).
-- **Nyckeln ändrades:** startskärmen visar den nya nyckelns fingeravtryck, och sidan öppnas först när du litar på den. Se [Borta från hemmet](android.md#away).
+- **Onåbar:** varken serverns adress eller reläet svarar. På **Inget relä** når appen en server bara på dess egen adress.
+- **Certifikatet har ändrats:** servern visar ett annat certifikat än det du litade på. Appen öppnar den först när du litar på det nya, så se till att ändringen är din.
+- **Serverns nyckel har ändrats:** servern svarade via reläet med en annan nyckel än den appen känner till. Appen visar den nya nyckelns fingeravtryck och öppnar sidan först när du litar på den. Se [Borta från hemmet](android.md#away).
 
 ## En nod står kvar på "Väntar på noden" {#node-waiting}
 
