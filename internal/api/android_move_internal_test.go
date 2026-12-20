@@ -103,6 +103,21 @@ func treeOf(t *testing.T, dir string) []string {
 	return out
 }
 
+// settledTreeOf is treeOf once the disk has caught up: NTFS notes the deletion of
+// the last lock on its folder a moment later.
+func settledTreeOf(t *testing.T, dir string) []string {
+	t.Helper()
+	tree := treeOf(t, dir)
+	for {
+		time.Sleep(time.Second)
+		next := treeOf(t, dir)
+		if slices.Equal(next, tree) {
+			return tree
+		}
+		tree = next
+	}
+}
+
 func (f *resticFixture) look(repoID, key string) map[string]any {
 	f.t.Helper()
 	return f.do(http.MethodPost, "/api/android/move/look", map[string]any{"repo": repoID, "key": key})
@@ -112,7 +127,7 @@ func TestLookingAtAnOldPhoneListsItsBackupsAndWritesNothing(t *testing.T) {
 	f := phoneWithKey(t, strings.Repeat("b", 64))
 	id := oldPhoneIn(t, f)
 	card := filepath.Join(filepath.FromSlash(f.root), "card", "old")
-	before := treeOf(t, card)
+	before := settledTreeOf(t, card)
 
 	typed := strings.ToUpper(oldPhoneKey[:32]) + "\n " + oldPhoneKey[32:]
 	out := f.look(id, typed)

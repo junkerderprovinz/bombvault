@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.AppVersion
+import bombvault.halleluja.design.engine.PhoneRun
 import bombvault.halleluja.design.engine.Run
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -93,6 +94,18 @@ class LogicTest {
         assertEquals("x2", runs[0].folders.single().snapshotId)
         assertEquals("x1", runs[1].folders.single().snapshotId)
         assertEquals(17L, runs[0].bytes)
+    }
+
+    @Test
+    fun aNotedRunHoldsTogetherHoweverLongItTakesAndApartFromTheNext() {
+        val noted = listOf(
+            PhoneRun("p2", "backup", "success", startedAt = 9_300, finishedAt = 9_400),
+            PhoneRun("p1", "backup", "success", startedAt = 100, finishedAt = 9_200, plan = "Every night"),
+        )
+        val runs = backupRuns(mapOf("a" to listOf(v(1, "a", 110), v(2, "a", 9_190), v(3, "a", 9_310))), noted = noted)
+        assertEquals(listOf(9_310L, 9_190L), runs.map { it.at })
+        assertEquals(listOf("", "Every night"), runs.map { it.by?.plan })
+        assertEquals(9_100L, runs[1].by?.seconds)
     }
 
     @Test

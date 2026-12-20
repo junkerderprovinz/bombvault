@@ -3,7 +3,7 @@ package bombvault.halleluja.design.model
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import kotlinx.coroutines.runBlocking
-import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,8 +11,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 class BackupNowTest {
-    private fun status(root: Boolean, running: Boolean = false) =
-        """{"ok":true,"root":$root,"storageAccess":true,"storage":"/s","run":{"running":$running,"kind":"backup","total":4,"done":1,"errors":[]}}"""
+    private fun status(root: Boolean) = """{"ok":true,"root":$root,"storageAccess":true,"storage":"/s","run":{"running":false}}"""
 
     private fun engine(root: Boolean) = FakeEngine(
         "GET /api/android/status" to status(root),
@@ -22,47 +21,43 @@ class BackupNowTest {
     )
 
     private fun backup(engine: FakeEngine, store: PhoneStore = phoneStore()) =
-        BackupNow(EngineApi(engine), store, "My phone", pollMs = 1)
+        BackupNow(EngineApi(engine), store, "My phone")
 
-    private fun parts(engine: FakeEngine): JSONArray = engine.bodies("POST /api/android/apps/backup").single().getJSONArray("parts")
+    private fun sent(engine: FakeEngine): JSONObject = engine.bodies("POST /api/android/apps/backup").single()
 
     @Test
-    fun withRootTheNetworksGoFirstAndTheAppsWaitForThem() = runBlocking {
+    fun appsNetworksAndFoldersAreOneRun() = runBlocking {
         val engine = engine(root = true)
-        engine.answer("GET /api/android/status", status(true), status(true, running = true), status(true))
         assertTrue(backup(engine).start())
-
-        assertEquals("""["apk","data","devdata","perms"]""", parts(engine).toString())
-        val order = engine.sent.map { it.first }
-        val wifi = order.indexOf("POST /api/android/wifi/backup")
-        val apps = order.indexOf("POST /api/android/apps/backup")
-        assertTrue(wifi in 0 until apps)
-        assertEquals(2, order.subList(wifi, apps).count { it == "GET /api/android/status" })
-        assertEquals("""["s1","s2"]""", engine.bodies("POST /api/files/backup-all").single().getJSONArray("ids").toString())
         assertEquals("My phone", engine.bodies("PUT /api/android/choices").single().getString("device"))
+        val body = sent(engine)
+        assertEquals("""["a.one"]""", body.getJSONArray("packages").toString())
+        assertEquals("""["apk","data","devdata","perms"]""", body.getJSONArray("parts").toString())
+        assertEquals("""["s1","s2"]""", body.getJSONArray("folders").toString())
+        assertTrue(body.getBoolean("wifi"))
     }
 
     @Test
     fun withoutRootOnlyTheInstallersAreAskedFor() = runBlocking {
         val engine = engine(root = false)
-        backup(engine).start()
-        assertEquals("""["apk"]""", parts(engine).toString())
-        assertTrue(engine.bodies("POST /api/android/wifi/backup").isEmpty())
+        assertTrue(backup(engine).start())
+        assertEquals("""["apk"]""", sent(engine).getJSONArray("parts").toString())
+        assertFalse(sent(engine).getBoolean("wifi"))
     }
 
     @Test
-    fun networksThatWereNotSavedAreToldAndHoldNothingUp() = runBlocking {
+    fun networksThatCannotBeReadAreToldAndHoldNothingUp() = runBlocking {
         val engine = engine(root = true)
-        engine.answer("POST /api/android/wifi/backup", """{"ok":false,"error":"no"}""")
+        engine.answer("GET /api/android/wifi", """{"ok":false,"error":"no"}""")
         assertFalse(backup(engine).start())
-        assertEquals(1, engine.bodies("POST /api/android/apps/backup").size)
+        assertFalse(sent(engine).getBoolean("wifi"))
     }
 
     @Test
     fun networksStayOutWhenTheirSwitchIsOff() = runBlocking {
         val engine = engine(root = true)
         assertTrue(backup(engine, phoneStore().also { it.wifi = false }).start())
-        assertTrue(engine.bodies("POST /api/android/wifi/backup").isEmpty())
+        assertFalse(sent(engine).getBoolean("wifi"))
     }
 
     @Test

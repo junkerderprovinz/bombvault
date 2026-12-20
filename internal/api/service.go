@@ -8291,7 +8291,7 @@ func (s *Service) StartBackupFilesAll(ctx context.Context, ids []string) (bool, 
 		s.publishBatch(key, 0, true)
 		ok, fail, skipped := 0, 0, 0
 		for i, id := range queue {
-			if err := s.backupFileSetOneForBatch(bctx, id); errors.Is(err, ErrNoPlace) {
+			if _, err := s.backupFileSetOneForBatch(bctx, id); errors.Is(err, ErrNoPlace) {
 				skipped++
 				log.Printf("api: backup-files-all: %q skipped: %v", id, err) //nolint:gosec // G706: id is %q-quoted
 			} else if err != nil {
@@ -8303,32 +8303,32 @@ func (s *Service) StartBackupFilesAll(ctx context.Context, ids []string) (bool, 
 			s.publishBatch(key, float64(i+1)/float64(total)*100, true)
 		}
 		s.publishBatch(key, 100, false)
-		// Each set's forget ran without --prune under the bulk flag, so one
-		// local prune covers the whole batch. It runs before the off-site
-		// replication so fewer snapshots are left to copy.
-		s.PruneAfterBulk(bctx, "files")
-		// One off-site replication for the whole manual batch, a no-op unless
-		// files replicate on a blank or coupled schedule to an off-site repo.
-		// The bulk flag on bctx suppressed each set's inline copy.
-		s.ReplicateOffsiteAfterBulk(bctx, "files")
-		s.keepPhoneProfileWithSets(bctx, queue)
-		// One sample for the whole round, exactly as the container batch does.
-		s.maybeCollectStats(bctx, "files")
+		s.finishFilesBatch(bctx, queue)
 		log.Printf("api: backup-files-all done: %d ok, %d skipped, %d failed (of %d requested %d)", ok, skipped, fail, total, len(ids))
 	}()
 	return true, nil
 }
 
+// finishFilesBatch does once for a batch of file sets what each would do by
+// itself: each set's forget ran without --prune under the bulk flag of ctx, and
+// its off-site copy was held back. The prune comes first, so fewer snapshots
+// are left to copy.
+func (s *Service) finishFilesBatch(ctx context.Context, ids []string) {
+	s.PruneAfterBulk(ctx, "files")
+	s.ReplicateOffsiteAfterBulk(ctx, "files")
+	s.keepPhoneProfileWithSets(ctx, ids)
+	s.maybeCollectStats(ctx, "files")
+}
+
 // backupFileSetOneForBatch backs up one queued file set for
 // StartBackupFilesAll. See backupOneForBatch for why each item gets its own
 // recovery. id is already the runs.target_id, so no lookup is needed.
-func (s *Service) backupFileSetOneForBatch(ctx context.Context, id string) (err error) {
+func (s *Service) backupFileSetOneForBatch(ctx context.Context, id string) (sum backup.Summary, err error) {
 	// See backupOneForBatch for why this must be a direct defer, not wrapped.
 	defer s.recoverOperation("backup-files-all: "+id, &err, func(msg string) {
 		s.failStuckRun(id, msg)
 	})
-	_, err = s.BackupFileSet(ctx, id)
-	return err
+	return s.BackupFileSet(ctx, id)
 }
 
 // orderVMNamesForRun sequences a manual VM batch the way a scheduled VM run is
@@ -13308,6 +13308,7 @@ func backupSummaryFrom(sum restic.Summary) backup.Summary {
 	out.SourceBytes = int64(sum.TotalBytesProcessed) //nolint:gosec // G115: restic cannot have read more than 8 EiB
 	out.SourceFiles = int64(sum.TotalFilesProcessed) //nolint:gosec // G115: nor more than 2^63 files
 	out.FilesNew = int64(sum.FilesNew)
+	out.FilesChanged = int64(sum.FilesChanged)
 	// The span the backfill reads from backup_start and backup_end, so a
 	// series holds one measure on both sides of an upgrade.
 	out.ResticMS = sum.Elapsed.Milliseconds()

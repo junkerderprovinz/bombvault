@@ -42,6 +42,7 @@ class RestoreModelTest {
             path == "/api/files/sets/s1/snapshots" -> Reply(200, """{"ok":true,"snapshots":[{"id":"x1","time":"1970-01-24T03:33:30Z","summary":{"total_bytes_processed":9}}]}""")
             path == "/api/files/sets/s2/snapshots" -> Reply(200, """{"ok":true,"snapshots":[{"id":"x2","time":"1970-01-24T03:33:40Z"}]}""")
             path == "/api/android/wifi" -> Reply(200, """{"ok":true,"saved":7,"lastBackup":2000000}""")
+            path.startsWith("/api/android/runs") -> Reply(200, """{"ok":true,"runs":[]}""")
             path.startsWith("/api/runs") -> Reply(
                 200,
                 (restored.withIndex().joinToString(",", """{"ok":true,"runs":[""", "]}") { (i, name) ->

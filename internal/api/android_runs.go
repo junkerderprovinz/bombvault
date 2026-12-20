@@ -1,0 +1,193 @@
+package api
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"log"
+	"net/http"
+	"slices"
+	"strconv"
+
+	"github.com/junkerderprovinz/bombvault/internal/androidapps"
+	"github.com/junkerderprovinz/bombvault/internal/store"
+)
+
+func itemsOf(apps []androidapps.App, parts []androidapps.Part, repoID string) []androidItem {
+	items := make([]androidItem, 0, len(apps))
+	for _, a := range apps {
+		items = append(items, androidItem{app: a, parts: parts, repoID: repoID})
+	}
+	return items
+}
+
+const androidRunCancelled = "cancelled"
+
+// noteAndroidRun opens the history row of a run. A row that cannot be written
+// costs the history an entry and the phone no backup.
+func (s *Service) noteAndroidRun(run androidRun) store.AndroidRun {
+	rec := store.AndroidRun{Kind: run.kind, Plan: run.plan}
+	if len(run.items) == 1 && len(run.folders) == 0 {
+		rec.Subject = cmp.Or(run.items[0].app.Label, run.items[0].app.Package)
+	}
+	rec, err := s.store.StartAndroidRun(rec)
+	if err != nil {
+		log.Printf("android: noting the run: %v", err)
+	}
+	if run.kind == "restore" {
+		for _, it := range run.items {
+			rec.Bytes += s.restoredBytes(it)
+		}
+	}
+	return rec
+}
+
+// restoredBytes is the size of the backups a restore puts back.
+func (s *Service) restoredBytes(it androidItem) int64 {
+	versions, err := s.store.AndroidAppVersions(it.app.Package)
+	if err != nil {
+		return 0
+	}
+	var size int64
+	for _, p := range it.parts {
+		i := slices.IndexFunc(versions, func(v store.AndroidAppVersion) bool {
+			return v.Part == string(p) && v.Repo == it.repoID && (it.snaps == nil || sameSnapshot(v.SnapshotID, it.snaps[p]))
+		})
+		if i >= 0 {
+			size += versions[i].Bytes
+		}
+	}
+	return size
+}
+
+// cancelledAndroidRun marks a run as stopped before its end.
+func (s *Service) cancelledAndroidRun(rec *store.AndroidRun) {
+	rec.Status = androidRunCancelled
+	s.setAndroidJob(func(j *androidJob) { j.Cancelled = true })
+}
+
+func (s *Service) finishAndroidRun(rec store.AndroidRun) {
+	switch {
+	case rec.Status == androidRunCancelled:
+	case rec.Failed > 0:
+		rec.Status = "failed"
+	default:
+		rec.Status = "success"
+	}
+	if err := s.store.FinishAndroidRun(rec); err != nil {
+		log.Printf("android: noting the end of the run: %v", err)
+	}
+}
+
+// failAndroidItem notes what went wrong with one app or folder of a run, which
+// goes on with the next. The history keeps the first reason.
+func (s *Service) failAndroidItem(rec *store.AndroidRun, name string, err error) {
+	line := scrubError(err)
+	if name != "" {
+		line = name + ": " + line
+	}
+	rec.Failed++
+	rec.Error = cmp.Or(rec.Error, line)
+	s.setAndroidJob(func(j *androidJob) { j.Errors = append(j.Errors, line) })
+}
+
+// countFiles adds one backup to the file counts of a run. had is how many files
+// the backup before it read.
+func countFiles(rec *store.AndroidRun, c androidapps.FileCounts, had int64) {
+	rec.FilesNew += c.New
+	rec.FilesChanged += c.Changed
+	rec.FilesRemoved += max(0, had-(c.Total-c.New))
+}
+
+// backupAndroidFolders backs up the file sets of a run one after another.
+func (s *Service) backupAndroidFolders(ctx context.Context, ids []string, rec *store.AndroidRun) {
+	bctx := WithBulkReplicateSuppressed(context.WithoutCancel(ctx))
+	for _, id := range ids {
+		if ctx.Err() != nil {
+			s.cancelledAndroidRun(rec)
+			break
+		}
+		s.backupAndroidFolder(ctx, bctx, id, rec)
+		s.setAndroidJob(func(j *androidJob) { j.Done++ })
+	}
+	s.finishFilesBatch(bctx, ids)
+}
+
+// backupAndroidFolder backs up one file set under bctx. The end of ctx stops it
+// at once, because a folder can take hours.
+func (s *Service) backupAndroidFolder(ctx, bctx context.Context, id string, rec *store.AndroidRun) {
+	set, err := s.store.GetFileSet(id)
+	if err != nil {
+		s.failAndroidItem(rec, "", err)
+		return
+	}
+	s.setAndroidJob(func(j *androidJob) { j.Current = set.Name })
+	had, _, err := s.store.LastSourceFiles(id)
+	if err != nil {
+		log.Printf("android: reading the last backup of %q: %v", set.Name, err)
+	}
+	defer context.AfterFunc(ctx, func() { s.CancelBackupRun("files:"+set.Name, "") })()
+	sum, err := s.backupFileSetOneForBatch(bctx, id)
+	switch {
+	case IsBackupCancelled(err):
+		s.cancelledAndroidRun(rec)
+	case err != nil:
+		s.failAndroidItem(rec, set.Name, err)
+	default:
+		rec.Folders++
+		rec.Bytes += sum.SourceBytes
+		if sum.Measured {
+			countFiles(rec, androidapps.FileCounts{Total: sum.SourceFiles, New: sum.FilesNew, Changed: sum.FilesChanged}, had)
+		}
+	}
+}
+
+// androidRunView is a run as the history and the last backup show it.
+type androidRunView struct {
+	ID           string `json:"id"`
+	Kind         string `json:"kind"`
+	Plan         string `json:"plan"`
+	Subject      string `json:"subject"`
+	Status       string `json:"status"`
+	StartedAt    int64  `json:"startedAt"`
+	FinishedAt   int64  `json:"finishedAt"`
+	Apps         int    `json:"apps"`
+	Folders      int    `json:"folders"`
+	Failed       int    `json:"failed"`
+	Bytes        int64  `json:"bytes"`
+	FilesNew     int64  `json:"filesNew"`
+	FilesChanged int64  `json:"filesChanged"`
+	FilesRemoved int64  `json:"filesRemoved"`
+	Error        string `json:"error"`
+}
+
+const (
+	usualAndroidRuns = 50
+	mostAndroidRuns  = 1000
+)
+
+// GET /api/android/runs
+func (h *Handler) handleAndroidRuns(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	limit := usualAndroidRuns
+	if raw := r.URL.Query().Get("limit"); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n < 1 || n > mostAndroidRuns {
+			writeJSON(w, http.StatusBadRequest, failEnvelope(errors.New("limit between 1 and 1000")))
+			return
+		}
+		limit = n
+	}
+	rows, err := h.svc.store.ListAndroidRuns(limit)
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	out := make([]androidRunView, 0, len(rows))
+	for _, a := range rows {
+		out = append(out, androidRunView(a))
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"runs": out}))
+}

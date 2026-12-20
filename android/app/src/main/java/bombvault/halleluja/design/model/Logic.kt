@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.AppVersion
+import bombvault.halleluja.design.engine.PhoneRun
 import bombvault.halleluja.design.engine.Run
 import java.util.Locale
 
@@ -24,30 +25,40 @@ data class FolderStand(val setId: String, val set: String, val path: String, val
 }
 
 /** The phone as it was at [at]: the newest version of every app and folder up to then, whatever run wrote it. */
-class BackupRun(val at: Long, val versions: List<AppVersion>, val folders: List<FolderStand> = emptyList(), val protected: Boolean = false) {
+class BackupRun(
+    val at: Long,
+    val versions: List<AppVersion>,
+    val folders: List<FolderStand> = emptyList(),
+    val protected: Boolean = false,
+    /** How the backup went and who started it, or null for one older than the engine's notes. */
+    val by: PhoneRun? = null,
+) {
     val packages: List<String> = versions.map { it.packageName }.distinct()
     val bytes: Long get() = versions.sumOf { it.bytes } + folders.sumOf { it.bytes }
 
     fun bytesOf(packageName: String): Long = versions.filter { it.packageName == packageName }.sumOf { it.bytes }
 }
 
-// The engine writes the parts of every app of a run within minutes of each other.
+// Without a note of the run, its parts are known by lying within minutes of each other.
 private const val RUN_GAP_S = 600L
 
-/** Finds the runs behind the versions and snapshots, and returns the state after each, the newest first. */
-fun backupRuns(byApp: Map<String, List<AppVersion>>, folders: List<FolderStand> = emptyList()): List<BackupRun> {
+/** Finds the backups behind the versions and snapshots, and returns the state after each, the newest first. */
+fun backupRuns(byApp: Map<String, List<AppVersion>>, folders: List<FolderStand> = emptyList(), noted: List<PhoneRun> = emptyList()): List<BackupRun> {
     val versions = byApp.values.flatten()
-    val ends = mutableListOf<LongRange>()
+    val backups = noted.filter { it.kind == "backup" }
+    val ends = mutableListOf<Pair<LongRange, PhoneRun?>>()
     for (at in (versions.map { it.at } + folders.map { it.at }).sorted()) {
+        val by = backups.firstOrNull { it.covers(at) }
         val last = ends.lastOrNull()
-        if (last != null && at - last.last <= RUN_GAP_S) ends[ends.lastIndex] = last.first..at else ends += at..at
+        if (last != null && last.second == by && (by != null || at - last.first.last <= RUN_GAP_S)) ends[ends.lastIndex] = last.first.first..at to by else ends += at..at to by
     }
-    return ends.reversed().map { run ->
+    return ends.reversed().map { (run, by) ->
         BackupRun(
             at = run.last,
             versions = versions.filter { it.at <= run.last }.groupBy { it.packageName to it.part }.map { (_, all) -> all.maxBy { it.at } },
             folders = folders.filter { it.at <= run.last }.groupBy { it.setId }.map { (_, all) -> all.maxBy { it.at } }.sortedBy { it.name.lowercase() },
             protected = versions.any { it.at in run && it.protected },
+            by = by,
         )
     }
 }

@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineRun
+import bombvault.halleluja.design.engine.PhoneRun
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,6 +25,30 @@ class HistoryTest {
     fun aBackupRunShowsOnlyWhenItFailed() {
         val days = history(emptyList(), listOf(run("backup", 10, "success"), run("backup", 20, "failed"), run("backup", 30, "running")), emptyMap(), ZoneOffset.UTC)
         assertEquals(listOf<Happened>(Happened.BackupFailed(20, "DCIM", "no room")), days.values.single())
+    }
+
+    @Test
+    fun aFolderThatFailedInARunIsNotToldTwice() {
+        val phone = PhoneRun("p1", "backup", "failed", startedAt = 10, finishedAt = 30, failed = 1, error = "DCIM: no room")
+        val days = history(emptyList(), listOf(run("backup", 20, "failed")), emptyMap(), ZoneOffset.UTC, listOf(phone))
+        assertEquals(listOf<Happened>(Happened.BackupFailed(10, "", "DCIM: no room")), days.values.single())
+    }
+
+    @Test
+    fun aBackupWithAFailureShowsOnceWithItsRun() {
+        val phone = PhoneRun("p1", "backup", "failed", startedAt = 10, finishedAt = 30, apps = 3, failed = 1)
+        val days = history(listOf(BackupRun(25, emptyList(), by = phone)), emptyList(), emptyMap(), ZoneOffset.UTC, listOf(phone))
+        assertEquals(1, (days.values.single().single() as Happened.Backup).run.by?.failed)
+    }
+
+    @Test
+    fun aRestoreOfAppsNamesTheOneAppOrCountsThem() {
+        val phone = listOf(
+            PhoneRun("p2", "restore", "success", startedAt = 50, finishedAt = 60, apps = 4, bytes = 8),
+            PhoneRun("p1", "restore", "success", startedAt = 10, finishedAt = 30, subject = "Notes", apps = 1, bytes = 5),
+        )
+        val days = history(emptyList(), emptyList(), emptyMap(), ZoneOffset.UTC, phone)
+        assertEquals(listOf<Happened>(Happened.Restore(50, "", 8, true, 4), Happened.Restore(10, "Notes", 5, true, 1)), days.values.single())
     }
 
     @Test

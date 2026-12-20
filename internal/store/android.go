@@ -77,6 +77,16 @@ type AndroidAppBackup struct {
 	SnapshotID string
 	At         int64
 	Bytes      int64
+	// Label, VersionName and VersionCode are the app as it was then, empty for
+	// a backup that did not say.
+	Label       string
+	VersionName string
+	VersionCode int64
+	// Files is how many files it read, nil when that is not known.
+	Files *int64
+	// Imported is a backup another phone made. It does not show that the app
+	// was ever on this one.
+	Imported bool
 }
 
 // AndroidAppVersion is a backup of a part as the Apps page lists it, with the
@@ -93,8 +103,9 @@ var ErrNoAndroidVersion = errors.New("no such backup version")
 
 // RecordAndroidAppBackup notes a finished backup of a part as a new version.
 func (r *Repo) RecordAndroidAppBackup(b AndroidAppBackup) error {
-	_, err := r.db.Exec(`INSERT INTO android_app_versions (package, part, repo, snapshot_id, at, bytes) VALUES (?, ?, ?, ?, ?, ?)`,
-		b.Package, b.Part, b.Repo, b.SnapshotID, b.At, b.Bytes)
+	_, err := r.db.Exec(`INSERT INTO android_app_versions
+		(package, part, repo, snapshot_id, at, bytes, label, version_name, version_code, files, imported) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		b.Package, b.Part, b.Repo, b.SnapshotID, b.At, b.Bytes, b.Label, b.VersionName, b.VersionCode, b.Files, b.Imported)
 	if err != nil {
 		return fmt.Errorf("RecordAndroidAppBackup: %w", err)
 	}
@@ -103,7 +114,7 @@ func (r *Repo) RecordAndroidAppBackup(b AndroidAppBackup) error {
 
 // AndroidAppBackups lists the newest backup of every part of every app.
 func (r *Repo) AndroidAppBackups() ([]AndroidAppBackup, error) {
-	rows, err := r.db.Query(`SELECT package, part, repo, snapshot_id, at, bytes FROM android_app_versions v
+	rows, err := r.db.Query(`SELECT ` + androidBackupColumns + ` FROM android_app_versions v
 		WHERE id = (SELECT id FROM android_app_versions WHERE package = v.package AND part = v.part ORDER BY at DESC, id DESC LIMIT 1)
 		ORDER BY package, part`)
 	if err != nil {
@@ -113,7 +124,7 @@ func (r *Repo) AndroidAppBackups() ([]AndroidAppBackup, error) {
 	var out []AndroidAppBackup
 	for rows.Next() {
 		var b AndroidAppBackup
-		if err := rows.Scan(&b.Package, &b.Part, &b.Repo, &b.SnapshotID, &b.At, &b.Bytes); err != nil {
+		if err := rows.Scan(b.columns()...); err != nil {
 			return nil, fmt.Errorf("AndroidAppBackups: %w", err)
 		}
 		out = append(out, b)
@@ -121,17 +132,26 @@ func (r *Repo) AndroidAppBackups() ([]AndroidAppBackup, error) {
 	return out, rows.Err()
 }
 
-const androidVersionColumns = `id, package, part, repo, snapshot_id, at, bytes, note, protected`
+const (
+	androidBackupColumns  = `package, part, repo, snapshot_id, at, bytes, label, version_name, version_code, files, imported`
+	androidVersionColumns = androidBackupColumns + `, id, note, protected`
+)
+
+// columns are the places a row of androidBackupColumns is read into.
+func (b *AndroidAppBackup) columns() []any {
+	return []any{&b.Package, &b.Part, &b.Repo, &b.SnapshotID, &b.At, &b.Bytes, &b.Label, &b.VersionName, &b.VersionCode, &b.Files, &b.Imported}
+}
 
 func scanAndroidVersion(sc interface{ Scan(...any) error }) (AndroidAppVersion, error) {
 	var v AndroidAppVersion
-	err := sc.Scan(&v.ID, &v.Package, &v.Part, &v.Repo, &v.SnapshotID, &v.At, &v.Bytes, &v.Note, &v.Protected)
+	err := sc.Scan(append(v.columns(), &v.ID, &v.Note, &v.Protected)...)
 	return v, err
 }
 
-// AndroidAppVersions lists every backup of an app, newest first.
+// AndroidAppVersions lists every backup of an app, or of all of them for an
+// empty package, newest first.
 func (r *Repo) AndroidAppVersions(pkg string) ([]AndroidAppVersion, error) {
-	rows, err := r.db.Query(`SELECT `+androidVersionColumns+` FROM android_app_versions WHERE package = ? ORDER BY at DESC, id DESC`, pkg)
+	rows, err := r.db.Query(`SELECT `+androidVersionColumns+` FROM android_app_versions WHERE ?1 = '' OR package = ?1 ORDER BY at DESC, id DESC`, pkg)
 	if err != nil {
 		return nil, fmt.Errorf("AndroidAppVersions: %w", err)
 	}

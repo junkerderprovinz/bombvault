@@ -36,7 +36,12 @@ type Protector interface {
 type Result struct {
 	SnapshotID string
 	Bytes      uint64
+	// Files is nil when the repository did not say what it read.
+	Files *FileCounts
 }
+
+// FileCounts are the files of a backup, Total of them, against the one before.
+type FileCounts struct{ Total, New, Changed int64 }
 
 // Engine backs up and restores apps.
 type Engine struct {
@@ -78,6 +83,9 @@ type PartResult struct {
 	Part     Part   `json:"part"`
 	Snapshot string `json:"snapshot,omitempty"`
 	Bytes    uint64 `json:"bytes"`
+	// Files is nil where nothing was counted, which includes the parts that
+	// are one file the engine writes itself.
+	Files *FileCounts `json:"-"`
 	// Skipped is a part the app does not have, such as media of an app that
 	// never wrote any.
 	Skipped bool `json:"skipped,omitempty"`
@@ -150,7 +158,7 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 		if err != nil {
 			return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
 		}
-		rep.Parts = append(rep.Parts, PartResult{Part: part, Snapshot: res.SnapshotID, Bytes: res.Bytes})
+		rep.Parts = append(rep.Parts, PartResult{Part: part, Snapshot: res.SnapshotID, Bytes: res.Bytes, Files: res.Files})
 	}
 	return rep, nil
 }
