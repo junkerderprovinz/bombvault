@@ -7,8 +7,10 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/group"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -101,5 +103,156 @@ func TestAPhoneGetsNoLoginWithoutAReceiver(t *testing.T) {
 	status, body := phoneReceiverCall(attic, "phone", group.KindPhone)
 	if status != http.StatusNotFound {
 		t.Fatalf("status %d: %s", status, body)
+	}
+}
+
+type phoneLogin struct {
+	User     string `json:"user"`
+	Password string `json:"password"`
+}
+
+func phoneLoginOn(t *testing.T, in *instance, id string) phoneLogin {
+	t.Helper()
+	status, body := phoneReceiverCall(in, id, group.KindPhone)
+	var out phoneLogin
+	if err := json.Unmarshal(body, &out); err != nil || status != http.StatusOK || out.User == "" || out.Password == "" {
+		t.Fatalf("login of %s: status %d: %s", id, status, body)
+	}
+	return out
+}
+
+// receiverLetsIn reports whether the htpasswd file of the receiver in runs
+// names user.
+func receiverLetsIn(t *testing.T, in *instance, user string) bool {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(in.svc.cfg.HostMountRoot, "restic", htpasswdName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Contains("\n"+string(raw), "\n"+user+":")
+}
+
+func TestARemovedPhoneLosesItsReceiverLoginAndKeepsItsBackups(t *testing.T) {
+	for name, remove := range map[string]func(*testing.T, *instance) string{
+		"its card": func(t *testing.T, in *instance) string {
+			rows, err := in.st.ListFleetPeers()
+			if err != nil {
+				t.Fatal(err)
+			}
+			return "/api/fleet/peers/" + rows[0].ID
+		},
+		"the member": func(*testing.T, *instance) string { return "/api/group/members/phone" },
+	} {
+		t.Run(name, func(t *testing.T) {
+			attic := newInstance(t, "attic", strings.Repeat("b2", 32))
+			runReceiver(t, attic)
+			listPhone(t, attic, "phone", true)
+			login := phoneLoginOn(t, attic, "phone")
+			backup := filepath.Join(attic.svc.cfg.HostMountRoot, "restic", login.User, "BombVault", "config")
+			if err := os.MkdirAll(filepath.Dir(backup), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(backup, []byte("repository"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			if code, out := attic.do(t, http.MethodDelete, remove(t, attic), nil); code != http.StatusOK || out["ok"] != true {
+				t.Fatalf("remove: %d %v", code, out)
+			}
+
+			if receiverLetsIn(t, attic, login.User) {
+				t.Error("the receiver still lets the phone in")
+			}
+			if logins, err := attic.st.ListReceiverLogins(); err != nil || len(logins) != 0 {
+				t.Errorf("logins = %v, %v", logins, err)
+			}
+			if _, err := os.Stat(backup); err != nil {
+				t.Errorf("the backups of the phone: %v", err)
+			}
+			if status, body := phoneReceiverCall(attic, "phone", group.KindPhone); status == http.StatusOK {
+				t.Errorf("a removed phone got a login: %s", body)
+			}
+		})
+	}
+}
+
+func TestAPhoneTakenOutOfTheGroupLosesItsReceiverLogin(t *testing.T) {
+	tower := newInstance(t, "tower", strings.Repeat("a1", 32))
+	attic := newInstance(t, "attic", strings.Repeat("b2", 32))
+	runReceiver(t, attic)
+	words, relayURL := groupOf(t, tower, attic)
+	for name, by := range map[string]*instance{"attic": attic, "tower": tower} {
+		ph := joinPhone(t, relayURL, words, attic)
+		for deadline := time.Now().Add(10 * time.Second); !isMember(tower, ph.id); time.Sleep(20 * time.Millisecond) {
+			if time.Now().After(deadline) {
+				t.Fatal("tower never saw the phone")
+			}
+		}
+		status, body := ph.ask(attic.id(t), ph.id, "/api/group/peer/phone-receiver", []byte(`{}`))
+		var login phoneLogin
+		if err := json.Unmarshal(body, &login); err != nil || status != http.StatusOK || !receiverLetsIn(t, attic, login.User) {
+			t.Fatalf("setup: %d %s %v", status, body, err)
+		}
+
+		if code, out := by.do(t, http.MethodPost, "/api/group/members/"+ph.ident.ID()+"/refuse", nil); code != http.StatusOK || out["ok"] != true {
+			t.Fatalf("refuse: %d %v", code, out)
+		}
+
+		for deadline := time.Now().Add(10 * time.Second); receiverLetsIn(t, attic, login.User); time.Sleep(20 * time.Millisecond) {
+			if time.Now().After(deadline) {
+				t.Fatalf("%s is still let in after %s took the phone out", login.User, name)
+			}
+		}
+	}
+}
+
+func TestAPhoneLetInAgainGetsItsFolderBack(t *testing.T) {
+	for name, end := range map[string]func(*testing.T, *instance){
+		"revoked": func(t *testing.T, in *instance) {
+			if err := in.svc.RevokeReceiverLogin(context.Background(), "phone"); err != nil {
+				t.Fatal(err)
+			}
+		},
+		"the receiver is set up anew": func(t *testing.T, in *instance) {
+			if err := in.st.DeleteReceiverServer(); err != nil {
+				t.Fatal(err)
+			}
+			if err := in.st.SaveReceiverServer(store.ReceiverServer{ContainerName: "rest-server", Folder: "restic", Port: 8001, User: "outsider", Host: "192.168.1.21"}); err != nil {
+				t.Fatal(err)
+			}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			attic := newInstance(t, "attic", strings.Repeat("b2", 32))
+			runReceiver(t, attic)
+			listPhone(t, attic, "phone", true)
+			first := phoneLoginOn(t, attic, "phone")
+
+			end(t, attic)
+			listPhone(t, attic, "another", true)
+			other := phoneLoginOn(t, attic, "another")
+			rows, err := attic.st.ListFleetPeers()
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, p := range rows {
+				if p.Name = "Pixel 9"; p.MemberID == "phone" {
+					if err := attic.st.UpdateFleetPeer(p); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			again := phoneLoginOn(t, attic, "phone")
+
+			if again.User != first.User || again.Password == first.Password {
+				t.Errorf("login = %+v after %+v, want the same user with a new password", again, first)
+			}
+			if other.User == first.User {
+				t.Errorf("another phone got the folder of the first, %s", other.User)
+			}
+			if !receiverLetsIn(t, attic, again.User) {
+				t.Error("the receiver does not know the new login")
+			}
+		})
 	}
 }

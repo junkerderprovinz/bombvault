@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/junkerderprovinz/bombvault/internal/remotes"
+	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
 const (
@@ -96,19 +97,25 @@ func (s *Service) renew(ctx context.Context, again *renewal, d remotes.Draft) er
 		return err
 	}
 	return s.replaceRemote(again.remote, d.Backend, again.stored, options, func(check string) error {
-		_, initialized, err := s.probeOffsiteRepo(ctx, "rclone:"+check+":"+again.dir, mode)
-		if _, other := errors.AsType[*otherEncryptionErr](err); other {
-			return nil
-		}
-		if errors.Is(err, errRepoWrongKey) {
-			return errOtherAccount
-		}
-		if err != nil || initialized {
-			return err
-		}
-		if s.recordedEstablishment(again.repo) != repoNeverEstablished {
-			return errOtherAccount
-		}
-		return nil
+		return s.opensAgain(ctx, again.repo, "rclone:"+check+":"+again.dir, mode)
 	})
+}
+
+// opensAgain checks that loc, where a new login reaches the place kept at was,
+// still holds the place's backups. A place without any yet only has to answer.
+func (s *Service) opensAgain(ctx context.Context, was, loc string, mode restic.Mode) error {
+	_, initialized, err := s.probeOffsiteRepo(ctx, loc, mode)
+	if _, other := errors.AsType[*otherEncryptionErr](err); other {
+		return nil
+	}
+	if errors.Is(err, errRepoWrongKey) {
+		return errOtherAccount
+	}
+	if err != nil || initialized {
+		return err
+	}
+	if s.recordedEstablishment(was) != repoNeverEstablished {
+		return errOtherAccount
+	}
+	return nil
 }

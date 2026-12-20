@@ -26,4 +26,5 @@
     <string name="cloud_again">Zaloguj się ponownie</string>
     <string name="cloud_renewed">Logowanie znów działa. Twoje kopie powstają dalej jak dotąd.</string>
     <string name="cloud_other_account">Na tym koncie nie ma twoich kopii. Zaloguj się na poprzednie konto.</string>
+    <string name="cloud_other_server">Na tym serwerze nie ma twoich kopii. Wybierz poprzedni albo nowe miejsce dla nich.</string>
 </resources>

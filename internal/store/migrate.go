@@ -4380,6 +4380,14 @@ ALTER TABLE android_app_versions ADD COLUMN version_code INTEGER NOT NULL DEFAUL
 ALTER TABLE android_app_versions ADD COLUMN files INTEGER;
 ALTER TABLE android_app_versions ADD COLUMN imported INTEGER NOT NULL DEFAULT 0;`,
 	},
+	{
+		// A member that is let in again gets its user back, and with it the
+		// folder its backups are in.
+		version:          androidMigrationBase + 5,
+		name:             "receiver_logins_revoked_at",
+		alreadySatisfied: columnPresent("receiver_logins", "revoked_at"),
+		sql:              `ALTER TABLE receiver_logins ADD COLUMN revoked_at INTEGER NOT NULL DEFAULT 0;`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own

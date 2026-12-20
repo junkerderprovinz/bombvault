@@ -26,4 +26,5 @@
     <string name="cloud_again">फिर से साइन इन करें</string>
     <string name="cloud_renewed">आप फिर से साइन इन हो गए हैं। आपके बैकअप पहले की तरह चलते रहेंगे।</string>
     <string name="cloud_other_account">इस खाते में आपके बैकअप नहीं हैं। उसी खाते से साइन इन करें जो आप पहले इस्तेमाल करते थे।</string>
+    <string name="cloud_other_server">इस सर्वर पर आपके बैकअप नहीं हैं। वही सर्वर चुनें जो आप पहले इस्तेमाल करते थे, या उनके लिए नई जगह चुनें।</string>
 </resources>

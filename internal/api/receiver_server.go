@@ -748,15 +748,9 @@ func (s *Service) issueReceiverLogin(ctx context.Context, rs store.ReceiverServe
 		return l.User, string(plain), nil
 	}
 
-	logins, err := s.store.ListReceiverLogins()
-	if err != nil {
+	if user, err = s.receiverUserFor(rs, memberID, name); err != nil {
 		return "", "", err
 	}
-	taken := map[string]bool{rs.User: true}
-	for _, l := range logins {
-		taken[l.User] = true
-	}
-	user = uniqueReceiverUser(defaultReceiverUser(name), taken)
 	password, enc, err := s.addHtpasswdUser(rs.Folder, user)
 	if err != nil {
 		return "", "", err
@@ -766,6 +760,24 @@ func (s *Service) issueReceiverLogin(ctx context.Context, rs store.ReceiverServe
 	}
 	s.reloadReceiver(ctx, rs)
 	return user, password, nil
+}
+
+// receiverUserFor is the user memberID signs into the receiver as: the one it
+// had before, since its backups are in the folder of that name, or else one
+// made from name that nobody has or had.
+func (s *Service) receiverUserFor(rs store.ReceiverServer, memberID, name string) (string, error) {
+	users, err := s.store.ReceiverUsers()
+	if err != nil {
+		return "", err
+	}
+	if user := users[memberID]; user != "" && user != rs.User {
+		return user, nil
+	}
+	taken := map[string]bool{rs.User: true}
+	for _, user := range users {
+		taken[user] = true
+	}
+	return uniqueReceiverUser(defaultReceiverUser(name), taken), nil
 }
 
 // handlePeerPhoneReceiver gives a phone of the group a login on the receiver
@@ -799,22 +811,38 @@ func (s *Service) handlePeerPhoneReceiver(w http.ResponseWriter, r *http.Request
 		writeJSON(w, http.StatusConflict, failEnvelope(errReceiverNeedsHost))
 		return
 	}
-	name := sender.ID
-	if rows, err := s.store.ListFleetPeers(); err == nil {
-		for _, p := range rows {
-			if p.MemberID == sender.ID && p.Name != "" {
-				name = p.Name
-			}
-		}
+	user, password, err := s.phoneReceiverLogin(r.Context(), rs, sender.ID)
+	if errors.Is(err, errPeerNotAllowed) {
+		writeJSON(w, http.StatusForbidden, failEnvelope(err))
+		return
 	}
-	s.receiverMu.Lock()
-	user, password, err := s.issueReceiverLogin(r.Context(), rs, sender.ID, name)
-	s.receiverMu.Unlock()
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, failEnvelope(err))
 		return
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"host": host, "port": rs.Port, "user": user, "password": password}))
+}
+
+// phoneReceiverLogin returns the login of the phone memberID, creating it when
+// it has none. The list is read under the lock a revoke takes, so a phone that
+// is removed meanwhile gets none.
+func (s *Service) phoneReceiverLogin(ctx context.Context, rs store.ReceiverServer, memberID string) (user, password string, err error) {
+	s.receiverMu.Lock()
+	defer s.receiverMu.Unlock()
+	rows, err := s.store.ListFleetPeers()
+	if err != nil {
+		return "", "", err
+	}
+	if !listsPhone(rows, memberID) {
+		return "", "", errPeerNotAllowed
+	}
+	name := memberID
+	for _, p := range rows {
+		if p.MemberID == memberID && p.Name != "" {
+			name = p.Name
+		}
+	}
+	return s.issueReceiverLogin(ctx, rs, memberID, name)
 }
 
 // RevokeReceiverLogin takes a member's login off the receiver. What the member
@@ -836,7 +864,7 @@ func (s *Service) RevokeReceiverLogin(ctx context.Context, memberID string) erro
 	if err := s.writeHtpasswd(rs.Folder, l.User, ""); err != nil {
 		return err
 	}
-	if err := s.store.DeleteReceiverLogin(memberID); err != nil {
+	if err := s.store.RevokeReceiverLogin(memberID); err != nil {
 		return err
 	}
 	s.reloadReceiver(ctx, rs)

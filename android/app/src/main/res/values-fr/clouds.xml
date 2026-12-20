@@ -26,4 +26,5 @@
     <string name="cloud_again">Se reconnecter</string>
     <string name="cloud_renewed">La connexion fonctionne à nouveau. Tes sauvegardes continuent comme avant.</string>
     <string name="cloud_other_account">Tes sauvegardes ne sont pas sur ce compte. Connecte-toi avec celui que tu utilisais avant.</string>
+    <string name="cloud_other_server">Tes sauvegardes ne sont pas sur ce serveur. Choisis celui que tu utilisais avant, ou un nouvel emplacement pour elles.</string>
 </resources>

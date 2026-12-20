@@ -26,4 +26,5 @@
     <string name="cloud_again">Logga in igen</string>
     <string name="cloud_renewed">Du är inloggad igen. Dina säkerhetskopior fortsätter som förut.</string>
     <string name="cloud_other_account">Dina säkerhetskopior finns inte på det här kontot. Logga in med det du använde förut.</string>
+    <string name="cloud_other_server">Dina säkerhetskopior finns inte på den här servern. Välj den du använde förut eller en ny plats för dem.</string>
 </resources>

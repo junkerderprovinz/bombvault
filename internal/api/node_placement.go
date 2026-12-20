@@ -270,15 +270,9 @@ func (s *Service) receiverNodeLogin(ctx context.Context, rs store.ReceiverServer
 		}
 		return l.User, string(plain), nil
 	}
-	logins, err := s.store.ListReceiverLogins()
-	if err != nil {
+	if user, err = s.receiverUserFor(rs, n.ID, n.Name); err != nil {
 		return "", "", err
 	}
-	taken := map[string]bool{rs.User: true}
-	for _, l := range logins {
-		taken[l.User] = true
-	}
-	user = uniqueReceiverUser(defaultReceiverUser(n.Name), taken)
 	password, enc, err := s.addHtpasswdUser(rs.Folder, user)
 	if err != nil {
 		return "", "", err

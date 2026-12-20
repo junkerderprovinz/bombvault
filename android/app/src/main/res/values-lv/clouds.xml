@@ -26,4 +26,5 @@
     <string name="cloud_again">Pierakstīties vēlreiz</string>
     <string name="cloud_renewed">Tu atkal esi pierakstījies. Tavas dublējumkopijas turpinās kā iepriekš.</string>
     <string name="cloud_other_account">Šajā kontā tavu dublējumkopiju nav. Pieraksties ar to, kuru lietoji iepriekš.</string>
+    <string name="cloud_other_server">Šajā serverī tavu dublējumkopiju nav. Izvēlies to, kuru lietoji iepriekš, vai jaunu vietu tām.</string>
 </resources>

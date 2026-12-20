@@ -401,6 +401,16 @@ class EngineApi(private val transport: Transport) {
     }
 
     /**
+     * Puts the login in [location], the address of this phone's folder on a
+     * server's receiver, into the place [repo] and every other one there. A
+     * server without the backups of [repo] is refused with the code
+     * [OTHER_ACCOUNT], and the old login is kept.
+     */
+    suspend fun renewReceiver(repo: String, location: String) {
+        post("/api/android/storage/login", JSONObject().put("repo", repo).put("location", location))
+    }
+
+    /**
      * Starts the sign-in of a storage and returns the address of its page, which
      * has to open in a browser of this phone. [done] and [failed] are the lines
      * that page can end with.

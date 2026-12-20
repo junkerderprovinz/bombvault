@@ -205,6 +205,7 @@ func (s *Service) applyGroupConfig() (store.GroupState, bool) {
 		Store:      kitStore{s},
 		Former:     s.formerRoster,
 		OnRemoved:  s.removedFromGroup,
+		OnRemove:   s.phoneTakenOut,
 		Keeper:     moveKeeper{s},
 		Fortress:   s.fortressNow,
 	})
@@ -271,6 +272,28 @@ func (s *Service) removedFromGroup() {
 	log.Print("group: another instance took this one out of the group")
 	if err := s.leaveGroup(); err != nil {
 		log.Printf("group: leave: %v", err)
+	}
+}
+
+// phoneTakenOut ends the receiver login of a phone that was refused or taken
+// out of the group, which goes by kitID there.
+func (s *Service) phoneTakenOut(kitID string) {
+	id := group.PhoneIDOf(kitID)
+	if id == "" {
+		return
+	}
+	// A pinned phone keeps the id it was paired under, which need not come from its key.
+	pinned, err := s.store.MemberKeys()
+	if err != nil {
+		log.Printf("group: %v", err)
+	}
+	for old, key := range pinned {
+		if kitmember.ID(kitmember.KindMobile, key) == kitID {
+			id = old
+		}
+	}
+	if err := s.dropReceiverLogin(context.Background(), id); err != nil {
+		log.Printf("receiver: end the login of phone %q: %v", id, err) //nolint:gosec // G706: the id is quoted
 	}
 }
 
@@ -1334,10 +1357,13 @@ func (h *Handler) handleApproveMember(w http.ResponseWriter, r *http.Request) {
 // handleRefuseMember turns away a member that waits for approval, for good:
 // its key stays shut out. POST /api/group/members/{id}/refuse
 func (h *Handler) handleRefuseMember(w http.ResponseWriter, r *http.Request) {
-	if err := h.svc.pairing().Remove(r.PathValue("id")); err != nil {
+	id := r.PathValue("id")
+	if err := h.svc.pairing().Remove(id); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	// The pairing inside a fortress has no OnRemove.
+	h.svc.phoneTakenOut(id)
 	h.writeGroupView(w)
 }
 

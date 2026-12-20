@@ -26,4 +26,5 @@
     <string name="cloud_again">Új bejelentkezés</string>
     <string name="cloud_renewed">Újra be vagy jelentkezve. A mentéseid úgy folytatódnak, mint eddig.</string>
     <string name="cloud_other_account">Ebben a fiókban nincsenek meg a mentéseid. Jelentkezz be azzal, amelyiket korábban használtad.</string>
+    <string name="cloud_other_server">Ezen a szerveren nincsenek meg a mentéseid. Válaszd azt, amelyiket korábban használtad, vagy keress nekik új helyet.</string>
 </resources>

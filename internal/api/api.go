@@ -290,6 +290,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/android/wifi/backup", h.handleAndroidWifiBackup)
 	mux.HandleFunc("POST /api/android/wifi/restore", h.handleAndroidWifiRestore)
 	mux.HandleFunc("GET /api/android/storage", h.handleAndroidStorage)
+	mux.HandleFunc("POST /api/android/storage/login", h.handleAndroidStorageLogin)
 	mux.HandleFunc("GET /api/android/backups", h.handleAndroidBackups)
 	mux.HandleFunc("GET /api/android/cleanup", h.handleAndroidCleanup)
 	mux.HandleFunc("POST /api/android/cleanup", h.handleStartAndroidCleanup)

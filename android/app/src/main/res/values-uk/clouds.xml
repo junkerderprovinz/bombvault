@@ -26,4 +26,5 @@
     <string name="cloud_again">Увійти знову</string>
     <string name="cloud_renewed">Вхід знову виконано. Копії створюються далі, як раніше.</string>
     <string name="cloud_other_account">У цьому обліковому записі немає твоїх копій. Увійди в попередній.</string>
+    <string name="cloud_other_server">На цьому сервері немає твоїх копій. Вибери попередній або нове місце для них.</string>
 </resources>

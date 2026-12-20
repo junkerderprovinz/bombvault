@@ -26,4 +26,5 @@
     <string name="cloud_again">כניסה מחדש</string>
     <string name="cloud_renewed">הכניסה חודשה. הגיבויים שלך ממשיכים כמו קודם.</string>
     <string name="cloud_other_account">הגיבויים שלך לא נמצאים בחשבון הזה. יש להיכנס עם החשבון הקודם.</string>
+    <string name="cloud_other_server">הגיבויים שלך לא נמצאים בשרת הזה. אפשר לבחור את השרת הקודם או מקום חדש בשבילם.</string>
 </resources>
