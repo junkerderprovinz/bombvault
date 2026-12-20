@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">מפתח API</string>
+    <string name="cloud_token">אסימון</string>
+    <string name="cloud_code">קוד דו-שלבי</string>
+    <string name="cloud_site">תת-דומיין</string>
+    <string name="cloud_drive">מזהה הכונן</string>
+    <string name="cloud_workspace">מזהה סביבת העבודה</string>
+    <string name="cloud_hint_copy">אפשר להעתיק את זה מהחשבון שלך ב-%1$s.</string>
+    <string name="cloud_hint_app_password">יוצרים אותה בחשבון שלך ב-%1$s. הסיסמה הרגילה לא עובדת כאן.</string>
+    <string name="cloud_hint_make">אפשר ליצור אותה בהגדרות של %1$s.</string>
+    <string name="cloud_hint_login_token">יוצרים אסימון כניסה אישי בהגדרות האבטחה של Jottacloud. כל אסימון עובד פעם אחת.</string>
+    <string name="cloud_hint_filen">את המפתח מקבלים במחשב, בכלי שורת הפקודה של Filen. הפקודה היא filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">את האסימון הזה נותנת התמיכה של Ulož.to.</string>
+    <string name="cloud_hint_code">למלא רק אם החשבון שלך משתמש בכניסה דו-שלבית.</string>
+    <string name="cloud_hint_workspace">אפשר להשאיר ריק אם יש לך רק סביבת עבודה אחת.</string>
+    <string name="cloud_hint_site">החלק בכתובת שלך שלפני ‎.files.com.</string>
+    <string name="cloud_note_paid">בשביל זה צריך מינוי בתשלום ב-%1$s.</string>
+    <string name="cloud_note_icloud">אחרי 30 יום iCloud מבקש להתחבר שוב.</string>
+    <string name="cloud_no_photos">Google Photos מקבל רק תמונות וסרטונים, ולכן הגיבויים שלך לא יכולים להישמר שם.</string>
+    <string name="cloud_ask_code">צריך להזין את הקוד לחשבון שלך ב-%1$s.</string>
+    <string name="cloud_ask_icloud">צריך להזין את הקוד ש-Apple מציגה במכשירים האחרים שלך. אפשר להקליד sms כדי לקבל אותו בהודעה.</string>
+    <string name="cloud_ask_number">לאיזה מספר לשלוח את הקוד?</string>
+    <string name="cloud_ask_drive">צריך להזין את המספר של kDrive שלך. פותחים את kDrive בדפדפן והוא מופיע בכתובת אחרי ‎/drive/.</string>
+</resources>

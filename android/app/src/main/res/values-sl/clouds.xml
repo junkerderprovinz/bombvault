@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Ključ API</string>
+    <string name="cloud_token">Žeton</string>
+    <string name="cloud_code">Dvostopenjska koda</string>
+    <string name="cloud_site">Poddomena</string>
+    <string name="cloud_drive">ID pogona</string>
+    <string name="cloud_workspace">ID delovnega prostora</string>
+    <string name="cloud_hint_copy">Kopiraj to iz svojega računa %1$s.</string>
+    <string name="cloud_hint_app_password">Ustvari ga v svojem računu %1$s. Tvoje običajno geslo tu ne deluje.</string>
+    <string name="cloud_hint_make">Ustvariš ga lahko v nastavitvah storitve %1$s.</string>
+    <string name="cloud_hint_login_token">Ustvari osebni žeton za prijavo v varnostnih nastavitvah Jottaclouda. Vsak žeton velja samo enkrat.</string>
+    <string name="cloud_hint_filen">Ta ključ dobiš na računalniku z orodjem Filen za ukazno vrstico. Ukaz je filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Ta žeton ti da podpora Ulož.to.</string>
+    <string name="cloud_hint_code">Izpolni samo, če tvoj račun uporablja dvostopenjsko prijavo.</string>
+    <string name="cloud_hint_workspace">Pusti prazno, če imaš samo en delovni prostor.</string>
+    <string name="cloud_hint_site">Del tvojega naslova pred .files.com.</string>
+    <string name="cloud_note_paid">Za to potrebuješ plačljiv paket %1$s.</string>
+    <string name="cloud_note_icloud">Po 30 dneh te iCloud prosi za novo prijavo.</string>
+    <string name="cloud_no_photos">Google Photos sprejme samo slike in videe, zato tvojih kopij ne more hraniti.</string>
+    <string name="cloud_ask_code">Vpiši kodo za svoj račun %1$s.</string>
+    <string name="cloud_ask_icloud">Vpiši kodo, ki jo Apple pokaže na tvojih drugih napravah. Vpiši sms, da jo dobiš v sporočilu.</string>
+    <string name="cloud_ask_number">Na katero številko naj pride koda?</string>
+    <string name="cloud_ask_drive">Vpiši številko svojega kDrive. Odpri kDrive v brskalniku, v naslovu je za /drive/.</string>
+</resources>

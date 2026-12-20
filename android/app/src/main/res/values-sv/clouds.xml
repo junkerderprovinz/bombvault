@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API-nyckel</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Tvåstegskod</string>
+    <string name="cloud_site">Underdomän</string>
+    <string name="cloud_drive">Enhets-id</string>
+    <string name="cloud_workspace">Arbetsyte-id</string>
+    <string name="cloud_hint_copy">Kopiera det här från ditt %1$s-konto.</string>
+    <string name="cloud_hint_app_password">Skapa det i ditt %1$s-konto. Ditt vanliga lösenord fungerar inte här.</string>
+    <string name="cloud_hint_make">Du kan skapa det i inställningarna för %1$s.</string>
+    <string name="cloud_hint_login_token">Skapa en personlig inloggningstoken i Jottaclouds säkerhetsinställningar. Varje token fungerar en gång.</string>
+    <string name="cloud_hint_filen">Du får nyckeln på en dator med Filens kommandoradsverktyg. Kommandot är filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Du får den här token av supporten på Ulož.to.</string>
+    <string name="cloud_hint_code">Fyll bara i det här om ditt konto har tvåstegsinloggning.</string>
+    <string name="cloud_hint_workspace">Lämna tomt om du bara har en arbetsyta.</string>
+    <string name="cloud_hint_site">Den del av din adress som står före .files.com.</string>
+    <string name="cloud_note_paid">Det kräver ett betalt abonnemang hos %1$s.</string>
+    <string name="cloud_note_icloud">Efter 30 dagar ber iCloud dig att logga in igen.</string>
+    <string name="cloud_no_photos">Google Foto tar bara emot bilder och videor, så dina säkerhetskopior får inte plats där.</string>
+    <string name="cloud_ask_code">Ange koden för ditt %1$s-konto.</string>
+    <string name="cloud_ask_icloud">Ange koden som Apple visar på dina andra enheter. Skriv sms för att få den som meddelande.</string>
+    <string name="cloud_ask_number">Vilket nummer ska få koden?</string>
+    <string name="cloud_ask_drive">Ange numret på din kDrive. Öppna kDrive i webbläsaren, det står i adressen efter /drive/.</string>
+</resources>

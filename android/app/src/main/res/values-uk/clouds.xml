@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Ключ API</string>
+    <string name="cloud_token">Токен</string>
+    <string name="cloud_code">Код двофакторного входу</string>
+    <string name="cloud_site">Піддомен</string>
+    <string name="cloud_drive">ID диска</string>
+    <string name="cloud_workspace">ID робочого простору</string>
+    <string name="cloud_hint_copy">Скопіюй це зі свого облікового запису %1$s.</string>
+    <string name="cloud_hint_app_password">Створи його у своєму обліковому записі %1$s. Звичайний пароль тут не підійде.</string>
+    <string name="cloud_hint_make">Його можна створити в налаштуваннях %1$s.</string>
+    <string name="cloud_hint_login_token">Створи особистий токен для входу в налаштуваннях безпеки Jottacloud. Кожен токен працює один раз.</string>
+    <string name="cloud_hint_filen">Цей ключ можна отримати на комп\'ютері в консольній програмі Filen. Команда: filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Цей токен видає підтримка Ulož.to.</string>
+    <string name="cloud_hint_code">Заповнюй, лише якщо у твоєму обліковому записі увімкнено двофакторний вхід.</string>
+    <string name="cloud_hint_workspace">Залиш порожнім, якщо в тебе один робочий простір.</string>
+    <string name="cloud_hint_site">Частина твоєї адреси перед .files.com.</string>
+    <string name="cloud_note_paid">Для цього потрібен платний тариф %1$s.</string>
+    <string name="cloud_note_icloud">Через 30 днів iCloud попросить увійти знову.</string>
+    <string name="cloud_no_photos">Google Фото приймає лише фото й відео, тому копії там зберігати не можна.</string>
+    <string name="cloud_ask_code">Введи код для свого облікового запису %1$s.</string>
+    <string name="cloud_ask_icloud">Введи код, який Apple показує на інших твоїх пристроях. Напиши sms, щоб отримати його в повідомленні.</string>
+    <string name="cloud_ask_number">На який номер надіслати код?</string>
+    <string name="cloud_ask_drive">Введи номер свого kDrive. Відкрий kDrive у браузері, він буде в адресі після /drive/.</string>
+</resources>

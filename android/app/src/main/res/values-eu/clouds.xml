@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API gakoa</string>
+    <string name="cloud_token">Tokena</string>
+    <string name="cloud_code">Bi faktoreko kodea</string>
+    <string name="cloud_site">Azpidomeinua</string>
+    <string name="cloud_drive">Unitatearen IDa</string>
+    <string name="cloud_workspace">Laneko eremuaren IDa</string>
+    <string name="cloud_hint_copy">Kopiatu hau zure %1$s kontutik.</string>
+    <string name="cloud_hint_app_password">Sortu zure %1$s kontuan. Ohiko pasahitzak ez du hemen balio.</string>
+    <string name="cloud_hint_make">%1$s zerbitzuaren ezarpenetan sor dezakezu.</string>
+    <string name="cloud_hint_login_token">Sortu saio-hasierako token pertsonal bat Jottaclouden segurtasun-ezarpenetan. Token bakoitzak behin balio du.</string>
+    <string name="cloud_hint_filen">Gako hau ordenagailu batean lortzen da, Filenen komando-lerroko tresnarekin. Komandoa filen export-api-key da.</string>
+    <string name="cloud_hint_ulozto">Token hau Ulož.to zerbitzuaren laguntzak ematen dizu.</string>
+    <string name="cloud_hint_code">Bete hau zure kontuak bi faktore erabiltzen baditu bakarrik.</string>
+    <string name="cloud_hint_workspace">Utzi hutsik laneko eremu bakarra baduzu.</string>
+    <string name="cloud_hint_site">Zure helbidean .files.com aurretik dagoen zatia.</string>
+    <string name="cloud_note_paid">Horretarako ordainpeko %1$s plan bat behar duzu.</string>
+    <string name="cloud_note_icloud">30 egunen buruan, iCloudek berriro saioa hasteko eskatuko dizu.</string>
+    <string name="cloud_no_photos">Google Photosek argazkiak eta bideoak bakarrik hartzen ditu, beraz ezin ditu zure babeskopiak gorde.</string>
+    <string name="cloud_ask_code">Idatzi zure %1$s kontuko kodea.</string>
+    <string name="cloud_ask_icloud">Idatzi Applek zure beste gailuetan erakusten duen kodea. Idatzi sms mezu bidez jasotzeko.</string>
+    <string name="cloud_ask_number">Zein zenbakik jaso behar du kodea?</string>
+    <string name="cloud_ask_drive">Idatzi zure kDriveren zenbakia. Ireki kDrive nabigatzailean eta helbidean aurkituko duzu, /drive/ ondoren.</string>
+</resources>

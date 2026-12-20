@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API ключ</string>
+    <string name="cloud_token">Токен</string>
+    <string name="cloud_code">Двуфакторен код</string>
+    <string name="cloud_site">Поддомейн</string>
+    <string name="cloud_drive">ID на диска</string>
+    <string name="cloud_workspace">ID на работното пространство</string>
+    <string name="cloud_hint_copy">Копирай го от профила си в %1$s.</string>
+    <string name="cloud_hint_app_password">Създай я в профила си в %1$s. Обичайната ти парола не работи тук.</string>
+    <string name="cloud_hint_make">Можеш да я създадеш в настройките на %1$s.</string>
+    <string name="cloud_hint_login_token">Създай личен токен за вход в настройките за сигурност на Jottacloud. Всеки токен работи само веднъж.</string>
+    <string name="cloud_hint_filen">Този ключ се взима на компютър с програмата за команден ред на Filen. Командата е filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Този токен се получава от поддръжката на Ulož.to.</string>
+    <string name="cloud_hint_code">Попълни това само ако профилът ти е с двуфакторен вход.</string>
+    <string name="cloud_hint_workspace">Остави го празно, ако имаш само едно работно пространство.</string>
+    <string name="cloud_hint_site">Частта от адреса ти преди .files.com.</string>
+    <string name="cloud_note_paid">За това ти трябва платен план в %1$s.</string>
+    <string name="cloud_note_icloud">След 30 дни iCloud ще поиска да влезеш отново.</string>
+    <string name="cloud_no_photos">Google Photos приема само снимки и видеа, затова не може да пази архивите ти.</string>
+    <string name="cloud_ask_code">Въведи кода за профила си в %1$s.</string>
+    <string name="cloud_ask_icloud">Въведи кода, който Apple показва на другите ти устройства. Напиши sms, за да го получиш като съобщение.</string>
+    <string name="cloud_ask_number">На кой номер да дойде кодът?</string>
+    <string name="cloud_ask_drive">Въведи номера на своя kDrive. Отвори kDrive в браузъра и ще го видиш в адреса след /drive/.</string>
+</resources>

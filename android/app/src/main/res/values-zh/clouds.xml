@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API 密钥</string>
+    <string name="cloud_token">令牌</string>
+    <string name="cloud_code">两步验证码</string>
+    <string name="cloud_site">子域名</string>
+    <string name="cloud_drive">云盘 ID</string>
+    <string name="cloud_workspace">工作区 ID</string>
+    <string name="cloud_hint_copy">从你的 %1$s 账户中复制。</string>
+    <string name="cloud_hint_app_password">在你的 %1$s 账户中创建。平时的密码在这里不能用。</string>
+    <string name="cloud_hint_make">你可以在 %1$s 的设置中创建。</string>
+    <string name="cloud_hint_login_token">在 Jottacloud 的安全设置中创建个人登录令牌。每个令牌只能用一次。</string>
+    <string name="cloud_hint_filen">这个密钥要在电脑上用 Filen 的命令行工具获取。命令是 filen export-api-key。</string>
+    <string name="cloud_hint_ulozto">这个令牌由 Ulož.to 客服提供。</string>
+    <string name="cloud_hint_code">仅当你的账户开启了两步登录时才填写。</string>
+    <string name="cloud_hint_workspace">如果你只有一个工作区，就留空。</string>
+    <string name="cloud_hint_site">你的地址中 .files.com 前面的部分。</string>
+    <string name="cloud_note_paid">这需要 %1$s 的付费套餐。</string>
+    <string name="cloud_note_icloud">30 天后 iCloud 会要求你重新登录。</string>
+    <string name="cloud_no_photos">Google 相册只接收照片和视频，无法存放你的备份。</string>
+    <string name="cloud_ask_code">输入你的 %1$s 账户的验证码。</string>
+    <string name="cloud_ask_icloud">输入 Apple 在你其他设备上显示的代码。输入 sms 可通过短信接收。</string>
+    <string name="cloud_ask_number">哪个号码接收代码？</string>
+    <string name="cloud_ask_drive">输入你的 kDrive 编号。在浏览器中打开 kDrive，它在地址中 /drive/ 后面。</string>
+</resources>

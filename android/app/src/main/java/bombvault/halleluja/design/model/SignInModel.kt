@@ -59,7 +59,7 @@ class SignInModel(
         }
     }
 
-    /** Answers the question of [SignInStep.Choose] with the value of one of its choices. */
+    /** Answers the question of [SignInStep.Choose] with the value of one of its choices, or with what was typed when it has none. */
     suspend fun answer(value: String) {
         val question = (step.value as? SignInStep.Choose)?.question ?: return
         step.value = SignInStep.Waiting
@@ -92,6 +92,6 @@ class SignInModel(
 
     companion object {
         /** The storages that can be signed into in the browser, under the engine's names. */
-        val SERVICES = setOf("gdrive", "onedrive", "dropbox", "pcloud", "box", "yandex", "zoho", "hidrive", "sharefile", "putio", "huaweidrive")
+        val SERVICES: Set<String> = Clouds.all.filter { it.inBrowser }.map { it.id }.toSet()
     }
 }

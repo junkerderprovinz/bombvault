@@ -26,6 +26,7 @@ type draftMemory struct {
 
 type rememberedDraft struct {
 	learned map[string]string
+	paused  remotes.Pause
 	at      time.Time
 }
 
@@ -59,6 +60,7 @@ func (m *draftMemory) recall(key string, d *remotes.Draft) {
 	if !ok || time.Since(got.at) > draftMemoryKeep {
 		return
 	}
+	d.Paused = got.paused
 	for k, v := range got.learned {
 		d.Settings[k] = v
 		if d.Learned == nil {
@@ -92,7 +94,7 @@ func (m *draftMemory) keep(key string, d remotes.Draft) {
 		}
 		delete(m.seen, oldest)
 	}
-	m.seen[key] = rememberedDraft{learned: maps.Clone(d.Learned), at: time.Now()}
+	m.seen[key] = rememberedDraft{learned: maps.Clone(d.Learned), paused: d.Paused, at: time.Now()}
 }
 
 // setupAnswers are the fields that answer questions of rclone's setup.

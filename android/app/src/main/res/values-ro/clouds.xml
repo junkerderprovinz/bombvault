@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Cheie API</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Cod în doi pași</string>
+    <string name="cloud_site">Subdomeniu</string>
+    <string name="cloud_drive">ID-ul unității</string>
+    <string name="cloud_workspace">ID-ul spațiului de lucru</string>
+    <string name="cloud_hint_copy">Copiaz-o din contul tău %1$s.</string>
+    <string name="cloud_hint_app_password">Creeaz-o în contul tău %1$s. Parola obișnuită nu merge aici.</string>
+    <string name="cloud_hint_make">O poți crea în setările %1$s.</string>
+    <string name="cloud_hint_login_token">Creează un token personal de conectare în setările de securitate Jottacloud. Fiecare token merge o singură dată.</string>
+    <string name="cloud_hint_filen">Cheia se obține pe un calculator cu instrumentul Filen pentru linia de comandă. Comanda este filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Acest token îl primești de la asistența Ulož.to.</string>
+    <string name="cloud_hint_code">Completează doar dacă ai conectare în doi pași la contul tău.</string>
+    <string name="cloud_hint_workspace">Lasă gol dacă ai un singur spațiu de lucru.</string>
+    <string name="cloud_hint_site">Partea din adresa ta dinainte de .files.com.</string>
+    <string name="cloud_note_paid">Ai nevoie de un abonament plătit %1$s pentru asta.</string>
+    <string name="cloud_note_icloud">După 30 de zile, iCloud îți cere să te conectezi din nou.</string>
+    <string name="cloud_no_photos">Google Foto primește doar poze și videoclipuri, așa că nu poate păstra copiile tale.</string>
+    <string name="cloud_ask_code">Scrie codul pentru contul tău %1$s.</string>
+    <string name="cloud_ask_icloud">Scrie codul pe care Apple îl arată pe celelalte dispozitive ale tale. Scrie sms ca să îl primești în mesaj.</string>
+    <string name="cloud_ask_number">Ce număr să primească codul?</string>
+    <string name="cloud_ask_drive">Scrie numărul kDrive-ului tău. Deschide kDrive în browser și îl găsești în adresă după /drive/.</string>
+</resources>

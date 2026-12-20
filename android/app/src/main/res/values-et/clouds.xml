@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API võti</string>
+    <string name="cloud_token">Luba</string>
+    <string name="cloud_code">Kaheastmeline kood</string>
+    <string name="cloud_site">Alamdomeen</string>
+    <string name="cloud_drive">Ketta ID</string>
+    <string name="cloud_workspace">Tööruumi ID</string>
+    <string name="cloud_hint_copy">Kopeeri see oma %1$s kontolt.</string>
+    <string name="cloud_hint_app_password">Loo see oma %1$s kontol. Sinu tavaline parool siin ei tööta.</string>
+    <string name="cloud_hint_make">Selle saad luua %1$s seadetes.</string>
+    <string name="cloud_hint_login_token">Loo Jottacloudi turvaseadetes isiklik sisselogimisluba. Iga luba kehtib ühe korra.</string>
+    <string name="cloud_hint_filen">Selle võtme saad arvutis Fileni käsureatööriistaga. Käsk on filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Selle loa annab sulle Ulož.to tugi.</string>
+    <string name="cloud_hint_code">Täida see ainult siis, kui su kontol on kaheastmeline sisselogimine.</string>
+    <string name="cloud_hint_workspace">Jäta tühjaks, kui sul on ainult üks tööruum.</string>
+    <string name="cloud_hint_site">Sinu aadressi osa enne .files.com.</string>
+    <string name="cloud_note_paid">Selleks on vaja tasulist %1$s paketti.</string>
+    <string name="cloud_note_icloud">30 päeva pärast palub iCloud sul uuesti sisse logida.</string>
+    <string name="cloud_no_photos">Google Photos võtab vastu ainult pilte ja videoid, nii et varukoopiad sinna ei mahu.</string>
+    <string name="cloud_ask_code">Sisesta oma %1$s konto kood.</string>
+    <string name="cloud_ask_icloud">Sisesta kood, mida Apple sinu teistes seadmetes näitab. Kirjuta sms, et saada see sõnumina.</string>
+    <string name="cloud_ask_number">Millisele numbrile kood saata?</string>
+    <string name="cloud_ask_drive">Sisesta oma kDrive\'i number. Ava kDrive brauseris ja leiad selle aadressist pärast /drive/.</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Klíč API</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Dvoufázový kód</string>
+    <string name="cloud_site">Subdoména</string>
+    <string name="cloud_drive">ID disku</string>
+    <string name="cloud_workspace">ID pracovního prostoru</string>
+    <string name="cloud_hint_copy">Zkopíruj to ze svého účtu %1$s.</string>
+    <string name="cloud_hint_app_password">Vytvoř si ho ve svém účtu %1$s. Běžné heslo tady nefunguje.</string>
+    <string name="cloud_hint_make">Vytvoříš si ho v nastavení %1$s.</string>
+    <string name="cloud_hint_login_token">Vytvoř si osobní přihlašovací token v nastavení zabezpečení Jottacloudu. Každý token platí jen jednou.</string>
+    <string name="cloud_hint_filen">Tento klíč získáš na počítači v nástroji Filen pro příkazový řádek. Příkaz je filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Tento token ti dá podpora Ulož.to.</string>
+    <string name="cloud_hint_code">Vyplň jen tehdy, když má tvůj účet dvoufázové přihlášení.</string>
+    <string name="cloud_hint_workspace">Nech prázdné, pokud máš jen jeden pracovní prostor.</string>
+    <string name="cloud_hint_site">Část tvé adresy před .files.com.</string>
+    <string name="cloud_note_paid">Potřebuješ k tomu placený tarif %1$s.</string>
+    <string name="cloud_note_icloud">Po 30 dnech tě iCloud požádá o nové přihlášení.</string>
+    <string name="cloud_no_photos">Fotky Google berou jen obrázky a videa, zálohy se tam proto uložit nedají.</string>
+    <string name="cloud_ask_code">Zadej kód pro svůj účet %1$s.</string>
+    <string name="cloud_ask_icloud">Zadej kód, který Apple ukazuje na tvých ostatních zařízeních. Napiš sms a přijde ti jako zpráva.</string>
+    <string name="cloud_ask_number">Na které číslo má kód přijít?</string>
+    <string name="cloud_ask_drive">Zadej číslo svého kDrive. Otevři kDrive v prohlížeči a najdeš ho v adrese za /drive/.</string>
+</resources>

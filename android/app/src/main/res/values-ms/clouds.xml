@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Kunci API</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Kod dua faktor</string>
+    <string name="cloud_site">Subdomain</string>
+    <string name="cloud_drive">ID pemacu</string>
+    <string name="cloud_workspace">ID ruang kerja</string>
+    <string name="cloud_hint_copy">Salin ini daripada akaun %1$s anda.</string>
+    <string name="cloud_hint_app_password">Cipta ini dalam akaun %1$s anda. Kata laluan biasa anda tidak berfungsi di sini.</string>
+    <string name="cloud_hint_make">Anda boleh menciptanya dalam tetapan %1$s.</string>
+    <string name="cloud_hint_login_token">Cipta token log masuk peribadi dalam tetapan keselamatan Jottacloud. Setiap token berfungsi sekali sahaja.</string>
+    <string name="cloud_hint_filen">Kunci ini diperoleh pada komputer dengan alat baris perintah Filen. Perintahnya filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Token ini diberi oleh sokongan Ulož.to.</string>
+    <string name="cloud_hint_code">Isi ini hanya jika akaun anda menggunakan log masuk dua faktor.</string>
+    <string name="cloud_hint_workspace">Biarkan kosong jika anda hanya ada satu ruang kerja.</string>
+    <string name="cloud_hint_site">Bahagian alamat anda sebelum .files.com.</string>
+    <string name="cloud_note_paid">Anda perlukan pelan berbayar %1$s untuk ini.</string>
+    <string name="cloud_note_icloud">Selepas 30 hari iCloud meminta anda log masuk semula.</string>
+    <string name="cloud_no_photos">Google Photos hanya menerima gambar dan video, jadi sandaran anda tidak boleh disimpan di sana.</string>
+    <string name="cloud_ask_code">Masukkan kod untuk akaun %1$s anda.</string>
+    <string name="cloud_ask_icloud">Masukkan kod yang Apple tunjukkan pada peranti anda yang lain. Taip sms untuk menerimanya melalui mesej.</string>
+    <string name="cloud_ask_number">Nombor mana patut menerima kod?</string>
+    <string name="cloud_ask_drive">Masukkan nombor kDrive anda. Buka kDrive dalam pelayar dan nombor itu ada pada alamat selepas /drive/.</string>
+</resources>

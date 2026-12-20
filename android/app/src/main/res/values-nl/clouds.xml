@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API-sleutel</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Tweestapscode</string>
+    <string name="cloud_site">Subdomein</string>
+    <string name="cloud_drive">Schijf-ID</string>
+    <string name="cloud_workspace">Werkruimte-ID</string>
+    <string name="cloud_hint_copy">Kopieer dit uit je %1$s-account.</string>
+    <string name="cloud_hint_app_password">Maak dit aan in je %1$s-account. Je gewone wachtwoord werkt hier niet.</string>
+    <string name="cloud_hint_make">Je kunt dit aanmaken in de instellingen van %1$s.</string>
+    <string name="cloud_hint_login_token">Maak een persoonlijk inlogtoken aan in de beveiligingsinstellingen van Jottacloud. Elk token werkt één keer.</string>
+    <string name="cloud_hint_filen">Deze sleutel krijg je op een computer met het opdrachtregelprogramma van Filen. De opdracht is filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Dit token krijg je van de klantenservice van Ulož.to.</string>
+    <string name="cloud_hint_code">Vul dit alleen in als je account tweestapsverificatie gebruikt.</string>
+    <string name="cloud_hint_workspace">Laat dit leeg als je maar één werkruimte hebt.</string>
+    <string name="cloud_hint_site">Het deel van je adres vóór .files.com.</string>
+    <string name="cloud_note_paid">Hiervoor heb je een betaald abonnement van %1$s nodig.</string>
+    <string name="cloud_note_icloud">Na 30 dagen vraagt iCloud je om opnieuw in te loggen.</string>
+    <string name="cloud_no_photos">Google Foto\'s neemt alleen foto\'s en video\'s aan, dus je back-ups passen daar niet in.</string>
+    <string name="cloud_ask_code">Vul de code voor je %1$s-account in.</string>
+    <string name="cloud_ask_icloud">Vul de code in die Apple op je andere apparaten laat zien. Typ sms om hem als bericht te krijgen.</string>
+    <string name="cloud_ask_number">Welk nummer moet de code krijgen?</string>
+    <string name="cloud_ask_drive">Vul het nummer van je kDrive in. Open kDrive in de browser, dan staat het in het adres na /drive/.</string>
+</resources>

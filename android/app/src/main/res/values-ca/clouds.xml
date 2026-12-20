@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Clau d\'API</string>
+    <string name="cloud_token">Testimoni</string>
+    <string name="cloud_code">Codi de dos factors</string>
+    <string name="cloud_site">Subdomini</string>
+    <string name="cloud_drive">ID de la unitat</string>
+    <string name="cloud_workspace">ID de l\'espai de treball</string>
+    <string name="cloud_hint_copy">Copia-ho del teu compte de %1$s.</string>
+    <string name="cloud_hint_app_password">Crea-la al teu compte de %1$s. La contrasenya habitual no funciona aquí.</string>
+    <string name="cloud_hint_make">La pots crear a la configuració de %1$s.</string>
+    <string name="cloud_hint_login_token">Crea un testimoni d\'inici de sessió personal a la configuració de seguretat de Jottacloud. Cada testimoni serveix un sol cop.</string>
+    <string name="cloud_hint_filen">Aquesta clau s\'obté en un ordinador amb l\'eina de línia d\'ordres de Filen. L\'ordre és filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Aquest testimoni te\'l dona l\'assistència d\'Ulož.to.</string>
+    <string name="cloud_hint_code">Omple-ho només si el teu compte fa servir dos factors.</string>
+    <string name="cloud_hint_workspace">Deixa-ho buit si només tens un espai de treball.</string>
+    <string name="cloud_hint_site">La part de la teva adreça abans de .files.com.</string>
+    <string name="cloud_note_paid">Per a això et cal un pla de pagament de %1$s.</string>
+    <string name="cloud_note_icloud">Al cap de 30 dies, iCloud et demana que tornis a iniciar la sessió.</string>
+    <string name="cloud_no_photos">Google Photos només accepta fotos i vídeos, així que no hi caben les teves còpies.</string>
+    <string name="cloud_ask_code">Escriu el codi del teu compte de %1$s.</string>
+    <string name="cloud_ask_icloud">Escriu el codi que Apple mostra als teus altres dispositius. Escriu sms per rebre\'l en un missatge.</string>
+    <string name="cloud_ask_number">Quin número ha de rebre el codi?</string>
+    <string name="cloud_ask_drive">Escriu el número del teu kDrive. Obre kDrive al navegador i el trobaràs a l\'adreça després de /drive/.</string>
+</resources>

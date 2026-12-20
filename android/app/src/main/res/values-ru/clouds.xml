@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Ключ API</string>
+    <string name="cloud_token">Токен</string>
+    <string name="cloud_code">Код двухфакторного входа</string>
+    <string name="cloud_site">Поддомен</string>
+    <string name="cloud_drive">ID диска</string>
+    <string name="cloud_workspace">ID рабочего пространства</string>
+    <string name="cloud_hint_copy">Скопируй это из своего аккаунта %1$s.</string>
+    <string name="cloud_hint_app_password">Создай его в своём аккаунте %1$s. Обычный пароль здесь не подойдёт.</string>
+    <string name="cloud_hint_make">Его можно создать в настройках %1$s.</string>
+    <string name="cloud_hint_login_token">Создай личный токен для входа в настройках безопасности Jottacloud. Каждый токен работает один раз.</string>
+    <string name="cloud_hint_filen">Этот ключ можно получить на компьютере в консольной программе Filen. Команда: filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Этот токен выдаёт поддержка Ulož.to.</string>
+    <string name="cloud_hint_code">Заполняй, только если в твоём аккаунте включён двухфакторный вход.</string>
+    <string name="cloud_hint_workspace">Оставь пустым, если у тебя одно рабочее пространство.</string>
+    <string name="cloud_hint_site">Часть твоего адреса перед .files.com.</string>
+    <string name="cloud_note_paid">Для этого нужен платный тариф %1$s.</string>
+    <string name="cloud_note_icloud">Через 30 дней iCloud попросит войти снова.</string>
+    <string name="cloud_no_photos">Google Фото принимает только фото и видео, поэтому копии там хранить нельзя.</string>
+    <string name="cloud_ask_code">Введи код для своего аккаунта %1$s.</string>
+    <string name="cloud_ask_icloud">Введи код, который Apple показывает на других твоих устройствах. Напиши sms, чтобы получить его в сообщении.</string>
+    <string name="cloud_ask_number">На какой номер отправить код?</string>
+    <string name="cloud_ask_drive">Введи номер своего kDrive. Открой kDrive в браузере, он будет в адресе после /drive/.</string>
+</resources>

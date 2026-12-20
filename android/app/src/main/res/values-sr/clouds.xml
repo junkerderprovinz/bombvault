@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API кључ</string>
+    <string name="cloud_token">Токен</string>
+    <string name="cloud_code">Код у два корака</string>
+    <string name="cloud_site">Поддомен</string>
+    <string name="cloud_drive">ID диска</string>
+    <string name="cloud_workspace">ID радног простора</string>
+    <string name="cloud_hint_copy">Копирај ово са свог %1$s налога.</string>
+    <string name="cloud_hint_app_password">Направи је на свом %1$s налогу. Твоја обична лозинка овде не ради.</string>
+    <string name="cloud_hint_make">Можеш да је направиш у подешавањима услуге %1$s.</string>
+    <string name="cloud_hint_login_token">Направи лични токен за пријаву у безбедносним подешавањима услуге Jottacloud. Сваки токен важи само једном.</string>
+    <string name="cloud_hint_filen">Овај кључ добијаш на рачунару помоћу Filen алата за командну линију. Команда је filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Овај токен ти даје подршка Ulož.to.</string>
+    <string name="cloud_hint_code">Попуни само ако твој налог користи пријаву у два корака.</string>
+    <string name="cloud_hint_workspace">Остави празно ако имаш само један радни простор.</string>
+    <string name="cloud_hint_site">Део твоје адресе испред .files.com.</string>
+    <string name="cloud_note_paid">За ово ти треба плаћени %1$s пакет.</string>
+    <string name="cloud_note_icloud">После 30 дана iCloud тражи да се поново пријавиш.</string>
+    <string name="cloud_no_photos">Google Photos прима само слике и видео, па не може да чува твоје копије.</string>
+    <string name="cloud_ask_code">Упиши код за свој %1$s налог.</string>
+    <string name="cloud_ask_icloud">Упиши код који Apple приказује на твојим другим уређајима. Упиши sms да га добијеш у поруци.</string>
+    <string name="cloud_ask_number">На који број треба да стигне код?</string>
+    <string name="cloud_ask_drive">Упиши број свог kDrive-а. Отвори kDrive у прегледачу и видећеш га у адреси иза /drive/.</string>
+</resources>

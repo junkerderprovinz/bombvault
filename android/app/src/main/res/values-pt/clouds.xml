@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">Chave de API</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Código de dois fatores</string>
+    <string name="cloud_site">Subdomínio</string>
+    <string name="cloud_drive">ID da unidade</string>
+    <string name="cloud_workspace">ID do espaço de trabalho</string>
+    <string name="cloud_hint_copy">Copie isto da sua conta %1$s.</string>
+    <string name="cloud_hint_app_password">Crie esta senha na sua conta %1$s. Sua senha normal não funciona aqui.</string>
+    <string name="cloud_hint_make">Você pode criar esta senha nas configurações do %1$s.</string>
+    <string name="cloud_hint_login_token">Crie um token de login pessoal nas configurações de segurança do Jottacloud. Cada token vale uma única vez.</string>
+    <string name="cloud_hint_filen">Você obtém esta chave em um computador com a ferramenta de linha de comando do Filen. O comando é filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">O suporte do Ulož.to fornece este token.</string>
+    <string name="cloud_hint_code">Preencha só se a sua conta usa login de dois fatores.</string>
+    <string name="cloud_hint_workspace">Deixe vazio se você tem só um espaço de trabalho.</string>
+    <string name="cloud_hint_site">A parte do seu endereço antes de .files.com.</string>
+    <string name="cloud_note_paid">Para isso você precisa de um plano pago do %1$s.</string>
+    <string name="cloud_note_icloud">Depois de 30 dias o iCloud pede que você entre de novo.</string>
+    <string name="cloud_no_photos">O Google Fotos só aceita fotos e vídeos, então seus backups não cabem lá.</string>
+    <string name="cloud_ask_code">Digite o código da sua conta %1$s.</string>
+    <string name="cloud_ask_icloud">Digite o código que a Apple mostra nos seus outros aparelhos. Digite sms para receber por mensagem.</string>
+    <string name="cloud_ask_number">Qual número deve receber o código?</string>
+    <string name="cloud_ask_drive">Digite o número do seu kDrive. Abra o kDrive no navegador e ele está no endereço depois de /drive/.</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API ključ</string>
+    <string name="cloud_token">Token</string>
+    <string name="cloud_code">Kod za dva faktora</string>
+    <string name="cloud_site">Poddomena</string>
+    <string name="cloud_drive">ID diska</string>
+    <string name="cloud_workspace">ID radnog prostora</string>
+    <string name="cloud_hint_copy">Kopiraj ovo sa svog %1$s računa.</string>
+    <string name="cloud_hint_app_password">Izradi je na svom %1$s računu. Tvoja obična lozinka ovdje ne radi.</string>
+    <string name="cloud_hint_make">Možeš je izraditi u postavkama usluge %1$s.</string>
+    <string name="cloud_hint_login_token">Izradi osobni token za prijavu u sigurnosnim postavkama Jottaclouda. Svaki token vrijedi samo jednom.</string>
+    <string name="cloud_hint_filen">Ovaj ključ dobiješ na računalu pomoću Filenova alata za naredbeni redak. Naredba je filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Ovaj token daje podrška Ulož.to.</string>
+    <string name="cloud_hint_code">Ispuni ovo samo ako tvoj račun ima prijavu u dva koraka.</string>
+    <string name="cloud_hint_workspace">Ostavi prazno ako imaš samo jedan radni prostor.</string>
+    <string name="cloud_hint_site">Dio tvoje adrese prije .files.com.</string>
+    <string name="cloud_note_paid">Za ovo trebaš plaćeni %1$s paket.</string>
+    <string name="cloud_note_icloud">Nakon 30 dana iCloud traži da se ponovno prijaviš.</string>
+    <string name="cloud_no_photos">Google Photos prima samo slike i videe pa ne može čuvati tvoje kopije.</string>
+    <string name="cloud_ask_code">Upiši kod za svoj %1$s račun.</string>
+    <string name="cloud_ask_icloud">Upiši kod koji Apple pokazuje na tvojim drugim uređajima. Upiši sms da ga dobiješ porukom.</string>
+    <string name="cloud_ask_number">Na koji broj treba stići kod?</string>
+    <string name="cloud_ask_drive">Upiši broj svog kDrivea. Otvori kDrive u pregledniku i naći ćeš ga u adresi iza /drive/.</string>
+</resources>

@@ -36,9 +36,9 @@ type signInRequest struct {
 // startSignIn returns the address to open in a browser of this phone. A sign-in
 // that still waits is given up, because rclone answers on one port.
 func (s *Service) startSignIn(req signInRequest) (string, error) {
-	p, err := findProvider(req.Provider)
-	if err != nil {
-		return "", err
+	p, ok := remotes.FindPhoneProvider(req.Provider)
+	if !ok {
+		return "", fmt.Errorf("unknown provider %q", req.Provider)
 	}
 	if p.Auth != remotes.AuthToken {
 		return "", fmt.Errorf("%s has no sign-in page", p.Name)
@@ -152,30 +152,35 @@ func accountName(ctx context.Context, d remotes.Draft) string {
 	return name
 }
 
-func askAccount(ctx context.Context, client *http.Client, call accountCall, token string) (string, error) {
+// askWithToken reads the answer of a service into answer.
+func askWithToken(ctx context.Context, client *http.Client, call accountCall, token string, answer any) error {
 	var t struct {
 		AccessToken string `json:"access_token"`
 	}
 	if err := json.Unmarshal([]byte(token), &t); err != nil {
-		return "", err
+		return err
 	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, call.method, call.url, nil)
 	if err != nil {
-		return "", err
+		return err
 	}
 	req.Header.Set("Authorization", call.scheme+" "+t.AccessToken)
 	resp, err := client.Do(req)
 	if err != nil {
-		return "", err
+		return err
 	}
 	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
-		return "", errors.New(resp.Status)
+		return errors.New(resp.Status)
 	}
+	return json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(answer)
+}
+
+func askAccount(ctx context.Context, client *http.Client, call accountCall, token string) (string, error) {
 	var answer any
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&answer); err != nil {
+	if err := askWithToken(ctx, client, call, token, &answer); err != nil {
 		return "", err
 	}
 	for _, path := range call.paths {

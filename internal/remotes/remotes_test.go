@@ -9,7 +9,7 @@ import (
 
 func fixture(t *testing.T) map[string]Backend {
 	t.Helper()
-	raw, err := os.ReadFile("testdata/rclone-1.75.1-providers.json")
+	raw, err := os.ReadFile("testdata/rclone-1.76.1-providers.json")
 	if err != nil {
 		t.Fatal(err)
 	}

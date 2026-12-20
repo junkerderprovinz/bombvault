@@ -54,6 +54,10 @@ type Draft struct {
 	// refreshed token, the session a sign-in opened, or what its own setup
 	// found.
 	Learned map[string]string
+	// Asks says that whoever sent the draft can be asked for a typed answer
+	// while it is set up, and Paused where its setup waits for one.
+	Asks   bool
+	Paused Pause
 }
 
 func (r *Rclone) command(ctx context.Context, env []string, args ...string) *exec.Cmd {
@@ -360,6 +364,18 @@ func (d *Draft) learn(conf string, seed map[string]string) {
 		d.Learned[k] = v
 		d.Settings[k] = v
 	}
+}
+
+// forget drops a setting from the draft and from what is remembered of it.
+func (d *Draft) forget(name string) {
+	if d.Settings[name] == "" {
+		return
+	}
+	d.Settings[name] = ""
+	if d.Learned == nil {
+		d.Learned = map[string]string{}
+	}
+	d.Learned[name] = ""
 }
 
 func readFile(path string) string {

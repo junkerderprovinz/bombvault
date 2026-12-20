@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API raktas</string>
+    <string name="cloud_token">Prieigos raktas</string>
+    <string name="cloud_code">Dviejų veiksnių kodas</string>
+    <string name="cloud_site">Subdomenas</string>
+    <string name="cloud_drive">Disko ID</string>
+    <string name="cloud_workspace">Darbo srities ID</string>
+    <string name="cloud_hint_copy">Nukopijuok tai iš savo %1$s paskyros.</string>
+    <string name="cloud_hint_app_password">Sukurk jį savo %1$s paskyroje. Įprastas slaptažodis čia netinka.</string>
+    <string name="cloud_hint_make">Gali jį susikurti %1$s nustatymuose.</string>
+    <string name="cloud_hint_login_token">Sukurk asmeninį prisijungimo raktą Jottacloud saugos nustatymuose. Kiekvienas raktas galioja vieną kartą.</string>
+    <string name="cloud_hint_filen">Šį raktą gausi kompiuteryje su Filen komandinės eilutės įrankiu. Komanda yra filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Šį raktą duoda Ulož.to pagalba.</string>
+    <string name="cloud_hint_code">Pildyk tik tada, jei tavo paskyra naudoja dviejų veiksnių prisijungimą.</string>
+    <string name="cloud_hint_workspace">Palik tuščią, jei turi tik vieną darbo sritį.</string>
+    <string name="cloud_hint_site">Tavo adreso dalis prieš .files.com.</string>
+    <string name="cloud_note_paid">Tam reikia mokamo %1$s plano.</string>
+    <string name="cloud_note_icloud">Po 30 dienų iCloud paprašys prisijungti iš naujo.</string>
+    <string name="cloud_no_photos">Google Photos priima tik nuotraukas ir vaizdo įrašus, todėl kopijų ten laikyti negalima.</string>
+    <string name="cloud_ask_code">Įvesk savo %1$s paskyros kodą.</string>
+    <string name="cloud_ask_icloud">Įvesk kodą, kurį Apple rodo kituose tavo įrenginiuose. Parašyk sms, kad gautum jį žinute.</string>
+    <string name="cloud_ask_number">Kuriuo numeriu siųsti kodą?</string>
+    <string name="cloud_ask_drive">Įvesk savo kDrive numerį. Atidaryk kDrive naršyklėje ir rasi jį adrese po /drive/.</string>
+</resources>

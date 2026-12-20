@@ -3,6 +3,7 @@ package remotes
 import (
 	"encoding/json"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -69,7 +70,7 @@ var essential = map[string]map[string]bool{
 	"qingstor":             {"access_key_id": true, "secret_access_key": true, "zone": true},
 	"netstorage":           {"host": true, "account": true, "secret": true},
 	"filescom":             {"site": true, "username": true, "password": true},
-	"sugarsync":            {"app_id": true, "access_key_id": true, "private_access_key": true},
+	"sugarsync":            {"username": true, "password": true},
 	"ulozto":               {"username": true, "password": true, "app_token": true},
 	"sia":                  {"api_url": true, "api_password": true},
 	"quatrix":              {"api_key": true, "host": true},
@@ -109,7 +110,8 @@ var offered = map[string]map[string]bool{
 // added lists, per backend, settings the form takes that rclone has no option
 // for, because its own setup asks for them in a question.
 var added = map[string][]rcloneOption{
-	"internxt": {{Name: "2fa", Help: "Two-factor authentication code of the account"}},
+	"internxt":  {{Name: "2fa", Help: "Two-factor authentication code of the account"}},
+	"sugarsync": {{Name: "password", Help: "Password of the account, traded for a token and not kept", IsPassword: true}},
 }
 
 // rcloneOption is one option as `rclone config providers` prints it.
@@ -142,7 +144,7 @@ func ParseBackends(raw []byte) (map[string]Backend, error) {
 		return nil, fmt.Errorf("read rclone's backends: %w", err)
 	}
 	used := map[string]bool{}
-	for _, p := range providers {
+	for _, p := range slices.Concat(providers, phoneClouds) {
 		if p.Backend != "" {
 			used[p.Backend] = true
 		}

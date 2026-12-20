@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_key">API-avain</string>
+    <string name="cloud_token">Tunnus</string>
+    <string name="cloud_code">Kaksivaiheinen koodi</string>
+    <string name="cloud_site">Alidomain</string>
+    <string name="cloud_drive">Aseman tunnus</string>
+    <string name="cloud_workspace">Työtilan tunnus</string>
+    <string name="cloud_hint_copy">Kopioi tämä %1$s-tililtäsi.</string>
+    <string name="cloud_hint_app_password">Luo tämä %1$s-tililläsi. Tavallinen salasanasi ei toimi tässä.</string>
+    <string name="cloud_hint_make">Voit luoda tämän palvelun %1$s asetuksissa.</string>
+    <string name="cloud_hint_login_token">Luo henkilökohtainen kirjautumistunnus Jottacloudin suojausasetuksissa. Jokainen tunnus toimii kerran.</string>
+    <string name="cloud_hint_filen">Saat tämän avaimen tietokoneella Filenin komentorivityökalulla. Komento on filen export-api-key.</string>
+    <string name="cloud_hint_ulozto">Saat tämän tunnuksen Ulož.to-palvelun tuesta.</string>
+    <string name="cloud_hint_code">Täytä tämä vain, jos tililläsi on kaksivaiheinen kirjautuminen.</string>
+    <string name="cloud_hint_workspace">Jätä tyhjäksi, jos sinulla on vain yksi työtila.</string>
+    <string name="cloud_hint_site">Osoitteesi osa ennen kohtaa .files.com.</string>
+    <string name="cloud_note_paid">Tarvitset tähän maksullisen %1$s-tilauksen.</string>
+    <string name="cloud_note_icloud">iCloud pyytää sinua kirjautumaan uudelleen 30 päivän jälkeen.</string>
+    <string name="cloud_no_photos">Google Kuvat ottaa vastaan vain kuvia ja videoita, joten varmuuskopiot eivät mahdu sinne.</string>
+    <string name="cloud_ask_code">Anna %1$s-tilisi koodi.</string>
+    <string name="cloud_ask_icloud">Anna koodi, jonka Apple näyttää muilla laitteillasi. Kirjoita sms, niin saat sen tekstiviestinä.</string>
+    <string name="cloud_ask_number">Mihin numeroon koodi lähetetään?</string>
+    <string name="cloud_ask_drive">Anna kDrivesi numero. Avaa kDrive selaimessa, niin löydät sen osoitteesta kohdan /drive/ jälkeen.</string>
+</resources>
