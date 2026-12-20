@@ -231,7 +231,7 @@ function PeerCard({
         </Badge>
       ) : (
         <>
-          {connected && (
+          {instance.memberId && instance.presence === "connected" && (
             <span data-new-way="instance-route" className="inline-flex">
               <RouteBadge member={instance} size="large" />
             </span>

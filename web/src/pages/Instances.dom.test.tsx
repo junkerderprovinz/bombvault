@@ -1072,6 +1072,7 @@ describe("a paired phone", () => {
     expect(phone.textContent).toContain("Pixel 8");
     expect(phone.textContent).toContain(en["fleet.kindAndroid"]);
     expect(phone.textContent).toContain(en["instances.connected"]);
+    expect(phone.textContent).toContain(ways.viaRelay);
     expect(phone.querySelector("[data-role]")).toBeNull();
     expect(phone.querySelector("img")?.getAttribute("src")).toBe("/logo.svg");
     expect(within(phone).queryByRole("button", { name: en["fleet.details"] })).toBeNull();
