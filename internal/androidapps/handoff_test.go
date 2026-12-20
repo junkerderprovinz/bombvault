@@ -46,7 +46,7 @@ func TestRestoreWithoutRootLeavesTheApksForTheApp(t *testing.T) {
 		Package string   `json:"package"`
 		Files   []string `json:"files"`
 	}
-	raw, err := os.ReadFile(filepath.Join(dir, "org.example.notes", "request.json"))
+	raw, err := os.ReadFile(filepath.Join(dir, "org.example.notes", "request.json")) //nolint:gosec // G304: a folder of the test
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,7 +117,7 @@ type handoffRequest struct {
 
 func readHandoff(t *testing.T, dir string) handoffRequest {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(dir, "org.example.notes", "request.json"))
+	raw, err := os.ReadFile(filepath.Join(dir, "org.example.notes", "request.json")) //nolint:gosec // G304: a folder of the test
 	if err != nil {
 		t.Fatal(err)
 	}

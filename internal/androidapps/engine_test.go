@@ -86,14 +86,14 @@ func (r *fakeRepo) Restore(_ context.Context, snapshot, target string) error {
 	r.log.add("restic restore " + snapshot + " -> " + target)
 	for _, f := range r.files[snapshot] {
 		p := filepath.Join(target, f)
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 			return err
 		}
 		data := "apk-bytes"
 		if c, ok := r.content[f]; ok {
 			data = c
 		}
-		if err := os.WriteFile(p, []byte(data), 0o644); err != nil {
+		if err := os.WriteFile(p, []byte(data), 0o600); err != nil {
 			return err
 		}
 	}

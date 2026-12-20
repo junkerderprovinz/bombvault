@@ -88,7 +88,7 @@ func TestRestoringWithTheSwitchOnWritesTheDeviceIDAndRestartsTheInterfaceLast(t 
 	if !p.restarted() {
 		t.Fatalf("no restart: %v", p.log.snapshot())
 	}
-	b, _ := os.ReadFile(file)
+	b, _ := os.ReadFile(file) //nolint:gosec // G304: a file of the test
 	if !strings.Contains(string(b), `value="0123456789abcdef"`) {
 		t.Fatalf("file %s", b)
 	}
@@ -102,7 +102,7 @@ func TestRestoringWithTheSwitchOffLeavesTheDeviceIDsAndTheInterfaceAlone(t *test
 	p, file := phoneWithDeviceIDs(t)
 	p.restorePermissions(t, `{}`)
 	time.Sleep(50 * time.Millisecond)
-	if b, _ := os.ReadFile(file); string(b) != deviceIDs {
+	if b, _ := os.ReadFile(file); string(b) != deviceIDs { //nolint:gosec // G304: a file of the test
 		t.Fatalf("file %s", b)
 	}
 	for _, l := range p.log.snapshot() {

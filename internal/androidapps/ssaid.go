@@ -130,7 +130,7 @@ func (e *Engine) loadSSAID(ctx context.Context) (doc *ssaidDoc, binary bool, err
 	}
 	defer os.RemoveAll(dir) //nolint:errcheck // scratch space
 	in, out := filepath.Join(dir, "in.abx"), filepath.Join(dir, "out.xml")
-	if err := os.WriteFile(in, raw, 0o600); err != nil {
+	if err := os.WriteFile(in, raw, 0o600); err != nil { //nolint:gosec // G703: in lies in a folder made above
 		return nil, true, err
 	}
 	if _, err := e.Runner.Run(ctx, sysBin+"abx2xml", in, out); err != nil {

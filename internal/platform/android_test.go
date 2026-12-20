@@ -47,7 +47,7 @@ func TestUseToolsPutsRcloneUnderItsOwnNameOnPath(t *testing.T) {
 	}
 	dir := t.TempDir()
 	bin := filepath.Join(dir, "libbvrclone.so")
-	if err := os.WriteFile(bin, []byte("x"), 0o755); err != nil {
+	if err := os.WriteFile(bin, []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", "/usr/bin")

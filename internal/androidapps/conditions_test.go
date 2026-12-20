@@ -75,11 +75,11 @@ func TestTheDeviceStateIsReadFromTheFileTheAppWrites(t *testing.T) {
 	if got, err := androidapps.LoadDeviceState(dir); err != nil || got != nil {
 		t.Fatalf("no file: %v %v", got, err)
 	}
-	if err := os.MkdirAll(filepath.Join(dir, "android"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "android"), 0o750); err != nil {
 		t.Fatal(err)
 	}
 	body := `{"charging":true,"unmetered":true,"battery":81,"idle":false,"at":1780000000000}`
-	if err := os.WriteFile(androidapps.ConditionsPath(dir), []byte(body), 0o644); err != nil {
+	if err := os.WriteFile(androidapps.ConditionsPath(dir), []byte(body), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	got, err := androidapps.LoadDeviceState(dir)
@@ -91,8 +91,8 @@ func TestTheDeviceStateIsReadFromTheFileTheAppWrites(t *testing.T) {
 
 func TestAHalfWrittenDeviceStateCountsAsUnknown(t *testing.T) {
 	dir := t.TempDir()
-	_ = os.MkdirAll(filepath.Join(dir, "android"), 0o755)
-	_ = os.WriteFile(androidapps.ConditionsPath(dir), []byte(`{"charging":tr`), 0o644)
+	_ = os.MkdirAll(filepath.Join(dir, "android"), 0o750)
+	_ = os.WriteFile(androidapps.ConditionsPath(dir), []byte(`{"charging":tr`), 0o600)
 	if got, err := androidapps.LoadDeviceState(dir); err == nil || got != nil {
 		t.Fatalf("got %+v %v", got, err)
 	}
