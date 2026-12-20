@@ -337,7 +337,7 @@ func TestACookieOfTheMemberStaysWithIt(t *testing.T) {
 	g := newWindowRig(t)
 	at := g.open()
 	g.answer = func(w http.ResponseWriter, r *http.Request) bool {
-		http.SetCookie(w, &http.Cookie{Name: "bombvault_session", Value: "stolen"})
+		http.SetCookie(w, &http.Cookie{Name: "bombvault_session", Value: "stolen"}) //nolint:gosec // G124: the cookie the window has to drop
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Content-Security-Policy", "default-src 'none'")
 		w.Header().Set("Access-Control-Allow-Origin", "https://evil.example")
