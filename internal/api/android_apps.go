@@ -733,6 +733,7 @@ type androidAppView struct {
 	Package     string   `json:"package"`
 	Label       string   `json:"label"`
 	VersionName string   `json:"versionName"`
+	VersionCode int64    `json:"versionCode"`
 	System      bool     `json:"system"`
 	Icon        string   `json:"icon,omitempty"`
 	LastBackup  int64    `json:"lastBackup"`
@@ -761,7 +762,7 @@ func (s *Service) androidAppViews() ([]androidAppView, error) {
 	}
 	out := make([]androidAppView, 0, len(apps))
 	for _, a := range apps {
-		v := androidAppView{Package: a.Package, Label: cmp.Or(a.Label, a.Package), VersionName: a.VersionName, System: a.System, Parts: []string{}, Labels: append([]string{}, labels[a.Package]...), UpdatedAt: a.UpdatedAt}
+		v := androidAppView{Package: a.Package, Label: cmp.Or(a.Label, a.Package), VersionName: a.VersionName, VersionCode: a.VersionCode, System: a.System, Parts: []string{}, Labels: append([]string{}, labels[a.Package]...), UpdatedAt: a.UpdatedAt}
 		if name := filepath.Base(a.Icon); androidIconRe.MatchString(name) {
 			if _, err := os.Stat(filepath.Join(androidapps.IconDir(s.cfg.DataDir), name)); err == nil {
 				v.Icon = "/api/android/icons/" + name
@@ -835,6 +836,9 @@ type androidRunRequest struct {
 	// saved networks of the phone.
 	Folders []string `json:"folders"`
 	Wifi    bool     `json:"wifi"`
+	// Versions are the backups a restore puts back instead of the newest ones
+	// of Packages.
+	Versions []int64 `json:"versions"`
 }
 
 func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind string) {
@@ -852,7 +856,14 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 			run.items = itemsOf([]androidapps.App{wifiApp}, []androidapps.Part{androidapps.PartWifi}, req.Repo)
 		}
 	}
-	if len(req.Packages) > 0 || len(run.items)+len(run.folders) == 0 {
+	if kind == "restore" && len(req.Versions) > 0 {
+		items, err := h.svc.itemsOfVersions(req.Versions)
+		if err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		run.items = items
+	} else if len(req.Packages) > 0 || len(run.items)+len(run.folders) == 0 {
 		parts, err := androidapps.ParseParts(req.Parts)
 		if err != nil {
 			writeJSON(w, http.StatusOK, failEnvelope(err))
@@ -1051,13 +1062,20 @@ type androidVersionView struct {
 	Bytes     int64  `json:"bytes"`
 	Note      string `json:"note"`
 	Protected bool   `json:"protected"`
+	// Label and the version are the app as it was then, empty when unknown.
+	Label       string `json:"label"`
+	VersionName string `json:"versionName"`
+	VersionCode int64  `json:"versionCode"`
 }
 
 func versionView(v store.AndroidAppVersion) androidVersionView {
-	return androidVersionView{ID: v.ID, Package: v.Package, Part: v.Part, Repo: v.Repo, Snapshot: v.SnapshotID, At: v.At, Bytes: v.Bytes, Note: v.Note, Protected: v.Protected}
+	return androidVersionView{
+		ID: v.ID, Package: v.Package, Part: v.Part, Repo: v.Repo, Snapshot: v.SnapshotID, At: v.At, Bytes: v.Bytes, Note: v.Note, Protected: v.Protected,
+		Label: v.Label, VersionName: v.VersionName, VersionCode: v.VersionCode,
+	}
 }
 
-// GET /api/android/apps/{pkg}/versions
+// GET /api/android/versions, of every app, and GET /api/android/apps/{pkg}/versions
 func (h *Handler) handleAndroidVersions(w http.ResponseWriter, r *http.Request) {
 	if !h.onlyOnAndroid(w) {
 		return
@@ -1161,23 +1179,12 @@ func (h *Handler) handleAndroidVersionRestore(w http.ResponseWriter, r *http.Req
 		writeJSON(w, http.StatusOK, failEnvelope(store.ErrNoAndroidVersion))
 		return
 	}
-	v, err := h.svc.store.AndroidAppVersion(id)
+	items, err := h.svc.itemsOfVersions([]int64{id})
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
-	apps, err := androidapps.Load(h.svc.cfg.DataDir)
-	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
-	}
-	app := androidapps.App{Package: v.Package}
-	if i := slices.IndexFunc(apps, func(a androidapps.App) bool { return a.Package == v.Package }); i >= 0 {
-		app = apps[i]
-	}
-	part := androidapps.Part(v.Part)
-	item := androidItem{app: app, parts: []androidapps.Part{part}, repoID: v.Repo, snaps: map[androidapps.Part]string{part: v.SnapshotID}}
-	run := androidRun{kind: "restore", items: []androidItem{item}, ssaid: body.SSAID}
+	run := androidRun{kind: "restore", items: items, ssaid: body.SSAID}
 	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return

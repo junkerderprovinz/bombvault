@@ -277,6 +277,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("POST /api/android/templates", h.handleSaveAndroidTemplate)
 	mux.HandleFunc("POST /api/android/templates/preview", h.handleAndroidTemplatePreview)
 	mux.HandleFunc("GET /api/android/apps/{pkg}/versions", h.handleAndroidVersions)
+	mux.HandleFunc("GET /api/android/versions", h.handleAndroidVersions)
 	mux.HandleFunc("PUT /api/android/apps/{pkg}/labels", h.handleAndroidSetLabels)
 	mux.HandleFunc("GET /api/android/labels", h.handleAndroidLabels)
 	mux.HandleFunc("PATCH /api/android/versions/{id}", h.handleAndroidVersionPatch)

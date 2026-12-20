@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.AppEntry
+import bombvault.halleluja.design.engine.AppVersion
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.EngineRun
@@ -46,12 +47,23 @@ data class RestoreUi(
     val events: List<EngineRun> = emptyList(),
     val phoneRuns: List<PhoneRun> = emptyList(),
     val chosen: Int = 0,
+    /** The apps with backups by package, also those that are gone from the phone. */
     val labels: Map<String, AppEntry> = emptyMap(),
+    /** The version code of each app on the phone by package. */
+    val installed: Map<String, Long> = emptyMap(),
     val root: Boolean = false,
     val wifi: WifiState = WifiState(0, 0),
     val sheet: Sheet? = null,
 ) {
     val run: BackupRun? get() = runs.getOrNull(chosen)
+
+    /** The apps the chosen backup can install that are not on the phone. */
+    val missing: List<String> get() = installers().filter { it.packageName !in installed }.map { it.packageName }
+
+    /** The apps the chosen backup holds in a newer release than the phone has. */
+    val newer: List<String> get() = installers().filter { it.versionCode > (installed[it.packageName] ?: Long.MAX_VALUE) }.map { it.packageName }
+
+    private fun installers() = run?.versions.orEmpty().filter { it.part == Part.App.engine }
 
     /** The backups that hold [packageName], as places in [runs]. */
     fun backupsOf(packageName: String): List<Int> {
@@ -74,23 +86,30 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
     suspend fun refresh() {
         try {
             val status = api.status()
-            val apps = api.apps().filter { it.lastBackup > 0 }
+            val apps = api.apps().associateBy { it.packageName }
+            val versions = api.allVersions().filter { it.part != RestoreUi.WIFI }.groupBy { it.packageName }
             val folders = api.fileSets().flatMap { set ->
                 api.snapshots(set.id).map { FolderStand(set.id, set.name, set.path.trim('/'), it.id, it.at, it.bytes) }
             }
             val noted = api.phoneRuns(EVENTS)
-            val runs = backupRuns(apps.associate { it.packageName to api.versions(it.packageName) }, folders, noted)
+            val runs = backupRuns(versions, folders, noted)
             val wifi = api.wifi()
             val events = api.runs(EVENTS)
             ui.update {
                 it.copy(
-                    loaded = true, problem = null, runs = runs, events = events, phoneRuns = noted, labels = apps.associateBy { a -> a.packageName },
+                    loaded = true, problem = null, runs = runs, events = events, phoneRuns = noted,
+                    labels = versions.mapValues { (id, all) -> apps[id] ?: gone(id, all) }, installed = apps.mapValues { (_, a) -> a.versionCode },
                     root = status.root, wifi = wifi, chosen = it.chosen.coerceIn(0, (runs.size - 1).coerceAtLeast(0)),
                 )
             }
         } catch (e: EngineRefused) {
             ui.update { it.copy(loaded = true, problem = e.message) }
         }
+    }
+
+    private fun gone(packageName: String, versions: List<AppVersion>): AppEntry {
+        val last = versions.maxBy { it.at }
+        return AppEntry(packageName, last.label.ifEmpty { packageName }, last.versionName, false, "", last.at, last.bytes, versions.map { it.part }.distinct())
     }
 
     fun choose(i: Int) = ui.update { it.copy(chosen = i) }
@@ -132,7 +151,10 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
         try {
             if (sheet.packages.isNotEmpty() && sheet.parts.isNotEmpty()) restoreApps(s, sheet, run)
             for (folder in sheet.folders) restoreFolder(folder, sheet.target)
-            if (sheet.wifi) api.restoreWifi()
+            if (sheet.wifi) {
+                api.restoreWifi()
+                follow {}
+            }
             change { it.copy(phase = Sheet.Phase.Done, percent = 100) }
         } catch (e: EngineRefused) {
             change { it.copy(phase = Sheet.Phase.Error, problem = e.message) }
@@ -142,17 +164,14 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
     private suspend fun restoreApps(s: RestoreUi, sheet: Sheet, run: BackupRun) {
         val parts = sheet.parts.map { it.engine } + if (s.root && Part.App in sheet.parts) listOf(PERMISSIONS) else emptyList()
         val wanted = run.versions.filter { it.packageName in sheet.packages && it.part in parts }
-        if (s.chosen > 0) {
-            wanted.forEachIndexed { i, v ->
-                api.restoreVersion(v.id)
-                change { it.copy(percent = (i + 1) * 100 / wanted.size) }
-            }
-            return
-        }
-        api.restore(sheet.packages, parts.filter { p -> wanted.any { it.part == p } }, store.storage?.repo ?: "", sheet.deviceIds)
+        api.restoreVersions(wanted.map { it.id }, sheet.deviceIds)
+        follow { percent -> change { it.copy(percent = percent) } }
+    }
+
+    private suspend fun follow(onPercent: (Int) -> Unit) {
         while (true) {
             val now = api.status().run
-            change { it.copy(percent = now.percent()) }
+            onPercent(now.percent())
             if (!now.running) {
                 now.errors.firstOrNull()?.let { throw EngineRefused(it) }
                 return

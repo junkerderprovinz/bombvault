@@ -14,27 +14,30 @@ class RestoreModelTest {
         val posts = mutableListOf<Pair<String, JSONObject>>()
         var root = true
         var folderFails = false
+        var appsFail = false
+        var gone = ""
         private val restored get() = posts.map { it.first }.filter { it.startsWith("/api/files/sets/") }.map { if ("/s1/" in it) "DCIM" else "Doc-Arbeit" }
 
         override suspend fun send(method: String, path: String, body: String?): Reply = when {
-            path == "/api/android/status" -> Reply(200, """{"ok":true,"root":$root,"storageAccess":true,"run":{"running":false}}""")
+            path == "/api/android/status" -> Reply(200, """{"ok":true,"root":$root,"storageAccess":true,"run":{"running":false,"errors":[${if (appsFail) "\"Alpha: no room\"" else ""}]}}""")
             path == "/api/android/apps" -> Reply(
                 200,
                 """{"ok":true,"apps":[
-                {"package":"a","label":"Alpha","lastBackup":2000000,"parts":["apk","data"]},
-                {"package":"b","label":"Beta","lastBackup":2000000,"parts":["apk"]},
+                {"package":"a","label":"Alpha","versionCode":2,"lastBackup":2000000,"parts":["apk","data"]},
+                {"package":"b","label":"Beta","versionCode":1,"lastBackup":2000000,"parts":["apk"]},
                 {"package":"c","label":"Never","lastBackup":0,"parts":[]}]}""",
             )
-            path == "/api/android/apps/a/versions" -> Reply(
+            path == "/api/android/versions" -> Reply(
                 200,
-                """{"ok":true,"versions":[
+                """{"ok":true,"versions":[$gone
+                {"id":9,"package":"wifi","part":"wifi","at":2000030,"bytes":5},
+                {"id":6,"package":"b","part":"apk","at":2000020,"bytes":5,"protected":true,"versionName":"3.0","versionCode":3},
                 {"id":5,"package":"a","part":"devdata","at":2000015,"bytes":5,"protected":false},
                 {"id":4,"package":"a","part":"data","at":2000010,"bytes":5,"protected":false},
-                {"id":3,"package":"a","part":"apk","at":2000000,"bytes":5,"protected":false},
+                {"id":3,"package":"a","part":"apk","at":2000000,"bytes":5,"protected":false,"versionName":"2.0","versionCode":2},
                 {"id":2,"package":"a","part":"data","at":1000010,"bytes":5,"protected":false},
-                {"id":1,"package":"a","part":"apk","at":1000000,"bytes":5,"protected":false}]}""",
+                {"id":1,"package":"a","part":"apk","at":1000000,"bytes":5,"protected":false,"versionName":"1.0","versionCode":1}]}""",
             )
-            path == "/api/android/apps/b/versions" -> Reply(200, """{"ok":true,"versions":[{"id":6,"package":"b","part":"apk","at":2000020,"bytes":5,"protected":true}]}""")
             path == "/api/files" -> Reply(
                 200,
                 """{"ok":true,"fileSets":[{"id":"s1","name":"DCIM","path":"DCIM"},{"id":"s2","name":"Doc-Arbeit","path":"Doc/Arbeit"}]}""",
@@ -57,6 +60,8 @@ class RestoreModelTest {
         }
     }
 
+    private fun JSONObject.ids() = getJSONArray("versions").let { ids -> (0 until ids.length()).map { ids.getLong(it) }.sorted() }
+
     private suspend fun loaded(engine: Engine = Engine()) = RestoreModel(EngineApi(engine), PhoneStore(MemoryValues())).also { it.refresh() } to engine
 
     @Test
@@ -74,13 +79,13 @@ class RestoreModelTest {
     }
 
     @Test
-    fun restoringTheNewestBackupAsksTheEngineForTheLatest() = runBlocking {
+    fun restoringAppsBringsTheirBackupsBackInOneRun() = runBlocking {
         val (m, engine) = loaded()
         m.open(Scope.Apps)
         m.restore()
         val (path, body) = engine.posts.single()
         assertEquals("/api/android/apps/restore", path)
-        assertEquals(2, body.getJSONArray("packages").length())
+        assertEquals(listOf(3L, 4L, 5L, 6L), body.ids())
         assertEquals(Sheet.Phase.Done, m.state.value.sheet!!.phase)
     }
 
@@ -90,7 +95,7 @@ class RestoreModelTest {
         m.choose(1)
         m.open(Scope.Apps)
         m.restore()
-        assertEquals(listOf("/api/android/versions/1/restore", "/api/android/versions/2/restore").sorted(), engine.posts.map { it.first }.sorted())
+        assertEquals(listOf(1L, 2L), engine.posts.single().second.ids())
     }
 
     @Test
@@ -100,7 +105,7 @@ class RestoreModelTest {
         m.open(Scope.Apps)
         m.togglePart(Part.Data)
         m.restore()
-        assertEquals(listOf("/api/android/versions/1/restore"), engine.posts.map { it.first })
+        assertEquals(listOf(1L), engine.posts.single().second.ids())
     }
 
     @Test
@@ -108,7 +113,7 @@ class RestoreModelTest {
         val (m, engine) = loaded()
         m.open(Scope.Picked, setOf("b"))
         m.restore()
-        assertEquals("b", engine.posts.single().second.getJSONArray("packages").getString(0))
+        assertEquals(listOf(6L), engine.posts.single().second.ids())
     }
 
     @Test
@@ -125,8 +130,45 @@ class RestoreModelTest {
         m.open(Scope.Apps)
         assertEquals(setOf(Part.App), m.state.value.sheet!!.parts)
         m.restore()
-        val parts = engine.posts.single().second.getJSONArray("parts")
-        assertEquals(listOf("apk"), (0 until parts.length()).map { parts.getString(it) })
+        assertEquals(listOf(3L, 6L), engine.posts.single().second.ids())
+    }
+
+    @Test
+    fun anAppThatDoesNotComeBackIsTold() = runBlocking {
+        val (m, _) = loaded(Engine().apply { appsFail = true })
+        m.open(Scope.Apps)
+        m.restore()
+        assertEquals("Alpha: no room", m.state.value.sheet!!.problem)
+    }
+
+    @Test
+    fun theBackupNamesTheReleaseOfAnApp() = runBlocking {
+        val (m, _) = loaded()
+        assertEquals(listOf("2.0", "1.0"), m.state.value.runs.map { it.versionOf("a") })
+    }
+
+    @Test
+    fun anAppThatIsNoLongerOnThePhoneCountsAsMissingAndKeepsItsName() = runBlocking {
+        val (m, engine) = loaded(Engine().apply { gone = """{"id":8,"package":"d","part":"apk","at":2000005,"bytes":5,"label":"Delta","versionName":"4.2","versionCode":4},""" })
+        assertEquals(listOf("d"), m.state.value.missing)
+        assertEquals("Delta", m.state.value.labels.getValue("d").label)
+        m.open(Scope.Picked, m.state.value.missing.toSet())
+        m.restore()
+        assertEquals(listOf(8L), engine.posts.single().second.ids())
+    }
+
+    @Test
+    fun aMissingAppWithoutItsInstallerIsNotOffered() = runBlocking {
+        val (m, _) = loaded(Engine().apply { gone = """{"id":8,"package":"d","part":"data","at":2000005,"bytes":5,"label":"Delta"},""" })
+        assertEquals(emptyList<String>(), m.state.value.missing)
+    }
+
+    @Test
+    fun aBackupWithANewerReleaseThanThePhoneIsFound() = runBlocking {
+        val (m, _) = loaded()
+        assertEquals(listOf("b"), m.state.value.newer)
+        m.choose(1)
+        assertEquals(emptyList<String>(), m.state.value.newer)
     }
 
     @Test

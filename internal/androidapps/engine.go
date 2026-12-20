@@ -104,6 +104,31 @@ func Tags(pkg string, part Part) []string {
 	return []string{"app:" + pkg, "app:" + pkg + ":" + string(part)}
 }
 
+const versionTag = "appversion:"
+
+// tagsOf are the tags of a part plus the version of the app, so another phone
+// that finds the backup knows it too. restic splits a tag at a comma.
+func tagsOf(app App, part Part) []string {
+	tags := Tags(app.Package, part)
+	if app.VersionCode == 0 {
+		return tags
+	}
+	return append(tags, fmt.Sprintf("%s%d:%s", versionTag, app.VersionCode, strings.ReplaceAll(app.VersionName, ",", " ")))
+}
+
+// VersionOf reads the version of the app out of the tags of a snapshot, zero
+// when they name none.
+func VersionOf(tags []string) (code int64, name string) {
+	for _, t := range tags {
+		if rest, ok := strings.CutPrefix(t, versionTag); ok {
+			num, name, _ := strings.Cut(rest, ":")
+			code, _ := strconv.ParseInt(num, 10, 64)
+			return code, name
+		}
+	}
+	return 0, ""
+}
+
 func (e *Engine) paths(app App, part Part) []string {
 	if (part == PartExternal || part == PartMedia) && e.RawStorage != "" {
 		return app.PartPaths(part, e.RawStorage)
@@ -154,7 +179,7 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 			rep.Parts = append(rep.Parts, PartResult{Part: part, Skipped: true})
 			continue
 		}
-		res, err := e.Repo.Backup(ctx, paths, Tags(app.Package, part), cacheExcludes(paths, part))
+		res, err := e.Repo.Backup(ctx, paths, tagsOf(app, part), cacheExcludes(paths, part))
 		if err != nil {
 			return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
 		}
@@ -220,12 +245,12 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 	if e.InstallDir != "" {
 		return e.handOff(ctx, app, snaps[PartAPK], snaps[PartPermissions])
 	}
-	for _, part := range parts {
-		if part == PartAPK {
-			if err := e.install(ctx, app, snaps[part]); err != nil {
-				return err
-			}
+	if id, ok := snaps[PartAPK]; ok {
+		if err := e.install(ctx, app, id); err != nil {
+			return err
 		}
+	} else if _, there := e.installedUID(ctx, app); app.UID == 0 && !there && needsStop(parts) {
+		return fmt.Errorf("%s: the app is not on the phone, restore the app itself with its data", app.Package)
 	}
 	if needsStop(parts) || slices.Contains(parts, PartAPK) {
 		if _, err := e.Runner.Run(ctx, sysBin+"am", "force-stop", app.Package); err != nil {

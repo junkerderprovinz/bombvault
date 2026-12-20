@@ -385,3 +385,30 @@ func TestSystemCommandsAreStartedByAbsolutePath(t *testing.T) {
 		}
 	}
 }
+
+func TestABackupCarriesTheVersionOfTheApp(t *testing.T) {
+	l := &log{}
+	e := &androidapps.Engine{Runner: &fakeRunner{log: l}, Repo: &fakeRepo{log: l}, Exists: func(string) bool { return true }}
+	app := androidapps.App{Package: "org.notes", VersionName: "2.1, beta", VersionCode: 21, APKs: []string{"/a/base.apk"}}
+	if _, err := e.BackupApp(context.Background(), app, []androidapps.Part{androidapps.PartAPK}); err != nil {
+		t.Fatal(err)
+	}
+	if l.index("restic backup /a/base.apk tags=app:org.notes,app:org.notes:apk,appversion:21:2.1  beta ") < 0 {
+		t.Fatalf("got %v", l.lines)
+	}
+	if code, name := androidapps.VersionOf([]string{"app:org.notes", "appversion:21:2.1  beta"}); code != 21 || name != "2.1  beta" {
+		t.Fatalf("read back %d %q", code, name)
+	}
+	if code, name := androidapps.VersionOf([]string{"app:org.notes"}); code != 0 || name != "" {
+		t.Fatalf("read %d %q out of nothing", code, name)
+	}
+}
+
+func TestDataOfAnAppThatIsGoneIsNotWrittenWithoutTheApp(t *testing.T) {
+	l := &log{}
+	e := &androidapps.Engine{Runner: &fakeRunner{log: l}, Repo: &fakeRepo{log: l}, Exists: func(string) bool { return true }}
+	err := e.RestoreAppFrom(context.Background(), androidapps.App{Package: "org.notes"}, map[androidapps.Part]string{androidapps.PartData: "s"})
+	if err == nil || l.index("restic restore") >= 0 {
+		t.Fatalf("got %v after %v", err, l.lines)
+	}
+}

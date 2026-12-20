@@ -40,9 +40,21 @@ data class AppEntry(
     val parts: List<String>,
     /** When the app itself last changed, in seconds. */
     val updatedAt: Long = 0,
+    val versionCode: Long = 0,
 )
 
-data class AppVersion(val id: Long, val packageName: String, val part: String, val at: Long, val bytes: Long, val protected: Boolean)
+/** One backup of one part of an app. [label] and the version are the app as it was then, empty and 0 when unknown. */
+data class AppVersion(
+    val id: Long,
+    val packageName: String,
+    val part: String,
+    val at: Long,
+    val bytes: Long,
+    val protected: Boolean,
+    val label: String = "",
+    val versionName: String = "",
+    val versionCode: Long = 0,
+)
 
 data class FileSet(val id: String, val name: String, val path: String, val lastBackup: Long)
 
@@ -198,6 +210,7 @@ class EngineApi(private val transport: Transport) {
             bytes = a.optLong("bytes"),
             parts = strings(a.optJSONArray("parts")),
             updatedAt = a.optLong("updatedAt") / 1000,
+            versionCode = a.optLong("versionCode"),
         )
     }
 
@@ -227,27 +240,31 @@ class EngineApi(private val transport: Transport) {
         )
     }
 
-    suspend fun restore(packages: List<String>, parts: List<String>, repo: String = "", deviceIds: Boolean = false) {
-        post("/api/android/apps/restore", runBody(packages, parts, repo).put("ssaid", deviceIds))
-    }
+    suspend fun versions(packageName: String): List<AppVersion> = versionsAt("/api/android/apps/$packageName/versions")
 
-    suspend fun versions(packageName: String): List<AppVersion> =
-        list(get("/api/android/apps/$packageName/versions").optJSONArray("versions")) { v ->
-            AppVersion(
-                id = v.getLong("id"),
-                packageName = v.optString("package", packageName),
-                part = v.optString("part"),
-                at = v.optLong("at"),
-                bytes = v.optLong("bytes"),
-                protected = v.optBoolean("protected"),
-            )
-        }
+    /** The backups of every app, also of those that are gone from the phone. */
+    suspend fun allVersions(): List<AppVersion> = versionsAt("/api/android/versions")
+
+    private suspend fun versionsAt(path: String): List<AppVersion> = list(get(path).optJSONArray("versions")) { v ->
+        AppVersion(
+            id = v.getLong("id"),
+            packageName = v.getString("package"),
+            part = v.optString("part"),
+            at = v.optLong("at"),
+            bytes = v.optLong("bytes"),
+            protected = v.optBoolean("protected"),
+            label = v.optString("label"),
+            versionName = v.optString("versionName"),
+            versionCode = v.optLong("versionCode"),
+        )
+    }
 
     /** Stops the app run that goes now, after the app it is on. */
     suspend fun cancel(): Boolean = post("/api/android/cancel", JSONObject()).optBoolean("cancelled")
 
-    suspend fun restoreVersion(id: Long) {
-        post("/api/android/versions/$id/restore", JSONObject())
+    /** Brings the backups [ids] back in one run. */
+    suspend fun restoreVersions(ids: List<Long>, deviceIds: Boolean = false) {
+        post("/api/android/apps/restore", JSONObject().put("versions", JSONArray(ids)).put("ssaid", deviceIds))
     }
 
     suspend fun wifi(): WifiState = get("/api/android/wifi").let { WifiState(it.optInt("saved"), it.optLong("lastBackup")) }
