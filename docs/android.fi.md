@@ -67,7 +67,7 @@ Asenna sovellus uuteen puhelimeen ja napauta **Siirrä vanhasta puhelimesta**. A
 
 Puhelin liittyy ryhmään kuin mikä tahansa muu instanssi ja saa kaikki sen palvelimet. Se lukee ryhmän kautta ilman kirjautumista, mitä kullakin palvelimella on käynnissä: kotona suoraan ja kodin ulkopuolella releen kautta. Itse ryhmän toiminta kuvataan kohdassa [Instanssien pariliitos](offsite-recovery.md#pairing).
 
-Sovellus liittyy ryhmään sen releen kautta, myös kotona. Jos instanssiesi releenä on **Itse ylläpidetty**, skannaa koodi: siinä on releen osoite, jota pelkissä kahdessatoista sanassa ei ole. Valinnalla **Tämä instanssi** instanssisi siirtyvät kyseiseen releeseen ja puhelin pysyy **ParleyPort**-releessä.
+Sovellus liittyy ryhmään sen releen kautta, myös kotona. Jos instanssiesi releenä on **Itse ylläpidetty**, skannaa koodi: siinä on releen osoite, jota pelkissä kahdessatoista sanassa ei ole. Valinnalla **Tämä instanssi** puhelin seuraa instanssejasi kyseiseen releeseen ja käyttää **ParleyPort**-relettä silloin, kun se ei toimi.
 
 Palvelimen vieressä oleva **Katkaise** poistaa sen puhelimesta. Kun poistat viimeisen, puhelin poistuu ryhmästä.
 

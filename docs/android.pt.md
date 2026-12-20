@@ -67,7 +67,7 @@ Instala a aplicação no telemóvel novo e toca em **Trazer de um celular antigo
 
 O telemóvel junta-se ao grupo como mais uma instância e recebe todos os servidores que lá estão. Lê o que corre em cada servidor através do grupo sem iniciar sessão, diretamente em casa e através do retransmissor fora de casa. O funcionamento do próprio grupo está descrito em [Emparelhamento de instâncias](offsite-recovery.md#pairing).
 
-A aplicação junta-se ao grupo através do retransmissor dele, também em casa. Se o retransmissor das tuas instâncias estiver em **Auto-alojado**, digitaliza o código: ele traz o endereço do retransmissor, e as doze palavras sozinhas não. Com **Esta instância**, as tuas instâncias mudam para esse retransmissor e o telemóvel fica no **ParleyPort**.
+A aplicação junta-se ao grupo através do retransmissor dele, também em casa. Se o retransmissor das tuas instâncias estiver em **Auto-alojado**, digitaliza o código: ele traz o endereço do retransmissor, e as doze palavras sozinhas não. Com **Esta instância**, o telemóvel segue as tuas instâncias para esse retransmissor e usa o **ParleyPort** enquanto esse retransmissor não funciona.
 
 **Desparear**, ao lado de um servidor, retira-o do telemóvel. Quando retiras o último, o telemóvel sai do grupo.
 

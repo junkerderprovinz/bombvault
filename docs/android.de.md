@@ -67,7 +67,7 @@ Installiere die App auf dem neuen Handy und tippe auf **Von einem alten Handy ü
 
 Das Handy tritt der Gruppe wie eine weitere Instanz bei und bekommt jeden Server darin. Es liest über die Gruppe ohne Anmeldung, was auf jedem Server läuft, zu Hause direkt und unterwegs über das Relay. Wie die Gruppe selbst funktioniert, beschreibt [Instanzen koppeln](offsite-recovery.md#pairing).
 
-Die App tritt der Gruppe über deren Relay bei, auch zu Hause. Steht das Relay deiner Instanzen auf **Selbstgehostet**, scanne den Code: Darin steckt die Adresse des Relays, in den zwölf Wörtern allein nicht. Bei **Diese Instanz** wechseln deine Instanzen auf dieses Relay, und das Handy bleibt bei **ParleyPort**.
+Die App tritt der Gruppe über deren Relay bei, auch zu Hause. Steht das Relay deiner Instanzen auf **Selbstgehostet**, scanne den Code: Darin steckt die Adresse des Relays, in den zwölf Wörtern allein nicht. Bei **Diese Instanz** folgt das Handy deinen Instanzen auf dieses Relay und nimmt **ParleyPort**, solange das Relay ausfällt.
 
 **Trennen** neben einem Server nimmt ihn vom Handy. Entkoppelst du den letzten, verlässt das Handy die Gruppe.
 

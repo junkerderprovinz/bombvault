@@ -114,7 +114,9 @@ data class Reply(val status: Int, val body: ByteArray) {
  * Relay keeps the phone's connection to the group's relay: it announces the
  * phone, tracks the instances and carries its calls. Every frame, seal and
  * signature matches the parleyport kit, which is the other end. The phone
- * calls and is never called.
+ * calls and is never called. Like an instance, it dials the relay an instance
+ * of the group serves beside its own and calls over that one first, while its
+ * own stays where everybody meets.
  */
 class Relay(
     url: String,
@@ -139,6 +141,8 @@ class Relay(
     @Volatile private var stopped = false
     private var backoff = MIN_BACKOFF_MS
 
+    @Volatile private var followed: Relay? = null
+
     val connected: Boolean get() = socket != null
 
     /** The instances on the relay now. */
@@ -147,25 +151,61 @@ class Relay(
     fun start() = dial()
 
     /**
-     * Whether instance [target] is on the relay, waiting a moment for it:
-     * right after the app starts, the instances are announced only once the
-     * connection is up.
+     * Dials [url], the relay an instance of the group serves, beside this one,
+     * or hangs up on the one followed before for null or for this relay.
+     */
+    fun follow(url: String?) {
+        val want = url?.let(::connectUrl)?.takeUnless { sameRelay(it, this.url) }
+        synchronized(this) {
+            if (stopped || followed?.url == want) return
+            followed?.stop()
+            followed = want?.let { Relay(it, keys, member, name, callTimeoutMs, onChange).apply { start() } }
+        }
+        onChange()
+    }
+
+    /**
+     * Whether instance [target] is on the relay or the one followed, waiting a
+     * moment for it: right after the app starts, the instances are announced
+     * only once the connection is up.
      */
     suspend fun reaches(target: String): Boolean =
         withTimeoutOrNull(ANNOUNCE_WAIT_MS) {
-            while (members[target]?.client != false) delay(100)
+            while (!has(target) && followed?.has(target) != true) delay(100)
             true
         } ?: false
 
+    private fun has(target: String) = members[target]?.client == false
+
     fun stop() {
-        stopped = true
+        synchronized(this) {
+            stopped = true
+            followed?.stop()
+        }
         dialed?.close(1000, null)
         scope.cancel()
     }
 
-    /** Asks instance [target] and returns its answer, once the key [target] is made from signed it. */
+    /**
+     * Asks instance [target] and returns its answer, once the key [target] is
+     * made from signed it. The relay followed carries the call first. This one
+     * takes it again, as the kit does, only when it never reached the
+     * instance there or changes nothing.
+     */
     suspend fun call(target: String, method: String, path: String, body: ByteArray? = null): Reply {
-        val ws = socket ?: throw IOException("relay not connected")
+        val f = followed
+        if (f != null && f.has(target)) {
+            try {
+                return f.callHere(target, method, path, body)
+            } catch (e: IOException) {
+                if (e !is Unsent && (e is Untrusted || method != "GET")) throw e
+            }
+        }
+        return callHere(target, method, path, body)
+    }
+
+    private suspend fun callHere(target: String, method: String, path: String, body: ByteArray?): Reply {
+        val ws = socket ?: throw Unsent("relay not connected")
         val rid = randomHex(16)
         val sealed = sealCall(rid, target, method, path, body ?: ByteArray(0), System.currentTimeMillis() / 1000)
         val answer = CompletableDeferred<JSONObject>()
@@ -177,11 +217,11 @@ class Relay(
             // The relay can write the error field itself, so it never counts as an answer.
             if (resp.has("error")) throw IOException("$target did not answer")
             val plain = open(keys.frameKey, "proxy-response\u0000$rid", unb64(resp.optString("sealed")))
-                ?: throw IOException("$target answered unreadably")
+                ?: throw Untrusted("$target answered unreadably")
             val r = JSONObject(String(plain))
             val reply = Reply(r.getInt("status"), unb64(r.optString("body")))
             if (!answeredBy(target, rid, sealed, reply, unb64(r.optString("key")), unb64(r.optString("sig")))) {
-                throw IOException("$target answered without its key")
+                throw Untrusted("$target answered without its key")
             }
             return reply
         } finally {
@@ -278,6 +318,16 @@ class Relay(
         private const val MAX_BACKOFF_MS = 60_000L
         private val random = SecureRandom()
 
+        /**
+         * The relay to follow of those the instances serve, by their relay
+         * id: the one of the lowest id, as the kit picks it, so the phone
+         * gathers where the group does.
+         */
+        fun servedChoice(served: Map<String, String>): String? = served.filterValues { it.isNotBlank() }.minByOrNull { it.key }?.value
+
+        /** Whether [a] and [b] lead to the same relay, however each is written. */
+        fun sameRelay(a: String, b: String) = connectUrl(a).equals(connectUrl(b), ignoreCase = true)
+
         /** Whether [reply] is [target]'s own answer to the call it got sealed as [sealedCall] under [rid]. */
         fun answeredBy(target: String, rid: String, sealedCall: ByteArray, reply: Reply, key: ByteArray, sig: ByteArray): Boolean {
             if (key.size != 32 || MemberKey.instanceId(key) != target) return false
@@ -320,3 +370,9 @@ class Relay(
         }
     }
 }
+
+/** A call that never left the phone. */
+private class Unsent(message: String) : IOException(message)
+
+/** An answer that came, but not from the instance called. */
+private class Untrusted(message: String) : IOException(message)

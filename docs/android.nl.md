@@ -67,7 +67,7 @@ Installeer de app op de nieuwe telefoon en tik op **Overzetten van een oude tele
 
 De telefoon treedt tot de groep toe als een extra instantie en krijgt alle servers die erin zitten. Hij leest via de groep zonder aanmelden wat er op elke server draait, thuis rechtstreeks en onderweg via de relay. Hoe de groep zelf werkt, staat bij [Instanties koppelen](offsite-recovery.md#pairing).
 
-De app treedt via de relay van de groep toe, ook thuis. Staat de relay van je instanties op **Zelf gehost**, scan dan de code: daar zit het adres van de relay in, in de twaalf woorden alleen niet. Met **Deze instantie** stappen je instanties over op die relay en blijft de telefoon op **ParleyPort**.
+De app treedt via de relay van de groep toe, ook thuis. Staat de relay van je instanties op **Zelf gehost**, scan dan de code: daar zit het adres van de relay in, in de twaalf woorden alleen niet. Met **Deze instantie** volgt de telefoon je instanties naar die relay en gebruikt hij **ParleyPort** zolang die relay niet werkt.
 
 **Ontkoppelen** naast een server haalt hem van de telefoon. Haal je de laatste weg, dan verlaat de telefoon de groep.
 

@@ -67,7 +67,7 @@ Installer appen på den nye telefonen, og trykk på **Flytt fra en gammel telefo
 
 Telefonen blir med i gruppen som enda en instans og får alle serverne i den. Den leser via gruppen hva som kjører på hver server, uten pålogging, direkte hjemme og over relayet når du er borte. Hvordan selve gruppen fungerer, står under [Koble instanser sammen](offsite-recovery.md#pairing).
 
-Appen blir med i gruppen via gruppens relay, også hjemme. Står relayet til instansene dine på **Selvhostet**, skanner du koden: Den inneholder adressen til relayet, og det gjør ikke de tolv ordene alene. Med **Denne instansen** går instansene dine over til det relayet, mens telefonen blir på **ParleyPort**.
+Appen blir med i gruppen via gruppens relay, også hjemme. Står relayet til instansene dine på **Selvhostet**, skanner du koden: Den inneholder adressen til relayet, og det gjør ikke de tolv ordene alene. Med **Denne instansen** følger telefonen instansene dine over til det relayet og bruker **ParleyPort** så lenge det er nede.
 
 **Koble fra** ved siden av en server tar den bort fra telefonen. Når du fjerner den siste, forlater telefonen gruppen.
 

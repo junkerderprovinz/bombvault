@@ -44,6 +44,7 @@ import javax.crypto.spec.GCMParameterSpec
 class Pairing(
     private val context: Context,
     private val servers: Servers,
+    private val servedEveryMs: Long = SERVED_EVERY_MS,
     private val onChange: () -> Unit,
 ) {
     private val prefs = context.getSharedPreferences("group", Context.MODE_PRIVATE)
@@ -68,6 +69,9 @@ class Pairing(
 
     // The relay id of each instance, by the id BombVault knows it by.
     private val relayIds = ConcurrentHashMap<String, String>()
+
+    // The relay each instance whose key the phone pinned serves, by its relay id.
+    private val served = ConcurrentHashMap<String, String>()
 
     // The instances that answered that this phone waits for their approval.
     private val waitingOn = ConcurrentHashMap.newKeySet<String>()
@@ -114,7 +118,7 @@ class Pairing(
         prefs.edit().putString(SECRET, wrap(secret)).remove(KEYS).putString(RELAY, previewUrl).apply()
         stop()
         servers.clearIgnored()
-        relay = preview
+        relay = preview?.also(::watchServed)
         preview = null
         previewSecret = null
         adoptMembers()
@@ -165,7 +169,7 @@ class Pairing(
 
     fun start() {
         if (relay != null || !paired) return
-        relay = open(groupKeys() ?: return, prefs.getString(RELAY, PROJECT_RELAY)!!)
+        relay = open(groupKeys() ?: return, prefs.getString(RELAY, PROJECT_RELAY)!!).also(::watchServed)
     }
 
     /** The keys of the group: those it handed over on moving into a fortress, else the ones its words give. */
@@ -182,6 +186,7 @@ class Pairing(
         askedMoved.clear()
         sessions.clear()
         waitingOn.clear()
+        served.clear()
     }
 
     private fun open(keys: GroupKeys, url: String): Relay {
@@ -414,7 +419,7 @@ class Pairing(
             if (!asked.add(s.id)) continue
             scope.launch {
                 val hello = try {
-                    r.call(s.id, "GET", "/api/group/peer/hello")
+                    r.call(s.id, "GET", HELLO)
                 } catch (_: Exception) {
                     asked.remove(s.id)
                     return@launch
@@ -439,11 +444,39 @@ class Pairing(
                 val url = o?.optString("directUrl").orEmpty()
                 servers.adopt(member, s.name, if (url.isEmpty()) "" else url.trimEnd('/') + "/", nowSeconds())
                 onChange()
+                noteServed(r, s.id, o?.optString("servedRelay").orEmpty())
                 follow(r, member, s.id)
                 readRoster(r)
             }
         }
         readRoster(r)
+    }
+
+    /**
+     * Notes the relay instance [target] serves, empty for none, and follows
+     * the one the group gathers on.
+     */
+    private fun noteServed(r: Relay, target: String, url: String) {
+        if (r !== relay) return
+        if (url.isEmpty()) served.remove(target) else served[target] = url
+        r.follow(Relay.servedChoice(served))
+    }
+
+    /**
+     * Asks the instances on [r] whose key the phone pinned which relay they
+     * serve, now and then, as the kit asks, for a change the phone missed.
+     */
+    private fun watchServed(r: Relay) = scope.launch {
+        while (true) {
+            delay(servedEveryMs)
+            if (r !== relay) return@launch
+            for ((member, target) in relayIds) {
+                if (relayId(member) != target || r.siblings.none { it.id == target }) continue
+                val hello = runCatching { r.call(target, "GET", HELLO) }.getOrNull() ?: continue
+                val o = runCatching { JSONObject(String(hello.body)) }.getOrNull()
+                if (hello.status == 200 && o?.optString("instanceId") == member) noteServed(r, target, o.optString("servedRelay"))
+            }
+        }
     }
 
     /**
@@ -562,6 +595,8 @@ class Pairing(
         private const val PAGE_CALLS = 12
         private const val LEAVE_WAIT_MS = 5_000L
         private const val ASK_AGAIN_MS = 15_000L
+        private const val SERVED_EVERY_MS = 120_000L
+        private const val HELLO = "/api/group/peer/hello"
     }
 }
 

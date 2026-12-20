@@ -67,7 +67,7 @@ Install the app on the new phone and tap **Move from an old phone**. Plug in the
 
 The phone joins the group like another instance and gets every server in it. It reads what runs on each server through the group without a sign-in, at home directly and away from home over the relay. How the group itself works is described under [Pairing instances](offsite-recovery.md#pairing).
 
-The app joins the group through its relay, also at home. If your instances use a **Self-hosted** relay, scan the code: it carries the relay's address, and the twelve words alone don't. With **This instance**, your instances switch to that relay while the phone stays on **ParleyPort**.
+The app joins the group through its relay, also at home. If your instances use a **Self-hosted** relay, scan the code: it carries the relay's address, and the twelve words alone don't. With **This instance**, the phone follows your instances to that relay and uses **ParleyPort** while that relay is down.
 
 **Unpair** beside a server takes it off the phone. When you unpair the last one, the phone leaves the group.
 

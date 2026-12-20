@@ -67,7 +67,7 @@ Installez l'application sur le nouveau téléphone et touchez **Reprendre un anc
 
 Le téléphone rejoint le groupe comme une instance de plus et reçoit tous ses serveurs. Il lit ce qui tourne sur chaque serveur via le groupe, sans connexion, directement à la maison et via le relais à l'extérieur. Le fonctionnement du groupe lui-même est décrit sous [Appairage des instances](offsite-recovery.md#pairing).
 
-L'application rejoint le groupe via son relais, même à la maison. Si le relais de vos instances est réglé sur **Auto-hébergé**, scannez le code : il contient l'adresse du relais, ce que les douze mots seuls ne font pas. Avec **Cette instance**, vos instances passent sur ce relais et le téléphone reste sur **ParleyPort**.
+L'application rejoint le groupe via son relais, même à la maison. Si le relais de vos instances est réglé sur **Auto-hébergé**, scannez le code : il contient l'adresse du relais, ce que les douze mots seuls ne font pas. Avec **Cette instance**, le téléphone suit vos instances sur ce relais et passe par **ParleyPort** tant que ce relais ne répond pas.
 
 **Dissocier**, à côté d'un serveur, le retire du téléphone. Quand vous retirez le dernier, le téléphone quitte le groupe.
 

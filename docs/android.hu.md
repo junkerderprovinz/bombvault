@@ -67,7 +67,7 @@ Telepítsd az alkalmazást az új telefonra, és koppints az **Áthozás régi t
 
 A telefon újabb példányként csatlakozik a csoporthoz, és megkapja annak minden szerverét. Azt, hogy mi fut az egyes szervereken, bejelentkezés nélkül, a csoporton keresztül olvassa: otthon közvetlenül, otthonon kívül a relén át. Magának a csoportnak a működését a [Példányok párosítása](offsite-recovery.md#pairing) írja le.
 
-Az alkalmazás a csoport reléjén keresztül csatlakozik, otthon is. Ha a példányaid reléje **Saját szerver** beállításon van, olvasd be a kódot: abban benne van a relay címe, a tizenkét szóban önmagában nincs. Az **Ez a példány** választásakor a példányaid átváltanak arra a relayre, a telefon pedig a **ParleyPort** relayen marad.
+Az alkalmazás a csoport reléjén keresztül csatlakozik, otthon is. Ha a példányaid reléje **Saját szerver** beállításon van, olvasd be a kódot: abban benne van a relay címe, a tizenkét szóban önmagában nincs. Az **Ez a példány** választásakor a telefon követi a példányaidat arra a relayre, és amíg az nem működik, a **ParleyPort** relayt használja.
 
 A szerver mellett lévő **Leválasztás** leveszi azt a telefonról. Amikor az utolsót is leveszed, a telefon kilép a csoportból.
 

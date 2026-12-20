@@ -67,7 +67,7 @@ Cài ứng dụng trên điện thoại mới và chạm vào **Chuyển từ đ
 
 Điện thoại gia nhập nhóm như một phiên bản khác và nhận mọi máy chủ trong nhóm. Nó đọc những gì đang chạy trên từng máy chủ qua nhóm mà không cần đăng nhập: ở nhà thì kết nối trực tiếp, khi ra ngoài thì qua relay. Cách nhóm hoạt động được mô tả trong [Ghép nối các phiên bản](offsite-recovery.md#pairing).
 
-Ứng dụng gia nhập nhóm qua relay của nhóm, kể cả khi ở nhà. Nếu relay của các phiên bản đang để **Tự host**, hãy quét mã: mã chứa địa chỉ của relay, còn riêng mười hai từ thì không. Với **Phiên bản này**, các phiên bản của bạn chuyển sang relay đó, còn điện thoại vẫn dùng **ParleyPort**.
+Ứng dụng gia nhập nhóm qua relay của nhóm, kể cả khi ở nhà. Nếu relay của các phiên bản đang để **Tự host**, hãy quét mã: mã chứa địa chỉ của relay, còn riêng mười hai từ thì không. Với **Phiên bản này**, điện thoại đi theo các phiên bản của bạn sang relay đó và dùng **ParleyPort** khi relay đó không hoạt động.
 
 **Hủy ghép đôi** bên cạnh một máy chủ gỡ nó khỏi điện thoại. Khi bạn gỡ máy chủ cuối cùng, điện thoại rời nhóm.
 
