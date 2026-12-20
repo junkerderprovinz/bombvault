@@ -44,6 +44,11 @@ class LookTest {
     }
 
     @Test
+    fun theAccentOffersEveryColourOfTheRainbow() {
+        assertEquals(Look.PALETTE.toSet(), Look.ACCENTS.toSet())
+    }
+
+    @Test
     fun onlySixHexDigitsAreAColour() {
         assertTrue(isHex("#a0B1c2"))
         assertFalse(isHex("#a0b1c"))

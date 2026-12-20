@@ -140,7 +140,7 @@ private fun ColumnScope.ColourRows(c: AppController) {
     val look = c.look
     val names = listOf(
         R.string.ui_colour_yellow, R.string.ui_colour_blue, R.string.ui_colour_green, R.string.ui_colour_red,
-        R.string.ui_colour_purple, R.string.ui_colour_orange, R.string.ui_colour_magenta,
+        R.string.ui_colour_purple, R.string.ui_colour_orange, R.string.ui_colour_teal, R.string.ui_colour_magenta,
     ).map { stringResource(it) }
     val own = stringResource(R.string.ui_colour_own)
     val wheel = Brush.sweepGradient((look.palette + look.palette.first()).map(::colourOf))

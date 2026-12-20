@@ -10,7 +10,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -40,6 +39,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
@@ -60,16 +61,16 @@ import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.glimOutline
 import kotlinx.coroutines.flow.drop
 
+private val DISC = 32.dp
 private const val HUE_MAX = 359f
 private val Wheel = listOf(Color.Red, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Magenta, Color.Red)
 
-/** One colour of a row of choices. */
+/** One colour of a [DiscRow]. */
 @Composable
 fun Disc(name: String, on: Boolean, fill: Brush, onClick: (() -> Unit)?, content: @Composable () -> Unit = {}) {
     val c = GlimTheme.colors
     Box(
         Modifier
-            .size(32.dp)
             .border(2.dp, if (on) c.stoneText else c.stoneBorder, glimOutline(c.shape.pill))
             .alpha(if (onClick != null) 1f else 0.45f)
             .clickable(remember { MutableInteractionSource() }, indication = null, enabled = onClick != null, role = Role.RadioButton) { onClick?.invoke() }
@@ -181,5 +182,10 @@ private fun Modifier.dragged(onMove: (Offset) -> Unit): Modifier {
 /** A row of colours with its name at the start, or over it where the row is full. */
 @Composable
 fun DiscRow(label: String, discs: @Composable () -> Unit) = FormRow(label) {
-    Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space3)) { discs() }
+    Layout(discs) { all, constraints ->
+        val gap = GlimMetrics.space3.roundToPx()
+        val size = minOf(DISC.roundToPx(), (constraints.maxWidth - gap * (all.size - 1)) / all.size)
+        val placed = all.map { it.measure(Constraints.fixed(size, size)) }
+        layout(all.size * (size + gap) - gap, size) { placed.forEachIndexed { i, p -> p.placeRelative(i * (size + gap), 0) } }
+    }
 }
