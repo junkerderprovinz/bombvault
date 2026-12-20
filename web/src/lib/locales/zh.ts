@@ -3205,7 +3205,7 @@ const zh: Partial<Translations> = {
   "relay.lead": "让你的应用在外面也能互相找到。",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android 应用",
-  "apps.phone.hint": "适用于 Android 手机的 BombVault。它会列出你组内的每台服务器，把它们的活动汇总到一份日志里，并通过十二个单词配对。",
+  "apps.phone.hint": "适用于 Android 手机的 BombVault。它会备份手机上的应用和文件，显示你组内的每台服务器，并通过十二个单词配对。",
   "apps.phone.qrCode": "二维码",
   "apps.soon": "即将推出",
   "apps.parleyport.title": "ParleyPort",

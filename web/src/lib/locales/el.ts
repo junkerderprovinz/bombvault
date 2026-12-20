@@ -3214,7 +3214,7 @@ const el: Partial<Translations> = {
   "relay.lead": "Για να βρίσκονται οι εφαρμογές σας μεταξύ τους και όταν είστε έξω.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Εφαρμογή Android",
-  "apps.phone.hint": "Το BombVault για κινητά Android. Εμφανίζει κάθε διακομιστή της ομάδας σας, συγκεντρώνει τη δραστηριότητά τους σε ένα αρχείο καταγραφής και συζεύγνυται με τις δώδεκα λέξεις.",
+  "apps.phone.hint": "Το BombVault για κινητά Android. Δημιουργεί αντίγραφα ασφαλείας των εφαρμογών και των αρχείων του κινητού, εμφανίζει κάθε διακομιστή της ομάδας σας και συζεύγνυται με τις δώδεκα λέξεις.",
   "apps.phone.qrCode": "Κωδικός QR",
   "apps.soon": "Σύντομα",
   "apps.parleyport.title": "ParleyPort",

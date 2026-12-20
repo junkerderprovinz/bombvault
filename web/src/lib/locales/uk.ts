@@ -3212,7 +3212,7 @@ const uk: Partial<Translations> = {
   "relay.lead": "Щоб ваші застосунки знаходили одне одного й поза домом.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Застосунок для Android",
-  "apps.phone.hint": "BombVault для телефонів на Android. Показує всі сервери вашої групи, збирає їхню активність в одному журналі й спарюється за дванадцятьма словами.",
+  "apps.phone.hint": "BombVault для телефонів на Android. Створює резервні копії застосунків і файлів телефону, показує всі сервери вашої групи й спарюється за дванадцятьма словами.",
   "apps.phone.qrCode": "QR-код",
   "apps.soon": "Незабаром",
   "apps.parleyport.title": "ParleyPort",

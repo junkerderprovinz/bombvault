@@ -1979,7 +1979,7 @@ const et: Partial<Translations> = {
   "relay.lead": "Et su rakendused leiaksid teineteist ka kodust eemal.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Androidi rakendus",
-  "apps.phone.hint": "BombVault Androidi telefonidele. See näitab kõiki sinu grupi servereid, koondab nende tegevuse ühte logisse ja seotakse kaheteistkümne sõnaga.",
+  "apps.phone.hint": "BombVault Androidi telefonidele. See varundab telefoni rakendused ja failid, näitab kõiki sinu grupi servereid ja seotakse kaheteistkümne sõnaga.",
   "apps.phone.qrCode": "QR-kood",
   "apps.soon": "Peagi",
   "apps.parleyport.title": "ParleyPort",

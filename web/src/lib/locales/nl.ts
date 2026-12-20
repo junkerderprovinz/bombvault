@@ -3214,7 +3214,7 @@ const nl: Partial<Translations> = {
   "relay.lead": "Zodat je apps elkaar ook onderweg vinden.",
   "relay.containerName": "ParleyPort",
   "apps.phone.title": "Android-app",
-  "apps.phone.hint": "BombVault voor Android-telefoons. De app toont elke server in je groep, brengt hun activiteit samen in één logboek en koppelt met de twaalf woorden.",
+  "apps.phone.hint": "BombVault voor Android-telefoons. De app maakt back-ups van de apps en bestanden op je telefoon, toont elke server in je groep en koppelt met de twaalf woorden.",
   "apps.phone.qrCode": "QR-code",
   "apps.soon": "Binnenkort",
   "apps.parleyport.title": "ParleyPort",
