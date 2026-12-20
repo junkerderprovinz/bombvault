@@ -102,6 +102,7 @@ const testMatch = [
   "phrase-join.spec.ts",
   "card-light.spec.ts",
   "notices.spec.ts",
+  "remote-window.spec.ts",
 ];
 
 for (const spec of testMatch) {

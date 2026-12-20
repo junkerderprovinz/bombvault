@@ -1,4 +1,5 @@
 import "./lib/storageShim";
+import "./lib/historyShim";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "@fontsource-variable/ibm-plex-sans";

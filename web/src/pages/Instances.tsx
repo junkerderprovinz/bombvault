@@ -20,6 +20,7 @@ import { useReplicaServers } from "../components/zfs/replica/replicaStore";
 import { getSettings } from "../lib/api";
 import { inRemoteWindow } from "../lib/base";
 import type { RoleSection, SelfRoles, Settings } from "../lib/api";
+import { pageAddress } from "../lib/historyShim";
 import { useT } from "../lib/i18n";
 import { RemoteWindow } from "./instances/RemoteWindow";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
@@ -390,14 +391,14 @@ export function Instances() {
   // Settings, #receiver means the receiving server, and the other two mean
   // the grid.
   useEffect(() => {
-    const hash = window.location.hash;
+    const { hash, pathname } = pageAddress();
     if (hash === "#pairing") {
       navigate("/settings/pairing", { replace: true });
       return;
     }
     if (hash !== "#receiver" && hash !== "#pull" && hash !== "#fleet") return;
     if (hash === "#receiver") setServerOpen(true);
-    window.history.replaceState(null, "", window.location.pathname);
+    window.history.replaceState(null, "", pathname);
   }, [navigate]);
 
   const opened = shown.find((i) => i.key === detailsOf);

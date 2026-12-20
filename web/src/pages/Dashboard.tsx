@@ -18,6 +18,7 @@ import { useAttention } from "../lib/attention";
 import type { EntryKind } from "../lib/backupEntry";
 import { cardSpan, useDashboardLayout } from "../lib/dashboardLayout";
 import { foundOnServer, foundSentence } from "../lib/firstSteps";
+import { pageAddress } from "../lib/historyShim";
 import { useT } from "../lib/i18n";
 import { useInstanceName } from "../lib/instanceName";
 import { usePlatform } from "../lib/usePlatform";
@@ -250,11 +251,11 @@ export function Dashboard() {
   // the log, so either one turns the history card to its log.
   const [historyView, setHistoryView] = useState<HistoryView>("runs");
   const [logDay, setLogDay] = useState<string | null>(null);
-  const [logRun, setLogRun] = useState<string | null>(() => new URLSearchParams(window.location.search).get("run") || null);
+  const [logRun, setLogRun] = useState<string | null>(() => pageAddress().searchParams.get("run") || null);
   const historyRef = useRef<HTMLDivElement>(null);
   const clearLogRun = () => {
     setLogRun(null);
-    const url = new URL(window.location.href);
+    const url = pageAddress();
     url.searchParams.delete("run");
     window.history.replaceState(window.history.state, "", url);
   };

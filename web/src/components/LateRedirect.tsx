@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { basePath } from "../lib/base";
+import { pageAddress } from "../lib/historyShim";
 
 /**
  * LateRedirect is Navigate for a page that redirects once its data is in. It
@@ -14,7 +15,7 @@ export function LateRedirect({ to }: { to: string }) {
   const navigate = useNavigate();
   const { pathname, search, hash } = useLocation();
   useEffect(() => {
-    const here = window.location;
+    const here = pageAddress();
     // The router's pathname leaves out the prefix the page is served under.
     if (here.pathname !== basePath() + pathname.slice(1) || here.search !== search || here.hash !== hash) return;
     navigate(to, { replace: true });
