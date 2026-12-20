@@ -585,7 +585,8 @@ func (s *Service) selfDirectURL() string {
 }
 
 // handlePeerHello says which id this instance goes by, to a member that does
-// not know it yet, and where its pages are, for a phone at home.
+// not know it yet, where its pages are, for a phone at home, and which relay
+// it serves, for a phone to follow.
 // GET /api/group/peer/hello
 func (s *Service) handlePeerHello(w http.ResponseWriter, _ *http.Request) {
 	g, err := s.store.GetGroupState()
@@ -600,6 +601,7 @@ func (s *Service) handlePeerHello(w http.ResponseWriter, _ *http.Request) {
 		Version:     Version,
 		DirectURL:   s.directURL(g),
 		ExpectsJoin: s.expectingJoin(),
+		ServedRelay: s.servedRelayURL(g),
 	})
 }
 

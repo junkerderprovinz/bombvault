@@ -91,6 +91,9 @@ type Hello struct {
 	DirectURL string `json:"directUrl,omitempty"`
 	// ExpectsJoin says the instance shows its words to add one instance.
 	ExpectsJoin bool `json:"expectsJoin,omitempty"`
+	// ServedRelay is the relay the instance serves its group, for a phone,
+	// which hears of it nowhere else.
+	ServedRelay string `json:"servedRelay,omitempty"`
 }
 
 // Directory keeps each member's key under the id BombVault knows it by.

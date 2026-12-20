@@ -1,6 +1,7 @@
 package api
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -12,6 +13,7 @@ import (
 	"github.com/junkerderprovinz/parleyport/kit/fortress"
 	kitgroup "github.com/junkerderprovinz/parleyport/kit/group"
 	kitmember "github.com/junkerderprovinz/parleyport/kit/member"
+	"github.com/junkerderprovinz/parleyport/kit/phrase"
 )
 
 // reachable puts in on an address of its own, where a relay it serves answers.
@@ -122,7 +124,8 @@ func TestAPairedInstanceFollowsTheServedRelayUntilServingStops(t *testing.T) {
 	waitLong(t, "both to see each other on their own relay", func() bool { return isMember(a, b.id(t)) && isMember(b, a.id(t)) })
 }
 
-// A phone knows no served relay, like an instance from before there was one.
+// A phone that follows no served relay, like an app from before there was
+// one, stays on the relay it knows.
 func TestAMemberThatKnowsNothingOfServedRelaysStaysInReach(t *testing.T) {
 	a, p, _ := phoneOnAGroup(t)
 	saveRelay(t, a, map[string]any{"serve": true, "serveUrl": reachable(t, a)})
@@ -130,6 +133,49 @@ func TestAMemberThatKnowsNothingOfServedRelaysStaysInReach(t *testing.T) {
 	if code, body := p.get(a, group.ProbePath); code != http.StatusOK {
 		t.Fatalf("the phone on the relay it knows got %d %s", code, body)
 	}
+}
+
+// peerHello is what in answers the phone at group.ProbePath.
+func peerHello(t *testing.T, p *phone, in *instance) group.Hello {
+	t.Helper()
+	code, body := p.get(in, group.ProbePath)
+	var h group.Hello
+	if code != http.StatusOK || json.Unmarshal(body, &h) != nil {
+		t.Fatalf("hello = %d %s", code, body)
+	}
+	return h
+}
+
+func TestThePhoneHearsWhichRelayTheInstanceServes(t *testing.T) {
+	a, p, _ := phoneOnAGroup(t)
+	at := reachable(t, a)
+	if got := peerHello(t, p, a).ServedRelay; got != "" {
+		t.Fatalf("before serving the hello names a relay at %q", got)
+	}
+	saveRelay(t, a, map[string]any{"serve": true, "serveUrl": at})
+	if got, want := peerHello(t, p, a).ServedRelay, at+relayConnectPath; got != want {
+		t.Fatalf("while serving the hello names %q, want %q", got, want)
+	}
+	saveRelay(t, a, map[string]any{"serve": false})
+	if got := peerHello(t, p, a).ServedRelay; got != "" {
+		t.Fatalf("after serving stopped the hello names %q", got)
+	}
+}
+
+func TestAPhoneReachesTheInstanceOverTheRelayItServes(t *testing.T) {
+	a, p, words := phoneOnAGroup(t)
+	saveRelay(t, a, map[string]any{"serve": true, "serveUrl": reachable(t, a)})
+	waitLong(t, "cellar to be on the relay it serves", func() bool { return a.svc.relayServer().Len() > 0 })
+	sec, err := phrase.Decode(words)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.relayURL = peerHello(t, p, a).ServedRelay
+	p.reconnect(group.Domain.GroupKey(sec), group.Domain.FrameKey(sec))
+	waitLong(t, "the phone to reach cellar over the relay it serves", func() bool {
+		code, _ := p.get(a, group.ProbePath)
+		return code == http.StatusOK
+	})
 }
 
 func TestTheDesktopAppServesNoRelay(t *testing.T) {
