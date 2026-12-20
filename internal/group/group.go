@@ -118,7 +118,10 @@ type Config struct {
 	Mode      Mode
 	// RelayURL is the own relay's address, used in ModeOwn only.
 	RelayURL string
-	Store    kitgroup.Store
+	// ServedRelay is the address of the relay this instance serves its group,
+	// which the approved members then call over first. Empty for none.
+	ServedRelay string
+	Store       kitgroup.Store
 	// Former is what this instance knew of its group before the kit kept it,
 	// taken in once, the first time the group opens with an empty Store.
 	Former func() (kitgroup.Roster, error)
@@ -324,7 +327,7 @@ func (m *Manager) Close() {
 func (m *Manager) Apply(cfg Config) {
 	m.applyMu.Lock()
 	defer m.applyMu.Unlock()
-	self := kitgroup.Self{Name: cfg.Name, Deployment: cfg.Deployment, Address: cfg.DirectURL, DirectURL: cfg.DirectURL}
+	self := kitgroup.Self{Name: cfg.Name, Deployment: cfg.Deployment, Address: cfg.DirectURL, DirectURL: cfg.DirectURL, ServedRelay: cfg.ServedRelay}
 	m.mu.Lock()
 	prev, old := m.cfg, m.g
 	m.cfg = cfg
@@ -332,7 +335,7 @@ func (m *Manager) Apply(cfg Config) {
 		m.mu.Unlock()
 		// SetSelf dials the relay again, which members see as this
 		// instance leaving and coming back.
-		if prev.Name != cfg.Name || prev.DirectURL != cfg.DirectURL {
+		if prev.Name != cfg.Name || prev.DirectURL != cfg.DirectURL || prev.ServedRelay != cfg.ServedRelay {
 			old.SetSelf(self)
 		}
 		return
@@ -516,6 +519,25 @@ func (m *Manager) RelayUsage() (relay.Usage, bool) {
 		return relay.Usage{}, false
 	}
 	return g.RelayUsage()
+}
+
+// RelayFollowed names the member whose served relay this instance is
+// connected to and calls over first, "" while it follows none.
+func (m *Manager) RelayFollowed() string {
+	g, _ := m.group()
+	if g == nil {
+		return ""
+	}
+	addr, connected := g.Following()
+	if !connected {
+		return ""
+	}
+	for _, km := range g.Members() {
+		if km.ServedRelay == addr {
+			return km.Name
+		}
+	}
+	return ""
 }
 
 // AdmitsRelayKey reports whether key is this group's relay key, the only key a

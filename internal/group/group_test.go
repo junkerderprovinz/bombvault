@@ -87,6 +87,8 @@ type node struct {
 	removed chan struct{}
 	// deployment is how it says it runs.
 	deployment string
+	// serves is the address of the relay it serves its group.
+	serves string
 }
 
 func newNode(t *testing.T, id string, seedByte byte) *node {
@@ -113,7 +115,7 @@ func (n *node) key() []byte {
 func (n *node) apply(relayURL string, former func() (kitgroup.Roster, error)) {
 	n.m.Apply(Config{
 		Secret: secret, Seed: n.seed, InstanceID: n.id, Name: n.id, Deployment: n.deployment, Mode: ModeOwn, RelayURL: relayURL,
-		Store: n.store, Former: former, OnRemoved: func() { n.removed <- struct{}{} },
+		ServedRelay: n.serves, Store: n.store, Former: former, OnRemoved: func() { n.removed <- struct{}{} },
 	})
 }
 

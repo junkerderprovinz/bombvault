@@ -4292,6 +4292,12 @@ CREATE INDEX IF NOT EXISTS idx_mcp_restore_requests_key ON mcp_restore_requests(
 		alreadySatisfied: columnPresent("mcp_keys", "can_request_restores"),
 		sql:              `ALTER TABLE mcp_keys ADD COLUMN can_request_restores INTEGER NOT NULL DEFAULT 0;`,
 	},
+	{
+		version:          relayServeURLMigration,
+		name:             "group_state_relay_serve_url",
+		alreadySatisfied: columnPresent("group_state", "relay_serve_url"),
+		sql:              `ALTER TABLE group_state ADD COLUMN relay_serve_url TEXT NOT NULL DEFAULT '';`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -5062,6 +5068,10 @@ const restoreBatchesMigration = 1009
 // restoreRequestMigration numbers the restores an assistant asks for over MCP
 // and the key permission to ask, 1010 and 1011.
 const restoreRequestMigration = restoreBatchesMigration + 1
+
+// relayServeURLMigration numbers the address the others reach the relay of
+// this instance at.
+const relayServeURLMigration = 1012
 
 // oneLineColumns are the names and locations the recovery kit prints.
 var oneLineColumns = []struct {
