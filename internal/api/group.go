@@ -794,6 +794,15 @@ type relayView struct {
 	Serve    bool `json:"serve"`
 	// ServeClients is how many instances use this one as their relay now.
 	ServeClients int `json:"serveClients"`
+	// Usage is what the relay carried for the group today, nil while the
+	// relay has said nothing.
+	Usage *relayUsage `json:"usage,omitempty"`
+}
+
+// relayUsage counts in bytes. Daily is 0 for a relay without a limit.
+type relayUsage struct {
+	Used  int64 `json:"used"`
+	Daily int64 `json:"daily"`
 }
 
 func (h *Handler) groupViewNow() (groupView, error) {
@@ -831,6 +840,10 @@ func (h *Handler) groupViewNow() (groupView, error) {
 	if f != nil {
 		connected = f.RelayConnected()
 	}
+	var usage *relayUsage
+	if use, ok := h.svc.pairing().RelayUsage(); ok {
+		usage = &relayUsage{Used: use.Used, Daily: use.Daily}
+	}
 	return groupView{
 		OK:          true,
 		Fingerprint: fingerprint,
@@ -851,6 +864,7 @@ func (h *Handler) groupViewNow() (groupView, error) {
 			Fortress:     f != nil,
 			Serve:        g.RelayServe,
 			ServeClients: clients,
+			Usage:        usage,
 		},
 		JoinedAgo:    joinedAgo,
 		MemberSeen:   !g.MemberSeenAt.IsZero(),

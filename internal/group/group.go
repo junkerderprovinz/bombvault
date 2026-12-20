@@ -501,6 +501,16 @@ func (m *Manager) RelayConnected() bool {
 	return g != nil && g.RelayConnected()
 }
 
+// RelayUsage reports what the relay carried for this group today and its daily
+// limit, 0 for none, false while the relay has said nothing.
+func (m *Manager) RelayUsage() (relay.Usage, bool) {
+	g, _ := m.group()
+	if g == nil {
+		return relay.Usage{}, false
+	}
+	return g.RelayUsage()
+}
+
 // AdmitsRelayKey reports whether key is this group's relay key, the only key a
 // relay served by this instance lets in.
 func (m *Manager) AdmitsRelayKey(key string) bool {
