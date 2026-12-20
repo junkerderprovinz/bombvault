@@ -6,8 +6,7 @@
 //   DOCS_SHOTS=../docs/assets/screenshots npx playwright test docs-pictures --project=desktop-1280
 //
 // Pages are found by test id and role, and buttons by their translation key,
-// so DOCS_LANG=de renders the same pictures in another language. The Android
-// app's start screen comes from `node android/store/render.mjs docs`.
+// so DOCS_LANG=de renders the same pictures in another language.
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";

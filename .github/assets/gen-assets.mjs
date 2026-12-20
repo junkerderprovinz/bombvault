@@ -5,8 +5,7 @@
  *   bombvault-banner-logo.png    1600x500 banner without text
  *   social-preview.png           1280x640 card for the GitHub repository
  *   the Android launcher layers, the web app's icons and the docs favicon
- * and writes android/store/icon.svg, the app icon that android/store/render.mjs
- * puts on the store pages.
+ * and writes android/store/icon.svg, the app icon of the store pages.
  *
  * The banner text is already converted to paths, so no font is needed here.
  *
@@ -160,8 +159,8 @@ const tile = (side) =>
   console.log("web app manifest icons written (192, 512, maskable 512)");
 }
 
-// The store icon keeps the tile's rounded corners, which render.mjs squares off
-// for Play, and the vault as large as the store pages have always shown it.
+// The store icon keeps the tile's rounded corners, although Play
+// masks icons itself, and the vault as large as the store pages have always shown it.
 {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
   <defs>

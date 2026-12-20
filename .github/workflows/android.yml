@@ -1,8 +1,7 @@
 name: Android
 
-# The app is the launcher, which the web build produces, around each server's
-# own interface, and BombVault itself for the phone: the server, restic and
-# rclone as arm64 programs. A GitHub runner brings the Android SDK and a JDK.
+# The app carries BombVault itself for the phone: the server, restic and rclone
+# as arm64 programs, and from the web build the page that scans QR codes. A GitHub runner brings the Android SDK and a JDK.
 on:
   pull_request:
     paths:
@@ -93,11 +92,10 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       # The engine embeds this build, so it comes before the engine.
-      - name: Build the launcher and the interface the engine embeds
+      - name: Build the scanner and the interface the engine embeds
         working-directory: web
         run: |
           npm ci
-          npm run build:launcher
           npm run build:scanner
           npm run build
 

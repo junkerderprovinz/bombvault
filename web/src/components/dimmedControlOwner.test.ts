@@ -108,7 +108,7 @@ describe("a control dimmed by a decision elsewhere names who is in charge", () =
     }
 
     // A scan that finds nothing, say after a prop rename, would pass silently.
-    expect(checked).toBeGreaterThanOrEqual(2);
+    expect(checked).toBeGreaterThanOrEqual(1);
     expect(offenders).toEqual([]);
   });
 });

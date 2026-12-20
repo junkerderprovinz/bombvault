@@ -391,7 +391,7 @@ class MainActivity : ComponentActivity(), Host {
         restoreStep = SettingsRestore.None
     }
 
-    private fun unlockSettings(password: String) {
+    override fun restorePassword(password: String) {
         val parsed = restoring ?: return
         lifecycleScope.launch {
             val secrets = try {
@@ -410,7 +410,7 @@ class MainActivity : ComponentActivity(), Host {
         }
     }
 
-    private fun restoreFromWords(words: String) {
+    override fun restoreWords(words: String) {
         val parsed = restoring ?: return
         val secret = Phrase(this).decode(words).getOrElse {
             askRestore(SettingsRestore.Words((it as Phrase.Refused).reason))
@@ -514,10 +514,6 @@ class MainActivity : ComponentActivity(), Host {
         handedOff = true
         pickSettings.launch(arrayOf("*/*"))
     }
-
-    override fun restorePassword(password: String) = unlockSettings(password)
-
-    override fun restoreWords(words: String) = restoreFromWords(words)
 
     override fun restoreCancel() {
         restoring = null

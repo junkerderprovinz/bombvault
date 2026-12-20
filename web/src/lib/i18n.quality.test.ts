@@ -49,9 +49,6 @@ const SAME_AS_EN_IS_FINE = new Set<string>([
   "ha.title",
   // Apple's own name for the account an iCloud remote signs in with.
   "dest.field.apple_id",
-  // Unraid's own name for its app store, which every locale leaves as Unraid
-  // itself writes it.
-  "launcher.appsUnraidSub",
   // The rescue system's product name, which the stick itself shows in English.
   "disks.stick.title",
   "rescue.media.iso",
