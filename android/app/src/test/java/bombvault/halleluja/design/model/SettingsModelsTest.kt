@@ -11,6 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.time.DayOfWeek
 
 class SettingsModelsTest {
     @get:Rule
@@ -26,6 +27,7 @@ class SettingsModelsTest {
             return when {
                 path == "/api/android/templates" && method == "GET" -> Reply(200, """{"ok":true,"templates":$templates}""")
                 path == "/api/repos" && method == "POST" -> Reply(200, JSONObject().put("ok", true).put("repo", JSONObject().put("id", "r9").put("name", json.getString("name")).put("repo", json.getString("repo"))).toString())
+                path == "/api/settings" -> Reply(200, """{"ok":true,"settings":{"filesEnabled":false,"filesSchedule":"off","language":"de"}}""")
                 path == "/api/offsite/rclone-remote" -> Reply(200, """{"ok":true,"location":"rclone:nas:share"}""")
                 else -> Reply(200, """{"ok":true}""")
             }
@@ -35,7 +37,7 @@ class SettingsModelsTest {
     @Test
     fun theScheduleIsSavedAsATemplateWithItsConditions() = runBlocking {
         val engine = Engine()
-        val store = PhoneStore(MemoryValues()).also { it.scheduleMinutes = 150; it.onlyWifi = true; it.onlyCharging = false }
+        val store = PhoneStore(MemoryValues()).also { it.timing = Timing(minutes = 150); it.excluded = setOf("a.b"); it.onlyWifi = true; it.onlyCharging = false }
         ScheduleModel(EngineApi(engine), store).save()
         val (method, path, body) = engine.sent.first { it.second == "/api/android/templates" && it.first == "POST" }
         assertEquals("/api/android/templates", path)
@@ -43,6 +45,29 @@ class SettingsModelsTest {
         assertEquals("daily 02:30", body.getString("cadence"))
         assertTrue(body.getJSONObject("conditions").getBoolean("unmeteredWifi"))
         assertFalse(body.getJSONObject("conditions").getBoolean("charging"))
+        assertEquals("a.b", body.getJSONObject("select").getJSONArray("exclude").getString(0))
+    }
+
+    @Test
+    fun theFoldersTakeTheScheduleAndTheOtherSettingsStay() = runBlocking {
+        val engine = Engine()
+        ScheduleModel(EngineApi(engine), PhoneStore(MemoryValues())).save()
+        val body = engine.sent.single { it.first == "PUT" && it.second == "/api/settings" }.third
+        assertEquals("daily 02:00", body.getString("filesSchedule"))
+        assertTrue(body.getBoolean("filesEnabled"))
+        assertEquals("de", body.getString("language"))
+    }
+
+    @Test
+    fun ownPlansAreTheTemplatesBesideTheMainOne() = runBlocking {
+        val engine = Engine().apply {
+            templates = """[{"id":"t1","name":"${ScheduleModel.NAME}","cadence":"daily 01:00"},{"id":"t2","name":"All","builtin":true,"cadence":""},
+                {"id":"t3","name":"Games","cadence":"everyN 2 03:00","lastRunAt":40}]"""
+        }
+        val model = ScheduleModel(EngineApi(engine), PhoneStore(MemoryValues()))
+        assertEquals(listOf(Plan("t3", "Games", Timing(Rhythm.Every, 2, Span.Days, minutes = 180), 40)), model.plans())
+        model.delete("t3")
+        assertEquals("DELETE" to "/api/android/templates/t3", engine.sent.last().let { it.first to it.second })
     }
 
     @Test
@@ -72,7 +97,8 @@ class SettingsModelsTest {
         StorageModel(EngineApi(engine), store).chooseFolder(volume, listOf("Sicherungen"), label = "Handy-Speicher/Sicherungen")
         val body = engine.sent.single { it.second == "/api/repos" }.third
         assertEquals(java.io.File(root, "Sicherungen").path.replace('\\', '/'), body.getString("repo").replace('\\', '/'))
-        assertEquals(Storage("local", "Handy-Speicher/Sicherungen", "r9"), store.storage)
+        assertEquals(Storage("local", "Handy-Speicher/Sicherungen", "r9", java.io.File(root, "Sicherungen").path), store.storage)
+        assertTrue(volume.holds(store.storage!!.path))
     }
 
     @Test
@@ -99,15 +125,36 @@ class SettingsModelsTest {
     fun aNewFolderIsMadeBelowThePath() {
         val root = folder.newFolder("storage")
         val picker = FolderPicker(Volume("handy", root, 1))
-        picker.createFolder("Neu")
+        assertEquals(null, picker.create(" Neu "))
+        assertEquals(listOf("Neu"), picker.path)
+        picker.up()
         assertEquals(listOf("Neu"), picker.children())
+    }
+
+    @Test
+    fun aFolderNameThatDoesNotWorkSaysWhy() {
+        val root = folder.newFolder("storage")
+        java.io.File(root, "Urlaub").mkdirs()
+        val picker = FolderPicker(Volume("handy", root, 1))
+        assertEquals(NameFault.Characters, picker.create("a/b"))
+        assertEquals(NameFault.Characters, picker.create(".."))
+        assertEquals(NameFault.Taken, picker.create("urlaub"))
+        assertEquals(emptyList<String>(), picker.path)
+    }
+
+    @Test
+    fun theSearchKeepsTheFoldersThatHoldTheText() {
+        val root = folder.newFolder("storage")
+        listOf("Download", "Documents", "Music").forEach { java.io.File(root, it).mkdirs() }
+        assertEquals(listOf("Documents", "Download"), FolderPicker(Volume("handy", root, 1)).matching("DO"))
     }
 
     @Test
     fun aNetworkShareIsStoredAsARemoteAndThenAsARepository() = runBlocking {
         val engine = Engine()
         val store = PhoneStore(MemoryValues())
-        StorageModel(EngineApi(engine), store).connect("smb", "NAS", mapOf("host" to "nas", "share" to "share", "user" to "anna"), "secret", folder = "BombVault")
+        val model = StorageModel(EngineApi(engine), store)
+        model.saveFolder("smb", "NAS", model.addRemote("smb", "NAS", mapOf("host" to "nas", "share" to "share", "user" to "anna"), "secret"), "BombVault")
         val remote = engine.sent.single { it.second == "/api/offsite/rclone-remote" }.third
         assertEquals("smb", remote.getString("type"))
         assertEquals("rclone:nas:share/BombVault", engine.sent.single { it.second == "/api/repos" }.third.getString("repo"))
@@ -120,22 +167,24 @@ class PhoneStoreFileTest {
     fun theChoicesComeBackAndThePlaceOfTheBackupsStaysBehind() {
         val from = PhoneStore(MemoryValues()).also {
             it.theme = Theme.Dark
-            it.scheduleMinutes = 150
+            it.timing = Timing(Rhythm.Weekdays, 3, Span.Weeks, setOf(DayOfWeek.MONDAY, DayOfWeek.SUNDAY), 150)
+            it.lockAfter = LockAfter(LockAfter.CUSTOM, 3, true)
             it.onlyWifi = false
             it.keyWritten = true
             it.excluded = setOf("a.b")
-            it.setGroup("media", false)
+            it.wifi = false
             it.storage = Storage("local", "x", "r1")
             it.templateId = "t1"
         }
         val to = PhoneStore(MemoryValues())
         to.restore(from.snapshot())
         assertEquals(Theme.Dark, to.theme)
-        assertEquals(150, to.scheduleMinutes)
+        assertEquals(from.timing, to.timing)
+        assertEquals(from.lockAfter, to.lockAfter)
         assertFalse(to.onlyWifi)
         assertTrue(to.keyWritten)
         assertEquals(setOf("a.b"), to.excluded)
-        assertFalse(to.group("media"))
+        assertFalse(to.wifi)
         assertEquals(null, to.storage)
         assertEquals("", to.templateId)
     }
@@ -145,7 +194,7 @@ class PhoneStoreFileTest {
         val to = PhoneStore(MemoryValues())
         to.restore(mapOf("welcomed" to "true", "sched.min" to "not a number", "theme" to "Light"))
         assertFalse(to.welcomed)
-        assertEquals(120, to.scheduleMinutes)
+        assertEquals(Timing(), to.timing)
         assertEquals(Theme.Light, to.theme)
     }
 }

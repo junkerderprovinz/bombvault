@@ -88,4 +88,15 @@ class AppLockTest {
         lock.left(at = 10_000)
         assertTrue(lock.entered(enabled = true, secure = true, now = 71_000))
     }
+
+    @Test
+    fun theTimeAwayIsThePersonsChoice() {
+        val lock = AppLock()
+        lock.entered(enabled = true, secure = true, now = 0)
+        lock.unlocked()
+        lock.left(at = 0)
+        assertFalse(lock.entered(enabled = true, secure = true, now = 299_000, allowed = 300_000))
+        lock.left(at = 300_000)
+        assertTrue(lock.entered(enabled = true, secure = true, now = 300_001, allowed = 0))
+    }
 }

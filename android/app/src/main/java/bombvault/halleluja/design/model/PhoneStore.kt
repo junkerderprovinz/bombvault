@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.model
 
 import android.content.SharedPreferences
+import java.time.DayOfWeek
 
 /** A few typed values that outlive the process. */
 interface Values {
@@ -36,8 +37,8 @@ class MemoryValues : Values {
 
 enum class Theme { Light, Dark, System }
 
-/** Where the backups are kept: the kind of place, its name for the person and the engine's repository. */
-data class Storage(val kind: String, val label: String, val repo: String)
+/** Where the backups are kept: the kind of place, its name for the person, the engine's repository and, on the phone itself, the folder. */
+data class Storage(val kind: String, val label: String, val repo: String, val path: String = "")
 
 /** The choices the person made in the app, kept on the phone. */
 class PhoneStore(private val v: Values) {
@@ -51,15 +52,16 @@ class PhoneStore(private val v: Values) {
         set(on) = v.put("phone", on)
 
     var storage: Storage?
-        get() = v.text("storage.repo").takeIf { it.isNotEmpty() }?.let { Storage(v.text("storage.kind"), v.text("storage.label"), it) }
+        get() = v.text("storage.repo").takeIf { it.isNotEmpty() }?.let { Storage(v.text("storage.kind"), v.text("storage.label"), it, v.text("storage.path")) }
         set(s) {
             v.put("storage.kind", s?.kind ?: "")
             v.put("storage.label", s?.label ?: "")
             v.put("storage.repo", s?.repo ?: "")
+            v.put("storage.path", s?.path ?: "")
         }
 
     var theme: Theme
-        get() = runCatching { Theme.valueOf(v.text("theme", Theme.System.name)) }.getOrDefault(Theme.System)
+        get() = v.one("theme", Theme.System)
         set(t) = v.put("theme", t.name)
 
     var keyWritten: Boolean
@@ -70,13 +72,21 @@ class PhoneStore(private val v: Values) {
         get() = v.flag("sched.on", true)
         set(on) = v.put("sched.on", on)
 
-    var scheduleMinutes: Int
-        get() = v.number("sched.min", 120)
-        set(m) = v.put("sched.min", m)
-
-    var repeat: Repeat
-        get() = Repeat.entries.firstOrNull { it.key == v.text("sched.rep") } ?: Repeat.Daily
-        set(r) = v.put("sched.rep", r.key)
+    var timing: Timing
+        get() = Timing(
+            rhythm = v.one("sched.mode", Rhythm.Daily),
+            count = v.number("sched.n", 1).coerceAtLeast(1),
+            span = v.one("sched.unit", Span.Days),
+            days = DayOfWeek.entries.filter { it.name in v.text("sched.days").split(',') }.toSet().ifEmpty { Timing.WORKDAYS },
+            minutes = v.number("sched.min", 120).mod(24 * 60),
+        )
+        set(t) {
+            v.put("sched.mode", t.rhythm.name)
+            v.put("sched.n", t.count)
+            v.put("sched.unit", t.span.name)
+            v.put("sched.days", t.days.joinToString(",") { it.name })
+            v.put("sched.min", t.minutes)
+        }
 
     var onlyWifi: Boolean
         get() = v.flag("sched.wifi", true)
@@ -95,17 +105,77 @@ class PhoneStore(private val v: Values) {
         get() = v.text("excluded").split('\n').filter { it.isNotEmpty() }.toSet()
         set(s) = v.put("excluded", s.joinToString("\n"))
 
-    fun group(key: String): Boolean = v.flag("group.$key", true)
-
-    fun setGroup(key: String, on: Boolean) = v.put("group.$key", on)
+    /** Whether the saved Wi-Fi networks go into the backup. */
+    var wifi: Boolean
+        get() = v.flag("wifi", true)
+        set(on) = v.put("wifi", on)
 
     var lastRun: Long
         get() = v.text("lastRun", "0").toLong()
         set(t) = v.put("lastRun", t.toString())
 
-    var dismissedWarning: String
-        get() = v.text("dismissed")
-        set(s) = v.put("dismissed", s)
+    /** The notices the person closed, which stay away until they are asked for again. */
+    var dismissed: Set<String>
+        get() = v.text("dismissed").split('\n').filter { it.isNotEmpty() }.toSet()
+        set(s) = v.put("dismissed", s.joinToString("\n"))
+
+    var lockAfter: LockAfter
+        get() = LockAfter(
+            v.text("lock.after").takeIf { it in LockAfter.CHOICES } ?: "1",
+            v.number("lock.count", 10).coerceAtLeast(1),
+            v.flag("lock.hours"),
+        )
+        set(l) {
+            v.put("lock.after", l.choice)
+            v.put("lock.count", l.count)
+            v.put("lock.hours", l.hours)
+        }
+
+    var lockBiometrics: Boolean
+        get() = v.flag("lock.bio", true)
+        set(on) = v.put("lock.bio", on)
+
+    var look: Look
+        get() {
+            val std = Look()
+            fun colour(key: String, default: String) = v.text(key, default).takeIf { it.isEmpty() || isHex(it) } ?: default
+            return Look(
+                toneStrength = v.one("look.tone", std.toneStrength),
+                shape = v.one("look.shape", std.shape),
+                motion = v.one("look.motion", std.motion),
+                light = v.one("look.light", std.light),
+                glyphs = v.one("look.glyphs", std.glyphs),
+                layout = v.one("look.layout", std.layout),
+                density = v.one("look.density", std.density),
+                buttons = v.one("look.buttons", std.buttons),
+                tabs = v.one("look.tabs", std.tabs),
+                accent = colour("look.accent", std.accent),
+                tone = colour("look.toneColour", std.tone),
+                rainbow = v.flag("look.rainbow"),
+                disco = v.flag("look.disco"),
+                reactive = v.flag("look.reactive"),
+                rotate = v.flag("look.rotate"),
+                palette = v.text("look.palette").split(',').takeIf { it.size == std.palette.size && it.all(::isHex) } ?: std.palette,
+            )
+        }
+        set(l) {
+            v.put("look.tone", l.toneStrength.name)
+            v.put("look.shape", l.shape.name)
+            v.put("look.motion", l.motion.name)
+            v.put("look.light", l.light.name)
+            v.put("look.glyphs", l.glyphs.name)
+            v.put("look.layout", l.layout.name)
+            v.put("look.density", l.density.name)
+            v.put("look.buttons", l.buttons.name)
+            v.put("look.tabs", l.tabs.name)
+            v.put("look.accent", l.accent)
+            v.put("look.toneColour", l.tone)
+            v.put("look.rainbow", l.rainbow)
+            v.put("look.disco", l.disco)
+            v.put("look.reactive", l.reactive)
+            v.put("look.rotate", l.rotate)
+            v.put("look.palette", l.palette.joinToString(","))
+        }
 
     /** The choices a settings file carries to another phone, as text by key. The place of the backups stays out, since it names this phone's engine. */
     fun snapshot(): Map<String, String> =
@@ -116,8 +186,8 @@ class PhoneStore(private val v: Values) {
         for ((k, text) in values) {
             if (!carried(k)) continue
             when {
-                k == "sched.min" -> text.toIntOrNull()?.let { v.put(k, it) }
-                k == "keyWritten" || k.startsWith("group.") || k in SWITCHES -> text.toBooleanStrictOrNull()?.let { v.put(k, it) }
+                k in NUMBERS -> text.toIntOrNull()?.let { v.put(k, it) }
+                k in SWITCHES -> text.toBooleanStrictOrNull()?.let { v.put(k, it) }
                 else -> v.put(k, text)
             }
         }
@@ -126,7 +196,17 @@ class PhoneStore(private val v: Values) {
     private fun carried(key: String) = key != "sched.template" && CARRIED.any { key == it || key.startsWith("$it.") }
 
     private companion object {
-        val CARRIED = listOf("theme", "keyWritten", "sched", "excluded", "group")
-        val SWITCHES = setOf("sched.on", "sched.wifi", "sched.charge")
+        val CARRIED = listOf("theme", "keyWritten", "sched", "excluded", "wifi", "lock", "look")
+        val NUMBERS = setOf("sched.min", "sched.n", "lock.count")
+        val SWITCHES = setOf(
+            "keyWritten", "wifi", "sched.on", "sched.wifi", "sched.charge", "lock.bio", "lock.hours",
+            "look.rainbow", "look.disco", "look.reactive", "look.rotate",
+        )
     }
+}
+
+/** The entry of [E] stored by its name, or [default] for any other text. */
+private inline fun <reified E : Enum<E>> Values.one(key: String, default: E): E {
+    val name = text(key)
+    return enumValues<E>().firstOrNull { it.name == name } ?: default
 }

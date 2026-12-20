@@ -1,66 +1,39 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineApi
-import bombvault.halleluja.design.engine.FileSet
 import java.io.File
+import java.text.Normalizer
 
-private val PHOTO = setOf("jpg", "jpeg", "png", "heic", "heif", "webp", "gif", "dng", "bmp")
-private val VIDEO = setOf("mp4", "mkv", "mov", "3gp", "webm", "avi", "m4v")
-
-/** How many photos and videos a folder holds and how much room they take. */
-data class MediaStats(val photos: Int = 0, val photoBytes: Long = 0, val videos: Int = 0, val videoBytes: Long = 0) {
-    val bytes: Long get() = photoBytes + videoBytes
+/** A folder in the backup: the engine's file set, its path below shared storage and what it holds. */
+data class Folder(val id: String, val set: String, val path: String, val bytes: Long = 0, val lastBackup: Long = 0) {
+    val name: String get() = path.substringAfterLast('/')
 }
 
-/** What a folder of the phone holds, shown in the backup before anything ran. */
-data class FolderStats(val name: String, val dir: File, val bytes: Long = 0)
-
-/** The folders of shared storage the Dateien group offers, with the engine's file sets behind them. */
+/** The folders of shared storage that go into the backup, each a file set of the engine. */
 class FilesModel(private val api: EngineApi, private val root: File) {
-    private val camera get() = File(root, "DCIM")
-
-    fun media(): MediaStats {
-        var s = MediaStats()
-        camera.walkTopDown().filter { it.isFile }.forEach { f ->
-            s = when (f.extension.lowercase()) {
-                in PHOTO -> s.copy(photos = s.photos + 1, photoBytes = s.photoBytes + f.length())
-                in VIDEO -> s.copy(videos = s.videos + 1, videoBytes = s.videoBytes + f.length())
-                else -> s
-            }
-        }
-        return s
+    /** Walks every folder for its size, so it belongs off the main thread. */
+    suspend fun folders(): List<Folder> = api.fileSets().map {
+        val path = it.path.trim('/')
+        Folder(it.id, it.name, path, File(root, path).walkTopDown().filter(File::isFile).sumOf(File::length), it.lastBackup)
     }
 
-    /** The folders of [FOLDERS] that exist on this phone. */
-    fun folders(): List<FolderStats> = FOLDERS.map { (name, path) -> FolderStats(name, File(root, path)) }.filter { it.dir.isDirectory }
-        .map { it.copy(bytes = it.dir.walkTopDown().filter { f -> f.isFile }.sumOf { f -> f.length() }) }
-
-    /** Makes sure the file sets of [wanted] exist and returns their ids, creating what is missing. */
-    suspend fun ensure(wanted: List<Wanted>, repo: String): List<FileSet> {
-        val have = api.fileSets().associateBy { it.name }
-        return wanted.map { w -> have[w.name] ?: api.createFileSet(w.name, w.path.path, w.excludes, repo) }
+    /** Takes the folder at [path] into the backup, or returns false when it is in there. */
+    suspend fun add(path: List<String>, repo: String): Boolean {
+        val at = path.joinToString("/")
+        val have = api.fileSets()
+        if (have.any { it.path.trim('/') == at }) return false
+        api.createFileSet(setName(path, have.map { it.name }.toSet()), at, emptyList(), repo)
+        return true
     }
 
-    fun photoSet() = Wanted(PHOTOS, camera, VIDEO.map { "*.$it" })
-
-    fun videoSet() = Wanted(VIDEOS, camera, PHOTO.map { "*.$it" })
-
-    fun folderSet(f: FolderStats) = Wanted("$FOLDER_PREFIX${f.name}", f.dir, emptyList())
-
-    class Wanted(val name: String, val path: File, val excludes: List<String>)
-
-    companion object {
-        const val PHOTOS = "BombVault Fotos"
-        const val VIDEOS = "BombVault Videos"
-        const val FOLDER_PREFIX = "BombVault Ordner "
-
-        /** The names the person knows and where each lies below shared storage. */
-        val FOLDERS = listOf(
-            "DCIM" to "DCIM",
-            "Pictures" to "Pictures",
-            "Documents" to "Documents",
-            "Download" to "Download",
-            "WhatsApp" to "Android/media/com.whatsapp/WhatsApp/Media",
-        )
-    }
+    suspend fun remove(folder: Folder) = api.deleteFileSet(folder.id)
 }
+
+/** A name the engine accepts for the file set of the folder at [path], which allows neither spaces nor umlauts. */
+fun setName(path: List<String>, taken: Set<String>): String {
+    val plain = Normalizer.normalize(path.joinToString("-"), Normalizer.Form.NFD).replace(Regex("\\p{M}"), "")
+    val base = plain.replace(Regex("[^A-Za-z0-9_-]+"), "-").trim('-', '_').take(NAME_MAX).ifEmpty { "folder" }
+    return generateSequence(2) { it + 1 }.map { "$base-$it" }.let { sequenceOf(base) + it }.first { it !in taken }
+}
+
+private const val NAME_MAX = 100

@@ -6,6 +6,7 @@ import bombvault.halleluja.design.engine.Transport
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -19,54 +20,43 @@ class FilesModelTest {
     private class Engine(var sets: String = "[]") : Transport {
         val created = mutableListOf<JSONObject>()
 
-        override suspend fun send(method: String, path: String, body: String?): Reply = when {
-            path == "/api/files" -> Reply(200, """{"ok":true,"fileSets":$sets}""")
-            path == "/api/files/sets" && method == "POST" -> {
-                created += JSONObject(body!!)
-                Reply(200, """{"ok":true,"id":"n${created.size}"}""")
-            }
-            else -> Reply(200, """{"ok":true}""")
+        override suspend fun send(method: String, path: String, body: String?): Reply {
+            if (path == "/api/files") return Reply(200, """{"ok":true,"fileSets":$sets}""")
+            created += JSONObject(body!!)
+            return Reply(200, """{"ok":true,"id":"n${created.size}"}""")
         }
     }
 
-    private fun file(path: String, size: Int) = File(folder.root, path).also {
-        it.parentFile.mkdirs()
-        it.writeBytes(ByteArray(size))
+    @Test
+    fun aFolderShowsItsNameAndWhatItHolds() = runBlocking {
+        File(folder.root, "DCIM/Camera").mkdirs()
+        File(folder.root, "DCIM/Camera/a.jpg").writeBytes(ByteArray(30))
+        val found = FilesModel(EngineApi(Engine("""[{"id":"s1","name":"DCIM-Camera","path":"DCIM/Camera","lastBackup":9}]""")), folder.root).folders()
+        assertEquals(listOf(Folder("s1", "DCIM-Camera", "DCIM/Camera", 30, 9)), found)
+        assertEquals("Camera", found.single().name)
     }
 
     @Test
-    fun photosAndVideosAreToldApartByTheirEnding() {
-        file("DCIM/Camera/a.JPG", 10)
-        file("DCIM/Camera/b.heic", 20)
-        file("DCIM/Camera/c.mp4", 100)
-        file("DCIM/Camera/notes.txt", 5)
-        val stats = FilesModel(EngineApi(Engine()), folder.root).media()
-        assertEquals(MediaStats(photos = 2, photoBytes = 30, videos = 1, videoBytes = 100), stats)
+    fun aNewFolderGoesToTheEngineBelowSharedStorage() = runBlocking {
+        val engine = Engine()
+        assertTrue(FilesModel(EngineApi(engine), folder.root).add(listOf("Documents", "Arbeit"), "r1"))
+        val body = engine.created.single()
+        assertEquals("Documents/Arbeit", body.getString("path"))
+        assertEquals("Documents-Arbeit", body.getString("name"))
+        assertEquals("r1", body.getString("repo"))
     }
 
     @Test
-    fun onlyTheFoldersThatExistAreOffered() {
-        file("Documents/x.pdf", 7)
-        File(folder.root, "Download").mkdirs()
-        val found = FilesModel(EngineApi(Engine()), folder.root).folders()
-        assertEquals(listOf("Documents", "Download"), found.map { it.name })
-        assertEquals(7L, found.first().bytes)
+    fun aFolderGoesInOnlyOnce() = runBlocking {
+        val engine = Engine("""[{"id":"s1","name":"Music","path":"Music"}]""")
+        assertFalse(FilesModel(EngineApi(engine), folder.root).add(listOf("Music"), "r1"))
+        assertTrue(engine.created.isEmpty())
     }
 
     @Test
-    fun theVideoSetLeavesPhotosOutAndTheOtherWayRound() {
-        val m = FilesModel(EngineApi(Engine()), folder.root)
-        assertTrue("*.mp4" in m.photoSet().excludes)
-        assertTrue("*.jpg" in m.videoSet().excludes)
-    }
-
-    @Test
-    fun aSetThatExistsIsNotCreatedAgain() = runBlocking {
-        val engine = Engine("""[{"id":"s1","name":"${FilesModel.PHOTOS}","path":"/x"}]""")
-        val m = FilesModel(EngineApi(engine), folder.root)
-        val sets = m.ensure(listOf(m.photoSet(), m.videoSet()), "r1")
-        assertEquals(listOf("s1", "n1"), sets.map { it.id })
-        assertEquals(1, engine.created.size)
-        assertEquals("r1", engine.created.single().getString("repo"))
+    fun theNameOfASetKeepsToWhatTheEngineAccepts() {
+        assertEquals("Android-media-Bucher-und-mehr", setName(listOf("Android", "media", "Bücher und mehr"), emptySet()))
+        assertEquals("Music-3", setName(listOf("Music"), setOf("Music", "Music-2")))
+        assertEquals("folder", setName(listOf("写真"), emptySet()))
     }
 }

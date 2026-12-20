@@ -50,27 +50,6 @@ class LogicTest {
         assertEquals(0, Run(total = 0, done = 0).percent())
     }
 
-    @Test
-    fun dailyCadenceNamesTheTime() {
-        assertEquals("daily 02:30", cadenceOf(Repeat.Daily, 150))
-        assertEquals("everyN 2 02:00", cadenceOf(Repeat.EveryTwoDays, 120))
-        assertEquals("weekly Sun 23:30", cadenceOf(Repeat.Weekly, 23 * 60 + 30))
-    }
-
-    @Test
-    fun aCadenceReadsBackIntoItsParts() {
-        assertEquals(Repeat.Daily to 150, readCadence("daily 02:30"))
-        assertEquals(Repeat.EveryTwoDays to 120, readCadence("everyN 2 02:00"))
-        assertEquals(Repeat.Weekly to 1410, readCadence("weekly Sun 23:30"))
-        assertEquals(null, readCadence("off"))
-    }
-
-    @Test
-    fun timeStepsWrapAroundMidnight() {
-        assertEquals(0, stepTime(23 * 60 + 30, 30))
-        assertEquals(23 * 60 + 30, stepTime(0, -30))
-    }
-
     private fun v(id: Long, pkg: String, at: Long, protect: Boolean = false) = AppVersion(id, pkg, "apk", at, 10, protect)
 
     @Test
@@ -100,9 +79,20 @@ class LogicTest {
     }
 
     @Test
-    fun aFolderBelowTheSharedStorageIsTheRepositoryPath() {
-        assertEquals("/storage/emulated/0/Sicherungen/BombVault", repoPath("/storage/emulated/0", listOf("Sicherungen", "BombVault")))
-        assertEquals("/storage/emulated/0", repoPath("/storage/emulated/0", emptyList()))
+    fun aBackupHoldsTheNewestVersionUpToItsTime() {
+        val runs = backupRuns(mapOf("a" to listOf(v(1, "a", 100), v(3, "a", 100_000)), "b" to listOf(v(2, "b", 100))))
+        assertEquals(listOf(2L, 3L), runs[0].versions.map { it.id }.sorted())
+        assertEquals(listOf(1L, 2L), runs[1].versions.map { it.id }.sorted())
+    }
+
+    @Test
+    fun foldersBelongToTheBackupTheyWereMadeIn() {
+        val folders = listOf(FolderStand("s", "DCIM", "DCIM", "x1", 160, 5), FolderStand("s", "DCIM", "DCIM", "x2", 50_000, 7))
+        val runs = backupRuns(mapOf("a" to listOf(v(1, "a", 100))), folders)
+        assertEquals(listOf(50_000L, 160L), runs.map { it.at })
+        assertEquals("x2", runs[0].folders.single().snapshotId)
+        assertEquals("x1", runs[1].folders.single().snapshotId)
+        assertEquals(17L, runs[0].bytes)
     }
 
     @Test

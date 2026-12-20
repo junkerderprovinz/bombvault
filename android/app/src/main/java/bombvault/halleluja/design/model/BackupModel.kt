@@ -4,9 +4,10 @@ import bombvault.halleluja.design.engine.AppEntry
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.Run
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
@@ -14,22 +15,28 @@ data class BackupUi(
     val hero: Hero = Hero.NoStorage,
     val run: Run = Run(),
     val apps: List<AppEntry> = emptyList(),
-    val selected: Set<String> = emptySet(),
     val excluded: Set<String> = emptySet(),
     val lastBackup: Long = 0,
     val loaded: Boolean = false,
     /** The engine's own words when it could not be asked. */
     val problem: String? = null,
     val root: Boolean = false,
-    val media: MediaStats = MediaStats(),
-    val folders: List<FolderStats> = emptyList(),
+    val folders: List<Folder> = emptyList(),
     val wifiSaved: Int = 0,
     /** The file sets whose backup runs now. */
     val filesRunning: List<String> = emptyList(),
-)
+) {
+    val picked: List<AppEntry> get() = apps.filter { it.packageName !in excluded }
 
-/** What Sichern shows: the card, the apps and the run in progress. */
-class BackupModel(private val api: EngineApi, private val store: PhoneStore, private val files: FilesModel? = null) {
+    /** The apps of the backup that were never backed up. */
+    val missing: List<AppEntry> get() = picked.filter { it.lastBackup == 0L }
+
+    /** The apps that changed since their last backup. */
+    val updated: List<AppEntry> get() = picked.filter { it.lastBackup in 1..<it.updatedAt }
+}
+
+/** What Sichern shows: the apps, the folders and the run in progress. */
+class BackupModel(private val api: EngineApi, private val store: PhoneStore, private val files: FilesModel) {
     private val ui = MutableStateFlow(BackupUi(excluded = store.excluded))
     val state: StateFlow<BackupUi> = ui
 
@@ -37,17 +44,9 @@ class BackupModel(private val api: EngineApi, private val store: PhoneStore, pri
         try {
             val status = api.status()
             val apps = api.apps().filterNot { it.system }.sortedBy { it.label.lowercase() }
-            val last = apps.maxOfOrNull { it.lastBackup } ?: 0
-            val filesRunning = try {
-                api.filesRunning()
-            } catch (_: EngineRefused) {
-                emptyList()
-            }
-            val wifi = try {
-                api.wifi().saved
-            } catch (_: EngineRefused) {
-                ui.value.wifiSaved
-            }
+            val last = maxOf(apps.maxOfOrNull { it.lastBackup } ?: 0, ui.value.folders.maxOfOrNull { it.lastBackup } ?: 0)
+            val filesRunning = or(emptyList()) { api.runs().filter { it.running && it.domain == "files" && it.kind == "backup" }.map { it.target } }
+            val wifi = or(ui.value.wifiSaved) { api.wifi().saved }
             val hero = heroOf(
                 storageChosen = store.storage != null,
                 accessAllowed = status.root || status.shizuku || status.storageAccess,
@@ -56,49 +55,55 @@ class BackupModel(private val api: EngineApi, private val store: PhoneStore, pri
                 lastFailed = !status.run.running && status.run.errors.isNotEmpty(),
                 filesRunning = filesRunning.isNotEmpty(),
             )
-            ui.update { it.copy(hero = hero, run = status.run, apps = apps, lastBackup = last, loaded = true, problem = null, root = status.root, excluded = store.excluded, wifiSaved = wifi, filesRunning = filesRunning) }
+            ui.update {
+                it.copy(
+                    hero = hero, run = status.run, apps = apps, lastBackup = last, loaded = true, problem = null,
+                    root = status.root, excluded = store.excluded, wifiSaved = wifi, filesRunning = filesRunning,
+                )
+            }
         } catch (e: EngineRefused) {
             ui.update { it.copy(problem = e.message, loaded = true, hero = if (store.storage == null) Hero.NoStorage else it.hero) }
         }
     }
 
-    fun toggle(pkg: String) = ui.update { it.copy(selected = if (pkg in it.selected) it.selected - pkg else it.selected + pkg) }
-
-    fun selectAll(on: Boolean) = ui.update { it.copy(selected = if (on) it.apps.map { a -> a.packageName }.toSet() else emptySet()) }
-
-    fun clearSelection() = ui.update { it.copy(selected = emptySet()) }
-
-    /** Reads what the photo and file groups hold, which walks the folders and so runs off the main thread. */
-    suspend fun scanFiles() {
-        val f = files ?: return
-        val (media, folders) = withContext(Dispatchers.IO) { f.media() to f.folders() }
-        ui.update { it.copy(media = media, folders = folders) }
+    /** Reads the folders of the backup with their sizes. */
+    suspend fun loadFolders() {
+        val folders = or(ui.value.folders) { withContext(Dispatchers.IO) { files.folders() } }
+        ui.update { it.copy(folders = folders) }
     }
 
-    /** Backs up every app that is not left out, with the permissions of each when [perms] is set. */
-    suspend fun backupAll(apps: Boolean = true, perms: Boolean = false) {
-        val parts = (if (apps) (if (ui.value.root) ROOT_PARTS else listOf("apk")) else emptyList()) + if (perms) listOf("perms") else emptyList()
-        start(ui.value.apps.map { it.packageName }.filterNot { it in store.excluded }, parts)
+    suspend fun addFolder(path: List<String>): Boolean = files.add(path, store.storage?.repo ?: "").also { loadFolders() }
+
+    suspend fun removeFolder(folder: Folder) {
+        files.remove(folder)
+        loadFolders()
     }
 
-    /** Backs up the photos and videos, and the folders, as file sets the engine creates when they are new. */
-    suspend fun backupFiles(media: Boolean, folders: Boolean) {
-        val f = files ?: return
-        val wanted = buildList {
-            if (media) {
-                add(f.photoSet())
-                add(f.videoSet())
-            }
-            if (folders) ui.value.folders.forEach { add(f.folderSet(it)) }
+    /** Backs up every app and folder that is in the backup, and returns whether the networks that belong to it are safe too. */
+    suspend fun backupAll(): Boolean {
+        val apps = ui.value.picked.map { it.packageName }
+        val folders = ui.value.folders.map { it.id }
+        var networks = true
+        start {
+            if (ui.value.root && store.wifi) networks = or(false) { backupNetworks() }
+            if (apps.isNotEmpty()) api.backup(apps, parts(), store.storage?.repo ?: "")
+            if (folders.isNotEmpty()) api.backupFileSets(folders)
         }
-        if (wanted.isEmpty()) return
-        try {
-            api.backupFileSets(f.ensure(wanted, store.storage?.repo ?: "").map { it.id })
-            store.lastRun = System.currentTimeMillis() / 1000
-        } catch (e: EngineRefused) {
-            ui.update { it.copy(problem = e.message) }
+        return networks
+    }
+
+    // The engine does one run at a time, and this one is over in a moment.
+    private suspend fun backupNetworks(): Boolean {
+        api.backupWifi(store.storage?.repo ?: "")
+        while (true) {
+            val run = api.status().run
+            if (!run.running) return run.errors.isEmpty()
+            delay(POLL_MS)
         }
-        refresh()
+    }
+
+    suspend fun backup(packages: List<String>) {
+        start { api.backup(packages, parts(), store.storage?.repo ?: "") }
     }
 
     /** Stops what runs: the apps after the one they are on, and each file set at once. */
@@ -106,38 +111,36 @@ class BackupModel(private val api: EngineApi, private val store: PhoneStore, pri
         try {
             if (ui.value.run.running) api.cancel()
             ui.value.filesRunning.forEach { api.cancelFileSet(it) }
-        } catch (e: EngineRefused) {
-            ui.update { it.copy(problem = e.message) }
+        } finally {
+            refresh()
         }
-        refresh()
     }
 
-    suspend fun backupSelected() {
-        val picked = ui.value.selected.toList()
-        clearSelection()
-        start(picked, if (ui.value.root) ROOT_PARTS else listOf("apk"))
+    fun exclude(packages: Set<String>) {
+        store.excluded = packages
+        ui.update { it.copy(excluded = packages) }
     }
 
-    /** Takes the selected apps out of the backup, or puts them back when all of them were out. */
-    fun excludeSelected() {
-        val picked = ui.value.selected
-        val allOut = picked.all { it in store.excluded }
-        store.excluded = if (allOut) store.excluded - picked else store.excluded + picked
-        ui.update { it.copy(excluded = store.excluded, selected = emptySet()) }
-    }
+    private fun parts() = if (ui.value.root) ROOT_PARTS else listOf("apk")
 
-    private suspend fun start(packages: List<String>, parts: List<String>) {
-        if (packages.isEmpty() || parts.isEmpty()) return
+    private suspend fun start(send: suspend () -> Unit) {
         try {
-            api.backup(packages, parts, store.storage?.repo ?: "")
+            send()
             store.lastRun = System.currentTimeMillis() / 1000
-        } catch (e: EngineRefused) {
-            ui.update { it.copy(problem = e.message) }
+        } finally {
+            refresh()
         }
-        refresh()
+    }
+
+    private suspend fun <T> or(fallback: T, ask: suspend () -> T): T = try {
+        ask()
+    } catch (_: EngineRefused) {
+        fallback
     }
 
     companion object {
-        val ROOT_PARTS = listOf("apk", "data", "devdata")
+        /** An app's permissions belong to the app and so go along with it. */
+        val ROOT_PARTS = listOf("apk", "data", "devdata", "perms")
+        private const val POLL_MS = 500L
     }
 }

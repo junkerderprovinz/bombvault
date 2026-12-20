@@ -7,7 +7,15 @@ import java.io.File
 import java.net.URLEncoder
 
 /** A place of the phone that holds files: its own storage, a card or a stick. */
-class Volume(val id: String, val dir: File, val freeBytes: Long)
+class Volume(val id: String, val dir: File, val freeBytes: Long, val totalBytes: Long = 0) {
+    val filled: Float get() = if (totalBytes <= 0) 0f else 1f - freeBytes.toFloat() / totalBytes
+
+    /** Whether the folder at [path] lies on this volume. */
+    fun holds(path: String): Boolean = path == dir.path || path.startsWith(dir.path + File.separator)
+}
+
+/** Why a folder cannot be called that. */
+enum class NameFault { Characters, Taken }
 
 /** Walks the folders of a [Volume], one level at a time. */
 class FolderPicker(val volume: Volume) {
@@ -32,7 +40,24 @@ class FolderPicker(val volume: Volume) {
         path = path.take(depth)
     }
 
-    fun createFolder(name: String): Boolean = File(here(), name.trim()).let { it.isDirectory || it.mkdirs() }
+    /** The folders here whose name holds [text]. */
+    fun matching(text: String): List<String> = children().filter { it.contains(text.trim(), ignoreCase = true) }
+
+    /** Makes a folder called [name] here and steps into it, or says why that name does not work. */
+    fun create(name: String): NameFault? {
+        val wanted = name.trim()
+        val dir = File(here(), wanted)
+        return when {
+            wanted.any { it in FORBIDDEN } || wanted.all { it == '.' } -> NameFault.Characters
+            children().any { it.equals(wanted, ignoreCase = true) } -> NameFault.Taken
+            !dir.mkdirs() -> NameFault.Characters
+            else -> null.also { enter(wanted) }
+        }
+    }
+
+    private companion object {
+        const val FORBIDDEN = "\\/:*?\"<>|"
+    }
 }
 
 /** Chooses where the backups are kept and tells the engine. */
@@ -40,7 +65,7 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore) {
     suspend fun chooseFolder(volume: Volume, path: List<String>, label: String): Storage {
         val dir = path.fold(volume.dir) { d, name -> File(d, name) }
         val repo = api.createRepo(label, dir.path)
-        return Storage("local", label, repo.id).also { store.storage = it }
+        return Storage("local", label, repo.id, dir.path).also { store.storage = it }
     }
 
     /** Stores a share, server or bucket the engine reaches through rclone and returns the location restic reaches it at. */
@@ -54,9 +79,6 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore) {
         val repo = api.createRepo("$name/$at", address)
         return Storage(kind, "$name/$at".trimEnd('/'), repo.id).also { store.storage = it }
     }
-
-    suspend fun connect(kind: String, name: String, fields: Map<String, String>, password: String, folder: String): Storage =
-        saveFolder(kind, name, addRemote(kind, name, fields, password), folder)
 }
 
 /** The restic address of the user's folder on a server's receiver, from the login the server handed out. */

@@ -4,7 +4,7 @@ import bombvault.halleluja.design.engine.AppVersion
 import bombvault.halleluja.design.engine.Run
 import java.util.Locale
 
-/** What the card at the top of Sichern shows. */
+/** What the card at the top of the overview shows. */
 enum class Hero { NoStorage, NoAccess, Running, Failed, Empty, Done }
 
 fun heroOf(storageChosen: Boolean, accessAllowed: Boolean, run: Run, lastBackup: Long, lastFailed: Boolean, filesRunning: Boolean = false): Hero = when {
@@ -18,56 +18,39 @@ fun heroOf(storageChosen: Boolean, accessAllowed: Boolean, run: Run, lastBackup:
 
 fun Run.percent(): Int = if (total <= 0) 0 else (done * 100 / total).coerceIn(0, 100)
 
-enum class Repeat(val key: String) { Daily("daily"), EveryTwoDays("two"), Weekly("week") }
-
-private fun clock(minutes: Int) = "%02d:%02d".format(minutes / 60, minutes % 60)
-
-/** The schedule in the words the engine's cadences use. */
-fun cadenceOf(repeat: Repeat, minutes: Int): String = when (repeat) {
-    Repeat.Daily -> "daily ${clock(minutes)}"
-    Repeat.EveryTwoDays -> "everyN 2 ${clock(minutes)}"
-    Repeat.Weekly -> "weekly Sun ${clock(minutes)}"
+/** A folder as one backup holds it. */
+data class FolderStand(val setId: String, val set: String, val path: String, val snapshotId: String, val at: Long, val bytes: Long) {
+    val name: String get() = path.substringAfterLast('/')
 }
 
-/** The repeat and the time of a cadence this app wrote, or null for any other. */
-fun readCadence(cadence: String): Pair<Repeat, Int>? {
-    val p = cadence.trim().split(Regex("\\s+"))
-    fun minutes(t: String): Int? = t.split(":").takeIf { it.size == 2 }?.let { (h, m) -> (h.toIntOrNull() ?: return null) * 60 + (m.toIntOrNull() ?: return null) }
-    return when {
-        p.size == 2 && p[0] == "daily" -> minutes(p[1])?.let { Repeat.Daily to it }
-        p.size == 3 && p[0] == "everyN" && p[1] == "2" -> minutes(p[2])?.let { Repeat.EveryTwoDays to it }
-        p.size == 3 && p[0] == "weekly" && p[1] == "Sun" -> minutes(p[2])?.let { Repeat.Weekly to it }
-        else -> null
-    }
-}
+/** The phone as it was at [at]: the newest version of every app and folder up to then, whatever run wrote it. */
+class BackupRun(val at: Long, val versions: List<AppVersion>, val folders: List<FolderStand> = emptyList(), val protected: Boolean = false) {
+    val packages: List<String> = versions.map { it.packageName }.distinct()
+    val bytes: Long get() = versions.sumOf { it.bytes } + folders.sumOf { it.bytes }
 
-fun stepTime(minutes: Int, by: Int): Int = (minutes + by + DAY) % DAY
-
-private const val DAY = 24 * 60
-
-/** One backup run: the versions the engine wrote for its apps within a short span. */
-class BackupRun(val at: Long, val versions: List<AppVersion>) {
-    val packages: List<String> get() = versions.map { it.packageName }.distinct()
-    val protected: Boolean get() = versions.any { it.protected }
-    val bytes: Long get() = versions.sumOf { it.bytes }
+    fun bytesOf(packageName: String): Long = versions.filter { it.packageName == packageName }.sumOf { it.bytes }
 }
 
 // The engine writes the parts of every app of a run within minutes of each other.
 private const val RUN_GAP_S = 600L
 
-/** Puts the versions of every app into the runs they came from, the newest run first. */
-fun backupRuns(byApp: Map<String, List<AppVersion>>): List<BackupRun> {
-    val all = byApp.values.flatten().sortedBy { it.at }
-    val runs = mutableListOf<MutableList<AppVersion>>()
-    for (v in all) {
-        val last = runs.lastOrNull()
-        if (last != null && v.at - last.last().at <= RUN_GAP_S) last += v else runs += mutableListOf(v)
+/** Finds the runs behind the versions and snapshots, and returns the state after each, the newest first. */
+fun backupRuns(byApp: Map<String, List<AppVersion>>, folders: List<FolderStand> = emptyList()): List<BackupRun> {
+    val versions = byApp.values.flatten()
+    val ends = mutableListOf<LongRange>()
+    for (at in (versions.map { it.at } + folders.map { it.at }).sorted()) {
+        val last = ends.lastOrNull()
+        if (last != null && at - last.last <= RUN_GAP_S) ends[ends.lastIndex] = last.first..at else ends += at..at
     }
-    return runs.map { BackupRun(it.last().at, it) }.sortedByDescending { it.at }
+    return ends.reversed().map { run ->
+        BackupRun(
+            at = run.last,
+            versions = versions.filter { it.at <= run.last }.groupBy { it.packageName to it.part }.map { (_, all) -> all.maxBy { it.at } },
+            folders = folders.filter { it.at <= run.last }.groupBy { it.setId }.map { (_, all) -> all.maxBy { it.at } }.sortedBy { it.name.lowercase() },
+            protected = versions.any { it.at in run && it.protected },
+        )
+    }
 }
-
-/** The folder at [path] below the shared storage at [root], as restic is given it. */
-fun repoPath(root: String, path: List<String>): String = (listOf(root.trimEnd('/')) + path).joinToString("/")
 
 fun keyGroups(key: String): List<String> = key.chunked(8)
 

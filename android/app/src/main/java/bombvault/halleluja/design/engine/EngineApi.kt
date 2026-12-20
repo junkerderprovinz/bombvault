@@ -2,6 +2,7 @@ package bombvault.halleluja.design.engine
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.OffsetDateTime
 
 /** One answer of the engine: the status and the text of the body. */
 class Reply(val status: Int, val body: String)
@@ -37,18 +38,49 @@ data class AppEntry(
     val lastBackup: Long,
     val bytes: Long,
     val parts: List<String>,
+    /** When the app itself last changed, in seconds. */
+    val updatedAt: Long = 0,
 )
 
 data class AppVersion(val id: Long, val packageName: String, val part: String, val at: Long, val bytes: Long, val protected: Boolean)
 
-
 data class FileSet(val id: String, val name: String, val path: String, val lastBackup: Long)
+
+/** One state of a file set in the repository. */
+data class FileSnapshot(val id: String, val at: Long, val bytes: Long)
+
+/** A run the engine wrote down. [finishedAt] is 0 while it goes. */
+data class EngineRun(
+    val id: String,
+    val kind: String,
+    val domain: String,
+    val target: String,
+    val status: String,
+    val startedAt: Long,
+    val finishedAt: Long,
+    val bytes: Long,
+    val error: String,
+) {
+    val running: Boolean get() = status == "running"
+    val ok: Boolean get() = status == "success"
+}
+
+/** The versions of the programs the engine brings along, empty for one that did not answer. */
+data class Versions(val restic: String, val rclone: String)
 
 data class Repo(val id: String, val name: String, val repo: String)
 
 data class WifiState(val saved: Int, val lastBackup: Long)
 
-data class Template(val id: String, val name: String, val cadence: String, val charging: Boolean, val unmeteredWifi: Boolean, val builtin: Boolean)
+data class Template(
+    val id: String,
+    val name: String,
+    val cadence: String,
+    val charging: Boolean,
+    val unmeteredWifi: Boolean,
+    val builtin: Boolean,
+    val lastRunAt: Long = 0,
+)
 
 /** The engine's HTTP API as the app's screens use it. */
 class EngineApi(private val transport: Transport) {
@@ -73,6 +105,7 @@ class EngineApi(private val transport: Transport) {
             lastBackup = a.optLong("lastBackup"),
             bytes = a.optLong("bytes"),
             parts = strings(a.optJSONArray("parts")),
+            updatedAt = a.optLong("updatedAt") / 1000,
         )
     }
 
@@ -105,15 +138,13 @@ class EngineApi(private val transport: Transport) {
 
     suspend fun wifi(): WifiState = get("/api/android/wifi").let { WifiState(it.optInt("saved"), it.optLong("lastBackup")) }
 
-    suspend fun backupWifi() {
-        post("/api/android/wifi/backup", JSONObject())
+    suspend fun backupWifi(repo: String) {
+        post("/api/android/wifi/backup", JSONObject().put("repo", repo))
     }
 
     suspend fun restoreWifi() {
         post("/api/android/wifi/restore", JSONObject())
     }
-
-
 
     suspend fun repos(): List<Repo> = list(get("/api/repos").optJSONArray("repos")) { Repo(it.getString("id"), it.optString("name"), it.optString("repo")) }
 
@@ -128,7 +159,7 @@ class EngineApi(private val transport: Transport) {
     }
 
     suspend fun createFileSet(name: String, path: String, excludes: List<String>, repo: String): FileSet {
-        val body = JSONObject().put("name", name).put("path", path).put("excludes", JSONArray(excludes)).put("repo", repo)
+        val body = JSONObject().put("name", name).put("path", path).put("excludes", JSONArray(excludes)).put("enabled", true).put("repo", repo)
         return FileSet(post("/api/files/sets", body).getString("id"), name, path, 0)
     }
 
@@ -140,18 +171,46 @@ class EngineApi(private val transport: Transport) {
         post("/api/files/backup-all", JSONObject().put("ids", JSONArray(ids)))
     }
 
-    /** The names of the file sets whose backup runs now. */
-    suspend fun filesRunning(): List<String> = list(get("/api/runs?limit=20").optJSONArray("runs")) { r ->
-        r.optString("target").takeIf { r.optString("domain") == "files" && r.optString("status") == "running" }
-    }.filterNotNull()
+    suspend fun snapshots(setId: String): List<FileSnapshot> = list(get("/api/files/sets/$setId/snapshots").optJSONArray("snapshots")) {
+        FileSnapshot(it.getString("id"), OffsetDateTime.parse(it.getString("time")).toEpochSecond(), it.optJSONObject("summary")?.optLong("total_bytes_processed") ?: 0)
+    }
+
+    suspend fun runs(limit: Int = 20): List<EngineRun> = list(get("/api/runs?limit=$limit").optJSONArray("runs")) { r ->
+        EngineRun(
+            id = r.optString("id"),
+            kind = r.optString("kind"),
+            domain = r.optString("domain"),
+            target = r.optString("target"),
+            status = r.optString("status"),
+            startedAt = r.optLong("startedAt"),
+            finishedAt = r.optLong("finishedAt"),
+            bytes = r.optLong("bytes"),
+            error = r.optString("error"),
+        )
+    }
 
     /** Stops the backup of the file set [name], which the engine keys as files:name. */
     suspend fun cancelFileSet(name: String) {
         post("/api/backup/cancel", JSONObject().put("key", "files:$name"))
     }
 
-    suspend fun restoreFileSet(id: String) {
-        post("/api/files/sets/$id/restore", JSONObject().put("confirm", true))
+    /** Brings [snapshotId] of a file set back, to [target] below shared storage or to where it came from. */
+    suspend fun restoreFileSet(id: String, snapshotId: String, target: String? = null) {
+        val body = JSONObject().put("snapshotId", snapshotId).put("confirm", true)
+        if (target != null) body.put("targetPath", target)
+        post("/api/files/sets/$id/restore", body)
+    }
+
+    /** Sets when the file sets back themselves up, and leaves every other setting of the engine alone. */
+    suspend fun scheduleFiles(cadence: String) {
+        val settings = get("/api/settings").getJSONObject("settings")
+        if (settings.optString("filesSchedule") == cadence && settings.optBoolean("filesEnabled")) return
+        send("PUT", "/api/settings", settings.put("filesSchedule", cadence).put("filesEnabled", true))
+    }
+
+    suspend fun versions(): Versions = get("/api/versions").let { o ->
+        fun text(key: String) = if (o.isNull(key)) "" else o.getString(key)
+        Versions(text("restic"), text("rclone"))
     }
 
     /** Stores an SMB, WebDAV, SFTP or S3 remote and returns the location restic reaches it at. */
@@ -170,19 +229,33 @@ class EngineApi(private val transport: Transport) {
             charging = c?.optBoolean("charging") ?: false,
             unmeteredWifi = c?.optBoolean("unmeteredWifi") ?: false,
             builtin = t.optBoolean("builtin"),
+            lastRunAt = t.optLong("lastRunAt"),
         )
     }
 
-    /** Saves the template that runs the phone's own schedule, new when [id] is empty. */
-    suspend fun saveTemplate(id: String, name: String, cadence: String, parts: List<String>, charging: Boolean, unmeteredWifi: Boolean, repo: String) {
+    /** Saves a template for the apps the person installed but for the [excluded] ones, new when [id] is empty. */
+    suspend fun saveTemplate(
+        id: String,
+        name: String,
+        cadence: String,
+        parts: List<String>,
+        excluded: Set<String>,
+        charging: Boolean,
+        unmeteredWifi: Boolean,
+        repo: String,
+    ) {
         val body = JSONObject()
             .put("name", name)
-            .put("select", JSONObject().put("user", true).put("system", false))
+            .put("select", JSONObject().put("user", true).put("system", false).put("exclude", JSONArray(excluded.sorted())))
             .put("parts", JSONArray(parts))
             .put("cadence", cadence)
             .put("conditions", JSONObject().put("charging", charging).put("unmeteredWifi", unmeteredWifi))
         if (repo.isNotEmpty()) body.put("repo", repo)
         if (id.isEmpty()) post("/api/android/templates", body) else send("PUT", "/api/android/templates/$id", body)
+    }
+
+    suspend fun deleteTemplate(id: String) {
+        send("DELETE", "/api/android/templates/$id", null)
     }
 
     /** The key that opens this phone's backups. */

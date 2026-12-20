@@ -2,8 +2,8 @@ package bombvault.halleluja.design
 
 /**
  * AppLock decides when the app covers its content and asks for the phone's own
- * screen lock. A cold start locks, and so does a return after more than a
- * minute in the background. A rotation or a theme switch in front does not, and
+ * screen lock. A cold start locks, and so does a return after the time away the
+ * person chose. A rotation or a theme switch in front does not, and
  * neither does a quick glance at another app.
  */
 class AppLock {
@@ -14,12 +14,12 @@ class AppLock {
     private var cold = true
     private var leftAt: Long? = null
 
-    /** Called whenever the app comes to the front, with the clock in milliseconds. Returns whether it is locked. */
-    fun entered(enabled: Boolean, secure: Boolean, now: Long): Boolean {
+    /** Called whenever the app comes to the front, with the clock and the time [allowed] away in milliseconds. Returns whether it is locked. */
+    fun entered(enabled: Boolean, secure: Boolean, now: Long, allowed: Long = MINUTE_MS): Boolean {
         val away = leftAt
         if (!enabled || !secure) {
             locked = false
-        } else if (cold || (away != null && now - away > AWAY_MS)) {
+        } else if (cold || (away != null && now - away > allowed)) {
             locked = true
         }
         cold = false
@@ -36,6 +36,6 @@ class AppLock {
     }
 
     private companion object {
-        const val AWAY_MS = 60_000L
+        const val MINUTE_MS = 60_000L
     }
 }
