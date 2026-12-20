@@ -8318,7 +8318,7 @@ func (s *Service) finishFilesBatch(ctx context.Context, ids []string) {
 	s.PruneAfterBulk(ctx, "files")
 	s.ReplicateOffsiteAfterBulk(ctx, "files")
 	s.keepPhoneProfileWithSets(ctx, ids)
-	s.maybeCollectStats(ctx, "files")
+	s.MaybeCollectStatsAfterBulk(ctx, "files")
 }
 
 // backupFileSetOneForBatch backs up one queued file set for
