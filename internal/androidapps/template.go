@@ -174,7 +174,7 @@ func (t Template) Validate() error {
 	if t.OlderThanDays < 0 || t.OlderThanDays > 3650 {
 		return errors.New("older than between 0 and 3650 days")
 	}
-	if t.Task != TaskCleanup && !(len(t.Parts) == 0 && (t.Folders || t.Phone)) {
+	if t.Task != TaskCleanup && (len(t.Parts) > 0 || !t.Folders && !t.Phone) {
 		if err := t.validateApps(); err != nil {
 			return err
 		}

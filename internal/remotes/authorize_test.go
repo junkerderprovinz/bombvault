@@ -19,7 +19,7 @@ func signInService(t *testing.T, answer string) map[string]string {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/auth", func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
-		http.Redirect(w, r, q.Get("redirect_uri")+"?"+answer+"&state="+q.Get("state"), http.StatusFound)
+		http.Redirect(w, r, q.Get("redirect_uri")+"?"+answer+"&state="+q.Get("state"), http.StatusFound) //nolint:gosec // G710: rclone's own address
 	})
 	mux.HandleFunc("/token", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
