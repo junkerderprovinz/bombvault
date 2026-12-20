@@ -30,6 +30,8 @@ const (
 	codeCleanupUnknown   = "cleanup-unknown"
 	codeCleanupProtected = "cleanup-protected"
 	codeCleanupNewest    = "cleanup-newest"
+	// codeCleanupAppendOnly is a place that lets nothing be deleted.
+	codeCleanupAppendOnly = "cleanup-append-only"
 )
 
 // cleanupRefusal is why none of the chosen backups were deleted.
@@ -201,7 +203,7 @@ func (s *Service) startAndroidCleanup(ctx context.Context, repoID string, ids []
 		return 0, err
 	}
 	if f := s.primaryAppendOnly("files", repo); f != appendOnlyNone {
-		return 0, appendOnlyRefusal(f)
+		return 0, &cleanupRefusal{codeCleanupAppendOnly, appendOnlyRefusal(f).Error()}
 	}
 	unlock, free := s.tryLockDomainFor("files", "delete")
 	if !free {

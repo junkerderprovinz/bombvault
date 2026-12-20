@@ -217,9 +217,9 @@ func TestAnAppendOnlyPlaceRefusesACleanUp(t *testing.T) {
 		t.Fatal(err)
 	}
 	before := f.snapshotIDs()
-	_, err = f.svc.startAndroidCleanup(context.Background(), row.ID, []string{old.ID})
-	if !errors.Is(err, errOffsiteAppendOnly) {
-		t.Errorf("got %v, want the append-only refusal", err)
+	out := f.do(http.MethodPost, "/api/android/cleanup", map[string]any{"repo": row.ID, "snapshots": []string{old.ID}})
+	if out["ok"] != false || out["code"] != codeCleanupAppendOnly {
+		t.Errorf("got %v, want the append-only refusal", out)
 	}
 	if after := f.snapshotIDs(); !slices.Equal(after, before) {
 		t.Errorf("a refused clean-up changed the repository: %v, was %v", after, before)
