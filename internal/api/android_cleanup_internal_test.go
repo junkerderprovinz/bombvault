@@ -208,8 +208,7 @@ func TestAnAppendOnlyPlaceRefusesACleanUp(t *testing.T) {
 	f := newPhoneFixture(t)
 	old := f.appBackup("org.notes")
 	f.appBackup("org.notes")
-	repo, _ := f.repoOf("files")
-	row, err := f.st.UpsertOffsiteTarget(store.OffsiteTarget{Role: store.RoleRepo, Name: "vault", Repo: repo, Enabled: true, Immutable: true})
+	row, err := f.st.UpsertOffsiteTarget(store.OffsiteTarget{Role: store.RoleRepo, Name: "vault", Repo: "backups/files", Enabled: true, Immutable: true})
 	if err != nil {
 		t.Fatal(err)
 	}
