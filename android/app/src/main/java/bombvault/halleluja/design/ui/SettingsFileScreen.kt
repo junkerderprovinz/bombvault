@@ -164,7 +164,7 @@ private fun WordsSheet(c: AppController, error: PhraseError?) {
 @Composable
 private fun PreviewSheet(importing: ImportModel, file: ImportStep.Preview) {
     BottomSheet(
-        stringResource(R.string.ui_file_import), importing::cancel,
+        stringResource(R.string.ui_file_import), importing::cancel, sub = file.name.ifEmpty { null },
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
             Btn(stringResource(R.string.ui_file_replace), GlimGlyphs.importGlyph, importing::confirm, main = true)

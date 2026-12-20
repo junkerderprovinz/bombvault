@@ -675,7 +675,7 @@ func (s *Service) startAndroidBackupPlan(t androidapps.Template, plan string) er
 	run := androidRun{kind: "backup", template: t.Name, plan: plan, keep: t.KeepOrDefault()}
 	err := s.addPlannedApps(&run, t)
 	if t.Phone && s.androidRoot() {
-		run.items = append(run.items, itemsOf([]androidapps.App{wifiApp}, []androidapps.Part{androidapps.PartWifi}, t.Repo)...)
+		run.items = append(run.items, wifiItem(t.Repo))
 	}
 	if t.Folders {
 		sets, lErr := s.store.ListFileSets()
@@ -728,7 +728,7 @@ func (s *Service) addPlannedApps(run *androidRun, t androidapps.Template) error 
 			return androidapps.ErrNoRoot
 		}
 	}
-	run.items, run.fresh = itemsOf(matched, parts, t.Repo), len(fresh)
+	run.items, run.fresh = itemsOf(matched, parts, t.Repo, t.WithoutPermissions), len(fresh)
 	return nil
 }
 
@@ -893,6 +893,8 @@ type androidRunRequest struct {
 	// saved networks of the phone.
 	Folders []string `json:"folders"`
 	Wifi    bool     `json:"wifi"`
+	// WithoutPermissions lists the packages whose permissions stay out.
+	WithoutPermissions []string `json:"withoutPermissions"`
 	// Versions are the backups a restore puts back instead of the newest ones
 	// of Packages.
 	Versions []int64 `json:"versions"`
@@ -913,7 +915,7 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 	if kind == "backup" {
 		run.folders = req.Folders
 		if req.Wifi {
-			run.items = itemsOf([]androidapps.App{wifiApp}, []androidapps.Part{androidapps.PartWifi}, req.Repo)
+			run.items = []androidItem{wifiItem(req.Repo)}
 		}
 	}
 	if kind == "restore" && strings.TrimSpace(req.Target) != "" {
@@ -943,7 +945,7 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 			return
 		}
 		picked := slices.DeleteFunc(apps, func(a androidapps.App) bool { return !slices.Contains(req.Packages, a.Package) })
-		run.items = append(run.items, itemsOf(picked, parts, req.Repo)...)
+		run.items = append(run.items, itemsOf(picked, parts, req.Repo, req.WithoutPermissions)...)
 	}
 	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
@@ -1424,7 +1426,7 @@ func (h *Handler) handleAndroidWifiBackup(w http.ResponseWriter, r *http.Request
 	if !decodeBody(w, r, &body) {
 		return
 	}
-	run := androidRun{kind: "backup", items: itemsOf([]androidapps.App{wifiApp}, []androidapps.Part{androidapps.PartWifi}, body.Repo), keep: androidapps.DefaultKeep}
+	run := androidRun{kind: "backup", items: []androidItem{wifiItem(body.Repo)}, keep: androidapps.DefaultKeep}
 	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return

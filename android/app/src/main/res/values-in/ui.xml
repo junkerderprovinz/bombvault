@@ -610,6 +610,8 @@
     <string name="ui_signin_as">Masuk sebagai %1$s</string>
     <string name="ui_signin_none">Tidak ada browser di ponsel ini untuk masuk.</string>
     <string name="ui_signin_pick">Cadangan disimpan di mana?</string>
+    <string name="ui_app_perms_save">Cadangkan juga izinnya</string>
+    <string name="ui_app_perms_save_tip">BombVault mengingat apa saja yang boleh dilakukan aplikasi ini.</string>
     <plurals name="ui_apps">
         <item quantity="other">%d aplikasi</item>
     </plurals>

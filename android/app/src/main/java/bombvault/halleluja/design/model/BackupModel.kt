@@ -16,6 +16,7 @@ data class BackupUi(
     val run: Run = Run(),
     val apps: List<AppEntry> = emptyList(),
     val excluded: Set<String> = emptySet(),
+    val withoutPermissions: Set<String> = emptySet(),
     val lastBackup: Long = 0,
     /** The last backup that ended, or null before the first. */
     val last: PhoneRun? = null,
@@ -44,7 +45,7 @@ class BackupModel(
     private val files: FilesModel,
     private val everything: BackupNow,
 ) {
-    private val ui = MutableStateFlow(BackupUi(excluded = store.excluded))
+    private val ui = MutableStateFlow(BackupUi(excluded = store.excluded, withoutPermissions = store.withoutPermissions))
     val state: StateFlow<BackupUi> = ui
 
     suspend fun refresh() {
@@ -66,7 +67,7 @@ class BackupModel(
             ui.update {
                 it.copy(
                     hero = hero, run = status.run, apps = apps, lastBackup = last, last = ended, loaded = true, problem = null,
-                    root = status.root, excluded = store.excluded, wifiSaved = wifi, filesRunning = filesRunning,
+                    root = status.root, excluded = store.excluded, withoutPermissions = store.withoutPermissions, wifiSaved = wifi, filesRunning = filesRunning,
                 )
             }
         } catch (e: EngineRefused) {
@@ -98,7 +99,7 @@ class BackupModel(
 
     suspend fun backup(packages: List<String>) {
         try {
-            api.backup(packages, partsWith(ui.value.root), store.storage?.repo ?: "")
+            api.backup(packages, partsWith(ui.value.root), store.storage?.repo ?: "", store.withoutPermissions)
             store.lastRun = System.currentTimeMillis() / 1000
         } finally {
             refresh()
@@ -118,6 +119,12 @@ class BackupModel(
     fun exclude(packages: Set<String>) {
         store.excluded = packages
         ui.update { it.copy(excluded = packages) }
+    }
+
+    /** Sets whether the permissions of [app] go into its backups. */
+    fun savePermissions(app: String, on: Boolean) {
+        store.withoutPermissions = if (on) store.withoutPermissions - app else store.withoutPermissions + app
+        ui.update { it.copy(withoutPermissions = store.withoutPermissions) }
     }
 
     private suspend fun <T> or(fallback: T, ask: suspend () -> T): T = try {

@@ -610,6 +610,8 @@
     <string name="ui_signin_as">ลงชื่อเข้าใช้เป็น %1$s</string>
     <string name="ui_signin_none">โทรศัพท์เครื่องนี้ไม่มีเบราว์เซอร์สำหรับลงชื่อเข้าใช้</string>
     <string name="ui_signin_pick">ให้เก็บข้อมูลสำรองไว้ที่ไหน</string>
+    <string name="ui_app_perms_save">สำรองสิทธิ์ไว้ด้วย</string>
+    <string name="ui_app_perms_save_tip">BombVault จะจำไว้ว่าแอปนี้ได้รับอนุญาตให้ทำอะไรบ้าง</string>
     <plurals name="ui_apps">
         <item quantity="other">%d แอป</item>
     </plurals>

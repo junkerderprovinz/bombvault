@@ -20,6 +20,7 @@ import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Base64
 import android.view.Gravity
@@ -340,16 +341,22 @@ class MainActivity : ComponentActivity(), Host {
 
     private fun readSettings(uri: Uri) {
         lifecycleScope.launch {
-            val text = withContext(Dispatchers.IO) {
-                try {
+            val (text, name) = withContext(Dispatchers.IO) {
+                val text = try {
                     contentResolver.openInputStream(uri)?.use { readCapped(it, SETTINGS_MAX) }?.let(::String)
                 } catch (_: IOException) {
                     null
                 }
+                text to nameOf(uri)
             }
-            importing.open(text)
+            importing.open(text, name)
         }
     }
+
+    /** What the file picker calls the file at [uri], or nothing when its app does not say. */
+    private fun nameOf(uri: Uri): String =
+        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }.orEmpty()
 
     /** All of [input], or null when it is longer than [max] bytes. */
     private fun readCapped(input: InputStream, max: Int): ByteArray? {

@@ -30,13 +30,13 @@ class ImportModelTest {
 
     @Test
     fun aLockedFileShowsWhatItHoldsBeforeItGoesIn() = runBlocking {
-        model.open(file("pw"))
+        model.open(file("pw"), "my-settings.json")
         assertEquals(ImportStep.Password(wrong = false), model.state.value)
         model.unlock("other")
         assertEquals(ImportStep.Password(wrong = true), model.state.value)
         model.unlock("pw")
         assertEquals(
-            ImportStep.Preview(500, "1.2.0", servers = 2, withCredentials = true, areas = listOf(SettingsArea.Servers, SettingsArea.Look, SettingsArea.Phone)),
+            ImportStep.Preview("my-settings.json", 500, "1.2.0", servers = 2, withCredentials = true, areas = listOf(SettingsArea.Servers, SettingsArea.Look, SettingsArea.Phone)),
             model.state.value,
         )
         assertTrue(applied.isEmpty())

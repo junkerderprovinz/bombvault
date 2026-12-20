@@ -610,6 +610,8 @@
     <string name="ui_signin_as">واردشده با %1$s</string>
     <string name="ui_signin_none">در این گوشی مرورگری برای ورود نیست.</string>
     <string name="ui_signin_pick">پشتیبان‌ها کجا بروند؟</string>
+    <string name="ui_app_perms_save">پشتیبان‌گیری از مجوزها</string>
+    <string name="ui_app_perms_save_tip">BombVault یادش می‌ماند این برنامه اجازهٔ چه کارهایی را دارد.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d برنامه</item>
         <item quantity="other">%d برنامه</item>

@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -182,6 +183,48 @@ func TestABackupStopsTheAppFirstAndRecordsWhatItWrote(t *testing.T) {
 	first := p.call(t, http.MethodGet, "/api/android/apps", "")["apps"].([]any)[0].(map[string]any)
 	if first["lastBackup"].(float64) == 0 || first["bytes"].(float64) != 4096 || len(first["parts"].([]any)) != 2 {
 		t.Fatalf("after the backup: %v", first)
+	}
+}
+
+func (p phone) partsOfNotes(t *testing.T) []any {
+	t.Helper()
+	p.finish(t)
+	return p.call(t, http.MethodGet, "/api/android/apps", "")["apps"].([]any)[0].(map[string]any)["parts"].([]any)
+}
+
+func TestAnAppCanLeaveItsPermissionsOutOfABackup(t *testing.T) {
+	for _, skip := range []string{"org.example.notes", "com.android.settings"} {
+		p := newPhone(t, true)
+		m := p.call(t, http.MethodPost, "/api/android/apps/backup",
+			`{"packages":["org.example.notes"],"parts":["apk","perms"],"withoutPermissions":["`+skip+`"]}`)
+		if m["ok"] != true {
+			t.Fatalf("start: %v", m)
+		}
+		if parts := p.partsOfNotes(t); slices.Contains(parts, any("perms")) == (skip == "org.example.notes") {
+			t.Errorf("without the permissions of %s: %v", skip, parts)
+		}
+	}
+}
+
+func TestAnAppWithNothingLeftToBackUpDoesNotRun(t *testing.T) {
+	p := newPhone(t, true)
+	m := p.call(t, http.MethodPost, "/api/android/apps/backup",
+		`{"packages":["org.example.notes"],"parts":["perms"],"withoutPermissions":["org.example.notes"]}`)
+	if m["ok"] != false || len(p.log.snapshot()) != 0 {
+		t.Fatalf("answer %v, commands %v", m, p.log.snapshot())
+	}
+}
+
+func TestAPlanRemembersWhosePermissionsStayOut(t *testing.T) {
+	p := newPhone(t, true)
+	m := p.call(t, http.MethodPost, "/api/android/templates",
+		`{"name":"Mine","select":{"user":true},"parts":["apk","perms"],"withoutPermissions":["org.example.notes"]}`)
+	id := m["template"].(map[string]any)["id"].(string)
+	if run := p.call(t, http.MethodPost, "/api/android/templates/"+id+"/run", ""); run["ok"] != true {
+		t.Fatalf("run: %v", run)
+	}
+	if parts := p.partsOfNotes(t); slices.Contains(parts, any("perms")) || len(parts) != 1 {
+		t.Errorf("parts = %v", parts)
 	}
 }
 

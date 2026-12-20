@@ -610,6 +610,8 @@
     <string name="ui_signin_as">%1$s olarak oturum açıldı</string>
     <string name="ui_signin_none">Bu telefonda oturum açacak bir tarayıcı yok.</string>
     <string name="ui_signin_pick">Yedekler nereye gitsin?</string>
+    <string name="ui_app_perms_save">İzinleri de yedekle</string>
+    <string name="ui_app_perms_save_tip">BombVault, uygulamaya nelerin izinli olduğunu hatırlar.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d uygulama</item>
         <item quantity="other">%d uygulama</item>

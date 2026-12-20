@@ -610,6 +610,8 @@
     <string name="ui_signin_as">Sesión iniciada como %1$s</string>
     <string name="ui_signin_none">En este móvil no hay ningún navegador para iniciar sesión.</string>
     <string name="ui_signin_pick">¿Dónde deben ir las copias?</string>
+    <string name="ui_app_perms_save">Guardar también los permisos</string>
+    <string name="ui_app_perms_save_tip">BombVault recuerda lo que la app puede hacer.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="many">%d de apps</item>

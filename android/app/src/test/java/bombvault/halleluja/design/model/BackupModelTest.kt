@@ -106,6 +106,18 @@ class BackupModelTest {
     }
 
     @Test
+    fun anAppsPermissionsCanStayOut() = runBlocking {
+        val (m, engine) = model()
+        m.refresh()
+        m.savePermissions("a.one", false)
+        m.savePermissions("b.two", false)
+        m.savePermissions("b.two", true)
+        assertEquals(setOf("a.one"), m.state.value.withoutPermissions)
+        m.backup(listOf("a.one"))
+        assertEquals("""["a.one"]""", engine.posts.single().second.getJSONArray("withoutPermissions").toString())
+    }
+
+    @Test
     fun permissionsGoAlongWithRoot() = runBlocking {
         val (m, engine) = model()
         m.refresh()

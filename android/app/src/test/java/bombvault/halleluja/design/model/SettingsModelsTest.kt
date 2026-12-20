@@ -107,11 +107,12 @@ class SettingsModelsTest {
             templates = """[{"id":"t1","name":"${ScheduleModel.NAME}","cadence":"daily 01:00"},{"id":"t2","name":"All","builtin":true,"cadence":""},
                 {"id":"t3","name":"Games","cadence":"30 4 1 * *","parts":["apk"]}]"""
         }
-        ScheduleModel(EngineApi(engine), phoneStore().also { it.excluded = setOf("a.b") }).save()
+        ScheduleModel(EngineApi(engine), phoneStore().also { it.excluded = setOf("a.b"); it.withoutPermissions = setOf("c.d") }).save()
         val body = engine.sent.single { it.second == "/api/android/templates/t3" }.third
         assertEquals("30 4 1 * *", body.getString("cadence"))
         assertEquals("r1", body.getString("repo"))
         assertEquals("a.b", body.getJSONObject("select").getJSONArray("exclude").getString(0))
+        assertEquals("""["c.d"]""", body.getJSONArray("withoutPermissions").toString())
     }
 
     @Test
@@ -275,6 +276,7 @@ class PhoneStoreFileTest {
             it.onlyWifi = false
             it.keyWritten = true
             it.excluded = setOf("a.b")
+            it.withoutPermissions = setOf("c.d")
             it.wifi = false
             it.storage = Storage("local", "x", "r1")
             it.templateId = "t1"
@@ -287,6 +289,7 @@ class PhoneStoreFileTest {
         assertFalse(to.onlyWifi)
         assertTrue(to.keyWritten)
         assertEquals(setOf("a.b"), to.excluded)
+        assertEquals(setOf("c.d"), to.withoutPermissions)
         assertFalse(to.wifi)
         assertEquals(null, to.storage)
         assertEquals("", to.templateId)

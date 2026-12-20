@@ -610,6 +610,8 @@
     <string name="ui_signin_as">Přihlášeno jako %1$s</string>
     <string name="ui_signin_none">V tomto telefonu není prohlížeč pro přihlášení.</string>
     <string name="ui_signin_pick">Kam mají zálohy jít?</string>
+    <string name="ui_app_perms_save">Zálohovat i oprávnění</string>
+    <string name="ui_app_perms_save_tip">BombVault si zapamatuje, co aplikace smí.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d aplikace</item>
         <item quantity="few">%d aplikace</item>

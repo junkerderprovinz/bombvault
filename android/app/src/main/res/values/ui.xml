@@ -610,6 +610,8 @@
     <string name="ui_signin_as">Signed in as %1$s</string>
     <string name="ui_signin_none">There is no browser on this phone to sign in with.</string>
     <string name="ui_signin_pick">Where should the backups go?</string>
+    <string name="ui_app_perms_save">Back up permissions too</string>
+    <string name="ui_app_perms_save_tip">BombVault remembers what this app is allowed to do.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>
