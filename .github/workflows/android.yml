@@ -12,6 +12,7 @@ on:
       - "go.mod"
       - "go.sum"
       - "Dockerfile"
+      - "scripts/build-phone-engine.sh"
       - "scripts/fetch-tool.sh"
       - ".github/workflows/android.yml"
   push:
@@ -24,6 +25,7 @@ on:
       - "go.mod"
       - "go.sum"
       - "Dockerfile"
+      - "scripts/build-phone-engine.sh"
       - "scripts/fetch-tool.sh"
       - ".github/workflows/android.yml"
   release:
@@ -103,11 +105,6 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # Android runs a program only from the folder it unpacks libraries into,
-      # which takes files named lib*.so, so the three travel under those names.
-      # CGO_ENABLED=0 needs no NDK. restic and rclone are built from source with
-      # the Go above, at the versions the Dockerfile pins, plus the nameserver
-      # file Go needs on Android (android/restic).
       - name: Build the engine, restic and rclone for the phone
         env:
           TAG: ${{ github.event.release.tag_name }}
@@ -118,21 +115,11 @@ jobs:
             version="${TAG#v}"
           fi
           echo "BV_VERSION=$version" >> "$GITHUB_ENV"
-          libs=android/app/src/main/jniLibs/arm64-v8a
-          mkdir -p "$libs" "$RUNNER_TEMP/tools"
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath \
-            -ldflags "-s -w -X github.com/junkerderprovinz/bombvault/internal/api.Version=$version" \
-            -o "$libs/libbombvault.so" ./cmd/bombvault
-          export TOOL_OVERLAY=android/restic
-          sh scripts/fetch-tool.sh restic "$(sed -n 's/^ARG RESTIC_VERSION=//p' Dockerfile)" arm64 "$RUNNER_TEMP/tools"
-          sh scripts/fetch-tool.sh rclone "$(sed -n 's/^ARG RCLONE_VERSION=//p' Dockerfile)" arm64 "$RUNNER_TEMP/tools"
-          cp "$RUNNER_TEMP/tools/restic" "$libs/librestic.so"
-          cp "$RUNNER_TEMP/tools/rclone" "$libs/librclone.so"
-          for f in "$libs"/*.so; do
+          sh scripts/build-phone-engine.sh "$version"
+          for f in android/app/src/main/jniLibs/arm64-v8a/*.so; do
             file "$f"
             file "$f" | grep -q "ARM aarch64"
           done
-          ls -la "$libs"
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
