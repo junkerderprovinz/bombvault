@@ -199,6 +199,7 @@ func (s *Service) applyGroupConfig() (store.GroupState, bool) {
 		Seed:       seed,
 		InstanceID: g.InstanceID,
 		Name:       s.pairName(),
+		Deployment: s.groupKind(),
 		DirectURL:  s.directURL(g),
 		Mode:       group.Mode(g.RelayMode),
 		RelayURL:   g.RelayURL,

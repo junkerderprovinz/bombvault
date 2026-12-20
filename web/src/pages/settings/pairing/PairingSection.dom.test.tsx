@@ -547,6 +547,25 @@ describe("the badge and the members", () => {
     ]);
   });
 
+  it("keeps the kind an instance last announced while it is away, waits or was left behind", async () => {
+    group = makeGroup({
+      members: [{ id: "m1", name: "attic", version: "v9.2.0", direct: true, relay: true, address: "", deployment: "server" }],
+      away: [{ id: "m2", name: "desk", address: "", lastSeen: 1, deployment: "desktop" }],
+      waiting: [{ id: "c".repeat(40), name: "barn", online: true, deployment: "container" }],
+      behind: [{ id: "m4", name: "office", deployment: "desktop" }],
+    });
+    await renderTab();
+    expect(["attic", "desk", "barn", "office"].map(tileOf)).toEqual(["server", "desktop", "container", "desktop"]);
+    expect(bar("desk").textContent).toContain(en["mcp.kindDesktop"]);
+  });
+
+  it("believes what a connected instance answers over what it announced", async () => {
+    kinds = { m1: "desktop" };
+    group = makeGroup({ members: [{ id: "m1", name: "attic", version: "v9.2.0", direct: true, relay: true, address: "", deployment: "container" }] });
+    await renderTab();
+    expect(tileOf("attic")).toBe("desktop");
+  });
+
   it("keeps the app's logo on an instance that does not say where it runs", async () => {
     await renderTab();
     expect(tileOf("attic")).toBeNull();

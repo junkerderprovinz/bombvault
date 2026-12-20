@@ -84,7 +84,7 @@ export function GroupCard({
                   <InstanceBar
                     key={w.id}
                     name={w.name || w.id}
-                    kind={w.kind}
+                    kind={w.kind ?? w.deployment}
                     note={[w.fingerprint && t("pairing.fingerprint").replace("{fingerprint}", () => w.fingerprint ?? ""), !w.online && t("pairing.offRelay")]
                       .filter(Boolean)
                       .join(" · ")}
@@ -120,7 +120,7 @@ export function GroupCard({
             <SubCard title={t("pairing.behindTitle")} hint={t("pairing.behindTip")}>
               <Rows>
                 {behind.map((m) => (
-                  <InstanceBar key={m.id} name={m.name || m.id} kind={m.kind}>
+                  <InstanceBar key={m.id} name={m.name || m.id} kind={m.kind ?? m.deployment}>
                     {remove(m.id, m.name)}
                   </InstanceBar>
                 ))}
@@ -152,7 +152,7 @@ export function GroupCard({
               <InstanceBar
                 key={m.id}
                 name={m.name || m.id}
-                kind={m.kind}
+                kind={m.kind ?? m.deployment}
                 state={
                   <span data-new="pairing-inactive" className="flex">
                     <Badge>{t(group.settling ? "instances.checking" : "instances.notReachable")}</Badge>
@@ -181,7 +181,7 @@ function MemberBar({ member, children }: { member: GroupMember; children: ReactN
   const about = useAbout(member.id, member.kind !== "android");
   const [via] = relayViaBadges([memberRoute(member)], relayCardText(lang));
   return (
-    <InstanceBar name={member.name || member.id} kind={member.kind ?? about?.kind} badges={<Badge tone={via.tone}>{via.word}</Badge>}>
+    <InstanceBar name={member.name || member.id} kind={member.kind ?? (about?.kind || member.deployment)} badges={<Badge tone={via.tone}>{via.word}</Badge>}>
       {children}
     </InstanceBar>
   );

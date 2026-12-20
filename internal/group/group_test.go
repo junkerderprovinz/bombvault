@@ -85,6 +85,8 @@ type node struct {
 	store   *memStore
 	m       *Manager
 	removed chan struct{}
+	// deployment is how it says it runs.
+	deployment string
 }
 
 func newNode(t *testing.T, id string, seedByte byte) *node {
@@ -110,7 +112,7 @@ func (n *node) key() []byte {
 
 func (n *node) apply(relayURL string, former func() (kitgroup.Roster, error)) {
 	n.m.Apply(Config{
-		Secret: secret, Seed: n.seed, InstanceID: n.id, Name: n.id, Mode: ModeOwn, RelayURL: relayURL,
+		Secret: secret, Seed: n.seed, InstanceID: n.id, Name: n.id, Deployment: n.deployment, Mode: ModeOwn, RelayURL: relayURL,
 		Store: n.store, Former: former, OnRemoved: func() { n.removed <- struct{}{} },
 	})
 }
@@ -219,6 +221,37 @@ func TestANewInstanceWaitsAndIsKnownByItsIdOnceApproved(t *testing.T) {
 	}
 	if s := whoCalls(t, b, a.id); s.ID != b.id {
 		t.Fatalf("a saw the call come from %+v", s)
+	}
+}
+
+func TestHowAnInstanceRunsIsKnownWhileItWaitsAndStaysKnownWhenItIsGone(t *testing.T) {
+	url := startRelay(t)
+	a := newNode(t, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 1)
+	b := newNode(t, "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", 2)
+	a.deployment, b.deployment = "container", "desktop"
+	a.apply(url, nil)
+	b.apply(url, nil)
+
+	kitA, kitB := member.ID(member.KindInstance, a.key()), member.ID(member.KindInstance, b.key())
+	eventually(t, "a sees a desktop waiting and b a container", func() bool {
+		onA, onB := a.m.Waiting(), b.m.Waiting()
+		return len(onA) == 1 && onA[0].Deployment == "desktop" && len(onB) == 1 && onB[0].Deployment == "container"
+	})
+	if err := a.m.Approve(kitB); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.m.Approve(kitA); err != nil {
+		t.Fatal(err)
+	}
+	eventually(t, "a lists b as a desktop", func() bool {
+		ms := a.m.Members()
+		return len(ms) == 1 && ms[0].ID == b.id && ms[0].Deployment == "desktop" && ms[0].Kind == ""
+	})
+
+	b.m.Close()
+	eventually(t, "b is gone", func() bool { return len(a.m.Members()) == 0 })
+	if got := a.m.Deployments()[b.id]; got != "desktop" {
+		t.Fatalf("b runs as %q once it is gone, want desktop", got)
 	}
 }
 

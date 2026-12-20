@@ -101,7 +101,7 @@ func (s *Service) fortressDir() string { return filepath.Join(s.cfg.DataDir, "fo
 func (s *Service) fortressConfig(cfg fortress.Config, src status.Source, offers ...fortress.Action) fortress.Config {
 	cfg.App = fortress.App{ID: "bombvault", Name: "BombVault", Version: Version, Icon: appIcon}
 	cfg.Host = s.serverName()
-	cfg.Self.Deployment = "container"
+	cfg.Self.Deployment = s.groupKind()
 	if addr := s.selfDirectURL(); addr != "" {
 		cfg.Self.Address, cfg.Self.DirectURL = addr, addr
 	}
@@ -421,7 +421,7 @@ func (s *Service) announceInFortress(addr string) {
 	if f == nil || addr == "" {
 		return
 	}
-	f.SetSelf(group.Self{Name: device, Deployment: "container", Address: addr, DirectURL: addr})
+	f.SetSelf(group.Self{Name: device, Deployment: s.groupKind(), Address: addr, DirectURL: addr})
 }
 
 // CloseFortress closes the fortress for this run and keeps the membership

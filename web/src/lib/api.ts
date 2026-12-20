@@ -7221,6 +7221,8 @@ export interface GroupMember {
   address: string;
   /** "android" for the app; absent for an instance. */
   kind?: string;
+  /** How an instance last said it runs: "container", "desktop" or "server". */
+  deployment?: string;
   /** The system it runs on as it names itself, such as "Unraid 7.2". */
   os?: string;
 }
@@ -7232,6 +7234,8 @@ export interface WaitingMember {
   name: string;
   /** "android" for the app; absent for an instance. */
   kind?: string;
+  /** How an instance last said it runs: "container", "desktop" or "server". */
+  deployment?: string;
   /** Its key's fingerprint, to compare with what the device shows. */
   fingerprint?: string;
   online: boolean;
@@ -7245,6 +7249,8 @@ export interface AwayMember {
   name: string;
   /** "android" for the app; absent for an instance. */
   kind?: string;
+  /** How an instance last said it runs: "container", "desktop" or "server". */
+  deployment?: string;
   /** Where it took direct calls; "" when none is known. */
   address: string;
   /** Unix seconds. */
@@ -7258,6 +7264,8 @@ export interface LeftBehindMember {
   name: string;
   /** "android" for a phone, absent for an instance. */
   kind?: string;
+  /** How an instance last said it runs: "container", "desktop" or "server". */
+  deployment?: string;
 }
 
 export type RelayMode = "project" | "own";
