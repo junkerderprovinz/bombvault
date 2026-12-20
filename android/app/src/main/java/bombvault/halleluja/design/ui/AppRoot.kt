@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,18 +11,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.EngineState
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.Hero
 import bombvault.halleluja.design.model.MoveStep
-import bombvault.halleluja.design.model.Theme
 import io.github.junkerderprovinz.glimstone.GlimBottomNav
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimTab
@@ -39,12 +39,9 @@ import kotlinx.coroutines.delay
 @Composable
 fun AppRoot(c: AppController) {
     val host by c.host.state.collectAsState()
-    val dark = when (c.theme) {
-        Theme.Light -> false
-        Theme.Dark -> true
-        Theme.System -> isSystemInDarkTheme()
-    }
-    LookTheme(c.look, dark, host.oled) {
+    LookTheme(c.look, c.theme.isDark(), host.oled) {
+        val ground = GlimTheme.colors.stoneGround
+        SideEffect { c.host.paintBars(ground.toArgb()) }
         Box(Modifier.fillMaxSize().background(GlimTheme.colors.stoneGround)) {
             if (c.route == AppController.WELCOME) WelcomeScreen(c) else Shell(c, host)
         }

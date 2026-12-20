@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Wijzigingen</string>
     <string name="ui_quick_back">Ontbrekende apps herstellen</string>
     <string name="ui_quick_newer">Nieuwere versies herstellen</string>
+    <string name="ui_pair_waiting">Deze telefoon wacht op goedkeuring. Open op een van je BombVault-servers Instellingen &gt; Koppeling en keur hem daar goed.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

@@ -63,12 +63,11 @@ CLAUDE.md
 .claude/
 
 # Android app: Gradle output, the SDK path Android Studio writes, and the
-# launcher bundle, which `npm run build:launcher` produces before every build.
+# scanner page, which `npm run build:scanner` produces before every build.
 android/.gradle/
 android/build/
 android/app/build/
 android/local.properties
-android/app/src/main/assets/launcher/
 android/app/src/main/assets/scanner/
 android/app/src/main/jniLibs/
 

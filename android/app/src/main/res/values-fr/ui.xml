@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Modifications</string>
     <string name="ui_quick_back">Restaurer les applis manquantes</string>
     <string name="ui_quick_newer">Restaurer les versions plus récentes</string>
+    <string name="ui_pair_waiting">Ce téléphone attend d\'être approuvé. Sur l\'un de vos serveurs BombVault, ouvrez Paramètres &gt; Appairage et approuvez-le là.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d appli</item>
         <item quantity="many">%d d\'applis</item>

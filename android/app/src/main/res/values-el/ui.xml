@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Αλλαγές</string>
     <string name="ui_quick_back">Επαναφορά εφαρμογών που λείπουν</string>
     <string name="ui_quick_newer">Επαναφορά νεότερων εκδόσεων</string>
+    <string name="ui_pair_waiting">Αυτό το τηλέφωνο περιμένει έγκριση. Σε έναν από τους διακομιστές σας BombVault, ανοίξτε Ρυθμίσεις &gt; Σύζευξη και εγκρίνετέ το εκεί.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d εφαρμογή</item>
         <item quantity="other">%d εφαρμογές</item>

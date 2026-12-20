@@ -28,7 +28,8 @@ sealed interface SettingsRestore {
     data class Refused(val why: String) : SettingsRestore
 }
 
-data class Group(val paired: Boolean = false, val connected: Boolean = false, val joining: Joining? = null)
+/** Where the phone stands with its servers. [waiting] says that one of them has to let it in first. */
+data class Group(val paired: Boolean = false, val connected: Boolean = false, val waiting: Boolean = false, val joining: Joining? = null)
 
 /** A permission an app asks for, under the name the system gives it. */
 data class Permission(val name: String, val granted: Boolean)
@@ -51,7 +52,7 @@ data class HostState(
 /** A place on the phone that holds files, named the way the system names it. */
 class PhoneVolume(val volume: Volume, val label: String, val removable: Boolean)
 
-/** The activity's side of the screens: everything that needs an Activity, a permission or the WebView. */
+/** The activity's side of the screens: everything that needs an Activity, a permission or a page of the phone. */
 interface Host {
     val state: StateFlow<HostState>
     fun switchPhone(on: Boolean)
@@ -99,4 +100,7 @@ interface Host {
     suspend fun tell(server: Server, path: String, body: String): Answer
 
     fun link(url: String)
+
+    /** Puts the system bars on [color], with icons that read on it. */
+    fun paintBars(color: Int)
 }

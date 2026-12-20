@@ -16,7 +16,6 @@ const MARKS = [/\bring-accent\w*/g, /\bborder-accent(?=[\s"'`])/g, /shadow-\[ins
 const ALLOWED: Record<string, string[]> = {
   "components/anomalies/LearningRings.tsx": ["shadow-[inset_0_0_0_2.5px_var(--accent)]"],
   "components/restore/KitPicker.tsx": ["border-accent"],
-  "launcher/QRScanner.tsx": ["border-accent"],
 };
 
 function sources(dir: string): string[] {

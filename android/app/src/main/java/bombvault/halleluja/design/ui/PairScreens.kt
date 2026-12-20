@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import bombvault.halleluja.design.R
-import bombvault.halleluja.design.Server
 import bombvault.halleluja.design.model.PhraseFields
 import io.github.junkerderprovinz.glimstone.GlimBusyRing
 import io.github.junkerderprovinz.glimstone.GlimBusyRingSize
@@ -22,13 +21,16 @@ import io.github.junkerderprovinz.glimstone.GlimCard
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
+import io.github.junkerderprovinz.glimstone.GlimNotice
 import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 
 @Composable
-fun ServersPage(c: AppController, servers: List<Server>) = SubPage(c, stringResource(R.string.ui_set_server)) {
+fun ServersPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.string.ui_set_server)) {
+    val servers = host.servers
+    if (host.group.waiting) GlimNotice(stringResource(R.string.ui_pair_waiting))
     if (servers.isEmpty()) {
         GlimEmptyState(stringResource(R.string.ui_bv_none), art = GlimPictures.emptyConnections, hint = stringResource(R.string.ui_server_none_sub)) {
             Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, main = true, key = true)
@@ -65,6 +67,10 @@ fun PairPage(c: AppController) = SubPage(c, stringResource(R.string.ui_pair_serv
             Btn(stringResource(R.string.ui_done), GlimGlyphs.check, { c.back() }, Modifier.fillMaxWidth(), main = true, key = true)
         }
         PairUi.Busy -> WaitCard(stringResource(R.string.ui_pair_busy))
+        PairUi.Approval -> Card {
+            GlimNotice(stringResource(R.string.ui_pair_waiting))
+            Btn(stringResource(R.string.ui_done), GlimGlyphs.check, { c.back() }, Modifier.fillMaxWidth(), main = true, key = true)
+        }
         PairUi.Failed -> GlimEmptyState(stringResource(R.string.ui_pair_fail), art = GlimPictures.statusFail, hint = stringResource(R.string.ui_pair_fail_sub)) {
             Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, c::pairReset, Modifier.fillMaxWidth(), main = true, key = true)
         }

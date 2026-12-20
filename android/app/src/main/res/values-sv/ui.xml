@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Ändringar</string>
     <string name="ui_quick_back">Återställ appar som saknas</string>
     <string name="ui_quick_newer">Återställ nyare versioner</string>
+    <string name="ui_pair_waiting">Den här telefonen väntar på godkännande. Öppna Inställningar &gt; Parkoppling på en av dina BombVault-servrar och godkänn den där.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d appar</item>

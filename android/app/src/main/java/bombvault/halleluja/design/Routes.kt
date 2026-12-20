@@ -10,7 +10,7 @@ enum class Way { Direct, Relay, None }
 
 /**
  * What the app last learned about reaching each server at its own address,
- * from the launcher's questions and from opening it. Away from home the own
+ * from the overview's questions and from opening it. Away from home the own
  * address only times out, and knowing that spares every open the wait.
  */
 class Routes(private val now: () -> Long = System::currentTimeMillis) {
@@ -27,7 +27,7 @@ class Routes(private val now: () -> Long = System::currentTimeMillis) {
     fun forget() = heard.clear()
 
     companion object {
-        // The launcher asks every ten seconds while it is on screen.
+        // The overview asks every fifteen seconds while it is on screen.
         const val FRESH_MS = 30_000L
     }
 }

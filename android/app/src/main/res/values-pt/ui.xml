@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Alterações</string>
     <string name="ui_quick_back">Restaurar apps que faltam</string>
     <string name="ui_quick_newer">Restaurar versões mais novas</string>
+    <string name="ui_pair_waiting">Este telemóvel aguarda aprovação. Num dos teus servidores BombVault, abre Definições &gt; Emparelhamento e aprova-o aí.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="many">%d de apps</item>

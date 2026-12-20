@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Pakeitimai</string>
     <string name="ui_quick_back">Atkurti trūkstamas programas</string>
     <string name="ui_quick_newer">Atkurti naujesnes versijas</string>
+    <string name="ui_pair_waiting">Šis telefonas laukia patvirtinimo. Viename iš savo BombVault serverių atidaryk Nustatymai &gt; Susiejimas ir patvirtink jį ten.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d programa</item>
         <item quantity="few">%d programos</item>

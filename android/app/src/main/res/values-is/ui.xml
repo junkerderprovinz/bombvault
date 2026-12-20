@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Breytingar</string>
     <string name="ui_quick_back">Endurheimta forrit sem vantar</string>
     <string name="ui_quick_newer">Endurheimta nýrri útgáfur</string>
+    <string name="ui_pair_waiting">Þessi sími bíður samþykkis. Á einum af BombVault netþjónunum þínum skaltu opna Stillingar &gt; Pörun og samþykkja hann þar.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d forrit</item>
         <item quantity="other">%d forrit</item>

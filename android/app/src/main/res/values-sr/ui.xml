@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Промене</string>
     <string name="ui_quick_back">Врати апликације које недостају</string>
     <string name="ui_quick_newer">Врати новије верзије</string>
+    <string name="ui_pair_waiting">Овај телефон чека одобрење. На једном од својих BombVault сервера отвори Подешавања &gt; Упаривање и одобри га тамо.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d апликација</item>
         <item quantity="few">%d апликације</item>

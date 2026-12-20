@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Изменения</string>
     <string name="ui_quick_back">Восстановить недостающие приложения</string>
     <string name="ui_quick_newer">Восстановить более новые версии</string>
+    <string name="ui_pair_waiting">Этот телефон ждёт одобрения. На одном из серверов BombVault откройте Настройки &gt; Сопряжение и одобрите его там.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d приложение</item>
         <item quantity="few">%d приложения</item>

@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Değişiklikler</string>
     <string name="ui_quick_back">Eksik uygulamaları geri yükle</string>
     <string name="ui_quick_newer">Daha yeni sürümleri geri yükle</string>
+    <string name="ui_pair_waiting">Bu telefon onay bekliyor. BombVault sunucularından birinde Ayarlar &gt; Eşleştirme bölümünü aç ve orada onayla.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d uygulama</item>
         <item quantity="other">%d uygulama</item>

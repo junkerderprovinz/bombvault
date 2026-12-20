@@ -2,8 +2,7 @@
 // the colour Material You hands out, and whether success notices stay quiet. The app sets both as
 // window.bombvaultDevice before any script of the page runs, so the first frame
 // is already right, and posts them again as a "device" message when they
-// change. The launcher and every server's page read them the same way, and
-// neither value goes to a server.
+// change. Neither value goes to a server.
 
 export interface AppDevice {
   oled: boolean;
@@ -72,7 +71,7 @@ export function watchAppDevice(onChange: (device: AppDevice) => void): () => voi
   return () => p.removeEventListener("message", fn);
 }
 
-/** Has the app keep OLED as the phone's choice, for the launcher and every server alike. */
+/** Has the app keep OLED as the phone's choice, for every server alike. */
 export function tellAppOled(on: boolean): void {
   const p = port();
   const now = appDevice();

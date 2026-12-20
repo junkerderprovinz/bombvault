@@ -585,6 +585,7 @@
     <string name="ui_last_changes">Ændringer</string>
     <string name="ui_quick_back">Gendan manglende apps</string>
     <string name="ui_quick_newer">Gendan nyere versioner</string>
+    <string name="ui_pair_waiting">Denne telefon venter på godkendelse. Åbn Indstillinger &gt; Parring på en af dine BombVault-servere, og godkend den der.</string>
     <plurals name="ui_apps">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apps</item>

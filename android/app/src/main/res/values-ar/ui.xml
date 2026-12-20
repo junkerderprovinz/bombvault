@@ -585,6 +585,7 @@
     <string name="ui_last_changes">التغييرات</string>
     <string name="ui_quick_back">استعادة التطبيقات الناقصة</string>
     <string name="ui_quick_newer">استعادة الإصدارات الأحدث</string>
+    <string name="ui_pair_waiting">ينتظر هذا الهاتف الموافقة. على أحد خوادم BombVault، تُفتح الإعدادات &gt; الاقتران وتتم الموافقة عليه هناك.</string>
     <plurals name="ui_apps">
         <item quantity="zero">لا تطبيقات</item>
         <item quantity="one">تطبيق واحد</item>
