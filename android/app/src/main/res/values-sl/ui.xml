@@ -692,4 +692,22 @@
         <item quantity="few">%d datoteke</item>
         <item quantity="other">%d datotek</item>
     </plurals>
+    <string name="ui_copies">Samodejne varnostne kopije</string>
+    <string name="ui_copies_on">Samodejno varnostno kopiraj</string>
+    <string name="ui_copies_latest">Zadnja kopija</string>
+    <string name="ui_copies_none">Še nobene</string>
+    <string name="ui_copies_kept">hranjenih %1$d od %2$d</string>
+    <string name="ui_copies_failed">Zadnje kopije ni bilo mogoče zapisati: %1$s. BombVault poskusi znova čez eno uro.</string>
+    <string name="ui_copies_every">Dni med kopijami</string>
+    <string name="ui_copies_every_tip">BombVault enkrat na toliko dni pogleda in naredi kopijo, če se je od zadnje kaj spremenilo.</string>
+    <string name="ui_copies_at">Čas</string>
+    <string name="ui_copies_at_tip">Kopija nastane ob tem času, kot ga kaže ura računalnika ali telefona, na katerem teče BombVault. Če je takrat izklopljen ali v stanju spanja, nastane takoj, ko se spet zbudi.</string>
+    <string name="ui_copies_keep">Koliko kopij hraniti</string>
+    <string name="ui_copies_keep_tip">Ko jih je več, se najstarejša odstrani. Datoteke, ki jih v mapo daš ti, ostanejo nedotaknjene.</string>
+    <string name="ui_copies_folder">Mapa za kopije</string>
+    <string name="ui_copies_folder_pick">Izberi mapo</string>
+    <string name="ui_file_password_replace">Zamenjaj geslo</string>
+    <string name="ui_copies_next">Naslednja kopija</string>
+    <string name="ui_copies_tip">BombVault po urniku shrani kopijo te datoteke z nastavitvami. Novo naredi le, ko se je kaj spremenilo, najstarejšo pa izbriše, ko jih je več, kot jih hraniš.</string>
+    <string name="ui_copies_folder_tip">Kopije gredo v Download/BombVault, razen če izbereš drugo mapo, in ostanejo tam tudi, če odstraniš aplikacijo. Brez gesla vsaka kopija vsebuje tvoje strežnike kot navadno besedilo, zato izberi mesto, ki ga lahko odpreš samo ti.</string>
 </resources>

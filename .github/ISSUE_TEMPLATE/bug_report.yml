@@ -23,9 +23,9 @@ body:
     attributes:
       label: Diagnostics report
       description: >
-        Please paste the report from Settings, Info. On the Help card, Bug report
-        copies it to the clipboard.
-      placeholder: Paste the copied report here.
+        Please attach the report from Settings, Info. On the Help card, Bug report
+        downloads it as a ZIP file.
+      placeholder: Drop the downloaded file here.
 
   - type: textarea
     id: what-you-expected

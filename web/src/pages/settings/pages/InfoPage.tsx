@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { COPIED_MS, componentText, type ComponentRow, type UpdateState } from "@glimstone/core";
+import { componentText, type ComponentRow, type UpdateState } from "@glimstone/core";
 import { Button } from "../../../components/Button";
 import { IconForward } from "../../../components/glyphs";
 import { IconDiagnostics } from "../../../components/navGlyphs";
 import { BrandMark, ReadmeButton } from "../../../components/ReadmeButton";
 import { Rows, SettingRow } from "../../../components/storage/rows";
-import { checkForUpdate, getDiagnostics, getVersions, type ComponentVersions, type UpdateCheckRefusal } from "../../../lib/api";
+import { checkForUpdate, downloadDiagnostics, getVersions, type ComponentVersions, type UpdateCheckRefusal } from "../../../lib/api";
 import { MANUAL_SVG } from "../../../lib/appMarks";
-import { copyText } from "../../../lib/clipboard";
 import { useT, type TranslationKey } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
 import { useDesktopApp } from "../../../lib/usePlatform";
@@ -77,12 +76,6 @@ export function InfoPage() {
   const words = useMemo(() => componentText(lang), [lang]);
   const desktop = useDesktopApp();
   const nextHue = hueCounter();
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const id = setTimeout(() => setCopied(false), COPIED_MS);
-    return () => clearTimeout(id);
-  }, [copied]);
 
   const running = versions?.bombvault ?? "";
   useEffect(() => {
@@ -125,14 +118,8 @@ export function InfoPage() {
   }
 
   async function bugReport() {
-    try {
-      const res = await getDiagnostics();
-      if (!res.ok || !res.report) push(res.error ?? t("tile.info.copyRefused"), "fail");
-      else if (await copyText(res.report)) setCopied(true);
-      else push(t("tile.info.copyRefused"), "fail");
-    } catch (e) {
-      push(e instanceof Error && e.message ? e.message : t("tile.info.copyRefused"), "fail");
-    }
+    const refused = await downloadDiagnostics();
+    if (refused) push(refused, "fail");
   }
 
   const tool = (
@@ -211,19 +198,12 @@ export function InfoPage() {
             markClass="glim-docs-mark"
             newId="settings-manual"
           />
-          {/* The text goes into an issue on GitHub, so it lights up beside it. */}
+          {/* The file goes with an issue on GitHub, so it lights up beside it. */}
           <ReadmeButton
             tile="glim-tile-github"
-            parts={[
-              {
-                name: t("tile.info.bugReport"),
-                sub: copied ? t("common.copied") : t("common.copy"),
-                onClick: () => void bugReport(),
-              },
-            ]}
+            parts={[{ name: t("tile.info.bugReport"), sub: t("tile.info.download"), onClick: () => void bugReport() }]}
             mark={<IconDiagnostics />}
             markClass="glim-github-mark"
-            note={copied}
           />
         </div>
         {/* The welcome page passes an install with a backup on to the

@@ -530,7 +530,7 @@ var pairedRefused = []string{
 	"PUT /api/settings/idle",
 	"PUT /api/settings/streaming",
 	// Downloads and exports of what is backed up but a database dump, and the
-	// bug report.
+	// diagnostics bundle.
 	"GET /api/containers/{name}/appexports/{id}/download",
 	"POST /api/containers/{name}/appexports/{id}/import",
 	"GET /api/diagnostics",

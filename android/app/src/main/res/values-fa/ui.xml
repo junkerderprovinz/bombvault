@@ -666,4 +666,22 @@
         <item quantity="one">%d فایل</item>
         <item quantity="other">%d فایل</item>
     </plurals>
+    <string name="ui_copies">پشتیبان‌گیری خودکار</string>
+    <string name="ui_copies_on">خودکار پشتیبان بگیر</string>
+    <string name="ui_copies_latest">آخرین پشتیبان</string>
+    <string name="ui_copies_none">هنوز هیچ</string>
+    <string name="ui_copies_kept">%1$d از %2$d نگه داشته شده</string>
+    <string name="ui_copies_failed">آخرین پشتیبان نوشته نشد: %1$s. BombVault یک ساعت دیگر دوباره تلاش می‌کند.</string>
+    <string name="ui_copies_every">روزهای بین پشتیبان‌ها</string>
+    <string name="ui_copies_every_tip">BombVault هر بار پس از این تعداد روز سر می‌زند و اگر از نسخه‌ی قبلی چیزی تغییر کرده باشد، نسخه‌ی تازه‌ای می‌سازد.</string>
+    <string name="ui_copies_at">ساعت پشتیبان‌گیری</string>
+    <string name="ui_copies_at_tip">نسخه در این ساعت ساخته می‌شود، طبق ساعت رایانه یا گوشی‌ای که BombVault روی آن اجرا می‌شود. اگر آن موقع خاموش یا در خواب باشد، به محض برگشتن ساخته می‌شود.</string>
+    <string name="ui_copies_keep">تعداد پشتیبان‌ها</string>
+    <string name="ui_copies_keep_tip">اگر بیشتر شوند، قدیمی‌ترین حذف می‌شود. به پرونده‌هایی که خودت در پوشه می‌گذاری هرگز دست زده نمی‌شود.</string>
+    <string name="ui_copies_folder">پوشهٔ پشتیبان</string>
+    <string name="ui_copies_folder_pick">یک پوشه انتخاب کن</string>
+    <string name="ui_file_password_replace">جایگزینی گذرواژه</string>
+    <string name="ui_copies_next">پشتیبان بعدی</string>
+    <string name="ui_copies_tip">BombVault طبق برنامه یک نسخه از این فایل تنظیمات ذخیره می‌کند. فقط وقتی چیزی تغییر کرده باشد نسخهٔ جدید می‌سازد و وقتی تعداد از حدی که نگه می‌داری بیشتر شود، قدیمی‌ترین را حذف می‌کند.</string>
+    <string name="ui_copies_folder_tip">نسخه‌ها در Download/BombVault ذخیره می‌شوند، مگر اینکه پوشهٔ دیگری انتخاب کنی، و حتی اگر برنامه را حذف کنی آنجا می‌مانند. بدون گذرواژه هر نسخه سرورهای تو را به‌صورت متن ساده دارد، پس جایی را انتخاب کن که فقط خودت بتوانی باز کنی.</string>
 </resources>

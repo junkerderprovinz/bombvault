@@ -692,4 +692,22 @@
         <item quantity="many">%d файлів</item>
         <item quantity="other">%d файлу</item>
     </plurals>
+    <string name="ui_copies">Автоматичні резервні копії</string>
+    <string name="ui_copies_on">Створювати копії автоматично</string>
+    <string name="ui_copies_latest">Остання копія</string>
+    <string name="ui_copies_none">Поки немає</string>
+    <string name="ui_copies_kept">збережено: %1$d з %2$d</string>
+    <string name="ui_copies_failed">Не вдалося записати останню копію: %1$s. BombVault спробує знову за годину.</string>
+    <string name="ui_copies_every">Днів між копіями</string>
+    <string name="ui_copies_every_tip">BombVault перевіряє раз на стільки днів і робить копію, якщо з минулої щось змінилося.</string>
+    <string name="ui_copies_at">Час</string>
+    <string name="ui_copies_at_tip">Копія робиться в цей час за годинником комп\'ютера чи телефона, на якому працює BombVault. Якщо тоді він вимкнений або спить, копія з\'явиться, щойно він повернеться.</string>
+    <string name="ui_copies_keep">Скільки копій зберігати</string>
+    <string name="ui_copies_keep_tip">Якщо копій більше, найстаріша видаляється. Файли, які ти сам поклав у папку, лишаються недоторканими.</string>
+    <string name="ui_copies_folder">Папка для копій</string>
+    <string name="ui_copies_folder_pick">Вибрати теку</string>
+    <string name="ui_file_password_replace">Замінити пароль</string>
+    <string name="ui_copies_next">Наступна копія</string>
+    <string name="ui_copies_tip">BombVault за розкладом зберігає копію цього файлу налаштувань. Нова копія з\'являється лише тоді, коли щось змінилося, а найстаріша зникає, щойно їх більше, ніж ти зберігаєш.</string>
+    <string name="ui_copies_folder_tip">Копії потрапляють у Download/BombVault, якщо ти не вибереш іншу папку, і залишаються там, навіть якщо видалити застосунок. Без пароля кожна копія містить твої сервери відкритим текстом, тож вибери місце, яке можеш відкрити лише ти.</string>
 </resources>

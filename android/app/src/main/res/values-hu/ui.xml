@@ -666,4 +666,22 @@
         <item quantity="one">%d fájl</item>
         <item quantity="other">%d fájl</item>
     </plurals>
+    <string name="ui_copies">Automatikus mentések</string>
+    <string name="ui_copies_on">Automatikus mentés</string>
+    <string name="ui_copies_latest">Legutóbbi mentés</string>
+    <string name="ui_copies_none">Még nincs</string>
+    <string name="ui_copies_kept">%1$d/%2$d megőrizve</string>
+    <string name="ui_copies_failed">A legutóbbi mentést nem sikerült kiírni: %1$s. Az BombVault egy óra múlva újra megpróbálja.</string>
+    <string name="ui_copies_every">Napok két mentés között</string>
+    <string name="ui_copies_every_tip">Az BombVault ennyi naponta egyszer megnézi, és másolatot készít, ha az előző óta valami változott.</string>
+    <string name="ui_copies_at">Időpont</string>
+    <string name="ui_copies_at_tip">A másolat ebben az időpontban készül, annak a számítógépnek vagy telefonnak az órája szerint, amelyen az BombVault fut. Ha akkor ki van kapcsolva vagy alszik, a másolat rögtön elkészül, amint újra fut.</string>
+    <string name="ui_copies_keep">Megtartott mentések</string>
+    <string name="ui_copies_keep_tip">Ha több van, a legrégebbi törlődik. A mappába saját kezűleg tett fájlokhoz sosem nyúl.</string>
+    <string name="ui_copies_folder">Mentések mappája</string>
+    <string name="ui_copies_folder_pick">Válassz mappát</string>
+    <string name="ui_file_password_replace">Jelszó cseréje</string>
+    <string name="ui_copies_next">Következő mentés</string>
+    <string name="ui_copies_tip">A BombVault ütemezés szerint másolatot ment erről a beállításfájlról. Újat csak akkor készít, ha valami változott, és a legrégebbit törli, amint több van, mint amennyit megtartasz.</string>
+    <string name="ui_copies_folder_tip">A másolatok a Download/BombVault mappába kerülnek, hacsak nem választasz másik mappát, és ott maradnak akkor is, ha eltávolítod az alkalmazást. Jelszó nélkül minden másolat egyszerű szövegként tartalmazza a szervereidet, ezért olyan helyet válassz, amelyet csak te tudsz megnyitni.</string>
 </resources>

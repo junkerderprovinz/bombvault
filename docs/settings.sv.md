@@ -100,5 +100,5 @@ Flera saker kräver ett inloggningslösenord, till exempel återställningskitet
 
 - **Version**: BombVaults version och hur det står till med uppdateringarna. **Sök efter uppdateringar** frågar GitHub efter den senaste utgåvan. **Nyheter** räknar de ändringar du inte sett än och öppnar ett fönster som listar dem. Väntar en nyare utgåva visar det i stället dess anteckningar, och **Så uppdaterar du** öppnar [Uppdatering](getting-started.md#update).
 - **Komponenter**: rclone, restic och GlimStone i de versioner som den här utgåvan har med sig. Varje nummer öppnar den senaste utgåvan av sitt projekt.
-- **Hjälp**: **Manual** öppnar den här dokumentationen, och **Felrapport** kopierar en redigerad text att klistra in i ett GitHub-ärende. Den kräver ett inloggningslösenord.
+- **Hjälp**: **Manual** öppnar den här dokumentationen, och **Felrapport** laddar ner en redigerad ZIP-fil för ett GitHub-ärende. **Sammanfattning** bredvid kopierar en kort text att klistra in i ärendet. Den kräver ett inloggningslösenord.
 - **Om**: projektet, dess licens och hur du når upphovsmannen.

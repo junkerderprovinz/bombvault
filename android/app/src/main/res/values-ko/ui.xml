@@ -653,4 +653,22 @@
     <plurals name="ui_files">
         <item quantity="other">파일 %d개</item>
     </plurals>
+    <string name="ui_copies">자동 백업</string>
+    <string name="ui_copies_on">자동으로 백업</string>
+    <string name="ui_copies_latest">최근 백업</string>
+    <string name="ui_copies_none">아직 없음</string>
+    <string name="ui_copies_kept">%2$d개 중 %1$d개 보관</string>
+    <string name="ui_copies_failed">마지막 백업을 쓰지 못했습니다: %1$s. BombVault이 한 시간 뒤에 다시 시도합니다.</string>
+    <string name="ui_copies_every">백업 간격(일)</string>
+    <string name="ui_copies_every_tip">BombVault이 이 일수마다 한 번 확인하고, 지난 사본 이후 바뀐 것이 있으면 사본을 만듭니다.</string>
+    <string name="ui_copies_at">시각</string>
+    <string name="ui_copies_at_tip">BombVault를 실행하는 컴퓨터나 휴대폰의 시계를 기준으로 이 시각에 사본을 만듭니다. 그때 꺼져 있거나 절전 중이면 다시 켜지는 대로 만듭니다.</string>
+    <string name="ui_copies_keep">보관할 백업 수</string>
+    <string name="ui_copies_keep_tip">이보다 많아지면 가장 오래된 것이 지워집니다. 직접 폴더에 넣은 파일은 건드리지 않습니다.</string>
+    <string name="ui_copies_folder">백업 폴더</string>
+    <string name="ui_copies_folder_pick">폴더 선택</string>
+    <string name="ui_file_password_replace">비밀번호 바꾸기</string>
+    <string name="ui_copies_next">다음 백업</string>
+    <string name="ui_copies_tip">BombVault는 일정에 따라 이 설정 파일의 사본을 저장합니다. 무언가 바뀌었을 때만 새 사본을 만들고, 보관 개수보다 많아지면 가장 오래된 사본을 지웁니다.</string>
+    <string name="ui_copies_folder_tip">다른 폴더를 고르지 않으면 사본은 Download/BombVault에 저장되고, 앱을 삭제해도 그대로 남습니다. 비밀번호가 없으면 각 사본에 서버 정보가 평문으로 들어가니, 나만 열 수 있는 곳을 고르세요.</string>
 </resources>

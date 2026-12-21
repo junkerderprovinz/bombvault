@@ -8,13 +8,13 @@ class Backup(
     private val pairing: Pairing,
     private val look: SharedPreferences,
 ) {
-    /** The file's text, written by version [app] of the app. The pairing secrets go in only [withCredentials] and when a [password] locks them. */
-    fun export(launcher: Map<String, String>, password: CharArray?, withCredentials: Boolean, app: String): String {
+    /** What the file holds besides the pairing's secrets, with the app's own choices in [launcher]. */
+    fun settings(launcher: Map<String, String>): SettingsBackup {
         val phone = PHONE_KEYS.associateWith { look.getBoolean(it, false) }
-        val backup = SettingsBackup(servers.all(), servers.memberKeys(), phone, pairing.groupInfo(), launcher)
-        val secrets = if (withCredentials && password != null) pairing.secrets() else emptyMap()
-        return SettingsFile.build(backup, secrets, password, withCredentials, SettingsFile.Origin(System.currentTimeMillis() / 1000, app))
+        return SettingsBackup(servers.all(), servers.memberKeys(), phone, pairing.groupInfo(), launcher)
     }
+
+    fun secrets(): Map<String, String> = pairing.secrets()
 
     /** Merges the servers and the group of [backup] in, with the secrets that open the group. */
     fun merge(backup: SettingsBackup, secrets: Map<String, String>) {

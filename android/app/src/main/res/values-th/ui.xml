@@ -653,4 +653,22 @@
     <plurals name="ui_files">
         <item quantity="other">%d ไฟล์</item>
     </plurals>
+    <string name="ui_copies">สำรองข้อมูลอัตโนมัติ</string>
+    <string name="ui_copies_on">สำรองอัตโนมัติ</string>
+    <string name="ui_copies_latest">สำรองล่าสุด</string>
+    <string name="ui_copies_none">ยังไม่มี</string>
+    <string name="ui_copies_kept">เก็บไว้ %1$d จาก %2$d</string>
+    <string name="ui_copies_failed">เขียนสำเนาสำรองล่าสุดไม่สำเร็จ: %1$s BombVault จะลองใหม่ในอีกหนึ่งชั่วโมง</string>
+    <string name="ui_copies_every">จำนวนวันระหว่างการสำรอง</string>
+    <string name="ui_copies_every_tip">BombVault จะตรวจดูทุก ๆ จำนวนวันนี้ และสร้างสำเนาหากมีอะไรเปลี่ยนไปตั้งแต่ครั้งล่าสุด</string>
+    <string name="ui_copies_at">เวลา</string>
+    <string name="ui_copies_at_tip">สำเนาจะถูกสร้างในเวลานี้ ตามนาฬิกาของคอมพิวเตอร์หรือโทรศัพท์ที่ BombVault ทำงานอยู่ ถ้าตอนนั้นเครื่องปิดอยู่หรือพักเครื่อง สำเนาจะถูกสร้างทันทีที่เครื่องกลับมา</string>
+    <string name="ui_copies_keep">จำนวนสำเนาที่เก็บ</string>
+    <string name="ui_copies_keep_tip">เมื่อมีมากกว่านี้ สำเนาที่เก่าที่สุดจะถูกลบ ไฟล์ที่คุณใส่ไว้ในโฟลเดอร์เองจะไม่ถูกแตะต้อง</string>
+    <string name="ui_copies_folder">โฟลเดอร์สำรอง</string>
+    <string name="ui_copies_folder_pick">เลือกโฟลเดอร์</string>
+    <string name="ui_file_password_replace">แทนที่รหัสผ่าน</string>
+    <string name="ui_copies_next">สำรองครั้งถัดไป</string>
+    <string name="ui_copies_tip">BombVault บันทึกสำเนาของไฟล์การตั้งค่านี้ตามกำหนดเวลา จะสร้างสำเนาใหม่เฉพาะเมื่อมีบางอย่างเปลี่ยนไป และลบสำเนาที่เก่าที่สุดเมื่อมีมากกว่าจำนวนที่คุณเก็บไว้</string>
+    <string name="ui_copies_folder_tip">สำเนาจะไปอยู่ที่ Download/BombVault เว้นแต่คุณจะเลือกโฟลเดอร์อื่น และยังอยู่ที่นั่นแม้คุณจะลบแอปออก หากไม่มีรหัสผ่าน แต่ละสำเนาจะมีเซิร์ฟเวอร์ของคุณเป็นข้อความธรรมดา จึงควรเลือกที่ที่มีแต่คุณเปิดได้</string>
 </resources>

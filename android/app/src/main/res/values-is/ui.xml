@@ -666,4 +666,22 @@
         <item quantity="one">%d skrá</item>
         <item quantity="other">%d skrár</item>
     </plurals>
+    <string name="ui_copies">Sjálfvirk afrit</string>
+    <string name="ui_copies_on">Taka afrit sjálfkrafa</string>
+    <string name="ui_copies_latest">Nýjasta afrit</string>
+    <string name="ui_copies_none">Ekkert enn</string>
+    <string name="ui_copies_kept">%1$d af %2$d geymd</string>
+    <string name="ui_copies_failed">Ekki tókst að skrifa síðasta afrit: %1$s. BombVault reynir aftur eftir klukkustund.</string>
+    <string name="ui_copies_every">Dagar milli afrita</string>
+    <string name="ui_copies_every_tip">BombVault athugar einu sinni á þessum dagafjölda og tekur afrit ef eitthvað hefur breyst frá því síðasta.</string>
+    <string name="ui_copies_at">Tími dags</string>
+    <string name="ui_copies_at_tip">Afritið er tekið á þessum tíma, eftir klukku tækisins sem BombVault keyrir á. Ef slökkt er á tækinu eða það í hvíld þá, er afritið tekið um leið og það kemur aftur.</string>
+    <string name="ui_copies_keep">Afrit sem á að geyma</string>
+    <string name="ui_copies_keep_tip">Þegar þau eru fleiri er því elsta eytt. BombVault lætur alltaf í friði skrár sem þú setur sjálfur í möppuna.</string>
+    <string name="ui_copies_folder">Mappa fyrir afrit</string>
+    <string name="ui_copies_folder_pick">Veldu möppu</string>
+    <string name="ui_file_password_replace">Skipta um lykilorð</string>
+    <string name="ui_copies_next">Næsta afrit</string>
+    <string name="ui_copies_tip">BombVault vistar afrit af þessari stillingaskrá samkvæmt áætlun. Nýtt afrit er aðeins gert þegar eitthvað hefur breyst og það elsta fer þegar þau eru fleiri en þú geymir.</string>
+    <string name="ui_copies_folder_tip">Afritin fara í Download/BombVault nema þú veljir aðra möppu og verða þar áfram þótt þú fjarlægir forritið. Án lykilorðs geymir hvert afrit netþjónana þína sem venjulegan texta, svo veldu stað sem aðeins þú getur opnað.</string>
 </resources>

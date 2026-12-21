@@ -88,7 +88,9 @@ class ExampleActivity : ComponentActivity(), Host {
     override fun leave() = Unit
     override fun unpair(server: Server) = Unit
     override fun copy(text: String) = Unit
-    override fun exportSettings(password: String?, withCredentials: Boolean) = Unit
+    override fun exportSettings(password: String) = Unit
+    override fun pickCopyFolder() = Unit
+    override val copies by lazy { exampleCopies(example.servers) }
     override fun pickSettings() = Unit
     override fun openWindow(server: Server) = Unit
     override fun link(url: String) = Unit

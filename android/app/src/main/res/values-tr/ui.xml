@@ -666,4 +666,22 @@
         <item quantity="one">%d dosya</item>
         <item quantity="other">%d dosya</item>
     </plurals>
+    <string name="ui_copies">Otomatik yedekler</string>
+    <string name="ui_copies_on">Otomatik yedekle</string>
+    <string name="ui_copies_latest">Son yedek</string>
+    <string name="ui_copies_none">Henüz yok</string>
+    <string name="ui_copies_kept">%1$d / %2$d saklanıyor</string>
+    <string name="ui_copies_failed">Son yedek yazılamadı: %1$s. BombVault bir saat sonra yeniden dener.</string>
+    <string name="ui_copies_every">Yedekler arası gün</string>
+    <string name="ui_copies_every_tip">BombVault bu kadar günde bir bakar ve sonuncusundan beri bir şey değiştiyse bir kopya alır.</string>
+    <string name="ui_copies_at">Saat</string>
+    <string name="ui_copies_at_tip">Kopya, BombVault\'un çalıştığı bilgisayarın ya da telefonun saatine göre bu saatte alınır. O sırada kapalıysa ya da uykudaysa, geri gelir gelmez alınır.</string>
+    <string name="ui_copies_keep">Saklanacak yedek sayısı</string>
+    <string name="ui_copies_keep_tip">Daha fazla olunca en eskisi silinir. Klasöre kendin koyduğun dosyalara hiç dokunulmaz.</string>
+    <string name="ui_copies_folder">Yedek klasörü</string>
+    <string name="ui_copies_folder_pick">Klasör seç</string>
+    <string name="ui_file_password_replace">Parolayı değiştir</string>
+    <string name="ui_copies_next">Sonraki yedek</string>
+    <string name="ui_copies_tip">BombVault bu ayar dosyasının bir kopyasını plana göre kaydeder. Yalnızca bir şey değiştiğinde yeni kopya yapar ve sakladığından fazlası olunca en eskisini siler.</string>
+    <string name="ui_copies_folder_tip">Başka bir klasör seçmezsen kopyalar Download/BombVault klasörüne gider ve uygulamayı kaldırsan da orada kalır. Parola olmadan her kopya sunucularını düz metin olarak içerir, bu yüzden yalnızca senin açabileceğin bir yer seç.</string>
 </resources>

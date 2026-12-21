@@ -119,6 +119,16 @@ class MainActivity : ComponentActivity(), Host {
 
     override val importing by lazy { importModel(this, ::putIn) }
 
+    override val copies by lazy { SettingsCopies.of(this) }
+
+    private val pickCopyFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        handedOff = false
+        if (uri != null) {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            lifecycleScope.launch(Dispatchers.IO) { copies.setFolder(uri.toString(), TreeShelf.label(uri)) }
+        }
+    }
+
     /** Set once Android stops asking for the camera, so the next tap opens its settings page instead. */
     private var cameraBlocked = false
 
@@ -216,6 +226,8 @@ class MainActivity : ComponentActivity(), Host {
         if (needsStart(Engine.wanted(this), Engine.supported(this), Engine.state)) EngineService.start(this)
         pairing.start()
         checkLock()
+        // Without the engine nothing else catches up on a copy missed while the phone was off.
+        lifecycleScope.launch(Dispatchers.IO) { copies.runIfDue() }
     }
 
     override fun onStop() {
@@ -443,12 +455,11 @@ class MainActivity : ComponentActivity(), Host {
 
     override val state: StateFlow<HostState> get() = hostState
 
-    override fun exportSettings(password: String?, withCredentials: Boolean) {
-        val chars = password?.toCharArray()?.takeIf { it.isNotEmpty() }
+    override fun exportSettings(password: String) {
         lifecycleScope.launch {
             try {
                 withContext(Dispatchers.Default) {
-                    val text = backup.export(phoneStore.snapshot(), chars, withCredentials, version())
+                    val text = copies.export(password)
                     Downloads.fromPage(this@MainActivity, SETTINGS_FILE, "application/json", Base64.encodeToString(text.toByteArray(), Base64.NO_WRAP))
                 }
                 toast(getString(R.string.saved, SETTINGS_FILE))
@@ -458,6 +469,11 @@ class MainActivity : ComponentActivity(), Host {
                 toast(getString(R.string.save_failed, "out of memory"))
             }
         }
+    }
+
+    override fun pickCopyFolder() {
+        handedOff = true
+        pickCopyFolder.launch(null)
     }
 
     override fun pickSettings() {

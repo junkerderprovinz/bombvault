@@ -30,11 +30,13 @@ object Downloads {
     fun fromPage(context: Context, name: String, mime: String?, base64: String) =
         save(context, name, mime) { it.write(Base64.decode(base64, Base64.DEFAULT)) }
 
-    private fun save(context: Context, name: String, mime: String?, write: (OutputStream) -> Unit) {
+    /** Saves into the Downloads folder [folder] below it, such as "Download/BombVault/". */
+    fun save(context: Context, name: String, mime: String?, folder: String? = null, write: (OutputStream) -> Unit) {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
             put(MediaStore.Downloads.MIME_TYPE, mime ?: "application/octet-stream")
+            folder?.let { put(MediaStore.Downloads.RELATIVE_PATH, it) }
             // Hidden from other apps until the last byte is in.
             put(MediaStore.Downloads.IS_PENDING, 1)
         }

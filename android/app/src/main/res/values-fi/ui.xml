@@ -666,4 +666,22 @@
         <item quantity="one">%d tiedosto</item>
         <item quantity="other">%d tiedostoa</item>
     </plurals>
+    <string name="ui_copies">Automaattiset varmuuskopiot</string>
+    <string name="ui_copies_on">Varmuuskopioi automaattisesti</string>
+    <string name="ui_copies_latest">Uusin varmuuskopio</string>
+    <string name="ui_copies_none">Ei vielä yhtään</string>
+    <string name="ui_copies_kept">%1$d/%2$d tallessa</string>
+    <string name="ui_copies_failed">Viimeisintä varmuuskopiota ei voitu kirjoittaa: %1$s. BombVault yrittää uudelleen tunnin kuluttua.</string>
+    <string name="ui_copies_every">Päiviä varmuuskopioiden välillä</string>
+    <string name="ui_copies_every_tip">BombVault tarkistaa näin monen päivän välein ja tekee kopion, jos jokin on muuttunut edellisen jälkeen.</string>
+    <string name="ui_copies_at">Kellonaika</string>
+    <string name="ui_copies_at_tip">Kopio tehdään tähän aikaan sen tietokoneen tai puhelimen kellon mukaan, jolla BombVault toimii. Jos laite on silloin pois päältä tai lepotilassa, kopio tehdään heti, kun se on taas käytössä.</string>
+    <string name="ui_copies_keep">Säilytettävät varmuuskopiot</string>
+    <string name="ui_copies_keep_tip">Kun niitä on enemmän, vanhin poistetaan. Tiedostoihin, jotka laitat kansioon itse, ei kosketa.</string>
+    <string name="ui_copies_folder">Varmuuskopiokansio</string>
+    <string name="ui_copies_folder_pick">Valitse kansio</string>
+    <string name="ui_file_password_replace">Korvaa salasana</string>
+    <string name="ui_copies_next">Seuraava varmuuskopio</string>
+    <string name="ui_copies_tip">BombVault tallentaa tästä asetustiedostosta kopion aikataulun mukaan. Uusi tehdään vain, kun jokin on muuttunut, ja vanhin poistetaan, kun niitä on enemmän kuin säilytät.</string>
+    <string name="ui_copies_folder_tip">Kopiot menevät kansioon Download/BombVault, ellet valitse toista kansiota, ja ne jäävät sinne, vaikka poistaisit sovelluksen. Ilman salasanaa jokainen kopio sisältää palvelimesi selkotekstinä, joten valitse paikka, jonka vain sinä voit avata.</string>
 </resources>

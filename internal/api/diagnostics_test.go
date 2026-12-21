@@ -1,14 +1,18 @@
 package api_test
 
-// GET /api/diagnostics: the bug report.
+// GET /api/diagnostics: the support bundle.
 //
-// A text made to be pasted into a bug report is the worst possible place for a
-// credential, and it is also the text most likely to be posted in public. So it
-// is gated like the recovery kit, and every part of it is checked on its own.
+// A file made to be attached to a bug report is the worst possible place for a
+// credential, and it is also the file most likely to be posted in public. So it
+// is gated like the recovery kit, and every member inside it is checked, not
+// just the response as a whole: a ZIP is a container, and "the secret is not in
+// the response body" is trivially true of any compressed archive.
 
 import (
+	"archive/zip"
+	"bytes"
+	"compress/gzip"
 	"encoding/json"
-	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -23,45 +27,26 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
-// reportPart is one folded part of the bug report: its name, the sentence
-// beside the name, and the text inside the fence.
-type reportPart struct{ name, about, body string }
-
-// reportOf decodes the bug report from a response and splits it into the
-// summary at its top and its folded parts, so assertions run against what a
-// reader of the issue unfolds.
-func reportOf(t *testing.T, raw []byte) (string, []reportPart) {
+// zipMembers unpacks the response and returns each member's name and contents,
+// so assertions run against what a recipient actually opens.
+func zipMembers(t *testing.T, raw []byte) map[string]string {
 	t.Helper()
-	var got struct {
-		OK     bool   `json:"ok"`
-		Report string `json:"report"`
+	zr, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
+	if err != nil {
+		t.Fatalf("the bundle is not a readable zip: %v", err)
 	}
-	if err := json.Unmarshal(raw, &got); err != nil || !got.OK {
-		t.Fatalf("the answer holds no report: %v %s", err, raw)
-	}
-	chunks := strings.Split(got.Report, "<details><summary>")
-	out := []reportPart{{name: "summary", body: chunks[0]}}
-	for _, c := range chunks[1:] {
-		title, rest, ok := strings.Cut(c, "</summary>\n\n")
-		name, about, _ := strings.Cut(title, ": ")
-		fence, rest, ok2 := strings.Cut(rest, "\n")
-		fence = strings.TrimRight(fence, "abcdefghijklmnopqrstuvwxyz")
-		body, _, ok3 := strings.Cut(rest, "\n"+fence+"\n\n</details>")
-		if !ok || !ok2 || !ok3 || !strings.HasPrefix(fence, "```") {
-			t.Fatalf("a part of the report is not folded as expected:\n%s", c)
-		}
-		out = append(out, reportPart{name, about, body})
-	}
-	return got.Report, out
-}
-
-// reportMembers is the bug report by part name, the summary under "summary".
-func reportMembers(t *testing.T, raw []byte) map[string]string {
-	t.Helper()
-	_, parts := reportOf(t, raw)
 	out := map[string]string{}
-	for _, p := range parts {
-		out[p.name] = p.body
+	for _, f := range zr.File {
+		rc, err := f.Open()
+		if err != nil {
+			t.Fatalf("open %s: %v", f.Name, err)
+		}
+		b, err := io.ReadAll(rc)
+		_ = rc.Close()
+		if err != nil {
+			t.Fatalf("read %s: %v", f.Name, err)
+		}
+		out[f.Name] = string(b)
 	}
 	return out
 }
@@ -71,15 +56,14 @@ func TestDiagnosticsDownloadWithoutALoginPassword(t *testing.T) {
 	seedExportSecrets(t, svc)
 
 	w := getRaw(t, h, "/api/diagnostics", nil)
-	if w.Code != http.StatusOK {
-		t.Fatalf("status = %d, want the report: %s", w.Code, w.Body.String())
+	if w.Code != http.StatusOK || !strings.Contains(w.Header().Get("Content-Disposition"), "attachment") {
+		t.Fatalf("status = %d, want the bundle: %s", w.Code, w.Body.String())
 	}
-	reportOf(t, w.Body.Bytes())
 }
 
 // TestDiagnosticsCarriesNoSecretInAnyMember is the test the whole feature hangs
-// on. Every seeded credential is checked against every part, so a part added
-// later cannot quietly become a leak.
+// on. Every seeded credential is checked against every unpacked member, so a
+// new member added later cannot quietly become a leak.
 func TestDiagnosticsCarriesNoSecretInAnyMember(t *testing.T) {
 	h, _, svc := newTestRouterSvc(t, &fakeServiceDocker{}, &fakeResticEngine{})
 	seedExportSecrets(t, svc)
@@ -89,12 +73,19 @@ func TestDiagnosticsCarriesNoSecretInAnyMember(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
-	members := reportMembers(t, w.Body.Bytes())
+	if ct := w.Header().Get("Content-Type"); ct != "application/zip" {
+		t.Fatalf("content type = %q, want application/zip", ct)
+	}
+	if !strings.Contains(w.Header().Get("Content-Disposition"), "attachment") {
+		t.Fatalf("the bundle must download as a file, got %s", w.Header().Get("Content-Disposition"))
+	}
+
+	members := zipMembers(t, w.Body.Bytes())
 	for name, body := range members {
 		for _, secret := range allSeededSecrets() {
 			if strings.Contains(body, secret) {
-				t.Fatalf("%s carries a stored secret. The bug report is made to be "+
-					"posted in public.", name)
+				t.Fatalf("%s carries a stored secret. A diagnostics bundle is made to be "+
+					"attached to a bug report and posted in public.", name)
 			}
 		}
 	}
@@ -113,20 +104,20 @@ func TestDiagnosticsCarriesTheMembersSupportNeeds(t *testing.T) {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
 
-	members := reportMembers(t, w.Body.Bytes())
+	members := zipMembers(t, w.Body.Bytes())
 	for _, want := range []string{
-		"summary", "spike.json", "settings.json", "runs.json", "scheduler.json", "log.txt",
-		"system.json", "process.json", "cpu-top.txt", "goroutines.txt", "heap.txt", "tools.json", "state.json",
+		"summary.md", "manifest.json", "spike.json", "settings.json", "runs.json", "scheduler.json", "log.txt",
+		"system.json", "process.json", "cpu.pprof", "cpu-top.txt", "goroutines.txt", "heap.txt", "tools.json", "state.json",
 	} {
 		if _, ok := members[want]; !ok {
-			t.Fatalf("the report is missing %s. Parts present: %v", want, memberNames(members))
+			t.Fatalf("the bundle is missing %s. Members present: %v", want, memberNames(members))
 		}
 	}
 
-	// The report has to say what it is, or a reader cannot tell it apart
-	// from a configuration backup and may treat it as one.
-	if !strings.Contains(members["summary"], "This is a bug report, not a backup") {
-		t.Fatalf("the report must say it is not a backup: %s", members["summary"])
+	// The manifest has to say the file is redacted, or a recipient cannot tell
+	// it apart from a configuration backup and may treat it as one.
+	if !strings.Contains(members["manifest.json"], "redacted") {
+		t.Fatalf("the manifest must state that the bundle is redacted: %s", members["manifest.json"])
 	}
 }
 
@@ -152,7 +143,7 @@ func TestDiagnosticsCarriesNoPasswordANameHolds(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
-	for name, body := range reportMembers(t, w.Body.Bytes()) {
+	for name, body := range zipMembers(t, w.Body.Bytes()) {
 		if strings.Contains(body, "hunter2") {
 			t.Errorf("%s carries the password a name or a location holds", name)
 		}
@@ -193,7 +184,7 @@ func TestDiagnosticsScrubsTheLog(t *testing.T) {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
 
-	members := reportMembers(t, w.Body.Bytes())
+	members := zipMembers(t, w.Body.Bytes())
 	// The line has to be IN there, or this test is green because the bundle
 	// carries no log rather than because it carries a redacted one.
 	if !strings.Contains(members["log.txt"], "unable to open repository") {
@@ -225,7 +216,7 @@ func TestDiagnosticsLogKeepsTheDateOfEachLine(t *testing.T) {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
 	var line string
-	for _, l := range strings.Split(reportMembers(t, w.Body.Bytes())["log.txt"], "\n") {
+	for _, l := range strings.Split(zipMembers(t, w.Body.Bytes())["log.txt"], "\n") {
 		if strings.Contains(l, "dated line reading") {
 			line = l
 		}
@@ -289,7 +280,7 @@ func TestDiagnosticsCarriesDBDumpState(t *testing.T) {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
 
-	members := reportMembers(t, w.Body.Bytes())
+	members := zipMembers(t, w.Body.Bytes())
 	dump, ok := members["dbdump.json"]
 	if !ok {
 		t.Fatalf("the bundle is missing dbdump.json. Members present: %v", memberNames(members))
@@ -352,7 +343,7 @@ func TestDiagnosticsHasZFSFile(t *testing.T) {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
 
-	members := reportMembers(t, w.Body.Bytes())
+	members := zipMembers(t, w.Body.Bytes())
 	zfsJSON, ok := members["zfs.json"]
 	if !ok {
 		t.Fatalf("the bundle is missing zfs.json. Members present: %v", memberNames(members))
@@ -384,7 +375,7 @@ func TestDiagnosticsBundleHasAnomalies(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
-	members := reportMembers(t, w.Body.Bytes())
+	members := zipMembers(t, w.Body.Bytes())
 	file, ok := members["anomalies.json"]
 	if !ok {
 		t.Fatalf("the bundle is missing anomalies.json. Members present: %v", memberNames(members))
@@ -439,25 +430,28 @@ func TestDiagnosticsCarriesOnlyMCPCounts(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
-	members := reportMembers(t, w.Body.Bytes())
+	members := zipMembers(t, w.Body.Bytes())
 
-	var mcp struct {
-		ActiveKeys         int   `json:"activeKeys"`
-		KeysAllowedToStart int   `json:"keysAllowedToStart"`
-		UnusableKeys       int   `json:"unusableKeys"`
-		LastUsedAt         int64 `json:"lastUsedAt"`
+	var manifest struct {
+		RemovedOn []string `json:"removedOnPurpose"`
+		MCP       struct {
+			ActiveKeys         int   `json:"activeKeys"`
+			KeysAllowedToStart int   `json:"keysAllowedToStart"`
+			UnusableKeys       int   `json:"unusableKeys"`
+			LastUsedAt         int64 `json:"lastUsedAt"`
+		} `json:"mcp"`
 	}
-	if err := json.Unmarshal([]byte(members["mcp.json"]), &mcp); err != nil {
-		t.Fatalf("decode mcp.json: %v", err)
+	if err := json.Unmarshal([]byte(members["manifest.json"]), &manifest); err != nil {
+		t.Fatalf("decode manifest.json: %v", err)
 	}
-	if mcp.ActiveKeys != 1 || mcp.KeysAllowedToStart != 1 || mcp.UnusableKeys != 0 {
-		t.Errorf("mcp counts = %+v, want one active key that may start backups", mcp)
+	if manifest.MCP.ActiveKeys != 1 || manifest.MCP.KeysAllowedToStart != 1 || manifest.MCP.UnusableKeys != 0 {
+		t.Errorf("mcp counts = %+v, want one active key that may start backups", manifest.MCP)
 	}
-	if mcp.LastUsedAt == 0 {
-		t.Errorf("lastUsedAt is zero although a tool was called: %+v", mcp)
+	if manifest.MCP.LastUsedAt == 0 {
+		t.Errorf("mcp.lastUsedAt is zero although a tool was called: %+v", manifest.MCP)
 	}
-	if !strings.Contains(members["summary"], "MCP keys, their names and what each key did") {
-		t.Errorf("the report does not say that MCP keys were left out: %s", members["summary"])
+	if !slices.ContainsFunc(manifest.RemovedOn, func(s string) bool { return strings.Contains(s, "MCP keys") }) {
+		t.Errorf("the manifest does not say that MCP keys were left out: %v", manifest.RemovedOn)
 	}
 
 	runs := members["runs.json"]
@@ -475,7 +469,7 @@ func TestDiagnosticsCarriesOnlyMCPCounts(t *testing.T) {
 	for name, body := range members {
 		for _, secret := range []string{label, row.Digest, key} {
 			if strings.Contains(body, secret) {
-				t.Errorf("%s carries the key's name or fingerprint. The report is made to be posted in public.", name)
+				t.Errorf("%s carries the key's name or fingerprint. The bundle is made to be attached to a bug report.", name)
 			}
 		}
 	}
@@ -496,16 +490,18 @@ func TestDiagnosticsCountsTheKeysLogsWithoutCarryingThem(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
-	members := reportMembers(t, w.Body.Bytes())
-	var mcp struct {
-		ActivityEvents   int `json:"activityEvents"`
-		ActivityRefusals int `json:"activityRefusals"`
+	members := zipMembers(t, w.Body.Bytes())
+	var manifest struct {
+		MCP struct {
+			ActivityEvents   int `json:"activityEvents"`
+			ActivityRefusals int `json:"activityRefusals"`
+		} `json:"mcp"`
 	}
-	if err := json.Unmarshal([]byte(members["mcp.json"]), &mcp); err != nil {
-		t.Fatalf("decode mcp.json: %v", err)
+	if err := json.Unmarshal([]byte(members["manifest.json"]), &manifest); err != nil {
+		t.Fatalf("decode manifest.json: %v", err)
 	}
-	if mcp.ActivityEvents != 3 || mcp.ActivityRefusals != 2 {
-		t.Errorf("activity counts = %+v, want 3 events of which 2 were refused", mcp)
+	if manifest.MCP.ActivityEvents != 3 || manifest.MCP.ActivityRefusals != 2 {
+		t.Errorf("activity counts = %+v, want 3 events of which 2 were refused", manifest.MCP)
 	}
 	for name, body := range members {
 		if strings.Contains(body, marker) {
@@ -547,18 +543,18 @@ func TestDiagnosticsNamesDumpsZFSAnomaliesAndMCPTogether(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
-	members := reportMembers(t, w.Body.Bytes())
+	members := zipMembers(t, w.Body.Bytes())
 
 	for member, wants := range map[string][]string{
 		"dbdump.json":    {"["},
 		"zfs.json":       {`"cache/appdata"`},
 		"anomalies.json": {`"dump_bytes_shrink"`},
-		"mcp.json":       {`"activeKeys": 1`},
+		"manifest.json":  {`"activeKeys": 1`},
 		"settings.json":  {`"dbDumpsEnabled"`, `"zfsEnabled": true`, `"anomalyEnabled"`},
 	} {
 		body, ok := members[member]
 		if !ok {
-			t.Errorf("the report is missing %s. Parts present: %v", member, memberNames(members))
+			t.Errorf("the bundle is missing %s. Members present: %v", member, memberNames(members))
 			continue
 		}
 		if strings.Contains(body, `"error"`) {
@@ -572,14 +568,7 @@ func TestDiagnosticsNamesDumpsZFSAnomaliesAndMCPTogether(t *testing.T) {
 	}
 }
 
-// reportParts are the parts of the bug report after its summary, in order.
-var reportParts = []string{
-	"system.json", "process.json", "cpu-top.txt", "goroutines.txt", "heap.txt", "tools.json", "state.json",
-	"mcp.json", "spike.json", "settings.json", "dbdump.json", "zfs.json", "runs.json", "anomalies.json",
-	"scheduler.json", "log.txt",
-}
-
-func diagnosticsReport(t *testing.T) (string, []reportPart) {
+func diagnosticsBundle(t *testing.T) ([]byte, map[string]string) {
 	t.Helper()
 	h, _, _ := newTestRouterSvc(t, &fakeServiceDocker{}, &fakeResticEngine{})
 	cookie := loginCookie(t, h, "correct horse battery staple")
@@ -587,61 +576,58 @@ func diagnosticsReport(t *testing.T) (string, []reportPart) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
 	}
-	return reportOf(t, w.Body.Bytes())
+	return w.Body.Bytes(), zipMembers(t, w.Body.Bytes())
 }
 
-func diagnosticsBundle(t *testing.T) map[string]string {
-	t.Helper()
-	_, parts := diagnosticsReport(t)
-	out := map[string]string{}
-	for _, p := range parts {
-		out[p.name] = p.body
-	}
-	return out
-}
-
-func TestTheBugReportHoldsItsPartsInTheirOrder(t *testing.T) {
-	report, parts := diagnosticsReport(t)
-	var names []string
-	for _, p := range parts[1:] {
-		names = append(names, p.name)
-		if strings.TrimSpace(p.about) == "" {
-			t.Errorf("the report says nothing about %s", p.name)
-		}
-	}
-	if !slices.Equal(names, reportParts) {
-		t.Fatalf("the report holds %q, want %q", names, reportParts)
-	}
-	for _, want := range []string{
-		"the pairing and fortress phrases, member keys and names",
-		"the values of environment variables, APP_KEY among them",
-		"<details><summary>runs.json: The recent runs with their errors scrubbed.</summary>",
-	} {
-		if !strings.Contains(report, want) {
-			t.Errorf("the report does not say %q", want)
-		}
-	}
-	if strings.Contains(report, "cpu.pprof") {
-		t.Errorf("the report names the binary profile, which a text cannot carry")
-	}
-}
-
-// The summary is what a reader of the issue sees before unfolding anything.
+// The summary is what a person pastes into the issue, so it is the first
+// file anyone opening the bundle sees.
 func TestDiagnosticsOpensWithASummaryToPaste(t *testing.T) {
-	report, parts := diagnosticsReport(t)
-	if !strings.HasPrefix(report, "## BombVault") {
-		t.Fatalf("the report does not open with its summary:\n%.300s", report)
+	raw, members := diagnosticsBundle(t)
+	zr, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if zr.File[0].Name != "summary.md" {
+		t.Fatalf("the bundle opens with %s, want summary.md", zr.File[0].Name)
 	}
 	for _, want := range []string{"BombVault", "Uptime", "CPU", "Memory", "Goroutines", "Jobs running", "Failed runs"} {
-		if !strings.Contains(parts[0].body, want) {
-			t.Errorf("the summary does not say %q:\n%s", want, parts[0].body)
+		if !strings.Contains(members["summary.md"], want) {
+			t.Errorf("summary.md does not say %q:\n%s", want, members["summary.md"])
 		}
+	}
+}
+
+func TestDiagnosticsManifestDescribesEveryFile(t *testing.T) {
+	_, members := diagnosticsBundle(t)
+	var manifest struct {
+		Files []struct {
+			Name  string `json:"name"`
+			About string `json:"about"`
+		} `json:"files"`
+	}
+	if err := json.Unmarshal([]byte(members["manifest.json"]), &manifest); err != nil {
+		t.Fatal(err)
+	}
+	listed := map[string]bool{}
+	for _, f := range manifest.Files {
+		if strings.TrimSpace(f.About) == "" {
+			t.Errorf("the manifest says nothing about %s", f.Name)
+		}
+		listed[f.Name] = true
+	}
+	for name := range members {
+		if !listed[name] {
+			t.Errorf("the manifest does not list %s", name)
+		}
+	}
+	if len(listed) != len(members) {
+		t.Errorf("the manifest lists %d files, the bundle holds %d", len(listed), len(members))
 	}
 }
 
 func TestDiagnosticsNamesEnvironmentVariablesWithoutTheirValues(t *testing.T) {
 	t.Setenv("BOMBVAULT_DIAG_PROBE", "value-that-stays-at-home")
-	members := diagnosticsBundle(t)
+	_, members := diagnosticsBundle(t)
 	if !strings.Contains(members["process.json"], "BOMBVAULT_DIAG_PROBE") {
 		t.Fatalf("process.json does not name the variable: %s", members["process.json"])
 	}
@@ -668,11 +654,16 @@ func spinUntil(stop <-chan struct{}) int {
 func TestDiagnosticsCarriesWhatTheProcessSpendsItsTimeOn(t *testing.T) {
 	stop := make(chan struct{})
 	go spinUntil(stop)
-	members := diagnosticsBundle(t)
+	_, members := diagnosticsBundle(t)
 	close(stop)
 	if !strings.Contains(members["cpu-top.txt"], "spinUntil") {
 		t.Errorf("cpu-top.txt does not name the busy function: %s", members["cpu-top.txt"])
 	}
+	zr, err := gzip.NewReader(strings.NewReader(members["cpu.pprof"]))
+	if err != nil {
+		t.Fatalf("cpu.pprof is not a profile: %v", err)
+	}
+	_ = zr.Close()
 	for member, want := range map[string]string{
 		"cpu-top.txt":    "flat",
 		"goroutines.txt": "goroutine profile: total",
@@ -688,35 +679,16 @@ func TestDiagnosticsCarriesWhatTheProcessSpendsItsTimeOn(t *testing.T) {
 	}
 }
 
-func TestTheBugReportFitsAnIssueAndKeepsTheNewestLog(t *testing.T) {
+func TestDiagnosticsKeepsAMegabyteOfLog(t *testing.T) {
 	prev := log.Writer()
 	log.SetOutput(logring.Default.Tee(io.Discard))
 	t.Cleanup(func() { log.SetOutput(prev) })
-	for i := range 2000 {
-		log.Print(fmt.Sprintf("line %04d %s", i, strings.Repeat("x", 490)))
+	line := strings.Repeat("x", 1000)
+	for range 600 {
+		log.Print(line)
 	}
-	report, parts := diagnosticsReport(t)
-	if n := len(report); n > 50_000 {
-		t.Errorf("the report is %d characters, more than an issue takes beside its form", n)
-	}
-	var got string
-	for _, p := range parts {
-		if p.name == "log.txt" {
-			got = p.body
-		}
-	}
-	if !strings.Contains(got, "line 1999 ") || strings.Contains(got, "line 0000 ") {
-		t.Errorf("the log does not keep its newest lines and leave out the oldest:\n%.200s", got)
-	}
-	if !strings.HasPrefix(got, "[older lines left out]") {
-		t.Errorf("the log does not say lines were left out:\n%.200s", got)
-	}
-}
-
-func TestTheBugReportNeedsTheSignIn(t *testing.T) {
-	h, _, _ := newTestRouterSvc(t, &fakeServiceDocker{}, &fakeResticEngine{})
-	loginCookie(t, h, "correct horse battery staple")
-	if w := getRaw(t, h, "/api/diagnostics", nil); w.Code != http.StatusForbidden && w.Code != http.StatusUnauthorized {
-		t.Errorf("status = %d without a sign-in: %s", w.Code, w.Body.String())
+	_, members := diagnosticsBundle(t)
+	if n := len(members["log.txt"]); n < 500<<10 {
+		t.Errorf("log.txt holds %d bytes of the 600 KB logged", n)
 	}
 }

@@ -8123,11 +8123,64 @@ export function setPublicAddress(address: string): Promise<OkEnvelope & { addres
 }
 
 /**
- * GET /api/diagnostics: the bug report as one text to paste into an issue, a
- * summary first and every part after it folded away.
+ * GET /api/diagnostics: download the redacted support bundle.
+ *
+ * Modelled on downloadRecoveryKit, and for the same reason: every failure path
+ * (the 403 refusal when no login password is set, a 200 fail envelope while
+ * building) answers JSON, while the bundle itself streams as application/zip.
+ * Detecting that difference is what stops an error body being saved to disk as
+ * a .zip the user then tries to open.
+ *
+ * Returns null on success, or the server's own message to show.
  */
-export function getDiagnostics(): Promise<OkEnvelope & { report?: string }> {
-  return fetchJSON("/api/diagnostics");
+export async function downloadDiagnostics(): Promise<string | null> {
+  const g = globalThis as unknown as {
+    fetch(url: string): Promise<{
+      ok: boolean;
+      status: number;
+      headers: { get(name: string): string | null };
+      json(): Promise<unknown>;
+      blob(): Promise<unknown>;
+    }>;
+    document: {
+      createElement(tag: string): {
+        href: string;
+        download: string;
+        click(): void;
+        remove(): void;
+      };
+      body: { appendChild(node: unknown): void };
+    };
+    URL: {
+      createObjectURL(blob: unknown): string;
+      revokeObjectURL(url: string): void;
+    };
+  };
+  try {
+    const res = await g.fetch(withinBase("/api/diagnostics"));
+    const ct = res.headers.get("content-type") ?? "";
+    if (!res.ok || ct.includes("application/json")) {
+      try {
+        const body = (await res.json()) as { code?: string; error?: string };
+        return failureOf(res.status, body.code, body.error).message;
+      } catch {
+        return failureOf(res.status).message;
+      }
+    }
+    const blob = await res.blob();
+    const url = g.URL.createObjectURL(blob);
+    const a = g.document.createElement("a");
+    a.href = url;
+    const stamp = new Date().toISOString().slice(0, 10);
+    a.download = `bombvault-diagnostics-${stamp}.zip`;
+    g.document.body.appendChild(a);
+    a.click();
+    a.remove();
+    g.URL.revokeObjectURL(url);
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
 }
 
 /** One item nothing backs up automatically. */

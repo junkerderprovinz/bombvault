@@ -97,11 +97,8 @@ func TestRestoringWifiPutsTheNewestBackupBack(t *testing.T) {
 	if m := p.call(t, http.MethodPost, "/api/android/wifi/restore", "{}"); m["ok"] != true {
 		t.Fatalf("restore: %v", m)
 	}
-	for i := 0; i < 200; i++ {
-		run := p.call(t, http.MethodGet, "/api/android/status", "")["run"].(map[string]any)
-		if run["running"] == false && run["kind"] == "restore" {
-			break
-		}
+	if run := p.finish(t); run["kind"] != "restore" {
+		t.Fatalf("run %v", run)
 	}
 	found := false
 	for _, l := range p.log.snapshot() {

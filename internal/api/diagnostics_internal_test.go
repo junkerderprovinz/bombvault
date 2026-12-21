@@ -1,6 +1,8 @@
 package api
 
 import (
+	"bytes"
+	"compress/gzip"
 	"context"
 	"io"
 	"log"
@@ -11,7 +13,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-	"unicode/utf8"
 
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/logring"
@@ -21,6 +22,24 @@ import (
 func init() {
 	diagCPUWindow = 100 * time.Millisecond
 	diagReachTimeout = 500 * time.Millisecond
+}
+
+// readable is what a person sees of a member: a profile is gzipped, so it is
+// unpacked before it is searched.
+func readable(t *testing.T, f diagFile) string {
+	t.Helper()
+	if !strings.HasSuffix(f.Name, ".pprof") {
+		return string(f.Data)
+	}
+	zr, err := gzip.NewReader(bytes.NewReader(f.Data))
+	if err != nil {
+		t.Fatalf("%s is not gzipped: %v", f.Name, err)
+	}
+	b, err := io.ReadAll(zr)
+	if err != nil {
+		t.Fatalf("unpack %s: %v", f.Name, err)
+	}
+	return string(b)
 }
 
 func TestTheBundleCarriesNoPlantedSecret(t *testing.T) {
@@ -69,25 +88,27 @@ func TestTheBundleCarriesNoPlantedSecret(t *testing.T) {
 	t.Cleanup(func() { log.SetOutput(prev) })
 	log.Printf("restic: Fatal: unable to open repository at rest:https://admin:%s@backup.example:8000/repo", loggedPass)
 
-	summary, files := a.h.buildDiagnostics(context.Background())
-	files = append(files, diagFile{Name: "summary", Data: []byte(summary)})
+	files, err := a.h.buildDiagnostics(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
 	planted := []string{
 		appKey, testPassword, words, s3Secret, restPass, smtpPass, matrixTok,
 		rcloneKey, repoPass, envValue, loggedPass,
 	}
 	for _, f := range files {
-		body := string(f.Data)
+		body := readable(t, f)
 		for _, s := range planted {
 			if strings.Contains(body, s) {
 				t.Errorf("%s carries the planted %q", f.Name, s)
 			}
 		}
 	}
-	// The report has to see what it hides, or this test is green because the
-	// parts are empty.
+	// The bundle has to see what it hides, or this test is green because the
+	// members are empty.
 	byName := map[string]string{}
 	for _, f := range files {
-		byName[f.Name] = string(f.Data)
+		byName[f.Name] = readable(t, f)
 	}
 	for member, want := range map[string]string{
 		"process.json": "BOMBVAULT_PLANTED_TOKEN",
@@ -191,27 +212,5 @@ func TestTheProcessFileReadsTheKernelsCounters(t *testing.T) {
 	p := readProcSelf()
 	if p.threads == 0 || p.rssBytes == 0 {
 		t.Errorf("readProcSelf = %+v, want threads and resident memory", p)
-	}
-}
-
-func TestEveryPartStaysWhenAllOfThemAreLong(t *testing.T) {
-	var parts []diagFile
-	for _, name := range []string{"system.json", "process.json", "cpu-top.txt", "goroutines.txt", "heap.txt", "tools.json", "state.json", "mcp.json", "spike.json", "settings.json", "dbdump.json", "zfs.json", "runs.json", "anomalies.json", "scheduler.json", "log.txt"} {
-		parts = append(parts, diagFile{Name: name, Data: []byte(strings.Repeat("ünïcödé "+name+" ```\n", 20000))})
-	}
-	text := reportText("## BombVault diagnostics\n", parts)
-	if len(text) > reportBudget {
-		t.Errorf("the report is %d characters, over its budget of %d", len(text), reportBudget)
-	}
-	if !utf8.ValidString(text) {
-		t.Errorf("a cut split a character")
-	}
-	for _, p := range parts {
-		if !strings.Contains(text, "<details><summary>"+p.Name) {
-			t.Errorf("%s was crowded out", p.Name)
-		}
-	}
-	if !strings.Contains(text, "````text\n") {
-		t.Errorf("a part holding a fence is not fenced around it")
 	}
 }

@@ -666,4 +666,22 @@
         <item quantity="one">%d file</item>
         <item quantity="other">%d files</item>
     </plurals>
+    <string name="ui_copies">Automatic backups</string>
+    <string name="ui_copies_on">Back up automatically</string>
+    <string name="ui_copies_latest">Latest backup</string>
+    <string name="ui_copies_none">None yet</string>
+    <string name="ui_copies_kept">%1$d of %2$d kept</string>
+    <string name="ui_copies_failed">The last backup couldn\'t be written: %1$s. BombVault tries again in an hour.</string>
+    <string name="ui_copies_every">Days between backups</string>
+    <string name="ui_copies_every_tip">BombVault looks once in this many days and makes a copy if anything has changed since the last one.</string>
+    <string name="ui_copies_at">Time of day</string>
+    <string name="ui_copies_at_tip">BombVault makes the backup at this time, by the clock of the computer or phone it runs on. If that\'s off or asleep then, the backup follows as soon as it\'s back.</string>
+    <string name="ui_copies_keep">Backups to keep</string>
+    <string name="ui_copies_keep_tip">When there are more, the oldest one is removed. Files you put in the folder yourself are never touched.</string>
+    <string name="ui_copies_folder">Backup folder</string>
+    <string name="ui_copies_folder_pick">Choose a folder</string>
+    <string name="ui_file_password_replace">Replace password</string>
+    <string name="ui_copies_next">Next backup</string>
+    <string name="ui_copies_tip">BombVault saves a copy of this settings file on a schedule. It only makes a new one when something has changed, and removes the oldest once there are more than you keep.</string>
+    <string name="ui_copies_folder_tip">Copies go to Download/BombVault unless you pick another folder, and they stay there if you remove the app. Without a password each copy holds your servers in plain text, so pick a place only you can open.</string>
 </resources>

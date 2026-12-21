@@ -653,4 +653,22 @@
     <plurals name="ui_files">
         <item quantity="other">%d fail</item>
     </plurals>
+    <string name="ui_copies">Sandaran automatik</string>
+    <string name="ui_copies_on">Sandarkan secara automatik</string>
+    <string name="ui_copies_latest">Sandaran terkini</string>
+    <string name="ui_copies_none">Belum ada</string>
+    <string name="ui_copies_kept">%1$d daripada %2$d disimpan</string>
+    <string name="ui_copies_failed">Sandaran terakhir tidak dapat ditulis: %1$s. BombVault akan cuba lagi dalam masa sejam.</string>
+    <string name="ui_copies_every">Hari antara sandaran</string>
+    <string name="ui_copies_every_tip">BombVault menyemak sekali setiap sekian hari dan membuat salinan jika ada yang berubah sejak salinan terakhir.</string>
+    <string name="ui_copies_at">Masa</string>
+    <string name="ui_copies_at_tip">Salinan dibuat pada masa ini, mengikut jam komputer atau telefon tempat BombVault berjalan. Jika ia dimatikan atau tidur pada masa itu, salinan dibuat sebaik sahaja ia kembali.</string>
+    <string name="ui_copies_keep">Bilangan sandaran disimpan</string>
+    <string name="ui_copies_keep_tip">Apabila ada lebih, yang paling lama dibuang. Fail yang anda letakkan sendiri dalam folder itu tidak akan diusik.</string>
+    <string name="ui_copies_folder">Folder sandaran</string>
+    <string name="ui_copies_folder_pick">Pilih folder</string>
+    <string name="ui_file_password_replace">Ganti kata laluan</string>
+    <string name="ui_copies_next">Sandaran seterusnya</string>
+    <string name="ui_copies_tip">BombVault menyimpan salinan fail tetapan ini mengikut jadual. Salinan baharu hanya dibuat apabila ada yang berubah, dan yang tertua dibuang apabila jumlahnya melebihi yang anda simpan.</string>
+    <string name="ui_copies_folder_tip">Salinan disimpan dalam Download/BombVault melainkan anda memilih folder lain, dan kekal di situ walaupun apl dibuang. Tanpa kata laluan setiap salinan memuatkan pelayan anda dalam teks biasa, jadi pilih tempat yang hanya anda boleh buka.</string>
 </resources>

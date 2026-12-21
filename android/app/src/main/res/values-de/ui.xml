@@ -666,4 +666,22 @@
         <item quantity="one">%d Datei</item>
         <item quantity="other">%d Dateien</item>
     </plurals>
+    <string name="ui_copies">Automatische Sicherungen</string>
+    <string name="ui_copies_on">Automatisch sichern</string>
+    <string name="ui_copies_latest">Letzte Sicherung</string>
+    <string name="ui_copies_none">Noch keine</string>
+    <string name="ui_copies_kept">%1$d von %2$d aufbewahrt</string>
+    <string name="ui_copies_failed">Die letzte Sicherung ließ sich nicht schreiben: %1$s. BombVault versucht es in einer Stunde wieder.</string>
+    <string name="ui_copies_every">Tage zwischen Sicherungen</string>
+    <string name="ui_copies_every_tip">BombVault schaut alle so viele Tage nach und legt eine Kopie an, wenn sich seit der letzten etwas geändert hat.</string>
+    <string name="ui_copies_at">Uhrzeit</string>
+    <string name="ui_copies_at_tip">Die Sicherung entsteht zu dieser Uhrzeit, nach der Uhr des Geräts, auf dem BombVault läuft. Ist das Gerät da gerade aus oder im Ruhezustand, holt BombVault die Sicherung nach, sobald es wieder läuft.</string>
+    <string name="ui_copies_keep">Sicherungen behalten</string>
+    <string name="ui_copies_keep_tip">Sind es mehr, wird die älteste entfernt. Dateien, die du selbst in den Ordner legst, bleiben unangetastet.</string>
+    <string name="ui_copies_folder">Sicherungsordner</string>
+    <string name="ui_copies_folder_pick">Ordner wählen</string>
+    <string name="ui_file_password_replace">Passwort ersetzen</string>
+    <string name="ui_copies_next">Nächste Sicherung</string>
+    <string name="ui_copies_tip">BombVault legt nach Plan selbst eine Kopie dieser Einstellungsdatei an. Eine neue entsteht nur, wenn sich etwas geändert hat, und die älteste fällt weg, sobald es mehr sind, als du behältst.</string>
+    <string name="ui_copies_folder_tip">Wählst du keinen Ordner, landen die Kopien in Download/BombVault und bleiben dort auch, wenn du die App entfernst. Ohne Passwort stehen deine Server im Klartext darin, also nimm einen Ort, den nur du öffnen kannst.</string>
 </resources>

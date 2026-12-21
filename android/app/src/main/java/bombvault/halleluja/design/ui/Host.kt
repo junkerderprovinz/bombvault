@@ -4,6 +4,7 @@ import bombvault.halleluja.design.Answer
 import bombvault.halleluja.design.EngineState
 import bombvault.halleluja.design.PhraseError
 import bombvault.halleluja.design.Server
+import bombvault.halleluja.design.model.CopiesModel
 import bombvault.halleluja.design.model.ImportModel
 import bombvault.halleluja.design.model.Volume
 import kotlinx.coroutines.flow.StateFlow
@@ -70,8 +71,14 @@ interface Host {
     fun paste(): String
     fun copy(text: String)
 
-    /** Writes the settings file to Downloads. Only a file with a [password] can carry the pairing secrets, and does so [withCredentials]. */
-    fun exportSettings(password: String?, withCredentials: Boolean)
+    /** Writes the settings file to Downloads, locked as [copies] locks its copies or else with [password], open when that is empty. */
+    fun exportSettings(password: String)
+
+    /** The automatic copies of the settings file and the password that locks them. */
+    val copies: CopiesModel
+
+    /** Lets the person pick the folder the copies go to. */
+    fun pickCopyFolder()
 
     /** Lets the person pick a settings file, which then goes through [importing]. */
     fun pickSettings()

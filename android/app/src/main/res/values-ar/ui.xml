@@ -718,4 +718,22 @@
         <item quantity="many">%d ملفًا</item>
         <item quantity="other">%d ملف</item>
     </plurals>
+    <string name="ui_copies">النسخ الاحتياطية التلقائية</string>
+    <string name="ui_copies_on">نسخ احتياطي تلقائي</string>
+    <string name="ui_copies_latest">آخر نسخة</string>
+    <string name="ui_copies_none">لا شيء بعد</string>
+    <string name="ui_copies_kept">%1$d من %2$d محفوظة</string>
+    <string name="ui_copies_failed">تعذّرت كتابة آخر نسخة احتياطية: %1$s. سيحاول BombVault مجددًا بعد ساعة.</string>
+    <string name="ui_copies_every">الأيام بين النسخ</string>
+    <string name="ui_copies_every_tip">يتفقد BombVault الأمر مرة كل هذا العدد من الأيام، وينشئ نسخة إن تغيّر شيء منذ النسخة الأخيرة.</string>
+    <string name="ui_copies_at">وقت النسخ</string>
+    <string name="ui_copies_at_tip">تُنشأ النسخة في هذا الوقت حسب ساعة الحاسوب أو الهاتف الذي يعمل عليه BombVault. وإن كان مطفأً أو نائمًا حينها، تُنشأ النسخة فور عودته.</string>
+    <string name="ui_copies_keep">عدد النسخ المحفوظة</string>
+    <string name="ui_copies_keep_tip">إذا زاد العدد، تُحذف أقدم نسخة. أما الملفات التي تضعها أنت في المجلد فلا تُمس أبدًا.</string>
+    <string name="ui_copies_folder">مجلد النسخ الاحتياطية</string>
+    <string name="ui_copies_folder_pick">اختر مجلداً</string>
+    <string name="ui_file_password_replace">استبدل كلمة المرور</string>
+    <string name="ui_copies_next">النسخة التالية</string>
+    <string name="ui_copies_tip">يحفظ BombVault نسخة من ملف الإعدادات هذا وفق جدول. لا ينشئ نسخة جديدة إلا إذا تغيّر شيء، ويحذف الأقدم عندما يزيد العدد عمّا تحتفظ به.</string>
+    <string name="ui_copies_folder_tip">تُحفظ النسخ في Download/BombVault ما لم تختر مجلدًا آخر، وتبقى هناك حتى لو أزلت التطبيق. بدون كلمة مرور تحتوي كل نسخة على خوادمك كنص واضح، فاختر مكانًا لا يفتحه غيرك.</string>
 </resources>
