@@ -1,8 +1,8 @@
 # Android-app
 
-Android-appen gör två saker, och du kan använda den ena eller båda. Den säkerhetskopierar själva telefonen med dess appar och mappar, och den styr BombVault-servrarna i din grupp. Första gången du öppnar den frågar den om du vill **Säkerhetskopiera den här telefonen**, **Styr en server** eller båda delarna. Det andra kan du lägga till senare i inställningarna.
+Android-appen gör två saker, och du kan använda den ena eller båda. Den säkerhetskopierar själva telefonen med dess appar och mappar, och den styr BombVault-instanserna i din grupp. Första gången du öppnar den frågar den om du vill **Säkerhetskopiera den här telefonen**, **Styr en instans** eller båda delarna. Det andra kan du lägga till senare i inställningarna.
 
-Längst ner finns flikarna **Översikt**, **Backup**, **Återställ**, **Historik** och **Server**. Översikten visar den senaste och nästa säkerhetskopia, hur dina servrar mår och under **Här behövs du** vad som återstår, till exempel en återställningsnyckel som du inte har skrivit ner än.
+Längst ner finns flikarna **Översikt**, **Backup**, **Återställ**, **Historik** och **Instanser**. Översikten visar den senaste och nästa säkerhetskopia, hur dina instanser mår och under **Här behövs du** vad som återstår, till exempel en återställningsnyckel som du inte har skrivit ner än.
 
 ## Skaffa appen {#install}
 
@@ -24,9 +24,9 @@ Så länge BombVault körs ser du en avisering som ser till att Android inte st�
 Du väljer den under **Inställningar, Lagringsplats**:
 
 - **På den här telefonen:** en mapp i telefonens lagring, på ett SD-kort eller på ett USB-minne.
-- **På nätverket:** SMB, SFTP, WebDAV eller en parkopplad BombVault-server.
+- **På nätverket:** SMB, SFTP eller WebDAV.
 - **I molnet:** Google Drive, OneDrive, Dropbox och andra med inloggning i webbläsaren, tjänster som MEGA och Proton Drive med dina inloggningsuppgifter, andra med en API-nyckel eller token från ditt konto, och Nextcloud, ownCloud, OpenCloud, OxiCloud eller Seafile på din egen server. Har ditt konto tvåstegsverifiering kan du också ange koden för MEGA, Proton Drive, iCloud Drive och Internxt.
-- **Objektlagring:** Amazon S3 och tjänster som fungerar på samma sätt.
+- **Objektlagring:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift och många fler, och **Egen S3** för alla andra tjänster som fungerar som S3.
 
 BombVault provar anslutningen innan något sparas, så en felaktig adress eller ett felaktigt lösenord märks direkt. När utrymmet börjar ta slut säger översikten till, och **Gör plats** visar vilka säkerhetskopior du kan ta bort. Skyddade säkerhetskopior och den nyaste ligger alltid kvar.
 
@@ -62,28 +62,28 @@ Installera appen på den nya telefonen och tryck på **Flytta från en gammal te
 ## Parkoppling med QR-kod {#pairing}
 
 1. Öppna **Inställningar, Parkoppling** på valfri server i din grupp och välj **Visa fras**. De tolv orden visas med en QR-kod bredvid.
-2. Öppna **Inställningar, Server** i appen och tryck på **Parkoppla server**. Tryck på **Skanna QR-kod** och rikta telefonen mot koden, eller klistra in eller skriv orden. Första gången du öppnar skannern frågar Android om kameran.
+2. Öppna **Inställningar, Instanser** i appen och tryck på **Parkoppla instans**. Tryck på **Skanna QR-kod** och rikta telefonen mot koden, eller klistra in eller skriv orden. Första gången du öppnar skannern frågar Android om kameran.
 3. Telefonen väntar sedan i kortet **Väntar på godkännande** under **Inställningar, Parkoppling** på gruppens servrar. Tryck på **Godkänn** på en av dem. Orden ensamma släpper inte in någon ny enhet, se [Parkoppling av instanser](offsite-recovery.md#pairing).
 
 Telefonen går med i gruppen som ännu en instans och får alla servrar i den. Den läser via gruppen vad som körs på varje server utan inloggning, direkt hemma och via reläet borta. Hur själva gruppen fungerar beskrivs under [Parkoppling av instanser](offsite-recovery.md#pairing).
 
 Appen går med i gruppen via gruppens relä, även hemma. Står reläet för dina instanser på **Självhostad** skannar du koden: den innehåller reläets adress, och det gör inte de tolv orden ensamma. Med **Den här instansen** följer telefonen dina instanser till det reläet och använder **ParleyPort** så länge det är nere.
 
-**Koppla från** bredvid en server tar bort den från telefonen. När du tar bort den sista lämnar telefonen gruppen.
+**Koppla från** bredvid en instans tar bort den från telefonen. När du tar bort den sista lämnar telefonen gruppen.
 
 ## Borta från hemmet {#away}
 
-Appen provar först en server på dess egen adress. Svarar den inte, till exempel i mobilnätet, öppnar appen i stället serverns gränssnitt via gruppens relä. En server i gruppen vars adress appen ännu inte känner till öppnas på samma sätt. Svarar varken adressen eller reläet visar fliken **Server** servern som **Onåbar**.
+Appen provar först en server på dess egen adress. Svarar den inte, till exempel i mobilnätet, öppnar appen i stället serverns gränssnitt via gruppens relä. En server i gruppen vars adress appen ännu inte känner till öppnas på samma sätt. Svarar varken adressen eller reläet visar fliken **Instanser** servern som **Onåbar**.
 
 Via reläet når sidan det en parkopplad telefon når hemma, som beskrivs nedan. Inloggning med lösenordet och sparande av filer fungerar bara på serverns egen adress. Förloppsindikatorer uppdateras varannan sekund i stället för löpande. Gränssnittets filer blir kvar på telefonen efter det första besöket, så senare besök laddas snabbare. En server äldre än 10.0.0 öppnas bara på sin egen adress.
 
 Appen tar bara emot ett svar om servern har signerat det med nyckeln som appen fäste när den första gången träffade servern. Svarar servern senare med en annan nyckel visar appen dig den nya nyckelns fingeravtryck, och sidan öppnas först när du litar på den.
 
-## Byta server {#switch}
+## Byta instans {#switch}
 
-Fliken **Server** visar en server i taget, med dess jobb, de senaste körningarna och om den är **Online** eller **Onåbar**. Där kan du starta ett jobb eller avbryta ett som pågår. Har du flera servrar trycker du på namnet högst upp för att byta.
+Fliken **Instanser** visar en instans i taget, med dess jobb, de senaste körningarna och om den är **Ansluten** eller **Onåbar**. Där kan du starta ett jobb eller avbryta ett som pågår. Har du flera instanser trycker du på namnet högst upp för att byta.
 
-Tryck på **Öppna hela gränssnittet** så öppnas serverns egna sidor i ett fönster, direkt hemma och annars via reläet. Bakåtpilen bredvid serverns namn stänger det.
+Tryck på **Öppna hela gränssnittet** så öppnas instansens egna sidor i ett fönster, direkt hemma och annars via reläet. Bakåtpilen bredvid instansens namn stänger det.
 
 ## Inloggad på en parkopplad telefon {#sign-in}
 
@@ -115,13 +115,13 @@ En telefon som parkopplades före 10.0.0 börjar signera sina anrop vid första 
 
 ## Inställningar {#settings}
 
-Kugghjulet öppnar appens inställningar. Förutom lagringsplats, schema, återställningsnyckel, åtkomst och server finns där:
+Kugghjulet öppnar appens inställningar. Förutom lagringsplats, schema, återställningsnyckel, åtkomst och instanser finns där:
 
-- **Utseende:** ljust eller mörkt, färger, hörn, etiketter, animationer och mer. Utseendet gäller bara den här telefonen och lämnar dina servrar som de är. Meddelanden du har stängt får du också tillbaka här.
+- **Utseende:** ljust eller mörkt, färger, hörn, etiketter, animationer och mer. Utseendet gäller bara den här telefonen och lämnar dina instanser som de är. Meddelanden du har stängt får du också tillbaka här.
 - **Applås:** ber om ditt skärmlås när du öppnar appen, med fingeravtryck eller ansikte om du vill, och igen efter den tid du väljer.
 - **Rutan ”Säkerhetskopiera nu”:** lägger rutan i snabbinställningarna.
-- **Säkerhetskopia av inställningar:** sparar dina servrar och appens inställningar i en fil och hämtar tillbaka dem. Med ett lösenord är hela filen krypterad och kan innehålla dina inloggningar. Innan något ersätts visar appen vad filen innehåller.
-- **Info:** versionen, **Nyheter**, komponenterna och en rapport att kopiera när något går fel. Den innehåller ingen adress, inget namn och ingen fras.
+- **Säkerhetskopia av inställningar:** sparar dina instanser och appens inställningar i en fil och hämtar tillbaka dem. Med ett lösenord är hela filen krypterad och kan innehålla dina inloggningar. Innan något ersätts visar appen vad filen innehåller.
+- **Info:** versionen, **Nyheter**, komponenterna och en **Felrapport** att kopiera när något går fel. Den innehåller ingen adress, inget namn och ingen fras.
 
 Appen talar din telefons språk.
 

@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Hvert á það að fara?</string>
     <string name="ui_pick_volume">Geymsla</string>
     <string name="ui_pick_chosen">Valið</string>
-    <string name="ui_pick_search">Leita að möppum</string>
     <string name="ui_pick_up">Eitt stig upp</string>
-    <string name="ui_pick_none">Engin mappa passar.</string>
     <string name="ui_pick_empty">Engar undirmöppur</string>
     <string name="ui_pick_use">Nota möppu</string>
     <string name="ui_pick_name">Heiti nýju möppunnar</string>

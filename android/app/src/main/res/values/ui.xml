@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Where should it go?</string>
     <string name="ui_pick_volume">Storage</string>
     <string name="ui_pick_chosen">Chosen</string>
-    <string name="ui_pick_search">Search folders</string>
     <string name="ui_pick_up">One level up</string>
-    <string name="ui_pick_none">No folder matches.</string>
     <string name="ui_pick_empty">No subfolders</string>
     <string name="ui_pick_use">Use folder</string>
     <string name="ui_pick_name">Name of the new folder</string>

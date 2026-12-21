@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">לאן להחזיר?</string>
     <string name="ui_pick_volume">אחסון</string>
     <string name="ui_pick_chosen">נבחר</string>
-    <string name="ui_pick_search">חיפוש תיקיות</string>
     <string name="ui_pick_up">רמה אחת למעלה</string>
-    <string name="ui_pick_none">אין תיקייה תואמת.</string>
     <string name="ui_pick_empty">אין תיקיות משנה</string>
     <string name="ui_pick_use">להשתמש בתיקייה</string>
     <string name="ui_pick_name">שם התיקייה החדשה</string>

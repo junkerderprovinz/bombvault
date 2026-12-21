@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Куда вернуть?</string>
     <string name="ui_pick_volume">Хранилище</string>
     <string name="ui_pick_chosen">Выбрано</string>
-    <string name="ui_pick_search">Поиск папок</string>
     <string name="ui_pick_up">На уровень выше</string>
-    <string name="ui_pick_none">Нет подходящих папок.</string>
     <string name="ui_pick_empty">Вложенных папок нет</string>
     <string name="ui_pick_use">Выбрать папку</string>
     <string name="ui_pick_name">Имя новой папки</string>

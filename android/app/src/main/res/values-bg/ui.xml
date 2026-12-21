@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Къде да се върне?</string>
     <string name="ui_pick_volume">Съхранение</string>
     <string name="ui_pick_chosen">Избрано</string>
-    <string name="ui_pick_search">Търсене на папки</string>
     <string name="ui_pick_up">Едно ниво нагоре</string>
-    <string name="ui_pick_none">Няма съвпадаща папка.</string>
     <string name="ui_pick_empty">Няма подпапки</string>
     <string name="ui_pick_use">Използвай папката</string>
     <string name="ui_pick_name">Име на новата папка</string>

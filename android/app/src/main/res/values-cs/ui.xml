@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Kam se to má vrátit?</string>
     <string name="ui_pick_volume">Úložiště</string>
     <string name="ui_pick_chosen">Vybráno</string>
-    <string name="ui_pick_search">Hledat složky</string>
     <string name="ui_pick_up">O úroveň výš</string>
-    <string name="ui_pick_none">Žádná složka nevyhovuje.</string>
     <string name="ui_pick_empty">Žádné podsložky</string>
     <string name="ui_pick_use">Použít složku</string>
     <string name="ui_pick_name">Název nové složky</string>

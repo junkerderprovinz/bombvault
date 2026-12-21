@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">کجا برگرده؟</string>
     <string name="ui_pick_volume">فضای ذخیره‌سازی</string>
     <string name="ui_pick_chosen">انتخاب‌شده</string>
-    <string name="ui_pick_search">جستجوی پوشه‌ها</string>
     <string name="ui_pick_up">یک سطح بالاتر</string>
-    <string name="ui_pick_none">هیچ پوشه‌ای مطابقت ندارد.</string>
     <string name="ui_pick_empty">زیرپوشه‌ای نیست</string>
     <string name="ui_pick_use">استفاده از پوشه</string>
     <string name="ui_pick_name">نام پوشهٔ جدید</string>

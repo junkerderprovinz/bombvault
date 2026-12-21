@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">¿Dónde quieres recuperarlo?</string>
     <string name="ui_pick_volume">Almacenamiento</string>
     <string name="ui_pick_chosen">Elegida</string>
-    <string name="ui_pick_search">Buscar carpetas</string>
     <string name="ui_pick_up">Subir un nivel</string>
-    <string name="ui_pick_none">Ninguna carpeta coincide.</string>
     <string name="ui_pick_empty">No hay subcarpetas</string>
     <string name="ui_pick_use">Usar carpeta</string>
     <string name="ui_pick_name">Nombre de la nueva carpeta</string>

@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">どこに戻しますか？</string>
     <string name="ui_pick_volume">ストレージ</string>
     <string name="ui_pick_chosen">選択中</string>
-    <string name="ui_pick_search">フォルダーを検索</string>
     <string name="ui_pick_up">1つ上の階層へ</string>
-    <string name="ui_pick_none">一致するフォルダーはありません。</string>
     <string name="ui_pick_empty">サブフォルダーはありません</string>
     <string name="ui_pick_use">フォルダーを使う</string>
     <string name="ui_pick_name">新しいフォルダーの名前</string>

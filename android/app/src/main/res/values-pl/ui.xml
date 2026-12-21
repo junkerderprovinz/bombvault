@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Dokąd ma to wrócić?</string>
     <string name="ui_pick_volume">Magazyn</string>
     <string name="ui_pick_chosen">Wybrano</string>
-    <string name="ui_pick_search">Szukaj folderów</string>
     <string name="ui_pick_up">Poziom wyżej</string>
-    <string name="ui_pick_none">Żaden folder nie pasuje.</string>
     <string name="ui_pick_empty">Brak podfolderów</string>
     <string name="ui_pick_use">Użyj folderu</string>
     <string name="ui_pick_name">Nazwa nowego folderu</string>

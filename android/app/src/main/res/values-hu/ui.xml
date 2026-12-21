@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Hová kerüljön?</string>
     <string name="ui_pick_volume">Tárhely</string>
     <string name="ui_pick_chosen">Kiválasztva</string>
-    <string name="ui_pick_search">Mappák keresése</string>
     <string name="ui_pick_up">Egy szinttel feljebb</string>
-    <string name="ui_pick_none">Nincs egyező mappa.</string>
     <string name="ui_pick_empty">Nincsenek almappák</string>
     <string name="ui_pick_use">Mappa használata</string>
     <string name="ui_pick_name">Az új mappa neve</string>

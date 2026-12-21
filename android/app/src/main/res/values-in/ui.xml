@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Mau dikembalikan ke mana?</string>
     <string name="ui_pick_volume">Penyimpanan</string>
     <string name="ui_pick_chosen">Dipilih</string>
-    <string name="ui_pick_search">Cari folder</string>
     <string name="ui_pick_up">Naik satu tingkat</string>
-    <string name="ui_pick_none">Tidak ada folder yang cocok.</string>
     <string name="ui_pick_empty">Tidak ada subfolder</string>
     <string name="ui_pick_use">Pakai folder</string>
     <string name="ui_pick_name">Nama folder baru</string>

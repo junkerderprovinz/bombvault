@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">इसे कहाँ वापस लाना है?</string>
     <string name="ui_pick_volume">स्टोरेज</string>
     <string name="ui_pick_chosen">चुना गया</string>
-    <string name="ui_pick_search">फ़ोल्डर खोजें</string>
     <string name="ui_pick_up">एक स्तर ऊपर</string>
-    <string name="ui_pick_none">कोई फ़ोल्डर मेल नहीं खाता।</string>
     <string name="ui_pick_empty">कोई सबफ़ोल्डर नहीं है</string>
     <string name="ui_pick_use">फ़ोल्डर चुनो</string>
     <string name="ui_pick_name">नए फ़ोल्डर का नाम</string>

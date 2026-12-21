@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">On ho vols recuperar?</string>
     <string name="ui_pick_volume">Emmagatzematge</string>
     <string name="ui_pick_chosen">Triat</string>
-    <string name="ui_pick_search">Cerca carpetes</string>
     <string name="ui_pick_up">Un nivell amunt</string>
-    <string name="ui_pick_none">Cap carpeta coincideix.</string>
     <string name="ui_pick_empty">No hi ha subcarpetes</string>
     <string name="ui_pick_use">Usa la carpeta</string>
     <string name="ui_pick_name">Nom de la carpeta nova</string>

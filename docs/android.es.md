@@ -1,8 +1,8 @@
 # App de Android
 
-La app de Android hace dos cosas, y puedes usar una de ellas o las dos. Copia el propio teléfono, con sus apps y carpetas, y controla los servidores BombVault de tu grupo. La primera vez que la abres te pregunta si quieres **Copiar este móvil**, **Controlar un servidor** o ambas cosas. La otra la puedes añadir más tarde en los ajustes.
+La app de Android hace dos cosas, y puedes usar una de ellas o las dos. Copia el propio teléfono, con sus apps y carpetas, y controla las instancias BombVault de tu grupo. La primera vez que la abres te pregunta si quieres **Copiar este móvil**, **Controlar una instancia** o ambas cosas. La otra la puedes añadir más tarde en los ajustes.
 
-Abajo están las pestañas **Resumen**, **Copia**, **Restaurar**, **Historial** y **Servidor**. El resumen muestra la última copia y la siguiente, cómo están tus servidores y, en **Necesita tu atención**, lo que queda pendiente, por ejemplo una clave de recuperación que aún no has apuntado.
+Abajo están las pestañas **Resumen**, **Copia**, **Restaurar**, **Historial** y **Instancias**. El resumen muestra la última copia y la siguiente, cómo están tus instancias y, en **Necesita tu atención**, lo que queda pendiente, por ejemplo una clave de recuperación que aún no has apuntado.
 
 ## Cómo conseguir la app {#install}
 
@@ -24,9 +24,9 @@ Mientras BombVault está en marcha ves una notificación que evita que Android l
 Lo eliges en **Ajustes, Lugar de almacenamiento**:
 
 - **En este móvil:** una carpeta en la memoria del teléfono, en una tarjeta SD o en una memoria USB.
-- **En la red:** SMB, SFTP, WebDAV o un servidor BombVault emparejado.
+- **En la red:** SMB, SFTP o WebDAV.
 - **En la nube:** Google Drive, OneDrive, Dropbox y otros con inicio de sesión en el navegador, servicios como MEGA y Proton Drive con tus datos de acceso, otros con una clave de API o un token de tu cuenta, y Nextcloud, ownCloud, OpenCloud, OxiCloud o Seafile en tu propio servidor. Si tu cuenta usa la verificación en dos pasos, en MEGA, Proton Drive, iCloud Drive e Internxt también puedes escribir el código.
-- **Almacenamiento de objetos:** Amazon S3 y servicios que funcionan igual.
+- **Almacenamiento de objetos:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift y muchos más, con **S3 propio** para cualquier otro servicio que funcione como S3.
 
 BombVault prueba la conexión antes de guardar nada, así que una dirección o una contraseña incorrecta se nota enseguida. Cuando queda poco espacio, el resumen te avisa y **Hacer sitio** muestra las copias que puedes borrar. Las copias protegidas y la más reciente se quedan siempre.
 
@@ -62,28 +62,28 @@ Instala la app en el teléfono nuevo y toca **Traer desde un móvil antiguo**. C
 ## Emparejar con un código QR {#pairing}
 
 1. En cualquier servidor de tu grupo, abre **Ajustes, Emparejamiento** y elige **Mostrar frase**. Aparecen las doce palabras con un código QR al lado.
-2. En la app, abre **Ajustes, Servidor** y toca **Vincular servidor**. Toca **Escanear código QR** y apunta el teléfono al código, o pega o escribe las palabras. La primera vez que abres el escáner, Android pide permiso para la cámara.
+2. En la app, abre **Ajustes, Instancias** y toca **Emparejar instancia**. Toca **Escanear código QR** y apunta el teléfono al código, o pega o escribe las palabras. La primera vez que abres el escáner, Android pide permiso para la cámara.
 3. Después, el teléfono espera en la tarjeta **Esperando aprobación** de **Ajustes, Emparejamiento** en los servidores del grupo. Pulsa **Aprobar** en uno de ellos. Las palabras solas no dejan entrar a ningún dispositivo nuevo, consulta [Emparejar instancias](offsite-recovery.md#pairing).
 
 El teléfono se une al grupo como una instancia más y recibe todos sus servidores. Lee lo que se ejecuta en cada servidor a través del grupo sin iniciar sesión, en casa directamente y fuera de casa mediante el repetidor. Cómo funciona el grupo en sí se explica en [Emparejar instancias](offsite-recovery.md#pairing).
 
 La app se une al grupo a través de su repetidor, también en casa. Si el repetidor de tus instancias está en **Autoalojado**, escanea el código: lleva la dirección del repetidor, y las doce palabras por sí solas no. Con **Esta instancia**, el móvil sigue a tus instancias a ese repetidor y usa **ParleyPort** mientras ese repetidor no funciona.
 
-**Desvincular**, junto a un servidor, lo quita del teléfono. Cuando quitas el último, el teléfono sale del grupo.
+**Desemparejar**, junto a una instancia, la quita del teléfono. Cuando quitas la última, el teléfono sale del grupo.
 
 ## Fuera de casa {#away}
 
-La app prueba primero un servidor en su propia dirección. Cuando no responde, como ocurre con la red móvil, abre en su lugar la interfaz del servidor a través del repetidor del grupo. Un servidor del grupo cuya dirección la app aún no conoce se abre de la misma forma. Si no responden ni la dirección ni el repetidor, la pestaña **Servidor** lo muestra como **Inaccesible**.
+La app prueba primero un servidor en su propia dirección. Cuando no responde, como ocurre con la red móvil, abre en su lugar la interfaz del servidor a través del repetidor del grupo. Un servidor del grupo cuya dirección la app aún no conoce se abre de la misma forma. Si no responden ni la dirección ni el repetidor, la pestaña **Instancias** lo muestra como **Inaccesible**.
 
 Por el repetidor la página llega a lo mismo que alcanza un teléfono emparejado en casa, como se describe más abajo. Iniciar sesión con la contraseña y guardar archivos solo funcionan en la propia dirección del servidor. Las barras de progreso se actualizan cada dos segundos en lugar de de forma continua. Los archivos de la interfaz se quedan en el teléfono tras la primera visita, así que las siguientes cargan más rápido. Un servidor anterior a la 10.0.0 solo se abre en su propia dirección.
 
 La app solo acepta una respuesta si el servidor la firmó con la clave que la app fijó cuando conoció a ese servidor. Si más tarde el servidor responde con otra clave, la app te muestra la huella de la clave nueva y la página solo se abre después de que confíes en ella.
 
-## Cambiar de servidor {#switch}
+## Cambiar de instancia {#switch}
 
-La pestaña **Servidor** muestra un servidor cada vez, con sus tareas, las últimas ejecuciones y si está **En línea** o **Inaccesible**. Desde ahí puedes iniciar una tarea o cancelar una que esté en marcha. Si tienes más de un servidor, toca el nombre de arriba para cambiar.
+La pestaña **Instancias** muestra una instancia cada vez, con sus tareas, las últimas ejecuciones y si está **Conectado** o **Inaccesible**. Desde ahí puedes iniciar una tarea o cancelar una que esté en marcha. Si tienes más de una instancia, toca el nombre de arriba para cambiar.
 
-Toca **Abrir la interfaz completa** y las páginas del servidor se abren en una ventana, en casa directamente y fuera mediante el repetidor. La flecha de volver, junto al nombre del servidor, la cierra.
+Toca **Abrir la interfaz completa** y las páginas de la instancia se abren en una ventana, en casa directamente y fuera mediante el repetidor. La flecha de volver, junto al nombre de la instancia, la cierra.
 
 ## Con sesión iniciada en un teléfono emparejado {#sign-in}
 
@@ -115,13 +115,13 @@ Los [nodos](nodes.md) se gestionan en la interfaz web. La sesión de un teléfon
 
 ## Ajustes {#settings}
 
-La rueda dentada abre los ajustes de la app. Además del lugar de almacenamiento, el horario, la clave de recuperación, el acceso y el servidor, ahí encuentras:
+La rueda dentada abre los ajustes de la app. Además del lugar de almacenamiento, el horario, la clave de recuperación, el acceso y las instancias, ahí encuentras:
 
-- **Apariencia:** claro u oscuro, colores, esquinas, etiquetas, animaciones y más. El aspecto es solo de este teléfono y deja tus servidores como están. Aquí también recuperas los avisos que cerraste.
+- **Apariencia:** claro u oscuro, colores, esquinas, etiquetas, animaciones y más. El aspecto es solo de este teléfono y deja tus instancias como están. Aquí también recuperas los avisos que cerraste.
 - **Bloqueo de la app:** pide el bloqueo de pantalla al abrir la app, con huella o cara si quieres, y otra vez pasado el tiempo que elijas.
 - **Mosaico «Copiar ahora»:** añade el mosaico a los ajustes rápidos.
-- **Copia de seguridad de ajustes:** guarda tus servidores y los ajustes de la app en un archivo y los recupera. Con una contraseña, todo el archivo va cifrado y puede incluir tus datos de acceso. Antes de reemplazar nada, la app muestra lo que contiene el archivo.
-- **Info:** la versión, **Novedades**, los componentes y un informe para copiar cuando algo falla. El informe no contiene ninguna dirección, nombre ni frase.
+- **Copia de seguridad de ajustes:** guarda tus instancias y los ajustes de la app en un archivo y los recupera. Con una contraseña, todo el archivo va cifrado y puede incluir tus datos de acceso. Antes de reemplazar nada, la app muestra lo que contiene el archivo.
+- **Info:** la versión, **Novedades**, los componentes y un **Informe de errores** para copiar cuando algo falla. El informe no contiene ninguna dirección, nombre ni frase.
 
 La app habla el idioma de tu teléfono.
 

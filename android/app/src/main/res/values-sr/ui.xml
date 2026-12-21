@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Где треба да се врати?</string>
     <string name="ui_pick_volume">Складиште</string>
     <string name="ui_pick_chosen">Изабрано</string>
-    <string name="ui_pick_search">Претражи фасцикле</string>
     <string name="ui_pick_up">Један ниво горе</string>
-    <string name="ui_pick_none">Ниједна фасцикла не одговара.</string>
     <string name="ui_pick_empty">Нема потфасцикли</string>
     <string name="ui_pick_use">Користи фасциклу</string>
     <string name="ui_pick_name">Назив нове фасцикле</string>

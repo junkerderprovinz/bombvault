@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Waar moet het naartoe?</string>
     <string name="ui_pick_volume">Opslag</string>
     <string name="ui_pick_chosen">Gekozen</string>
-    <string name="ui_pick_search">Mappen zoeken</string>
     <string name="ui_pick_up">Een niveau omhoog</string>
-    <string name="ui_pick_none">Geen map past.</string>
     <string name="ui_pick_empty">Geen submappen</string>
     <string name="ui_pick_use">Map gebruiken</string>
     <string name="ui_pick_name">Naam van de nieuwe map</string>

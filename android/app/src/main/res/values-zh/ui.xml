@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">要恢复到哪里？</string>
     <string name="ui_pick_volume">存储</string>
     <string name="ui_pick_chosen">已选择</string>
-    <string name="ui_pick_search">搜索文件夹</string>
     <string name="ui_pick_up">上一级</string>
-    <string name="ui_pick_none">没有匹配的文件夹。</string>
     <string name="ui_pick_empty">没有子文件夹</string>
     <string name="ui_pick_use">使用文件夹</string>
     <string name="ui_pick_name">新文件夹的名称</string>

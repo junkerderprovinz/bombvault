@@ -49,6 +49,7 @@ import kotlinx.coroutines.launch
 const val NETWORK = "${AppController.STORAGE}/netzwerk"
 const val CLOUD = "${AppController.STORAGE}/cloud"
 const val OBJECTS = "${AppController.STORAGE}/objekt"
+val PLACES = listOf(NETWORK, CLOUD, OBJECTS)
 private const val FOLDER = "BombVault/Handy"
 
 /** The place of the backups and everything under it. [path] is the part of the route after the page itself. */
@@ -58,13 +59,12 @@ fun StoragePage(c: AppController, host: HostState, path: List<String>) {
     when (path.firstOrNull()) {
         null -> StorageHome(c)
         "netzwerk" -> when (id) {
-            null -> NetworkPage(c)
             "bombvault" -> ReceiverPage(c, host)
-            else -> NetworkKinds.first { it.kind == id }.let { ConnectPage(c, it.kind, it.name, null, it.fields) }
+            else -> NetworkKinds.firstOrNull { it.kind == id }?.let { ConnectPage(c, it.kind, it.name, null, it.fields) } ?: StorageHome(c)
         }
         "anmelden" -> SignInAgainPage(c, host)
-        "cloud" -> if (id == null) CloudPage(c) else CloudConnectPage(c, CloudProviders.first { it.id == id })
-        else -> if (id == null) ObjectsPage(c) else ObjectsConnectPage(c, ObjectStores.firstOrNull { it.id == id })
+        "cloud" -> CloudProviders.firstOrNull { it.id == id }?.let { CloudConnectPage(c, it) } ?: StorageHome(c)
+        else -> if (id == null) StorageHome(c) else ObjectsConnectPage(c, ObjectStores.firstOrNull { it.id == id })
     }
 }
 
@@ -83,9 +83,9 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
     }
     Card(stringResource(R.string.ui_stor_new)) {
         ListRow(stringResource(R.string.ui_stor_phone), glyph = GlimGlyphs.phone, onClick = { c.window = Window.PickFolder(FolderUse.Storage) })
-        ListRow(stringResource(R.string.ui_stor_net), glyph = GlimGlyphs.network, onClick = { c.go(NETWORK) })
-        ListRow(stringResource(R.string.ui_stor_cloud), glyph = GlimGlyphs.cloud, onClick = { c.go(CLOUD) })
-        ListRow(stringResource(R.string.ui_stor_obj), glyph = GlimGlyphs.tabStorage, onClick = { c.go(OBJECTS) })
+        ListRow(stringResource(R.string.ui_stor_net), glyph = GlimGlyphs.network, onClick = { c.window = Window.PickPlace(NETWORK) })
+        ListRow(stringResource(R.string.ui_stor_cloud), glyph = GlimGlyphs.cloud, onClick = { c.window = Window.PickPlace(CLOUD) })
+        ListRow(stringResource(R.string.ui_stor_obj), glyph = GlimGlyphs.tabStorage, onClick = { c.window = Window.PickPlace(OBJECTS) })
     }
 }
 
@@ -114,9 +114,24 @@ private val NetworkKinds = listOf(
     NetworkKind("webdav", "WebDAV", GlimGlyphs.link, listOf(Slot.Url, Slot.User, Slot.Password)),
 )
 
+/** The kinds of place in one [area] of [PLACES], as tiles that lead on to signing in. */
 @Composable
-private fun NetworkPage(c: AppController) = SubPage(c, stringResource(R.string.ui_stor_net)) {
-    TileGrid(NetworkKinds) { n, modifier -> ProviderTile(n.name, null, { c.go("$NETWORK/${n.kind}") }, modifier, n.glyph) }
+fun PlaceSheet(c: AppController, area: String, close: () -> Unit) {
+    val title = when (area) {
+        NETWORK -> R.string.ui_stor_net
+        CLOUD -> R.string.ui_stor_cloud
+        else -> R.string.ui_stor_obj
+    }
+    BottomSheet(stringResource(title), close, actions = { leave -> Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave) }) {
+        when (area) {
+            NETWORK -> TileGrid(NetworkKinds) { n, modifier -> ProviderTile(n.name, null, { c.go("$NETWORK/${n.kind}") }, modifier, n.glyph) }
+            CLOUD -> {
+                val locale = appLocale()
+                ProviderGrid(c, CloudProviders.sortedBy { it.name.lowercase(locale) }, CLOUD)
+            }
+            else -> ProviderGrid(c, ObjectStores + Provider("s3", stringResource(R.string.ui_obj_other)), OBJECTS)
+        }
+    }
 }
 
 /** A provider's id in the app, its name and the mark GlimStone knows it by. */
@@ -204,29 +219,16 @@ internal val ObjectStores = listOf(
 )
 
 @Composable
-private fun CloudPage(c: AppController) = SubPage(c, stringResource(R.string.ui_stor_cloud)) {
-    val locale = appLocale()
-    ProviderCard(c, CloudProviders.sortedBy { it.name.lowercase(locale) }, CLOUD)
-}
-
-@Composable
-private fun ObjectsPage(c: AppController) = SubPage(c, stringResource(R.string.ui_stor_obj)) {
-    ProviderCard(c, ObjectStores + Provider("s3", stringResource(R.string.ui_obj_other)), OBJECTS)
-}
-
-@Composable
-private fun ProviderCard(c: AppController, providers: List<Provider>, area: String) =
+private fun ProviderGrid(c: AppController, providers: List<Provider>, area: String) =
     TileGrid(providers) { p, modifier -> ProviderTile(p.name, p.mark, { c.go("$area/${p.id}") }, modifier) }
 
-/** Tiles two to a row on a card. */
+/** Tiles two to a row. */
 @Composable
-private fun <T> TileGrid(items: List<T>, tile: @Composable (T, Modifier) -> Unit) = Card {
-    Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-        items.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-                row.forEach { tile(it, Modifier.weight(1f)) }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
+private fun <T> TileGrid(items: List<T>, tile: @Composable (T, Modifier) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+    items.chunked(2).forEach { row ->
+        Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+            row.forEach { tile(it, Modifier.weight(1f)) }
+            if (row.size == 1) Spacer(Modifier.weight(1f))
         }
     }
 }

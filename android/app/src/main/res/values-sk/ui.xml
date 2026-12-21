@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Kam sa to má vrátiť?</string>
     <string name="ui_pick_volume">Úložisko</string>
     <string name="ui_pick_chosen">Vybrané</string>
-    <string name="ui_pick_search">Hľadať priečinky</string>
     <string name="ui_pick_up">O úroveň vyššie</string>
-    <string name="ui_pick_none">Žiadny priečinok nevyhovuje.</string>
     <string name="ui_pick_empty">Žiadne podpriečinky</string>
     <string name="ui_pick_use">Použiť priečinok</string>
     <string name="ui_pick_name">Názov nového priečinka</string>

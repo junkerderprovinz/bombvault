@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Uz kurieni atjaunot?</string>
     <string name="ui_pick_volume">Krātuve</string>
     <string name="ui_pick_chosen">Izvēlēts</string>
-    <string name="ui_pick_search">Meklēt mapes</string>
     <string name="ui_pick_up">Vienu līmeni augstāk</string>
-    <string name="ui_pick_none">Neviena mape neatbilst.</string>
     <string name="ui_pick_empty">Nav apakšmapju</string>
     <string name="ui_pick_use">Izmantot mapi</string>
     <string name="ui_pick_name">Jaunās mapes nosaukums</string>

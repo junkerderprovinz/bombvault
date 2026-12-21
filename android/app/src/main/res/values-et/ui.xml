@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Kuhu see taastada?</string>
     <string name="ui_pick_volume">Salvestusruum</string>
     <string name="ui_pick_chosen">Valitud</string>
-    <string name="ui_pick_search">Otsi kaustu</string>
     <string name="ui_pick_up">Taseme võrra üles</string>
-    <string name="ui_pick_none">Ükski kaust ei sobi.</string>
     <string name="ui_pick_empty">Alamkaustu pole</string>
     <string name="ui_pick_use">Kasuta kausta</string>
     <string name="ui_pick_name">Uue kausta nimi</string>

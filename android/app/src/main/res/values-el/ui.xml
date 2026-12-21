@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Πού θα επιστρέψει;</string>
     <string name="ui_pick_volume">Αποθηκευτικός χώρος</string>
     <string name="ui_pick_chosen">Επιλεγμένο</string>
-    <string name="ui_pick_search">Αναζήτηση φακέλων</string>
     <string name="ui_pick_up">Ένα επίπεδο πάνω</string>
-    <string name="ui_pick_none">Κανένας φάκελος δεν ταιριάζει.</string>
     <string name="ui_pick_empty">Δεν υπάρχουν υποφάκελοι</string>
     <string name="ui_pick_use">Χρήση φακέλου</string>
     <string name="ui_pick_name">Όνομα του νέου φακέλου</string>

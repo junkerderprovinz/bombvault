@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Kam naj se vrne?</string>
     <string name="ui_pick_volume">Shramba</string>
     <string name="ui_pick_chosen">Izbrano</string>
-    <string name="ui_pick_search">Iskanje map</string>
     <string name="ui_pick_up">Eno raven višje</string>
-    <string name="ui_pick_none">Nobena mapa ne ustreza.</string>
     <string name="ui_pick_empty">Ni podmap</string>
     <string name="ui_pick_use">Uporabi mapo</string>
     <string name="ui_pick_name">Ime nove mape</string>

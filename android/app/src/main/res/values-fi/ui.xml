@@ -183,7 +183,7 @@
     <string name="ui_pair_busy">Etsin instanssia</string>
     <string name="ui_pair_fail">En löydä instanssia</string>
     <string name="ui_pair_fail_sub">Tarkista sanat ja internetyhteytesi. Jos instanssisi käyttää omaa relettä, skannaa QR-koodi, koska sanoissa ei ole sen osoitetta.</string>
-    <string name="ui_pair_ok">Pariutettu palvelimeen %1$s</string>
+    <string name="ui_pair_ok">Pariutettu instanssiin %1$s</string>
     <string name="ui_pair_ok_sub">Löydät instanssin nyt Instanssit-välilehdeltä.</string>
     <string name="ui_pair_err_count">Sanoja on %1$d. Niitä pitää olla tasan kaksitoista.</string>
     <string name="ui_pair_err_word">En tunne sanaa “%1$s” kohdassa %2$d.</string>
@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Minne palautetaan?</string>
     <string name="ui_pick_volume">Tallennustila</string>
     <string name="ui_pick_chosen">Valittu</string>
-    <string name="ui_pick_search">Hae kansioita</string>
     <string name="ui_pick_up">Taso ylöspäin</string>
-    <string name="ui_pick_none">Mikään kansio ei täsmää.</string>
     <string name="ui_pick_empty">Ei alikansioita</string>
     <string name="ui_pick_use">Käytä kansiota</string>
     <string name="ui_pick_name">Uuden kansion nimi</string>

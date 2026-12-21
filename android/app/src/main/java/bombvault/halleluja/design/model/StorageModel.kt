@@ -36,9 +36,6 @@ class FolderPicker(val volume: Volume) {
         path = path.take(depth)
     }
 
-    /** The folders here whose name holds [text]. */
-    fun matching(text: String): List<String> = children().filter { it.contains(text.trim(), ignoreCase = true) }
-
     /** Makes a folder called [name] here and steps into it, or says why that name does not work. */
     fun create(name: String): NameFault? {
         val wanted = name.trim()

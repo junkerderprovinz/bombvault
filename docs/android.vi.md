@@ -1,8 +1,8 @@
 # Ứng dụng Android
 
-Ứng dụng Android làm hai việc, và bạn có thể dùng một hoặc cả hai. Nó sao lưu chính điện thoại cùng các ứng dụng và thư mục, và nó điều khiển các máy chủ BombVault trong nhóm của bạn. Khi mở lần đầu, nó hỏi bạn muốn gì: **Sao lưu điện thoại này**, **Điều khiển máy chủ** hay cả hai. Việc còn lại bạn có thể thêm sau trong phần cài đặt.
+Ứng dụng Android làm hai việc, và bạn có thể dùng một hoặc cả hai. Nó sao lưu chính điện thoại cùng các ứng dụng và thư mục, và nó điều khiển các bản cài đặt BombVault trong nhóm của bạn. Khi mở lần đầu, nó hỏi bạn muốn gì: **Sao lưu điện thoại này**, **Điều khiển một bản cài đặt** hay cả hai. Việc còn lại bạn có thể thêm sau trong phần cài đặt.
 
-Ở dưới cùng là các thẻ **Tổng quan**, **Sao lưu**, **Khôi phục**, **Lịch sử** và **Máy chủ**. Phần tổng quan cho thấy bản sao lưu gần nhất và lần kế tiếp, tình trạng các máy chủ của bạn, và trong **Cần bạn xem qua** là những gì còn phải làm, chẳng hạn một khóa khôi phục bạn chưa ghi lại.
+Ở dưới cùng là các thẻ **Tổng quan**, **Sao lưu**, **Khôi phục**, **Lịch sử** và **Bản cài đặt**. Phần tổng quan cho thấy bản sao lưu gần nhất và lần kế tiếp, tình trạng các bản cài đặt của bạn, và trong **Cần bạn xem qua** là những gì còn phải làm, chẳng hạn một khóa khôi phục bạn chưa ghi lại.
 
 ## Tải ứng dụng {#install}
 
@@ -24,9 +24,9 @@ Khi BombVault đang chạy, bạn thấy một thông báo giúp Android không 
 Bạn chọn nơi này trong **Cài đặt, Nơi lưu trữ**:
 
 - **Trên điện thoại này:** một thư mục trong bộ nhớ điện thoại, trên thẻ SD hoặc trên USB.
-- **Trên mạng:** SMB, SFTP, WebDAV hoặc một máy chủ BombVault đã ghép nối.
+- **Trên mạng:** SMB, SFTP hoặc WebDAV.
 - **Trên đám mây:** Google Drive, OneDrive, Dropbox và các dịch vụ khác đăng nhập trong trình duyệt, các dịch vụ như MEGA và Proton Drive với thông tin đăng nhập của bạn, các dịch vụ khác với khóa API hoặc token từ tài khoản của bạn, và Nextcloud, ownCloud, OpenCloud, OxiCloud hoặc Seafile trên máy chủ của chính bạn. Nếu tài khoản của bạn dùng xác thực hai bước, bạn cũng có thể nhập mã cho MEGA, Proton Drive, iCloud Drive và Internxt.
-- **Lưu trữ đối tượng:** Amazon S3 và các dịch vụ hoạt động giống như vậy.
+- **Lưu trữ đối tượng:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift và nhiều dịch vụ khác, cùng **S3 tùy chỉnh** cho mọi dịch vụ khác hoạt động giống S3.
 
 BombVault thử kết nối trước khi lưu bất cứ thứ gì, nên địa chỉ hay mật khẩu sai sẽ lộ ra ngay. Khi sắp hết chỗ, phần tổng quan sẽ báo và **Dọn chỗ trống** liệt kê các bản sao lưu bạn có thể xóa. Các bản sao lưu được bảo vệ và bản mới nhất luôn được giữ lại.
 
@@ -62,28 +62,28 @@ Cài ứng dụng trên điện thoại mới và chạm vào **Chuyển từ đ
 ## Ghép nối bằng mã QR {#pairing}
 
 1. Trên bất kỳ máy chủ nào trong nhóm, mở **Cài đặt, Ghép nối** và chọn **Hiện cụm từ**. Mười hai từ hiện ra, bên cạnh là một mã QR.
-2. Trong ứng dụng, mở **Cài đặt, Máy chủ** và chạm vào **Ghép đôi máy chủ**. Chạm vào **Quét mã QR** và hướng điện thoại vào mã, hoặc dán hay gõ các từ. Lần đầu bạn mở trình quét, Android xin quyền dùng máy ảnh.
+2. Trong ứng dụng, mở **Cài đặt, Bản cài đặt** và chạm vào **Ghép nối bản cài đặt**. Chạm vào **Quét mã QR** và hướng điện thoại vào mã, hoặc dán hay gõ các từ. Lần đầu bạn mở trình quét, Android xin quyền dùng máy ảnh.
 3. Sau đó điện thoại chờ trong thẻ **Đang chờ duyệt** ở **Cài đặt, Ghép nối** trên các máy chủ của nhóm. Bấm **Duyệt** trên một máy chủ trong số đó. Chỉ riêng các từ thì không cho thiết bị mới nào vào, xem [Ghép nối các phiên bản](offsite-recovery.md#pairing).
 
 Điện thoại gia nhập nhóm như một phiên bản khác và nhận mọi máy chủ trong nhóm. Nó đọc những gì đang chạy trên từng máy chủ qua nhóm mà không cần đăng nhập: ở nhà thì kết nối trực tiếp, khi ra ngoài thì qua relay. Cách nhóm hoạt động được mô tả trong [Ghép nối các phiên bản](offsite-recovery.md#pairing).
 
 Ứng dụng gia nhập nhóm qua relay của nhóm, kể cả khi ở nhà. Nếu relay của các phiên bản đang để **Tự host**, hãy quét mã: mã chứa địa chỉ của relay, còn riêng mười hai từ thì không. Với **Phiên bản này**, điện thoại đi theo các phiên bản của bạn sang relay đó và dùng **ParleyPort** khi relay đó không hoạt động.
 
-**Hủy ghép đôi** bên cạnh một máy chủ gỡ nó khỏi điện thoại. Khi bạn gỡ máy chủ cuối cùng, điện thoại rời nhóm.
+**Hủy ghép nối** bên cạnh một bản cài đặt gỡ nó khỏi điện thoại. Khi bạn gỡ bản cài đặt cuối cùng, điện thoại rời nhóm.
 
 ## Khi ở xa nhà {#away}
 
-Ứng dụng thử máy chủ ở địa chỉ riêng của nó trước. Khi địa chỉ đó không trả lời, chẳng hạn trên mạng di động, ứng dụng mở giao diện của máy chủ qua relay của nhóm. Một máy chủ của nhóm mà ứng dụng chưa biết địa chỉ cũng được mở theo cách này. Nếu cả địa chỉ lẫn relay đều không trả lời, thẻ **Máy chủ** hiện máy chủ đó là **Không thể truy cập**.
+Ứng dụng thử máy chủ ở địa chỉ riêng của nó trước. Khi địa chỉ đó không trả lời, chẳng hạn trên mạng di động, ứng dụng mở giao diện của máy chủ qua relay của nhóm. Một máy chủ của nhóm mà ứng dụng chưa biết địa chỉ cũng được mở theo cách này. Nếu cả địa chỉ lẫn relay đều không trả lời, thẻ **Bản cài đặt** hiện máy chủ đó là **Không thể truy cập**.
 
 Qua relay, trang chạm tới những gì một điện thoại đã ghép nối chạm tới ở nhà, như mô tả bên dưới. Đăng nhập bằng mật khẩu và lưu tệp chỉ hoạt động ở địa chỉ riêng của máy chủ. Thanh tiến trình cập nhật mỗi hai giây thay vì liên tục. Các tệp của giao diện được giữ lại trên điện thoại sau lần truy cập đầu, nên những lần sau tải nhanh hơn. Máy chủ cũ hơn 10.0.0 chỉ mở được ở địa chỉ riêng của nó.
 
 Ứng dụng chỉ nhận một phản hồi khi máy chủ đã ký nó bằng khóa mà ứng dụng đã ghim lần đầu gặp máy chủ đó. Nếu sau này máy chủ phản hồi bằng khóa khác, ứng dụng cho bạn xem dấu vân tay của khóa mới, và trang chỉ mở sau khi bạn tin cậy khóa đó.
 
-## Chuyển máy chủ {#switch}
+## Chuyển bản cài đặt {#switch}
 
-Thẻ **Máy chủ** hiện từng máy chủ một, với các tác vụ, những lần chạy gần nhất và trạng thái **Trực tuyến** hay **Không thể truy cập**. Bạn có thể bắt đầu một tác vụ ở đó hoặc hủy tác vụ đang chạy. Nếu có nhiều máy chủ, hãy chạm vào tên ở trên cùng để chuyển.
+Thẻ **Bản cài đặt** hiện từng bản cài đặt một, với các tác vụ, những lần chạy gần nhất và trạng thái **Đã kết nối** hay **Không thể truy cập**. Bạn có thể bắt đầu một tác vụ ở đó hoặc hủy tác vụ đang chạy. Nếu có nhiều bản cài đặt, hãy chạm vào tên ở trên cùng để chuyển.
 
-Chạm vào **Mở giao diện đầy đủ** để mở các trang của máy chủ trong một cửa sổ, ở nhà thì kết nối trực tiếp, nơi khác thì qua relay. Mũi tên quay lại bên cạnh tên máy chủ sẽ đóng cửa sổ.
+Chạm vào **Mở giao diện đầy đủ** để mở các trang của bản cài đặt trong một cửa sổ, ở nhà thì kết nối trực tiếp, nơi khác thì qua relay. Mũi tên quay lại bên cạnh tên bản cài đặt sẽ đóng cửa sổ.
 
 ## Đăng nhập trên điện thoại đã ghép nối {#sign-in}
 
@@ -115,13 +115,13 @@ Chứng chỉ tự ký được tin cậy một lần theo dấu vân tay SHA-25
 
 ## Cài đặt {#settings}
 
-Biểu tượng bánh răng mở phần cài đặt của ứng dụng. Ngoài nơi lưu trữ, lịch, khóa khôi phục, quyền truy cập và máy chủ, ở đó có:
+Biểu tượng bánh răng mở phần cài đặt của ứng dụng. Ngoài nơi lưu trữ, lịch, khóa khôi phục, quyền truy cập và bản cài đặt, ở đó có:
 
-- **Giao diện:** sáng hoặc tối, màu sắc, góc, nhãn, hoạt ảnh và nhiều thứ khác. Giao diện này chỉ thuộc về điện thoại này và giữ nguyên các máy chủ của bạn. Những thông báo bạn đã đóng cũng lấy lại được ở đây.
+- **Giao diện:** sáng hoặc tối, màu sắc, góc, nhãn, hoạt ảnh và nhiều thứ khác. Giao diện này chỉ thuộc về điện thoại này và giữ nguyên các bản cài đặt của bạn. Những thông báo bạn đã đóng cũng lấy lại được ở đây.
 - **Khóa ứng dụng:** hỏi khóa màn hình khi bạn mở ứng dụng, bằng vân tay hoặc khuôn mặt nếu muốn, và hỏi lại sau khoảng thời gian bạn chọn.
 - **Ô “Sao lưu ngay”:** thêm ô vào cài đặt nhanh.
-- **Sao lưu cài đặt:** lưu các máy chủ và cài đặt của ứng dụng vào một tệp rồi lấy lại được. Khi đặt mật khẩu, toàn bộ tệp được mã hóa và có thể chứa thông tin đăng nhập của bạn. Trước khi thay thế bất cứ thứ gì, ứng dụng cho bạn xem tệp chứa gì.
-- **Thông tin:** phiên bản, **Có gì mới**, các thành phần và một báo cáo để sao chép khi có trục trặc. Báo cáo không chứa địa chỉ, tên hay cụm từ nào.
+- **Sao lưu cài đặt:** lưu các bản cài đặt cùng phần cài đặt của ứng dụng vào một tệp rồi lấy lại được. Khi đặt mật khẩu, toàn bộ tệp được mã hóa và có thể chứa thông tin đăng nhập của bạn. Trước khi thay thế bất cứ thứ gì, ứng dụng cho bạn xem tệp chứa gì.
+- **Thông tin:** phiên bản, **Có gì mới**, các thành phần và một **Báo cáo lỗi** để sao chép khi có trục trặc. Báo cáo không chứa địa chỉ, tên hay cụm từ nào.
 
 Ứng dụng dùng ngôn ngữ của điện thoại bạn.
 

@@ -1,8 +1,8 @@
 # App Android
 
-L'app Android fa due cose, e puoi usarne una o entrambe. Fa il backup del telefono stesso, con le sue app e cartelle, e controlla i server BombVault del tuo gruppo. Alla prima apertura chiede cosa vuoi fare: **Fai il backup di questo telefono**, **Controlla un server** o tutte e due. L'altra la puoi aggiungere più avanti nelle impostazioni.
+L'app Android fa due cose, e puoi usarne una o entrambe. Fa il backup del telefono stesso, con le sue app e cartelle, e controlla le istanze BombVault del tuo gruppo. Alla prima apertura chiede cosa vuoi fare: **Fai il backup di questo telefono**, **Controlla un'istanza** o tutte e due. L'altra la puoi aggiungere più avanti nelle impostazioni.
 
-In basso ci sono le schede **Panoramica**, **Backup**, **Ripristina**, **Cronologia** e **Server**. La panoramica mostra l'ultimo backup e il prossimo, come stanno i tuoi server e, in **Qui servi tu**, cosa resta da fare, per esempio una chiave di ripristino che non hai ancora annotato.
+In basso ci sono le schede **Panoramica**, **Backup**, **Ripristina**, **Cronologia** e **Istanze**. La panoramica mostra l'ultimo backup e il prossimo, come stanno le tue istanze e, in **Qui servi tu**, cosa resta da fare, per esempio una chiave di ripristino che non hai ancora annotato.
 
 ## Come ottenere l'app {#install}
 
@@ -24,9 +24,9 @@ Finché BombVault è attivo vedi una notifica, che evita che Android lo chiuda. 
 La scegli in **Impostazioni, Posizione di archiviazione**:
 
 - **Su questo telefono:** una cartella nella memoria del telefono, su una scheda SD o su una chiavetta USB.
-- **In rete:** SMB, SFTP, WebDAV o un server BombVault associato.
+- **In rete:** SMB, SFTP o WebDAV.
 - **Nel cloud:** Google Drive, OneDrive, Dropbox e altri con accesso nel browser, servizi come MEGA e Proton Drive con i tuoi dati di accesso, altri con una chiave API o un token del tuo account, e Nextcloud, ownCloud, OpenCloud, OxiCloud o Seafile sul tuo server. Se il tuo account usa la verifica in due passaggi, per MEGA, Proton Drive, iCloud Drive e Internxt puoi inserire anche il codice.
-- **Archiviazione a oggetti:** Amazon S3 e i servizi che funzionano allo stesso modo.
+- **Archiviazione a oggetti:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift e molti altri, con **S3 personalizzato** per qualsiasi altro servizio che funziona come S3.
 
 BombVault prova la connessione prima di salvare qualcosa, quindi un indirizzo o una password sbagliata si nota subito. Quando lo spazio scarseggia la panoramica te lo dice, e **Fai spazio** elenca i backup che puoi eliminare. I backup protetti e il più recente restano sempre.
 
@@ -62,28 +62,28 @@ Installa l'app sul telefono nuovo e tocca **Trasferisci da un vecchio telefono**
 ## Associazione con il codice QR {#pairing}
 
 1. Su un server qualsiasi del tuo gruppo apri **Impostazioni, Associazione** e scegli **Mostra frase**. Compaiono le dodici parole con un codice QR accanto.
-2. Nell'app apri **Impostazioni, Server** e tocca **Collega il server**. Tocca **Inquadra codice QR** e punta il telefono sul codice, oppure incolla o digita le parole. La prima volta che apri lo scanner, Android chiede l'accesso alla fotocamera.
+2. Nell'app apri **Impostazioni, Istanze** e tocca **Associa un'istanza**. Tocca **Inquadra codice QR** e punta il telefono sul codice, oppure incolla o digita le parole. La prima volta che apri lo scanner, Android chiede l'accesso alla fotocamera.
 3. Il telefono aspetta poi nella scheda **In attesa di approvazione** in **Impostazioni, Associazione** sui server del gruppo. Premi **Approva** su uno di essi. Le parole da sole non fanno entrare nessun nuovo dispositivo, vedi [Associare le istanze](offsite-recovery.md#pairing).
 
 Il telefono entra nel gruppo come un'altra istanza e riceve tutti i suoi server. Legge ciò che gira su ogni server attraverso il gruppo senza un accesso, a casa direttamente e fuori casa tramite il relay. Come funziona il gruppo in sé è descritto in [Associare le istanze](offsite-recovery.md#pairing).
 
 L'app entra nel gruppo tramite il suo relay, anche a casa. Se il relay delle tue istanze è su **Auto-ospitato**, inquadra il codice: contiene l'indirizzo del relay, le dodici parole da sole no. Con **Questa istanza** il telefono segue le tue istanze su quel relay e usa **ParleyPort** finché quel relay non risponde.
 
-**Scollega** accanto a un server lo toglie dal telefono. Quando togli l'ultimo, il telefono esce dal gruppo.
+**Dissocia** accanto a un'istanza la toglie dal telefono. Quando togli l'ultima, il telefono esce dal gruppo.
 
 ## Fuori casa {#away}
 
-L'app prova prima un server al suo indirizzo. Quando non risponde, come sulla rete mobile, apre invece l'interfaccia del server tramite il relay del gruppo. Un server del gruppo di cui l'app non conosce ancora l'indirizzo si apre allo stesso modo. Se né l'indirizzo né il relay rispondono, la scheda **Server** lo mostra come **Non raggiungibile**.
+L'app prova prima un server al suo indirizzo. Quando non risponde, come sulla rete mobile, apre invece l'interfaccia del server tramite il relay del gruppo. Un server del gruppo di cui l'app non conosce ancora l'indirizzo si apre allo stesso modo. Se né l'indirizzo né il relay rispondono, la scheda **Istanze** lo mostra come **Non raggiungibile**.
 
 Tramite il relay la pagina raggiunge ciò che un telefono associato raggiunge a casa, come descritto più sotto. L'accesso con la password e il salvataggio di file funzionano solo all'indirizzo del server. Le barre di avanzamento si aggiornano ogni due secondi invece che in continuo. I file dell'interfaccia restano sul telefono dopo la prima visita, così le visite successive si caricano più in fretta. Un server più vecchio della 10.0.0 si apre solo al suo indirizzo.
 
 L'app accetta una risposta solo se il server l'ha firmata con la chiave che l'app ha fissato quando ha incontrato quel server per la prima volta. Se in seguito il server risponde con un'altra chiave, l'app ti mostra l'impronta della nuova chiave, e la pagina si apre solo dopo che ti sei fidato.
 
-## Cambiare server {#switch}
+## Cambiare istanza {#switch}
 
-La scheda **Server** mostra un server alla volta, con i suoi job, le ultime esecuzioni e se è **Online** o **Non raggiungibile**. Da lì puoi avviare un job o annullarne uno in corso. Se hai più server, tocca il nome in alto per cambiare.
+La scheda **Istanze** mostra un'istanza alla volta, con i suoi job, le ultime esecuzioni e se è **Connesso** o **Non raggiungibile**. Da lì puoi avviare un job o annullarne uno in corso. Se hai più istanze, tocca il nome in alto per cambiare.
 
-Tocca **Apri l'interfaccia completa** e le pagine del server si aprono in una finestra, a casa direttamente e altrimenti tramite il relay. La freccia indietro accanto al nome del server la chiude.
+Tocca **Apri l'interfaccia completa** e le pagine dell'istanza si aprono in una finestra, a casa direttamente e altrimenti tramite il relay. La freccia indietro accanto al nome dell'istanza la chiude.
 
 ## Accesso su un telefono associato {#sign-in}
 
@@ -115,13 +115,13 @@ I [nodi](nodes.md) si gestiscono nell'interfaccia web. La sessione di un telefon
 
 ## Impostazioni {#settings}
 
-L'ingranaggio apre le impostazioni dell'app. Oltre a posizione di archiviazione, orario, chiave di ripristino, accesso e server ci trovi:
+L'ingranaggio apre le impostazioni dell'app. Oltre a posizione di archiviazione, orario, chiave di ripristino, accesso e istanze ci trovi:
 
-- **Aspetto:** chiaro o scuro, colori, angoli, etichette, animazioni e altro. L'aspetto vale solo per questo telefono e lascia i tuoi server come sono. Qui recuperi anche gli avvisi che hai chiuso.
+- **Aspetto:** chiaro o scuro, colori, angoli, etichette, animazioni e altro. L'aspetto vale solo per questo telefono e lascia le tue istanze come sono. Qui recuperi anche gli avvisi che hai chiuso.
 - **Blocco dell'app:** chiede il blocco schermo quando apri l'app, con impronta o volto se vuoi, e di nuovo dopo il tempo che scegli.
 - **Riquadro «Fai il backup ora»:** aggiunge il riquadro alle impostazioni rapide.
-- **Backup delle impostazioni:** salva i tuoi server e le impostazioni dell'app in un file e li recupera. Con una password tutto il file è cifrato e può contenere i tuoi dati di accesso. Prima di sostituire qualcosa, l'app mostra cosa contiene il file.
-- **Info:** la versione, **Novità**, i componenti e un rapporto da copiare quando qualcosa va storto. Non contiene indirizzi, nomi o frasi.
+- **Backup delle impostazioni:** salva le tue istanze e le impostazioni dell'app in un file e le recupera. Con una password tutto il file è cifrato e può contenere i tuoi dati di accesso. Prima di sostituire qualcosa, l'app mostra cosa contiene il file.
+- **Info:** la versione, **Novità**, i componenti e un **Rapporto errori** da copiare quando qualcosa va storto. Non contiene indirizzi, nomi o frasi.
 
 L'app parla la lingua del tuo telefono.
 

@@ -1,8 +1,8 @@
 # Android uygulaması
 
-Android uygulaması iki iş yapar ve sen birini ya da ikisini birden kullanabilirsin. Telefonun kendisini uygulamaları ve klasörleriyle yedekler ve grubundaki BombVault sunucularını yönetir. İlk açtığında ne istediğini sorar: **Bu telefonu yedekle**, **Sunucuyu uzaktan yönet** ya da ikisi birden. Diğerini daha sonra ayarlardan ekleyebilirsin.
+Android uygulaması iki iş yapar ve sen birini ya da ikisini birden kullanabilirsin. Telefonun kendisini uygulamaları ve klasörleriyle yedekler ve grubundaki BombVault kurulumlarını yönetir. İlk açtığında ne istediğini sorar: **Bu telefonu yedekle**, **Bir kurulumu yönet** ya da ikisi birden. Diğerini daha sonra ayarlardan ekleyebilirsin.
 
-Altta **Genel bakış**, **Yedekle**, **Geri yükle**, **Geçmiş** ve **Sunucu** sekmeleri var. Genel bakış son ve sıradaki yedeği, sunucularının durumunu ve **Burada sana ihtiyaç var** altında geriye ne kaldığını gösterir, örneğin henüz yazmadığın bir kurtarma anahtarı.
+Altta **Genel bakış**, **Yedekle**, **Geri yükle**, **Geçmiş** ve **Kurulumlar** sekmeleri var. Genel bakış son ve sıradaki yedeği, kurulumlarının durumunu ve **Burada sana ihtiyaç var** altında geriye ne kaldığını gösterir, örneğin henüz yazmadığın bir kurtarma anahtarı.
 
 ## Uygulamayı edinmek {#install}
 
@@ -24,9 +24,9 @@ BombVault çalışırken bir bildirim görürsün, bu bildirim Android'in onu ka
 Onu **Ayarlar, Depolama yeri** altında seçersin:
 
 - **Bu telefonda:** telefonun depolama alanında, bir SD kartta ya da bir USB bellekte bir klasör.
-- **Ağda:** SMB, SFTP, WebDAV ya da eşleştirilmiş bir BombVault sunucusu.
+- **Ağda:** SMB, SFTP ya da WebDAV.
 - **Bulutta:** tarayıcıda oturum açılan Google Drive, OneDrive, Dropbox ve diğerleri, giriş bilgilerinle MEGA ve Proton Drive gibi hizmetler, hesabından alacağın bir API anahtarı ya da token ile bağlanan başka hizmetler, bir de kendi sunucundaki Nextcloud, ownCloud, OpenCloud, OxiCloud ya da Seafile. Hesabın iki adımlı doğrulama kullanıyorsa MEGA, Proton Drive, iCloud Drive ve Internxt için kodu da girebilirsin.
-- **Nesne depolama:** Amazon S3 ve onun gibi çalışan hizmetler.
+- **Nesne depolama:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift ve daha birçoğu, S3 gibi çalışan diğer her hizmet için de **Özel S3**.
 
 BombVault bir şey kaydetmeden önce bağlantıyı dener, böylece yanlış bir adres ya da parola hemen belli olur. Yer azaldığında genel bakış bunu söyler ve **Yer aç** silebileceğin yedekleri listeler. Korunan yedekler ve en yenisi her zaman kalır.
 
@@ -62,28 +62,28 @@ Uygulamayı yeni telefona kur ve **Eski telefondan taşı** düğmesine dokun. S
 ## QR kodla eşleştirme {#pairing}
 
 1. Grubundaki herhangi bir sunucuda **Ayarlar, Eşleştirme**'yi aç ve **İfadeyi göster**'i seç. On iki kelime, yanında bir QR kodla görünür.
-2. Uygulamada **Ayarlar, Sunucu** sayfasını aç ve **Sunucuyu eşleştir** düğmesine dokun. **QR kodu tara** düğmesine dokunup telefonu koda tut ya da kelimeleri yapıştır veya yaz. Tarayıcıyı ilk açtığında Android kamera için izin ister.
+2. Uygulamada **Ayarlar, Kurulumlar** sayfasını aç ve **Kurulumu eşleştir** düğmesine dokun. **QR kodu tara** düğmesine dokunup telefonu koda tut ya da kelimeleri yapıştır veya yaz. Tarayıcıyı ilk açtığında Android kamera için izin ister.
 3. Telefon ardından grubun sunucularında **Ayarlar, Eşleştirme** altındaki **Onay bekliyor** kartında bekler. Bunlardan birinde **Onayla**'ya bas. Kelimeler tek başına hiçbir yeni cihazı içeri almaz, bkz. [Örnekleri eşleştirme](offsite-recovery.md#pairing).
 
 Telefon gruba başka bir örnek gibi katılır ve gruptaki tüm sunucuları alır. Her sunucuda ne çalıştığını oturum açmadan grup üzerinden okur, evdeyken doğrudan, evden uzaktayken röle üzerinden. Grubun kendisinin nasıl çalıştığı [Örnekleri eşleştirme](offsite-recovery.md#pairing) altında anlatılır.
 
 Uygulama gruba, evde de, grubun rölesi üzerinden katılır. Örneklerinin rölesi **Kendi sunucun** olarak ayarlıysa kodu tara: rölenin adresi kodda vardır, on iki kelimede tek başına yoktur. **Bu örnek** seçildiğinde telefon da örneklerinin ardından o röleye geçer ve röle çalışmadığı sürece **ParleyPort** kullanır.
 
-Bir sunucunun yanındaki **Eşleşmeyi kaldır** onu telefondan kaldırır. Sonuncusunu da kaldırdığında telefon gruptan ayrılır.
+Bir kurulumun yanındaki **Eşleşmeyi kaldır** onu telefondan kaldırır. Sonuncusunu da kaldırdığında telefon gruptan ayrılır.
 
 ## Evden uzakta {#away}
 
-Uygulama önce bir sunucuyu kendi adresinden dener. Bu yanıt vermediğinde, mobil ağda olduğu gibi, sunucunun arayüzünü grubun rölesi üzerinden açar. Uygulamanın adresini henüz bilmediği bir grup sunucusu da aynı şekilde açılır. Ne adres ne röle yanıt veriyorsa **Sunucu** sekmesi onu **Erişilemez** olarak gösterir.
+Uygulama önce bir sunucuyu kendi adresinden dener. Bu yanıt vermediğinde, mobil ağda olduğu gibi, sunucunun arayüzünü grubun rölesi üzerinden açar. Uygulamanın adresini henüz bilmediği bir grup sunucusu da aynı şekilde açılır. Ne adres ne röle yanıt veriyorsa **Kurulumlar** sekmesi onu **Erişilemez** olarak gösterir.
 
 Röle üzerinden sayfa, aşağıda anlatıldığı gibi, eşleşmiş bir telefonun evde ulaştığı şeye ulaşır. Parolayla oturum açma ve dosya kaydetme yalnızca sunucunun kendi adresinde çalışır. İlerleme çubukları sürekli değil iki saniyede bir güncellenir. Arayüzün dosyaları ilk ziyaretten sonra telefonda kalır, bu yüzden sonraki ziyaretler daha hızlı yüklenir. 10.0.0'dan eski bir sunucu yalnızca kendi adresinde açılır.
 
 Uygulama bir yanıtı yalnızca sunucu onu, uygulamanın o sunucuyla ilk tanıştığında sabitlediği anahtarla imzalamışsa kabul eder. Sunucu sonradan başka bir anahtarla yanıt verirse uygulama sana yeni anahtarın parmak izini gösterir ve sayfa yalnızca ona güvendikten sonra açılır.
 
-## Sunucu değiştirmek {#switch}
+## Kurulum değiştirmek {#switch}
 
-**Sunucu** sekmesi her seferinde bir sunucuyu işleri, son çalıştırmaları ve **Çevrimiçi** mi yoksa **Erişilemez** mı olduğuyla gösterir. Orada bir iş başlatabilir ya da çalışan bir işi iptal edebilirsin. Birden çok sunucun varsa geçiş yapmak için üstteki ada dokun.
+**Kurulumlar** sekmesi her seferinde bir kurulumu işleri, son çalıştırmaları ve **Bağlandı** mı yoksa **Erişilemez** mi olduğuyla gösterir. Orada bir iş başlatabilir ya da çalışan bir işi iptal edebilirsin. Birden çok kurulumun varsa geçiş yapmak için üstteki ada dokun.
 
-**Tam arayüzü aç** düğmesine dokun, sunucunun kendi sayfaları bir pencerede açılır, evde doğrudan, dışarıda röle üzerinden. Sunucu adının yanındaki geri oku pencereyi kapatır.
+**Tam arayüzü aç** düğmesine dokun, kurulumun kendi sayfaları bir pencerede açılır, evde doğrudan, dışarıda röle üzerinden. Kurulum adının yanındaki geri oku pencereyi kapatır.
 
 ## Eşleşmiş bir telefonda oturum açma {#sign-in}
 
@@ -115,13 +115,13 @@ Telefon, gruptaki her sunucunun Örnekler sayfasında kendi kartını alır, And
 
 ## Ayarlar {#settings}
 
-Dişli, uygulamanın ayarlarını açar. Depolama yeri, zamanlama, kurtarma anahtarı, erişim ve sunucunun yanında orada şunları bulursun:
+Dişli, uygulamanın ayarlarını açar. Depolama yeri, zamanlama, kurtarma anahtarı, erişim ve kurulumların yanında orada şunları bulursun:
 
-- **Görünüm:** açık ya da koyu, renkler, köşeler, etiketler, animasyonlar ve dahası. Görünüm yalnızca bu telefona aittir ve sunucularını olduğu gibi bırakır. Kapattığın bildirimleri de buradan geri getirirsin.
+- **Görünüm:** açık ya da koyu, renkler, köşeler, etiketler, animasyonlar ve dahası. Görünüm yalnızca bu telefona aittir ve kurulumlarını olduğu gibi bırakır. Kapattığın bildirimleri de buradan geri getirirsin.
 - **Uygulama kilidi:** uygulamayı açtığında ekran kilidini ister, istersen parmak izi ya da yüzle, ve seçtiğin süre sonunda yeniden.
 - **“Şimdi yedekle” kutucuğu:** kutucuğu hızlı ayarlara ekler.
-- **Ayar yedeği:** sunucularını ve uygulamanın ayarlarını bir dosyaya kaydeder ve geri getirir. Parola ile dosyanın tamamı şifrelenir ve giriş bilgilerini içerebilir. Bir şey değiştirilmeden önce uygulama dosyada ne olduğunu gösterir.
-- **Bilgi:** sürüm, **Yenilikler**, bileşenler ve bir şey ters gittiğinde kopyalayabileceğin bir rapor. Raporda adres, ad ya da ifade bulunmaz.
+- **Ayar yedeği:** kurulumlarını ve uygulamanın ayarlarını bir dosyaya kaydeder ve geri getirir. Parola ile dosyanın tamamı şifrelenir ve giriş bilgilerini içerebilir. Bir şey değiştirilmeden önce uygulama dosyada ne olduğunu gösterir.
+- **Bilgi:** sürüm, **Yenilikler**, bileşenler ve bir şey ters gittiğinde kopyalayabileceğin bir **Hata raporu**. Raporda adres, ad ya da ifade bulunmaz.
 
 Uygulama telefonunun dilini konuşur.
 

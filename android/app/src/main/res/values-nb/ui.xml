@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Hvor skal det legges?</string>
     <string name="ui_pick_volume">Lagring</string>
     <string name="ui_pick_chosen">Valgt</string>
-    <string name="ui_pick_search">Søk etter mapper</string>
     <string name="ui_pick_up">Ett nivå opp</string>
-    <string name="ui_pick_none">Ingen mappe passer.</string>
     <string name="ui_pick_empty">Ingen undermapper</string>
     <string name="ui_pick_use">Bruk mappen</string>
     <string name="ui_pick_name">Navn på den nye mappen</string>

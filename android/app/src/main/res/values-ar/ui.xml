@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">إلى أين تعود؟</string>
     <string name="ui_pick_volume">التخزين</string>
     <string name="ui_pick_chosen">المختار</string>
-    <string name="ui_pick_search">ابحث عن مجلد</string>
     <string name="ui_pick_up">مستوى واحد للأعلى</string>
-    <string name="ui_pick_none">لا يوجد مجلد مطابق.</string>
     <string name="ui_pick_empty">لا توجد مجلدات فرعية</string>
     <string name="ui_pick_use">استخدم المجلد</string>
     <string name="ui_pick_name">اسم المجلد الجديد</string>

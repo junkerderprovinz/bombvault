@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Bạn muốn khôi phục về đâu?</string>
     <string name="ui_pick_volume">Lưu trữ</string>
     <string name="ui_pick_chosen">Đã chọn</string>
-    <string name="ui_pick_search">Tìm thư mục</string>
     <string name="ui_pick_up">Lên một cấp</string>
-    <string name="ui_pick_none">Không có thư mục nào khớp.</string>
     <string name="ui_pick_empty">Không có thư mục con</string>
     <string name="ui_pick_use">Dùng thư mục</string>
     <string name="ui_pick_name">Tên thư mục mới</string>

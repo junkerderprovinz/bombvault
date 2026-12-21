@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Onde o queres recuperar?</string>
     <string name="ui_pick_volume">Almacenamento</string>
     <string name="ui_pick_chosen">Escollido</string>
-    <string name="ui_pick_search">Buscar cartafoles</string>
     <string name="ui_pick_up">Subir un nivel</string>
-    <string name="ui_pick_none">Ningún cartafol coincide.</string>
     <string name="ui_pick_empty">Non hai subcartafoles</string>
     <string name="ui_pick_use">Usar cartafol</string>
     <string name="ui_pick_name">Nome do novo cartafol</string>

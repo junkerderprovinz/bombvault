@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Vart ska det?</string>
     <string name="ui_pick_volume">Lagring</string>
     <string name="ui_pick_chosen">Vald</string>
-    <string name="ui_pick_search">Sök mappar</string>
     <string name="ui_pick_up">En nivå upp</string>
-    <string name="ui_pick_none">Ingen mapp passar.</string>
     <string name="ui_pick_empty">Inga undermappar</string>
     <string name="ui_pick_use">Använd mappen</string>
     <string name="ui_pick_name">Namn på den nya mappen</string>

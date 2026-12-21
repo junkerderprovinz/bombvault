@@ -1,8 +1,8 @@
 # Android-App
 
-Die Android-App kann zweierlei, und du kannst eins davon nutzen oder beides. Sie sichert das Handy selbst mit seinen Apps und Ordnern, und sie steuert die BombVault-Server deiner Gruppe. Beim ersten Öffnen fragt sie, ob du **Dieses Handy sichern**, **Einen Server fernsteuern** oder beides möchtest. Das andere kannst du später in den Einstellungen ergänzen.
+Die Android-App kann zweierlei, und du kannst eins davon nutzen oder beides. Sie sichert das Handy selbst mit seinen Apps und Ordnern, und sie steuert die BombVault-Instanzen deiner Gruppe. Beim ersten Öffnen fragt sie, ob du **Dieses Handy sichern**, **Eine Instanz fernsteuern** oder beides möchtest. Das andere kannst du später in den Einstellungen ergänzen.
 
-Unten findest du die Reiter **Übersicht**, **Sichern**, **Wiederherstellen**, **Verlauf** und **Server**. Die Übersicht zeigt die letzte und die nächste Sicherung, wie es deinen Servern geht und unter **Das braucht dich**, was noch offen ist, zum Beispiel ein Wiederherstellungsschlüssel, den du noch nicht aufgeschrieben hast.
+Unten findest du die Reiter **Übersicht**, **Sichern**, **Wiederherstellen**, **Verlauf** und **Instanzen**. Die Übersicht zeigt die letzte und die nächste Sicherung, wie es deinen Instanzen geht und unter **Das braucht dich**, was noch offen ist, zum Beispiel ein Wiederherstellungsschlüssel, den du noch nicht aufgeschrieben hast.
 
 ## Die App besorgen {#install}
 
@@ -24,9 +24,9 @@ Solange BombVault läuft, siehst du eine Benachrichtigung. Sie sorgt dafür, das
 Du wählst ihn unter **Einstellungen, Speicherort**:
 
 - **Auf diesem Handy:** ein Ordner im Speicher des Handys, auf einer SD-Karte oder auf einem USB-Stick.
-- **Im Netzwerk:** SMB, SFTP, WebDAV oder ein gekoppelter BombVault-Server.
+- **Im Netzwerk:** SMB, SFTP oder WebDAV.
 - **In der Cloud:** Google Drive, OneDrive, Dropbox und andere mit einer Anmeldung im Browser, Dienste wie MEGA und Proton Drive mit deinen Zugangsdaten, andere mit einem API-Schlüssel oder Token aus deinem Konto und Nextcloud, ownCloud, OpenCloud, OxiCloud oder Seafile auf deinem eigenen Server. Nutzt dein Konto die Zwei-Faktor-Anmeldung, gibst du den Code bei MEGA, Proton Drive, iCloud Drive und Internxt einfach mit ein.
-- **Objektspeicher:** Amazon S3 und Dienste, die genauso arbeiten.
+- **Objektspeicher:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift und viele mehr, dazu **Eigenes S3** für jeden anderen Dienst, der wie S3 arbeitet.
 
 Bevor BombVault etwas speichert, probiert es die Verbindung aus. Eine falsche Adresse oder ein falsches Passwort fällt also sofort auf. Wird der Platz knapp, sagt dir das die Übersicht, und **Platz schaffen** listet die Sicherungen auf, die du löschen kannst. Geschützte Sicherungen und die neueste bleiben immer.
 
@@ -62,28 +62,28 @@ Installiere die App auf dem neuen Handy und tippe auf **Von einem alten Handy ü
 ## Koppeln per QR-Code {#pairing}
 
 1. Öffne auf einem beliebigen Server deiner Gruppe **Einstellungen, Kopplung** und wähle **Phrase zeigen**. Die zwölf Wörter erscheinen mit einem QR-Code daneben.
-2. Öffne in der App **Einstellungen, Server** und tippe auf **Server koppeln**. Mit **QR-Code scannen** liest das Handy den Code ein. Du kannst die Wörter auch einfügen oder eintippen. Beim ersten Öffnen des Scanners fragt Android nach der Kamera.
+2. Öffne in der App **Einstellungen, Instanzen** und tippe auf **Instanz koppeln**. Mit **QR-Code scannen** liest das Handy den Code ein. Du kannst die Wörter auch einfügen oder eintippen. Beim ersten Öffnen des Scanners fragt Android nach der Kamera.
 3. Das Handy wartet dann in der Karte **Wartet auf Freigabe** unter **Einstellungen, Kopplung** auf den Servern der Gruppe. Drück auf einem davon **Freigeben**. Die Wörter allein lassen kein neues Gerät herein, siehe [Instanzen koppeln](offsite-recovery.md#pairing).
 
 Das Handy tritt der Gruppe wie eine weitere Instanz bei und bekommt jeden Server darin. Es liest über die Gruppe ohne Anmeldung, was auf jedem Server läuft, zu Hause direkt und unterwegs über das Relay. Wie die Gruppe selbst funktioniert, beschreibt [Instanzen koppeln](offsite-recovery.md#pairing).
 
 Die App tritt der Gruppe über deren Relay bei, auch zu Hause. Steht das Relay deiner Instanzen auf **Selbstgehostet**, scanne den Code: Darin steckt die Adresse des Relays, in den zwölf Wörtern allein nicht. Bei **Diese Instanz** folgt das Handy deinen Instanzen auf dieses Relay und nimmt **ParleyPort**, solange das Relay ausfällt.
 
-**Trennen** neben einem Server nimmt ihn vom Handy. Entkoppelst du den letzten, verlässt das Handy die Gruppe.
+**Trennen** neben einer Instanz nimmt sie vom Handy. Entkoppelst du den letzten, verlässt das Handy die Gruppe.
 
 ## Unterwegs {#away}
 
-Die App versucht es zuerst mit einem Server unter seiner eigenen Adresse. Antwortet die nicht, etwa im Mobilfunknetz, öffnet sie stattdessen die Oberfläche des Servers über das Relay der Gruppe. Ein Server der Gruppe, dessen Adresse die App noch nicht kennt, wird genauso geöffnet. Antworten weder die Adresse noch das Relay, steht der Server im Reiter **Server** als **Nicht erreichbar**.
+Die App versucht es zuerst mit einem Server unter seiner eigenen Adresse. Antwortet die nicht, etwa im Mobilfunknetz, öffnet sie stattdessen die Oberfläche des Servers über das Relay der Gruppe. Ein Server der Gruppe, dessen Adresse die App noch nicht kennt, wird genauso geöffnet. Antworten weder die Adresse noch das Relay, steht der Server im Reiter **Instanzen** als **Nicht erreichbar**.
 
 Über das Relay erreicht die Seite, was ein gekoppeltes Handy zu Hause erreicht, siehe unten. Das Anmelden mit dem Passwort und das Speichern von Dateien funktionieren nur unter der eigenen Adresse des Servers. Fortschrittsbalken aktualisieren sich alle zwei Sekunden statt fortlaufend. Die Dateien der Oberfläche bleiben nach dem ersten Besuch auf dem Handy, spätere Besuche laden also schneller. Ein Server älter als 10.0.0 öffnet sich nur unter seiner eigenen Adresse.
 
 Die App nimmt eine Antwort nur an, wenn der Server sie mit dem Schlüssel signiert hat, den die App beim ersten Kennenlernen dieses Servers festgehalten hat. Antwortet der Server später mit einem anderen Schlüssel, zeigt dir die App den Fingerabdruck des neuen Schlüssels, und die Seite öffnet sich erst, nachdem du ihm vertraust.
 
-## Server wechseln {#switch}
+## Instanzen wechseln {#switch}
 
-Der Reiter **Server** zeigt immer einen Server, mit seinen Jobs, den letzten Läufen und ob er **Online** oder **Nicht erreichbar** ist. Du kannst dort einen Job starten oder einen laufenden abbrechen. Hast du mehrere Server, tippe oben auf den Namen, um zu wechseln.
+Der Reiter **Instanzen** zeigt immer eine Instanz, mit ihren Jobs, den letzten Läufen und ob sie **Verbunden** oder **Nicht erreichbar** ist. Du kannst dort einen Job starten oder einen laufenden abbrechen. Hast du mehrere Instanzen, tippe oben auf den Namen, um zu wechseln.
 
-Tippe auf **Ganze Oberfläche öffnen**, und die Seiten des Servers erscheinen in einem eigenen Fenster, zu Hause direkt und sonst über das Relay. Der Zurück-Pfeil neben dem Namen des Servers schließt es.
+Tippe auf **Ganze Oberfläche öffnen**, und die Seiten der Instanz erscheinen in einem eigenen Fenster, zu Hause direkt und sonst über das Relay. Der Zurück-Pfeil neben dem Namen der Instanz schließt es.
 
 ## Auf einem gekoppelten Handy angemeldet {#sign-in}
 
@@ -115,13 +115,13 @@ Ein Handy, das vor 10.0.0 gekoppelt wurde, beginnt bei seinem ersten Besuch nach
 
 ## Einstellungen {#settings}
 
-Das Zahnrad öffnet die Einstellungen der App. Neben Speicherort, Zeitplan, Wiederherstellungsschlüssel, Zugriff und Server findest du dort:
+Das Zahnrad öffnet die Einstellungen der App. Neben Speicherort, Zeitplan, Wiederherstellungsschlüssel, Zugriff und Instanzen findest du dort:
 
-- **Aussehen:** hell oder dunkel, Farben, Ecken, Beschriftungen, Animationen und mehr. Das Aussehen gilt nur für dieses Handy, deine Server bleiben, wie sie sind. Geschlossene Hinweise holst du hier auch zurück.
+- **Aussehen:** hell oder dunkel, Farben, Ecken, Beschriftungen, Animationen und mehr. Das Aussehen gilt nur für dieses Handy, deine Instanzen bleiben, wie sie sind. Geschlossene Hinweise holst du hier auch zurück.
 - **App-Sperre:** fragt beim Öffnen der App nach der Bildschirmsperre, auf Wunsch per Fingerabdruck oder Gesicht, und nach der Zeit, die du wählst, noch einmal.
 - **Kachel „Jetzt sichern“:** legt die Kachel in die Schnelleinstellungen.
-- **Einstellungssicherung:** speichert deine Server und die Einstellungen der App in einer Datei und holt sie zurück. Mit einem Passwort ist die ganze Datei verschlüsselt und kann deine Zugangsdaten enthalten. Bevor etwas ersetzt wird, zeigt die App, was in der Datei steckt.
-- **Info:** die Version, **Neuigkeiten**, die Komponenten und ein Bericht zum Kopieren, falls etwas schiefgeht. Er enthält keine Adresse, keinen Namen und keine Phrase.
+- **Einstellungssicherung:** speichert deine Instanzen und die Einstellungen der App in einer Datei und holt sie zurück. Mit einem Passwort ist die ganze Datei verschlüsselt und kann deine Zugangsdaten enthalten. Bevor etwas ersetzt wird, zeigt die App, was in der Datei steckt.
+- **Info:** die Version, **Neuigkeiten**, die Komponenten und ein **Fehlerbericht** zum Kopieren, falls etwas schiefgeht. Er enthält keine Adresse, keinen Namen und keine Phrase.
 
 Die App spricht die Sprache deines Handys.
 

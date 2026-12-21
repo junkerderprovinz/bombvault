@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Hvor skal det hen?</string>
     <string name="ui_pick_volume">Lager</string>
     <string name="ui_pick_chosen">Valgt</string>
-    <string name="ui_pick_search">Søg efter mapper</string>
     <string name="ui_pick_up">Et niveau op</string>
-    <string name="ui_pick_none">Ingen mappe passer.</string>
     <string name="ui_pick_empty">Ingen undermapper</string>
     <string name="ui_pick_use">Brug mappen</string>
     <string name="ui_pick_name">Navn på den nye mappe</string>

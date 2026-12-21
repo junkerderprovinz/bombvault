@@ -1,8 +1,8 @@
 # Aplicația Android
 
-Aplicația Android face două lucruri și poți folosi unul sau pe amândouă. Face copii de siguranță ale telefonului însuși, cu aplicațiile și dosarele lui, și controlează serverele BombVault din grupul tău. La prima deschidere te întreabă ce vrei: **Fă copie telefonului**, **Controlează un server** sau ambele. Pe celălalt îl poți adăuga mai târziu în setări.
+Aplicația Android face două lucruri și poți folosi unul sau pe amândouă. Face copii de siguranță ale telefonului însuși, cu aplicațiile și dosarele lui, și controlează instanțele BombVault din grupul tău. La prima deschidere te întreabă ce vrei: **Fă copie telefonului**, **Controlează o instanță** sau ambele. Pe celălalt îl poți adăuga mai târziu în setări.
 
-Jos sunt filele **Prezentare**, **Copie**, **Restaurare**, **Istoric** și **Server**. Prezentarea arată ultima copie și următoarea, cum stau serverele tale și, la **Are nevoie de tine**, ce a mai rămas de făcut, de exemplu o cheie de recuperare pe care nu ai notat-o încă.
+Jos sunt filele **Prezentare**, **Copie**, **Restaurare**, **Istoric** și **Instanțe**. Prezentarea arată ultima copie și următoarea, cum stau instanțele tale și, la **Are nevoie de tine**, ce a mai rămas de făcut, de exemplu o cheie de recuperare pe care nu ai notat-o încă.
 
 ## Obținerea aplicației {#install}
 
@@ -24,9 +24,9 @@ Cât timp BombVault rulează, vezi o notificare care are grijă ca Android să n
 Îl alegi în **Setări, Loc de stocare**:
 
 - **Pe acest telefon:** un dosar din memoria telefonului, de pe un card SD sau de pe un stick USB.
-- **În rețea:** SMB, SFTP, WebDAV sau un server BombVault împerecheat.
+- **În rețea:** SMB, SFTP sau WebDAV.
 - **În cloud:** Google Drive, OneDrive, Dropbox și altele cu autentificare în browser, servicii precum MEGA și Proton Drive cu datele tale de conectare, altele cu o cheie API sau un token din contul tău, și Nextcloud, ownCloud, OpenCloud, OxiCloud sau Seafile pe serverul tău. Dacă folosești autentificarea în doi pași, la MEGA, Proton Drive, iCloud Drive și Internxt poți introduce și codul.
-- **Stocare de obiecte:** Amazon S3 și serviciile care funcționează la fel.
+- **Stocare de obiecte:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift și multe altele, plus **S3 propriu** pentru orice alt serviciu care funcționează ca S3.
 
 BombVault încearcă conexiunea înainte să salveze ceva, așa că o adresă sau o parolă greșită se vede imediat. Când locul se umple, prezentarea îți spune, iar **Fă loc** arată copiile pe care le poți șterge. Copiile protejate și cea mai nouă rămân mereu.
 
@@ -62,28 +62,28 @@ Instalează aplicația pe telefonul nou și atinge **Mută de pe un telefon vech
 ## Împerechere prin cod QR {#pairing}
 
 1. Pe oricare server din grupul tău, deschide **Setări, Împerechere** și alege **Arată fraza**. Cele douăsprezece cuvinte apar cu un cod QR alături.
-2. În aplicație, deschide **Setări, Server** și atinge **Asociază serverul**. Atinge **Scanează cod QR** și îndreaptă telefonul spre cod, sau lipește ori tastează cuvintele. Prima dată când deschizi scanerul, Android cere acces la cameră.
+2. În aplicație, deschide **Setări, Instanțe** și atinge **Împerechează instanța**. Atinge **Scanează cod QR** și îndreaptă telefonul spre cod, sau lipește ori tastează cuvintele. Prima dată când deschizi scanerul, Android cere acces la cameră.
 3. Telefonul așteaptă apoi în cardul **Așteaptă aprobarea** de la **Setări, Împerechere** pe serverele grupului. Apasă **Aprobă** pe unul dintre ele. Cuvintele singure nu lasă să intre niciun dispozitiv nou, vezi [Împerecherea instanțelor](offsite-recovery.md#pairing).
 
 Telefonul intră în grup ca încă o instanță și primește toate serverele din el. Citește ce rulează pe fiecare server prin grup, fără autentificare, direct când ești acasă și prin releu când ești plecat. Felul în care funcționează grupul însuși este descris la [Împerecherea instanțelor](offsite-recovery.md#pairing).
 
 Aplicația intră în grup prin releul acestuia, și acasă. Dacă releul instanțelor tale este pe **Auto-găzduit**, scanează codul: el conține adresa releului, iar cele douăsprezece cuvinte singure nu. Cu **Această instanță**, telefonul urmează instanțele tale pe acel releu și folosește **ParleyPort** cât timp releul nu funcționează.
 
-**Dezasociază**, lângă un server, îl scoate de pe telefon. Când îl scoți pe ultimul, telefonul părăsește grupul.
+**Anulează împerecherea**, lângă o instanță, o scoate de pe telefon. Când o scoți pe ultima, telefonul părăsește grupul.
 
 ## În afara casei {#away}
 
-Aplicația încearcă mai întâi serverul la adresa lui proprie. Când aceasta nu răspunde, de exemplu în rețeaua mobilă, deschide în schimb interfața serverului prin releul grupului. Un server al grupului a cărui adresă aplicația încă nu o cunoaște se deschide la fel. Dacă nu răspunde nici adresa, nici releul, fila **Server** îl arată ca **Inaccesibil**.
+Aplicația încearcă mai întâi serverul la adresa lui proprie. Când aceasta nu răspunde, de exemplu în rețeaua mobilă, deschide în schimb interfața serverului prin releul grupului. Un server al grupului a cărui adresă aplicația încă nu o cunoaște se deschide la fel. Dacă nu răspunde nici adresa, nici releul, fila **Instanțe** îl arată ca **Inaccesibil**.
 
 Prin releu, pagina ajunge la ce ajunge un telefon împerecheat acasă, așa cum este descris mai jos. Autentificarea cu parola și salvarea fișierelor funcționează doar la adresa proprie a serverului. Barele de progres se actualizează o dată la două secunde, nu continuu. Fișierele interfeței rămân pe telefon după prima vizită, deci vizitele următoare se încarcă mai repede. Un server mai vechi de 10.0.0 se deschide doar la adresa lui proprie.
 
 Aplicația acceptă un răspuns doar dacă serverul l-a semnat cu cheia pe care aplicația a fixat-o la prima întâlnire cu acel server. Dacă serverul răspunde mai târziu cu altă cheie, aplicația îți arată amprenta noii chei, iar pagina se deschide doar după ce ai acceptat-o.
 
-## Schimbarea serverului {#switch}
+## Schimbarea instanței {#switch}
 
-Fila **Server** arată câte un server, cu sarcinile lui, ultimele rulări și starea lui, **Online** sau **Inaccesibil**. De acolo poți porni o sarcină sau anula una care rulează. Dacă ai mai multe servere, atinge numele de sus ca să schimbi.
+Fila **Instanțe** arată câte o instanță, cu sarcinile ei, ultimele rulări și starea ei, **Conectat** sau **Inaccesibil**. De acolo poți porni o sarcină sau anula una care rulează. Dacă ai mai multe instanțe, atinge numele de sus ca să schimbi.
 
-Atinge **Deschide interfața completă** și paginile serverului se deschid într-o fereastră, acasă direct, iar în rest prin releu. Săgeata înapoi de lângă numele serverului o închide.
+Atinge **Deschide interfața completă** și paginile instanței se deschid într-o fereastră, acasă direct, iar în rest prin releu. Săgeata înapoi de lângă numele instanței o închide.
 
 ## Autentificat pe un telefon împerecheat {#sign-in}
 
@@ -115,13 +115,13 @@ Un telefon împerecheat înainte de 10.0.0 începe să-și semneze apelurile la 
 
 ## Setări {#settings}
 
-Rotița deschide setările aplicației. Pe lângă locul de stocare, program, cheia de recuperare, acces și server, găsești acolo:
+Rotița deschide setările aplicației. Pe lângă locul de stocare, program, cheia de recuperare, acces și instanțe, găsești acolo:
 
-- **Aspect:** luminos sau întunecat, culori, colțuri, etichete, animații și altele. Aspectul ține doar de acest telefon și lasă serverele tale așa cum sunt. Tot aici readuci și anunțurile închise.
+- **Aspect:** luminos sau întunecat, culori, colțuri, etichete, animații și altele. Aspectul ține doar de acest telefon și lasă instanțele tale așa cum sunt. Tot aici readuci și anunțurile închise.
 - **Blocare aplicație:** cere blocarea ecranului când deschizi aplicația, cu amprentă sau față dacă vrei, și din nou după timpul pe care îl alegi.
 - **Dala „Fă copie acum”:** pune dala în setările rapide.
-- **Copie de siguranță a setărilor:** salvează serverele tale și setările aplicației într-un fișier și le aduce înapoi. Cu o parolă, tot fișierul este criptat și poate conține datele tale de conectare. Înainte să înlocuiască ceva, aplicația arată ce conține fișierul.
-- **Info:** versiunea, **Noutăți**, componentele și un raport de copiat când ceva nu merge. Nu conține nicio adresă, niciun nume și nicio frază.
+- **Copie de siguranță a setărilor:** salvează instanțele tale și setările aplicației într-un fișier și le aduce înapoi. Cu o parolă, tot fișierul este criptat și poate conține datele tale de conectare. Înainte să înlocuiască ceva, aplicația arată ce conține fișierul.
+- **Info:** versiunea, **Noutăți**, componentele și un **Raport de erori** de copiat când ceva nu merge. Nu conține nicio adresă, niciun nume și nicio frază.
 
 Aplicația vorbește limba telefonului tău.
 

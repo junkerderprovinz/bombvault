@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Nereye geri gelsin?</string>
     <string name="ui_pick_volume">Depolama</string>
     <string name="ui_pick_chosen">Seçilen</string>
-    <string name="ui_pick_search">Klasör ara</string>
     <string name="ui_pick_up">Bir üst düzey</string>
-    <string name="ui_pick_none">Eşleşen klasör yok.</string>
     <string name="ui_pick_empty">Alt klasör yok</string>
     <string name="ui_pick_use">Klasörü kullan</string>
     <string name="ui_pick_name">Yeni klasörün adı</string>

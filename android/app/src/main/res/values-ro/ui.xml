@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Unde să revină?</string>
     <string name="ui_pick_volume">Stocare</string>
     <string name="ui_pick_chosen">Alesă</string>
-    <string name="ui_pick_search">Caută foldere</string>
     <string name="ui_pick_up">Un nivel mai sus</string>
-    <string name="ui_pick_none">Niciun folder nu se potrivește.</string>
     <string name="ui_pick_empty">Niciun subdosar</string>
     <string name="ui_pick_use">Folosește dosarul</string>
     <string name="ui_pick_name">Numele noului dosar</string>

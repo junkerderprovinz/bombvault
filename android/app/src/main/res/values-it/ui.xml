@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Dove vuoi ripristinarlo?</string>
     <string name="ui_pick_volume">Archiviazione</string>
     <string name="ui_pick_chosen">Scelta</string>
-    <string name="ui_pick_search">Cerca cartelle</string>
     <string name="ui_pick_up">Su di un livello</string>
-    <string name="ui_pick_none">Nessuna cartella corrisponde.</string>
     <string name="ui_pick_empty">Nessuna sottocartella</string>
     <string name="ui_pick_use">Usa la cartella</string>
     <string name="ui_pick_name">Nome della nuova cartella</string>

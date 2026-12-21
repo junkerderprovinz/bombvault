@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Куди повернути?</string>
     <string name="ui_pick_volume">Сховище</string>
     <string name="ui_pick_chosen">Вибрано</string>
-    <string name="ui_pick_search">Пошук папок</string>
     <string name="ui_pick_up">На рівень вище</string>
-    <string name="ui_pick_none">Немає відповідних папок.</string>
     <string name="ui_pick_empty">Вкладених папок немає</string>
     <string name="ui_pick_use">Вибрати папку</string>
     <string name="ui_pick_name">Назва нової теки</string>

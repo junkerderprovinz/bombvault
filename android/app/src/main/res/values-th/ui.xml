@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">จะกู้คืนไปที่ไหน</string>
     <string name="ui_pick_volume">ที่จัดเก็บ</string>
     <string name="ui_pick_chosen">ที่เลือก</string>
-    <string name="ui_pick_search">ค้นหาโฟลเดอร์</string>
     <string name="ui_pick_up">ขึ้นไปหนึ่งระดับ</string>
-    <string name="ui_pick_none">ไม่มีโฟลเดอร์ที่ตรงกัน</string>
     <string name="ui_pick_empty">ไม่มีโฟลเดอร์ย่อย</string>
     <string name="ui_pick_use">ใช้โฟลเดอร์</string>
     <string name="ui_pick_name">ชื่อโฟลเดอร์ใหม่</string>

@@ -1,8 +1,8 @@
 # Application Android
 
-L'application Android fait deux choses, et vous pouvez utiliser l'une, l'autre ou les deux. Elle sauvegarde le téléphone lui-même, avec ses applis et ses dossiers, et elle pilote les serveurs BombVault de votre groupe. À la première ouverture, elle vous demande si vous voulez **Sauvegarder ce téléphone**, **Piloter un serveur** ou les deux. Vous pourrez ajouter l'autre plus tard dans les réglages.
+L'application Android fait deux choses, et vous pouvez utiliser l'une, l'autre ou les deux. Elle sauvegarde le téléphone lui-même, avec ses applis et ses dossiers, et elle pilote les instances BombVault de votre groupe. À la première ouverture, elle vous demande si vous voulez **Sauvegarder ce téléphone**, **Piloter une instance** ou les deux. Vous pourrez ajouter l'autre plus tard dans les réglages.
 
-En bas se trouvent les onglets **Aperçu**, **Sauvegarder**, **Restaurer**, **Historique** et **Serveur**. L'aperçu montre la dernière sauvegarde et la prochaine, l'état de vos serveurs et, sous **À toi de jouer**, ce qui reste à faire, par exemple une clé de récupération que vous n'avez pas encore notée.
+En bas se trouvent les onglets **Aperçu**, **Sauvegarder**, **Restaurer**, **Historique** et **Instances**. L'aperçu montre la dernière sauvegarde et la prochaine, l'état de vos instances et, sous **À toi de jouer**, ce qui reste à faire, par exemple une clé de récupération que vous n'avez pas encore notée.
 
 ## Obtenir l'application {#install}
 
@@ -24,9 +24,9 @@ Tant que BombVault tourne, vous voyez une notification qui empêche Android de l
 Vous le choisissez dans **Réglages, Lieu de stockage** :
 
 - **Sur ce téléphone :** un dossier dans la mémoire du téléphone, sur une carte SD ou sur une clé USB.
-- **Sur le réseau :** SMB, SFTP, WebDAV ou un serveur BombVault appairé.
+- **Sur le réseau :** SMB, SFTP ou WebDAV.
 - **Dans le cloud :** Google Drive, OneDrive, Dropbox et d'autres avec une connexion dans le navigateur, des services comme MEGA et Proton Drive avec vos identifiants, d'autres avec une clé API ou un jeton de votre compte, et Nextcloud, ownCloud, OpenCloud, OxiCloud ou Seafile sur votre propre serveur. Si votre compte utilise la double authentification, vous pouvez aussi saisir le code pour MEGA, Proton Drive, iCloud Drive et Internxt.
-- **Stockage objet :** Amazon S3 et les services qui fonctionnent de la même façon.
+- **Stockage objet :** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift et bien d'autres, avec **S3 personnalisé** pour tout autre service qui fonctionne comme S3.
 
 BombVault essaie la connexion avant d'enregistrer quoi que ce soit, si bien qu'une mauvaise adresse ou un mauvais mot de passe se voit tout de suite. Quand la place vient à manquer, l'aperçu le signale et **Faire de la place** liste les sauvegardes que vous pouvez supprimer. Les sauvegardes protégées et la plus récente restent toujours.
 
@@ -62,28 +62,28 @@ Installez l'application sur le nouveau téléphone et touchez **Reprendre un anc
 ## Appairage par code QR {#pairing}
 
 1. Sur n'importe quel serveur de votre groupe, ouvrez **Paramètres, Appairage** et choisissez **Afficher la phrase**. Les douze mots apparaissent avec un code QR à côté.
-2. Dans l'application, ouvrez **Réglages, Serveur** et touchez **Associer le serveur**. Touchez **Scanner un code QR** et pointez le téléphone vers le code, ou collez ou saisissez les mots. À la première ouverture du scanner, Android demande l'accès à l'appareil photo.
+2. Dans l'application, ouvrez **Réglages, Instances** et touchez **Appairer une instance**. Touchez **Scanner un code QR** et pointez le téléphone vers le code, ou collez ou saisissez les mots. À la première ouverture du scanner, Android demande l'accès à l'appareil photo.
 3. Le téléphone attend ensuite dans la carte **En attente d'approbation** sous **Paramètres, Appairage** sur les serveurs du groupe. Appuyez sur **Approuver** sur l'un d'eux. Les mots seuls ne font entrer aucun nouvel appareil, voir [Appairage des instances](offsite-recovery.md#pairing).
 
 Le téléphone rejoint le groupe comme une instance de plus et reçoit tous ses serveurs. Il lit ce qui tourne sur chaque serveur via le groupe, sans connexion, directement à la maison et via le relais à l'extérieur. Le fonctionnement du groupe lui-même est décrit sous [Appairage des instances](offsite-recovery.md#pairing).
 
 L'application rejoint le groupe via son relais, même à la maison. Si le relais de vos instances est réglé sur **Auto-hébergé**, scannez le code : il contient l'adresse du relais, ce que les douze mots seuls ne font pas. Avec **Cette instance**, le téléphone suit vos instances sur ce relais et passe par **ParleyPort** tant que ce relais ne répond pas.
 
-**Dissocier**, à côté d'un serveur, le retire du téléphone. Quand vous retirez le dernier, le téléphone quitte le groupe.
+**Dissocier**, à côté d'une instance, la retire du téléphone. Quand vous retirez la dernière, le téléphone quitte le groupe.
 
 ## Hors de chez soi {#away}
 
-L'application essaie d'abord un serveur à sa propre adresse. Quand celle-ci ne répond pas, par exemple sur le réseau mobile, elle ouvre l'interface du serveur via le relais du groupe. Un serveur du groupe dont l'application ne connaît pas encore l'adresse s'ouvre de la même façon. Si ni l'adresse ni le relais ne répondent, l'onglet **Serveur** l'affiche comme **Inaccessible**.
+L'application essaie d'abord un serveur à sa propre adresse. Quand celle-ci ne répond pas, par exemple sur le réseau mobile, elle ouvre l'interface du serveur via le relais du groupe. Un serveur du groupe dont l'application ne connaît pas encore l'adresse s'ouvre de la même façon. Si ni l'adresse ni le relais ne répondent, l'onglet **Instances** l'affiche comme **Inaccessible**.
 
 Via le relais, la page atteint ce qu'un téléphone appairé atteint à la maison, comme décrit plus bas. La connexion avec le mot de passe et l'enregistrement de fichiers ne fonctionnent qu'à l'adresse propre du serveur. Les barres de progression se mettent à jour toutes les deux secondes au lieu de façon continue. Les fichiers de l'interface restent sur le téléphone après la première visite, donc les visites suivantes se chargent plus vite. Un serveur antérieur à 10.0.0 ne s'ouvre qu'à sa propre adresse.
 
 L'application n'accepte une réponse que si le serveur l'a signée avec la clé que l'application a épinglée lors de son premier contact avec ce serveur. Si le serveur répond plus tard avec une autre clé, l'application vous montre l'empreinte de la nouvelle clé, et la page ne s'ouvre qu'après que vous l'avez approuvée.
 
-## Changer de serveur {#switch}
+## Changer d'instance {#switch}
 
-L'onglet **Serveur** montre un serveur à la fois, avec ses tâches, ses dernières exécutions et son état, **En ligne** ou **Inaccessible**. Vous pouvez y lancer une tâche ou annuler celle qui tourne. Si vous avez plusieurs serveurs, touchez le nom en haut pour en changer.
+L'onglet **Instances** montre une instance à la fois, avec ses tâches, ses dernières exécutions et son état, **Connecté** ou **Inaccessible**. Vous pouvez y lancer une tâche ou annuler celle qui tourne. Si vous avez plusieurs instances, touchez le nom en haut pour en changer.
 
-Touchez **Ouvrir l'interface complète** et les pages du serveur s'ouvrent dans une fenêtre, directement à la maison et sinon via le relais. La flèche de retour à côté du nom du serveur la ferme.
+Touchez **Ouvrir l'interface complète** et les pages de l'instance s'ouvrent dans une fenêtre, directement à la maison et sinon via le relais. La flèche de retour à côté du nom de l'instance la ferme.
 
 ## Connecté d'office sur un téléphone appairé {#sign-in}
 
@@ -115,13 +115,13 @@ Les [nœuds](nodes.md) se gèrent dans l'interface web. La session d'un téléph
 
 ## Paramètres {#settings}
 
-La roue dentée ouvre les réglages de l'application. En plus du lieu de stockage, de l'horaire, de la clé de récupération, de l'accès et du serveur, vous y trouvez :
+La roue dentée ouvre les réglages de l'application. En plus du lieu de stockage, de l'horaire, de la clé de récupération, de l'accès et des instances, vous y trouvez :
 
-- **Apparence :** clair ou sombre, couleurs, coins, libellés, animations et plus encore. L'apparence ne concerne que ce téléphone et laisse vos serveurs tels quels. Vous y retrouvez aussi les avis que vous avez fermés.
+- **Apparence :** clair ou sombre, couleurs, coins, libellés, animations et plus encore. L'apparence ne concerne que ce téléphone et laisse vos instances telles quelles. Vous y retrouvez aussi les avis que vous avez fermés.
 - **Verrouillage de l'appli :** demande le verrouillage de l'écran à l'ouverture de l'application, par empreinte ou visage si vous le souhaitez, et de nouveau après le délai que vous choisissez.
 - **Tuile « Sauvegarder maintenant » :** ajoute la tuile aux réglages rapides.
-- **Sauvegarde des réglages :** enregistre vos serveurs et les réglages de l'application dans un fichier et les récupère. Avec un mot de passe, tout le fichier est chiffré et peut contenir vos identifiants. Avant de remplacer quoi que ce soit, l'application montre ce que contient le fichier.
-- **Infos :** la version, **Nouveautés**, les composants et un rapport à copier en cas de problème. Il ne contient ni adresse, ni nom, ni phrase.
+- **Sauvegarde des réglages :** enregistre vos instances et les réglages de l'application dans un fichier et les récupère. Avec un mot de passe, tout le fichier est chiffré et peut contenir vos identifiants. Avant de remplacer quoi que ce soit, l'application montre ce que contient le fichier.
+- **Infos :** la version, **Nouveautés**, les composants et un **Rapport de bug** à copier en cas de problème. Il ne contient ni adresse, ni nom, ni phrase.
 
 L'application parle la langue de votre téléphone.
 

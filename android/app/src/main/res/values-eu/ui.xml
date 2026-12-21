@@ -183,7 +183,7 @@
     <string name="ui_pair_busy">Instantzia bilatzen</string>
     <string name="ui_pair_fail">Ezin dut instantzia aurkitu</string>
     <string name="ui_pair_fail_sub">Egiaztatu hitzak eta Interneteko konexioa. Zure instantziak bitartekari propioa erabiltzen badu, eskaneatu QR kodea, hitzek ez baitute haren helbidea.</string>
-    <string name="ui_pair_ok">%1$s zerbitzariarekin parekatuta</string>
+    <string name="ui_pair_ok">%1$s instantziarekin parekatuta</string>
     <string name="ui_pair_ok_sub">Instantzia orain Instantziak fitxan aurkituko duzu.</string>
     <string name="ui_pair_err_count">Hori %1$d hitz dira. Zehazki hamabi behar dira.</string>
     <string name="ui_pair_err_word">Ez dut ezagutzen “%1$s” hitza, %2$d. posizioan.</string>
@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Nora itzuli behar da?</string>
     <string name="ui_pick_volume">Biltegiratzea</string>
     <string name="ui_pick_chosen">Aukeratua</string>
-    <string name="ui_pick_search">Bilatu karpetak</string>
     <string name="ui_pick_up">Maila bat gora</string>
-    <string name="ui_pick_none">Ez dago bat datorren karpetarik.</string>
     <string name="ui_pick_empty">Ez dago azpikarpetarik</string>
     <string name="ui_pick_use">Erabili karpeta</string>
     <string name="ui_pick_name">Karpeta berriaren izena</string>

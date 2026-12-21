@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Para onde deve voltar?</string>
     <string name="ui_pick_volume">Armazenamento</string>
     <string name="ui_pick_chosen">Escolhida</string>
-    <string name="ui_pick_search">Buscar pastas</string>
     <string name="ui_pick_up">Subir um nível</string>
-    <string name="ui_pick_none">Nenhuma pasta corresponde.</string>
     <string name="ui_pick_empty">Nenhuma subpasta</string>
     <string name="ui_pick_use">Usar pasta</string>
     <string name="ui_pick_name">Nome da nova pasta</string>

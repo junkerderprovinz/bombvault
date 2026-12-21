@@ -1,8 +1,8 @@
 # Android-sovellus
 
-Android-sovellus tekee kahta asiaa, ja voit käyttää niistä toista tai molempia. Se varmuuskopioi itse puhelimen sovelluksineen ja kansioineen, ja sillä ohjaat ryhmäsi BombVault-palvelimia. Kun avaat sen ensimmäisen kerran, se kysyy, mitä haluat: **Varmuuskopioi tämä puhelin**, **Ohjaa palvelinta** vai molemmat. Toisen voit lisätä myöhemmin asetuksissa.
+Android-sovellus tekee kahta asiaa, ja voit käyttää niistä toista tai molempia. Se varmuuskopioi itse puhelimen sovelluksineen ja kansioineen, ja sillä ohjaat ryhmäsi BombVault-instansseja. Kun avaat sen ensimmäisen kerran, se kysyy, mitä haluat: **Varmuuskopioi tämä puhelin**, **Ohjaa instanssia** vai molemmat. Toisen voit lisätä myöhemmin asetuksissa.
 
-Alareunassa ovat välilehdet **Yleiskatsaus**, **Varmuuskopioi**, **Palauta**, **Historia** ja **Palvelin**. Yleiskatsaus näyttää viimeisimmän ja seuraavan varmuuskopion, palvelintesi tilan ja kohdassa **Tässä tarvitaan sinua** sen, mikä on vielä kesken, esimerkiksi palautusavaimen, jota et ole vielä kirjoittanut muistiin.
+Alareunassa ovat välilehdet **Yleiskatsaus**, **Varmuuskopioi**, **Palauta**, **Historia** ja **Instanssit**. Yleiskatsaus näyttää viimeisimmän ja seuraavan varmuuskopion, instanssiesi tilan ja kohdassa **Tässä tarvitaan sinua** sen, mikä on vielä kesken, esimerkiksi palautusavaimen, jota et ole vielä kirjoittanut muistiin.
 
 ## Sovelluksen hankkiminen {#install}
 
@@ -24,9 +24,9 @@ Kun BombVault on käynnissä, näet ilmoituksen, joka estää Androidia sulkemas
 Valitset sen kohdassa **Asetukset, Tallennuspaikka**:
 
 - **Tässä puhelimessa:** kansio puhelimen muistissa, SD-kortilla tai USB-tikulla.
-- **Verkossa:** SMB, SFTP, WebDAV tai pariliitetty BombVault-palvelin.
+- **Verkossa:** SMB, SFTP tai WebDAV.
 - **Pilvessä:** Google Drive, OneDrive, Dropbox ja muut, joihin kirjaudutaan selaimessa, palvelut kuten MEGA ja Proton Drive omilla tunnuksillasi, toiset tilisi API-avaimella tai tunnisteella sekä Nextcloud, ownCloud, OpenCloud, OxiCloud tai Seafile omalla palvelimellasi. Jos tililläsi on kaksivaiheinen kirjautuminen, voit antaa myös koodin palveluille MEGA, Proton Drive, iCloud Drive ja Internxt.
-- **Objektitallennus:** Amazon S3 ja samalla tavalla toimivat palvelut.
+- **Objektitallennus:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift ja monta muuta sekä **Oma S3** mille tahansa muulle palvelulle, joka toimii kuten S3.
 
 BombVault kokeilee yhteyttä ennen kuin se tallentaa mitään, joten väärä osoite tai salasana huomataan heti. Kun tila käy vähiin, yleiskatsaus kertoo siitä ja **Tee tilaa** luettelee varmuuskopiot, jotka voit poistaa. Suojatut varmuuskopiot ja uusin säilyvät aina.
 
@@ -62,28 +62,28 @@ Asenna sovellus uuteen puhelimeen ja napauta **Siirrä vanhasta puhelimesta**. A
 ## Pariliitos QR-koodilla {#pairing}
 
 1. Avaa millä tahansa ryhmäsi palvelimella **Asetukset, Pariliitos** ja valitse **Näytä lause**. Kaksitoista sanaa tulevat näkyviin, ja niiden vieressä on QR-koodi.
-2. Avaa sovelluksessa **Asetukset, Palvelin** ja napauta **Yhdistä palvelin**. Napauta **Skannaa QR-koodi** ja osoita puhelimella koodia, tai liitä tai kirjoita sanat. Kun avaat skannerin ensimmäisen kerran, Android pyytää lupaa kameraan.
+2. Avaa sovelluksessa **Asetukset, Instanssit** ja napauta **Pariuta instanssi**. Napauta **Skannaa QR-koodi** ja osoita puhelimella koodia, tai liitä tai kirjoita sanat. Kun avaat skannerin ensimmäisen kerran, Android pyytää lupaa kameraan.
 3. Puhelin odottaa sitten ryhmän palvelimilla kortissa **Odottaa hyväksyntää** kohdassa **Asetukset, Pariliitos**. Paina jollakin niistä **Hyväksy**. Pelkät sanat eivät päästä sisään uutta laitetta, katso [Instanssien pariliitos](offsite-recovery.md#pairing).
 
 Puhelin liittyy ryhmään kuin mikä tahansa muu instanssi ja saa kaikki sen palvelimet. Se lukee ryhmän kautta ilman kirjautumista, mitä kullakin palvelimella on käynnissä: kotona suoraan ja kodin ulkopuolella releen kautta. Itse ryhmän toiminta kuvataan kohdassa [Instanssien pariliitos](offsite-recovery.md#pairing).
 
 Sovellus liittyy ryhmään sen releen kautta, myös kotona. Jos instanssiesi releenä on **Itse ylläpidetty**, skannaa koodi: siinä on releen osoite, jota pelkissä kahdessatoista sanassa ei ole. Valinnalla **Tämä instanssi** puhelin seuraa instanssejasi kyseiseen releeseen ja käyttää **ParleyPort**-relettä silloin, kun se ei toimi.
 
-Palvelimen vieressä oleva **Katkaise** poistaa sen puhelimesta. Kun poistat viimeisen, puhelin poistuu ryhmästä.
+Instanssin vieressä oleva **Pura pariliitos** poistaa sen puhelimesta. Kun poistat viimeisen, puhelin poistuu ryhmästä.
 
 ## Poissa kotoa {#away}
 
-Sovellus kokeilee palvelinta ensin sen omassa osoitteessa. Jos osoite ei vastaa, esimerkiksi mobiiliverkossa, se avaa palvelimen käyttöliittymän ryhmän releen kautta. Ryhmän palvelin, jonka osoitetta sovellus ei vielä tunne, avautuu samalla tavalla. Jos ei osoite eikä rele vastaa, välilehti **Palvelin** näyttää palvelimen tilassa **Ei tavoitettavissa**.
+Sovellus kokeilee palvelinta ensin sen omassa osoitteessa. Jos osoite ei vastaa, esimerkiksi mobiiliverkossa, se avaa palvelimen käyttöliittymän ryhmän releen kautta. Ryhmän palvelin, jonka osoitetta sovellus ei vielä tunne, avautuu samalla tavalla. Jos ei osoite eikä rele vastaa, välilehti **Instanssit** näyttää palvelimen tilassa **Ei tavoitettavissa**.
 
 Releen kautta sivu yltää siihen, mihin pariliitetty puhelin yltää kotona, kuten alla kuvataan. Salasanalla kirjautuminen ja tiedostojen tallennus toimivat vain palvelimen omassa osoitteessa. Edistymispalkit päivittyvät kahden sekunnin välein eivätkä jatkuvasti. Käyttöliittymän tiedostot jäävät puhelimeen ensimmäisen käynnin jälkeen, joten myöhemmät käynnit latautuvat nopeammin. Ennen versiota 10.0.0 oleva palvelin avautuu vain omassa osoitteessaan.
 
 Sovellus hyväksyy vastauksen vain, jos palvelin on allekirjoittanut sen avaimella, jonka sovellus kiinnitti, kun se tapasi palvelimen ensimmäisen kerran. Jos palvelin vastaa myöhemmin toisella avaimella, sovellus näyttää sinulle uuden avaimen sormenjäljen, ja sivu avautuu vasta, kun luotat siihen.
 
-## Palvelimen vaihtaminen {#switch}
+## Instanssin vaihtaminen {#switch}
 
-Välilehti **Palvelin** näyttää yhden palvelimen kerrallaan: sen työt, viimeisimmät ajot ja sen, onko se **Verkossa** vai **Ei tavoitettavissa**. Voit aloittaa siellä työn tai peruuttaa käynnissä olevan. Jos palvelimia on useita, vaihda napauttamalla nimeä yläreunassa.
+Välilehti **Instanssit** näyttää yhden instanssin kerrallaan: sen työt, viimeisimmät ajot ja sen, onko se **Yhdistetty** vai **Ei tavoitettavissa**. Voit aloittaa siellä työn tai peruuttaa käynnissä olevan. Jos instansseja on useita, vaihda napauttamalla nimeä yläreunassa.
 
-Napauta **Avaa koko käyttöliittymä**, niin palvelimen omat sivut avautuvat ikkunaan, kotona suoraan ja muuten releen kautta. Palvelimen nimen vieressä oleva takaisin-nuoli sulkee sen.
+Napauta **Avaa koko käyttöliittymä**, niin instanssin omat sivut avautuvat ikkunaan, kotona suoraan ja muuten releen kautta. Instanssin nimen vieressä oleva takaisin-nuoli sulkee sen.
 
 ## Kirjautuneena pariliitetyllä puhelimella {#sign-in}
 
@@ -115,13 +115,13 @@ Ennen versiota 10.0.0 pariutettu puhelin alkaa allekirjoittaa kutsunsa ensimmäi
 
 ## Asetukset {#settings}
 
-Hammasratas avaa sovelluksen asetukset. Tallennuspaikan, aikataulun, palautusavaimen, käyttöoikeuden ja palvelimen lisäksi löydät sieltä:
+Hammasratas avaa sovelluksen asetukset. Tallennuspaikan, aikataulun, palautusavaimen, käyttöoikeuden ja instanssien lisäksi löydät sieltä:
 
-- **Ulkoasu:** vaalea tai tumma, värit, kulmat, selitteet, animaatiot ja paljon muuta. Ulkoasu koskee vain tätä puhelinta ja jättää palvelimesi ennalleen. Täältä saat takaisin myös sulkemasi ilmoitukset.
+- **Ulkoasu:** vaalea tai tumma, värit, kulmat, selitteet, animaatiot ja paljon muuta. Ulkoasu koskee vain tätä puhelinta ja jättää instanssisi ennalleen. Täältä saat takaisin myös sulkemasi ilmoitukset.
 - **Sovelluslukko:** pyytää näytön lukituksen avausta, kun avaat sovelluksen, halutessasi sormenjäljellä tai kasvoilla, ja uudelleen valitsemasi ajan jälkeen.
 - **Ruutu ”Varmuuskopioi nyt”:** lisää ruudun pika-asetuksiin.
-- **Asetusten varmuuskopio:** tallentaa palvelimesi ja sovelluksen asetukset tiedostoon ja tuo ne takaisin. Salasanalla koko tiedosto salataan, ja se voi sisältää kirjautumistietosi. Ennen kuin mitään korvataan, sovellus näyttää, mitä tiedosto sisältää.
-- **Tietoja:** versio, **Uutta**, komponentit ja raportti, jonka voit kopioida, kun jokin menee vikaan. Siinä ei ole osoitetta, nimeä eikä lausetta.
+- **Asetusten varmuuskopio:** tallentaa instanssisi ja sovelluksen asetukset tiedostoon ja tuo ne takaisin. Salasanalla koko tiedosto salataan, ja se voi sisältää kirjautumistietosi. Ennen kuin mitään korvataan, sovellus näyttää, mitä tiedosto sisältää.
+- **Tietoja:** versio, **Uutta**, komponentit ja **Virheraportti**, jonka voit kopioida, kun jokin menee vikaan. Siinä ei ole osoitetta, nimeä eikä lausetta.
 
 Sovellus puhuu puhelimesi kieltä.
 

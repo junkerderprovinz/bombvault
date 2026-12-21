@@ -100,6 +100,7 @@ fun Windows(c: AppController, host: HostState, route: String) {
             is Window.Quick -> if (window.lot == Lot.Removed) CleanupSheet(c, window.lot, close) else QuickSheet(c, window.lot, close)
             Window.NewPlan -> PlanSheet(c, close)
             is Window.PickFolder -> FolderSheet(c, window.use, close)
+            is Window.PickPlace -> PlaceSheet(c, window.area, close)
             Window.Cleanup -> CleanupSheet(c, null, close)
             Window.Tile -> TileSheet(c, close)
             Window.News -> NewsSheet(c, close)

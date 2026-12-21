@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Kur grąžinti?</string>
     <string name="ui_pick_volume">Saugykla</string>
     <string name="ui_pick_chosen">Pasirinkta</string>
-    <string name="ui_pick_search">Ieškoti aplankų</string>
     <string name="ui_pick_up">Vienu lygiu aukščiau</string>
-    <string name="ui_pick_none">Nė vienas aplankas netinka.</string>
     <string name="ui_pick_empty">Poaplankių nėra</string>
     <string name="ui_pick_use">Naudoti aplanką</string>
     <string name="ui_pick_name">Naujo aplanko pavadinimas</string>

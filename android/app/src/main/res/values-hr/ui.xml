@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Kamo treba vratiti?</string>
     <string name="ui_pick_volume">Pohrana</string>
     <string name="ui_pick_chosen">Odabrano</string>
-    <string name="ui_pick_search">Traži mape</string>
     <string name="ui_pick_up">Jednu razinu gore</string>
-    <string name="ui_pick_none">Nijedna mapa ne odgovara.</string>
     <string name="ui_pick_empty">Nema podmapa</string>
     <string name="ui_pick_use">Koristi mapu</string>
     <string name="ui_pick_name">Naziv nove mape</string>

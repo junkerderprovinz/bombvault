@@ -321,9 +321,7 @@
     <string name="ui_pick_restore">Où veux-tu le restaurer ?</string>
     <string name="ui_pick_volume">Stockage</string>
     <string name="ui_pick_chosen">Choisi</string>
-    <string name="ui_pick_search">Rechercher des dossiers</string>
     <string name="ui_pick_up">Remonter d\'un niveau</string>
-    <string name="ui_pick_none">Aucun dossier ne correspond.</string>
     <string name="ui_pick_empty">Aucun sous-dossier</string>
     <string name="ui_pick_use">Utiliser le dossier</string>
     <string name="ui_pick_name">Nom du nouveau dossier</string>
