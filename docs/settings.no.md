@@ -75,7 +75,7 @@ Flere ting krever et innloggingspassord, som gjenopprettingssettet og nøkkeldep
 
 ## Paring {#pairing}
 
-**Paring** med trinnkortene og **Generer frase** eller **Angi frase**. Når BombVault har en frase, rommer kortet **Festning** navnet på denne instansen, **Vis frase**, **Bytt** og **Forlat**, og de samme ordene tar inn instansene dine, telefonene dine og de andre appene i familien. Under det kommer enhetene som venter på **Godkjenn**, medlemmene som kortene fra siden Instanser, de andre appene i festningen med en bryter for hver tillatelse mellom appene og **Gi sikkerhetskopier tilbake til apper**, og kortet **Relay** med sine tre former og **Hva relayet ser**. Se [Paring av instanser](offsite-recovery.md#pairing) og [Festningen](offsite-recovery.md#fortress).
+**Paring** med trinnkortene og **Generer frase** eller **Angi frase**. Når BombVault har en frase, rommer kortet **Festning** navnet på denne instansen, **Vis frase**, **Bytt** og **Forlat**, og de samme ordene tar inn instansene dine, telefonene dine og de andre appene i familien. **Forlat festningen** tar denne instansen ut av festningen inntil videre etter et andre trykk, og **Bli med igjen** henter den tilbake. **Forlat** står under **Denne serveren i gruppen** og forlater også gruppen. Under det kommer enhetene som venter på **Godkjenn**, medlemmene som kortene fra siden Instanser, de andre appene i festningen med en bryter for hver tillatelse mellom appene og **Gi sikkerhetskopier tilbake til apper**, og kortet **Relay** med sine tre former og **Hva relayet ser**. Se [Paring av instanser](offsite-recovery.md#pairing) og [Festningen](offsite-recovery.md#fortress).
 
 ## Integrasjoner {#integrations}
 
