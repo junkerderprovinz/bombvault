@@ -1,63 +1,35 @@
 package api
 
 import (
-	"archive/zip"
-	"bytes"
 	"context"
 	"encoding/json"
-	"fmt"
-	"log"
 	"net/http"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/logring"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 	"github.com/junkerderprovinz/bombvault/internal/zfs"
 )
 
-// diagFile is one member of the bundle: a name and the bytes behind it.
+// diagFile is one part of the bug report: a name and the bytes behind it.
 type diagFile struct {
 	Name string
 	Data []byte
 }
 
-// diagManifest is the bundle's own cover sheet. It exists so a recipient can
-// tell at a glance what the file is, which version produced it, and above all
-// that it is REDACTED: without that line a support bundle looks exactly like a
-// configuration backup, and someone will eventually try to restore from one.
-type diagManifest struct {
-	Product   string         `json:"product"`
-	Version   string         `json:"version"`
-	CreatedAt string         `json:"createdAt"`
-	Redacted  bool           `json:"redacted"`
-	RemovedOn []string       `json:"removedOnPurpose"`
-	MCP       *diagMCP       `json:"mcp,omitempty"`
-	Notes     []string       `json:"notes"`
-	Files     []diagFileNote `json:"files"`
-}
-
-// diagFileNote is one line of the manifest's table of contents.
-type diagFileNote struct {
-	Name  string `json:"name"`
-	About string `json:"about"`
-}
-
-// diagAbout says in one sentence what each member holds.
+// diagAbout says in one sentence what each part holds.
 var diagAbout = map[string]string{
-	"summary.md":     "A short summary to paste into a GitHub issue, with what looks wrong.",
-	"manifest.json":  "What this file is, what was left out and what each member holds.",
 	"system.json":    "The operating system, kernel, processor, memory, container limits, network interfaces and mounts with their free space.",
-	"process.json":   "The process: uptime, CPU time, threads, open files, memory, Go runtime and GC figures, build and the names of the environment variables.",
-	"cpu.pprof":      "A CPU profile of the process, for go tool pprof.",
-	"cpu-top.txt":    "The functions the CPU profile found busiest.",
+	"process.json":   "The process: uptime, CPU time, threads, open files, memory, the names of the environment variables, Go runtime and GC figures and the build.",
+	"cpu-top.txt":    "The functions a short CPU profile found busiest.",
 	"goroutines.txt": "Every goroutine with its stack, grouped and counted.",
 	"heap.txt":       "Where the live memory was allocated.",
 	"tools.json":     "The restic, rclone and library versions, and whether Docker answers.",
 	"state.json":     "Pairing, relay, fortress, mDNS, schedules, running jobs and whether each backup location answers.",
+	"mcp.json":       "How many MCP keys there are, how many may start backups and how often they were used.",
 	"spike.json":     "The host integration check.",
 	"settings.json":  "The configuration with every secret removed.",
 	"dbdump.json":    "Which databases are dumped and how the last dump went.",
@@ -68,11 +40,11 @@ var diagAbout = map[string]string{
 	"log.txt":        "The recent log of this process, scrubbed.",
 }
 
-// diagMCP is everything the bundle says about the MCP keys: how many there are,
+// diagMCP is everything the report says about the MCP keys: how many there are,
 // how many may start backups, how many an APP_KEY change broke, when a client
 // last used one, and how many calls and refusals their logs hold. A key's name
 // is the operator's own word for one of their machines and the hint identifies
-// the key itself, so neither belongs in a file written to be attached to a bug
+// the key itself, so neither belongs in a text written to be posted with a bug
 // report, and neither does the log itself.
 //
 // For OAuth it says whether sign-in is on and how many clients hold a grant,
@@ -90,7 +62,7 @@ type diagMCP struct {
 	RegisteredClients  int   `json:"registeredClients"`
 }
 
-// mcpDiagnostics counts the keys for the manifest.
+// mcpDiagnostics counts the keys for mcp.json.
 func (h *Handler) mcpDiagnostics() (diagMCP, error) {
 	rows, err := h.store.ListMCPKeys()
 	if err != nil {
@@ -130,10 +102,6 @@ func (h *Handler) mcpDiagnostics() (diagMCP, error) {
 	}
 	return d, nil
 }
-
-// diagLogCap bounds the log member at the size of the ring, which zips to a
-// fraction of it.
-const diagLogCap = 1 << 20
 
 // diagDBDump is one recognised database container: what would be dumped, what
 // stands in the way, and how the last attempt ended. LastReason is the stored
@@ -280,69 +248,34 @@ func (h *Handler) dbDumpDiagnostics(ctx context.Context) ([]diagDBDump, error) {
 	return out, nil
 }
 
-// handleDiagnostics streams a redacted support bundle as a ZIP.
+// handleDiagnostics answers with the bug report as one text to paste into an
+// issue.
 // GET /api/diagnostics
 //
 // Gated by requireSignIn, like the recovery kit and the credentialed settings
-// export: this file carries the whole configuration plus the recent log, far
+// export: the text carries the whole configuration plus the recent log, far
 // more than a paired phone's session should reach.
 //
-// Never age-sealed, even when export encryption is on. The flash
-// download and the plain exports seal because they are the user's own data
-// going somewhere the user controls. This file's entire purpose is to be opened
-// by somebody else, and a sealed bundle the recipient cannot read would defeat
-// it. The redaction, not encryption, is what makes it safe to send.
-//
-// Buffered rather than streamed: a bundle is kilobytes, and building it in
-// memory means a failure halfway through still answers a clean JSON envelope
-// instead of a truncated file with a 200 on it.
+// Never age-sealed, even when export encryption is on. The text is written to
+// be read by somebody else, so the redaction, not encryption, is what makes it
+// safe to send.
 func (h *Handler) handleDiagnostics(w http.ResponseWriter, r *http.Request) {
-	if !h.requireSignIn(w, r, "downloading the diagnostics bundle") {
+	if !h.requireSignIn(w, r, "copying the bug report") {
 		return
 	}
-
-	files, err := h.buildDiagnostics(r.Context())
-	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
-	}
-
-	var buf bytes.Buffer
-	zw := zip.NewWriter(&buf)
-	for _, f := range files {
-		fw, cErr := zw.Create(f.Name)
-		if cErr != nil {
-			writeJSON(w, http.StatusOK, failEnvelope(fmt.Errorf("building the bundle: %w", cErr)))
-			return
-		}
-		if _, wErr := fw.Write(f.Data); wErr != nil {
-			writeJSON(w, http.StatusOK, failEnvelope(fmt.Errorf("building the bundle: %w", wErr)))
-			return
-		}
-	}
-	if cErr := zw.Close(); cErr != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(fmt.Errorf("building the bundle: %w", cErr)))
-		return
-	}
-
-	name := "bombvault-diagnostics-" + time.Now().Format("2006-01-02") + ".zip"
-	w.Header().Set("Content-Type", "application/zip")
-	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
-	if _, err := w.Write(buf.Bytes()); err != nil {
-		// The body is never logged, only the fact that writing it failed:
-		// the same rule the settings export follows.
-		log.Printf("api: diagnostics: writing the bundle failed: %v", err)
-	}
+	summary, parts := h.buildDiagnostics(r.Context())
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"report": reportText(summary, parts)}))
 }
 
-// buildDiagnostics assembles the members. Pure apart from its reads: it takes no
-// ResponseWriter, so the redaction can be tested without a router.
+// buildDiagnostics gathers the summary and the parts. Pure apart from its
+// reads: it takes no ResponseWriter, so the redaction can be tested without a
+// router.
 //
-// No single failing read fails the bundle. A support file that refuses to be
-// produced because one query returned an error is worthless precisely when it
-// is needed, so a failure is recorded as the member's content and the rest is
-// still collected.
-func (h *Handler) buildDiagnostics(ctx context.Context) ([]diagFile, error) {
+// No single failing read fails the report. A report that refuses to be made
+// because one query returned an error is worthless precisely when it is
+// needed, so a failure becomes the part's content and the rest is still
+// collected.
+func (h *Handler) buildDiagnostics(ctx context.Context) (string, []diagFile) {
 	var files []diagFile
 
 	add := func(name string, v any, err error) {
@@ -362,19 +295,22 @@ func (h *Handler) buildDiagnostics(ctx context.Context) ([]diagFile, error) {
 	}
 
 	// The profile goes first, so it watches the process at rest rather than
-	// the bundle being put together.
+	// the report being put together.
 	facts := h.gatherFacts(ctx, diagCPUWindow)
 	add("system.json", facts.system, nil)
 	add("process.json", facts.process, nil)
-	files = append(files, diagFile{Name: "cpu.pprof", Data: facts.cpu.Profile})
 	text("cpu-top.txt", cpuTopText(facts.cpu))
 	text("goroutines.txt", pprofText("goroutine"))
 	text("heap.txt", pprofText("heap"))
 	add("tools.json", facts.tools, nil)
 	add("state.json", facts.state, nil)
+	if mcpShipped {
+		counts, mErr := h.mcpDiagnostics()
+		add("mcp.json", counts, mErr)
+	}
 
 	// spike.json: the host-integration check, from the cache the way
-	// handleSpikeCached reads it. The probes shell out, so a bundle must not
+	// handleSpikeCached reads it. The probes shell out, so a report must not
 	// be a way to run them again on every request.
 	add("spike.json", map[string]any{"checks": facts.spikeChecks, "allOK": facts.spikeOK}, nil)
 
@@ -401,7 +337,7 @@ func (h *Handler) buildDiagnostics(ctx context.Context) ([]diagFile, error) {
 
 	// runs.json: recent history. Run.Error holds raw restic/rclone/Docker
 	// output, which handleRuns can serve as-is because it sits behind the
-	// session gate. A file meant to be attached to a public bug report cannot,
+	// session gate. A text meant to be posted in a public bug report cannot,
 	// so gatherFacts scrubs every error, and a dump or an import loses the
 	// database tool's own message. The name of the MCP key behind a run goes
 	// the same way; the id stays, and the card maps it back.
@@ -429,20 +365,13 @@ func (h *Handler) buildDiagnostics(ctx context.Context) ([]diagFile, error) {
 	}
 
 	// log.txt: the recent output, scrubbed like the run errors.
-	logText := scrubLogLines(logring.Default.String())
-	if len(logText) > diagLogCap {
-		logText = "[…older output dropped…]\n" + logText[len(logText)-diagLogCap:]
-	}
-	text("log.txt", logText)
-
-	body := files
-	files = []diagFile{{Name: "summary.md", Data: []byte(facts.summaryText())}}
-	add("manifest.json", h.diagManifest(append([]diagFile{{Name: "summary.md"}, {Name: "manifest.json"}}, body...)), nil)
-	return append(files, body...), nil
+	text("log.txt", scrubLogLines(logring.Default.String()))
+	return facts.summaryText(), files
 }
 
-// diagManifest is manifest.json for a bundle of members.
-func (h *Handler) diagManifest(members []diagFile) diagManifest {
+// diagRemoved is what the report leaves out on purpose, said at its top so
+// nobody takes it for a backup of the configuration.
+func diagRemoved() []string {
 	removed := []string{
 		"login password hash, TOTP secret and recovery codes",
 		"metrics, widget and fleet tokens",
@@ -454,32 +383,10 @@ func (h *Handler) diagManifest(members []diagFile) diagManifest {
 		"the pairing and fortress phrases, member keys and names",
 		"the values of environment variables, APP_KEY among them",
 	}
-	var mcpCounts *diagMCP
 	if mcpShipped {
 		removed = append(removed, "MCP keys, their names and what each key did (only counts are included)")
-		counts, mErr := h.mcpDiagnostics()
-		if mErr != nil {
-			log.Printf("api: diagnostics: reading the MCP key counts failed: %v", mErr)
-		}
-		mcpCounts = &counts
 	}
-	notes := make([]diagFileNote, 0, len(members))
-	for _, f := range members {
-		notes = append(notes, diagFileNote{Name: f.Name, About: diagAbout[f.Name]})
-	}
-	return diagManifest{
-		Product:   "BombVault",
-		Version:   Version,
-		CreatedAt: time.Now().Format(time.RFC3339),
-		Redacted:  true,
-		RemovedOn: removed,
-		MCP:       mcpCounts,
-		Notes: []string{
-			"This is a support bundle, not a configuration backup. Do not restore from it.",
-			"log.txt holds this process's recent output. After a container restart it starts empty; use `docker logs` for the run that failed.",
-		},
-		Files: notes,
-	}
+	return removed
 }
 
 // logDatePrefix is the date the standard logger starts every line with. Its

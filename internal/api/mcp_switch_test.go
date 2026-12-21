@@ -33,8 +33,12 @@ func TestSwitchedOffMCPServerStaysOutOfBundleAndKit(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("diagnostics: status = %d body = %s", w.Code, w.Body.String())
 	}
-	if manifest := zipMembers(t, w.Body.Bytes())["manifest.json"]; strings.Contains(strings.ToLower(manifest), "mcp") {
-		t.Errorf("the support bundle's manifest mentions MCP:\n%s", manifest)
+	members := reportMembers(t, w.Body.Bytes())
+	if _, ok := members["mcp.json"]; ok {
+		t.Errorf("the bug report carries the MCP counts")
+	}
+	if summary := members["summary"]; strings.Contains(strings.ToLower(summary), "mcp") {
+		t.Errorf("the bug report's summary mentions MCP:\n%s", summary)
 	}
 
 	w = getRaw(t, h, "/api/recovery-kit", cookie)

@@ -100,5 +100,5 @@ A **Párosítás** a lépéskártyákkal és a **Jelmondat létrehozása** vagy 
 
 - **Verzió**: a BombVault verziója és a frissítései állása. A **Frissítések keresése** megkérdezi a GitHubot a legújabb kiadásról. Az **Újdonságok** megszámolja a még nem látott változásokat, és megnyit egy ablakot, amely felsorolja őket. Ha újabb kiadás vár, helyettük annak a kiadásnak a jegyzeteit mutatja, **A frissítés módja** pedig megnyitja a [Frissítés](getting-started.md#update) részt.
 - **Összetevők**: rclone, restic és GlimStone, azokkal a verziókkal, amelyeket ez a kiadás hoz. Minden szám a saját projektje legújabb kiadását nyitja meg.
-- **Súgó**: a **Kézikönyv** megnyitja ezt a dokumentációt, a **Hibajelentés** pedig letölt egy kitakart ZIP-et egy GitHub-hibajegyhez. Ugyanez a kattintás egy rövid összegzést másol, amelyet a hibajegybe illeszthetsz. Belépési jelszó kell hozzá.
+- **Súgó**: a **Kézikönyv** megnyitja ezt a dokumentációt, a **Hibajelentés** pedig kimásol egy kitakart szöveget, amelyet egy GitHub-hibajegybe illeszthetsz. Belépési jelszó kell hozzá.
 - **Névjegy**: a projekt, a licence és az, hogyan érhető el a szerző.

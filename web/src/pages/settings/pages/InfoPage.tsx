@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { componentText, type ComponentRow, type UpdateState } from "@glimstone/core";
+import { COPIED_MS, componentText, type ComponentRow, type UpdateState } from "@glimstone/core";
 import { Button } from "../../../components/Button";
 import { IconForward } from "../../../components/glyphs";
 import { IconDiagnostics } from "../../../components/navGlyphs";
 import { BrandMark, ReadmeButton } from "../../../components/ReadmeButton";
 import { Rows, SettingRow } from "../../../components/storage/rows";
-import { checkForUpdate, downloadDiagnostics, getDiagnosticsSummary, getVersions, type ComponentVersions, type UpdateCheckRefusal } from "../../../lib/api";
+import { checkForUpdate, getDiagnostics, getVersions, type ComponentVersions, type UpdateCheckRefusal } from "../../../lib/api";
 import { MANUAL_SVG } from "../../../lib/appMarks";
 import { copyText } from "../../../lib/clipboard";
 import { useT, type TranslationKey } from "../../../lib/i18n";
@@ -80,7 +80,7 @@ export function InfoPage() {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return;
-    const id = setTimeout(() => setCopied(false), 1800);
+    const id = setTimeout(() => setCopied(false), COPIED_MS);
     return () => clearTimeout(id);
   }, [copied]);
 
@@ -124,19 +124,15 @@ export function InfoPage() {
     }
   }
 
-  // The summary is fetched and copied first, while the press still lets the
-  // page write to the clipboard, and the report downloads after it either way.
   async function bugReport() {
     try {
-      const res = await getDiagnosticsSummary();
-      if (!res.ok || !res.summary) push(res.error ?? t("vm.ssh.copyFailed"), "fail");
-      else if (await copyText(res.summary)) setCopied(true);
-      else push(t("vm.ssh.copyFailed"), "fail");
+      const res = await getDiagnostics();
+      if (!res.ok || !res.report) push(res.error ?? t("tile.info.copyRefused"), "fail");
+      else if (await copyText(res.report)) setCopied(true);
+      else push(t("tile.info.copyRefused"), "fail");
     } catch (e) {
-      push(e instanceof Error && e.message ? e.message : t("vm.ssh.copyFailed"), "fail");
+      push(e instanceof Error && e.message ? e.message : t("tile.info.copyRefused"), "fail");
     }
-    const refused = await downloadDiagnostics();
-    if (refused) push(refused, "fail");
   }
 
   const tool = (
@@ -215,13 +211,13 @@ export function InfoPage() {
             markClass="glim-docs-mark"
             newId="settings-manual"
           />
-          {/* The file goes with an issue on GitHub, so it lights up beside it. */}
+          {/* The text goes into an issue on GitHub, so it lights up beside it. */}
           <ReadmeButton
             tile="glim-tile-github"
             parts={[
               {
                 name: t("tile.info.bugReport"),
-                sub: copied ? t("tile.info.summaryCopied") : t("tile.info.download"),
+                sub: copied ? t("common.copied") : t("common.copy"),
                 onClick: () => void bugReport(),
               },
             ]}

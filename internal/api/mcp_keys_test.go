@@ -168,8 +168,8 @@ func TestMCPKeyUnusableAfterAppKeyChange(t *testing.T) {
 	if bundle.Code != http.StatusOK {
 		t.Fatalf("diagnostics: status = %d body = %s", bundle.Code, bundle.Body.String())
 	}
-	if manifest := zipMembers(t, bundle.Body.Bytes())["manifest.json"]; !strings.Contains(manifest, `"unusableKeys": 1`) {
-		t.Fatalf("the bundle does not count the key an APP_KEY change broke: %s", manifest)
+	if counts := reportMembers(t, bundle.Body.Bytes())["mcp.json"]; !strings.Contains(counts, `"unusableKeys": 1`) {
+		t.Fatalf("the bug report does not count the key an APP_KEY change broke: %s", counts)
 	}
 
 	_, m := doMCPKeyJSON(t, after, http.MethodPost, "/api/mcp/keys/"+id+"/rotate", "", mcpTestHost, cookie)

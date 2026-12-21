@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"runtime"
 	"slices"
 	"strconv"
@@ -28,8 +27,8 @@ const (
 	summaryTopCount   = 10
 )
 
-// diagFacts is what the summary is written from, gathered once for the
-// bundle and its members alike.
+// diagFacts is what the summary and the parts after it are written from,
+// gathered once.
 type diagFacts struct {
 	cpu      cpuReading
 	system   diagSystem
@@ -72,8 +71,8 @@ func (h *Handler) gatherFacts(ctx context.Context, window time.Duration) diagFac
 	return f
 }
 
-// summaryText is summary.md: what a person pastes into the issue, short
-// enough to read there and plain enough to need no file.
+// summaryText opens the bug report: what looks wrong, short enough to read
+// in the issue before anybody unfolds a part.
 func (f diagFacts) summaryText() string {
 	var b strings.Builder
 	line := func(format string, a ...any) { fmt.Fprintf(&b, "- "+format+"\n", a...) }
@@ -308,15 +307,4 @@ func joinSet(parts ...string) string {
 func firstLine(s string) string {
 	line, _, _ := strings.Cut(strings.TrimSpace(s), "\n")
 	return line
-}
-
-// handleDiagnosticsSummary answers with summary.md alone, over a shorter CPU
-// window, for the copy button beside the download.
-// GET /api/diagnostics/summary
-func (h *Handler) handleDiagnosticsSummary(w http.ResponseWriter, r *http.Request) {
-	if !h.requireSignIn(w, r, "copying the diagnostics summary") {
-		return
-	}
-	f := h.gatherFacts(r.Context(), diagSummaryWindow)
-	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"summary": f.summaryText()}))
 }

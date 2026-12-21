@@ -968,20 +968,18 @@ func TestDiagnosticsCountGrantsWithoutTheirTokensOrTheAddress(t *testing.T) {
 	if w.Code != http.StatusOK {
 		t.Fatalf("diagnostics: %d %s", w.Code, w.Body.String())
 	}
-	members := zipMembers(t, w.Body.Bytes())
-	var manifest struct {
-		MCP struct {
-			ActiveKeys        int  `json:"activeKeys"`
-			OAuthOn           bool `json:"oauthOn"`
-			ActiveGrants      int  `json:"activeGrants"`
-			RegisteredClients int  `json:"registeredClients"`
-		} `json:"mcp"`
+	members := reportMembers(t, w.Body.Bytes())
+	var mcp struct {
+		ActiveKeys        int  `json:"activeKeys"`
+		OAuthOn           bool `json:"oauthOn"`
+		ActiveGrants      int  `json:"activeGrants"`
+		RegisteredClients int  `json:"registeredClients"`
 	}
-	if err := json.Unmarshal([]byte(members["manifest.json"]), &manifest); err != nil {
+	if err := json.Unmarshal([]byte(members["mcp.json"]), &mcp); err != nil {
 		t.Fatal(err)
 	}
-	if !manifest.MCP.OAuthOn || manifest.MCP.ActiveGrants != 1 || manifest.MCP.RegisteredClients != 1 || manifest.MCP.ActiveKeys != 0 {
-		t.Fatalf("mcp counts %+v", manifest.MCP)
+	if !mcp.OAuthOn || mcp.ActiveGrants != 1 || mcp.RegisteredClients != 1 || mcp.ActiveKeys != 0 {
+		t.Fatalf("mcp counts %+v", mcp)
 	}
 	if !strings.Contains(members["log.txt"], "granted") {
 		t.Fatalf("the log did not capture the grant, so the check below proves nothing: %q", members["log.txt"])
