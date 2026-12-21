@@ -324,3 +324,29 @@ func TestARemotePlaceIsAskedForItsRoomOnceAMinute(t *testing.T) {
 }
 
 func snapshotUnix(sn restic.Snapshot) int64 { return parseSnapshotTime(sn.Time).Unix() }
+
+func TestTheNewestOfTwoBackupsInOneSecondIsTheLaterOne(t *testing.T) {
+	db, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	if err := store.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	st := store.New(db)
+	if _, err := st.CreateFileSet(store.FileSet{Name: "photos", Path: "src/photos", Enabled: true}); err != nil {
+		t.Fatal(err)
+	}
+	tags := []string{"fileset:photos"}
+	list, err := (&Service{store: st}).phoneBackupsIn("", []restic.Snapshot{
+		{ID: "earlier", Time: "2026-12-21T10:00:00.2Z", Tags: tags},
+		{ID: "later", Time: "2026-12-21T10:00:00.7Z", Tags: tags},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list) != 2 || list[0].ID != "later" || !list[0].Newest || list[1].Newest {
+		t.Errorf("got %+v", list)
+	}
+}

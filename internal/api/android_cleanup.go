@@ -64,6 +64,8 @@ type phoneBackup struct {
 	Set       string `json:"set,omitempty"`
 	Protected bool   `json:"protected"`
 	Newest    bool   `json:"newest"`
+	// time orders backups made within the same second.
+	time time.Time
 }
 
 func (b phoneBackup) item() string { return b.Package + "\n" + b.Part + "\n" + b.Set }
@@ -90,7 +92,8 @@ func (s *Service) phoneBackupsIn(repoID string, snaps []restic.Snapshot) ([]phon
 	versions := map[string][]store.AndroidAppVersion{}
 	var out []phoneBackup
 	for _, sn := range snaps {
-		b := phoneBackup{ID: sn.ID, At: parseSnapshotTime(sn.Time).Unix(), Protected: slices.Contains(sn.Tags, restic.ProtectedTag)}
+		at := parseSnapshotTime(sn.Time)
+		b := phoneBackup{ID: sn.ID, At: at.Unix(), Protected: slices.Contains(sn.Tags, restic.ProtectedTag), time: at}
 		if sn.Summary != nil {
 			b.Bytes = clampToInt64(sn.Summary.TotalBytesProcessed)
 		}
@@ -119,7 +122,7 @@ func (s *Service) phoneBackupsIn(repoID string, snaps []restic.Snapshot) ([]phon
 		}
 		out = append(out, b)
 	}
-	slices.SortStableFunc(out, func(a, b phoneBackup) int { return int(b.At - a.At) })
+	slices.SortStableFunc(out, func(a, b phoneBackup) int { return b.time.Compare(a.time) })
 	seen := map[string]bool{}
 	for i := range out {
 		out[i].Newest = !seen[out[i].item()]
