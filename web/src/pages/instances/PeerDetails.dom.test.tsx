@@ -402,8 +402,8 @@ describe("what the instance does for this server", () => {
     depositList = deposits({ sent: [sentDeposit()] });
     await open({ roles: by({ keeper: { state: "held", at: "" } }) });
     await click(within(row("keeper")).getByRole("switch"));
-    const question = screen.getByRole("dialog", { name: en["confirmDialog.title"] });
-    await click(within(question).getByRole("button", { name: en["instances.role.switchOff"] }));
+    expect(keeperCalls).toEqual(["ask:m1"]);
+    await click(within(row("keeper")).getByRole("switch"));
     expect(keeperCalls).toEqual(["ask:m1", "withdraw:m1"]);
   });
 
@@ -416,11 +416,13 @@ describe("what the instance does for this server", () => {
     expect(reloads).toContain("roles");
   });
 
-  it("withdraws a role from its switch after the question", async () => {
+  it("withdraws a role from its switch on the second press, after saying what stays", async () => {
     await open({ roles: by({ receiver: allowed() }) });
     await click(within(row("receiver")).getByRole("switch"));
-    const question = screen.getByRole("dialog", { name: en["confirmDialog.title"] });
-    await click(within(question).getByRole("button", { name: en["instances.role.switchOff"] }));
+    expect(withdrawn).toEqual([]);
+    expect(within(row("receiver")).getByText(en["instances.role.offAsk"])).toBeTruthy();
+    expect(within(row("receiver")).getByText("Copies already on attic stay there.")).toBeTruthy();
+    await click(within(row("receiver")).getByRole("switch"));
     expect(withdrawn).toEqual([["m1", "receiver"]]);
     expect(reloads).toContain("roles");
   });
@@ -543,16 +545,15 @@ describe("requests from the instance", () => {
     expect(reloads).toContain("roles");
   });
 
-  it("keeps an allowed role with when it was allowed, and takes it back after a question", async () => {
+  it("keeps an allowed role with when it was allowed, and takes it back on the second press", async () => {
     await open({ roles: forPeer({ receiver: allowed() }) });
     const grant = serves().querySelector('[data-request="receiver"]') as HTMLElement;
     expect(grant.textContent).toContain("Allowed 1 hour ago · Containers, Flash");
     expect(grant.textContent).not.toContain(en["instances.request"]);
     await click(within(grant).getByRole("button", { name: en["zfs.receive.revoke"] }));
-    const question = screen.getByRole("dialog", { name: en["confirmDialog.title"] });
-    expect(question.textContent).toContain("Revoke access for attic?");
-    expect(question.textContent).toContain("attic then cannot copy anything here any more.");
-    await click(within(question).getByRole("button", { name: en["zfs.receive.revokeConfirm"] }));
+    expect(decided).toEqual([]);
+    expect(within(grant).getByText("What attic copied here stays until you delete it.")).toBeTruthy();
+    await click(within(grant).getByRole("button", { name: new RegExp(en["instances.grant.revokeAsk"]) }));
     expect(decided).toEqual([["rr1", { decision: "revoke" }]]);
     expect(screen.getByText(en["zfs.receive.revoked"])).toBeTruthy();
   });
@@ -576,16 +577,16 @@ describe("requests from the instance", () => {
     expect(reloads).toContain("deposits");
   });
 
-  it("shows the deposit this server keeps for it with what was allowed, and deletes it after a question", async () => {
+  it("shows the deposit this server keeps for it with what was allowed, and deletes it on the second press", async () => {
     depositList = deposits({ kept: [keptDeposit(), keptDeposit({ ownerId: "m4", ownerName: "barn" })] });
     await open({ roles: forPeer({ keeper: { state: "held", at: "" } }) });
     const rows = [...serves().querySelectorAll("[data-kept]")] as HTMLElement[];
     expect(rows.map((r) => r.getAttribute("data-kept"))).toEqual(["m1"]);
     expect(rows[0].textContent).toContain("Key deposit of attic");
     await click(within(rows[0]).getByRole("button", { name: en["common.delete"] }));
-    const question = screen.getByRole("dialog", { name: en["confirmDialog.title"] });
-    expect(question.textContent).toContain("Delete the key deposit of attic?");
-    await click(within(question).getByRole("button", { name: en["common.delete"] }));
+    expect(keeperCalls).toEqual([]);
+    expect(within(rows[0]).getByText("A new install can then no longer get attic's key from here.")).toBeTruthy();
+    await click(within(rows[0]).getByRole("button", { name: new RegExp(en["confirmButton.delete"]) }));
     expect(keeperCalls).toEqual(["drop:m1"]);
   });
 

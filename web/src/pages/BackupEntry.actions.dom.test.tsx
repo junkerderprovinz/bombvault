@@ -343,7 +343,7 @@ describe("a container that is gone", () => {
     const menu = await openMenu();
     expect(menu.queryByRole("button", { name: en["containers.deleteBackups"] })).toBeNull();
     await press(menu.getByRole("button", { name: en["vms.removeEntry"] }));
-    await confirmWith(en["vms.removeEntry"]);
+    await choose(en["confirmButton.remove"]);
     await waitFor(() => expect(forgetContainer).toHaveBeenCalledWith("pihole"));
     expect(deleteBackups).not.toHaveBeenCalled();
     expect(await screen.findByText("at /backups?kind=container")).toBeTruthy();
@@ -354,7 +354,7 @@ describe("a container that is gone", () => {
     const menu = await openMenu();
     expect(menu.queryByRole("button", { name: en["vms.removeEntry"] })).toBeNull();
     await press(menu.getByRole("button", { name: en["containers.deleteBackups"] }));
-    await confirmWith(en["containers.deleteBackups"]);
+    await choose(en["entry.deleteBackupsAsk"]);
     await waitFor(() => expect(deleteBackups).toHaveBeenCalledWith("pihole"));
     expect(forgetContainer).not.toHaveBeenCalled();
   });
@@ -387,7 +387,7 @@ describe("a VM that is gone", () => {
     const menu = await openMenu();
     expect(menu.queryByRole("button", { name: en["containers.deleteBackups"] })).toBeNull();
     await press(menu.getByRole("button", { name: en["vms.removeEntry"] }));
-    await confirmWith(en["vms.removeEntry"]);
+    await choose(en["confirmButton.remove"]);
     await waitFor(() => expect(forgetVM).toHaveBeenCalledWith(OLD_VM_KEY));
     expect(deleteBackupsVM).not.toHaveBeenCalled();
     expect(await screen.findByText("at /backups?kind=vm")).toBeTruthy();
@@ -399,7 +399,8 @@ describe("a VM that is gone", () => {
     const menu = await openMenu();
     expect(menu.queryByRole("button", { name: en["vms.removeEntry"] })).toBeNull();
     await press(menu.getByRole("button", { name: en["containers.deleteBackups"] }));
-    await confirmWith(en["containers.deleteBackups"]);
+    expect(screen.getByText(en["vms.deleteBackupsWarn"])).toBeTruthy();
+    await choose(en["entry.deleteBackupsAsk"]);
     await waitFor(() => expect(deleteBackupsVM).toHaveBeenCalledWith(OLD_VM_KEY, "local"));
     expect(forgetVM).not.toHaveBeenCalled();
   });
@@ -424,11 +425,12 @@ describe("a VM", () => {
     expect(api.getTimeline).toHaveBeenCalledWith("vms", "win11");
   });
 
-  it("deletes its local backups after the question that names them", async () => {
+  it("deletes its local backups once its button has asked and said that off-site copies stay", async () => {
     await renderPage("/backups/vm/win11");
     await choose(en["entry.deleteLocal"]);
-    expect(within(await screen.findByRole("dialog")).getByText(en["snapshots.deleteAllConfirm"])).toBeTruthy();
-    await confirmWith(en["snapshots.deleteAll"]);
+    expect(deleteBackupsVM).not.toHaveBeenCalled();
+    expect(screen.getByText(en["entry.deleteLocalWarn"])).toBeTruthy();
+    await choose(en["entry.deleteLocalAsk"]);
     await waitFor(() => expect(deleteBackupsVM).toHaveBeenCalledWith("win11", "local"));
   });
 
@@ -436,7 +438,7 @@ describe("a VM", () => {
     await renderPage("/backups/vm/win11");
     const reads = vi.mocked(api.getTimeline).mock.calls.length;
     await choose(en["entry.deleteLocal"]);
-    await confirmWith(en["snapshots.deleteAll"]);
+    await choose(en["entry.deleteLocalAsk"]);
     await waitFor(() => expect(vi.mocked(api.getTimeline).mock.calls.length).toBeGreaterThan(reads));
   });
 });
@@ -479,7 +481,7 @@ describe("taking over the entry of a renamed container", () => {
     await renderPage("/backups/container/gitea");
     const before = mocks.getBackupItem.mock.calls.length;
     await press(await screen.findByRole("button", { name: en["renameSides.takeThis"] }));
-    await confirmWith(en["takeover.accept"]);
+    await press(screen.getByRole("button", { name: en["takeover.acceptAsk"].replace("{old}", "gitea-old") }));
     await waitFor(() => expect(takeOverContainer).toHaveBeenCalledWith("gitea", "gitea-old"));
     await waitFor(() => expect(mocks.getBackupItem.mock.calls.length).toBeGreaterThan(before));
   });
@@ -520,7 +522,7 @@ describe("taking over the entry of a renamed VM", () => {
     serveEntries(mocks, { items, vms: [fresh({ renameFrom: OLD_VM_KEY, renameReason: "libvirt-uuid" })] });
     await renderPage("/backups/vm/win11");
     await press(await screen.findByRole("button", { name: en["renameSides.takeThis"] }));
-    await confirmWith(en["takeover.accept"]);
+    await press(screen.getByRole("button", { name: en["takeover.acceptAsk"].replace("{old}", OLD_VM_KEY) }));
     await waitFor(() => expect(takeOverVM).toHaveBeenCalledWith("win11", OLD_VM_KEY));
     expect(takeOverVM).not.toHaveBeenCalledWith(WIN11.name, expect.anything());
   });
@@ -739,7 +741,7 @@ describe("a delete the server refuses over the login", () => {
     deleteBackups.mockResolvedValue(locked);
     await renderPage("/backups/container/pihole");
     await choose(en["containers.deleteBackups"]);
-    await confirmWith(en["containers.deleteBackups"]);
+    await choose(en["entry.deleteBackupsAsk"]);
     await waitFor(() => expect(pushed.map((toast) => toast.message)).toEqual([locked.error]));
   });
 
@@ -747,7 +749,7 @@ describe("a delete the server refuses over the login", () => {
     deleteBackupsVM.mockResolvedValue(phone);
     await renderPage("/backups/vm/win11");
     await choose(en["entry.deleteLocal"]);
-    await confirmWith(en["snapshots.deleteAll"]);
+    await choose(en["entry.deleteLocalAsk"]);
     const ask = within(await screen.findByRole("dialog"));
     expect(ask.getByText(en["secrets.ownLoginNeeded"])).toBeTruthy();
     expect(ask.getByRole("button", { name: en["secrets.signInHere"] })).toBeTruthy();

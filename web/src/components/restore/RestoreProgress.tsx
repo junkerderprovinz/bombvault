@@ -104,7 +104,7 @@ export function RestoreProgress({
               cancelKey={cancelKey}
               inPlace={inPlace}
               name={name}
-              confirmText={cancelConfirm}
+              warning={cancelConfirm}
               t={t}
               cancelledRef={cancelledRef}
             />

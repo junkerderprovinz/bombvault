@@ -463,35 +463,34 @@ describe("the tabs", () => {
 });
 
 describe("the actions of the corner", () => {
-  it("warns once that a container stops, then starts its backup", async () => {
+  it("asks once on its button that a container stops, then starts its backup", async () => {
     await renderPage("/backups/container/immich");
     await press(corner().getByRole("button", { name: en["containers.backupNow"] }));
     expect(backupNow).not.toHaveBeenCalled();
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByText(en["containers.stopWarning"])).toBeTruthy();
-    await press(within(dialog).getByRole("button", { name: en["containers.backupNow"] }));
+    expect(screen.getByText(en["containers.stopWarn"])).toBeTruthy();
+    await press(corner().getByRole("button", { name: en["containers.stopAsk"] }));
     await waitFor(() => expect(backupNow).toHaveBeenCalledWith("immich"));
   });
 
-  it("starts nothing when the warning is declined, and asks again the next time", async () => {
+  it("starts nothing when the question is let go, and asks again the next time", async () => {
     await renderPage("/backups/container/immich");
     await press(corner().getByRole("button", { name: en["containers.backupNow"] }));
-    await press(within(screen.getByRole("dialog")).getByRole("button", { name: en["common.cancel"] }));
+    fireEvent.keyDown(corner().getByRole("button", { name: en["containers.stopAsk"] }), { key: "Escape" });
     expect(backupNow).not.toHaveBeenCalled();
     await press(corner().getByRole("button", { name: en["containers.backupNow"] }));
-    expect(within(screen.getByRole("dialog")).getByText(en["containers.stopWarning"])).toBeTruthy();
+    expect(screen.getByText(en["containers.stopWarn"])).toBeTruthy();
   });
 
-  it("does not warn a browser that has answered the warning before", async () => {
+  it("does not ask a browser that has answered before", async () => {
     await renderPage("/backups/container/immich");
     await press(corner().getByRole("button", { name: en["containers.backupNow"] }));
-    await press(within(screen.getByRole("dialog")).getByRole("button", { name: en["containers.backupNow"] }));
+    await press(corner().getByRole("button", { name: en["containers.stopAsk"] }));
     await waitFor(() => expect(backupNow).toHaveBeenCalledTimes(1));
     cleanup();
 
     await renderPage("/backups/container/immich");
     await press(corner().getByRole("button", { name: en["containers.backupNow"] }));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByText(en["containers.stopWarn"])).toBeNull();
     await waitFor(() => expect(backupNow).toHaveBeenCalledTimes(2));
   });
 
@@ -505,7 +504,7 @@ describe("the actions of the corner", () => {
       localStorage.setItem("bv-container-stop-ack", "1");
       await renderPage("/backups/container/immich");
       await press(corner().getByRole("button", { name: en["containers.backupNow"] }));
-      expect(within(screen.getByRole("dialog")).getByText(en["containers.stopWarning"])).toBeTruthy();
+      expect(screen.getByText(en["containers.stopWarn"])).toBeTruthy();
       expect(backupNow).not.toHaveBeenCalled();
     } finally {
       refused.mockRestore();
@@ -646,8 +645,8 @@ describe("the actions beside the name", () => {
     const window = screen.getByRole("dialog", { name: en["entry.menu.link"] });
     expect(within(window).getByText("pihole")).toBeTruthy();
     await press(within(window).getByRole("button", { name: en["takeover.accept"] }));
-    const question = (await screen.findAllByRole("dialog")).find((dialog) => dialog !== window)!;
-    await press(within(question).getByRole("button", { name: en["takeover.accept"] }));
+    expect(takeOverContainer).not.toHaveBeenCalled();
+    await press(within(window).getByRole("button", { name: en["takeover.acceptAsk"].replace("{old}", "pihole") }));
     await waitFor(() => expect(takeOverContainer).toHaveBeenCalledWith("gitea", "pihole"));
   });
 
@@ -678,7 +677,9 @@ describe("removing an entry", () => {
   it("deletes the backups of a container that is gone with its entry, which the server keeps otherwise", async () => {
     await renderPage("/backups/container/pihole");
     await choose(en["containers.deleteBackups"]);
-    await press(within(screen.getByRole("dialog")).getByRole("button", { name: en["containers.deleteBackups"] }));
+    expect(deleteBackups).not.toHaveBeenCalled();
+    expect(screen.getByText(en["containers.deleteBackupsWarn"])).toBeTruthy();
+    await choose(en["entry.deleteBackupsAsk"]);
     await waitFor(() => expect(deleteBackups).toHaveBeenCalledWith(PIHOLE.key));
     await waitFor(() => expect(screen.getByText("at /backups?kind=container")).toBeTruthy());
   });
@@ -689,7 +690,8 @@ describe("removing an entry", () => {
     });
     await renderPage("/backups/container/pihole");
     await choose(en["vms.removeEntry"]);
-    await press(within(screen.getByRole("dialog")).getByRole("button", { name: en["vms.removeEntry"] }));
+    expect(screen.getByText(en["entry.removeEntryWarn"])).toBeTruthy();
+    await choose(en["confirmButton.remove"]);
     await waitFor(() => expect(forgetContainer).toHaveBeenCalledWith("pihole"));
   });
 

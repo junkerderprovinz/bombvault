@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useT as useTranslation, type TranslationKey, type useT } from "../lib/i18n";
 import { formatRecent } from "../lib/reltime";
-import { backupFacts, newerSide, useTakeOver, type BackupFacts, type TakeoverEntry } from "../lib/useTakeOver";
+import { backupFacts, newerSide, takeoverWarning, useTakeOver, type BackupFacts, type TakeoverEntry } from "../lib/useTakeOver";
 import { Badge } from "./Badge";
 import { Button } from "./Button";
+import { ConfirmButton } from "./ConfirmButton";
 import { IconConfirm } from "./glyphs";
 import { IconDatabase } from "./navGlyphs";
 import { InfoBubble } from "./InfoBubble";
@@ -132,7 +133,7 @@ export function RenameTakeoverRow({
   const [old, setOld] = useState<BackupFacts | null>(null);
   const [current, setCurrent] = useState<BackupFacts | null>(null);
   const [shake, setShake] = useState(0);
-  const { takeOver, busy, confirmDialog } = useTakeOver(entry, onDone, t);
+  const { takeOver, busy } = useTakeOver(entry, onDone, t);
   const rowRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -185,13 +186,14 @@ export function RenameTakeoverRow({
           t={t}
           lang={lang}
         >
-          <Button
+          <ConfirmButton
             key={shake}
             label={t("renameSides.takeThis")}
             labelKey={null}
             glyph={<IconConfirm />}
-            tone="accent"
-            onClick={() => void takeOver(from, old?.count ?? null, () => setShake((n) => n + 1))}
+            question={t("takeover.acceptAsk").replace("{old}", from)}
+            warning={takeoverWarning(t, entry, from, old?.count ?? null)}
+            onConfirm={() => void takeOver(from, () => setShake((n) => n + 1))}
             disabled={busy}
             busy={busy}
             className={`glim-btn-wrap w-full ${shake ? "glim-shake" : ""}`}
@@ -199,7 +201,6 @@ export function RenameTakeoverRow({
         </Side>
       </div>
       <p className="glim-sides-foot">{t("renameSides.footApart")}</p>
-      {confirmDialog}
     </div>
   );
 }

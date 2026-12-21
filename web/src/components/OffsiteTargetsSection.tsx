@@ -13,7 +13,7 @@ import {
 } from "../lib/api";
 import type { NewTargetExclusion } from "../lib/api";
 import { credSetLabel, useCloudCredSets } from "../lib/useCloudCredSets";
-import { offsiteTargetsChanged, subscribeOffsiteTargets, type OffsiteDomain } from "../lib/useOffsiteTargets";
+import { offsiteTargetLabel, offsiteTargetsChanged, subscribeOffsiteTargets, type OffsiteDomain } from "../lib/useOffsiteTargets";
 import { useT } from "../lib/i18n";
 import { STORAGE_CLASSES } from "../lib/storageClasses";
 import { SelectField } from "./SelectField";
@@ -25,16 +25,16 @@ import { CompressionSelector } from "./CompressionSelector";
 import { Badge, type BadgeSize } from "./Badge";
 import { CardFoot } from "../pages/settings/shared";
 import { Button } from "./Button";
+import { ConfirmButton } from "./ConfirmButton";
 import { IconAdd } from "./Sidebar";
 import { withLtrFragments, REPO_LOCAL_HINT_LTR_FRAGMENTS } from "../lib/ltrFragments";
 import { useToast } from "../lib/toast";
-import { useConfirm } from "../lib/useConfirm";
 import { destinationsChanged, useDestinations } from "../lib/useDestinations";
 import { useNamedRepos } from "../lib/useNamedRepos";
 import { isPlacementDomain, offQualifier } from "../lib/placement";
 import { placementErrorText, pushSaveWarnings } from "../lib/placementCodes";
 import { placementChanged } from "../lib/placementEvents";
-import { alsoDirectText, directAsk, directUse, retentionLowered } from "../lib/directRepo";
+import { alsoDirectText, directUse, retentionLowered, type DirectUse } from "../lib/directRepo";
 import { useNewTargetQuestion } from "./placement/NewTargetQuestion";
 import { offsiteVerdict } from "../lib/offsiteVerdict";
 import { useTestVerdict } from "../lib/useTestVerdict";
@@ -59,6 +59,20 @@ const ROW_BADGE_SIZE: BadgeSize = "medium";
 type Domain = OffsiteDomain;
 type T = ReturnType<typeof useT>["t"];
 type SaveState = "idle" | "saving";
+
+// A save that lowers retention or turns off append-only prunes the direct
+// repository's own backups the same way it would the target's, so Save asks
+// first and says what the direct repository loses.
+function directRisk(t: T, use: DirectUse, after: OffsiteTarget): { question: string; warning: string } | null {
+  const keepsLess = retentionLowered(use.target, after);
+  const dropsAppendOnly = use.target.immutable && !after.immutable;
+  if (!keepsLess && !dropsAppendOnly) return null;
+  const warning = dropsAppendOnly ? (keepsLess ? "offsite.directBothWarn" : "offsite.directAppendOnlyOffWarn") : "offsite.directKeepLessWarn";
+  return {
+    question: t(dropsAppendOnly ? "offsite.directAppendOnlyOffAsk" : "offsite.directKeepLessAsk"),
+    warning: t(warning).replace("{target}", () => offsiteTargetLabel(use.target)),
+  };
+}
 
 // A blank draft for a new additional target. sortOrder is assigned at save time so
 // it never shadows the primary (sortOrder 0).
@@ -180,26 +194,11 @@ export function OffsiteTargetsSection({
   const credSets = useCloudCredSets();
   const repos = useNamedRepos();
   const { destinations } = useDestinations();
-  const { confirm, confirmDialog } = useConfirm();
   const { ask, dialog: newTargetDialog } = useNewTargetQuestion();
   const { lang } = useT();
   const saved = draft ? targets.find((x) => x.id === draft.id) : undefined;
   const savedUse = saved ? directUse(saved, repos) : undefined;
-
-  // A save that lowers retention or turns off append-only prunes the direct
-  // repository's own backups the same way it would the target's, so it asks
-  // before either change goes through, once for each risk that applies.
-  async function confirmDirectChanges(before: OffsiteTarget, after: OffsiteTarget): Promise<boolean> {
-    const use = directUse(before, repos);
-    if (!use) return true;
-    if (retentionLowered(before, after) && !(await confirm(directAsk(t, lang, "offsite.directRetentionAsk", [use])))) {
-      return false;
-    }
-    if (before.immutable && !after.immutable && !(await confirm(directAsk(t, lang, "offsite.directAppendOnlyAsk", [use])))) {
-      return false;
-    }
-    return true;
-  }
+  const risk = draft && savedUse ? directRisk(t, savedUse, draft) : null;
 
   function refresh() {
     listOffsiteTargets(domain)
@@ -271,7 +270,6 @@ export function OffsiteTargetsSection({
       setSaveShake((n) => n + 1);
       return;
     }
-    if (saved && !(await confirmDirectChanges(saved, draft))) return;
     const location = draft.repo.trim();
     let alsoExclude: NewTargetExclusion | undefined;
     // The question does a round trip of its own before its dialog appears, and
@@ -392,7 +390,6 @@ export function OffsiteTargetsSection({
 
   return (
     <div className="flex flex-col gap-3">
-      {confirmDialog}
       {newTargetDialog}
       <div className="flex flex-col gap-0.5">
         <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub uppercase tracking-widest">
@@ -584,17 +581,31 @@ export function OffsiteTargetsSection({
               tone="neutral"
               onClick={closeEditor}
             />
-            <Button
-              key={saveShake}
-              label={t("offsite.targets.save")}
-              labelKey="offsite.targets.save"
-              tone="accent"
-              onClick={() => void saveDraft()}
-              disabled={saveState === "saving"}
-              busy={saveState === "saving"}
-              title={saveState === "saving" ? t("common.saving") : undefined}
-              className={saveShake ? "glim-shake" : ""}
-            />
+            {risk ? (
+              <ConfirmButton
+                key={saveShake}
+                label={t("offsite.targets.save")}
+                labelKey="offsite.targets.save"
+                question={risk.question}
+                warning={risk.warning}
+                onConfirm={() => void saveDraft()}
+                disabled={saveState === "saving"}
+                busy={saveState === "saving"}
+                className={saveShake ? "glim-shake" : ""}
+              />
+            ) : (
+              <Button
+                key={saveShake}
+                label={t("offsite.targets.save")}
+                labelKey="offsite.targets.save"
+                tone="accent"
+                onClick={() => void saveDraft()}
+                disabled={saveState === "saving"}
+                busy={saveState === "saving"}
+                title={saveState === "saving" ? t("common.saving") : undefined}
+                className={saveShake ? "glim-shake" : ""}
+              />
+            )}
           </div>
         </div>
       )}

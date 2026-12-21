@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useT } from "../../lib/i18n";
-import { countBackups, useTakeOver, type TakeoverEntry } from "../../lib/useTakeOver";
+import { countBackups, takeoverWarning, useTakeOver, type TakeoverEntry } from "../../lib/useTakeOver";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { IconApply } from "../glyphs";
 import { Rows, SettingRow } from "../storage/rows";
 
 /**
  * LinkWindow lists the entries that are not installed, for the one the
  * entry ran as before it was renamed. Taking one over moves its backups and
- * settings here.
+ * settings here. The backups are counted up front, so the button that asks
+ * can say how many go.
  */
 export function LinkWindow({
   candidates,
@@ -24,15 +26,19 @@ export function LinkWindow({
   onClose: () => void;
 }) {
   const { t } = useT();
-  const { takeOver, busy, confirmDialog } = useTakeOver(entry, onDone, t);
-  const [counting, setCounting] = useState(false);
+  const { takeOver, busy } = useTakeOver(entry, onDone, t);
+  const [counts, setCounts] = useState<Record<string, number | null>>({});
+  const names = candidates.join("\n");
 
-  async function link(from: string) {
-    setCounting(true);
-    const backups = await countBackups(entry.api, from);
-    setCounting(false);
-    await takeOver(from, backups, () => undefined);
-  }
+  useEffect(() => {
+    let alive = true;
+    for (const from of names.split("\n")) {
+      void countBackups(entry.api, from).then((n) => alive && setCounts((c) => ({ ...c, [from]: n })));
+    }
+    return () => {
+      alive = false;
+    };
+  }, [names, entry.api]);
 
   return (
     <InstanceWindow
@@ -45,17 +51,19 @@ export function LinkWindow({
       <Rows as="ul">
         {candidates.map((from) => (
           <SettingRow key={from} as="li" label={from}>
-            <Button
+            <ConfirmButton
               label={t("takeover.accept")}
               labelKey="takeover.accept"
               glyph={<IconApply />}
-              disabled={busy || counting}
-              onClick={() => void link(from)}
+              tone="neutral"
+              question={t("takeover.acceptAsk").replace("{old}", from)}
+              warning={takeoverWarning(t, entry, from, counts[from] ?? null)}
+              disabled={busy}
+              onConfirm={() => void takeOver(from, () => undefined)}
             />
           </SettingRow>
         ))}
       </Rows>
-      {confirmDialog}
     </InstanceWindow>
   );
 }

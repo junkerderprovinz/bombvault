@@ -7,9 +7,10 @@ import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { BackButton } from "../components/BackButton";
 import { Badge } from "../components/Badge";
-import { stopAcknowledged } from "../components/BackupButton";
+import { acknowledgeStop, stopAsk } from "../components/BackupButton";
 import { KindGlyph, kindHue } from "../components/backups/kinds";
 import { Button } from "../components/Button";
+import { ConfirmButton } from "../components/ConfirmButton";
 import { IconBackupNow, IconRestore } from "../components/navGlyphs";
 import { PageTitle } from "../components/PageTitle";
 import { NodeRestoreWindow } from "../components/restore/NodeRestoreWindow";
@@ -36,7 +37,6 @@ import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { formatRecent } from "../lib/reltime";
 import { secretsSentence } from "../lib/secretsRefusal";
 import { useToast } from "../lib/toast";
-import { useConfirm } from "../lib/useConfirm";
 import { useNodes } from "../lib/useNodes";
 import { useOwnLogin } from "../lib/useOwnLogin";
 import { Card } from "./settings/shared";
@@ -67,7 +67,6 @@ export function NodeEntryPage() {
   const entry = parseNodeEntryPath(params.node, params.kind, params.key);
   const { t, lang } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const ownLogin = useOwnLogin();
   const { nodes } = useNodes();
   const [item, setItem] = useState<BackupItem | null>(null);
@@ -99,9 +98,10 @@ export function NodeEntryPage() {
   useEffect(load, [load]);
 
   const name = item?.name ?? key;
+  const backupAsk = stopAsk(kind, t);
 
   async function backUp() {
-    if (kind === "container" && !(await stopAcknowledged(confirm, t))) return;
+    if (kind === "container") acknowledgeStop();
     setStarting(true);
     try {
       const res = await inNode(node, () => (kind === "container" ? backupNow(key) : backupFileSet(key)));
@@ -114,16 +114,11 @@ export function NodeEntryPage() {
     }
   }
 
+  // A folder set gets the choice of where its files go back to, so only the
+  // others replace what is there right from the row.
+  const choosesWhere = kind === "files" && !!nodeView;
+
   async function restoreFrom(snapshot: Snapshot) {
-    // A folder set gets the choice of where its files go back to.
-    if (kind === "files" && nodeView) {
-      setRestoring(snapshot);
-      return;
-    }
-    const ask = t("nodes.restoreAsk")
-      .replace("{name}", () => name)
-      .replace("{time}", () => when(snapshot));
-    if (!(await confirm(ask, { confirmKey: "snapshots.restore" }))) return;
     try {
       const res = await inNode(node, () => (kind === "container" ? restore(key, snapshot.id, true) : restoreFileSet(key, snapshot.id, true)));
       if (res.ok) {
@@ -149,7 +144,6 @@ export function NodeEntryPage() {
   return (
     <div className={PAGE_SHELL_RESPONSIVE}>
       <PageTitle>{name}</PageTitle>
-      {confirmDialog}
       {ownLogin.dialog}
       {restoring && nodeView && (
         <NodeRestoreWindow node={nodeView} setId={key} name={name} snapshot={restoring} when={when(restoring)} onClose={() => setRestoring(null)} />
@@ -167,15 +161,27 @@ export function NodeEntryPage() {
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2 max-md:justify-start">
           {item && !item.included && <Badge tone="neutral">{t("schedule.paused")}</Badge>}
-          <Button
-            label={t("containers.backupNow")}
-            labelKey="containers.backupNow"
-            glyph={<IconBackupNow />}
-            tone="accent"
-            busy={starting}
-            disabled={starting || missing || item?.installed === false}
-            onClick={() => void backUp()}
-          />
+          {backupAsk.question ? (
+            <ConfirmButton
+              label={t("containers.backupNow")}
+              labelKey="containers.backupNow"
+              glyph={<IconBackupNow />}
+              busy={starting}
+              disabled={starting || missing || item?.installed === false}
+              onConfirm={() => void backUp()}
+              {...backupAsk}
+            />
+          ) : (
+            <Button
+              label={t("containers.backupNow")}
+              labelKey="containers.backupNow"
+              glyph={<IconBackupNow />}
+              tone="accent"
+              busy={starting}
+              disabled={starting || missing || item?.installed === false}
+              onClick={() => void backUp()}
+            />
+          )}
         </div>
       </div>
 
@@ -198,7 +204,18 @@ export function NodeEntryPage() {
                   </bdi>
                 }
               >
-                <Button label={t("snapshots.restore")} labelKey="snapshots.restore" glyph={<IconRestore />} tone="neutral" onClick={() => void restoreFrom(s)} />
+                {choosesWhere ? (
+                  <Button label={t("snapshots.restore")} labelKey="snapshots.restore" glyph={<IconRestore />} tone="neutral" onClick={() => setRestoring(s)} />
+                ) : (
+                  <ConfirmButton
+                    label={t("snapshots.restore")}
+                    labelKey="snapshots.restore"
+                    glyph={<IconRestore />}
+                    tone="neutral"
+                    question={t("nodes.replaceAsk").replace("{name}", () => name)}
+                    onConfirm={() => void restoreFrom(s)}
+                  />
+                )}
               </SettingRow>
             ))}
           </Rows>

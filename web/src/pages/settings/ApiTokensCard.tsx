@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
-import { ConfirmPrompt } from "../../components/ConfirmPrompt";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { Notice } from "../../components/Notice";
 import { RevealInput } from "../../components/RevealInput";
 import { Toggle } from "../../components/Toggle";
@@ -69,8 +69,6 @@ const TOKEN_WORDING: KeyLogWording = {
   callName: (tool) => ROUTE_OF[tool] ?? tool,
 };
 
-type Pending = { kind: "rotate" | "revoke" | "purge"; item: McpKeyView };
-
 type Fresh = { key: string; id: string; hint: string };
 
 export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; passwordSet?: boolean }) {
@@ -89,7 +87,6 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState("");
   const [draft, setDraft] = useState("");
-  const [pending, setPending] = useState<Pending | null>(null);
   const [shake, setShake] = useState<Record<string, number>>({});
   const [logOf, setLogOf] = useState<McpKeyView | null>(null);
 
@@ -148,7 +145,6 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
     } finally {
       inFlight.current = false;
       setBusy(false);
-      setPending(null);
     }
   }
 
@@ -387,23 +383,25 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
               }
             >
               <Button label={t("mcp.log")} labelKey="mcp.log" tone="neutral" glyph={<IconLog />} onClick={() => setLogOf(k)} />
-              <Button
+              <ConfirmButton
                 label={t("mcp.revoke")}
                 labelKey="mcp.revoke"
+                question={t("api.revokeAsk")}
+                warning={t("mcp.revokeWarn").replace("{name}", () => k.label)}
                 tone="neutral"
-                onClick={() => setPending({ kind: "revoke", item: k })}
+                onConfirm={() => void act(`revoke:${k.id}`, () => revokeApiToken(k.id), t("api.revoked"))}
                 disabled={busy}
                 className={shake[`revoke:${k.id}`] ? "glim-shake" : ""}
-                hueIndex={hueIndex}
               />
-              <Button
+              <ConfirmButton
                 label={t("api.rotate")}
                 labelKey="api.rotate"
+                question={t("api.rotateAsk")}
+                warning={t("api.rotateWarn").replace("{name}", () => k.label)}
                 tone="neutral"
-                onClick={() => setPending({ kind: "rotate", item: k })}
+                onConfirm={() => void rotate(k)}
                 disabled={busy}
                 className={shake[`rotate:${k.id}`] ? "glim-shake" : ""}
-                hueIndex={hueIndex}
               />
             </SettingRow>
           ))}
@@ -478,15 +476,14 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                 )}
               >
                 <Button label={t("mcp.log")} labelKey="mcp.log" tone="neutral" glyph={<IconLog />} onClick={() => setLogOf(k)} />
-                <Button
+                <ConfirmButton
                   label={t("common.delete")}
                   labelKey="common.delete"
                   tone="neutral"
-                  onClick={() => setPending({ kind: "purge", item: k })}
+                  onConfirm={() => void act(`purge:${k.id}`, () => purgeApiToken(k.id), t("api.purged"))}
                   disabled={busy || k.inUse}
                   hint={k.inUse ? t("api.inUseTip") : undefined}
                   className={shake[`purge:${k.id}`] ? "glim-shake" : ""}
-                  hueIndex={hueIndex}
                 />
               </SettingRow>
             ))}
@@ -504,45 +501,6 @@ export function ApiTokensCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
         </InstanceWindow>
       )}
 
-      {pending?.kind === "rotate" && (
-        <ConfirmPrompt
-          title={t("api.rotateTitle")}
-          message={t("api.rotateConfirm").replace("{name}", pending.item.label)}
-          confirmLabel={t("api.rotate")}
-          confirmLabelKey="api.rotate"
-          cancelLabel={t("common.cancel")}
-          onConfirm={() => void rotate(pending.item)}
-          onCancel={() => setPending(null)}
-        />
-      )}
-
-      {pending?.kind === "revoke" && (
-        <ConfirmPrompt
-          title={t("api.revokeTitle")}
-          message={t("mcp.revokeConfirm").replace("{name}", pending.item.label)}
-          confirmLabel={t("mcp.revoke")}
-          confirmLabelKey="mcp.revoke"
-          confirmAsk={{ verb: "remove" }}
-          cancelLabel={t("common.cancel")}
-          onConfirm={() =>
-            void act(`revoke:${pending.item.id}`, () => revokeApiToken(pending.item.id), t("api.revoked"))
-          }
-          onCancel={() => setPending(null)}
-        />
-      )}
-
-      {pending?.kind === "purge" && (
-        <ConfirmPrompt
-          title={t("api.purgeTitle")}
-          message={t("mcp.purgeConfirm").replace("{name}", pending.item.label)}
-          confirmLabel={t("common.delete")}
-          confirmLabelKey="common.delete"
-          confirmAsk={{ verb: "delete" }}
-          cancelLabel={t("common.cancel")}
-          onConfirm={() => void act(`purge:${pending.item.id}`, () => purgeApiToken(pending.item.id), t("api.purged"))}
-          onCancel={() => setPending(null)}
-        />
-      )}
       {ownLogin.dialog}
     </Card>
   );

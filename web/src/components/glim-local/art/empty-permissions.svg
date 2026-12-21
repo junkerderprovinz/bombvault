@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" class="glim-art glim-art-scene" aria-hidden="true">
-  <defs>
-    <clipPath id="empty-permissions-clip-1"><rect x="54" y="18" width="92" height="118" rx="12" /></clipPath>
-  </defs>
-  <g id="empty-permissions-sheet" data-part="sheet" class="glim-art-l1"><g clip-path="url(#empty-permissions-clip-1)"><rect x="54" y="18" width="92" height="118" rx="12" class="glim-art-fill-stone-shade" /><polygon points="54,18 146,18 45,136 54,136" class="glim-art-fill-stone" /></g><rect x="66" y="36" width="14" height="14" rx="4" class="glim-art-fill-deep" /><rect x="88" y="40" width="44" height="6" rx="3" class="glim-art-fill-detail" /><rect x="66" y="60" width="14" height="14" rx="4" class="glim-art-fill-deep" /><rect x="88" y="64" width="32" height="6" rx="3" class="glim-art-fill-detail" /><rect x="66" y="84" width="14" height="14" rx="4" class="glim-art-fill-deep" /><rect x="88" y="88" width="40" height="6" rx="3" class="glim-art-fill-detail" /><rect x="66" y="108" width="14" height="14" rx="4" class="glim-art-fill-deep" /><rect x="88" y="112" width="28" height="6" rx="3" class="glim-art-fill-detail" /></g>
-  <g id="empty-permissions-mote-1" data-part="mote-1" class="glim-art-l4"><g class="glim-art-pop"><g class="glim-art-orbit"><circle cx="40" cy="44" r="4.5" class="glim-art-fill-accent" /><path d="M 43.18 40.82 A 4.5 4.5 0 0 1 36.82 47.18 Z" class="glim-art-fill-accent-shade" /></g></g></g>
-  <g id="empty-permissions-mote-2" data-part="mote-2" class="glim-art-l6"><g class="glim-art-pop"><g class="glim-art-orbit"><circle cx="160" cy="100" r="5.5" class="glim-art-fill-accent" /><path d="M 163.89 96.11 A 5.5 5.5 0 0 1 156.11 103.89 Z" class="glim-art-fill-accent-shade" /></g></g></g>
-</svg>

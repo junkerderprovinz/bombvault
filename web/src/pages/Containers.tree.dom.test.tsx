@@ -739,8 +739,8 @@ describe("per-root exclusion list", () => {
   });
 });
 
-// Reset selection returns the container to automatic detection. It is
-// confirmed, goes through the same one-deep queue as toggles, and sends
+// Reset selection returns the container to automatic detection. It asks on
+// its button first, goes through the same one-deep queue as toggles, and sends
 // {backupPaths: [], excludeCaches: {}} without selectionSource, since the
 // server's empty-selection guard only applies to "tree" saves. Clearing the
 // caches map as well means no --exclude-caches survives for a root the reset
@@ -752,11 +752,11 @@ describe("per-root exclusion list", () => {
 
 const NARROWED_NOTE_EN =
   "The selection now covers fewer folders than before. From the next backup on, snapshots will contain only the selected folders. Existing snapshots are unchanged.";
-const RESET_CONFIRM_EN =
-  "Reset the folder selection? The container returns to automatic detection (appdata default) and all remembered exclusions and cache-folder settings are removed.";
+const RESET_ASK_EN = "Really reset the selection?";
+const RESET_WARN_EN = "Your exclusions and cache settings go, and folders are found automatically again.";
 
 describe("Reset selection, narrowing note and hint copy", () => {
-  it("Reset selection confirms with every consequence named, clears the selection and the caches map in one PATCH, and reloads the auto-detected selection", async () => {
+  it("Reset selection asks on its button with the consequences named, clears the selection and the caches map in one PATCH, and reloads the auto-detected selection", async () => {
     // The caches map holds a true for a custom root, which the reset removes.
     // Clearing only backupPaths would leave --exclude-caches on with no switch
     // left to turn it off.
@@ -775,15 +775,10 @@ describe("Reset selection, narrowing note and hint copy", () => {
         .getAttribute("aria-checked"),
     ).toBe("true");
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Reset selection" }));
-    });
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByText(RESET_CONFIRM_EN)).toBeTruthy();
-    // The confirm button carries no status colour; the sentence above names
-    // the consequences.
-    const confirmBtn = within(dialog).getByRole("button", { name: "Confirm" });
-    expect(confirmBtn.className).not.toContain("bg-statusFailWash");
+    fireEvent.click(screen.getByRole("button", { name: "Reset selection" }));
+    expect(patches).toHaveLength(0);
+    expect(screen.getByText(RESET_WARN_EN)).toBeTruthy();
+    const confirmBtn = screen.getByRole("button", { name: RESET_ASK_EN });
 
     // The server's state after the reset: auto-detected default, no
     // exclusions, no custom row, empty caches map.
@@ -823,11 +818,9 @@ describe("Reset selection, narrowing note and hint copy", () => {
     });
     await renderEditor(true, 1700000000);
     mountsReply = mountsResponse(); // post-reset: one auto-detected include
+    fireEvent.click(screen.getByRole("button", { name: "Reset selection" }));
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Reset selection" }));
-    });
-    await act(async () => {
-      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Confirm" }));
+      fireEvent.click(screen.getByRole("button", { name: RESET_ASK_EN }));
     });
     expect(screen.queryByText(NARROWED_NOTE_EN)).toBeNull();
   });
@@ -836,11 +829,9 @@ describe("Reset selection, narrowing note and hint copy", () => {
     mountsReply = mountsResponse({ excluded: [`${MOUNT}/transcoding`] });
     await renderEditor(true, 1700000000);
     patchReplies = [{ ok: false, error: "scrubbed failure" }];
+    fireEvent.click(screen.getByRole("button", { name: "Reset selection" }));
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Reset selection" }));
-    });
-    await act(async () => {
-      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Confirm" }));
+      fireEvent.click(screen.getByRole("button", { name: RESET_ASK_EN }));
     });
     expect(screen.getByText("scrubbed failure")).toBeTruthy();
     expect(patches).toHaveLength(1);
@@ -873,13 +864,11 @@ describe("Reset selection, narrowing note and hint copy", () => {
     });
     expect(patchBodies).toHaveLength(1);
 
-    // 2. The reset is confirmed while toggle A is in flight and waits behind
+    // 2. The reset is pressed twice while toggle A is in flight and waits behind
     //    it.
+    fireEvent.click(screen.getByRole("button", { name: "Reset selection" }));
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Reset selection" }));
-    });
-    await act(async () => {
-      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Confirm" }));
+      fireEvent.click(screen.getByRole("button", { name: RESET_ASK_EN }));
     });
     expect(patchBodies).toHaveLength(1);
 
@@ -924,12 +913,10 @@ describe("Reset selection, narrowing note and hint copy", () => {
     let resolveFlip!: (r: { ok: boolean }) => void;
     patchReplies = [new Promise((res) => (resolveReset = res)), new Promise((res) => (resolveFlip = res))];
 
-    // 1. The confirmed reset PATCH goes in flight (held pending).
+    // 1. The reset PATCH goes in flight (held pending).
+    fireEvent.click(screen.getByRole("button", { name: "Reset selection" }));
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Reset selection" }));
-    });
-    await act(async () => {
-      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Confirm" }));
+      fireEvent.click(screen.getByRole("button", { name: RESET_ASK_EN }));
     });
     expect(patchBodies).toHaveLength(1);
     expect(patchBodies[0]).toEqual({ name: "tree", body: { backupPaths: [], excludeCaches: {} } });

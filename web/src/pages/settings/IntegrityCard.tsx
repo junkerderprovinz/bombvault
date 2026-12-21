@@ -28,7 +28,6 @@ import {
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { STALE_MS, useProgress, type ProgressState } from "../../lib/progress";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { useTipBubble } from "../../lib/useTipBubble";
 import { CHECK_LABEL, canDrill, drilledText, sectionsOf, type Check, type Section } from "../overview/protectionChecks";
@@ -79,7 +78,6 @@ async function unlockBoth(domain: Domain, offsite: boolean) {
 export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
   const progressMap = useProgress();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const ownLogin = useOwnLogin();
   const [domains, setDomains] = useState<DomainStatus[]>([]);
   const [items, setItems] = useState<BackupItem[]>([]);
@@ -153,8 +151,6 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
     const domain = section.status.domain as Domain;
     const name = t(KIND_LABEL[section.kind]);
     const say = (key: TranslationKey) => t(key).replace("{section}", name);
-    if (action === "prune" && !(await confirm(say("integrity.pruneAsk"), { confirmKey: "integrity.prune" }))) return;
-    if (action === "drill" && !(await confirm(t("verify.trialConfirm"), { confirmKey: "verify.trialRestore" }))) return;
     const key = `${domain}:${action}`;
     setBusy((b) => ({ ...b, [key]: true }));
     try {
@@ -206,19 +202,24 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
 
   function actionsOf(section: Section): MenuAction[] {
     const d = section.status;
-    const item = (id: Action, label: TranslationKey, glyph: ReactNode): MenuAction => ({
+    const item = (id: Action, label: TranslationKey, glyph: ReactNode, ask?: Pick<MenuAction, "question" | "warning">): MenuAction => ({
       id,
       label: t(label),
       glyph,
       onSelect: () => {
         if (!busy[`${d.domain}:${id}`]) void run(section, id);
       },
+      ...ask,
     });
+    const name = t(KIND_LABEL[section.kind]);
     const list = [item("verify", "integrity.checkReadable", <IconCheck />)];
     if (d.offsiteConfigured) list.push(item("verifyOffsite", "integrity.checkOffsite", <IconCloud />));
-    if (d.offsiteConfigured && canDrill(d.domain)) list.push(item("drill", "verify.trialRestore", <IconRestore />));
+    if (d.offsiteConfigured && canDrill(d.domain)) list.push(item("drill", "verify.trialRestore", <IconRestore />, { question: t("verify.trialAsk"), warning: t("verify.trialWarn") }));
     if (d.offsiteConfigured && d.offsiteImmutable) list.push(item("tamper", "verify.tamper", <IconShieldOn />));
-    list.push(item("unlock", "integrity.unlock", <IconUnlock />), item("prune", "integrity.prune", <IconPrune />));
+    list.push(
+      item("unlock", "integrity.unlock", <IconUnlock />),
+      item("prune", "integrity.prune", <IconPrune />, { question: t("integrity.pruneAsk").replace("{section}", name), warning: t("integrity.pruneWarn") })
+    );
     return list;
   }
 
@@ -258,7 +259,6 @@ export function IntegrityCard({ t, hueIndex }: { t: T; hueIndex?: number }) {
           );
         })}
       </Rows>
-      {confirmDialog}
       {ownLogin.dialog}
     </Card>
   );

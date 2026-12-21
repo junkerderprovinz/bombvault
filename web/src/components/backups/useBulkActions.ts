@@ -22,7 +22,6 @@ import { refusedAsBusy, startEntryBackup } from "../../lib/entryBackup";
 import { batchParts, canBackUp, itemProgressKey, runsNow, type BatchPart } from "../../lib/backupList";
 import type { TranslationKey } from "../../lib/i18n";
 import type { ProgressState } from "../../lib/progress";
-import type { ConfirmOptions } from "../../lib/useConfirm";
 
 type T = (key: TranslationKey, n?: number) => string;
 
@@ -73,13 +72,11 @@ export interface BulkActions {
 export function useBulkActions({
   progress,
   reload,
-  confirm,
   push,
   t,
 }: {
   progress: Record<string, ProgressState>;
   reload: () => Promise<void>;
-  confirm: (message: string, options?: ConfirmOptions) => Promise<boolean>;
   push: (message: string, severity?: "success" | "warn" | "fail") => void;
   t: T;
 }): BulkActions {
@@ -156,7 +153,6 @@ export function useBulkActions({
 
   async function cancelBackup(item: BackupItem, name: string) {
     const named = (key: TranslationKey) => t(key).replace(/\{name\}/g, name);
-    if (!(await confirm(named("backup.cancelConfirm")))) return;
     try {
       const res = await cancelRunning(itemProgressKey(item));
       if (!res.cancelled) push(named(res.reason === "committed" ? "backup.cancelTooLate" : "backup.cancelNotRunning"), "warn");

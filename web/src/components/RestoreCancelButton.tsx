@@ -1,6 +1,7 @@
-// Cancels a running restore. The confirmation depends on where the restore
-// writes: in place, the target is left partly restored and has to be restored
-// again; into a chosen folder, the partial output stays there.
+// Cancels a running restore on a second press. What the asking button warns of
+// depends on where the restore writes: in place, the target is left partly
+// restored and has to be restored again; into a chosen folder, the partial
+// output stays there.
 //
 // It posts the restore's progress key ("container:<name>", "vm:<name>",
 // "stack:<project>"). A cancelled restore is recorded as cancelled, not as a
@@ -9,8 +10,7 @@
 import { useState, type MutableRefObject } from "react";
 import { cancelRestore } from "../lib/api";
 import type { useT } from "../lib/i18n";
-import { useConfirm } from "../lib/useConfirm";
-import { Button } from "./Button";
+import { ConfirmButton } from "./ConfirmButton";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -18,7 +18,7 @@ export function RestoreCancelButton({
   cancelKey,
   inPlace,
   name,
-  confirmText,
+  warning,
   t,
   cancelledRef,
 }: {
@@ -31,23 +31,15 @@ export function RestoreCancelButton({
   name: string;
   /** Replaces the warning where cancelling leaves something else behind than a
    *  half-written folder. */
-  confirmText?: string;
+  warning?: string;
   t: T;
   /** Paired watch's cancelled flag: set true on a successful cancel so a no-run
    *  restore finishes "cancelled", not a green "Restored". */
   cancelledRef?: MutableRefObject<boolean>;
 }) {
   const [cancelling, setCancelling] = useState(false);
-  const { confirm, confirmDialog } = useConfirm();
 
   async function handle() {
-    const msg =
-      confirmText ??
-      (inPlace
-        ? t("restore.cancelConfirmInPlace").replace(/\{name\}/g, name)
-        : t("restore.cancelConfirmSafe"));
-    // The warning is in the message; the dialog has no colour of its own.
-    if (!(await confirm(msg))) return;
     setCancelling(true);
     try {
       await cancelRestore(cancelKey);
@@ -61,18 +53,17 @@ export function RestoreCancelButton({
   }
 
   return (
-    <>
-      <Button
-        label={t("restore.cancel")}
-        labelKey="restore.cancel"
-        tone="neutral"
-        onClick={() => void handle()}
-        disabled={cancelling}
-        busy={cancelling}
-        title={cancelling ? t("restore.cancelling") : undefined}
-        className="self-start"
-      />
-      {confirmDialog}
-    </>
+    <ConfirmButton
+      label={t("restore.cancel")}
+      labelKey="restore.cancel"
+      question={t("restore.cancelAsk")}
+      warning={warning ?? (inPlace ? t("restore.cancelWarnInPlace").replace(/\{name\}/g, name) : t("restore.cancelWarnSafe"))}
+      tone="neutral"
+      onConfirm={() => void handle()}
+      disabled={cancelling}
+      busy={cancelling}
+      title={cancelling ? t("restore.cancelling") : undefined}
+      className="self-start"
+    />
   );
 }

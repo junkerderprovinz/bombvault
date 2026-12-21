@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { rolePress, watchArmed } from "@glimstone/core";
 
 import { InfoBubble } from "../../components/InfoBubble";
 import { IconKey, IconLatest } from "../../components/glyphs";
@@ -44,15 +45,20 @@ const FILL: Record<RoleState, string> = {
   off: "bg-stone-surface2 text-stone-textMuted",
 };
 
+const ARMED_FILL = "bg-statusWarnWash text-statusWarn shadow-[inset_0_0_0_1.5px_currentColor]";
+
 /** RoleTile is one role on an instance's card: filled while it is on or
  *  asked for, flat while it is off. With `onToggle` it is the button that
- *  asks for the role or gives it up. */
+ *  asks for the role or gives it up, and giving it up takes a second press:
+ *  the first turns its line into the question, as GlimStone's RoleToggle does,
+ *  with `warning` under the tile. */
 export function RoleTile({
   role,
   state,
   detail,
   hueIndex,
   onToggle,
+  warning,
 }: {
   role: RoleKind;
   state: RoleState;
@@ -61,12 +67,22 @@ export function RoleTile({
   /** Rainbow position among the tiles of one card. */
   hueIndex: number;
   onToggle?: () => void;
+  /** What goes with the role, shown under the tile while it asks. */
+  warning?: string;
 }) {
   const { t } = useT();
   const { label, tip, glyph } = ROLES[role];
   const tooltip = useTipBubble(onToggle ? t(tip) : undefined);
-  const line = detail ?? t(ROLE_STATE_KEY[state]);
-  const cls = `glim-hue flex h-full min-w-0 items-center gap-2 rounded-control px-2 py-2 text-start md:px-2.5 md:py-[7px] [&>svg]:h-[18px] [&>svg]:w-[18px] [&>svg]:shrink-0 ${FILL[state]}`;
+  const [armed, setArmed] = useState(false);
+  const root = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!armed || !root.current) return;
+    return watchArmed(root.current, () => setArmed(false));
+  }, [armed]);
+  useEffect(() => setArmed(false), [state]);
+  const question = t("instances.role.offAsk");
+  const line = armed ? question : (detail ?? t(ROLE_STATE_KEY[state]));
+  const cls = `glim-hue flex h-full min-w-0 items-center gap-2 rounded-control px-2 py-2 text-start md:px-2.5 md:py-[7px] [&>svg]:h-[18px] [&>svg]:w-[18px] [&>svg]:shrink-0 ${armed ? ARMED_FILL : FILL[state]}`;
   const body = (
     <>
       {glyph}
@@ -95,26 +111,43 @@ export function RoleTile({
       </div>
     );
   }
+  const toggle = onToggle;
+  function press() {
+    const next = rolePress(state, armed);
+    setArmed(next.armed);
+    if (next.turnOn || next.turnOff) toggle();
+  }
+
   return (
-    <>
+    <span ref={root} className="relative flex">
+      {/* bv-convention-exception: no-status-color-on-control -- the armed tile asks in GlimStone's warn wash, as its RoleToggle does */}
       <button
         ref={tooltip.ref}
         type="button"
         data-role={role}
         data-state={state}
+        data-armed={armed ? "" : undefined}
         aria-pressed={state !== "off"}
         aria-describedby={tooltip.describedBy}
-        onClick={onToggle}
+        onClick={press}
         {...tooltip.handlers}
-        className={`${cls} glim-field-focus transition-colors ${
-          state === "off" ? "hover:bg-hover" : "hover:bg-accentHover"
+        className={`${cls} w-full glim-field-focus transition-colors ${
+          armed ? "hover:bg-statusWarnWashHover" : state === "off" ? "hover:bg-hover" : "hover:bg-accentHover"
         }`}
         style={style}
       >
         {body}
       </button>
+      {armed && warning && (
+        <span className="glim-confirm-warning" aria-hidden="true">
+          {warning}
+        </span>
+      )}
+      <span role="status" className="glim-sr-only">
+        {armed ? [question, warning, t("confirmButton.armed")].filter(Boolean).join(" ") : ""}
+      </span>
       {tooltip.bubble}
-    </>
+    </span>
   );
 }
 
@@ -125,11 +158,13 @@ export function RoleTiles({
   states,
   details,
   onToggle,
+  warnings,
 }: {
   heading: string;
   states: Partial<Record<RoleKind, RoleState>>;
   details?: Partial<Record<RoleKind, string>>;
   onToggle?: (role: RoleKind) => void;
+  warnings?: Partial<Record<RoleKind, string>>;
 }) {
   const { t } = useT();
   const shown = ROLE_KINDS.filter((k) => states[k] !== undefined);
@@ -151,6 +186,7 @@ export function RoleTiles({
             detail={details?.[k]}
             hueIndex={ROLE_KINDS.indexOf(k)}
             onToggle={onToggle && (() => onToggle(k))}
+            warning={warnings?.[k]}
           />
         ))}
       </div>

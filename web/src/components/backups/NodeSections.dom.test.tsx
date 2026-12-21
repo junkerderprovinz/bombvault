@@ -126,6 +126,17 @@ describe("NodeSections", () => {
     );
   });
 
+  it("asks in the menu before a node's container stops for its backup, and backs it up on the second choice", async () => {
+    await renderSections([NODE]);
+    fireEvent.contextMenu(await screen.findByRole("link", { name: "nextcloud" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: en["containers.backupNow"] }));
+    const posted = () => fetchMock.mock.calls.filter(([, init]) => init?.method === "POST").map(([url]) => url);
+    expect(posted()).toEqual([]);
+    expect(screen.getByText(en["containers.stopWarn"])).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: en["containers.stopAsk"] }));
+    await waitFor(() => expect(posted()).toEqual(["/api/containers/nextcloud/backup"]));
+  });
+
   it("leaves out a node that has not answered yet", async () => {
     await renderSections([{ ...NODE, adoptedAt: 0 }]);
     expect(document.querySelector("[data-node-section]")).toBeNull();

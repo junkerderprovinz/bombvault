@@ -6,11 +6,11 @@ import type { ZFSReplica } from "../../../lib/api";
 import { useT, type TranslationKey } from "../../../lib/i18n";
 import { useBackCloses } from "../../../lib/useBackCloses";
 import { formatTs } from "../../../lib/reltime";
-import { useConfirm } from "../../../lib/useConfirm";
 import { useToast } from "../../../lib/toast";
 import { zfsCodeSentence } from "../../../lib/zfsCodes";
 import { Badge } from "../../Badge";
 import { Button } from "../../Button";
+import { ConfirmButton } from "../../ConfirmButton";
 import { CopyBlock } from "../../CopyBlock";
 import { InfoBubble } from "../../InfoBubble";
 import { SelectField } from "../../SelectField";
@@ -41,7 +41,6 @@ export function ReplicaSnapshotsSheet({
   const { t } = useT();
   const snapshotId = useId();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [picked, setPicked] = useState(replica.snapshots[0]?.name ?? "");
   const [starting, setStarting] = useState(false);
   useBackCloses(true, () => {
@@ -58,13 +57,6 @@ export function ReplicaSnapshotsSheet({
     t(key).replaceAll("{peer}", () => targetName);
 
   async function bringBack() {
-    const when = formatTs(unixOf(snapshot.created));
-    const question = `${t("zfs.replica.restoreQuestion")} ${t("zfs.replica.restoreText")
-      .replace("{when}", () => when)
-      .replace("{target}", () => targetName)
-      .replace("{fresh}", () => restorePreview(name))
-      .replace("{name}", () => name)}`;
-    if (!(await confirm(question, { confirmKey: "zfs.replica.restoreConfirm" }))) return;
     setStarting(true);
     try {
       const res = await restoreZFSReplica(itemId, snapshot.name);
@@ -84,84 +76,84 @@ export function ReplicaSnapshotsSheet({
   }
 
   return createPortal(
-    <>
-      <div
-        className="glim-modal-backdrop fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4"
-        onClick={starting ? undefined : onClose}
-      >
-        <div className="relative w-full max-w-2xl">
-          <h2 className="flex items-center px-5">
-            <Badge tone="heading" size="heading" wrap>
-              {heading}
-              <InfoBubble tip={onPeer ? forPeer("zfs.replica.sheet.peerHint") : t("zfs.replica.sheet.hint")} onAccent />
-            </Badge>
-          </h2>
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={heading}
-            onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-card bg-overlay p-5 shadow-(--elevation-modal)"
+    <div
+      className="glim-modal-backdrop fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4"
+      onClick={starting ? undefined : onClose}
+    >
+      <div className="relative w-full max-w-2xl">
+        <h2 className="flex items-center px-5">
+          <Badge tone="heading" size="heading" wrap>
+            {heading}
+            <InfoBubble tip={onPeer ? forPeer("zfs.replica.sheet.peerHint") : t("zfs.replica.sheet.hint")} onAccent />
+          </Badge>
+        </h2>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={heading}
+          onClick={(e) => e.stopPropagation()}
+          className="flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-card bg-overlay p-5 shadow-(--elevation-modal)"
+        >
+          {!onPeer && (
+            <p dir="ltr" className="font-mono text-xs text-stone-textMuted text-start wrap-anywhere">
+              {member.targetPath}
+            </p>
+          )}
+
+          <SettingRow
+            label={t("zfs.replica.sheet.snapshot")}
+            hint={
+              onPeer
+                ? forPeer("zfs.replica.sheet.snapshotHintPeer")
+                : t("zfs.replica.sheet.snapshotHint", replica.snapshots.length)
+            }
+            htmlFor={snapshotId}
           >
-            {!onPeer && (
-              <p dir="ltr" className="font-mono text-xs text-stone-textMuted text-start wrap-anywhere">
-                {member.targetPath}
-              </p>
-            )}
-
-            <SettingRow
+            <SelectField
+              id={snapshotId}
+              value={snapshot.name}
+              onChange={setPicked}
               label={t("zfs.replica.sheet.snapshot")}
-              hint={
-                onPeer
-                  ? forPeer("zfs.replica.sheet.snapshotHintPeer")
-                  : t("zfs.replica.sheet.snapshotHint", replica.snapshots.length)
-              }
-              htmlFor={snapshotId}
-            >
-              <SelectField
-                id={snapshotId}
-                value={snapshot.name}
-                onChange={setPicked}
-                label={t("zfs.replica.sheet.snapshot")}
-                options={replica.snapshots.map((s) => ({ value: s.name, label: formatTs(unixOf(s.created)) }))}
-                className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
-              />
-            </SettingRow>
+              options={replica.snapshots.map((s) => ({ value: s.name, label: formatTs(unixOf(s.created)) }))}
+              className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
+            />
+          </SettingRow>
 
-            {onPeer ? (
-              <p className="text-xs text-stone-textSub">{forPeer("zfs.replica.sheet.peerCommands")}</p>
-            ) : (
-              <>
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold text-stone-textSub">{t("zfs.replica.sheet.clone")}</span>
-                  <p className="text-xs text-stone-textSub">{t("zfs.replica.sheet.cloneHint")}</p>
-                  <CopyBlock text={cloneCommand(member.targetPath, name, snapshot.name)} />
-                </div>
+          {onPeer ? (
+            <p className="text-xs text-stone-textSub">{forPeer("zfs.replica.sheet.peerCommands")}</p>
+          ) : (
+            <>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-semibold text-stone-textSub">{t("zfs.replica.sheet.clone")}</span>
+                <p className="text-xs text-stone-textSub">{t("zfs.replica.sheet.cloneHint")}</p>
+                <CopyBlock text={cloneCommand(member.targetPath, name, snapshot.name)} />
+              </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold text-stone-textSub">{t("zfs.replica.sheet.takeover")}</span>
-                  <p className="text-xs text-stone-textSub">{t("zfs.replica.sheet.takeoverHint")}</p>
-                  <CopyBlock text={takeoverCommand(member.targetPath)} />
-                </div>
-              </>
-            )}
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-semibold text-stone-textSub">{t("zfs.replica.sheet.takeover")}</span>
+                <p className="text-xs text-stone-textSub">{t("zfs.replica.sheet.takeoverHint")}</p>
+                <CopyBlock text={takeoverCommand(member.targetPath)} />
+              </div>
+            </>
+          )}
 
-            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-              <Button label={t("common.close")} labelKey="common.close" tone="neutral" onClick={onClose} />
-              <Button
-                label={t("zfs.replica.restore")}
-                labelKey="zfs.replica.restore"
-                tone="accent"
-                onClick={() => void bringBack()}
-                disabled={starting}
-                busy={starting}
-              />
-            </div>
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+            <Button label={t("common.close")} labelKey="common.close" tone="neutral" onClick={onClose} />
+            <ConfirmButton
+              label={t("zfs.replica.restore")}
+              labelKey="zfs.replica.restore"
+              question={t("zfs.replica.restoreAsk")}
+              warning={t("zfs.replica.restoreWarn")
+                .replace("{fresh}", () => restorePreview(name))
+                .replace("{name}", () => name)}
+              onConfirm={() => void bringBack()}
+              disabled={starting}
+              busy={starting}
+            />
           </div>
         </div>
       </div>
-      {confirmDialog}
-    </>,
+    </div>,
     document.body,
   );
 }

@@ -10,7 +10,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { blockServerLook } from "./serverLook";
-import { sheetUp } from "./sheets";
 
 const MOBILE_PROJECTS = new Set(["mobile-iphone", "mobile-android"]);
 
@@ -658,12 +657,9 @@ test("the restore window starts on the copy next to the original and replaces it
     return route.fulfill({ json: { ok: true, started: true } });
   });
   await replace.click();
-  const ask = page.getByRole("dialog").last();
-  await expect(ask.getByRole("textbox")).toHaveCount(0);
-  await ask.getByRole("button", { name: "immich ersetzen" }).click();
-  await expect(ask.getByRole("button", { name: "Wirklich überschreiben?" })).toBeVisible();
+  await expect(win.getByRole("button", { name: "Wirklich überschreiben?" })).toBeVisible();
   expect(restored).toEqual([]);
-  await ask.getByRole("button", { name: "Wirklich überschreiben?" }).click();
+  await win.getByRole("button", { name: "Wirklich überschreiben?" }).click();
   await expect.poll(() => restored.length).toBe(1);
   expect(restored[0]).toMatchObject({ backupFirst: true });
 });
@@ -834,9 +830,9 @@ test("the emergency reads a sealed recovery kit, takes its key over when told to
   expect(asked).toEqual(["POST /read", "POST /read"]);
 
   await wizard(page).getByRole("button", { name: "Schlüssel übernehmen" }).click();
-  const question = page.getByRole("dialog").last();
-  await expect(question).toContainText("Bis zur ersten Sicherung kannst du das rückgängig machen.");
-  await question.getByRole("button", { name: "Schlüssel übernehmen" }).click();
+  await expect(wizard(page).getByText("Dieser Server sichert dann damit, und bis zur ersten Sicherung kannst du das rückgängig machen.", { exact: true })).toBeVisible();
+  expect(asked).toEqual(["POST /read", "POST /read"]);
+  await wizard(page).getByRole("button", { name: "Schlüssel wirklich übernehmen?" }).click();
   await expect(wizard(page).getByText(/^Schlüssel übernommen\./)).toBeVisible();
   await wizard(page).getByRole("button", { name: "Anmeldedaten speichern" }).click();
   await expect(wizard(page).getByText("Anmeldedaten gespeichert, die Speicherorte wurden neu geprüft.")).toBeVisible();
@@ -951,9 +947,7 @@ for (const width of [320, 360]) {
     expect(read.clipped, "the places clip the edge").toEqual([]);
 
     await wizard(page).getByRole("button", { name: "Schlüssel übernehmen" }).click();
-    const ask = page.getByRole("dialog", { name: "Bestätigen" });
-    await sheetUp(ask);
-    await ask.getByRole("button", { name: "Schlüssel übernehmen" }).click();
+    await wizard(page).getByRole("button", { name: "Schlüssel wirklich übernehmen?" }).click();
     await expect(wizard(page).getByRole("button", { name: "Anmeldedaten speichern" })).toBeVisible();
     await settle(page);
     expect((await edges(page)).clipped, "the taken-over key clips the edge").toEqual([]);
@@ -1215,9 +1209,7 @@ test("pictures of the page", async ({ page }, testInfo) => {
     await showKit(page);
     await page.screenshot({ path: join(SHOTS!, `emergency-read-${name}.png`) });
     await wizard(page).getByRole("button", { name: "Schlüssel übernehmen" }).click();
-    const ask = page.getByRole("dialog", { name: "Bestätigen" });
-    await sheetUp(ask);
-    await ask.getByRole("button", { name: "Schlüssel übernehmen" }).click();
+    await wizard(page).getByRole("button", { name: "Schlüssel wirklich übernehmen?" }).click();
     await expect(wizard(page).getByRole("button", { name: "Anmeldedaten speichern" })).toBeVisible();
     await page.screenshot({ path: join(SHOTS!, `emergency-taken-${name}.png`) });
     await page.goto("/restore");

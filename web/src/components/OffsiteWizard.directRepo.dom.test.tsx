@@ -83,20 +83,14 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-it("asks before append-only goes off while items keep their only copy in the direct repository", async () => {
+it("asks beside the switch before append-only goes off while items keep their only copy in the direct repository", async () => {
   await renderWizard();
   await clickAppendOnly();
-  expect((await screen.findByRole("dialog")).textContent).toContain(
-    "Items whose only copy is in B2 direct: 2. Without append-only this box may delete from it. Save anyway?"
-  );
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: en["common.cancel"] }));
-  });
+  expect(screen.getByText(en["offsite.immutableOffAsk"])).toBeTruthy();
+  expect(screen.getByText("Items with their only copy in B2 direct: 2. This box may then delete there.")).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
   expect(saves).toEqual([]);
 
   await clickAppendOnly();
-  await act(async () => {
-    fireEvent.click(await screen.findByRole("button", { name: en["common.confirm"] }));
-  });
   expect(saves).toEqual([{ containersOffsiteImmutable: false }]);
 });

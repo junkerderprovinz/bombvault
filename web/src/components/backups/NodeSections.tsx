@@ -23,9 +23,8 @@ import { inNode } from "../../lib/nodeScope";
 import { WAITING } from "../../lib/nodeWaiting";
 import { isAdopted, isComputer } from "../../lib/useNodes";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { Badge } from "../Badge";
-import { stopAcknowledged } from "../BackupButton";
+import { acknowledgeStop, stopAsk } from "../BackupButton";
 import { Button } from "../Button";
 import { IconEye, IconEyeOff } from "../glyphs";
 import { IconAdd, IconBackupNow, IconPencil } from "../navGlyphs";
@@ -74,7 +73,6 @@ function NodeSection({ node, kinds, hueIndex }: { node: NodeView; kinds: NodeEnt
   const { t, lang } = useT();
   const navigate = useNavigate();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [open, setOpen] = useState(() => readOpen()[node.id] ?? true);
   const [items, setItems] = useState<BackupItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -104,7 +102,7 @@ function NodeSection({ node, kinds, hueIndex }: { node: NodeView; kinds: NodeEnt
   }
 
   async function backUp(item: BackupItem) {
-    if (item.kind === "container" && !(await stopAcknowledged(confirm, t))) return;
+    if (item.kind === "container") acknowledgeStop();
     const name = entryName(item, t);
     try {
       const res = await inNode(node.id, () => (item.kind === "container" ? backupNow(item.key) : backupFileSet(item.key)));
@@ -197,12 +195,17 @@ function NodeSection({ node, kinds, hueIndex }: { node: NodeView; kinds: NodeEnt
           </div>
         )}
       </Card>
-      {confirmDialog}
       {menu && (
         <ActionMenu
           label={entryName(menu.item, t)}
           actions={[
-            { id: "backup", label: t("containers.backupNow"), glyph: <IconBackupNow />, onSelect: () => void backUp(menu.item) },
+            {
+              id: "backup",
+              label: t("containers.backupNow"),
+              glyph: <IconBackupNow />,
+              onSelect: () => void backUp(menu.item),
+              ...stopAsk(menu.item.kind, t),
+            },
             ...(menu.item.kind === "files"
               ? [{ id: "edit", label: t("common.edit"), glyph: <IconPencil />, onSelect: () => void openSet(menu.item.key) }]
               : []),

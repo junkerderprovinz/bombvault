@@ -208,9 +208,8 @@ test("a computer the server plans says so and leaves the server after asking", a
   await expect(tower).toContainText(t("desktop.plannedByServer").replaceAll("{server}", "tower"));
 
   await tower.getByRole("button", { name: t("desktop.leave") }).click();
-  const ask = page.getByRole("dialog");
-  await expect(ask).toContainText(t("desktop.leaveAsk").replace("{server}", "tower"));
-  await ask.getByRole("button", { name: t("desktop.leave") }).click();
+  expect(calls.left).toBe(0);
+  await tower.getByRole("button", { name: t("desktop.leaveAsk") }).click();
   await expect(page.locator('[data-instance="member:m-tower"]')).toHaveCount(0);
   expect(calls.left).toBe(1);
 });
@@ -219,7 +218,7 @@ test("the Pairing page of the settings leaves the server after asking", async ({
   const calls = await open(page, "/settings/pairing", "member");
   const joined = page.locator('[data-server="joined"]');
   await joined.getByRole("button", { name: t("desktop.leave") }).click();
-  await page.getByRole("dialog").getByRole("button", { name: t("desktop.leave") }).click();
+  await joined.getByRole("button", { name: t("desktop.leaveAsk") }).click();
   await expect(page.locator('[data-server="join"]')).toBeVisible();
   expect(calls.left).toBe(1);
 });

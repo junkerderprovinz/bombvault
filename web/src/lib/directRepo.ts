@@ -46,15 +46,10 @@ export function itemsText(repos: NamedRepo[]): string {
   return repos.some((r) => r.inUse < 0) ? "?" : String(repos.reduce((n, r) => n + r.inUse, 0));
 }
 
-/** directAsk is the question before a save that weakens direct repositories. */
-export function directAsk(
-  t: T,
-  lang: string,
-  key: "offsite.directRetentionAsk" | "offsite.directAppendOnlyAsk",
-  uses: DirectUse[]
-): string {
+/** directWarning says what goes when append-only goes off while direct repositories are in use. */
+export function directWarning(t: T, lang: string, uses: DirectUse[]): string {
   const names = new Intl.ListFormat(lang, { type: "conjunction" }).format(uses.map((u) => offsiteTargetLabel(u.target)));
-  return t(key).replace("{target}", names).replace("{n}", itemsText(uses.map((u) => u.repo)));
+  return t("offsite.directAppendOnlyWarn").replace("{target}", names).replace("{n}", itemsText(uses.map((u) => u.repo)));
 }
 
 /** alsoDirectText is the hint that a target's rules bind its direct repository too. */

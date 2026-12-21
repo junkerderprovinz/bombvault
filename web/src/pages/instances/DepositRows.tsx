@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { IconTrash } from "../../components/navGlyphs";
 import { unixOf } from "../../components/zfs/replica/replicaModel";
 import { decideRelease, dropKeptDeposit } from "../../lib/api";
@@ -13,7 +14,6 @@ import { depositSentence } from "../../lib/depositCodes";
 import { useT } from "../../lib/i18n";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { ROLES } from "./RoleTile";
 import type { InstancesState } from "./useInstances";
@@ -122,13 +122,9 @@ export function ReleaseRequests({ releases, state }: { releases: DepositRelease[
 export function KeptDeposits({ kept, state }: { kept: Kept[]; state: InstancesState }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [busy, setBusy] = useState("");
 
   async function drop(deposit: Kept) {
-    const owner = deposit.ownerName || deposit.ownerId;
-    const question = t("keeper.kept.deleteAsk").replaceAll("{owner}", () => owner);
-    if (!(await confirm(question, { confirmKey: "common.delete", confirmTone: "neutral" }))) return;
     setBusy(deposit.ownerId);
     try {
       const res = await dropKeptDeposit(deposit.ownerId);
@@ -161,12 +157,13 @@ export function KeptDeposits({ kept, state }: { kept: Kept[]; state: InstancesSt
               </span>
             </div>
             {held && (
-              <Button
+              <ConfirmButton
                 label={t("common.delete")}
                 labelKey="common.delete"
                 glyph={<IconTrash />}
                 tone="neutral"
-                onClick={() => void drop(d)}
+                warning={t("keeper.kept.deleteWarn").replaceAll("{owner}", () => owner)}
+                onConfirm={() => void drop(d)}
                 disabled={busy !== ""}
                 busy={busy === d.ownerId}
                 className="ms-auto"
@@ -175,7 +172,6 @@ export function KeptDeposits({ kept, state }: { kept: Kept[]; state: InstancesSt
           </div>
         );
       })}
-      {confirmDialog}
     </>
   );
 }

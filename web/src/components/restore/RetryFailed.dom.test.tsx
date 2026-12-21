@@ -62,14 +62,14 @@ class NoopEventSource {
   close() {}
 }
 
-function choiceOf(id: string): RestoreChoice {
+function choiceOf(id: string, where: RestoreChoice["where"]): RestoreChoice {
   return {
     kind: "container",
     id,
     snapshotId: `${id}-snap`,
     source: "local",
     what: "all",
-    where: "beside",
+    where,
     paths: [],
     folder: "",
     leaveStopped: false,
@@ -78,7 +78,7 @@ function choiceOf(id: string): RestoreChoice {
   };
 }
 
-function retryBatch(ids: string[]): RestoreBatch {
+function retryBatch(ids: string[], where: RestoreChoice["where"] = "beside"): RestoreBatch {
   return {
     id: "retry-1",
     createdAt: 0,
@@ -86,7 +86,7 @@ function retryBatch(ids: string[]): RestoreBatch {
     items: ids.map((id, idx) => ({
       idx,
       label: id,
-      choice: JSON.stringify({ choice: choiceOf(id), runTarget: id, progressKey: `container:${id}` }),
+      choice: JSON.stringify({ choice: choiceOf(id, where), runTarget: id, progressKey: `container:${id}` }),
       outcome: "waiting",
       error: "",
       runId: "",
@@ -150,6 +150,18 @@ describe("the retry offer", () => {
     expect(restore).toHaveBeenCalledWith("plex", "plex-snap", true, "local", false, false, { target: "beside" });
     await waitFor(() => expect(screen.getByTestId("restore-retry-entry").dataset.outcome).toBe("done"), { timeout: 8000 });
     expect(api.setRestoreBatchItem).toHaveBeenCalledWith("retry-1", 0, "done", "", "r1");
+  });
+
+  it("asks on the start button before it replaces an original again", async () => {
+    retryRestoreBatch.mockResolvedValue({ ok: true, batch: retryBatch(["plex"], "replace"), retryable: 0 });
+    restore.mockResolvedValue({ ok: false, error: "refused" });
+    show(<RetryFailed batchId="first" labels={["plex"]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Retry failed (1)" }));
+    fireEvent.click(await screen.findByRole("button", { name: `${en["snapshots.restore"]} · 1` }));
+    expect(screen.getByText(en["restoreMany.replaceWarn"])).toBeTruthy();
+    expect(restore).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Really replace 1 original\?/ }));
+    await waitFor(() => expect(restore).toHaveBeenCalledTimes(1), { timeout: 4000 });
   });
 
   it("explains a retried entry that fails again by its error code", async () => {

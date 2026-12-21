@@ -3,7 +3,7 @@
 // switching it off has to name the databases whose dump is the only consistent
 // copy there is, by name, before it is too late to notice.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { I18nProvider, en } from "../lib/i18n";
 import { ToastProvider } from "../lib/toast";
@@ -186,7 +186,9 @@ describe("the switch for every database dump", () => {
     await renderGeneralPage();
 
     fireEvent.click(dumpsToggle());
-    const question = await screen.findByText(/immich_postgres/);
+    await screen.findByText(en["settings.dbDumpsOffAsk"]);
+    const question = document.querySelector(".glim-confirm-warning")!;
+    expect(question.textContent).toContain("immich_postgres");
     expect(question.textContent).toContain("nextcloud_db");
     expect(question.textContent).not.toContain("paperless_db");
     expect(putBodies).toHaveLength(0);
@@ -218,7 +220,9 @@ describe("the switch for every database dump", () => {
     await renderGeneralPage();
 
     fireEvent.click(dumpsToggle());
-    const question = await screen.findByText(/immich_postgres/);
+    await screen.findByText(en["settings.dbDumpsOffAsk"]);
+    const question = document.querySelector(".glim-confirm-warning")!;
+    expect(question.textContent).toContain("immich_postgres");
     expect(question.textContent).toContain("confirmed_db");
     expect(question.textContent).toContain("by_label_db");
     for (const quiet of ["switched_off_db", "label_off_db", "unconfirmed_db", "unknown_db"]) {
@@ -226,33 +230,35 @@ describe("the switch for every database dump", () => {
     }
   });
 
-  it("asks plainly when no database depends on its dump", async () => {
+  it("asks beside the switch with no warning when no database depends on its dump", async () => {
     containersOnServer = [container({ dbDataCoverage: "stopped" })];
     await renderGeneralPage();
 
     fireEvent.click(dumpsToggle());
-    expect(await screen.findByText(en["settings.dbDumpsOffConfirmPlain"])).toBeTruthy();
+    expect(await screen.findByText(en["settings.dbDumpsOffAsk"])).toBeTruthy();
+    expect(document.querySelector(".glim-confirm-warning")).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("saves the setting once the question is answered", async () => {
+  it("switches every dump off on the second flip", async () => {
     await renderGeneralPage();
 
     fireEvent.click(dumpsToggle());
-    const dialog = await screen.findByRole("dialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: en["common.confirm"] }));
+    expect(putBodies).toHaveLength(0);
+    fireEvent.click(dumpsToggle());
 
     await waitFor(() => expect(putBodies).toHaveLength(1));
     expect(putBodies[0].dbDumpsEnabled).toBe(false);
   });
 
-  it("leaves the switch on when the question is declined", async () => {
+  it("leaves the switch on when the question is let go with Escape", async () => {
     await renderGeneralPage();
 
     fireEvent.click(dumpsToggle());
-    const dialog = await screen.findByRole("dialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: en["common.cancel"] }));
+    fireEvent.keyDown(dumpsToggle(), { key: "Escape" });
 
-    await waitFor(() => expect(dumpsToggle().getAttribute("aria-checked")).toBe("true"));
+    expect(screen.queryByText(en["settings.dbDumpsOffAsk"])).toBeNull();
+    expect(dumpsToggle().getAttribute("aria-checked")).toBe("true");
     expect(putBodies).toHaveLength(0);
   });
 

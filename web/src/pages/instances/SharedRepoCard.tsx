@@ -25,10 +25,10 @@ import {
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { formatTs, relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { FolderBrowser } from "../../components/FolderBrowser";
 import { IconConfirm, IconLink } from "../../components/glyphs";
 import { IconTabStorage } from "../../components/navGlyphs";
@@ -72,7 +72,6 @@ function formerNote(f: SharedFormer, t: T): string {
 export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; hueIndex: number }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [formOpen, setFormOpen] = useState(false);
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState("");
@@ -131,8 +130,6 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
     );
 
   async function takeBack(h: SharedHolding) {
-    const by = h.takenBy ?? "";
-    if (!(await confirm(named("shared.takeBackAsk", by), { confirmKey: "shared.takeBack" }))) return;
     setBusy(`${h.repo}:back`);
     try {
       const r = await takeBackSharedRepo(h.repo);
@@ -166,13 +163,6 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
   }
 
   async function forget(id: string, f: SharedFormer) {
-    const yes = await confirm(named("shared.former.ask", f.name), {
-      confirmLabel: t("shared.former.forget"),
-      confirmLabelKey: "shared.former.forget",
-      confirmTone: "neutral",
-      twoClick: true,
-    });
-    if (!yes) return;
     setBusy(`${f.host}:forget`);
     try {
       const r = await forgetSharedFormer(id, f.host, f.name);
@@ -191,7 +181,6 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
   }
 
   async function remove(m: SharedMember) {
-    if (!(await confirm(named("shared.removeAsk", m.name), { confirmKey: "shared.remove" }))) return;
     await change(`${m.memberId}:remove`, () => removeSharedMember(m.memberId), named("shared.removed", m.name), m.name);
   }
 
@@ -238,11 +227,13 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
               {h.takenBy && (
                 <div className="flex flex-wrap items-center gap-3 rounded-card bg-statusWarnBg p-3 text-sm text-statusWarn">
                   <span className="min-w-0 flex-[1_1_14rem] wrap-anywhere">{named("shared.takenOver", h.takenBy)}</span>
-                  <Button
+                  <ConfirmButton
                     label={t("shared.takeBack")}
                     labelKey="shared.takeBack"
                     tone="neutral"
-                    onClick={() => void takeBack(h)}
+                    question={t("shared.takeBackAsk")}
+                    warning={named("shared.takeBackWarn", h.takenBy)}
+                    onConfirm={() => void takeBack(h)}
                     disabled={busy !== ""}
                     busy={busy === `${h.repo}:back`}
                     className="ms-auto"
@@ -354,11 +345,13 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
                     {m.self ? (
                       <span className="text-xs text-stone-textMuted">{t("shared.own.self")}</span>
                     ) : (
-                      <Button
+                      <ConfirmButton
                         label={t("shared.remove")}
                         labelKey="shared.remove"
                         tone="neutral"
-                        onClick={() => void remove(m)}
+                        verb="remove"
+                        warning={named("shared.removeWarn", m.name)}
+                        onConfirm={() => void remove(m)}
                         disabled={busy !== ""}
                         busy={busy === `${m.memberId}:remove`}
                       />
@@ -390,11 +383,13 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
                       </>
                     }
                   >
-                    <Button
+                    <ConfirmButton
                       label={t("shared.former.forget")}
                       labelKey="shared.former.forget"
                       tone="neutral"
-                      onClick={() => void forget(server.id, f)}
+                      question={t("shared.former.ask")}
+                      warning={named("shared.former.warn", f.name)}
+                      onConfirm={() => void forget(server.id, f)}
                       disabled={busy !== "" || f.forgetting}
                       busy={f.forgetting || busy === `${f.host}:forget`}
                     />
@@ -431,7 +426,6 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
         </>
       )}
 
-      {confirmDialog}
       {ownLogin.dialog}
       {formOpen && (
         <SharedRepoDialog

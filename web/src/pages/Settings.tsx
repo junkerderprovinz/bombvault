@@ -187,7 +187,6 @@ export function SettingsPage() {
                   </SettingsStoreContext.Provider>
                 </div>
               )}
-              {store.confirmDialog}
             </>
           )}
         </div>

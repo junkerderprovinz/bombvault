@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/junkerderprovinz/bombvault/internal/locstate"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
@@ -73,6 +74,9 @@ type storageLocation struct {
 	// Refused is the code of the refusal the last copy here ended on, while the
 	// user has something to put right: a missing bucket or a key that does not fit.
 	Refused string `json:"refused,omitempty"`
+	// State is how the location answered its last check, absent before the
+	// first one.
+	State *locstate.Result `json:"state,omitempty"`
 
 	// volumes are the repositories whose volume stands for the location's
 	// room, the first one that can be measured counting.
@@ -309,6 +313,9 @@ func (s *Service) StorageLocations() ([]storageLocation, error) {
 		}
 		out[i].Gone = slices.ContainsFunc(out[i].repos, s.repoFoundGone)
 		out[i].Refused = s.lastCopyRefusal(out[i].Sections)
+		if r, ok := s.locationChecks().Result(out[i].ID); ok {
+			out[i].State = &r
+		}
 	}
 	return out, nil
 }

@@ -17,19 +17,19 @@ import { inSchedule, isGone, itemProgressKey } from "../../lib/backupList";
 import { useBackupWatch } from "../../lib/backupWatch";
 import { hostSilent, type Entry } from "../../lib/entry";
 import { humanBytes } from "../../lib/forecast";
-import { useT, type TranslationKey } from "../../lib/i18n";
+import { useT } from "../../lib/i18n";
 import { anyActive, busyPhraseKey, useProgress } from "../../lib/progress";
 import { dataMissing, dataOutsideHost, runReason } from "../../lib/runReason";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { useDeclineBackup } from "../../lib/useDeclineBackup";
 import { useIsDesktop } from "../../lib/useMediaQuery";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { containerTakeover, vmTakeover, type TakeoverEntry } from "../../lib/useTakeOver";
-import { STOP_ACK_KEY } from "../BackupButton";
+import { acknowledgeStop, stopAsk } from "../BackupButton";
 import type { MenuAction } from "../backups/ActionMenu";
 import { ZFSConnectionWindow } from "../backups/ZFSConnectionWindow";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { IconClearSelection, IconExport, IconLink, IconSelectAll } from "../glyphs";
 import { RunDetailSheet } from "../mobile/RunDetailSheet";
 import { IconBackupNow, IconDownload, IconRestore, IconSync, IconTrash, IconZFS } from "../navGlyphs";
@@ -43,14 +43,6 @@ import { ExportWindow, LiveExportWindow } from "./ExportWindow";
 import { LinkWindow } from "./LinkWindow";
 import { RemoveWindow, type Removable } from "./RemoveWindow";
 
-function stopAcknowledged(): boolean {
-  try {
-    return localStorage.getItem(STOP_ACK_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
 /**
  * BackupAction starts a backup of the entry and follows it to its end. The
  * server runs the backup by itself and answers at once, so the outcome is
@@ -60,7 +52,6 @@ function stopAcknowledged(): boolean {
 function BackupAction({ entry, onDone }: { entry: Entry; onDone: () => void }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const isDesktop = useIsDesktop();
   const { item, detail } = entry;
   const spec = ENTRY_KIND[item.kind];
@@ -118,16 +109,7 @@ function BackupAction({ entry, onDone }: { entry: Entry; onDone: () => void }) {
   }, [state, push, t, item.kind]);
 
   async function start() {
-    // A container is stopped for the whole run. The warning is about how
-    // backups work, so one answer per browser is enough.
-    if (item.kind === "container" && !stopAcknowledged()) {
-      if (!(await confirm(t("containers.stopWarning"), { confirmKey: "containers.backupNow" }))) return;
-      try {
-        localStorage.setItem(STOP_ACK_KEY, "1");
-      } catch {
-        // Without storage the warning comes again next time.
-      }
-    }
+    if (item.kind === "container") acknowledgeStop();
     await fire();
   }
 
@@ -146,13 +128,13 @@ function BackupAction({ entry, onDone }: { entry: Entry; onDone: () => void }) {
 
   return (
     <>
-      {confirmDialog}
       <PageAction
         key={shake}
         primary
         label={t("containers.backupNow")}
         glyph={<IconBackupNow />}
         onClick={() => void start()}
+        {...stopAsk(item.kind, t)}
         disabled={isPending || blockedByOther || noFolder || silent}
         busy={isPending}
         title={title}
@@ -293,7 +275,6 @@ export function EntryHeadActions({
 }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const ownLogin = useOwnLogin();
   const [shown, setShown] = useState<MenuWindow | null>(null);
   const [busy, setBusy] = useState(false);
@@ -308,8 +289,7 @@ export function EntryHeadActions({
   }, [reloadEntries, onChanged]);
   const { decline, accept, busy: deciding } = useDeclineBackup(decided);
 
-  async function removeAfter(question: string, confirmKey: TranslationKey, call: () => Promise<OkEnvelope>, done: () => void) {
-    if (!(await confirm(question, { confirmKey }))) return;
+  async function removeAfter(call: () => Promise<OkEnvelope>, done: () => void) {
     setBusy(true);
     try {
       const res = await call();
@@ -323,8 +303,8 @@ export function EntryHeadActions({
   }
 
   const actions: MenuAction[] = [];
-  const add = (id: string, label: string, glyph: ReactNode, onSelect: () => void) =>
-    actions.push({ id, label, glyph, onSelect });
+  const add = (id: string, label: string, glyph: ReactNode, onSelect: () => void, ask?: Pick<MenuAction, "question" | "warning">) =>
+    actions.push({ id, label, glyph, onSelect, ...ask });
   const exportNewest = () => {
     if (newest) add("export", t("entry.menu.exportNewest"), <IconExport />, () => setShown("exportNewest"));
   };
@@ -346,13 +326,15 @@ export function EntryHeadActions({
       exportNewest();
       // The server keeps the entry of a container with backups, so they go with it.
       if (c.lastBackup != null) {
-        add("remove", t("containers.deleteBackups"), <IconTrash />, () =>
-          void removeAfter(t("containers.deleteBackupsConfirm"), "containers.deleteBackups", () => deleteBackups(c.name), onRemoved)
-        );
+        add("remove", t("containers.deleteBackups"), <IconTrash />, () => void removeAfter(() => deleteBackups(c.name), onRemoved), {
+          question: t("entry.deleteBackupsAsk"),
+          warning: t("containers.deleteBackupsWarn"),
+        });
       } else {
-        add("remove", t("vms.removeEntry"), <IconTrash />, () =>
-          void removeAfter(t("containers.removeEntryConfirm"), "vms.removeEntry", () => forgetContainer(c.name), onRemoved)
-        );
+        add("remove", t("vms.removeEntry"), <IconTrash />, () => void removeAfter(() => forgetContainer(c.name), onRemoved), {
+          question: t("confirmButton.remove"),
+          warning: t("entry.removeEntryWarn"),
+        });
       }
     }
   } else if (detail.kind === "vm") {
@@ -363,23 +345,33 @@ export function EntryHeadActions({
       if (candidates.length > 0) add("link", t("entry.menu.link"), <IconLink />, () => setShown("link"));
       add("export", t("entry.menu.exportVM"), <IconExport />, () => setShown("export"));
       if (hasBackups) {
-        add("remove", t("entry.deleteLocal"), <IconTrash />, () =>
-          void removeAfter(t("snapshots.deleteAllConfirm"), "snapshots.deleteAll", () => deleteBackupsVM(vm.libvirtName, "local"), () => {
-            onChanged();
-            timeline.reload();
-          })
+        add(
+          "remove",
+          t("entry.deleteLocal"),
+          <IconTrash />,
+          () =>
+            void removeAfter(
+              () => deleteBackupsVM(vm.libvirtName, "local"),
+              () => {
+                onChanged();
+                timeline.reload();
+              }
+            ),
+          { question: t("entry.deleteLocalAsk"), warning: t("entry.deleteLocalWarn") }
         );
       }
     } else {
       exportNewest();
       if (vm.lastBackup != null) {
-        add("remove", t("containers.deleteBackups"), <IconTrash />, () =>
-          void removeAfter(t("vms.deleteBackupsConfirm"), "containers.deleteBackups", () => deleteBackupsVM(vm.libvirtName, "local"), onRemoved)
-        );
+        add("remove", t("containers.deleteBackups"), <IconTrash />, () => void removeAfter(() => deleteBackupsVM(vm.libvirtName, "local"), onRemoved), {
+          question: t("entry.deleteBackupsAsk"),
+          warning: t("vms.deleteBackupsWarn"),
+        });
       } else {
-        add("remove", t("vms.removeEntry"), <IconTrash />, () =>
-          void removeAfter(t("vms.removeEntryConfirm"), "vms.removeEntry", () => forgetVM(vm.libvirtName), onRemoved)
-        );
+        add("remove", t("vms.removeEntry"), <IconTrash />, () => void removeAfter(() => forgetVM(vm.libvirtName), onRemoved), {
+          question: t("confirmButton.remove"),
+          warning: t("entry.removeEntryWarn"),
+        });
       }
     }
   } else if (detail.kind === "files" || detail.kind === "zfs") {
@@ -424,19 +416,33 @@ export function EntryHeadActions({
   return (
     <>
       <span data-new="entry-menu" className="flex flex-wrap items-center justify-end gap-2 max-md:justify-start">
-        {actions.map((action) => (
-          <Button
-            key={action.id}
-            label={action.label}
-            labelKey={null}
-            glyph={action.glyph}
-            disabled={busy || deciding}
-            onClick={action.onSelect}
-            className="glim-btn-wrap"
-          />
-        ))}
+        {actions.map((action) =>
+          action.question ? (
+            <ConfirmButton
+              key={action.id}
+              label={action.label}
+              labelKey={null}
+              question={action.question}
+              warning={action.warning}
+              glyph={action.glyph}
+              tone="neutral"
+              disabled={busy || deciding}
+              onConfirm={action.onSelect}
+              className="glim-btn-wrap"
+            />
+          ) : (
+            <Button
+              key={action.id}
+              label={action.label}
+              labelKey={null}
+              glyph={action.glyph}
+              disabled={busy || deciding}
+              onClick={action.onSelect}
+              className="glim-btn-wrap"
+            />
+          )
+        )}
       </span>
-      {confirmDialog}
       {ownLogin.dialog}
       {shown === "link" && takeover && (
         <LinkWindow

@@ -4,7 +4,7 @@ import { Button } from "../../components/Button";
 import { IconPlay } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { AddLocationWindow } from "../../components/storage/AddLocationWindow";
-import { Toggle } from "../../components/Toggle";
+import { ConfirmToggle } from "../../components/ConfirmToggle";
 import { IconPencil } from "../../components/navGlyphs";
 import { ReplicaStatePill } from "../../components/zfs/replica/ReplicaStatePill";
 import { ZFSReceiveRequests } from "../../components/zfs/replica/ZFSReceiveRequests";
@@ -38,6 +38,7 @@ function RoleRow({
   role,
   state,
   onToggle,
+  warning,
   onChange,
   action,
   children,
@@ -45,6 +46,8 @@ function RoleRow({
   role: RoleKind;
   state: RoleState;
   onToggle: () => void;
+  /** What goes with the role, which its switch says before it goes off. */
+  warning: string;
   /** Opens what the role covers. A role that covers nothing has none. */
   onChange?: () => void;
   /** A button under the row, which gets the row's whole width. */
@@ -76,7 +79,7 @@ function RoleRow({
             onClick={onChange}
           />
         )}
-        <Toggle checked={state !== "off"} onChange={onToggle} label={t(label)} hideLabel />
+        <ConfirmToggle checked={state !== "off"} onChange={onToggle} label={t(label)} question={t("instances.role.offAsk")} warning={warning} />
       </span>
       {action && <span className="flex basis-full justify-end">{action}</span>}
     </li>
@@ -262,6 +265,7 @@ export function PeerDetails({
                 role={k}
                 state={roles.states[k]}
                 onToggle={() => roles.toggle(k)}
+                warning={roles.warnings[k]}
                 onChange={k === "keeper" ? undefined : () => roles.change(k)}
                 action={
                   k === "receiver" &&

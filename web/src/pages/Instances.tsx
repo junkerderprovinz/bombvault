@@ -314,6 +314,7 @@ function PeerCard({
           states={tiles}
           details={details}
           onToggle={roles.toggle}
+          warnings={roles.warnings}
         />
       )}
       {roles.dialogs}

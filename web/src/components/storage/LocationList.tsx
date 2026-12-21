@@ -1,14 +1,16 @@
-import type { ReactNode } from "react";
-import type { TileMark } from "@glimstone/core";
+import { useState, type ReactNode } from "react";
+import { componentText, type ConnectionState, type TileMark } from "@glimstone/core";
 import { Badge as GlimBadge } from "@glimstone/react/Badge";
-import { ConnectionRow } from "@glimstone/react/ConnectionRow";
+import { ConnectionRow, type ConnectionTest } from "@glimstone/react/ConnectionRow";
+import { Meter } from "@glimstone/react/Meter";
 import { Link, useNavigate } from "react-router-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
 
-import type { StorageLocation } from "../../lib/api";
-import { useT } from "../../lib/i18n";
+import { checkStorageLocation, type LocationState, type StorageLocation } from "../../lib/api";
+import { isErrorCode } from "../../lib/errorCode";
+import { useT, type TranslationKey } from "../../lib/i18n";
+import { relativeTime } from "../../lib/reltime";
 import { amountText, fillOf, locationRoute, shownWhere, spaceOf } from "../../lib/storageLocations";
-import { humanBytes } from "../../lib/forecast";
 import { useDesktopApp } from "../../lib/usePlatform";
 import type { StorageLocationList } from "../../lib/useStorageLocations";
 import { CardFoot } from "../../pages/settings/shared";
@@ -18,11 +20,10 @@ import { IconForward } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
 import { IconCloud, IconLocal } from "../navGlyphs";
 import { fillTip, forecastText } from "./Vessel";
-
-/** Every row as tall as one with its space meter, so the colour bands line up. */
-export const LOCATION_ROWS = "flex flex-col gap-2 [&>li>.glim-connection]:min-h-28 [&>li>.glim-connection>.glim-connection-main]:justify-center";
 import { EmptyArt } from "../emptyArt";
-import { SpaceMeter } from "../glim-local/SpaceMeter";
+
+/** Every row as tall as one with its space meter, so the tiles line up. */
+export const LOCATION_ROWS = "glim-connection-list";
 
 /** The tile a location wears: its provider's mark on the brand's colour, or
  *  a glyph on the accent for a folder on this host and an address typed in. */
@@ -33,11 +34,66 @@ function locationMark(location: StorageLocation): TileMark | ReactNode {
   return location.kind === "local" ? <IconLocal /> : <IconCloud />;
 }
 
-/** LocationRow is one storage location as a connection row: its state as a
- *  badge, the address it lies at and how full it is. The whole row opens the
- *  location's page, as does Open. `note` stands in for the sections that use it. */
-export function LocationRow({ location, note }: { location: StorageLocation; note?: string }) {
+type T = ReturnType<typeof useT>["t"];
+
+/** The row's badge for a check: a refused sign-in and a full location get
+ *  words of their own, the rest the row's own. */
+function stateBadge(t: T, state: LocationState | undefined): { state?: ConnectionState; label?: string } {
+  switch (state?.state) {
+    case undefined:
+    case "unknown":
+      return { state: "unchecked" };
+    case "ok":
+      return { state: "ok" };
+    case "full":
+      return { state: "warn", label: t("storage.state.full") };
+    case "auth":
+      return { state: "fail", label: t("storage.state.signIn") };
+    default:
+      return { state: "fail" };
+  }
+}
+
+/** Why a check failed, in the words of its error code where there is one. */
+function stateReason(t: T, state: LocationState): string | undefined {
+  if (state.state === "ok" || state.state === "unknown") return undefined;
+  if (isErrorCode(state.code)) return t(`errorCode.${state.code}.what` as TranslationKey);
+  return state.reason;
+}
+
+/** useLocationCheck checks a location by hand and holds the newer of that
+ *  answer and the one the list brought. */
+function useLocationCheck(location: StorageLocation) {
   const { t } = useT();
+  const [checked, setChecked] = useState<LocationState | null>(null);
+  const [running, setRunning] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
+  const listed = location.state;
+  const state = checked && (!listed || checked.at >= listed.at) ? checked : listed;
+
+  async function run() {
+    setRunning(true);
+    setFailed(null);
+    try {
+      const r = await checkStorageLocation(location.id);
+      if (r.ok && r.state) setChecked(r.state);
+      else setFailed(r.error || t("offsite.testFailed"));
+    } catch (e) {
+      setFailed(e instanceof Error && e.message ? e.message : t("offsite.testFailed"));
+    }
+    setRunning(false);
+  }
+
+  const face: ConnectionTest = { busy: running, tone: failed ? "danger" : undefined, title: failed ?? undefined };
+  return { state, face, run };
+}
+
+/** LocationRow is one storage location as a connection row: how its last
+ *  check went as a badge, the address it lies at and how full it is. The
+ *  whole row opens the location's page, as does Open. `note` stands in for
+ *  the sections that use it. */
+export function LocationRow({ location, note }: { location: StorageLocation; note?: string }) {
+  const { t, lang } = useT();
   const navigate = useNavigate();
   const where = shownWhere(location.where, location.backend, useDesktopApp());
   const folder = location.object === "path";
@@ -49,6 +105,12 @@ export function LocationRow({ location, note }: { location: StorageLocation; not
   const space = spaceOf(location.capacity);
   const amount = amountText(t, location.capacity);
   const tip = <InfoBubble tip={fillTip(t, fill)} />;
+  const check = useLocationCheck(location);
+  // A switched-off location is checked by hand only, so it shows no state
+  // until somebody did.
+  const badge = location.enabled || check.state ? stateBadge(t, check.state) : {};
+  const state = check.state;
+  const checked = state && [stateReason(t, state), t("storage.state.checked").replace("{when}", () => relativeTime(t, state.at))];
   return (
     <li data-new-way={folder ? "location folder" : network ? "location network" : "location"} className="glim-row-linked">
       {/* Stretched over the row below it, so the whole row opens the location
@@ -60,6 +122,9 @@ export function LocationRow({ location, note }: { location: StorageLocation; not
         name={location.name}
         title={location.name}
         mark={locationMark(location)}
+        state={badge.state}
+        stateLabel={badge.label}
+        stateText={componentText(lang).connectionRow}
         badges={
           <>
             {location.protection.immutable && (
@@ -80,21 +145,22 @@ export function LocationRow({ location, note }: { location: StorageLocation; not
           </>
         }
         actions={[{ id: "open", label: t("instances.open"), labelKey: "instances.open", glyph: <IconForward />, onClick: () => navigate(route) }]}
+        test={check.face}
+        onTest={() => void check.run()}
         text={{ test: t("offsite.test"), edit: t("common.edit"), remove: t("offsite.targets.remove") }}
+        labelKeys={{ test: "offsite.test" }}
       >
         <p dir="ltr" title={where} className="glim-connection-status text-start">
           {where}
         </p>
         {note && <p className="glim-connection-status">{note}</p>}
+        {checked && <p className="glim-connection-status">{checked.filter(Boolean).join(" · ")}</p>}
         {location.enabled &&
           (space ? (
-            <SpaceMeter
-              share={space.share}
-              label={`${location.name}: ${amount}`}
-              usedText={t("targetRows.used").replace("{n}", humanBytes(space.used))}
-              freeText={t("targetRows.free").replace("{free}", humanBytes(space.free)).replace("{total}", humanBytes(space.total))}
-              info={tip}
-            />
+            <span className="flex w-full items-end gap-1.5">
+              <Meter space={space} text={componentText(lang).spaceMeter} label={`${location.name}: ${amount}`} />
+              {tip}
+            </span>
           ) : (
             <span className="flex items-center gap-1.5 text-meta tabular-nums">
               {[amount, t("storage.vessel.unknown")].filter(Boolean).join(" · ")}

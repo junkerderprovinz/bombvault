@@ -413,12 +413,13 @@ describe("the database dump list", () => {
     expect(document.body.textContent).not.toContain("{version}");
   });
 
-  it("deletes the snapshot the row stands for", async () => {
+  it("deletes the snapshot the row stands for on the second press", async () => {
     renderList();
 
     fireEvent.click(await screen.findByRole("button", { name: en["snapshots.delete"] }));
-    await waitFor(() => expect(screen.getByText(en["dbdump.deleteConfirm"])).toBeTruthy());
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: en["snapshots.delete"] }));
+    expect(deleteSnapshot).not.toHaveBeenCalled();
+    expect(screen.getByText(en["dbdump.deleteWarn"])).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["confirmButton.delete"]) }));
 
     await waitFor(() => expect(deleteSnapshot).toHaveBeenCalledWith("containers", "aaaa1111bbbb2222", "local"));
   });
@@ -428,8 +429,7 @@ describe("the database dump list", () => {
     renderList();
 
     fireEvent.click(await screen.findByRole("button", { name: en["snapshots.delete"] }));
-    await waitFor(() => expect(screen.getByText(en["dbdump.deleteConfirm"])).toBeTruthy());
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: en["snapshots.delete"] }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["confirmButton.delete"]) }));
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("the repository is locked", "fail"));
   });

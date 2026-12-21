@@ -2,6 +2,8 @@ import { Fragment, useState } from "react";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
+import { ConfirmToggle } from "../../components/ConfirmToggle";
 import { IconLink, IconUnlink } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { IconPencil } from "../../components/navGlyphs";
@@ -10,10 +12,8 @@ import { useT } from "../../lib/i18n";
 import { WAITING } from "../../lib/nodeWaiting";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { Facts, Figure, InstanceCard } from "./InstanceCard";
 import { Rows, SettingRow } from "../../components/storage/rows";
-import { Toggle } from "../../components/Toggle";
 import { RejoinWindow } from "./NodePhrase";
 import { PlacementWindow } from "./NodePlacement";
 import { NodeCardSchedule } from "./NodeSchedule";
@@ -70,12 +70,10 @@ function WaitingFigure({ node }: { node: NodeView }) {
 function PlanSwitch({ node, onChanged, onPlanned }: { node: NodeView; onChanged: () => void; onPlanned: () => void }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [busy, setBusy] = useState(false);
   const planned = isPlanned(node);
 
   async function change(on: boolean) {
-    if (!on && !(await confirm(t("nodes.planStopAsk").replace("{name}", () => node.name), { confirmKey: "nodes.planStop" }))) return;
     setBusy(true);
     try {
       const res = await setNodePlanned(node.id, on);
@@ -92,9 +90,14 @@ function PlanSwitch({ node, onChanged, onPlanned }: { node: NodeView; onChanged:
   return (
     <SettingRow label={t("nodes.planHere")} hint={t(isComputer(node) ? "nodes.planHereComputerTip" : "nodes.planHereTip").replace("{name}", () => node.name)} narrow>
       <span data-plan-switch={planned ? "on" : "off"} className="flex">
-        <Toggle label={t("nodes.planHere")} hideLabel checked={planned} disabled={busy || !isAdopted(node)} onChange={(on) => void change(on)} />
+        <ConfirmToggle
+          label={t("nodes.planHere")}
+          question={t("nodes.planStopAsk").replace("{name}", () => node.name)}
+          checked={planned}
+          disabled={busy || !isAdopted(node)}
+          onChange={(on) => void change(on)}
+        />
       </span>
-      {confirmDialog}
     </SettingRow>
   );
 }
@@ -139,13 +142,10 @@ export function NodeCards({
 }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [placing, setPlacing] = useState<NodeView | null>(null);
   const [rejoining, setRejoining] = useState<NodeView | null>(null);
 
   async function release(node: NodeView) {
-    const ask = t("nodes.releaseAsk").replace("{name}", () => node.name);
-    if (!(await confirm(ask, { confirmKey: "nodes.release" }))) return;
     try {
       const res = await releaseNode(node.id);
       if (!res.ok) {
@@ -247,7 +247,15 @@ export function NodeCards({
                     </span>
                   )}
                   <Button label={t("nodes.rejoin")} labelKey="nodes.rejoin" glyph={<IconLink />} tone="neutral" onClick={() => setRejoining(node)} />
-                  <Button label={t("nodes.release")} labelKey="nodes.release" glyph={<IconUnlink />} tone="neutral" onClick={() => void release(node)} />
+                  <ConfirmButton
+                    label={t("nodes.release")}
+                    labelKey="nodes.release"
+                    glyph={<IconUnlink />}
+                    tone="neutral"
+                    question={t("nodes.releaseAsk").replace("{name}", () => node.name)}
+                    warning={t("nodes.releaseWarn")}
+                    onConfirm={() => void release(node)}
+                  />
                 </>
               )
             }
@@ -263,7 +271,6 @@ export function NodeCards({
           </InstanceCard>
         );
       })}
-      {confirmDialog}
       {placing && <PlacementWindow node={placing} onClose={() => setPlacing(null)} onSaved={onChanged} />}
       {rejoining && <RejoinWindow node={rejoining} onClose={() => setRejoining(null)} onChanged={onChanged} />}
     </>

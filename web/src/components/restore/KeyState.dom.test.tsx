@@ -4,7 +4,7 @@
  * backups with, once that is not its own.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import type { EmergencyState } from "../../lib/api";
 import { I18nProvider, en } from "../../lib/i18n";
@@ -67,15 +67,14 @@ describe("the key this server backs up under", () => {
     expect(screen.getByTestId("key-adopted").textContent).toContain(en[`restorePage.keyAdopted.${source}`].split("{date}")[0]);
   });
 
-  it("can be given back after a question, until the first backup", async () => {
+  it("can be given back on a second press, until the first backup", async () => {
     const own: EmergencyState = { backupKey: "own", undoable: false };
     undoEmergency.mockResolvedValue({ ok: true, emergency: own });
     show(adopted());
     await press(screen.getByRole("button", { name: en["emergency.undo"] }));
     expect(undoEmergency).not.toHaveBeenCalled();
-    const question = screen.getByRole("dialog");
-    expect(within(question).getByText(en["emergency.undoAsk"])).toBeTruthy();
-    await press(within(question).getByRole("button", { name: en["emergency.undo"] }));
+    expect(screen.getByText(en["emergency.undoTakeoverWarn"])).toBeTruthy();
+    await press(screen.getByRole("button", { name: new RegExp(en["emergency.undoTakeoverAsk"]) }));
     expect(undoEmergency).toHaveBeenCalledTimes(1);
     expect(onChanged).toHaveBeenCalledWith(own);
   });
@@ -90,7 +89,7 @@ describe("the key this server backs up under", () => {
     undoEmergency.mockResolvedValue({ ok: false, code: "adopt-in-use", error: "backups were written under the key" });
     show(adopted());
     await press(screen.getByRole("button", { name: en["emergency.undo"] }));
-    await press(within(screen.getByRole("dialog")).getByRole("button", { name: en["emergency.undo"] }));
+    await press(screen.getByRole("button", { name: new RegExp(en["emergency.undoTakeoverAsk"]) }));
     expect(await screen.findByText(en["emergency.code.adopt-in-use"])).toBeTruthy();
     expect(onChanged).not.toHaveBeenCalled();
   });

@@ -9,8 +9,8 @@ import {
   anomalyErrorText,
   anomalyFigures,
   anomalyGroupKey,
+  anomalyHoldWarning,
   anomalyItemLabel,
-  anomalyReleaseQuestion,
   anomalySentence,
   anomalyShortLine,
   anomalySeverityTone,
@@ -576,11 +576,11 @@ describe("anomalyEntryName", () => {
   });
 });
 
-describe("anomalyReleaseQuestion", () => {
+describe("anomalyHoldWarning", () => {
   const counted = (key: TranslationKey, n?: number) => countText(en[key], "en", n);
 
-  it("asks nothing when no finding keeps old backups", () => {
-    expect(anomalyReleaseQuestion([view({}), view({ metric: "duration_slower" })], counted)).toBeNull();
+  it("says nothing when no finding keeps old backups", () => {
+    expect(anomalyHoldWarning([view({}), view({ metric: "duration_slower" })], counted, false)).toBeNull();
   });
 
   it("names the one item that keeps old backups, not the first finding", () => {
@@ -589,7 +589,7 @@ describe("anomalyReleaseQuestion", () => {
       view({ targetId: "tg-plex", name: "plex", retentionHeld: true }),
       view({ targetId: "tg-plex", name: "plex", metric: "duration_slower", retentionHeld: true }),
     ];
-    expect(anomalyReleaseQuestion(list, counted)).toBe(en["anomaly.releaseConfirm"].replace("{name}", "plex"));
+    expect(anomalyHoldWarning(list, counted, false)).toBe(en["anomaly.releaseWarn"].replace("{name}", "plex"));
   });
 
   it("counts the items when several keep old backups", () => {
@@ -598,10 +598,15 @@ describe("anomalyReleaseQuestion", () => {
       view({ targetId: "tg-plex", name: "plex", metric: "duration_slower", retentionHeld: true }),
       view({ targetId: "tg-immich", name: "immich", retentionHeld: true }),
     ];
-    const question = anomalyReleaseQuestion(list, counted);
-    expect(question).toBe(countText(en["anomaly.releaseConfirmMany"], "en", 2));
-    expect(question).toContain("2 items");
-    expect(question).not.toContain("plex");
+    const warning = anomalyHoldWarning(list, counted, false);
+    expect(warning).toBe(countText(en["anomaly.releaseWarnMany"], "en", 2));
+    expect(warning).toContain("2 items");
+    expect(warning).not.toContain("plex");
+  });
+
+  it("tells a paired phone the old backups stay kept", () => {
+    const list = [view({ targetId: "tg-plex", name: "plex", retentionHeld: true })];
+    expect(anomalyHoldWarning(list, counted, true)).toBe(en["anomaly.keptWarn"].replace("{name}", "plex"));
   });
 });
 

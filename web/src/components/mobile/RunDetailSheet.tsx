@@ -26,13 +26,13 @@ import { useProgress } from "../../lib/progress";
 import type { ProgressMap } from "../../lib/progress";
 import { useVisibilityGate } from "../../lib/useVisibilityGate";
 import { loadErrorMessage } from "../../lib/errors";
-import { useConfirm } from "../../lib/useConfirm";
 import { useIsDesktop } from "../../lib/useMediaQuery";
 import { runRestorePath } from "../../lib/restoreRequest";
 import { phoneRestoreFolder, restoreFolderFor } from "../../lib/restorePlan";
 import { AnomalyWindow } from "../anomalies/AnomalyWindow";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { CheckDraw } from "../CheckDraw";
 import { colorFor, glyphFor, glyphLabelKey } from "../ActivityLog";
 import { ProgressBar } from "../ProgressBar";
@@ -82,8 +82,8 @@ import { SheetFoot } from "./SheetFoot";
 //     ("snapshots.restore"), secondary and tonal, never accent, because a
 //     restore is a decision rather than the sheet's primary action. The
 //     guided restore flow is not wired here; the entry restores the browse
-//     tree's selection in place (the desktop surfaces' files.restoreConfirm
-//     gate, restoreContainerFiles / restoreFileSetFiles) and with nothing
+//     tree's selection in place (asking on its own button first,
+//     restoreContainerFiles / restoreFileSetFiles) and with nothing
 //     selected opens the tree, since the selection is the path's input. No deep
 //     link into the wizard.
 //
@@ -465,8 +465,8 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
 
   // --- restore row (the selection the tree collects, restored in place) -----
   // The sheet's own restore path: the SnapshotFileTree selection restored to
-  // the original locations, behind the same confirm gate the desktop restore
-  // surfaces answer (files.restoreConfirm).
+  // the original locations once the button has asked, or into a folder on a
+  // paired phone.
   // Round 1 shipped the row as a second toggle of the browse disclosure, so
   // two adjacent buttons promised a restore while one disclosure answered
   // for both, and pressing "Restore" with the tree open CLOSED it
@@ -479,7 +479,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
   const [restoreResult, setRestoreResult] = useState<{ started: boolean; text: string } | null>(null);
   const restoreCancelledRef = useRef(false);
   const restoreInFlightRef = useRef(false);
-  const { confirm, confirmDialog } = useConfirm();
+  const onPhone = openedAsPairedPhone();
 
   async function restoreSelection() {
     if (restoring || restoreInFlightRef.current) return;
@@ -487,9 +487,6 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
       setBrowseOpen(true);
       return;
     }
-    const onPhone = openedAsPairedPhone();
-    const ask = onPhone ? `${t("restoreWindow.says.folder")} ${t("restoreWindow.untouched")}` : t("files.restoreConfirm");
-    if (!(await confirm(ask))) return;
     restoreInFlightRef.current = true;
     restoreCancelledRef.current = false;
     setRestoring(true);
@@ -756,23 +753,36 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
 
         {/* Restore entry; in the scroll body with the tree whose selection it
             acts on, away from the thumb's default path: a restore is a
-            decision. It restores the selection in place behind the desktop
-            confirm gate (restoreSelection above); it carries no
+            decision. With a selection it asks first and restores it
+            (restoreSelection above); it carries no
             aria-expanded/aria-controls: the footer's Browse button is the
             section's one disclosure owner, and a second control
             answering "expanded" about a different action read as a
             duplicate disclosure to a screen reader. */}
-        {showBrowse && (
-          <Button
-            label={t("snapshots.restore")}
-            labelKey="snapshots.restore"
-            tone="neutral"
-            hueIndex={2}
-            onClick={() => void restoreSelection()}
-            disabled={restoring}
-            className={`self-start ${TOUCH}`}
-          />
-        )}
+        {showBrowse &&
+          (selected.size > 0 ? (
+            <ConfirmButton
+              label={t("snapshots.restore")}
+              labelKey="snapshots.restore"
+              question={t(onPhone ? "files.restoreFolderAsk" : "files.restoreAsk")}
+              warning={onPhone ? undefined : t("files.restoreWarn")}
+              tone="neutral"
+              hueIndex={2}
+              onConfirm={() => void restoreSelection()}
+              disabled={restoring}
+              className={`self-start ${TOUCH}`}
+            />
+          ) : (
+            <Button
+              label={t("snapshots.restore")}
+              labelKey="snapshots.restore"
+              tone="neutral"
+              hueIndex={2}
+              onClick={() => void restoreSelection()}
+              disabled={restoring}
+              className={`self-start ${TOUCH}`}
+            />
+          ))}
         {/* The restore's own line, adjacent to its control; the same shape as
             the verify result above. A started restore is
             muted, not green: the tick belongs to the recorded run, which the
@@ -786,11 +796,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
             {restoreResult.text}
           </p>
         )}
-        {/* The restore confirm renders through its own portal; nested here
-            so the sheet's JSX owns its lifecycle (the sheet-stack keyboard
-            contract makes a confirm over a sheet safe). */}
         {retry.retryWindow}
-        {confirmDialog}
       </div>
     </RunFrame>
   );

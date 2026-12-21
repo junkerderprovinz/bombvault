@@ -124,7 +124,7 @@ describe("SharedMembershipsCard", () => {
     expect(screen.queryByRole("button", { name: en["shared.member.leave"] })).toBeNull();
   });
 
-  it("leaves only after a question, and then shows the repository as left", async () => {
+  it("leaves on the second press, after saying the backups there stay, and then shows the repository as left", async () => {
     memberships = [membership()];
     await renderCard();
 
@@ -132,11 +132,10 @@ describe("SharedMembershipsCard", () => {
       fireEvent.click(screen.getByRole("button", { name: en["shared.member.leave"] }));
     });
     expect(left).toEqual([]);
-    expect(screen.getByText(named("shared.member.leaveAsk", "tower"))).toBeTruthy();
+    expect(screen.getByText(named("shared.member.leaveWarn", "tower"))).toBeTruthy();
 
-    const buttons = screen.getAllByRole("button", { name: en["shared.member.leave"] });
     await act(async () => {
-      fireEvent.click(buttons[buttons.length - 1]);
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(en["shared.member.leaveAsk"]) }));
     });
     expect(left).toEqual(["m-tower"]);
     expect(await screen.findByText(named("shared.member.left", "tower"))).toBeTruthy();
@@ -203,15 +202,16 @@ describe("SharedMembershipsCard", () => {
     expect(screen.queryByText(named("shared.member.moveHeld", "tower"))).toBeNull();
   });
 
-  it("stays in when the question is cancelled", async () => {
+  it("stays in when Escape takes the question back", async () => {
     memberships = [membership()];
     await renderCard();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: en["shared.member.leave"] }));
     });
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: en["common.cancel"] }));
+      fireEvent.keyDown(screen.getByRole("button", { name: new RegExp(en["shared.member.leaveAsk"]) }), { key: "Escape" });
     });
+    expect(screen.getByRole("button", { name: en["shared.member.leave"] })).toBeTruthy();
     expect(left).toEqual([]);
     expect(screen.getByText(en["shared.member.joined"])).toBeTruthy();
   });

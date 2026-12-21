@@ -6,6 +6,7 @@ import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { Badge, type BadgeTone } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { IconKey, IconUpload } from "../../components/glyphs";
 import { unixOf } from "../../components/zfs/replica/replicaModel";
 import { askKeeper, newDepositCode, renewDeposits } from "../../lib/api";
@@ -14,7 +15,6 @@ import { depositSentence } from "../../lib/depositCodes";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { hueCounter } from "../settings/shared";
 import { KeptDeposits, ReleaseRequests } from "./DepositRows";
@@ -45,7 +45,6 @@ export function depositHelp(state: string): TranslationKey | undefined {
 export function KeyDepositWindow({ state, onClose }: { state: InstancesState; onClose: () => void }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const ownLogin = useOwnLogin();
   const [busy, setBusy] = useState("");
   const [code, setCode] = useState<string | null>(null);
@@ -67,10 +66,6 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
       setBusy("");
       await state.reloadDeposits();
     }
-  }
-
-  async function makeCode() {
-    if (await confirm(t("keeper.own.newCodeAsk"), { confirmKey: "keeper.own.newCode" })) await run("code", newDepositCode);
   }
 
   function fix(deposit: Sent) {
@@ -118,12 +113,14 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
             <span data-testid="code-since" className="text-sm text-stone-text">
               {t("keeper.own.codeSince").replace("{date}", () => new Date(unixOf(codeSince) * 1000).toLocaleDateString(dateLocale()))}
             </span>
-            <Button
+            <ConfirmButton
               label={t("keeper.own.newCode")}
               labelKey="keeper.own.newCode"
               glyph={<IconKey />}
               tone="neutral"
-              onClick={() => void makeCode()}
+              question={t("keeper.own.newCodeAsk")}
+              warning={t("keeper.own.newCodeWarn")}
+              onConfirm={() => void run("code", newDepositCode)}
               disabled={busy !== ""}
               busy={busy === "code"}
             />
@@ -164,7 +161,6 @@ export function KeyDepositWindow({ state, onClose }: { state: InstancesState; on
         <KeptDeposits kept={kept} state={state} />
       </WindowCard>
 
-      {confirmDialog}
       {ownLogin.dialog}
       {code && <RecoveryCodeDialog code={code} onDone={() => setCode(null)} />}
     </InstanceWindow>

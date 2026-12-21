@@ -697,13 +697,20 @@ describe("the safety snapshots of a ZFS entry", () => {
     return screen.findByRole("list", { name: title });
   }
 
-  it("are listed in a card of their own and deleted one at a time", async () => {
+  async function deleteTwice(list: HTMLElement) {
+    await press(within(list).getByRole("button", { name: en["common.delete"] }));
+    await press(within(list).getByRole("button", { name: new RegExp(en["confirmButton.delete"]) }));
+  }
+
+  it("are listed in a card of their own and deleted one at a time on the second press", async () => {
     serve({ safetyCount: 1 });
     const list = await showList();
     expect(listZFSSafetySnapshots).toHaveBeenCalledWith(ZFS_ID);
     expect(within(list).getByText(/bombvault-prerestore-20260101120000/)).toBeTruthy();
     await press(within(list).getByRole("button", { name: en["common.delete"] }));
-    await confirmWith(en["common.delete"]);
+    expect(within(list).getByText(en["zfs.safety.deleteWarn"])).toBeTruthy();
+    expect(deleteZFSSafetySnapshot).not.toHaveBeenCalled();
+    await press(within(list).getByRole("button", { name: new RegExp(en["confirmButton.delete"]) }));
     await waitFor(() => expect(deleteZFSSafetySnapshot).toHaveBeenCalledWith(ZFS_ID, ROOT, SNAPSHOT.name));
   });
 
@@ -711,8 +718,7 @@ describe("the safety snapshots of a ZFS entry", () => {
     serve({ safetyCount: 1 });
     deleteZFSSafetySnapshot.mockResolvedValue({ ok: false, code: "own-login-needed", error: "sign in at this instance's web interface" });
     const list = await showList();
-    await press(within(list).getByRole("button", { name: en["common.delete"] }));
-    await confirmWith(en["common.delete"]);
+    await deleteTwice(list);
     const ask = within(await screen.findByRole("dialog"));
     expect(ask.getByText(en["secrets.ownLoginNeeded"])).toBeTruthy();
     expect(ask.getByRole("button", { name: en["secrets.signInHere"] })).toBeTruthy();
@@ -727,8 +733,7 @@ describe("the safety snapshots of a ZFS entry", () => {
     }) as never);
     const list = await showList();
     expect(screen.getByText(en["zfs.safety.old"])).toBeTruthy();
-    await press(within(list).getByRole("button", { name: en["common.delete"] }));
-    await confirmWith(en["common.delete"]);
+    await deleteTwice(list);
     await waitFor(() => expect(screen.queryByText(en["zfs.safety.old"])).toBeNull());
     expect(screen.queryByText(title)).toBeNull();
   });
@@ -934,7 +939,7 @@ describe("what anomaly detection knows about a ZFS entry", () => {
     expect(backupField.textContent).toContain(listed(GOOD_AT));
     const datasetField = within(panel).getByRole("combobox", { name: en["zfs.restore.dataset"] });
     await waitFor(() => expect(datasetField.textContent).toContain(CHILD));
-    const notice = within(panel).getByRole("status");
+    const notice = within(panel).getByText((_, el) => el?.getAttribute("role") === "status" && !!el.textContent);
     expect(notice.textContent).toContain(en["restore.missingPoint"].replace("{date}", isolateLtr(localTime(1_788_990_000))));
     expect(notice.textContent).toContain(en["restore.nearestPoint"].replace("{date}", isolateLtr(localTime(GOOD_AT))));
   });

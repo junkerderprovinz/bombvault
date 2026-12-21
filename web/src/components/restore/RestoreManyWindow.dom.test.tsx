@@ -201,14 +201,16 @@ describe("a restore that ends in another way than success or failure", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("can be cancelled from its own row", async () => {
+  it("can be cancelled from its own row with a second press", async () => {
     endOf = { plex: "running" };
     open([item("plex"), item("sonarr")]);
     await readyToStart(2);
     fireEvent.click(startButton());
     await tick(3000);
     fireEvent.click(within(entry("plex")).getByRole("button", { name: en["restore.cancel"] }));
-    fireEvent.click(await screen.findByRole("button", { name: en["common.confirm"] }));
+    expect(api.cancelRestore).not.toHaveBeenCalled();
+    expect(within(entry("plex")).getByText(en["restore.cancelWarnSafe"])).toBeTruthy();
+    fireEvent.click(within(entry("plex")).getByRole("button", { name: new RegExp(en["restore.cancelAsk"]) }));
     await waitFor(() => expect(api.cancelRestore).toHaveBeenCalledWith("container:plex"));
   });
 });
@@ -398,6 +400,17 @@ describe("the check before the start", () => {
     await readyToStart(2);
   });
 
+  it("asks on the start button before it replaces the originals", async () => {
+    open([item("plex"), item("sonarr")]);
+    fireEvent.click(screen.getByRole("radio", { name: new RegExp(en["restoreWindow.replace"]) }));
+    await readyToStart(2);
+    fireEvent.click(startButton());
+    expect(restore).not.toHaveBeenCalled();
+    expect(screen.getByText(en["restoreMany.replaceWarn"])).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Really replace 2 originals\?/ }));
+    await waitFor(() => expect(restore).toHaveBeenCalled());
+  });
+
   it("refuses an entry gone from the server whose folder a running container uses", async () => {
     checkRestore.mockImplementation(async (req) =>
       req.name === "plex"
@@ -550,7 +563,7 @@ describe("for a screen reader", () => {
     fireEvent.click(startButton());
     await tick(1000);
     expect(screen.getByRole("progressbar", { name: `plex: ${en["restoreMany.running"]}` })).toBeTruthy();
-    expect(screen.getByRole("status").textContent).toBe(
+    expect(screen.getAllByRole("status").map((status) => status.textContent)).toContain(
       en["restoreMany.announce"].replace("{n}", "1").replace("{total}", "2").replace("{name}", "plex").replace("{state}", en["restoreMany.running"])
     );
   });

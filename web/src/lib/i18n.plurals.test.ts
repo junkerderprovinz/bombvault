@@ -63,7 +63,7 @@ describe("plural forms in the tables", () => {
     expect(labelled).toContain("runReason.dbimportAppsStopped");
     expect(labelled).toContain("runReason.dbimportErrors");
     expect(labelled).toContain("errorPanel.count");
-    expect(labelled).toContain("settings.dbDumpsOffConfirm");
+    expect(labelled).toContain("settings.dbDumpsOffWarn");
     expect(labelled).toContain("dbdump.importStops");
     for (const key of [
       "recovery.zfsFound",

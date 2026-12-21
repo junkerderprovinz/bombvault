@@ -1,6 +1,7 @@
 // The pieces every settings card uses.
 
 import { Badge } from "../../components/Badge";
+import { ConfirmToggle } from "../../components/ConfirmToggle";
 import { InfoBubble } from "../../components/InfoBubble";
 import { Toggle } from "../../components/Toggle";
 import { hueVars } from "../../lib/appearance";
@@ -127,6 +128,7 @@ export function ToggleRow({
   pulseNonce,
   hueIndex,
   newId,
+  asksOff,
 }: {
   label: string;
   /** What a screen reader hears for the switch, when the visible label
@@ -154,6 +156,8 @@ export function ToggleRow({
   hueIndex?: number;
   /** The change in lib/whatsNew.ts the row is, which puts its dot on it. */
   newId?: string;
+  /** Makes switching off ask first, beside the switch; see ConfirmToggle. */
+  asksOff?: { question: string; warning?: string };
 }) {
   // No hooks: Settings.toggleRow.test.ts calls ToggleRow as a plain function,
   // outside a React renderer. hueVars is a plain function.
@@ -167,6 +171,7 @@ export function ToggleRow({
   // either alone would stop changing once the other one fired. It stays
   // undefined until one has fired, so a plain render remounts nothing.
   const feedbackKey = shakeNonce || pulseNonce ? `${shakeNonce ?? 0}:${pulseNonce ?? 0}` : undefined;
+  const switchClass = `mt-0.5 ${resting ? "opacity-50" : ""} ${shakeNonce ? "glim-shake" : pulseNonce ? "glim-confirm" : ""}`;
   return (
     <div
       data-search-row={label}
@@ -183,16 +188,29 @@ export function ToggleRow({
           {hint && <InfoBubble tip={hint} />}
         </span>
       </div>
-      <Toggle
-        key={feedbackKey}
-        hideLabel
-        label={accessibleName ?? label}
-        checked={checked}
-        onChange={onChange}
-        disabled={disabled}
-        refused={refused}
-        className={`mt-0.5 ${resting ? "opacity-50" : ""} ${shakeNonce ? "glim-shake" : pulseNonce ? "glim-confirm" : ""}`}
-      />
+      {asksOff ? (
+        <ConfirmToggle
+          key={feedbackKey}
+          label={accessibleName ?? label}
+          checked={checked}
+          onChange={onChange}
+          disabled={disabled}
+          question={asksOff.question}
+          warning={asksOff.warning}
+          className={switchClass}
+        />
+      ) : (
+        <Toggle
+          key={feedbackKey}
+          hideLabel
+          label={accessibleName ?? label}
+          checked={checked}
+          onChange={onChange}
+          disabled={disabled}
+          refused={refused}
+          className={switchClass}
+        />
+      )}
     </div>
   );
 }

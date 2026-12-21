@@ -1,12 +1,13 @@
 // Snapshots is the page of the snapshots the server keeps itself: ZFS, btrfs
 // and VM snapshots, one card per dataset, subvolume or VM. They are not
 // backups; the page says so, and every action on it changes the server.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Checkbox } from "../components/Checkbox";
+import { ConfirmButton } from "../components/ConfirmButton";
 import { Note } from "../components/entry/Note";
 import { BusyWindow, CreateWindow, HostSnapDetail, RenameWindow } from "../components/hostsnap/HostSnapWindows";
 import { PageAction, PageActions } from "../components/PageActions";
@@ -45,7 +46,6 @@ import { useT } from "../lib/i18n";
 import { PAGE_SHELL } from "../lib/pageShell";
 import { relativeTime } from "../lib/reltime";
 import { useToast } from "../lib/toast";
-import { useConfirm } from "../lib/useConfirm";
 import { useOwnLogin } from "../lib/useOwnLogin";
 import { Card, hueCounter } from "./settings/shared";
 import { EmptyArt } from "../components/emptyArt";
@@ -69,6 +69,44 @@ function facts(s: HostSnapshot, t: T): string {
   return parts.filter(Boolean).join(", ");
 }
 
+/** freedLine says what deleting the targets frees, asking ZFS for its part. */
+async function freedLine(targets: HostSnapshot[], t: T): Promise<string> {
+  let zfsBytes = 0;
+  if (targets.some((s) => s.kind === "zfs")) {
+    try {
+      const est = await estimateHostSnapshots(targets);
+      zfsBytes = est.ok ? (est.zfsBytes ?? 0) : 0;
+    } catch {
+      zfsBytes = 0;
+    }
+  }
+  const freed = freedEstimate(targets, zfsBytes);
+  return freed.bytes === 0 && !freed.complete
+    ? t("hostSnap.freed.unknown")
+    : t(freed.complete ? "hostSnap.freed.exact" : "hostSnap.freed.floor").replace("{size}", humanBytes(freed.bytes));
+}
+
+/**
+ * useFreedWarning gives a delete button the line on what it frees as its
+ * warning. The line is worked out when the button asks, since ZFS has to be
+ * asked for it.
+ */
+function useFreedWarning(targets: HostSnapshot[], t: T) {
+  const [warning, setWarning] = useState<string>();
+  const call = useRef(0);
+  function onArmedChange(armed: boolean) {
+    const at = ++call.current;
+    if (!armed) {
+      setWarning(undefined);
+      return;
+    }
+    void freedLine(targets, t).then((line) => {
+      if (at === call.current) setWarning(line);
+    });
+  }
+  return { warning, onArmedChange };
+}
+
 function SnapshotRow({
   s,
   plans,
@@ -87,6 +125,7 @@ function SnapshotRow({
   onDelete: () => void;
 }) {
   const { t } = useT();
+  const freed = useFreedWarning([s], t);
   const owner = ownerKey(s);
   const ownHold = s.holds.includes("bombvault-keep");
   const otherHolds = s.holds.filter((h) => h && h !== "bombvault-keep");
@@ -147,7 +186,18 @@ function SnapshotRow({
           />
         )}
         {s.caps.delete && (
-          <Button label={t("common.delete")} labelKey="common.delete" glyph={<IconTrash />} variant="icon" glyphOnly onClick={onDelete} />
+          <ConfirmButton
+            label={t("common.delete")}
+            labelKey="common.delete"
+            question={t("hostSnap.deleteAsk", 1)}
+            warning={freed.warning}
+            onArmedChange={freed.onArmedChange}
+            glyph={<IconTrash />}
+            tone="neutral"
+            variant="icon"
+            glyphOnly
+            onConfirm={onDelete}
+          />
         )}
       </span>
     </li>
@@ -168,7 +218,6 @@ export function Snapshots() {
   const { t } = useT();
   const navigate = useNavigate();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const ownLogin = useOwnLogin();
   const [list, setList] = useState<HostSnapshotList | null>(null);
   const [failed, setFailed] = useState(false);
@@ -219,24 +268,10 @@ export function Snapshots() {
     load(wake);
   }
 
+  const freedSelected = useFreedWarning(selected, t);
+
   async function remove(targets: HostSnapshot[]) {
     if (targets.length === 0) return;
-    let zfsBytes = 0;
-    if (targets.some((s) => s.kind === "zfs")) {
-      try {
-        const est = await estimateHostSnapshots(targets);
-        zfsBytes = est.ok ? (est.zfsBytes ?? 0) : 0;
-      } catch {
-        zfsBytes = 0;
-      }
-    }
-    const freed = freedEstimate(targets, zfsBytes);
-    const freedLine =
-      freed.bytes === 0 && !freed.complete
-        ? t("hostSnap.freed.unknown")
-        : t(freed.complete ? "hostSnap.freed.exact" : "hostSnap.freed.floor").replace("{size}", humanBytes(freed.bytes));
-    const question = `${t("hostSnap.deleteQuestion", targets.length)} ${freedLine}`;
-    if (!(await confirm(question, { confirmKey: "common.delete", confirmTone: "neutral", cancelTone: "accent" }))) return;
     try {
       const res = await deleteHostSnapshots(targets);
       if (!res.ok) {
@@ -422,7 +457,14 @@ export function Snapshots() {
       {list && (
         <PageActions>
           {selected.length > 0 && (
-            <PageAction label={t("hostSnap.deleteSelected", selected.length)} glyph={<IconTrash />} onClick={() => void remove(selected)} />
+            <PageAction
+              label={t("hostSnap.deleteSelected", selected.length)}
+              glyph={<IconTrash />}
+              onClick={() => void remove(selected)}
+              question={t("hostSnap.deleteAsk", selected.length)}
+              warning={freedSelected.warning}
+              onArmedChange={freedSelected.onArmedChange}
+            />
           )}
           <span data-new="snapshots-page" className="flex">
             <PageAction label={t("hostSnap.refresh")} glyph={<IconRefresh />} busy={loading} onClick={refresh} />
@@ -466,7 +508,6 @@ export function Snapshots() {
           }}
         />
       )}
-      {confirmDialog}
       {ownLogin.dialog}
     </div>
   );

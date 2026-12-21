@@ -5,11 +5,11 @@ import type { ZFSReceiveDecision, ZFSReceiveRequest, ZFSReplicaKeep, ZFSReplicaP
 import { humanBytes } from "../../../lib/forecast";
 import { useT } from "../../../lib/i18n";
 import { relativeTime } from "../../../lib/reltime";
-import { useConfirm } from "../../../lib/useConfirm";
 import { useDebouncedSave } from "../../../lib/useDebouncedSave";
 import { useToast } from "../../../lib/toast";
 import { zfsCodeSentence } from "../../../lib/zfsCodes";
 import { Button } from "../../Button";
+import { ConfirmButton } from "../../ConfirmButton";
 import { InfoBubble } from "../../InfoBubble";
 import { SelectField } from "../../SelectField";
 import { Rows, SettingRow } from "../../storage/rows";
@@ -216,7 +216,6 @@ function ReceiveSlot({ request, onChanged }: { request: ZFSReceiveRequest; onCha
   const { t } = useT();
   const { push } = useToast();
   const answer = useAnswer(onChanged);
-  const { confirm, confirmDialog } = useConfirm();
   const { debouncedSave } = useDebouncedSave();
   const [keep, setKeep] = useState(request.keep);
   const [revoking, setRevoking] = useState(false);
@@ -233,8 +232,6 @@ function ReceiveSlot({ request, onChanged }: { request: ZFSReceiveRequest; onCha
   }
 
   async function revoke() {
-    const question = `${t("zfs.receive.revokeQuestion")} ${t("zfs.receive.revokeText")}`.replaceAll("{peer}", () => sender);
-    if (!(await confirm(question, { confirmKey: "zfs.receive.revokeConfirm" }))) return;
     setRevoking(true);
     if (await answer(() => decideZFSReceiveRequest(request.id, { decision: "revoke" }))) {
       push(t("zfs.receive.revoked"), "success");
@@ -265,11 +262,13 @@ function ReceiveSlot({ request, onChanged }: { request: ZFSReceiveRequest; onCha
             {t("zfs.receive.allowedAt").replace("{when}", () => relativeTime(t, unixOf(request.decidedAt)))}
           </span>
         </div>
-        <Button
+        <ConfirmButton
           label={t("zfs.receive.revoke")}
           labelKey="zfs.receive.revoke"
           tone="neutral"
-          onClick={() => void revoke()}
+          question={t("zfs.receive.revokeAsk")}
+          warning={t("zfs.receive.revokeWarn").replaceAll("{peer}", () => sender)}
+          onConfirm={() => void revoke()}
           disabled={revoking}
           busy={revoking}
         />
@@ -277,7 +276,6 @@ function ReceiveSlot({ request, onChanged }: { request: ZFSReceiveRequest; onCha
       <Rows>
         <ReplicaKeepField label={t("zfs.receive.keep")} hint={t("zfs.receive.keepHint")} keep={keep} onChange={changeKeep} />
       </Rows>
-      {confirmDialog}
     </li>
   );
 }

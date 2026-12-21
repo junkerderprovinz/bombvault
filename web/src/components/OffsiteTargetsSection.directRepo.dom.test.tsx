@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NamedRepo, OffsiteTarget } from "../lib/api";
 import { en } from "../lib/i18n";
@@ -72,33 +72,38 @@ describe("the target editor beside a used direct repository", () => {
     await openEditor();
   });
 
-  it("asks before keeping less and saves nothing when told no", async () => {
+  it("asks on Save before keeping less and saves on the second press", async () => {
     await openEditor();
     fireEvent.change(screen.getAllByRole("spinbutton")[0], { target: { value: "3" } });
     await clickSave();
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog.textContent).toContain(
-      "Items whose only copy is in B2 direct: 2. Keeping less deletes their older snapshots for good at the next prune. Save anyway?"
-    );
-    // Scoped to the dialog: the editor's own Cancel button (open behind it)
-    // shares the same English text.
-    await act(async () => {
-      fireEvent.click(within(dialog).getByRole("button", { name: en["common.cancel"] }));
-    });
     expect(api.updateOffsiteTarget).not.toHaveBeenCalled();
-    await clickSave();
+    expect(screen.getByText("Older snapshots in B2 direct go for good at the next prune.")).toBeTruthy();
     await act(async () => {
-      fireEvent.click(await screen.findByRole("button", { name: en["common.confirm"] }));
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(en["offsite.directKeepLessAsk"]) }));
     });
     await waitFor(() => expect(api.updateOffsiteTarget).toHaveBeenCalledTimes(1));
     expect(api.updateOffsiteTarget.mock.calls[0][1]).toMatchObject({ retentionKeepLast: 3 });
   });
 
-  it("asks before switching append-only off", async () => {
+  it("asks on Save before switching append-only off", async () => {
     await openEditor();
     fireEvent.click(screen.getByRole("switch", { name: en["offsite.immutable"] }));
     await clickSave();
-    expect((await screen.findByRole("dialog")).textContent).toContain("Without append-only this box may delete from it.");
+    expect(api.updateOffsiteTarget).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: new RegExp(en["offsite.directAppendOnlyOffAsk"]) })).toBeTruthy();
+    expect(screen.getByText("This box may then delete from B2 direct.")).toBeTruthy();
+  });
+
+  it("names both losses in one question when the save keeps less without append-only", async () => {
+    await openEditor();
+    fireEvent.change(screen.getAllByRole("spinbutton")[0], { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("switch", { name: en["offsite.immutable"] }));
+    await clickSave();
+    expect(screen.getByText("Older snapshots in B2 direct go at the next prune, and this box may delete there.")).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(en["offsite.directAppendOnlyOffAsk"]) }));
+    });
+    await waitFor(() => expect(api.updateOffsiteTarget).toHaveBeenCalledTimes(1));
   });
 
   it("does not ask when the save keeps more", async () => {
@@ -106,7 +111,6 @@ describe("the target editor beside a used direct repository", () => {
     fireEvent.change(screen.getAllByRole("spinbutton")[0], { target: { value: "9" } });
     await clickSave();
     await waitFor(() => expect(api.updateOffsiteTarget).toHaveBeenCalledTimes(1));
-    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("shows the warnings the save answered with", async () => {

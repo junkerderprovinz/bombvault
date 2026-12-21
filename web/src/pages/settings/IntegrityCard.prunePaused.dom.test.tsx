@@ -50,9 +50,9 @@ const t = ((key: string) => (en as Record<string, string>)[key] ?? key) as unkno
 async function prune() {
   render(<IntegrityCard t={t} />);
   await pickAction("containers", en["integrity.prune"]);
-  const dialog = await screen.findByRole("dialog");
+  const asking = within(screen.getByRole("menu")).getByRole("menuitem", { name: /Really prune Containers\?/ });
   await act(async () => {
-    fireEvent.click(within(dialog).getByRole("button", { name: en["integrity.prune"] }));
+    fireEvent.click(asking);
   });
   await waitFor(() => expect(pruneDomain).toHaveBeenCalled());
 }
@@ -64,6 +64,15 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+});
+
+it("asks in the menu and says what goes before it prunes", async () => {
+  render(<IntegrityCard t={t} />);
+  await pickAction("containers", en["integrity.prune"]);
+  const menu = screen.getByRole("menu");
+  expect(within(menu).getByText(en["integrity.pruneWarn"])).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(pruneDomain).not.toHaveBeenCalled();
 });
 
 it("names the items whose backups a prune kept", async () => {

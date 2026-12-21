@@ -108,12 +108,12 @@ describe("a ZFS server", () => {
     expect(en["zfs.replica.server.mountHint"]).toContain("unmounts nothing");
   });
 
-  it("forgets its host key only once the question is answered", async () => {
+  it("forgets its host key on the second press", async () => {
     await renderServer();
     fireEvent.click(await screen.findByRole("button", { name: en["zfs.replica.server.forgetHostKey"] }));
-    expect(await screen.findByText(/^Forget the host key of Backup-NAS\? The next connection pins/)).toBeTruthy();
+    expect(screen.getByText(en["zfs.replica.server.forgetHostKeyWarn"].replace("{name}", "Backup-NAS"))).toBeTruthy();
     expect(forgotten).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: en["zfs.replica.server.forgetHostKeyConfirm"] }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["zfs.replica.server.forgetHostKeyAsk"]) }));
     await waitFor(() => expect(forgotten).toEqual(["nas"]));
     expect(await screen.findByText(en["zfs.replica.server.hostKeyForgotten"])).toBeTruthy();
   });
@@ -121,8 +121,9 @@ describe("a ZFS server", () => {
   it("detaches the items that use it when it is removed, and leaves its page", async () => {
     await renderServer();
     fireEvent.click(await screen.findByRole("button", { name: en["zfs.replica.server.remove"] }));
-    expect(await screen.findByText(/^Remove Backup-NAS\? BombVault then sends nothing there/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: en["zfs.replica.server.removeConfirm"] }));
+    expect(screen.getByText(en["zfs.replica.server.removeWarn"].replace("{name}", "Backup-NAS"))).toBeTruthy();
+    expect(deleted).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["confirmButton.remove"]) }));
     await waitFor(() => expect(deleted).toEqual(["nas:true"]));
     await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1));
   });

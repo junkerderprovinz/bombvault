@@ -10,6 +10,7 @@ import { MoreMenu } from "../components/backups/MoreMenu";
 import { BackButton } from "../components/BackButton";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
+import { ConfirmButton } from "../components/ConfirmButton";
 import { IconForward } from "../components/glyphs";
 import { InfoBubble } from "../components/InfoBubble";
 import { IconPencil, IconTrash } from "../components/navGlyphs";
@@ -50,7 +51,6 @@ import { DOMAIN_LABEL, amountText, credentialKind, locationRoute, ownFolderSecti
 import { eraseKey, liveRun, moveKey, moveText } from "../lib/storageRuns";
 import { settingsOwned, type LocationRecords } from "../lib/storageWrites";
 import { useProviderForm } from "../lib/useProviders";
-import { useConfirm } from "../lib/useConfirm";
 import { storageLocationsChanged, useStorageLocation } from "../lib/useStorageLocations";
 import { useTestVerdict, type Verdict } from "../lib/useTestVerdict";
 import { CardFoot, hueCounter } from "./settings/shared";
@@ -109,7 +109,6 @@ function Location({
   if (startedOver && !location.gone) setStartedOver(false);
   const gone = testedGone || (!!location.gone && !startedOver);
   const refusal = location.refused ? REFUSAL_KEYS[location.refused] : undefined;
-  const { confirm, confirmDialog } = useConfirm();
   const nextHue = hueCounter();
 
   async function check(p: Probe): Promise<Verdict> {
@@ -118,8 +117,7 @@ function Location({
     return offsiteVerdict(r, t);
   }
 
-  async function startOver() {
-    if (!(await confirm(t("storage.startOverConfirm"), { confirmKey: "storage.startOver" }))) return;
+  function startOver() {
     void test.run(async () => {
       const r = await startOverAtLocation(location.id);
       if (!r.ok) return { ok: false, reason: r.error ?? t("offsite.testFailed") };
@@ -198,7 +196,14 @@ function Location({
               />
             )}
             {gone && !test.running && (
-              <Button label={t("storage.startOver")} labelKey="storage.startOver" onClick={() => void startOver()} />
+              <ConfirmButton
+                label={t("storage.startOver")}
+                labelKey="storage.startOver"
+                question={t("storage.startOverAsk")}
+                warning={t("storage.startOverWarn")}
+                tone="neutral"
+                onConfirm={startOver}
+              />
             )}
           </div>
         </div>
@@ -213,7 +218,6 @@ function Location({
         )}
       </div>
 
-      {confirmDialog}
       {changing && form && <ConnectionWindow edit={edit} form={form} onClose={() => setChanging(false)} />}
       {moving && own?.targetId && (
         <MoveWindow location={location} domain={own.domain} targetId={own.targetId} onClose={() => setMoving(false)} />

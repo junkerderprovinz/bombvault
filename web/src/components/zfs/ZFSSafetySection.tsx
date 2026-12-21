@@ -4,10 +4,9 @@ import type { ZFSDatasetView, ZFSSafetySnapshot } from "../../lib/api";
 import { humanBytes } from "../../lib/forecast";
 import { useT } from "../../lib/i18n";
 import { relativeTime } from "../../lib/reltime";
-import { useConfirm } from "../../lib/useConfirm";
 import { useToast } from "../../lib/toast";
 import { useOwnLogin } from "../../lib/useOwnLogin";
-import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { Card } from "../../pages/settings/shared";
 import { Notice } from "../Notice";
 import { IconTrash } from "../Sidebar";
@@ -32,7 +31,6 @@ export function ZFSSafetySection({
   hueIndex?: number;
 }) {
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const ownLogin = useOwnLogin();
   const [snapshots, setSnapshots] = useState<ZFSSafetySnapshot[]>([]);
 
@@ -47,10 +45,6 @@ export function ZFSSafetySection({
   useEffect(load, [item.id, item.safetyCount]);
 
   async function handleDelete(snap: ZFSSafetySnapshot) {
-    const question = t("zfs.safety.deleteConfirm")
-      .replace("{name}", snap.name)
-      .replace("{dataset}", snap.dataset);
-    if (!(await confirm(question, { confirmKey: "common.delete" }))) return;
     try {
       const res = await deleteZFSSafetySnapshot(item.id, snap.dataset, snap.name);
       if (res.ok) {
@@ -79,19 +73,19 @@ export function ZFSSafetySection({
                   .replace("{age}", relativeTime(t, snap.createdAt))
                   .replace("{size}", humanBytes(snap.usedBytes))}
               </span>
-              <Button
+              <ConfirmButton
                 label={t("common.delete")}
                 labelKey="common.delete"
                 glyph={<IconTrash />}
-                variant="icon"
+                tone="neutral"
                 glyphOnly
-                onClick={() => void handleDelete(snap)}
+                warning={t("zfs.safety.deleteWarn")}
+                onConfirm={() => void handleDelete(snap)}
                 className="ms-auto shrink-0"
               />
             </li>
           ))}
       </Rows>
-      {confirmDialog}
       {ownLogin.dialog}
     </Card>
   );

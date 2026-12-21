@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { CadenceBuilder, ALL_CADENCE_MODES } from "../../components/CadenceBuilder";
 import { Note } from "../../components/entry/Note";
 import { NumberField } from "../../components/NumberField";
@@ -27,7 +28,6 @@ import { codeKey, KIND_LABEL, needsQcow2, sourceKey, sourceLabel } from "../../l
 import { useT } from "../../lib/i18n";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { InstanceWindow } from "../instances/InstanceWindow";
 import { Card } from "./shared";
@@ -234,7 +234,15 @@ function PlanRow({
             disabled={running}
             onClick={() => void runNow()}
           />
-          <Button label={t("hostSnap.plans.remove")} labelKey="hostSnap.plans.remove" glyph={<IconTrash />} tone="neutral" onClick={onRemove} />
+          <ConfirmButton
+            label={t("hostSnap.plans.remove")}
+            labelKey="hostSnap.plans.remove"
+            verb="remove"
+            warning={t("hostSnap.plans.removeWarn").replace("{source}", () => sourceLabel(plan.kind, plan.fs, plan.source, t))}
+            glyph={<IconTrash />}
+            tone="neutral"
+            onConfirm={onRemove}
+          />
         </div>
       </div>
       {ownLogin.dialog}
@@ -336,16 +344,12 @@ function AddPlanWindow({
 export function SnapshotPlansCard({ hueIndex }: { hueIndex: number }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const ownLogin = useOwnLogin();
   const { plans, setPlans } = usePlans();
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState<string | null>(null);
 
   async function remove(p: HostSnapPlan) {
-    const label = sourceLabel(p.kind, p.fs, p.source, t);
-    if (!(await confirm(t("hostSnap.plans.removeConfirm").replace("{source}", () => label), { confirmKey: "hostSnap.plans.remove", confirmTone: "neutral", cancelTone: "accent" })))
-      return;
     try {
       const res = await deleteHostSnapshotPlan(p.id);
       if (res.ok) setPlans((prev) => (prev ?? []).filter((x) => x.id !== p.id));
@@ -392,7 +396,6 @@ export function SnapshotPlansCard({ hueIndex }: { hueIndex: number }) {
           }}
         />
       )}
-      {confirmDialog}
       {ownLogin.dialog}
     </Card>
   );

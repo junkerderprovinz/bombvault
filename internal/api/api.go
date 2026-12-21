@@ -543,6 +543,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("GET /api/storage/locations/{id}/removal", h.handleLocationRemovalPreview)
 	mux.HandleFunc("POST /api/storage/locations/{id}/removal", h.handleRemoveLocation)
 	mux.HandleFunc("POST /api/storage/locations/{id}/start-over", h.handleStartOverAtLocation)
+	mux.HandleFunc("POST /api/storage/locations/{id}/check", h.handleCheckStorageLocation)
 	mux.HandleFunc("GET /api/storage/locations/{id}/erasure", h.handleLocationErasurePreview)
 	mux.HandleFunc("POST /api/storage/locations/{id}/erasure", h.handleEraseLocation)
 	mux.HandleFunc("PUT /api/storage/sections/{domain}/local", h.handleSetSectionLocal)

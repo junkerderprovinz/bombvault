@@ -5,10 +5,10 @@ import { useToast } from "../../lib/toast";
 import { storageLocationsChanged } from "../../lib/useStorageLocations";
 import { useTestVerdict, type Verdict } from "../../lib/useTestVerdict";
 import { humanBytes } from "../../lib/forecast";
-import { useConfirm } from "../../lib/useConfirm";
 import { freeVault, getVault, installVault, testVault, type VaultInfo } from "../../lib/vault";
 import { Card } from "../../pages/settings/shared";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { IconPrune, IconShieldOn } from "../glyphs";
 import { TestButton, VerdictLine } from "../TestButton";
 import { Rows, SettingRow } from "./rows";
@@ -29,7 +29,6 @@ export function RansomwareGuide({ hueIndex }: { hueIndex: number }) {
   const [problem, setProblem] = useState("");
   const [freeing, setFreeing] = useState(false);
   const [freedNote, setFreedNote] = useState("");
-  const { confirm, confirmDialog } = useConfirm();
   const tamper = useTestVerdict(inside, t("offsite.tamperError"));
 
   async function load() {
@@ -89,7 +88,6 @@ export function RansomwareGuide({ hueIndex }: { hueIndex: number }) {
   }
 
   async function freeUp() {
-    if (!(await confirm(t("ransom.freeConfirm"), { confirmKey: "ransom.free" }))) return;
     setFreeing(true);
     setProblem("");
     setFreedNote("");
@@ -159,7 +157,16 @@ export function RansomwareGuide({ hueIndex }: { hueIndex: number }) {
           <SettingRow label={t("ransom.free")} hint={t("ransom.freeHint")}>
             <div className="flex flex-col items-end gap-1.5">
               {freedNote && <p className="text-xs text-statusOk">{freedNote}</p>}
-              <Button label={t("ransom.free")} labelKey="ransom.free" glyph={<IconPrune />} busy={freeing} disabled={freeing} onClick={() => void freeUp()} hueIndex={hueIndex} />
+              <ConfirmButton
+                label={t("ransom.free")}
+                labelKey="ransom.free"
+                question={t("ransom.freeAsk")}
+                glyph={<IconPrune />}
+                tone="neutral"
+                busy={freeing}
+                disabled={freeing}
+                onConfirm={() => void freeUp()}
+              />
             </div>
           </SettingRow>
         )}
@@ -171,7 +178,6 @@ export function RansomwareGuide({ hueIndex }: { hueIndex: number }) {
         </p>
       )}
       <p className="text-xs leading-relaxed text-stone-textMuted">{t("ransom.other")}</p>
-      {confirmDialog}
     </Card>
   );
 }

@@ -7,6 +7,7 @@ import { ToastProvider } from "../../lib/toast";
 import { pickOption } from "../selectField.testsupport";
 
 const saved: ZFSDatasetPatch[] = [];
+const deleted: string[] = [];
 
 vi.mock("../../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../lib/api")>();
@@ -17,6 +18,10 @@ vi.mock("../../lib/api", async (importOriginal) => {
     previewZFSExcludes: () => Promise.resolve({ ok: true, rows: [] }),
     patchZFSDataset: (_id: string, patch: ZFSDatasetPatch) => {
       saved.push(patch);
+      return Promise.resolve({ ok: true });
+    },
+    deleteBackupsZFSDataset: (id: string) => {
+      deleted.push(id);
       return Promise.resolve({ ok: true });
     },
   };
@@ -44,6 +49,7 @@ function Harness() {
 afterEach(() => {
   cleanup();
   saved.length = 0;
+  deleted.length = 0;
 });
 
 it("keeps the hook container picked right after typing a command", async () => {
@@ -84,4 +90,23 @@ it("saves a command typed right after picking a hook container with that contain
     cleanup();
   });
   expect(saved.at(-1)).toEqual({ hookContainer: "app", preSnapshot: "sync", postSnapshot: "" });
+});
+
+it("deletes all backups of the entry on the second press and says what goes", async () => {
+  await act(async () => {
+    render(
+      <I18nProvider>
+        <ToastProvider>
+          <Harness />
+        </ToastProvider>
+      </I18nProvider>,
+    );
+  });
+  fireEvent.click(screen.getByRole("button", { name: en["snapshots.deleteAll"] }));
+  expect(screen.getByText(en["zfs.deleteBackupsWarn"])).toBeTruthy();
+  expect(deleted).toEqual([]);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["zfs.deleteBackupsAsk"]) }));
+  });
+  expect(deleted).toEqual(["zfs-1"]);
 });

@@ -389,11 +389,16 @@ async function readKit() {
   await waitFor(() => expect(places().length).toBeGreaterThan(0));
 }
 
-/** Takes the key of the kit over, answering the question with yes. */
+/** Takes the key over with the button's two presses. */
+async function adopt() {
+  await press(button(en["emergency.adopt"]));
+  await press(button(en["emergency.takeOverAsk"]));
+}
+
+/** Reads the kit and takes its key over. */
 async function takeOver() {
   await readKit();
-  await press(button(en["emergency.adopt"]));
-  await press(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: en["emergency.adopt"] }));
+  await adopt();
   await screen.findByText(new RegExp(en["emergency.adopted"]));
 }
 
@@ -579,8 +584,7 @@ describe("the way through the group", () => {
     await waitFor(() => expect(places()).toHaveLength(4));
     expect(screen.getByText(en["emergency.readGroup"].replace("{n}", "2").replace("{total}", "4"))).toBeTruthy();
     expect(document.body.innerHTML).not.toContain("ABCDE");
-    await press(button(en["emergency.adopt"]));
-    await press(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: en["emergency.adopt"] }));
+    await adopt();
     await screen.findByText(new RegExp(en["emergency.adopted"]));
     await press(next());
     await press(button(en["emergency.settingsGo"]));
@@ -599,13 +603,14 @@ describe("the way through the group", () => {
 });
 
 describe("taking the key over", () => {
-  it("asks first, says what it does and does nothing on a no", async () => {
+  it("asks on the first press, says what it does and does nothing when it falls back", async () => {
     await open();
     await readKit();
     await press(button(en["emergency.adopt"]));
-    const question = screen.getAllByRole("dialog").at(-1)!;
-    expect(within(question).getByText(en["emergency.adoptAsk"])).toBeTruthy();
-    await press(within(question).getByRole("button", { name: en["common.cancel"] }));
+    expect(screen.getByText(en["emergency.takeOverWarn"])).toBeTruthy();
+    expect(adoptEmergencyKey).not.toHaveBeenCalled();
+    fireEvent.keyDown(button(en["emergency.takeOverAsk"]), { key: "Escape" });
+    expect(screen.queryByText(en["emergency.takeOverWarn"])).toBeNull();
     expect(adoptEmergencyKey).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: en["zfs.replica.add.next"] })).toBeNull();
   });
@@ -789,7 +794,7 @@ describe("the sign-ins of the kit", () => {
     expect(within(places()[2]).getByText(en["emergency.place.readable"])).toBeTruthy();
   });
 
-  it("replace this server's own only after the person agrees, naming which", async () => {
+  it("replaces this server's own sign-ins only on the second press, naming which", async () => {
     readEmergencyKit.mockImplementationOnce(() => {
       emergencyOnServer = { ...emergencyOnServer, session: session({ rcloneConfig: true, replaces: { cloudSignIn: true, rcloneConfig: true } }) };
       return answer();
@@ -797,24 +802,22 @@ describe("the sign-ins of the kit", () => {
     await open();
     await upload("kit");
     await waitFor(() => expect(places()).toHaveLength(4));
-    await press(button(en["emergency.adopt"]));
-    await press(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: en["emergency.adopt"] }));
+    await adopt();
     await screen.findByText(new RegExp(en["emergency.adopted"]));
     const list = `${en["emergency.replaces.cloud"]} and ${en["emergency.replaces.rclone"]}`;
     expect(screen.getByText(en["emergency.signInsReplaces"].replace("{list}", list))).toBeTruthy();
 
     await press(button(en["emergency.signInsSave"]));
-    expect(storeEmergencySignIns).toHaveBeenCalledTimes(1);
-    const ask = screen.getAllByRole("dialog").at(-1)!;
-    expect(ask.textContent).toContain(en["emergency.signInsReplaceAsk"].replace("{list}", list));
-    expect(screen.queryByText(en["emergency.code.sign-ins-exist"])).toBeNull();
-    await press(within(ask).getByRole("button", { name: en["common.cancel"] }));
-    expect(storeEmergencySignIns).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText(en["emergency.signInsSaved"])).toBeNull();
+    expect(storeEmergencySignIns).not.toHaveBeenCalled();
+    fireEvent.keyDown(button(en["emergency.signInsAsk"]), { key: "Escape" });
+    expect(screen.queryByRole("button", { name: en["emergency.signInsAsk"] })).toBeNull();
+    expect(storeEmergencySignIns).not.toHaveBeenCalled();
 
     await press(button(en["emergency.signInsSave"]));
-    await press(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: en["emergency.signInsReplace"] }));
+    await press(button(en["emergency.signInsAsk"]));
+    expect(storeEmergencySignIns).toHaveBeenCalledTimes(1);
     expect(storeEmergencySignIns).toHaveBeenLastCalledWith(SESSION, true);
+    expect(screen.queryByText(en["emergency.code.sign-ins-exist"])).toBeNull();
     expect(await screen.findByText(en["emergency.signInsSaved"])).toBeTruthy();
   });
 });
@@ -824,8 +827,7 @@ describe("a step the phone app's session may not take", () => {
     adoptEmergencyKey.mockImplementationOnce(() => refused("own-login-needed"));
     await open();
     await readKit();
-    await press(button(en["emergency.adopt"]));
-    await press(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: en["emergency.adopt"] }));
+    await adopt();
     const ask = screen.getAllByRole("dialog").at(-1)!;
     expect(ask.textContent).toContain(en["secrets.ownLoginNeeded"]);
     expect(within(ask).getByRole("button", { name: en["secrets.signInHere"] })).toBeTruthy();
@@ -836,8 +838,7 @@ describe("a step the phone app's session may not take", () => {
     adoptEmergencyKey.mockImplementationOnce(() => refused("adopt-busy"));
     await open();
     await readKit();
-    await press(button(en["emergency.adopt"]));
-    await press(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: en["emergency.adopt"] }));
+    await adopt();
     expect(await screen.findByText(en["emergency.code.adopt-busy"])).toBeTruthy();
   });
 });
@@ -874,8 +875,7 @@ describe("the time an emergency has", () => {
       emergencyOnServer = { backupKey: "own", undoable: false };
       return refused("emergency-ended");
     });
-    await press(button(en["emergency.adopt"]));
-    await press(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: en["emergency.adopt"] }));
+    await adopt();
     expect(await screen.findByText(en["emergency.code.emergency-ended"])).toBeTruthy();
     expect((screen.getByLabelText(en["emergency.key"]) as HTMLInputElement).value).toBe("");
     expect((screen.getByLabelText(en["recovery.foreignS3Secret"]) as HTMLInputElement).value).toBe("");
@@ -950,8 +950,7 @@ describe("leaving the window", () => {
     });
     await open();
     await readKit();
-    await press(button(en["emergency.adopt"]));
-    await press(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: en["emergency.adopt"] }));
+    await adopt();
     expect(await screen.findByText(new RegExp(en["emergency.code.adopt-in-use"]))).toBeTruthy();
     await press(button(en["common.cancel"]));
     expect(finishEmergency).toHaveBeenCalledWith(SESSION);
@@ -1175,14 +1174,15 @@ describe("the restore", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("asks first when it would replace something this server still has", async () => {
+  it("asks on the first press when it would replace something this server still has", async () => {
     containersOnServer = [containerView({ name: "plex" })];
     await open("selection");
     await press(pick("plex"));
     await press(button(en["snapshots.restore"]));
     expect(restore).not.toHaveBeenCalled();
-    expect(screen.getByText(new RegExp(en["backups.restore.alsoVMs"]))).toBeTruthy();
-    await press(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: en["common.cancel"] }));
+    expect(screen.getByText(en["emergency.restoreWarn"])).toBeTruthy();
+    fireEvent.keyDown(button(en["emergency.restoreAsk"]), { key: "Escape" });
+    expect(screen.queryByText(en["emergency.restoreWarn"])).toBeNull();
     expect(restore).not.toHaveBeenCalled();
   });
 

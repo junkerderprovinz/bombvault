@@ -430,19 +430,18 @@ describe("settling findings", () => {
     expect(acknowledgeAnomalies.mock.calls[0]![0]).not.toContain(note.id);
   });
 
-  it("asks first when a finding is keeping old backups", async () => {
+  it("asks on the button when a finding is keeping old backups", async () => {
     serve([finding({ targetId: "tg-plex", name: "plex", severity: "warning", retentionHeld: true })]);
     acknowledgeAnomalies.mockResolvedValue({ ok: true, changed: 1, skipped: 0, released: 1 });
     await renderPage();
 
-    expect(within(findings()[0]!).getByLabelText(en["anomaly.retentionPaused"])).toBeTruthy();
-    fireEvent.click(within(findings()[0]!).getByRole("button", { name: en["anomaly.action.acknowledge"] }));
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByRole("heading", { name: en["anomaly.releaseTitle"] })).toBeTruthy();
-    expect(within(dialog).getByText(en["anomaly.releaseConfirm"].replace("{name}", "plex"))).toBeTruthy();
+    const line = findings()[0]!;
+    expect(within(line).getByLabelText(en["anomaly.retentionPaused"])).toBeTruthy();
+    fireEvent.click(within(line).getByRole("button", { name: en["anomaly.action.acknowledge"] }));
+    expect(within(line).getByText(en["anomaly.releaseWarn"].replace("{name}", "plex"))).toBeTruthy();
     expect(acknowledgeAnomalies).not.toHaveBeenCalled();
 
-    await press(within(dialog).getByRole("button", { name: en["anomaly.action.acknowledge"] }));
+    await press(within(line).getByRole("button", { name: new RegExp(en["anomaly.acknowledgeAsk"]) }));
     expect(acknowledgeAnomalies).toHaveBeenCalledWith(["an-1"]);
   });
 
@@ -452,13 +451,13 @@ describe("settling findings", () => {
     acknowledgeAnomalies.mockResolvedValue({ ok: true, changed: 1, skipped: 0, released: 0, kept: 1 });
     await renderPage();
 
-    fireEvent.click(within(findings()[0]!).getByRole("button", { name: en["anomaly.action.acknowledge"] }));
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByRole("heading", { name: en["anomaly.keptTitle"] })).toBeTruthy();
-    expect(within(dialog).getByText(en["anomaly.keptConfirm"].replace("{name}", "plex"))).toBeTruthy();
-    expect(within(dialog).queryByText(en["anomaly.releaseConfirm"].replace("{name}", "plex"))).toBeNull();
+    const line = findings()[0]!;
+    fireEvent.click(within(line).getByRole("button", { name: en["anomaly.action.acknowledge"] }));
+    expect(within(line).getByText(en["anomaly.keptWarn"].replace("{name}", "plex"))).toBeTruthy();
+    expect(within(line).queryByText(en["anomaly.releaseWarn"].replace("{name}", "plex"))).toBeNull();
+    expect(acknowledgeAnomalies).not.toHaveBeenCalled();
 
-    await press(within(dialog).getByRole("button", { name: en["anomaly.action.acknowledge"] }));
+    await press(within(line).getByRole("button", { name: new RegExp(en["anomaly.acknowledgeAsk"]) }));
     expect(acknowledgeAnomalies).toHaveBeenCalledWith(["an-1"]);
   });
 
@@ -471,9 +470,8 @@ describe("settling findings", () => {
     await renderPage();
 
     fireEvent.click(screen.getByRole("button", { name: en["anomaly.action.acknowledgeAll"].replace("{n}", "2") }));
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByText(en["anomaly.releaseConfirm"].replace("{name}", "plex"))).toBeTruthy();
-    await press(within(dialog).getByRole("button", { name: en["anomaly.action.acknowledge"] }));
+    expect(screen.getByText(en["anomaly.releaseWarn"].replace("{name}", "plex"))).toBeTruthy();
+    await press(screen.getByRole("button", { name: new RegExp(en["anomaly.acknowledgeAsk"]) }));
     expect(acknowledgeAnomalies.mock.calls[0]![0]).toHaveLength(2);
   });
 
@@ -752,6 +750,18 @@ describe("a finding's window", () => {
     expect(within(window).getByLabelText(en["anomaly.retentionKept"])).toBeTruthy();
   });
 
+  it("asks on the window's button too before closing a finding that keeps old backups", async () => {
+    serve([finding({ targetId: "tg-plex", name: "plex", retentionHeld: true })]);
+    acknowledgeAnomalies.mockResolvedValue({ ok: true, changed: 1, skipped: 0, released: 1 });
+    await renderPage();
+    const window = await openDetails(findings()[0]!);
+    fireEvent.click(within(window).getByRole("button", { name: en["anomaly.action.acknowledge"] }));
+    expect(within(window).getByText(en["anomaly.releaseWarn"].replace("{name}", "plex"))).toBeTruthy();
+    expect(acknowledgeAnomalies).not.toHaveBeenCalled();
+    await press(within(window).getByRole("button", { name: new RegExp(en["anomaly.acknowledgeAsk"]) }));
+    expect(acknowledgeAnomalies).toHaveBeenCalledWith(["an-1"]);
+  });
+
   it("says that the cause of a critical finding has gone away", async () => {
     serve([finding({ targetId: "tg-plex", name: "plex", recoveredAt: SEEN })]);
     await renderPage();
@@ -884,12 +894,10 @@ describe("open and closed", () => {
 
     expect(within(findings()[0]!).getByLabelText(en["anomaly.holdKept"])).toBeTruthy();
     fireEvent.click(within(findings()[0]!).getByRole("button", { name: en["anomaly.action.release"] }));
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByRole("heading", { name: en["anomaly.releaseTitle"] })).toBeTruthy();
-    expect(within(dialog).getByText(en["anomaly.releaseKeptConfirm"].replace("{name}", "plex"))).toBeTruthy();
+    expect(within(findings()[0]!).getByText(en["anomaly.releaseWarn"].replace("{name}", "plex"))).toBeTruthy();
     expect(releaseAnomalyHolds).not.toHaveBeenCalled();
 
-    await press(within(dialog).getByRole("button", { name: en["anomaly.action.release"] }));
+    await press(within(findings()[0]!).getByRole("button", { name: new RegExp(en["anomaly.releaseAsk"]) }));
     expect(releaseAnomalyHolds).toHaveBeenCalledWith(["an-1"]);
     expect(screen.getByText(en["anomaly.toast.released"])).toBeTruthy();
   });
@@ -1320,8 +1328,9 @@ describe("monitoring", () => {
     await openMonitoring("plex");
 
     await press(screen.getByRole("button", { name: en["anomaly.expectation.forget"] }));
-    const confirmDialog = screen.getAllByRole("dialog").at(-1)!;
-    await press(within(confirmDialog).getByRole("button", { name: en["anomaly.expectation.forget"] }));
+    expect(screen.getByText(en["anomaly.expectation.forgetWarn"])).toBeTruthy();
+    expect(forgetAnomalyExpectation).not.toHaveBeenCalled();
+    await press(screen.getByRole("button", { name: new RegExp(en["anomaly.expectation.forgetAsk"]) }));
     expect(forgetAnomalyExpectation).toHaveBeenCalledWith("tg-plex", "new_data", "item", "");
     await waitFor(() => expect(screen.getByText(en["anomaly.error.generic"])).toBeTruthy());
   });

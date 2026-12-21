@@ -4,7 +4,6 @@ import type { Run } from "../../lib/api";
 import { useBackupWatch } from "../../lib/backupWatch";
 import type { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { useIsDesktop } from "../../lib/useMediaQuery";
 import { PageAction } from "../../components/PageActions";
 import { IconBackupNow, IconSync } from "../../components/navGlyphs";
@@ -81,14 +80,12 @@ export function EverythingAction({
     }
   }, [state, push, t, onWatchStopped]);
 
+  // On a phone the corner is one tap from the thumb, so it asks first.
   const isDesktop = useIsDesktop();
-  const { confirm, confirmDialog } = useConfirm();
   const start = useCallback(async () => {
-    // On a phone the corner is one tap from the thumb.
-    if (!isDesktop && !(await confirm(t("home.newBackupConfirm"), { confirmKey: "settings.everythingTitle" }))) return;
     onArmFire();
     await fire();
-  }, [isDesktop, confirm, fire, t, onArmFire]);
+  }, [fire, onArmFire]);
 
   return (
     <>
@@ -98,10 +95,16 @@ export function EverythingAction({
         // The key remounts the button after a failed start, which replays
         // its shake.
         <span key={shake} className={`flex ${shake ? "glim-shake" : ""}`}>
-          <PageAction primary label={t("backups.backUpEverything")} glyph={<IconBackupNow />} onClick={() => void start()} />
+          <PageAction
+            primary
+            label={t("backups.backUpEverything")}
+            glyph={<IconBackupNow />}
+            onClick={() => void start()}
+            question={isDesktop ? undefined : t("home.everythingAsk")}
+            warning={isDesktop ? undefined : t("home.everythingWarn")}
+          />
         </span>
       )}
-      {confirmDialog}
     </>
   );
 }

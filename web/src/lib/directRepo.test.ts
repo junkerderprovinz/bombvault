@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { NamedRepo, OffsiteTarget } from "./api";
-import { directAsk, directUse, itemsText, keptText, retentionLowered } from "./directRepo";
+import { directWarning, directUse, itemsText, keptText, retentionLowered } from "./directRepo";
 import { en, type TranslationKey } from "./i18n";
 
 const t = (key: TranslationKey) => en[key];
@@ -49,14 +49,12 @@ describe("direct repositories in use", () => {
     expect(itemsText([repo({ inUse: 2 }), repo({ inUse: -1 })])).toBe("?");
   });
 
-  it("name every target in one question", () => {
+  it("name every target in one warning", () => {
     const uses = [
       { target: target({}), repo: repo({ inUse: 2 }) },
       { target: target({ id: "t-h", name: "Hetzner" }), repo: repo({ id: "d2", inUse: 1, companionOf: "t-h" }) },
     ];
-    expect(directAsk(t, "en", "offsite.directAppendOnlyAsk", uses)).toBe(
-      "Items whose only copy is in B2 and Hetzner direct: 3. Without append-only this box may delete from it. Save anyway?"
-    );
+    expect(directWarning(t, "en", uses)).toBe("Items with their only copy in B2 and Hetzner direct: 3. This box may then delete there.");
   });
 });
 

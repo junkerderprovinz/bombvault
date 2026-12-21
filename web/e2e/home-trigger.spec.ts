@@ -4,8 +4,9 @@
 //   1. On a phone the page reads at a glance: the status head, what needs the
 //      person, the next backup and the repositories, then the cards, with the
 //      action in the corner under the thumb.
-//   2. A tap on the action asks first, and Cancel leaves the server alone.
-//   3. A yes starts the pass, and its run opens as a sheet.
+//   2. A tap on the action asks on the button, and a tap elsewhere leaves the
+//      server alone.
+//   3. A second tap starts the pass, and its run opens as a sheet.
 //   4. A row of the history opens that run.
 //   5. On a desktop the action starts at once and the run opens as a window.
 //
@@ -27,9 +28,10 @@ test.afterEach(async ({ page }) => {
 });
 
 const START = "Back up everything now";
+const ASK = "Really back up everything now?";
 
-function action(page: Page) {
-  return page.getByTestId("page-actions").getByRole("button", { name: START });
+function action(page: Page, name = START) {
+  return page.getByTestId("page-actions").getByRole("button", { name });
 }
 
 async function open(page: Page) {
@@ -61,28 +63,29 @@ test("the overview reads at a glance on a phone, with its action under the thumb
   expect(box.x + box.width / 2).toBeGreaterThan(viewport.width / 2);
 });
 
-test("a tap on the action asks first, and Cancel leaves the server alone", async ({ page }, testInfo) => {
+test("a tap on the action asks on the button, and a tap elsewhere leaves the server alone", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: a desktop starts without the question");
   const staged = await open(page);
 
   await action(page).tap();
 
-  const question = page.getByRole("dialog", { name: "Confirm" });
-  await expect(question).toBeVisible();
-  await expect(question.getByText(/Containers are stopped and restarted/)).toBeVisible();
+  await expect(action(page, ASK)).toBeVisible();
+  await expect(page.getByTestId("page-actions").getByText("Containers stop one at a time while they back up.", { exact: true })).toBeVisible();
 
-  await question.getByRole("button", { name: "Cancel" }).tap();
-  await expect(question).toHaveCount(0);
+  await page.getByTestId("status-head").tap({ position: { x: 4, y: 4 } });
+  await expect(action(page, ASK)).toHaveCount(0);
+  await expect(action(page)).toBeVisible();
   await page.waitForTimeout(500);
   expect(staged.fired()).toBe(false);
 });
 
-test("a yes starts the pass, and its run opens as a sheet", async ({ page }, testInfo) => {
+test("a second tap starts the pass, and its run opens as a sheet", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the sheet is the phone's form of the run window");
   const staged = await open(page);
 
   await action(page).tap();
-  await page.getByRole("dialog", { name: "Confirm" }).getByRole("button", { name: "Full backup" }).tap();
+  expect(staged.fired()).toBe(false);
+  await action(page, ASK).tap();
 
   // The watch polls every two seconds, so the run takes a few to appear.
   const sheet = page.getByRole("dialog", { name: "Backup · Full backup" });

@@ -8,11 +8,11 @@ import { useT } from "../../lib/i18n";
 import { inNode } from "../../lib/nodeScope";
 import { secretsSentence } from "../../lib/secretsRefusal";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { isComputer } from "../../lib/useNodes";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { IconRestore } from "../navGlyphs";
 import { WhereChoices, whereOptions, type FilesWhere } from "./WhereChoices";
 
@@ -34,7 +34,6 @@ export function NodeRestoreWindow({
 }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const ownLogin = useOwnLogin();
   const [where, setWhere] = useState<FilesWhere>(isComputer(node) ? "beside" : "replace");
   const [folder, setFolder] = useState("");
@@ -54,12 +53,6 @@ export function NodeRestoreWindow({
   }, [node.id]);
 
   async function start() {
-    if (where === "replace") {
-      const ask = t("nodes.restoreAsk")
-        .replace("{name}", () => name)
-        .replace("{time}", () => when);
-      if (!(await confirm(ask, { confirmKey: "snapshots.restore" }))) return;
-    }
     const { targetPath, confirm: replaces, opts } = whereOptions(where, folder, backupFirst);
     setBusy(true);
     try {
@@ -86,15 +79,27 @@ export function NodeRestoreWindow({
       footer={
         <>
           <Button label={t("common.cancel")} labelKey="common.cancel" tone="neutral" onClick={onClose} disabled={busy} />
-          <Button
-            label={t("snapshots.restore")}
-            labelKey="snapshots.restore"
-            glyph={<IconRestore />}
-            tone="accent"
-            busy={busy}
-            disabled={busy || (where === "folder" && folder.trim() === "")}
-            onClick={() => void start()}
-          />
+          {where === "replace" ? (
+            <ConfirmButton
+              label={t("snapshots.restore")}
+              labelKey="snapshots.restore"
+              glyph={<IconRestore />}
+              question={t("nodes.replaceAsk").replace("{name}", () => name)}
+              busy={busy}
+              disabled={busy}
+              onConfirm={() => void start()}
+            />
+          ) : (
+            <Button
+              label={t("snapshots.restore")}
+              labelKey="snapshots.restore"
+              glyph={<IconRestore />}
+              tone="accent"
+              busy={busy}
+              disabled={busy || (where === "folder" && folder.trim() === "")}
+              onClick={() => void start()}
+            />
+          )}
         </>
       }
     >
@@ -108,7 +113,6 @@ export function NodeRestoreWindow({
         backupFirst={backupFirst}
         onBackupFirst={setBackupFirst}
       />
-      {confirmDialog}
       {ownLogin.dialog}
     </InstanceWindow>
   );

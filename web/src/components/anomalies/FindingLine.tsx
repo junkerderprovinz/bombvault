@@ -7,12 +7,15 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
+import { glyphFor } from "../glyphFor";
 import { IconCompare, IconEye, IconInfo, IconUnlock } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
 import {
   ANOMALY_SEVERITY_LABEL,
   ANOMALY_STATE_LABEL,
   anomalyEntryName,
+  anomalyHoldWarning,
   anomalyItemPath,
   anomalyRestorePath,
   anomalySeverityTone,
@@ -20,7 +23,7 @@ import {
   anomalyWhere,
   type TranslateAnomaly,
 } from "../../lib/anomalies";
-import type { AnomalyView } from "../../lib/api";
+import { openedAsPairedPhone, type AnomalyView } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { isolateLtr } from "../../lib/ltrFragments";
 import { formatTs } from "../../lib/reltime";
@@ -32,6 +35,49 @@ import { formatNumber } from "../../lib/numberFormat";
 
 /** Closes findings one way or the other and says whether it went through. */
 export type SettleFindings = (list: AnomalyView[], how: "acknowledge" | "expected") => Promise<boolean>;
+
+/** SettleButton closes findings one way or the other. While any of them keeps
+ *  old backups it asks on a second press and says what becomes of them. */
+export function SettleButton({
+  list,
+  how,
+  t,
+  label,
+  labelKey,
+  hint,
+  disabled,
+  onSettle,
+}: {
+  list: AnomalyView[];
+  how: "acknowledge" | "expected";
+  t: TranslateAnomaly;
+  label: string;
+  labelKey: string;
+  hint?: string;
+  disabled?: boolean;
+  onSettle: () => void;
+}) {
+  const warning = anomalyHoldWarning(list, t, openedAsPairedPhone());
+  // The glyph guard cannot follow a key held in a prop, so the glyph is picked here.
+  const glyph = glyphFor(labelKey);
+  if (!warning) {
+    return <Button label={label} labelKey={null} glyph={glyph} onClick={onSettle} disabled={disabled} hint={hint} className="glim-btn-wrap" />;
+  }
+  return (
+    <ConfirmButton
+      label={label}
+      labelKey={null}
+      glyph={glyph}
+      tone="neutral"
+      question={t(how === "expected" ? "anomaly.expectedAsk" : "anomaly.acknowledgeAsk")}
+      warning={warning}
+      onConfirm={onSettle}
+      disabled={disabled}
+      hint={hint}
+      className="glim-btn-wrap"
+    />
+  );
+}
 
 export function findingWhen(unix: number): string {
   return isolateLtr(formatTs(unix));
@@ -159,41 +205,50 @@ export function FindingLine({
         <span className="flex flex-wrap items-center gap-2 max-sm:w-full">
           {!closed && onSettle && (
             <>
-              <Button
+              <SettleButton
+                list={[a]}
+                how="acknowledge"
+                t={t}
                 label={t("anomaly.action.acknowledge")}
                 labelKey="anomaly.action.acknowledge"
-                onClick={() => void settle([a], "acknowledge")}
+                onSettle={() => void settle([a], "acknowledge")}
                 disabled={busy}
                 hint={t("anomaly.acknowledgeHint")}
-                className="glim-btn-wrap"
               />
               {a.expectable && (
-                <Button
+                <SettleButton
+                  list={[a]}
+                  how="expected"
+                  t={t}
                   label={t("anomaly.action.expected")}
                   labelKey="anomaly.action.expected"
-                  onClick={() => void settle([a], "expected")}
+                  onSettle={() => void settle([a], "expected")}
                   disabled={busy}
                   hint={t("anomaly.expectedHint")}
-                  className="glim-btn-wrap"
                 />
               )}
               {siblings && (
-                <Button
+                <SettleButton
+                  list={siblings}
+                  how="acknowledge"
+                  t={t}
                   label={t("anomaly.action.acknowledgeAll").replace("{n}", formatNumber(siblings.length))}
                   labelKey="anomaly.action.acknowledgeAll"
-                  onClick={() => void settle(siblings, "acknowledge")}
+                  onSettle={() => void settle(siblings, "acknowledge")}
                   disabled={busy}
-                  className="glim-btn-wrap"
                 />
               )}
             </>
           )}
           {closed && a.retentionHeld && onRelease && (
-            <Button
+            <ConfirmButton
               label={t("anomaly.action.release")}
               labelKey="anomaly.action.release"
               glyph={<IconUnlock />}
-              onClick={() => onRelease(a)}
+              tone="neutral"
+              question={t("anomaly.releaseAsk")}
+              warning={t("anomaly.releaseWarn").replace("{name}", () => anomalyEntryName(a, t))}
+              onConfirm={() => onRelease(a)}
               className="glim-btn-wrap"
             />
           )}

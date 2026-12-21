@@ -411,9 +411,10 @@ test("tapping the already-active bar slot scrolls the scroller back to the top",
 // see it, so this hit-tests the real points a thumb lands on.
 test("the confirm sheet gives no point between its answers to the firing one", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the sheet replaces the dialog below the breakpoint");
-  await bootWithoutServerLook(page);
+  await blockServerLook(page);
+  await page.goto("/settings/system");
 
-  await page.getByRole("button", { name: /Back up everything now/i }).click();
+  await page.getByTestId("backup-buttons").getByRole("button", { name: "Export settings" }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet).toBeVisible();
 

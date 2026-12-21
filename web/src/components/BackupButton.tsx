@@ -1,4 +1,5 @@
-import type { TranslationKey, useT } from "../lib/i18n";
+import type { BackupItemKind } from "../lib/api";
+import type { useT } from "../lib/i18n";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -7,25 +8,27 @@ type T = ReturnType<typeof useT>["t"];
 export const STOP_ACK_KEY = "bv-container-stop-ack";
 
 /**
- * stopAcknowledged asks whether a container may be stopped for its backup,
- * which takes minutes on a first full one. It asks once per browser: a warning
- * on every press gets clicked away unread, and it is about how backups work,
- * not about one container.
+ * stopAsk is the question the button that backs up an entry of this kind asks
+ * first, that the container stops for its backup, which takes minutes on a
+ * first full one. It asks once per browser: a warning on every press gets
+ * clicked away unread, and it is about how backups work, not about one
+ * container. Empty when the button asks nothing.
  */
-export async function stopAcknowledged(
-  confirm: (message: string, options: { confirmKey: TranslationKey }) => Promise<boolean>,
-  t: T
-): Promise<boolean> {
+export function stopAsk(kind: BackupItemKind, t: T): { question?: string; warning?: string } {
+  if (kind !== "container") return {};
   try {
-    if (localStorage.getItem(STOP_ACK_KEY) === "1") return true;
+    if (localStorage.getItem(STOP_ACK_KEY) === "1") return {};
   } catch {
     // Without storage it asks every time.
   }
-  if (!(await confirm(t("containers.stopWarning"), { confirmKey: "containers.backupNow" }))) return false;
+  return { question: t("containers.stopAsk"), warning: t("containers.stopWarn") };
+}
+
+/** acknowledgeStop remembers that a container was backed up, so stopAsk asks no more. */
+export function acknowledgeStop(): void {
   try {
     localStorage.setItem(STOP_ACK_KEY, "1");
   } catch {
     // It asks again next time.
   }
-  return true;
 }

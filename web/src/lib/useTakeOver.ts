@@ -11,7 +11,6 @@ import {
 } from "./api";
 import { useT, type TranslationKey } from "./i18n";
 import { placementErrorText } from "./placementCodes";
-import { useConfirm } from "./useConfirm";
 import { useToast } from "./toast";
 
 type T = ReturnType<typeof useT>["t"];
@@ -81,20 +80,22 @@ export function backupCountText(t: T, n: number): string {
   return t("entry.places.count", n);
 }
 
-function historyKey(backups: number | null): TranslationKey {
-  return backups === null ? "takeover.historyUnknown" : "takeover.historyMany";
+/** What the button that takes from over onto entry says while it asks: where
+ *  the backups go, as many as from has when that is known. */
+export function takeoverWarning(t: T, entry: TakeoverEntry, from: string, backups: number | null): string {
+  const words = backups === null ? t("takeover.acceptWarnUnknown") : t("takeover.acceptWarn", backups);
+  return words.replace("{old}", from).replace("{new}", entry.displayName);
 }
 
 /**
- * Takes a former entry over onto entry, and unlinks one again, behind the
- * confirmation dialog it returns. A refusal toasts the server's reason,
- * translated when it carries a known code, and calls onRefused, so the caller
- * can shake the button that asked.
+ * Takes a former entry over onto entry, and unlinks one again. The buttons
+ * that call it ask first. A refusal toasts the server's reason, translated
+ * when it carries a known code, and calls onRefused, so the caller can shake
+ * the button that asked.
  */
 export function useTakeOver(entry: TakeoverEntry, onDone: () => void, t: T) {
   const { lang } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [busy, setBusy] = useState(false);
 
   async function send(call: () => Promise<OkEnvelope>, fallback: TranslationKey, onRefused: () => void) {
@@ -115,32 +116,18 @@ export function useTakeOver(entry: TakeoverEntry, onDone: () => void, t: T) {
     return false;
   }
 
-  function unlinkNow(old: string, onRefused: () => void) {
-    return send(() => entry.api.unlink(entry.name, old), "takeover.unlinkFailed", onRefused);
+  async function unlink(old: string, onRefused: () => void) {
+    await send(() => entry.api.unlink(entry.name, old), "takeover.unlinkFailed", onRefused);
   }
 
-  async function takeOver(from: string, backups: number | null, onRefused: () => void) {
-    const history = t(historyKey(backups), backups ?? undefined)
-      .replace("{old}", from)
-      .replace("{new}", entry.displayName);
-    const message = t("takeover.confirm")
-      .replace("{old}", from)
-      .replace("{new}", entry.displayName)
-      .replace("{history}", history);
-    if (!(await confirm(message, { confirmKey: "takeover.accept" }))) return;
+  async function takeOver(from: string, onRefused: () => void) {
     if (!(await send(() => entry.api.takeOver(entry.name, from), "takeover.failed", onRefused))) return;
     push(t("takeover.done").replace("{old}", from).replace("{new}", entry.displayName), "success", {
       label: t("takeover.undo"),
       labelKey: "takeover.undo",
-      onClick: () => void unlinkNow(from, () => {}),
+      onClick: () => void unlink(from, () => {}),
     });
   }
 
-  async function unlink(old: string, onRefused: () => void) {
-    const message = t("takeover.unlinkConfirm").replace("{old}", old).replace("{new}", entry.displayName);
-    if (!(await confirm(message, { confirmKey: "takeover.unlink" }))) return;
-    await unlinkNow(old, onRefused);
-  }
-
-  return { takeOver, unlink, busy, confirmDialog };
+  return { takeOver, unlink, busy };
 }

@@ -106,7 +106,7 @@ const keeps = () => screen.getByRole("region", { name: en["keeper.kept.title"] }
 const keeper = (id: string) => own().querySelector(`[data-keeper="${id}"]`) as HTMLElement;
 const request = (id: string) => keeps().querySelector(`[data-release="${id}"]`) as HTMLElement;
 const kept = (id: string) => keeps().querySelector(`[data-kept="${id}"]`) as HTMLElement;
-const question = () => screen.getByRole("dialog", { name: en["confirmDialog.title"] });
+const asking = (scope: HTMLElement, question: string) => within(scope).getByRole("button", { name: new RegExp(question) });
 
 beforeEach(() => {
   refusal = null;
@@ -133,12 +133,12 @@ describe("this server's own deposit", () => {
     expect(within(win.parentElement as HTMLElement).getByLabelText(en["keeper.window.tip"])).toBeTruthy();
   });
 
-  it("makes a new code only after saying that the old one stops working, and shows it once", async () => {
+  it("makes a new code on the second press, after saying that the old one stops working, and shows it once", async () => {
     await open({ codeSince: SINCE });
     await click(within(own()).getByRole("button", { name: en["keeper.own.newCode"] }));
-    expect(question().textContent).toContain(en["keeper.own.newCodeAsk"]);
+    expect(within(own()).getByText(en["keeper.own.newCodeWarn"])).toBeTruthy();
     expect(sent).toEqual([]);
-    await click(within(question()).getByRole("button", { name: en["keeper.own.newCode"] }));
+    await click(asking(own(), en["keeper.own.newCodeAsk"]));
     expect(sent).toEqual(["code"]);
     const shown = screen.getByRole("dialog", { name: en["keeper.code.title"] });
     expect([...within(shown).getByTestId("recovery-code").children].map((li) => li.textContent)).toEqual(NEW_CODE.split("-"));
@@ -154,10 +154,11 @@ describe("this server's own deposit", () => {
     expect(reloads).toBe(1);
   });
 
-  it("keeps the code it has when the question is cancelled", async () => {
+  it("keeps the code it has when Escape takes the question back", async () => {
     await open({ codeSince: SINCE });
     await click(within(own()).getByRole("button", { name: en["keeper.own.newCode"] }));
-    await click(within(question()).getByRole("button", { name: en["common.cancel"] }));
+    fireEvent.keyDown(asking(own(), en["keeper.own.newCodeAsk"]), { key: "Escape" });
+    expect(within(own()).getByRole("button", { name: en["keeper.own.newCode"] })).toBeTruthy();
     expect(sent).toEqual([]);
     expect(screen.queryByRole("dialog", { name: en["keeper.code.title"] })).toBeNull();
   });
@@ -165,7 +166,7 @@ describe("this server's own deposit", () => {
   it("copies the whole code, hyphens included", async () => {
     await open({ codeSince: SINCE });
     await click(within(own()).getByRole("button", { name: en["keeper.own.newCode"] }));
-    await click(within(question()).getByRole("button", { name: en["keeper.own.newCode"] }));
+    await click(asking(own(), en["keeper.own.newCodeAsk"]));
     const shown = screen.getByRole("dialog", { name: en["keeper.code.title"] });
     await click(within(shown).getByRole("button", { name: en["common.copy"] }));
     expect(copied).toEqual([NEW_CODE]);
@@ -224,7 +225,7 @@ describe("this server's own deposit", () => {
     refusal = { ok: false, error: "set a login password before making a new recovery code" };
     await open({ codeSince: SINCE });
     await click(within(own()).getByRole("button", { name: en["keeper.own.newCode"] }));
-    await click(within(question()).getByRole("button", { name: en["keeper.own.newCode"] }));
+    await click(asking(own(), en["keeper.own.newCodeAsk"]));
     expect(screen.getByText("set a login password before making a new recovery code")).toBeTruthy();
     expect(screen.queryByRole("dialog", { name: en["keeper.code.title"] })).toBeNull();
   });
@@ -249,25 +250,22 @@ describe("what this server keeps for others", () => {
     expect(keeps().textContent).not.toContain(en["keeper.kept.none"]);
   });
 
-  it("deletes a deposit after a question in the house form, with no red on it", async () => {
+  it("deletes a deposit on the second press, after saying what the owner loses", async () => {
     await open({ kept: [keptDeposit()] });
     await click(within(kept("m1")).getByRole("button", { name: en["common.delete"] }));
-    expect(question().textContent).toContain(
-      "Delete the key deposit of attic? A new install can then no longer get attic's key from this server. attic learns of it at its next renewal and has to ask again.",
-    );
+    expect(within(kept("m1")).getByText("A new install can then no longer get attic's key from here.")).toBeTruthy();
     expect(dropped).toEqual([]);
-    const confirm = within(question()).getByRole("button", { name: en["common.delete"] });
-    expect(confirm.className).not.toMatch(/statusFail|bg-accent/);
-    await click(confirm);
+    await click(asking(kept("m1"), en["confirmButton.delete"]));
     expect(dropped).toEqual(["m1"]);
     expect(screen.getByText(en["keeper.kept.deleted"])).toBeTruthy();
     expect(reloads).toBe(1);
   });
 
-  it("keeps a deposit when the question is cancelled", async () => {
+  it("keeps a deposit when Escape takes the question back", async () => {
     await open({ kept: [keptDeposit()] });
     await click(within(kept("m1")).getByRole("button", { name: en["common.delete"] }));
-    await click(within(question()).getByRole("button", { name: en["common.cancel"] }));
+    fireEvent.keyDown(asking(kept("m1"), en["confirmButton.delete"]), { key: "Escape" });
+    expect(within(kept("m1")).getByRole("button", { name: en["common.delete"] })).toBeTruthy();
     expect(dropped).toEqual([]);
   });
 

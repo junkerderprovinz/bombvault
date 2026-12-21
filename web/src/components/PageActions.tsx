@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useIsDesktop } from "../lib/useMediaQuery";
 import { Button } from "./Button";
+import { ConfirmButton } from "./ConfirmButton";
 
 /** What the corner reports to index.css, so toasts rise above it. */
 const CLEARANCE = "--page-actions-clearance";
@@ -61,7 +62,8 @@ export function PageActions({ children }: { children: ReactNode }) {
 /**
  * PageAction is one button in that corner. The one a page exists for is
  * `primary` and the only filled accent in the view. Below the desktop width
- * every action shows its glyph alone.
+ * every action shows its glyph alone. One with a `question` asks it on the
+ * first press and acts on the second, as ConfirmButton does.
  */
 export function PageAction({
   label,
@@ -72,6 +74,9 @@ export function PageAction({
   busy = false,
   title,
   shake = false,
+  question,
+  warning,
+  onArmedChange,
 }: {
   label: string;
   /** Required, because a phone shows nothing else. */
@@ -85,8 +90,31 @@ export function PageAction({
   /** Plays the refusal. The caller keys the action on its failure count, so
    *  every failure plays it again. */
   shake?: boolean;
+  question?: string;
+  warning?: string;
+  onArmedChange?: (armed: boolean) => void;
 }) {
   const isDesktop = useIsDesktop();
+  if (question) {
+    return (
+      <ConfirmButton
+        label={label}
+        labelKey={null}
+        question={question}
+        warning={warning}
+        onConfirm={onClick}
+        onArmedChange={onArmedChange}
+        glyph={glyph}
+        tone={primary ? "accent" : "subtle"}
+        variant={isDesktop ? "default" : "icon"}
+        glyphOnly={!isDesktop}
+        disabled={disabled}
+        busy={busy}
+        title={title}
+        className={shake ? "glim-btn-key glim-shake" : "glim-btn-key"}
+      />
+    );
+  }
   return (
     <Button
       label={label}

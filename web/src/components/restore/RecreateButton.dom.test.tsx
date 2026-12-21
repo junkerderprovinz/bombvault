@@ -74,7 +74,7 @@ afterEach(() => {
   runs = [];
 });
 
-it("recreates again without the GPU and runtime when asked", async () => {
+it("recreates on the second press, and again without the GPU and runtime when asked", async () => {
   await act(async () => {
     render(
       <I18nProvider>
@@ -88,8 +88,10 @@ it("recreates again without the GPU and runtime when asked", async () => {
     expect(screen.getByRole("button", { name: en["snapshots.recreate"] }).hasAttribute("disabled")).toBe(false),
   );
   fireEvent.click(screen.getByRole("button", { name: en["snapshots.recreate"] }));
+  expect(restore).not.toHaveBeenCalled();
+  expect(screen.getByText(en["snapshots.recreateWarn"])).toBeTruthy();
   await act(async () => {
-    fireEvent.click(await screen.findByRole("button", { name: en["common.confirm"] }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["snapshots.recreateAsk"]) }));
   });
   const retry = await screen.findByRole("button", { name: en["restore.withoutRuntime"] }, { timeout: 8000 });
   expect(document.body.textContent).toContain(en["restore.noRuntime"].replace("{name}", "plex"));

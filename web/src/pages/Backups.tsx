@@ -23,7 +23,7 @@ import { useBulkActions } from "../components/backups/useBulkActions";
 import { useReplicateAll } from "../components/backups/useReplicateAll";
 import { useRowSelection } from "../components/backups/useRowSelection";
 import { ZFSConnectionWindow } from "../components/backups/ZFSConnectionWindow";
-import { stopAcknowledged } from "../components/BackupButton";
+import { acknowledgeStop, stopAsk } from "../components/BackupButton";
 import { Button } from "../components/Button";
 import { useScheduleSentence } from "../components/EffectiveScheduleLine";
 import { IconClearSelection, IconEye, IconPause, IconSearch, IconSelectAll } from "../components/glyphs";
@@ -80,7 +80,6 @@ import { anyActive, busyPhraseKey, useProgress } from "../lib/progress";
 import { startFullBackup } from "../lib/entryBackup";
 import { useToast } from "../lib/toast";
 import { useAnomalyItems, useAnomalySummary, useOpenAnomalies } from "../lib/useAnomalies";
-import { useConfirm } from "../lib/useConfirm";
 import { useLoadMore } from "../lib/useLoadMore";
 import { useIsDesktop } from "../lib/useMediaQuery";
 import { useAndroid, useDesktopApp } from "../lib/usePlatform";
@@ -126,7 +125,6 @@ export function Backups() {
   const desktopApp = useDesktopApp();
   const phone = useAndroid();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const progress = useProgress();
   const anomalies = useAnomalyItems();
   const anomalyEnabled = useAnomalySummary().summary?.enabled ?? false;
@@ -238,7 +236,7 @@ export function Backups() {
 
   const selection = useRowSelection(useMemo(() => shown.map(itemId), [shown]));
   const pickedItems = shown.filter((item) => selection.picked.has(itemId(item)));
-  const actions = useBulkActions({ progress, reload: load, confirm, push, t });
+  const actions = useBulkActions({ progress, reload: load, push, t });
   const nameOf = (item: BackupItem) => entryName(item, t);
   const zfsEntries = useMemo(() => entries.filter((item) => item.kind === "zfs" && !isGone(item)), [entries]);
   const replicas = useReplicateAll({ items: zfsEntries, progress, push, t });
@@ -308,9 +306,11 @@ export function Backups() {
     }
   }
 
+  // On a phone the corner is one tap from the thumb, so it asks first. The
+  // phone app backs up no containers.
+  const everythingAsk = isDesktop ? {} : { question: t("home.everythingAsk"), warning: phone ? undefined : t("home.everythingWarn") };
+
   async function backUpEverything() {
-    // On a phone the corner is one tap from the thumb.
-    if (!isDesktop && !(await confirm(t(phone ? "home.newBackupConfirmPhone" : "home.newBackupConfirm"), { confirmKey: "settings.everythingTitle" }))) return;
     setStarting(true);
     await startFullBackup(push, t);
     setStarting(false);
@@ -327,7 +327,7 @@ export function Backups() {
   }
 
   async function backUpOne(item: BackupItem) {
-    if (item.kind === "container" && !(await stopAcknowledged(confirm, t))) return;
+    if (item.kind === "container") acknowledgeStop();
     await actions.backUpOne(item);
   }
 
@@ -355,9 +355,15 @@ export function Backups() {
     const live = progress[itemProgressKey(item)];
     const list: MenuAction[] = [];
     if (runsNow(live) && live.phase === "backup") {
-      list.push({ id: "cancel", label: t("backup.cancel"), glyph: <IconClose />, onSelect: () => void actions.cancelBackup(item, nameOf(item)) });
+      list.push({
+        id: "cancel",
+        label: t("backup.cancel"),
+        glyph: <IconClose />,
+        onSelect: () => void actions.cancelBackup(item, nameOf(item)),
+        question: t("backup.cancelAsk").replace(/\{name\}/g, () => nameOf(item)),
+      });
     } else if (canBackUp(item) && !runsNow(live)) {
-      list.push({ id: "backup", label: t("containers.backupNow"), glyph: <IconBackupNow />, onSelect: () => void backUpOne(item) });
+      list.push({ id: "backup", label: t("containers.backupNow"), glyph: <IconBackupNow />, onSelect: () => void backUpOne(item), ...stopAsk(item.kind, t) });
     }
     if (ENTRY_KIND[item.kind].setIncluded) {
       list.push(
@@ -423,7 +429,6 @@ export function Backups() {
   return (
     <div className={PAGE_SHELL_RESPONSIVE}>
       <PageTitle>{t("backups.title")}</PageTitle>
-      {confirmDialog}
 
       {failed ? (
         <div className="flex flex-col items-start gap-2">
@@ -556,6 +561,7 @@ export function Backups() {
               onClick={() => void backUpEverything()}
               disabled={starting || running.active}
               title={busyTitle}
+              {...everythingAsk}
             />
           ) : (
             tile !== NOT_INSTALLED && (

@@ -43,13 +43,13 @@ import { flashZipRefusal, secretsSentence } from "../../lib/secretsRefusal";
 import { mergePlaceRows } from "../../lib/timeline";
 import { useToast } from "../../lib/toast";
 import { useOpenAnomalies } from "../../lib/useAnomalies";
-import { useConfirm } from "../../lib/useConfirm";
 import { restoreBlockReason, useRestoreCheck } from "../../lib/useRestoreCheck";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { ToggleRow } from "../../pages/settings/shared";
 import { entryName, KindGlyph, kindHue } from "../backups/kinds";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { IconPause } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
 import { Rows, SettingRow } from "../storage/rows";
@@ -320,7 +320,6 @@ function EntryLine({
 export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onClose: () => void }) {
   const { t, lang } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const { list: openFindings, flagged: flaggedIds } = useOpenAnomalies();
   const [timelines, setTimelines] = useState<Record<string, Timeline>>({});
   const [content, setContent] = useState<ManyContent>("data");
@@ -492,10 +491,6 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
   }
 
   async function run() {
-    const originals = ready.filter((item) => whereFor(item, where) === "replace" && !isGone(item)).length;
-    if (originals > 0 && !(await confirm(t("restoreMany.replaceConfirm", originals), { confirmKey: "snapshots.restore" }))) {
-      return;
-    }
     const start: Record<string, Outcome> = {};
     for (const item of queue) start[itemProgressKey(item)] = ready.includes(item) ? { is: "waiting" } : { is: "skipped" };
     setOutcomes(start);
@@ -536,6 +531,7 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
     .filter(Boolean)
     .join(" ");
 
+  const originals = ready.filter((item) => whereFor(item, where) === "replace" && !isGone(item)).length;
   const footer = running ? (
     <Button
       label={t("restoreMany.stop")}
@@ -555,15 +551,28 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
   ) : (
     <>
       <Button label={t("common.cancel")} labelKey="common.cancel" tone="subtle" onClick={onClose} />
-      <Button
-        label={`${t("snapshots.restore")} · ${ready.length}`}
-        labelKey="snapshots.restore"
-        glyph={<IconRestore />}
-        tone="accent"
-        disabled={reading || checking || ready.length === 0}
-        hint={checking ? t("restoreCheck.waiting") : undefined}
-        onClick={() => void run()}
-      />
+      {originals > 0 ? (
+        <ConfirmButton
+          label={`${t("snapshots.restore")} · ${ready.length}`}
+          labelKey="snapshots.restore"
+          glyph={<IconRestore />}
+          question={t("restoreMany.replaceAsk", originals)}
+          warning={t("restoreMany.replaceWarn")}
+          disabled={reading || checking}
+          hint={checking ? t("restoreCheck.waiting") : undefined}
+          onConfirm={() => void run()}
+        />
+      ) : (
+        <Button
+          label={`${t("snapshots.restore")} · ${ready.length}`}
+          labelKey="snapshots.restore"
+          glyph={<IconRestore />}
+          tone="accent"
+          disabled={reading || checking || ready.length === 0}
+          hint={checking ? t("restoreCheck.waiting") : undefined}
+          onClick={() => void run()}
+        />
+      )}
     </>
   );
 
@@ -707,7 +716,6 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
           })}
         </Rows>
       </Section>
-      {confirmDialog}
     </InstanceWindow>
   );
 }

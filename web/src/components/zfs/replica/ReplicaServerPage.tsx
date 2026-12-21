@@ -9,13 +9,13 @@ import {
   testZFSReplicaServer,
 } from "../../../lib/api";
 import { useT } from "../../../lib/i18n";
-import { useConfirm } from "../../../lib/useConfirm";
 import { useTestVerdict } from "../../../lib/useTestVerdict";
 import { useToast } from "../../../lib/toast";
 import { zfsCodeSentence } from "../../../lib/zfsCodes";
 import { SubCard } from "../../../pages/settings/shared";
 import { Badge } from "../../Badge";
 import { Button } from "../../Button";
+import { ConfirmButton } from "../../ConfirmButton";
 import { Rows, SettingRow } from "../../storage/rows";
 import { TestButton, VerdictLine } from "../../TestButton";
 import { Toggle } from "../../Toggle";
@@ -73,7 +73,6 @@ function EntryRow({ itemId, dataset }: { itemId: string; dataset: string }) {
 export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBack: () => void }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const { servers, reload } = useReplicaServers();
   const group = useGroup();
   const [datasets, setDatasets] = useState<ReadonlyMap<string, string>>(new Map());
@@ -128,10 +127,6 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
   }
 
   const forgetHostKey = async () => {
-    const question = `${t("zfs.replica.server.forgetHostKeyQuestion").replace("{name}", () => server.name)} ${t(
-      "zfs.replica.server.forgetHostKeyText",
-    )}`;
-    if (!(await confirm(question, { confirmKey: "zfs.replica.server.forgetHostKeyConfirm" }))) return;
     setForgetting(true);
     try {
       const res = await forgetZFSReplicaHostKey(serverId);
@@ -145,10 +140,6 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
   };
 
   const remove = async () => {
-    const question = `${t("zfs.replica.server.removeQuestion").replace("{name}", () => server.name)} ${t(
-      "zfs.replica.server.removeText",
-    )}`;
-    if (!(await confirm(question, { confirmKey: "zfs.replica.server.removeConfirm" }))) return;
     try {
       const res = await deleteZFSReplicaServer(serverId, server.usedBy.length > 0);
       if (!res.ok) {
@@ -225,13 +216,15 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
       <div className="flex flex-col gap-3">
         <VerdictLine verdict={check.verdict} />
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button
+          <ConfirmButton
             label={t("zfs.replica.server.forgetHostKey")}
             labelKey="zfs.replica.server.forgetHostKey"
             glyph={<IconKeyRevoke />}
             tone="neutral"
             hint={t("zfs.replica.server.forgetHostKeyHint")}
-            onClick={() => void forgetHostKey()}
+            question={t("zfs.replica.server.forgetHostKeyAsk")}
+            warning={t("zfs.replica.server.forgetHostKeyWarn").replace("{name}", () => server.name)}
+            onConfirm={() => void forgetHostKey()}
             disabled={forgetting}
             busy={forgetting}
           />
@@ -258,11 +251,13 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button label={t("common.back")} labelKey="common.back" tone="neutral" onClick={onBack} />
-        <Button
+        <ConfirmButton
           label={t("zfs.replica.server.remove")}
           labelKey="zfs.replica.server.remove"
           tone="neutral"
-          onClick={() => void remove()}
+          verb="remove"
+          warning={t("zfs.replica.server.removeWarn").replace("{name}", () => server.name)}
+          onConfirm={() => void remove()}
         />
         <Button
           label={t("zfs.replica.server.edit")}
@@ -282,7 +277,6 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
           }}
         />
       )}
-      {confirmDialog}
     </div>
   );
 }

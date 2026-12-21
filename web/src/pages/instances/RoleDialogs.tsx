@@ -16,7 +16,6 @@ import type { EntryKind } from "../../lib/backupEntry";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
 import { depositSentence } from "../../lib/depositCodes";
-import { useConfirm } from "../../lib/useConfirm";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { zfsCodeSentence } from "../../lib/zfsCodes";
 import { ToggleRow } from "../settings/shared";
@@ -271,16 +270,10 @@ export function ZFSRoleDialog({
   );
 }
 
-const OFF_TEXT: Record<RoleKind, TranslationKey> = {
-  receiver: "instances.role.offReceiver",
-  fetcher: "instances.role.offFetcher",
-  zfs: "instances.role.offZfs",
-  keeper: "instances.role.offKeeper",
-};
-
 /** useRoleSwitch is what the role controls of one instance do. The caller
  *  draws `dialogs` once and wires `toggle` and `change` to its tiles or
- *  switches. */
+ *  switches, which ask before a role goes off and say what then stays or
+ *  goes with `warnings`. */
 export function useRoleSwitch({
   instance,
   peers,
@@ -291,27 +284,32 @@ export function useRoleSwitch({
   peers: Instance[];
   sections: RoleSection[];
   state: InstancesState;
-}): { states: Record<RoleKind, RoleState>; toggle: (role: RoleKind) => void; change: (role: RoleKind) => void; dialogs: ReactNode } {
+}): {
+  states: Record<RoleKind, RoleState>;
+  warnings: Record<RoleKind, string>;
+  toggle: (role: RoleKind) => void;
+  change: (role: RoleKind) => void;
+  dialogs: ReactNode;
+} {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [asking, setAsking] = useState<RoleKind | null>(null);
   const ownLogin = useOwnLogin();
   const states = roleStates(instance);
   const reached = state.data.destinations && receiverDestination(instance, state.data.destinations, state.data.groupReceivers);
   const uncopied = !!(reached && (reached.noDestination || reached.destinationOff));
 
+  const named = (key: TranslationKey) => t(key).replaceAll("{peer}", () => instance.name);
+  // The last keeper takes the recovery code with it.
+  const lastKeeper = state.deposits.sent.every((d) => d.memberId === instance.memberId);
+  const warnings: Record<RoleKind, string> = {
+    receiver: named("instances.role.offReceiver"),
+    fetcher: named("instances.role.offFetcher"),
+    zfs: named("instances.role.offZfs"),
+    keeper: named(lastKeeper ? "keeper.offLast" : "instances.role.offKeeper"),
+  };
+
   async function switchOff(role: RoleKind) {
-    // The last keeper takes the recovery code with it.
-    const lastKeeper = role === "keeper" && state.deposits.sent.every((d) => d.memberId === instance.memberId);
-    const question = [
-      t("instances.role.offQuestion").replace("{role}", t(ROLES[role].label)),
-      t(OFF_TEXT[role]),
-      lastKeeper && t("keeper.offLast"),
-    ]
-      .filter(Boolean)
-      .join(" ");
-    if (!(await confirm(question.replaceAll("{peer}", () => instance.name), { confirmKey: "instances.role.switchOff" }))) return;
     try {
       if (role === "keeper") {
         const res = await withdrawKeeper(instance.memberId);
@@ -368,7 +366,6 @@ export function useRoleSwitch({
 
   const dialogs = (
     <>
-      {confirmDialog}
       {ownLogin.dialog}
       {asking === "zfs" && (
         <ZFSRoleDialog instance={instance} replicas={state.data.replicas} peers={peers} onClose={() => setAsking(null)} onSent={sent} />
@@ -390,6 +387,7 @@ export function useRoleSwitch({
   );
   return {
     states,
+    warnings,
     toggle: (role) => (states[role] === "off" ? setAsking(role) : void switchOff(role)),
     change: setAsking,
     dialogs,

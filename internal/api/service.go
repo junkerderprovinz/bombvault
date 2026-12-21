@@ -46,6 +46,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/group"
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/hostload"
+	"github.com/junkerderprovinz/bombvault/internal/locstate"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/nodelink"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
@@ -406,6 +407,10 @@ type Service struct {
 	diskStat    func(path string) (diskStatResult, error)
 	rcloneAbout func(ctx context.Context, remote string) (aboutResult, error)
 	sftpAbout   func(ctx context.Context, repo string) (aboutResult, error)
+	// locChecks keeps the state of each storage location, made on first use
+	// by locationChecks.
+	locChecksOnce sync.Once
+	locChecks     *locstate.Checker
 	// probedVolumes holds what a capacity probe asked for by hand answered, by
 	// volume key and guarded by probedMu. The samples table is not the place
 	// for it: every volume in there is judged by the capacity rule.
@@ -864,8 +869,13 @@ func (s *Service) setDomainActivity(domain, reason string) {
 // clearDomainActivity drops the reason label when a domain lock is released.
 func (s *Service) clearDomainActivity(domain string) {
 	s.activityMu.Lock()
+	reason := s.domainActivity[domain]
 	delete(s.domainActivity, domain)
 	s.activityMu.Unlock()
+	if reason == "backup" || reason == offsiteLockReason {
+		s.locationChecks().Ran(domain)
+		s.locationChecks().Soon()
+	}
 }
 
 // sectionBusyErr is err for an action refused because something holds its
