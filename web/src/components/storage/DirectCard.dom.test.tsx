@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NamedRepo, StorageLocation, StorageLocationSection } from "../../lib/api";
 import { en } from "../../lib/i18n";
@@ -68,13 +68,14 @@ describe("the sections that back up straight to a storage location", () => {
     expect(remove[0].closest("li")?.textContent).toContain(en["nav.files"]);
   });
 
-  it("removes the unused one once confirmed", async () => {
+  it("asks on the button and removes the unused one on the second press", async () => {
     api.deleteRepo.mockResolvedValue({ ok: true });
     render(<DirectCard location={mani} hueIndex={0} />);
 
     fireEvent.click(await screen.findByRole("button", { name: en["offsite.targets.remove"] }));
+    expect(api.deleteRepo).not.toHaveBeenCalled();
     await act(async () => {
-      fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: en["offsite.targets.remove"] }));
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(en["confirmButton.remove"]) }));
     });
 
     await waitFor(() => expect(api.deleteRepo).toHaveBeenCalledWith("d2"));

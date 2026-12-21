@@ -22,7 +22,6 @@ import {
 import { PLACE_LABEL, minutesLeft, placeAdvice, placeName, refusalText, replacedText, sessionKeyInUse, takenOver } from "../../lib/emergency";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import type { EmergencyWay } from "../../lib/restorePlan";
-import { useConfirm } from "../../lib/useConfirm";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { formatRecent } from "../../lib/reltime";
 import { useReveal } from "../../lib/useReveal";
@@ -30,6 +29,7 @@ import { CloudCard } from "../../pages/settings/CloudCard";
 import { RcloneCard } from "../../pages/settings/RcloneCard";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { pickSub, pickSurface, pickWithArrows } from "../entry/Choice";
 import { FolderBrowser } from "../FolderBrowser";
 import { IconBack, IconImport, IconKey, IconSave } from "../glyphs";
@@ -172,7 +172,6 @@ export function EmergencyAccess({
   onPairing?: () => void;
 }) {
   const { t, lang } = useT();
-  const { confirm, confirmDialog } = useConfirm();
   const ownLogin = useOwnLogin();
   // A request for a deposit that waits in the group is where the person
   // left off, so the window opens on that way.
@@ -211,11 +210,15 @@ export function EmergencyAccess({
     setKitName(null);
   }
 
+  async function reload() {
+    const now = await getEmergency().catch(() => null);
+    if (now?.ok && now.emergency) onEmergency(now.emergency);
+  }
+
   async function ended() {
     forgetSecrets();
     setRefusal({ code: "emergency-ended" });
-    const now = await getEmergency().catch(() => null);
-    if (now?.ok && now.emergency) onEmergency(now.emergency);
+    await reload();
   }
 
   async function ask(call: () => Promise<Answer>): Promise<Answer | null> {
@@ -266,21 +269,13 @@ export function EmergencyAccess({
     );
   }
 
-  async function adopt(id: string) {
-    const yes = await confirm(t("emergency.adoptAsk"), { confirmLabel: t("emergency.adopt"), confirmLabelKey: "snapshots.restore" });
-    if (yes) await ask(() => adoptEmergencyKey(id));
-  }
-
-  // This server's own sign-ins are replaced only once the person agrees, and
-  // undoing the takeover puts them back.
-  async function saveSignIns(current: NonNullable<typeof session>) {
-    let res = await ask(() => storeEmergencySignIns(current.id, false));
-    if (res?.code === "sign-ins-exist") {
-      const question = t("emergency.signInsReplaceAsk").replace("{list}", () => replacedText(t, lang, current.replaces));
-      if (!(await confirm(question, { confirmLabel: t("emergency.signInsReplace"), confirmLabelKey: "common.confirm" }))) return;
-      res = await ask(() => storeEmergencySignIns(current.id, true));
-    }
+  // This server's own sign-ins are replaced only from the button that asked,
+  // and undoing the takeover puts them back. Sign-ins it gained since the
+  // session was read are refused, and the reloaded session makes the button ask.
+  async function saveSignIns(id: string, replace: boolean) {
+    const res = await ask(() => storeEmergencySignIns(id, replace));
     if (res?.ok) setSignInsSaved(true);
+    else if (res?.code === "sign-ins-exist") await reload();
   }
 
   // Nothing was stored, so the key only has to leave the server's memory.
@@ -296,6 +291,7 @@ export function EmergencyAccess({
     const readable = session.places.filter((place) => place.state === "readable").length;
     const needsSignIn = session.places.some((place) => place.state === "sign-in");
     const kitCarries = session.cloudSignIn || session.rcloneConfig;
+    const replacing = session.replaces.cloudSignIn || session.replaces.rcloneConfig;
     const count = t(session.source === "kit" ? "emergency.readKit" : session.source === "group" ? "emergency.readGroup" : "emergency.readKey")
       .replace("{n}", String(readable))
       .replace("{total}", String(session.places.length));
@@ -382,17 +378,30 @@ export function EmergencyAccess({
           <Section title={t("emergency.signIns")}>
             <p className="text-sm text-stone-text">{t("emergency.signInsText")}</p>
             <div className="flex flex-wrap items-center gap-3">
-              <Button
-                label={t("emergency.signInsSave")}
-                labelKey={null}
-                glyph={<IconSave />}
-                onClick={() => void saveSignIns(session)}
-                disabled={busy || signInsSaved}
-                busy={busy}
-              />
+              {replacing ? (
+                <ConfirmButton
+                  label={t("emergency.signInsSave")}
+                  labelKey={null}
+                  glyph={<IconSave />}
+                  question={t("emergency.signInsAsk")}
+                  tone="neutral"
+                  onConfirm={() => void saveSignIns(session.id, true)}
+                  disabled={busy || signInsSaved}
+                  busy={busy}
+                />
+              ) : (
+                <Button
+                  label={t("emergency.signInsSave")}
+                  labelKey={null}
+                  glyph={<IconSave />}
+                  onClick={() => void saveSignIns(session.id, false)}
+                  disabled={busy || signInsSaved}
+                  busy={busy}
+                />
+              )}
               {signInsSaved && <span className="text-sm text-statusOk">{t("emergency.signInsSaved")}</span>}
             </div>
-            {!signInsSaved && (session.replaces.cloudSignIn || session.replaces.rcloneConfig) && (
+            {!signInsSaved && replacing && (
               <p className="text-xs text-stone-textMuted">
                 {t("emergency.signInsReplaces").replace("{list}", () => replacedText(t, lang, session.replaces))}
               </p>
@@ -430,12 +439,13 @@ export function EmergencyAccess({
                 />
               )}
               {!inUse && (
-                <Button
+                <ConfirmButton
                   label={t("emergency.adopt")}
                   labelKey={null}
                   glyph={<IconKey />}
-                  tone="accent"
-                  onClick={() => void adopt(session.id)}
+                  question={t("emergency.takeOverAsk")}
+                  warning={t("emergency.takeOverWarn")}
+                  onConfirm={() => void ask(() => adoptEmergencyKey(session.id))}
                   disabled={busy || session.refusal !== undefined}
                   busy={busy}
                 />
@@ -443,7 +453,6 @@ export function EmergencyAccess({
             </>,
             footer
           )}
-        {confirmDialog}
         {ownLogin.dialog}
       </>
     );

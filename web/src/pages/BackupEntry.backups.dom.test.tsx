@@ -471,7 +471,8 @@ describe("a restore link from a finding", () => {
 
   it("says that the backup is gone and names the nearest one", async () => {
     await renderPage(`/backups/container/immich?restore=vanished&at=${IMMICH.lastBackup}`);
-    expect(await screen.findByRole("status")).toBeTruthy();
+    const gone = en["restore.missingPoint"].split("{date}")[0];
+    await waitFor(() => expect(screen.getAllByRole("status").some((s) => s.textContent?.startsWith(gone))).toBe(true));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

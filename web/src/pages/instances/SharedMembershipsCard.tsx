@@ -5,9 +5,9 @@ import { leaveSharedRepo, type SharedMembership, type SharedMembershipState } fr
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { formatTs, relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { Badge, type BadgeTone } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { IconSignOut } from "../../components/glyphs";
 import { IconTabStorage } from "../../components/navGlyphs";
 import { Rows, SettingRow } from "../../components/storage/rows";
@@ -30,13 +30,11 @@ const STATE: Record<SharedMembershipState, { label: TranslationKey; tone: BadgeT
 export function SharedMembershipsCard({ shared, hueIndex }: { shared: SharedRepoState; hueIndex: number }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const navigate = useNavigate();
   const [busy, setBusy] = useState("");
   const named = (key: TranslationKey, name: string) => t(key).replaceAll("{name}", () => name);
 
   async function leave(m: SharedMembership) {
-    if (!(await confirm(named("shared.member.leaveAsk", m.ownerName), { confirmKey: "shared.member.leave" }))) return;
     setBusy(m.ownerId);
     try {
       const r = await leaveSharedRepo(m.ownerId);
@@ -139,12 +137,14 @@ export function SharedMembershipsCard({ shared, hueIndex }: { shared: SharedRepo
             {inside && (
               <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
                 <p className="me-auto min-w-0 flex-[1_1_16rem] text-xs text-stone-textMuted">{t("shared.member.readable")}</p>
-                <Button
+                <ConfirmButton
                   label={t("shared.member.leave")}
                   labelKey="shared.member.leave"
                   glyph={<IconSignOut />}
                   tone="neutral"
-                  onClick={() => void leave(m)}
+                  question={t("shared.member.leaveAsk")}
+                  warning={named("shared.member.leaveWarn", m.ownerName)}
+                  onConfirm={() => void leave(m)}
                   disabled={busy !== ""}
                   busy={busy === m.ownerId}
                 />
@@ -153,7 +153,6 @@ export function SharedMembershipsCard({ shared, hueIndex }: { shared: SharedRepo
           </section>
         );
       })}
-      {confirmDialog}
     </Card>
   );
 }

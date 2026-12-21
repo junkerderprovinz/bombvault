@@ -797,14 +797,14 @@ describe("the role tiles of a paired instance", () => {
     expect(tile("m1", "receiver").getAttribute("data-state")).toBe("off");
   });
 
-  it("withdraw a role that is on after saying what stops", async () => {
+  it("withdraw a role that is on on the second press, after saying what stays", async () => {
     roles = [memberRoles({ name: "DXP480T", byMember: roleSide({ receiver: allowed() }) })];
     await renderPage();
     await click(tile("m1", "receiver"));
-    expect(question().textContent).toContain("Stop using DXP480T as Receiver?");
-    expect(question().textContent).toContain("This server stops sending off-site copies to DXP480T. What is there already stays there.");
+    expect(tile("m1", "receiver").textContent).toContain(en["instances.role.offAsk"]);
+    expect(screen.getByText(en["instances.role.offReceiver"].replaceAll("{peer}", "DXP480T"))).toBeTruthy();
     expect(withdrawn).toEqual([]);
-    await click(within(question()).getByRole("button", { name: en["instances.role.switchOff"] }));
+    await click(tile("m1", "receiver"));
     expect(withdrawn).toEqual([["m1", "receiver"]]);
     expect(tile("m1", "receiver").getAttribute("data-state")).toBe("off");
   });
@@ -814,7 +814,7 @@ describe("the role tiles of a paired instance", () => {
     roles = [memberRoles({ name: "DXP480T", byMember: roleSide({ receiver: allowed() }) })];
     await renderPage();
     await click(tile("m1", "receiver"));
-    await click(within(question()).getByRole("button", { name: en["instances.role.switchOff"] }));
+    await click(tile("m1", "receiver"));
     const said = `${en["instances.role.notTold"]} ${en["instances.role.receiverStillOn"]}`.replaceAll("{peer}", "DXP480T");
     expect(screen.getByText(said)).toBeTruthy();
   });
@@ -825,7 +825,7 @@ describe("the role tiles of a paired instance", () => {
     roles = [memberRoles({ name: "DXP480T", byMember: roleSide({ receiver: allowed() }) })];
     await renderPage();
     await click(tile("m1", "receiver"));
-    await click(within(question()).getByRole("button", { name: en["instances.role.switchOff"] }));
+    await click(tile("m1", "receiver"));
     expect(switchedOff).toEqual(["d1"]);
   });
 
@@ -837,7 +837,7 @@ describe("the role tiles of a paired instance", () => {
     roles = [memberRoles({ name: "DXP480T", byMember: roleSide({ receiver: allowed() }) })];
     await renderPage();
     await click(tile("m1", "receiver"));
-    await click(within(question()).getByRole("button", { name: en["instances.role.switchOff"] }));
+    await click(tile("m1", "receiver"));
     expect(switchedOff).toEqual([]);
     expect(screen.getByText(en["instances.role.notTold"].replaceAll("{peer}", "DXP480T"))).toBeTruthy();
   });
@@ -853,16 +853,18 @@ describe("the role tiles of a paired instance", () => {
     roles = [memberRoles({ name: "DXP480T", byMember: roleSide({ fetcher: roleRequest() }) })];
     await renderPage();
     await click(tile("m1", "fetcher"));
-    expect(question().textContent).toContain("DXP480T then fetches nothing more from this server.");
-    await click(within(question()).getByRole("button", { name: en["instances.role.switchOff"] }));
+    expect(screen.getByText(en["instances.role.offFetcher"].replaceAll("{peer}", "DXP480T"))).toBeTruthy();
+    await click(tile("m1", "fetcher"));
     expect(withdrawn).toEqual([["m1", "fetcher"]]);
   });
 
-  it("keep a role that is on when the question is cancelled", async () => {
+  it("keep a role that is on when Escape takes the question back", async () => {
     roles = [memberRoles({ name: "DXP480T", byMember: roleSide({ receiver: allowed() }) })];
     await renderPage();
     await click(tile("m1", "receiver"));
-    await click(within(question()).getByRole("button", { name: en["common.cancel"] }));
+    fireEvent.keyDown(tile("m1", "receiver"), { key: "Escape" });
+    await click(tile("m1", "receiver"));
+    expect(tile("m1", "receiver").textContent).toContain(en["instances.role.offAsk"]);
     expect(withdrawn).toEqual([]);
     expect(tile("m1", "receiver").getAttribute("data-state")).toBe("on");
   });
@@ -986,11 +988,10 @@ describe("the key keeper tile", () => {
     depositList = deposits({ codeSince: SINCE, sent: [sentDeposit({ name: "DXP480T" })] });
     await renderPage();
     await click(tile("m1", "keeper"));
-    expect(question().textContent).toContain("Stop using DXP480T as Key keeper?");
-    expect(question().textContent).toContain("This server asks DXP480T to delete the deposit.");
-    expect(question().textContent).toContain("DXP480T is the only keeper.");
+    expect(tile("m1", "keeper").textContent).toContain(en["instances.role.offAsk"]);
+    expect(screen.getByText(en["keeper.offLast"].replaceAll("{peer}", "DXP480T"))).toBeTruthy();
     expect(keeperWithdrawn).toEqual([]);
-    await click(within(question()).getByRole("button", { name: en["instances.role.switchOff"] }));
+    await click(tile("m1", "keeper"));
     expect(keeperWithdrawn).toEqual(["m1"]);
     expect(tile("m1", "keeper").getAttribute("data-state")).toBe("off");
     expect(screen.getByText(en["keeper.codeGone"])).toBeTruthy();
@@ -1001,9 +1002,9 @@ describe("the key keeper tile", () => {
     depositList = deposits({ codeSince: SINCE, sent: [sentDeposit({ name: "DXP480T" }), sentDeposit({ memberId: "m2", name: "barn" })] });
     await renderPage();
     await click(tile("m1", "keeper"));
-    expect(question().textContent).toContain("This server asks DXP480T to delete the deposit.");
-    expect(question().textContent).not.toContain("only keeper");
-    await click(within(question()).getByRole("button", { name: en["instances.role.switchOff"] }));
+    expect(screen.getByText(en["instances.role.offKeeper"].replaceAll("{peer}", "DXP480T"))).toBeTruthy();
+    expect(screen.queryByText(en["keeper.offLast"].replaceAll("{peer}", "DXP480T"))).toBeNull();
+    await click(tile("m1", "keeper"));
     expect(keeperWithdrawn).toEqual(["m1"]);
     expect(screen.queryByText(en["keeper.codeGone"])).toBeNull();
   });
@@ -1013,7 +1014,7 @@ describe("the key keeper tile", () => {
     keeperTold = false;
     await renderPage();
     await click(tile("m1", "keeper"));
-    await click(within(question()).getByRole("button", { name: en["instances.role.switchOff"] }));
+    await click(tile("m1", "keeper"));
     expect(screen.getByText("DXP480T could not be reached and still holds the deposit. Delete it there, under Instances, Key deposit.")).toBeTruthy();
   });
 
@@ -1053,8 +1054,8 @@ describe("the ZFS server role", () => {
     itemReplica = replica({ target: { kind: "peer", id: "m1" }, peerState: "allowed" });
     await renderPage();
     await click(tile("m1", "zfs"));
-    expect(question().textContent).toContain("No ZFS entry replicates to DXP480T any more.");
-    await click(within(question()).getByRole("button", { name: en["instances.role.switchOff"] }));
+    expect(screen.getByText(en["instances.role.offZfs"].replaceAll("{peer}", "DXP480T"))).toBeTruthy();
+    await click(tile("m1", "zfs"));
     expect(patched).toEqual([["z1", { target: { kind: "none", id: "" } }]]);
   });
 });

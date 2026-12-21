@@ -6,6 +6,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { BackButton } from "../components/BackButton";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
+import { ConfirmButton } from "../components/ConfirmButton";
 import { Choice, Choices } from "../components/entry/Choice";
 import { Note } from "../components/entry/Note";
 import { IconKeyboard } from "../components/glyphs";
@@ -14,7 +15,6 @@ import { PageTitle } from "../components/PageTitle";
 import { ProgressBar } from "../components/ProgressBar";
 import { SelectField } from "../components/SelectField";
 import { Rows, SettingRow } from "../components/storage/rows";
-import { useConfirm } from "../lib/useConfirm";
 import { hueVars } from "../lib/appearance";
 import { downloadRescue, rescueJob, rescueMedia, saveRescueIso, writeRescue, type RescueJob, type RescueMedia } from "../lib/disks";
 import { humanBytes } from "../lib/forecast";
@@ -38,7 +38,6 @@ const POLL_MS = 700;
 export function RescueMediaPage() {
   const { t, lang } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [keyboard, setKeyboard] = useState(() => keyboardFor(lang));
   const [media, setMedia] = useState<RescueMedia | null>(null);
   const [job, setJob] = useState<RescueJob | null>(null);
@@ -76,11 +75,10 @@ export function RescueMediaPage() {
     if (res?.ok) setJob(res.job);
   }
 
+  const chosen = media?.sticks.find((s) => s.id === stick);
+
   async function write() {
-    const chosen = media?.sticks.find((s) => s.id === stick);
     if (!chosen) return;
-    const ok = await confirm(t("rescue.media.writeAsk").replace("{stick}", `${chosen.model} (${chosen.where})`), { confirmKey: "rescue.media.write" });
-    if (!ok) return;
     const res = await writeRescue(chosen.id, keyboard).catch(() => null);
     if (res?.ok) setJob(res.job);
   }
@@ -97,7 +95,6 @@ export function RescueMediaPage() {
   return (
     <div className={PAGE_SHELL_RESPONSIVE}>
       <PageTitle>{t("rescue.media.title")}</PageTitle>
-      {confirmDialog}
       <div style={hueVars(0) as CSSProperties} className="glim-hue flex flex-wrap items-center gap-x-4 gap-y-3">
         <span className="flex flex-none items-center gap-2">
           <BackButton to="/backups" label={t("desktop.navBackup")} />
@@ -160,7 +157,16 @@ export function RescueMediaPage() {
             foot={
               <>
                 <Button label={t("rescue.media.saveIso")} labelKey="rescue.media.saveIso" glyph={<IconDisc />} tone="neutral" onClick={() => void save()} disabled={!media.downloaded || busy} />
-                <Button label={t("rescue.media.write")} labelKey="rescue.media.write" glyph={<IconFlash />} tone="accent" onClick={() => void write()} disabled={!media.downloaded || !stick || busy} busy={writingStick} />
+                <ConfirmButton
+                  label={t("rescue.media.write")}
+                  labelKey="rescue.media.write"
+                  question={t("rescue.media.overwriteAsk")}
+                  warning={chosen && t("rescue.media.writeWarn").replace("{stick}", `${chosen.model} (${chosen.where})`)}
+                  glyph={<IconFlash />}
+                  onConfirm={() => void write()}
+                  disabled={!media.downloaded || !chosen || busy}
+                  busy={writingStick}
+                />
               </>
             }
           >

@@ -8,7 +8,7 @@
  * share a wording.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import { AnomaliesCard } from "./overview/AnomaliesCard";
@@ -203,7 +203,7 @@ describe("AnomaliesCard", () => {
   });
 
   // Releasing a hold deletes old backups again, so it is never one click.
-  it("asks before an acknowledgement releases a retention hold", async () => {
+  it("asks on the button before an acknowledgement releases a retention hold", async () => {
     const onAcknowledge = vi.fn().mockResolvedValue({ ok: true });
     renderCard({
       summary: summary({ open: { critical: 1, warning: 0, info: 0 }, retentionHeld: 1 }),
@@ -212,13 +212,11 @@ describe("AnomaliesCard", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: en["anomaly.action.acknowledge"] }));
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByRole("heading", { name: en["anomaly.releaseTitle"] })).toBeTruthy();
-    expect(within(dialog).getByText(en["anomaly.releaseConfirm"].replace("{name}", "plex"))).toBeTruthy();
+    expect(screen.getByText(en["anomaly.releaseWarn"].replace("{name}", "plex"))).toBeTruthy();
     expect(onAcknowledge).not.toHaveBeenCalled();
 
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole("button", { name: en["anomaly.action.acknowledge"] }));
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(en["anomaly.acknowledgeAsk"]) }));
     });
     expect(onAcknowledge).toHaveBeenCalledTimes(1);
   });
@@ -233,11 +231,10 @@ describe("AnomaliesCard", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: en["anomaly.action.acknowledge"] }));
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByRole("heading", { name: en["anomaly.keptTitle"] })).toBeTruthy();
-    expect(within(dialog).getByText(en["anomaly.keptConfirm"].replace("{name}", "plex"))).toBeTruthy();
+    expect(screen.getByText(en["anomaly.keptWarn"].replace("{name}", "plex"))).toBeTruthy();
+    expect(onAcknowledge).not.toHaveBeenCalled();
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole("button", { name: en["anomaly.action.acknowledge"] }));
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(en["anomaly.acknowledgeAsk"]) }));
     });
     expect(onAcknowledge).toHaveBeenCalledTimes(1);
   });

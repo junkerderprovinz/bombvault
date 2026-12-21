@@ -1,7 +1,8 @@
 // The one window that restores an entry of any kind. It asks in the order a
 // restore is decided: which backup and from which storage location, what of
 // it, and where to. The check and what will happen stand above the button,
-// and a target that replaces the original asks for its name first.
+// which asks on a second press before it replaces the original or creates a
+// dataset.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
@@ -55,7 +56,6 @@ import { flashZipRefusal, secretsSentence } from "../../lib/secretsRefusal";
 import { SNAPSHOT_MISSING, autoMark, newestId, sourceOfPlace } from "../../lib/timeline";
 import { useToast } from "../../lib/toast";
 import { useOpenAnomalies } from "../../lib/useAnomalies";
-import { useConfirm } from "../../lib/useConfirm";
 import { restoreBlockReason, useRestoreCheck } from "../../lib/useRestoreCheck";
 import { zfsCodeSentence, zfsFixKey, zfsMemberKey } from "../../lib/zfsCodes";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
@@ -63,6 +63,7 @@ import { ToggleRow } from "../../pages/settings/shared";
 import { KIND_LABEL } from "../backups/kinds";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { CheckDraw } from "../CheckDraw";
 import { usePlaceLabel, type TimelineState } from "../entry/BackupPlaces";
 import { CompareWindow } from "../entry/CompareWindow";
@@ -275,7 +276,6 @@ function RestoreForm({
 }) {
   const { t, lang } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const detail = entry?.detail;
   const { kind } = item;
   const { rows, places, loadPlace, reload } = timeline;
@@ -519,7 +519,8 @@ function RestoreForm({
       setAck(null);
       setRefusalFix(null);
       const res = await startRestore({ ...run, withoutRuntime: run.withoutRuntime || retryWithoutRuntime.current });
-      if (res.code === SNAPSHOT_MISSING) void missing();
+      const moved = res.code === SNAPSHOT_MISSING ? moveOn() : undefined;
+      if (moved) return { ...res, error: moved };
       const refusal = secretsSentence(t, res.code) ?? linkRefusalText(t, res);
       if (res.ok) setAck({ target: res.target ?? "", created: res.created, safetySnapshot: res.safetySnapshot });
       else if (refusal) return { ...res, error: refusal };
@@ -545,30 +546,20 @@ function RestoreForm({
   const shown = own || state.phase !== "idle";
 
   // The place answered that the backup is gone from it. It is read again, and
-  // the next place that holds the backup is offered.
-  async function missing() {
-    if (!row || !mark) return;
+  // the next place that holds the backup waits in the form behind Back, with
+  // the sentence that says so in place of the error.
+  function moveOn(): string | undefined {
+    if (!row || !mark) return undefined;
     const lost = mark.place;
     const next = autoMark({ ...row, places: row.places.filter((m) => m.place !== lost) }, places);
-    await loadPlace(lost);
-    if (next === null) {
-      onClose();
-      return;
-    }
-    const yes = await confirm(
-      t("timeline.snapshotMissing")
-        .replace("{place}", () => labelOf(lost))
-        .replace("{next}", () => labelOf(next.place))
-    );
-    if (yes) {
-      reset();
-      setPlacePick(next.place);
-    } else onClose();
-  }
-
-  async function handleSafety(next: boolean) {
-    if (!next && !(await confirm(t("zfs.restore.safetyOffConfirm")))) return;
-    setSafety(next);
+    void loadPlace(lost).then(() => {
+      if (next === null) onClose();
+    });
+    if (next === null) return undefined;
+    setPlacePick(next.place);
+    return t("timeline.snapshotMoved")
+      .replace("{place}", () => labelOf(lost))
+      .replace("{next}", () => labelOf(next.place));
   }
 
   function download() {
@@ -583,33 +574,12 @@ function RestoreForm({
   }
 
   const copyName = plan?.beside?.name ?? "";
-  const says = sayReplace();
-  function sayReplace(): string {
-    if (kind === "zfs") return t("zfs.restore.confirm").replace("{path}", mountpoint);
-    if (what === "files") return t("files.restoreConfirm");
-    if (kind === "container") return t("restoreWindow.says.replaceContainer");
-    if (kind === "vm") return t("restoreWindow.says.replaceVM");
-    return t("restoreWindow.says.replaceFiles");
-  }
 
-  async function begin() {
-    if (!choice || !where) return;
+  function begin() {
+    if (!choice) return;
     if (where === "zip") {
       download();
       return;
-    }
-    if (where === "newDataset") {
-      const question = t("zfs.restore.newDatasetConfirm").replace("{name}", () => newDataset.trim());
-      if (!(await confirm(question, { confirmKey: "snapshots.restore" }))) return;
-    }
-    if (replaces) {
-      const replaced = await confirm(says, {
-        twoClick: true,
-        verb: "overwrite",
-        confirmLabel: t("restoreWindow.replaceNamed").replace("{name}", () => name),
-        confirmLabelKey: "snapshots.restore",
-      });
-      if (!replaced) return;
     }
     fired.current = choice;
     setRan(choice);
@@ -722,7 +692,6 @@ function RestoreForm({
           )}
           {state.phase === "error" && refusalFix && <p className="text-xs text-stone-textSub">{t(refusalFix)}</p>}
         </div>
-        {confirmDialog}
       </InstanceWindow>
     );
   }
@@ -795,13 +764,26 @@ function RestoreForm({
             <DeleteBackup timeline={timeline} itemKey={item.key} row={row} mark={mark} onDeleted={onClose} />
           )}
           <Button label={t("common.cancel")} labelKey="common.cancel" tone="subtle" onClick={onClose} />
-          {!listed && (
+          {!listed && (where === "newDataset" || replaces) && (
+            <ConfirmButton
+              label={primary.replace("{name}", () => name)}
+              labelKey="snapshots.restore"
+              glyph={<IconRestore />}
+              verb="overwrite"
+              question={where === "newDataset" ? t("zfs.restore.newDatasetAsk").replace("{name}", () => newDataset.trim()) : undefined}
+              warning={kind === "zfs" && where === "replace" && !safety ? t("zfs.restore.safetyOffWarn") : undefined}
+              onConfirm={begin}
+              disabled={!choice || blockedByOther || !check.ready}
+              hint={blockReason}
+            />
+          )}
+          {!listed && where !== "newDataset" && !replaces && (
             <Button
               label={primary.replace("{name}", () => name)}
               labelKey={where === "zip" ? "flash.download" : "snapshots.restore"}
               glyph={where === "zip" ? <IconDownload /> : <IconRestore />}
               tone="accent"
-              onClick={() => void begin()}
+              onClick={begin}
               disabled={!choice || blockedByOther || zipRefused !== undefined || !check.ready || preparing}
               busy={preparing}
               hint={blockReason}
@@ -1067,7 +1049,7 @@ function RestoreForm({
                         label={t("zfs.restore.safetySnapshot")}
                         hint={t("zfs.restore.safetySnapshotHint")}
                         checked={safety}
-                        onChange={(next) => void handleSafety(next)}
+                        onChange={setSafety}
                       />
                     )}
                     {zfsItem && zfsItem.stopContainers.length > 0 && (
@@ -1109,7 +1091,6 @@ function RestoreForm({
       {comparing && row && entry && (
         <CompareWindow entry={entry} name={name} row={row} timeline={timeline} onClose={() => setComparing(false)} />
       )}
-      {confirmDialog}
     </InstanceWindow>
   );
 }

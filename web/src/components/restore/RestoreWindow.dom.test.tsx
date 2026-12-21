@@ -208,13 +208,10 @@ async function ready(button: () => HTMLButtonElement) {
   await waitFor(() => expect(button().disabled).toBe(false), { timeout: 3000 });
 }
 
-/** Answers the confirmation with its two clicks. */
-async function askAndConfirm(name: string) {
-  expect(screen.getAllByRole("dialog")).toHaveLength(2);
-  const ask = question();
-  expect(within(ask).queryByRole("textbox")).toBeNull();
-  await press(within(ask).getByRole("button", { name: en["restoreWindow.replaceNamed"].replace("{name}", name) }));
-  await press(within(ask).getByRole("button", { name: en["confirmButton.overwrite"] }));
+/** Answers the question the replace button asks after its first press. */
+async function confirmOverwrite() {
+  expect(screen.getAllByRole("dialog")).toHaveLength(1);
+  await press(within(dialog()).getByRole("button", { name: new RegExp(en["confirmButton.overwrite"]) }));
 }
 
 beforeEach(() => {
@@ -282,7 +279,7 @@ describe("a container", () => {
 
     await press(named("restoreWindow.replaceNamed", "immich"));
     expect(restore).not.toHaveBeenCalled();
-    await askAndConfirm("immich");
+    await confirmOverwrite();
     expect(restore).toHaveBeenCalledWith("immich", NEWEST, true, "local", false, false, { backupFirst: true });
   });
 
@@ -294,7 +291,7 @@ describe("a container", () => {
     await press(screen.getByRole("switch", { name: en["restore.withoutRuntime"] }));
     await ready(() => named("restoreWindow.replaceNamed", "immich"));
     await press(named("restoreWindow.replaceNamed", "immich"));
-    await askAndConfirm("immich");
+    await confirmOverwrite();
     expect(restore).toHaveBeenCalledWith("immich", NEWEST, true, "local", true, true, {});
   });
 
@@ -513,7 +510,7 @@ describe("a container", () => {
     expect(lastCheck()).toMatchObject({ snapshotId: "copy", source: BOX.place });
   });
 
-  it("offers the next storage location when the chosen one lost the backup", async () => {
+  it("says the chosen storage location lost the backup and goes back on the next one", async () => {
     const timeline = timelineState("containers", [{ ...BOX, state: "read" }]);
     timeline.rows[0].places.push({ place: BOX.place, snapshotIds: ["copy"], tags: [] });
     restore.mockResolvedValueOnce({ ok: false, code: "snapshot-missing" } as never);
@@ -521,7 +518,10 @@ describe("a container", () => {
     await ready(() => named("restoreWindow.besideNamed", "immich"));
     await press(named("restoreWindow.besideNamed", "immich"));
     await waitFor(() => expect(timeline.loadPlace).toHaveBeenCalledWith("local"));
-    expect(await screen.findByText(/Storage Box\?$/)).toBeTruthy();
+    const moved = en["timeline.snapshotMoved"].replace(/\.$/, "\\.").replace("{place}", ".+").replace("{next}", "Storage Box");
+    expect(await within(dialog()).findByText(new RegExp(`^${moved}$`))).toBeTruthy();
+    await press(within(dialog()).getByRole("button", { name: en["common.back"] }));
+    expect(within(dialog()).getByRole("tab", { name: "Storage Box" }).getAttribute("aria-selected")).toBe("true");
   });
 
   it("offers to delete the backup where the list of an entry opened it", async () => {
@@ -614,7 +614,7 @@ describe("a VM", () => {
     await press(screen.getByRole("switch", { name: en["restoreWindow.leaveStopped"] }));
     await ready(() => named("restoreWindow.replaceNamed", "Windows 11"));
     await press(named("restoreWindow.replaceNamed", "Windows 11"));
-    await askAndConfirm("Windows 11");
+    await confirmOverwrite();
     expect(restoreVM).toHaveBeenCalledWith("win11", NEWEST, true, "local", true, { backupFirst: true });
   });
 });
@@ -724,6 +724,20 @@ describe("a ZFS entry", () => {
     );
   });
 
+  it("creates the new dataset on the second press of its button", async () => {
+    await open(entryOf("zfs"));
+    const fresh = () => within(dialog()).getByRole("radio", { name: new RegExp(`^${en["zfs.restore.newDataset"]}`) });
+    await waitFor(() => expect(fresh().getAttribute("aria-checked")).toBe("true"));
+    await press(fresh());
+    const start = () => within(dialog()).getByRole("button", { name: en["zfs.restore.newDataset"] }) as HTMLButtonElement;
+    await ready(start);
+    await press(start());
+    expect(restoreZFS).not.toHaveBeenCalled();
+    const ask = en["zfs.restore.newDatasetAsk"].replace("{name}", "tank/appdata-restored");
+    await press(within(dialog()).getByRole("button", { name: new RegExp(ask.replace("?", "\\?")) }));
+    expect(restoreZFS).toHaveBeenCalledWith(TANK.key, expect.objectContaining({ newDataset: "tank/appdata-restored" }), "local");
+  });
+
   it("holds the usual targets locked until the dataset is read, and checks nothing before", async () => {
     await open(entryOf("zfs"), { reading: true });
     await waitFor(() => expect(zfsRestorePoints).toHaveBeenCalledWith(TANK.key, "local"));
@@ -740,7 +754,7 @@ describe("a ZFS entry", () => {
     await press(inPlace());
     await ready(() => named("restoreWindow.replaceNamed", "tank/appdata"));
     await press(named("restoreWindow.replaceNamed", "tank/appdata"));
-    await askAndConfirm("tank/appdata");
+    await confirmOverwrite();
     expect(restoreZFS).toHaveBeenCalledWith(
       TANK.key,
       expect.objectContaining({ stamp: NEWEST, dataset: "tank/appdata", targetPath: "", safetySnapshot: true, confirm: true }),
@@ -756,7 +770,7 @@ describe("a ZFS entry", () => {
     await press(inPlace());
     await ready(() => named("restoreWindow.replaceNamed", "tank/appdata"));
     await press(named("restoreWindow.replaceNamed", "tank/appdata"));
-    await askAndConfirm("tank/appdata");
+    await confirmOverwrite();
     const said = await screen.findByText(/dataset is busy/);
     expect(said.textContent).toContain(en["zfs.code.safety-snapshot-failed"]);
     await press(screen.getByRole("button", { name: en["common.back"] }));
@@ -786,7 +800,7 @@ describe("a ZFS entry", () => {
   async function replaceTree() {
     await ready(() => named("restoreWindow.replaceNamed", "tank/appdata"));
     await press(named("restoreWindow.replaceNamed", "tank/appdata"));
-    await askAndConfirm("tank/appdata");
+    await confirmOverwrite();
   }
 
   it("restores the whole tree into a folder only, without calling the dataset missing", async () => {
@@ -823,14 +837,16 @@ describe("a ZFS entry", () => {
     expect(inPlace()).toBeNull();
   });
 
-  it("asks a second time before it restores without a safety snapshot", async () => {
+  it("warns on its button before it restores without a safety snapshot", async () => {
     await openInPlace();
     const safety = screen.getByRole("switch", { name: en["zfs.restore.safetySnapshot"] });
     expect(safety.getAttribute("aria-checked")).toBe("true");
     await press(safety);
-    await press(within(question()).getByRole("button", { name: en["common.confirm"] }));
-    await waitFor(() => expect(safety.getAttribute("aria-checked")).toBe("false"));
-    await replaceTree();
+    expect(safety.getAttribute("aria-checked")).toBe("false");
+    await ready(() => named("restoreWindow.replaceNamed", "tank/appdata"));
+    await press(named("restoreWindow.replaceNamed", "tank/appdata"));
+    expect(within(dialog()).getByText(en["zfs.restore.safetyOffWarn"])).toBeTruthy();
+    await confirmOverwrite();
     expect(restoreZFS).toHaveBeenCalledWith(
       TANK.key,
       expect.objectContaining({ safetySnapshot: false, safetyOffConfirm: true }),

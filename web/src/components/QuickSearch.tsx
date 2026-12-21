@@ -2,13 +2,15 @@
 // the More sheet on a phone, that finds a page, a setting or an entry and runs
 // what is picked. Backing up starts the same backups the Backups page does, and a
 // restore only opens the entry with its newest backup, which still asks before
-// it writes.
+// it writes. A pick that asks first turns its row into the question, and a
+// second pick runs it.
 import { useAndroid, useNavHost } from "../lib/usePlatform";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { CONFIRM_ARMED_MS } from "@glimstone/core";
 import { useNavigate } from "react-router-dom";
 import type { Settings } from "../lib/api";
-import { stopAcknowledged } from "./BackupButton";
+import { acknowledgeStop, stopAsk } from "./BackupButton";
 import { startEntryBackup, startFullBackup } from "../lib/entryBackup";
 import { useT } from "../lib/i18n";
 import { destinations } from "../lib/navModel";
@@ -17,7 +19,6 @@ import { QUICK_SEARCH_EVENT } from "../lib/quickSearchOpen";
 import { buildQuickItems, searchQuick, type QuickItem } from "../lib/quickSearch";
 import { useToast } from "../lib/toast";
 import { useBackupItems } from "../lib/useBackupItems";
-import { useConfirm } from "../lib/useConfirm";
 import { useIsDesktop } from "../lib/useMediaQuery";
 import { SETTINGS_PAGES, shownPages } from "../pages/settings/settingsPages";
 import { Badge } from "./Badge";
@@ -41,7 +42,6 @@ export function QuickSearch({ settings, desktopApp }: { settings: Settings | nul
   const { push } = useToast();
   const isDesktop = useIsDesktop();
   const phone = useAndroid();
-  const { confirm, confirmDialog } = useConfirm();
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
 
@@ -73,17 +73,25 @@ export function QuickSearch({ settings, desktopApp }: { settings: Settings | nul
     if (back && document.contains(back)) back.focus();
   }, []);
 
+  function askOf({ target }: QuickItem): Ask {
+    if (target.do === "backUp") return stopAsk(target.item.kind, t);
+    // On a phone the corner is one tap from the thumb, so it asks first. The
+    // phone app backs up no containers.
+    if (target.do === "backUpEverything" && !isDesktop) {
+      return { question: t("home.everythingAsk"), warning: phone ? undefined : t("home.everythingWarn") };
+    }
+    return {};
+  }
+
   async function run(item: QuickItem) {
     close();
     const { target } = item;
     if (target.do === "go") {
       navigate(target.to, target.jump ? { state: { jump: target.jump } } : undefined);
     } else if (target.do === "backUp") {
-      if (target.item.kind === "container" && !(await stopAcknowledged(confirm, t))) return;
+      if (target.item.kind === "container") acknowledgeStop();
       await startEntryBackup(target.item, push, t);
     } else {
-      // On a phone the corner is one tap from the thumb, so it asks first.
-      if (!isDesktop && !(await confirm(t(phone ? "home.newBackupConfirmPhone" : "home.newBackupConfirm"), { confirmKey: "settings.everythingTitle" }))) return;
       await startFullBackup(push, t);
     }
   }
@@ -94,20 +102,24 @@ export function QuickSearch({ settings, desktopApp }: { settings: Settings | nul
 
   return (
     <>
-      {open && <QuickWindow pages={pages} desktopApp={desktopApp} onClose={close} onRun={(item) => void run(item)} />}
-      {confirmDialog}
+      {open && <QuickWindow pages={pages} desktopApp={desktopApp} askOf={askOf} onClose={close} onRun={(item) => void run(item)} />}
     </>
   );
 }
 
+type Ask = { question?: string; warning?: string };
+
 function QuickWindow({
   pages,
   desktopApp,
+  askOf,
   onClose,
   onRun,
 }: {
   pages: ReturnType<typeof destinations>;
   desktopApp: boolean;
+  /** What a pick asks before it runs, if anything. */
+  askOf: (item: QuickItem) => Ask;
   onClose: () => void;
   onRun: (item: QuickItem) => void;
 }) {
@@ -132,6 +144,28 @@ function QuickWindow({
   );
   const { hits, total } = useMemo(() => searchQuick(all, query), [all, query]);
   const at = Math.min(active, Math.max(hits.length - 1, 0));
+  const [armed, setArmed] = useState<string | null>(null);
+  const asking = armed !== null && hits[at]?.id === armed ? askOf(hits[at]) : null;
+
+  useEffect(() => {
+    if (armed === null) return;
+    const timer = setTimeout(() => setArmed(null), CONFIRM_ARMED_MS);
+    return () => clearTimeout(timer);
+  }, [armed]);
+
+  // Reaching another row takes the question back.
+  function reach(index: number) {
+    if (index !== at) setArmed(null);
+    setActive(index);
+  }
+
+  function pick(hit: QuickItem) {
+    if (askOf(hit).question && armed !== hit.id) {
+      setArmed(hit.id);
+      return;
+    }
+    onRun(hit);
+  }
 
   useEffect(() => {
     list.current?.querySelector(`[id="${listId}-${at}"]`)?.scrollIntoView?.({ block: "nearest" });
@@ -142,10 +176,10 @@ function QuickWindow({
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       const step = e.key === "ArrowDown" ? 1 : -1;
-      setActive((at + step + hits.length) % hits.length);
+      reach((at + step + hits.length) % hits.length);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      onRun(hits[at]);
+      pick(hits[at]);
     }
   }
 
@@ -187,6 +221,7 @@ function QuickWindow({
               onChange={(e) => {
                 setQuery(e.target.value);
                 setActive(0);
+                setArmed(null);
               }}
               onKeyDown={onKeyDown}
               className="h-full min-w-0 flex-1 bg-transparent text-sm text-stone-text outline-none placeholder:text-fieldPlaceholder"
@@ -209,14 +244,15 @@ function QuickWindow({
             <p className="px-4 py-6 text-center text-xs text-stone-textMuted">{t("settings.search.noMatch")}</p>
           )}
           {hits.map((hit, index) => {
+            const asks = index === at ? asking : null;
             return (
               <div
                 key={hit.id}
                 id={`${listId}-${index}`}
                 role="option"
                 aria-selected={index === at}
-                onMouseEnter={() => setActive(index)}
-                onClick={() => onRun(hit)}
+                onMouseEnter={() => reach(index)}
+                onClick={() => pick(hit)}
                 className={`flex cursor-pointer items-center gap-3 px-4 py-2 text-sm ${
                   index === at ? "bg-hover text-stone-text" : "text-stone-textSub"
                 }`}
@@ -225,13 +261,22 @@ function QuickWindow({
                   {glyphOf(hit)}
                 </span>
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="truncate">{hit.label}</span>
-                  {hit.hint && <span className="truncate text-meta text-stone-textMuted">{hit.hint}</span>}
+                  <span className="truncate">{asks ? asks.question : hit.label}</span>
+                  {asks?.warning ? (
+                    <span className="text-meta text-stone-textMuted" aria-hidden="true">
+                      {asks.warning}
+                    </span>
+                  ) : (
+                    hit.hint && <span className="truncate text-meta text-stone-textMuted">{hit.hint}</span>
+                  )}
                 </span>
               </div>
             );
           })}
         </div>
+        <span role="status" className="sr-only">
+          {asking ? [asking.question, asking.warning, t("confirmButton.armed")].filter(Boolean).join(" ") : ""}
+        </span>
         <span aria-live="polite" className="sr-only">
           {query.trim() === ""
             ? ""

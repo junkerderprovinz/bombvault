@@ -23,6 +23,7 @@ const PLAN: HostSnapPlan = {
 
 let plans: HostSnapPlan[] = [PLAN];
 const sent: HostSnapPlanInput[] = [];
+const deleted: string[] = [];
 let held: Promise<void> = Promise.resolve();
 type RunAnswer = Awaited<ReturnType<typeof runHostSnapshotPlan>>;
 let run: Promise<RunAnswer> = Promise.resolve({ ok: true, result: { code: "ok", removed: [] } });
@@ -42,6 +43,10 @@ vi.mock("../../lib/api", async (importOriginal) => ({
     return { ok: true, plan: { ...PLAN, ...input, id } };
   },
   runHostSnapshotPlan: () => run,
+  deleteHostSnapshotPlan: (id: string) => {
+    deleted.push(id);
+    return Promise.resolve({ ok: true });
+  },
   openedAsPairedPhone: () => false,
 }));
 
@@ -67,6 +72,7 @@ afterEach(() => {
   vi.useRealTimers();
   plans = [PLAN];
   sent.length = 0;
+  deleted.length = 0;
   held = Promise.resolve();
   run = Promise.resolve({ ok: true, result: { code: "ok", removed: [] } });
 });
@@ -90,6 +96,18 @@ describe("a snapshot schedule", () => {
     const order = [...plan.querySelectorAll("button, [role=switch]")].filter((e) => controls.includes(e as HTMLElement));
     const names = order.map((e) => e.getAttribute("aria-label") ?? e.textContent);
     expect(names.slice(-2)).toEqual([en["hostSnap.plans.runNow"], en["hostSnap.plans.remove"]]);
+  });
+
+  it("goes only on a second press and says its snapshots stay", async () => {
+    const plan = await show();
+    fireEvent.click(within(plan).getByRole("button", { name: en["hostSnap.plans.remove"] }));
+    expect(deleted).toEqual([]);
+    expect(within(plan).getByText(en["hostSnap.plans.removeWarn"].replace("{source}", "bvtest/docs"))).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(within(plan).getByRole("button", { name: en["confirmButton.remove"] }));
+    });
+    expect(deleted).toEqual(["p1"]);
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
   it("shows its target, its plan and its switch, and keeps the fields closed until Edit", async () => {

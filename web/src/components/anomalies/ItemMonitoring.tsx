@@ -6,7 +6,7 @@
 import { useState } from "react";
 
 import { Badge } from "../Badge";
-import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { InfoBubble } from "../InfoBubble";
 import { ItemAnomalySettings, type AnomalyGlobals } from "../ItemAnomalySettings";
 import {
@@ -26,7 +26,6 @@ import { humanBytes } from "../../lib/forecast";
 import { isolateLtr } from "../../lib/ltrFragments";
 import { formatMillis, formatTs } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { Rows, SettingRow } from "../storage/rows";
 import { SeriesCurve } from "./SeriesCurve";
 import { formatNumber } from "../../lib/numberFormat";
@@ -107,14 +106,10 @@ export function ItemMonitoring({
   /** The finding whose quantity the curve shows instead of the item's size. */
   finding?: AnomalyView;
 }) {
-  const { confirm, confirmDialog } = useConfirm();
   const { push } = useToast();
   const [forgotten, setForgotten] = useState<string[]>([]);
 
   async function forget(family: string, scopeKind: string, part: string) {
-    if (!(await confirm(t("anomaly.expectation.forgetConfirm"), { confirmKey: "anomaly.expectation.forget" }))) {
-      return;
-    }
     try {
       const res = await forgetAnomalyExpectation(item.targetId, family, scopeKind, part);
       if (!res.ok) {
@@ -193,17 +188,19 @@ export function ItemMonitoring({
                       .replace("{family}", t(ANOMALY_FAMILY_LABEL[e.family] ?? "anomaly.family.newData"))
                       .replace("{date}", formatTs(e.sinceAt))}
               </span>
-              <Button
+              <ConfirmButton
                 label={t("anomaly.expectation.forget")}
                 labelKey="anomaly.expectation.forget"
-                onClick={() => void forget(e.family, e.scopeKind, e.part)}
+                tone="neutral"
+                question={t("anomaly.expectation.forgetAsk")}
+                warning={t("anomaly.expectation.forgetWarn")}
+                onConfirm={() => void forget(e.family, e.scopeKind, e.part)}
                 className="ms-auto"
               />
             </div>
           ))}
         </div>
       )}
-      {confirmDialog}
     </div>
   );
 }

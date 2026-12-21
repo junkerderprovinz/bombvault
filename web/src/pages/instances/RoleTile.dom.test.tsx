@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // A role tile says in one glance whether an instance plays a role: on,
 // asked for and waiting, or off. The bubble beside the heading tells the
-// three backup roles apart. The key keeper is a tile like the others.
+// three backup roles apart. The key keeper is a tile like the others. A role
+// that is on goes off only on a second press, after the tile asks.
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
@@ -68,26 +69,46 @@ describe("a role tile", () => {
     expect(screen.queryByRole("switch")).toBeNull();
   });
 
-  it("is a pressed button that reports the click once the role can be changed", () => {
+  it("is a pressed button that asks on the first press and reports the second", () => {
     let clicks = 0;
     render(
       <I18nProvider>
-        <RoleTile role="receiver" state="waiting" hueIndex={0} onToggle={() => clicks++} />
+        <RoleTile role="receiver" state="waiting" hueIndex={0} onToggle={() => clicks++} warning="Copies already on attic stay there." />
       </I18nProvider>,
     );
     const button = screen.getByRole("button", { name: new RegExp(en["receiver.title"]) });
     expect(button.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(button);
+    expect(clicks).toBe(0);
+    expect(tile("receiver").textContent).toBe(en["receiver.title"] + en["instances.role.offAsk"]);
+    expect(screen.getByText("Copies already on attic stay there.")).toBeTruthy();
+    fireEvent.click(button);
     expect(clicks).toBe(1);
   });
 
-  it("is an unpressed button while the role is off", () => {
+  it("stops asking on Escape and keeps the role", () => {
+    let clicks = 0;
     render(
       <I18nProvider>
-        <RoleTile role="fetcher" state="off" hueIndex={1} onToggle={() => undefined} />
+        <RoleTile role="keeper" state="on" hueIndex={3} onToggle={() => clicks++} />
+      </I18nProvider>,
+    );
+    fireEvent.click(tile("keeper"));
+    fireEvent.keyDown(tile("keeper"), { key: "Escape" });
+    expect(tile("keeper").textContent).toBe(en["instances.role.keeper"] + en["instances.role.on"]);
+    expect(clicks).toBe(0);
+  });
+
+  it("is an unpressed button while the role is off, which reports the first press", () => {
+    let clicks = 0;
+    render(
+      <I18nProvider>
+        <RoleTile role="fetcher" state="off" hueIndex={1} onToggle={() => clicks++} />
       </I18nProvider>,
     );
     expect(screen.getByRole("button").getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByRole("button"));
+    expect(clicks).toBe(1);
   });
 });
 

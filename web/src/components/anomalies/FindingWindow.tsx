@@ -27,7 +27,7 @@ import type { AnomalyView } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { AnomalyWindow } from "./AnomalyWindow";
 import { FindingChanges, findingHasChanges } from "./FindingChanges";
-import { findingWhen, HeldMark, SeriesTag, type SettleFindings } from "./FindingLine";
+import { findingWhen, HeldMark, SeriesTag, SettleButton, type SettleFindings } from "./FindingLine";
 import type { FindingPlace } from "./findingPlace";
 import { SeriesCurve } from "./SeriesCurve";
 
@@ -99,20 +99,24 @@ export function FindingWindow({
                 className="glim-btn-wrap"
               />
             )}
-            <Button
+            <SettleButton
+              list={[a]}
+              how="acknowledge"
+              t={t}
               label={t("anomaly.action.acknowledge")}
               labelKey="anomaly.action.acknowledge"
-              onClick={() => void onSettle([a], "acknowledge")}
+              onSettle={() => void onSettle([a], "acknowledge")}
               hint={t("anomaly.acknowledgeHint")}
-              className="glim-btn-wrap"
             />
             {a.expectable && (
-              <Button
+              <SettleButton
+                list={[a]}
+                how="expected"
+                t={t}
                 label={t("anomaly.action.expected")}
                 labelKey="anomaly.action.expected"
-                onClick={() => void onSettle([a], "expected")}
+                onSettle={() => void onSettle([a], "expected")}
                 hint={t("anomaly.expectedHint")}
-                className="glim-btn-wrap"
               />
             )}
             {onMonitoring && (

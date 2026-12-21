@@ -6,7 +6,7 @@ import { ConnectionRow } from "@glimstone/react/ConnectionRow";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
-import { ConfirmPrompt } from "../../components/ConfirmPrompt";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { Note } from "../../components/entry/Note";
 import { Notice } from "../../components/Notice";
 import { IconInfo, IconKeyRevoke, IconLink, IconLog, IconRetry } from "../../components/glyphs";
@@ -93,10 +93,6 @@ const REVOKED_REASON: Partial<Record<McpKeyView["revokedReason"], TranslationKey
   "oauth-moved": "mcp.revokedOAuthMoved",
 };
 
-type Pending =
-  | { kind: "rotate" | "revoke" | "purge"; item: McpKeyView }
-  | { kind: "certificate" };
-
 /** How often the card asks for the key list while a setup dialog waits for
  *  the client's first call. */
 const FIRST_CALL_POLL_MS = 3000;
@@ -156,9 +152,8 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [askedRevoke, setAskedRevoke] = useState<string | null>(null);
-  // The phone's confirm sheet stays tappable while a call runs, and busy
-  // reaches the card's buttons only with the next render, so a second tap
-  // would run the call twice.
+  // busy reaches the card's buttons only with the next render, so a call
+  // started in between would run twice.
   const inFlight = useRef(false);
   const [fresh, setFresh] = useState<FreshKey | null>(null);
   const [keyVisible, setKeyVisible] = useState(true);
@@ -167,7 +162,6 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
   const [details, setDetails] = useState<string | null>(null);
   const [logOf, setLogOf] = useState<McpKeyView | null>(null);
   const [draft, setDraft] = useState("");
-  const [pending, setPending] = useState<Pending | null>(null);
   const [shake, setShake] = useState<Record<string, number>>({});
 
   const bumpShake = (id: string) => setShake((s) => ({ ...s, [id]: (s[id] ?? 0) + 1 }));
@@ -274,7 +268,6 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
     } finally {
       inFlight.current = false;
       setBusy(false);
-      setPending(null);
     }
   }
 
@@ -420,13 +413,6 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
   function openDetails(k: McpKeyView) {
     setDraft(k.label);
     setDetails(k.id);
-  }
-
-  // A confirmation takes the place of the key's window, so only one dialog is
-  // ever open.
-  function confirmFor(kind: "rotate" | "revoke", item: McpKeyView) {
-    setDetails(null);
-    setPending({ kind, item });
   }
 
   return (
@@ -620,11 +606,14 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                     ).replace("{host}", host)}
                   </p>
                   {certificate.selfIssued && (
-                    <Button
+                    <ConfirmButton
                       label={t("mcp.certAddAddress")}
                       labelKey="mcp.certAddAddress"
+                      question={t("mcp.certAddAsk")}
+                      warning={t("mcp.certAddWarn")}
                       glyph={<IconAdd />}
-                      onClick={() => setPending({ kind: "certificate" })}
+                      tone="neutral"
+                      onConfirm={() => void act("certificate", () => addMcpCertificateName(host), t("mcp.certAdded"))}
                       disabled={busy}
                       className={`glim-btn-wrap${shake.certificate ? " glim-shake" : ""}`}
                     />
@@ -651,13 +640,13 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
                   >
                     <Button label={t("mcp.log")} labelKey="mcp.log" glyph={<IconLog />} onClick={() => setLogOf(k)} />
                     <span className="flex items-center gap-1.5">
-                      <Button
+                      <ConfirmButton
                         label={t("common.delete")}
                         labelKey="common.delete"
                         glyph={<IconTrash />}
-                        variant="icon"
+                        tone="neutral"
                         glyphOnly
-                        onClick={() => setPending({ kind: "purge", item: k })}
+                        onConfirm={() => void act(`purge:${k.id}`, () => purgeMcpKey(k.id), t("mcp.purged"))}
                         disabled={busy || k.inUse}
                         className={shake[`purge:${k.id}`] ? "glim-shake" : ""}
                       />
@@ -681,21 +670,29 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
           footer={
             <>
               {!open.viaOAuth && (
-                <Button
+                <ConfirmButton
                   label={t("mcp.rotate")}
                   labelKey="mcp.rotate"
+                  question={t("mcp.rotateAsk")}
+                  warning={t("mcp.rotateWarn").replace("{name}", () => open.label)}
                   glyph={<IconRetry />}
                   tone="subtle"
-                  onClick={() => confirmFor("rotate", open)}
+                  onConfirm={() => {
+                    // The new key shows on the card, under this window.
+                    setDetails(null);
+                    void rotate(open);
+                  }}
                   disabled={busy}
                 />
               )}
-              <Button
+              <ConfirmButton
                 label={t("mcp.revoke")}
                 labelKey="mcp.revoke"
+                question={t("mcp.revokeKeyAsk")}
+                warning={t("mcp.revokeWarn").replace("{name}", () => open.label)}
                 glyph={<IconKeyRevoke />}
                 tone="subtle"
-                onClick={() => confirmFor("revoke", open)}
+                onConfirm={() => void act(`revoke:${open.id}`, () => revokeMcpKey(open.id), t("mcp.revoked"))}
                 disabled={busy}
               />
               <Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={() => setDetails(null)} />
@@ -811,61 +808,6 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
         />
       )}
 
-      {pending?.kind === "certificate" && (
-        <ConfirmPrompt
-          title={t("mcp.certAddTitle").replace("{host}", host)}
-          message={t("mcp.certAddConfirm").replace("{host}", host)}
-          confirmLabel={t("mcp.certAddAddress")}
-          confirmLabelKey="mcp.certAddAddress"
-          cancelLabel={t("common.cancel")}
-          onConfirm={() =>
-            void act("certificate", () => addMcpCertificateName(host), t("mcp.certAdded"))
-          }
-          onCancel={() => setPending(null)}
-        />
-      )}
-
-      {pending?.kind === "rotate" && (
-        <ConfirmPrompt
-          title={t("mcp.rotateTitle")}
-          message={t("mcp.rotateConfirm").replace("{name}", pending.item.label)}
-          confirmLabel={t("mcp.rotate")}
-          confirmLabelKey="mcp.rotate"
-          cancelLabel={t("common.cancel")}
-          onConfirm={() => void rotate(pending.item)}
-          onCancel={() => setPending(null)}
-        />
-      )}
-
-      {pending?.kind === "revoke" && (
-        <ConfirmPrompt
-          title={t("mcp.revokeTitle")}
-          message={t("mcp.revokeConfirm").replace("{name}", pending.item.label)}
-          confirmLabel={t("mcp.revoke")}
-          confirmLabelKey="mcp.revoke"
-          confirmAsk={{ verb: "remove" }}
-          cancelLabel={t("common.cancel")}
-          onConfirm={() =>
-            void act(`revoke:${pending.item.id}`, () => revokeMcpKey(pending.item.id), t("mcp.revoked"))
-          }
-          onCancel={() => setPending(null)}
-        />
-      )}
-
-      {pending?.kind === "purge" && (
-        <ConfirmPrompt
-          title={t("mcp.purgeTitle")}
-          message={t("mcp.purgeConfirm").replace("{name}", pending.item.label)}
-          confirmLabel={t("common.delete")}
-          confirmLabelKey="common.delete"
-          confirmAsk={{ verb: "delete" }}
-          cancelLabel={t("common.cancel")}
-          onConfirm={() =>
-            void act(`purge:${pending.item.id}`, () => purgeMcpKey(pending.item.id), t("mcp.purged"))
-          }
-          onCancel={() => setPending(null)}
-        />
-      )}
       {ownLogin.dialog}
     </Card>
   );

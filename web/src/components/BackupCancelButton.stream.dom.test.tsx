@@ -75,37 +75,33 @@ describe("BackupCancelButton on the live progress stream", () => {
   it.each([
     ["the restore point is written", { percent: 100, active: true, committed: true }, "backup.cancelTooLate"],
     ["the run ends", { percent: 100, active: false }, "backup.cancelNotRunning"],
-  ])("closes an open confirmation once %s and says why", async (_when, frame, message) => {
+  ])("drops an asking cancel once %s and says why", async (_when, frame, message) => {
     render(<BackupCancelButton cancelKey="container:plex" name="plex" t={t} />);
     send({ key: "container:plex", phase: "backup", percent: 40, active: true });
-    await act(async () => {
-      fireEvent.click(cancelButton()!);
-    });
-    expect(screen.getByRole("dialog").textContent).toContain("backup.cancelConfirm");
+    fireEvent.click(cancelButton()!);
+    expect(screen.getByRole("button", { name: "backup.cancelAsk" })).toBeTruthy();
 
     send({ key: "container:plex", phase: "backup", ...frame });
     await act(async () => {});
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(cancelButton()).toBeNull();
     expect(pushed).toEqual([{ message, severity: "warn" }]);
     expect(cancelBackup).not.toHaveBeenCalled();
   });
 
-  it("keeps keyboard focus in place when the cancel goes away under an open confirmation", async () => {
+  it("keeps keyboard focus in place when the cancel goes away while it asks", async () => {
     const { container } = render(<BackupCancelButton cancelKey="container:plex" name="plex" t={t} />);
     send({ key: "container:plex", phase: "backup", percent: 40, active: true });
     cancelButton()!.focus();
-    await act(async () => {
-      fireEvent.click(cancelButton()!);
-    });
+    fireEvent.click(cancelButton()!);
 
     send({ key: "container:plex", phase: "backup", percent: 100, active: true, committed: true });
     await act(async () => {});
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(cancelButton()).toBeNull();
     expect(document.activeElement).not.toBe(document.body);
     expect(container.contains(document.activeElement)).toBe(true);
   });
 
-  it("leaves the cancel alone when no confirmation is open", () => {
+  it("leaves the cancel alone when it is not asking", () => {
     render(<BackupCancelButton cancelKey="container:plex" name="plex" t={t} />);
     send({ key: "container:plex", phase: "backup", percent: 40, active: true });
     send({ key: "container:plex", phase: "backup", percent: 100, active: true, committed: true });

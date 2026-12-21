@@ -3,9 +3,8 @@ import { DEFINITION_ONLY, restore } from "../../lib/api";
 import { useBackupWatch } from "../../lib/backupWatch";
 import type { useT } from "../../lib/i18n";
 import { anyActive, busyPhraseKey, useProgress } from "../../lib/progress";
-import { useConfirm } from "../../lib/useConfirm";
 import { restoreBlockReason, useRestoreCheck } from "../../lib/useRestoreCheck";
-import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { RestoreCheckPanel } from "./RestoreCheckPanel";
 import { RestoreProgress } from "./RestoreProgress";
 
@@ -14,7 +13,7 @@ type T = ReturnType<typeof useT>["t"];
 /**
  * RecreateButton recreates a container that is not installed from its saved
  * definition, without any of its data, since a config-only backup has no
- * snapshot to restore.
+ * snapshot to restore. The button asks on its first press.
  */
 export function RecreateButton({ name, source, t }: { name: string; source: string; t: T }) {
   const cancelledRef = useRef(false);
@@ -30,11 +29,9 @@ export function RecreateButton({ name, source, t }: { name: string; source: stri
   const prog = progressMap[`container:${name}`];
   const running = anyActive(progressMap);
   const blockedByOther = running.active && !isPending;
-  const { confirm, confirmDialog } = useConfirm();
   const check = useRestoreCheck({ kind: "container", name, snapshotId: DEFINITION_ONLY, source });
   const idle = isPending || state.phase === "success";
-  async function handle() {
-    if (!(await confirm(t("snapshots.recreateConfirm")))) return;
+  function recreate() {
     withoutRuntimeRef.current = false;
     void fire();
   }
@@ -45,11 +42,12 @@ export function RecreateButton({ name, source, t }: { name: string; source: stri
   return (
     <div className="flex flex-col gap-1 py-2">
       {!idle && <RestoreCheckPanel check={check} t={t} />}
-      <Button
+      <ConfirmButton
         label={t("snapshots.recreate")}
         labelKey="snapshots.recreate"
-        tone="accent"
-        onClick={() => void handle()}
+        question={t("snapshots.recreateAsk")}
+        warning={t("snapshots.recreateWarn")}
+        onConfirm={recreate}
         disabled={isPending || blockedByOther || state.phase === "success" || !check.ready}
         busy={isPending}
         title={isPending ? t("common.restoring") : undefined}
@@ -71,7 +69,6 @@ export function RecreateButton({ name, source, t }: { name: string; source: stri
         onRestoreWithoutRuntime={recreateWithoutRuntime}
         t={t}
       />
-      {confirmDialog}
     </div>
   );
 }

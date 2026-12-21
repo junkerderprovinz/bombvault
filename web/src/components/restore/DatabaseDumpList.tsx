@@ -32,6 +32,7 @@ import { useOpenAnomalies } from "../../lib/useAnomalies";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { FolderBrowser } from "../FolderBrowser";
 import { InfoBubble } from "../InfoBubble";
 import { SelectField } from "../SelectField";
@@ -238,7 +239,6 @@ function DumpRow({
   }
 
   async function handleDelete() {
-    if (!(await confirm(t("dbdump.deleteConfirm"), { confirmKey: "snapshots.delete" }))) return;
     setDeleting(true);
     try {
       const res = await deleteSnapshot("containers", dump.id, source);
@@ -331,12 +331,12 @@ function DumpRow({
           </>
         )}
 
-        <Button
+        <ConfirmButton
           label={t("snapshots.delete")}
           labelKey="snapshots.delete"
           glyph={<IconTrash />}
-          tone="accent"
-          onClick={() => void handleDelete()}
+          warning={t("dbdump.deleteWarn")}
+          onConfirm={() => void handleDelete()}
           disabled={deleting}
           className="shrink-0 glim-btn-wrap"
         />

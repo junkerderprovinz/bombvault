@@ -4,13 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Badge } from "../../components/Badge";
-import { Button } from "../../components/Button";
 import { PageAction, PageActions } from "../../components/PageActions";
-import { IconLink, IconUnlink } from "../../components/glyphs";
+import { IconLink } from "../../components/glyphs";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { getGroup, getHealth, getStatus, type DomainStatus, type GroupMember, type GroupState } from "../../lib/api";
 import { useT } from "../../lib/i18n";
-import { joinedServer, useLeaveServer } from "../settings/pairing/DesktopServer";
+import { joinedServer, LeaveServerButton } from "../settings/pairing/DesktopServer";
 import { kindWord } from "./about";
 import { Facts, InstanceCard, ProtectionFigures, ThisInstanceBadge } from "./InstanceCard";
 import { RouteBadge } from "./route";
@@ -18,7 +17,6 @@ import { RouteBadge } from "./route";
 /** ServerCard is the server this computer joined, and who plans its backups. */
 function ServerCard({ server, plans, onLeft, index }: { server: GroupMember; plans: boolean; onLeft: () => void; index: number }) {
   const { t } = useT();
-  const { leave, confirmDialog } = useLeaveServer(onLeft);
   const kind = kindWord(server.deployment);
 
   return (
@@ -37,7 +35,7 @@ function ServerCard({ server, plans, onLeft, index }: { server: GroupMember; pla
         </>
       }
       facts={<Facts items={[server.version]} />}
-      actions={<Button label={t("desktop.leave")} labelKey="desktop.leave" glyph={<IconUnlink />} tone="neutral" onClick={() => void leave(server)} />}
+      actions={<LeaveServerButton onLeft={onLeft} />}
       index={index}
     >
       <Rows>
@@ -50,7 +48,6 @@ function ServerCard({ server, plans, onLeft, index }: { server: GroupMember; pla
           </span>
         </SettingRow>
       </Rows>
-      {confirmDialog}
     </InstanceCard>
   );
 }

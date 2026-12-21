@@ -18,13 +18,13 @@ import { credSetLabel, useCloudCredSets } from "../lib/useCloudCredSets";
 import { restPathUserMismatch } from "../lib/restRepo";
 import { SelectField } from "./SelectField";
 import { useT } from "../lib/i18n";
-import { directAsk, directUse } from "../lib/directRepo";
+import { directUse, directWarning } from "../lib/directRepo";
 import { useNamedRepos } from "../lib/useNamedRepos";
 import { useOffsiteTargets } from "../lib/useOffsiteTargets";
-import { useConfirm } from "../lib/useConfirm";
 import { InfoBubble } from "./InfoBubble";
 import { NumberField } from "./NumberField";
 import { RateField } from "./RateField";
+import { ConfirmToggle } from "./ConfirmToggle";
 import { Toggle } from "./Toggle";
 import { Badge } from "./Badge";
 import { withLtrFragments, withLtrIsolates, REPO_LOCAL_HINT_LTR_FRAGMENTS } from "../lib/ltrFragments";
@@ -199,8 +199,10 @@ export function OffsiteWizard({
 
   const fieldTarget = useOffsiteTargets(domain).find((x) => x.sortOrder === 0);
   const namedRepos = useNamedRepos();
-  const { confirm, confirmDialog } = useConfirm();
   const { lang } = useT();
+  // Append-only going off lets this box delete in the target's direct
+  // repository, where items may keep their only copy, so the switch asks.
+  const directInUse = !primary && fieldTarget ? directUse(fieldTarget, namedRepos) : undefined;
 
   // The number fields save themselves after a pause, as elsewhere in Settings;
   // none of them is a draft that could be discarded, and the Settings page's
@@ -470,8 +472,6 @@ export function OffsiteWizard({
       }
       return;
     }
-    const use = !next && fieldTarget ? directUse(fieldTarget, namedRepos) : undefined;
-    if (use && !(await confirm(directAsk(t, lang, "offsite.directAppendOnlyAsk", [use])))) return;
     setSettings((prev) => (prev ? { ...prev, [immKey]: next } : prev));
     const ok = await save({ [immKey]: next } as Partial<Settings>, setImmState, () => undefined);
     if (!ok) {
@@ -535,7 +535,6 @@ export function OffsiteWizard({
 
   return (
     <div className="flex flex-col gap-4">
-      {confirmDialog}
       {/* Step 1: backend choice */}
       {/* A mounted share needs no server, but its path is relative to the
           Host Data mount. */}
@@ -747,15 +746,28 @@ export function OffsiteWizard({
             {t("offsite.immutable")}
             <InfoBubble tip={t("offsite.immutableHint")} />
           </span>
-          <Toggle
-            key={immShake}
-            hideLabel
-            label={t("offsite.immutable")}
-            checked={immutable}
-            onChange={(next) => void toggleImmutable(next)}
-            disabled={immState === "saving"}
-            className={`mt-0.5 ${immShake ? "glim-shake" : ""}`}
-          />
+          {directInUse ? (
+            <ConfirmToggle
+              key={immShake}
+              label={t("offsite.immutable")}
+              checked={immutable}
+              onChange={(next) => void toggleImmutable(next)}
+              disabled={immState === "saving"}
+              question={t("offsite.immutableOffAsk")}
+              warning={directWarning(t, lang, [directInUse])}
+              className={`mt-0.5 ${immShake ? "glim-shake" : ""}`}
+            />
+          ) : (
+            <Toggle
+              key={immShake}
+              hideLabel
+              label={t("offsite.immutable")}
+              checked={immutable}
+              onChange={(next) => void toggleImmutable(next)}
+              disabled={immState === "saving"}
+              className={`mt-0.5 ${immShake ? "glim-shake" : ""}`}
+            />
+          )}
         </div>
 
         {/* Step 5: caveats for the repo URL's backend */}

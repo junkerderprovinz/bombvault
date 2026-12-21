@@ -4,13 +4,12 @@
 // own: the computer keeps its plan until the server is allowed to plan it.
 import { useCallback, useEffect, useId, useState } from "react";
 
-import { Button } from "../../../components/Button";
+import { ConfirmButton } from "../../../components/ConfirmButton";
 import { IconUnlink } from "../../../components/glyphs";
 import { Rows, SettingRow } from "../../../components/storage/rows";
 import { getGroup, joinGroup, leaveGroup, type GroupMember, type GroupState } from "../../../lib/api";
 import { useT } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
-import { useConfirm } from "../../../lib/useConfirm";
 import { Card } from "../shared";
 import { WaitingCard } from "./WaitingCard";
 import { Choice, JoinWindow, refusalText } from "./PhraseCard";
@@ -21,21 +20,28 @@ export function joinedServer(group: GroupState | null): GroupMember | undefined 
   return group?.active ? group.members.find((m) => m.kind !== "android") : undefined;
 }
 
-/** useLeaveServer asks before this computer leaves its server, and then
- *  leaves it. */
-export function useLeaveServer(onLeft: () => void) {
+/** LeaveServerButton takes this computer out of its server on a second
+ *  press. */
+export function LeaveServerButton({ onLeft }: { onLeft: () => void }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
 
-  async function leave(server: GroupMember) {
-    if (!(await confirm(t("desktop.leaveAsk").replace("{server}", () => server.name), { confirmKey: "desktop.leave" }))) return;
+  async function leave() {
     const res = await leaveGroup().catch((err: unknown) => ({ ok: false, error: err instanceof Error ? err.message : undefined }));
     if (!res.ok) push(res.error ?? t("settings.error"), "fail");
     onLeft();
   }
 
-  return { leave, confirmDialog };
+  return (
+    <ConfirmButton
+      label={t("desktop.leave")}
+      labelKey="desktop.leave"
+      glyph={<IconUnlink />}
+      tone="neutral"
+      question={t("desktop.leaveAsk")}
+      onConfirm={() => void leave()}
+    />
+  );
 }
 
 function JoinCard({ onJoined, hueIndex }: { onJoined: (group: GroupState) => void; hueIndex: number }) {
@@ -84,7 +90,6 @@ function JoinCard({ onJoined, hueIndex }: { onJoined: (group: GroupState) => voi
 
 function JoinedCard({ server, plans, onLeft, hueIndex }: { server: GroupMember; plans: boolean; onLeft: () => void; hueIndex: number }) {
   const { t } = useT();
-  const { leave, confirmDialog } = useLeaveServer(onLeft);
   return (
     <Card title={t("desk.connectedTo").replace("{home}", () => server.name)} hueIndex={hueIndex}>
       <div data-server="joined">
@@ -98,11 +103,10 @@ function JoinedCard({ server, plans, onLeft, hueIndex }: { server: GroupMember; 
             </span>
           </SettingRow>
           <SettingRow label={t("desk.leaveRow").replace("{server}", () => server.name)}>
-            <Button label={t("desktop.leave")} labelKey="desktop.leave" glyph={<IconUnlink />} tone="neutral" onClick={() => void leave(server)} />
+            <LeaveServerButton onLeft={onLeft} />
           </SettingRow>
         </Rows>
       </div>
-      {confirmDialog}
     </Card>
   );
 }

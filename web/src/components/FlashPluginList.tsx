@@ -6,8 +6,7 @@ import { humanBytes } from "../lib/forecast";
 import { tLtr } from "../lib/ltrFragments";
 import type { useT } from "../lib/i18n";
 import { useToast } from "../lib/toast";
-import { useConfirm } from "../lib/useConfirm";
-import { Button } from "./Button";
+import { ConfirmButton } from "./ConfirmButton";
 import { InfoBubble } from "./InfoBubble";
 import { Rows, SettingRow } from "./storage/rows";
 import { EmptyArt } from "./emptyArt";
@@ -16,7 +15,6 @@ type T = ReturnType<typeof useT>["t"];
 
 function PluginRow({ plugin, snapshotId, source, t }: { plugin: FlashPlugin; snapshotId: string; source: string; t: T }) {
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [shake, setShake] = useState(0);
   const { state, fire, isPending } = useBackupWatch({
     progressKey: "flash",
@@ -37,15 +35,8 @@ function PluginRow({ plugin, snapshotId, source, t }: { plugin: FlashPlugin; sna
     }
   }, [state, push, t, plugin.name]);
 
-  async function handleRestore() {
-    let asked = t("flash.pluginRestoreConfirm").split("{name}").join(plugin.name);
-    // The server backs up the flash first for a paired phone.
-    if (openedAsPairedPhone()) asked += " " + t("flash.pluginRestoreBackupFirst");
-    const ok = await confirm(asked, {
-      confirmKey: "flash.pluginRestore",
-    });
-    if (ok) void fire();
-  }
+  // The server backs up the flash first for a paired phone.
+  const warning = t(openedAsPairedPhone() ? "flash.pluginRestoreWarnPhone" : "flash.pluginRestoreWarn").split("{name}").join(plugin.name);
 
   return (
     <SettingRow
@@ -58,17 +49,17 @@ function PluginRow({ plugin, snapshotId, source, t }: { plugin: FlashPlugin; sna
     >
       <span dir="ltr" className="text-xs text-stone-textSub">{plugin.version}</span>
       <span className="w-16 text-end text-xs text-stone-textSub">{humanBytes(plugin.size)}</span>
-      <Button
+      <ConfirmButton
         key={shake}
         label={t("flash.pluginRestore")}
         labelKey="flash.pluginRestore"
-        tone="accent"
-        onClick={() => void handleRestore()}
+        question={t("flash.pluginRestoreAsk")}
+        warning={warning}
+        onConfirm={() => void fire()}
         disabled={isPending}
         busy={isPending}
         className={`shrink-0 ${shake ? "glim-shake" : ""}`}
       />
-      {confirmDialog}
     </SettingRow>
   );
 }

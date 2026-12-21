@@ -43,13 +43,11 @@ vi.mock("../../lib/toast", () => ({
   useToast: () => ({ push: (message: string, severity?: string) => pushed.push({ message, severity }) }),
 }));
 
-// The width query reads this flag, so a test can put the card on a phone. The
-// page keeps the first MediaQueryList it gets, so the stub is in place before
-// the first render.
-let desktop = true;
+// The page keeps the first MediaQueryList it gets, so the stub is in place
+// before the first render.
 window.matchMedia = ((query: string) => ({
   get matches() {
-    return query === DESKTOP_QUERY ? desktop : /\bmin-width\s*:/.test(query);
+    return query === DESKTOP_QUERY || /\bmin-width\s*:/.test(query);
   },
   media: query,
   onchange: null,
@@ -126,7 +124,6 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  desktop = true;
   vi.unstubAllGlobals();
   Reflect.deleteProperty(navigator, "clipboard");
 });
@@ -563,8 +560,9 @@ describe("the certificate of this address", () => {
       ).toBeTruthy()
     );
     fireEvent.click(screen.getByRole("button", { name: en["mcp.certAddAddress"] }));
-    const dialog = screen.getByRole("dialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: en["mcp.certAddAddress"] }));
+    expect(addMcpCertificateName).not.toHaveBeenCalled();
+    expect(screen.getByText(en["mcp.certAddWarn"])).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: en["mcp.certAddAsk"] }));
 
     await waitFor(() => expect(addMcpCertificateName).toHaveBeenCalledWith("192.168.1.10"));
     await waitFor(() => expect(pushed.map((p) => p.message)).toContain(en["mcp.certAdded"]));
@@ -643,7 +641,7 @@ describe("the certificate of this address", () => {
       expect(screen.getByText(en["mcp.certNotForThisAddress"].replace("{host}", "fd00::10"))).toBeTruthy()
     );
     fireEvent.click(screen.getByRole("button", { name: en["mcp.certAddAddress"] }));
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: en["mcp.certAddAddress"] }));
+    fireEvent.click(screen.getByRole("button", { name: en["mcp.certAddAsk"] }));
     await waitFor(() => expect(addMcpCertificateName).toHaveBeenCalledWith("fd00::10"));
     cleanup();
 
@@ -789,7 +787,7 @@ describe("a key list", () => {
     await waitFor(() => expect(toggle().getAttribute("aria-checked")).toBe("true"));
   });
 
-  it("rotates and revokes from the key's window through confirm dialogs", async () => {
+  it("rotates and revokes from the key's window on a second press", async () => {
     await renderCard(
       payload({ keys: [key()] }),
       payload({ keys: [key()] }),
@@ -799,13 +797,15 @@ describe("a key list", () => {
     revokeMcpKey.mockResolvedValue({ ok: true });
 
     fireEvent.click(within(await openDetails("office laptop")).getByRole("button", { name: en["mcp.rotate"] }));
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: en["mcp.rotate"] }));
+    expect(rotateMcpKey).not.toHaveBeenCalled();
+    expect(screen.getByText(en["mcp.rotateWarn"].replace("{name}", "office laptop"))).toBeTruthy();
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: en["mcp.rotateAsk"] }));
     await waitFor(() => expect(rotateMcpKey).toHaveBeenCalledWith("k1"));
     await waitFor(() => expect(screen.getByDisplayValue("bvmcp_rotated9999")).toBeTruthy());
 
-    fireEvent.click(within(await openDetails("office laptop")).getByRole("button", { name: en["mcp.revoke"] }));
-    const asked = armInDialog(en["mcp.revoke"], en["confirmButton.remove"]);
+    const asked = arm(await openDetails("office laptop"), en["mcp.revoke"], en["mcp.revokeKeyAsk"]);
     expect(revokeMcpKey).not.toHaveBeenCalled();
+    expect(screen.getByText(en["mcp.revokeWarn"].replace("{name}", "office laptop"))).toBeTruthy();
     fireEvent.click(asked);
     await waitFor(() => expect(revokeMcpKey).toHaveBeenCalledWith("k1"));
     await waitFor(() =>
@@ -836,8 +836,7 @@ describe("a key list", () => {
     expect(blocked.compareDocumentPosition(reason) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(within(free).queryByLabelText(en["mcp.inUseTip"])).toBeNull();
 
-    fireEvent.click(within(free).getByRole("button", { name: en["common.delete"] }));
-    const asked = armInDialog(en["common.delete"], en["confirmButton.delete"]);
+    const asked = arm(free, en["common.delete"], en["confirmButton.delete"]);
     expect(purgeMcpKey).not.toHaveBeenCalled();
     fireEvent.click(asked);
     await waitFor(() => expect(purgeMcpKey).toHaveBeenCalledWith("r2"));
@@ -1116,8 +1115,7 @@ describe("a refusal from the server", () => {
     await renderCard(payload({ keys: [key()] }), payload());
     revokeMcpKey.mockResolvedValue({ ok: false, code: "mcp-key-not-found", error: "gone" });
 
-    fireEvent.click(within(await openDetails("office laptop")).getByRole("button", { name: en["mcp.revoke"] }));
-    fireEvent.click(armInDialog(en["mcp.revoke"], en["confirmButton.remove"]));
+    fireEvent.click(arm(await openDetails("office laptop"), en["mcp.revoke"], en["mcp.revokeKeyAsk"]));
 
     await waitFor(() => expect(pushed.map((p) => p.message)).toContain(en["mcp.notFound"]));
     expect(listMcpKeys.mock.calls.length).toBeGreaterThan(1);
@@ -1131,9 +1129,7 @@ describe("a refusal from the server", () => {
     addMcpCertificateName.mockResolvedValue({ ok: false, code: "cert-write-failed", error: "disk" });
 
     fireEvent.click(screen.getByRole("button", { name: en["mcp.certAddAddress"] }));
-    fireEvent.click(
-      within(screen.getByRole("dialog")).getByRole("button", { name: en["mcp.certAddAddress"] })
-    );
+    fireEvent.click(screen.getByRole("button", { name: en["mcp.certAddAsk"] }));
     await waitFor(() => expect(pushed.map((p) => p.message)).toContain(en["mcp.certWriteFailed"]));
   });
 
@@ -1260,45 +1256,23 @@ describe("the MCP card at phone width", () => {
 });
 
 /** Presses a dialog's confirm button once to arm it and returns the armed button. */
-function armInDialog(label: string, question: string) {
-  const dialog = () => within(screen.getByRole("dialog"));
-  fireEvent.click(dialog().getByRole("button", { name: label }));
-  return dialog().getByRole("button", { name: question });
+/** Arms an action inside `place` and hands back the button that asks. */
+function arm(place: HTMLElement, label: string, question: string) {
+  fireEvent.click(within(place).getByRole("button", { name: label }));
+  return within(place).getByRole("button", { name: question });
 }
 
-describe("a confirmation on a phone", () => {
-  // The sheet's confirm button stays live while the call runs, so a double tap
-  // reaches the card twice.
-  it("runs a double-tapped rotate, revoke or purge once", async () => {
-    desktop = false;
-    const answer = payload({
-      keys: [key()],
-      revoked: [key({ id: "r2", label: "old desktop", revokedAt: 1_700_100_000, revokedReason: "user" })],
-    });
-    await renderCard(answer);
-    rotateMcpKey.mockResolvedValue({ ok: true, key: "bvmcp_rotated9999", item: key() });
-    revokeMcpKey.mockResolvedValue({ ok: true });
+describe("deleting a revoked key", () => {
+  it("runs a purge once when pressed again right after it ran", async () => {
+    await renderCard(
+      payload({ revoked: [key({ id: "r2", label: "old desktop", revokedAt: 1_700_100_000, revokedReason: "user" })] })
+    );
     purgeMcpKey.mockResolvedValue({ ok: true });
 
-    const doubleTap = async (action: string, question?: string) => {
-      const confirm = question
-        ? armInDialog(action, question)
-        : within(screen.getByRole("dialog")).getByRole("button", { name: action });
-      fireEvent.click(confirm);
-      fireEvent.click(confirm);
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    };
-
-    fireEvent.click(within(await openDetails("office laptop")).getByRole("button", { name: en["mcp.rotate"] }));
-    await doubleTap(en["mcp.rotate"]);
-    expect(rotateMcpKey).toHaveBeenCalledTimes(1);
-
-    fireEvent.click(within(await openDetails("office laptop")).getByRole("button", { name: en["mcp.revoke"] }));
-    await doubleTap(en["mcp.revoke"], en["confirmButton.remove"]);
-    expect(revokeMcpKey).toHaveBeenCalledTimes(1);
-
-    fireEvent.click(within(rowOf("old desktop")).getByRole("button", { name: en["common.delete"] }));
-    await doubleTap(en["common.delete"], en["confirmButton.delete"]);
-    expect(purgeMcpKey).toHaveBeenCalledTimes(1);
+    await screen.findByText(countText(en["mcp.revokedList"], "en", 1).replace("{n}", "1"));
+    const asked = arm(rowOf("old desktop"), en["common.delete"], en["confirmButton.delete"]);
+    fireEvent.click(asked);
+    fireEvent.click(asked);
+    await waitFor(() => expect(purgeMcpKey).toHaveBeenCalledTimes(1));
   });
 });

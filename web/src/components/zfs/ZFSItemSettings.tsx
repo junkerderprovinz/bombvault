@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { deleteBackupsZFSDataset, listContainers, patchZFSDataset, probeZFSDataset } from "../../lib/api";
 import type { AnomalySeriesInfo, Container, ZFSDatasetPatch, ZFSDatasetView } from "../../lib/api";
 import { useT } from "../../lib/i18n";
-import { useConfirm } from "../../lib/useConfirm";
 import { useDebouncedSave } from "../../lib/useDebouncedSave";
 import { useToast } from "../../lib/toast";
 import { useOwnLogin } from "../../lib/useOwnLogin";
@@ -11,6 +10,7 @@ import { zfsCodeSentence } from "../../lib/zfsCodes";
 import { SubCard } from "../../pages/settings/shared";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { ActionMenu } from "../backups/ActionMenu";
 import { ZFSConnectionWindow } from "../backups/ZFSConnectionWindow";
 import { InfoBubble } from "../InfoBubble";
@@ -40,7 +40,6 @@ export function ZFSItemSettings({
   series: ReadonlyMap<string, AnomalySeriesInfo>;
 }) {
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const ownLogin = useOwnLogin();
   const [excluded, setExcluded] = useState(new Set(item.excludedChildren));
   const [busy, setBusy] = useState(false);
@@ -128,7 +127,6 @@ export function ZFSItemSettings({
   }
 
   async function handleDeleteBackups() {
-    if (!(await confirm(t("zfs.deleteBackupsConfirm"), { confirmKey: "snapshots.deleteAll" }))) return;
     try {
       const res = await deleteBackupsZFSDataset(item.id);
       if (res.ok) onChanged();
@@ -290,16 +288,17 @@ export function ZFSItemSettings({
           busy={probing}
           title={probing ? t("zfs.probing") : undefined}
         />
-        <Button
+        <ConfirmButton
           label={t("snapshots.deleteAll")}
           labelKey="snapshots.deleteAll"
           tone="subtle"
-          onClick={() => void handleDeleteBackups()}
+          question={t("zfs.deleteBackupsAsk")}
+          warning={t("zfs.deleteBackupsWarn")}
+          onConfirm={() => void handleDeleteBackups()}
           className="ms-auto"
         />
       </div>
       {connection && <ZFSConnectionWindow onClose={() => setConnection(false)} />}
-      {confirmDialog}
       {ownLogin.dialog}
     </div>
   );

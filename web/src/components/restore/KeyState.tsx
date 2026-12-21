@@ -6,9 +6,8 @@ import { ATTENTION_CHANGED_EVENT } from "../../lib/attention";
 import { refusalText } from "../../lib/emergency";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { useOwnLogin } from "../../lib/useOwnLogin";
-import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { Note } from "./EmergencyParts";
 import { dateLocale } from "../../lib/dateLocale";
 
@@ -21,7 +20,6 @@ const ADOPTED_FROM: Record<NonNullable<EmergencyState["source"]>, TranslationKey
 export function KeyState({ state, onChanged }: { state: EmergencyState | null; onChanged: (state: EmergencyState) => void }) {
   const { t, lang } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [undoing, setUndoing] = useState(false);
   const ownLogin = useOwnLogin();
 
@@ -29,7 +27,6 @@ export function KeyState({ state, onChanged }: { state: EmergencyState | null; o
   if (state.backupKey === "locked") return <Note tone="fail">{t("emergency.code.backup-key-locked")}</Note>;
 
   async function undo() {
-    if (!(await confirm(t("emergency.undoAsk"), { confirmLabel: t("emergency.undo"), confirmLabelKey: "snapshots.restore" }))) return;
     setUndoing(true);
     try {
       const res = await undoEmergency();
@@ -54,12 +51,20 @@ export function KeyState({ state, onChanged }: { state: EmergencyState | null; o
       {state.undoable ? (
         <div className="flex flex-wrap items-center gap-3">
           <span className="min-w-0 flex-1 basis-48 text-xs text-stone-textMuted">{t("emergency.undoable")}</span>
-          <Button label={t("emergency.undo")} labelKey="emergency.undo" onClick={() => void undo()} disabled={undoing} busy={undoing} />
+          <ConfirmButton
+            label={t("emergency.undo")}
+            labelKey="emergency.undo"
+            question={t("emergency.undoTakeoverAsk")}
+            warning={t("emergency.undoTakeoverWarn")}
+            tone="neutral"
+            onConfirm={() => void undo()}
+            disabled={undoing}
+            busy={undoing}
+          />
         </div>
       ) : (
         <p className="text-xs text-stone-textMuted">{t("emergency.code.adopt-in-use")}</p>
       )}
-      {confirmDialog}
       {ownLogin.dialog}
     </div>
   );

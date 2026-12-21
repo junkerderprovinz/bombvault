@@ -8,10 +8,10 @@ import { linkRefusalText } from "../../lib/placementCodes";
 import { useProgress } from "../../lib/progress";
 import { holdRunLock, DOUBLE_CLICK_MS } from "../../lib/restoreMany";
 import { secretsSentence } from "../../lib/secretsRefusal";
-import { useConfirm } from "../../lib/useConfirm";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { Rows } from "../storage/rows";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { IconPause } from "../glyphs";
 import { IconClose, IconRestore } from "../navGlyphs";
 import { ProgressBar } from "../ProgressBar";
@@ -145,7 +145,6 @@ function Line({ label, outcome, progressKey, inPlace, cancelledRef }: {
 
 function Run({ batch, onClose }: { batch: RestoreBatch; onClose: () => void }) {
   const { t } = useT();
-  const { confirm, confirmDialog } = useConfirm();
   const entries = useMemo(() => batch.items.map((item) => ({ item, stored: readStored(item) })), [batch]);
   const [outcomes, setOutcomes] = useState<Record<number, Outcome>>({});
   const [running, setRunning] = useState(false);
@@ -177,8 +176,6 @@ function Run({ batch, onClose }: { batch: RestoreBatch; onClose: () => void }) {
   }
 
   async function run() {
-    const replaces = entries.filter((e) => e.stored?.choice.where === "replace").length;
-    if (replaces > 0 && !(await confirm(t("restoreMany.replaceConfirm", replaces), { confirmKey: "snapshots.restore" }))) return;
     stopping.current = false;
     setStopAsked(false);
     startedAt.current = Date.now();
@@ -220,6 +217,7 @@ function Run({ batch, onClose }: { batch: RestoreBatch; onClose: () => void }) {
 
   const failedLabels = entries.filter((e) => ["failed", "cancelled"].includes(outcomes[e.item.idx]?.is ?? "")).map((e) => e.item.label);
 
+  const replaces = entries.filter((e) => e.stored?.choice.where === "replace").length;
   const footer = running ? (
     <Button
       label={t("restoreMany.stop")}
@@ -239,7 +237,18 @@ function Run({ batch, onClose }: { batch: RestoreBatch; onClose: () => void }) {
   ) : (
     <>
       <Button label={t("common.cancel")} labelKey="common.cancel" tone="subtle" onClick={onClose} />
-      <Button label={`${t("snapshots.restore")} · ${entries.length}`} labelKey="snapshots.restore" glyph={<IconRestore />} tone="accent" onClick={() => void run()} />
+      {replaces > 0 ? (
+        <ConfirmButton
+          label={`${t("snapshots.restore")} · ${entries.length}`}
+          labelKey="snapshots.restore"
+          glyph={<IconRestore />}
+          question={t("restoreMany.replaceAsk", replaces)}
+          warning={t("restoreMany.replaceWarn")}
+          onConfirm={() => void run()}
+        />
+      ) : (
+        <Button label={`${t("snapshots.restore")} · ${entries.length}`} labelKey="snapshots.restore" glyph={<IconRestore />} tone="accent" onClick={() => void run()} />
+      )}
     </>
   );
 
@@ -261,7 +270,6 @@ function Run({ batch, onClose }: { batch: RestoreBatch; onClose: () => void }) {
       <p role="status" aria-live="polite" className="sr-only">
         {finished ? entries.map((e) => `${e.item.label}: ${outcomeWord(outcomes[e.item.idx] ?? { is: "waiting" }, t)}`).join(". ") : ""}
       </p>
-      {confirmDialog}
     </InstanceWindow>
   );
 }

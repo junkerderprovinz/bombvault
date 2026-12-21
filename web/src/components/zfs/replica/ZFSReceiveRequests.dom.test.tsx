@@ -219,13 +219,13 @@ describe("receiving a ZFS replica", () => {
     await waitFor(() => expect(keeps).toEqual([["rq1", { preset: "own", own: [0, 30, 3, 0, 0] }]]));
   });
 
-  it("revokes only after the question is answered", async () => {
+  it("revokes on the second press", async () => {
     requests = [receiveRequest({ state: "allowed", root: "tank/bombvault-replica" })];
     renderCard();
     fireEvent.click(await screen.findByRole("button", { name: en["zfs.receive.revoke"] }));
-    expect(await screen.findByText(/^Revoke access for tower-2\? tower-2 can then send nothing more here/)).toBeTruthy();
+    expect(screen.getByText(en["zfs.receive.revokeWarn"].replace("{peer}", "tower-2"))).toBeTruthy();
     expect(decisions).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: en["zfs.receive.revokeConfirm"] }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["zfs.receive.revokeAsk"]) }));
     await waitFor(() => expect(decisions).toEqual([["rq1", { decision: "revoke" }]]));
     expect(await screen.findByText(en["zfs.receive.revoked"])).toBeTruthy();
   });
@@ -234,7 +234,6 @@ describe("receiving a ZFS replica", () => {
     requests = [receiveRequest({ state: "allowed", peerName: "Lab$&", root: "tank/bombvault-replica" })];
     renderCard();
     fireEvent.click(await screen.findByRole("button", { name: en["zfs.receive.revoke"] }));
-    const asked = "Revoke access for Lab$&? Lab$& can then send nothing more here";
-    expect(await screen.findByText((text) => text.startsWith(asked))).toBeTruthy();
+    expect(screen.getByText("Lab$& can't send anything here after that. What it sent stays.")).toBeTruthy();
   });
 });

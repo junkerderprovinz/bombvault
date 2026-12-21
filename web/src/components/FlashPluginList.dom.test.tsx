@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, cleanup, waitFor, fireEvent, act, within } from "@testing-library/react";
+import { render, screen, cleanup, waitFor, fireEvent, act } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { en } from "../lib/i18n";
 
@@ -37,17 +37,14 @@ it("lists each plugin with its version", async () => {
   expect(listFlashPlugins).toHaveBeenCalledWith("abc", "local");
 });
 
-it("writes into the flash only after the confirmation", async () => {
+it("writes into the flash only on the second press, naming what it replaces", async () => {
   render(<FlashPluginList snapshotId="abc" source="local" t={t} />);
   await screen.findByText("unassigned.devices");
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: en["flash.pluginRestore"] }));
-  });
+  fireEvent.click(screen.getByRole("button", { name: en["flash.pluginRestore"] }));
   expect(fire).not.toHaveBeenCalled();
-  const dialog = await screen.findByRole("dialog");
-  expect(dialog.textContent).toContain("unassigned.devices");
+  expect(screen.getByText(en["flash.pluginRestoreWarn"].replace("{name}", "unassigned.devices"))).toBeTruthy();
   await act(async () => {
-    fireEvent.click(within(dialog).getByRole("button", { name: en["flash.pluginRestore"] }));
+    fireEvent.click(screen.getByRole("button", { name: en["flash.pluginRestoreAsk"] }));
   });
   await waitFor(() => expect(fire).toHaveBeenCalledTimes(1));
 });
@@ -56,8 +53,6 @@ it("says on a paired phone that the flash is backed up first", async () => {
   session.phone = true;
   render(<FlashPluginList snapshotId="abc" source="local" t={t} />);
   await screen.findByText("unassigned.devices");
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: en["flash.pluginRestore"] }));
-  });
-  expect((await screen.findByRole("dialog")).textContent).toContain(en["flash.pluginRestoreBackupFirst"]);
+  fireEvent.click(screen.getByRole("button", { name: en["flash.pluginRestore"] }));
+  expect(screen.getByText(en["flash.pluginRestoreWarnPhone"].replace("{name}", "unassigned.devices"))).toBeTruthy();
 });

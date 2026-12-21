@@ -3,7 +3,7 @@
 // all, so what it says about the container's data has to match what the backend
 // reported: one sentence per coverage, never two that contradict each other.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { I18nProvider, en } from "../lib/i18n";
 import type { Container } from "../lib/api";
 
@@ -161,38 +161,36 @@ describe("DatabaseDumpRow", () => {
     expect(screen.getByText(en["dbdump.coverageLive"]).className).toContain("statusWarn");
   });
 
-  it("asks before switching off a dump that is the only copy, in the words of that case", async () => {
-    for (const [coverage, key] of [
-      ["live", "dbdump.offConfirmLive"],
-      ["none", "dbdump.offConfirmNone"],
-      ["unknown", "dbdump.offConfirmUnknown"],
-    ] as const) {
+  it("asks on the first flip before switching off a dump that is the only copy", async () => {
+    for (const coverage of ["live", "none", "unknown"] as const) {
       cleanup();
       setDbDumpOff.mockClear();
       renderRow({ dbDataCoverage: coverage });
       await act(async () => {
         fireEvent.click(toggle());
       });
-      const dialog = await screen.findByRole("dialog");
-      expect(within(dialog).getByText(en[key])).toBeTruthy();
-      for (const other of ["dbdump.offConfirmLive", "dbdump.offConfirmNone", "dbdump.offConfirmUnknown"] as const) {
-        if (other !== key) expect(within(dialog).queryByText(en[other])).toBeNull();
-      }
+      expect(screen.getByText(en["dbdump.offAsk"])).toBeTruthy();
+      expect(toggle().getAttribute("aria-checked")).toBe("true");
       expect(setDbDumpOff).not.toHaveBeenCalled();
+      await act(async () => {
+        fireEvent.click(toggle());
+      });
+      await waitFor(() => expect(setDbDumpOff).toHaveBeenCalledWith("immich_postgres", true));
     }
   });
 
-  it("switches off once the question is answered, and not when it is declined", async () => {
+  it("stays on when the question falls back on Escape", async () => {
     renderRow({ dbDataCoverage: "live" });
     await act(async () => {
       fireEvent.click(toggle());
     });
-    const dialog = await screen.findByRole("dialog");
+    fireEvent.keyDown(toggle(), { key: "Escape" });
+    expect(screen.queryByText(en["dbdump.offAsk"])).toBeNull();
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole("button", { name: en["common.cancel"] }));
+      fireEvent.click(toggle());
     });
     expect(setDbDumpOff).not.toHaveBeenCalled();
-    expect((toggle() as HTMLElement).getAttribute("aria-checked")).toBe("true");
+    expect(toggle().getAttribute("aria-checked")).toBe("true");
   });
 
   it("asks nothing when the files backup already holds a consistent copy", async () => {
@@ -201,7 +199,7 @@ describe("DatabaseDumpRow", () => {
       fireEvent.click(toggle());
     });
     await waitFor(() => expect(setDbDumpOff).toHaveBeenCalledWith("immich_postgres", true));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByText(en["dbdump.offAsk"])).toBeNull();
   });
 
   it("offers a lookalike the engine it guessed, and stores it when the dump is switched on", async () => {

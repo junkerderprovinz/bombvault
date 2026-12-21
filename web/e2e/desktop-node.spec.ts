@@ -117,9 +117,9 @@ test("a computer that plans itself shows as a member until this server is let pl
   expect(calls.nodes.planned).toEqual([{ id: LAPTOP.id, planned: true }]);
 
   await laptop.getByRole("switch", { name: t("nodes.planHere") }).click();
-  const ask = page.getByRole("dialog");
-  await expect(ask).toContainText(t("nodes.planStopAsk").replace("{name}", LAPTOP.name));
-  await ask.getByRole("button", { name: t("nodes.planStop") }).click();
+  await expect(laptop.getByText(t("nodes.planStopAsk").replace("{name}", LAPTOP.name))).toBeVisible();
+  await expect(laptop.locator("[data-plan-switch]")).toHaveAttribute("data-plan-switch", "on");
+  await laptop.getByRole("switch", { name: t("nodes.planHere") }).click();
   await expect(laptop.locator("[data-plan-switch]")).toHaveAttribute("data-plan-switch", "off");
   expect(calls.nodes.planned).toEqual([
     { id: LAPTOP.id, planned: true },

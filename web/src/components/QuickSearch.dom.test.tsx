@@ -209,6 +209,21 @@ describe("running", () => {
     expect(pushed).toEqual([]);
   });
 
+  it("asks once in its row before a container stops for its backup, and backs up on the second Enter", async () => {
+    window.localStorage.removeItem(STOP_ACK_KEY);
+    renderApp();
+    fireEvent.keyDown(document.body, { key: "k", ctrlKey: true });
+    type("plex back up");
+    await screen.findByRole("option", { name: /plex: Back up now/ });
+    fireEvent.keyDown(field(), { key: "Enter" });
+    expect(backupNow).not.toHaveBeenCalled();
+    expect(screen.getByRole("option", { name: en["containers.stopAsk"] })).toBeTruthy();
+    expect(screen.getByText(en["containers.stopWarn"])).toBeTruthy();
+    fireEvent.keyDown(field(), { key: "Enter" });
+    await waitFor(() => expect(backupNow).toHaveBeenCalledWith("plex"));
+    expect(window.localStorage.getItem(STOP_ACK_KEY)).toBe("1");
+  });
+
   it("reports a refused backup the way the Backups page does", async () => {
     backupNow.mockResolvedValue({ ok: false, error: "disk full" } as never);
     renderApp();

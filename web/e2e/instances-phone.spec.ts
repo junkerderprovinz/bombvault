@@ -738,8 +738,7 @@ for (const width of [320, 360]) {
     await expectDialogFits(page, win);
 
     await win.getByRole("button", { name: "Neuen Code erstellen" }).click();
-    await expectDialogFits(page, "Bestätigen");
-    await page.getByRole("dialog", { name: "Bestätigen" }).getByRole("button", { name: "Neuen Code erstellen" }).click();
+    await win.getByRole("button", { name: "Wirklich einen neuen Code erstellen?" }).click();
     // On a phone the sheet's name carries its hint, which speaks of the code
     // too, so only the start of the name tells the windows apart.
     const code = page.getByRole("dialog", { name: /^Wiederherstellungscode/ });
@@ -761,10 +760,13 @@ for (const width of [320, 360]) {
     await expectDialogFits(page, "Büro Linz als Schlüsselhüter");
     await dialog.getByRole("button", { name: "Abbrechen" }).click();
 
-    // Taking a deposit back says what that means before anything is sent.
-    await card(page, MEMBER).locator('button[data-role="keeper"]').click();
-    await expect(page.getByRole("dialog", { name: "Bestätigen" })).toContainText("die Hinterlegung zu löschen");
-    await expectDialogFits(page, "Bestätigen");
+    // Taking a deposit back asks on the tile and says what that means before
+    // anything is sent.
+    const keeper = card(page, MEMBER).locator('button[data-role="keeper"]');
+    await keeper.click();
+    await expect(keeper).toContainText("Wirklich ausschalten?");
+    await expect(card(page, MEMBER)).toContainText("die Hinterlegung zu löschen");
+    await page.keyboard.press("Escape");
   });
 
   test(`an empty group @ ${width}px: nothing pans or clips`, async ({ page }, testInfo) => {
@@ -996,12 +998,11 @@ test("the key deposits on the desktop: every line fits, and a request is allowed
   expect(sent).toEqual([["/api/group/deposits/releases/rel2", { decision: "allow" }]]);
   await expect(page.getByText("kann die Hinterlegung innerhalb von 30 Minuten abholen")).toBeVisible();
 
-  // Deleting a kept deposit asks first, and the question is no red one.
-  await win.locator('[data-kept="member-2"]').getByRole("button", { name: "Löschen" }).click();
-  const question = page.getByRole("dialog", { name: "Bestätigen" });
-  await expect(question).toContainText("Hinterlegung von Büro Linz löschen?");
-  await expectDialogFits(page, "Bestätigen", { desktop: true });
-  await question.getByRole("button", { name: "Abbrechen" }).click();
+  // Deleting a kept deposit asks on its own button first.
+  const kept = win.locator('[data-kept="member-2"]');
+  await kept.getByRole("button", { name: "Löschen" }).click();
+  await expect(kept.getByRole("button", { name: "Wirklich löschen?" })).toBeVisible();
+  await expect(kept).toContainText("Eine neue Installation bekommt den Schlüssel von Büro Linz dann nicht mehr von hier.");
 });
 
 test("the net picture on the desktop shows the group with an arrow per role", async ({ page }, testInfo) => {
@@ -1067,11 +1068,12 @@ test("a role is asked for from its tile, and one allowed at once says so", async
   // No storage location copies to the member yet, and the toast says so.
   await expect(page.getByText("Büro Linz ist jetzt dein Empfänger, aber noch kopiert kein Speicherort dorthin.")).toBeVisible();
 
-  // Switching one off says what stops before anything is sent.
-  await card(page, MEMBER).locator('button[data-role="receiver"]').click();
-  const question = page.getByRole("dialog", { name: "Bestätigen" });
-  await expect(question).toContainText("schickt keine Off-site-Kopien mehr an");
-  await question.getByRole("button", { name: "Abbrechen" }).click();
+  // Switching one off asks on the tile before anything is sent.
+  const receiver = card(page, MEMBER).locator('button[data-role="receiver"]');
+  await receiver.click();
+  await expect(receiver).toContainText("Wirklich ausschalten?");
+  await expect(card(page, MEMBER)).toContainText("bleibt dort");
+  await page.keyboard.press("Escape");
   expect(sent).toHaveLength(1);
 });
 

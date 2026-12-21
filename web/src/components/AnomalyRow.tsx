@@ -4,23 +4,21 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge } from "./Badge";
-import { Button } from "./Button";
 import { InfoBubble } from "./InfoBubble";
-import { openedAsPairedPhone, type AnomalyView } from "../lib/api";
+import type { AnomalyView } from "../lib/api";
 import {
   ANOMALY_SEVERITY_LABEL,
   anomalyErrorText,
-  anomalyItemLabel,
   anomalyRestorePath,
   anomalySentence,
   anomalySeverityTone,
   type TranslateAnomaly,
 } from "../lib/anomalies";
-import { useT, type TranslationKey } from "../lib/i18n";
+import { useT } from "../lib/i18n";
 import { isolateLtr } from "../lib/ltrFragments";
 import { formatTs, relativeTime } from "../lib/reltime";
-import { useConfirm } from "../lib/useConfirm";
 import { useToast } from "../lib/toast";
+import { SettleButton } from "./anomalies/FindingLine";
 
 /** What an action answered: the coded refusal decides the message. */
 export type AnomalyActionResult = { ok: boolean; code?: string };
@@ -42,18 +40,10 @@ export function AnomalyRow({
   onExpected?: AnomalyAction;
 }) {
   const { lang } = useT();
-  const { confirm, confirmDialog } = useConfirm();
   const { push } = useToast();
   const [busy, setBusy] = useState(false);
 
-  async function run(action: AnomalyAction, confirmKey: TranslationKey) {
-    if (a.retentionHeld) {
-      // A paired phone cannot end the hold, so it is told the backups stay kept.
-      const phone = openedAsPairedPhone();
-      const message = t(phone ? "anomaly.keptConfirm" : "anomaly.releaseConfirm").replace("{name}", anomalyItemLabel(a, t));
-      const title = t(phone ? "anomaly.keptTitle" : "anomaly.releaseTitle");
-      if (!(await confirm(message, { confirmKey, title }))) return;
-    }
+  async function run(action: AnomalyAction) {
     setBusy(true);
     try {
       const res = await action(a);
@@ -100,28 +90,31 @@ export function AnomalyRow({
       {a.state === "open" && (onAcknowledge || onExpected) && (
         <div className="flex flex-wrap items-center gap-2">
           {onAcknowledge && (
-            <Button
+            <SettleButton
+              list={[a]}
+              how="acknowledge"
+              t={t}
               label={t("anomaly.action.acknowledge")}
               labelKey="anomaly.action.acknowledge"
-              onClick={() => void run(onAcknowledge, "anomaly.action.acknowledge")}
+              onSettle={() => void run(onAcknowledge)}
               disabled={busy}
               hint={t("anomaly.acknowledgeHint")}
-              className="glim-btn-wrap"
             />
           )}
           {onExpected && a.expectable && (
-            <Button
+            <SettleButton
+              list={[a]}
+              how="expected"
+              t={t}
               label={t("anomaly.action.expected")}
               labelKey="anomaly.action.expected"
-              onClick={() => void run(onExpected, "anomaly.action.expected")}
+              onSettle={() => void run(onExpected)}
               disabled={busy}
               hint={t("anomaly.expectedHint")}
-              className="glim-btn-wrap"
             />
           )}
         </div>
       )}
-      {confirmDialog}
     </div>
   );
 }

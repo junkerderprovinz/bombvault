@@ -1,30 +1,35 @@
 import { useState } from "react";
 import type { useT } from "../lib/i18n";
 import { useTakeOver, type TakeoverEntry } from "../lib/useTakeOver";
-import { Button } from "./Button";
+import { ConfirmButton } from "./ConfirmButton";
 import { InfoBubble } from "./InfoBubble";
 
 type T = ReturnType<typeof useT>["t"];
 
 function UnlinkButton({
   old,
+  current,
   unlink,
   disabled,
   t,
 }: {
   old: string;
+  /** The name the entry carries now, which keeps what was made under it. */
+  current: string;
   unlink: (old: string, onRefused: () => void) => Promise<void>;
   disabled: boolean;
   t: T;
 }) {
   const [shake, setShake] = useState(0);
   return (
-    <Button
+    <ConfirmButton
       key={shake}
       label={t("takeover.unlinkName").replace("{old}", old)}
       labelKey="takeover.unlink"
       tone="neutral"
-      onClick={() => void unlink(old, () => setShake((n) => n + 1))}
+      question={t("takeover.unlinkAsk").replace("{old}", old)}
+      warning={t("takeover.unlinkWarn").replace("{new}", current)}
+      onConfirm={() => void unlink(old, () => setShake((n) => n + 1))}
       disabled={disabled}
       className={shake ? "glim-shake" : ""}
     />
@@ -45,7 +50,7 @@ export function FormerNames({
   onDone: () => void;
   t: T;
 }) {
-  const { unlink, busy, confirmDialog } = useTakeOver(entry, onDone, t);
+  const { unlink, busy } = useTakeOver(entry, onDone, t);
   const conflictSet = new Set(conflicts);
   const unlinkable = aliases.filter((old) => !conflictSet.has(old));
 
@@ -68,11 +73,10 @@ export function FormerNames({
         </span>
         <div className="ms-auto flex items-center gap-1.5 flex-wrap">
           {unlinkable.map((old) => (
-            <UnlinkButton key={old} old={old} unlink={unlink} disabled={busy} t={t} />
+            <UnlinkButton key={old} old={old} current={entry.displayName} unlink={unlink} disabled={busy} t={t} />
           ))}
         </div>
       </div>
-      {confirmDialog}
     </>
   );
 }

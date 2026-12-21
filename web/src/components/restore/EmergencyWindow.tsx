@@ -47,7 +47,6 @@ import { clearNotStarted, DOUBLE_CLICK_MS, holdRunLock, noteNotStarted } from ".
 import { EMERGENCY_STEPS, emergencyPath, restoreFolderFor, type EmergencyStep, type EmergencyWay } from "../../lib/restorePlan";
 import { isRuntimeRefusal } from "../../lib/runReason";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { checkRestoreOnce, restoreBlockReason } from "../../lib/useRestoreCheck";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
@@ -55,6 +54,7 @@ import { ToggleRow } from "../../pages/settings/shared";
 import { KindGlyph } from "../backups/kinds";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { FolderBrowser } from "../FolderBrowser";
 import { IconBack, IconConfirm, IconForward, IconPause } from "../glyphs";
 import { IconDownload, IconRestore } from "../navGlyphs";
@@ -162,7 +162,6 @@ export function EmergencyWindow({
 }) {
   const { t, lang } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [step, setStep] = useState<EmergencyStep>(start);
 
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -567,13 +566,6 @@ export function EmergencyWindow({
   // One at a time: each restore waits for the one before it, so the server
   // never turns the next away as already running.
   async function restoreAll() {
-    const replaces =
-      restorable.some((c) => c.installed && on.has(`container:${c.name}`)) ||
-      backedUpVMs.some((v) => v.state !== "not-installed" && on.has(`vm:${v.libvirtName}`));
-    if (replaces) {
-      const question = `${t("backups.restore.confirm")} ${t("backups.restore.alsoVMs")}`;
-      if (!(await confirm(question, { confirmKey: "snapshots.restore" }))) return;
-    }
     const list = picked;
     setQueue(list);
     setOutcomes(Object.fromEntries(list.map((p) => [keyOf(p), "waiting" as Outcome])));
@@ -682,18 +674,31 @@ export function EmergencyWindow({
       </>
     );
   } else if (step === "selection") {
+    const start = {
+      label: t("snapshots.restore"),
+      labelKey: "snapshots.restore",
+      glyph: <IconRestore />,
+      tone: "accent" as const,
+      disabled: picked.length === 0 || missingFolder || running.active,
+      hint: running.active ? t(busyPhraseKey(running.phase, running.stage)) : undefined,
+    };
+    // Something this server still has gets replaced, so the button asks first.
+    const replaces =
+      restorable.some((c) => c.installed && on.has(`container:${c.name}`)) ||
+      backedUpVMs.some((v) => v.state !== "not-installed" && on.has(`vm:${v.libvirtName}`));
     footer = (
       <>
         {back("settings")}
-        <Button
-          label={t("snapshots.restore")}
-          labelKey="snapshots.restore"
-          glyph={<IconRestore />}
-          tone="accent"
-          onClick={() => void restoreAll()}
-          disabled={picked.length === 0 || missingFolder || running.active}
-          hint={running.active ? t(busyPhraseKey(running.phase, running.stage)) : undefined}
-        />
+        {replaces ? (
+          <ConfirmButton
+            {...start}
+            question={t("emergency.restoreAsk")}
+            warning={t("emergency.restoreWarn")}
+            onConfirm={() => void restoreAll()}
+          />
+        ) : (
+          <Button {...start} labelKey="snapshots.restore" onClick={() => void restoreAll()} />
+        )}
       </>
     );
   } else if (restoring) {
@@ -1032,7 +1037,6 @@ export function EmergencyWindow({
           )}
         </>
       )}
-      {confirmDialog}
       {ownLogin.dialog}
     </InstanceWindow>
   );

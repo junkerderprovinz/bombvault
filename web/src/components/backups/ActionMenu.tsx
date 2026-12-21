@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { focusByLetter, isTypeahead } from "@glimstone/core";
+import { focusByLetter, isTypeahead, watchArmed } from "@glimstone/core";
+import { useT } from "../../lib/i18n";
 import { pointerWasLastInput } from "../../lib/useTipBubble";
 
 export interface MenuAction {
@@ -8,6 +9,10 @@ export interface MenuAction {
   label: string;
   glyph: ReactNode;
   onSelect: () => void;
+  /** Asked on the first press, which keeps the menu open, and the second acts. */
+  question?: string;
+  /** One sentence on what cannot be undone, under the question while it asks. */
+  warning?: string;
 }
 
 /** Where a menu opens: at a point of the window, or above a control. */
@@ -35,7 +40,8 @@ function placeOf(place: MenuPlace, panel: HTMLElement): { left: number; top: num
 /**
  * ActionMenu is a short list of things to do, opened by a right-click at the
  * pointer or by a button above itself. It closes on a choice, on Escape and
- * on a press anywhere else.
+ * on a press anywhere else. A choice with a question asks it in its own row
+ * first, as ConfirmButton does.
  */
 export function ActionMenu({
   label,
@@ -52,7 +58,9 @@ export function ActionMenu({
   place: MenuPlace;
   onClose: () => void;
 }) {
+  const { t } = useT();
   const panel = useRef<HTMLDivElement>(null);
+  const [armed, setArmed] = useState<string | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -103,6 +111,14 @@ export function ActionMenu({
     };
   }, []);
 
+  useEffect(() => {
+    const row = armed ? panel.current?.querySelector<HTMLElement>("[data-armed]") : null;
+    if (!row) return;
+    return watchArmed(row, () => setArmed(null));
+  }, [armed]);
+
+  const asking = actions.find((action) => action.id === armed);
+
   function onKeyDown(e: KeyboardEvent) {
     setByPointer(false);
     const items = Array.from(panel.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
@@ -141,7 +157,12 @@ export function ActionMenu({
           key={action.id}
           type="button"
           role="menuitem"
+          data-armed={action.id === armed ? "" : undefined}
           onClick={() => {
+            if (action.question && action.id !== armed) {
+              setArmed(action.id);
+              return;
+            }
             onClose();
             action.onSelect();
           }}
@@ -152,9 +173,23 @@ export function ActionMenu({
           <span className={`flex flex-none text-stone-textMuted group-hover:text-current ${byPointer ? "" : "group-focus-visible:text-current"}`}>
             {action.glyph}
           </span>
-          {action.label}
+          {action.id === armed ? (
+            <span className="flex flex-col">
+              <span>{action.question}</span>
+              {action.warning && (
+                <span className="text-xs" aria-hidden="true">
+                  {action.warning}
+                </span>
+              )}
+            </span>
+          ) : (
+            action.label
+          )}
         </button>
       ))}
+      <span role="status" className="glim-sr-only">
+        {asking ? [asking.question, asking.warning, t("confirmButton.armed")].filter(Boolean).join(" ") : ""}
+      </span>
     </div>,
     document.body
   );

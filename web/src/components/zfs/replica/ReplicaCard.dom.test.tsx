@@ -363,13 +363,13 @@ describe("replica card", () => {
     expect(await screen.findByLabelText(en["zfs.code.server-disabled"])).toBeTruthy();
   });
 
-  it("takes over a folder an earlier install of this BombVault left, once asked to", async () => {
+  it("takes over a folder an earlier install of this BombVault left on the second press", async () => {
     current = replica({ state: "failed", code: "target-owned" });
     renderCard();
     fireEvent.click(await screen.findByRole("button", { name: en["zfs.replica.takeOver"] }));
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText(en["zfs.replica.takeOverConfirm"].replace("{server}", "Backup-NAS"))).toBeTruthy();
-    fireEvent.click(within(dialog).getByRole("button", { name: en["zfs.replica.takeOver"] }));
+    expect(screen.getByText(en["zfs.replica.takeOverWarn"].replace("{server}", "Backup-NAS"))).toBeTruthy();
+    expect(takeOvers).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["zfs.replica.takeOverAsk"]) }));
     await waitFor(() => expect(takeOvers).toEqual(["zfs1"]));
     expect(await screen.findByText(en["zfs.replica.takenOver"].replace("{server}", "Backup-NAS"))).toBeTruthy();
   });

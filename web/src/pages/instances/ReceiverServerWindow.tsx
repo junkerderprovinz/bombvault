@@ -23,9 +23,9 @@ import {
 import type { useT } from "../../lib/i18n";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { CopyBlock } from "../../components/CopyBlock";
 import { FolderBrowser } from "../../components/FolderBrowser";
 import { InfoBubble } from "../../components/InfoBubble";
@@ -75,7 +75,6 @@ export function ReceiverServerWindow({
   onClose: (running: boolean) => void;
 }) {
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [server, setServer] = useState<ReceiverServer | null>(null);
   const [defaults, setDefaults] = useState({ port: 8000, hostMountRoot: "/host/user" });
   const [loaded, setLoaded] = useState(false);
@@ -165,8 +164,6 @@ export function ReceiverServerWindow({
   }
 
   async function forget() {
-    const ask = t(alone ? "receiver.server.forgetAskNodes" : "receiver.server.forgetAsk");
-    if (!(await confirm(ask, { confirmKey: "receiver.server.forget" }))) return;
     try {
       const r = await forgetReceiverServer();
       if (!r.ok) {
@@ -181,8 +178,6 @@ export function ReceiverServerWindow({
   }
 
   async function revoke(login: ReceiverLogin) {
-    const ask = t("receiver.server.revokeAsk").replace("{name}", () => login.name);
-    if (!(await confirm(ask, { confirmKey: "receiver.server.revoke" }))) return;
     try {
       const r = await revokeReceiverLogin(login.memberId);
       if (r.ok && r.server) setServer(r.server);
@@ -205,12 +200,14 @@ export function ReceiverServerWindow({
               <a href={RECEIVER_TEMPLATE_URL} download className="me-auto text-xs text-stone-textSub underline">
                 {t("receiver.server.downloadTemplate")}
               </a>
-              <Button
+              <ConfirmButton
                 label={t("receiver.server.forget")}
                 labelKey="receiver.server.forget"
                 tone="neutral"
                 hint={t(alone ? "receiver.server.forgetTipNodes" : "receiver.server.forgetTip")}
-                onClick={() => void forget()}
+                question={t("receiver.server.forgetAsk")}
+                warning={t("receiver.server.forgetWarn")}
+                onConfirm={() => void forget()}
               />
             </>
           )}
@@ -355,11 +352,13 @@ export function ReceiverServerWindow({
                       </span>
                     }
                   >
-                    <Button
+                    <ConfirmButton
                       label={t("receiver.server.revoke")}
                       labelKey="receiver.server.revoke"
                       tone="neutral"
-                      onClick={() => void revoke(l)}
+                      question={t("receiver.server.revokeAsk")}
+                      warning={t("receiver.server.revokeWarn").replace("{name}", () => l.name)}
+                      onConfirm={() => void revoke(l)}
                     />
                   </SettingRow>
                 ))}
@@ -387,7 +386,6 @@ export function ReceiverServerWindow({
         </div>
       )}
 
-      {confirmDialog}
       {formOpen && (
         <ReceiverServerDialog
           t={t}

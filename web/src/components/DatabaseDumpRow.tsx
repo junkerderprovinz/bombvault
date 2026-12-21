@@ -5,7 +5,6 @@ import { humanBytes } from "../lib/forecast";
 import type { TranslationKey, useT } from "../lib/i18n";
 import { relativeTime } from "../lib/reltime";
 import { runReasonParts, RunReasonText } from "../lib/runReason";
-import { useConfirm } from "../lib/useConfirm";
 import { useToast } from "../lib/toast";
 import { ToggleRow } from "../pages/settings/shared";
 import { InfoBubble } from "./InfoBubble";
@@ -17,16 +16,11 @@ type T = ReturnType<typeof useT>["t"];
 // start from, so the dump is what carries this container.
 const NEEDS_THE_DUMP = ["live", "none", "unknown"];
 
-const OFF_CONFIRM_KEYS: Record<string, TranslationKey> = {
-  live: "dbdump.offConfirmLive",
-  none: "dbdump.offConfirmNone",
-  unknown: "dbdump.offConfirmUnknown",
-};
-
 /**
  * DatabaseDumpRow is the switch for a container's database dump, with what the
  * backup of its data folder is worth and how the last dump went. The backend
- * sends states and numbers; every sentence is built here.
+ * sends states and numbers; every sentence is built here. Switching off a dump
+ * that carries the container asks on the switch first.
  */
 export function DatabaseDumpRow({
   container,
@@ -39,7 +33,6 @@ export function DatabaseDumpRow({
   onSaved?: () => void;
 }) {
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const lookalike = container.dbTier === "lookalike";
   // A lookalike keeps the opt-out of a time it was recognised by its image or
   // label, and that opt-out still stops the dump.
@@ -100,13 +93,6 @@ export function DatabaseDumpRow({
     }
   }
 
-  async function handleChange(next: boolean) {
-    if (!next && needsTheDump) {
-      const question = OFF_CONFIRM_KEYS[coverage];
-      if (!(await confirm(t(question), { confirmKey: "common.confirm" }))) return;
-    }
-    await save(next);
-  }
 
   const last = container.lastDbDump;
 
@@ -166,12 +152,12 @@ export function DatabaseDumpRow({
   return (
     // bv-convention-exception: setting-row-beside-label: the engine picker has no caption of its own, it sits in the right-aligned status column under the switch.
     <div className="flex min-w-0 max-w-full flex-col items-end gap-1">
-      {confirmDialog}
       <ToggleRow
         label={t("dbdump.toggle")}
         hint={t(hintKey()).replace("{engine}", engineName)}
         checked={shownOn}
-        onChange={(next) => void handleChange(next)}
+        onChange={(next) => void save(next)}
+        asksOff={needsTheDump ? { question: t("dbdump.offAsk") } : undefined}
         disabled={busy || forcedOff || forcedOn}
         shakeNonce={shake}
       />

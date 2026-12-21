@@ -186,9 +186,8 @@ it("keeps quiet about a reason it does not have", async () => {
 
 async function freeUp() {
   await press(en["ransom.free"]);
-  const buttons = screen.getAllByRole("button", { name: en["ransom.free"] });
   await act(async () => {
-    fireEvent.click(buttons[buttons.length - 1]);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["ransom.freeAsk"]) }));
   });
 }
 
@@ -198,16 +197,16 @@ it("offers to free up space only while protection is on", async () => {
   expect(screen.queryByRole("button", { name: en["ransom.free"] })).toBeNull();
 });
 
-it("frees up space after a second confirmation and says how much", async () => {
+it("asks on the button, frees up space on the second press and says how much", async () => {
   vault.state = "ready";
   filesPath = `rest:${ADDRESS}/files`;
   vault.free = { ok: true, freed: 3 * 1024 * 1024 };
   await show();
   await press(en["ransom.free"]);
   expect(calls).not.toContain("free");
-  const buttons = screen.getAllByRole("button", { name: en["ransom.free"] });
+  expect(screen.queryByRole("dialog")).toBeNull();
   await act(async () => {
-    fireEvent.click(buttons[buttons.length - 1]);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["ransom.freeAsk"]) }));
   });
   await waitFor(() => expect(calls).toContain("free"));
   await waitFor(() => expect(screen.getByText(/^Freed 3/)).toBeTruthy());

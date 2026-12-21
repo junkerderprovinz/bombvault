@@ -9,7 +9,7 @@ import { useT } from "../../lib/i18n";
 import { ItemAnomalySettings } from "../ItemAnomalySettings";
 import { IconAdd } from "../Sidebar";
 import { Button } from "../Button";
-import { useConfirm } from "../../lib/useConfirm";
+import { ConfirmButton } from "../ConfirmButton";
 import { useToast } from "../../lib/toast";
 
 type T = ReturnType<typeof useT>["t"];
@@ -159,9 +159,6 @@ export function FoldersEditor({
   // Not persisted: the server keeps no include-count history to restore it
   // from.
   const [narrowed, setNarrowed] = useState(false);
-  // The reset confirm names both consequences in its message, so the dialog
-  // carries the weight and the trigger stays neutral.
-  const { confirm, confirmDialog } = useConfirm();
 
   // Closing the section clears the note: the editor session it belongs to is
   // over, and a reopened section starts from the served state again.
@@ -522,12 +519,11 @@ export function FoldersEditor({
     });
   }
 
-  // Reset returns the item to auto-detection after a confirm that names the
-  // consequences. It runs through the same queue as the toggles and is not
-  // optimistic: the mirror is never emptied locally, so success refetches and
-  // failure leaves the editor as it was.
-  async function onResetSelection(): Promise<void> {
-    if (!(await confirm(t("folders.resetConfirm")))) return;
+  // Reset returns the item to auto-detection once its button has asked. It
+  // runs through the same queue as the toggles and is not optimistic: the
+  // mirror is never emptied locally, so success refetches and failure leaves
+  // the editor as it was.
+  function onResetSelection(): void {
     setRowBusy((b) => ({ ...b, [RESET_ROW_KEY]: true }));
     pendingRowsRef.current.add(RESET_ROW_KEY);
     scheduleSave({
@@ -640,18 +636,20 @@ export function FoldersEditor({
           onClick={addCustom}
         />
       </div>
-      {/* Neutral tone: the confirm dialog carries the warning. The key
-          remounts the wrapper so the shake replays. */}
+      {/* Neutral tone: the question and its warning carry the weight. The
+          key remounts the wrapper so the shake replays. */}
       <div className="flex justify-end pt-1" key={rowShake[RESET_ROW_KEY] ?? 0}>
-        <Button
+        <ConfirmButton
           label={t("folders.resetSelection")}
           labelKey="folders.resetSelection"
+          question={t("folders.resetAsk")}
+          warning={t("folders.resetWarn")}
+          tone="neutral"
           disabled={rowBusy[RESET_ROW_KEY] === true}
           className={rowShake[RESET_ROW_KEY] ? "glim-shake" : ""}
-          onClick={() => void onResetSelection()}
+          onConfirm={onResetSelection}
         />
       </div>
-      {confirmDialog}
     </div>
   );
 }

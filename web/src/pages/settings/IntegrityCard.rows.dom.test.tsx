@@ -117,16 +117,16 @@ it("checks the repository here and says that it passed", async () => {
   expect(push).toHaveBeenCalledWith(en["integrity.passed"].replace("{section}", en["nav.containers"]), "success");
 });
 
-it("asks before a trial restore and fetches it from off site", async () => {
+it("asks in the menu before a trial restore and fetches it from off site", async () => {
   await renderCard();
   const menu = await openMenu("containers");
   await act(async () => {
     fireEvent.click(within(menu).getByRole("menuitem", { name: en["verify.trialRestore"] }));
   });
-  const dialog = await screen.findByRole("dialog");
-  expect(dialog.textContent).toContain(en["verify.trialConfirm"]);
+  expect(runDrill).not.toHaveBeenCalled();
+  expect(within(menu).getByText(en["verify.trialWarn"])).toBeTruthy();
   await act(async () => {
-    fireEvent.click(within(dialog).getByRole("button", { name: en["verify.trialRestore"] }));
+    fireEvent.click(within(menu).getByRole("menuitem", { name: new RegExp(en["verify.trialAsk"].replace("?", "\\?")) }));
   });
   expect(runDrill).toHaveBeenCalledWith("containers", "offsite", "dr");
 });

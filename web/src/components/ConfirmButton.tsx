@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { confirmLabel, confirmPress, watchArmed, type ConfirmButtonText, type ConfirmVerb } from "@glimstone/core";
 import { useT } from "../lib/i18n";
-import { Button, type ButtonTone } from "./Button";
+import { Button, type ButtonTone, type ButtonVariant } from "./Button";
 
 // A button for an action that cannot be undone. It rests in the accent unless
 // its place asks for a quieter tone, and the first press turns its words into
 // the question in the danger hue, the second press does it. It falls back by
 // itself after a few seconds, on Escape, and when focus or a press goes
 // elsewhere, so a stray click never deletes anything. It rests at the width of
-// its own word and grows to the question only when it asks.
+// its own word and grows to the question only when it asks. What the question
+// cannot hold, such as the backups that go with a location, stands as one
+// sentence under it while it asks.
 
 export function ConfirmButton({
   label,
@@ -23,6 +25,11 @@ export function ConfirmButton({
   busy,
   className,
   hint,
+  warning,
+  variant,
+  title,
+  hueIndex,
+  onArmedChange,
 }: {
   /** The verb at rest, such as "Delete". */
   label: string;
@@ -43,6 +50,14 @@ export function ConfirmButton({
   busy?: boolean;
   className?: string;
   hint?: string;
+  /** One sentence on what cannot be undone, shown under the button while it asks. */
+  warning?: string;
+  variant?: ButtonVariant;
+  title?: string;
+  hueIndex?: number;
+  /** Told when the button starts or stops asking, for a caller that fetches
+   *  what the warning says only once it is needed. */
+  onArmedChange?: (armed: boolean) => void;
 }) {
   const { t } = useT();
   const [armed, setArmed] = useState(false);
@@ -55,6 +70,8 @@ export function ConfirmButton({
     armed: t("confirmButton.armed"),
   };
   const asked = confirmLabel(text, verb, question);
+  const armedChanged = useRef(onArmedChange);
+  armedChanged.current = onArmedChange;
 
   useEffect(() => {
     if (!armed || !root.current) return;
@@ -63,6 +80,9 @@ export function ConfirmButton({
   useEffect(() => {
     if (disabled) setArmed(false);
   }, [disabled]);
+  useEffect(() => {
+    armedChanged.current?.(armed);
+  }, [armed]);
 
   function press() {
     const next = confirmPress(armed);
@@ -71,7 +91,7 @@ export function ConfirmButton({
   }
 
   return (
-    <span ref={root} className="glim-confirm-button-wrap">
+    <span ref={root} className={["glim-confirm-button-wrap", warning && "glim-confirm-button-wrap--warns"].filter(Boolean).join(" ")}>
       <Button
         label={armed ? asked : label}
         labelKey={labelKey}
@@ -82,11 +102,19 @@ export function ConfirmButton({
         busy={busy}
         keepLabel={armed}
         hint={hint}
+        variant={variant}
+        title={title}
+        hueIndex={hueIndex}
         onClick={press}
         className={["glim-confirm-button", armed && "glim-confirm-button--armed", className].filter(Boolean).join(" ")}
       />
+      {armed && warning && (
+        <span className="glim-confirm-warning" aria-hidden="true">
+          {warning}
+        </span>
+      )}
       <span role="status" className="glim-sr-only">
-        {armed ? `${asked} ${text.armed}` : ""}
+        {armed ? [asked, warning, text.armed].filter(Boolean).join(" ") : ""}
       </span>
     </span>
   );

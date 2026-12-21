@@ -10,7 +10,7 @@ export function GeneralPage() {
     settings,
     fieldPulse,
     toggleDomainEnabled,
-    toggleDbDumps,
+    dumpsOnlyCopy,
     domainToggleBusy,
     domainToggleShake,
     platformKind,
@@ -104,7 +104,13 @@ export function GeneralPage() {
             label={t("settings.dbDumps")}
             hint={t("settings.dbDumpsHint")}
             checked={settings.dbDumpsEnabled}
-            onChange={(v) => void toggleDbDumps(v)}
+            onChange={(v) => void toggleDomainEnabled("dbDumpsEnabled", v)}
+            asksOff={{
+              question: t("settings.dbDumpsOffAsk"),
+              warning: dumpsOnlyCopy.length
+                ? t("settings.dbDumpsOffWarn", dumpsOnlyCopy.length).replace("{names}", dumpsOnlyCopy.join(", "))
+                : undefined,
+            }}
             disabled={domainToggleBusy.dbDumpsEnabled}
             shakeNonce={domainToggleShake.dbDumpsEnabled}
             pulseNonce={fieldPulse.dbDumpsEnabled}

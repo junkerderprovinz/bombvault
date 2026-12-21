@@ -9,12 +9,12 @@ import { DOMAIN_LABEL, canFollow, keepCounts, retentionKeep } from "../../lib/st
 import { moveText, sectionMoveRun } from "../../lib/storageRuns";
 import { sectionSettings } from "../../lib/storageWrites";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { adoptTarget } from "../../lib/useDestinations";
 import { storageLocationsChanged } from "../../lib/useStorageLocations";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { Card } from "../../pages/settings/shared";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { COMPRESSION_MODES } from "../CompressionSelector";
 import { IconConfirm, IconForward, IconLink, IconRefresh } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
@@ -254,7 +254,6 @@ export function RulesCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: nu
 export function AdoptCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: number }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [busy, setBusy] = useState(false);
   const destination = edit.records.destination;
   const adoptable = destination?.adoptable ?? [];
@@ -263,7 +262,6 @@ export function AdoptCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: nu
   async function adopt(targetId: string, domain: string) {
     if (!destination) return;
     const fill = (text: string) => text.replaceAll("{domain}", () => domain).replaceAll("{name}", () => destination.name);
-    if (!(await confirm(fill(t("storage.adopt.ask")), { confirmKey: "dest.adopt.take" }))) return;
     setBusy(true);
     const res = await adoptTarget(destination.id, targetId);
     setBusy(false);
@@ -277,7 +275,6 @@ export function AdoptCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: nu
 
   return (
     <Card title={t("storage.adopt.title")} hint={t("storage.adopt.hint")} hueIndex={hueIndex}>
-      {confirmDialog}
       <Rows>
         {adoptable.map((target) => {
           const domain = target.domain in DOMAIN_LABEL ? t(DOMAIN_LABEL[target.domain as OffsiteDomain]) : target.domain;
@@ -290,13 +287,14 @@ export function AdoptCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: nu
                   {target.repo}
                 </span>
               </div>
-              <Button
+              <ConfirmButton
                 label={t("dest.adopt.take")}
                 labelKey="dest.adopt.take"
+                question={t("storage.adopt.takeAsk")}
                 glyph={<IconLink />}
                 tone="neutral"
                 disabled={busy}
-                onClick={() => void adopt(target.id, domain)}
+                onConfirm={() => void adopt(target.id, domain)}
               />
             </div>
           );

@@ -163,3 +163,21 @@ it("leaves the width to a width class of the caller, at rest and armed", () => {
   fireEvent.click(button);
   expect(screen.getByRole("button", { name: "Really delete?" }).style.width).toBe("");
 });
+
+it("says what is at stake under the button only while it asks", () => {
+  const onConfirm = renderButton({ warning: "The backups go with it." });
+  expect(screen.queryByText("The backups go with it.")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  expect(screen.getByText("The backups go with it.").className).toContain("glim-confirm-warning");
+  expect(screen.getByRole("status").textContent).toBe("Really delete? The backups go with it. Press again to confirm.");
+  fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
+  expect(onConfirm).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText("The backups go with it.")).toBeNull();
+});
+
+it("keeps asking when the warning under it is pressed", () => {
+  renderButton({ warning: "The backups go with it." });
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  fireEvent.pointerDown(screen.getByText("The backups go with it."));
+  expect(screen.getByRole("button", { name: "Really delete?" })).toBeTruthy();
+});

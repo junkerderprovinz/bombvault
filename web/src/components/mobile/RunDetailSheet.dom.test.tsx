@@ -693,7 +693,7 @@ describe("RunDetailSheet", () => {
 
   // --- the restore row is a real restore path (bug B6, round 3) --------------
 
-  it("restore: confirm gate, restore API called, the tree stays open, no disclosure semantics", async () => {
+  it("restore asks on its button, then calls the restore API, keeps the tree open and claims no disclosure", async () => {
     renderSheet(DONE_RUN);
     const restore = screen.getByRole("button", { name: en["snapshots.restore"] });
     // The footer's Browse & restore row is the section's one disclosure
@@ -710,13 +710,12 @@ describe("RunDetailSheet", () => {
     });
     fireEvent.click(screen.getByRole("checkbox", { name: "/config/plex.ini" }));
 
-    // Press Restore: the confirm gate asks before anything fires.
+    // Press Restore: the button asks before anything fires.
     fireEvent.click(screen.getByRole("button", { name: en["snapshots.restore"] }));
     await act(async () => {});
-    const confirmButton = screen
-      .getAllByRole("button", { name: en["common.confirm"] })
-      .find((b) => b.closest("[role='dialog']") !== null);
-    expect(confirmButton).toBeDefined();
+    expect(apiControl.pending.find((e) => e.kind === "restore-container")).toBeUndefined();
+    expect(screen.getByText(en["files.restoreWarn"])).toBeTruthy();
+    const confirmButton = screen.getByRole("button", { name: en["files.restoreAsk"] });
 
     // The tree is not toggled by the restore press: it
     // used to close on press).
@@ -780,12 +779,8 @@ describe("RunDetailSheet", () => {
       fireEvent.click(screen.getByRole("checkbox", { name: "/2026/a.jpg" }));
       fireEvent.click(screen.getByRole("button", { name: en["snapshots.restore"] }));
       await act(async () => {});
-      const confirmButton = screen
-        .getAllByRole("button", { name: en["common.confirm"] })
-        .find((b) => b.closest("[role='dialog']") !== null);
-      const ask = confirmButton!.closest("[role='dialog']")!.textContent ?? "";
-      expect(ask).toContain(en["restoreWindow.says.folder"]);
-      expect(ask).not.toContain(en["files.restoreConfirm"]);
+      const confirmButton = screen.getByRole("button", { name: en["files.restoreFolderAsk"] });
+      expect(screen.queryByText(en["files.restoreWarn"])).toBeNull();
       await act(async () => {
         fireEvent.click(confirmButton!);
       });
@@ -804,10 +799,10 @@ describe("RunDetailSheet", () => {
     expect(screen.getByRole("textbox")).toBeTruthy();
     expect(apiControl.pending.length).toBe(0);
     // ...and pressing again with still nothing selected leaves it open,
-    // with no confirm and no request.
+    // with no question and no request.
     fireEvent.click(screen.getByRole("button", { name: en["snapshots.restore"] }));
     expect(screen.getByRole("textbox")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: en["common.confirm"] })).toBeNull();
+    expect(screen.queryByRole("button", { name: en["files.restoreAsk"] })).toBeNull();
     expect(apiControl.pending.length).toBe(0);
   });
 

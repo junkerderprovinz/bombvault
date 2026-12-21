@@ -452,7 +452,9 @@ describe("a restore that runs", () => {
     expect(within(running).getByText("42 %")).toBeTruthy();
 
     await press(within(running).getByRole("button", { name: en["restore.cancel"] }));
-    await press(within(screen.getByRole("dialog")).getByRole("button", { name: en["common.confirm"] }));
+    expect(cancelRestore).not.toHaveBeenCalled();
+    expect(within(running).getByText(en["restore.cancelWarnInPlace"].replace("{name}", IMMICH.name))).toBeTruthy();
+    await press(within(running).getByRole("button", { name: new RegExp(en["restore.cancelAsk"]) }));
     expect(cancelRestore).toHaveBeenCalledWith("container:immich");
   });
 
@@ -721,7 +723,7 @@ describe("restoring several entries", () => {
     expect(fireAndWaitRun.mock.calls.map(([call]) => call.kind)).toEqual(["restore", "restore", "restore"]);
   });
 
-  it("asks before it replaces the originals, backs them up first, and creates a gone container again", async () => {
+  it("asks on its button before it replaces the originals, backs them up first, and creates a gone container again", async () => {
     await renderPage();
     await press(screen.getByRole("button", { name: new RegExp(`^${en["backups.select"]}`) }));
     await press(entry("immich"));
@@ -732,7 +734,7 @@ describe("restoring several entries", () => {
     await press(await within(gone).findByRole("switch", { name: en["restoreMany.recreateYes"] }));
     await start(2);
     expect(api.restore).not.toHaveBeenCalled();
-    await press(within(screen.getAllByRole("dialog").at(-1)!).getByRole("button", { name: en["snapshots.restore"] }));
+    await press(within(many()).getByRole("button", { name: /Really replace 1 original\?/ }));
     await waitFor(() => expect(api.restore).toHaveBeenCalledTimes(2));
     const snapshot = RUNS[0].snapshotId;
     expect(api.restore).toHaveBeenCalledWith("immich", snapshot, true, "local", false, false, { backupFirst: true });

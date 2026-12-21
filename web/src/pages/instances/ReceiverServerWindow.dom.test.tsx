@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The receiving server's window: the form sends what was entered and the
 // window shows the outsider's password once afterwards; a partner's login can
-// be revoked after a confirmation. Opened because something needs a receiving
+// be revoked with a second press. Opened because something needs a receiving
 // server, it starts with the form and says on closing whether one runs.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -183,7 +183,7 @@ describe("ReceiverServerWindow", () => {
     expect(screen.queryByRole("dialog", { name: en["receiver.server.setUp"] })).toBeNull();
   });
 
-  it("revokes a partner's login after asking", async () => {
+  it("revokes a partner's login on the second press, after saying its copies stay", async () => {
     initial = withPartners;
     await renderWindow();
     expect(screen.getByText("attic")).toBeTruthy();
@@ -193,29 +193,27 @@ describe("ReceiverServerWindow", () => {
       fireEvent.click(screen.getAllByRole("button", { name: en["receiver.server.revoke"] })[0]);
     });
     expect(revoked).toEqual([]);
-    expect(screen.getByText(en["receiver.server.revokeAsk"].replace("{name}", "attic"))).toBeTruthy();
+    expect(screen.getByText(en["receiver.server.revokeWarn"].replace("{name}", "attic"))).toBeTruthy();
 
-    const buttons = screen.getAllByRole("button", { name: en["receiver.server.revoke"] });
     await act(async () => {
-      fireEvent.click(buttons[buttons.length - 1]);
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(en["receiver.server.revokeAsk"]) }));
     });
     expect(revoked).toEqual(["m-attic"]);
     expect(screen.queryByText("attic-login")).toBeNull();
     expect(screen.getByText("barn-login")).toBeTruthy();
   });
 
-  it("stops offering the server only after asking", async () => {
+  it("stops offering the server on the second press, after saying the logins handed out stay", async () => {
     initial = withPartners;
     await renderWindow();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: en["receiver.server.forget"] }));
     });
     expect(forgotten).toBe(0);
-    expect(screen.getByText(en["receiver.server.forgetAsk"])).toBeTruthy();
+    expect(screen.getByText(en["receiver.server.forgetWarn"])).toBeTruthy();
 
-    const buttons = screen.getAllByRole("button", { name: en["receiver.server.forget"] });
     await act(async () => {
-      fireEvent.click(buttons[buttons.length - 1]);
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(en["receiver.server.forgetAsk"]) }));
     });
     expect(forgotten).toBe(1);
   });

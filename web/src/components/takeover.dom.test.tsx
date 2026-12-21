@@ -4,8 +4,8 @@
  *
  * Three controls share one takeover: the suggestion under an entry that looks
  * renamed, the window that links an entry by hand, and the list of former
- * names with the way to unlink one. Each asks before it writes, sends the
- * name the routes take and says why the server refused.
+ * names with the way to unlink one. Each asks on its own button before it
+ * writes, sends the name the routes take and says why the server refused.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -82,14 +82,10 @@ function takeOverFrom(name: string) {
   fireEvent.click(within(row).getByRole("button", { name: "Take over" }));
 }
 
-/** The question that follows, which stands above the window that asked. */
-async function question() {
-  const window = screen.getByRole("dialog", { name: "Link to a former entry" });
-  return waitFor(() => {
-    const asked = screen.getAllByRole("dialog").find((dialog) => dialog !== window);
-    if (!asked) throw new Error("no question yet");
-    return asked;
-  });
+/** Presses Take over a second time in that row, where it asks. */
+async function confirmTakeOver(name: string) {
+  const row = screen.getByText(name).closest("li")!;
+  await act(async () => fireEvent.click(within(row).getByRole("button", { name: `Really take over ${name}?` })));
 }
 
 function formerNames(aliases: string[], conflicts: string[] = [], onDone: () => void = () => {}, entry = radarr) {
@@ -100,10 +96,9 @@ function formerNames(aliases: string[], conflicts: string[] = [], onDone: () => 
   );
 }
 
-async function confirmDialog() {
-  const dialog = await screen.findByRole("dialog");
-  const buttons = within(dialog).getAllByRole("button");
-  fireEvent.click(buttons[buttons.length - 1]);
+/** Presses the button that asks a second time. */
+async function confirmAsked() {
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: /^Really / })));
 }
 
 const press = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
@@ -145,18 +140,17 @@ describe("the rename suggestion", () => {
     expect(listSnapshots).not.toHaveBeenCalled();
   });
 
-  it("takes the entry over once the dialog is confirmed, then says it is done", async () => {
+  it("takes the entry over on the second press, after saying where its backups go, then says it is done", async () => {
     const onDone = vi.fn();
     render(suggestion({ onDone }));
     await screen.findByText("same appdata folders");
-    // The dialog takes the count the sides show, which arrives after the suggestion.
+    // The warning takes the count the sides show, which arrives after the suggestion.
     await waitFor(() => expect(screen.getAllByText("3")).toHaveLength(2));
 
     press("Take this one");
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog.textContent).toContain("The 3 backups of radarr-movies become the history of radarr.");
+    expect(screen.getByText("Its 3 backups join the history of radarr, and retention then counts both.")).toBeTruthy();
     expect(takeOverContainer).not.toHaveBeenCalled();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Take over" }));
+    press("Really take over radarr-movies?");
 
     await waitFor(() => expect(takeOverContainer).toHaveBeenCalledWith("radarr", "radarr-movies"));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
@@ -166,7 +160,7 @@ describe("the rename suggestion", () => {
     const onDone = vi.fn();
     render(suggestion({ onDone }));
     press("Take this one");
-    await confirmDialog();
+    await confirmAsked();
     await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
 
     fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
@@ -178,7 +172,7 @@ describe("the rename suggestion", () => {
     vi.mocked(takeOverContainer).mockResolvedValueOnce({ ok: false, error: "radarr already has backups of its own" });
     render(suggestion());
     press("Take this one");
-    await confirmDialog();
+    await confirmAsked();
     expect(await screen.findByText("radarr already has backups of its own")).toBeTruthy();
   });
 
@@ -190,7 +184,7 @@ describe("the rename suggestion", () => {
     });
     render(suggestion());
     press("Take this one");
-    await confirmDialog();
+    await confirmAsked();
     expect(await screen.findByText(en["placementCode.copyRuleTaken"])).toBeTruthy();
   });
 
@@ -256,9 +250,8 @@ describe("the rename suggestion", () => {
     expect(listVMSnapshots).toHaveBeenCalledWith("1_windows-11");
 
     press("Take this one");
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog.textContent).toContain("become the history of win11.");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Take over" }));
+    expect(screen.getByText("Its 2 backups join the history of win11, and retention then counts both.")).toBeTruthy();
+    press("Really take over 1_windows-11?");
     await waitFor(() => expect(takeOverVM).toHaveBeenCalledWith("1_win11", "1_windows-11"));
     expect(takeOverVM).not.toHaveBeenCalledWith("win11", expect.anything());
   });
@@ -267,11 +260,12 @@ describe("the rename suggestion", () => {
 describe("linking an entry by hand", () => {
   it("takes over the entry picked from the list", async () => {
     render(picker(["radarr-movies", "lidarr-old"]));
+    await waitFor(() => expect(listSnapshots).toHaveBeenCalledWith("lidarr-old"));
+    await act(async () => {});
     takeOverFrom("lidarr-old");
-
-    const dialog = await question();
-    expect(dialog.textContent).toContain("The 3 backups of lidarr-old become the history of radarr.");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Take over" }));
+    expect(screen.getByText("Its 3 backups join the history of radarr, and retention then counts both.")).toBeTruthy();
+    expect(takeOverContainer).not.toHaveBeenCalled();
+    await confirmTakeOver("lidarr-old");
     await waitFor(() => expect(takeOverContainer).toHaveBeenCalledWith("radarr", "lidarr-old"));
   });
 
@@ -280,18 +274,14 @@ describe("linking an entry by hand", () => {
     view.rerender(picker(["lidarr-old"]));
     expect(screen.queryByText("radarr-movies")).toBeNull();
     takeOverFrom("lidarr-old");
-
-    const dialog = await question();
-    expect(dialog.textContent).toContain("Take over lidarr-old?");
-    fireEvent.click(within(dialog).getByRole("button", { name: "Take over" }));
+    await confirmTakeOver("lidarr-old");
     await waitFor(() => expect(takeOverContainer).toHaveBeenCalledWith("radarr", "lidarr-old"));
   });
 
   it("links a VM under its libvirt name", async () => {
     render(picker(["1_windows-11"], win11));
     takeOverFrom("1_windows-11");
-    const dialog = await question();
-    fireEvent.click(within(dialog).getByRole("button", { name: "Take over" }));
+    await confirmTakeOver("1_windows-11");
     await waitFor(() => expect(takeOverVM).toHaveBeenCalledWith("1_win11", "1_windows-11"));
   });
 });
@@ -304,11 +294,13 @@ describe("the former names of an entry", () => {
     expect(screen.getByLabelText(/^Formerly: radarr-movies, radarr-old\./)).toBeTruthy();
   });
 
-  it("are unlinked one at a time, once confirmed", async () => {
+  it("are unlinked one at a time on the second press, after saying what stays with the current name", async () => {
     const onDone = vi.fn();
     render(formerNames(aliases, [], onDone));
     press("Unlink radarr-old");
-    await confirmDialog();
+    expect(screen.getByText("Backups made under radarr since then stay there.")).toBeTruthy();
+    expect(unlinkContainerAlias).not.toHaveBeenCalled();
+    await confirmAsked();
     await waitFor(() => expect(unlinkContainerAlias).toHaveBeenCalledWith("radarr", "radarr-old"));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
   });
@@ -317,7 +309,7 @@ describe("the former names of an entry", () => {
     vi.mocked(unlinkContainerAlias).mockResolvedValueOnce({ ok: false, error: "radarr-old stays linked" });
     render(formerNames(aliases));
     press("Unlink radarr-old");
-    await confirmDialog();
+    await confirmAsked();
     expect(await screen.findByText("radarr-old stays linked")).toBeTruthy();
   });
 
@@ -329,15 +321,15 @@ describe("the former names of an entry", () => {
     });
     render(formerNames(aliases));
     press("Unlink radarr-old");
-    await confirmDialog();
+    await confirmAsked();
     expect(await screen.findByText(en["placementCode.copyRuleTaken"])).toBeTruthy();
   });
 
-  it("stay linked when the dialog is cancelled", async () => {
+  it("stay linked when Escape takes the question back", async () => {
     render(formerNames(aliases));
     press("Unlink radarr-old");
-    const dialog = await screen.findByRole("dialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: en["common.cancel"] }));
+    fireEvent.keyDown(screen.getByRole("button", { name: "Really unlink radarr-old?" }), { key: "Escape" });
+    expect(screen.getByRole("button", { name: "Unlink radarr-old" })).toBeTruthy();
     await act(async () => {});
     expect(unlinkContainerAlias).not.toHaveBeenCalled();
   });
@@ -345,7 +337,7 @@ describe("the former names of an entry", () => {
   it("are unlinked under the libvirt name of a VM", async () => {
     render(formerNames(["1_windows-11"], [], () => {}, win11));
     press("Unlink 1_windows-11");
-    await confirmDialog();
+    await confirmAsked();
     await waitFor(() => expect(unlinkVMAlias).toHaveBeenCalledWith("1_win11", "1_windows-11"));
   });
 });
@@ -367,7 +359,7 @@ describe("a former name that is in use again", () => {
     expect(screen.queryByRole("button", { name: "Unlink radarr-4k" })).toBeNull();
 
     press("Unlink radarr-old");
-    await confirmDialog();
+    await confirmAsked();
     await waitFor(() => expect(unlinkContainerAlias).toHaveBeenCalledWith("radarr", "radarr-old"));
   });
 });

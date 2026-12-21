@@ -231,14 +231,14 @@ describe("NodeCards", () => {
     expect(c.queryByRole("button", { name: en["nodes.release"] })).toBeNull();
   });
 
-  it("releases a node after asking and says when it is away", async () => {
+  it("releases a node on the second press, after saying it backs up nothing then, and says when it is away", async () => {
     told = false;
     await renderCards([online]);
     fireEvent.click(within(card("n1")).getByRole("button", { name: en["nodes.release"] }));
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog.textContent).toContain("Release vps-falkenstein?");
+    expect(released).toEqual([]);
+    expect(within(card("n1")).getByText(en["nodes.releaseWarn"])).toBeTruthy();
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole("button", { name: en["nodes.release"] }));
+      fireEvent.click(within(card("n1")).getByRole("button", { name: /Really release vps-falkenstein\?/ }));
     });
     expect(released).toEqual(["n1"]);
     expect(changed).toBe(1);
@@ -391,11 +391,12 @@ describe("NodeCards", () => {
 
   it("asks before this server stops planning a computer", async () => {
     await renderCards([{ ...joined, planned: true, placement: "receiver", placementTarget: "https://backup.example.org" }]);
-    fireEvent.click(within(card("c2")).getByRole("switch", { name: en["nodes.planHere"] }));
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog.textContent).toContain(en["nodes.planStopAsk"].replace("{name}", "Arbeitslaptop"));
+    const toggle = within(card("c2")).getByRole("switch", { name: en["nodes.planHere"] });
+    fireEvent.click(toggle);
+    expect(planned).toEqual([]);
+    expect(within(card("c2")).getByText(en["nodes.planStopAsk"].replace("{name}", "Arbeitslaptop"))).toBeTruthy();
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole("button", { name: en["nodes.planStop"] }));
+      fireEvent.click(toggle);
     });
     expect(planned).toEqual([{ id: "c2", on: false }]);
   });

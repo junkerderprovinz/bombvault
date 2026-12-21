@@ -34,9 +34,7 @@ import {
 import {
   ANOMALY_CHANGED_EVENT,
   anomalyErrorText,
-  anomalyEntryName,
   anomalyGroupKey,
-  anomalyHoldQuestion,
   sortClosedAnomalies,
   sortOpenAnomalies,
 } from "../lib/anomalies";
@@ -47,7 +45,6 @@ import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { namedLocal } from "../lib/storageLocations";
 import { useToast } from "../lib/toast";
 import { useAnomalyItems, useAnomalySummary } from "../lib/useAnomalies";
-import { useConfirm } from "../lib/useConfirm";
 import { EmptyArt } from "../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
@@ -126,7 +123,6 @@ export function Anomalies() {
   const { t } = useT();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const { confirm, confirmDialog } = useConfirm();
   const { push } = useToast();
   const phone = openedAsPairedPhone();
   const { items, byTarget, error: itemsFailed, loading: itemsLoading, retry: retryItems } = useAnomalyItems();
@@ -201,9 +197,6 @@ export function Anomalies() {
   }
 
   const settle: SettleFindings = async (list, how) => {
-    const confirmKey = how === "expected" ? "anomaly.action.expected" : "anomaly.action.acknowledge";
-    const question = anomalyHoldQuestion(list, t, phone);
-    if (question && !(await confirm(question.message, { confirmKey, title: question.title }))) return false;
     try {
       const call = how === "expected" ? markAnomaliesExpected : acknowledgeAnomalies;
       const res = await call(list.map((a) => a.id));
@@ -229,8 +222,6 @@ export function Anomalies() {
   // A finding settled on a paired phone keeps its old backups until the person
   // ends that here.
   async function release(a: AnomalyView) {
-    const question = t("anomaly.releaseKeptConfirm").replace("{name}", anomalyEntryName(a, t));
-    if (!(await confirm(question, { confirmKey: "anomaly.action.release", title: t("anomaly.releaseTitle") }))) return;
     try {
       const res = await releaseAnomalyHolds([a.id]);
       if (!res.ok) {
@@ -403,7 +394,6 @@ export function Anomalies() {
           onClose={() => setShownWindow(null)}
         />
       )}
-      {confirmDialog}
     </div>
   );
 }

@@ -128,7 +128,7 @@ describe("replica storage row", () => {
     expect(screen.getByRole("button", { name: en["zfs.replica.restore"] })).toBeTruthy();
   });
 
-  it("brings the picked snapshot back as a new dataset after the question", async () => {
+  it("brings the picked snapshot back as a new dataset on the second press", async () => {
     renderRow();
     fireEvent.click(await screen.findByRole("button", { name: en["zfs.replica.view"] }));
     await openSelect(screen.getByRole("combobox", { name: en["zfs.replica.sheet.snapshot"] }));
@@ -137,9 +137,9 @@ describe("replica storage row", () => {
     expect(screen.getByText(/@bombvault-replica-20261005014000 /)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: en["zfs.replica.restore"] }));
-    expect(await screen.findByText(new RegExp(`from ${older.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} from Backup-NAS`))).toBeTruthy();
+    expect(screen.getByText("It comes back as cache/appdata-bombvault-restore-…, and cache/appdata stays as it is.")).toBeTruthy();
     expect(restores).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: en["zfs.replica.restoreConfirm"] }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["zfs.replica.restoreAsk"]) }));
     await waitFor(() => expect(restores).toEqual(["bombvault-replica-20261005014000"]));
     expect(await screen.findByText("Bringing back: cache/appdata-bombvault-restore-1760003000")).toBeTruthy();
     expect(screen.queryByRole("dialog", { name: "Replica of cache/appdata on Backup-NAS" })).toBeNull();
@@ -150,7 +150,7 @@ describe("replica storage row", () => {
     const { rerender } = renderRow();
     fireEvent.click(await screen.findByRole("button", { name: en["zfs.replica.view"] }));
     fireEvent.click(screen.getByRole("button", { name: en["zfs.replica.restore"] }));
-    fireEvent.click(await screen.findByRole("button", { name: en["zfs.replica.restoreConfirm"] }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["zfs.replica.restoreAsk"]) }));
     await screen.findByText("Bringing back: cache/appdata-bombvault-restore-1760003000");
 
     const done = en["zfs.replica.restoredLocked"]
@@ -175,7 +175,7 @@ describe("replica storage row", () => {
     const { rerender } = renderRow();
     fireEvent.click(await screen.findByRole("button", { name: en["zfs.replica.view"] }));
     fireEvent.click(screen.getByRole("button", { name: en["zfs.replica.restore"] }));
-    fireEvent.click(await screen.findByRole("button", { name: en["zfs.replica.restoreConfirm"] }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["zfs.replica.restoreAsk"]) }));
     await screen.findByText("Bringing back: cache/appdata-bombvault-restore-1760003000");
 
     progress = restoreFrame("running");
@@ -194,7 +194,7 @@ describe("replica storage row", () => {
     const { rerender } = renderRow();
     fireEvent.click(await screen.findByRole("button", { name: en["zfs.replica.view"] }));
     fireEvent.click(screen.getByRole("button", { name: en["zfs.replica.restore"] }));
-    fireEvent.click(await screen.findByRole("button", { name: en["zfs.replica.restoreConfirm"] }));
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en["zfs.replica.restoreAsk"]) }));
     await waitFor(() => expect(restores).toHaveLength(1));
 
     progress = restoreFrame("running");
@@ -220,6 +220,6 @@ describe("replica storage row", () => {
     );
     fireEvent.click(await screen.findByRole("button", { name: en["zfs.replica.view"] }));
     fireEvent.click(screen.getByRole("button", { name: en["zfs.replica.restore"] }));
-    expect(await screen.findByText(/creates it here as tank\/bombvault-restore-…\./)).toBeTruthy();
+    expect(screen.getByText("It comes back as tank/bombvault-restore-…, and tank stays as it is.")).toBeTruthy();
   });
 });

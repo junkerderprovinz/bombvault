@@ -626,7 +626,12 @@ describe("a named repository", () => {
     await click(within(card("Connection")).getByRole("switch", { name: "Available" }));
 
     expect(await screen.findByText(en["repos.disableWarn"].replace("{n}", "2"))).toBeTruthy();
+    expect(screen.getByText(en["storage.offAsk"])).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(updateRepo).not.toHaveBeenCalled();
+
+    await click(within(card("Connection")).getByRole("switch", { name: "Available" }));
+    expect(updateRepo).toHaveBeenCalledWith("archive", { enabled: false });
   });
 
   it("can switch off the protection a local repository already carries, through the repository's route", async () => {
@@ -952,16 +957,14 @@ describe("a target typed in by hand under a destination", () => {
     adoptIntoDestination.mockResolvedValue({ ok: true });
   });
 
-  it("is offered with its address and taken over after a question", async () => {
+  it("is offered with its address, asks on the button and is taken over on the second press", async () => {
     await renderPage("destination:box");
 
     const adopt = card("Already under this storage location");
     expect(within(adopt).getByText("rclone:storagebox:bombvault/appdata-2024")).toBeTruthy();
     await click(within(adopt).getByRole("button", { name: "Take over" }));
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog.textContent).toContain("Should VMs follow the storage location Storage Box?");
     expect(adoptIntoDestination).not.toHaveBeenCalled();
-    await click(within(dialog).getByRole("button", { name: "Take over" }));
+    await click(within(adopt).getByRole("button", { name: new RegExp(en["storage.adopt.takeAsk"]) }));
 
     await waitFor(() => expect(adoptIntoDestination).toHaveBeenCalledWith("box", "t-loose"));
     expect(await screen.findByText("Now following Storage Box: VMs")).toBeTruthy();
@@ -999,7 +1002,7 @@ describe("a location that cannot be shown", () => {
 describe("a location whose repository went away", () => {
   beforeEach(() => stage(location()));
 
-  it("offers to start a new repository and tests again once that is confirmed", async () => {
+  it("offers to start a new repository, asks on the button with a warning and tests again on the second press", async () => {
     testOffsiteTarget.mockResolvedValueOnce({ ok: false, code: "repo-gone", error: "server text" });
     testOffsiteTarget.mockResolvedValueOnce({ ok: true, reachable: true, initialized: false });
     startOverAtLocation.mockResolvedValue({ ok: true });
@@ -1010,8 +1013,9 @@ describe("a location whose repository went away", () => {
     expect(startOverAtLocation).not.toHaveBeenCalled();
 
     await click(screen.getByRole("button", { name: "Start a new repository here" }));
-    const dialog = await screen.findByRole("dialog");
-    await click(within(dialog).getByRole("button", { name: "Start a new repository here" }));
+    expect(startOverAtLocation).not.toHaveBeenCalled();
+    expect(screen.getByText(en["storage.startOverWarn"])).toBeTruthy();
+    await click(screen.getByRole("button", { name: new RegExp(en["storage.startOverAsk"]) }));
 
     await waitFor(() => expect(startOverAtLocation).toHaveBeenCalledWith("destination:box"));
     expect(await screen.findByText("The repository does not exist yet. The first replication creates it.")).toBeTruthy();
@@ -1090,8 +1094,7 @@ describe("a location whose repository went away", () => {
 
     expect(screen.getByText(/The repository that was here is gone/)).toBeTruthy();
     await click(screen.getByRole("button", { name: "Start a new repository here" }));
-    const dialog = await screen.findByRole("dialog");
-    await click(within(dialog).getByRole("button", { name: "Start a new repository here" }));
+    await click(screen.getByRole("button", { name: new RegExp(en["storage.startOverAsk"]) }));
 
     await waitFor(() => expect(startOverAtLocation).toHaveBeenCalledWith("repo:r1"));
     expect(await screen.findByText("The next backup or copy here creates a new repository.")).toBeTruthy();

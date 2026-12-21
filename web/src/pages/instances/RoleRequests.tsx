@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
+import { ConfirmButton } from "../../components/ConfirmButton";
 import { IconConfirm } from "../../components/glyphs";
 import { unixOf } from "../../components/zfs/replica/replicaModel";
 import { decideRole } from "../../lib/api";
@@ -9,7 +10,6 @@ import type { RequestedRole, RoleDecision, RoleRequest } from "../../lib/api";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
-import { useConfirm } from "../../lib/useConfirm";
 import { KeptDeposits, ReleaseRequests } from "./DepositRows";
 import { domainLabelKey } from "./PeerScorecard";
 import { ReceiverServerWindow } from "./ReceiverServerWindow";
@@ -49,7 +49,6 @@ export function RoleRequests({
 }) {
   const { t } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [busy, setBusy] = useState("");
   const [needsServer, setNeedsServer] = useState<RoleRequest | null>(null);
   const named = (key: TranslationKey) => t(key).replaceAll("{peer}", () => instance.name);
@@ -81,12 +80,6 @@ export function RoleRequests({
 
   const allow = (role: RequestedRole, request: RoleRequest) =>
     decide(role, request, { decision: "allow", sections: request.sections }, named("instances.ask.allowed"));
-
-  async function revoke(role: RequestedRole, request: RoleRequest) {
-    const question = named("zfs.receive.revokeQuestion") + " " + named(REVOKE_TEXT[role]);
-    if (!(await confirm(question, { confirmKey: "zfs.receive.revokeConfirm" }))) return;
-    await decide(role, request, { decision: "revoke" }, t("zfs.receive.revoked"));
-  }
 
   // A request for a share says so, since its copies bypass the receiving server.
   const sections = (request: RoleRequest) =>
@@ -134,11 +127,13 @@ export function RoleRequests({
                 />
               </>
             ) : (
-              <Button
+              <ConfirmButton
                 label={t("zfs.receive.revoke")}
                 labelKey="zfs.receive.revoke"
                 tone="neutral"
-                onClick={() => void revoke(role, request)}
+                question={t("instances.grant.revokeAsk")}
+                warning={named(REVOKE_TEXT[role])}
+                onConfirm={() => void decide(role, request, { decision: "revoke" }, t("zfs.receive.revoked"))}
                 disabled={busy !== ""}
                 busy={busy === `${request.id}:revoke`}
               />
@@ -151,7 +146,6 @@ export function RoleRequests({
       ) : (
         <KeptDeposits kept={state.deposits.kept.filter((d) => d.ownerId === instance.memberId)} state={state} />
       )}
-      {confirmDialog}
       {needsServer && (
         <ReceiverServerWindow
           t={t}

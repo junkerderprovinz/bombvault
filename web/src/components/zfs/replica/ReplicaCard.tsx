@@ -11,13 +11,13 @@ import type {
 import { humanBytes } from "../../../lib/forecast";
 import { useT, type TranslationKey } from "../../../lib/i18n";
 import { formatDuration, relativeTime } from "../../../lib/reltime";
-import { useConfirm } from "../../../lib/useConfirm";
 import { useDebouncedSave } from "../../../lib/useDebouncedSave";
 import { useToast } from "../../../lib/toast";
 import { zfsCodeSentence } from "../../../lib/zfsCodes";
 import { Badge } from "../../Badge";
 import { Button } from "../../Button";
 import { CadenceBuilder, EXACT_CADENCE_MODES } from "../../CadenceBuilder";
+import { ConfirmButton } from "../../ConfirmButton";
 import { InfoBubble } from "../../InfoBubble";
 import { NumberField } from "../../NumberField";
 import { SelectField } from "../../SelectField";
@@ -83,7 +83,6 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
   const { replica, reload, running, shownName } = useReplicateNow(itemId, name);
   const { servers, reload: reloadServers } = useReplicaServers();
   const group = useGroup();
-  const { confirm, confirmDialog } = useConfirm();
   const [draft, setDraft] = useState<ZFSReplicaPatch>({});
   const [adding, setAdding] = useState(false);
   const { debouncedSave } = useDebouncedSave();
@@ -165,9 +164,6 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
   // The folder carries the instance id of an earlier install of this
   // BombVault, which a fresh database does not have any more.
   async function takeOver() {
-    if (!(await confirm(t("zfs.replica.takeOverConfirm").replace("{server}", () => shownName), { confirmKey: "zfs.replica.takeOver" }))) {
-      return;
-    }
     try {
       const res = await takeOverZFSReplicaFolder(itemId);
       if (!res.ok) {
@@ -207,7 +203,6 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
 
   return (
     <div className="relative glim-notch-card flex flex-col gap-4 glim-card p-4">
-      {confirmDialog}
       <h3 className="flex items-center">
         <Badge tone="heading" size="heading" wrap>
           {t("zfs.replica.title")}
@@ -260,7 +255,14 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
           <p className="flex-1 min-w-0 text-xs text-stone-textSub">
             {`${t("zfs.code.target-owned")} ${t("zfs.replica.takeOverText")}`}
           </p>
-          <Button label={t("zfs.replica.takeOver")} labelKey="zfs.replica.takeOver" tone="neutral" onClick={() => void takeOver()} />
+          <ConfirmButton
+            label={t("zfs.replica.takeOver")}
+            labelKey="zfs.replica.takeOver"
+            tone="neutral"
+            question={t("zfs.replica.takeOverAsk")}
+            warning={t("zfs.replica.takeOverWarn").replace("{server}", () => shownName)}
+            onConfirm={() => void takeOver()}
+          />
         </div>
       )}
 

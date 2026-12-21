@@ -176,28 +176,26 @@ describe("the run window of the overview", () => {
 describe("the run window on a phone", () => {
   beforeEach(() => setDesktop(false));
 
-  it("asks before it starts a pass, and a no leaves the server alone", async () => {
+  it("asks on its button before it starts a pass, and left alone it starts nothing", async () => {
     server.runs = [plex];
     await renderPage();
 
     fireEvent.click(screen.getByRole("button", { name: START }));
     await tick(0);
-    const question = screen.getByText(en["home.newBackupConfirm"]).closest("[role='dialog'],[role='alertdialog']") as HTMLElement;
-    fireEvent.click(within(question).getByRole("button", { name: en["common.cancel"] }));
-    await tick(0);
+    expect(screen.getByText(en["home.everythingWarn"])).toBeTruthy();
+    await tick(5_000);
 
     expect(started()).toBe(0);
     expect(screen.getByRole("button", { name: START })).toBeTruthy();
   });
 
-  it("starts the pass on a yes and opens its run as a sheet", async () => {
+  it("starts the pass on the second press and opens its run as a sheet", async () => {
     server.runs = [plex];
     await renderPage();
 
     fireEvent.click(screen.getByRole("button", { name: START }));
     await tick(0);
-    const question = screen.getByText(en["home.newBackupConfirm"]).closest("[role='dialog'],[role='alertdialog']") as HTMLElement;
-    fireEvent.click(within(question).getByRole("button", { name: en["settings.everythingTitle"] }));
+    fireEvent.click(screen.getByRole("button", { name: en["home.everythingAsk"] }));
     await tick(0);
     server.runs = [pass, plex];
     await tick(700);
@@ -211,8 +209,7 @@ describe("the run window on a phone", () => {
     await renderPage();
     fireEvent.click(screen.getByRole("button", { name: START }));
     await tick(0);
-    const question = screen.getByText(en["home.newBackupConfirm"]).closest("[role='dialog'],[role='alertdialog']") as HTMLElement;
-    fireEvent.click(within(question).getByRole("button", { name: en["settings.everythingTitle"] }));
+    fireEvent.click(screen.getByRole("button", { name: en["home.everythingAsk"] }));
     await tick(0);
     server.runs = [pass, plex];
     await tick(700);

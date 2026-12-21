@@ -1276,14 +1276,14 @@ describe("a right click on a row", () => {
     expect(menuItems()).toEqual(["Back up now", "Open", "Select"]);
   });
 
-  it("asks once before a container is stopped for its backup", async () => {
+  it("asks once in the menu before a container is stopped for its backup", async () => {
     backupNow.mockResolvedValue({ ok: true, started: true });
     await renderPage();
     await rightClick(row("plex"));
     await chooseFromMenu("Back up now");
     expect(backupNow).not.toHaveBeenCalled();
-    expect(screen.getByText(en["containers.stopWarning"])).toBeTruthy();
-    await press(within(screen.getByRole("dialog")).getByRole("button", { name: "Back up now" }));
+    expect(screen.getByText(en["containers.stopWarn"])).toBeTruthy();
+    await chooseFromMenu(en["containers.stopAsk"]);
     expect(backupNow).toHaveBeenCalledWith("plex");
 
     await rightClick(row("plex"));
@@ -1300,14 +1300,15 @@ describe("a right click on a row", () => {
     expect(pushed).toEqual([{ message: "a backup is already running", severity: "warn" }]);
   });
 
-  it("cancels a running backup after asking", async () => {
+  it("cancels a running backup on the second choice", async () => {
     cancelBackup.mockResolvedValue({ ok: true, cancelled: true });
     await renderPage();
     progress({ key: "container:plex", phase: "backup", percent: 20, active: true });
     await rightClick(row("plex"));
     expect(menuItems()[0]).toBe("Cancel backup");
     await chooseFromMenu("Cancel backup");
-    await press(within(screen.getByRole("dialog")).getByRole("button", { name: "Confirm" }));
+    expect(cancelBackup).not.toHaveBeenCalled();
+    await chooseFromMenu(en["backup.cancelAsk"].replace("{name}", "plex"));
     expect(cancelBackup).toHaveBeenCalledWith("container:plex");
   });
 
@@ -1675,6 +1676,8 @@ describe("on a phone", () => {
     await renderPage();
     await press(action("Back up everything now")!);
     expect(backupEverythingNow).not.toHaveBeenCalled();
-    expect(screen.getByText(en["home.newBackupConfirm"])).toBeTruthy();
+    expect(screen.getByText(en["home.everythingWarn"])).toBeTruthy();
+    await press(action(en["home.everythingAsk"])!);
+    expect(backupEverythingNow).toHaveBeenCalled();
   });
 });

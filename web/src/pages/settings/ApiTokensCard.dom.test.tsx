@@ -13,6 +13,7 @@ const createApiToken = vi.fn();
 const getApiTokenActivity = vi.fn();
 const revokeApiToken = vi.fn();
 const purgeApiToken = vi.fn();
+const rotateApiToken = vi.fn();
 
 vi.mock("../../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../lib/api")>();
@@ -23,6 +24,7 @@ vi.mock("../../lib/api", async (importOriginal) => {
     getApiTokenActivity: (...a: unknown[]) => getApiTokenActivity(...a),
     revokeApiToken: (...a: unknown[]) => revokeApiToken(...a),
     purgeApiToken: (...a: unknown[]) => purgeApiToken(...a),
+    rotateApiToken: (...a: unknown[]) => rotateApiToken(...a),
   };
 });
 
@@ -81,6 +83,7 @@ beforeEach(() => {
   getApiTokenActivity.mockReset();
   revokeApiToken.mockReset();
   purgeApiToken.mockReset();
+  rotateApiToken.mockReset();
 });
 
 afterEach(cleanup);
@@ -167,26 +170,34 @@ describe("ApiTokensCard", () => {
     expect(document.querySelector("[aria-expanded]")).toBeNull();
   });
 
-  it("revokes a token only on the second press", async () => {
+  it("revokes a token only on the second press and says it stops for good", async () => {
     await renderCard(payload({ tokens: [token()] }));
     revokeApiToken.mockResolvedValue({ ok: true });
     fireEvent.click(await screen.findByRole("button", { name: en["mcp.revoke"] }));
-    const dialog = () => within(screen.getByRole("dialog"));
-    fireEvent.click(dialog().getByRole("button", { name: en["mcp.revoke"] }));
     expect(revokeApiToken).not.toHaveBeenCalled();
-    fireEvent.click(dialog().getByRole("button", { name: en["confirmButton.remove"] }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText(en["mcp.revokeWarn"].replace("{name}", "Uptime Kuma"))).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: en["api.revokeAsk"] }));
     await waitFor(() => expect(revokeApiToken).toHaveBeenCalledTimes(1));
     expect(revokeApiToken).toHaveBeenCalledWith("t1");
+  });
+
+  it("replaces a token only on the second press and says the old one stops", async () => {
+    await renderCard(payload({ tokens: [token()] }));
+    rotateApiToken.mockResolvedValue({ ok: true, key: "bvapi_new", item: token({ hint: "n3w1" }) });
+    fireEvent.click(await screen.findByRole("button", { name: en["api.rotate"] }));
+    expect(rotateApiToken).not.toHaveBeenCalled();
+    expect(screen.getByText(en["api.rotateWarn"].replace("{name}", "Uptime Kuma"))).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: en["api.rotateAsk"] }));
+    await waitFor(() => expect(rotateApiToken).toHaveBeenCalledWith("t1"));
   });
 
   it("deletes a revoked token only on the second press", async () => {
     await renderCard(payload({ revoked: [token({ id: "t2", label: "Old script", revokedAt: 1_700_000_200 })] }));
     purgeApiToken.mockResolvedValue({ ok: true });
     fireEvent.click(await screen.findByRole("button", { name: en["common.delete"] }));
-    const dialog = () => within(screen.getByRole("dialog"));
-    fireEvent.click(dialog().getByRole("button", { name: en["common.delete"] }));
     expect(purgeApiToken).not.toHaveBeenCalled();
-    fireEvent.click(dialog().getByRole("button", { name: en["confirmButton.delete"] }));
+    fireEvent.click(screen.getByRole("button", { name: en["confirmButton.delete"] }));
     await waitFor(() => expect(purgeApiToken).toHaveBeenCalledTimes(1));
     expect(purgeApiToken).toHaveBeenCalledWith("t2");
   });

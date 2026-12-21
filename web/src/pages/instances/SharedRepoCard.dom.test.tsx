@@ -211,7 +211,7 @@ describe("SharedRepoCard", () => {
     expect(screen.queryByText(named("shared.joinAsk", "cellar"), { exact: false })).toBeNull();
   });
 
-  it("removes a member only after a question that says only a new repository shuts it out for good", async () => {
+  it("removes a member on the second press, after saying only a new repository shuts it out for good", async () => {
     initial = withMembers;
     await renderCard();
 
@@ -219,13 +219,10 @@ describe("SharedRepoCard", () => {
       fireEvent.click(screen.getAllByRole("button", { name: en["shared.remove"] })[0]);
     });
     expect(removed).toEqual([]);
-    const ask = named("shared.removeAsk", "attic");
-    expect(ask).toContain("only a new repository shuts a server out for good");
-    expect(screen.getByText(ask)).toBeTruthy();
+    expect(screen.getByText(named("shared.removeWarn", "attic"))).toBeTruthy();
 
-    const buttons = screen.getAllByRole("button", { name: en["shared.remove"] });
     await act(async () => {
-      fireEvent.click(buttons[buttons.length - 1]);
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(en["confirmButton.remove"]) }));
     });
     expect(removed).toEqual(["m-attic"]);
     expect(screen.queryByText("attic")).toBeNull();
@@ -255,12 +252,10 @@ describe("SharedRepoCard", () => {
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: en["shared.former.forget"] }));
     });
-    const go = screen.getAllByRole("button", { name: en["shared.former.forget"] }).at(-1)!;
-    expect((go as HTMLButtonElement).disabled).toBe(false);
-    fireEvent.click(go);
     expect(forgotten).toEqual([]);
+    expect(screen.getByText(named("shared.former.warn", "attic"))).toBeTruthy();
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: en["confirmButton.delete"] }));
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(en["shared.former.ask"]) }));
     });
     expect(forgotten).toEqual([["sr-1", "bv-attic", "attic"]]);
     expect(await screen.findByText(named("shared.former.started", "attic"))).toBeTruthy();
@@ -272,20 +267,21 @@ describe("SharedRepoCard", () => {
     expect(screen.getByText(/disk full/)).toBeTruthy();
   });
 
-  it("keeps a member when the question is cancelled", async () => {
+  it("keeps a member when Escape takes the question back", async () => {
     initial = withMembers;
     await renderCard();
     await act(async () => {
       fireEvent.click(screen.getAllByRole("button", { name: en["shared.remove"] })[0]);
     });
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: en["common.cancel"] }));
+      fireEvent.keyDown(screen.getByRole("button", { name: new RegExp(en["confirmButton.remove"]) }), { key: "Escape" });
     });
+    expect(screen.queryByRole("button", { name: new RegExp(en["confirmButton.remove"]) })).toBeNull();
     expect(removed).toEqual([]);
     expect(screen.getByText("attic")).toBeTruthy();
   });
 
-  it("says plainly that another server took the repository over and takes it back after a question", async () => {
+  it("says plainly that another server took the repository over and takes it back on the second press", async () => {
     initial = server;
     holdings = [{ repo: "sr1", takenBy: "cube", takenAt: Math.floor(Date.now() / 1000) - 60 }];
     await renderCard();
@@ -295,10 +291,9 @@ describe("SharedRepoCard", () => {
       fireEvent.click(screen.getByRole("button", { name: en["shared.takeBack"] }));
     });
     expect(takenBack).toEqual([]);
-    expect(screen.getByText(named("shared.takeBackAsk", "cube"))).toBeTruthy();
-    const buttons = screen.getAllByRole("button", { name: en["shared.takeBack"] });
+    expect(screen.getByText(named("shared.takeBackWarn", "cube"))).toBeTruthy();
     await act(async () => {
-      fireEvent.click(buttons[buttons.length - 1]);
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(en["shared.takeBackAsk"]) }));
     });
     expect(takenBack).toEqual(["sr1"]);
     expect(screen.queryByText(named("shared.takenOver", "cube"))).toBeNull();

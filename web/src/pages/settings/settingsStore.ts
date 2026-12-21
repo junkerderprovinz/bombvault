@@ -14,7 +14,6 @@ import { destinationsChanged } from "../../lib/useDestinations";
 import { reposChanged } from "../../lib/useNamedRepos";
 import { storageLocationsChanged } from "../../lib/useStorageLocations";
 import { placementChanged } from "../../lib/placementEvents";
-import { useConfirm } from "../../lib/useConfirm";
 import { placementErrorText, pushSaveWarnings } from "../../lib/placementCodes";
 import type { Settings, Container, VM } from "../../lib/api";
 import { useT } from "../../lib/i18n";
@@ -60,7 +59,6 @@ export function rebaseSettings(live: Settings, base: Settings, fresh: Settings):
 export function useSettingsStore() {
   const { t, lang } = useT();
   const { push } = useToast();
-  const { confirm, confirmDialog } = useConfirm();
   const [allTargets, setAllTargets] = useState<OffsiteTarget[]>([]);
   useEffect(() => {
     const load = () => {
@@ -349,29 +347,20 @@ export function useSettingsStore() {
   }
 
   // Switching every dump off at once can leave a database with no consistent
-  // copy at all, and the containers it happens to are named before it does.
-  // Only a dump that runs today can be lost, and "unknown" coverage cannot
-  // carry the claim that the dump is the only consistent copy. A label naming
-  // the engine wins over the switch on the card.
-  async function toggleDbDumps(next: boolean) {
-    if (!next) {
-      const atRisk = containers
-        .filter(
-          (c) =>
-            c.dbTier !== "" &&
-            (!c.dbDumpOff || c.dbTier === "label") &&
-            !c.dbDumpLabelOff &&
-            (c.dbTier !== "lookalike" || c.dbDumpEngine !== "") &&
-            (c.dbDataCoverage === "live" || c.dbDataCoverage === "none")
-        )
-        .map((c) => c.name);
-      const question = atRisk.length
-        ? t("settings.dbDumpsOffConfirm", atRisk.length).replace("{names}", atRisk.join(", "))
-        : t("settings.dbDumpsOffConfirmPlain");
-      if (!(await confirm(question, { confirmKey: "common.confirm" }))) return;
-    }
-    await toggleDomainEnabled("dbDumpsEnabled", next);
-  }
+  // copy at all, so the switch names those containers while it asks. Only a
+  // dump that runs today can be lost, and "unknown" coverage cannot carry the
+  // claim that the dump is the only consistent copy. A label naming the engine
+  // wins over the switch on the card.
+  const dumpsOnlyCopy = containers
+    .filter(
+      (c) =>
+        c.dbTier !== "" &&
+        (!c.dbDumpOff || c.dbTier === "label") &&
+        !c.dbDumpLabelOff &&
+        (c.dbTier !== "lookalike" || c.dbDumpEngine !== "") &&
+        (c.dbDataCoverage === "live" || c.dbDataCoverage === "none")
+    )
+    .map((c) => c.name);
 
   // autoSaveField is toggleDomainEnabled's optimistic flip, save and revert for
   // the toggles of the encryption and image-cleanup cards, with busy and shake
@@ -618,7 +607,6 @@ export function useSettingsStore() {
     hostMountRoot,
     platformKind,
     platformSet,
-    confirmDialog,
     allTargets,
     authEnabled,
     setAuthEnabled,
@@ -630,7 +618,7 @@ export function useSettingsStore() {
     applyImportedSettings,
     fieldPulse,
     toggleDomainEnabled,
-    toggleDbDumps,
+    dumpsOnlyCopy,
     domainToggleBusy,
     domainToggleShake,
     autoSaveField,
