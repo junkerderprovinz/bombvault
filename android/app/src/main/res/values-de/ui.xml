@@ -460,8 +460,8 @@
     <string name="ui_number">Anzahl</string>
     <string name="ui_unit">Einheit</string>
     <string name="ui_privacy">Datenschutzerklärung</string>
-    <string name="ui_report_tip">Schick den Fehlerbericht mit, wenn du etwas meldest. Er landet in der Zwischenablage, und es stehen weder Adresse noch Name noch Phrase drin.</string>
-    <string name="ui_report_copied">Der Bericht ist kopiert.</string>
+    <string name="ui_report_tip">Schick den Fehlerbericht mit, wenn du etwas meldest. Du speicherst ihn als ZIP-Datei, wo du magst, und es stehen weder Passwort noch Schlüssel noch Phrase drin.</string>
+    <string name="ui_report_saved">Der Bericht ist gespeichert.</string>
     <string name="ui_version_tip">Updates kommen von dort, wo du die App her hast.</string>
     <string name="ui_sched_when">Wann</string>
     <string name="ui_sched_every">Alle</string>

@@ -1,6 +1,5 @@
 package bombvault.halleluja.design.ui
 
-import android.os.Build
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -55,7 +54,7 @@ fun InfoPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.st
         Component(c, "rclone", stringResource(R.string.ui_component_rclone), c.versions?.rclone, "https://github.com/rclone/rclone")
         Component(c, "GlimStone", stringResource(R.string.ui_component_glimstone), GLIMSTONE, "$HOME/glimstone")
     }
-    Card(stringResource(R.string.ui_card_help), stringResource(R.string.ui_report_tip)) { Help(c, host) }
+    Card(stringResource(R.string.ui_card_help), stringResource(R.string.ui_report_tip)) { Help(c) }
     Card(stringResource(R.string.ui_card_about)) { About(c) }
 }
 
@@ -76,25 +75,16 @@ private fun Component(c: AppController, name: String, tip: String, version: Stri
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Help(c: AppController, host: HostState) {
+private fun Help(c: AppController) {
     val colors = GlimTheme.colors
     val gap = Arrangement.spacedBy(GlimMetrics.space4)
-    val report = """
-        app:      ${host.version} (versionCode ${host.versionCode})
-        platform: android ${Build.VERSION.RELEASE}
-        language: ${appLocale().language}
-        look:     theme=${c.theme.name.lowercase()} accent=${c.look.accent.ifEmpty { "system" }} rainbow=${if (c.look.rainbow) "on" else "off"}
-    """.trimIndent()
     Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
         GlimText(stringResource(R.string.ui_about_talk), color = colors.stoneTextSub)
         FlowRow(horizontalArrangement = gap, verticalArrangement = gap) {
             LinkTile("GitHub", GlimGlyphs.github, colors.brandGithub, { c.host.link(REPO) })
             LinkTile("Discord", GlimGlyphs.discord, colors.brandDiscord, { c.host.link("https://discord.gg/RSdmzWtN25") })
             LinkTile(stringResource(R.string.ui_help_guide), GlimGlyphs.book, colors.brandDocs, { c.host.link("$REPO/blob/main/docs/android.md") })
-            LinkTile(stringResource(R.string.ui_report), GlimGlyphs.diagnostics, colors.brandGithub, {
-                c.host.copy(report)
-                c.say(R.string.ui_report_copied)
-            })
+            LinkTile(stringResource(R.string.ui_report), GlimGlyphs.diagnostics, colors.brandGithub, { c.host.saveReport() })
         }
     }
 }

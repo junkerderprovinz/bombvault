@@ -460,8 +460,8 @@
     <string name="ui_number">संख्या</string>
     <string name="ui_unit">इकाई</string>
     <string name="ui_privacy">गोपनीयता नीति</string>
-    <string name="ui_report_tip">जब तुम कुछ रिपोर्ट करो तो बग रिपोर्ट साथ भेजो। यह क्लिपबोर्ड में जाती है, और इसमें कोई पता, नाम या वाक्यांश नहीं होता।</string>
-    <string name="ui_report_copied">रिपोर्ट कॉपी हो गई है।</string>
+    <string name="ui_report_tip">जब तुम कुछ रिपोर्ट करो तो बग रिपोर्ट साथ भेजो। यह एक ZIP फ़ाइल है जिसे तुम जहाँ चाहो सहेज सकते हो, और इसमें कोई पासवर्ड, कुंजी या वाक्यांश नहीं होता।</string>
+    <string name="ui_report_saved">रिपोर्ट सहेज ली गई है।</string>
     <string name="ui_version_tip">अपडेट वहीं से आते हैं जहाँ से तुमने ऐप लिया था।</string>
     <string name="ui_sched_when">कब</string>
     <string name="ui_sched_every">हर</string>

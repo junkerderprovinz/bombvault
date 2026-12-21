@@ -460,8 +460,8 @@
     <string name="ui_number">Fjöldi</string>
     <string name="ui_unit">Eining</string>
     <string name="ui_privacy">Persónuverndarstefna</string>
-    <string name="ui_report_tip">Sendu villuskýrsluna með þegar þú tilkynnir eitthvað. Hún fer á klippiborðið og í henni er hvorki vistfang, nafn né setning.</string>
-    <string name="ui_report_copied">Skýrslan er afrituð.</string>
+    <string name="ui_report_tip">Sendu villuskýrsluna með þegar þú tilkynnir eitthvað. Hún er ZIP-skrá sem þú vistar þar sem þú vilt, og í henni er hvorki lykilorð, lykill né setning.</string>
+    <string name="ui_report_saved">Skýrslan er vistuð.</string>
     <string name="ui_version_tip">Uppfærslur koma þaðan sem þú fékkst forritið.</string>
     <string name="ui_sched_when">Hvenær</string>
     <string name="ui_sched_every">Á</string>

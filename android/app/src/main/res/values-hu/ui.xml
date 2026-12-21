@@ -460,8 +460,8 @@
     <string name="ui_number">Mennyiség</string>
     <string name="ui_unit">Egység</string>
     <string name="ui_privacy">Adatvédelmi irányelvek</string>
-    <string name="ui_report_tip">Küldd el a hibajelentést is, amikor bejelentesz valamit. A vágólapra kerül, és nincs benne sem cím, sem név, sem jelmondat.</string>
-    <string name="ui_report_copied">A jelentés a vágólapra került.</string>
+    <string name="ui_report_tip">Küldd el a hibajelentést is, amikor bejelentesz valamit. Ez egy ZIP-fájl, amelyet oda mentesz, ahová szeretnéd, és nincs benne sem jelszó, sem kulcs, sem jelmondat.</string>
+    <string name="ui_report_saved">A jelentés mentve.</string>
     <string name="ui_version_tip">A frissítések onnan jönnek, ahonnan az appot letöltötted.</string>
     <string name="ui_sched_when">Mikor</string>
     <string name="ui_sched_every">Minden</string>

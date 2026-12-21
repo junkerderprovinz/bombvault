@@ -460,8 +460,8 @@
     <string name="ui_number">Liczba</string>
     <string name="ui_unit">Jednostka</string>
     <string name="ui_privacy">Polityka prywatności</string>
-    <string name="ui_report_tip">Dołącz raport o błędzie, gdy coś zgłaszasz. Trafia do schowka i nie zawiera żadnego adresu, imienia ani frazy.</string>
-    <string name="ui_report_copied">Raport jest skopiowany.</string>
+    <string name="ui_report_tip">Dołącz raport o błędzie, gdy coś zgłaszasz. To plik ZIP, który zapisujesz, gdzie chcesz, i nie zawiera żadnego hasła, klucza ani frazy.</string>
+    <string name="ui_report_saved">Raport jest zapisany.</string>
     <string name="ui_version_tip">Aktualizacje przychodzą stamtąd, skąd masz aplikację.</string>
     <string name="ui_sched_when">Kiedy</string>
     <string name="ui_sched_every">Co</string>

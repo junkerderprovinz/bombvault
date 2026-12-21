@@ -115,8 +115,11 @@ The links to the manual, GitHub, Discord, PayPal, Buy Me a Coffee, Shizuku and
 the version numbers open in your browser. The app itself sends nothing there.
 **Crypto** copies a Bitcoin address to the clipboard.
 
-**Copy report** puts the app version, the Android version, the language and the
-look on the clipboard, for you to paste into a bug report. Nothing is sent.
+**Bug report** saves a ZIP file wherever you choose, for you to attach to a bug
+report. It holds the app and Android versions, the phone model, the language,
+the look, the app's settings and the engine's log. Passwords, keys, the phrase
+and the names and addresses of your servers stay out, and so do passwords and
+tokens in the addresses the log names. Nothing is sent.
 
 The app makes no other network requests.
 

@@ -460,8 +460,8 @@
     <string name="ui_number">Број</string>
     <string name="ui_unit">Јединица</string>
     <string name="ui_privacy">Политика приватности</string>
-    <string name="ui_report_tip">Пошаљи извештај о грешци кад нешто пријављујеш. Иде у привремену меморију и не садржи ни адресу, ни име, ни фразу.</string>
-    <string name="ui_report_copied">Извештај је копиран.</string>
+    <string name="ui_report_tip">Пошаљи извештај о грешци кад нешто пријављујеш. То је ZIP датотека коју чуваш где год желиш и не садржи ни лозинку, ни кључ, ни фразу.</string>
+    <string name="ui_report_saved">Извештај је сачуван.</string>
     <string name="ui_version_tip">Ажурирања стижу оданде одакле имаш апликацију.</string>
     <string name="ui_sched_when">Када</string>
     <string name="ui_sched_every">Сваких</string>

@@ -460,8 +460,8 @@
     <string name="ui_number">Quantitat</string>
     <string name="ui_unit">Unitat</string>
     <string name="ui_privacy">Política de privadesa</string>
-    <string name="ui_report_tip">Envia l\'informe d\'errors quan informis d\'alguna cosa. Va al porta-retalls i no conté cap adreça, nom ni frase.</string>
-    <string name="ui_report_copied">L\'informe s\'ha copiat.</string>
+    <string name="ui_report_tip">Envia l\'informe d\'errors quan informis d\'alguna cosa. És un fitxer ZIP que deses on vulguis, i no conté cap contrasenya, clau ni frase.</string>
+    <string name="ui_report_saved">L\'informe s\'ha desat.</string>
     <string name="ui_version_tip">Les actualitzacions arriben des d\'on vas aconseguir l\'app.</string>
     <string name="ui_sched_when">Quan</string>
     <string name="ui_sched_every">Cada</string>

@@ -460,8 +460,8 @@
     <string name="ui_number">Määrä</string>
     <string name="ui_unit">Yksikkö</string>
     <string name="ui_privacy">Tietosuojaseloste</string>
-    <string name="ui_report_tip">Lähetä virheraportti mukana, kun ilmoitat jostain. Se menee leikepöydälle, eikä siinä ole osoitetta, nimeä eikä lausetta.</string>
-    <string name="ui_report_copied">Raportti on kopioitu.</string>
+    <string name="ui_report_tip">Lähetä virheraportti mukana, kun ilmoitat jostain. Se on ZIP-tiedosto, jonka tallennat minne haluat, eikä siinä ole salasanaa, avainta eikä lausetta.</string>
+    <string name="ui_report_saved">Raportti on tallennettu.</string>
     <string name="ui_version_tip">Päivitykset tulevat sieltä, mistä hankit sovelluksen.</string>
     <string name="ui_sched_when">Milloin</string>
     <string name="ui_sched_every">Joka</string>

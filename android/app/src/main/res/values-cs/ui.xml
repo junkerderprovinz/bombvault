@@ -460,8 +460,8 @@
     <string name="ui_number">Počet</string>
     <string name="ui_unit">Jednotka</string>
     <string name="ui_privacy">Zásady ochrany osobních údajů</string>
-    <string name="ui_report_tip">Když něco hlásíš, přilož hlášení o chybě. Uloží se do schránky a neobsahuje žádnou adresu, jméno ani frázi.</string>
-    <string name="ui_report_copied">Hlášení je zkopírované.</string>
+    <string name="ui_report_tip">Když něco hlásíš, přilož hlášení o chybě. Je to soubor ZIP, který si uložíš, kam chceš, a neobsahuje žádné heslo, klíč ani frázi.</string>
+    <string name="ui_report_saved">Hlášení je uložené.</string>
     <string name="ui_version_tip">Aktualizace přicházejí odtud, odkud máš aplikaci.</string>
     <string name="ui_sched_when">Kdy</string>
     <string name="ui_sched_every">Každých</string>

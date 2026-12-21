@@ -460,8 +460,8 @@
     <string name="ui_number">Αριθμός</string>
     <string name="ui_unit">Μονάδα</string>
     <string name="ui_privacy">Πολιτική απορρήτου</string>
-    <string name="ui_report_tip">Στείλε μαζί την αναφορά σφάλματος όταν αναφέρεις κάτι. Πηγαίνει στο πρόχειρο και δεν περιέχει διεύθυνση, όνομα ή φράση.</string>
-    <string name="ui_report_copied">Η αναφορά αντιγράφηκε.</string>
+    <string name="ui_report_tip">Στείλε μαζί την αναφορά σφάλματος όταν αναφέρεις κάτι. Είναι ένα αρχείο ZIP που το αποθηκεύεις όπου θέλεις, και δεν περιέχει κωδικό πρόσβασης, κλειδί ή φράση.</string>
+    <string name="ui_report_saved">Η αναφορά αποθηκεύτηκε.</string>
     <string name="ui_version_tip">Οι ενημερώσεις έρχονται από εκεί που πήρες την εφαρμογή.</string>
     <string name="ui_sched_when">Πότε</string>
     <string name="ui_sched_every">Κάθε</string>

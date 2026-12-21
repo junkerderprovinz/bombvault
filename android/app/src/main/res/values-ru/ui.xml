@@ -460,8 +460,8 @@
     <string name="ui_number">Число</string>
     <string name="ui_unit">Единица</string>
     <string name="ui_privacy">Политика конфиденциальности</string>
-    <string name="ui_report_tip">Приложи отчёт об ошибке, когда о чём-то сообщаешь. Он попадает в буфер обмена и не содержит ни адреса, ни имени, ни фразы.</string>
-    <string name="ui_report_copied">Отчёт скопирован.</string>
+    <string name="ui_report_tip">Приложи отчёт об ошибке, когда о чём-то сообщаешь. Это ZIP-файл, который ты сохраняешь куда хочешь, и в нём нет ни пароля, ни ключа, ни фразы.</string>
+    <string name="ui_report_saved">Отчёт сохранён.</string>
     <string name="ui_version_tip">Обновления приходят оттуда, откуда у тебя приложение.</string>
     <string name="ui_sched_when">Когда</string>
     <string name="ui_sched_every">Каждые</string>

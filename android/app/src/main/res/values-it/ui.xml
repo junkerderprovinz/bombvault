@@ -460,8 +460,8 @@
     <string name="ui_number">Quantità</string>
     <string name="ui_unit">Unità</string>
     <string name="ui_privacy">Informativa sulla privacy</string>
-    <string name="ui_report_tip">Allega il rapporto errori quando segnali qualcosa. Finisce negli appunti e non contiene indirizzo, nome né frase.</string>
-    <string name="ui_report_copied">Il rapporto è copiato.</string>
+    <string name="ui_report_tip">Allega il rapporto errori quando segnali qualcosa. È un file ZIP che salvi dove vuoi, e non contiene password, chiave né frase.</string>
+    <string name="ui_report_saved">Il rapporto è salvato.</string>
     <string name="ui_version_tip">Gli aggiornamenti arrivano da dove hai preso l\'app.</string>
     <string name="ui_sched_when">Quando</string>
     <string name="ui_sched_every">Ogni</string>

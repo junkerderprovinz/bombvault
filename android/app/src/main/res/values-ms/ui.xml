@@ -460,8 +460,8 @@
     <string name="ui_number">Bilangan</string>
     <string name="ui_unit">Unit</string>
     <string name="ui_privacy">Dasar privasi</string>
-    <string name="ui_report_tip">Sertakan laporan pepijat apabila anda melaporkan sesuatu. Ia disalin ke papan keratan, dan tidak mengandungi sebarang alamat, nama atau frasa.</string>
-    <string name="ui_report_copied">Laporan telah disalin.</string>
+    <string name="ui_report_tip">Sertakan laporan pepijat apabila anda melaporkan sesuatu. Ia fail ZIP yang anda simpan di mana sahaja, dan tidak mengandungi sebarang kata laluan, kunci atau frasa.</string>
+    <string name="ui_report_saved">Laporan telah disimpan.</string>
     <string name="ui_version_tip">Kemas kini datang dari tempat anda mendapatkan apl ini.</string>
     <string name="ui_sched_when">Bila</string>
     <string name="ui_sched_every">Setiap</string>

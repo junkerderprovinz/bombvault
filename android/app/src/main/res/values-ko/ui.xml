@@ -460,8 +460,8 @@
     <string name="ui_number">개수</string>
     <string name="ui_unit">단위</string>
     <string name="ui_privacy">개인정보 처리방침</string>
-    <string name="ui_report_tip">문제를 알릴 때 버그 보고서를 같이 보내 주세요. 클립보드에 복사되고, 주소나 이름, 문구는 들어 있지 않아요.</string>
-    <string name="ui_report_copied">보고서를 복사했어요.</string>
+    <string name="ui_report_tip">문제를 알릴 때 버그 보고서를 같이 보내 주세요. 원하는 곳에 저장하는 ZIP 파일이고, 비밀번호나 키, 문구는 들어 있지 않아요.</string>
+    <string name="ui_report_saved">보고서를 저장했어요.</string>
     <string name="ui_version_tip">업데이트는 앱을 받은 곳에서 받을 수 있어요.</string>
     <string name="ui_sched_when">실행 시각</string>
     <string name="ui_sched_every">간격</string>
