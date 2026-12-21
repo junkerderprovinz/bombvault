@@ -58,7 +58,7 @@ require (
 	github.com/hjson/hjson-go/v4 v4.7.1 // indirect
 	github.com/huin/goupnp v1.3.1 // indirect
 	github.com/junkerderprovinz/ironwood v0.0.0-20261205173028-d719156ed138 // indirect
-	github.com/junkerderprovinz/parleyport v1.5.4 // indirect
+	github.com/junkerderprovinz/parleyport v1.5.6-0.20261221015047-118fa76337ee // indirect
 	github.com/junkerderprovinz/yggdrasil-go v0.5.16-0.20261205173846-3dd8905ccb0d // indirect
 	github.com/junkerderprovinz/yggstack v0.0.0-20261206141924-14bd043dd51f // indirect
 	github.com/klauspost/compress v1.21.0 // indirect
