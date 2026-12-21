@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problemi?</string>
     <string name="ui_help_guide">Priručnik</string>
     <string name="ui_card_about">O aplikaciji</string>
-    <string name="ui_about_text">Jedan vitez, jedan pohod: uredni alati otvorenog koda kojih u obliku kakav sam želio nije bilo, građeni dok ništa ne nedostaje. Sve besplatno, bez računa, bez telemetrije, bez reklama i bez plaćenih razina. Nigdje nijedne zvjezdice. Ništa čitljivo nikada ne napušta vaše zidove. Kovano navečer i vikendima, sa srcem i tvrdoglavošću.</string>
+    <string name="ui_about_text">BombVault kujem potpuno sam, u slobodno vrijeme, za stolom koji je vidio i bolje dvorce. Ja sam običan vitez bez pune riznice i moje aplikacije ne donose mi ni jedan novčić. Svaki redak koda, svaki prijevod i svaka ispravljena greška nastaje u mojim slobodnim satima.</string>
     <string name="ui_open_badge">Otvoreno</string>
     <string name="ui_sec_backup">Sigurnosna kopija</string>
     <string name="ui_sec_server">Udaljeni pristup</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Sigurnosna kopija</string>
     <string name="ui_event_restore">Vraćanje</string>
     <string name="ui_event_server">Zadatak na poslužitelju nije uspio</string>
-    <string name="ui_about_give">Ako je BombVault zaslužio mjesto na tvom mobitelu, baci svom vitezu novčić. Pomaže pokriti troškove i održava projekt na životu. Ispod su tri načina, odaberi onaj koji ti odgovara.</string>
+    <string name="ui_about_give">Ako ti BombVault dobro služi, baci novčić svom vitezu. To stvarno pomaže, održava vatru u kovačnici i plaća kavu ili kolu. Ovisno o raspoloženju.</string>
     <string name="ui_about_talk">Problemi, želje ili prijedlozi? Slobodno otvori issue na GitHubu ili svrati pozdraviti na Discord.</string>
     <string name="ui_acc_battery_on">Uključena je, pa Android može noću prekinuti kopiranje.</string>
     <string name="ui_acc_battery_off">Isključena je za BombVault, pa kopiranje radi cijelu noć.</string>

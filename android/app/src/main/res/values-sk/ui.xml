@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problémy?</string>
     <string name="ui_help_guide">Príručka</string>
     <string name="ui_card_about">O aplikácii</string>
-    <string name="ui_about_text">Jeden rytier, jedna výprava: pekné open source nástroje, ktoré v podobe, akú som chcel, neexistovali, stavané, kým nič nechýba. Všetko zadarmo, bez účtov, bez telemetrie, bez reklám a bez platených verzií. Nikde žiadna hviezdička. Nič čitateľné nikdy neopustí tvoje vlastné múry. Kované po večeroch a cez víkendy, so srdcom a tvrdohlavosťou.</string>
+    <string name="ui_about_text">BombVault kujem úplne sám, vo voľnom čase, pri stole, ktorý zažil aj lepšie hrady. Som obyčajný rytier bez plnej pokladnice a moje aplikácie mi neprinesú ani jednu mincu. Každý riadok kódu, každý preklad a každá opravená chyba vzniká v mojich voľných hodinách.</string>
     <string name="ui_open_badge">Otvorené</string>
     <string name="ui_sec_backup">Záloha</string>
     <string name="ui_sec_server">Vzdialený prístup</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Záloha</string>
     <string name="ui_event_restore">Obnovenie</string>
     <string name="ui_event_server">Úloha na serveri zlyhala</string>
-    <string name="ui_about_give">Ak si BombVault zaslúžil miesto v tvojom telefóne, hoď svojmu rytierovi mincu. Pomôže pokryť náklady a udrží projekt pri živote. Nižšie sú tri cesty, vyber si tú, ktorá ti sedí.</string>
+    <string name="ui_about_give">Ak ti BombVault dobre slúži, hoď svojmu rytierovi mincu. Naozaj to pomáha, udržiava oheň vo vyhni a platí kávu alebo kolu. Podľa nálady.</string>
     <string name="ui_about_talk">Problémy, želania alebo nápady? Pokojne založ issue na GitHube, alebo sa zastav pozdraviť na Discorde.</string>
     <string name="ui_acc_battery_on">Je zapnutá, takže Android môže zálohu v noci ukončiť.</string>
     <string name="ui_acc_battery_off">Pre BombVault je vypnutá, takže záloha pobeží aj cez noc.</string>

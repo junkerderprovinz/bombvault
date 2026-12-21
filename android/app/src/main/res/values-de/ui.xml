@@ -214,7 +214,7 @@
     <string name="ui_card_help">Probleme?</string>
     <string name="ui_help_guide">Handbuch</string>
     <string name="ui_card_about">Über diese App</string>
-    <string name="ui_about_text">Ein einzelner Ritter, ein Feldzug: ansehnliche quelloffene Werkzeuge, die es in der Form, die ich wollte, nicht gab, gebaut, bis nichts mehr fehlt. Alles kostenlos, ohne Konten, ohne Telemetrie, ohne Werbung, ohne Bezahlstufen. Nirgends ein Sternchen. Nichts Lesbares verlässt je deine eigenen Mauern. An Abenden und Wochenenden geschmiedet, mit Herz und Dickkopf.</string>
+    <string name="ui_about_text">BombVault schmiede ich ganz allein, in meiner Freizeit, an einem Schreibtisch, der schon bessere Burgen gesehen hat. Ich bin ein einfacher Ritter ohne volle Schatzkammer und meine Apps bringen mir keinen einzigen Taler ein. Jede Zeile Code, jede Übersetzung und jeder gefixte Fehler entsteht in meinen freien Stunden.</string>
     <string name="ui_open_badge">Offen</string>
     <string name="ui_sec_backup">Sicherung</string>
     <string name="ui_sec_server">Fernzugriff</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Sicherung</string>
     <string name="ui_event_restore">Wiederherstellung</string>
     <string name="ui_event_server">Server-Auftrag fehlgeschlagen</string>
-    <string name="ui_about_give">Wenn sich BombVault einen Platz auf deinem Handy verdient hat: wirf deinem Ritter eine Münze zu. Sie hilft, die Kosten zu decken, und hält das Projekt am Leben. Drei Wege stehen unten, nimm den, der dir passt.</string>
+    <string name="ui_about_give">Leistet dir BombVault treue Dienste, dann wirf deinem Ritter eine Münze zu. Das hilft mir wirklich, hält das Feuer in der Schmiede am Brennen und zahlt den Kaffee oder die Spezi. Je nach Laune.</string>
     <string name="ui_about_talk">Probleme, Wünsche oder Verbesserungsvorschläge? Mach gern ein Issue auf GitHub auf, oder schau auf Discord vorbei.</string>
     <string name="ui_acc_battery_on">Sie ist an. Android kann die Sicherung deshalb nachts beenden.</string>
     <string name="ui_acc_battery_off">Sie ist für BombVault aus. Die Sicherung läuft auch nachts durch.</string>

@@ -214,7 +214,7 @@
     <string name="ui_card_help">¿Problemas?</string>
     <string name="ui_help_guide">Manual</string>
     <string name="ui_card_about">Acerca de</string>
-    <string name="ui_about_text">Un solo caballero, una cruzada: herramientas de código abierto bien hechas que no existían con la forma que yo quería, construidas hasta que no falte nada. Todo gratis, sin cuentas, sin telemetría, sin anuncios y sin planes de pago. Ningún asterisco en ninguna parte. Nada legible sale nunca de tus propios muros. Forjado en tardes y fines de semana, con corazón y terquedad.</string>
+    <string name="ui_about_text">Forjo BombVault yo solo, en mi tiempo libre, en un escritorio que ha visto castillos mejores. Soy un simple caballero sin el tesoro lleno, y mis apps no me dan ni una sola moneda. Cada línea de código, cada traducción y cada error que corrijo sale de mis horas libres.</string>
     <string name="ui_open_badge">Abierto</string>
     <string name="ui_sec_backup">Copia</string>
     <string name="ui_sec_server">Acceso remoto</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Copia</string>
     <string name="ui_event_restore">Restauración</string>
     <string name="ui_event_server">Tarea del servidor fallida</string>
-    <string name="ui_about_give">Si BombVault se ha ganado un sitio en tu móvil, lánzale una moneda a tu caballero. Ayuda a cubrir los gastos y mantiene vivo el proyecto. Abajo tienes tres formas, elige la que mejor te venga.</string>
+    <string name="ui_about_give">Si BombVault te sirve con lealtad, échale una moneda a tu caballero. Ayuda de verdad, mantiene vivo el fuego de la fragua y paga el café o la cola. Según el humor.</string>
     <string name="ui_about_talk">¿Problemas, deseos o sugerencias? Abre un issue en GitHub cuando quieras, o pásate a saludar por Discord.</string>
     <string name="ui_acc_battery_on">Está activada, así que Android puede cortar la copia por la noche.</string>
     <string name="ui_acc_battery_off">Está desactivada para BombVault, así que la copia sigue toda la noche.</string>

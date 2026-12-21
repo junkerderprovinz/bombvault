@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problemer?</string>
     <string name="ui_help_guide">Håndbok</string>
     <string name="ui_card_about">Om appen</string>
-    <string name="ui_about_text">Én ridder, ett korstog: pene åpen kildekode-verktøy som ikke fantes i den formen jeg ville ha, bygget til ingenting mangler. Alt gratis, uten kontoer, uten telemetri, uten reklame og uten betalte nivåer. Ingen stjerne noe sted. Ingenting lesbart forlater noen gang dine egne murer. Smidd på kvelder og helger, med hjerte og stahet.</string>
+    <string name="ui_about_text">Jeg smir BombVault helt alene, på fritiden, ved en pult som har sett bedre borger. Jeg er en enkel ridder uten et fullt skattkammer, og appene mine tjener meg ikke en eneste mynt. Hver kodelinje, hver oversettelse og hver feil jeg fikser kommer fra de ledige timene mine.</string>
     <string name="ui_open_badge">Åpen</string>
     <string name="ui_sec_backup">Sikkerhetskopi</string>
     <string name="ui_sec_server">Fjerntilgang</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Sikkerhetskopiering</string>
     <string name="ui_event_restore">Gjenoppretting</string>
     <string name="ui_event_server">Serveroppgave mislyktes</string>
-    <string name="ui_about_give">Har BombVault gjort seg fortjent til en plass på telefonen din, så kast en mynt til ridderen din. Den hjelper med å dekke kostnadene og holder prosjektet i live. Det er tre måter nedenfor, ta den som passer deg.</string>
+    <string name="ui_about_give">Gjør BombVault god tjeneste for deg, så kast en mynt til ridderen din. Det hjelper virkelig, holder ilden i smia brennende og betaler kaffen eller colaen. Kommer an på humøret.</string>
     <string name="ui_about_talk">Problemer, ønsker eller forslag? Du må gjerne åpne en sak på GitHub eller stikke innom og si hei på Discord.</string>
     <string name="ui_acc_battery_on">Den er på, så Android kan avbryte sikkerhetskopieringen om natten.</string>
     <string name="ui_acc_battery_off">Den er av for BombVault, så sikkerhetskopieringen går hele natten.</string>

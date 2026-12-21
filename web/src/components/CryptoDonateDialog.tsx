@@ -89,7 +89,7 @@ export function CryptoDonateDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
-          <p className="text-sm text-stone-text">{t("about.donateAppeal")}</p>
+          <p className="text-sm text-stone-text">{t("about.cryptoAppeal")}</p>
           <p className="text-sm text-stone-textSub">{t("about.cryptoIntro")}</p>
 
           <div className="glim-give-well">

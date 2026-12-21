@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problemas?</string>
     <string name="ui_help_guide">Manual</string>
     <string name="ui_card_about">Sobre</string>
-    <string name="ui_about_text">Un só cabaleiro, unha cruzada: ferramentas de código aberto ben feitas que non existían na forma que eu quería, construídas ata que non falte nada. Todo de balde, sen contas, sen telemetría, sen anuncios e sen plans de pago. Ningún asterisco en ningures. Nada lexible sae nunca das túas propias murallas. Forxado polas noites e as fins de semana, con corazón e teimosía.</string>
+    <string name="ui_about_text">Forxo BombVault eu só, no meu tempo libre, nun escritorio que xa viu castelos mellores. Son un simple cabaleiro sen o tesouro cheo, e as miñas apps non me dan nin unha soa moeda. Cada liña de código, cada tradución e cada erro que corrixo sae das miñas horas libres.</string>
     <string name="ui_open_badge">Aberto</string>
     <string name="ui_sec_backup">Copia</string>
     <string name="ui_sec_server">Acceso remoto</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Copia</string>
     <string name="ui_event_restore">Restauración</string>
     <string name="ui_event_server">Fallou a tarefa do servidor</string>
-    <string name="ui_about_give">Se BombVault gañou un sitio no teu móbil, bótalle unha moeda ao teu cabaleiro. Axuda a cubrir os gastos e mantén vivo o proxecto. Abaixo tes tres formas, escolle a que mellor che veña.</string>
+    <string name="ui_about_give">Se BombVault che fai bo servizo, bótalle unha moeda ao teu cabaleiro. Axuda de verdade, mantén aceso o lume da forxa e paga o café ou a cola. Segundo o humor.</string>
     <string name="ui_about_talk">Problemas, desexos ou suxestións? Abre unha incidencia en GitHub cando queiras, ou pasa a saudar por Discord.</string>
     <string name="ui_acc_battery_on">Está activada, así que Android pode cortar a copia pola noite.</string>
     <string name="ui_acc_battery_off">Está desactivada para BombVault, así que a copia segue toda a noite.</string>

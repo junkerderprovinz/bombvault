@@ -214,7 +214,7 @@
     <string name="ui_card_help">Des soucis ?</string>
     <string name="ui_help_guide">Manuel</string>
     <string name="ui_card_about">À propos</string>
-    <string name="ui_about_text">Un seul chevalier, une croisade : des outils open source soignés qui n\'existaient pas sous la forme que je voulais, construits jusqu\'à ce que plus rien ne manque. Tout est gratuit, sans comptes, sans télémétrie, sans publicité et sans formule payante. Aucun astérisque nulle part. Rien de lisible ne quitte jamais tes propres murs. Forgé le soir et le week-end, avec du cœur et de l\'entêtement.</string>
+    <string name="ui_about_text">Je forge BombVault tout seul, sur mon temps libre, à un bureau qui a connu de meilleurs châteaux. Je suis un simple chevalier sans trésor bien rempli, et mes applis ne me rapportent pas une seule pièce. Chaque ligne de code, chaque traduction et chaque bug que je corrige sort de mes heures libres.</string>
     <string name="ui_open_badge">Ouvert</string>
     <string name="ui_sec_backup">Sauvegarde</string>
     <string name="ui_sec_server">Accès à distance</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Sauvegarde</string>
     <string name="ui_event_restore">Restauration</string>
     <string name="ui_event_server">Échec d\'une tâche du serveur</string>
-    <string name="ui_about_give">Si BombVault a gagné sa place sur ton téléphone, lance une pièce à ton chevalier. Elle aide à couvrir les frais et garde le projet en vie. Il y a trois façons ci-dessous, prends celle qui te convient.</string>
+    <string name="ui_about_give">Si BombVault te rend de bons services, lance une pièce à ton chevalier. Ça aide vraiment, ça garde le feu de la forge allumé et ça paie le café ou le cola. Selon mon humeur.</string>
     <string name="ui_about_talk">Un problème, une envie ou une idée ? N’hésite pas à ouvrir une issue sur GitHub, ou à passer dire bonjour sur Discord.</string>
     <string name="ui_acc_battery_on">Elle est activée, Android peut donc interrompre la sauvegarde la nuit.</string>
     <string name="ui_acc_battery_off">Elle est désactivée pour BombVault, la sauvegarde tourne donc toute la nuit.</string>

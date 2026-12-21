@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problémák?</string>
     <string name="ui_help_guide">Kézikönyv</string>
     <string name="ui_card_about">Névjegy</string>
-    <string name="ui_about_text">Egy lovag, egy hadjárat: igényes nyílt forráskódú eszközök, amelyek abban a formában, ahogy én akartam, nem léteztek, addig építve, amíg semmi nem hiányzik. Minden ingyenes, fiókok, telemetria, hirdetések és fizetős szintek nélkül. Sehol egyetlen csillag sem. Semmi olvasható nem hagyja el a saját falaidat. Esténként és hétvégenként kovácsolva, szívvel és makacssággal.</string>
+    <string name="ui_about_text">A BombVaultot egészen egyedül kovácsolom, a szabadidőmben, egy íróasztalnál, amely látott már szebb várakat is. Egyszerű lovag vagyok teli kincstár nélkül, és az appjaim egyetlen érmét sem hoznak nekem. Minden kódsor, minden fordítás és minden kijavított hiba a szabad óráimban születik.</string>
     <string name="ui_open_badge">Nyitott</string>
     <string name="ui_sec_backup">Mentés</string>
     <string name="ui_sec_server">Távoli hozzáférés</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Biztonsági mentés</string>
     <string name="ui_event_restore">Visszaállítás</string>
     <string name="ui_event_server">A szerverfeladat nem sikerült</string>
-    <string name="ui_about_give">Ha a BombVault kiérdemelte a helyét a telefonodon, dobj egy érmét a lovagodnak. Segít fedezni a költségeket, és életben tartja a projektet. Lent három lehetőséget találsz, válaszd a neked valót.</string>
+    <string name="ui_about_give">Ha a BombVault jól szolgál téged, dobj egy érmét a lovagodnak. Tényleg sokat segít, ég tőle a tűz a kovácsműhelyben, és kifizeti a kávét vagy a kólát. Hangulattól függően.</string>
     <string name="ui_about_talk">Problémád, kívánságod vagy ötleted van? Nyiss nyugodtan egy issue-t a GitHubon, vagy ugorj be köszönni a Discordon.</string>
     <string name="ui_acc_battery_on">Be van kapcsolva, ezért az Android éjjel leállíthatja a mentést.</string>
     <string name="ui_acc_battery_off">A BombVaultnál ki van kapcsolva, így a mentés egész éjjel futhat.</string>

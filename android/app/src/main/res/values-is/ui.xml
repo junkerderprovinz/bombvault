@@ -214,7 +214,7 @@
     <string name="ui_card_help">Vandamál?</string>
     <string name="ui_help_guide">Handbók</string>
     <string name="ui_card_about">Um appið</string>
-    <string name="ui_about_text">Einn riddari, ein krossferð: falleg opin verkfæri sem voru ekki til í þeirri mynd sem ég vildi, smíðuð þar til ekkert vantar. Allt ókeypis, án aðganga, án fjarmælinga, án auglýsinga og án greiddra þrepa. Engin stjarna neins staðar. Ekkert læsilegt fer nokkurn tíma út fyrir þína eigin múra. Smíðað á kvöldin og um helgar, með hjarta og þrjósku.</string>
+    <string name="ui_about_text">Ég smíða BombVault alveg einn, í frítímanum, við skrifborð sem hefur séð betri kastala. Ég er einfaldur riddari án fullrar fjárhirslu og öppin mín skila mér ekki einum einasta peningi. Hver kóðalína, hver þýðing og hver villa sem ég laga kemur úr frístundum mínum.</string>
     <string name="ui_open_badge">Opið</string>
     <string name="ui_sec_backup">Afritun</string>
     <string name="ui_sec_server">Fjaraðgangur</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Afritun</string>
     <string name="ui_event_restore">Endurheimt</string>
     <string name="ui_event_server">Verk á þjóni mistókst</string>
-    <string name="ui_about_give">Ef BombVault hefur unnið sér inn pláss í símanum þínum, kastaðu þá peningi til riddarans þíns. Það hjálpar til við kostnaðinn og heldur verkefninu á lífi. Hér að neðan eru þrjár leiðir, veldu þá sem hentar þér.</string>
+    <string name="ui_about_give">Ef BombVault þjónar þér vel, kastaðu þá mynt til riddarans þíns. Það hjálpar virkilega, heldur eldinum í smiðjunni logandi og borgar kaffið eða kókið. Fer eftir skapinu.</string>
     <string name="ui_about_talk">Vandamál, óskir eða tillögur? Þér er velkomið að opna mál á GitHub eða kíkja við og heilsa á Discord.</string>
     <string name="ui_acc_battery_on">Kveikt er á honum, svo Android getur stöðvað afritunina á nóttunni.</string>
     <string name="ui_acc_battery_off">Slökkt er á honum fyrir BombVault, svo afritunin gengur alla nóttina.</string>

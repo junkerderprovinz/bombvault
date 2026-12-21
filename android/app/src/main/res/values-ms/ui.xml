@@ -214,7 +214,7 @@
     <string name="ui_card_help">Ada masalah?</string>
     <string name="ui_help_guide">Manual</string>
     <string name="ui_card_about">Perihal</string>
-    <string name="ui_about_text">Satu kesateria, satu ekspedisi: alat sumber terbuka yang kemas, yang tidak wujud dalam bentuk yang saya mahukan, dibina sehingga tiada apa yang kurang. Semuanya percuma, tanpa akaun, tanpa telemetri, tanpa iklan dan tanpa peringkat berbayar. Tiada tanda bintang di mana-mana. Tiada apa yang boleh dibaca pernah meninggalkan tembok anda sendiri. Ditempa pada waktu malam dan hujung minggu, dengan hati dan sifat degil.</string>
+    <string name="ui_about_text">Saya menempa BombVault seorang diri, pada masa lapang, di meja yang pernah melihat istana yang lebih baik. Saya hanya kesatria biasa tanpa perbendaharaan yang penuh, dan aplikasi saya tidak menghasilkan walau sekeping syiling. Setiap baris kod, setiap terjemahan dan setiap pepijat yang saya baiki datang daripada waktu lapang saya.</string>
     <string name="ui_open_badge">Terbuka</string>
     <string name="ui_sec_backup">Sandaran</string>
     <string name="ui_sec_server">Akses jauh</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Sandaran</string>
     <string name="ui_event_restore">Pemulihan</string>
     <string name="ui_event_server">Tugasan pelayan gagal</string>
-    <string name="ui_about_give">Jika BombVault layak mendapat tempat di telefon anda, lemparkan sekeping syiling kepada kesatria anda. Ia membantu menampung kos dan memastikan projek ini terus hidup. Ada tiga cara di bawah, pilihlah yang sesuai untuk anda.</string>
+    <string name="ui_about_give">Jika BombVault berkhidmat dengan baik untuk anda, lemparkan syiling kepada kesatria anda. Ia sangat membantu, memastikan api di relau tempa terus menyala dan membayar kopi atau kola. Ikut angin.</string>
     <string name="ui_about_talk">Ada masalah, hajat atau cadangan? Silakan buka issue di GitHub, atau singgah bertegur sapa di Discord.</string>
     <string name="ui_acc_battery_on">Ia hidup, jadi Android mungkin menghentikan sandaran pada waktu malam.</string>
     <string name="ui_acc_battery_off">Ia dimatikan untuk BombVault, jadi sandaran berjalan sepanjang malam.</string>

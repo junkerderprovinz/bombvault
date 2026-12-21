@@ -214,7 +214,7 @@
     <string name="ui_card_help">בעיות?</string>
     <string name="ui_help_guide">מדריך</string>
     <string name="ui_card_about">אודות</string>
-    <string name="ui_about_text">אביר אחד, מסע צלב אחד: כלים נאים בקוד פתוח שלא היו קיימים בצורה שרציתי, נבנים עד שלא חסר דבר. הכול בחינם, בלי חשבונות, בלי טלמטריה, בלי פרסומות ובלי מסלולים בתשלום. שום כוכבית בשום מקום. שום דבר קריא לא עוזב אף פעם את החומות הפרטיות. מחושל בערבים ובסופי שבוע, עם לב ועקשנות.</string>
+    <string name="ui_about_text">אני מחשל את BombVault לבד לגמרי, בזמני הפנוי, ליד שולחן שראה טירות טובות יותר. אני אביר פשוט בלי אוצר מלא, והאפליקציות שלי לא מכניסות לי אפילו מטבע אחד. כל שורת קוד, כל תרגום וכל באג שאני מתקן נולדים בשעות הפנאי שלי.</string>
     <string name="ui_open_badge">פתוח</string>
     <string name="ui_sec_backup">גיבוי</string>
     <string name="ui_sec_server">גישה מרחוק</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">גיבוי</string>
     <string name="ui_event_restore">שחזור</string>
     <string name="ui_event_server">המשימה בשרת נכשלה</string>
-    <string name="ui_about_give">אם BombVault הרוויח מקום בטלפון שלך, זרוק מטבע לאביר שלך. הוא עוזר לכסות את העלויות ושומר על הפרויקט בחיים. יש למטה שלוש דרכים, בחר את זו שמתאימה לך.</string>
+    <string name="ui_about_give">אם BombVault משרת אותך היטב, זרוק מטבע לאביר שלך. זה באמת עוזר, שומר על האש בנפחייה בוערת ומשלם על הקפה או הקולה. תלוי במצב הרוח.</string>
     <string name="ui_about_talk">בעיות, משאלות או הצעות? אתם מוזמנים לפתוח issue ב-GitHub, או לקפוץ להגיד שלום ב-Discord.</string>
     <string name="ui_acc_battery_on">היא פעילה, ולכן Android עלול לעצור את הגיבוי בלילה.</string>
     <string name="ui_acc_battery_off">היא כבויה עבור BombVault, ולכן הגיבוי רץ כל הלילה.</string>

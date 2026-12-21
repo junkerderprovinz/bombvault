@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problemes?</string>
     <string name="ui_help_guide">Manual</string>
     <string name="ui_card_about">Quant a</string>
-    <string name="ui_about_text">Un sol cavaller, una croada: eines de codi obert ben fetes que no existien en la forma que jo volia, construïdes fins que no hi falti res. Tot gratuït, sense comptes, sense telemetria, sense anuncis i sense plans de pagament. Cap asterisc enlloc. Res llegible no surt mai de les teves pròpies muralles. Forjat als vespres i els caps de setmana, amb cor i tossuderia.</string>
+    <string name="ui_about_text">Forjo BombVault tot sol, en el meu temps lliure, en un escriptori que ha vist castells millors. Sóc un simple cavaller sense el tresor ple, i les meves apps no em fan guanyar ni una sola moneda. Cada línia de codi, cada traducció i cada error que corregeixo surt de les meves hores lliures.</string>
     <string name="ui_open_badge">Obert</string>
     <string name="ui_sec_backup">Còpia</string>
     <string name="ui_sec_server">Accés remot</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Còpia</string>
     <string name="ui_event_restore">Restauració</string>
     <string name="ui_event_server">Tasca del servidor fallida</string>
-    <string name="ui_about_give">Si BombVault s\'ha guanyat un lloc al teu mòbil, llança una moneda al teu cavaller. Ajuda a cobrir les despeses i manté viu el projecte. A sota tens tres maneres, tria la que et vagi millor.</string>
+    <string name="ui_about_give">Si BombVault et fa un bon servei, llança una moneda al teu cavaller. Ajuda de debò, manté encès el foc de la forja i paga el cafè o la cola. Segons l\'humor.</string>
     <string name="ui_about_talk">Problemes, desitjos o suggeriments? Obre una incidència a GitHub quan vulguis, o passa a saludar per Discord.</string>
     <string name="ui_acc_battery_on">Està activada, així que Android pot tallar la còpia a la nit.</string>
     <string name="ui_acc_battery_off">Està desactivada per a BombVault, així que la còpia continua tota la nit.</string>

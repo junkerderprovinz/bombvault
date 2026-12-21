@@ -214,7 +214,7 @@
     <string name="ui_card_help">Проблеми?</string>
     <string name="ui_help_guide">Приручник</string>
     <string name="ui_card_about">О апликацији</string>
-    <string name="ui_about_text">Један витез, један поход: уредни алати отвореног кода којих у облику какав сам желео није било, грађени док ништа не недостаје. Све бесплатно, без налога, без телеметрије, без реклама и без плаћених нивоа. Нигде ниједне звездице. Ништа читљиво никада не напушта твоје зидове. Ковано увече и викендом, са срцем и тврдоглавошћу.</string>
+    <string name="ui_about_text">BombVault кујем сасвим сам, у слободно време, за столом који је видео и боље замкове. Ја сам обичан витез без пуне ризнице и моје апликације ми не доносе ни један новчић. Сваки ред кода, сваки превод и свака исправљена грешка настаје у мојим слободним сатима.</string>
     <string name="ui_open_badge">Отворено</string>
     <string name="ui_sec_backup">Бекап</string>
     <string name="ui_sec_server">Даљински приступ</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Резервна копија</string>
     <string name="ui_event_restore">Враћање</string>
     <string name="ui_event_server">Задатак на серверу није успео</string>
-    <string name="ui_about_give">Ако је BombVault заслужио место на твом телефону, баци свом витезу новчић. Помаже да се покрију трошкови и одржава пројекат у животу. Испод су три начина, изабери онај који ти одговара.</string>
+    <string name="ui_about_give">Ако ти BombVault добро служи, баци новчић свом витезу. То заиста помаже, одржава ватру у ковачници и плаћа кафу или колу. Зависи од расположења.</string>
     <string name="ui_about_talk">Проблеми, жеље или предлози? Слободно отвори issue на GitHub-у или сврати да се јавиш на Discord-у.</string>
     <string name="ui_acc_battery_on">Укључена је, па Android може ноћу да прекине бекап.</string>
     <string name="ui_acc_battery_off">Искључена је за BombVault, па бекап ради целе ноћи.</string>

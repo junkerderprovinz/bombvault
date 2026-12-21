@@ -214,7 +214,7 @@
     <string name="ui_card_help">Probleemid?</string>
     <string name="ui_help_guide">Käsiraamat</string>
     <string name="ui_card_about">Rakendusest</string>
-    <string name="ui_about_text">Üks rüütel, üks ristisõda: korralikud avatud lähtekoodiga tööriistad, mida sellisel kujul, nagu tahtsin, ei olnud, ehitatud seni, kuni midagi puudu ei ole. Kõik tasuta, ilma kontodeta, ilma telemeetriata, ilma reklaamideta ja ilma tasuliste tasemeteta. Mitte kusagil tärnikest. Miski loetav ei lahku kunagi sinu enda müüride vahelt. Sepistatud õhtuti ja nädalavahetustel, südame ja kangekaelsusega.</string>
+    <string name="ui_about_text">Sepistan BombVaulti täiesti üksi, vabal ajal, kirjutuslaua taga, mis on näinud paremaid losse. Olen lihtne rüütel ilma täis varakambrita ja mu äpid ei too mulle ühtki münti. Iga koodirida, iga tõlge ja iga parandatud viga sünnib mu vabadest tundidest.</string>
     <string name="ui_open_badge">Avatud</string>
     <string name="ui_sec_backup">Varundus</string>
     <string name="ui_sec_server">Kaugjuurdepääs</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Varundus</string>
     <string name="ui_event_restore">Taastamine</string>
     <string name="ui_event_server">Serveri ülesanne ebaõnnestus</string>
-    <string name="ui_about_give">Kui BombVault on sinu telefonis koha välja teeninud, viska oma rüütlile münt. See aitab kulusid katta ja hoiab projekti elus. Allpool on kolm võimalust, vali see, mis sulle sobib.</string>
+    <string name="ui_about_give">Kui BombVault teenib sind hästi, viska oma rüütlile münt. See aitab päriselt, hoiab sepikoja tule põlemas ja maksab kohvi või koola eest. Oleneb tujust.</string>
     <string name="ui_about_talk">Probleemid, soovid või ettepanekud? Ava julgelt GitHubis issue või astu läbi ja ütle Discordis tere.</string>
     <string name="ui_acc_battery_on">See on sees, nii et Android võib varunduse öösel lõpetada.</string>
     <string name="ui_acc_battery_off">See on BombVaulti jaoks väljas, nii et varundus töötab kogu öö.</string>

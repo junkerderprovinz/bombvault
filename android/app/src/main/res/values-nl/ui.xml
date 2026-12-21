@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problemen?</string>
     <string name="ui_help_guide">Handleiding</string>
     <string name="ui_card_about">Over deze app</string>
-    <string name="ui_about_text">Eén ridder, één kruistocht: verzorgde opensourcetools die niet bestonden in de vorm die ik wilde, gebouwd tot er niets meer ontbreekt. Alles gratis, zonder accounts, zonder telemetrie, zonder advertenties en zonder betaalde versie. Nergens een sterretje. Niets leesbaars verlaat ooit je eigen muren. Gesmeed op avonden en weekenden, met hart en koppigheid.</string>
+    <string name="ui_about_text">Ik smeed BombVault helemaal alleen, in mijn vrije tijd, aan een bureau dat betere kastelen heeft gezien. Ik ben een eenvoudige ridder zonder volle schatkist, en mijn apps leveren me geen enkele munt op. Elke regel code, elke vertaling en elke bug die ik oplos komt uit mijn vrije uren.</string>
     <string name="ui_open_badge">Open</string>
     <string name="ui_sec_backup">Back-up</string>
     <string name="ui_sec_server">Toegang op afstand</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Back-up</string>
     <string name="ui_event_restore">Herstel</string>
     <string name="ui_event_server">Servertaak mislukt</string>
-    <string name="ui_about_give">Heeft BombVault een plekje op je telefoon verdiend? Gooi je ridder dan een muntje toe. Het helpt de kosten te dekken en houdt het project in leven. Hieronder staan drie manieren, kies wat bij je past.</string>
+    <string name="ui_about_give">Bewijst BombVault je goede diensten, gooi je ridder dan een munt toe. Het helpt echt, houdt het vuur in de smidse brandend en betaalt de koffie of de cola. Hangt af van mijn humeur.</string>
     <string name="ui_about_talk">Problemen, wensen of ideeën? Open gerust een issue op GitHub, of kom even hallo zeggen op Discord.</string>
     <string name="ui_acc_battery_on">Deze staat aan, dus Android kan de back-up \'s nachts stoppen.</string>
     <string name="ui_acc_battery_off">Deze staat uit voor BombVault, dus de back-up loopt \'s nachts gewoon door.</string>
