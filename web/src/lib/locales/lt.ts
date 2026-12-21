@@ -4747,7 +4747,6 @@ const lt: Partial<Translations> = {
   "tile.info.manual": "Vadovas",
   "tile.info.bugReport": "Klaidos ataskaita",
   "tile.info.download": "Atsisiųsti",
-  "tile.info.summary": "Santrauka",
   "tile.search.former": "BombVault 9.9 tai buvo atskiras skirtukas, dabar: {tab}",
   "restoreWindow.backup": "Atsarginė kopija",
   "restoreWindow.backupHint": "Iš anksto pasirinkta rekomenduojama kopija. Senesnes pasirink čia arba prie įrašo.",

@@ -4734,7 +4734,6 @@ const pl: Partial<Translations> = {
   "tile.info.manual": "Podręcznik",
   "tile.info.bugReport": "Zgłoszenie błędu",
   "tile.info.download": "Pobierz",
-  "tile.info.summary": "Podsumowanie",
   "tile.search.former": "W BombVault 9.9 osobna karta, teraz w sekcji „{tab}”",
   "restoreWindow.backup": "Kopia",
   "restoreWindow.backupHint": "Zalecana kopia jest wstępnie wybrana. Starsze wybierzesz tutaj albo przy wpisie.",

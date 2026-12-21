@@ -8122,11 +8122,6 @@ export function setPublicAddress(address: string): Promise<OkEnvelope & { addres
   return fetchJSON("/api/address", { method: "PUT", body: JSON.stringify({ address }) });
 }
 
-/** GET /api/diagnostics/summary: the short text from the top of the support bundle, to paste into an issue. */
-export function getDiagnosticsSummary(): Promise<OkEnvelope & { summary?: string }> {
-  return fetchJSON("/api/diagnostics/summary");
-}
-
 /**
  * GET /api/diagnostics: download the redacted support bundle.
  *

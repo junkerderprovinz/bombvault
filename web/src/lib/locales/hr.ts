@@ -4747,7 +4747,6 @@ const hr: Partial<Translations> = {
   "tile.info.manual": "Priručnik",
   "tile.info.bugReport": "Prijava greške",
   "tile.info.download": "Preuzmi",
-  "tile.info.summary": "Sažetak",
   "tile.search.former": "U BombVaultu 9.9 zasebna kartica, sada pod „{tab}“",
   "restoreWindow.backup": "Sigurnosna kopija",
   "restoreWindow.backupHint": "Preporučena sigurnosna kopija unaprijed je odabrana. Starije odaberite ovdje ili na stavci.",

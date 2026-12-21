@@ -4747,7 +4747,6 @@ const fa: Partial<Translations> = {
   "tile.info.manual": "راهنمای کاربر",
   "tile.info.bugReport": "گزارش خطا",
   "tile.info.download": "دانلود",
-  "tile.info.summary": "خلاصه",
   "tile.search.former": "در BombVault 9.9 یک زبانهٔ جداگانه بود، حالا در «{tab}»",
   "restoreWindow.backup": "پشتیبان",
   "restoreWindow.backupHint": "پشتیبان پیشنهادی از پیش انتخاب شده است. پشتیبان‌های قدیمی‌تر را همین‌جا یا در خود مورد انتخاب کن.",

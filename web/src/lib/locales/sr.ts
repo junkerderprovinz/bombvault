@@ -4731,7 +4731,6 @@ const sr: Partial<Translations> = {
   "tile.info.manual": "Приручник",
   "tile.info.bugReport": "Пријава грешке",
   "tile.info.download": "Преузми",
-  "tile.info.summary": "Резиме",
   "tile.search.former": "У BombVault 9.9 засебан језичак, сада у одељку {tab}",
   "restoreWindow.backup": "Резервна копија",
   "restoreWindow.backupHint": "Препоручена копија је унапред изабрана. Старије изабери овде или на ставци.",

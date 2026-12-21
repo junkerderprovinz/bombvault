@@ -4736,7 +4736,6 @@ const pt: Partial<Translations> = {
   "tile.info.manual": "Manual",
   "tile.info.bugReport": "Relatório de erro",
   "tile.info.download": "Descarregar",
-  "tile.info.summary": "Resumo",
   "tile.search.former": "No BombVault 9.9 era um separador próprio, agora em «{tab}»",
   "restoreWindow.backup": "Backup",
   "restoreWindow.backupHint": "O backup recomendado vem pré-selecionado. Escolhe os mais antigos aqui ou na entrada.",

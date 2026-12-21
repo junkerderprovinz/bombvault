@@ -4747,7 +4747,6 @@ const bg: Partial<Translations> = {
   "tile.info.manual": "Наръчник",
   "tile.info.bugReport": "Сигнал за грешка",
   "tile.info.download": "Изтегли",
-  "tile.info.summary": "Резюме",
   "tile.search.former": "В BombVault 9.9 беше отделен раздел, сега е в „{tab}“",
   "restoreWindow.backup": "Архивиране",
   "restoreWindow.backupHint": "Препоръчаното архивиране е предварително избрано. По-стари избираш тук или при записа.",

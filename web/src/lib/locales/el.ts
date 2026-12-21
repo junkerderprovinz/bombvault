@@ -4736,7 +4736,6 @@ const el: Partial<Translations> = {
   "tile.info.manual": "Εγχειρίδιο",
   "tile.info.bugReport": "Αναφορά σφάλματος",
   "tile.info.download": "Λήψη",
-  "tile.info.summary": "Σύνοψη",
   "tile.search.former": "Στο BombVault 9.9 ήταν ξεχωριστή καρτέλα, τώρα στο «{tab}»",
   "restoreWindow.backup": "Αντίγραφο",
   "restoreWindow.backupHint": "Το προτεινόμενο αντίγραφο είναι προεπιλεγμένο. Διαλέξτε παλαιότερα εδώ ή στο στοιχείο.",
