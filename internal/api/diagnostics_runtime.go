@@ -21,9 +21,13 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/hostload"
 )
 
-// diagCPUWindow is how long the bug report profiles the process. A browser
-// copies the report only within a few seconds of the click that asked for it.
-var diagCPUWindow = time.Second
+// diagCPUWindow is how long the bundle profiles the process, and
+// diagSummaryWindow how long the summary alone does: a copy button has to
+// answer while the browser still counts the click.
+var (
+	diagCPUWindow     = 5 * time.Second
+	diagSummaryWindow = 2 * time.Second
+)
 
 // processStarted stands in for the start of the process, which package
 // initialisation follows within milliseconds.
@@ -274,24 +278,22 @@ func readProcSelf() procSelf {
 
 // diagProcess is process.json.
 type diagProcess struct {
-	PID              int      `json:"pid"`
-	StartedAt        string   `json:"startedAt"`
-	UptimeSeconds    int64    `json:"uptimeSeconds"`
-	UserCPUSeconds   *float64 `json:"userCpuSeconds,omitempty"`
-	SystemCPUSeconds *float64 `json:"systemCpuSeconds,omitempty"`
-	CPUPercentNow    *float64 `json:"cpuPercentNow,omitempty"`
-	Threads          int64    `json:"threads,omitempty"`
-	OpenFiles        int64    `json:"openFiles,omitempty"`
-	RSSBytes         int64    `json:"rssBytes,omitempty"`
-	GoVersion        string   `json:"goVersion"`
-	GOMAXPROCS       int      `json:"gomaxprocs"`
-	NumCPU           int      `json:"numCpu"`
-	Goroutines       int      `json:"goroutines"`
-	// Env comes ahead of the longer runtime figures and the build's
-	// dependencies, which are the first to go when the report runs short.
-	Env     []string           `json:"env"`
-	Runtime map[string]float64 `json:"runtime"`
-	Build   *diagBuild         `json:"build,omitempty"`
+	PID              int                `json:"pid"`
+	StartedAt        string             `json:"startedAt"`
+	UptimeSeconds    int64              `json:"uptimeSeconds"`
+	UserCPUSeconds   *float64           `json:"userCpuSeconds,omitempty"`
+	SystemCPUSeconds *float64           `json:"systemCpuSeconds,omitempty"`
+	CPUPercentNow    *float64           `json:"cpuPercentNow,omitempty"`
+	Threads          int64              `json:"threads,omitempty"`
+	OpenFiles        int64              `json:"openFiles,omitempty"`
+	RSSBytes         int64              `json:"rssBytes,omitempty"`
+	GoVersion        string             `json:"goVersion"`
+	GOMAXPROCS       int                `json:"gomaxprocs"`
+	NumCPU           int                `json:"numCpu"`
+	Goroutines       int                `json:"goroutines"`
+	Runtime          map[string]float64 `json:"runtime"`
+	Build            *diagBuild         `json:"build,omitempty"`
+	Env              []string           `json:"env"`
 }
 
 // diagBuild is what the binary says about how it was built. The linker
