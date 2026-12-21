@@ -21,13 +21,8 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/hostload"
 )
 
-// diagCPUWindow is how long the bundle profiles the process, and
-// diagSummaryWindow how long the summary alone does: a copy button has to
-// answer while the browser still counts the click.
-var (
-	diagCPUWindow     = 5 * time.Second
-	diagSummaryWindow = 2 * time.Second
-)
+// diagCPUWindow is how long the bundle profiles the process.
+var diagCPUWindow = 5 * time.Second
 
 // processStarted stands in for the start of the process, which package
 // initialisation follows within milliseconds.

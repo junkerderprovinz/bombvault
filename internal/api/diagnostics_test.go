@@ -692,27 +692,3 @@ func TestDiagnosticsKeepsAMegabyteOfLog(t *testing.T) {
 		t.Errorf("log.txt holds %d bytes of the 600 KB logged", n)
 	}
 }
-
-func TestTheSummaryCanBeCopiedOnItsOwn(t *testing.T) {
-	h, _, _ := newTestRouterSvc(t, &fakeServiceDocker{}, &fakeResticEngine{})
-	cookie := loginCookie(t, h, "correct horse battery staple")
-	w := getRaw(t, h, "/api/diagnostics/summary", cookie)
-	var out struct {
-		OK      bool   `json:"ok"`
-		Summary string `json:"summary"`
-	}
-	if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil || !out.OK {
-		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
-	}
-	if !strings.HasPrefix(out.Summary, "## BombVault") || !strings.Contains(out.Summary, "Goroutines") {
-		t.Errorf("summary = %q", out.Summary)
-	}
-}
-
-func TestTheSummaryNeedsTheSignInTheBundleNeeds(t *testing.T) {
-	h, _, _ := newTestRouterSvc(t, &fakeServiceDocker{}, &fakeResticEngine{})
-	loginCookie(t, h, "correct horse battery staple")
-	if w := getRaw(t, h, "/api/diagnostics/summary", nil); w.Code != http.StatusForbidden && w.Code != http.StatusUnauthorized {
-		t.Errorf("status = %d without a sign-in: %s", w.Code, w.Body.String())
-	}
-}

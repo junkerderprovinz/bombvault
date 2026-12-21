@@ -21,7 +21,6 @@ import (
 
 func init() {
 	diagCPUWindow = 100 * time.Millisecond
-	diagSummaryWindow = 100 * time.Millisecond
 	diagReachTimeout = 500 * time.Millisecond
 }
 
