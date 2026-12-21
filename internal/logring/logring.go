@@ -119,10 +119,10 @@ func (s scrubbed) Write(p []byte) (int, error) {
 }
 
 // defaultSize is what the process-wide ring holds: enough to carry the startup
-// banner, the host-integration probe results and a normal run's worth of
-// activity, small enough that it is never worth thinking about. 256 KiB of text
-// is on the order of a few thousand log lines.
-const defaultSize = 256 << 10
+// banner, the host-integration probe results and a night's runs, small enough
+// that it is never worth thinking about. 1 MiB of text is on the order of ten
+// thousand log lines.
+const defaultSize = 1 << 20
 
 // Default is the process-wide ring. main tees the standard logger through it at
 // startup and the diagnostics bundle reads it.

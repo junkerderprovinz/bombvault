@@ -378,6 +378,7 @@ func (h *Handler) Router() http.Handler {
 	// The support bundle, on neither authGate allowlist and behind
 	// requireSignIn inside the handler like the recovery kit.
 	mux.HandleFunc("GET /api/diagnostics", h.handleDiagnostics)
+	mux.HandleFunc("GET /api/diagnostics/summary", h.handleDiagnosticsSummary)
 	mux.HandleFunc("POST /api/settings/import", h.handleImportSettings)
 	mux.HandleFunc("GET /api/recovery-kit", h.handleRecoveryKit)
 	mux.HandleFunc("GET /api/backup-key", h.handleBackupKey)
