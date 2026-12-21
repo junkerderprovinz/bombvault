@@ -529,8 +529,8 @@ func (s *Service) joinFortress(sec []byte, wait bool) error {
 	if err != nil {
 		return err
 	}
-	replaced := false
-	if s.fortressNow() != nil || s.steppedOut() {
+	replaced, out := false, s.steppedOut()
+	if s.fortressNow() != nil || out {
 		if !s.onGroupsPhrase() {
 			return errInFortress
 		}
@@ -554,12 +554,21 @@ func (s *Service) joinFortress(sec []byte, wait bool) error {
 	if err := s.store.JoinFortress(sealed, seed); err != nil {
 		return err
 	}
+	// Following the group is no reason to come back into a fortress, so an
+	// instance that stepped out arrives in the new one stepped out as well.
+	if out && !wait {
+		if err := fortress.MarkOut(fortressStore{s}); err != nil {
+			return errors.Join(err, s.store.LeaveFortress())
+		}
+	}
 	f, cfg, gen, err := s.startFortress(!wait)
 	if err != nil {
 		return errors.Join(err, s.store.LeaveFortress())
 	}
 	if !wait {
-		s.followPairing(f, cfg.Secret, gen)
+		if f != nil {
+			s.followPairing(f, cfg.Secret, gen)
+		}
 		return nil
 	}
 	if turnedAway(f, cfg.Relay != group.RelayOff, cfg.LAN != nil) {
