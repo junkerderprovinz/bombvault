@@ -193,12 +193,7 @@ func (k moveKeeper) Keep(sec []byte) error {
 	go func() {
 		k.s.house.door.Lock()
 		defer k.s.house.door.Unlock()
-		out := k.s.steppedOut()
 		err := k.s.joinFortress(sec, false)
-		if err == nil && out {
-			// Following the group is no reason to come back into a fortress.
-			err = k.s.stepOut()
-		}
 		if err != nil && !errors.Is(err, errInFortress) {
 			log.Printf("fortress: follow the group into the fortress: %v", err)
 		}
