@@ -1342,7 +1342,7 @@ func (h *Handler) handleGroupRelay(w http.ResponseWriter, r *http.Request) {
 	}
 	h.svc.applyGroup()
 	// The fortress reaches its members through the same relay.
-	if h.svc.fortressNow() != nil {
+	if h.svc.fortressNow() != nil || h.svc.steppedOut() {
 		h.svc.reopenFortress()
 	}
 	h.writeGroupView(w)
@@ -1411,6 +1411,10 @@ func (h *Handler) handleRelayYggdrasil(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) handleGroupCall(w http.ResponseWriter, r *http.Request) {
 	if f := h.svc.fortressNow(); f != nil {
 		h.svc.fortressDirect(f).ServeHTTP(w, r)
+		return
+	}
+	if d := h.svc.directWhileOut(); d != nil {
+		d.ServeHTTP(w, r)
 		return
 	}
 	// While the fortress closes or opens again, the pairing it is leaving and

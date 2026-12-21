@@ -75,7 +75,7 @@ Flere ting kræver en loginadgangskode, for eksempel gendannelseskittet og nøgl
 
 ## Parring {#pairing}
 
-**Parring** med trinkortene og **Generer sætning** eller **Indtast sætning**. Når BombVault har en sætning, rummer kortet **Fæstning** denne instans' navn, **Vis sætning**, **Skift** og **Forlad**, og de samme ord bringer dine instanser, dine telefoner og familiens andre apps ind. Under det kommer de enheder, der venter på **Godkend**, medlemmerne som kortene fra siden Instanser, fæstningens andre apps med en kontakt for hver tilladelse mellem apps og **Giv sikkerhedskopier tilbage til apps**, og kortet **Videresender** med sine tre former og **Hvad videresenderen ser**. Se [Parring af instanser](offsite-recovery.md#pairing) og [Fæstningen](offsite-recovery.md#fortress).
+**Parring** med trinkortene og **Generer sætning** eller **Indtast sætning**. Når BombVault har en sætning, rummer kortet **Fæstning** denne instans' navn, **Vis sætning**, **Skift** og **Forlad**, og de samme ord bringer dine instanser, dine telefoner og familiens andre apps ind. **Forlad fæstningen** tager denne instans ud af fæstningen for nu efter et andet tryk, og **Deltag igen** henter den tilbage. **Forlad** står under **Denne server i gruppen** og forlader også gruppen. Under det kommer de enheder, der venter på **Godkend**, medlemmerne som kortene fra siden Instanser, fæstningens andre apps med en kontakt for hver tilladelse mellem apps og **Giv sikkerhedskopier tilbage til apps**, og kortet **Videresender** med sine tre former og **Hvad videresenderen ser**. Se [Parring af instanser](offsite-recovery.md#pairing) og [Fæstningen](offsite-recovery.md#fortress).
 
 ## Integrationer {#integrations}
 
