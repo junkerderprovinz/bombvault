@@ -4737,7 +4737,6 @@ const th: Partial<Translations> = {
   "tile.info.manual": "คู่มือ",
   "tile.info.bugReport": "รายงานบั๊ก",
   "tile.info.download": "ดาวน์โหลด",
-  "tile.info.summaryCopied": "คัดลอกสรุปแล้ว",
   "tile.search.former": "ใน BombVault 9.9 เคยเป็นแท็บของตัวเอง ตอนนี้อยู่ที่ {tab}",
   "restoreWindow.backup": "ข้อมูลสำรอง",
   "restoreWindow.backupHint": "ระบบเลือกข้อมูลสำรองที่แนะนำไว้ให้ เลือกอันที่เก่ากว่าได้ที่นี่หรือที่รายการ",

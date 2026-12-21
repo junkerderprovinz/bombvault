@@ -4747,7 +4747,6 @@ const id: Partial<Translations> = {
   "tile.info.manual": "Panduan",
   "tile.info.bugReport": "Laporan bug",
   "tile.info.download": "Unduh",
-  "tile.info.summaryCopied": "Ringkasan disalin",
   "tile.search.former": "Dulu tab tersendiri di BombVault 9.9, kini di {tab}",
   "restoreWindow.backup": "Cadangan",
   "restoreWindow.backupHint": "Cadangan yang disarankan sudah dipilih. Pilih yang lebih lama di sini atau pada entri.",

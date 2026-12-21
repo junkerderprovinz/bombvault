@@ -4747,7 +4747,6 @@ const gl: Partial<Translations> = {
   "tile.info.manual": "Manual",
   "tile.info.bugReport": "Informe de erro",
   "tile.info.download": "Descargar",
-  "tile.info.summaryCopied": "Resumo copiado",
   "tile.search.former": "Unha lapela propia en BombVault 9.9, agora en «{tab}»",
   "restoreWindow.backup": "Copia",
   "restoreWindow.backupHint": "A copia recomendada está preseleccionada. Escolle outras máis antigas aquí ou no elemento.",

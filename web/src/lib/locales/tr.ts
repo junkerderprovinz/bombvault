@@ -4736,7 +4736,6 @@ const tr: Partial<Translations> = {
   "tile.info.manual": "Kılavuz",
   "tile.info.bugReport": "Hata bildirimi",
   "tile.info.download": "İndir",
-  "tile.info.summaryCopied": "Özet kopyalandı",
   "tile.search.former": "BombVault 9.9'da ayrı bir sekmeydi, şimdi “{tab}” altında",
   "restoreWindow.backup": "Yedek",
   "restoreWindow.backupHint": "Önerilen yedek önceden seçilidir. Eskilerini burada ya da ögede seç.",

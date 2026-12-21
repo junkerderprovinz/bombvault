@@ -3,7 +3,6 @@ package api
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"runtime"
 	"slices"
 	"strconv"
@@ -308,15 +307,4 @@ func joinSet(parts ...string) string {
 func firstLine(s string) string {
 	line, _, _ := strings.Cut(strings.TrimSpace(s), "\n")
 	return line
-}
-
-// handleDiagnosticsSummary answers with summary.md alone, over a shorter CPU
-// window, for the copy button beside the download.
-// GET /api/diagnostics/summary
-func (h *Handler) handleDiagnosticsSummary(w http.ResponseWriter, r *http.Request) {
-	if !h.requireSignIn(w, r, "copying the diagnostics summary") {
-		return
-	}
-	f := h.gatherFacts(r.Context(), diagSummaryWindow)
-	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"summary": f.summaryText()}))
 }

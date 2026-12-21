@@ -6,9 +6,8 @@ import { IconForward } from "../../../components/glyphs";
 import { IconDiagnostics } from "../../../components/navGlyphs";
 import { BrandMark, ReadmeButton } from "../../../components/ReadmeButton";
 import { Rows, SettingRow } from "../../../components/storage/rows";
-import { checkForUpdate, downloadDiagnostics, getDiagnosticsSummary, getVersions, type ComponentVersions, type UpdateCheckRefusal } from "../../../lib/api";
+import { checkForUpdate, downloadDiagnostics, getVersions, type ComponentVersions, type UpdateCheckRefusal } from "../../../lib/api";
 import { MANUAL_SVG } from "../../../lib/appMarks";
-import { copyText } from "../../../lib/clipboard";
 import { useT, type TranslationKey } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
 import { useDesktopApp } from "../../../lib/usePlatform";
@@ -77,12 +76,6 @@ export function InfoPage() {
   const words = useMemo(() => componentText(lang), [lang]);
   const desktop = useDesktopApp();
   const nextHue = hueCounter();
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const id = setTimeout(() => setCopied(false), 1800);
-    return () => clearTimeout(id);
-  }, [copied]);
 
   const running = versions?.bombvault ?? "";
   useEffect(() => {
@@ -124,17 +117,7 @@ export function InfoPage() {
     }
   }
 
-  // The summary is fetched and copied first, while the press still lets the
-  // page write to the clipboard, and the report downloads after it either way.
   async function bugReport() {
-    try {
-      const res = await getDiagnosticsSummary();
-      if (!res.ok || !res.summary) push(res.error ?? t("vm.ssh.copyFailed"), "fail");
-      else if (await copyText(res.summary)) setCopied(true);
-      else push(t("vm.ssh.copyFailed"), "fail");
-    } catch (e) {
-      push(e instanceof Error && e.message ? e.message : t("vm.ssh.copyFailed"), "fail");
-    }
     const refused = await downloadDiagnostics();
     if (refused) push(refused, "fail");
   }
@@ -218,16 +201,9 @@ export function InfoPage() {
           {/* The file goes with an issue on GitHub, so it lights up beside it. */}
           <ReadmeButton
             tile="glim-tile-github"
-            parts={[
-              {
-                name: t("tile.info.bugReport"),
-                sub: copied ? t("tile.info.summaryCopied") : t("tile.info.download"),
-                onClick: () => void bugReport(),
-              },
-            ]}
+            parts={[{ name: t("tile.info.bugReport"), sub: t("tile.info.download"), onClick: () => void bugReport() }]}
             mark={<IconDiagnostics />}
             markClass="glim-github-mark"
-            note={copied}
           />
         </div>
         {/* The welcome page passes an install with a backup on to the

@@ -4737,7 +4737,6 @@ const ro: Partial<Translations> = {
   "tile.info.manual": "Manual",
   "tile.info.bugReport": "Raport de eroare",
   "tile.info.download": "Descarcă",
-  "tile.info.summaryCopied": "Rezumat copiat",
   "tile.search.former": "În BombVault 9.9 era o filă proprie, acum la „{tab}”",
   "restoreWindow.backup": "Copie",
   "restoreWindow.backupHint": "Copia recomandată este preselectată. Pe cele mai vechi le alegi aici sau la element.",

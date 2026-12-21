@@ -24,8 +24,8 @@ body:
       label: Diagnostics report
       description: >
         Please attach the report from Settings, Info. On the Help card, Bug report
-        downloads the file and copies a short summary, so you can paste that here too.
-      placeholder: Drop the downloaded file here and paste the summary below it.
+        downloads it as a ZIP file.
+      placeholder: Drop the downloaded file here.
 
   - type: textarea
     id: what-you-expected

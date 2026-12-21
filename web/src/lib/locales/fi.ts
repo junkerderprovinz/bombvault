@@ -4736,7 +4736,6 @@ const fi: Partial<Translations> = {
   "tile.info.manual": "Käyttöopas",
   "tile.info.bugReport": "Virheraportti",
   "tile.info.download": "Lataa",
-  "tile.info.summaryCopied": "Yhteenveto kopioitu",
   "tile.search.former": "BombVault 9.9:ssä oma välilehti, nyt täällä: {tab}",
   "restoreWindow.backup": "Varmuuskopio",
   "restoreWindow.backupHint": "Suositeltu varmuuskopio on valittu valmiiksi. Valitse vanhempia tästä tai merkinnästä.",
