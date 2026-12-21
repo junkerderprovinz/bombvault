@@ -1,6 +1,6 @@
 // The fortress on the Pairing page, built from GlimStone's parts as in the
-// other apps: the Fortress card with the one phrase, its change and the way
-// out, and the Fortress with the other apps and their permissions.
+// other apps: the Fortress card with the one phrase, its change, stepping out
+// and the way out, and the Fortress with the other apps and their permissions.
 import { useMemo, useRef, useSyncExternalStore, useState, type ReactNode } from "react";
 import {
   createFortressFlow,
@@ -22,10 +22,12 @@ import {
   type PhraseAnswer,
 } from "@glimstone/core";
 import { Button } from "@glimstone/react/Button";
+import { FieldRow } from "@glimstone/react/FieldRow";
 import { FortressStatusWindow } from "@glimstone/react/FortressStatusWindow";
 import { glyphFor } from "@glimstone/react/glyphs";
 import { Window } from "@glimstone/react/Window";
 import { FortressPhraseRow, FortressSwitchRow } from "@glimstone/react/Fortress";
+import { ConfirmButton } from "../../../components/ConfirmButton";
 import { Fortress, FortressPairing } from "../../../components/glim-local/Fortress";
 import {
   changeFortressPhrase,
@@ -34,10 +36,12 @@ import {
   joinFortress,
   leaveFortress,
   openFortressMember,
+  rejoinFortress,
   removeFortressMember,
   setFortressPermission,
   showFortressPhrase,
   showPhrase,
+  stepOutOfFortress,
   type FortressState,
   type GroupState,
   type NodeKind,
@@ -86,6 +90,9 @@ export function useFortressText(): FortressText {
       changeAway: t("fortress.changeAway"),
       changedLeft: t("fortress.changedLeft"),
       scanHint: t("pairing.qrCaption"),
+      // Leaving ends the group as well, since stepping out is the way out of the fortress alone.
+      leaveRow: t("fortress.groupRow"),
+      leaveAbout: t("fortress.groupAbout"),
     };
   }, [lang, t]);
 }
@@ -203,17 +210,51 @@ export function PhraseRow({ view, group, onChanged }: { view: FortressState; gro
       app={APP}
       onShowPhrase={view.phrase || group.active ? phrase.onShowPhrase : undefined}
       phraseQr={phrase.phraseQr}
-      onChangePhrase={view.phrase ? phrase.onChangePhrase : undefined}
+      onChangePhrase={view.phrase && !view.steppedOut ? phrase.onChangePhrase : undefined}
       pairedWith={view.pairedWith}
       labelKeys={LABEL_KEYS}
     />
   );
 }
 
+/** StepOutRow takes BombVault out of the fortress for now on a second press
+ *  and back in on one, while the group and its pairing stay. */
+function StepOutRow({ view, onChanged }: { view: FortressState; onChanged: () => void }) {
+  const { t, lang } = useT();
+  const { push } = useToast();
+  const own = fortressText(lang);
+  const [busy, setBusy] = useState(false);
+  const run = async (act: () => Promise<FortressState>) => {
+    setBusy(true);
+    const r = await act().catch(() => null);
+    setBusy(false);
+    if (r?.ok) onChanged();
+    else push(r?.error ?? own.failed, "fail");
+  };
+  const hint = fill(t(view.steppedOut ? "fortress.steppedOutAbout" : "fortress.stepOutAbout"), { app: APP.name });
+  return (
+    <FieldRow label={own.leaveRow} hint={hint}>
+      {view.steppedOut ? (
+        <Button label={t("fortress.rejoin")} labelKey={LABEL_KEYS.join} busy={busy} onClick={() => void run(rejoinFortress)} data-fortress="rejoin" />
+      ) : (
+        <ConfirmButton
+          label={own.leave}
+          labelKey={LABEL_KEYS.leave}
+          question={t("fortress.stepOutAsk")}
+          tone="neutral"
+          busy={busy}
+          onConfirm={() => void run(stepOutOfFortress)}
+        />
+      )}
+    </FieldRow>
+  );
+}
+
 /**
  * The fortress on the Pairing page. Inside one, the Fortress card shows the
- * phrase behind a fresh sign-in, changes it and lets BombVault leave, and says
- * when the fortress moved to a phrase this instance has not followed. The
+ * phrase behind a fresh sign-in, changes it, steps BombVault out for now and
+ * back in, lets it leave together with the group, and says when the fortress
+ * moved to a phrase this instance has not followed. The
  * Fortress card follows with the other apps and what they may do. Outside, it
  * says so, and its twelve words join one. Giving an app its own backup back
  * needs the permission and the setting that lets backups go back at all, so
@@ -302,12 +343,14 @@ export function FortressSection({
           pairedWith={view.pairedWith}
           labelKeys={LABEL_KEYS}
           hueIndex={hueStart}
-          after={view.joined && <FortressSwitchRow text={text} lang={lang} apps={apps} on={showOthers} onChange={setShowOthers} />}
+          before={view.joined && <StepOutRow view={view} onChanged={onChanged} />}
+          after={view.joined && !view.steppedOut && <FortressSwitchRow text={text} lang={lang} apps={apps} on={showOthers} onChange={setShowOthers} />}
         >
           {view.phraseChanged && <NewWords text={text} onJoin={onJoin} />}
           {view.joined && !view.phrase && <p className="text-sm text-stone-textSub">{t("fortress.noPhraseKept")}</p>}
         </FortressPairing>
       )}
+      {!view.steppedOut && (
       <Fortress
         text={text}
         lang={lang}
@@ -332,6 +375,7 @@ export function FortressSection({
         labelKeys={LABEL_KEYS}
         hueStart={hueStart + 1}
       />
+      )}
       {statusWindow}
     </div>
   );

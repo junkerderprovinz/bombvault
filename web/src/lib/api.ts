@@ -7456,6 +7456,9 @@ export interface FortressPermissionState {
 /** GET /api/fortress. It never carries the phrase. */
 export interface FortressState extends OkEnvelope {
   joined: boolean;
+  /** BombVault stepped out of the fortress it is a member of, which keeps
+   *  its place there until it joins again. */
+  steppedOut: boolean;
   /** BombVault keeps the phrase to show and change it, which a membership
    *  from the console does not. */
   phrase: boolean;
@@ -7549,6 +7552,16 @@ export function fortressMemberStatus(id: string, lang: string): Promise<Fortress
 /** DELETE /api/fortress: leave the fortress, and the group on the same phrase with it. */
 export function leaveFortress(): Promise<FortressState> {
   return fetchJSON("/api/fortress", { method: "DELETE" });
+}
+
+/** POST /api/fortress/step-out: step out of the fortress for now and keep the group. */
+export function stepOutOfFortress(): Promise<FortressState> {
+  return fetchJSON("/api/fortress/step-out", { method: "POST" });
+}
+
+/** POST /api/fortress/rejoin: come back into the fortress stepped out of, on the phrase kept. */
+export function rejoinFortress(): Promise<FortressState> {
+  return fetchJSON("/api/fortress/rejoin", { method: "POST" });
 }
 
 /** POST /api/group/members/{id}/approve: let in a device that waits, by

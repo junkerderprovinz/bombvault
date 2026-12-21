@@ -516,6 +516,8 @@ export interface FortressPairingProps {
   hueIndex?: number;
   /** Rows of the app's own above the phrase, such as the name the instance goes by. */
   children?: ReactNode;
+  /** Rows of the app's own above leaving, such as stepping out of the fortress for now. */
+  before?: ReactNode;
   /** Rows of the app's own below leaving, such as the switch for the other apps. */
   after?: ReactNode;
 }
@@ -536,6 +538,7 @@ export function FortressPairing(props: FortressPairingProps) {
     <Card data-glim="FortressPairing" title={text.pairing} hueIndex={hueIndex}>
       {children}
       <FortressPhraseRow {...props} />
+      {props.before}
       <FieldRow label={text.leaveRow} hint={fill(text.leaveAbout, { app: app.name })}>
         <Button label={text.leaveConfirm} labelKey={keys.leave} onClick={flow.openLeave} data-fortress="open-leave" />
       </FieldRow>

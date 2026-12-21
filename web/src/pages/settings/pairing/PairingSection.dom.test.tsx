@@ -80,7 +80,7 @@ function makeGroup(over: Partial<GroupState> = {}): GroupState {
 }
 
 function fortressOf(over: Partial<FortressState> = {}): FortressState {
-  return { ok: true, joined: true, phrase: true, defaultDevice: "Tower", passwordSet: true, members: [], permissions: [], pairedWith: [], removed: [], removedHere: false, ...over };
+  return { ok: true, joined: true, steppedOut: false, phrase: true, defaultDevice: "Tower", passwordSet: true, members: [], permissions: [], pairedWith: [], removed: [], removedHere: false, ...over };
 }
 const noFortress = () => fortressOf({ joined: false, phrase: false });
 
@@ -1047,9 +1047,9 @@ describe("one phrase for everything", () => {
     const others = within(words as HTMLElement).getByRole("switch", { name: "Show the other apps of the fortress" });
     expect(document.querySelector(".glim-fortress-switch")).toBeNull();
     const rows = [...words.querySelectorAll(".glim-field-row")];
-    expect(rows).toHaveLength(2);
-    expect(rows[0].querySelector('[data-fortress="open-leave"]')).toBeTruthy();
-    expect(rows[1].contains(others)).toBe(true);
+    expect(rows).toHaveLength(3);
+    expect(rows[1].querySelector('[data-fortress="open-leave"]')).toBeTruthy();
+    expect(rows[2].contains(others)).toBe(true);
     expect(document.querySelector('[data-fortress-app="knightloader"]')).toBeNull();
     await act(async () => fireEvent.click(others));
     expect(document.querySelector('[data-fortress-app="knightloader"]')).toBeTruthy();
