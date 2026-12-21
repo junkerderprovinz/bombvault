@@ -78,6 +78,8 @@ describe("the phone's screen", () => {
     expect(appDevice()?.oled).toBe(true);
   });
 
+  // The first fresh import of toast transforms all 42 translation tables,
+  // which takes longer than the default timeout on a busy machine.
   it("reads quiet notifications as the phone's choice and hands a change to the app", async () => {
     const phone = app({ oled: false, quiet: true });
     const { appDevice } = await load();
@@ -89,7 +91,7 @@ describe("the phone's screen", () => {
     expect(appDevice()?.quiet).toBe(false);
     expect(readQuiet()).toBe(false);
     localStorage.clear();
-  });
+  }, 20000);
 
   it("leaves quiet notifications to the page in an app too old to say", async () => {
     app({ oled: false });
