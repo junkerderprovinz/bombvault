@@ -3,11 +3,13 @@ package imager
 import (
 	"context"
 	"errors"
+	"log"
 	"net"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"testing/fstest"
 	"time"
@@ -375,15 +377,42 @@ func TestHelperRefusesAnArrayThatKeepsWriting(t *testing.T) {
 	}
 }
 
+type lockedLog struct {
+	mu  sync.Mutex
+	buf strings.Builder
+}
+
+func (l *lockedLog) Write(p []byte) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.buf.Write(p)
+}
+
+func (l *lockedLog) String() string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.buf.String()
+}
+
 func TestHelperLogsEachRequestWithItsDuration(t *testing.T) {
-	buf := captureLog(t)
+	var out lockedLog
+	log.SetOutput(&out)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
 	c := startServer(t, os.Getuid())
 	if _, err := c.Probe(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	got := buf.String()
-	if !strings.Contains(got, "imager: probe start") || !strings.Contains(got, "imager: probe done in ") ||
-		!strings.Contains(got, "imager client: probe answered in ") {
-		t.Fatalf("log = %q", got)
+	// The helper logs its own line after the reply has gone out.
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		got := out.String()
+		if strings.Contains(got, "imager: probe start") && strings.Contains(got, "imager: probe done in ") &&
+			strings.Contains(got, "imager client: probe answered in ") {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("log = %q", got)
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
 }
