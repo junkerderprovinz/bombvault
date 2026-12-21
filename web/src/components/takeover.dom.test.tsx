@@ -149,6 +149,8 @@ describe("the rename suggestion", () => {
     const onDone = vi.fn();
     render(suggestion({ onDone }));
     await screen.findByText("same appdata folders");
+    // The dialog takes the count the sides show, which arrives after the suggestion.
+    await waitFor(() => expect(screen.getAllByText("3")).toHaveLength(2));
 
     press("Take this one");
     const dialog = await screen.findByRole("dialog");
