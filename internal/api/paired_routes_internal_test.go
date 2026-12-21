@@ -387,6 +387,8 @@ var pairedRefused = []string{
 	"POST /api/fortress/open/{id}",
 	"POST /api/fortress/phrase",
 	"POST /api/fortress/phrase/show",
+	"POST /api/fortress/rejoin",
+	"POST /api/fortress/step-out",
 	"POST /api/group/join",
 	// The first start of the desktop app belongs to the person at the
 	// computer.

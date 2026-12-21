@@ -21,6 +21,8 @@ func (h *Handler) registerFortressMembership(mux *http.ServeMux) {
 	mux.HandleFunc("GET /api/fortress/members/{id}/status", h.handleFortressMemberStatus)
 	mux.HandleFunc("POST /api/fortress/open/{id}", h.handleFortressOpen)
 	mux.HandleFunc("DELETE /api/fortress", h.handleFortressLeave)
+	mux.HandleFunc("POST /api/fortress/step-out", h.handleFortressStepOut)
+	mux.HandleFunc("POST /api/fortress/rejoin", h.handleFortressRejoin)
 }
 
 // fortressView is what GET /api/fortress answers with. It never carries the
@@ -28,6 +30,9 @@ func (h *Handler) registerFortressMembership(mux *http.ServeMux) {
 type fortressView struct {
 	OK     bool `json:"ok"`
 	Joined bool `json:"joined"`
+	// SteppedOut says BombVault stepped out of the fortress it is a member
+	// of, which keeps its place there until it rejoins.
+	SteppedOut bool `json:"steppedOut"`
 	// Phrase says whether BombVault keeps the phrase to show and change it,
 	// which a membership from the console does not.
 	Phrase bool `json:"phrase"`
@@ -111,6 +116,7 @@ func (h *Handler) fortressViewNow() (fortressView, error) {
 	slices.Sort(v.PairedWith)
 	f := h.svc.fortressNow()
 	v.Joined = f != nil || m.Joined()
+	v.SteppedOut = h.svc.steppedOut()
 	if f == nil {
 		return v, nil
 	}
@@ -282,6 +288,26 @@ func (h *Handler) handleFortressLeave(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.leavePairing(r.Context()); err != nil {
+		writeFortressError(w, err)
+		return
+	}
+	h.writeFortressView(w)
+}
+
+// handleFortressStepOut takes BombVault out of its fortress and keeps the
+// group. POST /api/fortress/step-out
+func (h *Handler) handleFortressStepOut(w http.ResponseWriter, _ *http.Request) {
+	if err := h.svc.StepOutOfFortress(); err != nil {
+		writeFortressError(w, err)
+		return
+	}
+	h.writeFortressView(w)
+}
+
+// handleFortressRejoin takes BombVault back into the fortress it stepped out
+// of. POST /api/fortress/rejoin
+func (h *Handler) handleFortressRejoin(w http.ResponseWriter, _ *http.Request) {
+	if err := h.svc.RejoinFortress(); err != nil {
 		writeFortressError(w, err)
 		return
 	}

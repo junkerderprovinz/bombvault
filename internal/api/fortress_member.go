@@ -71,6 +71,13 @@ type fortressPlace struct {
 	// forget opens the fortress again once the secret of the phrase before
 	// the last change is due to go.
 	forget *time.Timer
+	// out is set while this instance stepped out of the fortress. alone is
+	// the pairing that goes on without it meanwhile, nil on the group's own
+	// phrase, where the group is the pairing, and aloneDirect answers its
+	// direct calls beside the group on the old phrase.
+	out         bool
+	alone       *group.Group
+	aloneDirect http.Handler
 	// direct answers the direct calls of f and the groups beside it. It
 	// bounds the calls it reads for more than one group, so it is kept as
 	// long as those groups stay the same.
@@ -228,6 +235,9 @@ func (s *Service) startFortress(paired bool) (*fortress.Fortress, fortress.Confi
 	if err != nil {
 		if cfg.LAN != nil {
 			_ = cfg.LAN.Close()
+		}
+		if errors.Is(err, fortress.ErrSteppedOut) && paired {
+			return nil, cfg, 0, s.stayOut(cfg)
 		}
 		return nil, cfg, 0, err
 	}
@@ -453,22 +463,36 @@ func (s *Service) CloseFortress() {
 }
 
 func (s *Service) closeFortress() {
+	if err := s.shutFortress((*fortress.Fortress).Close); err != nil {
+		log.Printf("fortress: close: %v", err)
+	}
+}
+
+// shutFortress ends the open fortress with end, or the pairing that goes on
+// alone while this instance stepped out, with door held.
+func (s *Service) shutFortress(end func(*fortress.Fortress) error) error {
 	s.house.mu.Lock()
-	f, l := s.house.f, s.house.lan
+	f, l, alone := s.house.f, s.house.lan, s.house.alone
 	if s.house.forget != nil {
 		s.house.forget.Stop()
 	}
 	s.house.f, s.house.lan, s.house.forget = nil, nil, nil
+	s.house.out, s.house.alone, s.house.aloneDirect = false, nil, nil
 	s.house.mu.Unlock()
-	if f != nil {
+	if f != nil || alone != nil {
 		s.pairing().Follow(nil, "")
-		if err := f.Close(); err != nil {
-			log.Printf("fortress: close: %v", err)
-		}
+	}
+	var err error
+	if f != nil {
+		err = end(f)
+	}
+	if alone != nil {
+		err = errors.Join(err, alone.Close())
 	}
 	if l != nil {
 		_ = l.Close()
 	}
+	return err
 }
 
 // reopenFortress closes the fortress and opens it on what the membership keeps.
@@ -506,7 +530,7 @@ func (s *Service) joinFortress(sec []byte, wait bool) error {
 		return err
 	}
 	replaced := false
-	if s.fortressNow() != nil {
+	if s.fortressNow() != nil || s.steppedOut() {
 		if !s.onGroupsPhrase() {
 			return errInFortress
 		}
@@ -594,7 +618,7 @@ func (s *Service) removedFrom(gen int) {
 		s.house.door.Lock()
 		defer s.house.door.Unlock()
 		s.house.mu.Lock()
-		current := s.house.gen == gen && s.house.f != nil
+		current := s.house.gen == gen && (s.house.f != nil || s.house.alone != nil)
 		s.house.mu.Unlock()
 		if !current {
 			return
