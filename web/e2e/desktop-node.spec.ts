@@ -53,7 +53,7 @@ test("every connected instance says what it is and its system under a name that 
   await open(page, "/instances");
   const at = (key: string) => page.locator(`[data-instance="${key}"]`);
   const said = {
-    self: `${t("nodes.kindServer")} · Unraid 7.2`,
+    self: `${t("entry.settings.container")} · Unraid 7.2`,
     [`node:${NODES[0].id}`]: `${t("nodes.kindServer")} · Debian 12`,
     [`node:${LAPTOP.id}`]: `${t("mcp.kindDesktop")} · Windows 11`,
     [`node:${DESKTOP.id}`]: `${t("mcp.kindDesktop")} · Ubuntu 24.04`,

@@ -1379,6 +1379,7 @@ export async function stageDemo(page: Page, demo: Demo): Promise<void> {
     const res = await route.fetch();
     await route.fulfill({ json: { ...(await res.json()), version: "v10.4.2", os: "Unraid 7.2" } });
   });
+  await page.route("**/api/system/about", (route) => route.fulfill({ json: { kind: "container", system: "Unraid 7.2", version: "v10.4.2" } }));
   await page.route("**/api/settings", async (route: Route) => {
     if (route.request().method() !== "GET") return route.fulfill({ json: { ok: true } });
     const res = await route.fetch();
