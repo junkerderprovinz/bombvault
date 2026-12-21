@@ -460,8 +460,8 @@
     <string name="ui_number">Antal</string>
     <string name="ui_unit">Enhed</string>
     <string name="ui_privacy">Privatlivspolitik</string>
-    <string name="ui_report_tip">Send fejlrapporten med, når du rapporterer noget. Den ryger i udklipsholderen og indeholder hverken adresse, navn eller sætning.</string>
-    <string name="ui_report_copied">Rapporten er kopieret.</string>
+    <string name="ui_report_tip">Send fejlrapporten med, når du rapporterer noget. Den er en ZIP-fil, du gemmer, hvor du vil, og den indeholder hverken adgangskode, nøgle eller sætning.</string>
+    <string name="ui_report_saved">Rapporten er gemt.</string>
     <string name="ui_version_tip">Opdateringer kommer derfra, hvor du hentede appen.</string>
     <string name="ui_sched_when">Hvornår</string>
     <string name="ui_sched_every">Hver</string>

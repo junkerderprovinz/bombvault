@@ -460,8 +460,8 @@
     <string name="ui_number">تعداد</string>
     <string name="ui_unit">واحد</string>
     <string name="ui_privacy">سیاست حریم خصوصی</string>
-    <string name="ui_report_tip">وقتی چیزی را گزارش می‌دهی، گزارش خطا را هم همراهش بفرست. در کلیپ‌بورد کپی می‌شود و هیچ آدرس، نام یا عبارتی در آن نیست.</string>
-    <string name="ui_report_copied">گزارش کپی شد.</string>
+    <string name="ui_report_tip">وقتی چیزی را گزارش می‌دهی، گزارش خطا را هم همراهش بفرست. یک فایل ZIP است که هر جا بخواهی ذخیره‌اش می‌کنی و هیچ رمز عبور، کلید یا عبارتی در آن نیست.</string>
+    <string name="ui_report_saved">گزارش ذخیره شد.</string>
     <string name="ui_version_tip">به‌روزرسانی‌ها از همان جایی می‌آیند که برنامه را گرفتی.</string>
     <string name="ui_sched_when">کی</string>
     <string name="ui_sched_every">هر</string>

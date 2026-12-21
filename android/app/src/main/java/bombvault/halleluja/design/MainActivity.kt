@@ -20,6 +20,7 @@ import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.provider.Settings
 import android.util.Base64
@@ -70,6 +71,8 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.time.Instant
+import java.time.LocalDate
 
 /**
  * Holds the app's screens, and everything they need an activity for:
@@ -115,6 +118,11 @@ class MainActivity : ComponentActivity(), Host {
     private val pickSettings = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         handedOff = false
         if (uri != null) readSettings(uri)
+    }
+
+    private val reportPlace = registerForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        handedOff = false
+        if (uri != null) writeReport(uri)
     }
 
     override val importing by lazy { importModel(this, ::putIn) }
@@ -483,6 +491,58 @@ class MainActivity : ComponentActivity(), Host {
 
     override fun copy(text: String) {
         getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("", text))
+    }
+
+    override fun saveReport() {
+        handedOff = true
+        reportPlace.launch(BugReport.name(LocalDate.now()))
+    }
+
+    private fun writeReport(uri: Uri) {
+        lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val zip = BugReport.zip(reportFacts(), Instant.now())
+                    (contentResolver.openOutputStream(uri, "wt") ?: throw IOException("the folder refused the file")).use { it.write(zip) }
+                }
+                controller.say(R.string.ui_report_saved)
+            } catch (e: IOException) {
+                // The picker made the file already, and an empty one would pass for the report.
+                withContext(Dispatchers.IO) { runCatching { DocumentsContract.deleteDocument(contentResolver, uri) } }
+                toast(getString(R.string.save_failed, e.message ?: e.javaClass.simpleName))
+            }
+        }
+    }
+
+    private fun reportFacts(): BugReport.Facts {
+        val state = hostState.value
+        val look = phoneStore.look
+        return BugReport.Facts(
+            version = state.version,
+            versionCode = state.versionCode,
+            android = Build.VERSION.RELEASE,
+            sdk = Build.VERSION.SDK_INT,
+            device = "${Build.MANUFACTURER} ${Build.MODEL}",
+            abis = Build.SUPPORTED_ABIS.toList(),
+            language = resources.configuration.locales[0].language,
+            look = "theme=${phoneStore.theme.name.lowercase()} accent=${look.accent.ifEmpty { "system" }} rainbow=${if (look.rainbow) "on" else "off"}",
+            state = mapOf(
+                "engine" to state.access.engine.name,
+                "engineSupported" to state.access.supported,
+                "allFiles" to state.access.files,
+                "shizuku" to state.access.shizuku.name,
+                "battery" to PhoneAccess.battery(this),
+                "camera" to state.camera,
+                "paired" to state.group.paired,
+                "connected" to state.group.connected,
+                "waiting" to state.group.waiting,
+                "lockOn" to state.lockOn,
+                "lockAvailable" to state.lockAvailable,
+            ),
+            prefs = listOf("phone", "look", "engine", "tile", "copies", "servers").associateWith { getSharedPreferences(it, MODE_PRIVATE).all },
+            log = BugReport.readLog(Engine.log(this)),
+            previousLog = BugReport.readLog(Engine.previousLog(this)),
+        )
     }
 
     override fun unpair(server: Server) {

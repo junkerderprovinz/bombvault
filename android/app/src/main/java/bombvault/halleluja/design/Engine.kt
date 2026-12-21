@@ -83,6 +83,9 @@ object Engine {
 
     fun log(context: Context) = File(home(context), "engine.log")
 
+    /** The output of the start before, which holds the crash once the engine has been started again. */
+    fun previousLog(context: Context) = File(home(context), "engine.previous.log")
+
     /** The last lines of the engine's output, for the card that says why it did not start. */
     fun tail(context: Context, lines: Int = 12): String {
         val file = log(context)
@@ -151,7 +154,7 @@ object Engine {
                 ),
             )
             val log = log(context)
-            if (log.length() > 0) log.renameTo(File(home(context), "engine.previous.log"))
+            if (log.length() > 0) log.renameTo(previousLog(context))
             log.writeText("")
             val builder = if (root) {
                 ProcessBuilder(Root.command(context))

@@ -460,8 +460,8 @@
     <string name="ui_number">Arv</string>
     <string name="ui_unit">Ühik</string>
     <string name="ui_privacy">Privaatsuspoliitika</string>
-    <string name="ui_report_tip">Saada veaaruanne kaasa, kui millestki teatad. See läheb lõikelauale ega sisalda aadressi, nime ega fraasi.</string>
-    <string name="ui_report_copied">Aruanne on kopeeritud.</string>
+    <string name="ui_report_tip">Saada veaaruanne kaasa, kui millestki teatad. See on ZIP-fail, mille salvestad, kuhu soovid, ega sisalda parooli, võtit ega fraasi.</string>
+    <string name="ui_report_saved">Aruanne on salvestatud.</string>
     <string name="ui_version_tip">Uuendused tulevad sealt, kust sa rakenduse said.</string>
     <string name="ui_sched_when">Millal</string>
     <string name="ui_sched_every">Iga</string>

@@ -460,8 +460,8 @@
     <string name="ui_number">العدد</string>
     <string name="ui_unit">الوحدة</string>
     <string name="ui_privacy">سياسة الخصوصية</string>
-    <string name="ui_report_tip">أرسل تقرير الخطأ عندما تبلّغ عن شيء. يُنسخ إلى الحافظة، ولا يحتوي على أي عنوان أو اسم أو عبارة.</string>
-    <string name="ui_report_copied">تم نسخ التقرير.</string>
+    <string name="ui_report_tip">أرسل تقرير الخطأ عندما تبلّغ عن شيء. إنه ملف ZIP تحفظه أينما تشاء، ولا يحتوي على أي كلمة مرور أو مفتاح أو عبارة.</string>
+    <string name="ui_report_saved">تم حفظ التقرير.</string>
     <string name="ui_version_tip">تأتي التحديثات من المكان الذي حصلت منه على التطبيق.</string>
     <string name="ui_sched_when">متى</string>
     <string name="ui_sched_every">كل</string>

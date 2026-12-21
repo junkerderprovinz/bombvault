@@ -460,8 +460,8 @@
     <string name="ui_number">Broj</string>
     <string name="ui_unit">Jedinica</string>
     <string name="ui_privacy">Pravila o privatnosti</string>
-    <string name="ui_report_tip">Pošalji izvješće o greški kad nešto prijavljuješ. Ide u međuspremnik i ne sadrži ni adresu, ni ime, ni frazu.</string>
-    <string name="ui_report_copied">Izvješće je kopirano.</string>
+    <string name="ui_report_tip">Pošalji izvješće o greški kad nešto prijavljuješ. To je ZIP datoteka koju spremaš gdje god želiš i ne sadrži ni lozinku, ni ključ, ni frazu.</string>
+    <string name="ui_report_saved">Izvješće je spremljeno.</string>
     <string name="ui_version_tip">Ažuriranja stižu odande odakle imaš aplikaciju.</string>
     <string name="ui_sched_when">Kada</string>
     <string name="ui_sched_every">Svakih</string>

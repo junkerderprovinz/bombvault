@@ -460,8 +460,8 @@
     <string name="ui_number">Nombre</string>
     <string name="ui_unit">Unité</string>
     <string name="ui_privacy">Politique de confidentialité</string>
-    <string name="ui_report_tip">Joins le rapport de bug quand tu signales quelque chose. Il va dans le presse-papiers et ne contient ni adresse, ni nom, ni phrase.</string>
-    <string name="ui_report_copied">Le rapport est copié.</string>
+    <string name="ui_report_tip">Joins le rapport de bug quand tu signales quelque chose. C\'est un fichier ZIP que tu enregistres où tu veux, et il ne contient ni mot de passe, ni clé, ni phrase.</string>
+    <string name="ui_report_saved">Le rapport est enregistré.</string>
     <string name="ui_version_tip">Les mises à jour arrivent de là où tu as obtenu l\'appli.</string>
     <string name="ui_sched_when">Quand</string>
     <string name="ui_sched_every">Tous les</string>

@@ -460,8 +460,8 @@
     <string name="ui_number">数</string>
     <string name="ui_unit">単位</string>
     <string name="ui_privacy">プライバシーポリシー</string>
-    <string name="ui_report_tip">何かを報告するときは、バグレポートも一緒に送ってください。クリップボードにコピーされ、住所も名前もフレーズも入っていません。</string>
-    <string name="ui_report_copied">レポートをコピーしました。</string>
+    <string name="ui_report_tip">何かを報告するときは、バグレポートも一緒に送ってください。好きな場所に保存できるZIPファイルで、パスワードも鍵もフレーズも入っていません。</string>
+    <string name="ui_report_saved">レポートを保存しました。</string>
     <string name="ui_version_tip">アップデートは、アプリを入手した場所から届きます。</string>
     <string name="ui_sched_when">実行時刻</string>
     <string name="ui_sched_every">間隔</string>

@@ -460,8 +460,8 @@
     <string name="ui_number">Cantidad</string>
     <string name="ui_unit">Unidad</string>
     <string name="ui_privacy">Política de privacidad</string>
-    <string name="ui_report_tip">Envía el informe de errores cuando informes de algo. Va al portapapeles y no contiene ninguna dirección, nombre ni frase.</string>
-    <string name="ui_report_copied">El informe está copiado.</string>
+    <string name="ui_report_tip">Envía el informe de errores cuando informes de algo. Es un archivo ZIP que guardas donde quieras, y no contiene ninguna contraseña, clave ni frase.</string>
+    <string name="ui_report_saved">El informe está guardado.</string>
     <string name="ui_version_tip">Las actualizaciones llegan desde donde conseguiste la app.</string>
     <string name="ui_sched_when">Cuándo</string>
     <string name="ui_sched_every">Cada</string>

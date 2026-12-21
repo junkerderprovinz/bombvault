@@ -460,8 +460,8 @@
     <string name="ui_number">数量</string>
     <string name="ui_unit">单位</string>
     <string name="ui_privacy">隐私政策</string>
-    <string name="ui_report_tip">报告问题时请附上错误报告。它会复制到剪贴板，不包含任何地址、名称或口令。</string>
-    <string name="ui_report_copied">报告已复制。</string>
+    <string name="ui_report_tip">报告问题时请附上错误报告。它是一个 ZIP 文件，可以保存到任何位置，不包含任何密码、密钥或口令。</string>
+    <string name="ui_report_saved">报告已保存。</string>
     <string name="ui_version_tip">你从哪里获取应用，就从哪里更新。</string>
     <string name="ui_sched_when">时间</string>
     <string name="ui_sched_every">每隔</string>

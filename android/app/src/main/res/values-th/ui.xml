@@ -460,8 +460,8 @@
     <string name="ui_number">จำนวน</string>
     <string name="ui_unit">หน่วย</string>
     <string name="ui_privacy">นโยบายความเป็นส่วนตัว</string>
-    <string name="ui_report_tip">ส่งรายงานข้อผิดพลาดไปด้วยเมื่อคุณแจ้งปัญหา รายงานจะไปอยู่ในคลิปบอร์ด และไม่มีที่อยู่ ชื่อ หรือวลีอยู่ในนั้น</string>
-    <string name="ui_report_copied">คัดลอกรายงานแล้ว</string>
+    <string name="ui_report_tip">ส่งรายงานข้อผิดพลาดไปด้วยเมื่อคุณแจ้งปัญหา รายงานเป็นไฟล์ ZIP ที่คุณบันทึกไว้ที่ไหนก็ได้ และไม่มีรหัสผ่าน คีย์ หรือวลีอยู่ในนั้น</string>
+    <string name="ui_report_saved">บันทึกรายงานแล้ว</string>
     <string name="ui_version_tip">อัปเดตมาจากที่ที่คุณได้แอปมา</string>
     <string name="ui_sched_when">เมื่อไร</string>
     <string name="ui_sched_every">ทุก</string>

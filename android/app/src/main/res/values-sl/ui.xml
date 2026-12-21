@@ -460,8 +460,8 @@
     <string name="ui_number">Število</string>
     <string name="ui_unit">Enota</string>
     <string name="ui_privacy">Pravilnik o zasebnosti</string>
-    <string name="ui_report_tip">Ko nekaj prijaviš, pošlji zraven poročilo o napaki. Kopira se v odložišče in ne vsebuje naslova, imena ali fraze.</string>
-    <string name="ui_report_copied">Poročilo je kopirano.</string>
+    <string name="ui_report_tip">Ko nekaj prijaviš, pošlji zraven poročilo o napaki. To je datoteka ZIP, ki jo shraniš, kamor želiš, in ne vsebuje gesla, ključa ali fraze.</string>
+    <string name="ui_report_saved">Poročilo je shranjeno.</string>
     <string name="ui_version_tip">Posodobitve pridejo od tam, od koder imaš aplikacijo.</string>
     <string name="ui_sched_when">Kdaj</string>
     <string name="ui_sched_every">Vsakih</string>

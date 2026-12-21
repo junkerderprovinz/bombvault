@@ -460,8 +460,8 @@
     <string name="ui_number">Sayı</string>
     <string name="ui_unit">Birim</string>
     <string name="ui_privacy">Gizlilik politikası</string>
-    <string name="ui_report_tip">Bir şey bildirirken hata raporunu da gönder. Panoya kopyalanır ve içinde adres, isim ya da ifade bulunmaz.</string>
-    <string name="ui_report_copied">Rapor kopyalandı.</string>
+    <string name="ui_report_tip">Bir şey bildirirken hata raporunu da gönder. İstediğin yere kaydettiğin bir ZIP dosyasıdır ve içinde parola, anahtar ya da ifade bulunmaz.</string>
+    <string name="ui_report_saved">Rapor kaydedildi.</string>
     <string name="ui_version_tip">Güncellemeler, uygulamayı aldığın yerden gelir.</string>
     <string name="ui_sched_when">Ne zaman</string>
     <string name="ui_sched_every">Her</string>

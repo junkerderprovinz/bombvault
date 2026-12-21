@@ -460,8 +460,8 @@
     <string name="ui_number">מספר</string>
     <string name="ui_unit">יחידה</string>
     <string name="ui_privacy">מדיניות פרטיות</string>
-    <string name="ui_report_tip">צרף את דוח הבאגים כשאתה מדווח על משהו. הוא מועתק ללוח, ואין בו כתובת, שם או ביטוי.</string>
-    <string name="ui_report_copied">הדוח הועתק.</string>
+    <string name="ui_report_tip">צרף את דוח הבאגים כשאתה מדווח על משהו. זה קובץ ZIP שאתה שומר איפה שתרצה, ואין בו סיסמה, מפתח או ביטוי.</string>
+    <string name="ui_report_saved">הדוח נשמר.</string>
     <string name="ui_version_tip">עדכונים מגיעים מהמקום שממנו הורדת את האפליקציה.</string>
     <string name="ui_sched_when">מתי</string>
     <string name="ui_sched_every">כל</string>

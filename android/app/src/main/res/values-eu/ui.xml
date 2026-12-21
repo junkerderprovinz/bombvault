@@ -460,8 +460,8 @@
     <string name="ui_number">Kopurua</string>
     <string name="ui_unit">Unitatea</string>
     <string name="ui_privacy">Pribatutasun-politika</string>
-    <string name="ui_report_tip">Bidali akatsen txostena zerbait jakinarazten duzunean. Arbelera doa, eta ez du helbiderik, izenik ez esaldirik.</string>
-    <string name="ui_report_copied">Txostena kopiatuta dago.</string>
+    <string name="ui_report_tip">Bidali akatsen txostena zerbait jakinarazten duzunean. ZIP fitxategi bat da, nahi duzun tokian gordetzen duzuna, eta ez du pasahitzik, gakorik ez esaldirik.</string>
+    <string name="ui_report_saved">Txostena gordeta dago.</string>
     <string name="ui_version_tip">Eguneraketak aplikazioa lortu zenuen lekutik datoz.</string>
     <string name="ui_sched_when">Noiz</string>
     <string name="ui_sched_every">Bakoitzean</string>

@@ -460,8 +460,8 @@
     <string name="ui_number">Aantal</string>
     <string name="ui_unit">Eenheid</string>
     <string name="ui_privacy">Privacybeleid</string>
-    <string name="ui_report_tip">Stuur het foutrapport mee als je iets meldt. Het gaat naar het klembord, en er staat geen adres, naam of frase in.</string>
-    <string name="ui_report_copied">Het rapport is gekopieerd.</string>
+    <string name="ui_report_tip">Stuur het foutrapport mee als je iets meldt. Het is een ZIP-bestand dat je opslaat waar je wilt, en er staat geen wachtwoord, sleutel of frase in.</string>
+    <string name="ui_report_saved">Het rapport is opgeslagen.</string>
     <string name="ui_version_tip">Updates komen van de plek waar je de app vandaan hebt.</string>
     <string name="ui_sched_when">Wanneer</string>
     <string name="ui_sched_every">Elke</string>

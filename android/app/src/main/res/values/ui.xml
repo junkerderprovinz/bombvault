@@ -460,8 +460,8 @@
     <string name="ui_number">Number</string>
     <string name="ui_unit">Unit</string>
     <string name="ui_privacy">Privacy policy</string>
-    <string name="ui_report_tip">Send the bug report along when you report something. It goes to the clipboard, and it holds no address, name or phrase.</string>
-    <string name="ui_report_copied">The report is copied.</string>
+    <string name="ui_report_tip">Send the bug report along when you report something. It\'s a ZIP file you save wherever you like, and it holds no password, key or phrase.</string>
+    <string name="ui_report_saved">The report is saved.</string>
     <string name="ui_version_tip">Updates come from where you got the app.</string>
     <string name="ui_sched_when">When</string>
     <string name="ui_sched_every">Every</string>

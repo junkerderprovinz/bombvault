@@ -460,8 +460,8 @@
     <string name="ui_number">Skaits</string>
     <string name="ui_unit">Vienība</string>
     <string name="ui_privacy">Privātuma politika</string>
-    <string name="ui_report_tip">Pievieno kļūdu ziņojumu, kad par kaut ko ziņo. Tas nonāk starpliktuvē, un tajā nav ne adreses, ne vārda, ne frāzes.</string>
-    <string name="ui_report_copied">Ziņojums ir nokopēts.</string>
+    <string name="ui_report_tip">Pievieno kļūdu ziņojumu, kad par kaut ko ziņo. Tas ir ZIP fails, ko tu saglabā, kur vēlies, un tajā nav ne paroles, ne atslēgas, ne frāzes.</string>
+    <string name="ui_report_saved">Ziņojums ir saglabāts.</string>
     <string name="ui_version_tip">Atjauninājumi nāk no turienes, kur ieguvi lietotni.</string>
     <string name="ui_sched_when">Kad</string>
     <string name="ui_sched_every">Ik pēc</string>

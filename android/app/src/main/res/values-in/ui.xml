@@ -460,8 +460,8 @@
     <string name="ui_number">Jumlah</string>
     <string name="ui_unit">Satuan</string>
     <string name="ui_privacy">Kebijakan privasi</string>
-    <string name="ui_report_tip">Sertakan laporan bug saat kamu melaporkan sesuatu. Laporannya masuk ke papan klip, dan tidak berisi alamat, nama, atau frasa.</string>
-    <string name="ui_report_copied">Laporannya sudah disalin.</string>
+    <string name="ui_report_tip">Sertakan laporan bug saat kamu melaporkan sesuatu. Laporannya berupa file ZIP yang kamu simpan di mana saja, dan tidak berisi kata sandi, kunci, atau frasa.</string>
+    <string name="ui_report_saved">Laporannya sudah disimpan.</string>
     <string name="ui_version_tip">Pembaruan datang dari tempat kamu mendapatkan aplikasinya.</string>
     <string name="ui_sched_when">Kapan</string>
     <string name="ui_sched_every">Setiap</string>

@@ -460,8 +460,8 @@
     <string name="ui_number">Skaičius</string>
     <string name="ui_unit">Vienetas</string>
     <string name="ui_privacy">Privatumo politika</string>
-    <string name="ui_report_tip">Pridėk klaidų ataskaitą, kai apie kažką praneši. Ji nukopijuojama į iškarpinę, ir joje nėra nei adreso, nei vardo, nei frazės.</string>
-    <string name="ui_report_copied">Ataskaita nukopijuota.</string>
+    <string name="ui_report_tip">Pridėk klaidų ataskaitą, kai apie kažką praneši. Tai ZIP failas, kurį išsaugai, kur nori, ir jame nėra nei slaptažodžio, nei rakto, nei frazės.</string>
+    <string name="ui_report_saved">Ataskaita išsaugota.</string>
     <string name="ui_version_tip">Atnaujinimai ateina iš ten, iš kur gavai programėlę.</string>
     <string name="ui_sched_when">Kada</string>
     <string name="ui_sched_every">Kas</string>

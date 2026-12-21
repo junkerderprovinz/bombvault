@@ -460,8 +460,8 @@
     <string name="ui_number">Số lượng</string>
     <string name="ui_unit">Đơn vị</string>
     <string name="ui_privacy">Chính sách quyền riêng tư</string>
-    <string name="ui_report_tip">Gửi kèm báo cáo lỗi khi bạn báo một vấn đề. Báo cáo được sao chép vào bảng nhớ tạm và không chứa địa chỉ, tên hay cụm từ nào.</string>
-    <string name="ui_report_copied">Đã sao chép báo cáo.</string>
+    <string name="ui_report_tip">Gửi kèm báo cáo lỗi khi bạn báo một vấn đề. Đó là một tệp ZIP bạn lưu ở bất cứ đâu bạn muốn, và không chứa mật khẩu, khóa hay cụm từ nào.</string>
+    <string name="ui_report_saved">Đã lưu báo cáo.</string>
     <string name="ui_version_tip">Bản cập nhật đến từ nơi bạn đã tải ứng dụng.</string>
     <string name="ui_sched_when">Khi nào</string>
     <string name="ui_sched_every">Mỗi</string>

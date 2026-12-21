@@ -460,8 +460,8 @@
     <string name="ui_number">Număr</string>
     <string name="ui_unit">Unitate</string>
     <string name="ui_privacy">Politica de confidențialitate</string>
-    <string name="ui_report_tip">Trimite raportul de erori când raportezi ceva. Ajunge în clipboard și nu conține nicio adresă, niciun nume sau frază.</string>
-    <string name="ui_report_copied">Raportul e copiat.</string>
+    <string name="ui_report_tip">Trimite raportul de erori când raportezi ceva. E un fișier ZIP pe care îl salvezi unde vrei și nu conține nicio parolă, nicio cheie sau frază.</string>
+    <string name="ui_report_saved">Raportul e salvat.</string>
     <string name="ui_version_tip">Actualizările vin de acolo de unde ai luat aplicația.</string>
     <string name="ui_sched_when">Când</string>
     <string name="ui_sched_every">La fiecare</string>

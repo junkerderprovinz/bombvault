@@ -71,6 +71,9 @@ interface Host {
     fun paste(): String
     fun copy(text: String)
 
+    /** Asks Android where the bug report goes and writes its ZIP there. */
+    fun saveReport()
+
     /** Writes the settings file to Downloads, locked as [copies] locks its copies or else with [password], open when that is empty. */
     fun exportSettings(password: String)
 
