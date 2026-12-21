@@ -133,10 +133,16 @@ Without that, the computer keeps its own folders and schedule. To have the serve
 | | Windows | Linux | macOS |
 | --- | --- | --- | --- |
 | Database, logs, restic and rclone | `%LOCALAPPDATA%\BombVault Desktop\Data` | `~/.local/state/bombvault-desktop` | `~/Library/Application Support/BombVault/Data` |
-| APP_KEY | `%LOCALAPPDATA%\BombVault Desktop\Data\app.key` | `~/.config/bombvault-desktop/app.key` | `~/Library/Application Support/BombVault/Config/app.key` |
+| APP_KEY | Credential Manager, or `%LOCALAPPDATA%\BombVault Desktop\Data\app.key` without it | the Secret Service, or `~/.config/bombvault-desktop/app.key` without it | the Keychain, or `~/Library/Application Support/BombVault/Config/app.key` without it |
 | Backups, until you pick another place | `%LOCALAPPDATA%\BombVault Desktop\Backups` | `~/.local/share/bombvault-desktop` | `~/Library/Application Support/BombVault/Backups` |
 | restic's cache | in the data folder | in the data folder | `~/Library/Caches/BombVault` |
 | Restored files | `%USERPROFILE%\BombVault\Restored` | `~/BombVault/Restored` | `~/BombVault/Restored` |
+
+## Where the key is kept {#key}
+
+The desktop app keeps its APP_KEY in the system's key store: Credential Manager on Windows, the Keychain on macOS, and the Secret Service on Linux, which GNOME Keyring, KWallet and KeePassXC provide. The entry is named BombVault, and its account is the path of the key file in the table above. On the next start, an `app.key` from an earlier version moves into the key store. The file is removed only after the key store gives the key back unchanged.
+
+Where no key store answers, as on a Linux computer without a desktop session, the key stays in the file, which on Windows is sealed for this computer. If the database exists but neither the key store nor the file holds a key, for instance because the key store is locked or its entry was deleted, BombVault does not start. A new key could not open the database. Unlock the key store or put `app.key` back, then start again.
 
 ## Uninstalling {#uninstall}
 
@@ -146,4 +152,4 @@ Without that, the computer keeps its own folders and schedule. To have the serve
 
 **macOS:** run `/Applications/BombVault.app/Contents/MacOS/BombVault uninstall-unit` once to remove the sign-in start, quit BombVault from the menu bar icon and drag the app to the Bin.
 
-Uninstalling leaves your backups, the database and the APP_KEY where they are, so a new install picks up where the old one left off. To remove everything, delete the folders in the table above as well. Delete the backups only if you need nothing in them any more.
+Uninstalling leaves your backups, the database and the APP_KEY where they are, so a new install picks up where the old one left off. To remove everything, delete the folders in the table above and the BombVault entry in the key store as well. Delete the backups only if you need nothing in them any more.

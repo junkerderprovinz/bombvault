@@ -29,7 +29,6 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/conditions"
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
-	"github.com/junkerderprovinz/bombvault/internal/keystore"
 	"github.com/junkerderprovinz/bombvault/internal/rescuemedia"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -224,7 +223,8 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 			return nil, err
 		}
 	}
-	cfg, err := config.LoadNative(paths, config.KeyStore{Load: keystore.Load, Save: keystore.Save})
+	keys := appKeyStore(systemKeys, filepath.Join(paths.DataDir, "bombvault.sqlite"), log.Printf)
+	cfg, err := config.LoadNative(paths, keys)
 	if err != nil {
 		return nil, err
 	}
