@@ -80,6 +80,9 @@ class StorageModel(private val api: EngineApi, private val store: PhoneStore, pr
         api.connect(place.kind, settingsOf(place.kind, fields, password), renew = place.repo)
     }
 
+    /** Signs a [place] on a server's receiver in again. [location] is what [receiverLocation] made of the server's answer. */
+    suspend fun renewReceiver(place: Storage, location: String) = api.renewReceiver(place.repo, location)
+
     private fun settingsOf(kind: String, fields: Map<String, String>, password: String): Map<String, String> {
         val names = NAMES[kind].orEmpty()
         return (fields.filterKeys { it !in PLACES } + ("pass" to password)).mapKeys { (k, _) -> names[k] ?: k }

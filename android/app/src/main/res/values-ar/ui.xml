@@ -504,6 +504,7 @@
     <string name="ui_unreachable">لا يمكن الوصول إليه</string>
     <string name="ui_need_battery">قد يوقف تحسين البطارية النسخ الاحتياطي ليلًا</string>
     <string name="ui_need_storage">مكان التخزين شبه ممتلئ</string>
+    <string name="ui_need_card">البطاقة أو الذاكرة التي عليها نسخك الاحتياطية ليست في الهاتف</string>
     <string name="ui_stor_full">ممتلئ بنسبة %1$d بالمئة، يتبقى %2$s</string>
     <string name="ui_clean">توفير مساحة</string>
     <string name="ui_clean_tip">اضغط على النسخ التي يمكن حذفها. النسخ المحمية وأحدث نسخة تبقى دائمًا.</string>

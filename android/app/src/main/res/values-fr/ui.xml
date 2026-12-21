@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Inaccessible</string>
     <string name="ui_need_battery">L\'optimisation de la batterie peut arrêter la sauvegarde la nuit</string>
     <string name="ui_need_storage">Le lieu de stockage est presque plein</string>
+    <string name="ui_need_card">La carte ou la clé avec tes sauvegardes n\'est pas dans le téléphone</string>
     <string name="ui_stor_full">Plein à %1$d pour cent, il reste %2$s</string>
     <string name="ui_clean">Faire de la place</string>
     <string name="ui_clean_tip">Touche les sauvegardes qui peuvent partir. Les sauvegardes protégées et la plus récente restent toujours.</string>

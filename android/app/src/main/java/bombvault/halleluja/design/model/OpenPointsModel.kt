@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.update
 sealed interface OpenPoint {
     /** The [place] of the backups refuses the sign-in it was connected with. */
     data class SignedOut(val place: Storage) : OpenPoint
+
+    /** The memory card or stick the place lies on is out of the phone. */
+    data object CardMissing : OpenPoint
     data object KeyNotWritten : OpenPoint
     data object BatteryOptimised : OpenPoint
     data class StorageFull(val percent: Int) : OpenPoint
@@ -58,6 +61,7 @@ class OpenPointsModel(
         buildList {
             if (own.place != null) {
                 if (room.signedOut) add(OpenPoint.SignedOut(own.place))
+                if (room.cardMissing) add(OpenPoint.CardMissing)
                 if (!own.keyWritten) add(OpenPoint.KeyNotWritten)
                 if (battery == BatteryState.Optimised) add(OpenPoint.BatteryOptimised)
                 room.percent?.takeIf { room.full }?.let { add(OpenPoint.StorageFull(it)) }

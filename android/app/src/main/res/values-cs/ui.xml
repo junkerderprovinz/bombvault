@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Nedostupný</string>
     <string name="ui_need_battery">Optimalizace baterie může v noci zastavit zálohu</string>
     <string name="ui_need_storage">Místo uložení je skoro plné</string>
+    <string name="ui_need_card">Karta nebo flashka s tvými zálohami není v telefonu</string>
     <string name="ui_stor_full">Zaplněno z %1$d procent, zbývá %2$s</string>
     <string name="ui_clean">Uvolnit místo</string>
     <string name="ui_clean_tip">Ťukni na zálohy, které můžou pryč. Chráněné zálohy a ta nejnovější vždy zůstanou.</string>

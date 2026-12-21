@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Không thể truy cập</string>
     <string name="ui_need_battery">Tối ưu hóa pin có thể dừng sao lưu vào ban đêm</string>
     <string name="ui_need_storage">Nơi lưu trữ gần đầy</string>
+    <string name="ui_need_card">Thẻ nhớ hoặc USB chứa bản sao lưu của bạn không có trong điện thoại</string>
     <string name="ui_stor_full">Đầy %1$d phần trăm, còn %2$s</string>
     <string name="ui_clean">Dọn chỗ trống</string>
     <string name="ui_clean_tip">Chạm vào các bản sao lưu có thể xóa. Bản được bảo vệ và bản mới nhất luôn ở lại.</string>

@@ -15,7 +15,7 @@ class StorageRoomModel(private val api: EngineApi, private val store: PhoneStore
         ui.value = try {
             store.storage?.let { api.room(it.repo) } ?: PlaceRoom()
         } catch (e: EngineRefused) {
-            PlaceRoom(signedOut = e.code == EngineApi.SIGNED_OUT)
+            PlaceRoom(signedOut = e.code == EngineApi.SIGNED_OUT, cardMissing = e.code == EngineApi.CARD_MISSING)
         }
     }
 }

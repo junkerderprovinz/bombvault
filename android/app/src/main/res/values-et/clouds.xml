@@ -26,4 +26,5 @@
     <string name="cloud_again">Logi uuesti sisse</string>
     <string name="cloud_renewed">Oled jälle sisse logitud. Sinu varukoopiad jätkuvad nagu varem.</string>
     <string name="cloud_other_account">Sellel kontol sinu varukoopiaid pole. Logi sisse kontoga, mida varem kasutasid.</string>
+    <string name="cloud_other_server">Selles serveris sinu varukoopiaid pole. Vali see, mida varem kasutasid, või leia neile uus koht.</string>
 </resources>

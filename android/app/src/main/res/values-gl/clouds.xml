@@ -26,4 +26,5 @@
     <string name="cloud_again">Iniciar sesión de novo</string>
     <string name="cloud_renewed">Iniciaches sesión de novo. As túas copias seguen coma antes.</string>
     <string name="cloud_other_account">As túas copias non están nesta conta. Inicia sesión coa que usabas antes.</string>
+    <string name="cloud_other_server">As túas copias non están neste servidor. Escolle o que usabas antes ou un lugar novo para elas.</string>
 </resources>

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"slices"
@@ -141,7 +142,7 @@ func (h *Handler) handleDeleteFleetPeer(w http.ResponseWriter, r *http.Request) 
 			err = h.store.ForgetMemberKey(p.MemberID)
 		}
 		if err == nil && p.Kind == "android" {
-			err = h.store.NotePhoneRemoved(p.MemberID)
+			err = h.svc.forgetPhone(r.Context(), p.MemberID)
 		}
 	}
 	if err == nil {
@@ -152,6 +153,28 @@ func (h *Handler) handleDeleteFleetPeer(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(nil))
+}
+
+// forgetPhone switches a phone off until a person switches it on again, and
+// ends its login on the receiver. What it backed up there stays.
+func (s *Service) forgetPhone(ctx context.Context, memberID string) error {
+	if err := s.store.NotePhoneRemoved(memberID); err != nil {
+		return err
+	}
+	rows, err := s.store.ListFleetPeers()
+	if err != nil {
+		return err
+	}
+	for _, p := range rows {
+		if p.MemberID != memberID {
+			continue
+		}
+		p.Enabled = false
+		if err := s.store.UpdateFleetPeer(p); err != nil {
+			return err
+		}
+	}
+	return s.dropReceiverLogin(ctx, memberID)
 }
 
 // handleRemoveMember drops a member's row, its pinned key and the role
@@ -182,13 +205,15 @@ func (h *Handler) handleRemoveMember(w http.ResponseWriter, r *http.Request) {
 		phone = phone || m.ID == id && m.Kind == "android"
 	}
 	for _, p := range rows {
-		if err == nil && p.MemberID == id {
-			phone = phone || p.Kind == "android"
-			err = h.store.DeleteFleetPeer(p.ID)
-		}
+		phone = phone || p.MemberID == id && p.Kind == "android"
 	}
 	if err == nil && phone {
-		err = h.store.NotePhoneRemoved(id)
+		err = h.svc.forgetPhone(r.Context(), id)
+	}
+	for _, p := range rows {
+		if err == nil && p.MemberID == id {
+			err = h.store.DeleteFleetPeer(p.ID)
+		}
 	}
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))

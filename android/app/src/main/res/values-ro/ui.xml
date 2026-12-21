@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Inaccesibil</string>
     <string name="ui_need_battery">Optimizarea bateriei poate opri copia noaptea</string>
     <string name="ui_need_storage">Locul de stocare este aproape plin</string>
+    <string name="ui_need_card">Cardul sau stickul cu copiile tale nu este în telefon</string>
     <string name="ui_stor_full">Plin în proporție de %1$d la sută, mai sunt %2$s</string>
     <string name="ui_clean">Fă loc</string>
     <string name="ui_clean_tip">Atinge copiile care pot pleca. Copiile protejate și cea mai nouă rămân mereu.</string>

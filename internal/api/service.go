@@ -1648,6 +1648,9 @@ func (s *Service) ModeFor(settings store.Settings) restic.Mode {
 // value to enter instead (see repoPathError) rather than the raw paths
 // sentinel.
 func (s *Service) resolveRepo(loc string) (string, error) {
+	if folder, volume, ok := cardFolder(s.cfg.AndroidStorage, loc); ok {
+		return cardRepo(folder, volume)
+	}
 	if restic.IsRemoteRepo(loc) {
 		if err := restic.CheckLocation(loc); err != nil {
 			return "", err

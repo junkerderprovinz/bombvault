@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Ez dago eskuragarri</string>
     <string name="ui_need_battery">Bateriaren optimizazioak babeskopia gelditu dezake gauez</string>
     <string name="ui_need_storage">Biltegiratze lekua ia beteta dago</string>
+    <string name="ui_need_card">Zure babeskopiak dituen txartela edo memoria ez dago telefonoan</string>
     <string name="ui_stor_full">Ehuneko %1$d beteta, %2$s libre</string>
     <string name="ui_clean">Egin lekua</string>
     <string name="ui_clean_tip">Sakatu joan daitezkeen babeskopiak. Babestutakoak eta berriena beti geratzen dira.</string>

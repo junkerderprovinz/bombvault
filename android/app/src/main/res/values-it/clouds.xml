@@ -26,4 +26,5 @@
     <string name="cloud_again">Accedi di nuovo</string>
     <string name="cloud_renewed">Hai fatto di nuovo l\'accesso. I tuoi backup continuano come prima.</string>
     <string name="cloud_other_account">I tuoi backup non sono in questo account. Accedi con quello che usavi prima.</string>
+    <string name="cloud_other_server">I tuoi backup non sono su questo server. Scegli quello che usavi prima o un nuovo posto per loro.</string>
 </resources>

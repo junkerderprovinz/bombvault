@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Μη προσβάσιμο</string>
     <string name="ui_need_battery">Η βελτιστοποίηση μπαταρίας μπορεί να σταματήσει το αντίγραφο τη νύχτα</string>
     <string name="ui_need_storage">Η θέση αποθήκευσης είναι σχεδόν γεμάτη</string>
+    <string name="ui_need_card">Η κάρτα ή το στικ με τα αντίγραφά σου δεν είναι στο τηλέφωνο</string>
     <string name="ui_stor_full">Γεμάτο κατά %1$d τοις εκατό, μένουν %2$s</string>
     <string name="ui_clean">Κάνε χώρο</string>
     <string name="ui_clean_tip">Πάτησε τα αντίγραφα που μπορούν να φύγουν. Τα προστατευμένα και το νεότερο μένουν πάντα.</string>

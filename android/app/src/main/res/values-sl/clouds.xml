@@ -26,4 +26,5 @@
     <string name="cloud_again">Znova se prijavi</string>
     <string name="cloud_renewed">Prijava spet deluje. Tvoje varnostne kopije se nadaljujejo kot prej.</string>
     <string name="cloud_other_account">V tem računu ni tvojih varnostnih kopij. Prijavi se s prejšnjim računom.</string>
+    <string name="cloud_other_server">Na tem strežniku ni tvojih varnostnih kopij. Izberi prejšnjega ali novo mesto zanje.</string>
 </resources>

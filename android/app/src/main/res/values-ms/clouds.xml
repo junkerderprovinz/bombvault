@@ -26,4 +26,5 @@
     <string name="cloud_again">Log masuk semula</string>
     <string name="cloud_renewed">Anda sudah log masuk semula. Sandaran anda diteruskan seperti biasa.</string>
     <string name="cloud_other_account">Sandaran anda tiada dalam akaun ini. Log masuk dengan akaun yang anda gunakan dahulu.</string>
+    <string name="cloud_other_server">Sandaran anda tiada pada pelayan ini. Pilih pelayan yang anda gunakan dahulu, atau tempat baharu untuknya.</string>
 </resources>

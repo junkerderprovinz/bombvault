@@ -26,4 +26,5 @@
     <string name="cloud_again">Prihlásiť sa znova</string>
     <string name="cloud_renewed">Prihlásenie zase funguje. Tvoje zálohy pokračujú ako predtým.</string>
     <string name="cloud_other_account">V tomto účte tvoje zálohy nie sú. Prihlás sa tým predchádzajúcim.</string>
+    <string name="cloud_other_server">Na tomto serveri tvoje zálohy nie sú. Vyber ten predchádzajúci alebo pre ne zvoľ nové miesto.</string>
 </resources>

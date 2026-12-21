@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Nav sasniedzams</string>
     <string name="ui_need_battery">Akumulatora optimizācija naktī var apturēt dublēšanu</string>
     <string name="ui_need_storage">Glabāšanas vieta ir gandrīz pilna</string>
+    <string name="ui_need_card">Kartes vai zibatmiņas ar tavām dublējumkopijām nav tālrunī</string>
     <string name="ui_stor_full">Aizpildīta par %1$d procentiem, atlicis %2$s</string>
     <string name="ui_clean">Atbrīvot vietu</string>
     <string name="ui_clean_tip">Pieskaries dublējumiem, kurus var dzēst. Aizsargātie dublējumi un jaunākais vienmēr paliek.</string>

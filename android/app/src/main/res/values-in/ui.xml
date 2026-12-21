@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Tidak dapat dijangkau</string>
     <string name="ui_need_battery">Pengoptimalan baterai bisa menghentikan cadangan di malam hari</string>
     <string name="ui_need_storage">Tempat penyimpanan hampir penuh</string>
+    <string name="ui_need_card">Kartu atau flashdisk berisi cadanganmu tidak ada di ponsel</string>
     <string name="ui_stor_full">Terisi %1$d persen, sisa %2$s</string>
     <string name="ui_clean">Kosongkan ruang</string>
     <string name="ui_clean_tip">Ketuk cadangan yang boleh dihapus. Cadangan yang dilindungi dan yang terbaru selalu tetap ada.</string>

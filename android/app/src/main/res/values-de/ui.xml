@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Nicht erreichbar</string>
     <string name="ui_need_battery">Die Akku-Optimierung kann die Sicherung nachts beenden</string>
     <string name="ui_need_storage">Der Speicherort ist fast voll</string>
+    <string name="ui_need_card">Die Karte oder der Stick mit deinen Sicherungen steckt nicht im Handy</string>
     <string name="ui_stor_full">%1$d Prozent voll, noch %2$s frei</string>
     <string name="ui_clean">Platz schaffen</string>
     <string name="ui_clean_tip">Tippe die Sicherungen an, die weg können. Geschützte Sicherungen und die neueste bleiben immer.</string>

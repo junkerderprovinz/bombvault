@@ -252,6 +252,20 @@ class RemoteFieldsTest {
     }
 
     @Test
+    fun aNewLoginOfAServerGoesToThePlaceThatIsThere() = runBlocking {
+        val engine = FakeEngine("POST /api/android/storage/login" to """{"ok":true}""")
+        val place = Storage("bombvault", "attic/BombVault", "r7")
+        val store = PhoneStore(MemoryValues()).also { it.storage = place }
+
+        StorageModel(EngineApi(engine), store).renewReceiver(place, "rest:http://pixel:new@nas:8000/pixel")
+
+        val sent = engine.bodies("POST /api/android/storage/login").single()
+        assertEquals(mapOf("repo" to "r7", "location" to "rest:http://pixel:new@nas:8000/pixel"), sent.texts())
+        assertEquals(1, engine.sent.size)
+        assertEquals(place, store.storage)
+    }
+
+    @Test
     fun theStartFolderOfAServerHoldsTheBackups() = runBlocking {
         val at = model.addRemote("sftp", "x", mapOf("host" to "nas", "user" to "anna", "dir" to "/"), "pw")
         assertEquals("/", sent().getString("dir"))
