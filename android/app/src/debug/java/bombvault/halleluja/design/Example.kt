@@ -2,6 +2,11 @@ package bombvault.halleluja.design
 
 import bombvault.halleluja.design.engine.Reply
 import bombvault.halleluja.design.engine.Transport
+import bombvault.halleluja.design.model.CopiesModel
+import bombvault.halleluja.design.model.CopyNames
+import bombvault.halleluja.design.model.CopyShelf
+import bombvault.halleluja.design.model.MemoryValues
+import bombvault.halleluja.design.model.PasswordKeep
 import bombvault.halleluja.design.model.ScheduleModel
 import org.json.JSONArray
 import org.json.JSONObject
@@ -103,4 +108,20 @@ class Example(private val now: Long) : Transport {
         const val MB = 1024L * 1024
         const val GB = 1024 * MB
     }
+}
+
+/** Three nights of copies in a folder that lives in memory. */
+fun exampleCopies(servers: List<Server> = emptyList()): CopiesModel {
+    val files = (1..3).associate { CopyNames.of(Instant.now().minusSeconds(it * 86_400L)) to "" }.toMutableMap()
+    val shelf = object : CopyShelf {
+        override fun names() = files.keys.toList()
+        override fun write(name: String, text: String) { files[name] = text }
+        override fun delete(name: String) { files.remove(name) }
+    }
+    val password = object : PasswordKeep {
+        var kept: CharArray? = null
+        override fun read() = kept?.copyOf()
+        override fun write(password: CharArray?) { kept = password }
+    }
+    return CopiesModel(MemoryValues(), { shelf }, { SettingsBackup(servers, emptyMap(), emptyMap(), null, emptyMap()) }, ::emptyMap, password, "example")
 }

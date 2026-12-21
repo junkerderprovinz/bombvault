@@ -679,4 +679,22 @@
         <item quantity="many">%d de archivos</item>
         <item quantity="other">%d archivos</item>
     </plurals>
+    <string name="ui_copies">Copias automáticas</string>
+    <string name="ui_copies_on">Hacer copias automáticamente</string>
+    <string name="ui_copies_latest">Última copia</string>
+    <string name="ui_copies_none">Ninguna todavía</string>
+    <string name="ui_copies_kept">guardadas: %1$d de %2$d</string>
+    <string name="ui_copies_failed">No se pudo escribir la última copia: %1$s. BombVault lo intentará de nuevo dentro de una hora.</string>
+    <string name="ui_copies_every">Días entre copias</string>
+    <string name="ui_copies_every_tip">BombVault mira cada tantos días y hace una copia si algo ha cambiado desde la última.</string>
+    <string name="ui_copies_at">Hora</string>
+    <string name="ui_copies_at_tip">La copia se hace a esta hora, según el reloj del ordenador o el teléfono donde funciona BombVault. Si en ese momento está apagado o en reposo, se hace en cuanto vuelva.</string>
+    <string name="ui_copies_keep">Copias que conservar</string>
+    <string name="ui_copies_keep_tip">Si hay más, se quita la más antigua. Los archivos que pongas tú en la carpeta no se tocan nunca.</string>
+    <string name="ui_copies_folder">Carpeta de copias</string>
+    <string name="ui_copies_folder_pick">Elegir una carpeta</string>
+    <string name="ui_file_password_replace">Reemplazar la contraseña</string>
+    <string name="ui_copies_next">Próxima copia</string>
+    <string name="ui_copies_tip">BombVault guarda una copia de este archivo de ajustes según un horario. Solo crea una nueva cuando algo ha cambiado, y borra la más antigua cuando hay más de las que conservas.</string>
+    <string name="ui_copies_folder_tip">Las copias van a Download/BombVault salvo que elijas otra carpeta, y se quedan ahí aunque quites la app. Sin contraseña cada copia contiene tus servidores en texto plano, así que elige un sitio que solo tú puedas abrir.</string>
 </resources>

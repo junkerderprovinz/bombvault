@@ -679,4 +679,22 @@
         <item quantity="one">%d fails</item>
         <item quantity="other">%d faili</item>
     </plurals>
+    <string name="ui_copies">Automātiskie dublējumi</string>
+    <string name="ui_copies_on">Dublēt automātiski</string>
+    <string name="ui_copies_latest">Jaunākais dublējums</string>
+    <string name="ui_copies_none">Vēl nav</string>
+    <string name="ui_copies_kept">glabāti %1$d no %2$d</string>
+    <string name="ui_copies_failed">Pēdējo dublējumu neizdevās ierakstīt: %1$s. BombVault mēģinās vēlreiz pēc stundas.</string>
+    <string name="ui_copies_every">Dienas starp dublējumiem</string>
+    <string name="ui_copies_every_tip">BombVault pārbauda reizi tik dienās un izveido kopiju, ja kopš pēdējās kaut kas ir mainījies.</string>
+    <string name="ui_copies_at">Laiks</string>
+    <string name="ui_copies_at_tip">Kopija tiek veidota šajā laikā pēc tā datora vai tālruņa pulksteņa, kurā darbojas BombVault. Ja tad tas ir izslēgts vai miega režīmā, kopija tiek izveidota, tiklīdz tas atkal darbojas.</string>
+    <string name="ui_copies_keep">Cik dublējumu glabāt</string>
+    <string name="ui_copies_keep_tip">Ja to ir vairāk, vecākais tiek noņemts. Faili, ko pats ieliec mapē, paliek neskarti.</string>
+    <string name="ui_copies_folder">Dublējumu mape</string>
+    <string name="ui_copies_folder_pick">Izvēlies mapi</string>
+    <string name="ui_file_password_replace">Aizstāt paroli</string>
+    <string name="ui_copies_next">Nākamais dublējums</string>
+    <string name="ui_copies_tip">BombVault pēc grafika saglabā šī iestatījumu faila kopiju. Jaunu tā izveido tikai tad, ja kaut kas ir mainījies, un vecāko izdzēš, tiklīdz to ir vairāk, nekā tu glabā.</string>
+    <string name="ui_copies_folder_tip">Kopijas nonāk mapē Download/BombVault, ja neizvēlies citu mapi, un paliek tur arī tad, ja noņem lietotni. Bez paroles katrā kopijā tavi serveri ir vienkārša teksta veidā, tāpēc izvēlies vietu, ko vari atvērt tikai tu.</string>
 </resources>

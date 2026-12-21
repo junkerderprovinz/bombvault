@@ -680,4 +680,22 @@
         <item quantity="many">%d de fichiers</item>
         <item quantity="other">%d fichiers</item>
     </plurals>
+    <string name="ui_copies">Sauvegardes automatiques</string>
+    <string name="ui_copies_on">Sauvegarder automatiquement</string>
+    <string name="ui_copies_latest">Dernière sauvegarde</string>
+    <string name="ui_copies_none">Aucune pour l\'instant</string>
+    <string name="ui_copies_kept">conservées : %1$d sur %2$d</string>
+    <string name="ui_copies_failed">La dernière sauvegarde n\'a pas pu être écrite : %1$s. BombVault réessaie dans une heure.</string>
+    <string name="ui_copies_every">Jours entre deux sauvegardes</string>
+    <string name="ui_copies_every_tip">BombVault vérifie une fois tous les tant de jours et fait une copie si quelque chose a changé depuis la dernière.</string>
+    <string name="ui_copies_at">Heure</string>
+    <string name="ui_copies_at_tip">La copie est faite à cette heure, selon l\'horloge de l\'ordinateur ou du téléphone où tourne BombVault. S\'il est éteint ou en veille à ce moment-là, elle est faite dès son retour.</string>
+    <string name="ui_copies_keep">Sauvegardes à conserver</string>
+    <string name="ui_copies_keep_tip">Au-delà, la plus ancienne est supprimée. Les fichiers que tu places toi-même dans le dossier ne sont jamais touchés.</string>
+    <string name="ui_copies_folder">Dossier des sauvegardes</string>
+    <string name="ui_copies_folder_pick">Choisir un dossier</string>
+    <string name="ui_file_password_replace">Remplacer le mot de passe</string>
+    <string name="ui_copies_next">Prochaine sauvegarde</string>
+    <string name="ui_copies_tip">BombVault enregistre une copie de ce fichier de réglages selon un planning. Une nouvelle copie n\'est créée que si quelque chose a changé, et la plus ancienne disparaît dès qu\'il y en a plus que tu n\'en gardes.</string>
+    <string name="ui_copies_folder_tip">Les copies vont dans Download/BombVault, sauf si tu choisis un autre dossier, et elles y restent même si tu supprimes l\'appli. Sans mot de passe, chaque copie contient tes serveurs en clair, alors choisis un endroit que toi seul peux ouvrir.</string>
 </resources>

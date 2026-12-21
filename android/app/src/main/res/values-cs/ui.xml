@@ -692,4 +692,22 @@
         <item quantity="many">%d souboru</item>
         <item quantity="other">%d souborů</item>
     </plurals>
+    <string name="ui_copies">Automatické zálohy</string>
+    <string name="ui_copies_on">Zálohovat automaticky</string>
+    <string name="ui_copies_latest">Poslední záloha</string>
+    <string name="ui_copies_none">Zatím žádná</string>
+    <string name="ui_copies_kept">uchováno %1$d z %2$d</string>
+    <string name="ui_copies_failed">Poslední zálohu se nepodařilo zapsat: %1$s. BombVault to zkusí znovu za hodinu.</string>
+    <string name="ui_copies_every">Dní mezi zálohami</string>
+    <string name="ui_copies_every_tip">BombVault se jednou za tolik dní podívá a vytvoří kopii, pokud se od té poslední něco změnilo.</string>
+    <string name="ui_copies_at">Čas</string>
+    <string name="ui_copies_at_tip">Kopie vznikne v tento čas podle hodin počítače nebo telefonu, na kterém BombVault běží. Pokud je tehdy vypnutý nebo uspaný, vznikne hned, jak se znovu probudí.</string>
+    <string name="ui_copies_keep">Počet záloh</string>
+    <string name="ui_copies_keep_tip">Když jich je víc, nejstarší se odstraní. Soubory, které do složky vložíš sám, zůstanou vždy nedotčené.</string>
+    <string name="ui_copies_folder">Složka pro zálohy</string>
+    <string name="ui_copies_folder_pick">Vyber složku</string>
+    <string name="ui_file_password_replace">Nahradit heslo</string>
+    <string name="ui_copies_next">Další záloha</string>
+    <string name="ui_copies_tip">BombVault podle plánu ukládá kopii tohoto souboru s nastavením. Novou vytvoří jen tehdy, když se něco změnilo, a nejstarší smaže, jakmile jich je víc, než si necháváš.</string>
+    <string name="ui_copies_folder_tip">Kopie se ukládají do Download/BombVault, pokud nezvolíš jinou složku, a zůstanou tam i po odebrání aplikace. Bez hesla obsahuje každá kopie tvoje servery jako prostý text, takže vyber místo, které otevřeš jen ty.</string>
 </resources>

@@ -679,4 +679,22 @@
         <item quantity="few">%d datoteke</item>
         <item quantity="other">%d datoteka</item>
     </plurals>
+    <string name="ui_copies">Automatske sigurnosne kopije</string>
+    <string name="ui_copies_on">Automatski izrađuj kopije</string>
+    <string name="ui_copies_latest">Najnovija kopija</string>
+    <string name="ui_copies_none">Još nijedna</string>
+    <string name="ui_copies_kept">čuva se %1$d od %2$d</string>
+    <string name="ui_copies_failed">Zadnju kopiju nije bilo moguće zapisati: %1$s. BombVault pokušava ponovno za sat vremena.</string>
+    <string name="ui_copies_every">Dana između kopija</string>
+    <string name="ui_copies_every_tip">BombVault provjerava jednom u toliko dana i izrađuje kopiju ako se od prošle nešto promijenilo.</string>
+    <string name="ui_copies_at">Vrijeme</string>
+    <string name="ui_copies_at_tip">Kopija se izrađuje u ovo vrijeme, po satu računala ili telefona na kojem BombVault radi. Ako je tada isključen ili u stanju mirovanja, izrađuje se čim se vrati.</string>
+    <string name="ui_copies_keep">Koliko kopija čuvati</string>
+    <string name="ui_copies_keep_tip">Kad ih je više, najstarija se uklanja. Datoteke koje sam staviš u mapu nikad se ne diraju.</string>
+    <string name="ui_copies_folder">Mapa za kopije</string>
+    <string name="ui_copies_folder_pick">Odaberi mapu</string>
+    <string name="ui_file_password_replace">Zamijeni lozinku</string>
+    <string name="ui_copies_next">Sljedeća kopija</string>
+    <string name="ui_copies_tip">BombVault prema rasporedu sprema kopiju ove datoteke postavki. Novu radi samo kad se nešto promijenilo, a najstariju briše čim ih je više nego što čuvaš.</string>
+    <string name="ui_copies_folder_tip">Kopije idu u Download/BombVault ako ne odabereš drugu mapu i ostaju ondje čak i ako ukloniš aplikaciju. Bez lozinke svaka kopija sadrži tvoje poslužitelje kao običan tekst, pa odaberi mjesto koje samo ti možeš otvoriti.</string>
 </resources>

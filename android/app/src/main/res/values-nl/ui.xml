@@ -666,4 +666,22 @@
         <item quantity="one">%d bestand</item>
         <item quantity="other">%d bestanden</item>
     </plurals>
+    <string name="ui_copies">Automatische back-ups</string>
+    <string name="ui_copies_on">Automatisch een back-up maken</string>
+    <string name="ui_copies_latest">Laatste back-up</string>
+    <string name="ui_copies_none">Nog geen</string>
+    <string name="ui_copies_kept">%1$d van %2$d bewaard</string>
+    <string name="ui_copies_failed">De laatste back-up kon niet worden geschreven: %1$s. BombVault probeert het over een uur opnieuw.</string>
+    <string name="ui_copies_every">Dagen tussen back-ups</string>
+    <string name="ui_copies_every_tip">BombVault kijkt eens in zoveel dagen en maakt een kopie als er sinds de vorige iets veranderd is.</string>
+    <string name="ui_copies_at">Tijdstip</string>
+    <string name="ui_copies_at_tip">De kopie wordt op dit tijdstip gemaakt, volgens de klok van de computer of telefoon waarop BombVault draait. Staat die dan uit of slaapt hij, dan wordt de kopie gemaakt zodra hij terug is.</string>
+    <string name="ui_copies_keep">Aantal back-ups</string>
+    <string name="ui_copies_keep_tip">Zijn het er meer, dan wordt de oudste verwijderd. Bestanden die je zelf in de map zet, blijven onaangeroerd.</string>
+    <string name="ui_copies_folder">Back-upmap</string>
+    <string name="ui_copies_folder_pick">Kies een map</string>
+    <string name="ui_file_password_replace">Wachtwoord vervangen</string>
+    <string name="ui_copies_next">Volgende back-up</string>
+    <string name="ui_copies_tip">BombVault bewaart volgens een schema een kopie van dit instellingenbestand. Er komt alleen een nieuwe als er iets veranderd is, en de oudste verdwijnt zodra er meer zijn dan je bewaart.</string>
+    <string name="ui_copies_folder_tip">Kopieën gaan naar Download/BombVault, tenzij je een andere map kiest, en ze blijven daar ook als je de app verwijdert. Zonder wachtwoord staan je servers in elke kopie als gewone tekst, dus kies een plek die alleen jij kunt openen.</string>
 </resources>

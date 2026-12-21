@@ -692,4 +692,22 @@
         <item quantity="many">%d plików</item>
         <item quantity="other">%d pliku</item>
     </plurals>
+    <string name="ui_copies">Automatyczne kopie</string>
+    <string name="ui_copies_on">Twórz kopie automatycznie</string>
+    <string name="ui_copies_latest">Ostatnia kopia</string>
+    <string name="ui_copies_none">Jeszcze brak</string>
+    <string name="ui_copies_kept">zachowane: %1$d z %2$d</string>
+    <string name="ui_copies_failed">Nie udało się zapisać ostatniej kopii: %1$s. BombVault spróbuje ponownie za godzinę.</string>
+    <string name="ui_copies_every">Dni między kopiami</string>
+    <string name="ui_copies_every_tip">BombVault sprawdza raz na tyle dni i robi kopię, jeśli od ostatniej coś się zmieniło.</string>
+    <string name="ui_copies_at">Godzina</string>
+    <string name="ui_copies_at_tip">Kopia powstaje o tej godzinie, według zegara komputera lub telefonu, na którym działa BombVault. Jeśli jest wtedy wyłączony lub uśpiony, powstaje, gdy tylko wróci.</string>
+    <string name="ui_copies_keep">Liczba kopii</string>
+    <string name="ui_copies_keep_tip">Gdy jest ich więcej, najstarsza zostaje usunięta. Pliki włożone do folderu ręcznie zostają nietknięte.</string>
+    <string name="ui_copies_folder">Folder kopii</string>
+    <string name="ui_copies_folder_pick">Wybierz folder</string>
+    <string name="ui_file_password_replace">Zastąp hasło</string>
+    <string name="ui_copies_next">Następna kopia</string>
+    <string name="ui_copies_tip">BombVault według harmonogramu zapisuje kopię tego pliku ustawień. Nową tworzy tylko wtedy, gdy coś się zmieniło, a najstarszą usuwa, gdy jest ich więcej, niż zachowujesz.</string>
+    <string name="ui_copies_folder_tip">Kopie trafiają do Download/BombVault, chyba że wybierzesz inny folder, i zostają tam nawet po usunięciu aplikacji. Bez hasła każda kopia zawiera twoje serwery zwykłym tekstem, więc wybierz miejsce, które tylko ty możesz otworzyć.</string>
 </resources>

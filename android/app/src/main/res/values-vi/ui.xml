@@ -653,4 +653,22 @@
     <plurals name="ui_files">
         <item quantity="other">%d tệp</item>
     </plurals>
+    <string name="ui_copies">Sao lưu tự động</string>
+    <string name="ui_copies_on">Tự động sao lưu</string>
+    <string name="ui_copies_latest">Bản sao lưu gần nhất</string>
+    <string name="ui_copies_none">Chưa có</string>
+    <string name="ui_copies_kept">đã giữ %1$d trên %2$d</string>
+    <string name="ui_copies_failed">Không ghi được bản sao lưu gần nhất: %1$s. BombVault sẽ thử lại sau một giờ.</string>
+    <string name="ui_copies_every">Số ngày giữa các lần sao lưu</string>
+    <string name="ui_copies_every_tip">BombVault kiểm tra mỗi chừng ấy ngày một lần và tạo bản sao nếu có gì thay đổi kể từ bản trước.</string>
+    <string name="ui_copies_at">Giờ</string>
+    <string name="ui_copies_at_tip">Bản sao được tạo vào giờ này, theo đồng hồ của máy tính hoặc điện thoại chạy BombVault. Nếu lúc đó máy tắt hoặc đang ngủ, bản sao sẽ được tạo ngay khi máy hoạt động lại.</string>
+    <string name="ui_copies_keep">Số bản sao lưu giữ lại</string>
+    <string name="ui_copies_keep_tip">Khi nhiều hơn, bản cũ nhất sẽ bị xóa. Các tệp bạn tự đặt vào thư mục sẽ không bao giờ bị động đến.</string>
+    <string name="ui_copies_folder">Thư mục sao lưu</string>
+    <string name="ui_copies_folder_pick">Chọn thư mục</string>
+    <string name="ui_file_password_replace">Thay mật khẩu</string>
+    <string name="ui_copies_next">Bản sao lưu tiếp theo</string>
+    <string name="ui_copies_tip">BombVault lưu một bản sao của tệp cài đặt này theo lịch. Bản mới chỉ được tạo khi có gì đó thay đổi, và bản cũ nhất bị xóa khi số bản vượt quá số bạn giữ.</string>
+    <string name="ui_copies_folder_tip">Bản sao được lưu vào Download/BombVault trừ khi bạn chọn thư mục khác, và vẫn ở đó ngay cả khi bạn gỡ ứng dụng. Không có mật khẩu, mỗi bản sao chứa các máy chủ của bạn ở dạng văn bản thường, nên hãy chọn nơi chỉ bạn mới mở được.</string>
 </resources>

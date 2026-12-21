@@ -666,4 +666,22 @@
         <item quantity="one">%d fil</item>
         <item quantity="other">%d filer</item>
     </plurals>
+    <string name="ui_copies">Automatiska säkerhetskopior</string>
+    <string name="ui_copies_on">Säkerhetskopiera automatiskt</string>
+    <string name="ui_copies_latest">Senaste kopian</string>
+    <string name="ui_copies_none">Inga än</string>
+    <string name="ui_copies_kept">%1$d av %2$d sparade</string>
+    <string name="ui_copies_failed">Den senaste kopian kunde inte skrivas: %1$s. BombVault försöker igen om en timme.</string>
+    <string name="ui_copies_every">Dagar mellan kopior</string>
+    <string name="ui_copies_every_tip">BombVault tittar efter en gång på så många dagar och gör en kopia om något har ändrats sedan den förra.</string>
+    <string name="ui_copies_at">Klockslag</string>
+    <string name="ui_copies_at_tip">Kopian görs vid den här tiden enligt klockan på datorn eller telefonen som BombVault körs på. Är den avstängd eller i viloläge då, görs kopian så snart den är tillbaka.</string>
+    <string name="ui_copies_keep">Kopior att spara</string>
+    <string name="ui_copies_keep_tip">Blir det fler tas den äldsta bort. Filer som du själv lägger i mappen rörs aldrig.</string>
+    <string name="ui_copies_folder">Mapp för kopior</string>
+    <string name="ui_copies_folder_pick">Välj en mapp</string>
+    <string name="ui_file_password_replace">Ersätt lösenordet</string>
+    <string name="ui_copies_next">Nästa kopia</string>
+    <string name="ui_copies_tip">BombVault sparar en kopia av den här inställningsfilen enligt ett schema. En ny görs bara när något har ändrats, och den äldsta tas bort när det finns fler än du behåller.</string>
+    <string name="ui_copies_folder_tip">Kopiorna hamnar i Download/BombVault om du inte väljer en annan mapp, och de ligger kvar även om du tar bort appen. Utan lösenord innehåller varje kopia dina servrar i klartext, så välj en plats som bara du kan öppna.</string>
 </resources>

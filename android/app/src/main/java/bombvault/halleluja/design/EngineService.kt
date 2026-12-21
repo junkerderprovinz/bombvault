@@ -147,6 +147,7 @@ class EngineService : Service() {
             conditions.write()
             // Shizuku installs without a prompt, so it needs no one in front of the phone.
             ApkInstaller.installWithShizuku(this)
+            SettingsCopies.of(this).runIfDue()
             Thread.sleep(if (Engine.state == EngineState.Running) POLL_MS else RETRY_MS)
         }
     }

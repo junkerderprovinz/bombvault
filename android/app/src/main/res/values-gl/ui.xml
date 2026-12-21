@@ -666,4 +666,22 @@
         <item quantity="one">%d ficheiro</item>
         <item quantity="other">%d ficheiros</item>
     </plurals>
+    <string name="ui_copies">Copias de seguranza automáticas</string>
+    <string name="ui_copies_on">Facer copias automaticamente</string>
+    <string name="ui_copies_latest">Última copia</string>
+    <string name="ui_copies_none">Aínda ningunha</string>
+    <string name="ui_copies_kept">%1$d de %2$d gardadas</string>
+    <string name="ui_copies_failed">Non se puido escribir a última copia: %1$s. BombVault téntao de novo nunha hora.</string>
+    <string name="ui_copies_every">Días entre copias</string>
+    <string name="ui_copies_every_tip">BombVault mira unha vez cada tantos días e fai unha copia se algo cambiou desde a última.</string>
+    <string name="ui_copies_at">Hora</string>
+    <string name="ui_copies_at_tip">A copia faise a esta hora, segundo o reloxo do ordenador ou do teléfono onde funciona BombVault. Se nese momento está apagado ou en repouso, faise en canto volva.</string>
+    <string name="ui_copies_keep">Copias que gardar</string>
+    <string name="ui_copies_keep_tip">Cando hai máis, bórrase a máis antiga. Os ficheiros que poñas ti no cartafol nunca se tocan.</string>
+    <string name="ui_copies_folder">Cartafol das copias</string>
+    <string name="ui_copies_folder_pick">Escoller un cartafol</string>
+    <string name="ui_file_password_replace">Substituír o contrasinal</string>
+    <string name="ui_copies_next">Seguinte copia</string>
+    <string name="ui_copies_tip">BombVault garda unha copia deste ficheiro de axustes segundo unha programación. Só fai unha nova cando algo cambiou, e borra a máis antiga cando hai máis das que conservas.</string>
+    <string name="ui_copies_folder_tip">As copias van a Download/BombVault se non escolles outro cartafol, e quedan alí aínda que quites a app. Sen contrasinal cada copia contén os teus servidores en texto plano, así que escolle un lugar que só ti poidas abrir.</string>
 </resources>

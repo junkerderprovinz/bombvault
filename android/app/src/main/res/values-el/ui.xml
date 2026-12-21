@@ -666,4 +666,22 @@
         <item quantity="one">%d αρχείο</item>
         <item quantity="other">%d αρχεία</item>
     </plurals>
+    <string name="ui_copies">Αυτόματα αντίγραφα</string>
+    <string name="ui_copies_on">Αυτόματη λήψη αντιγράφων</string>
+    <string name="ui_copies_latest">Τελευταίο αντίγραφο</string>
+    <string name="ui_copies_none">Κανένα ακόμη</string>
+    <string name="ui_copies_kept">%1$d από %2$d διατηρούνται</string>
+    <string name="ui_copies_failed">Το τελευταίο αντίγραφο δεν μπόρεσε να γραφτεί: %1$s. Το BombVault θα ξαναδοκιμάσει σε μία ώρα.</string>
+    <string name="ui_copies_every">Μέρες ανάμεσα στα αντίγραφα</string>
+    <string name="ui_copies_every_tip">Το BombVault κοιτάζει μία φορά κάθε τόσες μέρες και φτιάχνει αντίγραφο, αν κάτι άλλαξε από το τελευταίο.</string>
+    <string name="ui_copies_at">Ώρα</string>
+    <string name="ui_copies_at_tip">Το αντίγραφο γίνεται αυτή την ώρα, με το ρολόι του υπολογιστή ή του τηλεφώνου όπου τρέχει το BombVault. Αν τότε είναι κλειστό ή σε αναστολή, γίνεται μόλις ξαναξυπνήσει.</string>
+    <string name="ui_copies_keep">Πόσα αντίγραφα κρατάς</string>
+    <string name="ui_copies_keep_tip">Όταν γίνουν περισσότερα, σβήνεται το παλαιότερο. Τα αρχεία που βάζεις εσύ στον φάκελο δεν τα αγγίζει ποτέ.</string>
+    <string name="ui_copies_folder">Φάκελος αντιγράφων</string>
+    <string name="ui_copies_folder_pick">Επιλογή φακέλου</string>
+    <string name="ui_file_password_replace">Αντικατάσταση κωδικού</string>
+    <string name="ui_copies_next">Επόμενο αντίγραφο</string>
+    <string name="ui_copies_tip">Το BombVault αποθηκεύει ένα αντίγραφο αυτού του αρχείου ρυθμίσεων με πρόγραμμα. Φτιάχνει νέο μόνο όταν κάτι έχει αλλάξει και διαγράφει το παλαιότερο μόλις γίνουν περισσότερα από όσα κρατάς.</string>
+    <string name="ui_copies_folder_tip">Τα αντίγραφα πηγαίνουν στο Download/BombVault, εκτός αν διαλέξεις άλλον φάκελο, και μένουν εκεί ακόμη κι αν αφαιρέσεις την εφαρμογή. Χωρίς κωδικό κάθε αντίγραφο περιέχει τους διακομιστές σου σε απλό κείμενο, οπότε διάλεξε ένα μέρος που ανοίγεις μόνο εσύ.</string>
 </resources>

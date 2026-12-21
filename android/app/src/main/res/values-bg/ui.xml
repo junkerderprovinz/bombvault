@@ -666,4 +666,22 @@
         <item quantity="one">%d файл</item>
         <item quantity="other">%d файла</item>
     </plurals>
+    <string name="ui_copies">Автоматични резервни копия</string>
+    <string name="ui_copies_on">Прави копия автоматично</string>
+    <string name="ui_copies_latest">Последно копие</string>
+    <string name="ui_copies_none">Още няма</string>
+    <string name="ui_copies_kept">пазени %1$d от %2$d</string>
+    <string name="ui_copies_failed">Последното копие не можа да бъде записано: %1$s. BombVault ще опита отново след час.</string>
+    <string name="ui_copies_every">Дни между копията</string>
+    <string name="ui_copies_every_tip">BombVault проверява веднъж на толкова дни и прави копие, ако нещо се е променило от последното.</string>
+    <string name="ui_copies_at">Час</string>
+    <string name="ui_copies_at_tip">Копието се прави в този час по часовника на компютъра или телефона, на който работи BombVault. Ако тогава е изключен или заспал, копието се прави веднага щом се върне.</string>
+    <string name="ui_copies_keep">Брой пазени копия</string>
+    <string name="ui_copies_keep_tip">Когато станат повече, най-старото се изтрива. Файловете, които сам слагаш в папката, никога не се пипат.</string>
+    <string name="ui_copies_folder">Папка за копията</string>
+    <string name="ui_copies_folder_pick">Избери папка</string>
+    <string name="ui_file_password_replace">Замени паролата</string>
+    <string name="ui_copies_next">Следващо копие</string>
+    <string name="ui_copies_tip">BombVault запазва копие на този файл с настройки по график. Ново копие се прави само когато нещо се е променило, а най-старото се изтрива, щом станат повече, отколкото пазиш.</string>
+    <string name="ui_copies_folder_tip">Копията отиват в Download/BombVault, освен ако не избереш друга папка, и остават там дори ако премахнеш приложението. Без парола всяко копие съдържа сървърите ти като обикновен текст, затова избери място, което само ти можеш да отвориш.</string>
 </resources>

@@ -666,4 +666,22 @@
         <item quantity="one">%d fil</item>
         <item quantity="other">%d filer</item>
     </plurals>
+    <string name="ui_copies">Automatiske sikkerhetskopier</string>
+    <string name="ui_copies_on">Ta sikkerhetskopi automatisk</string>
+    <string name="ui_copies_latest">Siste sikkerhetskopi</string>
+    <string name="ui_copies_none">Ingen ennå</string>
+    <string name="ui_copies_kept">%1$d av %2$d beholdt</string>
+    <string name="ui_copies_failed">Den siste sikkerhetskopien kunne ikke skrives: %1$s. BombVault prøver igjen om en time.</string>
+    <string name="ui_copies_every">Dager mellom sikkerhetskopier</string>
+    <string name="ui_copies_every_tip">BombVault ser etter én gang hver så mange dager og lager en kopi hvis noe er endret siden forrige.</string>
+    <string name="ui_copies_at">Klokkeslett</string>
+    <string name="ui_copies_at_tip">Kopien lages på dette tidspunktet etter klokka på datamaskinen eller telefonen BombVault kjører på. Er den slått av eller i dvale da, lages kopien så snart den er tilbake.</string>
+    <string name="ui_copies_keep">Kopier å beholde</string>
+    <string name="ui_copies_keep_tip">Blir det flere, fjernes den eldste. Filer du selv legger i mappen, blir aldri rørt.</string>
+    <string name="ui_copies_folder">Mappe for sikkerhetskopier</string>
+    <string name="ui_copies_folder_pick">Velg en mappe</string>
+    <string name="ui_file_password_replace">Erstatt passordet</string>
+    <string name="ui_copies_next">Neste kopi</string>
+    <string name="ui_copies_tip">BombVault lagrer en kopi av denne innstillingsfilen etter en plan. Det lages bare en ny når noe har endret seg, og den eldste slettes når det er flere enn du beholder.</string>
+    <string name="ui_copies_folder_tip">Kopiene havner i Download/BombVault med mindre du velger en annen mappe, og de blir liggende der selv om du fjerner appen. Uten passord inneholder hver kopi serverne dine i klartekst, så velg et sted bare du kan åpne.</string>
 </resources>

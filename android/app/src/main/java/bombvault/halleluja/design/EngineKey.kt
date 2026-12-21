@@ -61,12 +61,15 @@ object EngineKey {
         return generator.generateKey()
     }
 
-    private fun wrap(key: ByteArray): String {
+    /** Seals [key] with the Keystore key, for anything else the app keeps on the phone too. */
+    @Synchronized
+    fun wrap(key: ByteArray): String {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, secretKey()) }
         return Base64.getEncoder().encodeToString(cipher.iv + cipher.doFinal(key))
     }
 
-    private fun unwrap(stored: String): ByteArray {
+    @Synchronized
+    fun unwrap(stored: String): ByteArray {
         val raw = Base64.getDecoder().decode(stored)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, raw, 0, IV_SIZE))

@@ -666,4 +666,22 @@
         <item quantity="one">Fitxategi %d</item>
         <item quantity="other">%d fitxategi</item>
     </plurals>
+    <string name="ui_copies">Babeskopia automatikoak</string>
+    <string name="ui_copies_on">Egin babeskopiak automatikoki</string>
+    <string name="ui_copies_latest">Azken babeskopia</string>
+    <string name="ui_copies_none">Bat ere ez oraindik</string>
+    <string name="ui_copies_kept">gordeta: %1$d / %2$d</string>
+    <string name="ui_copies_failed">Ezin izan da azken babeskopia idatzi: %1$s. BombVault-ek ordubete barru saiatuko da berriro.</string>
+    <string name="ui_copies_every">Babeskopien arteko egunak</string>
+    <string name="ui_copies_every_tip">BombVault-ek hainbeste egunean behin begiratzen du, eta kopia bat egiten du azkenetik zerbait aldatu bada.</string>
+    <string name="ui_copies_at">Ordua</string>
+    <string name="ui_copies_at_tip">Kopia ordu honetan egiten da, BombVault exekutatzen den ordenagailuaren edo telefonoaren erlojuaren arabera. Orduan itzalita edo lo badago, itzuli bezain laster egiten da.</string>
+    <string name="ui_copies_keep">Zenbat babeskopia gorde</string>
+    <string name="ui_copies_keep_tip">Gehiago daudenean, zaharrena kentzen da. Zuk karpetan jarritako fitxategiak ez dira inoiz ukitzen.</string>
+    <string name="ui_copies_folder">Babeskopien karpeta</string>
+    <string name="ui_copies_folder_pick">Karpeta bat aukeratu</string>
+    <string name="ui_file_password_replace">Ordeztu pasahitza</string>
+    <string name="ui_copies_next">Hurrengo babeskopia</string>
+    <string name="ui_copies_tip">BombVault-ek ezarpen-fitxategi honen kopia bat gordetzen du programazio baten arabera. Zerbait aldatu denean bakarrik egiten du berria, eta zaharrena ezabatzen du gordetzen dituzunak baino gehiago daudenean.</string>
+    <string name="ui_copies_folder_tip">Kopiak Download/BombVault karpetara doaz beste karpeta bat aukeratzen ez baduzu, eta han geratzen dira aplikazioa kentzen baduzu ere. Pasahitzik gabe kopia bakoitzak zure zerbitzariak testu argian ditu, beraz aukeratu zuk bakarrik ireki dezakezun leku bat.</string>
 </resources>

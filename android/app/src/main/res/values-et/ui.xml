@@ -666,4 +666,22 @@
         <item quantity="one">%d fail</item>
         <item quantity="other">%d faili</item>
     </plurals>
+    <string name="ui_copies">Automaatsed varukoopiad</string>
+    <string name="ui_copies_on">Tee varukoopiaid automaatselt</string>
+    <string name="ui_copies_latest">Viimane varukoopia</string>
+    <string name="ui_copies_none">Veel pole</string>
+    <string name="ui_copies_kept">%1$d/%2$d alles</string>
+    <string name="ui_copies_failed">Viimast varukoopiat ei õnnestunud kirjutada: %1$s. BombVault proovib tunni aja pärast uuesti.</string>
+    <string name="ui_copies_every">Päevi varukoopiate vahel</string>
+    <string name="ui_copies_every_tip">BombVault vaatab kord nii mitme päeva tagant järele ja teeb koopia, kui midagi on pärast eelmist muutunud.</string>
+    <string name="ui_copies_at">Kellaaeg</string>
+    <string name="ui_copies_at_tip">Koopia tehakse sel kellaajal selle arvuti või telefoni kella järgi, kus BombVault töötab. Kui see on siis välja lülitatud või unes, tehakse koopia kohe, kui see tagasi on.</string>
+    <string name="ui_copies_keep">Mitu koopiat alles hoida</string>
+    <string name="ui_copies_keep_tip">Kui neid on rohkem, eemaldatakse vanim. Faile, mille ise kausta paned, ei puututa kunagi.</string>
+    <string name="ui_copies_folder">Varukoopiate kaust</string>
+    <string name="ui_copies_folder_pick">Vali kaust</string>
+    <string name="ui_file_password_replace">Asenda parool</string>
+    <string name="ui_copies_next">Järgmine varukoopia</string>
+    <string name="ui_copies_tip">BombVault salvestab sellest seadete failist ajakava järgi koopia. Uus koopia tehakse ainult siis, kui midagi on muutunud, ja vanim kustutatakse, kui neid on rohkem, kui sa alles hoiad.</string>
+    <string name="ui_copies_folder_tip">Koopiad lähevad kausta Download/BombVault, kui sa ei vali muud kausta, ja jäävad sinna ka siis, kui rakenduse eemaldad. Paroolita on igas koopias sinu serverid lihttekstina, seega vali koht, mida ainult sina saad avada.</string>
 </resources>

@@ -666,4 +666,22 @@
         <item quantity="one">%d फ़ाइल</item>
         <item quantity="other">%d फ़ाइलें</item>
     </plurals>
+    <string name="ui_copies">स्वचालित बैकअप</string>
+    <string name="ui_copies_on">अपने-आप बैकअप लें</string>
+    <string name="ui_copies_latest">सबसे नया बैकअप</string>
+    <string name="ui_copies_none">अभी कोई नहीं</string>
+    <string name="ui_copies_kept">%2$d में से %1$d रखे गए</string>
+    <string name="ui_copies_failed">पिछला बैकअप लिखा नहीं जा सका: %1$s। BombVault एक घंटे बाद फिर कोशिश करेगा।</string>
+    <string name="ui_copies_every">बैकअप के बीच के दिन</string>
+    <string name="ui_copies_every_tip">BombVault इतने दिनों में एक बार देखता है और पिछली कॉपी के बाद कुछ बदला हो, तो नई कॉपी बनाता है।</string>
+    <string name="ui_copies_at">समय</string>
+    <string name="ui_copies_at_tip">कॉपी इसी समय बनती है, उस कंप्यूटर या फ़ोन की घड़ी के हिसाब से जिस पर BombVault चलता है। अगर उस समय वह बंद हो या स्लीप में हो, तो वापस आते ही कॉपी बन जाती है।</string>
+    <string name="ui_copies_keep">कितने बैकअप रखें</string>
+    <string name="ui_copies_keep_tip">इससे ज़्यादा होने पर सबसे पुराना हटा दिया जाता है। जो फ़ाइलें आप खुद फ़ोल्डर में रखते हैं, उन्हें कभी छुआ नहीं जाता।</string>
+    <string name="ui_copies_folder">बैकअप फ़ोल्डर</string>
+    <string name="ui_copies_folder_pick">फ़ोल्डर चुनें</string>
+    <string name="ui_file_password_replace">पासवर्ड बदलें</string>
+    <string name="ui_copies_next">अगला बैकअप</string>
+    <string name="ui_copies_tip">BombVault तय समय पर इस सेटिंग फ़ाइल की एक कॉपी सहेजता है। नई कॉपी तभी बनती है जब कुछ बदला हो, और जितनी तुम रखते हो उससे ज़्यादा होने पर सबसे पुरानी हट जाती है।</string>
+    <string name="ui_copies_folder_tip">कॉपियाँ Download/BombVault में जाती हैं, जब तक तुम कोई दूसरा फ़ोल्डर न चुनो, और ऐप हटाने पर भी वहीं रहती हैं। पासवर्ड के बिना हर कॉपी में तुम्हारे सर्वर सादे टेक्स्ट में होते हैं, इसलिए ऐसी जगह चुनो जिसे सिर्फ़ तुम खोल सको।</string>
 </resources>

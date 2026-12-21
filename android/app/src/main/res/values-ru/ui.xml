@@ -692,4 +692,22 @@
         <item quantity="many">%d файлов</item>
         <item quantity="other">%d файла</item>
     </plurals>
+    <string name="ui_copies">Автоматические резервные копии</string>
+    <string name="ui_copies_on">Создавать копии автоматически</string>
+    <string name="ui_copies_latest">Последняя копия</string>
+    <string name="ui_copies_none">Пока нет</string>
+    <string name="ui_copies_kept">хранится: %1$d из %2$d</string>
+    <string name="ui_copies_failed">Не удалось записать последнюю копию: %1$s. BombVault попробует снова через час.</string>
+    <string name="ui_copies_every">Дней между копиями</string>
+    <string name="ui_copies_every_tip">BombVault проверяет раз в столько дней и делает копию, если с прошлой что-то изменилось.</string>
+    <string name="ui_copies_at">Время</string>
+    <string name="ui_copies_at_tip">Копия делается в это время по часам компьютера или телефона, на котором работает BombVault. Если в этот момент он выключен или спит, копия появится, как только он вернётся.</string>
+    <string name="ui_copies_keep">Сколько копий хранить</string>
+    <string name="ui_copies_keep_tip">Если копий больше, самая старая удаляется. Файлы, которые ты сам положил в папку, остаются нетронутыми.</string>
+    <string name="ui_copies_folder">Папка для копий</string>
+    <string name="ui_copies_folder_pick">Выбрать папку</string>
+    <string name="ui_file_password_replace">Заменить пароль</string>
+    <string name="ui_copies_next">Следующая копия</string>
+    <string name="ui_copies_tip">BombVault по расписанию сохраняет копию этого файла настроек. Новая копия появляется, только если что-то изменилось, а самая старая удаляется, как только их становится больше, чем ты хранишь.</string>
+    <string name="ui_copies_folder_tip">Копии попадают в Download/BombVault, если ты не выберешь другую папку, и остаются там, даже если удалить приложение. Без пароля в каждой копии твои серверы лежат открытым текстом, поэтому выбери место, которое можешь открыть только ты.</string>
 </resources>

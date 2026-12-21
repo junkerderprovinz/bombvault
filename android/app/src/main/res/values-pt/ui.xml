@@ -680,4 +680,22 @@
         <item quantity="many">%d de arquivos</item>
         <item quantity="other">%d arquivos</item>
     </plurals>
+    <string name="ui_copies">Cópias automáticas</string>
+    <string name="ui_copies_on">Fazer cópias automaticamente</string>
+    <string name="ui_copies_latest">Última cópia</string>
+    <string name="ui_copies_none">Ainda nenhuma</string>
+    <string name="ui_copies_kept">guardadas: %1$d de %2$d</string>
+    <string name="ui_copies_failed">Não foi possível gravar a última cópia: %1$s. O BombVault tenta de novo em uma hora.</string>
+    <string name="ui_copies_every">Dias entre cópias</string>
+    <string name="ui_copies_every_tip">O BombVault verifica uma vez a cada tantos dias e faz uma cópia se algo tiver mudado desde a última.</string>
+    <string name="ui_copies_at">Hora</string>
+    <string name="ui_copies_at_tip">A cópia é feita neste horário, pelo relógio do computador ou do celular onde o BombVault roda. Se ele estiver desligado ou em repouso nessa hora, a cópia é feita assim que ele voltar.</string>
+    <string name="ui_copies_keep">Cópias a guardar</string>
+    <string name="ui_copies_keep_tip">Quando há mais, a mais antiga é removida. Os arquivos que você mesmo colocar na pasta nunca são tocados.</string>
+    <string name="ui_copies_folder">Pasta das cópias</string>
+    <string name="ui_copies_folder_pick">Escolher uma pasta</string>
+    <string name="ui_file_password_replace">Substituir a senha</string>
+    <string name="ui_copies_next">Próxima cópia</string>
+    <string name="ui_copies_tip">O BombVault guarda uma cópia deste arquivo de configurações conforme um agendamento. Só faz uma nova quando algo mudou, e apaga a mais antiga quando houver mais do que você mantém.</string>
+    <string name="ui_copies_folder_tip">As cópias vão para Download/BombVault, a menos que você escolha outra pasta, e continuam lá mesmo se você remover o app. Sem senha, cada cópia contém seus servidores em texto simples, então escolha um lugar que só você possa abrir.</string>
 </resources>
