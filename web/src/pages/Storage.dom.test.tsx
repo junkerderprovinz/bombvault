@@ -161,9 +161,11 @@ describe("the list", () => {
 
     const local = row("Local");
     expect(within(local).getByText("/mnt/user/backups/bombvault")).toBeTruthy();
-    expect(within(local).getByText("412.0 GB in use")).toBeTruthy();
+    expect(within(local).getByText("412 GB in use")).toBeTruthy();
     expect(within(local).getByText("3.1 TB of 3.5 TB free")).toBeTruthy();
+    expect(within(local).getByRole("meter").closest(".glim-meter-space")).toBeTruthy();
     expect(within(local).getByRole("meter").getAttribute("aria-valuenow")).toBe("11");
+    expect(local.closest(".glim-connection-list")).toBeTruthy();
     expect(within(local).getByLabelText("11 % used. At the growth of the last weeks, full in about 33 weeks.")).toBeTruthy();
   });
 
@@ -177,7 +179,7 @@ describe("the list", () => {
     });
     await renderPage();
 
-    expect(within(row("Local")).getByText("90.0 GB of 100.0 GB free")).toBeTruthy();
+    expect(within(row("Local")).getByText("90 GB of 100 GB free")).toBeTruthy();
     expect(within(row("Local")).queryByText(/Size unknown/)).toBeNull();
     const b2 = row("B2");
     expect(within(b2).getByText("2.0 GB · Size unknown")).toBeTruthy();

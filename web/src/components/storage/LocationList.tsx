@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
-import type { TileMark } from "@glimstone/core";
+import { componentText, type TileMark } from "@glimstone/core";
 import { Badge as GlimBadge } from "@glimstone/react/Badge";
 import { ConnectionRow } from "@glimstone/react/ConnectionRow";
+import { Meter } from "@glimstone/react/Meter";
 import { Link, useNavigate } from "react-router-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
 
 import type { StorageLocation } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { amountText, fillOf, locationRoute, shownWhere, spaceOf } from "../../lib/storageLocations";
-import { humanBytes } from "../../lib/forecast";
 import { useDesktopApp } from "../../lib/usePlatform";
 import type { StorageLocationList } from "../../lib/useStorageLocations";
 import { CardFoot } from "../../pages/settings/shared";
@@ -18,11 +18,10 @@ import { IconForward } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
 import { IconCloud, IconLocal } from "../navGlyphs";
 import { fillTip, forecastText } from "./Vessel";
-
-/** Every row as tall as one with its space meter, so the colour bands line up. */
-export const LOCATION_ROWS = "flex flex-col gap-2 [&>li>.glim-connection]:min-h-28 [&>li>.glim-connection>.glim-connection-main]:justify-center";
 import { EmptyArt } from "../emptyArt";
-import { SpaceMeter } from "../glim-local/SpaceMeter";
+
+/** Every row as tall as one with its space meter, so the tiles line up. */
+export const LOCATION_ROWS = "glim-connection-list";
 
 /** The tile a location wears: its provider's mark on the brand's colour, or
  *  a glyph on the accent for a folder on this host and an address typed in. */
@@ -37,7 +36,7 @@ function locationMark(location: StorageLocation): TileMark | ReactNode {
  *  badge, the address it lies at and how full it is. The whole row opens the
  *  location's page, as does Open. `note` stands in for the sections that use it. */
 export function LocationRow({ location, note }: { location: StorageLocation; note?: string }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const navigate = useNavigate();
   const where = shownWhere(location.where, location.backend, useDesktopApp());
   const folder = location.object === "path";
@@ -88,13 +87,10 @@ export function LocationRow({ location, note }: { location: StorageLocation; not
         {note && <p className="glim-connection-status">{note}</p>}
         {location.enabled &&
           (space ? (
-            <SpaceMeter
-              share={space.share}
-              label={`${location.name}: ${amount}`}
-              usedText={t("targetRows.used").replace("{n}", humanBytes(space.used))}
-              freeText={t("targetRows.free").replace("{free}", humanBytes(space.free)).replace("{total}", humanBytes(space.total))}
-              info={tip}
-            />
+            <span className="flex w-full items-end gap-1.5">
+              <Meter space={space} text={componentText(lang).spaceMeter} label={`${location.name}: ${amount}`} />
+              {tip}
+            </span>
           ) : (
             <span className="flex items-center gap-1.5 text-meta tabular-nums">
               {[amount, t("storage.vessel.unknown")].filter(Boolean).join(" · ")}

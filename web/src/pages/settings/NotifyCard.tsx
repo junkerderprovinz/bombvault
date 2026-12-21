@@ -513,7 +513,6 @@ function AddChannelWindow({
     <PickerWindow
       title={t("notify.add")}
       hint={t("notify.channelsHint")}
-      search={false}
       {...channelPicker(t, lang, desktop)}
       text={{
         search: t("notify.search"),

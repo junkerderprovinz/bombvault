@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { fill } from "@glimstone/core";
 import { relayCardText } from "@glimstone/core/relayCardTexts";
 import type { GroupState } from "../../../lib/api";
-import { I18nProvider, en } from "../../../lib/i18n";
+import { I18nProvider } from "../../../lib/i18n";
 import { ToastProvider } from "../../../lib/toast";
 
 const setRelay = vi.fn((_patch: unknown) => Promise.resolve({ ok: false }));
@@ -71,15 +72,17 @@ function show(relay: Partial<Relay> = {}) {
   );
 }
 
-const serveField = () => screen.queryByRole("textbox", { name: en["relay.serveAddress"] });
+const serveField = () => screen.queryByRole("textbox", { name: relayCardText("en").serveAddress });
 const visitAt = (url: string) => vi.stubGlobal("location", new URL(url));
 
-it("asks where this instance is reached from outside only while it is the relay", () => {
+it("asks on the relay card where this instance is reached from outside, only while it is the relay", () => {
   show();
   expect(serveField()).toBeNull();
   cleanup();
   show({ serve: true, serveUrl: "https://tower.example.org" });
   expect((serveField() as HTMLInputElement).value).toBe("https://tower.example.org");
+  expect(serveField()!.closest('[data-glim="RelayCard"]')).toBeTruthy();
+  expect(document.querySelectorAll(".glim-notch-card, .glim-card")).toHaveLength(1);
 });
 
 it("saves the address from outside on its own and says why one is refused", async () => {
@@ -98,7 +101,7 @@ it("promises that the others switch over only once they have an address", () => 
   const promise = relayCardText("en").instanceSentence;
   show({ serve: true });
   expect(screen.queryByText(promise)).toBeNull();
-  expect(screen.getByText(en["relay.serveNoAddress"])).toBeTruthy();
+  expect(screen.getByText(relayCardText("en").serveUnset)).toBeTruthy();
   expect(screen.getByRole("status").textContent).toBe(relayCardText("en").okProject);
   cleanup();
   show({ serve: true, serveUrl: "https://tower.example.org" });
@@ -129,6 +132,11 @@ it("keeps the address this instance served at before", () => {
   fireEvent.click(screen.getByRole("radio", { name: relayCardText("en").instance }));
   expect(setRelay).toHaveBeenCalledWith({ serve: true });
   vi.unstubAllGlobals();
+});
+
+it("names the instance of the group whose relay this one follows", () => {
+  show({ follows: "attic" });
+  expect(screen.getByRole("status").textContent).toBe(fill(relayCardText("en").okFollowed, { name: "attic" }));
 });
 
 it("offers no relay of its own on an instance nobody reaches", () => {

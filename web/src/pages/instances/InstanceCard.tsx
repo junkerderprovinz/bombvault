@@ -9,8 +9,13 @@ import { relativeTime } from "../../lib/reltime";
 import { protectionFigures } from "./instancesModel";
 
 /** The box every card's mark fills, the logo or a glyph, so the marks of a
- *  grid stand the same size. */
-const MARK_BOX = "h-20 w-20 shrink-0 md:h-[104px] md:w-[104px]";
+ *  grid stand the same size. A narrow card takes a smaller one. */
+const MARK_BOX = "h-12 w-12 shrink-0 @max-[30rem]/card:h-10 @max-[30rem]/card:w-10";
+
+/** The tile the mark stands on, the card's whole height at its start and
+ *  tinted with the card's hue, as on a connected service. */
+const TILE =
+  "col-start-1 row-span-3 row-start-1 flex w-[5.5rem] items-center justify-center self-stretch bg-stone-surface2 bg-[linear-gradient(var(--item-hue-soft,var(--accent-soft)),var(--item-hue-soft,var(--accent-soft)))] px-5 py-3 @max-[30rem]/card:w-[4.5rem] @max-[30rem]/card:px-4";
 
 /** InstanceMark is the BombVault logo on the start edge of a card, as in the sidebar. */
 export function InstanceMark() {
@@ -33,10 +38,10 @@ export const PHONE_PATH =
   "M5 .8h6a1.6 1.6 0 0 1 1.6 1.6v11.2a1.6 1.6 0 0 1-1.6 1.6H5a1.6 1.6 0 0 1-1.6-1.6V2.4A1.6 1.6 0 0 1 5 .8Zm.6 2.2v8.6h4.8V3Zm2.4 9.6a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Z";
 
 /** GlyphMark stands where the logo would for something that is no BombVault:
- *  a glyph on the card's accent. */
+ *  a glyph in the card's accent. */
 export function GlyphMark({ children }: { children: ReactNode }) {
   return (
-    <span className={`grid place-items-center rounded-card bg-accent text-accentContrast [&>svg]:h-[42%] [&>svg]:w-[42%] ${MARK_BOX}`}>
+    <span className={`grid place-items-center text-[var(--accent-glyph)] [&>svg]:h-full [&>svg]:w-full ${MARK_BOX}`}>
       {children}
     </span>
   );
@@ -63,12 +68,11 @@ const CARD_KIND = {
 
 export type CardKind = keyof typeof CARD_KIND;
 
-/** InstanceCard is one tile of the instances grid: the mark beside the name
- *  with its badges, what kind it is, a line of facts and the figures, then
- *  what the instance does, and the actions along the foot. The grid gives
- *  cards side by side one height, so the actions sit on one line across a row.
- *  A card with nothing under its text keeps the actions beside the mark, so it
- *  stays as tall as the mark. */
+/** InstanceCard is one tile of the instances grid, built as a connected
+ *  service is: the mark on a tile at its start, and beside it the name with
+ *  its badges, what kind it is, a line of facts and the figures, then what the
+ *  instance does, and the actions at the foot. The grid gives cards side by
+ *  side one height, so the actions sit on one line across a row. */
 export function InstanceCard({
   cardKey,
   name,
@@ -108,71 +112,58 @@ export function InstanceCard({
   hot?: boolean;
 }) {
   const { t } = useT();
-  const footBeside = !children && !figures;
-  const foot = (className: string) => actions && <div className={`flex flex-wrap items-center justify-end gap-2 ${className}`}>{actions}</div>;
   return (
     <div
       data-instance={cardKey}
       data-net={cardKey}
       style={{ ...hueVars(index), "--row-i": String(index) } as CSSProperties}
-      className={`@container/card relative flex h-full flex-col overflow-hidden glim-card glim-hue glim-stagger-row glim-net-entry${
+      className={`@container/card relative grid h-full grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_auto_1fr] overflow-hidden glim-card glim-hue glim-stagger-row glim-net-entry${
         hot ? " glim-net-entry-hot" : ""
       }`}
     >
-      {/* On a narrow card the text column gives up its box, so the figures
-          and the actions span the card under the mark rather than squeeze
-          beside it. */}
-      <div className="flex items-start @max-[36rem]/card:flex-wrap">
-        {/* Level with the name rather than centred, so the mark stands in one
-            place on every card whatever the card holds. Its padding below
-            matches the text's, so a card without figures keeps the same room
-            above what follows. */}
-        <div data-new="instances-card-logo" className="flex shrink-0 ps-4 py-5 md:py-7">
-          {mark ?? <InstanceMark />}
-        </div>
-        <div data-instance-text className="@container/text flex min-w-0 flex-1 flex-col gap-4 p-5 md:p-7 @max-[36rem]/card:contents">
-          <div className="flex flex-col gap-1 @max-[36rem]/card:min-w-0 @max-[36rem]/card:flex-1 @max-[36rem]/card:px-5 @max-[36rem]/card:pt-5 @max-[36rem]/card:pb-4 md:@max-[36rem]/card:px-7 md:@max-[36rem]/card:pt-7">
-            {/* The status stays in the top corner and moves under the name
-                whole when both do not fit. The name is never cut short. */}
-            <div data-new="instances-full-names" className="flex flex-wrap items-start gap-x-2.5 gap-y-1.5">
-              <span className="min-w-0 flex-auto font-semibold text-stone-text wrap-anywhere">{name}</span>
-              {badges && (
-                <span className="flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1.5 whitespace-nowrap">{badges}</span>
-              )}
-            </div>
-            {/* The system moves to a line of its own whole rather than break. */}
-            {line ? (
-              <span data-card-kind={kind} data-instance-about className="text-xs text-stone-textMuted wrap-anywhere">
-                {line}
-              </span>
-            ) : (
-              <span data-card-kind={kind} className="text-dense uppercase tracking-[.14em] text-stone-textMuted">
-                {caption || t(CARD_KIND[kind])}
-                {os && (
-                  <>
-                    <Dot />
-                    <span data-instance-os className="whitespace-nowrap">
-                      <bdi>{os}</bdi>
-                    </span>
-                  </>
-                )}
-              </span>
-            )}
-            {facts && <p className="text-xs text-stone-textMuted wrap-anywhere">{facts}</p>}
-          </div>
-          {/* One grid on every card, so the figures of cards side by side
-              stand in the same columns. Under the mark a column is never
-              narrower than the longest word of a label. */}
-          {figures && (
-            <div className="grid grid-cols-2 items-start gap-x-6 gap-y-3 empty:hidden @min-[26rem]/text:grid-cols-[repeat(3,minmax(0,12rem))] @max-[36rem]/card:basis-full @max-[36rem]/card:grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] @max-[36rem]/card:px-4 @max-[36rem]/card:pb-5 md:@max-[36rem]/card:px-5 md:@max-[36rem]/card:pb-7">
-              {figures}
-            </div>
-          )}
-          {footBeside && foot("@max-[36rem]/card:basis-full @max-[36rem]/card:px-4 @max-[36rem]/card:pb-4 md:@max-[36rem]/card:px-5 md:@max-[36rem]/card:pb-5")}
-        </div>
+      <div data-new="instances-card-logo" className={TILE}>
+        {mark ?? <InstanceMark />}
       </div>
-      {children && <div className="@container flex flex-col gap-4 px-4 pb-4 md:px-5">{children}</div>}
-      {!footBeside && foot("mt-auto px-4 pb-4 md:px-5 md:pb-5")}
+      <div data-instance-text className="@container/text col-start-2 row-start-1 flex min-w-0 flex-col gap-4 p-5 md:p-7">
+        <div className="flex flex-col gap-1">
+          {/* The status stays in the top corner and moves under the name
+              whole when both do not fit. The name is never cut short. */}
+          <div data-new="instances-full-names" className="flex flex-wrap items-start gap-x-2.5 gap-y-1.5">
+            <span className="min-w-0 flex-auto font-semibold text-stone-text wrap-anywhere">{name}</span>
+            {badges && (
+              <span className="flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1.5 whitespace-nowrap">{badges}</span>
+            )}
+          </div>
+          {/* The system moves to a line of its own whole rather than break. */}
+          {line ? (
+            <span data-card-kind={kind} data-instance-about className="text-xs text-stone-textMuted wrap-anywhere">
+              {line}
+            </span>
+          ) : (
+            <span data-card-kind={kind} className="text-dense uppercase tracking-[.14em] text-stone-textMuted">
+              {caption || t(CARD_KIND[kind])}
+              {os && (
+                <>
+                  <Dot />
+                  <span data-instance-os className="whitespace-nowrap">
+                    <bdi>{os}</bdi>
+                  </span>
+                </>
+              )}
+            </span>
+          )}
+          {facts && <p className="text-xs text-stone-textMuted wrap-anywhere">{facts}</p>}
+        </div>
+        {/* One grid on every card, so the figures of cards side by side
+            stand in the same columns. */}
+        {figures && (
+          <div className="grid grid-cols-2 items-start gap-x-6 gap-y-3 empty:hidden @min-[26rem]/text:grid-cols-[repeat(3,minmax(0,12rem))]">{figures}</div>
+        )}
+      </div>
+      {children && <div className="@container col-start-2 row-start-2 flex min-w-0 flex-col gap-4 px-4 pb-4 md:px-5">{children}</div>}
+      {actions && (
+        <div className="col-start-2 row-start-3 flex flex-wrap items-center justify-end gap-2 self-end px-4 pb-4 md:px-5 md:pb-5">{actions}</div>
+      )}
     </div>
   );
 }

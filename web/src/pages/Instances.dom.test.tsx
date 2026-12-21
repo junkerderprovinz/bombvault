@@ -362,7 +362,7 @@ describe("the instances grid", () => {
     for (const key of ["self", "m1"]) expect(card(key).classList.contains("h-full")).toBe(true);
   });
 
-  it("puts the mark of every card at its top, at one size, whatever the card holds", async () => {
+  it("stands the mark of every card on a tile the card's whole height, at one size, whatever the card holds", async () => {
     flags.zfsEnabled = true;
     servers = [server()];
     members = [M1, groupMember({ id: "m3", name: "Pixel 8", kind: "android", address: "", direct: false, relay: true })];
@@ -370,10 +370,9 @@ describe("the instances grid", () => {
     const marks = cards().map((c) => c.querySelector('[data-new="instances-card-logo"]') as HTMLElement);
     expect(marks).toHaveLength(4);
     for (const mark of marks) {
-      expect(mark.parentElement?.className).toContain("items-start");
-      const shape = mark.querySelector("img, .rounded-card") as HTMLElement;
-      expect(shape.className).toContain("h-20 w-20");
-      expect(shape.className).toContain("md:h-[104px] md:w-[104px]");
+      expect(mark.className).toContain("row-span-3");
+      const shape = mark.querySelector("img, .grid") as HTMLElement;
+      expect(shape.className).toContain("h-12 w-12");
     }
   });
 

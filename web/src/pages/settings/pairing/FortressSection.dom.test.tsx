@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 // The fortress on the Pairing page, as GlimStone draws it in every app: the
 // Fortress card holds the one phrase with its QR code, changes it, steps out
-// for now and back in, and leaves,
-// and the Fortress card below it joins a fortress, shows the other apps with
-// their logos and what they may do, and puts giving backups back under the
-// permission it goes with.
+// for now and back in, and leaves the group, and the Fortress card below it
+// joins a fortress, shows the other apps with their logos and what they may
+// do, and puts giving backups back under the permission it goes with.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { fortressText, listOf, storeShowOthers } from "@glimstone/core";
@@ -142,6 +141,11 @@ async function show() {
   await act(async () => fireEvent.click(button("show")));
 }
 
+async function leaveGroup() {
+  fireEvent.click(screen.getByRole("button", { name: en["pairing.leave"] }));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: new RegExp(en["fortress.groupAsk"]) })));
+}
+
 beforeEach(() => {
   localStorage.setItem("bv-lang", "en");
   storeShowOthers(true);
@@ -160,14 +164,16 @@ afterEach(() => {
 });
 
 describe("the card of the phrase", () => {
-  it("holds Show phrase and Change in one row of the phrase card, and stepping out, Leave and the switch in the Fortress card", () => {
+  it("holds Show phrase and Change in one row of the phrase card, and the fortress, the group and the switch in the Fortress card", () => {
     renderSection();
     const card = document.querySelector('[data-glim="FortressPairing"]')!;
     const rows = card.querySelectorAll(".glim-field-row");
     expect(card.querySelector('[data-fortress="show"]')).toBeNull();
+    expect(rows[0].textContent).toContain(fortressText("en").yourFortress);
+    expect(rows[0].textContent).toContain(fortressText("en").inFortress);
     expect(within(rows[0] as HTMLElement).getByRole("button", { name: fortressText("en").leave })).toBeTruthy();
-    expect(rows[1].querySelector('[data-fortress="open-leave"]')).toBeTruthy();
     expect(rows[1].textContent).toContain(en["fortress.groupRow"]);
+    expect(within(rows[1] as HTMLElement).getByRole("button", { name: en["pairing.leave"] })).toBeTruthy();
     expect(rows[2].querySelector('[data-fortress="others"]')).toBeTruthy();
     expect([...document.querySelectorAll(".glim-field-row")[0].querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Show phrase", "Change"]);
     const fortress = document.querySelector('[data-glim="Fortress"]')!;
@@ -254,8 +260,7 @@ describe("the card of the phrase", () => {
     expect(screen.getByText(en["fortress.changedLeft"].replace("{devices}", missed))).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
 
-    fireEvent.click(button("open-leave"));
-    await act(async () => fireEvent.click(button("leave")));
+    await leaveGroup();
     expect(calls).toEqual(["change", "leave"]);
     expect(changed).toBe(2);
   });
@@ -266,46 +271,68 @@ describe("the card of the phrase", () => {
     expect(screen.getByText(en["fortress.noPhraseKept"])).toBeTruthy();
     expect(button("show")).toBeNull();
     expect(button("open-change")).toBeNull();
-    expect(button("open-leave")).toBeTruthy();
+    expect(screen.getByRole("button", { name: en["pairing.leave"] })).toBeTruthy();
   });
 });
 
 describe("stepping out of the fortress", () => {
-  const stepOut = () => within(document.querySelector('[data-glim="FortressPairing"]') as HTMLElement).getByRole("button", { name: fortressText("en").leave });
+  const card = () => document.querySelector('[data-glim="FortressPairing"]') as HTMLElement;
+  const stepOut = () => within(card()).getByRole("button", { name: fortressText("en").leave });
 
   it("asks on the first press and steps out on the second, keeping the group", async () => {
     renderSection();
     fireEvent.click(stepOut());
     expect(calls).toEqual([]);
-    expect(screen.getByRole("button", { name: en["fortress.stepOutAsk"] })).toBeTruthy();
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: en["fortress.stepOutAsk"] })));
+    const asking = within(card()).getByRole("button", { name: new RegExp(fortressText("en").stepOutAsk) });
+    await act(async () => fireEvent.click(asking));
     expect(calls).toEqual(["step out"]);
     expect(changed).toBe(1);
   });
 
-  it("offers to join again and hides the other apps and the phrase change meanwhile", async () => {
-    view = state({ steppedOut: true });
+  it("offers to rejoin and hides the other apps and the phrase change meanwhile", async () => {
+    view = state({ steppedOut: true, members: [member({})] });
     renderSection();
-    expect(screen.getByLabelText(en["fortress.steppedOutAbout"].replace("{app}", "BombVault"))).toBeTruthy();
-    expect(document.querySelector('[data-glim="Fortress"]')).toBeNull();
+    expect(card().textContent).toContain(fortressText("en").steppedOut);
+    const fortress = document.querySelector('[data-glim="Fortress"]')!;
+    expect(fortress.textContent).toContain(fortressText("en").steppedOutTitle);
+    expect(document.querySelector('[data-fortress-app="knightloader"]')).toBeNull();
     expect(button("others")).toBeNull();
     expect(button("open-change")).toBeNull();
-    expect(button("open-leave")).toBeTruthy();
-    await act(async () => fireEvent.click(button("rejoin")));
+    expect(within(card()).getByRole("button", { name: en["pairing.leave"] })).toBeTruthy();
+    await act(async () => fireEvent.click(card().querySelector<HTMLButtonElement>('[data-fortress="rejoin"]')!));
     expect(calls).toEqual(["rejoin"]);
     expect(changed).toBe(1);
   });
 
-  it("says so when the server refuses", async () => {
+  it("rejoins from the empty place of the fortress too", async () => {
+    view = state({ steppedOut: true });
+    renderSection();
+    const place = document.querySelector('[data-glim="Fortress"]')!;
+    await act(async () => fireEvent.click(place.querySelector<HTMLButtonElement>('[data-fortress="rejoin"]')!));
+    expect(calls).toEqual(["rejoin"]);
+  });
+
+  it("says so on the card when the server refuses", async () => {
     view = state({ steppedOut: true });
     renderSection();
     calls.length = 0;
     const refused = { ...state(), ok: false, error: "no fortress" };
     const api = await import("../../../lib/api");
     vi.spyOn(api, "rejoinFortress").mockResolvedValueOnce(refused);
-    await act(async () => fireEvent.click(button("rejoin")));
-    expect(toasts).toEqual(["no fortress"]);
+    await act(async () => fireEvent.click(card().querySelector<HTMLButtonElement>('[data-fortress="rejoin"]')!));
+    expect(within(card()).getByRole("alert").textContent).toBe("no fortress");
     expect(changed).toBe(0);
+  });
+});
+
+describe("leaving the group", () => {
+  it("asks on the button and leaves the group and the fortress on the second press", async () => {
+    renderSection();
+    fireEvent.click(screen.getByRole("button", { name: en["pairing.leave"] }));
+    expect(calls).toEqual([]);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: new RegExp(en["fortress.groupAsk"]) })));
+    expect(calls).toEqual(["leave"]);
+    expect(changed).toBe(1);
   });
 });
 

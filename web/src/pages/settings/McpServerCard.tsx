@@ -126,7 +126,6 @@ function ClientPicker({ onPick, onClose }: { onPick: (c: McpClient) => void; onC
   return (
     <PickerWindow
       title={t("mcp.chooseClient")}
-      search={false}
       hint={t("mcp.connectHint")}
       items={items}
       groups={groups}

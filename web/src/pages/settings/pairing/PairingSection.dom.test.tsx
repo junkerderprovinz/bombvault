@@ -592,7 +592,7 @@ describe("the badge and the members", () => {
     expect(words.contains(name)).toBe(false);
     expect(words.querySelector('[data-fortress="open-change"]')).toBeNull();
     expect(words.querySelector('[data-fortress="show"]')).toBeNull();
-    expect(words.querySelector('[data-fortress="open-leave"]')).toBeTruthy();
+    expect(within(words as HTMLElement).getByRole("button", { name: en["pairing.leave"] })).toBeTruthy();
   });
 
   it("holds Show phrase and Change on the phrase card once the instance is in a fortress", async () => {
@@ -892,7 +892,7 @@ describe("relay card", () => {
 
   it("promises no unlimited relay while the project's has not said its limit", async () => {
     await renderTab();
-    expect(relayCard().querySelector("[data-relay=count]")!.textContent).toBe("");
+    expect(relayCard().querySelector("[data-relay=count]")).toBeNull();
     cleanup();
     group = makeGroup({ relay: { ...makeGroup().relay, mode: "own", url: "wss://relay.example.org" } });
     await renderTab();
@@ -1039,7 +1039,7 @@ describe("one phrase for everything", () => {
     expect(screen.getByTestId("members").compareDocumentPosition(document.querySelector('[data-fortress-app="knightloader"]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("keeps the switch for the other apps in the Fortress card, under leaving", async () => {
+  it("keeps the switch for the other apps in the Fortress card, under leaving the group", async () => {
     storeShowOthers(false);
     fortress = fortressOf({ members: [knight] });
     await renderTab();
@@ -1048,7 +1048,7 @@ describe("one phrase for everything", () => {
     expect(document.querySelector(".glim-fortress-switch")).toBeNull();
     const rows = [...words.querySelectorAll(".glim-field-row")];
     expect(rows).toHaveLength(3);
-    expect(rows[1].querySelector('[data-fortress="open-leave"]')).toBeTruthy();
+    expect(within(rows[1] as HTMLElement).getByRole("button", { name: en["pairing.leave"] })).toBeTruthy();
     expect(rows[2].contains(others)).toBe(true);
     expect(document.querySelector('[data-fortress-app="knightloader"]')).toBeNull();
     await act(async () => fireEvent.click(others));
@@ -1073,9 +1073,9 @@ describe("one phrase for everything", () => {
 
   it("leaves the group and the fortress together from the card", async () => {
     await renderTab();
-    fireEvent.click(document.querySelector<HTMLButtonElement>('[data-fortress="open-leave"]')!);
+    fireEvent.click(screen.getByRole("button", { name: en["pairing.leave"] }));
     await act(async () => {
-      fireEvent.click(document.querySelector<HTMLButtonElement>('[data-fortress="leave"]')!);
+      fireEvent.click(screen.getByRole("button", { name: new RegExp(en["fortress.groupAsk"]) }));
     });
     expect(left).toBe(1);
     expect(await screen.findByRole("button", { name: new RegExp(en["pairing.create"]) })).toBeTruthy();
