@@ -679,4 +679,22 @@
         <item quantity="two">%d קבצים</item>
         <item quantity="other">%d קבצים</item>
     </plurals>
+    <string name="ui_copies">גיבויים אוטומטיים</string>
+    <string name="ui_copies_on">גיבוי אוטומטי</string>
+    <string name="ui_copies_latest">הגיבוי האחרון</string>
+    <string name="ui_copies_none">עדיין אין</string>
+    <string name="ui_copies_kept">%1$d מתוך %2$d נשמרים</string>
+    <string name="ui_copies_failed">לא ניתן היה לכתוב את הגיבוי האחרון: %1$s. BombVault ינסה שוב בעוד שעה.</string>
+    <string name="ui_copies_every">ימים בין גיבויים</string>
+    <string name="ui_copies_every_tip">BombVault בודק פעם במספר הימים הזה ויוצר עותק אם משהו השתנה מאז העותק הקודם.</string>
+    <string name="ui_copies_at">שעה</string>
+    <string name="ui_copies_at_tip">העותק נוצר בשעה הזו, לפי השעון של המחשב או הטלפון שעליו BombVault פועל. אם הוא כבוי או במצב שינה באותו זמן, העותק נוצר מיד כשהוא חוזר.</string>
+    <string name="ui_copies_keep">גיבויים לשמירה</string>
+    <string name="ui_copies_keep_tip">כשיש יותר, הישן ביותר נמחק. BombVault לא נוגע אף פעם בקבצים ששמת בתיקייה בעצמך.</string>
+    <string name="ui_copies_folder">תיקיית גיבויים</string>
+    <string name="ui_copies_folder_pick">בחר תיקייה</string>
+    <string name="ui_file_password_replace">החלף סיסמה</string>
+    <string name="ui_copies_next">הגיבוי הבא</string>
+    <string name="ui_copies_tip">BombVault שומר עותק של קובץ ההגדרות הזה לפי לוח זמנים. עותק חדש נוצר רק כשמשהו השתנה, והישן ביותר נמחק כשיש יותר ממה שאתה שומר.</string>
+    <string name="ui_copies_folder_tip">העותקים נשמרים ב-Download/BombVault אלא אם תבחר תיקייה אחרת, והם נשארים שם גם אם תסיר את האפליקציה. בלי סיסמה כל עותק מכיל את השרתים שלך כטקסט גלוי, אז בחר מקום שרק אתה יכול לפתוח.</string>
 </resources>

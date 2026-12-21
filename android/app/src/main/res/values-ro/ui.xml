@@ -679,4 +679,22 @@
         <item quantity="few">%d fișiere</item>
         <item quantity="other">%d de fișiere</item>
     </plurals>
+    <string name="ui_copies">Copii automate</string>
+    <string name="ui_copies_on">Fă copii automat</string>
+    <string name="ui_copies_latest">Ultima copie</string>
+    <string name="ui_copies_none">Încă niciuna</string>
+    <string name="ui_copies_kept">%1$d din %2$d păstrate</string>
+    <string name="ui_copies_failed">Ultima copie nu a putut fi scrisă: %1$s. BombVault încearcă din nou peste o oră.</string>
+    <string name="ui_copies_every">Zile între copii</string>
+    <string name="ui_copies_every_tip">BombVault verifică o dată la atâtea zile și face o copie dacă s-a schimbat ceva de la ultima.</string>
+    <string name="ui_copies_at">Ora</string>
+    <string name="ui_copies_at_tip">Copia se face la această oră, după ceasul calculatorului sau al telefonului pe care rulează BombVault. Dacă atunci este oprit sau în repaus, copia se face imediat ce revine.</string>
+    <string name="ui_copies_keep">Câte copii păstrezi</string>
+    <string name="ui_copies_keep_tip">Când sunt mai multe, cea mai veche e ștearsă. Fișierele pe care le pui tu în dosar nu sunt atinse niciodată.</string>
+    <string name="ui_copies_folder">Dosarul copiilor</string>
+    <string name="ui_copies_folder_pick">Alege un dosar</string>
+    <string name="ui_file_password_replace">Înlocuiește parola</string>
+    <string name="ui_copies_next">Următoarea copie</string>
+    <string name="ui_copies_tip">BombVault salvează după un program o copie a acestui fișier de setări. Face una nouă doar când s-a schimbat ceva și o șterge pe cea mai veche când sunt mai multe decât păstrezi.</string>
+    <string name="ui_copies_folder_tip">Copiile ajung în Download/BombVault dacă nu alegi alt dosar și rămân acolo chiar dacă elimini aplicația. Fără parolă fiecare copie conține serverele tale în text simplu, așa că alege un loc pe care doar tu îl poți deschide.</string>
 </resources>

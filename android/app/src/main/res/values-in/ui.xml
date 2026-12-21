@@ -653,4 +653,22 @@
     <plurals name="ui_files">
         <item quantity="other">%d berkas</item>
     </plurals>
+    <string name="ui_copies">Cadangan otomatis</string>
+    <string name="ui_copies_on">Cadangkan otomatis</string>
+    <string name="ui_copies_latest">Cadangan terbaru</string>
+    <string name="ui_copies_none">Belum ada</string>
+    <string name="ui_copies_kept">%1$d dari %2$d disimpan</string>
+    <string name="ui_copies_failed">Cadangan terakhir tidak bisa ditulis: %1$s. BombVault mencoba lagi dalam satu jam.</string>
+    <string name="ui_copies_every">Hari di antara cadangan</string>
+    <string name="ui_copies_every_tip">BombVault memeriksa sekali dalam sekian hari ini dan membuat salinan kalau ada yang berubah sejak salinan terakhir.</string>
+    <string name="ui_copies_at">Jam</string>
+    <string name="ui_copies_at_tip">Salinan dibuat pada jam ini, menurut jam komputer atau ponsel tempat BombVault berjalan. Kalau saat itu perangkatnya mati atau tidur, salinan dibuat begitu perangkatnya menyala lagi.</string>
+    <string name="ui_copies_keep">Cadangan yang disimpan</string>
+    <string name="ui_copies_keep_tip">Kalau lebih dari itu, yang paling lama dihapus. Berkas yang Anda taruh sendiri di folder tidak pernah disentuh.</string>
+    <string name="ui_copies_folder">Folder cadangan</string>
+    <string name="ui_copies_folder_pick">Pilih folder</string>
+    <string name="ui_file_password_replace">Ganti kata sandi</string>
+    <string name="ui_copies_next">Cadangan berikutnya</string>
+    <string name="ui_copies_tip">BombVault menyimpan salinan file pengaturan ini sesuai jadwal. Salinan baru hanya dibuat jika ada yang berubah, dan yang tertua dihapus begitu jumlahnya melebihi yang kamu simpan.</string>
+    <string name="ui_copies_folder_tip">Salinan disimpan di Download/BombVault kecuali kamu memilih folder lain, dan tetap ada di sana meski aplikasinya dihapus. Tanpa kata sandi setiap salinan memuat server kamu dalam teks biasa, jadi pilih tempat yang hanya bisa kamu buka.</string>
 </resources>

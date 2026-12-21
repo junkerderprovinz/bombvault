@@ -692,4 +692,22 @@
         <item quantity="many">%d failo</item>
         <item quantity="other">%d failų</item>
     </plurals>
+    <string name="ui_copies">Automatinės atsarginės kopijos</string>
+    <string name="ui_copies_on">Kurti kopijas automatiškai</string>
+    <string name="ui_copies_latest">Naujausia kopija</string>
+    <string name="ui_copies_none">Kol kas nėra</string>
+    <string name="ui_copies_kept">laikoma %1$d iš %2$d</string>
+    <string name="ui_copies_failed">Paskutinės kopijos nepavyko įrašyti: %1$s. BombVault bandys dar kartą po valandos.</string>
+    <string name="ui_copies_every">Dienos tarp kopijų</string>
+    <string name="ui_copies_every_tip">BombVault patikrina kartą per tiek dienų ir padaro kopiją, jei nuo paskutinės kas nors pasikeitė.</string>
+    <string name="ui_copies_at">Laikas</string>
+    <string name="ui_copies_at_tip">Kopija daroma šiuo laiku pagal kompiuterio ar telefono, kuriame veikia BombVault, laikrodį. Jei tuo metu jis išjungtas ar užmigęs, kopija padaroma vos jam grįžus.</string>
+    <string name="ui_copies_keep">Kiek kopijų laikyti</string>
+    <string name="ui_copies_keep_tip">Kai jų daugiau, seniausia pašalinama. Failai, kuriuos į aplanką įdedi pats, lieka nepaliesti.</string>
+    <string name="ui_copies_folder">Kopijų aplankas</string>
+    <string name="ui_copies_folder_pick">Pasirink aplanką</string>
+    <string name="ui_file_password_replace">Pakeisti slaptažodį</string>
+    <string name="ui_copies_next">Kita kopija</string>
+    <string name="ui_copies_tip">BombVault pagal tvarkaraštį išsaugo šio nustatymų failo kopiją. Nauja daroma tik tada, kai kas nors pasikeitė, o seniausia ištrinama, kai jų yra daugiau, nei laikai.</string>
+    <string name="ui_copies_folder_tip">Kopijos keliauja į Download/BombVault, nebent pasirinksi kitą aplanką, ir lieka ten net pašalinus programėlę. Be slaptažodžio kiekvienoje kopijoje tavo serveriai yra paprastu tekstu, tad rinkis vietą, kurią atidaryti gali tik tu.</string>
 </resources>

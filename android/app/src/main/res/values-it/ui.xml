@@ -679,4 +679,22 @@
         <item quantity="many">%d di file</item>
         <item quantity="other">%d file</item>
     </plurals>
+    <string name="ui_copies">Backup automatici</string>
+    <string name="ui_copies_on">Backup automatico</string>
+    <string name="ui_copies_latest">Ultimo backup</string>
+    <string name="ui_copies_none">Ancora nessuno</string>
+    <string name="ui_copies_kept">conservati: %1$d su %2$d</string>
+    <string name="ui_copies_failed">Non è stato possibile scrivere l\'ultimo backup: %1$s. BombVault riprova tra un\'ora.</string>
+    <string name="ui_copies_every">Giorni tra un backup e l\'altro</string>
+    <string name="ui_copies_every_tip">BombVault controlla una volta ogni tot giorni e fa una copia se qualcosa è cambiato dall\'ultima.</string>
+    <string name="ui_copies_at">Orario</string>
+    <string name="ui_copies_at_tip">La copia viene fatta a quest\'ora, secondo l\'orologio del computer o del telefono su cui gira BombVault. Se in quel momento è spento o in standby, viene fatta appena torna attivo.</string>
+    <string name="ui_copies_keep">Backup da tenere</string>
+    <string name="ui_copies_keep_tip">Quando sono di più, il più vecchio viene rimosso. I file che metti tu nella cartella non vengono mai toccati.</string>
+    <string name="ui_copies_folder">Cartella dei backup</string>
+    <string name="ui_copies_folder_pick">Scegli una cartella</string>
+    <string name="ui_file_password_replace">Sostituisci la password</string>
+    <string name="ui_copies_next">Prossimo backup</string>
+    <string name="ui_copies_tip">BombVault salva una copia di questo file di impostazioni secondo una pianificazione. Ne crea una nuova solo quando qualcosa è cambiato e cancella la più vecchia quando sono più di quelle che conservi.</string>
+    <string name="ui_copies_folder_tip">Le copie finiscono in Download/BombVault, a meno che tu non scelga un\'altra cartella, e restano lì anche se rimuovi l\'app. Senza password ogni copia contiene i tuoi server in chiaro, quindi scegli un posto che solo tu puoi aprire.</string>
 </resources>
