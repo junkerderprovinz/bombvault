@@ -8775,6 +8775,23 @@ export interface StorageLocation {
   /** The code of the refusal the last copy here ended on, while there is
    *  something to put right: a missing bucket or a key that does not fit. */
   refused?: string;
+  /** How the location answered its last check, absent before the first. */
+  state?: LocationState;
+}
+
+/** The outcome of one check of a storage location. */
+export interface LocationState {
+  state: "ok" | "unreachable" | "auth" | "full" | "unknown";
+  /** The error code of a failure, where the server has one. */
+  code?: string;
+  reason?: string;
+  /** When the check ran, in Unix seconds. */
+  at: number;
+}
+
+/** POST /api/storage/locations/{id}/check: checks one storage location now. */
+export function checkStorageLocation(id: string): Promise<OkEnvelope & { state?: LocationState }> {
+  return fetchJSON(`/api/storage/locations/${encodeURIComponent(id)}/check`, { method: "POST" });
 }
 
 /**

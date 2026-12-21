@@ -368,6 +368,8 @@ func run() error {
 	svc.StartDeferrals()
 	// Snapshot plans take and prune the server's own snapshots on their cadence.
 	svc.StartHostSnapshotPlans(ctx)
+	// Each storage location is checked for whether it answers.
+	svc.StartLocationChecks(ctx)
 
 	server := api.NewServer(cfg, web.DistFS(), handler.Router(), handler.FortressTabs())
 	svc.ServePhonePages(server.Handler())

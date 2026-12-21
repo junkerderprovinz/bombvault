@@ -484,6 +484,7 @@ var pairedRefused = []string{
 	"POST /api/repos/{id}/connect",
 	"POST /api/settings/primary-remote/{domain}/tamper-test",
 	"POST /api/settings/primary-remote/{domain}/test",
+	"POST /api/storage/locations/{id}/check",
 	"POST /api/storage/locations/{id}/erasure",
 	"POST /api/storage/locations/{id}/keep/apply",
 	"POST /api/storage/locations/{id}/removal",
