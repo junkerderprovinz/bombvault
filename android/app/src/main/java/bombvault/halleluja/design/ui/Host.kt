@@ -71,8 +71,8 @@ interface Host {
     fun paste(): String
     fun copy(text: String)
 
-    /** Writes the settings file to Downloads, locked as [copies] locks its copies. */
-    fun exportSettings()
+    /** Writes the settings file to Downloads, locked as [copies] locks its copies or else with [password], open when that is empty. */
+    fun exportSettings(password: String)
 
     /** The automatic copies of the settings file and the password that locks them. */
     val copies: CopiesModel

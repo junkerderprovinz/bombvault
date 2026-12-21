@@ -92,6 +92,9 @@ fun surplusCopies(names: List<String>, keep: Int, written: String): List<String>
         .sortedByDescending { CopyNames.made(it) }
         .drop((keep - 1).coerceAtLeast(0))
 
+/** Starts an export, which the stored password locks when there is one, so only an export without it asks for a password of its own. */
+fun startExport(locked: Boolean, ask: () -> Unit, save: () -> Unit) = if (locked) save() else ask()
+
 private fun clock(minutes: Int) = LocalTime.of(minutes / 60 % 24, minutes % 60)
 
 /** What the card shows: the plan, the copies there, newest first, and what went wrong last. */
@@ -159,8 +162,14 @@ class CopiesModel(
         refresh()
     }
 
-    /** The settings file as the export saves it, locked with the stored password. */
-    fun export(): String = build()
+    /**
+     * The settings file as the export saves it: locked with the stored password,
+     * or else with [typed], which then takes the logins along. Empty leaves it open.
+     */
+    fun export(typed: String = ""): String {
+        if (password.read() != null || typed.isEmpty()) return build()
+        return SettingsFile.build(settings(), secrets(), typed.toCharArray(), true, SettingsFile.Origin(clock().epochSecond, app))
+    }
 
     /**
      * Writes a copy when one is due and something changed since the newest,

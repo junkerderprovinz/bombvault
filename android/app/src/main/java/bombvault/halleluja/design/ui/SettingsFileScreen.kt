@@ -35,6 +35,7 @@ import bombvault.halleluja.design.model.ImportModel
 import bombvault.halleluja.design.model.ImportStep
 import bombvault.halleluja.design.model.PhraseFields
 import bombvault.halleluja.design.model.SettingsArea
+import bombvault.halleluja.design.model.startExport
 import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
@@ -61,6 +62,7 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
     LaunchedEffect(step) { if (step == ImportStep.Done) c.settingsRestored() }
     LaunchedEffect(Unit) { change { refresh() } }
     var asking by remember { mutableStateOf(false) }
+    var exporting by remember { mutableStateOf(false) }
     Card(stringResource(R.string.ui_file_contents), stringResource(R.string.ui_file_contents_tip)) {
         val always = stringResource(R.string.ui_file_always)
         FormRow(stringResource(R.string.ui_file_servers), stringResource(R.string.ui_file_servers_tip)) { OkBadge(always) }
@@ -118,12 +120,13 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
                 )
             }
             Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
-                Btn(stringResource(R.string.ui_file_export), GlimGlyphs.exportGlyph, c.host::exportSettings)
+                Btn(stringResource(R.string.ui_file_export), GlimGlyphs.exportGlyph, { startExport(copies.locked, { exporting = true }) { c.host.exportSettings("") } })
                 Btn(stringResource(R.string.ui_file_import), GlimGlyphs.importGlyph, c.host::pickSettings)
             }
         }
     }
     if (asking) PasswordSheet({ asking = false }) { typed -> change { setPassword(typed) } }
+    if (exporting) ExportSheet({ exporting = false }, c.host::exportSettings)
     when (val now = step) {
         is ImportStep.Password -> UnlockSheet(c, now.wrong)
         is ImportStep.Words -> WordsSheet(c, now.error)
@@ -213,6 +216,28 @@ private fun PasswordSheet(close: () -> Unit, onPick: (String) -> Unit) {
         },
     ) {
         SecretField(stringResource(R.string.ui_f_password), password)
+        SecretField(stringResource(R.string.ui_file_password_again), again, if (again.text.isNotEmpty() && !same) stringResource(R.string.ui_file_password_differs) else null)
+    }
+}
+
+/** A password for this one export, which may stay empty for an open file. */
+@Composable
+private fun ExportSheet(close: () -> Unit, onExport: (String) -> Unit) {
+    val password = rememberTextFieldState()
+    val again = rememberTextFieldState()
+    val same = password.text.contentEquals(again.text)
+    BottomSheet(
+        stringResource(R.string.ui_file_export), close, stringResource(R.string.ui_file_secrets_tip),
+        actions = { leave ->
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            val export = {
+                onExport(password.text.toString())
+                leave()
+            }
+            Btn(stringResource(R.string.ui_file_export), GlimGlyphs.exportGlyph, if (same) export else null, main = true)
+        },
+    ) {
+        SecretField(stringResource(R.string.ui_f_password), password, tip = stringResource(R.string.ui_file_password_tip))
         SecretField(stringResource(R.string.ui_file_password_again), again, if (again.text.isNotEmpty() && !same) stringResource(R.string.ui_file_password_differs) else null)
     }
 }

@@ -244,6 +244,49 @@ class CopiesModelTest {
     }
 
     @Test
+    fun anExportWithABackupPasswordSetSavesRightAwayAndAsksForNothing() {
+        var asked = false
+        var saved = 0
+
+        startExport(locked = true, ask = { asked = true }, save = { saved++ })
+
+        assertFalse(asked)
+        assertEquals(1, saved)
+    }
+
+    @Test
+    fun anExportWithoutABackupPasswordAsksForOneOfItsOwn() {
+        var asked = false
+
+        startExport(locked = false, ask = { asked = true }, save = { throw AssertionError("saved without asking") })
+
+        assertTrue(asked)
+    }
+
+    @Test
+    fun aPasswordOfTheExportsOwnLocksItAndTakesTheLoginsAlong() {
+        val parsed = SettingsFile.parse(model().export("swordfish"))
+
+        assertTrue(parsed.locked)
+        assertEquals(secrets, parsed.unlock("swordfish".toCharArray()))
+    }
+
+    @Test
+    fun anExportWithoutAnyPasswordIsOpen() {
+        val parsed = SettingsFile.parse(model().export(""))
+
+        assertFalse(parsed.locked)
+        assertFalse(parsed.withCredentials)
+    }
+
+    @Test
+    fun theStoredPasswordWinsOverOneTypedForTheExport() {
+        val parsed = SettingsFile.parse(model(keep = Keep("hunter2")).export("swordfish"))
+
+        assertEquals(secrets, parsed.unlock("hunter2".toCharArray()))
+    }
+
+    @Test
     fun aFailedWriteIsShownAndTriedAgainAfterAnHour() {
         val shelf = Shelf().apply { refuse = true }
         val copies = model(shelf)

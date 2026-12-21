@@ -455,11 +455,11 @@ class MainActivity : ComponentActivity(), Host {
 
     override val state: StateFlow<HostState> get() = hostState
 
-    override fun exportSettings() {
+    override fun exportSettings(password: String) {
         lifecycleScope.launch {
             try {
                 withContext(Dispatchers.Default) {
-                    val text = copies.export()
+                    val text = copies.export(password)
                     Downloads.fromPage(this@MainActivity, SETTINGS_FILE, "application/json", Base64.encodeToString(text.toByteArray(), Base64.NO_WRAP))
                 }
                 toast(getString(R.string.saved, SETTINGS_FILE))
