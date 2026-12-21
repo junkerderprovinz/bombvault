@@ -117,6 +117,13 @@ it("says on XRP that no tag is needed, and says it nowhere else", () => {
   }
 });
 
+it("asks for a currency, where the coffee and PayPal windows ask for a coin", () => {
+  open();
+  const dialog = screen.getByRole("dialog");
+  expect(dialog.textContent).toContain(en["about.cryptoAppeal"]);
+  expect(dialog.textContent).not.toContain(en["about.donateAppeal"]);
+});
+
 it("closes on Escape and on the button", () => {
   const onClose = vi.fn();
   open(onClose);
