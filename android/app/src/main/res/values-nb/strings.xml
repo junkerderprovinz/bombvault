@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Lagret i Nedlastinger: %1$s</string>
     <string name="save_failed">Filen kunne ikke lagres: %1$s</string>
-    <string name="save_untrusted">Serverens sertifikat er endret. Åpne serveren på nytt for å sjekke det nye.</string>
+    <string name="save_untrusted">Instansens sertifikat er endret. Åpne instansen på nytt for å sjekke det nye.</string>
     <string name="no_app">Ingen app på denne telefonen åpner denne lenken.</string>
-    <string name="relay_no_download">Lagring av filer fungerer bare på serverens egen adresse, ikke via relayen.</string>
-    <string name="page_crashed">Siden krasjet, så appen lukket den. Åpne serveren på nytt.</string>
+    <string name="relay_no_download">Lagring av filer fungerer bare på instansens egen adresse, ikke via relayen.</string>
+    <string name="page_crashed">Siden krasjet, så appen lukket den. Åpne instansen på nytt.</string>
     <string name="lock_title">Appen er låst</string>
     <string name="lock_hint">Lås opp med skjermlåsen for å fortsette.</string>
     <string name="lock_unlock">Lås opp</string>

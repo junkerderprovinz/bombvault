@@ -26,5 +26,10 @@
     <string name="cloud_again">Kirjaudu uudelleen</string>
     <string name="cloud_renewed">Olet taas kirjautunut sisään. Varmuuskopiosi jatkuvat kuten ennen.</string>
     <string name="cloud_other_account">Varmuuskopiosi eivät ole tällä tilillä. Kirjaudu tilillä, jota käytit aiemmin.</string>
-    <string name="cloud_other_server">Varmuuskopiosi eivät ole tällä palvelimella. Valitse se, jota käytit aiemmin, tai uusi paikka niille.</string>
+    <string name="cloud_other_server">Varmuuskopiosi eivät ole tässä instanssissa. Valitse se, jota käytit aiemmin, tai uusi paikka niille.</string>
+    <string name="cloud_account">Tallennustili</string>
+    <string name="cloud_auth">Kirjautumisosoite</string>
+    <string name="cloud_project">Projekti</string>
+    <string name="cloud_domain">Toimialue</string>
+    <string name="cloud_api_password">API-salasana</string>
 </resources>

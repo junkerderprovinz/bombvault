@@ -26,5 +26,10 @@
     <string name="cloud_again">ลงชื่อเข้าใช้อีกครั้ง</string>
     <string name="cloud_renewed">คุณลงชื่อเข้าใช้อีกครั้งแล้ว การสำรองข้อมูลของคุณดำเนินต่อเหมือนเดิม</string>
     <string name="cloud_other_account">บัญชีนี้ไม่มีข้อมูลสำรองของคุณ โปรดลงชื่อเข้าใช้ด้วยบัญชีที่คุณเคยใช้</string>
-    <string name="cloud_other_server">เซิร์ฟเวอร์นี้ไม่มีข้อมูลสำรองของคุณ โปรดเลือกเซิร์ฟเวอร์ที่คุณเคยใช้ หรือเลือกที่เก็บใหม่</string>
+    <string name="cloud_other_server">อินสแตนซ์นี้ไม่มีข้อมูลสำรองของคุณ เลือกอินสแตนซ์ที่คุณเคยใช้ หรือเลือกที่เก็บใหม่</string>
+    <string name="cloud_account">บัญชีพื้นที่เก็บข้อมูล</string>
+    <string name="cloud_auth">ที่อยู่สำหรับลงชื่อเข้าใช้</string>
+    <string name="cloud_project">โปรเจกต์</string>
+    <string name="cloud_domain">โดเมน</string>
+    <string name="cloud_api_password">รหัสผ่าน API</string>
 </resources>

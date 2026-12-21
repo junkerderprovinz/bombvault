@@ -1,10 +1,17 @@
 package bombvault.halleluja.design.ui
 
 import android.os.Build
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -17,8 +24,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.BatteryState
@@ -29,8 +41,11 @@ import bombvault.halleluja.design.model.Span
 import bombvault.halleluja.design.model.keyGroups
 import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimCard
+import io.github.junkerderprovinz.glimstone.GlimEmptyState
+import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
+import io.github.junkerderprovinz.glimstone.GlimLayout
 import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimNotice
 import io.github.junkerderprovinz.glimstone.GlimNoticeTone
@@ -42,8 +57,14 @@ import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimTourState
 import io.github.junkerderprovinz.glimstone.GlimType
+import io.github.junkerderprovinz.glimstone.accentInk
+import io.github.junkerderprovinz.glimstone.focusRing
+import io.github.junkerderprovinz.glimstone.glimFocusRing
+import io.github.junkerderprovinz.glimstone.glimOutline
+import io.github.junkerderprovinz.glimstone.glimSurface
 import io.github.junkerderprovinz.glimstone.glimTourTarget
 import io.github.junkerderprovinz.glimstone.glimType
+import io.github.junkerderprovinz.glimstone.hover
 
 /** How many dots stand for a hidden part of the key, which keeps its length to itself. */
 private const val DOTS = 8
@@ -69,38 +90,70 @@ fun SettingsPage(c: AppController, host: HostState, route: String, tour: GlimTou
 @Composable
 private fun SettingsHome(c: AppController, host: HostState, tour: GlimTourState) = SubPage(c, stringResource(R.string.ui_tab_settings)) {
     @Composable
-    fun row(page: String, name: Int, glyph: GlimGlyphData, open: Boolean = false, end: @Composable () -> Unit = { if (open) OpenBadge() }) = ListRow(
-        stringResource(name), Modifier.glimTourTarget(tour, page, 8.dp), glyph, onClick = { c.go("${AppController.SETTINGS}/$page") },
-    ) { end() }
-    if (c.phoneMode) {
-        val root by c.root.state.collectAsState()
-        val battery by c.battery.state.collectAsState()
-        val access = host.access.files || root.on || host.access.shizuku == ShizukuLevel.On
-        Card(stringResource(R.string.ui_sec_backup)) {
-            row(AppController.TOUR_STORAGE, R.string.ui_set_storage, GlimGlyphs.local, c.storageChoice == null)
-            row("zeitplan", R.string.ui_set_schedule, GlimGlyphs.schedules)
-            row(AppController.TOUR_KEY, R.string.ui_set_key, GlimGlyphs.key, !c.keyWritten)
-            row(AppController.TOUR_ACCESS, R.string.ui_set_access, GlimGlyphs.tabSecurity, !access || battery == BatteryState.Optimised)
-        }
-    } else {
+    fun tile(page: String, name: Int, glyph: GlimGlyphData, open: Boolean = false, end: @Composable RowScope.() -> Unit = { if (open) OpenBadge() }) =
+        NavTile(stringResource(name), glyph, { c.go("${AppController.SETTINGS}/$page") }, Modifier.glimTourTarget(tour, page, 8.dp), end)
+    if (!c.phoneMode) {
         Card(stringResource(R.string.ui_sec_phone)) {
-            PictureTile(stringResource(R.string.ui_welcome_phone), stringResource(R.string.ui_welcome_phone_sub), GlimPictures.choiceAlone, c::addPhone)
+            GlimEmptyState(stringResource(R.string.ui_welcome_phone), art = GlimPictures.choiceAlone, hint = stringResource(R.string.ui_welcome_phone_sub), nested = true) {
+                Btn(stringResource(R.string.ui_welcome_phone), GlimGlyphs.phone, c::addPhone, main = true, key = true)
+            }
         }
     }
-    Card(stringResource(R.string.ui_sec_server)) { row(AppController.TOUR_SERVER, R.string.ui_set_server, GlimGlyphs.server) }
-    Card(stringResource(R.string.ui_sec_app)) {
-        row("aussehen", R.string.ui_set_look, GlimGlyphs.sun)
-        row("sperre", R.string.ui_set_lock, GlimGlyphs.unlock)
-        if (c.phoneMode) ListRow(stringResource(R.string.ui_tile), glyph = GlimGlyphs.backupNow, onClick = { c.window = Window.Tile })
-        row("sicherung", R.string.ui_set_file, GlimGlyphs.exportGlyph)
-        row("info", R.string.ui_set_info, GlimGlyphs.info) { NewsDot(c) }
+    Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+        if (c.phoneMode) {
+            val root by c.root.state.collectAsState()
+            val battery by c.battery.state.collectAsState()
+            val access = host.access.files || root.on || host.access.shizuku == ShizukuLevel.On
+            tile(AppController.TOUR_STORAGE, R.string.ui_set_storage, GlimGlyphs.local, c.storageChoice == null)
+            tile("zeitplan", R.string.ui_set_schedule, GlimGlyphs.schedules)
+            tile(AppController.TOUR_KEY, R.string.ui_set_key, GlimGlyphs.key, !c.keyWritten)
+            tile(AppController.TOUR_ACCESS, R.string.ui_set_access, GlimGlyphs.tabSecurity, !access || battery == BatteryState.Optimised)
+        }
+        tile(AppController.TOUR_SERVER, R.string.ui_set_server, GlimGlyphs.server)
+        tile("aussehen", R.string.ui_set_look, GlimGlyphs.tabLook)
+        tile("sperre", R.string.ui_set_lock, LockGlyph)
+        if (c.phoneMode) NavTile(stringResource(R.string.ui_tile), GlimGlyphs.backupNow, { c.window = Window.Tile })
+        tile("sicherung", R.string.ui_set_file, GlimGlyphs.exportGlyph)
+        tile("info", R.string.ui_set_info, GlimGlyphs.info) { NewsDot(c) }
+    }
+}
+
+/** A settings page as a tile of its own: its glyph in the accent, its name, what waits there and the way on. */
+@Composable
+private fun NavTile(name: String, glyph: GlimGlyphData, onClick: () -> Unit, modifier: Modifier = Modifier, end: @Composable RowScope.() -> Unit = {}) {
+    val colors = GlimTheme.colors
+    val source = remember { MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val pressed by source.collectIsPressedAsState()
+    val flat = GlimTheme.engines.layout == GlimLayout.Flat
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val pill = glimOutline(colors.shape.pill)
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .glimFocusRing(focused, colors.shape.pill, colors.focusRing)
+            .glimSurface(
+                if (pressed) colors.hover else if (flat) Color.Transparent else colors.stoneSurface,
+                pill,
+                if (flat) emptyList() else GlimTheme.lighting.raised,
+            )
+            .clickable(source, indication = null, role = Role.Button, onClick = onClick)
+            .padding(start = GlimMetrics.space8, end = GlimMetrics.space6),
+        horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space7),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        GlimGlyph(glyph, size = 20.dp, color = colors.accentInk)
+        GlimText(name, Modifier.weight(1f), weight = GlimType.medium, maxLines = 2)
+        end()
+        GlimGlyph(GlimGlyphs.forward, Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f }, size = 12.dp, color = colors.stoneTextMuted)
     }
 }
 
 @Composable
 private fun SchedulePage(c: AppController) = SubPage(c, stringResource(R.string.ui_set_schedule)) {
     Card {
-        SwitchRow(stringResource(R.string.ui_sched_auto), c.scheduleOn, c::setScheduleOn, stringResource(R.string.ui_sched_auto_sub))
+        SwitchRow(stringResource(R.string.ui_sched_auto), c.scheduleOn, c::setScheduleOn)
         Reveal(c.scheduleOn) {
             TimingFields(c)
             SwitchRow(stringResource(R.string.ui_only_wifi), c.onlyWifi, c::setOnlyWifi)
@@ -153,7 +206,7 @@ private fun KeyPage(c: AppController) = SubPage(c, stringResource(R.string.ui_se
     LaunchedEffect(Unit) { c.recovery.refresh() }
     val key by c.recovery.state.collectAsState()
     var shown by remember { mutableStateOf(false) }
-    GlimCard { PictureHead(GlimPictures.safe, stringResource(R.string.ui_key_paper), stringResource(R.string.ui_key_intro)) }
+    GlimCard { PictureHead(GlimPictures.safe, stringResource(R.string.ui_key_paper), sub = stringResource(R.string.ui_key_intro)) }
     if (!c.keyWritten) ClosableNotice(c, "key", stringResource(R.string.ui_key_notwritten))
     if (key.failed) GlimNotice(stringResource(R.string.ui_key_fail), tone = GlimNoticeTone.Fail)
     Card(stringResource(R.string.ui_key_card)) {

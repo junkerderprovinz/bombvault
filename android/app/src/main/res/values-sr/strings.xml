@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Сачувано у Преузимања: %1$s</string>
     <string name="save_failed">Датотека није могла да се сачува: %1$s</string>
-    <string name="save_untrusted">Сертификат сервера се променио. Отвори сервер поново да провериш нови.</string>
+    <string name="save_untrusted">Сертификат инстанце се променио. Отвори инстанцу поново да провериш нови.</string>
     <string name="no_app">Ниједна апликација на овом телефону не отвара ову везу.</string>
-    <string name="relay_no_download">Чување датотека ради само на сопственој адреси сервера, а не преко релеја.</string>
-    <string name="page_crashed">Страница се срушила, па ју је апликација затворила. Поново отвори сервер.</string>
+    <string name="relay_no_download">Чување датотека ради само на сопственој адреси инстанце, а не преко релеја.</string>
+    <string name="page_crashed">Страница се срушила, па ју је апликација затворила. Поново отвори инстанцу.</string>
     <string name="lock_title">Апликација је закључана</string>
     <string name="lock_hint">Да бисте наставили, откључајте закључавањем екрана.</string>
     <string name="lock_unlock">Откључај</string>

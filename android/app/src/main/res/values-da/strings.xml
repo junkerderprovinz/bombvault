@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Gemt i Downloads: %1$s</string>
     <string name="save_failed">Filen kunne ikke gemmes: %1$s</string>
-    <string name="save_untrusted">Serverens certifikat er ændret. Åbn serveren igen for at tjekke det nye.</string>
+    <string name="save_untrusted">Instansens certifikat er ændret. Åbn instansen igen for at tjekke det nye.</string>
     <string name="no_app">Ingen app på denne telefon åbner dette link.</string>
-    <string name="relay_no_download">Det virker kun at gemme filer på serverens egen adresse, ikke via videresenderen.</string>
-    <string name="page_crashed">Siden gik ned, så appen lukkede den. Åbn serveren igen.</string>
+    <string name="relay_no_download">Det virker kun at gemme filer på instansens egen adresse, ikke via videresenderen.</string>
+    <string name="page_crashed">Siden gik ned, så appen lukkede den. Åbn instansen igen.</string>
     <string name="lock_title">Appen er låst</string>
     <string name="lock_hint">Lås op med din skærmlås for at fortsætte.</string>
     <string name="lock_unlock">Lås op</string>

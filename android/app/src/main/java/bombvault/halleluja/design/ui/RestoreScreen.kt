@@ -58,6 +58,7 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
             QuickRow(c, stringResource(R.string.ui_quick_newer), GlimGlyphs.updateAvailable, ui.newer)
         }
         Card(stringResource(R.string.ui_restore_apps)) {
+            ListMarks(c, run.packages) { marked, of -> pluralStringResource(R.plurals.ui_marks_apps, of, marked, of) }
             shownApps(ui).forEach { id ->
                 val label = ui.labels[id]?.label ?: id
                 MarkRow(c, id, label, stored(run.versionOf(id), backupsText(ui.backupsOf(id).size)), lead = { AppIcon(id, label) }) { c.window = Window.OneApp(id, fromList = false) }
@@ -68,11 +69,13 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
     val hint = { c.say(R.string.ui_tap_hold_hint) }
     if (run.folders.isNotEmpty()) {
         Card(stringResource(R.string.ui_restore_folders)) {
+            ListMarks(c, run.folders.map { it.setId }) { marked, of -> pluralStringResource(R.plurals.ui_marks_folders, of, marked, of) }
             run.folders.forEach { f -> MarkRow(c, f.setId, f.name, sizeOf(f.bytes), opens = false, lead = { Tile(GlimGlyphs.folder) }, onOpen = hint) }
         }
     }
     if (ui.wifi.lastBackup > 0) {
         Card(stringResource(R.string.ui_group_phone)) {
+            ListMarks(c, listOf(RestoreUi.WIFI)) { marked, of -> pluralStringResource(R.plurals.ui_marks_phone, of, marked, of) }
             MarkRow(c, RestoreUi.WIFI, stringResource(R.string.ui_wifi_name), timeAgo(ui.wifi.lastBackup), opens = false, lead = { Tile(GlimGlyphs.network) }, onOpen = hint)
         }
     }
@@ -80,10 +83,8 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
 
 /** A lot of apps that comes back in one go, or nothing to press while the backup holds none. */
 @Composable
-private fun QuickRow(c: AppController, name: String, glyph: GlimGlyphData, apps: List<String>) = ListRow(
-    name, glyph = glyph, sub = if (apps.isEmpty()) stringResource(R.string.ui_quick_none) else appsText(apps.size), dim = apps.isEmpty(),
-    onClick = if (apps.isEmpty()) null else ({ c.restore.open(Scope.Picked, apps.toSet()) }),
-)
+private fun QuickRow(c: AppController, name: String, glyph: GlimGlyphData, apps: List<String>) =
+    ListRow(name, glyph = glyph, onClick = if (apps.isEmpty()) null else ({ c.restore.open(Scope.Picked, apps.toSet()) })) { LotBadge(apps.size) }
 
 /** The release of an app in a backup, where the backup knows it, and then [more]. */
 @Composable
@@ -114,13 +115,6 @@ fun noBackups(c: AppController, host: HostState, ui: RestoreUi): Boolean {
         else -> return false
     }
     return true
-}
-
-/** The rows of the page that can be marked. */
-@Composable
-fun restoreKeys(c: AppController): List<String> {
-    val ui by c.restore.state.collectAsState()
-    return shownApps(ui) + ui.run?.folders.orEmpty().map { it.setId } + if (ui.wifi.lastBackup > 0) listOf(RestoreUi.WIFI) else emptyList()
 }
 
 @Composable
@@ -176,7 +170,7 @@ private fun partGlyph(part: Part) = when (part) {
 @Composable
 fun RestoreSheet(c: AppController, sheet: Sheet) {
     val ui by c.restore.state.collectAsState()
-    val at = ui.run?.let { whenText(it.at) }.orEmpty()
+    val at = ui.run?.let { whenInText(it.at) }.orEmpty()
     val what = when (sheet.scope) {
         Scope.All -> stringResource(R.string.ui_sheet_all, at)
         Scope.Apps -> stringResource(R.string.ui_sheet_apps, at)
@@ -190,7 +184,7 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
     val close = c.restore::close
     when (sheet.phase) {
         Sheet.Phase.Choose -> BottomSheet(
-            stringResource(R.string.ui_sheet_title), close, sub = what,
+            stringResource(R.string.ui_restore_btn), close, sub = what,
             actions = { leave ->
                 Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
                 Btn(stringResource(R.string.ui_restore_btn), GlimGlyphs.restore, if (sheet.ready) go else null, main = true)
@@ -243,10 +237,7 @@ private fun Parts(c: AppController, sheet: Sheet, root: Boolean) = Part.entries.
 private fun Target(c: AppController, sheet: Sheet) {
     GroupHead(stringResource(R.string.ui_where))
     val target = sheet.target
-    TipRow(
-        target ?: stringResource(R.string.ui_where_origin),
-        stringResource(if (target == null) R.string.ui_where_origin_tip else R.string.ui_where_chosen_tip), GlimGlyphs.folder,
-    ) {
+    TipRow(target ?: stringResource(R.string.ui_where_origin), if (target == null) stringResource(R.string.ui_where_origin_tip) else null, GlimGlyphs.folder) {
         if (target != null) GlyphBtn(GlimGlyphs.undo, stringResource(R.string.ui_reset), { c.restore.target(null) })
         Btn(stringResource(R.string.ui_change), GlimGlyphs.pencil, { c.window = Window.PickFolder(FolderUse.Restore) })
     }

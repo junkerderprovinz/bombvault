@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Збережено в Завантаження: %1$s</string>
     <string name="save_failed">Не вдалося зберегти файл: %1$s</string>
-    <string name="save_untrusted">Сертифікат сервера змінився. Відкрий сервер ще раз, щоб перевірити новий.</string>
+    <string name="save_untrusted">Сертифікат екземпляра змінився. Відкрий екземпляр ще раз, щоб перевірити новий.</string>
     <string name="no_app">Жоден застосунок на цьому телефоні не відкриває це посилання.</string>
-    <string name="relay_no_download">Збереження файлів працює лише за власною адресою сервера, а не через реле.</string>
-    <string name="page_crashed">Сторінка аварійно завершилася, тому застосунок закрив її. Відкрийте сервер знову.</string>
+    <string name="relay_no_download">Збереження файлів працює лише за власною адресою екземпляра, а не через реле.</string>
+    <string name="page_crashed">Сторінка аварійно завершилася, тому застосунок закрив її. Відкрий екземпляр знову.</string>
     <string name="lock_title">Застосунок заблоковано</string>
     <string name="lock_hint">Щоб продовжити, розблокуйте його блокуванням екрана.</string>
     <string name="lock_unlock">Розблокувати</string>

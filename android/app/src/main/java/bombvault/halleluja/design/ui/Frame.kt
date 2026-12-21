@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -100,29 +98,14 @@ private fun Framed(bottom: Dp, content: @Composable ColumnScope.() -> Unit, head
     }
 }
 
-/** Stands in for the tabs while rows are marked, with what can be done to them. */
-@OptIn(ExperimentalLayoutApi::class)
+/** Stands in for the tabs while rows are marked: how many are and what can be done to them, in one line. */
 @Composable
 fun SelectionDock(c: AppController, route: String) {
-    val keys = if (route == AppController.BACKUP) backupKeys(c) else restoreKeys(c)
-    val all = keys.isNotEmpty() && keys.all { it in c.marked }
     val selected = stringResource(R.string.ui_selected)
-    Column(
-        Modifier.fillMaxWidth().glimSurface(GlimTheme.colors.stoneSurface, RectangleShape, GlimTheme.lighting.raised).padding(GlimMetrics.space4),
-        verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4),
-    ) {
+    Box(Modifier.fillMaxWidth().glimSurface(GlimTheme.colors.stoneSurface, RectangleShape, GlimTheme.lighting.raised).padding(GlimMetrics.space4)) {
         GlimListSelectionBar(c.marked, { selected.format(it) }, stringResource(R.string.ui_sel_end)) {
-            if (all) {
-                Btn(stringResource(R.string.ui_sel_none), GlimGlyphs.clearSelection, c.marked::clear)
-            } else {
-                Btn(stringResource(R.string.ui_sel_all), GlimGlyphs.selectAll, { c.marked.selectAll(keys) })
-            }
+            if (route == AppController.BACKUP) BackupMarked(c) else RestoreMarked(c)
         }
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4, Alignment.End),
-            verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4),
-        ) { if (route == AppController.BACKUP) BackupMarked(c) else RestoreMarked(c) }
     }
 }
 
@@ -136,7 +119,10 @@ fun WelcomeScreen(c: AppController) {
                 Logo(64.dp)
                 GlimText(stringResource(R.string.app_name), step = GlimTextStep.Title, weight = GlimType.strong)
             }
-            Named(stringResource(R.string.ui_welcome_title), stringResource(R.string.ui_welcome_sub), step = GlimTextStep.Status)
+            Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space2)) {
+                GlimText(stringResource(R.string.ui_welcome_title), step = GlimTextStep.Status, weight = GlimType.strong)
+                GlimText(stringResource(R.string.ui_welcome_sub), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+            }
             PictureTile(stringResource(R.string.ui_welcome_phone), stringResource(R.string.ui_welcome_phone_sub), GlimPictures.choiceAlone, { phone = !phone }, selected = phone)
             PictureTile(stringResource(R.string.ui_welcome_server), stringResource(R.string.ui_welcome_server_sub), GlimPictures.choiceServer, { server = !server }, selected = server)
             Card { TipRow(stringResource(R.string.ui_move), stringResource(R.string.ui_move_tip), GlimGlyphs.phone, onClick = c::startMove) }

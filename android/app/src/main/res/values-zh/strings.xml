@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">已保存到下载: %1$s</string>
     <string name="save_failed">无法保存文件: %1$s</string>
-    <string name="save_untrusted">服务器的证书已更改。请重新打开服务器以查看新证书。</string>
+    <string name="save_untrusted">实例的证书已更改。请重新打开实例以查看新证书。</string>
     <string name="no_app">此手机上没有应用能打开此链接。</string>
-    <string name="relay_no_download">保存文件只能在服务器自己的地址上进行，不能通过中继。</string>
-    <string name="page_crashed">页面崩溃了，因此应用已将其关闭。请重新打开服务器。</string>
+    <string name="relay_no_download">保存文件只能在实例自己的地址上进行，不能通过中继。</string>
+    <string name="page_crashed">页面崩溃了，因此应用已将其关闭。请重新打开实例。</string>
     <string name="lock_title">应用已锁定</string>
     <string name="lock_hint">请使用屏幕锁解锁后继续。</string>
     <string name="lock_unlock">解锁</string>

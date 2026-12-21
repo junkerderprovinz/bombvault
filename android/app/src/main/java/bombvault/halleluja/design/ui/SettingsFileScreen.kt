@@ -63,14 +63,14 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
     LaunchedEffect(Unit) { change { refresh() } }
     var asking by remember { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
-    Card(stringResource(R.string.ui_file_contents), stringResource(R.string.ui_file_contents_tip)) {
+    Card(stringResource(R.string.ui_file_contents)) {
         val always = stringResource(R.string.ui_file_always)
-        FormRow(stringResource(R.string.ui_file_servers), stringResource(R.string.ui_file_servers_tip)) { OkBadge(always) }
-        FormRow(stringResource(R.string.ui_file_settings), stringResource(R.string.ui_file_settings_tip)) { OkBadge(always) }
+        FormRow(stringResource(R.string.ui_file_servers)) { OkBadge(always) }
+        FormRow(stringResource(R.string.ui_file_settings)) { OkBadge(always) }
         FormRow(stringResource(R.string.ui_file_secrets), stringResource(R.string.ui_file_secrets_tip)) {
             if (copies.locked && copies.plan.credentials) OkBadge(stringResource(R.string.ui_file_in)) else GlimBadge(stringResource(R.string.ui_file_out))
         }
-        FormRow(stringResource(R.string.ui_file_backups), stringResource(R.string.ui_file_backups_tip)) { GlimBadge(stringResource(R.string.ui_file_never)) }
+        FormRow(stringResource(R.string.ui_file_backups)) { GlimBadge(stringResource(R.string.ui_file_never)) }
     }
     Card(stringResource(R.string.ui_copies), stringResource(R.string.ui_copies_tip)) {
         Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
@@ -205,7 +205,7 @@ private fun PasswordSheet(close: () -> Unit, onPick: (String) -> Unit) {
     val again = rememberTextFieldState()
     val same = password.text.contentEquals(again.text)
     BottomSheet(
-        stringResource(R.string.ui_file_password_add), close, stringResource(R.string.ui_file_password_tip),
+        stringResource(R.string.ui_file_password_add), close, sub = stringResource(R.string.ui_file_password_tip),
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
             val take = {
@@ -258,14 +258,14 @@ private fun UnlockSheet(c: AppController, wrong: Boolean) {
 private fun WordsSheet(c: AppController, error: PhraseError?) {
     var fields by remember { mutableStateOf(PhraseFields()) }
     BottomSheet(
-        stringResource(R.string.ui_file_import), c.host.importing::cancel,
+        stringResource(R.string.ui_file_import), c.host.importing::cancel, sub = stringResource(R.string.ui_file_ask_words),
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
             Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (fields.complete) ({ c.host.importing.words(fields.phrase) }) else null, main = true)
         },
     ) {
         PhraseGrid(
-            stringResource(R.string.ui_file_words), fields, { fields = it }, stringResource(R.string.ui_file_ask_words),
+            stringResource(R.string.ui_file_words), fields, { fields = it }, null,
             fields.tooMany?.let { stringResource(R.string.ui_pair_err_count, it) } ?: error?.let { phraseError(it) },
         )
         PasteWords(c, fields) { fields = it }

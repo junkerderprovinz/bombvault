@@ -26,5 +26,10 @@
     <string name="cloud_again">Влез отново</string>
     <string name="cloud_renewed">Входът отново работи. Архивите ти продължават както досега.</string>
     <string name="cloud_other_account">Архивите ти не са в този профил. Влез с профила, който използваше преди.</string>
-    <string name="cloud_other_server">Архивите ти не са на този сървър. Избери предишния или ново място за тях.</string>
+    <string name="cloud_other_server">Архивите ти не са на тази инстанция. Избери предишната или ново място за тях.</string>
+    <string name="cloud_account">Акаунт за съхранение</string>
+    <string name="cloud_auth">Адрес за вход</string>
+    <string name="cloud_project">Проект</string>
+    <string name="cloud_domain">Домейн</string>
+    <string name="cloud_api_password">API парола</string>
 </resources>

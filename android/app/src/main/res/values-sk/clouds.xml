@@ -26,5 +26,10 @@
     <string name="cloud_again">Prihlásiť sa znova</string>
     <string name="cloud_renewed">Prihlásenie zase funguje. Tvoje zálohy pokračujú ako predtým.</string>
     <string name="cloud_other_account">V tomto účte tvoje zálohy nie sú. Prihlás sa tým predchádzajúcim.</string>
-    <string name="cloud_other_server">Na tomto serveri tvoje zálohy nie sú. Vyber ten predchádzajúci alebo pre ne zvoľ nové miesto.</string>
+    <string name="cloud_other_server">Na tejto inštancii tvoje zálohy nie sú. Vyber tú predchádzajúcu alebo pre ne zvoľ nové miesto.</string>
+    <string name="cloud_account">Účet úložiska</string>
+    <string name="cloud_auth">Prihlasovacia adresa</string>
+    <string name="cloud_project">Projekt</string>
+    <string name="cloud_domain">Doména</string>
+    <string name="cloud_api_password">Heslo API</string>
 </resources>

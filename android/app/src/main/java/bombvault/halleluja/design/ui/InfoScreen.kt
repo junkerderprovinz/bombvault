@@ -11,19 +11,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
@@ -33,10 +27,6 @@ import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimType
 import io.github.junkerderprovinz.glimstone.accentInk
-import io.github.junkerderprovinz.glimstone.glimOutline
-import io.github.junkerderprovinz.glimstone.glimSurface
-import io.github.junkerderprovinz.glimstone.glimType
-import kotlinx.coroutines.delay
 
 private const val HOME = "https://github.com/junkerderprovinz"
 const val REPO = "$HOME/bombvault"
@@ -59,13 +49,13 @@ fun InfoPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.st
             Btn(stringResource(R.string.ui_news), GlimGlyphs.whatsNew, c::openNews)
         }
     }
-    Card(stringResource(R.string.ui_card_components), stringResource(R.string.ui_components_tip)) {
+    Card(stringResource(R.string.ui_card_components)) {
         Component(c, "BombVault Engine", stringResource(R.string.ui_component_engine), host.version, REPO)
         Component(c, "restic", stringResource(R.string.ui_component_restic), c.versions?.restic, "https://github.com/restic/restic")
         Component(c, "rclone", stringResource(R.string.ui_component_rclone), c.versions?.rclone, "https://github.com/rclone/rclone")
         Component(c, "GlimStone", stringResource(R.string.ui_component_glimstone), GLIMSTONE, "$HOME/glimstone")
     }
-    Card(stringResource(R.string.ui_card_help), stringResource(R.string.ui_report_tip)) { Report(c, host) }
+    Card(stringResource(R.string.ui_card_help), stringResource(R.string.ui_report_tip)) { Help(c, host) }
     Card(stringResource(R.string.ui_card_about)) { About(c) }
 }
 
@@ -84,40 +74,28 @@ private fun Component(c: AppController, name: String, tip: String, version: Stri
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Report(c: AppController, host: HostState) {
+private fun Help(c: AppController, host: HostState) {
     val colors = GlimTheme.colors
-    val look = c.look
+    val gap = Arrangement.spacedBy(GlimMetrics.space4)
     val report = """
         app:      ${host.version} (versionCode ${host.versionCode})
         platform: android ${Build.VERSION.RELEASE}
         language: ${appLocale().language}
-        look:     theme=${c.theme.name.lowercase()} accent=${look.accent.ifEmpty { "system" }} rainbow=${if (look.rainbow) "on" else "off"}
+        look:     theme=${c.theme.name.lowercase()} accent=${c.look.accent.ifEmpty { "system" }} rainbow=${if (c.look.rainbow) "on" else "off"}
     """.trimIndent()
-    SelectionContainer {
-        Text(
-            report,
-            Modifier.fillMaxWidth().glimSurface(colors.stoneSurface2, glimOutline(colors.shape.control)).padding(GlimMetrics.space6),
-            style = glimType(GlimMetrics.textMeta, 0f, color = colors.stoneTextSub).copy(fontFamily = FontFamily.Monospace),
-        )
-    }
-    var copied by remember { mutableStateOf(false) }
-    LaunchedEffect(copied) {
-        if (copied) {
-            delay(2000)
-            copied = false
-        }
-    }
-    Column(Modifier.fillMaxWidth().padding(top = GlimMetrics.space6), verticalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
-        Btn(
-            stringResource(if (copied) R.string.ui_report_copied else R.string.ui_report_copy), GlimGlyphs.copy,
-            {
+    Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
+        GlimText(stringResource(R.string.ui_about_talk), color = colors.stoneTextSub)
+        FlowRow(horizontalArrangement = gap, verticalArrangement = gap) {
+            LinkTile("GitHub", GlimGlyphs.github, colors.brandGithub, { c.host.link(REPO) })
+            LinkTile("Discord", GlimGlyphs.discord, colors.brandDiscord, { c.host.link("https://discord.gg/RSdmzWtN25") })
+            LinkTile(stringResource(R.string.ui_help_guide), GlimGlyphs.book, colors.brandDocs, { c.host.link("$REPO/blob/main/docs/android.md") })
+            LinkTile(stringResource(R.string.ui_report), GlimGlyphs.diagnostics, colors.brandGithub, {
                 c.host.copy(report)
-                copied = true
-            },
-            Modifier.align(Alignment.End), main = true, key = true,
-        )
-        LinkTile(stringResource(R.string.ui_help_guide), GlimGlyphs.book, colors.brandDocs, { c.host.link("$REPO/blob/main/docs/android.md") }, stringResource(R.string.ui_open))
+                c.say(R.string.ui_report_copied)
+            })
+        }
     }
 }
 
@@ -136,11 +114,6 @@ private fun About(c: AppController) {
                 c.host.copy(BITCOIN)
                 c.say(R.string.ui_crypto_copied)
             })
-        }
-        GlimText(stringResource(R.string.ui_about_talk), color = colors.stoneTextSub)
-        FlowRow(horizontalArrangement = gap, verticalArrangement = gap) {
-            LinkTile("GitHub", GlimGlyphs.github, colors.brandGithub, { c.host.link(REPO) })
-            LinkTile("Discord", GlimGlyphs.discord, colors.brandDiscord, { c.host.link("https://discord.gg/RSdmzWtN25") })
         }
         GlimText(
             stringResource(R.string.ui_privacy),

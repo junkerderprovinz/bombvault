@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Đã lưu vào Tải xuống: %1$s</string>
     <string name="save_failed">Không thể lưu tệp: %1$s</string>
-    <string name="save_untrusted">Chứng chỉ của máy chủ đã thay đổi. Hãy mở lại máy chủ để kiểm tra chứng chỉ mới.</string>
+    <string name="save_untrusted">Chứng chỉ của bản cài đặt đã thay đổi. Hãy mở lại bản cài đặt để kiểm tra chứng chỉ mới.</string>
     <string name="no_app">Không có ứng dụng nào trên điện thoại này mở được liên kết này.</string>
-    <string name="relay_no_download">Lưu tệp chỉ hoạt động ở địa chỉ riêng của máy chủ, không qua relay.</string>
-    <string name="page_crashed">Trang đã bị treo nên ứng dụng đã đóng nó. Mở lại máy chủ.</string>
+    <string name="relay_no_download">Lưu tệp chỉ hoạt động ở địa chỉ riêng của bản cài đặt, không qua relay.</string>
+    <string name="page_crashed">Trang đã bị treo nên ứng dụng đã đóng nó. Hãy mở lại bản cài đặt.</string>
     <string name="lock_title">Ứng dụng đã khóa</string>
     <string name="lock_hint">Hãy mở khóa bằng khóa màn hình để tiếp tục.</string>
     <string name="lock_unlock">Mở khóa</string>

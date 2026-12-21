@@ -137,8 +137,8 @@ private fun tourStep(c: AppController, key: String): GlimTourStep {
     val open = GlimTourAction(stringResource(R.string.ui_open), c::tourOpen)
     return when (key) {
         AppController.TOUR_STORAGE -> GlimTourStep(stringResource(R.string.ui_set_storage), stringResource(R.string.ui_tour_storage), key, open)
-        AppController.TOUR_ACCESS -> GlimTourStep(stringResource(R.string.ui_tour_access_title), stringResource(R.string.ui_tour_access), key, open)
-        AppController.TOUR_KEY -> GlimTourStep(stringResource(R.string.ui_tour_key_title), stringResource(R.string.ui_tour_key), key, open)
+        AppController.TOUR_ACCESS -> GlimTourStep(stringResource(R.string.ui_set_access), stringResource(R.string.ui_tour_access), key, open)
+        AppController.TOUR_KEY -> GlimTourStep(stringResource(R.string.ui_set_key), stringResource(R.string.ui_tour_key), key, open)
         else -> GlimTourStep(stringResource(R.string.ui_set_server), stringResource(R.string.ui_tour_server), key, open)
     }
 }

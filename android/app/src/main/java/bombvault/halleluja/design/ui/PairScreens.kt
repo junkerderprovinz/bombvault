@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.PhraseFields
+import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimBusyRing
 import io.github.junkerderprovinz.glimstone.GlimBusyRingSize
 import io.github.junkerderprovinz.glimstone.GlimCard
@@ -39,9 +40,9 @@ fun ServersPage(c: AppController, host: HostState) = SubPage(c, stringResource(R
     }
     Card {
         servers.forEach { server ->
-            TipRow(server.name, null, GlimGlyphs.server, end = {
+            TipRow(server.name, null, GlimGlyphs.server, sub = server.url.takeIf { it.isNotEmpty() }?.let { server.origin.substringAfter("://") }, end = {
                 ReachBadge(c.serverUi(server))
-                AskBtn(stringResource(R.string.ui_unpair), GlimGlyphs.unlink, stringResource(R.string.ui_unpair_ask), { c.unpair(server) })
+                AskBtn(stringResource(R.string.ui_unpair), GlimGlyphs.unlink, stringResource(R.string.ui_unpair_ask), { c.unpair(server) }, lone = true)
             })
         }
     }
@@ -52,8 +53,8 @@ fun ServersPage(c: AppController, host: HostState) = SubPage(c, stringResource(R
 @Composable
 fun ReachBadge(ui: ServerUi) {
     when (ui) {
-        is ServerUi.Ready -> OkBadge(stringResource(R.string.ui_server_online))
-        ServerUi.Unreachable -> FailBadge(stringResource(R.string.ui_unreachable))
+        is ServerUi.Ready -> OkBadge(stringResource(R.string.ui_connected))
+        ServerUi.Unreachable -> GlimBadge(stringResource(R.string.ui_unreachable))
         ServerUi.Asking -> Unit
     }
 }

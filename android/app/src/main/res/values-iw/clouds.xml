@@ -26,5 +26,10 @@
     <string name="cloud_again">כניסה מחדש</string>
     <string name="cloud_renewed">הכניסה חודשה. הגיבויים שלך ממשיכים כמו קודם.</string>
     <string name="cloud_other_account">הגיבויים שלך לא נמצאים בחשבון הזה. יש להיכנס עם החשבון הקודם.</string>
-    <string name="cloud_other_server">הגיבויים שלך לא נמצאים בשרת הזה. אפשר לבחור את השרת הקודם או מקום חדש בשבילם.</string>
+    <string name="cloud_other_server">הגיבויים שלך לא נמצאים במופע הזה. אפשר לבחור את המופע הקודם או מקום חדש בשבילם.</string>
+    <string name="cloud_account">חשבון אחסון</string>
+    <string name="cloud_auth">כתובת התחברות</string>
+    <string name="cloud_project">פרויקט</string>
+    <string name="cloud_domain">דומיין</string>
+    <string name="cloud_api_password">סיסמת API</string>
 </resources>

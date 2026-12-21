@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Запазено в Изтегляния: %1$s</string>
     <string name="save_failed">Файлът не можа да се запази: %1$s</string>
-    <string name="save_untrusted">Сертификатът на сървъра се промени. Отвори сървъра отново, за да провериш новия.</string>
+    <string name="save_untrusted">Сертификатът на инстанцията се промени. Отвори инстанцията отново, за да провериш новия.</string>
     <string name="no_app">Нито едно приложение на този телефон не отваря тази връзка.</string>
-    <string name="relay_no_download">Запазването на файлове работи само на собствения адрес на сървъра, не през препредавателя.</string>
-    <string name="page_crashed">Страницата се срина, затова приложението я затвори. Отвори сървъра отново.</string>
+    <string name="relay_no_download">Запазването на файлове работи само на собствения адрес на инстанцията, не през препредавателя.</string>
+    <string name="page_crashed">Страницата се срина, затова приложението я затвори. Отвори инстанцията отново.</string>
     <string name="lock_title">Приложението е заключено</string>
     <string name="lock_hint">Отключете със заключването на екрана, за да продължите.</string>
     <string name="lock_unlock">Отключване</string>

@@ -26,5 +26,10 @@
     <string name="cloud_again">Accedi di nuovo</string>
     <string name="cloud_renewed">Hai fatto di nuovo l\'accesso. I tuoi backup continuano come prima.</string>
     <string name="cloud_other_account">I tuoi backup non sono in questo account. Accedi con quello che usavi prima.</string>
-    <string name="cloud_other_server">I tuoi backup non sono su questo server. Scegli quello che usavi prima o un nuovo posto per loro.</string>
+    <string name="cloud_other_server">I tuoi backup non sono su questa istanza. Scegli quella che usavi prima o un nuovo posto per loro.</string>
+    <string name="cloud_account">Account di archiviazione</string>
+    <string name="cloud_auth">Indirizzo di accesso</string>
+    <string name="cloud_project">Progetto</string>
+    <string name="cloud_domain">Dominio</string>
+    <string name="cloud_api_password">Password API</string>
 </resources>
