@@ -120,7 +120,7 @@ export function RoleTile({
 
   return (
     <span ref={root} className="relative flex">
-      {/* bv-convention-exception: no-status-color-on-control -- the armed tile asks in GlimStone's warn wash, as its RoleToggle does */}
+      {/* bv-convention-exception: no-status-color-on-control: the armed tile asks in GlimStone's warn wash, as its RoleToggle does */}
       <button
         ref={tooltip.ref}
         type="button"
