@@ -635,13 +635,19 @@ for (const width of [320, 360]) {
     await expectFits(page, "#bv-main");
     await expectOnPage(page);
     // Four tiles stand two by two, each pair sharing the card's width however
-    // long the names of the roles.
+    // long the names of the roles. Beside the logo's tile a 320px card has
+    // room for one column, and there they stand one below the other.
     for (const key of ["self", MEMBER]) {
       const tiles = await card(page, key)
         .locator("[data-role]")
         .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
-      expect(tiles, `the role tiles of ${key} left their rows`).toEqual([tiles[0], tiles[0], tiles[2], tiles[2]]);
-      expect(tiles[2]).toBeGreaterThan(tiles[0]);
+      if (width === 320) {
+        expect(new Set(tiles).size, `the role tiles of ${key} share a row`).toBe(4);
+        expect(tiles, `the role tiles of ${key} left their order`).toEqual([...tiles].sort((a, b) => a - b));
+      } else {
+        expect(tiles, `the role tiles of ${key} left their rows`).toEqual([tiles[0], tiles[0], tiles[2], tiles[2]]);
+        expect(tiles[2]).toBeGreaterThan(tiles[0]);
+      }
     }
     const states = await card(page, MEMBER)
       .locator("button[data-role]")
@@ -819,14 +825,15 @@ for (const width of [1000, 1600]) {
     test.skip(testInfo.project.name !== "desktop-1280", "desktop widths, set by the test");
     await openPage(page, width, { away: true });
     await expect(card(page, AWAY.id)).toContainText("Inaktiv");
-    // The room between the roles' heading and whatever of the head reaches
-    // lowest, the mark or the text with its figures.
+    // The room between the roles' heading and whatever of the card's text
+    // reaches lowest, its figures where it has them. The mark stands on a
+    // tile the card's whole height and has no say in it.
     const gaps = await page.locator("#bv-main [data-instance]").evaluateAll((cards) =>
       cards.flatMap((el) => {
         const heading = [...el.querySelectorAll("p, span, h3")].find((node) => /^Was .* (für diesen Server|für andere) tut$/.test(node.textContent?.trim() ?? ""));
         if (!heading) return [];
-        const head = el.firstElementChild!;
-        const lowest = Math.max(...[...head.children].flatMap((part) => [...part.children].map((child) => child.getBoundingClientRect().bottom)));
+        const text = el.querySelector("[data-instance-text]")!;
+        const lowest = Math.max(...[...text.children].map((child) => child.getBoundingClientRect().bottom));
         return [{ key: el.getAttribute("data-instance"), gap: Math.round(heading.getBoundingClientRect().top - lowest) }];
       }),
     );

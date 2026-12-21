@@ -297,7 +297,8 @@ test("an entry on a node lists its backups and restores one through the node", a
   const restores = page.getByRole("button", { name: t("snapshots.restore") });
   await expect(restores).toHaveCount(5);
   await restores.first().click();
-  await page.getByRole("dialog").getByRole("button", { name: t("snapshots.restore") }).click();
+  expect(calls.restored).toHaveLength(0);
+  await page.getByRole("button", { name: t("nodes.replaceAsk").replace("{name}", "nextcloud") }).click();
   await expect(page.getByText(t("nodes.restoreStarted").replace("{name}", "nextcloud"))).toBeVisible();
   expect(calls.restored).toHaveLength(1);
   expect(calls.restored[0].path).toBe("/api/containers/nextcloud/restore");

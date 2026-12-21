@@ -184,7 +184,10 @@ test("the rescue stick page warns about an old stick and writes a new one", asyn
   await page.getByRole("button", { name: t("rescue.media.download") }).click();
   await expect(page.getByText(t("rescue.media.verified"), { exact: true })).toBeVisible({ timeout: 15_000 });
   await page.getByRole("button", { name: t("rescue.media.write") }).click();
-  await page.getByRole("dialog").getByRole("button", { name: t("rescue.media.write") }).click();
+  const warn = t("rescue.media.writeWarn").replace("{stick}", "SanDisk Ultra Fit 32GB (F:)");
+  await expect(page.getByText(warn, { exact: true })).toBeVisible();
+  expect(calls.written).toHaveLength(0);
+  await page.getByRole("button", { name: t("rescue.media.overwriteAsk") }).click();
   await expect(page.getByText(t("rescue.media.done"))).toBeVisible({ timeout: 15_000 });
   expect(calls.written).toHaveLength(1);
 });

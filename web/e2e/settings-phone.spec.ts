@@ -802,23 +802,35 @@ test("settings on a phone: the search coming in on a scroll up leaves the cards 
   expect(Math.abs(drift), "how far the cards moved when the search came in").toBeLessThanOrEqual(1);
 });
 
-test("settings integrations on a phone: the MCP confirmations come up as a sheet", async ({ page }, testInfo) => {
+test("settings integrations on a phone: the MCP confirmations fit the screen", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only");
   await openPage(page, 320, "integrations", "Anbindungen");
 
-  // Replace sits in the key's window, which gives way to the confirmation.
+  // Replace sits in the key's window and asks on its own button, with what
+  // stops working under it.
   await page.getByRole("button", { name: "Details" }).first().click();
-  await page.getByRole("dialog").getByRole("button", { name: "Schlüssel ersetzen" }).click();
-  const sheet = page.getByRole("dialog");
-  await expect(sheet).toBeVisible();
+  const details = page.getByRole("dialog");
+  await expect(details).toBeVisible();
   await settle(page);
-  for (const answer of ["Abbrechen", "Schlüssel ersetzen"]) {
-    const box = (await sheet.getByRole("button", { name: answer }).boundingBox())!;
-    expect(box.x, `${answer} starts past the left edge`).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width, `${answer} ends past the right edge`).toBeLessThanOrEqual(320);
+  await details.getByRole("button", { name: "Schlüssel ersetzen" }).click();
+  const asking = details.getByRole("button", { name: "Schlüssel wirklich ersetzen?" });
+  await expect(asking).toBeVisible();
+  const warning = details.locator(".glim-confirm-warning");
+  await expect(warning).toHaveText(/^Der alte Schlüssel von .+ gilt sofort nicht mehr\.$/);
+  // The button falls back after a few seconds, too soon for settle, so its
+  // box is read once it has stopped growing.
+  for (const [name, part] of [["the question", asking], ["the warning", warning]] as const) {
+    let box = (await part.boundingBox())!;
+    for (let last = ""; JSON.stringify(box) !== last; ) {
+      last = JSON.stringify(box);
+      await page.waitForTimeout(100);
+      box = (await part.boundingBox())!;
+    }
+    expect(box.x, `${name} starts past the left edge`).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, `${name} ends past the right edge`).toBeLessThanOrEqual(320);
   }
-  await sheet.getByRole("button", { name: "Abbrechen" }).click();
-  await expect(sheet).toBeHidden();
+  await details.getByRole("button", { name: "Fertig" }).click();
+  await expect(details).toBeHidden();
 
   // A client's setup is a full sheet. It starts sliding up a few frames after
   // it mounts, too late for settle to wait on, so the check retries instead.

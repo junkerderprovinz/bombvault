@@ -830,7 +830,7 @@ test("the emergency reads a sealed recovery kit, takes its key over when told to
   expect(asked).toEqual(["POST /read", "POST /read"]);
 
   await wizard(page).getByRole("button", { name: "Schlüssel übernehmen" }).click();
-  await expect(wizard(page).getByText("Dieser Server sichert dann damit, und bis zur ersten Sicherung kannst du das rückgängig machen.")).toBeVisible();
+  await expect(wizard(page).getByText("Dieser Server sichert dann damit, und bis zur ersten Sicherung kannst du das rückgängig machen.", { exact: true })).toBeVisible();
   expect(asked).toEqual(["POST /read", "POST /read"]);
   await wizard(page).getByRole("button", { name: "Schlüssel wirklich übernehmen?" }).click();
   await expect(wizard(page).getByText(/^Schlüssel übernommen\./)).toBeVisible();
@@ -846,7 +846,6 @@ test("the emergency reads a sealed recovery kit, takes its key over when told to
   await wizard(page).getByRole("button", { name: "Abbrechen" }).click();
   await expect(wizard(page).getByText(/Dieser Server hat den Schlüssel übernommen\./)).toBeVisible();
   await wizard(page).getByRole("button", { name: "Übernahme rückgängig machen" }).click();
-  await wizard(page).getByRole("button", { name: "Übernahme wirklich rückgängig machen?" }).click();
   await expect(wizard(page)).toBeHidden();
   expect(asked).toEqual(["POST /read", "POST /read", "POST /adopt", "POST /sign-ins", "POST /undo"]);
   await expect(page.getByTestId("key-adopted")).toHaveCount(0);

@@ -322,14 +322,18 @@ for (const width of [1280, 390]) {
     } else {
       await expect(page.getByRole("radio")).toHaveText(RELAY_ROUTES);
     }
-    const address = page.locator("[data-relay=address] input");
+    // The own relay asks for its address, this instance for its own from
+    // outside, which the others dial.
+    const address = page.locator("[data-relay=address]");
     await expect(address).toHaveCount(0);
     await pickRelay(page, "Selbstgehostet");
-    await expect(address).toBeVisible();
+    await expect(address.locator("input")).toBeVisible();
+    await expect(address.locator("label")).toHaveText("Adresse deines ParleyPort");
     await settle(page);
     await expectFits(page);
     await pickRelay(page, "Diese Instanz");
-    await expect(address).toHaveCount(0);
+    await expect(address.locator("label")).toHaveText("Adresse dieser Instanz von außen");
+    await expect(address.locator("input")).toBeVisible();
     await settle(page);
     await expectFits(page);
 

@@ -117,7 +117,7 @@ test("a computer that plans itself shows as a member until this server is let pl
   expect(calls.nodes.planned).toEqual([{ id: LAPTOP.id, planned: true }]);
 
   await laptop.getByRole("switch", { name: t("nodes.planHere") }).click();
-  await expect(laptop.getByText(t("nodes.planStopAsk").replace("{name}", LAPTOP.name))).toBeVisible();
+  await expect(laptop.getByText(t("nodes.planStopAsk").replace("{name}", LAPTOP.name), { exact: true })).toBeVisible();
   await expect(laptop.locator("[data-plan-switch]")).toHaveAttribute("data-plan-switch", "on");
   await laptop.getByRole("switch", { name: t("nodes.planHere") }).click();
   await expect(laptop.locator("[data-plan-switch]")).toHaveAttribute("data-plan-switch", "off");
@@ -159,9 +159,8 @@ test("over the original asks first and backs up what is there now", async ({ pag
   const box = page.getByRole("dialog", { name: new RegExp(t("nodes.restoreFrom").replace("{time}", "")) });
   await box.getByRole("radio", { name: new RegExp(`^${t("restoreWindow.replace")}`) }).click();
   await box.getByRole("button", { name: t("snapshots.restore") }).click();
-  const ask = page.getByRole("dialog").last();
-  await expect(ask).toContainText("Documents");
-  await ask.getByRole("button", { name: t("snapshots.restore") }).click();
+  expect(calls.restored).toHaveLength(0);
+  await box.getByRole("button", { name: t("nodes.replaceAsk").replace("{name}", "Documents") }).click();
   await expect.poll(() => calls.restored.length).toBe(1);
   expect(calls.restored[0].body).toMatchObject({ confirm: true, backupFirst: true });
 });
