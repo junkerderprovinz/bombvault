@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Desat a Baixades: %1$s</string>
     <string name="save_failed">No s\'ha pogut desar el fitxer: %1$s</string>
-    <string name="save_untrusted">El certificat del servidor ha canviat. Torna a obrir el servidor per comprovar el nou.</string>
+    <string name="save_untrusted">El certificat de la instància ha canviat. Torna a obrir la instància per comprovar el nou.</string>
     <string name="no_app">Cap app d\'aquest telèfon obre aquest enllaç.</string>
-    <string name="relay_no_download">Desar fitxers només funciona a l\'adreça pròpia del servidor, no a través del repetidor.</string>
-    <string name="page_crashed">La pàgina s\'ha bloquejat, així que l\'app l\'ha tancada. Torna a obrir el servidor.</string>
+    <string name="relay_no_download">Desar fitxers només funciona a l\'adreça pròpia de la instància, no a través del repetidor.</string>
+    <string name="page_crashed">La pàgina s\'ha bloquejat, així que l\'app l\'ha tancada. Torna a obrir la instància.</string>
     <string name="lock_title">Aplicació bloquejada</string>
     <string name="lock_hint">Desbloqueja amb el bloqueig de pantalla per continuar.</string>
     <string name="lock_unlock">Desbloqueja</string>

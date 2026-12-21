@@ -5,6 +5,7 @@ import bombvault.halleluja.design.engine.Choice
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.Question
 import bombvault.halleluja.design.ui.CloudProviders
+import bombvault.halleluja.design.ui.ObjectStores
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -63,7 +64,28 @@ class CloudsTest {
     fun everyTileConnectsOrSaysWhyItCannot() {
         val tiles = CloudProviders.map { it.id }
         for (id in tiles) assertTrue(id, Clouds.of(id) != null || Clouds.reasonAgainst(id) != null)
-        for (service in Clouds.all) assertTrue(service.id, service.id in tiles)
+        for (store in ObjectStores) assertTrue(store.id, Clouds.of(store.id) != null || store.place.isNotEmpty())
+        for (service in Clouds.all) assertTrue(service.id, service.id in tiles + ObjectStores.map { it.id })
+    }
+
+    @Test
+    fun anObjectStoreWithoutS3SignsInWithItsOwnKeys() {
+        fun options(id: String) = Clouds.of(id)!!.fields.map { it.option }
+        assertEquals(listOf("account", "key"), options("azureblob"))
+        assertEquals(listOf("account", "key", "share_name"), options("azurefiles"))
+        assertEquals(listOf("auth", "user", "key", "tenant", "domain"), options("swift"))
+        assertEquals(listOf("api_url", "api_password"), options("sia"))
+        assertEquals(listOf("host", "account", "secret"), options("netstorage"))
+        val swift = Clouds.of("swift")!!
+        assertTrue(swift.ready(mapOf("auth" to "https://auth.example.org/v3", "user" to "anna", "key" to "x")))
+        assertFalse(swift.ready(mapOf("auth" to "https://auth.example.org/v3", "user" to "anna")))
+    }
+
+    @Test
+    fun theObjectStoresStandInAlphabeticalOrder() {
+        val names = ObjectStores.map { it.name.lowercase() }
+        assertEquals(names.sorted(), names)
+        assertEquals(29, ObjectStores.size)
     }
 
     @Test

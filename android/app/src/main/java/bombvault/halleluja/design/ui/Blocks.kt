@@ -7,15 +7,19 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -33,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
@@ -330,9 +335,9 @@ fun PictureHead(art: GlimArtData, title: String, tip: String? = null, sub: Strin
     }
 }
 
-/** A large choice with its picture. [selected] is null for one that leads on. */
+/** A large choice with its picture and a line on what it does. [selected] is null for one that leads on. */
 @Composable
-fun PictureTile(title: String, tip: String, art: GlimArtData, onClick: () -> Unit, modifier: Modifier = Modifier, selected: Boolean? = null) {
+fun PictureTile(title: String, sub: String, art: GlimArtData, onClick: () -> Unit, modifier: Modifier = Modifier, selected: Boolean? = null) {
     val c = GlimTheme.colors
     val motion = GlimTheme.motion
     val ground by animateColorAsState(if (selected == true) c.accentSoft else c.stoneSurface2, tween(motion.controlDur, easing = motion.ease), label = "ground")
@@ -347,8 +352,9 @@ fun PictureTile(title: String, tip: String, art: GlimArtData, onClick: () -> Uni
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(GlimMetrics.space3),
     ) {
-        GlimArt(art, Modifier.width(96.dp))
-        Named(title, tip)
+        GlimArt(art, Modifier.width(96.dp), small = true)
+        GlimText(title, step = GlimTextStep.Body, weight = GlimType.medium, textAlign = TextAlign.Center)
+        GlimText(sub, step = GlimTextStep.Subline, color = c.stoneTextSub, textAlign = TextAlign.Center)
     }
 }
 
@@ -378,3 +384,64 @@ fun OpenBadge() = GlimBadge(stringResource(R.string.ui_open_badge), tone = GlimB
 fun ClosableNotice(c: AppController, name: String, text: String) {
     if (name !in c.dismissed) GlimNotice(text, tone = GlimNoticeTone.Warn, onDismiss = { c.dismiss(name) }, dismissLabel = stringResource(R.string.ui_close))
 }
+
+/**
+ * A place or an instance the app is connected to, as GlimStone draws a
+ * connected service: its [mark] on a [strip] the card's whole height, then
+ * its name and state, its [lines] and, at the foot, its [acts].
+ */
+@Composable
+fun Conn(
+    name: String,
+    strip: Color,
+    mark: @Composable () -> Unit,
+    end: @Composable RowScope.() -> Unit = {},
+    acts: (@Composable RowScope.() -> Unit)? = null,
+    lines: @Composable ColumnScope.() -> Unit,
+) {
+    val c = GlimTheme.colors
+    val shape = glimOutline(c.shape.pill)
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 132.dp).clip(shape).glimSurface(c.stoneSurface2, shape)) {
+        Box(Modifier.width(72.dp).fillMaxHeight().background(strip), contentAlignment = Alignment.Center) { mark() }
+        Column(Modifier.weight(1f).padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
+                GlimText(name, Modifier.weight(1f), weight = GlimType.medium, maxLines = 1)
+                end()
+            }
+            lines()
+            if (acts != null) {
+                Spacer(Modifier.weight(1f))
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = acts,
+                )
+            }
+        }
+    }
+}
+
+/** While rows are marked, says how many of one list are and marks or frees all of that list, never more. */
+@Composable
+fun ListMarks(c: AppController, keys: List<String>, count: @Composable (marked: Int, of: Int) -> String) {
+    if (!c.marked.active || keys.isEmpty()) return
+    val marked = keys.count { it in c.marked }
+    val all = marked == keys.size
+    Row(Modifier.fillMaxWidth().padding(bottom = GlimMetrics.space4), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
+        GlimText(count(marked, keys.size), Modifier.weight(1f), GlimTextStep.Meta, color = GlimTheme.colors.stoneTextSub)
+        if (all) {
+            Btn(stringResource(R.string.ui_sel_none), GlimGlyphs.clearSelection, { keys.forEach { c.marked.toggle(it) } })
+        } else {
+            Btn(stringResource(R.string.ui_sel_all), GlimGlyphs.selectAll, { c.marked.selectAll(keys) })
+        }
+    }
+}
+
+/** A closed padlock, for what a password or the screen lock keeps shut. */
+val LockGlyph = GlimGlyphData(
+    "Lock", "-0.399 -0.797 14.797 14.797",
+    "F;M3 5.6V3.2a4 4 0 0 1 8 0V5.6H9V3.2a2 2 0 0 0-4 0V5.6Z|" +
+        "E;M3 5.6h8a1.5 1.5 0 0 1 1.5 1.5v5.4a1.5 1.5 0 0 1-1.5 1.5h-8a1.5 1.5 0 0 1-1.5-1.5v-5.4a1.5 1.5 0 0 1 1.5-1.5ZM7 8.35a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5Z",
+    "S;M5 11H19A2 2 0 0 1 21 13V20A2 2 0 0 1 19 22H5A2 2 0 0 1 3 20V13A2 2 0 0 1 5 11Z|S;M7 11V7a5 5 0 0 1 10 0v4",
+)

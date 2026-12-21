@@ -26,5 +26,10 @@
     <string name="cloud_again">دوباره وارد شو</string>
     <string name="cloud_renewed">دوباره وارد شدی. پشتیبان‌گیری مثل قبل ادامه دارد.</string>
     <string name="cloud_other_account">پشتیبان‌های تو در این حساب نیستند. با همان حسابی وارد شو که قبلاً داشتی.</string>
-    <string name="cloud_other_server">پشتیبان‌های تو روی این سرور نیستند. سروری را انتخاب کن که قبلاً داشتی، یا جای تازه‌ای برایشان انتخاب کن.</string>
+    <string name="cloud_other_server">پشتیبان‌های تو روی این نمونه نیستند. همان نمونه‌ای را که قبلاً داشتی انتخاب کن، یا جای تازه‌ای برایشان انتخاب کن.</string>
+    <string name="cloud_account">حساب فضای ذخیره‌سازی</string>
+    <string name="cloud_auth">نشانی ورود</string>
+    <string name="cloud_project">پروژه</string>
+    <string name="cloud_domain">دامنه</string>
+    <string name="cloud_api_password">رمز عبور API</string>
 </resources>

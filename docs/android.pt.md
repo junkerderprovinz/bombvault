@@ -1,8 +1,8 @@
 # Aplicação Android
 
-A aplicação Android faz duas coisas, e podes usar uma delas ou ambas. Faz backup do próprio telemóvel, com as suas aplicações e pastas, e controla os servidores BombVault do teu grupo. Quando a abres pela primeira vez, pergunta se queres **Fazer backup deste celular**, **Controlar um servidor** ou as duas coisas. A outra podes acrescentar mais tarde nas definições.
+A aplicação Android faz duas coisas, e podes usar uma delas ou ambas. Faz backup do próprio telemóvel, com as suas aplicações e pastas, e controla as instâncias BombVault do teu grupo. Quando a abres pela primeira vez, pergunta se queres **Fazer backup deste celular**, **Controlar uma instância** ou as duas coisas. A outra podes acrescentar mais tarde nas definições.
 
-Em baixo estão os separadores **Visão geral**, **Backup**, **Restaurar**, **Histórico** e **Servidor**. A visão geral mostra o último backup e o próximo, como estão os teus servidores e, em **Precisa de você**, o que ainda falta, por exemplo uma chave de recuperação que ainda não anotaste.
+Em baixo estão os separadores **Visão geral**, **Backup**, **Restaurar**, **Histórico** e **Instâncias**. A visão geral mostra o último backup e o próximo, como estão as tuas instâncias e, em **Precisa de você**, o que ainda falta, por exemplo uma chave de recuperação que ainda não anotaste.
 
 ## Obter a aplicação {#install}
 
@@ -24,9 +24,9 @@ Enquanto o BombVault está a correr, vês uma notificação que evita que o Andr
 Escolhe-lo em **Ajustes, Local de armazenamento**:
 
 - **Neste celular:** uma pasta na memória do telemóvel, num cartão SD ou numa pen USB.
-- **Na rede:** SMB, SFTP, WebDAV ou um servidor BombVault emparelhado.
+- **Na rede:** SMB, SFTP ou WebDAV.
 - **Na nuvem:** Google Drive, OneDrive, Dropbox e outros com início de sessão no navegador, serviços como o MEGA e o Proton Drive com os teus dados de acesso, outros com uma chave de API ou um token da tua conta, e Nextcloud, ownCloud, OpenCloud, OxiCloud ou Seafile no teu próprio servidor. Se a tua conta usa a verificação em dois passos, no MEGA, Proton Drive, iCloud Drive e Internxt também podes escrever o código.
-- **Armazenamento de objetos:** Amazon S3 e serviços que funcionam da mesma forma.
+- **Armazenamento de objetos:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift e muitos mais, com **S3 personalizado** para qualquer outro serviço que funcione como o S3.
 
 O BombVault experimenta a ligação antes de guardar seja o que for, por isso um endereço ou uma palavra-passe errada nota-se logo. Quando o espaço começa a faltar, a visão geral avisa-te e **Liberar espaço** mostra os backups que podes apagar. Os backups protegidos e o mais recente ficam sempre.
 
@@ -62,28 +62,28 @@ Instala a aplicação no telemóvel novo e toca em **Trazer de um celular antigo
 ## Emparelhar por código QR {#pairing}
 
 1. Em qualquer servidor do teu grupo, abre **Definições, Emparelhamento** e escolhe **Mostrar frase**. As doze palavras aparecem com um código QR ao lado.
-2. Na aplicação, abre **Ajustes, Servidor** e toca em **Parear servidor**. Toca em **Digitalizar código QR** e aponta o telemóvel para o código, ou cola ou escreve as palavras. Da primeira vez que abres o leitor, o Android pede acesso à câmara.
+2. Na aplicação, abre **Ajustes, Instâncias** e toca em **Emparelhar instância**. Toca em **Digitalizar código QR** e aponta o telemóvel para o código, ou cola ou escreve as palavras. Da primeira vez que abres o leitor, o Android pede acesso à câmara.
 3. O telemóvel fica depois à espera no cartão **À espera de aprovação** em **Definições, Emparelhamento** nos servidores do grupo. Carrega em **Aprovar** num deles. As palavras sozinhas não deixam entrar nenhum dispositivo novo, vê [Emparelhamento de instâncias](offsite-recovery.md#pairing).
 
 O telemóvel junta-se ao grupo como mais uma instância e recebe todos os servidores que lá estão. Lê o que corre em cada servidor através do grupo sem iniciar sessão, diretamente em casa e através do retransmissor fora de casa. O funcionamento do próprio grupo está descrito em [Emparelhamento de instâncias](offsite-recovery.md#pairing).
 
 A aplicação junta-se ao grupo através do retransmissor dele, também em casa. Se o retransmissor das tuas instâncias estiver em **Auto-alojado**, digitaliza o código: ele traz o endereço do retransmissor, e as doze palavras sozinhas não. Com **Esta instância**, o telemóvel segue as tuas instâncias para esse retransmissor e usa o **ParleyPort** enquanto esse retransmissor não funciona.
 
-**Desparear**, ao lado de um servidor, retira-o do telemóvel. Quando retiras o último, o telemóvel sai do grupo.
+**Desemparelhar**, ao lado de uma instância, retira-a do telemóvel. Quando retiras a última, o telemóvel sai do grupo.
 
 ## Fora de casa {#away}
 
-A aplicação tenta primeiro o servidor no seu próprio endereço. Quando esse não responde, por exemplo na rede móvel, abre antes a interface do servidor através do retransmissor do grupo. Um servidor do grupo cujo endereço a aplicação ainda não conhece abre da mesma forma. Se nem o endereço nem o retransmissor responderem, o separador **Servidor** mostra-o como **Inacessível**.
+A aplicação tenta primeiro o servidor no seu próprio endereço. Quando esse não responde, por exemplo na rede móvel, abre antes a interface do servidor através do retransmissor do grupo. Um servidor do grupo cujo endereço a aplicação ainda não conhece abre da mesma forma. Se nem o endereço nem o retransmissor responderem, o separador **Instâncias** mostra-o como **Inacessível**.
 
 Através do retransmissor, a página chega ao que um telemóvel emparelhado alcança em casa, como descrito mais abaixo. Iniciar sessão com a palavra-passe e guardar ficheiros só funcionam no endereço do próprio servidor. As barras de progresso atualizam a cada dois segundos, em vez de continuamente. Os ficheiros da interface ficam no telemóvel depois da primeira visita, por isso as visitas seguintes carregam mais depressa. Um servidor anterior à 10.0.0 só abre no seu próprio endereço.
 
 A aplicação só aceita uma resposta se o servidor a assinou com a chave que a aplicação fixou da primeira vez que encontrou esse servidor. Se o servidor responder mais tarde com outra chave, a aplicação mostra-te a impressão digital da nova chave e a página só abre depois de confiares nela.
 
-## Mudar de servidor {#switch}
+## Mudar de instância {#switch}
 
-O separador **Servidor** mostra um servidor de cada vez, com as suas tarefas, as últimas execuções e se está **Online** ou **Inacessível**. Podes iniciar aí uma tarefa ou cancelar uma que esteja a correr. Se tiveres mais de um servidor, toca no nome em cima para mudar.
+O separador **Instâncias** mostra uma instância de cada vez, com as suas tarefas, as últimas execuções e se está **Conectado** ou **Inacessível**. Podes iniciar aí uma tarefa ou cancelar uma que esteja a correr. Se tiveres mais de uma instância, toca no nome em cima para mudar.
 
-Toca em **Abrir a interface completa** e as páginas do servidor abrem numa janela, diretamente em casa e através do retransmissor fora dela. A seta para trás ao lado do nome do servidor fecha-a.
+Toca em **Abrir a interface completa** e as páginas da instância abrem numa janela, diretamente em casa e através do retransmissor fora dela. A seta para trás ao lado do nome da instância fecha-a.
 
 ## Sessão iniciada num telemóvel emparelhado {#sign-in}
 
@@ -115,13 +115,13 @@ Os [nós](nodes.md) geres-os na interface web. A sessão de um telemóvel empare
 
 ## Definições {#settings}
 
-A roda dentada abre as definições da aplicação. Além do local de armazenamento, do horário, da chave de recuperação, do acesso e do servidor, encontras lá:
+A roda dentada abre as definições da aplicação. Além do local de armazenamento, do horário, da chave de recuperação, do acesso e das instâncias, encontras lá:
 
-- **Aparência:** claro ou escuro, cores, cantos, etiquetas, animações e mais. O aspeto é só deste telemóvel e deixa os teus servidores como estão. Aqui também recuperas os avisos que fechaste.
+- **Aparência:** claro ou escuro, cores, cantos, etiquetas, animações e mais. O aspeto é só deste telemóvel e deixa as tuas instâncias como estão. Aqui também recuperas os avisos que fechaste.
 - **Bloqueio do app:** pede o bloqueio de ecrã quando abres a aplicação, com impressão digital ou rosto se quiseres, e outra vez depois do tempo que escolheres.
 - **Bloco “Fazer backup agora”:** coloca o bloco nas definições rápidas.
-- **Backup das configurações:** guarda os teus servidores e as definições da aplicação num ficheiro e recupera-os. Com uma palavra-passe, todo o ficheiro é cifrado e pode conter os teus dados de acesso. Antes de substituir alguma coisa, a aplicação mostra o que o ficheiro contém.
-- **Info:** a versão, **Novidades**, os componentes e um relatório para copiar quando algo corre mal. Não contém nenhum endereço, nome ou frase.
+- **Backup das configurações:** guarda as tuas instâncias e as definições da aplicação num ficheiro e recupera-as. Com uma palavra-passe, todo o ficheiro é cifrado e pode conter os teus dados de acesso. Antes de substituir alguma coisa, a aplicação mostra o que o ficheiro contém.
+- **Info:** a versão, **Novidades**, os componentes e um **Relatório de erros** para copiar quando algo corre mal. Não contém nenhum endereço, nome ou frase.
 
 A aplicação fala a língua do teu telemóvel.
 

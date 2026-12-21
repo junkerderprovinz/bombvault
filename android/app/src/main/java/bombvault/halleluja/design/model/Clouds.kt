@@ -59,6 +59,8 @@ object Clouds {
     private fun key(option: String = "api_key", @StringRes hint: Int = R.string.cloud_hint_copy) = CloudField(option, R.string.cloud_key, FieldKind.Key, hint)
     private fun token(option: String, @StringRes hint: Int = R.string.cloud_hint_copy) = CloudField(option, R.string.cloud_token, FieldKind.Key, hint)
     private fun address(option: String = "url") = CloudField(option, R.string.ui_f_url, FieldKind.Address)
+    private val account = CloudField("account", R.string.cloud_account)
+    private fun accessKey(option: String, @StringRes label: Int = R.string.ui_f_access) = CloudField(option, label, FieldKind.Key, R.string.cloud_hint_copy)
     private val code = CloudField("2fa", R.string.cloud_code, FieldKind.Number, R.string.cloud_hint_code, optional = true)
 
     private fun browser(id: String) = CloudService(id)
@@ -120,6 +122,18 @@ object Clouds {
         form("quatrix", address("host"), key()),
         form("shade", CloudField("drive_id", R.string.cloud_drive, hint = R.string.cloud_hint_copy), key(), keyPage = "https://app.shade.inc/"),
         form("ulozto", user("username"), password("password"), token("app_token", R.string.cloud_hint_ulozto)),
+        form("azureblob", account, accessKey("key")),
+        form("azurefiles", account, accessKey("key"), CloudField("share_name", R.string.ui_f_share)),
+        form(
+            "swift",
+            CloudField("auth", R.string.cloud_auth, FieldKind.Address),
+            user(),
+            password("key"),
+            CloudField("tenant", R.string.cloud_project, optional = true),
+            CloudField("domain", R.string.cloud_domain, optional = true),
+        ),
+        form("sia", address("api_url"), CloudField("api_password", R.string.cloud_api_password, FieldKind.Password)),
+        form("netstorage", CloudField("host", R.string.ui_f_host), CloudField("account", R.string.ui_f_user), accessKey("secret", R.string.ui_f_secret)),
     )
 
     private val byId = all.associateBy { it.id }

@@ -1,8 +1,8 @@
 # Aplikace pro Android
 
-Aplikace pro Android umí dvě věci a ty můžeš používat jednu z nich nebo obě. Zálohuje samotný telefon s jeho aplikacemi a složkami a ovládá servery BombVault tvé skupiny. Při prvním otevření se zeptá, jestli chceš **Zálohovat tento telefon**, **Ovládat server**, nebo obojí. To druhé můžeš přidat později v nastavení.
+Aplikace pro Android umí dvě věci a ty můžeš používat jednu z nich nebo obě. Zálohuje samotný telefon s jeho aplikacemi a složkami a ovládá instance BombVault tvé skupiny. Při prvním otevření se zeptá, jestli chceš **Zálohovat tento telefon**, **Ovládat instanci**, nebo obojí. To druhé můžeš přidat později v nastavení.
 
-Dole jsou karty **Přehled**, **Záloha**, **Obnova**, **Historie** a **Server**. Přehled ukazuje poslední a příští zálohu, jak se daří tvým serverům, a v části **Tohle čeká na tebe** to, co ještě zbývá, třeba záchranný klíč, který sis zatím nezapsal.
+Dole jsou karty **Přehled**, **Záloha**, **Obnova**, **Historie** a **Instance**. Přehled ukazuje poslední a příští zálohu, jak se daří tvým instancím, a v části **Tohle čeká na tebe** to, co ještě zbývá, třeba záchranný klíč, který sis zatím nezapsal.
 
 ## Získání aplikace {#install}
 
@@ -24,9 +24,9 @@ Dokud BombVault běží, vidíš oznámení, díky kterému ho Android neukonč�
 Vybereš ho v části **Nastavení, Místo uložení**:
 
 - **V tomto telefonu:** složka v paměti telefonu, na SD kartě nebo na USB disku.
-- **V síti:** SMB, SFTP, WebDAV nebo spárovaný server BombVault.
+- **V síti:** SMB, SFTP nebo WebDAV.
 - **V cloudu:** Google Drive, OneDrive, Dropbox a další s přihlášením v prohlížeči, služby jako MEGA a Proton Drive s tvými přihlašovacími údaji, jiné s klíčem API nebo tokenem z tvého účtu a Nextcloud, ownCloud, OpenCloud, OxiCloud nebo Seafile na tvém vlastním serveru. Když má tvůj účet dvoufázové přihlášení, můžeš u služeb MEGA, Proton Drive, iCloud Drive a Internxt zadat i kód.
-- **Objektové úložiště:** Amazon S3 a služby, které fungují stejně.
+- **Objektové úložiště:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift a mnoho dalších, k tomu **Vlastní S3** pro jakoukoli jinou službu, která funguje jako S3.
 
 Než BombVault něco uloží, vyzkouší připojení, takže špatnou adresu nebo heslo poznáš hned. Když dochází místo, řekne ti to přehled a **Uvolnit místo** vypíše zálohy, které můžeš smazat. Chráněné zálohy a ta nejnovější vždy zůstanou.
 
@@ -62,28 +62,28 @@ Nainstaluj aplikaci do nového telefonu a klepni na **Přenést ze starého tele
 ## Párování QR kódem {#pairing}
 
 1. Na kterémkoli serveru své skupiny otevři **Nastavení, Párování** a zvol **Zobrazit frázi**. Objeví se dvanáct slov a vedle nich QR kód.
-2. V aplikaci otevři **Nastavení, Server** a klepni na **Spárovat server**. Klepni na **Naskenovat QR kód** a namiř telefon na kód, nebo slova vlož či napiš. Při prvním otevření skeneru si Android řekne o přístup k fotoaparátu.
+2. V aplikaci otevři **Nastavení, Instance** a klepni na **Spárovat instanci**. Klepni na **Naskenovat QR kód** a namiř telefon na kód, nebo slova vlož či napiš. Při prvním otevření skeneru si Android řekne o přístup k fotoaparátu.
 3. Telefon pak čeká v kartě **Čeká na schválení** v části **Nastavení, Párování** na serverech skupiny. Na jednom z nich stiskni **Schválit**. Samotná slova žádné nové zařízení nepustí, viz [Párování instancí](offsite-recovery.md#pairing).
 
 Telefon se připojí ke skupině jako další instance a dostane všechny její servery. Co na jednotlivých serverech běží, čte přes skupinu bez přihlášení, doma přímo a mimo domov přes relay. Jak funguje samotná skupina, popisuje [Párování instancí](offsite-recovery.md#pairing).
 
 Aplikace se ke skupině připojuje přes její relay, i doma. Pokud mají tvoje instance relay nastavené na **Vlastní server**, naskenuj kód: obsahuje adresu relay, kterou samotných dvanáct slov nemá. U volby **Tato instance** přejde telefon spolu s tvými instancemi na toto relay a dokud nefunguje, používá **ParleyPort**.
 
-**Odpárovat** vedle serveru ho z telefonu odebere. Když odebereš poslední, telefon skupinu opustí.
+**Odpárovat** vedle instance ji z telefonu odebere. Když odebereš poslední, telefon skupinu opustí.
 
 ## Mimo domov {#away}
 
-Aplikace zkusí server nejdřív na jeho vlastní adrese. Když neodpoví, třeba v mobilní síti, otevře rozhraní serveru místo toho přes relay skupiny. Stejně se otevře server skupiny, jehož adresu aplikace ještě nezná. Pokud neodpoví ani adresa, ani relay, ukáže ho karta **Server** jako **Nedostupný**.
+Aplikace zkusí server nejdřív na jeho vlastní adrese. Když neodpoví, třeba v mobilní síti, otevře rozhraní serveru místo toho přes relay skupiny. Stejně se otevře server skupiny, jehož adresu aplikace ještě nezná. Pokud neodpoví ani adresa, ani relay, ukáže ho karta **Instance** jako **Nedostupný**.
 
 Přes relay stránka dosáhne na to, na co spárovaný telefon dosáhne doma, jak je popsáno níže. Přihlášení heslem a ukládání souborů fungují jen na vlastní adrese serveru. Ukazatele průběhu se obnovují každé dvě sekundy, ne průběžně. Soubory rozhraní zůstanou po první návštěvě v telefonu, takže se další návštěvy načtou rychleji. Server starší než 10.0.0 se otevře jen na vlastní adrese.
 
 Aplikace přijme odpověď jen tehdy, když ji server podepsal klíčem, který si aplikace připnula při prvním setkání s tímto serverem. Odpoví-li server později jiným klíčem, aplikace ti ukáže otisk nového klíče a stránka se otevře až poté, co mu důvěřuješ.
 
-## Přepínání serverů {#switch}
+## Přepínání instancí {#switch}
 
-Karta **Server** ukazuje vždy jeden server s jeho úlohami, posledními běhy a stavem **Online** nebo **Nedostupný**. Úlohu tu můžeš spustit nebo běžící zrušit. Máš-li serverů víc, přepínáš klepnutím na název nahoře.
+Karta **Instance** ukazuje vždy jednu instanci s jejími úlohami, posledními běhy a stavem **Připojeno** nebo **Nedostupný**. Úlohu tu můžeš spustit nebo běžící zrušit. Máš-li instancí víc, přepínáš klepnutím na název nahoře.
 
-Klepni na **Otevřít celé rozhraní** a stránky serveru se otevřou v okně, doma přímo a jinak přes relay. Zavřeš ho šipkou zpět vedle názvu serveru.
+Klepni na **Otevřít celé rozhraní** a stránky instance se otevřou v okně, doma přímo a jinak přes relay. Zavřeš ho šipkou zpět vedle názvu instance.
 
 ## Přihlášení na spárovaném telefonu {#sign-in}
 
@@ -115,13 +115,13 @@ O [uzly](nodes.md) se staráš ve webovém rozhraní. Relace spárovaného telef
 
 ## Nastavení {#settings}
 
-Ozubené kolo otevře nastavení aplikace. Kromě místa pro zálohy, rozvrhu, záchranného klíče, přístupu a serverů tam najdeš:
+Ozubené kolo otevře nastavení aplikace. Kromě místa pro zálohy, rozvrhu, záchranného klíče, přístupu a instancí tam najdeš:
 
-- **Vzhled:** světlý nebo tmavý režim, barvy, rohy, popisky, animace a další. Vzhled platí jen pro tento telefon a tvé servery nechá být. Vrátíš tu i zavřená upozornění.
+- **Vzhled:** světlý nebo tmavý režim, barvy, rohy, popisky, animace a další. Vzhled platí jen pro tento telefon a tvé instance nechá být. Vrátíš tu i zavřená upozornění.
 - **Zámek aplikace:** při otevření aplikace chce zámek obrazovky, klidně i otisk prstu nebo obličej, a po době, kterou si zvolíš, znovu.
 - **Dlaždice „Zálohovat teď“:** přidá dlaždici do rychlého nastavení.
-- **Záloha nastavení:** uloží tvé servery a nastavení aplikace do souboru a zase je vrátí. S heslem je celý soubor zašifrovaný a může obsahovat i přihlašovací údaje. Než se něco nahradí, aplikace ukáže, co v souboru je.
-- **Info:** verze, **Novinky**, komponenty a zpráva ke zkopírování, když se něco pokazí. Neobsahuje žádnou adresu, jméno ani frázi.
+- **Záloha nastavení:** uloží tvé instance a nastavení aplikace do souboru a zase je vrátí. S heslem je celý soubor zašifrovaný a může obsahovat i přihlašovací údaje. Než se něco nahradí, aplikace ukáže, co v souboru je.
+- **Info:** verze, **Novinky**, komponenty a **Hlášení o chybě** ke zkopírování, když se něco pokazí. Neobsahuje žádnou adresu, jméno ani frázi.
 
 Aplikace mluví jazykem tvého telefonu.
 

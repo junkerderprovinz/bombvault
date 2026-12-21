@@ -61,7 +61,7 @@ private fun EventRow(c: AppController, event: Happened, labels: Map<String, AppE
             sub = listOfNotNull(time, if (event.target.isEmpty() && event.apps > 0) appsText(event.apps) else named(event.target), event.bytes.takeIf { it > 0 }?.let { sizeOf(it) }).joinToString(" · "),
         ) { if (event.ok) OkBadge(stringResource(R.string.ui_run_ok)) else FailBadge(stringResource(R.string.ui_run_failed)) }
         is Happened.ServerFailed -> ListRow(
-            stringResource(R.string.ui_event_server), glyph = GlimGlyphs.server, sub = time + " · " + event.server + ", " + event.job,
+            stringResource(R.string.ui_event_server, event.server), glyph = GlimGlyphs.server, sub = time + " · " + event.server + ", " + event.job,
         ) { FailBadge(stringResource(R.string.ui_run_failed)) }
     }
 }

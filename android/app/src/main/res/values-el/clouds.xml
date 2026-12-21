@@ -26,5 +26,10 @@
     <string name="cloud_again">Σύνδεση ξανά</string>
     <string name="cloud_renewed">Συνδέθηκες ξανά. Τα αντίγραφά σου συνεχίζουν όπως πριν.</string>
     <string name="cloud_other_account">Τα αντίγραφά σου δεν είναι σε αυτόν τον λογαριασμό. Συνδέσου με αυτόν που χρησιμοποιούσες πριν.</string>
-    <string name="cloud_other_server">Τα αντίγραφά σου δεν είναι σε αυτόν τον διακομιστή. Διάλεξε αυτόν που χρησιμοποιούσες πριν ή ένα νέο μέρος για αυτά.</string>
+    <string name="cloud_other_server">Τα αντίγραφά σου δεν είναι σε αυτή την παρουσία. Διάλεξε αυτή που χρησιμοποιούσες πριν ή ένα νέο μέρος για αυτά.</string>
+    <string name="cloud_account">Λογαριασμός αποθήκευσης</string>
+    <string name="cloud_auth">Διεύθυνση σύνδεσης</string>
+    <string name="cloud_project">Έργο</string>
+    <string name="cloud_domain">Τομέας</string>
+    <string name="cloud_api_password">Κωδικός API</string>
 </resources>

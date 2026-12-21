@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Uložené do Stiahnutých súborov: %1$s</string>
     <string name="save_failed">Súbor sa nepodarilo uložiť: %1$s</string>
-    <string name="save_untrusted">Certifikát servera sa zmenil. Otvor server znova a skontroluj nový.</string>
+    <string name="save_untrusted">Certifikát inštancie sa zmenil. Otvor inštanciu znova a skontroluj nový.</string>
     <string name="no_app">Žiadna aplikácia v telefóne tento odkaz neotvorí.</string>
-    <string name="relay_no_download">Ukladanie súborov funguje len na vlastnej adrese servera, nie cez relay.</string>
-    <string name="page_crashed">Stránka spadla, preto ju aplikácia zavrela. Otvor server znova.</string>
+    <string name="relay_no_download">Ukladanie súborov funguje len na vlastnej adrese inštancie, nie cez relay.</string>
+    <string name="page_crashed">Stránka spadla, preto ju aplikácia zavrela. Otvor inštanciu znova.</string>
     <string name="lock_title">Aplikácia je zamknutá</string>
     <string name="lock_hint">Pokračujte odomknutím zámkom obrazovky.</string>
     <string name="lock_unlock">Odomknúť</string>

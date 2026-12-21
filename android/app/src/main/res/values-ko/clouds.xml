@@ -26,5 +26,10 @@
     <string name="cloud_again">다시 로그인</string>
     <string name="cloud_renewed">다시 로그인했어요. 백업은 이전처럼 계속됩니다.</string>
     <string name="cloud_other_account">이 계정에는 백업이 없어요. 전에 쓰던 계정으로 로그인해 주세요.</string>
-    <string name="cloud_other_server">이 서버에는 백업이 없어요. 전에 쓰던 서버나 새로운 저장 위치를 선택해 주세요.</string>
+    <string name="cloud_other_server">이 인스턴스에는 백업이 없어요. 전에 쓰던 인스턴스나 새로운 저장 위치를 선택해 주세요.</string>
+    <string name="cloud_account">스토리지 계정</string>
+    <string name="cloud_auth">로그인 주소</string>
+    <string name="cloud_project">프로젝트</string>
+    <string name="cloud_domain">도메인</string>
+    <string name="cloud_api_password">API 비밀번호</string>
 </resources>

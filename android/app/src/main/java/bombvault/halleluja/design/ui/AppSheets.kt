@@ -100,6 +100,7 @@ fun Windows(c: AppController, host: HostState, route: String) {
             is Window.Quick -> if (window.lot == Lot.Removed) CleanupSheet(c, window.lot, close) else QuickSheet(c, window.lot, close)
             Window.NewPlan -> PlanSheet(c, close)
             is Window.PickFolder -> FolderSheet(c, window.use, close)
+            is Window.PickPlace -> PlaceSheet(c, window.area, close)
             Window.Cleanup -> CleanupSheet(c, null, close)
             Window.Tile -> TileSheet(c, close)
             Window.News -> NewsSheet(c, close)
@@ -208,7 +209,7 @@ private fun PickAppsSheet(c: AppController, close: () -> Unit) {
     val ui by c.backup.state.collectAsState()
     var picked by remember { mutableStateOf(ui.picked.map { it.packageName }.toSet()) }
     BottomSheet(
-        stringResource(R.string.ui_apps_pick), close, stringResource(R.string.ui_apps_pick_tip),
+        stringResource(R.string.ui_apps_pick), close,
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
             Btn(stringResource(R.string.ui_done), GlimGlyphs.check, { c.exclude(ui.apps.map { it.packageName }.toSet() - picked); leave() }, main = true)
@@ -238,7 +239,7 @@ private fun QuickSheet(c: AppController, lot: Lot, close: () -> Unit) {
         return
     }
     BottomSheet(
-        title, close, stringResource(if (lot == Lot.Missing) R.string.ui_quick_missing_tip else R.string.ui_quick_updated_tip), appsText(apps.size),
+        title, close, sub = stringResource(if (lot == Lot.Missing) R.string.ui_quick_missing_tip else R.string.ui_quick_updated_tip),
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
             Btn(stringResource(R.string.ui_start), GlimGlyphs.play, { c.backup(apps.map { it.packageName }) }, main = true)

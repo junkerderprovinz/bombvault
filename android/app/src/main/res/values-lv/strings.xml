@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Saglabāts mapē Lejupielādes: %1$s</string>
     <string name="save_failed">Neizdevās saglabāt failu: %1$s</string>
-    <string name="save_untrusted">Servera sertifikāts ir mainījies. Atver serveri vēlreiz, lai pārbaudītu jauno.</string>
+    <string name="save_untrusted">Instances sertifikāts ir mainījies. Atver instanci vēlreiz, lai pārbaudītu jauno.</string>
     <string name="no_app">Neviena lietotne šajā tālrunī neatver šo saiti.</string>
-    <string name="relay_no_download">Failu saglabāšana darbojas tikai paša servera adresē, nevis caur relay.</string>
-    <string name="page_crashed">Lapa avarēja, tāpēc lietotne to aizvēra. Atveriet serveri vēlreiz.</string>
+    <string name="relay_no_download">Failu saglabāšana darbojas tikai pašas instances adresē, nevis caur relay.</string>
+    <string name="page_crashed">Lapa avarēja, tāpēc lietotne to aizvēra. Atver instanci vēlreiz.</string>
     <string name="lock_title">Lietotne ir bloķēta</string>
     <string name="lock_hint">Lai turpinātu, atbloķējiet ar ekrāna bloķēšanu.</string>
     <string name="lock_unlock">Atbloķēt</string>

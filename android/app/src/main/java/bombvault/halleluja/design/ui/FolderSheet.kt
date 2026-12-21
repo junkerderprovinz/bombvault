@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -58,11 +57,9 @@ fun FolderSheet(c: AppController, use: FolderUse, close: () -> Unit) {
     var volume by remember { mutableStateOf(if (use == FolderUse.Move) volumes.last() else volumes.first()) }
     val picker = remember(volume) { FolderPicker(volume.volume) }
     var moves by remember(picker) { mutableIntStateOf(0) }
-    val search = rememberTextFieldState()
     val move: (() -> Unit) -> Unit = { by ->
         by()
         moves++
-        search.clearText()
     }
     val path = remember(picker, moves) { picker.path }
     val choose: () -> Unit = {
@@ -98,9 +95,7 @@ fun FolderSheet(c: AppController, use: FolderUse, close: () -> Unit) {
             }
         }
         PathBand(listOf(volume.label) + path) { depth -> move { picker.goTo(depth) } }
-        val find = stringResource(R.string.ui_pick_search)
-        GlimTextField(search, find, Modifier.fillMaxWidth(), find)
-        FolderList(picker, moves, search.text.toString(), move)
+        FolderList(picker, moves, move)
     }
 }
 
@@ -129,10 +124,9 @@ private fun PathBand(steps: List<String>, onStep: (Int) -> Unit) {
 }
 
 @Composable
-private fun FolderList(picker: FolderPicker, moves: Int, search: String, move: (() -> Unit) -> Unit) {
+private fun FolderList(picker: FolderPicker, moves: Int, move: (() -> Unit) -> Unit) {
     val c = GlimTheme.colors
-    val all = remember(picker, moves) { picker.children() }
-    val shown = remember(all, search) { if (search.isBlank()) all else picker.matching(search) }
+    val shown = remember(picker, moves) { picker.children() }
     var naming by remember(picker, moves) { mutableStateOf(false) }
     val height = (LocalWindowInfo.current.containerDpSize.height * 0.4f).coerceIn(160.dp, 352.dp)
     LazyColumn(Modifier.fillMaxWidth().height(height).glimSurface(c.stoneSurface2, glimOutline(c.shape.control)).padding(GlimMetrics.space3)) {
@@ -142,7 +136,7 @@ private fun FolderList(picker: FolderPicker, moves: Int, search: String, move: (
         if (shown.isEmpty()) {
             item {
                 GlimText(
-                    stringResource(if (all.isEmpty()) R.string.ui_pick_empty else R.string.ui_pick_none), Modifier.padding(GlimMetrics.space6),
+                    stringResource(R.string.ui_pick_empty), Modifier.padding(GlimMetrics.space6),
                     GlimTextStep.Subline, color = c.stoneTextMuted,
                 )
             }
@@ -160,7 +154,7 @@ private fun FolderRow(glyph: GlimGlyphData, name: String, spoken: String, opens:
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 44.dp)
+            .heightIn(min = 48.dp)
             .clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = spoken }
             .padding(horizontal = GlimMetrics.space6),

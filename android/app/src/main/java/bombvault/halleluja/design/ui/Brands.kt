@@ -65,12 +65,12 @@ private fun BrandTile(name: String, sub: String?, colour: Color, ink: Color, onC
     }
 }
 
-/** A storage provider. One without a mark of its own gets the storage glyph. */
+/** A storage provider, or a kind of storage, which shows [glyph] where it has no mark of its own. */
 @Composable
-fun ProviderTile(name: String, mark: GlimBrandMark?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ProviderTile(name: String, mark: GlimBrandMark?, onClick: () -> Unit, modifier: Modifier = Modifier, glyph: GlimGlyphData = GlimGlyphs.database) {
     val c = GlimTheme.colors
     BrandTile(name, null, mark?.tile ?: c.accent, mark?.ink ?: c.accentContrast, onClick, modifier) { lit ->
-        if (mark != null) GlimMark(mark, Modifier.size(32.dp, 25.dp), lit) else GlimGlyph(GlimGlyphs.tabStorage, size = 25.dp, color = if (lit) c.accentContrast else c.accentInk)
+        if (mark != null) GlimMark(mark, Modifier.size(32.dp, 25.dp), lit) else GlimGlyph(glyph, size = 25.dp, color = if (lit) c.accentContrast else c.accentInk)
     }
 }
 

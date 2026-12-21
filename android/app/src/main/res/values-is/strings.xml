@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Vistað í Niðurhal: %1$s</string>
     <string name="save_failed">Ekki tókst að vista skrána: %1$s</string>
-    <string name="save_untrusted">Skírteini netþjónsins hefur breyst. Opnaðu netþjóninn aftur til að skoða nýja skírteinið.</string>
+    <string name="save_untrusted">Skírteini tilviksins hefur breyst. Opnaðu tilvikið aftur til að skoða nýja skírteinið.</string>
     <string name="no_app">Ekkert forrit á þessum síma opnar þennan hlekk.</string>
-    <string name="relay_no_download">Vistun skráa virkar aðeins á eigin heimilisfangi netþjónsins, ekki í gegnum relay.</string>
-    <string name="page_crashed">Síðan hrundi og því lokaði forritið henni. Opnaðu netþjóninn aftur.</string>
+    <string name="relay_no_download">Vistun skráa virkar aðeins á eigin vistfangi tilviksins, ekki í gegnum relay.</string>
+    <string name="page_crashed">Síðan hrundi og því lokaði forritið henni. Opnaðu tilvikið aftur.</string>
     <string name="lock_title">Forritið er læst</string>
     <string name="lock_hint">Opnaðu með skjálásnum til að halda áfram.</string>
     <string name="lock_unlock">Opna</string>

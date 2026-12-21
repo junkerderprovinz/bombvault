@@ -43,14 +43,13 @@ import io.github.junkerderprovinz.glimstone.GlimNoticeTone
 import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimStorageMarks
 import io.github.junkerderprovinz.glimstone.GlimText
-import io.github.junkerderprovinz.glimstone.GlimTextStep
-import io.github.junkerderprovinz.glimstone.GlimTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 const val NETWORK = "${AppController.STORAGE}/netzwerk"
 const val CLOUD = "${AppController.STORAGE}/cloud"
 const val OBJECTS = "${AppController.STORAGE}/objekt"
+val PLACES = listOf(NETWORK, CLOUD, OBJECTS)
 private const val FOLDER = "BombVault/Handy"
 
 /** The place of the backups and everything under it. [path] is the part of the route after the page itself. */
@@ -60,23 +59,20 @@ fun StoragePage(c: AppController, host: HostState, path: List<String>) {
     when (path.firstOrNull()) {
         null -> StorageHome(c)
         "netzwerk" -> when (id) {
-            null -> NetworkPage(c)
             "bombvault" -> ReceiverPage(c, host)
-            else -> NetworkKinds.first { it.kind == id }.let { ConnectPage(c, it.kind, it.name, null, it.fields) }
+            else -> NetworkKinds.firstOrNull { it.kind == id }?.let { ConnectPage(c, it.kind, it.name, null, it.fields) } ?: StorageHome(c)
         }
         "anmelden" -> SignInAgainPage(c, host)
-        "cloud" -> if (id == null) CloudPage(c) else CloudConnectPage(c, CloudProviders.first { it.id == id })
-        else -> if (id == null) ObjectsPage(c) else ObjectsConnectPage(c, ObjectStores.firstOrNull { it.id == id })
+        "cloud" -> CloudProviders.firstOrNull { it.id == id }?.let { CloudConnectPage(c, it) } ?: StorageHome(c)
+        else -> if (id == null) StorageHome(c) else ObjectsConnectPage(c, ObjectStores.firstOrNull { it.id == id })
     }
 }
 
 @Composable
 private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.ui_set_storage)) {
+    val room by c.room.state.collectAsState()
     Card(stringResource(R.string.ui_stor_now)) {
-        GlimText(c.storageChoice?.label ?: stringResource(R.string.ui_set_storage_none))
-        val room by c.room.state.collectAsState()
-        FillBar(room)
-        roomText(room)?.let { GlimText(it, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub) }
+        StorageConn(c, room)
         if (room.signedOut) {
             GlimNotice(stringResource(R.string.cloud_signed_out), tone = GlimNoticeTone.Warn) {
                 Btn(stringResource(R.string.cloud_again), GlimGlyphs.unlock, { c.go(AppController.SIGN_IN_AGAIN) })
@@ -86,12 +82,10 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
         if (room.full) Btn(stringResource(R.string.ui_clean), GlimGlyphs.prune, { c.window = Window.Cleanup }, Modifier.align(Alignment.End))
     }
     Card(stringResource(R.string.ui_stor_new)) {
-        Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-            PictureTile(stringResource(R.string.ui_stor_phone), stringResource(R.string.ui_stor_phone_sub), GlimPictures.emptyDrives, { c.window = Window.PickFolder(FolderUse.Storage) })
-            PictureTile(stringResource(R.string.ui_stor_net), stringResource(R.string.ui_stor_net_sub), GlimPictures.emptyShares, { c.go(NETWORK) })
-            PictureTile(stringResource(R.string.ui_stor_cloud), stringResource(R.string.ui_stor_cloud_sub), GlimPictures.emptyCloud, { c.go(CLOUD) })
-            PictureTile(stringResource(R.string.ui_stor_obj), stringResource(R.string.ui_stor_obj_sub), GlimPictures.emptyStorage, { c.go(OBJECTS) })
-        }
+        ListRow(stringResource(R.string.ui_stor_phone), glyph = GlimGlyphs.phone, onClick = { c.window = Window.PickFolder(FolderUse.Storage) })
+        ListRow(stringResource(R.string.ui_stor_net), glyph = GlimGlyphs.network, onClick = { c.window = Window.PickPlace(NETWORK) })
+        ListRow(stringResource(R.string.ui_stor_cloud), glyph = GlimGlyphs.cloud, onClick = { c.window = Window.PickPlace(CLOUD) })
+        ListRow(stringResource(R.string.ui_stor_obj), glyph = GlimGlyphs.tabStorage, onClick = { c.window = Window.PickPlace(OBJECTS) })
     }
 }
 
@@ -99,7 +93,7 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
 @Composable
 private fun SignInAgainPage(c: AppController, host: HostState) {
     val place = c.storageChoice ?: return StorageHome(c)
-    val cloud = CloudProviders.firstOrNull { it.id == place.kind }
+    val cloud = (CloudProviders + ObjectStores).firstOrNull { it.id == place.kind && Clouds.of(it.id) != null }
     val again = stringResource(R.string.cloud_again)
     when {
         cloud != null -> CloudConnectPage(c, cloud, place)
@@ -112,19 +106,31 @@ private fun SignInAgainPage(c: AppController, host: HostState) {
 
 private enum class Slot { Host, Port, Url, Share, User, Password, Dir }
 
-private class NetworkKind(val kind: String, val name: String, val tip: Int, val glyph: GlimGlyphData, val fields: List<Slot>)
+private class NetworkKind(val kind: String, val name: String, val glyph: GlimGlyphData, val fields: List<Slot>)
 
 private val NetworkKinds = listOf(
-    NetworkKind("smb", "SMB", R.string.ui_net_smb_sub, GlimGlyphs.folder, listOf(Slot.Host, Slot.Share, Slot.User, Slot.Password)),
-    NetworkKind("sftp", "SFTP", R.string.ui_net_sftp_sub, GlimGlyphs.unlock, listOf(Slot.Host, Slot.Port, Slot.User, Slot.Password, Slot.Dir)),
-    NetworkKind("webdav", "WebDAV", R.string.ui_net_webdav_sub, GlimGlyphs.link, listOf(Slot.Url, Slot.User, Slot.Password)),
+    NetworkKind("smb", "SMB", GlimGlyphs.folder, listOf(Slot.Host, Slot.Share, Slot.User, Slot.Password)),
+    NetworkKind("sftp", "SFTP", LockGlyph, listOf(Slot.Host, Slot.Port, Slot.User, Slot.Password, Slot.Dir)),
+    NetworkKind("webdav", "WebDAV", GlimGlyphs.link, listOf(Slot.Url, Slot.User, Slot.Password)),
 )
 
+/** The kinds of place in one [area] of [PLACES], as tiles that lead on to signing in. */
 @Composable
-private fun NetworkPage(c: AppController) = SubPage(c, stringResource(R.string.ui_stor_net)) {
-    Card {
-        NetworkKinds.forEach { n -> TipRow(n.name, stringResource(n.tip), n.glyph, onClick = { c.go("$NETWORK/${n.kind}") }) }
-        TipRow(stringResource(R.string.ui_net_bv), stringResource(R.string.ui_net_bv_sub), GlimGlyphs.server, onClick = { c.go(AppController.RECEIVER) })
+fun PlaceSheet(c: AppController, area: String, close: () -> Unit) {
+    val title = when (area) {
+        NETWORK -> R.string.ui_stor_net
+        CLOUD -> R.string.ui_stor_cloud
+        else -> R.string.ui_stor_obj
+    }
+    BottomSheet(stringResource(title), close, actions = { leave -> Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave) }) {
+        when (area) {
+            NETWORK -> TileGrid(NetworkKinds) { n, modifier -> ProviderTile(n.name, null, { c.go("$NETWORK/${n.kind}") }, modifier, n.glyph) }
+            CLOUD -> {
+                val locale = appLocale()
+                ProviderGrid(c, CloudProviders.sortedBy { it.name.lowercase(locale) }, CLOUD)
+            }
+            else -> ProviderGrid(c, ObjectStores + Provider("s3", stringResource(R.string.ui_obj_other)), OBJECTS)
+        }
     }
 }
 
@@ -178,34 +184,51 @@ internal val CloudProviders = listOf(
     Provider("zoho", "Zoho WorkDrive"),
 )
 
-private val ObjectStores = listOf(
+/** The object stores, where one with a [Provider.place] speaks S3 and the others have a form of their own in [Clouds]. */
+internal val ObjectStores = listOf(
+    Provider("netstorage", "Akamai NetStorage", "akamai"),
     Provider("aws", "Amazon S3", place = "s3.eu-central-1.amazonaws.com"),
-    Provider("backblaze", "Backblaze B2", place = "s3.eu-central-003.backblazeb2.com"),
+    Provider("azureblob", "Azure Blob Storage", "azure"),
+    Provider("azurefiles", "Azure Files", "azure"),
+    Provider("b2", "Backblaze B2", "backblaze", "s3.eu-central-003.backblazeb2.com"),
+    Provider("ceph", "Ceph", place = "ceph.example.org:7480"),
+    Provider("r2", "Cloudflare R2", "cloudflare", "account.r2.cloudflarestorage.com"),
+    Provider("spaces", "DigitalOcean Spaces", "digitalocean", "fra1.digitaloceanspaces.com"),
+    Provider("garage", "Garage", place = "garage.example.org:3900"),
+    Provider("gcs", "Google Cloud Storage", "googlecloud", "storage.googleapis.com"),
+    Provider("hetznerobj", "Hetzner Object Storage", "hetzner", "fsn1.your-objectstorage.com"),
+    Provider("huaweiobs", "Huawei Cloud OBS", "huawei", "obs.eu-west-101.myhuaweicloud.eu"),
+    Provider("idrivee2", "IDrive e2", "idrive", "s3.eu-central-2.idrivee2.com"),
+    Provider("ionosobj", "IONOS Object Storage", "ionos", "s3.eu-central-1.ionoscloud.com"),
+    Provider("juicefs", "JuiceFS", place = "juicefs.example.org:9000"),
+    Provider("linode", "Linode Object Storage", place = "de-fra-2.linodeobjects.com"),
+    Provider("swift", "OpenStack Swift", "openstack"),
+    // Oracle and QingStor answer S3 under an address of their own.
+    Provider("oracle", "Oracle Object Storage", "oraclecloud", "namespace.compat.objectstorage.eu-frankfurt-1.oraclecloud.com"),
+    Provider("ovh", "OVHcloud Object Storage", place = "s3.gra.io.cloud.ovh.net"),
+    Provider("qingstor", "QingStor", "qingcloud", "s3.pek3a.qingstor.com"),
+    Provider("rustfs", "RustFS", place = "rustfs.example.org:9000"),
+    Provider("scaleway", "Scaleway Object Storage", place = "s3.fr-par.scw.cloud"),
+    Provider("seaweedfs", "SeaweedFS", place = "seaweedfs.example.org:8333"),
+    Provider("sia", "Sia"),
+    Provider("silo", "Silo", place = "silo.example.org:9000"),
+    Provider("storj", "Storj", place = "gateway.storjshare.io"),
+    Provider("synologyc2", "Synology C2", place = "eu-002.s3.synologyc2.net"),
+    Provider("versity", "Versity", place = "versity.example.org:7070"),
     Provider("wasabi", "Wasabi", place = "s3.eu-central-1.wasabisys.com"),
-    Provider("cloudflare", "Cloudflare R2", place = "account.r2.cloudflarestorage.com"),
-    Provider("hetzner", "Hetzner", place = "fsn1.your-objectstorage.com"),
-    Provider("digitalocean", "DigitalOcean", place = "fra1.digitaloceanspaces.com"),
-    Provider("scaleway", "Scaleway", place = "s3.fr-par.scw.cloud"),
-    Provider("minio", "MinIO", place = "minio.example.org:9000"),
 )
 
 @Composable
-private fun CloudPage(c: AppController) = SubPage(c, stringResource(R.string.ui_stor_cloud), stringResource(R.string.ui_cloud_tip)) { ProviderCard(c, CloudProviders, CLOUD) }
+private fun ProviderGrid(c: AppController, providers: List<Provider>, area: String) =
+    TileGrid(providers) { p, modifier -> ProviderTile(p.name, p.mark, { c.go("$area/${p.id}") }, modifier) }
 
+/** Tiles two to a row. */
 @Composable
-private fun ObjectsPage(c: AppController) = SubPage(c, stringResource(R.string.ui_stor_obj)) {
-    ProviderCard(c, ObjectStores, OBJECTS)
-    Btn(stringResource(R.string.ui_obj_other), GlimGlyphs.tabStorage, { c.go("$OBJECTS/s3") }, Modifier.fillMaxWidth(), key = true)
-}
-
-@Composable
-private fun ProviderCard(c: AppController, providers: List<Provider>, area: String) = Card {
-    Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-        providers.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-                row.forEach { p -> ProviderTile(p.name, p.mark, { c.go("$area/${p.id}") }, Modifier.weight(1f)) }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
+private fun <T> TileGrid(items: List<T>, tile: @Composable (T, Modifier) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+    items.chunked(2).forEach { row ->
+        Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+            row.forEach { tile(it, Modifier.weight(1f)) }
+            if (row.size == 1) Spacer(Modifier.weight(1f))
         }
     }
 }
@@ -292,6 +315,8 @@ private fun AskCard(question: Question, text: String, refused: Boolean, onAnswer
 @Composable
 private fun CloudDone(c: AppController, p: Provider, location: String, account: String) = ConnDone(
     if (account.isEmpty()) stringResource(R.string.ui_conn_done_sub, p.name) else stringResource(R.string.ui_signin_as, account),
+    // The folder starts with the container, which Azure takes in lower case only.
+    if (p.id == "azureblob") FOLDER.lowercase() else FOLDER,
 ) { folder -> c.chooseRemote(p.id, p.name, location, folder) }
 
 /** A place that is signed into again. Its room is read afresh, which settles the open point. */
@@ -341,8 +366,10 @@ private fun SignInPage(c: AppController, p: Provider, again: Storage?) = SubPage
 }
 
 @Composable
-private fun ObjectsConnectPage(c: AppController, p: Provider?) =
+private fun ObjectsConnectPage(c: AppController, p: Provider?) {
+    if (p != null && p.place.isEmpty()) return CloudConnectPage(c, p)
     ConnectPage(c, "s3", p?.name ?: stringResource(R.string.ui_obj_s3), p, listOf(Slot.Url, Slot.Share, Slot.User, Slot.Password))
+}
 
 private sealed interface Conn {
     data object Form : Conn
@@ -426,8 +453,8 @@ private fun ConnFailed(hint: String, onRetry: () -> Unit, onBack: () -> Unit) =
     }
 
 @Composable
-private fun ConnDone(hint: String, onSave: (folder: String) -> Unit) {
-    val folder = rememberTextFieldState(FOLDER)
+private fun ConnDone(hint: String, start: String = FOLDER, onSave: (folder: String) -> Unit) {
+    val folder = rememberTextFieldState(start)
     GlimEmptyState(stringResource(R.string.ui_connected), art = GlimPictures.statusOk, hint = hint) {
         Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
             Field(stringResource(R.string.ui_card_folder), folder)

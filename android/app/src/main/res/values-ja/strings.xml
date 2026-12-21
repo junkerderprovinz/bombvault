@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">ダウンロードに保存しました: %1$s</string>
     <string name="save_failed">ファイルを保存できませんでした: %1$s</string>
-    <string name="save_untrusted">サーバーの証明書が変わりました。サーバーをもう一度開いて、新しい証明書を確認してください。</string>
+    <string name="save_untrusted">インスタンスの証明書が変わりました。インスタンスをもう一度開いて、新しい証明書を確認してください。</string>
     <string name="no_app">この端末にはこのリンクを開けるアプリがありません。</string>
-    <string name="relay_no_download">ファイルの保存は、リレー経由ではなくサーバー自体のアドレスでのみ使えます。</string>
-    <string name="page_crashed">ページがクラッシュしたため、アプリが閉じました。サーバーをもう一度開いてください。</string>
+    <string name="relay_no_download">ファイルの保存は、リレー経由ではなくインスタンス自体のアドレスでのみ使えます。</string>
+    <string name="page_crashed">ページがクラッシュしたため、アプリが閉じました。インスタンスをもう一度開いてください。</string>
     <string name="lock_title">アプリはロックされています</string>
     <string name="lock_hint">続けるには、画面ロックで解除してください。</string>
     <string name="lock_unlock">ロック解除</string>

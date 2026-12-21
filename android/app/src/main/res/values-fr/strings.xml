@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Enregistré dans Téléchargements : %1$s</string>
     <string name="save_failed">Impossible d\'enregistrer le fichier : %1$s</string>
-    <string name="save_untrusted">Le certificat du serveur a changé. Rouvre le serveur pour vérifier le nouveau.</string>
+    <string name="save_untrusted">Le certificat de l\'instance a changé. Rouvre l\'instance pour vérifier le nouveau.</string>
     <string name="no_app">Aucune app sur ce téléphone n\'ouvre ce lien.</string>
-    <string name="relay_no_download">L\'enregistrement de fichiers ne fonctionne qu\'à l\'adresse propre du serveur, pas via le relais.</string>
-    <string name="page_crashed">La page a planté, l\'app l\'a donc fermée. Rouvrez le serveur.</string>
+    <string name="relay_no_download">L\'enregistrement de fichiers ne fonctionne qu\'à l\'adresse propre de l\'instance, pas via le relais.</string>
+    <string name="page_crashed">La page a planté, l\'appli l\'a donc fermée. Rouvre l\'instance.</string>
     <string name="lock_title">Application verrouillée</string>
     <string name="lock_hint">Déverrouillez avec le verrouillage d\'écran pour continuer.</string>
     <string name="lock_unlock">Déverrouiller</string>

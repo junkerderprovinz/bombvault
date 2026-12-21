@@ -26,5 +26,10 @@
     <string name="cloud_again">Hasi saioa berriro</string>
     <string name="cloud_renewed">Saioa berriro hasi duzu. Zure babeskopiek lehen bezala jarraitzen dute.</string>
     <string name="cloud_other_account">Zure babeskopiak ez daude kontu honetan. Hasi saioa lehen erabiltzen zenuenarekin.</string>
-    <string name="cloud_other_server">Zure babeskopiak ez daude zerbitzari honetan. Aukeratu lehen erabiltzen zenuena, edo leku berri bat haientzat.</string>
+    <string name="cloud_other_server">Zure babeskopiak ez daude instantzia honetan. Aukeratu lehen erabiltzen zenuena, edo leku berri bat haientzat.</string>
+    <string name="cloud_account">Biltegiratze kontua</string>
+    <string name="cloud_auth">Saio-hasierako helbidea</string>
+    <string name="cloud_project">Proiektua</string>
+    <string name="cloud_domain">Domeinua</string>
+    <string name="cloud_api_password">API pasahitza</string>
 </resources>

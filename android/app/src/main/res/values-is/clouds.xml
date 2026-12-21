@@ -26,5 +26,10 @@
     <string name="cloud_again">Skrá inn aftur</string>
     <string name="cloud_renewed">Innskráningin virkar aftur. Afritin þín halda áfram eins og áður.</string>
     <string name="cloud_other_account">Afritin þín eru ekki á þessum reikningi. Skráðu þig inn með þeim sem þú notaðir áður.</string>
-    <string name="cloud_other_server">Afritin þín eru ekki á þessum þjóni. Veldu þann sem þú notaðir áður eða nýjan stað fyrir þau.</string>
+    <string name="cloud_other_server">Afritin þín eru ekki á þessu tilviki. Veldu það sem þú notaðir áður eða nýjan stað fyrir þau.</string>
+    <string name="cloud_account">Geymslureikningur</string>
+    <string name="cloud_auth">Innskráningarvistfang</string>
+    <string name="cloud_project">Verkefni</string>
+    <string name="cloud_domain">Lén</string>
+    <string name="cloud_api_password">API-lykilorð</string>
 </resources>

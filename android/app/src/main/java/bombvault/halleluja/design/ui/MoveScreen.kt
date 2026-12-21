@@ -23,7 +23,6 @@ import bombvault.halleluja.design.model.isDesktopKey
 import io.github.junkerderprovinz.glimstone.GlimBusyRing
 import io.github.junkerderprovinz.glimstone.GlimBusyRingSize
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
-import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimNotice
@@ -58,12 +57,10 @@ fun MoveScreen(c: AppController) = SubPage(c, stringResource(R.string.ui_move_pa
 
 @Composable
 private fun WhereCard(c: AppController) = Card(stringResource(R.string.ui_move_where)) {
-    @Composable
-    fun way(name: Int, tip: Int, glyph: GlimGlyphData, open: () -> Unit) = TipRow(stringResource(name), stringResource(tip), glyph, onClick = open)
-    way(R.string.ui_move_card, R.string.ui_move_card_tip, GlimGlyphs.flash) { c.window = Window.PickFolder(FolderUse.Move) }
-    way(R.string.ui_stor_net, R.string.ui_stor_net_sub, GlimGlyphs.folder) { c.go(NETWORK) }
-    way(R.string.ui_stor_cloud, R.string.ui_stor_cloud_sub, GlimGlyphs.cloud) { c.go(CLOUD) }
-    way(R.string.ui_stor_obj, R.string.ui_stor_obj_sub, GlimGlyphs.tabStorage) { c.go(OBJECTS) }
+    TipRow(stringResource(R.string.ui_move_card), stringResource(R.string.ui_move_card_tip), GlimGlyphs.flash, onClick = { c.window = Window.PickFolder(FolderUse.Move) })
+    ListRow(stringResource(R.string.ui_stor_net), glyph = GlimGlyphs.network, onClick = { c.window = Window.PickPlace(NETWORK) })
+    ListRow(stringResource(R.string.ui_stor_cloud), glyph = GlimGlyphs.cloud, onClick = { c.window = Window.PickPlace(CLOUD) })
+    ListRow(stringResource(R.string.ui_stor_obj), glyph = GlimGlyphs.tabStorage, onClick = { c.window = Window.PickPlace(OBJECTS) })
 }
 
 @Composable

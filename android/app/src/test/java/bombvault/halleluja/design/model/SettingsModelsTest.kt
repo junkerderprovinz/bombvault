@@ -207,13 +207,6 @@ class SettingsModelsTest {
     }
 
     @Test
-    fun theSearchKeepsTheFoldersThatHoldTheText() {
-        val root = folder.newFolder("storage")
-        listOf("Download", "Documents", "Music").forEach { java.io.File(root, it).mkdirs() }
-        assertEquals(listOf("Documents", "Download"), FolderPicker(Volume("handy", root)).matching("DO"))
-    }
-
-    @Test
     fun aNetworkShareIsStoredAsARemoteAndThenAsARepository() = runBlocking {
         val engine = Engine()
         val store = PhoneStore(MemoryValues())

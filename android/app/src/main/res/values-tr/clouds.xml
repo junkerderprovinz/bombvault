@@ -26,5 +26,10 @@
     <string name="cloud_again">Yeniden oturum aç</string>
     <string name="cloud_renewed">Yeniden oturum açtın. Yedeklerin eskisi gibi devam ediyor.</string>
     <string name="cloud_other_account">Yedeklerin bu hesapta değil. Daha önce kullandığın hesapla oturum aç.</string>
-    <string name="cloud_other_server">Yedeklerin bu sunucuda değil. Daha önce kullandığını ya da onlar için yeni bir yer seç.</string>
+    <string name="cloud_other_server">Yedeklerin bu kurulumda değil. Daha önce kullandığın kurulumu ya da onlar için yeni bir yer seç.</string>
+    <string name="cloud_account">Depolama hesabı</string>
+    <string name="cloud_auth">Giriş adresi</string>
+    <string name="cloud_project">Proje</string>
+    <string name="cloud_domain">Alan adı</string>
+    <string name="cloud_api_password">API parolası</string>
 </resources>

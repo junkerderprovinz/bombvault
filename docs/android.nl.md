@@ -1,8 +1,8 @@
 # Android-app
 
-De Android-app doet twee dingen, en je kunt er één van gebruiken of allebei. Hij maakt een back-up van de telefoon zelf, met de apps en mappen, en hij bedient de BombVault-servers van je groep. Als je hem voor het eerst opent, vraagt hij of je **Deze telefoon back-uppen**, **Een server bedienen** of allebei wilt. Het andere kun je later in de instellingen toevoegen.
+De Android-app doet twee dingen, en je kunt er één van gebruiken of allebei. Hij maakt een back-up van de telefoon zelf, met de apps en mappen, en hij bedient de BombVault-instanties van je groep. Als je hem voor het eerst opent, vraagt hij of je **Deze telefoon back-uppen**, **Een instantie bedienen** of allebei wilt. Het andere kun je later in de instellingen toevoegen.
 
-Onderaan staan de tabbladen **Overzicht**, **Back-up**, **Herstellen**, **Geschiedenis** en **Server**. Het overzicht toont de laatste en de volgende back-up, hoe het met je servers gaat en onder **Hier ben jij nodig** wat er nog open staat, zoals een herstelsleutel die je nog niet hebt opgeschreven.
+Onderaan staan de tabbladen **Overzicht**, **Back-up**, **Herstellen**, **Geschiedenis** en **Instanties**. Het overzicht toont de laatste en de volgende back-up, hoe het met je instanties gaat en onder **Hier ben jij nodig** wat er nog open staat, zoals een herstelsleutel die je nog niet hebt opgeschreven.
 
 ## De app downloaden {#install}
 
@@ -24,9 +24,9 @@ Zolang BombVault draait, zie je een melding die ervoor zorgt dat Android het nie
 Je kiest hem onder **Instellingen, Opslaglocatie**:
 
 - **Op deze telefoon:** een map in de opslag van de telefoon, op een SD-kaart of op een USB-stick.
-- **In het netwerk:** SMB, SFTP, WebDAV of een gekoppelde BombVault-server.
+- **In het netwerk:** SMB, SFTP of WebDAV.
 - **In de cloud:** Google Drive, OneDrive, Dropbox en andere met aanmelden in de browser, diensten zoals MEGA en Proton Drive met je inloggegevens, andere met een API-sleutel of token uit je account, en Nextcloud, ownCloud, OpenCloud, OxiCloud of Seafile op je eigen server. Gebruikt je account tweestapsverificatie, dan kun je bij MEGA, Proton Drive, iCloud Drive en Internxt ook de code invoeren.
-- **Objectopslag:** Amazon S3 en diensten die net zo werken.
+- **Objectopslag:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift en nog veel meer, met **Eigen S3** voor elke andere dienst die werkt zoals S3.
 
 BombVault probeert de verbinding voordat het iets opslaat, dus een verkeerd adres of wachtwoord valt meteen op. Raakt de ruimte vol, dan zegt het overzicht dat, en **Ruimte maken** laat zien welke back-ups je kunt verwijderen. Beveiligde back-ups en de nieuwste blijven altijd staan.
 
@@ -62,28 +62,28 @@ Installeer de app op de nieuwe telefoon en tik op **Overzetten van een oude tele
 ## Koppelen via QR-code {#pairing}
 
 1. Open op een willekeurige server van je groep **Instellingen, Koppeling** en kies **Frase tonen**. De twaalf woorden verschijnen met een QR-code ernaast.
-2. Open in de app **Instellingen, Server** en tik op **Server koppelen**. Tik op **QR-code scannen** en richt de telefoon op de code, of plak of typ de woorden. De eerste keer dat je de scanner opent, vraagt Android om de camera.
+2. Open in de app **Instellingen, Instanties** en tik op **Instantie koppelen**. Tik op **QR-code scannen** en richt de telefoon op de code, of plak of typ de woorden. De eerste keer dat je de scanner opent, vraagt Android om de camera.
 3. De telefoon wacht daarna in de kaart **Wacht op goedkeuring** onder **Instellingen, Koppeling** op de servers van de groep. Druk op een ervan op **Goedkeuren**. De woorden alleen laten geen nieuw apparaat binnen, zie [Instanties koppelen](offsite-recovery.md#pairing).
 
 De telefoon treedt tot de groep toe als een extra instantie en krijgt alle servers die erin zitten. Hij leest via de groep zonder aanmelden wat er op elke server draait, thuis rechtstreeks en onderweg via de relay. Hoe de groep zelf werkt, staat bij [Instanties koppelen](offsite-recovery.md#pairing).
 
 De app treedt via de relay van de groep toe, ook thuis. Staat de relay van je instanties op **Zelf gehost**, scan dan de code: daar zit het adres van de relay in, in de twaalf woorden alleen niet. Met **Deze instantie** volgt de telefoon je instanties naar die relay en gebruikt hij **ParleyPort** zolang die relay niet werkt.
 
-**Ontkoppelen** naast een server haalt hem van de telefoon. Haal je de laatste weg, dan verlaat de telefoon de groep.
+**Ontkoppelen** naast een instantie haalt die van de telefoon. Haal je de laatste weg, dan verlaat de telefoon de groep.
 
 ## Onderweg {#away}
 
-De app probeert een server eerst op zijn eigen adres. Antwoordt dat niet, bijvoorbeeld op het mobiele netwerk, dan opent hij de interface van de server via de relay van de groep. Een server van de groep waarvan de app het adres nog niet kent, opent op dezelfde manier. Antwoorden noch het adres noch de relay, dan staat de server op het tabblad **Server** als **Onbereikbaar**.
+De app probeert een server eerst op zijn eigen adres. Antwoordt dat niet, bijvoorbeeld op het mobiele netwerk, dan opent hij de interface van de server via de relay van de groep. Een server van de groep waarvan de app het adres nog niet kent, opent op dezelfde manier. Antwoorden noch het adres noch de relay, dan staat de server op het tabblad **Instanties** als **Onbereikbaar**.
 
 Via de relay bereikt de pagina wat een gekoppelde telefoon thuis bereikt, zoals hieronder beschreven. Aanmelden met het wachtwoord en bestanden opslaan werken alleen op het eigen adres van de server. Voortgangsbalken worden elke twee seconden bijgewerkt in plaats van doorlopend. De bestanden van de interface blijven na het eerste bezoek op de telefoon, dus latere bezoeken laden sneller. Een server ouder dan 10.0.0 opent alleen op zijn eigen adres.
 
 De app neemt een antwoord alleen aan als de server het heeft ondertekend met de sleutel die de app vastzette toen hij die server voor het eerst tegenkwam. Antwoordt de server later met een andere sleutel, dan toont de app je de vingerafdruk van de nieuwe sleutel en opent de pagina pas nadat je die vertrouwt.
 
-## Van server wisselen {#switch}
+## Van instantie wisselen {#switch}
 
-Het tabblad **Server** toont één server tegelijk, met zijn taken, de laatste runs en of hij **Online** of **Onbereikbaar** is. Je kunt er een taak starten of een lopende annuleren. Heb je meer servers, tik dan bovenaan op de naam om te wisselen.
+Het tabblad **Instanties** toont één instantie tegelijk, met de taken, de laatste runs en of ze **Verbonden** of **Onbereikbaar** is. Je kunt er een taak starten of een lopende annuleren. Heb je meer instanties, tik dan bovenaan op de naam om te wisselen.
 
-Tik op **Volledige interface openen** en de pagina's van de server openen in een venster, thuis rechtstreeks en anders via de relay. De pijl terug naast de naam van de server sluit het.
+Tik op **Volledige interface openen** en de pagina's van de instantie openen in een venster, thuis rechtstreeks en anders via de relay. De pijl terug naast de naam van de instantie sluit het.
 
 ## Aangemeld op een gekoppelde telefoon {#sign-in}
 
@@ -115,13 +115,13 @@ Een telefoon die voor 10.0.0 is gekoppeld, gaat zijn aanroepen ondertekenen bij 
 
 ## Instellingen {#settings}
 
-Het tandwiel opent de instellingen van de app. Naast opslagplek, schema, herstelsleutel, toegang en server vind je daar:
+Het tandwiel opent de instellingen van de app. Naast opslagplek, schema, herstelsleutel, toegang en instanties vind je daar:
 
-- **Uiterlijk:** licht of donker, kleuren, hoeken, labels, animaties en meer. Het uiterlijk hoort bij deze telefoon en laat je servers zoals ze zijn. Gesloten meldingen haal je hier ook terug.
+- **Uiterlijk:** licht of donker, kleuren, hoeken, labels, animaties en meer. Het uiterlijk hoort bij deze telefoon en laat je instanties zoals ze zijn. Gesloten meldingen haal je hier ook terug.
 - **Appvergrendeling:** vraagt om je schermvergrendeling als je de app opent, met vingerafdruk of gezicht als je wilt, en opnieuw na de tijd die je kiest.
 - **Tegel ‘Nu back-uppen’:** zet de tegel in de snelle instellingen.
-- **Back-up van instellingen:** bewaart je servers en de instellingen van de app in een bestand en haalt ze terug. Met een wachtwoord is het hele bestand versleuteld en kan het je inloggegevens bevatten. Voordat er iets wordt vervangen, laat de app zien wat er in het bestand zit.
-- **Info:** de versie, **Nieuw**, de componenten en een rapport om te kopiëren als er iets misgaat. Er staat geen adres, naam of frase in.
+- **Back-up van instellingen:** bewaart je instanties en de instellingen van de app in een bestand en haalt ze terug. Met een wachtwoord is het hele bestand versleuteld en kan het je inloggegevens bevatten. Voordat er iets wordt vervangen, laat de app zien wat er in het bestand zit.
+- **Info:** de versie, **Nieuw**, de componenten en een **Foutrapport** om te kopiëren als er iets misgaat. Er staat geen adres, naam of frase in.
 
 De app spreekt de taal van je telefoon.
 

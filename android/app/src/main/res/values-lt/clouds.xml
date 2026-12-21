@@ -26,5 +26,10 @@
     <string name="cloud_again">Prisijungti iš naujo</string>
     <string name="cloud_renewed">Prisijungimas vėl veikia. Tavo atsarginės kopijos tęsiasi kaip anksčiau.</string>
     <string name="cloud_other_account">Šioje paskyroje tavo atsarginių kopijų nėra. Prisijunk ta, kurią naudojai anksčiau.</string>
-    <string name="cloud_other_server">Šiame serveryje tavo atsarginių kopijų nėra. Pasirink tą, kurį naudojai anksčiau, arba naują vietą joms.</string>
+    <string name="cloud_other_server">Šiame egzemplioriuje tavo atsarginių kopijų nėra. Pasirink tą, kurį naudojai anksčiau, arba naują vietą joms.</string>
+    <string name="cloud_account">Saugyklos paskyra</string>
+    <string name="cloud_auth">Prisijungimo adresas</string>
+    <string name="cloud_project">Projektas</string>
+    <string name="cloud_domain">Domenas</string>
+    <string name="cloud_api_password">API slaptažodis</string>
 </resources>

@@ -26,5 +26,10 @@
     <string name="cloud_again">Sign in again</string>
     <string name="cloud_renewed">You\'re signed in again. Your backups continue as before.</string>
     <string name="cloud_other_account">This account doesn\'t have your backups. Sign in with the one you used before.</string>
-    <string name="cloud_other_server">Your backups aren\'t on this server. Choose the one you used before, or pick a new place for them.</string>
+    <string name="cloud_other_server">Your backups aren\'t on this instance. Choose the one you used before, or pick a new place for them.</string>
+    <string name="cloud_account">Storage account</string>
+    <string name="cloud_auth">Sign-in address</string>
+    <string name="cloud_project">Project</string>
+    <string name="cloud_domain">Domain</string>
+    <string name="cloud_api_password">API password</string>
 </resources>

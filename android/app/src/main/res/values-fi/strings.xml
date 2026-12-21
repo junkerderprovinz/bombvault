@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Tallennettu Lataukset-kansioon: %1$s</string>
     <string name="save_failed">Tiedostoa ei voitu tallentaa: %1$s</string>
-    <string name="save_untrusted">Palvelimen varmenne on vaihtunut. Avaa palvelin uudelleen ja tarkista uusi.</string>
+    <string name="save_untrusted">Instanssin varmenne on vaihtunut. Avaa instanssi uudelleen ja tarkista uusi.</string>
     <string name="no_app">Mikään tämän puhelimen sovellus ei avaa tätä linkkiä.</string>
-    <string name="relay_no_download">Tiedostojen tallennus toimii vain palvelimen omassa osoitteessa, ei releen kautta.</string>
-    <string name="page_crashed">Sivu kaatui, joten sovellus sulki sen. Avaa palvelin uudelleen.</string>
+    <string name="relay_no_download">Tiedostojen tallennus toimii vain instanssin omassa osoitteessa, ei releen kautta.</string>
+    <string name="page_crashed">Sivu kaatui, joten sovellus sulki sen. Avaa instanssi uudelleen.</string>
     <string name="lock_title">Sovellus on lukittu</string>
     <string name="lock_hint">Jatka avaamalla lukitus näytön lukituksella.</string>
     <string name="lock_unlock">Avaa lukitus</string>

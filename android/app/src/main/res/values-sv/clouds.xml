@@ -26,5 +26,10 @@
     <string name="cloud_again">Logga in igen</string>
     <string name="cloud_renewed">Du är inloggad igen. Dina säkerhetskopior fortsätter som förut.</string>
     <string name="cloud_other_account">Dina säkerhetskopior finns inte på det här kontot. Logga in med det du använde förut.</string>
-    <string name="cloud_other_server">Dina säkerhetskopior finns inte på den här servern. Välj den du använde förut eller en ny plats för dem.</string>
+    <string name="cloud_other_server">Dina säkerhetskopior finns inte på den här instansen. Välj den du använde förut eller en ny plats för dem.</string>
+    <string name="cloud_account">Lagringskonto</string>
+    <string name="cloud_auth">Inloggningsadress</string>
+    <string name="cloud_project">Projekt</string>
+    <string name="cloud_domain">Domän</string>
+    <string name="cloud_api_password">API-lösenord</string>
 </resources>

@@ -53,6 +53,14 @@ fun dayText(day: LocalDate): String = when (day) {
 fun whenText(seconds: Long): String =
     stringResource(R.string.ui_day_time, dayText(Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault()).toLocalDate()), clockOf(seconds))
 
+/** [whenText] inside a sentence, where today and yesterday start small. */
+@Composable
+fun whenInText(seconds: Long): String {
+    val day = Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault()).toLocalDate()
+    val name = dayText(day).let { if (day.isBefore(LocalDate.now().minusDays(1))) it else it.lowercase(appLocale()) }
+    return stringResource(R.string.ui_day_time, name, clockOf(seconds))
+}
+
 @Composable
 fun appsText(count: Int): String = pluralStringResource(R.plurals.ui_apps, count, count)
 

@@ -26,5 +26,10 @@
     <string name="cloud_again">もう一度ログイン</string>
     <string name="cloud_renewed">ログインし直しました。バックアップはこれまでどおり続きます。</string>
     <string name="cloud_other_account">このアカウントにはバックアップがありません。前に使っていたアカウントでログインしてください。</string>
-    <string name="cloud_other_server">このサーバーにはバックアップがありません。前に使っていたサーバーか、新しい保存先を選んでください。</string>
+    <string name="cloud_other_server">このインスタンスにはバックアップがありません。前に使っていたインスタンスか、新しい保存先を選んでください。</string>
+    <string name="cloud_account">ストレージアカウント</string>
+    <string name="cloud_auth">サインインアドレス</string>
+    <string name="cloud_project">プロジェクト</string>
+    <string name="cloud_domain">ドメイン</string>
+    <string name="cloud_api_password">API パスワード</string>
 </resources>

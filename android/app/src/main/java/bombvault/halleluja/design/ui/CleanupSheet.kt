@@ -30,7 +30,6 @@ fun CleanupSheet(c: AppController, lot: Lot?, close: () -> Unit) {
     val choosing = ui.phase == CleanupUi.Phase.Choose && !empty
     BottomSheet(
         stringResource(if (lot == null) R.string.ui_clean else R.string.ui_quick_gone), close,
-        tip = stringResource(if (lot == null) R.string.ui_clean_tip else R.string.ui_quick_gone_tip),
         sub = if (lot == null) roomText(room) else null,
         actions = { leave ->
             Btn(stringResource(if (choosing) R.string.ui_cancel else R.string.ui_close), if (choosing) GlimGlyphs.reject else GlimGlyphs.close, leave)
@@ -52,13 +51,16 @@ fun CleanupSheet(c: AppController, lot: Lot?, close: () -> Unit) {
     ) {
         when (ui.phase) {
             CleanupUi.Phase.Loading, CleanupUi.Phase.Done -> repeat(3) { GlimSkeletonRow(index = it) }
-            CleanupUi.Phase.Choose -> Quiet(
-                when {
-                    empty -> stringResource(R.string.ui_clean_empty)
-                    ui.ids.isEmpty() -> stringResource(R.string.ui_clean_none)
-                    else -> stringResource(R.string.ui_clean_frees, sizeOf(ui.frees))
-                },
-            )
+            CleanupUi.Phase.Choose -> {
+                if (!empty) Quiet(stringResource(if (lot == null) R.string.ui_clean_tip else R.string.ui_quick_gone_tip))
+                Quiet(
+                    when {
+                        empty -> stringResource(R.string.ui_clean_empty)
+                        ui.ids.isEmpty() -> stringResource(R.string.ui_clean_none)
+                        else -> stringResource(R.string.ui_clean_frees, sizeOf(ui.frees))
+                    },
+                )
+            }
             CleanupUi.Phase.Running -> {
                 GlimProgressBar(ui.job.percent.takeIf { it > 0 }?.let { it / 100f }, stringResource(R.string.ui_job_running))
                 Quiet(stringResource(R.string.ui_percent, ui.job.percent))

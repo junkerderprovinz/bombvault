@@ -26,5 +26,10 @@
     <string name="cloud_again">Войти снова</string>
     <string name="cloud_renewed">Вход снова выполнен. Копии создаются дальше, как раньше.</string>
     <string name="cloud_other_account">В этой учётной записи нет твоих копий. Войди в прежнюю.</string>
-    <string name="cloud_other_server">На этом сервере нет твоих копий. Выбери прежний или новое место для них.</string>
+    <string name="cloud_other_server">На этом экземпляре нет твоих копий. Выбери прежний или новое место для них.</string>
+    <string name="cloud_account">Аккаунт хранилища</string>
+    <string name="cloud_auth">Адрес входа</string>
+    <string name="cloud_project">Проект</string>
+    <string name="cloud_domain">Домен</string>
+    <string name="cloud_api_password">Пароль API</string>
 </resources>

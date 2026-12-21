@@ -26,5 +26,10 @@
     <string name="cloud_again">重新登录</string>
     <string name="cloud_renewed">你已重新登录。备份会像以前一样继续。</string>
     <string name="cloud_other_account">这个账号里没有你的备份。请用你之前使用的账号登录。</string>
-    <string name="cloud_other_server">这台服务器上没有你的备份。请选择你之前用的服务器，或者给它们换个新位置。</string>
+    <string name="cloud_other_server">这个实例上没有你的备份。请选择你之前用的实例，或者给它们换个新位置。</string>
+    <string name="cloud_account">存储账户</string>
+    <string name="cloud_auth">登录地址</string>
+    <string name="cloud_project">项目</string>
+    <string name="cloud_domain">域名</string>
+    <string name="cloud_api_password">API 密码</string>
 </resources>

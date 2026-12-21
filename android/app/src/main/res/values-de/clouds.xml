@@ -26,5 +26,10 @@
     <string name="cloud_again">Neu anmelden</string>
     <string name="cloud_renewed">Du bist wieder angemeldet. Deine Sicherungen laufen weiter wie bisher.</string>
     <string name="cloud_other_account">In diesem Konto liegen deine Sicherungen nicht. Nimm bitte das Konto, das du vorher genutzt hast.</string>
-    <string name="cloud_other_server">Auf diesem Server liegen deine Sicherungen nicht. Nimm den Server von vorher oder such dir einen neuen Speicherort aus.</string>
+    <string name="cloud_other_server">Auf dieser Instanz liegen deine Sicherungen nicht. Nimm die Instanz von vorher oder such dir einen neuen Speicherort aus.</string>
+    <string name="cloud_account">Speicherkonto</string>
+    <string name="cloud_auth">Anmeldeadresse</string>
+    <string name="cloud_project">Projekt</string>
+    <string name="cloud_domain">Domäne</string>
+    <string name="cloud_api_password">API-Passwort</string>
 </resources>

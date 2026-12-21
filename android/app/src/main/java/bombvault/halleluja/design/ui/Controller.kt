@@ -92,6 +92,9 @@ sealed interface Window {
     data class Quick(val lot: Lot) : Window
     data object NewPlan : Window
     data class PickFolder(val use: FolderUse) : Window
+
+    /** The kinds of place in one [area] of [PLACES]. */
+    data class PickPlace(val area: String) : Window
     data object Cleanup : Window
     data object Tile : Window
     data object News : Window
@@ -196,10 +199,15 @@ class AppController(
     /** One level up, or false on the first page, where Back leaves the app. */
     fun back(): Boolean {
         val i = route.lastIndexOf('/')
+        val up = route.substringBeforeLast('/')
         when {
             route == MOVE -> moveBack()
-            moving && route.substringBeforeLast('/') == STORAGE -> show(MOVE)
-            i >= 0 -> show(route.substring(0, i))
+            moving && up == STORAGE -> show(MOVE)
+            up in PLACES -> {
+                show(if (moving) MOVE else STORAGE)
+                window = Window.PickPlace(up)
+            }
+            i >= 0 -> show(up)
             route == SETTINGS -> show(tab)
             route != OVERVIEW && route != WELCOME -> show(OVERVIEW)
             else -> return false

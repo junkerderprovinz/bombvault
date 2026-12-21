@@ -1,8 +1,8 @@
 # Android-alkalmazás
 
-Az Android-alkalmazás két dolgot tud, és használhatod az egyiket vagy mindkettőt. Menti magát a telefont az alkalmazásaival és a mappáival, és irányítja a csoportod BombVault-szervereit. Az első megnyitáskor megkérdezi, mit szeretnél: **Ennek a telefonnak a mentése**, **Szerver távvezérlése** vagy mindkettő. A másikat később is hozzáadhatod a beállításokban.
+Az Android-alkalmazás két dolgot tud, és használhatod az egyiket vagy mindkettőt. Menti magát a telefont az alkalmazásaival és a mappáival, és irányítja a csoportod BombVault-példányait. Az első megnyitáskor megkérdezi, mit szeretnél: **Ennek a telefonnak a mentése**, **Példány távvezérlése** vagy mindkettő. A másikat később is hozzáadhatod a beállításokban.
 
-Alul a következő lapok vannak: **Áttekintés**, **Mentés**, **Visszaállítás**, **Előzmények** és **Szerver**. Az áttekintés megmutatja a legutóbbi és a következő mentést, hogy vannak a szervereid, és a **Itt rád van szükség** részben azt, ami még hátravan, például egy helyreállítási kulcsot, amelyet még nem írtál le.
+Alul a következő lapok vannak: **Áttekintés**, **Mentés**, **Visszaállítás**, **Előzmények** és **Példányok**. Az áttekintés megmutatja a legutóbbi és a következő mentést, hogy vannak a példányaid, és a **Itt rád van szükség** részben azt, ami még hátravan, például egy helyreállítási kulcsot, amelyet még nem írtál le.
 
 ## Az alkalmazás beszerzése {#install}
 
@@ -24,9 +24,9 @@ Amíg a BombVault fut, egy értesítést látsz, amely gondoskodik róla, hogy a
 A **Beállítások, Tárhely** oldalon választod ki:
 
 - **Ezen a telefonon:** mappa a telefon tárhelyén, egy SD-kártyán vagy egy pendrive-on.
-- **A hálózaton:** SMB, SFTP, WebDAV vagy egy párosított BombVault-szerver.
+- **A hálózaton:** SMB, SFTP vagy WebDAV.
 - **A felhőben:** Google Drive, OneDrive, Dropbox és mások böngészős bejelentkezéssel, olyan szolgáltatások, mint a MEGA és a Proton Drive a belépési adataiddal, mások a fiókodból származó API-kulccsal vagy tokennel, valamint Nextcloud, ownCloud, OpenCloud, OxiCloud vagy Seafile a saját szervereden. Ha a fiókod kétlépcsős bejelentkezést használ, a MEGA, a Proton Drive, az iCloud Drive és az Internxt esetén a kódot is megadhatod.
-- **Objektumtár:** Amazon S3 és a hozzá hasonlóan működő szolgáltatások.
+- **Objektumtár:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift és még sok más, az S3-hoz hasonlóan működő többi szolgáltatáshoz pedig ott az **Egyéni S3**.
 
 A BombVault kipróbálja a kapcsolatot, mielőtt bármit elmentene, így a hibás cím vagy jelszó azonnal kiderül. Ha fogy a hely, az áttekintés szól, a **Hely felszabadítása** pedig felsorolja a törölhető mentéseket. A védett mentések és a legfrissebb mindig megmaradnak.
 
@@ -62,28 +62,28 @@ Telepítsd az alkalmazást az új telefonra, és koppints az **Áthozás régi t
 ## Párosítás QR-kóddal {#pairing}
 
 1. A csoportod bármelyik szerverén nyisd meg a **Beállítások, Párosítás** oldalt, és válaszd a **Jelmondat megjelenítése** lehetőséget. Megjelenik a tizenkét szó, mellettük egy QR-kóddal.
-2. Az alkalmazásban nyisd meg a **Beállítások, Szerver** oldalt, és koppints a **Szerver párosítása** gombra. Koppints a **QR-kód beolvasása** gombra, és irányítsd a telefont a kódra, vagy illeszd be, illetve gépeld be a szavakat. A beolvasó első megnyitásakor az Android engedélyt kér a kamerához.
+2. Az alkalmazásban nyisd meg a **Beállítások, Példányok** oldalt, és koppints a **Példány párosítása** gombra. Koppints a **QR-kód beolvasása** gombra, és irányítsd a telefont a kódra, vagy illeszd be, illetve gépeld be a szavakat. A beolvasó első megnyitásakor az Android engedélyt kér a kamerához.
 3. A telefon ezután a csoport szerverein a **Beállítások, Párosítás** alatti **Jóváhagyásra vár** kártyán várakozik. Nyomd meg valamelyiken a **Jóváhagyás** gombot. A szavak önmagukban egyetlen új eszközt sem engednek be, lásd [Példányok párosítása](offsite-recovery.md#pairing).
 
 A telefon újabb példányként csatlakozik a csoporthoz, és megkapja annak minden szerverét. Azt, hogy mi fut az egyes szervereken, bejelentkezés nélkül, a csoporton keresztül olvassa: otthon közvetlenül, otthonon kívül a relén át. Magának a csoportnak a működését a [Példányok párosítása](offsite-recovery.md#pairing) írja le.
 
 Az alkalmazás a csoport reléjén keresztül csatlakozik, otthon is. Ha a példányaid reléje **Saját szerver** beállításon van, olvasd be a kódot: abban benne van a relay címe, a tizenkét szóban önmagában nincs. Az **Ez a példány** választásakor a telefon követi a példányaidat arra a relayre, és amíg az nem működik, a **ParleyPort** relayt használja.
 
-A szerver mellett lévő **Leválasztás** leveszi azt a telefonról. Amikor az utolsót is leveszed, a telefon kilép a csoportból.
+A példány mellett lévő **Leválasztás** leveszi azt a telefonról. Amikor az utolsót is leveszed, a telefon kilép a csoportból.
 
 ## Otthonról távol {#away}
 
-Az alkalmazás először a szerver saját címén próbálkozik. Ha az nem válaszol, például mobilhálózaton, a szerver felületét a csoport relayén keresztül nyitja meg. A csoport olyan szervere, amelynek címét az alkalmazás még nem ismeri, ugyanígy nyílik meg. Ha sem a cím, sem a relay nem válaszol, a **Szerver** lapon ez látszik: **Nem elérhető**.
+Az alkalmazás először a szerver saját címén próbálkozik. Ha az nem válaszol, például mobilhálózaton, a szerver felületét a csoport relayén keresztül nyitja meg. A csoport olyan szervere, amelynek címét az alkalmazás még nem ismeri, ugyanígy nyílik meg. Ha sem a cím, sem a relay nem válaszol, a **Példányok** lapon ez látszik: **Nem elérhető**.
 
 A relayen át az oldal azt éri el, amit egy párosított telefon otthon, ahogy lent le van írva. A jelszavas bejelentkezés és a fájlmentés csak a szerver saját címén működik. A folyamatjelzők kétmásodpercenként frissülnek folyamatos helyett. A felület fájljai az első látogatás után a telefonon maradnak, így a későbbi látogatások gyorsabban töltenek be. A 10.0.0-nál régebbi szerver csak a saját címén nyílik meg.
 
 Az alkalmazás csak akkor fogad el választ, ha a szerver azt azzal a kulccsal írta alá, amelyet az alkalmazás a szerverrel való első találkozáskor rögzített. Ha a szerver később más kulccsal válaszol, az alkalmazás megmutatja az új kulcs ujjlenyomatát, és az oldal csak azután nyílik meg, hogy megbízhatónak jelölted.
 
-## Szerverváltás {#switch}
+## Példányváltás {#switch}
 
-A **Szerver** lap egyszerre egy szervert mutat a feladataival, az utolsó futásaival és az állapotával, amely **Online** vagy **Nem elérhető**. Itt elindíthatsz egy feladatot, vagy megszakíthatsz egy futót. Ha több szervered van, felül a névre koppintva váltasz.
+A **Példányok** lap egyszerre egy példányt mutat a feladataival, az utolsó futásaival és az állapotával, amely **Csatlakozva** vagy **Nem elérhető**. Itt elindíthatsz egy feladatot, vagy megszakíthatsz egy futót. Ha több példányod van, felül a névre koppintva váltasz.
 
-Koppints a **Teljes felület megnyitása** gombra, és a szerver saját oldalai egy ablakban nyílnak meg, otthon közvetlenül, máskor a relayen át. A szerver neve melletti vissza nyíl bezárja.
+Koppints a **Teljes felület megnyitása** gombra, és a példány saját oldalai egy ablakban nyílnak meg, otthon közvetlenül, máskor a relayen át. A példány neve melletti vissza nyíl bezárja.
 
 ## Bejelentkezve a párosított telefonon {#sign-in}
 
@@ -115,13 +115,13 @@ A [csomópontokat](nodes.md) a webes felületen kezeled. Egy párosított telefo
 
 ## Beállítások {#settings}
 
-A fogaskerék megnyitja az alkalmazás beállításait. A tárhely, az ütemezés, a helyreállítási kulcs, a hozzáférés és a szerver mellett ezeket találod ott:
+A fogaskerék megnyitja az alkalmazás beállításait. A tárhely, az ütemezés, a helyreállítási kulcs, a hozzáférés és a példányok mellett ezeket találod ott:
 
-- **Megjelenés:** világos vagy sötét, színek, sarkok, címkék, animációk és még több. A megjelenés csak erre a telefonra vonatkozik, a szervereid maradnak, ahogy vannak. A bezárt értesítéseket is itt hozhatod vissza.
+- **Megjelenés:** világos vagy sötét, színek, sarkok, címkék, animációk és még több. A megjelenés csak erre a telefonra vonatkozik, a példányaid maradnak, ahogy vannak. A bezárt értesítéseket is itt hozhatod vissza.
 - **Appzár:** az alkalmazás megnyitásakor a képernyőzárat kéri, ha szeretnéd, ujjlenyomattal vagy arccal, és a választott idő után újra.
 - **„Mentés most” csempe:** felveszi a csempét a gyorsbeállításokba.
-- **Beállítások biztonsági mentése:** fájlba menti a szervereidet és az alkalmazás beállításait, és vissza is hozza őket. Jelszóval az egész fájl titkosított, és a belépési adataidat is tartalmazhatja. Mielőtt bármit lecserélne, az alkalmazás megmutatja, mi van a fájlban.
-- **Infó:** a verzió, **Újdonságok**, az összetevők és egy kimásolható jelentés, ha valami elromlik. Nincs benne cím, név vagy kifejezés.
+- **Beállítások biztonsági mentése:** fájlba menti a példányaidat és az alkalmazás beállításait, és vissza is hozza őket. Jelszóval az egész fájl titkosított, és a belépési adataidat is tartalmazhatja. Mielőtt bármit lecserélne, az alkalmazás megmutatja, mi van a fájlban.
+- **Infó:** a verzió, **Újdonságok**, az összetevők és egy kimásolható **Hibajelentés**, ha valami elromlik. Nincs benne cím, név vagy kifejezés.
 
 Az alkalmazás a telefonod nyelvén beszél.
 

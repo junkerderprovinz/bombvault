@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">บันทึกลงดาวน์โหลดแล้ว: %1$s</string>
     <string name="save_failed">ไม่สามารถบันทึกไฟล์ได้: %1$s</string>
-    <string name="save_untrusted">ใบรับรองของเซิร์ฟเวอร์เปลี่ยนไป เปิดเซิร์ฟเวอร์อีกครั้งเพื่อตรวจสอบใบรับรองใหม่</string>
+    <string name="save_untrusted">ใบรับรองของอินสแตนซ์เปลี่ยนไป เปิดอินสแตนซ์อีกครั้งเพื่อตรวจสอบใบรับรองใหม่</string>
     <string name="no_app">ไม่มีแอปในโทรศัพท์เครื่องนี้ที่เปิดลิงก์นี้ได้</string>
-    <string name="relay_no_download">การบันทึกไฟล์ใช้ได้เฉพาะที่ที่อยู่ของเซิร์ฟเวอร์เอง ไม่ใช่ผ่านรีเลย์</string>
-    <string name="page_crashed">หน้าเว็บขัดข้อง แอปจึงปิดหน้านั้น เปิดเซิร์ฟเวอร์ใหม่อีกครั้ง</string>
+    <string name="relay_no_download">การบันทึกไฟล์ใช้ได้เฉพาะที่ที่อยู่ของอินสแตนซ์เอง ไม่ใช่ผ่านรีเลย์</string>
+    <string name="page_crashed">หน้าเว็บขัดข้อง แอปจึงปิดหน้านั้น เปิดอินสแตนซ์อีกครั้ง</string>
     <string name="lock_title">แอปถูกล็อกอยู่</string>
     <string name="lock_hint">ปลดล็อกด้วยการล็อกหน้าจอเพื่อดำเนินการต่อ</string>
     <string name="lock_unlock">ปลดล็อก</string>

@@ -23,6 +23,7 @@ import bombvault.halleluja.design.model.PlanPart
 import bombvault.halleluja.design.model.Rhythm
 import bombvault.halleluja.design.model.Span
 import bombvault.halleluja.design.model.Timing
+import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimPictures
@@ -38,16 +39,24 @@ fun BackupScreen(c: AppController) = TabPage(c, stringResource(R.string.ui_tab_b
     if (ui.hero == Hero.Running) RunCard(c, ui)
     PlansCard(c)
     Card(stringResource(R.string.ui_card_quick)) {
-        ListRow(stringResource(R.string.ui_quick_missing), glyph = GlimGlyphs.backupNow, onClick = { c.window = Window.Quick(Lot.Missing) })
-        ListRow(stringResource(R.string.ui_quick_updated), glyph = GlimGlyphs.update, onClick = { c.window = Window.Quick(Lot.Updated) })
+        ListRow(stringResource(R.string.ui_quick_missing), glyph = GlimGlyphs.backupNow, onClick = { c.window = Window.Quick(Lot.Missing) }) {
+            if (ui.loaded) LotBadge(ui.missing.size)
+        }
+        ListRow(stringResource(R.string.ui_quick_updated), glyph = GlimGlyphs.update, onClick = { c.window = Window.Quick(Lot.Updated) }) {
+            if (ui.loaded) LotBadge(ui.updated.size)
+        }
         ListRow(stringResource(R.string.ui_quick_gone), glyph = GlimGlyphs.prune, onClick = { c.window = Window.Quick(Lot.Removed) })
     }
     AppsCard(c, ui)
     Card(stringResource(R.string.ui_card_folders)) {
-        if (ui.folders.isEmpty()) GlimEmptyState(stringResource(R.string.ui_folders_none), art = GlimPictures.empty, hint = stringResource(R.string.ui_folders_none_sub), nested = true)
+        if (ui.folders.isEmpty()) {
+            GlimEmptyState(stringResource(R.string.ui_folders_none), art = GlimPictures.empty, nested = true) {
+                Btn(stringResource(R.string.ui_folder_add), GlimGlyphs.folderAdd, { c.window = Window.PickFolder(FolderUse.Backup) }, main = true, key = true)
+            }
+        }
         ui.folders.forEach { f ->
             ListRow(f.name, glyph = GlimGlyphs.folder, sub = f.path + " · " + sizeOf(f.bytes)) {
-                AskBtn(stringResource(R.string.ui_remove), GlimGlyphs.trash, stringResource(R.string.ui_remove_ask), { c.removeFolder(f) })
+                AskBtn(stringResource(R.string.ui_remove), GlimGlyphs.trash, stringResource(R.string.ui_remove_ask), { c.removeFolder(f) }, lone = true)
             }
         }
     }
@@ -60,7 +69,7 @@ fun BackupScreen(c: AppController) = TabPage(c, stringResource(R.string.ui_tab_b
 }
 
 @Composable
-private fun PlansCard(c: AppController) = Card(stringResource(R.string.ui_card_plans)) {
+private fun PlansCard(c: AppController) = Card(stringResource(R.string.ui_card_plans), stringResource(R.string.ui_plans_tip)) {
     val timing = if (c.scheduleOn) timingText(c.timing) + ", " + conditionsText(c.onlyWifi, c.onlyCharging) else stringResource(R.string.ui_sched_off)
     ListRow(
         stringResource(R.string.ui_plan_main), glyph = GlimGlyphs.schedules,
@@ -69,7 +78,7 @@ private fun PlansCard(c: AppController) = Card(stringResource(R.string.ui_card_p
     )
     c.plans.forEach { p ->
         ListRow(p.name, glyph = if (p.cleanup) GlimGlyphs.prune else GlimGlyphs.schedules, sub = planText(p)) {
-            AskBtn(stringResource(R.string.ui_delete), GlimGlyphs.trash, stringResource(R.string.ui_delete_ask), { c.deletePlan(p) })
+            AskBtn(stringResource(R.string.ui_delete), GlimGlyphs.trash, stringResource(R.string.ui_delete_ask), { c.deletePlan(p) }, lone = true)
         }
     }
 }
@@ -114,6 +123,7 @@ private fun AppsCard(c: AppController, ui: BackupUi) {
             }
             return@Card
         }
+        ListMarks(c, ui.apps.map { it.packageName }) { marked, of -> pluralStringResource(R.plurals.ui_marks_apps, of, marked, of) }
         ui.apps.take(FIRST_APPS).forEach { app ->
             val id = app.packageName
             val out = id in ui.excluded
@@ -145,21 +155,15 @@ fun MarkRow(
     longClickLabel = stringResource(R.string.ui_sel_mark),
 )
 
-/** The rows of the page that can be marked. */
+/** How many apps a quick action would take, or that it has none left. */
 @Composable
-fun backupKeys(c: AppController): List<String> {
-    val ui by c.backup.state.collectAsState()
-    return ui.apps.take(FIRST_APPS).map { it.packageName }
-}
+fun LotBadge(count: Int) = if (count == 0) OkBadge(stringResource(R.string.ui_quick_done)) else GlimBadge(count.toString())
 
 @Composable
 fun BackupMarked(c: AppController) {
     val ui by c.backup.state.collectAsState()
     val allOut = c.marked.selected.all { it in ui.excluded }
-    Btn(
-        stringResource(if (allOut) R.string.ui_sel_include else R.string.ui_sel_exclude),
-        if (allOut) GlimGlyphs.add else GlimGlyphs.reject, c::moveMarked,
-    )
+    IconBtn(stringResource(if (allOut) R.string.ui_sel_include else R.string.ui_sel_exclude), if (allOut) GlimGlyphs.shieldOn else GlimGlyphs.shieldOff, c::moveMarked)
     Btn(stringResource(R.string.ui_backup_now), GlimGlyphs.backupNow, { c.backup(c.marked.selected.toList()) }, main = true)
 }
 
@@ -189,7 +193,7 @@ fun PlanSheet(c: AppController, close: () -> Unit) {
     var rhythm by remember { mutableStateOf(Timing()) }
     var minutes by remember { mutableIntStateOf(PLAN_MINUTES) }
     BottomSheet(
-        backUp, close, stringResource(if (cleanup) R.string.ui_plan_clean_tip else R.string.ui_plan_new_tip),
+        backUp, close,
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
             Btn(
@@ -219,7 +223,7 @@ fun PlanSheet(c: AppController, close: () -> Unit) {
         Field(stringResource(R.string.ui_plan_name), name)
         if (cleanup) {
             val which = stringResource(R.string.ui_plan_which)
-            FormRow(which, stringResource(R.string.ui_plan_which_tip)) { Dropdown(which, OLDER.map { Choice(it, olderText(it)) }, older, { older = it }) }
+            FormRow(which) { Dropdown(which, OLDER.map { Choice(it, olderText(it)) }, older, { older = it }) }
         } else {
             GroupHead(stringResource(R.string.ui_plan_parts))
             PlanPart.entries.forEach { part ->

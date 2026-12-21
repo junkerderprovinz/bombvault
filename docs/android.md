@@ -1,8 +1,8 @@
 # Android app
 
-The Android app does two things, and you can use either one or both. It backs up the phone itself, with its apps and folders, and it controls the BombVault servers of your group. When you open it for the first time, it asks whether you want to **Back up this phone**, **Control a server** or both. You can add the other one later in the settings.
+The Android app does two things, and you can use either one or both. It backs up the phone itself, with its apps and folders, and it controls the BombVault instances of your group. When you open it for the first time, it asks whether you want to **Back up this phone**, **Control an instance** or both. You can add the other one later in the settings.
 
-The tabs at the bottom are **Overview**, **Back up**, **Restore**, **History** and **Server**. The overview shows the last and the next backup, how your servers are doing and, under **This needs you**, what is still open, such as a recovery key you haven't written down.
+The tabs at the bottom are **Overview**, **Back up**, **Restore**, **History** and **Instances**. The overview shows the last and the next backup, how your instances are doing and, under **This needs you**, what is still open, such as a recovery key you haven't written down.
 
 ## Getting the app {#install}
 
@@ -24,9 +24,9 @@ While BombVault runs, a notification keeps it alive, and it starts again after a
 Choose it under **Settings, Storage place**:
 
 - **On this phone:** a folder in the phone storage, on an SD card or on a USB stick.
-- **On the network:** SMB, SFTP, WebDAV or a paired BombVault server.
+- **On the network:** SMB, SFTP or WebDAV.
 - **In the cloud:** Google Drive, OneDrive, Dropbox and others with a sign-in in the browser, services such as MEGA and Proton Drive with your login, others with an API key or token from your account, and Nextcloud, ownCloud, OpenCloud, OxiCloud or Seafile on your own server. If your account uses two-factor sign-in, you can also enter the code for MEGA, Proton Drive, iCloud Drive and Internxt.
-- **Object storage:** Amazon S3 and services that work like it.
+- **Object storage:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift and many more, with **Custom S3** for any other service that works like S3.
 
 BombVault connects before it saves anything, so a wrong address or password shows up right away. When the place gets full, the overview says so and **Make room** lists the backups you can delete. Protected backups and the newest one always stay.
 
@@ -62,28 +62,28 @@ Install the app on the new phone and tap **Move from an old phone**. Plug in the
 ## Pairing by QR code {#pairing}
 
 1. On any server of your group, open **Settings, Pairing** and choose **Show phrase**. The twelve words appear with a QR code beside them.
-2. In the app, open **Settings, Server** and tap **Pair server**. Tap **Scan QR code** and point the phone at the code, or paste or type the words. Android asks for the camera the first time you open the scanner.
+2. In the app, open **Settings, Instances** and tap **Pair instance**. Tap **Scan QR code** and point the phone at the code, or paste or type the words. Android asks for the camera the first time you open the scanner.
 3. The phone then waits in the **Waiting for approval** card under **Settings, Pairing** on the servers of the group. Press **Approve** on one of them. The words alone let no new device in, see [Pairing instances](offsite-recovery.md#pairing).
 
 The phone joins the group like another instance and gets every server in it. It reads what runs on each server through the group without a sign-in, at home directly and away from home over the relay. How the group itself works is described under [Pairing instances](offsite-recovery.md#pairing).
 
 The app joins the group through its relay, also at home. If your instances use a **Self-hosted** relay, scan the code: it carries the relay's address, and the twelve words alone don't. With **This instance**, the phone follows your instances to that relay and uses **ParleyPort** while that relay is down.
 
-**Unpair** beside a server takes it off the phone. When you unpair the last one, the phone leaves the group.
+**Unpair** beside an instance takes it off the phone. When you unpair the last one, the phone leaves the group.
 
 ## Away from home {#away}
 
-The app first tries a server at its own address. When that does not answer, as on the mobile network, it opens the server's interface through the group's relay instead. A server of the group whose address the app does not know yet opens the same way. If neither the address nor the relay answers, the **Server** tab shows it as **Unreachable**.
+The app first tries a server at its own address. When that does not answer, as on the mobile network, it opens the server's interface through the group's relay instead. A server of the group whose address the app does not know yet opens the same way. If neither the address nor the relay answers, the **Instances** tab shows it as **Unreachable**.
 
 Over the relay the page reaches what a paired phone reaches at home, described below. Signing in with the password and saving files work only at the server's own address. Progress bars update every two seconds instead of continuously. The interface's files stay on the phone after the first visit, so later visits load faster. A server older than 10.0.0 opens only at its own address.
 
 The app takes an answer only when the server signed it with the key the app pinned when it first met that server. If the server later answers with another key, the app shows you the new key's fingerprint, and the page opens only after you trust it.
 
-## Switching servers {#switch}
+## Switching instances {#switch}
 
-The **Server** tab shows one server at a time, with its jobs, its latest runs and whether it is **Online** or **Unreachable**. You can start a job there, or cancel one that runs. If you have more than one server, tap its name at the top to switch.
+The **Instances** tab shows one instance at a time, with its jobs, its latest runs and whether it is **Connected** or **Unreachable**. You can start a job there, or cancel one that runs. If you have more than one instance, tap its name at the top to switch.
 
-**Open the full interface** opens the server's own pages in a window, directly at home and through the relay otherwise. The back arrow beside the server's name closes it.
+**Open the full interface** opens the instance's own pages in a window, directly at home and through the relay otherwise. The back arrow beside the instance's name closes it.
 
 ## Signed in on a paired phone {#sign-in}
 
@@ -115,13 +115,13 @@ A phone paired before 10.0.0 starts signing its calls on its first visit after t
 
 ## Settings {#settings}
 
-The gear opens the app's settings. Besides storage place, schedule, recovery key, access and server you find there:
+The gear opens the app's settings. Besides storage place, schedule, recovery key, access and instances you find there:
 
-- **Appearance:** light or dark, colours, corners, labels, animation and more. The look belongs to this phone and leaves your servers as they are. Notices you closed come back here too.
+- **Appearance:** light or dark, colours, corners, labels, animation and more. The look belongs to this phone and leaves your instances as they are. Notices you closed come back here too.
 - **App lock:** asks for your screen lock when you open the app, with a fingerprint or face if you like, and again after the time you choose.
 - **Back up now tile:** adds the tile to the quick settings.
-- **Settings backup:** saves your servers and the app's settings in a file and brings them back. With a password the whole file is encrypted and can hold your logins. Before anything is replaced, the app shows what the file contains.
-- **Info:** the version, **What's new**, the components, and a report to copy when something goes wrong. The report contains no address, name or phrase.
+- **Settings backup:** saves your instances and the app's settings in a file and brings them back. With a password the whole file is encrypted and can hold your logins. Before anything is replaced, the app shows what the file contains.
+- **Info:** the version, **What's new**, the components, and a **Bug report** to copy when something goes wrong. The report contains no address, name or phrase.
 
 The app speaks the language of your phone.
 

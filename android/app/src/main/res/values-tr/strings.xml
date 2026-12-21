@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">İndirilenler klasörüne kaydedildi: %1$s</string>
     <string name="save_failed">Dosya kaydedilemedi: %1$s</string>
-    <string name="save_untrusted">Sunucunun sertifikası değişti. Yenisini kontrol etmek için sunucuyu tekrar aç.</string>
+    <string name="save_untrusted">Kurulumun sertifikası değişti. Yenisini kontrol etmek için kurulumu tekrar aç.</string>
     <string name="no_app">Bu telefonda bu bağlantıyı açan bir uygulama yok.</string>
-    <string name="relay_no_download">Dosya kaydetme yalnızca sunucunun kendi adresinde çalışır, röle üzerinden çalışmaz.</string>
-    <string name="page_crashed">Sayfa çöktü, bu yüzden uygulama onu kapattı. Sunucuyu tekrar aç.</string>
+    <string name="relay_no_download">Dosya kaydetme yalnızca kurulumun kendi adresinde çalışır, röle üzerinden çalışmaz.</string>
+    <string name="page_crashed">Sayfa çöktü, bu yüzden uygulama onu kapattı. Kurulumu tekrar aç.</string>
     <string name="lock_title">Uygulama kilitli</string>
     <string name="lock_hint">Devam etmek için ekran kilidinizle açın.</string>
     <string name="lock_unlock">Kilidi aç</string>

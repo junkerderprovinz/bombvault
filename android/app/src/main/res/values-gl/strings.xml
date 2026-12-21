@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Gardado en Descargas: %1$s</string>
     <string name="save_failed">Non se puido gardar o ficheiro: %1$s</string>
-    <string name="save_untrusted">O certificado do servidor cambiou. Abre o servidor de novo para comprobar o novo certificado.</string>
+    <string name="save_untrusted">O certificado da instancia cambiou. Abre a instancia de novo para comprobar o novo certificado.</string>
     <string name="no_app">Ningunha app deste teléfono abre esta ligazón.</string>
-    <string name="relay_no_download">Gardar ficheiros só funciona no enderezo propio do servidor, non a través do relé.</string>
-    <string name="page_crashed">A páxina bloqueouse, así que a app pechouna. Volve abrir o servidor.</string>
+    <string name="relay_no_download">Gardar ficheiros só funciona no enderezo propio da instancia, non a través do relé.</string>
+    <string name="page_crashed">A páxina bloqueouse, así que a app pechouna. Volve abrir a instancia.</string>
     <string name="lock_title">Aplicación bloqueada</string>
     <string name="lock_hint">Desbloquea co bloqueo de pantalla para continuar.</string>
     <string name="lock_unlock">Desbloquear</string>

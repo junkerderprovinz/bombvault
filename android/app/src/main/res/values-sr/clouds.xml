@@ -26,5 +26,10 @@
     <string name="cloud_again">Пријави се поново</string>
     <string name="cloud_renewed">Пријава поново ради. Твоје копије се настављају као пре.</string>
     <string name="cloud_other_account">Твоје копије нису на овом налогу. Пријави се претходним налогом.</string>
-    <string name="cloud_other_server">Твоје копије нису на овом серверу. Изабери претходни или ново место за њих.</string>
+    <string name="cloud_other_server">Твоје копије нису на овој инстанци. Изабери претходну инстанцу или ново место за њих.</string>
+    <string name="cloud_account">Налог за складиште</string>
+    <string name="cloud_auth">Адреса за пријаву</string>
+    <string name="cloud_project">Пројекат</string>
+    <string name="cloud_domain">Домен</string>
+    <string name="cloud_api_password">API лозинка</string>
 </resources>

@@ -26,5 +26,10 @@
     <string name="cloud_again">Log masuk semula</string>
     <string name="cloud_renewed">Anda sudah log masuk semula. Sandaran anda diteruskan seperti biasa.</string>
     <string name="cloud_other_account">Sandaran anda tiada dalam akaun ini. Log masuk dengan akaun yang anda gunakan dahulu.</string>
-    <string name="cloud_other_server">Sandaran anda tiada pada pelayan ini. Pilih pelayan yang anda gunakan dahulu, atau tempat baharu untuknya.</string>
+    <string name="cloud_other_server">Sandaran anda tiada pada instans ini. Pilih instans yang anda gunakan sebelum ini, atau tempat baharu untuknya.</string>
+    <string name="cloud_account">Akaun storan</string>
+    <string name="cloud_auth">Alamat log masuk</string>
+    <string name="cloud_project">Projek</string>
+    <string name="cloud_domain">Domain</string>
+    <string name="cloud_api_password">Kata laluan API</string>
 </resources>

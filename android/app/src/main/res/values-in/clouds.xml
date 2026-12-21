@@ -26,5 +26,10 @@
     <string name="cloud_again">Masuk lagi</string>
     <string name="cloud_renewed">Kamu sudah masuk lagi. Cadanganmu berlanjut seperti biasa.</string>
     <string name="cloud_other_account">Cadanganmu tidak ada di akun ini. Masuklah dengan akun yang kamu pakai sebelumnya.</string>
-    <string name="cloud_other_server">Cadanganmu tidak ada di server ini. Pilih server yang kamu pakai sebelumnya, atau tempat baru untuknya.</string>
+    <string name="cloud_other_server">Cadanganmu tidak ada di instans ini. Pilih instans yang kamu pakai sebelumnya, atau tempat baru untuknya.</string>
+    <string name="cloud_account">Akun penyimpanan</string>
+    <string name="cloud_auth">Alamat masuk</string>
+    <string name="cloud_project">Proyek</string>
+    <string name="cloud_domain">Domain</string>
+    <string name="cloud_api_password">Kata sandi API</string>
 </resources>

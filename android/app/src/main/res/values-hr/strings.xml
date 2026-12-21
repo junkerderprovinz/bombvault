@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Spremljeno u Preuzimanja: %1$s</string>
     <string name="save_failed">Datoteku nije bilo moguće spremiti: %1$s</string>
-    <string name="save_untrusted">Certifikat poslužitelja se promijenio. Otvori poslužitelj ponovno da provjeriš novi.</string>
+    <string name="save_untrusted">Certifikat instance se promijenio. Ponovno otvori instancu da provjeriš novi.</string>
     <string name="no_app">Nijedna aplikacija na ovom telefonu ne otvara ovu poveznicu.</string>
-    <string name="relay_no_download">Spremanje datoteka radi samo na vlastitoj adresi poslužitelja, ne preko releja.</string>
-    <string name="page_crashed">Stranica se srušila pa ju je aplikacija zatvorila. Ponovno otvorite poslužitelj.</string>
+    <string name="relay_no_download">Spremanje datoteka radi samo na vlastitoj adresi instance, ne preko releja.</string>
+    <string name="page_crashed">Stranica se srušila pa ju je aplikacija zatvorila. Ponovno otvori instancu.</string>
     <string name="lock_title">Aplikacija je zaključana</string>
     <string name="lock_hint">Za nastavak otključaj zaključavanjem zaslona.</string>
     <string name="lock_unlock">Otključaj</string>

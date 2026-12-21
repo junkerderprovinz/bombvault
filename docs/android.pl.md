@@ -1,8 +1,8 @@
 # Aplikacja na Androida
 
-Aplikacja na Androida robi dwie rzeczy i możesz korzystać z jednej albo z obu. Tworzy kopię samego telefonu z jego aplikacjami i folderami oraz steruje serwerami BombVault twojej grupy. Przy pierwszym otwarciu pyta, czego chcesz: **Kopia zapasowa tego telefonu**, **Sterowanie serwerem** czy obu naraz. Drugą rzecz możesz dodać później w ustawieniach.
+Aplikacja na Androida robi dwie rzeczy i możesz korzystać z jednej albo z obu. Tworzy kopię samego telefonu z jego aplikacjami i folderami oraz steruje instancjami BombVault twojej grupy. Przy pierwszym otwarciu pyta, czego chcesz: **Kopia zapasowa tego telefonu**, **Steruj instancją** czy obu naraz. Drugą rzecz możesz dodać później w ustawieniach.
 
-Na dole są karty **Przegląd**, **Kopia**, **Przywracanie**, **Historia** i **Serwer**. Przegląd pokazuje ostatnią i następną kopię, stan twoich serwerów, a w części **To czeka na ciebie** to, co zostało jeszcze do zrobienia, na przykład klucz odzyskiwania, którego nie masz jeszcze zapisanego.
+Na dole są karty **Przegląd**, **Kopia**, **Przywracanie**, **Historia** i **Instancje**. Przegląd pokazuje ostatnią i następną kopię, stan twoich instancji, a w części **To czeka na ciebie** to, co zostało jeszcze do zrobienia, na przykład klucz odzyskiwania, którego nie masz jeszcze zapisanego.
 
 ## Instalacja aplikacji {#install}
 
@@ -24,9 +24,9 @@ Dopóki BombVault działa, widzisz powiadomienie, dzięki któremu Android go ni
 Wybierasz je w **Ustawienia, Miejsce zapisu**:
 
 - **Na tym telefonie:** folder w pamięci telefonu, na karcie SD albo na pendrivie.
-- **W sieci:** SMB, SFTP, WebDAV albo sparowany serwer BombVault.
+- **W sieci:** SMB, SFTP albo WebDAV.
 - **W chmurze:** Google Drive, OneDrive, Dropbox i inne z logowaniem w przeglądarce, usługi takie jak MEGA i Proton Drive z twoimi danymi logowania, inne z kluczem API lub tokenem z twojego konta oraz Nextcloud, ownCloud, OpenCloud, OxiCloud albo Seafile na twoim własnym serwerze. Jeśli twoje konto używa logowania dwuetapowego, w MEGA, Proton Drive, iCloud Drive i Internxt możesz wpisać też kod.
-- **Magazyn obiektowy:** Amazon S3 i usługi, które działają tak samo.
+- **Magazyn obiektowy:** Amazon S3, Backblaze B2, Azure Blob Storage, OpenStack Swift i wiele innych, a do każdej innej usługi, która działa jak S3, służy **Własne S3**.
 
 BombVault sprawdza połączenie, zanim cokolwiek zapisze, więc zły adres albo hasło widać od razu. Gdy kończy się miejsce, przegląd o tym mówi, a **Zrób miejsce** pokazuje kopie, które możesz usunąć. Chronione kopie i najnowsza zawsze zostają.
 
@@ -62,28 +62,28 @@ Zainstaluj aplikację na nowym telefonie i stuknij **Przenieś ze starego telefo
 ## Parowanie kodem QR {#pairing}
 
 1. Na dowolnym serwerze swojej grupy otwórz **Ustawienia, Parowanie** i wybierz **Pokaż frazę**. Pojawi się dwanaście słów, a obok nich kod QR.
-2. W aplikacji otwórz **Ustawienia, Serwer** i stuknij **Sparuj serwer**. Stuknij **Zeskanuj kod QR** i skieruj telefon na kod albo wklej lub wpisz słowa. Przy pierwszym otwarciu skanera Android prosi o dostęp do aparatu.
+2. W aplikacji otwórz **Ustawienia, Instancje** i stuknij **Sparuj instancję**. Stuknij **Zeskanuj kod QR** i skieruj telefon na kod albo wklej lub wpisz słowa. Przy pierwszym otwarciu skanera Android prosi o dostęp do aparatu.
 3. Telefon czeka potem w karcie **Czeka na zatwierdzenie** w **Ustawienia, Parowanie** na serwerach grupy. Naciśnij **Zatwierdź** na jednym z nich. Same słowa nie wpuszczają żadnego nowego urządzenia, zobacz [Parowanie instancji](offsite-recovery.md#pairing).
 
 Telefon dołącza do grupy jak kolejna instancja i dostaje wszystkie jej serwery. To, co działa na każdym serwerze, odczytuje przez grupę bez logowania, w domu bezpośrednio, a poza domem przez przekaźnik. Jak działa sama grupa, opisuje [Parowanie instancji](offsite-recovery.md#pairing).
 
 Aplikacja dołącza do grupy przez jej przekaźnik, także w domu. Jeśli przekaźnik twoich instancji jest ustawiony na **Własny**, zeskanuj kod: zawiera adres przekaźnika, którego w samych dwunastu słowach nie ma. Przy opcji **Ta instancja** telefon przechodzi razem z twoimi instancjami na ten przekaźnik, a gdy ten nie działa, korzysta z **ParleyPort**.
 
-**Rozłącz** obok serwera usuwa go z telefonu. Gdy usuniesz ostatni, telefon opuści grupę.
+**Rozłącz** obok instancji usuwa ją z telefonu. Gdy usuniesz ostatnią, telefon opuści grupę.
 
 ## Poza domem {#away}
 
-Aplikacja najpierw próbuje połączyć się z serwerem pod jego własnym adresem. Gdy ten nie odpowiada, na przykład w sieci komórkowej, otwiera interfejs serwera przez przekaźnik grupy. Serwer grupy, którego adresu aplikacja jeszcze nie zna, otwiera się tak samo. Jeśli nie odpowiada ani adres, ani przekaźnik, karta **Serwer** pokazuje go jako **Nieosiągalne**.
+Aplikacja najpierw próbuje połączyć się z serwerem pod jego własnym adresem. Gdy ten nie odpowiada, na przykład w sieci komórkowej, otwiera interfejs serwera przez przekaźnik grupy. Serwer grupy, którego adresu aplikacja jeszcze nie zna, otwiera się tak samo. Jeśli nie odpowiada ani adres, ani przekaźnik, karta **Instancje** pokazuje go jako **Nieosiągalne**.
 
 Przez przekaźnik strona sięga tego, czego sparowany telefon sięga w domu, jak opisano niżej. Logowanie hasłem i zapisywanie plików działają tylko pod własnym adresem serwera. Paski postępu odświeżają się co dwie sekundy, a nie na bieżąco. Pliki interfejsu zostają w telefonie po pierwszej wizycie, więc kolejne wizyty ładują się szybciej. Serwer starszy niż 10.0.0 otwiera się tylko pod własnym adresem.
 
 Aplikacja przyjmuje odpowiedź tylko wtedy, gdy serwer podpisał ją kluczem, który aplikacja przypięła przy pierwszym kontakcie z tym serwerem. Jeśli serwer później odpowie innym kluczem, aplikacja pokaże ci odcisk nowego klucza, a strona otworzy się dopiero wtedy, gdy mu zaufasz.
 
-## Przełączanie serwerów {#switch}
+## Przełączanie instancji {#switch}
 
-Karta **Serwer** pokazuje jeden serwer naraz, z jego zadaniami, ostatnimi przebiegami i stanem **Online** albo **Nieosiągalne**. Możesz tam uruchomić zadanie albo przerwać trwające. Jeśli masz więcej serwerów, stuknij nazwę u góry, żeby przełączyć.
+Karta **Instancje** pokazuje jedną instancję naraz, z jej zadaniami, ostatnimi przebiegami i stanem **Połączono** albo **Nieosiągalne**. Możesz tam uruchomić zadanie albo przerwać trwające. Jeśli masz więcej instancji, stuknij nazwę u góry, żeby przełączyć.
 
-Stuknij **Otwórz pełny interfejs**, a strony serwera otworzą się w oknie, w domu bezpośrednio, a poza nim przez przekaźnik. Zamyka je strzałka wstecz obok nazwy serwera.
+Stuknij **Otwórz pełny interfejs**, a strony instancji otworzą się w oknie, w domu bezpośrednio, a poza nim przez przekaźnik. Zamyka je strzałka wstecz obok nazwy instancji.
 
 ## Logowanie na sparowanym telefonie {#sign-in}
 
@@ -114,13 +114,13 @@ Telefon sparowany przed wersją 10.0.0 zaczyna podpisywać swoje wywołania przy
 
 ## Ustawienia {#settings}
 
-Koło zębate otwiera ustawienia aplikacji. Oprócz miejsca zapisu, harmonogramu, klucza odzyskiwania, dostępu i serwera znajdziesz tam:
+Koło zębate otwiera ustawienia aplikacji. Oprócz miejsca zapisu, harmonogramu, klucza odzyskiwania, dostępu i instancji znajdziesz tam:
 
-- **Wygląd:** jasny lub ciemny, kolory, rogi, etykiety, animacje i inne. Wygląd dotyczy tylko tego telefonu, a twoje serwery zostają takie, jakie są. Tu też przywrócisz zamknięte powiadomienia.
+- **Wygląd:** jasny lub ciemny, kolory, rogi, etykiety, animacje i inne. Wygląd dotyczy tylko tego telefonu, a twoje instancje zostają takie, jakie są. Tu też przywrócisz zamknięte powiadomienia.
 - **Blokada aplikacji:** prosi o blokadę ekranu przy otwarciu aplikacji, jeśli chcesz, odciskiem palca lub twarzą, i ponownie po wybranym czasie.
 - **Kafelek „Zrób kopię teraz”:** dodaje kafelek do szybkich ustawień.
-- **Kopia zapasowa ustawień:** zapisuje twoje serwery i ustawienia aplikacji do pliku i je przywraca. Z hasłem cały plik jest zaszyfrowany i może zawierać dane logowania. Zanim coś zostanie zastąpione, aplikacja pokazuje, co jest w pliku.
-- **Informacje:** wersja, **Nowości**, komponenty i raport do skopiowania, gdy coś pójdzie nie tak. Nie zawiera adresów, nazw ani frazy.
+- **Kopia zapasowa ustawień:** zapisuje twoje instancje i ustawienia aplikacji do pliku i je przywraca. Z hasłem cały plik jest zaszyfrowany i może zawierać dane logowania. Zanim coś zostanie zastąpione, aplikacja pokazuje, co jest w pliku.
+- **Informacje:** wersja, **Nowości**, komponenty i **Raport o błędzie** do skopiowania, gdy coś pójdzie nie tak. Nie zawiera adresów, nazw ani frazy.
 
 Aplikacja mówi językiem twojego telefonu.
 

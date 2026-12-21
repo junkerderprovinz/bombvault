@@ -41,22 +41,22 @@ fun ServerScreen(c: AppController, servers: List<Server>) = TabPage(c, stringRes
             Card(stringResource(R.string.ui_card_jobs)) { repeat(3) { GlimSkeletonRow(index = it) } }
         }
         ServerUi.Unreachable -> {
-            StatusCard(GlimRowTone.Fail, server.name, stringResource(R.string.ui_server_offline))
-            GlimNotice(stringResource(R.string.ui_server_unreach, server.name), tone = GlimNoticeTone.Fail)
+            StatusCard(GlimRowTone.Warn, server.name, stringResource(R.string.ui_unreachable))
+            GlimNotice(stringResource(R.string.ui_server_unreach, server.name), tone = GlimNoticeTone.Warn)
         }
         is ServerUi.Ready -> {
-            StatusCard(GlimRowTone.Ok, server.name, stringResource(R.string.ui_server_online))
+            StatusCard(GlimRowTone.Ok, server.name, stringResource(R.string.ui_connected))
             Jobs(c, server, ui.view.jobs)
             Runs(ui.view)
         }
     }
-    Btn(stringResource(R.string.ui_open_window), GlimGlyphs.externalLink, { c.host.openWindow(server) }, Modifier.fillMaxWidth(), main = true, key = true)
+    Btn(stringResource(R.string.ui_open_window), GlimGlyphs.link, { c.host.openWindow(server) }, Modifier.fillMaxWidth(), main = true, key = true)
 }
 
 @Composable
 private fun Jobs(c: AppController, server: Server, jobs: List<ServerJob>) = Card(stringResource(R.string.ui_card_jobs)) {
     if (jobs.isEmpty()) {
-        GlimEmptyState(stringResource(R.string.ui_server_nojobs), art = GlimPictures.emptyServer, hint = stringResource(R.string.ui_server_nojobs_sub), nested = true)
+        GlimEmptyState(stringResource(R.string.ui_server_nojobs), art = GlimPictures.emptyServer, hint = stringResource(R.string.ui_server_nojobs_sub, server.name), nested = true)
     }
     jobs.forEach { job ->
         Row(

@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Disimpan dalam Muat Turun: %1$s</string>
     <string name="save_failed">Fail tidak dapat disimpan: %1$s</string>
-    <string name="save_untrusted">Sijil pelayan telah berubah. Buka semula pelayan untuk menyemak sijil baharu.</string>
+    <string name="save_untrusted">Sijil instans telah berubah. Buka semula instans itu untuk menyemak sijil baharu.</string>
     <string name="no_app">Tiada aplikasi pada telefon ini membuka pautan ini.</string>
-    <string name="relay_no_download">Menyimpan fail hanya berfungsi pada alamat pelayan itu sendiri, bukan melalui relay.</string>
-    <string name="page_crashed">Halaman ranap, jadi aplikasi menutupnya. Buka pelayan sekali lagi.</string>
+    <string name="relay_no_download">Menyimpan fail hanya berfungsi pada alamat instans itu sendiri, bukan melalui relay.</string>
+    <string name="page_crashed">Halaman ranap, jadi apl menutupnya. Buka instans itu sekali lagi.</string>
     <string name="lock_title">Aplikasi dikunci</string>
     <string name="lock_hint">Buka kunci dengan kunci skrin anda untuk meneruskan.</string>
     <string name="lock_unlock">Buka kunci</string>

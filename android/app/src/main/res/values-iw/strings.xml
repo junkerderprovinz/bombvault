@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">נשמר בהורדות: %1$s</string>
     <string name="save_failed">לא ניתן היה לשמור את הקובץ: %1$s</string>
-    <string name="save_untrusted">תעודת השרת השתנתה. פתח שוב את השרת כדי לבדוק את התעודה החדשה.</string>
+    <string name="save_untrusted">תעודת המופע השתנתה. פתח שוב את המופע כדי לבדוק את התעודה החדשה.</string>
     <string name="no_app">אין אפליקציה בטלפון הזה שפותחת את הקישור הזה.</string>
-    <string name="relay_no_download">שמירת קבצים עובדת רק בכתובת של השרת עצמו, לא דרך הממסר.</string>
-    <string name="page_crashed">הדף קרס, ולכן האפליקציה סגרה אותו. יש לפתוח את השרת שוב.</string>
+    <string name="relay_no_download">שמירת קבצים עובדת רק בכתובת של המופע עצמו, לא דרך הממסר.</string>
+    <string name="page_crashed">הדף קרס, ולכן האפליקציה סגרה אותו. פתח את המופע שוב.</string>
     <string name="lock_title">האפליקציה נעולה</string>
     <string name="lock_hint">כדי להמשיך, בטלו את הנעילה באמצעות נעילת המסך.</string>
     <string name="lock_unlock">ביטול נעילה</string>

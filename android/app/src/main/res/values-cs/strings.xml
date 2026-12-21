@@ -2,10 +2,10 @@
 <resources>
     <string name="saved">Uloženo do Stažených souborů: %1$s</string>
     <string name="save_failed">Soubor se nepodařilo uložit: %1$s</string>
-    <string name="save_untrusted">Certifikát serveru se změnil. Otevři server znovu a zkontroluj nový.</string>
+    <string name="save_untrusted">Certifikát instance se změnil. Otevři instanci znovu a zkontroluj nový.</string>
     <string name="no_app">Žádná aplikace v telefonu tento odkaz neotevře.</string>
-    <string name="relay_no_download">Ukládání souborů funguje jen na vlastní adrese serveru, ne přes přeposílač.</string>
-    <string name="page_crashed">Stránka spadla, a proto ji aplikace zavřela. Otevři server znovu.</string>
+    <string name="relay_no_download">Ukládání souborů funguje jen na vlastní adrese instance, ne přes přeposílač.</string>
+    <string name="page_crashed">Stránka spadla, a proto ji aplikace zavřela. Otevři instanci znovu.</string>
     <string name="lock_title">Aplikace je zamčená</string>
     <string name="lock_hint">Pokračujte odemknutím zámkem obrazovky.</string>
     <string name="lock_unlock">Odemknout</string>

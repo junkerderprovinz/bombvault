@@ -26,5 +26,10 @@
     <string name="cloud_again">Opnieuw inloggen</string>
     <string name="cloud_renewed">Je bent weer ingelogd. Je back-ups gaan verder zoals voorheen.</string>
     <string name="cloud_other_account">Je back-ups staan niet in dit account. Log in met het account dat je eerder gebruikte.</string>
-    <string name="cloud_other_server">Je back-ups staan niet op deze server. Kies de server die je eerder gebruikte, of een nieuwe plek ervoor.</string>
+    <string name="cloud_other_server">Je back-ups staan niet op deze instantie. Kies de instantie die je eerder gebruikte, of een nieuwe plek ervoor.</string>
+    <string name="cloud_account">Opslagaccount</string>
+    <string name="cloud_auth">Inlogadres</string>
+    <string name="cloud_project">Project</string>
+    <string name="cloud_domain">Domein</string>
+    <string name="cloud_api_password">API-wachtwoord</string>
 </resources>

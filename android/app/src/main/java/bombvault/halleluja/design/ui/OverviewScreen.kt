@@ -1,20 +1,28 @@
 package bombvault.halleluja.design.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.EngineState
 import bombvault.halleluja.design.R
@@ -44,6 +52,7 @@ import io.github.junkerderprovinz.glimstone.GlimType
 import io.github.junkerderprovinz.glimstone.LocalGlimColors
 import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
+import io.github.junkerderprovinz.glimstone.glimType
 import io.github.junkerderprovinz.glimstone.statusFailBg
 import io.github.junkerderprovinz.glimstone.statusWarnBg
 
@@ -70,7 +79,11 @@ fun OverviewScreen(c: AppController, host: HostState) = TabPage(c, stringResourc
         LastCard(c)
         StorageCard(c)
     }
-    host.servers.forEachIndexed { i, server -> ServerCard(c, server, i) }
+    if (host.servers.isNotEmpty()) {
+        Card(stringResource(R.string.ui_tab_server)) {
+            Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) { host.servers.forEachIndexed { i, server -> InstanceCard(c, server, i) } }
+        }
+    }
 }
 
 @Composable
@@ -93,7 +106,12 @@ private fun HeroCard(c: AppController, host: HostState, ui: BackupUi) {
                     NextLine(c)
                     Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, c::backupNow, key = true)
                 }
-                Hero.Empty -> GlimCard { PictureHead(GlimPictures.emptyBackups, stringResource(R.string.ui_hero_empty), stringResource(R.string.ui_hero_empty_sub)) }
+                Hero.Empty -> GlimCard {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
+                        PictureHead(GlimPictures.emptyBackups, stringResource(R.string.ui_hero_empty), sub = stringResource(R.string.ui_hero_empty_sub))
+                        Btn(stringResource(R.string.ui_backup_now), GlimGlyphs.backupNow, c::backupNow, main = true, key = true)
+                    }
+                }
                 Hero.Done -> StatusCard(GlimRowTone.Ok, stringResource(R.string.ui_hero_done), stringResource(R.string.ui_hero_done_sub, timeAgo(ui.lastBackup))) { NextLine(c) }
             }
         }
@@ -162,12 +180,12 @@ private fun NeedsCard(c: AppController, servers: List<Server>) {
             OpenPoint.KeyNotWritten -> Need(stringResource(R.string.ui_need_key), false, open, GlimGlyphs.forward) { c.go(AppController.KEY) }
             OpenPoint.BatteryOptimised -> Need(stringResource(R.string.ui_need_battery), false, open, GlimGlyphs.forward) { c.go(AppController.ACCESS) }
             is OpenPoint.StorageFull -> Need(stringResource(R.string.ui_need_storage), false, stringResource(R.string.ui_clean), GlimGlyphs.prune) { c.window = Window.Cleanup }
-            is OpenPoint.ServerJobFailed -> Need(stringResource(R.string.ui_need_job), false, open, GlimGlyphs.forward) {
+            is OpenPoint.ServerJobFailed -> Need(stringResource(R.string.ui_need_job, point.server), true, open, GlimGlyphs.forward) {
                 if (c.phoneMode) c.go(AppController.HISTORY) else toServer(point.serverId)
             }
         }
     } + servers.filter { c.serverUi(it) is ServerUi.Unreachable }.map { server ->
-        Need(stringResource(R.string.ui_need_server, server.name), true, open, GlimGlyphs.forward) { toServer(server.id) }
+        Need(stringResource(R.string.ui_need_server, server.name), false, open, GlimGlyphs.forward) { toServer(server.id) }
     }
     if (needs.isEmpty()) return
     Card(stringResource(R.string.ui_card_needs)) {
@@ -210,15 +228,42 @@ private fun LastCard(c: AppController) {
 
 @Composable
 private fun StorageCard(c: AppController) = Card(stringResource(R.string.ui_set_storage)) {
-    val storage = c.storageChoice
     val room by c.room.state.collectAsState()
-    ListRow(
-        storage?.label ?: stringResource(R.string.ui_set_storage_none), glyph = GlimGlyphs.local,
-        sub = roomText(room),
-        onClick = { c.go(AppController.STORAGE) },
-    ) { if (storage == null) OpenBadge() else if (room.percent != null) OkBadge(stringResource(R.string.ui_stor_reachable)) }
-    FillBar(room)
+    StorageConn(c, room) {
+        if (room.full) IconBtn(stringResource(R.string.ui_clean), GlimGlyphs.prune, { c.window = Window.Cleanup })
+        IconBtn(stringResource(R.string.ui_open), GlimGlyphs.eye, { c.go(AppController.STORAGE) })
+    }
 }
+
+/** The place of the backups as a connected place: where it is, whether it answers and how full it is. */
+@Composable
+fun StorageConn(c: AppController, room: PlaceRoom, acts: (@Composable RowScope.() -> Unit)? = null) {
+    val storage = c.storageChoice
+    val colors = GlimTheme.colors
+    val name = storage?.label?.substringBefore('/') ?: stringResource(R.string.ui_set_storage_none)
+    Conn(
+        name, colors.accent,
+        mark = { GlimGlyph(if (storage == null || storage.kind == "local") GlimGlyphs.local else GlimGlyphs.cloud, size = 30.dp, color = colors.accentContrast) },
+        end = { if (storage == null) OpenBadge() else if (room.percent != null) OkBadge(stringResource(R.string.ui_stor_reachable)) },
+        acts = acts,
+    ) {
+        if (storage == null) {
+            GlimText(stringResource(R.string.ui_hero_nostorage_sub), step = GlimTextStep.Subline, color = colors.stoneTextSub)
+        } else {
+            Mono(storage.label.substringAfter('/', storage.label))
+            FillBar(room)
+            roomText(room)?.let { GlimText(it, step = GlimTextStep.Subline, color = colors.stoneTextSub) }
+        }
+    }
+}
+
+/** A path or an address, in the monospaced face. */
+@Composable
+fun Mono(text: String) = Text(
+    text,
+    maxLines = 2,
+    style = glimType(GlimMetrics.textSubline, 0f, color = GlimTheme.colors.stoneTextSub).copy(fontFamily = FontFamily.Monospace),
+)
 
 /** How much room the place of the backups has left, or null while it cannot say. */
 @Composable
@@ -237,19 +282,43 @@ fun FillBar(room: PlaceRoom) {
     }
 }
 
+/** The steel grey most of BombVault's logo is drawn in, which its instances stand on. */
+private val STEEL = Color(0xFF4E5051)
+
+// Keeps the light parts of the logo, in white, and lets the strip through its dark parts and its edge.
+private val LOGO_INK = ColorFilter.colorMatrix(
+    ColorMatrix(
+        floatArrayOf(
+            0f, 0f, 0f, 0f, 255f,
+            0f, 0f, 0f, 0f, 255f,
+            0f, 0f, 0f, 0f, 255f,
+            1.2f, 2.36f, 0.44f, 4f, -1460f,
+        ),
+    ),
+)
+
+/** A paired instance as GlimStone draws one: the logo on its strip, name and state, address, and the foot with its last backup and the way in. */
 @Composable
-private fun ServerCard(c: AppController, server: Server, index: Int) = Card(server.name) {
+private fun InstanceCard(c: AppController, server: Server, index: Int) {
     val ui = c.serverUi(server)
-    ListRow(
-        stringResource(if (ui is ServerUi.Ready) R.string.ui_server_online else if (ui is ServerUi.Asking) R.string.ui_server_checking else R.string.ui_server_offline),
-        glyph = GlimGlyphs.server,
-        onClick = { c.serverAt = index; c.go(AppController.SERVER) },
+    val sub = GlimTheme.colors.stoneTextSub
+    Conn(
+        server.name, STEEL,
+        mark = { Image(painterResource(R.drawable.logo), null, Modifier.size(40.dp), colorFilter = LOGO_INK) },
+        end = { ReachBadge(ui) },
+        acts = {
+            val note = when (ui) {
+                is ServerUi.Ready -> ui.view.runs.firstOrNull()?.let { stringResource(R.string.ui_move_last, whenInText(it.at)) }
+                ServerUi.Unreachable -> server.seen.takeIf { it > 0 }?.let { stringResource(R.string.ui_inst_seen, whenInText(it)) }
+                ServerUi.Asking -> stringResource(R.string.ui_server_checking)
+            }
+            GlimText(note.orEmpty(), Modifier.weight(1f), GlimTextStep.Subline, color = sub)
+            IconBtn(stringResource(R.string.ui_open), GlimGlyphs.eye, {
+                c.serverAt = index
+                c.go(AppController.SERVER)
+            })
+        },
     ) {
-        when (ui) {
-            is ServerUi.Ready -> OkBadge(stringResource(R.string.ui_connected))
-            ServerUi.Unreachable -> FailBadge(stringResource(R.string.ui_server_out))
-            ServerUi.Asking -> Unit
-        }
+        if (server.url.isNotEmpty()) GlimText(server.origin.substringAfter("://"), step = GlimTextStep.Subline, color = sub, maxLines = 1)
     }
-    (ui as? ServerUi.Ready)?.view?.runs?.firstOrNull()?.let { GlimFieldRow(stringResource(R.string.ui_server_last), timeAgo(it.at)) }
 }

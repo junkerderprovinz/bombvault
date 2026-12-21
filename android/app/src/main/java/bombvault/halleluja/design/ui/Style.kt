@@ -29,15 +29,16 @@ import io.github.junkerderprovinz.glimstone.GlimColors
 import io.github.junkerderprovinz.glimstone.GlimConfirmButton
 import io.github.junkerderprovinz.glimstone.GlimConfirmVerb
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
+import io.github.junkerderprovinz.glimstone.GlimLabelMode
 import io.github.junkerderprovinz.glimstone.GlimMotion
 import io.github.junkerderprovinz.glimstone.GlimStoneTheme
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimTone
 import io.github.junkerderprovinz.glimstone.LocalGlimColors
 import io.github.junkerderprovinz.glimstone.withAccent
+import kotlinx.coroutines.delay
 import kotlin.math.floor
 import kotlin.random.Random
-import kotlinx.coroutines.delay
 
 /** The look in force, for the choices the theme itself does not carry. */
 val LocalLook = compositionLocalOf { Look() }
@@ -167,7 +168,12 @@ fun Btn(
     size = if (key) GlimButtonSize.Key else GlimButtonSize.Normal,
 )
 
-/** A button that asks [question] before it does what cannot be undone. */
+/** A button that shows its glyph alone and reads its [label] out. */
+@Composable
+fun IconBtn(label: String, glyph: GlimGlyphData, onClick: (() -> Unit)?, modifier: Modifier = Modifier) =
+    GlimButton(label, onClick, modifier, glyph, mode = GlimLabelMode.Glyph)
+
+/** A button that asks [question] before it does what cannot be undone. A [lone] glyph spells out only the question. */
 @Composable
 fun AskBtn(
     label: String,
@@ -175,4 +181,5 @@ fun AskBtn(
     question: String,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
-) = GlimConfirmButton(label, onConfirm, modifier, glyph, GlimConfirmVerb.Remove, question, LocalLook.current.buttons)
+    lone: Boolean = false,
+) = GlimConfirmButton(label, onConfirm, modifier, glyph, GlimConfirmVerb.Remove, question, if (lone) GlimLabelMode.Glyph else LocalLook.current.buttons)
