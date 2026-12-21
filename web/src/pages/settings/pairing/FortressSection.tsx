@@ -235,11 +235,11 @@ function StepOutRow({ view, onChanged }: { view: FortressState; onChanged: () =>
   return (
     <FieldRow label={own.leaveRow} hint={hint}>
       {view.steppedOut ? (
-        <Button label={t("fortress.rejoin")} labelKey={LABEL_KEYS.join} busy={busy} onClick={() => void run(rejoinFortress)} data-fortress="rejoin" />
+        <Button label={t("fortress.rejoin")} labelKey="pairing.join" busy={busy} onClick={() => void run(rejoinFortress)} data-fortress="rejoin" />
       ) : (
         <ConfirmButton
           label={own.leave}
-          labelKey={LABEL_KEYS.leave}
+          labelKey="pairing.leave"
           question={t("fortress.stepOutAsk")}
           tone="neutral"
           busy={busy}
