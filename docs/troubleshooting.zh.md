@@ -240,6 +240,6 @@ Healthchecks 的 ping 不依赖**通知**，参见 [Healthchecks](notifications.
 ## 还是解决不了？ {#still-stuck}
 
 - 阅读完整的[配置](configuration.md)和[异地与恢复](offsite-recovery.md)页面。
-- **设置、信息**下**帮助**卡片里的**错误报告**会下载一个用于 GitHub issue 的 ZIP：主机检查、去除了所有密钥的配置、最近的运行、接下来计划的内容，以及容器上次启动以来的最近日志。里面还有每个数据库的最后一次转储、带挂载的 ZFS 条目、未处理的异常，以及有多少个 MCP 密钥。密码、令牌和 rclone 配置都已去除，压缩包在它自己的清单里这样说明。它需要登录密码。对于导致容器重启的崩溃，请查看 `docker logs`。
+- **设置、信息**下**帮助**卡片里的**错误报告**会下载一个用于 GitHub issue 的 ZIP：主机检查、去除了所有密钥的配置、最近的运行、接下来计划的内容，以及容器上次启动以来的最近日志。里面还有每个数据库的最后一次转储、带挂载的 ZFS 条目、未处理的异常，以及有多少个 MCP 密钥。密码、令牌和 rclone 配置都已去除，压缩包在它自己的清单里这样说明。此外还有带容器限制的系统信息、五秒钟的 CPU 性能分析、goroutine 和内存、restic、rclone 和 Docker 的版本、配对和 mDNS 的状态，以及每个备份位置是否有响应。ZIP 以 `summary.md` 开头，这是一段可以粘贴到 issue 里的简短文字，按钮旁边的**摘要**会复制同样的文字。它需要登录密码。对于导致容器重启的崩溃，请查看 `docker logs`。
 - 到 [Unraid 支持帖](https://forums.unraid.net/topic/199509-support-junkerderprovinz-bombvault/)里提问。
 - 提交一个 [GitHub issue](https://github.com/junkerderprovinz/bombvault/issues)。

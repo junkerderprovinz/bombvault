@@ -4731,6 +4731,7 @@ const sl: Partial<Translations> = {
   "tile.info.manual": "Priročnik",
   "tile.info.bugReport": "Poročilo o napaki",
   "tile.info.download": "Prenesi",
+  "tile.info.summary": "Povzetek",
   "tile.search.former": "V BombVault 9.9 samostojen zavihek, zdaj v razdelku {tab}",
   "restoreWindow.backup": "Varnostna kopija",
   "restoreWindow.backupHint": "Priporočena kopija je vnaprej izbrana. Starejše izberi tukaj ali pri vnosu.",

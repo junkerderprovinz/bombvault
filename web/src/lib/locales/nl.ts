@@ -4736,6 +4736,7 @@ const nl: Partial<Translations> = {
   "tile.info.manual": "Handleiding",
   "tile.info.bugReport": "Bugrapport",
   "tile.info.download": "Downloaden",
+  "tile.info.summary": "Samenvatting",
   "tile.search.former": "In BombVault 9.9 een eigen tabblad, nu onder {tab}",
   "restoreWindow.backup": "Back-up",
   "restoreWindow.backupHint": "De aanbevolen back-up is voorgeselecteerd. Oudere kies je hier of bij het item.",

@@ -100,5 +100,5 @@ Adım kartları ve **İfade oluştur** ya da **İfade gir** içeren **Eşleştir
 
 - **Sürüm**: BombVault'un sürümü ve güncellemelerinin durumu. **Güncellemeleri ara** GitHub'a en yeni sürümü sorar. **Yenilikler** henüz görmediğin değişiklikleri sayar ve onları listeleyen bir pencere açar. Daha yeni bir sürüm beklerken onun yerine o sürümün notlarını gösterir, **Nasıl güncellenir** de [Güncelleme](getting-started.md#update) bölümünü açar.
 - **Bileşenler**: bu sürümün getirdiği sürümleriyle rclone, restic ve GlimStone. Her numara kendi projesinin en yeni sürümünü açar.
-- **Yardım**: **Kılavuz** bu belgeleri açar, **Hata bildirimi** bir GitHub issue'su için temizlenmiş bir ZIP indirir. Giriş parolası gerekir.
+- **Yardım**: **Kılavuz** bu belgeleri açar, **Hata bildirimi** bir GitHub issue'su için temizlenmiş bir ZIP indirir. Yanındaki **Özet**, issue'ya yapıştırmak için kısa bir metin kopyalar. Giriş parolası gerekir.
 - **Hakkında**: proje, lisansı ve yazara nasıl ulaşılacağı.

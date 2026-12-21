@@ -11,6 +11,7 @@ package api_test
 import (
 	"archive/zip"
 	"bytes"
+	"compress/gzip"
 	"encoding/json"
 	"io"
 	"log"
@@ -104,7 +105,10 @@ func TestDiagnosticsCarriesTheMembersSupportNeeds(t *testing.T) {
 	}
 
 	members := zipMembers(t, w.Body.Bytes())
-	for _, want := range []string{"manifest.json", "spike.json", "settings.json", "runs.json", "scheduler.json", "log.txt"} {
+	for _, want := range []string{
+		"summary.md", "manifest.json", "spike.json", "settings.json", "runs.json", "scheduler.json", "log.txt",
+		"system.json", "process.json", "cpu.pprof", "cpu-top.txt", "goroutines.txt", "heap.txt", "tools.json", "state.json",
+	} {
 		if _, ok := members[want]; !ok {
 			t.Fatalf("the bundle is missing %s. Members present: %v", want, memberNames(members))
 		}
@@ -561,5 +565,154 @@ func TestDiagnosticsNamesDumpsZFSAnomaliesAndMCPTogether(t *testing.T) {
 				t.Errorf("%s does not carry %s: %s", member, want, body)
 			}
 		}
+	}
+}
+
+func diagnosticsBundle(t *testing.T) ([]byte, map[string]string) {
+	t.Helper()
+	h, _, _ := newTestRouterSvc(t, &fakeServiceDocker{}, &fakeResticEngine{})
+	cookie := loginCookie(t, h, "correct horse battery staple")
+	w := getRaw(t, h, "/api/diagnostics", cookie)
+	if w.Code != http.StatusOK {
+		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
+	}
+	return w.Body.Bytes(), zipMembers(t, w.Body.Bytes())
+}
+
+// The summary is what a person pastes into the issue, so it is the first
+// file anyone opening the bundle sees.
+func TestDiagnosticsOpensWithASummaryToPaste(t *testing.T) {
+	raw, members := diagnosticsBundle(t)
+	zr, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if zr.File[0].Name != "summary.md" {
+		t.Fatalf("the bundle opens with %s, want summary.md", zr.File[0].Name)
+	}
+	for _, want := range []string{"BombVault", "Uptime", "CPU", "Memory", "Goroutines", "Jobs running", "Failed runs"} {
+		if !strings.Contains(members["summary.md"], want) {
+			t.Errorf("summary.md does not say %q:\n%s", want, members["summary.md"])
+		}
+	}
+}
+
+func TestDiagnosticsManifestDescribesEveryFile(t *testing.T) {
+	_, members := diagnosticsBundle(t)
+	var manifest struct {
+		Files []struct {
+			Name  string `json:"name"`
+			About string `json:"about"`
+		} `json:"files"`
+	}
+	if err := json.Unmarshal([]byte(members["manifest.json"]), &manifest); err != nil {
+		t.Fatal(err)
+	}
+	listed := map[string]bool{}
+	for _, f := range manifest.Files {
+		if strings.TrimSpace(f.About) == "" {
+			t.Errorf("the manifest says nothing about %s", f.Name)
+		}
+		listed[f.Name] = true
+	}
+	for name := range members {
+		if !listed[name] {
+			t.Errorf("the manifest does not list %s", name)
+		}
+	}
+	if len(listed) != len(members) {
+		t.Errorf("the manifest lists %d files, the bundle holds %d", len(listed), len(members))
+	}
+}
+
+func TestDiagnosticsNamesEnvironmentVariablesWithoutTheirValues(t *testing.T) {
+	t.Setenv("BOMBVAULT_DIAG_PROBE", "value-that-stays-at-home")
+	_, members := diagnosticsBundle(t)
+	if !strings.Contains(members["process.json"], "BOMBVAULT_DIAG_PROBE") {
+		t.Fatalf("process.json does not name the variable: %s", members["process.json"])
+	}
+	for name, body := range members {
+		if strings.Contains(body, "value-that-stays-at-home") {
+			t.Errorf("%s carries the value of an environment variable", name)
+		}
+	}
+}
+
+// spinUntil keeps a CPU busy, so the profile has something to find.
+func spinUntil(stop <-chan struct{}) int {
+	n := 0
+	for {
+		select {
+		case <-stop:
+			return n
+		default:
+			n++
+		}
+	}
+}
+
+func TestDiagnosticsCarriesWhatTheProcessSpendsItsTimeOn(t *testing.T) {
+	stop := make(chan struct{})
+	go spinUntil(stop)
+	_, members := diagnosticsBundle(t)
+	close(stop)
+	if !strings.Contains(members["cpu-top.txt"], "spinUntil") {
+		t.Errorf("cpu-top.txt does not name the busy function: %s", members["cpu-top.txt"])
+	}
+	zr, err := gzip.NewReader(strings.NewReader(members["cpu.pprof"]))
+	if err != nil {
+		t.Fatalf("cpu.pprof is not a profile: %v", err)
+	}
+	_ = zr.Close()
+	for member, want := range map[string]string{
+		"cpu-top.txt":    "flat",
+		"goroutines.txt": "goroutine profile: total",
+		"heap.txt":       "heap profile",
+		"process.json":   `"gomaxprocs"`,
+		"system.json":    `"interfaces"`,
+		"tools.json":     `"docker"`,
+		"state.json":     `"mdns"`,
+	} {
+		if !strings.Contains(members[member], want) {
+			t.Errorf("%s does not carry %s: %s", member, want, members[member])
+		}
+	}
+}
+
+func TestDiagnosticsKeepsAMegabyteOfLog(t *testing.T) {
+	prev := log.Writer()
+	log.SetOutput(logring.Default.Tee(io.Discard))
+	t.Cleanup(func() { log.SetOutput(prev) })
+	line := strings.Repeat("x", 1000)
+	for range 600 {
+		log.Print(line)
+	}
+	_, members := diagnosticsBundle(t)
+	if n := len(members["log.txt"]); n < 500<<10 {
+		t.Errorf("log.txt holds %d bytes of the 600 KB logged", n)
+	}
+}
+
+func TestTheSummaryCanBeCopiedOnItsOwn(t *testing.T) {
+	h, _, _ := newTestRouterSvc(t, &fakeServiceDocker{}, &fakeResticEngine{})
+	cookie := loginCookie(t, h, "correct horse battery staple")
+	w := getRaw(t, h, "/api/diagnostics/summary", cookie)
+	var out struct {
+		OK      bool   `json:"ok"`
+		Summary string `json:"summary"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil || !out.OK {
+		t.Fatalf("status = %d body = %s", w.Code, w.Body.String())
+	}
+	if !strings.HasPrefix(out.Summary, "## BombVault") || !strings.Contains(out.Summary, "Goroutines") {
+		t.Errorf("summary = %q", out.Summary)
+	}
+}
+
+func TestTheSummaryNeedsTheSignInTheBundleNeeds(t *testing.T) {
+	h, _, _ := newTestRouterSvc(t, &fakeServiceDocker{}, &fakeResticEngine{})
+	loginCookie(t, h, "correct horse battery staple")
+	if w := getRaw(t, h, "/api/diagnostics/summary", nil); w.Code != http.StatusForbidden && w.Code != http.StatusUnauthorized {
+		t.Errorf("status = %d without a sign-in: %s", w.Code, w.Body.String())
 	}
 }
