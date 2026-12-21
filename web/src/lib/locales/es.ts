@@ -4734,7 +4734,7 @@ const es: Partial<Translations> = {
   "tile.info.manual": "Manual",
   "tile.info.bugReport": "Informe de error",
   "tile.info.download": "Descargar",
-  "tile.info.summaryCopied": "Resumen copiado",
+  "tile.info.summary": "Resumen",
   "tile.search.former": "En BombVault 9.9 era una pestaña propia, ahora está en «{tab}»",
   "restoreWindow.backup": "Copia",
   "restoreWindow.backupHint": "La copia recomendada viene preseleccionada. Elige otras más antiguas aquí o en el elemento.",

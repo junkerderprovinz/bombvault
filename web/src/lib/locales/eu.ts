@@ -4747,7 +4747,7 @@ const eu: Partial<Translations> = {
   "tile.info.manual": "Eskuliburua",
   "tile.info.bugReport": "Akats-txostena",
   "tile.info.download": "Deskargatu",
-  "tile.info.summaryCopied": "Laburpena kopiatuta",
+  "tile.info.summary": "Laburpena",
   "tile.search.former": "BombVault 9.9n fitxa propioa zen, orain hemen: {tab}",
   "restoreWindow.backup": "Babeskopia",
   "restoreWindow.backupHint": "Gomendatutako babeskopia aukeratuta dator. Aukeratu zaharragoak hemen edo elementuan.",

@@ -124,19 +124,23 @@ export function InfoPage() {
     }
   }
 
-  // The summary is fetched and copied first, while the press still lets the
-  // page write to the clipboard, and the report downloads after it either way.
   async function bugReport() {
+    const refused = await downloadDiagnostics();
+    if (refused) push(refused, "fail");
+  }
+
+  async function copySummary() {
     try {
       const res = await getDiagnosticsSummary();
-      if (!res.ok || !res.summary) push(res.error ?? t("vm.ssh.copyFailed"), "fail");
-      else if (await copyText(res.summary)) setCopied(true);
+      if (!res.ok || !res.summary) {
+        push(res.error ?? t("vm.ssh.copyFailed"), "fail");
+        return;
+      }
+      if (await copyText(res.summary)) setCopied(true);
       else push(t("vm.ssh.copyFailed"), "fail");
     } catch (e) {
       push(e instanceof Error && e.message ? e.message : t("vm.ssh.copyFailed"), "fail");
     }
-    const refused = await downloadDiagnostics();
-    if (refused) push(refused, "fail");
   }
 
   const tool = (
@@ -219,10 +223,11 @@ export function InfoPage() {
           <ReadmeButton
             tile="glim-tile-github"
             parts={[
+              { name: t("tile.info.bugReport"), sub: t("tile.info.download"), onClick: () => void bugReport() },
               {
-                name: t("tile.info.bugReport"),
-                sub: copied ? t("tile.info.summaryCopied") : t("tile.info.download"),
-                onClick: () => void bugReport(),
+                name: t("tile.info.summary"),
+                sub: copied ? t("common.copied") : t("common.copy"),
+                onClick: () => void copySummary(),
               },
             ]}
             mark={<IconDiagnostics />}

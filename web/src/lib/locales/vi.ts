@@ -4727,7 +4727,7 @@ const vi: Partial<Translations> = {
   "tile.info.manual": "Hướng dẫn",
   "tile.info.bugReport": "Báo lỗi",
   "tile.info.download": "Tải xuống",
-  "tile.info.summaryCopied": "Đã sao chép tóm tắt",
+  "tile.info.summary": "Tóm tắt",
   "tile.search.former": "Trong BombVault 9.9 là một tab riêng, nay nằm trong “{tab}”",
   "restoreWindow.backup": "Bản sao lưu",
   "restoreWindow.backupHint": "Bản sao lưu được khuyên dùng đã chọn sẵn. Chọn bản cũ hơn tại đây hoặc ở mục.",

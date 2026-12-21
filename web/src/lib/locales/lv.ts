@@ -4747,7 +4747,7 @@ const lv: Partial<Translations> = {
   "tile.info.manual": "Rokasgrāmata",
   "tile.info.bugReport": "Kļūdas ziņojums",
   "tile.info.download": "Lejupielādēt",
-  "tile.info.summaryCopied": "Kopsavilkums nokopēts",
+  "tile.info.summary": "Kopsavilkums",
   "tile.search.former": "BombVault 9.9 tā bija atsevišķa cilne, tagad: {tab}",
   "restoreWindow.backup": "Rezerves kopija",
   "restoreWindow.backupHint": "Iepriekš izvēlēta ieteicamā kopija. Vecākas izvēlieties šeit vai pie ieraksta.",

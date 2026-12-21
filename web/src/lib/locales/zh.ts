@@ -4727,7 +4727,7 @@ const zh: Partial<Translations> = {
   "tile.info.manual": "手册",
   "tile.info.bugReport": "错误报告",
   "tile.info.download": "下载",
-  "tile.info.summaryCopied": "摘要已复制",
+  "tile.info.summary": "摘要",
   "tile.search.former": "在 BombVault 9.9 中是单独的标签页，现在位于“{tab}”下",
   "restoreWindow.backup": "备份",
   "restoreWindow.backupHint": "已预选推荐的备份。更早的备份可在这里或条目上选择。",

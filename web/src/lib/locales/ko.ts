@@ -4727,7 +4727,7 @@ const ko: Partial<Translations> = {
   "tile.info.manual": "설명서",
   "tile.info.bugReport": "버그 신고",
   "tile.info.download": "다운로드",
-  "tile.info.summaryCopied": "요약을 복사했습니다",
+  "tile.info.summary": "요약",
   "tile.search.former": "BombVault 9.9에서는 별도 탭이었고, 지금은 다음 위치에 있습니다: {tab}",
   "restoreWindow.backup": "백업",
   "restoreWindow.backupHint": "권장 백업이 미리 선택되어 있습니다. 이전 백업은 여기나 항목에서 고르세요.",

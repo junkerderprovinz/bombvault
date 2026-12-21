@@ -4736,7 +4736,7 @@ const he: Partial<Translations> = {
   "tile.info.manual": "מדריך",
   "tile.info.bugReport": "דיווח על באג",
   "tile.info.download": "הורדה",
-  "tile.info.summaryCopied": "התקציר הועתק",
+  "tile.info.summary": "תקציר",
   "tile.search.former": "ב-BombVault 9.9 לשונית נפרדת, עכשיו תחת “{tab}”",
   "restoreWindow.backup": "גיבוי",
   "restoreWindow.backupHint": "הגיבוי המומלץ נבחר מראש. גיבויים ישנים יותר אפשר לבחור כאן או בפריט.",
