@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problemer?</string>
     <string name="ui_help_guide">Manual</string>
     <string name="ui_card_about">Om appen</string>
-    <string name="ui_about_text">Én ridder, ét korstog: pæne open source-værktøjer, der ikke fandtes i den form, jeg ville have, bygget indtil intet mangler. Alt gratis, uden konti, uden telemetri, uden reklamer og uden betalte niveauer. Ingen stjerne nogen steder. Intet læsbart forlader nogensinde dine egne mure. Smedet om aftenen og i weekenden, med hjerte og stædighed.</string>
+    <string name="ui_about_text">Jeg smeder BombVault helt alene, i min fritid, ved et skrivebord, der har set bedre borge. Jeg er en simpel ridder uden et fyldt skatkammer, og mine apps tjener mig ikke en eneste mønt. Hver linje kode, hver oversættelse og hver fejl, jeg retter, kommer fra mine frie timer.</string>
     <string name="ui_open_badge">Åbn</string>
     <string name="ui_sec_backup">Sikkerhedskopi</string>
     <string name="ui_sec_server">Fjernadgang</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Sikkerhedskopi</string>
     <string name="ui_event_restore">Gendannelse</string>
     <string name="ui_event_server">Serveropgave mislykkedes</string>
-    <string name="ui_about_give">Har BombVault gjort sig fortjent til en plads på din telefon, så kast en mønt til din ridder. Den hjælper med at dække udgifterne og holder projektet i live. Der er tre måder herunder, tag den, der passer dig.</string>
+    <string name="ui_about_give">Tjener BombVault dig godt, så kast en mønt til din ridder. Det hjælper virkelig, holder ilden i smedjen brændende og betaler kaffen eller colaen. Alt efter humør.</string>
     <string name="ui_about_talk">Problemer, ønsker eller forslag? Du er velkommen til at oprette et issue på GitHub eller kigge forbi og sige hej på Discord.</string>
     <string name="ui_acc_battery_on">Den er slået til, så Android kan afbryde sikkerhedskopieringen om natten.</string>
     <string name="ui_acc_battery_off">Den er slået fra for BombVault, så sikkerhedskopieringen kører hele natten.</string>

@@ -214,7 +214,7 @@
     <string name="ui_card_help">Ongelmia?</string>
     <string name="ui_help_guide">Käyttöopas</string>
     <string name="ui_card_about">Tietoja</string>
-    <string name="ui_about_text">Yksi ritari, yksi ristiretki: siistejä avoimen lähdekoodin työkaluja, joita ei ollut siinä muodossa kuin halusin, rakennettuna kunnes mitään ei puutu. Kaikki ilmaista, ilman tilejä, ilman telemetriaa, ilman mainoksia ja ilman maksullisia tasoja. Ei tähteä missään. Mikään luettava ei koskaan poistu omien muuriesi sisältä. Taottu iltaisin ja viikonloppuisin, sydämellä ja itsepäisyydellä.</string>
+    <string name="ui_about_text">Taon BombVaultia ihan yksin, vapaa-ajallani, työpöydän ääressä, joka on nähnyt parempiakin linnoja. Olen tavallinen ritari ilman täyttä aarrekammiota, eivätkä sovellukseni tuo minulle kolikkoakaan. Jokainen koodirivi, jokainen käännös ja jokainen korjaamani bugi syntyy vapaista tunneistani.</string>
     <string name="ui_open_badge">Avoin</string>
     <string name="ui_sec_backup">Varmuuskopio</string>
     <string name="ui_sec_server">Etäkäyttö</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Varmuuskopio</string>
     <string name="ui_event_restore">Palautus</string>
     <string name="ui_event_server">Palvelimen työ epäonnistui</string>
-    <string name="ui_about_give">Jos BombVault on ansainnut paikkansa puhelimessasi, heitä ritarillesi kolikko. Se auttaa kattamaan kulut ja pitää projektin elossa. Alla on kolme tapaa, valitse sinulle sopivin.</string>
+    <string name="ui_about_give">Jos BombVault palvelee sinua hyvin, heitä ritarillesi kolikko. Se auttaa oikeasti, pitää ahjon tulen palamassa ja maksaa kahvin tai kolan. Riippuu mielialasta.</string>
     <string name="ui_about_talk">Ongelmia, toiveita tai ehdotuksia? Avaa ihmeessä issue GitHubissa tai tule moikkaamaan Discordiin.</string>
     <string name="ui_acc_battery_on">Se on päällä, joten Android voi lopettaa varmuuskopioinnin yöllä.</string>
     <string name="ui_acc_battery_off">Se on pois päältä BombVaultille, joten varmuuskopiointi jatkuu läpi yön.</string>

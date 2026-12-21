@@ -21,8 +21,8 @@ const eu: Partial<Translations> = {
   "nav.mobileNavigation": "Mugikorreko nabigazioa",
 
   "about.title": "Honi buruz",
-  "about.body": "Zaldun bakarra, gurutzada bakarra: nahi nuen moduan existitzen ez ziren kode irekiko tresna dotoreak, ezer falta ez den arte eraikiak. Dena doan, konturik gabe, telemetriarik gabe, iragarkirik gabe eta ordainpeko mailarik gabe. Inon ez dago izartxorik. Irakurgai denik ez da inoiz zure harresietatik ateratzen. Arratsaldeetan eta asteburuetan forjatua, bihotzez eta setaz.",
-  "about.coffee": "BombVault(e)k zure zerbitzarian edo ordenagailuan lekua irabazi badu, bota txanpon bat zure zaldunari: kostuak estaltzen laguntzen du eta proiektua bizirik mantentzen. Eta zaldun honen bihotza pixka bat azkarrago taupadaka jartzen du. Behean hiru bide daude, hartu ondoen datorkizuna.",
+  "about.body": "BombVault neuk bakarrik forjatzen dut, nire denbora librean, gaztelu hobeak ikusi dituen idazmahai batean. Altxortegi beterik gabeko zaldun xume bat naiz, eta nire aplikazioek ez didate txanpon bakar bat ere ematen. Kode lerro bakoitza, itzulpen bakoitza eta konpontzen dudan akats bakoitza nire ordu libreetatik dator.",
+  "about.coffee": "BombVault-ek ondo zerbitzatzen bazaitu, bota txanpon bat zure zaldunari. Benetan laguntzen du, sutegiko sua piztuta mantentzen du eta kafea edo kola ordaintzen ditu. Aldartearen arabera.",
   "about.coffeeButton": "Erosi kafe bat",
   "about.crypto": "Kripto",
   "about.paypal": "PayPal",

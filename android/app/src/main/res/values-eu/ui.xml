@@ -214,7 +214,7 @@
     <string name="ui_card_help">Arazoak?</string>
     <string name="ui_help_guide">Eskuliburua</string>
     <string name="ui_card_about">Honi buruz</string>
-    <string name="ui_about_text">Zaldun bakarra, gurutzada bakarra: nahi nuen moduan existitzen ez ziren kode irekiko tresna dotoreak, ezer falta ez den arte eraikiak. Dena doan, konturik gabe, telemetriarik gabe, iragarkirik gabe eta ordainpeko mailarik gabe. Inon ez dago izartxorik. Irakurgai denik ez da inoiz zure harresietatik ateratzen. Arratsaldeetan eta asteburuetan forjatua, bihotzez eta setaz.</string>
+    <string name="ui_about_text">BombVault neuk bakarrik forjatzen dut, nire denbora librean, gaztelu hobeak ikusi dituen idazmahai batean. Altxortegi beterik gabeko zaldun xume bat naiz, eta nire aplikazioek ez didate txanpon bakar bat ere ematen. Kode lerro bakoitza, itzulpen bakoitza eta konpontzen dudan akats bakoitza nire ordu libreetatik dator.</string>
     <string name="ui_open_badge">Irekita</string>
     <string name="ui_sec_backup">Babeskopia</string>
     <string name="ui_sec_server">Urruneko sarbidea</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Babeskopia</string>
     <string name="ui_event_restore">Berrezarpena</string>
     <string name="ui_event_server">Zerbitzariko zereginak huts egin du</string>
-    <string name="ui_about_give">BombVault-ek zure telefonoan lekua irabazi badu, bota txanpon bat zure zaldunari. Gastuak ordaintzen laguntzen du eta proiektua bizirik mantentzen du. Behean hiru bide dituzu, hautatu zuri ondoen datorkizuna.</string>
+    <string name="ui_about_give">BombVault-ek ondo zerbitzatzen bazaitu, bota txanpon bat zure zaldunari. Benetan laguntzen du, sutegiko sua piztuta mantentzen du eta kafea edo kola ordaintzen ditu. Aldartearen arabera.</string>
     <string name="ui_about_talk">Arazoak, nahiak edo iradokizunak? Ireki issue bat GitHuben nahi duzunean, edo pasa zaitez Discordera kaixo esatera.</string>
     <string name="ui_acc_battery_on">Piztuta dago, beraz Android-ek gauean babeskopia eten dezake.</string>
     <string name="ui_acc_battery_off">Itzalita dago BombVault-entzat, beraz babeskopiak gau osoan jarraitzen du.</string>

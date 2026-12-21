@@ -21,8 +21,8 @@ const lv: Partial<Translations> = {
   "nav.mobileNavigation": "Mobilā navigācija",
 
   "about.title": "Par",
-  "about.body": "Viens bruņinieks, viens karagājiens: glīti atvērtā koda rīki, kuru tādā veidā, kādu es gribēju, nebija, un tie tiek būvēti, līdz nekā netrūkst. Viss bez maksas, bez kontiem, bez telemetrijas, bez reklāmām un bez maksas līmeņiem. Nekur nevienas zvaigznītes. Nekas lasāms nekad neatstāj jūsu pašu mūrus. Kalts vakaros un nedēļas nogalēs, ar sirdi un spītību.",
-  "about.coffee": "Ja BombVault ir nopelnījis vietu jūsu serverī vai datorā, iemetiet monētu savam bruņiniekam: tā palīdz segt izmaksas un uztur projektu dzīvu. Un šī bruņinieka sirds sit mazliet ātrāk. Zemāk ir trīs ceļi, izvēlieties sev piemērotāko.",
+  "about.body": "BombVault es kaļu pavisam viens, savā brīvajā laikā, pie rakstāmgalda, kas redzējis labākas pilis. Esmu vienkāršs bruņinieks bez pilnas mantnīcas, un manas lietotnes man nenes ne vienas monētas. Katra koda rinda, katrs tulkojums un katra izlabotā kļūda rodas manās brīvajās stundās.",
+  "about.coffee": "Ja BombVault jums labi kalpo, iemetiet monētu savam bruņiniekam. Tas tiešām palīdz, uztur uguni kalvē un samaksā par kafiju vai kolu. Atkarībā no garastāvokļa.",
   "about.coffeeButton": "Uzsauc kafiju",
   "about.crypto": "Kripto",
   "about.paypal": "PayPal",

@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problemy?</string>
     <string name="ui_help_guide">Podręcznik</string>
     <string name="ui_card_about">O aplikacji</string>
-    <string name="ui_about_text">Jeden rycerz, jedna krucjata: dopracowane narzędzia open source, których nie było w takiej postaci, jakiej chciałem, budowane, aż niczego nie zabraknie. Wszystko za darmo, bez kont, bez telemetrii, bez reklam i bez płatnych wersji. Nigdzie żadnej gwiazdki. Nic czytelnego nigdy nie opuszcza twoich własnych murów. Kute wieczorami i w weekendy, z sercem i uporem.</string>
+    <string name="ui_about_text">Wykuwam BombVault zupełnie sam, w wolnym czasie, przy biurku, które widziało lepsze zamki. Jestem zwykłym rycerzem bez pełnego skarbca, a moje aplikacje nie przynoszą mi ani jednej monety. Każda linijka kodu, każde tłumaczenie i każdy poprawiony błąd powstaje w moich wolnych godzinach.</string>
     <string name="ui_open_badge">Otwarte</string>
     <string name="ui_sec_backup">Kopia</string>
     <string name="ui_sec_server">Dostęp zdalny</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Kopia zapasowa</string>
     <string name="ui_event_restore">Przywracanie</string>
     <string name="ui_event_server">Zadanie serwera się nie udało</string>
-    <string name="ui_about_give">Jeśli BombVault zasłużył na miejsce w twoim telefonie, grosza daj swojemu rycerzowi. To pomaga pokryć koszty i utrzymuje projekt przy życiu. Poniżej są trzy sposoby, wybierz ten, który ci pasuje.</string>
+    <string name="ui_about_give">Jeśli BombVault dobrze ci służy, rzuć swojemu rycerzowi monetę. To naprawdę pomaga, podtrzymuje ogień w kuźni i płaci za kawę albo colę. Zależnie od humoru.</string>
     <string name="ui_about_talk">Problemy, życzenia albo pomysły? Śmiało otwórz zgłoszenie na GitHub albo wpadnij się przywitać na Discordzie.</string>
     <string name="ui_acc_battery_on">Jest włączona, więc Android może przerwać kopię w nocy.</string>
     <string name="ui_acc_battery_off">Jest wyłączona dla BombVault, więc kopia działa przez całą noc.</string>

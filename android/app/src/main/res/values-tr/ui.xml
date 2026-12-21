@@ -214,7 +214,7 @@
     <string name="ui_card_help">Sorun mu var?</string>
     <string name="ui_help_guide">Kılavuz</string>
     <string name="ui_card_about">Hakkında</string>
-    <string name="ui_about_text">Tek şövalye, tek sefer: istediğim biçimde var olmayan, düzgün görünen açık kaynak araçlar, hiçbir şey eksik kalmayana kadar inşa ediliyor. Hepsi ücretsiz, hesap yok, telemetri yok, reklam yok, ücretli katman yok. Hiçbir yerde yıldız işareti yok. Okunabilir hiçbir şey kendi duvarlarından dışarı çıkmaz. Akşamları ve hafta sonları, yürekle ve inatla dövüldü.</string>
+    <string name="ui_about_text">BombVault\'u tek başıma, boş zamanlarımda, daha iyi kaleler görmüş bir masada dövüyorum. Hazinesi dolu olmayan sıradan bir şövalyeyim ve uygulamalarım bana tek bir sikke bile kazandırmıyor. Her kod satırı, her çeviri ve düzelttiğim her hata boş saatlerimden çıkıyor.</string>
     <string name="ui_open_badge">Açık</string>
     <string name="ui_sec_backup">Yedekleme</string>
     <string name="ui_sec_server">Uzaktan erişim</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Yedekleme</string>
     <string name="ui_event_restore">Geri Yükleme</string>
     <string name="ui_event_server">Sunucu görevi başarısız oldu</string>
-    <string name="ui_about_give">BombVault telefonunda bir yeri hak ettiyse şövalyene bir altın at. Masrafları karşılamaya yardım eder ve projeyi ayakta tutar. Aşağıda üç yol var, sana uyanı seç.</string>
+    <string name="ui_about_give">BombVault sana iyi hizmet ediyorsa şövalyene bir sikke at. Gerçekten işe yarıyor, demirhanedeki ateşi canlı tutuyor ve kahveyi ya da kolayı ödüyor. Keyfime göre.</string>
     <string name="ui_about_talk">Sorun, dilek ya da öneri mi var? GitHub\'da bir issue açabilir ya da Discord\'a uğrayıp merhaba diyebilirsin.</string>
     <string name="ui_acc_battery_on">Açık, bu yüzden Android gece yedeklemeyi durdurabilir.</string>
     <string name="ui_acc_battery_off">BombVault için kapalı, yedekleme gece boyunca rahatça çalışır.</string>

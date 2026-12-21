@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problems?</string>
     <string name="ui_help_guide">Manual</string>
     <string name="ui_card_about">About</string>
-    <string name="ui_about_text">A one-knight crusade: good-looking open-source tools that did not exist in the shape I wanted, built until nothing is missing. It is free, with no accounts, no telemetry, no ads and no paid tier. No asterisk anywhere. Nothing readable ever leaves your own walls. Forged on evenings and weekends, with heart and stubbornness.</string>
+    <string name="ui_about_text">I forge BombVault all on my own, in my spare time, at a desk that has seen better castles. I\'m a simple knight without a full treasury, and my apps don\'t earn me a single coin. Every line of code, every translation and every bug I fix comes out of my free hours.</string>
     <string name="ui_open_badge">Open</string>
     <string name="ui_sec_backup">Backup</string>
     <string name="ui_sec_server">Remote access</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Backup</string>
     <string name="ui_event_restore">Restore</string>
     <string name="ui_event_server">Server job failed</string>
-    <string name="ui_about_give">If BombVault has earned a place on your phone, toss your knight a coin. It helps cover the costs and keeps the project alive. There are three ways below, take the one that suits you.</string>
+    <string name="ui_about_give">If BombVault serves you well, toss a coin to your knight. It really helps, keeps the fire in the forge burning and pays for the coffee or the cola. Depends on my mood.</string>
     <string name="ui_about_talk">Problems, wishes or suggestions? You\'re welcome to open an issue on GitHub, or come say hi on Discord.</string>
     <string name="ui_acc_battery_on">It is on, so Android may end the backup at night.</string>
     <string name="ui_acc_battery_off">It is off for BombVault, so the backup runs through the night.</string>

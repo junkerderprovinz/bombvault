@@ -21,8 +21,8 @@ const is: Partial<Translations> = {
   "nav.mobileNavigation": "Farsímaflakk",
 
   "about.title": "Um",
-  "about.body": "Einn riddari, ein krossferð: falleg opin verkfæri sem voru ekki til í þeirri mynd sem ég vildi, smíðuð þar til ekkert vantar. Allt ókeypis, án aðganga, án fjarmælinga, án auglýsinga og án greiddra þrepa. Engin stjarna neins staðar. Ekkert læsilegt fer nokkurn tíma út fyrir þína eigin múra. Smíðað á kvöldin og um helgar, með hjarta og þrjósku.",
-  "about.coffee": "Ef BombVault hefur unnið sér sess á þjóninum þínum eða tölvunni, kastaðu þá mynt til riddarans þíns: það hjálpar að standa straum af kostnaðinum og heldur verkefninu lifandi. Og það lætur hjarta þessa riddara slá aðeins hraðar. Hér fyrir neðan eru þrjár leiðir, taktu þá sem hentar þér.",
+  "about.body": "Ég smíða BombVault alveg einn, í frítímanum, við skrifborð sem hefur séð betri kastala. Ég er einfaldur riddari án fullrar fjárhirslu og öppin mín skila mér ekki einum einasta peningi. Hver kóðalína, hver þýðing og hver villa sem ég laga kemur úr frístundum mínum.",
+  "about.coffee": "Ef BombVault þjónar þér vel, kastaðu þá mynt til riddarans þíns. Það hjálpar virkilega, heldur eldinum í smiðjunni logandi og borgar kaffið eða kókið. Fer eftir skapinu.",
   "about.coffeeButton": "Bjóddu mér kaffi",
   "about.crypto": "Rafmynt",
   "about.paypal": "PayPal",

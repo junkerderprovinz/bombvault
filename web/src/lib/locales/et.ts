@@ -21,8 +21,8 @@ const et: Partial<Translations> = {
   "nav.mobileNavigation": "Mobiilne navigeerimine",
 
   "about.title": "Teave",
-  "about.body": "Üks rüütel, üks ristisõda: korralikud avatud lähtekoodiga tööriistad, mida sellisel kujul, nagu tahtsin, ei olnud, ehitatud seni, kuni midagi puudu ei ole. Kõik tasuta, ilma kontodeta, ilma telemeetriata, ilma reklaamideta ja ilma tasuliste tasemeteta. Mitte kusagil tärnikest. Miski loetav ei lahku kunagi sinu enda müüride vahelt. Sepistatud õhtuti ja nädalavahetustel, südame ja kangekaelsusega.",
-  "about.coffee": "Kui BombVault on oma koha sinu serveris või arvutis välja teeninud, viska rüütlile münt: see aitab kulusid katta ja hoiab projekti elus. Ja see paneb selle rüütli südame veidi kiiremini põksuma. Allpool on kolm teed, vali endale sobiv.",
+  "about.body": "Sepistan BombVaulti täiesti üksi, vabal ajal, kirjutuslaua taga, mis on näinud paremaid losse. Olen lihtne rüütel ilma täis varakambrita ja mu äpid ei too mulle ühtki münti. Iga koodirida, iga tõlge ja iga parandatud viga sünnib mu vabadest tundidest.",
+  "about.coffee": "Kui BombVault teenib sind hästi, viska oma rüütlile münt. See aitab päriselt, hoiab sepikoja tule põlemas ja maksab kohvi või koola eest. Oleneb tujust.",
   "about.coffeeButton": "Osta mulle kohv",
   "about.crypto": "Krüpto",
   "about.paypal": "PayPal",

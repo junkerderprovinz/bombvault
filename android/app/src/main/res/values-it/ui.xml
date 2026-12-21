@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problemi?</string>
     <string name="ui_help_guide">Manuale</string>
     <string name="ui_card_about">Informazioni</string>
-    <string name="ui_about_text">Un solo cavaliere, una crociata: strumenti open source curati che non esistevano nella forma che volevo, costruiti finché non manca più niente. Tutto gratuito, senza account, senza telemetria, senza pubblicità e senza piani a pagamento. Nessun asterisco da nessuna parte. Niente di leggibile lascia mai le tue mura. Forgiato di sera e nei fine settimana, con cuore e testardaggine.</string>
+    <string name="ui_about_text">Forgio BombVault tutto da solo, nel tempo libero, a una scrivania che ha visto castelli migliori. Sono un semplice cavaliere senza un tesoro pieno, e le mie app non mi fanno guadagnare nemmeno una moneta. Ogni riga di codice, ogni traduzione e ogni bug che correggo nasce dalle mie ore libere.</string>
     <string name="ui_open_badge">Aperto</string>
     <string name="ui_sec_backup">Backup</string>
     <string name="ui_sec_server">Accesso remoto</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Backup</string>
     <string name="ui_event_restore">Ripristino</string>
     <string name="ui_event_server">Attività del server non riuscita</string>
-    <string name="ui_about_give">Se BombVault si è guadagnato un posto sul tuo telefono, lancia una moneta al tuo cavaliere. Aiuta a coprire le spese e tiene vivo il progetto. Qui sotto trovi tre modi, scegli quello che fa per te.</string>
+    <string name="ui_about_give">Se BombVault ti rende un buon servizio, lancia una moneta al tuo cavaliere. Aiuta davvero, tiene acceso il fuoco della forgia e paga il caffè o la cola. Dipende dall\'umore.</string>
     <string name="ui_about_talk">Problemi, desideri o suggerimenti? Apri pure una issue su GitHub, oppure passa a salutare su Discord.</string>
     <string name="ui_acc_battery_on">È attiva, quindi Android potrebbe interrompere il backup di notte.</string>
     <string name="ui_acc_battery_off">È disattivata per BombVault, quindi il backup va avanti tutta la notte.</string>

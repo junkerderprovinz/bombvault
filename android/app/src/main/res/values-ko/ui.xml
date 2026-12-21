@@ -214,7 +214,7 @@
     <string name="ui_card_help">문제가 있나요?</string>
     <string name="ui_help_guide">설명서</string>
     <string name="ui_card_about">앱 정보</string>
-    <string name="ui_about_text">기사는 한 명, 원정도 하나입니다. 원하던 모습으로는 없던 보기 좋은 오픈 소스 도구를, 빠진 것이 없을 때까지 만듭니다. 전부 무료이고 계정도, 텔레메트리도, 광고도, 유료 등급도 없습니다. 어디에도 별표는 없습니다. 읽을 수 있는 것은 결코 당신의 성벽 밖으로 나가지 않습니다. 저녁과 주말에, 마음과 고집으로 벼렸습니다.</string>
+    <string name="ui_about_text">저는 BombVault를 남는 시간에, 더 나은 성들을 봐 온 책상 앞에서 혼자 벼려 내고 있습니다. 저는 보물 창고가 가득하지 않은 평범한 기사이고, 제 앱은 저에게 동전 한 닢도 벌어다 주지 않습니다. 코드 한 줄, 번역 하나, 고치는 버그 하나하나가 모두 제 자유 시간에서 나옵니다.</string>
     <string name="ui_open_badge">미완료</string>
     <string name="ui_sec_backup">백업</string>
     <string name="ui_sec_server">원격 접근</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">백업</string>
     <string name="ui_event_restore">복원</string>
     <string name="ui_event_server">서버 작업 실패</string>
-    <string name="ui_about_give">BombVault가 휴대폰에 둘 만하다고 느끼셨다면 기사에게 동전 한 닢 던져 주세요. 비용에 보탬이 되고 프로젝트를 이어 가는 힘이 돼요. 아래 세 가지 방법 중 편한 걸로 골라 주세요.</string>
+    <string name="ui_about_give">BombVault가 든든하게 도움이 된다면 기사에게 동전 한 닢 던져 주세요. 정말 큰 도움이 되고, 대장간의 불을 계속 지피고, 커피나 콜라 값이 됩니다. 그날 기분에 따라서요.</string>
     <string name="ui_about_talk">문제나 바람, 제안이 있나요? 편하게 GitHub에 이슈를 열거나 Discord에 들러 인사해 주세요.</string>
     <string name="ui_acc_battery_on">켜져 있어서 Android가 밤에 백업을 끝낼 수 있어요.</string>
     <string name="ui_acc_battery_off">BombVault에는 꺼져 있어서 백업이 밤새 잘 돌아가요.</string>

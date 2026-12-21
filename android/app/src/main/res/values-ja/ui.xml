@@ -214,7 +214,7 @@
     <string name="ui_card_help">問題がありますか？</string>
     <string name="ui_help_guide">マニュアル</string>
     <string name="ui_card_about">このアプリについて</string>
-    <string name="ui_about_text">騎士はひとり、遠征もひとつ。欲しかった形では存在しなかった、見栄えのするオープンソースの道具を、足りないものがなくなるまで作り続けています。すべて無料で、アカウントも、テレメトリも、広告も、有料プランもありません。どこにも注釈の星印はありません。読めるものがあなたの城壁の外へ出ることは決してありません。夜と週末に、心と意地で鍛えました。</string>
+    <string name="ui_about_text">BombVaultは、私が空き時間に、もっと立派な城を見てきた机に向かって、ひとりきりで鍛えています。私は宝物庫が満ちていないただの騎士で、私のアプリは硬貨一枚も稼いでくれません。コードの一行、翻訳のひとつ、直したバグのひとつに至るまで、すべて私の空き時間から生まれています。</string>
     <string name="ui_open_badge">未完了</string>
     <string name="ui_sec_backup">バックアップ</string>
     <string name="ui_sec_server">リモートアクセス</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">バックアップ</string>
     <string name="ui_event_restore">復元</string>
     <string name="ui_event_server">サーバーのジョブが失敗</string>
-    <string name="ui_about_give">BombVaultがあなたのスマホに居場所を見つけられたなら、騎士にコインを一枚投げてやってください。費用の足しになり、プロジェクトを続ける力になります。下に三つの方法があるので、お好きなものをどうぞ。</string>
+    <string name="ui_about_give">BombVaultがお役に立っているなら、騎士にコインを一枚投げてください。本当に助かりますし、鍛冶場の火を絶やさずにいられて、コーヒー代かコーラ代にもなります。その日の気分しだいで。</string>
     <string name="ui_about_talk">不具合、要望、提案はありますか？GitHub で issue を開くか、Discord に気軽に遊びに来てください。</string>
     <string name="ui_acc_battery_on">オンです。夜間にAndroidがバックアップを止めることがあります。</string>
     <string name="ui_acc_battery_off">BombVaultではオフです。バックアップは夜間も最後まで動きます。</string>

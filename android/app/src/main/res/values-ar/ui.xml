@@ -214,7 +214,7 @@
     <string name="ui_card_help">مشكلات؟</string>
     <string name="ui_help_guide">الدليل</string>
     <string name="ui_card_about">حول التطبيق</string>
-    <string name="ui_about_text">فارس واحد وحملة واحدة: أدوات مفتوحة المصدر أنيقة لم تكن موجودة بالشكل الذي أردته، تُبنى حتى لا ينقصها شيء. كل شيء مجاني، بلا حسابات، بلا قياس عن بُعد، بلا إعلانات وبلا باقات مدفوعة. لا نجمة في أي مكان. لا شيء مقروء يغادر جدران المستخدم أبدًا. طُرق على المسامير في الأمسيات وعطل نهاية الأسبوع، بقلب وعناد.</string>
+    <string name="ui_about_text">أصوغ BombVault وحدي تمامًا، في وقت فراغي، على مكتب رأى قلاعًا أفضل. أنا فارس بسيط بلا خزينة ممتلئة، وتطبيقاتي لا تدرّ عليّ قطعة نقدية واحدة. كل سطر من الشيفرة وكل ترجمة وكل خطأ أصلحه يأتي من ساعات فراغي.</string>
     <string name="ui_open_badge">مفتوح</string>
     <string name="ui_sec_backup">نسخ احتياطي</string>
     <string name="ui_sec_server">الوصول عن بُعد</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">نسخ احتياطي</string>
     <string name="ui_event_restore">استعادة</string>
     <string name="ui_event_server">فشلت مهمة الخادم</string>
-    <string name="ui_about_give">إذا استحق BombVault مكانًا على هاتفك، فألقِ لفارسك قطعة نقدية. إنها تساعد في تغطية التكاليف وتُبقي المشروع حيًا. في الأسفل ثلاث طرق، اختر ما يناسبك.</string>
+    <string name="ui_about_give">إذا كان BombVault يخدمك جيدًا، فألقِ قطعة نقدية لفارسك. إنها تساعد حقًا، وتُبقي نار الكور مشتعلة، وتدفع ثمن القهوة أو الكولا. حسب المزاج.</string>
     <string name="ui_about_talk">مشكلات أو أمنيات أو اقتراحات؟ يسعدنا أن تفتح بلاغًا على GitHub أو تمرّ لتلقي التحية على Discord.</string>
     <string name="ui_acc_battery_on">مفعّل، لذلك قد يوقف أندرويد النسخ ليلًا.</string>
     <string name="ui_acc_battery_off">متوقف لـ BombVault، لذلك يستمر النسخ طوال الليل.</string>

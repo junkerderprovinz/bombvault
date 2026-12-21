@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problem?</string>
     <string name="ui_help_guide">Manual</string>
     <string name="ui_card_about">Om appen</string>
-    <string name="ui_about_text">En riddare, ett korståg: snygga öppna verktyg som inte fanns i den form jag ville ha, byggda tills inget saknas. Allt gratis, utan konton, utan telemetri, utan reklam och utan betalnivåer. Ingen asterisk någonstans. Inget läsbart lämnar någonsin dina egna murar. Smitt på kvällar och helger, med hjärta och envishet.</string>
+    <string name="ui_about_text">Jag smider BombVault helt på egen hand, på min fritid, vid ett skrivbord som har sett bättre borgar. Jag är en enkel riddare utan full skattkammare, och mina appar ger mig inte ett enda mynt. Varje kodrad, varje översättning och varje bugg jag fixar kommer ur mina lediga timmar.</string>
     <string name="ui_open_badge">Öppen</string>
     <string name="ui_sec_backup">Backup</string>
     <string name="ui_sec_server">Fjärråtkomst</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Säkerhetskopia</string>
     <string name="ui_event_restore">Återställning</string>
     <string name="ui_event_server">Serverjobbet misslyckades</string>
-    <string name="ui_about_give">Har BombVault förtjänat en plats i din telefon, kasta gärna ett mynt till din riddare. Det hjälper till att täcka kostnaderna och håller projektet vid liv. Det finns tre sätt här nedanför, ta det som passar dig.</string>
+    <string name="ui_about_give">Gör BombVault dig goda tjänster, kasta ett mynt till din riddare. Det hjälper verkligen, håller elden i smedjan brinnande och betalar kaffet eller colan. Beror på humöret.</string>
     <string name="ui_about_talk">Problem, önskemål eller förslag? Öppna gärna ett ärende på GitHub eller titta in och säg hej på Discord.</string>
     <string name="ui_acc_battery_on">Den är på, så Android kan avbryta säkerhetskopieringen på natten.</string>
     <string name="ui_acc_battery_off">Den är av för BombVault, så säkerhetskopieringen får köra hela natten.</string>

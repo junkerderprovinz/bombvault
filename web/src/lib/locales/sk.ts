@@ -21,8 +21,8 @@ const sk: Partial<Translations> = {
   "nav.mobileNavigation": "Mobilná navigácia",
 
   "about.title": "O aplikácii",
-  "about.body": "Jeden rytier, jedna výprava: pekné open source nástroje, ktoré v podobe, akú som chcel, neexistovali, stavané, kým nič nechýba. Všetko zadarmo, bez účtov, bez telemetrie, bez reklám a bez platených verzií. Nikde žiadna hviezdička. Nič čitateľné nikdy neopustí tvoje vlastné múry. Kované po večeroch a cez víkendy, so srdcom a tvrdohlavosťou.",
-  "about.coffee": "Ak si BombVault zaslúžil miesto na tvojom serveri alebo počítači, hoď groš svojmu rytierovi: pomôže pokryť náklady a udrží projekt nažive. A srdce tohto rytiera vďaka tomu bije o čosi rýchlejšie. Nižšie sú tri cesty, vyber si tú, ktorá ti vyhovuje.",
+  "about.body": "BombVault kujem úplne sám, vo voľnom čase, pri stole, ktorý zažil aj lepšie hrady. Som obyčajný rytier bez plnej pokladnice a moje aplikácie mi neprinesú ani jednu mincu. Každý riadok kódu, každý preklad a každá opravená chyba vzniká v mojich voľných hodinách.",
+  "about.coffee": "Ak ti BombVault dobre slúži, hoď svojmu rytierovi mincu. Naozaj to pomáha, udržiava oheň vo vyhni a platí kávu alebo kolu. Podľa nálady.",
   "about.coffeeButton": "Kúp mi kávu",
   "about.crypto": "Krypto",
   "about.paypal": "PayPal",

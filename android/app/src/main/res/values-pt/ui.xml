@@ -214,7 +214,7 @@
     <string name="ui_card_help">Problemas?</string>
     <string name="ui_help_guide">Manual</string>
     <string name="ui_card_about">Sobre</string>
-    <string name="ui_about_text">Um único cavaleiro, uma cruzada: ferramentas de código aberto bem feitas que não existiam na forma que eu queria, construídas até não faltar nada. Tudo gratuito, sem contas, sem telemetria, sem anúncios e sem planos pagos. Nenhum asterisco em lugar nenhum. Nada legível sai das suas próprias muralhas. Forjado em noites e fins de semana, com coração e teimosia.</string>
+    <string name="ui_about_text">Forjo o BombVault sozinho, no meu tempo livre, numa escrivaninha que já viu castelos melhores. Sou um simples cavaleiro sem tesouro cheio, e meus apps não me rendem uma única moeda. Cada linha de código, cada tradução e cada bug que eu corrijo sai das minhas horas livres.</string>
     <string name="ui_open_badge">Aberto</string>
     <string name="ui_sec_backup">Backup</string>
     <string name="ui_sec_server">Acesso remoto</string>
@@ -354,7 +354,7 @@
     <string name="ui_event_backup">Backup</string>
     <string name="ui_event_restore">Restauração</string>
     <string name="ui_event_server">Tarefa do servidor falhou</string>
-    <string name="ui_about_give">Se o BombVault conquistou um lugar no seu celular, jogue uma moeda para o seu cavaleiro. Ela ajuda a cobrir os custos e mantém o projeto vivo. Há três formas abaixo, escolha a que combina com você.</string>
+    <string name="ui_about_give">Se o BombVault serve bem a você, jogue uma moeda para o seu cavaleiro. Ajuda de verdade, mantém aceso o fogo da forja e paga o café ou a cola. Depende do meu humor.</string>
     <string name="ui_about_talk">Problemas, desejos ou sugestões? Fique à vontade para abrir uma issue no GitHub ou passar no Discord para dar um oi.</string>
     <string name="ui_acc_battery_on">Está ligada, então o Android pode encerrar o backup à noite.</string>
     <string name="ui_acc_battery_off">Está desligada para o BombVault, então o backup roda a noite toda.</string>

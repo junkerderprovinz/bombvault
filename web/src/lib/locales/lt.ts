@@ -21,8 +21,8 @@ const lt: Partial<Translations> = {
   "nav.mobileNavigation": "Mobilioji navigacija",
 
   "about.title": "Apie",
-  "about.body": "Vienas riteris, vienas žygis: tvarkingi atvirojo kodo įrankiai, kurių tokios formos, kokios norėjau, nebuvo, statomi tol, kol nieko netrūks. Viskas nemokama, be paskyrų, be telemetrijos, be reklamų ir be mokamų lygių. Niekur jokios žvaigždutės. Niekas skaitomo niekada neišeina už tavo paties sienų. Kalta vakarais ir savaitgaliais, su širdimi ir užsispyrimu.",
-  "about.coffee": "Jei BombVault užsitarnavo vietą tavo serveryje ar kompiuteryje, mesk monetą savo riteriui: ji padeda padengti išlaidas ir palaiko projektą gyvą. Ir dėl jos šito riterio širdis plaka šiek tiek greičiau. Žemiau yra trys keliai, rinkis tau tinkamą.",
+  "about.body": "BombVault kalu visiškai vienas, laisvalaikiu, prie rašomojo stalo, kuris matė ir geresnių pilių. Esu paprastas riteris be pilno iždo, o mano programėlės man neatneša nė vienos monetos. Kiekviena kodo eilutė, kiekvienas vertimas ir kiekviena ištaisyta klaida gimsta mano laisvomis valandomis.",
+  "about.coffee": "Jei BombVault tau gerai tarnauja, mesk savo riteriui monetą. Tai tikrai padeda, palaiko ugnį kalvėje ir apmoka kavą ar kolą. Priklauso nuo nuotaikos.",
   "about.coffeeButton": "Pavaišinti kava",
   "about.crypto": "Kripto",
   "about.paypal": "PayPal",
