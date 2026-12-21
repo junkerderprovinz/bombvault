@@ -147,7 +147,7 @@ data class Connection(val location: String, val question: Question? = null, val 
 enum class SignInPhase { Waiting, Done, Failed }
 
 /** How full a storage place is, with null for what the place cannot say. [signedOut] is set once it refuses the sign-in it was connected with. */
-data class PlaceRoom(val used: Long? = null, val free: Long? = null, val signedOut: Boolean = false) {
+data class PlaceRoom(val used: Long? = null, val free: Long? = null, val signedOut: Boolean = false, val cardMissing: Boolean = false) {
     /** How much of the place is taken in percent, or null when that is unknown. */
     val percent: Int? get() = if (used == null || free == null || used + free <= 0) null else (used * 100 / (used + free)).toInt()
 
@@ -401,6 +401,16 @@ class EngineApi(private val transport: Transport) {
     }
 
     /**
+     * Puts the login in [location], the address of this phone's folder on a
+     * server's receiver, into the place [repo] and every other one there. A
+     * server without the backups of [repo] is refused with the code
+     * [OTHER_ACCOUNT], and the old login is kept.
+     */
+    suspend fun renewReceiver(repo: String, location: String) {
+        post("/api/android/storage/login", JSONObject().put("repo", repo).put("location", location))
+    }
+
+    /**
      * Starts the sign-in of a storage and returns the address of its page, which
      * has to open in a browser of this phone. [done] and [failed] are the lines
      * that page can end with.
@@ -604,6 +614,7 @@ class EngineApi(private val transport: Transport) {
         /** The code of a place that answered and refused the sign-in it has. */
         const val SIGNED_OUT = "signed-out"
         const val OTHER_ACCOUNT = "other-account"
+        const val CARD_MISSING = "card-missing"
         private const val CLEANUP = "cleanup"
     }
 }

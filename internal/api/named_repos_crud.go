@@ -245,8 +245,10 @@ func (h *Handler) validateNamedRepo(t store.OffsiteTarget, checkClass, checkLoca
 	}
 	// The location refusals that need nothing but the string and the mount root,
 	// shared with the settings import so the two cannot disagree.
-	if err := staticNamedRepoRefusals(t.Repo, h.cfg.HostMountRoot, h.cfg.HostSourceRoot); err != nil {
-		return err
+	if _, _, onCard := cardFolder(h.cfg.AndroidStorage, t.Repo); !onCard {
+		if err := staticNamedRepoRefusals(t.Repo, h.cfg.HostMountRoot, h.cfg.HostSourceRoot); err != nil {
+			return err
+		}
 	}
 	if _, err := restic.ParseCompression(t.Compression); err != nil {
 		return err

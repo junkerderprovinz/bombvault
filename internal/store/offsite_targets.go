@@ -1122,6 +1122,29 @@ func (r *Repo) SetNamedRepoLocationIfUnused(id, location string, offPremises boo
 	return use, nil
 }
 
+// MoveNamedRepos gives named repositories, by id, the location their backups are
+// reached at with another login. The record of what a location held moves along.
+func (r *Repo) MoveNamedRepos(to map[string]string) error {
+	tx, err := r.db.Begin()
+	if err != nil {
+		return fmt.Errorf("MoveNamedRepos: %w", err)
+	}
+	defer tx.Rollback() //nolint:errcheck // rollback after a successful commit is a no-op
+	for id, location := range to {
+		if _, err := tx.Exec(`UPDATE OR REPLACE established_repos SET repo = ?
+			WHERE repo = (SELECT repo FROM offsite_targets WHERE id = ? AND role = ?)`, location, id, RoleRepo); err != nil {
+			return fmt.Errorf("MoveNamedRepos: %w", err)
+		}
+		if _, err := tx.Exec(`UPDATE offsite_targets SET repo = ? WHERE id = ? AND role = ?`, location, id, RoleRepo); err != nil {
+			return fmt.Errorf("MoveNamedRepos: %w", err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("MoveNamedRepos commit: %w", err)
+	}
+	return nil
+}
+
 // ItemsUsingNamedRepo counts the containers, VMs, file sets and ZFS items that
 // currently point at this named repository. Used for display (the "n in use"
 // badge) and to explain a refusal before it happens; the refusals themselves

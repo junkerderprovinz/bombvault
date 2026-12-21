@@ -26,4 +26,5 @@
     <string name="cloud_again">Yeniden oturum aç</string>
     <string name="cloud_renewed">Yeniden oturum açtın. Yedeklerin eskisi gibi devam ediyor.</string>
     <string name="cloud_other_account">Yedeklerin bu hesapta değil. Daha önce kullandığın hesapla oturum aç.</string>
+    <string name="cloud_other_server">Yedeklerin bu sunucuda değil. Daha önce kullandığını ya da onlar için yeni bir yer seç.</string>
 </resources>

@@ -48,6 +48,9 @@ func (s *Service) androidRoom(ctx context.Context, repoID string) (placeRoom, er
 		}
 		return roomOf(clampToInt64(res.Used), clampToInt64(res.Free), clampToInt64(res.Total)), nil
 	}
+	if _, ok := parseReceiverAddress(repo); ok {
+		return placeRoom{}, s.receiverLoginHolds(ctx, repo)
+	}
 	if remoteVolumeSource(repo) == "" {
 		return placeRoom{}, nil
 	}
@@ -108,9 +111,38 @@ func (h *Handler) handleAndroidStorage(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, codedFailEnvelope(err, codeSignedOut))
 		return
 	}
+	if errors.Is(err, errCardMissing) {
+		writeJSON(w, http.StatusOK, codedFailEnvelope(err, codeCardMissing))
+		return
+	}
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"used": room.Used, "free": room.Free, "total": room.Total}))
+}
+
+// handleAndroidStorageLogin signs a place on a receiver in again with the
+// login its server handed the phone.
+// POST /api/android/storage/login
+func (h *Handler) handleAndroidStorageLogin(w http.ResponseWriter, r *http.Request) {
+	if !h.onlyOnAndroid(w) {
+		return
+	}
+	var req struct {
+		Repo     string `json:"repo"`
+		Location string `json:"location"`
+	}
+	if !decodeBody(w, r, &req) {
+		return
+	}
+	err := h.svc.renewReceiverLogin(r.Context(), req.Repo, req.Location)
+	switch {
+	case errors.Is(err, errOtherAccount):
+		writeJSON(w, http.StatusOK, codedFailEnvelope(err, codeOtherAccount))
+	case err != nil:
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+	default:
+		writeJSON(w, http.StatusOK, okEnvelope(nil))
+	}
 }

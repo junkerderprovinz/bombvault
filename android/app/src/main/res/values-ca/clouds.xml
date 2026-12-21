@@ -26,4 +26,5 @@
     <string name="cloud_again">Torna a iniciar la sessió</string>
     <string name="cloud_renewed">Has tornat a iniciar la sessió. Les teves còpies continuen com abans.</string>
     <string name="cloud_other_account">Aquest compte no té les teves còpies. Inicia la sessió amb el que feies servir abans.</string>
+    <string name="cloud_other_server">Les teves còpies no són en aquest servidor. Tria el que feies servir abans o un lloc nou per a elles.</string>
 </resources>

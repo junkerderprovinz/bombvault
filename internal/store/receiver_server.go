@@ -107,10 +107,11 @@ func (r *Repo) SetReceiverNodeAddress(url, caPEM string) error {
 	return nil
 }
 
-// DeleteReceiverServer forgets the receiving server and the logins it handed
-// out. Its container and data are left alone.
+// DeleteReceiverServer forgets the receiving server and takes back the logins
+// it handed out. Its container and data are left alone.
 func (r *Repo) DeleteReceiverServer() error {
-	if _, err := r.db.Exec(`DELETE FROM receiver_server WHERE id = 1; DELETE FROM receiver_logins;`); err != nil {
+	if _, err := r.db.Exec(`DELETE FROM receiver_server WHERE id = 1;
+		UPDATE receiver_logins SET password_enc = x'', revoked_at = ? WHERE revoked_at = 0;`, time.Now().Unix()); err != nil {
 		return fmt.Errorf("DeleteReceiverServer: %w", err)
 	}
 	return nil
@@ -141,7 +142,7 @@ func scanReceiverLogin(row interface{ Scan(...any) error }) (ReceiverLogin, erro
 
 // ListReceiverLogins returns every member's login, oldest first.
 func (r *Repo) ListReceiverLogins() ([]ReceiverLogin, error) {
-	rows, err := r.db.Query(`SELECT ` + receiverLoginCols + ` FROM receiver_logins ORDER BY created_at, member_id`)
+	rows, err := r.db.Query(`SELECT ` + receiverLoginCols + ` FROM receiver_logins WHERE revoked_at = 0 ORDER BY created_at, member_id`)
 	if err != nil {
 		return nil, fmt.Errorf("ListReceiverLogins: %w", err)
 	}
@@ -159,7 +160,7 @@ func (r *Repo) ListReceiverLogins() ([]ReceiverLogin, error) {
 
 // GetReceiverLogin returns the login of memberID, and false when it has none.
 func (r *Repo) GetReceiverLogin(memberID string) (ReceiverLogin, bool, error) {
-	l, err := scanReceiverLogin(r.db.QueryRow(`SELECT `+receiverLoginCols+` FROM receiver_logins WHERE member_id = ?`, memberID))
+	l, err := scanReceiverLogin(r.db.QueryRow(`SELECT `+receiverLoginCols+` FROM receiver_logins WHERE member_id = ? AND revoked_at = 0`, memberID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return ReceiverLogin{}, false, nil
 	}
@@ -169,7 +170,8 @@ func (r *Repo) GetReceiverLogin(memberID string) (ReceiverLogin, bool, error) {
 	return l, true, nil
 }
 
-// CreateReceiverLogin stores a new login. A zero CreatedAt becomes now.
+// CreateReceiverLogin stores a new login, in place of one the member had
+// before. A zero CreatedAt becomes now.
 func (r *Repo) CreateReceiverLogin(l ReceiverLogin) error {
 	if l.CreatedAt == 0 {
 		l.CreatedAt = time.Now().Unix()
@@ -177,7 +179,9 @@ func (r *Repo) CreateReceiverLogin(l ReceiverLogin) error {
 	if l.PasswordEnc == nil {
 		l.PasswordEnc = []byte{}
 	}
-	_, err := r.db.Exec(`INSERT INTO receiver_logins (`+receiverLoginCols+`) VALUES (?, ?, ?, ?, ?, ?)`,
+	_, err := r.db.Exec(`INSERT INTO receiver_logins (`+receiverLoginCols+`) VALUES (?, ?, ?, ?, ?, ?)
+		ON CONFLICT (member_id) DO UPDATE SET member_name = excluded.member_name, rest_user = excluded.rest_user,
+			password_enc = excluded.password_enc, created_at = excluded.created_at, for_node = excluded.for_node, revoked_at = 0`,
 		l.MemberID, l.MemberName, l.User, l.PasswordEnc, l.CreatedAt, boolInt(l.ForNode))
 	if err != nil {
 		return fmt.Errorf("CreateReceiverLogin: %w", err)
@@ -193,10 +197,30 @@ func (r *Repo) RenameReceiverLogin(memberID, name string) error {
 	return nil
 }
 
-// DeleteReceiverLogin forgets the login of memberID.
-func (r *Repo) DeleteReceiverLogin(memberID string) error {
-	if _, err := r.db.Exec(`DELETE FROM receiver_logins WHERE member_id = ?`, memberID); err != nil {
-		return fmt.Errorf("DeleteReceiverLogin: %w", err)
+// RevokeReceiverLogin takes the login of memberID back. Its user stays
+// reserved, because the member's backups are in the folder of that name.
+func (r *Repo) RevokeReceiverLogin(memberID string) error {
+	if _, err := r.db.Exec(`UPDATE receiver_logins SET password_enc = x'', revoked_at = ? WHERE member_id = ? AND revoked_at = 0`,
+		time.Now().Unix(), memberID); err != nil {
+		return fmt.Errorf("RevokeReceiverLogin: %w", err)
 	}
 	return nil
+}
+
+// ReceiverUsers maps the id of every member that ever got a login to its user.
+func (r *Repo) ReceiverUsers() (map[string]string, error) {
+	rows, err := r.db.Query(`SELECT member_id, rest_user FROM receiver_logins`)
+	if err != nil {
+		return nil, fmt.Errorf("ReceiverUsers: %w", err)
+	}
+	defer rows.Close() //nolint:errcheck // read-only rows
+	out := map[string]string{}
+	for rows.Next() {
+		var id, user string
+		if err := rows.Scan(&id, &user); err != nil {
+			return nil, fmt.Errorf("ReceiverUsers: %w", err)
+		}
+		out[id] = user
+	}
+	return out, rows.Err()
 }

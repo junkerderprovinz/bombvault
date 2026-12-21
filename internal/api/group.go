@@ -207,6 +207,7 @@ func (s *Service) applyGroupConfig() (store.GroupState, bool) {
 		Store:       kitStore{s},
 		Former:      s.formerRoster,
 		OnRemoved:   s.removedFromGroup,
+		OnRemove:    s.phoneTakenOut,
 		Keeper:      moveKeeper{s},
 		Fortress:    s.fortressNow,
 	})
@@ -282,6 +283,28 @@ func (s *Service) removedFromGroup() {
 	log.Print("group: another instance took this one out of the group")
 	if err := s.leaveGroup(); err != nil {
 		log.Printf("group: leave: %v", err)
+	}
+}
+
+// phoneTakenOut ends the receiver login of a phone that was refused or taken
+// out of the group, which goes by kitID there.
+func (s *Service) phoneTakenOut(kitID string) {
+	id := group.PhoneIDOf(kitID)
+	if id == "" {
+		return
+	}
+	// A pinned phone keeps the id it was paired under, which need not come from its key.
+	pinned, err := s.store.MemberKeys()
+	if err != nil {
+		log.Printf("group: %v", err)
+	}
+	for old, key := range pinned {
+		if kitmember.ID(kitmember.KindMobile, key) == kitID {
+			id = old
+		}
+	}
+	if err := s.dropReceiverLogin(context.Background(), id); err != nil {
+		log.Printf("receiver: end the login of phone %q: %v", id, err) //nolint:gosec // G706: the id is quoted
 	}
 }
 
@@ -1118,6 +1141,7 @@ func (h *Handler) handleGroupJoin(w http.ResponseWriter, r *http.Request) {
 // handleGroupLeave tells the members in reach that this instance leaves,
 // forgets the group secret and drops the members' Fleet rows. Receivers and
 // pull sources stay, and pair again once this instance joins the group again.
+// The phones lose their receiver logins.
 // DELETE /api/group
 func (h *Handler) handleGroupLeave(w http.ResponseWriter, r *http.Request) {
 	if err := h.leavePairing(r.Context()); err != nil {
@@ -1175,6 +1199,9 @@ func (s *Service) leaveGroup() error {
 
 // forgetGroup drops what this instance keeps of its group's members.
 func (s *Service) forgetGroup() error {
+	if err := s.endPhoneLogins(context.Background()); err != nil {
+		return err
+	}
 	if err := s.store.ForgetMemberKeys(); err != nil {
 		return err
 	}
@@ -1182,6 +1209,25 @@ func (s *Service) forgetGroup() error {
 		return err
 	}
 	return s.store.DropMemberFleetPeers("")
+}
+
+// endPhoneLogins takes back the receiver logins of the group's phones, so a
+// lost phone cannot reach its folder after the group is left. Their users stay
+// reserved and their backups stay, as after a removal.
+func (s *Service) endPhoneLogins(ctx context.Context) error {
+	rows, err := s.store.ListFleetPeers()
+	if err != nil {
+		return err
+	}
+	for _, p := range rows {
+		if p.Kind != "android" || p.MemberID == "" {
+			continue
+		}
+		if err := s.dropReceiverLogin(ctx, p.MemberID); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // leaveNoticeTimeout bounds telling the members about a leave, so a member out
@@ -1401,10 +1447,13 @@ func (h *Handler) handleApproveMember(w http.ResponseWriter, r *http.Request) {
 // handleRefuseMember turns away a member that waits for approval, for good:
 // its key stays shut out. POST /api/group/members/{id}/refuse
 func (h *Handler) handleRefuseMember(w http.ResponseWriter, r *http.Request) {
-	if err := h.svc.pairing().Remove(r.PathValue("id")); err != nil {
+	id := r.PathValue("id")
+	if err := h.svc.pairing().Remove(id); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	// The pairing inside a fortress has no OnRemove.
+	h.svc.phoneTakenOut(id)
 	h.writeGroupView(w)
 }
 

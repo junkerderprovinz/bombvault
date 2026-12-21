@@ -504,6 +504,7 @@
     <string name="ui_unreachable">不可访问</string>
     <string name="ui_need_battery">电池优化可能会在夜间中断备份</string>
     <string name="ui_need_storage">存储位置快满了</string>
+    <string name="ui_need_card">存有你备份的存储卡或U盘不在手机里</string>
     <string name="ui_stor_full">已使用百分之 %1$d，剩余 %2$s</string>
     <string name="ui_clean">腾出空间</string>
     <string name="ui_clean_tip">点按可以删除的备份。受保护的备份和最新的备份始终保留。</string>

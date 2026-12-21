@@ -26,4 +26,5 @@
     <string name="cloud_again">Conectează-te din nou</string>
     <string name="cloud_renewed">Te-ai conectat din nou. Copiile tale continuă ca înainte.</string>
     <string name="cloud_other_account">Copiile tale nu sunt în acest cont. Conectează-te cu cel folosit înainte.</string>
+    <string name="cloud_other_server">Copiile tale nu sunt pe acest server. Alege-l pe cel folosit înainte sau un loc nou pentru ele.</string>
 </resources>

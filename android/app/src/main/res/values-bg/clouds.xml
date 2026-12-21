@@ -26,4 +26,5 @@
     <string name="cloud_again">Влез отново</string>
     <string name="cloud_renewed">Входът отново работи. Архивите ти продължават както досега.</string>
     <string name="cloud_other_account">Архивите ти не са в този профил. Влез с профила, който използваше преди.</string>
+    <string name="cloud_other_server">Архивите ти не са на този сървър. Избери предишния или ново място за тях.</string>
 </resources>

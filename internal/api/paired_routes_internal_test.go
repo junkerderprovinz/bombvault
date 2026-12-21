@@ -263,6 +263,7 @@ var pairedRefused = []string{
 	"POST /api/android/wifi/backup",
 	"POST /api/android/wifi/restore",
 	"GET /api/android/storage",
+	"POST /api/android/storage/login",
 	"GET /api/android/backups",
 	"GET /api/android/cleanup",
 	"POST /api/android/cancel",

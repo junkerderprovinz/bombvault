@@ -26,4 +26,5 @@
     <string name="cloud_again">Neu anmelden</string>
     <string name="cloud_renewed">Du bist wieder angemeldet. Deine Sicherungen laufen weiter wie bisher.</string>
     <string name="cloud_other_account">In diesem Konto liegen deine Sicherungen nicht. Nimm bitte das Konto, das du vorher genutzt hast.</string>
+    <string name="cloud_other_server">Auf diesem Server liegen deine Sicherungen nicht. Nimm den Server von vorher oder such dir einen neuen Speicherort aus.</string>
 </resources>

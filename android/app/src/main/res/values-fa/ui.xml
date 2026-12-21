@@ -504,6 +504,7 @@
     <string name="ui_unreachable">در دسترس نیست</string>
     <string name="ui_need_battery">بهینه‌سازی باتری ممکنه شب‌ها پشتیبان‌گیری رو متوقف کنه</string>
     <string name="ui_need_storage">محل ذخیره تقریباً پر شده</string>
+    <string name="ui_need_card">کارت یا فلشی که پشتیبان‌هایت رویش است در گوشی نیست</string>
     <string name="ui_stor_full">%1$d درصد پر، %2$s باقی مونده</string>
     <string name="ui_clean">جا باز کن</string>
     <string name="ui_clean_tip">روی پشتیبان‌هایی که می‌تونن حذف بشن بزن. پشتیبان‌های محافظت‌شده و جدیدترین پشتیبان همیشه می‌مونن.</string>

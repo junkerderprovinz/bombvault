@@ -504,6 +504,7 @@
     <string name="ui_unreachable">Onåbar</string>
     <string name="ui_need_battery">Batterioptimering kan stoppa säkerhetskopian på natten</string>
     <string name="ui_need_storage">Lagringsplatsen är nästan full</string>
+    <string name="ui_need_card">Kortet eller minnet med dina säkerhetskopior sitter inte i telefonen</string>
     <string name="ui_stor_full">%1$d procent full, %2$s kvar</string>
     <string name="ui_clean">Gör plats</string>
     <string name="ui_clean_tip">Tryck på de säkerhetskopior som kan tas bort. Skyddade kopior och den nyaste finns alltid kvar.</string>

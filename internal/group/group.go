@@ -78,6 +78,16 @@ func PhoneID(key []byte) string {
 	return hex.EncodeToString(sum[:16])
 }
 
+// PhoneIDOf is the PhoneID of the phone that is kitID in the group, empty for a
+// member of another kind. Both are made from the hash of its key.
+func PhoneIDOf(kitID string) string {
+	hash, ok := strings.CutPrefix(kitID, "phone-")
+	if !ok || len(hash) < 32 {
+		return ""
+	}
+	return hash[:32]
+}
+
 // ProbePath is where a member says which id it goes by in BombVault.
 const ProbePath = "/api/group/peer/hello"
 
@@ -130,6 +140,9 @@ type Config struct {
 	Former func() (kitgroup.Roster, error)
 	// OnRemoved runs when another instance took this one out of the group.
 	OnRemoved func()
+	// OnRemove runs for every member taken out of the group, here or on
+	// another instance, with its id in the group.
+	OnRemove func(kitID string)
 	// Keeper takes the fortress secret a member hands over as the group
 	// moves into a fortress; nil takes none.
 	Keeper fortress.Keeper
@@ -410,6 +423,7 @@ func (m *Manager) open(cfg Config, self kitgroup.Self, nearby *lan.Service) *kit
 		Ports:          Ports,
 		MaxAnswerBytes: MaxAnswerBytes,
 		OnRemoved:      cfg.OnRemoved,
+		OnRemove:       cfg.OnRemove,
 		OnChange:       func() { go m.learnAll() },
 	}, serve)
 	if err != nil {

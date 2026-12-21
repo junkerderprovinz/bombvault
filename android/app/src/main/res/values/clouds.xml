@@ -26,4 +26,5 @@
     <string name="cloud_again">Sign in again</string>
     <string name="cloud_renewed">You\'re signed in again. Your backups continue as before.</string>
     <string name="cloud_other_account">This account doesn\'t have your backups. Sign in with the one you used before.</string>
+    <string name="cloud_other_server">Your backups aren\'t on this server. Choose the one you used before, or pick a new place for them.</string>
 </resources>
