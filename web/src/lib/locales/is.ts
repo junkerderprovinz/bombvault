@@ -4747,7 +4747,7 @@ const is: Partial<Translations> = {
   "tile.info.manual": "Handbók",
   "tile.info.bugReport": "Villuskýrsla",
   "tile.info.download": "Sækja",
-  "tile.info.summary": "Samantekt",
+  "tile.info.summaryCopied": "Samantekt afrituð",
   "tile.search.former": "Var sérstakur flipi í BombVault 9.9, núna hér: {tab}",
   "restoreWindow.backup": "Afrit",
   "restoreWindow.backupHint": "Mælt afrit er valið fyrirfram. Veldu eldri hér eða á færslunni.",

@@ -4736,7 +4736,7 @@ const no: Partial<Translations> = {
   "tile.info.manual": "Håndbok",
   "tile.info.bugReport": "Feilrapport",
   "tile.info.download": "Last ned",
-  "tile.info.summary": "Sammendrag",
+  "tile.info.summaryCopied": "Sammendrag kopiert",
   "tile.search.former": "En egen fane i BombVault 9.9, nå under {tab}",
   "restoreWindow.backup": "Sikkerhetskopi",
   "restoreWindow.backupHint": "Den anbefalte sikkerhetskopien er forhåndsvalgt. Velg eldre her eller på elementet.",

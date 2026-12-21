@@ -4737,7 +4737,7 @@ const ar: Partial<Translations> = {
   "tile.info.manual": "الدليل",
   "tile.info.bugReport": "بلاغ خطأ",
   "tile.info.download": "تنزيل",
-  "tile.info.summary": "ملخص",
+  "tile.info.summaryCopied": "تم نسخ الملخص",
   "tile.search.former": "في BombVault 9.9 كان تبويبًا مستقلًا، وهو الآن ضمن «{tab}»",
   "restoreWindow.backup": "النسخة",
   "restoreWindow.backupHint": "النسخة الموصى بها محدَّدة مسبقًا. يمكن اختيار نسخ أقدم هنا أو من العنصر.",

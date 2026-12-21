@@ -4727,7 +4727,7 @@ const ja: Partial<Translations> = {
   "tile.info.manual": "マニュアル",
   "tile.info.bugReport": "バグ報告",
   "tile.info.download": "ダウンロード",
-  "tile.info.summary": "概要",
+  "tile.info.summaryCopied": "概要をコピーしました",
   "tile.search.former": "BombVault 9.9 では独立したタブでした。現在は「{tab}」にあります",
   "restoreWindow.backup": "バックアップ",
   "restoreWindow.backupHint": "おすすめのバックアップがあらかじめ選ばれています。古いものはここか項目で選べます。",

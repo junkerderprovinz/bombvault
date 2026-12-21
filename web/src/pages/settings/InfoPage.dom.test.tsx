@@ -372,15 +372,9 @@ describe("the Help card", () => {
     expect(svg?.querySelector(".glim-glyph-filled")?.getAttribute("transform")).toBe("matrix(1.72662 0 0 1.72662 -0.0863309 -0.0863309)");
   });
 
-  it("downloads the bug report when its button is pressed", async () => {
-    api.downloadDiagnostics.mockResolvedValue(null);
-    await renderPage();
-    fireEvent.click(help().getByRole("button", { name: new RegExp(en["tile.info.bugReport"]) }));
-    await waitFor(() => expect(api.downloadDiagnostics).toHaveBeenCalledTimes(1));
-    expect(pushed).toHaveLength(0);
-  });
-
   it("shows the server's refusal of the bug report in its own words", async () => {
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
+    api.getDiagnosticsSummary.mockResolvedValue({ ok: true, summary: "## BombVault diagnostics" });
     api.downloadDiagnostics.mockResolvedValue("set a login password before downloading the diagnostics bundle");
     await renderPage();
     fireEvent.click(help().getByRole("button", { name: new RegExp(en["tile.info.bugReport"]) }));
@@ -389,23 +383,27 @@ describe("the Help card", () => {
     expect(pushed[0].severity).toBe("fail");
   });
 
-  it("copies the summary of the bug report beside its download and says so", async () => {
+  it("copies the summary and downloads the report with one press, and says the summary is copied", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     api.getDiagnosticsSummary.mockResolvedValue({ ok: true, summary: "## BombVault diagnostics" });
+    api.downloadDiagnostics.mockResolvedValue(null);
     await renderPage();
-    const copy = help().getByRole("button", { name: new RegExp(en["tile.info.summary"]) });
-    expect(copy.textContent).toContain(en["common.copy"]);
-    fireEvent.click(copy);
+    expect(help().queryByRole("button", { name: /^Summary/ })).toBeNull();
+    const report = help().getByRole("button", { name: new RegExp(en["tile.info.bugReport"]) });
+    fireEvent.click(report);
     await waitFor(() => expect(writeText).toHaveBeenCalledWith("## BombVault diagnostics"));
-    await waitFor(() => expect(copy.textContent).toContain(en["common.copied"]));
+    await waitFor(() => expect(api.downloadDiagnostics).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(report.textContent).toContain(en["tile.info.summaryCopied"]));
     expect(pushed).toHaveLength(0);
   });
 
-  it("shows the server's refusal of the summary in its own words", async () => {
+  it("still downloads the report when the summary is refused, and says why", async () => {
     api.getDiagnosticsSummary.mockResolvedValue({ ok: false, error: "set a login password before copying the diagnostics summary" });
+    api.downloadDiagnostics.mockResolvedValue(null);
     await renderPage();
-    fireEvent.click(help().getByRole("button", { name: new RegExp(en["tile.info.summary"]) }));
+    fireEvent.click(help().getByRole("button", { name: new RegExp(en["tile.info.bugReport"]) }));
+    await waitFor(() => expect(api.downloadDiagnostics).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(pushed).toHaveLength(1));
     expect(pushed[0].message).toContain("login password");
     expect(pushed[0].severity).toBe("fail");

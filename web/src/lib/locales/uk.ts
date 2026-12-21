@@ -4734,7 +4734,7 @@ const uk: Partial<Translations> = {
   "tile.info.manual": "Посібник",
   "tile.info.bugReport": "Звіт про помилку",
   "tile.info.download": "Завантажити",
-  "tile.info.summary": "Зведення",
+  "tile.info.summaryCopied": "Підсумок скопійовано",
   "tile.search.former": "У BombVault 9.9 була окрема вкладка, тепер у розділі «{tab}»",
   "restoreWindow.backup": "Копія",
   "restoreWindow.backupHint": "Рекомендовану копію вибрано заздалегідь. Старіші вибирайте тут або в записі.",

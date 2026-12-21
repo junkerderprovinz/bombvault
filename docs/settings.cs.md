@@ -100,5 +100,5 @@ Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a u
 
 - **Verze**: verze BombVaultu a jak jsou na tom aktualizace. **Hledat aktualizace** se zeptá GitHubu na nejnovější vydání. **Novinky** spočítá změny, které jsi ještě neviděl, a otevře okno, které je vypíše. Když čeká novější vydání, ukáže místo toho jeho poznámky a **Jak aktualizovat** otevře [Aktualizace](getting-started.md#update).
 - **Komponenty**: rclone, restic a GlimStone ve verzích, které toto vydání přináší. Každé číslo otevře nejnovější vydání svého projektu.
-- **Nápověda**: **Příručka** otevře tuto dokumentaci a **Hlášení chyby** stáhne vyčištěné ZIP pro issue na GitHubu. **Souhrn** vedle něj zkopíruje krátký text k vložení do issue. Vyžaduje přihlašovací heslo.
+- **Nápověda**: **Příručka** otevře tuto dokumentaci a **Hlášení chyby** stáhne vyčištěné ZIP pro issue na GitHubu. Totéž kliknutí zkopíruje krátký souhrn k vložení do issue. Vyžaduje přihlašovací heslo.
 - **O aplikaci**: projekt, jeho licence a jak autora zastihnout.

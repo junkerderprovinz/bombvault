@@ -4734,7 +4734,7 @@ const ru: Partial<Translations> = {
   "tile.info.manual": "Руководство",
   "tile.info.bugReport": "Отчёт об ошибке",
   "tile.info.download": "Скачать",
-  "tile.info.summary": "Сводка",
+  "tile.info.summaryCopied": "Сводка скопирована",
   "tile.search.former": "В BombVault 9.9 это была отдельная вкладка, теперь она в разделе «{tab}»",
   "restoreWindow.backup": "Резервная копия",
   "restoreWindow.backupHint": "Рекомендуемая копия выбрана заранее. Более старые можно выбрать здесь или в записи.",

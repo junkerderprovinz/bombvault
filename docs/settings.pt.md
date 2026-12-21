@@ -100,5 +100,5 @@ Várias coisas precisam de uma palavra-passe de acesso, como o kit de recuperaç
 
 - **Versão**: a versão do BombVault e o ponto das suas atualizações. **Procurar atualizações** pergunta ao GitHub pela versão mais recente. **Novidades** conta as alterações que ainda não viste e abre uma janela que as lista. Quando espera uma versão mais nova, mostra em vez disso as notas dessa versão, e **Como atualizar** abre [Atualizar](getting-started.md#update).
 - **Componentes**: rclone, restic e GlimStone, nas versões que esta versão traz. Cada número abre a versão mais recente do seu projeto.
-- **Ajuda**: o **Manual** abre esta documentação, e o **Relatório de erro** descarrega um ZIP com dados ocultados para um issue do GitHub. O **Resumo**, ao lado, copia um texto curto para colar no issue. Precisa de uma palavra-passe de acesso.
+- **Ajuda**: o **Manual** abre esta documentação, e o **Relatório de erro** descarrega um ZIP com dados ocultados para um issue do GitHub. O mesmo clique copia um resumo curto para colar no issue. Precisa de uma palavra-passe de acesso.
 - **Sobre**: o projeto, a sua licença e como contactar o autor.

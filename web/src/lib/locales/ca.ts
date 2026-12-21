@@ -4747,7 +4747,7 @@ const ca: Partial<Translations> = {
   "tile.info.manual": "Manual",
   "tile.info.bugReport": "Informe d'error",
   "tile.info.download": "Baixa",
-  "tile.info.summary": "Resum",
+  "tile.info.summaryCopied": "Resum copiat",
   "tile.search.former": "A BombVault 9.9 era una pestanya pròpia, ara és a «{tab}»",
   "restoreWindow.backup": "Còpia",
   "restoreWindow.backupHint": "La còpia recomanada ve preseleccionada. Tria'n d'anteriors aquí o a l'element.",

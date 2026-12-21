@@ -4734,7 +4734,7 @@ const cs: Partial<Translations> = {
   "tile.info.manual": "Příručka",
   "tile.info.bugReport": "Hlášení chyby",
   "tile.info.download": "Stáhnout",
-  "tile.info.summary": "Souhrn",
+  "tile.info.summaryCopied": "Souhrn zkopírován",
   "tile.search.former": "V BombVaultu 9.9 vlastní záložka, nyní v části „{tab}“",
   "restoreWindow.backup": "Záloha",
   "restoreWindow.backupHint": "Doporučená záloha je předvybraná. Starší vyber tady nebo u položky.",

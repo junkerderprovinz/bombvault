@@ -4747,7 +4747,7 @@ const sk: Partial<Translations> = {
   "tile.info.manual": "Príručka",
   "tile.info.bugReport": "Hlásenie chyby",
   "tile.info.download": "Stiahnuť",
-  "tile.info.summary": "Súhrn",
+  "tile.info.summaryCopied": "Súhrn skopírovaný",
   "tile.search.former": "V BombVault 9.9 samostatná karta, teraz v časti „{tab}“",
   "restoreWindow.backup": "Záloha",
   "restoreWindow.backupHint": "Odporúčaná záloha je vopred vybraná. Staršie vyber tu alebo pri položke.",
