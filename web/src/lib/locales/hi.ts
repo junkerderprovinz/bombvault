@@ -4747,6 +4747,7 @@ const hi: Partial<Translations> = {
   "tile.info.manual": "मैनुअल",
   "tile.info.bugReport": "बग रिपोर्ट",
   "tile.info.download": "डाउनलोड",
+  "tile.info.summary": "सारांश",
   "tile.search.former": "BombVault 9.9 में अलग टैब था, अब “{tab}” के तहत",
   "restoreWindow.backup": "बैकअप",
   "restoreWindow.backupHint": "सुझाया गया बैकअप पहले से चुना है। पुराने बैकअप यहाँ या प्रविष्टि पर चुनें।",

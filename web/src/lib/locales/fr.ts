@@ -4736,6 +4736,7 @@ const fr: Partial<Translations> = {
   "tile.info.manual": "Manuel",
   "tile.info.bugReport": "Rapport de bug",
   "tile.info.download": "Télécharger",
+  "tile.info.summary": "Résumé",
   "tile.search.former": "Onglet à part dans BombVault 9.9, désormais sous {tab}",
   "restoreWindow.backup": "Sauvegarde",
   "restoreWindow.backupHint": "La sauvegarde recommandée est présélectionnée. Choisissez-en une plus ancienne ici ou sur l'élément.",

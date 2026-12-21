@@ -4747,6 +4747,7 @@ const et: Partial<Translations> = {
   "tile.info.manual": "Käsiraamat",
   "tile.info.bugReport": "Veaaruanne",
   "tile.info.download": "Laadi alla",
+  "tile.info.summary": "Kokkuvõte",
   "tile.search.former": "BombVaulti versioonis 9.9 oli see oma vaheleht, nüüd jaotises „{tab}“",
   "restoreWindow.backup": "Varundus",
   "restoreWindow.backupHint": "Soovitatud varundus on eelvalitud. Vanemaid vali siit või kirjelt.",

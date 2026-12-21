@@ -4736,6 +4736,7 @@ const sv: Partial<Translations> = {
   "tile.info.manual": "Manual",
   "tile.info.bugReport": "Felrapport",
   "tile.info.download": "Ladda ner",
+  "tile.info.summary": "Sammanfattning",
   "tile.search.former": "I BombVault 9.9 en egen flik, nu under {tab}",
   "restoreWindow.backup": "Säkerhetskopia",
   "restoreWindow.backupHint": "Den rekommenderade säkerhetskopian är förvald. Välj äldre här eller på posten.",

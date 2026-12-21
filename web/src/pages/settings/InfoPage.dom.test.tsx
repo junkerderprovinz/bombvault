@@ -15,6 +15,7 @@ const api = vi.hoisted(() => ({
   getVersions: vi.fn(),
   checkForUpdate: vi.fn(),
   downloadDiagnostics: vi.fn(),
+  getDiagnosticsSummary: vi.fn(),
 }));
 const pushed: { message: string; severity?: string }[] = [];
 
@@ -383,6 +384,28 @@ describe("the Help card", () => {
     api.downloadDiagnostics.mockResolvedValue("set a login password before downloading the diagnostics bundle");
     await renderPage();
     fireEvent.click(help().getByRole("button", { name: new RegExp(en["tile.info.bugReport"]) }));
+    await waitFor(() => expect(pushed).toHaveLength(1));
+    expect(pushed[0].message).toContain("login password");
+    expect(pushed[0].severity).toBe("fail");
+  });
+
+  it("copies the summary of the bug report beside its download and says so", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    api.getDiagnosticsSummary.mockResolvedValue({ ok: true, summary: "## BombVault diagnostics" });
+    await renderPage();
+    const copy = help().getByRole("button", { name: new RegExp(en["tile.info.summary"]) });
+    expect(copy.textContent).toContain(en["common.copy"]);
+    fireEvent.click(copy);
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith("## BombVault diagnostics"));
+    await waitFor(() => expect(copy.textContent).toContain(en["common.copied"]));
+    expect(pushed).toHaveLength(0);
+  });
+
+  it("shows the server's refusal of the summary in its own words", async () => {
+    api.getDiagnosticsSummary.mockResolvedValue({ ok: false, error: "set a login password before copying the diagnostics summary" });
+    await renderPage();
+    fireEvent.click(help().getByRole("button", { name: new RegExp(en["tile.info.summary"]) }));
     await waitFor(() => expect(pushed).toHaveLength(1));
     expect(pushed[0].message).toContain("login password");
     expect(pushed[0].severity).toBe("fail");

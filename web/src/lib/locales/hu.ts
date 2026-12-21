@@ -4737,6 +4737,7 @@ const hu: Partial<Translations> = {
   "tile.info.manual": "Kézikönyv",
   "tile.info.bugReport": "Hibajelentés",
   "tile.info.download": "Letöltés",
+  "tile.info.summary": "Összegzés",
   "tile.search.former": "A BombVault 9.9-ben külön fül volt, most itt: {tab}",
   "restoreWindow.backup": "Biztonsági mentés",
   "restoreWindow.backupHint": "Az ajánlott mentés van előre kijelölve. Régebbieket itt vagy az elemnél választhatsz.",
