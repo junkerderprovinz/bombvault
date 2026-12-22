@@ -120,6 +120,27 @@ func TestTheNumberOfBackupsToKeepIsChosenPerRun(t *testing.T) {
 	}
 }
 
+func TestAChosenNumberOfBackupsHoldsForFoldersToo(t *testing.T) {
+	for name, tc := range map[string]struct{ keep, left int }{"chosen": {2, 2}, "not chosen": {0, 3}} {
+		t.Run(name, func(t *testing.T) {
+			f := rootedPhone(t)
+			f.write("photos", map[string]string{"one.jpg": "0"})
+			set := f.fileSet("photos").ID
+			for _, body := range []string{"1", "2", "3"} {
+				f.write("photos", map[string]string{"one.jpg": body})
+				if res := f.do(http.MethodPost, "/api/android/apps/backup", map[string]any{"folders": []string{set}, "keep": tc.keep}); res["ok"] != true {
+					t.Fatalf("backup: %v", res)
+				}
+				f.runEnd()
+			}
+			list := f.do(http.MethodGet, "/api/files/sets/"+set+"/snapshots", nil)["snapshots"].([]any)
+			if len(list) != tc.left {
+				t.Fatalf("%d backups are left, want %d", len(list), tc.left)
+			}
+		})
+	}
+}
+
 func TestACheckReadsTheBackupsAndSaysWhetherTheyAreWhole(t *testing.T) {
 	f, _, _, _, _ := backedUpPhone(t)
 	end := f.checkEnd()

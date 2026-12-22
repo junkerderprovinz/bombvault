@@ -2628,6 +2628,9 @@ func isBuiltInOffsiteTarget(settings store.Settings, domain string, t store.Offs
 // until the user has seen it. An empty hold is never held.
 func (s *Service) applyRetention(ctx context.Context, repo string, settings store.Settings, mode restic.Mode, id entryIdentity, domain string, hold anomalyScope) {
 	p := s.retentionPolicyForRef(settings, domain, s.refFor(settings, domain, repo))
+	if keep, _ := ctx.Value(keepLastKey{}).(int); keep > 0 {
+		p = restic.RetentionPolicy{KeepLast: keep}
+	}
 	if !p.Any() {
 		return
 	}
@@ -5784,6 +5787,14 @@ func WithBulkReplicateSuppressed(ctx context.Context) context.Context {
 func bulkReplicateSuppressed(ctx context.Context) bool {
 	v, _ := ctx.Value(bulkReplicateSuppressKey{}).(bool)
 	return v
+}
+
+// keepLastKey marks a context whose backups age by the number a person chose
+// for the run instead of the keep rule of the settings.
+type keepLastKey struct{}
+
+func withKeepLast(ctx context.Context, keep int) context.Context {
+	return context.WithValue(ctx, keepLastKey{}, keep)
 }
 
 // runGroupKey marks a context whose backup call is one child step of a

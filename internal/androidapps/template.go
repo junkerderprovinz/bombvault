@@ -1,7 +1,6 @@
 package androidapps
 
 import (
-	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -119,17 +118,14 @@ type Template struct {
 // DefaultKeep is how many backups of a part stay when a template does not say.
 const DefaultKeep = 3
 
-// KeepOrDefault is Keep, or DefaultKeep when it is not set.
-func (t Template) KeepOrDefault() int { return cmp.Or(t.Keep, DefaultKeep) }
-
 const maxKeep = 365
 
-// KeepOr is keep, or DefaultKeep for zero, and refuses a number out of range.
-func KeepOr(keep int) (int, error) {
+// CheckKeep refuses a number of backups out of range. Zero is none chosen.
+func CheckKeep(keep int) error {
 	if keep < 0 || keep > maxKeep {
-		return 0, fmt.Errorf("keep between 1 and %d backups", maxKeep)
+		return fmt.Errorf("keep between 1 and %d backups", maxKeep)
 	}
-	return cmp.Or(keep, DefaultKeep), nil
+	return nil
 }
 
 // Matching lists the apps in apps the template covers, sorted by label. tags
@@ -188,7 +184,7 @@ func (t Template) Validate() error {
 			return err
 		}
 	}
-	if _, err := KeepOr(t.Keep); err != nil {
+	if err := CheckKeep(t.Keep); err != nil {
 		return err
 	}
 	if err := checkCadence(t.Cadence); err != nil {

@@ -146,8 +146,8 @@ func countFiles(rec *store.AndroidRun, c androidapps.FileCounts, had int64) {
 }
 
 // backupAndroidFolders backs up the file sets of a run one after another.
-func (s *Service) backupAndroidFolders(ctx context.Context, ids []string, rec *store.AndroidRun) {
-	bctx := WithBulkReplicateSuppressed(context.WithoutCancel(ctx))
+func (s *Service) backupAndroidFolders(ctx context.Context, ids []string, keep int, rec *store.AndroidRun) {
+	bctx := withKeepLast(WithBulkReplicateSuppressed(context.WithoutCancel(ctx)), keep)
 	for _, id := range ids {
 		if ctx.Err() != nil {
 			s.cancelledAndroidRun(rec)

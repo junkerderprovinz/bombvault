@@ -392,8 +392,10 @@ type androidRun struct {
 	items []androidItem
 	// folders are the ids of the file sets a backup takes along after the apps.
 	folders []string
-	keep    int
-	fresh   int
+	// keep is how many backups of each app and folder stay. Zero leaves
+	// DefaultKeep to the apps and the keep rule of the settings to the folders.
+	keep  int
+	fresh int
 	// ssaid makes a restore take the device IDs along, which needs root.
 	ssaid bool
 	// target is the folder a restore writes to instead of into the apps.
@@ -488,7 +490,7 @@ func (s *Service) runAndroid(ctx context.Context, run androidRun) {
 		restart = s.runAndroidItems(ctx, run, &rec)
 	}
 	if len(run.folders) > 0 {
-		s.backupAndroidFolders(ctx, run.folders, &rec)
+		s.backupAndroidFolders(ctx, run.folders, run.keep, &rec)
 	}
 }
 
@@ -527,7 +529,7 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 		var err error
 		switch {
 		case run.kind != "restore":
-			err = s.backupAndroidApp(ctx, *place, it, run.keep, rec)
+			err = s.backupAndroidApp(ctx, *place, it, cmp.Or(run.keep, androidapps.DefaultKeep), rec)
 		case run.target != "":
 			err = place.eng.ExtractApp(ctx, it.app, it.snaps, run.target)
 		case it.snaps != nil:
@@ -697,7 +699,7 @@ func (s *Service) runAndroidTemplate(t androidapps.Template, scheduled bool) err
 // startAndroidBackupPlan backs up what a template covers on the phone now, so an
 // app installed since the last run is in it.
 func (s *Service) startAndroidBackupPlan(t androidapps.Template, plan string) error {
-	run := androidRun{kind: "backup", template: t.Name, plan: plan, keep: t.KeepOrDefault()}
+	run := androidRun{kind: "backup", template: t.Name, plan: plan, keep: t.Keep}
 	err := s.addPlannedApps(&run, t)
 	if t.Phone && s.androidRoot() {
 		run.items = append(run.items, wifiItem(t.Repo))
@@ -933,7 +935,7 @@ type androidRunRequest struct {
 	// Target is the folder below the shared storage that takes the files of
 	// Versions instead of the apps.
 	Target string `json:"target"`
-	// Keep is how many backups of each part stay, zero for DefaultKeep.
+	// Keep is how many backups of each app and folder stay, zero for none chosen.
 	Keep int `json:"keep"`
 }
 
@@ -945,12 +947,11 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 	if !decodeBody(w, r, &req) {
 		return
 	}
-	keep, err := androidapps.KeepOr(req.Keep)
-	if err != nil {
+	if err := androidapps.CheckKeep(req.Keep); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
-	run := androidRun{kind: kind, keep: keep, ssaid: req.SSAID}
+	run := androidRun{kind: kind, keep: req.Keep, ssaid: req.SSAID}
 	if kind == "backup" {
 		run.folders = req.Folders
 		if req.Wifi {
@@ -1457,7 +1458,7 @@ func (h *Handler) handleAndroidWifiBackup(w http.ResponseWriter, r *http.Request
 	if !decodeBody(w, r, &body) {
 		return
 	}
-	run := androidRun{kind: "backup", items: []androidItem{wifiItem(body.Repo)}, keep: androidapps.DefaultKeep}
+	run := androidRun{kind: "backup", items: []androidItem{wifiItem(body.Repo)}}
 	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
