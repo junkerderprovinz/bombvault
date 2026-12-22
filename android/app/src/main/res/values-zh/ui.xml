@@ -59,6 +59,12 @@
     <string name="ui_app_out">不在备份中</string>
     <string name="ui_app_version">版本 %1$s</string>
     <string name="ui_wifi_name">Wi-Fi 网络</string>
+    <string name="ui_sms">短信</string>
+    <string name="ui_sms_sub">文字短信，不含图片</string>
+    <string name="ui_calls">通话记录</string>
+    <string name="ui_calls_sub">谁打过电话、什么时候、聊了多久</string>
+    <string name="ui_contacts">联系人</string>
+    <string name="ui_contacts_sub">仅保存在这部手机上的联系人</string>
     <string name="ui_wifi_fail">Wi-Fi 网络保存失败。</string>
     <string name="ui_selected">已选 %1$d 项</string>
     <string name="ui_sel_end">结束选择</string>
@@ -160,6 +166,9 @@
     <string name="ui_key_show">显示</string>
     <string name="ui_key_hide">隐藏</string>
     <string name="ui_key_written_btn">我已记下</string>
+    <string name="ui_quiz">纸条上的三个词</string>
+    <string name="ui_quiz_sub">看一眼纸条，确认每个词都写在纸上了。</string>
+    <string name="ui_quiz_wrong">和密钥还对不上。请再看一下纸条。</string>
     <string name="ui_key_thanks">谢谢，密钥已标记为已记下。</string>
     <string name="ui_acc_files">所有文件</string>
     <string name="ui_acc_files_off">这样 BombVault 才能看到你的文件夹。</string>
@@ -311,6 +320,7 @@
     <string name="ui_restore_all">全部恢复</string>
     <string name="ui_sheet_apps">%1$s 的备份中的全部应用</string>
     <string name="ui_sheet_folders">%1$s 的备份中的全部文件夹</string>
+    <string name="ui_unfit">这些应用无法在这部手机上运行，请改从应用商店获取：%1$s</string>
     <string name="ui_part_not_held">这次备份中没有</string>
     <string name="ui_where">恢复到哪里？</string>
     <string name="ui_where_origin">原来的位置</string>
@@ -512,7 +522,7 @@
     <string name="ui_move_old">旧手机</string>
     <string name="ui_move_last">最近备份 %1$s</string>
     <string name="ui_move_takes">会一起迁移的内容</string>
-    <string name="ui_move_apps_root">它们会带着全部数据回来。</string>
+    <string name="ui_move_apps_root">它们会带着旧手机备份的数据回来。</string>
     <string name="ui_move_apps_ask">Android 会为每个应用询问一次。</string>
     <string name="ui_move_plans">计划和设置</string>
     <string name="ui_move_plans_tip">之后这台手机会继续以同样的方式备份。</string>
@@ -641,6 +651,25 @@
     <string name="ui_plans_tip">主计划按自己的时间表备份你在这里选择的所有内容。其他计划只备份一部分或进行清理，各自按自己的时间表运行。</string>
     <string name="ui_quick_done">完成</string>
     <string name="ui_inst_seen">上次在线 %1$s</string>
+    <string name="ui_backup_protect">保护这个备份</string>
+    <string name="ui_backup_protect_tip">受保护的备份会一直保留，直到你关闭此项，无论你保留多少份备份、多久腾一次空间。</string>
+    <string name="ui_backup_note">备注</string>
+    <string name="ui_backup_note_hint">这个备份是做什么用的？</string>
+    <string name="ui_backup_saved">已保存</string>
+    <string name="ui_backup_fail">我没能更改备份。</string>
+    <string name="ui_only_battery">仅在电量充足时</string>
+    <string name="ui_battery_least">最低电量百分比</string>
+    <string name="ui_cond_battery">电量不低于百分之 %1$d 时</string>
+    <string name="ui_keep_tip">每个应用和文件夹保留这么多份备份。受保护的备份另外保留。</string>
+    <string name="ui_keep_folders">在这里选定数字之前，BombVault 会为每个应用保留三份备份，并保留文件夹的所有备份。</string>
+    <string name="ui_check">检查备份</string>
+    <string name="ui_check_tip">读取一部分备份，告诉你是否一切完好。</string>
+    <string name="ui_check_go">检查</string>
+    <string name="ui_check_never">尚未检查</string>
+    <string name="ui_check_running">正在检查</string>
+    <string name="ui_check_ok">一切完好</string>
+    <string name="ui_check_bad">检查发现了问题</string>
+    <string name="ui_check_start_fail">我没能开始检查。</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">已选 %1$d/%2$d 个应用</item>
     </plurals>

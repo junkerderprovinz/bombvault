@@ -13,6 +13,14 @@
     <string name="engine_channel">BombVault på denne telefonen</string>
     <string name="engine_running">Klar for sikkerhetskopiering. Trykk for å åpne.</string>
     <string name="engine_stop">Slå av</string>
+    <string name="notice_channel">Varsler om sikkerhetskopi</string>
+    <string name="notice_failed">Det var et problem med den siste sikkerhetskopien</string>
+    <string name="notice_overdue">Sikkerhetskopien din er på overtid</string>
+    <string name="notice_last">Den siste er fra %1$s.</string>
+    <string name="notice_comeback">Velkommen tilbake, %1$s</string>
+    <string name="notice_comeback_sub">BombVault har fortsatt dataene fra %1$s. Vil du ha dem tilbake?</string>
+    <string name="notice_comeback_btn">Hent tilbake</string>
+    <string name="notice_never">Denne telefonen har ingen sikkerhetskopi ennå.</string>
     <string name="tile_running">Kjører, %1$d %%</string>
     <string name="tile_just_now">Akkurat nå</string>
     <string name="tile_not_set_up">Ikke satt opp ennå</string>

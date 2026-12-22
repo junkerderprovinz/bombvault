@@ -13,6 +13,14 @@
     <string name="engine_channel">BombVault на цьому телефоні</string>
     <string name="engine_running">Готовий до резервного копіювання. Торкнись, щоб відкрити.</string>
     <string name="engine_stop">Вимкнути</string>
+    <string name="notice_channel">Попередження про копію</string>
+    <string name="notice_failed">З останньою копією виникла проблема</string>
+    <string name="notice_overdue">Час зробити копію</string>
+    <string name="notice_last">Дата останньої копії: %1$s.</string>
+    <string name="notice_comeback">З поверненням, %1$s</string>
+    <string name="notice_comeback_sub">У BombVault залишилися дані цього застосунку, дата копії: %1$s. Повернути їх?</string>
+    <string name="notice_comeback_btn">Повернути</string>
+    <string name="notice_never">У цього телефона ще немає копії.</string>
     <string name="tile_running">Виконується, %1$d %%</string>
     <string name="tile_just_now">Щойно</string>
     <string name="tile_not_set_up">Ще не налаштовано</string>

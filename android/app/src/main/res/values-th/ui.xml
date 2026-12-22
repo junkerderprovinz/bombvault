@@ -59,6 +59,12 @@
     <string name="ui_app_out">ไม่อยู่ในข้อมูลสำรอง</string>
     <string name="ui_app_version">เวอร์ชัน %1$s</string>
     <string name="ui_wifi_name">เครือข่าย Wi-Fi</string>
+    <string name="ui_sms">SMS</string>
+    <string name="ui_sms_sub">ข้อความ ไม่รวมรูปภาพ</string>
+    <string name="ui_calls">ประวัติการโทร</string>
+    <string name="ui_calls_sub">ใครโทรมา เมื่อไร และคุยนานแค่ไหน</string>
+    <string name="ui_contacts">รายชื่อติดต่อ</string>
+    <string name="ui_contacts_sub">รายชื่อที่บันทึกไว้ในโทรศัพท์เครื่องนี้เท่านั้น</string>
     <string name="ui_wifi_fail">บันทึกเครือข่าย Wi-Fi ไม่สำเร็จ</string>
     <string name="ui_selected">เลือกแล้ว %1$d</string>
     <string name="ui_sel_end">เลิกเลือก</string>
@@ -160,6 +166,9 @@
     <string name="ui_key_show">แสดง</string>
     <string name="ui_key_hide">ซ่อน</string>
     <string name="ui_key_written_btn">จดไว้แล้ว</string>
+    <string name="ui_quiz">สามคำจากกระดาษที่คุณจดไว้</string>
+    <string name="ui_quiz_sub">ดูกระดาษสักนิด จะได้รู้ว่าจดครบทุกคำแล้ว</string>
+    <string name="ui_quiz_wrong">ยังไม่ตรงกับคีย์ ลองดูกระดาษที่จดไว้อีกครั้งนะ</string>
     <string name="ui_key_thanks">ขอบคุณ คีย์ถูกทำเครื่องหมายว่าจดไว้แล้ว</string>
     <string name="ui_acc_files">ไฟล์ทั้งหมด</string>
     <string name="ui_acc_files_off">ช่วยให้ BombVault มองเห็นโฟลเดอร์ของคุณ</string>
@@ -311,6 +320,7 @@
     <string name="ui_restore_all">กู้คืนทั้งหมด</string>
     <string name="ui_sheet_apps">แอปทั้งหมดจากข้อมูลสำรองเมื่อ %1$s</string>
     <string name="ui_sheet_folders">โฟลเดอร์ทั้งหมดจากข้อมูลสำรองเมื่อ %1$s</string>
+    <string name="ui_unfit">ใช้บนโทรศัพท์เครื่องนี้ไม่ได้ ลองติดตั้งจากแอปสโตร์ของคุณแทนนะ: %1$s</string>
     <string name="ui_part_not_held">ไม่มีในข้อมูลสำรองชุดนี้</string>
     <string name="ui_where">กู้คืนไปที่ไหน</string>
     <string name="ui_where_origin">ตำแหน่งเดิม</string>
@@ -512,7 +522,7 @@
     <string name="ui_move_old">โทรศัพท์เครื่องเก่า</string>
     <string name="ui_move_last">สำรองข้อมูลล่าสุด %1$s</string>
     <string name="ui_move_takes">สิ่งที่จะย้ายมาด้วย</string>
-    <string name="ui_move_apps_root">แอปจะกลับมาพร้อมข้อมูลทั้งหมด</string>
+    <string name="ui_move_apps_root">แอปจะกลับมาพร้อมข้อมูลที่โทรศัพท์เครื่องเก่าสำรองไว้</string>
     <string name="ui_move_apps_ask">Android จะถามหนึ่งครั้งต่อแอป</string>
     <string name="ui_move_plans">แผนและการตั้งค่า</string>
     <string name="ui_move_plans_tip">หลังจากนั้นโทรศัพท์เครื่องนี้จะสำรองข้อมูลต่อแบบเดิม</string>
@@ -641,6 +651,25 @@
     <string name="ui_plans_tip">แผนหลักจะสำรองทุกอย่างที่คุณเลือกที่นี่ตามกำหนดเวลาของแผน แผนอื่นจะสำรองเพียงบางส่วนหรือล้างข้อมูล โดยแต่ละแผนมีกำหนดเวลาของตัวเอง</string>
     <string name="ui_quick_done">เสร็จแล้ว</string>
     <string name="ui_inst_seen">เห็นล่าสุด %1$s</string>
+    <string name="ui_backup_protect">ป้องกันข้อมูลสำรองนี้</string>
+    <string name="ui_backup_protect_tip">ข้อมูลสำรองที่ป้องกันไว้จะยังอยู่จนกว่าคุณจะปิดตัวเลือกนี้ ไม่ว่าจะเก็บไว้กี่ชุดหรือเคลียร์พื้นที่บ่อยแค่ไหน</string>
+    <string name="ui_backup_note">บันทึกช่วยจำ</string>
+    <string name="ui_backup_note_hint">ข้อมูลสำรองนี้ไว้ทำอะไร</string>
+    <string name="ui_backup_saved">บันทึกแล้ว</string>
+    <string name="ui_backup_fail">เปลี่ยนข้อมูลสำรองไม่ได้</string>
+    <string name="ui_only_battery">เฉพาะเมื่อแบตเตอรี่เพียงพอ</string>
+    <string name="ui_battery_least">อย่างน้อย (เปอร์เซ็นต์)</string>
+    <string name="ui_cond_battery">เมื่อแบตเตอรี่ตั้งแต่ %1$d เปอร์เซ็นต์</string>
+    <string name="ui_keep_tip">จำนวนข้อมูลสำรองที่เก็บไว้ของแต่ละแอปและโฟลเดอร์ ชุดที่ป้องกันไว้จะเก็บเพิ่มต่างหาก</string>
+    <string name="ui_keep_folders">จนกว่าคุณจะเลือกตัวเลขตรงนี้ BombVault จะเก็บข้อมูลสำรองของแต่ละแอปไว้สามชุด และเก็บของโฟลเดอร์ไว้ทุกชุด</string>
+    <string name="ui_check">ตรวจสอบข้อมูลสำรอง</string>
+    <string name="ui_check_tip">อ่านข้อมูลสำรองบางส่วนแล้วบอกคุณว่าทุกอย่างยังสมบูรณ์ไหม</string>
+    <string name="ui_check_go">ตรวจสอบ</string>
+    <string name="ui_check_never">ยังไม่เคยตรวจสอบ</string>
+    <string name="ui_check_running">กำลังตรวจสอบ</string>
+    <string name="ui_check_ok">ทุกอย่างสมบูรณ์ดี</string>
+    <string name="ui_check_bad">ตรวจพบปัญหา</string>
+    <string name="ui_check_start_fail">เริ่มการตรวจสอบไม่ได้</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">เลือกแล้ว %1$d จาก %2$d แอป</item>
     </plurals>

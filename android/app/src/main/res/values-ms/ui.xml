@@ -59,6 +59,12 @@
     <string name="ui_app_out">Tiada dalam sandaran</string>
     <string name="ui_app_version">Versi %1$s</string>
     <string name="ui_wifi_name">Rangkaian Wi-Fi</string>
+    <string name="ui_sms">SMS</string>
+    <string name="ui_sms_sub">Mesej teks, tanpa gambar</string>
+    <string name="ui_calls">Log panggilan</string>
+    <string name="ui_calls_sub">Siapa memanggil, bila dan berapa lama</string>
+    <string name="ui_contacts">Kenalan</string>
+    <string name="ui_contacts_sub">Yang disimpan pada telefon ini sahaja</string>
     <string name="ui_wifi_fail">Rangkaian Wi-Fi tidak dapat disimpan.</string>
     <string name="ui_selected">%1$d dipilih</string>
     <string name="ui_sel_end">Tamat pemilihan</string>
@@ -160,6 +166,9 @@
     <string name="ui_key_show">Tunjuk</string>
     <string name="ui_key_hide">Sembunyi</string>
     <string name="ui_key_written_btn">Saya sudah mencatatnya</string>
+    <string name="ui_quiz">Tiga perkataan daripada catatan anda</string>
+    <string name="ui_quiz_sub">Lihat sekejap catatan anda untuk pastikan setiap perkataan sudah ada di atas kertas.</string>
+    <string name="ui_quiz_wrong">Itu belum sepadan dengan kunci. Sila semak catatan anda sekali lagi.</string>
     <string name="ui_key_thanks">Terima kasih, kunci ditanda sebagai sudah dicatat.</string>
     <string name="ui_acc_files">Semua fail</string>
     <string name="ui_acc_files_off">Dengan ini BombVault dapat melihat folder anda.</string>
@@ -311,6 +320,7 @@
     <string name="ui_restore_all">Pulihkan semuanya</string>
     <string name="ui_sheet_apps">Semua apl daripada sandaran %1$s</string>
     <string name="ui_sheet_folders">Semua folder daripada sandaran %1$s</string>
+    <string name="ui_unfit">Tidak boleh berjalan pada telefon ini, jadi dapatkannya daripada gedung apl anda: %1$s</string>
     <string name="ui_part_not_held">Tiada dalam sandaran ini</string>
     <string name="ui_where">Ke mana?</string>
     <string name="ui_where_origin">Tempat asal</string>
@@ -512,7 +522,7 @@
     <string name="ui_move_old">Telefon lama</string>
     <string name="ui_move_last">Sandaran terakhir %1$s</string>
     <string name="ui_move_takes">Ini dibawa bersama</string>
-    <string name="ui_move_apps_root">Semuanya kembali dengan semua data.</string>
+    <string name="ui_move_apps_root">Semuanya kembali dengan data yang disandarkan oleh telefon lama.</string>
     <string name="ui_move_apps_ask">Android bertanya sekali bagi setiap apl.</string>
     <string name="ui_move_plans">Pelan dan tetapan</string>
     <string name="ui_move_plans_tip">Selepas itu telefon ini terus menyandar dengan cara yang sama.</string>
@@ -641,6 +651,25 @@
     <string name="ui_plans_tip">Pelan utama menyandarkan semua yang anda pilih di sini mengikut jadualnya. Pelan lain hanya menyandarkan sebahagian, atau membersihkan, masing-masing mengikut jadual sendiri.</string>
     <string name="ui_quick_done">Selesai</string>
     <string name="ui_inst_seen">Kali terakhir dilihat %1$s</string>
+    <string name="ui_backup_protect">Lindungi sandaran ini</string>
+    <string name="ui_backup_protect_tip">Sandaran yang dilindungi kekal sehingga anda mematikannya, tidak kira berapa banyak sandaran yang anda simpan dan berapa kerap anda mengosongkan ruang.</string>
+    <string name="ui_backup_note">Catatan</string>
+    <string name="ui_backup_note_hint">Untuk apa sandaran ini?</string>
+    <string name="ui_backup_saved">Disimpan</string>
+    <string name="ui_backup_fail">Saya tidak dapat mengubah sandaran itu.</string>
+    <string name="ui_only_battery">Hanya dengan bateri yang cukup</string>
+    <string name="ui_battery_least">Sekurang-kurangnya, dalam peratus</string>
+    <string name="ui_cond_battery">daripada %1$d peratus bateri</string>
+    <string name="ui_keep_tip">Sebanyak inilah sandaran setiap apl dan folder yang kekal. Yang dilindungi kekal sebagai tambahan.</string>
+    <string name="ui_keep_folders">Sehingga anda memilih nombor di sini, BombVault menyimpan tiga sandaran bagi setiap apl dan semua sandaran folder.</string>
+    <string name="ui_check">Periksa sandaran</string>
+    <string name="ui_check_tip">Membaca semula sebahagian sandaran anda dan memberitahu sama ada semuanya elok.</string>
+    <string name="ui_check_go">Periksa</string>
+    <string name="ui_check_never">Belum diperiksa</string>
+    <string name="ui_check_running">Sedang memeriksa</string>
+    <string name="ui_check_ok">Semuanya elok</string>
+    <string name="ui_check_bad">Pemeriksaan menemui masalah</string>
+    <string name="ui_check_start_fail">Saya tidak dapat memulakan pemeriksaan.</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">%1$d daripada %2$d apl dipilih</item>
     </plurals>

@@ -13,6 +13,14 @@
     <string name="engine_channel">BombVault sur ce téléphone</string>
     <string name="engine_running">Prêt pour les sauvegardes. Touche pour ouvrir.</string>
     <string name="engine_stop">Désactiver</string>
+    <string name="notice_channel">Alertes de sauvegarde</string>
+    <string name="notice_failed">La dernière sauvegarde a eu un problème</string>
+    <string name="notice_overdue">Ta sauvegarde est en retard</string>
+    <string name="notice_last">La dernière date du %1$s.</string>
+    <string name="notice_comeback">Content de te revoir, %1$s</string>
+    <string name="notice_comeback_sub">BombVault a encore ses données, en date du %1$s. Tu veux les récupérer ?</string>
+    <string name="notice_comeback_btn">Les récupérer</string>
+    <string name="notice_never">Ce téléphone n\'a pas encore de sauvegarde.</string>
     <string name="tile_running">En cours, %1$d %%</string>
     <string name="tile_just_now">À l\'instant</string>
     <string name="tile_not_set_up">Pas encore configuré</string>

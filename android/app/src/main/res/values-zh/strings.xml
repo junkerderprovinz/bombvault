@@ -13,6 +13,14 @@
     <string name="engine_channel">这部手机上的 BombVault</string>
     <string name="engine_running">已可备份。点按即可打开。</string>
     <string name="engine_stop">关闭</string>
+    <string name="notice_channel">备份警告</string>
+    <string name="notice_failed">上次备份出了问题</string>
+    <string name="notice_overdue">该备份了</string>
+    <string name="notice_last">上次备份日期：%1$s。</string>
+    <string name="notice_comeback">欢迎回来，%1$s</string>
+    <string name="notice_comeback_sub">BombVault 还保留着这个应用的数据，备份日期：%1$s。要找回来吗？</string>
+    <string name="notice_comeback_btn">找回</string>
+    <string name="notice_never">这部手机还没有备份。</string>
     <string name="tile_running">正在运行，%1$d%%</string>
     <string name="tile_just_now">刚刚</string>
     <string name="tile_not_set_up">尚未设置</string>

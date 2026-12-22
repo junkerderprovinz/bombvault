@@ -13,6 +13,14 @@
     <string name="engine_channel">इस फ़ोन पर BombVault</string>
     <string name="engine_running">बैकअप के लिए तैयार। खोलने के लिए टैप करें।</string>
     <string name="engine_stop">बंद करें</string>
+    <string name="notice_channel">बैकअप की चेतावनियाँ</string>
+    <string name="notice_failed">पिछले बैकअप में दिक्कत आई</string>
+    <string name="notice_overdue">तुम्हारा बैकअप बकाया है</string>
+    <string name="notice_last">पिछला बैकअप इस तारीख का है: %1$s।</string>
+    <string name="notice_comeback">वापसी पर स्वागत है, %1$s</string>
+    <string name="notice_comeback_sub">BombVault के पास अब भी इसका डेटा है, तारीख: %1$s। क्या तुम इसे वापस चाहोगे?</string>
+    <string name="notice_comeback_btn">वापस लाओ</string>
+    <string name="notice_never">इस फ़ोन का अभी कोई बैकअप नहीं है।</string>
     <string name="tile_running">चल रहा है, %1$d%%</string>
     <string name="tile_just_now">अभी-अभी</string>
     <string name="tile_not_set_up">अभी सेट अप नहीं हुआ</string>

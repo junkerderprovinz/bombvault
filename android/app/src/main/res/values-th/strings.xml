@@ -13,6 +13,14 @@
     <string name="engine_channel">BombVault บนโทรศัพท์เครื่องนี้</string>
     <string name="engine_running">พร้อมสำรองข้อมูลแล้ว แตะเพื่อเปิด</string>
     <string name="engine_stop">ปิด</string>
+    <string name="notice_channel">คำเตือนการสำรองข้อมูล</string>
+    <string name="notice_failed">การสำรองข้อมูลครั้งล่าสุดมีปัญหา</string>
+    <string name="notice_overdue">เลยกำหนดสำรองข้อมูลแล้ว</string>
+    <string name="notice_last">ครั้งล่าสุดคือวันที่ %1$s</string>
+    <string name="notice_comeback">ยินดีต้อนรับกลับมา %1$s</string>
+    <string name="notice_comeback_sub">BombVault ยังมีข้อมูลของแอปนี้เมื่อวันที่ %1$s อยู่ อยากได้คืนไหม</string>
+    <string name="notice_comeback_btn">นำกลับมา</string>
+    <string name="notice_never">โทรศัพท์เครื่องนี้ยังไม่มีข้อมูลสำรอง</string>
     <string name="tile_running">กำลังทำงาน %1$d%%</string>
     <string name="tile_just_now">เมื่อครู่นี้</string>
     <string name="tile_not_set_up">ยังไม่ได้ตั้งค่า</string>

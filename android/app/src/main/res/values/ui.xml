@@ -680,13 +680,13 @@
     <string name="ui_backup_protect_tip">A protected backup stays until you turn this off, whatever number of backups you keep and however often you make room.</string>
     <string name="ui_backup_note">Note</string>
     <string name="ui_backup_note_hint">What is this backup for?</string>
-    <string name="ui_backup_saved">Backup saved</string>
+    <string name="ui_backup_saved">Saved</string>
     <string name="ui_backup_fail">I couldn\'t change the backup.</string>
     <string name="ui_only_battery">Only with enough battery</string>
     <string name="ui_battery_least">At least, in percent</string>
     <string name="ui_cond_battery">from %1$d percent battery</string>
-    <string name="ui_keep_tip">This many backups of each app and each folder stay. Protected ones come on top.</string>
-    <string name="ui_keep_folders">So far this counts for apps only and folders keep every backup. Once you set a number here, it counts for both.</string>
+    <string name="ui_keep_tip">This is how many backups of each app and folder stay. Protected ones stay on top of that.</string>
+    <string name="ui_keep_folders">Until you pick a number here, BombVault keeps three backups of each app and every backup of a folder.</string>
     <string name="ui_check">Check backups</string>
     <string name="ui_check_tip">Reads part of your backups back and tells you whether everything is whole.</string>
     <string name="ui_check_go">Check</string>

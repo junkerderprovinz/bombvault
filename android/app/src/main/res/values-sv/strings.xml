@@ -13,6 +13,14 @@
     <string name="engine_channel">BombVault på den här telefonen</string>
     <string name="engine_running">Redo för säkerhetskopiering. Tryck för att öppna.</string>
     <string name="engine_stop">Stäng av</string>
+    <string name="notice_channel">Varningar om säkerhetskopian</string>
+    <string name="notice_failed">Det blev problem med den senaste säkerhetskopian</string>
+    <string name="notice_overdue">Din säkerhetskopia är försenad</string>
+    <string name="notice_last">Senaste säkerhetskopian är från %1$s.</string>
+    <string name="notice_comeback">Välkommen tillbaka, %1$s</string>
+    <string name="notice_comeback_sub">BombVault har kvar appens data från %1$s. Vill du ha tillbaka dem?</string>
+    <string name="notice_comeback_btn">Hämta tillbaka</string>
+    <string name="notice_never">Den här telefonen har ingen säkerhetskopia än.</string>
     <string name="tile_running">Körs, %1$d %%</string>
     <string name="tile_just_now">Alldeles nyss</string>
     <string name="tile_not_set_up">Inte konfigurerat än</string>

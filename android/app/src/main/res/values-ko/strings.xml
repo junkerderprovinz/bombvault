@@ -13,6 +13,14 @@
     <string name="engine_channel">이 휴대폰의 BombVault</string>
     <string name="engine_running">백업할 준비가 됐어요. 탭해서 여세요.</string>
     <string name="engine_stop">끄기</string>
+    <string name="notice_channel">백업 경고</string>
+    <string name="notice_failed">마지막 백업에 문제가 있었어요</string>
+    <string name="notice_overdue">백업할 때가 지났어요</string>
+    <string name="notice_last">마지막 백업 날짜: %1$s</string>
+    <string name="notice_comeback">다시 만나서 반가워요, %1$s</string>
+    <string name="notice_comeback_sub">BombVault에 %1$s 날짜의 이 앱 데이터가 아직 있어요. 다시 가져올까요?</string>
+    <string name="notice_comeback_btn">다시 가져오기</string>
+    <string name="notice_never">이 휴대폰은 아직 백업이 없어요.</string>
     <string name="tile_running">실행 중, %1$d%%</string>
     <string name="tile_just_now">방금</string>
     <string name="tile_not_set_up">아직 설정 안 됨</string>

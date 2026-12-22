@@ -13,6 +13,14 @@
     <string name="engine_channel">BombVault telefono honetan</string>
     <string name="engine_running">Babeskopietarako prest. Ukitu irekitzeko.</string>
     <string name="engine_stop">Itzali</string>
+    <string name="notice_channel">Babeskopiaren abisuak</string>
+    <string name="notice_failed">Azken babeskopiak arazo bat izan du</string>
+    <string name="notice_overdue">Zure babeskopia atzeratuta dago</string>
+    <string name="notice_last">Azkenaren data: %1$s.</string>
+    <string name="notice_comeback">Ongi etorri berriro, %1$s</string>
+    <string name="notice_comeback_sub">BombVaultek oraindik baditu aplikazioaren datuak, data: %1$s. Berreskuratu nahi dituzu?</string>
+    <string name="notice_comeback_btn">Ekarri bueltan</string>
+    <string name="notice_never">Telefono honek ez du oraindik babeskopiarik.</string>
     <string name="tile_running">Martxan, %%%1$d</string>
     <string name="tile_just_now">Oraintxe</string>
     <string name="tile_not_set_up">Oraindik konfiguratu gabe</string>

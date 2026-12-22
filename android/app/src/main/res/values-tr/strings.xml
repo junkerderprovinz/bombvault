@@ -13,6 +13,14 @@
     <string name="engine_channel">Bu telefonda BombVault</string>
     <string name="engine_running">Yedeklemeye hazır. Açmak için dokun.</string>
     <string name="engine_stop">Kapat</string>
+    <string name="notice_channel">Yedek uyarıları</string>
+    <string name="notice_failed">Son yedeklemede bir sorun çıktı</string>
+    <string name="notice_overdue">Yedeğin gecikti</string>
+    <string name="notice_last">Son yedeğin tarihi: %1$s.</string>
+    <string name="notice_comeback">Tekrar hoş geldin, %1$s</string>
+    <string name="notice_comeback_sub">BombVault\'ta bu uygulamanın verileri hâlâ duruyor, yedek tarihi: %1$s. Geri ister misin?</string>
+    <string name="notice_comeback_btn">Geri getir</string>
+    <string name="notice_never">Bu telefonun henüz yedeği yok.</string>
     <string name="tile_running">Çalışıyor, %%%1$d</string>
     <string name="tile_just_now">Az önce</string>
     <string name="tile_not_set_up">Henüz ayarlanmadı</string>

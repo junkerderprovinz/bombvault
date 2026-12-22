@@ -13,6 +13,14 @@
     <string name="engine_channel">BombVault šajā tālrunī</string>
     <string name="engine_running">Gatavs kopijām. Pieskaries, lai atvērtu.</string>
     <string name="engine_stop">Izslēgt</string>
+    <string name="notice_channel">Brīdinājumi par dublējumiem</string>
+    <string name="notice_failed">Ar pēdējo dublējumu radās problēma</string>
+    <string name="notice_overdue">Dublējums ir nokavēts</string>
+    <string name="notice_last">Pēdējā dublējuma datums: %1$s.</string>
+    <string name="notice_comeback">Prieks atkal redzēt, %1$s</string>
+    <string name="notice_comeback_sub">BombVault joprojām glabā šīs lietotnes datus. To datums: %1$s. Vai vēlies tos atgūt?</string>
+    <string name="notice_comeback_btn">Atgūt</string>
+    <string name="notice_never">Šim tālrunim vēl nav dublējuma.</string>
     <string name="tile_running">Darbojas, %1$d %%</string>
     <string name="tile_just_now">Tikko</string>
     <string name="tile_not_set_up">Vēl nav iestatīts</string>

@@ -13,6 +13,14 @@
     <string name="engine_channel">BombVault šiame telefone</string>
     <string name="engine_running">Paruošta kopijoms. Palieski, kad atidarytum.</string>
     <string name="engine_stop">Išjungti</string>
+    <string name="notice_channel">Įspėjimai apie kopijas</string>
+    <string name="notice_failed">Su paskutine kopija kilo problema</string>
+    <string name="notice_overdue">Laikas pasidaryti kopiją</string>
+    <string name="notice_last">Paskutinės kopijos data: %1$s.</string>
+    <string name="notice_comeback">Malonu vėl matyti, %1$s</string>
+    <string name="notice_comeback_sub">BombVault dar turi šios programos duomenis. Jų data: %1$s. Ar nori juos susigrąžinti?</string>
+    <string name="notice_comeback_btn">Susigrąžinti</string>
+    <string name="notice_never">Šis telefonas dar neturi kopijos.</string>
     <string name="tile_running">Vykdoma, %1$d %%</string>
     <string name="tile_just_now">Ką tik</string>
     <string name="tile_not_set_up">Dar nenustatyta</string>

@@ -13,6 +13,14 @@
     <string name="engine_channel">BombVault v tem telefonu</string>
     <string name="engine_running">Pripravljen na varnostno kopiranje. Tapni, da odpreš.</string>
     <string name="engine_stop">Izklopi</string>
+    <string name="notice_channel">Opozorila o varnostni kopiji</string>
+    <string name="notice_failed">Pri zadnji varnostni kopiji je prišlo do težave</string>
+    <string name="notice_overdue">Čas je za varnostno kopijo</string>
+    <string name="notice_last">Datum zadnje kopije: %1$s.</string>
+    <string name="notice_comeback">Lepo, da si spet tu, %1$s</string>
+    <string name="notice_comeback_sub">BombVault še hrani podatke te aplikacije, datum kopije: %1$s. Jih želiš nazaj?</string>
+    <string name="notice_comeback_btn">Vrni jih</string>
+    <string name="notice_never">Ta telefon še nima varnostne kopije.</string>
     <string name="tile_running">Teče, %1$d %%</string>
     <string name="tile_just_now">Pravkar</string>
     <string name="tile_not_set_up">Še ni nastavljeno</string>

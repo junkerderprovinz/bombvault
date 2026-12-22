@@ -59,6 +59,12 @@
     <string name="ui_app_out">Không có trong bản sao lưu</string>
     <string name="ui_app_version">Phiên bản %1$s</string>
     <string name="ui_wifi_name">Mạng Wi-Fi</string>
+    <string name="ui_sms">SMS</string>
+    <string name="ui_sms_sub">Tin nhắn văn bản, không kèm ảnh</string>
+    <string name="ui_calls">Nhật ký cuộc gọi</string>
+    <string name="ui_calls_sub">Ai đã gọi, lúc nào và trong bao lâu</string>
+    <string name="ui_contacts">Danh bạ</string>
+    <string name="ui_contacts_sub">Những liên hệ chỉ lưu trên điện thoại này</string>
     <string name="ui_wifi_fail">Không thể lưu các mạng Wi-Fi.</string>
     <string name="ui_selected">Đã chọn %1$d</string>
     <string name="ui_sel_end">Kết thúc chọn</string>
@@ -160,6 +166,9 @@
     <string name="ui_key_show">Hiện</string>
     <string name="ui_key_hide">Ẩn</string>
     <string name="ui_key_written_btn">Mình đã ghi lại rồi</string>
+    <string name="ui_quiz">Ba từ trên tờ giấy của bạn</string>
+    <string name="ui_quiz_sub">Xem lại tờ giấy một chút để chắc là từ nào cũng đã được ghi.</string>
+    <string name="ui_quiz_wrong">Chưa khớp với khóa. Bạn xem lại tờ giấy nhé.</string>
     <string name="ui_key_thanks">Cảm ơn, khóa đã được đánh dấu là đã ghi lại.</string>
     <string name="ui_acc_files">Tất cả tệp</string>
     <string name="ui_acc_files_off">Nhờ quyền này, BombVault thấy được thư mục của bạn.</string>
@@ -311,6 +320,7 @@
     <string name="ui_restore_all">Khôi phục tất cả</string>
     <string name="ui_sheet_apps">Tất cả ứng dụng từ bản sao lưu %1$s</string>
     <string name="ui_sheet_folders">Tất cả thư mục từ bản sao lưu %1$s</string>
+    <string name="ui_unfit">Không chạy được trên điện thoại này, bạn hãy tải từ cửa hàng ứng dụng nhé: %1$s</string>
     <string name="ui_part_not_held">Không có trong bản sao lưu này</string>
     <string name="ui_where">Khôi phục về đâu?</string>
     <string name="ui_where_origin">Vị trí ban đầu</string>
@@ -512,7 +522,7 @@
     <string name="ui_move_old">Điện thoại cũ</string>
     <string name="ui_move_last">Lần sao lưu gần nhất %1$s</string>
     <string name="ui_move_takes">Những thứ được chuyển</string>
-    <string name="ui_move_apps_root">Chúng trở lại với toàn bộ dữ liệu.</string>
+    <string name="ui_move_apps_root">Chúng trở lại cùng dữ liệu mà điện thoại cũ đã sao lưu.</string>
     <string name="ui_move_apps_ask">Android hỏi một lần cho mỗi ứng dụng.</string>
     <string name="ui_move_plans">Kế hoạch và cài đặt</string>
     <string name="ui_move_plans_tip">Sau đó điện thoại này tiếp tục sao lưu như cũ.</string>
@@ -641,6 +651,25 @@
     <string name="ui_plans_tip">Kế hoạch chính sao lưu mọi thứ bạn chọn ở đây theo lịch của nó. Các kế hoạch khác chỉ sao lưu một phần, hoặc dọn dẹp, mỗi kế hoạch theo lịch riêng.</string>
     <string name="ui_quick_done">Xong</string>
     <string name="ui_inst_seen">Thấy lần cuối %1$s</string>
+    <string name="ui_backup_protect">Bảo vệ bản sao lưu này</string>
+    <string name="ui_backup_protect_tip">Bản sao lưu được bảo vệ sẽ còn đó cho đến khi bạn tắt mục này, dù bạn giữ bao nhiêu bản và dọn chỗ thường xuyên đến đâu.</string>
+    <string name="ui_backup_note">Ghi chú</string>
+    <string name="ui_backup_note_hint">Bản sao lưu này để làm gì?</string>
+    <string name="ui_backup_saved">Đã lưu</string>
+    <string name="ui_backup_fail">Mình không thay đổi được bản sao lưu.</string>
+    <string name="ui_only_battery">Chỉ khi đủ pin</string>
+    <string name="ui_battery_least">Tối thiểu, tính theo phần trăm</string>
+    <string name="ui_cond_battery">pin từ %1$d phần trăm</string>
+    <string name="ui_keep_tip">Đây là số bản sao lưu được giữ cho mỗi ứng dụng và thư mục. Bản được bảo vệ được giữ thêm ngoài số đó.</string>
+    <string name="ui_keep_folders">Khi bạn chưa chọn số ở đây, BombVault giữ ba bản sao lưu của mỗi ứng dụng và mọi bản sao lưu của thư mục.</string>
+    <string name="ui_check">Kiểm tra bản sao lưu</string>
+    <string name="ui_check_tip">Đọc lại một phần các bản sao lưu và cho bạn biết mọi thứ có còn nguyên vẹn không.</string>
+    <string name="ui_check_go">Kiểm tra</string>
+    <string name="ui_check_never">Chưa kiểm tra</string>
+    <string name="ui_check_running">Đang kiểm tra</string>
+    <string name="ui_check_ok">Mọi thứ đều nguyên vẹn</string>
+    <string name="ui_check_bad">Việc kiểm tra phát hiện sự cố</string>
+    <string name="ui_check_start_fail">Mình không bắt đầu kiểm tra được.</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">Đã chọn %1$d trên %2$d ứng dụng</item>
     </plurals>

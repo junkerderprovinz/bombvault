@@ -13,6 +13,14 @@
     <string name="engine_channel">BombVault v tomto telefóne</string>
     <string name="engine_running">Pripravené na zálohovanie. Klepnutím otvoríš.</string>
     <string name="engine_stop">Vypnúť</string>
+    <string name="notice_channel">Upozornenia na zálohu</string>
+    <string name="notice_failed">Pri poslednej zálohe nastal problém</string>
+    <string name="notice_overdue">Tvoja záloha mešká</string>
+    <string name="notice_last">Dátum poslednej zálohy: %1$s.</string>
+    <string name="notice_comeback">Vitaj späť, %1$s</string>
+    <string name="notice_comeback_sub">BombVault má stále údaje tejto aplikácie, dátum zálohy: %1$s. Chceš ich späť?</string>
+    <string name="notice_comeback_btn">Vrátiť späť</string>
+    <string name="notice_never">Tento telefón ešte nemá zálohu.</string>
     <string name="tile_running">Beží, %1$d %%</string>
     <string name="tile_just_now">Práve teraz</string>
     <string name="tile_not_set_up">Zatiaľ nenastavené</string>

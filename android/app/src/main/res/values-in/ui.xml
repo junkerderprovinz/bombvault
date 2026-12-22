@@ -59,6 +59,12 @@
     <string name="ui_app_out">Tidak ada dalam cadangan</string>
     <string name="ui_app_version">Versi %1$s</string>
     <string name="ui_wifi_name">Jaringan Wi-Fi</string>
+    <string name="ui_sms">SMS</string>
+    <string name="ui_sms_sub">Pesan teks, tanpa gambar</string>
+    <string name="ui_calls">Log panggilan</string>
+    <string name="ui_calls_sub">Siapa yang menelepon, kapan, dan berapa lama</string>
+    <string name="ui_contacts">Kontak</string>
+    <string name="ui_contacts_sub">Yang hanya tersimpan di ponsel ini</string>
     <string name="ui_wifi_fail">Jaringan Wi-Fi tidak bisa dicadangkan.</string>
     <string name="ui_selected">%1$d dipilih</string>
     <string name="ui_sel_end">Akhiri pilihan</string>
@@ -160,6 +166,9 @@
     <string name="ui_key_show">Tampilkan</string>
     <string name="ui_key_hide">Sembunyikan</string>
     <string name="ui_key_written_btn">Sudah kucatat</string>
+    <string name="ui_quiz">Tiga kata dari catatanmu</string>
+    <string name="ui_quiz_sub">Lihat sebentar catatanmu untuk memastikan setiap kata sudah tertulis di kertas.</string>
+    <string name="ui_quiz_wrong">Itu belum cocok dengan kuncinya. Periksa catatanmu sekali lagi.</string>
     <string name="ui_key_thanks">Terima kasih, kunci ditandai sudah dicatat.</string>
     <string name="ui_acc_files">Semua file</string>
     <string name="ui_acc_files_off">Dengan ini BombVault bisa melihat folder-mu.</string>
@@ -311,6 +320,7 @@
     <string name="ui_restore_all">Pulihkan semuanya</string>
     <string name="ui_sheet_apps">Semua aplikasi dari cadangan %1$s</string>
     <string name="ui_sheet_folders">Semua folder dari cadangan %1$s</string>
+    <string name="ui_unfit">Tidak bisa berjalan di ponsel ini, jadi ambil saja dari toko aplikasimu: %1$s</string>
     <string name="ui_part_not_held">Tidak ada dalam cadangan ini</string>
     <string name="ui_where">Ke mana?</string>
     <string name="ui_where_origin">Tempat asal</string>
@@ -512,7 +522,7 @@
     <string name="ui_move_old">Ponsel lama</string>
     <string name="ui_move_last">Cadangan terakhir %1$s</string>
     <string name="ui_move_takes">Ini ikut dipindahkan</string>
-    <string name="ui_move_apps_root">Semuanya kembali beserta datanya.</string>
+    <string name="ui_move_apps_root">Semuanya kembali beserta data yang dicadangkan ponsel lama.</string>
     <string name="ui_move_apps_ask">Android bertanya sekali untuk tiap aplikasi.</string>
     <string name="ui_move_plans">Rencana dan setelan</string>
     <string name="ui_move_plans_tip">Setelah itu ponsel ini tetap mencadangkan dengan cara yang sama.</string>
@@ -641,6 +651,25 @@
     <string name="ui_plans_tip">Rencana utama mencadangkan semua yang kamu pilih di sini sesuai jadwalnya. Rencana lain hanya mencadangkan sebagian atau membersihkan, masing-masing dengan jadwalnya sendiri.</string>
     <string name="ui_quick_done">Selesai</string>
     <string name="ui_inst_seen">Terakhir terlihat %1$s</string>
+    <string name="ui_backup_protect">Lindungi cadangan ini</string>
+    <string name="ui_backup_protect_tip">Cadangan yang dilindungi tetap ada sampai kamu mematikan ini, berapa pun jumlah cadangan yang kamu simpan dan sesering apa pun kamu mengosongkan ruang.</string>
+    <string name="ui_backup_note">Catatan</string>
+    <string name="ui_backup_note_hint">Untuk apa cadangan ini?</string>
+    <string name="ui_backup_saved">Tersimpan</string>
+    <string name="ui_backup_fail">Aku tidak bisa mengubah cadangan itu.</string>
+    <string name="ui_only_battery">Hanya jika baterai cukup</string>
+    <string name="ui_battery_least">Minimal, dalam persen</string>
+    <string name="ui_cond_battery">mulai baterai %1$d persen</string>
+    <string name="ui_keep_tip">Sebanyak ini cadangan tiap aplikasi dan folder yang disimpan. Yang dilindungi tetap disimpan di luar jumlah itu.</string>
+    <string name="ui_keep_folders">Sebelum kamu memilih angka di sini, BombVault menyimpan tiga cadangan tiap aplikasi dan semua cadangan folder.</string>
+    <string name="ui_check">Periksa cadangan</string>
+    <string name="ui_check_tip">Membaca ulang sebagian cadanganmu dan memberi tahu apakah semuanya utuh.</string>
+    <string name="ui_check_go">Periksa</string>
+    <string name="ui_check_never">Belum diperiksa</string>
+    <string name="ui_check_running">Sedang memeriksa</string>
+    <string name="ui_check_ok">Semuanya utuh</string>
+    <string name="ui_check_bad">Pemeriksaan menemukan masalah</string>
+    <string name="ui_check_start_fail">Aku tidak bisa memulai pemeriksaan.</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">%1$d dari %2$d aplikasi dipilih</item>
     </plurals>

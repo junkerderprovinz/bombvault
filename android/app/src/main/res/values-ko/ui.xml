@@ -59,6 +59,12 @@
     <string name="ui_app_out">백업에 포함 안 됨</string>
     <string name="ui_app_version">버전 %1$s</string>
     <string name="ui_wifi_name">Wi-Fi 네트워크</string>
+    <string name="ui_sms">SMS</string>
+    <string name="ui_sms_sub">사진을 뺀 문자 메시지</string>
+    <string name="ui_calls">통화 기록</string>
+    <string name="ui_calls_sub">누가 언제 얼마나 통화했는지</string>
+    <string name="ui_contacts">연락처</string>
+    <string name="ui_contacts_sub">이 휴대폰에만 저장된 연락처</string>
     <string name="ui_wifi_fail">Wi-Fi 네트워크를 저장하지 못했어요.</string>
     <string name="ui_selected">%1$d개 선택됨</string>
     <string name="ui_sel_end">선택 끝내기</string>
@@ -160,6 +166,9 @@
     <string name="ui_key_show">보기</string>
     <string name="ui_key_hide">숨기기</string>
     <string name="ui_key_written_btn">적어 뒀어요</string>
+    <string name="ui_quiz">적어 둔 종이의 단어 세 개</string>
+    <string name="ui_quiz_sub">종이를 잠깐 확인하면 모든 단어가 잘 적혔는지 알 수 있어요.</string>
+    <string name="ui_quiz_wrong">아직 키와 맞지 않아요. 적어 둔 종이를 다시 확인해 주세요.</string>
     <string name="ui_key_thanks">고마워요. 키를 적어 둔 것으로 표시했어요.</string>
     <string name="ui_acc_files">모든 파일</string>
     <string name="ui_acc_files_off">이걸로 BombVault가 폴더를 볼 수 있어요.</string>
@@ -311,6 +320,7 @@
     <string name="ui_restore_all">모두 복원</string>
     <string name="ui_sheet_apps">%1$s 백업의 모든 앱</string>
     <string name="ui_sheet_folders">%1$s 백업의 모든 폴더</string>
+    <string name="ui_unfit">이 휴대폰에서는 실행되지 않으니 대신 앱 스토어에서 받아 주세요: %1$s</string>
     <string name="ui_part_not_held">이 백업에는 없어요</string>
     <string name="ui_where">어디로 되돌릴까요?</string>
     <string name="ui_where_origin">원래 위치</string>
@@ -512,7 +522,7 @@
     <string name="ui_move_old">이전 휴대폰</string>
     <string name="ui_move_last">마지막 백업 %1$s</string>
     <string name="ui_move_takes">함께 옮겨지는 것</string>
-    <string name="ui_move_apps_root">모든 데이터와 함께 돌아와요.</string>
+    <string name="ui_move_apps_root">이전 휴대폰이 백업한 데이터와 함께 돌아와요.</string>
     <string name="ui_move_apps_ask">Android가 앱마다 한 번씩 물어봐요.</string>
     <string name="ui_move_plans">플랜과 설정</string>
     <string name="ui_move_plans_tip">이후에도 이 휴대폰은 같은 방식으로 백업해요.</string>
@@ -641,6 +651,25 @@
     <string name="ui_plans_tip">기본 플랜은 여기서 고른 모든 것을 일정에 따라 백업해요. 다른 플랜은 일부만 백업하거나 정리하고, 각자 자기 일정에 따라 돌아가요.</string>
     <string name="ui_quick_done">완료</string>
     <string name="ui_inst_seen">마지막 확인 %1$s</string>
+    <string name="ui_backup_protect">이 백업 보호</string>
+    <string name="ui_backup_protect_tip">보호한 백업은 보관하는 백업 수나 공간을 비우는 횟수와 상관없이 이 설정을 끌 때까지 남아요.</string>
+    <string name="ui_backup_note">메모</string>
+    <string name="ui_backup_note_hint">이 백업은 무엇을 위한 건가요?</string>
+    <string name="ui_backup_saved">저장했어요</string>
+    <string name="ui_backup_fail">백업을 바꾸지 못했어요.</string>
+    <string name="ui_only_battery">배터리가 충분할 때만</string>
+    <string name="ui_battery_least">최소 잔량(퍼센트)</string>
+    <string name="ui_cond_battery">배터리 %1$d퍼센트 이상일 때만</string>
+    <string name="ui_keep_tip">앱과 폴더마다 이 수만큼 백업이 남아요. 보호한 백업은 그 외에 추가로 남아요.</string>
+    <string name="ui_keep_folders">여기서 숫자를 고르기 전까지 BombVault는 앱마다 백업 세 개를, 폴더는 모든 백업을 보관해요.</string>
+    <string name="ui_check">백업 검사</string>
+    <string name="ui_check_tip">백업 일부를 다시 읽어서 모두 온전한지 알려 드려요.</string>
+    <string name="ui_check_go">검사</string>
+    <string name="ui_check_never">아직 검사 안 함</string>
+    <string name="ui_check_running">검사 중</string>
+    <string name="ui_check_ok">모두 온전해요</string>
+    <string name="ui_check_bad">검사에서 문제를 발견했어요</string>
+    <string name="ui_check_start_fail">검사를 시작하지 못했어요.</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">앱 %2$d개 중 %1$d개 선택됨</item>
     </plurals>

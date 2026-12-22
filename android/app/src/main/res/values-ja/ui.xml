@@ -59,6 +59,12 @@
     <string name="ui_app_out">バックアップ対象外</string>
     <string name="ui_app_version">バージョン %1$s</string>
     <string name="ui_wifi_name">Wi-Fiネットワーク</string>
+    <string name="ui_sms">SMS</string>
+    <string name="ui_sms_sub">テキストメッセージ（画像は含みません）</string>
+    <string name="ui_calls">通話履歴</string>
+    <string name="ui_calls_sub">誰から誰に、いつ、どのくらい通話したか</string>
+    <string name="ui_contacts">連絡先</string>
+    <string name="ui_contacts_sub">このスマホだけに保存されているもの</string>
     <string name="ui_wifi_fail">Wi-Fiネットワークを保存できませんでした。</string>
     <string name="ui_selected">%1$d件選択中</string>
     <string name="ui_sel_end">選択を終了</string>
@@ -160,6 +166,9 @@
     <string name="ui_key_show">表示</string>
     <string name="ui_key_hide">非表示</string>
     <string name="ui_key_written_btn">書き留めました</string>
+    <string name="ui_quiz">メモから3つの単語</string>
+    <string name="ui_quiz_sub">メモをさっと確認して、すべての単語が紙に書けているか確かめましょう。</string>
+    <string name="ui_quiz_wrong">まだキーと一致しません。もう一度メモを確認してください。</string>
     <string name="ui_key_thanks">ありがとうございます。キーを書き留め済みにしました。</string>
     <string name="ui_acc_files">すべてのファイル</string>
     <string name="ui_acc_files_off">これでBombVaultがフォルダーを見られるようになります。</string>
@@ -311,6 +320,7 @@
     <string name="ui_restore_all">すべて復元</string>
     <string name="ui_sheet_apps">%1$sのバックアップのすべてのアプリ</string>
     <string name="ui_sheet_folders">%1$sのバックアップのすべてのフォルダー</string>
+    <string name="ui_unfit">このスマホでは動かないため、代わりにアプリストアから入手してください: %1$s</string>
     <string name="ui_part_not_held">このバックアップにはありません</string>
     <string name="ui_where">どこに戻しますか？</string>
     <string name="ui_where_origin">元の場所</string>
@@ -512,7 +522,7 @@
     <string name="ui_move_old">古いスマホ</string>
     <string name="ui_move_last">最後のバックアップ %1$s</string>
     <string name="ui_move_takes">引き継ぐもの</string>
-    <string name="ui_move_apps_root">すべてのデータと一緒に戻ります。</string>
+    <string name="ui_move_apps_root">古いスマホがバックアップしたデータと一緒に戻ります。</string>
     <string name="ui_move_apps_ask">Androidがアプリごとに一度だけ確認します。</string>
     <string name="ui_move_plans">プランと設定</string>
     <string name="ui_move_plans_tip">その後もこのスマホは同じようにバックアップを続けます。</string>
@@ -641,6 +651,25 @@
     <string name="ui_plans_tip">メインプランは、ここで選んだものをすべてスケジュールどおりにバックアップします。ほかのプランは一部だけをバックアップしたり、整理したりします。それぞれ独自のスケジュールで動きます。</string>
     <string name="ui_quick_done">完了</string>
     <string name="ui_inst_seen">最終確認 %1$s</string>
+    <string name="ui_backup_protect">このバックアップを保護</string>
+    <string name="ui_backup_protect_tip">保護したバックアップは、残すバックアップの数や空き容量を作る回数に関係なく、オフにするまで残ります。</string>
+    <string name="ui_backup_note">メモ</string>
+    <string name="ui_backup_note_hint">このバックアップは何のためのもの？</string>
+    <string name="ui_backup_saved">保存しました</string>
+    <string name="ui_backup_fail">バックアップを変更できませんでした。</string>
+    <string name="ui_only_battery">バッテリーが十分なときのみ</string>
+    <string name="ui_battery_least">最低残量（パーセント）</string>
+    <string name="ui_cond_battery">バッテリー%1$dパーセント以上</string>
+    <string name="ui_keep_tip">アプリとフォルダーごとに、この数のバックアップが残ります。保護したものはこれとは別に残ります。</string>
+    <string name="ui_keep_folders">ここで数を選ぶまで、BombVaultはアプリごとに3つのバックアップと、フォルダーのすべてのバックアップを残します。</string>
+    <string name="ui_check">バックアップを確認</string>
+    <string name="ui_check_tip">バックアップの一部を読み戻して、すべて無事かお知らせします。</string>
+    <string name="ui_check_go">確認</string>
+    <string name="ui_check_never">まだ確認していません</string>
+    <string name="ui_check_running">確認中</string>
+    <string name="ui_check_ok">すべて無事です</string>
+    <string name="ui_check_bad">確認で問題が見つかりました</string>
+    <string name="ui_check_start_fail">確認を開始できませんでした。</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">%2$d個中%1$d個のアプリを選択中</item>
     </plurals>

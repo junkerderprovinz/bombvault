@@ -13,6 +13,14 @@
     <string name="engine_channel">BombVault en este teléfono</string>
     <string name="engine_running">Listo para copias de seguridad. Toca para abrir.</string>
     <string name="engine_stop">Apagar</string>
+    <string name="notice_channel">Avisos de la copia</string>
+    <string name="notice_failed">La última copia tuvo un problema</string>
+    <string name="notice_overdue">Tu copia va con retraso</string>
+    <string name="notice_last">La última tiene fecha %1$s.</string>
+    <string name="notice_comeback">Hola de nuevo, %1$s</string>
+    <string name="notice_comeback_sub">BombVault todavía guarda sus datos con fecha %1$s. ¿Quieres recuperarlos?</string>
+    <string name="notice_comeback_btn">Recuperarlos</string>
+    <string name="notice_never">Este móvil aún no tiene ninguna copia.</string>
     <string name="tile_running">En marcha, %1$d %%</string>
     <string name="tile_just_now">Ahora mismo</string>
     <string name="tile_not_set_up">Aún sin configurar</string>

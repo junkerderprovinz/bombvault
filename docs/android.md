@@ -32,9 +32,15 @@ BombVault connects before it saves anything, so a wrong address or password show
 
 ### Apps, folders and plans {#plans}
 
-On **Back up** you choose the apps and folders, and whether the phone's saved Wi-Fi networks go along. The main plan backs everything up on the schedule you set, only on Wi-Fi or only while charging if you like. You can add plans of your own for apps, folders or Wi-Fi networks, and a plan that deletes the backups of apps you removed long ago. The **Back up now** tile in the quick settings starts a backup without opening the app.
+On **Back up** you choose the apps and folders, and what else of the phone goes along: the saved Wi-Fi networks, SMS, the call log and the contacts. The main plan backs everything up on the schedule you set. If you like, it waits for Wi-Fi, for the charger or for enough battery. You can add plans of your own for apps, folders or the phone, and a plan that deletes the backups of apps you removed long ago. The **Back up now** tile in the quick settings starts a backup without opening the app.
 
-With root, the permissions of each app are backed up too. Tap an app in the list to leave its permissions out. Apps that came with the phone, text messages, contacts and the call log are not backed up. BombVault leaves itself out as well, its settings go along with the backup on their own. The last three backups of each app are kept.
+With root, the permissions of each app are backed up too. Tap an app in the list to leave its permissions out. Apps that came with the phone are not backed up. BombVault leaves itself out as well, its settings go along with the backup on their own.
+
+SMS, the call log and the contacts need root too, because the app asks Android for none of these permissions. Received and sent text messages are backed up, but pictures and other attachments are not. Contacts that belong to an account, such as Google, come back with its sync, so BombVault takes only those that live on the phone alone. Contact groups stay behind.
+
+The last three backups of each app and every backup of a folder are kept until you choose a number of your own in the plan. In **History** you can write a note on a backup and protect it. A protected backup stays whatever the number says.
+
+When a backup fails or is overdue, BombVault tells you with a notification. If your backups go to a stick or card that isn't plugged in, a due backup waits and starts within a minute once you plug it in.
 
 With root, BombVault stops an app while it reads its data, so nothing changes halfway. On Android 13 and later the app keeps its alarms and scheduled jobs. On older versions Android holds them back until you open the app again, so open your messenger and your alarm clock once after a backup there.
 
@@ -43,19 +49,21 @@ With root, BombVault stops an app while it reads its data, so nothing changes ha
 **Settings, Access** shows what BombVault may do on the phone:
 
 - **All files:** without it BombVault can't see your folders. Android opens the page where you allow it.
-- **Root:** Android lets no app read the data of another one, so without root only the apps themselves are backed up. With root their settings, accounts and saved games come along, and so do the Wi-Fi networks. Your root manager asks you once, and you can turn root off again on the same page. Some root managers, such as APatch and KernelSU, don't ask. Allow BombVault in their app list first.
+- **Root:** Android lets no app read the data of another one, so without root only the apps themselves are backed up. With root their settings, accounts and saved games come along, and so do the Wi-Fi networks, SMS, the call log and the contacts. Your root manager asks you once, and you can turn root off again on the same page. Some root managers, such as APatch and KernelSU, don't ask. Allow BombVault in their app list first.
 - **Shizuku:** installs restored apps without root and without asking you about each one. You start it yourself after every restart of the phone.
 - **Battery optimisation:** turn it off for BombVault, or Android may stop a backup at night.
 
 ### Recovery key {#key}
 
-The key is twelve words. Write them on paper under **Settings, Recovery key** and keep the note somewhere safe. Without them nobody can open the backup once the phone is gone, not even you.
+The key is twelve words. Write them on paper under **Settings, Recovery key** and keep the note somewhere safe. Without them nobody can open the backup once the phone is gone, not even you. Before the app ticks this off, it asks you for three of the words.
 
 ### Restoring {#restore}
 
 On **Restore** you pick a backup and bring back everything, all apps, all folders or single entries. You decide which parts of an app come back and whether they go to the original place or into a folder of your choice. Without root Android asks you about each app it installs, unless Shizuku runs.
 
-The data of an app comes back exactly as it was backed up, and what the app saved since then is gone. Files in the shared folders of an app, such as the pictures of a messenger, stay. Wi-Fi networks come back on Android 11 and later.
+The data of an app comes back exactly as it was backed up, and what the app saved since then is gone. Files in the shared folders of an app, such as the pictures of a messenger, stay. Wi-Fi networks come back on Android 11 and later. SMS, calls and contacts are added to what is on the phone, and nothing appears twice.
+
+If an app doesn't run on this phone, BombVault says so before you start. When you install an app again that still has data in a backup, a notification offers to bring it back. This needs root.
 
 With root you can also take over the device ID of the apps. The Android interface then restarts once at the end.
 
