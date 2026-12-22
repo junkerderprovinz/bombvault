@@ -120,7 +120,7 @@ Het tandwiel opent de instellingen van de app. Naast opslagplek, schema, herstel
 - **Uiterlijk:** licht of donker, kleuren, hoeken, labels, animaties en meer. Het uiterlijk hoort bij deze telefoon en laat je instanties zoals ze zijn. Gesloten meldingen haal je hier ook terug.
 - **Appvergrendeling:** vraagt om je schermvergrendeling als je de app opent, met vingerafdruk of gezicht als je wilt, en opnieuw na de tijd die je kiest.
 - **Tegel ‘Nu back-uppen’:** zet de tegel in de snelle instellingen.
-- **Back-up van instellingen:** bewaart je instanties en de instellingen van de app in een bestand en haalt ze terug. Met een wachtwoord is het hele bestand versleuteld en kan het je inloggegevens bevatten. Voordat er iets wordt vervangen, laat de app zien wat er in het bestand zit.
+- **Back-up van instellingen:** bewaart je instanties en de instellingen van de app in een bestand en haalt ze terug. Met een wachtwoord is het hele bestand versleuteld en kan het je inloggegevens bevatten. Voordat er iets wordt vervangen, laat de app zien wat er in het bestand zit. De kaart **Automatische back-ups** schrijft zo'n bestand om de paar dagen vanzelf en bewaart er zoveel als je instelt.
 - **Info:** de versie, **Nieuw**, de componenten en een **Foutrapport** om te kopiëren als er iets misgaat. Er staat geen adres, naam of frase in.
 
 De app spreekt de taal van je telefoon.

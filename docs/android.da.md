@@ -120,7 +120,7 @@ Tandhjulet åbner appens indstillinger. Ud over lagersted, tidsplan, gendannelse
 - **Udseende:** lyst eller mørkt, farver, hjørner, etiketter, animationer og mere. Udseendet gælder kun denne telefon og lader dine instanser være. Lukkede meddelelser får du også tilbage her.
 - **Applås:** beder om din skærmlås, når du åbner appen, med fingeraftryk eller ansigt hvis du vil, og igen efter den tid, du vælger.
 - **Feltet „Sikkerhedskopiér nu“:** lægger feltet i kvikmenuen.
-- **Sikkerhedskopi af indstillinger:** gemmer dine instanser og appens indstillinger i en fil og henter dem tilbage. Med en adgangskode er hele filen krypteret og kan indeholde dine login. Før noget erstattes, viser appen, hvad filen indeholder.
+- **Sikkerhedskopi af indstillinger:** gemmer dine instanser og appens indstillinger i en fil og henter dem tilbage. Med en adgangskode er hele filen krypteret og kan indeholde dine login. Før noget erstattes, viser appen, hvad filen indeholder. Kortet **Automatiske sikkerhedskopier** gemmer selv sådan en fil med nogle dages mellemrum og beholder så mange, som du vælger.
 - **Info:** versionen, **Nyheder**, komponenterne og en **Fejlrapport** til at kopiere, når noget går galt. Den indeholder ingen adresse, intet navn og ingen sætning.
 
 Appen taler din telefons sprog.

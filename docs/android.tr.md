@@ -120,7 +120,7 @@ Dişli, uygulamanın ayarlarını açar. Depolama yeri, zamanlama, kurtarma anah
 - **Görünüm:** açık ya da koyu, renkler, köşeler, etiketler, animasyonlar ve dahası. Görünüm yalnızca bu telefona aittir ve kurulumlarını olduğu gibi bırakır. Kapattığın bildirimleri de buradan geri getirirsin.
 - **Uygulama kilidi:** uygulamayı açtığında ekran kilidini ister, istersen parmak izi ya da yüzle, ve seçtiğin süre sonunda yeniden.
 - **“Şimdi yedekle” kutucuğu:** kutucuğu hızlı ayarlara ekler.
-- **Ayar yedeği:** kurulumlarını ve uygulamanın ayarlarını bir dosyaya kaydeder ve geri getirir. Parola ile dosyanın tamamı şifrelenir ve giriş bilgilerini içerebilir. Bir şey değiştirilmeden önce uygulama dosyada ne olduğunu gösterir.
+- **Ayar yedeği:** kurulumlarını ve uygulamanın ayarlarını bir dosyaya kaydeder ve geri getirir. Parola ile dosyanın tamamı şifrelenir ve giriş bilgilerini içerebilir. Bir şey değiştirilmeden önce uygulama dosyada ne olduğunu gösterir. **Otomatik yedekler** kartı böyle bir dosyayı birkaç günde bir kendiliğinden kaydeder ve belirlediğin kadarını saklar.
 - **Bilgi:** sürüm, **Yenilikler**, bileşenler ve bir şey ters gittiğinde kopyalayabileceğin bir **Hata raporu**. Raporda adres, ad ya da ifade bulunmaz.
 
 Uygulama telefonunun dilini konuşur.

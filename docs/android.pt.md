@@ -120,7 +120,7 @@ A roda dentada abre as definições da aplicação. Além do local de armazename
 - **Aparência:** claro ou escuro, cores, cantos, etiquetas, animações e mais. O aspeto é só deste telemóvel e deixa as tuas instâncias como estão. Aqui também recuperas os avisos que fechaste.
 - **Bloqueio do app:** pede o bloqueio de ecrã quando abres a aplicação, com impressão digital ou rosto se quiseres, e outra vez depois do tempo que escolheres.
 - **Bloco “Fazer backup agora”:** coloca o bloco nas definições rápidas.
-- **Backup das configurações:** guarda as tuas instâncias e as definições da aplicação num ficheiro e recupera-as. Com uma palavra-passe, todo o ficheiro é cifrado e pode conter os teus dados de acesso. Antes de substituir alguma coisa, a aplicação mostra o que o ficheiro contém.
+- **Backup das configurações:** guarda as tuas instâncias e as definições da aplicação num ficheiro e recupera-as. Com uma palavra-passe, todo o ficheiro é cifrado e pode conter os teus dados de acesso. Antes de substituir alguma coisa, a aplicação mostra o que o ficheiro contém. O cartão **Cópias automáticas** grava sozinho um ficheiro destes de poucos em poucos dias e guarda tantos quantos definires.
 - **Info:** a versão, **Novidades**, os componentes e um **Relatório de erros** para copiar quando algo corre mal. Não contém nenhum endereço, nome ou frase.
 
 A aplicação fala a língua do teu telemóvel.

@@ -119,7 +119,7 @@ Koło zębate otwiera ustawienia aplikacji. Oprócz miejsca zapisu, harmonogramu
 - **Wygląd:** jasny lub ciemny, kolory, rogi, etykiety, animacje i inne. Wygląd dotyczy tylko tego telefonu, a twoje instancje zostają takie, jakie są. Tu też przywrócisz zamknięte powiadomienia.
 - **Blokada aplikacji:** prosi o blokadę ekranu przy otwarciu aplikacji, jeśli chcesz, odciskiem palca lub twarzą, i ponownie po wybranym czasie.
 - **Kafelek „Zrób kopię teraz”:** dodaje kafelek do szybkich ustawień.
-- **Kopia zapasowa ustawień:** zapisuje twoje instancje i ustawienia aplikacji do pliku i je przywraca. Z hasłem cały plik jest zaszyfrowany i może zawierać dane logowania. Zanim coś zostanie zastąpione, aplikacja pokazuje, co jest w pliku.
+- **Kopia zapasowa ustawień:** zapisuje twoje instancje i ustawienia aplikacji do pliku i je przywraca. Z hasłem cały plik jest zaszyfrowany i może zawierać dane logowania. Zanim coś zostanie zastąpione, aplikacja pokazuje, co jest w pliku. Karta **Automatyczne kopie** sama zapisuje taki plik co kilka dni i zachowuje ich tyle, ile ustawisz.
 - **Informacje:** wersja, **Nowości**, komponenty i **Raport o błędzie** do skopiowania, gdy coś pójdzie nie tak. Nie zawiera adresów, nazw ani frazy.
 
 Aplikacja mówi językiem twojego telefonu.

@@ -120,7 +120,7 @@ La roue dentée ouvre les réglages de l'application. En plus du lieu de stockag
 - **Apparence :** clair ou sombre, couleurs, coins, libellés, animations et plus encore. L'apparence ne concerne que ce téléphone et laisse vos instances telles quelles. Vous y retrouvez aussi les avis que vous avez fermés.
 - **Verrouillage de l'appli :** demande le verrouillage de l'écran à l'ouverture de l'application, par empreinte ou visage si vous le souhaitez, et de nouveau après le délai que vous choisissez.
 - **Tuile « Sauvegarder maintenant » :** ajoute la tuile aux réglages rapides.
-- **Sauvegarde des réglages :** enregistre vos instances et les réglages de l'application dans un fichier et les récupère. Avec un mot de passe, tout le fichier est chiffré et peut contenir vos identifiants. Avant de remplacer quoi que ce soit, l'application montre ce que contient le fichier.
+- **Sauvegarde des réglages :** enregistre vos instances et les réglages de l'application dans un fichier et les récupère. Avec un mot de passe, tout le fichier est chiffré et peut contenir vos identifiants. Avant de remplacer quoi que ce soit, l'application montre ce que contient le fichier. La carte **Sauvegardes automatiques** écrit toute seule un tel fichier tous les quelques jours et en garde autant que vous le voulez.
 - **Infos :** la version, **Nouveautés**, les composants et un **Rapport de bug** à copier en cas de problème. Il ne contient ni adresse, ni nom, ni phrase.
 
 L'application parle la langue de votre téléphone.

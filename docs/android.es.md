@@ -120,7 +120,7 @@ La rueda dentada abre los ajustes de la app. Además del lugar de almacenamiento
 - **Apariencia:** claro u oscuro, colores, esquinas, etiquetas, animaciones y más. El aspecto es solo de este teléfono y deja tus instancias como están. Aquí también recuperas los avisos que cerraste.
 - **Bloqueo de la app:** pide el bloqueo de pantalla al abrir la app, con huella o cara si quieres, y otra vez pasado el tiempo que elijas.
 - **Mosaico «Copiar ahora»:** añade el mosaico a los ajustes rápidos.
-- **Copia de seguridad de ajustes:** guarda tus instancias y los ajustes de la app en un archivo y los recupera. Con una contraseña, todo el archivo va cifrado y puede incluir tus datos de acceso. Antes de reemplazar nada, la app muestra lo que contiene el archivo.
+- **Copia de seguridad de ajustes:** guarda tus instancias y los ajustes de la app en un archivo y los recupera. Con una contraseña, todo el archivo va cifrado y puede incluir tus datos de acceso. Antes de reemplazar nada, la app muestra lo que contiene el archivo. La tarjeta **Copias automáticas** guarda sola un archivo así cada pocos días y conserva tantos como indiques.
 - **Info:** la versión, **Novedades**, los componentes y un **Informe de errores** para copiar cuando algo falla. El informe no contiene ninguna dirección, nombre ni frase.
 
 La app habla el idioma de tu teléfono.

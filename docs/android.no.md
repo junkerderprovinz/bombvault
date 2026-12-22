@@ -120,7 +120,7 @@ Tannhjulet åpner innstillingene til appen. I tillegg til lagringssted, tidsplan
 - **Utseende:** lyst eller mørkt, farger, hjørner, etiketter, animasjoner og mer. Utseendet gjelder bare denne telefonen og lar instansene dine være som de er. Meldinger du har lukket, får du også tilbake her.
 - **Applås:** ber om skjermlåsen når du åpner appen, med fingeravtrykk eller ansikt hvis du vil, og igjen etter tiden du velger.
 - **Feltet «Ta sikkerhetskopi nå»:** legger feltet i hurtiginnstillingene.
-- **Sikkerhetskopi av innstillinger:** lagrer instansene dine og innstillingene til appen i en fil og henter dem tilbake. Med et passord er hele filen kryptert og kan inneholde påloggingene dine. Før noe blir erstattet, viser appen hva filen inneholder.
+- **Sikkerhetskopi av innstillinger:** lagrer instansene dine og innstillingene til appen i en fil og henter dem tilbake. Med et passord er hele filen kryptert og kan inneholde påloggingene dine. Før noe blir erstattet, viser appen hva filen inneholder. Kortet **Automatiske sikkerhetskopier** lagrer en slik fil av seg selv med noen dagers mellomrom og beholder så mange du velger.
 - **Info:** versjonen, **Nyheter**, komponentene og en **Feilrapport** du kan kopiere når noe går galt. Den inneholder ingen adresse, ikke noe navn og ingen frase.
 
 Appen snakker språket til telefonen din.

@@ -120,7 +120,7 @@ L'ingranaggio apre le impostazioni dell'app. Oltre a posizione di archiviazione,
 - **Aspetto:** chiaro o scuro, colori, angoli, etichette, animazioni e altro. L'aspetto vale solo per questo telefono e lascia le tue istanze come sono. Qui recuperi anche gli avvisi che hai chiuso.
 - **Blocco dell'app:** chiede il blocco schermo quando apri l'app, con impronta o volto se vuoi, e di nuovo dopo il tempo che scegli.
 - **Riquadro «Fai il backup ora»:** aggiunge il riquadro alle impostazioni rapide.
-- **Backup delle impostazioni:** salva le tue istanze e le impostazioni dell'app in un file e le recupera. Con una password tutto il file è cifrato e può contenere i tuoi dati di accesso. Prima di sostituire qualcosa, l'app mostra cosa contiene il file.
+- **Backup delle impostazioni:** salva le tue istanze e le impostazioni dell'app in un file e le recupera. Con una password tutto il file è cifrato e può contenere i tuoi dati di accesso. Prima di sostituire qualcosa, l'app mostra cosa contiene il file. La scheda **Backup automatici** salva da sola un file così ogni pochi giorni e ne tiene quanti ne imposti.
 - **Info:** la versione, **Novità**, i componenti e un **Rapporto errori** da copiare quando qualcosa va storto. Non contiene indirizzi, nomi o frasi.
 
 L'app parla la lingua del tuo telefono.

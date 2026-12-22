@@ -120,7 +120,7 @@ The gear opens the app's settings. Besides storage place, schedule, recovery key
 - **Appearance:** light or dark, colours, corners, labels, animation and more. The look belongs to this phone and leaves your instances as they are. Notices you closed come back here too.
 - **App lock:** asks for your screen lock when you open the app, with a fingerprint or face if you like, and again after the time you choose.
 - **Back up now tile:** adds the tile to the quick settings.
-- **Settings backup:** saves your instances and the app's settings in a file and brings them back. With a password the whole file is encrypted and can hold your logins. Before anything is replaced, the app shows what the file contains.
+- **Settings backup:** saves your instances and the app's settings in a file and brings them back. With a password the whole file is encrypted and can hold your logins. Before anything is replaced, the app shows what the file contains. The **Automatic backups** card writes such a file on its own every few days and keeps as many as you set.
 - **Info:** the version, **What's new**, the components, and a **Bug report** to save as a ZIP file when something goes wrong. It holds no password, key or phrase.
 
 The app speaks the language of your phone.

@@ -120,7 +120,7 @@ Biểu tượng bánh răng mở phần cài đặt của ứng dụng. Ngoài n
 - **Giao diện:** sáng hoặc tối, màu sắc, góc, nhãn, hoạt ảnh và nhiều thứ khác. Giao diện này chỉ thuộc về điện thoại này và giữ nguyên các bản cài đặt của bạn. Những thông báo bạn đã đóng cũng lấy lại được ở đây.
 - **Khóa ứng dụng:** hỏi khóa màn hình khi bạn mở ứng dụng, bằng vân tay hoặc khuôn mặt nếu muốn, và hỏi lại sau khoảng thời gian bạn chọn.
 - **Ô “Sao lưu ngay”:** thêm ô vào cài đặt nhanh.
-- **Sao lưu cài đặt:** lưu các bản cài đặt cùng phần cài đặt của ứng dụng vào một tệp rồi lấy lại được. Khi đặt mật khẩu, toàn bộ tệp được mã hóa và có thể chứa thông tin đăng nhập của bạn. Trước khi thay thế bất cứ thứ gì, ứng dụng cho bạn xem tệp chứa gì.
+- **Sao lưu cài đặt:** lưu các bản cài đặt cùng phần cài đặt của ứng dụng vào một tệp rồi lấy lại được. Khi đặt mật khẩu, toàn bộ tệp được mã hóa và có thể chứa thông tin đăng nhập của bạn. Trước khi thay thế bất cứ thứ gì, ứng dụng cho bạn xem tệp chứa gì. Thẻ **Sao lưu tự động** tự ghi một tệp như vậy vài ngày một lần và giữ lại đúng số bản bạn đặt.
 - **Thông tin:** phiên bản, **Có gì mới**, các thành phần và một **Báo cáo lỗi** để sao chép khi có trục trặc. Báo cáo không chứa địa chỉ, tên hay cụm từ nào.
 
 Ứng dụng dùng ngôn ngữ của điện thoại bạn.

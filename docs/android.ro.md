@@ -120,7 +120,7 @@ Rotița deschide setările aplicației. Pe lângă locul de stocare, program, ch
 - **Aspect:** luminos sau întunecat, culori, colțuri, etichete, animații și altele. Aspectul ține doar de acest telefon și lasă instanțele tale așa cum sunt. Tot aici readuci și anunțurile închise.
 - **Blocare aplicație:** cere blocarea ecranului când deschizi aplicația, cu amprentă sau față dacă vrei, și din nou după timpul pe care îl alegi.
 - **Dala „Fă copie acum”:** pune dala în setările rapide.
-- **Copie de siguranță a setărilor:** salvează instanțele tale și setările aplicației într-un fișier și le aduce înapoi. Cu o parolă, tot fișierul este criptat și poate conține datele tale de conectare. Înainte să înlocuiască ceva, aplicația arată ce conține fișierul.
+- **Copie de siguranță a setărilor:** salvează instanțele tale și setările aplicației într-un fișier și le aduce înapoi. Cu o parolă, tot fișierul este criptat și poate conține datele tale de conectare. Înainte să înlocuiască ceva, aplicația arată ce conține fișierul. Cardul **Copii automate** scrie singur un astfel de fișier la câteva zile și păstrează câte alegi tu.
 - **Info:** versiunea, **Noutăți**, componentele și un **Raport de erori** de copiat când ceva nu merge. Nu conține nicio adresă, niciun nume și nicio frază.
 
 Aplicația vorbește limba telefonului tău.

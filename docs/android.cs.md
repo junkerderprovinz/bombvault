@@ -120,7 +120,7 @@ Ozubené kolo otevře nastavení aplikace. Kromě místa pro zálohy, rozvrhu, z
 - **Vzhled:** světlý nebo tmavý režim, barvy, rohy, popisky, animace a další. Vzhled platí jen pro tento telefon a tvé instance nechá být. Vrátíš tu i zavřená upozornění.
 - **Zámek aplikace:** při otevření aplikace chce zámek obrazovky, klidně i otisk prstu nebo obličej, a po době, kterou si zvolíš, znovu.
 - **Dlaždice „Zálohovat teď“:** přidá dlaždici do rychlého nastavení.
-- **Záloha nastavení:** uloží tvé instance a nastavení aplikace do souboru a zase je vrátí. S heslem je celý soubor zašifrovaný a může obsahovat i přihlašovací údaje. Než se něco nahradí, aplikace ukáže, co v souboru je.
+- **Záloha nastavení:** uloží tvé instance a nastavení aplikace do souboru a zase je vrátí. S heslem je celý soubor zašifrovaný a může obsahovat i přihlašovací údaje. Než se něco nahradí, aplikace ukáže, co v souboru je. Karta **Automatické zálohy** takový soubor sama uloží každých pár dní a ponechá jich tolik, kolik nastavíš.
 - **Info:** verze, **Novinky**, komponenty a **Hlášení o chybě** ke zkopírování, když se něco pokazí. Neobsahuje žádnou adresu, jméno ani frázi.
 
 Aplikace mluví jazykem tvého telefonu.

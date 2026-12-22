@@ -120,7 +120,7 @@ Hammasratas avaa sovelluksen asetukset. Tallennuspaikan, aikataulun, palautusava
 - **Ulkoasu:** vaalea tai tumma, värit, kulmat, selitteet, animaatiot ja paljon muuta. Ulkoasu koskee vain tätä puhelinta ja jättää instanssisi ennalleen. Täältä saat takaisin myös sulkemasi ilmoitukset.
 - **Sovelluslukko:** pyytää näytön lukituksen avausta, kun avaat sovelluksen, halutessasi sormenjäljellä tai kasvoilla, ja uudelleen valitsemasi ajan jälkeen.
 - **Ruutu ”Varmuuskopioi nyt”:** lisää ruudun pika-asetuksiin.
-- **Asetusten varmuuskopio:** tallentaa instanssisi ja sovelluksen asetukset tiedostoon ja tuo ne takaisin. Salasanalla koko tiedosto salataan, ja se voi sisältää kirjautumistietosi. Ennen kuin mitään korvataan, sovellus näyttää, mitä tiedosto sisältää.
+- **Asetusten varmuuskopio:** tallentaa instanssisi ja sovelluksen asetukset tiedostoon ja tuo ne takaisin. Salasanalla koko tiedosto salataan, ja se voi sisältää kirjautumistietosi. Ennen kuin mitään korvataan, sovellus näyttää, mitä tiedosto sisältää. Kortti **Automaattiset varmuuskopiot** tallentaa tällaisen tiedoston itsestään muutaman päivän välein ja säilyttää niitä niin monta kuin asetat.
 - **Tietoja:** versio, **Uutta**, komponentit ja **Virheraportti**, jonka voit kopioida, kun jokin menee vikaan. Siinä ei ole osoitetta, nimeä eikä lausetta.
 
 Sovellus puhuu puhelimesi kieltä.

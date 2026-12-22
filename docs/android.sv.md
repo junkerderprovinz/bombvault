@@ -120,7 +120,7 @@ Kugghjulet öppnar appens inställningar. Förutom lagringsplats, schema, åters
 - **Utseende:** ljust eller mörkt, färger, hörn, etiketter, animationer och mer. Utseendet gäller bara den här telefonen och lämnar dina instanser som de är. Meddelanden du har stängt får du också tillbaka här.
 - **Applås:** ber om ditt skärmlås när du öppnar appen, med fingeravtryck eller ansikte om du vill, och igen efter den tid du väljer.
 - **Rutan ”Säkerhetskopiera nu”:** lägger rutan i snabbinställningarna.
-- **Säkerhetskopia av inställningar:** sparar dina instanser och appens inställningar i en fil och hämtar tillbaka dem. Med ett lösenord är hela filen krypterad och kan innehålla dina inloggningar. Innan något ersätts visar appen vad filen innehåller.
+- **Säkerhetskopia av inställningar:** sparar dina instanser och appens inställningar i en fil och hämtar tillbaka dem. Med ett lösenord är hela filen krypterad och kan innehålla dina inloggningar. Innan något ersätts visar appen vad filen innehåller. Kortet **Automatiska säkerhetskopior** sparar en sådan fil av sig självt med några dagars mellanrum och behåller så många du ställer in.
 - **Info:** versionen, **Nyheter**, komponenterna och en **Felrapport** att kopiera när något går fel. Den innehåller ingen adress, inget namn och ingen fras.
 
 Appen talar din telefons språk.

@@ -120,7 +120,7 @@ Das Zahnrad öffnet die Einstellungen der App. Neben Speicherort, Zeitplan, Wied
 - **Aussehen:** hell oder dunkel, Farben, Ecken, Beschriftungen, Animationen und mehr. Das Aussehen gilt nur für dieses Handy, deine Instanzen bleiben, wie sie sind. Geschlossene Hinweise holst du hier auch zurück.
 - **App-Sperre:** fragt beim Öffnen der App nach der Bildschirmsperre, auf Wunsch per Fingerabdruck oder Gesicht, und nach der Zeit, die du wählst, noch einmal.
 - **Kachel „Jetzt sichern“:** legt die Kachel in die Schnelleinstellungen.
-- **Einstellungssicherung:** speichert deine Instanzen und die Einstellungen der App in einer Datei und holt sie zurück. Mit einem Passwort ist die ganze Datei verschlüsselt und kann deine Zugangsdaten enthalten. Bevor etwas ersetzt wird, zeigt die App, was in der Datei steckt.
+- **Einstellungssicherung:** speichert deine Instanzen und die Einstellungen der App in einer Datei und holt sie zurück. Mit einem Passwort ist die ganze Datei verschlüsselt und kann deine Zugangsdaten enthalten. Bevor etwas ersetzt wird, zeigt die App, was in der Datei steckt. Die Karte **Automatische Sicherungen** schreibt so eine Datei alle paar Tage von selbst und behält so viele, wie du einstellst.
 - **Info:** die Version, **Neuigkeiten**, die Komponenten und ein **Fehlerbericht** zum Kopieren, falls etwas schiefgeht. Er enthält keine Adresse, keinen Namen und keine Phrase.
 
 Die App spricht die Sprache deines Handys.

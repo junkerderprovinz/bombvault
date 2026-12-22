@@ -120,7 +120,7 @@ A fogaskerék megnyitja az alkalmazás beállításait. A tárhely, az ütemezé
 - **Megjelenés:** világos vagy sötét, színek, sarkok, címkék, animációk és még több. A megjelenés csak erre a telefonra vonatkozik, a példányaid maradnak, ahogy vannak. A bezárt értesítéseket is itt hozhatod vissza.
 - **Appzár:** az alkalmazás megnyitásakor a képernyőzárat kéri, ha szeretnéd, ujjlenyomattal vagy arccal, és a választott idő után újra.
 - **„Mentés most” csempe:** felveszi a csempét a gyorsbeállításokba.
-- **Beállítások biztonsági mentése:** fájlba menti a példányaidat és az alkalmazás beállításait, és vissza is hozza őket. Jelszóval az egész fájl titkosított, és a belépési adataidat is tartalmazhatja. Mielőtt bármit lecserélne, az alkalmazás megmutatja, mi van a fájlban.
+- **Beállítások biztonsági mentése:** fájlba menti a példányaidat és az alkalmazás beállításait, és vissza is hozza őket. Jelszóval az egész fájl titkosított, és a belépési adataidat is tartalmazhatja. Mielőtt bármit lecserélne, az alkalmazás megmutatja, mi van a fájlban. Az **Automatikus mentések** kártya néhány naponta magától ment egy ilyen fájlt, és annyit tart meg, amennyit beállítasz.
 - **Infó:** a verzió, **Újdonságok**, az összetevők és egy kimásolható **Hibajelentés**, ha valami elromlik. Nincs benne cím, név vagy kifejezés.
 
 Az alkalmazás a telefonod nyelvén beszél.
