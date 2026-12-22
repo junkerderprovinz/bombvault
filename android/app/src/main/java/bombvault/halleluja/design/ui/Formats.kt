@@ -32,6 +32,19 @@ fun sizeOf(bytes: Long): String = sizeText(bytes, appLocale())
 fun timeAgo(seconds: Long): String =
     DateUtils.getRelativeTimeSpanString(seconds * 1000, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
 
+/** [timeAgo] inside a sentence. From a week on it is a date, which keeps its capital. */
+@Composable
+fun timeAgoInText(seconds: Long): String {
+    val text = timeAgo(seconds)
+    return if (System.currentTimeMillis() - seconds * 1000 < DateUtils.WEEK_IN_MILLIS) startSmall(text) else text
+}
+
+@Composable
+private fun startSmall(text: String): String {
+    val locale = appLocale()
+    return text.replaceFirstChar { it.lowercase(locale) }
+}
+
 fun clockText(minutes: Int): String = "%02d:%02d".format(minutes / 60, minutes % 60)
 
 @Composable
@@ -118,6 +131,17 @@ fun nextText(at: Long): String {
     }
     return stringResource(R.string.ui_day_time, name, clockOf(at))
 }
+
+/** [nextText] inside a sentence, where today and tomorrow start small. */
+@Composable
+fun nextInText(at: Long): String {
+    val day = Instant.ofEpochSecond(at).atZone(ZoneId.systemDefault()).toLocalDate()
+    return if (day <= LocalDate.now().plusDays(1)) startSmall(nextText(at)) else nextText(at)
+}
+
+/** [timingText] inside a sentence, where the days of the week keep their capital. */
+@Composable
+fun timingInText(t: Timing): String = if (t.rhythm == Rhythm.Weekdays) timingText(t) else startSmall(timingText(t))
 
 @Composable
 fun conditionsText(wifi: Boolean, charging: Boolean): String = stringResource(

@@ -89,7 +89,7 @@ private fun Found(c: AppController, ui: MoveUi) {
     val root by c.root.state.collectAsState()
     Card(stringResource(R.string.ui_move_found)) {
         val size = sizeOf(phone.apps.sumOf { it.bytes } + phone.sets.sumOf { it.bytes })
-        ListRow(phone.device.ifEmpty { stringResource(R.string.ui_move_old) }, glyph = GlimGlyphs.phone, sub = stringResource(R.string.ui_move_last, whenText(phone.at)) + " · $size")
+        ListRow(phone.device.ifEmpty { stringResource(R.string.ui_move_old) }, glyph = GlimGlyphs.phone, sub = stringResource(R.string.ui_move_last, whenInText(phone.at)) + " · $size")
     }
     Card(stringResource(R.string.ui_move_takes)) {
         Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space3)) {
@@ -142,7 +142,7 @@ private fun RunningCard(ui: MoveUi) {
 @Composable
 private fun DoneCard(c: AppController, ui: MoveUi) {
     if (ui.job.errors.isNotEmpty()) GlimNotice(stringResource(R.string.ui_move_left, ui.job.errors.joinToString("\n")), tone = GlimNoticeTone.Warn)
-    val next = if (c.scheduleOn) stringResource(R.string.ui_move_next, nextRunText(c)) else stringResource(R.string.ui_move_no_plan)
+    val next = if (c.scheduleOn) stringResource(R.string.ui_move_next, nextRunInText(c)) else stringResource(R.string.ui_move_no_plan)
     GlimEmptyState(stringResource(R.string.ui_move_done), art = GlimPictures.statusOk, hint = next) {
         Btn(stringResource(R.string.ui_move_home), GlimGlyphs.dashboard, c::moveDone, Modifier.fillMaxWidth(), main = true, key = true)
     }

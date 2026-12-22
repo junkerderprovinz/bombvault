@@ -81,7 +81,7 @@ fun AppIcon(packageName: String, label: String) {
 fun backupSub(app: AppEntry, out: Boolean): String = when {
     out -> stringResource(R.string.ui_app_out)
     app.lastBackup == 0L -> stringResource(R.string.ui_app_sub_never, app.versionName)
-    else -> stringResource(R.string.ui_app_sub_backup, app.versionName, timeAgo(app.lastBackup))
+    else -> stringResource(R.string.ui_app_sub_backup, app.versionName, timeAgoInText(app.lastBackup))
 }
 
 @Composable
@@ -183,7 +183,7 @@ private fun AppSheet(c: AppController, route: String, window: Window.OneApp, clo
         }
         when {
             stands.isEmpty() -> ListRow(stringResource(R.string.ui_app_no_backup), glyph = GlimGlyphs.log)
-            saving -> ListRow(backupsText(stands.size), glyph = GlimGlyphs.log, sub = stringResource(R.string.ui_app_newest, whenText(restore.runs[stands.first()].at)))
+            saving -> ListRow(backupsText(stands.size), glyph = GlimGlyphs.log, sub = stringResource(R.string.ui_app_newest, whenInText(restore.runs[stands.first()].at)))
             else -> {
                 val name = stringResource(R.string.ui_app_pick_backup, stands.size)
                 FormRow(name, wide = true) {

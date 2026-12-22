@@ -112,7 +112,7 @@ private fun HeroCard(c: AppController, host: HostState, ui: BackupUi) {
                         Btn(stringResource(R.string.ui_backup_now), GlimGlyphs.backupNow, c::backupNow, main = true, key = true)
                     }
                 }
-                Hero.Done -> StatusCard(GlimRowTone.Ok, stringResource(R.string.ui_hero_done), stringResource(R.string.ui_hero_done_sub, timeAgo(ui.lastBackup))) { NextLine(c) }
+                Hero.Done -> StatusCard(GlimRowTone.Ok, stringResource(R.string.ui_hero_done), stringResource(R.string.ui_hero_done_sub, timeAgoInText(ui.lastBackup))) { NextLine(c) }
             }
         }
     }
@@ -120,7 +120,7 @@ private fun HeroCard(c: AppController, host: HostState, ui: BackupUi) {
 
 /** How something stands, in one large line with its dot. */
 @Composable
-fun StatusCard(tone: GlimRowTone, title: String, sub: String, more: (@Composable () -> Unit)? = null) = GlimCard {
+fun StatusCard(tone: GlimRowTone, title: String, sub: String, more: (@Composable () -> Unit)? = null) = GlimCard(Modifier.fillMaxWidth()) {
     Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space5)) {
         Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space5), verticalAlignment = Alignment.CenterVertically) {
             GlimStatusDot(tone)
@@ -136,10 +136,13 @@ fun StatusCard(tone: GlimRowTone, title: String, sub: String, more: (@Composable
 fun nextRunText(c: AppController): String = c.nextRun?.let { nextText(it) } ?: timingText(c.timing)
 
 @Composable
+fun nextRunInText(c: AppController): String = c.nextRun?.let { nextInText(it) } ?: timingInText(c.timing)
+
+@Composable
 private fun NextLine(c: AppController) = Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
     val quiet = GlimTheme.colors.stoneTextSub
     GlimGlyph(GlimGlyphs.clock, size = 16.dp, color = quiet)
-    val text = if (c.scheduleOn) stringResource(R.string.ui_next_line, nextRunText(c), conditionsText(c.onlyWifi, c.onlyCharging)) else stringResource(R.string.ui_sched_off)
+    val text = if (c.scheduleOn) stringResource(R.string.ui_next_line, nextRunInText(c), conditionsText(c.onlyWifi, c.onlyCharging)) else stringResource(R.string.ui_sched_off)
     GlimText(text, step = GlimTextStep.Subline, color = quiet)
 }
 
