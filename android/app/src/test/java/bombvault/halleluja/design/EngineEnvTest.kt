@@ -36,7 +36,7 @@ class EngineEnvTest {
         assertEquals(File("/data/app/bombvault").absolutePath, env["DATA_DIR"])
         assertEquals(File("/data/app/lib/arm64/librestic.so").absolutePath, env["RESTIC_BINARY"])
         assertEquals(File("/data/app/lib/arm64/librclone.so").absolutePath, env["RCLONE_BINARY"])
-        assertEquals("/storage/emulated/0", env["ANDROID_STORAGE"])
+        assertEquals("/storage/emulated/0", env["PHONE_STORAGE"])
         assertEquals("org.example.vault", env["ANDROID_PACKAGE"])
         assertEquals("Europe/Berlin", env["TZ"])
         assertEquals(File("/data/app/engine/nameservers").absolutePath, env["ANDROID_DNS_FILE"])
@@ -44,8 +44,14 @@ class EngineEnvTest {
 
     @Test
     fun rootIsAnnouncedOnlyWhenItIsOn() {
-        assertNull(engineEnvironment(setup(root = false))["ANDROID_ROOT"])
-        assertEquals("1", engineEnvironment(setup(root = true))["ANDROID_ROOT"])
+        assertNull(engineEnvironment(setup(root = false))["PHONE_ROOT"])
+        assertEquals("1", engineEnvironment(setup(root = true))["PHONE_ROOT"])
+    }
+
+    @Test
+    fun theVariablesOfAndroidItselfStayAsTheyAre() {
+        val system = setOf("ANDROID_ROOT", "ANDROID_DATA", "ANDROID_STORAGE", "ANDROID_ASSETS", "EXTERNAL_STORAGE", "BOOTCLASSPATH")
+        assertEquals(emptySet<String>(), engineEnvironment(setup(root = true)).keys intersect system)
     }
 
     @Test
