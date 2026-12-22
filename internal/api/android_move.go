@@ -67,7 +67,11 @@ type oldApp struct {
 	Parts   []androidapps.Part `json:"parts"`
 	At      int64              `json:"at"`
 	Bytes   int64              `json:"bytes"`
-	snaps   map[androidapps.Part]string
+	// MinSDK and ABIs are what a phone needs to run the app.
+	MinSDK    int      `json:"minSdk,omitempty"`
+	ABIs      []string `json:"abis,omitempty"`
+	installer string
+	snaps     map[androidapps.Part]string
 }
 
 // oldSet is the newest backup of a folder of the old phone.
@@ -168,6 +172,10 @@ func (s *Service) sortOldPhone(snaps []restic.Snapshot) oldPhone {
 			if _, newer := a.snaps[androidapps.Part(part)]; !newer {
 				a.Parts, a.Bytes = append(a.Parts, androidapps.Part(part)), a.Bytes+size
 				a.snaps[androidapps.Part(part)] = sn.ID
+				if androidapps.Part(part) == androidapps.PartAPK {
+					facts := androidapps.FactsOf(sn.Tags)
+					a.MinSDK, a.ABIs, a.installer = facts.MinSDK, facts.ABIs, facts.Installer
+				}
 			}
 			continue
 		}
@@ -385,7 +393,9 @@ func (s *Service) importPhoneVersions(repoID string, old oldPhone) error {
 			continue
 		}
 		b := store.AndroidAppBackup{Package: pkg, Part: part, Repo: repoID, SnapshotID: sn.ID, At: parseSnapshotTime(sn.Time).Unix(), Imported: true}
-		b.VersionCode, b.VersionName = androidapps.VersionOf(sn.Tags)
+		facts := androidapps.FactsOf(sn.Tags)
+		b.VersionCode, b.VersionName = facts.VersionCode, facts.VersionName
+		b.MinSDK, b.ABIs, b.Installer = facts.MinSDK, joinABIs(facts.ABIs), facts.Installer
 		if i := slices.IndexFunc(old.Apps, func(a oldApp) bool { return a.Package == pkg }); i >= 0 {
 			b.Label = old.Apps[i].Label
 		}
@@ -427,7 +437,7 @@ func (s *Service) moveRun(repoID string, old oldPhone, req moveRequest, problems
 			*problems = append(*problems, pkg+": there is no backup of this app")
 			continue
 		}
-		it := androidItem{app: androidapps.App{Package: pkg, Label: old.Apps[i].Label}, repoID: repoID, snaps: map[androidapps.Part]string{}}
+		it := androidItem{app: androidapps.App{Package: pkg, Label: old.Apps[i].Label, Installer: old.Apps[i].installer}, repoID: repoID, snaps: map[androidapps.Part]string{}}
 		for part, id := range old.Apps[i].snaps {
 			if s.androidRoot() || s.androidWithoutRoot(run.kind, part) {
 				it.snaps[part] = id

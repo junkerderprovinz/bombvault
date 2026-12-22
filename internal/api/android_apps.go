@@ -600,6 +600,7 @@ func (s *Service) backupAndroidApp(ctx context.Context, place androidPlace, it a
 		row := store.AndroidAppBackup{
 			Package: it.app.Package, Part: string(p.Part), Repo: it.repoID, SnapshotID: p.Snapshot, At: now, Bytes: clampToInt64(p.Bytes),
 			Label: it.app.Label, VersionName: it.app.VersionName, VersionCode: it.app.VersionCode,
+			MinSDK: p.Facts.MinSDK, ABIs: joinABIs(p.Facts.ABIs), Installer: p.Facts.Installer,
 		}
 		if p.Files != nil {
 			row.Files = &p.Files.Total
@@ -775,10 +776,24 @@ func (s *Service) androidScheduleTick(now time.Time) {
 		if t.Conditions.Any() && t.Conditions.Unmet(s.androidDeviceState(), now) != "" {
 			continue
 		}
+		if s.androidPlaceGone(t.Repo) {
+			continue
+		}
 		if err := s.runAndroidTemplate(t, true); err == nil {
 			return
 		}
 	}
+}
+
+// androidPlaceGone is whether the place lies on a card or stick that is out of
+// the phone. A plan for it stays due until the card is back.
+func (s *Service) androidPlaceGone(repoID string) bool {
+	settings, err := s.store.GetSettings()
+	if err != nil {
+		return false
+	}
+	_, err = s.androidRepoPlace(settings, repoID)
+	return errors.Is(err, errCardMissing)
 }
 
 // androidDeviceState is what the app last wrote about the phone, nil when it
@@ -1209,12 +1224,23 @@ type androidVersionView struct {
 	Label       string `json:"label"`
 	VersionName string `json:"versionName"`
 	VersionCode int64  `json:"versionCode"`
+	// MinSDK and ABIs are what a phone needs to run the app, zero and empty
+	// when the backup does not say or the app runs on any.
+	MinSDK int      `json:"minSdk,omitempty"`
+	ABIs   []string `json:"abis,omitempty"`
+}
+
+func joinABIs(abis []string) string { return strings.Join(abis, "+") }
+
+func splitABIs(abis string) []string {
+	return strings.FieldsFunc(abis, func(r rune) bool { return r == '+' })
 }
 
 func versionView(v store.AndroidAppVersion) androidVersionView {
 	return androidVersionView{
 		ID: v.ID, Package: v.Package, Part: v.Part, Repo: v.Repo, Snapshot: v.SnapshotID, At: v.At, Bytes: v.Bytes, Note: v.Note, Protected: v.Protected,
 		Label: v.Label, VersionName: v.VersionName, VersionCode: v.VersionCode,
+		MinSDK: v.MinSDK, ABIs: splitABIs(v.ABIs),
 	}
 }
 

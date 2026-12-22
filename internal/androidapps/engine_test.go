@@ -484,12 +484,6 @@ func TestABackupCarriesTheVersionOfTheApp(t *testing.T) {
 	if l.index("restic backup /a/base.apk tags=app:org.notes,app:org.notes:apk,appversion:21:2.1  beta ") < 0 {
 		t.Fatalf("got %v", l.lines)
 	}
-	if code, name := androidapps.VersionOf([]string{"app:org.notes", "appversion:21:2.1  beta"}); code != 21 || name != "2.1  beta" {
-		t.Fatalf("read back %d %q", code, name)
-	}
-	if code, name := androidapps.VersionOf([]string{"app:org.notes"}); code != 0 || name != "" {
-		t.Fatalf("read %d %q out of nothing", code, name)
-	}
 }
 
 func TestDataOfAnAppThatIsGoneIsNotWrittenWithoutTheApp(t *testing.T) {

@@ -95,6 +95,8 @@ type PartResult struct {
 	// Files is nil where nothing was counted, which includes the parts that
 	// are one file the engine writes itself.
 	Files *FileCounts `json:"-"`
+	// Facts are what the snapshot says about the app.
+	Facts Facts `json:"-"`
 	// Skipped is a part the app does not have, such as media of an app that
 	// never wrote any.
 	Skipped bool `json:"skipped,omitempty"`
@@ -111,31 +113,6 @@ type Report struct {
 // that part alone.
 func Tags(pkg string, part Part) []string {
 	return []string{"app:" + pkg, "app:" + pkg + ":" + string(part)}
-}
-
-const versionTag = "appversion:"
-
-// tagsOf are the tags of a part plus the version of the app, so another phone
-// that finds the backup knows it too. restic splits a tag at a comma.
-func tagsOf(app App, part Part) []string {
-	tags := Tags(app.Package, part)
-	if app.VersionCode == 0 {
-		return tags
-	}
-	return append(tags, fmt.Sprintf("%s%d:%s", versionTag, app.VersionCode, strings.ReplaceAll(app.VersionName, ",", " ")))
-}
-
-// VersionOf reads the version of the app out of the tags of a snapshot, zero
-// when they name none.
-func VersionOf(tags []string) (code int64, name string) {
-	for _, t := range tags {
-		if rest, ok := strings.CutPrefix(t, versionTag); ok {
-			num, name, _ := strings.Cut(rest, ":")
-			code, _ := strconv.ParseInt(num, 10, 64)
-			return code, name
-		}
-	}
-	return 0, ""
 }
 
 func (e *Engine) paths(app App, part Part) []string {
@@ -213,7 +190,8 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 			rep.Parts = append(rep.Parts, PartResult{Part: part, Skipped: true})
 			continue
 		}
-		res, err := e.Repo.Backup(ctx, paths, tagsOf(app, part), cacheExcludes(paths, part))
+		tags := tagsOf(app, part)
+		res, err := e.Repo.Backup(ctx, paths, tags, cacheExcludes(paths, part))
 		if err != nil {
 			return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
 		}
@@ -223,13 +201,13 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 			}
 			canWake = false
 			torn := res.SnapshotID
-			if res, err = e.Repo.Backup(ctx, paths, tagsOf(app, part), cacheExcludes(paths, part)); err != nil {
+			if res, err = e.Repo.Backup(ctx, paths, tags, cacheExcludes(paths, part)); err != nil {
 				return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
 			}
 			// A torn copy that stays ages out with the keep rule.
 			_ = e.Repo.Drop(ctx, torn)
 		}
-		rep.Parts = append(rep.Parts, PartResult{Part: part, Snapshot: res.SnapshotID, Bytes: res.Bytes, Files: res.Files})
+		rep.Parts = append(rep.Parts, PartResult{Part: part, Snapshot: res.SnapshotID, Bytes: res.Bytes, Files: res.Files, Facts: FactsOf(tags)})
 	}
 	return rep, nil
 }
@@ -513,7 +491,11 @@ func (e *Engine) install(ctx context.Context, app App, snapshot string) error {
 	if len(apks) == 0 {
 		return fmt.Errorf("%s: the APK backup holds no APK", app.Package)
 	}
-	out, err := e.Runner.Run(ctx, sysBin+"pm", "install-create", "-r", "-d")
+	create := []string{"install-create", "-r", "-d"}
+	if app.Installer != "" {
+		create = append(create, "-i", app.Installer)
+	}
+	out, err := e.Runner.Run(ctx, sysBin+"pm", create...)
 	if err != nil {
 		return fmt.Errorf("%s: starting the install: %w", app.Package, err)
 	}

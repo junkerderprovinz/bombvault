@@ -61,6 +61,7 @@ func (s *Service) itemsOfVersions(ids []int64) ([]androidItem, error) {
 		if _, twice := items[i].snaps[part]; twice {
 			return nil, fmt.Errorf("%s: choose one backup of %s", cmp.Or(v.Label, v.Package), part)
 		}
+		items[i].app.Installer = cmp.Or(v.Installer, items[i].app.Installer)
 		items[i].parts = append(items[i].parts, part)
 		items[i].snaps[part] = v.SnapshotID
 	}
