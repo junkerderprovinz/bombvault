@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Repo is the repository the parts go to. Every part is its own snapshot,
@@ -169,14 +170,37 @@ func (e *Engine) forceStop(ctx context.Context, app App) error {
 	return nil
 }
 
-func (e *Engine) running(ctx context.Context, app App) bool {
-	out, err := e.Runner.Run(ctx, sysBin+"pgrep", "-f", "^"+regexp.QuoteMeta(app.Package)+"([: ]|$)")
-	return err == nil && strings.TrimSpace(out) != ""
+var errWritten = errors.New("written")
+
+// writtenSince is whether something below paths changed after since, apart from
+// excludes. Looking for the app's processes would miss one that has a name of
+// its own or that ended again before the check.
+func writtenSince(paths, excludes []string, since time.Time) bool {
+	return slices.ContainsFunc(paths, func(root string) bool {
+		return filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+			if p == root && errors.Is(err, fs.ErrNotExist) {
+				return nil
+			}
+			if err != nil {
+				return errWritten
+			}
+			if slices.Contains(excludes, filepath.ToSlash(p)) {
+				if d.IsDir() {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if info, err := d.Info(); err != nil || info.ModTime().After(since) {
+				return errWritten
+			}
+			return nil
+		}) != nil
+	})
 }
 
 // BackupApp stops the app, so nothing writes while its files are read, and
 // then backs up each part as a snapshot of its own. An app that a message woke
-// up meanwhile is stopped for good and the part is read again.
+// up and that wrote meanwhile is stopped for good and the part is read again.
 func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, error) {
 	rep := Report{Package: app.Package}
 	canWake := false
@@ -212,21 +236,20 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 			rep.Parts = append(rep.Parts, PartResult{Part: part, Skipped: true})
 			continue
 		}
-		res, err := e.Repo.Backup(ctx, paths, tagsOf(app, part), cacheExcludes(paths, part))
-		if err != nil {
-			return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
-		}
-		if canWake && needsStop([]Part{part}) && e.running(ctx, app) {
-			if err := e.forceStop(ctx, app); err != nil {
-				return rep, err
-			}
+		excludes := cacheExcludes(paths, part)
+		since := time.Now()
+		res, err := e.Repo.Backup(ctx, paths, tagsOf(app, part), excludes)
+		if err == nil && canWake && needsStop([]Part{part}) && writtenSince(paths, excludes, since) {
 			canWake = false
 			torn := res.SnapshotID
-			if res, err = e.Repo.Backup(ctx, paths, tagsOf(app, part), cacheExcludes(paths, part)); err != nil {
-				return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
+			if err = e.forceStop(ctx, app); err == nil {
+				res, err = e.Repo.Backup(ctx, paths, tagsOf(app, part), excludes)
 			}
-			// A torn copy that stays ages out with the keep rule.
-			_ = e.Repo.Drop(ctx, torn)
+			// A cancelled run must not leave the torn copy as the newest one.
+			_ = e.Repo.Drop(context.WithoutCancel(ctx), torn)
+		}
+		if err != nil {
+			return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
 		}
 		rep.Parts = append(rep.Parts, PartResult{Part: part, Snapshot: res.SnapshotID, Bytes: res.Bytes, Files: res.Files})
 	}
@@ -359,15 +382,14 @@ func (e *Engine) putBack(ctx context.Context, app App, part Part, snapshot strin
 			links[lib] = to
 		}
 	}
-	if err := e.Repo.Replace(ctx, snapshot); err != nil {
-		return err
-	}
+	err := e.Repo.Replace(ctx, snapshot)
+	// Also after a failure, since the next attempt would find no link to keep.
 	for lib, to := range links {
-		if err := os.Symlink(to, lib); err != nil && !errors.Is(err, fs.ErrExist) {
-			return err
+		if linkErr := os.Symlink(to, lib); linkErr != nil && !errors.Is(linkErr, fs.ErrExist) {
+			err = errors.Join(err, linkErr)
 		}
 	}
-	return nil
+	return err
 }
 
 // folderOf names the folder a part is written to when it goes into a folder of

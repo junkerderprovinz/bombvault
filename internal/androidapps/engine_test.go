@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/androidapps"
 )
@@ -68,11 +69,16 @@ type fakeRepo struct {
 	// content overrides what a restored file holds, by the file's name.
 	content map[string]string
 	replace func() error
+	// reading runs while the files of a backup are read.
+	reading func()
 	fail    error
 }
 
 func (r *fakeRepo) Backup(_ context.Context, paths, tags, excludes []string) (androidapps.Result, error) {
 	r.log.add("restic backup " + strings.Join(paths, ",") + " tags=" + strings.Join(tags, ",") + " exclude=" + strings.Join(excludes, ","))
+	if r.reading != nil {
+		r.reading()
+	}
 	if r.fail != nil {
 		return androidapps.Result{}, r.fail
 	}
@@ -109,7 +115,10 @@ func (r *fakeRepo) Replace(_ context.Context, snapshot string) error {
 	return nil
 }
 
-func (r *fakeRepo) Drop(_ context.Context, snapshot string) error {
+func (r *fakeRepo) Drop(ctx context.Context, snapshot string) error {
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
 	r.log.add("restic drop " + snapshot)
 	return nil
 }
@@ -169,15 +178,42 @@ func TestBackupForcesTheStopWhereAndroidKnowsNoGentleOne(t *testing.T) {
 	}
 }
 
-func TestBackupReadsAnAppThatWokeUpAgain(t *testing.T) {
-	e, l, run, _ := newEngine(t)
-	run.out[`/system/bin/pgrep -f ^org\.example\.notes(`] = "4242"
-	rep, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartAPK, androidapps.PartData, androidapps.PartDeviceData})
+// writingApp is an app whose data folder is really there, and a func that
+// writes into it the way an app that woke up would.
+func writingApp(t *testing.T, file string) (androidapps.App, func()) {
+	t.Helper()
+	app := notes
+	app.DataDir = filepath.ToSlash(t.TempDir())
+	p := filepath.Join(app.DataDir, file)
+	if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte("old"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return app, func() {
+		time.Sleep(20 * time.Millisecond)
+		if err := os.WriteFile(p, []byte("new"), 0o600); err != nil {
+			t.Error(err)
+		}
+	}
+}
+
+func TestBackupReadsAnAppThatWroteMeanwhileAgain(t *testing.T) {
+	e, l, _, repo := newEngine(t)
+	app, write := writingApp(t, "databases/a.db")
+	reads := 0
+	repo.reading = func() {
+		if reads++; reads == 2 {
+			write()
+		}
+	}
+	rep, err := e.BackupApp(context.Background(), app, []androidapps.Part{androidapps.PartAPK, androidapps.PartData, androidapps.PartDeviceData})
 	if err != nil {
 		t.Fatal(err)
 	}
 	stop := l.index("/system/bin/am force-stop org.example.notes")
-	first, second := l.index("restic backup /data/user/0/org.example.notes"), l.last("restic backup /data/user/0/org.example.notes")
+	first, second := l.index("restic backup "+app.DataDir), l.last("restic backup "+app.DataDir)
 	if first < 0 || stop < first || second < stop || l.index("restic drop ") < second {
 		t.Fatalf("want the data read again behind a forced stop and the first copy dropped: %v", l.lines)
 	}
@@ -186,6 +222,38 @@ func TestBackupReadsAnAppThatWokeUpAgain(t *testing.T) {
 	}
 	if len(rep.Parts) != 3 {
 		t.Fatalf("report wrong: %+v", rep.Parts)
+	}
+}
+
+func TestBackupReadsAnAppOnceWhenOnlyItsCacheChanged(t *testing.T) {
+	e, l, _, repo := newEngine(t)
+	app, write := writingApp(t, "cache/x")
+	repo.reading = write
+	if _, err := e.BackupApp(context.Background(), app, []androidapps.Part{androidapps.PartData}); err != nil {
+		t.Fatal(err)
+	}
+	if l.index("restic backup") != l.last("restic backup") || l.index("/system/bin/am force-stop") >= 0 {
+		t.Fatalf("want one read and no forced stop: %v", l.lines)
+	}
+}
+
+func TestBackupDropsATornCopyAlsoWhenTheSecondReadFails(t *testing.T) {
+	e, l, _, repo := newEngine(t)
+	app, write := writingApp(t, "databases/a.db")
+	ctx, cancel := context.WithCancel(context.Background())
+	repo.reading = func() {
+		if l.index("restic backup") != l.last("restic backup") {
+			repo.fail = errors.New("the place is gone")
+			cancel()
+			return
+		}
+		write()
+	}
+	if _, err := e.BackupApp(ctx, app, []androidapps.Part{androidapps.PartData}); err == nil {
+		t.Fatal("the failure got lost")
+	}
+	if l.index("restic drop ") < 0 {
+		t.Fatalf("the torn copy stayed: %v", l.lines)
 	}
 }
 
@@ -379,6 +447,24 @@ func TestRestoreKeepsTheLinkToTheNativeLibraries(t *testing.T) {
 	}
 	if to, err := os.Readlink(lib); err != nil || filepath.ToSlash(to) != "/data/app/x/lib/arm" {
 		t.Fatalf("link = %q, %v", to, err)
+	}
+}
+
+func TestAFailedRestoreKeepsTheLinkToTheNativeLibraries(t *testing.T) {
+	e, _, _, repo := newEngine(t)
+	app := notes
+	app.DataDir = t.TempDir()
+	lib := filepath.Join(app.DataDir, "lib")
+	if err := os.Symlink("/data/app/x/lib/arm", lib); err != nil {
+		t.Skip(err)
+	}
+	repo.replace = func() error { return errors.Join(os.Remove(lib), errors.New("the place is gone")) }
+	repo.latest["app:org.example.notes,app:org.example.notes:data"] = "s-data"
+	if err := e.RestoreApp(context.Background(), app, []androidapps.Part{androidapps.PartData}); err == nil {
+		t.Fatal("the failure got lost")
+	}
+	if _, err := os.Readlink(lib); err != nil {
+		t.Fatal(err)
 	}
 }
 
