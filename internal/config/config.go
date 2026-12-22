@@ -93,6 +93,9 @@ type Config struct {
 	// backups need. ANDROID_ROOT belongs to the system, whose own tools abort
 	// when it names anything but their folder.
 	AndroidRoot bool
+	// AndroidAPK (env PHONE_APK) is the installed app itself, which holds the
+	// helper for messages, calls and contacts.
+	AndroidAPK string
 	// ResticBinary (env RESTIC_BINARY) and RcloneBinary (env RCLONE_BINARY)
 	// name the programs a host ships with the app, empty for the ones on PATH.
 	ResticBinary string
@@ -160,6 +163,7 @@ func Load(env map[string]string) (Config, error) {
 		NodeName:       strings.TrimSpace(env["NODE_NAME"]),
 		AndroidPackage: strings.TrimSpace(env["ANDROID_PACKAGE"]),
 		AndroidRoot:    Truthy(env["PHONE_ROOT"]),
+		AndroidAPK:     strings.TrimSpace(env["PHONE_APK"]),
 		ResticBinary:   strings.TrimSpace(env["RESTIC_BINARY"]),
 		RcloneBinary:   strings.TrimSpace(env["RCLONE_BINARY"]),
 	}

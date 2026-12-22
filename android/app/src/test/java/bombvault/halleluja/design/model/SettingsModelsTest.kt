@@ -53,11 +53,12 @@ class SettingsModelsTest {
     @Test
     fun theMainPlanTakesTheFoldersAndNetworksSoItsConditionsHoldForThem() = runBlocking {
         val engine = Engine()
-        val store = PhoneStore(MemoryValues()).also { it.wifi = false }
+        val store = PhoneStore(MemoryValues()).also { it.wifi = false; it.records = setOf(PhoneRecord.Contacts) }
         ScheduleModel(EngineApi(engine), store).save()
         val plan = engine.sent.first { it.first == "POST" && it.second == "/api/android/templates" }.third
         assertTrue(plan.getBoolean("folders"))
         assertFalse(plan.getBoolean("phone"))
+        assertEquals("""["contacts"]""", plan.getJSONArray("records").toString())
         val settings = engine.sent.single { it.first == "PUT" && it.second == "/api/settings" }.third
         assertEquals("off", settings.getString("filesSchedule"))
         assertTrue(settings.getBoolean("filesEnabled"))
@@ -316,6 +317,7 @@ class PhoneStoreFileTest {
             it.excluded = setOf("a.b")
             it.withoutPermissions = setOf("c.d")
             it.wifi = false
+            it.records = setOf(PhoneRecord.Messages)
             it.storage = Storage("local", "x", "r1")
             it.templateId = "t1"
         }
@@ -329,6 +331,7 @@ class PhoneStoreFileTest {
         assertEquals(setOf("a.b"), to.excluded)
         assertEquals(setOf("c.d"), to.withoutPermissions)
         assertFalse(to.wifi)
+        assertEquals(setOf(PhoneRecord.Messages), to.records)
         assertEquals(null, to.storage)
         assertEquals("", to.templateId)
     }

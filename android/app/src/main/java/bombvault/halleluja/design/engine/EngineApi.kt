@@ -135,6 +135,8 @@ data class Template(
     val folders: Boolean = false,
     /** Whether the saved networks go along. */
     val phone: Boolean = false,
+    /** The parts with the messages, calls and contacts that go along. */
+    val records: List<String> = emptyList(),
     /** Whether it deletes the backups of removed apps instead of making any. */
     val cleanup: Boolean = false,
     /** Spares younger backups in a clean-up, and 0 spares none. */
@@ -220,6 +222,8 @@ data class OldPhone(
     val apps: List<OldApp>,
     val sets: List<OldSet>,
     val wifi: Boolean,
+    /** The parts with its messages, calls and contacts. */
+    val records: List<String>,
     val settings: Map<String, String>?,
 )
 
@@ -262,13 +266,13 @@ class EngineApi(private val transport: Transport) {
         )
     }
 
-    /** Backs up the apps, the networks and then the file sets [folders] in one run. */
+    /** Backs up the apps, the networks, the [records] of the phone and then the file sets [folders] in one run. */
     suspend fun backup(
         packages: List<String>, parts: List<String>, repo: String = "", withoutPermissions: Set<String> = emptySet(),
-        folders: List<String> = emptyList(), wifi: Boolean = false, keep: Int = 0,
+        folders: List<String> = emptyList(), wifi: Boolean = false, records: List<String> = emptyList(), keep: Int = 0,
     ) {
         val body = runBody(packages, parts, repo).put("withoutPermissions", JSONArray(withoutPermissions.sorted()))
-        post("/api/android/apps/backup", body.put("folders", JSONArray(folders)).put("wifi", wifi).put("keep", keep))
+        post("/api/android/apps/backup", body.put("folders", JSONArray(folders)).put("wifi", wifi).put("records", JSONArray(records)).put("keep", keep))
     }
 
     /** The last backups, restores and clean-ups of the phone, the newest first. */
@@ -478,6 +482,7 @@ class EngineApi(private val transport: Transport) {
             parts = strings(t.optJSONArray("parts")),
             folders = t.optBoolean("folders"),
             phone = t.optBoolean("phone"),
+            records = strings(t.optJSONArray("records")),
             cleanup = t.optString("task") == CLEANUP,
             olderThanDays = t.optInt("olderThanDays"),
             keep = t.optInt("keep"),
@@ -494,6 +499,7 @@ class EngineApi(private val transport: Transport) {
             .put("withoutPermissions", JSONArray(withoutPermissions.sorted()))
             .put("folders", t.folders)
             .put("phone", t.phone)
+            .put("records", JSONArray(t.records))
             .put("task", if (t.cleanup) CLEANUP else "")
             .put("olderThanDays", t.olderThanDays)
             .put("cadence", t.cadence)
@@ -590,16 +596,18 @@ class EngineApi(private val transport: Transport) {
             },
             sets = list(o.optJSONArray("sets")) { OldSet(shownName(it.getString("name")), it.optString("path"), it.optLong("at"), it.optLong("bytes")) },
             wifi = o.optBoolean("wifi"),
+            records = strings(o.optJSONArray("records")),
             settings = o.optJSONObject("settings")?.let { s -> s.keys().asSequence().associateWith { s.getString(it) } },
         )
     }
 
     /** Takes over the key of the old phone and restores what was chosen. [sets] maps each folder to the patterns its backups leave out here. */
-    suspend fun startMove(repo: String, key: String, apps: List<String>, sets: Map<String, List<String>>, wifi: Boolean) {
+    suspend fun startMove(repo: String, key: String, apps: List<String>, sets: Map<String, List<String>>, wifi: Boolean, records: List<String>) {
         val folders = sets.map { (name, excludes) -> JSONObject().put("name", engineName(name)).put("excludes", JSONArray(excludes)) }
         post(
             "/api/android/move",
-            JSONObject().put("repo", repo).put("key", key).put("apps", JSONArray(apps)).put("sets", JSONArray(folders)).put("wifi", wifi).put("confirm", true),
+            JSONObject().put("repo", repo).put("key", key).put("apps", JSONArray(apps)).put("sets", JSONArray(folders)).put("wifi", wifi)
+                .put("records", JSONArray(records)).put("confirm", true),
         )
     }
 

@@ -20,7 +20,7 @@ class MoveModelTest {
     private val words = "legal winner thank year wave sausage worth useful legal winner thank yellow"
     private val kept = mutableListOf<ByteArray>()
 
-    private val phone = """{"ok":true,"phone":{"device":"Old phone","at":500,"wifi":true,
+    private val phone = """{"ok":true,"phone":{"device":"Old phone","at":500,"wifi":true,"records":["sms","contacts"],
         "apps":[{"package":"a.one","label":"One","parts":["apk","data"],"at":500,"bytes":10},
                 {"package":"b.two","label":"Two","parts":["data"],"at":400,"bytes":20}],
         "sets":[{"name":"BombVault_Fotos","path":"DCIM","at":500,"bytes":30},{"name":"Card","path":"","at":500,"bytes":40}],
@@ -95,6 +95,19 @@ class MoveModelTest {
         m.look(typed)
         assertEquals(setOf("a.one"), m.state.value.apps)
         assertFalse(m.state.value.wifi)
+        assertTrue(m.state.value.records.isEmpty())
+    }
+
+    @Test
+    fun theRecordsOfTheOldPhoneCanStayBehindOneByOne() = runBlocking {
+        val engine = engine(root = true)
+        val m = model(engine, emptyStore())
+        m.chooseFolder(volume, listOf("Backups"), "Old")
+        m.look(typed)
+        assertEquals(setOf(PhoneRecord.Messages, PhoneRecord.Contacts), m.state.value.records)
+        m.toggleRecord(PhoneRecord.Messages)
+        m.start()
+        assertEquals("""["contacts"]""", engine.bodies("POST /api/android/move").single().getJSONArray("records").toString())
     }
 
     @Test

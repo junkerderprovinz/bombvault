@@ -59,6 +59,12 @@
     <string name="ui_app_out">Not in the backup</string>
     <string name="ui_app_version">Version %1$s</string>
     <string name="ui_wifi_name">Wi-Fi networks</string>
+    <string name="ui_sms">SMS</string>
+    <string name="ui_sms_sub">Text messages, without pictures</string>
+    <string name="ui_calls">Call log</string>
+    <string name="ui_calls_sub">Who called, when and for how long</string>
+    <string name="ui_contacts">Contacts</string>
+    <string name="ui_contacts_sub">Those saved only on this phone</string>
     <string name="ui_wifi_fail">The Wi-Fi networks could not be saved.</string>
     <string name="ui_selected">%1$d selected</string>
     <string name="ui_sel_end">End selection</string>

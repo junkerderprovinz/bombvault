@@ -73,10 +73,12 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
             run.folders.forEach { f -> MarkRow(c, f.setId, f.name, sizeOf(f.bytes), opens = false, lead = { Tile(GlimGlyphs.folder) }, onOpen = hint) }
         }
     }
-    if (ui.wifi.lastBackup > 0) {
+    val networks = ui.wifi.lastBackup > 0
+    if (networks || ui.records.isNotEmpty()) {
         Card(stringResource(R.string.ui_group_phone)) {
-            ListMarks(c, listOf(RestoreUi.WIFI)) { marked, of -> pluralStringResource(R.plurals.ui_marks_phone, of, marked, of) }
-            MarkRow(c, RestoreUi.WIFI, stringResource(R.string.ui_wifi_name), timeAgo(ui.wifi.lastBackup), opens = false, lead = { Tile(GlimGlyphs.network) }, onOpen = hint)
+            ListMarks(c, listOfNotNull(RestoreUi.WIFI.takeIf { networks }) + ui.records.keys.map { it.engine }) { marked, of -> pluralStringResource(R.plurals.ui_marks_phone, of, marked, of) }
+            if (networks) MarkRow(c, RestoreUi.WIFI, stringResource(R.string.ui_wifi_name), timeAgo(ui.wifi.lastBackup), opens = false, lead = { Tile(GlimGlyphs.network) }, onOpen = hint)
+            ui.records.forEach { (r, last) -> MarkRow(c, r.engine, recordName(r), timeAgo(last.at), opens = false, lead = { Tile(recordGlyph(r)) }, onOpen = hint) }
         }
     }
 }

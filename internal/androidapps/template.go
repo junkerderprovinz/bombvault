@@ -104,9 +104,11 @@ type Template struct {
 	LastRunAt  int64      `json:"lastRunAt,omitempty"`
 	// ScheduledAt is when Cadence was set.
 	ScheduledAt int64 `json:"scheduledAt,omitempty"`
-	// Folders takes every enabled file set along, Phone the saved networks.
-	Folders bool `json:"folders,omitempty"`
-	Phone   bool `json:"phone,omitempty"`
+	// Folders takes every enabled file set along, Phone the saved networks and
+	// Records the messages, calls and contacts it names.
+	Folders bool     `json:"folders,omitempty"`
+	Phone   bool     `json:"phone,omitempty"`
+	Records []string `json:"records,omitempty"`
 	// Task is empty for a backup or TaskCleanup.
 	Task string `json:"task,omitempty"`
 	// OlderThanDays spares younger backups in a clean-up, zero spares none.
@@ -179,10 +181,13 @@ func (t Template) Validate() error {
 	if t.OlderThanDays < 0 || t.OlderThanDays > 3650 {
 		return errors.New("older than between 0 and 3650 days")
 	}
-	if t.Task != TaskCleanup && (len(t.Parts) > 0 || !t.Folders && !t.Phone) {
+	if t.Task != TaskCleanup && (len(t.Parts) > 0 || !t.Folders && !t.Phone && len(t.Records) == 0) {
 		if err := t.validateApps(); err != nil {
 			return err
 		}
+	}
+	if _, err := ParseRecords(t.Records); err != nil {
+		return err
 	}
 	if err := CheckKeep(t.Keep); err != nil {
 		return err

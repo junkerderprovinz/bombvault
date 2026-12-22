@@ -32,6 +32,7 @@ import bombvault.halleluja.design.model.Look
 import bombvault.halleluja.design.model.MoveStep
 import bombvault.halleluja.design.model.NoteBlock
 import bombvault.halleluja.design.model.OpenPointsModel
+import bombvault.halleluja.design.model.PhoneRecord
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.Plan
 import bombvault.halleluja.design.model.PlanPart
@@ -256,6 +257,7 @@ class AppController(
     val keep get() = read { store.keep }
     val minBattery get() = read { store.minBattery }
     val wifi get() = read { store.wifi }
+    val records get() = read { store.records }
     val lockAfter get() = read { store.lockAfter }
     val lockBiometrics get() = read { store.lockBiometrics }
     val dismissed get() = read { store.dismissed }
@@ -264,7 +266,15 @@ class AppController(
 
     fun setLook(change: (Look) -> Look) = write { store.look = change(store.look) }
 
-    fun setWifi(on: Boolean) = write { store.wifi = on }
+    fun setWifi(on: Boolean) {
+        store.wifi = on
+        saveSchedule()
+    }
+
+    fun setRecord(record: PhoneRecord, on: Boolean) {
+        store.records = if (on) store.records + record else store.records - record
+        saveSchedule()
+    }
 
     fun setLockAfter(l: LockAfter) = write { store.lockAfter = l }
 

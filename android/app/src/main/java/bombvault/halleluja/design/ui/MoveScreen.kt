@@ -116,6 +116,7 @@ private fun Found(c: AppController, ui: MoveUi) {
             if (ui.root && phone.wifi) {
                 TipRow(stringResource(R.string.ui_wifi_name), null, GlimGlyphs.network, picked = ui.wifi, onClick = { c.move.setWifi(!ui.wifi) })
             }
+            ui.movableRecords.forEach { r -> TipRow(recordName(r), null, recordGlyph(r), picked = r in ui.records, onClick = { c.move.toggleRecord(r) }) }
         }
         val tip = when (root.step) {
             RootStep.Waiting -> R.string.ui_acc_root_asking
@@ -126,8 +127,9 @@ private fun Found(c: AppController, ui: MoveUi) {
             GlimSwitch(stringResource(R.string.ui_use_root), root.on, if (root.askable) ({ c.moveRoot(it) }) else null, hideLabel = true)
         }
     }
-    val all = ui.apps.size == ui.movable.size && ui.sets.size == ui.movableSets.size && (ui.settings || phone.settings == null) && (ui.wifi || !ui.root || !phone.wifi)
-    val some = ui.apps.isNotEmpty() || ui.sets.isNotEmpty() || ui.settings || ui.wifi
+    val all = ui.apps.size == ui.movable.size && ui.sets.size == ui.movableSets.size && (ui.settings || phone.settings == null) &&
+        (ui.wifi || !ui.root || !phone.wifi) && ui.records == ui.movableRecords
+    val some = ui.apps.isNotEmpty() || ui.sets.isNotEmpty() || ui.settings || ui.wifi || ui.records.isNotEmpty()
     Btn(stringResource(if (all) R.string.ui_move_all else R.string.ui_move_some), GlimGlyphs.restore, if (some) c::moveGo else null, Modifier.fillMaxWidth(), main = true, key = true)
 }
 

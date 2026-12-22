@@ -92,11 +92,14 @@ type oldPhone struct {
 	Apps   []oldApp `json:"apps"`
 	Sets   []oldSet `json:"sets"`
 	Wifi   bool     `json:"wifi"`
+	// Records are the messages, calls and contacts it holds.
+	Records []androidapps.Part `json:"records"`
 	// Settings are the choices of the old app, null for a backup without them.
 	Settings map[string]string `json:"settings"`
 
-	repo  string
-	wifi  string
+	repo string
+	// own are the newest snapshots of what belongs to the phone itself.
+	own   map[androidapps.Part]string
 	snaps []restic.Snapshot
 }
 
@@ -145,7 +148,7 @@ func cleanMoveKey(key string) string {
 
 // sortOldPhone picks the newest backup of every app and folder out of snaps.
 func (s *Service) sortOldPhone(snaps []restic.Snapshot) oldPhone {
-	old := oldPhone{Apps: []oldApp{}, Sets: []oldSet{}, snaps: slices.DeleteFunc(slices.Clone(snaps), func(sn restic.Snapshot) bool {
+	old := oldPhone{Apps: []oldApp{}, Sets: []oldSet{}, Records: []androidapps.Part{}, own: map[androidapps.Part]string{}, snaps: slices.DeleteFunc(slices.Clone(snaps), func(sn restic.Snapshot) bool {
 		pkg, _ := appOfTags(sn.Tags)
 		return pkg != "" && pkg == s.cfg.AndroidPackage
 	})}
@@ -159,8 +162,13 @@ func (s *Service) sortOldPhone(snaps []restic.Snapshot) oldPhone {
 		}
 		if pkg, part := appOfTags(sn.Tags); pkg != "" {
 			old.At = max(old.At, at)
-			if pkg == androidapps.WifiPackage {
-				old.Wifi, old.wifi = true, cmp.Or(old.wifi, sn.ID)
+			if androidapps.OfPhone(pkg) {
+				part := androidapps.Part(pkg)
+				if old.own[part] == "" && part != androidapps.PartWifi {
+					old.Records = append(old.Records, part)
+				}
+				old.Wifi = old.Wifi || part == androidapps.PartWifi
+				old.own[part] = cmp.Or(old.own[part], sn.ID)
 				continue
 			}
 			i := slices.IndexFunc(old.Apps, func(a oldApp) bool { return a.Package == pkg })
@@ -234,6 +242,7 @@ type moveRequest struct {
 	Apps    []string  `json:"apps"`
 	Sets    []moveSet `json:"sets"`
 	Wifi    bool      `json:"wifi"`
+	Records []string  `json:"records"`
 	Confirm bool      `json:"confirm"`
 }
 
@@ -450,11 +459,22 @@ func (s *Service) moveRun(repoID string, old oldPhone, req moveRequest, problems
 		}
 		run.items = append(run.items, it)
 	}
-	if req.Wifi && old.Wifi && s.androidRoot() {
-		run.items = append(run.items, androidItem{
-			app: wifiApp, parts: []androidapps.Part{androidapps.PartWifi}, repoID: repoID,
-			snaps: map[androidapps.Part]string{androidapps.PartWifi: old.wifi},
-		})
+	if !s.androidRoot() {
+		return run
+	}
+	wanted, err := androidapps.ParseRecords(req.Records)
+	if err != nil {
+		*problems = append(*problems, err.Error())
+	}
+	if req.Wifi {
+		wanted = append(wanted, androidapps.PartWifi)
+	}
+	for _, part := range wanted {
+		if id := old.own[part]; id != "" {
+			it := phoneItem(part, repoID)
+			it.snaps = map[androidapps.Part]string{part: id}
+			run.items = append(run.items, it)
+		}
 	}
 	return run
 }

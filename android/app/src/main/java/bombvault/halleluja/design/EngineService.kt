@@ -10,6 +10,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -18,6 +19,7 @@ import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import bombvault.halleluja.design.model.Comeback
 import kotlinx.coroutines.launch
 
 /**
@@ -37,7 +39,9 @@ class EngineService : Service() {
 
     private var lock: PowerManager.WakeLock? = null
 
-    private val notice by lazy { BackupNotice(this) }
+    private val notices by lazy { Notices(this) }
+    private val notice by lazy { BackupNotice(this, notices) }
+    private val comeback by lazy { ComebackNotice(this, notices) }
 
     private val conditions by lazy { DeviceConditions(this) }
 
@@ -48,6 +52,12 @@ class EngineService : Service() {
             // An install brings several broadcasts at once, so they share one rewrite.
             main.removeCallbacks(refresh)
             main.postDelayed(refresh, PACKAGE_DELAY_MS)
+            val app = intent.data?.schemeSpecificPart ?: return
+            if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return
+            when (intent.action) {
+                Intent.ACTION_PACKAGE_ADDED -> BackupTile.work.launch { comeback.installed(app) }
+                Intent.ACTION_PACKAGE_REMOVED -> comeback.clear(app)
+            }
         }
     }
 
@@ -99,6 +109,11 @@ class EngineService : Service() {
         if (intent?.action == ACTION_BACK_UP) {
             notice.clear()
             BackupTile.work.launch { BackupTile.backup(this@EngineService).tap() }
+        }
+        if (intent?.action == ACTION_BRING_BACK) {
+            val app = intent.data?.schemeSpecificPart
+            val versions = intent.getLongArrayExtra(EXTRA_VERSIONS)
+            if (app != null && versions != null) BackupTile.work.launch { comeback.bringBack(app, versions.toList()) }
         }
         // Android restarts the service without an intent after it killed the
         // app, and the engine comes back with it.
@@ -206,6 +221,8 @@ class EngineService : Service() {
         private const val ACTION_STOP = "bombvault.halleluja.design.STOP_ENGINE"
         private const val ACTION_RESTART = "bombvault.halleluja.design.RESTART_ENGINE"
         private const val ACTION_BACK_UP = "bombvault.halleluja.design.BACK_UP"
+        private const val ACTION_BRING_BACK = "bombvault.halleluja.design.BRING_BACK"
+        private const val EXTRA_VERSIONS = "versions"
         private const val PACKAGE_DELAY_MS = 3000L
         private const val POLL_MS = 15_000L
         private const val RETRY_MS = 3000L
@@ -236,6 +253,15 @@ class EngineService : Service() {
         /** Backs up everything the person chose, also when the engine has to start for it. */
         fun backUpIntent(context: Context): PendingIntent = PendingIntent.getForegroundService(
             context, 2, Intent(context, EngineService::class.java).setAction(ACTION_BACK_UP), PendingIntent.FLAG_IMMUTABLE,
+        )
+
+        /** Brings the data of [app] back. The package in the data keeps the intents of two apps apart. */
+        internal fun bringBackIntent(context: Context, app: Comeback): PendingIntent = PendingIntent.getForegroundService(
+            context,
+            3,
+            Intent(ACTION_BRING_BACK, Uri.fromParts("package", app.packageName, null), context, EngineService::class.java)
+                .putExtra(EXTRA_VERSIONS, app.versions.toLongArray()),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
         fun stop(context: Context) {

@@ -1,0 +1,5 @@
+[
+  {"number": "+15550100", "date": "1700000200000", "duration": "61", "type": "1", "new": "0", "presentation": "1", "countryiso": "US"},
+  {"number": "+15550101", "date": "1700000300000", "duration": "0", "type": "3", "new": "1", "presentation": "1", "countryiso": "US"},
+  {"number": "+15550102", "date": "1700000400000", "duration": "5", "type": "2", "new": "0", "presentation": "1", "countryiso": "US"}
+]

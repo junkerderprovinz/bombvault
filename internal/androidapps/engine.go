@@ -75,6 +75,9 @@ type Engine struct {
 	// WifiStores are the files the saved Wi-Fi networks are read from. Nil
 	// means the places Android keeps them.
 	WifiStores []string
+	// APK is the app the engine came with, which holds the helper for the
+	// messages, calls and contacts.
+	APK string
 	// SSAIDFile replaces the system's file of per-app device IDs.
 	SSAIDFile string
 	// RestoreSSAID makes a restore of permissions queue the device ID the
@@ -165,13 +168,16 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 		}
 	}
 	for _, part := range parts {
-		if part == PartPermissions || part == PartWifi {
+		if part == PartPermissions || slices.Contains(phoneParts, part) {
 			var res PartResult
 			var err error
-			if part == PartWifi {
-				res, err = e.backupWifi(ctx)
-			} else {
+			switch part {
+			case PartPermissions:
 				res, err = e.backupPermissions(ctx, app)
+			case PartWifi:
+				res, err = e.backupWifi(ctx)
+			default:
+				res, err = e.backupRecords(ctx, part)
 			}
 			if err != nil {
 				return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
@@ -258,7 +264,7 @@ func (e *Engine) RestoreApp(ctx context.Context, app App, parts []Part) error {
 // older version can be put back.
 func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]string) error {
 	var parts []Part
-	for _, part := range append(slices.Clone(AllParts), PartWifi) {
+	for _, part := range append(slices.Clone(AllParts), phoneParts...) {
 		if _, ok := snaps[part]; ok {
 			parts = append(parts, part)
 		}
@@ -293,6 +299,11 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 		case PartWifi:
 			if err := e.restoreWifi(ctx, snaps[part]); err != nil {
 				return err
+			}
+			continue
+		case PartMessages, PartCalls, PartContacts:
+			if err := e.restoreRecords(ctx, part, snaps[part]); err != nil {
+				return fmt.Errorf("%s: %w", displayName(app), err)
 			}
 			continue
 		}

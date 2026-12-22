@@ -355,7 +355,7 @@ func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapp
 	if err := os.MkdirAll(scratch, 0o700); err != nil {
 		return nil, nil, err
 	}
-	eng := &androidapps.Engine{Runner: runner, Repo: repo, Storage: s.cfg.AndroidStorage, Scratch: scratch, Exists: exists, WifiStores: wifiStores, SSAIDFile: ssaidFile}
+	eng := &androidapps.Engine{Runner: runner, Repo: repo, Storage: s.cfg.AndroidStorage, Scratch: scratch, Exists: exists, WifiStores: wifiStores, SSAIDFile: ssaidFile, APK: s.cfg.AndroidAPK}
 	eng.Note = func(line string) {
 		s.setAndroidJob(func(j *androidJob) {
 			if len(j.Notes) < maxAndroidNotes {
@@ -539,7 +539,7 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 		}
 		if err != nil {
 			s.failAndroidItem(rec, cmp.Or(it.app.Label, it.app.Package), err)
-		} else if it.app.Package != androidapps.WifiPackage {
+		} else if !androidapps.OfPhone(it.app.Package) {
 			rec.Apps++
 		}
 		s.setAndroidJob(func(j *androidJob) { j.Done++ })
@@ -702,8 +702,17 @@ func (s *Service) runAndroidTemplate(t androidapps.Template, scheduled bool) err
 func (s *Service) startAndroidBackupPlan(t androidapps.Template, plan string) error {
 	run := androidRun{kind: "backup", template: t.Name, plan: plan, keep: t.Keep}
 	err := s.addPlannedApps(&run, t)
-	if t.Phone && s.androidRoot() {
-		run.items = append(run.items, wifiItem(t.Repo))
+	if s.androidRoot() {
+		if t.Phone {
+			run.items = append(run.items, phoneItem(androidapps.PartWifi, t.Repo))
+		}
+		records, rErr := androidapps.ParseRecords(t.Records)
+		if rErr != nil {
+			return rErr
+		}
+		for _, part := range records {
+			run.items = append(run.items, phoneItem(part, t.Repo))
+		}
 	}
 	if t.Folders {
 		sets, lErr := s.store.ListFileSets()
@@ -938,10 +947,11 @@ type androidRunRequest struct {
 	Parts    []string `json:"parts"`
 	Repo     string   `json:"repo"`
 	SSAID    bool     `json:"ssaid"`
-	// Folders are the ids of the file sets a backup takes along, and Wifi the
-	// saved networks of the phone.
+	// Folders are the ids of the file sets a backup takes along, Wifi the saved
+	// networks of the phone and Records its messages, calls and contacts.
 	Folders []string `json:"folders"`
 	Wifi    bool     `json:"wifi"`
+	Records []string `json:"records"`
 	// WithoutPermissions lists the packages whose permissions stay out.
 	WithoutPermissions []string `json:"withoutPermissions"`
 	// Versions are the backups a restore puts back instead of the newest ones
@@ -970,7 +980,15 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 	if kind == "backup" {
 		run.folders = req.Folders
 		if req.Wifi {
-			run.items = []androidItem{wifiItem(req.Repo)}
+			run.items = append(run.items, phoneItem(androidapps.PartWifi, req.Repo))
+		}
+		records, err := androidapps.ParseRecords(req.Records)
+		if err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		for _, part := range records {
+			run.items = append(run.items, phoneItem(part, req.Repo))
 		}
 	}
 	if kind == "restore" && strings.TrimSpace(req.Target) != "" {
@@ -1449,10 +1467,6 @@ func (h *Handler) handleAndroidTemplatePreview(w http.ResponseWriter, r *http.Re
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"apps": out}))
 }
 
-// wifiApp stands in for an app where the saved Wi-Fi networks go through the
-// same run, versions and keep rule as an app's parts.
-var wifiApp = androidapps.App{Package: androidapps.WifiPackage, Label: "Wi-Fi"}
-
 // GET /api/android/wifi
 func (h *Handler) handleAndroidWifi(w http.ResponseWriter, _ *http.Request) {
 	if !h.onlyOnAndroid(w) {
@@ -1484,7 +1498,7 @@ func (h *Handler) handleAndroidWifiBackup(w http.ResponseWriter, r *http.Request
 	if !decodeBody(w, r, &body) {
 		return
 	}
-	run := androidRun{kind: "backup", items: []androidItem{wifiItem(body.Repo)}}
+	run := androidRun{kind: "backup", items: []androidItem{phoneItem(androidapps.PartWifi, body.Repo)}}
 	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
@@ -1506,7 +1520,8 @@ func (h *Handler) handleAndroidWifiRestore(w http.ResponseWriter, _ *http.Reques
 		return
 	}
 	v := versions[0]
-	item := androidItem{app: wifiApp, parts: []androidapps.Part{androidapps.PartWifi}, repoID: v.Repo, snaps: map[androidapps.Part]string{androidapps.PartWifi: v.SnapshotID}}
+	item := phoneItem(androidapps.PartWifi, v.Repo)
+	item.snaps = map[androidapps.Part]string{androidapps.PartWifi: v.SnapshotID}
 	run := androidRun{kind: "restore", items: []androidItem{item}}
 	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))

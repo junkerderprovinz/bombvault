@@ -31,8 +31,9 @@ func itemsOf(apps []androidapps.App, parts []androidapps.Part, repoID string, wi
 	return items
 }
 
-func wifiItem(repoID string) androidItem {
-	return androidItem{app: wifiApp, parts: []androidapps.Part{androidapps.PartWifi}, repoID: repoID}
+// phoneItem is a part of the phone itself in a run.
+func phoneItem(part androidapps.Part, repoID string) androidItem {
+	return androidItem{app: androidapps.PhoneApp(part), parts: []androidapps.Part{part}, repoID: repoID}
 }
 
 // itemsOfVersions are the restores that put the given backups back, one for each

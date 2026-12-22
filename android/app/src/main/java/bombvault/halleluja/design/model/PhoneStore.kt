@@ -125,6 +125,11 @@ class PhoneStore(private val v: Values) {
         get() = v.flag("wifi", true)
         set(on) = v.put("wifi", on)
 
+    /** Which records of the phone go into the backup. */
+    var records: Set<PhoneRecord>
+        get() = PhoneRecord.entries.filter { v.flag("records.${it.engine}", true) }.toSet()
+        set(chosen) = PhoneRecord.entries.forEach { v.put("records.${it.engine}", it in chosen) }
+
     var lastRun: Long
         get() = v.text("lastRun", "0").toLong()
         set(t) = v.put("lastRun", t.toString())
@@ -236,12 +241,12 @@ class PhoneStore(private val v: Values) {
 
     companion object {
         const val DEFAULT_KEEP = 3
-        private val CARRIED = listOf("theme", "keyWritten", "sched", "excluded", "withoutPermissions", "wifi", "lock", "look")
+        private val CARRIED = listOf("theme", "keyWritten", "sched", "excluded", "withoutPermissions", "wifi", "records", "lock", "look")
         private val NUMBERS = setOf("sched.min", "sched.n", "sched.keep", "sched.battery", "lock.count")
         private val SWITCHES = setOf(
             "keyWritten", "wifi", "sched.on", "sched.wifi", "sched.charge", "lock.bio", "lock.hours",
             "look.rainbow", "look.disco", "look.reactive", "look.rotate",
-        )
+        ) + PhoneRecord.entries.map { "records.${it.engine}" }
     }
 }
 

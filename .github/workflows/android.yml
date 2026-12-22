@@ -14,6 +14,8 @@ on:
       - "Dockerfile"
       - "scripts/build-phone-engine.sh"
       - "scripts/fetch-tool.sh"
+      - "scripts/test-phone-records.sh"
+      - "scripts/testdata/phone-records/**"
       - ".github/workflows/android.yml"
   push:
     branches: [main]
@@ -27,6 +29,8 @@ on:
       - "Dockerfile"
       - "scripts/build-phone-engine.sh"
       - "scripts/fetch-tool.sh"
+      - "scripts/test-phone-records.sh"
+      - "scripts/testdata/phone-records/**"
       - ".github/workflows/android.yml"
   release:
     types: [published]
@@ -217,3 +221,54 @@ jobs:
             android/out/bombvault-android.aab
           if-no-files-found: error
           retention-days: 14
+
+  # Only Android itself can say whether its databases take part when the engine
+  # reads and writes messages, calls and contacts as root.
+  records:
+    needs: apk
+    if: ${{ !failure() && !cancelled() && github.event_name != 'release' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["android-29;default", "android-36;google_apis"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: bombvault-android
+          path: apk
+
+      - name: Start a phone
+        env:
+          IMAGE: system-images;${{ matrix.image }};x86_64
+        run: |
+          set -eu
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$tools/sdkmanager" --licenses >/dev/null || true
+          "$tools/sdkmanager" emulator platform-tools "$IMAGE" >/dev/null
+          echo no | "$tools/avdmanager" create avd -n phone -k "$IMAGE"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          PATH="$ANDROID_HOME/platform-tools:$PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >emulator.log 2>&1 &
+          timeout 600 adb wait-for-device
+          for _ in $(seq 200); do
+            [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
+            sleep 3
+          done
+          adb root
+          adb wait-for-device
+
+      - name: Messages, calls and contacts come back
+        run: sh scripts/test-phone-records.sh "$(find apk -name bombvault-android.apk)"
+
+      - name: What the phone said
+        if: failure()
+        run: |
+          adb logcat -d | tail -n 300
+          tail -n 50 emulator.log

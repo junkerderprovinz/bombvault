@@ -53,6 +53,10 @@ const (
 	PartPermissions Part = "perms"
 	// PartWifi is the phone's saved Wi-Fi networks, kept under WifiPackage.
 	PartWifi Part = "wifi"
+	// The text messages, the call log and the contacts of the phone.
+	PartMessages Part = "sms"
+	PartCalls    Part = "calls"
+	PartContacts Part = "contacts"
 )
 
 // AllParts lists the parts in the order a restore needs them: the app has to

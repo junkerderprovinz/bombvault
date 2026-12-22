@@ -47,12 +47,12 @@ func TestAndroidStorageDefaultsToTheUsualRoot(t *testing.T) {
 
 func TestAndroidRootAndToolPathsComeFromTheEnvironment(t *testing.T) {
 	c, err := config.Load(androidEnv(map[string]string{
-		"PHONE_ROOT": "1", "ANDROID_PACKAGE": "org.example.vault", "RESTIC_BINARY": "/lib/libbvrestic.so", "RCLONE_BINARY": "/lib/libbvrclone.so",
+		"PHONE_ROOT": "1", "PHONE_APK": "/data/app/bv/base.apk", "ANDROID_PACKAGE": "org.example.vault", "RESTIC_BINARY": "/lib/libbvrestic.so", "RCLONE_BINARY": "/lib/libbvrclone.so",
 	}))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !c.AndroidRoot || c.AndroidPackage != "org.example.vault" || c.ResticBinary != "/lib/libbvrestic.so" || c.RcloneBinary != "/lib/libbvrclone.so" {
+	if !c.AndroidRoot || c.AndroidAPK != "/data/app/bv/base.apk" || c.AndroidPackage != "org.example.vault" || c.ResticBinary != "/lib/libbvrestic.so" || c.RcloneBinary != "/lib/libbvrclone.so" {
 		t.Fatalf("%+v", c)
 	}
 	c, err = config.Load(androidEnv(nil))

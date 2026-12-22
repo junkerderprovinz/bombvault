@@ -10,6 +10,8 @@ internal class EngineSetup(
     /** 64 lowercase hex characters. */
     val appKey: String,
     val libDir: File,
+    /** The installed app itself, which holds the program for messages, calls and contacts. */
+    val apk: String,
     val storage: String,
     val root: Boolean,
     val timeZone: String,
@@ -38,6 +40,7 @@ internal fun engineEnvironment(setup: EngineSetup): Map<String, String> = buildM
     put("PHONE_STORAGE", setup.storage)
     put("ANDROID_PACKAGE", setup.packageName)
     if (setup.root) put("PHONE_ROOT", "1")
+    put("PHONE_APK", setup.apk)
     put("TZ", setup.timeZone)
     put("HOME", setup.home.absolutePath)
     put("TMPDIR", setup.tmp.absolutePath)

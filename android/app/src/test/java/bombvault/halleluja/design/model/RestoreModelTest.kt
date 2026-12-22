@@ -34,6 +34,9 @@ class RestoreModelTest {
                 200,
                 """{"ok":true,"versions":[$gone
                 {"id":9,"package":"wifi","part":"wifi","at":2000030,"bytes":5},
+                {"id":12,"package":"sms","part":"sms","at":2000031,"bytes":5},
+                {"id":11,"package":"sms","part":"sms","at":1000031,"bytes":5},
+                {"id":10,"package":"calls","part":"calls","at":2000032,"bytes":5},
                 {"id":6,"package":"b","part":"apk","at":2000020,"bytes":5,"protected":true,"versionName":"3.0","versionCode":3},
                 {"id":5,"package":"a","part":"devdata","at":2000015,"bytes":5,"protected":false},
                 {"id":4,"package":"a","part":"data","at":2000010,"bytes":5,"protected":false},
@@ -256,12 +259,25 @@ class RestoreModelTest {
     }
 
     @Test
-    fun everythingCoversAppsFoldersAndTheNetworks() = runBlocking {
+    fun everythingCoversAppsFoldersNetworksAndRecords() = runBlocking {
         val (m, engine) = loaded()
         m.open(Scope.All)
-        assertEquals(5, m.state.value.sheet!!.count)
+        assertEquals(7, m.state.value.sheet!!.count)
         m.restore()
-        assertEquals("/api/android/wifi/restore", engine.posts.last().first)
+        assertEquals(1, engine.posts.count { it.first == "/api/android/wifi/restore" })
+        val (path, body) = engine.posts.last()
+        assertEquals("/api/android/apps/restore", path)
+        assertEquals(listOf(10L, 12L), body.ids())
+    }
+
+    @Test
+    fun recordsComeBackOneByOneAndOnlyWithRoot() = runBlocking {
+        val (m, engine) = loaded()
+        m.open(Scope.Picked, setOf("sms"))
+        assertTrue(m.state.value.sheet!!.ready)
+        m.restore()
+        assertEquals(listOf(12L), engine.posts.single().second.ids())
+        assertTrue(loaded(Engine().apply { root = false }).first.state.value.records.isEmpty())
     }
 
     @Test
