@@ -269,7 +269,7 @@ func TestRestoreOrder(t *testing.T) {
 		"/system/bin/am force-stop org.example.notes",
 		"restic replace s-data",
 		"/system/bin/chown -R 10333:10333 /data/user/0/org.example.notes",
-		"/system/bin/restorecon -R /data/user/0/org.example.notes",
+		"/system/bin/restorecon -RD /data/user/0/org.example.notes",
 	}
 	prev := -1
 	for _, s := range steps {
@@ -397,7 +397,7 @@ func TestRestoreExternalPartsKeepTheirGroupAndGetTheNewUser(t *testing.T) {
 	if l.index("/system/bin/chown -R 10333:") >= 0 {
 		t.Fatalf("a group must not be set on shared storage: %v", l.lines)
 	}
-	if l.index("/system/bin/restorecon -R /storage/emulated/0/Android/data/org.example.notes") < 0 {
+	if l.index("/system/bin/restorecon -RD /storage/emulated/0/Android/data/org.example.notes") < 0 {
 		t.Fatalf("labels are reset: %v", l.lines)
 	}
 }
@@ -425,7 +425,7 @@ func TestRootReadsAndRestoresExternalDataThroughTheRawFolder(t *testing.T) {
 	for _, want := range []string{
 		"/system/bin/chown -R 10333 /data/media/0/Android/media/org.example.notes",
 		"/system/bin/chown -R 10333 /data/media/0/Android/obb/org.example.notes",
-		"/system/bin/restorecon -R /data/media/0/Android/obb/org.example.notes",
+		"/system/bin/restorecon -RD /data/media/0/Android/obb/org.example.notes",
 	} {
 		if l.index(want) < 0 {
 			t.Fatalf("missing %q in %v", want, l.lines)

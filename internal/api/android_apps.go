@@ -573,7 +573,7 @@ func (s *Service) writeAndroidSSAID(ctx context.Context, eng *androidapps.Engine
 		return nil
 	}
 	s.setAndroidJob(func(j *androidJob) {
-		j.Notes = append(j.Notes, fmt.Sprintf("Device IDs of %d apps restored, the phone restarts now", n))
+		j.Notes = append(j.Notes, "Device IDs restored, the phone restarts now")
 	})
 	s.android.mu.Lock()
 	delay := cmp.Or(s.android.restartDelay, androidRestartDelay)

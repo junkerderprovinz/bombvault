@@ -324,7 +324,9 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 			if _, err := e.Runner.Run(ctx, sysBin+"chown", "-R", owner, p); err != nil {
 				return fmt.Errorf("%s: giving %s to the app: %w", app.Package, part, err)
 			}
-			if _, err := e.Runner.Run(ctx, sysBin+"restorecon", "-R", p); err != nil {
+			// Without -D Android skips private app data, whose labels carry the user id
+			// of the app, and a newly installed app could not read its own files.
+			if _, err := e.Runner.Run(ctx, sysBin+"restorecon", "-RD", p); err != nil {
 				return fmt.Errorf("%s: resetting the security labels of %s: %w", app.Package, part, err)
 			}
 		}
