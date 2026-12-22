@@ -150,8 +150,9 @@ jobs:
 
           # An update over the copy just installed has to leave one rule and
           # the disk reader running.
-          $again = Start-Process -FilePath dist/bombvault-${{ matrix.name }}-installer.exe -ArgumentList '/S' -Wait -PassThru
-          if ($again.ExitCode -ne 0) { throw "the update exited with code $($again.ExitCode)" }
+          $err = Join-Path $env:RUNNER_TEMP 'update.txt'
+          $again = Start-Process -FilePath dist/bombvault-${{ matrix.name }}-installer.exe -ArgumentList '/S' -Wait -PassThru -RedirectStandardError $err
+          if ($again.ExitCode -ne 0) { throw "the update exited with code $($again.ExitCode): $(Get-Content $err -Raw)" }
           $rules = @(Get-NetFirewallRule -DisplayName 'BombVault local network' -ErrorAction SilentlyContinue)
           if ($rules.Count -ne 1) { throw "the installer left $($rules.Count) firewall rules, want one" }
           $app = $rules[0] | Get-NetFirewallApplicationFilter

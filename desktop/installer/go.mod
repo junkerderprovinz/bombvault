@@ -6,7 +6,7 @@ go 1.26.10
 
 require (
 	github.com/junkerderprovinz/bombvault v0.0.0
-	github.com/junkerderprovinz/pommelporter v1.3.3
+	github.com/junkerderprovinz/pommelporter v1.3.4-0.20261222013247-e097dd28e105
 	golang.org/x/sys v0.51.0
 )
 
