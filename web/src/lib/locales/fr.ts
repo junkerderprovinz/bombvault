@@ -6570,7 +6570,7 @@ const fr: Partial<Translations> = {
   "android.apps.restore": "Restaurer",
   "android.apps.restoreAsk": "Restaurer les apps choisies et remplacer leurs données ?",
   "android.ssaid": "Emporter aussi l'identifiant de l'appareil",
-  "android.ssaidHint": "Les applis qui lient leur compte à ce téléphone le reconnaissent de nouveau. L'interface d'Android redémarre une fois à la fin et le téléphone est indisponible environ une demi-minute. Rien n'est perdu.",
+  "android.ssaidHint": "Les applis qui lient leur compte à ce téléphone le reconnaissent de nouveau. À la fin, le téléphone redémarre une fois et reste indisponible environ une minute. Rien n'est perdu.",
   "android.parts": "Éléments",
   "android.part.apk": "App",
   "android.part.data": "Données",

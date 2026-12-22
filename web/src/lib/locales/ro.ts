@@ -6571,7 +6571,7 @@ const ro: Partial<Translations> = {
   "android.apps.restore": "Restaurează",
   "android.apps.restoreAsk": "Restaurezi aplicațiile alese și înlocuiești datele lor?",
   "android.ssaid": "Ia și ID-ul dispozitivului",
-  "android.ssaidHint": "Aplicațiile care își leagă contul de acest telefon îl recunosc din nou. Interfața Android repornește o dată la final, iar telefonul nu este disponibil aproximativ jumătate de minut. Nu se pierde nimic.",
+  "android.ssaidHint": "Aplicațiile care își leagă contul de acest telefon îl recunosc din nou. La final telefonul repornește o dată și nu este disponibil aproximativ un minut. Nu se pierde nimic.",
   "android.parts": "Părți",
   "android.part.apk": "Aplicația",
   "android.part.data": "Date",

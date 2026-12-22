@@ -6568,7 +6568,7 @@ const pl: Partial<Translations> = {
   "android.apps.restore": "Przywróć",
   "android.apps.restoreAsk": "Przywrócić wybrane aplikacje i zastąpić ich dane?",
   "android.ssaid": "Zabierz też identyfikator urządzenia",
-  "android.ssaidHint": "Aplikacje, które wiążą konto z tym telefonem, znów go rozpoznają. Interfejs Androida uruchamia się na końcu raz ponownie, a telefon jest niedostępny przez około pół minuty. Nic nie przepada.",
+  "android.ssaidHint": "Aplikacje, które wiążą konto z tym telefonem, znów go rozpoznają. Na końcu telefon raz uruchamia się ponownie i jest niedostępny przez około minutę. Nic nie przepada.",
   "android.parts": "Części",
   "android.part.apk": "Aplikacja",
   "android.part.data": "Dane",

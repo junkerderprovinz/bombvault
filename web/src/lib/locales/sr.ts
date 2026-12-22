@@ -6564,7 +6564,7 @@ const sr: Partial<Translations> = {
   "android.apps.restore": "Врати",
   "android.apps.restoreAsk": "Вратити изабране апликације и заменити њихове податке?",
   "android.ssaid": "Ponesi i ID uređaja",
-  "android.ssaidHint": "Aplikacije koje vezuju nalog za ovaj telefon ponovo ga prepoznaju. Interfejs Androida se na kraju jednom ponovo pokreće, a telefon je nedostupan oko pola minuta. Ništa se ne gubi.",
+  "android.ssaidHint": "Aplikacije koje vezuju nalog za ovaj telefon ponovo ga prepoznaju. Na kraju se telefon jednom ponovo pokreće i nedostupan je oko minut. Ništa se ne gubi.",
   "android.parts": "Делови",
   "android.part.apk": "Апликација",
   "android.part.data": "Подаци",

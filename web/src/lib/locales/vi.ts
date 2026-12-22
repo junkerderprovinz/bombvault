@@ -6560,7 +6560,7 @@ const vi: Partial<Translations> = {
   "android.apps.restore": "Khôi phục",
   "android.apps.restoreAsk": "Khôi phục các ứng dụng đã chọn và thay thế dữ liệu của chúng?",
   "android.ssaid": "Mang theo cả ID thiết bị",
-  "android.ssaidHint": "Các ứng dụng gắn tài khoản với điện thoại này sẽ nhận ra nó lại. Giao diện Android khởi động lại một lần ở cuối và điện thoại không dùng được khoảng nửa phút. Không mất gì cả.",
+  "android.ssaidHint": "Các ứng dụng gắn tài khoản với điện thoại này sẽ nhận ra nó lại. Cuối cùng, điện thoại khởi động lại một lần và không dùng được khoảng một phút. Không mất gì cả.",
   "android.parts": "Thành phần",
   "android.part.apk": "Ứng dụng",
   "android.part.data": "Dữ liệu",

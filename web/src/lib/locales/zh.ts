@@ -6560,7 +6560,7 @@ const zh: Partial<Translations> = {
   "android.apps.restore": "还原",
   "android.apps.restoreAsk": "还原所选应用并替换它们的数据吗？",
   "android.ssaid": "一并带上设备 ID",
-  "android.ssaidHint": "把账号绑定在这部手机上的应用会再次认出它。最后 Android 界面会重启一次，手机大约有半分钟无法使用。不会丢失任何东西。",
+  "android.ssaidHint": "把账号绑定在这部手机上的应用会再次认出它。最后手机会重启一次，大约有一分钟无法使用。不会丢失任何东西。",
   "android.parts": "部分",
   "android.part.apk": "应用",
   "android.part.data": "数据",

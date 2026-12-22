@@ -6569,7 +6569,7 @@ const it: Partial<Translations> = {
   "android.apps.restore": "Ripristina",
   "android.apps.restoreAsk": "Ripristinare le app scelte e sostituire i loro dati?",
   "android.ssaid": "Porta con te anche l'ID del dispositivo",
-  "android.ssaidHint": "Le app che legano il loro account a questo telefono lo riconoscono di nuovo. L'interfaccia di Android si riavvia una volta alla fine e il telefono non è disponibile per circa mezzo minuto. Non si perde nulla.",
+  "android.ssaidHint": "Le app che legano il loro account a questo telefono lo riconoscono di nuovo. Alla fine il telefono si riavvia una volta e non è disponibile per circa un minuto. Non si perde nulla.",
   "android.parts": "Parti",
   "android.part.apk": "App",
   "android.part.data": "Dati",

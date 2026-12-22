@@ -6570,7 +6570,7 @@ const da: Partial<Translations> = {
   "android.apps.restore": "Gendan",
   "android.apps.restoreAsk": "Vil du gendanne de valgte apps og erstatte deres data?",
   "android.ssaid": "Tag enheds-id'et med",
-  "android.ssaidHint": "Apps, der binder deres konto til denne telefon, genkender den igen. Androids brugerflade genstarter én gang til sidst, og telefonen er væk i omkring et halvt minut. Intet går tabt.",
+  "android.ssaidHint": "Apps, der binder deres konto til denne telefon, genkender den igen. Til sidst genstarter telefonen én gang og er væk i omkring et minut. Intet går tabt.",
   "android.parts": "Dele",
   "android.part.apk": "App",
   "android.part.data": "Data",

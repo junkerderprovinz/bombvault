@@ -6580,7 +6580,7 @@ const sk: Partial<Translations> = {
   "android.apps.restore": "Obnoviť",
   "android.apps.restoreAsk": "Obnoviť vybrané aplikácie a nahradiť ich údaje?",
   "android.ssaid": "Vziať so sebou aj ID zariadenia",
-  "android.ssaidHint": "Aplikácie, ktoré viažu účet na tento telefón, ho opäť spoznajú. Rozhranie Androidu sa na konci raz reštartuje a telefón je asi pol minúty nedostupný. Nič sa nestratí.",
+  "android.ssaidHint": "Aplikácie, ktoré viažu účet na tento telefón, ho opäť spoznajú. Na konci sa telefón raz reštartuje a je asi minútu nedostupný. Nič sa nestratí.",
   "android.parts": "Časti",
   "android.part.apk": "Aplikácia",
   "android.part.data": "Údaje",

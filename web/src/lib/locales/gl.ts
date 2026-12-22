@@ -6580,7 +6580,7 @@ const gl: Partial<Translations> = {
   "android.apps.restore": "Restaurar",
   "android.apps.restoreAsk": "Restaurar as apps escollidas e substituír os seus datos?",
   "android.ssaid": "Levar tamén o ID do dispositivo",
-  "android.ssaidHint": "As apps que ligan a conta a este móbil recoñécenno de novo. A interface de Android reiníciase unha vez ao final e o móbil non está dispoñible durante medio minuto. Non se perde nada.",
+  "android.ssaidHint": "As apps que ligan a conta a este móbil recoñécenno de novo. Ao final o móbil reiníciase unha vez e non está dispoñible durante un minuto máis ou menos. Non se perde nada.",
   "android.parts": "Partes",
   "android.part.apk": "App",
   "android.part.data": "Datos",

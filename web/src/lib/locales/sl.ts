@@ -6564,7 +6564,7 @@ const sl: Partial<Translations> = {
   "android.apps.restore": "Obnovi",
   "android.apps.restoreAsk": "Obnovim izbrane aplikacije in zamenjam njihove podatke?",
   "android.ssaid": "Vzemi s seboj tudi ID naprave",
-  "android.ssaidHint": "Aplikacije, ki vežejo račun na ta telefon, ga spet prepoznajo. Vmesnik Androida se na koncu enkrat znova zažene, telefon pa je približno pol minute nedosegljiv. Nič se ne izgubi.",
+  "android.ssaidHint": "Aplikacije, ki vežejo račun na ta telefon, ga spet prepoznajo. Na koncu se telefon enkrat znova zažene in je približno minuto nedosegljiv. Nič se ne izgubi.",
   "android.parts": "Deli",
   "android.part.apk": "Aplikacija",
   "android.part.data": "Podatki",

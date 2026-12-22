@@ -6569,7 +6569,7 @@ const tr: Partial<Translations> = {
   "android.apps.restore": "Geri yükle",
   "android.apps.restoreAsk": "Seçilen uygulamalar geri yüklensin ve verileri değiştirilsin mi?",
   "android.ssaid": "Cihaz kimliğini de götür",
-  "android.ssaidHint": "Hesabını bu telefona bağlayan uygulamalar telefonu yeniden tanır. Android arayüzü sonda bir kez yeniden başlar ve telefon yaklaşık yarım dakika kullanılamaz. Hiçbir şey kaybolmaz.",
+  "android.ssaidHint": "Hesabını bu telefona bağlayan uygulamalar telefonu yeniden tanır. Sonda telefon bir kez yeniden başlar ve yaklaşık bir dakika kullanılamaz. Hiçbir şey kaybolmaz.",
   "android.parts": "Parçalar",
   "android.part.apk": "Uygulama",
   "android.part.data": "Veriler",

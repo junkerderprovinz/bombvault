@@ -6579,7 +6579,7 @@ const is: Partial<Translations> = {
   "android.apps.restore": "Endurheimta",
   "android.apps.restoreAsk": "Endurheimta valin forrit og skipta út gögnum þeirra?",
   "android.ssaid": "Taktu auðkenni tækisins með",
-  "android.ssaidHint": "Forrit sem binda aðganginn við þennan síma þekkja hann aftur. Viðmót Android endurræsist einu sinni í lokin og síminn er ófáanlegur í um hálfa mínútu. Ekkert tapast.",
+  "android.ssaidHint": "Forrit sem binda aðganginn við þennan síma þekkja hann aftur. Í lokin endurræsist síminn einu sinni og er ófáanlegur í um eina mínútu. Ekkert tapast.",
   "android.parts": "Hlutar",
   "android.part.apk": "Forrit",
   "android.part.data": "Gögn",

@@ -6580,7 +6580,7 @@ const ms: Partial<Translations> = {
   "android.apps.restore": "Pulihkan",
   "android.apps.restoreAsk": "Pulihkan apl yang dipilih dan gantikan datanya?",
   "android.ssaid": "Bawa sekali ID peranti",
-  "android.ssaidHint": "Aplikasi yang mengikat akaunnya pada telefon ini akan mengenalinya semula. Antara muka Android dimulakan semula sekali pada akhirnya dan telefon tidak tersedia kira-kira setengah minit. Tiada apa yang hilang.",
+  "android.ssaidHint": "Aplikasi yang mengikat akaunnya pada telefon ini akan mengenalinya semula. Pada akhirnya telefon dimulakan semula sekali dan tidak tersedia kira-kira satu minit. Tiada apa yang hilang.",
   "android.parts": "Bahagian",
   "android.part.apk": "Apl",
   "android.part.data": "Data",

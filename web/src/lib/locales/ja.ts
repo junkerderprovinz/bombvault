@@ -6560,7 +6560,7 @@ const ja: Partial<Translations> = {
   "android.apps.restore": "復元",
   "android.apps.restoreAsk": "選んだアプリを復元して、データを置き換えますか？",
   "android.ssaid": "デバイスIDも一緒に戻す",
-  "android.ssaidHint": "アカウントをこのスマホに結び付けているアプリが、スマホをまた認識できます。最後にAndroidの画面まわりが一度再起動し、スマホは約30秒使えなくなります。失われるものはありません。",
+  "android.ssaidHint": "アカウントをこのスマホに結び付けているアプリが、スマホをまた認識できます。最後にスマホが一度再起動し、約1分使えなくなります。失われるものはありません。",
   "android.parts": "パーツ",
   "android.part.apk": "アプリ",
   "android.part.data": "データ",

@@ -6570,7 +6570,7 @@ const nl: Partial<Translations> = {
   "android.apps.restore": "Herstellen",
   "android.apps.restoreAsk": "De gekozen apps herstellen en hun gegevens vervangen?",
   "android.ssaid": "Neem het apparaat-ID mee",
-  "android.ssaidHint": "Apps die hun account aan deze telefoon koppelen, herkennen hem weer. De Android-interface start aan het eind één keer opnieuw op en de telefoon is ongeveer een halve minuut weg. Er gaat niets verloren.",
+  "android.ssaidHint": "Apps die hun account aan deze telefoon koppelen, herkennen hem weer. Aan het eind start de telefoon één keer opnieuw op en is hij ongeveer een minuut weg. Er gaat niets verloren.",
   "android.parts": "Onderdelen",
   "android.part.apk": "App",
   "android.part.data": "Gegevens",

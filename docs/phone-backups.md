@@ -39,7 +39,7 @@ With [Shizuku](https://shizuku.rikka.app/) running and allowed for BombVault, a 
 
 A restore gives an app back the permissions it had, such as camera or contacts, as long as the installed version still asks for them. The run log names the ones the system refused.
 
-Android gives every app a device ID of its own, and some apps recognise the phone by it. With root you can take the IDs over when you restore. BombVault writes them all in one go at the end and restarts the Android interface once, because Android reads them only then. The phone is away for about half a minute, nothing is lost, and every app is closed. An ID belongs to the app's signature, so it only fits the same app.
+Android gives every app a device ID of its own, and some apps recognise the phone by it. With root you can take the IDs over when you restore. BombVault writes them all in one go at the end and restarts the phone once, because Android reads them only then. The phone is away for about a minute and nothing is lost. An ID belongs to the app's signature, so it only fits the same app.
 
 ## Wi-Fi networks {#wifi}
 

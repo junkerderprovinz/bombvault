@@ -490,7 +490,7 @@ type androidPlace struct {
 }
 
 // runAndroidItems goes through the apps of a run and returns what restarts the
-// Android interface, nil when nothing needs that.
+// phone, nil when nothing needs that.
 func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *store.AndroidRun) func() {
 	defer s.lockDomain("files")()
 	places := map[string]*androidPlace{}

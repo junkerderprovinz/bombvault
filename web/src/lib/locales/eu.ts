@@ -6580,7 +6580,7 @@ const eu: Partial<Translations> = {
   "android.apps.restore": "Berrezarri",
   "android.apps.restoreAsk": "Hautatutako aplikazioak berrezarri eta haien datuak ordeztu nahi dituzu?",
   "android.ssaid": "Eraman gailuaren IDa ere",
-  "android.ssaidHint": "Kontua telefono honi lotzen dioten aplikazioek berriro ezagutzen dute. Androiden interfazea behin berrabiarazten da amaieran, eta telefonoa gutxi gorabehera minutu erdiz ez dago eskuragarri. Ez da ezer galtzen.",
+  "android.ssaidHint": "Kontua telefono honi lotzen dioten aplikazioek berriro ezagutzen dute. Amaieran telefonoa behin berrabiarazten da, eta gutxi gorabehera minutu batez ez dago eskuragarri. Ez da ezer galtzen.",
   "android.parts": "Zatiak",
   "android.part.apk": "Aplikazioa",
   "android.part.data": "Datuak",
