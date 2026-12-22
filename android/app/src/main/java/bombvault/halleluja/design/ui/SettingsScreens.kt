@@ -25,12 +25,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.BatteryState
@@ -126,7 +123,6 @@ private fun NavTile(name: String, glyph: GlimGlyphData, onClick: () -> Unit, mod
     val focused by source.collectIsFocusedAsState()
     val pressed by source.collectIsPressedAsState()
     val flat = GlimTheme.engines.layout == GlimLayout.Flat
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val pill = glimOutline(colors.shape.pill)
     Row(
         modifier
@@ -146,7 +142,7 @@ private fun NavTile(name: String, glyph: GlimGlyphData, onClick: () -> Unit, mod
         GlimGlyph(glyph, size = 20.dp, color = colors.accentInk)
         GlimText(name, Modifier.weight(1f), weight = GlimType.medium, maxLines = 2)
         end()
-        GlimGlyph(GlimGlyphs.forward, Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f }, size = 12.dp, color = colors.stoneTextMuted)
+        GlimGlyph(GlimGlyphs.forward, size = 12.dp, color = colors.stoneTextMuted)
     }
 }
 
