@@ -51,6 +51,7 @@ class Example(private val now: Long) : Transport {
             "/api/android/storage" -> json("used" to 268 * GB, "free" to 756 * GB)
             "/api/android/templates" -> json("templates" to JSONArray(listOf(plan())))
             "/api/android/move" -> json("move" to json("running" to false))
+            "/api/versions" -> json("versions" to json("restic" to "0.20.0", "rclone" to "1.77.0"))
             "/api/files" -> json("fileSets" to JSONArray(folders.map { (name, _) -> json("id" to name, "name" to name, "path" to name, "lastBackup" to night(0)) }))
             else -> folders.firstOrNull { (name, _) -> path == "/api/files/sets/$name/snapshots" }?.let { (name, size) ->
                 json("snapshots" to JSONArray((0 until NIGHTS).map { snapshot(name, size, it) }))

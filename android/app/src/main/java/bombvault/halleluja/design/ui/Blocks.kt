@@ -68,6 +68,7 @@ import io.github.junkerderprovinz.glimstone.GlimCard
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
+import io.github.junkerderprovinz.glimstone.GlimInfoIcon
 import io.github.junkerderprovinz.glimstone.GlimListRow
 import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimNotice
@@ -136,7 +137,7 @@ fun InfoBubble(text: String, color: Color = GlimTheme.colors.stoneTextMuted, siz
             .semantics { contentDescription = name },
         contentAlignment = Alignment.Center,
     ) {
-        GlimGlyph(GlimGlyphs.info, size = 15.dp, color = color)
+        GlimInfoIcon(color = color)
         if (open) Float({ open = false }) { GlimText(text, Modifier.widthIn(max = 280.dp).padding(horizontal = 12.dp, vertical = 10.dp), GlimTextStep.Subline, color = GlimTheme.colors.stoneText) }
     }
 }

@@ -4,8 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -15,12 +13,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
+import io.github.junkerderprovinz.glimstone.GlimCoffeeMark
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
+import io.github.junkerderprovinz.glimstone.GlimReadmeButton
+import io.github.junkerderprovinz.glimstone.GlimReadmeButtons
 import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
@@ -29,6 +31,9 @@ import io.github.junkerderprovinz.glimstone.accentInk
 
 private const val HOME = "https://github.com/junkerderprovinz"
 const val REPO = "$HOME/bombvault"
+// The brands' own colours, the same on both themes.
+private val GITHUB = Color(0xFF181717)
+private val INK = Color(0xFF161616)
 private const val BITCOIN = "bc1q078lt57t4n5zq5md3knz3ythum0w78zmjw5eda"
 
 // Goes up together with GLIMSTONE_REF in the Android workflow.
@@ -73,34 +78,33 @@ private fun Component(c: AppController, name: String, tip: String, version: Stri
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Help(c: AppController) {
     val colors = GlimTheme.colors
-    val gap = Arrangement.spacedBy(GlimMetrics.space4)
     Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
         GlimText(stringResource(R.string.ui_about_talk), color = colors.stoneTextSub)
-        FlowRow(horizontalArrangement = gap, verticalArrangement = gap) {
-            LinkTile("GitHub", GlimGlyphs.github, colors.brandGithub, { c.host.link(REPO) })
-            LinkTile("Discord", GlimGlyphs.discord, colors.brandDiscord, { c.host.link("https://discord.gg/RSdmzWtN25") })
-            LinkTile(stringResource(R.string.ui_help_guide), GlimGlyphs.book, colors.brandDocs, { c.host.link("$REPO/blob/main/docs/android.md") })
-            LinkTile(stringResource(R.string.ui_report), GlimGlyphs.diagnostics, colors.brandGithub, { c.host.saveReport() })
+        GlimReadmeButtons {
+            GlimReadmeButton("GitHub", GlimGlyphs.github, colors.brandGithub, GITHUB, Color.White, { c.host.link(REPO) })
+            GlimReadmeButton("Discord", GlimGlyphs.discord, colors.brandDiscord, Color(0xFF5865F2), Color.White, { c.host.link("https://discord.gg/RSdmzWtN25") })
+            GlimReadmeButton(
+                stringResource(R.string.ui_help_guide), GlimGlyphs.manual, colors.brandDocs, Color(0xFFFFDD00), INK,
+                { c.host.link("$REPO/blob/main/docs/android.md") }, litGlyph = GlimGlyphs.manualOpen,
+            )
+            GlimReadmeButton(stringResource(R.string.ui_report), GlimGlyphs.diagnostics, colors.stoneText, GITHUB, Color.White, { c.host.saveReport() })
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun About(c: AppController) {
     val colors = GlimTheme.colors
-    val gap = Arrangement.spacedBy(GlimMetrics.space4)
     Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
         GlimText(stringResource(R.string.ui_about_text), color = colors.stoneTextSub)
         GlimText(stringResource(R.string.ui_about_give), color = colors.stoneTextSub)
-        FlowRow(horizontalArrangement = gap, verticalArrangement = gap) {
-            LinkTile(stringResource(R.string.ui_give_coffee), GlimGlyphs.coffee, colors.brandCoffee, { c.host.link("https://buymeacoffee.com/junkerderprovinz") })
-            LinkTile("PayPal", GlimGlyphs.payPal, colors.brandPaypal, { c.host.link("https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS") })
-            LinkTile(stringResource(R.string.ui_give_crypto), GlimGlyphs.bitcoin, colors.brandBitcoin, {
+        GlimReadmeButtons {
+            GlimReadmeButton(stringResource(R.string.ui_give_coffee), GlimCoffeeMark, { c.host.link("https://buymeacoffee.com/junkerderprovinz") })
+            GlimReadmeButton("PayPal", GlimGlyphs.payPal, colors.brandPaypal, Color(0xFF003087), Color.White, { c.host.link("https://www.paypal.com/donate/?hosted_button_id=76FVV52TKXTUS") })
+            GlimReadmeButton(stringResource(R.string.ui_give_crypto), GlimGlyphs.bitcoin, colors.brandBitcoin, Color(0xFFF7931A), INK, {
                 c.host.copy(BITCOIN)
                 c.say(R.string.ui_crypto_copied)
             })
