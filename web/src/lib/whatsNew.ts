@@ -64,6 +64,21 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "10.9.5",
+    changes: [
+      { id: "phone-backup", text: "whatsNew.phoneBackup" },
+      { id: "any-root", text: "whatsNew.anyRoot" },
+      { id: "bug-report-zip", text: "whatsNew.bugReportZip" },
+      { id: "new-phone", text: "whatsNew.newPhone" },
+      { id: "phone-server-jobs", text: "whatsNew.phoneServerJobs" },
+      { id: "leave-fortress", text: "whatsNew.leaveFortress" },
+      { id: "relay-announced", text: "whatsNew.relayAnnounced" },
+      { id: "rclone-form", text: "whatsNew.rcloneForm" },
+      { id: "key-store", text: "whatsNew.keyStore" },
+      { id: "confirm-button", text: "whatsNew.confirmButton" },
+    ],
+  },
+  {
     version: "10.9.4",
     changes: [
       { id: "android-settings-export", text: "whatsNew.androidSettingsExport" },

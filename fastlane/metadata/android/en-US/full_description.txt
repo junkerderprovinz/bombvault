@@ -1,4 +1,4 @@
-BombVault backs up your phone by itself: your apps and your folders, to a place you choose. It needs no server and no account, and only you have the key.
+Your phone knows everything about you, yet it has never made a backup. BombVault fixes that: it backs up your apps and your folders by itself, to a place you choose. No server, no account, and only you have the key.
 
 Where your backup goes
 • The phone's own storage, an SD card or a USB stick
@@ -6,18 +6,21 @@ Where your backup goes
 • Google Drive, OneDrive, Dropbox, Nextcloud and many other clouds, or S3 storage
 
 What goes into it
-Android lets no app read the data of another one, so this depends on your phone:
+Android is strict: no app may look into another one's data. So how much comes along depends on your phone:
 • Without root: the folders you pick, such as photos and documents, and the apps themselves without their data. Android asks you about each app you bring back.
 • With Shizuku: the same backup, and your apps come back without a question for each one.
-• With root: also the data of your apps, such as settings, accounts and saved games, their permissions and your saved Wi-Fi networks.
+• With root, whether through Magisk, KernelSU, APatch or another manager: also the data of your apps, such as settings, accounts and saved games, their permissions and your saved Wi-Fi networks. Your high score is safe.
 
 Text messages, contacts, the call log and the apps that came with the phone are not backed up. After a restore, some apps ask you to sign in again.
 
 On your schedule
-BombVault backs up when you tell it to, only on Wi-Fi or only while charging if you like. A tile in the quick settings starts a backup right away. On a new phone you connect to the place of your backup, enter your key and bring your apps and folders over.
+BombVault backs up when you say so, only on Wi-Fi or only while charging if you like, so your battery and your data plan stay happy. A tile in the quick settings sets off a backup right away. For each one you see how long it took, what changed and who started it.
+
+New phone? No drama.
+On the new phone you connect to the place of your backup, enter your key and bring your apps and folders over. The app shows you every step on the way.
 
 Only you can open it
-Every backup is encrypted on the phone before it goes anywhere. The key is twelve words. Please write them down and keep them safe, because without them nobody can open the backup, and I can't either.
+Every backup is encrypted on the phone before it goes anywhere. The key is twelve words. Please write them down and keep them safe, because without them nobody can open the backup, and I can't either. Not even with dynamite.
 
 With your own BombVault server
 Do you run BombVault on Unraid, TrueNAS or another Docker host? Scan its QR code or type its twelve words, approve the phone on the server, and a tab shows you the jobs and latest runs of your servers. You can start a job there or open a server's full interface, at home and on the road.
@@ -26,8 +29,8 @@ The phone joins your servers through a relay. By default that is the project's r
 
 Good to know
 • The app needs Android 10 or later. Backing up the phone takes a 64-bit ARM phone, which most are.
-• No ads, no tracking.
-• The camera is used only to scan the QR code.
+• No ads, no tracking, no fine print.
+• The camera only scans the QR code, nothing else.
 • BombVault is free and open source under the AGPL-3.0: https://github.com/junkerderprovinz/bombvault
 
 The app is still young. If something doesn't work, please tell me on GitHub. I'm happy about every report.

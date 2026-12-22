@@ -1,4 +1,4 @@
-BombVault sichert dein Handy ganz von allein: deine Apps und deine Ordner, an einen Ort, den du aussuchst. Dafür brauchst du keinen Server und kein Konto, und den Schlüssel hast nur du.
+Dein Handy weiß alles über dich, aber ein Backup hat es noch nie gemacht. Das ändert BombVault: Es sichert deine Apps und deine Ordner ganz von allein, an einen Ort, den du aussuchst. Kein Server, kein Konto, und den Schlüssel hast nur du.
 
 Wohin die Sicherung geht
 • In den Speicher des Handys, auf eine SD-Karte oder einen USB-Stick
@@ -6,18 +6,21 @@ Wohin die Sicherung geht
 • Zu Google Drive, OneDrive, Dropbox, Nextcloud und vielen anderen Clouds oder in einen S3-Speicher
 
 Was mitkommt
-Android lässt keine App die Daten einer anderen lesen. Deshalb kommt es auf dein Handy an:
+Android ist streng: Keine App darf in die Daten einer anderen schauen. Wie viel mitkommt, hängt deshalb von deinem Handy ab:
 • Ohne Root: die Ordner, die du auswählst, etwa Fotos und Dokumente, und die Apps selbst, aber ohne ihre Daten. Beim Zurückholen fragt dich Android bei jeder App einmal.
 • Mit Shizuku: dieselbe Sicherung, und deine Apps kommen ohne einzelne Nachfrage zurück.
-• Mit Root: auch die Daten deiner Apps, etwa Einstellungen, Konten und Spielstände, dazu ihre Berechtigungen und deine gespeicherten WLANs.
+• Mit Root, egal ob über Magisk, KernelSU, APatch oder einen anderen Manager: auch die Daten deiner Apps, etwa Einstellungen, Konten und Spielstände, dazu ihre Berechtigungen und deine gespeicherten WLANs. Dein Highscore ist also in Sicherheit.
 
 SMS, Kontakte, die Anrufliste und die Apps, die schon auf dem Handy waren, werden nicht gesichert. Manche Apps wollen nach dem Zurückholen, dass du dich neu anmeldest.
 
 Nach deinem Zeitplan
-BombVault sichert dann, wenn du es einstellst, auf Wunsch nur im WLAN oder nur beim Laden. Über eine Kachel in den Schnelleinstellungen startest du sofort eine Sicherung. Auf einem neuen Handy verbindest du dich mit dem Ort deiner Sicherung, gibst deinen Schlüssel ein und holst deine Apps und Ordner herüber.
+BombVault sichert dann, wenn du es sagst, auf Wunsch nur im WLAN oder nur beim Laden, damit Akku und Datenvolumen nicht leiden. Eine Kachel in den Schnelleinstellungen zündet sofort eine Sicherung. Zu jeder siehst du, wie lange sie gedauert hat, was sich geändert hat und wer sie gestartet hat.
+
+Neues Handy? Kein Drama.
+Auf dem neuen Handy verbindest du dich mit dem Ort deiner Sicherung, gibst deinen Schlüssel ein und holst deine Apps und Ordner herüber. Die App zeigt dir dabei jeden Schritt.
 
 Nur du kannst sie öffnen
-Jede Sicherung wird schon auf dem Handy verschlüsselt, bevor sie irgendwohin geht. Der Schlüssel besteht aus zwölf Wörtern. Bitte schreib sie auf und bewahre sie gut auf, denn ohne sie kann niemand die Sicherung öffnen, auch ich nicht.
+Jede Sicherung wird schon auf dem Handy verschlüsselt, bevor sie irgendwohin geht. Der Schlüssel besteht aus zwölf Wörtern. Bitte schreib sie auf und bewahre sie gut auf, denn ohne sie kommt niemand an die Sicherung, auch ich nicht. Nicht mal mit Sprengstoff.
 
 Mit deinem eigenen BombVault-Server
 Läuft bei dir BombVault auf Unraid, TrueNAS oder einem anderen Docker-Host? Scanne seinen QR-Code oder tippe seine zwölf Wörter ein und lass das Handy auf dem Server zu. Dann zeigt dir ein eigener Tab die Aufträge und letzten Läufe deiner Server. Du kannst dort einen Auftrag starten oder die ganze Oberfläche eines Servers öffnen, zu Hause und unterwegs.
@@ -26,8 +29,8 @@ Verbunden wird dein Handy mit den Servern über ein Relay. Voreingestellt ist da
 
 Gut zu wissen
 • Die App läuft ab Android 10. Um das Handy zu sichern, braucht sie ein Gerät mit 64-Bit-ARM, und das haben die meisten.
-• Keine Werbung, kein Tracking.
-• Die Kamera scannt nur den QR-Code.
+• Keine Werbung, kein Tracking, kein Kleingedrucktes.
+• Die Kamera scannt nur den QR-Code, sonst nichts.
 • BombVault ist frei und quelloffen unter der AGPL-3.0: https://github.com/junkerderprovinz/bombvault
 
 Die App ist noch jung. Wenn etwas nicht klappt, sag mir bitte auf GitHub Bescheid. Ich freue mich über jede Meldung.
