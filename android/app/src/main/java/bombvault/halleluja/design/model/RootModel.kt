@@ -10,7 +10,10 @@ import kotlinx.coroutines.withContext
 enum class RootStep { NotAsked, Waiting, Allowed, Refused, NotFound }
 
 /** [on] is whether the engine uses root, which needs both the permission and the person's wish. */
-data class RootUi(val step: RootStep = RootStep.NotAsked, val on: Boolean = false)
+data class RootUi(val step: RootStep = RootStep.NotAsked, val on: Boolean = false) {
+    /** NotFound counts too: APatch and KernelSU hide su from an app until the person allows it. */
+    val askable: Boolean get() = step != RootStep.Waiting
+}
 
 /**
  * Root as the setup shows it. Nothing asks su before [turnOn], because that

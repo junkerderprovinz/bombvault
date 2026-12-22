@@ -41,7 +41,7 @@ Mit Root werden auch die Berechtigungen jeder App mitgesichert. Tippe eine App i
 **Einstellungen, Zugriff** zeigt, was BombVault auf dem Handy darf:
 
 - **Alle Dateien:** Ohne diese Erlaubnis sieht BombVault deine Ordner nicht. Android öffnet die Seite, auf der du sie gibst.
-- **Root:** Android lässt keine App die Daten einer anderen lesen, deshalb werden ohne Root nur die Apps selbst gesichert. Mit Root kommen ihre Einstellungen, Konten und Spielstände mit, und auch die WLANs. Dein Root-Manager fragt dich einmal, und auf derselben Seite schaltest du Root wieder aus.
+- **Root:** Android lässt keine App die Daten einer anderen lesen, deshalb werden ohne Root nur die Apps selbst gesichert. Mit Root kommen ihre Einstellungen, Konten und Spielstände mit, und auch die WLANs. Dein Root-Manager fragt dich einmal, und auf derselben Seite schaltest du Root wieder aus. Manche Root-Manager, etwa APatch und KernelSU, fragen nicht. Erlaube BombVault dort zuerst in der App-Liste.
 - **Shizuku:** installiert wiederhergestellte Apps ohne Root und ohne dich bei jeder einzeln zu fragen. Nach jedem Neustart des Handys startest du es selbst.
 - **Akku-Optimierung:** Schalte sie für BombVault aus, sonst beendet Android nachts womöglich eine Sicherung.
 

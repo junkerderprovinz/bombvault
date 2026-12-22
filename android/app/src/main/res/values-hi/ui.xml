@@ -165,7 +165,7 @@
     <string name="ui_acc_files_off">इससे BombVault तुम्हारे फ़ोल्डर देख पाता है।</string>
     <string name="ui_acc_root">रूट</string>
     <string name="ui_acc_root_found">इससे तुम सुरक्षित ऐप डेटा का बैकअप भी ले सकते हो।</string>
-    <string name="ui_acc_root_none">इस फ़ोन में रूट नहीं है।</string>
+    <string name="ui_acc_root_none">यहाँ कोई रूट जवाब नहीं देता। अगर तुम्हारे पास रूट मैनेजर है, तो उसमें BombVault को अनुमति दो और इसे फिर से चालू करो।</string>
     <string name="ui_use_root">रूट इस्तेमाल करो</string>
     <string name="ui_acc_shizuku">Shizuku</string>
     <string name="ui_acc_shizuku_none">रूट के बिना का रास्ता। Shizuku अभी इंस्टॉल नहीं है।</string>

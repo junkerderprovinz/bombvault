@@ -41,7 +41,7 @@ Root ile her uygulamanın izinleri de yedeklenir. İzinlerini dışarıda bırak
 **Ayarlar, Erişim**, BombVault'un telefonda neler yapabileceğini gösterir:
 
 - **Tüm dosyalar:** bu izin olmadan BombVault klasörlerini göremez. Android, izni verdiğin sayfayı açar.
-- **Root:** Android hiçbir uygulamanın bir başkasının verilerini okumasına izin vermez, bu yüzden root olmadan yalnızca uygulamaların kendisi yedeklenir. Root ile ayarları, hesapları ve oyun kayıtları da gelir, Wi-Fi ağları da öyle. Root yöneticin sana bir kez sorar ve aynı sayfada root'u yeniden kapatabilirsin.
+- **Root:** Android hiçbir uygulamanın bir başkasının verilerini okumasına izin vermez, bu yüzden root olmadan yalnızca uygulamaların kendisi yedeklenir. Root ile ayarları, hesapları ve oyun kayıtları da gelir, Wi-Fi ağları da öyle. Root yöneticin sana bir kez sorar ve aynı sayfada root'u yeniden kapatabilirsin. APatch ve KernelSU gibi bazı root yöneticileri sormaz. Önce onların uygulama listesinde BombVault'a izin ver.
 - **Shizuku:** geri yüklenen uygulamaları root olmadan ve her birini tek tek sormadan kurar. Telefonun her yeniden başlatılışından sonra onu sen başlatırsın.
 - **Pil optimizasyonu:** BombVault için kapat, yoksa Android gece bir yedeklemeyi durdurabilir.
 

@@ -165,7 +165,7 @@
     <string name="ui_acc_files_off">بهذا يرى BombVault مجلداتك.</string>
     <string name="ui_acc_root">الروت</string>
     <string name="ui_acc_root_found">بهذا تنسخ أيضًا بيانات التطبيقات المحمية.</string>
-    <string name="ui_acc_root_none">لا يوجد روت في هذا الهاتف.</string>
+    <string name="ui_acc_root_none">لا يوجد روت يستجيب هنا. إن كان لديك مدير روت فاسمح لـ BombVault فيه ثم فعّل هذا مرة أخرى.</string>
     <string name="ui_use_root">استخدام الروت</string>
     <string name="ui_acc_shizuku">Shizuku</string>
     <string name="ui_acc_shizuku_none">الطريقة بدون روت. لم يُثبَّت Shizuku بعد.</string>

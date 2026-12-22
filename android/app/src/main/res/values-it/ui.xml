@@ -165,7 +165,7 @@
     <string name="ui_acc_files_off">Così BombVault vede le tue cartelle.</string>
     <string name="ui_acc_root">Root</string>
     <string name="ui_acc_root_found">Così puoi fare il backup anche dei dati protetti delle app.</string>
-    <string name="ui_acc_root_none">Questo telefono non ha il root.</string>
+    <string name="ui_acc_root_none">Qui non risponde nessun root. Se hai un gestore root, consenti BombVault lì e attiva di nuovo questa opzione.</string>
     <string name="ui_use_root">Usa il root</string>
     <string name="ui_acc_shizuku">Shizuku</string>
     <string name="ui_acc_shizuku_none">La via senza root. Shizuku non è ancora installato.</string>

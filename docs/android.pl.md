@@ -41,7 +41,7 @@ Z rootem kopiowane są też uprawnienia każdej aplikacji. Stuknij aplikację na
 **Ustawienia, Dostęp** pokazuje, co BombVault może robić na telefonie:
 
 - **Wszystkie pliki:** bez tego BombVault nie widzi twoich folderów. Android otwiera stronę, na której na to pozwalasz.
-- **Root:** Android nie pozwala żadnej aplikacji czytać danych innej, więc bez roota kopiowane są tylko same aplikacje. Z rootem dochodzą ich ustawienia, konta i zapisane gry, a także sieci Wi-Fi. Menedżer roota zapyta cię raz, a na tej samej stronie możesz roota znowu wyłączyć.
+- **Root:** Android nie pozwala żadnej aplikacji czytać danych innej, więc bez roota kopiowane są tylko same aplikacje. Z rootem dochodzą ich ustawienia, konta i zapisane gry, a także sieci Wi-Fi. Menedżer roota zapyta cię raz, a na tej samej stronie możesz roota znowu wyłączyć. Niektóre menedżery roota, na przykład APatch i KernelSU, nie pytają. Najpierw zezwól BombVault na ich liście aplikacji.
 - **Shizuku:** instaluje przywrócone aplikacje bez roota i bez pytania o każdą z nich. Włączasz go samodzielnie po każdym restarcie telefonu.
 - **Optymalizacja baterii:** wyłącz ją dla BombVault, bo inaczej Android może w nocy przerwać kopię.
 

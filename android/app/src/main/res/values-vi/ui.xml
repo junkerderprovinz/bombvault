@@ -165,7 +165,7 @@
     <string name="ui_acc_files_off">Nhờ quyền này, BombVault thấy được thư mục của bạn.</string>
     <string name="ui_acc_root">Root</string>
     <string name="ui_acc_root_found">Nhờ đó bạn sao lưu được cả dữ liệu ứng dụng được bảo vệ.</string>
-    <string name="ui_acc_root_none">Điện thoại này không có root.</string>
+    <string name="ui_acc_root_none">Ở đây không có root nào trả lời. Nếu bạn có trình quản lý root, hãy cho phép BombVault ở đó rồi bật lại mục này.</string>
     <string name="ui_use_root">Dùng root</string>
     <string name="ui_acc_shizuku">Shizuku</string>
     <string name="ui_acc_shizuku_none">Cách không cần root. Shizuku chưa được cài.</string>

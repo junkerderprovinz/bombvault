@@ -41,7 +41,7 @@ Khi có root, quyền của từng ứng dụng cũng được sao lưu. Chạm 
 **Cài đặt, Quyền truy cập** cho thấy BombVault được làm gì trên điện thoại:
 
 - **Tất cả tệp:** thiếu quyền này, BombVault không thấy các thư mục của bạn. Android mở trang để bạn cấp quyền.
-- **Root:** Android không cho ứng dụng nào đọc dữ liệu của ứng dụng khác, nên khi không có root thì chỉ bản thân ứng dụng được sao lưu. Khi có root, cài đặt, tài khoản và dữ liệu trò chơi đã lưu của chúng cũng đi kèm, cả các mạng Wi-Fi nữa. Trình quản lý root hỏi bạn một lần, và trên cùng trang đó bạn có thể tắt root.
+- **Root:** Android không cho ứng dụng nào đọc dữ liệu của ứng dụng khác, nên khi không có root thì chỉ bản thân ứng dụng được sao lưu. Khi có root, cài đặt, tài khoản và dữ liệu trò chơi đã lưu của chúng cũng đi kèm, cả các mạng Wi-Fi nữa. Trình quản lý root hỏi bạn một lần, và trên cùng trang đó bạn có thể tắt root. Một số trình quản lý root, như APatch và KernelSU, không hỏi. Hãy cho phép BombVault trong danh sách ứng dụng của chúng trước.
 - **Shizuku:** cài các ứng dụng được khôi phục mà không cần root và không hỏi bạn từng cái. Bạn tự khởi động nó sau mỗi lần điện thoại khởi động lại.
 - **Tối ưu hóa pin:** hãy tắt nó cho BombVault, nếu không Android có thể dừng một lần sao lưu vào ban đêm.
 

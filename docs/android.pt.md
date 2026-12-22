@@ -41,7 +41,7 @@ Com root, as permissões de cada aplicação também são guardadas. Toca numa a
 **Ajustes, Acesso** mostra o que o BombVault pode fazer no telemóvel:
 
 - **Todos os arquivos:** sem este acesso, o BombVault não vê as tuas pastas. O Android abre a página onde o concedes.
-- **Root:** o Android não deixa nenhuma aplicação ler os dados de outra, por isso sem root só as próprias aplicações são guardadas. Com root vêm também as suas definições, contas e jogos guardados, e ainda as redes Wi-Fi. O teu gestor de root pergunta-te uma vez, e na mesma página podes voltar a desligar o root.
+- **Root:** o Android não deixa nenhuma aplicação ler os dados de outra, por isso sem root só as próprias aplicações são guardadas. Com root vêm também as suas definições, contas e jogos guardados, e ainda as redes Wi-Fi. O teu gestor de root pergunta-te uma vez, e na mesma página podes voltar a desligar o root. Alguns gestores de root, como o APatch e o KernelSU, não perguntam. Permite primeiro o BombVault na lista de aplicações deles.
 - **Shizuku:** instala as aplicações restauradas sem root e sem te perguntar por cada uma. És tu que o inicias depois de cada reinício do telemóvel.
 - **Otimização de bateria:** desliga-a para o BombVault, senão o Android pode parar um backup durante a noite.
 

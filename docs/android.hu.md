@@ -41,7 +41,7 @@ Roottal az egyes alkalmazások engedélyei is bekerülnek a mentésbe. Koppints 
 A **Beállítások, Hozzáférés** oldal megmutatja, mit tehet a BombVault a telefonon:
 
 - **Minden fájl:** enélkül a BombVault nem látja a mappáidat. Az Android megnyitja azt az oldalt, ahol megadhatod.
-- **Root:** az Android egyetlen alkalmazásnak sem engedi, hogy egy másik adatait olvassa, ezért root nélkül csak maguk az alkalmazások kerülnek mentésre. Roottal a beállításaik, fiókjaik és játékállásaik is velük mennek, és a wifi-hálózatok is. A rootkezelőd egyszer kérdez meg, és ugyanazon az oldalon a rootot ki is kapcsolhatod.
+- **Root:** az Android egyetlen alkalmazásnak sem engedi, hogy egy másik adatait olvassa, ezért root nélkül csak maguk az alkalmazások kerülnek mentésre. Roottal a beállításaik, fiókjaik és játékállásaik is velük mennek, és a wifi-hálózatok is. A rootkezelőd egyszer kérdez meg, és ugyanazon az oldalon a rootot ki is kapcsolhatod. Néhány rootkezelő, például az APatch és a KernelSU, nem kérdez. Előbb engedélyezd a BombVaultot az alkalmazáslistájukban.
 - **Shizuku:** root nélkül telepíti a visszaállított alkalmazásokat, és nem kérdez rá mindegyikre. A telefon minden újraindítása után te indítod el.
 - **Akkumulátor-optimalizálás:** kapcsold ki a BombVaultnál, különben az Android éjszaka leállíthat egy mentést.
 

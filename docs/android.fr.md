@@ -41,7 +41,7 @@ Avec root, les autorisations de chaque appli sont sauvegardées aussi. Touchez u
 **Réglages, Accès** montre ce que BombVault peut faire sur le téléphone :
 
 - **Tous les fichiers :** sans cet accès, BombVault ne voit pas vos dossiers. Android ouvre la page où vous l'accordez.
-- **Root :** Android ne laisse aucune appli lire les données d'une autre, donc sans root seules les applis elles-mêmes sont sauvegardées. Avec root s'y ajoutent leurs réglages, leurs comptes et leurs parties, ainsi que les réseaux Wi-Fi. Votre gestionnaire root vous demande une fois, et la même page permet de désactiver root.
+- **Root :** Android ne laisse aucune appli lire les données d'une autre, donc sans root seules les applis elles-mêmes sont sauvegardées. Avec root s'y ajoutent leurs réglages, leurs comptes et leurs parties, ainsi que les réseaux Wi-Fi. Votre gestionnaire root vous demande une fois, et la même page permet de désactiver root. Certains gestionnaires root, comme APatch et KernelSU, ne demandent rien. Autorisez d'abord BombVault dans leur liste d'applis.
 - **Shizuku :** installe les applis restaurées sans root et sans vous demander pour chacune. Vous le lancez vous-même après chaque redémarrage du téléphone.
 - **Optimisation de la batterie :** désactivez-la pour BombVault, sinon Android risque d'arrêter une sauvegarde la nuit.
 

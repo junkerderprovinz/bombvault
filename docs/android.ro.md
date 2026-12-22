@@ -41,7 +41,7 @@ Cu root se copiază și permisiunile fiecărei aplicații. Atinge o aplicație d
 **Setări, Acces** arată ce are voie BombVault pe telefon:
 
 - **Toate fișierele:** fără acest acces, BombVault nu îți vede dosarele. Android deschide pagina unde îl acorzi.
-- **Root:** Android nu lasă nicio aplicație să citească datele alteia, așa că fără root se copiază doar aplicațiile în sine. Cu root vin și setările, conturile și jocurile salvate, la fel și rețelele Wi-Fi. Managerul tău de root te întreabă o dată, iar pe aceeași pagină poți opri rootul din nou.
+- **Root:** Android nu lasă nicio aplicație să citească datele alteia, așa că fără root se copiază doar aplicațiile în sine. Cu root vin și setările, conturile și jocurile salvate, la fel și rețelele Wi-Fi. Managerul tău de root te întreabă o dată, iar pe aceeași pagină poți opri rootul din nou. Unii manageri de root, cum ar fi APatch și KernelSU, nu întreabă. Permite mai întâi BombVault în lista lor de aplicații.
 - **Shizuku:** instalează aplicațiile restaurate fără root și fără să te întrebe la fiecare. Îl pornești chiar tu după fiecare repornire a telefonului.
 - **Optimizarea bateriei:** oprește-o pentru BombVault, altfel Android poate opri o copie în timpul nopții.
 

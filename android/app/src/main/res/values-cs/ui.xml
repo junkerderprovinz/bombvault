@@ -165,7 +165,7 @@
     <string name="ui_acc_files_off">Díky tomu BombVault uvidí tvoje složky.</string>
     <string name="ui_acc_root">Root</string>
     <string name="ui_acc_root_found">Díky tomu zálohuješ i chráněná data aplikací.</string>
-    <string name="ui_acc_root_none">Tento telefon nemá root.</string>
+    <string name="ui_acc_root_none">Tady žádný root neodpovídá. Jestli máš správce rootu, povol v něm BombVault a zapni to znovu.</string>
     <string name="ui_use_root">Použít root</string>
     <string name="ui_acc_shizuku">Shizuku</string>
     <string name="ui_acc_shizuku_none">Cesta bez rootu. Shizuku zatím není nainstalované.</string>

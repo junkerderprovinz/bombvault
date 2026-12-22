@@ -159,6 +159,18 @@ class OpenPointsModelTest {
     }
 
     @Test
+    fun rootCanBeAskedForAgainAfterAManagerHidItsSu() = runBlocking {
+        val su = Su(RootState.Absent)
+        su.model.turnOn()
+        assertTrue(su.model.state.value.askable)
+
+        su.answer = RootState.Granted
+        su.model.turnOn()
+        assertEquals(RootUi(RootStep.Allowed, on = true), su.model.state.value)
+        assertFalse(RootUi(RootStep.Waiting).askable)
+    }
+
+    @Test
     fun aRefusalAndAPhoneWithoutRootAreToldApartAndRestartNothing() = runBlocking {
         for ((answer, step) in listOf(RootState.Denied to RootStep.Refused, RootState.Absent to RootStep.NotFound)) {
             val su = Su(answer)

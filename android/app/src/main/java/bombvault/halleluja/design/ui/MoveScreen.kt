@@ -116,11 +116,13 @@ private fun Found(c: AppController, ui: MoveUi) {
                 TipRow(stringResource(R.string.ui_wifi_name), null, GlimGlyphs.network, picked = ui.wifi, onClick = { c.move.setWifi(!ui.wifi) })
             }
         }
-        if (root.step != RootStep.NotFound) {
-            val tip = if (root.step == RootStep.Waiting) R.string.ui_acc_root_asking else R.string.ui_move_apps_root
-            TipRow(stringResource(R.string.ui_use_root), stringResource(tip), GlimGlyphs.key) {
-                GlimSwitch(stringResource(R.string.ui_use_root), root.on, if (root.step == RootStep.Waiting) null else ({ c.moveRoot(it) }), hideLabel = true)
-            }
+        val tip = when (root.step) {
+            RootStep.Waiting -> R.string.ui_acc_root_asking
+            RootStep.NotFound -> R.string.ui_acc_root_none
+            else -> R.string.ui_move_apps_root
+        }
+        TipRow(stringResource(R.string.ui_use_root), stringResource(tip), GlimGlyphs.key) {
+            GlimSwitch(stringResource(R.string.ui_use_root), root.on, if (root.askable) ({ c.moveRoot(it) }) else null, hideLabel = true)
         }
     }
     val all = ui.apps.size == ui.movable.size && ui.sets.size == ui.movableSets.size && (ui.settings || phone.settings == null) && (ui.wifi || !ui.root || !phone.wifi)

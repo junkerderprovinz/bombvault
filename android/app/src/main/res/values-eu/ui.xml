@@ -165,7 +165,7 @@
     <string name="ui_acc_files_off">Honi esker BombVault-ek zure karpetak ikusten ditu.</string>
     <string name="ui_acc_root">Root</string>
     <string name="ui_acc_root_found">Honi esker aplikazioen datu babestuen babeskopia ere egin dezakezu.</string>
-    <string name="ui_acc_root_none">Telefono honek ez du root-ik.</string>
+    <string name="ui_acc_root_none">Hemen ez du root-ek erantzuten. Root kudeatzailerik baduzu, baimendu BombVault bertan eta aktibatu hau berriro.</string>
     <string name="ui_use_root">Erabili root</string>
     <string name="ui_acc_shizuku">Shizuku</string>
     <string name="ui_acc_shizuku_none">Root gabeko bidea. Shizuku oraindik ez dago instalatuta.</string>

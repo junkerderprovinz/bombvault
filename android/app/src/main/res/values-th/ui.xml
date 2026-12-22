@@ -165,7 +165,7 @@
     <string name="ui_acc_files_off">ช่วยให้ BombVault มองเห็นโฟลเดอร์ของคุณ</string>
     <string name="ui_acc_root">Root</string>
     <string name="ui_acc_root_found">ช่วยให้คุณสำรองข้อมูลแอปที่ถูกป้องกันได้ด้วย</string>
-    <string name="ui_acc_root_none">โทรศัพท์เครื่องนี้ไม่มี root</string>
+    <string name="ui_acc_root_none">ไม่มี root ตอบที่นี่ ถ้าคุณมีตัวจัดการ root ให้อนุญาต BombVault ในนั้นแล้วเปิดอีกครั้ง</string>
     <string name="ui_use_root">ใช้ root</string>
     <string name="ui_acc_shizuku">Shizuku</string>
     <string name="ui_acc_shizuku_none">ทางเลือกที่ไม่ต้องใช้ root ยังไม่ได้ติดตั้ง Shizuku</string>

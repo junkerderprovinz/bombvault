@@ -275,9 +275,7 @@ private fun AccessPage(c: AppController, a: Access) = SubPage(c, stringResource(
                 RootStep.Refused -> FailBadge(stringResource(R.string.ui_root_denied))
                 RootStep.NotFound -> GlimBadge(stringResource(R.string.ui_root_none))
             }
-            if (root.step != RootStep.NotFound) {
-                GlimSwitch(stringResource(R.string.ui_use_root), root.on, if (root.step == RootStep.Waiting) null else c::useRoot, hideLabel = true)
-            }
+            GlimSwitch(stringResource(R.string.ui_use_root), root.on, if (root.askable) c::useRoot else null, hideLabel = true)
         }
         TipRow(
             stringResource(R.string.ui_acc_shizuku),

@@ -165,7 +165,7 @@
     <string name="ui_acc_files_off">Så kan BombVault se dine mapper.</string>
     <string name="ui_acc_root">Root</string>
     <string name="ui_acc_root_found">Så kan du også sikkerhedskopiere beskyttede appdata.</string>
-    <string name="ui_acc_root_none">Denne telefon har ikke root.</string>
+    <string name="ui_acc_root_none">Ingen root svarer her. Har du en root-manager, så tillad BombVault i den, og slå det til igen.</string>
     <string name="ui_use_root">Brug root</string>
     <string name="ui_acc_shizuku">Shizuku</string>
     <string name="ui_acc_shizuku_none">Vejen uden root. Shizuku er ikke installeret endnu.</string>

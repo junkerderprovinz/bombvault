@@ -165,7 +165,7 @@
     <string name="ui_acc_files_off">Með þessu sér BombVault möppurnar þínar.</string>
     <string name="ui_acc_root">Root</string>
     <string name="ui_acc_root_found">Með þessu afritarðu líka varin forritagögn.</string>
-    <string name="ui_acc_root_none">Þessi sími er ekki með root.</string>
+    <string name="ui_acc_root_none">Ekkert root svarar hér. Ef þú ert með root-stjóra skaltu leyfa BombVault þar og kveikja aftur á þessu.</string>
     <string name="ui_use_root">Nota root</string>
     <string name="ui_acc_shizuku">Shizuku</string>
     <string name="ui_acc_shizuku_none">Leiðin án root. Shizuku er ekki uppsett enn.</string>

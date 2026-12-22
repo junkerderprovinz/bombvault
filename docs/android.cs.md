@@ -41,7 +41,7 @@ S rootem se zálohují i oprávnění každé aplikace. Když je u některé vyn
 **Nastavení, Přístup** ukazuje, co BombVault v telefonu smí:
 
 - **Všechny soubory:** bez toho BombVault tvé složky nevidí. Android otevře stránku, kde to povolíš.
-- **Root:** Android nedovolí žádné aplikaci číst data jiné, takže se bez rootu zálohují jen aplikace samotné. S rootem se přidají jejich nastavení, účty a uložené hry a také sítě Wi-Fi. Správce rootu se tě zeptá jednou a na stejné stránce root zase vypneš.
+- **Root:** Android nedovolí žádné aplikaci číst data jiné, takže se bez rootu zálohují jen aplikace samotné. S rootem se přidají jejich nastavení, účty a uložené hry a také sítě Wi-Fi. Správce rootu se tě zeptá jednou a na stejné stránce root zase vypneš. Někteří správci rootu, třeba APatch a KernelSU, se neptají. Povol BombVault nejdřív v jejich seznamu aplikací.
 - **Shizuku:** instaluje obnovené aplikace bez rootu a bez dotazu u každé z nich. Po každém restartu telefonu ho spouštíš sám.
 - **Optimalizace baterie:** pro BombVault ji vypni, jinak může Android noční zálohu ukončit.
 

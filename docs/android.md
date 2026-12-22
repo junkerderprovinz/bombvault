@@ -41,7 +41,7 @@ With root, the permissions of each app are backed up too. Tap an app in the list
 **Settings, Access** shows what BombVault may do on the phone:
 
 - **All files:** without it BombVault can't see your folders. Android opens the page where you allow it.
-- **Root:** Android lets no app read the data of another one, so without root only the apps themselves are backed up. With root their settings, accounts and saved games come along, and so do the Wi-Fi networks. Your root manager asks you once, and you can turn root off again on the same page.
+- **Root:** Android lets no app read the data of another one, so without root only the apps themselves are backed up. With root their settings, accounts and saved games come along, and so do the Wi-Fi networks. Your root manager asks you once, and you can turn root off again on the same page. Some root managers, such as APatch and KernelSU, don't ask. Allow BombVault in their app list first.
 - **Shizuku:** installs restored apps without root and without asking you about each one. You start it yourself after every restart of the phone.
 - **Battery optimisation:** turn it off for BombVault, or Android may stop a backup at night.
 
