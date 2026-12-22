@@ -180,18 +180,17 @@ func (e *Engine) queueSSAID(ctx context.Context, app App, value string) {
 
 // WriteSSAID puts every device ID queued by the restores of this run into the
 // system's file in one go and returns how many it wrote. Android keeps the
-// values in memory, so they only hold once RestartPhone has run.
+// values in memory and may write them over the file, so they only hold when
+// RestartPhone follows at once.
 func (e *Engine) WriteSSAID(ctx context.Context) (int, error) {
-	entries := e.ssaid
-	e.ssaid = nil
-	if len(entries) == 0 {
+	if len(e.ssaid) == 0 {
 		return 0, nil
 	}
 	doc, binary, err := e.loadSSAID(ctx)
 	if err != nil {
 		return 0, fmt.Errorf("reading the device IDs: %w", err)
 	}
-	for _, en := range entries {
+	for _, en := range e.ssaid {
 		doc.put(en.pkg, en.uid, en.value)
 	}
 	body, err := doc.bytes()
@@ -207,7 +206,7 @@ func (e *Engine) WriteSSAID(ctx context.Context) (int, error) {
 	if err := os.WriteFile(e.ssaidFile(), body, 0o600); err != nil {
 		return 0, fmt.Errorf("writing the device IDs: %w", err)
 	}
-	return len(entries), nil
+	return len(e.ssaid), nil
 }
 
 func (e *Engine) toBinary(ctx context.Context, plain []byte) ([]byte, error) {

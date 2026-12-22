@@ -22,6 +22,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
 	"github.com/junkerderprovinz/bombvault/internal/spike"
+	"github.com/junkerderprovinz/bombvault/internal/store"
 	"github.com/junkerderprovinz/bombvault/internal/virshcli"
 )
 
@@ -92,6 +93,7 @@ type phone struct {
 	dir string
 	log *phoneLog
 	svc *api.Service
+	st  *store.Repo
 }
 
 func newPhone(t *testing.T, root bool) phone {
@@ -119,7 +121,7 @@ func newPhone(t *testing.T, root bool) phone {
 	svc.SetAndroidRepoOpener(func(context.Context, string) (androidapps.Repo, error) { return phoneRepo{l}, nil })
 	t.Cleanup(svc.WaitForSamples)
 	h := api.NewHandler(cfg, st, dockercli.Absent{}, svc, schedule.New(nil, st.ListTargetsScheduleOrder), spike.DefaultProbes())
-	return phone{h: h.Router(), dir: dir, log: l, svc: svc}
+	return phone{h: h.Router(), dir: dir, log: l, svc: svc, st: st}
 }
 
 func (p phone) call(t *testing.T, method, path, body string) map[string]any {
@@ -207,6 +209,19 @@ func TestThePhoneNeverBacksUpBombVaultItself(t *testing.T) {
 	}
 	if lines := p.log.snapshot(); len(lines) != 0 {
 		t.Fatalf("BombVault was touched: %v", lines)
+	}
+}
+
+func TestBackupsOfBombVaultItselfAreNotOffered(t *testing.T) {
+	p := newPhone(t, true)
+	for _, pkg := range []string{ownPackage, "org.example.notes"} {
+		if err := p.st.RecordAndroidAppBackup(store.AndroidAppBackup{Package: pkg, Part: "apk", SnapshotID: "s-" + pkg, At: 1}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	vs := p.call(t, http.MethodGet, "/api/android/versions", "")["versions"].([]any)
+	if len(vs) != 1 || vs[0].(map[string]any)["package"] != "org.example.notes" {
+		t.Fatalf("versions = %v", vs)
 	}
 }
 

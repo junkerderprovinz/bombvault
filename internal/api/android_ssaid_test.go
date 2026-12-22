@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -41,13 +42,17 @@ func (r permissionsRepo) Restore(ctx context.Context, snapshot, target string) e
 }
 
 func phoneWithDeviceIDs(t *testing.T) (phone, string) {
+	return phoneRestartingAfter(t, time.Millisecond)
+}
+
+func phoneRestartingAfter(t *testing.T, delay time.Duration) (phone, string) {
 	t.Helper()
 	p := newPhone(t, true)
 	file := filepath.Join(t.TempDir(), "settings_ssaid.xml")
 	if err := os.WriteFile(file, []byte(deviceIDs), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	p.svc.SetAndroidSSAIDFile(file)
+	p.svc.SetAndroidSSAIDFile(file, delay)
 	p.svc.SetAndroidRunner(listingRunner{phoneRunner{p.log}})
 	p.svc.SetAndroidRepoOpener(func(context.Context, string) (androidapps.Repo, error) { return permissionsRepo{phoneRepo{p.log}}, nil })
 	return p, file
@@ -95,6 +100,33 @@ func TestRestoringWithTheSwitchOnWritesTheDeviceIDAndRestartsThePhoneLast(t *tes
 	lines := p.log.snapshot()
 	if lines[len(lines)-1] != "/system/bin/setprop sys.powerctl reboot" {
 		t.Fatalf("the restart has to come last: %v", lines)
+	}
+}
+
+func TestTheRestartWaitsForWhatIsRestoredAfterTheApps(t *testing.T) {
+	p, file := phoneRestartingAfter(t, 200*time.Millisecond)
+	p.restorePermissions(t, `{"ssaid":true}`)
+	hold := make(chan struct{})
+	p.svc.SetAndroidRepoOpener(func(context.Context, string) (androidapps.Repo, error) {
+		<-hold
+		return phoneRepo{p.log}, nil
+	})
+	if m := p.call(t, http.MethodPost, "/api/android/apps/backup", `{"packages":["org.example.notes"],"parts":["apk"]}`); m["ok"] != true {
+		t.Fatalf("start: %v", m)
+	}
+	if err := os.WriteFile(file, []byte(deviceIDs), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(500 * time.Millisecond)
+	if slices.Contains(p.log.snapshot(), "/system/bin/setprop sys.powerctl reboot") {
+		t.Fatal("the phone restarted in the middle of the next run")
+	}
+	close(hold)
+	if !p.restarted() {
+		t.Fatalf("no restart: %v", p.log.snapshot())
+	}
+	if b, _ := os.ReadFile(file); !strings.Contains(string(b), `value="0123456789abcdef"`) { //nolint:gosec // G304: a file of the test
+		t.Fatalf("Android wrote its own device IDs over the restored ones: %s", b)
 	}
 }
 
