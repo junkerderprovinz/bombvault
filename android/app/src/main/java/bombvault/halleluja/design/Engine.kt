@@ -139,6 +139,7 @@ object Engine {
             Nameservers.follow(context)
             val env = engineEnvironment(
                 EngineSetup(
+                    packageName = context.packageName,
                     dataDir = dataDir(context),
                     port = chosen,
                     appKey = EngineKey.hex(context),

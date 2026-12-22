@@ -6213,6 +6213,10 @@ func (f *fakeResticEngine) HoldsFile(context.Context, string, string, string, re
 	return false, nil
 }
 
+func (f *fakeResticEngine) RestoreExact(ctx context.Context, repo, snapshotID, includePath, target string, mode restic.Mode) error {
+	return f.RestoreInclude(ctx, repo, snapshotID, includePath, target, mode)
+}
+
 func (f *fakeResticEngine) RestoreInclude(ctx context.Context, repo, snapshotID, includePath, target string, _ restic.Mode) error {
 	if f.restorePanic {
 		panic("boom during restore")

@@ -141,7 +141,10 @@ func cleanMoveKey(key string) string {
 
 // sortOldPhone picks the newest backup of every app and folder out of snaps.
 func (s *Service) sortOldPhone(snaps []restic.Snapshot) oldPhone {
-	old := oldPhone{Apps: []oldApp{}, Sets: []oldSet{}, snaps: slices.Clone(snaps)}
+	old := oldPhone{Apps: []oldApp{}, Sets: []oldSet{}, snaps: slices.DeleteFunc(slices.Clone(snaps), func(sn restic.Snapshot) bool {
+		pkg, _ := appOfTags(sn.Tags)
+		return pkg != "" && pkg == s.cfg.AndroidPackage
+	})}
 	slices.SortStableFunc(old.snaps, func(a, b restic.Snapshot) int {
 		return parseSnapshotTime(b.Time).Compare(parseSnapshotTime(a.Time))
 	})

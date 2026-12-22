@@ -67,6 +67,7 @@ type fakeRepo struct {
 	files map[string][]string
 	// content overrides what a restored file holds, by the file's name.
 	content map[string]string
+	replace func() error
 	fail    error
 }
 
@@ -97,6 +98,19 @@ func (r *fakeRepo) Restore(_ context.Context, snapshot, target string) error {
 			return err
 		}
 	}
+	return nil
+}
+
+func (r *fakeRepo) Replace(_ context.Context, snapshot string) error {
+	r.log.add("restic replace " + snapshot)
+	if r.replace != nil {
+		return r.replace()
+	}
+	return nil
+}
+
+func (r *fakeRepo) Drop(_ context.Context, snapshot string) error {
+	r.log.add("restic drop " + snapshot)
 	return nil
 }
 
@@ -133,10 +147,45 @@ func TestBackupStopsTheAppBeforeAnythingIsCopied(t *testing.T) {
 	if _, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartAPK, androidapps.PartData}); err != nil {
 		t.Fatal(err)
 	}
-	stop := l.index("/system/bin/am force-stop org.example.notes")
+	stop := l.index("/system/bin/am stop-app org.example.notes")
 	first := l.index("restic backup")
 	if stop != 0 || first < 0 || stop > first {
-		t.Fatalf("force-stop must come first: %v", l.lines)
+		t.Fatalf("the stop must come first: %v", l.lines)
+	}
+	if l.index("/system/bin/am force-stop") >= 0 {
+		t.Fatalf("a forced stop costs the app its alarms: %v", l.lines)
+	}
+}
+
+func TestBackupForcesTheStopWhereAndroidKnowsNoGentleOne(t *testing.T) {
+	e, l, run, _ := newEngine(t)
+	run.err = map[string]error{"/system/bin/am stop-app": errors.New("Unknown command: stop-app")}
+	if _, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartData}); err != nil {
+		t.Fatal(err)
+	}
+	stop := l.index("/system/bin/am force-stop org.example.notes")
+	if stop < 0 || stop > l.index("restic backup") {
+		t.Fatalf("the forced stop must come first: %v", l.lines)
+	}
+}
+
+func TestBackupReadsAnAppThatWokeUpAgain(t *testing.T) {
+	e, l, run, _ := newEngine(t)
+	run.out[`/system/bin/pgrep -f ^org\.example\.notes(`] = "4242"
+	rep, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartAPK, androidapps.PartData, androidapps.PartDeviceData})
+	if err != nil {
+		t.Fatal(err)
+	}
+	stop := l.index("/system/bin/am force-stop org.example.notes")
+	first, second := l.index("restic backup /data/user/0/org.example.notes"), l.last("restic backup /data/user/0/org.example.notes")
+	if first < 0 || stop < first || second < stop || l.index("restic drop ") < second {
+		t.Fatalf("want the data read again behind a forced stop and the first copy dropped: %v", l.lines)
+	}
+	if at := l.index("restic backup /data/user_de"); at < 0 || at != l.last("restic backup /data/user_de") {
+		t.Fatalf("a stopped app is read once: %v", l.lines)
+	}
+	if len(rep.Parts) != 3 {
+		t.Fatalf("report wrong: %+v", rep.Parts)
 	}
 }
 
@@ -194,9 +243,9 @@ func TestBackupStopsAtTheFirstFailedPart(t *testing.T) {
 
 func TestBackupDoesNotCopyWhenTheAppCannotBeStopped(t *testing.T) {
 	e, l, run, _ := newEngine(t)
-	run.err = map[string]error{"/system/bin/am force-stop": errors.New("no root")}
+	run.err = map[string]error{"/system/bin/am": errors.New("no root")}
 	if _, err := e.BackupApp(context.Background(), notes, []androidapps.Part{androidapps.PartData}); err == nil {
-		t.Fatal("a failed force-stop must stop the backup")
+		t.Fatal("an app that cannot be stopped must not be backed up")
 	}
 	if l.index("restic") >= 0 {
 		t.Fatalf("nothing may be copied from a running app: %v", l.lines)
@@ -218,7 +267,7 @@ func TestRestoreOrder(t *testing.T) {
 		"/system/bin/pm install-write",
 		"/system/bin/pm install-commit 4711",
 		"/system/bin/am force-stop org.example.notes",
-		"restic restore s-data -> /",
+		"restic replace s-data",
 		"/system/bin/chown -R 10333:10333 /data/user/0/org.example.notes",
 		"/system/bin/restorecon -R /data/user/0/org.example.notes",
 	}
@@ -294,8 +343,42 @@ func TestRestoreAbandonsTheSessionWhenAnApkFails(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "INSTALL_FAILED_VERSION_DOWNGRADE") {
 		t.Fatalf("want the install failure, got %v", err)
 	}
-	if l.index("restic restore s-data") >= 0 || l.last("/system/bin/chown") >= 0 {
+	if l.index("restic replace s-data") >= 0 || l.last("/system/bin/chown") >= 0 {
 		t.Fatalf("data must not be written over an app that did not install: %v", l.lines)
+	}
+}
+
+func TestRestoreLeavesNewerFilesInTheSharedFolders(t *testing.T) {
+	e, l, _, repo := newEngine(t)
+	for _, part := range []string{"data", "devdata", "extdata", "media"} {
+		repo.latest["app:org.example.notes,app:org.example.notes:"+part] = "s-" + part
+	}
+	parts := []androidapps.Part{androidapps.PartData, androidapps.PartDeviceData, androidapps.PartExternal, androidapps.PartMedia}
+	if err := e.RestoreApp(context.Background(), notes, parts); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"restic replace s-data", "restic replace s-devdata", "restic restore s-extdata -> /", "restic restore s-media -> /"} {
+		if l.index(want) < 0 {
+			t.Fatalf("%q is missing: %v", want, l.lines)
+		}
+	}
+}
+
+func TestRestoreKeepsTheLinkToTheNativeLibraries(t *testing.T) {
+	e, _, _, repo := newEngine(t)
+	app := notes
+	app.DataDir = t.TempDir()
+	lib := filepath.Join(app.DataDir, "lib")
+	if err := os.Symlink("/data/app/x/lib/arm", lib); err != nil {
+		t.Skip(err)
+	}
+	repo.replace = func() error { return os.Remove(lib) }
+	repo.latest["app:org.example.notes,app:org.example.notes:data"] = "s-data"
+	if err := e.RestoreApp(context.Background(), app, []androidapps.Part{androidapps.PartData}); err != nil {
+		t.Fatal(err)
+	}
+	if to, err := os.Readlink(lib); err != nil || filepath.ToSlash(to) != "/data/app/x/lib/arm" {
+		t.Fatalf("link = %q, %v", to, err)
 	}
 }
 
@@ -364,7 +447,7 @@ func TestRestoringChosenSnapshotsSkipsTheLookupOfTheNewest(t *testing.T) {
 	if err := e.RestoreAppFrom(context.Background(), notes, snaps); err != nil {
 		t.Fatal(err)
 	}
-	if l.index("restic restore s-older -> /") < 0 || l.index("restic restore s-newest") >= 0 {
+	if l.index("restic replace s-older") < 0 || l.index("restic replace s-newest") >= 0 {
 		t.Fatalf("the chosen snapshot must be restored: %v", l.lines)
 	}
 }

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/androidapps"
+	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
@@ -159,6 +160,17 @@ func TestLookingAtAnOldPhoneListsItsBackupsAndWritesNothing(t *testing.T) {
 	}
 	if rows, _ := f.st.AndroidAppBackups(); len(rows) != 0 {
 		t.Errorf("looking listed backups as this phone's: %v", rows)
+	}
+}
+
+func TestAnOldPhoneDoesNotOfferBombVaultItself(t *testing.T) {
+	s := &Service{cfg: config.Config{AndroidPackage: "org.example.vault"}}
+	snap := func(pkg string) restic.Snapshot {
+		return restic.Snapshot{ID: pkg, Time: "2026-01-02T03:04:05Z", Tags: androidapps.Tags(pkg, androidapps.PartData)}
+	}
+	old := s.sortOldPhone([]restic.Snapshot{snap("org.example.vault"), snap("org.example.notes")})
+	if len(old.Apps) != 1 || old.Apps[0].Package != "org.example.notes" || len(old.snaps) != 1 {
+		t.Fatalf("got %+v", old)
 	}
 }
 

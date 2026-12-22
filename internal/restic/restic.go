@@ -949,6 +949,14 @@ func RestoreIncludeArgs(repo, snapshotID, includePath, target string, m Mode) []
 	return args
 }
 
+// RestoreExactArgs is RestoreIncludeArgs that also deletes what lies below
+// includePath and is not in the snapshot. restic deletes only paths the include
+// matches, so the rest of target stays.
+func RestoreExactArgs(repo, snapshotID, includePath, target string, m Mode) []string {
+	args := RestoreIncludeArgs(repo, snapshotID, includePath, target, m)
+	return slices.Insert(args, slices.Index(args, "--json"), "--delete")
+}
+
 // EscapeGlob backslash-escapes restic's glob characters so a pattern derived
 // from a path matches exactly that path. Unescaped, a folder name can miss
 // itself ("[1080p]" is a character class), exclude its siblings ("Season [01]"
@@ -3507,6 +3515,12 @@ func parseFileEntries(out []byte) []FileEntry {
 // target "/" this writes the file back to its original absolute location.
 func (r Restic) RestoreInclude(ctx context.Context, repo, snapshotID, includePath, target string, m Mode) error {
 	return r.runRestore(ctx, RestoreIncludeArgs(repo, snapshotID, includePath, target, m), target, m)
+}
+
+// RestoreExact is RestoreInclude that leaves includePath as the snapshot has it,
+// without the files that came later.
+func (r Restic) RestoreExact(ctx context.Context, repo, snapshotID, includePath, target string, m Mode) error {
+	return r.runRestore(ctx, RestoreExactArgs(repo, snapshotID, includePath, target, m), target, m)
 }
 
 // Forget removes the given snapshots from the repo, optionally pruning the freed

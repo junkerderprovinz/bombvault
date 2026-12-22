@@ -74,6 +74,9 @@ func TestNoRestoreWritesIntoTheDataFolderOrAFolderThatHoldsIt(t *testing.T) {
 		"the database in place": func() error {
 			return s.engine.RestoreInclude(ctx, "r", "s", filepath.ToSlash(filepath.Join(data, "bombvault.sqlite")), "/", restic.Mode{})
 		},
+		"the database exactly as it was": func() error {
+			return s.engine.RestoreExact(ctx, "r", "s", filepath.ToSlash(filepath.Join(data, "bombvault.sqlite")), "/", restic.Mode{})
+		},
 		"selected files into it": func() error {
 			return s.engine.RestoreSubtreeInclude(ctx, "r", "s", "/x", "/bombvault.sqlite", data, restic.Mode{})
 		},

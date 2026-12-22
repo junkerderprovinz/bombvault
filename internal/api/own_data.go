@@ -69,17 +69,26 @@ func (g ownDataGuard) RestoreVerify(ctx context.Context, repo, snapshotID string
 	return g.ResticEngine.RestoreVerify(ctx, repo, snapshotID, files, target, mode)
 }
 
-// RestoreInclude checks where the included path lands below target, which
-// for the target "/" is the path itself.
+// RestoreInclude checks where the included path lands below target.
 func (g ownDataGuard) RestoreInclude(ctx context.Context, repo, snapshotID, includePath, target string, mode restic.Mode) error {
-	lands := includePath
-	if target != "/" {
-		lands = path.Join(slashClean(target), includePath)
-	}
-	if err := g.s.refuseOwnData(lands); err != nil {
+	if err := g.s.refuseOwnData(landsAt(includePath, target)); err != nil {
 		return err
 	}
 	return g.ResticEngine.RestoreInclude(ctx, repo, snapshotID, includePath, target, mode)
+}
+
+func (g ownDataGuard) RestoreExact(ctx context.Context, repo, snapshotID, includePath, target string, mode restic.Mode) error {
+	if err := g.s.refuseOwnData(landsAt(includePath, target)); err != nil {
+		return err
+	}
+	return g.ResticEngine.RestoreExact(ctx, repo, snapshotID, includePath, target, mode)
+}
+
+func landsAt(includePath, target string) string {
+	if target == "/" {
+		return includePath
+	}
+	return path.Join(slashClean(target), includePath)
 }
 
 func (g ownDataGuard) RestoreSubtreeTo(ctx context.Context, repo, snapshotID, subtreePath, target string, mode restic.Mode) error {

@@ -24,6 +24,11 @@ type Repo interface {
 	// Restore writes the snapshot below target. Restoring into "/" puts every
 	// file back where it was backed up from.
 	Restore(ctx context.Context, snapshot, target string) error
+	// Replace is Restore into "/" that also removes the files the snapshot
+	// does not hold from the folders it writes.
+	Replace(ctx context.Context, snapshot string) error
+	// Drop removes a snapshot.
+	Drop(ctx context.Context, snapshot string) error
 	// Extract writes what the snapshot holds straight into dir, without the
 	// folders that led to it.
 	Extract(ctx context.Context, snapshot, dir string) error
@@ -147,13 +152,38 @@ func (e *Engine) exists(p string) bool {
 	return err == nil
 }
 
+// stop ends the app and reports whether its alarms and jobs survived that. Only
+// Android 13 and later know the gentle way, a forced stop cancels them until
+// the app is opened again.
+func (e *Engine) stop(ctx context.Context, app App) (gentle bool, err error) {
+	if _, err := e.Runner.Run(ctx, sysBin+"am", "stop-app", app.Package); err == nil {
+		return true, nil
+	}
+	return false, e.forceStop(ctx, app)
+}
+
+func (e *Engine) forceStop(ctx context.Context, app App) error {
+	if _, err := e.Runner.Run(ctx, sysBin+"am", "force-stop", app.Package); err != nil {
+		return fmt.Errorf("%s: stopping the app: %w", app.Package, err)
+	}
+	return nil
+}
+
+func (e *Engine) running(ctx context.Context, app App) bool {
+	out, err := e.Runner.Run(ctx, sysBin+"pgrep", "-f", "^"+regexp.QuoteMeta(app.Package)+"([: ]|$)")
+	return err == nil && strings.TrimSpace(out) != ""
+}
+
 // BackupApp stops the app, so nothing writes while its files are read, and
-// then backs up each part as a snapshot of its own.
+// then backs up each part as a snapshot of its own. An app that a message woke
+// up meanwhile is stopped for good and the part is read again.
 func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, error) {
 	rep := Report{Package: app.Package}
+	canWake := false
 	if needsStop(parts) {
-		if _, err := e.Runner.Run(ctx, sysBin+"am", "force-stop", app.Package); err != nil {
-			return rep, fmt.Errorf("%s: stopping the app: %w", app.Package, err)
+		var err error
+		if canWake, err = e.stop(ctx, app); err != nil {
+			return rep, err
 		}
 	}
 	for _, part := range parts {
@@ -185,6 +215,18 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 		res, err := e.Repo.Backup(ctx, paths, tagsOf(app, part), cacheExcludes(paths, part))
 		if err != nil {
 			return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
+		}
+		if canWake && needsStop([]Part{part}) && e.running(ctx, app) {
+			if err := e.forceStop(ctx, app); err != nil {
+				return rep, err
+			}
+			canWake = false
+			torn := res.SnapshotID
+			if res, err = e.Repo.Backup(ctx, paths, tagsOf(app, part), cacheExcludes(paths, part)); err != nil {
+				return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
+			}
+			// A torn copy that stays ages out with the keep rule.
+			_ = e.Repo.Drop(ctx, torn)
 		}
 		rep.Parts = append(rep.Parts, PartResult{Part: part, Snapshot: res.SnapshotID, Bytes: res.Bytes, Files: res.Files})
 	}
@@ -256,8 +298,8 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 		return fmt.Errorf("%s: the app is not on the phone, restore the app itself with its data", app.Package)
 	}
 	if needsStop(parts) || slices.Contains(parts, PartAPK) {
-		if _, err := e.Runner.Run(ctx, sysBin+"am", "force-stop", app.Package); err != nil {
-			return fmt.Errorf("%s: stopping the app: %w", app.Package, err)
+		if err := e.forceStop(ctx, app); err != nil {
+			return err
 		}
 	}
 	for _, part := range parts {
@@ -275,7 +317,7 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 			}
 			continue
 		}
-		if err := e.Repo.Restore(ctx, snaps[part], "/"); err != nil {
+		if err := e.putBack(ctx, app, part, snaps[part]); err != nil {
 			return fmt.Errorf("%s: restoring %s: %w", app.Package, part, err)
 		}
 		uid := e.uid(ctx, app)
@@ -295,6 +337,32 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 			if _, err := e.Runner.Run(ctx, sysBin+"restorecon", "-R", p); err != nil {
 				return fmt.Errorf("%s: resetting the security labels of %s: %w", app.Package, part, err)
 			}
+		}
+	}
+	return nil
+}
+
+// putBack writes the files of a part where they came from. The private data ends
+// up exactly as it was backed up, since a database next to the journal of a
+// newer one is broken. The shared folders keep what came later, such as photos.
+func (e *Engine) putBack(ctx context.Context, app App, part Part, snapshot string) error {
+	if part != PartData && part != PartDeviceData {
+		return e.Repo.Restore(ctx, snapshot, "/")
+	}
+	// The backup leaves out the link the install made to the native libraries.
+	links := map[string]string{}
+	for _, p := range e.paths(app, part) {
+		lib := path.Join(p, "lib")
+		if to, err := os.Readlink(lib); err == nil {
+			links[lib] = to
+		}
+	}
+	if err := e.Repo.Replace(ctx, snapshot); err != nil {
+		return err
+	}
+	for lib, to := range links {
+		if err := os.Symlink(to, lib); err != nil && !errors.Is(err, fs.ErrExist) {
+			return err
 		}
 	}
 	return nil

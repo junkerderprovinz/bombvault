@@ -205,6 +205,9 @@ type ResticEngine interface {
 	// RestoreInclude restores a single path from a snapshot to target (file-level
 	// restore; target "/" = in-place to its original location).
 	RestoreInclude(ctx context.Context, repo, snapshotID, includePath, target string, mode restic.Mode) error
+	// RestoreExact is RestoreInclude that also deletes what lies below
+	// includePath and is not in the snapshot.
+	RestoreExact(ctx context.Context, repo, snapshotID, includePath, target string, mode restic.Mode) error
 	// RestoreSubtreeTo restores the subtree at subtreePath from a snapshot into
 	// target, which receives that subtree's contents directly, without the
 	// absolute-path nesting. The files to-folder restore uses it, and

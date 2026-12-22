@@ -68,6 +68,13 @@ func (e landingEngine) RestoreInclude(ctx context.Context, repo, snapshot, inclu
 	return e.ResticEngine.RestoreInclude(ctx, repo, snapshot, include, target, mode)
 }
 
+func (e landingEngine) RestoreExact(ctx context.Context, repo, snapshot, include, target string, mode restic.Mode) error {
+	if target == "/" {
+		target = e.dir
+	}
+	return e.ResticEngine.RestoreExact(ctx, repo, snapshot, include, target, mode)
+}
+
 // Snapshots names the paths the way the snapshot tree does, which on Windows has
 // the drive as its first folder.
 func (e landingEngine) Snapshots(ctx context.Context, repo string, mode restic.Mode) ([]restic.Snapshot, error) {

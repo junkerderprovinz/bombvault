@@ -61,7 +61,12 @@ func (r phoneRepo) Backup(_ context.Context, paths, tags, _ []string) (androidap
 	return androidapps.Result{SnapshotID: "snap", Bytes: 2048}, nil
 }
 func (r phoneRepo) Latest(context.Context, []string) (string, error) { return "", nil }
-func (r phoneRepo) Extract(context.Context, string, string) error    { return nil }
+func (r phoneRepo) Replace(_ context.Context, snapshot string) error {
+	r.log.add("replace " + snapshot)
+	return nil
+}
+func (r phoneRepo) Drop(context.Context, string) error            { return nil }
+func (r phoneRepo) Extract(context.Context, string, string) error { return nil }
 func (r phoneRepo) Restore(_ context.Context, snapshot, target string) error {
 	r.log.add("restore " + snapshot + " " + target)
 	if target == "/" {
@@ -74,6 +79,8 @@ func (r phoneRepo) SetProtected(_ context.Context, snapshot string, on bool) (st
 	r.log.add(fmt.Sprintf("protect %s %v", snapshot, on))
 	return snapshot + "-p", nil
 }
+
+const ownPackage = "org.example.vault"
 
 const phoneApps = `[
  {"package":"org.example.notes","label":"Notes","versionName":"2","versionCode":2,"uid":10001,"system":false,"apks":["/data/app/n/base.apk"],"dataDir":"/data/user/0/org.example.notes","icon":"icons/org.example.notes.png"},
@@ -101,7 +108,7 @@ func newPhone(t *testing.T, root bool) phone {
 	}
 	cfg := config.Config{
 		AppKey: strings.Repeat("a", 64), DataDir: dir, HostMountRoot: dir, HostSourceRoot: dir,
-		AndroidStorage: dir, AndroidRoot: root,
+		AndroidStorage: dir, AndroidRoot: root, AndroidPackage: ownPackage,
 	}
 	st := newMemStore(t)
 	svc := api.NewService(cfg, st, dockercli.Absent{}, virshcli.Absent{}, &restic.Restic{})
@@ -177,12 +184,29 @@ func TestABackupStopsTheAppFirstAndRecordsWhatItWrote(t *testing.T) {
 		t.Fatalf("run = %v", run)
 	}
 	lines := p.log.snapshot()
-	if len(lines) < 2 || lines[0] != "/system/bin/am force-stop org.example.notes" || !strings.HasPrefix(lines[1], "backup /data/app/n/base.apk") {
+	if len(lines) < 2 || lines[0] != "/system/bin/am stop-app org.example.notes" || !strings.HasPrefix(lines[1], "backup /data/app/n/base.apk") {
 		t.Fatalf("order wrong: %v", lines)
 	}
 	first := p.call(t, http.MethodGet, "/api/android/apps", "")["apps"].([]any)[0].(map[string]any)
 	if first["lastBackup"].(float64) == 0 || first["bytes"].(float64) != 4096 || len(first["parts"].([]any)) != 2 {
 		t.Fatalf("after the backup: %v", first)
+	}
+}
+
+func TestThePhoneNeverBacksUpBombVaultItself(t *testing.T) {
+	p := newPhone(t, true)
+	own := strings.Replace(phoneApps, "org.example.notes", ownPackage, 1)
+	if err := os.WriteFile(filepath.Join(p.dir, "android", "apps.json"), []byte(own), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if apps := p.call(t, http.MethodGet, "/api/android/apps", "")["apps"].([]any); len(apps) != 1 {
+		t.Fatalf("BombVault is in its own list: %v", apps)
+	}
+	if m := p.call(t, http.MethodPost, "/api/android/apps/backup", `{"packages":["`+ownPackage+`"],"parts":["data"]}`); m["ok"] == true {
+		t.Fatalf("a run took BombVault along: %v", m)
+	}
+	if lines := p.log.snapshot(); len(lines) != 0 {
+		t.Fatalf("BombVault was touched: %v", lines)
 	}
 }
 

@@ -9,6 +9,7 @@ import java.io.File
 
 class EngineEnvTest {
     private fun setup(root: Boolean = false, user: File? = null, dirs: List<String> = listOf("/system/etc/security/cacerts")) = EngineSetup(
+        packageName = "org.example.vault",
         dataDir = File("/data/app/bombvault"),
         port = 40123,
         appKey = "ab".repeat(32),
@@ -36,6 +37,7 @@ class EngineEnvTest {
         assertEquals(File("/data/app/lib/arm64/librestic.so").absolutePath, env["RESTIC_BINARY"])
         assertEquals(File("/data/app/lib/arm64/librclone.so").absolutePath, env["RCLONE_BINARY"])
         assertEquals("/storage/emulated/0", env["ANDROID_STORAGE"])
+        assertEquals("org.example.vault", env["ANDROID_PACKAGE"])
         assertEquals("Europe/Berlin", env["TZ"])
         assertEquals(File("/data/app/engine/nameservers").absolutePath, env["ANDROID_DNS_FILE"])
     }

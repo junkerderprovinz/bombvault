@@ -13,7 +13,6 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/junkerderprovinz/bombvault/internal/androidapps"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
@@ -69,7 +68,7 @@ func (s *Service) currentPhoneProfile() (phoneProfile, error) {
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return phoneProfile{}, err
 	}
-	apps, err := androidapps.Load(s.cfg.DataDir)
+	apps, err := s.androidApps()
 	if err != nil {
 		return phoneProfile{}, err
 	}

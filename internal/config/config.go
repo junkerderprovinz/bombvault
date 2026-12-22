@@ -86,6 +86,9 @@ type Config struct {
 	// AndroidStorage (env ANDROID_STORAGE) is the shared storage of a phone,
 	// the root of the folders it backs up. Only PLATFORM=android reads it.
 	AndroidStorage string
+	// AndroidPackage (env ANDROID_PACKAGE) is the package of the app the engine
+	// belongs to, which no app run may stop.
+	AndroidPackage string
 	// AndroidRoot (env ANDROID_ROOT) says the engine runs as root, which app
 	// backups need.
 	AndroidRoot bool
@@ -154,6 +157,7 @@ func Load(env map[string]string) (Config, error) {
 		Mode:           mode,
 		NodeHome:       strings.TrimSpace(env["NODE_HOME"]),
 		NodeName:       strings.TrimSpace(env["NODE_NAME"]),
+		AndroidPackage: strings.TrimSpace(env["ANDROID_PACKAGE"]),
 		AndroidRoot:    Truthy(env["ANDROID_ROOT"]),
 		ResticBinary:   strings.TrimSpace(env["RESTIC_BINARY"]),
 		RcloneBinary:   strings.TrimSpace(env["RCLONE_BINARY"]),

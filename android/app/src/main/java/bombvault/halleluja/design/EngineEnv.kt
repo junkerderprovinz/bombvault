@@ -4,6 +4,7 @@ import java.io.File
 
 /** What the engine process needs to know about the phone it runs on. */
 internal class EngineSetup(
+    val packageName: String,
     val dataDir: File,
     val port: Int,
     /** 64 lowercase hex characters. */
@@ -35,6 +36,7 @@ internal fun engineEnvironment(setup: EngineSetup): Map<String, String> = buildM
     put("RESTIC_BINARY", File(setup.libDir, "librestic.so").absolutePath)
     put("RCLONE_BINARY", File(setup.libDir, "librclone.so").absolutePath)
     put("ANDROID_STORAGE", setup.storage)
+    put("ANDROID_PACKAGE", setup.packageName)
     if (setup.root) put("ANDROID_ROOT", "1")
     put("TZ", setup.timeZone)
     put("HOME", setup.home.absolutePath)

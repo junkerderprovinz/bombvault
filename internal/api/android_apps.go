@@ -251,6 +251,18 @@ func (r *resticAppRepo) Restore(ctx context.Context, snapshot, target string) er
 	if target != "/" {
 		return r.engine.RestoreAll(ctx, r.repo, snapshot, target, r.mode)
 	}
+	return r.inPlace(ctx, snapshot, r.engine.RestoreInclude)
+}
+
+func (r *resticAppRepo) Replace(ctx context.Context, snapshot string) error {
+	return r.inPlace(ctx, snapshot, r.engine.RestoreExact)
+}
+
+func (r *resticAppRepo) Drop(ctx context.Context, snapshot string) error {
+	return r.engine.Forget(ctx, r.repo, []string{snapshot}, false, r.mode)
+}
+
+func (r *resticAppRepo) inPlace(ctx context.Context, snapshot string, restore func(ctx context.Context, repo, snapshotID, includePath, target string, m restic.Mode) error) error {
 	r.once.Do(func() { r.snaps, r.err = r.engine.Snapshots(ctx, r.repo, r.mode) })
 	if r.err != nil {
 		return r.err
@@ -260,7 +272,7 @@ func (r *resticAppRepo) Restore(ctx context.Context, snapshot, target string) er
 		return fmt.Errorf("snapshot %s is not in the repository", snapshot)
 	}
 	for _, p := range r.snaps[i].Paths {
-		if err := r.engine.RestoreInclude(ctx, r.repo, snapshot, p, "/", r.mode); err != nil {
+		if err := restore(ctx, r.repo, snapshot, p, "/", r.mode); err != nil {
 			return err
 		}
 	}
@@ -397,6 +409,9 @@ func (s *Service) claimAndroidRun(run androidRun) (context.Context, error) {
 	}
 	if len(run.items)+len(run.folders) == 0 {
 		return nil, errors.New("no app to back up")
+	}
+	if run.target == "" && slices.ContainsFunc(run.items, func(it androidItem) bool { return it.app.Package == s.cfg.AndroidPackage }) {
+		return nil, errors.New("BombVault cannot put itself back while it runs, choose the other apps")
 	}
 	s.android.mu.Lock()
 	if s.android.job.Running {
@@ -701,7 +716,7 @@ func (s *Service) addPlannedApps(run *androidRun, t androidapps.Template) error 
 	if len(t.Parts) == 0 {
 		return nil
 	}
-	apps, err := androidapps.Load(s.cfg.DataDir)
+	apps, err := s.androidApps()
 	if err != nil {
 		return err
 	}
@@ -800,8 +815,15 @@ type androidAppView struct {
 	UpdatedAt   int64    `json:"updatedAt"`
 }
 
-func (s *Service) androidAppViews() ([]androidAppView, error) {
+// androidApps lists the apps of the phone without BombVault, which would stop
+// itself in the middle of a run.
+func (s *Service) androidApps() ([]androidapps.App, error) {
 	apps, err := androidapps.Load(s.cfg.DataDir)
+	return slices.DeleteFunc(apps, func(a androidapps.App) bool { return a.Package == s.cfg.AndroidPackage }), err
+}
+
+func (s *Service) androidAppViews() ([]androidAppView, error) {
+	apps, err := s.androidApps()
 	if err != nil {
 		return nil, err
 	}
@@ -939,7 +961,7 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 			writeJSON(w, http.StatusOK, failEnvelope(err))
 			return
 		}
-		apps, err := androidapps.Load(h.svc.cfg.DataDir)
+		apps, err := h.svc.androidApps()
 		if err != nil {
 			writeJSON(w, http.StatusOK, failEnvelope(err))
 			return
@@ -1003,7 +1025,7 @@ func (h *Handler) handleAndroidTemplates(w http.ResponseWriter, _ *http.Request)
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
-	apps, _ := androidapps.Load(h.svc.cfg.DataDir)
+	apps, _ := h.svc.androidApps()
 	rows, _ := h.svc.store.AndroidAppBackups()
 	labels, _ := h.svc.store.AndroidLabels()
 	have := map[string]bool{}
@@ -1373,7 +1395,7 @@ func (h *Handler) handleAndroidTemplatePreview(w http.ResponseWriter, r *http.Re
 	if !decodeBody(w, r, &body) {
 		return
 	}
-	apps, err := androidapps.Load(h.svc.cfg.DataDir)
+	apps, err := h.svc.androidApps()
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
