@@ -550,7 +550,7 @@ func TestAnOlderVersionCanBePutBack(t *testing.T) {
 	}
 	var restored bool
 	for _, l := range p.log.snapshot() {
-		restored = restored || l == "restore snap /"
+		restored = restored || l == "replace snap"
 	}
 	if !restored {
 		t.Fatalf("the chosen snapshot was not restored: %v", p.log.snapshot())
