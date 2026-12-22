@@ -205,6 +205,7 @@ type androidRunView struct {
 	FilesChanged int64  `json:"filesChanged"`
 	FilesRemoved int64  `json:"filesRemoved"`
 	Error        string `json:"error"`
+	Note         string `json:"note"`
 }
 
 const (

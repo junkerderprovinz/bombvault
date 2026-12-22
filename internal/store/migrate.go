@@ -4394,6 +4394,12 @@ ALTER TABLE android_app_versions ADD COLUMN imported INTEGER NOT NULL DEFAULT 0;
 		alreadySatisfied: columnPresent("receiver_logins", "revoked_at"),
 		sql:              `ALTER TABLE receiver_logins ADD COLUMN revoked_at INTEGER NOT NULL DEFAULT 0;`,
 	},
+	{
+		version:          androidMigrationBase + 6,
+		name:             "android_runs_note",
+		alreadySatisfied: columnPresent("android_runs", "note"),
+		sql:              `ALTER TABLE android_runs ADD COLUMN note TEXT NOT NULL DEFAULT '';`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own

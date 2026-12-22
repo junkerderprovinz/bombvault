@@ -2677,6 +2677,7 @@ func (s *Service) forgetAt(ctx context.Context, repo string, p restic.RetentionP
 		return
 	}
 	s.settlePullsBefore(ctx, domain, repo)
+	p.KeepProtected = p.KeepProtected || s.onAndroid()
 	prune := !bulkReplicateSuppressed(ctx) // bulk run: one batched prune after the loop
 	tags, ok := s.retentionTagsFor(ctx, repo, mode, id)
 	if !ok {

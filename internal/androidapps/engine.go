@@ -37,7 +37,8 @@ type Repo interface {
 // Protector is a Repo that can mark a snapshot as one a keep rule spares. The
 // snapshot may get a new id, which is returned.
 type Protector interface {
-	SetProtected(ctx context.Context, snapshot string, on bool) (string, error)
+	// SetProtected returns the new id of each of the snapshots.
+	SetProtected(ctx context.Context, snapshots []string, on bool) (map[string]string, error)
 }
 
 // Result is what one backed up part left in the repository.
