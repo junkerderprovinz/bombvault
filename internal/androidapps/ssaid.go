@@ -226,9 +226,8 @@ func (e *Engine) toBinary(ctx context.Context, plain []byte) ([]byte, error) {
 	return os.ReadFile(out) //nolint:gosec // G304: the file xml2abx just wrote into the engine's scratch folder
 }
 
-// RestartPhone restarts the phone, which reloads the device IDs from the file.
-// Restarting the Android runtime alone does the same on stock Android, but can
-// leave a phone maker's own services, and with them the Wi-Fi, behind.
+// RestartPhone restarts the phone, since Android reads the device IDs from the
+// file only while it starts.
 func (e *Engine) RestartPhone(ctx context.Context) error {
 	if _, err := e.Runner.Run(ctx, sysBin+"setprop", "sys.powerctl", "reboot"); err != nil {
 		return fmt.Errorf("restarting the phone: %w", err)
