@@ -57,6 +57,11 @@ const rawShot = (locale, theme, page) => join(raw, `${locale}-${theme}-${page}.p
 async function shoot(serial) {
   const adb = (...args) => execFileSync("adb", [...(serial ? ["-s", serial] : []), ...args], { maxBuffer: 64 * 1024 * 1024 });
   const shell = (line) => adb("shell", line);
+  // On a phone in use, a screenshot could show whatever its owner has open.
+  const requireAppInFront = () => {
+    const front = String(shell("dumpsys activity activities")).match(/topResumedActivity=.*/)?.[0] ?? "";
+    if (!front.includes(`${APP}/`)) throw new Error("another app is in front, no screenshot taken");
+  };
   const demo = (command) => shell(`am broadcast -a com.android.systemui.demo -e command ${command}`);
 
   mkdirSync(raw, { recursive: true });
@@ -74,7 +79,10 @@ async function shoot(serial) {
         for (const [name, page] of Object.entries(PAGES)) {
           shell(`am start -S -W -n ${APP}/${ACTIVITY} -e page ${page} -e theme ${theme}`);
           await sleep(4000);
-          writeFileSync(rawShot(locale, theme, name), adb("exec-out", "screencap", "-p"));
+          requireAppInFront();
+          const png = adb("exec-out", "screencap", "-p");
+          requireAppInFront();
+          writeFileSync(rawShot(locale, theme, name), png);
           console.log(`took ${locale} ${theme} ${name}`);
         }
       }
