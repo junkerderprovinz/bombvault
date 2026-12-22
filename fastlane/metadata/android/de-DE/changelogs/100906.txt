@@ -1,0 +1,1 @@
+Auf deinem Handy sah Discord aus wie nach einer Wirtshausrauferei, und der Root-Schalter hatte sich versteckt. Beides ist erledigt: Die Logos sind wieder ganz, und mit APatch oder KernelSU bleibt der Schalter stehen, bis du BombVault erlaubt hast.

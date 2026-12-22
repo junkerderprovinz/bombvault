@@ -1,0 +1,1 @@
+On your phone, Discord looked like it had lost a bar fight and the root switch had gone into hiding. Both are sorted: the logos are whole again, and with APatch or KernelSU the switch stays put until you have allowed BombVault.
