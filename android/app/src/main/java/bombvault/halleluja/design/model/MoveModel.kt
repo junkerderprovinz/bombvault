@@ -34,9 +34,11 @@ data class MoveUi(
     val settings: Boolean = false,
     val wifi: Boolean = false,
     val job: MoveJob = MoveJob(),
+    /** The apps of the old phone that do not run on this one. */
+    val unfit: List<OldApp> = emptyList(),
 ) {
     /** The apps this phone can bring back. Without root that takes a backup of the app itself. */
-    val movable: List<OldApp> get() = phone?.apps.orEmpty().filter { root || "apk" in it.parts }
+    val movable: List<OldApp> get() = phone?.apps.orEmpty().filter { it !in unfit && (root || "apk" in it.parts) }
 
     /** The folders that can be put back where they were. */
     val movableSets: List<OldSet> get() = phone?.sets.orEmpty().filter { it.path.isNotEmpty() }
@@ -51,6 +53,7 @@ class MoveModel(
     private val store: PhoneStore,
     private val device: String,
     private val phrase: Phrase,
+    private val here: ThisPhone,
     /** Keeps the secret behind the typed words, so this phone can show them later. */
     private val keepSecret: (ByteArray) -> Unit,
     private val pollMs: Long = 1000,
@@ -106,7 +109,7 @@ class MoveModel(
             val root = api.status().root
             val phone = api.lookAtOldPhone(place.repo, read.hex)
             key = read
-            val found = MoveUi(step = MoveStep.Found, place = place, phone = phone, root = root)
+            val found = MoveUi(step = MoveStep.Found, place = place, phone = phone, root = root, unfit = phone.apps.filterNot { here.runs(it.minSdk, it.abis) })
             ui.value = found.copy(
                 apps = found.movable.map { it.packageName }.toSet(),
                 sets = found.movableSets.map { it.name }.toSet(),

@@ -33,10 +33,13 @@ import androidx.core.graphics.drawable.toBitmap
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.engine.AppEntry
 import bombvault.halleluja.design.model.Scope
+import bombvault.halleluja.design.model.WordQuiz
 import io.github.junkerderprovinz.glimstone.GlimAppTile
 import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
+import io.github.junkerderprovinz.glimstone.GlimNotice
+import io.github.junkerderprovinz.glimstone.GlimNoticeTone
 import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextField
 import io.github.junkerderprovinz.glimstone.GlimTextStep
@@ -108,6 +111,7 @@ fun Windows(c: AppController, host: HostState, route: String) {
             Window.Tile -> TileSheet(c, close)
             Window.News -> NewsSheet(c, close)
             Window.Scan -> ScanSheet(c, host, close)
+            Window.KeyQuiz -> KeyQuizSheet(c, close)
             null -> {
                 val restore by c.restore.state.collectAsState()
                 restore.sheet?.let { RestoreSheet(c, it) }
@@ -279,3 +283,33 @@ private fun BackupSheet(c: AppController, close: () -> Unit) {
 }
 
 private const val NOTE_MAX = 500
+
+/** Asks for three words from the note before the key counts as written down. */
+@Composable
+private fun KeyQuizSheet(c: AppController, close: () -> Unit) {
+    var quiz by remember { mutableStateOf(WordQuiz.of(c.recovery.state.value.words)) }
+    var wrong by remember { mutableStateOf(false) }
+    BottomSheet(
+        stringResource(R.string.ui_quiz), close, sub = stringResource(R.string.ui_quiz_sub),
+        actions = { leave ->
+            Btn(stringResource(R.string.ui_skip), GlimGlyphs.forward, leave)
+            val check = {
+                if (quiz.right) {
+                    c.keyWrittenDown()
+                    leave()
+                } else {
+                    wrong = true
+                }
+            }
+            Btn(stringResource(R.string.ui_check_go), GlimGlyphs.check, if (quiz.complete) check else null, main = true)
+        },
+    ) {
+        quiz.asked.forEach { place ->
+            WordField(place, quiz.typed[place].orEmpty(), Modifier.fillMaxWidth(), last = place == quiz.asked.last()) {
+                quiz = quiz.type(place, it)
+                wrong = false
+            }
+        }
+        if (wrong) GlimNotice(stringResource(R.string.ui_quiz_wrong), tone = GlimNoticeTone.Fail)
+    }
+}

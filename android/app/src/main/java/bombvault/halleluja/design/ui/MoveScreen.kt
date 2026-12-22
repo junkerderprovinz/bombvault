@@ -91,6 +91,7 @@ private fun Found(c: AppController, ui: MoveUi) {
         val size = sizeOf(phone.apps.sumOf { it.bytes } + phone.sets.sumOf { it.bytes })
         ListRow(phone.device.ifEmpty { stringResource(R.string.ui_move_old) }, glyph = GlimGlyphs.phone, sub = stringResource(R.string.ui_move_last, whenInText(phone.at)) + " · $size")
     }
+    if (ui.unfit.isNotEmpty()) Unfit(ui.unfit.map { it.label.ifEmpty { it.packageName } })
     Card(stringResource(R.string.ui_move_takes)) {
         Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space3)) {
             if (phone.apps.isNotEmpty()) {

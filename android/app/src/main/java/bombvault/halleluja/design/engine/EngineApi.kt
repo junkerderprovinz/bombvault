@@ -43,7 +43,10 @@ data class AppEntry(
     val versionCode: Long = 0,
 )
 
-/** One backup of one part of an app. [label] and the version are the app as it was then, empty and 0 when unknown. */
+/**
+ * One backup of one part of an app. [label] and the version are the app as it was then, empty and 0 when unknown.
+ * [minSdk] and [abis] are what the app needs to run, known only for the app itself.
+ */
 data class AppVersion(
     val id: Long,
     val packageName: String,
@@ -54,6 +57,8 @@ data class AppVersion(
     val label: String = "",
     val versionName: String = "",
     val versionCode: Long = 0,
+    val minSdk: Int = 0,
+    val abis: List<String> = emptyList(),
 )
 
 data class FileSet(val id: String, val name: String, val path: String, val lastBackup: Long)
@@ -194,7 +199,16 @@ data class CleanupJob(
 /** The check of a place that runs or ran last. [error] is empty when everything it read was whole. */
 data class CheckJob(val running: Boolean = false, val repo: String = "", val error: String = "", val endedAt: Long = 0)
 
-data class OldApp(val packageName: String, val label: String, val parts: List<String>, val at: Long, val bytes: Long)
+/** An app of an old phone. [minSdk] and [abis] are what it needs to run, 0 and empty when unknown. */
+data class OldApp(
+    val packageName: String,
+    val label: String,
+    val parts: List<String>,
+    val at: Long,
+    val bytes: Long,
+    val minSdk: Int = 0,
+    val abis: List<String> = emptyList(),
+)
 
 /** A folder of an old phone. [path] is empty when it lay outside the phone's storage, so it cannot be put back. */
 data class OldSet(val name: String, val path: String, val at: Long, val bytes: Long)
@@ -302,6 +316,8 @@ class EngineApi(private val transport: Transport) {
             label = v.optString("label"),
             versionName = v.optString("versionName"),
             versionCode = v.optLong("versionCode"),
+            minSdk = v.optInt("minSdk"),
+            abis = strings(v.optJSONArray("abis")),
         )
     }
 
@@ -567,7 +583,10 @@ class EngineApi(private val transport: Transport) {
             device = o.optString("device"),
             at = o.optLong("at"),
             apps = list(o.optJSONArray("apps")) { a ->
-                OldApp(a.getString("package"), a.optString("label"), strings(a.optJSONArray("parts")), a.optLong("at"), a.optLong("bytes"))
+                OldApp(
+                    a.getString("package"), a.optString("label"), strings(a.optJSONArray("parts")), a.optLong("at"), a.optLong("bytes"),
+                    a.optInt("minSdk"), strings(a.optJSONArray("abis")),
+                )
             },
             sets = list(o.optJSONArray("sets")) { OldSet(shownName(it.getString("name")), it.optString("path"), it.optLong("at"), it.optLong("bytes")) },
             wifi = o.optBoolean("wifi"),

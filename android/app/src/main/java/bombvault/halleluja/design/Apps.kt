@@ -27,6 +27,9 @@ internal class AppRow(
     val deviceProtectedDataDir: String,
     val lastUpdateTime: Long,
     val firstInstallTime: Long,
+    val minSdk: Int,
+    /** The store or app that installed it, empty when Android does not know. */
+    val installer: String,
 )
 
 private const val ICON_PX = 96
@@ -49,6 +52,8 @@ internal fun appsJson(rows: List<AppRow>): String {
                 .put("deviceProtectedDataDir", row.deviceProtectedDataDir)
                 .put("lastUpdateTime", row.lastUpdateTime)
                 .put("firstInstallTime", row.firstInstallTime)
+                .put("minSdk", row.minSdk)
+                .put("installer", row.installer)
                 .put("icon", iconPath(row.packageName)),
         )
     }
@@ -107,6 +112,8 @@ object Apps {
                 deviceProtectedDataDir = info.deviceProtectedDataDir ?: "",
                 lastUpdateTime = pkg.lastUpdateTime,
                 firstInstallTime = pkg.firstInstallTime,
+                minSdk = info.minSdkVersion,
+                installer = installer(manager, pkg.packageName),
             )
         }
         val names = rows.map { it.packageName }.toSet()
@@ -121,6 +128,18 @@ object Apps {
             @Suppress("DEPRECATION")
             manager.getInstalledPackages(0)
         }
+
+    private fun installer(manager: PackageManager, packageName: String): String = try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            manager.getInstallSourceInfo(packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            manager.getInstallerPackageName(packageName)
+        }
+    } catch (_: PackageManager.NameNotFoundException) {
+        // Uninstalled since the list was read.
+        null
+    } ?: ""
 
     /** Draws the icon again only when the app was updated after the file was made. */
     private fun icon(folder: File, pkg: PackageInfo, info: ApplicationInfo, manager: PackageManager) {

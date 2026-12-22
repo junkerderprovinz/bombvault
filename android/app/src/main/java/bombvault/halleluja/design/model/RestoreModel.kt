@@ -28,6 +28,10 @@ data class Sheet(
     val held: Set<Part>,
     val parts: Set<Part> = emptySet(),
     val deviceIds: Boolean = false,
+    /** The apps whose installer in the backup does not run on this phone. */
+    val unfit: Set<String> = emptySet(),
+    /** Those of [unfit] the phone does not have, so their data has no app to go into. */
+    val homeless: Set<String> = emptySet(),
     /** The folder below shared storage that takes the files of the apps and folders, or null for where they came from. */
     val target: String? = null,
     val phase: Phase = Phase.Choose,
@@ -37,7 +41,11 @@ data class Sheet(
     enum class Phase { Choose, Running, Done, Error }
 
     val count: Int get() = packages.size + folders.size + if (wifi) 1 else 0
-    val ready: Boolean get() = packages.isNotEmpty() && parts.isNotEmpty() || folders.isNotEmpty() || wifi
+    val ready: Boolean get() = packages.any { p -> parts.any { brings(p, it) } } || folders.isNotEmpty() || wifi
+
+    /** Whether [part] of [packageName] comes back. A folder takes everything, the phone only what it can run. */
+    fun brings(packageName: String, part: Part): Boolean =
+        part in parts && (target != null || packageName !in unfit || part != Part.App && packageName !in homeless)
 }
 
 data class RestoreUi(
@@ -79,7 +87,7 @@ data class RestoreUi(
 }
 
 /** What Wiederherstellen shows: the backups the engine holds and the way back. */
-class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
+class RestoreModel(private val api: EngineApi, private val store: PhoneStore, private val phone: ThisPhone) {
     private val ui = MutableStateFlow(RestoreUi())
     val state: StateFlow<RestoreUi> = ui
 
@@ -130,6 +138,7 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
         val apps = scope == Scope.Apps || scope == Scope.All
         val folders = scope == Scope.Folders || scope == Scope.All
         val packages = run.packages.filter { apps || it in picked }
+        val unfit = run.versions.filter { it.part == Part.App.engine && it.packageName in packages && !phone.runs(it.minSdk, it.abis) }.map { it.packageName }.toSet()
         val held = Part.entries.filter { p -> run.versions.any { it.packageName in packages && it.part == p.engine } }.toSet()
         val usual = if (s.root) setOf(Part.App, Part.Data, Part.Protected, Part.Shared) else setOf(Part.App)
         s.copy(
@@ -141,6 +150,8 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
                 held = held,
                 parts = held intersect usual,
                 deviceIds = s.root,
+                unfit = unfit,
+                homeless = unfit - s.installed.keys,
             ),
         )
     }
@@ -159,7 +170,7 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
         val run = s.run ?: return
         sheet { it.copy(phase = Sheet.Phase.Running, percent = 0, problem = null) }
         try {
-            if (sheet.packages.isNotEmpty() && sheet.parts.isNotEmpty()) restoreApps(s, sheet, run)
+            restoreApps(s, sheet, run)
             for (folder in sheet.folders) restoreFolder(folder, sheet.target)
             if (sheet.wifi) {
                 api.restoreWifi()
@@ -172,8 +183,12 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
     }
 
     private suspend fun restoreApps(s: RestoreUi, sheet: Sheet, run: BackupRun) {
-        val parts = sheet.parts.map { it.engine } + if (s.root && sheet.target == null && Part.App in sheet.parts) listOf(PERMISSIONS) else emptyList()
-        val wanted = run.versions.filter { it.packageName in sheet.packages && it.part in parts }
+        val wanted = run.versions.filter { v ->
+            val part = Part.entries.firstOrNull { it.engine == v.part }
+            val permissions = v.part == PERMISSIONS && s.root && sheet.target == null
+            v.packageName in sheet.packages && if (permissions) sheet.brings(v.packageName, Part.App) else part != null && sheet.brings(v.packageName, part)
+        }
+        if (wanted.isEmpty()) return
         api.restoreVersions(wanted.map { it.id }, sheet.deviceIds && sheet.target == null, sheet.target)
         follow { percent -> sheet { it.copy(percent = percent) } }
     }

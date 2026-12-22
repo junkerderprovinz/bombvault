@@ -38,7 +38,7 @@ class MoveModelTest {
     private fun emptyStore() = PhoneStore(MemoryValues())
 
     private fun model(engine: FakeEngine, store: PhoneStore): MoveModel {
-        return MoveModel(EngineApi(engine), store, "New phone", phrase, { kept += it }, pollMs = 1)
+        return MoveModel(EngineApi(engine), store, "New phone", phrase, ThisPhone(34, listOf("arm64-v8a")), { kept += it }, pollMs = 1)
     }
 
     private val volume = Volume("phone", File("/storage/emulated/0"))
@@ -95,6 +95,24 @@ class MoveModelTest {
         m.look(typed)
         assertEquals(setOf("a.one"), m.state.value.apps)
         assertFalse(m.state.value.wifi)
+    }
+
+    @Test
+    fun appsThatDoNotRunHereAreNamedAndStayBehind() = runBlocking {
+        val engine = engine(root = true)
+        engine.answer(
+            "POST /api/android/move/look",
+            """{"ok":true,"phone":{"apps":[{"package":"a.one","label":"One","parts":["apk"],"minSdk":34,"abis":["arm64-v8a"]},
+                {"package":"b.two","label":"Two","parts":["apk","data"],"minSdk":36},
+                {"package":"c.three","label":"Three","parts":["apk"],"minSdk":29,"abis":["x86_64"]}]}}""",
+        )
+        val m = model(engine, emptyStore())
+        m.chooseFolder(volume, listOf("Backups"), "Old")
+        m.look(typed)
+        assertEquals(listOf("Two", "Three"), m.state.value.unfit.map { it.label })
+        assertEquals(setOf("a.one"), m.state.value.apps)
+        m.allApps(true)
+        assertEquals(setOf("a.one"), m.state.value.apps)
     }
 
     @Test

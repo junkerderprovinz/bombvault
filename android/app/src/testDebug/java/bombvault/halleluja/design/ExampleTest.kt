@@ -7,6 +7,7 @@ import bombvault.halleluja.design.model.FilesModel
 import bombvault.halleluja.design.model.Hero
 import bombvault.halleluja.design.model.RestoreModel
 import bombvault.halleluja.design.model.ScheduleModel
+import bombvault.halleluja.design.model.ThisPhone
 import bombvault.halleluja.design.model.phoneStore
 import bombvault.halleluja.design.model.readActivity
 import kotlinx.coroutines.runBlocking
@@ -36,7 +37,7 @@ class ExampleTest {
 
     @Test
     fun everyNightIsABackupToComeBackTo() = runBlocking {
-        val model = RestoreModel(api, store)
+        val model = RestoreModel(api, store, ThisPhone(34, listOf("arm64-v8a")))
         model.refresh()
         assertNull(model.state.value.problem)
         assertEquals(14, model.state.value.runs.size)

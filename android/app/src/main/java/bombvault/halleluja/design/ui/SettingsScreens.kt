@@ -235,7 +235,16 @@ private fun KeyPage(c: AppController) = SubPage(c, stringResource(R.string.ui_se
     if (c.keyWritten) {
         Row(Modifier.align(Alignment.CenterHorizontally)) { OkBadge(stringResource(R.string.ui_set_key_written)) }
     } else {
-        Btn(stringResource(R.string.ui_key_written_btn), GlimGlyphs.check, c::keyWrittenDown, Modifier.fillMaxWidth(), main = true, key = true)
+        val written = {
+            // A key from a desktop has no words to ask for.
+            if (key.words.isEmpty()) {
+                c.keyWrittenDown()
+            } else {
+                shown = false
+                c.window = Window.KeyQuiz
+            }
+        }
+        Btn(stringResource(R.string.ui_key_written_btn), GlimGlyphs.check, if (key.hex.isEmpty()) null else written, Modifier.fillMaxWidth(), main = true, key = true)
     }
 }
 

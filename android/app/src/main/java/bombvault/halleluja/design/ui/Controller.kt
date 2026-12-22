@@ -53,6 +53,7 @@ import bombvault.halleluja.design.phoneName
 import bombvault.halleluja.design.recoveryModel
 import bombvault.halleluja.design.signInModel
 import bombvault.halleluja.design.rootModel
+import bombvault.halleluja.design.thisPhone
 import io.github.junkerderprovinz.glimstone.GlimListSelection
 import io.github.junkerderprovinz.glimstone.GlimToastAction
 import io.github.junkerderprovinz.glimstone.GlimToastSeverity
@@ -103,6 +104,9 @@ sealed interface Window {
     data object Tile : Window
     data object News : Window
     data object Scan : Window
+
+    /** Asks for three words of the recovery key. */
+    data object KeyQuiz : Window
 }
 
 /** The state of the screens and what they ask of the engine and the activity. */
@@ -115,7 +119,7 @@ class AppController(
 ) {
     private val device = phoneName(context)
     val backup = BackupModel(api, store, FilesModel(api, Environment.getExternalStorageDirectory()), BackupNow(api, store, device))
-    val restore = RestoreModel(api, store)
+    val restore = RestoreModel(api, store, thisPhone())
     val storage = StorageModel(api, store)
     private val schedule = ScheduleModel(api, store)
     val battery = BatteryModel({ PhoneAccess.battery(context) }, host::openBattery)

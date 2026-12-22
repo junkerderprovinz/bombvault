@@ -11,6 +11,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RestoreModelTest {
+    private val here = ThisPhone(34, listOf("arm64-v8a"))
+
     private class Engine : Transport {
         val posts = mutableListOf<Pair<String, JSONObject>>()
         var root = true
@@ -63,7 +65,7 @@ class RestoreModelTest {
 
     private fun JSONObject.ids() = getJSONArray("versions").let { ids -> (0 until ids.length()).map { ids.getLong(it) }.sorted() }
 
-    private suspend fun loaded(engine: Engine = Engine()) = RestoreModel(EngineApi(engine), PhoneStore(MemoryValues())).also { it.refresh() } to engine
+    private suspend fun loaded(engine: Engine = Engine()) = RestoreModel(EngineApi(engine), PhoneStore(MemoryValues()), here).also { it.refresh() } to engine
 
     @Test
     fun backupsAreTheRunsOfTheAppsThatWereBackedUp() = runBlocking {
@@ -119,7 +121,7 @@ class RestoreModelTest {
 
     @Test
     fun protectedDataIsPickedWhereRootIsThere() = runBlocking {
-        val m = RestoreModel(EngineApi(Engine()), PhoneStore(MemoryValues()))
+        val m = RestoreModel(EngineApi(Engine()), PhoneStore(MemoryValues()), here)
         m.refresh()
         m.open(Scope.Apps)
         assertTrue(Part.Protected in m.state.value.sheet!!.parts)
@@ -154,6 +156,48 @@ class RestoreModelTest {
         assertEquals(listOf("d"), m.state.value.missing)
         assertEquals("Delta", m.state.value.labels.getValue("d").label)
         m.open(Scope.Picked, m.state.value.missing.toSet())
+        m.restore()
+        assertEquals(listOf(8L), engine.posts.single().second.ids())
+    }
+
+    @Test
+    fun anAppThatDoesNotRunHereIsNamedAndStaysBehind() = runBlocking {
+        val (m, engine) = loaded(
+            Engine().apply {
+                gone = """{"id":8,"package":"d","part":"apk","at":2000005,"bytes":5,"label":"Delta","minSdk":36},
+                    {"id":7,"package":"d","part":"data","at":2000005,"bytes":5,"label":"Delta"},"""
+            },
+        )
+        m.open(Scope.Picked, setOf("d"))
+        assertEquals(setOf("d"), m.state.value.sheet!!.unfit)
+        assertFalse(m.state.value.sheet!!.ready)
+
+        m.close()
+        m.open(Scope.Picked, setOf("b", "d"))
+        assertTrue(m.state.value.sheet!!.ready)
+        m.restore()
+        assertEquals(listOf(6L), engine.posts.single().second.ids())
+    }
+
+    @Test
+    fun theDataOfAnUnfitReleaseStillGoesIntoTheAppThatIsThere() = runBlocking {
+        val (m, engine) = loaded(
+            Engine().apply {
+                gone = """{"id":8,"package":"c","part":"apk","at":2000005,"bytes":5,"abis":["x86_64"]},
+                    {"id":7,"package":"c","part":"data","at":2000005,"bytes":5},"""
+            },
+        )
+        m.open(Scope.Picked, setOf("c"))
+        m.restore()
+        assertEquals(listOf(7L), engine.posts.single().second.ids())
+    }
+
+    @Test
+    fun anUnfitAppStillGoesIntoAFolder() = runBlocking {
+        val (m, engine) = loaded(Engine().apply { gone = """{"id":8,"package":"d","part":"apk","at":2000005,"bytes":5,"minSdk":36},""" })
+        m.open(Scope.Picked, setOf("d"))
+        m.target("Download/Alt")
+        assertTrue(m.state.value.sheet!!.ready)
         m.restore()
         assertEquals(listOf(8L), engine.posts.single().second.ids())
     }
@@ -237,7 +281,7 @@ class RestoreModelTest {
             "GET /api/files/sets/s1/snapshots" to """{"ok":true,"snapshots":[{"id":"x1","time":"1970-01-24T03:33:40Z"}]}""",
             "GET /api/android/runs" to """{"ok":true,"runs":[{"id":"run1","kind":"backup","status":"success","startedAt":2000000,"finishedAt":2000030,"note":"Old"}]}""",
         )
-        val m = RestoreModel(EngineApi(engine), phoneStore()).also { it.refresh() }
+        val m = RestoreModel(EngineApi(engine), phoneStore(), here).also { it.refresh() }
         assertEquals("Old", m.state.value.run?.by?.note)
         m.change("Before the trip", true)
         val body = engine.bodies("PATCH /api/android/backup").single()
@@ -254,7 +298,7 @@ class RestoreModelTest {
             "GET /api/android/versions" to """{"ok":true,"versions":[{"id":2,"package":"a","part":"apk","at":2000010,"bytes":5}]}""",
             "GET /api/android/runs" to """{"ok":true,"runs":[{"id":"run1","kind":"backup","status":"success","startedAt":2000000,"finishedAt":2000030}]}""",
         )
-        val m = RestoreModel(EngineApi(engine), phoneStore()).also { it.refresh() }
+        val m = RestoreModel(EngineApi(engine), phoneStore(), here).also { it.refresh() }
         m.change("Before the trip", false)
         assertFalse(engine.bodies("PATCH /api/android/backup").single().has("protected"))
     }

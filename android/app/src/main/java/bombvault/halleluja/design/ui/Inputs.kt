@@ -251,15 +251,16 @@ fun PhraseGrid(label: String, fields: PhraseFields, onChange: (PhraseFields) -> 
     Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
         fields.words.indices.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-                row.forEach { i -> WordField(i, fields.words[i], Modifier.weight(1f)) { change(current.put(i, it)) } }
+                row.forEach { i -> WordField(i, fields.words[i], Modifier.weight(1f), last = i == fields.words.lastIndex) { change(current.put(i, it)) } }
             }
         }
     }
     if (error != null) GlimText(error, step = GlimTextStep.Subline, color = c.statusFailText)
 }
 
+/** The field for the word at [index] of a phrase, with its number in front. The keyboard leads on to the next one except from the [last]. */
 @Composable
-private fun WordField(index: Int, word: String, modifier: Modifier, onType: (String) -> Unit) {
+fun WordField(index: Int, word: String, modifier: Modifier, last: Boolean, onType: (String) -> Unit) {
     val state = rememberTextFieldState(word)
     val type by rememberUpdatedState(onType)
     val shown by rememberUpdatedState(word)
@@ -284,7 +285,7 @@ private fun WordField(index: Int, word: String, modifier: Modifier, onType: (Str
         GlimText("${index + 1}", Modifier.width(18.dp), GlimTextStep.Meta, color = c.stoneTextMuted)
         GlimTextField(
             state, stringResource(R.string.ui_phrase_word, index + 1), Modifier.weight(1f),
-            keyboardOptions = plain(KeyboardType.Text).copy(imeAction = if (index < 11) ImeAction.Next else ImeAction.Done),
+            keyboardOptions = plain(KeyboardType.Text).copy(imeAction = if (last) ImeAction.Done else ImeAction.Next),
         )
     }
 }

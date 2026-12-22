@@ -190,6 +190,7 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
                 Btn(stringResource(R.string.ui_restore_btn), GlimGlyphs.restore, if (sheet.ready) go else null, main = true)
             },
         ) {
+            if (sheet.unfit.isNotEmpty() && sheet.target == null && Part.App in sheet.parts) Unfit(sheet.unfit.map { ui.labels[it]?.label ?: it })
             if (sheet.packages.isNotEmpty()) Parts(c, sheet, ui.root)
             if (sheet.packages.isNotEmpty() || sheet.folders.isNotEmpty()) Target(c, sheet)
             if (sheet.packages.isNotEmpty()) DeviceIds(c, sheet, ui.root)
@@ -212,6 +213,10 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
         )
     }
 }
+
+/** Names the apps this phone cannot run and where to get them instead. */
+@Composable
+fun Unfit(names: List<String>) = GlimNotice(stringResource(R.string.ui_unfit, names.sorted().joinToString(", ")), tone = GlimNoticeTone.Warn)
 
 @Composable
 private fun Outcome(art: GlimArtData, title: String, text: String, close: () -> Unit, actions: @Composable (() -> Unit) -> Unit) =

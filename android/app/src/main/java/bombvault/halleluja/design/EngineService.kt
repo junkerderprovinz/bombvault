@@ -18,6 +18,7 @@ import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.launch
 
 /**
  * Keeps the engine alive with a notification, since Android ends a background
@@ -35,6 +36,8 @@ class EngineService : Service() {
     private var failures = 0
 
     private var lock: PowerManager.WakeLock? = null
+
+    private val notice by lazy { BackupNotice(this) }
 
     private val conditions by lazy { DeviceConditions(this) }
 
@@ -93,6 +96,10 @@ class EngineService : Service() {
             )
             Thread { keepRunning() }.apply { isDaemon = true }.start()
         }
+        if (intent?.action == ACTION_BACK_UP) {
+            notice.clear()
+            BackupTile.work.launch { BackupTile.backup(this@EngineService).tap() }
+        }
         // Android restarts the service without an intent after it killed the
         // app, and the engine comes back with it.
         return if (restartsOnItsOwn(Build.VERSION.SDK_INT, PhoneAccess.battery(this))) {
@@ -148,6 +155,7 @@ class EngineService : Service() {
             // Shizuku installs without a prompt, so it needs no one in front of the phone.
             ApkInstaller.installWithShizuku(this)
             SettingsCopies.of(this).runIfDue()
+            if (Engine.state == EngineState.Running) notice.check()
             Thread.sleep(if (Engine.state == EngineState.Running) POLL_MS else RETRY_MS)
         }
     }
@@ -197,6 +205,7 @@ class EngineService : Service() {
         private const val NOTIFICATION = 7
         private const val ACTION_STOP = "bombvault.halleluja.design.STOP_ENGINE"
         private const val ACTION_RESTART = "bombvault.halleluja.design.RESTART_ENGINE"
+        private const val ACTION_BACK_UP = "bombvault.halleluja.design.BACK_UP"
         private const val PACKAGE_DELAY_MS = 3000L
         private const val POLL_MS = 15_000L
         private const val RETRY_MS = 3000L
@@ -223,6 +232,11 @@ class EngineService : Service() {
                 Intent(context, EngineService::class.java).setAction(ACTION_RESTART),
             )
         }
+
+        /** Backs up everything the person chose, also when the engine has to start for it. */
+        fun backUpIntent(context: Context): PendingIntent = PendingIntent.getForegroundService(
+            context, 2, Intent(context, EngineService::class.java).setAction(ACTION_BACK_UP), PendingIntent.FLAG_IMMUTABLE,
+        )
 
         fun stop(context: Context) {
             context.startService(Intent(context, EngineService::class.java).setAction(ACTION_STOP))

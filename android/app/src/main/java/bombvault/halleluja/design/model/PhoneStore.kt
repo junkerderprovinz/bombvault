@@ -129,6 +129,16 @@ class PhoneStore(private val v: Values) {
         get() = v.text("lastRun", "0").toLong()
         set(t) = v.put("lastRun", t.toString())
 
+    /** The warning about the backups that was shown last, empty when all is well. */
+    var warned: String
+        get() = v.text("warned")
+        set(alarm) = v.put("warned", alarm)
+
+    /** Since when the phone waits for its first backup, or 0 when nobody looked yet. */
+    var waitingSince: Long
+        get() = v.text("waitingSince", "0").toLong()
+        set(t) = v.put("waitingSince", t.toString())
+
     /** The notices the person closed, which stay away until they are asked for again. */
     var dismissed: Set<String>
         get() = v.text("dismissed").split('\n').filter { it.isNotEmpty() }.toSet()

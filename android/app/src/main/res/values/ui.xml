@@ -160,6 +160,9 @@
     <string name="ui_key_show">Show</string>
     <string name="ui_key_hide">Hide</string>
     <string name="ui_key_written_btn">I wrote it down</string>
+    <string name="ui_quiz">Three words from your note</string>
+    <string name="ui_quiz_sub">A quick look at your note shows that every word made it onto the paper.</string>
+    <string name="ui_quiz_wrong">That doesn\'t match the key yet. Please check your note again.</string>
     <string name="ui_key_thanks">Thanks, the key is marked as written down.</string>
     <string name="ui_acc_files">All files</string>
     <string name="ui_acc_files_off">This lets BombVault see your folders.</string>
@@ -311,6 +314,7 @@
     <string name="ui_restore_all">Restore everything</string>
     <string name="ui_sheet_apps">All apps from the backup made %1$s</string>
     <string name="ui_sheet_folders">All folders from the backup made %1$s</string>
+    <string name="ui_unfit">Won\'t run on this phone, so get it from your app store instead: %1$s</string>
     <string name="ui_part_not_held">Not in this backup</string>
     <string name="ui_where">Where to?</string>
     <string name="ui_where_origin">Original place</string>
@@ -512,7 +516,7 @@
     <string name="ui_move_old">Old phone</string>
     <string name="ui_move_last">Last backup %1$s</string>
     <string name="ui_move_takes">This comes along</string>
-    <string name="ui_move_apps_root">They come back with all their data.</string>
+    <string name="ui_move_apps_root">They come back with the data the old phone backed up.</string>
     <string name="ui_move_apps_ask">Android asks you once for each app.</string>
     <string name="ui_move_plans">Plans and settings</string>
     <string name="ui_move_plans_tip">This phone then keeps backing up the same way.</string>
