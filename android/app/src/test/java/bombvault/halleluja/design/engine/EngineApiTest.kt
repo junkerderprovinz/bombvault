@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.engine
 
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -124,5 +125,35 @@ class EngineApiTest {
         val set = org.json.JSONObject(fake.sent.last().third!!)
         assertEquals("BombVault_Fotos" to "DCIM", set.getString("name") to set.getString("path"))
         assertEquals(listOf("BombVault Fotos", "my_own"), api.fileSets().map { it.name })
+    }
+
+    @Test
+    fun aBackupIsChangedAsAWhole() = runBlocking {
+        val (api, fake) = api("PATCH /api/android/backup" to """{"ok":true}""")
+        api.changeBackup("run1", listOf(4, 5), mapOf("s1" to "x1"), note = "Before the trip", protected = true)
+        val body = JSONObject(fake.sent.single().third!!)
+        assertEquals("run1", body.getString("run"))
+        assertEquals("[4,5]", body.getJSONArray("versions").toString())
+        assertEquals("s1", body.getJSONArray("folders").getJSONObject(0).getString("set"))
+        assertEquals("x1", body.getJSONArray("folders").getJSONObject(0).getString("snapshot"))
+        assertEquals("Before the trip", body.getString("note"))
+        assertTrue(body.getBoolean("protected"))
+    }
+
+    @Test
+    fun aCheckNamesItsPlaceAndSaysHowItWent() = runBlocking {
+        val (api, fake) = api(
+            "POST /api/android/check" to """{"ok":true}""",
+            "GET /api/android/check" to """{"ok":true,"check":{"running":false,"repo":"r1","error":"pack 1a is damaged","endedAt":9}}""",
+        )
+        api.startCheck("r1")
+        assertEquals("""{"repo":"r1"}""", fake.sent.single().third)
+        assertEquals(CheckJob(repo = "r1", error = "pack 1a is damaged", endedAt = 9), api.check())
+    }
+
+    @Test
+    fun aFolderBackupSaysWhetherItIsProtected() = runBlocking {
+        val (api, _) = api("GET /api/files/sets/s1/snapshots" to """{"ok":true,"snapshots":[{"id":"x1","time":"1970-01-01T00:00:09Z","tags":["fileset:DCIM","protected"]},{"id":"x2","time":"1970-01-01T00:00:08Z"}]}""")
+        assertEquals(listOf(true, false), api.snapshots("s1").map { it.protected })
     }
 }

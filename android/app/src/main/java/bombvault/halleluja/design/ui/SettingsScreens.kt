@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.BatteryState
 import bombvault.halleluja.design.model.LockAfter
+import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.Rhythm
 import bombvault.halleluja.design.model.RootStep
 import bombvault.halleluja.design.model.Span
@@ -154,9 +155,24 @@ private fun SchedulePage(c: AppController) = SubPage(c, stringResource(R.string.
             TimingFields(c)
             SwitchRow(stringResource(R.string.ui_only_wifi), c.onlyWifi, c::setOnlyWifi)
             SwitchRow(stringResource(R.string.ui_only_charge), c.onlyCharging, c::setOnlyCharging)
+            SwitchRow(stringResource(R.string.ui_only_battery), c.minBattery > 0, { c.setMinBattery(if (it) USUAL_BATTERY else 0) })
+            Reveal(c.minBattery > 0) {
+                val least = stringResource(R.string.ui_battery_least)
+                FormRow(least) { NumberField(least, c.minBattery, max = 100) { c.setMinBattery(it) } }
+            }
         }
     }
+    Card {
+        val keep = stringResource(R.string.ui_copies_keep)
+        FormRow(keep, stringResource(R.string.ui_keep_tip)) { NumberField(keep, if (c.keep > 0) c.keep else PhoneStore.DEFAULT_KEEP, max = MOST_BACKUPS) { c.setKeep(it) } }
+        if (c.keep == 0) GlimText(stringResource(R.string.ui_keep_folders), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+    }
 }
+
+private const val USUAL_BATTERY = 30
+
+/** The engine keeps no more than this. */
+private const val MOST_BACKUPS = 365
 
 @Composable
 private fun ColumnScope.TimingFields(c: AppController) {

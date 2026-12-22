@@ -666,4 +666,23 @@
         <item quantity="one">%1$d of %2$d entry selected</item>
         <item quantity="other">%1$d of %2$d entries selected</item>
     </plurals>
+    <string name="ui_backup_protect">Protect this backup</string>
+    <string name="ui_backup_protect_tip">A protected backup stays until you turn this off, whatever number of backups you keep and however often you make room.</string>
+    <string name="ui_backup_note">Note</string>
+    <string name="ui_backup_note_hint">What is this backup for?</string>
+    <string name="ui_backup_saved">Backup saved</string>
+    <string name="ui_backup_fail">I couldn\'t change the backup.</string>
+    <string name="ui_only_battery">Only with enough battery</string>
+    <string name="ui_battery_least">At least, in percent</string>
+    <string name="ui_cond_battery">from %1$d percent battery</string>
+    <string name="ui_keep_tip">This many backups of each app and each folder stay. Protected ones come on top.</string>
+    <string name="ui_keep_folders">So far this counts for apps only and folders keep every backup. Once you set a number here, it counts for both.</string>
+    <string name="ui_check">Check backups</string>
+    <string name="ui_check_tip">Reads part of your backups back and tells you whether everything is whole.</string>
+    <string name="ui_check_go">Check</string>
+    <string name="ui_check_never">Not checked yet</string>
+    <string name="ui_check_running">Checking</string>
+    <string name="ui_check_ok">Everything is whole</string>
+    <string name="ui_check_bad">The check found a problem</string>
+    <string name="ui_check_start_fail">I couldn\'t start the check.</string>
 </resources>

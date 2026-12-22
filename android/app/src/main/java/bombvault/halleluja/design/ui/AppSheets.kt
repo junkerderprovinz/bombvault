@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -99,6 +101,7 @@ fun Windows(c: AppController, host: HostState, route: String) {
             Window.PickApps -> PickAppsSheet(c, close)
             is Window.Quick -> if (window.lot == Lot.Removed) CleanupSheet(c, window.lot, close) else QuickSheet(c, window.lot, close)
             Window.NewPlan -> PlanSheet(c, close)
+            Window.OneBackup -> BackupSheet(c, close)
             is Window.PickFolder -> FolderSheet(c, window.use, close)
             is Window.PickPlace -> PlaceSheet(c, window.area, close)
             Window.Cleanup -> CleanupSheet(c, null, close)
@@ -251,3 +254,28 @@ private fun QuickSheet(c: AppController, lot: Lot, close: () -> Unit) {
         },
     ) {}
 }
+
+/** Protects the chosen backup and holds what the person wrote about it. */
+@Composable
+private fun BackupSheet(c: AppController, close: () -> Unit) {
+    val ui by c.restore.state.collectAsState()
+    val run = ui.run ?: return
+    var protected by remember { mutableStateOf(run.protected) }
+    val note = rememberTextFieldState(run.by?.note.orEmpty())
+    BottomSheet(
+        whenText(run.at), close, sub = contentsOf(run),
+        actions = { leave ->
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_save), GlimGlyphs.check, { c.changeBackup(note.text.toString(), protected); leave() }, main = true)
+        },
+    ) {
+        SwitchRow(stringResource(R.string.ui_backup_protect), protected, { protected = it }, stringResource(R.string.ui_backup_protect_tip))
+        // A backup from before the engine noted its runs has nowhere to keep a note.
+        if (run.by != null) {
+            val name = stringResource(R.string.ui_backup_note)
+            FormRow(name, wide = true) { GlimTextField(note, name, Modifier.fillMaxWidth(), stringResource(R.string.ui_backup_note_hint), inputTransformation = InputTransformation.maxLength(NOTE_MAX)) }
+        }
+    }
+}
+
+private const val NOTE_MAX = 500

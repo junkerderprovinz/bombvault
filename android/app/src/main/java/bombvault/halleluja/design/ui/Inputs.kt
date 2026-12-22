@@ -185,12 +185,12 @@ fun <T> Dropdown(label: String, choices: List<Choice<T>>, value: T, onPick: (T) 
         }
     }
 
-/** A small field for a whole number from 1 to 999. */
+/** A small field for a whole number from 1 to [max]. */
 @Composable
-fun NumberField(label: String, value: Int, onChange: (Int) -> Unit) {
+fun NumberField(label: String, value: Int, max: Int = 999, onChange: (Int) -> Unit) {
     val state = rememberTextFieldState(value.toString())
     val change by rememberUpdatedState(onChange)
-    LaunchedEffect(state) { snapshotFlow { state.text.toString().toIntOrNull() }.drop(1).collect { n -> if (n != null && n > 0) change(n) } }
+    LaunchedEffect(state) { snapshotFlow { state.text.toString().toIntOrNull() }.drop(1).collect { n -> if (n != null && n in 1..max) change(n) } }
     GlimTextField(
         state, label, Modifier.width(72.dp),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

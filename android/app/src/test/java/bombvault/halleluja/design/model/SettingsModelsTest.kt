@@ -65,6 +65,24 @@ class SettingsModelsTest {
     }
 
     @Test
+    fun theNumberOfBackupsAndTheBatteryGoIntoEveryPlan() = runBlocking {
+        val engine = Engine()
+        engine.templates = """[{"id":"t2","name":"Photos","cadence":"daily 03:00","folders":true}]"""
+        val store = phoneStore().also { it.keep = 7; it.minBattery = 40 }
+        ScheduleModel(EngineApi(engine), store).save()
+        val saved = engine.sent.filter { it.second.startsWith("/api/android/templates") && it.first != "GET" }.map { it.third }
+        assertEquals(listOf(7, 7), saved.map { it.getInt("keep") })
+        assertEquals(listOf(40, 40), saved.map { it.getJSONObject("conditions").getInt("minBattery") })
+    }
+
+    @Test
+    fun theNumberOfBackupsAndTheBatteryMoveAlongAsNumbers() {
+        val old = PhoneStore(MemoryValues()).also { it.keep = 7; it.minBattery = 40 }
+        val new = PhoneStore(MemoryValues()).also { it.restore(old.snapshot()) }
+        assertEquals(7 to 40, new.keep to new.minBattery)
+    }
+
+    @Test
     fun aNewPlanBacksUpTheChosenParts() = runBlocking {
         val engine = Engine()
         ScheduleModel(EngineApi(engine), phoneStore()).add("Photos", Timing(Rhythm.Every, 5, Span.Hours), setOf(PlanPart.Folders, PlanPart.Phone))

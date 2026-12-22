@@ -21,6 +21,7 @@ import bombvault.halleluja.design.model.BackupModel
 import bombvault.halleluja.design.model.BackupNow
 import bombvault.halleluja.design.model.BatteryModel
 import bombvault.halleluja.design.model.BatteryState
+import bombvault.halleluja.design.model.CheckModel
 import bombvault.halleluja.design.model.CleanupModel
 import bombvault.halleluja.design.model.CloudModel
 import bombvault.halleluja.design.model.CleanupUi
@@ -91,6 +92,9 @@ sealed interface Window {
     data object PickApps : Window
     data class Quick(val lot: Lot) : Window
     data object NewPlan : Window
+
+    /** The protection and the note of the chosen backup. */
+    data object OneBackup : Window
     data class PickFolder(val use: FolderUse) : Window
 
     /** The kinds of place in one [area] of [PLACES]. */
@@ -120,6 +124,7 @@ class AppController(
     val room = StorageRoomModel(api, store)
     val openPoints = OpenPointsModel(store, battery.state, room.state)
     val cleanup = CleanupModel(api, store, room)
+    val check = CheckModel(api, store)
     val move = moveModel(context, api, store)
     val recovery = recoveryModel(context, api)
     val signIn = signInModel(context, api)
@@ -244,6 +249,8 @@ class AppController(
     val timing get() = read { store.timing }
     val onlyWifi get() = read { store.onlyWifi }
     val onlyCharging get() = read { store.onlyCharging }
+    val keep get() = read { store.keep }
+    val minBattery get() = read { store.minBattery }
     val wifi get() = read { store.wifi }
     val lockAfter get() = read { store.lockAfter }
     val lockBiometrics get() = read { store.lockBiometrics }
@@ -426,7 +433,10 @@ class AppController(
     fun welcomeDone(phone: Boolean, server: Boolean) {
         write {
             store.welcomed = true
-            if (phone) store.phoneMode = true
+            if (phone) {
+                store.phoneMode = true
+                store.keep = PhoneStore.DEFAULT_KEEP
+            }
         }
         if (phone) host.switchPhone(true)
         startTour(phone, server)
@@ -548,6 +558,31 @@ class AppController(
         store.onlyCharging = on
         saveSchedule()
     }
+
+    fun setKeep(n: Int) {
+        store.keep = n
+        saveSchedule()
+    }
+
+    fun setMinBattery(percent: Int) {
+        store.minBattery = percent
+        saveSchedule()
+    }
+
+    fun changeBackup(note: String, protected: Boolean) = attempt(R.string.ui_backup_fail) {
+        restore.change(note, protected)
+        say(R.string.ui_backup_saved)
+    }
+
+    suspend fun followCheck() {
+        try {
+            check.follow()
+        } catch (_: EngineRefused) {
+            // The card keeps saying what it knew.
+        }
+    }
+
+    fun checkBackups() = attempt(R.string.ui_check_start_fail) { check.start() }
 
     /** The person's own plans beside the main one. */
     var plans by mutableStateOf<List<Plan>>(emptyList())

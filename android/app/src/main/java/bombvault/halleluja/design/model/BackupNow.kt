@@ -24,7 +24,7 @@ class BackupNow(
         val networks = if (root && store.wifi) savedNetworks() else 0
         api.backup(
             packages, BackupModel.partsWith(root), store.storage?.repo ?: "", store.withoutPermissions,
-            folders, wifi = networks != null && networks > 0,
+            folders, wifi = networks != null && networks > 0, keep = store.keep,
         )
         store.lastRun = System.currentTimeMillis() / 1000
         return networks != null

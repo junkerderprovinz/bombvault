@@ -226,4 +226,36 @@ class RestoreModelTest {
         assertEquals(listOf(0, 1), m.state.value.backupsOf("a"))
         assertEquals(listOf(0), m.state.value.backupsOf("b"))
     }
+
+    @Test
+    fun aBackupIsProtectedWithEverythingItWrote() = runBlocking {
+        val engine = FakeEngine(
+            "GET /api/android/status" to """{"ok":true,"root":true}""",
+            "GET /api/android/apps" to """{"ok":true,"apps":[]}""",
+            "GET /api/android/versions" to """{"ok":true,"versions":[{"id":2,"package":"a","part":"apk","at":2000010,"bytes":5},{"id":1,"package":"a","part":"apk","at":1000000,"bytes":5}]}""",
+            "GET /api/files" to """{"ok":true,"fileSets":[{"id":"s1","name":"DCIM","path":"DCIM"}]}""",
+            "GET /api/files/sets/s1/snapshots" to """{"ok":true,"snapshots":[{"id":"x1","time":"1970-01-24T03:33:40Z"}]}""",
+            "GET /api/android/runs" to """{"ok":true,"runs":[{"id":"run1","kind":"backup","status":"success","startedAt":2000000,"finishedAt":2000030,"note":"Old"}]}""",
+        )
+        val m = RestoreModel(EngineApi(engine), phoneStore()).also { it.refresh() }
+        assertEquals("Old", m.state.value.run?.by?.note)
+        m.change("Before the trip", true)
+        val body = engine.bodies("PATCH /api/android/backup").single()
+        assertEquals("run1", body.getString("run"))
+        assertEquals("Before the trip", body.getString("note"))
+        assertTrue(body.getBoolean("protected"))
+        assertEquals("[2]", body.getJSONArray("versions").toString())
+        assertEquals("x1", body.getJSONArray("folders").getJSONObject(0).getString("snapshot"))
+    }
+
+    @Test
+    fun aNoteAloneLeavesTheProtectionAsItIs() = runBlocking {
+        val engine = FakeEngine(
+            "GET /api/android/versions" to """{"ok":true,"versions":[{"id":2,"package":"a","part":"apk","at":2000010,"bytes":5}]}""",
+            "GET /api/android/runs" to """{"ok":true,"runs":[{"id":"run1","kind":"backup","status":"success","startedAt":2000000,"finishedAt":2000030}]}""",
+        )
+        val m = RestoreModel(EngineApi(engine), phoneStore()).also { it.refresh() }
+        m.change("Before the trip", false)
+        assertFalse(engine.bodies("PATCH /api/android/backup").single().has("protected"))
+    }
 }

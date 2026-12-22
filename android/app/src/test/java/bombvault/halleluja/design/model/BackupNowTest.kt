@@ -45,6 +45,13 @@ class BackupNowTest {
     }
 
     @Test
+    fun theChosenNumberOfBackupsGoesAlong() = runBlocking {
+        val engine = engine(root = true)
+        backup(engine, phoneStore().also { it.keep = 7 }).start()
+        assertEquals(7, sent(engine).getInt("keep"))
+    }
+
+    @Test
     fun withoutRootOnlyTheInstallersAreAskedFor() = runBlocking {
         val engine = engine(root = false)
         assertTrue(backup(engine).start())

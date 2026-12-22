@@ -144,7 +144,15 @@ fun nextInText(at: Long): String {
 fun timingInText(t: Timing): String = if (t.rhythm == Rhythm.Weekdays) timingText(t) else startSmall(timingText(t))
 
 @Composable
-fun conditionsText(wifi: Boolean, charging: Boolean): String = stringResource(
+fun conditionsText(c: AppController): String {
+    val battery = c.minBattery
+    if (battery == 0) return linkText(c.onlyWifi, c.onlyCharging)
+    val level = stringResource(R.string.ui_cond_battery, battery)
+    return if (c.onlyWifi || c.onlyCharging) linkText(c.onlyWifi, c.onlyCharging) + ", " + level else level
+}
+
+@Composable
+private fun linkText(wifi: Boolean, charging: Boolean): String = stringResource(
     when {
         wifi && charging -> R.string.ui_cond_wifi_charge
         wifi -> R.string.ui_cond_wifi

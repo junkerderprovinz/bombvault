@@ -89,7 +89,7 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
             val apps = api.apps().associateBy { it.packageName }
             val versions = api.allVersions().filter { it.part != RestoreUi.WIFI }.groupBy { it.packageName }
             val folders = api.fileSets().flatMap { set ->
-                api.snapshots(set.id).map { FolderStand(set.id, set.name, set.path.trim('/'), it.id, it.at, it.bytes) }
+                api.snapshots(set.id).map { FolderStand(set.id, set.name, set.path.trim('/'), it.id, it.at, it.bytes, it.protected) }
             }
             val noted = api.phoneRuns(EVENTS)
             val runs = backupRuns(versions, folders, noted)
@@ -114,6 +114,16 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
 
     fun choose(i: Int) = ui.update { it.copy(chosen = i) }
 
+    /** Writes [note] on the chosen backup and protects what it wrote, or gives that free again. */
+    suspend fun change(note: String, protected: Boolean) {
+        val run = ui.value.run ?: return
+        api.changeBackup(
+            run.by?.id.orEmpty(), run.ownVersions.map { it.id }, run.ownFolders.associate { it.setId to it.snapshotId },
+            note.takeIf { run.by != null }, protected.takeIf { it != run.protected },
+        )
+        refresh()
+    }
+
     /** Opens the window for a lot, or for what is [picked]: apps by package, folders by their set and the Wi-Fi networks by [RestoreUi.WIFI]. */
     fun open(scope: Scope, picked: Set<String> = emptySet()) = ui.update { s ->
         val run = s.run ?: return@update s
@@ -137,17 +147,17 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
 
     fun close() = ui.update { it.copy(sheet = null) }
 
-    fun togglePart(part: Part) = change { it.copy(parts = if (part in it.parts) it.parts - part else it.parts + part) }
+    fun togglePart(part: Part) = sheet { it.copy(parts = if (part in it.parts) it.parts - part else it.parts + part) }
 
-    fun toggleDeviceIds() = change { it.copy(deviceIds = !it.deviceIds) }
+    fun toggleDeviceIds() = sheet { it.copy(deviceIds = !it.deviceIds) }
 
-    fun target(path: String?) = change { it.copy(target = path) }
+    fun target(path: String?) = sheet { it.copy(target = path) }
 
     suspend fun restore() {
         val s = ui.value
         val sheet = s.sheet ?: return
         val run = s.run ?: return
-        change { it.copy(phase = Sheet.Phase.Running, percent = 0, problem = null) }
+        sheet { it.copy(phase = Sheet.Phase.Running, percent = 0, problem = null) }
         try {
             if (sheet.packages.isNotEmpty() && sheet.parts.isNotEmpty()) restoreApps(s, sheet, run)
             for (folder in sheet.folders) restoreFolder(folder, sheet.target)
@@ -155,9 +165,9 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
                 api.restoreWifi()
                 follow {}
             }
-            change { it.copy(phase = Sheet.Phase.Done, percent = 100) }
+            sheet { it.copy(phase = Sheet.Phase.Done, percent = 100) }
         } catch (e: EngineRefused) {
-            change { it.copy(phase = Sheet.Phase.Error, problem = e.message) }
+            sheet { it.copy(phase = Sheet.Phase.Error, problem = e.message) }
         }
     }
 
@@ -165,7 +175,7 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
         val parts = sheet.parts.map { it.engine } + if (s.root && sheet.target == null && Part.App in sheet.parts) listOf(PERMISSIONS) else emptyList()
         val wanted = run.versions.filter { it.packageName in sheet.packages && it.part in parts }
         api.restoreVersions(wanted.map { it.id }, sheet.deviceIds && sheet.target == null, sheet.target)
-        follow { percent -> change { it.copy(percent = percent) } }
+        follow { percent -> sheet { it.copy(percent = percent) } }
     }
 
     private suspend fun follow(onPercent: (Int) -> Unit) {
@@ -194,7 +204,7 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
         }
     }
 
-    private inline fun change(to: (Sheet) -> Sheet) = ui.update { s -> s.sheet?.let { s.copy(sheet = to(it)) } ?: s }
+    private inline fun sheet(to: (Sheet) -> Sheet) = ui.update { s -> s.sheet?.let { s.copy(sheet = to(it)) } ?: s }
 
     private companion object {
         const val POLL_MS = 700L

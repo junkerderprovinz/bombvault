@@ -41,6 +41,7 @@ import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimNotice
 import io.github.junkerderprovinz.glimstone.GlimNoticeTone
 import io.github.junkerderprovinz.glimstone.GlimPictures
+import io.github.junkerderprovinz.glimstone.GlimProgressBar
 import io.github.junkerderprovinz.glimstone.GlimStorageMarks
 import io.github.junkerderprovinz.glimstone.GlimText
 import kotlinx.coroutines.Job
@@ -81,11 +82,29 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
         if (room.cardMissing) GlimNotice(stringResource(R.string.ui_need_card), tone = GlimNoticeTone.Warn)
         if (room.full) Btn(stringResource(R.string.ui_clean), GlimGlyphs.prune, { c.window = Window.Cleanup }, Modifier.align(Alignment.End))
     }
+    if (c.phoneMode && c.storageChoice != null) CheckCard(c)
     Card(stringResource(R.string.ui_stor_new)) {
         ListRow(stringResource(R.string.ui_stor_phone), glyph = GlimGlyphs.phone, onClick = { c.window = Window.PickFolder(FolderUse.Storage) })
         ListRow(stringResource(R.string.ui_stor_net), glyph = GlimGlyphs.network, onClick = { c.window = Window.PickPlace(NETWORK) })
         ListRow(stringResource(R.string.ui_stor_cloud), glyph = GlimGlyphs.cloud, onClick = { c.window = Window.PickPlace(CLOUD) })
         ListRow(stringResource(R.string.ui_stor_obj), glyph = GlimGlyphs.tabStorage, onClick = { c.window = Window.PickPlace(OBJECTS) })
+    }
+}
+
+/** Reads part of the backups when asked and says how that went. */
+@Composable
+private fun CheckCard(c: AppController) = Card(stringResource(R.string.ui_check), stringResource(R.string.ui_check_tip)) {
+    val job by c.check.state.collectAsState()
+    LaunchedEffect(Unit) { c.followCheck() }
+    val state = when {
+        job.running -> stringResource(R.string.ui_check_running)
+        job.endedAt == 0L -> null
+        job.error.isEmpty() -> stringResource(R.string.ui_check_ok)
+        else -> stringResource(R.string.ui_check_bad)
+    }
+    if (job.running) GlimProgressBar(null, state.orEmpty())
+    ListRow(state ?: stringResource(R.string.ui_check_never), sub = if (job.endedAt > 0) listOf(whenText(job.endedAt), job.error).filter { it.isNotEmpty() }.joinToString(" · ") else null) {
+        if (!job.running) Btn(stringResource(R.string.ui_check_go), GlimGlyphs.search, { c.checkBackups() })
     }
 }
 

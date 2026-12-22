@@ -70,7 +70,7 @@ fun BackupScreen(c: AppController) = TabPage(c, stringResource(R.string.ui_tab_b
 
 @Composable
 private fun PlansCard(c: AppController) = Card(stringResource(R.string.ui_card_plans), stringResource(R.string.ui_plans_tip)) {
-    val timing = if (c.scheduleOn) timingText(c.timing) + ", " + conditionsText(c.onlyWifi, c.onlyCharging) else stringResource(R.string.ui_sched_off)
+    val timing = if (c.scheduleOn) timingText(c.timing) + ", " + conditionsText(c) else stringResource(R.string.ui_sched_off)
     ListRow(
         stringResource(R.string.ui_plan_main), glyph = GlimGlyphs.schedules,
         sub = stringResource(R.string.ui_tab_backup) + " · " + timing,

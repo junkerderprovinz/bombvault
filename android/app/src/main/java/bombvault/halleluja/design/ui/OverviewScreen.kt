@@ -144,7 +144,7 @@ private fun NextLine(c: AppController) = Row(horizontalArrangement = Arrangement
     val quiet = GlimTheme.colors.stoneTextSub
     GlimGlyph(GlimGlyphs.clock, size = 16.dp, color = quiet)
     val next = soonest(c.nextRun, c.plans)?.let { nextInText(it) } ?: if (c.scheduleOn) timingInText(c.timing) else null
-    val text = if (next != null) stringResource(R.string.ui_next_line, next, conditionsText(c.onlyWifi, c.onlyCharging)) else stringResource(R.string.ui_sched_off)
+    val text = if (next != null) stringResource(R.string.ui_next_line, next, conditionsText(c)) else stringResource(R.string.ui_sched_off)
     GlimText(text, step = GlimTextStep.Subline, color = quiet)
 }
 

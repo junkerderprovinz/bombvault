@@ -106,7 +106,7 @@ class BackupModel(
 
     suspend fun backup(packages: List<String>) {
         try {
-            api.backup(packages, partsWith(ui.value.root), store.storage?.repo ?: "", store.withoutPermissions)
+            api.backup(packages, partsWith(ui.value.root), store.storage?.repo ?: "", store.withoutPermissions, keep = store.keep)
             store.lastRun = System.currentTimeMillis() / 1000
         } finally {
             refresh()
