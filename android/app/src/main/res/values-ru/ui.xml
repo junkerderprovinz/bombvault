@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Нужен root.</string>
     <string name="ui_restoring">Восстанавливаю</string>
     <string name="ui_restored">Всё вернулось</string>
-    <string name="ui_restored_restart">Сейчас оболочка Android один раз перезапустится.</string>
+    <string name="ui_restored_restart">Сейчас телефон один раз перезагрузится.</string>
     <string name="ui_failed_title">Не получилось</string>
     <string name="ui_restore_failed_sub">Место хранения было недоступно. Ничего не потеряно.</string>
     <string name="ui_choose_server">Выбрать экземпляр</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Исходное место</string>
     <string name="ui_where_origin_tip">Каждый файл вернётся туда, откуда был скопирован. Одинаковые файлы останутся как есть.</string>
     <string name="ui_reset">Сбросить</string>
-    <string name="ui_devid_tip">В конце оболочка Android один раз перезапустится, то есть строка состояния и главный экран. Возвращённые настройки начнут действовать только после этого. Это займёт совсем немного времени.</string>
+    <string name="ui_devid_tip">В конце телефон один раз перезагрузится. Возвращённые настройки начнут действовать только после этого.</string>
     <string name="ui_pick_storage">Где хранить копию?</string>
     <string name="ui_pick_restore">Куда вернуть?</string>
     <string name="ui_pick_volume">Хранилище</string>

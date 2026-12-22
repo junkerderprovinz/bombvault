@@ -99,7 +99,7 @@
     <string name="ui_needs_root">需要 Root。</string>
     <string name="ui_restoring">正在恢复</string>
     <string name="ui_restored">全部已恢复</string>
-    <string name="ui_restored_restart">Android 界面现在会重启一次。</string>
+    <string name="ui_restored_restart">你的手机现在会重启一次。</string>
     <string name="ui_failed_title">没有成功</string>
     <string name="ui_restore_failed_sub">存储位置无法访问。没有丢失任何东西。</string>
     <string name="ui_choose_server">选择实例</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">原来的位置</string>
     <string name="ui_where_origin_tip">每个文件都会回到备份时的位置。相同的文件保持不变。</string>
     <string name="ui_reset">重置</string>
-    <string name="ui_devid_tip">最后 Android 界面会重启一次，也就是状态栏和主屏幕。恢复的设置在那之后才会生效。只需片刻。</string>
+    <string name="ui_devid_tip">最后你的手机会重启一次。恢复的设置在那之后才会生效。</string>
     <string name="ui_pick_storage">备份要保存在哪里？</string>
     <string name="ui_pick_restore">要恢复到哪里？</string>
     <string name="ui_pick_volume">存储</string>

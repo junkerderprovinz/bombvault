@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Reikia root.</string>
     <string name="ui_restoring">Atkuriu</string>
     <string name="ui_restored">Viskas sugrįžo</string>
-    <string name="ui_restored_restart">Android sąsaja dabar persikraus vieną kartą.</string>
+    <string name="ui_restored_restart">Tavo telefonas dabar persikraus vieną kartą.</string>
     <string name="ui_failed_title">Nepavyko</string>
     <string name="ui_restore_failed_sub">Saugojimo vietos nepavyko pasiekti. Nieko nepamesta.</string>
     <string name="ui_choose_server">Pasirinkti egzempliorių</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Pradinė vieta</string>
     <string name="ui_where_origin_tip">Kiekvienas failas grįžta ten, iš kur buvo nukopijuotas. Vienodi failai lieka tokie, kokie yra.</string>
     <string name="ui_reset">Atstatyti</string>
-    <string name="ui_devid_tip">Pabaigoje Android sąsaja vieną kartą persikrauna, tai yra būsenos juosta ir pradžios ekranas. Atkurti nustatymai įsigalioja tik po to. Tai trunka tik akimirką.</string>
+    <string name="ui_devid_tip">Pabaigoje tavo telefonas vieną kartą persikrauna. Atkurti nustatymai įsigalioja tik po to.</string>
     <string name="ui_pick_storage">Kur laikyti kopiją?</string>
     <string name="ui_pick_restore">Kur grąžinti?</string>
     <string name="ui_pick_volume">Saugykla</string>

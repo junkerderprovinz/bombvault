@@ -180,7 +180,7 @@ func (e *Engine) queueSSAID(ctx context.Context, app App, value string) {
 
 // WriteSSAID puts every device ID queued by the restores of this run into the
 // system's file in one go and returns how many it wrote. Android keeps the
-// values in memory, so they only hold once RestartInterface has run.
+// values in memory, so they only hold once RestartPhone has run.
 func (e *Engine) WriteSSAID(ctx context.Context) (int, error) {
 	entries := e.ssaid
 	e.ssaid = nil
@@ -226,13 +226,12 @@ func (e *Engine) toBinary(ctx context.Context, plain []byte) ([]byte, error) {
 	return os.ReadFile(out) //nolint:gosec // G304: the file xml2abx just wrote into the engine's scratch folder
 }
 
-// RestartInterface restarts the Android runtime, which reloads the device IDs
-// from the file. init restarts the zygote by itself, so the phone keeps an
-// interface even though the engine dies with the apps it shares a process
-// group with, and no root manager's own tool is needed.
-func (e *Engine) RestartInterface(ctx context.Context) error {
-	if _, err := e.Runner.Run(ctx, sysBin+"setprop", "ctl.restart", "zygote"); err != nil {
-		return fmt.Errorf("restarting the Android interface: %w", err)
+// RestartPhone restarts the phone, which reloads the device IDs from the file.
+// Restarting the Android runtime alone does the same on stock Android, but can
+// leave a phone maker's own services, and with them the Wi-Fi, behind.
+func (e *Engine) RestartPhone(ctx context.Context) error {
+	if _, err := e.Runner.Run(ctx, sysBin+"setprop", "sys.powerctl", "reboot"); err != nil {
+		return fmt.Errorf("restarting the phone: %w", err)
 	}
 	return nil
 }

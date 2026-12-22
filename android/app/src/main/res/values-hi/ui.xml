@@ -99,7 +99,7 @@
     <string name="ui_needs_root">रूट चाहिए।</string>
     <string name="ui_restoring">रीस्टोर हो रहा है</string>
     <string name="ui_restored">सब कुछ वापस आ गया</string>
-    <string name="ui_restored_restart">Android का इंटरफ़ेस अब एक बार दोबारा शुरू होगा।</string>
+    <string name="ui_restored_restart">तुम्हारा फ़ोन अब एक बार दोबारा शुरू होगा।</string>
     <string name="ui_failed_title">यह नहीं हो पाया</string>
     <string name="ui_restore_failed_sub">स्टोरेज जगह तक पहुँच नहीं हो पाई। कुछ भी खोया नहीं है।</string>
     <string name="ui_choose_server">इंस्टेंस चुनो</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">मूल जगह</string>
     <string name="ui_where_origin_tip">हर फ़ाइल वहीं लौटती है जहाँ से उसका बैकअप लिया गया था। जो फ़ाइलें एक जैसी हैं, वे वैसी ही रहती हैं।</string>
     <string name="ui_reset">रीसेट करें</string>
-    <string name="ui_devid_tip">आख़िर में Android का इंटरफ़ेस एक बार दोबारा शुरू होता है, यानी स्टेटस बार और होम स्क्रीन। वापस आई सेटिंग उसके बाद ही लागू होती हैं। बस एक पल लगता है।</string>
+    <string name="ui_devid_tip">आख़िर में तुम्हारा फ़ोन एक बार दोबारा शुरू होता है। वापस आई सेटिंग उसके बाद ही लागू होती हैं।</string>
     <string name="ui_pick_storage">बैकअप कहाँ रखना है?</string>
     <string name="ui_pick_restore">इसे कहाँ वापस लाना है?</string>
     <string name="ui_pick_volume">स्टोरेज</string>

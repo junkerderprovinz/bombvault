@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Rootot igényel.</string>
     <string name="ui_restoring">Visszaállítok</string>
     <string name="ui_restored">Minden visszaállt</string>
-    <string name="ui_restored_restart">Az Android felület most egyszer újraindul.</string>
+    <string name="ui_restored_restart">A telefonod most egyszer újraindul.</string>
     <string name="ui_failed_title">Ez nem sikerült</string>
     <string name="ui_restore_failed_sub">A tárhely nem volt elérhető. Semmi sem veszett el.</string>
     <string name="ui_choose_server">Példány kiválasztása</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Eredeti hely</string>
     <string name="ui_where_origin_tip">Minden fájl oda kerül vissza, ahonnan a mentés készült. Az azonos fájlok maradnak, ahogy vannak.</string>
     <string name="ui_reset">Visszaállítás</string>
-    <string name="ui_devid_tip">A végén az Android felület egyszer újraindul, vagyis az állapotsor és a kezdőképernyő. A visszahozott beállítások csak ezután lépnek életbe. Csak egy pillanatig tart.</string>
+    <string name="ui_devid_tip">A végén a telefonod egyszer újraindul. A visszahozott beállítások csak ezután lépnek életbe.</string>
     <string name="ui_pick_storage">Hol legyen a mentés?</string>
     <string name="ui_pick_restore">Hová kerüljön?</string>
     <string name="ui_pick_volume">Tárhely</string>

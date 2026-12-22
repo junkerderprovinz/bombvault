@@ -231,12 +231,12 @@ func TestAMalformedDeviceIDInTheBackupIsNotWritten(t *testing.T) {
 	}
 }
 
-func TestTheInterfaceIsRestartedThroughTheInitServiceControl(t *testing.T) {
+func TestThePhoneIsRestartedThroughInit(t *testing.T) {
 	e, l, _, _, _ := ssaidEngine(t, ssaidXML)
-	if err := e.RestartInterface(context.Background()); err != nil {
+	if err := e.RestartPhone(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if l.index("/system/bin/setprop ctl.restart zygote") < 0 {
+	if l.index("/system/bin/setprop sys.powerctl reboot") < 0 {
 		t.Fatalf("log %v", l.lines)
 	}
 }

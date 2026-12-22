@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Necesită root.</string>
     <string name="ui_restoring">Restaurez</string>
     <string name="ui_restored">Totul a revenit</string>
-    <string name="ui_restored_restart">Interfața Android repornește acum o dată.</string>
+    <string name="ui_restored_restart">Telefonul tău repornește acum o dată.</string>
     <string name="ui_failed_title">Nu a mers</string>
     <string name="ui_restore_failed_sub">Locul de stocare nu a putut fi atins. Nu s-a pierdut nimic.</string>
     <string name="ui_choose_server">Alege instanța</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Locul inițial</string>
     <string name="ui_where_origin_tip">Fiecare fișier se întoarce în locul din care a fost copiat. Fișierele identice rămân așa cum sunt.</string>
     <string name="ui_reset">Resetează</string>
-    <string name="ui_devid_tip">La final interfața Android repornește o dată, adică bara de stare și ecranul de pornire. Setările restaurate se aplică abia după aceea. Durează doar o clipă.</string>
+    <string name="ui_devid_tip">La final telefonul tău repornește o dată. Setările restaurate se aplică abia după aceea.</string>
     <string name="ui_pick_storage">Unde să se păstreze copia?</string>
     <string name="ui_pick_restore">Unde să revină?</string>
     <string name="ui_pick_volume">Stocare</string>

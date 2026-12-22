@@ -50,12 +50,12 @@ type androidHost struct {
 	// ssaidFile replaces the system's file of per-app device IDs.
 	ssaidFile string
 	// restartDelay is how long a run that restored device IDs waits for the
-	// page to show it has ended before the Android interface restarts.
+	// page to show it has ended before the phone restarts.
 	restartDelay time.Duration
 }
 
 // androidRestartDelay is how long the page has to show the end of a run that
-// restored device IDs before the Android interface restarts.
+// restored device IDs before the phone restarts.
 const androidRestartDelay = 3 * time.Second
 
 // androidJob is the run the Apps page shows progress of. Errors keeps what
@@ -561,7 +561,7 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 }
 
 // writeAndroidSSAID writes the device IDs the restores of a run queued, once.
-// It returns what restarts the Android interface so they take hold, or nil
+// It returns what restarts the phone so they take hold, or nil
 // when nothing was written.
 func (s *Service) writeAndroidSSAID(ctx context.Context, eng *androidapps.Engine) func() {
 	n, err := eng.WriteSSAID(ctx)
@@ -573,14 +573,14 @@ func (s *Service) writeAndroidSSAID(ctx context.Context, eng *androidapps.Engine
 		return nil
 	}
 	s.setAndroidJob(func(j *androidJob) {
-		j.Notes = append(j.Notes, fmt.Sprintf("Device IDs of %d apps restored, the Android interface restarts now", n))
+		j.Notes = append(j.Notes, fmt.Sprintf("Device IDs of %d apps restored, the phone restarts now", n))
 	})
 	s.android.mu.Lock()
 	delay := cmp.Or(s.android.restartDelay, androidRestartDelay)
 	s.android.mu.Unlock()
 	return func() {
 		time.Sleep(delay)
-		if err := eng.RestartInterface(context.Background()); err != nil {
+		if err := eng.RestartPhone(context.Background()); err != nil {
 			log.Printf("android: %v", err)
 		}
 	}

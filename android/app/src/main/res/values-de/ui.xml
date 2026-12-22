@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Braucht Root.</string>
     <string name="ui_restoring">Ich stelle wieder her</string>
     <string name="ui_restored">Alles ist zurück</string>
-    <string name="ui_restored_restart">Die Android-Oberfläche startet jetzt einmal neu.</string>
+    <string name="ui_restored_restart">Dein Handy startet jetzt einmal neu.</string>
     <string name="ui_failed_title">Das hat nicht geklappt</string>
     <string name="ui_restore_failed_sub">Der Speicherort war nicht erreichbar. Es ist nichts verloren gegangen.</string>
     <string name="ui_choose_server">Instanz wählen</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Ursprünglicher Ort</string>
     <string name="ui_where_origin_tip">Jede Datei kommt dorthin zurück, wo sie gesichert wurde. Gleiche Dateien bleiben unberührt.</string>
     <string name="ui_reset">Zurücksetzen</string>
-    <string name="ui_devid_tip">Am Ende startet die Android-Oberfläche einmal neu, also Statusleiste und Startbildschirm. Erst danach gelten die zurückgeholten Einstellungen. Das dauert nur einen Moment.</string>
+    <string name="ui_devid_tip">Am Ende startet dein Handy einmal neu. Erst danach gelten die zurückgeholten Einstellungen.</string>
     <string name="ui_pick_storage">Wo soll die Sicherung liegen?</string>
     <string name="ui_pick_restore">Wohin soll es zurück?</string>
     <string name="ui_pick_volume">Speicher</string>

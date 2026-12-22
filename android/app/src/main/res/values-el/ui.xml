@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Θέλει root.</string>
     <string name="ui_restoring">Γίνεται επαναφορά</string>
     <string name="ui_restored">Όλα επανήλθαν</string>
-    <string name="ui_restored_restart">Το περιβάλλον του Android επανεκκινεί τώρα μία φορά.</string>
+    <string name="ui_restored_restart">Το κινητό σου επανεκκινεί τώρα μία φορά.</string>
     <string name="ui_failed_title">Δεν πέτυχε</string>
     <string name="ui_restore_failed_sub">Η θέση αποθήκευσης δεν ήταν προσβάσιμη. Δεν χάθηκε τίποτα.</string>
     <string name="ui_choose_server">Διάλεξε παρουσία</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Αρχική θέση</string>
     <string name="ui_where_origin_tip">Κάθε αρχείο γυρίζει εκεί από όπου αντιγράφηκε. Όσα αρχεία είναι ίδια μένουν όπως είναι.</string>
     <string name="ui_reset">Επαναφορά</string>
-    <string name="ui_devid_tip">Στο τέλος το περιβάλλον του Android επανεκκινεί μία φορά, δηλαδή η γραμμή κατάστασης και η αρχική οθόνη. Οι ρυθμίσεις που επανήλθαν ισχύουν μόνο μετά από αυτό. Κρατάει μόνο μια στιγμή.</string>
+    <string name="ui_devid_tip">Στο τέλος το κινητό σου επανεκκινεί μία φορά. Οι ρυθμίσεις που επανήλθαν ισχύουν μόνο μετά από αυτό.</string>
     <string name="ui_pick_storage">Πού θα μένει το αντίγραφο;</string>
     <string name="ui_pick_restore">Πού θα επιστρέψει;</string>
     <string name="ui_pick_volume">Αποθηκευτικός χώρος</string>

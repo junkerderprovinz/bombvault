@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Nécessite root.</string>
     <string name="ui_restoring">Restauration en cours</string>
     <string name="ui_restored">Tout est revenu</string>
-    <string name="ui_restored_restart">L\'interface Android redémarre une fois maintenant.</string>
+    <string name="ui_restored_restart">Ton téléphone redémarre une fois maintenant.</string>
     <string name="ui_failed_title">Ça n\'a pas marché</string>
     <string name="ui_restore_failed_sub">Le lieu de stockage n\'était pas accessible. Rien n\'est perdu.</string>
     <string name="ui_choose_server">Choisir une instance</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Emplacement d\'origine</string>
     <string name="ui_where_origin_tip">Chaque fichier retourne là où il a été sauvegardé. Les fichiers identiques restent tels quels.</string>
     <string name="ui_reset">Réinitialiser</string>
-    <string name="ui_devid_tip">À la fin, l\'interface Android redémarre une fois, c\'est-à-dire la barre d\'état et l\'écran d\'accueil. Les réglages restaurés ne s\'appliquent qu\'après. Ça ne prend qu\'un instant.</string>
+    <string name="ui_devid_tip">À la fin, ton téléphone redémarre une fois. Les réglages restaurés ne s\'appliquent qu\'après.</string>
     <string name="ui_pick_storage">Où conserver la sauvegarde ?</string>
     <string name="ui_pick_restore">Où veux-tu le restaurer ?</string>
     <string name="ui_pick_volume">Stockage</string>

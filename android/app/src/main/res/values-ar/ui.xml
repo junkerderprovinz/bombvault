@@ -99,7 +99,7 @@
     <string name="ui_needs_root">يحتاج إلى الروت.</string>
     <string name="ui_restoring">أستعيد الآن</string>
     <string name="ui_restored">عاد كل شيء</string>
-    <string name="ui_restored_restart">ستُعاد تشغيل واجهة أندرويد الآن مرة واحدة.</string>
+    <string name="ui_restored_restart">سيُعاد تشغيل هاتفك الآن مرة واحدة.</string>
     <string name="ui_failed_title">لم ينجح الأمر</string>
     <string name="ui_restore_failed_sub">تعذر الوصول إلى مكان التخزين. لم يضع شيء.</string>
     <string name="ui_choose_server">اختر مثيلًا</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">المكان الأصلي</string>
     <string name="ui_where_origin_tip">يعود كل ملف إلى المكان الذي نُسخ منه. الملفات المتطابقة تبقى كما هي.</string>
     <string name="ui_reset">إعادة تعيين</string>
-    <string name="ui_devid_tip">في النهاية يُعاد تشغيل واجهة أندرويد مرة واحدة، أي شريط الحالة والشاشة الرئيسية. لا تسري الإعدادات المستعادة إلا بعد ذلك. يستغرق هذا لحظة فقط.</string>
+    <string name="ui_devid_tip">في النهاية يُعاد تشغيل هاتفك مرة واحدة. لا تسري الإعدادات المستعادة إلا بعد ذلك.</string>
     <string name="ui_pick_storage">أين تُحفظ النسخة؟</string>
     <string name="ui_pick_restore">إلى أين تعود؟</string>
     <string name="ui_pick_volume">التخزين</string>

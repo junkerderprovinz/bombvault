@@ -73,7 +73,7 @@ func (p phone) restorePermissions(t *testing.T, body string) {
 func (p phone) restarted() bool {
 	for i := 0; i < 100; i++ {
 		for _, l := range p.log.snapshot() {
-			if l == "/system/bin/setprop ctl.restart zygote" {
+			if l == "/system/bin/setprop sys.powerctl reboot" {
 				return true
 			}
 		}
@@ -82,7 +82,7 @@ func (p phone) restarted() bool {
 	return false
 }
 
-func TestRestoringWithTheSwitchOnWritesTheDeviceIDAndRestartsTheInterfaceLast(t *testing.T) {
+func TestRestoringWithTheSwitchOnWritesTheDeviceIDAndRestartsThePhoneLast(t *testing.T) {
 	p, file := phoneWithDeviceIDs(t)
 	p.restorePermissions(t, `{"ssaid":true}`)
 	if !p.restarted() {
@@ -93,12 +93,12 @@ func TestRestoringWithTheSwitchOnWritesTheDeviceIDAndRestartsTheInterfaceLast(t 
 		t.Fatalf("file %s", b)
 	}
 	lines := p.log.snapshot()
-	if lines[len(lines)-1] != "/system/bin/setprop ctl.restart zygote" {
+	if lines[len(lines)-1] != "/system/bin/setprop sys.powerctl reboot" {
 		t.Fatalf("the restart has to come last: %v", lines)
 	}
 }
 
-func TestRestoringWithTheSwitchOffLeavesTheDeviceIDsAndTheInterfaceAlone(t *testing.T) {
+func TestRestoringWithTheSwitchOffLeavesTheDeviceIDsAloneAndRestartsNothing(t *testing.T) {
 	p, file := phoneWithDeviceIDs(t)
 	p.restorePermissions(t, `{}`)
 	time.Sleep(50 * time.Millisecond)

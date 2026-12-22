@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Kræver root.</string>
     <string name="ui_restoring">Gendanner</string>
     <string name="ui_restored">Alt er tilbage</string>
-    <string name="ui_restored_restart">Androids brugerflade genstarter nu én gang.</string>
+    <string name="ui_restored_restart">Din telefon genstarter nu én gang.</string>
     <string name="ui_failed_title">Det lykkedes ikke</string>
     <string name="ui_restore_failed_sub">Lagringsstedet kunne ikke nås. Intet er gået tabt.</string>
     <string name="ui_choose_server">Vælg instans</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Oprindeligt sted</string>
     <string name="ui_where_origin_tip">Hver fil kommer tilbage dertil, hvor den lå. Filer, der er ens, forbliver, som de er.</string>
     <string name="ui_reset">Nulstil</string>
-    <string name="ui_devid_tip">Til sidst genstarter Androids brugerflade én gang, altså statuslinjen og startskærmen. Først derefter gælder de gendannede indstillinger. Det tager kun et øjeblik.</string>
+    <string name="ui_devid_tip">Til sidst genstarter din telefon én gang. Først derefter gælder de gendannede indstillinger.</string>
     <string name="ui_pick_storage">Hvor skal sikkerhedskopien gemmes?</string>
     <string name="ui_pick_restore">Hvor skal det hen?</string>
     <string name="ui_pick_volume">Lager</string>

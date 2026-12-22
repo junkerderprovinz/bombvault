@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Treba root.</string>
     <string name="ui_restoring">Vraćam</string>
     <string name="ui_restored">Sve je vraćeno</string>
-    <string name="ui_restored_restart">Android sučelje se sada jednom ponovno pokreće.</string>
+    <string name="ui_restored_restart">Tvoj se telefon sada jednom ponovno pokreće.</string>
     <string name="ui_failed_title">To nije uspjelo</string>
     <string name="ui_restore_failed_sub">Mjesto pohrane nije bilo dostupno. Ništa nije izgubljeno.</string>
     <string name="ui_choose_server">Odaberi instancu</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Izvorno mjesto</string>
     <string name="ui_where_origin_tip">Svaka se datoteka vraća tamo odakle je kopirana. Iste datoteke ostaju kakve jesu.</string>
     <string name="ui_reset">Poništi</string>
-    <string name="ui_devid_tip">Na kraju se Android sučelje jednom ponovno pokreće, to jest traka stanja i početni zaslon. Vraćene postavke vrijede tek nakon toga. To traje samo trenutak.</string>
+    <string name="ui_devid_tip">Na kraju se tvoj telefon jednom ponovno pokreće. Vraćene postavke vrijede tek nakon toga.</string>
     <string name="ui_pick_storage">Gdje će se čuvati sigurnosna kopija?</string>
     <string name="ui_pick_restore">Kamo treba vratiti?</string>
     <string name="ui_pick_volume">Pohrana</string>

@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Vajadzīgs root.</string>
     <string name="ui_restoring">Atjaunoju</string>
     <string name="ui_restored">Viss ir atpakaļ</string>
-    <string name="ui_restored_restart">Android saskarne tagad vienreiz pārstartēsies.</string>
+    <string name="ui_restored_restart">Tavs tālrunis tagad vienreiz pārstartēsies.</string>
     <string name="ui_failed_title">Tas neizdevās</string>
     <string name="ui_restore_failed_sub">Glabāšanas vieta nebija sasniedzama. Nekas nav pazudis.</string>
     <string name="ui_choose_server">Izvēlēties instanci</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Sākotnējā vieta</string>
     <string name="ui_where_origin_tip">Katrs fails atgriežas tur, no kurienes tas tika dublēts. Vienādie faili paliek, kā ir.</string>
     <string name="ui_reset">Atiestatīt</string>
-    <string name="ui_devid_tip">Beigās Android saskarne vienreiz pārstartējas, tas ir, statusa josla un sākuma ekrāns. Atgūtie iestatījumi sāk darboties tikai pēc tam. Tas aizņem tikai brīdi.</string>
+    <string name="ui_devid_tip">Beigās tavs tālrunis vienreiz pārstartējas. Atgūtie iestatījumi sāk darboties tikai pēc tam.</string>
     <string name="ui_pick_storage">Kur glabāt dublējumu?</string>
     <string name="ui_pick_restore">Uz kurieni atjaunot?</string>
     <string name="ui_pick_volume">Krātuve</string>

@@ -65,7 +65,7 @@ The data of an app comes back exactly as it was backed up, and what the app save
 
 If an app doesn't run on this phone, BombVault says so before you start. When you install an app again that still has data in a backup, a notification offers to bring it back. This needs root.
 
-With root you can also take over the device ID of the apps. The Android interface then restarts once at the end.
+With root you can also take over the device ID of the apps. The phone then restarts once at the end.
 
 ### Moving to a new phone {#move}
 

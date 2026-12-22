@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Krefst root.</string>
     <string name="ui_restoring">Endurheimti</string>
     <string name="ui_restored">Allt er komið aftur</string>
-    <string name="ui_restored_restart">Android viðmótið endurræsist einu sinni núna.</string>
+    <string name="ui_restored_restart">Síminn þinn endurræsist einu sinni núna.</string>
     <string name="ui_failed_title">Þetta tókst ekki</string>
     <string name="ui_restore_failed_sub">Ekki náðist samband við geymslustaðinn. Ekkert tapaðist.</string>
     <string name="ui_choose_server">Velja tilvik</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Upprunalegur staður</string>
     <string name="ui_where_origin_tip">Hver skrá fer aftur þangað sem hún var. Skrár sem eru eins haldast óbreyttar.</string>
     <string name="ui_reset">Endurstilla</string>
-    <string name="ui_devid_tip">Í lokin endurræsist Android viðmótið einu sinni, það er stöðustikan og heimaskjárinn. Endurheimtu stillingarnar taka fyrst gildi eftir það. Þetta tekur bara smástund.</string>
+    <string name="ui_devid_tip">Í lokin endurræsist síminn þinn einu sinni. Endurheimtu stillingarnar taka fyrst gildi eftir það.</string>
     <string name="ui_pick_storage">Hvar á afritið að vera geymt?</string>
     <string name="ui_pick_restore">Hvert á það að fara?</string>
     <string name="ui_pick_volume">Geymsla</string>

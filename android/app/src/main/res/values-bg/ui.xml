@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Изисква root.</string>
     <string name="ui_restoring">Възстановявам</string>
     <string name="ui_restored">Всичко е върнато</string>
-    <string name="ui_restored_restart">Интерфейсът на Android се рестартира сега веднъж.</string>
+    <string name="ui_restored_restart">Телефонът ти се рестартира сега веднъж.</string>
     <string name="ui_failed_title">Не се получи</string>
     <string name="ui_restore_failed_sub">Мястото за съхранение не беше достъпно. Нищо не е загубено.</string>
     <string name="ui_choose_server">Избери инстанция</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Първоначално място</string>
     <string name="ui_where_origin_tip">Всеки файл се връща там, откъдето е архивиран. Еднаквите файлове остават както са.</string>
     <string name="ui_reset">Нулиране</string>
-    <string name="ui_devid_tip">Накрая интерфейсът на Android се рестартира веднъж, тоест лентата на състоянието и началният екран. Върнатите настройки важат едва след това. Отнема само миг.</string>
+    <string name="ui_devid_tip">Накрая телефонът ти се рестартира веднъж. Върнатите настройки важат едва след това.</string>
     <string name="ui_pick_storage">Къде да стои архивът?</string>
     <string name="ui_pick_restore">Къде да се върне?</string>
     <string name="ui_pick_volume">Съхранение</string>

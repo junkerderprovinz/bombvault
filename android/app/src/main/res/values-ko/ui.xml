@@ -99,7 +99,7 @@
     <string name="ui_needs_root">root가 필요해요.</string>
     <string name="ui_restoring">복원하는 중</string>
     <string name="ui_restored">모두 돌아왔어요</string>
-    <string name="ui_restored_restart">이제 Android 화면이 한 번 다시 시작돼요.</string>
+    <string name="ui_restored_restart">이제 휴대폰이 한 번 다시 시작돼요.</string>
     <string name="ui_failed_title">잘 안 됐어요</string>
     <string name="ui_restore_failed_sub">저장 위치에 연결할 수 없었어요. 잃어버린 건 없어요.</string>
     <string name="ui_choose_server">인스턴스 고르기</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">원래 위치</string>
     <string name="ui_where_origin_tip">모든 파일이 백업했던 자리로 돌아가요. 똑같은 파일은 그대로 둬요.</string>
     <string name="ui_reset">초기화</string>
-    <string name="ui_devid_tip">마지막에 Android 화면, 즉 상태 표시줄과 홈 화면이 한 번 다시 시작돼요. 되돌린 설정은 그다음부터 적용돼요. 잠깐이면 끝나요.</string>
+    <string name="ui_devid_tip">마지막에 휴대폰이 한 번 다시 시작돼요. 되돌린 설정은 그다음부터 적용돼요.</string>
     <string name="ui_pick_storage">백업을 어디에 보관할까요?</string>
     <string name="ui_pick_restore">어디로 되돌릴까요?</string>
     <string name="ui_pick_volume">저장 공간</string>

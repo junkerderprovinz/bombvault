@@ -99,7 +99,7 @@
     <string name="ui_needs_root">Треба root.</string>
     <string name="ui_restoring">Враћам</string>
     <string name="ui_restored">Све је враћено</string>
-    <string name="ui_restored_restart">Android окружење ће се сада једном рестартовати.</string>
+    <string name="ui_restored_restart">Телефон ће се сада једном рестартовати.</string>
     <string name="ui_failed_title">То није успело</string>
     <string name="ui_restore_failed_sub">Место чувања није било доступно. Ништа није изгубљено.</string>
     <string name="ui_choose_server">Изабери инстанцу</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">Првобитно место</string>
     <string name="ui_where_origin_tip">Свака датотека се враћа тамо одакле је сачувана. Исте датотеке остају какве јесу.</string>
     <string name="ui_reset">Ресетуј</string>
-    <string name="ui_devid_tip">На крају се Android окружење једном рестартује, то јест статусна трака и почетни екран. Враћена подешавања важе тек после тога. Траје само тренутак.</string>
+    <string name="ui_devid_tip">На крају се телефон једном рестартује. Враћена подешавања важе тек после тога.</string>
     <string name="ui_pick_storage">Где бекап треба да се чува?</string>
     <string name="ui_pick_restore">Где треба да се врати?</string>
     <string name="ui_pick_volume">Складиште</string>

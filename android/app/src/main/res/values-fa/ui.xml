@@ -99,7 +99,7 @@
     <string name="ui_needs_root">به روت نیاز داره.</string>
     <string name="ui_restoring">در حال بازیابی</string>
     <string name="ui_restored">همه چیز برگشت</string>
-    <string name="ui_restored_restart">رابط اندروید الان یک بار دوباره شروع می‌شه.</string>
+    <string name="ui_restored_restart">گوشی‌ات الان یک بار دوباره راه‌اندازی می‌شود.</string>
     <string name="ui_failed_title">نشد</string>
     <string name="ui_restore_failed_sub">به محل ذخیره دسترسی نبود. چیزی از دست نرفته.</string>
     <string name="ui_choose_server">انتخاب نمونه</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">جای اصلی</string>
     <string name="ui_where_origin_tip">هر فایل به همان جایی برمی‌گرده که از آن پشتیبان گرفته شده. فایل‌های یکسان دست‌نخورده می‌مونن.</string>
     <string name="ui_reset">بازنشانی</string>
-    <string name="ui_devid_tip">در پایان رابط اندروید یک بار دوباره شروع می‌شود، یعنی نوار وضعیت و صفحهٔ اصلی. تنظیمات برگشته فقط بعد از آن اعمال می‌شوند. فقط یک لحظه طول می‌کشد.</string>
+    <string name="ui_devid_tip">در پایان گوشی‌ات یک بار دوباره راه‌اندازی می‌شود. تنظیمات برگشته فقط بعد از آن اعمال می‌شوند.</string>
     <string name="ui_pick_storage">پشتیبان کجا نگه داشته بشه؟</string>
     <string name="ui_pick_restore">کجا برگرده؟</string>
     <string name="ui_pick_volume">فضای ذخیره‌سازی</string>

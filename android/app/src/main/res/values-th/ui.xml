@@ -99,7 +99,7 @@
     <string name="ui_needs_root">ต้องใช้ root</string>
     <string name="ui_restoring">กำลังกู้คืน</string>
     <string name="ui_restored">ทุกอย่างกลับมาแล้ว</string>
-    <string name="ui_restored_restart">อินเทอร์เฟซ Android จะรีสตาร์ตหนึ่งครั้งตอนนี้</string>
+    <string name="ui_restored_restart">โทรศัพท์ของคุณจะรีสตาร์ตหนึ่งครั้งตอนนี้</string>
     <string name="ui_failed_title">ไม่สำเร็จ</string>
     <string name="ui_restore_failed_sub">เชื่อมต่อที่เก็บข้อมูลไม่ได้ ไม่มีอะไรสูญหาย</string>
     <string name="ui_choose_server">เลือกอินสแตนซ์</string>
@@ -326,7 +326,7 @@
     <string name="ui_where_origin">ตำแหน่งเดิม</string>
     <string name="ui_where_origin_tip">ทุกไฟล์จะกลับไปอยู่ที่เดิมตอนสำรองข้อมูล ไฟล์ที่เหมือนกันจะคงไว้ตามเดิม</string>
     <string name="ui_reset">รีเซ็ต</string>
-    <string name="ui_devid_tip">ตอนท้าย อินเทอร์เฟซ Android จะรีสตาร์ตหนึ่งครั้ง ซึ่งก็คือแถบสถานะและหน้าจอหลัก การตั้งค่าที่กู้คืนจะมีผลหลังจากนั้น ใช้เวลาแค่ครู่เดียว</string>
+    <string name="ui_devid_tip">ตอนท้าย โทรศัพท์ของคุณจะรีสตาร์ตหนึ่งครั้ง การตั้งค่าที่กู้คืนจะมีผลหลังจากนั้น</string>
     <string name="ui_pick_storage">จะเก็บข้อมูลสำรองไว้ที่ไหน</string>
     <string name="ui_pick_restore">จะกู้คืนไปที่ไหน</string>
     <string name="ui_pick_volume">ที่จัดเก็บ</string>
