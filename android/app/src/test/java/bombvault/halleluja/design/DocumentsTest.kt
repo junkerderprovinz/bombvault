@@ -82,6 +82,14 @@ class DocumentsTest {
     }
 
     @Test
+    fun anOlderWebViewAlsoNeedsTheSheetMadeForIt() {
+        assertEquals(listOf("/assets/index-BUUuaLvF.js", "/assets/index-Dp42edRJ.css", "/assets/index-Dp42edRJ.older.css"), bundlesOf(index, older = true))
+        assertTrue(needsOlderStyles("109.0.5414.86"))
+        assertFalse(needsOlderStyles("111.0.5563.58"))
+        assertFalse(needsOlderStyles(null))
+    }
+
+    @Test
     fun aDocumentIsReadyOnlyWhileEveryBundleItLoadsIsOnThePhone() {
         val bundles = Bundles(tmp.newFolder())
         val js = PageAnswer(200, mapOf("Content-Type" to "text/javascript"), "js".toByteArray())

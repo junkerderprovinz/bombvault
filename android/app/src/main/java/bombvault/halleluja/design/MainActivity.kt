@@ -27,6 +27,7 @@ import android.util.Base64
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.webkit.WebView
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -182,7 +183,7 @@ class MainActivity : ComponentActivity(), Host {
         AppParts.servers = servers
         AppParts.pairing = pairing
         AppParts.routes = routes
-        pages = RelayPages(pairing, servers, cacheDir)
+        pages = RelayPages(pairing, servers, cacheDir, needsOlderStyles(WebView.getCurrentWebViewPackage()?.versionName))
         AppParts.pages = pages
 
         publish()
