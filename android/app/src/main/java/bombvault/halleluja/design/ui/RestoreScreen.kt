@@ -49,8 +49,8 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
     Card(stringResource(R.string.ui_card_stand), stringResource(R.string.ui_restore_tip)) {
         ListRow(whenText(run.at), sub = listOfNotNull(contentsOf(run), run.by?.note?.ifEmpty { null }).joinToString(" · "), onClick = { c.window = Window.OneBackup }) {
             if (run.protected) OkBadge(stringResource(R.string.ui_protected))
-            Btn(stringResource(R.string.ui_change), GlimGlyphs.pencil, { c.go(AppController.HISTORY) })
         }
+        Btn(stringResource(R.string.ui_change), GlimGlyphs.pencil, { c.go(AppController.HISTORY) }, Modifier.fillMaxWidth())
     }
     if (run.packages.isNotEmpty()) {
         Card(stringResource(R.string.ui_card_quick)) {
