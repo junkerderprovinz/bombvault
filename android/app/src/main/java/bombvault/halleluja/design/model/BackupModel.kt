@@ -18,6 +18,8 @@ data class BackupUi(
     val excluded: Set<String> = emptySet(),
     val withoutPermissions: Set<String> = emptySet(),
     val lastBackup: Long = 0,
+    /** When the newest run of any kind ended. */
+    val lastEnd: Long = 0,
     /** The last backup that ended, or null before the first. */
     val last: PhoneRun? = null,
     val loaded: Boolean = false,
@@ -52,10 +54,15 @@ class BackupModel(
         try {
             val status = api.status()
             val apps = api.apps().filterNot { it.system }.sortedBy { it.label.lowercase() }
-            val last = maxOf(apps.maxOfOrNull { it.lastBackup } ?: 0, ui.value.folders.maxOfOrNull { it.lastBackup } ?: 0)
-            val filesRunning = or(emptyList()) { api.runs().filter { it.running && it.domain == "files" && it.kind == "backup" }.map { it.target } }
+            val runs = or(emptyList()) { api.runs() }
+            val filesRunning = runs.filter { it.running && it.domain == "files" && it.kind == "backup" }.map { it.target }
             val wifi = or(ui.value.wifiSaved) { api.wifi().saved }
-            val ended = or(listOfNotNull(ui.value.last)) { api.phoneRuns() }.firstOrNull { it.kind == "backup" && !it.running }
+            val phoneRuns = or(listOfNotNull(ui.value.last)) { api.phoneRuns() }
+            val ended = phoneRuns.firstOrNull { it.kind == "backup" && !it.running }
+            val lastEnd = maxOf(ui.value.lastEnd, runs.maxOfOrNull { it.finishedAt } ?: 0, phoneRuns.maxOfOrNull { it.finishedAt } ?: 0)
+            // A plan may have run while the app was open.
+            if (lastEnd > ui.value.lastEnd) loadFolders()
+            val last = maxOf(apps.maxOfOrNull { it.lastBackup } ?: 0, ui.value.folders.maxOfOrNull { it.lastBackup } ?: 0)
             val hero = heroOf(
                 storageChosen = store.storage != null,
                 accessAllowed = status.root || status.shizuku || status.storageAccess,
@@ -66,7 +73,7 @@ class BackupModel(
             )
             ui.update {
                 it.copy(
-                    hero = hero, run = status.run, apps = apps, lastBackup = last, last = ended, loaded = true, problem = null,
+                    hero = hero, run = status.run, apps = apps, lastBackup = last, lastEnd = lastEnd, last = ended, loaded = true, problem = null,
                     root = status.root, excluded = store.excluded, withoutPermissions = store.withoutPermissions, wifiSaved = wifi, filesRunning = filesRunning,
                 )
             }

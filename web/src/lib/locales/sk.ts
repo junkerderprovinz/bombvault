@@ -1605,9 +1605,6 @@ const sk: Partial<Translations> = {
   "cadence.cronExWeekdays": "v pracovné dni o 02:30",
   "cadence.cronExMonthly": "1. deň každého mesiaca",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "Hodina",
-  "timePicker.minute": "Minúta",
   "time.justNow": "práve teraz",
   "time.minutesAgo": "one=pred {n} minútou|few=pred {n} minútami|many=pred {n} minúty|other=pred {n} minútami",
   "time.hoursAgo": "one=pred {n} hodinou|few=pred {n} hodinami|many=pred {n} hodiny|other=pred {n} hodinami",

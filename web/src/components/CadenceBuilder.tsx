@@ -288,7 +288,7 @@ export function CadenceBuilder({
         <div className="flex flex-wrap items-center gap-3">
           <span className="min-w-0 flex-1 text-sm text-stone-text group-disabled:text-off">{label}</span>
           {state.mode !== "off" && state.mode !== "cron" && (
-            <TimePicker value={state.time} onChange={(time) => update({ time })} label={t("cadence.time")} hueIndex={hueIndex} />
+            <TimePicker value={state.time} onChange={(time) => update({ time })} label={t("cadence.time")} hueIndex={hueIndex} disabled={disabled} />
           )}
           {strip}
         </div>
@@ -307,12 +307,7 @@ export function CadenceBuilder({
       {!row && state.mode !== "off" && state.mode !== "cron" && (
         <div className="flex items-center gap-3">
           <label className="text-xs text-stone-textMuted w-16 group-disabled:text-off">{t("cadence.time")}</label>
-          <TimePicker
-            value={state.time}
-            onChange={(time) => update({ time })}
-            label={t("cadence.time")}
-            hueIndex={hueIndex}
-          />
+          <TimePicker value={state.time} onChange={(time) => update({ time })} label={t("cadence.time")} hueIndex={hueIndex} disabled={disabled} />
         </div>
       )}
 

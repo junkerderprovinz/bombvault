@@ -212,7 +212,7 @@
     <string name="ui_file_refused">이 설정 파일은 손상되었거나 읽을 수 없습니다.</string>
     <string name="ui_file_refused_kind">BombVault 설정 파일이 아닙니다.</string>
     <string name="ui_file_refused_version">이 파일은 더 새로운 BombVault에서 만든 것입니다. 먼저 앱을 업데이트해 주세요.</string>
-    <string name="ui_files_none">폴더를 찾을 수 없어요. 먼저 모든 파일에 대한 접근을 허용하세요.</string>
+    <string name="ui_files_first">먼저 모든 파일에 대한 접근을 허용하세요.</string>
     <string name="ui_backup_stopped">백업이 중지되었어요</string>
     <string name="ui_key_copy">복사</string>
     <string name="ui_key_copied">키를 복사했어요</string>

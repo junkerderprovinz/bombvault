@@ -68,7 +68,7 @@ class SettingsModelsTest {
     fun aNewPlanBacksUpTheChosenParts() = runBlocking {
         val engine = Engine()
         ScheduleModel(EngineApi(engine), phoneStore()).add("Photos", Timing(Rhythm.Every, 5, Span.Hours), setOf(PlanPart.Folders, PlanPart.Phone))
-        val body = engine.sent.single().third
+        val body = engine.sent.single { it.first == "POST" }.third
         assertEquals("hours 5", body.getString("cadence"))
         assertEquals(0, body.getJSONArray("parts").length())
         assertTrue(body.getBoolean("folders") && body.getBoolean("phone"))
@@ -79,10 +79,20 @@ class SettingsModelsTest {
     fun aCleanUpPlanNamesTheAgeOfWhatGoes() = runBlocking {
         val engine = Engine()
         ScheduleModel(EngineApi(engine), phoneStore()).addCleanup("Tidy", Timing(), olderThanDays = 90)
-        val body = engine.sent.single().third
+        val body = engine.sent.single { it.first == "POST" }.third
         assertEquals("cleanup", body.getString("task"))
         assertEquals(90, body.getInt("olderThanDays"))
         assertFalse(body.getBoolean("folders"))
+    }
+
+    @Test
+    fun aSecondPlanOfTheSameNameIsCounted() = runBlocking {
+        val engine = Engine().apply { templates = """[{"id":"t1","name":"Tidy","cadence":"daily 03:00"},{"id":"t2","name":"Tidy 2","cadence":"daily 04:00"}]""" }
+        val model = ScheduleModel(EngineApi(engine), phoneStore())
+        model.add("Tidy", Timing())
+        model.addCleanup("Tidy", Timing())
+        model.add("Photos", Timing())
+        assertEquals(listOf("Tidy 3", "Tidy 3", "Photos"), engine.sent.filter { it.first == "POST" }.map { it.third.getString("name") })
     }
 
     @Test
@@ -99,6 +109,15 @@ class SettingsModelsTest {
         assertTrue(tidy.cleanup)
         assertEquals(30, tidy.olderThanDays)
         assertEquals(500L, model.nextRun())
+    }
+
+    @Test
+    fun theNextRunIsTheSoonestOfAllPlans() {
+        fun plan(at: Long) = Plan("p$at", "Photos", null, 0, nextRun = at)
+        assertEquals(400L, soonest(500, listOf(plan(900), plan(400))))
+        assertEquals(500L, soonest(500, listOf(plan(0))))
+        assertEquals(900L, soonest(null, listOf(plan(900))))
+        assertEquals(null, soonest(null, listOf(plan(0))))
     }
 
     @Test

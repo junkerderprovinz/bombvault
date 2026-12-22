@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Šis nustatymų failas pažeistas arba jo nepavyksta perskaityti.</string>
     <string name="ui_file_refused_kind">Tai ne BombVault nustatymų failas.</string>
     <string name="ui_file_refused_version">Šis failas iš naujesnės BombVault versijos. Pirmiausia atnaujink programą.</string>
-    <string name="ui_files_none">Aplankų nerasta. Pirmiausia leisk prieigą prie visų failų.</string>
+    <string name="ui_files_first">Pirmiausia leisk prieigą prie visų failų.</string>
     <string name="ui_backup_stopped">Kopijavimas sustabdytas</string>
     <string name="ui_key_copy">Kopijuoti</string>
     <string name="ui_key_copied">Raktas nukopijuotas</string>

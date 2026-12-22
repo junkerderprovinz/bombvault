@@ -443,8 +443,6 @@ const fi: Partial<Translations> = {
   "cadence.cronExWeekdays": "arkisin klo 02:30",
   "cadence.cronExMonthly": "kuukauden 1. päivänä",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "Tunti",
-  "timePicker.minute": "Minuutti",
   "time.justNow": "juuri nyt",
   "time.minutesAgo": "one={n} minuutti sitten|other={n} minuuttia sitten",
   "time.hoursAgo": "one={n} tunti sitten|other={n} tuntia sitten",

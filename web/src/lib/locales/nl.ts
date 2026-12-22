@@ -440,8 +440,6 @@ const nl: Partial<Translations> = {
   "cadence.cronExWeekdays": "op werkdagen om 02:30",
   "cadence.cronExMonthly": "op de 1e van elke maand",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "Uur",
-  "timePicker.minute": "Minuut",
   "time.justNow": "zojuist",
   "time.minutesAgo": "one={n} minuut geleden|other={n} minuten geleden",
   "time.hoursAgo": "{n} uur geleden",

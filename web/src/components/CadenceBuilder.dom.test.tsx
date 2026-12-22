@@ -139,7 +139,7 @@ describe("CadenceBuilder with EXACT_CADENCE_MODES and a stored everyN value", ()
     const pill = screen.getByRole("tab", { name: EVERY_N_PILL });
     expect(pill.getAttribute("aria-selected")).toBe("true");
     expect(screen.getByDisplayValue("3")).toBeTruthy();
-    expect(screen.getByText("04:00")).toBeTruthy();
+    expect(screen.getByRole("spinbutton", { name: "Hours" }).textContent).toBe("04");
   });
 
   it("never rewrites that value on mount", () => {

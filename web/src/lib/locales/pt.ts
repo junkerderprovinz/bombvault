@@ -440,8 +440,6 @@ const pt: Partial<Translations> = {
   "cadence.cronExWeekdays": "em dias úteis às 02:30",
   "cadence.cronExMonthly": "no dia 1 de cada mês",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "Hora",
-  "timePicker.minute": "Minuto",
   "time.justNow": "agora mesmo",
   "time.minutesAgo": "one=há {n} minuto|many=há {n} de minutos|other=há {n} minutos",
   "time.hoursAgo": "one=há {n} hora|many=há {n} de horas|other=há {n} horas",

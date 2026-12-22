@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Ova datoteka postavki je oštećena ili se ne može pročitati.</string>
     <string name="ui_file_refused_kind">Ovo nije datoteka postavki BombVaulta.</string>
     <string name="ui_file_refused_version">Ova datoteka dolazi iz novije verzije BombVaulta. Prvo ažuriraj aplikaciju.</string>
-    <string name="ui_files_none">Nema pronađenih mapa. Prvo dopusti pristup svim datotekama.</string>
+    <string name="ui_files_first">Prvo dopusti pristup svim datotekama.</string>
     <string name="ui_backup_stopped">Sigurnosno kopiranje zaustavljeno</string>
     <string name="ui_key_copy">Kopiraj</string>
     <string name="ui_key_copied">Ključ kopiran</string>

@@ -21,8 +21,10 @@ import bombvault.halleluja.design.model.Part
 import bombvault.halleluja.design.model.RestoreUi
 import bombvault.halleluja.design.model.Scope
 import bombvault.halleluja.design.model.Sheet
+import io.github.junkerderprovinz.glimstone.GlimArt
 import io.github.junkerderprovinz.glimstone.GlimArtData
 import io.github.junkerderprovinz.glimstone.GlimCard
+import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
@@ -104,10 +106,10 @@ fun noBackups(c: AppController, host: HostState, ui: RestoreUi): Boolean {
                     }
                 },
             )
-            EmptyState(stringResource(R.string.ui_restore_nolink), art = GlimPictures.emptyDrives, hint = stringResource(R.string.ui_restore_nolink_sub))
+            GlimEmptyState(stringResource(R.string.ui_restore_nolink), art = GlimPictures.emptyDrives, hint = stringResource(R.string.ui_restore_nolink_sub))
         }
         host.access.engine != EngineState.Running || !ui.loaded -> repeat(2) { GlimCard { Column { repeat(3) { GlimSkeletonRow(index = it) } } } }
-        ui.runs.isEmpty() -> EmptyState(stringResource(R.string.ui_restore_empty), art = GlimPictures.emptyBackups, hint = stringResource(R.string.ui_restore_empty_sub)) {
+        ui.runs.isEmpty() -> GlimEmptyState(stringResource(R.string.ui_restore_empty), art = GlimPictures.emptyBackups, hint = stringResource(R.string.ui_restore_empty_sub)) {
             Btn(stringResource(R.string.ui_restore_to_backup), GlimGlyphs.shieldOn, { c.go(AppController.BACKUP) }, main = true, key = true)
         }
         else -> return false
@@ -215,7 +217,7 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
 private fun Outcome(art: GlimArtData, title: String, text: String, close: () -> Unit, actions: @Composable (() -> Unit) -> Unit) =
     BottomSheet(title, close, actions = actions) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(GlimMetrics.space5)) {
-            Picture(art, Modifier.width(96.dp))
+            GlimArt(art, Modifier.width(96.dp))
             GlimText(text, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
         }
     }

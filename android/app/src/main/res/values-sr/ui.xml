@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Ова датотека подешавања је оштећена или се не може прочитати.</string>
     <string name="ui_file_refused_kind">Ово није датотека подешавања за BombVault.</string>
     <string name="ui_file_refused_version">Ова датотека је из новије верзије BombVault. Прво ажурирај апликацију.</string>
-    <string name="ui_files_none">Нема пронађених фасцикли. Прво дозволи приступ свим фајловима.</string>
+    <string name="ui_files_first">Прво дозволи приступ свим фајловима.</string>
     <string name="ui_backup_stopped">Бекап је заустављен</string>
     <string name="ui_key_copy">Копирај</string>
     <string name="ui_key_copied">Кључ је копиран</string>

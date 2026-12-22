@@ -212,7 +212,7 @@
     <string name="ui_file_refused">ไฟล์การตั้งค่านี้เสียหายหรืออ่านไม่ได้</string>
     <string name="ui_file_refused_kind">นี่ไม่ใช่ไฟล์การตั้งค่าของ BombVault</string>
     <string name="ui_file_refused_version">ไฟล์นี้มาจาก BombVault เวอร์ชันใหม่กว่า โปรดอัปเดตแอปก่อน</string>
-    <string name="ui_files_none">ไม่พบโฟลเดอร์ อนุญาตการเข้าถึงไฟล์ทั้งหมดก่อน</string>
+    <string name="ui_files_first">อนุญาตการเข้าถึงไฟล์ทั้งหมดก่อน</string>
     <string name="ui_backup_stopped">หยุดสำรองข้อมูลแล้ว</string>
     <string name="ui_key_copy">คัดลอก</string>
     <string name="ui_key_copied">คัดลอกคีย์แล้ว</string>

@@ -1602,8 +1602,6 @@ const sl: Partial<Translations> = {
   "cadence.cronExWeekdays": "ob delavnikih ob 02:30",
   "cadence.cronExMonthly": "vsak 1. v mesecu",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "Ura",
-  "timePicker.minute": "Minuta",
   "time.justNow": "pravkar",
   "time.minutesAgo": "one=pred {n} minuto|two=pred {n} minutama|few=pred {n} minutami|other=pred {n} minutami",
   "time.hoursAgo": "one=pred {n} uro|two=pred {n} urama|few=pred {n} urami|other=pred {n} urami",

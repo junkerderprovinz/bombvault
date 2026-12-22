@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Šis iestatījumu fails ir bojāts vai nav lasāms.</string>
     <string name="ui_file_refused_kind">Šis nav BombVault iestatījumu fails.</string>
     <string name="ui_file_refused_version">Šis fails ir no jaunākas BombVault versijas. Vispirms atjaunini lietotni.</string>
-    <string name="ui_files_none">Mapes nav atrastas. Vispirms atļauj piekļuvi visiem failiem.</string>
+    <string name="ui_files_first">Vispirms atļauj piekļuvi visiem failiem.</string>
     <string name="ui_backup_stopped">Dublēšana apturēta</string>
     <string name="ui_key_copy">Kopēt</string>
     <string name="ui_key_copied">Atslēga nokopēta</string>

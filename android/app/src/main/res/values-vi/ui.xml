@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Tệp cài đặt này bị hỏng hoặc không đọc được.</string>
     <string name="ui_file_refused_kind">Đây không phải tệp cài đặt của BombVault.</string>
     <string name="ui_file_refused_version">Tệp này đến từ phiên bản BombVault mới hơn. Hãy cập nhật ứng dụng trước.</string>
-    <string name="ui_files_none">Không tìm thấy thư mục nào. Hãy cho phép truy cập tất cả tệp trước.</string>
+    <string name="ui_files_first">Hãy cho phép truy cập tất cả tệp trước.</string>
     <string name="ui_backup_stopped">Đã dừng sao lưu</string>
     <string name="ui_key_copy">Sao chép</string>
     <string name="ui_key_copied">Đã sao chép khóa</string>

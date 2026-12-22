@@ -2116,56 +2116,125 @@ body {
   width: 13.75rem;
 }
 
-/* The time picker popover that replaces native `<input type="time">`
-   (components/TimePicker.tsx). It is positioned by lib/bubblePosition.ts like
-   the bubble, so it needs the same `translateX(-50%)` and `width: max-content`
-   (see .glim-bubble). Inside are two scrollable `role="listbox"` columns for
-   hours and minutes.
-
-   The selected option reads --accent, which .glim-hue redefines per palette
-   position. The popover is a portal outside its trigger's subtree, so
-   TimePicker.tsx spreads the hue variables onto the panel itself. */
-.glim-time-popover {
-  position: fixed;
-  z-index: 60;
-  display: flex;
-  align-items: stretch;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  background-color: var(--surface-overlay);
-  border-radius: var(--radius-card);
-  box-shadow: var(--elevation-float), var(--hairline);
-  transform: translateX(-50%);
-  width: max-content;
+/* GlimStone's time picker (@glimstone/react's TimePicker), from its tokens.css:
+   one field with the segments in it. The segment that has the
+   focus takes the accent's soft fill instead of a line, and the colon stays
+   quiet. A time is data, so it runs left to right in every language. */
+@layer components {
+  .glim-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    width: max-content;
+    max-width: 100%;
+    height: var(--btn-h);
+    padding-inline: 0.5rem;
+    direction: ltr;
+    font-size: var(--text-body);
+    font-variant-numeric: tabular-nums;
+    cursor: text;
+    border-radius: var(--radius-control);
+    background-color: var(--field-rest);
+    box-shadow: inset 0 1px 0 light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.28));
+    color: var(--stone-text);
+  }
+  .glim-time:focus-within { background-color: var(--field-focus); }
+  @media (hover: hover) {
+    .glim-time:hover:not(:focus-within, [data-disabled]) { background-color: var(--field-hover); }
+  }
+  .glim-time[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .glim-time-half {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+  .glim-time-seg {
+    min-width: 2ch;
+    padding: 0.125rem 0.25rem;
+    border-radius: 0.25rem;
+    outline: none;
+    line-height: 1.25rem;
+    text-align: center;
+    cursor: default;
+    user-select: none;
+  }
+  .glim-time-seg[data-empty] { color: var(--field-placeholder); }
+  .glim-time-seg:focus { background-color: var(--accent-soft); color: var(--stone-text); }
+  .glim-time-colon { color: var(--stone-text-muted); }
+  .glim-time-to {
+    padding-inline: 0.375rem;
+    color: var(--stone-text-sub);
+  }
+  /* The clock face a press into the field opens: a round plate on the
+     popover's surface with the numbers on one ring, or the hours on two, the
+     outer one 1 to 12 and the inner one 13 to 23 and 00. The chosen number
+     stands on a disc of the accent at the end of a hand from the centre. The
+     segment the face edits keeps the soft fill while the face is open. */
+  .glim-time-seg[data-editing] { background-color: var(--accent-soft); color: var(--stone-text); }
+  .glim-time-dial {
+    position: fixed;
+    inset: auto;
+    width: max-content;
+    margin: 0;
+    padding: 0.5rem;
+    border: 0;
+    border-radius: var(--radius-card);
+    background-color: var(--surface-overlay);
+    color: var(--stone-text);
+    box-shadow: var(--elevation-float), var(--hairline);
+    cursor: default;
+    user-select: none;
+  }
+  @supports (anchor-name: --a) {
+    .glim-time-dial {
+      position-area: block-end;
+      position-try-fallbacks: flip-block;
+      margin-block: 8px;
+    }
+  }
+  .glim-time-dial svg {
+    display: block;
+    width: 13rem;
+    height: 13rem;
+    touch-action: none;
+  }
+  .glim-time-dial-plate { fill: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08)); }
+  .glim-time-dial-mark text {
+    fill: var(--stone-text);
+    font-size: var(--text-body);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .glim-time-dial-mark[data-inner] text {
+    fill: var(--stone-text-sub);
+    font-size: var(--text-meta);
+  }
+  .glim-time-dial-mark[data-chosen] text {
+    fill: var(--accent-contrast);
+    font-weight: 600;
+  }
+  .glim-time-dial-hand {
+    transform-box: view-box;
+    transform-origin: 100px 100px;
+  }
+  .glim-time-dial-hand line {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .glim-time-dial-hand circle,
+  .glim-time-dial-hub { fill: var(--accent); }
+  .glim-time-dial-hand .glim-time-dial-dot { fill: var(--accent-contrast); }
 }
-.glim-time-col {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  width: 3.25rem;
-  max-height: 11rem;
-  overflow-y: auto;
-}
-.glim-time-option {
-  flex: none;
-  border: none;
-  background: transparent;
-  border-radius: var(--radius-control);
-  padding: 0.3rem 0;
-  font-size: var(--text-body);
-  font-variant-numeric: tabular-nums;
-  color: var(--stone-text-sub);
-  cursor: pointer;
-  text-align: center;
-}
-.glim-time-option:hover {
-  background-color: var(--hover);
-  color: var(--stone-text);
-}
-.glim-time-option[aria-selected="true"] {
-  background-color: var(--accent);
-  color: var(--accent-contrast);
-  font-weight: 600;
+/* The hand turns on the control spring, a new face fades in over the old, and
+   the face itself fades in like a bubble and goes at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .glim-time { transition: background-color var(--motion-content-dur) var(--motion-ease); }
+  .glim-time-dial { animation: glim-fade-in var(--motion-fade-dur, 0s) ease-out; }
+  .glim-time-dial-marks { animation: glim-fade-in var(--motion-fade-dur, 0s) ease-out; }
+  .glim-time-dial-hand { transition: transform var(--motion-control-dur) var(--motion-spring); }
 }
 
 /* The hex field beside the picker: borderless and filled like every field,
@@ -8925,7 +8994,7 @@ a.glim-version-number {
    dark card their shade sinks less far. */
 .glim-empty-own {
   --art-stone: light-dark(
-    color-mix(in oklab, var(--stone-surface3) 80%, var(--stone-text-muted)),
+    color-mix(in oklab, var(--stone-surface3) 72%, var(--stone-text)),
     color-mix(in oklab, var(--stone-surface3) 70%, var(--stone-text-muted))
   );
   --art-stone-shade: light-dark(

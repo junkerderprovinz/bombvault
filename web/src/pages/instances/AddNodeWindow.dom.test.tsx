@@ -229,8 +229,9 @@ describe("AddNodeWindow", () => {
     fireEvent.change(address, { target: { value: "https://backup.example.org" } });
     expect(screen.queryByRole("alert")).toBeNull();
 
-    fireEvent.click(button(`${en["nodes.startAt"]}: 02:30`));
-    fireEvent.click(within(screen.getByRole("listbox", { name: en["timePicker.hour"] })).getByRole("option", { name: "04" }));
+    const hour = within(screen.getByRole("group", { name: en["nodes.startAt"] })).getByRole("spinbutton", { name: "Hours" });
+    fireEvent.keyDown(hour, { key: "ArrowUp" });
+    fireEvent.keyDown(hour, { key: "ArrowUp" });
     await finish();
     expect(planned).toEqual([["n1", true]]);
     expect(scheduled).toEqual([["n1", { containers: "daily 04:30", files: "daily 04:30" }]]);

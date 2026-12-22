@@ -1605,9 +1605,6 @@ const hi: Partial<Translations> = {
   "cadence.cronExWeekdays": "कार्यदिवसों पर 02:30 बजे",
   "cadence.cronExMonthly": "हर महीने की 1 तारीख़ को",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "घंटा",
-  "timePicker.minute": "मिनट",
   "time.justNow": "अभी-अभी",
   "time.minutesAgo": "{n} मिनट पहले",
   "time.hoursAgo": "one={n} घंटा पहले|other={n} घंटे पहले",

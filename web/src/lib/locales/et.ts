@@ -1605,9 +1605,6 @@ const et: Partial<Translations> = {
   "cadence.cronExWeekdays": "tööpäevadel kell 02:30",
   "cadence.cronExMonthly": "iga kuu 1. kuupäeval",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "Tund",
-  "timePicker.minute": "Minut",
   "time.justNow": "just praegu",
   "time.minutesAgo": "one={n} minut tagasi|other={n} minutit tagasi",
   "time.hoursAgo": "one={n} tund tagasi|other={n} tundi tagasi",

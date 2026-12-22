@@ -443,8 +443,6 @@ const cs: Partial<Translations> = {
   "cadence.cronExWeekdays": "ve všední dny v 02:30",
   "cadence.cronExMonthly": "1. den každého měsíce",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "Hodina",
-  "timePicker.minute": "Minuta",
   "time.justNow": "právě teď",
   "time.minutesAgo": "one=před {n} minutou|few=před {n} minutami|many=před {n} minuty|other=před {n} minutami",
   "time.hoursAgo": "one=před {n} hodinou|few=před {n} hodinami|many=před {n} hodiny|other=před {n} hodinami",

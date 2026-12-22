@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -140,9 +138,9 @@ private fun Segment(on: Boolean, onClick: () -> Unit, modifier: Modifier, role: 
     ) { content() }
 }
 
-// The field a list or a picker opens from.
+/** The field a list or a picker opens from. */
 @Composable
-private fun Opener(label: String, value: String, glyph: GlimGlyphData, atEnd: Boolean, modifier: Modifier = Modifier, menu: @Composable (close: () -> Unit) -> Unit) {
+fun Opener(label: String, value: String, glyph: GlimGlyphData, atEnd: Boolean, modifier: Modifier = Modifier, menu: @Composable (close: () -> Unit) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val c = GlimTheme.colors
     Row(
@@ -186,30 +184,6 @@ fun <T> Dropdown(label: String, choices: List<Choice<T>>, value: T, onPick: (T) 
             choices.forEach { o -> Option(o.label, o.value == value, Modifier.fillMaxWidth()) { onPick(o.value); close() } }
         }
     }
-
-private const val MINUTE_STEP = 5
-
-/** A field with a time of day that opens a list of hours beside one of minutes. */
-@Composable
-fun TimePicker(minutes: Int, onPick: (Int) -> Unit) {
-    val label = stringResource(R.string.ui_time)
-    Opener(label, clockText(minutes), GlimGlyphs.clock, atEnd = false) {
-        Row(Modifier.padding(GlimMetrics.space2), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
-            TimeColumn(stringResource(R.string.ui_hour), 0..23, minutes / 60) { onPick(it * 60 + minutes % 60) }
-            GlimText(":", weight = GlimType.strong, color = GlimTheme.colors.stoneTextMuted)
-            TimeColumn(stringResource(R.string.ui_minute), 0..55 step MINUTE_STEP, minutes % 60 / MINUTE_STEP * MINUTE_STEP) { onPick(minutes / 60 * 60 + it) }
-        }
-    }
-}
-
-@Composable
-private fun TimeColumn(label: String, values: IntProgression, value: Int, onPick: (Int) -> Unit) {
-    val all = values.toList()
-    val list = rememberLazyListState((all.indexOf(value) - 2).coerceAtLeast(0))
-    LazyColumn(Modifier.width(64.dp).heightIn(max = 220.dp).semantics { contentDescription = label }, list) {
-        items(all.size) { i -> Option("%02d".format(all[i]), all[i] == value, Modifier.fillMaxWidth()) { onPick(all[i]) } }
-    }
-}
 
 /** A small field for a whole number from 1 to 999. */
 @Composable

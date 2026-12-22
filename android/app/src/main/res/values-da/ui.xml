@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Denne indstillingsfil er beskadiget eller kan ikke læses.</string>
     <string name="ui_file_refused_kind">Det er ikke en indstillingsfil fra BombVault.</string>
     <string name="ui_file_refused_version">Filen stammer fra en nyere BombVault. Opdatér appen først.</string>
-    <string name="ui_files_none">Jeg fandt ingen mapper. Tillad først adgang til alle filer.</string>
+    <string name="ui_files_first">Tillad først adgang til alle filer.</string>
     <string name="ui_backup_stopped">Sikkerhedskopiering stoppet</string>
     <string name="ui_key_copy">Kopiér</string>
     <string name="ui_key_copied">Nøgle kopieret</string>

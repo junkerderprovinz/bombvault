@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Tämä asetustiedosto on vioittunut tai sitä ei voi lukea.</string>
     <string name="ui_file_refused_kind">Tämä ei ole BombVaultin asetustiedosto.</string>
     <string name="ui_file_refused_version">Tiedosto on uudemmasta BombVaultista. Päivitä sovellus ensin.</string>
-    <string name="ui_files_none">Kansioita ei löytynyt. Salli ensin pääsy kaikkiin tiedostoihin.</string>
+    <string name="ui_files_first">Salli ensin pääsy kaikkiin tiedostoihin.</string>
     <string name="ui_backup_stopped">Varmuuskopiointi pysäytetty</string>
     <string name="ui_key_copy">Kopioi</string>
     <string name="ui_key_copied">Avain kopioitu</string>

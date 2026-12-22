@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Този файл с настройки е повреден или не може да се прочете.</string>
     <string name="ui_file_refused_kind">Това не е файл с настройки на BombVault.</string>
     <string name="ui_file_refused_version">Този файл е от по-нова версия на BombVault. Моля, първо обновете приложението.</string>
-    <string name="ui_files_none">Не намерих папки. Първо разреши достъпа до всички файлове.</string>
+    <string name="ui_files_first">Първо разреши достъпа до всички файлове.</string>
     <string name="ui_backup_stopped">Архивирането е спряно</string>
     <string name="ui_key_copy">Копирай</string>
     <string name="ui_key_copied">Ключът е копиран</string>

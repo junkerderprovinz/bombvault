@@ -24,6 +24,7 @@ import bombvault.halleluja.design.model.Rhythm
 import bombvault.halleluja.design.model.Span
 import bombvault.halleluja.design.model.Timing
 import io.github.junkerderprovinz.glimstone.GlimBadge
+import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimSkeletonRow
@@ -49,7 +50,7 @@ fun BackupScreen(c: AppController) = TabPage(c, stringResource(R.string.ui_tab_b
     AppsCard(c, ui)
     Card(stringResource(R.string.ui_card_folders)) {
         if (ui.folders.isEmpty()) {
-            EmptyState(stringResource(R.string.ui_folders_none), art = GlimPictures.empty, nested = true) {
+            GlimEmptyState(stringResource(R.string.ui_folders_none), art = GlimPictures.empty, nested = true) {
                 Btn(stringResource(R.string.ui_folder_add), GlimGlyphs.folderAdd, { c.window = Window.PickFolder(FolderUse.Backup) }, main = true, key = true)
             }
         }
@@ -117,7 +118,7 @@ private fun AppsCard(c: AppController, ui: BackupUi) {
     Card(stringResource(R.string.ui_group_apps), if (none) null else stringResource(R.string.ui_apps_tip)) {
         if (!ui.loaded) repeat(FIRST_APPS) { GlimSkeletonRow(index = it) }
         if (none) {
-            EmptyState(stringResource(R.string.ui_apps_none), art = GlimPictures.empty, nested = true) {
+            GlimEmptyState(stringResource(R.string.ui_apps_none), art = GlimPictures.empty, nested = true) {
                 Btn(stringResource(R.string.ui_apps_pick), GlimGlyphs.add, { c.window = Window.PickApps }, key = true)
             }
             return@Card

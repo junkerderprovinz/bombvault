@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Þessi stillingaskrá er skemmd eða ólæsileg.</string>
     <string name="ui_file_refused_kind">Þetta er ekki stillingaskrá frá BombVault.</string>
     <string name="ui_file_refused_version">Þessi skrá er úr nýrri útgáfu af BombVault. Uppfærðu appið fyrst.</string>
-    <string name="ui_files_none">Engar möppur fundust. Leyfðu fyrst aðgang að öllum skrám.</string>
+    <string name="ui_files_first">Leyfðu fyrst aðgang að öllum skrám.</string>
     <string name="ui_backup_stopped">Afritun stöðvuð</string>
     <string name="ui_key_copy">Afrita</string>
     <string name="ui_key_copied">Lykill afritaður</string>

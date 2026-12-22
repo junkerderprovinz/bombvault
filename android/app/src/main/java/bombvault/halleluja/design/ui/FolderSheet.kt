@@ -90,7 +90,7 @@ fun FolderSheet(c: AppController, use: FolderUse, close: () -> Unit) {
             Strip(stringResource(R.string.ui_pick_volume), volumes.map { Choice(it, it.label, if (it.removable) GlimGlyphs.flash else GlimGlyphs.phone) }, volume, { volume = it })
         }
         if (!host.access.files) {
-            GlimNotice(stringResource(R.string.ui_files_none), tone = GlimNoticeTone.Warn) {
+            GlimNotice(stringResource(R.string.ui_files_first), tone = GlimNoticeTone.Warn) {
                 Btn(stringResource(R.string.ui_allow), GlimGlyphs.check, c.host::openFilesAccess)
             }
         }

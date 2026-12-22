@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Ce fichier de réglages est abîmé ou illisible.</string>
     <string name="ui_file_refused_kind">Ce n\'est pas un fichier de réglages BombVault.</string>
     <string name="ui_file_refused_version">Ce fichier vient d\'une version plus récente de BombVault. Mets d\'abord l\'appli à jour.</string>
-    <string name="ui_files_none">Aucun dossier trouvé. Autorise d\'abord l\'accès à tous les fichiers.</string>
+    <string name="ui_files_first">Autorise d\'abord l\'accès à tous les fichiers.</string>
     <string name="ui_backup_stopped">Sauvegarde arrêtée</string>
     <string name="ui_key_copy">Copier</string>
     <string name="ui_key_copied">Clé copiée</string>

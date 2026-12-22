@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Αυτό το αρχείο ρυθμίσεων είναι κατεστραμμένο ή δεν διαβάζεται.</string>
     <string name="ui_file_refused_kind">Αυτό δεν είναι αρχείο ρυθμίσεων του BombVault.</string>
     <string name="ui_file_refused_version">Αυτό το αρχείο προέρχεται από νεότερο BombVault. Ενημέρωσε πρώτα την εφαρμογή.</string>
-    <string name="ui_files_none">Δεν βρήκα φακέλους. Επίτρεψε πρώτα την πρόσβαση σε όλα τα αρχεία.</string>
+    <string name="ui_files_first">Επίτρεψε πρώτα την πρόσβαση σε όλα τα αρχεία.</string>
     <string name="ui_backup_stopped">Το αντίγραφο σταμάτησε</string>
     <string name="ui_key_copy">Αντιγραφή</string>
     <string name="ui_key_copied">Το κλειδί αντιγράφηκε</string>

@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Este ficheiro de axustes está danado ou non se pode ler.</string>
     <string name="ui_file_refused_kind">Este non é un ficheiro de axustes de BombVault.</string>
     <string name="ui_file_refused_version">Este ficheiro vén dunha versión máis nova de BombVault. Actualiza primeiro a app.</string>
-    <string name="ui_files_none">Non se atoparon cartafoles. Permite primeiro o acceso a todos os ficheiros.</string>
+    <string name="ui_files_first">Permite primeiro o acceso a todos os ficheiros.</string>
     <string name="ui_backup_stopped">Copia detida</string>
     <string name="ui_key_copy">Copiar</string>
     <string name="ui_key_copied">Chave copiada</string>

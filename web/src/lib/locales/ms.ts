@@ -1605,9 +1605,6 @@ const ms: Partial<Translations> = {
   "cadence.cronExWeekdays": "hari bekerja pada 02:30",
   "cadence.cronExMonthly": "pada 1hb setiap bulan",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "Jam",
-  "timePicker.minute": "Minit",
   "time.justNow": "sebentar tadi",
   "time.minutesAgo": "{n} minit lalu",
   "time.hoursAgo": "{n} jam lalu",

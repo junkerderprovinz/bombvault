@@ -106,14 +106,14 @@ private fun KeepFresh(c: AppController, host: HostState, route: String) {
     LaunchedEffect(phone, host.access.files) {
         if (phone) c.backup.loadFolders()
     }
-    LaunchedEffect(phone, c.storageChoice, backup.lastBackup) {
+    LaunchedEffect(phone, c.storageChoice, backup.lastEnd) {
         if (phone) {
             c.loadPlans()
             c.room.refresh()
         }
     }
     val past = route in listOf(AppController.OVERVIEW, AppController.BACKUP, AppController.RESTORE, AppController.HISTORY)
-    LaunchedEffect(phone, past, backup.lastBackup) { if (phone && past) c.restore.refresh() }
+    LaunchedEffect(phone, past, backup.lastEnd) { if (phone && past) c.restore.refresh() }
     val remote = route in listOf(AppController.OVERVIEW, AppController.HISTORY, AppController.SERVER, AppController.SERVERS, AppController.RECEIVER)
     LaunchedEffect(host.servers.map { it.id }, remote) {
         while (remote) {

@@ -1605,9 +1605,6 @@ const ca: Partial<Translations> = {
   "cadence.cronExWeekdays": "dies feiners a les 02:30",
   "cadence.cronExMonthly": "el dia 1 de cada mes",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "Hora",
-  "timePicker.minute": "Minut",
   "time.justNow": "ara mateix",
   "time.minutesAgo": "one=fa {n} minut|many=fa {n} de minuts|other=fa {n} minuts",
   "time.hoursAgo": "one=fa {n} hora|many=fa {n} d'hores|other=fa {n} hores",

@@ -21,6 +21,9 @@ data class Plan(
     val nextRun: Long = 0,
 )
 
+/** The first run of the [main] plan and [plans], or null when none is due. */
+fun soonest(main: Long?, plans: List<Plan>): Long? = (plans.map { it.nextRun }.filter { it > 0 } + listOfNotNull(main)).minOrNull()
+
 /** Keeps the plans as the templates the engine runs on time, the main one and the person's own. */
 class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
     /** Writes the main plan, and the place, the conditions and what stays out into the others. */
@@ -48,13 +51,19 @@ class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
     /** When the main plan runs next if its conditions hold, or null while it is off. */
     suspend fun nextRun(): Long? = main(api.templates())?.nextRunAt?.takeIf { it > 0 }
 
-    suspend fun add(name: String, timing: Timing, parts: Set<PlanPart> = setOf(PlanPart.Apps)) = put(template(name, timing.cadence, parts))
+    suspend fun add(name: String, timing: Timing, parts: Set<PlanPart> = setOf(PlanPart.Apps)) = put(template(free(name), timing.cadence, parts))
 
     /** Adds a plan that deletes the backups of removed apps that are older than [olderThanDays], or all of them for 0. */
     suspend fun addCleanup(name: String, timing: Timing, olderThanDays: Int = 0) =
-        put(template(name, timing.cadence, emptySet()).copy(cleanup = true, olderThanDays = olderThanDays))
+        put(template(free(name), timing.cadence, emptySet()).copy(cleanup = true, olderThanDays = olderThanDays))
 
     suspend fun delete(id: String) = api.deleteTemplate(id)
+
+    // The engine refuses a second plan of a name.
+    private suspend fun free(name: String): String {
+        val taken = api.templates().map { it.name }.toSet()
+        return generateSequence(2) { it + 1 }.map { "$name $it" }.let { sequenceOf(name) + it }.first { it !in taken }
+    }
 
     private fun main(templates: List<Template>) =
         templates.firstOrNull { it.id == store.templateId } ?: templates.firstOrNull { it.name == NAME && !it.builtin }

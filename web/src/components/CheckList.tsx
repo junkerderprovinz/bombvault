@@ -200,7 +200,7 @@ export function CheckList({
     else if (e.key === "End") next = opts.length - 1;
     else {
       const dir = e.key === "ArrowDown" ? 1 : -1;
-      // Arrows wrap, like TimePicker's columns.
+      // Arrows wrap, as in every list here.
       next = at < 0 ? (dir === 1 ? 0 : opts.length - 1) : (at + dir + opts.length) % opts.length;
     }
     opts[next].scrollIntoView?.({ block: "nearest" });

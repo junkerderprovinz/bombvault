@@ -443,8 +443,6 @@ const vi: Partial<Translations> = {
   "cadence.cronExWeekdays": "các ngày trong tuần lúc 02:30",
   "cadence.cronExMonthly": "ngày 1 hằng tháng",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "Giờ",
-  "timePicker.minute": "Phút",
   "time.justNow": "vừa xong",
   "time.minutesAgo": "{n} phút trước",
   "time.hoursAgo": "{n} giờ trước",

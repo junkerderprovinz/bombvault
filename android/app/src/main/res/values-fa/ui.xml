@@ -212,7 +212,7 @@
     <string name="ui_file_refused">این فایل تنظیمات خراب است یا خوانده نمی‌شود.</string>
     <string name="ui_file_refused_kind">این فایل تنظیمات BombVault نیست.</string>
     <string name="ui_file_refused_version">این فایل از نسخه جدیدتر BombVault است. اول برنامه را به‌روز کن.</string>
-    <string name="ui_files_none">پوشه‌ای پیدا نکردم. اول دسترسی به همه فایل‌ها را بده.</string>
+    <string name="ui_files_first">اول دسترسی به همه فایل‌ها را بده.</string>
     <string name="ui_backup_stopped">پشتیبان‌گیری متوقف شد</string>
     <string name="ui_key_copy">رونوشت</string>
     <string name="ui_key_copied">کلید کپی شد</string>

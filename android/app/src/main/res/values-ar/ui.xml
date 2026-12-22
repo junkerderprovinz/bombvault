@@ -212,7 +212,7 @@
     <string name="ui_file_refused">ملف الإعدادات هذا تالف أو لا يمكن قراءته.</string>
     <string name="ui_file_refused_kind">هذا ليس ملف إعدادات BombVault.</string>
     <string name="ui_file_refused_version">هذا الملف من إصدار أحدث من BombVault. حدّث التطبيق أولاً من فضلك.</string>
-    <string name="ui_files_none">لم أجد أي مجلد. اسمح أولًا بالوصول إلى كل الملفات.</string>
+    <string name="ui_files_first">اسمح أولًا بالوصول إلى كل الملفات.</string>
     <string name="ui_backup_stopped">توقف النسخ الاحتياطي</string>
     <string name="ui_key_copy">نسخ</string>
     <string name="ui_key_copied">تم نسخ المفتاح</string>

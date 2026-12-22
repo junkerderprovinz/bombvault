@@ -443,8 +443,6 @@ const uk: Partial<Translations> = {
   "cadence.cronExWeekdays": "у будні о 02:30",
   "cadence.cronExMonthly": "1-го числа щомісяця",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "Година",
-  "timePicker.minute": "Хвилина",
   "time.justNow": "щойно",
   "time.minutesAgo": "one={n} хвилину тому|few={n} хвилини тому|many={n} хвилин тому|other={n} хвилини тому",
   "time.hoursAgo": "one={n} годину тому|few={n} години тому|many={n} годин тому|other={n} години тому",

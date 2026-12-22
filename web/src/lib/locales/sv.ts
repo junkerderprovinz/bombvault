@@ -443,8 +443,6 @@ const sv: Partial<Translations> = {
   "cadence.cronExWeekdays": "vardagar kl. 02:30",
   "cadence.cronExMonthly": "den 1:a varje månad",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "Timme",
-  "timePicker.minute": "Minut",
   "time.justNow": "nyss",
   "time.minutesAgo": "one={n} minut sedan|other={n} minuter sedan",
   "time.hoursAgo": "one={n} timme sedan|other={n} timmar sedan",

@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Este arquivo de configurações está danificado ou não pode ser lido.</string>
     <string name="ui_file_refused_kind">Este não é um arquivo de configurações do BombVault.</string>
     <string name="ui_file_refused_version">Este arquivo vem de uma versão mais nova do BombVault. Atualize o app primeiro.</string>
-    <string name="ui_files_none">Nenhuma pasta encontrada. Permita primeiro o acesso a todos os arquivos.</string>
+    <string name="ui_files_first">Permita primeiro o acesso a todos os arquivos.</string>
     <string name="ui_backup_stopped">Backup parado</string>
     <string name="ui_key_copy">Copiar</string>
     <string name="ui_key_copied">Chave copiada</string>

@@ -1605,9 +1605,6 @@ const is: Partial<Translations> = {
   "cadence.cronExWeekdays": "virka daga klukkan 02:30",
   "cadence.cronExMonthly": "1. hvers mánaðar",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "Klukkustund",
-  "timePicker.minute": "Mínúta",
   "time.justNow": "rétt í þessu",
   "time.minutesAgo": "one=fyrir {n} mínútu|other=fyrir {n} mínútum",
   "time.hoursAgo": "one=fyrir {n} klukkustund|other=fyrir {n} klukkustundum",

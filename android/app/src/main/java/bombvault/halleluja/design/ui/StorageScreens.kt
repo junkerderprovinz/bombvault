@@ -34,6 +34,7 @@ import bombvault.halleluja.design.model.SignInStep
 import bombvault.halleluja.design.model.Storage
 import bombvault.halleluja.design.model.askText
 import io.github.junkerderprovinz.glimstone.GlimBrandMark
+import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
@@ -322,7 +323,7 @@ private fun CloudDone(c: AppController, p: Provider, location: String, account: 
 @Composable
 private fun Renewed(c: AppController) {
     LaunchedEffect(Unit) { c.room.refresh() }
-    EmptyState(stringResource(R.string.ui_connected), art = GlimPictures.statusOk, hint = stringResource(R.string.cloud_renewed)) {
+    GlimEmptyState(stringResource(R.string.ui_connected), art = GlimPictures.statusOk, hint = stringResource(R.string.cloud_renewed)) {
         Btn(stringResource(R.string.ui_back), GlimGlyphs.back, { c.back() }, Modifier.fillMaxWidth(), key = true)
     }
 }
@@ -444,7 +445,7 @@ private fun SlotField(slot: Slot, state: TextFieldState, bucket: Boolean, provid
 
 @Composable
 private fun ConnFailed(hint: String, onRetry: () -> Unit, onBack: () -> Unit) =
-    EmptyState(stringResource(R.string.ui_failed_title), art = GlimPictures.statusFail, hint = hint) {
+    GlimEmptyState(stringResource(R.string.ui_failed_title), art = GlimPictures.statusFail, hint = hint) {
         Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
             Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, onRetry, Modifier.fillMaxWidth(), main = true, key = true)
             Btn(stringResource(R.string.ui_back), GlimGlyphs.back, onBack, Modifier.fillMaxWidth(), key = true)
@@ -454,7 +455,7 @@ private fun ConnFailed(hint: String, onRetry: () -> Unit, onBack: () -> Unit) =
 @Composable
 private fun ConnDone(hint: String, start: String = FOLDER, onSave: (folder: String) -> Unit) {
     val folder = rememberTextFieldState(start)
-    EmptyState(stringResource(R.string.ui_connected), art = GlimPictures.statusOk, hint = hint) {
+    GlimEmptyState(stringResource(R.string.ui_connected), art = GlimPictures.statusOk, hint = hint) {
         Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
             Field(stringResource(R.string.ui_card_folder), folder)
             Btn(stringResource(R.string.ui_save), GlimGlyphs.save, { onSave(folder.text.toString()) }, Modifier.fillMaxWidth(), main = true, key = true)
@@ -470,7 +471,7 @@ private fun ReceiverPage(c: AppController, host: HostState, again: Storage? = nu
     val scope = rememberCoroutineScope()
     when (val now = phase) {
         Conn.Form -> if (host.servers.isEmpty()) {
-            EmptyState(stringResource(R.string.ui_bv_none), art = GlimPictures.emptyConnections) {
+            GlimEmptyState(stringResource(R.string.ui_bv_none), art = GlimPictures.emptyConnections) {
                 Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, main = true, key = true)
             }
         } else {

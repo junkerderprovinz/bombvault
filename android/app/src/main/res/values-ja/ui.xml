@@ -212,7 +212,7 @@
     <string name="ui_file_refused">この設定ファイルは壊れているか、読み込めません。</string>
     <string name="ui_file_refused_kind">BombVaultの設定ファイルではありません。</string>
     <string name="ui_file_refused_version">このファイルは新しいバージョンのBombVaultのものです。先にアプリを更新してください。</string>
-    <string name="ui_files_none">フォルダーが見つかりません。先にすべてのファイルへのアクセスを許可してください。</string>
+    <string name="ui_files_first">先にすべてのファイルへのアクセスを許可してください。</string>
     <string name="ui_backup_stopped">バックアップを停止しました</string>
     <string name="ui_key_copy">コピー</string>
     <string name="ui_key_copied">キーをコピーしました</string>

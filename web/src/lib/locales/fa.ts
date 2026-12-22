@@ -1605,9 +1605,6 @@ const fa: Partial<Translations> = {
   "cadence.cronExWeekdays": "روزهای کاری ساعت ۰۲:۳۰",
   "cadence.cronExMonthly": "روز یکم هر ماه",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "ساعت",
-  "timePicker.minute": "دقیقه",
   "time.justNow": "همین الان",
   "time.minutesAgo": "{n} دقیقه پیش",
   "time.hoursAgo": "{n} ساعت پیش",

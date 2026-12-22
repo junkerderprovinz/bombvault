@@ -1605,9 +1605,6 @@ const bg: Partial<Translations> = {
   "cadence.cronExWeekdays": "делнични дни в 02:30",
   "cadence.cronExMonthly": "на 1-во число всеки месец",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "Час",
-  "timePicker.minute": "Минута",
   "time.justNow": "току-що",
   "time.minutesAgo": "one=преди {n} минута|other=преди {n} минути",
   "time.hoursAgo": "one=преди {n} час|other=преди {n} часа",

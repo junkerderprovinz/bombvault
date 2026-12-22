@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Fail tetapan ini rosak atau tidak dapat dibaca.</string>
     <string name="ui_file_refused_kind">Ini bukan fail tetapan BombVault.</string>
     <string name="ui_file_refused_version">Fail ini datang daripada BombVault yang lebih baharu. Kemas kini aplikasi dahulu.</string>
-    <string name="ui_files_none">Tiada folder ditemui. Benarkan akses kepada semua fail dahulu.</string>
+    <string name="ui_files_first">Benarkan akses kepada semua fail dahulu.</string>
     <string name="ui_backup_stopped">Sandaran dihentikan</string>
     <string name="ui_key_copy">Salin</string>
     <string name="ui_key_copied">Kunci disalin</string>

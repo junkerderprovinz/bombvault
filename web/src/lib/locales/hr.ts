@@ -1605,9 +1605,6 @@ const hr: Partial<Translations> = {
   "cadence.cronExWeekdays": "radnim danima u 02:30",
   "cadence.cronExMonthly": "1. u svakom mjesecu",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "Sat",
-  "timePicker.minute": "Minuta",
   "time.justNow": "upravo sad",
   "time.minutesAgo": "one=prije {n} minute|few=prije {n} minute|other=prije {n} minuta",
   "time.hoursAgo": "one=prije {n} sata|few=prije {n} sata|other=prije {n} sati",

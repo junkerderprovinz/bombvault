@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Ten plik ustawień jest uszkodzony albo nie da się go odczytać.</string>
     <string name="ui_file_refused_kind">To nie jest plik ustawień BombVault.</string>
     <string name="ui_file_refused_version">Ten plik pochodzi z nowszej wersji BombVault. Najpierw zaktualizuj aplikację.</string>
-    <string name="ui_files_none">Nie znaleziono folderów. Najpierw zezwól na dostęp do wszystkich plików.</string>
+    <string name="ui_files_first">Najpierw zezwól na dostęp do wszystkich plików.</string>
     <string name="ui_backup_stopped">Kopia zatrzymana</string>
     <string name="ui_key_copy">Kopiuj</string>
     <string name="ui_key_copied">Klucz skopiowany</string>

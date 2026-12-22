@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Berkas pengaturan ini rusak atau tidak bisa dibaca.</string>
     <string name="ui_file_refused_kind">Ini bukan berkas pengaturan BombVault.</string>
     <string name="ui_file_refused_version">Berkas ini berasal dari BombVault yang lebih baru. Perbarui aplikasi dulu.</string>
-    <string name="ui_files_none">Tidak ada folder. Izinkan akses ke semua file dulu.</string>
+    <string name="ui_files_first">Izinkan akses ke semua file dulu.</string>
     <string name="ui_backup_stopped">Pencadangan dihentikan</string>
     <string name="ui_key_copy">Salin</string>
     <string name="ui_key_copied">Kunci disalin</string>

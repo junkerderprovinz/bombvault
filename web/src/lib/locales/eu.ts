@@ -1605,9 +1605,6 @@ const eu: Partial<Translations> = {
   "cadence.cronExWeekdays": "astegunetan 02:30ean",
   "cadence.cronExMonthly": "hilabete bakoitzeko 1ean",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "Ordua",
-  "timePicker.minute": "Minutua",
   "time.justNow": "orain bertan",
   "time.minutesAgo": "duela {n} minutu",
   "time.hoursAgo": "duela {n} ordu",

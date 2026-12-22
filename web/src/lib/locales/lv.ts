@@ -1605,9 +1605,6 @@ const lv: Partial<Translations> = {
   "cadence.cronExWeekdays": "darba dienās 02:30",
   "cadence.cronExMonthly": "katra mēneša 1. datumā",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "Stunda",
-  "timePicker.minute": "Minūte",
   "time.justNow": "tikko",
   "time.minutesAgo": "zero=pirms {n} minūtēm|one=pirms {n} minūtes|other=pirms {n} minūtēm",
   "time.hoursAgo": "zero=pirms {n} stundām|one=pirms {n} stundas|other=pirms {n} stundām",

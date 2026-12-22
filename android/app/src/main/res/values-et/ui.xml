@@ -212,7 +212,7 @@
     <string name="ui_file_refused">See seadetefail on rikutud või seda ei saa lugeda.</string>
     <string name="ui_file_refused_kind">See pole BombVaulti seadetefail.</string>
     <string name="ui_file_refused_version">See fail pärineb uuemast BombVaultist. Värskenda esmalt rakendust.</string>
-    <string name="ui_files_none">Kaustu ei leitud. Luba esmalt juurdepääs kõigile failidele.</string>
+    <string name="ui_files_first">Luba esmalt juurdepääs kõigile failidele.</string>
     <string name="ui_backup_stopped">Varundus peatati</string>
     <string name="ui_key_copy">Kopeeri</string>
     <string name="ui_key_copied">Võti kopeeritud</string>

@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Dit instellingenbestand is beschadigd of niet te lezen.</string>
     <string name="ui_file_refused_kind">Dit is geen instellingenbestand van BombVault.</string>
     <string name="ui_file_refused_version">Dit bestand komt uit een nieuwere BombVault. Werk eerst de app bij.</string>
-    <string name="ui_files_none">Geen mappen gevonden. Sta eerst toegang tot alle bestanden toe.</string>
+    <string name="ui_files_first">Sta eerst toegang tot alle bestanden toe.</string>
     <string name="ui_backup_stopped">Back-up gestopt</string>
     <string name="ui_key_copy">Kopiëren</string>
     <string name="ui_key_copied">Sleutel gekopieerd</string>

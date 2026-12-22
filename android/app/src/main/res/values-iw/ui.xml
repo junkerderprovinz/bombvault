@@ -212,7 +212,7 @@
     <string name="ui_file_refused">קובץ ההגדרות הזה פגום או שאי אפשר לקרוא אותו.</string>
     <string name="ui_file_refused_kind">זה לא קובץ הגדרות של BombVault.</string>
     <string name="ui_file_refused_version">הקובץ הזה מגיע מגרסה חדשה יותר של BombVault. עדכן קודם את האפליקציה.</string>
-    <string name="ui_files_none">לא נמצאו תיקיות. התר קודם גישה לכל הקבצים.</string>
+    <string name="ui_files_first">התר קודם גישה לכל הקבצים.</string>
     <string name="ui_backup_stopped">הגיבוי נעצר</string>
     <string name="ui_key_copy">העתקה</string>
     <string name="ui_key_copied">המפתח הועתק</string>

@@ -18,9 +18,9 @@
 .glim-art {
   --art-accent: color-mix(in oklab, var(--accent), var(--accent-ink));
   --art-accent-shade: color-mix(in oklab, var(--art-accent) 76%, black);
-  --art-stone: var(--stone-surface3);
+  --art-stone: light-dark(color-mix(in oklab, var(--stone-surface3) 72%, var(--stone-text)), var(--stone-surface3));
   --art-stone-shade: color-mix(in oklab, var(--art-stone) 55%, var(--art-deep));
-  --art-deep: var(--stone-ground);
+  --art-deep: light-dark(color-mix(in oklab, var(--stone-ground) 88%, var(--stone-text)), var(--stone-ground));
   --art-detail: var(--stone-text-muted);
   --art-cut: var(--stone-text);
   --art-ok: var(--status-ok-solid);

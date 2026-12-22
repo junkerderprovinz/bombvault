@@ -443,8 +443,6 @@ const ar: Partial<Translations> = {
   "cadence.cronExWeekdays": "أيام الأسبوع في 02:30",
   "cadence.cronExMonthly": "في اليوم الأول من كل شهر",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "ساعة",
-  "timePicker.minute": "دقيقة",
   "time.justNow": "الآن",
   "time.minutesAgo": "zero=منذ {n} دقيقة|one=منذ دقيقة واحدة|two=منذ دقيقتين|few=منذ {n} دقائق|many=منذ {n} دقيقة|other=منذ {n} دقيقة",
   "time.hoursAgo": "zero=منذ {n} ساعة|one=منذ ساعة واحدة|two=منذ ساعتين|few=منذ {n} ساعات|many=منذ {n} ساعة|other=منذ {n} ساعة",

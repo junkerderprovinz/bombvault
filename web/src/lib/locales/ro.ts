@@ -440,8 +440,6 @@ const ro: Partial<Translations> = {
   "cadence.cronExWeekdays": "în zilele lucrătoare la 02:30",
   "cadence.cronExMonthly": "pe 1 ale fiecărei luni",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "Oră",
-  "timePicker.minute": "Minut",
   "time.justNow": "chiar acum",
   "time.minutesAgo": "one=acum {n} minut|few=acum {n} minute|other=acum {n} de minute",
   "time.hoursAgo": "one=acum {n} oră|few=acum {n} ore|other=acum {n} de ore",

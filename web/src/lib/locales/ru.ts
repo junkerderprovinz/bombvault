@@ -440,8 +440,6 @@ const ru: Partial<Translations> = {
   "cadence.cronExWeekdays": "по будням в 02:30",
   "cadence.cronExMonthly": "1-го числа каждого месяца",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "Час",
-  "timePicker.minute": "Минута",
   "time.justNow": "только что",
   "time.minutesAgo": "one={n} минуту назад|few={n} минуты назад|many={n} минут назад|other={n} минуты назад",
   "time.hoursAgo": "one={n} час назад|few={n} часа назад|many={n} часов назад|other={n} часа назад",

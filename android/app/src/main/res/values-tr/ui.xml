@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Bu ayar dosyası bozuk ya da okunamıyor.</string>
     <string name="ui_file_refused_kind">Bu bir BombVault ayar dosyası değil.</string>
     <string name="ui_file_refused_version">Bu dosya BombVault\'un daha yeni bir sürümünden. Önce uygulamayı güncelle.</string>
-    <string name="ui_files_none">Klasör bulunamadı. Önce tüm dosyalara erişime izin ver.</string>
+    <string name="ui_files_first">Önce tüm dosyalara erişime izin ver.</string>
     <string name="ui_backup_stopped">Yedekleme durduruldu</string>
     <string name="ui_key_copy">Kopyala</string>
     <string name="ui_key_copied">Anahtar kopyalandı</string>

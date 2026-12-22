@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Tento súbor nastavení je poškodený alebo sa nedá prečítať.</string>
     <string name="ui_file_refused_kind">Toto nie je súbor nastavení BombVault.</string>
     <string name="ui_file_refused_version">Tento súbor pochádza z novšej verzie BombVault. Najprv aktualizuj aplikáciu.</string>
-    <string name="ui_files_none">Nenašli sa žiadne priečinky. Najprv povoľ prístup ku všetkým súborom.</string>
+    <string name="ui_files_first">Najprv povoľ prístup ku všetkým súborom.</string>
     <string name="ui_backup_stopped">Zálohovanie sa zastavilo</string>
     <string name="ui_key_copy">Kopírovať</string>
     <string name="ui_key_copied">Kľúč je skopírovaný</string>

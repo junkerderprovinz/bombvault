@@ -212,7 +212,7 @@
     <string name="ui_file_refused">यह सेटिंग्स फ़ाइल खराब है या पढ़ी नहीं जा सकती।</string>
     <string name="ui_file_refused_kind">यह BombVault की सेटिंग्स फ़ाइल नहीं है।</string>
     <string name="ui_file_refused_version">यह फ़ाइल BombVault के नए संस्करण से है। पहले ऐप अपडेट करें।</string>
-    <string name="ui_files_none">कोई फ़ोल्डर नहीं मिला। पहले सभी फ़ाइलों का एक्सेस दो।</string>
+    <string name="ui_files_first">पहले सभी फ़ाइलों का एक्सेस दो।</string>
     <string name="ui_backup_stopped">बैकअप रुक गया</string>
     <string name="ui_key_copy">कॉपी करो</string>
     <string name="ui_key_copied">कुंजी कॉपी हो गई</string>

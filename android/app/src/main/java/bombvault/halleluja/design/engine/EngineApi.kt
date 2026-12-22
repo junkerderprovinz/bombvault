@@ -378,7 +378,7 @@ class EngineApi(private val transport: Transport) {
         send("PUT", "/api/settings", settings.put("filesSchedule", cadence).put("filesEnabled", true))
     }
 
-    suspend fun versions(): Versions = get("/api/versions").let { o ->
+    suspend fun versions(): Versions = get("/api/versions").getJSONObject("versions").let { o ->
         fun text(key: String) = if (o.isNull(key)) "" else o.getString(key)
         Versions(text("restic"), text("rclone"))
     }

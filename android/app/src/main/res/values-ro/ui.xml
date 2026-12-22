@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Acest fișier de setări este deteriorat sau nu poate fi citit.</string>
     <string name="ui_file_refused_kind">Acesta nu este un fișier de setări BombVault.</string>
     <string name="ui_file_refused_version">Acest fișier vine dintr-o versiune mai nouă de BombVault. Actualizează mai întâi aplicația.</string>
-    <string name="ui_files_none">Nu am găsit niciun dosar. Permite mai întâi accesul la toate fișierele.</string>
+    <string name="ui_files_first">Permite mai întâi accesul la toate fișierele.</string>
     <string name="ui_backup_stopped">Copierea s-a oprit</string>
     <string name="ui_key_copy">Copiază</string>
     <string name="ui_key_copied">Cheia a fost copiată</string>

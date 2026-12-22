@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Ez a beállításfájl sérült, vagy nem olvasható.</string>
     <string name="ui_file_refused_kind">Ez nem BombVault beállításfájl.</string>
     <string name="ui_file_refused_version">Ez a fájl a BombVault újabb verziójából származik. Előbb frissítsd az alkalmazást.</string>
-    <string name="ui_files_none">Nem találtam mappákat. Előbb engedélyezd a hozzáférést az összes fájlhoz.</string>
+    <string name="ui_files_first">Előbb engedélyezd a hozzáférést az összes fájlhoz.</string>
     <string name="ui_backup_stopped">A mentés leállt</string>
     <string name="ui_key_copy">Másolás</string>
     <string name="ui_key_copied">Kulcs kimásolva</string>

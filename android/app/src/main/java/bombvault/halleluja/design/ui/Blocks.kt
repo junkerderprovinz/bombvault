@@ -60,6 +60,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import bombvault.halleluja.design.R
+import io.github.junkerderprovinz.glimstone.GlimArt
 import io.github.junkerderprovinz.glimstone.GlimArtData
 import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimBadgeTone
@@ -325,7 +326,7 @@ fun SwitchRow(label: String, value: Boolean, onChange: ((Boolean) -> Unit)?, tip
 @Composable
 fun PictureHead(art: GlimArtData, title: String, tip: String? = null, sub: String? = null) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-        Picture(art, Modifier.width(96.dp))
+        GlimArt(art, Modifier.width(96.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             GlimText(title, Modifier.weight(1f, fill = false), GlimTextStep.Title, GlimType.strong, textAlign = TextAlign.Center)
             if (tip != null) InfoBubble(tip)
@@ -351,7 +352,7 @@ fun PictureTile(title: String, sub: String, art: GlimArtData, onClick: () -> Uni
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(GlimMetrics.space3),
     ) {
-        Picture(art, Modifier.width(96.dp), small = true)
+        GlimArt(art, Modifier.width(96.dp), small = true)
         GlimText(title, step = GlimTextStep.Body, weight = GlimType.medium, textAlign = TextAlign.Center)
         GlimText(sub, step = GlimTextStep.Subline, color = c.stoneTextSub, textAlign = TextAlign.Center)
     }

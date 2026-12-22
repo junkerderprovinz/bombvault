@@ -41,6 +41,7 @@ import bombvault.halleluja.design.model.Span
 import bombvault.halleluja.design.model.keyGroups
 import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimCard
+import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
@@ -93,7 +94,7 @@ private fun SettingsHome(c: AppController, host: HostState, tour: GlimTourState)
         NavTile(stringResource(name), glyph, { c.go("${AppController.SETTINGS}/$page") }, Modifier.glimTourTarget(tour, page, 8.dp), end)
     if (!c.phoneMode) {
         Card(stringResource(R.string.ui_sec_phone)) {
-            EmptyState(stringResource(R.string.ui_welcome_phone), art = PhonePictures.alone, hint = stringResource(R.string.ui_welcome_phone_sub), nested = true) {
+            GlimEmptyState(stringResource(R.string.ui_welcome_phone), art = PhonePictures.alone, hint = stringResource(R.string.ui_welcome_phone_sub), nested = true) {
                 Btn(stringResource(R.string.ui_welcome_phone), GlimGlyphs.phone, c::addPhone, main = true, key = true)
             }
         }

@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Цей файл налаштувань пошкоджено або його не вдається прочитати.</string>
     <string name="ui_file_refused_kind">Це не файл налаштувань BombVault.</string>
     <string name="ui_file_refused_version">Цей файл зроблено новішою версією BombVault. Спершу онови застосунок.</string>
-    <string name="ui_files_none">Папок не знайдено. Спершу дозволь доступ до всіх файлів.</string>
+    <string name="ui_files_first">Спершу дозволь доступ до всіх файлів.</string>
     <string name="ui_backup_stopped">Копіювання зупинено</string>
     <string name="ui_key_copy">Копіювати</string>
     <string name="ui_key_copied">Ключ скопійовано</string>

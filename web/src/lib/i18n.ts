@@ -1748,11 +1748,6 @@ export const en = {
   "cadence.cronExWeekdays": "weekdays at 02:30",
   "cadence.cronExMonthly": "on the 1st of each month",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker: aria-labels for the popover's two scrollable listbox columns.
-  // The trigger's accessible name is the `label` the caller passes (such as
-  // cadence.time), so it needs no key of its own.
-  "timePicker.hour": "Hour",
-  "timePicker.minute": "Minute",
   "time.justNow": "just now",
   "time.minutesAgo": "one={n} minute ago|other={n} minutes ago",
   "time.hoursAgo": "one={n} hour ago|other={n} hours ago",
@@ -8526,8 +8521,6 @@ export const de: Translations = {
   "cadence.cronExWeekdays": "werktags um 02:30",
   "cadence.cronExMonthly": "am 1. jedes Monats",
   "cadence.fmtCron": "Cron: {expr}",
-  "timePicker.hour": "Stunde",
-  "timePicker.minute": "Minute",
   "time.justNow": "gerade eben",
   "time.minutesAgo": "one=vor {n} Minute|other=vor {n} Minuten",
   "time.hoursAgo": "one=vor {n} Stunde|other=vor {n} Stunden",

@@ -443,8 +443,6 @@ const he: Partial<Translations> = {
   "cadence.cronExWeekdays": "בימי חול בשעה 02:30",
   "cadence.cronExMonthly": "ב-1 בכל חודש",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "שעה",
-  "timePicker.minute": "דקה",
   "time.justNow": "הרגע",
   "time.minutesAgo": "one=לפני דקה|two=לפני שתי דקות|other=לפני {n} דקות",
   "time.hoursAgo": "one=לפני שעה|two=לפני שעתיים|other=לפני {n} שעות",

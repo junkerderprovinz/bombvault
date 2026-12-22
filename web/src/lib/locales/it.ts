@@ -443,8 +443,6 @@ const it: Partial<Translations> = {
   "cadence.cronExWeekdays": "nei giorni feriali alle 02:30",
   "cadence.cronExMonthly": "il 1º di ogni mese",
   "cadence.fmtCron": "cron: {expr}",
-  "timePicker.hour": "Ora",
-  "timePicker.minute": "Minuto",
   "time.justNow": "proprio ora",
   "time.minutesAgo": "one={n} minuto fa|many={n} minuti fa|other={n} minuti fa",
   "time.hoursAgo": "one={n} ora fa|many={n} ore fa|other={n} ore fa",

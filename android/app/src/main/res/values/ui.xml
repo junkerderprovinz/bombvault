@@ -212,7 +212,7 @@
     <string name="ui_file_refused">This settings file is damaged or can\'t be read.</string>
     <string name="ui_file_refused_kind">This is not a BombVault settings file.</string>
     <string name="ui_file_refused_version">This file comes from a newer BombVault. Please update the app first.</string>
-    <string name="ui_files_none">No folders found. Allow access to all files first.</string>
+    <string name="ui_files_first">Allow access to all files first.</string>
     <string name="ui_backup_stopped">Backup stopped</string>
     <string name="ui_key_copy">Copy</string>
     <string name="ui_key_copied">Key copied</string>

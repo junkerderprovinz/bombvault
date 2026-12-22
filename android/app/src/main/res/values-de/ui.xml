@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Diese Einstellungsdatei ist beschädigt oder lässt sich nicht lesen.</string>
     <string name="ui_file_refused_kind">Das ist keine Einstellungsdatei von BombVault.</string>
     <string name="ui_file_refused_version">Diese Datei stammt von einer neueren BombVault-Version. Bitte aktualisiere zuerst die App.</string>
-    <string name="ui_files_none">Keine Ordner gefunden. Erlaube zuerst den Zugriff auf alle Dateien.</string>
+    <string name="ui_files_first">Erlaube zuerst den Zugriff auf alle Dateien.</string>
     <string name="ui_backup_stopped">Sicherung gestoppt</string>
     <string name="ui_key_copy">Kopieren</string>
     <string name="ui_key_copied">Schlüssel kopiert</string>

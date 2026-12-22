@@ -212,7 +212,7 @@
     <string name="ui_file_refused">这个设置文件已损坏，或无法读取。</string>
     <string name="ui_file_refused_kind">这不是 BombVault 的设置文件。</string>
     <string name="ui_file_refused_version">这个文件来自更新版本的 BombVault。请先更新应用。</string>
-    <string name="ui_files_none">没有找到文件夹。请先允许访问所有文件。</string>
+    <string name="ui_files_first">请先允许访问所有文件。</string>
     <string name="ui_backup_stopped">备份已停止</string>
     <string name="ui_key_copy">复制</string>
     <string name="ui_key_copied">密钥已复制</string>

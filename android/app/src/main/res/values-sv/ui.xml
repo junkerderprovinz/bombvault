@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Den här inställningsfilen är skadad eller går inte att läsa.</string>
     <string name="ui_file_refused_kind">Det här är ingen inställningsfil från BombVault.</string>
     <string name="ui_file_refused_version">Filen kommer från en nyare BombVault. Uppdatera appen först.</string>
-    <string name="ui_files_none">Inga mappar hittades. Tillåt först åtkomst till alla filer.</string>
+    <string name="ui_files_first">Tillåt först åtkomst till alla filer.</string>
     <string name="ui_backup_stopped">Säkerhetskopieringen stoppades</string>
     <string name="ui_key_copy">Kopiera</string>
     <string name="ui_key_copied">Nyckeln kopierades</string>

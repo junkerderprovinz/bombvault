@@ -32,7 +32,7 @@ const val REPO = "$HOME/bombvault"
 private const val BITCOIN = "bc1q078lt57t4n5zq5md3knz3ythum0w78zmjw5eda"
 
 // Goes up together with GLIMSTONE_REF in the Android workflow.
-private const val GLIMSTONE = "5.2.3"
+private const val GLIMSTONE = "5.3.1"
 
 @Composable
 fun InfoPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.string.ui_set_info)) {

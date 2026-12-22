@@ -1605,9 +1605,6 @@ const gl: Partial<Translations> = {
   "cadence.cronExWeekdays": "días laborables ás 02:30",
   "cadence.cronExMonthly": "o día 1 de cada mes",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "Hora",
-  "timePicker.minute": "Minuto",
   "time.justNow": "agora mesmo",
   "time.minutesAgo": "one=hai {n} minuto|other=hai {n} minutos",
   "time.hoursAgo": "one=hai {n} hora|other=hai {n} horas",

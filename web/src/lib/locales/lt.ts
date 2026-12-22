@@ -1605,9 +1605,6 @@ const lt: Partial<Translations> = {
   "cadence.cronExWeekdays": "darbo dienomis 02:30",
   "cadence.cronExMonthly": "kiekvieno mėnesio 1 dieną",
   "cadence.fmtCron": "cron: {expr}",
-  // TimePicker
-  "timePicker.hour": "Valanda",
-  "timePicker.minute": "Minutė",
   "time.justNow": "ką tik",
   "time.minutesAgo": "one=prieš {n} minutę|few=prieš {n} minutes|many=prieš {n} minutės|other=prieš {n} minučių",
   "time.hoursAgo": "one=prieš {n} valandą|few=prieš {n} valandas|many=prieš {n} valandos|other=prieš {n} valandų",

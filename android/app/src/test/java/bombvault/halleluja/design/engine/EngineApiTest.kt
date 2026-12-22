@@ -50,6 +50,12 @@ class EngineApiTest {
     }
 
     @Test
+    fun theVersionsNameTheToolsAndStayEmptyForOneThatDidNotAnswer() = runBlocking {
+        val (api, _) = api("GET /api/versions" to """{"ok":true,"versions":{"bombvault":"10.9.5","restic":"0.20.0","rclone":null}}""")
+        assertEquals(Versions("0.20.0", ""), api.versions())
+    }
+
+    @Test
     fun aRefusalCarriesTheEnginesWords() = runBlocking {
         val (api, _) = api("GET /api/android/apps" to """{"ok":false,"error":"no storage"}""")
         try {

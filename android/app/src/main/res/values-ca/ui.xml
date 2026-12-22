@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Aquest fitxer de configuració està malmès o no es pot llegir.</string>
     <string name="ui_file_refused_kind">Aquest no és un fitxer de configuració de BombVault.</string>
     <string name="ui_file_refused_version">Aquest fitxer ve d\'una versió més nova de BombVault. Actualitza primer l\'aplicació.</string>
-    <string name="ui_files_none">No he trobat cap carpeta. Primer permet l\'accés a tots els fitxers.</string>
+    <string name="ui_files_first">Primer permet l\'accés a tots els fitxers.</string>
     <string name="ui_backup_stopped">Còpia aturada</string>
     <string name="ui_key_copy">Copia</string>
     <string name="ui_key_copied">Clau copiada</string>

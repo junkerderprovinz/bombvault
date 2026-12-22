@@ -32,7 +32,9 @@ import bombvault.halleluja.design.model.BackupUi
 import bombvault.halleluja.design.model.Hero
 import bombvault.halleluja.design.model.OpenPoint
 import bombvault.halleluja.design.model.percent
+import bombvault.halleluja.design.model.soonest
 import io.github.junkerderprovinz.glimstone.GlimCard
+import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimFieldRow
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
@@ -58,7 +60,7 @@ import io.github.junkerderprovinz.glimstone.statusWarnBg
 @Composable
 fun OverviewScreen(c: AppController, host: HostState) = TabPage(c, stringResource(R.string.ui_tab_overview)) {
     if (!c.phoneMode && host.servers.isEmpty()) {
-        EmptyState(stringResource(R.string.ui_setup_none), art = GlimPictures.emptyBackups, hint = stringResource(R.string.ui_setup_none_sub)) {
+        GlimEmptyState(stringResource(R.string.ui_setup_none), art = GlimPictures.emptyBackups, hint = stringResource(R.string.ui_setup_none_sub)) {
             Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
                 Btn(stringResource(R.string.ui_welcome_phone), GlimGlyphs.phone, c::addPhone, Modifier.fillMaxWidth(), main = true, key = true)
                 Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, Modifier.fillMaxWidth(), key = true)
@@ -141,7 +143,8 @@ fun nextRunInText(c: AppController): String = c.nextRun?.let { nextInText(it) } 
 private fun NextLine(c: AppController) = Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
     val quiet = GlimTheme.colors.stoneTextSub
     GlimGlyph(GlimGlyphs.clock, size = 16.dp, color = quiet)
-    val text = if (c.scheduleOn) stringResource(R.string.ui_next_line, nextRunInText(c), conditionsText(c.onlyWifi, c.onlyCharging)) else stringResource(R.string.ui_sched_off)
+    val next = soonest(c.nextRun, c.plans)?.let { nextInText(it) } ?: if (c.scheduleOn) timingInText(c.timing) else null
+    val text = if (next != null) stringResource(R.string.ui_next_line, next, conditionsText(c.onlyWifi, c.onlyCharging)) else stringResource(R.string.ui_sched_off)
     GlimText(text, step = GlimTextStep.Subline, color = quiet)
 }
 

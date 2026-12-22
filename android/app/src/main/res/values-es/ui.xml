@@ -212,7 +212,7 @@
     <string name="ui_file_refused">Este archivo de ajustes está dañado o no se puede leer.</string>
     <string name="ui_file_refused_kind">Este no es un archivo de ajustes de BombVault.</string>
     <string name="ui_file_refused_version">Este archivo viene de una versión más nueva de BombVault. Actualiza primero la app.</string>
-    <string name="ui_files_none">No he encontrado carpetas. Primero permite el acceso a todos los archivos.</string>
+    <string name="ui_files_first">Primero permite el acceso a todos los archivos.</string>
     <string name="ui_backup_stopped">Copia detenida</string>
     <string name="ui_key_copy">Copiar</string>
     <string name="ui_key_copied">Clave copiada</string>
