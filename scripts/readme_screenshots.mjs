@@ -38,7 +38,7 @@ async function cardToTop(locator) {
   await locator
     .first()
     .evaluate((el) => {
-      const card = el.closest(".rounded-card") ?? el;
+      const card = el.closest(".glim-card") ?? el;
       card.style.scrollMarginTop = "20px";
       card.scrollIntoView();
     });
