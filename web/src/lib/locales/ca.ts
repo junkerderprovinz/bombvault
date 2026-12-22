@@ -6580,7 +6580,7 @@ const ca: Partial<Translations> = {
   "android.apps.restore": "Restaura",
   "android.apps.restoreAsk": "Vols restaurar les aplicacions triades i substituir-ne les dades?",
   "android.ssaid": "Porta també l'identificador del dispositiu",
-  "android.ssaidHint": "Les aplicacions que lliguen el compte a aquest mòbil el tornen a reconèixer. La interfície d'Android es reinicia una vegada al final i el mòbil no està disponible durant mig minut. No es perd res.",
+  "android.ssaidHint": "Les aplicacions que lliguen el compte a aquest mòbil el tornen a reconèixer. Al final el mòbil es reinicia una vegada i no està disponible durant un minut aproximadament. No es perd res.",
   "android.parts": "Parts",
   "android.part.apk": "Aplicació",
   "android.part.data": "Dades",

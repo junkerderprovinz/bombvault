@@ -6570,7 +6570,7 @@ const hu: Partial<Translations> = {
   "android.apps.restore": "Visszaállítás",
   "android.apps.restoreAsk": "Visszaállítod a kiválasztott appokat, és lecseréled az adataikat?",
   "android.ssaid": "Az eszközazonosítót is vidd magaddal",
-  "android.ssaidHint": "Azok az alkalmazások, amelyek a fiókjukat ehhez a telefonhoz kötik, újra ráismernek. Az Android felülete a végén egyszer újraindul, és a telefon körülbelül fél percig nem elérhető. Semmi sem vész el.",
+  "android.ssaidHint": "Azok az alkalmazások, amelyek a fiókjukat ehhez a telefonhoz kötik, újra ráismernek. A végén a telefon egyszer újraindul, és körülbelül egy percig nem elérhető. Semmi sem vész el.",
   "android.parts": "Részek",
   "android.part.apk": "App",
   "android.part.data": "Adatok",

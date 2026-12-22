@@ -6570,7 +6570,7 @@ const fi: Partial<Translations> = {
   "android.apps.restore": "Palauta",
   "android.apps.restoreAsk": "Palautetaanko valitut sovellukset ja korvataanko niiden tiedot?",
   "android.ssaid": "Ota laitteen tunnus mukaan",
-  "android.ssaidHint": "Sovellukset, jotka sitovat tilinsä tähän puhelimeen, tunnistavat sen taas. Androidin käyttöliittymä käynnistyy lopuksi kerran uudelleen, ja puhelin on poissa noin puoli minuuttia. Mitään ei katoa.",
+  "android.ssaidHint": "Sovellukset, jotka sitovat tilinsä tähän puhelimeen, tunnistavat sen taas. Lopuksi puhelin käynnistyy kerran uudelleen ja on poissa noin minuutin. Mitään ei katoa.",
   "android.parts": "Osat",
   "android.part.apk": "Sovellus",
   "android.part.data": "Tiedot",

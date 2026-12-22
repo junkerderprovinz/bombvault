@@ -6560,7 +6560,7 @@ const ko: Partial<Translations> = {
   "android.apps.restore": "복원",
   "android.apps.restoreAsk": "선택한 앱을 복원하고 데이터를 바꿀까요?",
   "android.ssaid": "기기 ID도 함께 가져오기",
-  "android.ssaidHint": "계정을 이 폰에 묶어 두는 앱이 폰을 다시 알아봅니다. 마지막에 Android 인터페이스가 한 번 다시 시작되고 폰은 약 30초 동안 사용할 수 없습니다. 잃는 것은 없습니다.",
+  "android.ssaidHint": "계정을 이 폰에 묶어 두는 앱이 폰을 다시 알아봅니다. 마지막에 폰이 한 번 다시 시작되고 약 1분 동안 사용할 수 없습니다. 잃는 것은 없습니다.",
   "android.parts": "구성 요소",
   "android.part.apk": "앱",
   "android.part.data": "데이터",

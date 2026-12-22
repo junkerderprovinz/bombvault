@@ -6570,7 +6570,7 @@ const no: Partial<Translations> = {
   "android.apps.restore": "Gjenopprett",
   "android.apps.restoreAsk": "Gjenopprette de valgte appene og erstatte dataene deres?",
   "android.ssaid": "Ta med enhets-ID-en",
-  "android.ssaidHint": "Apper som knytter kontoen sin til denne telefonen, kjenner den igjen. Android-grensesnittet starter på nytt én gang til slutt, og telefonen er borte i omtrent et halvt minutt. Ingenting går tapt.",
+  "android.ssaidHint": "Apper som knytter kontoen sin til denne telefonen, kjenner den igjen. Til slutt starter telefonen på nytt én gang og er borte i omtrent et minutt. Ingenting går tapt.",
   "android.parts": "Deler",
   "android.part.apk": "App",
   "android.part.data": "Data",

@@ -6568,7 +6568,7 @@ const cs: Partial<Translations> = {
   "android.apps.restore": "Obnovit",
   "android.apps.restoreAsk": "Obnovit vybrané aplikace a nahradit jejich data?",
   "android.ssaid": "Vzít s sebou i ID zařízení",
-  "android.ssaidHint": "Aplikace, které váží účet na tento telefon, ho opět poznají. Rozhraní Androidu se na konci jednou restartuje a telefon je asi půl minuty nedostupný. Nic se neztratí.",
+  "android.ssaidHint": "Aplikace, které váží účet na tento telefon, ho opět poznají. Na konci se telefon jednou restartuje a je asi minutu nedostupný. Nic se neztratí.",
   "android.parts": "Části",
   "android.part.apk": "Aplikace",
   "android.part.data": "Data",

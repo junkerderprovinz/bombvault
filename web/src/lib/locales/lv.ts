@@ -6579,7 +6579,7 @@ const lv: Partial<Translations> = {
   "android.apps.restore": "Atjaunot",
   "android.apps.restoreAsk": "Atjaunot izvēlētās lietotnes un aizstāt to datus?",
   "android.ssaid": "Paņemt līdzi arī ierīces ID",
-  "android.ssaidHint": "Lietotnes, kas saista kontu ar šo tālruni, to atkal atpazīst. Android saskarne beigās vienreiz restartējas, un tālrunis apmēram pusminūti nav pieejams. Nekas netiek zaudēts.",
+  "android.ssaidHint": "Lietotnes, kas saista kontu ar šo tālruni, to atkal atpazīst. Beigās tālrunis vienreiz restartējas un apmēram minūti nav pieejams. Nekas netiek zaudēts.",
   "android.parts": "Daļas",
   "android.part.apk": "Lietotne",
   "android.part.data": "Dati",

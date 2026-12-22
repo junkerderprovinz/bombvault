@@ -6579,7 +6579,7 @@ const lt: Partial<Translations> = {
   "android.apps.restore": "Atkurti",
   "android.apps.restoreAsk": "Atkurti pasirinktas programėles ir pakeisti jų duomenis?",
   "android.ssaid": "Pasiimti ir įrenginio ID",
-  "android.ssaidHint": "Programos, kurios susieja paskyrą su šiuo telefonu, jį vėl atpažįsta. Android sąsaja pabaigoje vieną kartą persikrauna, o telefonas apie pusę minutės neprieinamas. Nieko neprarandama.",
+  "android.ssaidHint": "Programos, kurios susieja paskyrą su šiuo telefonu, jį vėl atpažįsta. Pabaigoje telefonas vieną kartą persikrauna ir apie minutę būna neprieinamas. Nieko neprarandama.",
   "android.parts": "Dalys",
   "android.part.apk": "Programėlė",
   "android.part.data": "Duomenys",

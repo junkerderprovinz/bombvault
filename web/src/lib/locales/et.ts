@@ -6580,7 +6580,7 @@ const et: Partial<Translations> = {
   "android.apps.restore": "Taasta",
   "android.apps.restoreAsk": "Kas taastada valitud rakendused ja asendada nende andmed?",
   "android.ssaid": "Võta kaasa ka seadme ID",
-  "android.ssaidHint": "Rakendused, mis seovad konto selle telefoniga, tunnevad selle taas ära. Androidi liides käivitub lõpus korra uuesti ja telefon on umbes pool minutit eemal. Midagi ei lähe kaduma.",
+  "android.ssaidHint": "Rakendused, mis seovad konto selle telefoniga, tunnevad selle taas ära. Lõpus käivitub telefon korra uuesti ja on umbes minuti eemal. Midagi ei lähe kaduma.",
   "android.parts": "Osad",
   "android.part.apk": "Rakendus",
   "android.part.data": "Andmed",
