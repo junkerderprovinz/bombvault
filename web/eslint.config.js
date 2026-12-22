@@ -47,7 +47,7 @@ const SRC = ["src/**/*.{ts,tsx}"];
 // The Playwright harness: files that run in node outside the app bundle, but
 // are first-party TypeScript all the same, so the base gate reads them (the
 // e2e/wipe-e2e-data.mjs pre-command is .mjs and stays out).
-const HARNESS = ["e2e/**/*.ts", "playwright.config.ts"];
+const HARNESS = ["e2e/**/*.ts", "playwright.config.ts", "vite.config.ts", "olderCss.ts"];
 
 export default [
   { linterOptions: { reportUnusedDisableDirectives: "error" } },

@@ -7,7 +7,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "olderCss.test.ts"],
     // Guarded stubs for what jsdom does not implement, each explained in its
     // own header: matchMedia, which lib/useMediaQuery.ts subscribes to during
     // the Layout render, ResizeObserver, which Selector uses to measure the row

@@ -10,6 +10,7 @@ import "@fontsource-variable/noto-sans-thai";
 import "./index.css";
 import "flag-icons/css/flag-icons.min.css";
 import { AppRouter } from "./app/router";
+import { takeOlderStyles } from "./lib/olderStyles";
 import { applyStoredTheme } from "./lib/theme";
 import { watchDeviceLook } from "./lib/deviceLook";
 import { applyStoredLanguage } from "./lib/i18n";
@@ -30,6 +31,7 @@ import { glyphFor } from "./components/glyphFor";
 setStoragePrefix("bv");
 setGlyphResolver(glyphFor);
 
+takeOlderStyles();
 // Apply stored preferences before the first paint, so the defaults never flash.
 applyStoredTheme();
 watchDeviceLook();
