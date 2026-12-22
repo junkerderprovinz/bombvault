@@ -83,14 +83,15 @@ type Config struct {
 	NodeHome string
 	// NodeName (env NODE_NAME) is what home shows for a node.
 	NodeName string
-	// AndroidStorage (env ANDROID_STORAGE) is the shared storage of a phone,
+	// AndroidStorage (env PHONE_STORAGE) is the shared storage of a phone,
 	// the root of the folders it backs up. Only PLATFORM=android reads it.
 	AndroidStorage string
 	// AndroidPackage (env ANDROID_PACKAGE) is the package of the app the engine
 	// belongs to, which no app run may stop.
 	AndroidPackage string
-	// AndroidRoot (env ANDROID_ROOT) says the engine runs as root, which app
-	// backups need.
+	// AndroidRoot (env PHONE_ROOT) says the engine runs as root, which app
+	// backups need. ANDROID_ROOT belongs to the system, whose own tools abort
+	// when it names anything but their folder.
 	AndroidRoot bool
 	// ResticBinary (env RESTIC_BINARY) and RcloneBinary (env RCLONE_BINARY)
 	// name the programs a host ships with the app, empty for the ones on PATH.
@@ -158,12 +159,12 @@ func Load(env map[string]string) (Config, error) {
 		NodeHome:       strings.TrimSpace(env["NODE_HOME"]),
 		NodeName:       strings.TrimSpace(env["NODE_NAME"]),
 		AndroidPackage: strings.TrimSpace(env["ANDROID_PACKAGE"]),
-		AndroidRoot:    Truthy(env["ANDROID_ROOT"]),
+		AndroidRoot:    Truthy(env["PHONE_ROOT"]),
 		ResticBinary:   strings.TrimSpace(env["RESTIC_BINARY"]),
 		RcloneBinary:   strings.TrimSpace(env["RCLONE_BINARY"]),
 	}
 	if env["PLATFORM"] == androidPlatform {
-		c.AndroidStorage = stringOr(env["ANDROID_STORAGE"], "/storage/emulated/0")
+		c.AndroidStorage = stringOr(env["PHONE_STORAGE"], "/storage/emulated/0")
 		c.HostMountRoot = c.AndroidStorage
 		c.HostSourceRoot = c.AndroidStorage
 		c.SectionRoot = "BombVault/Backups"

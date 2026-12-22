@@ -20,14 +20,14 @@ func androidEnv(extra map[string]string) map[string]string {
 }
 
 func TestAndroidRootsTheFoldersAtTheSharedStorage(t *testing.T) {
-	c, err := config.Load(androidEnv(map[string]string{"ANDROID_STORAGE": "/storage/emulated/0"}))
+	c, err := config.Load(androidEnv(map[string]string{"PHONE_STORAGE": "/storage/emulated/10"}))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.HostMountRoot != "/storage/emulated/0" || c.AndroidStorage != "/storage/emulated/0" {
+	if c.HostMountRoot != "/storage/emulated/10" || c.AndroidStorage != "/storage/emulated/10" {
 		t.Fatalf("mount root %q, storage %q", c.HostMountRoot, c.AndroidStorage)
 	}
-	if c.HostSourceRoot != "/storage/emulated/0" {
+	if c.HostSourceRoot != "/storage/emulated/10" {
 		t.Fatalf("source root %q, want the phone path the person sees", c.HostSourceRoot)
 	}
 	if c.SectionRoot != "BombVault/Backups" || c.RestoreRoot != "BombVault/Restored" {
@@ -47,7 +47,7 @@ func TestAndroidStorageDefaultsToTheUsualRoot(t *testing.T) {
 
 func TestAndroidRootAndToolPathsComeFromTheEnvironment(t *testing.T) {
 	c, err := config.Load(androidEnv(map[string]string{
-		"ANDROID_ROOT": "1", "ANDROID_PACKAGE": "org.example.vault", "RESTIC_BINARY": "/lib/libbvrestic.so", "RCLONE_BINARY": "/lib/libbvrclone.so",
+		"PHONE_ROOT": "1", "ANDROID_PACKAGE": "org.example.vault", "RESTIC_BINARY": "/lib/libbvrestic.so", "RCLONE_BINARY": "/lib/libbvrclone.so",
 	}))
 	if err != nil {
 		t.Fatal(err)
@@ -57,7 +57,7 @@ func TestAndroidRootAndToolPathsComeFromTheEnvironment(t *testing.T) {
 	}
 	c, err = config.Load(androidEnv(nil))
 	if err != nil || c.AndroidRoot {
-		t.Fatalf("without ANDROID_ROOT the engine has no root: %+v %v", c.AndroidRoot, err)
+		t.Fatalf("without PHONE_ROOT the engine has no root: %+v %v", c.AndroidRoot, err)
 	}
 }
 
@@ -71,7 +71,7 @@ func TestHTTPOnlyTakesOneAsWellAsTrue(t *testing.T) {
 }
 
 func TestOtherPlatformsKeepTheirMountRoot(t *testing.T) {
-	c, err := config.Load(map[string]string{"APP_KEY": strings.Repeat("a", 64), "ANDROID_STORAGE": "/x"})
+	c, err := config.Load(map[string]string{"APP_KEY": strings.Repeat("a", 64), "PHONE_STORAGE": "/x"})
 	if err != nil {
 		t.Fatal(err)
 	}
