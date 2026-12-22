@@ -233,6 +233,9 @@ jobs:
       fail-fast: false
       matrix:
         image: ["android-29;default", "android-36;google_apis"]
+    env:
+      # avdmanager and the emulator otherwise look for the device in two places.
+      ANDROID_AVD_HOME: ${{ github.workspace }}/avd
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -246,6 +249,7 @@ jobs:
           IMAGE: system-images;${{ matrix.image }};x86_64
         run: |
           set -eu
+          mkdir -p "$ANDROID_AVD_HOME"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -256,13 +260,19 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           PATH="$ANDROID_HOME/platform-tools:$PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >emulator.log 2>&1 &
-          timeout 600 adb wait-for-device
+          timeout 180 adb wait-for-device || { cat emulator.log; exit 1; }
           for _ in $(seq 200); do
             [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
             sleep 3
           done
-          adb root
-          adb wait-for-device
+          # The connection drops for a moment right after the start.
+          for _ in $(seq 20); do
+            adb root || true
+            timeout 30 adb wait-for-device || true
+            [ "$(adb shell id -u | tr -d '\r')" = 0 ] && exit 0
+            sleep 3
+          done
+          exit 1
 
       - name: Messages, calls and contacts come back
         run: sh scripts/test-phone-records.sh "$(find apk -name bombvault-android.apk)"
@@ -270,5 +280,5 @@ jobs:
       - name: What the phone said
         if: failure()
         run: |
-          adb logcat -d | tail -n 300
           tail -n 50 emulator.log
+          timeout 30 adb logcat -d | tail -n 300
