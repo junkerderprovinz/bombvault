@@ -5,11 +5,10 @@ import { useTipBubble } from "../lib/useTipBubble";
 // paragraph under the control. It is never accent-coloured, because the accent
 // means active.
 //
-// The 15px icon sits inside a 27px box (p-1.5) whose negative margin (-m-1.5)
-// gives the strike area back to the layout: the visible ink and the space the
-// bubble takes between label words are unchanged, but the target a finger
-// actually lands on is a comfortable 27px instead of the icon's own 15px (the
-// same compensating-padding trick Toast's close button uses).
+// The icon sits inside a 27px box whose negative margin gives the strike area
+// back to the layout, so a finger gets a comfortable target while the icon
+// takes no more room between label words than its own ink. The inner span is
+// GlimStone's mark, which takes its ink from the box around it.
 //
 // `onAccent` is for an icon that sits on a control's own surface, such as a
 // heading badge on the accent fill or a button that HintSlot lays it over: it
@@ -35,11 +34,15 @@ export function InfoBubble({ tip, onAccent = false }: { tip: string; onAccent?: 
           onAccent ? "text-current" : "text-stone-textMuted opacity-80 hover:opacity-100 focus:opacity-100"
         }`}
       >
-        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
-          <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.3" />
-          <circle cx="8" cy="4.6" r="0.9" fill="currentColor" />
-          <path d="M8 7v4.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-        </svg>
+        <span className="glim-info-icon glim-info-icon--on-accent">
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" aria-hidden="true">
+            <path className="glim-glyph-filled" fill="currentColor" fillRule="evenodd" d="M0 0h16v16H0ZM8 3.5a1 1 0 1 0 0 2a1 1 0 1 0 0-2ZM7.2 7.6a.8.8 0 0 1 1.6 0v3.4a.8.8 0 0 1-1.6 0Z" />
+            <g className="glim-glyph-line">
+              <circle cx="8" cy="4.6" r="0.9" fill="currentColor" />
+              <path d="M8 7v4.4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+            </g>
+          </svg>
+        </span>
       </span>
       {tooltip.bubble}
     </>
