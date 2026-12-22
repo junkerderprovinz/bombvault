@@ -129,11 +129,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       # The Compose screens build on GlimStone, which sits beside this
-      # repository (android/settings.gradle.kts includes it from there). The
-      # pin moves to a GlimStone release tag once there is one.
+      # repository (android/settings.gradle.kts includes it from there).
       - name: Check out GlimStone for Compose
         env:
-          GLIMSTONE_REF: 58d935750d5519ee1da128cbd0a8b4af2a8d2194
+          GLIMSTONE_REF: v5.3.1
         run: |
           set -eux
           dir="$(dirname "$GITHUB_WORKSPACE")/gs-compose"
