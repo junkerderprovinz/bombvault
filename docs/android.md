@@ -57,7 +57,7 @@ On **Restore** you pick a backup and bring back everything, all apps, all folder
 
 The data of an app comes back exactly as it was backed up, and what the app saved since then is gone. Files in the shared folders of an app, such as the pictures of a messenger, stay. Wi-Fi networks come back on Android 11 and later.
 
-With root you can also take over the device ID of the apps. The Android interface then restarts once at the end.
+With root you can also take over the device ID of the apps. The phone then restarts once at the end.
 
 ### Moving to a new phone {#move}
 

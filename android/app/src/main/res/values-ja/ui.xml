@@ -93,7 +93,7 @@
     <string name="ui_needs_root">rootが必要です。</string>
     <string name="ui_restoring">復元しています</string>
     <string name="ui_restored">すべて元に戻りました</string>
-    <string name="ui_restored_restart">これからAndroidの画面が一度再起動します。</string>
+    <string name="ui_restored_restart">これからスマホが一度再起動します。</string>
     <string name="ui_failed_title">うまくいきませんでした</string>
     <string name="ui_restore_failed_sub">保存先に接続できませんでした。失われたものはありません。</string>
     <string name="ui_choose_server">インスタンスを選ぶ</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">元の場所</string>
     <string name="ui_where_origin_tip">どのファイルも、バックアップしたときの場所に戻ります。同じ内容のファイルはそのまま残ります。</string>
     <string name="ui_reset">リセット</string>
-    <string name="ui_devid_tip">最後にAndroidの画面、つまりステータスバーとホーム画面が一度再起動します。戻した設定は、そのあとで有効になります。すぐに終わります。</string>
+    <string name="ui_devid_tip">最後にスマホが一度再起動します。戻した設定は、そのあとで有効になります。</string>
     <string name="ui_pick_storage">バックアップをどこに保存しますか？</string>
     <string name="ui_pick_restore">どこに戻しますか？</string>
     <string name="ui_pick_volume">ストレージ</string>

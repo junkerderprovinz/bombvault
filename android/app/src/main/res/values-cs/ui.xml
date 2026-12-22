@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Vyžaduje root.</string>
     <string name="ui_restoring">Obnovuju</string>
     <string name="ui_restored">Vše je zpátky</string>
-    <string name="ui_restored_restart">Rozhraní Androidu se teď jednou restartuje.</string>
+    <string name="ui_restored_restart">Telefon se teď jednou restartuje.</string>
     <string name="ui_failed_title">To nevyšlo</string>
     <string name="ui_restore_failed_sub">Místo uložení nebylo dostupné. Nic se neztratilo.</string>
     <string name="ui_choose_server">Vybrat instanci</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Původní místo</string>
     <string name="ui_where_origin_tip">Každý soubor se vrátí tam, odkud byl zálohován. Stejné soubory zůstanou beze změny.</string>
     <string name="ui_reset">Obnovit</string>
-    <string name="ui_devid_tip">Na konci se rozhraní Androidu jednou restartuje, tedy stavový řádek a domovská obrazovka. Teprve potom začnou platit obnovená nastavení. Trvá to jen chvilku.</string>
+    <string name="ui_devid_tip">Na konci se telefon jednou restartuje. Teprve potom začnou platit obnovená nastavení.</string>
     <string name="ui_pick_storage">Kam se má záloha ukládat?</string>
     <string name="ui_pick_restore">Kam se to má vrátit?</string>
     <string name="ui_pick_volume">Úložiště</string>

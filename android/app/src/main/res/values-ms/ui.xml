@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Perlukan root.</string>
     <string name="ui_restoring">Sedang memulihkan</string>
     <string name="ui_restored">Semuanya sudah kembali</string>
-    <string name="ui_restored_restart">Antara muka Android dimulakan semula sekali sekarang.</string>
+    <string name="ui_restored_restart">Telefon anda dimulakan semula sekali sekarang.</string>
     <string name="ui_failed_title">Itu tidak berjaya</string>
     <string name="ui_restore_failed_sub">Tempat simpanan tidak dapat dicapai. Tiada apa yang hilang.</string>
     <string name="ui_choose_server">Pilih instans</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Tempat asal</string>
     <string name="ui_where_origin_tip">Setiap fail kembali ke tempat ia disandarkan. Fail yang sama dibiarkan seperti sedia ada.</string>
     <string name="ui_reset">Tetapkan semula</string>
-    <string name="ui_devid_tip">Pada akhirnya antara muka Android dimulakan semula sekali, iaitu bar status dan skrin utama. Tetapan yang dipulihkan hanya berkuat kuasa selepas itu. Ia sekejap sahaja.</string>
+    <string name="ui_devid_tip">Pada akhirnya telefon anda dimulakan semula sekali. Tetapan yang dipulihkan hanya berkuat kuasa selepas itu.</string>
     <string name="ui_pick_storage">Di mana sandaran patut disimpan?</string>
     <string name="ui_pick_restore">Ke mana ia patut dipulihkan?</string>
     <string name="ui_pick_volume">Storan</string>

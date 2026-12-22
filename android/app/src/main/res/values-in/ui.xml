@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Butuh root.</string>
     <string name="ui_restoring">Sedang memulihkan</string>
     <string name="ui_restored">Semuanya sudah kembali</string>
-    <string name="ui_restored_restart">Antarmuka Android dimulai ulang sekali sekarang.</string>
+    <string name="ui_restored_restart">Ponselmu dimulai ulang sekali sekarang.</string>
     <string name="ui_failed_title">Itu tidak berhasil</string>
     <string name="ui_restore_failed_sub">Tempat penyimpanan tidak bisa dijangkau. Tidak ada yang hilang.</string>
     <string name="ui_choose_server">Pilih instans</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Tempat asal</string>
     <string name="ui_where_origin_tip">Setiap file kembali ke tempatnya saat dicadangkan. File yang sama dibiarkan apa adanya.</string>
     <string name="ui_reset">Atur ulang</string>
-    <string name="ui_devid_tip">Di akhir, antarmuka Android dimulai ulang sekali, yaitu bilah status dan layar utama. Pengaturan yang dipulihkan baru berlaku setelahnya. Ini hanya sebentar.</string>
+    <string name="ui_devid_tip">Di akhir, ponselmu dimulai ulang sekali. Pengaturan yang dipulihkan baru berlaku setelahnya.</string>
     <string name="ui_pick_storage">Di mana cadangan akan disimpan?</string>
     <string name="ui_pick_restore">Mau dikembalikan ke mana?</string>
     <string name="ui_pick_volume">Penyimpanan</string>

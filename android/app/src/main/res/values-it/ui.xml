@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Servono i permessi di root.</string>
     <string name="ui_restoring">Sto ripristinando</string>
     <string name="ui_restored">È tornato tutto</string>
-    <string name="ui_restored_restart">L\'interfaccia di Android si riavvia ora una volta.</string>
+    <string name="ui_restored_restart">Il tuo telefono si riavvia ora una volta.</string>
     <string name="ui_failed_title">Non ha funzionato</string>
     <string name="ui_restore_failed_sub">La posizione di archiviazione non era raggiungibile. Non si è perso nulla.</string>
     <string name="ui_choose_server">Scegli l\'istanza</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Posizione originale</string>
     <string name="ui_where_origin_tip">Ogni file torna dove si trovava al momento del backup. I file uguali restano come sono.</string>
     <string name="ui_reset">Ripristina</string>
-    <string name="ui_devid_tip">Alla fine l\'interfaccia di Android si riavvia una volta, cioè la barra di stato e la schermata Home. Le impostazioni ripristinate valgono solo dopo. Ci vuole solo un momento.</string>
+    <string name="ui_devid_tip">Alla fine il tuo telefono si riavvia una volta. Le impostazioni ripristinate valgono solo dopo.</string>
     <string name="ui_pick_storage">Dove vuoi tenere il backup?</string>
     <string name="ui_pick_restore">Dove vuoi ripristinarlo?</string>
     <string name="ui_pick_volume">Archiviazione</string>

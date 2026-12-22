@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Requiere root.</string>
     <string name="ui_restoring">Restaurando</string>
     <string name="ui_restored">Todo ha vuelto</string>
-    <string name="ui_restored_restart">La interfaz de Android se reinicia ahora una vez.</string>
+    <string name="ui_restored_restart">Tu móvil se reinicia ahora una vez.</string>
     <string name="ui_failed_title">No ha funcionado</string>
     <string name="ui_restore_failed_sub">No se pudo acceder al lugar de almacenamiento. No se ha perdido nada.</string>
     <string name="ui_choose_server">Elegir instancia</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Lugar original</string>
     <string name="ui_where_origin_tip">Cada archivo vuelve al lugar del que se copió. Los archivos iguales se quedan como están.</string>
     <string name="ui_reset">Restablecer</string>
-    <string name="ui_devid_tip">Al final la interfaz de Android se reinicia una vez, es decir, la barra de estado y la pantalla de inicio. Los ajustes recuperados se aplican solo después. Solo tarda un momento.</string>
+    <string name="ui_devid_tip">Al final tu móvil se reinicia una vez. Los ajustes recuperados se aplican solo después.</string>
     <string name="ui_pick_storage">¿Dónde quieres guardar la copia?</string>
     <string name="ui_pick_restore">¿Dónde quieres recuperarlo?</string>
     <string name="ui_pick_volume">Almacenamiento</string>

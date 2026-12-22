@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Potrebuje root.</string>
     <string name="ui_restoring">Obnavljam</string>
     <string name="ui_restored">Vse je spet tu</string>
-    <string name="ui_restored_restart">Vmesnik Android se zdaj enkrat znova zažene.</string>
+    <string name="ui_restored_restart">Tvoj telefon se zdaj enkrat znova zažene.</string>
     <string name="ui_failed_title">To ni uspelo</string>
     <string name="ui_restore_failed_sub">Mesto shranjevanja ni bilo dosegljivo. Nič ni izgubljeno.</string>
     <string name="ui_choose_server">Izberi instanco</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Prvotno mesto</string>
     <string name="ui_where_origin_tip">Vsaka datoteka se vrne tja, od koder je bila kopirana. Enake datoteke ostanejo, kot so.</string>
     <string name="ui_reset">Ponastavi</string>
-    <string name="ui_devid_tip">Na koncu se vmesnik Android enkrat znova zažene, torej vrstica stanja in začetni zaslon. Obnovljene nastavitve začnejo veljati šele potem. Traja le trenutek.</string>
+    <string name="ui_devid_tip">Na koncu se tvoj telefon enkrat znova zažene. Obnovljene nastavitve začnejo veljati šele potem.</string>
     <string name="ui_pick_storage">Kje naj se hrani varnostna kopija?</string>
     <string name="ui_pick_restore">Kam naj se vrne?</string>
     <string name="ui_pick_volume">Shramba</string>

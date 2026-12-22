@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Kräver root.</string>
     <string name="ui_restoring">Återställer</string>
     <string name="ui_restored">Allt är tillbaka</string>
-    <string name="ui_restored_restart">Android-gränssnittet startar om en gång nu.</string>
+    <string name="ui_restored_restart">Din telefon startar om en gång nu.</string>
     <string name="ui_failed_title">Det gick inte</string>
     <string name="ui_restore_failed_sub">Lagringsplatsen gick inte att nå. Inget har gått förlorat.</string>
     <string name="ui_choose_server">Välj instans</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Ursprunglig plats</string>
     <string name="ui_where_origin_tip">Varje fil läggs tillbaka där den låg. Filer som är likadana lämnas som de är.</string>
     <string name="ui_reset">Återställ</string>
-    <string name="ui_devid_tip">I slutet startar Android-gränssnittet om en gång, alltså statusfältet och startskärmen. Först därefter gäller de återställda inställningarna. Det tar bara en liten stund.</string>
+    <string name="ui_devid_tip">I slutet startar din telefon om en gång. Först därefter gäller de återställda inställningarna.</string>
     <string name="ui_pick_storage">Var ska säkerhetskopian sparas?</string>
     <string name="ui_pick_restore">Vart ska det?</string>
     <string name="ui_pick_volume">Lagring</string>

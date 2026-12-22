@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Needs root.</string>
     <string name="ui_restoring">Restoring</string>
     <string name="ui_restored">Everything is back</string>
-    <string name="ui_restored_restart">The Android interface restarts once now.</string>
+    <string name="ui_restored_restart">Your phone restarts once now.</string>
     <string name="ui_failed_title">That did not work</string>
     <string name="ui_restore_failed_sub">The storage place was not reachable. Nothing is lost.</string>
     <string name="ui_choose_server">Choose instance</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Original place</string>
     <string name="ui_where_origin_tip">Every file goes back to where it was backed up. Files that are the same stay as they are.</string>
     <string name="ui_reset">Reset</string>
-    <string name="ui_devid_tip">At the end the Android interface restarts once, meaning the status bar and home screen. The restored settings apply only after that. It only takes a moment.</string>
+    <string name="ui_devid_tip">At the end your phone restarts once. The restored settings apply only after that.</string>
     <string name="ui_pick_storage">Where should the backup be kept?</string>
     <string name="ui_pick_restore">Where should it go?</string>
     <string name="ui_pick_volume">Storage</string>

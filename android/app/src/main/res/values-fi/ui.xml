@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Vaatii rootin.</string>
     <string name="ui_restoring">Palautan</string>
     <string name="ui_restored">Kaikki on palautettu</string>
-    <string name="ui_restored_restart">Androidin käyttöliittymä käynnistyy nyt kerran uudelleen.</string>
+    <string name="ui_restored_restart">Puhelimesi käynnistyy nyt kerran uudelleen.</string>
     <string name="ui_failed_title">Se ei onnistunut</string>
     <string name="ui_restore_failed_sub">Tallennuspaikkaa ei tavoitettu. Mitään ei ole kadonnut.</string>
     <string name="ui_choose_server">Valitse instanssi</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Alkuperäinen paikka</string>
     <string name="ui_where_origin_tip">Jokainen tiedosto palaa sinne, mistä se varmuuskopioitiin. Samanlaiset tiedostot pysyvät ennallaan.</string>
     <string name="ui_reset">Palauta</string>
-    <string name="ui_devid_tip">Lopuksi Androidin käyttöliittymä käynnistyy kerran uudelleen, eli tilapalkki ja aloitusnäyttö. Palautetut asetukset tulevat voimaan vasta sen jälkeen. Se kestää vain hetken.</string>
+    <string name="ui_devid_tip">Lopuksi puhelimesi käynnistyy kerran uudelleen. Palautetut asetukset tulevat voimaan vasta sen jälkeen.</string>
     <string name="ui_pick_storage">Minne varmuuskopio tallennetaan?</string>
     <string name="ui_pick_restore">Minne palautetaan?</string>
     <string name="ui_pick_volume">Tallennustila</string>

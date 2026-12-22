@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Root gerekir.</string>
     <string name="ui_restoring">Geri yükleniyor</string>
     <string name="ui_restored">Her şey geri geldi</string>
-    <string name="ui_restored_restart">Android arayüzü şimdi bir kez yeniden başlıyor.</string>
+    <string name="ui_restored_restart">Telefonun şimdi bir kez yeniden başlıyor.</string>
     <string name="ui_failed_title">Bu olmadı</string>
     <string name="ui_restore_failed_sub">Depolama yerine ulaşılamadı. Hiçbir şey kaybolmadı.</string>
     <string name="ui_choose_server">Kurulum seç</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Asıl yeri</string>
     <string name="ui_where_origin_tip">Her dosya yedeklendiği yere geri döner. Aynı olan dosyalar olduğu gibi kalır.</string>
     <string name="ui_reset">Sıfırla</string>
-    <string name="ui_devid_tip">Sonunda Android arayüzü, yani durum çubuğu ve ana ekran, bir kez yeniden başlar. Geri gelen ayarlar ancak bundan sonra geçerli olur. Yalnızca bir an sürer.</string>
+    <string name="ui_devid_tip">Sonunda telefonun bir kez yeniden başlar. Geri gelen ayarlar ancak bundan sonra geçerli olur.</string>
     <string name="ui_pick_storage">Yedek nerede tutulsun?</string>
     <string name="ui_pick_restore">Nereye geri gelsin?</string>
     <string name="ui_pick_volume">Depolama</string>

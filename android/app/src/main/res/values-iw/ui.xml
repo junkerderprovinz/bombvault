@@ -93,7 +93,7 @@
     <string name="ui_needs_root">דורש root.</string>
     <string name="ui_restoring">משחזר</string>
     <string name="ui_restored">הכול חזר</string>
-    <string name="ui_restored_restart">ממשק Android יופעל מחדש עכשיו פעם אחת.</string>
+    <string name="ui_restored_restart">הטלפון שלך יופעל מחדש עכשיו פעם אחת.</string>
     <string name="ui_failed_title">זה לא הצליח</string>
     <string name="ui_restore_failed_sub">מקום האחסון לא היה זמין. שום דבר לא אבד.</string>
     <string name="ui_choose_server">בחירת מופע</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">המקום המקורי</string>
     <string name="ui_where_origin_tip">כל קובץ חוזר למקום שממנו גובה. קבצים זהים נשארים כמו שהם.</string>
     <string name="ui_reset">איפוס</string>
-    <string name="ui_devid_tip">בסוף ממשק Android יופעל מחדש פעם אחת, כלומר שורת המצב ומסך הבית. ההגדרות ששוחזרו ייכנסו לתוקף רק אחרי זה. זה לוקח רק רגע.</string>
+    <string name="ui_devid_tip">בסוף הטלפון שלך יופעל מחדש פעם אחת. ההגדרות ששוחזרו ייכנסו לתוקף רק אחרי זה.</string>
     <string name="ui_pick_storage">איפה הגיבוי יישמר?</string>
     <string name="ui_pick_restore">לאן להחזיר?</string>
     <string name="ui_pick_volume">אחסון</string>

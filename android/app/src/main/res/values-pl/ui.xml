@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Wymaga roota.</string>
     <string name="ui_restoring">Przywracam</string>
     <string name="ui_restored">Wszystko wróciło</string>
-    <string name="ui_restored_restart">Interfejs Androida uruchomi się teraz raz ponownie.</string>
+    <string name="ui_restored_restart">Twój telefon uruchomi się teraz raz ponownie.</string>
     <string name="ui_failed_title">To się nie udało</string>
     <string name="ui_restore_failed_sub">Miejsce zapisu było niedostępne. Nic nie zostało utracone.</string>
     <string name="ui_choose_server">Wybierz instancję</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Pierwotne miejsce</string>
     <string name="ui_where_origin_tip">Każdy plik wraca tam, skąd trafił do kopii. Pliki, które się nie zmieniły, zostają bez zmian.</string>
     <string name="ui_reset">Resetuj</string>
-    <string name="ui_devid_tip">Na końcu interfejs Androida raz uruchomi się ponownie, czyli pasek stanu i ekran główny. Dopiero potem zaczną działać przywrócone ustawienia. To trwa tylko chwilę.</string>
+    <string name="ui_devid_tip">Na końcu twój telefon raz uruchomi się ponownie. Dopiero potem zaczną działać przywrócone ustawienia.</string>
     <string name="ui_pick_storage">Gdzie ma leżeć kopia?</string>
     <string name="ui_pick_restore">Dokąd ma to wrócić?</string>
     <string name="ui_pick_volume">Magazyn</string>

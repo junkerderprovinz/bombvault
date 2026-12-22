@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Root behar du.</string>
     <string name="ui_restoring">Berreskuratzen</string>
     <string name="ui_restored">Dena itzuli da</string>
-    <string name="ui_restored_restart">Android interfazea behin berrabiaraziko da orain.</string>
+    <string name="ui_restored_restart">Zure telefonoa behin berrabiaraziko da orain.</string>
     <string name="ui_failed_title">Ez du funtzionatu</string>
     <string name="ui_restore_failed_sub">Biltegiratze lekua ez zegoen eskuragarri. Ez da ezer galdu.</string>
     <string name="ui_choose_server">Hautatu instantzia</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Jatorrizko lekua</string>
     <string name="ui_where_origin_tip">Fitxategi bakoitza babeskopia egin zeneko lekura itzultzen da. Berdinak diren fitxategiak dauden bezala geratzen dira.</string>
     <string name="ui_reset">Berrezarri</string>
-    <string name="ui_devid_tip">Amaieran Android interfazea behin berrabiaraziko da, hau da, egoera barra eta hasierako pantaila. Berreskuratutako ezarpenak horren ondoren bakarrik aplikatzen dira. Une bat besterik ez du behar.</string>
+    <string name="ui_devid_tip">Amaieran zure telefonoa behin berrabiaraziko da. Berreskuratutako ezarpenak horren ondoren bakarrik aplikatzen dira.</string>
     <string name="ui_pick_storage">Non gorde nahi duzu babeskopia?</string>
     <string name="ui_pick_restore">Nora itzuli behar da?</string>
     <string name="ui_pick_volume">Biltegiratzea</string>

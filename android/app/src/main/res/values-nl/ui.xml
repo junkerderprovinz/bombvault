@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Vereist root.</string>
     <string name="ui_restoring">Ik herstel</string>
     <string name="ui_restored">Alles is terug</string>
-    <string name="ui_restored_restart">De Android-interface start nu één keer opnieuw op.</string>
+    <string name="ui_restored_restart">Je telefoon start nu één keer opnieuw op.</string>
     <string name="ui_failed_title">Dat is niet gelukt</string>
     <string name="ui_restore_failed_sub">De opslaglocatie was niet bereikbaar. Er is niets verloren gegaan.</string>
     <string name="ui_choose_server">Instantie kiezen</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Oorspronkelijke plek</string>
     <string name="ui_where_origin_tip">Elk bestand gaat terug naar waar het vandaan kwam. Bestanden die gelijk zijn, blijven zoals ze zijn.</string>
     <string name="ui_reset">Herstellen</string>
-    <string name="ui_devid_tip">Aan het eind start de Android-interface één keer opnieuw op, dus de statusbalk en het startscherm. Pas daarna gelden de teruggehaalde instellingen. Dat duurt maar even.</string>
+    <string name="ui_devid_tip">Aan het eind start je telefoon één keer opnieuw op. Pas daarna gelden de teruggehaalde instellingen.</string>
     <string name="ui_pick_storage">Waar moet de back-up komen?</string>
     <string name="ui_pick_restore">Waar moet het naartoe?</string>
     <string name="ui_pick_volume">Opslag</string>

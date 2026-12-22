@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Precisa de root.</string>
     <string name="ui_restoring">Restaurando</string>
     <string name="ui_restored">Tudo de volta</string>
-    <string name="ui_restored_restart">A interface do Android reinicia uma vez agora.</string>
+    <string name="ui_restored_restart">Seu celular reinicia uma vez agora.</string>
     <string name="ui_failed_title">Isso não funcionou</string>
     <string name="ui_restore_failed_sub">O local de armazenamento não estava acessível. Nada foi perdido.</string>
     <string name="ui_choose_server">Escolher instância</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Local original</string>
     <string name="ui_where_origin_tip">Cada arquivo volta para o lugar de onde foi feito o backup. Arquivos iguais ficam como estão.</string>
     <string name="ui_reset">Redefinir</string>
-    <string name="ui_devid_tip">No final, a interface do Android reinicia uma vez, ou seja, a barra de status e a tela inicial. Os ajustes restaurados só valem depois disso. Leva só um instante.</string>
+    <string name="ui_devid_tip">No final, seu celular reinicia uma vez. Os ajustes restaurados só valem depois disso.</string>
     <string name="ui_pick_storage">Onde o backup deve ficar?</string>
     <string name="ui_pick_restore">Para onde deve voltar?</string>
     <string name="ui_pick_volume">Armazenamento</string>

@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Cal root.</string>
     <string name="ui_restoring">Restaurant</string>
     <string name="ui_restored">Tot ha tornat</string>
-    <string name="ui_restored_restart">La interfície d\'Android es reinicia ara una vegada.</string>
+    <string name="ui_restored_restart">El teu telèfon es reinicia ara una vegada.</string>
     <string name="ui_failed_title">No ha funcionat</string>
     <string name="ui_restore_failed_sub">No s\'ha pogut accedir al lloc d\'emmagatzematge. No s\'ha perdut res.</string>
     <string name="ui_choose_server">Tria una instància</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Lloc original</string>
     <string name="ui_where_origin_tip">Cada fitxer torna al lloc d\'on es va copiar. Els fitxers iguals es queden com estan.</string>
     <string name="ui_reset">Restableix</string>
-    <string name="ui_devid_tip">Al final la interfície d\'Android es reinicia una vegada, és a dir, la barra d\'estat i la pantalla d\'inici. La configuració recuperada només s\'aplica després. Només triga un moment.</string>
+    <string name="ui_devid_tip">Al final el teu telèfon es reinicia una vegada. La configuració recuperada només s\'aplica després.</string>
     <string name="ui_pick_storage">On vols guardar la còpia?</string>
     <string name="ui_pick_restore">On ho vols recuperar?</string>
     <string name="ui_pick_volume">Emmagatzematge</string>

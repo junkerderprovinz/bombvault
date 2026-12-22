@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Vajab root-õigusi.</string>
     <string name="ui_restoring">Taastan</string>
     <string name="ui_restored">Kõik on tagasi</string>
-    <string name="ui_restored_restart">Androidi kasutajaliides taaskäivitub nüüd ühe korra.</string>
+    <string name="ui_restored_restart">Su telefon taaskäivitub nüüd ühe korra.</string>
     <string name="ui_failed_title">See ei õnnestunud</string>
     <string name="ui_restore_failed_sub">Salvestuskohta ei õnnestunud kätte saada. Midagi pole kadunud.</string>
     <string name="ui_choose_server">Vali eksemplar</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Algne koht</string>
     <string name="ui_where_origin_tip">Iga fail läheb tagasi sinna, kust see varundati. Samasugused failid jäävad nii, nagu on.</string>
     <string name="ui_reset">Lähtesta</string>
-    <string name="ui_devid_tip">Lõpus taaskäivitub Androidi kasutajaliides ühe korra, see tähendab olekuriba ja avakuva. Taastatud seaded hakkavad kehtima alles pärast seda. See võtab vaid hetke.</string>
+    <string name="ui_devid_tip">Lõpus taaskäivitub su telefon ühe korra. Taastatud seaded hakkavad kehtima alles pärast seda.</string>
     <string name="ui_pick_storage">Kuhu varukoopia salvestada?</string>
     <string name="ui_pick_restore">Kuhu see taastada?</string>
     <string name="ui_pick_volume">Salvestusruum</string>

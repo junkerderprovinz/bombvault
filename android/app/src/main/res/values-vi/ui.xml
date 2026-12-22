@@ -93,7 +93,7 @@
     <string name="ui_needs_root">Cần root.</string>
     <string name="ui_restoring">Đang khôi phục</string>
     <string name="ui_restored">Mọi thứ đã trở lại</string>
-    <string name="ui_restored_restart">Giao diện Android sẽ khởi động lại một lần ngay bây giờ.</string>
+    <string name="ui_restored_restart">Điện thoại của bạn sẽ khởi động lại một lần ngay bây giờ.</string>
     <string name="ui_failed_title">Không thành công</string>
     <string name="ui_restore_failed_sub">Không kết nối được nơi lưu trữ. Không mất gì cả.</string>
     <string name="ui_choose_server">Chọn bản cài đặt</string>
@@ -316,7 +316,7 @@
     <string name="ui_where_origin">Vị trí ban đầu</string>
     <string name="ui_where_origin_tip">Mỗi tệp trở về đúng nơi đã được sao lưu. Tệp giống nhau sẽ được giữ nguyên.</string>
     <string name="ui_reset">Đặt lại</string>
-    <string name="ui_devid_tip">Cuối cùng, giao diện Android sẽ khởi động lại một lần, tức là thanh trạng thái và màn hình chính. Sau đó các cài đặt vừa lấy lại mới có hiệu lực. Chỉ mất một lát.</string>
+    <string name="ui_devid_tip">Cuối cùng, điện thoại của bạn sẽ khởi động lại một lần. Sau đó các cài đặt vừa lấy lại mới có hiệu lực.</string>
     <string name="ui_pick_storage">Bạn muốn giữ bản sao lưu ở đâu?</string>
     <string name="ui_pick_restore">Bạn muốn khôi phục về đâu?</string>
     <string name="ui_pick_volume">Lưu trữ</string>
