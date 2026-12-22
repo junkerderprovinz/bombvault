@@ -14,12 +14,14 @@
 </p>
 
 <p align="center">
-Your Unraid server, <b>sealed in a vault</b>. Drop a backup. Detonate a restore.<br>
+<b>Backs up everything, even itself.</b><br>
 <br>
-Containers, VMs, appdata, the flash drive and any folder you point it at. BombVault also backs up
-<b>itself</b>. One click puts it all back: containers reappear in the <b>Docker tab</b>, VMs in the
-<b>VM tab</b>, already configured. Built on <a href="https://restic.net">restic</a>, so every snapshot
-is deduplicated, incremental and encrypted before it leaves the box.
+A backup tool that can't save its own skin is a hobby project. BombVault seals the containers, VMs,
+datasets and folders on your server in a vault, along with your computers and the phone in your pocket.
+Drop a backup, detonate a restore, and your containers and VMs come back already configured. Every
+snapshot is deduplicated and encrypted with <a href="https://restic.net">restic</a> before it leaves the
+box, and off-site copies can be append-only, which is a polite way of saying ransomware is welcome to
+knock.
 </p>
 
 ## What it does
