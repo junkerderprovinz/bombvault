@@ -33,7 +33,6 @@ import bombvault.halleluja.design.model.Hero
 import bombvault.halleluja.design.model.OpenPoint
 import bombvault.halleluja.design.model.percent
 import io.github.junkerderprovinz.glimstone.GlimCard
-import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimFieldRow
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
@@ -59,7 +58,7 @@ import io.github.junkerderprovinz.glimstone.statusWarnBg
 @Composable
 fun OverviewScreen(c: AppController, host: HostState) = TabPage(c, stringResource(R.string.ui_tab_overview)) {
     if (!c.phoneMode && host.servers.isEmpty()) {
-        GlimEmptyState(stringResource(R.string.ui_setup_none), art = GlimPictures.emptyBackups, hint = stringResource(R.string.ui_setup_none_sub)) {
+        EmptyState(stringResource(R.string.ui_setup_none), art = GlimPictures.emptyBackups, hint = stringResource(R.string.ui_setup_none_sub)) {
             Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
                 Btn(stringResource(R.string.ui_welcome_phone), GlimGlyphs.phone, c::addPhone, Modifier.fillMaxWidth(), main = true, key = true)
                 Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, Modifier.fillMaxWidth(), key = true)

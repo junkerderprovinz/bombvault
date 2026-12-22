@@ -19,7 +19,6 @@ import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimBusyRing
 import io.github.junkerderprovinz.glimstone.GlimBusyRingSize
 import io.github.junkerderprovinz.glimstone.GlimCard
-import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimNotice
@@ -33,7 +32,7 @@ fun ServersPage(c: AppController, host: HostState) = SubPage(c, stringResource(R
     val servers = host.servers
     if (host.group.waiting) GlimNotice(stringResource(R.string.ui_pair_waiting))
     if (servers.isEmpty()) {
-        GlimEmptyState(stringResource(R.string.ui_bv_none), art = GlimPictures.emptyConnections, hint = stringResource(R.string.ui_server_none_sub)) {
+        EmptyState(stringResource(R.string.ui_bv_none), art = GlimPictures.emptyConnections, hint = stringResource(R.string.ui_server_none_sub)) {
             Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, main = true, key = true)
         }
         return@SubPage
@@ -64,7 +63,7 @@ fun PairPage(c: AppController) = SubPage(c, stringResource(R.string.ui_pair_serv
     LaunchedEffect(Unit) { c.pairReset() }
     var fields by remember { mutableStateOf(PhraseFields()) }
     when (val ui = c.pair) {
-        is PairUi.Done -> GlimEmptyState(stringResource(R.string.ui_pair_ok, ui.name), art = GlimPictures.statusOk, hint = stringResource(R.string.ui_pair_ok_sub)) {
+        is PairUi.Done -> EmptyState(stringResource(R.string.ui_pair_ok, ui.name), art = GlimPictures.statusOk, hint = stringResource(R.string.ui_pair_ok_sub)) {
             Btn(stringResource(R.string.ui_done), GlimGlyphs.check, { c.back() }, Modifier.fillMaxWidth(), main = true, key = true)
         }
         PairUi.Busy -> WaitCard(stringResource(R.string.ui_pair_busy))
@@ -72,7 +71,7 @@ fun PairPage(c: AppController) = SubPage(c, stringResource(R.string.ui_pair_serv
             GlimNotice(stringResource(R.string.ui_pair_waiting))
             Btn(stringResource(R.string.ui_done), GlimGlyphs.check, { c.back() }, Modifier.fillMaxWidth(), main = true, key = true)
         }
-        PairUi.Failed -> GlimEmptyState(stringResource(R.string.ui_pair_fail), art = GlimPictures.statusFail, hint = stringResource(R.string.ui_pair_fail_sub)) {
+        PairUi.Failed -> EmptyState(stringResource(R.string.ui_pair_fail), art = GlimPictures.statusFail, hint = stringResource(R.string.ui_pair_fail_sub)) {
             Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, c::pairReset, Modifier.fillMaxWidth(), main = true, key = true)
         }
         is PairUi.Form -> Card {

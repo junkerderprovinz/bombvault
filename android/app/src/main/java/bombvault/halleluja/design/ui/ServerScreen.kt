@@ -14,7 +14,6 @@ import bombvault.halleluja.design.R
 import bombvault.halleluja.design.Server
 import bombvault.halleluja.design.model.ServerJob
 import bombvault.halleluja.design.model.ServerView
-import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimNotice
@@ -56,7 +55,7 @@ fun ServerScreen(c: AppController, servers: List<Server>) = TabPage(c, stringRes
 @Composable
 private fun Jobs(c: AppController, server: Server, jobs: List<ServerJob>) = Card(stringResource(R.string.ui_card_jobs)) {
     if (jobs.isEmpty()) {
-        GlimEmptyState(stringResource(R.string.ui_server_nojobs), art = GlimPictures.emptyServer, hint = stringResource(R.string.ui_server_nojobs_sub, server.name), nested = true)
+        EmptyState(stringResource(R.string.ui_server_nojobs), art = GlimPictures.emptyServer, hint = stringResource(R.string.ui_server_nojobs_sub, server.name), nested = true)
     }
     jobs.forEach { job ->
         Row(
@@ -86,7 +85,7 @@ private fun Jobs(c: AppController, server: Server, jobs: List<ServerJob>) = Card
 
 @Composable
 private fun Runs(view: ServerView) = Card(stringResource(R.string.ui_card_runs)) {
-    if (view.runs.isEmpty()) GlimEmptyState(stringResource(R.string.ui_noruns), art = GlimPictures.emptyProtocol, nested = true)
+    if (view.runs.isEmpty()) EmptyState(stringResource(R.string.ui_noruns), art = GlimPictures.emptyProtocol, nested = true)
     view.runs.take(RUNS_SHOWN).forEach { run ->
         ListRow(run.name, sub = stringResource(R.string.ui_run_sub, timeAgo(run.at), (run.seconds / 60).toInt())) {
             if (run.ok) OkBadge(stringResource(R.string.ui_run_ok)) else FailBadge(stringResource(R.string.ui_run_failed))

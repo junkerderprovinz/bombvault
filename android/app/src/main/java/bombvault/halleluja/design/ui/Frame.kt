@@ -38,7 +38,6 @@ import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimListSelectionBar
 import io.github.junkerderprovinz.glimstone.GlimMetrics
-import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
@@ -123,8 +122,8 @@ fun WelcomeScreen(c: AppController) {
                 GlimText(stringResource(R.string.ui_welcome_title), step = GlimTextStep.Status, weight = GlimType.strong)
                 GlimText(stringResource(R.string.ui_welcome_sub), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
             }
-            PictureTile(stringResource(R.string.ui_welcome_phone), stringResource(R.string.ui_welcome_phone_sub), GlimPictures.choiceAlone, { phone = !phone }, selected = phone)
-            PictureTile(stringResource(R.string.ui_welcome_server), stringResource(R.string.ui_welcome_server_sub), GlimPictures.choiceServer, { server = !server }, selected = server)
+            PictureTile(stringResource(R.string.ui_welcome_phone), stringResource(R.string.ui_welcome_phone_sub), PhonePictures.alone, { phone = !phone }, selected = phone)
+            PictureTile(stringResource(R.string.ui_welcome_server), stringResource(R.string.ui_welcome_server_sub), PhonePictures.server, { server = !server }, selected = server)
             Card { TipRow(stringResource(R.string.ui_move), stringResource(R.string.ui_move_tip), GlimGlyphs.phone, onClick = c::startMove) }
         }
         Column(Modifier.padding(top = GlimMetrics.space6), verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
