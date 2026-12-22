@@ -11,6 +11,7 @@ import bombvault.halleluja.design.model.phoneStore
 import bombvault.halleluja.design.model.readActivity
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -44,6 +45,11 @@ class ExampleTest {
     @Test
     fun theNextBackupIsToCome() = runBlocking {
         assertTrue(ScheduleModel(api, store).nextRun()!! > now)
+    }
+
+    @Test
+    fun noMoveFromAnOldPhoneIsUnderWay() = runBlocking {
+        assertFalse(api.move().running)
     }
 
     @Test
