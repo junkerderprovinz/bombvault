@@ -115,9 +115,13 @@ jobs:
     # binary over a wiped fresh DB (see web/playwright.config.ts) and hold the
     # mobile-shell, Dashboard, desktop-invariance and narrow-viewport
     # contracts across Chromium + WebKit, phone and desktop projects. The
-    # binary is built after the web build, because it embeds web/dist.
+    # binary is built after the web build, because it embeds web/dist. In one
+    # piece the suite needs over half an hour, so three runners share it.
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { shard: [1, 2, 3] }
     defaults: { run: { working-directory: web } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -133,7 +137,7 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: go build -o bombvault ./cmd/bombvault
       - run: npx playwright install --with-deps chromium webkit
-      - run: npx playwright test
+      - run: npx playwright test --shard=${{ matrix.shard }}/3
       # A red gate must leave its evidence behind: the headless runner is gone
       # by the time anyone reads the log, and the HTML report + per-test
       # failure artifacts are the only way to see what broke (a screenshot, a
@@ -142,7 +146,7 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-failure-artifacts
+          name: playwright-failure-artifacts-${{ matrix.shard }}
           path: |
             web/playwright-report/
             web/test-results/
