@@ -498,7 +498,7 @@ picture("nodes/add-joined", DESKTOP, async (page) => {
 picture("nodes/add-placement", DESKTOP, async (page) => {
   await joined(page, await addNode(page));
   await page.getByLabel(t("nodes.address")).fill("https://backup.tower.example.org");
-  await expect(page.getByRole("button", { name: `${t("nodes.startAt")}: 03:00` })).toBeVisible();
+  await expect(page.getByRole("group", { name: t("nodes.startAt") })).toHaveText("03:00");
 });
 
 picture("nodes/add-keep", DESKTOP, async (page) => {

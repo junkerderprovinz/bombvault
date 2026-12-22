@@ -117,7 +117,7 @@ const plan = (scope: Page | ReturnType<typeof card>, section: string) => scope.g
 // fit, a list that opens on a narrow phone.
 async function pickMode(page: Page, key: string) {
   const editor = page.getByRole("dialog").last();
-  await editor.getByRole("group").waitFor();
+  await editor.getByRole("group").first().waitFor();
   if ((await editor.getByRole("combobox").count()) > 0) {
     await editor.getByRole("combobox").click();
     await page.getByRole("option", { name: t(key) }).click();
@@ -189,7 +189,7 @@ test("a server joins with this server's twelve words and is planned from here on
   await expect(box.getByRole("button", { name: t("common.done") })).toBeDisabled();
   await address.fill("https://backup.tower.example.org");
   await expect(page.getByRole("alert")).toHaveCount(0);
-  await expect(box.getByRole("button", { name: `${t("nodes.startAt")}: 03:00` })).toBeVisible();
+  await expect(box.getByRole("group", { name: t("nodes.startAt") })).toHaveText("03:00");
   await measure();
   await box.getByRole("button", { name: t("common.done") }).click();
 
@@ -424,14 +424,11 @@ test("pictures of the node pages", async ({ browser }, testInfo) => {
       await page.getByRole("button", { name: t("nodes.next") }).click();
       await page.getByLabel(t("nodes.address")).fill("http://203.0.113.7:8000");
       await shoot(page, `add-node-3-plan-${at}`);
-      const startAt = page.getByRole("button", { name: `${t("nodes.startAt")}: 03:00` });
-      await startAt.click();
-      await page.getByRole("listbox", { name: t("timePicker.hour") }).waitFor();
+      await page.getByRole("group", { name: t("nodes.startAt") }).click();
+      await page.locator(".glim-time-dial").waitFor();
       await shoot(page, `add-node-3-start-time-${at}`);
-      // A second tap on the trigger lands on the picker's backdrop and closes it.
-      await startAt.click({ force: true });
-      await page.getByRole("listbox", { name: t("timePicker.hour") }).waitFor({ state: "detached" });
       await page.getByLabel(t("nodes.address")).fill("https://backup.tower.example.org");
+      await page.locator(".glim-time-dial").waitFor({ state: "detached" });
       await page.getByRole("button", { name: t("common.done") }).click();
       await page.getByRole("dialog", { name: t("instances.add"), exact: true }).waitFor({ state: "detached" });
       await card(page, JOINER.server.id).scrollIntoViewIfNeeded();
