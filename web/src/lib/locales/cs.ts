@@ -4736,6 +4736,7 @@ const cs: Partial<Translations> = {
   "tile.info.rcloneHint": "Propojuje BombVault s cloudovými úložišti.",
   "tile.info.yggdrasilHint": "Propojuje tvá zařízení napřímo přes tvůj vlastní přeposílač.",
   "tile.info.ageHint": "Zapečetí volání pro zařízení, kterému jsou určena, postkvantovými klíči.",
+  "tile.info.adiantumHint": "Šifruje databázi s tvým nastavením a historií.",
   "tile.info.check": "Hledat aktualizace",
   "tile.info.refused.devBuild": "Toto je vývojový build. Nemá číslo vydání, se kterým by šlo porovnávat.",
   "tile.info.refused.offline": "BombVault se nedostal ke GitHubu. Zkontroluj, jestli se tento server dostane na internet.",

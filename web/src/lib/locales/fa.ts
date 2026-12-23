@@ -4748,6 +4748,7 @@ const fa: Partial<Translations> = {
   "tile.info.rcloneHint": "BombVault را به سرویس‌های ذخیره‌سازی ابری وصل می‌کند.",
   "tile.info.yggdrasilHint": "دستگاه‌هایت را از طریق رلهٔ خودت مستقیم به هم وصل می‌کند.",
   "tile.info.ageHint": "فراخوان‌ها را برای دستگاهی که برایش در نظر گرفته شده‌اند، با کلیدهای پساکوانتومی مهر و موم می‌کند.",
+  "tile.info.adiantumHint": "پایگاه داده‌ای را که تنظیمات و تاریخچه‌ات در آن است رمزگذاری می‌کند.",
   "tile.info.check": "بررسی به‌روزرسانی",
   "tile.info.refused.devBuild": "این یک بیلد توسعه است. شمارهٔ انتشاری برای مقایسه ندارد.",
   "tile.info.refused.offline": "BombVault نتوانست به GitHub برسد. بررسی کن که این سرور به اینترنت دسترسی دارد.",

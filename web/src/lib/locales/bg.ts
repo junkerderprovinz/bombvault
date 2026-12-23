@@ -4748,6 +4748,7 @@ const bg: Partial<Translations> = {
   "tile.info.rcloneHint": "Свързва BombVault с облачни хранилища.",
   "tile.info.yggdrasilHint": "Свързва устройствата ти директно през твоя собствен препредавател.",
   "tile.info.ageHint": "Запечатва заявките за устройството, за което са предназначени, с постквантови ключове.",
+  "tile.info.adiantumHint": "Шифрова базата данни с настройките и историята ти.",
   "tile.info.check": "Провери за обновления",
   "tile.info.refused.devBuild": "Това е build за разработка. Няма номер на издание за сравнение.",
   "tile.info.refused.offline": "BombVault не успя да стигне до GitHub. Провери дали този сървър има достъп до интернет.",

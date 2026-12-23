@@ -4748,6 +4748,7 @@ const ms: Partial<Translations> = {
   "tile.info.rcloneHint": "Menyambungkan BombVault ke perkhidmatan storan awan.",
   "tile.info.yggdrasilHint": "Menyambungkan peranti anda terus melalui relay anda sendiri.",
   "tile.info.ageHint": "Memeterai panggilan untuk peranti yang dituju, dengan kunci pascakuantum.",
+  "tile.info.adiantumHint": "Menyulitkan pangkalan data yang mengandungi tetapan dan sejarah anda.",
   "tile.info.check": "Semak kemas kini",
   "tile.info.refused.devBuild": "Ini ialah binaan pembangunan. Ia tidak mempunyai nombor keluaran untuk dibandingkan.",
   "tile.info.refused.offline": "BombVault tidak dapat mencapai GitHub. Semak sama ada pelayan ini boleh mencapai internet.",

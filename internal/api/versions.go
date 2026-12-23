@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os/exec"
 	"regexp"
+	"runtime/debug"
 	"sync"
 	"time"
 
@@ -27,6 +28,28 @@ type ComponentVersions struct {
 
 // linkedLibraries names Yggdrasil and age with the versions this build links.
 var linkedLibraries = components.List
+
+// linkedAdiantum names the cipher of the database, which the kit's list leaves
+// out. It is empty for a build without module information.
+func linkedAdiantum() []components.Component {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return nil
+	}
+	for _, dep := range info.Deps {
+		if dep.Path == "lukechampine.com/adiantum" {
+			return []components.Component{{
+				Name:       "Adiantum",
+				Version:    dep.Version,
+				Build:      dep.Version,
+				RepoURL:    "https://github.com/lukechampine/adiantum",
+				License:    "MIT",
+				LicenseURL: "https://github.com/lukechampine/adiantum/blob/master/LICENSE",
+			}}
+		}
+	}
+	return nil
+}
 
 // toolVersionTimeout bounds one version command, so a binary that hangs cannot
 // hold the page.
@@ -90,5 +113,10 @@ func (h *Handler) handleVersions(w http.ResponseWriter, _ *http.Request) {
 	versions := toolVersions(h.cfg.ResticBinary, h.cfg.RcloneBinary)
 	versions.BombVault = Version
 	versions.Libraries = linkedLibraries()
+	// A phone and the desktop app link the cipher too, but their database stays
+	// as it is: the system's key store keeps the key there.
+	if h.cfg.Box.Movable() {
+		versions.Libraries = append(versions.Libraries, linkedAdiantum()...)
+	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"versions": versions}))
 }

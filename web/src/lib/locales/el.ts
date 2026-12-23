@@ -4738,6 +4738,7 @@ const el: Partial<Translations> = {
   "tile.info.rcloneHint": "Συνδέει το BombVault με υπηρεσίες αποθήκευσης cloud.",
   "tile.info.yggdrasilHint": "Συνδέει απευθείας τις συσκευές σας μέσω του δικού σας αναμεταδότη.",
   "tile.info.ageHint": "Σφραγίζει τις κλήσεις για τη συσκευή για την οποία προορίζονται, με μετακβαντικά κλειδιά.",
+  "tile.info.adiantumHint": "Κρυπτογραφεί τη βάση δεδομένων με τις ρυθμίσεις και το ιστορικό σου.",
   "tile.info.check": "Έλεγχος για ενημερώσεις",
   "tile.info.refused.devBuild": "Αυτό είναι build ανάπτυξης. Δεν έχει αριθμό έκδοσης για σύγκριση.",
   "tile.info.refused.offline": "Το BombVault δεν μπόρεσε να φτάσει στο GitHub. Ελέγξτε ότι αυτός ο διακομιστής έχει πρόσβαση στο internet.",

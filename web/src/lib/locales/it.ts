@@ -4738,6 +4738,7 @@ const it: Partial<Translations> = {
   "tile.info.rcloneHint": "Collega BombVault ai servizi di archiviazione cloud.",
   "tile.info.yggdrasilHint": "Collega i tuoi dispositivi direttamente tramite il tuo relay.",
   "tile.info.ageHint": "Sigilla le chiamate per il dispositivo a cui sono destinate, con chiavi post-quantistiche.",
+  "tile.info.adiantumHint": "Cifra il database con le tue impostazioni e la cronologia.",
   "tile.info.check": "Cerca aggiornamenti",
   "tile.info.refused.devBuild": "Questa è una build di sviluppo. Non ha un numero di release da confrontare.",
   "tile.info.refused.offline": "BombVault non ha raggiunto GitHub. Controlla che questo server abbia accesso a internet.",

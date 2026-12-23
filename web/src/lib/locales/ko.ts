@@ -4729,6 +4729,7 @@ const ko: Partial<Translations> = {
   "tile.info.rcloneHint": "BombVault를 클라우드 스토리지 서비스에 연결합니다.",
   "tile.info.yggdrasilHint": "내 릴레이를 통해 기기들을 직접 연결합니다.",
   "tile.info.ageHint": "호출을 대상 기기만 열 수 있게 양자 내성 키로 봉인합니다.",
+  "tile.info.adiantumHint": "설정과 기록이 담긴 데이터베이스를 암호화합니다.",
   "tile.info.check": "업데이트 확인",
   "tile.info.refused.devBuild": "개발 빌드입니다. 비교할 릴리스 번호가 없습니다.",
   "tile.info.refused.offline": "BombVault가 GitHub에 연결하지 못했습니다. 이 서버가 인터넷에 연결되어 있는지 확인하세요.",

@@ -11,6 +11,9 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/parleyport/kit/components"
+
+	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 )
 
 func printing(outputs map[string]string) versionCommand {
@@ -101,6 +104,25 @@ func TestTheVersionsNameTheYggdrasilAndAgeTheBuildLinks(t *testing.T) {
 	}
 	if strings.Join(names, ",") != "Yggdrasil,age" {
 		t.Fatalf("libraries = %v, want Yggdrasil and age", names)
+	}
+}
+
+func TestTheVersionsNameAdiantumWhereItEncryptsTheDatabase(t *testing.T) {
+	probed, linked := toolVersions, linkedLibraries
+	t.Cleanup(func() { toolVersions, linkedLibraries = probed, linked })
+	toolVersions = func(_, _ string) ComponentVersions { return ComponentVersions{} }
+	linkedLibraries = func() []components.Component { return nil }
+
+	for name, envOnly := range map[string]bool{"server": false, "phone": true} {
+		box, err := lockbox.Open(t.TempDir(), lockbox.Options{EnvKey: strings.Repeat("ab", 32), EnvOnly: envOnly})
+		if err != nil {
+			t.Fatal(err)
+		}
+		rec := httptest.NewRecorder()
+		(&Handler{cfg: config.Config{Box: box}}).handleVersions(rec, httptest.NewRequest(http.MethodGet, "/api/versions", nil))
+		if named := strings.Contains(rec.Body.String(), `"name":"Adiantum","version":"v`); named == envOnly {
+			t.Errorf("%s: %s", name, rec.Body.String())
+		}
 	}
 }
 

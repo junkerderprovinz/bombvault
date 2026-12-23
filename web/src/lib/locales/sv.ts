@@ -4738,6 +4738,7 @@ const sv: Partial<Translations> = {
   "tile.info.rcloneHint": "Kopplar BombVault till molnlagringstjänster.",
   "tile.info.yggdrasilHint": "Kopplar dina enheter direkt via ditt eget relä.",
   "tile.info.ageHint": "Förseglar anrop till enheten de är avsedda för, med postkvantnycklar.",
+  "tile.info.adiantumHint": "Krypterar databasen med dina inställningar och din historik.",
   "tile.info.check": "Sök efter uppdateringar",
   "tile.info.refused.devBuild": "Det här är ett utvecklingsbygge. Det har inget releasenummer att jämföra med.",
   "tile.info.refused.offline": "BombVault kunde inte nå GitHub. Kontrollera att servern kommer ut på internet.",

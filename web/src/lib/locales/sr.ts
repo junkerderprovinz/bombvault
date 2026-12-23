@@ -4733,6 +4733,7 @@ const sr: Partial<Translations> = {
   "tile.info.rcloneHint": "Повезује BombVault са услугама за складиштење у облаку.",
   "tile.info.yggdrasilHint": "Повезује твоје уређаје директно преко твог сопственог релеја.",
   "tile.info.ageHint": "Печати позиве за уређај коме су намењени, постквантним кључевима.",
+  "tile.info.adiantumHint": "Шифрује базу података са твојим подешавањима и историјом.",
   "tile.info.check": "Провери ажурирања",
   "tile.info.refused.devBuild": "Ово је развојна верзија. Нема број издања за поређење.",
   "tile.info.refused.offline": "BombVault није могао да досегне GitHub. Провери да ли овај сервер има приступ интернету.",

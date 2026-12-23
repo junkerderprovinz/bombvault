@@ -4748,6 +4748,7 @@ const eu: Partial<Translations> = {
   "tile.info.rcloneHint": "BombVault hodeiko biltegiratze-zerbitzuekin lotzen du.",
   "tile.info.yggdrasilHint": "Zure gailuak zuzenean lotzen ditu zure bitartekari propioaren bidez.",
   "tile.info.ageHint": "Deiak zigilatzen ditu dagozkien gailurako, gako postkuantikoekin.",
+  "tile.info.adiantumHint": "Zure ezarpenak eta historia dituen datu-basea zifratzen du.",
   "tile.info.check": "Bilatu eguneratzeak",
   "tile.info.refused.devBuild": "Garapen-konpilazio bat da. Ez du alderatzeko bertsio-zenbakirik.",
   "tile.info.refused.offline": "BombVaultek ezin izan du GitHub-era iritsi. Egiaztatu zerbitzari honek Internetera irits daitekeela.",

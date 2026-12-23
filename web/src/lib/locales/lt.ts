@@ -4748,6 +4748,7 @@ const lt: Partial<Translations> = {
   "tile.info.rcloneHint": "Sujungia BombVault su debesų saugyklos paslaugomis.",
   "tile.info.yggdrasilHint": "Sujungia tavo įrenginius tiesiogiai per tavo paties relay.",
   "tile.info.ageHint": "Užantspauduoja užklausas įrenginiui, kuriam jos skirtos, postkvantiniais raktais.",
+  "tile.info.adiantumHint": "Šifruoja duomenų bazę su tavo nustatymais ir istorija.",
   "tile.info.check": "Tikrinti atnaujinimus",
   "tile.info.refused.devBuild": "Tai kūrimo versija. Ji neturi leidimo numerio, su kuriuo būtų galima palyginti.",
   "tile.info.refused.offline": "BombVault nepasiekė GitHub. Patikrink, ar šis serveris turi prieigą prie interneto.",

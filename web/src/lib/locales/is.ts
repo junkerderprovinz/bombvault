@@ -4748,6 +4748,7 @@ const is: Partial<Translations> = {
   "tile.info.rcloneHint": "Tengir BombVault við skýjageymslur.",
   "tile.info.yggdrasilHint": "Tengir tækin þín beint í gegnum þitt eigið relay.",
   "tile.info.ageHint": "Innsiglar köll fyrir tækið sem þau eru ætluð, með skammtaþolnum lyklum.",
+  "tile.info.adiantumHint": "Dulkóðar gagnagrunninn með stillingunum þínum og ferlinum.",
   "tile.info.check": "Leita að uppfærslum",
   "tile.info.refused.devBuild": "Þetta er þróunarbygging. Hún hefur ekkert útgáfunúmer til að bera saman.",
   "tile.info.refused.offline": "BombVault náði ekki sambandi við GitHub. Athugaðu hvort þessi netþjónn kemst á internetið.",

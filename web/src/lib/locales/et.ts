@@ -4748,6 +4748,7 @@ const et: Partial<Translations> = {
   "tile.info.rcloneHint": "Ühendab BombVaulti pilvesalvestusteenustega.",
   "tile.info.yggdrasilHint": "Ühendab sinu seadmed otse sinu enda edastaja kaudu.",
   "tile.info.ageHint": "Pitseerib päringud seadmele, millele need on mõeldud, kvantkindlate võtmetega.",
+  "tile.info.adiantumHint": "Krüpteerib andmebaasi, kus on sinu seaded ja ajalugu.",
   "tile.info.check": "Otsi uuendusi",
   "tile.info.refused.devBuild": "See on arendusversioon. Sellel pole väljalaskenumbrit, millega võrrelda.",
   "tile.info.refused.offline": "BombVault ei jõudnud GitHubini. Kontrolli, kas see server pääseb internetti.",

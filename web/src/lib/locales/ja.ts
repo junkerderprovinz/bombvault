@@ -4729,6 +4729,7 @@ const ja: Partial<Translations> = {
   "tile.info.rcloneHint": "BombVault をクラウドストレージサービスにつなぎます。",
   "tile.info.yggdrasilHint": "自分のリレーを通じて、デバイス同士を直接つなぎます。",
   "tile.info.ageHint": "呼び出しを宛先のデバイス専用に、耐量子鍵で封印します。",
+  "tile.info.adiantumHint": "設定と履歴が入ったデータベースを暗号化します。",
   "tile.info.check": "更新を確認",
   "tile.info.refused.devBuild": "これは開発ビルドです。比較できるリリース番号がありません。",
   "tile.info.refused.offline": "BombVault は GitHub に接続できませんでした。このサーバーがインターネットに接続できるか確認してください。",

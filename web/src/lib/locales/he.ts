@@ -4738,6 +4738,7 @@ const he: Partial<Translations> = {
   "tile.info.rcloneHint": "מחבר את BombVault לשירותי אחסון בענן.",
   "tile.info.yggdrasilHint": "מחבר את המכשירים שלך ישירות דרך הממסר שלך.",
   "tile.info.ageHint": "חותם קריאות עבור המכשיר שהן מיועדות לו, במפתחות פוסט-קוונטיים.",
+  "tile.info.adiantumHint": "מצפין את מסד הנתונים עם ההגדרות וההיסטוריה שלך.",
   "tile.info.check": "חיפוש עדכונים",
   "tile.info.refused.devBuild": "זהו build פיתוח. אין לו מספר גרסה להשוואה.",
   "tile.info.refused.offline": "BombVault לא הצליח להגיע ל-GitHub. יש לבדוק שהשרת הזה מחובר לאינטרנט.",
