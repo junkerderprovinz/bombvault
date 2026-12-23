@@ -54,8 +54,8 @@
     <string name="ui_group_apps">アプリ</string>
     <string name="ui_group_phone">スマホ</string>
     <string name="ui_tap_hold_hint">項目を長押しすると選択できます。</string>
-    <string name="ui_app_sub_backup">バージョン %1$s、%2$sにバックアップ</string>
-    <string name="ui_app_sub_never">バージョン %1$s、まだバックアップなし</string>
+    <string name="ui_app_sub_backup">バージョン %1$s · %2$sにバックアップ</string>
+    <string name="ui_app_sub_never">バージョン %1$s · まだバックアップなし</string>
     <string name="ui_app_out">バックアップ対象外</string>
     <string name="ui_app_version">バージョン %1$s</string>
     <string name="ui_wifi_name">Wi-Fiネットワーク</string>
@@ -107,7 +107,7 @@
     <string name="ui_job_failed">%1$s、失敗</string>
     <string name="ui_run_ok">成功</string>
     <string name="ui_run_failed">失敗</string>
-    <string name="ui_run_sub">%1$s、%2$d分</string>
+    <string name="ui_run_sub">%1$s · %2$d分</string>
     <string name="ui_server_unreach">%1$sから応答がありません。機器の電源が入っていて、同じネットワークにあるか確認してください。</string>
     <string name="ui_open_window">フル画面を開く</string>
     <string name="ui_set_storage">保存先</string>
@@ -125,9 +125,9 @@
     <string name="ui_rep_week">週に1回</string>
     <string name="ui_stor_now">現在</string>
     <string name="ui_stor_new">新しい保存先</string>
-    <string name="ui_stor_phone">このスマホ内</string>
-    <string name="ui_stor_net">ネットワーク上</string>
-    <string name="ui_stor_cloud">クラウド上</string>
+    <string name="ui_stor_phone">スマホ</string>
+    <string name="ui_stor_net">ネットワーク</string>
+    <string name="ui_stor_cloud">クラウド</string>
     <string name="ui_stor_obj">オブジェクトストレージ</string>
     <string name="ui_stor_phone_name">スマホのストレージ</string>
     <string name="ui_stor_free">空き %1$s</string>
@@ -177,7 +177,7 @@
     <string name="ui_unpaired">%1$sのペアリングを解除しました</string>
     <string name="ui_server_none_sub">サーバーやNASのBombVaultとスマホをペアリングすると、ここから操作できます。</string>
     <string name="ui_pair_intro">インスタンスの12個の単語を入力するか、QRコードをスキャンしてください。どちらもサーバーやNASのBombVaultの「設定、ペアリング」にあります。</string>
-    <string name="ui_pair_phrase">フレーズ</string>
+    <string name="ui_pair_phrase">ペアリングフレーズ</string>
     <string name="ui_pair_paste">貼り付け</string>
     <string name="ui_pair_go">ペアリング</string>
     <string name="ui_pair_busy">インスタンスを探しています</string>
@@ -641,6 +641,24 @@
     <string name="ui_plans_tip">メインプランは、ここで選んだものをすべてスケジュールどおりにバックアップします。ほかのプランは一部だけをバックアップしたり、整理したりします。それぞれ独自のスケジュールで動きます。</string>
     <string name="ui_quick_done">完了</string>
     <string name="ui_inst_seen">最終確認 %1$s</string>
+    <string name="ui_yes">はい</string>
+    <string name="ui_no">いいえ</string>
+    <string name="ui_add">追加</string>
+    <string name="ui_stand_title">%1$sのバックアップ</string>
+    <string name="ui_stand_by">開始方法</string>
+    <string name="ui_stand_open">開く</string>
+    <string name="ui_protected_tip">保護されたバックアップは、整理しても必ず残ります。</string>
+    <string name="ui_quick_back_tip">これらのアプリはスマホにありません。</string>
+    <string name="ui_quick_newer_tip">バックアップにこれらのアプリの新しいバージョンがあります。</string>
+    <string name="ui_hero_fresh">たった今バックアップしました</string>
+    <string name="ui_started">%1$sに開始</string>
+    <string name="ui_since">%1$sから接続中</string>
+    <string name="ui_gone_since">%1$sから到達不可</string>
+    <string name="ui_kind_container">コンテナ</string>
+    <string name="ui_kind_server">サーバー</string>
+    <string name="ui_kind_desktop">デスクトップアプリ</string>
+    <string name="ui_restore_what">何を戻しますか？</string>
+    <string name="ui_key_paper_words">12個の単語を紙に書いてください</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">%2$d個中%1$d個のアプリを選択中</item>
     </plurals>

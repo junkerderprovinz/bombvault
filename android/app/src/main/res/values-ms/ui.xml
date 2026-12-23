@@ -54,8 +54,8 @@
     <string name="ui_group_apps">Apl</string>
     <string name="ui_group_phone">Telefon</string>
     <string name="ui_tap_hold_hint">Tekan lama pada entri untuk memilihnya.</string>
-    <string name="ui_app_sub_backup">Versi %1$s, disandarkan %2$s</string>
-    <string name="ui_app_sub_never">Versi %1$s, belum disandarkan</string>
+    <string name="ui_app_sub_backup">Versi %1$s · disandarkan %2$s</string>
+    <string name="ui_app_sub_never">Versi %1$s · belum disandarkan</string>
     <string name="ui_app_out">Tiada dalam sandaran</string>
     <string name="ui_app_version">Versi %1$s</string>
     <string name="ui_wifi_name">Rangkaian Wi-Fi</string>
@@ -107,7 +107,7 @@
     <string name="ui_job_failed">%1$s, gagal</string>
     <string name="ui_run_ok">Berjaya</string>
     <string name="ui_run_failed">Gagal</string>
-    <string name="ui_run_sub">%1$s, %2$d min</string>
+    <string name="ui_run_sub">%1$s · %2$d min</string>
     <string name="ui_server_unreach">%1$s tidak menjawab. Semak sama ada peranti itu hidup dan berada dalam rangkaian yang sama.</string>
     <string name="ui_open_window">Buka antara muka penuh</string>
     <string name="ui_set_storage">Tempat simpanan</string>
@@ -125,9 +125,9 @@
     <string name="ui_rep_week">Seminggu sekali</string>
     <string name="ui_stor_now">Sekarang</string>
     <string name="ui_stor_new">Tempat baharu</string>
-    <string name="ui_stor_phone">Pada telefon ini</string>
-    <string name="ui_stor_net">Pada rangkaian</string>
-    <string name="ui_stor_cloud">Dalam awan</string>
+    <string name="ui_stor_phone">Telefon</string>
+    <string name="ui_stor_net">Rangkaian</string>
+    <string name="ui_stor_cloud">Awan</string>
     <string name="ui_stor_obj">Storan objek</string>
     <string name="ui_stor_phone_name">Storan telefon</string>
     <string name="ui_stor_free">%1$s kosong</string>
@@ -177,7 +177,7 @@
     <string name="ui_unpaired">Gandingan %1$s diputuskan</string>
     <string name="ui_server_none_sub">Gandingkan telefon dengan BombVault pada pelayan atau NAS anda dan anda mengawalnya dari sini.</string>
     <string name="ui_pair_intro">Masukkan dua belas perkataan instans anda atau imbas kod QR-nya. Kedua-duanya ada dalam BombVault pada pelayan atau NAS anda di bawah Tetapan, Gandingan.</string>
-    <string name="ui_pair_phrase">Frasa</string>
+    <string name="ui_pair_phrase">Frasa gandingan</string>
     <string name="ui_pair_paste">Tampal</string>
     <string name="ui_pair_go">Gandingkan</string>
     <string name="ui_pair_busy">Mencari instans</string>
@@ -641,6 +641,24 @@
     <string name="ui_plans_tip">Pelan utama menyandarkan semua yang anda pilih di sini mengikut jadualnya. Pelan lain hanya menyandarkan sebahagian, atau membersihkan, masing-masing mengikut jadual sendiri.</string>
     <string name="ui_quick_done">Selesai</string>
     <string name="ui_inst_seen">Kali terakhir dilihat %1$s</string>
+    <string name="ui_yes">Ya</string>
+    <string name="ui_no">Tidak</string>
+    <string name="ui_add">Tambah</string>
+    <string name="ui_stand_title">Sandaran %1$s</string>
+    <string name="ui_stand_by">Pencetus</string>
+    <string name="ui_stand_open">Buka sandaran</string>
+    <string name="ui_protected_tip">Sandaran yang dilindungi sentiasa kekal semasa pembersihan.</string>
+    <string name="ui_quick_back_tip">Apl ini tiada pada telefon.</string>
+    <string name="ui_quick_newer_tip">Sandaran ini ada versi lebih baharu bagi apl ini.</string>
+    <string name="ui_hero_fresh">Baru sahaja disandarkan</string>
+    <string name="ui_started">Bermula %1$s</string>
+    <string name="ui_since">Bersambung sejak %1$s</string>
+    <string name="ui_gone_since">Tidak boleh dicapai sejak %1$s</string>
+    <string name="ui_kind_container">Kontena</string>
+    <string name="ui_kind_server">Pelayan</string>
+    <string name="ui_kind_desktop">Aplikasi desktop</string>
+    <string name="ui_restore_what">Apa yang perlu dikembalikan?</string>
+    <string name="ui_key_paper_words">Tulis dua belas perkataan itu di atas kertas</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">%1$d daripada %2$d apl dipilih</item>
     </plurals>

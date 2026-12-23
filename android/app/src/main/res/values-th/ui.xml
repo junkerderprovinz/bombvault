@@ -54,8 +54,8 @@
     <string name="ui_group_apps">แอป</string>
     <string name="ui_group_phone">โทรศัพท์</string>
     <string name="ui_tap_hold_hint">กดค้างที่รายการเพื่อเลือก</string>
-    <string name="ui_app_sub_backup">เวอร์ชัน %1$s สำรองข้อมูลเมื่อ %2$s</string>
-    <string name="ui_app_sub_never">เวอร์ชัน %1$s ยังไม่เคยสำรองข้อมูล</string>
+    <string name="ui_app_sub_backup">เวอร์ชัน %1$s · สำรองข้อมูลเมื่อ %2$s</string>
+    <string name="ui_app_sub_never">เวอร์ชัน %1$s · ยังไม่เคยสำรองข้อมูล</string>
     <string name="ui_app_out">ไม่อยู่ในข้อมูลสำรอง</string>
     <string name="ui_app_version">เวอร์ชัน %1$s</string>
     <string name="ui_wifi_name">เครือข่าย Wi-Fi</string>
@@ -107,7 +107,7 @@
     <string name="ui_job_failed">%1$s ไม่สำเร็จ</string>
     <string name="ui_run_ok">สำเร็จ</string>
     <string name="ui_run_failed">ไม่สำเร็จ</string>
-    <string name="ui_run_sub">%1$s, %2$d นาที</string>
+    <string name="ui_run_sub">%1$s · %2$d นาที</string>
     <string name="ui_server_unreach">%1$s ไม่ตอบสนอง ตรวจสอบว่าอุปกรณ์เปิดอยู่และอยู่ในเครือข่ายเดียวกัน</string>
     <string name="ui_open_window">เปิดหน้าจอแบบเต็ม</string>
     <string name="ui_set_storage">ที่เก็บข้อมูล</string>
@@ -125,9 +125,9 @@
     <string name="ui_rep_week">สัปดาห์ละครั้ง</string>
     <string name="ui_stor_now">ตอนนี้</string>
     <string name="ui_stor_new">ที่ใหม่</string>
-    <string name="ui_stor_phone">ในโทรศัพท์เครื่องนี้</string>
-    <string name="ui_stor_net">บนเครือข่าย</string>
-    <string name="ui_stor_cloud">บนคลาวด์</string>
+    <string name="ui_stor_phone">โทรศัพท์</string>
+    <string name="ui_stor_net">เครือข่าย</string>
+    <string name="ui_stor_cloud">คลาวด์</string>
     <string name="ui_stor_obj">ที่เก็บแบบอ็อบเจกต์</string>
     <string name="ui_stor_phone_name">ที่เก็บข้อมูลในเครื่อง</string>
     <string name="ui_stor_free">ว่าง %1$s</string>
@@ -177,7 +177,7 @@
     <string name="ui_unpaired">ยกเลิกการจับคู่ %1$s แล้ว</string>
     <string name="ui_server_none_sub">จับคู่โทรศัพท์กับ BombVault บนเซิร์ฟเวอร์หรือ NAS ของคุณ แล้วคุณจะควบคุมได้จากที่นี่</string>
     <string name="ui_pair_intro">ใส่คำสิบสองคำของอินสแตนซ์ หรือสแกนคิวอาร์โค้ดของอินสแตนซ์ คุณจะพบทั้งสองอย่างใน BombVault บนเซิร์ฟเวอร์หรือ NAS ของคุณที่การตั้งค่า, การจับคู่</string>
-    <string name="ui_pair_phrase">วลี</string>
+    <string name="ui_pair_phrase">วลีจับคู่</string>
     <string name="ui_pair_paste">วาง</string>
     <string name="ui_pair_go">จับคู่</string>
     <string name="ui_pair_busy">กำลังหาอินสแตนซ์</string>
@@ -641,6 +641,24 @@
     <string name="ui_plans_tip">แผนหลักจะสำรองทุกอย่างที่คุณเลือกที่นี่ตามกำหนดเวลาของแผน แผนอื่นจะสำรองเพียงบางส่วนหรือล้างข้อมูล โดยแต่ละแผนมีกำหนดเวลาของตัวเอง</string>
     <string name="ui_quick_done">เสร็จแล้ว</string>
     <string name="ui_inst_seen">เห็นล่าสุด %1$s</string>
+    <string name="ui_yes">ใช่</string>
+    <string name="ui_no">ไม่</string>
+    <string name="ui_add">เพิ่ม</string>
+    <string name="ui_stand_title">ข้อมูลสำรองเมื่อ %1$s</string>
+    <string name="ui_stand_by">เริ่มโดย</string>
+    <string name="ui_stand_open">เปิด</string>
+    <string name="ui_protected_tip">ข้อมูลสำรองที่ป้องกันไว้จะยังอยู่เสมอเมื่อล้างข้อมูลเก่า</string>
+    <string name="ui_quick_back_tip">แอปเหล่านี้ไม่มีในโทรศัพท์</string>
+    <string name="ui_quick_newer_tip">ข้อมูลสำรองมีแอปเหล่านี้เวอร์ชันใหม่กว่า</string>
+    <string name="ui_hero_fresh">เพิ่งสำรองข้อมูลเสร็จ</string>
+    <string name="ui_started">เริ่มเมื่อ %1$s</string>
+    <string name="ui_since">เชื่อมต่อตั้งแต่ %1$s</string>
+    <string name="ui_gone_since">เข้าถึงไม่ได้ตั้งแต่ %1$s</string>
+    <string name="ui_kind_container">คอนเทนเนอร์</string>
+    <string name="ui_kind_server">เซิร์ฟเวอร์</string>
+    <string name="ui_kind_desktop">แอปเดสก์ท็อป</string>
+    <string name="ui_restore_what">จะกู้คืนอะไรบ้าง</string>
+    <string name="ui_key_paper_words">จดคำสิบสองคำลงกระดาษ</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">เลือกแล้ว %1$d จาก %2$d แอป</item>
     </plurals>

@@ -54,8 +54,8 @@
     <string name="ui_group_apps">Aplikasi</string>
     <string name="ui_group_phone">Ponsel</string>
     <string name="ui_tap_hold_hint">Tekan lama sebuah item untuk memilihnya.</string>
-    <string name="ui_app_sub_backup">Versi %1$s, dicadangkan %2$s</string>
-    <string name="ui_app_sub_never">Versi %1$s, belum dicadangkan</string>
+    <string name="ui_app_sub_backup">Versi %1$s · dicadangkan %2$s</string>
+    <string name="ui_app_sub_never">Versi %1$s · belum dicadangkan</string>
     <string name="ui_app_out">Tidak ada dalam cadangan</string>
     <string name="ui_app_version">Versi %1$s</string>
     <string name="ui_wifi_name">Jaringan Wi-Fi</string>
@@ -107,7 +107,7 @@
     <string name="ui_job_failed">%1$s, gagal</string>
     <string name="ui_run_ok">Berhasil</string>
     <string name="ui_run_failed">Gagal</string>
-    <string name="ui_run_sub">%1$s, %2$d mnt</string>
+    <string name="ui_run_sub">%1$s · %2$d mnt</string>
     <string name="ui_server_unreach">%1$s tidak menjawab. Periksa apakah perangkatnya menyala dan ada di jaringan yang sama.</string>
     <string name="ui_open_window">Buka antarmuka lengkap</string>
     <string name="ui_set_storage">Tempat penyimpanan</string>
@@ -125,9 +125,9 @@
     <string name="ui_rep_week">Seminggu sekali</string>
     <string name="ui_stor_now">Sekarang</string>
     <string name="ui_stor_new">Tempat baru</string>
-    <string name="ui_stor_phone">Di ponsel ini</string>
-    <string name="ui_stor_net">Di jaringan</string>
-    <string name="ui_stor_cloud">Di cloud</string>
+    <string name="ui_stor_phone">Ponsel</string>
+    <string name="ui_stor_net">Jaringan</string>
+    <string name="ui_stor_cloud">Cloud</string>
     <string name="ui_stor_obj">Penyimpanan objek</string>
     <string name="ui_stor_phone_name">Penyimpanan ponsel</string>
     <string name="ui_stor_free">%1$s kosong</string>
@@ -177,7 +177,7 @@
     <string name="ui_unpaired">%1$s sudah diputuskan</string>
     <string name="ui_server_none_sub">Pasangkan ponsel dengan BombVault di server atau NAS milikmu dan kamu bisa mengendalikannya dari sini.</string>
     <string name="ui_pair_intro">Masukkan dua belas kata dari instansmu atau pindai kode QR-nya. Keduanya ada di BombVault pada server atau NAS milikmu di Pengaturan, Pemasangan.</string>
-    <string name="ui_pair_phrase">Frasa</string>
+    <string name="ui_pair_phrase">Frasa pemasangan</string>
     <string name="ui_pair_paste">Tempel</string>
     <string name="ui_pair_go">Pasangkan</string>
     <string name="ui_pair_busy">Mencari instans</string>
@@ -641,6 +641,24 @@
     <string name="ui_plans_tip">Rencana utama mencadangkan semua yang kamu pilih di sini sesuai jadwalnya. Rencana lain hanya mencadangkan sebagian atau membersihkan, masing-masing dengan jadwalnya sendiri.</string>
     <string name="ui_quick_done">Selesai</string>
     <string name="ui_inst_seen">Terakhir terlihat %1$s</string>
+    <string name="ui_yes">Ya</string>
+    <string name="ui_no">Tidak</string>
+    <string name="ui_add">Tambah</string>
+    <string name="ui_stand_title">Cadangan %1$s</string>
+    <string name="ui_stand_by">Pemicu</string>
+    <string name="ui_stand_open">Buka cadangan</string>
+    <string name="ui_protected_tip">Cadangan yang dilindungi selalu tetap ada saat pembersihan.</string>
+    <string name="ui_quick_back_tip">Aplikasi ini tidak ada di ponsel.</string>
+    <string name="ui_quick_newer_tip">Cadangan punya versi lebih baru dari aplikasi ini.</string>
+    <string name="ui_hero_fresh">Baru saja dicadangkan</string>
+    <string name="ui_started">Dimulai %1$s</string>
+    <string name="ui_since">Terhubung sejak %1$s</string>
+    <string name="ui_gone_since">Tidak dapat dijangkau sejak %1$s</string>
+    <string name="ui_kind_container">Kontainer</string>
+    <string name="ui_kind_server">Server</string>
+    <string name="ui_kind_desktop">Aplikasi desktop</string>
+    <string name="ui_restore_what">Apa yang mau dikembalikan?</string>
+    <string name="ui_key_paper_words">Tulis dua belas kata itu di kertas</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">%1$d dari %2$d aplikasi dipilih</item>
     </plurals>
