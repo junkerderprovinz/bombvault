@@ -371,7 +371,7 @@ describe("the instances grid", () => {
     expect(marks).toHaveLength(4);
     for (const mark of marks) {
       expect(mark.className).toContain("row-span-3");
-      const shape = mark.querySelector("img, .grid") as HTMLElement;
+      const shape = mark.querySelector('[class~="h-12"]') as HTMLElement;
       expect(shape.className).toContain("h-12 w-12");
     }
   });
@@ -1074,7 +1074,7 @@ describe("a paired phone", () => {
     expect(phone.textContent).toContain(en["instances.connected"]);
     expect(phone.textContent).toContain(ways.viaRelay);
     expect(phone.querySelector("[data-role]")).toBeNull();
-    expect(phone.querySelector("img")?.getAttribute("src")).toBe("/logo.svg");
+    expect(phone.querySelector<HTMLElement>('[data-new="instances-phones"] > span')?.style.maskImage).toContain("/logo-mono.png");
     expect(within(phone).queryByRole("button", { name: en["fleet.details"] })).toBeNull();
     expect(within(phone).getByRole("button", { name: en["fleet.remove"] })).toBeTruthy();
   });

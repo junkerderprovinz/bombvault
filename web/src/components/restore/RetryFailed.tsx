@@ -241,6 +241,7 @@ function Run({ batch, onClose }: { batch: RestoreBatch; onClose: () => void }) {
         <ConfirmButton
           label={`${t("snapshots.restore")} · ${entries.length}`}
           labelKey="snapshots.restore"
+          tone="accent"
           glyph={<IconRestore />}
           question={t("restoreMany.replaceAsk", replaces)}
           warning={t("restoreMany.replaceWarn")}

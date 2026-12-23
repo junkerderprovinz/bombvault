@@ -142,6 +142,7 @@ export function ReplicaSnapshotsSheet({
             <ConfirmButton
               label={t("zfs.replica.restore")}
               labelKey="zfs.replica.restore"
+              tone="accent"
               question={t("zfs.replica.restoreAsk")}
               warning={t("zfs.replica.restoreWarn")
                 .replace("{fresh}", () => restorePreview(name))

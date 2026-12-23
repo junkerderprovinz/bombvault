@@ -21,7 +21,7 @@ export function RemoveInstanceButton({
   onRemoved,
 }: {
   instance: Pick<Instance, "memberId" | "peer" | "name" | "roles">;
-  /** Stands at the end of a bar, quiet, and as its glyph alone on a phone. */
+  /** Stands at the end of a bar, as its glyph alone on a phone. */
   inRow?: boolean;
   onRemoved: () => void;
 }) {
@@ -62,7 +62,6 @@ export function RemoveInstanceButton({
       labelKey="fleet.remove"
       verb="remove"
       glyph={<IconTrash />}
-      tone={inRow ? "neutral" : "accent"}
       glyphOnly={inRow && !desktop}
       onConfirm={() => void remove()}
       disabled={removing}

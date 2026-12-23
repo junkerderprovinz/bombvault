@@ -83,6 +83,7 @@ export function NodeRestoreWindow({
             <ConfirmButton
               label={t("snapshots.restore")}
               labelKey="snapshots.restore"
+              tone="accent"
               glyph={<IconRestore />}
               question={t("nodes.replaceAsk").replace("{name}", () => name)}
               busy={busy}

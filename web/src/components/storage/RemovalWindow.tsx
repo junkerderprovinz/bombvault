@@ -244,6 +244,7 @@ export function RemovalWindow({
             <ConfirmButton
               label={t("storage.remove.deleteAction")}
               labelKey="storage.remove.deleteAction"
+              tone="accent"
               glyph={<IconTrash />}
               question={erasure && erasure.lastCopies.length > 0 ? t("storage.remove.confirmLastCopies") : undefined}
               busy={busy}
