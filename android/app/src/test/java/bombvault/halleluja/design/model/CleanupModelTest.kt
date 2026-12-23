@@ -6,6 +6,7 @@ import kotlinx.coroutines.runBlocking
 import bombvault.halleluja.design.engine.RemovedApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -46,6 +47,18 @@ class CleanupModelTest {
 
     private fun row(id: String, at: Long, newest: Boolean = false) =
         """{"id":"$id","at":$at,"bytes":100,"added":10,"package":"a.one","part":"apk","protected":false,"newest":$newest}"""
+
+    @Test
+    fun theAppsThatAreGoneAreCountedWithoutOpeningTheWindow() = runBlocking {
+        val engine = FakeEngine("GET /api/android/removed" to """{"ok":true,"apps":[{"package":"a.one","ids":["s1"]},{"package":"b.two","ids":["s2"]}]}""")
+        val m = model(engine)
+        assertNull(m.gone.value)
+        m.count()
+        assertEquals(2, m.gone.value)
+        engine.answer("GET /api/android/removed", """{"ok":true,"apps":[]}""")
+        m.count()
+        assertEquals(0, m.gone.value)
+    }
 
     private val list = """{"ok":true,"backups":[${(9 downTo 1).joinToString(",") { row("s$it", it * day, it == 9) }}]}"""
     private val idle = """{"ok":true,"cleanup":{"running":false,"percent":0,"deleted":0,"freed":null,"error":""}}"""

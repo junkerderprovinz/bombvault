@@ -3,6 +3,7 @@ package bombvault.halleluja.design.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -14,9 +15,13 @@ import bombvault.halleluja.design.R
 import bombvault.halleluja.design.engine.AppEntry
 import bombvault.halleluja.design.model.BackupRun
 import bombvault.halleluja.design.model.Happened
+import bombvault.halleluja.design.model.ServerUi
 import bombvault.halleluja.design.model.history
+import io.github.junkerderprovinz.glimstone.GlimFieldRow
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
+import io.github.junkerderprovinz.glimstone.GlimNotice
+import io.github.junkerderprovinz.glimstone.GlimNoticeTone
 import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
@@ -26,7 +31,7 @@ import java.time.ZoneId
 fun HistoryScreen(c: AppController, host: HostState) = TabPage(c, stringResource(R.string.ui_tab_history)) {
     val ui by c.restore.state.collectAsState()
     if (noBackups(c, host, ui)) return@TabPage
-    val servers = host.servers.mapNotNull { s -> (c.serverUi(s) as? ServerUi.Ready)?.let { s.name to it.view } }.toMap()
+    val servers = host.servers.mapNotNull { s -> (c.serverUi(s) as? ServerUi.Ready)?.let { s.name to it.report.view } }.toMap()
     val days = remember(ui.runs, ui.events, ui.phoneRuns, servers) { history(ui.runs, ui.events, servers, ZoneId.systemDefault(), ui.phoneRuns) }
     days.forEach { (day, events) ->
         Column(Modifier.padding(horizontal = GlimMetrics.space4)) {
@@ -40,6 +45,39 @@ fun HistoryScreen(c: AppController, host: HostState) = TabPage(c, stringResource
 @Composable
 private fun originOf(run: BackupRun): String? = run.by?.let { stringResource(if (it.plan.isEmpty()) R.string.ui_by_hand else R.string.ui_set_schedule) }
 
+/** What the backup that ended [at] did, with the way to choose from it. */
+@Composable
+fun StandSheet(c: AppController, at: Long, close: () -> Unit) {
+    val ui by c.restore.state.collectAsState()
+    val run = ui.runAt(at)
+    if (run == null) {
+        LaunchedEffect(Unit) { close() }
+        return
+    }
+    BottomSheet(
+        stringResource(R.string.ui_stand_title, whenInText(at)), close,
+        actions = { leave ->
+            Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave)
+            Btn(
+                stringResource(R.string.ui_stand_open), GlimGlyphs.restore,
+                {
+                    c.restore.chooseAt(at)
+                    c.go(AppController.RESTORE)
+                },
+                main = true,
+            )
+        },
+    ) {
+        GlimFieldRow(stringResource(R.string.ui_last_start), whenText(run.by?.startedAt ?: at))
+        GlimFieldRow(stringResource(R.string.ui_last_saved), savedBy(run))
+        originOf(run)?.let { GlimFieldRow(stringResource(R.string.ui_stand_by), it) }
+        FormRow(stringResource(R.string.ui_protected), stringResource(R.string.ui_protected_tip)) {
+            if (run.protected) OkBadge(stringResource(R.string.ui_yes)) else GlimText(stringResource(R.string.ui_no), step = GlimTextStep.Subline)
+        }
+        run.by?.error?.ifEmpty { null }?.let { GlimNotice(it, tone = GlimNoticeTone.Fail) }
+    }
+}
+
 @Composable
 private fun EventRow(c: AppController, event: Happened, labels: Map<String, AppEntry>) {
     val time = clockOf(event.at)
@@ -48,10 +86,7 @@ private fun EventRow(c: AppController, event: Happened, labels: Map<String, AppE
         is Happened.Backup -> ListRow(
             stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,
             sub = listOfNotNull(time, savedBy(event.run), originOf(event.run), event.run.by?.error?.ifEmpty { null }).joinToString(" · "),
-            onClick = {
-                c.restore.choose(event.index)
-                c.go(AppController.RESTORE)
-            },
+            onClick = { c.window = Window.Stand(event.at) },
         ) {
             if (event.run.by?.hasFailures == true) FailBadge(stringResource(R.string.ui_run_failed))
             if (event.run.protected) OkBadge(stringResource(R.string.ui_protected))

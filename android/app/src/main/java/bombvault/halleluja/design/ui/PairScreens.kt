@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.PhraseFields
+import bombvault.halleluja.design.model.ServerUi
+import bombvault.halleluja.design.model.report
 import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimBusyRing
 import io.github.junkerderprovinz.glimstone.GlimBusyRingSize
@@ -40,13 +42,13 @@ fun ServersPage(c: AppController, host: HostState) = SubPage(c, stringResource(R
     }
     Card {
         servers.forEach { server ->
-            TipRow(server.name, null, GlimGlyphs.server, sub = server.url.takeIf { it.isNotEmpty() }?.let { server.origin.substringAfter("://") }, end = {
+            TipRow(server.name, null, GlimGlyphs.server, sub = kindText(c.serverUi(server).report) ?: server.url.takeIf { it.isNotEmpty() }?.let { server.origin.substringAfter("://") }, end = {
                 ReachBadge(c.serverUi(server))
                 AskBtn(stringResource(R.string.ui_unpair), GlimGlyphs.unlink, stringResource(R.string.ui_unpair_ask), { c.unpair(server) }, lone = true)
             })
         }
     }
-    Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, Modifier.fillMaxWidth(), main = true, key = true)
+    CardActions { Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, main = true, key = true) }
 }
 
 /** Whether a server answered, or nothing while it is still being asked. */
@@ -54,7 +56,7 @@ fun ServersPage(c: AppController, host: HostState) = SubPage(c, stringResource(R
 fun ReachBadge(ui: ServerUi) {
     when (ui) {
         is ServerUi.Ready -> OkBadge(stringResource(R.string.ui_connected))
-        ServerUi.Unreachable -> GlimBadge(stringResource(R.string.ui_unreachable))
+        is ServerUi.Unreachable -> GlimBadge(stringResource(R.string.ui_unreachable))
         ServerUi.Asking -> Unit
     }
 }
@@ -86,9 +88,11 @@ fun PairPage(c: AppController) = SubPage(c, stringResource(R.string.ui_pair_serv
                     stringResource(R.string.ui_pair_intro),
                     fields.tooMany?.let { stringResource(R.string.ui_pair_err_count, it) } ?: ui.refused?.let { phraseError(it) },
                 )
-                PasteWords(c, fields) { fields = it }
-                Btn(stringResource(R.string.ui_pair_go), GlimGlyphs.link, if (fields.complete) ({ c.pairGo(fields.phrase) }) else null, Modifier.fillMaxWidth(), main = true, key = true)
-                Btn(stringResource(R.string.ui_scan), QrGlyph, { c.window = Window.Scan }, Modifier.fillMaxWidth(), key = true)
+                CardActions {
+                    PasteWords(c, fields) { fields = it }
+                    Btn(stringResource(R.string.ui_scan), QrGlyph, { c.window = Window.Scan }, key = true)
+                    Btn(stringResource(R.string.ui_pair_go), GlimGlyphs.link, if (fields.complete) ({ c.pairGo(fields.phrase) }) else null, main = true, key = true)
+                }
             }
         }
     }
@@ -102,7 +106,7 @@ fun PasteWords(c: AppController, fields: PhraseFields, onPaste: (PhraseFields) -
         val text = c.host.paste()
         if (text.isNotBlank()) onPaste(fields.put(0, text))
     },
-    Modifier.fillMaxWidth(), key = true,
+    key = true,
 )
 
 /** Stands in for a form while a server or a storage answers. */

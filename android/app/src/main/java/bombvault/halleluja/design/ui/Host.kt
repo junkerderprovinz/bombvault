@@ -97,6 +97,9 @@ interface Host {
     /** What runs on [server], asked over the group and at its own address. */
     suspend fun activity(server: Server): Answer
 
+    /** Asks a route of [server] through the group, and says how it answered. */
+    suspend fun ask(server: Server, path: String): Answer
+
     /** Posts [body] to a route of [server] through the group, and says how it answered. */
     suspend fun tell(server: Server, path: String, body: String): Answer
 

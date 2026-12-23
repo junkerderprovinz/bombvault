@@ -22,6 +22,8 @@ data class BackupUi(
     val lastEnd: Long = 0,
     /** The last backup that ended, or null before the first. */
     val last: PhoneRun? = null,
+    /** The backup that goes on now, once the engine has noted it. */
+    val going: PhoneRun? = null,
     val loaded: Boolean = false,
     /** The engine's own words when it could not be asked. */
     val problem: String? = null,
@@ -57,7 +59,7 @@ class BackupModel(
             val runs = or(emptyList()) { api.runs() }
             val filesRunning = runs.filter { it.running && it.domain == "files" && it.kind == "backup" }.map { it.target }
             val wifi = or(ui.value.wifiSaved) { api.wifi().saved }
-            val phoneRuns = or(listOfNotNull(ui.value.last)) { api.phoneRuns() }
+            val phoneRuns = or(listOfNotNull(ui.value.going, ui.value.last)) { api.phoneRuns() }
             val ended = phoneRuns.lastBackup()
             val lastEnd = maxOf(ui.value.lastEnd, runs.maxOfOrNull { it.finishedAt } ?: 0, phoneRuns.maxOfOrNull { it.finishedAt } ?: 0)
             // A plan may have run while the app was open.
@@ -73,7 +75,7 @@ class BackupModel(
             )
             ui.update {
                 it.copy(
-                    hero = hero, run = status.run, apps = apps, lastBackup = last, lastEnd = lastEnd, last = ended, loaded = true, problem = null,
+                    hero = hero, run = status.run, apps = apps, lastBackup = last, lastEnd = lastEnd, last = ended, going = phoneRuns.firstOrNull { it.kind == "backup" && it.running }, loaded = true, problem = null,
                     root = status.root, excluded = store.excluded, withoutPermissions = store.withoutPermissions, wifiSaved = wifi, filesRunning = filesRunning,
                 )
             }

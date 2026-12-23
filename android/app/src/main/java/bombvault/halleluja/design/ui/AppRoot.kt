@@ -72,13 +72,12 @@ private fun Shell(c: AppController, host: HostState) {
             Crossfade(route, animationSpec = tween(GlimTheme.motion.pageDur), label = "page") { shown ->
                 CompositionLocalProvider(LocalHueOrder provides remember { HueOrder() }) { Page(c, host, shown, tour) }
             }
-            if (!c.marked.active) {
-                when (route) {
-                    AppController.BACKUP -> BackupFab(c)
-                    AppController.RESTORE -> RestoreFab(c)
-                }
-            }
-            GlimToastHost(c.toasts, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp), dismissLabel = stringResource(R.string.ui_close))
+            val fab = hasFab(c, route)
+            if (fab) if (route == AppController.BACKUP) BackupFab(c) else RestoreFab(c)
+            GlimToastHost(
+                c.toasts, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp, end = if (fab) FAB_SIDE else 0.dp),
+                dismissLabel = stringResource(R.string.ui_close),
+            )
         }
         if (c.marked.active) SelectionDock(c, route) else if (!c.moving) GlimBottomNav(tabs.map { tabOf(it) }, route, c::go)
     }
@@ -90,6 +89,12 @@ private fun Shell(c: AppController, host: HostState) {
         onClose = c::endTour,
         onStep = c::tourStep,
     )
+}
+
+@Composable
+private fun hasFab(c: AppController, route: String): Boolean {
+    val restore by c.restore.state.collectAsState()
+    return !c.marked.active && (route == AppController.BACKUP || route == AppController.RESTORE && restore.run != null && restore.problem == null)
 }
 
 /** Asks the engine and the servers again for as long as their pages are open. */
@@ -111,6 +116,9 @@ private fun KeepFresh(c: AppController, host: HostState, route: String) {
             c.loadPlans()
             c.room.refresh()
         }
+    }
+    LaunchedEffect(phone, c.storageChoice, backup.lastEnd, route == AppController.BACKUP) {
+        if (phone && route == AppController.BACKUP) c.cleanup.count()
     }
     val past = route in listOf(AppController.OVERVIEW, AppController.BACKUP, AppController.RESTORE, AppController.HISTORY)
     LaunchedEffect(phone, past, backup.lastEnd) { if (phone && past) c.restore.refresh() }

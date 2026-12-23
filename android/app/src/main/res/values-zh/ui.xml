@@ -54,8 +54,8 @@
     <string name="ui_group_apps">应用</string>
     <string name="ui_group_phone">手机</string>
     <string name="ui_tap_hold_hint">长按条目即可选中。</string>
-    <string name="ui_app_sub_backup">版本 %1$s，备份于 %2$s</string>
-    <string name="ui_app_sub_never">版本 %1$s，尚未备份</string>
+    <string name="ui_app_sub_backup">版本 %1$s · 备份于 %2$s</string>
+    <string name="ui_app_sub_never">版本 %1$s · 尚未备份</string>
     <string name="ui_app_out">不在备份中</string>
     <string name="ui_app_version">版本 %1$s</string>
     <string name="ui_wifi_name">Wi-Fi 网络</string>
@@ -108,7 +108,7 @@
     <string name="ui_job_failed">%1$s，失败</string>
     <string name="ui_run_ok">成功</string>
     <string name="ui_run_failed">失败</string>
-    <string name="ui_run_sub">%1$s，%2$d 分钟</string>
+    <string name="ui_run_sub">%1$s · %2$d 分钟</string>
     <string name="ui_server_unreach">%1$s 没有响应。请检查设备是否开机并在同一网络。</string>
     <string name="ui_open_window">打开完整界面</string>
     <string name="ui_set_storage">存储位置</string>
@@ -126,9 +126,9 @@
     <string name="ui_rep_week">每周一次</string>
     <string name="ui_stor_now">现在</string>
     <string name="ui_stor_new">新位置</string>
-    <string name="ui_stor_phone">在这部手机上</string>
-    <string name="ui_stor_net">在网络上</string>
-    <string name="ui_stor_cloud">在云端</string>
+    <string name="ui_stor_phone">手机</string>
+    <string name="ui_stor_net">网络</string>
+    <string name="ui_stor_cloud">云端</string>
     <string name="ui_stor_obj">对象存储</string>
     <string name="ui_stor_phone_name">手机存储</string>
     <string name="ui_stor_free">剩余 %1$s</string>
@@ -178,7 +178,7 @@
     <string name="ui_unpaired">%1$s 已取消配对</string>
     <string name="ui_server_none_sub">把手机与你服务器或 NAS 上的 BombVault 配对，就能在这里控制它。</string>
     <string name="ui_pair_intro">输入实例的十二个单词，或扫描它的二维码。两者都在你服务器或 NAS 上 BombVault 的“设置、配对”下。</string>
-    <string name="ui_pair_phrase">口令</string>
+    <string name="ui_pair_phrase">配对口令</string>
     <string name="ui_pair_paste">粘贴</string>
     <string name="ui_pair_go">配对</string>
     <string name="ui_pair_busy">正在查找实例</string>
@@ -642,6 +642,24 @@
     <string name="ui_plans_tip">主计划按自己的时间表备份你在这里选择的所有内容。其他计划只备份一部分或进行清理，各自按自己的时间表运行。</string>
     <string name="ui_quick_done">完成</string>
     <string name="ui_inst_seen">上次在线 %1$s</string>
+    <string name="ui_yes">是</string>
+    <string name="ui_no">否</string>
+    <string name="ui_add">添加</string>
+    <string name="ui_stand_title">%1$s 的备份</string>
+    <string name="ui_stand_by">触发方式</string>
+    <string name="ui_stand_open">打开备份</string>
+    <string name="ui_protected_tip">清理时，受保护的备份始终会保留。</string>
+    <string name="ui_quick_back_tip">手机上没有这些应用。</string>
+    <string name="ui_quick_newer_tip">备份中有这些应用的更新版本。</string>
+    <string name="ui_hero_fresh">刚刚备份完</string>
+    <string name="ui_started">%1$s开始</string>
+    <string name="ui_since">自 %1$s 起已连接</string>
+    <string name="ui_gone_since">自 %1$s 起不可访问</string>
+    <string name="ui_kind_container">容器</string>
+    <string name="ui_kind_server">服务器</string>
+    <string name="ui_kind_desktop">桌面应用</string>
+    <string name="ui_restore_what">要恢复什么？</string>
+    <string name="ui_key_paper_words">把十二个单词写在纸上</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">已选 %1$d/%2$d 个应用</item>
     </plurals>

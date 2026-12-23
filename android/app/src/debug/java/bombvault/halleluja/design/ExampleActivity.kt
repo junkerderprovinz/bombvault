@@ -68,6 +68,7 @@ class ExampleActivity : ComponentActivity(), Host {
     }
 
     override suspend fun activity(server: Server) = Answer(200, example.activity(server))
+    override suspend fun ask(server: Server, path: String) = Answer(200, if (path.endsWith("/about")) example.about(server) else example.status(server))
     override suspend fun tell(server: Server, path: String, body: String) = Answer(200, """{"ok":true}""")
     override fun permissions(packageName: String) = emptyList<Permission>()
     override fun volumes() = emptyList<PhoneVolume>()

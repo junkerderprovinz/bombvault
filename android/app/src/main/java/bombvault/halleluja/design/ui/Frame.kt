@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import bombvault.halleluja.design.R
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
@@ -43,11 +45,15 @@ import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimType
 import io.github.junkerderprovinz.glimstone.glimSurface
+import io.github.junkerderprovinz.glimstone.glimType
 
 private val CARD_GAP = 22.dp
 
 /** Room under the last card for the floating button. */
 val FAB_ROOM = 88.dp
+
+/** Room beside the floating button, for what shows up at the lower edge next to it. */
+val FAB_SIDE = 72.dp
 
 @Composable
 fun Logo(size: Dp) = Image(painterResource(R.drawable.logo), null, Modifier.size(size))
@@ -115,15 +121,17 @@ fun WelcomeScreen(c: AppController) {
     Column(Modifier.fillMaxSize().padding(GlimMetrics.space8)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
             Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6), verticalAlignment = Alignment.CenterVertically) {
-                Logo(64.dp)
-                GlimText(stringResource(R.string.app_name), step = GlimTextStep.Title, weight = GlimType.strong)
+                Logo(48.dp)
+                Text(stringResource(R.string.app_name), style = glimType(24.sp, GlimType.TRACKING_STATUS, GlimType.strong, GlimTheme.colors.stoneText))
             }
             Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space2)) {
                 GlimText(stringResource(R.string.ui_welcome_title), step = GlimTextStep.Status, weight = GlimType.strong)
                 GlimText(stringResource(R.string.ui_welcome_sub), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
             }
-            PictureTile(stringResource(R.string.ui_welcome_phone), stringResource(R.string.ui_welcome_phone_sub), PhonePictures.alone, { phone = !phone }, selected = phone)
-            PictureTile(stringResource(R.string.ui_welcome_server), stringResource(R.string.ui_welcome_server_sub), PhonePictures.server, { server = !server }, selected = server)
+            TilePair {
+                PictureTile(stringResource(R.string.ui_welcome_phone), stringResource(R.string.ui_welcome_phone_sub), PhonePictures.alone, phone) { phone = !phone }
+                PictureTile(stringResource(R.string.ui_welcome_server), stringResource(R.string.ui_welcome_server_sub), PhonePictures.server, server) { server = !server }
+            }
             Card { TipRow(stringResource(R.string.ui_move), stringResource(R.string.ui_move_tip), GlimGlyphs.phone, onClick = c::startMove) }
         }
         Column(Modifier.padding(top = GlimMetrics.space6), verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {

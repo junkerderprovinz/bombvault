@@ -97,7 +97,7 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
             }
             PasswordBand(copies.locked)
             Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
-                if (copies.locked) Btn(stringResource(R.string.ui_file_password_remove), GlimGlyphs.trash, { change { setPassword(null) } })
+                if (copies.locked) AskBtn(stringResource(R.string.ui_file_password_remove), GlimGlyphs.trash, stringResource(R.string.ui_remove_ask), { change { setPassword(null) } })
                 Btn(stringResource(if (copies.locked) R.string.ui_file_password_replace else R.string.ui_file_password_add), GlimGlyphs.key, { asking = true })
             }
             if (copies.locked) {
@@ -120,8 +120,8 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
                 )
             }
             Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
-                Btn(stringResource(R.string.ui_file_export), GlimGlyphs.exportGlyph, { startExport(copies.locked, { exporting = true }) { c.host.exportSettings("") } })
                 Btn(stringResource(R.string.ui_file_import), GlimGlyphs.importGlyph, c.host::pickSettings)
+                Btn(stringResource(R.string.ui_file_export), GlimGlyphs.exportGlyph, { startExport(copies.locked, { exporting = true }) { c.host.exportSettings("") } })
             }
         }
     }
@@ -268,7 +268,7 @@ private fun WordsSheet(c: AppController, error: PhraseError?) {
             stringResource(R.string.ui_file_words), fields, { fields = it }, null,
             fields.tooMany?.let { stringResource(R.string.ui_pair_err_count, it) } ?: error?.let { phraseError(it) },
         )
-        PasteWords(c, fields) { fields = it }
+        CardActions { PasteWords(c, fields) { fields = it } }
     }
 }
 
