@@ -136,7 +136,7 @@ jobs:
       # repository (android/settings.gradle.kts includes it from there).
       - name: Check out GlimStone for Compose
         env:
-          GLIMSTONE_REF: v5.3.2
+          GLIMSTONE_REF: v5.3.3
         run: |
           set -eux
           dir="$(dirname "$GITHUB_WORKSPACE")/gs-compose"
