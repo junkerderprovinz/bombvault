@@ -227,8 +227,9 @@ describe("plans per section", () => {
   it("gives an off-site copy a plan of its own and takes it back", async () => {
     settingsOnServer = baseSettings({ zfsOffsiteSchedule: "daily 05:00" });
     await renderPage();
-    expect(screen.getByText(en["schedules.offsiteRuleOthers"])).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: `${en["exceptions.remove"]}: ${en["nav.zfs"]}` }));
+    const copies = card("schedules.offsite");
+    expect(within(copies).getByText(en["schedules.offsiteRuleOthers"])).toBeTruthy();
+    fireEvent.click(within(copies).getByRole("button", { name: `${en["exceptions.remove"]}: ${en["nav.zfs"]}` }));
     await waitFor(() => expect(putBodies.at(-1)?.zfsOffsiteSchedule).toBe(""), SAVED);
   });
 });
@@ -259,17 +260,30 @@ describe("scheduled entries", () => {
     await waitFor(() => expect(patches).toEqual([["zfs/z1", true]]));
   });
 
-  // The card for the order has a heading with this name too.
+  // The sub-card for the order has this name too.
   const containersCard = () => document.querySelector<HTMLElement>(`[data-search-card="${en["nav.containers"]}"]`)!;
 
-  it("keeps everything that concerns only containers on one card", async () => {
+  it("holds the snapshot switch and the update switches on one card, and the quiet time on its own", async () => {
     settingsOnServer = baseSettings({ containersEnabled: true });
     await renderPage();
     const rows = [...containersCard().querySelectorAll("[data-search-row]")].map((r) => r.getAttribute("data-search-row"));
-    expect(rows).toEqual(
-      expect.arrayContaining([en["settings.containerSnapshots"], en["schedules.updates"], en["settings.pruneImageAfterUpdate"], en["idle.title"]])
-    );
+    expect(rows).toEqual([
+      en["settings.containerSnapshots"],
+      en["settings.updateEveryContainer"],
+      en["settings.pruneImageAfterUpdate"],
+      en["settings.reconcileUnraidStatus"],
+    ]);
     expect(containersCard().querySelector('[data-new="schedule-snapshot"]')?.getAttribute("data-search-row")).toBe(en["settings.containerSnapshots"]);
+    expect(card("idle.title").contains(containersCard())).toBe(false);
+  });
+
+  it("heads a group inside a card only with a sub-card", async () => {
+    settingsOnServer = baseSettings({ containersEnabled: true, vmsEnabled: true, restartHealthWait: true });
+    await renderPage();
+    const headings = [...document.querySelectorAll("h3")];
+    expect(headings.map((h) => h.textContent)).toEqual([en["nav.containers"], en["nav.vms"]]);
+    expect(headings.every((h) => h.matches(".glim-subcard > .glim-subcard-head > .glim-subcard-title"))).toBe(true);
+    expect(document.querySelectorAll("h4")).toHaveLength(0);
   });
 
   it("has no containers card while containers are switched off", async () => {
@@ -296,14 +310,13 @@ describe("scheduled entries", () => {
     fireEvent.click(toggle);
     await waitFor(() => expect(putBodies.at(-1)?.containerSnapshots).toBe(false));
   });
-
 });
 
 describe("commands before and after", () => {
   it("removes a stored command once and keeps a command typed afterwards", async () => {
     settingsOnServer = baseSettings({ everythingPreHookSet: true });
     await renderPage();
-    const hooks = card("schedules.hooks");
+    const hooks = card("settings.everythingTitle");
     fireEvent.click(within(hooks).getByRole("button", { name: en["offsite.targets.remove"] }));
     await waitFor(() => expect(putBodies.some((b) => b.everythingPreHookClear)).toBe(true), SAVED);
     expect(within(hooks).queryByRole("button", { name: en["offsite.targets.remove"] })).toBeNull();
@@ -319,7 +332,7 @@ describe("commands before and after", () => {
   it("removes a command typed on the page when its field is emptied", async () => {
     settingsOnServer = baseSettings({ everythingPreHookSet: false });
     await renderPage();
-    const hooks = card("schedules.hooks");
+    const hooks = card("settings.everythingTitle");
     const field = within(hooks).getByRole("textbox", { name: en["schedules.hookPre"] });
     fireEvent.change(field, { target: { value: "/boot/typed.sh" } });
     await waitFor(() => expect(putBodies.at(-1)?.everythingPreHook).toBe("/boot/typed.sh"), SAVED);
@@ -334,7 +347,7 @@ describe("commands before and after", () => {
   it("keeps a stored command when a field that was typed in is emptied before it saved", async () => {
     settingsOnServer = baseSettings({ everythingPreHookSet: true });
     await renderPage();
-    const hooks = card("schedules.hooks");
+    const hooks = card("settings.everythingTitle");
     const field = within(hooks).getByRole("textbox", { name: en["schedules.hookPre"] });
     fireEvent.change(field, { target: { value: "x" } });
     fireEvent.change(field, { target: { value: "" } });
@@ -348,7 +361,7 @@ describe("what a save answers", () => {
   it("puts a refused value back to what the server holds", async () => {
     putAnswer = { ok: false, error: "refused" };
     await renderPage();
-    const field = within(card("schedules.hooks")).getByRole("textbox", { name: en["schedules.hookPre"] }) as HTMLInputElement;
+    const field = within(card("settings.everythingTitle")).getByRole("textbox", { name: en["schedules.hookPre"] }) as HTMLInputElement;
     fireEvent.change(field, { target: { value: "/boot/refused.sh" } });
     await waitFor(() => expect(putBodies.at(-1)?.everythingPreHook).toBe("/boot/refused.sh"), SAVED);
     await waitFor(() => expect(field.value).toBe(""));
@@ -356,7 +369,7 @@ describe("what a save answers", () => {
 
   it("keeps what was typed after a refused save went out", async () => {
     await renderPage();
-    const field = within(card("schedules.hooks")).getByRole("textbox", { name: en["schedules.hookPre"] }) as HTMLInputElement;
+    const field = within(card("settings.everythingTitle")).getByRole("textbox", { name: en["schedules.hookPre"] }) as HTMLInputElement;
     putAnswer = { ok: false, error: "refused" };
     fireEvent.change(field, { target: { value: "/boot/first.sh" } });
     await waitFor(() => expect(putBodies.at(-1)?.everythingPreHook).toBe("/boot/first.sh"), SAVED);

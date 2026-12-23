@@ -13,7 +13,7 @@ vi.mock("../../../lib/api", async (importOriginal) => ({
   listItems: () => Promise.resolve({ ok: true, items: [] }),
 }));
 vi.mock("../WeekCard", () => ({ WeekCard: () => null }));
-vi.mock("../IdleSection", () => ({ IdleSection: () => null }));
+vi.mock("../IdleCard", () => ({ IdleCard: () => null }));
 vi.mock("../../../components/containers/BackupOrderPanel", () => ({ BackupOrderPanel: () => null }));
 
 const { SchedulesPage } = await import("./SchedulesPage");
