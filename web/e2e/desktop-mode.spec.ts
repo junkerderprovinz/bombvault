@@ -104,30 +104,26 @@ test("the settings of a computer leave out a server's address, sidebar pins and 
   await expect(page.getByRole("switch", { name: t("tile.restore.perSection") })).toHaveCount(0);
 });
 
-test("the settings backup of a computer exports with a password and imports a locked file back", async ({ page }) => {
+test("the settings of a computer export without a question and a locked file imports back", async ({ page }) => {
+  await page.route("**/api/encryption", (route) => route.fulfill({ json: { ok: true, exportLocked: true } }));
   await open(page, "/settings/system");
   const card = page.locator(`[data-search-card="${t("settingsIO.title")}"]`);
   await expect(card).toBeVisible();
-  await expect(card.getByRole("switch")).toHaveAccessibleName(t("export.encrypt.enable"));
+  const band = card.getByTestId("export-guard");
+  await expect(band.getByText(t("settingsIO.guarded"))).toBeVisible();
+  await expect(band.getByRole("switch")).toBeChecked();
 
   const locked = ["-----BEGIN AGE ENCRYPTED FILE-----", "YWdl", "-----END AGE ENCRYPTED FILE-----", ""].join("\n");
-  let sent: string | null = null;
-  await page.route("**/api/settings/export**", (route) => {
-    sent = route.request().headers()["x-settings-password"] ?? "";
-    return route.fulfill({
+  await page.route("**/api/settings/export**", (route) =>
+    route.fulfill({
       body: locked,
       headers: { "Content-Disposition": 'attachment; filename="bombvault-settings.json"' },
-    });
-  });
-  await card.getByRole("button", { name: t("settingsIO.exportButton"), exact: true }).click();
-  const ask = page.getByRole("dialog");
-  await expect(ask.getByText(t("settingsIO.passwordHint"))).toBeVisible();
-  await ask.locator('input[type="password"]').first().fill("correct horse");
-  await ask.locator('input[type="password"]').nth(1).fill("correct horse");
+    }),
+  );
   const download = page.waitForEvent("download");
-  await ask.getByRole("button", { name: t("settingsIO.exportButton"), exact: true }).click();
+  await card.getByRole("button", { name: t("settingsIO.exportButton"), exact: true }).click();
   await download;
-  expect(sent).toBe("correct horse");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   let opened: string | null = null;
   await page.route("**/api/settings/import**", (route) => {

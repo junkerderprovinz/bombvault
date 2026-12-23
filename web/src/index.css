@@ -10598,3 +10598,25 @@ a.glim-version-number {
     }
   }
 }
+
+/* The end of the protection band and of the card on the settings export, from
+   GlimStone's AutoBackupCard. */
+@layer components {
+  .glim-backup-carry {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    font-size: var(--text-subline);
+    color: var(--stone-text);
+  }
+  .glim-backup-more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-6);
+  }
+}
+
+/* The band's own line already says why the switch refuses. Outside a layer,
+   like the rule that shows the reason on a touch screen. */
+.glim-backup-carry .glim-toggle-refusal { display: none; }

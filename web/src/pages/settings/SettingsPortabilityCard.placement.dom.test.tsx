@@ -43,7 +43,7 @@ const hetzner = {
 
 function Harness({ applyImport }: { applyImport: (text: string) => Promise<{ ok: boolean }> }) {
   const { t } = useT();
-  return <SettingsPortabilityCard t={t} applyImport={applyImport} />;
+  return <SettingsPortabilityCard t={t} applyImport={applyImport} credentials onCredentials={() => {}} />;
 }
 
 async function pickFile(applyImport = vi.fn(async () => ({ ok: true }))) {

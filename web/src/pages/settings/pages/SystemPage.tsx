@@ -1,25 +1,13 @@
 import { useState } from "react";
-import { InfoBubble } from "../../../components/InfoBubble";
-import { Notice } from "../../../components/Notice";
+import { ConfirmButton } from "../../../components/ConfirmButton";
 import { UnitField } from "../../../components/glim-local/UnitField";
 import { Rows, SettingRow } from "../../../components/storage/rows";
 import { useT } from "../../../lib/i18n";
-import { tLtr, withLtrPlaceholder } from "../../../lib/ltrFragments";
+import { tLtr } from "../../../lib/ltrFragments";
 import { useDesktopApp } from "../../../lib/usePlatform";
 import { SettingsPortabilityCard } from "../SettingsPortabilityCard";
-import { Card, ToggleRow, hueCounter, type SaveState } from "../shared";
+import { Card, hueCounter, type SaveState } from "../shared";
 import { useSettings } from "../settingsStore";
-
-// age 1.4 warns about classic X25519 keys and later versions will refuse them.
-function onlyClassicRecipients(list: string): boolean {
-  const keys = list
-    .split("\n")
-    .filter((line) => !line.trim().startsWith("#"))
-    .flatMap((line) => line.split(/\s+/))
-    .filter(Boolean)
-    .map((key) => key.toLowerCase());
-  return keys.length > 0 && keys.every((key) => key.startsWith("age1") && !key.startsWith("age1pq1"));
-}
 
 export function SystemPage() {
   const { t } = useT();
@@ -30,18 +18,24 @@ export function SystemPage() {
     save,
     debouncedSave,
     applyImportedSettings,
-    fieldPulse,
     autoSaveField,
     mergedFieldBusy,
-    mergedFieldShake,
   } = useSettings();
   const [, setSaveState] = useState<SaveState>("idle");
   const [, setSaveError] = useState<string | null>(null);
+  const [removingKeys, setRemovingKeys] = useState(false);
 
   function saveNumber(key: "resticCacheMaxMB" | "backupCores" | "backupMemoryMB", value: number) {
     const n = Math.max(0, value);
     setSettings((prev) => (prev ? { ...prev, [key]: n } : prev));
     debouncedSave(key, () => void save({ [key]: n }, setSaveState, setSaveError));
+  }
+
+  async function removeKeys() {
+    const off = { exportEncryptEnabled: false, exportAgeRecipients: "" };
+    setRemovingKeys(true);
+    if (await save(off, setSaveState, setSaveError)) setSettings((prev) => (prev ? { ...prev, ...off } : prev));
+    setRemovingKeys(false);
   }
 
   const nextHue = hueCounter();
@@ -50,46 +44,27 @@ export function SystemPage() {
   // first what the file changes.
   return (
     <>
-      <SettingsPortabilityCard t={t} hueIndex={nextHue()} applyImport={applyImportedSettings} simple={desktopApp}>
-        <ToggleRow
-          label={t("export.encrypt.enable")}
-          hint={`${t("export.encrypt.hint")} ${t("export.encrypt.ageInfo")} ${t("export.encrypt.enableHint")} ${t("export.encrypt.kitSealed")}`}
-          checked={settings.exportEncryptEnabled}
-          onChange={(v) => void autoSaveField("exportEncryptEnabled", v, setSaveState, setSaveError)}
-          disabled={mergedFieldBusy.exportEncryptEnabled}
-          shakeNonce={mergedFieldShake.exportEncryptEnabled}
-          pulseNonce={fieldPulse.exportEncryptEnabled}
-        />
+      <SettingsPortabilityCard
+        t={t}
+        hueIndex={nextHue()}
+        applyImport={applyImportedSettings}
+        credentials={settings.exportCredentials}
+        onCredentials={(on) => void autoSaveField("exportCredentials", on, setSaveState, setSaveError)}
+        credentialsBusy={mergedFieldBusy.exportCredentials}
+        simple={desktopApp}
+      >
         {settings.exportEncryptEnabled && (
-          <label data-search-row={t("export.encrypt.recipients")} className="flex flex-col gap-1">
-            <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
-              {t("export.encrypt.recipients")}
-              <InfoBubble tip={t("export.encrypt.recipientsHint")} />
-            </span>
-            <textarea
-              value={settings.exportAgeRecipients}
-              spellCheck={false}
-              rows={3}
-              onChange={(e) => {
-                const v = e.target.value;
-                setSettings((prev) => (prev ? { ...prev, exportAgeRecipients: v } : prev));
-                debouncedSave("exportAgeRecipients", () =>
-                  void save({ exportAgeRecipients: v }, setSaveState, setSaveError)
-                );
-              }}
-              placeholder={t("export.encrypt.recipientsPlaceholder")}
-              dir="ltr"
-              className="rounded-control bg-stone-surface2 px-3 py-2 text-start font-mono text-sm text-stone-text glim-field-focus"
+          <SettingRow label={t("settingsIO.ageKeys")} note={t("settingsIO.ageKeysLine")}>
+            <ConfirmButton
+              label={t("signin.remove")}
+              labelKey="signin.remove"
+              verb="remove"
+              warning={t("settingsIO.ageKeysRemove")}
+              disabled={removingKeys}
+              busy={removingKeys}
+              onConfirm={() => void removeKeys()}
             />
-            {!settings.exportAgeRecipients.trim() && (
-              <span className="text-xs text-statusFail">{t("export.encrypt.recipientsRequired")}</span>
-            )}
-          </label>
-        )}
-        {settings.exportEncryptEnabled && onlyClassicRecipients(settings.exportAgeRecipients) && (
-          <Notice dismissKey="export-classic-age-keys">
-            {withLtrPlaceholder(t("export.encrypt.recipientsClassic"), "{command}", "age-keygen -pq -o key.txt")}
-          </Notice>
+          </SettingRow>
         )}
       </SettingsPortabilityCard>
 

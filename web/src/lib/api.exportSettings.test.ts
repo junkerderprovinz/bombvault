@@ -38,7 +38,7 @@ describe("an export that wants a fresh sign-in", () => {
   it("asks for the password once and sends the export again", async () => {
     fetchMock.mockResolvedValueOnce(again).mockResolvedValueOnce(file);
     asked.mockResolvedValue(true);
-    expect(await exportSettings("")).toBeNull();
+    expect(await exportSettings()).toBeNull();
     expect(asked).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -46,7 +46,7 @@ describe("an export that wants a fresh sign-in", () => {
   it("stops with the refusal when the password is not given", async () => {
     fetchMock.mockResolvedValue(again);
     asked.mockResolvedValue(false);
-    expect(await exportSettings("")).not.toBeNull();
+    expect(await exportSettings()).not.toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

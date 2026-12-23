@@ -502,11 +502,9 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       hint: "settingsIO.desc",
       rows: [
         { key: "settingsTransfer.passwordOpen" },
-        { key: "settingsIO.passwordHint" },
-        { key: "export.encrypt.enable", hint: "export.encrypt.hint" },
-        { key: "export.encrypt.recipients", hint: "export.encrypt.recipientsHint" },
+        { key: "settingsIO.guarded", hint: "settingsIO.credentialsWaiting" },
+        { key: "settingsIO.previewCredentials" },
       ],
-      body: ["export.encrypt.ageInfo", "export.encrypt.enableHint", "export.encrypt.kitSealed"],
     },
     {
       title: "tile.system.performance",

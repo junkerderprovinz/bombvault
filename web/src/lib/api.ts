@@ -281,12 +281,13 @@ export interface Settings {
   flashZipExportEnabled: boolean;
   flashZipExportPath: string;
   flashZipExportKeep: number;
-  // Optional age encryption for the plain export artifacts (container/VM tar.gz +
-  // xml sidecars, and the flash zip). The restic repos are already encrypted;
-  // this only protects the plain exports so they are safe to store off the box.
-  // Recipients are age public keys (age1... or age1pq1...), one per line;
-  // they are non-secret and returned as-is. With encryption on and no valid
-  // recipient, every export fails loudly rather than writing plaintext.
+  /** Whether a settings export carries the stored credentials. They only go in
+   *  while a password locks the file. */
+  exportCredentials: boolean;
+  /** Age keys of the operator's own that container, VM and flash exports and
+   *  the recovery kit are sealed for, one public key per line. The interface
+   *  only offers to remove them. With no valid key, every export fails rather
+   *  than writing plaintext. */
   exportEncryptEnabled: boolean;
   exportAgeRecipients: string;
   containersOffsite: string;
@@ -2582,8 +2583,8 @@ export async function newEncryptionCodes(): Promise<string[] | null> {
  * browser download of bombvault-settings-<date>.json. Returns null on success, or
  * the backend's error text on failure.
  *
- * With a `password` the file also carries the off-site and notification
- * secrets and comes locked with it. Without one it holds the settings only.
+ * The password of the sign-in locks the file, which carries the credentials
+ * unless `exportCredentials` is off. Without a password it holds the settings only.
  *
  * Both success AND the graceful failure envelope answer HTTP 200 with a JSON
  * body, so the two can't be told apart by status or content-type; only the
@@ -2591,9 +2592,9 @@ export async function newEncryptionCodes(): Promise<string[] | null> {
  * read the filename from it), mirroring downloadRecoveryKit's fetch-then-blob
  * pattern via globalThis so a broken DOM-lib resolution can't flag the globals.
  */
-export async function exportSettings(password = ""): Promise<string | null> {
+export async function exportSettings(): Promise<string | null> {
   const g = globalThis as unknown as {
-    fetch(url: string, init?: { headers: Record<string, string> }): Promise<{
+    fetch(url: string): Promise<{
       ok: boolean;
       status: number;
       headers: { get(name: string): string | null };
@@ -2616,13 +2617,12 @@ export async function exportSettings(password = ""): Promise<string | null> {
     };
   };
   try {
-    const init = password ? { headers: { [SETTINGS_PASSWORD_HEADER]: password } } : undefined;
-    let res = await g.fetch(withinBase("/api/settings/export"), init);
+    let res = await g.fetch(withinBase("/api/settings/export"));
     // The password of the sign-in locks the file only after a sign-in from moments ago.
     if (res.status === 403) {
       const refusal = await res.clone().json().catch(() => null);
       if (wantsPassword(res.status, refusal) && (await askPassword())) {
-        res = await g.fetch(withinBase("/api/settings/export"), init);
+        res = await g.fetch(withinBase("/api/settings/export"));
       }
     }
     const disposition = res.headers.get("content-disposition") ?? "";
@@ -4240,10 +4240,11 @@ export interface ExportPreview {
   /** What the archives hold before compression, absent when not known. */
   bytes?: number;
   /** "age": archives sealed for the export recipients of the settings.
-   *  "password": a repository that opens with this instance's restic password,
-   *  which the recovery kit shows. "none": plain archives, or a repository
-   *  without a password because encryption is off. */
-  encryption: "age" | "password" | "none";
+   *  "signin": archives locked with the password of the sign-in, with the key
+   *  file for it beside them. "password": a repository that opens with this
+   *  instance's restic password, which the recovery kit shows. "none": plain
+   *  archives, or a repository without a password because encryption is off. */
+  encryption: "age" | "signin" | "password" | "none";
   /** The archive of a changed-block VM backup: each disk as numbered segment
    *  files, which give the image when joined in order, beside their manifest. */
   segments?: boolean;

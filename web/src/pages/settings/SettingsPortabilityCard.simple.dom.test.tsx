@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, screen, within } from "@testing-library/react"
 import { en } from "../../lib/i18n";
 import { renderWithProviders } from "../../lib/placement.testsupport";
 
-const api = vi.hoisted(() => ({ exportSettings: vi.fn(), importSettingsPreview: vi.fn() }));
+const api = vi.hoisted(() => ({ importSettingsPreview: vi.fn() }));
 
 vi.mock("../../lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../lib/api")>()),
@@ -20,7 +20,7 @@ type Applied = { ok: boolean; code?: string; error?: string };
 
 function Harness({ applyImport }: { applyImport: (text: string, password: string) => Promise<Applied> }) {
   const { t } = useT();
-  return <SettingsPortabilityCard t={t} applyImport={applyImport} simple />;
+  return <SettingsPortabilityCard t={t} applyImport={applyImport} credentials onCredentials={() => {}} simple />;
 }
 
 async function pick(text: string) {

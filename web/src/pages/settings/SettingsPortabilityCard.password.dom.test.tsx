@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { en } from "../../lib/i18n";
 import { renderWithProviders } from "../../lib/placement.testsupport";
 
-const api = vi.hoisted(() => ({ exportSettings: vi.fn(), importSettingsPreview: vi.fn() }));
+const api = vi.hoisted(() => ({ importSettingsPreview: vi.fn() }));
 
 vi.mock("../../lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../lib/api")>()),
@@ -16,11 +16,7 @@ const { useT } = await import("../../lib/i18n");
 
 function Harness({ applyImport }: { applyImport: () => Promise<{ ok: boolean }> }) {
   const { t } = useT();
-  return <SettingsPortabilityCard t={t} applyImport={applyImport} />;
-}
-
-function exportButton(): HTMLButtonElement {
-  return screen.getByRole("button", { name: en["settingsIO.exportButton"] }) as HTMLButtonElement;
+  return <SettingsPortabilityCard t={t} applyImport={applyImport} credentials onCredentials={() => {}} />;
 }
 
 const dialog = () => screen.getByRole("dialog");
@@ -28,51 +24,6 @@ const dialog = () => screen.getByRole("dialog");
 function type(el: Element, value: string) {
   fireEvent.change(el, { target: { value } });
 }
-
-describe("exporting", () => {
-  beforeEach(() => {
-    api.exportSettings.mockReset().mockResolvedValue(null);
-    api.importSettingsPreview.mockReset();
-  });
-  afterEach(cleanup);
-
-  it("exports the settings alone when the question gets no password", async () => {
-    renderWithProviders(<Harness applyImport={async () => ({ ok: true })} />);
-    fireEvent.click(exportButton());
-    expect(within(dialog()).getByText(en["settingsIO.passwordHint"])).toBeTruthy();
-    expect(api.exportSettings).not.toHaveBeenCalled();
-    await act(async () => {
-      fireEvent.click(within(dialog()).getByRole("button", { name: en["settingsIO.exportButton"] }));
-    });
-    expect(api.exportSettings).toHaveBeenCalledWith("");
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it("sends the password once it is typed twice", async () => {
-    renderWithProviders(<Harness applyImport={async () => ({ ok: true })} />);
-    fireEvent.click(exportButton());
-    const confirmButton = () => within(dialog()).getByRole("button", { name: en["settingsIO.exportButton"] }) as HTMLButtonElement;
-    type(within(dialog()).getAllByLabelText(en["settingsFile.password"])[0], "correct horse");
-    expect(confirmButton().disabled).toBe(true);
-    type(dialog().querySelector('input[id$="-confirm"]') as HTMLInputElement, "correct horse");
-    expect(confirmButton().disabled).toBe(false);
-
-    await act(async () => {
-      fireEvent.click(confirmButton());
-    });
-    expect(api.exportSettings).toHaveBeenCalledWith("correct horse");
-  });
-
-  it("shows the refusal under the buttons", async () => {
-    api.exportSettings.mockResolvedValue("Sign in first.");
-    renderWithProviders(<Harness applyImport={async () => ({ ok: true })} />);
-    fireEvent.click(exportButton());
-    await act(async () => {
-      fireEvent.click(within(dialog()).getByRole("button", { name: en["settingsIO.exportButton"] }));
-    });
-    expect(screen.getByText("Sign in first.")).toBeTruthy();
-  });
-});
 
 describe("importing a locked file", () => {
   afterEach(cleanup);

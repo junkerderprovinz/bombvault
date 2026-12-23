@@ -14,6 +14,7 @@ import { SettingsStoreContext, type SettingsStore } from "./settingsStore";
 
 const api = vi.hoisted(() => ({
   downloadRecoveryKit: vi.fn(),
+  getEncryption: vi.fn(),
   listStorageLocations: vi.fn(),
 }));
 
@@ -32,7 +33,6 @@ const { RestorePage } = await import("./pages/RestorePage");
 const { SnapshotsPage } = await import("./pages/SnapshotsPage");
 const { SystemPage } = await import("./pages/SystemPage");
 const { PageLinkCard } = await import("./SidebarTile");
-const { dismissedNoticeCount, restoreNotices } = await import("../../lib/notice");
 
 const PINS = "bombvault.navPins";
 
@@ -47,6 +47,7 @@ function settings(over: Partial<Settings> = {}): Settings {
     resticCacheMaxMB: 4096,
     backupCores: 0,
     backupMemoryMB: 0,
+    exportCredentials: true,
     exportEncryptEnabled: false,
     exportAgeRecipients: "",
     ...over,
@@ -135,11 +136,11 @@ beforeEach(() => {
   })) as unknown as typeof window.matchMedia;
   save.mockResolvedValue(true);
   api.listStorageLocations.mockResolvedValue({ ok: true, locations: [] });
+  api.getEncryption.mockResolvedValue({ ok: true, exportLocked: false });
 });
 
 afterEach(() => {
   cleanup();
-  restoreNotices();
   localStorage.clear();
   for (const fn of [save, toggleDomainEnabled, autoSaveField, ...Object.values(api)]) fn.mockReset();
 });
@@ -435,7 +436,7 @@ describe("the Restore tile", () => {
 });
 
 describe("the System tile", () => {
-  it("has a card for the settings file with the export encryption on it, and one for performance", async () => {
+  it("has a card for the settings file and one for performance", async () => {
     await renderTile(SystemPage);
     expect(cardTitles()).toEqual([en["settingsIO.title"], en["tile.system.performance"]]);
   });
@@ -455,58 +456,30 @@ describe("the System tile", () => {
     expect(save.mock.calls[3][0]).toEqual({ backupMemoryMB: 0 });
   });
 
-  it("protects an export with a key from the export card", async () => {
+  it("saves whether an export carries the credentials", async () => {
+    api.getEncryption.mockResolvedValue({ ok: true, exportLocked: true });
     await renderTile(SystemPage);
     const data = within(card(en["settingsIO.title"]));
-    fireEvent.click(data.getByRole("switch", { name: en["export.encrypt.enable"] }));
-    expect(autoSaveField.mock.calls[0].slice(0, 2)).toEqual(["exportEncryptEnabled", true]);
-    expect(data.queryByText(en["export.encrypt.recipients"])).toBeNull();
+    fireEvent.click(data.getByRole("switch", { name: componentText("en").autoBackupCard.credentials }));
+    expect(autoSaveField.mock.calls[0].slice(0, 2)).toEqual(["exportCredentials", false]);
   });
 
-  it("asks for the recipients while the protection is on", async () => {
-    await renderTile(SystemPage, settings({ exportEncryptEnabled: true }));
+  it("names age only to an operator with keys of their own", async () => {
+    await renderTile(SystemPage);
+    expect(card(en["settingsIO.title"]).textContent).not.toMatch(/\bage\b/);
+  });
+
+  it("removes the operator's own age keys on the second press", async () => {
+    await renderTile(SystemPage, settings({ exportEncryptEnabled: true, exportAgeRecipients: "age1example" }));
     const data = within(card(en["settingsIO.title"]));
-    expect(data.getByText(en["export.encrypt.recipients"])).toBeTruthy();
-    expect(data.getByText(en["export.encrypt.recipientsRequired"])).toBeTruthy();
-    expect(data.queryByText(en["export.encrypt.recipientsHint"])).toBeNull();
-    expect(data.getByLabelText(en["export.encrypt.recipientsHint"])).toBeTruthy();
-  });
-
-  describe("the post-quantum hint", () => {
-    const classic = "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p";
-    const postQuantum = "age1pq1cdqmqd7s0wq9jj6h4q4k2xhq8gq2x0f5rkdj4f9sqa3hl8w0syqz5ttp";
-
-    async function renderRecipients(recipients: string) {
-      await renderTile(SystemPage, settings({ exportEncryptEnabled: true, exportAgeRecipients: recipients }));
-      return card(en["settingsIO.title"]);
-    }
-    const notice = (box: HTMLElement) => box.querySelector<HTMLElement>('[data-glim="Notice"]');
-
-    it("suggests a post-quantum key while every recipient is a classic one", async () => {
-      const box = await renderRecipients(`# laptop\n${classic}\n${classic.replace("ql3", "qx9")}`);
-      expect(notice(box)!.textContent).toContain("age-keygen -pq -o key.txt");
+    expect(data.getByText(en["settingsIO.ageKeysLine"])).toBeTruthy();
+    fireEvent.click(data.getByRole("button", { name: en["signin.remove"] }));
+    expect(save).not.toHaveBeenCalled();
+    expect(data.getByText(en["settingsIO.ageKeysRemove"])).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(data.getByRole("button", { name: en["confirmButton.remove"] }));
     });
-
-    it("stays away once a post-quantum key is in the list", async () => {
-      const box = await renderRecipients(`${classic}\n${postQuantum}`);
-      expect(notice(box)).toBeNull();
-    });
-
-    it("stays away while the list is empty", async () => {
-      const box = await renderRecipients("  \n# nothing yet\n");
-      expect(notice(box)).toBeNull();
-    });
-
-    it("closes with its cross and stays closed in this browser", async () => {
-      let box = await renderRecipients(classic);
-      fireEvent.click(within(notice(box)!).getByRole("button", { name: componentText("en").notice.dismiss }));
-      expect(notice(box)).toBeNull();
-
-      cleanup();
-      box = await renderRecipients(classic);
-      expect(notice(box)).toBeNull();
-      expect(dismissedNoticeCount()).toBe(1);
-    });
+    expect(save.mock.calls[0][0]).toEqual({ exportEncryptEnabled: false, exportAgeRecipients: "" });
   });
 
   it("leaves the bug report to the Info page", async () => {
