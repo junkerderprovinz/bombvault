@@ -10501,6 +10501,7 @@ a.glim-version-number {
   @media (prefers-contrast: more) {
     :root,
     [data-theme] {
+      --glyph-l-light: 0.4;
       --stone-border: light-dark(#716e68, #8f8c85);
       --stone-text-sub: light-dark(#35332d, #dad7d1);
       --stone-text-muted: light-dark(#524f49, #c0bdb8);
@@ -10512,6 +10513,7 @@ a.glim-version-number {
 
   :root[data-contrast="more"],
   :root[data-contrast="more"] [data-theme] {
+    --glyph-l-light: 0.4;
     --stone-border: light-dark(#716e68, #8f8c85);
     --stone-text-sub: light-dark(#35332d, #dad7d1);
     --stone-text-muted: light-dark(#524f49, #c0bdb8);
