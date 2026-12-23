@@ -232,5 +232,5 @@ Sestavení rozhraní je potřeba i pro `go run`. Repozitář obsahuje pod `web/d
 - Zálohuj telefon a starej se z něj o servery své skupiny pomocí **[aplikace pro Android](android.md)**.
 - Zálohuj odsud VPS pomocí **[uzlu](nodes.md)**.
 - **[Praktické příklady](guides.md)** provedou běžnými úkoly a **[Funkce](features.md)** vypisují všechno, co BombVault umí.
-- Klonuješ sestavu nebo přecházíš na nový stroj? Přenes celou svou konfiguraci pomocí karty **Export / import nastavení**. Viz [Konfigurace](configuration.md#portable-settings-export-and-import).
+- Klonuješ sestavu nebo přecházíš na nový stroj? Přenes celou svou konfiguraci pomocí karty **Automatické zálohy**. Viz [Konfigurace](configuration.md#portable-settings-export-and-import).
 - Narazil jsi na problém? Viz **[Řešení problémů](troubleshooting.md)**.

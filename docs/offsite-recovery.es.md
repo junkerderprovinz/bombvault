@@ -602,7 +602,7 @@ El servidor TOWER murió con sus discos. Tenía 23 contenedores y 2 VMs, y los c
 Si también falta la autocopia, el paso se abre en **Omitir: no tengo Autocopia** y lo indica. Los destinos salen entonces solo del kit, vuelves a configurar calendarios y reglas, y las copias externas esperan hasta que adoptes sus copias como propias de este servidor, consulta [Después de una reconstrucción](#after-a-rebuild). **Selección** sigue listando lo que contienen las copias externas. Los conjuntos de carpetas van a una carpeta que elijas. Los contenedores y las VMs vuelven como archivos sueltos en una carpeta en **Solo se pueden recuperar los archivos**, porque sus definiciones viven junto al repositorio local y en la autocopia, y una copia externa no contiene ninguna de las dos cosas.
 
 !!! tip "Migración planificada frente a desastre"
-    El Asistente de emergencia restaura los ajustes propios de BombVault desde una copia. Para una mudanza *planificada* a un equipo nuevo, puedes llevarte directamente tu configuración con la tarjeta **Exportar / importar ajustes** (un archivo JSON portátil). Consulta [Configuración](configuration.md#portable-settings-export-and-import).
+    El Asistente de emergencia restaura los ajustes propios de BombVault desde una copia. Para una mudanza *planificada* a un equipo nuevo, puedes llevarte directamente tu configuración con la tarjeta **Copias automáticas** (un archivo JSON portátil). Consulta [Configuración](configuration.md#portable-settings-export-and-import).
 
 ### De una carpeta de copias antigua {#restore-from-another-bombvault-repo}
 

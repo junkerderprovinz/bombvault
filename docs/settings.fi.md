@@ -94,7 +94,7 @@ Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tal
 
 ## Järjestelmä {#system}
 
-- **Vie / tuo asetukset**: koko kokoonpanosi siirrettävänä JSON-tiedostona, tunnuksineen tai ilman. Tuonti näyttää ensin **Tämä tiedosto sisältää** ja jättää pois linkit kohteisiin, joita ei enää ole. Kun kirjautumissalasana on asetettu, tiedosto lukitaan sillä, ja kytkin **Kirjautumistiedot** ratkaisee, tulevatko ne mukaan. Katso [Siirrettävät asetukset](configuration.md#portable-settings-export-and-import).
+- **Automaattiset varmuuskopiot**: BombVault varmuuskopioi omat asetuksensa joka päivä klo 03:00 ja säilyttää seitsemän viimeisintä tiedostoa. Päivät, kellonaika, määrä ja kansio asetetaan kortissa. **Vie asetukset** ja **Tuo asetukset** tekevät saman käsin: koko kokoonpanosi siirrettävänä JSON-tiedostona, tunnuksineen tai ilman. Tuonti näyttää ensin **Tämä tiedosto sisältää** ja jättää pois linkit kohteisiin, joita ei enää ole. Kun kirjautumissalasana on asetettu, tiedosto lukitaan sillä, ja kytkin **Kirjautumistiedot** ratkaisee, tulevatko ne mukaan. Katso [Siirrettävät asetukset](configuration.md#portable-settings-export-and-import).
 - **Suorituskyky**: **Suorittimen säikeet**, **Välimuistin kokoraja** resticin välimuistille polussa `/config` ja **Muistiraja yhtä varmuuskopiota kohden**, pehmeä raja, joka saa ison varmuuskopion hidastumaan sen sijaan, että se tapettaisiin muistin loppumisen vuoksi.
 
 ## Tietoja {#info}

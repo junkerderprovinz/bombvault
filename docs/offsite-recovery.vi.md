@@ -602,7 +602,7 @@ Máy chủ TOWER đã chết cùng các đĩa của nó. Nó có 23 container v�
 Nếu tự sao lưu cũng bị thiếu, bước này mở ở **Bỏ qua, tôi không có Tự sao lưu** và nói rõ điều đó. Khi đó các đích sao lưu chỉ đến từ bộ khôi phục, bạn thiết lập lại lịch trình và quy tắc, và các bản sao off-site sẽ chờ cho đến khi bạn nhận các bản sao lưu của chúng là của máy chủ này, xem [Sau khi dựng lại](#after-a-rebuild). **Lựa chọn** vẫn liệt kê những gì các bản sao off-site chứa. Bộ thư mục được đưa vào một thư mục bạn chọn. Container và VM trở lại dưới dạng tệp thuần trong một thư mục dưới **Chỉ có tệp mới khôi phục được**, vì định nghĩa của chúng nằm cạnh kho cục bộ và trong bản tự sao lưu, mà một bản sao off-site thì không chứa cái nào.
 
 !!! tip "Di chuyển theo kế hoạch so với thảm họa"
-    Trình hướng dẫn khẩn cấp khôi phục cài đặt riêng của BombVault từ một bản sao lưu. Với một lần chuyển sang máy mới *có kế hoạch*, bạn có thể thay vào đó mang cấu hình sang trực tiếp bằng thẻ **Xuất / nhập cài đặt** (một tệp JSON di động). Xem [Cấu hình](configuration.md#portable-settings-export-and-import).
+    Trình hướng dẫn khẩn cấp khôi phục cài đặt riêng của BombVault từ một bản sao lưu. Với một lần chuyển sang máy mới *có kế hoạch*, bạn có thể thay vào đó mang cấu hình sang trực tiếp bằng thẻ **Sao lưu tự động** (một tệp JSON di động). Xem [Cấu hình](configuration.md#portable-settings-export-and-import).
 
 ### Từ thư mục sao lưu cũ {#restore-from-another-bombvault-repo}
 

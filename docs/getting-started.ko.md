@@ -232,5 +232,5 @@ go run ./cmd/bombvault         # serves https://localhost:3443 with a self-signe
 - **[Android 앱](android.md)**으로 휴대폰을 백업하고, 휴대폰에서 그룹의 서버를 돌보세요.
 - **[노드](nodes.md)**로 이곳에서 VPS를 백업하세요.
 - **[실전 예시](guides.md)**는 자주 하는 작업을 안내하고, **[기능](features.md)**은 BombVault가 하는 모든 일을 나열합니다.
-- 설정을 복제하거나 새 장비로 옮기시나요? **설정 내보내기 / 가져오기** 카드로 전체 구성을 옮기세요. [구성](configuration.md#portable-settings-export-and-import)을 참고하세요.
+- 설정을 복제하거나 새 장비로 옮기시나요? **자동 백업** 카드로 전체 구성을 옮기세요. [구성](configuration.md#portable-settings-export-and-import)을 참고하세요.
 - 문제가 생겼나요? **[문제 해결](troubleshooting.md)**을 참고하세요.

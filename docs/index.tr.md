@@ -58,7 +58,7 @@ BombVault orkestrasyon ve arayüz katmanıdır, depolama motoru değil. Tüm ger
 
 Burada yeni misin? BombVault'u kurmak ve ilk yedeğini almak için **[Başlarken](getting-started.md)** sayfasına git, sonra **[Site dışı ve kurtarma](offsite-recovery.md)**'yı kur. **[Adım adım örnekler](guides.md)** yaygın işleri baştan sona anlatır, **[Ayarlar](settings.md)** sayfası her kutucuğu listeler, **[Özellikler](features.md)** de BombVault'un yaptığı her şeyin kısa kataloğudur.
 
-Her bölüm aynı anda birden çok hedefe kopyalayabilir, eşleştirilmiş bir BombVault site dışı kopyalarını silmeyi reddeden bir sunucuda tutabilir ve **Acil durum sihirbazı** kayıp bir sunucuyu kurtarma kitinden, grubun üzerinden ya da yazılmış anahtarıyla geri getirir. Yapılandırmanı yeni bir makineye taşımak için **Ayarları dışa / içe aktar** kartını kullan. Bkz. [Site dışı ve kurtarma](offsite-recovery.md) ve [Yapılandırma](configuration.md#portable-settings-export-and-import).
+Her bölüm aynı anda birden çok hedefe kopyalayabilir, eşleştirilmiş bir BombVault site dışı kopyalarını silmeyi reddeden bir sunucuda tutabilir ve **Acil durum sihirbazı** kayıp bir sunucuyu kurtarma kitinden, grubun üzerinden ya da yazılmış anahtarıyla geri getirir. Yapılandırmanı yeni bir makineye taşımak için **Otomatik yedekler** kartını kullan. Bkz. [Site dışı ve kurtarma](offsite-recovery.md) ve [Yapılandırma](configuration.md#portable-settings-export-and-import).
 
 **[Android uygulaması](android.md)** telefonunu kendi kendine yedekler ve grubundaki her sunucuyu telefonuna getirir.
 

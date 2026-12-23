@@ -94,7 +94,7 @@ Várias coisas precisam de uma palavra-passe de acesso, como o kit de recuperaç
 
 ## Sistema {#system}
 
-- **Exportar / importar configurações**: toda a tua configuração como um ficheiro JSON portátil, com ou sem as credenciais. A importação mostra primeiro **Este ficheiro contém** e deixa de fora as ligações a destinos que já não existem. Com uma palavra-passe de início de sessão definida, o ficheiro fica bloqueado com ela, e o interruptor **Credenciais** decide se vão incluídas. Vê [Configurações portáteis](configuration.md#portable-settings-export-and-import).
+- **Cópias automáticas**: O BombVault guarda uma cópia das suas próprias configurações todos os dias às 03:00 e mantém os últimos sete ficheiros. Os dias, a hora, a quantidade e a pasta mudam-se no cartão. **Exportar configurações** e **Importar configurações** fazem o mesmo à mão: toda a tua configuração como um ficheiro JSON portátil, com ou sem as credenciais. A importação mostra primeiro **Este ficheiro contém** e deixa de fora as ligações a destinos que já não existem. Com uma palavra-passe de início de sessão definida, o ficheiro fica bloqueado com ela, e o interruptor **Credenciais** decide se vão incluídas. Vê [Configurações portáteis](configuration.md#portable-settings-export-and-import).
 - **Desempenho**: **Threads do CPU**, **Limite de tamanho da cache** para a cache do restic em `/config`, e **Limite de memória por backup**, um limite suave que faz um backup grande abrandar em vez de ser morto por falta de memória.
 
 ## Info {#info}

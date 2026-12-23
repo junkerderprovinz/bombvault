@@ -94,7 +94,7 @@ Plusieurs choses demandent un mot de passe de connexion, comme le kit de récup�
 
 ## Système {#system}
 
-- **Exporter / importer les paramètres** : toute votre configuration comme fichier JSON portable, avec ou sans les identifiants. L'import montre d'abord **Ce fichier contient** et omet les liens vers des destinations qui n'existent plus. Quand un mot de passe de connexion est défini, le fichier est verrouillé avec lui, et l'interrupteur **Identifiants** décide s'ils en font partie. Voir [Réglages portables](configuration.md#portable-settings-export-and-import).
+- **Sauvegardes automatiques** : BombVault sauvegarde ses propres paramètres chaque jour à 03:00 et garde les sept derniers fichiers. Les jours, l'heure, le nombre et le dossier se règlent sur la carte. **Exporter les paramètres** et **Importer les paramètres** font la même chose à la main : toute votre configuration comme fichier JSON portable, avec ou sans les identifiants. L'import montre d'abord **Ce fichier contient** et omet les liens vers des destinations qui n'existent plus. Quand un mot de passe de connexion est défini, le fichier est verrouillé avec lui, et l'interrupteur **Identifiants** décide s'ils en font partie. Voir [Réglages portables](configuration.md#portable-settings-export-and-import).
 - **Performances** : **Threads du processeur**, **Limite de taille du cache** pour le cache de restic sous `/config`, et **Limite de mémoire par sauvegarde**, une limite souple qui fait ralentir une grosse sauvegarde au lieu de la faire tuer faute de mémoire.
 
 ## Info {#info}

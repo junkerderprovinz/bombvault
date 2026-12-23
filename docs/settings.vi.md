@@ -94,7 +94,7 @@ Một số việc cần mật khẩu đăng nhập, chẳng hạn bộ khôi ph�
 
 ## Hệ thống {#system}
 
-- **Xuất / nhập cài đặt**: toàn bộ cấu hình của bạn dưới dạng một tệp JSON di động, có hoặc không có thông tin xác thực. Nhập sẽ hiện **Tệp này chứa** trước và bỏ qua các liên kết tới đích sao lưu đã không còn. Khi đã đặt mật khẩu đăng nhập, tệp được khóa bằng mật khẩu đó, và công tắc **Thông tin đăng nhập** quyết định có đưa chúng vào hay không. Xem [Cài đặt di động](configuration.md#portable-settings-export-and-import).
+- **Sao lưu tự động**: BombVault tự sao lưu cài đặt của mình mỗi ngày lúc 03:00 và giữ bảy tệp gần nhất. Số ngày, giờ, số lượng và thư mục được đổi trên thẻ. **Xuất cài đặt** và **Nhập cài đặt** làm việc tương tự bằng tay: toàn bộ cấu hình của bạn dưới dạng một tệp JSON di động, có hoặc không có thông tin xác thực. Nhập sẽ hiện **Tệp này chứa** trước và bỏ qua các liên kết tới đích sao lưu đã không còn. Khi đã đặt mật khẩu đăng nhập, tệp được khóa bằng mật khẩu đó, và công tắc **Thông tin đăng nhập** quyết định có đưa chúng vào hay không. Xem [Cài đặt di động](configuration.md#portable-settings-export-and-import).
 - **Hiệu năng**: **Luồng CPU**, **Giới hạn dung lượng bộ nhớ đệm** cho bộ nhớ đệm của restic dưới `/config`, và **Giới hạn bộ nhớ cho mỗi bản sao lưu**, một giới hạn mềm khiến một bản sao lưu lớn chạy chậm lại thay vì bị kết thúc vì hết bộ nhớ.
 
 ## Thông tin {#info}

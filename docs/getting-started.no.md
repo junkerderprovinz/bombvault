@@ -232,5 +232,5 @@ Grensesnittbygget trengs også for `go run`. Arkivet inneholder bare en tom mark
 - Sikkerhetskopier telefonen din, og ta vare på serverne i gruppen din fra den med **[Android-appen](android.md)**.
 - Ta sikkerhetskopi av en VPS herfra med en **[node](nodes.md)**.
 - **[Gjennomgåtte eksempler](guides.md)** går gjennom de vanlige oppgavene, og **[Funksjoner](features.md)** lister alt BombVault gjør.
-- Kloner du et oppsett eller flytter til en ny boks? Ta med hele konfigurasjonen din via kortet **Eksporter / importer innstillinger**. Se [Konfigurasjon](configuration.md#portable-settings-export-and-import).
+- Kloner du et oppsett eller flytter til en ny boks? Ta med hele konfigurasjonen din via kortet **Automatiske sikkerhetskopier**. Se [Konfigurasjon](configuration.md#portable-settings-export-and-import).
 - Støtt på et problem? Se **[Feilsøking](troubleshooting.md)**.

@@ -58,7 +58,7 @@ BombVault es la capa de orquestación y de interfaz, no el motor de almacenamien
 
 ¿Eres nuevo por aquí? Ve a **[Primeros pasos](getting-started.md)** para instalar BombVault y hacer tu primera copia, y después configura **[Copias externas y recuperación](offsite-recovery.md)**. Los **[ejemplos prácticos](guides.md)** recorren de principio a fin los trabajos habituales, la página de **[Ajustes](settings.md)** lista cada mosaico, y **[Funciones](features.md)** es el catálogo breve de todo lo que hace BombVault.
 
-Cada sección puede copiar a varios destinos a la vez, un BombVault emparejado puede guardar tus copias externas en un servidor que rechaza los borrados, y el **Asistente de emergencia** recupera un servidor perdido a partir de su kit de recuperación, a través de tu grupo o con su clave escrita. Para llevar tu configuración a un equipo nuevo, usa la tarjeta **Exportar / importar ajustes**. Consulta [Copias externas y recuperación](offsite-recovery.md) y [Configuración](configuration.md#portable-settings-export-and-import).
+Cada sección puede copiar a varios destinos a la vez, un BombVault emparejado puede guardar tus copias externas en un servidor que rechaza los borrados, y el **Asistente de emergencia** recupera un servidor perdido a partir de su kit de recuperación, a través de tu grupo o con su clave escrita. Para llevar tu configuración a un equipo nuevo, usa la tarjeta **Copias automáticas**. Consulta [Copias externas y recuperación](offsite-recovery.md) y [Configuración](configuration.md#portable-settings-export-and-import).
 
 La **[app de Android](android.md)** hace sola la copia de tu teléfono y lleva a él todos los servidores de tu grupo.
 

@@ -94,7 +94,7 @@ Several things need a login password, such as the recovery kit and key deposits.
 
 ## System {#system}
 
-- **Export / import settings**: your whole configuration as a portable JSON file, with or without the credentials. Import shows **This file contains** first and leaves out links to storage locations that are gone. With a login password set, the file is locked with it, and the **Credentials** switch decides whether they go along. See [Portable settings](configuration.md#portable-settings-export-and-import).
+- **Automatic backups**: BombVault backs up its own settings every day at 03:00 and keeps the last seven files. The card changes the days, the time, the number and the folder. **Export settings** and **Import settings** do the same by hand: your whole configuration as a portable JSON file, with or without the credentials. Import shows **This file contains** first and leaves out links to storage locations that are gone. With a login password set, the file is locked with it, and the **Credentials** switch decides whether they go along. See [Portable settings](configuration.md#portable-settings-export-and-import).
 - **Performance**: **CPU threads**, **Cache size limit** for restic's cache under `/config`, and **Memory limit per backup**, a soft limit that makes a large backup slow down instead of being killed for running out of memory.
 
 ## Info {#info}

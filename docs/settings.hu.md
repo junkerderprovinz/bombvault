@@ -94,7 +94,7 @@ A **Párosítás** a lépéskártyákkal és a **Jelmondat létrehozása** vagy 
 
 ## Rendszer {#system}
 
-- **Beállítások exportálása / importálása**: a teljes konfigurációd hordozható JSON-fájlként, a hitelesítő adatokkal vagy nélkülük. Az import először az **Ez a fájl tartalmazza** részt mutatja, és kihagyja a már nem létező célokra mutató hivatkozásokat. Ha van beállított bejelentkezési jelszó, a fájlt az zárja le, a **Belépési adatok** kapcsoló pedig eldönti, hogy azok is bekerüljenek-e. Lásd: [Hordozható beállítások](configuration.md#portable-settings-export-and-import).
+- **Automatikus mentések**: A BombVault minden nap 03:00-kor menti a saját beállításait, és az utolsó hét fájlt tartja meg. A napok, az időpont, a darabszám és a mappa a kártyán állítható. A **Beállítások exportálása** és a **Beállítások importálása** gomb ugyanezt kézzel végzi el: a teljes konfigurációd hordozható JSON-fájlként, a hitelesítő adatokkal vagy nélkülük. Az import először az **Ez a fájl tartalmazza** részt mutatja, és kihagyja a már nem létező célokra mutató hivatkozásokat. Ha van beállított bejelentkezési jelszó, a fájlt az zárja le, a **Belépési adatok** kapcsoló pedig eldönti, hogy azok is bekerüljenek-e. Lásd: [Hordozható beállítások](configuration.md#portable-settings-export-and-import).
 - **Teljesítmény**: **Processzorszálak**, **Gyorsítótár méretkorlátja** a restic `/config` alatti gyorsítótárához, és **Memóriakorlát mentésenként**, egy lágy korlát, amely miatt egy nagy mentés lelassul ahelyett, hogy memóriahiány miatt kilőnék.
 
 ## Információ {#info}

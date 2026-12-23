@@ -58,7 +58,7 @@ BombVault on orkestrointi- ja käyttöliittymäkerros, ei tallennusmoottori. Kai
 
 Uusi täällä? Siirry kohtaan **[Aloitus](getting-started.md)** asentaaksesi BombVaultin ja ajaaksesi ensimmäisen varmuuskopiosi, ja pystytä sitten **[Etäsijainti ja palautus](offsite-recovery.md)**. **[Esimerkit vaihe vaiheelta](guides.md)** käyvät yleiset tehtävät läpi alusta loppuun, **[Asetukset](settings.md)**-sivu listaa jokaisen ruudun ja **[Ominaisuudet](features.md)** on lyhyt luettelo kaikesta, mitä BombVault osaa.
 
-Kukin osio voi kopioida usealle kohteelle yhtä aikaa, pariliitoksella liitetty BombVault voi säilyttää etäkopiosi palvelimessa, joka kieltäytyy poistoista, ja **Hätäohjattu toiminto** palauttaa kadonneen palvelimen palautuspaketista, ryhmäsi kautta tai kirjoitetulla avaimella. Kokoonpanon siirrät uuteen laatikkoon **Vie / tuo asetukset** -kortilla. Katso [Etäsijainti ja palautus](offsite-recovery.md) ja [Asetukset](configuration.md#portable-settings-export-and-import).
+Kukin osio voi kopioida usealle kohteelle yhtä aikaa, pariliitoksella liitetty BombVault voi säilyttää etäkopiosi palvelimessa, joka kieltäytyy poistoista, ja **Hätäohjattu toiminto** palauttaa kadonneen palvelimen palautuspaketista, ryhmäsi kautta tai kirjoitetulla avaimella. Kokoonpanon siirrät uuteen laatikkoon **Automaattiset varmuuskopiot** -kortilla. Katso [Etäsijainti ja palautus](offsite-recovery.md) ja [Asetukset](configuration.md#portable-settings-export-and-import).
 
 **[Android-sovellus](android.md)** varmuuskopioi puhelimesi itse ja tuo siihen ryhmäsi kaikki palvelimet.
 

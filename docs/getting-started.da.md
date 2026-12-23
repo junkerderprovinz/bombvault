@@ -232,5 +232,5 @@ Grænsefladebygget er også nødvendigt for `go run`. Repositoriet indeholder ku
 - Sikkerhedskopiér din telefon, og hold øje med serverne i din gruppe fra den med **[Android-appen](android.md)**.
 - Tag sikkerhedskopi af en VPS herfra med en **[node](nodes.md)**.
 - De **[gennemgåede eksempler](guides.md)** følger de almindelige jobs, og **[Funktioner](features.md)** viser alt, BombVault kan.
-- Kloner du en opsætning eller flytter til en ny boks? Bær hele din konfiguration over med kortet **Eksportér / importér indstillinger**. Se [Konfiguration](configuration.md#portable-settings-export-and-import).
+- Kloner du en opsætning eller flytter til en ny boks? Bær hele din konfiguration over med kortet **Automatiske sikkerhedskopier**. Se [Konfiguration](configuration.md#portable-settings-export-and-import).
 - Løb ind i et problem? Se **[Fejlfinding](troubleshooting.md)**.

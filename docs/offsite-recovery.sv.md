@@ -602,7 +602,7 @@ Servern TOWER dog med sina diskar. Den hade 23 containrar och 2 VM:ar, och kopie
 Om auto-säkerhetskopian också saknas öppnas steget på **Hoppa över: jag har ingen auto-säkerhetskopia** och säger det. Lagringsmålen kommer då från kitet ensamt, du sätter upp scheman och regler igen, och off-site-kopior väntar tills du tar över deras säkerhetskopior som den här serverns egna, se [Efter en återuppbyggnad](#after-a-rebuild). **Urval** listar fortfarande vad off-site-kopiorna innehåller. Mappuppsättningar hamnar i en mapp du väljer. Containrar och VM:ar kommer tillbaka som vanliga filer i en mapp under **Bara filerna kan komma tillbaka**, eftersom deras definitioner ligger bredvid det lokala repositoriet och i auto-säkerhetskopian, och en off-site-kopia innehåller ingetdera.
 
 !!! tip "Planerad flytt kontra katastrof"
-    Nödguiden återställer BombVaults egna inställningar från en säkerhetskopia. För en *planerad* flytt till en ny låda kan du i stället ta med din konfiguration direkt med kortet **Exportera / importera inställningar** (en portabel JSON-fil). Se [Konfiguration](configuration.md#portable-settings-export-and-import).
+    Nödguiden återställer BombVaults egna inställningar från en säkerhetskopia. För en *planerad* flytt till en ny låda kan du i stället ta med din konfiguration direkt med kortet **Automatiska säkerhetskopior** (en portabel JSON-fil). Se [Konfiguration](configuration.md#portable-settings-export-and-import).
 
 ### Från en gammal säkerhetskopiemapp {#restore-from-another-bombvault-repo}
 

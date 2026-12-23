@@ -94,7 +94,7 @@ Flere ting kræver en loginadgangskode, for eksempel gendannelseskittet og nøgl
 
 ## System {#system}
 
-- **Eksportér / importér indstillinger**: hele din konfiguration som en bærbar JSON-fil, med eller uden adgangsoplysningerne. Import viser først **Denne fil indeholder** og udelader links til destinationer, der er væk. Når der er angivet en login-adgangskode, er filen låst med den, og kontakten **Loginoplysninger** afgør, om de kommer med. Se [Bærbare indstillinger](configuration.md#portable-settings-export-and-import).
+- **Automatiske sikkerhedskopier**: BombVault sikkerhedskopierer sine egne indstillinger hver dag kl. 03:00 og beholder de seneste syv filer. Dage, tidspunkt, antal og mappe indstilles på kortet. **Eksportér indstillinger** og **Importér indstillinger** gør det samme i hånden: hele din konfiguration som en bærbar JSON-fil, med eller uden adgangsoplysningerne. Import viser først **Denne fil indeholder** og udelader links til destinationer, der er væk. Når der er angivet en login-adgangskode, er filen låst med den, og kontakten **Loginoplysninger** afgør, om de kommer med. Se [Bærbare indstillinger](configuration.md#portable-settings-export-and-import).
 - **Ydeevne**: **CPU-tråde**, **Grænse for cachestørrelse** til restics cache under `/config` og **Hukommelsesgrænse pr. sikkerhedskopi**, en blød grænse, der får en stor sikkerhedskopiering til at gå langsommere i stedet for at blive dræbt for at løbe tør for hukommelse.
 
 ## Info {#info}

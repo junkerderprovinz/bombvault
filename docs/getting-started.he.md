@@ -232,5 +232,5 @@ go run ./cmd/bombvault         # serves https://localhost:3443 with a self-signe
 - מגבים את הטלפון ומטפלים ממנו בשרתי הקבוצה שלך עם **[אפליקציית Android](android.md)**.
 - מגבים VPS מכאן עם **[צומת](nodes.md)**.
 - **[הדוגמאות המעשיות](guides.md)** עוברות על המשימות הנפוצות, ו**[תכונות](features.md)** מפרט את כל מה ש-BombVault עושה.
-- משכפלים הגדרה או עוברים לתיבה חדשה? מעבירים את כל התצורה שלך עם הכרטיס **ייצוא / ייבוא הגדרות**. ראו [הגדרות](configuration.md#portable-settings-export-and-import).
+- משכפלים הגדרה או עוברים לתיבה חדשה? מעבירים את כל התצורה שלך עם הכרטיס **גיבויים אוטומטיים**. ראו [הגדרות](configuration.md#portable-settings-export-and-import).
 - נתקלת בבעיה? ראו **[פתרון בעיות](troubleshooting.md)**.

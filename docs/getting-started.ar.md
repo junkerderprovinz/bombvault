@@ -232,5 +232,5 @@ go run ./cmd/bombvault         # serves https://localhost:3443 with a self-signe
 - انسخ هاتفك احتياطيًا واعتنِ منه بخوادم مجموعتك بـ **[تطبيق Android](android.md)**.
 - انسخ VPS احتياطيًا من هنا بـ **[عقدة](nodes.md)**.
 - تمرّ **[الأمثلة خطوة بخطوة](guides.md)** على المهام الشائعة، وتسرد **[الميزات](features.md)** كل ما يفعله BombVault.
-- تستنسخ إعدادًا أو تنتقل إلى جهاز جديد؟ انقل إعداداتك كلها ببطاقة **تصدير / استيراد الإعدادات**. راجع [التهيئة](configuration.md#portable-settings-export-and-import).
+- تستنسخ إعدادًا أو تنتقل إلى جهاز جديد؟ انقل إعداداتك كلها ببطاقة **النسخ الاحتياطية التلقائية**. راجع [التهيئة](configuration.md#portable-settings-export-and-import).
 - واجهت عقبة؟ راجع **[استكشاف الأخطاء](troubleshooting.md)**.

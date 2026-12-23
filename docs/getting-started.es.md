@@ -232,5 +232,5 @@ La compilación de la interfaz también hace falta para `go run`. El repositorio
 - Haz copias de tu teléfono y cuida desde él los servidores de tu grupo con la **[app de Android](android.md)**.
 - Copia un VPS desde aquí con un **[nodo](nodes.md)**.
 - Los **[ejemplos prácticos](guides.md)** recorren los trabajos habituales, y **[Funciones](features.md)** lista todo lo que hace BombVault.
-- ¿Clonas una configuración o te mudas a un equipo nuevo? Lleva toda tu configuración con la tarjeta **Exportar / importar ajustes**. Consulta [Configuración](configuration.md#portable-settings-export-and-import).
+- ¿Clonas una configuración o te mudas a un equipo nuevo? Lleva toda tu configuración con la tarjeta **Copias automáticas**. Consulta [Configuración](configuration.md#portable-settings-export-and-import).
 - ¿Te has atascado? Consulta **[Solución de problemas](troubleshooting.md)**.

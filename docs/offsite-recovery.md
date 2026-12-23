@@ -603,7 +603,7 @@ The server TOWER died with its disks. It kept 23 containers and 2 VMs, and copie
 If the self-backup is missing too, the step opens on **Skip: I don't have a settings backup** and says so. The storage locations then come from the kit alone, you set up schedules and rules again, and off-site copies wait until you take their backups as this server's own, see [After a rebuild](#after-a-rebuild). **Selection** still lists what the off-site copies hold. Folder sets go into a folder you choose. Containers and VMs come back as plain files in a folder under **Only the files can come back**, because their definitions live beside the local repository and in the self-backup, and an off-site copy holds neither.
 
 !!! tip "Planned migration versus disaster"
-    The Emergency wizard restores BombVault's own settings from a backup. For a *planned* move to a new box, you can instead carry your configuration over directly with the **Export / import settings** card (a portable JSON file). See [Configuration](configuration.md#portable-settings-export-and-import).
+    The Emergency wizard restores BombVault's own settings from a backup. For a *planned* move to a new box, you can instead carry your configuration over directly with the **Automatic backups** card (a portable JSON file). See [Configuration](configuration.md#portable-settings-export-and-import).
 
 ### From an old backup folder {#restore-from-another-bombvault-repo}
 

@@ -602,7 +602,7 @@ Server TOWER zemřel i s disky. Držel 23 kontejnerů a 2 VM a kopíroval je i s
 Pokud chybí i autozáloha, krok se otevře na **Přeskočit: nemám autozálohu** a řekne to. Cíle pak pocházejí jen ze sady, plány a pravidla nastavíš znovu a kopie mimo lokalitu čekají, dokud jejich zálohy nepřevezmeš jako vlastní zálohy tohoto serveru, viz [Po opětovném sestavení](#after-a-rebuild). **Výběr** pořád vypíše, co drží kopie mimo lokalitu. Sady složek jdou do složky, kterou vybereš. Kontejnery a VM se vrátí jako obyčejné soubory ve složce pod **Vrátit lze jen soubory**, protože jejich definice žijí vedle místního repozitáře a v autozáloze a kopie mimo lokalitu nedrží ani jedno.
 
 !!! tip "Plánovaná migrace versus katastrofa"
-    Nouzový průvodce obnovuje vlastní nastavení BombVaultu ze zálohy. Pro *plánované* stěhování na novou krabici můžeš místo toho přenést konfiguraci přímo kartou **Export / import nastavení** (přenosný soubor JSON). Viz [Konfigurace](configuration.md#portable-settings-export-and-import).
+    Nouzový průvodce obnovuje vlastní nastavení BombVaultu ze zálohy. Pro *plánované* stěhování na novou krabici můžeš místo toho přenést konfiguraci přímo kartou **Automatické zálohy** (přenosný soubor JSON). Viz [Konfigurace](configuration.md#portable-settings-export-and-import).
 
 ### Ze staré složky se zálohami {#restore-from-another-bombvault-repo}
 

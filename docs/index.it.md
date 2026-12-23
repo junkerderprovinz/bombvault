@@ -58,7 +58,7 @@ BombVault è il livello di orchestrazione e interfaccia, non il motore di archiv
 
 Sei nuovo? Vai a **[Primi passi](getting-started.md)** per installare BombVault ed eseguire il tuo primo backup, poi imposta **[Off-site e ripristino](offsite-recovery.md)**. Gli **[esempi pratici](guides.md)** ti accompagnano dall'inizio alla fine nei compiti più comuni, la pagina **[Impostazioni](settings.md)** elenca ogni scheda e **[Funzionalità](features.md)** è il breve catalogo di tutto ciò che BombVault sa fare.
 
-Ogni sezione può copiare su più destinazioni contemporaneamente, un BombVault associato può tenere le tue copie off-site in un server che rifiuta le cancellazioni, e la **Procedura guidata di emergenza** riporta in vita un server perso dal suo kit di ripristino, tramite il tuo gruppo o con la chiave digitata. Per portare la configurazione su una nuova macchina usa la scheda **Esporta / importa impostazioni**. Vedi [Off-site e ripristino](offsite-recovery.md) e [Configurazione](configuration.md#portable-settings-export-and-import).
+Ogni sezione può copiare su più destinazioni contemporaneamente, un BombVault associato può tenere le tue copie off-site in un server che rifiuta le cancellazioni, e la **Procedura guidata di emergenza** riporta in vita un server perso dal suo kit di ripristino, tramite il tuo gruppo o con la chiave digitata. Per portare la configurazione su una nuova macchina usa la scheda **Backup automatici**. Vedi [Off-site e ripristino](offsite-recovery.md) e [Configurazione](configuration.md#portable-settings-export-and-import).
 
 L'**[App Android](android.md)** fa da sola il backup del tuo telefono e ci porta tutti i server del tuo gruppo.
 

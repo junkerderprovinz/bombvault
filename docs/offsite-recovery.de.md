@@ -602,7 +602,7 @@ Der Server TOWER ist mit seinen Platten gestorben. Er hielt 23 Container und 2 V
 Fehlt auch die Selbstsicherung, öffnet sich der Schritt auf **Überspringen: ich habe keine Selbstsicherung** und sagt das. Die Speicherorte kommen dann allein aus dem Kit, du richtest Zeitpläne und Regeln neu ein, und die Off-site-Kopien warten, bis du ihre Sicherungen als eigene dieses Servers übernimmst, siehe [Nach einem Neuaufbau](#after-a-rebuild). **Auswahl** listet trotzdem auf, was die Off-site-Kopien enthalten. Ordner-Sets gehen in einen Ordner deiner Wahl. Container und VMs kommen als einfache Dateien in einem Ordner unter **Nur die Dateien können zurückkommen** zurück, weil ihre Definitionen neben dem lokalen Repository und in der Selbstsicherung liegen, und eine Off-site-Kopie enthält keins von beiden.
 
 !!! tip "Geplanter Umzug oder Katastrophe"
-    Der Notfall-Assistent stellt die eigenen Einstellungen von BombVault aus einer Sicherung wieder her. Für einen *geplanten* Umzug auf eine neue Box kannst du stattdessen deine Konfiguration direkt mit der Karte **Einstellungen exportieren / importieren** (eine portable JSON-Datei) mitnehmen. Siehe [Konfiguration](configuration.md#portable-settings-export-and-import).
+    Der Notfall-Assistent stellt die eigenen Einstellungen von BombVault aus einer Sicherung wieder her. Für einen *geplanten* Umzug auf eine neue Box kannst du stattdessen deine Konfiguration direkt mit der Karte **Automatische Sicherungen** (eine portable JSON-Datei) mitnehmen. Siehe [Konfiguration](configuration.md#portable-settings-export-and-import).
 
 ### Aus einem alten Sicherungsordner {#restore-from-another-bombvault-repo}
 

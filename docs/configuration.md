@@ -169,7 +169,7 @@ Anomaly detection needs no environment variable. It is set up in the **Anomalies
 
 ## Portable settings (export and import) {#portable-settings-export-and-import}
 
-The **Export / import settings** card under **Settings, System** writes your whole BombVault configuration (section settings, storage locations, schedules, retention, notifications) to a portable JSON file you can import on another instance, so moving to a new box or cloning a setup does not mean re-entering everything by hand. Import shows a preview and asks for confirmation, and it never touches your backup data or history. Links in the file to storage locations or repositories that no longer exist are left out, and the preview names them. While a ZFS replica runs, an import is refused before anything is written.
+The **Automatic backups** card under **Settings, System** writes your whole BombVault configuration (section settings, storage locations, schedules, retention, notifications) to a portable JSON file you can import on another instance, so moving to a new box or cloning a setup does not mean re-entering everything by hand. Import shows a preview and asks for confirmation, and it never touches your backup data or history. Links in the file to storage locations or repositories that no longer exist are left out, and the preview names them. While a ZFS replica runs, an import is refused before anything is written.
 
 !!! warning "The export can contain credentials"
     You choose whether to include the off-site, notification and MQTT broker credentials in the file. With credentials included, the export is as sensitive as your recovery kit, so store it somewhere safe. Without them, the file holds only non-secret settings.

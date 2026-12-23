@@ -232,5 +232,5 @@ The interface build is needed for `go run` too. The repository tracks only an em
 - Back up your phone and look after the servers of your group from it with the **[Android app](android.md)**.
 - Back up a VPS from here with a **[node](nodes.md)**.
 - The **[worked examples](guides.md)** walk through the common jobs, and **[Features](features.md)** lists everything BombVault does.
-- Cloning a setup or moving to a new box? Carry your whole configuration over with the **Export / import settings** card. See [Configuration](configuration.md#portable-settings-export-and-import).
+- Cloning a setup or moving to a new box? Carry your whole configuration over with the **Automatic backups** card. See [Configuration](configuration.md#portable-settings-export-and-import).
 - Hit a snag? See **[Troubleshooting](troubleshooting.md)**.

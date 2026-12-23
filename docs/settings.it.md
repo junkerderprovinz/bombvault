@@ -94,7 +94,7 @@ Diverse cose richiedono una password di accesso, come il kit di ripristino e i d
 
 ## Sistema {#system}
 
-- **Esporta / importa impostazioni**: tutta la tua configurazione come file JSON portabile, con o senza le credenziali. L'importazione mostra prima **Questo file contiene** e lascia fuori i collegamenti a destinazioni che non esistono più. Con una password di accesso impostata il file viene bloccato con essa, e l'interruttore **Credenziali** decide se includerle. Vedi [Impostazioni portabili](configuration.md#portable-settings-export-and-import).
+- **Backup automatici**: BombVault salva le proprie impostazioni ogni giorno alle 03:00 e conserva gli ultimi sette file. Giorni, ora, numero e cartella si cambiano sulla scheda. **Esporta impostazioni** e **Importa impostazioni** fanno lo stesso a mano: tutta la tua configurazione come file JSON portabile, con o senza le credenziali. L'importazione mostra prima **Questo file contiene** e lascia fuori i collegamenti a destinazioni che non esistono più. Con una password di accesso impostata il file viene bloccato con essa, e l'interruttore **Credenziali** decide se includerle. Vedi [Impostazioni portabili](configuration.md#portable-settings-export-and-import).
 - **Prestazioni**: **Thread della CPU**, **Limite di dimensione della cache** per la cache di restic sotto `/config`, e **Limite di memoria per backup**, un limite morbido che fa rallentare un backup grande invece di farlo terminare per mancanza di memoria.
 
 ## Info {#info}

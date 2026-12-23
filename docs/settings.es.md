@@ -94,7 +94,7 @@ Varias cosas requieren una contraseña de acceso, como el kit de recuperación y
 
 ## Sistema {#system}
 
-- **Exportar / importar ajustes**: toda tu configuración como un archivo JSON portátil, con o sin las credenciales. La importación muestra primero **Este archivo contiene** y deja fuera los enlaces a destinos que ya no existen. Con una contraseña de acceso definida, el archivo queda bloqueado con ella, y el interruptor **Credenciales** decide si van incluidas. Consulta [Ajustes portátiles](configuration.md#portable-settings-export-and-import).
+- **Copias automáticas**: BombVault copia sus propios ajustes cada día a las 03:00 y conserva los últimos siete archivos. Los días, la hora, la cantidad y la carpeta se cambian en la tarjeta. **Exportar ajustes** e **Importar ajustes** hacen lo mismo a mano: toda tu configuración como un archivo JSON portátil, con o sin las credenciales. La importación muestra primero **Este archivo contiene** y deja fuera los enlaces a destinos que ya no existen. Con una contraseña de acceso definida, el archivo queda bloqueado con ella, y el interruptor **Credenciales** decide si van incluidas. Consulta [Ajustes portátiles](configuration.md#portable-settings-export-and-import).
 - **Rendimiento**: **Hilos de CPU**, **Límite de tamaño de la caché** para la caché de restic bajo `/config`, y **Límite de memoria por copia**, un límite blando que hace que una copia grande se ralentice en lugar de que la maten por quedarse sin memoria.
 
 ## Info {#info}

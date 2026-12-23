@@ -232,5 +232,5 @@ La compilation de l'interface est nécessaire aussi pour `go run`. Le dépôt ne
 - Sauvegardez votre téléphone et veillez depuis celui-ci sur les serveurs de votre groupe avec l'**[application Android](android.md)**.
 - Sauvegardez un VPS depuis ici avec un **[nœud](nodes.md)**.
 - Les **[exemples pas à pas](guides.md)** parcourent les tâches courantes, et **[Fonctionnalités](features.md)** liste tout ce que fait BombVault.
-- Vous clonez une installation ou vous passez à un nouveau serveur ? Reportez toute votre configuration avec la carte **Exporter / importer les paramètres**. Voir [Configuration](configuration.md#portable-settings-export-and-import).
+- Vous clonez une installation ou vous passez à un nouveau serveur ? Reportez toute votre configuration avec la carte **Sauvegardes automatiques**. Voir [Configuration](configuration.md#portable-settings-export-and-import).
 - Un souci ? Voir **[Dépannage](troubleshooting.md)**.

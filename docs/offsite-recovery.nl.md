@@ -602,7 +602,7 @@ De server TOWER is met zijn schijven gestorven. Hij had 23 containers en 2 VM's,
 Ontbreekt ook de zelf-back-up, dan opent de stap op **Overslaan: ik heb geen zelf-back-up** en zegt dat. De bestemmingen komen dan alleen uit de kit, je stelt planningen en regels opnieuw in, en off-site-kopieën wachten tot je hun back-ups overneemt als back-ups van deze server, zie [Na een herinstallatie](#after-a-rebuild). **Selectie** toont nog steeds wat de off-site-kopieën bevatten. Mappensets gaan naar een map die je kiest. Containers en VM's komen terug als gewone bestanden in een map onder **Alleen de bestanden kunnen terugkomen**, omdat hun definities naast het lokale repository en in de zelf-back-up staan, en een off-site-kopie bevat geen van beide.
 
 !!! tip "Geplande verhuizing tegenover een ramp"
-    De Noodassistent herstelt de eigen instellingen van BombVault uit een back-up. Voor een *geplande* verhuizing naar een nieuwe machine kun je je configuratie in plaats daarvan rechtstreeks meenemen met de kaart **Instellingen exporteren / importeren** (een draagbaar JSON-bestand). Zie [Configuratie](configuration.md#portable-settings-export-and-import).
+    De Noodassistent herstelt de eigen instellingen van BombVault uit een back-up. Voor een *geplande* verhuizing naar een nieuwe machine kun je je configuratie in plaats daarvan rechtstreeks meenemen met de kaart **Automatische back-ups** (een draagbaar JSON-bestand). Zie [Configuratie](configuration.md#portable-settings-export-and-import).
 
 ### Uit een oude back-upmap {#restore-from-another-bombvault-repo}
 

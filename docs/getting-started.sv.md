@@ -232,5 +232,5 @@ Gränssnittsbygget behövs även för `go run`. Arkivet innehåller bara en tom 
 - Säkerhetskopiera din telefon och ta hand om servrarna i din grupp från den med **[Android-appen](android.md)**.
 - Säkerhetskopiera en VPS härifrån med en **[nod](nodes.md)**.
 - De **[genomgångna exemplen](guides.md)** går igenom de vanliga uppgifterna, och **[Funktioner](features.md)** listar allt BombVault gör.
-- Klonar du en uppsättning eller flyttar till en ny box? Ta med hela din konfiguration med kortet **Exportera / importera inställningar**. Se [Konfiguration](configuration.md#portable-settings-export-and-import).
+- Klonar du en uppsättning eller flyttar till en ny box? Ta med hela din konfiguration med kortet **Automatiska säkerhetskopior**. Se [Konfiguration](configuration.md#portable-settings-export-and-import).
 - Stötte på ett problem? Se **[Felsökning](troubleshooting.md)**.

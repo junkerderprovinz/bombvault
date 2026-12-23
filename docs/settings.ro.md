@@ -94,7 +94,7 @@ Mai multe lucruri cer o parolă de conectare, de exemplu kitul de recuperare și
 
 ## Sistem {#system}
 
-- **Exportă / importă setările**: întreaga ta configurație ca fișier JSON portabil, cu sau fără credențiale. Importul arată mai întâi **Acest fișier conține** și omite legăturile către destinații care nu mai există. Cu o parolă de conectare setată, fișierul este încuiat cu ea, iar comutatorul **Date de autentificare** decide dacă merg și ele. Vezi [Setări portabile](configuration.md#portable-settings-export-and-import).
+- **Copii automate**: BombVault își salvează propriile setări în fiecare zi la 03:00 și păstrează ultimele șapte fișiere. Zilele, ora, numărul și dosarul se schimbă pe card. **Exportă setările** și **Importă setările** fac același lucru manual: întreaga ta configurație ca fișier JSON portabil, cu sau fără credențiale. Importul arată mai întâi **Acest fișier conține** și omite legăturile către destinații care nu mai există. Cu o parolă de conectare setată, fișierul este încuiat cu ea, iar comutatorul **Date de autentificare** decide dacă merg și ele. Vezi [Setări portabile](configuration.md#portable-settings-export-and-import).
 - **Performanță**: **Fire de execuție ale procesorului**, **Limită pentru dimensiunea cache-ului** pentru cache-ul restic de sub `/config` și **Limită de memorie pentru fiecare copie de rezervă**, o limită flexibilă care face un backup mare să încetinească în loc să fie oprit pentru că a rămas fără memorie.
 
 ## Info {#info}

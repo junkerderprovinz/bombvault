@@ -602,7 +602,7 @@ Serwer TOWER zginął razem z dyskami. Miał 23 kontenery i 2 maszyny wirtualne,
 Jeśli brakuje też autokopii, krok otwiera się na **Pomiń, nie mam autokopii** i o tym mówi. Miejsca docelowe pochodzą wtedy tylko z zestawu, harmonogramy i reguły ustawiasz od nowa, a kopie poza siedzibą czekają, dopóki nie przejmiesz ich kopii jako własnych kopii tego serwera, zobacz [Po odbudowie](#after-a-rebuild). **Wybór** nadal wymienia, co zawierają kopie poza siedzibą. Zestawy folderów trafiają do wybranego folderu. Kontenery i maszyny wirtualne wracają jako zwykłe pliki w folderze w **Wrócić mogą tylko pliki**, bo ich definicje leżą obok lokalnego repozytorium i w autokopii, a kopia poza siedzibą nie ma żadnej z nich.
 
 !!! tip "Planowana migracja a awaria"
-    Kreator awaryjny przywraca własne ustawienia BombVault z kopii zapasowej. Przy *planowanej* przeprowadzce na nową maszynę możesz zamiast tego przenieść konfigurację bezpośrednio za pomocą karty **Eksport / import ustawień** (przenośny plik JSON). Zobacz [Konfiguracja](configuration.md#portable-settings-export-and-import).
+    Kreator awaryjny przywraca własne ustawienia BombVault z kopii zapasowej. Przy *planowanej* przeprowadzce na nową maszynę możesz zamiast tego przenieść konfigurację bezpośrednio za pomocą karty **Automatyczne kopie** (przenośny plik JSON). Zobacz [Konfiguracja](configuration.md#portable-settings-export-and-import).
 
 ### Ze starego folderu z kopiami {#restore-from-another-bombvault-repo}
 

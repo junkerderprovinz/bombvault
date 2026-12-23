@@ -232,5 +232,5 @@ go run ./cmd/bombvault         # serves https://localhost:3443 with a self-signe
 - **[Android アプリ](android.md)** で、スマートフォンをバックアップし、そこからグループのサーバーを管理します。
 - **[ノード](nodes.md)** で、ここから VPS をバックアップできます。
 - **[実践例](guides.md)** ではよくある作業を順に説明し、**[機能](features.md)** には BombVault ができることがすべて載っています。
-- セットアップの複製や、新しいマシンへの移行ですか？ **設定のエクスポート / インポート**カードで、設定全体を引き継げます。[設定](configuration.md#portable-settings-export-and-import)を参照してください。
+- セットアップの複製や、新しいマシンへの移行ですか？ **自動バックアップ**カードで、設定全体を引き継げます。[設定](configuration.md#portable-settings-export-and-import)を参照してください。
 - 困ったときは **[トラブルシューティング](troubleshooting.md)** を参照してください。
