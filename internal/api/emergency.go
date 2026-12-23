@@ -985,7 +985,7 @@ func (h *Handler) handleEmergencySignIns(w http.ResponseWriter, r *http.Request)
 // {session}.
 func (h *Handler) handleEmergencyTryAgain(w http.ResponseWriter, r *http.Request) {
 	var body emergencyAct
-	if !decodeBody(w, r, &body) || !h.requireSignIn(w, r, "trying the sign-ins of this server on the places of a recovery kit") {
+	if !decodeBody(w, r, &body) || !h.requirePerson(w, r, "trying the sign-ins of this server on the places of a recovery kit") {
 		return
 	}
 	h.answerEmergency(w, r.Context(), keyEventSignIns, h.svc.TryEmergencyPlacesAgain(r.Context(), body.Session))

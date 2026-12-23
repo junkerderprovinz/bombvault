@@ -296,7 +296,7 @@ func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	withCredentials := seal != nil
-	if (withCredentials || truthy(r.URL.Query().Get("includeCredentials"))) && !h.requireSignIn(w, r, "exporting settings with credentials") {
+	if (withCredentials || truthy(r.URL.Query().Get("includeCredentials"))) && !h.requirePerson(w, r, "exporting settings with credentials") {
 		return
 	}
 

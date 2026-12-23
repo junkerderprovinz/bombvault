@@ -3691,7 +3691,7 @@ func (h *Handler) handleDetectEncryption(w http.ResponseWriter, r *http.Request)
 // the owner's own recovery document and carries the real repo locations (no
 // path scrubbing here), and it is never logged.
 func (h *Handler) handleRecoveryKit(w http.ResponseWriter, r *http.Request) {
-	if !h.requireSignIn(w, r, "downloading the recovery kit") {
+	if !h.requirePerson(w, r, "downloading the recovery kit") {
 		return
 	}
 	// The seal decision is made BEFORE the kit is built, from ONE settings read,
@@ -3750,7 +3750,7 @@ func (h *Handler) handleRecoveryKit(w http.ResponseWriter, r *http.Request) {
 // server's backups, which is an adopted key after an emergency takeover. It is
 // as secret as the kit, so it has the kit's guard and is never logged.
 func (h *Handler) handleBackupKey(w http.ResponseWriter, r *http.Request) {
-	if !h.requireSignIn(w, r, "showing the backup key") {
+	if !h.requirePerson(w, r, "showing the backup key") {
 		return
 	}
 	key, err := h.svc.backupKey()
@@ -4946,6 +4946,9 @@ func (h *Handler) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 		// out there.
 		"relayed": relayedPage(r) || windowed,
 		"paired":  paired,
+		// Everyone is let in without a password, but gets no key and no
+		// stored sign-in.
+		"signInOff": letInBySwitch(r),
 	})
 }
 
@@ -5688,7 +5691,7 @@ func (h *headerOnFirstWrite) Write(p []byte) (int, error) {
 // (restic dump). GET so it can be a plain link; non-destructive — the live /boot
 // is never touched. ?snapshot=<id> selects the snapshot ("" / "latest" = newest).
 func (h *Handler) handleDownloadFlash(w http.ResponseWriter, r *http.Request) {
-	if !h.requireSignIn(w, r, "downloading a flash backup") {
+	if !h.requirePerson(w, r, "downloading a flash backup") {
 		return
 	}
 	id := r.URL.Query().Get("snapshot")

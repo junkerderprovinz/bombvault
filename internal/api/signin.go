@@ -236,6 +236,39 @@ func (h *Handler) requireSignIn(w http.ResponseWriter, r *http.Request, action s
 	return false
 }
 
+// requirePerson is requireSignIn for what hands out a key or a stored sign-in.
+// It also refuses whoever comes in because the sign-in is turned off, since
+// nobody has asked them for the password.
+func (h *Handler) requirePerson(w http.ResponseWriter, r *http.Request, action string) bool {
+	if letInBySwitch(r) {
+		h.signInAgain(w, r)
+		return false
+	}
+	return h.requireSignIn(w, r, action)
+}
+
+// letInBySwitch reports whether r comes from somebody who is let in only
+// because an admin turned the sign-in off.
+func letInBySwitch(r *http.Request) bool {
+	v, found := visitor(r)
+	return found && v.Via == signin.ViaNoSignIn
+}
+
+// codeSignInOff is the code of a refusal nobody gets past until the sign-in is
+// turned on again.
+const codeSignInOff = "sign-in-off"
+
+// signInAgain answers a request that wants a fresh sign-in as the kit does,
+// and says so where the sign-in is turned off.
+func (h *Handler) signInAgain(w http.ResponseWriter, r *http.Request) {
+	if !letInBySwitch(r) {
+		h.auth.SignInAgain(w, r)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, http.StatusForbidden, map[string]any{"error": "signInAgain", "askPassword": false, "code": codeSignInOff})
+}
+
 // mint runs add, which adds a lasting way in such as a key, for a person
 // who signed in moments ago. It holds off a reset while add runs. A sign-in
 // that is older is answered as the kit answers it, so the page asks for the
@@ -249,7 +282,7 @@ func (h *Handler) mint(w http.ResponseWriter, r *http.Request, action string, ad
 	}
 	err = h.auth.Mint(r, add)
 	if errors.Is(err, signin.ErrNotFresh) {
-		h.auth.SignInAgain(w, r)
+		h.signInAgain(w, r)
 		return false, nil
 	}
 	return true, err

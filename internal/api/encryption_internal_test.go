@@ -2,6 +2,8 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -97,6 +99,35 @@ func TestThePasswordOfTheSignInOpensTheKeyElsewhere(t *testing.T) {
 	}
 	if got, err := there.AppKey(); err != nil || got != appKey {
 		t.Fatalf("the key is %s, %v", got, err)
+	}
+}
+
+func TestFilesThatKeptTheirFormAreNamed(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("e1", 32))
+	broken := true
+	in.h.cfg.Box.Follow("signIns", func(bool) error {
+		if broken {
+			return errors.New("no space left")
+		}
+		return nil
+	})
+	in.h.cfg.Box.Follow("settings", func(bool) error { return nil })
+	_, out := in.do(t, http.MethodGet, "/api/encryption", nil)
+	if out["encrypted"] != false || out["recoverable"] != true || out["changing"] != false || fmt.Sprint(out["unconverted"]) != "[signIns]" {
+		t.Errorf("with a password: %v", out)
+	}
+	removePasswordOn(t, in.router, in.session, testPassword)
+	in.h.cfg.Box.Wait()
+	in.session = ""
+	_, out = in.do(t, http.MethodGet, "/api/encryption", nil)
+	if out["encrypted"] != false || out["recoverable"] != false || fmt.Sprint(out["unconverted"]) != "[signIns]" {
+		t.Errorf("without one: %v", out)
+	}
+	broken = false
+	in.session = setPasswordOn(t, in.router, testPassword)
+	in.h.cfg.Box.Wait()
+	if _, out = in.do(t, http.MethodGet, "/api/encryption", nil); out["encrypted"] != true || fmt.Sprint(out["unconverted"]) != "[]" {
+		t.Errorf("once it works: %v", out)
 	}
 }
 
@@ -289,5 +320,114 @@ func TestWithTheSignInOffEveryoneIsTheOwner(t *testing.T) {
 	}
 	if !in.h.everyoneIsOwner() || in.h.signInOpen() {
 		t.Error("the instance does not know the two apart")
+	}
+}
+
+// keyRoutes hand out a key or a stored sign-in.
+var keyRoutes = []string{
+	"GET /api/recovery-kit",
+	"GET /api/backup-key",
+	"GET /api/settings/export",
+	"GET /api/flash/download",
+	"GET /api/containers/web/appexports/abc123/download",
+	"POST /api/items/flash/flash/export",
+	"POST /api/items/config/config/export",
+	"POST /api/items/config/config/export/preview",
+	"PUT /api/group/members/m1/roles/keeper",
+	"POST /api/group/deposit/code",
+	"POST /api/group/deposits/releases/r1",
+	"POST /api/group/phrase/show",
+	"POST /api/fortress/phrase/show",
+	"POST /api/nodes/n1/compose",
+	"POST /api/emergency/try-again",
+	"POST /api/offsite/group-receivers/m1/login",
+	"POST /api/encryption/codes",
+}
+
+func (in *instance) doRoute(t *testing.T, route string) (int, map[string]any) {
+	t.Helper()
+	method, path, _ := strings.Cut(route, " ")
+	var body any
+	if method != http.MethodGet {
+		body = map[string]any{}
+	}
+	if strings.Contains(path, "/releases/") {
+		body = map[string]any{"decision": "allow"}
+	}
+	return in.do(t, method, path, body)
+}
+
+func signInOff(t *testing.T, in *instance) {
+	t.Helper()
+	if w := kitRequest(t, in.router, http.MethodPatch, "settings", in.session, map[string]any{"signIn": false}); w.Code != http.StatusOK {
+		t.Fatalf("turn it off: %d %s", w.Code, w.Body)
+	}
+}
+
+func TestWithTheSignInOffNobodyGetsAKeyWithoutThePassword(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("d5", 32))
+	signInOff(t, in)
+	session := in.session
+	in.session = ""
+	for _, route := range keyRoutes {
+		if code, out := in.doRoute(t, route); code != http.StatusForbidden || out["error"] != "signInAgain" || out["code"] != "sign-in-off" {
+			t.Errorf("%s: %d %v", route, code, out)
+		}
+	}
+	if _, out := in.do(t, http.MethodGet, "/api/auth", nil); out["signInOff"] != true {
+		t.Errorf("the page does not hear of it: %v", out)
+	}
+
+	r := httptest.NewRequest(http.MethodGet, "/api/settings/export", nil)
+	r.Host = "localhost"
+	r.Header.Set(settingsPasswordHeader, "typed by a stranger")
+	w := httptest.NewRecorder()
+	in.router.ServeHTTP(w, r)
+	if w.Code != http.StatusForbidden || codeIn(t, w) != "sign-in-off" {
+		t.Errorf("an export under a typed password: %d %.80s", w.Code, w.Body)
+	}
+
+	in.session = session
+	for _, route := range []string{"GET /api/backup-key", "POST /api/encryption/codes"} {
+		if code, out := in.doRoute(t, route); code != http.StatusOK || out["ok"] != true {
+			t.Errorf("%s for somebody who signed in: %d %v", route, code, out)
+		}
+	}
+}
+
+func TestWithTheSignInOffBackupsStillRunAndGo(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("d6", 32))
+	signInOff(t, in)
+	in.session = ""
+	for _, route := range []string{
+		"DELETE /api/files/sets/none/backups",
+		"DELETE /api/zfs/datasets/none/backups",
+		"DELETE /api/host-snapshots/plans/none",
+		"POST /api/files/sets/none/backup",
+	} {
+		if code, out := in.doRoute(t, route); code == http.StatusForbidden || code == http.StatusUnauthorized {
+			t.Errorf("%s: %d %v", route, code, out)
+		}
+	}
+}
+
+func TestWithoutAPasswordTheKeysStayInReach(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("d7", 32))
+	removePasswordOn(t, in.router, in.session, testPassword)
+	in.session = ""
+	for _, route := range []string{
+		"GET /api/recovery-kit",
+		"GET /api/backup-key",
+		"GET /api/settings/export",
+		"POST /api/group/deposit/code",
+		"POST /api/group/phrase/show",
+		"POST /api/nodes/none/compose",
+	} {
+		if code, out := in.doRoute(t, route); code == http.StatusForbidden || code == http.StatusUnauthorized {
+			t.Errorf("%s: %d %v", route, code, out)
+		}
+	}
+	if _, out := in.do(t, http.MethodGet, "/api/auth", nil); out["signInOff"] != false {
+		t.Errorf("the page hears of a switch nobody turned: %v", out)
 	}
 }

@@ -1261,6 +1261,9 @@ func (h *Handler) handleListGroupReceivers(w http.ResponseWriter, r *http.Reques
 // member's receiver.
 // POST /api/offsite/group-receivers/{id}/login
 func (h *Handler) handleGroupReceiverLogin(w http.ResponseWriter, r *http.Request) {
+	if !h.requirePerson(w, r, "showing the login of a member's server") {
+		return
+	}
 	login, err := h.svc.GroupReceiverLogin(r.Context(), r.PathValue("id"))
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
