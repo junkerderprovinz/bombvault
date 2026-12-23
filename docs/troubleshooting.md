@@ -22,6 +22,10 @@ Choose **Forgot password?** on the login page. BombVault writes a code of 12 cha
 
 `/config` came from another machine, or the mainboard was replaced. Type the login password or one of the five recovery codes. BombVault then starts and opens by itself on this machine from the next start on. If you have neither, the recovery kit is enough: stop BombVault, delete `/config/app.key`, set the `APP_KEY` variable to the kit's APP_KEY and start again. The kit also works with an empty `/config`, see [Emergency wizard](offsite-recovery.md#emergency).
 
+## BombVault does not start and says app.key is missing {#app-key-missing}
+
+The database in `/config` is encrypted, and the file with its key is gone. BombVault changes nothing and makes no new key, because a new one would not open the database. Put `/config/app.key` back from a copy, or set the `APP_KEY` variable to the APP_KEY in your recovery kit, and start again. BombVault then writes the file anew, and you can remove the variable. Sign in with your password once afterwards, so that the file is encrypted again.
+
 ## Backups stopped and say the key can no longer be opened {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
 This server took over another server's backup key in the Emergency wizard, and `APP_KEY` was changed afterwards. The taken-over key is sealed with the old APP_KEY, so BombVault cannot open it and backs nothing up rather than write with the wrong key. **Needs you** on the overview names it. Set APP_KEY back to what it was, or upload the recovery kit again on the Restore page under **Emergency**.
