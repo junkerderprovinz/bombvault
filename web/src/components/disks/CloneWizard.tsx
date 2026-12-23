@@ -200,6 +200,7 @@ export function CloneWizard({ place, disks, nextHue, onFinish }: { place: Wizard
               <ConfirmButton
                 label={t("disks.clone.start")}
                 labelKey="disks.clone.start"
+                tone="accent"
                 glyph={<IconRestore />}
                 verb="wipe"
                 disabled={!answer?.plan}

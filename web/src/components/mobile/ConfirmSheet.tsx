@@ -92,6 +92,7 @@ export function ConfirmSheet({
             <ConfirmButton
               label={confirmLabel}
               labelKey={confirmLabelKey ?? "common.confirm"}
+              tone="accent"
               verb={confirmAsk.verb}
               question={confirmAsk.question}
               disabled={confirmDisabled || confirmBlocked !== undefined}

@@ -661,6 +661,7 @@ export function RestoreWizard({
               <ConfirmButton
                 label={t(ontoPlan ? "disks.partition.start" : "disks.startRestore")}
                 labelKey={ontoPlan ? "disks.partition.start" : "disks.startRestore"}
+                tone="accent"
                 glyph={<IconRestore />}
                 verb="overwrite"
                 onConfirm={() => void start()}

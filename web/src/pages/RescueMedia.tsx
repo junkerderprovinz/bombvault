@@ -160,6 +160,7 @@ export function RescueMediaPage() {
                 <ConfirmButton
                   label={t("rescue.media.write")}
                   labelKey="rescue.media.write"
+                  tone="accent"
                   question={t("rescue.media.overwriteAsk")}
                   warning={chosen && t("rescue.media.writeWarn").replace("{stick}", `${chosen.model} (${chosen.where})`)}
                   glyph={<IconFlash />}

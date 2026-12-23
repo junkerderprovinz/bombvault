@@ -555,6 +555,7 @@ export function RestoreManyWindow({ items, onClose }: { items: BackupItem[]; onC
         <ConfirmButton
           label={`${t("snapshots.restore")} · ${ready.length}`}
           labelKey="snapshots.restore"
+          tone="accent"
           glyph={<IconRestore />}
           question={t("restoreMany.replaceAsk", originals)}
           warning={t("restoreMany.replaceWarn")}

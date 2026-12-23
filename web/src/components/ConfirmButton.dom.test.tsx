@@ -42,6 +42,14 @@ it("performs the action on the second click and rests again", () => {
   expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
 });
 
+it("rests without colour unless its place asks for the accent", () => {
+  renderButton();
+  expect(screen.getByRole("button", { name: "Delete" }).className).toContain("glim-btn-neutral");
+  cleanup();
+  renderButton({ tone: "accent" });
+  expect(screen.getByRole("button", { name: "Delete" }).className).not.toContain("glim-btn-neutral");
+});
+
 it("rests in the tone of the buttons around it and asks in the danger fill", () => {
   renderButton({ tone: "neutral" });
   expect(screen.getByRole("button", { name: "Delete" }).className).toContain("glim-btn-neutral");

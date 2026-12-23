@@ -586,6 +586,7 @@ export function OffsiteTargetsSection({
                 key={saveShake}
                 label={t("offsite.targets.save")}
                 labelKey="offsite.targets.save"
+                tone="accent"
                 question={risk.question}
                 warning={risk.warning}
                 onConfirm={() => void saveDraft()}

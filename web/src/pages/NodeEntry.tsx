@@ -165,6 +165,7 @@ export function NodeEntryPage() {
             <ConfirmButton
               label={t("containers.backupNow")}
               labelKey="containers.backupNow"
+              tone="accent"
               glyph={<IconBackupNow />}
               busy={starting}
               disabled={starting || missing || item?.installed === false}
