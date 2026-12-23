@@ -11,7 +11,7 @@ require (
 	github.com/containerd/errdefs v1.0.0
 	github.com/google/pprof v0.0.0-20261016150608-1facf8f91b50
 	github.com/hanwen/go-fuse/v2 v2.12.1
-	github.com/junkerderprovinz/parleyport v1.5.8
+	github.com/junkerderprovinz/parleyport v1.5.9
 	github.com/klauspost/compress v1.21.0
 	github.com/moby/moby/api v1.57.1
 	github.com/moby/moby/client v0.6.4

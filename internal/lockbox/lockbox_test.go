@@ -1,0 +1,284 @@
+package lockbox_test
+
+import (
+	"encoding/hex"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
+
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
+)
+
+const (
+	oldKey   = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+	otherKey = "ff23456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+	password = "a long enough password"
+)
+
+type machine []string
+
+func (m machine) open(t *testing.T, dir, envKey string) *lockbox.Box {
+	t.Helper()
+	b, err := lockbox.Open(dir, lockbox.Options{EnvKey: envKey, Machine: func() []string { return m }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(b.Wait)
+	return b
+}
+
+func appKey(t *testing.T, b *lockbox.Box) string {
+	t.Helper()
+	key, err := b.AppKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return key
+}
+
+func keyFile(t *testing.T, dir string) string {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(dir, "app.key")) //nolint:gosec // test file
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(raw)
+}
+
+func TestTheKeyOfAnInstallNeverChanges(t *testing.T) {
+	for name, start := range map[string]struct{ file, env string }{
+		"only the variable":       {env: oldKey},
+		"only the file":           {file: oldKey + "\n"},
+		"the variable and a file": {file: oldKey, env: oldKey},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			if start.file != "" {
+				if err := os.WriteFile(filepath.Join(dir, "app.key"), []byte(start.file), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			here := machine{"board"}
+			if got := appKey(t, here.open(t, dir, start.env)); got != oldKey {
+				t.Fatalf("the first start uses %s", got)
+			}
+			if got := appKey(t, here.open(t, dir, start.env)); got != oldKey {
+				t.Fatalf("the second start uses %s", got)
+			}
+			if got := appKey(t, here.open(t, dir, "")); got != oldKey {
+				t.Fatalf("without the variable it is %s", got)
+			}
+		})
+	}
+}
+
+func TestANewInstallDrawsItsOwnKey(t *testing.T) {
+	a, b := appKey(t, machine{"board"}.open(t, t.TempDir(), "")), appKey(t, machine{"board"}.open(t, t.TempDir(), ""))
+	if raw, err := hex.DecodeString(a); err != nil || len(raw) != 32 || a == b {
+		t.Fatalf("keys %s and %s", a, b)
+	}
+}
+
+func TestAVariableWithAnotherKeyStopsTheStart(t *testing.T) {
+	dir := t.TempDir()
+	machine{"board"}.open(t, dir, oldKey)
+	before := keyFile(t, dir)
+	b, err := lockbox.Open(dir, lockbox.Options{EnvKey: otherKey, Machine: func() []string { return machine{"board"} }})
+	if err == nil {
+		_, err = b.AppKey()
+	}
+	if err == nil || !strings.Contains(err.Error(), "APP_KEY") {
+		t.Fatalf("err = %v", err)
+	}
+	if keyFile(t, dir) != before {
+		t.Fatal("the refused start changed the key's file")
+	}
+	for _, bad := range []string{"short", strings.ToUpper(oldKey)} {
+		if _, err := lockbox.Open(t.TempDir(), lockbox.Options{EnvKey: bad}); err == nil {
+			t.Fatalf("APP_KEY=%s was taken", bad)
+		}
+	}
+}
+
+func TestADamagedKeyFileStopsTheStartAndStays(t *testing.T) {
+	for _, damaged := range []string{"", oldKey[:40], `{"version":1`} {
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, "app.key"), []byte(damaged), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := lockbox.Open(dir, lockbox.Options{}); err == nil {
+			t.Fatalf("%q was taken for a key", damaged)
+		}
+		if keyFile(t, dir) != damaged {
+			t.Fatalf("%q was replaced", damaged)
+		}
+	}
+}
+
+func TestAStartAfterACrashWhileTheKeyWasTakenOverFindsIt(t *testing.T) {
+	for _, leftover := range []string{"", `{"version":1,"ke`} {
+		dir := t.TempDir()
+		for name, content := range map[string]string{"app.key": oldKey, "app.key.sealing": leftover} {
+			if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got := appKey(t, machine{"board"}.open(t, dir, "")); got != oldKey {
+			t.Fatalf("key = %s", got)
+		}
+		if _, err := os.Stat(filepath.Join(dir, "app.key.sealing")); !os.IsNotExist(err) {
+			t.Fatalf("the leftover stayed: %v", err)
+		}
+	}
+}
+
+func TestWithAPasswordTheFolderAloneDoesNotHoldTheKey(t *testing.T) {
+	dir := t.TempDir()
+	here := machine{"board"}
+	b := here.open(t, dir, oldKey)
+	if b.Sealed() {
+		t.Fatal("sealed without a password")
+	}
+	if err := b.SetPassword("owner", password); err != nil {
+		t.Fatal(err)
+	}
+	if !b.Sealed() {
+		t.Fatal("not sealed with a password")
+	}
+	file := keyFile(t, dir)
+	if strings.Contains(file, oldKey) || strings.Contains(file, `"key"`) {
+		t.Fatal("the key is readable in its file")
+	}
+	if got := appKey(t, here.open(t, dir, "")); got != oldKey {
+		t.Fatalf("a restart gets %s", got)
+	}
+}
+
+func TestOnAnotherMachineThePasswordOrACodeOpensTheKey(t *testing.T) {
+	dir := t.TempDir()
+	b := machine{"board"}.open(t, dir, oldKey)
+	if err := b.SetPassword("owner", password); err != nil {
+		t.Fatal(err)
+	}
+	codes, err := b.NewCodes()
+	if err != nil {
+		t.Fatal(err)
+	}
+	moved := keyFile(t, dir)
+	for name, secret := range map[string]string{"password": password, "code": codes[2]} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := os.WriteFile(filepath.Join(dir, "app.key"), []byte(moved), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			there := machine{"another board"}
+			b := there.open(t, dir, "")
+			if !b.Locked() {
+				t.Fatal("another machine opened the key by itself")
+			}
+			if _, err := b.AppKey(); !errors.Is(err, sealedkey.ErrLocked) {
+				t.Fatalf("err = %v, want ErrLocked", err)
+			}
+			if err := b.Unlock("wrong"); !errors.Is(err, sealedkey.ErrWrong) {
+				t.Fatalf("err = %v, want ErrWrong", err)
+			}
+			if err := b.Unlock(secret); err != nil {
+				t.Fatal(err)
+			}
+			if got := appKey(t, b); got != oldKey {
+				t.Fatalf("key = %s", got)
+			}
+			if there.open(t, dir, "").Locked() {
+				t.Fatal("the machine does not open it after a restart")
+			}
+		})
+	}
+}
+
+func TestWhoeverStillHasTheVariableSetMovesWithoutAPassword(t *testing.T) {
+	dir := t.TempDir()
+	if err := (machine{"board"}).open(t, dir, oldKey).SetPassword("owner", password); err != nil {
+		t.Fatal(err)
+	}
+	b := machine{"another board"}.open(t, dir, oldKey)
+	if b.Locked() {
+		t.Fatal("the variable did not open the key")
+	}
+	if got := appKey(t, b); got != oldKey {
+		t.Fatalf("key = %s", got)
+	}
+}
+
+func TestAPhoneKeepsNoReadableKeyInItsFolder(t *testing.T) {
+	dir := t.TempDir()
+	phone := lockbox.Options{EnvKey: oldKey, EnvOnly: true}
+	b, err := lockbox.Open(dir, phone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if appKey(t, b) != oldKey || b.Sealed() {
+		t.Fatal("the phone's files changed their form")
+	}
+	if strings.Contains(keyFile(t, dir), `"key"`) {
+		t.Fatal("the key is readable in its file")
+	}
+	if b, err = lockbox.Open(dir, phone); err != nil || appKey(t, b) != oldKey {
+		t.Fatalf("the second start: %v", err)
+	}
+	if _, err := lockbox.Open(dir, lockbox.Options{EnvKey: otherKey, EnvOnly: true}); err == nil {
+		t.Fatal("another key was taken")
+	}
+}
+
+func TestFollowersHearWhenTheFormChanges(t *testing.T) {
+	b := machine{"board"}.open(t, t.TempDir(), "")
+	var heard []bool
+	b.Follow("test", func(sealed bool) error {
+		heard = append(heard, sealed)
+		return nil
+	})
+	for _, step := range []func() error{
+		func() error { return b.SetPassword("owner", password) },
+		func() error { return b.SetPassword("owner", password+" two") },
+		func() error { return b.RemovePassword("owner") },
+	} {
+		if err := step(); err != nil {
+			t.Fatal(err)
+		}
+		b.Wait()
+	}
+	if len(heard) != 3 || heard[0] || !heard[1] || heard[2] {
+		t.Fatalf("heard %v, want false, true, false", heard)
+	}
+}
+
+func TestAnInstallWithoutABoxKeepsEverythingInTheClear(t *testing.T) {
+	var b *lockbox.Box
+	path := filepath.Join(t.TempDir(), "file")
+	if err := b.WriteFile(path, []byte("open"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := b.ReadFile(path); err != nil || string(got) != "open" {
+		t.Fatalf("read %q, %v", got, err)
+	}
+	if b.Sealed() || b.Locked() {
+		t.Fatal("a missing box is sealed or locked")
+	}
+	if err := b.SetPassword("owner", password); err != nil {
+		t.Fatal(err)
+	}
+	if err := b.RemovePassword("owner"); err != nil {
+		t.Fatal(err)
+	}
+	b.Follow("test", func(sealed bool) error {
+		if sealed {
+			t.Error("told to seal")
+		}
+		return nil
+	})
+	b.Wait()
+}
