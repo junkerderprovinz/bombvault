@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">รหัสลับการจับคู่ รหัสผ่าน และข้อมูลเข้าสู่ระบบ</string>
     <string name="ui_file_secrets_tip">จะใส่ในไฟล์แบบเข้ารหัสเฉพาะเมื่อตั้งรหัสผ่านเท่านั้น ถ้าไม่มี คุณแค่พิมพ์คำสิบสองคำของอินสแตนซ์ตอนนำเข้า</string>
     <string name="ui_file_backups">ข้อมูลสำรองและประวัติ</string>
-    <string name="ui_file_move">ส่งออกและนำเข้า</string>
     <string name="ui_file_open">ไม่มีรหัสผ่าน</string>
     <string name="ui_file_locked">ป้องกันด้วยรหัสผ่าน</string>
     <string name="ui_file_band_tip">เมื่อตั้งรหัสผ่าน ทั้งไฟล์จะถูกเข้ารหัส และคุณนำข้อมูลเข้าสู่ระบบไปด้วยได้</string>

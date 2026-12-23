@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Paringshemmelighet, passord og innlogginger</string>
     <string name="ui_file_secrets_tip">De blir bare med i filen med et passord, og da kryptert. Mangler de, skriver du inn de tolv ordene til instansen din når du importerer.</string>
     <string name="ui_file_backups">Sikkerhetskopier og historikk</string>
-    <string name="ui_file_move">Eksporter og importer</string>
     <string name="ui_file_open">Ikke noe passord</string>
     <string name="ui_file_locked">Beskyttet med passord</string>
     <string name="ui_file_band_tip">Med et passord blir hele filen kryptert, og du kan ta med innloggingene dine.</string>

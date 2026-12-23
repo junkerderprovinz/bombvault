@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Mã bí mật ghép nối, mật khẩu và thông tin đăng nhập</string>
     <string name="ui_file_secrets_tip">Chúng chỉ được đưa vào tệp khi có mật khẩu, và khi đó được mã hóa. Nếu thiếu, bạn nhập mười hai từ của bản cài đặt khi nhập tệp.</string>
     <string name="ui_file_backups">Bản sao lưu và lịch sử</string>
-    <string name="ui_file_move">Xuất và nhập</string>
     <string name="ui_file_open">Không có mật khẩu</string>
     <string name="ui_file_locked">Được bảo vệ bằng mật khẩu</string>
     <string name="ui_file_band_tip">Khi có mật khẩu, toàn bộ tệp được mã hóa và bạn có thể mang theo thông tin đăng nhập.</string>

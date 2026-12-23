@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Segredo do emparellamento, contrasinais e datos de acceso</string>
     <string name="ui_file_secrets_tip">Só van no ficheiro se hai contrasinal, e entón cifrados. Se faltan, escribes as doce palabras da túa instancia ao importar.</string>
     <string name="ui_file_backups">Copias e historial</string>
-    <string name="ui_file_move">Exportar e importar</string>
     <string name="ui_file_open">Sen contrasinal</string>
     <string name="ui_file_locked">Protexidas con contrasinal</string>
     <string name="ui_file_band_tip">Cun contrasinal cífrase todo o ficheiro e podes levar os teus datos de acceso.</string>

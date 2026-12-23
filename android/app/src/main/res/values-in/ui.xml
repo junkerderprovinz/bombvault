@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Rahasia pemasangan, kata sandi, dan data login</string>
     <string name="ui_file_secrets_tip">Semua ini masuk ke file hanya dengan kata sandi, dan dalam keadaan terenkripsi. Kalau tidak ada, kamu mengetik dua belas kata dari instansmu saat mengimpor.</string>
     <string name="ui_file_backups">Cadangan dan riwayat</string>
-    <string name="ui_file_move">Ekspor dan impor</string>
     <string name="ui_file_open">Tanpa kata sandi</string>
     <string name="ui_file_locked">Dilindungi kata sandi</string>
     <string name="ui_file_band_tip">Dengan kata sandi, seluruh file dienkripsi dan kamu bisa membawa data loginmu.</string>

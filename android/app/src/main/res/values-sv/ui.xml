@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Parkopplingshemlighet, lösenord och inloggningar</string>
     <string name="ui_file_secrets_tip">De följer bara med i filen om den har ett lösenord, och då krypterade. Om de saknas skriver du de tolv orden för din instans när du importerar.</string>
     <string name="ui_file_backups">Säkerhetskopior och historik</string>
-    <string name="ui_file_move">Exportera och importera</string>
     <string name="ui_file_open">Inget lösenord</string>
     <string name="ui_file_locked">Skyddad med lösenord</string>
     <string name="ui_file_band_tip">Med ett lösenord krypteras hela filen, och du kan ta med dina inloggningar.</string>

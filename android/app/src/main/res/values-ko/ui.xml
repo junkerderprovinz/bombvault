@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">페어링 비밀 정보, 비밀번호, 로그인 정보</string>
     <string name="ui_file_secrets_tip">비밀번호를 정했을 때만 암호화해서 파일에 넣어요. 없으면 가져올 때 인스턴스의 열두 단어를 입력하면 돼요.</string>
     <string name="ui_file_backups">백업과 기록</string>
-    <string name="ui_file_move">내보내기와 가져오기</string>
     <string name="ui_file_open">비밀번호 없음</string>
     <string name="ui_file_locked">비밀번호로 보호됨</string>
     <string name="ui_file_band_tip">비밀번호를 정하면 파일 전체가 암호화되고 로그인 정보도 함께 담을 수 있어요.</string>

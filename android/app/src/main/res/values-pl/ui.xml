@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Sekret parowania, hasła i dane logowania</string>
     <string name="ui_file_secrets_tip">Trafiają do pliku tylko z hasłem i wtedy są zaszyfrowane. Jeśli ich zabraknie, przy imporcie wpiszesz dwanaście słów swojej instancji.</string>
     <string name="ui_file_backups">Kopie i historia</string>
-    <string name="ui_file_move">Eksport i import</string>
     <string name="ui_file_open">Bez hasła</string>
     <string name="ui_file_locked">Chronione hasłem</string>
     <string name="ui_file_band_tip">Z hasłem cały plik jest zaszyfrowany i możesz zabrać ze sobą dane logowania.</string>

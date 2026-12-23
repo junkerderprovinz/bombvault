@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Segredo do emparelhamento, senhas e dados de acesso</string>
     <string name="ui_file_secrets_tip">Eles só vão no arquivo com uma senha, e aí criptografados. Se faltarem, você digita as doze palavras da sua instância ao importar.</string>
     <string name="ui_file_backups">Backups e histórico</string>
-    <string name="ui_file_move">Exportar e importar</string>
     <string name="ui_file_open">Sem senha</string>
     <string name="ui_file_locked">Protegido por senha</string>
     <string name="ui_file_band_tip">Com uma senha, o arquivo inteiro é criptografado e você pode levar os seus dados de acesso.</string>

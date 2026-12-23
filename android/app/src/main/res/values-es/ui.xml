@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Secreto del emparejamiento, contraseñas y datos de acceso</string>
     <string name="ui_file_secrets_tip">Solo van en el archivo si hay contraseña, y entonces cifrados. Si faltan, escribes las doce palabras de tu instancia al importar.</string>
     <string name="ui_file_backups">Copias e historial</string>
-    <string name="ui_file_move">Exportar e importar</string>
     <string name="ui_file_open">Sin contraseña</string>
     <string name="ui_file_locked">Protegidas con contraseña</string>
     <string name="ui_file_band_tip">Con una contraseña se cifra todo el archivo y puedes llevarte tus datos de acceso.</string>

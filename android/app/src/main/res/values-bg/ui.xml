@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Тайна на сдвояването, пароли и данни за вход</string>
     <string name="ui_file_secrets_tip">Те влизат във файла само с парола и само шифровани. Ако липсват, при импортирането въвеждаш дванайсетте думи на инстанцията си.</string>
     <string name="ui_file_backups">Архиви и история</string>
-    <string name="ui_file_move">Експортиране и импортиране</string>
     <string name="ui_file_open">Без парола</string>
     <string name="ui_file_locked">Защитени с парола</string>
     <string name="ui_file_band_tip">С парола целият файл се шифрова и можеш да вземеш и данните си за вход.</string>

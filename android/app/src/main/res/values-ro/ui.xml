@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Secretul împerecherii, parole și date de conectare</string>
     <string name="ui_file_secrets_tip">Intră în fișier doar cu o parolă, și atunci criptate. Dacă lipsesc, scrii la import cele douăsprezece cuvinte ale instanței tale.</string>
     <string name="ui_file_backups">Copii și istoric</string>
-    <string name="ui_file_move">Exportă și importă</string>
     <string name="ui_file_open">Fără parolă</string>
     <string name="ui_file_locked">Protejate cu parolă</string>
     <string name="ui_file_band_tip">Cu o parolă, tot fișierul este criptat și îți poți lua cu tine datele de conectare.</string>

@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Pairing secret, passwords and logins</string>
     <string name="ui_file_secrets_tip">They go into the file only with a password, and then encrypted. If they are missing, you type the twelve words of your instance when you import it.</string>
     <string name="ui_file_backups">Backups and history</string>
-    <string name="ui_file_move">Export and import</string>
     <string name="ui_file_open">No password</string>
     <string name="ui_file_locked">Protected by a password</string>
     <string name="ui_file_band_tip">With a password the whole file is encrypted, and you can take your logins along.</string>

@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Pariliitoksen salaisuus, salasanat ja kirjautumiset</string>
     <string name="ui_file_secrets_tip">Ne tulevat tiedostoon vain salasanan kanssa, ja silloin salattuina. Jos ne puuttuvat, kirjoitat tuonnissa instanssisi kaksitoista sanaa.</string>
     <string name="ui_file_backups">Varmuuskopiot ja historia</string>
-    <string name="ui_file_move">Vienti ja tuonti</string>
     <string name="ui_file_open">Ei salasanaa</string>
     <string name="ui_file_locked">Suojattu salasanalla</string>
     <string name="ui_file_band_tip">Salasanalla koko tiedosto salataan, ja voit ottaa kirjautumiset mukaan.</string>

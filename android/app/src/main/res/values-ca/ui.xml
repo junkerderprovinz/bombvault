@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Secret de l\'aparellament, contrasenyes i dades d\'accés</string>
     <string name="ui_file_secrets_tip">Només van al fitxer si hi ha contrasenya, i llavors xifrats. Si falten, escrius les dotze paraules de la teva instància en importar.</string>
     <string name="ui_file_backups">Còpies i historial</string>
-    <string name="ui_file_move">Exporta i importa</string>
     <string name="ui_file_open">Sense contrasenya</string>
     <string name="ui_file_locked">Protegides amb contrasenya</string>
     <string name="ui_file_band_tip">Amb una contrasenya es xifra tot el fitxer i pots endur-te les teves dades d\'accés.</string>

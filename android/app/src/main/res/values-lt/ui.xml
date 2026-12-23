@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Susiejimo paslaptis, slaptažodžiai ir prisijungimai</string>
     <string name="ui_file_secrets_tip">Į failą jie patenka tik su slaptažodžiu ir užšifruoti. Jei jų nėra, importuodamas įvesi dvylika savo egzemplioriaus žodžių.</string>
     <string name="ui_file_backups">Kopijos ir istorija</string>
-    <string name="ui_file_move">Eksportas ir importas</string>
     <string name="ui_file_open">Be slaptažodžio</string>
     <string name="ui_file_locked">Apsaugota slaptažodžiu</string>
     <string name="ui_file_band_tip">Su slaptažodžiu užšifruojamas visas failas ir gali pasiimti savo prisijungimus.</string>

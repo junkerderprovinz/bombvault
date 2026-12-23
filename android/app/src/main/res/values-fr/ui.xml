@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Secret d\'appairage, mots de passe et identifiants</string>
     <string name="ui_file_secrets_tip">Ils ne vont dans le fichier qu\'avec un mot de passe, et alors chiffrés. S\'ils manquent, tu saisis les douze mots de ton instance à l\'importation.</string>
     <string name="ui_file_backups">Sauvegardes et historique</string>
-    <string name="ui_file_move">Exporter et importer</string>
     <string name="ui_file_open">Pas de mot de passe</string>
     <string name="ui_file_locked">Protégées par mot de passe</string>
     <string name="ui_file_band_tip">Avec un mot de passe, tout le fichier est chiffré et tu peux emporter tes identifiants.</string>

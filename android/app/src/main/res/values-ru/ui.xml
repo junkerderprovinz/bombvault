@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Секрет сопряжения, пароли и данные для входа</string>
     <string name="ui_file_secrets_tip">Они попадают в файл только с паролем и тогда в зашифрованном виде. Если их нет, при импорте ты введёшь двенадцать слов своего экземпляра.</string>
     <string name="ui_file_backups">Копии и история</string>
-    <string name="ui_file_move">Экспорт и импорт</string>
     <string name="ui_file_open">Без пароля</string>
     <string name="ui_file_locked">Защищено паролем</string>
     <string name="ui_file_band_tip">С паролем весь файл шифруется, и ты можешь взять с собой данные для входа.</string>

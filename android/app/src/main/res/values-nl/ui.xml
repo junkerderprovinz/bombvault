@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Koppelgeheim, wachtwoorden en logins</string>
     <string name="ui_file_secrets_tip">Ze komen alleen met een wachtwoord in het bestand, en dan versleuteld. Ontbreken ze, dan typ je bij het importeren de twaalf woorden van je instantie.</string>
     <string name="ui_file_backups">Back-ups en geschiedenis</string>
-    <string name="ui_file_move">Exporteren en importeren</string>
     <string name="ui_file_open">Geen wachtwoord</string>
     <string name="ui_file_locked">Beveiligd met een wachtwoord</string>
     <string name="ui_file_band_tip">Met een wachtwoord wordt het hele bestand versleuteld en kun je je logins meenemen.</string>

@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">ペアリングの秘密情報、パスワード、ログイン情報</string>
     <string name="ui_file_secrets_tip">パスワードを付けたときだけ、暗号化してファイルに入れます。入っていない場合は、読み込むときにインスタンスの12個の単語を入力します。</string>
     <string name="ui_file_backups">バックアップと履歴</string>
-    <string name="ui_file_move">書き出しと読み込み</string>
     <string name="ui_file_open">パスワードなし</string>
     <string name="ui_file_locked">パスワードで保護</string>
     <string name="ui_file_band_tip">パスワードを付けるとファイル全体が暗号化され、ログイン情報も一緒に入れられます。</string>

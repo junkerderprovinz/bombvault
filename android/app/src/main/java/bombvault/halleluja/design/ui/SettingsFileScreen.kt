@@ -104,10 +104,6 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
             if (copies.locked) {
                 SwitchRow(stringResource(R.string.ui_file_creds), copies.plan.credentials, { on -> change { setPlan(state.value.plan.copy(credentials = on)) } }, stringResource(R.string.ui_file_creds_tip))
             }
-        }
-    }
-    Card(stringResource(R.string.ui_file_move)) {
-        Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
             (step as? ImportStep.Refused)?.let {
                 GlimNotice(
                     stringResource(

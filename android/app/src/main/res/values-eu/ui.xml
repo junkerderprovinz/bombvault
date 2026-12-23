@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Parekatze sekretua, pasahitzak eta saio datuak</string>
     <string name="ui_file_secrets_tip">Pasahitzarekin bakarrik sartzen dira fitxategian, eta orduan zifratuta. Falta badira, zure instantziaren hamabi hitzak idatziko dituzu inportatzean.</string>
     <string name="ui_file_backups">Babeskopiak eta historia</string>
-    <string name="ui_file_move">Esportatu eta inportatu</string>
     <string name="ui_file_open">Pasahitzik gabe</string>
     <string name="ui_file_locked">Pasahitzarekin babestuta</string>
     <string name="ui_file_band_tip">Pasahitzarekin fitxategi osoa zifratzen da, eta zure saio datuak eraman ditzakezu.</string>

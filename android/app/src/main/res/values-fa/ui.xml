@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">راز جفت‌سازی، رمزها و اطلاعات ورود</string>
     <string name="ui_file_secrets_tip">فقط با رمز عبور و به شکل رمزنگاری‌شده وارد فایل می‌شوند. اگر نباشند، موقع وارد کردن فایل دوازده کلمهٔ نمونه‌ات را می‌نویسی.</string>
     <string name="ui_file_backups">پشتیبان‌ها و تاریخچه</string>
-    <string name="ui_file_move">خروجی گرفتن و وارد کردن</string>
     <string name="ui_file_open">بدون گذرواژه</string>
     <string name="ui_file_locked">محافظت‌شده با گذرواژه</string>
     <string name="ui_file_band_tip">با رمز عبور کل فایل رمزنگاری می‌شه و می‌تونی اطلاعات ورودت را هم همراه ببری.</string>

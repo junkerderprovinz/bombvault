@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Pörunarleyndarmál, lykilorð og innskráningar</string>
     <string name="ui_file_secrets_tip">Þau fara aðeins í skrána með lykilorði og eru þá dulkóðuð. Ef þau vantar slærðu inn orðin tólf frá tilvikinu þínu við innflutning.</string>
     <string name="ui_file_backups">Afrit og saga</string>
-    <string name="ui_file_move">Flytja út og inn</string>
     <string name="ui_file_open">Ekkert lykilorð</string>
     <string name="ui_file_locked">Varið með lykilorði</string>
     <string name="ui_file_band_tip">Með lykilorði er öll skráin dulkóðuð og þú getur tekið innskráningarnar með.</string>

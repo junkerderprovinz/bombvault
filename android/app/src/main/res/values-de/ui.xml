@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Kopplungsgeheimnis, Passwörter und Zugangsdaten</string>
     <string name="ui_file_secrets_tip">Sie kommen nur mit einem Passwort in die Datei, und dann verschlüsselt. Fehlen sie, tippst du beim Import die zwölf Wörter deiner Instanz.</string>
     <string name="ui_file_backups">Sicherungen und Verlauf</string>
-    <string name="ui_file_move">Exportieren und importieren</string>
     <string name="ui_file_open">Ohne Passwort</string>
     <string name="ui_file_locked">Mit Passwort geschützt</string>
     <string name="ui_file_band_tip">Mit Passwort wird die ganze Datei verschlüsselt, und du kannst deine Zugangsdaten mitsichern.</string>

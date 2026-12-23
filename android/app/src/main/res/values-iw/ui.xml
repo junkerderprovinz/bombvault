@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">סוד הצימוד, סיסמאות ופרטי התחברות</string>
     <string name="ui_file_secrets_tip">הם נכנסים לקובץ רק עם סיסמה, ואז מוצפנים. אם הם חסרים, תקליד בייבוא את שתים עשרה המילים של המופע שלך.</string>
     <string name="ui_file_backups">גיבויים והיסטוריה</string>
-    <string name="ui_file_move">ייצוא וייבוא</string>
     <string name="ui_file_open">בלי סיסמה</string>
     <string name="ui_file_locked">מוגן בסיסמה</string>
     <string name="ui_file_band_tip">עם סיסמה כל הקובץ מוצפן, ואפשר לקחת גם את פרטי ההתחברות.</string>

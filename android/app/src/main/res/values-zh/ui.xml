@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">配对密钥、密码和登录信息</string>
     <string name="ui_file_secrets_tip">只有设了密码，它们才会加密后放入文件。如果没有放入，导入时输入实例的十二个单词就行。</string>
     <string name="ui_file_backups">备份和历史记录</string>
-    <string name="ui_file_move">导出和导入</string>
     <string name="ui_file_open">没有密码</string>
     <string name="ui_file_locked">已设密码保护</string>
     <string name="ui_file_band_tip">设了密码，整个文件都会加密，你还可以把登录信息一起带上。</string>

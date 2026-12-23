@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Rahsia gandingan, kata laluan dan butiran log masuk</string>
     <string name="ui_file_secrets_tip">Ia dimasukkan ke dalam fail hanya dengan kata laluan, dan kemudian disulitkan. Jika tiada, anda menaip dua belas perkataan instans anda semasa mengimport.</string>
     <string name="ui_file_backups">Sandaran dan sejarah</string>
-    <string name="ui_file_move">Eksport dan import</string>
     <string name="ui_file_open">Tiada kata laluan</string>
     <string name="ui_file_locked">Dilindungi kata laluan</string>
     <string name="ui_file_band_tip">Dengan kata laluan, seluruh fail disulitkan dan anda boleh membawa butiran log masuk anda.</string>

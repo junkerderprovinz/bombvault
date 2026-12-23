@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Skrivnost seznanitve, gesla in prijave</string>
     <string name="ui_file_secrets_tip">V datoteko gredo samo z geslom in takrat šifrirani. Če manjkajo, ob uvozu vpišeš dvanajst besed svoje instance.</string>
     <string name="ui_file_backups">Varnostne kopije in zgodovina</string>
-    <string name="ui_file_move">Izvoz in uvoz</string>
     <string name="ui_file_open">Brez gesla</string>
     <string name="ui_file_locked">Zaščiteno z geslom</string>
     <string name="ui_file_band_tip">Z geslom je šifrirana celotna datoteka in s seboj lahko vzameš tudi prijave.</string>

@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Μυστικό σύζευξης, κωδικοί και στοιχεία σύνδεσης</string>
     <string name="ui_file_secrets_tip">Μπαίνουν στο αρχείο μόνο με κωδικό και τότε κρυπτογραφημένα. Αν λείπουν, γράφεις στην εισαγωγή τις δώδεκα λέξεις της παρουσίας σου.</string>
     <string name="ui_file_backups">Αντίγραφα και ιστορικό</string>
-    <string name="ui_file_move">Εξαγωγή και εισαγωγή</string>
     <string name="ui_file_open">Χωρίς κωδικό</string>
     <string name="ui_file_locked">Προστατεύονται με κωδικό</string>
     <string name="ui_file_band_tip">Με κωδικό κρυπτογραφείται όλο το αρχείο και μπορείς να πάρεις μαζί και τα στοιχεία σύνδεσής σου.</string>

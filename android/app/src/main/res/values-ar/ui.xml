@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">سر الاقتران وكلمات المرور وبيانات الدخول</string>
     <string name="ui_file_secrets_tip">لا تدخل الملف إلا بكلمة مرور، وتكون مشفّرة. إذا لم تكن فيه، تكتب الكلمات الاثنتي عشرة لمثيلك عند الاستيراد.</string>
     <string name="ui_file_backups">النسخ والسجل</string>
-    <string name="ui_file_move">التصدير والاستيراد</string>
     <string name="ui_file_open">بدون كلمة مرور</string>
     <string name="ui_file_locked">محمية بكلمة مرور</string>
     <string name="ui_file_band_tip">مع كلمة مرور يُشفّر الملف كله، ويمكنك أن تأخذ بيانات الدخول معك.</string>

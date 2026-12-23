@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Párovacie tajomstvo, heslá a prihlasovacie údaje</string>
     <string name="ui_file_secrets_tip">Do súboru sa dostanú iba s heslom, a to zašifrované. Ak chýbajú, pri importe zadáš dvanásť slov svojej inštancie.</string>
     <string name="ui_file_backups">Zálohy a história</string>
-    <string name="ui_file_move">Export a import</string>
     <string name="ui_file_open">Bez hesla</string>
     <string name="ui_file_locked">Chránené heslom</string>
     <string name="ui_file_band_tip">S heslom sa zašifruje celý súbor a môžeš si vziať so sebou aj prihlasovacie údaje.</string>

@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Párosítási titok, jelszavak és bejelentkezések</string>
     <string name="ui_file_secrets_tip">Csak jelszóval kerülnek a fájlba, és akkor titkosítva. Ha hiányoznak, importáláskor a példányod tizenkét szavát írod be.</string>
     <string name="ui_file_backups">Mentések és előzmények</string>
-    <string name="ui_file_move">Exportálás és importálás</string>
     <string name="ui_file_open">Nincs jelszó</string>
     <string name="ui_file_locked">Jelszóval védve</string>
     <string name="ui_file_band_tip">Jelszóval az egész fájl titkosítva lesz, és a bejelentkezéseidet is magaddal viheted.</string>

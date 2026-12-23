@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Segreto dell\'associazione, password e dati di accesso</string>
     <string name="ui_file_secrets_tip">Vanno nel file solo con una password, e allora cifrati. Se mancano, quando importi il file scrivi le dodici parole della tua istanza.</string>
     <string name="ui_file_backups">Backup e cronologia</string>
-    <string name="ui_file_move">Esporta e importa</string>
     <string name="ui_file_open">Nessuna password</string>
     <string name="ui_file_locked">Protetti da password</string>
     <string name="ui_file_band_tip">Con una password tutto il file è cifrato e puoi portare con te i dati di accesso.</string>

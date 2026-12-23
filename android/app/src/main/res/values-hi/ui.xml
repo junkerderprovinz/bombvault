@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">पेयरिंग की गुप्त कुंजी, पासवर्ड और लॉगिन</string>
     <string name="ui_file_secrets_tip">ये सिर्फ़ पासवर्ड होने पर फ़ाइल में जाते हैं, और तब एन्क्रिप्ट होकर। अगर ये न हों, तो इंपोर्ट करते समय अपने इंस्टेंस के बारह शब्द डालो।</string>
     <string name="ui_file_backups">बैकअप और इतिहास</string>
-    <string name="ui_file_move">एक्सपोर्ट और इंपोर्ट</string>
     <string name="ui_file_open">कोई पासवर्ड नहीं</string>
     <string name="ui_file_locked">पासवर्ड से सुरक्षित</string>
     <string name="ui_file_band_tip">पासवर्ड रखने पर पूरी फ़ाइल एन्क्रिप्ट हो जाती है, और तुम अपने लॉगिन भी साथ ले जा सकते हो।</string>

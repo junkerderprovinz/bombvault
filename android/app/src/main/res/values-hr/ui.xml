@@ -402,7 +402,6 @@
     <string name="ui_file_secrets">Tajna uparivanja, lozinke i prijave</string>
     <string name="ui_file_secrets_tip">U datoteku idu samo uz lozinku, i to šifrirano. Ako nedostaju, pri uvozu upisuješ dvanaest riječi svoje instance.</string>
     <string name="ui_file_backups">Sigurnosne kopije i povijest</string>
-    <string name="ui_file_move">Izvoz i uvoz</string>
     <string name="ui_file_open">Bez lozinke</string>
     <string name="ui_file_locked">Zaštićeno lozinkom</string>
     <string name="ui_file_band_tip">S lozinkom je cijela datoteka šifrirana, a možeš ponijeti i svoje prijave.</string>
