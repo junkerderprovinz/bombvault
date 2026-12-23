@@ -19904,13 +19904,9 @@ func (s *Service) writeRcloneFile(encB64 string) error {
 	if s.cfg.Box.Sealed() {
 		plain = lockbox.SealRclone(s.cfg.AppKey, plain)
 	}
-	if err := os.WriteFile(p, plain, 0o600); err != nil {
+	// A run may start while the file is written, and must not meet half of it.
+	if err := lockbox.Replace(p, plain, 0o600); err != nil {
 		return fmt.Errorf("write rclone conf: %w", err)
-	}
-	// WriteFile sets the mode only when it creates the file, and an older file
-	// with looser permissions would leave cleartext cloud credentials readable.
-	if err := os.Chmod(p, 0o600); err != nil {
-		return fmt.Errorf("chmod rclone conf: %w", err)
 	}
 	return nil
 }

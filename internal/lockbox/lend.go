@@ -54,12 +54,12 @@ func (b *Box) Lend(path string) error {
 	dir, err := b.lentTo()
 	if err == nil {
 		copied = filepath.Join(dir, filepath.Base(path))
-		err = replace(copied, plain, 0o600)
+		err = Replace(copied, plain, 0o600)
 	}
 	if err != nil {
 		return fmt.Errorf("keep %s outside the data folder: %w", filepath.Base(path), err)
 	}
-	if err := replace(path+SealedSuffix, Seal(b.Key(), plain), 0o600); err != nil {
+	if err := Replace(path+SealedSuffix, Seal(b.Key(), plain), 0o600); err != nil {
 		return err
 	}
 	link := path + ".link"
@@ -79,7 +79,7 @@ func (b *Box) Lend(path string) error {
 // giveBack puts a lent file back into the folder. was is where path linked to.
 func giveBack(path string, plain []byte, was string) error {
 	if info, err := os.Lstat(path); err != nil || !info.Mode().IsRegular() {
-		if err := replace(path, plain, 0o600); err != nil {
+		if err := Replace(path, plain, 0o600); err != nil {
 			return err
 		}
 	}

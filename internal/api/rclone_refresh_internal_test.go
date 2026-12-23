@@ -40,6 +40,35 @@ func TestATokenRcloneRefreshedOutlivesARestart(t *testing.T) {
 	}
 }
 
+func TestRewritingTheRcloneConfigReplacesTheFileInOneStep(t *testing.T) {
+	f := newPlacementFixture(t)
+	f.rcloneConf(boxSignedIn)
+	path := f.svc.rcloneConfPath()
+	// The second name keeps the old file, so writing into it would show.
+	old := path + ".old"
+	if err := os.Link(path, old); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("[box]\ntype = box\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := f.svc.WriteRcloneConfFile(); err != nil {
+		t.Fatal(err)
+	}
+
+	left, err := os.ReadFile(old)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(left) != "[box]\ntype = box\n" {
+		t.Fatalf("the old file was overwritten in place: %q", left)
+	}
+	if got := f.svc.rcloneFile(); !strings.Contains(got, `"first"`) {
+		t.Fatalf("rclone.conf = %q, want the stored sign-in", got)
+	}
+}
+
 func TestATokenRcloneRefreshedOutlivesAnotherRemoteBeingAdded(t *testing.T) {
 	f := newPlacementFixture(t)
 	f.rcloneConf(boxSignedIn)

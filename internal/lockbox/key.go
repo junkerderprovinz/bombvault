@@ -94,7 +94,7 @@ func (k *keyFile) create(envKey string) error {
 }
 
 func (k *keyFile) writeBare(key []byte) error {
-	if err := replace(k.opts.Path, []byte(hex.EncodeToString(key)), 0o600); err != nil {
+	if err := Replace(k.opts.Path, []byte(hex.EncodeToString(key)), 0o600); err != nil {
 		return err
 	}
 	// Makes the rename durable where a folder can be synced, since a database

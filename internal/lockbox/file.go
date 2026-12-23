@@ -81,11 +81,10 @@ func (b *Box) ReadFile(path string) ([]byte, error) {
 	return plain, nil
 }
 
-// WriteFile replaces the file at path in the form in use. A crash leaves the
-// old file or the new one.
+// WriteFile replaces the file at path in the form in use.
 func (b *Box) WriteFile(path string, data []byte, perm fs.FileMode) error {
 	if b == nil {
-		return replace(path, data, perm)
+		return Replace(path, data, perm)
 	}
 	b.writing.Lock()
 	defer b.writing.Unlock()
@@ -96,7 +95,7 @@ func (b *Box) write(path string, data []byte, perm fs.FileMode) error {
 	if b.Sealed() {
 		data = Seal(b.Key(), data)
 	}
-	return replace(path, data, perm)
+	return Replace(path, data, perm)
 }
 
 // Rewrite brings the file at path into the form in use. A missing one is fine.
@@ -142,7 +141,9 @@ func (b *Box) RewriteDir(dir string) error {
 	return errors.Join(append(errs, err)...)
 }
 
-func replace(path string, data []byte, perm fs.FileMode) error {
+// Replace writes the file at path as it is, in one step. A reader or a crash
+// meets the old file or the new one.
+func Replace(path string, data []byte, perm fs.FileMode) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
