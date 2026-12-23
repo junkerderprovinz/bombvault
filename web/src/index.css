@@ -8220,6 +8220,42 @@ a.glim-version-number {
     font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
     font-variant-numeric: tabular-nums;
   }
+  /* The encryption card's codes are too long for two in a row. */
+  .glim-signin-tile-codes--long {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+  /* The encryption card's band takes the accent as a tint, and the warning hue
+     while something is still readable. */
+  .glim-backup-guard {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-10);
+    padding: var(--space-8);
+    border-radius: var(--radius-nested);
+    background-color: color-mix(in oklab, var(--accent) 12%, var(--stone-surface2));
+  }
+  .glim-backup-guard--warn { background-color: color-mix(in oklab, var(--status-warn-solid) 12%, var(--stone-surface2)); }
+  .glim-backup-lock {
+    flex: none;
+    color: var(--accent-glyph);
+  }
+  .glim-backup-guard--warn .glim-backup-lock { color: var(--status-warn-solid); }
+  .glim-backup-guard-text {
+    flex: 1 1 14rem;
+    min-width: 0;
+  }
+  .glim-backup-guard-title {
+    margin: 0;
+    font-weight: 600;
+    color: var(--stone-text);
+  }
+  .glim-backup-guard-line {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-subline);
+    color: var(--stone-text-sub);
+  }
   /* A notice: a sentence inside a card on the soft wash of a state hue, one
      button under it at most and the cross that dismisses it at the end of its
      first line (Notice). UnavailableNotice is the same frame on the warn wash,

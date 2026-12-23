@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "../components/Sidebar";
 import { BottomNav } from "../components/mobile/BottomNav";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { getSettings, getAuth, getHealth, getDesktopStart, type Settings } from "../lib/api";
+import { getSettings, getAuth, getHealth, getDesktopStart, type AuthStatusResponse, type Settings } from "../lib/api";
 import { useIsDesktop } from "../lib/useMediaQuery";
 import { ANDROID, DESKTOP, RESCUE, desktopOnly, serverOnly, usePlatform } from "../lib/usePlatform";
 import { SignInReauthWindow } from "@glimstone/react/SignInReauthWindow";
@@ -41,12 +41,19 @@ function releaseTag(version: string): string | null {
 // "blocked" means a password is set and this browser is not signed in.
 type AuthGateState = "loading" | "pass" | "blocked" | "sealed";
 
+// Somebody let in because the sign-in is turned off has no session to end.
+function offersSignOut(auth: AuthStatusResponse): boolean {
+  return auth.enabled && !auth.signInOff;
+}
+
+function needsSignIn(auth: AuthStatusResponse): boolean {
+  return auth.enabled && !auth.authed && !auth.waitsForKey;
+}
+
 export function Layout() {
   const [settings, setSettings] = useState<Settings | null>(null);
   const [authGate, setAuthGate] = useState<AuthGateState>("loading");
-  // Whether a password is set at all, which decides if the sidebar offers a
-  // sign-out row. authGate only says whether this browser may enter.
-  const [authEnabled, setAuthEnabled] = useState(false);
+  const [signOutOffered, setSignOutOffered] = useState(false);
   // A page opened through the relay can neither sign in nor out.
   const [relayed, setRelayed] = useState(false);
   // The running release tag, for the release notes in the What's new window.
@@ -167,11 +174,11 @@ export function Layout() {
   const checkAuth = useCallback(() => {
     getAuth()
       .then((res) => {
-        setAuthEnabled(res.enabled);
+        setSignOutOffered(offersSignOut(res));
         setRelayed(res.relayed === true);
         if (res.waitsForKey) {
           setAuthGate("sealed");
-        } else if (res.enabled && !res.authed) {
+        } else if (needsSignIn(res)) {
           setAuthGate("blocked");
         } else {
           setAuthGate("pass");
@@ -188,8 +195,20 @@ export function Layout() {
     checkAuth();
   }, [checkAuth]);
 
-  // The switch for the sign-in decides what this page may still open.
-  useEffect(() => signIn.subscribe(() => void getAuth().catch(() => undefined)), []);
+  // The switch for the sign-in decides what this page may still open. The gate
+  // only closes here, because the sign-in page opens it once it is done.
+  useEffect(
+    () =>
+      signIn.subscribe(() => {
+        getAuth()
+          .then((res) => {
+            setSignOutOffered(offersSignOut(res));
+            if (needsSignIn(res)) setAuthGate("blocked");
+          })
+          .catch(() => undefined);
+      }),
+    [],
+  );
 
   // Settings decide which domain tabs the sidebar shows.
   const loadSettings = useCallback(() => {
@@ -424,7 +443,7 @@ export function Layout() {
               to both shells. */}
           {isDesktop ? (
             <>
-              <Sidebar settings={settings} authEnabled={authEnabled && !relayed} desktop={phone ? "android" : desktopApp} />
+              <Sidebar settings={settings} authEnabled={signOutOffered && !relayed} desktop={phone ? "android" : desktopApp} />
               {scroller}
             </>
           ) : (
@@ -432,7 +451,7 @@ export function Layout() {
               {scroller}
               <BottomNav
                 settings={settings}
-                authEnabled={authEnabled}
+                authEnabled={signOutOffered}
                 relayed={relayed}
                 scrollMainToTop={scrollMainToTop}
               />
