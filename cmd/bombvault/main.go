@@ -205,6 +205,15 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	if cfg.Box.Locked() {
+		err := waitForKey(&cfg)
+		if errors.Is(err, context.Canceled) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+	}
 	st, err := boot.OpenStore(cfg)
 	if err != nil {
 		return err
@@ -222,6 +231,7 @@ func run() error {
 	// the user authorizes the public key on the host (shown in Settings). virsh
 	// then runs ON the host over SSH.
 	sc := sshconn.New(cfg.LibvirtHost, cfg.LibvirtSSHUser, cfg.LibvirtSSHPort, cfg.DataDir, cfg.LibvirtURI)
+	cfg.Box.Follow("SSH key", func(bool) error { return cfg.Box.Lend(sc.KeyPath()) })
 	if err := sc.EnsureKey(); err != nil {
 		log.Printf("sshconn: ensure key: %v", err) // non-fatal: VM backup stays unavailable until fixed
 	}
@@ -436,6 +446,19 @@ func joinGroup(node bool, svc groupMember, routes http.Handler) func() {
 		svc.CloseNodeLinks()
 		svc.StopGroup()
 	}
+}
+
+// waitForKey asks for the password of settings that came from another machine.
+func waitForKey(cfg *config.Config) error {
+	if cfg.Mode == config.ModeNode {
+		return errors.New("the settings are encrypted, and this machine cannot open them. A node has no page to enter the password on, so start once with MODE=full and enter it there")
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	if err := api.WaitForKey(ctx, *cfg, web.DistFS()); err != nil {
+		return err
+	}
+	return cfg.TakeKey()
 }
 
 // serveNode runs a node until a signal stops it. It keeps the anomaly engine

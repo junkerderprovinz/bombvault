@@ -432,8 +432,12 @@ func (s *Service) bootOnHome(ctx context.Context, setID, snap string) (bootdrill
 	}
 }
 
+func (s *Service) bootScreensDir() string {
+	return filepath.Join(s.cfg.DataDir, "boot-drill", "screens")
+}
+
 func (s *Service) bootScreenPath(setID string) string {
-	return filepath.Join(s.cfg.DataDir, "boot-drill", "screens", setID+".png")
+	return filepath.Join(s.bootScreensDir(), setID+".png")
 }
 
 // recordBootDrill keeps how a start test went, and the last screen it saw
@@ -452,10 +456,7 @@ func (s *Service) recordBootDrill(setID, snap string, res bootdrill.Result, serv
 	}
 	screen := s.bootScreenPath(setID)
 	if len(res.Screenshot) > 0 {
-		if err := os.MkdirAll(filepath.Dir(screen), 0o700); err != nil {
-			return err
-		}
-		if err := os.WriteFile(screen, res.Screenshot, 0o600); err != nil {
+		if err := s.cfg.Box.WriteFile(screen, res.Screenshot, 0o600); err != nil {
 			return err
 		}
 	} else {
@@ -643,7 +644,7 @@ func (h *Handler) handleDiskBootScreen(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	b, err := os.ReadFile(h.svc.bootScreenPath(set.ID))
+	b, err := h.cfg.Box.ReadFile(h.svc.bootScreenPath(set.ID))
 	if err != nil {
 		http.NotFound(w, r)
 		return

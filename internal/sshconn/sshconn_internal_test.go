@@ -46,7 +46,7 @@ func TestSSHArgsCarryRequiredOptions(t *testing.T) {
 		!strings.Contains(joined, c.knownHostsPath()) {
 		t.Errorf("sshArgs does not pin our own known_hosts: %v", args)
 	}
-	if !strings.Contains(joined, c.keyPath()) {
+	if !strings.Contains(joined, c.KeyPath()) {
 		t.Errorf("sshArgs does not pass our own key: %v", args)
 	}
 
@@ -125,7 +125,7 @@ func TestWriteSSHConfigUsesOwnKeyAndKnownHosts(t *testing.T) {
 	cfg := string(raw)
 	for _, want := range []string{
 		"Host *",
-		filepath.ToSlash(c.keyPath()),
+		filepath.ToSlash(c.KeyPath()),
 		filepath.ToSlash(c.knownHostsPath()),
 		"StrictHostKeyChecking acc",
 	} {
@@ -162,7 +162,7 @@ func TestWriteSSHConfigReplacesItsOwnFile(t *testing.T) {
 	c := testConn(t)
 	for name, old := range map[string]string{
 		"marked":       sshConfigMark + "Host *\n  IdentityFile /elsewhere/id_ed25519\n",
-		"before marks": "Host *\n  IdentityFile " + filepath.ToSlash(c.keyPath()) + "\n  BatchMode yes\n",
+		"before marks": "Host *\n  IdentityFile " + filepath.ToSlash(c.KeyPath()) + "\n  BatchMode yes\n",
 	} {
 		t.Run(name, func(t *testing.T) {
 			home := t.TempDir()
@@ -355,10 +355,10 @@ func TestIsolatedConnReadsNoConfigAndOffersOnlyItsOwnKey(t *testing.T) {
 			t.Errorf("sshArgs lost %q: %v", want, args)
 		}
 	}
-	if c.keyPath() != filepath.Join(keyDir, "id_ed25519") || c.knownHostsPath() != filepath.Join(keyDir, "known_hosts") {
-		t.Errorf("key %q and known_hosts %q are not in the Conn's own directory", c.keyPath(), c.knownHostsPath())
+	if c.KeyPath() != filepath.Join(keyDir, "id_ed25519") || c.knownHostsPath() != filepath.Join(keyDir, "known_hosts") {
+		t.Errorf("key %q and known_hosts %q are not in the Conn's own directory", c.KeyPath(), c.knownHostsPath())
 	}
-	if strings.Contains(joined, host.keyPath()) || strings.Contains(joined, host.knownHostsPath()) {
+	if strings.Contains(joined, host.KeyPath()) || strings.Contains(joined, host.knownHostsPath()) {
 		t.Errorf("an isolated Conn carries the libvirt host's key or known_hosts: %v", args)
 	}
 	if got := args[len(args)-1]; got != "replica@backup.lan" {
@@ -387,8 +387,8 @@ func TestIsolatedConnsShareAKeyAndPinTheirHostsApart(t *testing.T) {
 	keyDir := filepath.Join(t.TempDir(), "ssh-replica")
 	a := NewIsolated("a.lan", "root", "", keyDir, filepath.Join(keyDir, "s1", "known_hosts"))
 	b := NewIsolated("b.lan", "root", "", keyDir, filepath.Join(keyDir, "s2", "known_hosts"))
-	if a.keyPath() != b.keyPath() {
-		t.Errorf("keys %q and %q differ, want one shared key", a.keyPath(), b.keyPath())
+	if a.KeyPath() != b.KeyPath() {
+		t.Errorf("keys %q and %q differ, want one shared key", a.KeyPath(), b.KeyPath())
 	}
 	if a.knownHostsPath() == b.knownHostsPath() {
 		t.Errorf("both hosts pin into %q", a.knownHostsPath())
@@ -410,7 +410,7 @@ func TestIsolatedConnResolvesToItsOwnKeyOnly(t *testing.T) {
 	if err := os.MkdirAll(c.dir, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(c.keyPath(), nil, 0o600); err != nil {
+	if err := os.WriteFile(c.KeyPath(), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	out, err := exec.Command(sshBinary, append([]string{"-G"}, c.sshArgs()...)...).Output() //nolint:gosec // G204: the argv is built from this test's own values

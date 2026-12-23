@@ -144,10 +144,10 @@ func TestTheKitOfAnInstallThatAdoptedNothingKeepsItsWording(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	dash := string(rune(0x2014))
 	wantOn := "## Encryption\n\n" +
 		"Status: ENABLED\n\n" +
-		"APP_KEY (the master key " + dash + " recreate the BombVault container with this exact value):\n\n" +
+		"APP_KEY (the master key: a new BombVault reads it from this kit under Restore,\n" +
+		"Emergency, or takes it as the APP_KEY variable on its first start):\n\n" +
 		"    " + key + "\n\n" +
 		"restic repository password (derived from APP_KEY; use this with plain restic):\n\n" +
 		"    " + restickey.Derive(key) + "\n\n" +

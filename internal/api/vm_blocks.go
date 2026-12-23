@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/backup"
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 	"github.com/junkerderprovinz/bombvault/internal/nbd"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
@@ -264,7 +265,7 @@ func (s *Service) dropBlockCheckpoints(ctx context.Context, name string) {
 	if err := endLeftoverBlockJob(ctx, bb, name); err != nil {
 		log.Printf("api: vm %q: %v", name, err) //nolint:gosec // G706: %q-quoted
 	}
-	if kept != "" {
+	if kept.path != "" {
 		if def, err := kept.Load(); err == nil && def != "" {
 			if err := bb.CheckpointRedefine(ctx, name, def, false); err != nil {
 				log.Printf("api: vm %q: restore checkpoint to delete it: %v", name, err) //nolint:gosec // G706: %q-quoted
@@ -320,18 +321,23 @@ func (s *Service) SweepBlockBackupLeftovers(ctx context.Context) {
 	}
 }
 
+const vmCheckpointsDir = "vm-checkpoints"
+
 // blockCheckpointFile keeps the definition of a VM's checkpoint between
 // changed-block backups, one file per VM target.
-type blockCheckpointFile string
+type blockCheckpointFile struct {
+	path string
+	box  *lockbox.Box
+}
 
-var _ backup.CheckpointStore = blockCheckpointFile("")
+var _ backup.CheckpointStore = blockCheckpointFile{}
 
 func (s *Service) blockCheckpointFile(targetID string) blockCheckpointFile {
-	return blockCheckpointFile(filepath.Join(s.cfg.DataDir, "vm-checkpoints", targetID+".xml"))
+	return blockCheckpointFile{path: filepath.Join(s.cfg.DataDir, vmCheckpointsDir, targetID+".xml"), box: s.cfg.Box}
 }
 
 func (f blockCheckpointFile) Load() (string, error) {
-	b, err := os.ReadFile(string(f))
+	b, err := f.box.ReadFile(f.path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return "", nil
 	}
@@ -339,18 +345,11 @@ func (f blockCheckpointFile) Load() (string, error) {
 }
 
 func (f blockCheckpointFile) Save(def string) error {
-	if err := os.MkdirAll(filepath.Dir(string(f)), 0o700); err != nil {
-		return err
-	}
-	tmp := string(f) + ".tmp"
-	if err := os.WriteFile(tmp, []byte(def), 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, string(f))
+	return f.box.WriteFile(f.path, []byte(def), 0o600)
 }
 
 func (f blockCheckpointFile) clear() {
-	if err := os.Remove(string(f)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+	if err := os.Remove(f.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
 		log.Printf("api: remove kept checkpoint: %v", err)
 	}
 }

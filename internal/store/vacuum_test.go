@@ -1,6 +1,7 @@
 package store_test
 
 import (
+	"context"
 	"path/filepath"
 	"testing"
 
@@ -9,7 +10,7 @@ import (
 
 // VACUUM INTO needs an on-disk source, so this test opens a real database
 // instead of using OpenMem.
-func TestVacuumIntoProducesConsistentSnapshot(t *testing.T) {
+func TestACopyOfTheDatabaseIsConsistent(t *testing.T) {
 	db, err := store.Open(filepath.Join(t.TempDir(), "src.sqlite"))
 	if err != nil {
 		t.Fatalf("open source db: %v", err)
@@ -30,8 +31,8 @@ func TestVacuumIntoProducesConsistentSnapshot(t *testing.T) {
 	}
 
 	dst := filepath.Join(t.TempDir(), "snap.sqlite")
-	if err := r.VacuumInto(dst); err != nil {
-		t.Fatalf("VacuumInto: %v", err)
+	if err := r.CopyTo(context.Background(), dst, nil); err != nil {
+		t.Fatalf("CopyTo: %v", err)
 	}
 
 	snapDB, err := store.Open(dst)

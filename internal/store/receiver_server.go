@@ -110,8 +110,18 @@ func (r *Repo) SetReceiverNodeAddress(url, caPEM string) error {
 // DeleteReceiverServer forgets the receiving server and takes back the logins
 // it handed out. Its container and data are left alone.
 func (r *Repo) DeleteReceiverServer() error {
-	if _, err := r.db.Exec(`DELETE FROM receiver_server WHERE id = 1;
-		UPDATE receiver_logins SET password_enc = x'', revoked_at = ? WHERE revoked_at = 0;`, time.Now().Unix()); err != nil {
+	tx, err := r.db.Begin()
+	if err != nil {
+		return fmt.Errorf("DeleteReceiverServer: %w", err)
+	}
+	defer tx.Rollback() //nolint:errcheck // no-op after Commit
+	if _, err := tx.Exec(`DELETE FROM receiver_server WHERE id = 1`); err != nil {
+		return fmt.Errorf("DeleteReceiverServer: %w", err)
+	}
+	if _, err := tx.Exec(`UPDATE receiver_logins SET password_enc = x'', revoked_at = ? WHERE revoked_at = 0`, time.Now().Unix()); err != nil {
+		return fmt.Errorf("DeleteReceiverServer: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("DeleteReceiverServer: %w", err)
 	}
 	return nil

@@ -12,6 +12,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -37,6 +38,9 @@ type Rclone struct {
 	// Bin is the binary to run, "rclone" when empty.
 	Bin    string
 	Config string
+	// Env is what rclone needs besides Config, such as the password of an
+	// encrypted one.
+	Env []string
 
 	mu       sync.Mutex
 	backends map[string]Backend
@@ -66,7 +70,7 @@ func (r *Rclone) command(ctx context.Context, env []string, args ...string) *exe
 		bin = "rclone"
 	}
 	cmd := exec.CommandContext(ctx, bin, args...) //nolint:gosec // G204: fixed subcommands; secrets travel in the environment or on stdin, except a login token rclone's setup uses up at once
-	cmd.Env = append(append(os.Environ(), "RCLONE_CONFIG="+r.Config), env...)
+	cmd.Env = slices.Concat(os.Environ(), []string{"RCLONE_CONFIG=" + r.Config}, r.Env, env)
 	nowindow.Hide(cmd)
 	return cmd
 }

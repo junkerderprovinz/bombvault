@@ -35,15 +35,15 @@ type aboutResult struct {
 	Total *int64
 }
 
-// rcloneAbout asks an rclone remote how much room it has, using this
-// instance's own rclone configuration rather than whatever the process
-// environment happens to carry. An empty bin runs the rclone on PATH.
-func rcloneAbout(ctx context.Context, bin, configPath, remote string) (aboutResult, error) {
+// rcloneAbout asks an rclone remote how much room it has. env names the
+// rclone configuration, which is this instance's own rather than whatever the
+// process environment happens to carry. An empty bin runs the rclone on PATH.
+func rcloneAbout(ctx context.Context, bin, remote string, env ...string) (aboutResult, error) {
 	ctx, cancel := context.WithTimeout(ctx, rcloneAboutTimeout)
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, cmp.Or(bin, "rclone"), rcloneAboutArgs(remote)...) //nolint:gosec // G204: the remote comes from a stored repository location
-	cmd.Env = append(os.Environ(), "RCLONE_CONFIG="+configPath)
+	cmd.Env = append(os.Environ(), env...)
 	nowindow.Hide(cmd)
 	out, err := cmd.Output()
 	if err != nil {

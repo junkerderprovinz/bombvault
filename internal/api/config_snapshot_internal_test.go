@@ -12,7 +12,7 @@ import (
 
 // TestStageConfigSnapshot: the staging dir holds a VACUUM INTO copy of the
 // database plus rclone.conf and the ssh keypair. The store is opened on disk so
-// VacuumInto has a real source file.
+// CopyTo has a real source file.
 func TestStageConfigSnapshot(t *testing.T) {
 	dataDir := t.TempDir()
 	db, err := store.Open(filepath.Join(dataDir, "bombvault.sqlite"))
@@ -61,7 +61,7 @@ func TestStageConfigSnapshot(t *testing.T) {
 
 // TestStageConfigSnapshotCleansUpOnError: a failed snapshot must not leave the
 // staging dir behind, since it holds the plaintext settings, the rclone
-// credentials and the ssh private key. Closing the database makes VacuumInto fail after the
+// credentials and the ssh private key. Closing the database makes CopyTo fail after the
 // dir exists but before the caller has deferred its removal.
 func TestStageConfigSnapshotCleansUpOnError(t *testing.T) {
 	dataDir := t.TempDir()

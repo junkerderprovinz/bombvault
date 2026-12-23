@@ -1,14 +1,12 @@
 package selfrestore_test
 
 import (
-	"database/sql"
 	"os"
 	"path/filepath"
 	"testing"
 
-	_ "modernc.org/sqlite"
-
 	"github.com/junkerderprovinz/bombvault/internal/selfrestore"
+	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 // newDataDir returns a relative data dir inside a fresh temp working directory.
@@ -43,7 +41,7 @@ func newDataDir(t *testing.T) string {
 // marker string, so a swap can be proven by reading the marker back.
 func writeSQLiteMarker(t *testing.T, path, marker string) {
 	t.Helper()
-	db, err := sql.Open("sqlite", path)
+	db, err := store.Open(path)
 	if err != nil {
 		t.Fatalf("open %q: %v", path, err)
 	}
@@ -60,7 +58,7 @@ func writeSQLiteMarker(t *testing.T, path, marker string) {
 
 func readSQLiteMarker(t *testing.T, path string) string {
 	t.Helper()
-	db, err := sql.Open("sqlite", path)
+	db, err := store.Open(path)
 	if err != nil {
 		t.Fatalf("open %q: %v", path, err)
 	}
@@ -117,7 +115,7 @@ func TestApplyPendingSwapsValidStaging(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	applied, err := selfrestore.ApplyPending(dataDir)
+	applied, err := selfrestore.ApplyPending(dataDir, nil)
 	if err != nil || !applied {
 		t.Fatalf("ApplyPending: applied=%v err=%v", applied, err)
 	}
@@ -180,7 +178,7 @@ func TestApplyPendingRejectsTruncatedDB(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	applied, err := selfrestore.ApplyPending(dataDir)
+	applied, err := selfrestore.ApplyPending(dataDir, nil)
 	if applied {
 		t.Fatal("must NOT apply a truncated (header-valid but incomplete) staged DB")
 	}
@@ -219,7 +217,7 @@ func TestApplyPendingBringsBackTheReplicaKeyAndTheCertificates(t *testing.T) {
 	if err := selfrestore.WriteMarker(dataDir); err != nil {
 		t.Fatal(err)
 	}
-	if applied, err := selfrestore.ApplyPending(dataDir); err != nil || !applied {
+	if applied, err := selfrestore.ApplyPending(dataDir, nil); err != nil || !applied {
 		t.Fatalf("applied=%v err=%v", applied, err)
 	}
 	for name, body := range writes {
@@ -232,7 +230,7 @@ func TestApplyPendingBringsBackTheReplicaKeyAndTheCertificates(t *testing.T) {
 
 func TestApplyPendingNoMarkerIsNoop(t *testing.T) {
 	dataDir := newDataDir(t)
-	applied, err := selfrestore.ApplyPending(dataDir)
+	applied, err := selfrestore.ApplyPending(dataDir, nil)
 	if err != nil || applied {
 		t.Fatalf("expected no-op, got applied=%v err=%v", applied, err)
 	}
@@ -258,7 +256,7 @@ func TestApplyPendingInvalidStagingKeepsLive(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	applied, err := selfrestore.ApplyPending(dataDir)
+	applied, err := selfrestore.ApplyPending(dataDir, nil)
 	if applied {
 		t.Fatal("must NOT apply an invalid staged DB")
 	}

@@ -5,10 +5,10 @@ import (
 	"context"
 	"math"
 	"os"
-	"path/filepath"
 	"strings"
 	"time"
 
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
@@ -92,9 +92,8 @@ func (s *Service) rcloneAboutFn() func(context.Context, string) (aboutResult, er
 	if s.rcloneAbout != nil {
 		return s.rcloneAbout
 	}
-	config := filepath.Join(s.cfg.DataDir, "rclone.conf")
 	return func(ctx context.Context, remote string) (aboutResult, error) {
-		return rcloneAbout(ctx, s.cfg.RcloneBinary, config, remote)
+		return rcloneAbout(ctx, s.cfg.RcloneBinary, remote, "RCLONE_CONFIG="+s.rcloneConfPath(), lockbox.RcloneEnv(s.cfg.AppKey))
 	}
 }
 

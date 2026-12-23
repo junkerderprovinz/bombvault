@@ -14,9 +14,12 @@ import (
 	"strings"
 	"time"
 
+	"github.com/junkerderprovinz/parleyport/kit/sealeddb"
+
 	"github.com/junkerderprovinz/bombvault/internal/api"
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/bombvault/internal/progress"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
@@ -42,22 +45,22 @@ func OpenStore(cfg config.Config) (*store.Repo, error) {
 	// opened, since the running process holds it open (WAL). On an error the
 	// boot goes on with the live database; ApplyPending has cleared the
 	// staged restore by then.
-	applied, err := selfrestore.ApplyPending(cfg.DataDir)
+	applied, err := selfrestore.ApplyPending(cfg.DataDir, lockbox.Bytes(cfg.AppKey))
 	if err != nil {
 		log.Printf("selfrestore: %v", err)
 	} else if applied {
 		log.Printf("selfrestore: applied a staged config restore; booting on the restored settings")
 	}
 
-	db, err := store.Open(cfg.DBPath)
+	db, err := openDatabase(cfg)
 	if err != nil {
 		return nil, err
 	}
-	if err := store.Migrate(db); err != nil {
+	if err := store.Migrate(db.DB); err != nil {
 		_ = db.Close()
 		return nil, fmt.Errorf("BombVault %s cannot use this database: %w", api.Version, err)
 	}
-	st := store.New(db)
+	st := store.NewKeyed(db)
 	if err := st.RecordWriter(api.Version); err != nil {
 		log.Printf("main: recording the version that opened the database: %v", err)
 	}
@@ -80,6 +83,21 @@ func OpenStore(cfg config.Config) (*store.Repo, error) {
 		log.Printf("marked %d interrupted run(s) from a previous run as failed", n)
 	}
 	return st, nil
+}
+
+// openDatabase opens the database in the form the box asks for. One that cannot
+// change its form, on a full disk for example, opens in the one it has.
+func openDatabase(cfg config.Config) (*sealeddb.DB, error) {
+	key, sealed := lockbox.Bytes(cfg.AppKey), cfg.Box.Sealed()
+	db, err := store.OpenKeyed(cfg.DBPath, key, sealed)
+	if err == nil {
+		return db, nil
+	}
+	if as, openErr := store.OpenKeyed(cfg.DBPath, key, !sealed); openErr == nil {
+		log.Printf("main: the database keeps its form until the next start: %v", err)
+		return as, nil
+	}
+	return nil, err
 }
 
 // ensureDataDirWritable verifies the data dir exists and is writable before the
@@ -128,7 +146,7 @@ func Start(cfg config.Config, st *store.Repo, h Host) *Core {
 		log.Printf("main: could not create restic cache dir %s: %v (falling back to restic default)", cacheDir, err)
 		cacheDir = ""
 	}
-	engine := &restic.Restic{Bin: cmp.Or(h.Restic, "restic"), Rclone: cfg.RcloneBinary, RcloneConfig: filepath.Join(cfg.DataDir, "rclone.conf"), CacheDir: cacheDir, Processes: &restic.Processes{}}
+	engine := &restic.Restic{Bin: cmp.Or(h.Restic, "restic"), Rclone: cfg.RcloneBinary, RcloneConfig: filepath.Join(cfg.DataDir, "rclone.conf"), RcloneEnv: []string{lockbox.RcloneEnv(cfg.AppKey)}, CacheDir: cacheDir, Processes: &restic.Processes{}}
 
 	svc := api.NewService(cfg, st, h.Docker, h.Virsh, engine)
 	if h.Platform != nil {
@@ -158,6 +176,7 @@ func Start(cfg config.Config, st *store.Repo, h Host) *Core {
 	if err := svc.WriteRcloneConfFile(); err != nil {
 		log.Printf("rclone: write config: %v", err)
 	}
+	svc.FollowBox()
 	if _, err := svc.RepairLocationModel(); err != nil {
 		log.Printf("storage: repairing the storage locations: %v", err)
 	}

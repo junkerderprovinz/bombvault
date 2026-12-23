@@ -7,6 +7,9 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/ncruces/go-sqlite3/driver"
+	"github.com/ncruces/go-sqlite3/ext/serdes"
 )
 
 // reuseMigrations and migratedImage serve a test binary with thousands of stores
@@ -39,7 +42,7 @@ func buildMigratedImage() ([]byte, error) {
 	defer conn.Close() //nolint:errcheck // returns the connection to a pool about to close
 	var image []byte
 	err = conn.Raw(func(driverConn any) error {
-		image, err = driverConn.(interface{ Serialize() ([]byte, error) }).Serialize()
+		image, err = serdes.Serialize(driverConn.(driver.Conn).Raw(), "main")
 		return err
 	})
 	return image, err
@@ -79,7 +82,7 @@ func startFromImage(db *sql.DB) (bool, error) {
 		return false, err
 	}
 	err = conn.Raw(func(driverConn any) error {
-		return driverConn.(interface{ Deserialize([]byte) error }).Deserialize(image)
+		return serdes.Deserialize(driverConn.(driver.Conn).Raw(), "main", image)
 	})
 	if cerr := conn.Close(); err == nil {
 		err = cerr

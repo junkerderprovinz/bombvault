@@ -9,16 +9,18 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
-)
 
-var appKeyRe = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
+)
 
 // Config holds all process-level configuration for bombvault.
 type Config struct {
-	AppKey  string
+	AppKey string
+	// Box holds the key AppKey comes from and seals what lies in DataDir. It
+	// is nil for an instance whose key the system keeps.
+	Box     *lockbox.Box
 	DataDir string
 	// CacheDir holds restic's cache. Empty keeps it below DataDir.
 	CacheDir       string
@@ -113,10 +115,13 @@ const (
 // Load reads configuration from the provided env map and applies defaults.
 // It returns an error if APP_KEY is missing or does not match [0-9a-f]{64}.
 func Load(env map[string]string) (Config, error) {
-	key := env["APP_KEY"]
-	if !appKeyRe.MatchString(key) {
+	if !lockbox.ValidKey(env["APP_KEY"]) {
 		return Config{}, fmt.Errorf("APP_KEY must be exactly 64 lowercase hex characters")
 	}
+	return load(env)
+}
+
+func load(env map[string]string) (Config, error) {
 	mode, err := modeOf(env["MODE"])
 	if err != nil {
 		return Config{}, err
@@ -130,7 +135,7 @@ func Load(env map[string]string) (Config, error) {
 	}
 
 	c := Config{
-		AppKey:           key,
+		AppKey:           env["APP_KEY"],
 		DataDir:          stringOr(env["DATA_DIR"], "/config"),
 		HostMountRoot:    stringOr(env["HOST_MOUNT_ROOT"], "/host/user"),
 		HostSourceRoot:   stringOr(env["HOST_SOURCE_ROOT"], "/mnt"),
@@ -258,9 +263,10 @@ func sshTargetFromURI(uri string) (host, user, port string, ok bool) {
 	return u.Hostname(), user, u.Port(), true
 }
 
-// LoadFromEnv reads configuration from the process environment. The APP_KEY
-// comes from the variable or from app.key in the data folder, and a new one is
-// made when neither exists.
+// LoadFromEnv reads configuration from the process environment. The key comes
+// from app.key in the data folder, which takes over the APP_KEY variable of an
+// older install and is made where neither exists. While Box is locked AppKey
+// stays empty, and TakeKey fills it in later.
 func LoadFromEnv() (Config, error) {
 	env := make(map[string]string)
 	for _, kv := range os.Environ() {
@@ -268,12 +274,27 @@ func LoadFromEnv() (Config, error) {
 			env[kv[:i]] = kv[i+1:]
 		}
 	}
-	key, err := resolveKey(filepath.Join(stringOr(env["DATA_DIR"], "/config"), "app.key"), env["APP_KEY"], KeyStore{})
+	envKey := env["APP_KEY"]
+	delete(env, "APP_KEY")
+	c, err := load(env)
 	if err != nil {
 		return Config{}, err
 	}
-	env["APP_KEY"] = key
-	return Load(env)
+	c.Box, err = lockbox.Open(c.DataDir, lockbox.Options{EnvKey: envKey, EnvOnly: envKey != "" && c.PlatformOverride == androidPlatform})
+	if err != nil {
+		return Config{}, err
+	}
+	if !c.Box.Locked() {
+		err = c.TakeKey()
+	}
+	return c, err
+}
+
+// TakeKey sets AppKey from an open Box.
+func (c *Config) TakeKey() error {
+	key, err := c.Box.AppKey()
+	c.AppKey = key
+	return err
 }
 
 // androidPlatform is the PLATFORM value of a phone.

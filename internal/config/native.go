@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 )
 
 // NativePaths are where an instance installed on a computer keeps its files.
@@ -60,7 +61,7 @@ func (ks KeyStore) save(path string, key []byte) error {
 // computer rather than in a container. It reads no environment, and on the
 // first start it makes the instance's APP_KEY and saves it through ks.
 func LoadNative(p NativePaths, ks KeyStore) (Config, error) {
-	key, err := resolveKey(p.KeyFile, "", ks)
+	key, err := resolveKey(p.KeyFile, ks)
 	if err != nil {
 		return Config{}, err
 	}
@@ -114,29 +115,19 @@ func belowRoot(root, dir string) string {
 	return rel
 }
 
-// resolveKey is the APP_KEY of an instance that keeps it at path. A key given
-// in envKey is copied to path when there is none yet, and has to match the one
-// there otherwise. With neither, it makes a new key.
-func resolveKey(path, envKey string, ks KeyStore) (string, error) {
-	if envKey != "" && !appKeyRe.MatchString(envKey) {
-		return "", fmt.Errorf("APP_KEY must be exactly 64 lowercase hex characters")
-	}
+// resolveKey is the APP_KEY of an instance that keeps it at path. It makes a
+// new one where there is none.
+func resolveKey(path string, ks KeyStore) (string, error) {
 	raw, err := ks.load(path)
 	if errors.Is(err, fs.ErrNotExist) {
-		if envKey != "" {
-			return saveKey(path, envKey, ks)
-		}
 		return newKey(path, ks)
 	}
 	if err != nil {
 		return "", fmt.Errorf("read the instance's key: %w", err)
 	}
 	key := strings.TrimSpace(string(raw))
-	if !appKeyRe.MatchString(key) {
+	if !lockbox.ValidKey(key) {
 		return "", fmt.Errorf("the instance's key in %s is not 64 lowercase hex characters", path)
-	}
-	if envKey != "" && envKey != key {
-		return "", fmt.Errorf("APP_KEY is set and %s holds a different key. Remove the APP_KEY variable to use the key in the file, or delete the file to use the variable. Neither was changed", path)
 	}
 	return key, nil
 }
@@ -146,10 +137,7 @@ func newKey(path string, ks KeyStore) (string, error) {
 	if _, err := rand.Read(b); err != nil {
 		return "", err
 	}
-	return saveKey(path, hex.EncodeToString(b), ks)
-}
-
-func saveKey(path, key string, ks KeyStore) (string, error) {
+	key := hex.EncodeToString(b)
 	if err := ks.save(path, []byte(key)); err != nil {
 		return "", fmt.Errorf("save the instance's key: %w", err)
 	}

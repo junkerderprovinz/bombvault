@@ -2,7 +2,6 @@ package api
 
 import (
 	"context"
-	"database/sql"
 	"strings"
 	"testing"
 
@@ -12,7 +11,7 @@ import (
 
 func execIn(t *testing.T, path, query string) {
 	t.Helper()
-	db, err := sql.Open("sqlite", path)
+	db, err := store.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -26,7 +25,7 @@ func execIn(t *testing.T, path, query string) {
 
 func triggersIn(t *testing.T, path string) []string {
 	t.Helper()
-	db, err := sql.Open("sqlite", path)
+	db, err := store.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}

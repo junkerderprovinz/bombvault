@@ -24,11 +24,11 @@ func TestEnsureKeyGeneratesAndReuses(t *testing.T) {
 	if err != nil || !strings.HasPrefix(pub, "ssh-ed25519 ") {
 		t.Fatalf("PublicKey = %q, err=%v", pub, err)
 	}
-	first, _ := os.ReadFile(c.keyPath())
+	first, _ := os.ReadFile(c.KeyPath())
 	if err := c.EnsureKey(); err != nil {
 		t.Fatal(err)
 	}
-	second, _ := os.ReadFile(c.keyPath())
+	second, _ := os.ReadFile(c.KeyPath())
 	if string(first) != string(second) {
 		t.Fatal("EnsureKey regenerated the key instead of reusing it")
 	}
@@ -136,7 +136,7 @@ func TestConnsSharingAKeyDirCreateOneKeyAtOnce(t *testing.T) {
 			t.Errorf("EnsureKey %d: %v", i, err)
 		}
 	}
-	derived, err := exec.Command("ssh-keygen", "-y", "-f", conns[0].keyPath()).Output() //nolint:gosec // G204: the key the test just made
+	derived, err := exec.Command("ssh-keygen", "-y", "-f", conns[0].KeyPath()).Output() //nolint:gosec // G204: the key the test just made
 	if err != nil {
 		t.Fatal(err)
 	}

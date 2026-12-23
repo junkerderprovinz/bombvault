@@ -36,6 +36,8 @@ var brandArt string
 type Server struct {
 	cfg     config.Config
 	handler http.Handler
+	// waiting is set on the page that asks for the key.
+	waiting bool
 	// BeforeShutdown runs when Run starts to stop, before it waits for the
 	// requests still open: work a request waits on has to end first.
 	BeforeShutdown func()
@@ -151,7 +153,7 @@ func (s *Server) Run(ctx context.Context) error {
 			ReadHeaderTimeout: 15 * time.Second,
 		}
 		printBanner()
-		printReady("HTTP", s.cfg.Port, s.cfg.Mode == config.ModeNode)
+		s.printReady("HTTP", s.cfg.Port)
 		serve = srv.ListenAndServe
 	} else {
 		certPath, keyPath, err := EnsureSelfSigned(s.cfg.DataDir)
@@ -170,7 +172,7 @@ func (s *Server) Run(ctx context.Context) error {
 			ErrorLog:          newHandshakeLogger(),
 		}
 		printBanner()
-		printReady("HTTPS", s.cfg.HTTPSPort, s.cfg.Mode == config.ModeNode)
+		s.printReady("HTTPS", s.cfg.HTTPSPort)
 		serve = func() error { return srv.ListenAndServeTLS("", "") }
 	}
 
@@ -300,8 +302,12 @@ func printBanner() {
 // printReady prints the ready line in the format the other container images
 // use, to stdout like the banner. It is the last output before the server
 // starts listening.
-func printReady(scheme string, port int, node bool) {
-	fmt.Println(readyLine(scheme, port, node))
+func (s *Server) printReady(scheme string, port int) {
+	if s.waiting {
+		fmt.Printf("  BOMBVAULT%s waits for your password - Open the WebUI now (%s %d)\n\n", versionTag(), scheme, port)
+		return
+	}
+	fmt.Println(readyLine(scheme, port, s.cfg.Mode == config.ModeNode))
 	fmt.Println()
 }
 
