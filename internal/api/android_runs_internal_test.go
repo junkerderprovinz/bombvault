@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -207,4 +208,48 @@ func TestAFolderThatFailsShowsInTheHistoryAndTheRestGoesOn(t *testing.T) {
 	if got["status"] != "failed" || got["error"] == "" {
 		t.Fatalf("got %v", got)
 	}
+}
+
+// hookedEngine calls listing before it lists snapshots and read with the tags
+// of each backup that ended.
+type hookedEngine struct {
+	ResticEngine
+	listing func()
+	read    func(tags []string)
+}
+
+func (e hookedEngine) Snapshots(ctx context.Context, repo string, mode restic.Mode) ([]restic.Snapshot, error) {
+	if e.listing != nil {
+		e.listing()
+	}
+	return e.ResticEngine.Snapshots(ctx, repo, mode)
+}
+
+func (e hookedEngine) Backup(ctx context.Context, repo string, paths, tags []string, mode restic.Mode, excludes ...string) (restic.Summary, error) {
+	sum, err := e.ResticEngine.Backup(ctx, repo, paths, tags, mode, excludes...)
+	if e.read != nil {
+		e.read(tags)
+	}
+	return sum, err
+}
+
+func TestAnAppThatIsReadTwiceIsCountedAgainstTheBackupBefore(t *testing.T) {
+	f := rootedPhone(t)
+	f.write("org.notes", map[string]string{"data/a": "a", "data/b": "b", "data/c": "c"})
+	f.install(f.phoneApp("org.notes", "Notes", "1.0", 1))
+	reads := 0
+	f.svc.engine = hookedEngine{ResticEngine: f.svc.engine, read: func(tags []string) {
+		if !slices.Contains(tags, "app:org.notes") {
+			return
+		}
+		if reads++; reads == 1 {
+			f.write("org.notes", map[string]string{"data/a": "written meanwhile"})
+		}
+	}}
+	f.do(http.MethodPost, "/api/android/apps/backup", map[string]any{"packages": []string{"org.notes"}, "parts": []string{"data"}})
+	f.runEnd()
+	if reads != 2 {
+		t.Fatalf("%d reads, want 2", reads)
+	}
+	sameNumbers(t, f.history()[0], map[string]float64{"filesNew": 3, "filesChanged": 0, "filesRemoved": 0})
 }
