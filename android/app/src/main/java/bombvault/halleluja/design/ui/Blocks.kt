@@ -262,28 +262,40 @@ fun Modifier.snug(): Modifier = widthIn(min = GlimMetrics.btnWXs)
 
 /** A row of a list with buttons at its end, or below the name where they would squeeze it. */
 @Composable
-fun ActRow(name: String, glyph: GlimGlyphData, sub: String?, acts: @Composable RowScope.() -> Unit) = Layout({
-    ListRow(name, glyph = glyph, sub = sub)
-    Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically, content = acts)
-}, Modifier.fillMaxWidth()) { (row, end), constraints ->
+fun ActRow(name: String, glyph: GlimGlyphData, sub: String?, acts: @Composable RowScope.() -> Unit) =
+    NameAndEnd({ ListRow(name, glyph = glyph, sub = sub) }, acts, Modifier.fillMaxWidth(), lead = 40.dp + GlimMetrics.space5)
+
+/** Puts [end] beside [name], or below it where the name would keep too little room. [lead] is what stands before the name in its own row. */
+@Composable
+fun NameAndEnd(
+    name: @Composable () -> Unit,
+    end: @Composable RowScope.() -> Unit,
+    modifier: Modifier,
+    lead: Dp = 0.dp,
+    align: Alignment.Vertical = Alignment.CenterVertically,
+) = Layout({
+    name()
+    Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically, content = end)
+}, modifier) { (first, last), constraints ->
     val width = constraints.maxWidth
     val gap = GlimMetrics.space5.roundToPx()
-    val need = end.maxIntrinsicWidth(Constraints.Infinity)
+    val need = last.maxIntrinsicWidth(Constraints.Infinity)
     val left = width - need - gap
-    if (need == 0 || left >= 40.dp.roundToPx() + gap + NAME_ROOM * 14.sp.roundToPx()) {
-        val r = row.measure(Constraints.fixedWidth(if (need == 0) width else left))
-        val e = end.measure(Constraints())
-        val height = maxOf(r.height, e.height)
+    if (need == 0 || left >= lead.roundToPx() + NAME_ROOM * 14.sp.roundToPx()) {
+        val n = first.measure(Constraints.fixedWidth(if (need == 0) width else left))
+        val e = last.measure(Constraints())
+        val height = maxOf(n.height, e.height)
         layout(width, height) {
-            r.placeRelative(0, (height - r.height) / 2)
-            e.placeRelative(width - e.width, (height - e.height) / 2)
+            n.placeRelative(0, align.align(n.height, height))
+            e.placeRelative(width - e.width, align.align(e.height, height))
         }
     } else {
-        val r = row.measure(Constraints.fixedWidth(width))
-        val e = end.measure(Constraints(maxWidth = width))
-        layout(width, r.height + e.height + gap) {
-            r.placeRelative(0, 0)
-            e.placeRelative(width - e.width, r.height)
+        val n = first.measure(Constraints.fixedWidth(width))
+        val e = last.measure(Constraints(maxWidth = width))
+        val pad = GlimMetrics.space3.roundToPx()
+        layout(width, n.height + e.height + pad * 2) {
+            n.placeRelative(0, 0)
+            e.placeRelative(width - e.width, n.height + pad)
         }
     }
 }
@@ -327,14 +339,15 @@ fun TipRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.alpha(if (enabled) 1f else 0.45f)) { lead() }
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                GlimText(name, Modifier.weight(1f, fill = false), GlimTextStep.Body, GlimType.medium, if (enabled) c.stoneText else c.stoneTextMuted)
-                if (tip != null) InfoBubble(tip)
+        NameAndEnd({
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlimText(name, Modifier.weight(1f, fill = false), GlimTextStep.Body, GlimType.medium, if (enabled) c.stoneText else c.stoneTextMuted)
+                    if (tip != null) InfoBubble(tip)
+                }
+                if (sub != null) GlimText(sub, step = GlimTextStep.Subline, color = if (enabled) c.stoneTextSub else c.stoneTextMuted)
             }
-            if (sub != null) GlimText(sub, step = GlimTextStep.Subline, color = if (enabled) c.stoneTextSub else c.stoneTextMuted)
-        }
-        end?.invoke(this)
+        }, end ?: {}, Modifier.weight(1f))
         if (onClick != null && picked == null) Chevron()
     }
 }
