@@ -17,20 +17,20 @@ import (
 
 // FollowBox has everything this instance keeps in its data folder follow the
 // box: sealed while a password opens it on another machine, in the clear
-// otherwise.
+// otherwise. The names are what the page words by GET /api/encryption.
 func (s *Service) FollowBox() {
 	box := s.cfg.Box
 	if box == nil {
 		return
 	}
-	box.Follow("settings and the history", func(sealed bool) error {
+	box.Follow("settings", func(sealed bool) error {
 		return s.store.Reseal(context.Background(), sealed)
 	})
-	box.Follow("cloud sign-ins", func(bool) error { return s.WriteRcloneConfFile() })
+	box.Follow("signIns", func(bool) error { return s.WriteRcloneConfFile() })
 	for name, dir := range map[string]string{
-		"templates of the container backups": s.snapshotTemplatesDir(),
-		"checkpoints of the VM backups":      filepath.Join(s.cfg.DataDir, vmCheckpointsDir),
-		"screens of the start tests":         s.bootScreensDir(),
+		"templates":   s.snapshotTemplatesDir(),
+		"checkpoints": filepath.Join(s.cfg.DataDir, vmCheckpointsDir),
+		"startTests":  s.bootScreensDir(),
 	} {
 		box.Follow(name, func(bool) error { return box.RewriteDir(dir) })
 	}

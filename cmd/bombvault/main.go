@@ -231,7 +231,7 @@ func run() error {
 	// the user authorizes the public key on the host (shown in Settings). virsh
 	// then runs ON the host over SSH.
 	sc := sshconn.New(cfg.LibvirtHost, cfg.LibvirtSSHUser, cfg.LibvirtSSHPort, cfg.DataDir, cfg.LibvirtURI)
-	cfg.Box.Follow("SSH key", func(bool) error { return cfg.Box.Lend(sc.KeyPath()) })
+	cfg.Box.Follow("sshKey", func(bool) error { return cfg.Box.Lend(sc.KeyPath()) })
 	if err := sc.EnsureKey(); err != nil {
 		log.Printf("sshconn: ensure key: %v", err) // non-fatal: VM backup stays unavailable until fixed
 	}

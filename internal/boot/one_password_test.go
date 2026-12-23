@@ -375,6 +375,92 @@ func TestWithoutItsPasswordAnInstallLiesOpenAndMovesFreely(t *testing.T) {
 	moved.stop(t)
 }
 
+func TestAnInstallWithoutAPasswordStaysReadableForAnOlderVersion(t *testing.T) {
+	inTempDir(t)
+	s := newServer(t, "config", "", "board")
+	r := s.start(t)
+	r.fill(t)
+	key := r.cfg.AppKey
+	oldVersionReads := func(when string) {
+		t.Helper()
+		if text := strings.TrimSpace(string(mustRead(t, filepath.Join(s.dir, lockbox.KeyFile)))); text != key {
+			t.Errorf("%s the key's file holds %q", when, text)
+		}
+		if head := mustRead(t, filepath.Join(s.dir, "bombvault.sqlite")); !bytes.HasPrefix(head, []byte("SQLite format 3")) {
+			t.Errorf("%s the database is sealed", when)
+		}
+	}
+	oldVersionReads("before a password")
+	r.setPassword(t)
+	if raw := mustRead(t, filepath.Join(s.dir, lockbox.KeyFile)); bytes.Contains(raw, []byte(key)) {
+		t.Fatal("the password left the key readable")
+	}
+	r.ask(t, http.MethodDelete, "/api/signin/v1/me/password", map[string]any{"current": serverPassword})
+	r.stop(t)
+	oldVersionReads("after the password")
+}
+
+func TestAMissingKeyFileIsNotReplacedByANewKey(t *testing.T) {
+	inTempDir(t)
+	s := newServer(t, "config", "", "board")
+	r := s.start(t)
+	r.fill(t)
+	key := r.cfg.AppKey
+	r.setPassword(t)
+	r.stop(t)
+	path := filepath.Join(s.dir, lockbox.KeyFile)
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+
+	open := func() error {
+		_, err := lockbox.Open(s.dir, lockbox.Options{EnvKey: s.envKey, Machine: func() []string { return []string{s.board} }})
+		return err
+	}
+	if err := open(); err == nil || !strings.Contains(err.Error(), "recovery kit") {
+		t.Errorf("without the key: %v", err)
+	}
+	s.envKey = strings.Repeat("ab", 32)
+	if err := open(); err == nil || !strings.Contains(err.Error(), "recovery kit") {
+		t.Errorf("with another key: %v", err)
+	}
+	if _, err := os.Stat(path); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("a key was written: %v", err)
+	}
+
+	s.envKey = key
+	back := s.start(t)
+	back.holds(t)
+	back.stop(t)
+}
+
+func TestAFileThatCannotBeConvertedIsNamedUntilItIs(t *testing.T) {
+	inTempDir(t)
+	s := newServer(t, "config", "", "board")
+	r := s.start(t)
+	conf := filepath.Join(s.dir, "rclone.conf")
+	if err := os.MkdirAll(filepath.Join(conf, "in-the-way"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	r.setPassword(t)
+	state := r.ask(t, http.MethodGet, "/api/encryption", nil)
+	if left, _ := state["unconverted"].([]any); state["encrypted"] != false || len(left) != 1 || left[0] != "signIns" {
+		t.Errorf("with a file left over: %v", state)
+	}
+	r.stop(t)
+
+	if err := os.RemoveAll(conf); err != nil {
+		t.Fatal(err)
+	}
+	again := s.start(t)
+	again.ask(t, http.MethodPost, "/api/signin/v1/login", map[string]any{"password": serverPassword})
+	state = again.ask(t, http.MethodGet, "/api/encryption", nil)
+	if left, _ := state["unconverted"].([]any); state["encrypted"] != true || len(left) != 0 {
+		t.Errorf("after the next start: %v", state)
+	}
+	again.stop(t)
+}
+
 // backUp takes a settings backup with restic and returns the folder a plain
 // restic restore of it gives.
 func (s *server) backUp(t *testing.T, r *running, name string) string {
