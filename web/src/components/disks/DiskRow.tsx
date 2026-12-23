@@ -40,7 +40,7 @@ export function DiskRow({
   const head = (
     <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-1">
       <span
-        className="glim-row-glyph flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]"
+        className="glim-row-glyph flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentGlyph [&_svg]:h-[18px] [&_svg]:w-[18px]"
       >
         {picked && !radio ? <IconCheck /> : disk.removable ? <IconFlash /> : <IconLocal />}
       </span>

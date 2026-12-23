@@ -39,7 +39,7 @@ export function PlanButton({
       disabled={disabled}
       trigger={
         <>
-          <span className="inline-flex shrink-0 text-accentText">
+          <span className="inline-flex shrink-0 text-accentGlyph">
             <IconSchedules />
           </span>
           <span className="sr-only">{label}: </span>

@@ -353,7 +353,7 @@ function ForeignItemRow({
   return (
     <div data-testid="foreign-item" hidden={hidden} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentGlyph [&_svg]:h-[18px] [&_svg]:w-[18px]">
           <KindGlyph kind={KIND[domain]} />
         </span>
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-text">{item.name}</span>

@@ -78,7 +78,7 @@ import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimType
-import io.github.junkerderprovinz.glimstone.accentInk
+import io.github.junkerderprovinz.glimstone.accentGlyph
 import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
 import io.github.junkerderprovinz.glimstone.glimType
@@ -187,7 +187,7 @@ fun GroupHead(text: String, tip: String? = null) = Named(text, tip, Modifier.pad
 fun Tile(glyph: GlimGlyphData) {
     val c = GlimTheme.colors
     Box(Modifier.size(40.dp).glimSurface(c.accentSoft, glimOutline(c.shape.control)), contentAlignment = Alignment.Center) {
-        GlimGlyph(glyph, size = 22.dp, color = c.accentInk)
+        GlimGlyph(glyph, size = 22.dp, color = c.accentGlyph)
     }
 }
 

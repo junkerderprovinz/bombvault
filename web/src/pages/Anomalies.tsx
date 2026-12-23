@@ -256,7 +256,7 @@ export function Anomalies() {
       <PageTitle>{t("anomaly.title")}</PageTitle>
       {settings && !settings.anomalyEnabled && (
         <div className="flex flex-wrap items-center gap-3 rounded-card bg-accentSoft py-3 pe-3 ps-4 text-sm text-stone-text">
-          <span className="flex-none text-accentText">
+          <span className="flex-none text-accentGlyph">
             <IconAnomalies />
           </span>
           <span className="min-w-[13rem] flex-1">{t("anomaly.offPage")}</span>

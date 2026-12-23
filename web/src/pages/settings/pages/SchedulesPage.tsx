@@ -295,7 +295,7 @@ export function SchedulesPage() {
                 <div key={s.kind} data-kind={s.kind} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 last:pb-0">
                   <span className="flex min-w-0 flex-col gap-0.5">
                     <span className="flex items-center gap-2 text-sm text-stone-text">
-                      <span className="glim-hue inline-flex text-accentText" style={hueVars(i) as CSSProperties}>
+                      <span className="glim-hue inline-flex text-accentGlyph" style={hueVars(i) as CSSProperties}>
                         <KindGlyph kind={s.kind} />
                       </span>
                       {label(s.kind)}

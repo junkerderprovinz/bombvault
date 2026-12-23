@@ -133,7 +133,7 @@ function PickRow({
   return (
     <div data-testid="emergency-pick" className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+        <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentGlyph [&_svg]:h-[18px] [&_svg]:w-[18px]">
           <KindGlyph kind={kind} />
         </span>
         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-stone-text">{name}</span>
@@ -991,7 +991,7 @@ export function EmergencyWindow({
                   data-testid="emergency-run"
                   className="flex min-h-11 items-center gap-3 border-t border-stone-border py-2 first:border-t-0"
                 >
-                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+                  <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentGlyph [&_svg]:h-[18px] [&_svg]:w-[18px]">
                     <KindGlyph kind={p.kind} />
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">

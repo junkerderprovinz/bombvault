@@ -37,7 +37,7 @@ export function Rows({
 /** RowGlyph is the tile an entry's icon sits on at the start of its row. */
 export function RowGlyph({ children }: { children: ReactNode }) {
   return (
-    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentGlyph [&_svg]:h-[18px] [&_svg]:w-[18px]">
       {children}
     </span>
   );
@@ -124,7 +124,7 @@ const DOMAIN_GLYPH: Record<OffsiteDomain, () => ReactNode> = {
 export function DomainGlyph({ domain }: { domain: OffsiteDomain }) {
   const Glyph = DOMAIN_GLYPH[domain];
   return (
-    <span className="inline-flex text-accentText">
+    <span className="inline-flex text-accentGlyph">
       <Glyph />
     </span>
   );

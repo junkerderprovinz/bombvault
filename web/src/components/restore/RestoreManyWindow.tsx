@@ -238,7 +238,7 @@ function EntryLine({
       style={hueVars(kindHue(item.kind)) as CSSProperties}
       className="glim-hue flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5 first:pt-0 last:pb-0"
     >
-      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentGlyph [&_svg]:h-[18px] [&_svg]:w-[18px]">
         <KindGlyph kind={item.kind} />
       </span>
       <span className="flex min-w-40 flex-1 flex-col gap-1">

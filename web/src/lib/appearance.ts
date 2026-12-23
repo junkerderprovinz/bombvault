@@ -12,7 +12,7 @@
 import { contrastOn, parseHex } from "./accent";
 import { raisedCss } from "./contrast";
 import { save as saveDisplayPrefs } from "./displayPrefs";
-import { inkCss } from "./oklab";
+import { glyphCss, inkCss } from "./oklab";
 
 /**
  * RAINBOW is the default palette: a full turn of the wheel, tuned to the
@@ -188,11 +188,11 @@ export function hueVars(i: number): Record<string, string> {
     // 14% eight rows of eight hues stop being a list and start being a
     // colour chart.
     "--item-hue-wash": `color-mix(in srgb, ${hue} 7%, transparent)`,
-    // The hue on the ink's steps, for a line-drawn glyph and for the focus
-    // ring. A gold ring around a teal tab is the one place the single accent
-    // would leak back into the plural mode, and the most visible one.
-    "--item-hue-glyph": inkCss(hue),
-    "--item-hue-ring": "var(--item-hue-glyph)",
+    "--item-hue-glyph": glyphCss(hue),
+    // The hue on the ink's steps. A gold ring around a teal tab is the one
+    // place the single accent would leak back into the plural mode, and the
+    // most visible one.
+    "--item-hue-ring": inkCss(hue),
     // A quiet button's fill under the pointer on a lit row, which a light hue
     // would leave within a hair of --hover-raised.
     "--item-hue-raised": `var(--rb-raised-${n})`,
@@ -217,7 +217,7 @@ export function takePageHue(el: HTMLElement): void {
   }
   const i = Array.prototype.indexOf.call(document.querySelectorAll(TINTED), el);
   const n = ((i % RAINBOW.length) + RAINBOW.length) % RAINBOW.length;
-  el.style.setProperty("--btn-tint", inkCss(`var(--rb-${n})`));
+  el.style.setProperty("--btn-tint", glyphCss(`var(--rb-${n})`));
 }
 
 /**

@@ -62,7 +62,7 @@ export function PassWindow({
             </Line>
           ))}
           {run?.kind && (
-            <Line mark={<IconRefresh />} tone="text-accentText">
+            <Line mark={<IconRefresh />} tone="text-accentGlyph">
               <span className="truncate font-semibold text-stone-text">{liveRunName(run, t)}</span>
               <span className="tabular-nums text-stone-textMuted">{Math.round(run.percent)} %</span>
             </Line>
