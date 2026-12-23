@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 class EngineEnvTest {
     private fun setup(root: Boolean = false, user: File? = null, dirs: List<String> = listOf("/system/etc/security/cacerts")) = EngineSetup(
@@ -72,12 +73,32 @@ class EngineEnvTest {
     fun theRootScriptExportsEachVariableAndWatchesItsInput() {
         val script = suScript(mapOf("A" to "1", "B" to "it's"), "/lib/libbombvault.so", "/data/bv")
         val lines = script.lines()
-        assertEquals("export A='1'", lines[0])
-        assertEquals("export B='it'\\''s'", lines[1])
+        assertEquals("{", lines[0])
+        assertEquals("export A='1'", lines[1])
+        assertEquals("export B='it'\\''s'", lines[2])
         assertTrue(script.contains("cd '/data/bv'\n"))
         assertTrue(script.contains("\$ns '/lib/libbombvault.so' &\n"))
         assertTrue(script.contains("cat <&3"))
-        assertTrue(script.endsWith("wait \$engine\nexit \$?\n"))
+        assertTrue(script.endsWith("wait \$engine\nexit \$?\n}\n"))
+    }
+
+    @Test
+    fun theRootScriptEndsWithTheEngineWhileItsInputStaysOpen() {
+        val engine = File.createTempFile("engine", ".sh").apply {
+            writeText("#!/bin/sh\nexit 3\n")
+            setExecutable(true)
+        }
+        val unix = { f: File -> f.absolutePath.replace('\\', '/') }
+        val shell = ProcessBuilder("sh").redirectErrorStream(true).start()
+        try {
+            shell.outputStream.write(suScript(emptyMap(), unix(engine), unix(engine.parentFile!!)).toByteArray())
+            shell.outputStream.flush()
+            assertTrue(shell.waitFor(10, TimeUnit.SECONDS))
+            assertEquals(3, shell.exitValue())
+        } finally {
+            shell.destroyForcibly()
+            engine.delete()
+        }
     }
 
     @Test

@@ -59,10 +59,12 @@ internal val CERTIFICATE_DIRS = listOf(
  * runs beside a reader of that input, so closing it ends the engine, also when
  * the app is killed. It starts in the init mount namespace where nsenter can
  * enter it, because root managers give an app a namespace of its own that
- * can lack /data/media or show a different /storage.
+ * can lack /data/media or show a different /storage. All of it is one block,
+ * which the shell reads whole: otherwise the reader takes the lines after it.
  */
 internal fun suScript(env: Map<String, String>, command: String, dir: String): String =
-    env.entries.joinToString("") { "export ${it.key}=${quote(it.value)}\n" } +
+    "{\n" +
+        env.entries.joinToString("") { "export ${it.key}=${quote(it.value)}\n" } +
         "cd ${quote(dir)}\n" +
         "exec 3<&0\n" +
         "ns=\n" +
@@ -71,6 +73,7 @@ internal fun suScript(env: Map<String, String>, command: String, dir: String): S
         "engine=\$!\n" +
         "( cat <&3 >/dev/null; kill -TERM \$engine 2>/dev/null ) &\n" +
         "wait \$engine\n" +
-        "exit \$?\n"
+        "exit \$?\n" +
+        "}\n"
 
 private fun quote(value: String) = "'" + value.replace("'", "'\\''") + "'"
