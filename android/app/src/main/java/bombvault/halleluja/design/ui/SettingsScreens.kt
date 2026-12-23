@@ -66,7 +66,7 @@ import io.github.junkerderprovinz.glimstone.hover
 
 /** How many dots stand for a hidden part of the key, which keeps its length to itself. */
 private const val DOTS = 8
-private const val SHIZUKU = "https://shizuku.rikka.app/download/"
+private const val SHIZUKU = "https://junkerderprovinz.github.io/bombvault/android/#access"
 
 @Composable
 fun SettingsPage(c: AppController, host: HostState, route: String, tour: GlimTourState) {

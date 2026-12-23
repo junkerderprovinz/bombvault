@@ -17,6 +17,11 @@ internal fun shizukuState(installed: Boolean, running: Boolean, granted: Boolean
     else -> ShizukuState.Missing
 }
 
+/** Shizuku and the forks that speak its protocol under a package name of their own. */
+private val MANAGERS = listOf("moe.shizuku.privileged.api", "af.shizuku.plus.api", "com.hamondev.shevery")
+
+internal fun shizukuManager(installed: (String) -> Boolean): String? = MANAGERS.firstOrNull(installed)
+
 /** What a command run as the shell user printed and how it ended. */
 internal class ShellResult(val code: Int, val output: String)
 
@@ -31,7 +36,6 @@ internal fun interface Shell {
  * every reboot, so the state is read each time it is asked for.
  */
 object ShizukuAccess {
-    private const val MANAGER = "moe.shizuku.privileged.api"
     private const val REQUEST_CODE = 4711
 
     private val listeners = LinkedHashSet<() -> Unit>()
@@ -43,16 +47,22 @@ object ShizukuAccess {
 
     fun state(context: Context): ShizukuState {
         val running = running()
-        return shizukuState(installed(context), running, running && granted())
+        return shizukuState(manager(context) != null, running, running && granted())
     }
 
     fun ready(context: Context): Boolean = state(context) == ShizukuState.Ready
 
-    /** Asks Shizuku for the person's permission. The answer arrives through [listen]. */
-    fun requestPermission() {
-        if (running() && !Shizuku.isPreV11() && !granted()) {
-            runCatching { Shizuku.requestPermission(REQUEST_CODE) }
+    /**
+     * Asks Shizuku for the person's permission. The answer arrives through [listen].
+     * While Shizuku is stopped its own app opens instead, because only there it can be started.
+     */
+    fun connect(context: Context) {
+        if (running()) {
+            if (!granted()) runCatching { Shizuku.requestPermission(REQUEST_CODE) }
+            return
         }
+        val app = manager(context)?.let(context.packageManager::getLaunchIntentForPackage) ?: return
+        context.startActivity(app)
     }
 
     /** The shell to run commands in, or null while Shizuku is not ready. */
@@ -89,12 +99,14 @@ object ShizukuAccess {
     private fun granted(): Boolean =
         runCatching { Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED }.getOrDefault(false)
 
-    private fun installed(context: Context): Boolean = try {
+    private fun manager(context: Context): String? = shizukuManager { installed(context, it) }
+
+    private fun installed(context: Context, name: String): Boolean = try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.packageManager.getPackageInfo(MANAGER, PackageManager.PackageInfoFlags.of(0))
+            context.packageManager.getPackageInfo(name, PackageManager.PackageInfoFlags.of(0))
         } else {
             @Suppress("DEPRECATION")
-            context.packageManager.getPackageInfo(MANAGER, 0)
+            context.packageManager.getPackageInfo(name, 0)
         }
         true
     } catch (_: PackageManager.NameNotFoundException) {

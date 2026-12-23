@@ -47,6 +47,17 @@ class ShizukuTest {
     }
 
     @Test
+    fun aForkWithItsOwnPackageNameIsFound() {
+        assertEquals("af.shizuku.plus.api", shizukuManager { it == "af.shizuku.plus.api" })
+        assertEquals("com.hamondev.shevery", shizukuManager { it == "com.hamondev.shevery" })
+    }
+
+    @Test
+    fun noShizukuIsFoundOnAPhoneWithoutOne() {
+        assertEquals(null, shizukuManager { false })
+    }
+
+    @Test
     fun everySplitGoesIntoOneSessionThroughTheCommandInput() {
         val shell = FakeShell(mapOf(created, committed))
         val request = request("base.apk", "split_config.apk")

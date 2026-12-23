@@ -579,7 +579,7 @@ class MainActivity : ComponentActivity(), Host {
         publish()
     }
 
-    override fun askShizuku() = ShizukuAccess.requestPermission()
+    override fun askShizuku() = ShizukuAccess.connect(this)
 
     override fun openFilesAccess() {
         if (!openPhoneSettings(PhoneAccess.allFilesIntent(this))) toast(getString(R.string.no_app))
