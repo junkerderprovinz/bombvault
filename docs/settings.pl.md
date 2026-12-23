@@ -58,13 +58,20 @@ Karta **Streaming**, która obniża limit wysyłania, gdy Plex, Jellyfin lub Emb
 
 ## Bezpieczeństwo {#security}
 
+Karta **Logowanie**:
+
 - **Hasło**: hasło logowania dowolnej długości. Poniżej 12 znaków strona proponuje dłuższe. Zmiana lub wyczyszczenie prosi o obecne i, przy włączonym uwierzytelnianiu dwuskładnikowym, o kod.
 - **Uwierzytelnianie dwuskładnikowe**: kod z aplikacji uwierzytelniającej dodatkowo do hasła, z ośmioma kodami odzyskiwania pokazanymi raz.
 - **Klucze dostępu**: logowanie kluczem w telefonie, laptopie albo kluczu sprzętowym. Potrzebują prawdziwej nazwy domeny i certyfikatu, któremu ufa przeglądarka.
-- **Adres**: pod którym otwierasz BombVault, np. `https://bombvault.example.com`. Klucze dostępu i usługi logowania się nim kierują.
-- **Logowanie**: gdy hasło jest ustawione, **Wymagaj logowania** można wyłączyć, a wtedy każdy w twojej sieci otwiera BombVault bez hasła. To, co przechowuje, pozostaje zaszyfrowane.
-- **Szyfrowanie**: czy hasło szyfruje to, co BombVault sam przechowuje, oraz kody odzyskiwania, które otwierają to na innej maszynie. Zobacz [Jedno hasło do wszystkiego](configuration.md#one-password).
-- **Szyfrowanie kopii zapasowych**: **Szyfruj kopie zapasowe**, domyślnie włączone.
+- Gdy hasło jest ustawione, **Wymagaj logowania** można wyłączyć, a wtedy każdy w twojej sieci otwiera BombVault bez hasła. To, co przechowuje, pozostaje zaszyfrowane.
+- **Adres tej instancji**: pod którym otwierasz BombVault, np. `https://bombvault.example.com`. Klucze dostępu i usługi logowania się nim kierują.
+
+Karta **Szyfrowanie**:
+
+- Czy hasło szyfruje to, co BombVault sam przechowuje, oraz kody odzyskiwania, które otwierają to na innej maszynie. Zobacz [Jedno hasło do wszystkiego](configuration.md#one-password).
+- **Klucz kopii zapasowych**: klucz, który otwiera twoje kopie zapasowe, widoczny po drugim kliknięciu.
+- **Szyfruj kopie zapasowe**, domyślnie włączone.
+- **Zestaw odzyskiwania**: **Otwórz** prowadzi do **Ustawienia, Przywracanie**, gdzie go pobierzesz.
 
 Kilka rzeczy wymaga hasła logowania, jak zestaw odzyskiwania i depozyty kluczy. Zobacz [Model bezpieczeństwa](configuration.md#security-model).
 

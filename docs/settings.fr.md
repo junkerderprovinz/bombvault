@@ -58,13 +58,20 @@ La carte **Streaming**, qui abaisse la limite d'envoi pendant que Plex, Jellyfin
 
 ## Sécurité {#security}
 
+La carte **Connexion** :
+
 - **Mot de passe** : le mot de passe de connexion, de n'importe quelle longueur. En dessous de 12 caractères, la page en suggère un plus long. Le changer ou l'effacer demande l'actuel et, avec l'authentification à deux facteurs, le code.
 - **Authentification à deux facteurs** : un code d'une application d'authentification en plus du mot de passe, avec huit codes de récupération montrés une seule fois.
 - **Clés d'accès** : connectez-vous avec une clé sur votre téléphone, votre ordinateur portable ou une clé de sécurité. Elles demandent un vrai nom de domaine et un certificat que le navigateur approuve.
-- **Adresse** : l'adresse où vous ouvrez BombVault, par exemple `https://bombvault.example.com`. Les clés d'accès et les services de connexion s'y fient.
-- **Connexion** : quand un mot de passe est défini, **Exiger la connexion** peut être désactivé, et tout le monde sur votre réseau ouvre alors BombVault sans mot de passe. Ce qu'il conserve reste chiffré.
-- **Chiffrement** : si le mot de passe chiffre ce que BombVault conserve lui-même, et les codes de récupération qui l'ouvrent sur une autre machine. Voir [Un seul mot de passe pour tout](configuration.md#one-password).
-- **Chiffrement des sauvegardes** : **Chiffrer les sauvegardes**, activé par défaut.
+- Quand un mot de passe est défini, **Exiger la connexion** peut être désactivé, et tout le monde sur votre réseau ouvre alors BombVault sans mot de passe. Ce qu'il conserve reste chiffré.
+- **Adresse de cette instance** : l'adresse où vous ouvrez BombVault, par exemple `https://bombvault.example.com`. Les clés d'accès et les services de connexion s'y fient.
+
+La carte **Chiffrement** :
+
+- Si le mot de passe chiffre ce que BombVault conserve lui-même, et les codes de récupération qui l'ouvrent sur une autre machine. Voir [Un seul mot de passe pour tout](configuration.md#one-password).
+- **Clé des sauvegardes** : la clé qui ouvre vos sauvegardes, affichée après un second clic.
+- **Chiffrer les sauvegardes**, activé par défaut.
+- **Kit de récupération** : **Ouvrir** mène à **Paramètres, Restauration**, où vous le téléchargez.
 
 Plusieurs choses demandent un mot de passe de connexion, comme le kit de récupération et les dépôts de clés. Voir [Modèle de sécurité](configuration.md#security-model).
 

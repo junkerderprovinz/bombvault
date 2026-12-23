@@ -10,12 +10,14 @@ import { Badge } from "../../components/Badge";
 import { InfoBubble } from "../../components/InfoBubble";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { useRevealOnScrollUp } from "./revealOnScrollUp";
-import { SETTINGS_INDEX, type SearchCard } from "./searchIndex";
+import { kitWords, SETTINGS_INDEX, type SearchCard, type SearchText } from "./searchIndex";
 import { FORMER_NAMES, FORMER_PAGES, type SettingsPageDef, type SettingsPageId } from "./settingsPages";
 
 /** Where a result leads: its page, and the card and row to mark there. */
 export interface SearchJump {
   card?: string;
+  /** The data-signin-card of a card GlimStone draws. */
+  signInCard?: string;
   row?: string;
 }
 
@@ -25,6 +27,7 @@ export interface Item {
   pageName: string;
   name: string;
   cardName?: string;
+  signInCard?: string;
   /** Where a name from an earlier version leads, when not to the page's top. */
   to?: string;
   /** Set for a name a page carried in an earlier version. */
@@ -51,13 +54,15 @@ export function fold(s: string): string {
   return s.normalize("NFD").replace(/\p{M}/gu, "").replace(/ß/g, "ss").toLowerCase();
 }
 
-export function cardName(t: (k: TranslationKey) => string, card: SearchCard): string {
+export function cardName(t: (k: SearchText) => string, card: SearchCard): string {
   let name = t(card.title);
   for (const [k, v] of Object.entries(card.vars ?? {})) name = name.replace(`{${k}}`, t(v));
   return name;
 }
 
-export function buildItems(t: (k: TranslationKey) => string, pages: SettingsPageDef[]): Item[] {
+export function buildItems(translate: (k: TranslationKey) => string, pages: SettingsPageDef[], lang: string): Item[] {
+  const kit = kitWords(lang);
+  const t = (k: SearchText) => (k in kit ? kit[k as keyof typeof kit] : translate(k as TranslationKey));
   const items: Item[] = [];
   for (const p of pages) {
     const pageName = t(p.label);
@@ -67,12 +72,13 @@ export function buildItems(t: (k: TranslationKey) => string, pages: SettingsPage
     for (const card of SETTINGS_INDEX[p.id]) {
       const title = cardName(t, card);
       const prose = [card.hint, ...(card.body ?? [])].map((k) => (k ? t(k) : "")).join(" ");
-      add({ id: `card:${p.id}:${title}`, name: title, tier: 1, foldedProse: fold(prose) });
+      add({ id: `card:${p.id}:${title}`, name: title, signInCard: card.signInCard, tier: 1, foldedProse: fold(prose) });
       for (const row of card.rows) {
         add({
           id: `row:${p.id}:${title}:${row.key}`,
           name: t(row.key),
           cardName: title,
+          signInCard: card.signInCard,
           tier: 2,
           foldedProse: row.hint ? fold(t(row.hint)) : "",
         });
@@ -127,12 +133,12 @@ export function search<T extends { foldedName: string; foldedProse: string; tier
 /** settingsTarget is the address a result opens and the card or row to mark there. */
 export function settingsTarget(item: Item): { to: string; jump: SearchJump } {
   const jump: SearchJump =
-    item.tier === 0 ? {} : item.tier === 1 ? { card: item.name } : { card: item.cardName, row: item.name };
+    item.tier === 0 ? {} : { signInCard: item.signInCard, ...(item.tier === 1 ? { card: item.name } : { card: item.cardName, row: item.name }) };
   return { to: `/settings/${item.to ?? item.page}`, jump };
 }
 
 export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -172,7 +178,7 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
     field.current.focus();
   }, [summoned, revealed]);
 
-  const items = useMemo(() => buildItems(t, pages), [t, pages]);
+  const items = useMemo(() => buildItems(t, pages, lang), [t, pages, lang]);
   const hits: Hit[] = useMemo(() => search(items, query), [items, query]);
   const shown = hits.slice(0, SHOWN);
   const showList = open && query.trim() !== "";
@@ -326,13 +332,12 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
 
 /**
  * jumpTarget finds what a result leads to on the open page: the row inside its
- * card, or the card itself when the row has no search mark (only ToggleRow
- * carries one) or is hidden.
+ * card, or the card itself when the row has no search mark or is hidden.
  */
 export function jumpTarget(root: ParentNode, jump: SearchJump): HTMLElement | null {
   const within = (scope: ParentNode, attr: string, name: string | undefined) =>
     name ? Array.from(scope.querySelectorAll<HTMLElement>(`[${attr}]`)).find((el) => el.getAttribute(attr) === name) : undefined;
-  const card = within(root, "data-search-card", jump.card);
+  const card = within(root, "data-search-card", jump.card) ?? within(root, "data-signin-card", jump.signInCard);
   const row = within(card ?? root, "data-search-row", jump.row);
   return row ?? card ?? null;
 }

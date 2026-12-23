@@ -58,13 +58,20 @@ A **Streamelés** kártya, amely lejjebb viszi a feltöltési korlátot, amíg a
 
 ## Biztonság {#security}
 
+A **Bejelentkezés** kártya:
+
 - **Jelszó**: a belépési jelszó, bármilyen hosszú lehet. 12 karakter alatt az oldal hosszabbat javasol. Megváltoztatása vagy törlése a jelenlegit kéri, és bekapcsolt kétlépcsős azonosításnál a kódot is.
 - **Kétlépcsős azonosítás**: egy hitelesítő alkalmazás kódja a jelszó mellett, nyolc helyreállítási kóddal, amelyeket egyszer mutat meg.
 - **Hozzáférési kulcsok**: bejelentkezés a telefonodon, laptopodon vagy biztonsági kulcsodon lévő kulccsal. Valódi domainnévre és a böngésző által elfogadott tanúsítványra van szükségük.
-- **Cím**: ahol a BombVaultot megnyitod, például `https://bombvault.example.com`. A hozzáférési kulcsok és a bejelentkezési szolgáltatások ehhez igazodnak.
-- **Bejelentkezés**: ha van jelszó, a **Bejelentkezés megkövetelése** kikapcsolható, így a hálózatodon mindenki jelszó nélkül nyitja meg a BombVaultot. Amit tárol, az titkosítva marad.
-- **Titkosítás**: titkosítja-e a jelszó azt, amit a BombVault maga tárol, és a helyreállítási kódok, amelyek egy másik gépen megnyitják. Lásd: [Egy jelszó mindenhez](configuration.md#one-password).
-- **Mentések titkosítása**: **Mentések titkosítása**, alapértelmezés szerint bekapcsolva.
+- Ha van jelszó, a **Bejelentkezés megkövetelése** kikapcsolható, így a hálózatodon mindenki jelszó nélkül nyitja meg a BombVaultot. Amit tárol, az titkosítva marad.
+- **Ennek a példánynak a címe**: ahol a BombVaultot megnyitod, például `https://bombvault.example.com`. A hozzáférési kulcsok és a bejelentkezési szolgáltatások ehhez igazodnak.
+
+A **Titkosítás** kártya:
+
+- Titkosítja-e a jelszó azt, amit a BombVault maga tárol, és a helyreállítási kódok, amelyek egy másik gépen megnyitják. Lásd: [Egy jelszó mindenhez](configuration.md#one-password).
+- **Mentési kulcs**: a kulcs, amely megnyitja a mentéseidet, egy második kattintás után látható.
+- **Mentések titkosítása**, alapértelmezés szerint bekapcsolva.
+- **Helyreállítási csomag**: a **Megnyitás** a **Beállítások, Visszaállítás** oldalra visz, ahol letöltheted.
 
 Néhány dologhoz belépési jelszó kell, például a helyreállítási csomaghoz és a kulcsletétekhez. Lásd: [Biztonsági modell](configuration.md#security-model).
 

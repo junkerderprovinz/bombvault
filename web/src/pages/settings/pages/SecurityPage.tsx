@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { takeSignInCode, type SignInTileCard, type ToastSeverity } from "@glimstone/core";
 import { IDENTITY_PROVIDERS } from "@glimstone/core/identityProviders";
+import { FieldRow } from "@glimstone/react/FieldRow";
 import { SignInTile } from "@glimstone/react/SignInTile";
 import { explainedError, getPublicAddress, setPublicAddress } from "../../../lib/api";
 import { useT } from "../../../lib/i18n";
@@ -9,11 +10,7 @@ import { signIn } from "../../../lib/signInKit";
 import { tileText } from "../../../lib/signInWords";
 import { useToast } from "../../../lib/toast";
 import { useDesktopApp } from "../../../lib/usePlatform";
-import { Rows, SettingRow } from "../../../components/storage/rows";
-import { BackupKeyCard } from "../BackupKeyCard";
-import { EncryptionCard } from "../EncryptionCard";
 import { OwnFilesCard } from "../OwnFilesCard";
-import { Card, hueCounter } from "../shared";
 
 // API tokens are BombVault's own and live under Integrations beside the MCP keys, so the tile leaves the kit's out.
 const CARDS: SignInTileCard[] = ["password", "askPassword", "signIn", "twoFactor", "passkeys", "sessions"];
@@ -29,13 +26,9 @@ export function SecurityPage() {
   // The desktop app has no address of its own for a sign-in service to send people back to. Elsewhere the services
   // show once one is set up, because nowhere else can it be turned off or removed.
   const cards: SignInTileCard[] = desktopApp ? CARDS : hasServices ? [...CARDS, "services", "accounts"] : [...CARDS, "accounts"];
-  const nextHue = hueCounter();
-  const addressHue = nextHue();
-  const tileHue = nextHue();
 
   return (
     <>
-      {!desktopApp && <AddressCard hueIndex={addressHue} />}
       <SignInTile
         api={signIn}
         text={text}
@@ -46,12 +39,12 @@ export function SecurityPage() {
         notify={notify}
         arrived={arrived}
         time={(iso) => formatTs(Math.floor(Date.parse(iso) / 1000))}
-        hueStart={tileHue}
-      />
+        hueStart={0}
+      >
+        {!desktopApp && <AddressRow />}
+      </SignInTile>
       {/* The tile takes at most one hue for each of its cards. */}
-      <OwnFilesCard hueIndex={tileHue + cards.length} notify={notify} />
-      <EncryptionCard hueIndex={tileHue + cards.length + 1} />
-      <BackupKeyCard hueIndex={tileHue + cards.length + 2} />
+      <OwnFilesCard hueIndex={cards.length} notify={notify} />
     </>
   );
 }
@@ -72,9 +65,9 @@ function useHasSignInServices(): boolean {
   return has;
 }
 
-/** AddressCard keeps where people reach this instance, which passkeys and sign-in services need. It saves as soon
+/** AddressRow keeps where people reach this instance, which passkeys and sign-in services need. It saves as soon
  *  as the field is left. */
-function AddressCard({ hueIndex }: { hueIndex: number }) {
+function AddressRow() {
   const { t } = useT();
   const { push } = useToast();
   const [saved, setSaved] = useState<string | null>(null);
@@ -113,27 +106,23 @@ function AddressCard({ hueIndex }: { hueIndex: number }) {
 
   if (saved === null) return null;
   return (
-    <Card title={t("signin.address.title")} hint={t("signin.address.hint")} hueIndex={hueIndex} newId="instance-address">
-      <Rows>
-        <SettingRow label={t("signin.address.label")} htmlFor="bv-public-address">
-          <input
-            id="bv-public-address"
-            type="url"
-            inputMode="url"
-            dir="ltr"
-            spellCheck={false}
-            autoCapitalize="off"
-            placeholder="https://backup.example"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            onBlur={() => void save()}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") void save();
-            }}
-            className="w-80 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-start text-sm text-stone-text glim-field-focus"
-          />
-        </SettingRow>
-      </Rows>
-    </Card>
+    <FieldRow data-new="instance-address" data-search-row={t("signin.address.label")} label={t("signin.address.label")} hint={t("signin.address.hint")}>
+      <input
+        aria-label={t("signin.address.label")}
+        type="url"
+        inputMode="url"
+        dir="ltr"
+        spellCheck={false}
+        autoCapitalize="off"
+        placeholder="https://backup.example"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onBlur={() => void save()}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") void save();
+        }}
+        className="w-80 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-start text-sm text-stone-text glim-field-focus"
+      />
+    </FieldRow>
   );
 }

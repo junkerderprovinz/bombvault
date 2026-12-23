@@ -1,15 +1,18 @@
 // @vitest-environment jsdom
-// Settings > Security: the address passkeys and sign-in services need, and the kit's sign-in tile. The api module is
-// mocked, and the kit's contract answers from a stub of fetch.
+// Settings > Security: the card for the sign-in with the address of this instance, and the card for the encryption of
+// BombVault's own files and of the backups. The api module is mocked, and the kit's contract answers from a stub of
+// fetch.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { componentText } from "@glimstone/core";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { I18nProvider, en } from "../lib/i18n";
 import { ToastProvider } from "../lib/toast";
 import type { Settings } from "../lib/api";
 
 const saved: string[] = [];
+const encryptionSaved: boolean[] = [];
+const stored = { encryptionEnabled: true, restoreFolder: "" } as Settings;
 let refuse = false;
 const words = componentText("en");
 
@@ -17,11 +20,15 @@ vi.mock("../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/api")>();
   return {
     ...actual,
-    getSettings: () => Promise.resolve({ ok: true, settings: {} as Settings, hostMountRoot: "/host/user", platform: "unraid" }),
+    getSettings: () => Promise.resolve({ ok: true, settings: stored, hostMountRoot: "/host/user", platform: "unraid" }),
     getAuth: () => Promise.resolve({ ok: true, enabled: false, authed: false }),
     listContainers: () => Promise.resolve({ ok: true, containers: [] }),
     listVMs: () => Promise.resolve({ ok: true, vms: [] }),
     getStatus: () => Promise.resolve({ ok: true }),
+    putSettings: (sent: Settings) => {
+      encryptionSaved.push(sent.encryptionEnabled);
+      return Promise.resolve({ ok: true });
+    },
     getPublicAddress: () => Promise.resolve({ ok: true, address: "" }),
     setPublicAddress: (address: string) => {
       saved.push(address);
@@ -34,13 +41,13 @@ const { SettingsPage } = await import("./Settings");
 
 let visitor: Record<string, unknown> = {};
 let settings: Record<string, unknown> = {};
-let encryption: Record<string, unknown> = {};
+let encryption: Record<string, unknown> | null = null;
 let codes: { status: number; body: unknown }[] = [];
 let settingsSaved: string[] = [];
 
 function answer(url: string, init?: RequestInit): Response {
   const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-  if (url.endsWith("/api/encryption")) return json({ ok: true, ...encryption });
+  if (url.endsWith("/api/encryption")) return encryption ? json({ ok: true, ...encryption }) : json({ ok: false }, 500);
   if (url.endsWith("/api/encryption/codes")) {
     const next = codes.shift();
     return json(next?.body, next?.status);
@@ -61,6 +68,7 @@ function kitAnswer(url: string): unknown {
 
 beforeEach(() => {
   saved.length = 0;
+  encryptionSaved.length = 0;
   refuse = false;
   visitor = {};
   settings = {};
@@ -90,6 +98,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+function Where() {
+  return <output data-testid="where">{useLocation().pathname}</output>;
+}
+
+const card = (name: string) => document.querySelector<HTMLElement>(`[data-signin-card="${name}"]`);
+
 async function renderPage() {
   await act(async () => {
     render(
@@ -101,6 +115,7 @@ async function renderPage() {
               <I18nProvider>
                 <ToastProvider>
                   <SettingsPage />
+                  <Where />
                 </ToastProvider>
               </I18nProvider>
             }
@@ -134,14 +149,18 @@ describe("the Security page", () => {
     expect(await screen.findByText(en["signin.address.invalid"])).toBeTruthy();
   });
 
-  it("draws the sign-in tile with the password first", async () => {
+  it("puts the ways in and the address on one card", async () => {
     await renderPage();
-    await waitFor(() => expect(screen.getAllByText(en["signin.tile.password.none"]).length).toBeGreaterThan(0));
+    const field = await screen.findByLabelText(en["signin.address.label"]);
+    const signIn = card("signIn")!;
+    expect(signIn.contains(field)).toBe(true);
+    for (const row of ["password", "twoFactor", "passkeys"]) expect(signIn.querySelector(`[data-signin-row="${row}"]`), row).not.toBeNull();
+    expect(within(signIn).getByRole("button", { name: en["signin.tile.password.add"] })).toBeTruthy();
   });
 
   it("offers no switch for phones, which always pair with the group's words", async () => {
     await renderPage();
-    await waitFor(() => expect(screen.getAllByText(en["signin.tile.password.none"]).length).toBeGreaterThan(0));
+    await waitFor(() => expect(card("signIn")).not.toBeNull());
     expect(screen.queryByText(en["apps.phone.title"])).toBeNull();
   });
 });
@@ -152,14 +171,13 @@ describe("the encryption of BombVault's own files", () => {
   it("says that a password is missing", async () => {
     await renderPage();
     expect(await screen.findByText(words.encryptionCard.off)).toBeTruthy();
-    expect(screen.getByText(words.encryptionCard.offLine.replace("{app}", "BombVault"))).toBeTruthy();
-    expect(screen.getByText(en["tile.crypt.title"])).toBeTruthy();
+    expect(screen.getByText(en["ownFiles.offLine"])).toBeTruthy();
   });
 
   it("asks somebody whose password has not encrypted anything yet to sign in again", async () => {
     visitor = signedIn;
     await renderPage();
-    expect(await screen.findByText(words.encryptionCard.signInLine.replace("{app}", "BombVault"))).toBeTruthy();
+    expect(await screen.findByText(en["ownFiles.signInLine"])).toBeTruthy();
   });
 
   it("shows new recovery codes once and counts them", async () => {
@@ -169,6 +187,7 @@ describe("the encryption of BombVault's own files", () => {
     await renderPage();
     const make = await screen.findByRole("button", { name: words.encryptionCard.codesNew });
     expect(screen.getByText(words.encryptionCard.on)).toBeTruthy();
+    expect(screen.getByText(en["ownFiles.onLine"])).toBeTruthy();
     encryption = { ...encryption, codes: 2 };
     await act(async () => {
       fireEvent.click(make);
@@ -224,7 +243,7 @@ describe("the encryption of BombVault's own files", () => {
     visitor = signedIn;
     encryption = { offered: true, recoverable: true, encrypted: false, unconverted: [], changing: true, readable: false, codes: 0 };
     await renderPage();
-    expect(document.querySelector('[data-signin-card="encryption"]')).toBeNull();
+    expect(card("encryption")).toBeNull();
     encryption = { ...encryption, encrypted: true, changing: false };
     expect(await screen.findByText(words.encryptionCard.on, undefined, { timeout: 3000 })).toBeTruthy();
   });
@@ -232,8 +251,49 @@ describe("the encryption of BombVault's own files", () => {
   it("stays out where the system keeps the key", async () => {
     encryption = { offered: false };
     await renderPage();
-    await waitFor(() => expect(screen.getAllByText(en["signin.tile.password.none"]).length).toBeGreaterThan(0));
-    expect(document.querySelector('[data-signin-card="encryption"]')).toBeNull();
+    await waitFor(() => expect(card("signIn")).not.toBeNull());
+    expect(card("encryption")).toBeNull();
+    expect(screen.queryByText(words.encryptionCard.off)).toBeNull();
+  });
+});
+
+describe("the encryption of the backups", () => {
+  const cases: [string, Record<string, unknown> | null][] = [
+    ["under the band for BombVault's own files", { offered: true, recoverable: true, encrypted: true, readable: false, codes: 5 }],
+    ["where the system keeps the key", { offered: false }],
+    ["while files are being converted", { offered: true, recoverable: true, changing: true }],
+    ["when the server cannot say how it keeps its own files", null],
+  ];
+
+  it.each(cases)("shows the picture, the key, the switch and the recovery kit %s", async (_, state) => {
+    encryption = state;
+    await renderPage();
+    const picture = await screen.findByRole("img", { name: en["tile.crypt.sceneAlt"] });
+    const box = picture.closest<HTMLElement>(".glim-notch-card")!;
+    expect(within(box).getByText(words.encryptionCard.title)).toBeTruthy();
+    expect(within(box).getByRole("button", { name: en["backupKey.show"] })).toBeTruthy();
+    expect(within(box).getByRole("switch", { name: en["tile.crypt.toggle"] })).toBeTruthy();
+    expect(within(box).getByText(en["recovery.title"])).toBeTruthy();
+  });
+
+  it("turns the encryption of new backups off", async () => {
+    await renderPage();
+    const toggle = await screen.findByRole("switch", { name: en["tile.crypt.toggle"] });
+    await act(async () => {
+      fireEvent.click(toggle);
+    });
+    expect(encryptionSaved).toEqual([false]);
+    expect(await screen.findByRole("img", { name: en["tile.crypt.sceneAltOpen"] })).toBeTruthy();
+    expect(document.querySelector('.glim-confirm [role="switch"]')?.getAttribute("aria-label")).toBe(en["tile.crypt.toggle"]);
+  });
+
+  it("opens the page with the recovery kit", async () => {
+    await renderPage();
+    const row = (await screen.findByText(en["recovery.title"])).closest<HTMLElement>('[data-glim="FieldRow"]')!;
+    await act(async () => {
+      fireEvent.click(within(row).getByRole("button", { name: en["instances.open"] }));
+    });
+    expect(screen.getByTestId("where").textContent).toBe("/settings/restore");
   });
 });
 
@@ -255,7 +315,7 @@ describe("the switch for the sign-in", () => {
     encryption = { offered: true, recoverable: true, encrypted: true, readable: false, codes: 5 };
     await renderPage();
     expect(await screen.findByRole("switch", { name: words.signInSwitch.label })).toBeTruthy();
-    expect(document.querySelector('[data-signin-card="password"]')).not.toBeNull();
+    expect((screen.getByRole("button", { name: en["signin.tile.password.change"] }) as HTMLButtonElement).disabled).toBe(false);
     const again = await screen.findByRole("button", { name: words.encryptionCard.codesAgain });
     expect((again as HTMLButtonElement).disabled).toBe(true);
   });

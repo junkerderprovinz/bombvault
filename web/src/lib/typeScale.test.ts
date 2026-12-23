@@ -30,7 +30,7 @@ const WORDMARKS: Record<string, string> = {
 const CSS_PICTURES = [
   ".glim-target-word",
   ".glim-sandbox-",
-  ".glim-crypt-kit-word",
+  ".glim-crypt-caption",
   ".glim-net-",
   ".glim-route-",
   ".glim-step-",

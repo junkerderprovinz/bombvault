@@ -58,13 +58,20 @@ Thẻ **Phát trực tuyến**, giảm giới hạn tải lên khi Plex, Jellyfi
 
 ## Bảo mật {#security}
 
+Thẻ **Đăng nhập**:
+
 - **Mật khẩu**: mật khẩu đăng nhập, dài bao nhiêu cũng được. Dưới 12 ký tự, trang sẽ gợi ý một mật khẩu dài hơn. Đổi hoặc xóa nó cần mật khẩu hiện tại và, khi bật xác thực hai yếu tố, cả mã.
 - **Xác thực hai yếu tố**: một mã từ ứng dụng xác thực thêm vào mật khẩu, với tám mã khôi phục chỉ hiện một lần.
 - **Khóa truy cập**: đăng nhập bằng một khóa trên điện thoại, laptop hoặc thiết bị bảo mật. Chúng cần một tên miền thật và một chứng chỉ mà trình duyệt tin cậy.
-- **Địa chỉ**: nơi bạn mở BombVault, ví dụ `https://bombvault.example.com`. Khóa truy cập và dịch vụ đăng nhập dựa vào địa chỉ này.
-- **Đăng nhập**: khi đã đặt mật khẩu, bạn có thể tắt **Yêu cầu đăng nhập** để mọi người trong mạng của bạn mở BombVault mà không cần mật khẩu. Những gì nó lưu vẫn được mã hóa.
-- **Mã hóa**: cho biết mật khẩu có mã hóa những gì chính BombVault lưu hay không, cùng các mã khôi phục để mở chúng trên máy khác. Xem [Một mật khẩu cho mọi thứ](configuration.md#one-password).
-- **Mã hóa bản sao lưu**: **Mã hóa bản sao lưu**, bật theo mặc định.
+- Khi đã đặt mật khẩu, bạn có thể tắt **Yêu cầu đăng nhập** để mọi người trong mạng của bạn mở BombVault mà không cần mật khẩu. Những gì nó lưu vẫn được mã hóa.
+- **Địa chỉ của phiên bản này**: nơi bạn mở BombVault, ví dụ `https://bombvault.example.com`. Khóa truy cập và dịch vụ đăng nhập dựa vào địa chỉ này.
+
+Thẻ **Mã hóa**:
+
+- Cho biết mật khẩu có mã hóa những gì chính BombVault lưu hay không, cùng các mã khôi phục để mở chúng trên máy khác. Xem [Một mật khẩu cho mọi thứ](configuration.md#one-password).
+- **Khóa sao lưu**: khóa mở các bản sao lưu của bạn, hiện ra sau lần nhấp thứ hai.
+- **Mã hóa bản sao lưu**, bật theo mặc định.
+- **Bộ khôi phục**: **Mở** đưa bạn đến **Cài đặt, Khôi phục**, nơi bạn tải nó xuống.
 
 Một số việc cần mật khẩu đăng nhập, chẳng hạn bộ khôi phục và ký gửi khóa. Xem [Mô hình bảo mật](configuration.md#security-model).
 

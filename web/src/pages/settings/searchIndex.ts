@@ -5,23 +5,43 @@
 // It is written by hand, because cards take their strings through helpers and
 // from other files. searchIndex.test.ts checks every card title a page draws
 // against it, page by page.
+import { componentText, withApp } from "@glimstone/core";
 import type { TranslationKey } from "../../lib/i18n";
 import type { SettingsPageId } from "./settingsPages";
 
+/** The words GlimStone's cards show in the reader's language, which
+ *  BombVault's own language files do not hold. */
+export function kitWords(lang: string) {
+  const { signInSwitch, encryptionCard } = componentText(lang);
+  return {
+    "kit.signIn": signInSwitch.title,
+    "kit.requireSignIn": signInSwitch.label,
+    "kit.requireSignInHint": withApp(signInSwitch.hint, "BombVault"),
+    "kit.encryption": encryptionCard.title,
+    "kit.encryptionHint": withApp(encryptionCard.hint, "BombVault"),
+    "kit.recoveryCodes": encryptionCard.codes,
+    "kit.recoveryCodesHint": encryptionCard.codesHint,
+  };
+}
+
+export type SearchText = TranslationKey | keyof ReturnType<typeof kitWords>;
+
 export interface SearchRow {
   /** The caption key, which the row shows as its label. */
-  key: TranslationKey;
+  key: SearchText;
   /** The key of its (i) text, when it has one. */
-  hint?: TranslationKey;
+  hint?: SearchText;
 }
 
 export interface SearchCard {
   /** The card's title key. */
-  title: TranslationKey;
+  title: SearchText;
+  /** The data-signin-card of a card GlimStone draws, which has no search mark. */
+  signInCard?: string;
   /** Replacements for `{name}` placeholders in the title, as keys. */
   vars?: Record<string, TranslationKey>;
   /** The card's own (i) text. */
-  hint?: TranslationKey;
+  hint?: SearchText;
   rows: SearchRow[];
   /** Further text on the card that is searched but never shown as a result. */
   body?: TranslationKey[];
@@ -333,28 +353,37 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
 
   security: [
     {
-      title: "signin.address.title",
-      hint: "signin.address.hint",
-      rows: [{ key: "signin.address.label" }],
-    },
-    {
-      title: "signin.password",
-      hint: "signin.tile.password.hint",
-      rows: [{ key: "signin.tile.password.change" }, { key: "signin.tile.password.remove" }, { key: "signin.tile.askPassword.label", hint: "signin.tile.askPassword.when" }],
-    },
-    { title: "signin.tile.twoFactor.title", hint: "signin.tile.twoFactor.hint", rows: [{ key: "signin.tile.twoFactor.setUp" }] },
-    { title: "signin.tile.passkeys.title", hint: "signin.tile.passkeys.hint", rows: [{ key: "signin.tile.passkeys.add" }] },
-    { title: "signin.tile.sessions.title", hint: "signin.tile.sessions.hint", rows: [] },
-    { title: "signin.tile.services.title", hint: "signin.tile.services.hint", rows: [{ key: "signin.tile.services.add" }] },
-    { title: "signin.tile.accounts.title", hint: "signin.tile.accounts.hint", rows: [] },
-    {
-      title: "tile.crypt.title",
+      title: "kit.signIn",
+      signInCard: "signIn",
       rows: [
+        { key: "signin.password", hint: "signin.tile.password.hint" },
+        { key: "signin.tile.password.change" },
+        { key: "signin.tile.password.remove" },
+        { key: "signin.tile.twoFactor.title", hint: "signin.tile.twoFactor.hint" },
+        { key: "signin.tile.twoFactor.setUp" },
+        { key: "signin.tile.passkeys.title", hint: "signin.tile.passkeys.hint" },
+        { key: "signin.tile.passkeys.add" },
+        { key: "signin.tile.askPassword.label", hint: "signin.tile.askPassword.when" },
+        { key: "kit.requireSignIn", hint: "kit.requireSignInHint" },
+        { key: "signin.address.label", hint: "signin.address.hint" },
+      ],
+    },
+    { title: "signin.tile.sessions.title", signInCard: "sessions", hint: "signin.tile.sessions.hint", rows: [] },
+    { title: "signin.tile.services.title", signInCard: "services", hint: "signin.tile.services.hint", rows: [{ key: "signin.tile.services.add" }] },
+    { title: "signin.tile.accounts.title", signInCard: "accounts", hint: "signin.tile.accounts.hint", rows: [] },
+    {
+      title: "kit.encryption",
+      signInCard: "encryption",
+      hint: "kit.encryptionHint",
+      rows: [
+        { key: "kit.recoveryCodes", hint: "kit.recoveryCodesHint" },
+        { key: "backupKey.title", hint: "backupKey.hint" },
+        { key: "backupKey.show" },
         { key: "tile.crypt.toggle", hint: "settings.encryptionHint" },
+        { key: "recovery.title", hint: "recovery.rowHint" },
       ],
       body: ["settings.encryptionPasswordWhere", "tile.crypt.line"],
     },
-    { title: "backupKey.title", hint: "backupKey.hint", rows: [{ key: "backupKey.show" }] },
   ],
 
   instances: [

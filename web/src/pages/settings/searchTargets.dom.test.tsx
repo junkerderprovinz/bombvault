@@ -53,6 +53,16 @@ it("leaves the idle card out when its settings cannot be read", async () => {
   expect(jumpTarget(root, { card: en["idle.title"] })).toBeNull();
 });
 
+it("lands on a card GlimStone draws, and on a marked row inside it", () => {
+  const root = document.createElement("div");
+  root.innerHTML = `<div data-signin-card="signIn"><div data-search-row="Address"></div></div><div data-signin-card="sessions"></div>`;
+  const [signIn, sessions] = root.children;
+  expect(jumpTarget(root, { card: "Sign-in", signInCard: "signIn", row: "Password" })).toBe(signIn);
+  expect(jumpTarget(root, { card: "Sign-in", signInCard: "signIn", row: "Address" })).toBe(signIn!.firstElementChild);
+  expect(jumpTarget(root, { card: "Sessions", signInCard: "sessions" })).toBe(sessions);
+  expect(jumpTarget(root, { card: "Accounts", signInCard: "accounts" })).toBeNull();
+});
+
 it("lands on a card that appears after its page, and says so when none comes", async () => {
   const { awaitJumpTarget } = await import("./SettingsSearch");
   const root = document.createElement("div");

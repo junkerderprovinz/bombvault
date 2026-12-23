@@ -58,13 +58,20 @@ Die Karte **Streaming**, die das Upload-Limit senkt, während Plex, Jellyfin ode
 
 ## Sicherheit {#security}
 
+Die Karte **Anmeldung**:
+
 - **Passwort**: das Login-Passwort, beliebig lang. Unter 12 Zeichen schlägt die Seite ein längeres vor. Es zu ändern oder zu löschen verlangt das aktuelle und, bei eingeschalteter Zwei-Faktor-Authentifizierung, den Code.
 - **Zwei-Faktor-Authentifizierung**: ein Code aus einer Authenticator-App zusätzlich zum Passwort, mit acht Wiederherstellungscodes, die einmal angezeigt werden.
 - **Passkeys**: Anmelden mit einem Schlüssel auf Handy, Laptop oder Sicherheitsstick. Sie brauchen einen echten Domainnamen und ein Zertifikat, dem der Browser vertraut.
-- **Adresse**: die Adresse, unter der du BombVault öffnest, etwa `https://bombvault.example.com`. Passkeys und Anmeldedienste richten sich danach.
-- **Anmeldung**: Ist ein Passwort gesetzt, lässt sich **Anmeldung verlangen** ausschalten, und alle in deinem Netzwerk öffnen BombVault ohne Passwort. Was es speichert, bleibt verschlüsselt.
-- **Verschlüsselung**: ob das Passwort verschlüsselt, was BombVault selbst speichert, und die Wiederherstellungscodes, die es auf einem anderen Rechner öffnen. Siehe [Ein Passwort für alles](configuration.md#one-password).
-- **Verschlüsselung der Sicherungen**: **Sicherungen verschlüsseln**, standardmäßig an.
+- Ist ein Passwort gesetzt, lässt sich **Anmeldung verlangen** ausschalten, und alle in deinem Netzwerk öffnen BombVault ohne Passwort. Was es speichert, bleibt verschlüsselt.
+- **Adresse dieser Instanz**: die Adresse, unter der du BombVault öffnest, etwa `https://bombvault.example.com`. Passkeys und Anmeldedienste richten sich danach.
+
+Die Karte **Verschlüsselung**:
+
+- Ob das Passwort verschlüsselt, was BombVault selbst speichert, und die Wiederherstellungscodes, die es auf einem anderen Rechner öffnen. Siehe [Ein Passwort für alles](configuration.md#one-password).
+- **Sicherungsschlüssel**: der Schlüssel, der deine Sicherungen öffnet, sichtbar nach einem zweiten Klick.
+- **Sicherungen verschlüsseln**, standardmäßig an.
+- **Recovery-Kit**: **Öffnen** führt zu **Einstellungen, Wiederherstellung**, dort lädst du es herunter.
 
 Mehreres braucht ein Login-Passwort, etwa das Recovery-Kit und Schlüsselhinterlegungen. Siehe [Sicherheitsmodell](configuration.md#security-model).
 

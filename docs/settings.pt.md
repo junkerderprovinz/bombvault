@@ -58,13 +58,20 @@ O cartão **Streaming**, que baixa o limite de envio enquanto o Plex, o Jellyfin
 
 ## Segurança {#security}
 
+O cartão **Início de sessão**:
+
 - **Palavra-passe**: a palavra-passe de acesso, de qualquer comprimento. Abaixo de 12 caracteres a página sugere uma mais longa. Mudá-la ou limpá-la pede a atual e, com a autenticação de dois fatores ligada, o código.
 - **Autenticação de dois fatores**: um código de uma aplicação de autenticação por cima da palavra-passe, com oito códigos de recuperação mostrados uma só vez.
 - **Chaves de acesso**: inicia sessão com uma chave no telemóvel, no portátil ou numa chave de segurança. Precisam de um nome de domínio verdadeiro e de um certificado em que o navegador confie.
-- **Endereço**: onde abre o BombVault, por exemplo `https://bombvault.example.com`. As chaves de acesso e os serviços de início de sessão regem-se por ele.
-- **Início de sessão**: com uma palavra-passe definida, podes desligar **Exigir início de sessão**, e todos na tua rede abrem o BombVault sem ela. O que ele guarda continua encriptado.
-- **Encriptação**: se a palavra-passe encripta o que o próprio BombVault guarda, e os códigos de recuperação que o abrem noutra máquina. Vê [Uma palavra-passe para tudo](configuration.md#one-password).
-- **Encriptação dos backups**: **Encriptar backups**, ligado por predefinição.
+- Com uma palavra-passe definida, podes desligar **Exigir início de sessão**, e todos na tua rede abrem o BombVault sem ela. O que ele guarda continua encriptado.
+- **Endereço desta instância**: onde abre o BombVault, por exemplo `https://bombvault.example.com`. As chaves de acesso e os serviços de início de sessão regem-se por ele.
+
+O cartão **Encriptação**:
+
+- Se a palavra-passe encripta o que o próprio BombVault guarda, e os códigos de recuperação que o abrem noutra máquina. Vê [Uma palavra-passe para tudo](configuration.md#one-password).
+- **Chave dos backups**: a chave que abre os teus backups, mostrada depois de um segundo clique.
+- **Encriptar backups**, ligado por predefinição.
+- **Kit de recuperação**: **Abrir** leva a **Definições, Restauro**, onde o descarregas.
 
 Várias coisas precisam de uma palavra-passe de acesso, como o kit de recuperação e os depósitos de chaves. Vê [Modelo de segurança](configuration.md#security-model).
 

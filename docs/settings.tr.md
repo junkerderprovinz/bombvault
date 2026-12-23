@@ -58,13 +58,20 @@ Plex, Jellyfin ya da Emby yayın yaparken yükleme sınırını düşüren **Yay
 
 ## Güvenlik {#security}
 
+**Giriş** kartı:
+
 - **Parola**: giriş parolası, uzunluğu serbest. 12 karakterin altında sayfa daha uzun bir parola önerir. Değiştirmek ya da silmek mevcut parolayı ve, iki adımlı doğrulama açıksa, kodu ister.
 - **İki adımlı doğrulama**: parolanın üstüne bir kimlik doğrulayıcı uygulamasından kod, bir kez gösterilen sekiz kurtarma koduyla.
 - **Geçiş anahtarları**: telefonundaki, dizüstündeki ya da güvenlik anahtarındaki bir anahtarla oturum açma. Gerçek bir alan adı ve tarayıcının güvendiği bir sertifika gerektirirler.
-- **Adres**: BombVault'u açtığın adres, örneğin `https://bombvault.example.com`. Geçiş anahtarları ve giriş hizmetleri buna göre çalışır.
-- **Giriş**: bir parola ayarlıyken **Giriş yapılmasını iste** kapatılabilir, böylece ağındaki herkes BombVault'u parolasız açar. Sakladığı her şey şifreli kalır.
-- **Şifreleme**: parolanın BombVault'un kendi tuttuklarını şifreleyip şifrelemediği ve bunları başka bir makinede açan kurtarma kodları. Bkz. [Her şey için tek parola](configuration.md#one-password).
-- **Yedek şifreleme**: varsayılan olarak açık **Yedekleri şifrele**.
+- Bir parola ayarlıyken **Giriş yapılmasını iste** kapatılabilir, böylece ağındaki herkes BombVault'u parolasız açar. Sakladığı her şey şifreli kalır.
+- **Bu örneğin adresi**: BombVault'u açtığın adres, örneğin `https://bombvault.example.com`. Geçiş anahtarları ve giriş hizmetleri buna göre çalışır.
+
+**Şifreleme** kartı:
+
+- Parolanın BombVault'un kendi tuttuklarını şifreleyip şifrelemediği ve bunları başka bir makinede açan kurtarma kodları. Bkz. [Her şey için tek parola](configuration.md#one-password).
+- **Yedek anahtarı**: yedeklerini açan anahtar, ikinci bir tıklamadan sonra gösterilir.
+- Varsayılan olarak açık **Yedekleri şifrele**.
+- **Kurtarma kiti**: **Aç** seni **Ayarlar, Geri yükleme** sayfasına götürür, kiti oradan indirirsin.
 
 Kurtarma kiti ve anahtar emanetleri gibi bazı şeyler bir giriş parolası gerektirir. Bkz. [Güvenlik modeli](configuration.md#security-model).
 

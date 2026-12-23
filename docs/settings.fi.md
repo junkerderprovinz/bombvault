@@ -58,13 +58,20 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 
 ## Turvallisuus {#security}
 
+**Kirjautuminen**-kortti:
+
 - **Salasana**: kirjautumissalasana, minkä pituinen tahansa. Alle 12 merkin salasanalle sivu ehdottaa pidempää. Sen vaihtaminen tai tyhjentäminen kysyy nykyistä ja kaksivaiheisen tunnistautumisen ollessa päällä koodin.
 - **Kaksivaiheinen tunnistautuminen**: tunnistussovelluksen koodi salasanan lisäksi, kahdeksan palautuskoodia näytetään kerran.
 - **Pääsyavaimet**: kirjaudu avaimella puhelimessa, kannettavassa tai turvatikulla. Ne tarvitsevat oikean verkkotunnuksen ja varmenteen, johon selain luottaa.
-- **Osoite**: osoite, josta avaat BombVaultin, esimerkiksi `https://bombvault.example.com`. Pääsyavaimet ja kirjautumispalvelut käyttävät sitä.
-- **Kirjautuminen**: kun salasana on asetettu, **Vaadi kirjautuminen** voidaan kytkeä pois, jolloin kaikki verkossasi avaavat BombVaultin ilman sitä. Sen säilyttämät tiedot pysyvät salattuina.
-- **Salaus**: salaako salasana sen, mitä BombVault itse säilyttää, sekä palautuskoodit, jotka avaavat sen toisella koneella. Katso [Yksi salasana kaikkeen](configuration.md#one-password).
-- **Varmuuskopioiden salaus**: **Salaa varmuuskopiot**, oletuksena päällä.
+- Kun salasana on asetettu, **Vaadi kirjautuminen** voidaan kytkeä pois, jolloin kaikki verkossasi avaavat BombVaultin ilman sitä. Sen säilyttämät tiedot pysyvät salattuina.
+- **Tämän instanssin osoite**: osoite, josta avaat BombVaultin, esimerkiksi `https://bombvault.example.com`. Pääsyavaimet ja kirjautumispalvelut käyttävät sitä.
+
+**Salaus**-kortti:
+
+- Salaako salasana sen, mitä BombVault itse säilyttää, sekä palautuskoodit, jotka avaavat sen toisella koneella. Katso [Yksi salasana kaikkeen](configuration.md#one-password).
+- **Varmuuskopioiden avain**: avain, joka avaa varmuuskopiosi, näkyy toisen napsautuksen jälkeen.
+- **Salaa varmuuskopiot**, oletuksena päällä.
+- **Palautuspaketti**: **Avaa** vie kohtaan **Asetukset, Palautus**, josta lataat sen.
 
 Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tallennus. Katso [Tietoturvamalli](configuration.md#security-model).
 

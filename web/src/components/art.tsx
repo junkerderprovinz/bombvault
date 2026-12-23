@@ -34,8 +34,6 @@ export type KitName =
   | "container"
   | "containerend"
   | "cylinder"
-  | "eye"
-  | "eyeoff"
   | "flash"
   | "folder"
   | "key"

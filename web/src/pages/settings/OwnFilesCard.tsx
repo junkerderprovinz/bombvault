@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { componentText, type SignInMe, type ToastSeverity } from "@glimstone/core";
 import { EncryptionCard } from "@glimstone/react/EncryptionCard";
+import { FieldRowGroup } from "@glimstone/react/FieldRowGroup";
 import { getEncryption, newEncryptionCodes, type EncryptionState, type OwnFile } from "../../lib/api";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { signIn } from "../../lib/signInKit";
+import { BackupEncryptionPicture, BackupEncryptionRows } from "./BackupEncryption";
+import { Card } from "./shared";
 
 const FILE_NAME: Record<OwnFile, TranslationKey> = {
   settings: "ownFiles.settings",
@@ -14,11 +17,15 @@ const FILE_NAME: Record<OwnFile, TranslationKey> = {
   sshKey: "ownFiles.sshKey",
 };
 
+/** What the card goes by until the server has said how it keeps its own files. */
+const NOT_SAID: EncryptionState = { ok: false, offered: false };
+
 /** How long the card waits before it asks again while files are being converted. */
 const CHANGING_MS = 1000;
 
-/** OwnFilesCard shows whether the password encrypts what BombVault itself keeps, and makes the recovery codes that
- *  open it on another machine. It stays out where the system's own key store holds the key. */
+/** OwnFilesCard is the card for the encryption: whether the password encrypts what BombVault itself keeps, with the
+ *  recovery codes that open it on another machine, and the encryption of the backups. Only the backups are left where
+ *  the system's own key store holds the key. */
 export function OwnFilesCard({ hueIndex, notify }: { hueIndex: number; notify: (message: string, severity: ToastSeverity) => void }) {
   const { t, lang } = useT();
   const [key, setKey] = useState<EncryptionState | null>(null);
@@ -26,7 +33,12 @@ export function OwnFilesCard({ hueIndex, notify }: { hueIndex: number; notify: (
   const again = useRef<number | undefined>(undefined);
 
   const text = useMemo(() => {
-    const words = componentText(lang).encryptionCard;
+    const words = {
+      ...componentText(lang).encryptionCard,
+      onLine: t("ownFiles.onLine"),
+      offLine: t("ownFiles.offLine"),
+      signInLine: t("ownFiles.signInLine"),
+    };
     if (!key?.unconverted?.length) return words;
     const files = new Intl.ListFormat(lang, { type: "conjunction" }).format(key.unconverted.map((id) => t(FILE_NAME[id])));
     const line = t("ownFiles.partlyLine").replace("{files}", () => files);
@@ -39,12 +51,12 @@ export function OwnFilesCard({ hueIndex, notify }: { hueIndex: number; notify: (
     window.clearTimeout(again.current);
     const [state, visitor] = await Promise.all([getEncryption().catch(() => null), signIn.me()]);
     // Until the files are converted the card keeps what it showed before.
+    setKey((shown) => (state?.ok && !state.changing ? state : (shown ?? NOT_SAID)));
     if (state?.changing) {
       window.clearTimeout(again.current);
       again.current = window.setTimeout(() => void load(), CHANGING_MS);
       return;
     }
-    if (state?.ok) setKey(state);
     if (visitor.ok) setMe(visitor.value);
   }, []);
 
@@ -63,7 +75,16 @@ export function OwnFilesCard({ hueIndex, notify }: { hueIndex: number; notify: (
     return codes;
   }
 
-  if (!key?.offered) return null;
+  if (!key) return null;
+  if (!key.offered)
+    return (
+      <Card title={componentText(lang).encryptionCard.title} hueIndex={hueIndex}>
+        <BackupEncryptionPicture />
+        <FieldRowGroup>
+          <BackupEncryptionRows />
+        </FieldRowGroup>
+      </Card>
+    );
   const partly = !!key.unconverted?.length;
   return (
     <EncryptionCard
@@ -75,6 +96,9 @@ export function OwnFilesCard({ hueIndex, notify }: { hueIndex: number; notify: (
       onNewCodes={makeCodes}
       notify={notify}
       hueIndex={hueIndex}
-    />
+      picture={<BackupEncryptionPicture />}
+    >
+      <BackupEncryptionRows />
+    </EncryptionCard>
   );
 }

@@ -3505,6 +3505,8 @@ a.glim-version-number {
      draw a frame the card shows through. */
   border-inline-end: 1px solid var(--tile-edge, transparent);
 }
+/* Something not set up yet keeps its mark but not the accent. */
+.glim-connection--idle > .glim-connection-tile { --tile: var(--stone-surface3); --tile-ink: var(--stone-text-muted); }
 .glim-connection-mark {
   display: flex;
   width: 2.5rem;
@@ -7356,6 +7358,10 @@ a.glim-version-number {
     padding-block: 0.4rem;
     resize: vertical;
   }
+  /* One labelled row (FieldRow, rule 35): the name at the start and its controls
+     together at the end. The name's margin takes the free room, so a growing
+     control gets all of it, and a control that drops under the name keeps the
+     row's end through the justify. */
   .glim-field-row {
     display: flex;
     flex-wrap: wrap;
@@ -7368,21 +7374,83 @@ a.glim-version-number {
     display: flex;
     flex: 0 1 auto;
     align-items: center;
-    gap: 0.35rem;
+    gap: 0.375rem;
     min-width: 0;
     margin-inline-end: auto;
   }
+  /* An error or a note under a field in a group makes the controls taller than
+     one line, so the name keeps to the first of them. */
+  .glim-field-row-group > .glim-field-row:has(> .glim-field-row-controls > :is(.glim-field-error, .glim-field-note)) { align-items: flex-start; }
+  .glim-field-row-group > .glim-field-row:not([data-stacked]) > .glim-field-row-name { min-height: var(--btn-h); }
   .glim-field-row-label small {
     font-size: var(--text-meta);
     color: var(--stone-text-muted);
   }
-  .glim-field-row > :not(.glim-field-row-name) {
-    max-width: 100%;
+  .glim-field-row > :not(.glim-field-row-name) { max-width: 100%; }
+  /* A long name breaks beside its switch instead of pushing it to a line of its own. */
+  .glim-field-row:has(> .glim-field-row-name + [data-glim="Toggle"]:last-child) { flex-wrap: nowrap; }
+
+  /* A field that takes text fills what the name leaves, but stops short of a
+     shared name column and of one widest width, so the fields of a card start
+     on one line. A longer name takes room from the field instead; only when
+     less than its smallest width is left does the field drop under the name,
+     and there it takes the whole line (FieldRow sets data-stacked). */
+  .glim-field-row {
+    column-gap: 1rem;
+    --field-row-min: 10rem;
+    --field-row-max: 24rem;
+    --field-row-name: 9rem;
   }
+  /* A select with width hug keeps the width of its value and stands at the row's end. */
+  :is(.glim-field-row, .glim-field-row-controls) > :is(.glim-input:not(.glim-field--short, .glim-pin-cell), .glim-secret:not(.glim-field--short), .glim-select:not(.glim-select--hug), .glim-combobox, .glim-date, .glim-tags, .glim-copy:not(.glim-field--short), .glim-path, .glim-slider) {
+    flex: 1 1 var(--field-row-min);
+    width: auto;
+    min-width: min(var(--field-row-min), 100%);
+    max-width: max(min(var(--field-row-max), 100% - var(--field-row-name)), min(var(--field-row-min), 100%));
+  }
+  /* A copy field holds its button too, so it drops under the name before the value is cut to nothing. */
+  :is(.glim-field-row, .glim-field-row-controls) > .glim-copy { --field-row-min: 16rem; }
+  :is(.glim-field-row[data-stacked], .glim-field-row-group .glim-field-row-controls) > :is(.glim-input, .glim-secret, .glim-select, .glim-combobox, .glim-date, .glim-tags, .glim-copy, .glim-path, .glim-slider) { max-width: none; }
+  :is(.glim-field-row, .glim-field-row-controls) > .glim-select:not(.glim-select--hug) > div > .glim-select-trigger { width: 100%; }
+  /* A slider in a row: the track in the line, its value after it in a column of its own. */
+  :is(.glim-field-row, .glim-field-row-controls) > .glim-slider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  :is(.glim-field-row, .glim-field-row-controls) > .glim-slider > .glim-slider-head {
+    order: 2;
+    flex: none;
+    justify-content: flex-end;
+    width: 2.75rem;
+  }
+  :is(.glim-field-row, .glim-field-row-controls) > .glim-slider > .glim-slider-control { flex: 1; }
+
+  /* A row with a switch is one target from end to end, as a settings row on a
+     phone is, so it shows a quiet ground under the pointer. The ground reaches
+     a little past the row as a spread shadow, which keeps the row's edges in
+     line with the rows around it. */
+  .glim-field-row[data-press]:has([role="switch"]) {
+    border-radius: var(--radius-control);
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .glim-field-row[data-press]:has([role="switch"]:not(:disabled)):hover {
+      background-color: var(--hover);
+      box-shadow: 0 0 0 0.5rem var(--hover);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-field-row[data-press]:has([role="switch"]) { transition: background-color var(--motion-content-dur) var(--motion-ease), box-shadow var(--motion-content-dur) var(--motion-ease); }
+  }
+
+  /* Rows that share a column for their names (FieldRowGroup): a grid as wide as
+     the longest name, handed down to each row. Their controls sit in one cell,
+     and on a phone the rows go back to wrapping on their own. */
   .glim-field-row-group {
     display: grid;
     grid-template-columns: repeat(var(--field-columns, 1), max-content minmax(0, 1fr));
-    gap: 0.25rem 0.75rem;
+    gap: 0.5rem 1.5rem;
   }
   .glim-field-row-group > .glim-field-row {
     display: grid;
@@ -7390,34 +7458,47 @@ a.glim-version-number {
     grid-template-columns: subgrid;
     column-gap: 0.75rem;
   }
-  .glim-field-row-group > .glim-field-row--wide {
-    grid-column: 1 / -1;
-  }
-  .glim-field-row--wide > .glim-field-row-controls {
-    grid-column: 2 / -1;
-  }
+  .glim-field-row-group > .glim-field-row--wide { grid-column: 1 / -1; }
+  .glim-field-row--wide > .glim-field-row-controls { grid-column: 2 / -1; }
   .glim-field-row-controls {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;
     gap: 0.5rem 0.75rem;
     min-width: 0;
   }
-  @media (max-width: 600px) {
-    .glim-field-row-group {
-      display: flex;
-      flex-direction: column;
-    }
-  }
-  @media (max-width: 600px) {
+  /* The group and a lone row are their own containers, so a group in a narrow
+     column wraps its rows as a phone does. A row inside a group stays out of
+     it: containment would end its subgrid. */
+  .glim-field-row-group { container: field-rows / inline-size; }
+  .glim-field-row:not(.glim-field-row-group > *) { container: field-row / inline-size; }
+  @container field-rows (max-width: 26rem) {
     .glim-field-row-group > .glim-field-row {
       display: flex;
+      grid-column: 1 / -1;
     }
+    .glim-field-row-controls { flex: 1 1 13rem; }
+    /* A switch, a value or a number keeps its own width, so it stays beside
+       its name wherever the two fit (rule 35). An error under it takes that
+       width too, so the row does not break as the line opens. */
+    .glim-field-row-controls:has(> :is([data-glim="Toggle"], .glim-pill, .glim-num-wrap, [data-glim="TimePicker"])):not(:has(> :not(.glim-field-error) ~ :not(.glim-field-error))) {
+      flex: 0 0 auto;
+      column-gap: 0;
+    }
+    .glim-field-row-group > .glim-field-row:has(> .glim-field-row-controls > [data-glim="Toggle"]:only-child) { flex-wrap: nowrap; }
+    .glim-field-row-controls > .glim-num-wrap ~ .glim-field-error {
+      width: 0;
+      min-width: 100%;
+    }
+    /* Once one field of the group drops under its name they all do, each over
+       the whole line (watchRowStack). */
+    .glim-field-row-group > .glim-field-row[data-stacked] > .glim-field-row-controls { flex: 1 1 100%; }
+    .glim-field-row-group > .glim-field-row[data-stacked] > .glim-field-row-controls > .glim-num-wrap { flex: 1 1 var(--field-row-min); }
+    .glim-field-row-group > .glim-field-row[data-stacked] > .glim-field-row-controls > .glim-num-wrap > .glim-num-field { width: 100%; }
   }
-  @media (max-width: 600px) {
-    .glim-field-row-controls {
-      flex: 1 1 13rem;
-    }
+  @container field-row (max-width: 26rem) {
+    .glim-field-row-controls { flex: 1 1 13rem; }
   }
   .glim-secret {
     position: relative;
@@ -7476,7 +7557,6 @@ a.glim-version-number {
   }
   .glim-secret-confirm-label {
     margin-inline-end: auto;
-    font-size: var(--text-body);
   }
   .glim-secret-confirm-box {
     display: block;
@@ -7488,6 +7568,20 @@ a.glim-version-number {
   }
   .glim-field-row-controls:has(> .glim-secret-confirm) {
     flex-wrap: wrap;
+  }
+  /* In a group both labels stand in the name column and both fields in the next. */
+  @container field-rows (width > 26rem) {
+    .glim-field-row-controls:has(> .glim-secret-confirm),
+    .glim-field-row-controls > .glim-secret-confirm { display: contents; }
+    .glim-field-row-controls > .glim-secret-confirm > .glim-secret-confirm-label {
+      grid-column: 1;
+      align-self: start;
+      display: flex;
+      align-items: center;
+      min-height: var(--btn-h);
+    }
+    .glim-field-row-controls:has(> .glim-secret-confirm) > :not(.glim-secret-confirm),
+    .glim-field-row-controls > .glim-secret-confirm > .glim-secret-confirm-box { grid-column: 2 / -1; }
   }
   /* The line under a field whose value it cannot take (FieldError). */
   .glim-field-error {
@@ -8213,11 +8307,14 @@ a.glim-version-number {
     justify-content: flex-end;
     gap: var(--space-4);
   }
+  .glim-field-row-group > :is(.glim-signin-tile-foot, .glim-signin-tile-rows, .glim-signin-tile-text) { grid-column: 1 / -1; }
   .glim-signin-tile-rows {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
   }
+  .glim-signin-tile-rows--under { padding-inline-start: var(--space-10); }
+  .glim-signin-tile-rows > .glim-field-row-group { padding-block: var(--space-4) var(--space-6); }
   .glim-signin-tile-text,
     .glim-signin-tile-quiet,
     .glim-signin-tile-said {
@@ -9475,16 +9572,16 @@ a.glim-version-number {
 }
 .glim-sandbox-idle { fill: var(--stone-surface3); }
 .glim-sandbox-idle-mark { fill: var(--stone-text-muted); }
-.glim-crypt-kit { fill: var(--stone-surface3); }
-.glim-crypt-kit-word {
-  font-size: 11px;
-  font-weight: 600;
-  fill: var(--stone-text);
+.glim-crypt-caption {
+  font-size: 10px;
+  fill: var(--stone-text-sub);
 }
-.glim-crypt-key { color: var(--pic); }
-.glim-crypt-looker { color: var(--stone-text-sub); }
-/* An encrypted backup shows the sealed face of each pack and of the eye, an
-   unencrypted one the readable face. */
+/* The drawing shrinks with the card on a phone, its captions stay readable. */
+@media (max-width: 39.99rem) {
+  .glim-crypt-caption { font-size: 17px; }
+}
+/* An encrypted backup shows the sealed face of each pack, an unencrypted one
+   the readable face. */
 .glim-crypt-sealed,
 .glim-crypt-readable {
   transform-box: fill-box;

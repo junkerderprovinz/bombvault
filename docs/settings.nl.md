@@ -58,13 +58,20 @@ De kaart **Streaming**, die de uploadlimiet verlaagt terwijl Plex, Jellyfin of E
 
 ## Beveiliging {#security}
 
+De kaart **Inloggen**:
+
 - **Wachtwoord**: het inlogwachtwoord, van elke lengte. Onder 12 tekens stelt de pagina een langer wachtwoord voor. Wijzigen of wissen vraagt om het huidige en, met tweefactorauthenticatie aan, om de code.
 - **Tweefactorauthenticatie**: een code uit een authenticator-app bovenop het wachtwoord, met acht herstelcodes die één keer worden getoond.
 - **Passkeys**: meld je aan met een sleutel op je telefoon, laptop of beveiligingsstick. Ze hebben een echte domeinnaam en een certificaat nodig dat de browser vertrouwt.
-- **Adres**: waar je BombVault opent, bijvoorbeeld `https://bombvault.example.com`. Passkeys en inlogdiensten gaan daarvan uit.
-- **Inloggen**: is er een wachtwoord ingesteld, dan kan **Inloggen verplicht** uit, zodat iedereen in je netwerk BombVault zonder wachtwoord opent. Wat het bewaart, blijft versleuteld.
-- **Versleuteling**: of het wachtwoord versleutelt wat BombVault zelf bewaart, en de herstelcodes die het op een andere machine openen. Zie [Eén wachtwoord voor alles](configuration.md#one-password).
-- **Versleuteling van back-ups**: **Back-ups versleutelen**, standaard aan.
+- Is er een wachtwoord ingesteld, dan kan **Inloggen verplicht** uit, zodat iedereen in je netwerk BombVault zonder wachtwoord opent. Wat het bewaart, blijft versleuteld.
+- **Adres van deze instantie**: waar je BombVault opent, bijvoorbeeld `https://bombvault.example.com`. Passkeys en inlogdiensten gaan daarvan uit.
+
+De kaart **Versleuteling**:
+
+- Of het wachtwoord versleutelt wat BombVault zelf bewaart, en de herstelcodes die het op een andere machine openen. Zie [Eén wachtwoord voor alles](configuration.md#one-password).
+- **Back-upsleutel**: de sleutel die je back-ups opent, zichtbaar na een tweede klik.
+- **Back-ups versleutelen**, standaard aan.
+- **Herstelkit**: **Openen** brengt je naar **Instellingen, Herstel**, waar je hem downloadt.
 
 Een aantal dingen vraagt om een inlogwachtwoord, zoals de herstelkit en bewaarkopieën van de sleutel. Zie [Beveiligingsmodel](configuration.md#security-model).
 
