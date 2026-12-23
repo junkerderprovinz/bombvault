@@ -3,11 +3,13 @@ package lockbox_test
 import (
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/junkerderprovinz/parleyport/kit/sealeddb"
 	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 
 	"github.com/junkerderprovinz/bombvault/internal/lockbox"
@@ -133,6 +135,116 @@ func TestAStartAfterACrashWhileTheKeyWasTakenOverFindsIt(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(dir, "app.key.sealing")); !os.IsNotExist(err) {
 			t.Fatalf("the leftover stayed: %v", err)
 		}
+	}
+}
+
+func TestWithoutAPasswordTheFileIsOneAnOlderVersionReads(t *testing.T) {
+	for name, start := range map[string]struct{ file, env string }{
+		"a new install":     {},
+		"only the variable": {env: oldKey},
+		"only the file":     {file: oldKey + "\n"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			if start.file != "" {
+				if err := os.WriteFile(filepath.Join(dir, "app.key"), []byte(start.file), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			b := machine{"board"}.open(t, dir, start.env)
+			bare := keyFile(t, dir)
+			if strings.TrimSpace(bare) != appKey(t, b) || (start.file != "" && bare != start.file) {
+				t.Fatalf("the first start leaves %q", bare)
+			}
+			if err := b.SetPassword("owner", password); err != nil {
+				t.Fatal(err)
+			}
+			if lockbox.ValidKey(strings.TrimSpace(keyFile(t, dir))) {
+				t.Fatal("the first password leaves the bare key")
+			}
+			if err := b.RemovePassword("owner"); err != nil {
+				t.Fatal(err)
+			}
+			if got := keyFile(t, dir); got != strings.TrimSpace(bare) {
+				t.Fatalf("without the last password the file holds %q", got)
+			}
+			if err := b.SetPassword("owner", password); err != nil || !b.Sealed() {
+				t.Fatalf("a password after that: sealed %v, %v", b.Sealed(), err)
+			}
+		})
+	}
+}
+
+func TestOnePasswordOfTwoKeepsTheKeySealed(t *testing.T) {
+	dir := t.TempDir()
+	b := machine{"board"}.open(t, dir, "")
+	for _, account := range []string{"owner", "guest"} {
+		if err := b.SetPassword(account, password); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := b.RemovePassword("owner"); err != nil {
+		t.Fatal(err)
+	}
+	if !b.Sealed() || strings.Contains(keyFile(t, dir), appKey(t, b)) {
+		t.Fatal("the key lies open while a password is left")
+	}
+}
+
+func TestAStartAfterACrashWhileTheLastPasswordWentWritesTheBareKey(t *testing.T) {
+	dir := t.TempDir()
+	key, err := sealedkey.Open(sealedkey.Options{Path: filepath.Join(dir, "app.key"), Machine: func() []string { return machine{"board"} }, Adopt: lockbox.Bytes(oldKey)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := key.State(); !s.Readable {
+		t.Fatalf("state = %+v", s)
+	}
+	if got := appKey(t, machine{"another board"}.open(t, dir, "")); got != oldKey {
+		t.Fatalf("key = %s", got)
+	}
+	if got := keyFile(t, dir); got != oldKey {
+		t.Fatalf("the file holds %q", got)
+	}
+}
+
+// sealedDatabase puts a database encrypted with oldKey into dir.
+func sealedDatabase(t *testing.T, dir string) {
+	t.Helper()
+	db, err := sealeddb.Open(t.Context(), filepath.Join(dir, "bombvault.sqlite"), sealeddb.Options{Key: lockbox.Bytes(oldKey)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.ExecContext(t.Context(), `CREATE TABLE settings (name TEXT)`); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestAnEncryptedDatabaseWithoutItsKeyStopsTheStart(t *testing.T) {
+	dir := t.TempDir()
+	sealedDatabase(t, dir)
+	for env, wants := range map[string][]string{
+		"":       {"app.key", "APP_KEY", "recovery kit"},
+		otherKey: {"APP_KEY", "recovery kit"},
+	} {
+		_, err := lockbox.Open(dir, lockbox.Options{EnvKey: env, Machine: func() []string { return machine{"board"} }})
+		if err == nil {
+			t.Fatalf("APP_KEY=%s: it started", env)
+		}
+		for _, want := range wants {
+			if !strings.Contains(err.Error(), want) {
+				t.Errorf("APP_KEY=%s: %q does not name %s", env, err, want)
+			}
+		}
+		if entries, _ := os.ReadDir(dir); len(entries) != 1 {
+			t.Errorf("APP_KEY=%s: the folder holds %v", env, entries)
+		}
+	}
+	if got := appKey(t, machine{"board"}.open(t, dir, oldKey)); got != oldKey {
+		t.Fatalf("with the right variable the key is %s", got)
 	}
 }
 
@@ -281,4 +393,48 @@ func TestAnInstallWithoutABoxKeepsEverythingInTheClear(t *testing.T) {
 		return nil
 	})
 	b.Wait()
+}
+
+func TestWhatCouldNotChangeItsFormIsNamedUntilItDoes(t *testing.T) {
+	b := machine{"board"}.open(t, t.TempDir(), "")
+	broken, held := false, make(chan struct{})
+	b.Follow("settings", func(sealed bool) error {
+		if sealed {
+			<-held
+		}
+		return nil
+	})
+	b.Follow("sshKey", func(bool) error {
+		if broken {
+			return errors.New("no space left")
+		}
+		return nil
+	})
+	state := func() string {
+		failed, changing := b.Behind()
+		return fmt.Sprint(failed, changing)
+	}
+	if got := state(); got != "[] false" {
+		t.Fatalf("after the start: %s", got)
+	}
+	broken = true
+	if err := b.SetPassword("owner", password); err != nil {
+		t.Fatal(err)
+	}
+	if got := state(); got != "[] true" {
+		t.Errorf("during the change: %s", got)
+	}
+	close(held)
+	b.Wait()
+	if got := state(); got != "[sshKey] false" {
+		t.Errorf("after the change: %s", got)
+	}
+	broken = false
+	if err := b.RemovePassword("owner"); err != nil {
+		t.Fatal(err)
+	}
+	b.Wait()
+	if got := state(); got != "[] false" {
+		t.Errorf("after the way back: %s", got)
+	}
 }

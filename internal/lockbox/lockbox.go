@@ -8,12 +8,11 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
 	"regexp"
-	"strings"
+	"slices"
 	"sync"
 
 	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
@@ -52,14 +51,14 @@ type Options struct {
 // Box is the key of one install and what follows from who can open it. A nil
 // Box is an install that keeps everything in the clear.
 type Box struct {
-	key  *sealedkey.Box
+	key  *keyFile
 	path string
 	env  string
 	// envOnly is Options.EnvOnly.
 	envOnly bool
 
 	mu        sync.Mutex
-	followers []follower
+	followers []*follower
 	pending   sync.WaitGroup
 	// working keeps one change of form from starting inside another.
 	working sync.Mutex
@@ -71,6 +70,10 @@ type Box struct {
 type follower struct {
 	name string
 	fn   func(sealed bool) error
+	// due is set until fn has run for the form in use, and err is what the
+	// last run failed with.
+	due bool
+	err error
 }
 
 // Open opens the key in dataDir, taking over the one of an older version. A box
@@ -83,14 +86,8 @@ func Open(dataDir string, o Options) (*Box, error) {
 		return nil, fmt.Errorf("create the data folder: %w", err)
 	}
 	path := filepath.Join(dataDir, KeyFile)
-	opts := sealedkey.Options{Path: path, Machine: o.machine, Sole: o.EnvOnly}
-	if o.EnvKey != "" {
-		opts.Adopt = Bytes(o.EnvKey)
-	}
-	if err := sealPlainKey(opts, o.EnvKey); err != nil {
-		return nil, err
-	}
-	key, err := sealedkey.Open(opts)
+	ids := o.machine()
+	key, err := openKeyFile(sealedkey.Options{Path: path, Machine: func() []string { return ids }, Sole: o.EnvOnly}, o.EnvKey)
 	if err != nil {
 		return nil, fmt.Errorf("open the server's key: %w", err)
 	}
@@ -119,52 +116,15 @@ func (o Options) machine() []string {
 	return ids
 }
 
-// sealPlainKey turns a file that holds the bare key into the kit's. The new
-// file is complete before it takes the old one's place, so a crash leaves one
-// that opens.
-func sealPlainKey(opts sealedkey.Options, envKey string) error {
-	next := opts.Path + ".sealing"
-	if err := os.Remove(next); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return fmt.Errorf("take over the server's key: %w", err)
-	}
-	raw, err := os.ReadFile(opts.Path)
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil
-	}
-	if err != nil {
-		return fmt.Errorf("read the server's key: %w", err)
-	}
-	plain := strings.TrimSpace(string(raw))
-	if strings.HasPrefix(plain, "{") {
-		return nil
-	}
-	if !ValidKey(plain) {
-		return fmt.Errorf("the server's key in %s is not 64 lowercase hex characters", opts.Path)
-	}
-	if envKey != "" && envKey != plain {
-		return otherKey(opts.Path)
-	}
-	taking := opts
-	taking.Path = next
-	taking.Adopt = Bytes(plain)
-	if _, err := sealedkey.Open(taking); err != nil {
-		return fmt.Errorf("take over the server's key: %w", err)
-	}
-	if err := rename(next, opts.Path); err != nil {
-		return fmt.Errorf("take over the server's key: %w", err)
-	}
-	return nil
-}
-
 func otherKey(path string) error {
 	return fmt.Errorf("APP_KEY is set and %s holds a different key. Remove the APP_KEY variable to use the key in the file, or delete the file to use the variable. Neither was changed", path)
 }
 
 // Locked reports whether the key waits for a password or a recovery code.
-func (b *Box) Locked() bool { return b != nil && b.key.State().Locked }
+func (b *Box) Locked() bool { return b != nil && b.key.state().Locked }
 
 // Sealed reports whether what lies in the data folder is written sealed.
-func (b *Box) Sealed() bool { return b != nil && b.key.State().Recoverable }
+func (b *Box) Sealed() bool { return b != nil && b.key.state().Recoverable }
 
 // Movable reports whether the key can open on another machine at all. On a
 // phone or the desktop the system's key store keeps it.
@@ -175,7 +135,7 @@ func (b *Box) State() sealedkey.State {
 	if b == nil {
 		return sealedkey.State{Readable: true}
 	}
-	return b.key.State()
+	return b.key.state()
 }
 
 // Key is the key, or nil while the box is locked.
@@ -183,13 +143,13 @@ func (b *Box) Key() []byte {
 	if b == nil {
 		return nil
 	}
-	key, _ := b.key.Key()
+	key, _ := b.key.key()
 	return key
 }
 
 // AppKey is the key in the form of an APP_KEY.
 func (b *Box) AppKey() (string, error) {
-	key, err := b.key.Key()
+	key, err := b.key.key()
 	if err != nil {
 		return "", err
 	}
@@ -202,14 +162,14 @@ func (b *Box) AppKey() (string, error) {
 
 // Unlock opens the key with a password or a recovery code. Any other secret is
 // sealedkey.ErrWrong.
-func (b *Box) Unlock(secret string) error { return b.key.Unlock(secret) }
+func (b *Box) Unlock(secret string) error { return b.key.unlock(secret) }
 
 // NewCodes makes the recovery codes anew, as sealedkey does.
 func (b *Box) NewCodes() ([]string, error) {
 	if b == nil {
 		return nil, sealedkey.ErrNoPassword
 	}
-	return b.key.NewCodes()
+	return b.key.newCodes()
 }
 
 // SetPassword lets the password of account open the key. It is called with
@@ -218,7 +178,7 @@ func (b *Box) SetPassword(account, password string) error {
 	if !b.Movable() {
 		return nil
 	}
-	return b.change(func() error { return b.key.SetPassword(account, password) })
+	return b.change(func() error { return b.key.setPassword(account, password) })
 }
 
 // RemovePassword ends that for an account whose password is gone.
@@ -226,7 +186,7 @@ func (b *Box) RemovePassword(account string) error {
 	if !b.Movable() {
 		return nil
 	}
-	return b.change(func() error { return b.key.RemovePassword(account) })
+	return b.change(func() error { return b.key.removePassword(account) })
 }
 
 // change runs edit and tells the followers if it changed the form.
@@ -234,13 +194,15 @@ func (b *Box) change(edit func() error) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	was := b.Sealed()
-	if err := edit(); err != nil {
+	// An edit that failed halfway can have changed the form all the same.
+	err := edit()
+	if b.Sealed() == was {
 		return err
 	}
-	if b.Sealed() == was {
-		return nil
+	followers := slices.Clone(b.followers)
+	for _, f := range followers {
+		f.due = true
 	}
-	followers := append([]follower(nil), b.followers...)
 	b.pending.Add(1)
 	// In the background, since the history of a busy server takes a while and
 	// the database is still in use by whoever changed the password.
@@ -249,32 +211,57 @@ func (b *Box) change(edit func() error) error {
 		b.working.Lock()
 		defer b.working.Unlock()
 		for _, f := range followers {
-			f.run(b.Sealed())
+			b.run(f)
 		}
 	}()
-	return nil
+	return err
 }
 
-func (f follower) run(sealed bool) {
-	if err := f.fn(sealed); err != nil {
-		log.Printf("lockbox: the %s keep their form until the next start: %v", f.name, err)
+func (b *Box) run(f *follower) {
+	sealed := b.Sealed()
+	err := f.fn(sealed)
+	if err != nil {
+		log.Printf("lockbox: %s: the form stays as it was until the next start: %v", f.name, err)
 	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	f.err, f.due = err, b.Sealed() != sealed
+}
+
+// Behind names what is not in the form in use because the change failed, and
+// reports whether a change is still going on.
+func (b *Box) Behind() (failed []string, changing bool) {
+	if b == nil {
+		return nil, false
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	for _, f := range b.followers {
+		if f.err != nil && !f.due {
+			failed = append(failed, f.name)
+		}
+		changing = changing || f.due
+	}
+	slices.Sort(failed)
+	return failed, changing
 }
 
 // Follow has fn bring what name stands for into the form in use, at once and
 // after every change of it.
 func (b *Box) Follow(name string, fn func(sealed bool) error) {
-	f := follower{name: name, fn: fn}
 	if b == nil {
-		f.run(false)
+		if err := fn(false); err != nil {
+			log.Printf("lockbox: %s: %v", name, err)
+		}
 		return
 	}
+	f := &follower{name: name, fn: fn, due: true}
 	b.mu.Lock()
 	b.followers = append(b.followers, f)
 	b.mu.Unlock()
 	b.working.Lock()
 	defer b.working.Unlock()
-	f.run(b.Sealed())
+	b.run(f)
 }
 
 // Wait returns once every follower has caught up.
