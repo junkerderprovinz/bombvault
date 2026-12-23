@@ -104,7 +104,7 @@ export function SettingRow({
           all the row leaves it, beside the label or under it. In the box a
           selector is as tall as a field (index.css). */}
       {children && (
-        <div data-row-control className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2 max-md:has-[[aria-orientation=horizontal]]:grow">
+        <div data-row-control className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2 max-md:has-[[aria-orientation=horizontal]]:grow">
           {children}
         </div>
       )}
