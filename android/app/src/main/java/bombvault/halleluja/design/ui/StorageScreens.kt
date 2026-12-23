@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
@@ -82,7 +83,7 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
             }
         }
         if (room.cardMissing) GlimNotice(stringResource(R.string.ui_need_card), tone = GlimNoticeTone.Warn)
-        if (room.full) Btn(stringResource(R.string.ui_clean), GlimGlyphs.prune, { c.window = Window.Cleanup }, Modifier.align(Alignment.End))
+        if (room.full) Btn(stringResource(R.string.ui_clean), GlimGlyphs.prune, { c.window = Window.Cleanup }, Modifier.align(Alignment.End).padding(top = GlimMetrics.space4))
     }
     if (c.phoneMode && c.storageChoice != null) CheckCard(c)
     Card(stringResource(R.string.ui_stor_new)) {

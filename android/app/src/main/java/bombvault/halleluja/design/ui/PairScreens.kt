@@ -42,10 +42,10 @@ fun ServersPage(c: AppController, host: HostState) = SubPage(c, stringResource(R
     }
     Card {
         servers.forEach { server ->
-            TipRow(server.name, null, GlimGlyphs.server, sub = kindText(c.serverUi(server).report) ?: server.url.takeIf { it.isNotEmpty() }?.let { server.origin.substringAfter("://") }, end = {
+            ActRow(server.name, GlimGlyphs.server, kindText(c.serverUi(server).report) ?: server.url.takeIf { it.isNotEmpty() }?.let { server.origin.substringAfter("://") }) {
                 ReachBadge(c.serverUi(server))
                 AskBtn(stringResource(R.string.ui_unpair), GlimGlyphs.unlink, stringResource(R.string.ui_unpair_ask), { c.unpair(server) }, lone = true)
-            })
+            }
         }
     }
     CardActions { Btn(stringResource(R.string.ui_pair_server), GlimGlyphs.link, { c.go(AppController.PAIR) }, main = true, key = true) }

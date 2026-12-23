@@ -31,9 +31,11 @@ class FilesModelTest {
     fun aFolderShowsItsNameAndWhatItHolds() = runBlocking {
         File(folder.root, "DCIM/Camera").mkdirs()
         File(folder.root, "DCIM/Camera/a.jpg").writeBytes(ByteArray(30))
-        val found = FilesModel(EngineApi(Engine("""[{"id":"s1","name":"DCIM-Camera","path":"DCIM/Camera","lastBackup":9}]""")), folder.root).folders()
-        assertEquals(listOf(Folder("s1", "DCIM-Camera", "DCIM/Camera", 30, 9)), found)
-        assertEquals("Camera", found.single().name)
+        val files = FilesModel(EngineApi(Engine("""[{"id":"s1","name":"DCIM-Camera","path":"DCIM/Camera","lastBackup":9}]""")), folder.root)
+        val found = files.folders().single()
+        assertEquals(Folder("s1", "DCIM-Camera", "DCIM/Camera", null, 9), found)
+        assertEquals("Camera", found.name)
+        assertEquals(30L, files.size(found))
     }
 
     @Test

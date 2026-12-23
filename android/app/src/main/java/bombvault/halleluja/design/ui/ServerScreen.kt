@@ -85,10 +85,10 @@ private fun Jobs(c: AppController, server: Server, jobs: List<ServerJob>, away: 
             job.ok -> GlimGlyphs.check
             else -> GlimGlyphs.warning
         }
-        ListRow(job.name, glyph = glyph, sub = state) {
+        ActRow(job.name, glyph, state) {
             when {
-                running -> if (job.key != null) Btn(stringResource(R.string.ui_cancel), GlimGlyphs.stop, { c.stopJob(server, job) })
-                job.start != null && server.member != null -> Btn(stringResource(R.string.ui_job_start), GlimGlyphs.play, if (away) null else ({ c.startJob(server, job) }))
+                running -> if (job.key != null) Btn(stringResource(R.string.ui_cancel), GlimGlyphs.stop, { c.stopJob(server, job) }, Modifier.snug())
+                job.start != null && server.member != null -> Btn(stringResource(R.string.ui_job_start), GlimGlyphs.play, if (away) null else ({ c.startJob(server, job) }), Modifier.snug())
             }
         }
     }
@@ -98,7 +98,7 @@ private fun Jobs(c: AppController, server: Server, jobs: List<ServerJob>, away: 
 private fun Runs(view: ServerView) = Card(stringResource(R.string.ui_card_runs)) {
     if (view.runs.isEmpty()) GlimEmptyState(stringResource(R.string.ui_noruns), art = GlimPictures.emptyProtocol, nested = true)
     view.runs.take(RUNS_SHOWN).forEach { run ->
-        ListRow(run.name, glyph = if (run.ok) GlimGlyphs.check else GlimGlyphs.warning, sub = stringResource(R.string.ui_run_sub, timeAgo(run.at), (run.seconds / 60).toInt())) {
+        ActRow(run.name, if (run.ok) GlimGlyphs.check else GlimGlyphs.warning, stringResource(R.string.ui_run_sub, timeAgo(run.at), (run.seconds / 60).toInt())) {
             if (run.ok) OkBadge(stringResource(R.string.ui_run_ok)) else FailBadge(stringResource(R.string.ui_run_failed))
         }
     }

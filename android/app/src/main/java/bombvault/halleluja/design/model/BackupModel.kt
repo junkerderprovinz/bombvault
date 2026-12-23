@@ -5,11 +5,9 @@ import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.PhoneRun
 import bombvault.halleluja.design.engine.Run
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.withContext
 
 data class BackupUi(
     val hero: Hero = Hero.NoStorage,
@@ -84,10 +82,16 @@ class BackupModel(
         }
     }
 
-    /** Reads the folders of the backup with their sizes. */
+    /** Reads the folders of the backup, with the sizes that are known. */
     suspend fun loadFolders() {
-        val folders = or(ui.value.folders) { withContext(Dispatchers.IO) { files.folders() } }
-        ui.update { it.copy(folders = folders) }
+        val folders = or(ui.value.folders) { files.folders() }
+        ui.update { old -> old.copy(folders = folders.map { f -> f.copy(bytes = old.folders.firstOrNull { it.path == f.path }?.bytes) }) }
+    }
+
+    /** Counts what each folder of the backup holds. */
+    suspend fun measureFolders() = ui.value.folders.forEach { folder ->
+        val bytes = files.size(folder)
+        ui.update { old -> old.copy(folders = old.folders.map { if (it.path == folder.path) it.copy(bytes = bytes) else it }) }
     }
 
     suspend fun addFolder(path: List<String>): Boolean = files.add(path, store.storage?.repo ?: "").also { loadFolders() }

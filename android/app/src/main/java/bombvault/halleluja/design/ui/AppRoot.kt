@@ -111,6 +111,9 @@ private fun KeepFresh(c: AppController, host: HostState, route: String) {
     LaunchedEffect(phone, host.access.files) {
         if (phone) c.backup.loadFolders()
     }
+    LaunchedEffect(phone, host.access.files, backup.lastEnd, backup.folders.map { it.path }) {
+        if (phone) c.backup.measureFolders()
+    }
     LaunchedEffect(phone, c.storageChoice, backup.lastEnd) {
         if (phone) {
             c.loadPlans()

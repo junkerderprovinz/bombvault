@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
@@ -250,6 +251,40 @@ fun ListRow(
                 if (opens) Chevron()
             },
         )
+    }
+}
+
+// What a name needs beside a button, in letters of its own size, before the button goes below it.
+private const val NAME_ROOM = 7
+
+/** A button in a row, which is no wider than its words need so that the name keeps its room. */
+fun Modifier.snug(): Modifier = widthIn(min = GlimMetrics.btnWXs)
+
+/** A row of a list with buttons at its end, or below the name where they would squeeze it. */
+@Composable
+fun ActRow(name: String, glyph: GlimGlyphData, sub: String?, onClick: (() -> Unit)? = null, acts: @Composable RowScope.() -> Unit) = Layout({
+    ListRow(name, glyph = glyph, sub = sub, onClick = onClick)
+    Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically, content = acts)
+}, Modifier.fillMaxWidth()) { (row, end), constraints ->
+    val width = constraints.maxWidth
+    val gap = GlimMetrics.space5.roundToPx()
+    val need = end.maxIntrinsicWidth(Constraints.Infinity)
+    val left = width - need - gap
+    if (need == 0 || left >= 40.dp.roundToPx() + gap + NAME_ROOM * 14.sp.roundToPx()) {
+        val r = row.measure(Constraints.fixedWidth(if (need == 0) width else left))
+        val e = end.measure(Constraints())
+        val height = maxOf(r.height, e.height)
+        layout(width, height) {
+            r.placeRelative(0, (height - r.height) / 2)
+            e.placeRelative(width - e.width, (height - e.height) / 2)
+        }
+    } else {
+        val r = row.measure(Constraints.fixedWidth(width))
+        val e = end.measure(Constraints(maxWidth = width))
+        layout(width, r.height + e.height + gap) {
+            r.placeRelative(0, 0)
+            e.placeRelative(width - e.width, r.height)
+        }
     }
 }
 
@@ -451,9 +486,14 @@ fun Conn(
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).heightIn(min = 132.dp).clip(shape).glimSurface(c.stoneSurface2, shape)) {
         Box(Modifier.width(72.dp).fillMaxHeight().background(strip), contentAlignment = Alignment.Center) { mark() }
         Column(Modifier.weight(1f).padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
-                GlimText(name, Modifier.weight(1f), weight = GlimType.medium, maxLines = 1)
-                end()
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(5.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlimText(name, Modifier.padding(end = GlimMetrics.space4), weight = GlimType.medium)
+                Row(content = end)
             }
             lines()
             if (acts != null) {

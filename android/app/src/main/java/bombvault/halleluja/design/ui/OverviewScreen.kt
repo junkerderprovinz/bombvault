@@ -238,7 +238,7 @@ private fun NeedsCard(c: AppController, servers: List<Server>) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6), verticalAlignment = Alignment.CenterVertically) {
                 Count(n.urgent)
                 GlimText(n.text, Modifier.weight(1f))
-                Btn(n.verb, n.glyph, n.act)
+                Btn(n.verb, n.glyph, n.act, Modifier.snug())
             }
         }
     }
