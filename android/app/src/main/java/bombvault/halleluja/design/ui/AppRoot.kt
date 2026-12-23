@@ -124,7 +124,8 @@ private fun KeepFresh(c: AppController, host: HostState, route: String) {
         if (phone && route == AppController.BACKUP) c.cleanup.count()
     }
     val past = route in listOf(AppController.OVERVIEW, AppController.BACKUP, AppController.RESTORE, AppController.HISTORY)
-    LaunchedEffect(phone, past, backup.lastEnd) { if (phone && past) c.restore.refresh() }
+    // An app that was just removed can come back from a backup right away.
+    LaunchedEffect(phone, past, backup.lastEnd, backup.apps.map { it.packageName to it.versionCode }) { if (phone && past) c.restore.refresh() }
     val remote = route in listOf(AppController.OVERVIEW, AppController.HISTORY, AppController.SERVER, AppController.SERVERS, AppController.RECEIVER)
     LaunchedEffect(host.servers.map { it.id }, remote) {
         while (remote) {

@@ -187,9 +187,8 @@ private fun AppSheet(c: AppController, route: String, window: Window.OneApp, clo
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6), verticalAlignment = Alignment.CenterVertically) {
             AppIcon(id, label)
-            val size = sizeOf(bytes)
-            val version = if (saving) app?.versionName else stand?.let { restore.runs[it].versionOf(id) }
-            GlimText(stored(version.orEmpty(), size), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+            val version = (if (saving) app?.versionName else stand?.let { restore.runs[it].versionOf(id) }).orEmpty()
+            GlimText(if (bytes > 0) stored(version, sizeOf(bytes)) else stringResource(R.string.ui_app_version, version), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
         }
         when {
             stands.isEmpty() -> ListRow(stringResource(R.string.ui_app_no_backup), glyph = GlimGlyphs.log)
