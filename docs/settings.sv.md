@@ -58,13 +58,20 @@ Kortet **Streaming**, som sänker uppladdningsgränsen medan Plex, Jellyfin elle
 
 ## Säkerhet {#security}
 
+Kortet **Inloggning**:
+
 - **Lösenord**: inloggningslösenordet, valfri längd. Under 12 tecken föreslår sidan ett längre. Att ändra eller ta bort det kräver det nuvarande och, med tvåfaktorsautentisering på, koden.
 - **Tvåfaktorsautentisering**: en kod från en autentiseringsapp utöver lösenordet, med åtta återställningskoder som visas en gång.
 - **Lösennycklar**: logga in med en nyckel på telefonen, laptopen eller en säkerhetsnyckel. De kräver ett riktigt domännamn och ett certifikat som webbläsaren litar på.
-- **Adress**: där du öppnar BombVault, till exempel `https://bombvault.example.com`. Lösennycklar och inloggningstjänster utgår från den.
-- **Inloggning**: när ett lösenord är satt kan **Kräv inloggning** stängas av, så att alla i ditt nätverk öppnar BombVault utan det. Det som sparas förblir krypterat.
-- **Kryptering**: om lösenordet krypterar det som BombVault själv sparar, och återställningskoderna som öppnar det på en annan maskin. Se [Ett lösenord för allt](configuration.md#one-password).
-- **Kryptering av säkerhetskopior**: **Kryptera säkerhetskopior**, på som standard.
+- När ett lösenord är satt kan **Kräv inloggning** stängas av, så att alla i ditt nätverk öppnar BombVault utan det. Det som sparas förblir krypterat.
+- **Adress till den här instansen**: där du öppnar BombVault, till exempel `https://bombvault.example.com`. Lösennycklar och inloggningstjänster utgår från den.
+
+Kortet **Kryptering**:
+
+- Om lösenordet krypterar det som BombVault själv sparar, och återställningskoderna som öppnar det på en annan maskin. Se [Ett lösenord för allt](configuration.md#one-password).
+- **Säkerhetskopieringsnyckel**: nyckeln som öppnar dina säkerhetskopior, visas efter ett andra klick.
+- **Kryptera säkerhetskopior**, på som standard.
+- **Återställningskit**: **Öppna** leder till **Inställningar, Återställning**, där du laddar ner det.
 
 Flera saker kräver ett inloggningslösenord, till exempel återställningskitet och nyckeldepositioner. Se [Säkerhetsmodell](configuration.md#security-model).
 

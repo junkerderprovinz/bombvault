@@ -58,13 +58,20 @@ Kortet **Streaming**, som sænker upload-grænsen, mens Plex, Jellyfin eller Emb
 
 ## Sikkerhed {#security}
 
+Kortet **Login**:
+
 - **Adgangskode**: loginadgangskoden, i enhver længde. Under 12 tegn foreslår siden en længere. At ændre eller rydde den spørger efter den nuværende og, med tofaktorgodkendelse slået til, koden.
 - **Tofaktorgodkendelse**: en kode fra en autentificeringsapp oven i adgangskoden, med otte gendannelseskoder, der vises én gang.
 - **Adgangsnøgler**: log ind med en nøgle på din telefon, laptop eller sikkerhedspind. De kræver et rigtigt domænenavn og et certifikat, browseren stoler på.
-- **Adresse**: den adresse, du åbner BombVault på, fx `https://bombvault.example.com`. Adgangsnøgler og logintjenester følger den.
-- **Login**: når der er angivet en adgangskode, kan **Kræv login** slås fra, så alle på dit netværk åbner BombVault uden den. Det, den gemmer, forbliver krypteret.
-- **Kryptering**: om adgangskoden krypterer det, BombVault selv gemmer, og de gendannelseskoder, der åbner det på en anden maskine. Se [Én adgangskode til det hele](configuration.md#one-password).
-- **Kryptering af sikkerhedskopier**: **Kryptér sikkerhedskopier**, slået til som standard.
+- Når der er angivet en adgangskode, kan **Kræv login** slås fra, så alle på dit netværk åbner BombVault uden den. Det, den gemmer, forbliver krypteret.
+- **Adresse på denne instans**: den adresse, du åbner BombVault på, fx `https://bombvault.example.com`. Adgangsnøgler og logintjenester følger den.
+
+Kortet **Kryptering**:
+
+- Om adgangskoden krypterer det, BombVault selv gemmer, og de gendannelseskoder, der åbner det på en anden maskine. Se [Én adgangskode til det hele](configuration.md#one-password).
+- **Sikkerhedsnøgle**: nøglen, der åbner dine sikkerhedskopier, vist efter et klik mere.
+- **Kryptér sikkerhedskopier**, slået til som standard.
+- **Gendannelseskit**: **Åbn** fører til **Indstillinger, Gendannelse**, hvor du downloader det.
 
 Flere ting kræver en loginadgangskode, for eksempel gendannelseskittet og nøgledepoter. Se [Sikkerhedsmodel](configuration.md#security-model).
 

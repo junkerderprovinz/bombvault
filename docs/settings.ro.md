@@ -58,13 +58,20 @@ Cardul **Streaming**, care coboară limita de încărcare cât timp Plex, Jellyf
 
 ## Securitate {#security}
 
+Cardul **Conectare**:
+
 - **Parolă**: parola de conectare, de orice lungime. Sub 12 caractere pagina sugerează una mai lungă. Schimbarea sau ștergerea ei cere parola curentă și, cu autentificarea în doi pași pornită, codul.
 - **Autentificare în doi pași**: un cod dintr-o aplicație de autentificare peste parolă, cu opt coduri de recuperare afișate o singură dată.
 - **Chei de acces**: te conectezi cu o cheie de pe telefon, laptop sau cheie de securitate. Au nevoie de un nume de domeniu real și de un certificat în care browserul are încredere.
-- **Adresă**: unde deschizi BombVault, de exemplu `https://bombvault.example.com`. Cheile de acces și serviciile de conectare se ghidează după ea.
-- **Conectare**: cu o parolă setată, **Cere conectarea** poate fi oprit, iar atunci oricine din rețeaua ta deschide BombVault fără ea. Ce păstrează rămâne criptat.
-- **Criptare**: dacă parola criptează ce păstrează BombVault însuși, plus codurile de recuperare care îl deschid pe altă mașină. Vezi [O singură parolă pentru tot](configuration.md#one-password).
-- **Criptarea copiilor de rezervă**: **Criptează copiile de rezervă**, pornit implicit.
+- Cu o parolă setată, **Cere conectarea** poate fi oprit, iar atunci oricine din rețeaua ta deschide BombVault fără ea. Ce păstrează rămâne criptat.
+- **Adresa acestei instanțe**: unde deschizi BombVault, de exemplu `https://bombvault.example.com`. Cheile de acces și serviciile de conectare se ghidează după ea.
+
+Cardul **Criptare**:
+
+- Dacă parola criptează ce păstrează BombVault însuși, plus codurile de recuperare care îl deschid pe altă mașină. Vezi [O singură parolă pentru tot](configuration.md#one-password).
+- **Cheia copiilor de rezervă**: cheia care deschide copiile tale de rezervă, afișată după un al doilea clic.
+- **Criptează copiile de rezervă**, pornit implicit.
+- **Kit de recuperare**: **Deschide** duce la **Setări, Restaurare**, de unde îl descarci.
 
 Mai multe lucruri cer o parolă de conectare, de exemplu kitul de recuperare și depunerile de chei. Vezi [Model de securitate](configuration.md#security-model).
 

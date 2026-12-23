@@ -58,13 +58,20 @@ The **Streaming** card, which lowers the upload limit while Plex, Jellyfin or Em
 
 ## Security {#security}
 
+The **Sign-in** card:
+
 - **Password**: the login password, of any length. Below 12 characters the page suggests a longer one. Changing or clearing it asks for the current one and, with two-factor authentication on, the code.
 - **Two-factor authentication**: a code from an authenticator app on top of the password, with eight recovery codes shown once.
 - **Passkeys**: sign in with a key on your phone, laptop or security stick. They need a real domain name and a certificate the browser trusts.
-- **Address**: where you open this instance, such as `https://bombvault.example.com`. Passkeys and sign-in services go by it.
-- **Sign-in**: with a password set, **Require sign-in** can be turned off, so everyone on your network opens BombVault without it. What it keeps stays encrypted.
-- **Encryption**: whether the password encrypts what BombVault keeps itself, and the recovery codes that open it on another machine. See [One password for everything](configuration.md#one-password).
-- **Backup encryption**: **Encrypt backups**, on by default.
+- With a password set, **Require sign-in** can be turned off, so everyone on your network opens BombVault without it. What it keeps stays encrypted.
+- **Address of this instance**: where you open this instance, such as `https://bombvault.example.com`. Passkeys and sign-in services go by it.
+
+The **Encryption** card:
+
+- Whether the password encrypts what BombVault keeps itself, and the recovery codes that open it on another machine. See [One password for everything](configuration.md#one-password).
+- **Backup key**: the key that opens your backups, shown after a second click.
+- **Encrypt backups**, on by default.
+- **Recovery kit**: **Open** leads to **Settings, Restore**, where you download it.
 
 Several things need a login password, such as the recovery kit and key deposits. See [Security model](configuration.md#security-model).
 

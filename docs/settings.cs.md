@@ -58,13 +58,20 @@ Karta **Streamování**, která snižuje limit nahrávání, zatímco streamuje 
 
 ## Zabezpečení {#security}
 
+Karta **Přihlašování**:
+
 - **Heslo**: přihlašovací heslo libovolné délky. Pod 12 znaků stránka navrhne delší. Změna nebo smazání žádá o současné a při zapnutém dvoufaktorovém ověření i o kód.
 - **Dvoufaktorové ověření**: kód z aplikace autentizátoru navíc k heslu, s osmi záložními kódy zobrazenými jednou.
 - **Přístupové klíče**: přihlášení klíčem v telefonu, notebooku nebo na bezpečnostní tyčince. Potřebují skutečné doménové jméno a certifikát, kterému prohlížeč důvěřuje.
-- **Adresa**: na které BombVault otevíráš, třeba `https://bombvault.example.com`. Řídí se jí přístupové klíče a přihlašovací služby.
-- **Přihlašování**: s nastaveným heslem jde **Vyžadovat přihlášení** vypnout, takže každý v tvé síti otevře BombVault bez něj. Co ukládá, zůstává zašifrované.
-- **Šifrování**: jestli heslo šifruje to, co si ukládá sám BombVault, a záchranné kódy, které to otevřou na jiném stroji. Viz [Jedno heslo na všechno](configuration.md#one-password).
-- **Šifrování záloh**: **Šifrovat zálohy**, ve výchozím stavu zapnuto.
+- S nastaveným heslem jde **Vyžadovat přihlášení** vypnout, takže každý v tvé síti otevře BombVault bez něj. Co ukládá, zůstává zašifrované.
+- **Adresa této instance**: na které BombVault otevíráš, třeba `https://bombvault.example.com`. Řídí se jí přístupové klíče a přihlašovací služby.
+
+Karta **Šifrování**:
+
+- Jestli heslo šifruje to, co si ukládá sám BombVault, a záchranné kódy, které to otevřou na jiném stroji. Viz [Jedno heslo na všechno](configuration.md#one-password).
+- **Klíč záloh**: klíč, který otevírá tvé zálohy, zobrazí se až po druhém kliknutí.
+- **Šifrovat zálohy**, ve výchozím stavu zapnuto.
+- **Sada pro obnovu**: **Otevřít** vede do **Nastavení, Obnova**, kde si ji stáhneš.
 
 Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a uložení klíčů u strážce. Viz [Bezpečnostní model](configuration.md#security-model).
 

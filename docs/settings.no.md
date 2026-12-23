@@ -58,13 +58,20 @@ Kortet **Strømming**, som senker opplastingsgrensen mens Plex, Jellyfin eller E
 
 ## Sikkerhet {#security}
 
+Kortet **Innlogging**:
+
 - **Passord**: innloggingspassordet, uansett lengde. Under 12 tegn foreslår siden et lengre. Å endre eller fjerne det krever det nåværende og, med tofaktorautentisering på, koden.
 - **Tofaktorautentisering**: en kode fra en autentiseringsapp i tillegg til passordet, med åtte gjenopprettingskoder som vises én gang.
 - **Passnøkler**: logg inn med en nøkkel på telefonen, laptopen eller en sikkerhetsnøkkel. De trenger et ekte domenenavn og et sertifikat nettleseren stoler på.
-- **Adresse**: adressen du åpner BombVault på, for eksempel `https://bombvault.example.com`. Passnøkler og innloggingstjenester følger den.
-- **Innlogging**: når et passord er satt, kan **Krev innlogging** slås av, så alle på nettverket ditt åpner BombVault uten det. Det den lagrer, forblir kryptert.
-- **Kryptering**: om passordet krypterer det BombVault selv lagrer, og gjenopprettingskodene som åpner det på en annen maskin. Se [Ett passord for alt](configuration.md#one-password).
-- **Kryptering av sikkerhetskopier**: **Krypter sikkerhetskopier**, på som standard.
+- Når et passord er satt, kan **Krev innlogging** slås av, så alle på nettverket ditt åpner BombVault uten det. Det den lagrer, forblir kryptert.
+- **Adressen til denne instansen**: adressen du åpner BombVault på, for eksempel `https://bombvault.example.com`. Passnøkler og innloggingstjenester følger den.
+
+Kortet **Kryptering**:
+
+- Om passordet krypterer det BombVault selv lagrer, og gjenopprettingskodene som åpner det på en annen maskin. Se [Ett passord for alt](configuration.md#one-password).
+- **Sikkerhetsnøkkel**: nøkkelen som åpner sikkerhetskopiene dine, vist etter et klikk til.
+- **Krypter sikkerhetskopier**, på som standard.
+- **Gjenopprettingssett**: **Åpne** fører til **Innstillinger, Gjenoppretting**, der du laster det ned.
 
 Flere ting krever et innloggingspassord, som gjenopprettingssettet og nøkkeldeponering. Se [Sikkerhetsmodell](configuration.md#security-model).
 

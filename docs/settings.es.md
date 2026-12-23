@@ -58,13 +58,20 @@ La tarjeta **Streaming**, que baja el límite de subida mientras Plex, Jellyfin 
 
 ## Seguridad {#security}
 
+La tarjeta **Inicio de sesión**:
+
 - **Contraseña**: la contraseña de acceso, de cualquier longitud. Por debajo de 12 caracteres la página sugiere una más larga. Cambiarla o borrarla pide la actual y, con la verificación en dos pasos activada, el código.
 - **Verificación en dos pasos**: un código de una app autenticadora además de la contraseña, con ocho códigos de recuperación que se muestran una vez.
 - **Claves de acceso**: inicia sesión con una clave en tu teléfono, portátil o llave de seguridad. Necesitan un nombre de dominio real y un certificado en el que confíe el navegador.
-- **Dirección**: donde abres BombVault, por ejemplo `https://bombvault.example.com`. Las claves de acceso y los servicios de inicio de sesión se rigen por ella.
-- **Inicio de sesión**: con una contraseña definida, **Exigir inicio de sesión** se puede desactivar, y entonces cualquiera de tu red abre BombVault sin ella. Lo que guarda sigue cifrado.
-- **Cifrado**: si la contraseña cifra lo que guarda el propio BombVault, y los códigos de recuperación que lo abren en otra máquina. Consulta [Una sola contraseña para todo](configuration.md#one-password).
-- **Cifrado de las copias**: **Cifrar las copias**, activado por defecto.
+- Con una contraseña definida, **Exigir inicio de sesión** se puede desactivar, y entonces cualquiera de tu red abre BombVault sin ella. Lo que guarda sigue cifrado.
+- **Dirección de esta instancia**: donde abres BombVault, por ejemplo `https://bombvault.example.com`. Las claves de acceso y los servicios de inicio de sesión se rigen por ella.
+
+La tarjeta **Cifrado**:
+
+- Si la contraseña cifra lo que guarda el propio BombVault, y los códigos de recuperación que lo abren en otra máquina. Consulta [Una sola contraseña para todo](configuration.md#one-password).
+- **Clave de las copias**: la clave que abre tus copias, visible tras un segundo clic.
+- **Cifrar las copias**, activado por defecto.
+- **Kit de recuperación**: **Abrir** lleva a **Ajustes, Restauración**, donde lo descargas.
 
 Varias cosas requieren una contraseña de acceso, como el kit de recuperación y los depósitos de claves. Consulta [Modelo de seguridad](configuration.md#security-model).
 

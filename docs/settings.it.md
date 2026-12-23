@@ -58,13 +58,20 @@ La scheda **Streaming**, che abbassa il limite di upload mentre Plex, Jellyfin o
 
 ## Sicurezza {#security}
 
+La scheda **Accesso**:
+
 - **Password**: la password di accesso, di qualsiasi lunghezza. Sotto i 12 caratteri la pagina ne suggerisce una più lunga. Cambiarla o cancellarla richiede quella attuale e, con l'autenticazione a due fattori attiva, il codice.
 - **Autenticazione a due fattori**: un codice da un'app di autenticazione oltre alla password, con otto codici di ripristino mostrati una sola volta.
 - **Passkey**: accedi con una chiave sul telefono, sul portatile o su una chiavetta di sicurezza. Richiedono un vero nome di dominio e un certificato di cui il browser si fida.
-- **Indirizzo**: dove apri BombVault, ad esempio `https://bombvault.example.com`. Passkey e servizi di accesso si basano su questo.
-- **Accesso**: con una password impostata, **Richiedi l'accesso** si può disattivare, così chiunque nella tua rete apre BombVault senza password. Ciò che conserva resta cifrato.
-- **Cifratura**: se la password cifra ciò che BombVault stesso conserva, e i codici di recupero che lo aprono su un'altra macchina. Vedi [Una sola password per tutto](configuration.md#one-password).
-- **Crittografia dei backup**: **Crittografa i backup**, attivo di default.
+- Con una password impostata, **Richiedi l'accesso** si può disattivare, così chiunque nella tua rete apre BombVault senza password. Ciò che conserva resta cifrato.
+- **Indirizzo di questa istanza**: dove apri BombVault, ad esempio `https://bombvault.example.com`. Passkey e servizi di accesso si basano su questo.
+
+La scheda **Cifratura**:
+
+- Se la password cifra ciò che BombVault stesso conserva, e i codici di recupero che lo aprono su un'altra macchina. Vedi [Una sola password per tutto](configuration.md#one-password).
+- **Chiave dei backup**: la chiave che apre i tuoi backup, mostrata dopo un secondo clic.
+- **Crittografa i backup**, attivo di default.
+- **Kit di ripristino**: **Apri** porta a **Impostazioni, Ripristino**, dove lo scarichi.
 
 Diverse cose richiedono una password di accesso, come il kit di ripristino e i depositi della chiave. Vedi [Modello di sicurezza](configuration.md#security-model).
 
