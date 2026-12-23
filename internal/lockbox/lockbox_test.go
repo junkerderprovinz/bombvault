@@ -325,6 +325,44 @@ func TestWhoeverStillHasTheVariableSetMovesWithoutAPassword(t *testing.T) {
 	}
 }
 
+func TestTheVariableOpensAMovedFolderOnceForGood(t *testing.T) {
+	dir := t.TempDir()
+	if err := (machine{"board"}).open(t, dir, "").SetPassword("owner", password); err != nil {
+		t.Fatal(err)
+	}
+	key := appKey(t, machine{"board"}.open(t, dir, ""))
+	sealed := keyFile(t, dir)
+
+	there := machine{"another board"}
+	_, err := lockbox.Open(dir, lockbox.Options{EnvKey: otherKey, Machine: func() []string { return there }})
+	if err == nil || !strings.Contains(err.Error(), "APP_KEY is set") {
+		t.Fatalf("another key: %v", err)
+	}
+	if keyFile(t, dir) != sealed {
+		t.Fatal("the refused start changed the key's file")
+	}
+
+	b := there.open(t, dir, key)
+	if b.Locked() || !b.Sealed() {
+		t.Fatalf("with the key set: %+v", b.State())
+	}
+	if there.open(t, dir, "").Locked() {
+		t.Fatal("the key is locked once the variable is gone")
+	}
+}
+
+func TestTheKeyFollowsDisksReplacedOneByOne(t *testing.T) {
+	dir := t.TempDir()
+	if err := (machine{"disk 1", "disk 2"}).open(t, dir, oldKey).SetPassword("owner", password); err != nil {
+		t.Fatal(err)
+	}
+	for _, disks := range []machine{{"disk 2", "disk 3"}, {"disk 3", "disk 4"}, {"disk 4"}} {
+		if disks.open(t, dir, "").Locked() {
+			t.Fatalf("locked with %v", disks)
+		}
+	}
+}
+
 func TestAPhoneKeepsNoReadableKeyInItsFolder(t *testing.T) {
 	dir := t.TempDir()
 	phone := lockbox.Options{EnvKey: oldKey, EnvOnly: true}

@@ -20,7 +20,7 @@ Choose **Forgot password?** on the login page. BombVault writes a code of 12 cha
 
 ## BombVault asks for the password before it starts {#locked-after-a-move}
 
-`/config` came from another machine, or the mainboard was replaced. Type the login password or one of the five recovery codes. BombVault then starts and opens by itself on this machine from the next start on. If you have neither, the recovery kit is enough: stop BombVault, delete `/config/app.key`, set the `APP_KEY` variable to the kit's APP_KEY and start again. The kit also works with an empty `/config`, see [Emergency wizard](offsite-recovery.md#emergency).
+`/config` came from another machine, or the mainboard was replaced. Type the login password or one of the five recovery codes. BombVault then starts and opens by itself on this machine from the next start on. If you have neither, the recovery kit is enough: set the `APP_KEY` variable to the kit's APP_KEY and start again. You can remove the variable after that start. The kit also works with an empty `/config`, see [Emergency wizard](offsite-recovery.md#emergency).
 
 ## BombVault does not start and says app.key is missing {#app-key-missing}
 

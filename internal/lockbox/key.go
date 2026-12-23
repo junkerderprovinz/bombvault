@@ -69,6 +69,15 @@ func openKeyFile(opts sealedkey.Options, envKey string) (*keyFile, error) {
 	if k.box, err = sealedkey.Open(opts); err != nil {
 		return nil, err
 	}
+	if envKey != "" && !opts.Sole {
+		err := k.box.UnlockKey(Bytes(envKey))
+		if errors.Is(err, sealedkey.ErrWrong) {
+			return nil, otherKey(opts.Path)
+		}
+		if err != nil && !errors.Is(err, sealedkey.ErrLocked) {
+			return nil, err
+		}
+	}
 	return k, k.unseal()
 }
 

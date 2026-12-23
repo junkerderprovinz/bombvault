@@ -99,21 +99,13 @@ func Open(dataDir string, o Options) (*Box, error) {
 }
 
 func (o Options) machine() []string {
-	env := "APP_KEY " + o.EnvKey
 	if o.EnvOnly {
-		return []string{env}
+		return []string{"APP_KEY " + o.EnvKey}
 	}
-	ask := o.Machine
-	if ask == nil {
-		ask = sealedkey.MachineIDs
+	if o.Machine != nil {
+		return o.Machine()
 	}
-	ids := ask()
-	// Sealed to the variable alone, the key would lock itself as soon as
-	// somebody takes the variable away.
-	if o.EnvKey != "" && len(ids) > 0 {
-		ids = append(ids, env)
-	}
-	return ids
+	return sealedkey.MachineIDs()
 }
 
 func otherKey(path string) error {
