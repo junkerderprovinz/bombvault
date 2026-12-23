@@ -19912,10 +19912,23 @@ func (s *Service) writeRcloneFile(encB64 string) error {
 }
 
 // SetRcloneConf replaces the stored rclone config as a whole, as a settings
-// restore or a recovery does. An empty conf clears it.
+// restore or a recovery does. An empty conf clears it. Like the hooks of an
+// imported file, a program rclone would start does not come along.
 func (s *Service) SetRcloneConf(conf string) error {
 	s.rcloneConfMu.Lock()
 	defer s.rcloneConfMu.Unlock()
+	settings, err := s.store.GetSettings()
+	if err != nil {
+		return err
+	}
+	own, err := s.decodeRcloneConf(settings)
+	if err != nil {
+		return err
+	}
+	conf, dropped := remotes.DropCommands(conf, own)
+	if dropped > 0 {
+		log.Printf("api: rclone config: left out %d option(s) that start a program on this server", dropped)
+	}
 	return s.storeRcloneConf(conf)
 }
 

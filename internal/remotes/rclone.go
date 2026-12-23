@@ -209,6 +209,12 @@ func (r *Rclone) Settings(ctx context.Context, d Draft) (map[string]string, erro
 		if strings.TrimSpace(v) == "" {
 			continue
 		}
+		if !optionRe.MatchString(k) {
+			return nil, fmt.Errorf("%q is no rclone option", k)
+		}
+		if commandRe.MatchString(k) && v != d.Stored[k] || InlineCommand(v) {
+			return nil, fmt.Errorf("%s: %w", k, ErrCommand)
+		}
 		if PasswordOption(b, k) {
 			if v, err = r.Obscure(ctx, v); err != nil {
 				return nil, err
