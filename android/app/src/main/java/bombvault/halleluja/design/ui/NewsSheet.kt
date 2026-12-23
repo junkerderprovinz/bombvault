@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -16,6 +17,7 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import bombvault.halleluja.design.R
@@ -73,14 +75,17 @@ private fun Note(block: NoteBlock, open: (String) -> Unit) {
 @Composable
 private fun written(spans: List<NoteSpan>, open: (String) -> Unit): AnnotatedString {
     val link = TextLinkStyles(SpanStyle(color = GlimTheme.colors.accentInk))
-    val strong = SpanStyle(color = GlimTheme.colors.stoneText, fontWeight = GlimType.strong)
+    val ink = GlimTheme.colors.stoneText
     return buildAnnotatedString {
         spans.forEach { span ->
             val page = span.link
-            when {
-                page != null -> withLink(LinkAnnotation.Clickable(page, link) { open(page) }) { append(span.text) }
-                span.strong -> withStyle(strong) { append(span.text) }
-                else -> append(span.text)
+            val style = SpanStyle(
+                color = if (page == null && (span.strong || span.code)) ink else Color.Unspecified,
+                fontWeight = GlimType.strong.takeIf { span.strong },
+                fontFamily = FontFamily.Monospace.takeIf { span.code },
+            )
+            withStyle(style) {
+                if (page == null) append(span.text) else withLink(LinkAnnotation.Clickable(page, link) { open(page) }) { append(span.text) }
             }
         }
     }
