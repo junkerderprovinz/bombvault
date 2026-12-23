@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.ui
 
 import android.content.Context
+import android.os.Build
 import android.os.Environment
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
@@ -29,6 +30,7 @@ import bombvault.halleluja.design.model.FilesModel
 import bombvault.halleluja.design.model.Folder
 import bombvault.halleluja.design.model.LockAfter
 import bombvault.halleluja.design.model.Look
+import bombvault.halleluja.design.model.MakerRulesModel
 import bombvault.halleluja.design.model.MoveStep
 import bombvault.halleluja.design.model.NoteBlock
 import bombvault.halleluja.design.model.OpenPointsModel
@@ -132,6 +134,7 @@ class AppController(
     val storage = StorageModel(api, store)
     private val schedule = ScheduleModel(api, store)
     val battery = BatteryModel({ PhoneAccess.battery(context) }, host::openBattery)
+    val makerRules = MakerRulesModel(Build.MANUFACTURER, host::openMakerPage, host::openAppDetails)
     val root = rootModel(context)
     val tile = BackupTile.model(context)
     val room = StorageRoomModel(api, store)
@@ -416,6 +419,10 @@ class AppController(
 
     fun askBattery() {
         if (!battery.ask()) warn(R.string.no_app)
+    }
+
+    fun openMakerRules() {
+        if (!makerRules.open()) warn(R.string.no_app)
     }
 
     /** Turns root on or off and says what the root manager answered. */

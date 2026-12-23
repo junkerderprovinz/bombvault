@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Problemas, desexos ou suxestións? Abre unha incidencia en GitHub cando queiras, ou pasa a saudar por Discord.</string>
     <string name="ui_acc_battery_on">Mentres estea activada, Android pode cortar a copia pola noite.</string>
     <string name="ui_acc_battery_off">Está desactivada, así que a copia segue toda a noite.</string>
+    <string name="ui_acc_maker">Regras de segundo plano do móbil</string>
+    <string name="ui_acc_maker_tip">Os móbiles de Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung e Asus teñen regras propias para as apps en segundo plano. Permite BombVault alí ou pode que unha copia programada non comece.</string>
     <string name="ui_acc_root_unasked">Isto permíteche facer copia tamén dos datos protexidos das apps. O teu xestor de root pregunta unha vez cando o activas.</string>
     <string name="ui_acc_root_asking">Confirma a solicitude no teu xestor de root.</string>
     <string name="ui_acc_root_denied">O teu xestor de root dixo que non. Desactívao e actívao de novo para que pregunte outra vez.</string>

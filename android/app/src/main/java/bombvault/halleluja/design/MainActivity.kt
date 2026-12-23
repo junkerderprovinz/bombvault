@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.lifecycleScope
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.LoopbackTransport
+import bombvault.halleluja.design.model.MakerPage
 import bombvault.halleluja.design.model.NoticeBlock
 import bombvault.halleluja.design.model.NoticeKind
 import bombvault.halleluja.design.model.PhoneStore
@@ -421,7 +422,7 @@ class MainActivity : ComponentActivity(), Host {
 
     override fun askCamera() {
         if (cameraBlocked) {
-            openPhoneSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+            openAppDetails()
         } else {
             cameraAnswer.launch(Manifest.permission.CAMERA)
         }
@@ -613,6 +614,11 @@ class MainActivity : ComponentActivity(), Host {
     override fun openBattery() =
         openPhoneSettings(PhoneAccess.batteryIntent(this)) || openPhoneSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
 
+    override fun openMakerPage(page: MakerPage) = openPhoneSettings(Intent().setClassName(page.app, page.activity))
+
+    override fun openAppDetails() =
+        openPhoneSettings(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+
     override fun lookAt(phrase: String): PhraseError? = pairing.join(phrase).also { publish() }
 
     override fun adopt() = pairing.adopt()
@@ -678,6 +684,10 @@ class MainActivity : ComponentActivity(), Host {
             phoneSettings.launch(intent)
             true
         } catch (_: ActivityNotFoundException) {
+            handedOff = false
+            false
+        } catch (_: SecurityException) {
+            // Some makers keep their pages for their own apps.
             handedOff = false
             false
         }

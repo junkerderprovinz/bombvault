@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Problems, wishes or suggestions? You\'re welcome to open an issue on GitHub, or come say hi on Discord.</string>
     <string name="ui_acc_battery_on">While it is on, Android may end the backup at night.</string>
     <string name="ui_acc_battery_off">It is off, so the backup runs through the night.</string>
+    <string name="ui_acc_maker">Phone background rules</string>
+    <string name="ui_acc_maker_tip">Phones from Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung and Asus have rules of their own for apps in the background. Allow BombVault there, or a planned backup may not start.</string>
     <string name="ui_acc_root_unasked">This lets you back up protected app data too. Your root manager asks once when you turn it on.</string>
     <string name="ui_acc_root_asking">Confirm the request in your root manager.</string>
     <string name="ui_acc_root_denied">Your root manager said no. Turn it off and on again to be asked once more.</string>

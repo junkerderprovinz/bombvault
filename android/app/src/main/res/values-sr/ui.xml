@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Проблеми, жеље или предлози? Слободно отвори issue на GitHub-у или сврати да се јавиш на Discord-у.</string>
     <string name="ui_acc_battery_on">Док је укључена, Android може ноћу да прекине бекап.</string>
     <string name="ui_acc_battery_off">Искључена је, па бекап ради целе ноћи.</string>
+    <string name="ui_acc_maker">Правила телефона за рад у позадини</string>
+    <string name="ui_acc_maker_tip">Телефони Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung и Asus имају сопствена правила за апликације у позадини. Дозволи тамо BombVault, иначе планирани бекап можда неће почети.</string>
     <string name="ui_acc_root_unasked">Тако правиш бекап и заштићених података апликација. Кад га укључиш, твој root менаџер ће те питати једном.</string>
     <string name="ui_acc_root_asking">Потврди захтев у свом root менаџеру.</string>
     <string name="ui_acc_root_denied">Твој root менаџер је одбио. Искључи и поново укључи да те пита још једном.</string>

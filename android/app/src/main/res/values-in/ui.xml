@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Ada masalah, keinginan, atau saran? Silakan buka issue di GitHub, atau mampir menyapa di Discord.</string>
     <string name="ui_acc_battery_on">Selama aktif, Android bisa menghentikan pencadangan di malam hari.</string>
     <string name="ui_acc_battery_off">Sedang nonaktif, jadi pencadangan berjalan sepanjang malam.</string>
+    <string name="ui_acc_maker">Aturan latar belakang ponsel</string>
+    <string name="ui_acc_maker_tip">Ponsel Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung, dan Asus punya aturan sendiri untuk aplikasi di latar belakang. Izinkan BombVault di sana, atau cadangan terjadwal mungkin tidak dimulai.</string>
     <string name="ui_acc_root_unasked">Dengan ini kamu juga bisa mencadangkan data aplikasi yang terlindungi. Pengelola root-mu akan bertanya sekali saat kamu mengaktifkannya.</string>
     <string name="ui_acc_root_asking">Konfirmasi permintaannya di pengelola root-mu.</string>
     <string name="ui_acc_root_denied">Pengelola root-mu menolak. Matikan lalu aktifkan lagi supaya ditanya sekali lagi.</string>

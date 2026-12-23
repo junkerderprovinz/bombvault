@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Προβλήματα, επιθυμίες ή ιδέες; Ανοίξτε άνετα ένα issue στο GitHub ή περάστε να πείτε ένα γεια στο Discord.</string>
     <string name="ui_acc_battery_on">Όσο είναι ενεργή, το Android μπορεί να σταματήσει το αντίγραφο τη νύχτα.</string>
     <string name="ui_acc_battery_off">Είναι ανενεργή, οπότε το αντίγραφο τρέχει όλη τη νύχτα.</string>
+    <string name="ui_acc_maker">Κανόνες παρασκηνίου του κινητού</string>
+    <string name="ui_acc_maker_tip">Τα κινητά των Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung και Asus έχουν δικούς τους κανόνες για τις εφαρμογές στο παρασκήνιο. Επίτρεψε εκεί το BombVault, αλλιώς ένα προγραμματισμένο αντίγραφο ίσως δεν ξεκινήσει.</string>
     <string name="ui_acc_root_unasked">Έτσι κάνεις αντίγραφο και προστατευμένων δεδομένων εφαρμογών. Ο διαχειριστής root σε ρωτάει μία φορά όταν το ενεργοποιήσεις.</string>
     <string name="ui_acc_root_asking">Επιβεβαίωσε το αίτημα στον διαχειριστή root.</string>
     <string name="ui_acc_root_denied">Ο διαχειριστής root αρνήθηκε. Απενεργοποίησέ το και ενεργοποίησέ το ξανά για να σε ρωτήσει πάλι.</string>

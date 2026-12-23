@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Problemen, wensen of ideeën? Open gerust een issue op GitHub, of kom even hallo zeggen op Discord.</string>
     <string name="ui_acc_battery_on">Zolang deze aanstaat, kan Android de back-up \'s nachts stoppen.</string>
     <string name="ui_acc_battery_off">Deze staat uit, dus de back-up loopt \'s nachts gewoon door.</string>
+    <string name="ui_acc_maker">Achtergrondregels van de telefoon</string>
+    <string name="ui_acc_maker_tip">Telefoons van Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung en Asus hebben eigen regels voor apps op de achtergrond. Sta BombVault daar toe, anders start een geplande back-up misschien niet.</string>
     <string name="ui_acc_root_unasked">Hiermee back-up je ook beveiligde app-gegevens. Je rootmanager vraagt het één keer als je het aanzet.</string>
     <string name="ui_acc_root_asking">Bevestig het verzoek in je rootmanager.</string>
     <string name="ui_acc_root_denied">Je rootmanager heeft het geweigerd. Zet het uit en weer aan, dan wordt het je opnieuw gevraagd.</string>

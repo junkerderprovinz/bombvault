@@ -6,6 +6,7 @@ import bombvault.halleluja.design.PhraseError
 import bombvault.halleluja.design.Server
 import bombvault.halleluja.design.model.CopiesModel
 import bombvault.halleluja.design.model.ImportModel
+import bombvault.halleluja.design.model.MakerPage
 import bombvault.halleluja.design.model.NoticeKind
 import bombvault.halleluja.design.model.Volume
 import kotlinx.coroutines.flow.StateFlow
@@ -56,6 +57,12 @@ interface Host {
 
     /** Asks Android to leave the app out of battery optimisation. Returns false when this phone has no page for it. */
     fun openBattery(): Boolean
+
+    /** Returns false when this phone lacks [page] or keeps it from other apps. */
+    fun openMakerPage(page: MakerPage): Boolean
+
+    /** Android's own page about this app. Returns false when this phone has none. */
+    fun openAppDetails(): Boolean
 
     /** Asks for the camera, or opens its settings page once Android stops asking. */
     fun askCamera()

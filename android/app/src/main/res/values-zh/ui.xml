@@ -343,6 +343,8 @@
     <string name="ui_about_talk">遇到问题、有愿望或建议？欢迎在 GitHub 上提 issue，或者来 Discord 打个招呼。</string>
     <string name="ui_acc_battery_on">开启时，Android 可能会在夜里中断备份。</string>
     <string name="ui_acc_battery_off">已关闭，备份可以整夜运行。</string>
+    <string name="ui_acc_maker">手机的后台规则</string>
+    <string name="ui_acc_maker_tip">小米、一加、OPPO、vivo、华为、三星和华硕手机对后台应用有自己的规则。请在那里允许 BombVault，否则计划的备份可能不会启动。</string>
     <string name="ui_acc_root_unasked">这样你也能备份受保护的应用数据。打开时，你的 Root 管理器会询问一次。</string>
     <string name="ui_acc_root_asking">请在你的 Root 管理器中确认请求。</string>
     <string name="ui_acc_root_denied">你的 Root 管理器拒绝了。关闭后再打开，就会重新询问。</string>

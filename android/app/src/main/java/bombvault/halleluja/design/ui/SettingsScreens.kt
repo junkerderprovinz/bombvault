@@ -319,6 +319,11 @@ private fun AccessPage(c: AppController, a: Access) = SubPage(c, stringResource(
         TipRow(stringResource(R.string.ui_acc_battery), stringResource(if (exempt) R.string.ui_acc_battery_off else R.string.ui_acc_battery_on), GlimGlyphs.power) {
             if (exempt) OkBadge(stringResource(R.string.ui_off)) else Btn(stringResource(R.string.ui_turn_off), GlimGlyphs.power, c::askBattery)
         }
+        if (c.makerRules.shown) {
+            TipRow(stringResource(R.string.ui_acc_maker), stringResource(R.string.ui_acc_maker_tip), GlimGlyphs.phone) {
+                Btn(stringResource(R.string.ui_open), GlimGlyphs.forward, c::openMakerRules)
+            }
+        }
     }
 }
 

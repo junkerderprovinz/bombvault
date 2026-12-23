@@ -10,6 +10,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.model.ImportModel
+import bombvault.halleluja.design.model.MakerPage
 import bombvault.halleluja.design.model.MemoryValues
 import bombvault.halleluja.design.model.NoticeKind
 import bombvault.halleluja.design.model.PhoneStore
@@ -77,6 +78,8 @@ class ExampleActivity : ComponentActivity(), Host {
     override fun lookAt(phrase: String): PhraseError? = null
     override fun paste() = ""
     override fun openBattery() = true
+    override fun openMakerPage(page: MakerPage) = true
+    override fun openAppDetails() = true
 
     override fun switchPhone(on: Boolean) = Unit
     override fun askShizuku() = Unit

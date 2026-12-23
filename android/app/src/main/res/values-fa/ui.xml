@@ -343,6 +343,8 @@
     <string name="ui_about_talk">مشکل، خواسته یا پیشنهادی دارید؟ خوشحال می‌شوم در GitHub یک issue باز کنید، یا در Discord سری بزنید و سلامی بکنید.</string>
     <string name="ui_acc_battery_on">تا وقتی روشن است، اندروید ممکن است شب پشتیبان‌گیری را متوقف کند.</string>
     <string name="ui_acc_battery_off">خاموش است، پس پشتیبان‌گیری تمام شب ادامه پیدا می‌کند.</string>
+    <string name="ui_acc_maker">قواعد پس‌زمینه گوشی</string>
+    <string name="ui_acc_maker_tip">گوشی‌های Xiaomi، OnePlus، OPPO، vivo، Huawei، Samsung و Asus برای برنامه‌های پس‌زمینه قواعد خودشون رو دارن. اونجا به BombVault اجازه بده، وگرنه شاید یک پشتیبان‌گیری برنامه‌ریزی‌شده شروع نشه.</string>
     <string name="ui_acc_root_unasked">با این از داده‌های محافظت‌شدهٔ برنامه‌ها هم پشتیبان می‌گیری. وقتی روشنش کنی، مدیر روتت یک بار می‌پرسد.</string>
     <string name="ui_acc_root_asking">درخواست را در مدیر روتت تأیید کن.</string>
     <string name="ui_acc_root_denied">مدیر روتت رد کرد. خاموش و دوباره روشنش کن تا دوباره بپرسد.</string>

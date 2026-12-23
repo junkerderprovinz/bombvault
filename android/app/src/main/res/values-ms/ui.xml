@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Ada masalah, hajat atau cadangan? Silakan buka issue di GitHub, atau singgah bertegur sapa di Discord.</string>
     <string name="ui_acc_battery_on">Selagi ia hidup, Android mungkin menghentikan sandaran pada waktu malam.</string>
     <string name="ui_acc_battery_off">Ia dimatikan, jadi sandaran berjalan sepanjang malam.</string>
+    <string name="ui_acc_maker">Peraturan latar belakang telefon</string>
+    <string name="ui_acc_maker_tip">Telefon Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung dan Asus mempunyai peraturan sendiri untuk apl di latar belakang. Benarkan BombVault di situ, jika tidak sandaran berjadual mungkin tidak bermula.</string>
     <string name="ui_acc_root_unasked">Dengan ini anda juga boleh menyandarkan data apl yang dilindungi. Pengurus root anda akan bertanya sekali apabila anda menghidupkannya.</string>
     <string name="ui_acc_root_asking">Sahkan permintaan itu dalam pengurus root anda.</string>
     <string name="ui_acc_root_denied">Pengurus root anda menolak. Matikan dan hidupkan semula untuk ditanya sekali lagi.</string>

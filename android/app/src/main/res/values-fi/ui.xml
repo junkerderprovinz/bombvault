@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Ongelmia, toiveita tai ehdotuksia? Avaa ihmeessä issue GitHubissa tai tule moikkaamaan Discordiin.</string>
     <string name="ui_acc_battery_on">Kun se on päällä, Android voi lopettaa varmuuskopioinnin yöllä.</string>
     <string name="ui_acc_battery_off">Se on pois päältä, joten varmuuskopiointi jatkuu läpi yön.</string>
+    <string name="ui_acc_maker">Puhelimen taustasäännöt</string>
+    <string name="ui_acc_maker_tip">Puhelimilla merkeiltä Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ja Asus on omat sääntönsä taustalla toimiville sovelluksille. Salli BombVault siellä, muuten ajastettu varmuuskopio ei ehkä käynnisty.</string>
     <string name="ui_acc_root_unasked">Tämän avulla voit varmuuskopioida myös suojatut sovellustiedot. Root-hallintasi kysyy kerran, kun otat sen käyttöön.</string>
     <string name="ui_acc_root_asking">Vahvista pyyntö root-hallinnassasi.</string>
     <string name="ui_acc_root_denied">Root-hallintasi kieltäytyi. Kytke pois ja takaisin päälle, niin se kysyy uudelleen.</string>

@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Probleme, dorințe sau sugestii? Deschide liniștit un issue pe GitHub sau treci să saluți pe Discord.</string>
     <string name="ui_acc_battery_on">Cât timp e pornită, Android poate opri copia noaptea.</string>
     <string name="ui_acc_battery_off">E oprită, așa că noaptea copia merge până la capăt.</string>
+    <string name="ui_acc_maker">Regulile de fundal ale telefonului</string>
+    <string name="ui_acc_maker_tip">Telefoanele Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung și Asus au reguli proprii pentru aplicațiile din fundal. Permite acolo BombVault, altfel o copie programată s-ar putea să nu pornească.</string>
     <string name="ui_acc_root_unasked">Așa salvezi și datele protejate ale aplicațiilor. Când îl pornești, managerul tău de root te întreabă o dată.</string>
     <string name="ui_acc_root_asking">Confirmă cererea în managerul tău de root.</string>
     <string name="ui_acc_root_denied">Managerul tău de root a refuzat. Oprește și pornește din nou, ca să te întrebe încă o dată.</string>

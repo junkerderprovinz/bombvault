@@ -343,6 +343,8 @@
     <string name="ui_about_talk">不具合、要望、提案はありますか？GitHub で issue を開くか、Discord に気軽に遊びに来てください。</string>
     <string name="ui_acc_battery_on">オンの間は、夜間にAndroidがバックアップを止めることがあります。</string>
     <string name="ui_acc_battery_off">オフなので、バックアップは夜間も最後まで動きます。</string>
+    <string name="ui_acc_maker">スマホのバックグラウンド規則</string>
+    <string name="ui_acc_maker_tip">Xiaomi、OnePlus、OPPO、vivo、Huawei、Samsung、Asusのスマホには、バックグラウンドのアプリに対する独自の規則があります。そこでBombVaultを許可しないと、予定のバックアップが始まらないことがあります。</string>
     <string name="ui_acc_root_unasked">これで保護されたアプリデータもバックアップできます。オンにすると、root管理アプリが一度確認します。</string>
     <string name="ui_acc_root_asking">root管理アプリで確認してください。</string>
     <string name="ui_acc_root_denied">root管理アプリで拒否されました。オフにしてもう一度オンにすると、再び確認されます。</string>

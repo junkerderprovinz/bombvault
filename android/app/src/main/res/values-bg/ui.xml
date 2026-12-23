@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Проблеми, желания или идеи? Спокойно отвори issue в GitHub или намини да кажеш здрасти в Discord.</string>
     <string name="ui_acc_battery_on">Докато е включена, Android може да спре архивирането през нощта.</string>
     <string name="ui_acc_battery_off">Изключена е, така че архивирането върви цяла нощ.</string>
+    <string name="ui_acc_maker">Фонови правила на телефона</string>
+    <string name="ui_acc_maker_tip">Телефоните на Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung и Asus имат свои правила за приложенията във фонов режим. Разреши BombVault там, иначе планиран архив може да не започне.</string>
     <string name="ui_acc_root_unasked">Така архивираш и защитени данни на приложения. Когато го включиш, твоят root мениджър ще попита веднъж.</string>
     <string name="ui_acc_root_asking">Потвърди заявката в своя root мениджър.</string>
     <string name="ui_acc_root_denied">Твоят root мениджър отказа. Изключи и включи отново, за да те попита още веднъж.</string>

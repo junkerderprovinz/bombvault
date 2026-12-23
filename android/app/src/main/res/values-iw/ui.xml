@@ -343,6 +343,8 @@
     <string name="ui_about_talk">בעיות, משאלות או הצעות? אתם מוזמנים לפתוח issue ב-GitHub, או לקפוץ להגיד שלום ב-Discord.</string>
     <string name="ui_acc_battery_on">כל עוד היא פעילה, Android עלול לעצור את הגיבוי בלילה.</string>
     <string name="ui_acc_battery_off">היא כבויה, ולכן הגיבוי רץ כל הלילה.</string>
+    <string name="ui_acc_maker">כללי הרקע של הטלפון</string>
+    <string name="ui_acc_maker_tip">לטלפונים של Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ו-Asus יש כללים משלהם לאפליקציות ברקע. יש לאפשר שם את BombVault, אחרת ייתכן שגיבוי מתוזמן לא יתחיל.</string>
     <string name="ui_acc_root_unasked">כך אפשר לגבות גם נתוני אפליקציות מוגנים. כשתפעיל את זה, מנהל ה root שלך ישאל פעם אחת.</string>
     <string name="ui_acc_root_asking">אשר את הבקשה במנהל ה root שלך.</string>
     <string name="ui_acc_root_denied">מנהל ה root שלך סירב. כבה והפעל שוב כדי שישאל עוד פעם.</string>

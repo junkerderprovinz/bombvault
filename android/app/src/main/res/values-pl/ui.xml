@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Problemy, życzenia albo pomysły? Śmiało otwórz zgłoszenie na GitHub albo wpadnij się przywitać na Discordzie.</string>
     <string name="ui_acc_battery_on">Dopóki jest włączona, Android może przerwać kopię w nocy.</string>
     <string name="ui_acc_battery_off">Jest wyłączona, więc kopia działa przez całą noc.</string>
+    <string name="ui_acc_maker">Reguły telefonu dla aplikacji w tle</string>
+    <string name="ui_acc_maker_tip">Telefony Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus mają własne reguły dla aplikacji w tle. Zezwól tam na BombVault, inaczej zaplanowana kopia może się nie uruchomić.</string>
     <string name="ui_acc_root_unasked">Dzięki temu zapiszesz też chronione dane aplikacji. Gdy to włączysz, twój menedżer roota zapyta raz.</string>
     <string name="ui_acc_root_asking">Potwierdź prośbę w swoim menedżerze roota.</string>
     <string name="ui_acc_root_denied">Twój menedżer roota odmówił. Wyłącz i włącz to ponownie, żeby zapytał jeszcze raz.</string>

@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Problemi, želje ili prijedlozi? Slobodno otvori issue na GitHubu ili svrati pozdraviti na Discord.</string>
     <string name="ui_acc_battery_on">Dok je uključena, Android može noću prekinuti kopiranje.</string>
     <string name="ui_acc_battery_off">Isključena je, pa kopiranje radi cijelu noć.</string>
+    <string name="ui_acc_maker">Pozadinska pravila mobitela</string>
+    <string name="ui_acc_maker_tip">Mobiteli tvrtki Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus imaju vlastita pravila za aplikacije u pozadini. Dopusti ondje BombVault, inače se planirana sigurnosna kopija možda neće pokrenuti.</string>
     <string name="ui_acc_root_unasked">Tako možeš kopirati i zaštićene podatke aplikacija. Kad ga uključiš, tvoj upravitelj roota pitat će jednom.</string>
     <string name="ui_acc_root_asking">Potvrdi zahtjev u svom upravitelju roota.</string>
     <string name="ui_acc_root_denied">Tvoj upravitelj roota je odbio. Isključi pa ponovno uključi da te opet pita.</string>

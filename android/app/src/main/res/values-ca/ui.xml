@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Problemes, desitjos o suggeriments? Obre una incidència a GitHub quan vulguis, o passa a saludar per Discord.</string>
     <string name="ui_acc_battery_on">Mentre estigui activada, Android pot tallar la còpia a la nit.</string>
     <string name="ui_acc_battery_off">Està desactivada, així que la còpia continua tota la nit.</string>
+    <string name="ui_acc_maker">Regles de segon pla del mòbil</string>
+    <string name="ui_acc_maker_tip">Els mòbils de Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus tenen regles pròpies per a les apps en segon pla. Permet-hi BombVault, o potser una còpia planificada no començarà.</string>
     <string name="ui_acc_root_unasked">Amb això també copies les dades protegides de les apps. El teu gestor de root t\'ho pregunta una vegada quan l\'actives.</string>
     <string name="ui_acc_root_asking">Confirma la sol·licitud al teu gestor de root.</string>
     <string name="ui_acc_root_denied">El teu gestor de root ho ha denegat. Desactiva-ho i torna-ho a activar perquè t\'ho torni a preguntar.</string>

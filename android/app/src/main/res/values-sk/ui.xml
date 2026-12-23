@@ -343,6 +343,8 @@
     <string name="ui_about_talk">Problémy, želania alebo nápady? Pokojne založ issue na GitHube, alebo sa zastav pozdraviť na Discorde.</string>
     <string name="ui_acc_battery_on">Kým je zapnutá, Android môže zálohu v noci ukončiť.</string>
     <string name="ui_acc_battery_off">Je vypnutá, takže záloha pobeží aj cez noc.</string>
+    <string name="ui_acc_maker">Pravidlá telefónu pre pozadie</string>
+    <string name="ui_acc_maker_tip">Telefóny Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung a Asus majú pre aplikácie na pozadí vlastné pravidlá. Povoľ tam BombVault, inak sa plánovaná záloha nemusí spustiť.</string>
     <string name="ui_acc_root_unasked">Vďaka tomu zálohuješ aj chránené údaje aplikácií. Keď to zapneš, tvoj správca rootu sa raz opýta.</string>
     <string name="ui_acc_root_asking">Potvrď žiadosť vo svojom správcovi rootu.</string>
     <string name="ui_acc_root_denied">Tvoj správca rootu odmietol. Vypni a znova zapni, aby sa opýtal ešte raz.</string>
