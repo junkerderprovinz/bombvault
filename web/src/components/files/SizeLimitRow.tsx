@@ -15,6 +15,7 @@ export function SizeLimitRow({ value, onChange }: { value: SizeLimit; onChange: 
         <NumberField
           id={id}
           wrapperClassName="w-full"
+          steppers={false}
           min={0}
           value={value.value}
           onChange={(e) => onChange({ ...value, value: e.target.value })}
