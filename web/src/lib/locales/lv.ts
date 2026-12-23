@@ -3391,8 +3391,8 @@ const lv: Partial<Translations> = {
   "mdns.statusOff": "Izslēgts",
 
   // Export / import settings
-  "settingsIO.title": "Eksportēt / importēt iestatījumus",
-  "settingsIO.desc": "Saglabājiet šīs instances konfigurāciju failā vai ielādējiet iepriekš eksportētu failu šajā instancē. Tiek pārvietoti tikai iestatījumi un attālinātie mērķi. Jūsu rezerves kopijas un vēsture netiek ietekmētas.",
+  "settingsCopies.title": "Automātiskie dublējumi",
+  "settingsCopies.failed": "Pēdējo dublējumu neizdevās ierakstīt: {error}. BombVault mēģinās vēlreiz pēc stundas.",
   "settingsIO.guarded": "Aizsargāts ar tavu paroli",
   "settingsIO.credentialsWaiting": "Pieteikšanās dati paliek ārpusē, līdz sadaļā Drošība iestatīsi paroli.",
   "settingsIO.ageKeys": "Tavas paša age atslēgas",
@@ -3560,6 +3560,7 @@ const lv: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Šī vieta izskatās pēc attālās vietas, bet tai nav restic prefiksa. Ierakstiet rclone: pirms rclone attālās vietas nosaukuma, piemēram, rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Krātuvei vajag vietu: mapi zem Host Data vai restic attālo vietu, piemēram, b2:bucket.",
   "placementCode.restoreFolderRemote": "Atjaunošanas mapei jābūt mapei šajā resursdatorā, zem Host Data.",
+  "placementCode.copiesFolder": "BombVault nevar rakstīt šajā mapē. Izvēlies citu.",
   "placementCode.pathAbsolute": "Šis ir pilns ceļš resursdatorā. Ceļi šeit sākas no Host Data, tāpēc izlaidiet daļu līdz turienei vai izmantojiet restic attālo vietu, piemēram, rest:, s3: vai rclone:.",
   "placementCode.pathOutside": "Šis ceļš ved ārpus Host Data. Ievadiet ceļu tās iekšpusē vai restic attālo vietu, piemēram, rest:, s3: vai rclone:.",
   "placementCode.locationPasswordHidden": "Šīs atrašanās vietas parole ir paslēpta un paliek pie tās servera. Lai izmantotu citu serveri, ievadiet visu atrašanās vietu ar paroli.",

@@ -2917,8 +2917,8 @@ const hu: Partial<Translations> = {
   "settings.memoryHint": "Puha memóriakorlát minden biztonsági mentési folyamathoz, MiB-ban. A 0 azt jelenti, hogy nincs korlát. A korlát közelében a folyamat gyakrabban szabadít fel memóriát, ami némi sebességbe kerül, és ha többre van szüksége, mégis átlépi a korlátot. Érdemes jóval alá állítani annak, amit a konténer használhat, hogy egy nagy biztonsági mentés inkább lelassuljon, minthogy memóriahiány miatt leállítsák.",
   "settings.cacheHint": "A mentéseket végző motor a /config alatt gyorsítótárat tart a tároló adatairól, hogy a növekményes és a telephelyen kívüli futások gyorsak maradjanak. Ha ezt a korlátot túllépi, az ütemezett futások után a legrégebben használt tárolónkénti gyorsítótárak törlődnek.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Beállítások exportálása / importálása",
-  "settingsIO.desc": "Mentsd el ennek a példánynak a konfigurációját egy fájlba, vagy tölts be ebbe a példányba egy korábban exportált fájlt. Csak a beállítások és a külső célok kerülnek átvitelre. A biztonsági mentéseid és az előzményeid nem módosulnak.",
+  "settingsCopies.title": "Automatikus mentések",
+  "settingsCopies.failed": "A legutóbbi mentést nem sikerült kiírni: {error}. Az BombVault egy óra múlva újra megpróbálja.",
   "settingsIO.guarded": "A jelszavad védi",
   "settingsIO.credentialsWaiting": "A belépési adatok kimaradnak, amíg be nem állítasz egy jelszót a Biztonság alatt.",
   "settingsIO.ageKeys": "A saját age kulcsaid",
@@ -3551,6 +3551,7 @@ const hu: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Ez a hely távolinak látszik, de nincs restic előtagja. Írd a rclone: előtagot egy rclone távoli hely neve elé, például rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Egy tárolónak hely kell: egy mappa a Host Data alatt, vagy egy restic távoli hely, például b2:bucket.",
   "placementCode.restoreFolderRemote": "A visszaállítási mappának ezen a gépen, a Host Data alatt kell lennie.",
+  "placementCode.copiesFolder": "A BombVault nem tud ebbe a mappába írni. Válassz másikat.",
   "placementCode.pathAbsolute": "Ez egy teljes útvonal a gépen. Az útvonalak itt a Host Datától indulnak, ezért hagyd el az odáig tartó részt, vagy használj restic távoli helyet, például rest:, s3: vagy rclone:.",
   "placementCode.pathOutside": "Ez az útvonal kivezet a Host Datából. Adj meg egy benne lévő útvonalat vagy egy restic távoli helyet, például rest:, s3: vagy rclone:.",
   "placementCode.locationPasswordHidden": "Ennek a helynek a jelszava rejtett, és a szerverénél marad. Másik szerverhez írd be a teljes helyet a jelszóval együtt.",

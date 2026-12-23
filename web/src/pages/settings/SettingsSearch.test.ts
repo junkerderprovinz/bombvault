@@ -125,7 +125,7 @@ describe("the settings index in English", () => {
     expect(where(en["recovery.title"])).toContain(`restore: ${en["tile.restore.emergency"]}`);
     expect(where(en["settings.registryHost"])).toEqual([`restore: ${en["settings.registriesTitle"]}`]);
     expect(where(en["unitFields.cacheLimit"])).toEqual([`system: ${en["tile.system.performance"]}`]);
-    expect(where(en["settingsIO.guarded"])).toEqual([`system: ${en["settingsIO.title"]}`]);
+    expect(where(en["settingsIO.guarded"])).toEqual([`system: ${en["settingsCopies.title"]}`]);
     expect(where(en["settings.restartHealthWait"])).toEqual([`schedules: ${en["schedules.order"]}`]);
     expect(where(en["settings.pruneImageAfterUpdate"])).toEqual([`schedules: ${en["nav.containers"]}`]);
     expect(where(en["settings.dbDumps"])).toEqual([`general: ${en["settings.domains"]}`]);

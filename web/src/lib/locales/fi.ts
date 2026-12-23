@@ -2916,8 +2916,8 @@ const fi: Partial<Translations> = {
   "settings.memoryHint": "Pehmeä muistiraja jokaiselle varmuuskopiointiprosessille, MiB:nä. 0 tarkoittaa, ettei rajaa ole. Rajan lähellä prosessi vapauttaa muistia useammin, mikä maksaa hieman nopeutta, ja se ylittää rajan silti, kun se tarvitsee enemmän. Aseta se reilusti alle sen, mitä kontti saa käyttää, jotta iso varmuuskopio hidastuu sen sijaan, että se tapetaan muistin loppumisen takia.",
   "settings.cacheHint": "Varmuuskopiointimoottori pitää /config-hakemistossa välimuistia repositorion tiedoista, jotta inkrementaaliset ja etäajot pysyvät nopeina. Kun se kasvaa tämän rajan yli, vähiten käytetyt repositoriokohtaiset välimuistit poistetaan ajastettujen ajojen jälkeen.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Vie / tuo asetukset",
-  "settingsIO.desc": "Tallenna tämän instanssin määritykset tiedostoon tai lataa aiemmin viety tiedosto tähän instanssiin. Vain asetukset ja etäkohteet siirretään. Varmuuskopioihisi ja historiaan ei kosketa.",
+  "settingsCopies.title": "Automaattiset varmuuskopiot",
+  "settingsCopies.failed": "Viimeisintä varmuuskopiota ei voitu kirjoittaa: {error}. BombVault yrittää uudelleen tunnin kuluttua.",
   "settingsIO.guarded": "Suojattu salasanallasi",
   "settingsIO.credentialsWaiting": "Kirjautumistiedot jäävät pois, kunnes asetat salasanan kohdassa Turvallisuus.",
   "settingsIO.ageKeys": "Omat age-avaimesi",
@@ -3550,6 +3550,7 @@ const fi: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Tämä sijainti näyttää etäsijainnilta, mutta siinä ei ole restic-etuliitettä. Kirjoita rclone: rclone-etäsijainnin nimen eteen, esimerkiksi rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Arkisto tarvitsee sijainnin: kansion Host Datan alla tai restic-etäsijainnin, kuten b2:bucket.",
   "placementCode.restoreFolderRemote": "Palautuskansion on oltava kansio tällä isännällä, Host Datan alla.",
+  "placementCode.copiesFolder": "BombVault ei voi kirjoittaa tähän kansioon. Valitse toinen.",
   "placementCode.pathAbsolute": "Tämä on isännän täydellinen polku. Polut alkavat täällä Host Datasta, joten jätä osa sinne asti pois tai käytä restic-etäsijaintia, kuten rest:, s3: tai rclone:.",
   "placementCode.pathOutside": "Tämä polku johtaa ulos Host Datasta. Anna polku sen sisältä tai restic-etäsijainti, kuten rest:, s3: tai rclone:.",
   "placementCode.locationPasswordHidden": "Tämän sijainnin salasana on piilotettu ja pysyy palvelimellaan. Jos haluat käyttää toista palvelinta, kirjoita koko sijainti salasanoineen.",

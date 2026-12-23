@@ -2916,8 +2916,8 @@ const he: Partial<Translations> = {
   "settings.memoryHint": "מגבלת זיכרון רכה לכל תהליך גיבוי, ב-MiB. 0 פירושו ללא מגבלה. סמוך למגבלה התהליך משחרר זיכרון לעתים קרובות יותר, מה שעולה במעט מהירות, ועדיין חורג מהמגבלה כשהוא זקוק ליותר. קבעו אותה נמוך משמעותית ממה שהמכולה רשאית להשתמש בו, כדי שגיבוי גדול יאט במקום להיהרג עקב חוסר זיכרון.",
   "settings.cacheHint": "מנוע הגיבוי שומר מטמון של נתוני המאגר תחת /config כדי שריצות מצטברות וריצות מחוץ לאתר יישארו מהירות. כשהוא חורג ממגבלה זו, המטמונים הפחות בשימוש לאחרונה לכל מאגר מוסרים אחרי ריצות מתוזמנות.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "ייצוא / ייבוא הגדרות",
-  "settingsIO.desc": "שמירת התצורה של מופע זה לקובץ, או טעינת קובץ שיוצא קודם לכן למופע זה. רק ההגדרות והיעדים החיצוניים מועברים. הגיבויים וההיסטוריה אינם מושפעים.",
+  "settingsCopies.title": "גיבויים אוטומטיים",
+  "settingsCopies.failed": "לא ניתן היה לכתוב את הגיבוי האחרון: {error}. BombVault ינסה שוב בעוד שעה.",
   "settingsIO.guarded": "מוגן בסיסמה שלך",
   "settingsIO.credentialsWaiting": "פרטי ההתחברות נשארים בחוץ עד שתוגדר סיסמה תחת אבטחה.",
   "settingsIO.ageKeys": "מפתחות age משלך",
@@ -3550,6 +3550,7 @@ const he: Partial<Translations> = {
   "placementCode.unprefixedRemote": "המיקום הזה נראה כמו מרוחק אבל אין לו קידומת restic. צריך לכתוב rclone: לפני שם המרוחק של rclone, כמו rclone:myremote:bucket.",
   "placementCode.locationNeeded": "מאגר צריך מיקום: תיקייה תחת Host Data או מרוחק של restic כמו b2:bucket.",
   "placementCode.restoreFolderRemote": "תיקיית שחזור חייבת להיות תיקייה במארח הזה, תחת Host Data.",
+  "placementCode.copiesFolder": "BombVault לא יכול לכתוב לתיקייה הזו. כדאי לבחור אחרת.",
   "placementCode.pathAbsolute": "זה נתיב מלא במארח. הנתיבים כאן מתחילים ב־Host Data, אז צריך להשמיט את החלק עד שם, או להשתמש במרוחק של restic כמו rest:, s3: או rclone:.",
   "placementCode.pathOutside": "הנתיב הזה יוצא מ־Host Data. צריך להזין נתיב בתוכו או מרוחק של restic כמו rest:, s3: או rclone:.",
   "placementCode.locationPasswordHidden": "הסיסמה של המיקום הזה מוסתרת ונשארת עם השרת שלו. כדי להשתמש בשרת אחר, צריך להקליד את כל המיקום עם הסיסמה.",

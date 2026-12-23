@@ -2916,8 +2916,8 @@ const sv: Partial<Translations> = {
   "settings.memoryHint": "En mjuk minnesgräns för varje säkerhetskopieringsprocess, i MiB. 0 betyder ingen. Nära gränsen frigör processen minne oftare, vilket kostar lite fart, och den går ändå över gränsen när den behöver mer. Sätt den väl under vad containern får använda, så att en stor säkerhetskopiering går långsammare i stället för att dödas av minnesbrist.",
   "settings.cacheHint": "Motorn bakom säkerhetskopiorna håller en cache med repositorydata under /config så att inkrementella och off-site-körningar förblir snabba. När den växer över denna gräns tas de minst nyligen använda per-repo-cacharna bort efter schemalagda körningar.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Exportera / importera inställningar",
-  "settingsIO.desc": "Spara den här instansens konfiguration till en fil, eller läs in en tidigare exporterad fil i den här instansen. Endast inställningar och externa mål överförs. Dina säkerhetskopior, ögonblicksbilder och historik påverkas inte.",
+  "settingsCopies.title": "Automatiska säkerhetskopior",
+  "settingsCopies.failed": "Den senaste kopian kunde inte skrivas: {error}. BombVault försöker igen om en timme.",
   "settingsIO.guarded": "Skyddad med ditt lösenord",
   "settingsIO.credentialsWaiting": "Inloggningsuppgifter stannar utanför tills du anger ett lösenord under Säkerhet.",
   "settingsIO.ageKeys": "Dina egna age-nycklar",
@@ -3550,6 +3550,7 @@ const sv: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Den här platsen ser ut som en fjärrplats men har inget restic-prefix. Skriv rclone: framför namnet på en rclone-fjärrplats, som i rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Ett arkiv behöver en plats: en mapp under Host Data eller en restic-fjärrplats som b2:bucket.",
   "placementCode.restoreFolderRemote": "En återställningsmapp måste vara en mapp på den här värden, under Host Data.",
+  "placementCode.copiesFolder": "BombVault kan inte skriva i den här mappen. Välj en annan.",
   "placementCode.pathAbsolute": "Det här är en fullständig sökväg på värden. Sökvägar här börjar vid Host Data, så utelämna delen dit, eller använd en restic-fjärrplats som rest:, s3: eller rclone:.",
   "placementCode.pathOutside": "Den här sökvägen leder ut ur Host Data. Ange en sökväg inuti den eller en restic-fjärrplats som rest:, s3: eller rclone:.",
   "placementCode.locationPasswordHidden": "Lösenordet för den här platsen är dolt och stannar hos sin server. Skriv hela platsen med lösenordet för att använda en annan server.",

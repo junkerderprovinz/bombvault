@@ -3376,8 +3376,8 @@ const sl: Partial<Translations> = {
   "mdns.statusOff": "Izklopljeno",
 
   // Export / import settings
-  "settingsIO.title": "Izvoz/uvoz nastavitev",
-  "settingsIO.desc": "Shrani konfiguracijo te instance v datoteko ali naloži prej izvoženo datoteko v to instanco. Premaknejo se samo nastavitve in zunanji cilji. Tvoje varnostne kopije in zgodovina ostanejo nedotaknjene.",
+  "settingsCopies.title": "Samodejne varnostne kopije",
+  "settingsCopies.failed": "Zadnje kopije ni bilo mogoče zapisati: {error}. BombVault poskusi znova čez eno uro.",
   "settingsIO.guarded": "Zaščiteno s tvojim geslom",
   "settingsIO.credentialsWaiting": "Podatki za prijavo ostanejo zunaj, dokler pod Varnost ne nastaviš gesla.",
   "settingsIO.ageKeys": "Tvoji lastni ključi age",
@@ -3545,6 +3545,7 @@ const sl: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Ta lokacija je videti kot oddaljena, a nima predpone restic. Pred ime oddaljene lokacije rclone napiši rclone:, na primer rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Repozitorij potrebuje lokacijo: mapo pod Host Data ali oddaljeno lokacijo restic, kot je b2:bucket.",
   "placementCode.restoreFolderRemote": "Mapa za obnovitev mora biti mapa na tem gostitelju, pod Host Data.",
+  "placementCode.copiesFolder": "BombVault ne more pisati v to mapo. Izberi drugo.",
   "placementCode.pathAbsolute": "To je polna pot na gostitelju. Poti se tu začnejo pri Host Data, zato izpusti del do tja ali uporabi oddaljeno lokacijo restic, kot je rest:, s3: ali rclone:.",
   "placementCode.pathOutside": "Ta pot vodi iz Host Data. Vnesi pot znotraj njega ali oddaljeno lokacijo restic, kot je rest:, s3: ali rclone:.",
   "placementCode.locationPasswordHidden": "Geslo te lokacije je skrito in ostane pri njenem strežniku. Za drug strežnik vnesi celotno lokacijo z geslom.",

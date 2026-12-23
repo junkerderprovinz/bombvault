@@ -2917,8 +2917,8 @@ const ar: Partial<Translations> = {
   "settings.memoryHint": "حد مرن للذاكرة لكل عملية نسخ احتياطي، بوحدة MiB. 0 يعني عدم تحديد حد. عند الاقتراب من الحد تحرر العملية الذاكرة بوتيرة أكبر، وهذا يكلّف بعض السرعة، ومع ذلك تتجاوز الحد عندما تحتاج إلى المزيد. اضبطه أقل بكثير مما يُسمح للحاوية باستخدامه، كي يبطؤ النسخ الاحتياطي الكبير بدل أن يُنهى بسبب نفاد الذاكرة.",
   "settings.cacheHint": "يحتفظ محرك النسخ الاحتياطي بذاكرة تخزين مؤقت لبيانات المستودع ضمن /config لتبقى عمليات التشغيل التزايدية وخارج الموقع سريعة. عندما تتجاوز هذا الحد، تُزال ذواكر التخزين المؤقت الأقل استخداماً مؤخراً لكل مستودع بعد عمليات التشغيل المجدولة.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "تصدير / استيراد الإعدادات",
-  "settingsIO.desc": "حفظ تكوين هذا المثيل في ملف، أو تحميل ملف سبق تصديره في هذا المثيل. يتم نقل الإعدادات والوجهات الخارجية فقط. لا تتأثر النسخ الاحتياطية والسجل.",
+  "settingsCopies.title": "النسخ الاحتياطية التلقائية",
+  "settingsCopies.failed": "تعذّرت كتابة آخر نسخة احتياطية: {error}. سيحاول BombVault مجددًا بعد ساعة.",
   "settingsIO.guarded": "محمي بكلمة مرورك",
   "settingsIO.credentialsWaiting": "تبقى بيانات الدخول خارجه حتى تعيّن كلمة مرور ضمن الأمان.",
   "settingsIO.ageKeys": "مفاتيح age الخاصة بك",
@@ -3551,6 +3551,7 @@ const ar: Partial<Translations> = {
   "placementCode.unprefixedRemote": "يبدو هذا الموقع مثل مستودع بعيد لكنه بلا بادئة restic. ضع rclone: قبل اسم مستودع rclone البعيد، مثل rclone:myremote:bucket.",
   "placementCode.locationNeeded": "يحتاج المستودع إلى موقع: مجلد تحت Host Data أو مستودع restic بعيد مثل b2:bucket.",
   "placementCode.restoreFolderRemote": "يجب أن يكون مجلد الاستعادة مجلدًا على هذا المضيف تحت Host Data.",
+  "placementCode.copiesFolder": "لا يستطيع BombVault الكتابة في هذا المجلد. اختر مجلدًا آخر.",
   "placementCode.pathAbsolute": "هذا مسار كامل على المضيف. المسارات هنا تبدأ من Host Data، لذا احذف الجزء حتى هناك، أو استخدم مستودع restic بعيدًا مثل rest: أو s3: أو rclone:.",
   "placementCode.pathOutside": "يقود هذا المسار إلى خارج Host Data. أدخل مسارًا داخله أو مستودع restic بعيدًا مثل rest: أو s3: أو rclone:.",
   "placementCode.locationPasswordHidden": "كلمة مرور هذا الموقع مخفية وتبقى مع خادمه. لاستخدام خادم آخر، اكتب الموقع كاملًا مع كلمة المرور.",

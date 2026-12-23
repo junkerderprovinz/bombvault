@@ -3391,8 +3391,8 @@ const sk: Partial<Translations> = {
   "mdns.statusOff": "Vypnuté",
 
   // Export / import settings
-  "settingsIO.title": "Exportovať / importovať nastavenia",
-  "settingsIO.desc": "Ulož konfiguráciu tejto inštancie do súboru alebo načítaj skôr exportovaný súbor do tejto inštancie. Presúvajú sa iba nastavenia a externé ciele. Tvoje zálohy a história nie sú ovplyvnené.",
+  "settingsCopies.title": "Automatické zálohy",
+  "settingsCopies.failed": "Poslednú zálohu sa nepodarilo zapísať: {error}. BombVault to skúsi znova o hodinu.",
   "settingsIO.guarded": "Chránené tvojím heslom",
   "settingsIO.credentialsWaiting": "Prihlasovacie údaje zostávajú vonku, kým v časti Zabezpečenie nenastavíš heslo.",
   "settingsIO.ageKeys": "Tvoje vlastné kľúče age",
@@ -3560,6 +3560,7 @@ const sk: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Toto miesto vyzerá ako vzdialené, ale nemá prefix restic. Napíš rclone: pred názov vzdialeného miesta rclone, napríklad rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Repozitár potrebuje miesto: priečinok pod Host Data alebo vzdialené miesto restic ako b2:bucket.",
   "placementCode.restoreFolderRemote": "Priečinok na obnovenie musí byť priečinok na tomto hostiteľovi, pod Host Data.",
+  "placementCode.copiesFolder": "Do tohto priečinka BombVault nemôže zapisovať. Vyber iný.",
   "placementCode.pathAbsolute": "Toto je úplná cesta na hostiteľovi. Cesty tu začínajú v Host Data, takže časť až tam vynechaj, alebo použi vzdialené miesto restic ako rest:, s3: alebo rclone:.",
   "placementCode.pathOutside": "Táto cesta vedie von z Host Data. Zadaj cestu vnútri neho alebo vzdialené miesto restic ako rest:, s3: alebo rclone:.",
   "placementCode.locationPasswordHidden": "Heslo tohto umiestnenia je skryté a zostáva pri svojom serveri. Pre iný server zadaj celé umiestnenie aj s heslom.",

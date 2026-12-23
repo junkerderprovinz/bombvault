@@ -3376,8 +3376,8 @@ const sr: Partial<Translations> = {
   "mdns.statusOff": "Искључено",
 
   // Export / import settings
-  "settingsIO.title": "Извоз/увоз подешавања",
-  "settingsIO.desc": "Сачувај конфигурацију ове инстанце у датотеку или учитај раније извезену датотеку у ову инстанцу. Премештају се само подешавања и спољна одредишта. Твоје резервне копије и историја остају нетакнути.",
+  "settingsCopies.title": "Аутоматске резервне копије",
+  "settingsCopies.failed": "Последња копија није могла да се запише: {error}. BombVault покушава поново за сат времена.",
   "settingsIO.guarded": "Заштићено твојом лозинком",
   "settingsIO.credentialsWaiting": "Подаци за пријаву остају напољу док не подесиш лозинку под Безбедност.",
   "settingsIO.ageKeys": "Твоји сопствени age кључеви",
@@ -3545,6 +3545,7 @@ const sr: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Ова локација изгледа као удаљена, али нема restic префикс. Стави rclone: испред имена rclone удаљене локације, као у rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Репозиторијуму треба локација: фасцикла под Host Data или restic удаљена локација као b2:bucket.",
   "placementCode.restoreFolderRemote": "Фасцикла за враћање мора бити фасцикла на овом домаћину, под Host Data.",
+  "placementCode.copiesFolder": "BombVault не може да пише у ову фасциклу. Изабери другу.",
   "placementCode.pathAbsolute": "Ово је пуна путања на домаћину. Путање овде почињу од Host Data, па изостави део до тамо или користи restic удаљену локацију као rest:, s3: или rclone:.",
   "placementCode.pathOutside": "Ова путања води ван Host Data. Унеси путању унутар њега или restic удаљену локацију као rest:, s3: или rclone:.",
   "placementCode.locationPasswordHidden": "Лозинка ове локације је скривена и остаје уз њен сервер. За други сервер унеси целу локацију са лозинком.",

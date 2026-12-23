@@ -3391,8 +3391,8 @@ const ms: Partial<Translations> = {
   "mdns.statusOff": "Mati",
 
   // Export / import settings
-  "settingsIO.title": "Eksport / import tetapan",
-  "settingsIO.desc": "Simpan konfigurasi instans ini ke dalam fail, atau muatkan fail yang dieksport sebelum ini ke dalam instans ini. Hanya tetapan dan destinasi luar tapak dipindahkan. Sandaran dan sejarah anda tidak terjejas.",
+  "settingsCopies.title": "Sandaran automatik",
+  "settingsCopies.failed": "Sandaran terakhir tidak dapat ditulis: {error}. BombVault akan cuba lagi dalam masa sejam.",
   "settingsIO.guarded": "Dilindungi kata laluan anda",
   "settingsIO.credentialsWaiting": "Kelayakan kekal di luar sehingga anda menetapkan kata laluan di bawah Keselamatan.",
   "settingsIO.ageKeys": "Kunci age anda sendiri",
@@ -3560,6 +3560,7 @@ const ms: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Lokasi ini kelihatan seperti remote tetapi tiada awalan restic. Letak rclone: di hadapan nama remote rclone, seperti rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Repositori memerlukan lokasi: folder di bawah Host Data atau remote restic seperti b2:bucket.",
   "placementCode.restoreFolderRemote": "Folder pemulihan mesti folder pada hos ini, di bawah Host Data.",
+  "placementCode.copiesFolder": "BombVault tidak dapat menulis ke folder ini. Pilih folder lain.",
   "placementCode.pathAbsolute": "Ini laluan penuh pada hos. Laluan di sini bermula di Host Data, jadi tinggalkan bahagian hingga ke situ, atau guna remote restic seperti rest:, s3: atau rclone:.",
   "placementCode.pathOutside": "Laluan ini keluar dari Host Data. Masukkan laluan di dalamnya atau remote restic seperti rest:, s3: atau rclone:.",
   "placementCode.locationPasswordHidden": "Kata laluan lokasi ini disembunyikan dan kekal dengan pelayannya. Untuk menggunakan pelayan lain, taip seluruh lokasi dengan kata laluannya.",

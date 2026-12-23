@@ -2916,8 +2916,8 @@ const no: Partial<Translations> = {
   "settings.memoryHint": "En myk minnegrense for hver sikkerhetskopiprosess, i MiB. 0 betyr ingen. Nær grensen frigjør prosessen minne oftere, noe som koster litt fart, og den går likevel over grensen når den trenger mer. Sett den godt under det containeren kan bruke, så en stor sikkerhetskopi går tregere i stedet for å bli drept på grunn av minnemangel.",
   "settings.cacheHint": "Motoren bak sikkerhetskopiene holder en hurtigbuffer med repositorydata under /config slik at inkrementelle og off-site-kjøringer forblir raske. Når den vokser forbi denne grensen, fjernes de minst nylig brukte per-repo-bufrene etter planlagte kjøringer.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Eksporter / importer innstillinger",
-  "settingsIO.desc": "Lagre denne instansens konfigurasjon til en fil, eller last inn en tidligere eksportert fil i denne instansen. Bare innstillinger og eksterne mål overføres. Sikkerhetskopiene, øyeblikksbildene og historikken din påvirkes ikke.",
+  "settingsCopies.title": "Automatiske sikkerhetskopier",
+  "settingsCopies.failed": "Den siste sikkerhetskopien kunne ikke skrives: {error}. BombVault prøver igjen om en time.",
   "settingsIO.guarded": "Beskyttet med passordet ditt",
   "settingsIO.credentialsWaiting": "Påloggingsdetaljer blir utenfor til du angir et passord under Sikkerhet.",
   "settingsIO.ageKeys": "Dine egne age-nøkler",
@@ -3550,6 +3550,7 @@ const no: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Denne plasseringen ser ut som et fjernlager, men har ikke noe restic-prefiks. Sett rclone: foran navnet på et rclone-fjernlager, som i rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Et depot trenger en plassering: en mappe under Host Data eller et restic-fjernlager som b2:bucket.",
   "placementCode.restoreFolderRemote": "En gjenopprettingsmappe må være en mappe på denne verten, under Host Data.",
+  "placementCode.copiesFolder": "BombVault kan ikke skrive til denne mappen. Velg en annen.",
   "placementCode.pathAbsolute": "Dette er en full sti på verten. Stier her starter i Host Data, så utelat delen dit, eller bruk et restic-fjernlager som rest:, s3: eller rclone:.",
   "placementCode.pathOutside": "Denne stien fører ut av Host Data. Oppgi en sti inne i den eller et restic-fjernlager som rest:, s3: eller rclone:.",
   "placementCode.locationPasswordHidden": "Passordet til denne plasseringen er skjult og blir værende hos serveren sin. For å bruke en annen server, skriv hele plasseringen med passordet.",

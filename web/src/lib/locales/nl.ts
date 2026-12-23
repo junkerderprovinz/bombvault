@@ -2916,8 +2916,8 @@ const nl: Partial<Translations> = {
   "settings.memoryHint": "Een zachte geheugenlimiet voor elk back-upproces, in MiB. 0 betekent geen. Bij de limiet geeft het proces vaker geheugen vrij, wat wat snelheid kost, en het gaat toch over de limiet heen als het meer nodig heeft. Stel hem ruim onder wat de container mag gebruiken, zodat een grote back-up trager wordt in plaats van gedood te worden door geheugentekort.",
   "settings.cacheHint": "De back-upengine houdt onder /config een cache van repositorygegevens bij zodat incrementele en off-site runs snel blijven. Groeit die boven deze limiet, dan worden na geplande runs de minst recent gebruikte caches per repository verwijderd.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Instellingen exporteren / importeren",
-  "settingsIO.desc": "Sla de configuratie van deze instantie op in een bestand, of laad een eerder geëxporteerd bestand in deze instantie. Alleen instellingen en off-site-bestemmingen worden overgezet. Je back-ups, snapshots en geschiedenis blijven ongewijzigd.",
+  "settingsCopies.title": "Automatische back-ups",
+  "settingsCopies.failed": "De laatste back-up kon niet worden geschreven: {error}. BombVault probeert het over een uur opnieuw.",
   "settingsIO.guarded": "Beveiligd met je wachtwoord",
   "settingsIO.credentialsWaiting": "Inloggegevens blijven erbuiten tot je onder Beveiliging een wachtwoord instelt.",
   "settingsIO.ageKeys": "Je eigen age-sleutels",
@@ -3550,6 +3550,7 @@ const nl: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Deze locatie lijkt op een remote maar heeft geen restic-voorvoegsel. Zet rclone: voor de naam van een rclone-remote, zoals rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Een repository heeft een locatie nodig: een map onder Host Data of een restic-remote zoals b2:bucket.",
   "placementCode.restoreFolderRemote": "Een herstelmap moet een map op deze host zijn, onder Host Data.",
+  "placementCode.copiesFolder": "BombVault kan niet in deze map schrijven. Kies een andere.",
   "placementCode.pathAbsolute": "Dit is een volledig pad op de host. Paden beginnen hier bij Host Data, dus laat het deel tot daar weg, of gebruik een restic-remote zoals rest:, s3: of rclone:.",
   "placementCode.pathOutside": "Dit pad leidt uit Host Data. Geef een pad daarbinnen op of een restic-remote zoals rest:, s3: of rclone:.",
   "placementCode.locationPasswordHidden": "Het wachtwoord van deze locatie is verborgen en blijft bij zijn server. Typ voor een andere server de hele locatie met het wachtwoord.",

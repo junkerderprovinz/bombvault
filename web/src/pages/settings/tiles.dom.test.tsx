@@ -48,6 +48,11 @@ function settings(over: Partial<Settings> = {}): Settings {
     backupCores: 0,
     backupMemoryMB: 0,
     exportCredentials: true,
+    copiesOn: true,
+    copiesEveryDays: 1,
+    copiesAt: "03:00",
+    copiesKeep: 7,
+    copiesFolder: "",
     exportEncryptEnabled: false,
     exportAgeRecipients: "",
     ...over,
@@ -114,7 +119,9 @@ function card(title: string): HTMLElement {
 
 /** The titles of the page's cards from top to bottom, null for one without. */
 function cardTitles(): (string | null)[] {
-  return [...document.querySelectorAll(".glim-notch-card")].map((el) => el.getAttribute("data-search-card"));
+  return [...document.querySelectorAll(".glim-notch-card")].map(
+    (el) => el.getAttribute("data-search-card") ?? el.getAttribute("data-glim-title")
+  );
 }
 
 function entry(over: Partial<RegistryAuthEntry>): RegistryAuthEntry {
@@ -436,9 +443,9 @@ describe("the Restore tile", () => {
 });
 
 describe("the System tile", () => {
-  it("has a card for the settings file and one for performance", async () => {
+  it("has a card for the backups of the settings and one for performance", async () => {
     await renderTile(SystemPage);
-    expect(cardTitles()).toEqual([en["settingsIO.title"], en["tile.system.performance"]]);
+    expect(cardTitles()).toEqual([en["settingsCopies.title"], en["tile.system.performance"]]);
   });
 
   it("holds the cache limit and the cores as Performance, and saves a number typed into them", async () => {
@@ -459,19 +466,19 @@ describe("the System tile", () => {
   it("saves whether an export carries the credentials", async () => {
     api.getEncryption.mockResolvedValue({ ok: true, exportLocked: true });
     await renderTile(SystemPage);
-    const data = within(card(en["settingsIO.title"]));
+    const data = within(card(en["settingsCopies.title"]));
     fireEvent.click(data.getByRole("switch", { name: componentText("en").autoBackupCard.credentials }));
     expect(autoSaveField.mock.calls[0].slice(0, 2)).toEqual(["exportCredentials", false]);
   });
 
   it("names age only to an operator with keys of their own", async () => {
     await renderTile(SystemPage);
-    expect(card(en["settingsIO.title"]).textContent).not.toMatch(/\bage\b/);
+    expect(card(en["settingsCopies.title"]).textContent).not.toMatch(/\bage\b/);
   });
 
   it("removes the operator's own age keys on the second press", async () => {
     await renderTile(SystemPage, settings({ exportEncryptEnabled: true, exportAgeRecipients: "age1example" }));
-    const data = within(card(en["settingsIO.title"]));
+    const data = within(card(en["settingsCopies.title"]));
     expect(data.getByText(en["settingsIO.ageKeysLine"])).toBeTruthy();
     fireEvent.click(data.getByRole("button", { name: en["signin.remove"] }));
     expect(save).not.toHaveBeenCalled();

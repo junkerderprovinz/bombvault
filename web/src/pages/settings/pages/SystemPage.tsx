@@ -1,3 +1,4 @@
+import type { AutoBackupSettings } from "@glimstone/core";
 import { useState } from "react";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import { UnitField } from "../../../components/glim-local/UnitField";
@@ -19,16 +20,48 @@ export function SystemPage() {
     debouncedSave,
     applyImportedSettings,
     autoSaveField,
-    mergedFieldBusy,
+    autoSaveToggle,
+    scheduleField,
+    hostMountRoot,
   } = useSettings();
   const [, setSaveState] = useState<SaveState>("idle");
   const [, setSaveError] = useState<string | null>(null);
   const [removingKeys, setRemovingKeys] = useState(false);
+  // The folder as typed until the server takes it, with the reason when it does not.
+  const [folder, setFolder] = useState<{ typed: string; error?: string } | null>(null);
 
   function saveNumber(key: "resticCacheMaxMB" | "backupCores" | "backupMemoryMB", value: number) {
     const n = Math.max(0, value);
     setSettings((prev) => (prev ? { ...prev, [key]: n } : prev));
     debouncedSave(key, () => void save({ [key]: n }, setSaveState, setSaveError));
+  }
+
+  const plan: AutoBackupSettings = {
+    on: settings.copiesOn,
+    everyDays: settings.copiesEveryDays,
+    at: settings.copiesAt,
+    keep: settings.copiesKeep,
+    folder: folder?.typed ?? settings.copiesFolder,
+  };
+
+  function savePlan(next: AutoBackupSettings) {
+    if (next.on !== plan.on) void autoSaveToggle("copiesOn", next.on, setSaveState, setSaveError);
+    if (next.everyDays !== plan.everyDays) scheduleField("copiesEveryDays", next.everyDays);
+    if (next.at && next.at !== plan.at) scheduleField("copiesAt", next.at);
+    if (next.keep !== plan.keep) scheduleField("copiesKeep", next.keep);
+    if (next.folder !== plan.folder) {
+      setFolder({ typed: next.folder });
+      debouncedSave("copiesFolder", () => void saveFolder(next.folder));
+    }
+  }
+
+  async function saveFolder(typed: string) {
+    const settle = (now: { typed: string; error?: string } | null) =>
+      setFolder((prev) => (prev?.typed === typed ? now : prev));
+    const saved = await save({ copiesFolder: typed.trim() }, setSaveState, setSaveError, undefined, (error) =>
+      settle({ typed, error })
+    );
+    if (saved) settle(null);
   }
 
   async function removeKeys() {
@@ -47,10 +80,16 @@ export function SystemPage() {
       <SettingsPortabilityCard
         t={t}
         hueIndex={nextHue()}
-        applyImport={applyImportedSettings}
+        applyImport={(text, password) => {
+          setFolder(null);
+          return applyImportedSettings(text, password);
+        }}
         credentials={settings.exportCredentials}
         onCredentials={(on) => void autoSaveField("exportCredentials", on, setSaveState, setSaveError)}
-        credentialsBusy={mergedFieldBusy.exportCredentials}
+        plan={plan}
+        onPlan={savePlan}
+        folderError={folder?.error}
+        hostMountRoot={hostMountRoot}
         simple={desktopApp}
       >
         {settings.exportEncryptEnabled && (

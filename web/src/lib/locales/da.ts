@@ -2916,8 +2916,8 @@ const da: Partial<Translations> = {
   "settings.memoryHint": "En blød hukommelsesgrænse for hver sikkerhedskopieringsproces, i MiB. 0 betyder ingen. Nær grænsen frigiver processen hukommelse oftere, hvilket koster lidt hastighed, og den går stadig over grænsen, når den har brug for mere. Sæt den et godt stykke under det, containeren må bruge, så en stor sikkerhedskopi bliver langsommere i stedet for at blive dræbt på grund af manglende hukommelse.",
   "settings.cacheHint": "Motoren bag sikkerhedskopierne holder en cache med repositorydata under /config, så inkrementelle og off-site-kørsler forbliver hurtige. Når den vokser ud over denne grænse, fjernes de mindst nyligt brugte caches pr. repository efter planlagte kørsler.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Eksportér / importér indstillinger",
-  "settingsIO.desc": "Gem denne instans' konfiguration i en fil, eller indlæs en tidligere eksporteret fil i denne instans. Kun indstillinger og eksterne destinationer overføres. Dine sikkerhedskopier, snapshots og historik påvirkes ikke.",
+  "settingsCopies.title": "Automatiske sikkerhedskopier",
+  "settingsCopies.failed": "Den seneste sikkerhedskopi kunne ikke skrives: {error}. BombVault prøver igen om en time.",
   "settingsIO.guarded": "Beskyttet med din adgangskode",
   "settingsIO.credentialsWaiting": "Loginoplysninger bliver udenfor, indtil du angiver en adgangskode under Sikkerhed.",
   "settingsIO.ageKeys": "Dine egne age-nøgler",
@@ -3550,6 +3550,7 @@ const da: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Denne placering ligner et fjernlager, men har intet restic-præfiks. Sæt rclone: foran navnet på et rclone-fjernlager, som i rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Et depot skal have en placering: en mappe under Host Data eller et restic-fjernlager som b2:bucket.",
   "placementCode.restoreFolderRemote": "En gendannelsesmappe skal være en mappe på denne vært, under Host Data.",
+  "placementCode.copiesFolder": "BombVault kan ikke skrive i denne mappe. Vælg en anden.",
   "placementCode.pathAbsolute": "Det er en fuld sti på værten. Stier her starter ved Host Data, så udelad delen dertil, eller brug et restic-fjernlager som rest:, s3: eller rclone:.",
   "placementCode.pathOutside": "Denne sti fører ud af Host Data. Angiv en sti inden i den eller et restic-fjernlager som rest:, s3: eller rclone:.",
   "placementCode.locationPasswordHidden": "Adgangskoden til denne placering er skjult og bliver hos sin server. Skriv hele placeringen med adgangskoden for at bruge en anden server.",

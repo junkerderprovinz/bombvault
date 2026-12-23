@@ -504,9 +504,10 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
 
   system: [
     {
-      title: "settingsIO.title",
-      hint: "settingsIO.desc",
+      title: "settingsCopies.title",
       rows: [
+        { key: "settingsIO.exportButton" },
+        { key: "settingsIO.importButton" },
         { key: "settingsTransfer.passwordOpen" },
         { key: "settingsIO.guarded", hint: "settingsIO.credentialsWaiting" },
         { key: "settingsIO.previewCredentials" },

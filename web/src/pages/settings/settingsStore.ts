@@ -238,20 +238,25 @@ export function useSettingsStore() {
   // function rather than a second object because the user keeps typing during
   // the round trip, so anything computed at send time would be stale. Only
   // saveRegistries uses it.
+  //
+  // `refused` takes the reason of a failed save in place of the toast, for a
+  // field that shows it underneath.
   async function save(
     patch: Partial<Settings>,
     setSaveState: (s: SaveState) => void,
     setSaveError: (e: string | null) => void,
-    echo?: (live: Settings) => Partial<Settings>
+    echo?: (live: Settings) => Partial<Settings>,
+    refused: (message: string) => void = (message) => push(message, "fail")
   ): Promise<boolean> {
-    return queueSettingsWrite(() => sendSettingsPatch(patch, setSaveState, setSaveError, echo));
+    return queueSettingsWrite(() => sendSettingsPatch(patch, setSaveState, setSaveError, echo, refused));
   }
 
   async function sendSettingsPatch(
     patch: Partial<Settings>,
     setSaveState: (s: SaveState) => void,
     setSaveError: (e: string | null) => void,
-    echo?: (live: Settings) => Partial<Settings>
+    echo: ((live: Settings) => Partial<Settings>) | undefined,
+    refused: (message: string) => void
   ): Promise<boolean> {
     // Read at send time, not at call time: the previous write in the queue has
     // already advanced this ref by the time we get here.
@@ -304,12 +309,12 @@ export function useSettingsStore() {
       }
       setSaveState("idle");
       showRefused(patch, fresh ?? base);
-      push(placementErrorText(t, lang, res, "settings.error"), "fail");
+      refused(placementErrorText(t, lang, res, "settings.error"));
       return false;
     } catch (err) {
       setSaveState("idle");
       showRefused(patch, base);
-      push(err instanceof Error ? err.message : t("settings.error"), "fail");
+      refused(err instanceof Error ? err.message : t("settings.error"));
       return false;
     }
   }

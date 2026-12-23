@@ -284,6 +284,13 @@ export interface Settings {
   /** Whether a settings export carries the stored credentials. They only go in
    *  while a password locks the file. */
   exportCredentials: boolean;
+  /** The plan of the automatic copies of the settings. A blank folder is the
+   *  one in the config directory. */
+  copiesOn: boolean;
+  copiesEveryDays: number;
+  copiesAt: string;
+  copiesKeep: number;
+  copiesFolder: string;
   /** Age keys of the operator's own that container, VM and flash exports and
    *  the recovery kit are sealed for, one public key per line. The interface
    *  only offers to remove them. With no valid key, every export fails rather
@@ -2576,6 +2583,20 @@ export async function newEncryptionCodes(): Promise<string[] | null> {
   if (wantsPassword(res.status, body)) return null;
   if (!body?.codes) throw apiError(res, body);
   return body.codes;
+}
+
+/** The automatic copies of the settings, newest first. */
+export interface SettingsCopies extends OkEnvelope {
+  /** Where copies go while no folder is set. */
+  folder: string;
+  files: { name: string; made: string }[];
+  /** Why the last copy could not be written. */
+  failed?: string;
+}
+
+/** GET /api/settings/copies: the automatic copies of the settings. */
+export function getSettingsCopies(): Promise<SettingsCopies> {
+  return fetchJSON("/api/settings/copies");
 }
 
 /**

@@ -3391,8 +3391,8 @@ const is: Partial<Translations> = {
   "mdns.statusOff": "Slökkt",
 
   // Export / import settings
-  "settingsIO.title": "Flytja út / flytja inn stillingar",
-  "settingsIO.desc": "Vistaðu stillingu þessa tilviks í skrá, eða hlaðið skrá sem áður var flutt út inn í þetta tilvik. Aðeins stillingar og fjarlægir áfangastaðir eru fluttir. Afritin þín og sagan verða ekki fyrir áhrifum.",
+  "settingsCopies.title": "Sjálfvirk afrit",
+  "settingsCopies.failed": "Ekki tókst að skrifa síðasta afrit: {error}. BombVault reynir aftur eftir klukkustund.",
   "settingsIO.guarded": "Varið með lykilorðinu þínu",
   "settingsIO.credentialsWaiting": "Innskráningarupplýsingar verða eftir þar til þú setur lykilorð undir Öryggi.",
   "settingsIO.ageKeys": "Þínir eigin age-lyklar",
@@ -3560,6 +3560,7 @@ const is: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Þessi staður lítur út eins og fjartenging en hefur ekkert restic-forskeyti. Settu rclone: fyrir framan heiti rclone-fjartengingar, eins og í rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Geymsla þarf stað: möppu undir Host Data eða restic-fjartengingu eins og b2:bucket.",
   "placementCode.restoreFolderRemote": "Endurheimtarmappa verður að vera mappa á þessum hýsli, undir Host Data.",
+  "placementCode.copiesFolder": "BombVault getur ekki skrifað í þessa möppu. Veldu aðra.",
   "placementCode.pathAbsolute": "Þetta er fullur slóði á hýslinum. Slóðar hér byrja í Host Data, svo slepptu hlutanum þangað eða notaðu restic-fjartengingu eins og rest:, s3: eða rclone:.",
   "placementCode.pathOutside": "Þessi slóði liggur út úr Host Data. Sláðu inn slóða innan þess eða restic-fjartengingu eins og rest:, s3: eða rclone:.",
   "placementCode.locationPasswordHidden": "Lykilorð þessarar staðsetningar er falið og fylgir netþjóni hennar. Til að nota annan netþjón skaltu slá inn alla staðsetninguna með lykilorðinu.",

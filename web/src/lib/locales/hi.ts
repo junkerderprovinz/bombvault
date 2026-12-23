@@ -3391,8 +3391,8 @@ const hi: Partial<Translations> = {
   "mdns.statusOff": "बंद",
 
   // Export / import settings
-  "settingsIO.title": "सेटिंग्स एक्सपोर्ट / इंपोर्ट करें",
-  "settingsIO.desc": "इस इंस्टेंस की कॉन्फ़िगरेशन को किसी फ़ाइल में सहेजें, या पहले एक्सपोर्ट की गई फ़ाइल को इस इंस्टेंस में लोड करें। केवल सेटिंग्स और ऑफ़-साइट गंतव्य ही ले जाए जाते हैं। आपके बैकअप, स्नैपशॉट और इतिहास प्रभावित नहीं होते।",
+  "settingsCopies.title": "स्वचालित बैकअप",
+  "settingsCopies.failed": "पिछला बैकअप लिखा नहीं जा सका: {error}। BombVault एक घंटे बाद फिर कोशिश करेगा।",
   "settingsIO.guarded": "आपके पासवर्ड से सुरक्षित",
   "settingsIO.credentialsWaiting": "जब तक आप सुरक्षा में पासवर्ड सेट नहीं करते, लॉगिन जानकारी बाहर रहती है।",
   "settingsIO.ageKeys": "आपकी अपनी age कुंजियाँ",
@@ -3560,6 +3560,7 @@ const hi: Partial<Translations> = {
   "placementCode.unprefixedRemote": "यह जगह रिमोट जैसी दिखती है, लेकिन इसमें restic प्रीफ़िक्स नहीं है। rclone रिमोट के नाम से पहले rclone: लिखें, जैसे rclone:myremote:bucket।",
   "placementCode.locationNeeded": "रिपॉज़िटरी को एक जगह चाहिए: Host Data के नीचे कोई फ़ोल्डर, या b2:bucket जैसा restic रिमोट।",
   "placementCode.restoreFolderRemote": "रीस्टोर फ़ोल्डर इसी होस्ट पर, Host Data के नीचे का फ़ोल्डर होना चाहिए।",
+  "placementCode.copiesFolder": "BombVault इस फ़ोल्डर में लिख नहीं सकता। कोई दूसरा चुनें।",
   "placementCode.pathAbsolute": "यह होस्ट का पूरा पाथ है। यहाँ पाथ Host Data से शुरू होते हैं, इसलिए वहाँ तक का हिस्सा हटा दें, या rest:, s3: या rclone: जैसा restic रिमोट इस्तेमाल करें।",
   "placementCode.pathOutside": "यह पाथ Host Data से बाहर जाता है। उसके अंदर का पाथ दें, या rest:, s3: या rclone: जैसा restic रिमोट।",
   "placementCode.locationPasswordHidden": "इस जगह का पासवर्ड छिपा है और अपने सर्वर के साथ ही रहता है। दूसरा सर्वर इस्तेमाल करने के लिए पूरी जगह पासवर्ड के साथ लिखें।",

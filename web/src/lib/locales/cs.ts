@@ -2914,8 +2914,8 @@ const cs: Partial<Translations> = {
   "settings.memoryHint": "Měkký limit paměti pro každý proces zálohy, v MiB. 0 znamená žádný. Blízko limitu proces uvolňuje paměť častěji, což stojí část rychlosti, a přesto limit překročí, když potřebuje víc. Nastavte ho výrazně pod hodnotu, kterou smí kontejner použít, aby se velká záloha zpomalila, místo aby byla ukončena kvůli nedostatku paměti.",
   "settings.cacheHint": "Zálohovací engine udržuje v /config mezipaměť dat repozitáře, aby přírůstkové běhy a běhy mimo lokalitu zůstaly rychlé. Když překročí tento limit, po plánovaných bězích se odstraní nejdéle nepoužité mezipaměti jednotlivých repozitářů.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Export / import nastavení",
-  "settingsIO.desc": "Ulož konfiguraci této instance do souboru nebo do této instance načti dříve exportovaný soubor. Přenášejí se pouze nastavení a cíle mimo lokalitu. Tvoje zálohy a historie zůstávají nedotčeny.",
+  "settingsCopies.title": "Automatické zálohy",
+  "settingsCopies.failed": "Poslední zálohu se nepodařilo zapsat: {error}. BombVault to zkusí znovu za hodinu.",
   "settingsIO.guarded": "Chráněno tvým heslem",
   "settingsIO.credentialsWaiting": "Přihlašovací údaje zůstávají venku, dokud v části Zabezpečení nenastavíš heslo.",
   "settingsIO.ageKeys": "Tvoje vlastní klíče age",
@@ -3548,6 +3548,7 @@ const cs: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Toto místo vypadá jako vzdálené úložiště, ale nemá prefix restic. Napiš rclone: před název vzdáleného úložiště rclone, například rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Repozitář potřebuje místo: složku pod Host Data, nebo vzdálené úložiště restic jako b2:bucket.",
   "placementCode.restoreFolderRemote": "Složka pro obnovení musí být složka na tomto hostiteli, pod Host Data.",
+  "placementCode.copiesFolder": "Do této složky BombVault nemůže zapisovat. Vyber jinou.",
   "placementCode.pathAbsolute": "Tohle je úplná cesta na hostiteli. Cesty tu začínají v Host Data, takže část až tam vynech, nebo použij vzdálené úložiště restic jako rest:, s3: nebo rclone:.",
   "placementCode.pathOutside": "Tato cesta vede ven z Host Data. Zadej cestu uvnitř, nebo vzdálené úložiště restic jako rest:, s3: nebo rclone:.",
   "placementCode.locationPasswordHidden": "Heslo tohoto umístění je skryté a zůstává u svého serveru. Pro jiný server zadej celé umístění i s heslem.",

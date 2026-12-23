@@ -2,9 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { componentText } from "@glimstone/core";
-import { useLocation } from "react-router-dom";
 import { en } from "../../lib/i18n";
 import { renderWithProviders } from "../../lib/placement.testsupport";
+import { COPIES } from "./copies.testsupport";
 
 const api = vi.hoisted(() => ({
   exportSettings: vi.fn(),
@@ -26,15 +26,13 @@ const onCredentials = vi.fn();
 function Harness({ credentials }: { credentials: boolean }) {
   const { t } = useT();
   return (
-    <>
-      <SettingsPortabilityCard
-        t={t}
-        applyImport={async () => ({ ok: true })}
-        credentials={credentials}
-        onCredentials={onCredentials}
-      />
-      <output data-testid="where">{useLocation().pathname}</output>
-    </>
+    <SettingsPortabilityCard
+      t={t}
+      applyImport={async () => ({ ok: true })}
+      credentials={credentials}
+      onCredentials={onCredentials}
+      {...COPIES}
+    />
   );
 }
 
@@ -44,7 +42,7 @@ async function show({ password, credentials = true }: { password: boolean; crede
   await act(async () => {});
 }
 
-const band = () => within(screen.getByTestId("export-guard"));
+const band = () => within(document.querySelector<HTMLElement>(".glim-backup-guard")!);
 const credentialsSwitch = () => band().getByRole("switch", { name: words.credentials });
 const button = (name: string) => screen.getByRole("button", { name }) as HTMLButtonElement;
 
@@ -68,7 +66,6 @@ describe("the protection band with a password", () => {
     expect(credentialsSwitch().getAttribute("aria-checked")).toBe("true");
     fireEvent.click(credentialsSwitch());
     expect(onCredentials).toHaveBeenCalledWith(false);
-    expect(band().queryByRole("button", { name: en["auth.setPassword"] })).toBeNull();
   });
 
   it("says that the credentials stay out while they are off", async () => {
@@ -92,10 +89,9 @@ describe("the protection band without a password", () => {
     expect(onCredentials).not.toHaveBeenCalled();
   });
 
-  it("leads to the page that sets one", async () => {
+  it("names the page that sets one", async () => {
     await show({ password: false });
-    fireEvent.click(band().getByRole("button", { name: en["auth.setPassword"] }));
-    expect(screen.getByTestId("where").textContent).toBe("/settings/security");
+    expect(document.querySelector(".glim-backup-guard-line")?.textContent).toBe(en["settingsIO.credentialsWaiting"]);
   });
 });
 

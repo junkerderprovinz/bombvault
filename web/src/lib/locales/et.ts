@@ -3391,8 +3391,8 @@ const et: Partial<Translations> = {
   "mdns.statusOff": "Väljas",
 
   // Export / import settings
-  "settingsIO.title": "Ekspordi / impordi seaded",
-  "settingsIO.desc": "Salvesta selle eksemplari seadistus faili või laadi varem eksporditud fail sellesse eksemplari. Liigutatakse ainult seaded ja välised sihtkohad. Sinu varundusi ja ajalugu see ei mõjuta.",
+  "settingsCopies.title": "Automaatsed varukoopiad",
+  "settingsCopies.failed": "Viimast varukoopiat ei õnnestunud kirjutada: {error}. BombVault proovib tunni aja pärast uuesti.",
   "settingsIO.guarded": "Kaitstud sinu parooliga",
   "settingsIO.credentialsWaiting": "Sisselogimisandmed jäävad välja, kuni määrad jaotises Turvalisus parooli.",
   "settingsIO.ageKeys": "Sinu enda age-võtmed",
@@ -3560,6 +3560,7 @@ const et: Partial<Translations> = {
   "placementCode.unprefixedRemote": "See asukoht näeb välja nagu kaugkoht, aga sel pole restic-eesliidet. Pane rclone: rclone'i kaugkoha nime ette, näiteks rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Hoidla vajab asukohta: kausta Host Data all või restic-kaugkohta nagu b2:bucket.",
   "placementCode.restoreFolderRemote": "Taastekaust peab olema kaust selles hostis, Host Data all.",
+  "placementCode.copiesFolder": "BombVault ei saa sellesse kausta kirjutada. Vali mõni teine.",
   "placementCode.pathAbsolute": "See on täielik tee hostis. Teed algavad siin Host Data juurest, nii et jäta osa sinnani ära või kasuta restic-kaugkohta nagu rest:, s3: või rclone:.",
   "placementCode.pathOutside": "See tee viib Host Data'st välja. Sisesta tee selle sees või restic-kaugkoht nagu rest:, s3: või rclone:.",
   "placementCode.locationPasswordHidden": "Selle asukoha parool on peidetud ja jääb oma serveri juurde. Teise serveri kasutamiseks sisesta kogu asukoht koos parooliga.",

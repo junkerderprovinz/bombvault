@@ -45,6 +45,11 @@ const SETTINGS = {
   everythingSchedule: "off",
   filesSchedule: "daily 12:30",
   restoreFolder: "C/Users/anna/Restored",
+  copiesOn: true,
+  copiesEveryDays: 1,
+  copiesAt: "03:00",
+  copiesKeep: 7,
+  copiesFolder: "",
 };
 
 const TOWER = { id: "m-tower", name: "tower", version: "v10.4.2", os: "Unraid 7.2", direct: true, relay: true, address: "https://tower.home.arpa:3443" };
