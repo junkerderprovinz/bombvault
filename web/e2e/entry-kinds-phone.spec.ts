@@ -192,7 +192,7 @@ test("the Replica card puts each control on the row of its label on the desktop"
   await page.setViewportSize({ width: 1280, height: 900 });
   const rows = await rowBoxes(await openReplica(page));
   expect(rows.map((r) => r.name)).toEqual(
-    expect.arrayContaining(["Repliziert nach", "Wann", "Auf dem Ziel behalten", "Tage", "Auf diesem Server behalten"]),
+    expect.arrayContaining(["Repliziert nach", "Wann", "Auf dem Ziel behalten", "Täglich", "Auf diesem Server behalten"]),
   );
   for (const r of rows) {
     if (!r.label || !r.control || !r.row) continue;
@@ -207,7 +207,7 @@ test("the Replica card keeps its number fields beside their labels @ 390px", asy
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "the phone layout lives below 48rem");
   await page.setViewportSize({ width: 390, height: 844 });
   const rows = await rowBoxes(await openReplica(page));
-  for (const name of ["Tage", "Wochen", "Auf diesem Server behalten"]) {
+  for (const name of ["Täglich", "Wöchentlich", "Auf diesem Server behalten"]) {
     const r = rows.find((row) => row.name === name);
     expect(r?.label && r.control && r.row, `${name}: row, label and field`).toBeTruthy();
     if (!r?.label || !r.control || !r.row) continue;
