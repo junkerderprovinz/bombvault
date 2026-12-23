@@ -68,7 +68,7 @@ En melding per oppdatert container settes under **Innstillinger, Varsler** med *
 
 ## Ro før sikkerhetskopi {#idle}
 
-Kortet **Ro før sikkerhetskopi** setter når en app regnes som i ro for en container hvis planlagte sikkerhetskopi venter på det: **CPU under (% av en kjerne)**, **Trafikk under (Mbit/s)** og **I minst (min)**. En medieserver regnes som i ro når den ikke strømmer, og for en container på vertsnettverket teller bare CPU. Selve ventingen settes på hver container, se [Når appen er opptatt](backups.md#app-busy).
+Delen **Ro før sikkerhetskopi** setter når en app regnes som i ro for en container hvis planlagte sikkerhetskopi venter på det: **CPU under (% av en kjerne)**, **Trafikk under (Mbit/s)** og **I minst (min)**. En medieserver regnes som i ro når den ikke strømmer, og for en container på vertsnettverket teller bare CPU. Selve ventingen settes på hver container, se [Når appen er opptatt](backups.md#app-busy).
 
 ## En egen plan for ett element {#own-plan}
 

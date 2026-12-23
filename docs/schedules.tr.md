@@ -68,7 +68,7 @@ Güncellenen her konteyner için bir mesaj, **Ayarlar, Bildirimler** altında **
 
 ## Yedek öncesi boşta kalma {#idle}
 
-**Yedek öncesi boşta kalma** kartı, zamanlanmış yedeği onu bekleyen bir konteyner için bir uygulamanın ne zaman boşta sayılacağını belirler: **CPU şunun altında (bir çekirdeğin %)**, **Trafik şunun altında (Mbit/s)** ve **En az (dk)**. Bir medya sunucusu yayın yapmadığında boşta sayılır, ana makine ağındaki bir konteyner için ise yalnızca CPU sayılır. Bekleme her konteynerde ayarlanır, bkz. [Uygulama meşgulken](backups.md#app-busy).
+**Yedek öncesi boşta kalma** kısmı, zamanlanmış yedeği onu bekleyen bir konteyner için bir uygulamanın ne zaman boşta sayılacağını belirler: **CPU şunun altında (bir çekirdeğin %)**, **Trafik şunun altında (Mbit/s)** ve **En az (dk)**. Bir medya sunucusu yayın yapmadığında boşta sayılır, ana makine ağındaki bir konteyner için ise yalnızca CPU sayılır. Bekleme her konteynerde ayarlanır, bkz. [Uygulama meşgulken](backups.md#app-busy).
 
 ## Tek bir öge için kendi plan {#own-plan}
 

@@ -12,7 +12,7 @@ Deze pagina toont elke tegel en zijn kaarten, en linkt naar de pagina die elk er
 ## Algemeen {#general}
 
 - **Onderdelen** schakelt elk onderdeel in of uit: **Containers**, **VM's**, **Flash**, **Mappen**, **ZFS-datasets** en **Zelf-back-up**. Een onderdeel dat uitstaat, wordt volgens geen enkele planning geback-upt, ook niet volgens de eigen planning van een item, en zijn items tellen niet mee. **Nu back-up maken** werkt nog steeds. **Flash** verschijnt alleen op Unraid.
-- **Containers** bevat wat voor elke container geldt, zoals **Automatische databasedumps**. Alles wat één container raakt, staat op zijn pagina. Zie [Databasedumps](backups.md#database-dumps).
+    - **Automatische databasedumps** geldt voor elke container. Alles wat één container raakt, staat op zijn pagina. Zie [Databasedumps](backups.md#database-dumps).
 
 ## Uiterlijk {#look}
 
@@ -24,27 +24,27 @@ BombVault houdt het uiterlijk op de server. Een browser die voor het eerst komt,
 
 ## Planning {#schedule}
 
-**Week**, **Volledige back-up** met **Wanneer back-ups draaien**, **Gemiste back-ups na de start inhalen** en **Opdrachten ervoor en erna**, **Planningen per onderdeel** met **Off-site-kopieën per onderdeel**, **Geplande items**, **Volgorde** met **Herstarten na back-up**, **Snapshot in plaats van stoppen**, **Updates na de back-up** en **Rust voor de back-up**. Zie [Planningen](schedules.md).
+**Week**, **Volledige back-up** met **Wanneer back-ups draaien**, **Gemiste back-ups na de start inhalen** en **Opdrachten ervoor en erna**, **Planningen per onderdeel** met **Off-site-kopieën per onderdeel**, **Geplande items**, **Volgorde** met **Herstarten na back-up**, **Containers** met **Containers op ZFS alleen voor een snapshot stoppen**, **Updates na de back-up** en **Rust voor de back-up**. Zie [Planningen](schedules.md).
 
 ## Bestemmingen {#storage-locations}
 
-- **Ook in de zijbalk tonen** zet de pagina Bestemmingen vast in de zijbalk.
 - De lijst met je bestemmingen, met **Bestemming toevoegen**. Een klik opent de pagina van een bestemming, zie [De pagina van een bestemming](offsite-recovery.md#location-page).
+    - **Ook in de zijbalk tonen** zet de pagina Bestemmingen vast in de zijbalk.
 - **Inloggegevens**: de opgeslagen inloggegevens met de standaardster, zie [Inloggegevens](offsite-recovery.md#sign-ins).
 - **Bestemmingen per onderdeel**: de 3-2-1-stroom, waarin elke lijn een schakelaar is, zie [Standaarden per onderdeel](offsite-recovery.md#placement-defaults).
 - **Repository's**: repository's die voor losse items zijn gemaakt, zie [Plaatsing per item](offsite-recovery.md#placement).
 - **Hoe lang bewaren** wijst naar de bestemmingen, waar het bewaarbeleid wordt ingesteld, en **Voorbeeld** toont **Wat de volgende uitvoering zou verwijderen**, per repository en per item, voordat het gebeurt. Het verandert niets en neemt geen lock, dus het antwoordt ook terwijl er een back-up loopt.
 - **Offsite-kopieën**: één rij per onderdeel met **Verbinding testen**, **Nu repliceren** en **Instellen** of **Bewerken**, zie [Off-site-kopieën](offsite-recovery.md#off-site-copies).
-- **Off-site bandbreedte**: **Uploadlimiet (KiB/s)** en **Downloadlimiet (KiB/s)** voor elke kopie. 0 betekent onbeperkt.
+    - **Off-site bandbreedte**: **Uploadlimiet (KiB/s)** en **Downloadlimiet (KiB/s)** voor elke kopie. 0 betekent onbeperkt.
 
 De kaart **Streaming**, die de uploadlimiet verlaagt terwijl Plex, Jellyfin of Emby streamen, staat op de pagina Bestemmingen zelf.
 
 ## Herstel {#restore}
 
-- Een link naar de pagina **Herstel**.
 - **Herstelmappen**: de **Standaard herstelmap** voor een herstel naar een map, met **Submap per onderdeel** en een **Uitzondering** per onderdeel. Zie [Waar een herstel naar een map terechtkomt](restore.md#folders).
 - **Container-registry's**: inloggegevens voor privéregistry's, zoals een `ghcr.io`-image achter een sponsorpoort. Een herstel gebruikt ze om een ontbrekende image op te halen, en een update na de back-up om een nieuwere te zoeken. Openbare images worden zonder opgehaald. **Registry toevoegen** biedt openbare registry's, zelfgehoste, die van een cloudprovider en **Andere registry** voor elk adres.
 - **Voor noodgevallen**: **Herstelkit downloaden**, wat een inlogwachtwoord vereist. Zie [Herstelkit](offsite-recovery.md#recovery-kit).
+    - Een link naar de pagina **Herstel**.
 
 ## Meldingen {#notifications}
 
@@ -70,13 +70,13 @@ Een aantal dingen vraagt om een inlogwachtwoord, zoals de herstelkit en bewaarko
 
 ## Instanties {#instances}
 
-- **Ook in de zijbalk tonen** zet de pagina Instanties vast in de zijbalk.
 - **Meerdere servers** schakelt de delen van een groep in: **Instanties**, de pagina met een kaart voor elk lid, **Ontvanger** en **Ophalen**. Zie [Instanties en rollen](offsite-recovery.md#roles).
-- Een link naar de pagina Instanties, met de delen die aanstaan.
+    - Een link naar de pagina Instanties, met de delen die aanstaan.
+    - **Ook in de zijbalk tonen** zet de pagina Instanties vast in de zijbalk.
 
 ## Koppeling {#pairing}
 
-**Koppeling** met de stapkaarten en **Frase genereren** of **Frase invoeren**. Zodra BombVault een frase heeft, bevat de kaart **Vesting** de naam van deze instantie, **Frase tonen**, **Wijzigen** en **Verlaten**, en dezelfde woorden halen je instanties, je telefoons en de andere apps van de familie binnen. **Vesting verlaten** haalt deze instantie na een tweede druk voorlopig uit de vesting, en **Opnieuw meedoen** brengt haar terug. **Verlaten** staat onder **Deze server in de groep** en verlaat ook de groep. Daaronder komen de apparaten die op **Goedkeuren** wachten, de leden als de kaarten van de pagina Instanties, de andere apps van de vesting met een schakelaar voor elke toestemming tussen de apps en **Back-ups teruggeven aan apps**, en de kaart **Relay** met zijn drie vormen en **Wat de relay ziet**. Zie [Instanties koppelen](offsite-recovery.md#pairing) en [De vesting](offsite-recovery.md#fortress).
+**Koppeling** met de stapkaarten en **Frase genereren** of **Frase invoeren**. Zodra BombVault een frase heeft, bevat de kaart **Deze instantie** haar naam, **Frase tonen** en **Wijzigen**, en dezelfde woorden halen je instanties, je telefoons en de andere apps van de familie binnen. **Vesting verlaten** haalt deze instantie na een tweede druk voorlopig uit de vesting, en **Opnieuw meedoen** brengt haar terug. **Verlaten** staat onder **Deze server in de groep** en verlaat ook de groep. Daaronder komen de apparaten die op **Goedkeuren** wachten, de leden als de kaarten van de pagina Instanties, de andere apps van de vesting met een schakelaar voor elke toestemming tussen de apps en **Back-ups teruggeven aan apps**, en de kaart **Relay** met zijn drie vormen en **Wat de relay ziet**. Zie [Instanties koppelen](offsite-recovery.md#pairing) en [De vesting](offsite-recovery.md#fortress).
 
 ## Integraties {#integrations}
 

@@ -68,7 +68,7 @@ Wiadomość za każdy zaktualizowany kontener ustawia się w **Ustawienia, Powia
 
 ## Bezczynność przed kopią {#idle}
 
-Karta **Bezczynność przed kopią** ustawia, kiedy aplikacja uchodzi za bezczynną, dla kontenera, którego zaplanowana kopia na to czeka: **CPU poniżej (% rdzenia)**, **Ruch poniżej (Mbit/s)** i **Przez co najmniej (min)**. Serwer multimediów jest bezczynny, gdy nie streamuje, a dla kontenera w sieci hosta liczy się tylko CPU. Samo czekanie ustawia się na każdym kontenerze, zobacz [Gdy aplikacja jest zajęta](backups.md#app-busy).
+Część **Bezczynność przed kopią** ustawia, kiedy aplikacja uchodzi za bezczynną, dla kontenera, którego zaplanowana kopia na to czeka: **CPU poniżej (% rdzenia)**, **Ruch poniżej (Mbit/s)** i **Przez co najmniej (min)**. Serwer multimediów jest bezczynny, gdy nie streamuje, a dla kontenera w sieci hosta liczy się tylko CPU. Samo czekanie ustawia się na każdym kontenerze, zobacz [Gdy aplikacja jest zajęta](backups.md#app-busy).
 
 ## Własny plan dla jednego elementu {#own-plan}
 

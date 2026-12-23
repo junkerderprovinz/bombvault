@@ -12,7 +12,7 @@ Den här sidan listar varje bricka och dess kort, och länkar till sidan som fö
 ## Allmänt {#general}
 
 - **Avsnitt** slår på eller av varje avsnitt: **Containers**, **VMs**, **Flash**, **Mappar**, **ZFS-datauppsättningar** och **Auto-säkerhetskopia**. Ett avsnitt som är av säkerhetskopieras inte enligt något schema, inte heller enligt en posts egen plan, och dess poster räknas inte. **Säkerhetskopiera nu** fungerar fortfarande. **Flash** visas bara på Unraid.
-- **Containers** innehåller det som gäller för alla containrar, till exempel **Automatiska databasdumpar**. Allt som rör en enda container finns på dess sida. Se [Databasdumpar](backups.md#database-dumps).
+    - **Automatiska databasdumpar** gäller för alla containrar. Allt som rör en enda container finns på dess sida. Se [Databasdumpar](backups.md#database-dumps).
 
 ## Utseende {#look}
 
@@ -24,27 +24,27 @@ BombVault sparar utseendet på servern. En webbläsare som kommer för första g
 
 ## Schema {#schedule}
 
-**Vecka**, **Total säkerhetskopia** med **När säkerhetskopiorna körs**, **Kör ikapp missade säkerhetskopieringar efter start** och **Kommandon före och efter**, **Scheman per avsnitt** med **Externa kopior per avsnitt**, **Schemalagda poster**, **Ordning** med **Starta om efter säkerhetskopiering**, **Ögonblicksbild i stället för stopp**, **Uppdateringar efter säkerhetskopian** och **Vila före säkerhetskopia**. Se [Scheman](schedules.md).
+**Vecka**, **Total säkerhetskopia** med **När säkerhetskopiorna körs**, **Kör ikapp missade säkerhetskopieringar efter start** och **Kommandon före och efter**, **Scheman per avsnitt** med **Externa kopior per avsnitt**, **Schemalagda poster**, **Ordning** med **Starta om efter säkerhetskopiering**, **Containers** med **Stoppa containrar på ZFS bara för en ögonblicksbild**, **Uppdateringar efter säkerhetskopian** och **Vila före säkerhetskopia**. Se [Scheman](schedules.md).
 
 ## Lagringsmål {#storage-locations}
 
-- **Visa även i sidofältet** fäster sidan Lagringsmål i sidofältet.
 - Listan över dina lagringsmål, med **Lägg till mål**. Ett klick öppnar ett måls sida, se [Ett lagringsmåls sida](offsite-recovery.md#location-page).
+    - **Visa även i sidofältet** fäster sidan Lagringsmål i sidofältet.
 - **Inloggningar**: de sparade inloggningarna med standardstjärnan, se [Inloggningar](offsite-recovery.md#sign-ins).
 - **Mål per avsnitt**: 3-2-1-flödet, där varje rad är en omkopplare, se [Standard per avsnitt](offsite-recovery.md#placement-defaults).
 - **Arkiv**: repositorier som gjorts för enskilda poster, se [Placering per post](offsite-recovery.md#placement).
 - **Hur länge det bevaras** pekar på lagringsmålen, där gallringen ställs in, och **Förhandsgranska** visar **Vad nästa körning skulle ta bort**, per repositorium och per post, innan det händer. Det ändrar ingenting och låser ingenting, så det svarar även medan en säkerhetskopiering pågår.
 - **Externa kopior**: en rad per avsnitt med **Testa anslutning**, **Replikera nu** och **Konfigurera** eller **Redigera**, se [Externa kopior](offsite-recovery.md#off-site-copies).
-- **Off-site-bandbredd**: **Uppladdningsgräns (KiB/s)** och **Nedladdningsgräns (KiB/s)** för varje kopia. 0 betyder obegränsat.
+    - **Off-site-bandbredd**: **Uppladdningsgräns (KiB/s)** och **Nedladdningsgräns (KiB/s)** för varje kopia. 0 betyder obegränsat.
 
 Kortet **Streaming**, som sänker uppladdningsgränsen medan Plex, Jellyfin eller Emby strömmar, finns på sidan Lagringsmål.
 
 ## Återställning {#restore}
 
-- En länk till sidan **Återställning**.
 - **Mappar för återställning**: **Standardmapp för återställning** för en återställning till en mapp, med **Undermapp per avsnitt** och ett **Undantag** per avsnitt. Se [Vart en återställning till en mapp går](restore.md#folders).
 - **Container-register**: inloggningar för privata register, till exempel en `ghcr.io`-image bakom sponsring. En återställning använder dem för att hämta en saknad image, och en uppdatering efter säkerhetskopian för att leta efter en nyare. Publika images hämtas utan. **Lägg till register** erbjuder publika register, egna register, register hos en molnleverantör och **Annat register** för vilken adress som helst.
 - **För nödfall**: **Ladda ner återställningskit**, som kräver ett inloggningslösenord. Se [Återställningskit](offsite-recovery.md#recovery-kit).
+    - En länk till sidan **Återställning**.
 
 ## Aviseringar {#notifications}
 
@@ -70,13 +70,13 @@ Flera saker kräver ett inloggningslösenord, till exempel återställningskitet
 
 ## Instanser {#instances}
 
-- **Visa även i sidofältet** fäster sidan Instanser i sidofältet.
 - **Flera servrar** slår på delarna av en grupp: **Instanser**, sidan med ett kort för varje medlem, **Mottagare** och **Hämtning**. Se [Instanser och roller](offsite-recovery.md#roles).
-- En länk till sidan Instanser, med de delar som är på.
+    - En länk till sidan Instanser, med de delar som är på.
+    - **Visa även i sidofältet** fäster sidan Instanser i sidofältet.
 
 ## Parkoppling {#pairing}
 
-**Parkoppling** med stegkorten och **Skapa fras** eller **Ange fras**. När BombVault har en fras rymmer kortet **Fästning** den här instansens namn, **Visa fras**, **Byt** och **Lämna**, och samma ord tar in dina instanser, dina telefoner och familjens andra appar. **Lämna fästningen** tar ut den här instansen ur fästningen tills vidare efter ett andra tryck, och **Gå med igen** tar tillbaka den. **Lämna** finns under **Den här servern i gruppen** och lämnar även gruppen. Under det kommer enheterna som väntar på **Godkänn**, medlemmarna som korten från sidan Instanser, fästningens andra appar med en brytare för varje behörighet mellan apparna och **Ge tillbaka säkerhetskopior till appar**, och kortet **Relä** med sina tre former och **Vad reläet ser**. Se [Parkoppla instanser](offsite-recovery.md#pairing) och [Fästningen](offsite-recovery.md#fortress).
+**Parkoppling** med stegkorten och **Skapa fras** eller **Ange fras**. När BombVault har en fras rymmer kortet **Den här instansen** dess namn, **Visa fras** och **Byt**, och samma ord tar in dina instanser, dina telefoner och familjens andra appar. **Lämna fästningen** tar ut den här instansen ur fästningen tills vidare efter ett andra tryck, och **Gå med igen** tar tillbaka den. **Lämna** finns under **Den här servern i gruppen** och lämnar även gruppen. Under det kommer enheterna som väntar på **Godkänn**, medlemmarna som korten från sidan Instanser, fästningens andra appar med en brytare för varje behörighet mellan apparna och **Ge tillbaka säkerhetskopior till appar**, och kortet **Relä** med sina tre former och **Vad reläet ser**. Se [Parkoppla instanser](offsite-recovery.md#pairing) och [Fästningen](offsite-recovery.md#fortress).
 
 ## Integrationer {#integrations}
 

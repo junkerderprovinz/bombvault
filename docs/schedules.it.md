@@ -68,7 +68,7 @@ Un messaggio per ogni container aggiornato si imposta in **Impostazioni, Notific
 
 ## Inattività prima del backup {#idle}
 
-La scheda **Inattività prima del backup** stabilisce quando un'app conta come inattiva per un container il cui backup pianificato la aspetta: **CPU sotto (% di un core)**, **Traffico sotto (Mbit/s)** e **Per almeno (min)**. Un media server conta come inattivo quando non fa streaming, e per un container sulla rete host conta solo la CPU. L'attesa in sé si imposta su ogni container, vedi [Quando l'app è occupata](backups.md#app-busy).
+La parte **Inattività prima del backup** stabilisce quando un'app conta come inattiva per un container il cui backup pianificato la aspetta: **CPU sotto (% di un core)**, **Traffico sotto (Mbit/s)** e **Per almeno (min)**. Un media server conta come inattivo quando non fa streaming, e per un container sulla rete host conta solo la CPU. L'attesa in sé si imposta su ogni container, vedi [Quando l'app è occupata](backups.md#app-busy).
 
 ## Un piano proprio per un elemento {#own-plan}
 

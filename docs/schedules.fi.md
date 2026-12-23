@@ -68,7 +68,7 @@ Viesti päivitettyä konttia kohti asetetaan kohdassa **Asetukset, Ilmoitukset**
 
 ## Joutilaisuus ennen varmuuskopiota {#idle}
 
-**Joutilaisuus ennen varmuuskopiota** -kortti asettaa, milloin sovellus lasketaan joutilaaksi kontille, jonka ajastettu varmuuskopio odottaa sitä: **Suoritin alle (% ytimestä)**, **Liikenne alle (Mbit/s)** ja **Vähintään (min)**. Mediapalvelin lasketaan joutilaaksi, kun se ei striimaa, ja isäntäverkossa olevalle kontille vain suoritin ratkaisee. Itse odotus asetetaan jokaiselle kontille, katso [Kun sovellus on kiireinen](backups.md#app-busy).
+**Joutilaisuus ennen varmuuskopiota** -osa asettaa, milloin sovellus lasketaan joutilaaksi kontille, jonka ajastettu varmuuskopio odottaa sitä: **Suoritin alle (% ytimestä)**, **Liikenne alle (Mbit/s)** ja **Vähintään (min)**. Mediapalvelin lasketaan joutilaaksi, kun se ei striimaa, ja isäntäverkossa olevalle kontille vain suoritin ratkaisee. Itse odotus asetetaan jokaiselle kontille, katso [Kun sovellus on kiireinen](backups.md#app-busy).
 
 ## Oma aikataulu yhdelle merkinnälle {#own-plan}
 

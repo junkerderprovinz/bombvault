@@ -68,7 +68,7 @@ Ett meddelande per uppdaterad container ställs in under **Inställningar, Avise
 
 ## Vila före säkerhetskopia {#idle}
 
-Kortet **Vila före säkerhetskopia** bestämmer när en app räknas som i vila för en container vars schemalagda säkerhetskopiering väntar på den: **CPU under (% av en kärna)**, **Trafik under (Mbit/s)** och **I minst (min)**. En mediaserver räknas som i vila när den inte strömmar, och för en container på värdnätverket räknas bara CPU. Själva väntan ställs in på varje container, se [När appen är upptagen](backups.md#app-busy).
+Delen **Vila före säkerhetskopia** bestämmer när en app räknas som i vila för en container vars schemalagda säkerhetskopiering väntar på den: **CPU under (% av en kärna)**, **Trafik under (Mbit/s)** och **I minst (min)**. En mediaserver räknas som i vila när den inte strömmar, och för en container på värdnätverket räknas bara CPU. Själva väntan ställs in på varje container, se [När appen är upptagen](backups.md#app-busy).
 
 ## En egen plan för en post {#own-plan}
 

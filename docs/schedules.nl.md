@@ -68,7 +68,7 @@ Een bericht per bijgewerkte container stel je in onder **Instellingen, Meldingen
 
 ## Rust voor de back-up {#idle}
 
-De kaart **Rust voor de back-up** bepaalt wanneer een app als rustig telt voor een container waarvan de geplande back-up erop wacht: **CPU onder (% van een kern)**, **Verkeer onder (Mbit/s)** en **Minstens (min)**. Een mediaserver telt als rustig als hij niet streamt, en voor een container op het hostnetwerk telt alleen de CPU. Het wachten zelf stel je per container in, zie [Als de app bezig is](backups.md#app-busy).
+Het gedeelte **Rust voor de back-up** bepaalt wanneer een app als rustig telt voor een container waarvan de geplande back-up erop wacht: **CPU onder (% van een kern)**, **Verkeer onder (Mbit/s)** en **Minstens (min)**. Een mediaserver telt als rustig als hij niet streamt, en voor een container op het hostnetwerk telt alleen de CPU. Het wachten zelf stel je per container in, zie [Als de app bezig is](backups.md#app-busy).
 
 ## Een eigen planning voor één item {#own-plan}
 

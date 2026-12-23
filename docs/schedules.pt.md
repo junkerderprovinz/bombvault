@@ -68,7 +68,7 @@ Uma mensagem por container atualizado define-se em **Definições, Notificaçõe
 
 ## Inatividade antes do backup {#idle}
 
-O cartão **Inatividade antes do backup** define quando uma aplicação conta como inativa para um container cujo backup agendado espera por isso: **CPU abaixo de (% de um núcleo)**, **Tráfego abaixo de (Mbit/s)** e **Durante pelo menos (min)**. Um servidor multimédia conta como inativo quando não está a transmitir, e para um container na rede do host só conta o CPU. A espera em si define-se em cada container, vê [Quando a aplicação está ocupada](backups.md#app-busy).
+A parte **Inatividade antes do backup** define quando uma aplicação conta como inativa para um container cujo backup agendado espera por isso: **CPU abaixo de (% de um núcleo)**, **Tráfego abaixo de (Mbit/s)** e **Durante pelo menos (min)**. Um servidor multimédia conta como inativo quando não está a transmitir, e para um container na rede do host só conta o CPU. A espera em si define-se em cada container, vê [Quando a aplicação está ocupada](backups.md#app-busy).
 
 ## Um plano próprio para uma entrada {#own-plan}
 

@@ -161,7 +161,7 @@ A backup stops its container, so a scheduled one can wait while somebody uses th
 
 A waiting backup is recorded as **Deferred**, in amber, and the rest of the run goes on. The overview, the list and the entry show it with the next try, and the overdue alert and the protection status wait for it until its deadline. You get one notification when it is deferred and one when it ends, not one per try. A try waits while another backup runs, and a wait carries on after a restart. A backup you start yourself always runs right away, whether with **Back up now**, **Try again**, a selection, the API or MCP, and one that goes through ends a wait that was pending.
 
-The container's Settings tab also has an older, simpler way: **Wait until the app is idle** with **Wait at most (hours)**. The backup starts as soon as the app is idle, which the **Idle before backup** card under **Settings, Schedule** defines. The members of a Compose stack due in the same run wait together, and the waiting backup holds no lock, so the other containers go ahead.
+The container's Settings tab also has an older, simpler way: **Wait until the app is idle** with **Wait at most (hours)**. The backup starts as soon as the app is idle, which **Idle before backup** under **Settings, Schedule** defines. The members of a Compose stack due in the same run wait together, and the waiting backup holds no lock, so the other containers go ahead.
 
 ![The When the app is busy card of a Plex container with the activity check set up.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![The When the app is busy card of a Plex container with the activity check set up.](assets/screenshots/backups/app-busy-light.png#only-light)

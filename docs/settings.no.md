@@ -12,7 +12,7 @@ Denne siden lister hver flis og kortene i den, og lenker til siden som forklarer
 ## Generelt {#general}
 
 - **Områder** slår hvert område av eller på: **Kontainere**, **VM-er**, **Flash**, **Mapper**, **ZFS-datasett** og **Auto-sikkerhetskopi**. Et område som er av, sikkerhetskopieres ikke etter noen tidsplan, heller ikke etter den egne planen til et element, og elementene i det telles ikke. **Sikkerhetskopier nå** virker fortsatt. **Flash** vises bare på Unraid.
-- **Kontainere** har det som gjelder for alle containere, for eksempel **Automatiske databasedumper**. Alt som påvirker én container, står på siden til containeren. Se [Databasedumper](backups.md#database-dumps).
+    - **Automatiske databasedumper** gjelder for alle containere. Alt som påvirker én container, står på siden til containeren. Se [Databasedumper](backups.md#database-dumps).
 
 ## Utseende {#look}
 
@@ -24,27 +24,27 @@ BombVault husker utseendet på serveren. En nettleser som kommer for første gan
 
 ## Tidsplan {#schedule}
 
-**Uke**, **Full sikkerhetskopi** med **Når sikkerhetskopiene kjører**, **Ta igjen tapte sikkerhetskopier etter oppstart** og **Kommandoer før og etter**, **Tidsplaner per område** med **Off-site-kopier per område**, **Planlagte elementer**, **Rekkefølge** med **Omstart etter sikkerhetskopiering**, **Øyeblikksbilde i stedet for stopp**, **Oppdateringer etter sikkerhetskopien** og **Ro før sikkerhetskopi**. Se [Tidsplaner](schedules.md).
+**Uke**, **Full sikkerhetskopi** med **Når sikkerhetskopiene kjører**, **Ta igjen tapte sikkerhetskopier etter oppstart** og **Kommandoer før og etter**, **Tidsplaner per område** med **Off-site-kopier per område**, **Planlagte elementer**, **Rekkefølge** med **Omstart etter sikkerhetskopiering**, **Kontainere** med **Stopp containere på ZFS bare for et øyeblikksbilde**, **Oppdateringer etter sikkerhetskopien** og **Ro før sikkerhetskopi**. Se [Tidsplaner](schedules.md).
 
 ## Mål {#storage-locations}
 
-- **Vis også i sidefeltet** fester siden Mål til sidefeltet.
 - Listen over målene dine, med **Legg til mål**. Et klikk åpner siden til et mål, se [Siden til et mål](offsite-recovery.md#location-page).
+    - **Vis også i sidefeltet** fester siden Mål til sidefeltet.
 - **Pålogginger**: de lagrede påloggingene med standardstjernen, se [Pålogginger](offsite-recovery.md#sign-ins).
 - **Mål per område**: 3-2-1-flyten, der hver linje er en bryter, se [Standarder per område](offsite-recovery.md#placement-defaults).
 - **Depoter**: depoter laget for enkeltelementer, se [Plassering per element](offsite-recovery.md#placement).
 - **Hvor lenge det beholdes** peker til målene, der oppbevaringen settes, og **Forhåndsvisning** viser **Hva neste kjøring ville fjerne**, per depot og per element, før det skjer. Den endrer ingenting og låser ingenting, så den svarer også mens en sikkerhetskopi kjører.
 - **Eksterne kopier**: én rad per område med **Test tilkobling**, **Replikér nå** og **Sett opp** eller **Rediger**, se [Eksterne kopier](offsite-recovery.md#off-site-copies).
-- **Ekstern båndbredde**: **Opplastingsgrense (KiB/s)** og **Nedlastingsgrense (KiB/s)** for alle kopier. 0 betyr ubegrenset.
+    - **Ekstern båndbredde**: **Opplastingsgrense (KiB/s)** og **Nedlastingsgrense (KiB/s)** for alle kopier. 0 betyr ubegrenset.
 
 Kortet **Strømming**, som senker opplastingsgrensen mens Plex, Jellyfin eller Emby strømmer, ligger på selve siden Mål.
 
 ## Gjenoppretting {#restore}
 
-- En lenke til siden **Gjenoppretting**.
 - **Mapper for gjenoppretting**: **Standard gjenopprettingsmappe** for en gjenoppretting til en mappe, med **Undermappe per område** og et **Unntak** per område. Se [Hvor en gjenoppretting til en mappe havner](restore.md#folders).
 - **Container-registre**: pålogginger for private registre, for eksempel et `ghcr.io`-image bak sponsorlås. En gjenoppretting bruker dem til å hente et manglende image, og en oppdatering etter sikkerhetskopien til å se etter et nyere. Offentlige images hentes uten. **Legg til register** tilbyr offentlige registre, selvhostede, registre hos en skyleverandør og **Annet register** for hvilken som helst adresse.
 - **For nødstilfeller**: **Last ned gjenopprettingssett**, som krever et innloggingspassord. Se [Gjenopprettingssett](offsite-recovery.md#recovery-kit).
+    - En lenke til siden **Gjenoppretting**.
 
 ## Varsler {#notifications}
 
@@ -70,13 +70,13 @@ Flere ting krever et innloggingspassord, som gjenopprettingssettet og nøkkeldep
 
 ## Instanser {#instances}
 
-- **Vis også i sidefeltet** fester siden Instanser til sidefeltet.
 - **Flere servere** slår på delene av en gruppe: **Instanser**, siden med et kort for hvert medlem, **Mottaker** og **Henting**. Se [Instanser og roller](offsite-recovery.md#roles).
-- En lenke til siden Instanser, med delene som er på.
+    - En lenke til siden Instanser, med delene som er på.
+    - **Vis også i sidefeltet** fester siden Instanser til sidefeltet.
 
 ## Paring {#pairing}
 
-**Paring** med trinnkortene og **Generer frase** eller **Angi frase**. Når BombVault har en frase, rommer kortet **Festning** navnet på denne instansen, **Vis frase**, **Bytt** og **Forlat**, og de samme ordene tar inn instansene dine, telefonene dine og de andre appene i familien. **Forlat festningen** tar denne instansen ut av festningen inntil videre etter et andre trykk, og **Bli med igjen** henter den tilbake. **Forlat** står under **Denne serveren i gruppen** og forlater også gruppen. Under det kommer enhetene som venter på **Godkjenn**, medlemmene som kortene fra siden Instanser, de andre appene i festningen med en bryter for hver tillatelse mellom appene og **Gi sikkerhetskopier tilbake til apper**, og kortet **Relay** med sine tre former og **Hva relayet ser**. Se [Paring av instanser](offsite-recovery.md#pairing) og [Festningen](offsite-recovery.md#fortress).
+**Paring** med trinnkortene og **Generer frase** eller **Angi frase**. Når BombVault har en frase, rommer kortet **Denne instansen** navnet dens, **Vis frase** og **Bytt**, og de samme ordene tar inn instansene dine, telefonene dine og de andre appene i familien. **Forlat festningen** tar denne instansen ut av festningen inntil videre etter et andre trykk, og **Bli med igjen** henter den tilbake. **Forlat** står under **Denne serveren i gruppen** og forlater også gruppen. Under det kommer enhetene som venter på **Godkjenn**, medlemmene som kortene fra siden Instanser, de andre appene i festningen med en bryter for hver tillatelse mellom appene og **Gi sikkerhetskopier tilbake til apper**, og kortet **Relay** med sine tre former og **Hva relayet ser**. Se [Paring av instanser](offsite-recovery.md#pairing) og [Festningen](offsite-recovery.md#fortress).
 
 ## Integrasjoner {#integrations}
 

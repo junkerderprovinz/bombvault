@@ -12,7 +12,7 @@ Tato stránka vypisuje každou dlaždici a její karty a odkazuje na stránku, k
 ## Obecné {#general}
 
 - **Sekce** zapíná a vypíná každou sekci: **Kontejnery**, **VM**, **Flash**, **Složky**, **Datové sady ZFS** a **Autozáloha**. Sekce, která je vypnutá, se nezálohuje podle žádného plánu, ani podle vlastního plánu položky, a její položky se nepočítají. **Zálohovat nyní** pořád funguje. **Flash** se ukazuje jen na Unraidu.
-- **Kontejnery** drží to, co platí pro každý kontejner, například **Automatické výpisy databází**. Cokoli, co se týká jednoho kontejneru, je na jeho stránce. Viz [Výpisy databází](backups.md#database-dumps).
+    - **Automatické výpisy databází** platí pro každý kontejner. Cokoli, co se týká jednoho kontejneru, je na jeho stránce. Viz [Výpisy databází](backups.md#database-dumps).
 
 ## Vzhled {#look}
 
@@ -24,27 +24,27 @@ BombVault drží vzhled na serveru. Prohlížeč, který přijde poprvé, ho př
 
 ## Plán {#schedule}
 
-**Týden**, **Úplná záloha** s **Kdy zálohy běží**, **Dohnat zmeškané zálohy po startu** a **Příkazy před a po**, **Plány podle sekcí** s **Kopie mimo lokalitu podle sekcí**, **Naplánované položky**, **Pořadí** s **Restart po záloze**, **Snímek místo zastavení**, **Aktualizace po záloze** a **Klid před zálohou**. Viz [Plány](schedules.md).
+**Týden**, **Úplná záloha** s **Kdy zálohy běží**, **Dohnat zmeškané zálohy po startu** a **Příkazy před a po**, **Plány podle sekcí** s **Kopie mimo lokalitu podle sekcí**, **Naplánované položky**, **Pořadí** s **Restart po záloze**, **Kontejnery** s **Kontejnery na ZFS zastavit jen kvůli snímku**, **Aktualizace po záloze** a **Klid před zálohou**. Viz [Plány](schedules.md).
 
 ## Cíle {#storage-locations}
 
-- **Zobrazit také v postranním panelu** připne stránku Cíle do postranního panelu.
 - Seznam tvých cílů s **Přidat cíl**. Klik otevře stránku cíle, viz [Stránka cíle](offsite-recovery.md#location-page).
+    - **Zobrazit také v postranním panelu** připne stránku Cíle do postranního panelu.
 - **Přihlašovací údaje**: uložená přihlášení s výchozí hvězdičkou, viz [Přihlašovací údaje](offsite-recovery.md#sign-ins).
 - **Cíle podle sekcí**: tok 3-2-1, kde je každý řádek přepínač, viz [Výchozí nastavení podle sekcí](offsite-recovery.md#placement-defaults).
 - **Repozitáře**: repozitáře vytvořené pro jednotlivé položky, viz [Umístění podle položky](offsite-recovery.md#placement).
 - **Jak dlouho uchovávat** ukazuje na cíle, kde se uchovávání nastavuje, a **Náhled** ukáže **Co by odstranilo příští spuštění**, podle repozitáře a podle položky, než se to stane. Nic nemění a nic nezamyká, takže odpoví i za běhu zálohy.
 - **Kopie mimo lokalitu**: jeden řádek na sekci s **Otestovat připojení**, **Replikovat nyní** a **Nastavit** nebo **Upravit**, viz [Kopie mimo lokalitu](offsite-recovery.md#off-site-copies).
-- **Šířka pásma mimo lokalitu**: **Limit nahrávání (KiB/s)** a **Limit stahování (KiB/s)** pro každou kopii. 0 znamená bez omezení.
+    - **Šířka pásma mimo lokalitu**: **Limit nahrávání (KiB/s)** a **Limit stahování (KiB/s)** pro každou kopii. 0 znamená bez omezení.
 
 Karta **Streamování**, která snižuje limit nahrávání, zatímco streamuje Plex, Jellyfin nebo Emby, sedí přímo na stránce Cíle.
 
 ## Obnova {#restore}
 
-- Odkaz na stránku **Obnova**.
 - **Složky pro obnovu**: **Výchozí složka pro obnovu** pro obnovu do složky, s **Podsložka pro každou sekci** a **Výjimka** pro každou sekci. Viz [Kam míří obnova do složky](restore.md#folders).
 - **Registry kontejnerů**: přihlášení k soukromým registrům, například k image `ghcr.io` za sponzorskou závorou. Obnova je používá ke stažení chybějícího image a aktualizace po záloze ke zjištění novějšího. Veřejné image se stahují bez něj. **Přidat registr** nabízí veřejné registry, vlastní hostované, ty u cloudového poskytovatele a **Jiný registr** pro jakoukoli adresu.
 - **Pro nouzové případy**: **Stáhnout sadu pro obnovu**, která vyžaduje přihlašovací heslo. Viz [Sada pro obnovu](offsite-recovery.md#recovery-kit).
+    - Odkaz na stránku **Obnova**.
 
 ## Oznámení {#notifications}
 
@@ -70,13 +70,13 @@ Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a u
 
 ## Instance {#instances}
 
-- **Zobrazit také v postranním panelu** připne stránku Instance do postranního panelu.
 - **Více serverů** zapíná části skupiny: **Instance**, stránku s kartou pro každého člena, **Přijímač** a **Stažení**. Viz [Instance a role](offsite-recovery.md#roles).
-- Odkaz na stránku Instance, s částmi, které jsou zapnuté.
+    - Odkaz na stránku Instance, s částmi, které jsou zapnuté.
+    - **Zobrazit také v postranním panelu** připne stránku Instance do postranního panelu.
 
 ## Párování {#pairing}
 
-**Párování** s kartami kroků a **Vygenerovat frázi** nebo **Zadat frázi**. Jakmile má BombVault frázi, karta **Pevnost** obsahuje jméno této instance, **Zobrazit frázi**, **Změnit** a **Opustit**, a stejná slova přivedou tvoje instance, tvoje telefony i ostatní aplikace z rodiny. **Opustit pevnost** po druhém stisknutí dočasně vyjme tuto instanci z pevnosti a **Znovu se připojit** ji vrátí. **Opustit** je pod **Tento server ve skupině** a opustí i skupinu. Pod ní jsou zařízení čekající na **Schválit**, členové jako karty ze stránky Instance, ostatní aplikace pevnosti s přepínačem pro každé oprávnění mezi aplikacemi a **Vracet zálohy aplikacím** a karta **Přeposílač** se svými třemi podobami a **Co přeposílač vidí**. Viz [Párování instancí](offsite-recovery.md#pairing) a [Pevnost](offsite-recovery.md#fortress).
+**Párování** s kartami kroků a **Vygenerovat frázi** nebo **Zadat frázi**. Jakmile má BombVault frázi, karta **Tato instance** obsahuje její jméno, **Zobrazit frázi** a **Změnit**, a stejná slova přivedou tvoje instance, tvoje telefony i ostatní aplikace z rodiny. **Opustit pevnost** po druhém stisknutí dočasně vyjme tuto instanci z pevnosti a **Znovu se připojit** ji vrátí. **Opustit** je pod **Tento server ve skupině** a opustí i skupinu. Pod ní jsou zařízení čekající na **Schválit**, členové jako karty ze stránky Instance, ostatní aplikace pevnosti s přepínačem pro každé oprávnění mezi aplikacemi a **Vracet zálohy aplikacím** a karta **Přeposílač** se svými třemi podobami a **Co přeposílač vidí**. Viz [Párování instancí](offsite-recovery.md#pairing) a [Pevnost](offsite-recovery.md#fortress).
 
 ## Integrace {#integrations}
 

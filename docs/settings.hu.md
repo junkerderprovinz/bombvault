@@ -12,7 +12,7 @@ Ez az oldal felsorolja az összes csempét és a kártyáikat, és arra az oldal
 ## Általános {#general}
 
 - A **Szakaszok** szakaszonként be- vagy kikapcsolja: **Konténerek**, **VM-ek**, **Flash**, **Mappák**, **ZFS-adatkészletek** és **Önmentés**. A kikapcsolt szakaszról semmilyen ütemezés szerint nem készül mentés, egy elem saját tervét is beleértve, és az elemei nem számítanak. A **Biztonsági mentés most** továbbra is működik. A **Flash** csak Unraidon látszik.
-- A **Konténerek** azt tartalmazza, ami minden konténerre vonatkozik, például az **Automatikus adatbázis-mentések**. Ami egyetlen konténert érint, az a konténer oldalán van. Lásd: [Adatbázis-mentések](backups.md#database-dumps).
+    - Az **Automatikus adatbázis-mentések** minden konténerre vonatkozik. Ami egyetlen konténert érint, az a konténer oldalán van. Lásd: [Adatbázis-mentések](backups.md#database-dumps).
 
 ## Megjelenés {#look}
 
@@ -24,27 +24,27 @@ A BombVault a megjelenést a szerveren tárolja. Az első alkalommal érkező b�
 
 ## Ütemezések {#schedule}
 
-**Hét**, **Teljes biztonsági mentés** a **Mikor futnak a mentések**, az **Elmaradt biztonsági mentések pótlása indulás után** és a **Parancsok előtte és utána** beállítással, **Ütemezések szakaszonként** a **Telephelyen kívüli másolatok szakaszonként** résszel, **Ütemezett elemek**, **Sorrend** az **Újraindítás biztonsági mentés után** résszel, **Pillanatkép leállítás helyett**, **Frissítések a mentés után** és **Nyugalom biztonsági mentés előtt**. Lásd: [Ütemezések](schedules.md).
+**Hét**, **Teljes biztonsági mentés** a **Mikor futnak a mentések**, az **Elmaradt biztonsági mentések pótlása indulás után** és a **Parancsok előtte és utána** beállítással, **Ütemezések szakaszonként** a **Telephelyen kívüli másolatok szakaszonként** résszel, **Ütemezett elemek**, **Sorrend** az **Újraindítás biztonsági mentés után** résszel, **Konténerek** a **ZFS-en a konténerek leállítása csak a pillanatkép idejére**, a **Frissítések a mentés után** és a **Nyugalom biztonsági mentés előtt** résszel. Lásd: [Ütemezések](schedules.md).
 
 ## Célok {#storage-locations}
 
-- A **Mutatás az oldalsávban is** kitűzi a Célok oldalt az oldalsávra.
 - A céljaid listája a **Cél hozzáadása** gombbal. Egy kattintás megnyitja a cél oldalát, lásd: [Egy cél oldala](offsite-recovery.md#location-page).
+    - A **Mutatás az oldalsávban is** kitűzi a Célok oldalt az oldalsávra.
 - **Bejelentkezések**: az elmentett bejelentkezések az alapértelmezett csillaggal, lásd: [Bejelentkezések](offsite-recovery.md#sign-ins).
 - **Célok szakaszonként**: a 3-2-1 folyamat, ahol minden sor egy kapcsoló, lásd: [Alapértelmezések szakaszonként](offsite-recovery.md#placement-defaults).
 - **Tárolók**: az egyes elemekhez készült tárolók, lásd: [Elhelyezés elemenként](offsite-recovery.md#placement).
 - A **Meddig őrizze meg** a célokra mutat, ahol a megőrzés be van állítva, az **Előnézet** pedig megmutatja a **Mit törölne a következő futás** listát, tárolónként és elemenként, mielőtt megtörténne. Semmit nem változtat és semmit nem zár le, ezért futó mentés közben is válaszol.
 - **Telephelyen kívüli másolatok**: szakaszonként egy sor a **Kapcsolat tesztelése**, a **Replikálás most** és a **Beállítás** vagy **Szerkesztés** gombbal, lásd: [Telephelyen kívüli másolatok](offsite-recovery.md#off-site-copies).
-- **Telephelyen kívüli sávszélesség**: **Feltöltési korlát (KiB/s)** és **Letöltési korlát (KiB/s)** minden másolatra. A 0 korlátlant jelent.
+    - **Telephelyen kívüli sávszélesség**: **Feltöltési korlát (KiB/s)** és **Letöltési korlát (KiB/s)** minden másolatra. A 0 korlátlant jelent.
 
 A **Streamelés** kártya, amely lejjebb viszi a feltöltési korlátot, amíg a Plex, a Jellyfin vagy az Emby streamel, magán a Célok oldalon áll.
 
 ## Visszaállítás {#restore}
 
-- Egy hivatkozás a **Visszaállítás** oldalra.
 - **Visszaállítási mappák**: az **Alapértelmezett visszaállítási mappa** egy mappába történő visszaállításhoz, az **Almappa szakaszonként** beállítással és szakaszonkénti **Kivétellel**. Lásd: [Hová kerül egy mappába történő visszaállítás](restore.md#folders).
 - **Container registry-k**: bejelentkezések privát registry-khez, például egy szponzorokhoz kötött `ghcr.io` image-hez. A visszaállítás ezekkel tölti le a hiányzó image-et, a mentés utáni frissítés pedig ezekkel ellenőrzi, van-e újabb. A nyilvános image-ek bejelentkezés nélkül töltődnek le. A **Registry hozzáadása** nyilvános registry-ket, saját üzemeltetésűeket, felhőszolgáltatóknál lévőket és a **Másik registry** lehetőséget kínálja bármely címhez.
 - **Vészhelyzetre**: **Helyreállítási csomag letöltése**, amihez belépési jelszó kell. Lásd: [Helyreállítási csomag](offsite-recovery.md#recovery-kit).
+    - Egy hivatkozás a **Visszaállítás** oldalra.
 
 ## Értesítések {#notifications}
 
@@ -70,13 +70,13 @@ Néhány dologhoz belépési jelszó kell, például a helyreállítási csomagh
 
 ## Példányok {#instances}
 
-- A **Mutatás az oldalsávban is** kitűzi a Példányok oldalt az oldalsávra.
 - A **Több szerver** bekapcsolja egy csoport részeit: a **Példányok** oldalt, amelyen minden taghoz tartozik egy kártya, a **Fogadót** és a **Lehívást**. Lásd: [Példányok és szerepek](offsite-recovery.md#roles).
-- Egy hivatkozás a Példányok oldalra, a bekapcsolt részekkel.
+    - Egy hivatkozás a Példányok oldalra, a bekapcsolt részekkel.
+    - A **Mutatás az oldalsávban is** kitűzi a Példányok oldalt az oldalsávra.
 
 ## Párosítás {#pairing}
 
-A **Párosítás** a lépéskártyákkal és a **Jelmondat létrehozása** vagy a **Jelmondat megadása** lehetőséggel. Amint a BombVaultnak van jelmondata, az **Erőd** kártyán ott van ennek a példánynak a neve, a **Jelmondat megjelenítése**, a **Módosítás** és a **Kilépés**, és ugyanezek a szavak hozzák be a példányaidat, a telefonjaidat és a család többi alkalmazását. A **Kilépés az erődből** második kattintásra egyelőre kiveszi ezt a példányt az erődből, az **Újra csatlakozás** pedig visszahozza. A **Kilépés** a **Ez a szerver a csoportban** alatt van, és a csoportot is elhagyja. Alatta jönnek a **Jóváhagyás** gombra váró eszközök, a tagok a Példányok oldal kártyáiként, az erőd többi alkalmazása az alkalmazások közötti minden engedélyhez saját kapcsolóval és a **Mentések visszaadása az alkalmazásoknak** elemmel, valamint a **Relay** kártya a három formájával és a **Mit lát a relay** résszel. Lásd: [Példányok párosítása](offsite-recovery.md#pairing) és [Az erőd](offsite-recovery.md#fortress).
+A **Párosítás** a lépéskártyákkal és a **Jelmondat létrehozása** vagy a **Jelmondat megadása** lehetőséggel. Amint a BombVaultnak van jelmondata, az **Ez a példány** kártyán ott van a neve, a **Jelmondat megjelenítése** és a **Módosítás**, és ugyanezek a szavak hozzák be a példányaidat, a telefonjaidat és a család többi alkalmazását. A **Kilépés az erődből** második kattintásra egyelőre kiveszi ezt a példányt az erődből, az **Újra csatlakozás** pedig visszahozza. A **Kilépés** a **Ez a szerver a csoportban** alatt van, és a csoportot is elhagyja. Alatta jönnek a **Jóváhagyás** gombra váró eszközök, a tagok a Példányok oldal kártyáiként, az erőd többi alkalmazása az alkalmazások közötti minden engedélyhez saját kapcsolóval és a **Mentések visszaadása az alkalmazásoknak** elemmel, valamint a **Relay** kártya a három formájával és a **Mit lát a relay** résszel. Lásd: [Példányok párosítása](offsite-recovery.md#pairing) és [Az erőd](offsite-recovery.md#fortress).
 
 ## Integrációk {#integrations}
 

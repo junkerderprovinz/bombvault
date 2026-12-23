@@ -68,7 +68,7 @@ Un mesaj pentru fiecare container actualizat se setează la **Setări, Notifică
 
 ## Inactivitate înainte de backup {#idle}
 
-Cardul **Inactivitate înainte de copie** stabilește când o aplicație este socotită inactivă pentru un container al cărui backup programat o așteaptă: **CPU sub (% dintr-un nucleu)**, **Trafic sub (Mbit/s)** și **Cel puțin (min)**. Un server media este inactiv când nu face streaming, iar pentru un container pe rețeaua gazdei contează doar CPU. Așteptarea în sine se setează pe fiecare container, vezi [Când aplicația este ocupată](backups.md#app-busy).
+Partea **Inactivitate înainte de copie** stabilește când o aplicație este socotită inactivă pentru un container al cărui backup programat o așteaptă: **CPU sub (% dintr-un nucleu)**, **Trafic sub (Mbit/s)** și **Cel puțin (min)**. Un server media este inactiv când nu face streaming, iar pentru un container pe rețeaua gazdei contează doar CPU. Așteptarea în sine se setează pe fiecare container, vezi [Când aplicația este ocupată](backups.md#app-busy).
 
 ## Un plan propriu pentru un element {#own-plan}
 

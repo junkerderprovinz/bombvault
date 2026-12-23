@@ -161,7 +161,7 @@ Záloha zastavuje svůj kontejner, takže plánovaná může počkat, zatímco n
 
 Čekající záloha se zapíše jako **Odloženo**, jantarově, a zbytek běhu pokračuje. Přehled, seznam i položka ji ukazují s dalším pokusem a upozornění na zpoždění i stav ochrany na ni čekají do její lhůty. Dostaneš jedno oznámení, když se odloží, a jedno, když skončí, ne jedno za pokus. Pokus počká, zatímco běží jiná záloha, a čekání po restartu pokračuje. Záloha, kterou spustíš sám, vždy běží hned, ať už přes **Zálohovat nyní**, **Zkusit znovu**, výběr, API nebo MCP, a ta, která projde, ukončí čekání, které bylo v běhu.
 
-Záložka Nastavení kontejneru má i starší, jednodušší cestu: **Počkat, až bude aplikace v klidu** s **Čekat nejvýš (hodin)**. Záloha začne, jakmile je aplikace v klidu, což definuje karta **Klid před zálohou** v **Nastavení, Plán**. Členové zásobníku Compose, kteří přijdou na řadu ve stejném běhu, čekají společně a čekající záloha nedrží žádný zámek, takže ostatní kontejnery pokračují.
+Záložka Nastavení kontejneru má i starší, jednodušší cestu: **Počkat, až bude aplikace v klidu** s **Čekat nejvýš (hodin)**. Záloha začne, jakmile je aplikace v klidu, což definuje část **Klid před zálohou** v **Nastavení, Plán**. Členové zásobníku Compose, kteří přijdou na řadu ve stejném běhu, čekají společně a čekající záloha nedrží žádný zámek, takže ostatní kontejnery pokračují.
 
 ![Karta Když je aplikace zaneprázdněná u kontejneru Plex s nastavenou kontrolou aktivity.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![Karta Když je aplikace zaneprázdněná u kontejneru Plex s nastavenou kontrolou aktivity.](assets/screenshots/backups/app-busy-light.png#only-light)

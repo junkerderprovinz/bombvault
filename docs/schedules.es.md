@@ -68,7 +68,7 @@ Un mensaje por contenedor actualizado se fija en **Ajustes, Notificaciones** con
 
 ## Inactividad antes de la copia {#idle}
 
-La tarjeta **Inactividad antes de la copia** fija cuándo cuenta una app como inactiva para un contenedor cuya copia programada espera a que lo esté: **CPU por debajo de (% de un núcleo)**, **Tráfico por debajo de (Mbit/s)** y **Durante al menos (min)**. Un servidor multimedia cuenta como inactivo cuando no hace streaming, y para un contenedor en la red del host solo cuenta la CPU. La espera en sí se fija en cada contenedor, consulta [Cuando la app está ocupada](backups.md#app-busy).
+El apartado **Inactividad antes de la copia** fija cuándo cuenta una app como inactiva para un contenedor cuya copia programada espera a que lo esté: **CPU por debajo de (% de un núcleo)**, **Tráfico por debajo de (Mbit/s)** y **Durante al menos (min)**. Un servidor multimedia cuenta como inactivo cuando no hace streaming, y para un contenedor en la red del host solo cuenta la CPU. La espera en sí se fija en cada contenedor, consulta [Cuando la app está ocupada](backups.md#app-busy).
 
 ## Un calendario propio para un elemento {#own-plan}
 

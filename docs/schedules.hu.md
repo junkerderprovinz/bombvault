@@ -68,7 +68,7 @@ Frissített konténerenként egy üzenet a **Beállítások, Értesítések** al
 
 ## Nyugalom a mentés előtt {#idle}
 
-A **Nyugalom biztonsági mentés előtt** kártya azt állítja be, mikor számít egy alkalmazás tétlennek egy olyan konténernél, amelynek ütemezett mentése rá vár: **CPU ez alatt (egy mag %-a)**, **Forgalom ez alatt (Mbit/s)** és **Legalább (perc)**. Egy médiaszerver tétlennek számít, ha nem streamel, a hosthálózaton lévő konténernél pedig csak a CPU számít. Magát a várakozást minden konténernél külön állítod, lásd: [Ha az alkalmazás foglalt](backups.md#app-busy).
+A **Nyugalom biztonsági mentés előtt** rész azt állítja be, mikor számít egy alkalmazás tétlennek egy olyan konténernél, amelynek ütemezett mentése rá vár: **CPU ez alatt (egy mag %-a)**, **Forgalom ez alatt (Mbit/s)** és **Legalább (perc)**. Egy médiaszerver tétlennek számít, ha nem streamel, a hosthálózaton lévő konténernél pedig csak a CPU számít. Magát a várakozást minden konténernél külön állítod, lásd: [Ha az alkalmazás foglalt](backups.md#app-busy).
 
 ## Saját terv egy elemhez {#own-plan}
 

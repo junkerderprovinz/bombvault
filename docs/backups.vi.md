@@ -161,7 +161,7 @@ Một bản sao lưu dừng container của nó, nên một bản theo lịch c�
 
 Một bản sao lưu đang chờ được ghi là **Đã hoãn**, màu hổ phách, và phần còn lại của lần chạy vẫn tiếp tục. Tổng quan, danh sách và mục hiển thị nó cùng lần thử tiếp theo, còn cảnh báo trễ hạn và trạng thái bảo vệ chờ nó đến hạn chót. Bạn nhận một thông báo khi nó bị hoãn và một khi nó kết thúc, không phải một thông báo mỗi lần thử. Một lần thử chờ trong lúc một bản sao lưu khác chạy, và việc chờ tiếp tục sau khi khởi động lại. Một bản sao lưu bạn tự bắt đầu luôn chạy ngay, dù bằng **Sao lưu ngay**, **Thử lại**, một lựa chọn, API hay MCP, và một bản chạy qua sẽ kết thúc việc chờ đang treo.
 
-Tab Cài đặt của container cũng có một cách cũ hơn, đơn giản hơn: **Chờ đến khi ứng dụng rảnh** với **Chờ tối đa (giờ)**. Bản sao lưu bắt đầu ngay khi ứng dụng rảnh, điều mà thẻ **Rảnh trước khi sao lưu** trong **Cài đặt, Lịch trình** định nghĩa. Các thành viên của một stack Compose đến hạn trong cùng lần chạy chờ cùng nhau, và bản sao lưu đang chờ không giữ khóa nào, nên các container khác cứ đi tiếp.
+Tab Cài đặt của container cũng có một cách cũ hơn, đơn giản hơn: **Chờ đến khi ứng dụng rảnh** với **Chờ tối đa (giờ)**. Bản sao lưu bắt đầu ngay khi ứng dụng rảnh, điều mà mục **Rảnh trước khi sao lưu** trong **Cài đặt, Lịch trình** định nghĩa. Các thành viên của một stack Compose đến hạn trong cùng lần chạy chờ cùng nhau, và bản sao lưu đang chờ không giữ khóa nào, nên các container khác cứ đi tiếp.
 
 ![Thẻ Khi ứng dụng đang bận của một container Plex với kiểm tra hoạt động đã thiết lập.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![Thẻ Khi ứng dụng đang bận của một container Plex với kiểm tra hoạt động đã thiết lập.](assets/screenshots/backups/app-busy-light.png#only-light)

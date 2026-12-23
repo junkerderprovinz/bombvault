@@ -68,7 +68,7 @@ Zpráva za každý aktualizovaný kontejner se nastavuje v **Nastavení, Oznáme
 
 ## Klid před zálohou {#idle}
 
-Karta **Klid před zálohou** určuje, kdy se aplikace počítá jako v klidu, pro kontejner, jehož plánovaná záloha na to čeká: **CPU pod (% jádra)**, **Provoz pod (Mbit/s)** a **Aspoň (min)**. Mediální server se počítá jako v klidu, když nestreamuje, a u kontejneru v síti hostitele se počítá jen CPU. Samotné čekání se nastavuje u každého kontejneru, viz [Když je aplikace zaneprázdněná](backups.md#app-busy).
+Část **Klid před zálohou** určuje, kdy se aplikace počítá jako v klidu, pro kontejner, jehož plánovaná záloha na to čeká: **CPU pod (% jádra)**, **Provoz pod (Mbit/s)** a **Aspoň (min)**. Mediální server se počítá jako v klidu, když nestreamuje, a u kontejneru v síti hostitele se počítá jen CPU. Samotné čekání se nastavuje u každého kontejneru, viz [Když je aplikace zaneprázdněná](backups.md#app-busy).
 
 ## Vlastní plán pro jednu položku {#own-plan}
 

@@ -68,7 +68,7 @@ Eine Nachricht pro aktualisiertem Container legst du unter **Einstellungen, Bena
 
 ## Ruhe vor der Sicherung {#idle}
 
-Die Karte **Ruhe vor der Sicherung** legt fest, wann eine App als untätig gilt, bei einem Container, dessen geplante Sicherung darauf wartet: **CPU unter (% eines Kerns)**, **Verkehr unter (Mbit/s)** und **Mindestens (Min.)**. Ein Mediaserver gilt als untätig, wenn er nicht streamt, und bei einem Container im Host-Netzwerk zählt nur die CPU. Das Warten selbst wird an jedem Container eingestellt, siehe [Wenn die App beschäftigt ist](backups.md#app-busy).
+Der Abschnitt **Ruhe vor der Sicherung** legt fest, wann eine App als untätig gilt, bei einem Container, dessen geplante Sicherung darauf wartet: **CPU unter (% eines Kerns)**, **Verkehr unter (Mbit/s)** und **Mindestens (Min.)**. Ein Mediaserver gilt als untätig, wenn er nicht streamt, und bei einem Container im Host-Netzwerk zählt nur die CPU. Das Warten selbst wird an jedem Container eingestellt, siehe [Wenn die App beschäftigt ist](backups.md#app-busy).
 
 ## Ein eigener Plan für einen Eintrag {#own-plan}
 

@@ -68,7 +68,7 @@ En besked pr. opdateret container indstilles under **Indstillinger, Notifikation
 
 ## Ro før sikkerhedskopiering {#idle}
 
-Kortet **Ro før sikkerhedskopiering** sætter, hvornår en app regnes for rolig for en container, hvis planlagte sikkerhedskopiering venter på den: **CPU under (% af en kerne)**, **Trafik under (Mbit/s)** og **I mindst (min)**. En medieserver regnes for rolig, når den ikke streamer, og for en container på værtsnetværket tæller kun CPU. Selve ventetiden indstilles på hver container, se [Når appen er optaget](backups.md#app-busy).
+Delen **Ro før sikkerhedskopiering** sætter, hvornår en app regnes for rolig for en container, hvis planlagte sikkerhedskopiering venter på den: **CPU under (% af en kerne)**, **Trafik under (Mbit/s)** og **I mindst (min)**. En medieserver regnes for rolig, når den ikke streamer, og for en container på værtsnetværket tæller kun CPU. Selve ventetiden indstilles på hver container, se [Når appen er optaget](backups.md#app-busy).
 
 ## En egen plan til én post {#own-plan}
 

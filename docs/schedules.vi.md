@@ -68,7 +68,7 @@ Tin nhắn cho từng container được cập nhật được đặt trong **C�
 
 ## Rảnh trước khi sao lưu {#idle}
 
-Thẻ **Rảnh trước khi sao lưu** đặt khi nào một ứng dụng được coi là rảnh đối với container có bản sao lưu theo lịch đang chờ nó: **CPU dưới (% một lõi)**, **Lưu lượng dưới (Mbit/s)** và **Trong ít nhất (phút)**. Một máy chủ media được coi là rảnh khi nó không phát, và với container trên mạng của máy chủ thì chỉ CPU được tính. Việc chờ được đặt trên từng container, xem [Khi ứng dụng đang bận](backups.md#app-busy).
+Mục **Rảnh trước khi sao lưu** đặt khi nào một ứng dụng được coi là rảnh đối với container có bản sao lưu theo lịch đang chờ nó: **CPU dưới (% một lõi)**, **Lưu lượng dưới (Mbit/s)** và **Trong ít nhất (phút)**. Một máy chủ media được coi là rảnh khi nó không phát, và với container trên mạng của máy chủ thì chỉ CPU được tính. Việc chờ được đặt trên từng container, xem [Khi ứng dụng đang bận](backups.md#app-busy).
 
 ## Kế hoạch riêng cho một mục {#own-plan}
 

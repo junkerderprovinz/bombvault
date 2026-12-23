@@ -12,7 +12,7 @@ This page lists every tile and its cards, and links to the page that explains ea
 ## General {#general}
 
 - **Sections** switches each section on or off: **Containers**, **VMs**, **Flash**, **Folders**, **ZFS datasets** and **Self-backup**. A section that is off is not backed up on any schedule, an entry's own plan included, and its entries do not count. **Back up now** still works. **Flash** shows on Unraid only.
-- **Containers** holds what applies to every container, such as **Automatic database dumps**. Anything that affects one container is on its page. See [Database dumps](backups.md#database-dumps).
+    - **Automatic database dumps** applies to every container. Anything that affects one container is on its page. See [Database dumps](backups.md#database-dumps).
 
 ## Look {#look}
 
@@ -24,27 +24,27 @@ BombVault keeps the look on the server. A browser that comes for the first time 
 
 ## Schedule {#schedule}
 
-**Week**, **Full backup** with **When backups run**, **Catch up missed backups after start** and **Commands before and after**, **Plans per section** with **Off-site copies per section**, **Scheduled entries**, **Order** with **Restart after backup**, **Snapshot instead of stop**, **Updates after the backup** and **Idle before backup**. See [Schedules](schedules.md).
+**Week**, **Full backup** with **When backups run**, **Catch up missed backups after start** and **Commands before and after**, **Plans per section** with **Off-site copies per section**, **Scheduled entries**, **Order** with **Restart after backup**, and **Containers** with **Stop containers on ZFS only for a snapshot**, **Updates after the backup** and **Idle before backup**. See [Schedules](schedules.md).
 
 ## Storage locations {#storage-locations}
 
-- **Also show in the sidebar** pins the Storage locations page to the sidebar.
 - The list of your storage locations, with **Add storage location**. A click opens a location's page, see [The page of a storage location](offsite-recovery.md#location-page).
+    - **Also show in the sidebar** pins the Storage locations page to the sidebar.
 - **Sign-ins**: the saved sign-ins with the default star, see [Sign-ins](offsite-recovery.md#sign-ins).
 - **Storage locations per section**: the 3-2-1 flow, where every line is a switch, see [Defaults per section](offsite-recovery.md#placement-defaults).
 - **Repositories**: repositories made for single entries, see [Placement per entry](offsite-recovery.md#placement).
 - **How long to keep** points to the storage locations, where retention is set, and **Preview** shows **What the next run would remove**, per repository and per entry, before it happens. It changes nothing and locks nothing, so it answers even while a backup runs.
 - **Off-site copies**: one row per section with **Test connection**, **Replicate now** and **Set up** or **Edit**, and **No off-site copies** while no section copies off-site, see [Off-site copies](offsite-recovery.md#off-site-copies).
-- **Off-site bandwidth**: **Upload limit (KiB/s)** and **Download limit (KiB/s)** for every copy. 0 means unlimited.
+    - **Off-site bandwidth**: **Upload limit (KiB/s)** and **Download limit (KiB/s)** for every copy. 0 means unlimited.
 
 The **Streaming** card, which lowers the upload limit while Plex, Jellyfin or Emby stream, sits on the Storage locations page itself.
 
 ## Restore {#restore}
 
-- A link to the **Restore** page.
 - **Restore folders**: the **Default restore folder** for a restore into a folder, with **Subfolder per section** and an **Exception** per section. See [Where a restore into a folder goes](restore.md#folders).
 - **Container registries**: sign-ins for private registries, such as a sponsor-gated `ghcr.io` image. A restore uses them to pull a missing image, and an update after the backup to check for a newer one. Public images are pulled without one. **Add registry** offers public registries, self-hosted ones, those at a cloud provider and **Other registry** for any address.
 - **For emergencies**: **Download recovery kit**, which needs a login password. See [Recovery kit](offsite-recovery.md#recovery-kit).
+    - A link to the **Restore** page.
 
 ## Notifications {#notifications}
 
@@ -70,13 +70,13 @@ Several things need a login password, such as the recovery kit and key deposits.
 
 ## Instances {#instances}
 
-- **Also show in the sidebar** pins the Instances page to the sidebar.
 - **Multiple servers** switches on the parts of a group: **Instances**, the page with a card for every member, **Receiver** and **Pull**. See [Instances and roles](offsite-recovery.md#roles).
-- A link to the Instances page, with the parts that are on.
+    - A link to the Instances page, with the parts that are on.
+    - **Also show in the sidebar** pins the Instances page to the sidebar.
 
 ## Pairing {#pairing}
 
-**Pairing** with the step cards and **Generate phrase** or **Enter phrase**. Once BombVault is on a phrase, the **Fortress** card holds this instance's name, **Show phrase**, **Change** and **Leave**, and the same words bring your instances, your phones and the other apps of the family in. **Leave fortress** takes this instance out of the fortress for now after a second press, and **Join again** brings it back. **Leave** sits under **This server in the group** and leaves the group as well. Below it come the devices that wait for **Approve**, the members as the cards of the Instances page, the other apps of the fortress with a switch for every permission between the apps and **Give backups back to apps**, and the **Relay** card with its three forms and **What the relay sees**. See [Pairing instances](offsite-recovery.md#pairing) and [The fortress](offsite-recovery.md#fortress).
+**Pairing** with the step cards and **Generate phrase** or **Enter phrase**. Once BombVault is on a phrase, the **This instance** card holds its name, **Show phrase** and **Change**, and the same words bring your instances, your phones and the other apps of the family in. **Leave fortress** takes this instance out of the fortress for now after a second press, and **Join again** brings it back. **Leave** sits under **This server in the group** and leaves the group as well. Below it come the devices that wait for **Approve**, the members as the cards of the Instances page, the other apps of the fortress with a switch for every permission between the apps and **Give backups back to apps**, and the **Relay** card with its three forms and **What the relay sees**. See [Pairing instances](offsite-recovery.md#pairing) and [The fortress](offsite-recovery.md#fortress).
 
 ## Integrations {#integrations}
 

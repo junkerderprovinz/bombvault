@@ -12,7 +12,7 @@ Trang này liệt kê mọi ô cùng các thẻ của nó, và liên kết tới
 ## Chung {#general}
 
 - **Phần** bật hoặc tắt từng phần: **Containers**, **VMs**, **Flash**, **Thư mục**, **Tập dữ liệu ZFS** và **Tự sao lưu**. Một phần đã tắt thì không được sao lưu theo bất kỳ lịch nào, kể cả kế hoạch riêng của một mục, và các mục của nó không được tính. **Sao lưu ngay** vẫn hoạt động. **Flash** chỉ hiện trên Unraid.
-- **Containers** chứa những gì áp dụng cho mọi container, chẳng hạn **Tự động kết xuất cơ sở dữ liệu**. Bất cứ thứ gì ảnh hưởng tới một container thì nằm trên trang của nó. Xem [Kết xuất cơ sở dữ liệu](backups.md#database-dumps).
+    - **Tự động kết xuất cơ sở dữ liệu** áp dụng cho mọi container. Bất cứ thứ gì ảnh hưởng tới một container thì nằm trên trang của nó. Xem [Kết xuất cơ sở dữ liệu](backups.md#database-dumps).
 
 ## Giao diện {#look}
 
@@ -24,27 +24,27 @@ BombVault giữ giao diện trên máy chủ. Một trình duyệt lần đầu 
 
 ## Lịch trình {#schedule}
 
-**Tuần**, **Sao lưu toàn bộ** với **Khi nào sao lưu chạy**, **Chạy bù các bản sao lưu bị bỏ lỡ sau khi khởi động** và **Lệnh trước và sau**, **Lịch trình theo phần** với **Bản sao ngoài site theo phần**, **Mục trong lịch trình**, **Thứ tự** với **Khởi động lại sau khi sao lưu**, **Ảnh chụp thay cho dừng**, **Cập nhật sau khi sao lưu** và **Rảnh trước khi sao lưu**. Xem [Lịch trình](schedules.md).
+**Tuần**, **Sao lưu toàn bộ** với **Khi nào sao lưu chạy**, **Chạy bù các bản sao lưu bị bỏ lỡ sau khi khởi động** và **Lệnh trước và sau**, **Lịch trình theo phần** với **Bản sao ngoài site theo phần**, **Mục trong lịch trình**, **Thứ tự** với **Khởi động lại sau khi sao lưu**, **Containers** với **Chỉ dừng container trên ZFS để chụp ảnh**, **Cập nhật sau khi sao lưu** và **Rảnh trước khi sao lưu**. Xem [Lịch trình](schedules.md).
 
 ## Đích sao lưu {#storage-locations}
 
-- **Hiện cả trong thanh bên** ghim trang Đích sao lưu vào thanh bên.
 - Danh sách các đích sao lưu của bạn, với **Thêm đích**. Bấm vào để mở trang của một đích, xem [Trang của một đích sao lưu](offsite-recovery.md#location-page).
+    - **Hiện cả trong thanh bên** ghim trang Đích sao lưu vào thanh bên.
 - **Thông tin đăng nhập**: các thông tin đăng nhập đã lưu với ngôi sao mặc định, xem [Thông tin đăng nhập](offsite-recovery.md#sign-ins).
 - **Đích theo phần**: luồng 3-2-1, nơi mỗi dòng là một công tắc, xem [Mặc định theo phần](offsite-recovery.md#placement-defaults).
 - **Kho**: các kho được tạo cho từng mục, xem [Vị trí theo từng mục](offsite-recovery.md#placement).
 - **Giữ trong bao lâu** chỉ tới các đích sao lưu, nơi chính sách lưu giữ được đặt, và **Xem trước** hiện **Những gì lần chạy tới sẽ xóa**, theo từng kho và từng mục, trước khi nó xảy ra. Nó không thay đổi hay khóa gì cả, nên trả lời được ngay cả khi một bản sao lưu đang chạy.
 - **Bản sao ngoài site**: mỗi phần một dòng với **Kiểm tra kết nối**, **Sao chép ngay** và **Thiết lập** hoặc **Chỉnh sửa**, xem [Bản sao ngoài site](offsite-recovery.md#off-site-copies).
-- **Băng thông off-site**: **Giới hạn tải lên (KiB/s)** và **Giới hạn tải xuống (KiB/s)** cho mọi bản sao. 0 nghĩa là không giới hạn.
+    - **Băng thông off-site**: **Giới hạn tải lên (KiB/s)** và **Giới hạn tải xuống (KiB/s)** cho mọi bản sao. 0 nghĩa là không giới hạn.
 
 Thẻ **Phát trực tuyến**, giảm giới hạn tải lên khi Plex, Jellyfin hoặc Emby đang phát, nằm ngay trên trang Đích sao lưu.
 
 ## Khôi phục {#restore}
 
-- Một liên kết tới trang **Khôi phục**.
 - **Thư mục khôi phục**: **Thư mục khôi phục mặc định** cho một lần khôi phục vào thư mục, với **Thư mục con cho mỗi phần** và một **Ngoại lệ** cho mỗi phần. Xem [Một lần khôi phục vào thư mục đi đâu](restore.md#folders).
 - **Registry container**: thông tin đăng nhập cho các registry riêng, chẳng hạn một image `ghcr.io` dành cho nhà tài trợ. Một lần khôi phục dùng chúng để kéo image còn thiếu, và một lần cập nhật sau khi sao lưu dùng để kiểm tra bản mới hơn. Image công khai được kéo mà không cần. **Thêm registry** đưa ra các registry công khai, loại tự lưu trữ, loại ở nhà cung cấp đám mây và **Registry khác** cho bất kỳ địa chỉ nào.
 - **Cho trường hợp khẩn cấp**: **Tải bộ khôi phục**, cần mật khẩu đăng nhập. Xem [Bộ khôi phục](offsite-recovery.md#recovery-kit).
+    - Một liên kết tới trang **Khôi phục**.
 
 ## Thông báo {#notifications}
 
@@ -70,13 +70,13 @@ Một số việc cần mật khẩu đăng nhập, chẳng hạn bộ khôi ph�
 
 ## Phiên bản {#instances}
 
-- **Hiện cả trong thanh bên** ghim trang Phiên bản vào thanh bên.
 - **Nhiều máy chủ** bật các phần của một nhóm: **Phiên bản**, trang có một thẻ cho mỗi thành viên, **Bộ nhận** và **Kéo về**. Xem [Phiên bản và vai trò](offsite-recovery.md#roles).
-- Một liên kết tới trang Phiên bản, với các phần đang bật.
+    - Một liên kết tới trang Phiên bản, với các phần đang bật.
+    - **Hiện cả trong thanh bên** ghim trang Phiên bản vào thanh bên.
 
 ## Ghép nối {#pairing}
 
-**Ghép nối** với các thẻ từng bước và **Tạo cụm từ** hoặc **Nhập cụm từ**. Khi BombVault đã có cụm từ, thẻ **Pháo đài** chứa tên của phiên bản này, **Hiện cụm từ**, **Đổi** và **Rời đi**, và cùng những từ đó đưa các phiên bản, điện thoại của bạn và các ứng dụng khác trong gia đình vào. **Rời pháo đài** tạm đưa phiên bản này ra khỏi pháo đài sau lần nhấn thứ hai, và **Tham gia lại** đưa nó trở lại. **Rời đi** nằm dưới **Máy chủ này trong nhóm** và rời cả nhóm. Bên dưới là các thiết bị đang chờ **Duyệt**, các thành viên dưới dạng các thẻ của trang Phiên bản, các ứng dụng khác trong pháo đài với một công tắc cho mỗi quyền giữa các ứng dụng và **Trả bản sao lưu về cho ứng dụng**, và thẻ **Relay** với ba dạng của nó và **Những gì relay thấy**. Xem [Ghép nối các phiên bản](offsite-recovery.md#pairing) và [Pháo đài](offsite-recovery.md#fortress).
+**Ghép nối** với các thẻ từng bước và **Tạo cụm từ** hoặc **Nhập cụm từ**. Khi BombVault đã có cụm từ, thẻ **Phiên bản này** chứa tên của nó, **Hiện cụm từ** và **Đổi**, và cùng những từ đó đưa các phiên bản, điện thoại của bạn và các ứng dụng khác trong gia đình vào. **Rời pháo đài** tạm đưa phiên bản này ra khỏi pháo đài sau lần nhấn thứ hai, và **Tham gia lại** đưa nó trở lại. **Rời đi** nằm dưới **Máy chủ này trong nhóm** và rời cả nhóm. Bên dưới là các thiết bị đang chờ **Duyệt**, các thành viên dưới dạng các thẻ của trang Phiên bản, các ứng dụng khác trong pháo đài với một công tắc cho mỗi quyền giữa các ứng dụng và **Trả bản sao lưu về cho ứng dụng**, và thẻ **Relay** với ba dạng của nó và **Những gì relay thấy**. Xem [Ghép nối các phiên bản](offsite-recovery.md#pairing) và [Pháo đài](offsite-recovery.md#fortress).
 
 ## Tích hợp {#integrations}
 

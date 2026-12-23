@@ -68,7 +68,7 @@ Un message par conteneur mis à jour se règle sous **Paramètres, Notifications
 
 ## Repos avant la sauvegarde {#idle}
 
-La carte **Repos avant la sauvegarde** fixe quand une application compte comme au repos, pour un conteneur dont la sauvegarde planifiée l'attend : **CPU sous (% d'un cœur)**, **Trafic sous (Mbit/s)** et **Pendant au moins (min)**. Un serveur multimédia compte comme au repos quand il ne diffuse pas, et pour un conteneur sur le réseau de l'hôte, seul le CPU compte. L'attente elle-même se règle sur chaque conteneur, voir [Quand l'application est occupée](backups.md#app-busy).
+La partie **Repos avant la sauvegarde** fixe quand une application compte comme au repos, pour un conteneur dont la sauvegarde planifiée l'attend : **CPU sous (% d'un cœur)**, **Trafic sous (Mbit/s)** et **Pendant au moins (min)**. Un serveur multimédia compte comme au repos quand il ne diffuse pas, et pour un conteneur sur le réseau de l'hôte, seul le CPU compte. L'attente elle-même se règle sur chaque conteneur, voir [Quand l'application est occupée](backups.md#app-busy).
 
 ## Un planning propre pour un élément {#own-plan}
 

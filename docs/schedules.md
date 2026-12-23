@@ -68,7 +68,7 @@ A message per updated container is set under **Settings, Notifications** with **
 
 ## Idle before backup {#idle}
 
-The **Idle before backup** card sets when an app counts as idle for a container whose scheduled backup waits for it: **CPU below (% of a core)**, **Traffic below (Mbit/s)** and **For at least (min)**. A media server counts as idle when it is not streaming, and for a container on the host network only CPU counts. The waiting itself is set on each container, see [When the app is busy](backups.md#app-busy).
+**Idle before backup**, in the **Containers** card, sets when an app counts as idle for a container whose scheduled backup waits for it: **CPU below (% of a core)**, **Traffic below (Mbit/s)** and **For at least (min)**. A media server counts as idle when it is not streaming, and for a container on the host network only CPU counts. The waiting itself is set on each container, see [When the app is busy](backups.md#app-busy).
 
 ## An own plan for one entry {#own-plan}
 
