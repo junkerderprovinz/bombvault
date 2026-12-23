@@ -37,7 +37,7 @@ private val INK = Color(0xFF161616)
 private const val BITCOIN = "bc1q078lt57t4n5zq5md3knz3ythum0w78zmjw5eda"
 
 // Goes up together with the dependency in app/build.gradle.kts.
-private const val GLIMSTONE = "5.3.4"
+private const val GLIMSTONE = "5.3.5"
 
 @Composable
 fun InfoPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.string.ui_set_info)) {
