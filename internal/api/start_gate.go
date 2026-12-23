@@ -6,7 +6,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
-	"sync"
+	"strconv"
 	"time"
 
 	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
@@ -18,6 +18,10 @@ import (
 // startSecretPause holds the answer to a wrong secret back, so nobody guesses
 // at speed. The next guess waits for it as well.
 var startSecretPause = time.Second
+
+// startWaiters is how many requests wait for the guess before them. Each guess
+// costs the server a second, so more of them would only keep the owner out.
+const startWaiters = 5
 
 // WaitForKey serves a page that asks for the password or a recovery code, on
 // the server's own address, until cfg.Box is open. It fails when ctx ends
@@ -54,7 +58,7 @@ func newStartGate(box *lockbox.Box, spaFS fs.FS, opened func()) http.Handler {
 // takeStartSecret opens the box with the password or the recovery code of a
 // request, one request at a time.
 func takeStartSecret(box *lockbox.Box, opened func()) http.HandlerFunc {
-	var one sync.Mutex
+	queue, turn := make(chan struct{}, startWaiters+1), make(chan struct{}, 1)
 	return func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Secret string `json:"secret"`
@@ -62,8 +66,25 @@ func takeStartSecret(box *lockbox.Box, opened func()) http.HandlerFunc {
 		if !decodeBody(w, r, &body) {
 			return
 		}
-		one.Lock()
-		defer one.Unlock()
+		select {
+		case queue <- struct{}{}:
+			defer func() { <-queue }()
+		default:
+			w.Header().Set("Retry-After", strconv.Itoa(startWaiters))
+			answer := codedFailEnvelope(errors.New("too many attempts, wait a moment and try again"), "startBusy")
+			answer["retry"] = startWaiters
+			writeJSON(w, http.StatusTooManyRequests, answer)
+			return
+		}
+		select {
+		case turn <- struct{}{}:
+			defer func() { <-turn }()
+		case <-r.Context().Done():
+			return
+		}
+		if r.Context().Err() != nil {
+			return
+		}
 		if box.Locked() {
 			err := box.Unlock(body.Secret)
 			if errors.Is(err, sealedkey.ErrWrong) {

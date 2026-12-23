@@ -126,6 +126,65 @@ func TestTheStartPageOpensWithThePasswordOrACode(t *testing.T) {
 	}
 }
 
+// guess sends secret to h under ctx and hands over the answer once it is there.
+func guess(ctx context.Context, h http.Handler, secret string) <-chan *httptest.ResponseRecorder {
+	answer := make(chan *httptest.ResponseRecorder, 1)
+	r := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/start-secret", strings.NewReader(`{"secret":"`+secret+`"}`))
+	r.Header.Set("Content-Type", "application/json")
+	go func() {
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		answer <- w
+	}()
+	return answer
+}
+
+func TestAFloodOfGuessesIsTurnedAwayAndDoesNotKeepTheOwnerOut(t *testing.T) {
+	defer func(d time.Duration) { startSecretPause = d }(startSecretPause)
+	startSecretPause = 300 * time.Millisecond
+	box, _ := movedBox(t, t.TempDir())
+	h := newStartGate(box, startPages(), func() {})
+
+	const flood = 40
+	var answers []<-chan *httptest.ResponseRecorder
+	for range flood {
+		answers = append(answers, guess(t.Context(), h, "a guess"))
+	}
+	refused := 0
+	for _, answer := range answers {
+		w := <-answer
+		if w.Code == http.StatusTooManyRequests && codeIn(t, w) == "startBusy" && w.Header().Get("Retry-After") != "" {
+			refused++
+		} else if w.Code != http.StatusForbidden {
+			t.Errorf("a guess got %d %s", w.Code, w.Body)
+		}
+	}
+	if refused < flood-2*(startWaiters+1) {
+		t.Errorf("%d of %d guesses were turned away", refused, flood)
+	}
+	if w := <-guess(t.Context(), h, startPassword); w.Code != http.StatusOK {
+		t.Fatalf("the owner after the flood: %d %s", w.Code, w.Body)
+	}
+}
+
+func TestAGuessNobodyWaitsForIsNotTried(t *testing.T) {
+	defer func(d time.Duration) { startSecretPause = d }(startSecretPause)
+	startSecretPause = 500 * time.Millisecond
+	box, _ := movedBox(t, t.TempDir())
+	h := newStartGate(box, startPages(), func() {})
+
+	first := guess(t.Context(), h, "a guess")
+	time.Sleep(50 * time.Millisecond)
+	ctx, leave := context.WithCancel(t.Context())
+	gone := guess(ctx, h, startPassword)
+	leave()
+	<-first
+	<-gone
+	if !box.Locked() {
+		t.Fatal("a request whose sender left opened the key")
+	}
+}
+
 func TestAnotherSiteCannotGuessTheStartSecret(t *testing.T) {
 	box, _ := movedBox(t, t.TempDir())
 	h := newStartGate(box, startPages(), func() {})
