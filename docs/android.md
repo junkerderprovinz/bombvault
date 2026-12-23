@@ -52,6 +52,7 @@ With root, BombVault stops an app while it reads its data, so nothing changes ha
 - **Root:** Android lets no app read the data of another one, so without root only the apps themselves are backed up. With root their settings, accounts and saved games come along, and so do the Wi-Fi networks, SMS, the call log and the contacts. Your root manager asks you once, and you can turn root off again on the same page. Some root managers, such as APatch and KernelSU, don't ask. Allow BombVault in their app list first.
 - **Shizuku:** installs restored apps without root and without asking you about each one. You start it yourself after every restart of the phone.
 - **Battery optimisation:** turn it off for BombVault, or Android may stop a backup at night.
+- **Background rules of the phone:** phones from Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung and Asus have rules of their own for apps in the background. The button takes you there. Allow BombVault, or a planned backup may not start.
 
 ### Recovery key {#key}
 
