@@ -768,6 +768,7 @@ function RestoreForm({
             <ConfirmButton
               label={primary.replace("{name}", () => name)}
               labelKey="snapshots.restore"
+              tone="accent"
               glyph={<IconRestore />}
               verb="overwrite"
               question={where === "newDataset" ? t("zfs.restore.newDatasetAsk").replace("{name}", () => newDataset.trim()) : undefined}

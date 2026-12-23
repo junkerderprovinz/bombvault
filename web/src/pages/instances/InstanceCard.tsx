@@ -13,13 +13,17 @@ import { protectionFigures } from "./instancesModel";
 const MARK_BOX = "h-12 w-12 shrink-0 @max-[30rem]/card:h-10 @max-[30rem]/card:w-10";
 
 /** The tile the mark stands on, the card's whole height at its start and
- *  tinted with the card's hue, as on a connected service. */
+ *  filled with the card's accent. Contrast themes would drop the fill and the
+ *  mark with it, so the tile keeps its own colours there. */
 const TILE =
-  "col-start-1 row-span-3 row-start-1 flex w-[5.5rem] items-center justify-center self-stretch bg-stone-surface2 bg-[linear-gradient(var(--item-hue-soft,var(--accent-soft)),var(--item-hue-soft,var(--accent-soft)))] px-5 py-3 @max-[30rem]/card:w-[4.5rem] @max-[30rem]/card:px-4";
+  "col-start-1 row-span-3 row-start-1 flex w-[5.5rem] items-center justify-center self-stretch bg-accent px-5 py-3 text-accentContrast forced-color-adjust-none @max-[30rem]/card:w-[4.5rem] @max-[30rem]/card:px-4";
 
-/** InstanceMark is the BombVault logo on the start edge of a card, as in the sidebar. */
+/** InstanceMark is the BombVault logo on the start edge of a card, in the one ink that reads on the tile. */
 export function InstanceMark() {
-  return <img src={withinBase("/logo.svg")} alt="" aria-hidden="true" draggable={false} className={`block object-contain ${MARK_BOX}`} />;
+  const maskImage = `url("${withinBase("/logo-mono.png")}")`;
+  return (
+    <span aria-hidden="true" className={`block bg-current ${MARK_BOX}`} style={{ maskImage, maskSize: "contain", maskPosition: "center", maskRepeat: "no-repeat" }} />
+  );
 }
 
 /** LogoMark is another app's logo in the same place, from the data URI its
@@ -37,11 +41,10 @@ export function LogoImage({ x, y, size }: { x: number; y: number; size: number }
 export const PHONE_PATH =
   "M5 .8h6a1.6 1.6 0 0 1 1.6 1.6v11.2a1.6 1.6 0 0 1-1.6 1.6H5a1.6 1.6 0 0 1-1.6-1.6V2.4A1.6 1.6 0 0 1 5 .8Zm.6 2.2v8.6h4.8V3Zm2.4 9.6a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Z";
 
-/** GlyphMark stands where the logo would for something that is no BombVault:
- *  a glyph in the card's accent. */
+/** GlyphMark stands where the logo would for something that is no BombVault. */
 export function GlyphMark({ children }: { children: ReactNode }) {
   return (
-    <span className={`grid place-items-center text-[var(--accent-glyph)] [&>svg]:h-full [&>svg]:w-full ${MARK_BOX}`}>
+    <span className={`grid place-items-center [&>svg]:h-full [&>svg]:w-full ${MARK_BOX}`}>
       {children}
     </span>
   );

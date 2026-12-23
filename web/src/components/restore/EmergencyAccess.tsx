@@ -442,6 +442,7 @@ export function EmergencyAccess({
                 <ConfirmButton
                   label={t("emergency.adopt")}
                   labelKey={null}
+                  tone="accent"
                   glyph={<IconKey />}
                   question={t("emergency.takeOverAsk")}
                   warning={t("emergency.takeOverWarn")}

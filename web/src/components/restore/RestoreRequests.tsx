@@ -153,6 +153,7 @@ function RestoreRequestWindow({
           <ConfirmButton
             label={t("pairing.approve")}
             labelKey="pairing.approve"
+            tone="accent"
             question={t("restoreRequest.approveQuestion")}
             glyph={<IconCheck />}
             onConfirm={() => void answer(true)}

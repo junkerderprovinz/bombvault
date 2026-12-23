@@ -114,6 +114,7 @@ export function ConfirmDialog({
             <ConfirmButton
               label={confirmLabel}
               labelKey={confirmLabelKey ?? null}
+              tone="accent"
               glyph={confirmGlyph}
               verb={confirmAsk.verb}
               question={confirmAsk.question}
