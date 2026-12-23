@@ -23,8 +23,17 @@ function sources(dir: string): string[] {
 // The field washes of index.css: rest on a card, rest in a well, and focus.
 const WASHES = {
   dark: { toward: "white", rest: 0.075, well: 0.09, focus: 0.13 },
-  light: { toward: "black", rest: 0.05, well: 0.06, focus: 0 },
+  light: { toward: "black", rest: 0.05, well: 0.06, focus: 0.14 },
 } as const;
+
+describe("a focused field on the light theme", () => {
+  it("takes a wash of the accent, and of its own hue in a rainbow position", () => {
+    const steps = [...CSS.matchAll(/--field-focus:\s*([^;]+);/g)].map((m) => m[1]);
+    expect(steps).toHaveLength(2);
+    for (const step of steps) expect(step).toMatch(/^light-dark\(color-mix\(in srgb, var\(--accent\) 14%, transparent\),/);
+    expect(CSS).toMatch(/\[data-rainbow\] \.glim-hue \{\s*--accent: var\(--item-hue\);[^}]*--field-focus:/);
+  });
+});
 
 describe("a field's placeholder", () => {
   for (const [theme, selector] of [
@@ -43,7 +52,8 @@ describe("a field's placeholder", () => {
           surface3: tokens["stone-surface3"],
           rest: washed(tokens["stone-surface"], wash.toward, wash.rest),
           well: washed(tokens["stone-surface2"], wash.toward, wash.well),
-          focus: theme === "light" ? "#ffffff" : washed(tokens["stone-surface"], wash.toward, wash.focus),
+          focus: washed(tokens["stone-surface"], theme === "light" ? accent : wash.toward, wash.focus),
+          "focus in a well": washed(tokens["stone-surface2"], theme === "light" ? accent : wash.toward, wash.focus),
         };
         for (const [name, fill] of Object.entries(fills)) {
           const r = contrastRatio(tokens["field-placeholder"], fill);
