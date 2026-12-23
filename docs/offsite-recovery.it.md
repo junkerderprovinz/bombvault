@@ -652,7 +652,7 @@ Ogni server scrive i suoi backup sotto un host restic proprio: `bv-` e dodici ca
 
 ### Sigillare il kit {#sealing-the-kit}
 
-Se hai attivato **Cifra le esportazioni con age** in **Impostazioni, Sistema**, anche il kit viene sigillato con essa e si scarica come `bombvault-recovery-kit.md.age`. È in formato ASCII armor invece che binario, quindi è ancora testo semplice: incollarlo in un gestore di password o stamparlo funziona esattamente come prima, il contenuto è illeggibile senza la tua chiave.
+Se le tue esportazioni vengono ancora sigillate per le tue chiavi age, lo è anche il kit, che si scarica come `bombvault-recovery-kit.md.age`. È in formato ASCII armor invece che binario, quindi è ancora testo semplice: incollarlo in un gestore di password o stamparlo funziona esattamente come prima, il contenuto è illeggibile senza la tua chiave.
 
 !!! warning "Non conservare la chiave age dentro il kit"
     Per aprire un kit sigillato ti serve la tua chiave **privata** age. Tienila in un posto che non dipenda dal kit stesso, altrimenti avrai due cose da recuperare invece di una. Sigillare vale la pena quando il kit è conservato in un posto che non controlli del tutto (un gestore di password condiviso, note nel cloud, una stampa in ufficio). Un kit nella tua cassaforte è già protetto dalla cassaforte.

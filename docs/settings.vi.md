@@ -94,7 +94,7 @@ Một số việc cần mật khẩu đăng nhập, chẳng hạn bộ khôi ph�
 
 ## Hệ thống {#system}
 
-- **Xuất / nhập cài đặt**: toàn bộ cấu hình của bạn dưới dạng một tệp JSON di động, có hoặc không có thông tin xác thực. Nhập sẽ hiện **Tệp này chứa** trước và bỏ qua các liên kết tới đích sao lưu đã không còn. **Mã hóa bản xuất bằng age** niêm phong các bản xuất thuần, ZIP của flash và bộ khôi phục cho **Người nhận age** mà bạn liệt kê. Xem [Cài đặt di động](configuration.md#portable-settings-export-and-import).
+- **Xuất / nhập cài đặt**: toàn bộ cấu hình của bạn dưới dạng một tệp JSON di động, có hoặc không có thông tin xác thực. Nhập sẽ hiện **Tệp này chứa** trước và bỏ qua các liên kết tới đích sao lưu đã không còn. Khi đã đặt mật khẩu đăng nhập, tệp được khóa bằng mật khẩu đó, và công tắc **Thông tin đăng nhập** quyết định có đưa chúng vào hay không. Xem [Cài đặt di động](configuration.md#portable-settings-export-and-import).
 - **Hiệu năng**: **Luồng CPU (0 = tất cả)**, **Giới hạn kích thước bộ nhớ đệm (MB, 0 = không giới hạn)** cho bộ nhớ đệm của restic dưới `/config`, và **Giới hạn bộ nhớ mỗi bản sao lưu (MiB, 0 = không)**, một giới hạn mềm khiến một bản sao lưu lớn chạy chậm lại thay vì bị kết thúc vì hết bộ nhớ.
 
 ## Thông tin {#info}

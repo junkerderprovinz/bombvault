@@ -95,7 +95,7 @@ Jos kontin verkkoa ei ole olemassa, bridge-verkko, jonka varmuuskopio tallensi, 
 
 ## Selkeä vienti epäonnistui tiedoston kirjoittamisen sijaan {#a-plain-export-failed-instead-of-writing-a-file}
 
-Jos **Salaa viennit age:lla** on päällä kohdassa **Asetukset, Järjestelmä** mutta kelvollista vastaanottajaa ei ole asetettu, vienti epäonnistuu selkeään virheeseen sen sijaan, että kirjoittaisi selkotekstiä. Lisää kelvollinen vastaanottaja (age-julkinen avain tai SSH-julkinen avain) tai kytke salaus pois, jos tarkoitat viennin olevan selkotekstiä. Katso [Selkeät viennit](backups.md#exports).
+Näin käy, kun vientisi sinetöidään yhä omille age-avaimillesi eikä mikään niistä ole kelvollinen. Poista ne kohdassa **Asetukset, Järjestelmä**. Kirjautumissalasana lukitsee viennit ilman avaimia. Katso [Selkeät viennit](backups.md#exports).
 
 ## Tietokantavedos epäonnistui {#a-database-dump-failed}
 

@@ -95,7 +95,7 @@ Jeśli sieć kontenera nie istnieje, sieć bridge, którą kopia zapisała, na p
 
 ## Jawny eksport zawiódł zamiast zapisać plik {#a-plain-export-failed-instead-of-writing-a-file}
 
-Jeśli **Szyfruj eksporty za pomocą age** jest włączone w **Ustawienia, System**, ale nie ustawiono prawidłowego odbiorcy, eksport kończy się czytelnym błędem zamiast zapisać tekst jawny. Dodaj prawidłowego odbiorcę (klucz publiczny age lub klucz publiczny SSH) albo wyłącz szyfrowanie, jeśli chcesz, aby eksport był w postaci jawnej. Zobacz [Zwykłe eksporty](backups.md#exports).
+Dzieje się tak, gdy Twoje eksporty są nadal pieczętowane dla Twoich własnych kluczy age i żaden z nich nie jest prawidłowy. Usuń je w **Ustawienia, System**. Hasło logowania blokuje eksporty bez żadnych kluczy. Zobacz [Zwykłe eksporty](backups.md#exports).
 
 ## Zrzut bazy danych się nie udał {#a-database-dump-failed}
 

@@ -189,7 +189,13 @@ restic blijft de motor, maar een export geeft je een kopie die noch BombVault no
 - **Container exporteren** en **VM exporteren** onder **Meer** op de pagina van een item schrijven een kopie weg zoals het nu is, naast het repository: de back-upmappen van de container plus zijn Unraid-template, of de schijfimages van de VM plus zijn definitie, te herstellen met `virsh define`.
 - **Exporteren** op een snapshot schrijft een opgeslagen back-up weg naar de exportmap op de server, als tar, zip of een eigen restic-repository, en kan één snapshot of alle snapshots nemen. Een flashback-up en een zelf-back-up bevatten sleutels, dus het exporteren ervan vraagt een inlogwachtwoord en een aanmelding op de instantie.
 
-Exports zijn standaard gewone bestanden. **Exports versleutelen met age** onder **Instellingen, Systeem** verzegelt ze, de flash-ZIP inbegrepen, voor de ontvangers die je opgeeft, elk een publieke age-sleutel of een publieke SSH-sleutel. Je ontsleutelt ze later buiten de server met de bijbehorende privésleutel. Staat versleuteling aan en is er geen geldige ontvanger, dan mislukt een export met een duidelijke fout in plaats van ooit gewone bestanden te schrijven.
+Is er een inlogwachtwoord ingesteld, dan vergrendelt BombVault tar- en ZIP-exports ermee, de flash-ZIP inbegrepen. Elk bestand eindigt dan op `.age` en ernaast ligt een klein sleutelbestand met de naam `open-with-password-….key`. Met dat bestand, je wachtwoord en [age](https://age-encryption.org) 1.3 of nieuwer open je de export op elke computer zonder BombVault:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age vraagt om het wachtwoord en schrijft het bestand. Een flashback-up die je downloadt, komt als één ZIP met beide bestanden erin. Bewaar het sleutelbestand bij zijn exports: na een wachtwoordwijziging krijgen nieuwe exports een nieuw sleutelbestand, en oudere gaan nog steeds open met hun eigen bestand en het wachtwoord van toen. Zonder inlogwachtwoord zijn exports gewone bestanden. Je eigen age-sleutels uit een eerdere versie blijven werken tot je ze verwijdert onder **Instellingen, Systeem**.
 
 ## Wat een run je vertelt {#run-notes}
 

@@ -189,7 +189,13 @@ restic forbliver motoren, men en eksport giver dig en kopi, der hverken kræver 
 - **Eksporter container** og **Eksporter VM** under **Mere** på en posts side skriver en kopi, som den er lige nu, ved siden af repositoryet: containerens sikkerhedskopierede mapper plus dens Unraid-skabelon, eller VM'ens diskimages plus dens definition, som kan gendannes med `virsh define`.
 - **Eksporter** på et gendannelsespunkt skriver en gemt sikkerhedskopi til eksportmappen på serveren, som tar, zip eller et restic-repository for sig, og kan tage ét gendannelsespunkt eller alle. En flash-sikkerhedskopi og en auto-sikkerhedskopi indeholder nøgler, så eksport af dem kræver en login-adgangskode og en login på instansen.
 
-Eksporter er almindelige filer som standard. **Krypter eksporter med age** under **Indstillinger, System** forsegler dem, flash-ZIP'en inklusive, til de modtagere, du angiver, hver en offentlig age-nøgle eller en offentlig SSH-nøgle. Du dekrypterer dem senere uden for boksen med den tilhørende private nøgle. Med kryptering slået til og uden en gyldig modtager mislykkes en eksport med en tydelig fejl i stedet for nogensinde at skrive almindelige filer.
+Når der er angivet en login-adgangskode, låser BombVault tar- og ZIP-eksporter med den, også flash-ZIP'en. Hver fil ender så på `.age`, og ved siden af ligger en lille nøglefil med navnet `open-with-password-….key`. Med den, din adgangskode og [age](https://age-encryption.org) 1.3 eller nyere åbner du eksporten på enhver computer uden BombVault:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age spørger om adgangskoden og skriver filen. En flash-sikkerhedskopi, du downloader, kommer som én ZIP med begge filer i. Behold nøglefilen sammen med dens eksporter: efter et skift af adgangskode får nye eksporter en ny nøglefil, og ældre åbnes stadig med deres egen og den daværende adgangskode. Uden login-adgangskode er eksporter almindelige filer. Dine egne age-nøgler fra en tidligere version virker, indtil du fjerner dem under **Indstillinger, System**.
 
 ## Hvad en kørsel fortæller dig {#run-notes}
 

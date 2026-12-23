@@ -22,7 +22,7 @@ Rövid katalógus arról, mit tud a BombVault. Minden sor arra az oldalra mutat,
 - **Parancsok előtte és utána**, és **Más konténerek leállítása** egészségfigyeléses újraindítással, függőségi sorrendben. [Parancsok és más konténerek](backups.md#commands)
 - **Ha az alkalmazás foglalt**: az ütemezett mentés vár a Plexre, a Jellyfinre, az Emby-re, a saját ellenőrzésedre vagy a csendes forgalomra, és magától újra próbálkozik. [Ha az alkalmazás foglalt](backups.md#app-busy)
 - **Pillanatkép leállítás helyett**: a ZFS-en lévő konténer csak néhány másodpercre áll le. [Ütemezések](schedules.md#snapshot-instead-of-stop)
-- **Sima exportok**, igény szerint age-dzsel lezárva. [Sima exportok](backups.md#exports)
+- **Sima exportok**, a jelszavaddal lezárva, amint beállítottad. [Sima exportok](backups.md#exports)
 
 ## Visszaállítás {#restore}
 
@@ -67,7 +67,7 @@ Rövid katalógus arról, mit tud a BombVault. Minden sor arra az oldalra mutat,
 - **Törlés elleni védelem (append-only)**, a túloldal kényszeríti ki, és manipulációs teszt bizonyítja. [Törlés elleni védelem](offsite-recovery.md#delete-protection-append-only)
 - **Elfogadás törlés elleni védelem nélkül** olyan helyhez, amely nem tud visszautasítani egy törlést. [Törlés elleni védelem](offsite-recovery.md#delete-protection-append-only)
 - **A mentések végleges törléséhez saját bejelentkezés kell**, ha van belépési jelszó, és párosított telefon nem teheti meg. [Biztonsági modell](configuration.md#security-model)
-- **Helyreállítási csomag**, igény szerint age-dzsel lezárva, és egy **kulcsőrző** a csoportodban. [Helyreállítási csomag](offsite-recovery.md#recovery-kit), [Kulcsőrző](offsite-recovery.md#key-keeper)
+- **Helyreállítási csomag** és egy **kulcsőrző** a csoportodban. [Helyreállítási csomag](offsite-recovery.md#recovery-kit), [Kulcsőrző](offsite-recovery.md#key-keeper)
 
 ## Több szerver {#several-servers}
 

@@ -94,7 +94,7 @@ Adım kartları ve **İfade oluştur** ya da **İfade gir** içeren **Eşleştir
 
 ## Sistem {#system}
 
-- **Ayarları dışa / içe aktar**: tüm yapılandırman taşınabilir bir JSON dosyası olarak, kimlik bilgileriyle ya da onlarsız. İçe aktarma önce **Bu dosya şunları içerir**'i gösterir ve artık var olmayan hedeflere olan bağlantıları dışarıda bırakır. **Dışa aktarmaları age ile şifrele**, düz dışa aktarmaları, flash ZIP'ini ve kurtarma kitini senin sıraladığın **age alıcıları** için mühürler. Bkz. [Taşınabilir ayarlar](configuration.md#portable-settings-export-and-import).
+- **Ayarları dışa / içe aktar**: tüm yapılandırman taşınabilir bir JSON dosyası olarak, kimlik bilgileriyle ya da onlarsız. İçe aktarma önce **Bu dosya şunları içerir**'i gösterir ve artık var olmayan hedeflere olan bağlantıları dışarıda bırakır. Bir giriş parolası ayarlıysa dosya onunla kilitlenir ve **Giriş bilgileri** anahtarı, bunların da dahil olup olmayacağını belirler. Bkz. [Taşınabilir ayarlar](configuration.md#portable-settings-export-and-import).
 - **Performans**: **CPU iş parçacığı (0 = tümü)**, `/config` altındaki restic önbelleği için **Önbellek boyutu sınırı (MB, 0 = sınırsız)** ve büyük bir yedeğin bellek yetersizliğinden öldürülmek yerine yavaşlamasını sağlayan yumuşak bir sınır olan **Yedekleme başına bellek sınırı (MiB, 0 = yok)**.
 
 ## Bilgi {#info}

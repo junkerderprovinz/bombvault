@@ -175,7 +175,7 @@ Kortet **Eksporter / importer innstillinger** under **Innstillinger, System** sk
     Du velger om du vil inkludere ekstern-, varslings- og MQTT-megler-legitimasjonen i filen. Med legitimasjon inkludert er eksporten like sensitiv som gjenopprettingssettet ditt, så oppbevar den et trygt sted. Uten dem inneholder filen kun ikke-hemmelige innstillinger.
 
 !!! note "Påloggingspassordet låser filen"
-    Når et påloggingspassord er satt, krypteres eksporten og de automatiske innstillingssikkerhetskopiene med det, og en import ber om det. Du kan skrive inn et annet passord for en enkelt eksport. En eldre versjon av BombVault kan ikke lese en fil som er låst med påloggingspassordet.
+    Når et påloggingspassord er satt, krypteres eksporten og de automatiske innstillingssikkerhetskopiene med det, og en import ber om det. Bryteren **Påloggingsdetaljer** på kortet avgjør om de blir med, og uten påloggingspassord blir de alltid utenfor. En eldre versjon av BombVault kan ikke lese en fil som er låst med påloggingspassordet.
 
 !!! warning "APP_KEY følger ikke med filen"
     Depotene er låst med et passord som utledes fra `APP_KEY`, og filen inneholder ikke nøkkelen. Ved en planlagt flytting gir du den nye boksen den gamle `APP_KEY` i malen, eller tar over nøkkelen med gjenopprettingssettet under **Nød**. Med en annen nøkkel svarer depotene at passordet er feil. Ingenting går tapt, og når riktig nøkkel er satt, åpnes de igjen.

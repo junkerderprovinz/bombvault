@@ -175,7 +175,7 @@ Thẻ **Xuất / nhập cài đặt** dưới **Cài đặt, Hệ thống** ghi 
     Bạn chọn có bao gồm thông tin đăng nhập off-site, thông báo và broker MQTT trong tệp hay không. Khi có kèm thông tin đăng nhập, bản xuất nhạy cảm như bộ khôi phục của bạn, nên hãy cất giữ nó ở nơi an toàn. Không có chúng, tệp chỉ chứa các cài đặt không bí mật.
 
 !!! note "Mật khẩu đăng nhập khóa tệp"
-    Khi đã đặt mật khẩu đăng nhập, bản xuất và các bản sao lưu cài đặt tự động được mã hóa bằng mật khẩu đó, và khi nhập sẽ được hỏi mật khẩu. Bạn có thể gõ một mật khẩu khác cho riêng một lần xuất. Phiên bản BombVault cũ hơn không đọc được tệp đã khóa bằng mật khẩu đăng nhập.
+    Khi đã đặt mật khẩu đăng nhập, bản xuất và các bản sao lưu cài đặt tự động được mã hóa bằng mật khẩu đó, và khi nhập sẽ được hỏi mật khẩu. Công tắc **Thông tin đăng nhập** trên thẻ quyết định có đưa chúng vào hay không, và nếu không có mật khẩu đăng nhập thì chúng luôn nằm ngoài. Phiên bản BombVault cũ hơn không đọc được tệp đã khóa bằng mật khẩu đăng nhập.
 
 !!! warning "APP_KEY không đi kèm tệp"
     Các kho được khóa bằng một mật khẩu dẫn xuất từ `APP_KEY`, và tệp không chứa khóa này. Khi chuyển máy có kế hoạch, hãy đặt `APP_KEY` cũ vào template của máy mới, hoặc tiếp nhận khóa bằng bộ khôi phục dưới **Khẩn cấp**. Với một khóa khác, các kho sẽ báo sai mật khẩu. Không có gì bị mất, và đặt đúng khóa sẽ mở lại chúng.

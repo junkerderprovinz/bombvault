@@ -22,7 +22,7 @@ A short catalogue of what BombVault does. Each line links to the page that expla
 - **Commands before and after**, and **Stop other containers** with a health-gated restart in dependency order. [Commands and other containers](backups.md#commands)
 - **When the app is busy**: a scheduled backup waits for Plex, Jellyfin, Emby, your own check or quiet traffic, and tries again on its own. [When the app is busy](backups.md#app-busy)
 - **Snapshot instead of stop**: a container on ZFS is down only for a few seconds. [Schedules](schedules.md#snapshot-instead-of-stop)
-- **Plain exports**, optionally sealed with age. [Plain exports](backups.md#exports)
+- **Plain exports**, locked with your password once one is set. [Plain exports](backups.md#exports)
 
 ## Restore {#restore}
 
@@ -68,7 +68,7 @@ A short catalogue of what BombVault does. Each line links to the page that expla
 - **Delete protection (append-only)**, enforced by the far side and proven by a tamper test. [Delete protection](offsite-recovery.md#delete-protection-append-only)
 - **Accept without delete protection** for a place that cannot refuse a delete. [Delete protection](offsite-recovery.md#delete-protection-append-only)
 - **Deleting backups for good takes your own sign-in** once a login password is set, and a paired phone cannot do it. [Security model](configuration.md#security-model)
-- **Recovery kit**, optionally sealed with age, and a **key keeper** in your group. [Recovery kit](offsite-recovery.md#recovery-kit), [Key keeper](offsite-recovery.md#key-keeper)
+- **Recovery kit** and a **key keeper** in your group. [Recovery kit](offsite-recovery.md#recovery-kit), [Key keeper](offsite-recovery.md#key-keeper)
 
 ## Several servers {#several-servers}
 

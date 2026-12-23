@@ -652,7 +652,7 @@ Hver server skriver sine sikkerhedskopier under sin egen restic-host: `bv-` og t
 
 ### Forsegling af kittet {#sealing-the-kit}
 
-Hvis du har slået **Krypter eksporter med age** til under **Indstillinger, System**, er kittet forseglet med det også og downloades som `bombvault-recovery-kit.md.age`. Det er ASCII-armeret frem for binært, så det er stadig klartekst: at indsætte det i en adgangskodemanager eller udskrive det virker præcis som før, indholdet er bare ulæseligt uden din nøgle.
+Hvis dine eksporter stadig forsegles til dine egne age-nøgler, gælder det også kittet, og det downloades som `bombvault-recovery-kit.md.age`. Det er ASCII-armeret frem for binært, så det er stadig klartekst: at indsætte det i en adgangskodemanager eller udskrive det virker præcis som før, indholdet er bare ulæseligt uden din nøgle.
 
 !!! warning "Opbevar ikke age-nøglen i kittet"
     Du skal bruge din **private** age-nøgle for at åbne et forseglet kit. Opbevar den et sted, der ikke afhænger af selve kittet, ellers har du to ting at gendanne i stedet for én. Forsegling er umagen værd, når kittet ligger et sted, du ikke selv har fuld kontrol over (en delt adgangskodemanager, noter i skyen, en udskrift på et kontor). Et kit i dit eget pengeskab er allerede beskyttet af pengeskabet.

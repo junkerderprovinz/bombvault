@@ -189,7 +189,13 @@ restic rămâne motorul, dar un export îți dă o copie care nu are nevoie nici
 - **Exportă containerul** și **Exportă VM-ul** sub **Mai mult** pe pagina unui element scriu o copie așa cum este chiar acum, lângă depozit: folderele de backup ale containerului plus șablonul lui Unraid, sau imaginile de disc ale VM-ului plus definiția lui, restaurabile cu `virsh define`.
 - **Exportă** pe un instantaneu scrie un backup stocat în folderul de export de pe server, ca tar, zip sau un depozit restic propriu, și poate lua un instantaneu sau pe toate. Un backup flash și un auto-backup conțin chei, așa că exportul unuia cere o parolă de conectare și o autentificare chiar pe instanță.
 
-Exporturile sunt implicit fișiere simple. **Criptează exporturile cu age** de la **Setări, Sistem** le sigilează, inclusiv ZIP-ul flash, pentru destinatarii pe care îi listezi, fiecare o cheie publică age sau o cheie publică SSH. Le decriptezi mai târziu în afara serverului, cu cheia privată corespunzătoare. Cu criptarea pornită și fără niciun destinatar valid, un export eșuează cu o eroare clară, în loc să scrie vreodată fișiere simple.
+Cu o parolă de conectare setată, BombVault încuie cu ea exporturile tar și ZIP, inclusiv ZIP-ul flash. Fiecare fișier se termină atunci în `.age`, iar lângă el stă un mic fișier cheie numit `open-with-password-….key`. Cu el, cu parola ta și cu [age](https://age-encryption.org) 1.3 sau mai nou, exportul se deschide pe orice calculator fără BombVault:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age cere parola și scrie fișierul. Un backup flash pe care îl descarci vine ca un singur ZIP cu ambele fișiere înăuntru. Păstrează fișierul cheie lângă exporturile lui: după schimbarea parolei, exporturile noi primesc un fișier cheie nou, iar cele vechi se deschid în continuare cu al lor și cu parola de atunci. Fără parolă de conectare, exporturile sunt fișiere simple. Cheile tale age dintr-o versiune anterioară rămân valabile până le elimini la **Setări, Sistem**.
 
 ## Ce îți spune o rulare {#run-notes}
 

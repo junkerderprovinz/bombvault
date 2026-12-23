@@ -189,7 +189,13 @@ restic stays the engine, but an export gives you a copy that needs neither BombV
 - **Export container** and **Export VM** under **More** on an entry's page write a copy as it is right now, next to the repository: the container's backup folders plus its Unraid template, or the VM's disk images plus its definition, restorable with `virsh define`.
 - **Export** on a snapshot writes a stored backup to the export folder on the server, as tar, zip or a restic repository of its own, and can take one snapshot or all of them. A flash backup and a self-backup hold keys, so exporting one needs a login password and a sign-in at the instance.
 
-Exports are plain files by default. **Encrypt exports with age** under **Settings, System** seals them, the flash ZIP included, for the recipients you list, each an age public key (age1... or age1pq1...). You decrypt them later off the box with the matching private key. With encryption on and no valid recipient, an export fails with a clear error instead of ever writing plain files. Saving refuses a list age cannot seal to: an entry that is not an age public key, post-quantum (age1pq1...) and classic (age1...) keys together, or more than 1024 keys. To move to a post-quantum key, replace the old one instead of adding the new key beside it. You make a post-quantum key on your own computer with age 1.3 or newer: `age-keygen -pq -o key.txt` writes the private key to `key.txt` and prints the public key to paste here. Keep that file off the server, since it is what decrypts your exports.
+With a login password set, BombVault locks tar and ZIP exports with it, the flash ZIP included. Every file then ends in `.age`, and a small key file named `open-with-password-….key` lies beside it. With that key file, your password and [age](https://age-encryption.org) 1.3 or newer, the export opens on any computer without BombVault:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age asks for the password and writes the file. A flash backup you download comes as one ZIP with both files in it. Keep the key file with its exports: after a password change, new exports get a new key file, and older ones still open with their own key file and the password they were made with. Without a login password, exports are plain files. Age keys of your own from an earlier version keep working until you remove them under **Settings, System**.
 
 ## What a run tells you {#run-notes}
 

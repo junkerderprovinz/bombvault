@@ -95,7 +95,7 @@ Pokud síť kontejneru neexistuje, síť typu bridge, kterou záloha zaznamenala
 
 ## Prostý export selhal místo zapsání souboru {#a-plain-export-failed-instead-of-writing-a-file}
 
-Pokud je **Šifrovat exporty pomocí age** zapnuto v **Nastavení, Systém**, ale není nastaven platný příjemce, export selže s jasnou chybou místo zapsání prostého textu. Přidej platného příjemce (veřejný klíč age nebo veřejný klíč SSH), nebo vypni šifrování, pokud zamýšlíš, aby export byl prostý text. Viz [Prosté exporty](backups.md#exports).
+Stává se to, když se tvoje exporty ještě pečetí pro tvoje vlastní klíče age a žádný z nich není platný. Odeber je v **Nastavení, Systém**. Přihlašovací heslo zamyká exporty bez jakýchkoli klíčů. Viz [Prosté exporty](backups.md#exports).
 
 ## Výpis databáze selhal {#a-database-dump-failed}
 

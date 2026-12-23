@@ -22,7 +22,7 @@
 - **פקודות לפני ואחרי**, ו**עצירת מכולות אחרות** עם הפעלה מחדש שמחכה לתקינות לפי סדר תלויות. [פקודות וקונטיינרים אחרים](backups.md#commands)
 - **כשהאפליקציה עסוקה**: גיבוי מתוזמן ממתין ל-Plex,‏ Jellyfin,‏ Emby, לבדיקה שלך או לתעבורה שקטה, ומנסה שוב בעצמו. [כשהאפליקציה עסוקה](backups.md#app-busy)
 - **תצלום במקום עצירה**: קונטיינר על ZFS למטה רק כמה שניות. [לוחות זמנים](schedules.md#snapshot-instead-of-stop)
-- **ייצואים רגילים**, אופציונלית אטומים עם age. [ייצואים רגילים](backups.md#exports)
+- **ייצואים רגילים**, נעולים בסיסמה שלך ברגע שהיא מוגדרת. [ייצואים רגילים](backups.md#exports)
 
 ## שחזור {#restore}
 
@@ -67,7 +67,7 @@
 - **הגנה מפני מחיקה (append-only)**, שהצד הרחוק אוכף ובדיקת חבלה מוכיחה. [הגנה מפני מחיקה](offsite-recovery.md#delete-protection-append-only)
 - **לקבל ללא הגנה מפני מחיקה** למקום שלא יכול לסרב למחיקה. [הגנה מפני מחיקה](offsite-recovery.md#delete-protection-append-only)
 - **מחיקת גיבויים לצמיתות דורשת התחברות שלך** כשמוגדרת סיסמת התחברות, וטלפון מוצמד לא יכול לעשות זאת. [מודל האבטחה](configuration.md#security-model)
-- **ערכת שחזור**, אופציונלית אטומה עם age, ו**שומר מפתח** בקבוצה שלך. [ערכת שחזור](offsite-recovery.md#recovery-kit), [שומר מפתח](offsite-recovery.md#key-keeper)
+- **ערכת שחזור** ו**שומר מפתח** בקבוצה שלך. [ערכת שחזור](offsite-recovery.md#recovery-kit), [שומר מפתח](offsite-recovery.md#key-keeper)
 
 ## כמה שרתים {#several-servers}
 

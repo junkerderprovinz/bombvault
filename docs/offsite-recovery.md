@@ -653,7 +653,7 @@ Each server writes its backups under a restic host of its own: `bv-` and twelve 
 
 ### Sealing the kit {#sealing-the-kit}
 
-If you have switched on **Encrypt exports with age** under **Settings, System**, the kit is sealed with it too and downloads as `bombvault-recovery-kit.md.age`. It is ASCII-armored rather than binary, so it is still plain text: pasting it into a password manager or printing it works exactly as before, the contents are unreadable without your key.
+If your exports are still sealed for age keys of your own, the kit is sealed for them too and downloads as `bombvault-recovery-kit.md.age`. It is ASCII-armored rather than binary, so it is still plain text: pasting it into a password manager or printing it works exactly as before, the contents are unreadable without your key.
 
 !!! warning "Do not store the age key inside the kit"
     You need your age **private** key to open a sealed kit. Keep it somewhere that does not depend on the kit itself, or you will have two things to recover instead of one. Sealing is worth it when the kit is stored somewhere you do not fully control (a shared password manager, cloud notes, a printout in an office). A kit in your own safe is already protected by the safe.

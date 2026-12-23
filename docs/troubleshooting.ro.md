@@ -95,7 +95,7 @@ Dacă rețeaua containerului nu există, o rețea bridge pe care backupul a înr
 
 ## Un export în clar a eșuat în loc să scrie un fișier {#a-plain-export-failed-instead-of-writing-a-file}
 
-Dacă **Criptează exporturile cu age** este pornit la **Setări, Sistem**, dar nu este setat niciun destinatar valid, un export eșuează cu o eroare clară în loc să scrie text simplu. Adaugă un destinatar valid (o cheie publică age sau o cheie publică SSH) sau oprește criptarea dacă vrei ca exportul să fie text simplu. Vezi [Exporturi în clar](backups.md#exports).
+Se întâmplă când exporturile tale sunt încă sigilate pentru cheile tale age și niciuna nu este validă. Elimină-le la **Setări, Sistem**. O parolă de conectare încuie exporturile fără nicio cheie. Vezi [Exporturi în clar](backups.md#exports).
 
 ## Un dump de bază de date a eșuat {#a-database-dump-failed}
 

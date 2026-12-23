@@ -189,7 +189,13 @@ restic reste le moteur, mais un export vous donne une copie qui n'a besoin ni de
 - **Exporter le conteneur** et **Exporter la VM** sous **Plus** sur la page d'un élément écrivent une copie telle qu'elle est maintenant, à côté du dépôt : les dossiers sauvegardés du conteneur plus son modèle Unraid, ou les images disque de la VM plus sa définition, restaurable avec `virsh define`.
 - **Exporter** sur un instantané écrit une sauvegarde stockée dans le dossier d'export du serveur, en tar, en zip ou en dépôt restic à part, et peut prendre un instantané ou tous. Une sauvegarde flash et une auto-sauvegarde contiennent des clés, donc en exporter une demande un mot de passe de connexion et une connexion sur l'instance.
 
-Les exports sont des fichiers simples par défaut. **Chiffrer les exports avec age** sous **Paramètres, Système** les scelle, le zip de la clé flash compris, pour les destinataires que vous listez, chacun une clé publique age ou une clé publique SSH. Vous les déchiffrez plus tard hors du serveur avec la clé privée correspondante. Avec le chiffrement activé et aucun destinataire valide, un export échoue avec une erreur claire au lieu d'écrire jamais des fichiers simples.
+Quand un mot de passe de connexion est défini, BombVault verrouille avec lui les exports tar et ZIP, le ZIP de la clé flash compris. Chaque fichier se termine alors par `.age`, et un petit fichier de clé nommé `open-with-password-….key` se trouve à côté. Avec lui, votre mot de passe et [age](https://age-encryption.org) 1.3 ou plus récent, l'export s'ouvre sur n'importe quel ordinateur sans BombVault :
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age demande le mot de passe et écrit le fichier. Une sauvegarde de la clé flash que vous téléchargez arrive en un seul ZIP contenant les deux fichiers. Gardez le fichier de clé avec ses exports : après un changement de mot de passe, les nouveaux exports reçoivent un nouveau fichier de clé, et les anciens s'ouvrent toujours avec le leur et le mot de passe de l'époque. Sans mot de passe de connexion, les exports sont des fichiers simples. Vos propres clés age d'une version antérieure restent valables jusqu'à ce que vous les retiriez sous **Paramètres, Système**.
 
 ## Ce qu'une exécution vous dit {#run-notes}
 

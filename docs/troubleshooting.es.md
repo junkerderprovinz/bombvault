@@ -95,7 +95,7 @@ Si la red del contenedor no existe, una red bridge que la copia registró, como 
 
 ## Una exportación sin formato falló en lugar de escribir un archivo {#a-plain-export-failed-instead-of-writing-a-file}
 
-Si **Cifrar exportaciones con age** está activado en **Ajustes, Sistema** pero no hay ningún destinatario válido, una exportación falla con un error claro en lugar de escribir texto sin cifrar. Añade un destinatario válido (una clave pública age o una clave pública SSH), o desactiva el cifrado si quieres que la exportación sea en texto sin cifrar. Consulta [Exportaciones sin formato](backups.md#exports).
+Esto ocurre cuando tus exportaciones todavía se sellan para tus propias claves age y ninguna es válida. Quítalas en **Ajustes, Sistema**. Una contraseña de acceso bloquea las exportaciones sin necesidad de claves. Consulta [Exportaciones sin formato](backups.md#exports).
 
 ## Falló un volcado de base de datos {#a-database-dump-failed}
 

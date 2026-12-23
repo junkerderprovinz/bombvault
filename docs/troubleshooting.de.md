@@ -95,7 +95,7 @@ Existiert das Netzwerk des Containers nicht, kommt ein Bridge-Netzwerk, das die 
 
 ## Ein einfacher Export scheiterte, statt eine Datei zu schreiben {#a-plain-export-failed-instead-of-writing-a-file}
 
-Ist **Exporte mit age verschlüsseln** unter **Einstellungen, System** an, aber kein gültiger Empfänger gesetzt, scheitert ein Export mit einer klaren Fehlermeldung, statt Klartext zu schreiben. Füge einen gültigen Empfänger hinzu (einen öffentlichen age-Schlüssel oder einen öffentlichen SSH-Schlüssel) oder schalte die Verschlüsselung aus, wenn der Export Klartext sein soll. Siehe [Einfache Exporte](backups.md#exports).
+Das passiert, wenn deine Exporte noch für eigene age-Schlüssel versiegelt werden und keiner davon gültig ist. Entferne sie unter **Einstellungen, System**. Ein Login-Passwort sperrt Exporte ganz ohne Schlüssel. Siehe [Einfache Exporte](backups.md#exports).
 
 ## Ein Datenbank-Dump ist fehlgeschlagen {#a-database-dump-failed}
 

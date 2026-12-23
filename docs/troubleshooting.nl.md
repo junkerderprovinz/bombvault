@@ -95,7 +95,7 @@ Bestaat het netwerk van de container niet, dan komt een bridge-netwerk dat de ba
 
 ## Een gewone export mislukte in plaats van een bestand te schrijven {#a-plain-export-failed-instead-of-writing-a-file}
 
-Staat **Exports versleutelen met age** aan onder **Instellingen, Systeem** maar is er geen geldige ontvanger ingesteld, dan mislukt een export met een duidelijke fout in plaats van platte tekst te schrijven. Voeg een geldige ontvanger toe (een publieke age-sleutel of een publieke SSH-sleutel), of schakel versleuteling uit als je wilt dat de export platte tekst is. Zie [Gewone exports](backups.md#exports).
+Dit gebeurt als je exports nog worden verzegeld voor je eigen age-sleutels en geen daarvan geldig is. Verwijder ze onder **Instellingen, Systeem**. Een inlogwachtwoord vergrendelt exports zonder sleutels. Zie [Gewone exports](backups.md#exports).
 
 ## Een databasedump is mislukt {#a-database-dump-failed}
 

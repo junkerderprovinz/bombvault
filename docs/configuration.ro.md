@@ -175,7 +175,7 @@ Cardul **Exportă / importă setările** de la **Setări, Sistem** scrie întrea
     Alegi dacă incluzi în fișier credențialele off-site, de notificare și ale brokerului MQTT. Cu credențialele incluse, exportul este la fel de sensibil ca kitul tău de recuperare, deci păstrează-l undeva în siguranță. Fără ele, fișierul conține doar setări nesecrete.
 
 !!! note "Parola de conectare încuie fișierul"
-    Cu o parolă de conectare setată, exportul și backupurile automate ale setărilor sunt criptate cu ea, iar un import o cere. Poți scrie altă parolă pentru un singur export. O versiune BombVault mai veche nu poate citi un fișier încuiat cu parola de conectare.
+    Cu o parolă de conectare setată, exportul și backupurile automate ale setărilor sunt criptate cu ea, iar un import o cere. Comutatorul **Date de autentificare** de pe card decide dacă merg și ele, iar fără parolă de conectare rămân mereu pe dinafară. O versiune BombVault mai veche nu poate citi un fișier încuiat cu parola de conectare.
 
 !!! warning "APP_KEY nu călătorește cu fișierul"
     Depozitele sunt încuiate cu o parolă derivată din `APP_KEY`, iar fișierul nu o conține. Pentru o mutare plănuită, dă stației noi vechiul `APP_KEY` în șablonul ei sau preia cheia cu kitul de recuperare de la **Urgență**. Sub altă cheie, depozitele răspund cu parolă greșită. Nu se pierde nimic, iar setarea cheii corecte le deschide din nou.

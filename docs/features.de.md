@@ -22,7 +22,7 @@ Ein kurzer Katalog dessen, was BombVault kann. Jede Zeile verlinkt auf die Seite
 - **Befehle vorher und nachher**, und **Andere Container stoppen** mit einem Neustart in Abhängigkeitsreihenfolge, der auf Gesundheit wartet. [Befehle und andere Container](backups.md#commands)
 - **Wenn die App beschäftigt ist**: Eine geplante Sicherung wartet auf Plex, Jellyfin, Emby, deine eigene Prüfung oder ruhigen Datenverkehr und versucht es von selbst wieder. [Wenn die App beschäftigt ist](backups.md#app-busy)
 - **Snapshot statt Stopp**: Ein Container auf ZFS steht nur ein paar Sekunden still. [Zeitpläne](schedules.md#snapshot-instead-of-stop)
-- **Einfache Exporte**, auf Wunsch mit age versiegelt. [Einfache Exporte](backups.md#exports)
+- **Einfache Exporte**, mit deinem Passwort gesperrt, sobald eins gesetzt ist. [Einfache Exporte](backups.md#exports)
 
 ## Wiederherstellung {#restore}
 
@@ -67,7 +67,7 @@ Ein kurzer Katalog dessen, was BombVault kann. Jede Zeile verlinkt auf die Seite
 - **Löschschutz (append-only)**, von der Gegenseite durchgesetzt und durch einen Manipulationstest belegt. [Löschschutz](offsite-recovery.md#delete-protection-append-only)
 - **Ohne Löschschutz akzeptieren** für einen Ort, der ein Löschen nicht verweigern kann. [Löschschutz](offsite-recovery.md#delete-protection-append-only)
 - **Das endgültige Löschen von Sicherungen braucht deine eigene Anmeldung**, sobald ein Login-Passwort gesetzt ist, und ein gekoppeltes Handy kann es nicht. [Sicherheitsmodell](configuration.md#security-model)
-- **Recovery-Kit**, auf Wunsch mit age versiegelt, und ein **Schlüsselhüter** in deiner Gruppe. [Recovery-Kit](offsite-recovery.md#recovery-kit), [Schlüsselhüter](offsite-recovery.md#key-keeper)
+- **Recovery-Kit** und ein **Schlüsselhüter** in deiner Gruppe. [Recovery-Kit](offsite-recovery.md#recovery-kit), [Schlüsselhüter](offsite-recovery.md#key-keeper)
 
 ## Mehrere Server {#several-servers}
 

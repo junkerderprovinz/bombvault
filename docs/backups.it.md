@@ -189,7 +189,13 @@ restic resta il motore, ma un'esportazione ti dà una copia che non richiede né
 - **Esporta container** ed **Esporta VM** sotto **Altro** nella pagina di un elemento scrivono una copia com'è in questo momento, accanto al repository: le cartelle da salvare del container più il suo template Unraid, oppure le immagini disco della VM più la sua definizione, ripristinabile con `virsh define`.
 - **Esporta** su uno snapshot scrive un backup salvato nella cartella di esportazione del server, come tar, zip o un repository restic a sé, e può prendere uno snapshot o tutti. Un backup della flash e un auto-backup contengono chiavi, quindi per esportarli servono una password di accesso e un accesso sull'istanza.
 
-Le esportazioni sono file semplici di default. **Cifra le esportazioni con age** in **Impostazioni, Sistema** le sigilla, ZIP della flash compreso, per i destinatari che elenchi, ciascuno una chiave pubblica age o una chiave pubblica SSH. Le decifri più tardi fuori dal server con la chiave privata corrispondente. Con la cifratura attiva e nessun destinatario valido, un'esportazione fallisce con un errore chiaro invece di scrivere mai file in chiaro.
+Con una password di accesso impostata, BombVault blocca con essa le esportazioni tar e ZIP, ZIP della flash compreso. Ogni file finisce allora in `.age` e accanto c'è un piccolo file chiave chiamato `open-with-password-….key`. Con quello, la tua password e [age](https://age-encryption.org) 1.3 o successivo, l'esportazione si apre su qualsiasi computer senza BombVault:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age chiede la password e scrive il file. Un backup della flash che scarichi arriva come un unico ZIP con dentro entrambi i file. Tieni il file chiave insieme alle sue esportazioni: dopo un cambio di password le nuove ricevono un nuovo file chiave, e le più vecchie si aprono ancora con il loro e la password di allora. Senza password di accesso le esportazioni sono file semplici. Le tue chiavi age di una versione precedente restano valide finché non le rimuovi in **Impostazioni, Sistema**.
 
 ## Cosa ti dice un'esecuzione {#run-notes}
 

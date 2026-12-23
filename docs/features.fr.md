@@ -22,7 +22,7 @@ Un court catalogue de ce que fait BombVault. Chaque ligne renvoie vers la page q
 - **Commandes avant et après**, et **Arrêter d'autres conteneurs** avec un redémarrage conditionné à la santé, dans l'ordre des dépendances. [Commandes et autres conteneurs](backups.md#commands)
 - **Quand l'application est occupée** : une sauvegarde planifiée attend Plex, Jellyfin, Emby, votre propre contrôle ou un trafic calme, et réessaie toute seule. [Quand l'application est occupée](backups.md#app-busy)
 - **Instantané plutôt qu'arrêt** : un conteneur sur ZFS n'est arrêté que quelques secondes. [Plannings](schedules.md#snapshot-instead-of-stop)
-- **Exports simples**, éventuellement scellés avec age. [Exports simples](backups.md#exports)
+- **Exports simples**, verrouillés avec votre mot de passe dès qu'il est défini. [Exports simples](backups.md#exports)
 
 ## Restauration {#restore}
 
@@ -67,7 +67,7 @@ Un court catalogue de ce que fait BombVault. Chaque ligne renvoie vers la page q
 - **Protection contre la suppression (ajout seul)**, imposée par l'autre côté et prouvée par un test d'altération. [Protection contre la suppression](offsite-recovery.md#delete-protection-append-only)
 - **Accepter sans protection contre la suppression** pour un endroit qui ne peut pas refuser une suppression. [Protection contre la suppression](offsite-recovery.md#delete-protection-append-only)
 - **Supprimer des sauvegardes pour de bon demande votre propre connexion** dès qu'un mot de passe de connexion est défini, et un téléphone appairé ne le peut pas. [Modèle de sécurité](configuration.md#security-model)
-- **Kit de récupération**, éventuellement scellé avec age, et un **gardien** dans votre groupe. [Kit de récupération](offsite-recovery.md#recovery-kit), [Gardien](offsite-recovery.md#key-keeper)
+- **Kit de récupération** et un **gardien** dans votre groupe. [Kit de récupération](offsite-recovery.md#recovery-kit), [Gardien](offsite-recovery.md#key-keeper)
 
 ## Plusieurs serveurs {#several-servers}
 

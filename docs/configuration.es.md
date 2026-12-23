@@ -175,7 +175,7 @@ La tarjeta **Exportar / importar ajustes** de **Ajustes, Sistema** escribe toda 
     Tú eliges si incluir en el archivo las credenciales de las copias externas, de las notificaciones y del broker MQTT. Con las credenciales incluidas, la exportación es tan sensible como tu kit de recuperación, así que guárdala en un lugar seguro. Sin ellas, el archivo contiene solo ajustes no secretos.
 
 !!! note "La contraseña de acceso cierra el archivo"
-    Con una contraseña de acceso definida, la exportación y las copias automáticas de los ajustes se cifran con ella, y una importación la pide. Puedes escribir otra contraseña para una exportación concreta. Una versión anterior de BombVault no puede leer un archivo cerrado con la contraseña de acceso.
+    Con una contraseña de acceso definida, la exportación y las copias automáticas de los ajustes se cifran con ella, y una importación la pide. El interruptor **Credenciales** de la tarjeta decide si van incluidas, y sin contraseña de acceso se quedan siempre fuera. Una versión anterior de BombVault no puede leer un archivo cerrado con la contraseña de acceso.
 
 !!! warning "La APP_KEY no viaja con el archivo"
     Los repositorios están cerrados con una contraseña derivada de la `APP_KEY`, y el archivo no la contiene. Para una mudanza planificada, da al equipo nuevo la `APP_KEY` antigua en su plantilla, o recupera la clave con el kit de recuperación en **Emergencia**. Con otra clave, los repositorios responden con una contraseña incorrecta. No se pierde nada, y al poner la clave correcta se vuelven a abrir.

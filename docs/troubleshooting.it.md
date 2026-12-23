@@ -95,7 +95,7 @@ Se la rete del container non esiste, una rete bridge che il backup ha registrato
 
 ## Un'esportazione semplice è fallita invece di scrivere un file {#a-plain-export-failed-instead-of-writing-a-file}
 
-Se **Cifra le esportazioni con age** è attivo in **Impostazioni, Sistema** ma non è impostato alcun destinatario valido, un'esportazione fallisce con un errore chiaro invece di scrivere testo in chiaro. Aggiungi un destinatario valido (una chiave pubblica age o una chiave pubblica SSH), oppure disattiva la cifratura se vuoi che l'esportazione sia in chiaro. Vedi [Esportazioni semplici](backups.md#exports).
+Succede quando le tue esportazioni vengono ancora sigillate per le tue chiavi age e nessuna è valida. Rimuovile in **Impostazioni, Sistema**. Una password di accesso blocca le esportazioni senza alcuna chiave. Vedi [Esportazioni semplici](backups.md#exports).
 
 ## Un dump del database è fallito {#a-database-dump-failed}
 

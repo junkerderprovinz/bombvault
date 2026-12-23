@@ -189,7 +189,13 @@ restic sigue siendo el motor, pero una exportación te da una copia que no neces
 - **Exportar contenedor** y **Exportar VM** bajo **Más** en la página de un elemento escriben una copia tal como está ahora, junto al repositorio: las carpetas a copiar del contenedor más su plantilla de Unraid, o las imágenes de disco de la VM más su definición, restaurable con `virsh define`.
 - **Exportar** en una instantánea escribe una copia guardada en la carpeta de exportación del servidor, como tar, zip o un repositorio restic propio, y puede tomar una instantánea o todas. Una copia del flash y una autocopia contienen claves, así que exportarlas requiere una contraseña de acceso e iniciar sesión en la instancia.
 
-Las exportaciones son archivos normales por defecto. **Cifrar exportaciones con age** en **Ajustes, Sistema** las sella, el ZIP del flash incluido, para los destinatarios que indiques, cada uno una clave pública age o una clave pública SSH. Las descifras más tarde fuera del servidor con la clave privada correspondiente. Con el cifrado activado y ningún destinatario válido, una exportación falla con un error claro en lugar de escribir nunca archivos sin cifrar.
+Con una contraseña de acceso definida, BombVault bloquea con ella las exportaciones tar y ZIP, incluido el ZIP del flash. Cada archivo termina entonces en `.age` y al lado hay un pequeño archivo de clave llamado `open-with-password-….key`. Con él, tu contraseña y [age](https://age-encryption.org) 1.3 o posterior, la exportación se abre en cualquier ordenador sin BombVault:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age pide la contraseña y escribe el archivo. Una copia del flash que descargues llega como un solo ZIP con los dos archivos dentro. Guarda el archivo de clave junto a sus exportaciones: tras un cambio de contraseña, las nuevas reciben un archivo de clave nuevo y las anteriores se siguen abriendo con el suyo y la contraseña de entonces. Sin contraseña de acceso, las exportaciones son archivos normales. Tus propias claves age de una versión anterior siguen valiendo hasta que las quites en **Ajustes, Sistema**.
 
 ## Qué te cuenta una ejecución {#run-notes}
 

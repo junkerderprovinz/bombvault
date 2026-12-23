@@ -95,7 +95,7 @@ Konteynerin ağı yoksa, yedeğin kaydettiği bir bridge ağı, örneğin bir Co
 
 ## Düz bir dışa aktarma dosya yazmak yerine başarısız oldu {#a-plain-export-failed-instead-of-writing-a-file}
 
-**Ayarlar, Sistem** altında **Dışa aktarmaları age ile şifrele** açıksa ama geçerli bir alıcı ayarlı değilse, bir dışa aktarma düz metin yazmak yerine açık bir hatayla başarısız olur. Geçerli bir alıcı ekle (bir age açık anahtarı ya da bir SSH açık anahtarı) ya da dışa aktarmanın düz metin olmasını istiyorsan şifrelemeyi kapat. Bkz. [Düz dışa aktarmalar](backups.md#exports).
+Bu, dışa aktarmaların hâlâ kendi age anahtarların için mühürleniyor ve hiçbiri geçerli değilse olur. Onları **Ayarlar, Sistem** altında kaldır. Giriş parolası, dışa aktarmaları hiçbir anahtar olmadan kilitler. Bkz. [Düz dışa aktarmalar](backups.md#exports).
 
 ## Bir veritabanı dökümü başarısız oldu {#a-database-dump-failed}
 

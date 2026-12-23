@@ -22,7 +22,7 @@ Một danh mục ngắn về những gì BombVault làm. Mỗi dòng liên kết
 - **Lệnh trước và sau**, và **Dừng các container khác** với việc khởi động lại có chờ tình trạng khỏe theo thứ tự phụ thuộc. [Lệnh và các container khác](backups.md#commands)
 - **Khi ứng dụng đang bận**: một bản sao lưu theo lịch chờ Plex, Jellyfin, Emby, kiểm tra của riêng bạn hoặc lưu lượng yên tĩnh, rồi tự thử lại. [Khi ứng dụng đang bận](backups.md#app-busy)
 - **Ảnh chụp thay cho dừng**: một container trên ZFS chỉ ngừng trong vài giây. [Lịch trình](schedules.md#snapshot-instead-of-stop)
-- **Bản xuất thuần**, có thể niêm phong bằng age. [Bản xuất thuần](backups.md#exports)
+- **Bản xuất thuần**, được khóa bằng mật khẩu của bạn khi bạn đã đặt. [Bản xuất thuần](backups.md#exports)
 
 ## Khôi phục {#restore}
 
@@ -67,7 +67,7 @@ Một danh mục ngắn về những gì BombVault làm. Mỗi dòng liên kết
 - **Bảo vệ chống xóa (append-only)**, do phía bên kia thực thi và được chứng minh bằng phép thử phá hoại. [Bảo vệ chống xóa](offsite-recovery.md#delete-protection-append-only)
 - **Chấp nhận khi không có bảo vệ chống xóa** cho một nơi không thể từ chối việc xóa. [Bảo vệ chống xóa](offsite-recovery.md#delete-protection-append-only)
 - **Xóa vĩnh viễn các bản sao lưu cần chính bạn đăng nhập** khi đã đặt mật khẩu đăng nhập, và điện thoại đã ghép nối không làm được. [Mô hình bảo mật](configuration.md#security-model)
-- **Bộ khôi phục**, có thể niêm phong bằng age, và một **bên giữ khóa** trong nhóm của bạn. [Bộ khôi phục](offsite-recovery.md#recovery-kit), [Bên giữ khóa](offsite-recovery.md#key-keeper)
+- **Bộ khôi phục** và một **bên giữ khóa** trong nhóm của bạn. [Bộ khôi phục](offsite-recovery.md#recovery-kit), [Bên giữ khóa](offsite-recovery.md#key-keeper)
 
 ## Nhiều máy chủ {#several-servers}
 

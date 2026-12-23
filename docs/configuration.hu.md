@@ -175,7 +175,7 @@ A **Beállítások exportálása / importálása** kártya a **Beállítások, R
     Te választod meg, hogy belefoglalod-e a telephelyen kívüli, értesítési és MQTT-bróker hitelesítő adatokat a fájlba. A hitelesítő adatokkal együtt az export olyan érzékeny, mint a helyreállítási csomagod, ezért tárold biztonságos helyen. Nélkülük a fájl csak nem-titkos beállításokat tartalmaz.
 
 !!! note "A bejelentkezési jelszó lezárja a fájlt"
-    Ha van beállított bejelentkezési jelszó, az exportot és a beállítások automatikus mentéseit az titkosítja, az importálás pedig kéri. Egy-egy exporthoz más jelszót is beírhatsz. Egy régebbi BombVault-verzió nem tudja elolvasni a bejelentkezési jelszóval lezárt fájlt.
+    Ha van beállított bejelentkezési jelszó, az exportot és a beállítások automatikus mentéseit az titkosítja, az importálás pedig kéri. A kártyán a **Belépési adatok** kapcsoló dönti el, hogy azok is bekerüljenek-e. Bejelentkezési jelszó nélkül mindig kimaradnak. Egy régebbi BombVault-verzió nem tudja elolvasni a bejelentkezési jelszóval lezárt fájlt.
 
 !!! warning "Az APP_KEY nem utazik a fájllal"
     A tárolók egy `APP_KEY`-ből származtatott jelszóval vannak lezárva, és a fájl nem tartalmazza. Tervezett költözéskor add meg az új gépnek a sablonjában a régi `APP_KEY`-t, vagy vedd át a kulcsot a helyreállítási csomaggal a **Vészhelyzet** alatt. Más kulccsal a tárolók hibás jelszót jeleznek. Semmi sem vész el, és a helyes kulcs beállítása újra megnyitja őket.

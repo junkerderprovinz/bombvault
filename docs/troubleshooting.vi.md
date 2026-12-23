@@ -95,7 +95,7 @@ Nếu mạng của container không tồn tại, một mạng bridge mà bản s
 
 ## Một bản xuất thô đã thất bại thay vì ghi một tệp {#a-plain-export-failed-instead-of-writing-a-file}
 
-Nếu **Mã hóa bản xuất bằng age** đang bật trong **Cài đặt, Hệ thống** nhưng chưa đặt người nhận hợp lệ nào, một lần xuất sẽ thất bại với lỗi rõ ràng thay vì ghi văn bản thuần. Hãy thêm một người nhận hợp lệ (khóa công khai age hoặc khóa công khai SSH), hoặc tắt mã hóa nếu bạn muốn bản xuất là văn bản thuần. Xem [Bản xuất thuần](backups.md#exports).
+Điều này xảy ra khi các bản xuất của bạn vẫn được niêm phong cho khóa age của riêng bạn và không khóa nào hợp lệ. Hãy gỡ bỏ chúng trong **Cài đặt, Hệ thống**. Mật khẩu đăng nhập khóa bản xuất mà không cần khóa age nào. Xem [Bản xuất thuần](backups.md#exports).
 
 ## Một bản kết xuất cơ sở dữ liệu đã thất bại {#a-database-dump-failed}
 

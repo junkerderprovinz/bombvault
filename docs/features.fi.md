@@ -22,7 +22,7 @@ Lyhyt luettelo siitä, mitä BombVault tekee. Jokainen rivi linkittää sivulle,
 - **Komennot ennen ja jälkeen** sekä **Pysäytä muut säiliöt** kunnon mukaan etenevällä uudelleenkäynnistyksellä riippuvuusjärjestyksessä. [Komennot ja muut kontit](backups.md#commands)
 - **Kun sovellus on kiireinen**: ajastettu varmuuskopio odottaa Plexiä, Jellyfiniä, Embyä, omaa tarkistustasi tai hiljaista liikennettä ja yrittää itsestään uudelleen. [Kun sovellus on kiireinen](backups.md#app-busy)
 - **Tilannevedos pysäytyksen sijaan**: ZFS:llä oleva kontti on alhaalla vain muutaman sekunnin. [Aikataulut](schedules.md#snapshot-instead-of-stop)
-- **Selkeät viennit**, halutessasi age:lla sinetöityinä. [Selkeät viennit](backups.md#exports)
+- **Selkeät viennit**, salasanallasi lukittuina, kun olet asettanut sen. [Selkeät viennit](backups.md#exports)
 
 ## Palautus {#restore}
 
@@ -67,7 +67,7 @@ Lyhyt luettelo siitä, mitä BombVault tekee. Jokainen rivi linkittää sivulle,
 - **Poistosuoja (append-only)**, jonka toinen pää panee täytäntöön ja jonka peukalointitesti todistaa. [Poistosuoja](offsite-recovery.md#delete-protection-append-only)
 - **Hyväksy ilman poistosuojaa** paikalle, joka ei voi kieltäytyä poistosta. [Poistosuoja](offsite-recovery.md#delete-protection-append-only)
 - **Varmuuskopioiden poistaminen lopullisesti vaatii oman kirjautumisesi**, kun kirjautumissalasana on asetettu, eikä pariliitetty puhelin voi tehdä sitä. [Tietoturvamalli](configuration.md#security-model)
-- **Palautuspaketti**, halutessasi age:lla sinetöitynä, ja **säilyttäjä** ryhmässäsi. [Palautuspaketti](offsite-recovery.md#recovery-kit), [Säilyttäjä](offsite-recovery.md#key-keeper)
+- **Palautuspaketti** ja **säilyttäjä** ryhmässäsi. [Palautuspaketti](offsite-recovery.md#recovery-kit), [Säilyttäjä](offsite-recovery.md#key-keeper)
 
 ## Useita palvelimia {#several-servers}
 

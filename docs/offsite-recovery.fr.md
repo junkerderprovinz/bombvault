@@ -652,7 +652,7 @@ Chaque serveur écrit ses sauvegardes sous son propre hôte restic : `bv-` suivi
 
 ### Sceller le kit {#sealing-the-kit}
 
-Si vous avez activé **Chiffrer les exports avec age** sous **Paramètres, Système**, le kit est aussi scellé avec lui et se télécharge sous le nom `bombvault-recovery-kit.md.age`. Il est armé en ASCII plutôt que binaire, c'est donc encore du texte simple : le coller dans un gestionnaire de mots de passe ou l'imprimer fonctionne exactement comme avant, le contenu est illisible sans votre clé.
+Si vos exports sont encore scellés pour vos propres clés age, le kit l'est aussi et se télécharge sous le nom `bombvault-recovery-kit.md.age`. Il est armé en ASCII plutôt que binaire, c'est donc encore du texte simple : le coller dans un gestionnaire de mots de passe ou l'imprimer fonctionne exactement comme avant, le contenu est illisible sans votre clé.
 
 !!! warning "Ne rangez pas la clé age dans le kit"
     Il vous faut votre clé **privée** age pour ouvrir un kit scellé. Gardez-la quelque part qui ne dépend pas du kit lui-même, sinon vous aurez deux choses à récupérer au lieu d'une. Sceller vaut la peine quand le kit est rangé quelque part que vous ne contrôlez pas entièrement (un gestionnaire de mots de passe partagé, des notes dans le cloud, une impression dans un bureau). Un kit dans votre propre coffre est déjà protégé par le coffre.

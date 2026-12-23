@@ -652,7 +652,7 @@ Cada servidor escribe sus copias bajo un host de restic propio: `bv-` y doce car
 
 ### Sellar el kit {#sealing-the-kit}
 
-Si has activado **Cifrar exportaciones con age** en **Ajustes, Sistema**, el kit también se sella con ello y se descarga como `bombvault-recovery-kit.md.age`. Está en armadura ASCII en lugar de binario, así que sigue siendo texto sin formato: pegarlo en un gestor de contraseñas o imprimirlo funciona exactamente como antes, el contenido es ilegible sin tu clave.
+Si tus exportaciones todavía se sellan para tus propias claves age, el kit también, y se descarga como `bombvault-recovery-kit.md.age`. Está en armadura ASCII en lugar de binario, así que sigue siendo texto sin formato: pegarlo en un gestor de contraseñas o imprimirlo funciona exactamente como antes, el contenido es ilegible sin tu clave.
 
 !!! warning "No guardes la clave age dentro del kit"
     Necesitas tu clave **privada** age para abrir un kit sellado. Guárdala en un sitio que no dependa del propio kit, o tendrás dos cosas que recuperar en lugar de una. Sellar merece la pena cuando el kit se guarda en un sitio que no controlas del todo (un gestor de contraseñas compartido, notas en la nube, una copia impresa en una oficina). Un kit en tu propia caja fuerte ya está protegido por la caja fuerte.

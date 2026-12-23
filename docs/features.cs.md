@@ -22,7 +22,7 @@ Stručný katalog toho, co BombVault umí. Každý řádek odkazuje na stránku,
 - **Příkazy před a po** a **Zastavit ostatní kontejnery** s restartem podle zdraví v pořadí závislostí. [Příkazy a jiné kontejnery](backups.md#commands)
 - **Když je aplikace zaneprázdněná**: plánovaná záloha počká na Plex, Jellyfin, Emby, tvou vlastní kontrolu nebo klidný provoz a sama to zkusí znovu. [Když je aplikace zaneprázdněná](backups.md#app-busy)
 - **Snímek místo zastavení**: kontejner na ZFS stojí jen pár vteřin. [Plány](schedules.md#snapshot-instead-of-stop)
-- **Prosté exporty**, volitelně zapečetěné pomocí age. [Prosté exporty](backups.md#exports)
+- **Prosté exporty**, zamčené tvým heslem, jakmile ho nastavíš. [Prosté exporty](backups.md#exports)
 
 ## Obnova {#restore}
 
@@ -67,7 +67,7 @@ Stručný katalog toho, co BombVault umí. Každý řádek odkazuje na stránku,
 - **Ochrana proti smazání (append-only)**, vynucená druhou stranou a prokázaná tamper testem. [Ochrana proti smazání](offsite-recovery.md#delete-protection-append-only)
 - **Přijmout bez ochrany proti smazání** pro místo, které smazání odmítnout neumí. [Ochrana proti smazání](offsite-recovery.md#delete-protection-append-only)
 - **Trvalé mazání záloh vyžaduje tvoje vlastní přihlášení**, jakmile je nastavené přihlašovací heslo, a spárovaný telefon to nedokáže. [Bezpečnostní model](configuration.md#security-model)
-- **Sada pro obnovu**, volitelně zapečetěná pomocí age, a **strážce klíče** ve tvé skupině. [Sada pro obnovu](offsite-recovery.md#recovery-kit), [Strážce klíče](offsite-recovery.md#key-keeper)
+- **Sada pro obnovu** a **strážce klíče** ve tvé skupině. [Sada pro obnovu](offsite-recovery.md#recovery-kit), [Strážce klíče](offsite-recovery.md#key-keeper)
 
 ## Více serverů {#several-servers}
 

@@ -22,7 +22,7 @@ Krótki katalog tego, co robi BombVault. Każda linia odsyła do strony, która 
 - **Polecenia przed i po** oraz **Zatrzymaj inne kontenery** z restartem w kolejności zależności, bramkowanym stanem zdrowia. [Polecenia i inne kontenery](backups.md#commands)
 - **Gdy aplikacja jest zajęta**: zaplanowana kopia czeka na Plex, Jellyfin, Emby, Twoją własną kontrolę albo spokojny ruch i sama próbuje ponownie. [Gdy aplikacja jest zajęta](backups.md#app-busy)
 - **Migawka zamiast zatrzymania**: kontener na ZFS jest wyłączony tylko na kilka sekund. [Harmonogramy](schedules.md#snapshot-instead-of-stop)
-- **Zwykłe eksporty**, opcjonalnie zabezpieczone przez age. [Zwykłe eksporty](backups.md#exports)
+- **Zwykłe eksporty**, zablokowane Twoim hasłem, gdy tylko je ustawisz. [Zwykłe eksporty](backups.md#exports)
 
 ## Przywracanie {#restore}
 
@@ -67,7 +67,7 @@ Krótki katalog tego, co robi BombVault. Każda linia odsyła do strony, która 
 - **Ochrona przed usunięciem (append-only)**, wymuszana po drugiej stronie i udowadniana testem manipulacji. [Ochrona przed usunięciem](offsite-recovery.md#delete-protection-append-only)
 - **Akceptuj bez ochrony przed usunięciem** dla miejsca, które nie potrafi odmówić usunięcia. [Ochrona przed usunięciem](offsite-recovery.md#delete-protection-append-only)
 - **Trwałe usuwanie kopii wymaga twojego własnego logowania**, gdy ustawione jest hasło logowania, a sparowany telefon nie może tego zrobić. [Model bezpieczeństwa](configuration.md#security-model)
-- **Zestaw odzyskiwania**, opcjonalnie zabezpieczony przez age, oraz **Przechowawca klucza** w Twojej grupie. [Zestaw odzyskiwania](offsite-recovery.md#recovery-kit), [Przechowawca klucza](offsite-recovery.md#key-keeper)
+- **Zestaw odzyskiwania** oraz **Przechowawca klucza** w Twojej grupie. [Zestaw odzyskiwania](offsite-recovery.md#recovery-kit), [Przechowawca klucza](offsite-recovery.md#key-keeper)
 
 ## Kilka serwerów {#several-servers}
 

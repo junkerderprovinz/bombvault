@@ -22,7 +22,7 @@ Een korte catalogus van wat BombVault doet. Elke regel linkt naar de pagina die 
 - **Opdrachten ervoor en erna**, en **Andere containers stoppen** met een herstart op gezondheid in afhankelijkheidsvolgorde. [Opdrachten en andere containers](backups.md#commands)
 - **Als de app bezig is**: een geplande back-up wacht op Plex, Jellyfin, Emby, je eigen controle of rustig verkeer, en probeert het uit zichzelf opnieuw. [Als de app bezig is](backups.md#app-busy)
 - **Snapshot in plaats van stoppen**: een container op ZFS ligt maar een paar seconden stil. [Planningen](schedules.md#snapshot-instead-of-stop)
-- **Gewone exports**, eventueel verzegeld met age. [Gewone exports](backups.md#exports)
+- **Gewone exports**, vergrendeld met je wachtwoord zodra je er een instelt. [Gewone exports](backups.md#exports)
 
 ## Herstel {#restore}
 
@@ -67,7 +67,7 @@ Een korte catalogus van wat BombVault doet. Elke regel linkt naar de pagina die 
 - **Bescherming tegen verwijderen (append-only)**, afgedwongen door de andere kant en bewezen door een sabotagetest. [Bescherming tegen verwijderen](offsite-recovery.md#delete-protection-append-only)
 - **Accepteren zonder bescherming tegen verwijderen** voor een plek die een verwijdering niet kan weigeren. [Bescherming tegen verwijderen](offsite-recovery.md#delete-protection-append-only)
 - **Back-ups definitief verwijderen vraagt je eigen aanmelding** zodra er een inlogwachtwoord is ingesteld, en een gekoppelde telefoon kan het niet. [Beveiligingsmodel](configuration.md#security-model)
-- **Herstelkit**, eventueel verzegeld met age, en een **sleutelbewaarder** in je groep. [Herstelkit](offsite-recovery.md#recovery-kit), [Sleutelbewaarder](offsite-recovery.md#key-keeper)
+- **Herstelkit** en een **sleutelbewaarder** in je groep. [Herstelkit](offsite-recovery.md#recovery-kit), [Sleutelbewaarder](offsite-recovery.md#key-keeper)
 
 ## Meerdere servers {#several-servers}
 

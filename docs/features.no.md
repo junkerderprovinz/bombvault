@@ -22,7 +22,7 @@ Et kort katalog over hva BombVault gjør. Hver linje lenker til siden som forkla
 - **Kommandoer før og etter**, og **Stopp andre containere** med en helsestyrt omstart i avhengighetsrekkefølge. [Kommandoer og andre containere](backups.md#commands)
 - **Når appen er opptatt**: en planlagt sikkerhetskopi venter på Plex, Jellyfin, Emby, din egen sjekk eller rolig trafikk, og prøver igjen av seg selv. [Når appen er opptatt](backups.md#app-busy)
 - **Øyeblikksbilde i stedet for stopp**: en container på ZFS er nede bare noen sekunder. [Tidsplaner](schedules.md#snapshot-instead-of-stop)
-- **Rene eksporter**, eventuelt forseglet med age. [Rene eksporter](backups.md#exports)
+- **Rene eksporter**, låst med passordet ditt når du har satt et. [Rene eksporter](backups.md#exports)
 
 ## Gjenoppretting {#restore}
 
@@ -67,7 +67,7 @@ Et kort katalog over hva BombVault gjør. Hver linje lenker til siden som forkla
 - **Beskyttelse mot sletting (append-only)**, håndhevet av den andre siden og bevist med en tamper-test. [Beskyttelse mot sletting](offsite-recovery.md#delete-protection-append-only)
 - **Godta uten beskyttelse mot sletting** for et sted som ikke kan nekte en sletting. [Beskyttelse mot sletting](offsite-recovery.md#delete-protection-append-only)
 - **Å slette sikkerhetskopier for godt krever din egen innlogging** når et innloggingspassord er satt, og en paret telefon kan ikke gjøre det. [Sikkerhetsmodell](configuration.md#security-model)
-- **Gjenopprettingssett**, eventuelt forseglet med age, og en **nøkkelvokter** i gruppen din. [Gjenopprettingssett](offsite-recovery.md#recovery-kit), [Nøkkelvokter](offsite-recovery.md#key-keeper)
+- **Gjenopprettingssett** og en **nøkkelvokter** i gruppen din. [Gjenopprettingssett](offsite-recovery.md#recovery-kit), [Nøkkelvokter](offsite-recovery.md#key-keeper)
 
 ## Flere servere {#several-servers}
 

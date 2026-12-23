@@ -175,7 +175,7 @@ The **Export / import settings** card under **Settings, System** writes your who
     You choose whether to include the off-site, notification and MQTT broker credentials in the file. With credentials included, the export is as sensitive as your recovery kit, so store it somewhere safe. Without them, the file holds only non-secret settings.
 
 !!! note "The login password locks the file"
-    With a login password set, the export and the automatic settings backups are encrypted with it, and an import asks for it. You can type another password for a single export. An older BombVault version cannot read a file locked with the login password.
+    With a login password set, the export and the automatic settings backups are encrypted with it, and an import asks for it. The **Credentials** switch on the card decides whether they go along, and without a login password they always stay out. An older BombVault version cannot read a file locked with the login password.
 
 !!! warning "The APP_KEY does not travel with the file"
     The repositories are locked with a password derived from the `APP_KEY`, and the file does not hold it. For a planned move, give the new box the old `APP_KEY` in its template, or take the key over with the recovery kit under **Emergency**. Under another key the repositories answer with a wrong password. Nothing is lost, and setting the right key opens them again.

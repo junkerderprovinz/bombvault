@@ -22,7 +22,7 @@ Un breve catálogo de lo que hace BombVault. Cada línea enlaza con la página q
 - **Comandos antes y después**, y **Detener otros contenedores** con un reinicio condicionado a la salud y en orden de dependencias. [Comandos y otros contenedores](backups.md#commands)
 - **Cuando la app está ocupada**: una copia programada espera a Plex, Jellyfin, Emby, a tu propia comprobación o a que el tráfico se calme, y vuelve a intentarlo por sí sola. [Cuando la app está ocupada](backups.md#app-busy)
 - **Instantánea en vez de parada**: un contenedor en ZFS está parado solo unos segundos. [Calendarios](schedules.md#snapshot-instead-of-stop)
-- **Exportaciones sin formato**, opcionalmente selladas con age. [Exportaciones sin formato](backups.md#exports)
+- **Exportaciones sin formato**, bloqueadas con tu contraseña en cuanto la definas. [Exportaciones sin formato](backups.md#exports)
 
 ## Restauración {#restore}
 
@@ -67,7 +67,7 @@ Un breve catálogo de lo que hace BombVault. Cada línea enlaza con la página q
 - **Protección contra borrado (append-only)**, aplicada por el otro lado y demostrada con una prueba de manipulación. [Protección contra borrado](offsite-recovery.md#delete-protection-append-only)
 - **Aceptar sin protección contra borrado** para un lugar que no puede rechazar un borrado. [Protección contra borrado](offsite-recovery.md#delete-protection-append-only)
 - **Borrar copias para siempre requiere que inicies sesión tú mismo** cuando hay una contraseña de acceso, y un teléfono emparejado no puede hacerlo. [Modelo de seguridad](configuration.md#security-model)
-- **Kit de recuperación**, opcionalmente sellado con age, y un **guardián de claves** en tu grupo. [Kit de recuperación](offsite-recovery.md#recovery-kit), [Guardián de claves](offsite-recovery.md#key-keeper)
+- **Kit de recuperación** y un **guardián de claves** en tu grupo. [Kit de recuperación](offsite-recovery.md#recovery-kit), [Guardián de claves](offsite-recovery.md#key-keeper)
 
 ## Varios servidores {#several-servers}
 

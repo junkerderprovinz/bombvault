@@ -175,7 +175,7 @@ Karta **Export / import nastavení** v **Nastavení, Systém** zapíše celou ko
     Ty zvolíš, zda do souboru zahrnout přihlašovací údaje mimo lokalitu, oznámení a brokeru MQTT. Se zahrnutými přihlašovacími údaji je export stejně citlivý jako tvoje sada pro obnovu, takže jej ulož na bezpečné místo. Bez nich soubor obsahuje jen netajná nastavení.
 
 !!! note "Přihlašovací heslo soubor zamyká"
-    S nastaveným přihlašovacím heslem se jím šifruje export i automatické zálohy nastavení a import se na něj zeptá. Pro jednotlivý export můžeš zadat jiné heslo. Starší verze BombVaultu soubor zamčený přihlašovacím heslem nepřečte.
+    S nastaveným přihlašovacím heslem se jím šifruje export i automatické zálohy nastavení a import se na něj zeptá. Přepínač **Přihlašovací údaje** na kartě určuje, jestli půjdou s ním. Bez přihlašovacího hesla zůstávají vždy venku. Starší verze BombVaultu soubor zamčený přihlašovacím heslem nepřečte.
 
 !!! warning "APP_KEY se souborem necestuje"
     Repozitáře jsou zamčené heslem odvozeným z `APP_KEY` a soubor ho neobsahuje. Při plánovaném přesunu dej novému stroji v jeho šabloně starý `APP_KEY`, nebo klíč převezmi sadou pro obnovu pod **Nouze**. S jiným klíčem repozitáře odpovídají, že heslo je špatné. Nic se neztratí a nastavení správného klíče je zase otevře.

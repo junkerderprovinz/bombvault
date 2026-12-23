@@ -94,7 +94,7 @@ Diverse cose richiedono una password di accesso, come il kit di ripristino e i d
 
 ## Sistema {#system}
 
-- **Esporta / importa impostazioni**: tutta la tua configurazione come file JSON portabile, con o senza le credenziali. L'importazione mostra prima **Questo file contiene** e lascia fuori i collegamenti a destinazioni che non esistono più. **Cifra le esportazioni con age** sigilla le esportazioni semplici, lo ZIP della flash e il kit di ripristino per i **Destinatari age** che elenchi. Vedi [Impostazioni portabili](configuration.md#portable-settings-export-and-import).
+- **Esporta / importa impostazioni**: tutta la tua configurazione come file JSON portabile, con o senza le credenziali. L'importazione mostra prima **Questo file contiene** e lascia fuori i collegamenti a destinazioni che non esistono più. Con una password di accesso impostata il file viene bloccato con essa, e l'interruttore **Credenziali** decide se includerle. Vedi [Impostazioni portabili](configuration.md#portable-settings-export-and-import).
 - **Prestazioni**: **Thread CPU (0 = tutti)**, **Limite dimensione cache (MB, 0 = illimitato)** per la cache di restic sotto `/config`, e **Limite di memoria per backup (MiB, 0 = nessuno)**, un limite morbido che fa rallentare un backup grande invece di farlo terminare per mancanza di memoria.
 
 ## Info {#info}

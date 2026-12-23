@@ -22,7 +22,7 @@ En kort katalog över vad BombVault gör. Varje rad länkar till sidan som förk
 - **Kommandon före och efter**, och **Stoppa andra containrar** med en hälsostyrd omstart i beroendeordning. [Kommandon och andra containrar](backups.md#commands)
 - **När appen är upptagen**: en schemalagd säkerhetskopiering väntar på Plex, Jellyfin, Emby, din egen kontroll eller lugn trafik och försöker igen på egen hand. [När appen är upptagen](backups.md#app-busy)
 - **Ögonblicksbild i stället för stopp**: en container på ZFS är nere bara några sekunder. [Scheman](schedules.md#snapshot-instead-of-stop)
-- **Vanliga exporter**, på begäran förseglade med age. [Vanliga exporter](backups.md#exports)
+- **Vanliga exporter**, låsta med ditt lösenord så snart du har satt ett. [Vanliga exporter](backups.md#exports)
 
 ## Återställning {#restore}
 
@@ -67,7 +67,7 @@ En kort katalog över vad BombVault gör. Varje rad länkar till sidan som förk
 - **Skydd mot radering (append-only)**, upprätthållet av andra sidan och bevisat med ett manipuleringstest. [Skydd mot radering](offsite-recovery.md#delete-protection-append-only)
 - **Acceptera utan skydd mot radering** för en plats som inte kan vägra en radering. [Skydd mot radering](offsite-recovery.md#delete-protection-append-only)
 - **Att radera säkerhetskopior för gott kräver din egen inloggning** när ett inloggningslösenord är satt, och en parkopplad telefon kan inte göra det. [Säkerhetsmodell](configuration.md#security-model)
-- **Återställningskit**, på begäran förseglat med age, och en **nyckelförvarare** i din grupp. [Återställningskit](offsite-recovery.md#recovery-kit), [Nyckelförvarare](offsite-recovery.md#key-keeper)
+- **Återställningskit** och en **nyckelförvarare** i din grupp. [Återställningskit](offsite-recovery.md#recovery-kit), [Nyckelförvarare](offsite-recovery.md#key-keeper)
 
 ## Flera servrar {#several-servers}
 

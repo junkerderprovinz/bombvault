@@ -95,7 +95,7 @@ Si le réseau du conteneur n'existe pas, un réseau bridge que la sauvegarde a e
 
 ## Un export simple a échoué au lieu d'écrire un fichier {#a-plain-export-failed-instead-of-writing-a-file}
 
-Si **Chiffrer les exports avec age** est activé sous **Paramètres, Système** mais qu'aucun destinataire valide n'est défini, un export échoue avec une erreur claire au lieu d'écrire du texte en clair. Ajoutez un destinataire valide (une clé publique age ou une clé publique SSH), ou désactivez le chiffrement si vous voulez que l'export soit en clair. Voir [Exports simples](backups.md#exports).
+Cela arrive quand vos exports sont encore scellés pour vos propres clés age et qu'aucune n'est valide. Retirez-les sous **Paramètres, Système**. Un mot de passe de connexion verrouille les exports sans aucune clé. Voir [Exports simples](backups.md#exports).
 
 ## Un dump de base de données a échoué {#a-database-dump-failed}
 

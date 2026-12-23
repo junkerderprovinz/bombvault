@@ -189,7 +189,13 @@ restic bleibt die Engine, aber ein Export gibt dir eine Kopie, die weder BombVau
 - **Container exportieren** und **VM exportieren** unter **Mehr** auf der Seite eines Eintrags schreiben eine Kopie des jetzigen Stands neben das Repository: die Sicherungsordner des Containers plus sein Unraid-Template, oder die Disk-Images der VM plus ihre Definition, wiederherstellbar mit `virsh define`.
 - **Exportieren** an einem Snapshot schreibt eine gespeicherte Sicherung in den Export-Ordner auf dem Server, als tar, zip oder als eigenes restic-Repository, und kann einen Snapshot oder alle nehmen. Eine Flash-Sicherung und eine Selbstsicherung enthalten Schlüssel, darum braucht ihr Export ein Login-Passwort und eine Anmeldung an der Instanz.
 
-Exporte sind standardmäßig einfache Dateien. **Exporte mit age verschlüsseln** unter **Einstellungen, System** versiegelt sie, das Flash-ZIP eingeschlossen, für die Empfänger, die du aufführst, jeweils ein öffentlicher age-Schlüssel oder ein öffentlicher SSH-Schlüssel. Du entschlüsselst sie später außerhalb der Box mit dem passenden privaten Schlüssel. Ist die Verschlüsselung an und es gibt keinen gültigen Empfänger, schlägt ein Export mit einer klaren Fehlermeldung fehl, statt je einfache Dateien zu schreiben.
+Ist ein Login-Passwort gesetzt, sperrt BombVault tar- und ZIP-Exporte damit, auch das Flash-ZIP. Jede Datei endet dann auf `.age`, und daneben liegt eine kleine Schlüsseldatei namens `open-with-password-….key`. Mit ihr, deinem Passwort und [age](https://age-encryption.org) 1.3 oder neuer öffnest du den Export auf jedem Rechner, auch ohne BombVault:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age fragt nach dem Passwort und schreibt die Datei. Eine heruntergeladene Flash-Sicherung kommt als ein ZIP, in dem beide Dateien liegen. Bewahr die Schlüsseldatei bei ihren Exporten auf: Nach einem Passwortwechsel bekommen neue Exporte eine neue Schlüsseldatei, ältere öffnest du weiter mit ihrer eigenen und dem damaligen Passwort. Ohne Login-Passwort sind Exporte einfache Dateien. Eigene age-Schlüssel aus einer früheren Version gelten weiter, bis du sie unter **Einstellungen, System** entfernst.
 
 ## Was ein Lauf dir sagt {#run-notes}
 

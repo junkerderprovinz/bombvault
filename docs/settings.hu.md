@@ -94,7 +94,7 @@ A **Párosítás** a lépéskártyákkal és a **Jelmondat létrehozása** vagy 
 
 ## Rendszer {#system}
 
-- **Beállítások exportálása / importálása**: a teljes konfigurációd hordozható JSON-fájlként, a hitelesítő adatokkal vagy nélkülük. Az import először az **Ez a fájl tartalmazza** részt mutatja, és kihagyja a már nem létező célokra mutató hivatkozásokat. Az **Exportok titkosítása age-dzsel** lezárja a sima exportokat, a flash ZIP-et és a helyreállítási csomagot az általad felsorolt **age címzettek** számára. Lásd: [Hordozható beállítások](configuration.md#portable-settings-export-and-import).
+- **Beállítások exportálása / importálása**: a teljes konfigurációd hordozható JSON-fájlként, a hitelesítő adatokkal vagy nélkülük. Az import először az **Ez a fájl tartalmazza** részt mutatja, és kihagyja a már nem létező célokra mutató hivatkozásokat. Ha van beállított bejelentkezési jelszó, a fájlt az zárja le, a **Belépési adatok** kapcsoló pedig eldönti, hogy azok is bekerüljenek-e. Lásd: [Hordozható beállítások](configuration.md#portable-settings-export-and-import).
 - **Teljesítmény**: **CPU szálak (0 = mind)**, **Gyorsítótár-méretkorlát (MB, 0 = korlátlan)** a restic `/config` alatti gyorsítótárához, és **Memóriakorlát biztonsági mentésenként (MiB, 0 = nincs)**, egy lágy korlát, amely miatt egy nagy mentés lelassul ahelyett, hogy memóriahiány miatt kilőnék.
 
 ## Információ {#info}

@@ -189,7 +189,13 @@ restic motor olarak kalır, ama bir dışa aktarma sana ne BombVault'a ne de res
 - Bir ögenin sayfasında **Diğer** altındaki **Konteyneri dışa aktar** ve **VM'yi dışa aktar**, bir kopyayı şu an olduğu haliyle, deponun yanına yazar: konteynerin yedeklenecek klasörleri ve Unraid şablonu ya da VM'in disk image'leri ve tanımı, `virsh define` ile geri yüklenebilir.
 - Bir anlık görüntüdeki **Dışa aktar**, saklanmış bir yedeği sunucudaki dışa aktarma klasörüne tar, zip ya da kendi restic deposu olarak yazar ve tek bir anlık görüntüyü ya da hepsini alabilir. Bir flash yedeği ve bir öz yedek anahtarlar tutar, bu yüzden bunları dışa aktarmak bir giriş parolası ve örneğin kendisinde bir oturum açma gerektirir.
 
-Dışa aktarmalar varsayılan olarak düz dosyalardır. **Ayarlar, Sistem** altındaki **Dışa aktarmaları age ile şifrele**, onları, flash ZIP'i dahil, her biri bir age açık anahtarı ya da bir SSH açık anahtarı olan, listelediğin alıcılar için mühürler. Onları sonra sunucu dışında eşleşen özel anahtarla çözersin. Şifreleme açıkken ve geçerli alıcı yokken, bir dışa aktarma hiçbir zaman düz dosya yazmak yerine açık bir hatayla başarısız olur.
+Bir giriş parolası ayarlıysa BombVault, flash ZIP'i dahil tar ve ZIP dışa aktarmalarını onunla kilitler. O zaman her dosya `.age` ile biter ve yanında `open-with-password-….key` adlı küçük bir anahtar dosyası durur. Bu dosya, parolan ve [age](https://age-encryption.org) 1.3 veya daha yenisiyle dışa aktarma, BombVault olmadan her bilgisayarda açılır:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age parolayı sorar ve dosyayı yazar. İndirdiğin bir flash yedeği, içinde iki dosyanın da bulunduğu tek bir ZIP olarak gelir. Anahtar dosyasını dışa aktarmalarıyla birlikte sakla: parola değişince yeni dışa aktarmalar yeni bir anahtar dosyası alır, eskiler ise kendi dosyaları ve o zamanki parolayla açılmaya devam eder. Giriş parolası yoksa dışa aktarmalar düz dosyalardır. Önceki bir sürümden kalan kendi age anahtarların, onları **Ayarlar, Sistem** altında kaldırana kadar geçerlidir.
 
 ## Bir çalıştırma sana ne söyler {#run-notes}
 

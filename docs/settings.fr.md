@@ -94,7 +94,7 @@ Plusieurs choses demandent un mot de passe de connexion, comme le kit de récup�
 
 ## Système {#system}
 
-- **Exporter / importer les paramètres** : toute votre configuration comme fichier JSON portable, avec ou sans les identifiants. L'import montre d'abord **Ce fichier contient** et omet les liens vers des destinations qui n'existent plus. **Chiffrer les exports avec age** scelle les exports simples, le ZIP de la clé flash et le kit de récupération pour les **Destinataires age** que vous listez. Voir [Réglages portables](configuration.md#portable-settings-export-and-import).
+- **Exporter / importer les paramètres** : toute votre configuration comme fichier JSON portable, avec ou sans les identifiants. L'import montre d'abord **Ce fichier contient** et omet les liens vers des destinations qui n'existent plus. Quand un mot de passe de connexion est défini, le fichier est verrouillé avec lui, et l'interrupteur **Identifiants** décide s'ils en font partie. Voir [Réglages portables](configuration.md#portable-settings-export-and-import).
 - **Performances** : **Threads CPU (0 = tous)**, **Limite de taille du cache (Mo, 0 = illimité)** pour le cache de restic sous `/config`, et **Limite de mémoire par sauvegarde (MiB, 0 = aucune)**, une limite souple qui fait ralentir une grosse sauvegarde au lieu de la faire tuer faute de mémoire.
 
 ## Info {#info}
