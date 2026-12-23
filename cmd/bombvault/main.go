@@ -384,6 +384,7 @@ func run() error {
 	server := api.NewServer(cfg, web.DistFS(), handler.Router(), handler.FortressTabs())
 	svc.ServePhonePages(server.Handler())
 	handler.StartIntegrations()
+	handler.StartSettingsCopies(ctx)
 	// An MCP listing of a repository that stopped answering holds its request
 	// open until the stop context ends; without this the server would wait out
 	// its grace for it and exit with an error.

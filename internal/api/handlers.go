@@ -2716,6 +2716,15 @@ type settingsView struct {
 	// ExportCredentials takes the credentials into a settings export the
 	// password of the sign-in locks. A pointer like DBDumpsEnabled.
 	ExportCredentials *bool `json:"exportCredentials"`
+	// The plan of the automatic copies of the settings: every CopiesEveryDays
+	// days at CopiesAt server time, the newest CopiesKeep of them in
+	// CopiesFolder, blank for the folder in the config directory. Pointers like
+	// DBDumpsEnabled.
+	CopiesOn        *bool   `json:"copiesOn"`
+	CopiesEveryDays *int    `json:"copiesEveryDays"`
+	CopiesAt        *string `json:"copiesAt"`
+	CopiesKeep      *int    `json:"copiesKeep"`
+	CopiesFolder    *string `json:"copiesFolder"`
 	// Anomaly detection over the backup history: the switch, the preset every
 	// item follows, the severity from which a finding is pushed, and the pause
 	// on deleting old backups after a loss of data. The two switches are
@@ -2867,6 +2876,11 @@ func toView(s store.Settings) settingsView {
 		AppImportEnabled:            &s.AppImportEnabled,
 		NoOffsiteByChoice:           &s.NoOffsiteByChoice,
 		ExportCredentials:           &s.ExportCredentials,
+		CopiesOn:                    &s.Copies.On,
+		CopiesEveryDays:             &s.Copies.EveryDays,
+		CopiesAt:                    &s.Copies.At,
+		CopiesKeep:                  &s.Copies.Keep,
+		CopiesFolder:                &s.Copies.Folder,
 		AnomalyEnabled:              &s.AnomalyEnabled,
 		AnomalySensitivity:          s.AnomalySensitivity,
 		AnomalyNotifyMin:            s.AnomalyNotifyMin,
@@ -3205,6 +3219,13 @@ func rejectInvalidSettingsPaths(v settingsView, mountRoot, sourceRoot string) er
 	if err := rejectInvalidRestoreFolders(v.RestoreFolderOverrides, mountRoot, sourceRoot); err != nil {
 		return err
 	}
+	copiesFolder := ""
+	if v.CopiesFolder != nil {
+		copiesFolder = *v.CopiesFolder
+	}
+	if restic.IsRemoteRepo(copiesFolder) {
+		return errCopiesFolder
+	}
 
 	// Local domain repos, plus any configured off-site repos (off-site may be
 	// blank = none). A remote backend (rclone:/s3:/rest:…) is accepted verbatim;
@@ -3212,6 +3233,7 @@ func rejectInvalidSettingsPaths(v settingsView, mountRoot, sourceRoot string) er
 	for _, sub := range []string{
 		v.ContainersPath, v.VMsPath, v.FlashPath, v.ConfigPath, v.FilesPath, v.ZFSPath, v.RestoreFolder,
 		v.ContainersOffsite, v.VMsOffsite, v.FlashOffsite, v.ConfigOffsite, v.FilesOffsite, v.ZFSOffsite,
+		copiesFolder,
 	} {
 		if sub == "" || restic.IsRemoteRepo(sub) {
 			continue
@@ -3306,6 +3328,10 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": msg})
 		return
 	}
+	if _, msg := rejectInvalidCopyPlan(v); msg != "" {
+		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": msg})
+		return
+	}
 	if msg := rejectInvalidOwnRetention("ownRetention", v.OwnRetention); msg != "" {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": msg})
 		return
@@ -3363,6 +3389,13 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	next := cur
+	applyCopyPlan(&next, v)
+	if next.Copies.Folder != "" && next.Copies.Folder != cur.Copies.Folder {
+		if err := h.checkCopiesFolder(next.Copies.Folder); err != nil {
+			placementFail(w, err, nil)
+			return
+		}
+	}
 	applyOffsiteSettings(&next, v)
 	adoptMsg, adoptErr := h.svc.rejectAdoptionOverOwnSettings(next)
 	if adoptErr != nil {
@@ -3555,6 +3588,7 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		if v.ExportCredentials != nil {
 			cur.ExportCredentials = *v.ExportCredentials
 		}
+		applyCopyPlan(cur, v)
 		anomalyChanged = applyAnomalySettings(cur, v)
 		nameChanged = cur.InstanceName != strings.TrimSpace(v.InstanceName)
 		cur.InstanceName = strings.TrimSpace(v.InstanceName)

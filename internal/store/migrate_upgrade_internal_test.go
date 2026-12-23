@@ -93,7 +93,7 @@ func bootForTodaysCode(t *testing.T, db *sql.DB, maxVersion int) {
 	t.Helper()
 	bootAs(t, db, maxVersion)
 	for _, m := range migrations {
-		if m.version <= maxVersion || !strings.HasPrefix(m.sql, "ALTER TABLE") || strings.Count(m.sql, ";") > 1 {
+		if m.version <= maxVersion || !strings.HasPrefix(m.sql, "ALTER TABLE") || !onlyAdds(m.sql) {
 			continue
 		}
 		// A table a later migration creates gets its columns when Migrate
@@ -112,6 +112,18 @@ func bootForTodaysCode(t *testing.T, db *sql.DB, maxVersion int) {
 			t.Fatal(err)
 		}
 	}
+}
+
+// onlyAdds is true for a migration of new columns and tables that leaves the
+// stored rows as they are.
+func onlyAdds(body string) bool {
+	for stmt := range strings.SplitSeq(strings.TrimSuffix(strings.TrimSpace(body), ";"), ";") {
+		stmt = strings.TrimSpace(stmt)
+		if !strings.HasPrefix(stmt, "ALTER TABLE") && !strings.HasPrefix(stmt, "CREATE TABLE") {
+			return false
+		}
+	}
+	return true
 }
 
 // bootAs runs Migrate as a build whose newest migration is maxVersion

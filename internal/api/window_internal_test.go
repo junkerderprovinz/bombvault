@@ -369,6 +369,7 @@ func TestADoorClosedToWindowsStaysClosed(t *testing.T) {
 		{http.MethodGet, "api/recovery-kit"},
 		{http.MethodPost, "api/recovery-kit/read"},
 		{http.MethodGet, "api/settings/export"},
+		{http.MethodGet, "api/settings/copies"},
 		{http.MethodPost, "api/settings/import"},
 		{http.MethodGet, "api/encryption"},
 		{http.MethodPost, "api/config/restore"},

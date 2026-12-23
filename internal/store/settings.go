@@ -309,6 +309,8 @@ type Settings struct {
 	// ExportCredentials takes the stored credentials and the backup key into a
 	// settings export that the password of the sign-in locks. On by default.
 	ExportCredentials bool
+	// Copies is the plan of the automatic copies of the settings.
+	Copies CopyPlan
 }
 
 // settingsQuerier is satisfied by both *sql.DB and *sql.Tx, so a read inside a
@@ -358,7 +360,8 @@ func getSettings(q settingsQuerier) (Settings, error) {
 		       repo_compression, start_test_enabled, retention_overrides,
 		       offsite_retention_overrides,
 		       restore_folder_per_section, restore_folder_overrides,
-		       app_import_enabled, no_offsite_by_choice, export_credentials
+		       app_import_enabled, no_offsite_by_choice, export_credentials,
+		       copies_on, copies_every_days, copies_at, copies_keep, copies_folder
 		FROM settings WHERE id = 1`)
 
 	var s Settings
@@ -406,6 +409,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 		&s.OffsiteRetentionOverrides,
 		&restorePerSection, &s.RestoreFolderOverrides,
 		&appImportEnabled, &noOffsiteByChoice, &exportCredentials,
+		&s.Copies.On, &s.Copies.EveryDays, &s.Copies.At, &s.Copies.Keep, &s.Copies.Folder,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Settings{}, fmt.Errorf("settings row missing: run Migrate first")
@@ -628,7 +632,12 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		  restore_folder_overrides     = ?,
 		  app_import_enabled           = ?,
 		  no_offsite_by_choice         = ?,
-		  export_credentials           = ?
+		  export_credentials           = ?,
+		  copies_on                    = ?,
+		  copies_every_days            = ?,
+		  copies_at                    = ?,
+		  copies_keep                  = ?,
+		  copies_folder                = ?
 		WHERE id = 1`,
 		boolInt(s.EncryptionEnabled),
 		boolInt(s.ContainersEnabled),
@@ -690,6 +699,7 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		boolInt(s.AppImportEnabled),
 		boolInt(s.NoOffsiteByChoice),
 		boolInt(s.ExportCredentials),
+		boolInt(s.Copies.On), s.Copies.EveryDays, s.Copies.At, s.Copies.Keep, s.Copies.Folder,
 	)
 	if err != nil {
 		return fmt.Errorf("UpdateSettings: %w", err)

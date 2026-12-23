@@ -69,7 +69,7 @@ type windowAsk struct {
 // below.
 var windowClosed = []string{
 	signin.APIPrefix,
-	"/api/recovery-kit", "/api/settings/export", "/api/settings/import", "/api/encryption",
+	"/api/recovery-kit", "/api/settings/export", "/api/settings/copies", "/api/settings/import", "/api/encryption",
 	"/api/config/restore", "/api/import",
 	"/api/group/peer", strings.TrimSuffix(windowPrefix, "/"),
 }
