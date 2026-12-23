@@ -123,7 +123,7 @@ function QuickWindow({
   onClose: () => void;
   onRun: (item: QuickItem) => void;
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { items } = useBackupItems();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -139,8 +139,8 @@ function QuickWindow({
   }, []);
 
   const all = useMemo(
-    () => buildQuickItems({ t, pages, settingsPages: shownPages(SETTINGS_PAGES, desktopApp), items }),
-    [t, pages, desktopApp, items],
+    () => buildQuickItems({ t, lang, pages, settingsPages: shownPages(SETTINGS_PAGES, desktopApp), items }),
+    [t, lang, pages, desktopApp, items],
   );
   const { hits, total } = useMemo(() => searchQuick(all, query), [all, query]);
   const at = Math.min(active, Math.max(hits.length - 1, 0));

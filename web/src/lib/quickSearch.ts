@@ -38,6 +38,7 @@ export interface QuickItem {
 
 export interface QuickInput {
   t: T;
+  lang: string;
   pages: NavDestination[];
   settingsPages: SettingsPageDef[];
   items: BackupItem[];
@@ -48,7 +49,7 @@ export const QUICK_SHOWN = 40;
 /** Added to a match found only in an explanation, so a name match ranks first. */
 const PROSE = 1000;
 
-export function buildQuickItems({ t, pages, settingsPages, items }: QuickInput): QuickItem[] {
+export function buildQuickItems({ t, lang, pages, settingsPages, items }: QuickInput): QuickItem[] {
   const out: QuickItem[] = [];
   const add = (item: Omit<QuickItem, "foldedName" | "foldedProse"> & { prose?: string }) => {
     const { prose, ...rest } = item;
@@ -80,7 +81,7 @@ export function buildQuickItems({ t, pages, settingsPages, items }: QuickInput):
     }
   }
 
-  for (const s of buildItems(t, settingsPages)) {
+  for (const s of buildItems(t, settingsPages, lang)) {
     const { to, jump } = settingsTarget(s);
     const hint = s.former
       ? t("tile.search.former").replace("{tab}", () => s.pageName)

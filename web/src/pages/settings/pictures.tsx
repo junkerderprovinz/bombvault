@@ -150,82 +150,63 @@ export function SandboxPicture({ startTest }: { startTest: boolean }) {
   );
 }
 
-const SEALED: [number, number][] = [
-  [379, 39],
-  [403, 39],
-  [379, 63],
-  [403, 63],
-];
-// Where the packs leave from, next to the file they were cut from.
-const DESK_X = 56;
+// The packs land under the storage location, each a little after the last one.
+const PACKS_AT = [340, 392, 444];
+const PACK_Y = 116;
+const VAULT_X = 84;
 
 /**
  * CryptScene shows what a backup leaves at a storage location: sealed packs
- * when it is encrypted, readable ones when it is not. The key never travels
- * with them and stays in the recovery kit.
+ * when it is encrypted, readable files when it is not. The key stays beside
+ * the vault and never travels with them.
  */
 export function CryptScene({ sealed }: { sealed: boolean }) {
   const { t } = useT();
   return (
     <div className={`glim-pic glim-scene mx-auto w-full max-w-[680px] ${sealed ? "" : "glim-crypt-open"}`}>
-      <svg viewBox="0 0 480 100" role="img" aria-label={t(sealed ? "tile.crypt.sceneAlt" : "tile.crypt.sceneAltOpen")} className={ART}>
+      <svg viewBox="0 0 480 164" role="img" aria-label={t(sealed ? "tile.crypt.sceneAlt" : "tile.crypt.sceneAltOpen")} className={ART}>
         <Part name="places" layer={1}>
-          <text className="glim-sandbox-caption" x="108" y="94" textAnchor="middle">
+          <text className="glim-crypt-caption" x={VAULT_X} y="156" textAnchor="middle">
             {t("tile.crypt.atHome")}
           </text>
-          <text className="glim-sandbox-caption" x="372" y="94" textAnchor="middle">
+          <text className="glim-crypt-caption" x="392" y="156" textAnchor="middle">
             {t("tile.crypt.location")}
           </text>
         </Part>
-        <Part name="file" layer={2}>
-          <Kit name="sheet" x={36} y={51} width={26} />
+        <Part name="way" layer={1}>
+          <path className="glim-scene-flow" fill="none" d="M140 72C196 32 256 32 316 60" />
         </Part>
-        <Part name="kit" layer={3}>
-          <g className="glim-art-pop">
-            <Kit name="recovery" x={98} y={46} width={50} />
-          </g>
-          <text className="glim-crypt-kit-word" x="130" y="50">
-            {t("recovery.title")}
-          </text>
+        <Part name="location" layer={2}>
+          <Kit name="cloud" x={392} y={52} width={124} />
         </Part>
-        {/* Both faces of the eye and of each pack are drawn, so a flip of
-            the toggle fades one into the other. */}
-        <Part name="looker" layer={4}>
-          <g className="glim-crypt-looker">
-            <g className="glim-crypt-sealed">
-              <Kit name="eyeoff" x={341} y={51} width={30} />
-            </g>
-            <g className="glim-crypt-readable">
-              <Kit name="eye" x={341} y={51} width={30} />
-            </g>
-          </g>
-        </Part>
-        <Part name="packs" layer={5}>
-          {SEALED.map(([x, y], turn) => (
-            <g key={turn} transform={`translate(${x} ${y})`}>
-              <g
-                style={
-                  {
-                    "--parcel-from": `${DESK_X - x}px`,
-                    "--parcel-turn": turn,
-                    "--parcel-hop": 1 + turn * 0.35,
-                  } as CSSProperties
-                }
-              >
+        {/* Both faces of a pack are drawn, so a flip of the toggle fades one
+            into the other. */}
+        <Part name="packs" layer={3}>
+          {PACKS_AT.map((x, turn) => (
+            <g key={x} transform={`translate(${x} ${PACK_Y})`}>
+              <g style={{ "--parcel-from": `${VAULT_X - x}px`, "--parcel-turn": turn, "--parcel-hop": 5 } as CSSProperties}>
                 <g className="glim-parcel-fly">
                   <g className="glim-parcel-hop">
                     <g className="glim-crypt-sealed">
-                      <Kit name="padlock" x={0} y={0} width={15} />
+                      <Kit name="box" x={0} y={0} width={44} />
+                      <Kit name="padlock" x={0} y={4.4} width={19} />
                     </g>
                     <g className="glim-crypt-readable">
-                      <Kit name="sheet" x={0} y={0} width={13} />
+                      <Kit name="sheet" x={0} y={0} width={29} />
                     </g>
                   </g>
                 </g>
-                <circle className="glim-scene-ring glim-parcel-ring" r="8" />
               </g>
             </g>
           ))}
+        </Part>
+        <Part name="vault" layer={4}>
+          <Kit name="vault" x={VAULT_X} y={78} width={96} />
+        </Part>
+        <Part name="key" layer={5}>
+          <g className="glim-art-pop">
+            <Kit name="key" x={160} y={112} width={40} />
+          </g>
         </Part>
       </svg>
     </div>

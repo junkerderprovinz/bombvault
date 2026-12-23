@@ -465,6 +465,9 @@ const hu: Partial<Translations> = {
   "startLock.open": "Beállítások megnyitása",
   "startLock.opening": "A beállításaid megnyitása…",
   "startLock.wrong": "Ez sem a jelszó, sem az egyik helyreállítási kód.",
+  "ownFiles.onLine": "A jelszavad titkosítja mindazt, amit a BombVault ezen a szerveren tárol: a beállításokat, a mentett bejelentkezéseket, az előzményeket és a naplókat, a konténersablonokat, a VM-ellenőrzőpontokat és az SSH-kulcsot. A mentéseidnek lejjebb külön kapcsolójuk van.",
+  "ownFiles.offLine": "Bárki, aki meg tudja nyitni a BombVault mappáját ezen a szerveren, elolvashatja a beállításait, a mentett bejelentkezéseket, az előzményeket és a naplókat, a konténersablonokat, a VM-ellenőrzőpontokat és az SSH-kulcsot. Állíts be jelszót, és mindez titkosítva lesz.",
+  "ownFiles.signInLine": "Jelentkezz be egyszer a jelszavaddal. A BombVault ezután titkosítja a beállításait, a mentett bejelentkezéseket, az előzményeket és a naplókat, a konténersablonokat, a VM-ellenőrzőpontokat és az SSH-kulcsot.",
   "ownFiles.partly": "Nincs minden titkosítva",
   "ownFiles.partlyBack": "Néhány fájl még titkosítva van",
   "ownFiles.partlyLine": "A BombVault ezeket nem tudta átalakítani: {files}. A következő indításkor újra megpróbálja, az ok pedig a naplóban olvasható.",
@@ -1052,6 +1055,7 @@ const hu: Partial<Translations> = {
   "recovery.download": "Helyreállítási csomag letöltése",
   "recovery.why":
     "Bekapcsolt titkosítás mellett az APP_KEY az összes mentés mesterkulcsa. Tölts le egy helyreállítási csomagot (a kulcs, a származtatott restic jelszó, a tároló helyei és a kézi visszaállítási lépések), hogy futó BombVault konténer nélkül is vissza tudj állítani. Tárold offline és biztonságosan.",
+  "recovery.rowHint": "Minden benne van, amivel egy másik szerveren megnyithatod a mentéseidet. Tarts egy másolatot máshol is.",
   "recovery.nagTitle": "Mentsd el a helyreállítási csomagot",
   "recovery.nagBody":
     "A csomag nélkül teljes adatvesztés után nem éred el a titkosított mentéseidet.",
@@ -4718,7 +4722,6 @@ const hu: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Próba-visszaállítás egy sandboxban",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Indítási teszt ki",
-  "tile.crypt.title": "Mentések titkosítása",
   "tile.crypt.line": "A cél csak titkosított csomagokat lát. A kulcs csak nálad van, a helyreállítási csomagban.",
   "tile.crypt.kitLine": "A helyreállítási csomagod itt van: {page}.",
   "tile.crypt.toggle": "Mentések titkosítása",
@@ -6122,7 +6125,6 @@ const hu: Partial<Translations> = {
   "signin.address.invalid": "Ez nem olyan cím, mint a https://backup.example.",
   "signin.address.label": "Ennek a példánynak a címe",
   "signin.address.saved": "A cím elmentve.",
-  "signin.address.title": "Cím",
   "signin.arrived.addressMissing": "A BombVault még nem ismeri a saját címét, ezért a bejelentkezési szolgáltatás nem tudja visszaküldeni. Adja meg a Beállítások, Biztonság, Cím alatt.",
   "signin.arrived.blocked": "Ez a fiók le van tiltva.",
   "signin.arrived.flowExpired": "A bejelentkezés túl sokáig tartott. Próbálja újra.",

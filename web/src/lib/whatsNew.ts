@@ -191,7 +191,7 @@ export const RELEASES: Release[] = [
       { id: "phone-key-and-updates", text: "whatsNew.phoneKeyAndUpdates" },
       { id: "app-settings", text: "whatsNew.appSettings" },
       { id: "app-release-notes", text: "whatsNew.appReleaseNotes" },
-      // The sign-in tile is GlimStone's and carries no marks, so only the Address card beside it is placed.
+      // The sign-in card is GlimStone's and carries no marks, so only the address row placed on it is marked.
       {
         id: "instance-address",
         page: "/settings/security",

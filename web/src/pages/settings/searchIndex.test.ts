@@ -101,6 +101,17 @@ describe("the settings search index", () => {
     }
   );
 
+  it.each([
+    ["signIn", "pages/SecurityPage.tsx"],
+    ["encryption", "BackupEncryption.tsx"],
+  ])("has every row and (i) that joins GlimStone's %s card, from %s", (name, file) => {
+    const source = readFileSync(join(HERE, file), "utf8");
+    const rows = [...source.matchAll(/<FieldRow\b[^>]*?\slabel=\{t\("([\w.]+)"\)\} hint=\{(?:`\$\{)?t\("([\w.]+)"\)/g)].map(([, key, hint]) => ({ key, hint }));
+    expect(rows.length).toBeGreaterThanOrEqual(1);
+    const indexed = SETTINGS_INDEX.security.find((c) => c.signInCard === name);
+    for (const row of rows) expect(indexed?.rows).toContainEqual(row);
+  });
+
   it("indexes the one row of the retention card", () => {
     const source = readFileSync(join(HERE, "..", "..", "components", "RetentionPreview.tsx"), "utf8");
     const row = { key: "retentionPreview.title", hint: "retentionPreview.hint" } as const;

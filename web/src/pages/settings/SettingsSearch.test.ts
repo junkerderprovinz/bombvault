@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { en } from "../../lib/i18n";
+import { componentText } from "@glimstone/core";
+import { de, en } from "../../lib/i18n";
 import { buildItems, fold, search } from "./SettingsSearch";
 import { SETTINGS_PAGES } from "./settingsPages";
 
@@ -43,7 +44,7 @@ describe("search", () => {
 });
 
 describe("the settings index in English", () => {
-  const items = buildItems((k) => en[k], SETTINGS_PAGES);
+  const items = buildItems((k) => en[k], SETTINGS_PAGES, "en");
   const where = (query: string) =>
     search(items, query)
       .filter((h) => !h.inHint)
@@ -133,7 +134,20 @@ describe("the settings index in English", () => {
     expect(where(en["settings.instanceName"])).toEqual([`pairing: ${en["instances.thisInstance"]}`]);
     expect(where(en["pull.title"])).toContain(`instances: ${en["tile.instances.modules"]}`);
     expect(where(en["tile.info.bugReport"])).toEqual([`info: ${en["tile.info.help"]}`]);
-    expect(search(items, en["tile.crypt.title"])[0].item.page).toBe("security");
+  });
+
+  it("leads every row of the Security page to the card it stands on", () => {
+    const { signInSwitch, encryptionCard } = componentText("en");
+    for (const row of [en["signin.password"], en["signin.tile.twoFactor.title"], en["signin.tile.passkeys.title"], signInSwitch.label, en["signin.address.label"]])
+      expect(where(row), row).toContain(`security: ${signInSwitch.title}`);
+    for (const row of [encryptionCard.codes, en["backupKey.title"], en["tile.crypt.toggle"], en["recovery.title"]])
+      expect(where(row), row).toContain(`security: ${encryptionCard.title}`);
+  });
+
+  it("finds a card GlimStone draws by its title in the reader's language", () => {
+    const german = buildItems((k) => de[k], SETTINGS_PAGES, "de");
+    expect(search(german, "Verschlüsselung")[0].item).toMatchObject({ page: "security", name: componentText("de").encryptionCard.title });
+    expect(search(items, "bombvault opens for everyone").map((h) => h.item.name)).toContain(componentText("en").signInSwitch.label);
   });
 
   it("finds a page by the name its tile carried before, and says where that went", () => {

@@ -462,6 +462,9 @@ const ro: Partial<Translations> = {
   "startLock.open": "Deschide setările",
   "startLock.opening": "Se deschid setările tale…",
   "startLock.wrong": "Aceasta nu este nici parola, nici unul dintre codurile de recuperare.",
+  "ownFiles.onLine": "Parola ta criptează ce păstrează BombVault pe acest server: setările, datele de conectare salvate, istoricul și jurnalele, șabloanele de containere, checkpointurile VM și cheia SSH. Copiile tale de rezervă au propriul comutator mai jos.",
+  "ownFiles.offLine": "Oricine poate deschide dosarul BombVault de pe acest server îi poate citi setările, datele de conectare salvate, istoricul și jurnalele, șabloanele de containere, checkpointurile VM și cheia SSH. Setează o parolă și toate acestea vor fi criptate.",
+  "ownFiles.signInLine": "Conectează-te o dată cu parola ta. Apoi BombVault își criptează setările, datele de conectare salvate, istoricul și jurnalele, șabloanele de containere, checkpointurile VM și cheia SSH.",
   "ownFiles.partly": "Nu totul este criptat",
   "ownFiles.partlyBack": "Unele fișiere sunt încă criptate",
   "ownFiles.partlyLine": "BombVault nu a putut converti: {files}. Încearcă din nou la următoarea pornire, iar motivul este în jurnal.",
@@ -1037,6 +1040,7 @@ const ro: Partial<Translations> = {
   "recovery.download": "Descarcă kitul de recuperare",
   "recovery.why":
     "Cu criptarea activată, APP_KEY este secretul principal pentru fiecare copie de rezervă. Descarcă un kit de recuperare (cheia, parola restic derivată, locațiile depozitelor și pașii de restaurare manuală) ca să poți restaura chiar și fără un container BombVault în execuție. Păstrează-l offline și în siguranță.",
+  "recovery.rowHint": "Conține tot ce îți trebuie ca să deschizi copiile de rezervă pe alt server. Păstrează o copie în alt loc.",
   "recovery.nagTitle": "Salvează-ți kitul de recuperare",
   "recovery.nagBody":
     "Fără kit nu poți ajunge la copiile de rezervă criptate după o pierdere totală.",
@@ -4718,7 +4722,6 @@ const ro: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Restaurare de probă într-un sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Test pornire oprit",
-  "tile.crypt.title": "Criptarea copiilor de rezervă",
   "tile.crypt.line": "Destinația vede doar pachete criptate. Cheia o ai numai tu, în kitul tău de recuperare.",
   "tile.crypt.kitLine": "Kitul tău de recuperare se află la „{page}”.",
   "tile.crypt.toggle": "Criptează copiile de rezervă",
@@ -6123,7 +6126,6 @@ const ro: Partial<Translations> = {
   "signin.address.invalid": "Aceasta nu e o adresă ca https://backup.example.",
   "signin.address.label": "Adresa acestei instanțe",
   "signin.address.saved": "Adresa a fost salvată.",
-  "signin.address.title": "Adresă",
   "signin.arrived.addressMissing": "BombVault nu își cunoaște încă propria adresă, așa că serviciul de conectare nu te poate trimite înapoi. Introdu-o la Setări, Securitate, Adresă.",
   "signin.arrived.blocked": "Acest cont e blocat.",
   "signin.arrived.flowExpired": "Conectarea a durat prea mult. Încearcă din nou.",

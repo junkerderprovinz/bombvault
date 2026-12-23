@@ -1,19 +1,27 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { I18nProvider } from "../../../lib/i18n";
+import { I18nProvider, en } from "../../../lib/i18n";
 import { ToastProvider } from "../../../lib/toast";
 import { SettingsStoreContext, type SettingsStore } from "../settingsStore";
+
+vi.mock("../../../lib/usePlatform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../../lib/usePlatform")>()),
+  useDesktopApp: () => platform === "desktop",
+}));
 
 const { SecurityPage } = await import("./SecurityPage");
 
 const store = { settings: {}, fieldPulse: {}, mergedFieldBusy: {}, mergedFieldShake: {} } as unknown as SettingsStore;
 let services: object[];
+let platform = "unraid";
 
 beforeEach(() => {
   services = [];
+  platform = "unraid";
   const answers: Record<string, () => object> = {
+    "/api/address": () => ({ ok: true, address: "https://backup.example" }),
     "/api/signin/v1/me": () => ({ via: "password", password: true, owner: true, name: "admin", role: "admin" }),
     "/api/signin/v1/options": () => ({ open: true, owner: true, minPassword: 12, signedIn: true, passkeys: false, services: [] }),
     "/api/signin/v1/settings": () => ({ askPassword: true, signIn: true }),
@@ -52,7 +60,7 @@ function show() {
 describe("SecurityPage", () => {
   it("leaves the sign-in services out while none is set up", async () => {
     const card = show();
-    await waitFor(() => expect(card("passkeys")).not.toBeNull());
+    await waitFor(() => expect(card("signIn")).not.toBeNull());
     expect(card("services")).toBeNull();
   });
 
@@ -60,5 +68,20 @@ describe("SecurityPage", () => {
     services = [{ id: "s1", provider: "pocketid", name: "Pocket ID", issuer: "https://id.example", on: true, tested: true, role: "admin" }];
     const card = show();
     await waitFor(() => expect(card("services")?.textContent).toContain("Pocket ID"));
+  });
+
+  it("asks for the address people reach the instance at", async () => {
+    show();
+    expect(((await screen.findByLabelText(en["signin.address.label"])) as HTMLInputElement).value).toBe("https://backup.example");
+  });
+
+  it("leaves the address and the sign-in services out in the desktop app, which has none of its own", async () => {
+    platform = "desktop";
+    services = [{ id: "s1", provider: "pocketid", name: "Pocket ID", issuer: "https://id.example", on: true, tested: true, role: "admin" }];
+    const card = show();
+    await waitFor(() => expect(card("signIn")).not.toBeNull());
+    await waitFor(() => expect(card("sessions")).not.toBeNull());
+    expect(screen.queryByLabelText(en["signin.address.label"])).toBeNull();
+    expect(card("services")).toBeNull();
   });
 });

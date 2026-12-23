@@ -219,14 +219,15 @@ describe("the pictures", () => {
     expect(document.querySelector(".glim-sandbox-pulse")).not.toBeNull();
   });
 
-  it("leaves four sealed packs at the storage location and the key in the recovery kit", () => {
+  it("leaves three sealed packs at the storage location and the key beside the vault", () => {
     show(<CryptScene sealed />);
     const scene = screen.getByRole("img", { name: en["tile.crypt.sceneAlt"] });
-    expect(scene.querySelectorAll(".glim-parcel-fly")).toHaveLength(4);
+    expect(scene.querySelectorAll(".glim-parcel-fly")).toHaveLength(3);
     expect(scene.textContent).toContain(en["tile.crypt.atHome"]);
     expect(scene.textContent).toContain(en["tile.crypt.location"]);
-    expect(scene.textContent).toContain(en["recovery.title"]);
-    expect(scene.querySelector('[data-kit="recovery-key"]')).not.toBeNull();
+    expect(scene.querySelector('[data-part="vault"]')).not.toBeNull();
+    expect(scene.querySelector('[data-part="key"]')).not.toBeNull();
+    expect(scene.querySelector('[data-part="packs"] [data-part="key"]')).toBeNull();
     expect(scene.closest(".glim-crypt-open")).toBeNull();
   });
 
@@ -239,6 +240,6 @@ describe("the pictures", () => {
     );
     const scene = screen.getByRole("img", { name: en["tile.crypt.sceneAltOpen"] });
     expect(scene.closest(".glim-crypt-open")).not.toBeNull();
-    expect(scene.querySelectorAll(".glim-parcel-fly .glim-crypt-readable")).toHaveLength(4);
+    expect(scene.querySelectorAll(".glim-parcel-fly .glim-crypt-readable")).toHaveLength(3);
   });
 });

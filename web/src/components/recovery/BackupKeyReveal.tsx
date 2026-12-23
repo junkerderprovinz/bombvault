@@ -4,6 +4,7 @@ import { explainedError, getBackupKey } from "../../lib/api";
 import { copyText } from "../../lib/clipboard";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
+import { useIsDesktop } from "../../lib/useMediaQuery";
 import { Button } from "../Button";
 import { ConfirmButton } from "../ConfirmButton";
 import { IconEye, IconEyeOff } from "../glyphs";
@@ -22,6 +23,7 @@ function inBlocks(key: string): string {
 export function BackupKeyReveal() {
   const { t } = useT();
   const { push } = useToast();
+  const desktop = useIsDesktop();
   const [key, setKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -65,7 +67,7 @@ export function BackupKeyReveal() {
     );
 
   return (
-    <div className="flex max-w-full flex-wrap items-center gap-2 max-md:justify-end">
+    <div className="flex max-w-full min-w-0 items-center gap-2">
       <input
         readOnly
         value={inBlocks(key)}
@@ -73,10 +75,10 @@ export function BackupKeyReveal() {
         dir="ltr"
         spellCheck={false}
         onFocus={(e) => e.currentTarget.select()}
-        className="w-[36rem] max-w-full min-w-0 rounded-control bg-stone-surface2 px-3 py-1.5 text-start font-mono text-xs tracking-wide text-stone-text glim-field-focus"
+        className="w-[38rem] max-w-full min-w-0 rounded-control bg-stone-surface2 px-3 py-1.5 text-start font-mono text-xs tracking-wide text-stone-text glim-field-focus"
       />
-      <Button className={TOUCH} label={t("common.copy")} labelKey="common.copy" glyph={<IconCopy />} onClick={() => void copy()} />
-      <Button className={TOUCH} label={t("backupKey.hide")} labelKey={null} glyph={<IconEyeOff />} tone="neutral" onClick={() => setKey(null)} />
+      <Button className={TOUCH} glyphOnly={!desktop} label={t("common.copy")} labelKey="common.copy" glyph={<IconCopy />} onClick={() => void copy()} />
+      <Button className={TOUCH} glyphOnly={!desktop} label={t("backupKey.hide")} labelKey={null} glyph={<IconEyeOff />} tone="neutral" onClick={() => setKey(null)} />
     </div>
   );
 }

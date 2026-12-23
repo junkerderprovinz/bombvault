@@ -15,6 +15,7 @@ function item(over: Partial<BackupItem>): BackupItem {
 function input(over: Partial<QuickInput> = {}): QuickInput {
   return {
     t: tEn,
+    lang: "en",
     pages: destinations({ anomalyEnabled: true } as never, { storage: false, instances: false, snapshots: false } as never),
     settingsPages: SETTINGS_PAGES,
     items: [item({}), item({ kind: "vm", key: "win11", name: "Windows 11" }), item({ kind: "config", key: "config", name: "config" })],
