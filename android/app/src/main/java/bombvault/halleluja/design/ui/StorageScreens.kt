@@ -84,8 +84,8 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
         }
         if (room.cardMissing) GlimNotice(stringResource(R.string.ui_need_card), tone = GlimNoticeTone.Warn)
         if (room.full) Btn(stringResource(R.string.ui_clean), GlimGlyphs.prune, { c.window = Window.Cleanup }, Modifier.align(Alignment.End).padding(top = GlimMetrics.space4))
+        if (c.phoneMode && c.storageChoice != null) CheckRow(c)
     }
-    if (c.phoneMode && c.storageChoice != null) CheckCard(c)
     Card(stringResource(R.string.ui_stor_new)) {
         ListRow(stringResource(R.string.ui_stor_phone), glyph = GlimGlyphs.phone, onClick = { c.window = Window.PickFolder(FolderUse.Storage) })
         ListRow(stringResource(R.string.ui_stor_net), glyph = GlimGlyphs.network, onClick = { c.window = Window.PickPlace(NETWORK) })
@@ -96,19 +96,23 @@ private fun StorageHome(c: AppController) = SubPage(c, stringResource(R.string.u
 
 /** Reads part of the backups when asked and says how that went. */
 @Composable
-private fun CheckCard(c: AppController) = Card(stringResource(R.string.ui_check), stringResource(R.string.ui_check_tip)) {
+private fun CheckRow(c: AppController) {
     val job by c.check.state.collectAsState()
     LaunchedEffect(Unit) { c.followCheck() }
     val state = when {
         job.running -> stringResource(R.string.ui_check_running)
-        job.endedAt == 0L -> null
+        job.endedAt == 0L -> stringResource(R.string.ui_check_never)
         job.error.isEmpty() -> stringResource(R.string.ui_check_ok)
         else -> stringResource(R.string.ui_check_bad)
     }
-    if (job.running) GlimProgressBar(null, state.orEmpty())
-    ListRow(state ?: stringResource(R.string.ui_check_never), sub = if (job.endedAt > 0) listOf(whenText(job.endedAt), job.error).filter { it.isNotEmpty() }.joinToString(" · ") else null) {
-        if (!job.running) Btn(stringResource(R.string.ui_check_go), GlimGlyphs.search, { c.checkBackups() })
+    val at = if (job.endedAt > 0) whenText(job.endedAt) else ""
+    TipRow(
+        stringResource(R.string.ui_check), stringResource(R.string.ui_check_tip), GlimGlyphs.search, Modifier.padding(top = GlimMetrics.space4),
+        sub = listOf(state, at, job.error).filter { it.isNotEmpty() }.joinToString(" · "),
+    ) {
+        if (!job.running) Btn(stringResource(R.string.ui_check_go), GlimGlyphs.search, { c.checkBackups() }, Modifier.snug())
     }
+    if (job.running) GlimProgressBar(null, state)
 }
 
 /** Signs into the place of the backups again, with the page its kind is connected on. */

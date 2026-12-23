@@ -630,7 +630,7 @@ class AppController(
         try {
             check.follow()
         } catch (_: EngineRefused) {
-            // The card keeps saying what it knew.
+            // The row keeps saying what it knew.
         }
     }
 
