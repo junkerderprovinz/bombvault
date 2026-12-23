@@ -37,7 +37,6 @@ import (
 
 	kitnotify "github.com/junkerderprovinz/parleyport/kit/notify"
 
-	"github.com/junkerderprovinz/bombvault/internal/ageseal"
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/diskimage"
@@ -327,6 +326,8 @@ type Service struct {
 	rcloneOnce   sync.Once
 	rclone       *remotes.Rclone
 	rcloneConfMu sync.Mutex
+	// exportLockMu keeps the changes of the file that locks the exports apart.
+	exportLockMu sync.Mutex
 	// restingSignIns holds the rclone remotes whose sign-in was refused.
 	restingSignIns restingRemotes
 	// drafts holds what rclone learned about a destination being set up.
@@ -15850,10 +15851,9 @@ func (s *Service) exportFlashZip(ctx context.Context, settings store.Settings, s
 			log.Printf("api: flash zip export: could not finish run record: %v", fErr)
 		}
 	}()
-	// Resolve age recipients before the temp zip is created: with export encryption
-	// on but no valid recipient no plaintext artifact is ever produced, and the run
-	// says why no ZIP came.
-	recipients, _, err := s.exportRecipients(settings)
+	// Resolved before the temp zip is created, so what cannot be sealed leaves no
+	// plaintext behind and the run says why no ZIP came.
+	seal, err := s.exportSeal(settings)
 	if err != nil {
 		return err
 	}
@@ -15866,6 +15866,9 @@ func (s *Service) exportFlashZip(ctx context.Context, settings store.Settings, s
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil { //nolint:gosec // G301: operator-configured sync folder must be readable by the off-server sync tool
 		return fmt.Errorf("flash zip export: mkdir: %w", err)
+	}
+	if err := seal.putKeyFiles(dir); err != nil {
+		return fmt.Errorf("flash zip export: %w", err)
 	}
 	tmp := filepath.Join(dir, ".flash-export.tmp.zip")
 	f, err := os.Create(tmp) //nolint:gosec // G304: dir is an operator-configured path under the host mount root
@@ -15889,7 +15892,7 @@ func (s *Service) exportFlashZip(ctx context.Context, settings store.Settings, s
 	}
 	// Publish the temp zip: plain rename, or age-encrypted to <name>.zip.age when
 	// export encryption is on (the plaintext temp is removed by sealOrRename).
-	final, err := sealOrRename(tmp, filepath.Join(dir, name), recipients)
+	final, err := sealOrRename(tmp, filepath.Join(dir, name), seal.to)
 	if err != nil {
 		_ = os.Remove(tmp)
 		return fmt.Errorf("flash zip export: finalize: %w", err)
@@ -17590,18 +17593,17 @@ func resolveFlashSnapshot(snaps []restic.Snapshot, selector string) (string, err
 // dumpFlashZip leaves out the junk a flash stick collects.
 //
 // "latest" or "" picks the newest snapshot, and an explicit id is checked
-// against the repo. onResolved, when set, gets the resolved id before streaming
-// begins, so the HTTP handler sets the download headers only once the snapshot
-// is known to be good. The download is recorded as a restore run.
-func (s *Service) DownloadFlashZip(ctx context.Context, snapshotID, source string, onResolved func(id string), w io.Writer) error {
+// against the repo. onResolved, when set, gets the resolved id and what to name
+// the attachment before streaming begins, so the HTTP handler sets the download
+// headers only once the snapshot is known to be good. The download is recorded as a restore run.
+func (s *Service) DownloadFlashZip(ctx context.Context, snapshotID, source string, onResolved func(id, attachment, contentType string), w io.Writer) error {
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		return fmt.Errorf("read settings: %w", err)
 	}
-	// Recipients are resolved first: with export encryption on and no valid
-	// recipient, the download fails before onResolved sets any header and before
-	// a byte is streamed, so a plaintext zip is never sent.
-	recipients, encOn, err := s.exportRecipients(settings)
+	// Resolved first, so a download that cannot be sealed fails before a byte is
+	// streamed and a plaintext zip is never sent.
+	seal, err := s.exportSeal(settings)
 	if err != nil {
 		return err
 	}
@@ -17619,24 +17621,14 @@ func (s *Service) DownloadFlashZip(ctx context.Context, snapshotID, source strin
 		return err
 	}
 	if onResolved != nil {
-		onResolved(id)
+		attachment, contentType := seal.attachment(FlashDownloadName(id), "application/zip")
+		onResolved(id, attachment, contentType)
 	}
 	runID, err := s.startRun(ctx, store.FlashTargetID, "restore")
 	if err != nil {
 		return fmt.Errorf("flash download: start run: %w", err)
 	}
-	// With encryption on, the zip is sealed with age as it streams. The sealed
-	// stream is only complete once the age writer is closed.
-	dst := w
-	var ageW io.WriteCloser
-	if encOn {
-		ageW, err = ageseal.WrapWriter(w, recipients)
-		if err != nil {
-			_ = s.store.FinishRun(runID, "failed", "", 0, err.Error())
-			return err
-		}
-		dst = ageW
-	}
+	dst := seal.stream(w, func() string { return FlashDownloadName(id) })
 	if derr := s.dumpFlashZip(ctx, repo, id, s.cfg.FlashDir, dst, mode); derr != nil {
 		// A client that disconnects or cancels the download ends in
 		// context.Canceled, which is no failure.
@@ -17647,26 +17639,12 @@ func (s *Service) DownloadFlashZip(ctx context.Context, snapshotID, source strin
 		_ = s.store.FinishRun(runID, status, "", 0, msg)
 		return derr
 	}
-	if ageW != nil {
-		if cerr := ageW.Close(); cerr != nil { // flush + finalize the age stream
-			_ = s.store.FinishRun(runID, "failed", "", 0, cerr.Error())
-			return cerr
-		}
+	if cerr := dst.Close(); cerr != nil {
+		_ = s.store.FinishRun(runID, "failed", "", 0, cerr.Error())
+		return cerr
 	}
 	_ = s.store.FinishRun(runID, "success", id, 0, "")
 	return nil
-}
-
-// ExportEncryptionOn reports whether the plain-export age encryption is enabled
-// (best-effort; a settings read error reports false). The flash-download handler
-// uses it to append the ".age" suffix to the Content-Disposition filename before
-// streaming begins.
-func (s *Service) ExportEncryptionOn() bool {
-	settings, err := s.store.GetSettings()
-	if err != nil {
-		return false
-	}
-	return settings.ExportEncryptEnabled
 }
 
 // SnapshotsFlash lists restic snapshots in the flash repo (the repo is dedicated

@@ -17,9 +17,6 @@ import (
 	"sync"
 	"time"
 
-	"filippo.io/age"
-
-	"github.com/junkerderprovinz/bombvault/internal/ageseal"
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/dbdump"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
@@ -1146,7 +1143,7 @@ func (s *Service) dbDumpFor(ctx context.Context, settings store.Settings, name, 
 
 // DBDumpDownloadName names a dump on its way out of BombVault, so two dumps of
 // one container never collide in a download folder.
-func DBDumpDownloadName(name string, v DBDumpView, gz, sealed bool) string {
+func DBDumpDownloadName(name string, v DBDumpView, gz bool) string {
 	out := name
 	if at, err := time.Parse(time.RFC3339, v.Time); err == nil {
 		out += "-" + at.Format("20060102-150405")
@@ -1155,38 +1152,39 @@ func DBDumpDownloadName(name string, v DBDumpView, gz, sealed bool) string {
 	if gz {
 		out += ".gz"
 	}
-	if sealed {
-		out += ".age"
-	}
 	return out
 }
 
 // codePhonePlainDump is the code of errPhonePlainDump, which the app words
-// with the place where export encryption is turned on.
+// with the place where the password is set.
 const codePhonePlainDump = "phone-plain-dump"
 
 // errPhonePlainDump refuses a paired phone a dump that would leave the server
 // unencrypted. The phone's words are all it takes to ask for one.
-var errPhonePlainDump = errors.New("a paired phone downloads a dump only with export encryption on; turn it on in the web interface under Settings, System")
+var errPhonePlainDump = errors.New("a paired phone downloads a dump only once a password locks it; set one in the web interface under Settings, Security")
 
 // DownloadDBDump streams one dump to w, gzip-compressed in the stream when
-// asked and age-sealed around that when export encryption is on. onResolved is
-// called with the dump once every refusal has passed, so the handler can name
-// the attachment before the first byte leaves. check runs the refusals and
-// returns without streaming, which is what the browser asks before it starts a
-// native download.
-func (s *Service) DownloadDBDump(ctx context.Context, name, source, snapshotID string, gz, check bool, onResolved func(v DBDumpView, sealed bool), w io.Writer) error {
+// asked and sealed around that. A paired phone's words are all it takes to ask
+// for one, so its copy is locked with the password. onResolved is called once
+// every refusal has passed, so the handler can name the attachment before the
+// first byte leaves. check runs the refusals and returns without streaming,
+// which is what the browser asks before it starts a native download.
+func (s *Service) DownloadDBDump(ctx context.Context, name, source, snapshotID string, gz, check bool, onResolved func(attachment, contentType string), w io.Writer) error {
 	settings, err := s.store.GetSettings()
 	if err != nil {
 		return fmt.Errorf("read settings: %w", err)
 	}
-	// The recipients are resolved before anything else: with sealing on but
-	// broken, a plaintext stream must never start under a sealed name.
-	recipients, sealed, err := s.exportRecipients(settings)
+	// Resolved before anything else: with sealing on but broken, a plaintext
+	// stream must never start under a sealed name.
+	sealFor := s.ownKeysSeal
+	if pairedContext(ctx) {
+		sealFor = s.exportSeal
+	}
+	seal, err := sealFor(settings)
 	if err != nil {
 		return err
 	}
-	if !sealed && pairedContext(ctx) {
+	if !seal.on() && pairedContext(ctx) {
 		return errPhonePlainDump
 	}
 	dump, src, err := s.dbDumpFor(ctx, settings, name, source, snapshotID)
@@ -1196,19 +1194,20 @@ func (s *Service) DownloadDBDump(ctx context.Context, name, source, snapshotID s
 	if check {
 		return nil
 	}
+	file := DBDumpDownloadName(name, dump.view, gz)
 	if onResolved != nil {
-		onResolved(dump.view, sealed)
+		contentType := "application/sql"
+		if gz {
+			contentType = "application/gzip"
+		}
+		onResolved(seal.attachment(file, contentType))
 	}
 
-	dst := w
-	var ageW *sealOnFirstWrite
-	if sealed {
-		ageW = &sealOnFirstWrite{dst: dst, recipients: recipients}
-		dst = ageW
-	}
+	sealed := seal.stream(w, func() string { return file })
+	var dst io.Writer = sealed
 	var gzW *gzip.Writer
 	if gz {
-		gzW = gzip.NewWriter(dst)
+		gzW = gzip.NewWriter(sealed)
 		dst = gzW
 	}
 
@@ -1221,43 +1220,7 @@ func (s *Service) DownloadDBDump(ctx context.Context, name, source, snapshotID s
 			return err
 		}
 	}
-	if ageW != nil {
-		return ageW.Close()
-	}
-	return nil
-}
-
-// sealOnFirstWrite starts the age stream with the first byte restic delivers.
-// age writes its header at once, and a header sent before restic has read a
-// byte turns a dump that cannot be read into a download that looks finished.
-type sealOnFirstWrite struct {
-	dst        io.Writer
-	recipients []age.Recipient
-	w          io.WriteCloser
-}
-
-func (s *sealOnFirstWrite) open() error {
-	if s.w != nil {
-		return nil
-	}
-	w, err := ageseal.WrapWriter(s.dst, s.recipients)
-	s.w = w
-	return err
-}
-
-func (s *sealOnFirstWrite) Write(p []byte) (int, error) {
-	if err := s.open(); err != nil {
-		return 0, err
-	}
-	return s.w.Write(p)
-}
-
-// Close seals an empty dump too, so it still decrypts to nothing.
-func (s *sealOnFirstWrite) Close() error {
-	if err := s.open(); err != nil {
-		return err
-	}
-	return s.w.Close()
+	return sealed.Close()
 }
 
 // On Unraid a saved dump belongs to nobody:users like everything else on a
@@ -1417,7 +1380,7 @@ func (s *Service) prepareSaveDBDump(ctx context.Context, name, source, snapshotI
 	if err := s.ensureSaveFolder(target); err != nil {
 		return dbDumpSavePlan{}, fmt.Errorf("create target folder: %w", err)
 	}
-	final := filepath.Join(target, DBDumpDownloadName(name, dump.view, gz, false))
+	final := filepath.Join(target, DBDumpDownloadName(name, dump.view, gz))
 	if _, err := os.Stat(final); err == nil {
 		return dbDumpSavePlan{}, fmt.Errorf("%s already exists in that folder", filepath.Base(final))
 	}

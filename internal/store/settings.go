@@ -306,6 +306,9 @@ type Settings struct {
 	// so the overview stops counting the missing off-site copy against a
 	// section. It counts only while no section copies off-site.
 	NoOffsiteByChoice bool
+	// ExportCredentials takes the stored credentials and the backup key into a
+	// settings export that the password of the sign-in locks. On by default.
+	ExportCredentials bool
 }
 
 // settingsQuerier is satisfied by both *sql.DB and *sql.Tx, so a read inside a
@@ -355,7 +358,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 		       repo_compression, start_test_enabled, retention_overrides,
 		       offsite_retention_overrides,
 		       restore_folder_per_section, restore_folder_overrides,
-		       app_import_enabled, no_offsite_by_choice
+		       app_import_enabled, no_offsite_by_choice, export_credentials
 		FROM settings WHERE id = 1`)
 
 	var s Settings
@@ -365,7 +368,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 	var catchUpMissed, watchdogEnabled, exportEncryptEnabled, receiverEnabled int
 	var restartHealthWait, reconcileUnraidUpdateStatus, updateContainersAfterBackup, containerSnapshots int
 	var fleetEnabled, pullEnabled, dbDumpsEnabled, totpEnabled int
-	var anomalyEnabled, anomalyRetentionHold, startTestEnabled, restorePerSection, appImportEnabled, noOffsiteByChoice int
+	var anomalyEnabled, anomalyRetentionHold, startTestEnabled, restorePerSection, appImportEnabled, noOffsiteByChoice, exportCredentials int
 	err := row.Scan(
 		&encEnabled, &contEnabled, &vmsEnabled, &flashEnabled, &configEnabled, &filesEnabled, &zfsEnabled,
 		&s.ContainersPath, &s.VMsPath, &s.FlashPath, &s.ConfigPath, &s.FilesPath, &s.ZFSPath, &s.RestoreFolder,
@@ -402,7 +405,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 		&s.RetentionOverrides,
 		&s.OffsiteRetentionOverrides,
 		&restorePerSection, &s.RestoreFolderOverrides,
-		&appImportEnabled, &noOffsiteByChoice,
+		&appImportEnabled, &noOffsiteByChoice, &exportCredentials,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Settings{}, fmt.Errorf("settings row missing: run Migrate first")
@@ -448,6 +451,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 	s.StartTestEnabled = startTestEnabled != 0
 	s.AppImportEnabled = appImportEnabled != 0
 	s.NoOffsiteByChoice = noOffsiteByChoice != 0
+	s.ExportCredentials = exportCredentials != 0
 	return s, nil
 }
 
@@ -623,7 +627,8 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		  restore_folder_per_section   = ?,
 		  restore_folder_overrides     = ?,
 		  app_import_enabled           = ?,
-		  no_offsite_by_choice         = ?
+		  no_offsite_by_choice         = ?,
+		  export_credentials           = ?
 		WHERE id = 1`,
 		boolInt(s.EncryptionEnabled),
 		boolInt(s.ContainersEnabled),
@@ -684,6 +689,7 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		s.RestoreFolderOverrides,
 		boolInt(s.AppImportEnabled),
 		boolInt(s.NoOffsiteByChoice),
+		boolInt(s.ExportCredentials),
 	)
 	if err != nil {
 		return fmt.Errorf("UpdateSettings: %w", err)

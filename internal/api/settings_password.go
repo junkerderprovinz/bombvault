@@ -83,11 +83,11 @@ func unlockSettings(body []byte, password string) ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		id, err := age.ParseHybridIdentity(string(key))
+		ids, err := age.ParseIdentities(bytes.NewReader(key))
 		if err != nil {
 			return nil, &importProblem{code: "import-unreadable", msg: "damaged settings file: its key is not readable"}
 		}
-		return openPart(sealed, id)
+		return openPart(sealed, ids...)
 	}
 	return nil, errSettingsPassword
 }
@@ -110,8 +110,8 @@ func unlockPart(body []byte, password string) ([]byte, error) {
 	return openPart(body, identity)
 }
 
-func openPart(body []byte, identity age.Identity) ([]byte, error) {
-	r, err := age.Decrypt(armor.NewReader(bytes.NewReader(bytes.TrimSpace(body))), identity)
+func openPart(body []byte, identities ...age.Identity) ([]byte, error) {
+	r, err := age.Decrypt(armor.NewReader(bytes.NewReader(bytes.TrimSpace(body))), identities...)
 	if err != nil {
 		if _, ok := errors.AsType[*age.NoIdentityMatchError](err); ok {
 			return nil, errSettingsPassword

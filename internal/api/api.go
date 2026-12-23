@@ -61,8 +61,6 @@ type Handler struct {
 	// way: the end holds it to write, the consent and the code exchange hold
 	// it to read.
 	ownWays sync.RWMutex
-	// exportLockMu keeps the changes of the file that locks an export apart.
-	exportLockMu sync.Mutex
 
 	// login brute-force throttle: timestamps of recent failed logins, keyed by
 	// client IP (see loginClientKey) so one source locking itself out can't also

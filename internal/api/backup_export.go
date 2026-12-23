@@ -18,8 +18,6 @@ import (
 	"strings"
 	"time"
 
-	"filippo.io/age"
-
 	"github.com/junkerderprovinz/bombvault/internal/backup"
 	"github.com/junkerderprovinz/bombvault/internal/paths"
 	"github.com/junkerderprovinz/bombvault/internal/progress"
@@ -58,7 +56,8 @@ type ExportPreview struct {
 	Backups int `json:"backups,omitempty"`
 	// Bytes is what the archives hold before compression, 0 when unknown.
 	Bytes int64 `json:"bytes,omitempty"`
-	// Encryption is "age" for archives sealed for the export recipients,
+	// Encryption is "signin" for archives locked with the password of the
+	// sign-in, "age" for those sealed for the configured age keys alone,
 	// "password" for a repository under this instance's restic password, and
 	// "none" for plain archives or a repository without a password.
 	Encryption string `json:"encryption"`
@@ -85,12 +84,12 @@ type exportPlan struct {
 	ExportPreview
 	domain, form string
 	// dir is the export folder as BombVault reaches it.
-	dir        string
-	set        backupSet
-	parts      []exportPart
-	ids        []string
-	recipients []age.Recipient
-	targetID   string
+	dir      string
+	set      backupSet
+	parts    []exportPart
+	ids      []string
+	seal     exportSeal
+	targetID string
 }
 
 var unsafeInFileName = regexp.MustCompile(`[^\p{L}\p{N}._-]+`)
@@ -149,14 +148,17 @@ func (s *Service) planExport(ctx context.Context, domain, key, source string, re
 // planArchiveExport names one archive per snapshot of the backup. A ZFS run
 // gives an archive per dataset, and a zvol disk of a VM its stream.
 func (s *Service) planArchiveExport(ctx context.Context, settings store.Settings, plan exportPlan, chosen restic.Snapshot) (exportPlan, error) {
-	recipients, sealed, err := s.exportRecipients(settings)
+	seal, err := s.exportSeal(settings)
 	if err != nil {
 		return exportPlan{}, err
 	}
-	plan.recipients = recipients
+	plan.seal = seal
 	suffix := ""
-	if sealed {
+	if seal.on() {
 		plan.Encryption, suffix = "age", ".age"
+	}
+	if len(seal.keyFiles) > 0 {
+		plan.Encryption = "signin"
 	}
 	parts, err := s.partsOf(ctx, plan.set, chosen)
 	if err != nil {
@@ -327,6 +329,9 @@ func (s *Service) runExport(ctx context.Context, plan exportPlan, startedAt int6
 	if plan.form == exportRepo {
 		return 0, s.copyExport(ctx, plan, startedAt)
 	}
+	if err := plan.seal.putKeyFiles(plan.dir); err != nil {
+		return 0, err
+	}
 	var written, done int64
 	for _, part := range plan.parts {
 		meter := &exportMeter{publish: func(read int64) {
@@ -336,7 +341,7 @@ func (s *Service) runExport(ctx context.Context, plan exportPlan, startedAt int6
 			}
 			s.publishProgress(ev)
 		}}
-		final, err := publishExport(filepath.Join(plan.dir, part.name), plan.recipients, func(w io.Writer) error {
+		final, err := publishExport(filepath.Join(plan.dir, part.name), plan.seal.to, func(w io.Writer) error {
 			return s.dumpPart(ctx, plan, part, w, meter)
 		})
 		if err != nil {

@@ -23,8 +23,8 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/virshcli"
 )
 
-// exportRecipients returns the age recipients for the plain exports and whether
-// export encryption is enabled. With encryption on, an invalid or empty recipient
+// exportRecipients returns the age recipients the owner configured and whether
+// they are turned on. With encryption on, an invalid or empty recipient
 // list is an error, so the caller fails before writing anything instead of
 // falling back to plaintext.
 func (s *Service) exportRecipients(settings store.Settings) ([]age.Recipient, bool, error) {
@@ -141,7 +141,7 @@ func (s *Service) exportDir(settings store.Settings) (string, error) {
 // ExportContainer writes a plain backup of a container to the export directory
 // and returns that directory: <name>.tar.gz of its backup folders plus <name>.xml,
 // its Unraid template. Restoring needs neither BombVault nor restic, only tar and
-// the template. Both files are age-encrypted when export encryption is on.
+// the template, and age where exportSeal seals the files.
 func (s *Service) ExportContainer(ctx context.Context, name string) (string, error) {
 	// The handler validated name already; it is checked again because it becomes
 	// a filename here.
@@ -156,12 +156,15 @@ func (s *Service) ExportContainer(ctx context.Context, name string) (string, err
 	if err != nil {
 		return "", err
 	}
-	recipients, _, err := s.exportRecipients(settings)
+	seal, err := s.exportSeal(settings)
 	if err != nil {
 		return "", err
 	}
 	if err := paths.EnsureDir(dir); err != nil {
 		return "", fmt.Errorf("create export dir: %w", err)
+	}
+	if err := seal.putKeyFiles(dir); err != nil {
+		return "", err
 	}
 
 	in, err := s.docker.Inspect(ctx, name)
@@ -174,14 +177,14 @@ func (s *Service) ExportContainer(ctx context.Context, name string) (string, err
 	}
 
 	if xml, ok, _ := template.Read(s.cfg.FlashTemplatesDir, name); ok && xml != "" {
-		if _, err := writeExportFile(filepath.Join(dir, name+".xml"), []byte(xml), recipients); err != nil {
+		if _, err := writeExportFile(filepath.Join(dir, name+".xml"), []byte(xml), seal.to); err != nil {
 			return "", fmt.Errorf("write template xml: %w", err)
 		}
 	}
 
 	// A stateless container gets only the template.
 	if len(appdata) > 0 {
-		if _, err := s.writeTarGz(filepath.Join(dir, name+".tar.gz"), appdata, recipients); err != nil {
+		if _, err := s.writeTarGz(filepath.Join(dir, name+".tar.gz"), appdata, seal.to); err != nil {
 			return "", fmt.Errorf("write tar: %w", err)
 		}
 	}
@@ -343,7 +346,7 @@ func addToTar(tw *tar.Writer, root, p string) error {
 // ExportVM writes a plain export of a VM to the export directory and returns
 // that directory: <name>.tar.gz of its disk images plus <name>.xml, the
 // persistent domain definition. Restoring needs only tar and `virsh define`.
-// Both files are age-encrypted when export encryption is on. A running VM is
+// Both files are sealed like those of a container. A running VM is
 // exported crash-consistent; shut it off first for a clean image.
 //
 // A zvol cannot go into a tar as a file, so the export leaves zvol disks out
@@ -361,12 +364,15 @@ func (s *Service) ExportVM(ctx context.Context, name string) (string, []string, 
 	if err != nil {
 		return "", nil, err
 	}
-	recipients, _, err := s.exportRecipients(settings)
+	seal, err := s.exportSeal(settings)
 	if err != nil {
 		return "", nil, err
 	}
 	if err := paths.EnsureDir(dir); err != nil {
 		return "", nil, fmt.Errorf("create export dir: %w", err)
+	}
+	if err := seal.putKeyFiles(dir); err != nil {
+		return "", nil, err
 	}
 	if s.ssh != nil {
 		if err := s.ssh.EnsureKnownHost(ctx); err != nil {
@@ -406,15 +412,15 @@ func (s *Service) ExportVM(ctx context.Context, name string) (string, []string, 
 	if inactive, ierr := s.virsh.DumpXMLInactive(ctx, name); ierr == nil && strings.TrimSpace(inactive) != "" {
 		defXML = inactive
 	}
-	if _, err := writeExportFile(filepath.Join(dir, name+".xml"), []byte(defXML), recipients); err != nil {
+	if _, err := writeExportFile(filepath.Join(dir, name+".xml"), []byte(defXML), seal.to); err != nil {
 		return "", nil, fmt.Errorf("export vm: write xml: %w", err)
 	}
-	if _, err := s.writeTarGz(filepath.Join(dir, name+".tar.gz"), diskPaths, recipients); err != nil {
+	if _, err := s.writeTarGz(filepath.Join(dir, name+".tar.gz"), diskPaths, seal.to); err != nil {
 		return "", nil, fmt.Errorf("export vm: write tar: %w", err)
 	}
 	if len(zvols) > 0 {
 		note := zvolsNotExportedNote(name, zvols)
-		if _, err := writeExportFile(filepath.Join(dir, name+"-zvols-not-exported.txt"), []byte(note), recipients); err != nil {
+		if _, err := writeExportFile(filepath.Join(dir, name+"-zvols-not-exported.txt"), []byte(note), seal.to); err != nil {
 			return "", nil, fmt.Errorf("export vm: write zvol note: %w", err)
 		}
 	}
