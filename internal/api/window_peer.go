@@ -69,7 +69,7 @@ type windowAsk struct {
 // below.
 var windowClosed = []string{
 	signin.APIPrefix,
-	"/api/recovery-kit", "/api/settings/export", "/api/settings/import", "/api/settings/backup-password",
+	"/api/recovery-kit", "/api/settings/export", "/api/settings/import", "/api/encryption",
 	"/api/config/restore", "/api/import",
 	"/api/group/peer", strings.TrimSuffix(windowPrefix, "/"),
 }
@@ -98,7 +98,7 @@ func refuseWindowed(w http.ResponseWriter, code, msg string) {
 // The member shows no sign-in to it and trusts the instance that opened it,
 // where that instance has a sign-in of its own.
 func (h *Handler) serveWindowed(w http.ResponseWriter, r *http.Request, next http.Handler) {
-	if !windowGuarded(r) && !h.signInOpen() {
+	if !windowGuarded(r) && !h.everyoneIsOwner() {
 		refuseWindowed(w, codeInstanceNeedsSignin, "this instance has a password, so it opens only on an instance with a sign-in of its own")
 		return
 	}

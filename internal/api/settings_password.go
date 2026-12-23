@@ -30,11 +30,15 @@ const (
 // lockSettings seals an export with a password as an armored age file, which
 // the age tool opens as well.
 func lockSettings(body []byte, password string) ([]byte, error) {
+	return lockWith(body, password, settingsWorkFactor)
+}
+
+func lockWith(body []byte, password string, work int) ([]byte, error) {
 	recipient, err := age.NewScryptRecipient(password)
 	if err != nil {
 		return nil, err
 	}
-	recipient.SetWorkFactor(settingsWorkFactor)
+	recipient.SetWorkFactor(work)
 	var out bytes.Buffer
 	aw := armor.NewWriter(&out)
 	w, err := age.Encrypt(aw, recipient)
@@ -57,25 +61,60 @@ func settingsLocked(body []byte) bool {
 	return bytes.HasPrefix(bytes.TrimSpace(body), []byte(armor.Header))
 }
 
+// settingsMaxLocks is the most passwords a file may ask an import to try.
+const settingsMaxLocks = 16
+
 // unlockSettings opens a locked import. A missing or wrong password is the
 // import-password problem, which the page answers by asking for it.
 func unlockSettings(body []byte, password string) ([]byte, error) {
-	wrong := &importProblem{code: "import-password", msg: "this settings file has a password, and the one given does not open it"}
+	parts := lockedParts(body)
+	if len(parts) == 1 {
+		return unlockPart(parts[0], password)
+	}
+	openers, sealed := parts[:len(parts)-1], parts[len(parts)-1]
+	if len(openers) > settingsMaxLocks {
+		return nil, &importProblem{code: "import-unreadable", msg: "damaged settings file: it names too many passwords"}
+	}
+	for _, opener := range openers {
+		key, err := unlockPart(opener, password)
+		if p, ok := errors.AsType[*importProblem](err); ok && p.code == "import-password" {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		id, err := age.ParseHybridIdentity(string(key))
+		if err != nil {
+			return nil, &importProblem{code: "import-unreadable", msg: "damaged settings file: its key is not readable"}
+		}
+		return openPart(sealed, id)
+	}
+	return nil, errSettingsPassword
+}
+
+var errSettingsPassword = &importProblem{code: "import-password", msg: "this settings file has a password, and the one given does not open it"}
+
+// unlockPart opens an age file that password locks.
+func unlockPart(body []byte, password string) ([]byte, error) {
 	if password == "" {
-		return nil, wrong
+		return nil, errSettingsPassword
 	}
 	identity, err := age.NewScryptIdentity(password)
 	if err != nil {
-		return nil, wrong
+		return nil, errSettingsPassword
 	}
 	identity.SetMaxWorkFactor(settingsMaxWorkFactor)
 	if _, _, err := scryptHeader(body); err != nil {
 		return nil, &importProblem{code: "import-unreadable", msg: err.Error()}
 	}
+	return openPart(body, identity)
+}
+
+func openPart(body []byte, identity age.Identity) ([]byte, error) {
 	r, err := age.Decrypt(armor.NewReader(bytes.NewReader(bytes.TrimSpace(body))), identity)
 	if err != nil {
 		if _, ok := errors.AsType[*age.NoIdentityMatchError](err); ok {
-			return nil, wrong
+			return nil, errSettingsPassword
 		}
 		return nil, &importProblem{code: "import-unreadable", msg: fmt.Sprintf("damaged settings file: %v", err)}
 	}

@@ -49,9 +49,9 @@ var openedClosed = []string{
 }
 
 // openedReadOnly are what an opened page may read but not change: the
-// sign-in, with the password, its reset and the other ways in, and the
-// address passkeys and sign-in services go by.
-var openedReadOnly = []string{signin.APIPrefix, "/api/address"}
+// sign-in, with the password, its reset and the other ways in, the recovery
+// codes of the encryption, and the address passkeys and sign-in services go by.
+var openedReadOnly = []string{signin.APIPrefix, "/api/address", "/api/encryption"}
 
 func closedToOpened(method, p string) bool {
 	p = path.Clean("/" + p)
@@ -216,12 +216,12 @@ func (h *Handler) tabSession(r *http.Request) (name string, valid func() bool, o
 	if openedPage(r) || relayedPage(r) {
 		return "", nil, false
 	}
-	if h.signInOpen() {
+	if h.everyoneIsOwner() {
 		c, err := r.Cookie(visitorCookieName)
 		if err != nil || c.Value == "" {
 			return "", nil, false
 		}
-		return sessionName(c.Value), h.signInOpen, true
+		return sessionName(c.Value), h.everyoneIsOwner, true
 	}
 	v, found := visitor(r)
 	if !found || v.Session() == "" {
@@ -276,7 +276,7 @@ func (h *Handler) handleFortressOpen(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	name, valid, ok := h.tabSession(r)
-	if !ok && (!h.signInOpen() || relayedPage(r)) {
+	if !ok && (!h.everyoneIsOwner() || relayedPage(r)) {
 		writeJSON(w, http.StatusForbidden, map[string]any{"ok": false, "error": "sign in with the password to open another app", "code": codeOwnLoginNeeded})
 		return
 	}
@@ -291,7 +291,7 @@ func (h *Handler) handleFortressOpen(w http.ResponseWriter, r *http.Request) {
 			HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: !h.cfg.HTTPOnly,
 		}
 		http.SetCookie(w, c)
-		name, valid = sessionName(c.Value), h.signInOpen
+		name, valid = sessionName(c.Value), h.everyoneIsOwner
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), moveTimeout)
 	defer cancel()

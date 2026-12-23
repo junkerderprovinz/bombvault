@@ -61,6 +61,8 @@ type Handler struct {
 	// way: the end holds it to write, the consent and the code exchange hold
 	// it to read.
 	ownWays sync.RWMutex
+	// exportLockMu keeps the changes of the file that locks an export apart.
+	exportLockMu sync.Mutex
 
 	// login brute-force throttle: timestamps of recent failed logins, keyed by
 	// client IP (see loginClientKey) so one source locking itself out can't also
@@ -374,8 +376,8 @@ func (h *Handler) Router() http.Handler {
 	// kit's class of payload, so where a password is set a paired phone's
 	// session does not reach it (requireSignIn).
 	mux.HandleFunc("GET /api/settings/export", h.handleExportSettings)
-	mux.HandleFunc("GET /api/settings/backup-password", h.handleGetBackupPassword)
-	mux.HandleFunc("PUT /api/settings/backup-password", h.handlePutBackupPassword)
+	mux.HandleFunc("GET /api/encryption", h.handleGetEncryption)
+	mux.HandleFunc("POST /api/encryption/codes", h.handleNewKeyCodes)
 	// The support bundle, on neither authGate allowlist and behind
 	// requireSignIn inside the handler like the recovery kit.
 	mux.HandleFunc("GET /api/diagnostics", h.handleDiagnostics)

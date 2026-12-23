@@ -5311,7 +5311,7 @@ func (h *Handler) authGate(next http.Handler) http.Handler {
 			refusePaired(w)
 			return
 		}
-		if (found && v.Via == signin.ViaAnyone) || authGatePublicPath(r.URL.Path) {
+		if (found && (v.Via == signin.ViaAnyone || v.Via == signin.ViaNoSignIn)) || authGatePublicPath(r.URL.Path) {
 			next.ServeHTTP(w, r)
 			return
 		}

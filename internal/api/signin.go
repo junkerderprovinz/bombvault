@@ -67,7 +67,48 @@ func (h *Handler) openSignIn() error {
 		return err
 	}
 	h.auth = auth
+	return h.settleKey(ctx)
+}
+
+// settleKey brings the server's key in line with the owner's password, which
+// a settings restore can have taken away, and drops the password older
+// versions kept for the export where nobody signs in.
+func (h *Handler) settleKey(ctx context.Context) error {
+	if err := h.passwordGone(ctx, ownerID); err != nil {
+		return err
+	}
+	if h.signInOpen() {
+		return removeIfThere(h.oldBackupPasswordPath())
+	}
 	return nil
+}
+
+// passwordHeard locks the server's key and the settings export with a
+// password somebody set or signed in with. Neither keeps anybody out when it
+// fails, since the next sign-in tries again.
+func (h *Handler) passwordHeard(_ context.Context, account, password string) {
+	if err := h.cfg.Box.SetPassword(account, password); err != nil {
+		log.Printf("signin: the password does not open the server's key on another machine yet: %v", err)
+	}
+	if err := h.lockExportsWith(account, password); err != nil {
+		log.Printf("signin: the password does not lock the settings export yet: %v", err)
+	}
+}
+
+// passwordGone takes back what passwordHeard did for an account that has no
+// password.
+func (h *Handler) passwordGone(ctx context.Context, account string) error {
+	acc, err := h.auth.Account(ctx, account)
+	if err != nil && !errors.Is(err, signin.ErrNotFound) {
+		return err
+	}
+	if err == nil && acc.Password {
+		return nil
+	}
+	if err := h.unlockExportsOf(account); err != nil {
+		return err
+	}
+	return h.cfg.Box.RemovePassword(account)
 }
 
 func (h *Handler) signInConfig(docs signin.Store, seal signin.Sealer) signin.Config {
@@ -92,8 +133,9 @@ func (h *Handler) signInConfig(docs signin.Store, seal signin.Sealer) signin.Con
 			Drop:     h.dropOldLogin,
 		},
 		Hooks: signin.Hooks{
-			Ended: h.signInEnded,
-			Doors: []signin.Door{h.phoneDoor},
+			Ended:    h.signInEnded,
+			Password: h.passwordHeard,
+			Doors:    []signin.Door{h.phoneDoor},
 		},
 		Logger: slog.New(resetCodeHandler{out: func() io.Writer { return h.resetOut }, next: signInLog().Handler()}),
 	}
@@ -137,6 +179,12 @@ func (h *Handler) handleLogout(w http.ResponseWriter, _ *http.Request) {
 // owner. A handler built without a sign-in counts as open.
 func (h *Handler) signInOpen() bool {
 	return h.auth == nil || h.auth.Anyone()
+}
+
+// everyoneIsOwner reports whether visitors need no sign-in: nobody can sign
+// in, or an admin turned the sign-in off and kept the password.
+func (h *Handler) everyoneIsOwner() bool {
+	return h.signInOpen() || h.auth.NoSignIn()
 }
 
 // newAccountID gives the first account the owner's id, and every account a
@@ -322,6 +370,9 @@ func (h *Handler) dropOldLogin(_ context.Context, account string, what signin.En
 // It runs again until it returns nil, so every step takes what is gone
 // already as done.
 func (h *Handler) signInEnded(ctx context.Context, account string, what signin.Ending) error {
+	if err := h.passwordGone(ctx, account); err != nil {
+		return err
+	}
 	switch what {
 	case signin.EndBlocked, signin.EndRemoved, signin.EndRole, signin.EndRefused:
 		if account != ownerID {

@@ -214,8 +214,8 @@ func (s *Service) windowMember(id string) *windowFailure {
 // windowLasts is what keeps a window r opens open: the sign-in session r
 // carries, or, where nobody needs to sign in, that this stays so.
 func (h *Handler) windowLasts(r *http.Request) (func() bool, bool) {
-	if h.signInOpen() {
-		return h.signInOpen, true
+	if h.everyoneIsOwner() {
+		return h.everyoneIsOwner, true
 	}
 	v, ok := visitor(r)
 	if !ok || v.Session() == "" {
@@ -252,7 +252,7 @@ func (h *Handler) handleWindowOpen(w http.ResponseWriter, r *http.Request) {
 	probe := windowAsk{
 		peerPageAsk: peerPageAsk{Method: http.MethodGet, Path: "/api/auth", Header: map[string]string{"Accept": "application/json"}},
 		Prefix:      windowBase(r, id, key),
-		Guarded:     !h.signInOpen(),
+		Guarded:     !h.everyoneIsOwner(),
 	}
 	answer, fail := h.askWindow(r.Context(), id, probe)
 	if fail == nil && answer.Status != http.StatusOK {
@@ -370,7 +370,7 @@ func (h *Handler) serveWindow(w http.ResponseWriter, r *http.Request) {
 	answer, fail := h.askWindow(r.Context(), id, windowAsk{
 		peerPageAsk: peerPageAsk{Method: r.Method, Path: target, Header: header, Body: body},
 		Prefix:      prefix,
-		Guarded:     !h.signInOpen(),
+		Guarded:     !h.everyoneIsOwner(),
 	})
 	if fail != nil {
 		fail.write(w)
