@@ -7,9 +7,10 @@ import (
 )
 
 // commandOption matches the options that make rclone start a program on this
-// computer. The last three count for the whole process, and rclone reads them
-// from any remote under a global. or override. key.
-const commandOption = `(?:(?:global|override)\.)?(?:ssh|bearer_token_command|metadata_mapper|password_command|name_transform)`
+// computer, or read one from a file as an AWS credentials file can name it. The
+// last three count for the whole process, and rclone reads them from any remote
+// under a global. or override. key.
+const commandOption = `(?:(?:global|override)\.)?(?:ssh|bearer_token_command|shared_credentials_file|metadata_mapper|password_command|name_transform)`
 
 var (
 	commandRe = regexp.MustCompile(`(?i)^` + commandOption + `$`)

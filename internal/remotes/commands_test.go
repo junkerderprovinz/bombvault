@@ -2,18 +2,20 @@ package remotes
 
 import (
 	"errors"
+	"path/filepath"
 	"testing"
 )
 
 func TestADraftCannotNameAProgramToStart(t *testing.T) {
 	r := &Rclone{backends: fixture(t)}
 	for backend, settings := range map[string]map[string]string{
-		"webdav": {"bearer_token_command": "touch /tmp/x"},
-		"sftp":   {"SSH": "touch /tmp/x"},
-		"drive":  {"global.metadata_mapper": "touch /tmp/x"},
-		"s3":     {"override.password_command": "touch /tmp/x"},
-		"b2":     {"Global.Name_Transform": "all,command=touch"},
-		"smb":    {"ssh=touch /tmp/x\x00": "1"},
+		"webdav":    {"bearer_token_command": "touch /tmp/x"},
+		"sftp":      {"SSH": "touch /tmp/x"},
+		"drive":     {"global.metadata_mapper": "touch /tmp/x"},
+		"s3":        {"override.password_command": "touch /tmp/x"},
+		"azureblob": {"shared_credentials_file": "/host/x"},
+		"b2":        {"Global.Name_Transform": "all,command=touch"},
+		"smb":       {"ssh=touch /tmp/x\x00": "1"},
 	} {
 		if _, err := r.Settings(t.Context(), Draft{Backend: backend, Settings: settings}); err == nil {
 			t.Errorf("%s took %v", backend, settings)
@@ -33,6 +35,23 @@ func TestADraftKeepsTheProgramItsSavedRemoteStarts(t *testing.T) {
 	}
 }
 
+func TestAPasswordMayLookLikeAnInlineRemote(t *testing.T) {
+	r := &Rclone{backends: fixture(t), Bin: filepath.Join(t.TempDir(), "rclone")}
+	if _, err := r.Settings(t.Context(), Draft{Backend: "sftp", Settings: map[string]string{"pass": "a,ssh=b"}}); errors.Is(err, ErrCommand) {
+		t.Error("the password was taken for a program to start")
+	}
+}
+
+func TestTheFormDoesNotOfferToStartAProgram(t *testing.T) {
+	for name, b := range fixture(t) {
+		for _, o := range b.Options {
+			if commandRe.MatchString(o.Name) {
+				t.Errorf("%s offers %s", name, o.Name)
+			}
+		}
+	}
+}
+
 func TestInlineCommand(t *testing.T) {
 	for loc, want := range map[string]bool{
 		":sftp,ssh=touch /tmp/x:":                        true,
@@ -40,6 +59,7 @@ func TestInlineCommand(t *testing.T) {
 		"box,global.metadata_mapper=x:bucket":            true,
 		`:crypt,remote=":sftp,ssh=x:":`:                  true,
 		`:alias,remote=":sftp,host=a,ssh=""x y"":":`:     true,
+		":s3,env_auth,shared_credentials_file=/host/x:b": true,
 		":sftp,host=ssh,user=me:backups":                 false,
 		"box:folder/ssh=old":                             false,
 		":s3,provider=AWS,env_auth:bucket":               false,
