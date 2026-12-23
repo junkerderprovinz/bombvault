@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Rootot igényel.</string>
     <string name="ui_restoring">Visszaállítok</string>
     <string name="ui_restored">Minden visszaállt</string>
+    <string name="ui_restored_partly">Nem állt vissza minden</string>
     <string name="ui_restored_restart">A telefonod most egyszer újraindul.</string>
     <string name="ui_failed_title">Ez nem sikerült</string>
     <string name="ui_restore_failed_sub">A tárhely nem volt elérhető. Semmi sem veszett el.</string>

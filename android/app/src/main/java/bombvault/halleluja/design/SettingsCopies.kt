@@ -15,11 +15,7 @@ import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.PrefsValues
 import java.io.IOException
 
-/**
- * Download/BombVault, where the copies stay when the app is removed. Android
- * lists only the files this install wrote, so copies of an earlier one are
- * neither counted nor removed.
- */
+/** Download/BombVault, where the copies stay when the app is removed. With access to all files Android lists those of every install. */
 class DownloadsShelf(private val context: Context) : CopyShelf {
     override fun names(): List<String> = files().map { it.second }
 

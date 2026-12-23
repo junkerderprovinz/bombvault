@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Perlukan root.</string>
     <string name="ui_restoring">Sedang memulihkan</string>
     <string name="ui_restored">Semuanya sudah kembali</string>
+    <string name="ui_restored_partly">Tidak semuanya kembali</string>
     <string name="ui_restored_restart">Telefon anda dimulakan semula sekali sekarang.</string>
     <string name="ui_failed_title">Itu tidak berjaya</string>
     <string name="ui_restore_failed_sub">Tempat simpanan tidak dapat dicapai. Tiada apa yang hilang.</string>

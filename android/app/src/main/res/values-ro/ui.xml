@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Necesită root.</string>
     <string name="ui_restoring">Restaurez</string>
     <string name="ui_restored">Totul a revenit</string>
+    <string name="ui_restored_partly">Nu a revenit totul</string>
     <string name="ui_restored_restart">Telefonul tău repornește acum o dată.</string>
     <string name="ui_failed_title">Nu a mers</string>
     <string name="ui_restore_failed_sub">Locul de stocare nu a putut fi atins. Nu s-a pierdut nimic.</string>

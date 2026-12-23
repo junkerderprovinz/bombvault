@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Vaatii rootin.</string>
     <string name="ui_restoring">Palautan</string>
     <string name="ui_restored">Kaikki on palautettu</string>
+    <string name="ui_restored_partly">Kaikkea ei saatu palautettua</string>
     <string name="ui_restored_restart">Puhelimesi käynnistyy nyt kerran uudelleen.</string>
     <string name="ui_failed_title">Se ei onnistunut</string>
     <string name="ui_restore_failed_sub">Tallennuspaikkaa ei tavoitettu. Mitään ei ole kadonnut.</string>
