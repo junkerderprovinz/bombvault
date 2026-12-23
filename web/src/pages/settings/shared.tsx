@@ -93,10 +93,11 @@ export function Card({
 }
 
 /** CardFoot is the row of a card's own buttons, under its content at the end.
- *  mt-auto keeps it at the bottom of a card stretched to its grid row. */
+ *  Right after an empty state, glim-empty-foot centres it on a phone. mt-auto
+ *  keeps it at the bottom of a card stretched to its grid row. */
 export function CardFoot({ children, newId }: { children: React.ReactNode; newId?: string }) {
   return (
-    <div data-new={newId} className="mt-auto flex flex-wrap items-center justify-end gap-2">
+    <div data-new={newId} className="glim-empty-foot mt-auto items-center gap-2">
       {children}
     </div>
   );

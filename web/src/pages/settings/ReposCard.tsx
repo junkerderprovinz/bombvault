@@ -138,17 +138,15 @@ export function ReposCard({ hueIndex }: { hueIndex?: number }) {
       hueIndex={hueIndex}
       foot={<Button label={t("repos.add")} labelKey="repos.add" glyph={<IconAdd />} onClick={() => setAdding(true)} />}
     >
-      <div className="flex flex-col gap-3">
-        {loaded && rows.length === 0 && <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("repos.empty")} />}
+      {loaded && rows.length === 0 && <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("repos.empty")} />}
 
-        {rows.length > 0 && (
-          <ul className={LOCATION_ROWS}>
-            {rows.map(({ repo: r, location }) => (
-              <LocationRow key={r.id} location={location} note={r.companionLost ? `${keptText(t, lang, r)} · ${t("repos.companionLost")}` : keptText(t, lang, r)} />
-            ))}
-          </ul>
-        )}
-      </div>
+      {rows.length > 0 && (
+        <ul className={LOCATION_ROWS}>
+          {rows.map(({ repo: r, location }) => (
+            <LocationRow key={r.id} location={location} note={r.companionLost ? `${keptText(t, lang, r)} · ${t("repos.companionLost")}` : keptText(t, lang, r)} />
+          ))}
+        </ul>
+      )}
       {adding && <AddRepoWindow onAdded={() => void reload()} onClose={() => setAdding(false)} />}
     </Card>
   );
