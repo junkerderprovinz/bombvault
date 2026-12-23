@@ -279,11 +279,11 @@
 
 /* The glyph tile of a list row (components/backups/BackupRow.tsx), or of the
    button that fills a row (pages/Restore.tsx). It takes
-   the row's ink, which rainbow turns into the row's hue, and fills with the
+   the accent as a glyph, in rainbow the row's hue, and fills with the
    accent while the row is hovered, holds the focus or is picked. Reactive
    mode rests the glyph like every other item glyph. */
 .glim-row-glyph {
-  color: var(--accent-text);
+  color: var(--accent-glyph);
 }
 @media (prefers-reduced-motion: no-preference) {
   .glim-row-glyph {
@@ -1398,13 +1398,9 @@
   --coin-sui:  #4da2ff;
   --coin-xrp:  #ffffff;
 
-  /* The About card's brand marks at rest on a neutral button: brand colours
-     adjusted to reach the 3:1 a graphic needs, not the brand colours
-     themselves, which are the hover fills. The warm brands deepen on light and
-     the dark ones lighten on dark. GlimStone measures them on the stone of the
-     default accent: coffee and docs, Bitcoin, PayPal and Discord read 10.5,
-     6.1, 6.2 and 5.6 to one on the dark ground and 4.3, 4.4, 10.4 and 4.0 on
-     the light one. */
+  /* The About card's brand marks at rest on a neutral button. A mark stands
+     beside its brand's name, so it keeps the brand's colour as long as it can
+     be told from the ground. The hover fills are the published colours. */
   --brand-coffee:  #ffdd00;
   --brand-docs:    #ffdd00;
   --brand-bitcoin: #f7931a;
@@ -1493,6 +1489,7 @@
      or a device's colour can be, gets its ink from lib/accent.ts as
      --accent-ink-dark or --accent-ink-light. No preset needs one. */
   --ink-l-light:      0.5;
+  --glyph-l-light:    0.86;
   --ink-l-dark:       0.74;
   --accent-text:      var(--accent-ink-dark, oklab(from var(--accent) max(l, var(--ink-l-dark)) calc(a * min(1, (1 - var(--ink-l-dark)) / (1 - l))) calc(b * min(1, (1 - var(--ink-l-dark)) / (1 - l)))));
 
@@ -1574,13 +1571,12 @@
   /* XRP's own near-black, which is right on a light ground. */
   --coin-xrp: #23292f;
 
-  /* Brand marks on the light button; see the dark block. The two cool brands
-     keep their true colours, since a light ground is what they were drawn for.
-     The warm ones deepen until they reach 3:1, which yellow on light grey
-     never does at its published value. */
-  --brand-coffee:  #8a6d00;
-  --brand-docs:    #8a6d00;
-  --brand-bitcoin: #a85d00;
+  /* Brand marks on the light button; see the dark block. All keep their true
+     colours but the two yellows, which take a step toward gold so they are not
+     lost on the light ground. */
+  --brand-coffee:  #ffcc00;
+  --brand-docs:    #ffcc00;
+  --brand-bitcoin: #f7931a;
   --brand-paypal:  #003087;
   --brand-github:  #181717;
   --brand-discord: #5865f2;
@@ -1926,9 +1922,10 @@
   --status-fail-wash-hover: light-dark(color-mix(in srgb, var(--status-fail-solid) 24%, transparent), color-mix(in srgb, var(--status-fail-solid) 22%, transparent));
   --status-warn-wash:       color-mix(in srgb, var(--status-warn-solid) 17%, transparent);
   --status-warn-wash-hover: light-dark(color-mix(in srgb, var(--status-warn-solid) 24%, transparent), color-mix(in srgb, var(--status-warn-solid) 22%, transparent));
-  /* A line-drawn glyph in the accent. Rainbow never colours text, so a hued
-     subtree redefines this and leaves --accent-text on the single accent. */
-  --accent-glyph:      var(--accent-text);
+  /* A glyph in the accent. It is a shape and not text, so on light it keeps the
+     accent clean where the ink turns gold to olive, and only an accent paler
+     than --glyph-l-light comes down to it. */
+  --accent-glyph:      light-dark(oklab(from var(--accent) min(l, var(--glyph-l-light)) calc(a * min(1, var(--glyph-l-light) / l)) calc(b * min(1, var(--glyph-l-light) / l))), var(--accent-text));
   /* GlimStone's own components read the ink under its name. */
   --accent-ink:        var(--accent-text);
   /* A control that is off: a faint wash and its words at 38% of the text
@@ -2641,8 +2638,8 @@ body {
      already derived from :root's accent. Without this, hued fills would take
      the position's colour while ink kept the single accent. hueVars() writes
      the position's ink for both themes, so there is no light-theme twin. */
-  --accent-text: var(--item-hue-glyph);
-  --accent-glyph: var(--accent-text);
+  --accent-text: var(--item-hue-ring);
+  --accent-glyph: var(--item-hue-glyph);
   /* Read against this element's own --accent, so a filled control steps from
      its hue, and in reactive mode from whatever the state rule below sets. */
   --accent-hover: color-mix(in srgb, var(--accent) 85%, var(--stone-text));
@@ -3795,7 +3792,7 @@ a.glim-version-number {
 }
 .glim-backup-lock {
   flex: none;
-  color: var(--accent-text);
+  color: var(--accent-glyph);
 }
 .glim-backup-band-text {
   flex: 1 1 14rem;
@@ -6558,7 +6555,7 @@ a.glim-version-number {
 .glim-select-item[data-highlighted]:not([data-disabled]) :is(.glim-select-glyph, .glim-select-check) { color: inherit; }
 .glim-select-item[data-state="checked"] { font-weight: 600; }
 .glim-select-item[data-disabled] { color: var(--stone-text-muted); cursor: default; }
-.glim-select-check { display: inline-flex; color: var(--accent-ink); }
+.glim-select-check { display: inline-flex; color: var(--accent-glyph); }
 .glim-select-check:not([data-state="checked"]) { visibility: hidden; }
 .glim-select-label {
   flex: 1;
@@ -9239,7 +9236,7 @@ a.glim-version-number {
   --art-accent-shade: color-mix(in oklab, var(--stone-text-muted) 60%, var(--stone-ground));
 }
 .glim-rescue-key-turn { scale: 1 calc(1 - 2 * var(--fly)); }
-.glim-rescue-glyph { color: var(--accent-text); }
+.glim-rescue-glyph { color: var(--accent-glyph); }
 .glim-rescue-glyph-wait { color: var(--stone-text-muted); }
 .glim-rescue-ok { fill: var(--status-ok-solid); }
 .glim-rescue-tick {
@@ -9831,8 +9828,8 @@ a.glim-version-number {
   fill: var(--stone-surface3);
 }
 .glim-net-tile-ink {
-  fill: var(--accent-text);
-  color: var(--accent-text);
+  fill: var(--accent-glyph);
+  color: var(--accent-glyph);
 }
 .glim-net-tile-zfs { fill: var(--pic); }
 .glim-net-tile-zfs-ink { color: var(--net-ground, var(--stone-surface2)); }
@@ -9914,7 +9911,7 @@ a.glim-version-number {
 }
 .glim-net-key-glyph {
   display: inline-flex;
-  color: var(--accent-text);
+  color: var(--accent-glyph);
 }
 .glim-net-key-glyph > svg {
   width: 14px;
@@ -10487,6 +10484,7 @@ a.glim-version-number {
     --sidebar-text: light-dark(#35332d, #dad7d1);
     --field-placeholder: light-dark(#524f49, #c0bdb8);
     --accent-ink: light-dark(var(--accent-ink-light, color-mix(in oklab, var(--accent), black 42%)), var(--accent-ink-dark, color-mix(in oklab, var(--accent), white 25%)));
+    --accent-glyph: light-dark(var(--accent), var(--accent-ink));
   }
 
   [data-oled] {
@@ -10503,6 +10501,7 @@ a.glim-version-number {
   @media (prefers-contrast: more) {
     :root,
     [data-theme] {
+      --glyph-l-light: 0.4;
       --stone-border: light-dark(#716e68, #8f8c85);
       --stone-text-sub: light-dark(#35332d, #dad7d1);
       --stone-text-muted: light-dark(#524f49, #c0bdb8);
@@ -10514,6 +10513,7 @@ a.glim-version-number {
 
   :root[data-contrast="more"],
   :root[data-contrast="more"] [data-theme] {
+    --glyph-l-light: 0.4;
     --stone-border: light-dark(#716e68, #8f8c85);
     --stone-text-sub: light-dark(#35332d, #dad7d1);
     --stone-text-muted: light-dark(#524f49, #c0bdb8);

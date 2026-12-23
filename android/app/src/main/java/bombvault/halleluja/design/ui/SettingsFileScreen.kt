@@ -46,7 +46,7 @@ import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimType
-import io.github.junkerderprovinz.glimstone.accentInk
+import io.github.junkerderprovinz.glimstone.accentGlyph
 import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
 import kotlinx.coroutines.Dispatchers
@@ -193,7 +193,7 @@ private fun PasswordBand(locked: Boolean) {
         Modifier.fillMaxWidth().glimSurface(c.accentSoft, glimOutline(c.shape.control)).padding(GlimMetrics.space8),
         horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6), verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlimGlyph(if (locked) GlimGlyphs.shieldOn else GlimGlyphs.unlock, size = 22.dp, color = c.accentInk)
+        GlimGlyph(if (locked) GlimGlyphs.shieldOn else GlimGlyphs.unlock, size = 22.dp, color = c.accentGlyph)
         GlimText(stringResource(if (locked) R.string.ui_file_locked else R.string.ui_file_open), Modifier.weight(1f, fill = false), weight = GlimType.strong)
         InfoBubble(stringResource(R.string.ui_file_band_tip))
     }

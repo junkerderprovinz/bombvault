@@ -165,7 +165,7 @@ export function FolderAddForm({
                       on ? "bg-accentSoft" : ""
                     }`}
                   >
-                    <span className="flex flex-none text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+                    <span className="flex flex-none text-accentGlyph [&_svg]:h-[18px] [&_svg]:w-[18px]">
                       <IconFolder />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
@@ -178,7 +178,7 @@ export function FolderAddForm({
                       <Badge tone="neutral">{t("backups.add.taken")}</Badge>
                     ) : (
                       on && (
-                        <span className="flex flex-none text-accentText">
+                        <span className="flex flex-none text-accentGlyph">
                           <IconCheck />
                         </span>
                       )

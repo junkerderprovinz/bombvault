@@ -23,7 +23,7 @@ import { dateLocale } from "../../lib/dateLocale";
 type Kept = Deposits["kept"][number];
 
 const ROW = "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-ground p-3";
-const MARK = "grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentText";
+const MARK = "grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentGlyph";
 
 function ago(t: ReturnType<typeof useT>["t"], stamp: string): string {
   return relativeTime(t, unixOf(stamp));

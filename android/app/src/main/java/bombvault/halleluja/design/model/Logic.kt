@@ -17,6 +17,15 @@ fun heroOf(storageChosen: Boolean, accessAllowed: Boolean, run: Run, lastBackup:
     else -> Hero.Done
 }
 
+/** The newest of the backups of apps and folders. An app that has left the phone since is not among [held], but its [run] is still noted. */
+fun lastBackupAt(held: List<Long>, run: PhoneRun?): Long {
+    val last = held.maxOrNull() ?: 0
+    return if (last > 0 && run?.ok == true) maxOf(last, run.finishedAt) else last
+}
+
+/** The newest backup that is over. */
+fun List<PhoneRun>.lastBackup(): PhoneRun? = firstOrNull { it.kind == "backup" && !it.running }
+
 fun Run.percent(): Int = if (total <= 0) 0 else (done * 100 / total).coerceIn(0, 100)
 
 /** A folder as one backup holds it. */

@@ -80,7 +80,7 @@ function FoundRow({
       <div className="flex min-w-0 items-start gap-3">
         <span
           style={hueVars(kindHue(item.kind)) as CSSProperties}
-          className="glim-hue flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]"
+          className="glim-hue flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentGlyph [&_svg]:h-[18px] [&_svg]:w-[18px]"
         >
           <KindGlyph kind={item.kind} />
         </span>

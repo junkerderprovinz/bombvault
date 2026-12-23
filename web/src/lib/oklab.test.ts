@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_ACCENT_PRESETS } from "./accent";
 import { RAINBOW } from "./appearance";
 import { contrastRatio } from "./contrast";
-import { darkenTo, INK_LIGHTNESS, lightenTo, oklabOf, srgbOf } from "./oklab";
+import { darkenTo, GLYPH_LIGHTNESS, INK_LIGHTNESS, lightenTo, oklabOf, srgbOf } from "./oklab";
 
 const CSS = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "index.css"), "utf8");
 
@@ -54,5 +54,11 @@ describe("OKLab", () => {
       [...new Set([...CSS.matchAll(new RegExp(`${name}:\\s*([\\d.]+);`, "g"))].map((m) => Number(m[1])))];
     expect(values("--ink-l-light")).toEqual([INK_LIGHTNESS.light]);
     expect(values("--ink-l-dark")).toEqual([INK_LIGHTNESS.dark]);
+    expect(values("--glyph-l-light")).toEqual([GLYPH_LIGHTNESS.light, 0.4]);
+  });
+
+  it("keeps every preset clean as a glyph and brings a near-white one down until it shows", () => {
+    for (const hex of DEFAULT_ACCENT_PRESETS) expect(darkenTo(hex, GLYPH_LIGHTNESS.light), hex).toBe(hex.toUpperCase());
+    expect(contrastRatio(darkenTo("#FFFFFF", GLYPH_LIGHTNESS.light), "#FFFFFF")).toBeGreaterThan(1.4);
   });
 });

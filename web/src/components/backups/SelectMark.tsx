@@ -17,7 +17,7 @@ export function SelectDot({
   const on = checked || mixed;
   const ground = onAccent
     ? on
-      ? "bg-accentContrast text-accentText"
+      ? "bg-accentContrast text-accentGlyph"
       : "bg-black/20 text-transparent"
     : on
       ? "bg-accent text-accentContrast"

@@ -80,7 +80,7 @@ export function WaitingCard({
                     {!w.online && <span className="block text-statusWarn">{t("pairing.offRelay")}</span>}
                   </>
                 }
-                glyph={<span className="text-accentText [&>svg]:h-4.5 [&>svg]:w-4.5">{memberGlyph(w.kind)}</span>}
+                glyph={<span className="text-accentGlyph [&>svg]:h-4.5 [&>svg]:w-4.5">{memberGlyph(w.kind)}</span>}
               >
                 <ConfirmButton
                   label={t("pairing.refuse")}

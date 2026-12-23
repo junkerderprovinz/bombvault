@@ -43,6 +43,7 @@ import io.github.junkerderprovinz.glimstone.GlimTextField
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimType
+import io.github.junkerderprovinz.glimstone.accentGlyph
 import io.github.junkerderprovinz.glimstone.accentInk
 import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
@@ -108,7 +109,7 @@ private fun PathBand(steps: List<String>, onStep: (Int) -> Unit) {
         Modifier.fillMaxWidth().glimSurface(c.accentSoft, glimOutline(c.shape.control)).padding(horizontal = GlimMetrics.space7, vertical = GlimMetrics.space3),
         horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6), verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlimGlyph(GlimGlyphs.folder, size = 18.dp, color = c.accentInk)
+        GlimGlyph(GlimGlyphs.folder, size = 18.dp, color = c.accentGlyph)
         GlimText(stringResource(R.string.ui_pick_chosen), step = GlimTextStep.Subline, color = c.stoneTextSub)
         FlowRow(Modifier.weight(1f), itemVerticalAlignment = Alignment.CenterVertically) {
             steps.forEachIndexed { i, step ->
@@ -160,7 +161,7 @@ private fun FolderRow(glyph: GlimGlyphData, name: String, spoken: String, opens:
             .padding(horizontal = GlimMetrics.space6),
         horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6), verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlimGlyph(glyph, size = 18.dp, color = if (opens) c.accentInk else c.stoneTextSub)
+        GlimGlyph(glyph, size = 18.dp, color = if (opens) c.accentGlyph else c.stoneTextSub)
         GlimText(name, Modifier.weight(1f), weight = if (opens) GlimType.medium else GlimType.regular, color = if (opens) c.stoneText else c.stoneTextSub)
         if (opens) GlimGlyph(GlimGlyphs.forward, size = 18.dp, color = c.stoneTextMuted)
     }

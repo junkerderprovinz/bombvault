@@ -346,7 +346,7 @@ function RunningCard({
       <Rows>
         {running.map(([key, state]) => (
           <div key={key} data-testid="running-restore" className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
-            <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentText [&_svg]:h-[18px] [&_svg]:w-[18px]">
+            <span className="flex h-9 w-9 flex-none items-center justify-center rounded-control bg-stone-surface2 text-accentGlyph [&_svg]:h-[18px] [&_svg]:w-[18px]">
               <IconRestore />
             </span>
             <span className="flex min-w-40 flex-1 flex-col gap-1.5">
@@ -391,7 +391,7 @@ function Way({
     >
       <span
         className={`flex h-9 w-9 flex-none items-center justify-center rounded-control [&_svg]:h-[18px] [&_svg]:w-[18px] ${
-          warn ? "bg-statusWarnBg text-statusWarn" : "bg-stone-surface2 text-accentText group-hover:bg-accent group-hover:text-accentContrast"
+          warn ? "bg-statusWarnBg text-statusWarn" : "bg-stone-surface2 text-accentGlyph group-hover:bg-accent group-hover:text-accentContrast"
         }`}
       >
         {glyph}

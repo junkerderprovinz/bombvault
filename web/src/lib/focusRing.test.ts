@@ -54,18 +54,17 @@ describe("the focus ring", () => {
       expect(misses).toEqual([]);
     });
 
-    it(`gives every rainbow position a ring at 3:1 and a glyph at 4.5:1 on ${theme}`, () => {
+    it(`gives every rainbow position a ring at 3:1 and an ink at 4.5:1 on ${theme}`, () => {
       const stone = grounds(RAINBOW[2]);
       const misses = RAINBOW.flatMap((hue) => [
         ...RING_GROUNDS.filter((g) => contrastRatio(step(hue), stone[g]) < MIN_GRAPHIC_CONTRAST).map((g) => `${hue} ring on ${g}`),
-        ...(contrastRatio(step(hue), stone["stone-surface"]) < MIN_TEXT_CONTRAST ? [`${hue} glyph on the card`] : []),
+        ...(contrastRatio(step(hue), stone["stone-surface"]) < MIN_TEXT_CONTRAST ? [`${hue} ink on the card`] : []),
       ]);
       expect(misses).toEqual([]);
     });
   }
 
   it("takes a rainbow position's ink for its ring", () => {
-    expect(hueVars(5)["--item-hue-glyph"]).toBe(inkCss("var(--rb-5)"));
-    expect(hueVars(5)["--item-hue-ring"]).toBe("var(--item-hue-glyph)");
+    expect(hueVars(5)["--item-hue-ring"]).toBe(inkCss("var(--rb-5)"));
   });
 });

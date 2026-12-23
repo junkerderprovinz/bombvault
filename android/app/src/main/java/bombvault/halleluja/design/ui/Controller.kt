@@ -101,6 +101,14 @@ sealed interface Window {
     data object Scan : Window
 }
 
+/** The page Back shows from [route], or null where it leaves the app. [entry] is the setting that was opened from [tab]. */
+internal fun pageBefore(route: String, entry: String, tab: String): String? = when {
+    route == entry || route == AppController.SETTINGS -> tab
+    '/' in route -> route.substringBeforeLast('/')
+    route != AppController.OVERVIEW && route != AppController.WELCOME -> AppController.OVERVIEW
+    else -> null
+}
+
 /** The state of the screens and what they ask of the engine and the activity. */
 class AppController(
     private val context: Context,
@@ -183,9 +191,14 @@ class AppController(
 
     // The gear opens the settings from any tab, and Back leads there again.
     private var tab = OVERVIEW
+    private var entry = ""
 
     fun go(to: String) {
-        if (to.startsWith(SETTINGS) && !route.startsWith(SETTINGS) && route != WELCOME && !moving) tab = route
+        if (to.startsWith(SETTINGS) && !route.startsWith(SETTINGS)) {
+            val fromTab = route != WELCOME && !moving
+            if (fromTab) tab = route
+            entry = if (fromTab) to else ""
+        }
         show(to)
     }
 
@@ -198,7 +211,6 @@ class AppController(
 
     /** One level up, or false on the first page, where Back leaves the app. */
     fun back(): Boolean {
-        val i = route.lastIndexOf('/')
         val up = route.substringBeforeLast('/')
         when {
             route == MOVE -> moveBack()
@@ -207,10 +219,7 @@ class AppController(
                 show(if (moving) MOVE else STORAGE)
                 window = Window.PickPlace(up)
             }
-            i >= 0 -> show(up)
-            route == SETTINGS -> show(tab)
-            route != OVERVIEW && route != WELCOME -> show(OVERVIEW)
-            else -> return false
+            else -> show(pageBefore(route, entry, tab) ?: return false)
         }
         return true
     }

@@ -58,7 +58,7 @@ function RoleRow({
   const { label, tip, glyph } = ROLES[role];
   return (
     <li data-role={role} data-state={state} className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentText">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentGlyph">
         {glyph}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

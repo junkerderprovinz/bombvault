@@ -1,5 +1,6 @@
 package bombvault.halleluja.design.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -203,6 +202,7 @@ class FabEntry(val label: String, val glyph: GlimGlyphData, val main: Boolean = 
 @Composable
 fun BoxScope.Fab(label: String, glyph: GlimGlyphData, entries: List<FabEntry>) {
     var open by remember { mutableStateOf(false) }
+    BackHandler(open) { open = false }
     val c = GlimTheme.colors
     val motion = GlimTheme.motion
     AnimatedVisibility(open, Modifier.matchParentSize(), enter = fadeIn(tween(motion.contentDur)), exit = fadeOut(tween(motion.contentDur))) {
@@ -218,9 +218,9 @@ fun BoxScope.Fab(label: String, glyph: GlimGlyphData, entries: List<FabEntry>) {
             enter = fadeIn(tween(motion.contentDur)) + slideInVertically(tween(motion.contentDur, easing = motion.ease)) { it / 6 },
             exit = fadeOut(tween(motion.contentDur)) + slideOutVertically(tween(motion.contentDur, easing = motion.ease)) { it / 6 },
         ) {
-            Column(Modifier.width(IntrinsicSize.Max), verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
                 entries.forEach { e ->
-                    Btn(e.label, e.glyph, { open = false; e.onClick() }, Modifier.fillMaxWidth(), main = e.main, key = true)
+                    Btn(e.label, e.glyph, { open = false; e.onClick() }, main = e.main, key = true)
                 }
             }
         }
@@ -232,6 +232,6 @@ fun BoxScope.Fab(label: String, glyph: GlimGlyphData, entries: List<FabEntry>) {
                 .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.Button) { open = !open }
                 .semantics { contentDescription = name },
             contentAlignment = Alignment.Center,
-        ) { GlimGlyph(if (open) GlimGlyphs.close else glyph, size = 26.dp, color = c.accentContrast) }
+        ) { GlimGlyph(if (open) GlimGlyphs.close else glyph, size = if (open) 20.dp else 24.dp, color = c.accentContrast) }
     }
 }

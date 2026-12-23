@@ -31,7 +31,7 @@ import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimType
-import io.github.junkerderprovinz.glimstone.accentInk
+import io.github.junkerderprovinz.glimstone.accentGlyph
 import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
 import io.github.junkerderprovinz.glimstone.glimType
@@ -65,7 +65,7 @@ private fun BrandTile(name: String, colour: Color, ink: Color, onClick: () -> Un
 fun ProviderTile(name: String, mark: GlimBrandMark?, onClick: () -> Unit, modifier: Modifier = Modifier, glyph: GlimGlyphData = GlimGlyphs.database) {
     val c = GlimTheme.colors
     BrandTile(name, mark?.tile ?: c.accent, mark?.ink ?: c.accentContrast, onClick, modifier) { lit ->
-        if (mark != null) GlimMark(mark, Modifier.size(32.dp, 25.dp), lit) else GlimGlyph(glyph, size = 25.dp, color = if (lit) c.accentContrast else c.accentInk)
+        if (mark != null) GlimMark(mark, Modifier.size(32.dp, 25.dp), lit) else GlimGlyph(glyph, size = 25.dp, color = if (lit) c.accentContrast else c.accentGlyph)
     }
 }
 

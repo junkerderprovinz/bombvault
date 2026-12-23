@@ -220,7 +220,7 @@ private fun LastCard(c: AppController) {
         val by = run.by?.takeIf { !it.running }
         GlimFieldRow(stringResource(R.string.ui_last_start), whenText(by?.startedAt ?: run.at))
         if (by != null) GlimFieldRow(stringResource(R.string.ui_last_took), durationText(by.seconds))
-        GlimFieldRow(stringResource(R.string.ui_last_saved), contentsOf(run))
+        GlimFieldRow(stringResource(R.string.ui_last_saved), savedBy(run))
         // A storage that counts no files leaves all three at zero.
         if (by != null && by.filesNew + by.filesChanged + by.filesRemoved > 0) {
             GlimText(stringResource(R.string.ui_last_changes), Modifier.padding(top = GlimMetrics.space4), GlimTextStep.Meta, color = GlimTheme.colors.stoneTextMuted)
