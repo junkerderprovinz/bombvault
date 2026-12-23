@@ -42,7 +42,7 @@ Med root kommer hver apps tilladelser også med. Tryk på en app på listen, hvi
 
 - **Alle filer:** uden den kan BombVault ikke se dine mapper. Android åbner siden, hvor du giver adgangen.
 - **Root:** Android lader ingen app læse en andens data, så uden root er det kun selve appsene, der sikkerhedskopieres. Med root kommer deres indstillinger, konti og gemte spil med, og det samme gør wi-fi-netværkene. Din root-manager spørger dig én gang, og du kan slå root fra igen på samme side. Nogle root-managere, for eksempel APatch og KernelSU, spørger ikke. Tillad først BombVault i deres appliste.
-- **Shizuku:** installerer gendannede apps uden root og uden at spørge dig for hver enkelt. Du starter det selv efter hver genstart af telefonen.
+- **Shizuku:** installerer gendannede apps uden root og uden at spørge dig for hver enkelt. Du starter det selv efter hver genstart af telefonen. Appen viser de udgaver, du kan vælge imellem, og åbner den, du vælger. [Shizuku](https://shizuku.rikka.app/download/) selv fik sin seneste udgivelse i maj 2025. Forks, der stadig vedligeholdes, for eksempel [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) og [den fra HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), virker også og passer bedre til nyere Android-versioner.
 - **Batterioptimering:** slå den fra for BombVault, ellers kan Android stoppe en sikkerhedskopi om natten.
 
 ### Gendannelsesnøgle {#key}

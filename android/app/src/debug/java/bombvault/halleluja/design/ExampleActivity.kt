@@ -79,6 +79,7 @@ class ExampleActivity : ComponentActivity(), Host {
 
     override fun switchPhone(on: Boolean) = Unit
     override fun askShizuku() = Unit
+    override fun openShizuku(edition: ShizukuEdition) = Unit
     override fun openFilesAccess() = Unit
     override fun askCamera() = Unit
     override fun setLock(on: Boolean) = Unit

@@ -42,7 +42,7 @@ Cu root se copiază și permisiunile fiecărei aplicații. Atinge o aplicație d
 
 - **Toate fișierele:** fără acest acces, BombVault nu îți vede dosarele. Android deschide pagina unde îl acorzi.
 - **Root:** Android nu lasă nicio aplicație să citească datele alteia, așa că fără root se copiază doar aplicațiile în sine. Cu root vin și setările, conturile și jocurile salvate, la fel și rețelele Wi-Fi. Managerul tău de root te întreabă o dată, iar pe aceeași pagină poți opri rootul din nou. Unii manageri de root, cum ar fi APatch și KernelSU, nu întreabă. Permite mai întâi BombVault în lista lor de aplicații.
-- **Shizuku:** instalează aplicațiile restaurate fără root și fără să te întrebe la fiecare. Îl pornești chiar tu după fiecare repornire a telefonului.
+- **Shizuku:** instalează aplicațiile restaurate fără root și fără să te întrebe la fiecare. Îl pornești chiar tu după fiecare repornire a telefonului. Aplicația afișează edițiile dintre care poți alege și o deschide pe cea aleasă. Ultima versiune a lui [Shizuku](https://shizuku.rikka.app/download/) însuși a apărut în mai 2025. Fork-urile încă întreținute, precum [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) și [cel al lui HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), funcționează și ele și se potrivesc mai bine cu versiunile noi de Android.
 - **Optimizarea bateriei:** oprește-o pentru BombVault, altfel Android poate opri o copie în timpul nopții.
 
 ### Cheia de recuperare {#key}

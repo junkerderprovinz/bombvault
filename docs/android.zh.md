@@ -42,7 +42,7 @@ BombVault 在保存之前会先试连接，所以地址或密码写错了马上�
 
 - **所有文件：** 没有这项权限，BombVault 就看不到你的文件夹。Android 会打开授予权限的页面。
 - **Root：** Android 不允许任何应用读取另一个应用的数据，所以没有 Root 时只备份应用本身。有 Root 时，应用的设置、账号和游戏存档也会一起备份，Wi-Fi 网络也是。你的 Root 管理器会问你一次，在同一页面上也可以再把 Root 关掉。有些 Root 管理器不会询问，例如 APatch 和 KernelSU。请先在它们的应用列表中允许 BombVault。
-- **Shizuku：** 不需要 Root，也不用逐个询问，就能安装恢复的应用。每次手机重启后都要由你自己启动它。
+- **Shizuku：** 不需要 Root，也不用逐个询问，就能安装恢复的应用。每次手机重启后都要由你自己启动它。应用会列出可供选择的版本，并打开你选中的那个。[Shizuku](https://shizuku.rikka.app/download/) 本身的最后一个版本发布于 2025 年 5 月。仍在维护的分支，例如 [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) 和 [HSSkyBoy 的分支](https://github.com/HSSkyBoy/Shizuku)，同样可用，也更适合较新的 Android 版本。
 - **电池优化：** 请为 BombVault 关闭它，否则 Android 可能会在夜里中断备份。
 
 ### 恢复密钥 {#key}

@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
+import bombvault.halleluja.design.ShizukuState
 import bombvault.halleluja.design.model.BatteryState
 import bombvault.halleluja.design.model.LockAfter
 import bombvault.halleluja.design.model.Rhythm
@@ -66,7 +67,6 @@ import io.github.junkerderprovinz.glimstone.hover
 
 /** How many dots stand for a hidden part of the key, which keeps its length to itself. */
 private const val DOTS = 8
-private const val SHIZUKU = "https://shizuku.rikka.app/download/"
 
 @Composable
 fun SettingsPage(c: AppController, host: HostState, route: String, tour: GlimTourState) {
@@ -101,7 +101,7 @@ private fun SettingsHome(c: AppController, host: HostState, tour: GlimTourState)
         if (c.phoneMode) {
             val root by c.root.state.collectAsState()
             val battery by c.battery.state.collectAsState()
-            val access = host.access.files || root.on || host.access.shizuku == ShizukuLevel.On
+            val access = host.access.files || root.on || host.access.shizuku == ShizukuState.Ready
             tile(AppController.TOUR_STORAGE, R.string.ui_set_storage, GlimGlyphs.local, c.storageChoice == null)
             tile("zeitplan", R.string.ui_set_schedule, GlimGlyphs.schedules)
             tile(AppController.TOUR_KEY, R.string.ui_set_key, GlimGlyphs.key, !c.keyWritten)
@@ -285,23 +285,7 @@ private fun AccessPage(c: AppController, a: Access) = SubPage(c, stringResource(
             }
             GlimSwitch(stringResource(R.string.ui_use_root), root.on, if (root.askable) c::useRoot else null, hideLabel = true)
         }
-        TipRow(
-            stringResource(R.string.ui_acc_shizuku),
-            stringResource(
-                when (a.shizuku) {
-                    ShizukuLevel.None -> R.string.ui_acc_shizuku_none
-                    ShizukuLevel.Off -> R.string.ui_acc_shizuku_off
-                    ShizukuLevel.On -> R.string.ui_acc_shizuku_on
-                },
-            ),
-            GlimGlyphs.bolt,
-        ) {
-            when (a.shizuku) {
-                ShizukuLevel.None -> Btn(stringResource(R.string.ui_get_shizuku), GlimGlyphs.download, { c.host.link(SHIZUKU) })
-                ShizukuLevel.Off -> Btn(stringResource(R.string.ui_connect), GlimGlyphs.link, c.host::askShizuku)
-                ShizukuLevel.On -> OkBadge(stringResource(R.string.ui_connected))
-            }
-        }
+        ShizukuRow(c, a)
         val exempt = battery == BatteryState.Exempt
         TipRow(stringResource(R.string.ui_acc_battery), stringResource(if (exempt) R.string.ui_acc_battery_off else R.string.ui_acc_battery_on), GlimGlyphs.power) {
             if (exempt) OkBadge(stringResource(R.string.ui_off)) else Btn(stringResource(R.string.ui_turn_off), GlimGlyphs.power, c::askBattery)

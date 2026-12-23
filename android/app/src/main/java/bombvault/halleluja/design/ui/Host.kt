@@ -4,18 +4,20 @@ import bombvault.halleluja.design.Answer
 import bombvault.halleluja.design.EngineState
 import bombvault.halleluja.design.PhraseError
 import bombvault.halleluja.design.Server
+import bombvault.halleluja.design.ShizukuApps
+import bombvault.halleluja.design.ShizukuEdition
+import bombvault.halleluja.design.ShizukuState
 import bombvault.halleluja.design.model.CopiesModel
 import bombvault.halleluja.design.model.ImportModel
 import bombvault.halleluja.design.model.Volume
 import kotlinx.coroutines.flow.StateFlow
 
-enum class ShizukuLevel { None, Off, On }
-
 data class Access(
     val supported: Boolean = true,
     val engine: EngineState = EngineState.Off,
     val files: Boolean = false,
-    val shizuku: ShizukuLevel = ShizukuLevel.None,
+    val shizuku: ShizukuState = ShizukuState.Missing,
+    val shizukuApps: ShizukuApps = ShizukuApps(),
     val detail: String = "",
 )
 
@@ -49,6 +51,9 @@ interface Host {
     val state: StateFlow<HostState>
     fun switchPhone(on: Boolean)
     fun askShizuku()
+
+    /** Opens the app of an installed [edition]. */
+    fun openShizuku(edition: ShizukuEdition)
     fun openFilesAccess()
 
     /** Asks Android to leave the app out of battery optimisation. Returns false when this phone has no page for it. */

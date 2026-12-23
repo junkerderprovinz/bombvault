@@ -42,7 +42,7 @@ Khi có root, quyền của từng ứng dụng cũng được sao lưu. Chạm 
 
 - **Tất cả tệp:** thiếu quyền này, BombVault không thấy các thư mục của bạn. Android mở trang để bạn cấp quyền.
 - **Root:** Android không cho ứng dụng nào đọc dữ liệu của ứng dụng khác, nên khi không có root thì chỉ bản thân ứng dụng được sao lưu. Khi có root, cài đặt, tài khoản và dữ liệu trò chơi đã lưu của chúng cũng đi kèm, cả các mạng Wi-Fi nữa. Trình quản lý root hỏi bạn một lần, và trên cùng trang đó bạn có thể tắt root. Một số trình quản lý root, như APatch và KernelSU, không hỏi. Hãy cho phép BombVault trong danh sách ứng dụng của chúng trước.
-- **Shizuku:** cài các ứng dụng được khôi phục mà không cần root và không hỏi bạn từng cái. Bạn tự khởi động nó sau mỗi lần điện thoại khởi động lại.
+- **Shizuku:** cài các ứng dụng được khôi phục mà không cần root và không hỏi bạn từng cái. Bạn tự khởi động nó sau mỗi lần điện thoại khởi động lại. Ứng dụng liệt kê các phiên bản để bạn chọn và mở phiên bản bạn chọn. Bản phát hành cuối cùng của chính [Shizuku](https://shizuku.rikka.app/download/) là vào tháng 5 năm 2025. Các bản fork vẫn được bảo trì, như [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) và [bản của HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), cũng hoạt động và hợp với các phiên bản Android mới hơn.
 - **Tối ưu hóa pin:** hãy tắt nó cho BombVault, nếu không Android có thể dừng một lần sao lưu vào ban đêm.
 
 ### Khóa khôi phục {#key}

@@ -42,7 +42,7 @@ BombVault는 저장하기 전에 연결을 시험하므로 잘못된 주소나 �
 
 - **모든 파일:** 이 권한이 없으면 BombVault가 폴더를 볼 수 없습니다. 허용하는 페이지는 Android가 열어 줍니다.
 - **root:** Android에서는 어떤 앱도 다른 앱의 데이터를 읽을 수 없어서, 루트 권한이 없으면 앱 자체만 백업됩니다. 루트 권한이 있으면 앱의 설정, 계정, 게임 저장 데이터와 Wi-Fi 네트워크도 함께 백업됩니다. 루트 관리 앱이 한 번 묻고, 같은 페이지에서 루트를 다시 끌 수 있습니다. APatch나 KernelSU처럼 묻지 않는 루트 관리 앱도 있습니다. 먼저 그 앱 목록에서 BombVault를 허용하세요.
-- **Shizuku:** 루트 권한 없이, 앱마다 묻지 않고 복원한 앱을 설치합니다. 휴대폰을 다시 시작할 때마다 직접 실행해야 합니다.
+- **Shizuku:** 루트 권한 없이, 앱마다 묻지 않고 복원한 앱을 설치합니다. 휴대폰을 다시 시작할 때마다 직접 실행해야 합니다. 앱이 고를 수 있는 에디션을 보여 주고, 고른 에디션을 엽니다. [Shizuku](https://shizuku.rikka.app/download/) 자체의 마지막 릴리스는 2025년 5월에 나왔습니다. 지금도 관리되는 포크인 [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next)나 [HSSkyBoy의 포크](https://github.com/HSSkyBoy/Shizuku)도 작동하며, 최신 Android 버전에는 이쪽이 더 잘 맞습니다.
 - **배터리 최적화:** BombVault에 대해서는 꺼 주세요. 그러지 않으면 Android가 밤에 백업을 중단할 수 있습니다.
 
 ### 복구 키 {#key}

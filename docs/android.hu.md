@@ -42,7 +42,7 @@ A **Beállítások, Hozzáférés** oldal megmutatja, mit tehet a BombVault a te
 
 - **Minden fájl:** enélkül a BombVault nem látja a mappáidat. Az Android megnyitja azt az oldalt, ahol megadhatod.
 - **Root:** az Android egyetlen alkalmazásnak sem engedi, hogy egy másik adatait olvassa, ezért root nélkül csak maguk az alkalmazások kerülnek mentésre. Roottal a beállításaik, fiókjaik és játékállásaik is velük mennek, és a wifi-hálózatok is. A rootkezelőd egyszer kérdez meg, és ugyanazon az oldalon a rootot ki is kapcsolhatod. Néhány rootkezelő, például az APatch és a KernelSU, nem kérdez. Előbb engedélyezd a BombVaultot az alkalmazáslistájukban.
-- **Shizuku:** root nélkül telepíti a visszaállított alkalmazásokat, és nem kérdez rá mindegyikre. A telefon minden újraindítása után te indítod el.
+- **Shizuku:** root nélkül telepíti a visszaállított alkalmazásokat, és nem kérdez rá mindegyikre. A telefon minden újraindítása után te indítod el. Az alkalmazás felsorolja a választható változatokat, és megnyitja azt, amelyiket kiválasztod. Magának a [Shizukunak](https://shizuku.rikka.app/download/) az utolsó kiadása 2025 májusában jelent meg. A ma is karbantartott változatok, például a [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) és [HSSkyBoy változata](https://github.com/HSSkyBoy/Shizuku), szintén működnek, és jobban illenek az újabb Android-verziókhoz.
 - **Akkumulátor-optimalizálás:** kapcsold ki a BombVaultnál, különben az Android éjszaka leállíthat egy mentést.
 
 ### Helyreállítási kulcs {#key}

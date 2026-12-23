@@ -42,7 +42,7 @@ Rootin kanssa myös kunkin sovelluksen käyttöoikeudet varmuuskopioidaan. Napau
 
 - **Kaikki tiedostot:** ilman tätä lupaa BombVault ei näe kansioitasi. Android avaa sivun, jolla annat sen.
 - **Root:** Android ei anna minkään sovelluksen lukea toisen tietoja, joten ilman rootia varmuuskopioidaan vain itse sovellukset. Rootin kanssa mukaan tulevat niiden asetukset, tilit ja pelitallennukset, samoin Wi-Fi-verkot. Root-hallinta kysyy sinulta kerran, ja samalla sivulla voit poistaa rootin taas käytöstä. Jotkin root-hallinnat, kuten APatch ja KernelSU, eivät kysy. Salli BombVault ensin niiden sovellusluettelossa.
-- **Shizuku:** asentaa palautetut sovellukset ilman rootia ja kysymättä jokaisesta erikseen. Käynnistät sen itse puhelimen jokaisen uudelleenkäynnistyksen jälkeen.
+- **Shizuku:** asentaa palautetut sovellukset ilman rootia ja kysymättä jokaisesta erikseen. Käynnistät sen itse puhelimen jokaisen uudelleenkäynnistyksen jälkeen. Sovellus luettelee versiot, joista voit valita, ja avaa valitsemasi. [Shizukun](https://shizuku.rikka.app/download/) oma viimeisin julkaisu on toukokuulta 2025. Yhä ylläpidetyt haarat, kuten [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) ja [HSSkyBoyn versio](https://github.com/HSSkyBoy/Shizuku), toimivat myös ja sopivat paremmin uudempiin Android-versioihin.
 - **Akun optimointi:** poista se käytöstä BombVaultilta, muuten Android voi keskeyttää varmuuskopioinnin yöllä.
 
 ### Palautusavain {#key}
