@@ -51,7 +51,7 @@ fun BackupScreen(c: AppController) = TabPage(c, stringResource(R.string.ui_tab_b
             }
         }
         ui.folders.forEach { f ->
-            ListRow(f.name, glyph = GlimGlyphs.folder, sub = f.path + " · " + sizeOf(f.bytes)) {
+            ListRow(f.name, glyph = GlimGlyphs.folder, sub = listOfNotNull(f.path, f.bytes?.let { sizeOf(it) }).joinToString(" · ")) {
                 AskBtn(stringResource(R.string.ui_remove), GlimGlyphs.trash, stringResource(R.string.ui_remove_ask), { c.removeFolder(f) }, lone = true)
             }
         }

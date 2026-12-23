@@ -148,6 +148,17 @@ class BackupModelTest {
     }
 
     @Test
+    fun theFoldersShowBeforeTheirSizesAreCounted() = runBlocking {
+        val (m, _) = model()
+        m.refresh()
+        assertTrue(m.state.value.loaded)
+        assertEquals(listOf<Long?>(null), m.state.value.folders.map { it.bytes })
+        m.measureFolders()
+        m.loadFolders()
+        assertEquals(listOf<Long?>(0), m.state.value.folders.map { it.bytes })
+    }
+
+    @Test
     fun theFoldersGoAlongWithTheApps() = runBlocking {
         val (m, engine) = model()
         m.loadFolders()
