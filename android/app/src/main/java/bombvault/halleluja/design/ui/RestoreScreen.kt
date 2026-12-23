@@ -47,9 +47,9 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
     if (noBackups(c, host, ui)) return@TabPage
     val run = ui.run ?: return@TabPage
     Card(stringResource(R.string.ui_card_stand), stringResource(R.string.ui_restore_tip)) {
-        ListRow(whenText(run.at), glyph = GlimGlyphs.clock, sub = contentsOf(run)) {
+        ActRow(whenText(run.at), GlimGlyphs.clock, contentsOf(run)) {
             if (run.protected) OkBadge(stringResource(R.string.ui_protected))
-            Btn(stringResource(R.string.ui_change), GlimGlyphs.pencil, { c.go(AppController.HISTORY) })
+            Btn(stringResource(R.string.ui_change), GlimGlyphs.pencil, { c.go(AppController.HISTORY) }, Modifier.snug())
         }
     }
     if (run.packages.isNotEmpty()) {

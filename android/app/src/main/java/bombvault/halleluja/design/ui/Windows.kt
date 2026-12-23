@@ -162,11 +162,23 @@ fun BottomSheet(
     }
 }
 
-// The buttons of a window stand at its end, each as wide as the widest of them.
+// The buttons of a window stand at its end, each as wide as the widest of them, or one above the other
+// where their words do not fit side by side. The second set is only measured: a least width from outside
+// takes the place of a button's own, which leaves the room its words need.
 @Composable
-private fun EqualButtons(buttons: @Composable () -> Unit) = Layout(buttons, Modifier.fillMaxWidth().padding(GlimMetrics.space8)) { items, constraints ->
+private fun EqualButtons(buttons: @Composable () -> Unit) = Layout(listOf(buttons, buttons), Modifier.fillMaxWidth().padding(GlimMetrics.space8)) { (items, probes), constraints ->
     val gap = GlimMetrics.space4.roundToPx()
     val room = (constraints.maxWidth - gap * (items.size - 1)) / items.size
+    if (probes.maxOf { it.measure(Constraints(minWidth = 1)).width } > room) {
+        val placed = items.map { it.measure(Constraints.fixedWidth(constraints.maxWidth)) }
+        return@Layout layout(constraints.maxWidth, placed.sumOf { it.height } + gap * (items.size - 1)) {
+            var y = 0
+            placed.asReversed().forEach { b ->
+                b.placeRelative(0, y)
+                y += b.height + gap
+            }
+        }
+    }
     val width = items.maxOf { it.maxIntrinsicWidth(Constraints.Infinity) }.coerceAtMost(room)
     val placed = items.map { it.measure(Constraints.fixedWidth(width)) }
     layout(constraints.maxWidth, placed.maxOf { it.height }) {

@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.PHRASE_WORDS
 import bombvault.halleluja.design.model.PhraseFields
@@ -241,8 +243,7 @@ fun SecretField(label: String, state: TextFieldState, error: String? = null, tip
 @Composable
 fun PhraseGrid(label: String, fields: PhraseFields, onChange: (PhraseFields) -> Unit, tip: String? = null, error: String? = null) {
     val c = GlimTheme.colors
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Named(label, tip, Modifier.weight(1f))
+    FormRow(label, tip) {
         GlimText(
             stringResource(R.string.ui_phrase_count, fields.filled),
             step = GlimTextStep.Meta,
@@ -290,7 +291,7 @@ private fun WordField(index: Int, state: TextFieldState, modifier: Modifier, onT
         modifier.glimSurface(c.fieldRest, glimOutline(c.shape.control)).padding(start = GlimMetrics.space4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlimText("${index + 1}", Modifier.width(18.dp), GlimTextStep.Meta, color = c.stoneTextMuted)
+        GlimText("${index + 1}", Modifier.width(with(LocalDensity.current) { 18.sp.toDp() }), GlimTextStep.Meta, color = c.stoneTextMuted, maxLines = 1)
         GlimTextField(
             state, stringResource(R.string.ui_phrase_word, index + 1), Modifier.weight(1f),
             keyboardOptions = plain(KeyboardType.Text).copy(imeAction = if (index < PHRASE_WORDS - 1) ImeAction.Next else ImeAction.Done),

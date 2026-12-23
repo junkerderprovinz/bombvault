@@ -25,9 +25,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.BatteryState
@@ -116,7 +118,7 @@ private fun SettingsHome(c: AppController, host: HostState, tour: GlimTourState)
 
 /** A settings page as a tile of its own: its glyph in the accent, its name, what waits there and the way on. */
 @Composable
-private fun NavTile(name: String, glyph: GlimGlyphData, onClick: () -> Unit, modifier: Modifier = Modifier, end: @Composable RowScope.() -> Unit = {}) {
+private fun NavTile(name: String, glyph: GlimGlyphData, onClick: () -> Unit, modifier: Modifier = Modifier, end: @Composable RowScope.() -> Unit = {}) = Hued {
     val colors = GlimTheme.colors
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
@@ -174,7 +176,7 @@ private fun ColumnScope.TimingFields(c: AppController) {
     }
     Reveal(t.rhythm == Rhythm.Every) {
         FormRow(stringResource(R.string.ui_sched_often)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
                 NumberField(stringResource(R.string.ui_number), t.count) { c.setTiming(c.timing.copy(count = it)) }
                 Dropdown(
                     stringResource(R.string.ui_unit),
@@ -222,21 +224,31 @@ private fun KeyPage(c: AppController) = SubPage(c, stringResource(R.string.ui_se
     }
 }
 
+// The parts of a key stand in two columns, or in one where a part would lose its last digits.
 @Composable
 private fun KeyParts(parts: List<String>, shown: Boolean) {
     val c = GlimTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-        parts.withIndex().chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-                row.forEach { (i, part) ->
-                    Row(
-                        Modifier.weight(1f).heightIn(min = 40.dp).glimSurface(c.stoneSurface2, glimOutline(c.shape.control)).padding(horizontal = GlimMetrics.space6),
-                        horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        GlimText("${i + 1}", Modifier.widthIn(min = 18.dp), GlimTextStep.Meta, color = c.stoneTextMuted, textAlign = TextAlign.End)
-                        GlimText(if (shown) part else "\u2022".repeat(DOTS), weight = GlimType.medium, maxLines = 1)
-                    }
-                }
+    Layout({
+        parts.forEachIndexed { i, part ->
+            Row(
+                Modifier.heightIn(min = 40.dp).glimSurface(c.stoneSurface2, glimOutline(c.shape.control)).padding(horizontal = GlimMetrics.space6),
+                horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlimText("${i + 1}", Modifier.widthIn(min = 18.dp), GlimTextStep.Meta, color = c.stoneTextMuted, textAlign = TextAlign.End)
+                GlimText(if (shown) part else "\u2022".repeat(DOTS), weight = GlimType.medium)
+            }
+        }
+    }, Modifier.fillMaxWidth()) { cells, constraints ->
+        val gap = GlimMetrics.space4.roundToPx()
+        val half = (constraints.maxWidth - gap) / 2
+        val columns = if (cells.all { it.maxIntrinsicWidth(Constraints.Infinity) <= half }) 2 else 1
+        val width = if (columns == 2) half else constraints.maxWidth
+        val rows = cells.map { it.measure(Constraints.fixedWidth(width)) }.chunked(columns)
+        layout(constraints.maxWidth, rows.sumOf { r -> r.maxOf { it.height } } + gap * (rows.size - 1)) {
+            var y = 0
+            rows.forEach { row ->
+                row.forEachIndexed { i, cell -> cell.placeRelative(i * (width + gap), y) }
+                y += row.maxOf { it.height } + gap
             }
         }
     }
