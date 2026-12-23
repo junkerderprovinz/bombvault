@@ -58,7 +58,7 @@ BombVault est la couche d'orchestration et d'interface, pas le moteur de stockag
 
 Nouveau ici ? Rendez-vous sur **[Premiers pas](getting-started.md)** pour installer BombVault et lancer votre première sauvegarde, puis configurez **[Hors site et récupération](offsite-recovery.md)**. Les **[exemples pas à pas](guides.md)** parcourent les tâches courantes du début à la fin, la page **[Paramètres](settings.md)** liste chaque tuile, et **[Fonctionnalités](features.md)** est le court catalogue de tout ce que fait BombVault.
 
-Chaque section peut copier vers plusieurs destinations à la fois, un BombVault appairé peut garder vos copies hors site sur un serveur qui refuse les suppressions, et l'**Assistant d'urgence** ramène un serveur perdu à partir de son kit de récupération, via votre groupe ou avec sa clé saisie. Pour reporter votre configuration sur un nouveau serveur, utilisez la carte **Exporter / importer les paramètres**. Voir [Hors site et récupération](offsite-recovery.md) et [Configuration](configuration.md#portable-settings-export-and-import).
+Chaque section peut copier vers plusieurs destinations à la fois, un BombVault appairé peut garder vos copies hors site sur un serveur qui refuse les suppressions, et l'**Assistant d'urgence** ramène un serveur perdu à partir de son kit de récupération, via votre groupe ou avec sa clé saisie. Pour reporter votre configuration sur un nouveau serveur, utilisez la carte **Sauvegardes automatiques**. Voir [Hors site et récupération](offsite-recovery.md) et [Configuration](configuration.md#portable-settings-export-and-import).
 
 L'**[application Android](android.md)** sauvegarde d'elle-même votre téléphone et y met tous les serveurs de votre groupe.
 

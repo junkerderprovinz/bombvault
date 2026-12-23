@@ -602,7 +602,7 @@ O servidor TOWER morreu com os seus discos. Tinha 23 containers e 2 VMs, e copio
 Se o auto-backup também faltar, o passo abre em **Ignorar, não tenho Auto-backup** e di-lo. Os destinos vêm então só do kit, configuras os agendamentos e as regras de novo, e as cópias externas ficam à espera até assumires os backups delas como deste servidor, vê [Depois de uma reconstrução](#after-a-rebuild). A **Seleção** continua a listar o que as cópias externas guardam. Os conjuntos de pastas vão para uma pasta que escolhes. Os containers e as VMs voltam como ficheiros simples numa pasta em **Só os ficheiros podem voltar**, porque as suas definições vivem junto ao repositório local e no auto-backup, e uma cópia externa não guarda nenhum dos dois.
 
 !!! tip "Migração planeada ou desastre"
-    O assistente de emergência restaura as definições do próprio BombVault a partir de um backup. Para uma mudança *planeada* para uma máquina nova, podes antes levar a tua configuração diretamente com o cartão **Exportar / importar configurações** (um ficheiro JSON portátil). Vê [Configuração](configuration.md#portable-settings-export-and-import).
+    O assistente de emergência restaura as definições do próprio BombVault a partir de um backup. Para uma mudança *planeada* para uma máquina nova, podes antes levar a tua configuração diretamente com o cartão **Cópias automáticas** (um ficheiro JSON portátil). Vê [Configuração](configuration.md#portable-settings-export-and-import).
 
 ### De uma pasta de backups antiga {#restore-from-another-bombvault-repo}
 

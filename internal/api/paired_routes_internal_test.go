@@ -512,6 +512,7 @@ var pairedRefused = []string{
 	"GET /api/mdns",
 	"GET /api/notify",
 	"GET /api/encryption",
+	"GET /api/settings/copies",
 	"GET /api/settings/export",
 	"GET /api/settings/idle",
 	"GET /api/settings/streaming",

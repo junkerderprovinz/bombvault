@@ -3395,8 +3395,8 @@ const lt: Partial<Translations> = {
   "mdns.statusOff": "Išjungta",
 
   // Export / import settings
-  "settingsIO.title": "Eksportuoti / importuoti nustatymus",
-  "settingsIO.desc": "Išsaugok šio egzemplioriaus konfigūraciją į failą arba įkelk anksčiau eksportuotą failą į šį egzempliorių. Perkeliami tik nustatymai ir nuotolinės paskirties vietos. Tavo atsarginėms kopijoms ir istorijai tai neturi įtakos.",
+  "settingsCopies.title": "Automatinės atsarginės kopijos",
+  "settingsCopies.failed": "Paskutinės kopijos nepavyko įrašyti: {error}. BombVault bandys dar kartą po valandos.",
   "settingsIO.guarded": "Apsaugota tavo slaptažodžiu",
   "settingsIO.credentialsWaiting": "Prisijungimo duomenys neįtraukiami, kol skiltyje Saugumas nenustatysi slaptažodžio.",
   "settingsIO.ageKeys": "Tavo paties age raktai",
@@ -3564,6 +3564,7 @@ const lt: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Ši vieta atrodo kaip nuotolinė, bet neturi restic priešdėlio. Prieš rclone nuotolinės vietos pavadinimą parašyk rclone:, pvz., rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Saugyklai reikia vietos: aplanko po Host Data arba restic nuotolinės vietos, pvz., b2:bucket.",
   "placementCode.restoreFolderRemote": "Atkūrimo aplankas turi būti aplankas šiame pagrindiniame kompiuteryje, po Host Data.",
+  "placementCode.copiesFolder": "BombVault negali rašyti į šį aplanką. Pasirink kitą.",
   "placementCode.pathAbsolute": "Tai pilnas kelias pagrindiniame kompiuteryje. Keliai čia prasideda nuo Host Data, tad praleisk dalį iki ten arba naudok restic nuotolinę vietą, pvz., rest:, s3: ar rclone:.",
   "placementCode.pathOutside": "Šis kelias veda už Host Data ribų. Įvesk kelią jo viduje arba restic nuotolinę vietą, pvz., rest:, s3: ar rclone:.",
   "placementCode.locationPasswordHidden": "Šios vietos slaptažodis paslėptas ir lieka su jos serveriu. Norėdamas naudoti kitą serverį, įvesk visą vietą su slaptažodžiu.",

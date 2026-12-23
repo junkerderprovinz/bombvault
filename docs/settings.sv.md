@@ -101,7 +101,7 @@ Flera saker kräver ett inloggningslösenord, till exempel återställningskitet
 
 ## System {#system}
 
-- **Exportera / importera inställningar**: hela din konfiguration som en portabel JSON-fil, med eller utan inloggningsuppgifterna. Importen visar först **Den här filen innehåller** och utelämnar länkar till lagringsmål som inte finns längre. När ett inloggningslösenord är satt är filen låst med det, och reglaget **Inloggningsuppgifter** avgör om de följer med. Se [Portabla inställningar](configuration.md#portable-settings-export-and-import).
+- **Automatiska säkerhetskopior**: BombVault säkerhetskopierar sina egna inställningar varje dag kl. 03:00 och behåller de sju senaste filerna. Dagar, tid, antal och mapp ändras på kortet. **Exportera inställningar** och **Importera inställningar** gör samma sak för hand: hela din konfiguration som en portabel JSON-fil, med eller utan inloggningsuppgifterna. Importen visar först **Den här filen innehåller** och utelämnar länkar till lagringsmål som inte finns längre. När ett inloggningslösenord är satt är filen låst med det, och reglaget **Inloggningsuppgifter** avgör om de följer med. Se [Portabla inställningar](configuration.md#portable-settings-export-and-import).
 - **Prestanda**: **CPU-trådar**, **Gräns för cachestorlek** för restics cache under `/config`, och **Minnesgräns per säkerhetskopia**, en mjuk gräns som får en stor säkerhetskopiering att gå långsammare i stället för att dödas för att minnet tar slut.
 
 ## Info {#info}

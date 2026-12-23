@@ -3395,8 +3395,8 @@ const ca: Partial<Translations> = {
   "mdns.statusOff": "Desactivat",
 
   // Export / import settings
-  "settingsIO.title": "Exporta / importa configuració",
-  "settingsIO.desc": "Desa la configuració d'aquesta instància en un fitxer, o carrega un fitxer exportat prèviament en aquesta instància. Només es mouen la configuració i les destinacions externes. Les teves còpies, instantànies i historial no es veuen afectats.",
+  "settingsCopies.title": "Còpies automàtiques",
+  "settingsCopies.failed": "No s'ha pogut escriure l'última còpia: {error}. BombVault ho tornarà a provar d'aquí a una hora.",
   "settingsIO.guarded": "Protegit amb la teva contrasenya",
   "settingsIO.credentialsWaiting": "Les credencials en queden fora fins que configuris una contrasenya a Seguretat.",
   "settingsIO.ageKeys": "Les teves claus age",
@@ -3564,6 +3564,7 @@ const ca: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Aquesta ubicació sembla un remot però no té prefix de restic. Posa rclone: davant del nom d'un remot de rclone, com a rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Un repositori necessita una ubicació: una carpeta sota Host Data o un remot de restic com b2:bucket.",
   "placementCode.restoreFolderRemote": "Una carpeta de restauració ha de ser una carpeta d'aquest amfitrió, sota Host Data.",
+  "placementCode.copiesFolder": "BombVault no pot escriure en aquesta carpeta. Tria'n una altra.",
   "placementCode.pathAbsolute": "Això és un camí complet de l'amfitrió. Aquí els camins comencen a Host Data, així que treu la part fins allà o fes servir un remot de restic com rest:, s3: o rclone:.",
   "placementCode.pathOutside": "Aquest camí surt de Host Data. Escriu un camí de dins o un remot de restic com rest:, s3: o rclone:.",
   "placementCode.locationPasswordHidden": "La contrasenya d'aquesta ubicació està amagada i es queda amb el seu servidor. Per fer servir un altre servidor, escriu tota la ubicació amb la contrasenya.",

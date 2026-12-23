@@ -2911,8 +2911,8 @@ const zh: Partial<Translations> = {
   "settings.memoryHint": "每个备份进程的软内存上限，单位为 MiB。0 表示不设上限。接近上限时，进程会更频繁地释放内存，这会损失一些速度；需要更多时它仍会超过上限。请把它设得远低于容器可使用的量，这样大备份会变慢，而不是因内存耗尽被杀掉。",
   "settings.cacheHint": "备份引擎在 /config 下保留仓库数据缓存，使增量和异地运行保持快速。当缓存超过此限制时，计划任务运行后会删除最久未使用的各仓库缓存。",
   // Export / import settings (portable config file)
-  "settingsIO.title": "导出 / 导入设置",
-  "settingsIO.desc": "将此实例的配置保存为文件，或将先前导出的文件加载到此实例。仅转移设置和异地存储位置。你的备份和历史记录不受影响。",
+  "settingsCopies.title": "自动备份",
+  "settingsCopies.failed": "上一次备份未能写入：{error}。BombVault 会在一小时后重试。",
   "settingsIO.guarded": "已用你的密码保护",
   "settingsIO.credentialsWaiting": "在“安全”中设置密码之前，不包含登录凭据。",
   "settingsIO.ageKeys": "你自己的 age 密钥",
@@ -3545,6 +3545,7 @@ const zh: Partial<Translations> = {
   "placementCode.unprefixedRemote": "此位置看起来像远程位置，但没有 restic 前缀。请在 rclone 远程名称前加上 rclone:，例如 rclone:myremote:bucket。",
   "placementCode.locationNeeded": "存储库需要一个位置：Host Data 下的文件夹，或 b2:bucket 这样的 restic 远程位置。",
   "placementCode.restoreFolderRemote": "恢复文件夹必须是此主机上 Host Data 下的文件夹。",
+  "placementCode.copiesFolder": "BombVault 无法写入这个文件夹。请另选一个。",
   "placementCode.pathAbsolute": "这是主机上的完整路径。这里的路径从 Host Data 开始，请省略到那里为止的部分，或使用 rest:、s3: 或 rclone: 这样的 restic 远程位置。",
   "placementCode.pathOutside": "此路径超出了 Host Data。请输入其中的路径，或 rest:、s3: 或 rclone: 这样的 restic 远程位置。",
   "placementCode.locationPasswordHidden": "此位置的密码已隐藏，并只用于其服务器。要使用其他服务器，请输入包含密码的完整位置。",

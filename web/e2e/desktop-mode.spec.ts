@@ -107,9 +107,9 @@ test("the settings of a computer leave out a server's address, sidebar pins and 
 test("the settings of a computer export without a question and a locked file imports back", async ({ page }) => {
   await page.route("**/api/encryption", (route) => route.fulfill({ json: { ok: true, exportLocked: true } }));
   await open(page, "/settings/system");
-  const card = page.locator(`[data-search-card="${t("settingsIO.title")}"]`);
+  const card = page.locator(`[data-search-card="${t("settingsCopies.title")}"]`);
   await expect(card).toBeVisible();
-  const band = card.getByTestId("export-guard");
+  const band = card.locator(".glim-backup-guard");
   await expect(band.getByText(t("settingsIO.guarded"))).toBeVisible();
   await expect(band.getByRole("switch")).toBeChecked();
 

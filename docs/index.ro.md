@@ -58,7 +58,7 @@ BombVault este stratul de orchestrare și interfață, nu motorul de stocare. To
 
 Nou pe aici? Mergi la **[Primii pași](getting-started.md)** pentru a instala BombVault și a rula primul tău backup, apoi configurează **[Off-site și recuperare](offsite-recovery.md)**. **[Exemplele lucrate](guides.md)** parcurg sarcinile obișnuite de la un capăt la altul, pagina **[Setări](settings.md)** listează fiecare placă, iar **[Funcționalitățile](features.md)** sunt catalogul scurt cu tot ce face BombVault.
 
-Fiecare secțiune poate copia simultan în mai multe destinații, un BombVault împerecheat poate păstra copiile tale externe pe un server care refuză ștergerile, iar **Asistentul de urgență** readuce un server pierdut din kitul lui de recuperare, prin grupul tău sau cu cheia tastată. Ca să-ți muți configurația pe o stație nouă, folosește cardul **Exportă / importă setările**. Vezi [Off-site și recuperare](offsite-recovery.md) și [Configurare](configuration.md#portable-settings-export-and-import).
+Fiecare secțiune poate copia simultan în mai multe destinații, un BombVault împerecheat poate păstra copiile tale externe pe un server care refuză ștergerile, iar **Asistentul de urgență** readuce un server pierdut din kitul lui de recuperare, prin grupul tău sau cu cheia tastată. Ca să-ți muți configurația pe o stație nouă, folosește cardul **Copii automate**. Vezi [Off-site și recuperare](offsite-recovery.md) și [Configurare](configuration.md#portable-settings-export-and-import).
 
 **[Aplicația Android](android.md)** face singură copia telefonului tău și pune pe el toate serverele grupului tău.
 

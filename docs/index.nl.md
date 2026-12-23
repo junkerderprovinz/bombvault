@@ -58,7 +58,7 @@ BombVault is de orkestratie- en UI-laag, niet de opslagmotor. Alle echte dataver
 
 Nieuw hier? Ga naar **[Aan de slag](getting-started.md)** om BombVault te installeren en je eerste back-up te maken, en stel daarna **[Off-site en herstel](offsite-recovery.md)** in. De **[uitgewerkte voorbeelden](guides.md)** lopen de gebruikelijke klussen van begin tot eind langs, de pagina **[Instellingen](settings.md)** toont elke tegel, en **[Functies](features.md)** is de korte catalogus van alles wat BombVault doet.
 
-Elk onderdeel kan naar meerdere bestemmingen tegelijk kopiëren, een gekoppelde BombVault kan je off-site-kopieën bewaren op een server die verwijderen weigert, en de **Noodassistent** brengt een verloren server terug vanuit zijn herstelkit, via je groep of met de ingetypte sleutel. Om je configuratie naar een nieuwe machine mee te nemen, gebruik je de kaart **Instellingen exporteren / importeren**. Zie [Off-site en herstel](offsite-recovery.md) en [Configuratie](configuration.md#portable-settings-export-and-import).
+Elk onderdeel kan naar meerdere bestemmingen tegelijk kopiëren, een gekoppelde BombVault kan je off-site-kopieën bewaren op een server die verwijderen weigert, en de **Noodassistent** brengt een verloren server terug vanuit zijn herstelkit, via je groep of met de ingetypte sleutel. Om je configuratie naar een nieuwe machine mee te nemen, gebruik je de kaart **Automatische back-ups**. Zie [Off-site en herstel](offsite-recovery.md) en [Configuratie](configuration.md#portable-settings-export-and-import).
 
 De **[Android-app](android.md)** maakt vanzelf een back-up van je telefoon en zet elke server van je groep erop.
 

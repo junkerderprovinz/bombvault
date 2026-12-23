@@ -101,7 +101,7 @@ Adım kartları ve **İfade oluştur** ya da **İfade gir** içeren **Eşleştir
 
 ## Sistem {#system}
 
-- **Ayarları dışa / içe aktar**: tüm yapılandırman taşınabilir bir JSON dosyası olarak, kimlik bilgileriyle ya da onlarsız. İçe aktarma önce **Bu dosya şunları içerir**'i gösterir ve artık var olmayan hedeflere olan bağlantıları dışarıda bırakır. Bir giriş parolası ayarlıysa dosya onunla kilitlenir ve **Giriş bilgileri** anahtarı, bunların da dahil olup olmayacağını belirler. Bkz. [Taşınabilir ayarlar](configuration.md#portable-settings-export-and-import).
+- **Otomatik yedekler**: BombVault kendi ayarlarını her gün 03:00'te yedekler ve son yedi dosyayı tutar. Günler, saat, sayı ve klasör kartta değiştirilir. **Ayarları dışa aktar** ve **Ayarları içe aktar** aynı işi elle yapar: tüm yapılandırman taşınabilir bir JSON dosyası olarak, kimlik bilgileriyle ya da onlarsız. İçe aktarma önce **Bu dosya şunları içerir**'i gösterir ve artık var olmayan hedeflere olan bağlantıları dışarıda bırakır. Bir giriş parolası ayarlıysa dosya onunla kilitlenir ve **Giriş bilgileri** anahtarı, bunların da dahil olup olmayacağını belirler. Bkz. [Taşınabilir ayarlar](configuration.md#portable-settings-export-and-import).
 - **Performans**: **CPU iş parçacıkları**, `/config` altındaki restic önbelleği için **Önbellek boyutu sınırı** ve büyük bir yedeğin bellek yetersizliğinden öldürülmek yerine yavaşlamasını sağlayan yumuşak bir sınır olan **Yedek başına bellek sınırı**.
 
 ## Bilgi {#info}

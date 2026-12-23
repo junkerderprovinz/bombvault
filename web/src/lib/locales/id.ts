@@ -3395,8 +3395,8 @@ const id: Partial<Translations> = {
   "mdns.statusOff": "Mati",
 
   // Export / import settings
-  "settingsIO.title": "Ekspor / impor pengaturan",
-  "settingsIO.desc": "Simpan konfigurasi instance ini ke sebuah file, atau muat file yang diekspor sebelumnya ke instance ini. Hanya pengaturan dan tujuan off-site yang dipindahkan. Cadangan dan riwayat Anda tidak terpengaruh.",
+  "settingsCopies.title": "Cadangan otomatis",
+  "settingsCopies.failed": "Cadangan terakhir tidak bisa ditulis: {error}. BombVault mencoba lagi dalam satu jam.",
   "settingsIO.guarded": "Dilindungi kata sandi Anda",
   "settingsIO.credentialsWaiting": "Kredensial tetap di luar sampai Anda mengatur kata sandi di Keamanan.",
   "settingsIO.ageKeys": "Kunci age Anda sendiri",
@@ -3564,6 +3564,7 @@ const id: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Lokasi ini terlihat seperti remote tetapi tidak punya awalan restic. Tulis rclone: di depan nama remote rclone, seperti rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Repositori butuh lokasi: folder di bawah Host Data atau remote restic seperti b2:bucket.",
   "placementCode.restoreFolderRemote": "Folder pemulihan harus berupa folder di host ini, di bawah Host Data.",
+  "placementCode.copiesFolder": "BombVault tidak bisa menulis ke folder ini. Pilih folder lain.",
   "placementCode.pathAbsolute": "Ini path lengkap di host. Path di sini dimulai dari Host Data, jadi hilangkan bagian sampai ke sana, atau gunakan remote restic seperti rest:, s3: atau rclone:.",
   "placementCode.pathOutside": "Path ini keluar dari Host Data. Masukkan path di dalamnya atau remote restic seperti rest:, s3: atau rclone:.",
   "placementCode.locationPasswordHidden": "Kata sandi lokasi ini disembunyikan dan tetap bersama servernya. Untuk memakai server lain, ketik seluruh lokasi beserta kata sandinya.",

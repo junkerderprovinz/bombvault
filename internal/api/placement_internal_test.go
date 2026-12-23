@@ -257,6 +257,7 @@ func TestPlacementRefusalsCarryTheirCodes(t *testing.T) {
 		errLocationNotOnDrive:           "location-not-on-drive",
 		errLocationNetworkShare:         "location-network-share",
 		errRestoreFolderRemote:          "restore-folder-remote",
+		errCopiesFolder:                 "copies-folder-unwritable",
 		paths.ErrAbsoluteSub:            "path-absolute",
 		paths.ErrTraversal:              "path-outside",
 		paths.ErrLinkEscape:             "path-outside",

@@ -602,7 +602,7 @@ Serveren TOWER døde sammen med sine diske. Den havde 23 containere og 2 VM'er o
 Mangler auto-sikkerhedskopien også, åbner trinnet på **Spring over: jeg har ingen auto-sikkerhedskopi** og siger det. Destinationerne kommer så kun fra kittet, du sætter tidsplaner og regler op igen, og off-site-kopier venter, til du overtager deres sikkerhedskopier som denne servers egne, se [Efter en genopbygning](#after-a-rebuild). **Valg** viser stadig, hvad off-site-kopierne rummer. Mappesæt går til en mappe, du vælger. Containere og VM'er kommer tilbage som almindelige filer i en mappe under **Kun filerne kan komme tilbage**, fordi deres definitioner ligger ved siden af det lokale repository og i auto-sikkerhedskopien, og en off-site-kopi rummer ingen af delene.
 
 !!! tip "Planlagt migrering versus katastrofe"
-    Nødguiden gendanner BombVaults egne indstillinger fra en sikkerhedskopi. Til en *planlagt* flytning til en ny boks kan du i stedet føre din konfiguration direkte over med kortet **Eksportér / importér indstillinger** (en bærbar JSON-fil). Se [Konfiguration](configuration.md#portable-settings-export-and-import).
+    Nødguiden gendanner BombVaults egne indstillinger fra en sikkerhedskopi. Til en *planlagt* flytning til en ny boks kan du i stedet føre din konfiguration direkte over med kortet **Automatiske sikkerhedskopier** (en bærbar JSON-fil). Se [Konfiguration](configuration.md#portable-settings-export-and-import).
 
 ### Fra en gammel sikkerhedskopimappe {#restore-from-another-bombvault-repo}
 

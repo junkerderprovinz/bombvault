@@ -2911,8 +2911,8 @@ const vi: Partial<Translations> = {
   "settings.memoryHint": "Giới hạn bộ nhớ mềm cho mỗi tiến trình sao lưu, tính bằng MiB. 0 nghĩa là không đặt giới hạn. Gần đến giới hạn, tiến trình giải phóng bộ nhớ thường xuyên hơn, việc này làm giảm đôi chút tốc độ, và nó vẫn vượt giới hạn khi cần thêm. Hãy đặt thấp hơn hẳn mức container được dùng, để bản sao lưu lớn chạy chậm lại thay vì bị buộc dừng do hết bộ nhớ.",
   "settings.cacheHint": "Công cụ sao lưu giữ bộ nhớ đệm dữ liệu kho dưới /config để các lần chạy tăng dần và off-site luôn nhanh. Khi vượt quá giới hạn này, các bộ nhớ đệm theo kho ít dùng nhất sẽ bị xóa sau các lần chạy theo lịch.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Xuất / nhập cài đặt",
-  "settingsIO.desc": "Lưu cấu hình của phiên bản này vào một tệp, hoặc tải một tệp đã xuất trước đó vào phiên bản này. Chỉ cài đặt và các đích ngoài site được chuyển. Bản sao lưu và lịch sử của bạn không bị ảnh hưởng.",
+  "settingsCopies.title": "Sao lưu tự động",
+  "settingsCopies.failed": "Không ghi được bản sao lưu gần nhất: {error}. BombVault sẽ thử lại sau một giờ.",
   "settingsIO.guarded": "Được bảo vệ bằng mật khẩu của bạn",
   "settingsIO.credentialsWaiting": "Thông tin đăng nhập nằm ngoài cho đến khi bạn đặt mật khẩu trong mục Bảo mật.",
   "settingsIO.ageKeys": "Khóa age của riêng bạn",
@@ -3545,6 +3545,7 @@ const vi: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Vị trí này trông như một remote nhưng không có tiền tố restic. Hãy thêm rclone: trước tên remote rclone, ví dụ rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Kho lưu trữ cần một vị trí: một thư mục dưới Host Data hoặc một remote restic như b2:bucket.",
   "placementCode.restoreFolderRemote": "Thư mục khôi phục phải là một thư mục trên máy chủ này, dưới Host Data.",
+  "placementCode.copiesFolder": "BombVault không ghi được vào thư mục này. Hãy chọn thư mục khác.",
   "placementCode.pathAbsolute": "Đây là đường dẫn đầy đủ trên máy chủ. Đường dẫn ở đây bắt đầu từ Host Data, nên hãy bỏ phần đến đó, hoặc dùng remote restic như rest:, s3: hay rclone:.",
   "placementCode.pathOutside": "Đường dẫn này đi ra ngoài Host Data. Hãy nhập đường dẫn bên trong hoặc remote restic như rest:, s3: hay rclone:.",
   "placementCode.locationPasswordHidden": "Mật khẩu của vị trí này được ẩn và ở lại với máy chủ của nó. Để dùng máy chủ khác, hãy nhập toàn bộ vị trí kèm mật khẩu.",

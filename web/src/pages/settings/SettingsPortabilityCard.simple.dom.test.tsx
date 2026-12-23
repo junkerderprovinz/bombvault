@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { en } from "../../lib/i18n";
 import { renderWithProviders } from "../../lib/placement.testsupport";
+import { COPIES } from "./copies.testsupport";
 
 const api = vi.hoisted(() => ({ importSettingsPreview: vi.fn() }));
 
@@ -20,7 +21,7 @@ type Applied = { ok: boolean; code?: string; error?: string };
 
 function Harness({ applyImport }: { applyImport: (text: string, password: string) => Promise<Applied> }) {
   const { t } = useT();
-  return <SettingsPortabilityCard t={t} applyImport={applyImport} credentials onCredentials={() => {}} simple />;
+  return <SettingsPortabilityCard t={t} applyImport={applyImport} credentials onCredentials={() => {}} {...COPIES} simple />;
 }
 
 async function pick(text: string) {

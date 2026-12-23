@@ -48,6 +48,8 @@ type Handler struct {
 	spikeAllOK  bool
 	spikeRan    bool
 
+	copies copiesRun
+
 	// auth is the kit's sign-in, opened by OpenSignIn. The reset code it
 	// logs goes to resetOut, stdout itself and not the logger: the logger
 	// feeds the log ring, the ring is copied into the diagnostics bundle, and
@@ -377,6 +379,7 @@ func (h *Handler) Router() http.Handler {
 	// kit's class of payload, so where a password is set a paired phone's
 	// session does not reach it (requireSignIn).
 	mux.HandleFunc("GET /api/settings/export", h.handleExportSettings)
+	mux.HandleFunc("GET /api/settings/copies", h.handleSettingsCopies)
 	mux.HandleFunc("GET /api/encryption", h.handleGetEncryption)
 	mux.HandleFunc("POST /api/encryption/codes", h.handleNewKeyCodes)
 	// The support bundle, on neither authGate allowlist and behind

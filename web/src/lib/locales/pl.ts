@@ -2918,8 +2918,8 @@ const pl: Partial<Translations> = {
   "settings.memoryHint": "Miękki limit pamięci dla każdego procesu kopii zapasowej, w MiB. 0 oznacza brak limitu. Blisko limitu proces częściej zwalnia pamięć, co kosztuje trochę szybkości, a mimo to przekracza limit, gdy potrzebuje więcej. Ustaw go wyraźnie poniżej tego, czego może użyć kontener, aby duża kopia zapasowa zwolniła, zamiast zostać zabita z powodu braku pamięci.",
   "settings.cacheHint": "Silnik kopii zapasowych utrzymuje w /config pamięć podręczną danych repozytorium, aby przyrostowe i zdalne uruchomienia pozostały szybkie. Gdy przekroczy ten limit, po zaplanowanych uruchomieniach usuwane są najdawniej używane pamięci podręczne poszczególnych repozytoriów.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Eksport / import ustawień",
-  "settingsIO.desc": "Zapisz konfigurację tej instancji do pliku lub wczytaj do tej instancji wcześniej wyeksportowany plik. Przenoszone są tylko ustawienia i miejsca docelowe poza siedzibą. Twoje kopie zapasowe i historia nie są naruszane.",
+  "settingsCopies.title": "Automatyczne kopie",
+  "settingsCopies.failed": "Nie udało się zapisać ostatniej kopii: {error}. BombVault spróbuje ponownie za godzinę.",
   "settingsIO.guarded": "Chronione Twoim hasłem",
   "settingsIO.credentialsWaiting": "Dane logowania zostają na zewnątrz, dopóki nie ustawisz hasła w sekcji Bezpieczeństwo.",
   "settingsIO.ageKeys": "Twoje własne klucze age",
@@ -3552,6 +3552,7 @@ const pl: Partial<Translations> = {
   "placementCode.unprefixedRemote": "To miejsce wygląda na zdalne, ale nie ma prefiksu restic. Wpisz rclone: przed nazwą zdalnego miejsca rclone, na przykład rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Repozytorium potrzebuje miejsca: folderu pod Host Data albo zdalnego miejsca restic, takiego jak b2:bucket.",
   "placementCode.restoreFolderRemote": "Folder przywracania musi być folderem na tym hoście, pod Host Data.",
+  "placementCode.copiesFolder": "BombVault nie może zapisywać w tym folderze. Wybierz inny.",
   "placementCode.pathAbsolute": "To pełna ścieżka na hoście. Ścieżki zaczynają się tu od Host Data, więc pomiń część do tego miejsca albo użyj zdalnego miejsca restic, takiego jak rest:, s3: lub rclone:.",
   "placementCode.pathOutside": "Ta ścieżka wychodzi poza Host Data. Podaj ścieżkę w jego obrębie albo zdalne miejsce restic, takie jak rest:, s3: lub rclone:.",
   "placementCode.locationPasswordHidden": "Hasło tej lokalizacji jest ukryte i zostaje przy jej serwerze. Aby użyć innego serwera, wpisz całą lokalizację z hasłem.",

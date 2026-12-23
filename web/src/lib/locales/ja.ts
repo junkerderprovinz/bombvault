@@ -2911,8 +2911,8 @@ const ja: Partial<Translations> = {
   "settings.memoryHint": "各バックアッププロセスのソフトなメモリ上限を MiB で指定します。0 は上限なしです。上限に近づくとプロセスはメモリをより頻繁に解放し、その分速度は少し落ちますが、さらに必要になれば上限を超えます。コンテナが使える量より十分低く設定すると、大きなバックアップはメモリ不足で強制終了される代わりに遅くなります。",
   "settings.cacheHint": "バックアップエンジンは、増分実行やオフサイト実行を高速に保つため、/config 配下にリポジトリデータのキャッシュを保持します。この上限を超えると、スケジュール実行後に最も長く使われていないリポジトリ別キャッシュが削除されます。",
   // Export / import settings (portable config file)
-  "settingsIO.title": "設定のエクスポート / インポート",
-  "settingsIO.desc": "このインスタンスの構成をファイルに保存するか、以前にエクスポートしたファイルをこのインスタンスに読み込みます。転送されるのは設定とオフサイトの保存先のみです。バックアップと履歴には影響しません。",
+  "settingsCopies.title": "自動バックアップ",
+  "settingsCopies.failed": "前回のバックアップを書き込めませんでした: {error}。BombVault は 1 時間後にもう一度試します。",
   "settingsIO.guarded": "あなたのパスワードで保護",
   "settingsIO.credentialsWaiting": "「セキュリティ」でパスワードを設定するまで、ログイン情報は含まれません。",
   "settingsIO.ageKeys": "自分の age 鍵",
@@ -3545,6 +3545,7 @@ const ja: Partial<Translations> = {
   "placementCode.unprefixedRemote": "この場所はリモートのように見えますが、restic のプレフィックスがありません。rclone リモートの名前の前に rclone: を付けてください（例: rclone:myremote:bucket）。",
   "placementCode.locationNeeded": "リポジトリには場所が必要です。Host Data の下のフォルダーか、b2:bucket のような restic リモートを指定してください。",
   "placementCode.restoreFolderRemote": "復元フォルダーは、このホスト上の Host Data の下にあるフォルダーにしてください。",
+  "placementCode.copiesFolder": "BombVault はこのフォルダーに書き込めません。別のフォルダーを選んでください。",
   "placementCode.pathAbsolute": "これはホスト上のフルパスです。ここでのパスは Host Data から始まるので、そこまでの部分を省くか、rest:、s3:、rclone: などの restic リモートを使ってください。",
   "placementCode.pathOutside": "このパスは Host Data の外へ出ています。その中のパスか、rest:、s3:、rclone: などの restic リモートを入力してください。",
   "placementCode.locationPasswordHidden": "この場所のパスワードは非表示で、そのサーバーに結び付いたままです。別のサーバーを使うには、場所全体をパスワードごと入力してください。",

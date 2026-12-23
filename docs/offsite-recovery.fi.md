@@ -602,7 +602,7 @@ Palvelin TOWER kuoli levyineen. Siinä oli 23 konttia ja 2 VM:ää, ja se kopioi
 Jos itsevarmuuskopiokin puuttuu, vaihe avautuu kohtaan **Ohita: minulla ei ole Itsevarmuuskopiota** ja kertoo sen. Kohteet tulevat silloin pelkästään paketista, aikataulut ja säännöt asetetaan uudelleen, ja etäkopiot odottavat, kunnes otat niiden varmuuskopiot tämän palvelimen omiksi, katso [Uudelleenrakennuksen jälkeen](#after-a-rebuild). **Valinta** listaa yhä, mitä etäkopiot sisältävät. Kansiojoukot menevät valitsemaasi kansioon. Kontit ja VM:t palaavat tavallisina tiedostoina kansioon kohdassa **Vain tiedostot voidaan palauttaa**, koska niiden määritykset ovat paikallisen arkiston vieressä ja itsevarmuuskopiossa, eikä etäkopio sisällä kumpaakaan.
 
 !!! tip "Suunniteltu siirto vastaan katastrofi"
-    Hätäohjattu toiminto palauttaa BombVaultin omat asetukset varmuuskopiosta. *Suunniteltua* siirtoa uuteen laatikkoon varten voit sen sijaan viedä kokoonpanosi suoraan **Vie / tuo asetukset** -kortilla (siirrettävä JSON-tiedosto). Katso [Asetukset](configuration.md#portable-settings-export-and-import).
+    Hätäohjattu toiminto palauttaa BombVaultin omat asetukset varmuuskopiosta. *Suunniteltua* siirtoa uuteen laatikkoon varten voit sen sijaan viedä kokoonpanosi suoraan **Automaattiset varmuuskopiot** -kortilla (siirrettävä JSON-tiedosto). Katso [Asetukset](configuration.md#portable-settings-export-and-import).
 
 ### Vanhasta varmuuskopiokansiosta {#restore-from-another-bombvault-repo}
 

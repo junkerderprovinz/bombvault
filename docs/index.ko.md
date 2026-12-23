@@ -58,7 +58,7 @@ BombVault는 오케스트레이션 및 UI 계층이지 스토리지 엔진이 �
 
 여기가 처음이신가요? **[시작하기](getting-started.md)**로 이동하여 BombVault를 설치하고 첫 백업을 실행한 다음, **[오프사이트 및 복구](offsite-recovery.md)**를 설정하세요. **[실전 예시](guides.md)**는 자주 하는 작업을 처음부터 끝까지 안내하고, **[설정](settings.md)** 페이지는 모든 타일을 나열하며, **[기능](features.md)**은 BombVault가 하는 모든 일의 짧은 목록입니다.
 
-각 섹션은 여러 대상에 동시에 복사할 수 있고, 페어링한 BombVault는 삭제를 거부하는 서버에 오프사이트 사본을 보관할 수 있습니다. **긴급 마법사**는 복구 키트로 잃어버린 서버를 되살리며, 그룹을 통하거나 직접 입력한 키를 사용합니다. 구성을 새 장비로 옮기려면 **설정 내보내기 / 가져오기** 카드를 사용하세요. [오프사이트 및 복구](offsite-recovery.md)와 [구성](configuration.md#portable-settings-export-and-import)을 참고하세요.
+각 섹션은 여러 대상에 동시에 복사할 수 있고, 페어링한 BombVault는 삭제를 거부하는 서버에 오프사이트 사본을 보관할 수 있습니다. **긴급 마법사**는 복구 키트로 잃어버린 서버를 되살리며, 그룹을 통하거나 직접 입력한 키를 사용합니다. 구성을 새 장비로 옮기려면 **자동 백업** 카드를 사용하세요. [오프사이트 및 복구](offsite-recovery.md)와 [구성](configuration.md#portable-settings-export-and-import)을 참고하세요.
 
 **[Android 앱](android.md)**은 휴대폰을 알아서 백업하고, 그룹의 모든 서버를 휴대폰에서 볼 수 있게 합니다.
 

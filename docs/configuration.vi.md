@@ -169,7 +169,7 @@ Phát hiện bất thường không cần biến môi trường nào. Nó đư�
 
 ## Cài đặt di động (xuất và nhập) {#portable-settings-export-and-import}
 
-Thẻ **Xuất / nhập cài đặt** dưới **Cài đặt, Hệ thống** ghi toàn bộ cấu hình BombVault của bạn (cài đặt các phần, đích sao lưu, lịch trình, lưu giữ, thông báo) ra một tệp JSON di động mà bạn có thể nhập trên phiên bản khác, nên chuyển sang máy mới hay nhân bản một thiết lập không có nghĩa là phải nhập lại mọi thứ bằng tay. Việc nhập hiển thị bản xem trước và hỏi xác nhận, và không bao giờ đụng tới dữ liệu sao lưu hay lịch sử của bạn. Các liên kết trong tệp tới đích sao lưu hoặc kho không còn tồn tại sẽ bị bỏ qua, và bản xem trước nêu tên chúng. Khi một bản sao ZFS đang chạy, việc nhập bị từ chối trước khi ghi bất cứ thứ gì.
+Thẻ **Sao lưu tự động** dưới **Cài đặt, Hệ thống** ghi toàn bộ cấu hình BombVault của bạn (cài đặt các phần, đích sao lưu, lịch trình, lưu giữ, thông báo) ra một tệp JSON di động mà bạn có thể nhập trên phiên bản khác, nên chuyển sang máy mới hay nhân bản một thiết lập không có nghĩa là phải nhập lại mọi thứ bằng tay. Việc nhập hiển thị bản xem trước và hỏi xác nhận, và không bao giờ đụng tới dữ liệu sao lưu hay lịch sử của bạn. Các liên kết trong tệp tới đích sao lưu hoặc kho không còn tồn tại sẽ bị bỏ qua, và bản xem trước nêu tên chúng. Khi một bản sao ZFS đang chạy, việc nhập bị từ chối trước khi ghi bất cứ thứ gì.
 
 !!! warning "Bản xuất có thể chứa thông tin đăng nhập"
     Bạn chọn có bao gồm thông tin đăng nhập off-site, thông báo và broker MQTT trong tệp hay không. Khi có kèm thông tin đăng nhập, bản xuất nhạy cảm như bộ khôi phục của bạn, nên hãy cất giữ nó ở nơi an toàn. Không có chúng, tệp chỉ chứa các cài đặt không bí mật.

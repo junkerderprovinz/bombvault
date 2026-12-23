@@ -2920,8 +2920,8 @@ const fr: Partial<Translations> = {
   "settings.memoryHint": "Une limite de mémoire souple pour chaque processus de sauvegarde, en MiB. 0 signifie aucune. Près de la limite, le processus libère la mémoire plus souvent, ce qui coûte un peu de vitesse, et il dépasse quand même la limite quand il a besoin de plus. Fixez-la nettement en dessous de ce que le conteneur peut utiliser, pour qu'une grosse sauvegarde ralentisse au lieu d'être tuée faute de mémoire.",
   "settings.cacheHint": "Le moteur de sauvegarde conserve un cache des données du dépôt sous /config afin que les exécutions incrémentales et hors site restent rapides. Quand il dépasse cette limite, les caches par dépôt les moins récemment utilisés sont supprimés après les exécutions planifiées.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Exporter / importer les paramètres",
-  "settingsIO.desc": "Enregistrez la configuration de cette instance dans un fichier, ou chargez dans cette instance un fichier exporté précédemment. Seuls les paramètres et les destinations hors site sont transférés. Vos sauvegardes et l'historique ne sont pas affectés.",
+  "settingsCopies.title": "Sauvegardes automatiques",
+  "settingsCopies.failed": "La dernière sauvegarde n'a pas pu être écrite : {error}. BombVault réessaie dans une heure.",
   "settingsIO.guarded": "Protégé par ton mot de passe",
   "settingsIO.credentialsWaiting": "Les identifiants restent dehors tant que tu n'as pas défini de mot de passe sous Sécurité.",
   "settingsIO.ageKeys": "Tes propres clés age",
@@ -3554,6 +3554,7 @@ const fr: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Cet emplacement ressemble à un distant mais n'a pas de préfixe restic. Mettez rclone: devant le nom d'un distant rclone, comme dans rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Un dépôt a besoin d'un emplacement : un dossier sous Host Data ou un distant restic comme b2:bucket.",
   "placementCode.restoreFolderRemote": "Un dossier de restauration doit être un dossier de cet hôte, sous Host Data.",
+  "placementCode.copiesFolder": "BombVault ne peut pas écrire dans ce dossier. Choisis-en un autre.",
   "placementCode.pathAbsolute": "Ceci est un chemin complet de l'hôte. Ici les chemins partent de Host Data, retirez donc la partie jusque-là, ou utilisez un distant restic comme rest:, s3: ou rclone:.",
   "placementCode.pathOutside": "Ce chemin sort de Host Data. Saisissez un chemin à l'intérieur, ou un distant restic comme rest:, s3: ou rclone:.",
   "placementCode.locationPasswordHidden": "Le mot de passe de cet emplacement est masqué et reste avec son serveur. Pour utiliser un autre serveur, saisissez l'emplacement complet avec son mot de passe.",

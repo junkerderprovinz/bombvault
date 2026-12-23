@@ -3395,8 +3395,8 @@ const hr: Partial<Translations> = {
   "mdns.statusOff": "Isključeno",
 
   // Export / import settings
-  "settingsIO.title": "Izvoz / uvoz postavki",
-  "settingsIO.desc": "Spremite konfiguraciju ove instance u datoteku, ili učitajte prethodno izvezenu datoteku u ovu instancu. Prenose se samo postavke i odredišta izvan lokacije. Vaše sigurnosne kopije i povijest nisu pogođene.",
+  "settingsCopies.title": "Automatske sigurnosne kopije",
+  "settingsCopies.failed": "Zadnju kopiju nije bilo moguće zapisati: {error}. BombVault pokušava ponovno za sat vremena.",
   "settingsIO.guarded": "Zaštićeno tvojom lozinkom",
   "settingsIO.credentialsWaiting": "Podaci za prijavu ostaju vani dok ne postaviš lozinku pod Sigurnost.",
   "settingsIO.ageKeys": "Tvoji vlastiti age ključevi",
@@ -3564,6 +3564,7 @@ const hr: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Ova lokacija izgleda kao udaljena, ali nema restic prefiks. Stavite rclone: ispred imena rclone udaljene lokacije, kao u rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Repozitorij treba lokaciju: mapu pod Host Data ili restic udaljenu lokaciju poput b2:bucket.",
   "placementCode.restoreFolderRemote": "Mapa za vraćanje mora biti mapa na ovom računalu, pod Host Data.",
+  "placementCode.copiesFolder": "BombVault ne može pisati u ovu mapu. Odaberi drugu.",
   "placementCode.pathAbsolute": "Ovo je puna putanja na računalu. Putanje ovdje počinju od Host Data, pa izostavite dio do tamo ili koristite restic udaljenu lokaciju poput rest:, s3: ili rclone:.",
   "placementCode.pathOutside": "Ova putanja vodi izvan Host Data. Unesite putanju unutar njega ili restic udaljenu lokaciju poput rest:, s3: ili rclone:.",
   "placementCode.locationPasswordHidden": "Lozinka ove lokacije je skrivena i ostaje uz njezin poslužitelj. Za drugi poslužitelj unesite cijelu lokaciju s lozinkom.",

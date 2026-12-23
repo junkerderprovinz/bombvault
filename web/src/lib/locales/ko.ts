@@ -2911,8 +2911,8 @@ const ko: Partial<Translations> = {
   "settings.memoryHint": "각 백업 프로세스의 소프트 메모리 제한이며 단위는 MiB입니다. 0은 제한 없음을 뜻합니다. 제한에 가까워지면 프로세스가 메모리를 더 자주 해제하므로 속도가 조금 떨어지고, 더 필요하면 그래도 제한을 넘어갑니다. 컨테이너가 사용할 수 있는 양보다 충분히 낮게 설정하면, 큰 백업이 메모리 부족으로 강제 종료되는 대신 느려집니다.",
   "settings.cacheHint": "백업 엔진은 증분 및 오프사이트 실행이 빠르게 유지되도록 /config 아래에 저장소 데이터 캐시를 보관합니다. 이 제한을 초과하면 예약 실행 후 가장 오래 사용되지 않은 저장소별 캐시가 제거됩니다.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "설정 내보내기 / 가져오기",
-  "settingsIO.desc": "이 인스턴스의 구성을 파일로 저장하거나 이전에 내보낸 파일을 이 인스턴스로 불러옵니다. 설정과 오프사이트 저장 위치만 이전됩니다. 백업 및 기록에는 영향을 주지 않습니다.",
+  "settingsCopies.title": "자동 백업",
+  "settingsCopies.failed": "마지막 백업을 쓰지 못했습니다: {error}. BombVault이 한 시간 뒤에 다시 시도합니다.",
   "settingsIO.guarded": "내 비밀번호로 보호됨",
   "settingsIO.credentialsWaiting": "보안에서 비밀번호를 설정할 때까지 로그인 정보는 빠집니다.",
   "settingsIO.ageKeys": "내 age 키",
@@ -3545,6 +3545,7 @@ const ko: Partial<Translations> = {
   "placementCode.unprefixedRemote": "이 위치는 원격처럼 보이지만 restic 접두사가 없습니다. rclone 원격 이름 앞에 rclone:을 붙이세요. 예: rclone:myremote:bucket.",
   "placementCode.locationNeeded": "저장소에는 위치가 필요합니다. Host Data 아래 폴더나 b2:bucket 같은 restic 원격을 지정하세요.",
   "placementCode.restoreFolderRemote": "복원 폴더는 이 호스트의 Host Data 아래 폴더여야 합니다.",
+  "placementCode.copiesFolder": "BombVault이 이 폴더에 쓸 수 없습니다. 다른 폴더를 선택하세요.",
   "placementCode.pathAbsolute": "이것은 호스트의 전체 경로입니다. 여기서 경로는 Host Data에서 시작하므로 거기까지의 부분을 빼거나 rest:, s3:, rclone: 같은 restic 원격을 쓰세요.",
   "placementCode.pathOutside": "이 경로는 Host Data 밖으로 나갑니다. 그 안의 경로나 rest:, s3:, rclone: 같은 restic 원격을 입력하세요.",
   "placementCode.locationPasswordHidden": "이 위치의 비밀번호는 숨겨져 있으며 해당 서버에만 사용됩니다. 다른 서버를 쓰려면 비밀번호를 포함한 위치 전체를 입력하세요.",

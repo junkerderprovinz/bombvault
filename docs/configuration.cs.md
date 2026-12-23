@@ -169,7 +169,7 @@ Zjišťování anomálií nepotřebuje žádnou proměnnou prostředí. Nastavuj
 
 ## Přenositelná nastavení (export a import) {#portable-settings-export-and-import}
 
-Karta **Export / import nastavení** v **Nastavení, Systém** zapíše celou konfiguraci BombVaultu (nastavení sekcí, cíle, plány, uchovávání, oznámení) do přenosného souboru JSON, který můžeš importovat na jiné instanci, takže přesun na nový stroj nebo klonování nastavení neznamená zadávat všechno ručně. Import ukáže náhled a požádá o potvrzení a nikdy se nedotkne dat záloh ani historie. Odkazy v souboru na cíle nebo repozitáře, které už neexistují, se vynechají a náhled je jmenuje. Dokud běží replika ZFS, import se odmítne dřív, než se cokoli zapíše.
+Karta **Automatické zálohy** v **Nastavení, Systém** zapíše celou konfiguraci BombVaultu (nastavení sekcí, cíle, plány, uchovávání, oznámení) do přenosného souboru JSON, který můžeš importovat na jiné instanci, takže přesun na nový stroj nebo klonování nastavení neznamená zadávat všechno ručně. Import ukáže náhled a požádá o potvrzení a nikdy se nedotkne dat záloh ani historie. Odkazy v souboru na cíle nebo repozitáře, které už neexistují, se vynechají a náhled je jmenuje. Dokud běží replika ZFS, import se odmítne dřív, než se cokoli zapíše.
 
 !!! warning "Export může obsahovat přihlašovací údaje"
     Ty zvolíš, zda do souboru zahrnout přihlašovací údaje mimo lokalitu, oznámení a brokeru MQTT. Se zahrnutými přihlašovacími údaji je export stejně citlivý jako tvoje sada pro obnovu, takže jej ulož na bezpečné místo. Bez nich soubor obsahuje jen netajná nastavení.

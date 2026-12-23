@@ -101,7 +101,7 @@ Mehreres braucht ein Login-Passwort, etwa das Recovery-Kit und Schlüsselhinterl
 
 ## System {#system}
 
-- **Einstellungen exportieren / importieren**: deine ganze Konfiguration als portable JSON-Datei, mit oder ohne die Zugangsdaten. Der Import zeigt zuerst **Diese Datei enthält** und lässt Links auf Speicherorte weg, die es nicht mehr gibt. Ist ein Login-Passwort gesetzt, ist die Datei damit gesperrt, und der Schalter **Zugangsdaten** entscheidet, ob sie mitkommen. Siehe [Portable Einstellungen](configuration.md#portable-settings-export-and-import).
+- **Automatische Sicherungen**: BombVault sichert seine eigenen Einstellungen jeden Tag um 03:00 und behält die letzten sieben Dateien. Tage, Uhrzeit, Anzahl und Ordner stellst du auf der Karte ein. Mit **Einstellungen exportieren** und **Einstellungen importieren** geht dasselbe von Hand: deine ganze Konfiguration als portable JSON-Datei, mit oder ohne die Zugangsdaten. Der Import zeigt zuerst **Diese Datei enthält** und lässt Links auf Speicherorte weg, die es nicht mehr gibt. Ist ein Login-Passwort gesetzt, ist die Datei damit gesperrt, und der Schalter **Zugangsdaten** entscheidet, ob sie mitkommen. Siehe [Portable Einstellungen](configuration.md#portable-settings-export-and-import).
 - **Leistung**: **CPU-Threads**, **Cache-Größenlimit** für den restic-Cache unter `/config` und **Speicherlimit pro Sicherung**, ein weiches Limit, das eine große Sicherung verlangsamt, statt sie wegen Speichermangels abzuschießen.
 
 ## Info {#info}

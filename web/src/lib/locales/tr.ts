@@ -2920,8 +2920,8 @@ const tr: Partial<Translations> = {
   "settings.memoryHint": "Her yedekleme işlemi için MiB cinsinden yumuşak bir bellek sınırı. 0 sınır yok demektir. Sınıra yaklaşınca işlem belleği daha sık serbest bırakır, bu biraz hıza mal olur, ve daha fazlasına ihtiyaç duyduğunda yine de sınırı aşar. Büyük bir yedekleme bellek bittiği için öldürülmek yerine yavaşlasın diye bunu konteynerin kullanabileceği miktarın epey altında ayarlayın.",
   "settings.cacheHint": "Yedekleme motoru, artımlı ve site dışı çalıştırmalar hızlı kalsın diye /config altında depo verilerinin bir önbelleğini tutar. Bu sınırı aşınca, zamanlanmış çalıştırmalardan sonra en uzun süredir kullanılmayan depo önbellekleri kaldırılır.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Ayarları dışa / içe aktar",
-  "settingsIO.desc": "Bu örneğin yapılandırmasını bir dosyaya kaydet veya daha önce dışa aktarılmış bir dosyayı bu örneğe yükle. Yalnızca ayarlar ve site dışı hedefler taşınır. Yedeklerin ve geçmişin etkilenmez.",
+  "settingsCopies.title": "Otomatik yedekler",
+  "settingsCopies.failed": "Son yedek yazılamadı: {error}. BombVault bir saat sonra yeniden dener.",
   "settingsIO.guarded": "Parolanla korunuyor",
   "settingsIO.credentialsWaiting": "Güvenlik altında bir parola belirleyene kadar giriş bilgileri dışarıda kalır.",
   "settingsIO.ageKeys": "Kendi age anahtarların",
@@ -3554,6 +3554,7 @@ const tr: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Bu konum uzak bir yere benziyor ama restic öneki yok. Bir rclone uzak yerinin adının önüne rclone: yaz, örneğin rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Bir deponun bir konuma ihtiyacı var: Host Data altında bir klasör ya da b2:bucket gibi bir restic uzak yeri.",
   "placementCode.restoreFolderRemote": "Geri yükleme klasörü bu ana bilgisayarda, Host Data altında bir klasör olmalı.",
+  "placementCode.copiesFolder": "BombVault bu klasöre yazamıyor. Başka bir klasör seç.",
   "placementCode.pathAbsolute": "Bu, ana bilgisayardaki tam bir yol. Buradaki yollar Host Data'dan başlar, o yüzden oraya kadarki kısmı çıkar ya da rest:, s3: veya rclone: gibi bir restic uzak yeri kullan.",
   "placementCode.pathOutside": "Bu yol Host Data'nın dışına çıkıyor. İçinde bir yol ya da rest:, s3: veya rclone: gibi bir restic uzak yeri gir.",
   "placementCode.locationPasswordHidden": "Bu konumun parolası gizli ve kendi sunucusunda kalır. Başka bir sunucu kullanmak için konumun tamamını parolasıyla birlikte yaz.",

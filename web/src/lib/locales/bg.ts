@@ -3395,8 +3395,8 @@ const bg: Partial<Translations> = {
   "mdns.statusOff": "Изключено",
 
   // Export / import settings
-  "settingsIO.title": "Експорт / импорт на настройки",
-  "settingsIO.desc": "Запази конфигурацията на тази инстанция във файл, или зареди файл, експортиран по-рано, в тази инстанция. Преместват се само настройки и дестинации извън обекта. Твоите архивирания и история не се засягат.",
+  "settingsCopies.title": "Автоматични резервни копия",
+  "settingsCopies.failed": "Последното копие не можа да бъде записано: {error}. BombVault ще опита отново след час.",
   "settingsIO.guarded": "Защитено с твоята парола",
   "settingsIO.credentialsWaiting": "Данните за вход остават навън, докато не зададеш парола в Сигурност.",
   "settingsIO.ageKeys": "Твоите собствени ключове age",
@@ -3564,6 +3564,7 @@ const bg: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Това място прилича на отдалечено, но няма префикс на restic. Сложи rclone: пред името на rclone отдалеченото място, например rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Хранилището има нужда от място: папка под Host Data или отдалечено restic място като b2:bucket.",
   "placementCode.restoreFolderRemote": "Папката за възстановяване трябва да е папка на този хост, под Host Data.",
+  "placementCode.copiesFolder": "BombVault не може да записва в тази папка. Избери друга.",
   "placementCode.pathAbsolute": "Това е пълен път на хоста. Пътищата тук започват от Host Data, затова махни частта дотам или използвай отдалечено restic място като rest:, s3: или rclone:.",
   "placementCode.pathOutside": "Този път извежда извън Host Data. Въведи път в него или отдалечено restic място като rest:, s3: или rclone:.",
   "placementCode.locationPasswordHidden": "Паролата на това място е скрита и остава при неговия сървър. За друг сървър въведи цялото място с паролата му.",

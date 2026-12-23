@@ -232,5 +232,5 @@ A felület fordítása a `go run`-hoz is kell. A repó a `web/dist` alatt csak e
 - Mentsd a telefonodat, és tartsd rajta szemmel a csoportod szervereit az **[Android-alkalmazással](android.md)**.
 - Ments innen egy VPS-t egy **[csomóponttal](nodes.md)**.
 - A **[részletes példák](guides.md)** végigvezetnek a gyakori feladatokon, a **[Funkciók](features.md)** pedig felsorol mindent, amit a BombVault tud.
-- Egy beállítást klónozol, vagy új gépre költözöl? Vidd át a teljes konfigurációdat a **Beállítások exportálása / importálása** kártyával. Lásd: [Konfiguráció](configuration.md#portable-settings-export-and-import).
+- Egy beállítást klónozol, vagy új gépre költözöl? Vidd át a teljes konfigurációdat a **Automatikus mentések** kártyával. Lásd: [Konfiguráció](configuration.md#portable-settings-export-and-import).
 - Elakadtál? Lásd: **[Hibaelhárítás](troubleshooting.md)**.

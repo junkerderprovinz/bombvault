@@ -58,7 +58,7 @@ BombVault 是编排和界面层，不是存储引擎。所有实际的数据搬�
 
 刚开始用？请先看**[快速上手](getting-started.md)**，安装 BombVault 并运行第一次备份，然后设置**[异地与恢复](offsite-recovery.md)**。**[示例](guides.md)**会把常见的工作从头到尾走一遍，**[设置](settings.md)**页面列出了每一个磁贴，**[功能](features.md)**则是 BombVault 全部功能的简短目录。
 
-每个分区可以同时复制到多个存储位置。配对的 BombVault 可以把你的异地副本放在一台拒绝删除的服务器上。**应急向导**能凭恢复工具包，通过你的组或输入密钥，把丢失的服务器找回来。要把配置带到新机器上，请使用**导出 / 导入设置**卡片。参见[异地与恢复](offsite-recovery.md)和[配置](configuration.md#portable-settings-export-and-import)。
+每个分区可以同时复制到多个存储位置。配对的 BombVault 可以把你的异地副本放在一台拒绝删除的服务器上。**应急向导**能凭恢复工具包，通过你的组或输入密钥，把丢失的服务器找回来。要把配置带到新机器上，请使用**自动备份**卡片。参见[异地与恢复](offsite-recovery.md)和[配置](configuration.md#portable-settings-export-and-import)。
 
 **[Android 应用](android.md)**会自动备份你的手机，并把你组里的每台服务器都带到手机上。
 

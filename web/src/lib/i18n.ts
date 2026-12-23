@@ -2729,6 +2729,7 @@ export const en = {
   "placementCode.unprefixedRemote": "This location looks like a remote but has no restic prefix. Put rclone: in front of an rclone remote's name, as in rclone:myremote:bucket.",
   "placementCode.locationNeeded": "A repository needs a location: a folder under the Host Data mount, or a restic remote such as b2:bucket.",
   "placementCode.restoreFolderRemote": "A restore folder has to be a folder on this host, under the Host Data mount.",
+  "placementCode.copiesFolder": "BombVault can't write to this folder. Pick another one.",
   "placementCode.pathAbsolute": "This is a full path on the host. Paths here start at the Host Data mount, so leave out the part up to it, or use a restic remote such as rest:, s3: or rclone:.",
   "placementCode.pathOutside": "This path leads out of the Host Data mount. Enter a path inside it, or a restic remote such as rest:, s3: or rclone:.",
   "placementCode.locationPasswordHidden": "The password of this location is hidden and stays with its server. To use another server, type the whole location with its password.",
@@ -3984,9 +3985,8 @@ export const en = {
   "mdns.statusOff": "Off",
 
   // Export / import settings (portable config file)
-  "settingsIO.title": "Export / import settings",
-  "settingsIO.desc":
-    "Save this instance's configuration to a file, or load a file exported earlier into this instance. Only settings and off-site storage locations are moved. Your backups, snapshots and history are not affected.",
+  "settingsCopies.title": "Automatic backups",
+  "settingsCopies.failed": "The last backup couldn't be written: {error}. BombVault tries again in an hour.",
   "settingsIO.guarded": "Protected by your password",
   "settingsIO.credentialsWaiting": "Credentials stay out until you set a password under Security.",
   "settingsIO.ageKeys": "Your own age keys",
@@ -9476,6 +9476,7 @@ export const de: Translations = {
   "placementCode.unprefixedRemote": "Dieser Ort sieht aus wie ein Remote, hat aber kein restic-Präfix. Schreib rclone: vor den Namen eines rclone-Remotes, etwa rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Ein Repository braucht einen Ort: einen Ordner unter dem Host-Data-Mount oder ein restic-Remote wie b2:bucket.",
   "placementCode.restoreFolderRemote": "Ein Wiederherstellungsordner muss ein Ordner auf diesem Host sein, unter dem Host-Data-Mount.",
+  "placementCode.copiesFolder": "In diesen Ordner kann BombVault nicht schreiben. Wähl einen anderen.",
   "placementCode.pathAbsolute": "Das ist ein vollständiger Pfad auf dem Host. Pfade hier beginnen beim Host-Data-Mount, lass also den Teil bis dorthin weg, oder nimm ein restic-Remote wie rest:, s3: oder rclone:.",
   "placementCode.pathOutside": "Dieser Pfad führt aus dem Host-Data-Mount hinaus. Gib einen Pfad darin an oder ein restic-Remote wie rest:, s3: oder rclone:.",
   "placementCode.locationPasswordHidden": "Das Passwort dieses Orts ist ausgeblendet und bleibt bei seinem Server. Für einen anderen Server gib den ganzen Ort mit seinem Passwort ein.",
@@ -10719,9 +10720,8 @@ export const de: Translations = {
   "mdns.statusOff": "Aus",
 
   // Einstellungen exportieren / importieren (portable Konfigurationsdatei)
-  "settingsIO.title": "Einstellungen exportieren / importieren",
-  "settingsIO.desc":
-    "Speichere die Konfiguration dieser Instanz in einer Datei oder lade eine zuvor exportierte Datei in diese Instanz. Es werden nur Einstellungen und Off-site-Speicherorte übertragen. Deine Sicherungen, Snapshots und der Verlauf bleiben unberührt.",
+  "settingsCopies.title": "Automatische Sicherungen",
+  "settingsCopies.failed": "Die letzte Sicherung ließ sich nicht schreiben: {error}. BombVault versucht es in einer Stunde wieder.",
   "settingsIO.guarded": "Mit deinem Passwort geschützt",
   "settingsIO.credentialsWaiting": "Zugangsdaten bleiben draußen, bis du unter Sicherheit ein Passwort setzt.",
   "settingsIO.ageKeys": "Deine eigenen age-Schlüssel",

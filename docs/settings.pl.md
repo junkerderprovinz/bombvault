@@ -101,7 +101,7 @@ Kilka rzeczy wymaga hasła logowania, jak zestaw odzyskiwania i depozyty kluczy.
 
 ## System {#system}
 
-- **Eksport / import ustawień**: cała Twoja konfiguracja jako przenośny plik JSON, z danymi logowania albo bez nich. Import najpierw pokazuje **Ten plik zawiera** i pomija linki do miejsc docelowych, których już nie ma. Gdy hasło logowania jest ustawione, plik jest nim zablokowany, a przełącznik **Dane logowania** decyduje, czy trafią do niego także one. Zobacz [Przenośne ustawienia](configuration.md#portable-settings-export-and-import).
+- **Automatyczne kopie**: BombVault zapisuje kopię własnych ustawień codziennie o 03:00 i zachowuje siedem ostatnich plików. Dni, godzinę, liczbę i folder zmienia się na karcie. **Eksportuj ustawienia** i **Importuj ustawienia** robią to samo ręcznie: cała Twoja konfiguracja jako przenośny plik JSON, z danymi logowania albo bez nich. Import najpierw pokazuje **Ten plik zawiera** i pomija linki do miejsc docelowych, których już nie ma. Gdy hasło logowania jest ustawione, plik jest nim zablokowany, a przełącznik **Dane logowania** decyduje, czy trafią do niego także one. Zobacz [Przenośne ustawienia](configuration.md#portable-settings-export-and-import).
 - **Wydajność**: **Wątki procesora**, **Limit rozmiaru pamięci podręcznej** dla pamięci podręcznej restic w `/config` i **Limit pamięci na kopię zapasową**, miękki limit, który spowalnia dużą kopię zamiast zabijać ją za brak pamięci.
 
 ## Info {#info}

@@ -602,7 +602,7 @@ Serverul TOWER a murit odată cu discurile lui. Ținea 23 de containere și 2 VM
 Dacă lipsește și Auto-backup, pasul se deschide pe **Sari peste, nu am Auto-backup** și spune asta. Destinațiile vin atunci doar din kit, îți configurezi din nou programările și regulile, iar copiile off-site așteaptă până când preiei copiile lor ca fiind ale acestui server, vezi [După o reconstruire](#after-a-rebuild). **Selecție** listează în continuare ce conțin copiile off-site. Seturile de foldere ajung într-un folder ales de tine. Containerele și VM-urile revin ca fișiere simple într-un folder, la **Doar fișierele pot reveni**, pentru că definițiile lor se află lângă depozitul local și în Auto-backup, iar o copie off-site nu conține niciuna dintre ele.
 
 !!! tip "Migrare planificată versus dezastru"
-    Asistentul de urgență restaurează propriile setări ale BombVault dintr-o copie. Pentru o mutare *planificată* pe o stație nouă poți în schimb să-ți muți configurația direct cu cardul **Exportă / importă setările** (un fișier JSON portabil). Vezi [Configurare](configuration.md#portable-settings-export-and-import).
+    Asistentul de urgență restaurează propriile setări ale BombVault dintr-o copie. Pentru o mutare *planificată* pe o stație nouă poți în schimb să-ți muți configurația direct cu cardul **Copii automate** (un fișier JSON portabil). Vezi [Configurare](configuration.md#portable-settings-export-and-import).
 
 ### Dintr-un folder vechi de copii {#restore-from-another-bombvault-repo}
 

@@ -101,7 +101,7 @@ Een aantal dingen vraagt om een inlogwachtwoord, zoals de herstelkit en bewaarko
 
 ## Systeem {#system}
 
-- **Instellingen exporteren / importeren**: je hele configuratie als draagbaar JSON-bestand, met of zonder de inloggegevens. Import toont eerst **Dit bestand bevat** en laat verwijzingen naar bestemmingen die weg zijn weg. Is er een inlogwachtwoord ingesteld, dan is het bestand ermee vergrendeld, en de schakelaar **Inloggegevens** bepaalt of ze meegaan. Zie [Draagbare instellingen](configuration.md#portable-settings-export-and-import).
+- **Automatische back-ups**: BombVault maakt elke dag om 03:00 een back-up van zijn eigen instellingen en bewaart de laatste zeven bestanden. Dagen, tijd, aantal en map stel je op de kaart in. **Instellingen exporteren** en **Instellingen importeren** doen hetzelfde met de hand: je hele configuratie als draagbaar JSON-bestand, met of zonder de inloggegevens. Import toont eerst **Dit bestand bevat** en laat verwijzingen naar bestemmingen die weg zijn weg. Is er een inlogwachtwoord ingesteld, dan is het bestand ermee vergrendeld, en de schakelaar **Inloggegevens** bepaalt of ze meegaan. Zie [Draagbare instellingen](configuration.md#portable-settings-export-and-import).
 - **Prestaties**: **CPU-threads**, **Limiet voor de cachegrootte** voor de cache van restic onder `/config`, en **Geheugenlimiet per back-up**, een zachte limiet waardoor een grote back-up vertraagt in plaats van te worden gedood omdat het geheugen opraakt.
 
 ## Info {#info}

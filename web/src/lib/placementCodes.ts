@@ -77,6 +77,7 @@ const CODE_KEYS: Record<string, TranslationKey> = {
   "location-network-share": "repos.locationNetworkShareDesktop",
   "location-needed": "placementCode.locationNeeded",
   "restore-folder-remote": "placementCode.restoreFolderRemote",
+  "copies-folder-unwritable": "placementCode.copiesFolder",
   "path-absolute": "placementCode.pathAbsolute",
   "path-outside": "placementCode.pathOutside",
   "age-recipient-invalid": "export.encrypt.recipientsInvalid",

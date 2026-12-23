@@ -232,5 +232,5 @@ Käyttöliittymän rakennus tarvitaan myös komentoon `go run`. Repo seuraa vain
 - Varmuuskopioi puhelimesi ja huolehdi siitä käsin ryhmäsi palvelimista **[Android-sovelluksella](android.md)**.
 - Varmuuskopioi VPS täältä käsin **[solmun](nodes.md)** avulla.
 - **[Esimerkit vaihe vaiheelta](guides.md)** käyvät läpi yleiset työt, ja **[Ominaisuudet](features.md)** listaa kaiken, mitä BombVault tekee.
-- Kloonaatko asetuksen tai siirrytkö uuteen laatikkoon? Siirrä koko kokoonpanosi **Vie / tuo asetukset** -kortilla. Katso [Kokoonpano](configuration.md#portable-settings-export-and-import).
+- Kloonaatko asetuksen tai siirrytkö uuteen laatikkoon? Siirrä koko kokoonpanosi **Automaattiset varmuuskopiot** -kortilla. Katso [Kokoonpano](configuration.md#portable-settings-export-and-import).
 - Törmäsitkö ongelmaan? Katso **[Vianmääritys](troubleshooting.md)**.

@@ -3395,8 +3395,8 @@ const gl: Partial<Translations> = {
   "mdns.statusOff": "Desactivado",
 
   // Export / import settings
-  "settingsIO.title": "Exportar / importar configuración",
-  "settingsIO.desc": "Garda a configuración desta instancia nun ficheiro, ou carga un ficheiro exportado previamente nesta instancia. Só se moven a configuración e os destinos externos. As túas copias, instantáneas e historial non se ven afectados.",
+  "settingsCopies.title": "Copias de seguranza automáticas",
+  "settingsCopies.failed": "Non se puido escribir a última copia: {error}. BombVault téntao de novo nunha hora.",
   "settingsIO.guarded": "Protexido co teu contrasinal",
   "settingsIO.credentialsWaiting": "As credenciais quedan fóra ata que configures un contrasinal en Seguridade.",
   "settingsIO.ageKeys": "As túas propias claves age",
@@ -3564,6 +3564,7 @@ const gl: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Esta localización parece un remoto pero non ten prefixo de restic. Pon rclone: diante do nome dun remoto de rclone, como en rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Un repositorio necesita unha localización: un cartafol baixo Host Data ou un remoto de restic como b2:bucket.",
   "placementCode.restoreFolderRemote": "Un cartafol de restauración ten que ser un cartafol deste equipo, baixo Host Data.",
+  "placementCode.copiesFolder": "BombVault non pode escribir neste cartafol. Escolle outro.",
   "placementCode.pathAbsolute": "Isto é unha ruta completa do equipo. Aquí as rutas comezan en Host Data, así que quita a parte ata alí ou usa un remoto de restic como rest:, s3: ou rclone:.",
   "placementCode.pathOutside": "Esta ruta sae de Host Data. Escribe unha ruta dentro ou un remoto de restic como rest:, s3: ou rclone:.",
   "placementCode.locationPasswordHidden": "O contrasinal deste lugar está oculto e queda co seu servidor. Para usar outro servidor, escribe o lugar completo co seu contrasinal.",

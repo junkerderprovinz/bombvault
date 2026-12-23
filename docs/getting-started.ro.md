@@ -232,5 +232,5 @@ Compilarea interfeței este necesară și pentru `go run`. Depozitul urmărește
 - Fă o copie a telefonului și ai grijă de pe el de serverele grupului tău cu **[Aplicația Android](android.md)**.
 - Fă de aici copii pentru un VPS cu un **[nod](nodes.md)**.
 - **[Exemplele lucrate](guides.md)** parcurg sarcinile obișnuite, iar **[Funcționalități](features.md)** enumeră tot ce face BombVault.
-- Clonezi o configurație sau te muți pe o stație nouă? Mută-ți întreaga configurație cu cardul **Exportă / importă setările**. Vezi [Configurare](configuration.md#portable-settings-export-and-import).
+- Clonezi o configurație sau te muți pe o stație nouă? Mută-ți întreaga configurație cu cardul **Copii automate**. Vezi [Configurare](configuration.md#portable-settings-export-and-import).
 - Te-ai blocat? Vezi **[Depanare](troubleshooting.md)**.

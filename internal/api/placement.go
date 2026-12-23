@@ -80,6 +80,7 @@ var placementCodes = []struct {
 	{errLocationNetworkShare, "location-network-share"},
 	{errLocationNeeded, "location-needed"},
 	{errRestoreFolderRemote, "restore-folder-remote"},
+	{errCopiesFolder, "copies-folder-unwritable"},
 	{paths.ErrAbsoluteSub, "path-absolute"},
 	{paths.ErrTraversal, "path-outside"},
 	{paths.ErrLinkEscape, "path-outside"},

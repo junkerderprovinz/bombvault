@@ -58,7 +58,7 @@ BombVault là lớp điều phối và giao diện, không phải công cụ lư
 
 Mới đến đây? Hãy vào **[Bắt đầu](getting-started.md)** để cài đặt BombVault và chạy bản sao lưu đầu tiên của bạn, rồi thiết lập **[Off-site & khôi phục](offsite-recovery.md)**. Các **[ví dụ thực hành](guides.md)** đi qua những việc thường gặp từ đầu đến cuối, trang **[Cài đặt](settings.md)** liệt kê mọi ô, và **[Tính năng](features.md)** là danh mục ngắn về mọi thứ BombVault làm.
 
-Mỗi phần có thể sao chép tới nhiều đích sao lưu cùng lúc, một BombVault đã ghép nối có thể giữ các bản sao off-site của bạn trên một máy chủ từ chối xóa, và **Trình hướng dẫn khẩn cấp** đưa một máy chủ bị mất trở lại từ bộ khôi phục của nó, qua nhóm của bạn hoặc bằng khóa nhập tay. Để mang cấu hình sang một máy mới, hãy dùng thẻ **Xuất / nhập cài đặt**. Xem [Off-site & khôi phục](offsite-recovery.md) và [Cấu hình](configuration.md#portable-settings-export-and-import).
+Mỗi phần có thể sao chép tới nhiều đích sao lưu cùng lúc, một BombVault đã ghép nối có thể giữ các bản sao off-site của bạn trên một máy chủ từ chối xóa, và **Trình hướng dẫn khẩn cấp** đưa một máy chủ bị mất trở lại từ bộ khôi phục của nó, qua nhóm của bạn hoặc bằng khóa nhập tay. Để mang cấu hình sang một máy mới, hãy dùng thẻ **Sao lưu tự động**. Xem [Off-site & khôi phục](offsite-recovery.md) và [Cấu hình](configuration.md#portable-settings-export-and-import).
 
 **[Ứng dụng Android](android.md)** tự sao lưu điện thoại của bạn và đưa mọi máy chủ trong nhóm của bạn lên đó.
 

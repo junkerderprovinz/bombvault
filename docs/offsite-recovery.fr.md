@@ -602,7 +602,7 @@ Le serveur TOWER est mort avec ses disques. Il gardait 23 conteneurs et 2 VMs, e
 Si l'auto-sauvegarde manque aussi, l'étape s'ouvre sur **Passer : je n'ai pas d'auto-sauvegarde** et le dit. Les destinations viennent alors du kit seul, vous reconfigurez les plannings et les règles, et les copies hors site attendent que vous adoptiez leurs sauvegardes pour ce serveur, voir [Après une reconstruction](#after-a-rebuild). **Sélection** liste quand même ce que contiennent les copies hors site. Les ensembles de dossiers vont dans un dossier de votre choix. Les conteneurs et les VMs reviennent comme simples fichiers dans un dossier sous **Seuls les fichiers peuvent revenir**, car leurs définitions vivent à côté du dépôt local et dans l'auto-sauvegarde, et une copie hors site ne contient ni l'un ni l'autre.
 
 !!! tip "Migration planifiée ou sinistre"
-    L'assistant d'urgence restaure les propres réglages de BombVault depuis une sauvegarde. Pour un déménagement *planifié* vers une nouvelle machine, vous pouvez à la place reporter directement votre configuration avec la carte **Exporter / importer les paramètres** (un fichier JSON portable). Voir [Configuration](configuration.md#portable-settings-export-and-import).
+    L'assistant d'urgence restaure les propres réglages de BombVault depuis une sauvegarde. Pour un déménagement *planifié* vers une nouvelle machine, vous pouvez à la place reporter directement votre configuration avec la carte **Sauvegardes automatiques** (un fichier JSON portable). Voir [Configuration](configuration.md#portable-settings-export-and-import).
 
 ### Depuis un ancien dossier de sauvegarde {#restore-from-another-bombvault-repo}
 

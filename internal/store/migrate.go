@@ -4415,6 +4415,20 @@ ALTER TABLE android_app_versions ADD COLUMN installer TEXT NOT NULL DEFAULT '';`
 		alreadySatisfied: columnPresent("settings", "export_credentials"),
 		sql:              `ALTER TABLE settings ADD COLUMN export_credentials INTEGER NOT NULL DEFAULT 1;`,
 	},
+	{
+		version:          androidMigrationBase + 9,
+		name:             "settings_copies",
+		alreadySatisfied: columnPresent("settings", "copies_on"),
+		sql: `ALTER TABLE settings ADD COLUMN copies_on INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE settings ADD COLUMN copies_every_days INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE settings ADD COLUMN copies_at TEXT NOT NULL DEFAULT '03:00';
+ALTER TABLE settings ADD COLUMN copies_keep INTEGER NOT NULL DEFAULT 7;
+ALTER TABLE settings ADD COLUMN copies_folder TEXT NOT NULL DEFAULT '';
+CREATE TABLE IF NOT EXISTS settings_copies (
+  name  TEXT PRIMARY KEY,
+  print TEXT NOT NULL
+);`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own

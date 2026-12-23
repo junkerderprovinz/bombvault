@@ -2918,8 +2918,8 @@ const es: Partial<Translations> = {
   "settings.memoryHint": "Un límite de memoria flexible para cada proceso de copia, en MiB. 0 significa ninguno. Cerca del límite el proceso libera memoria con más frecuencia, lo que cuesta algo de velocidad, y aun así lo supera cuando necesita más. Fíjalo bastante por debajo de lo que puede usar el contenedor, para que una copia grande vaya más lenta en vez de ser terminada por falta de memoria.",
   "settings.cacheHint": "El motor de copias mantiene una caché de datos del repositorio en /config para que las ejecuciones incrementales y externas sigan siendo rápidas. Cuando supera este límite, las cachés por repositorio menos usadas recientemente se eliminan tras las ejecuciones programadas.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Exportar / importar ajustes",
-  "settingsIO.desc": "Guarda la configuración de esta instancia en un archivo, o carga en esta instancia un archivo exportado previamente. Solo se transfieren los ajustes y los destinos externos. Tus copias de seguridad, instantáneas e historial no se ven afectados.",
+  "settingsCopies.title": "Copias automáticas",
+  "settingsCopies.failed": "No se pudo escribir la última copia: {error}. BombVault lo intentará de nuevo dentro de una hora.",
   "settingsIO.guarded": "Protegido con tu contraseña",
   "settingsIO.credentialsWaiting": "Las credenciales se quedan fuera hasta que establezcas una contraseña en Seguridad.",
   "settingsIO.ageKeys": "Tus propias claves age",
@@ -3552,6 +3552,7 @@ const es: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Esta ubicación parece un remoto pero no tiene prefijo de restic. Pon rclone: delante del nombre de un remoto de rclone, como en rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Un repositorio necesita una ubicación: una carpeta bajo Host Data o un remoto de restic como b2:bucket.",
   "placementCode.restoreFolderRemote": "Una carpeta de restauración tiene que ser una carpeta de este equipo, bajo Host Data.",
+  "placementCode.copiesFolder": "BombVault no puede escribir en esta carpeta. Elige otra.",
   "placementCode.pathAbsolute": "Esto es una ruta completa del equipo. Aquí las rutas empiezan en Host Data, así que quita la parte hasta allí o usa un remoto de restic como rest:, s3: o rclone:.",
   "placementCode.pathOutside": "Esta ruta sale de Host Data. Escribe una ruta dentro o un remoto de restic como rest:, s3: o rclone:.",
   "placementCode.locationPasswordHidden": "La contraseña de esta ubicación está oculta y se queda con su servidor. Para usar otro servidor, escribe la ubicación completa con su contraseña.",

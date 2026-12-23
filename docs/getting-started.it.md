@@ -232,5 +232,5 @@ La compilazione dell'interfaccia serve anche per `go run`. Il repository tiene t
 - Fai il backup del telefono e segui da lì i server del tuo gruppo con l'**[App Android](android.md)**.
 - Fai il backup di un VPS da qui con un **[nodo](nodes.md)**.
 - Gli **[esempi pratici](guides.md)** ti guidano nei compiti più comuni, e **[Funzionalità](features.md)** elenca tutto ciò che BombVault sa fare.
-- Cloni una configurazione o passi a una macchina nuova? Porta con te tutta la configurazione con la scheda **Esporta / importa impostazioni**. Vedi [Configurazione](configuration.md#portable-settings-export-and-import).
+- Cloni una configurazione o passi a una macchina nuova? Porta con te tutta la configurazione con la scheda **Backup automatici**. Vedi [Configurazione](configuration.md#portable-settings-export-and-import).
 - Hai incontrato un intoppo? Vedi **[Risoluzione dei problemi](troubleshooting.md)**.

@@ -101,7 +101,7 @@ Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a u
 
 ## Systém {#system}
 
-- **Export / import nastavení**: celá tvoje konfigurace jako přenosný soubor JSON, s přihlašovacími údaji nebo bez nich. Import nejdřív ukáže **Tento soubor obsahuje** a vynechá odkazy na cíle, které už neexistují. S nastaveným přihlašovacím heslem je jím soubor zamčený a přepínač **Přihlašovací údaje** určuje, jestli půjdou s ním. Viz [Přenosné nastavení](configuration.md#portable-settings-export-and-import).
+- **Automatické zálohy**: BombVault zálohuje vlastní nastavení každý den ve 03:00 a nechává si posledních sedm souborů. Dny, čas, počet a složka se nastavují na kartě. **Exportovat nastavení** a **Importovat nastavení** dělají totéž ručně: celá tvoje konfigurace jako přenosný soubor JSON, s přihlašovacími údaji nebo bez nich. Import nejdřív ukáže **Tento soubor obsahuje** a vynechá odkazy na cíle, které už neexistují. S nastaveným přihlašovacím heslem je jím soubor zamčený a přepínač **Přihlašovací údaje** určuje, jestli půjdou s ním. Viz [Přenosné nastavení](configuration.md#portable-settings-export-and-import).
 - **Výkon**: **Vlákna procesoru**, **Limit velikosti mezipaměti** pro cache resticu pod `/config` a **Limit paměti na jednu zálohu**, měkký limit, který velkou zálohu zpomalí, místo aby ji nechal zabít pro nedostatek paměti.
 
 ## Info {#info}

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { en } from "../../lib/i18n";
 import { renderWithProviders } from "../../lib/placement.testsupport";
+import { COPIES } from "./copies.testsupport";
 
 const api = vi.hoisted(() => ({ importSettingsPreview: vi.fn() }));
 
@@ -16,7 +17,7 @@ const { useT } = await import("../../lib/i18n");
 
 function Harness({ applyImport }: { applyImport: () => Promise<{ ok: boolean }> }) {
   const { t } = useT();
-  return <SettingsPortabilityCard t={t} applyImport={applyImport} credentials onCredentials={() => {}} />;
+  return <SettingsPortabilityCard t={t} applyImport={applyImport} credentials onCredentials={() => {}} {...COPIES} />;
 }
 
 const dialog = () => screen.getByRole("dialog");

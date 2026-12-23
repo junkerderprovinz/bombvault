@@ -602,7 +602,7 @@ Il server TOWER è morto con i suoi dischi. Teneva 23 container e 2 VM, e li cop
 Se manca anche l'auto-backup, il passaggio si apre su **Salta: non ho un auto-backup** e lo dice. Le destinazioni arrivano allora dal solo kit, configuri di nuovo pianificazioni e regole, e le copie off-site restano in attesa finché non adotti i loro backup per questo server, vedi [Dopo una ricostruzione](#after-a-rebuild). **Selezione** elenca comunque ciò che contengono le copie off-site. I set di cartelle finiscono in una cartella a tua scelta. Container e VM tornano come semplici file in una cartella sotto **Possono tornare solo i file**, perché le loro definizioni vivono accanto al repository locale e nell'auto-backup, e una copia off-site non contiene né l'uno né l'altro.
 
 !!! tip "Migrazione pianificata o disastro"
-    La Procedura guidata di emergenza ripristina da un backup le impostazioni di BombVault stesso. Per un trasloco *pianificato* su una macchina nuova puoi invece portare la tua configurazione direttamente con la scheda **Esporta / importa impostazioni** (un file JSON portabile). Vedi [Configurazione](configuration.md#portable-settings-export-and-import).
+    La Procedura guidata di emergenza ripristina da un backup le impostazioni di BombVault stesso. Per un trasloco *pianificato* su una macchina nuova puoi invece portare la tua configurazione direttamente con la scheda **Backup automatici** (un file JSON portabile). Vedi [Configurazione](configuration.md#portable-settings-export-and-import).
 
 ### Da una vecchia cartella di backup {#restore-from-another-bombvault-repo}
 

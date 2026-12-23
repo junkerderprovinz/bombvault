@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-libra
 import type { ImportSettingsSummary } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { renderWithProviders, targetPreview } from "../../lib/placement.testsupport";
+import { COPIES } from "./copies.testsupport";
 
 const fake = await vi.hoisted(async () => (await import("../../lib/placement.testsupport")).createPlacementApi());
 const file = vi.hoisted(() => ({ summary: null as unknown }));
@@ -43,7 +44,7 @@ const hetzner = {
 
 function Harness({ applyImport }: { applyImport: (text: string) => Promise<{ ok: boolean }> }) {
   const { t } = useT();
-  return <SettingsPortabilityCard t={t} applyImport={applyImport} credentials onCredentials={() => {}} />;
+  return <SettingsPortabilityCard t={t} applyImport={applyImport} credentials onCredentials={() => {}} {...COPIES} />;
 }
 
 async function pickFile(applyImport = vi.fn(async () => ({ ok: true }))) {

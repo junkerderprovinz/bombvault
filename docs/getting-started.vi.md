@@ -234,5 +234,5 @@ go run ./cmd/bombvault         # phục vụ https://localhost:3443 với chứn
 - Sao lưu điện thoại và chăm sóc các máy chủ trong nhóm của bạn ngay từ đó với **[Ứng dụng Android](android.md)**.
 - Sao lưu một VPS từ đây bằng một **[node](nodes.md)**.
 - Các **[ví dụ thực hành](guides.md)** đi qua những việc thường gặp, và **[Tính năng](features.md)** liệt kê mọi thứ BombVault làm.
-- Nhân bản một thiết lập hay chuyển sang một máy mới? Mang toàn bộ cấu hình của bạn theo với thẻ **Xuất / nhập cài đặt**. Xem [Cấu hình](configuration.md#portable-settings-export-and-import).
+- Nhân bản một thiết lập hay chuyển sang một máy mới? Mang toàn bộ cấu hình của bạn theo với thẻ **Sao lưu tự động**. Xem [Cấu hình](configuration.md#portable-settings-export-and-import).
 - Gặp trục trặc? Xem **[Khắc phục sự cố](troubleshooting.md)**.

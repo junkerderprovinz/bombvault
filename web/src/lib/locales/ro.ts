@@ -2921,8 +2921,8 @@ const ro: Partial<Translations> = {
   "settings.memoryHint": "O limită de memorie flexibilă pentru fiecare proces de copie de rezervă, în MiB. 0 înseamnă fără limită. Aproape de limită, procesul eliberează memorie mai des, ceea ce costă puțină viteză, și tot depășește limita când are nevoie de mai mult. Setați-o mult sub ce poate folosi containerul, ca o copie de rezervă mare să încetinească în loc să fie oprită forțat din lipsă de memorie.",
   "settings.cacheHint": "Motorul de copii de rezervă păstrează sub /config un cache cu date din depozit, ca rulările incrementale și externe să rămână rapide. Când depășește această limită, cache-urile per-depozit cel mai demult folosite sunt eliminate după rulările programate.",
   // Export / import settings (portable config file)
-  "settingsIO.title": "Exportă / importă setările",
-  "settingsIO.desc": "Salvează configurația acestei instanțe într-un fișier sau încarcă în această instanță un fișier exportat anterior. Se transferă doar setările și destinațiile externe. Copiile de rezervă și istoricul tău nu sunt afectate.",
+  "settingsCopies.title": "Copii automate",
+  "settingsCopies.failed": "Ultima copie nu a putut fi scrisă: {error}. BombVault încearcă din nou peste o oră.",
   "settingsIO.guarded": "Protejat cu parola ta",
   "settingsIO.credentialsWaiting": "Datele de autentificare rămân pe dinafară până setezi o parolă la Securitate.",
   "settingsIO.ageKeys": "Cheile tale age",
@@ -3555,6 +3555,7 @@ const ro: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Această locație arată ca o destinație la distanță, dar nu are prefix restic. Pune rclone: în fața numelui unei destinații rclone, ca în rclone:myremote:bucket.",
   "placementCode.locationNeeded": "Un depozit are nevoie de o locație: un dosar sub Host Data sau o destinație restic la distanță, ca b2:bucket.",
   "placementCode.restoreFolderRemote": "Un dosar de restaurare trebuie să fie un dosar pe această gazdă, sub Host Data.",
+  "placementCode.copiesFolder": "BombVault nu poate scrie în acest folder. Alege altul.",
   "placementCode.pathAbsolute": "Aceasta este o cale completă pe gazdă. Căile de aici încep de la Host Data, așa că omite partea până acolo sau folosește o destinație restic la distanță, ca rest:, s3: sau rclone:.",
   "placementCode.pathOutside": "Această cale iese din Host Data. Introdu o cale din interiorul lui sau o destinație restic la distanță, ca rest:, s3: sau rclone:.",
   "placementCode.locationPasswordHidden": "Parola acestei locații este ascunsă și rămâne la serverul ei. Pentru alt server, scrie toată locația împreună cu parola.",

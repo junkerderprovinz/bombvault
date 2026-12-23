@@ -56,7 +56,7 @@ BombVault is the orchestration and UI layer, not the storage engine. All actual 
 
 New here? Head to **[Getting started](getting-started.md)** to install BombVault and run your first backup, then set up **[Off-site & recovery](offsite-recovery.md)**. The **[worked examples](guides.md)** walk through the common jobs from start to end, the **[Settings](settings.md)** page lists every tile, and **[Features](features.md)** is the short catalogue of everything BombVault does.
 
-Each section can copy to several storage locations at once, a paired BombVault can keep your off-site copies in a server that refuses deletes, and the **Emergency wizard** brings a lost server back from its recovery kit, through your group or with its typed key. To carry your configuration to a new box, use the **Export / import settings** card. See [Off-site & recovery](offsite-recovery.md) and [Configuration](configuration.md#portable-settings-export-and-import).
+Each section can copy to several storage locations at once, a paired BombVault can keep your off-site copies in a server that refuses deletes, and the **Emergency wizard** brings a lost server back from its recovery kit, through your group or with its typed key. To carry your configuration to a new box, use the **Automatic backups** card. See [Off-site & recovery](offsite-recovery.md) and [Configuration](configuration.md#portable-settings-export-and-import).
 
 The **[Android app](android.md)** backs up your phone by itself and puts every server of your group on it.
 

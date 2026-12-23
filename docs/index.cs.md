@@ -58,7 +58,7 @@ BombVault je vrstva orchestrace a UI, nikoli úložný engine. Veškerý skuteč
 
 Jsi tu nový? Přejdi na **[Začínáme](getting-started.md)**, nainstaluj BombVault a spusť svou první zálohu, a pak si nastav **[Mimo lokalitu a obnova](offsite-recovery.md)**. **[Praktické příklady](guides.md)** provedou běžnými úkoly od začátku do konce, stránka **[Nastavení](settings.md)** vypisuje každou dlaždici a **[Funkce](features.md)** jsou stručný katalog všeho, co BombVault umí.
 
-Každá sekce může kopírovat do několika cílů najednou, spárovaný BombVault může držet tvé kopie mimo lokalitu na serveru, který odmítá mazání, a **Nouzový průvodce** vrátí ztracený server z jeho sady pro obnovu, přes tvou skupinu nebo napsaným klíčem. Konfiguraci na nový stroj přenese karta **Export / import nastavení**. Viz [Mimo lokalitu a obnova](offsite-recovery.md) a [Konfigurace](configuration.md#portable-settings-export-and-import).
+Každá sekce může kopírovat do několika cílů najednou, spárovaný BombVault může držet tvé kopie mimo lokalitu na serveru, který odmítá mazání, a **Nouzový průvodce** vrátí ztracený server z jeho sady pro obnovu, přes tvou skupinu nebo napsaným klíčem. Konfiguraci na nový stroj přenese karta **Automatické zálohy**. Viz [Mimo lokalitu a obnova](offsite-recovery.md) a [Konfigurace](configuration.md#portable-settings-export-and-import).
 
 **[Aplikace pro Android](android.md)** sama zálohuje tvůj telefon a dá ti do něj všechny servery tvé skupiny.
 

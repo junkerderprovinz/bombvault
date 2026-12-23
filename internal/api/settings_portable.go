@@ -309,35 +309,54 @@ func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	targets, err := h.store.ListOffsiteTargets()
+	exp, err := h.buildExport(s, withCredentials)
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
+	}
+	body, err := exportFile(exp, seal)
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+
+	filename := "bombvault-settings-" + time.Now().Format("2006-01-02") + ".json"
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="`+filename+`"`)
+	w.WriteHeader(http.StatusOK)
+	if _, wErr := w.Write(body); wErr != nil { //nolint:gosec // G705: an attachment, and the password only keys the age cipher around it
+		// Without the body, which with credentials holds the decrypted off-site
+		// secrets.
+		log.Printf("api: settings export: write failed: %v", wErr)
+	}
+}
+
+// buildExport collects the settings an export carries, with the stored
+// credentials and the backup key where withCredentials asks for them.
+func (h *Handler) buildExport(s store.Settings, withCredentials bool) (settingsExport, error) {
+	targets, err := h.store.ListOffsiteTargets()
+	if err != nil {
+		return settingsExport{}, err
 	}
 	namedRepos, err := h.store.ListNamedRepos()
 	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
+		return settingsExport{}, err
 	}
 	destinations, err := h.store.ListDestinations()
 	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
+		return settingsExport{}, err
 	}
 	traffic, err := h.store.TrafficSettings()
 	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
+		return settingsExport{}, err
 	}
 	defaults, err := h.store.ListPlacementDefaults()
 	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
+		return settingsExport{}, err
 	}
 	rules, err := h.store.ListCopyRules()
 	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
+		return settingsExport{}, err
 	}
 
 	exp := settingsExport{
@@ -357,19 +376,16 @@ func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
 	// and an import elsewhere refuses a skip it cannot resolve.
 	dropStaleSkips(&exp)
 	if err := h.exportIntegrations(&exp); err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
+		return settingsExport{}, err
 	}
 	if err := h.exportZFSReplica(&exp); err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
+		return settingsExport{}, err
 	}
 
 	if withCredentials {
-		creds, cErr := h.collectCredentials(s)
-		if cErr != nil {
-			writeJSON(w, http.StatusOK, failEnvelope(cErr))
-			return
+		creds, err := h.collectCredentials(s)
+		if err != nil {
+			return settingsExport{}, err
 		}
 		exp.Credentials = creds
 		h.exportBackupKey(&exp)
@@ -378,28 +394,16 @@ func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
 		// repo URL either.
 		redactExportLocations(&exp)
 	}
+	return exp, nil
+}
 
+// exportFile is the file of an export, locked by seal unless that is nil.
+func exportFile(exp settingsExport, seal func([]byte) ([]byte, error)) ([]byte, error) {
 	body, err := json.MarshalIndent(exp, "", "  ")
-	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
+	if err != nil || seal == nil {
+		return body, err
 	}
-	if seal != nil {
-		if body, err = seal(body); err != nil {
-			writeJSON(w, http.StatusOK, failEnvelope(err))
-			return
-		}
-	}
-
-	filename := "bombvault-settings-" + time.Now().Format("2006-01-02") + ".json"
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Content-Disposition", `attachment; filename="`+filename+`"`)
-	w.WriteHeader(http.StatusOK)
-	if _, wErr := w.Write(body); wErr != nil { //nolint:gosec // G705: an attachment, and the password only keys the age cipher around it
-		// Log only the failure, never the body — with credentials it holds the
-		// decrypted off-site secrets.
-		log.Printf("api: settings export: write failed: %v", wErr)
-	}
+	return seal(body)
 }
 
 // collectCredentials decrypts the stored off-site backend secrets into a portable
@@ -915,6 +919,9 @@ func validateExport(exp settingsExport, mountRoot, sourceRoot string) error {
 	}
 	if msg := rejectInvalidCompression(exp.Settings.Compression); msg != "" {
 		return settingProblem("compression", "invalid settings: "+msg)
+	}
+	if key, msg := rejectInvalidCopyPlan(exp.Settings); msg != "" {
+		return settingProblem(key, "invalid settings: "+msg)
 	}
 	if _, err := ageseal.ParseRecipients(exp.Settings.ExportAgeRecipients); err != nil {
 		return settingProblem("exportAgeRecipients", "invalid settings: "+err.Error())
@@ -1721,6 +1728,7 @@ func mergeImportedSettings(existing store.Settings, v settingsView, root string)
 	if v.ExportCredentials != nil {
 		out.ExportCredentials = *v.ExportCredentials
 	}
+	applyCopyPlan(&out, v)
 	// Same contract as the dump switch, and the same reason: a file written
 	// before this version carries none of the four, and reading that as "off"
 	// would take detection and the data-loss pause with it.

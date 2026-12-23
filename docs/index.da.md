@@ -58,7 +58,7 @@ BombVault er orkestrerings- og UI-laget, ikke lagringsmotoren. Al faktisk datafl
 
 Ny her? Gå til **[Kom godt i gang](getting-started.md)** for at installere BombVault og køre din første sikkerhedskopi, og opsæt derefter **[Off-site og gendannelse](offsite-recovery.md)**. De **[gennemgåede eksempler](guides.md)** følger de almindelige jobs fra start til slut, siden **[Indstillinger](settings.md)** viser hver flise, og **[Funktioner](features.md)** er det korte katalog over alt, BombVault kan.
 
-Hvert område kan kopiere til flere destinationer på én gang, en parret BombVault kan opbevare dine off-site-kopier på en server, der afviser sletninger, og **Nødguide** henter en tabt server tilbage fra dens gendannelseskit, gennem din gruppe eller med den indtastede nøgle. Brug kortet **Eksportér / importér indstillinger**, hvis du vil flytte din konfiguration til en ny boks. Se [Off-site og gendannelse](offsite-recovery.md) og [Konfiguration](configuration.md#portable-settings-export-and-import).
+Hvert område kan kopiere til flere destinationer på én gang, en parret BombVault kan opbevare dine off-site-kopier på en server, der afviser sletninger, og **Nødguide** henter en tabt server tilbage fra dens gendannelseskit, gennem din gruppe eller med den indtastede nøgle. Brug kortet **Automatiske sikkerhedskopier**, hvis du vil flytte din konfiguration til en ny boks. Se [Off-site og gendannelse](offsite-recovery.md) og [Konfiguration](configuration.md#portable-settings-export-and-import).
 
 **[Android-appen](android.md)** sikkerhedskopierer selv din telefon og giver dig alle servere i din gruppe på den.
 

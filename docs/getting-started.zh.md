@@ -232,5 +232,5 @@ go run ./cmd/bombvault         # serves https://localhost:3443 with a self-signe
 - 用 **[Android 应用](android.md)**备份手机，并在手机上照看你组里的服务器。
 - 用 **[节点](nodes.md)**从这里备份一台 VPS。
 - **[示例](guides.md)**把常见的工作走了一遍，**[功能](features.md)**列出了 BombVault 的全部功能。
-- 要复制一套配置，或者搬到新机器？用**导出 / 导入设置**卡片带上你的全部配置。参见[配置](configuration.md#portable-settings-export-and-import)。
+- 要复制一套配置，或者搬到新机器？用**自动备份**卡片带上你的全部配置。参见[配置](configuration.md#portable-settings-export-and-import)。
 - 遇到问题？参见**[故障排除](troubleshooting.md)**。

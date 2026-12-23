@@ -232,5 +232,5 @@ Zbudowanie interfejsu jest potrzebne także dla `go run`. Repozytorium śledzi p
 - Zrób kopię telefonu i dbaj z niego o serwery swojej grupy dzięki **[aplikacji na Androida](android.md)**.
 - Rób stąd kopie VPS-a jako **[węzła](nodes.md)**.
 - **[Przykłady krok po kroku](guides.md)** prowadzą przez typowe zadania, a **[Funkcje](features.md)** wymieniają wszystko, co robi BombVault.
-- Klonujesz konfigurację lub przenosisz się na nową maszynę? Przenieś całą swoją konfigurację za pomocą karty **Eksport / import ustawień**. Zobacz [Konfiguracja](configuration.md#portable-settings-export-and-import).
+- Klonujesz konfigurację lub przenosisz się na nową maszynę? Przenieś całą swoją konfigurację za pomocą karty **Automatyczne kopie**. Zobacz [Konfiguracja](configuration.md#portable-settings-export-and-import).
 - Napotkałeś problem? Zobacz **[Rozwiązywanie problemów](troubleshooting.md)**.

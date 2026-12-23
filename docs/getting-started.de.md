@@ -232,5 +232,5 @@ Der Bau der Oberfläche ist auch für `go run` nötig. Das Repository verfolgt u
 - Sichere mit der **[Android-App](android.md)** dein Handy und kümmere dich von dort um die Server deiner Gruppe.
 - Sichere von hier aus einen VPS mit einem **[Knoten](nodes.md)**.
 - Die **[Praxisbeispiele](guides.md)** führen durch die üblichen Aufgaben, und **[Funktionen](features.md)** listet alles auf, was BombVault kann.
-- Eine Einrichtung klonen oder auf eine neue Box umziehen? Nimm deine ganze Konfiguration mit der Karte **Einstellungen exportieren / importieren** mit. Siehe [Konfiguration](configuration.md#portable-settings-export-and-import).
+- Eine Einrichtung klonen oder auf eine neue Box umziehen? Nimm deine ganze Konfiguration mit der Karte **Automatische Sicherungen** mit. Siehe [Konfiguration](configuration.md#portable-settings-export-and-import).
 - Hakt etwas? Siehe **[Fehlersuche](troubleshooting.md)**.

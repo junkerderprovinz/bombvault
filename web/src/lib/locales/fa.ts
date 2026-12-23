@@ -3395,8 +3395,8 @@ const fa: Partial<Translations> = {
   "mdns.statusOff": "خاموش",
 
   // Export / import settings
-  "settingsIO.title": "خروجی/ورودی گرفتن از تنظیمات",
-  "settingsIO.desc": "پیکربندی این نمونه را در یک فایل ذخیره کن، یا فایلی که قبلاً خروجی گرفته‌ای را در این نمونه بارگذاری کن. فقط تنظیمات و مقصدهای خارج از محل جابه‌جا می‌شوند. پشتیبان‌ها و تاریخچه‌ات تحت تأثیر قرار نمی‌گیرند.",
+  "settingsCopies.title": "پشتیبان‌گیری خودکار",
+  "settingsCopies.failed": "آخرین پشتیبان نوشته نشد: {error}. BombVault یک ساعت دیگر دوباره تلاش می‌کند.",
   "settingsIO.guarded": "محافظت‌شده با رمز عبور تو",
   "settingsIO.credentialsWaiting": "اطلاعات ورود بیرون می‌مانند تا در بخش امنیت رمز عبور تنظیم کنی.",
   "settingsIO.ageKeys": "کلیدهای age خودت",
@@ -3564,6 +3564,7 @@ const fa: Partial<Translations> = {
   "placementCode.unprefixedRemote": "این محل شبیه یک ریموت است اما پیشوند restic ندارد. پیش از نام ریموت rclone بنویس rclone:، مثل rclone:myremote:bucket.",
   "placementCode.locationNeeded": "مخزن به یک محل نیاز دارد: پوشه‌ای زیر Host Data یا ریموت restic مثل b2:bucket.",
   "placementCode.restoreFolderRemote": "پوشه‌ی بازیابی باید پوشه‌ای روی همین میزبان، زیر Host Data باشد.",
+  "placementCode.copiesFolder": "BombVault نمی‌تواند در این پوشه بنویسد. پوشهٔ دیگری انتخاب کن.",
   "placementCode.pathAbsolute": "این یک مسیر کامل روی میزبان است. مسیرها این‌جا از Host Data شروع می‌شوند، پس بخش تا آن‌جا را ننویس یا از ریموت restic مثل rest:، s3: یا rclone: استفاده کن.",
   "placementCode.pathOutside": "این مسیر از Host Data بیرون می‌رود. مسیری داخل آن یا ریموت restic مثل rest:، s3: یا rclone: وارد کن.",
   "placementCode.locationPasswordHidden": "گذرواژهٔ این مکان پنهان است و نزد سرور خودش می‌ماند. برای استفاده از سرور دیگر، کل مکان را همراه گذرواژه بنویسید.",

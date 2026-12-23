@@ -169,7 +169,7 @@ Avviksoppdagelse trenger ingen miljøvariabel. Den stilles inn i kortet **Avvik*
 
 ## Portable innstillinger (eksporter og importer) {#portable-settings-export-and-import}
 
-Kortet **Eksporter / importer innstillinger** under **Innstillinger, System** skriver hele BombVault-konfigurasjonen din (innstillinger per område, mål, tidsplaner, oppbevaring, varsler) til en portabel JSON-fil du kan importere på en annen instans, så å flytte til en ny boks eller klone et oppsett ikke betyr å taste inn alt på nytt for hånd. Import viser en forhåndsvisning og ber om bekreftelse, og den rører aldri sikkerhetskopidataene eller -historikken din. Lenker i filen til mål eller depoter som ikke finnes lenger, utelates, og forhåndsvisningen navngir dem. Mens en ZFS-replika kjører, avvises en import før noe skrives.
+Kortet **Automatiske sikkerhetskopier** under **Innstillinger, System** skriver hele BombVault-konfigurasjonen din (innstillinger per område, mål, tidsplaner, oppbevaring, varsler) til en portabel JSON-fil du kan importere på en annen instans, så å flytte til en ny boks eller klone et oppsett ikke betyr å taste inn alt på nytt for hånd. Import viser en forhåndsvisning og ber om bekreftelse, og den rører aldri sikkerhetskopidataene eller -historikken din. Lenker i filen til mål eller depoter som ikke finnes lenger, utelates, og forhåndsvisningen navngir dem. Mens en ZFS-replika kjører, avvises en import før noe skrives.
 
 !!! warning "Eksporten kan inneholde legitimasjon"
     Du velger om du vil inkludere ekstern-, varslings- og MQTT-megler-legitimasjonen i filen. Med legitimasjon inkludert er eksporten like sensitiv som gjenopprettingssettet ditt, så oppbevar den et trygt sted. Uten dem inneholder filen kun ikke-hemmelige innstillinger.

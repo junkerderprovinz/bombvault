@@ -3395,8 +3395,8 @@ const eu: Partial<Translations> = {
   "mdns.statusOff": "Itzalita",
 
   // Export / import settings
-  "settingsIO.title": "Esportatu / inportatu ezarpenak",
-  "settingsIO.desc": "Gorde instantzia honen konfigurazioa fitxategi batean, edo kargatu lehenago esportatutako fitxategi bat instantzia honetan. Ezarpenak eta kanpoko helmugak bakarrik mugitzen dira. Zure babeskopiak, argazkiak eta historia ez dira eragiten.",
+  "settingsCopies.title": "Babeskopia automatikoak",
+  "settingsCopies.failed": "Ezin izan da azken babeskopia idatzi: {error}. BombVault-ek ordubete barru saiatuko da berriro.",
   "settingsIO.guarded": "Zure pasahitzarekin babestuta",
   "settingsIO.credentialsWaiting": "Kredentzialak kanpoan geratzen dira Segurtasuna atalean pasahitza ezarri arte.",
   "settingsIO.ageKeys": "Zure age gakoak",
@@ -3564,6 +3564,7 @@ const eu: Partial<Translations> = {
   "placementCode.unprefixedRemote": "Kokaleku honek urrunekoa dirudi, baina ez du restic aurrizkirik. Jarri rclone: rclone urruneko baten izenaren aurrean, rclone:myremote:bucket bezala.",
   "placementCode.locationNeeded": "Biltegi batek kokaleku bat behar du: Host Data azpiko karpeta bat edo restic urruneko bat, b2:bucket bezalakoa.",
   "placementCode.restoreFolderRemote": "Leheneratze-karpeta ostalari honetako karpeta bat izan behar da, Host Data azpian.",
+  "placementCode.copiesFolder": "BombVault-ek ezin du karpeta honetan idatzi. Aukeratu beste bat.",
   "placementCode.pathAbsolute": "Hau ostalariko bide oso bat da. Hemen bideak Host Data-n hasten dira, beraz kendu hara arteko zatia edo erabili restic urruneko bat, rest:, s3: edo rclone: bezalakoa.",
   "placementCode.pathOutside": "Bide honek Host Data-tik kanpora darama. Idatzi barruko bide bat edo restic urruneko bat, rest:, s3: edo rclone: bezalakoa.",
   "placementCode.locationPasswordHidden": "Kokapen honen pasahitza ezkutatuta dago eta bere zerbitzariarekin geratzen da. Beste zerbitzari bat erabiltzeko, idatzi kokapen osoa pasahitzarekin.",

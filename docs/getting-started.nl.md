@@ -232,5 +232,5 @@ De interfacebuild is ook voor `go run` nodig. De repository volgt onder `web/dis
 - Maak een back-up van je telefoon en zorg van daaruit voor de servers van je groep met de **[Android-app](android.md)**.
 - Maak van hieruit back-ups van een VPS met een **[node](nodes.md)**.
 - De **[uitgewerkte voorbeelden](guides.md)** lopen de gebruikelijke klussen langs, en **[Functies](features.md)** toont alles wat BombVault doet.
-- Een opstelling klonen of naar een nieuwe machine verhuizen? Neem je hele configuratie mee met de kaart **Instellingen exporteren / importeren**. Zie [Configuratie](configuration.md#portable-settings-export-and-import).
+- Een opstelling klonen of naar een nieuwe machine verhuizen? Neem je hele configuratie mee met de kaart **Automatische back-ups**. Zie [Configuratie](configuration.md#portable-settings-export-and-import).
 - Loop je ergens op vast? Zie **[Problemen oplossen](troubleshooting.md)**.

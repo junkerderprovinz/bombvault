@@ -58,7 +58,7 @@ A BombVault az orkesztrációs és felhasználói felületi réteg, nem a tárol
 
 Új vagy itt? Ugorj a **[Kezdő lépések](getting-started.md)** oldalra, hogy telepítsd a BombVaultot, és lefuttasd az első mentésedet, majd állítsd be a **[Telephelyen kívüli mentést és helyreállítást](offsite-recovery.md)**. A **[részletes példák](guides.md)** a gyakori feladatokat járják végig az elejétől a végéig, a **[Beállítások](settings.md)** oldal minden csempét felsorol, a **[Funkciók](features.md)** pedig a rövid katalógus arról, mit tud a BombVault.
 
-Minden szakasz egyszerre több mentési célra is másolhat, egy párosított BombVault pedig egy olyan szerveren tarthatja a telephelyen kívüli másolataidat, amely megtagadja a törlést, a **Vészvarázsló** pedig a helyreállítási csomagjából hozza vissza az elveszett szervert, a csoportodon keresztül vagy a begépelt kulcsával. A konfigurációdat egy új gépre a **Beállítások exportálása / importálása** kártyával viheted át. Lásd: [Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md) és [Konfiguráció](configuration.md#portable-settings-export-and-import).
+Minden szakasz egyszerre több mentési célra is másolhat, egy párosított BombVault pedig egy olyan szerveren tarthatja a telephelyen kívüli másolataidat, amely megtagadja a törlést, a **Vészvarázsló** pedig a helyreállítási csomagjából hozza vissza az elveszett szervert, a csoportodon keresztül vagy a begépelt kulcsával. A konfigurációdat egy új gépre a **Automatikus mentések** kártyával viheted át. Lásd: [Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md) és [Konfiguráció](configuration.md#portable-settings-export-and-import).
 
 Az **[Android-alkalmazás](android.md)** magától menti a telefonodat, és ráhozza a csoportod összes szerverét.
 

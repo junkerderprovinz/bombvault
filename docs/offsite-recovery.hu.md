@@ -602,7 +602,7 @@ A TOWER szerver a lemezeivel együtt elpusztult. 23 konténert és 2 VM-et tarto
 Ha az Önmentés is hiányzik, a lépés a **Kihagyás: nincs Önmentésem** lehetőségen nyílik meg, és ezt jelzi. A mentési célok ilyenkor csak a csomagból jönnek, az ütemezéseket és szabályokat újra beállítod, a telephelyen kívüli másolatok pedig várnak, amíg át nem veszed a mentéseiket a szerver saját mentéseiként, lásd: [Újraépítés után](#after-a-rebuild). A **Kijelölés** továbbra is felsorolja, mit tartanak a telephelyen kívüli másolatok. A mappakészletek egy általad választott mappába kerülnek. A konténerek és a VM-ek sima fájlokként térnek vissza egy mappába a **Csak a fájlok állíthatók vissza** alatt, mert a definícióik a helyi tároló mellett és az Önmentésben vannak, egy telephelyen kívüli másolat pedig egyiket sem tartalmazza.
 
 !!! tip "Tervezett migráció és katasztrófa"
-    A Vészvarázsló a BombVault saját beállításait állítja vissza egy mentésből. Egy *tervezett* költözéshez egy új gépre ehelyett közvetlenül is átviheted a konfigurációdat a **Beállítások exportálása / importálása** kártyával (egy hordozható JSON-fájl). Lásd: [Konfiguráció](configuration.md#portable-settings-export-and-import).
+    A Vészvarázsló a BombVault saját beállításait állítja vissza egy mentésből. Egy *tervezett* költözéshez egy új gépre ehelyett közvetlenül is átviheted a konfigurációdat a **Automatikus mentések** kártyával (egy hordozható JSON-fájl). Lásd: [Konfiguráció](configuration.md#portable-settings-export-and-import).
 
 ### Régi mentési mappából {#restore-from-another-bombvault-repo}
 

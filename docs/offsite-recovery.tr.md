@@ -602,7 +602,7 @@ TOWER sunucusu disklerinin yanı sıra öldü. 23 konteyner ve 2 VM tutuyordu ve
 Öz yedek de eksikse adım **Atla, bende Öz yedek yok** üzerinde açılır ve bunu söyler. Hedefler o zaman yalnızca kitten gelir, zamanlamaları ve kuralları yeniden kurarsın ve sen onların yedeklerini bu sunucunun kendi yedekleri olarak alana kadar site dışı kopyalar bekler, bkz. [Yeniden kurulumdan sonra](#after-a-rebuild). **Seçim** yine de site dışı kopyaların tuttuklarını listeler. Klasör kümeleri seçtiğin bir klasöre gider. Konteynerler ve VM'ler **Yalnızca dosyalar geri gelebilir** altında bir klasöre düz dosyalar olarak geri gelir, çünkü tanımları yerel deponun yanında ve öz yedekte durur, site dışı bir kopya ise ikisini de tutmaz.
 
 !!! tip "Planlı taşıma ile felaket"
-    Acil durum sihirbazı BombVault'un kendi ayarlarını bir yedekten geri yükler. Yeni bir makineye *planlı* bir taşıma için bunun yerine yapılandırmanı doğrudan **Ayarları dışa / içe aktar** kartıyla (taşınabilir bir JSON dosyası) taşıyabilirsin. Bkz. [Yapılandırma](configuration.md#portable-settings-export-and-import).
+    Acil durum sihirbazı BombVault'un kendi ayarlarını bir yedekten geri yükler. Yeni bir makineye *planlı* bir taşıma için bunun yerine yapılandırmanı doğrudan **Otomatik yedekler** kartıyla (taşınabilir bir JSON dosyası) taşıyabilirsin. Bkz. [Yapılandırma](configuration.md#portable-settings-export-and-import).
 
 ### Eski bir yedek klasöründen {#restore-from-another-bombvault-repo}
 

@@ -602,7 +602,7 @@ Serveren TOWER døde sammen med diskene sine. Den hadde 23 containere og 2 VM-er
 Mangler auto-sikkerhetskopien også, åpner steget på **Hopp over, jeg har ingen auto-sikkerhetskopi** og sier det. Målene kommer da fra settet alene, du setter opp tidsplaner og regler på nytt, og off-site-kopier venter til du overtar sikkerhetskopiene deres som denne serverens egne, se [Etter en ombygging](#after-a-rebuild). **Utvalg** lister fortsatt hva off-site-kopiene inneholder. Mappesett havner i en mappe du velger. Containere og VM-er kommer tilbake som vanlige filer i en mappe under **Bare filene kan komme tilbake**, fordi definisjonene deres ligger ved siden av det lokale repositoryet og i auto-sikkerhetskopien, og en off-site-kopi har ingen av delene.
 
 !!! tip "Planlagt flytting kontra katastrofe"
-    Nødveiviser gjenoppretter BombVaults egne innstillinger fra en sikkerhetskopi. For en *planlagt* flytting til en ny boks kan du i stedet ta med konfigurasjonen direkte med kortet **Eksporter / importer innstillinger** (en portabel JSON-fil). Se [Konfigurasjon](configuration.md#portable-settings-export-and-import).
+    Nødveiviser gjenoppretter BombVaults egne innstillinger fra en sikkerhetskopi. For en *planlagt* flytting til en ny boks kan du i stedet ta med konfigurasjonen direkte med kortet **Automatiske sikkerhetskopier** (en portabel JSON-fil). Se [Konfigurasjon](configuration.md#portable-settings-export-and-import).
 
 ### Fra en gammel sikkerhetskopimappe {#restore-from-another-bombvault-repo}
 

@@ -232,5 +232,5 @@ Arayüz derlemesi `go run` için de gerekir. Depo `web/dist` altında yalnızca 
 - Telefonunu yedekle ve grubundaki sunuculara oradan göz kulak ol, **[Android uygulaması](android.md)** ile.
 - Bir VPS'i buradan bir **[düğümle](nodes.md)** yedekle.
 - **[Adım adım örnekler](guides.md)** yaygın işleri anlatır, **[Özellikler](features.md)** ise BombVault'un yaptığı her şeyi listeler.
-- Bir kurulumu klonluyor ya da yeni bir makineye mi taşınıyorsun? Tüm yapılandırmanı **Ayarları dışa / içe aktar** kartıyla taşı. Bkz. [Yapılandırma](configuration.md#portable-settings-export-and-import).
+- Bir kurulumu klonluyor ya da yeni bir makineye mi taşınıyorsun? Tüm yapılandırmanı **Otomatik yedekler** kartıyla taşı. Bkz. [Yapılandırma](configuration.md#portable-settings-export-and-import).
 - Bir sorunla mı karşılaştın? Bkz. **[Sorun Giderme](troubleshooting.md)**.
