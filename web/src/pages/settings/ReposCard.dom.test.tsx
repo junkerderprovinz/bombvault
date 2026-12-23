@@ -96,33 +96,53 @@ describe("the Repositories card", () => {
     expect(await screen.findByText(`${en["repos.unused"]} · ${en["repos.companionLost"]}`)).toBeTruthy();
   });
 
-  it("adds a repository and announces it to the rest of the page", async () => {
+  /** Opens the window for a new repository and types both fields. */
+  async function typeNew() {
+    fireEvent.click(await screen.findByRole("button", { name: en["repos.add"] }));
+    const dialog = within(await screen.findByRole("dialog"));
+    fireEvent.change(dialog.getByLabelText(en["repos.name"]), { target: { value: "NAS" } });
+    fireEvent.change(dialog.getByLabelText(en["repos.location"]), { target: { value: "backups/nas" } });
+    return dialog;
+  }
+
+  it("asks for a name and a location only once a repository is to be added", async () => {
+    renderCard();
+    const add = await screen.findByRole("button", { name: en["repos.add"] });
+    expect(screen.queryByRole("textbox")).toBeNull();
+    fireEvent.click(add);
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getAllByRole("textbox")).toHaveLength(2);
+    expect((dialog.getByRole("button", { name: en["settings.save"] }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(dialog.getByRole("button", { name: en["common.cancel"] }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(api.createRepo).not.toHaveBeenCalled();
+  });
+
+  it("adds a repository, closes the window and announces it to the rest of the page", async () => {
     const { subscribeRepos } = await import("../../lib/useNamedRepos");
     const seen = vi.fn();
     const off = subscribeRepos(seen);
     api.createRepo.mockResolvedValue({ ok: true, repo: repo({}) });
     renderCard();
-    const form = await screen.findByLabelText(en["repos.name"]);
-
-    fireEvent.change(form, { target: { value: "NAS" } });
-    fireEvent.change(screen.getByLabelText(en["repos.location"]), { target: { value: "backups/nas" } });
+    const dialog = await typeNew();
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: en["repos.add"] }));
+      fireEvent.click(dialog.getByRole("button", { name: en["settings.save"] }));
     });
 
     await waitFor(() => expect(api.createRepo).toHaveBeenCalledWith({ name: "NAS", repo: "backups/nas", enabled: true }));
     expect(seen).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     off();
   });
 
-  it("says why the server refused a new repository", async () => {
+  it("says why the server refused a new repository and keeps what was typed", async () => {
     api.createRepo.mockResolvedValue({ ok: false, error: "that place is taken" });
     renderCard();
-    fireEvent.change(await screen.findByLabelText(en["repos.name"]), { target: { value: "NAS" } });
-    fireEvent.change(screen.getByLabelText(en["repos.location"]), { target: { value: "backups/nas" } });
+    const dialog = await typeNew();
     await act(async () => {
-      fireEvent.click(within(document.body).getByRole("button", { name: en["repos.add"] }));
+      fireEvent.click(dialog.getByRole("button", { name: en["settings.save"] }));
     });
     expect(pushed).toContainEqual({ message: "that place is taken", severity: "fail" });
+    expect((dialog.getByLabelText(en["repos.location"]) as HTMLInputElement).value).toBe("backups/nas");
   });
 });

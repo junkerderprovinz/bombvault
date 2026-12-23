@@ -1,8 +1,9 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 
 import { listOffsiteTargets, previewRetention, type OffsiteDomain, type RetentionPreview as Preview } from "../lib/api";
 import { dbDumpNameOf, isDbDumpIdentity } from "../lib/dbdump";
 import { useT } from "../lib/i18n";
+import { SubCard } from "../pages/settings/shared";
 
 import { Button } from "./Button";
 import { SelectField } from "./SelectField";
@@ -75,7 +76,6 @@ const SOURCES = [
  * operator asks on purpose, not something a page polls.
  */
 export function RetentionPreview({ t }: { t: ReturnType<typeof useT>["t"] }) {
-  const sourceId = useId();
   const [domain, setDomain] = useState<Domain>("containers");
   const [busy, setBusy] = useState(false);
   const [parts, setParts] = useState<Record<Source, Part[]> | null>(null);
@@ -113,10 +113,9 @@ export function RetentionPreview({ t }: { t: ReturnType<typeof useT>["t"] }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <SettingRow label={t("retentionPreview.sourceLabel")} htmlFor={sourceId}>
+    <div className="flex flex-col gap-6">
+      <SettingRow label={t("retentionPreview.title")} hint={t("retentionPreview.hint")}>
         <SelectField
-          id={sourceId}
           value={domain}
           label={t("retentionPreview.sourceLabel")}
           options={DOMAINS.map((d) => ({ value: d.key, label: t(d.labelKey) }))}
@@ -129,23 +128,21 @@ export function RetentionPreview({ t }: { t: ReturnType<typeof useT>["t"] }) {
           className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
         />
         <Button
-          label={t("retentionPreview.show")}
-          labelKey="retentionPreview.show"
+          label={t("runsBand.show")}
+          labelKey="runsBand.show"
           tone="neutral"
           busy={busy}
           onClick={() => void run()}
-          className="glim-btn-wrap"
         />
       </SettingRow>
 
       {parts &&
         SOURCES.map(([source, titleKey]) => (
-          <section key={source} aria-label={t(titleKey)} className="flex flex-col gap-2">
-            <h4 className="text-xs font-semibold text-stone-textSub uppercase tracking-widest">{t(titleKey)}</h4>
+          <SubCard key={source} title={t(titleKey)}>
             {parts[source].map((part, i) => (
               <PartView key={part.name ?? i} part={part} t={t} />
             ))}
-          </section>
+          </SubCard>
         ))}
     </div>
   );

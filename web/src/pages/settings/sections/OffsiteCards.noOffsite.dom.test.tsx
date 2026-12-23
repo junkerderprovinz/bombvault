@@ -15,7 +15,7 @@ vi.mock("../../../lib/api", async (importOriginal) => ({
   listOffsiteTargets: () => Promise.resolve({ ok: true, targets: [] }),
 }));
 
-const { OffsiteCard } = await import("./OffsiteCard");
+const { OffsiteCards } = await import("./OffsiteCards");
 
 function settings(over: Partial<Settings> = {}): Settings {
   return {
@@ -56,7 +56,7 @@ async function show(over: Partial<Settings> = {}, allTargets: OffsiteTarget[] = 
         <I18nProvider>
           <ToastProvider>
             <SettingsStoreContext.Provider value={store}>
-              <OffsiteCard hueIndex={0} />
+              <OffsiteCards nextHue={() => 0} />
             </SettingsStoreContext.Provider>
           </ToastProvider>
         </I18nProvider>

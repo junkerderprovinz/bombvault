@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// The Retention page has three cards: the local keep rules, the off-site keep
-// rules, each with its shared rules and a switch per source, and the preview.
+// The Storage locations tile ends with how long backups are kept, asked in one
+// row, and the cards for the off-site copies.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
@@ -134,22 +134,14 @@ afterEach(() => {
 });
 
 describe("the retention card of the Storage locations tile", () => {
-  it("send the keep rules to the storage locations and keep no fields of their own", async () => {
-    const router = await renderRetention();
-    expect(within(card(KEEP)).getByText(en["settings.retentionWhere"])).toBeTruthy();
-    expect(within(card(KEEP)).queryAllByRole("spinbutton")).toHaveLength(0);
-    await act(async () => {
-      fireEvent.click(within(card(KEEP)).getByRole("link", { name: en["storage.rules.open"] }));
-    });
-    expect(router.state.location.pathname).toBe("/storage");
-  });
-
-  it("has one preview, under the pointer to the locations, asking about both copies", async () => {
+  it("has one row that asks about both copies, with its source and button at the end, and no fields", async () => {
     await renderRetention();
-    const buttons = screen.getAllByRole("button", { name: new RegExp(en["retentionPreview.show"], "i") });
-    expect(buttons).toHaveLength(1);
-    expect(card(KEEP).contains(buttons[0])).toBe(true);
-    expect(within(card(KEEP)).getByRole("combobox", { name: en["retentionPreview.sourceLabel"] })).toBeTruthy();
+    const row = within(card(KEEP)).getByText(en["retentionPreview.title"]).closest(".glim-field-row, [data-search-row]") as HTMLElement;
+    expect(card(KEEP).querySelectorAll("[data-search-row]")).toHaveLength(1);
+    expect(within(row).getByRole("combobox", { name: en["retentionPreview.sourceLabel"] })).toBeTruthy();
+    expect(within(card(KEEP)).queryAllByRole("spinbutton")).toHaveLength(0);
+    expect(within(card(KEEP)).queryAllByRole("link")).toHaveLength(0);
+    const buttons = [within(row).getByRole("button", { name: en["runsBand.show"] })];
     await act(async () => {
       fireEvent.click(buttons[0]);
     });
@@ -158,13 +150,11 @@ describe("the retention card of the Storage locations tile", () => {
   });
 });
 
-
 describe("the storage locations tile", () => {
-  it("ends with one card for how long backups are kept and one for the off-site copies", async () => {
+  it("ends with how long backups are kept, the off-site copies and their bandwidth", async () => {
     await renderRetention();
     const cards = [...document.querySelectorAll("[data-search-card]")].map((c) => c.getAttribute("data-search-card"));
-    expect(cards.slice(-2)).toEqual([KEEP, en["offsite.copies.title"]]);
-    expect(within(card(en["offsite.copies.title"])).getByText(en["settings.offsiteLimits"])).toBeTruthy();
+    expect(cards.slice(-3)).toEqual([KEEP, en["offsite.copies.title"], en["settings.offsiteLimits"]]);
   });
 
   it("pins the page to the sidebar from the card with its locations", async () => {

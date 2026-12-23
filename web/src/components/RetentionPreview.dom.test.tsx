@@ -54,7 +54,7 @@ function answer(local: unknown, offsite: unknown = { ok: false, error: "unused" 
 }
 
 function show() {
-  fireEvent.click(screen.getByRole("button", { name: new RegExp(en["retentionPreview.show"], "i") }));
+  fireEvent.click(screen.getByRole("button", { name: en["runsBand.show"] }));
 }
 
 /** The part of the answer about the local or the off-site copy. */
@@ -157,10 +157,13 @@ describe("RetentionPreview", () => {
     await waitFor(() => expect(screen.getByText(/not reachable now/)).toBeTruthy());
   });
 
-  it("names its picker a source, as the rest of the Retention card does", () => {
+  it("heads each answer with a sub-card and none before it is asked", async () => {
+    answer({ ok: false, error: "no backups yet" });
     renderPanel();
-    expect(screen.getByText(en["retentionPreview.sourceLabel"])).toBeTruthy();
-    expect(screen.getByRole("combobox", { name: en["retentionPreview.sourceLabel"] })).toBeTruthy();
+    expect(screen.queryAllByRole("heading")).toHaveLength(0);
+    show();
+    await waitFor(() => expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual([en["source.local"], en["source.offsite"]]));
+    expect(screen.getAllByRole("heading").every((h) => h.closest(".glim-subcard"))).toBe(true);
   });
 
   it("offers every source that keeps snapshots, ZFS among them", async () => {
@@ -283,12 +286,10 @@ describe("RetentionPreview", () => {
 
 // jsdom lays nothing out, so this pins the classes the phone layout rests on.
 describe("RetentionPreview at phone width", () => {
-  it("keeps the button inside the card and wraps a repository's note under its name", async () => {
+  it("wraps a repository's note under its name", async () => {
     answer({ ok: true, preview: { policy: policy({ keepLast: 5 }), repos: [{ name: "Hetzner storage box", appendOnly: true, items: [] }] } });
     renderPanel();
-    const button = screen.getByRole("button", { name: new RegExp(en["retentionPreview.show"], "i") });
-    expect(button.className).toContain("glim-btn-wrap");
-    fireEvent.click(button);
+    show();
     const note = await screen.findByText(en["retentionPreview.appendOnly"]);
     expect(note.parentElement!.className).toContain("flex-wrap");
   });

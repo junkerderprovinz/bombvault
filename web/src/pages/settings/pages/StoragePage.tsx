@@ -2,7 +2,7 @@ import { LocationCards } from "../../../components/storage/LocationCards";
 import { useDesktopApp } from "../../../lib/usePlatform";
 import { useStorageLocationsOnDemand } from "../../../lib/useStorageLocations";
 import { ReposCard } from "../ReposCard";
-import { OffsiteCard } from "../sections/OffsiteCard";
+import { OffsiteCards } from "../sections/OffsiteCards";
 import { RetentionCard } from "../sections/RetentionCard";
 import { hueCounter } from "../shared";
 
@@ -26,7 +26,7 @@ export function StoragePage() {
       <ReposCard hueIndex={nextHue()} />
 
       <RetentionCard hueIndex={nextHue()} />
-      <OffsiteCard hueIndex={nextHue()} />
+      <OffsiteCards nextHue={nextHue} />
     </>
   );
 }

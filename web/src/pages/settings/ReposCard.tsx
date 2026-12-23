@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import { Card } from "./shared";
 import { Button } from "../../components/Button";
+import { IconSave } from "../../components/glyphs";
+import { IconAdd, IconClose } from "../../components/navGlyphs";
 import { LOCATION_ROWS, LocationRow } from "../../components/storage/LocationList";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { useToast } from "../../lib/toast";
@@ -12,6 +14,83 @@ import { placementErrorText } from "../../lib/placementCodes";
 import { reposChanged } from "../../lib/useNamedRepos";
 import { storageLocationsChanged, useStorageLocationsOnDemand } from "../../lib/useStorageLocations";
 import { EmptyArt } from "../../components/emptyArt";
+import { InstanceWindow } from "../instances/InstanceWindow";
+
+function AddRepoWindow({ onAdded, onClose }: { onAdded: () => void; onClose: () => void }) {
+  const { t, lang } = useT();
+  const { push } = useToast();
+  const [name, setName] = useState("");
+  const [repo, setRepo] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [shake, setShake] = useState(0);
+
+  async function save() {
+    setBusy(true);
+    try {
+      const r = await createRepo({ name: name.trim(), repo: repo.trim(), enabled: true });
+      if (!r.ok) {
+        push(placementErrorText(t, lang, r, "settings.error"), "fail");
+        setShake((n) => n + 1);
+        return;
+      }
+      reposChanged();
+      storageLocationsChanged();
+      onAdded();
+      onClose();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <InstanceWindow
+      closeOnBackdrop={false}
+      title={t("repos.add")}
+      onClose={onClose}
+      footer={
+        <>
+          <Button label={t("common.cancel")} labelKey="common.cancel" glyph={<IconClose />} tone="neutral" onClick={onClose} />
+          <Button
+            key={shake}
+            label={t("settings.save")}
+            labelKey="settings.save"
+            glyph={<IconSave />}
+            tone="accent"
+            busy={busy}
+            disabled={busy || name.trim() === "" || repo.trim() === ""}
+            onClick={() => void save()}
+            className={shake ? "glim-shake" : ""}
+          />
+        </>
+      }
+    >
+      <Rows>
+        <SettingRow label={t("repos.name")} htmlFor="repo-name">
+          <input
+            id="repo-name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t("repos.namePlaceholder")}
+            className="w-72 max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
+          />
+        </SettingRow>
+        <SettingRow label={t("repos.location")} hint={t("repos.locationHint")} htmlFor="repo-location">
+          <input
+            id="repo-location"
+            type="text"
+            value={repo}
+            onChange={(e) => setRepo(e.target.value)}
+            placeholder={t("repos.locationPlaceholder")}
+            dir="ltr"
+            spellCheck={false}
+            className="w-72 max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start"
+          />
+        </SettingRow>
+      </Rows>
+    </InstanceWindow>
+  );
+}
 
 // ReposCard is where the named repositories of #204 are written down: a
 // location written once and picked per item, instead of the same bucket path
@@ -25,15 +104,10 @@ import { EmptyArt } from "../../components/emptyArt";
 // in-use count is on every row, so the reason is visible before the attempt.
 export function ReposCard({ hueIndex }: { hueIndex?: number }) {
   const { t, lang } = useT();
-  const { push } = useToast();
   const { locations } = useStorageLocationsOnDemand();
   const [repos, setRepos] = useState<NamedRepo[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [name, setName] = useState("");
-  const [repo, setRepo] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [shake, setShake] = useState(0);
-  const nameRef = useRef<HTMLInputElement>(null);
+  const [adding, setAdding] = useState(false);
 
   // A failed list leaves the card empty and loaded, the same answer the picker
   // gives, rather than stuck on its loading state with nothing to say why.
@@ -52,27 +126,6 @@ export function ReposCard({ hueIndex }: { hueIndex?: number }) {
     void reload();
   }, []);
 
-  async function add() {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const r = await createRepo({ name: name.trim(), repo: repo.trim(), enabled: true });
-      if (!r.ok) {
-        push(placementErrorText(t, lang, r, "settings.error"), "fail");
-        setShake((n) => n + 1);
-        return;
-      }
-      setName("");
-      setRepo("");
-      nameRef.current?.focus();
-      reposChanged();
-      storageLocationsChanged();
-      await reload();
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const rows = repos.flatMap((r) => {
     const location = r.companionOf === "" ? locations.find((l) => l.id === `repo:${r.id}`) : undefined;
     return location ? [{ repo: r, location }] : [];
@@ -83,16 +136,7 @@ export function ReposCard({ hueIndex }: { hueIndex?: number }) {
       title={t("repos.title")}
       hint={t("repos.intro")}
       hueIndex={hueIndex}
-      foot={
-        <Button
-          key={shake}
-          label={t("repos.add")}
-          labelKey="repos.add"
-          tone="accent"
-          onClick={() => void add()}
-          disabled={busy || name.trim() === "" || repo.trim() === ""}
-        />
-      }
+      foot={<Button label={t("repos.add")} labelKey="repos.add" glyph={<IconAdd />} onClick={() => setAdding(true)} />}
     >
       <div className="flex flex-col gap-3">
         {loaded && rows.length === 0 && <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("repos.empty")} />}
@@ -104,35 +148,8 @@ export function ReposCard({ hueIndex }: { hueIndex?: number }) {
             ))}
           </ul>
         )}
-
-        <div className="flex flex-col gap-2 pt-1">
-          <Rows>
-            <SettingRow label={t("repos.name")} htmlFor="repo-name">
-              <input
-                id="repo-name"
-                ref={nameRef}
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t("repos.namePlaceholder")}
-                className="w-72 max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
-              />
-            </SettingRow>
-            <SettingRow label={t("repos.location")} hint={t("repos.locationHint")} htmlFor="repo-location">
-              <input
-                id="repo-location"
-                type="text"
-                value={repo}
-                onChange={(e) => setRepo(e.target.value)}
-                placeholder={t("repos.locationPlaceholder")}
-                dir="ltr"
-                spellCheck={false}
-                className="w-72 max-w-full rounded-control bg-stone-surface2 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus text-start"
-              />
-            </SettingRow>
-          </Rows>
-        </div>
       </div>
+      {adding && <AddRepoWindow onAdded={() => void reload()} onClose={() => setAdding(false)} />}
     </Card>
   );
 }

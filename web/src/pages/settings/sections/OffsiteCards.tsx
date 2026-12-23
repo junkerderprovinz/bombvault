@@ -24,7 +24,7 @@ import { REPO_LOCAL_HINT_LTR_FRAGMENTS, withLtrIsolates } from "../../../lib/ltr
 import { InfoBubble } from "../../../components/InfoBubble";
 import { IconCheck, IconSync, IconGear, IconClose } from "../../../components/Sidebar";
 import { InstanceWindow } from "../../instances/InstanceWindow";
-import { Card, SubCard, type SaveState } from "../shared";
+import { Card, type SaveState } from "../shared";
 import { useSettings } from "../settingsStore";
 
 type T = ReturnType<typeof useT>["t"];
@@ -154,9 +154,9 @@ function CopyRow({
   );
 }
 
-/** OffsiteCard holds every section's off-site copy and the limits all copies
+/** OffsiteCards hold every section's off-site copy and the limits all copies
  *  share. */
-export function OffsiteCard({ hueIndex }: { hueIndex: number }) {
+export function OffsiteCards({ nextHue }: { nextHue: () => number }) {
   const { t } = useT();
   const { settings, setSettings, savedBaseline, allTargets, save, debouncedSave, autoSaveToggle, fieldBusy, fieldShake } = useSettings();
 
@@ -173,6 +173,7 @@ export function OffsiteCard({ hueIndex }: { hueIndex: number }) {
   const [, setChoiceSaveState] = useState<SaveState>("idle");
   const [, setChoiceSaveError] = useState<string | null>(null);
 
+  const hue = nextHue();
   const choosable = !copiesOffsite(settings, allTargets);
   // While every backup stays here by choice, the rows and limits of copies
   // that do not exist step aside. Turning the switch off brings them back.
@@ -232,90 +233,93 @@ export function OffsiteCard({ hueIndex }: { hueIndex: number }) {
               onChange={(c) => void saveCompression(`offsite:${domain}`, c, settings, setSettings, save)}
             />
           )}
-          <OffsiteTargetsSection domain={domain} t={t} hueIndex={hueIndex} />
+          <OffsiteTargetsSection domain={domain} t={t} hueIndex={hue} />
         </div>
       </InstanceWindow>
     );
   }
 
   return (
-    // The anchor old /settings/offsite links land on.
-    <div id="offsite" className="flex scroll-mt-6 flex-col gap-6">
-      <Card title={t("offsite.copies.title")} hint={t("settings.offsiteHint")} hueIndex={hueIndex} newId="settings-offsite-copies">
-        <Rows>
-          {!keptOff &&
-            DOMAINS.map((domain) => (
-              <CopyRow
-                key={domain}
-                domain={domain}
-                repo={settings[`${domain}Offsite`]}
-                target={primaryOf(domain)}
-                more={allTargets.filter((x) => x.domain === domain && x.sortOrder > 0 && x.enabled).length}
-                setupOpen={wizard === domain}
-                onOpen={() => setDetails(domain)}
-                onSetup={() => setWizard(domain)}
-              />
-            ))}
-          {/* The server ignores the choice once a section copies off-site,
-              so the switch goes with it. */}
-          {choosable && (
-            <SettingRow label={t("offsite.byChoice")} hint={t("offsite.byChoiceHint")} newId="settings-no-offsite">
-              <Toggle
-                key={fieldShake.noOffsiteByChoice}
-                hideLabel
-                label={t("offsite.byChoice")}
-                checked={settings.noOffsiteByChoice}
-                onChange={(v) => void autoSaveToggle("noOffsiteByChoice", v, setChoiceSaveState, setChoiceSaveError)}
-                disabled={fieldBusy.noOffsiteByChoice}
-                className={fieldShake.noOffsiteByChoice ? "glim-shake" : ""}
-              />
-            </SettingRow>
-          )}
-        </Rows>
-        {!keptOff && (
-          <SubCard title={t("settings.offsiteLimits")} hint={t("settings.limitHint")}>
-            <Rows>
-              {([
-                ["offsiteLimitUpload", "settings.limitUpload"],
-                ["offsiteLimitDownload", "settings.limitDownload"],
-              ] as const).map(([key, label]) => (
-                <SettingRow key={key} label={t(label)} htmlFor={`offsite-${key}`}>
-                  <RateField
-                    id={`offsite-${key}`}
-                    wrapperClassName="w-28"
-                    min={0}
-                    value={settings[key]}
-                    onChange={(e) => {
-                      const n = Math.max(0, parseInt(e.target.value, 10) || 0);
-                      setSettings((prev) => (prev ? { ...prev, [key]: n } : prev));
-                      debouncedSave(key, () => void save({ [key]: n } as Partial<Settings>, setLimSaveState, setLimSaveError));
-                    }}
-                    className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus"
-                  />
-                </SettingRow>
+    <>
+      {/* The anchor old /settings/offsite links land on. */}
+      <div id="offsite" className="flex scroll-mt-6 flex-col gap-6">
+        <Card title={t("offsite.copies.title")} hint={t("settings.offsiteHint")} hueIndex={hue} newId="settings-offsite-copies">
+          <Rows>
+            {!keptOff &&
+              DOMAINS.map((domain) => (
+                <CopyRow
+                  key={domain}
+                  domain={domain}
+                  repo={settings[`${domain}Offsite`]}
+                  target={primaryOf(domain)}
+                  more={allTargets.filter((x) => x.domain === domain && x.sortOrder > 0 && x.enabled).length}
+                  setupOpen={wizard === domain}
+                  onOpen={() => setDetails(domain)}
+                  onSetup={() => setWizard(domain)}
+                />
               ))}
-            </Rows>
-          </SubCard>
+            {/* The server ignores the choice once a section copies off-site,
+                so the switch goes with it. */}
+            {choosable && (
+              <SettingRow label={t("offsite.byChoice")} hint={t("offsite.byChoiceHint")} newId="settings-no-offsite">
+                <Toggle
+                  key={fieldShake.noOffsiteByChoice}
+                  hideLabel
+                  label={t("offsite.byChoice")}
+                  checked={settings.noOffsiteByChoice}
+                  onChange={(v) => void autoSaveToggle("noOffsiteByChoice", v, setChoiceSaveState, setChoiceSaveError)}
+                  disabled={fieldBusy.noOffsiteByChoice}
+                  className={fieldShake.noOffsiteByChoice ? "glim-shake" : ""}
+                />
+              </SettingRow>
+            )}
+          </Rows>
+        </Card>
+        {details && windowFor(details)}
+        {wizard && (
+          <InstanceWindow
+            title={titleOf(wizard)}
+            onClose={() => void closeSetup()}
+            footer={
+              <Button
+                label={t("offsite.wizard.close")}
+                labelKey="offsite.wizard.close"
+                glyph={<IconClose />}
+                tone="accent"
+                onClick={() => void closeSetup()}
+              />
+            }
+          >
+            <OffsiteWizard ref={setupField} domain={wizard} settings={settings} setSettings={setSettings} save={save} t={t} hueIndex={hue} />
+          </InstanceWindow>
         )}
-      </Card>
-      {details && windowFor(details)}
-      {wizard && (
-        <InstanceWindow
-          title={titleOf(wizard)}
-          onClose={() => void closeSetup()}
-          footer={
-            <Button
-              label={t("offsite.wizard.close")}
-              labelKey="offsite.wizard.close"
-              glyph={<IconClose />}
-              tone="accent"
-              onClick={() => void closeSetup()}
-            />
-          }
-        >
-          <OffsiteWizard ref={setupField} domain={wizard} settings={settings} setSettings={setSettings} save={save} t={t} hueIndex={hueIndex} />
-        </InstanceWindow>
+      </div>
+
+      {!keptOff && (
+        <Card title={t("settings.offsiteLimits")} hint={t("settings.limitHint")} hueIndex={nextHue()}>
+          <Rows>
+            {([
+              ["offsiteLimitUpload", "settings.limitUpload"],
+              ["offsiteLimitDownload", "settings.limitDownload"],
+            ] as const).map(([key, label]) => (
+              <SettingRow key={key} label={t(label)} htmlFor={`offsite-${key}`}>
+                <RateField
+                  id={`offsite-${key}`}
+                  wrapperClassName="w-28"
+                  min={0}
+                  value={settings[key]}
+                  onChange={(e) => {
+                    const n = Math.max(0, parseInt(e.target.value, 10) || 0);
+                    setSettings((prev) => (prev ? { ...prev, [key]: n } : prev));
+                    debouncedSave(key, () => void save({ [key]: n } as Partial<Settings>, setLimSaveState, setLimSaveError));
+                  }}
+                  className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus"
+                />
+              </SettingRow>
+            ))}
+          </Rows>
+        </Card>
       )}
-    </div>
+    </>
   );
 }
