@@ -83,18 +83,16 @@ function Row({
         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-stone-text">{title}</div>
         {children}
       </div>
-      <div className="flex flex-wrap items-center gap-2 max-md:w-full max-md:ps-5 max-md:[&>*]:flex-1">{actions}</div>
+      <div className="flex flex-wrap items-center justify-end gap-2 max-md:w-full max-md:ps-5">{actions}</div>
     </li>
   );
 }
 
+const WHOLE = "text-sm text-stone-textSub wrap-break-word";
 // On a phone a row keeps to one line of detail; the rest is a tap away on its page.
-const SUB = "text-sm text-stone-textSub wrap-break-word max-md:truncate";
+const SUB = `${WHOLE} max-md:truncate`;
 // The height a finger needs, for the actions of a row on a touch screen.
 const TOUCH = "pointer-coarse:[--btn-h:2.75rem]";
-// Two long labels or three actions share a phone's row only cut short, so
-// each keeps the width of its label and the row breaks instead.
-const WRAPPING = `${TOUCH} max-md:basis-auto!`;
 const NAME_LINK = "min-w-0 wrap-anywhere hover:underline";
 
 function FailedRunRow({
@@ -160,10 +158,10 @@ function FailedRunRow({
       }
       actions={
         <>
-          <MoreMenu className={WRAPPING} label={name} actions={repeatable ? [resolved, viewErrors] : [resolved]} />
+          <MoreMenu className={TOUCH} label={name} actions={repeatable ? [resolved, viewErrors] : [resolved]} />
           {repeatable ? (
             <Button
-              className={WRAPPING}
+              className={TOUCH}
               label={t("breakdown.retry")}
               labelKey="breakdown.retry"
               glyph={<IconRetry />}
@@ -173,7 +171,7 @@ function FailedRunRow({
             />
           ) : (
             <Button
-              className={WRAPPING}
+              className={TOUCH}
               label={t("overview.needs.viewErrors")}
               labelKey="overview.needs.viewErrors"
               glyph={<IconEye />}
@@ -241,7 +239,7 @@ function UnprotectedRow({ item, t, onChanged }: { item: BackupItem; t: T; onChan
       actions={
         <>
           <MoreMenu
-            className={WRAPPING}
+            className={TOUCH}
             label={entryName(item, t)}
             actions={[
               {
@@ -256,7 +254,7 @@ function UnprotectedRow({ item, t, onChanged }: { item: BackupItem; t: T; onChan
           />
           {include ? (
             <Button
-              className={WRAPPING}
+              className={TOUCH}
               label={t("overview.needs.include")}
               labelKey="overview.needs.include"
               glyph={<IconBackupNow />}
@@ -266,7 +264,7 @@ function UnprotectedRow({ item, t, onChanged }: { item: BackupItem; t: T; onChan
             />
           ) : (
             <Button
-              className={WRAPPING}
+              className={TOUCH}
               label={t("zfs.replica.view")}
               labelKey="zfs.replica.view"
               glyph={<IconEye />}
@@ -360,7 +358,7 @@ function FailedCopyRow({ need, t, lang }: { need: Need & { is: "failedCopy" }; t
       actions={
         <>
           <MoreMenu
-            className={WRAPPING}
+            className={TOUCH}
             label={t("overview.needs.copyFailed")}
             actions={[
               { id: "retry", label: t("breakdown.retry"), glyph: <IconRetry />, onSelect: () => void retry() },
@@ -371,7 +369,7 @@ function FailedCopyRow({ need, t, lang }: { need: Need & { is: "failedCopy" }; t
             ]}
           />
           <Button
-            className={WRAPPING}
+            className={TOUCH}
             label={t("zfs.replica.view")}
             labelKey="zfs.replica.view"
             glyph={<IconEye />}
@@ -398,9 +396,9 @@ function FailedCopyRow({ need, t, lang }: { need: Need & { is: "failedCopy" }; t
 function CopyDecisionRow({ need }: { need: Need & { is: "copyDecision" } }) {
   const { title, body } = useCopyDecisionText(need.domain);
   return (
-    <Row testid="need-copy-decision" tone="warn" title={title} actions={<CopyDecisionActions domain={need.domain} className={WRAPPING} />}>
+    <Row testid="need-copy-decision" tone="warn" title={title} actions={<CopyDecisionActions domain={need.domain} className={TOUCH} />}>
       {/* Whole on a phone too: the row is where the decision is made. */}
-      <p className="text-sm text-stone-textSub wrap-break-word">{body}</p>
+      <p className={WHOLE}>{body}</p>
     </Row>
   );
 }
@@ -430,7 +428,7 @@ function AnomalyRow({ finding, t, lang }: { finding: AnomalyView; t: T; lang: st
         />
       }
     >
-      <p className={SUB}>{anomalySentence(finding, t, lang)}</p>
+      <p className={WHOLE}>{anomalySentence(finding, t, lang)}</p>
     </Row>
   );
 }
@@ -503,7 +501,7 @@ function RecoveryKitRow({ t }: { t: T }) {
             />
           ) : (
             <MoreMenu
-              className={WRAPPING}
+              className={TOUCH}
               label={t("recovery.nagTitle")}
               actions={[{ id: "stored", label: t("recovery.stored"), glyph: <IconConfirm />, onSelect: stored }]}
             />

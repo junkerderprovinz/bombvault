@@ -936,6 +936,12 @@ test("the overview on a phone names open findings first, among what needs the pe
   expect(order.indexOf("anomalies")).toBe(order.indexOf("history") + 1);
   await expect(page.getByRole("button", { name: "Quittieren" }).first()).toBeVisible();
   await expectNothingPansOrClips(page);
+
+  const finding = page.getByTestId("need-anomaly").first();
+  const cut = await finding.locator("p").evaluate((p) => p.scrollWidth - p.clientWidth);
+  expect(cut, "the sentence of a finding is cut off").toBeLessThanOrEqual(1);
+  const [button, row] = await Promise.all([finding.getByRole("button", { name: "Prüfen" }).boundingBox(), finding.boundingBox()]);
+  expect(button!.width, "a button takes the whole row").toBeLessThan(row!.width / 2);
 });
 
 test("the overview on a phone keeps notes out of what needs the person", async ({ page }, testInfo) => {
