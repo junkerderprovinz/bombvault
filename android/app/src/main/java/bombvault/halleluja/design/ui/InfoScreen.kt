@@ -36,7 +36,7 @@ private val GITHUB = Color(0xFF181717)
 private val INK = Color(0xFF161616)
 private const val BITCOIN = "bc1q078lt57t4n5zq5md3knz3ythum0w78zmjw5eda"
 
-// Goes up together with GLIMSTONE_REF in the Android workflow.
+// Goes up together with the dependency in app/build.gradle.kts.
 private const val GLIMSTONE = "5.3.4"
 
 @Composable

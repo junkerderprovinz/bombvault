@@ -103,8 +103,14 @@ android {
     }
 }
 
+// Without the engine the app would build and install, and do nothing.
+val engine = file("src/main/jniLibs/arm64-v8a/libbombvault.so")
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst { check(engine.exists()) { "Run scripts/build-phone-engine.sh before a release build." } }
+}
+
 dependencies {
-    implementation("io.github.junkerderprovinz:glimstone")
+    implementation("com.github.junkerderprovinz:glimstone:v5.3.4")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")

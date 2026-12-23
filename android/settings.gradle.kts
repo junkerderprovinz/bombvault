@@ -10,11 +10,12 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // GlimStone for Compose, built from its release tag.
+        maven("https://jitpack.io") {
+            content { includeModule("com.github.junkerderprovinz", "glimstone") }
+        }
     }
 }
-
-// GlimStone for Compose sits beside this repository until it has a release.
-includeBuild("../../gs-compose/packages/compose")
 
 rootProject.name = "BombVault"
 include(":app")
