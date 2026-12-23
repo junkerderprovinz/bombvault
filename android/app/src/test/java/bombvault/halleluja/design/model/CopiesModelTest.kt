@@ -146,6 +146,33 @@ class CopiesModelTest {
     }
 
     @Test
+    fun theCopiesOfAnotherInstallAreNeitherCountedNorRemoved() {
+        val shelf = Shelf()
+        val others = (18..21).map { CopyNames.of(at("2026-12-${it}T09:00:00")) }
+        others.forEach { shelf.files[it] = "{}" }
+        val copies = model(shelf)
+        copies.setPlan(CopyPlan(keep = 1))
+        assertTrue(copies.runIfDue())
+        servers = servers + Server("b", "Office", "https://office.lan/", null)
+        now = at("2026-12-22T03:00:00")
+        assertTrue(copies.runIfDue())
+
+        assertEquals(others + CopyNames.of(now), shelf.files.keys.toList())
+        assertEquals(listOf(now), copies.state.value.made)
+    }
+
+    @Test
+    fun theCopyWrittenLastBeforeAnUpdateStillCounts() {
+        val shelf = Shelf()
+        val values = MemoryValues()
+        val name = CopyNames.of(at("2026-12-21T03:00:00"))
+        shelf.files[name] = "{}"
+        values.put("copies.print", "$name 00ff")
+
+        assertEquals(listOf(at("2026-12-21T03:00:00")), model(shelf, values = values).state.value.made)
+    }
+
+    @Test
     fun aRunBeforeTheTimeWritesNothing() {
         val shelf = Shelf()
         val copies = model(shelf)

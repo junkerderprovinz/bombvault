@@ -108,6 +108,9 @@ data class PhoneRun(
     val running: Boolean get() = status == "running"
     val ok: Boolean get() = status == "success"
 
+    /** Whether something of it did not work, which a run that was stopped can have too. */
+    val hasFailures: Boolean get() = failed > 0 || status == "failed"
+
     /** How long it took in seconds, or 0 while it goes. */
     val seconds: Long get() = if (running) 0 else finishedAt - startedAt
 

@@ -2,7 +2,6 @@ package bombvault.halleluja.design.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
@@ -12,7 +11,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import bombvault.halleluja.design.R
@@ -26,6 +24,7 @@ import bombvault.halleluja.design.model.Span
 import bombvault.halleluja.design.model.Timing
 import io.github.junkerderprovinz.glimstone.GlimBadge
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
+import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimSkeletonRow
@@ -37,16 +36,13 @@ private const val FIRST_APPS = 4
 @Composable
 fun BackupScreen(c: AppController) = TabPage(c, stringResource(R.string.ui_tab_backup), FAB_ROOM) {
     val ui by c.backup.state.collectAsState()
+    val gone by c.cleanup.gone.collectAsState()
     if (ui.hero == Hero.Running) RunCard(c, ui)
     PlansCard(c)
     Card(stringResource(R.string.ui_card_quick)) {
-        ListRow(stringResource(R.string.ui_quick_missing), glyph = GlimGlyphs.backupNow, onClick = { c.window = Window.Quick(Lot.Missing) }) {
-            if (ui.loaded) LotBadge(ui.missing.size)
-        }
-        ListRow(stringResource(R.string.ui_quick_updated), glyph = GlimGlyphs.update, onClick = { c.window = Window.Quick(Lot.Updated) }) {
-            if (ui.loaded) LotBadge(ui.updated.size)
-        }
-        ListRow(stringResource(R.string.ui_quick_gone), glyph = GlimGlyphs.prune, onClick = { c.window = Window.Quick(Lot.Removed) })
+        QuickRow(c, stringResource(R.string.ui_quick_missing), GlimGlyphs.backupNow, Lot.Missing, if (ui.loaded) ui.missing.size else null)
+        QuickRow(c, stringResource(R.string.ui_quick_updated), GlimGlyphs.update, Lot.Updated, if (ui.loaded) ui.updated.size else null)
+        QuickRow(c, stringResource(R.string.ui_quick_gone), GlimGlyphs.prune, Lot.Removed, gone)
     }
     AppsCard(c, ui)
     Card(stringResource(R.string.ui_card_folders)) {
@@ -63,7 +59,7 @@ fun BackupScreen(c: AppController) = TabPage(c, stringResource(R.string.ui_tab_b
     }
     Card(stringResource(R.string.ui_group_phone)) {
         ListRow(
-            stringResource(R.string.ui_wifi_name), glyph = GlimGlyphs.network,
+            stringResource(R.string.ui_wifi_name), glyph = WifiGlyph,
             sub = if (ui.root) pluralStringResource(R.plurals.ui_networks, ui.wifiSaved, ui.wifiSaved) else stringResource(R.string.ui_needs_root),
         ) { GlimSwitch(stringResource(R.string.ui_wifi_switch), ui.root && c.wifi, if (ui.root) c::setWifi else null, hideLabel = true) }
         PhoneRecord.entries.forEach { r ->
@@ -150,7 +146,7 @@ private fun AppsCard(c: AppController, ui: BackupUi) {
         if (!ui.loaded) repeat(FIRST_APPS) { GlimSkeletonRow(index = it) }
         if (none) {
             GlimEmptyState(stringResource(R.string.ui_apps_none), art = GlimPictures.empty, nested = true) {
-                Btn(stringResource(R.string.ui_apps_pick), GlimGlyphs.add, { c.window = Window.PickApps }, key = true)
+                Btn(stringResource(R.string.ui_apps_pick), GlimGlyphs.add, { c.window = Window.PickApps }, main = true, key = true)
             }
             return@Card
         }
@@ -160,13 +156,13 @@ private fun AppsCard(c: AppController, ui: BackupUi) {
             val out = id in ui.excluded
             MarkRow(c, id, app.label, backupSub(app, out), dim = out, lead = { AppIcon(id, app.label) }) { c.window = Window.OneApp(id, fromList = false) }
         }
-        if (ui.apps.size > FIRST_APPS) AllAppsButton(c, ui.apps.size)
+        if (ui.apps.size > FIRST_APPS) CardActions { AllAppsButton(c, ui.apps.size) }
     }
 }
 
 @Composable
 fun AllAppsButton(c: AppController, count: Int) =
-    Btn(stringResource(R.string.ui_apps_all, count), GlimGlyphs.search, { c.window = Window.AllApps }, Modifier.fillMaxWidth(), key = true)
+    Btn(stringResource(R.string.ui_apps_all, count), GlimGlyphs.search, { c.window = Window.AllApps })
 
 /** A row a long press marks. While rows are marked a tap marks too, and otherwise it does [onOpen]. */
 @Composable
@@ -186,9 +182,12 @@ fun MarkRow(
     longClickLabel = stringResource(R.string.ui_sel_mark),
 )
 
-/** How many apps a quick action would take, or that it has none left. */
+/** A quick action with how many apps it would take, or that it has none left. [count] is null until that is known. */
 @Composable
-fun LotBadge(count: Int) = if (count == 0) OkBadge(stringResource(R.string.ui_quick_done)) else GlimBadge(count.toString())
+fun QuickRow(c: AppController, name: String, glyph: GlimGlyphData, lot: Lot, count: Int?) =
+    TipRow(name, null, glyph, onClick = { c.window = Window.Quick(lot) }) {
+        if (count == 0) OkBadge(stringResource(R.string.ui_quick_done)) else if (count != null) GlimBadge(count.toString())
+    }
 
 @Composable
 fun BackupMarked(c: AppController) {
@@ -203,7 +202,7 @@ fun BoxScope.BackupFab(c: AppController) = Fab(
     stringResource(R.string.ui_fab_backup), GlimGlyphs.add,
     listOf(
         FabEntry(stringResource(R.string.ui_plan_new), GlimGlyphs.schedules) { c.window = Window.NewPlan },
-        FabEntry(stringResource(R.string.ui_folder_add), GlimGlyphs.folder) { c.window = Window.PickFolder(FolderUse.Backup) },
+        FabEntry(stringResource(R.string.ui_folder_add), GlimGlyphs.folderAdd) { c.window = Window.PickFolder(FolderUse.Backup) },
         FabEntry(stringResource(R.string.ui_backup_now), GlimGlyphs.backupNow, main = true, onClick = c::backupNow),
     ),
 )

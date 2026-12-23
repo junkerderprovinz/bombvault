@@ -5,6 +5,11 @@ import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.text.format.DateUtils
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -21,6 +26,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 @Composable
 fun appLocale(): Locale = LocalConfiguration.current.locales[0]
@@ -28,9 +34,25 @@ fun appLocale(): Locale = LocalConfiguration.current.locales[0]
 @Composable
 fun sizeOf(bytes: Long): String = sizeText(bytes, appLocale())
 
+/** How long ago [seconds] was, which moves on with the clock while it is on screen. */
 @Composable
-fun timeAgo(seconds: Long): String =
-    DateUtils.getRelativeTimeSpanString(seconds * 1000, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS).toString()
+fun timeAgo(seconds: Long): String {
+    val at = seconds * 1000
+    var now by remember(seconds) { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(seconds) {
+        while (true) {
+            delay(nextAgeIn(now - at))
+            now = System.currentTimeMillis()
+        }
+    }
+    return DateUtils.getRelativeTimeSpanString(at, now, DateUtils.SECOND_IN_MILLIS).toString()
+}
+
+/** The milliseconds until an [age] in milliseconds reads differently, in seconds at first and then in minutes. */
+internal fun nextAgeIn(age: Long): Long {
+    val step = if (age < DateUtils.MINUTE_IN_MILLIS) DateUtils.SECOND_IN_MILLIS else DateUtils.MINUTE_IN_MILLIS
+    return step - age.mod(step)
+}
 
 /** [timeAgo] inside a sentence. From a week on it is a date, which keeps its capital. */
 @Composable

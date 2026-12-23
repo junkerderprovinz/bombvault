@@ -40,6 +40,39 @@ class PhraseFieldsTest {
     }
 
     @Test
+    fun fastTypingIsNeverReplacedByWhatWasTypedBefore() {
+        val typing = PhraseTyping(PhraseFields())
+        for (text in listOf("h", "hu", "hun", "hund")) assertEquals(emptyList<Int>(), typing.type(0, text))
+        assertEquals("hund", typing.fields.words[0])
+        assertEquals(emptyList<Int>(), typing.show(typing.fields))
+    }
+
+    @Test
+    fun aWordTypedRightAfterAnotherKeepsBoth() {
+        val typing = PhraseTyping(PhraseFields())
+        typing.type(0, "hund")
+        typing.type(1, "k")
+        assertEquals(listOf("hund", "k"), typing.fields.words.take(2))
+    }
+
+    @Test
+    fun aPasteRewritesTheFieldsItFills() {
+        val typing = PhraseTyping(PhraseFields())
+        assertEquals(listOf(10, 11), typing.type(10, "one two three"))
+        assertEquals(3, typing.fields.tooMany)
+        assertEquals(emptyList<Int>(), typing.type(10, "one"))
+        assertEquals(3, typing.fields.tooMany)
+    }
+
+    @Test
+    fun wordsFromElsewhereShowInTheFieldsTheyChange() {
+        val typing = PhraseTyping(PhraseFields())
+        typing.type(0, "word")
+        assertEquals(listOf(1), typing.show(typing.fields.put(1, "more")))
+        assertEquals("more", typing.fields.words[1])
+    }
+
+    @Test
     fun aDesktopKeyIsKnownInBlocksAndInOnePiece() {
         val hex = "0123456789abcdef".repeat(4)
         assertTrue(isDesktopKey(hex))

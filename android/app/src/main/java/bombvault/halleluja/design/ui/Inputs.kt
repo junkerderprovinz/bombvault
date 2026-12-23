@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.PhraseFields
+import bombvault.halleluja.design.model.PhraseTyping
 import bombvault.halleluja.design.model.phraseWords
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphData
@@ -246,12 +248,21 @@ fun PhraseGrid(label: String, fields: PhraseFields, onChange: (PhraseFields) -> 
             color = if (fields.complete) c.statusOkText else c.stoneTextMuted,
         )
     }
-    val current by rememberUpdatedState(fields)
+    val typing = remember { PhraseTyping(fields) }
+    val states = remember { fields.words.map { TextFieldState(it) } }
     val change by rememberUpdatedState(onChange)
+    fun write(at: List<Int>) = at.forEach { states[it].setTextAndPlaceCursorAtEnd(typing.fields.words[it]) }
+    SideEffect { write(typing.show(fields)) }
     Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
         fields.words.indices.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-                row.forEach { i -> WordField(i, fields.words[i], Modifier.weight(1f), last = i == fields.words.lastIndex) { change(current.put(i, it)) } }
+                row.forEach { i ->
+                    WordField(i, states[i], Modifier.weight(1f), last = i == fields.words.lastIndex) { text ->
+                        val before = typing.fields
+                        write(typing.type(i, text))
+                        if (typing.fields != before) change(typing.fields)
+                    }
+                }
             }
         }
     }
@@ -260,20 +271,17 @@ fun PhraseGrid(label: String, fields: PhraseFields, onChange: (PhraseFields) -> 
 
 /** The field for the word at [index] of a phrase, with its number in front. The keyboard leads on to the next one except from the [last]. */
 @Composable
-fun WordField(index: Int, word: String, modifier: Modifier, last: Boolean, onType: (String) -> Unit) {
-    val state = rememberTextFieldState(word)
+fun WordField(index: Int, state: TextFieldState, modifier: Modifier, last: Boolean, onType: (String) -> Unit) {
     val type by rememberUpdatedState(onType)
-    val shown by rememberUpdatedState(word)
     val focus = LocalFocusManager.current
-    LaunchedEffect(word) { if (phraseWords(state.text.toString()).singleOrNull().orEmpty() != word) state.setTextAndPlaceCursorAtEnd(word) }
     LaunchedEffect(state) {
-        snapshotFlow { state.text.toString() }.drop(1).collect { text ->
-            val typed = phraseWords(text)
-            if (typed.size > 1 || typed.singleOrNull().orEmpty() != shown) type(text)
-            if (typed.size > 1 && typed.first() == shown) state.setTextAndPlaceCursorAtEnd(shown)
-            if (typed.size == 1 && text.last().isWhitespace()) {
-                state.setTextAndPlaceCursorAtEnd(typed.single())
-                focus.moveFocus(FocusDirection.Next)
+        snapshotFlow { state.text.toString() }.drop(1).collect {
+            val text = state.text.toString()
+            type(text)
+            val word = phraseWords(text).singleOrNull()
+            if (word != null && text.last().isWhitespace()) {
+                state.setTextAndPlaceCursorAtEnd(word)
+                if (!last) focus.moveFocus(FocusDirection.Next)
             }
         }
     }

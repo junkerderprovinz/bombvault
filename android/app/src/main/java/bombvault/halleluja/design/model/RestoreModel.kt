@@ -72,6 +72,8 @@ data class RestoreUi(
 ) {
     val run: BackupRun? get() = runs.getOrNull(chosen)
 
+    fun runAt(at: Long): BackupRun? = runs.firstOrNull { it.at == at }
+
     /** The apps the chosen backup can install that are not on the phone. */
     val missing: List<String> get() = installers().filter { it.packageName !in installed }.map { it.packageName }
 
@@ -95,7 +97,7 @@ data class RestoreUi(
 
 /** What Wiederherstellen shows: the backups the engine holds and the way back. */
 class RestoreModel(private val api: EngineApi, private val store: PhoneStore, private val phone: ThisPhone) {
-    private val ui = MutableStateFlow(RestoreUi())
+    private val ui = MutableStateFlow(RestoreUi(sheet = store.restoreProblem.takeIf { it.isNotEmpty() }?.let(::untold)))
     val state: StateFlow<RestoreUi> = ui
 
     suspend fun refresh() {
@@ -142,6 +144,9 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
         refresh()
     }
 
+    /** Chooses the backup that ended [at], if it is still there. */
+    fun chooseAt(at: Long) = ui.update { s -> s.runs.indexOfFirst { it.at == at }.takeIf { it >= 0 }?.let { s.copy(chosen = it) } ?: s }
+
     /** Opens the window for a lot, or for what is [picked]: apps by package, folders by their set, the Wi-Fi networks by [RestoreUi.WIFI] and records by their part. */
     fun open(scope: Scope, picked: Set<String> = emptySet()) = ui.update { s ->
         val run = s.run ?: return@update s
@@ -167,7 +172,10 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
         )
     }
 
-    fun close() = ui.update { it.copy(sheet = null) }
+    fun close() {
+        store.restoreProblem = ""
+        ui.update { it.copy(sheet = null) }
+    }
 
     fun togglePart(part: Part) = sheet { it.copy(parts = if (part in it.parts) it.parts - part else it.parts + part) }
 
@@ -175,26 +183,44 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
 
     fun target(path: String?) = sheet { it.copy(target = path) }
 
+    /** Brings back what the window lists. One thing that fails does not keep the rest from coming back. */
     suspend fun restore() {
         val s = ui.value
         val sheet = s.sheet ?: return
         val run = s.run ?: return
+        store.restoreProblem = ""
         sheet { it.copy(phase = Sheet.Phase.Running, percent = 0, problem = null) }
-        try {
-            restoreApps(s, sheet, run)
-            for (folder in sheet.folders) restoreFolder(folder, sheet.target)
-            if (sheet.wifi) {
+        val failed = mutableListOf<String>()
+        for (folder in sheet.folders) failed += problemOf("${folder.name}: ") { restoreFolder(folder, sheet.target) }
+        if (sheet.wifi) {
+            failed += problemOf {
                 api.restoreWifi()
                 follow {}
             }
-            if (sheet.records.isNotEmpty()) {
+        }
+        if (sheet.records.isNotEmpty()) {
+            failed += problemOf {
                 api.restoreVersions(sheet.records.map { it.id })
                 follow {}
             }
-            sheet { it.copy(phase = Sheet.Phase.Done, percent = 100) }
-        } catch (e: EngineRefused) {
-            sheet { it.copy(phase = Sheet.Phase.Error, problem = e.message) }
         }
+        // The device IDs of the apps restart the phone, which would cut off whatever came after them.
+        if (sheet.packages.isNotEmpty() && sheet.parts.isNotEmpty()) failed += problemOf { restoreApps(s, sheet, run) }
+        if (failed.isEmpty()) {
+            sheet { it.copy(phase = Sheet.Phase.Done, percent = 100) }
+            return
+        }
+        val problem = failed.distinct().joinToString("\n")
+        // That restart also takes the window away, maybe before anyone read it.
+        store.restoreProblem = problem
+        ui.update { it.copy(sheet = (it.sheet ?: sheet).copy(phase = Sheet.Phase.Error, problem = problem)) }
+    }
+
+    private inline fun problemOf(what: String = "", work: () -> Unit): List<String> = try {
+        work()
+        emptyList()
+    } catch (e: EngineRefused) {
+        listOf(what + e.message)
     }
 
     private suspend fun restoreApps(s: RestoreUi, sheet: Sheet, run: BackupRun) {
@@ -213,7 +239,7 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
             val now = api.status().run
             onPercent(now.percent())
             if (!now.running) {
-                now.errors.firstOrNull()?.let { throw EngineRefused(it) }
+                if (now.errors.isNotEmpty()) throw EngineRefused(now.errors.joinToString("\n"))
                 return
             }
             delay(POLL_MS)
@@ -233,6 +259,8 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
             delay(POLL_MS)
         }
     }
+
+    private fun untold(problem: String) = Sheet(Scope.Picked, emptyList(), emptyList(), wifi = false, records = emptyList(), held = emptySet(), phase = Sheet.Phase.Error, problem = problem)
 
     private inline fun sheet(to: (Sheet) -> Sheet) = ui.update { s -> s.sheet?.let { s.copy(sheet = to(it)) } ?: s }
 

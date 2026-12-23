@@ -153,10 +153,11 @@ func (e *Engine) forceStop(ctx context.Context, app App) error {
 
 var errWritten = errors.New("written")
 
-// writtenSince is whether something below paths changed after since, apart from
-// excludes. Looking for the app's processes would miss one that has a name of
-// its own or that ended again before the check.
-func writtenSince(paths, excludes []string, since time.Time) bool {
+// writtenBetween is whether something below paths changed after from and until
+// to, apart from excludes. Looking for the app's processes would miss one that
+// has a name of its own or that ended again before the check. A file dated
+// ahead of the clock would count as changed in every backup.
+func writtenBetween(paths, excludes []string, from, to time.Time) bool {
 	return slices.ContainsFunc(paths, func(root string) bool {
 		return filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 			if p == root && errors.Is(err, fs.ErrNotExist) {
@@ -171,7 +172,8 @@ func writtenSince(paths, excludes []string, since time.Time) bool {
 				}
 				return nil
 			}
-			if info, err := d.Info(); err != nil || info.ModTime().After(since) {
+			info, err := d.Info()
+			if err != nil || info.ModTime().After(from) && !info.ModTime().After(to) {
 				return errWritten
 			}
 			return nil
@@ -224,14 +226,14 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 		excludes := cacheExcludes(paths, part)
 		since := time.Now()
 		res, err := e.Repo.Backup(ctx, paths, tags, excludes)
-		if err == nil && canWake && needsStop([]Part{part}) && writtenSince(paths, excludes, since) {
+		if err == nil && canWake && needsStop([]Part{part}) && writtenBetween(paths, excludes, since, time.Now()) {
 			canWake = false
-			torn := res.SnapshotID
+			// The torn copy goes first, or the second read would count its files against
+			// it, and a cancelled run must not leave it as the newest one.
+			_ = e.Repo.Drop(context.WithoutCancel(ctx), res.SnapshotID)
 			if err = e.forceStop(ctx, app); err == nil {
 				res, err = e.Repo.Backup(ctx, paths, tags, excludes)
 			}
-			// A cancelled run must not leave the torn copy as the newest one.
-			_ = e.Repo.Drop(context.WithoutCancel(ctx), torn)
 		}
 		if err != nil {
 			return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)

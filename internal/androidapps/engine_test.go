@@ -214,8 +214,9 @@ func TestBackupReadsAnAppThatWroteMeanwhileAgain(t *testing.T) {
 	}
 	stop := l.index("/system/bin/am force-stop org.example.notes")
 	first, second := l.index("restic backup "+app.DataDir), l.last("restic backup "+app.DataDir)
-	if first < 0 || stop < first || second < stop || l.index("restic drop ") < second {
-		t.Fatalf("want the data read again behind a forced stop and the first copy dropped: %v", l.lines)
+	drop := l.index("restic drop ")
+	if first < 0 || drop < first || stop < first || second < stop || second < drop {
+		t.Fatalf("want the first copy dropped and the data read again behind a forced stop: %v", l.lines)
 	}
 	if at := l.index("restic backup /data/user_de"); at < 0 || at != l.last("restic backup /data/user_de") {
 		t.Fatalf("a stopped app is read once: %v", l.lines)
@@ -229,6 +230,21 @@ func TestBackupReadsAnAppOnceWhenOnlyItsCacheChanged(t *testing.T) {
 	e, l, _, repo := newEngine(t)
 	app, write := writingApp(t, "cache/x")
 	repo.reading = write
+	if _, err := e.BackupApp(context.Background(), app, []androidapps.Part{androidapps.PartData}); err != nil {
+		t.Fatal(err)
+	}
+	if l.index("restic backup") != l.last("restic backup") || l.index("/system/bin/am force-stop") >= 0 {
+		t.Fatalf("want one read and no forced stop: %v", l.lines)
+	}
+}
+
+func TestBackupReadsAnAppOnceWhenAFileIsDatedInTheFuture(t *testing.T) {
+	e, l, _, _ := newEngine(t)
+	app, _ := writingApp(t, "databases/a.db")
+	ahead := time.Now().AddDate(1, 0, 0)
+	if err := os.Chtimes(filepath.Join(app.DataDir, "databases/a.db"), ahead, ahead); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := e.BackupApp(context.Background(), app, []androidapps.Part{androidapps.PartData}); err != nil {
 		t.Fatal(err)
 	}

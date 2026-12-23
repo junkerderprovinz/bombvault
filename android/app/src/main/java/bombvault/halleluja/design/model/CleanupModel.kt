@@ -71,6 +71,11 @@ class CleanupModel(
     private val ui = MutableStateFlow(CleanupUi())
     val state: StateFlow<CleanupUi> = ui
 
+    private val removed = MutableStateFlow<Int?>(null)
+
+    /** How many apps are gone from the phone while their backups are kept, or null until the engine has said. */
+    val gone: StateFlow<Int?> = removed
+
     private val repo get() = store.storage?.repo ?: ""
 
     /** Lists what may go and chooses all but the [KEEP] newest of it, or follows a clean-up that is under way. */
@@ -81,6 +86,14 @@ class CleanupModel(
 
     /** Lists the apps that are gone from the phone, or follows a clean-up that is under way. */
     suspend fun openRemoved() = open { CleanupUi(CleanupUi.Phase.Choose, removed = api.removedApps(repo)) }
+
+    suspend fun count() {
+        try {
+            removed.value = api.removedApps(repo).size
+        } catch (_: EngineRefused) {
+            // The last count stays until the engine answers again.
+        }
+    }
 
     private suspend fun open(read: suspend () -> CleanupUi) {
         ui.value = CleanupUi()

@@ -76,9 +76,11 @@ private fun KeyCard(c: AppController, ui: MoveUi) {
                 val text = c.host.paste()
                 if (isDesktopKey(text)) c.moveLook(text) else if (text.isNotBlank()) fields = fields.put(0, text)
             }
-            Btn(stringResource(R.string.ui_pair_paste), GlimGlyphs.paste, paste, Modifier.fillMaxWidth(), key = true)
             val ready = fields.complete || isDesktopKey(fields.phrase)
-            Btn(stringResource(R.string.ui_move_open), GlimGlyphs.unlock, if (ready) ({ c.moveLook(fields.phrase) }) else null, Modifier.fillMaxWidth(), main = true, key = true)
+            CardActions {
+                Btn(stringResource(R.string.ui_pair_paste), GlimGlyphs.paste, paste, key = true)
+                Btn(stringResource(R.string.ui_move_open), GlimGlyphs.unlock, if (ready) ({ c.moveLook(fields.phrase) }) else null, main = true, key = true)
+            }
         }
     }
 }
@@ -114,7 +116,7 @@ private fun Found(c: AppController, ui: MoveUi) {
                 TipRow(stringResource(R.string.ui_move_plans), stringResource(R.string.ui_move_plans_tip), GlimGlyphs.schedules, picked = ui.settings, onClick = { c.move.setSettings(!ui.settings) })
             }
             if (ui.root && phone.wifi) {
-                TipRow(stringResource(R.string.ui_wifi_name), null, GlimGlyphs.network, picked = ui.wifi, onClick = { c.move.setWifi(!ui.wifi) })
+                TipRow(stringResource(R.string.ui_wifi_name), null, WifiGlyph, picked = ui.wifi, onClick = { c.move.setWifi(!ui.wifi) })
             }
             ui.movableRecords.forEach { r -> TipRow(recordName(r), null, recordGlyph(r), picked = r in ui.records, onClick = { c.move.toggleRecord(r) }) }
         }

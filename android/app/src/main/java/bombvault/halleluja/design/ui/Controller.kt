@@ -42,14 +42,15 @@ import bombvault.halleluja.design.model.RestoreModel
 import bombvault.halleluja.design.model.RootStep
 import bombvault.halleluja.design.model.ScheduleModel
 import bombvault.halleluja.design.model.ServerJob
-import bombvault.halleluja.design.model.ServerView
+import bombvault.halleluja.design.model.ServerModel
+import bombvault.halleluja.design.model.ServerReports
+import bombvault.halleluja.design.model.ServerUi
 import bombvault.halleluja.design.model.Storage
 import bombvault.halleluja.design.model.StorageModel
 import bombvault.halleluja.design.model.StorageRoomModel
 import bombvault.halleluja.design.model.Theme
 import bombvault.halleluja.design.model.Timing
 import bombvault.halleluja.design.model.noteBlocks
-import bombvault.halleluja.design.model.readActivity
 import bombvault.halleluja.design.model.releasesToShow
 import bombvault.halleluja.design.moveModel
 import bombvault.halleluja.design.phoneName
@@ -66,6 +67,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.io.File
 
 sealed interface PairUi {
     data class Form(val refused: PhraseError? = null) : PairUi
@@ -77,14 +79,8 @@ sealed interface PairUi {
     data class Done(val name: String) : PairUi
 }
 
-sealed interface ServerUi {
-    data object Asking : ServerUi
-    data object Unreachable : ServerUi
-    data class Ready(val view: ServerView) : ServerUi
-}
-
-/** Apps a quick action backs up together. */
-enum class Lot { Missing, Updated, Removed }
+/** Apps a quick action takes together: [Lost] and [Newer] come back, the others are about backups. */
+enum class Lot { Missing, Updated, Removed, Lost, Newer }
 
 /** What a folder is chosen for. */
 enum class FolderUse { Storage, Backup, Restore, Move }
@@ -95,6 +91,9 @@ sealed interface Window {
     data class OneApp(val packageName: String, val fromList: Boolean) : Window
     data object PickApps : Window
     data class Quick(val lot: Lot) : Window
+
+    /** The backup that ended [at]. */
+    data class Stand(val at: Long) : Window
     data object NewPlan : Window
 
     /** The protection and the note of the chosen backup. */
@@ -118,6 +117,29 @@ internal fun pageBefore(route: String, entry: String, tab: String): String? = wh
     '/' in route -> route.substringBeforeLast('/')
     route != AppController.OVERVIEW && route != AppController.WELCOME -> AppController.OVERVIEW
     else -> null
+}
+
+/** The way into the settings, for Back to lead out of them again. */
+internal class SettingsWay {
+    private var tab = AppController.OVERVIEW
+    private var entry = ""
+
+    /** Notes that the gear or a link opened [page] from [from]. */
+    fun opened(page: String, from: String) {
+        tab = from
+        entry = page
+    }
+
+    /** Whoever sees the list of settings goes on from there, whatever was opened first. */
+    fun shown(route: String) {
+        if (route == AppController.SETTINGS) entry = ""
+    }
+
+    fun forget() {
+        entry = ""
+    }
+
+    fun before(route: String): String? = pageBefore(route, entry, tab)
 }
 
 /** The state of the screens and what they ask of the engine and the activity. */
@@ -145,6 +167,7 @@ class AppController(
     val recovery = recoveryModel(context, api)
     val signIn = signInModel(context, api)
     val cloud = CloudModel(api)
+    private val servers = ServerModel(host::activity, host::ask, ServerReports(File(context.filesDir, "reports")))
     val toasts = GlimToastState()
 
     /** The rows of the page the person marked by a long press. */
@@ -202,15 +225,11 @@ class AppController(
 
     var window by mutableStateOf<Window?>(null)
 
-    // The gear opens the settings from any tab, and Back leads there again.
-    private var tab = OVERVIEW
-    private var entry = ""
+    private val way = SettingsWay()
 
     fun go(to: String) {
         if (to.startsWith(SETTINGS) && !route.startsWith(SETTINGS)) {
-            val fromTab = route != WELCOME && !moving
-            if (fromTab) tab = route
-            entry = if (fromTab) to else ""
+            if (route != WELCOME && !moving) way.opened(to, route) else way.forget()
         }
         show(to)
     }
@@ -220,6 +239,7 @@ class AppController(
         window = null
         if (moving && to != MOVE && !to.startsWith(STORAGE)) leaveMove()
         route = to
+        way.shown(to)
     }
 
     /** One level up, or false on the first page, where Back leaves the app. */
@@ -232,7 +252,7 @@ class AppController(
                 show(if (moving) MOVE else STORAGE)
                 window = Window.PickPlace(up)
             }
-            else -> show(pageBefore(route, entry, tab) ?: return false)
+            else -> show(way.before(route) ?: return false)
         }
         return true
     }
@@ -454,6 +474,7 @@ class AppController(
             if (window == Window.Cleanup || window == Window.Quick(Lot.Removed)) window = null
             sayText(many(text, count))
             restore.refresh()
+            cleanup.count()
         }
     }
 
@@ -721,10 +742,9 @@ class AppController(
     fun serverUi(server: Server): ServerUi = asked[server.id] ?: ServerUi.Asking
 
     suspend fun loadServer(server: Server) {
-        val answer = host.activity(server)
-        val view = if (answer.status == 200) readActivity(answer.body) else null
-        asked = asked + (server.id to if (view == null) ServerUi.Unreachable else ServerUi.Ready(view))
-        if (view != null) openPoints.server(server.id, server.name, view)
+        val ui = servers.look(server)
+        asked = asked + (server.id to ui)
+        if (ui is ServerUi.Ready) openPoints.server(server.id, server.name, ui.report.view)
     }
 
     /** Asks [server] for a login on its receiver and returns the address of this phone's folder there, or null. */
@@ -736,6 +756,7 @@ class AppController(
     fun unpair(server: Server) {
         host.unpair(server)
         openPoints.forgetServer(server.id)
+        servers.forget(server)
         say(R.string.ui_unpaired, server.name)
     }
 

@@ -162,6 +162,42 @@ func TestADeviceIDForAnAppWithoutAnEntryGetsANewOne(t *testing.T) {
 	}
 }
 
+func TestTheDeviceIDsGoIntoANewFileThatTakesThePlaceOfTheOldOne(t *testing.T) {
+	e, _, _, repo, file := ssaidEngine(t, ssaidXML)
+	permissionsBackup(repo, `{"package":"org.example.notes","granted":[],"ssaid":"0123456789abcdef"}`)
+	e.RestoreSSAID = true
+	if err := e.RestoreApp(context.Background(), notes, []androidapps.Part{androidapps.PartPermissions}); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(file, 0o640); err != nil { //nolint:gosec // G302: a mode the engine would not pick itself
+		t.Fatal(err)
+	}
+	before, err := os.Stat(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := filepath.Join(t.TempDir(), "old.xml")
+	if err := os.Link(file, old); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.WriteSSAID(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(old); string(b) != ssaidXML { //nolint:gosec // G304: a file of the test
+		t.Fatalf("the old file was written to: %s", b)
+	}
+	after, err := os.Stat(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after.Mode() != before.Mode() {
+		t.Fatalf("mode %v, want %v", after.Mode(), before.Mode())
+	}
+	if left, _ := os.ReadDir(filepath.Dir(file)); len(left) != 1 {
+		t.Fatalf("something stayed beside the file: %v", left)
+	}
+}
+
 func TestTheBinaryFormatIsWrittenBackAsBinary(t *testing.T) {
 	e, _, run, repo, file := ssaidEngine(t, "ABX\x00"+ssaidXML)
 	e.Runner = abxRunner{run}

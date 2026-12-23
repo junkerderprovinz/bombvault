@@ -4,7 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -25,7 +26,6 @@ import io.github.junkerderprovinz.glimstone.GlimArt
 import io.github.junkerderprovinz.glimstone.GlimArtData
 import io.github.junkerderprovinz.glimstone.GlimCard
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
-import io.github.junkerderprovinz.glimstone.GlimGlyphData
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimNotice
@@ -47,15 +47,15 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
     if (noBackups(c, host, ui)) return@TabPage
     val run = ui.run ?: return@TabPage
     Card(stringResource(R.string.ui_card_stand), stringResource(R.string.ui_restore_tip)) {
-        ListRow(whenText(run.at), sub = listOfNotNull(contentsOf(run), run.by?.note?.ifEmpty { null }).joinToString(" · "), onClick = { c.window = Window.OneBackup }) {
+        ListRow(whenText(run.at), glyph = GlimGlyphs.clock, sub = listOfNotNull(contentsOf(run), run.by?.note?.ifEmpty { null }).joinToString(" · "), onClick = { c.window = Window.OneBackup }) {
             if (run.protected) OkBadge(stringResource(R.string.ui_protected))
         }
         Btn(stringResource(R.string.ui_change), GlimGlyphs.pencil, { c.go(AppController.HISTORY) }, Modifier.fillMaxWidth(), key = true)
     }
     if (run.packages.isNotEmpty()) {
         Card(stringResource(R.string.ui_card_quick)) {
-            QuickRow(c, stringResource(R.string.ui_quick_back), GlimGlyphs.restore, ui.missing)
-            QuickRow(c, stringResource(R.string.ui_quick_newer), GlimGlyphs.updateAvailable, ui.newer)
+            QuickRow(c, stringResource(R.string.ui_quick_back), GlimGlyphs.restore, Lot.Lost, ui.missing.size)
+            QuickRow(c, stringResource(R.string.ui_quick_newer), GlimGlyphs.updateAvailable, Lot.Newer, ui.newer.size)
         }
         Card(stringResource(R.string.ui_restore_apps)) {
             ListMarks(c, run.packages) { marked, of -> pluralStringResource(R.plurals.ui_marks_apps, of, marked, of) }
@@ -63,7 +63,7 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
                 val label = ui.labels[id]?.label ?: id
                 MarkRow(c, id, label, stored(run.versionOf(id), backupsText(ui.backupsOf(id).size)), lead = { AppIcon(id, label) }) { c.window = Window.OneApp(id, fromList = false) }
             }
-            if (run.packages.size > FIRST_APPS) AllAppsButton(c, run.packages.size)
+            if (run.packages.size > FIRST_APPS) CardActions { AllAppsButton(c, run.packages.size) }
         }
     }
     val hint = { c.say(R.string.ui_tap_hold_hint) }
@@ -77,16 +77,11 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
     if (networks || ui.records.isNotEmpty()) {
         Card(stringResource(R.string.ui_group_phone)) {
             ListMarks(c, listOfNotNull(RestoreUi.WIFI.takeIf { networks }) + ui.records.keys.map { it.engine }) { marked, of -> pluralStringResource(R.plurals.ui_marks_phone, of, marked, of) }
-            if (networks) MarkRow(c, RestoreUi.WIFI, stringResource(R.string.ui_wifi_name), timeAgo(ui.wifi.lastBackup), opens = false, lead = { Tile(GlimGlyphs.network) }, onOpen = hint)
+            if (networks) MarkRow(c, RestoreUi.WIFI, stringResource(R.string.ui_wifi_name), timeAgo(ui.wifi.lastBackup), opens = false, lead = { Tile(WifiGlyph) }, onOpen = hint)
             ui.records.forEach { (r, last) -> MarkRow(c, r.engine, recordName(r), timeAgo(last.at), opens = false, lead = { Tile(recordGlyph(r)) }, onOpen = hint) }
         }
     }
 }
-
-/** A lot of apps that comes back in one go, or nothing to press while the backup holds none. */
-@Composable
-private fun QuickRow(c: AppController, name: String, glyph: GlimGlyphData, apps: List<String>) =
-    ListRow(name, glyph = glyph, onClick = if (apps.isEmpty()) null else ({ c.restore.open(Scope.Picked, apps.toSet()) })) { LotBadge(apps.size) }
 
 /** The release of an app in a backup, where the backup knows it, and then [more]. */
 @Composable
@@ -95,20 +90,23 @@ fun stored(version: String, more: String): String = if (version.isEmpty()) more 
 private fun shownApps(ui: RestoreUi): List<String> = ui.run?.packages.orEmpty().sortedBy { (ui.labels[it]?.label ?: it).lowercase() }.take(FIRST_APPS)
 
 /** Shows why there is no backup to choose from, and returns whether it did. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun noBackups(c: AppController, host: HostState, ui: RestoreUi): Boolean {
     when {
         host.access.engine == EngineState.Running && ui.problem != null -> {
             GlimNotice(
                 stringResource(R.string.ui_restore_fail) + " " + stringResource(R.string.ui_restore_fail_sub), tone = GlimNoticeTone.Fail,
-                action = {
-                    Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-                        Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, { c.scope.launch { c.restore.refresh() } })
-                        Btn(stringResource(R.string.ui_check_storage), GlimGlyphs.tabStorage, { c.go(AppController.STORAGE) })
-                    }
-                },
             )
-            GlimEmptyState(stringResource(R.string.ui_restore_nolink), art = GlimPictures.emptyDrives, hint = stringResource(R.string.ui_restore_nolink_sub))
+            GlimEmptyState(stringResource(R.string.ui_restore_nolink), art = GlimPictures.emptyDrives, hint = stringResource(R.string.ui_restore_nolink_sub)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(GlimMetrics.space4),
+                ) {
+                    Btn(stringResource(R.string.ui_check_storage), GlimGlyphs.tabStorage, { c.go(AppController.STORAGE) })
+                    Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, { c.scope.launch { c.restore.refresh() } }, main = true)
+                }
+            }
         }
         host.access.engine != EngineState.Running || !ui.loaded -> repeat(2) { GlimCard { Column { repeat(3) { GlimSkeletonRow(index = it) } } } }
         ui.runs.isEmpty() -> GlimEmptyState(stringResource(R.string.ui_restore_empty), art = GlimPictures.emptyBackups, hint = stringResource(R.string.ui_restore_empty_sub)) {
@@ -127,13 +125,12 @@ fun RestoreMarked(c: AppController) =
 fun BoxScope.RestoreFab(c: AppController) {
     val ui by c.restore.state.collectAsState()
     val run = ui.run ?: return
-    if (ui.problem != null) return
     Fab(
         stringResource(R.string.ui_restore_all), GlimGlyphs.restore,
         listOfNotNull(
-            FabEntry(stringResource(R.string.ui_restore_all_apps), GlimGlyphs.modules) { c.restore.open(Scope.Apps) }.takeIf { run.packages.isNotEmpty() },
+            FabEntry(stringResource(R.string.ui_restore_all_apps), GlimGlyphs.tabApps) { c.restore.open(Scope.Apps) }.takeIf { run.packages.isNotEmpty() },
             FabEntry(stringResource(R.string.ui_restore_all_folders), GlimGlyphs.files) { c.restore.open(Scope.Folders) }.takeIf { run.folders.isNotEmpty() },
-            FabEntry(stringResource(R.string.ui_restore_all), GlimGlyphs.restore) { c.restore.open(Scope.All) },
+            FabEntry(stringResource(R.string.ui_restore_all), GlimGlyphs.restore, main = true) { c.restore.open(Scope.All) },
         ),
     )
 }
@@ -202,10 +199,10 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
             GlimText(stringResource(R.string.ui_percent, sheet.percent), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
         }
         Sheet.Phase.Error -> Outcome(
-            GlimPictures.statusFail, stringResource(R.string.ui_failed_title), sheet.problem ?: stringResource(R.string.ui_restore_failed_sub), close,
+            GlimPictures.statusFail, stringResource(R.string.ui_restored_partly), sheet.problem ?: stringResource(R.string.ui_restore_failed_sub), close,
             actions = { leave ->
                 Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave)
-                Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, go, main = true)
+                if (sheet.ready) Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, go, main = true)
             },
         )
         Sheet.Phase.Done -> Outcome(
@@ -230,14 +227,17 @@ private fun Outcome(art: GlimArtData, title: String, text: String, close: () -> 
     }
 
 @Composable
-private fun Parts(c: AppController, sheet: Sheet, root: Boolean) = Part.entries.forEach { part ->
-    val allowed = root || part == Part.App
-    val enabled = allowed && part in sheet.held
-    TipRow(
-        partName(part), partTip(part), partGlyph(part),
-        sub = if (!allowed) stringResource(R.string.ui_needs_root) else if (!enabled) stringResource(R.string.ui_part_not_held) else null,
-        picked = part in sheet.parts, enabled = enabled, onClick = { c.restore.togglePart(part) },
-    )
+private fun Parts(c: AppController, sheet: Sheet, root: Boolean) {
+    GroupHead(stringResource(R.string.ui_restore_what))
+    Part.entries.forEach { part ->
+        val allowed = root || part == Part.App
+        val enabled = allowed && part in sheet.held
+        TipRow(
+            partName(part), partTip(part), partGlyph(part),
+            sub = if (!allowed) stringResource(R.string.ui_needs_root) else if (!enabled) stringResource(R.string.ui_part_not_held) else null,
+            picked = part in sheet.parts, enabled = enabled, onClick = { c.restore.togglePart(part) },
+        )
+    }
 }
 
 @Composable

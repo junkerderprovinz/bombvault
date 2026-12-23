@@ -10,8 +10,7 @@ import java.time.ZoneId
 sealed interface Happened {
     val at: Long
 
-    /** The backup at [index] of the list it came from. */
-    data class Backup(override val at: Long, val index: Int, val run: BackupRun) : Happened
+    data class Backup(override val at: Long, val run: BackupRun) : Happened
 
     /** A backup that left nothing behind. [target] is empty when it was about more than one thing. */
     data class BackupFailed(override val at: Long, val target: String, val error: String) : Happened
@@ -32,7 +31,7 @@ fun history(
 ): Map<LocalDate, List<Happened>> {
     val done = runs.filter { r -> !r.running && phone.none { it.kind == r.kind && it.covers(r.startedAt) } }
     val own = phone.filter { !it.running }
-    val all = backups.mapIndexed { i, run -> Happened.Backup(run.at, i, run) } +
+    val all = backups.map { Happened.Backup(it.at, it) } +
         own.filter { it.kind == "restore" }.map { Happened.Restore(it.startedAt, it.subject, it.bytes, it.ok, it.apps) } +
         own.filter { p -> p.kind == "backup" && p.status == "failed" && backups.none { it.by?.id == p.id } }
             .map { Happened.BackupFailed(it.startedAt, it.subject, it.error) } +

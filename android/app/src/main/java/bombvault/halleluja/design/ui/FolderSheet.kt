@@ -26,8 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.FolderPicker
@@ -84,7 +82,7 @@ fun FolderSheet(c: AppController, use: FolderUse, close: () -> Unit) {
         close,
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
-            Btn(stringResource(R.string.ui_pick_use), GlimGlyphs.check, if (anywhere(use) || path.isNotEmpty()) choose else null, main = true)
+            Btn(stringResource(if (use == FolderUse.Backup) R.string.ui_add else R.string.ui_pick_use), GlimGlyphs.check, if (anywhere(use) || path.isNotEmpty()) choose else null, main = true)
         },
     ) {
         if (volumes.size > 1) {
@@ -132,7 +130,7 @@ private fun FolderList(picker: FolderPicker, moves: Int, move: (() -> Unit) -> U
     val height = (LocalWindowInfo.current.containerDpSize.height * 0.4f).coerceIn(160.dp, 352.dp)
     LazyColumn(Modifier.fillMaxWidth().height(height).glimSurface(c.stoneSurface2, glimOutline(c.shape.control)).padding(GlimMetrics.space3)) {
         if (picker.path.isNotEmpty()) {
-            item { FolderRow(GlimGlyphs.back, "..", stringResource(R.string.ui_pick_up)) { move(picker::up) } }
+            item { FolderRow(GlimGlyphs.back, stringResource(R.string.ui_pick_up)) { move(picker::up) } }
         }
         if (shown.isEmpty()) {
             item {
@@ -142,22 +140,21 @@ private fun FolderList(picker: FolderPicker, moves: Int, move: (() -> Unit) -> U
                 )
             }
         }
-        items(shown, key = { it }) { name -> FolderRow(GlimGlyphs.folder, name, name, opens = true) { move { picker.enter(name) } } }
+        items(shown, key = { it }) { name -> FolderRow(GlimGlyphs.folder, name, opens = true) { move { picker.enter(name) } } }
         item {
-            if (naming) NewFolder(picker, { naming = false }, { move {} }) else FolderRow(GlimGlyphs.add, stringResource(R.string.ui_folder_new), stringResource(R.string.ui_folder_new)) { naming = true }
+            if (naming) NewFolder(picker, { naming = false }, { move {} }) else FolderRow(GlimGlyphs.folderAdd, stringResource(R.string.ui_folder_new)) { naming = true }
         }
     }
 }
 
 @Composable
-private fun FolderRow(glyph: GlimGlyphData, name: String, spoken: String, opens: Boolean = false, onClick: () -> Unit) {
+private fun FolderRow(glyph: GlimGlyphData, name: String, opens: Boolean = false, onClick: () -> Unit) {
     val c = GlimTheme.colors
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clickable(remember { MutableInteractionSource() }, null, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = spoken }
             .padding(horizontal = GlimMetrics.space6),
         horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6), verticalAlignment = Alignment.CenterVertically,
     ) {

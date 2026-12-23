@@ -44,6 +44,8 @@ import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimProgressBar
 import io.github.junkerderprovinz.glimstone.GlimStorageMarks
 import io.github.junkerderprovinz.glimstone.GlimText
+import io.github.junkerderprovinz.glimstone.GlimTextStep
+import io.github.junkerderprovinz.glimstone.GlimTheme
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -349,7 +351,7 @@ private fun Renewed(c: AppController) {
 
 /** Connects a cloud whose sign-in is a page in the browser, or signs into the place [again]. Leaving the page gives the sign-in up. */
 @Composable
-private fun SignInPage(c: AppController, p: Provider, again: Storage?) = SubPage(c, p.name, stringResource(R.string.ui_signin_tip)) {
+private fun SignInPage(c: AppController, p: Provider, again: Storage?) = SubPage(c, p.name) {
     val step by c.signIn.state.collectAsState()
     var work by remember { mutableStateOf<Job?>(null) }
     fun cancel() {
@@ -361,8 +363,9 @@ private fun SignInPage(c: AppController, p: Provider, again: Storage?) = SubPage
         SignInStep.Idle -> Card {
             Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
                 if (p.mark != null) ProviderHead(p.name, p.mark)
+                GlimText(stringResource(R.string.ui_signin_tip), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
                 Btn(
-                    stringResource(R.string.ui_signin_go, p.name), GlimGlyphs.link,
+                    stringResource(R.string.ui_signin_go, p.name), GlimGlyphs.signIn,
                     { work = c.scope.launch { if (again == null) c.signIn.start(p.id) else c.signIn.renew(again) } },
                     Modifier.fillMaxWidth(), main = true, key = true,
                 )

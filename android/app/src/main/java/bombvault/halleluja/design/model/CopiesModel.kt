@@ -23,7 +23,7 @@ data class CopyPlan(
     val credentials: Boolean = true,
 )
 
-/** The folder the copies go to. It lists, writes and removes only what the app put there. */
+/** The folder the copies go to, which another install of the app may use too. */
 interface CopyShelf {
     fun names(): List<String>
     fun write(name: String, text: String)
@@ -134,6 +134,13 @@ class CopiesModel(
 
     private val folder get() = values.text(FOLDER)
 
+    /** The copies this install wrote, or the last one where a release before kept no list. */
+    private var written: Set<String>
+        get() = values.text(WRITTEN).ifEmpty { values.text(PRINT).substringBefore(' ') }.split('\n').filter { it.isNotEmpty() }.toSet()
+        set(names) = values.put(WRITTEN, names.joinToString("\n"))
+
+    private fun CopyShelf.own(): List<String> = written.let { own -> names().filter { it in own } }
+
     init {
         refresh()
     }
@@ -205,7 +212,7 @@ class CopiesModel(
 
     private fun write(now: Instant, plan: CopyPlan): Boolean {
         val shelf = shelf(folder)
-        val newest = shelf.names().mapNotNull(CopyNames::made).maxOrNull()
+        val newest = shelf.own().mapNotNull(CopyNames::made).maxOrNull()
         if (!due(newest, now, plan)) return false
         val print = fingerprint(plan)
         val (printedName, printed) = values.text(PRINT).split(' ', limit = 2).let { it[0] to it.getOrElse(1) { "" } }
@@ -216,7 +223,10 @@ class CopiesModel(
         val name = CopyNames.of(now)
         shelf.write(name, build(now))
         values.put(PRINT, "$name $print")
-        surplusCopies(shelf.names(), plan.keep, name).forEach(shelf::delete)
+        written = written + name
+        val surplus = surplusCopies(shelf.own(), plan.keep, name)
+        surplus.forEach(shelf::delete)
+        written = written - surplus.toSet()
         return true
     }
 
@@ -224,7 +234,7 @@ class CopiesModel(
     fun refresh() {
         val plan = plan
         val made = try {
-            shelf(folder).names().mapNotNull(CopyNames::made).sortedDescending()
+            shelf(folder).own().mapNotNull(CopyNames::made).sortedDescending()
         } catch (_: Exception) {
             emptyList()
         }
@@ -259,6 +269,7 @@ class CopiesModel(
         const val FOLDER_NAME = "copies.folderName"
         const val CHECKED = "copies.checked"
         const val PRINT = "copies.print"
+        const val WRITTEN = "copies.written"
         const val FAILED_AT = "copies.failedAt"
         const val ERROR = "copies.error"
         const val RETRY_S = 60 * 60L
