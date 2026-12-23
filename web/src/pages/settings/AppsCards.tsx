@@ -69,7 +69,7 @@ function open(url: string) {
 /**
  * PhoneAppCard offers the Android app from Google Play, F-Droid, Obtainium
  * and as an APK. The APK is the running release's own, and its version stands
- * in the card's corner; a server that is no release gets the latest APK and
+ * at the card's end; a server that is no release gets the latest APK and
  * no number, since it cannot know which one that is.
  */
 export function PhoneAppCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hueIndex?: number }) {
@@ -90,19 +90,7 @@ export function PhoneAppCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"];
 
   return (
     <Card title={t("apps.phone.title")} hint={t("apps.phone.hint")} hueIndex={hueIndex}>
-      {/* On a phone the title badge reaches the top corner, so the number
-          takes the bottom one. */}
-      {release && (
-        <a
-          href={`${REPO}/releases/tag/v${release}`}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="absolute end-5 top-0 z-10 -translate-y-1/2 max-sm:top-auto max-sm:bottom-0 max-sm:translate-y-1/2 rounded-pill bg-stone-surface2 px-2.5 py-[3px] pointer-coarse:py-[5px] font-mono text-meta leading-[15px] tabular-nums text-stone-textMuted no-underline shadow-(--elevation) hover:text-stone-text"
-        >
-          v{release}
-        </a>
-      )}
-      <div className="glim-readme-btn-rows">
+      <div className="glim-readme-btn-rows items-center">
         <ReadmeButton
           tile="glim-tile-play"
           parts={[{ name: "Google Play", href: PLAY }]}
@@ -124,6 +112,7 @@ export function PhoneAppCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"];
           newId="apps-obtainium"
         />
         <ApkButton t={t} href={apk} />
+        {release && <span className="glim-num glim-version-number ms-auto">{release}</span>}
       </div>
     </Card>
   );

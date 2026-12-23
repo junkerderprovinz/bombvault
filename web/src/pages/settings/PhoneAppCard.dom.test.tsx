@@ -57,12 +57,12 @@ describe("PhoneAppCard", () => {
   });
   afterEach(cleanup);
 
-  it("gives the running release's APK and names that release in the corner", async () => {
+  it("gives the running release's APK and names that release in plain text", async () => {
     await renderCard();
     expect(screen.getByRole("link", { name: "Android APK" }).getAttribute("href")).toBe(
       `${REPO}/releases/download/v9.8.0/bombvault-android.apk`
     );
-    expect(screen.getByRole("link", { name: "v9.8.0" }).getAttribute("href")).toBe(`${REPO}/releases/tag/v9.8.0`);
+    expect(screen.getByText("9.8.0").closest("a, button")).toBeNull();
   });
 
   it("gives the latest APK and no number to a server that is no release", async () => {
@@ -71,7 +71,7 @@ describe("PhoneAppCard", () => {
     expect(screen.getByRole("link", { name: "Android APK" }).getAttribute("href")).toBe(
       `${REPO}/releases/latest/download/bombvault-android.apk`
     );
-    expect(screen.queryByRole("link", { name: /^v\d/ })).toBeNull();
+    expect(screen.queryByText(/^v?\d+\.\d+/)).toBeNull();
   });
 
   it("links Google Play, F-Droid and Obtainium to their listings, before the APK", async () => {
