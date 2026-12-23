@@ -71,13 +71,13 @@ Volume Docker ẩn danh không bị báo. Docker tự tạo nó cho một thư m
 - **Plex, Jellyfin hoặc Emby không bao giờ được hỏi.** BombVault trước tiên hỏi máy chủ ở chính địa chỉ của container và, khi ở đó không có trả lời, chạy curl hoặc wget bên trong container. Một image không có cả hai thì không thể được hỏi thông qua chính nó. Khi đó nhật ký sẽ nêu điều này. Khi bật **Sao lưu khi máy chủ không trả lời**, bản sao lưu như vậy vẫn chạy, khi tắt thì nó chờ.
 - **Jellyfin hoặc Emby từ chối.** Kiểm tra **Khóa API**. Khóa được tạo trong bảng điều khiển của máy chủ, ở mục API keys.
 - **Plex từ chối.** BombVault đọc token từ `Preferences.xml` trong thư mục được gắn vào `/config`. Một máy chủ chưa từng được đăng nhập thì không có token và chỉ trả lời ở nơi nó cho phép truy cập không cần token.
-- **Một bộ phim tạm dừng giữ bản sao lưu chờ cả đêm.** Đặt **Bỏ qua phiên tạm dừng sau (phút)**, ví dụ 30.
-- **Kiểm tra lưu lượng không bao giờ cho bản sao lưu chạy.** Nâng **Bận từ (KiB/s)** lên trên mức container gửi khi không ai dùng nó. Ngay sau khi BombVault khởi động, kiểm tra sẽ chờ cho đến khi đã theo dõi container đủ số phút trong **Yên trong (phút)**.
+- **Một bộ phim tạm dừng giữ bản sao lưu chờ cả đêm.** Đặt **Bỏ qua các phiên đang tạm dừng sau**, ví dụ 30 phút.
+- **Kiểm tra lưu lượng không bao giờ cho bản sao lưu chạy.** Nâng **Bận từ** lên trên mức container gửi khi không ai dùng nó. Ngay sau khi BombVault khởi động, kiểm tra sẽ chờ cho đến khi đã theo dõi container đủ số phút trong **Yên tĩnh trong**.
 - **Bản sao lưu không bao giờ chạy vào ban đêm.** Khi đã đặt khoảng thời gian, các lần thử chỉ diễn ra trong đó. Một lần chờ chạm hạn chót bên ngoài khoảng đó vẫn kết thúc đúng hạn chót.
 
 ## Một bản sao lưu lớn bị dừng vì hết bộ nhớ {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Đặt **Giới hạn bộ nhớ mỗi bản sao lưu (MiB, 0 = không)** trong thẻ **Hiệu năng** dưới **Cài đặt, Hệ thống** ở mức thấp hơn hẳn lượng bộ nhớ mà container được phép dùng. Khi gần tới giới hạn, restic giải phóng bộ nhớ thường xuyên hơn, việc này làm chậm đi một chút, nên bản sao lưu chạy chậm lại thay vì bị dừng.
+Đặt **Giới hạn bộ nhớ cho mỗi bản sao lưu** trong thẻ **Hiệu năng** dưới **Cài đặt, Hệ thống** ở mức thấp hơn hẳn lượng bộ nhớ mà container được phép dùng. Khi gần tới giới hạn, restic giải phóng bộ nhớ thường xuyên hơn, việc này làm chậm đi một chút, nên bản sao lưu chạy chậm lại thay vì bị dừng.
 
 ## Một lần khôi phục đã hủy trước khi nó bắt đầu {#a-restore-aborted-before-it-started}
 

@@ -18,7 +18,7 @@ import { useT } from "../lib/i18n";
 import { STORAGE_CLASSES } from "../lib/storageClasses";
 import { SelectField } from "./SelectField";
 import { Toggle } from "./Toggle";
-import { NumberField } from "./NumberField";
+import { UnitInput } from "./glim-local/UnitField";
 import { Rows, SettingRow } from "./storage/rows";
 import { InfoBubble } from "./InfoBubble";
 import { CompressionSelector } from "./CompressionSelector";
@@ -536,16 +536,16 @@ export function OffsiteTargetsSection({
             <span className="text-xs text-stone-textSub">{t("offsite.targets.retentionTitle")}</span>
             <Rows>
               {([
-                ["retentionKeepLast", "settings.retentionLast", "settings.retentionLastInfo"],
-                ["retentionKeepDaily", "settings.retentionDaily", "settings.retentionDailyInfo"],
-                ["retentionKeepWeekly", "settings.retentionWeekly", "settings.retentionWeeklyInfo"],
-                ["retentionKeepMonthly", "settings.retentionMonthly", "settings.retentionMonthlyInfo"],
-                ["retentionKeepYearly", "settings.retentionYearly", "settings.retentionYearlyInfo"],
-              ] as const).map(([key, label, info]) => (
+                ["retentionKeepLast", "settings.retentionLast", "settings.retentionLastInfo", undefined],
+                ["retentionKeepDaily", "settings.retentionDaily", "settings.retentionDailyInfo", "unitFields.unitDays"],
+                ["retentionKeepWeekly", "settings.retentionWeekly", "settings.retentionWeeklyInfo", "unitFields.unitWeeks"],
+                ["retentionKeepMonthly", "settings.retentionMonthly", "settings.retentionMonthlyInfo", "unitFields.unitMonths"],
+                ["retentionKeepYearly", "settings.retentionYearly", "settings.retentionYearlyInfo", "unitFields.unitYears"],
+              ] as const).map(([key, label, info, unit]) => (
                 <SettingRow key={key} label={t(label)} hint={t(info)} htmlFor={`offsite-target-${key}`}>
-                  <NumberField
+                  <UnitInput
                     id={`offsite-target-${key}`}
-                    wrapperClassName="w-28"
+                    unit={unit && t(unit)}
                     min={0}
                     value={draft[key]}
                     onChange={(e) => {
@@ -560,10 +560,10 @@ export function OffsiteTargetsSection({
           </div>
 
           {/* Growth budget */}
-          <SettingRow label={t("offsite.retention.budget")} htmlFor="offsite-target-budget">
-            <NumberField
+          <SettingRow label={t("offsite.retention.budget")} note={t("offsite.retention.budgetNote")} htmlFor="offsite-target-budget">
+            <UnitInput
               id="offsite-target-budget"
-              wrapperClassName="w-28"
+              unit="GB"
               min={0}
               value={draft.growthBudgetGb}
               onChange={(e) => {

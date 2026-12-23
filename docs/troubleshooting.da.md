@@ -71,13 +71,13 @@ Containerens app var optaget, så dens sikkerhedskopi venter og prøves igen af 
 - **Plex, Jellyfin eller Emby bliver aldrig spurgt.** BombVault spørger først serveren på containerens egen adresse og kører, hvis der ikke kommer svar, curl eller wget inde i containeren. Et image uden nogen af dem kan ikke spørges gennem sig selv. Det nævner loggen så. Med **Sikkerhedskopier, når serveren ikke svarer** slået til kører sådan en sikkerhedskopi alligevel, slået fra venter den.
 - **Jellyfin eller Emby afviser.** Tjek **API-nøgle**. Den oprettes i serverens dashboard under API-nøgler.
 - **Plex afviser.** BombVault læser tokenet fra `Preferences.xml` i mappen, der er monteret på `/config`. En server, der aldrig er blevet logget ind på, har intet token og svarer kun dér, hvor den tillader adgang uden.
-- **En film på pause får sikkerhedskopien til at vente hele natten.** Sæt **Ignorer sessioner på pause efter (min)**, for eksempel til 30.
-- **Trafiktjekket lukker aldrig sikkerhedskopien igennem.** Hæv **Optaget fra (KiB/s)** over det, containeren sender, når ingen bruger den. Lige efter BombVault starter, venter tjekket, til det har fulgt containeren i **Rolig i (min)** minutter.
+- **En film på pause får sikkerhedskopien til at vente hele natten.** Sæt **Ignorer sat på pause sessioner efter**, for eksempel til 30 min.
+- **Trafiktjekket lukker aldrig sikkerhedskopien igennem.** Hæv **Optaget fra** over det, containeren sender, når ingen bruger den. Lige efter BombVault starter, venter tjekket, til det har fulgt containeren i **Stille i** minutter.
 - **Sikkerhedskopien kører aldrig om natten.** Med et vindue sat kommer forsøg kun inden for det. En ventetid, der når sin frist uden for vinduet, slutter alligevel ved fristen.
 
 ## En stor sikkerhedskopi blev dræbt, fordi hukommelsen slap op {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Sæt **Hukommelsesgrænse pr. sikkerhedskopi (MiB, 0 = ingen)** i kortet **Ydeevne** under **Indstillinger, System** et godt stykke under det, containeren må bruge. Tæt på grænsen frigiver restic hukommelse oftere, hvilket koster lidt fart, så sikkerhedskopien bliver langsommere i stedet for at blive dræbt.
+Sæt **Hukommelsesgrænse pr. sikkerhedskopi** i kortet **Ydeevne** under **Indstillinger, System** et godt stykke under det, containeren må bruge. Tæt på grænsen frigiver restic hukommelse oftere, hvilket koster lidt fart, så sikkerhedskopien bliver langsommere i stedet for at blive dræbt.
 
 ## En gendannelse blev afbrudt, før den startede {#a-restore-aborted-before-it-started}
 

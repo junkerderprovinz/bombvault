@@ -4,7 +4,8 @@
 // children.
 import { useId } from "react";
 import { rateHint } from "../lib/rate";
-import { NumberField, type NumberFieldProps } from "./NumberField";
+import { UnitInput } from "./glim-local/UnitField";
+import type { NumberFieldProps } from "./NumberField";
 
 /** The same rate in MB/s and Mbit/s, in front of a field that takes KiB/s. */
 export function RateHint({ kib, id }: { kib: number; id?: string }) {
@@ -17,13 +18,13 @@ export function RateHint({ kib, id }: { kib: number; id?: string }) {
   );
 }
 
-export function RateField(props: NumberFieldProps) {
+export function RateField(props: Omit<NumberFieldProps, "wrapperClassName">) {
   const hintId = useId();
   const hint = rateHint(Number(props.value));
   return (
     <>
       <RateHint kib={Number(props.value)} id={hintId} />
-      <NumberField {...props} aria-describedby={hint ? hintId : undefined} />
+      <UnitInput {...props} unit="KiB/s" aria-describedby={hint ? hintId : undefined} />
     </>
   );
 }

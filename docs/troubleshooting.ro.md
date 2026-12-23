@@ -71,13 +71,13 @@ Aplicația containerului era ocupată, așa că backupul lui așteaptă și este
 - **Plex, Jellyfin sau Emby nu este întrebat niciodată.** BombVault întreabă întâi serverul la adresa proprie a containerului și, când acolo nu răspunde nimic, rulează curl sau wget în interiorul containerului. O imagine fără niciunul dintre ele nu poate fi întrebată prin ea însăși. Jurnalul spune atunci asta. Cu **Fă copia când serverul nu răspunde** pornit, un astfel de backup rulează oricum, cu el oprit așteaptă.
 - **Jellyfin sau Emby refuză.** Verifică **Cheie API**. Se creează în dashboardul serverului, la API keys.
 - **Plex refuză.** BombVault citește tokenul din `Preferences.xml` din folderul montat la `/config`. Un server la care nu s-a conectat niciodată nimeni nu are token și răspunde doar acolo unde permite accesul fără el.
-- **Un film pus pe pauză ține backupul în așteptare toată noaptea.** Setează **Ignoră sesiunile în pauză după (min)**, de exemplu la 30.
-- **Verificarea traficului nu lasă niciodată backupul să treacă.** Ridică **Ocupat de la (KiB/s)** peste cât trimite containerul când nu îl folosește nimeni. Imediat după pornirea BombVault, verificarea așteaptă până a urmărit containerul atâtea minute câte spune **Liniștit timp de (min)**.
+- **Un film pus pe pauză ține backupul în așteptare toată noaptea.** Setează **Ignoră sesiunile în pauză după**, de exemplu la 30 min.
+- **Verificarea traficului nu lasă niciodată backupul să treacă.** Ridică **Ocupat de la** peste cât trimite containerul când nu îl folosește nimeni. Imediat după pornirea BombVault, verificarea așteaptă până a urmărit containerul atâtea minute câte spune **Liniște timp de**.
 - **Backupul nu rulează niciodată noaptea.** Cu un interval setat, încercările au loc doar în interiorul lui. O așteptare care își atinge termenul în afara intervalului se încheie totuși la termen.
 
 ## Un backup mare a fost oprit din lipsă de memorie {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Setează **Limită de memorie per copie (MiB, 0 = fără)** în cardul **Performanță** de la **Setări, Sistem**, cu mult sub cât are voie să folosească containerul. Aproape de limită, restic eliberează memorie mai des, ceea ce costă puțină viteză, așa că backupul încetinește în loc să fie oprit.
+Setează **Limită de memorie pentru fiecare copie de rezervă** în cardul **Performanță** de la **Setări, Sistem**, cu mult sub cât are voie să folosească containerul. Aproape de limită, restic eliberează memorie mai des, ceea ce costă puțină viteză, așa că backupul încetinește în loc să fie oprit.
 
 ## O restaurare s-a oprit înainte de a începe {#a-restore-aborted-before-it-started}
 

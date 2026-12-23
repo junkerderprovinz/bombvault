@@ -16,10 +16,10 @@ Behåll den snabba lokala säkerhetskopian och lägg till ett eller flera lagrin
 - **En nods säkerhetskopior.** En [nod](nodes.md#copy-onward) med **Kopiera externt med den här instansens säkerhetskopior** påslaget kopieras också till lagringsmålen för Containers och Mappar, enligt samma plan, och gallras där efter sin egen regel.
 - **Bandbreddsgränser** (**Off-site-bandbredd** under **Inställningar, Lagringsmål**, eller ett måls kort **Kopiera**) begränsar restics upp- och nedladdningstakt så att kopior inte mättar ditt WAN. De anges i KiB/s, enheten restic tar, och varje fält visar samma takt i MB/s och Mbit/s medan du skriver: 2048 läses som ungefär 2,0 MB/s (16,8 Mbit/s).
 - **Komprimering** är **Av**, **Automatiskt** (restics standard) eller **Maximal**, inställd på varje lagringsmål och, för ett avsnitt, under dess regler där. Säkerhetskopior, kopior och rensning skriver med den, och återställningskitet nämner den, så att vanligt restic kan fortsätta skriva på samma sätt.
-- **Streaming först.** Medan en mediaserver som Plex, Jellyfin eller Emby strömmar laddar kopior upp med en lägre gräns och går tillbaka till den normala några minuter efter att strömmen slutat. Kortet **Streaming** på sidan Lagringsmål har **Sänk off-site-kopior under streaming**, **Mediaservrar** (containrar med Plex, Jellyfin eller Emby i imagenamnet tills du väljer), **Stream över (Mbit/s)**, **Uppladdningsgräns under streaming (KiB/s)** och **Tillbaka till normalt efter (min)**. BombVault läser trafiken från Docker, så en mediaserver på värdnätverket går inte att mäta. REST, S3, B2, Azure, Google Cloud, Swift och rclone över HTTP bromsar mitt i en kopiering. SFTP och lokala eller monterade mappar tar den lägre gränsen vid sitt nästa kopieringssteg.
+- **Streaming först.** Medan en mediaserver som Plex, Jellyfin eller Emby strömmar laddar kopior upp med en lägre gräns och går tillbaka till den normala några minuter efter att strömmen slutat. Kortet **Streaming** på sidan Lagringsmål har **Sänk off-site-kopior under streaming**, **Mediaservrar** (containrar med Plex, Jellyfin eller Emby i imagenamnet tills du väljer), **Stream över**, **Uppladdningsgräns under streaming** och **Tillbaka till normalt efter**. BombVault läser trafiken från Docker, så en mediaserver på värdnätverket går inte att mäta. REST, S3, B2, Azure, Google Cloud, Swift och rclone över HTTP bromsar mitt i en kopiering. SFTP och lokala eller monterade mappar tar den lägre gränsen vid sitt nästa kopieringssteg.
 - **Kall lagring (S3).** Ett S3-mål kan använda en billigare **Lagringsklass** som restic fortfarande kan läsa direkt, till exempel Standard-IA, One Zone-IA, Intelligent-Tiering eller Glacier Instant Retrieval. Glacier Flexible Retrieval och Deep Archive är uteslutna, eftersom restic inte kan återställa från dem. En rclone-remote ställer in sin klass i rclone-konfigurationen.
 - **Samtidiga anslutningar.** På ett S3-, B2-, Azure-, Google Cloud-, Swift-, rest-server-, SFTP- eller rclone-mål anger **Samtidiga anslutningar** på kortet **Anslutning** hur många anslutningar restic öppnar på en gång, från 1 till 32. Lämnas fältet tomt behåller restic sin standard på 5. Fler kan snabba upp en avlägsen eller långsam förbindelse, färre är snällare mot en leverantör som stryper. Säkerhetskopior, kopior, kontroller, rensning och återställningar på målet använder alla värdet, och en inställningsexport tar med det. En lokal eller monterad mapp har ingen sådan inställning.
-- **Tillväxtbudget.** **Tillväxtbudget (GB, 0 = av)** i ett avsnitts kopieringsfönster slår larm när repositoriet växer förbi den storleken. Den raderar aldrig något, så den passar en append-only-kopia som inget rensar härifrån.
+- **Tillväxtbudget.** **Tillväxtbudget** i ett avsnitts kopieringsfönster slår larm när repositoriet växer förbi den storleken. Den raderar aldrig något, så den passar en append-only-kopia som inget rensar härifrån.
 - Medan en kopiering körs säger översiktens statushuvud **Extern kopiering pågår**. Det är en aktivitetsindikator, inte en procentstapel, eftersom `restic copy` inte exponerar något maskinläsbart förlopp.
 
 !!! note "Återställ från vilken plats som helst"
@@ -76,7 +76,7 @@ Varje lagringsmål har en egen sida. Den visar bara de kort som gäller för det
 - **Autentiseringsuppgifter**: vilken sparad inloggning det använder (**Loggar in med**), vilka andra mål som använder den också (**Används också av**), och **Redigera**, som öppnar inloggningsfönstret. Se [Inloggningar](#sign-ins).
 - **rclone.conf**: det här målets del av rclone-konfigurationen, för ett mål som körs genom rclone.
 - **Skydd mot radering**, med **Skydd mot radering (append-only)**, **Acceptera utan skydd mot radering**, **Testa skyddet mot radering nu** och **Vem rensar**, som säger om BombVault rensar kopian och de egna mapparna här, enligt det här målets kort **Hur länge det bevaras** eller ett avsnitts egna värden under **Regler per avsnitt**, eller lämnar det åt andra sidan. En lokal mapp visar det här kortet bara när den har ett skydd som du kan slå av. Se [Skydd mot radering](#delete-protection-append-only).
-- **Kopiera**: **När det kopieras**, och **Uppladdningsgräns (KiB/s)** och **Nedladdningsgräns (KiB/s)**. Ett mål som bara håller egna mappar och inga kopior visar gränserna som ett kort som heter **Bandbredd**.
+- **Kopiera**: **När det kopieras**, och **Uppladdningsgräns** och **Nedladdningsgräns**. Ett mål som bara håller egna mappar och inga kopior visar gränserna som ett kort som heter **Bandbredd**.
 - **Hur länge det bevaras**: **Kort**, **Balanserad**, **Lång** eller **Egna värden**, med en tidslinje över vilka säkerhetskopior regeln behåller. Se [Hur länge det bevaras](#keep).
 - **Ligger redan under det här målet**: avsnitt vars handskrivna adress ligger i en mapp i det här målet. Att ta över ett lämnar repositoriet där det är. Inloggning, lagringsklass och skydd mot radering kommer då från målet. BombVault kontrollerar först att målets inloggning öppnar repositoriet, och den nekar att lägga ett append-only-repositorium under ett mål som inte är append-only.
 - **Regler per avsnitt**: ett avsnitts eget repositorium, egen gallring eller komprimering på det här målet. **Ändra regler** öppnar dem, och **Tillbaka till målet** tar tillbaka ett avsnitt. Inloggning, bandbredd och när kopior körs kommer alltid från målet.
@@ -193,7 +193,7 @@ Containrarna och auto-säkerhetskopian ska också ligga hos Backblaze B2, så at
 
 Den första kopian körs efter nästa säkerhetskopiering. För att starta den nu öppnar du **Inställningar, Lagringsmål** och trycker på **Replikera nu** på avsnittets rad i **Externa kopior**. Statushuvudet säger **Extern kopiering pågår**. Den första kopian tar med hela historiken, så 200 GB över en 100 Mbit/s-uppkoppling tar ungefär fyra och en halv timme. Senare kopior skickar bara det som är nytt.
 
-För att hålla din linje ledig öppnar du målets sida och sätter **Uppladdningsgräns (KiB/s)** i kortet **Kopiera**, till exempel till `5120`, som läses som ungefär 5,0 MB/s (41,9 Mbit/s). Kontrollera **Hur länge det bevaras** på samma sida medan du är där.
+För att hålla din linje ledig öppnar du målets sida och sätter **Uppladdningsgräns** i kortet **Kopiera**, till exempel till `5120` KiB/s, som läses som ungefär 5,0 MB/s (41,9 Mbit/s). Kontrollera **Hur länge det bevaras** på samma sida medan du är där.
 
 För att se att det fungerade tittar du på **Skyddsstatus** på översikten, där **Extern** blir **kopian är aktuell**, och på en containers flik **Säkerhetskopior**, där dess ögonblicksbilder nu nämner `tower-backups` som en andra plats. Tryck sedan på **Ladda ner återställningskit** igen under **Inställningar, Återställning**, eftersom kitet listar det nya målet och dess inloggning.
 
@@ -220,7 +220,7 @@ Den sista raden frågar efter ett lösenord och skriver användaren till filen `
 4. Bocka för avsnitten och tryck på **Spara mål**.
 5. När den första kopian finns öppnar du målets sida och trycker på **Testa skyddet mot radering nu**. BombVault försöker radera ett testobjekt. Kortet ska säga **Senast: radering nekades**, och **Skydd mot radering** på översikten blir **kontrollerat**. Om det säger **Senast: radering nekades inte** saknas `--append-only`.
 
-Eftersom inget rensar den här kopian härifrån sätter du **Tillväxtbudget (GB, 0 = av)** i avsnittets fönster, som öppnas med **Redigera** på dess rad i **Externa kopior**, så att du får veta det innan disken blir full. Med ett självsignerat certifikat, se anmärkningen om `certs` ovan.
+Eftersom inget rensar den här kopian härifrån sätter du **Tillväxtbudget** i avsnittets fönster, som öppnas med **Redigera** på dess rad i **Externa kopior**, så att du får veta det innan disken blir full. Med ett självsignerat certifikat, se anmärkningen om `certs` ovan.
 
 ## Ett avsnitts egna mapp {#own-folder}
 
@@ -495,9 +495,9 @@ När medlemmen är med dyker ett mål som heter **Shared with** och ägarens nam
 
 Bara ägaren glömmer och rensar. Dess inställningar finns i delen **Gemensamt arkiv** i fönstret **Mottagarserver**, som du öppnar från ägarens eget kort på sidan Instanser:
 
-- **Städfönster** bestämmer när rensningen körs, dagligen eller varje vecka. Tills du ändrar det börjar det på söndagar kl. 03:00, och **Fönstrets längd i timmar** är 6.
-- **Oanvänt utrymme som en rensning får lämna, i %** är 5 om du inte ändrar det. Ett högre värde packar om mindre, så rensningen blir klar fortare.
-- **Data som läses tillbaka efter en rensning, i %** är 5 om du inte ändrar det. Efter varje rensning kontrollerar ägaren arkivet och läser tillbaka den här andelen av datan.
+- **Städfönster** bestämmer när rensningen körs, dagligen eller varje vecka. Tills du ändrar det börjar det på söndagar kl. 03:00, och **Fönstrets längd** är 6 tim.
+- **Oanvänt utrymme som en rensning får lämna** är 5 % om du inte ändrar det. Ett högre värde packar om mindre, så rensningen blir klar fortare.
+- **Data som läses tillbaka efter en rensning** är 5 % om du inte ändrar det. Efter varje rensning kontrollerar ägaren arkivet och läser tillbaka den här andelen av datan.
 - **Hur länge det bevaras** följer ägarens off-site-regler för varje avsnitt, och **Ange en egen regel** ger det gemensamma arkivet en egen. Varje servers säkerhetskopior åldras för sig.
 - **Städa nu** glömmer, rensar och kontrollerar direkt, efter att medlemmarna har fått besked.
 

@@ -5,7 +5,8 @@ import { Card, ToggleRow } from "../../pages/settings/shared";
 import { SelectDot } from "../backups/SelectMark";
 import { Button } from "../Button";
 import { CheckList } from "../CheckList";
-import { NumberField } from "../NumberField";
+import { UnitInput } from "../glim-local/UnitField";
+import type { NumberFieldProps } from "../NumberField";
 import { RateField } from "../RateField";
 import { Rows, SettingRow } from "./rows";
 
@@ -99,18 +100,21 @@ function StreamingFields({ t, state }: { t: ReturnType<typeof useT>["t"]; state:
 
       <Rows>
         {NUMBER_FIELDS.map(({ key, label, hint, max }) => {
-          const Field = key === "limitKiB" ? RateField : NumberField;
+          const field: NumberFieldProps = {
+            id: `${id}-${key}`,
+            min: 1,
+            max,
+            value: cfg[key],
+            onChange: (e) => setNumber(key, Math.min(max, Math.max(1, parseInt(e.target.value, 10) || 1))),
+            className: "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus",
+          };
           return (
             <SettingRow key={key} label={t(label)} hint={t(hint)} htmlFor={`${id}-${key}`}>
-              <Field
-                id={`${id}-${key}`}
-                wrapperClassName="w-28"
-                min={1}
-                max={max}
-                value={cfg[key]}
-                onChange={(e) => setNumber(key, Math.min(max, Math.max(1, parseInt(e.target.value, 10) || 1)))}
-                className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus"
-              />
+              {key === "limitKiB" ? (
+                <RateField {...field} />
+              ) : (
+                <UnitInput {...field} unit={key === "holdMin" ? t("unitFields.unitMin") : "Mbit/s"} />
+              )}
             </SettingRow>
           );
         })}

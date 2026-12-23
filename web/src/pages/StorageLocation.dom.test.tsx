@@ -391,7 +391,7 @@ describe("a destination", () => {
 
     await click(within(keepRule()).getByRole("radio", { name: "Custom values" }));
     expect(updateDestination).not.toHaveBeenCalled();
-    const days = within(card("How long to keep")).getByRole("spinbutton", { name: "Days" });
+    const days = within(card("How long to keep")).getByRole("spinbutton", { name: "Daily" });
     expect((days as HTMLInputElement).value).toBe("14");
     fireEvent.change(days, { target: { value: "30" } });
 
@@ -825,7 +825,7 @@ describe("rules per section", () => {
 
       await click(within(within(window).getByRole("radiogroup", { name: "How long to keep" })).getByRole("radio", { name: "Custom values" }));
       vi.useFakeTimers();
-      fireEvent.change(within(window).getByRole("spinbutton", { name: "Months" }), { target: { value: "2" } });
+      fireEvent.change(within(window).getByRole("spinbutton", { name: "Monthly" }), { target: { value: "2" } });
       await act(async () => {
         vi.runAllTimers();
       });
@@ -880,7 +880,7 @@ describe("rules per section", () => {
 
       await click(within(within(window).getByRole("radiogroup", { name: "How long to keep" })).getByRole("radio", { name: "Custom values" }));
       vi.useFakeTimers();
-      fireEvent.change(within(window).getByRole("spinbutton", { name: "Days" }), { target: { value: "30" } });
+      fireEvent.change(within(window).getByRole("spinbutton", { name: "Daily" }), { target: { value: "30" } });
       await act(async () => {
         vi.runAllTimers();
       });
@@ -911,7 +911,7 @@ describe("rules per section", () => {
       expect(within(window).queryByRole("radiogroup", { name: "Compression" })).toBeNull();
       await click(within(within(window).getByRole("radiogroup", { name: "How long to keep" })).getByRole("radio", { name: "Custom values" }));
       vi.useFakeTimers();
-      fireEvent.change(within(window).getByRole("spinbutton", { name: "Days" }), { target: { value: "30" } });
+      fireEvent.change(within(window).getByRole("spinbutton", { name: "Daily" }), { target: { value: "30" } });
       await act(async () => {
         vi.runAllTimers();
       });

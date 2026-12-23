@@ -35,7 +35,7 @@ BombVault husker utseendet på serveren. En nettleser som kommer for første gan
 - **Depoter**: depoter laget for enkeltelementer, se [Plassering per element](offsite-recovery.md#placement).
 - **Hvor lenge det beholdes** peker til målene, der oppbevaringen settes, og **Forhåndsvisning** viser **Hva neste kjøring ville fjerne**, per depot og per element, før det skjer. Den endrer ingenting og låser ingenting, så den svarer også mens en sikkerhetskopi kjører.
 - **Eksterne kopier**: én rad per område med **Test tilkobling**, **Replikér nå** og **Sett opp** eller **Rediger**, se [Eksterne kopier](offsite-recovery.md#off-site-copies).
-- **Ekstern båndbredde**: **Opplastingsgrense (KiB/s)** og **Nedlastingsgrense (KiB/s)** for alle kopier. 0 betyr ubegrenset.
+- **Ekstern båndbredde**: **Opplastingsgrense** og **Nedlastingsgrense** for alle kopier. 0 betyr ubegrenset.
 
 Kortet **Strømming**, som senker opplastingsgrensen mens Plex, Jellyfin eller Emby strømmer, ligger på selve siden Mål.
 
@@ -53,7 +53,7 @@ Kortet **Strømming**, som senker opplastingsgrensen mens Plex, Jellyfin eller E
 ## Verifisering {#verify}
 
 - **Kontroller sikkerhetskopier**: resultatet av den siste `restic check` per område, med **Lås opp** og **Beskjær** under **Mer** i hver rad. **Lås opp** fjerner en gammel lås og lar en som fortsatt blir fornyet, være i fred, og **Beskjær** bruker beholdningsreglene på forespørsel.
-- **Automatiske kontroller**: den planlagte gjenopprettingskontrollen med **Datautvalg (%)** og testmål, **Starttest**, som også gjenoppretter én container til en isolert kopi og starter den, den **Planlagt off-site DR-øvelse** og **Kontroller slettebeskyttelse**, den planlagte tamper-testen. Se [DR-øvelser](offsite-recovery.md#dr-drills) og [Tamper-test](offsite-recovery.md#tamper-test).
+- **Automatiske kontroller**: den planlagte gjenopprettingskontrollen med **Datautvalg** og testmål, **Starttest**, som også gjenoppretter én container til en isolert kopi og starter den, den **Planlagt off-site DR-øvelse** og **Kontroller slettebeskyttelse**, den planlagte tamper-testen. Se [DR-øvelser](offsite-recovery.md#dr-drills) og [Tamper-test](offsite-recovery.md#tamper-test).
 - **Avvik**: oppdagelse, følsomhet og hvilke funn som sender en melding. Se [Avvik](anomalies.md).
 
 ## Sikkerhet {#security}
@@ -94,7 +94,7 @@ Flere ting krever et innloggingspassord, som gjenopprettingssettet og nøkkeldep
 ## System {#system}
 
 - **Eksporter / importer innstillinger**: hele konfigurasjonen din som en flyttbar JSON-fil, med eller uten påloggingsdataene. Import viser **Denne filen inneholder** først og utelater lenker til mål som er borte. **Krypter eksporter med age** forsegler de rene eksportene, flash-ZIP-en og gjenopprettingssettet for **age-mottakere** du lister opp. Se [Flyttbare innstillinger](configuration.md#portable-settings-export-and-import).
-- **Ytelse**: **CPU-tråder (0 = alle)**, **Grense for bufferstørrelse (MB, 0 = ubegrenset)** for restics buffer under `/config`, og **Minnegrense per sikkerhetskopi (MiB, 0 = ingen)**, en myk grense som får en stor sikkerhetskopi til å gå saktere i stedet for å bli drept for å gå tom for minne.
+- **Ytelse**: **CPU-tråder**, **Grense for hurtigbufferstørrelse** for restics buffer under `/config`, og **Minnegrense per sikkerhetskopi**, en myk grense som får en stor sikkerhetskopi til å gå saktere i stedet for å bli drept for å gå tom for minne.
 
 ## Info {#info}
 

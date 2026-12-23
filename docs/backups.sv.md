@@ -153,15 +153,15 @@ En misslyckad dump får inte säkerhetskopian att misslyckas. Den visas som en e
 En säkerhetskopiering stoppar sin container, så en schemalagd kan vänta medan någon använder appen och försöka igen på egen hand. Kortet **När appen är upptagen** på en containers flik Inställningar ställer in det:
 
 - **Aktivitetskontroll** frågar Plex, Jellyfin eller Emby före en schemalagd säkerhetskopiering om någon tittar. Plex frågas med token från sin egen `Preferences.xml`, så det finns inget att skriva in. Jellyfin och Emby tar en **API-nyckel**, som görs i serverns instrumentpanel under API keys.
-- **Ignorera pausade sessioner efter (min)** låter en film som pausats för natten sluta räknas.
+- **Ignorera pausade sessioner efter** låter en film som pausats för natten sluta räknas.
 - **Säkerhetskopiera när servern inte svarar** avgör vad som händer när servern inte går att fråga: på, säkerhetskopian körs och loggen säger det. Av, den väntar som om någon tittade.
-- **Vänta medan containern skickar data** är till för appar utan en sådan kontroll, till exempel en spelserver eller en nedladdare. Säkerhetskopian väntar medan containern skickade mer än **Upptagen från (KiB/s)** vid någon avläsning de senaste **Tyst i (min)** minuterna.
-- **Försök igen med intervall (min)**, **Försök bara inom ett tidsfönster** med **Försök mellan**, och **Vänta högst (timmar)** bestämmer hur försöken går.
+- **Vänta medan containern skickar data** är till för appar utan en sådan kontroll, till exempel en spelserver eller en nedladdare. Säkerhetskopian väntar medan containern skickade mer än **Upptaget från** vid någon avläsning de senaste **Lugnt i** minuterna.
+- **Försök igen var**, **Försök bara inom ett tidsfönster** med **Försök mellan**, och **Vänta högst** bestämmer hur försöken går.
 - **När väntan är slut** ger antingen upp, vilket visar säkerhetskopian under **Behöver uppmärksamhet** med **Försök igen**, eller **Säkerhetskopiera ändå**.
 
 En väntande säkerhetskopiering loggas som **Uppskjuten**, i bärnsten, och resten av körningen fortsätter. Översikten, listan och posten visar den med nästa försök, och aviseringen om försening och skyddsstatusen väntar på den till sin tidsgräns. Du får en avisering när den skjuts upp och en när den tar slut, inte en per försök. Ett försök väntar medan en annan säkerhetskopiering körs, och en väntan fortsätter efter en omstart. En säkerhetskopiering du startar själv körs alltid direkt, vare sig med **Säkerhetskopiera nu**, **Försök igen**, ett urval, API:et eller MCP, och en som går igenom avslutar en väntan som var pågående.
 
-Containerns flik Inställningar har också ett äldre, enklare sätt: **Vänta tills appen är i vila** med **Vänta högst (timmar)**. Säkerhetskopian startar så fort appen är i vila, vilket kortet **Vila före säkerhetskopia** under **Inställningar, Schema** definierar. Medlemmarna i en Compose-stack som ska köras i samma körning väntar tillsammans, och den väntande säkerhetskopian håller inget lås, så de andra containrarna går före.
+Containerns flik Inställningar har också ett äldre, enklare sätt: **Vänta tills appen är i vila** med **Vänta högst**. Säkerhetskopian startar så fort appen är i vila, vilket kortet **Vila före säkerhetskopia** under **Inställningar, Schema** definierar. Medlemmarna i en Compose-stack som ska köras i samma körning väntar tillsammans, och den väntande säkerhetskopian håller inget lås, så de andra containrarna går före.
 
 ![Kortet När appen är upptagen för en Plex-container med aktivitetskontrollen inställd.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![Kortet När appen är upptagen för en Plex-container med aktivitetskontrollen inställd.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ Den totala säkerhetskopian körs varje natt klockan 03:00. Ingen ska behöva se
 
 1. Öppna **Säkerhetskopior**, sedan posten `plex` och dess flik **Inställningar**.
 2. Ställ **Aktivitetskontroll** på Plex under **När appen är upptagen**. Det finns inget att skriva.
-3. Sätt **Ignorera pausade sessioner efter (min)** till `30`, så att en film som pausats vid midnatt slutar räknas halv ett.
+3. Sätt **Ignorera pausade sessioner efter** till `30` min, så att en film som pausats vid midnatt slutar räknas halv ett.
 4. Låt **Säkerhetskopiera när servern inte svarar** vara på.
-5. Sätt **Försök igen med intervall (min)** till `15`.
+5. Sätt **Försök igen var** till `15` min.
 6. Slå på **Försök bara inom ett tidsfönster** och sätt **Försök mellan** till `22:00` och `06:00`.
-7. Sätt **Vänta högst (timmar)** till `3` och **När väntan är slut** till **Säkerhetskopiera ändå**.
+7. Sätt **Vänta högst** till `3` tim och **När väntan är slut** till **Säkerhetskopiera ändå**.
 
 Vad som händer en natt när någon fortfarande tittar klockan 03:00: BombVault frågar Plex, hittar en session som spelar och loggar säkerhetskopian som **Uppskjuten** med nästa försök 03:15. Körningens andra containrar säkerhetskopieras som vanligt. När filmen slutar 04:10 hittar försöket 04:15 Plex i vila och säkerhetskopierar det, och väntan slutar med en avisering. Om filmen fortfarande skulle gå klockan 06:00 skulle väntan nå sitt slut och Plex säkerhetskopieras ändå, så dess säkerhetskopior hamnar aldrig mer än tre timmar efter.
 

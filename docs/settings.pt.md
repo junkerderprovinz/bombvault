@@ -35,7 +35,7 @@ O BombVault guarda o aspeto no servidor. Um navegador que chega pela primeira ve
 - **Repositórios**: repositórios feitos para entradas individuais, vê [Localização por entrada](offsite-recovery.md#placement).
 - **Durante quanto tempo guardar** aponta para os destinos, onde se define a retenção, e **Pré-visualizar** mostra **O que a próxima execução iria remover**, por repositório e por entrada, antes de acontecer. Não muda nada e não bloqueia nada, por isso responde mesmo enquanto um backup corre.
 - **Cópias externas**: uma linha por secção com **Testar ligação**, **Replicar agora** e **Configurar** ou **Editar**, vê [Cópias externas](offsite-recovery.md#off-site-copies).
-- **Largura de banda externa**: **Limite de envio (KiB/s)** e **Limite de receção (KiB/s)** para todas as cópias. 0 significa sem limite.
+- **Largura de banda externa**: **Limite de envio** e **Limite de receção** para todas as cópias. 0 significa sem limite.
 
 O cartão **Streaming**, que baixa o limite de envio enquanto o Plex, o Jellyfin ou o Emby transmitem, fica na própria página Destinos.
 
@@ -53,7 +53,7 @@ O cartão **Streaming**, que baixa o limite de envio enquanto o Plex, o Jellyfin
 ## Verificação {#verify}
 
 - **Verificar os backups**: o resultado do último `restic check` por secção, com **Desbloquear** e **Podar** em **Mais** em cada linha. **Desbloquear** limpa um bloqueio antigo e deixa ficar um que ainda está a ser renovado, e **Podar** aplica as regras de retenção a pedido.
-- **Verificações automáticas**: a verificação de restauro agendada com a sua **Amostra de dados (%)** e alvos de teste, o **Teste de arranque**, que também restaura um container numa cópia isolada e o arranca, o **Teste DR externo agendado** e **Verificar proteção contra eliminação**, o teste de adulteração agendado. Vê [Testes DR](offsite-recovery.md#dr-drills) e [Teste de adulteração](offsite-recovery.md#tamper-test).
+- **Verificações automáticas**: a verificação de restauro agendada com a sua **Amostra de dados** e alvos de teste, o **Teste de arranque**, que também restaura um container numa cópia isolada e o arranca, o **Teste DR externo agendado** e **Verificar proteção contra eliminação**, o teste de adulteração agendado. Vê [Testes DR](offsite-recovery.md#dr-drills) e [Teste de adulteração](offsite-recovery.md#tamper-test).
 - **Anomalias**: a deteção, a sensibilidade e que achados enviam uma mensagem. Vê [Anomalias](anomalies.md).
 
 ## Segurança {#security}
@@ -94,7 +94,7 @@ Várias coisas precisam de uma palavra-passe de acesso, como o kit de recuperaç
 ## Sistema {#system}
 
 - **Exportar / importar configurações**: toda a tua configuração como um ficheiro JSON portátil, com ou sem as credenciais. A importação mostra primeiro **Este ficheiro contém** e deixa de fora as ligações a destinos que já não existem. **Cifrar exportações com age** sela as exportações simples, o ZIP do flash e o kit de recuperação para os **Destinatários age** que listares. Vê [Configurações portáteis](configuration.md#portable-settings-export-and-import).
-- **Desempenho**: **Threads de CPU (0 = todos)**, **Limite de tamanho da cache (MB, 0 = ilimitado)** para a cache do restic em `/config`, e **Limite de memória por backup (MiB, 0 = nenhum)**, um limite suave que faz um backup grande abrandar em vez de ser morto por falta de memória.
+- **Desempenho**: **Threads do CPU**, **Limite de tamanho da cache** para a cache do restic em `/config`, e **Limite de memória por backup**, um limite suave que faz um backup grande abrandar em vez de ser morto por falta de memória.
 
 ## Info {#info}
 

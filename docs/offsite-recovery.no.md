@@ -16,10 +16,10 @@ Behold den raske lokale sikkerhetskopien og legg til ett eller flere mål utenfo
 - **En nodes sikkerhetskopier.** En [node](nodes.md#copy-onward) med **Kopier eksternt sammen med denne instansens sikkerhetskopier** slått på kopieres også til målene til Kontainere og Mapper, etter samme plan, og beskjæres der etter sin egen regel.
 - **Båndbreddegrenser** (**Ekstern båndbredde** under **Innstillinger, Mål**, eller kortet **Kopier** til et mål) begrenser resticts opplastings- og nedlastingshastighet slik at kopier ikke metter WAN-et ditt. De skrives i KiB/s, enheten restic bruker, og hvert felt viser samme hastighet i MB/s og Mbit/s mens du skriver: 2048 leses som omtrent 2,0 MB/s (16,8 Mbit/s).
 - **Komprimering** er **Av**, **Automatisk** (resticts standard) eller **Maksimum**, satt på hvert mål og, for ett område, under reglene der. Sikkerhetskopier, kopier og prune skriver med den, og gjenopprettingssettet nevner den, så vanlig restic kan fortsette å skrive på samme måte.
-- **Strømming først.** Mens en medieserver som Plex, Jellyfin eller Emby strømmer, lastes kopier opp med en lavere grense og går tilbake til den vanlige noen minutter etter at strømmen er slutt. Kortet **Strømming** på siden Mål har **Senk eksterne kopier under strømming**, **Medieservere** (containere med Plex, Jellyfin eller Emby i image-navnet til du velger selv), **Strømming over (Mbit/s)**, **Opplastingsgrense under strømming (KiB/s)** og **Tilbake til normalt etter (min)**. BombVault leser trafikken fra Docker, så en medieserver på vertsnettverket kan ikke måles. REST, S3, B2, Azure, Google Cloud, Swift og rclone over HTTP bremser midt i en kopi. SFTP og lokale eller monterte mapper tar den lavere grensen ved neste kopitrinn.
+- **Strømming først.** Mens en medieserver som Plex, Jellyfin eller Emby strømmer, lastes kopier opp med en lavere grense og går tilbake til den vanlige noen minutter etter at strømmen er slutt. Kortet **Strømming** på siden Mål har **Senk eksterne kopier under strømming**, **Medieservere** (containere med Plex, Jellyfin eller Emby i image-navnet til du velger selv), **Strømming over**, **Opplastingsgrense under strømming** og **Tilbake til normalt etter**. BombVault leser trafikken fra Docker, så en medieserver på vertsnettverket kan ikke måles. REST, S3, B2, Azure, Google Cloud, Swift og rclone over HTTP bremser midt i en kopi. SFTP og lokale eller monterte mapper tar den lavere grensen ved neste kopitrinn.
 - **Kald lagring (S3).** Et S3-mål kan bruke en billigere **Lagringsklasse** som restic fortsatt kan lese med en gang, for eksempel Standard-IA, One Zone-IA, Intelligent-Tiering eller Glacier Instant Retrieval. Glacier Flexible Retrieval og Deep Archive er utelatt, fordi restic ikke kan gjenopprette fra dem. En rclone-remote setter klassen sin i rclone-konfigurasjonen.
 - **Samtidige tilkoblinger.** På et S3-, B2-, Azure-, Google Cloud-, Swift-, rest-server-, SFTP- eller rclone-mål bestemmer **Samtidige tilkoblinger** på kortet **Tilkobling** hvor mange tilkoblinger restic åpner samtidig, fra 1 til 32. Står feltet tomt, beholder restic standarden sin på 5. Flere kan gjøre en fjern eller treg linje raskere, færre skåner en leverandør som struper. Sikkerhetskopier, kopier, kontroller, prune og gjenopprettinger på målet bruker alle verdien, og en eksport av innstillingene tar den med. En lokal eller montert mappe har ingen slik innstilling.
-- **Vekstbudsjett.** **Vekstbudsjett (GB, 0 = av)** i kopivinduet til et område slår alarm når repositoryet vokser forbi den størrelsen. Det sletter aldri noe, så det passer for en append-only-kopi som ingenting beskjærer herfra.
+- **Vekstbudsjett.** **Vekstbudsjett** i kopivinduet til et område slår alarm når repositoryet vokser forbi den størrelsen. Det sletter aldri noe, så det passer for en append-only-kopi som ingenting beskjærer herfra.
 - Mens en kopi kjører, står det **Off-site-kopi pågår** i statushodet på oversikten. Det er en aktiv indikator, ikke en prosentlinje, fordi `restic copy` ikke gir noen maskinlesbar fremdrift.
 
 !!! note "Gjenopprett fra hvilket som helst sted"
@@ -76,7 +76,7 @@ Hvert mål har en egen side. Den viser bare kortene som gjelder for det målet, 
 - **Legitimasjon**: hvilken lagret pålogging den bruker (**Logger på med**), hvilke andre mål som bruker den også (**Brukes også av**), og **Rediger**, som åpner påloggingsvinduet. Se [Pålogginger](#sign-ins).
 - **rclone.conf**: seksjonen til dette målet i rclone-konfigurasjonen, for et mål som går gjennom rclone.
 - **Beskyttelse mot sletting**, med **Beskyttelse mot sletting (append-only)**, **Godta uten beskyttelse mot sletting**, **Test beskyttelsen mot sletting nå** og **Hvem beskjærer**, som sier om BombVault beskjærer kopien og de egne mappene her, etter kortet **Hvor lenge det beholdes** for dette målet eller et områdes egne verdier under **Regler per område**, eller overlater det til den andre siden. En lokal mappe viser dette kortet bare når den har en beskyttelse du kan slå av. Se [Beskyttelse mot sletting](#delete-protection-append-only).
-- **Kopier**: **Når det kopieres**, og **Opplastingsgrense (KiB/s)** og **Nedlastingsgrense (KiB/s)**. Et mål som bare har egne mapper og ingen kopier, viser grensene som et kort som heter **Båndbredde**.
+- **Kopier**: **Når det kopieres**, og **Opplastingsgrense** og **Nedlastingsgrense**. Et mål som bare har egne mapper og ingen kopier, viser grensene som et kort som heter **Båndbredde**.
 - **Hvor lenge det beholdes**: **Kort**, **Balansert**, **Lang** eller **Egne verdier**, med en tidslinje over hvilke sikkerhetskopier regelen beholder. Se [Hvor lenge det beholdes](#keep).
 - **Ligger allerede under dette målet**: områder der en adresse skrevet for hånd ligger i en mappe på dette målet. Å ta et over lar repositoryet bli der det er. Pålogging, lagringsklasse og beskyttelse mot sletting kommer da fra målet. BombVault sjekker først at påloggingen til målet åpner repositoryet, og nekter å legge et append-only-repository under et mål som ikke er append-only.
 - **Regler per område**: ett områdes eget repository, oppbevaring eller komprimering på dette målet. **Endre regler** åpner dem, og **Tilbake til målet** henter et område tilbake. Pålogging, båndbredde og når kopier kjører, kommer alltid fra målet.
@@ -193,7 +193,7 @@ Containerne og auto-sikkerhetskopien skal også ligge hos Backblaze B2, så en d
 
 Den første kopien kjører etter neste sikkerhetskopi. For å starte den nå åpner du **Innstillinger, Mål** og trykker **Replikér nå** i raden til området under **Eksterne kopier**. Statushodet sier **Off-site-kopi pågår**. Den første kopien tar med hele historikken, så 200 GB over en opplinje på 100 Mbit/s tar omtrent fire og en halv time. Senere kopier sender bare det som er nytt.
 
-For å holde linjen din fri åpner du siden til målet og setter **Opplastingsgrense (KiB/s)** i kortet **Kopier**, for eksempel til `5120`, som leses som omtrent 5,0 MB/s (41,9 Mbit/s). Sjekk **Hvor lenge det beholdes** på samme side mens du er der.
+For å holde linjen din fri åpner du siden til målet og setter **Opplastingsgrense** i kortet **Kopier**, for eksempel til `5120` KiB/s, som leses som omtrent 5,0 MB/s (41,9 Mbit/s). Sjekk **Hvor lenge det beholdes** på samme side mens du er der.
 
 For å se at det virket ser du på **Beskyttelsesstatus** på oversikten, der **Off-site** går over til **kopi oppdatert**, og på fanen **Sikkerhetskopier** til en container, der øyeblikksbildene nå nevner `tower-backups` som et andre sted. Trykk så **Last ned gjenopprettingssett** igjen under **Innstillinger, Gjenoppretting**, fordi settet lister det nye målet og påloggingen til det.
 
@@ -220,7 +220,7 @@ Den siste linjen ber om et passord og skriver brukeren til filen `.htpasswd` i d
 4. Huk av områdene og trykk **Lagre mål**.
 5. Når den første kopien er der, åpner du siden til målet og trykker **Test beskyttelsen mot sletting nå**. BombVault prøver å slette et testobjekt. Kortet skal si **Sist: sletting avvist**, og **Beskyttelse mot sletting** på oversikten går over til **kontrollert**. Hvis det står **Sist: sletting ikke avvist**, mangler `--append-only`.
 
-Siden ingenting beskjærer denne kopien herfra, setter du **Vekstbudsjett (GB, 0 = av)** i vinduet til området, åpnet med **Rediger** i raden under **Eksterne kopier**, så du får høre om det før disken blir full. Med et selvsignert sertifikat, se merknaden om `certs` ovenfor.
+Siden ingenting beskjærer denne kopien herfra, setter du **Vekstbudsjett** i vinduet til området, åpnet med **Rediger** i raden under **Eksterne kopier**, så du får høre om det før disken blir full. Med et selvsignert sertifikat, se merknaden om `certs` ovenfor.
 
 ## Et områdes egen mappe {#own-folder}
 
@@ -495,9 +495,9 @@ Eieren kan også kopiere sine egne sikkerhetskopier inn: **Kopier også denne se
 
 Bare eieren glemmer og beskjærer. Innstillingene står i delen **Felles repositorium** i vinduet **Mottaksserver**, som du åpner fra eierens eget kort på siden Instanser:
 
-- **Ryddevindu** bestemmer når beskjæringen kjører, daglig eller ukentlig. Til du endrer det, starter det søndager kl. 03:00, og **Vinduets lengde i timer** er 6.
-- **Ubrukt plass en beskjæring kan la stå igjen, i %** er 5 med mindre du endrer det. En høyere verdi pakker om mindre, så beskjæringen blir ferdig fortere.
-- **Data som leses tilbake etter en beskjæring, i %** er 5 med mindre du endrer det. Etter hver beskjæring sjekker eieren repositoriet og leser denne andelen av dataene tilbake.
+- **Ryddevindu** bestemmer når beskjæringen kjører, daglig eller ukentlig. Til du endrer det, starter det søndager kl. 03:00, og **Vinduets lengde** er 6 t.
+- **Ubrukt plass en beskjæring kan la stå igjen** er 5 % med mindre du endrer det. En høyere verdi pakker om mindre, så beskjæringen blir ferdig fortere.
+- **Data som leses tilbake etter en beskjæring** er 5 % med mindre du endrer det. Etter hver beskjæring sjekker eieren repositoriet og leser denne andelen av dataene tilbake.
 - **Hvor lenge det beholdes** følger eierens off-site-regler for hvert område, og **Lag en egen regel** gir det felles repositoriet en egen. Sikkerhetskopiene til hver server eldes hver for seg.
 - **Rydd opp nå** glemmer, beskjærer og sjekker med en gang, etter at medlemmene har fått beskjed.
 

@@ -71,13 +71,13 @@ Aplikacja kontenera była zajęta, więc jego kopia czeka i jest ponawiana samoc
 - **Plex, Jellyfin albo Emby nigdy nie dostaje pytania.** BombVault najpierw pyta serwer pod własnym adresem kontenera, a gdy tam nie ma odpowiedzi, uruchamia curl albo wget wewnątrz kontenera. Obrazu bez żadnego z nich nie da się zapytać przez niego samego. Dziennik wtedy to podaje. Przy włączonym **Twórz kopię, gdy serwer nie odpowiada** taka kopia i tak się wykonuje, przy wyłączonym czeka.
 - **Jellyfin albo Emby odmawia.** Sprawdź **Klucz API**. Tworzy się go w panelu serwera w sekcji kluczy API.
 - **Plex odmawia.** BombVault odczytuje token z `Preferences.xml` w folderze zamontowanym jako `/config`. Serwer, na którym nikt się nigdy nie zalogował, nie ma tokenu i odpowiada tylko tam, gdzie pozwala na dostęp bez niego.
-- **Wstrzymany film każe kopii czekać całą noc.** Ustaw **Ignoruj wstrzymane sesje po (min)**, na przykład na 30.
-- **Kontrola ruchu nigdy nie przepuszcza kopii.** Podnieś **Zajęty od (KiB/s)** powyżej tego, co kontener wysyła, gdy nikt go nie używa. Zaraz po starcie BombVault kontrola czeka, dopóki nie poobserwuje kontenera przez **Spokój przez (min)** minut.
+- **Wstrzymany film każe kopii czekać całą noc.** Ustaw **Ignoruj wstrzymane sesje po**, na przykład na 30 min.
+- **Kontrola ruchu nigdy nie przepuszcza kopii.** Podnieś **Zajęty od** powyżej tego, co kontener wysyła, gdy nikt go nie używa. Zaraz po starcie BombVault kontrola czeka, dopóki nie poobserwuje kontenera przez **Spokój przez** minut.
 - **Kopia nigdy nie wykonuje się w nocy.** Gdy okno jest ustawione, próby odbywają się tylko w nim. Oczekiwanie, które osiąga termin poza oknem, i tak kończy się w terminie.
 
 ## Duża kopia zapasowa została zabita z braku pamięci {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Ustaw **Limit pamięci na kopię zapasową (MiB, 0 = brak)** w karcie **Wydajność** w **Ustawienia, System** wyraźnie poniżej tego, ile pamięci może używać kontener. W pobliżu limitu restic częściej zwalnia pamięć, co kosztuje trochę szybkości, więc kopia działa wolniej, zamiast zostać zabita.
+Ustaw **Limit pamięci na kopię zapasową** w karcie **Wydajność** w **Ustawienia, System** wyraźnie poniżej tego, ile pamięci może używać kontener. W pobliżu limitu restic częściej zwalnia pamięć, co kosztuje trochę szybkości, więc kopia działa wolniej, zamiast zostać zabita.
 
 ## Przywracanie przerwane, zanim się zaczęło {#a-restore-aborted-before-it-started}
 

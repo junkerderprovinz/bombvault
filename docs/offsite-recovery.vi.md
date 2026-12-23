@@ -16,10 +16,10 @@ Giữ bản sao lưu cục bộ nhanh và thêm một hoặc nhiều đích sao 
 - **Bản sao lưu của một node.** Một [node](nodes.md#copy-onward) đã bật **Sao chép ra ngoài cùng các bản sao lưu của phiên bản này** cũng được sao chép tới các đích của Containers và Thư mục, theo cùng kế hoạch, và được dọn ở đó theo quy tắc riêng của nó.
 - **Giới hạn băng thông** (**Băng thông off-site** dưới **Cài đặt, Đích sao lưu**, hoặc thẻ **Sao chép** của một đích) giới hạn tốc độ tải lên/tải xuống của restic để các bản sao không làm nghẽn WAN của bạn. Chúng được nhập bằng KiB/s, đơn vị mà restic nhận, và mỗi ô hiện cùng tốc độ đó theo MB/s và Mbit/s khi bạn gõ: 2048 đọc là khoảng 2,0 MB/s (16,8 Mbit/s).
 - **Nén** là **Tắt**, **Tự động** (mặc định của restic) hoặc **Tối đa**, đặt trên từng đích sao lưu và, cho một phần, trong quy tắc của nó ở đó. Sao lưu, sao chép và dọn dẹp ghi theo cách đó, và bộ khôi phục ghi tên nó, để restic thuần có thể tiếp tục ghi theo cùng cách.
-- **Ưu tiên phát trực tuyến.** Trong lúc một máy chủ media như Plex, Jellyfin hoặc Emby đang phát, các bản sao tải lên ở mức giới hạn thấp hơn và trở lại mức bình thường vài phút sau khi luồng kết thúc. Thẻ **Phát trực tuyến** trên trang Đích sao lưu có **Làm chậm bản sao off-site khi phát trực tuyến**, **Máy chủ media** (các container có Plex, Jellyfin hoặc Emby trong tên image cho đến khi bạn chọn), **Phát trực tuyến khi trên (Mbit/s)**, **Giới hạn tải lên khi phát trực tuyến (KiB/s)** và **Trở lại bình thường sau (phút)**. BombVault đọc lưu lượng từ Docker, nên một máy chủ media trên mạng của máy chủ không đo được. REST, S3, B2, Azure, Google Cloud, Swift và rclone qua HTTP chậm lại ngay giữa lúc sao chép. SFTP và các thư mục cục bộ hoặc đã gắn dùng mức giới hạn thấp hơn ở bước sao chép kế tiếp.
+- **Ưu tiên phát trực tuyến.** Trong lúc một máy chủ media như Plex, Jellyfin hoặc Emby đang phát, các bản sao tải lên ở mức giới hạn thấp hơn và trở lại mức bình thường vài phút sau khi luồng kết thúc. Thẻ **Phát trực tuyến** trên trang Đích sao lưu có **Làm chậm bản sao off-site khi phát trực tuyến**, **Máy chủ media** (các container có Plex, Jellyfin hoặc Emby trong tên image cho đến khi bạn chọn), **Phát trực tuyến khi trên**, **Giới hạn tải lên khi phát trực tuyến** và **Trở lại bình thường sau**. BombVault đọc lưu lượng từ Docker, nên một máy chủ media trên mạng của máy chủ không đo được. REST, S3, B2, Azure, Google Cloud, Swift và rclone qua HTTP chậm lại ngay giữa lúc sao chép. SFTP và các thư mục cục bộ hoặc đã gắn dùng mức giới hạn thấp hơn ở bước sao chép kế tiếp.
 - **Lưu trữ lạnh (S3).** Một đích S3 có thể dùng **Lớp lưu trữ** rẻ hơn mà restic vẫn đọc được ngay, như Standard-IA, One Zone-IA, Intelligent-Tiering hoặc Glacier Instant Retrieval. Glacier Flexible Retrieval và Deep Archive bị loại ra, vì restic không khôi phục được từ chúng. Một rclone remote đặt lớp của nó trong cấu hình rclone.
 - **Kết nối đồng thời.** Trên một đích S3, B2, Azure, Google Cloud, Swift, rest-server, SFTP hoặc rclone, **Kết nối đồng thời** trong thẻ **Kết nối** đặt số kết nối mà restic mở cùng lúc, từ 1 đến 32. Nếu để trống, restic giữ mặc định là 5. Nhiều hơn có thể tăng tốc một đường truyền xa hoặc chậm, ít hơn thì nhẹ nhàng hơn với nhà cung cấp có giới hạn tốc độ. Sao lưu, sao chép, kiểm tra, dọn dẹp và khôi phục tại đích đó đều dùng giá trị này, và bản xuất cài đặt cũng mang theo nó. Thư mục cục bộ hoặc đã gắn không có cài đặt này.
-- **Hạn mức tăng trưởng.** **Hạn mức tăng trưởng (GB, 0 = tắt)** trong cửa sổ sao chép của một phần phát cảnh báo khi kho lớn hơn mức đó. Nó không bao giờ xóa gì, nên phù hợp với một bản sao append-only mà không có gì dọn từ đây.
+- **Hạn mức tăng trưởng.** **Hạn mức tăng trưởng** trong cửa sổ sao chép của một phần phát cảnh báo khi kho lớn hơn mức đó. Nó không bao giờ xóa gì, nên phù hợp với một bản sao append-only mà không có gì dọn từ đây.
 - Khi một bản sao đang chạy, đầu trạng thái của Tổng quan ghi **Đang sao chép ra ngoài site**. Đó là một chỉ báo hoạt động, không phải thanh phần trăm, vì `restic copy` không cung cấp tiến độ đọc được bằng máy.
 
 !!! note "Khôi phục từ bất kỳ nơi nào"
@@ -76,7 +76,7 @@ Mỗi đích sao lưu có một trang riêng. Nó chỉ hiện các thẻ áp d�
 - **Thông tin đăng nhập**: nó dùng thông tin đăng nhập đã lưu nào (**Đăng nhập bằng**), những đích khác nào cũng dùng nó (**Cũng được dùng bởi**), và **Chỉnh sửa**, mở cửa sổ thông tin đăng nhập. Xem [Thông tin đăng nhập](#sign-ins).
 - **rclone.conf**: phần của đích này trong cấu hình rclone, dành cho một đích chạy qua rclone.
 - **Bảo vệ chống xóa**, với **Bảo vệ chống xóa (append-only)**, **Chấp nhận khi không có bảo vệ chống xóa**, **Kiểm tra bảo vệ chống xóa ngay** và **Ai dọn bớt**, cho biết BombVault dọn bản sao và các thư mục riêng ở đây, theo thẻ **Giữ trong bao lâu** của đích này hoặc các giá trị riêng của một phần trong **Quy tắc theo phần**, hay để phía bên kia làm. Một thư mục cục bộ chỉ hiện thẻ này khi nó có mức bảo vệ mà bạn tắt được. Xem [Bảo vệ chống xóa](#delete-protection-append-only).
-- **Sao chép**: **Khi nào sao chép**, cùng **Giới hạn tải lên (KiB/s)** và **Giới hạn tải xuống (KiB/s)**. Một đích chỉ chứa thư mục riêng mà không có bản sao hiển thị các giới hạn trong một thẻ tên **Băng thông**.
+- **Sao chép**: **Khi nào sao chép**, cùng **Giới hạn tải lên** và **Giới hạn tải xuống**. Một đích chỉ chứa thư mục riêng mà không có bản sao hiển thị các giới hạn trong một thẻ tên **Băng thông**.
 - **Giữ trong bao lâu**: **Ngắn**, **Cân bằng**, **Dài** hoặc **Giá trị riêng**, với dòng thời gian cho thấy quy tắc giữ những bản sao lưu nào. Xem [Giữ trong bao lâu](#keep).
 - **Đã nằm dưới đích này**: các phần có địa chỉ gõ tay nằm trong một thư mục của đích này. Tiếp nhận một phần để kho ở nguyên chỗ. Thông tin đăng nhập, lớp lưu trữ và bảo vệ chống xóa khi đó đến từ đích. BombVault trước tiên kiểm tra thông tin đăng nhập của đích mở được kho, và từ chối đặt một kho append-only dưới một đích không phải append-only.
 - **Quy tắc theo phần**: kho, lưu giữ hoặc nén riêng của một phần tại đích này. **Đổi quy tắc** mở chúng, và **Đặt lại theo đích** đưa một phần trở lại. Thông tin đăng nhập, băng thông và thời điểm sao chép luôn đến từ đích.
@@ -193,7 +193,7 @@ Các container và tự sao lưu cũng nên nằm ở Backblaze B2, để một 
 
 Bản sao đầu tiên chạy sau bản sao lưu kế tiếp. Để bắt đầu ngay, hãy mở **Cài đặt, Đích sao lưu** và bấm **Sao chép ngay** trong dòng của phần đó ở **Bản sao ngoài site**. Phần đầu trạng thái ghi **Đang sao chép ra ngoài site**. Bản sao đầu tiên mang theo toàn bộ lịch sử, nên 200 GB qua đường lên 100 Mbit/s mất khoảng bốn tiếng rưỡi. Các bản sao sau chỉ gửi những gì mới.
 
-Để giữ đường truyền của bạn rảnh, hãy mở trang của đích và đặt **Giới hạn tải lên (KiB/s)** trong thẻ **Sao chép**, ví dụ thành `5120`, đọc là khoảng 5,0 MB/s (41,9 Mbit/s). Nhân tiện hãy xem **Giữ trong bao lâu** trên cùng trang.
+Để giữ đường truyền của bạn rảnh, hãy mở trang của đích và đặt **Giới hạn tải lên** trong thẻ **Sao chép**, ví dụ thành `5120` KiB/s, đọc là khoảng 5,0 MB/s (41,9 Mbit/s). Nhân tiện hãy xem **Giữ trong bao lâu** trên cùng trang.
 
 Để thấy nó đã hoạt động, hãy xem **Trạng thái bảo vệ** trên trang tổng quan, nơi **Ngoài site** chuyển sang **bản sao còn mới**, và tab **Bản sao lưu** của một container, nơi các snapshot của nó giờ nêu `tower-backups` là nơi thứ hai. Rồi bấm **Tải bộ khôi phục** lần nữa dưới **Cài đặt, Khôi phục**, vì bộ khôi phục liệt kê đích mới và thông tin đăng nhập của nó.
 
@@ -220,7 +220,7 @@ Dòng cuối hỏi một mật khẩu và ghi người dùng vào tệp `.htpass
 4. Đánh dấu các phần và bấm **Lưu đích**.
 5. Khi bản sao đầu tiên đã có, hãy mở trang của đích và bấm **Kiểm tra bảo vệ chống xóa ngay**. BombVault thử xóa một đối tượng thử. Thẻ phải ghi **Lần gần nhất: xóa bị từ chối**, và **Bảo vệ chống xóa** trên trang tổng quan chuyển sang **đã kiểm tra**. Nếu ghi **Lần gần nhất: xóa không bị từ chối**, thì `--append-only` đang thiếu.
 
-Vì không có gì dọn bản sao này từ đây, hãy đặt **Hạn mức tăng trưởng (GB, 0 = tắt)** trong cửa sổ của phần, mở bằng **Chỉnh sửa** ở dòng của nó trong **Bản sao ngoài site**, để bạn biết trước khi đĩa đầy. Với chứng chỉ tự ký, xem ghi chú về `certs` ở trên.
+Vì không có gì dọn bản sao này từ đây, hãy đặt **Hạn mức tăng trưởng** trong cửa sổ của phần, mở bằng **Chỉnh sửa** ở dòng của nó trong **Bản sao ngoài site**, để bạn biết trước khi đĩa đầy. Với chứng chỉ tự ký, xem ghi chú về `certs` ở trên.
 
 ## Thư mục riêng của một phần {#own-folder}
 
@@ -495,9 +495,9 @@ Máy chủ giữ kho cũng có thể sao chép bản sao lưu của chính nó v
 
 Chỉ máy chủ giữ kho mới quên và dọn bớt. Các thiết lập của nó nằm trong phần **Kho lưu trữ dùng chung** của cửa sổ **Máy chủ nhận**, mở từ thẻ của chính máy chủ giữ kho trên trang Phiên bản:
 
-- **Khung giờ dọn dẹp** đặt lúc nào chạy dọn bớt, hằng ngày hoặc hằng tuần. Cho tới khi bạn đổi, nó bắt đầu lúc 03:00 Chủ nhật, và **Độ dài khung giờ, tính bằng giờ** là 6.
-- **Dung lượng chưa dùng mà một lần dọn bớt được để lại, tính bằng %** là 5 nếu bạn không đổi. Giá trị cao hơn thì đóng gói lại ít hơn, nên lần dọn bớt xong sớm hơn.
-- **Dữ liệu đọc lại sau khi dọn bớt, tính bằng %** là 5 nếu bạn không đổi. Sau mỗi lần dọn bớt, máy chủ giữ kho kiểm tra kho và đọc lại phần dữ liệu này.
+- **Khung giờ dọn dẹp** đặt lúc nào chạy dọn bớt, hằng ngày hoặc hằng tuần. Cho tới khi bạn đổi, nó bắt đầu lúc 03:00 Chủ nhật, và **Độ dài khung giờ** là 6 giờ.
+- **Dung lượng chưa dùng mà một lần dọn bớt được để lại** là 5% nếu bạn không đổi. Giá trị cao hơn thì đóng gói lại ít hơn, nên lần dọn bớt xong sớm hơn.
+- **Dữ liệu đọc lại sau khi dọn bớt** là 5% nếu bạn không đổi. Sau mỗi lần dọn bớt, máy chủ giữ kho kiểm tra kho và đọc lại phần dữ liệu này.
 - **Giữ trong bao lâu** theo quy tắc ngoài site của máy chủ giữ kho cho từng phần, và **Đặt quy tắc riêng** cho kho chung một quy tắc của riêng nó. Bản sao lưu của mỗi máy chủ cũ đi riêng.
 - **Dọn dẹp ngay** quên, dọn bớt và kiểm tra ngay lập tức, sau khi báo cho các thành viên.
 

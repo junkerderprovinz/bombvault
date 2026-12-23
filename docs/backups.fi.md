@@ -153,15 +153,15 @@ Epäonnistunut vedos ei kaada varmuuskopiota. Se näkyy omana epäonnistuneena a
 Varmuuskopio pysäyttää konttinsa, joten ajastettu varmuuskopio voi odottaa, kun joku käyttää sovellusta, ja yrittää itsestään uudelleen. Kontin Asetukset-välilehden **Kun sovellus on kiireinen** -kortti asettaa sen:
 
 - **Aktiivisuustarkistus** kysyy Plexiltä, Jellyfiniltä tai Embyltä ennen ajastettua varmuuskopiota, katsooko joku. Plexiltä kysytään sen oman `Preferences.xml`-tiedoston tunnisteella, joten mitään ei tarvitse syöttää. Jellyfin ja Emby tarvitsevat **API-avaimen**, joka tehdään palvelimen kojelaudan kohdassa API keys.
-- **Ohita tauotetut istunnot (min) jälkeen** antaa yöksi tauolle jätetyn elokuvan lakata vaikuttamasta.
+- **Ohita keskeytetyt istunnot, kun on kulunut** antaa yöksi tauolle jätetyn elokuvan lakata vaikuttamasta.
 - **Varmuuskopioi, kun palvelin ei vastaa** päättää, mitä tapahtuu, kun palvelimelta ei voi kysyä: päällä varmuuskopio ajetaan ja loki kertoo sen. Pois päältä se odottaa ikään kuin joku katsoisi.
-- **Odota, kun kontti lähettää dataa** on sovelluksille, joilla ei ole tällaista tarkistusta, kuten pelipalvelin tai latausohjelma. Varmuuskopio odottaa, kun kontti lähetti enemmän kuin **Kiireinen alkaen (KiB/s)** missä tahansa lukemassa viimeisten **Hiljaisena (min)** minuutin aikana.
-- **Yritä uudelleen (min) välein**, **Yritä vain aikaikkunan sisällä** kohdalla **Yritä välillä** ja **Odota enintään (tuntia)** asettavat yritysten kulun.
+- **Odota, kun kontti lähettää dataa** on sovelluksille, joilla ei ole tällaista tarkistusta, kuten pelipalvelin tai latausohjelma. Varmuuskopio odottaa, kun kontti lähetti enemmän kuin **Kiireinen alkaen** missä tahansa lukemassa viimeisten **Hiljaista** minuutin aikana.
+- **Yritä uudelleen joka**, **Yritä vain aikaikkunan sisällä** kohdalla **Yritä välillä** ja **Odota enintään** asettavat yritysten kulun.
 - **Odotuksen päättyessä** joko luovuttaa, jolloin varmuuskopio näkyy kohdassa **Vaatii huomiota** painikkeella **Yritä uudelleen**, tai **Varmuuskopioi silti**.
 
 Odottava varmuuskopio kirjataan tilaan **Lykätty**, meripihkanvärisenä, ja ajon loppuosa jatkuu. Yleiskatsaus, lista ja merkintä näyttävät sen seuraavan yrityksen kanssa, ja myöhässä-hälytys ja suojauksen tila odottavat sitä määräaikaan asti. Saat yhden ilmoituksen, kun se lykätään, ja yhden, kun se päättyy, et yhtä yritystä kohti. Yritys odottaa, kun toinen varmuuskopio on käynnissä, ja odotus jatkuu uudelleenkäynnistyksen jälkeen. Itse käynnistämäsi varmuuskopio ajetaan aina heti, olipa se **Varmuuskopioi nyt**, **Yritä uudelleen**, valinta, API tai MCP, ja onnistunut varmuuskopio päättää odotuksen, joka oli kesken.
 
-Kontin Asetukset-välilehdellä on myös vanhempi, yksinkertaisempi tapa: **Odota, kunnes sovellus on joutilas** kohdalla **Odota enintään (tuntia)**. Varmuuskopio alkaa heti, kun sovellus on joutilas, minkä määrittelee **Joutilaisuus ennen varmuuskopiota** -kortti kohdassa **Asetukset, Aikataulut**. Compose-stackin jäsenet, jotka ovat samassa ajossa vuorossa, odottavat yhdessä, ja odottava varmuuskopio ei pidä lukkoa, joten muut kontit etenevät.
+Kontin Asetukset-välilehdellä on myös vanhempi, yksinkertaisempi tapa: **Odota, kunnes sovellus on joutilas** kohdalla **Odota enintään**. Varmuuskopio alkaa heti, kun sovellus on joutilas, minkä määrittelee **Joutilaisuus ennen varmuuskopiota** -kortti kohdassa **Asetukset, Aikataulut**. Compose-stackin jäsenet, jotka ovat samassa ajossa vuorossa, odottavat yhdessä, ja odottava varmuuskopio ei pidä lukkoa, joten muut kontit etenevät.
 
 ![Plex-kontin Kun sovellus on kiireinen -kortti aktiivisuustarkistus asetettuna.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![Plex-kontin Kun sovellus on kiireinen -kortti aktiivisuustarkistus asetettuna.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ Täysvarmuuskopio ajetaan joka yö kello 03.00. Kenenkään ei pitäisi nähdä 
 
 1. Avaa **Varmuuskopiot**, sitten `plex`-merkintä ja sen **Asetukset**-välilehti.
 2. Aseta kohdassa **Kun sovellus on kiireinen** **Aktiivisuustarkistus** Plexiksi. Mitään ei tarvitse kirjoittaa.
-3. Aseta **Ohita tauotetut istunnot (min) jälkeen** arvoon `30`, jotta keskiyöllä tauolle jätetty elokuva lakkaa vaikuttamasta puoli yhdeltä.
+3. Aseta **Ohita keskeytetyt istunnot, kun on kulunut** arvoon `30` min, jotta keskiyöllä tauolle jätetty elokuva lakkaa vaikuttamasta puoli yhdeltä.
 4. Jätä **Varmuuskopioi, kun palvelin ei vastaa** päälle.
-5. Aseta **Yritä uudelleen (min) välein** arvoon `15`.
+5. Aseta **Yritä uudelleen joka** arvoon `15` min.
 6. Kytke päälle **Yritä vain aikaikkunan sisällä** ja aseta **Yritä välillä** arvoon `22:00` ja `06:00`.
-7. Aseta **Odota enintään (tuntia)** arvoon `3` ja **Odotuksen päättyessä** arvoon **Varmuuskopioi silti**.
+7. Aseta **Odota enintään** arvoon `3` h ja **Odotuksen päättyessä** arvoon **Varmuuskopioi silti**.
 
 Mitä tapahtuu yönä, jona joku katsoo vielä kello 03.00: BombVault kysyy Plexiltä, löytää istunnon, joka toistaa, ja kirjaa varmuuskopion tilaan **Lykätty** seuraavalla yrityksellä kello 03.15. Ajon muut kontit varmuuskopioidaan tavalliseen tapaan. Kun elokuva päättyy kello 04.10, yritys kello 04.15 löytää Plexin joutilaana ja varmuuskopioi sen, ja odotus päättyy yhteen ilmoitukseen. Jos elokuva olisi vielä käynnissä kello 06.00, odotus saavuttaisi päänsä ja Plex varmuuskopioitaisiin silti, joten sen varmuuskopiot eivät koskaan jää yli kolmea tuntia jälkeen.
 

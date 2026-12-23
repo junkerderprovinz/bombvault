@@ -50,7 +50,7 @@ Et område med egen plan sikkerhetskopieres ikke på nytt i den fulle sikkerhets
 
 **Rekkefølge** setter i hvilken rekkefølge planlagte kjøringer og den fulle sikkerhetskopien tar sikkerhetskopi av containere og VM-er. Dra et element på plass eller bruk pilene, og hvert flytt lagres med en gang. Elementer du lar stå uten rekkefølge, sikkerhetskopieres mest forsinket først. En enkelt sikkerhetskopi for hånd påvirkes ikke.
 
-**Omstart etter sikkerhetskopiering** i samme kort gjelder containerne som **Stopp andre containere** tok ned under en sikkerhetskopi. De starter igjen i avhengighetsrekkefølge, og med **Vent til avhengigheter er friske før den neste startes** må hver av dem melde seg frisk eller kjørende før den neste starter. **Helsetidsavbrudd per container (sekunder)** setter et tak for ventetiden, 120 som standard, i et område fra 5 til 3600.
+**Omstart etter sikkerhetskopiering** i samme kort gjelder containerne som **Stopp andre containere** tok ned under en sikkerhetskopi. De starter igjen i avhengighetsrekkefølge, og med **Vent til avhengigheter er friske før den neste startes** må hver av dem melde seg frisk eller kjørende før den neste starter. **Helsetidsavbrudd per container** setter et tak for ventetiden, 120 s som standard, i et område fra 5 til 3600 s.
 
 ## Øyeblikksbilde i stedet for stopp {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ En melding per oppdatert container settes under **Innstillinger, Varsler** med *
 
 ## Ro før sikkerhetskopi {#idle}
 
-Kortet **Ro før sikkerhetskopi** setter når en app regnes som i ro for en container hvis planlagte sikkerhetskopi venter på det: **CPU under (% av en kjerne)**, **Trafikk under (Mbit/s)** og **I minst (min)**. En medieserver regnes som i ro når den ikke strømmer, og for en container på vertsnettverket teller bare CPU. Selve ventingen settes på hver container, se [Når appen er opptatt](backups.md#app-busy).
+Kortet **Ro før sikkerhetskopi** setter når en app regnes som i ro for en container hvis planlagte sikkerhetskopi venter på det: **CPU under**, **Trafikk under** og **I minst**. En medieserver regnes som i ro når den ikke strømmer, og for en container på vertsnettverket teller bare CPU. Selve ventingen settes på hver container, se [Når appen er opptatt](backups.md#app-busy).
 
 ## En egen plan for ett element {#own-plan}
 

@@ -35,7 +35,7 @@ BombVault sparar utseendet på servern. En webbläsare som kommer för första g
 - **Arkiv**: repositorier som gjorts för enskilda poster, se [Placering per post](offsite-recovery.md#placement).
 - **Hur länge det bevaras** pekar på lagringsmålen, där gallringen ställs in, och **Förhandsgranska** visar **Vad nästa körning skulle ta bort**, per repositorium och per post, innan det händer. Det ändrar ingenting och låser ingenting, så det svarar även medan en säkerhetskopiering pågår.
 - **Externa kopior**: en rad per avsnitt med **Testa anslutning**, **Replikera nu** och **Konfigurera** eller **Redigera**, se [Externa kopior](offsite-recovery.md#off-site-copies).
-- **Off-site-bandbredd**: **Uppladdningsgräns (KiB/s)** och **Nedladdningsgräns (KiB/s)** för varje kopia. 0 betyder obegränsat.
+- **Off-site-bandbredd**: **Uppladdningsgräns** och **Nedladdningsgräns** för varje kopia. 0 betyder obegränsat.
 
 Kortet **Streaming**, som sänker uppladdningsgränsen medan Plex, Jellyfin eller Emby strömmar, finns på sidan Lagringsmål.
 
@@ -53,7 +53,7 @@ Kortet **Streaming**, som sänker uppladdningsgränsen medan Plex, Jellyfin elle
 ## Verifiera {#verify}
 
 - **Kontrollera säkerhetskopior**: resultatet av den senaste `restic check` per avsnitt, med **Lås upp** och **Rensa** under **Mer** på varje rad. **Lås upp** rensar ett gammalt lås och låter ett som fortfarande förnyas vara kvar, och **Rensa** tillämpar behållreglerna på begäran.
-- **Automatiska kontroller**: den schemalagda återställningskontrollen med sitt **Dataurval (%)** och sina testmål, **Starttest**, som också återställer en container till en isolerad kopia och startar den, den **Schemalagda off-site DR-övningen** och **Kontrollera raderingsskydd**, det schemalagda manipuleringstestet. Se [DR-övningar](offsite-recovery.md#dr-drills) och [Manipuleringstest](offsite-recovery.md#tamper-test).
+- **Automatiska kontroller**: den schemalagda återställningskontrollen med sitt **Dataurval** och sina testmål, **Starttest**, som också återställer en container till en isolerad kopia och startar den, den **Schemalagda off-site DR-övningen** och **Kontrollera raderingsskydd**, det schemalagda manipuleringstestet. Se [DR-övningar](offsite-recovery.md#dr-drills) och [Manipuleringstest](offsite-recovery.md#tamper-test).
 - **Avvikelser**: upptäckt, känslighet och vilka fynd som skickar ett meddelande. Se [Avvikelser](anomalies.md).
 
 ## Säkerhet {#security}
@@ -94,7 +94,7 @@ Flera saker kräver ett inloggningslösenord, till exempel återställningskitet
 ## System {#system}
 
 - **Exportera / importera inställningar**: hela din konfiguration som en portabel JSON-fil, med eller utan inloggningsuppgifterna. Importen visar först **Den här filen innehåller** och utelämnar länkar till lagringsmål som inte finns längre. **Kryptera exporter med age** förseglar de vanliga exporterna, flash-ZIP-filen och återställningskitet för de **age-mottagare** du listar. Se [Portabla inställningar](configuration.md#portable-settings-export-and-import).
-- **Prestanda**: **CPU-trådar (0 = alla)**, **Gräns för cachestorlek (MB, 0 = obegränsat)** för restics cache under `/config`, och **Minnesgräns per säkerhetskopiering (MiB, 0 = ingen)**, en mjuk gräns som får en stor säkerhetskopiering att gå långsammare i stället för att dödas för att minnet tar slut.
+- **Prestanda**: **CPU-trådar**, **Gräns för cachestorlek** för restics cache under `/config`, och **Minnesgräns per säkerhetskopia**, en mjuk gräns som får en stor säkerhetskopiering att gå långsammare i stället för att dödas för att minnet tar slut.
 
 ## Info {#info}
 

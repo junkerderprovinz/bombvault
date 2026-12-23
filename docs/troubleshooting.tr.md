@@ -71,13 +71,13 @@ Konteynerin uygulaması meşguldü, bu yüzden yedeği bekler ve kendiliğinden 
 - **Plex, Jellyfin ya da Emby hiç sorulmuyor.** BombVault önce sunucuya konteynerin kendi adresinden sorar, yanıt gelmezse konteynerin içinde curl ya da wget çalıştırır. İkisi de olmayan bir image'e kendi üzerinden sorulamaz. Günlük bunu adlandırır. **Sunucu yanıt vermezse yedekle** açıkken böyle bir yedek yine de çalışır, kapalıyken bekler.
 - **Jellyfin ya da Emby reddediyor.** **API anahtarı**nı kontrol et. Sunucunun panelinde API keys altında oluşturulur.
 - **Plex reddediyor.** BombVault belirteci `/config` olarak bağlanan klasördeki `Preferences.xml` dosyasından okur. Hiç oturum açılmamış bir sunucuda yoktur ve yalnızca onsuz erişime izin verdiği yerde yanıt verir.
-- **Duraklatılmış bir film yedeği bütün gece bekletiyor.** **Duraklatılmış oturumları şu süreden sonra yok say (dk)**'yı ayarla, örneğin 30'a.
-- **Trafik denetimi yedeği hiç geçirmiyor.** **Şu hızdan itibaren meşgul (KiB/s)**'i, hiç kimse kullanmazken konteynerin gönderdiğinin üstüne çıkar. BombVault başladıktan hemen sonra denetim, konteyneri **Sessiz kalma süresi (dk)** dakika izleyene kadar bekler.
+- **Duraklatılmış bir film yedeği bütün gece bekletiyor.** **Duraklatılmış oturumları şu süreden sonra yok say**'yı ayarla, örneğin 30 dk'a.
+- **Trafik denetimi yedeği hiç geçirmiyor.** **Meşgul eşiği**'i, hiç kimse kullanmazken konteynerin gönderdiğinin üstüne çıkar. BombVault başladıktan hemen sonra denetim, konteyneri **Sakin kalma süresi** dakika izleyene kadar bekler.
 - **Yedek geceleri hiç çalışmıyor.** Bir pencere ayarlıysa denemeler yalnızca onun içinde yapılır. Pencere dışında bir son tarihe ulaşan bekleme yine de son tarihte biter.
 
 ## Büyük bir yedek bellek yetersizliğinden öldürüldü {#a-large-backup-was-killed-for-running-out-of-memory}
 
-**Ayarlar, Sistem** altındaki **Performans** kartında **Yedekleme başına bellek sınırı (MiB, 0 = yok)**'nu konteynerin kullanabileceğinin epey altına ayarla. Sınıra yakın restic belleği daha sık serbest bırakır, bu biraz hıza mal olur, ama yedek öldürülmek yerine yavaşlar.
+**Ayarlar, Sistem** altındaki **Performans** kartında **Yedek başına bellek sınırı**'nu konteynerin kullanabileceğinin epey altına ayarla. Sınıra yakın restic belleği daha sık serbest bırakır, bu biraz hıza mal olur, ama yedek öldürülmek yerine yavaşlar.
 
 ## Bir geri yükleme başlamadan iptal edildi {#a-restore-aborted-before-it-started}
 

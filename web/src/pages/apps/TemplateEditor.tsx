@@ -3,6 +3,7 @@ import { Card } from "@glimstone/react/Card";
 import { Button } from "../../components/Button";
 import { Checkbox } from "../../components/Checkbox";
 import { CadenceBuilder } from "../../components/CadenceBuilder";
+import { UnitInput } from "../../components/glim-local/UnitField";
 import { NumberField } from "../../components/NumberField";
 import { RepoPicker } from "../../components/RepoPicker";
 import { Toggle } from "../../components/Toggle";
@@ -11,6 +12,8 @@ import { getAndroidApps, getAndroidLabels, previewAndroidTemplate, type AndroidA
 import { orderedParts, toggled } from "../../lib/androidApps";
 import { useT } from "../../lib/i18n";
 import { PartPicker } from "./PartPicker";
+
+const FIELD = "rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus";
 
 interface Props {
   template: AppTemplate;
@@ -95,12 +98,14 @@ export function TemplateEditor({ template, onSave, onCancel }: Props) {
           </ul>
           <label className="flex items-center gap-3 text-sm text-stone-text">
             <span>{t("android.templates.ruleDays")}</span>
-            <NumberField
+            <UnitInput
+              unit={t("unitFields.unitDays")}
+              aria-label={t("android.templates.ruleDays")}
               min={1}
               max={3650}
               value={draft.select.updatedWithinDays ?? ""}
               onChange={(e) => select({ updatedWithinDays: Math.min(3650, Math.max(0, Number(e.target.value) || 0)) || undefined })}
-              wrapperClassName="w-28"
+              className={FIELD}
             />
           </label>
           <p className="text-sm text-stone-textMuted">{t("android.templates.rulePicked")}</p>
@@ -146,6 +151,7 @@ export function TemplateEditor({ template, onSave, onCancel }: Props) {
               value={draft.keep ?? 3}
               onChange={(e) => setDraft({ ...draft, keep: Math.min(365, Math.max(1, Number(e.target.value) || 1)) })}
               wrapperClassName="w-28"
+              className={`${FIELD} w-full`}
             />
           </label>
         </div>
@@ -157,12 +163,14 @@ export function TemplateEditor({ template, onSave, onCancel }: Props) {
           <Toggle checked={conditions.idle ?? false} onChange={(idle) => condition({ idle })} label={t("android.cond.idle")} />
           <label className="flex items-center gap-3 text-sm text-stone-text">
             <span>{t("android.cond.battery")}</span>
-            <NumberField
+            <UnitInput
+              unit="%"
+              aria-label={t("android.cond.battery")}
               min={0}
               max={100}
               value={conditions.minBattery ?? ""}
               onChange={(e) => condition({ minBattery: Math.min(100, Math.max(0, Number(e.target.value) || 0)) || undefined })}
-              wrapperClassName="w-28"
+              className={FIELD}
             />
           </label>
         </div>

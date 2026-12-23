@@ -71,13 +71,13 @@ The container's app was busy, so its backup waits and is tried again on its own.
 - **Plex, Jellyfin or Emby is never asked.** BombVault first asks the server at the container's own address and, when that does not answer, runs curl or wget inside the container. An image with neither cannot be asked through itself. The log then names that. With **Back up when the server does not answer** on, such a backup runs anyway, with it off it waits.
 - **Jellyfin or Emby refuses.** Check the **API key**. It is made in the server's dashboard under API keys.
 - **Plex refuses.** BombVault reads the token from `Preferences.xml` in the folder mounted at `/config`. A server that was never signed in has none and answers only where it allows access without one.
-- **A paused film keeps the backup waiting all night.** Set **Ignore paused sessions after (min)**, for example to 30.
-- **The traffic check never lets the backup through.** Raise **Busy from (KiB/s)** above what the container sends while nobody uses it. Right after BombVault starts, the check waits until it has watched the container for **Quiet for (min)** minutes.
+- **A paused film keeps the backup waiting all night.** Set **Ignore paused sessions after**, for example to 30 min.
+- **The traffic check never lets the backup through.** Raise **Busy from** above what the container sends while nobody uses it. Right after BombVault starts, the check waits until it has watched the container for **Quiet for** minutes.
 - **The backup never runs at night.** With a window set, tries come only inside it. A wait that reaches its deadline outside the window still ends at the deadline.
 
 ## A large backup was killed for running out of memory {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Set **Memory limit per backup (MiB, 0 = none)** in the **Performance** card under **Settings, System**, well below what the container may use. Near the limit restic frees memory more often, which costs some speed, so the backup slows down instead of being killed.
+Set **Memory limit per backup** in the **Performance** card under **Settings, System**, well below what the container may use. Near the limit restic frees memory more often, which costs some speed, so the backup slows down instead of being killed.
 
 ## A restore aborted before it started {#a-restore-aborted-before-it-started}
 

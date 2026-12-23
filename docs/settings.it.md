@@ -35,7 +35,7 @@ BombVault tiene l'aspetto sul server. Un browser che arriva per la prima volta l
 - **Repository**: repository creati per singoli elementi, vedi [Destinazioni per elemento](offsite-recovery.md#placement).
 - **Per quanto tempo conservare** rimanda alle destinazioni, dove si imposta la conservazione, e **Anteprima** mostra **Cosa rimuoverebbe la prossima esecuzione**, per repository e per elemento, prima che accada. Non cambia nulla e non blocca nulla, quindi risponde anche mentre gira un backup.
 - **Copie off-site**: una riga per sezione con **Prova connessione**, **Replica ora** e **Configura** o **Modifica**, vedi [Copie off-site](offsite-recovery.md#off-site-copies).
-- **Larghezza di banda off-site**: **Limite upload (KiB/s)** e **Limite download (KiB/s)** per ogni copia. 0 significa illimitato.
+- **Larghezza di banda off-site**: **Limite upload** e **Limite download** per ogni copia. 0 significa illimitato.
 
 La scheda **Streaming**, che abbassa il limite di upload mentre Plex, Jellyfin o Emby fanno streaming, sta nella pagina Destinazioni stessa.
 
@@ -53,7 +53,7 @@ La scheda **Streaming**, che abbassa il limite di upload mentre Plex, Jellyfin o
 ## Verifica {#verify}
 
 - **Controlla i backup**: il risultato dell'ultimo `restic check` per sezione, con **Sblocca** e **Pota** sotto **Altro** in ogni riga. **Sblocca** rimuove un lock rimasto e lascia quello che viene ancora rinnovato, e **Pota** applica a richiesta le regole di conservazione.
-- **Controlli automatici**: la verifica di ripristino pianificata con il suo **Campione di dati (%)** e i suoi bersagli di prova, **Test di avvio**, che ripristina anche un container in una copia isolata e lo avvia, la **Prova DR off-site pianificata** e **Controlla la protezione dall'eliminazione**, la prova di manomissione pianificata. Vedi [Prove DR](offsite-recovery.md#dr-drills) e [Prova di manomissione](offsite-recovery.md#tamper-test).
+- **Controlli automatici**: la verifica di ripristino pianificata con il suo **Campione di dati** e i suoi bersagli di prova, **Test di avvio**, che ripristina anche un container in una copia isolata e lo avvia, la **Prova DR off-site pianificata** e **Controlla la protezione dall'eliminazione**, la prova di manomissione pianificata. Vedi [Prove DR](offsite-recovery.md#dr-drills) e [Prova di manomissione](offsite-recovery.md#tamper-test).
 - **Anomalie**: rilevamento, sensibilità e quali riscontri inviano un messaggio. Vedi [Anomalie](anomalies.md).
 
 ## Sicurezza {#security}
@@ -94,7 +94,7 @@ Diverse cose richiedono una password di accesso, come il kit di ripristino e i d
 ## Sistema {#system}
 
 - **Esporta / importa impostazioni**: tutta la tua configurazione come file JSON portabile, con o senza le credenziali. L'importazione mostra prima **Questo file contiene** e lascia fuori i collegamenti a destinazioni che non esistono più. **Cifra le esportazioni con age** sigilla le esportazioni semplici, lo ZIP della flash e il kit di ripristino per i **Destinatari age** che elenchi. Vedi [Impostazioni portabili](configuration.md#portable-settings-export-and-import).
-- **Prestazioni**: **Thread CPU (0 = tutti)**, **Limite dimensione cache (MB, 0 = illimitato)** per la cache di restic sotto `/config`, e **Limite di memoria per backup (MiB, 0 = nessuno)**, un limite morbido che fa rallentare un backup grande invece di farlo terminare per mancanza di memoria.
+- **Prestazioni**: **Thread della CPU**, **Limite di dimensione della cache** per la cache di restic sotto `/config`, e **Limite di memoria per backup**, un limite morbido che fa rallentare un backup grande invece di farlo terminare per mancanza di memoria.
 
 ## Info {#info}
 

@@ -368,11 +368,10 @@ export function PullDialog({
         <SettingRow label={t("pull.limitDownload")} htmlFor="bv-pull-limit">
           <RateField
             id="bv-pull-limit"
-            wrapperClassName="w-28"
             min={0}
             value={limitDownload}
             onChange={(e) => setLimitDownload(Math.max(0, parseInt(e.target.value, 10) || 0))}
-            className={`${inputCls} w-full`}
+            className={inputCls}
           />
         </SettingRow>
       </Rows>

@@ -16,10 +16,10 @@ Hızlı yerel yedeği tut ve tesis dışında bir ya da daha fazla hedef ekle. B
 - **Bir düğümün yedekleri.** **Bu örneğin yedekleriyle birlikte dış konuma kopyala** açık olan bir [düğüm](nodes.md#copy-onward) de Konteynerler ve Klasörler hedeflerine aynı planla kopyalanır ve orada kendi kuralına göre budanır.
 - **Bant genişliği sınırları** (**Ayarlar, Hedefler** altında **Site dışı bant genişliği** ya da bir hedefin **Kopyala** kartı) kopyalar WAN'ını doldurmasın diye restic yükleme/indirme hızını sınırlar. restic'in aldığı birim olan KiB/s olarak girilirler ve her alan yazarken aynı hızı MB/s ve Mbit/s olarak gösterir: 2048 yaklaşık 2,0 MB/s (16,8 Mbit/s) okunur.
 - **Sıkıştırma** **Kapalı**, **Otomatik** (restic'in varsayılanı) ya da **En yüksek**'tir, her hedefte ve bir bölüm için orada kendi kurallarında ayarlanır. Yedekler, kopyalar ve budama onunla yazar ve kurtarma kiti onu adlandırır, böylece düz restic aynı şekilde yazmaya devam edebilir.
-- **Önce yayın.** Plex, Jellyfin ya da Emby gibi bir medya sunucusu yayın yaparken kopyalar daha düşük bir sınırla yüklenir ve yayın bittikten birkaç dakika sonra normale döner. Hedefler sayfasındaki **Yayın** kartında **Yayın sırasında site dışı kopyaları yavaşlat**, **Medya sunucuları** (sen seçene kadar image adında Plex, Jellyfin ya da Emby olan konteynerler), **Yayın eşiği (Mbit/s)**, **Yayın sırasında yükleme sınırı (KiB/s)** ve **Normale dönüş süresi (dk)** vardır. BombVault trafiği Docker'dan okur, bu yüzden ana makine ağındaki bir medya sunucusu ölçülemez. REST, S3, B2, Azure, Google Cloud, Swift ve HTTP üzerinden rclone bir kopyanın ortasında yavaşlar. SFTP ve yerel ya da bağlı klasörler daha düşük sınırı sonraki kopya adımında alır.
+- **Önce yayın.** Plex, Jellyfin ya da Emby gibi bir medya sunucusu yayın yaparken kopyalar daha düşük bir sınırla yüklenir ve yayın bittikten birkaç dakika sonra normale döner. Hedefler sayfasındaki **Yayın** kartında **Yayın sırasında site dışı kopyaları yavaşlat**, **Medya sunucuları** (sen seçene kadar image adında Plex, Jellyfin ya da Emby olan konteynerler), **Yayın eşiği**, **Yayın sırasında yükleme sınırı** ve **Normale dönüş süresi** vardır. BombVault trafiği Docker'dan okur, bu yüzden ana makine ağındaki bir medya sunucusu ölçülemez. REST, S3, B2, Azure, Google Cloud, Swift ve HTTP üzerinden rclone bir kopyanın ortasında yavaşlar. SFTP ve yerel ya da bağlı klasörler daha düşük sınırı sonraki kopya adımında alır.
 - **Soğuk depolama (S3).** Bir S3 hedefi restic'in hâlâ hemen okuyabildiği daha ucuz bir **Depolama sınıfı** kullanabilir, Standard-IA, One Zone-IA, Intelligent-Tiering ya da Glacier Instant Retrieval gibi. Glacier Flexible Retrieval ve Deep Archive dışarıda bırakılmıştır, çünkü restic onlardan geri yükleyemez. Bir rclone remote'u sınıfını rclone yapılandırmasında ayarlar.
 - **Eşzamanlı bağlantılar.** Bir S3, B2, Azure, Google Cloud, Swift, rest-server, SFTP ya da rclone hedefinde **Bağlantı** kartındaki **Eşzamanlı bağlantılar**, restic'in aynı anda kaç bağlantı açacağını 1 ile 32 arasında belirler. Boş bırakılırsa restic varsayılanı olan 5'i kullanır. Daha fazlası uzak ya da yavaş bir hattı hızlandırabilir, daha azı hızı kısan bir sağlayıcıyı daha az yorar. Hedefteki yedekler, kopyalar, denetimler, budama ve geri yüklemeler hep bu değeri kullanır ve bir ayar dışa aktarması da onu taşır. Yerel ya da bağlı bir klasörde böyle bir ayar yoktur.
-- **Büyüme bütçesi.** Bir bölümün kopya penceresindeki **Büyüme bütçesi (GB, 0 = kapalı)**, depo o boyutu aştığında bir alarm verir. Hiçbir şeyi silmez, bu yüzden buradan hiçbir şeyin budamadığı bir append-only kopya için uygundur.
+- **Büyüme bütçesi.** Bir bölümün kopya penceresindeki **Büyüme bütçesi**, depo o boyutu aştığında bir alarm verir. Hiçbir şeyi silmez, bu yüzden buradan hiçbir şeyin budamadığı bir append-only kopya için uygundur.
 - Bir kopya çalışırken genel bakışın durum başlığı **Site dışı kopyalama sürüyor** der. Bu bir yüzde çubuğu değil, etkin bir göstergedir, çünkü `restic copy` makine tarafından okunabilir ilerleme sunmaz.
 
 !!! note "Her yerden geri yükleme"
@@ -76,7 +76,7 @@ Her hedefin kendi sayfası vardır. Yalnızca o hedef için geçerli kartları �
 - **Oturum açma**: hangi kayıtlı oturum açma bilgisini kullandığı (**Şununla oturum açar**), hangi diğer hedeflerin de onu kullandığı (**Bunu da kullananlar**) ve oturum açma penceresini açan **Düzenle**. Bkz. [Oturum açma bilgileri](#sign-ins).
 - **rclone.conf**: rclone üzerinden çalışan bir hedef için, bu hedefin rclone yapılandırma bölümü.
 - **Silmeye karşı koruma**, **Silmeye karşı koruma (append-only)**, **Silmeye karşı koruma olmadan kabul et**, **Silmeye karşı korumayı şimdi test et** ve BombVault'un buradaki kopyayı ve kendi klasörlerini, bu hedefin **Ne kadar saklanır** kartına ya da bir bölümün **Bölüme göre kurallar** altındaki kendi değerlerine göre budayıp budamadığını ya da bunu karşı tarafa bırakıp bırakmadığını söyleyen **Kim budar** ile. Yerel bir klasör bu kartı yalnızca kapatılabilir bir koruması olduğunda gösterir. Bkz. [Silmeye karşı koruma](#delete-protection-append-only).
-- **Kopyala**: **Ne zaman kopyalanır** ve **Yükleme sınırı (KiB/s)** ile **İndirme sınırı (KiB/s)**. Yalnızca kendi klasörlerini tutan ve kopya tutmayan bir hedef sınırları **Bant genişliği** adlı bir kart olarak gösterir.
+- **Kopyala**: **Ne zaman kopyalanır** ve **Yükleme sınırı** ile **İndirme sınırı**. Yalnızca kendi klasörlerini tutan ve kopya tutmayan bir hedef sınırları **Bant genişliği** adlı bir kart olarak gösterir.
 - **Ne kadar saklanır**: bir kuralın hangi yedekleri tuttuğunun zaman çizelgesiyle **Kısa**, **Dengeli**, **Uzun** ya da **Özel değerler**. Bkz. [Ne kadar saklanır](#keep).
 - **Zaten bu hedefin altında**: elle yazılmış adresi bu hedefin bir klasöründe duran bölümler. Birini devralmak depoyu olduğu yerde bırakır. Oturum açma, depolama sınıfı ve silmeye karşı koruma o zaman hedeften gelir. BombVault önce hedefin oturum açmasının depoyu açtığını denetler ve append-only bir depoyu append-only olmayan bir hedefin altına koymayı reddeder.
 - **Bölüme göre kurallar**: bir bölümün bu hedefteki kendi deposu, saklaması ya da sıkıştırması. **Kuralları değiştir** onları açar, **Hedefin değerlerine dön** bir bölümü geri getirir. Oturum açma, bant genişliği ve kopyaların ne zaman çalışacağı her zaman hedeften gelir.
@@ -193,7 +193,7 @@ Konteynerler ve öz yedek ölü bir sunucu onları da götürmesin diye Backblaz
 
 İlk kopya sonraki yedekten sonra çalışır. Şimdi başlatmak için **Ayarlar, Hedefler**'i aç ve **Site dışı kopyalar** içinde bölümün satırındaki **Şimdi çoğalt**'a bas. Durum başlığı **Site dışı kopyalama sürüyor** der. İlk kopya tüm geçmişi getirir, bu yüzden 100 Mbit/s'lik bir yükleme hattı üzerinden 200 GB yaklaşık dört buçuk saat sürer. Sonraki kopyalar yalnızca yeniyi gönderir.
 
-Hattını boş tutmak için hedefin sayfasını aç ve **Kopyala** kartında **Yükleme sınırı (KiB/s)**'ni ayarla, örneğin yaklaşık 5,0 MB/s (41,9 Mbit/s) okunan `5120`. Oradayken aynı sayfada **Ne kadar saklanır**'a da bak.
+Hattını boş tutmak için hedefin sayfasını aç ve **Kopyala** kartında **Yükleme sınırı**'ni ayarla, örneğin yaklaşık 5,0 MB/s (41,9 Mbit/s) okunan `5120` KiB/s. Oradayken aynı sayfada **Ne kadar saklanır**'a da bak.
 
 İşe yaradığını görmek için genel bakıştaki **Koruma durumu**'na bak, orada **Site dışı** **kopya güncel** olur ve bir konteynerin **Yedekler** sekmesine, anlık görüntüleri artık ikinci bir yer olarak `tower-backups`'ı adlandırır. Sonra **Ayarlar, Geri yükleme** altında **Kurtarma kitini indir**'e yeniden bas, çünkü kit yeni hedefi ve oturum açmasını listeler.
 
@@ -220,7 +220,7 @@ Son satır bir parola ister ve kullanıcıyı veri klasöründeki `.htpasswd` do
 4. Bölümleri işaretle ve **Hedefi kaydet**'e bas.
 5. İlk kopya orada olunca hedefin sayfasını aç ve **Silmeye karşı korumayı şimdi test et**'e bas. BombVault var olmayan bir nesneyi silmeyi dener. Kart **Son: silme reddedildi** demeli ve genel bakıştaki **Silmeye karşı koruma** **denetlendi** olur. **Son: silme reddedilmedi** diyorsa `--append-only` eksiktir.
 
-Bu kopyayı buradan hiçbir şey budamadığı için, disk dolmadan önce haberin olsun diye bölümün **Site dışı kopyalar** içindeki satırında **Düzenle** ile açılan penceresinde **Büyüme bütçesi (GB, 0 = kapalı)**'ni ayarla. Kendi kendine imzalı bir sertifika için yukarıdaki `certs` notuna bak.
+Bu kopyayı buradan hiçbir şey budamadığı için, disk dolmadan önce haberin olsun diye bölümün **Site dışı kopyalar** içindeki satırında **Düzenle** ile açılan penceresinde **Büyüme bütçesi**'ni ayarla. Kendi kendine imzalı bir sertifika için yukarıdaki `certs` notuna bak.
 
 ## Bir bölümün kendi klasörü {#own-folder}
 
@@ -495,9 +495,9 @@ Depo sahibi kendi yedeklerini de içeri kopyalayabilir: kartındaki **Bu sunucun
 
 Yalnızca depo sahibi unutur ve budar. Ayarları, depo sahibinin Örnekler sayfasındaki kendi kartından açılan **Alıcı sunucu** penceresinin **Ortak depo** bölümündedir:
 
-- **Temizlik aralığı** budamanın ne zaman çalışacağını belirler, günlük ya da haftalık. Sen değiştirene kadar pazar günleri 03:00'te başlar ve **Aralığın uzunluğu, saat** 6'dır.
-- **Budamanın bırakabileceği kullanılmayan alan, %** sen değiştirmedikçe 5'tir. Daha yüksek bir değer daha az yeniden paketler, böylece budama daha çabuk biter.
-- **Budamadan sonra geri okunan veri, %** sen değiştirmedikçe 5'tir. Her budamadan sonra depo sahibi depoyu denetler ve verinin bu payını geri okur.
+- **Temizlik aralığı** budamanın ne zaman çalışacağını belirler, günlük ya da haftalık. Sen değiştirene kadar pazar günleri 03:00'te başlar ve **Aralığın uzunluğu** 6 sa'dır.
+- **Budamanın bırakabileceği kullanılmayan alan** sen değiştirmedikçe 5%'tir. Daha yüksek bir değer daha az yeniden paketler, böylece budama daha çabuk biter.
+- **Budamadan sonra geri okunan veri** sen değiştirmedikçe 5%'tir. Her budamadan sonra depo sahibi depoyu denetler ve verinin bu payını geri okur.
 - **Ne kadar saklanır** her bölüm için depo sahibinin site dışı kurallarına uyar, **Kendi kuralını belirle** ise ortak depoya kendine ait bir kural verir. Her sunucunun yedekleri kendi başına eskir.
 - **Şimdi temizle** üyelere haber verdikten sonra hemen unutur, budar ve denetler.
 

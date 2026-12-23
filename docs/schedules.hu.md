@@ -50,7 +50,7 @@ Az **Ütemezett elemek** szakaszonként megmondja, hány elem vesz részt, péld
 
 A **Sorrend** azt állítja be, milyen sorrendben menti az ütemezett futás és a teljes mentés a konténereket és a VM-eket. Húzz egy elemet a helyére, vagy használd a nyilakat, és minden mozdulat azonnal mentődik. A rendezetlenül hagyott elemeket a legrégebben mentettel kezdve menti. Egy kézi egyedi mentést ez nem érint.
 
-Az **Újraindítás biztonsági mentés után** ugyanazon a kártyán azokat a konténereket érinti, amelyeket a **Más konténerek leállítása** leállított egy mentés alatt. Ezek a függőségi sorrendjükben indulnak újra, és a **Várakozás, amíg a függőségek egészségesek lesznek, mielőtt a következő elindul** esetén mindegyiknek egészségesnek vagy futónak kell jelentkeznie, mielőtt a következő indul. Az **Egészség-időkorlát konténerenként (másodperc)** korlátozza a várakozást, alapértelmezés szerint 120, 5 és 3600 közötti tartományban.
+Az **Újraindítás biztonsági mentés után** ugyanazon a kártyán azokat a konténereket érinti, amelyeket a **Más konténerek leállítása** leállított egy mentés alatt. Ezek a függőségi sorrendjükben indulnak újra, és a **Várakozás, amíg a függőségek egészségesek lesznek, mielőtt a következő elindul** esetén mindegyiknek egészségesnek vagy futónak kell jelentkeznie, mielőtt a következő indul. Az **Egészség-időkorlát konténerenként** korlátozza a várakozást, alapértelmezés szerint 120 mp, 5 és 3600 mp közötti tartományban.
 
 ## Pillanatkép leállítás helyett {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ Frissített konténerenként egy üzenet a **Beállítások, Értesítések** al
 
 ## Nyugalom a mentés előtt {#idle}
 
-A **Nyugalom biztonsági mentés előtt** kártya azt állítja be, mikor számít egy alkalmazás tétlennek egy olyan konténernél, amelynek ütemezett mentése rá vár: **CPU ez alatt (egy mag %-a)**, **Forgalom ez alatt (Mbit/s)** és **Legalább (perc)**. Egy médiaszerver tétlennek számít, ha nem streamel, a hosthálózaton lévő konténernél pedig csak a CPU számít. Magát a várakozást minden konténernél külön állítod, lásd: [Ha az alkalmazás foglalt](backups.md#app-busy).
+A **Nyugalom biztonsági mentés előtt** kártya azt állítja be, mikor számít egy alkalmazás tétlennek egy olyan konténernél, amelynek ütemezett mentése rá vár: **Processzor ez alatt**, **Forgalom ez alatt** és **Legalább**. Egy médiaszerver tétlennek számít, ha nem streamel, a hosthálózaton lévő konténernél pedig csak a CPU számít. Magát a várakozást minden konténernél külön állítod, lásd: [Ha az alkalmazás foglalt](backups.md#app-busy).
 
 ## Saját terv egy elemhez {#own-plan}
 

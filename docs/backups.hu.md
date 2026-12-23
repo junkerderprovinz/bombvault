@@ -153,15 +153,15 @@ Egy sikertelen dump nem buktatja el a mentést. Saját sikertelen futásként je
 Egy mentés leállítja a konténerét, ezért az ütemezett mentés várhat, amíg valaki használja az alkalmazást, és magától újra próbálkozhat. A konténer Beállítások lapján lévő **Ha az alkalmazás foglalt** kártya állítja be:
 
 - Az **Aktivitásellenőrzés** az ütemezett mentés előtt megkérdezi a Plexet, Jellyfint vagy Emby-t, nézi-e valaki. A Plexet a saját `Preferences.xml` fájljából vett tokennel kérdezi, így nem kell semmit beírni. A Jellyfin és az Emby **API-kulcsot** kér, amelyet a szerver vezérlőpultján az API-kulcsok alatt hozol létre.
-- A **Szüneteltetett munkamenetek kihagyása ennyi után (perc)** hagyja, hogy egy éjszakára megállított film ne számítson.
+- A **Szüneteltetett munkamenetek figyelmen kívül hagyása ennyi idő után** hagyja, hogy egy éjszakára megállított film ne számítson.
 - A **Mentés, ha a szerver nem válaszol** azt dönti el, mi történik, ha a szervert nem lehet megkérdezni: bekapcsolva a mentés lefut, és a napló ezt rögzíti. Kikapcsolva úgy vár, mintha valaki nézné.
-- A **Várjon, amíg a konténer adatot küld** olyan alkalmazásokhoz való, amelyeknek nincs ilyen ellenőrzése, például egy játékszerverhez vagy letöltőhöz. A mentés addig vár, amíg a konténer többet küldött, mint a **Foglalt ettől (KiB/s)**, az elmúlt **Csendes ennyi ideig (perc)** percben bármelyik leolvasásnál.
-- Az **Újrapróbálás ennyi időnként (perc)**, a **Csak egy időablakon belül próbálkozzon** a **Próbálkozás ideje** értékkel, és a **Legfeljebb ennyit várjon (óra)** állítja be, hogyan folynak a próbálkozások.
+- A **Várjon, amíg a konténer adatot küld** olyan alkalmazásokhoz való, amelyeknek nincs ilyen ellenőrzése, például egy játékszerverhez vagy letöltőhöz. A mentés addig vár, amíg a konténer többet küldött, mint a **Elfoglalt ettől**, az elmúlt **Nyugalom ennyi ideig** percben bármelyik leolvasásnál.
+- Az **Újrapróbálás ennyiként**, a **Csak egy időablakon belül próbálkozzon** a **Próbálkozás ideje** értékkel, és a **Várakozás legfeljebb** állítja be, hogyan folynak a próbálkozások.
 - **A várakozás végén**: vagy feladja, ami a mentést a **Figyelmet igényel** alatt mutatja az **Újrapróbálás** gombbal, vagy **Mentés mégis**.
 
 A várakozó mentés **Elhalasztva** állapotként, borostyánsárgán van rögzítve, és a futás többi része folytatódik. Az áttekintés, a lista és az elem a következő próbával együtt mutatja, a késés-riasztás és a védelmi állapot pedig a határidejéig vár rá. Egy értesítést kapsz, amikor elhalasztódik, és egyet, amikor véget ér, nem próbálkozásonként egyet. Egy próba vár, amíg egy másik mentés fut, és a várakozás újraindítás után is folytatódik. A magad indította mentés mindig azonnal lefut, akár a **Biztonsági mentés most**, az **Újrapróbálás**, egy kijelölés, az API vagy az MCP indítja, és az, amelyik sikeresen lefut, véget vet egy függőben lévő várakozásnak.
 
-A konténer Beállítások lapján van egy régebbi, egyszerűbb mód is: a **Várjon, amíg az alkalmazás nyugalomban van** a **Legfeljebb ennyit várjon (óra)** értékkel. A mentés akkor indul, amint az alkalmazás nyugalomban van, amit a **Beállítások, Ütemezések** alatti **Nyugalom biztonsági mentés előtt** kártya határoz meg. Egy Compose-stack ugyanabban a futásban esedékes tagjai együtt várnak, és a várakozó mentés nem tart zárat, így a többi konténer előremegy.
+A konténer Beállítások lapján van egy régebbi, egyszerűbb mód is: a **Várjon, amíg az alkalmazás nyugalomban van** a **Várakozás legfeljebb** értékkel. A mentés akkor indul, amint az alkalmazás nyugalomban van, amit a **Beállítások, Ütemezések** alatti **Nyugalom biztonsági mentés előtt** kártya határoz meg. Egy Compose-stack ugyanabban a futásban esedékes tagjai együtt várnak, és a várakozó mentés nem tart zárat, így a többi konténer előremegy.
 
 ![A Ha az alkalmazás foglalt kártya egy Plex-konténernél, beállított aktivitásellenőrzéssel.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![A Ha az alkalmazás foglalt kártya egy Plex-konténernél, beállított aktivitásellenőrzéssel.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ A teljes mentés minden éjjel 03:00-kor fut. Senkinek nem kellene látnia, hogy
 
 1. Nyisd meg a **Biztonsági mentések** oldalt, majd a `plex` elemet, aztán a **Beállítások** lapját.
 2. A **Ha az alkalmazás foglalt** alatt állítsd az **Aktivitásellenőrzés** értékét Plexre. Nem kell semmit beírni.
-3. Állítsd a **Szüneteltetett munkamenetek kihagyása ennyi után (perc)** értékét `30`-ra, hogy egy éjfélkor megállított film fél egykor már ne számítson.
+3. Állítsd a **Szüneteltetett munkamenetek figyelmen kívül hagyása ennyi idő után** értékét `30` perc-ra, hogy egy éjfélkor megállított film fél egykor már ne számítson.
 4. Hagyd bekapcsolva a **Mentés, ha a szerver nem válaszol** beállítást.
-5. Állítsd az **Újrapróbálás ennyi időnként (perc)** értékét `15`-re.
+5. Állítsd az **Újrapróbálás ennyiként** értékét `15` perc-re.
 6. Kapcsold be a **Csak egy időablakon belül próbálkozzon** beállítást, és a **Próbálkozás ideje** legyen `22:00` és `06:00`.
-7. Állítsd a **Legfeljebb ennyit várjon (óra)** értékét `3`-ra, és az **A várakozás végén** értékét **Mentés mégis**-re.
+7. Állítsd a **Várakozás legfeljebb** értékét `3` óra-ra, és az **A várakozás végén** értékét **Mentés mégis**-re.
 
 Mi történik egy olyan éjszakán, amikor valaki 03:00-kor még néz valamit: a BombVault megkérdezi a Plexet, talál egy lejátszó munkamenetet, és a mentést **Elhalasztva** állapotban rögzíti, a következő próbával 03:15-kor. A futás többi konténerét a szokásos módon menti. Amikor a film 04:10-kor véget ér, a 04:15-ös próba nyugalomban találja a Plexet, lementi, és a várakozás egy értesítéssel véget ér. Ha a film 06:00-kor még futna, a várakozás a végére érne, és a Plexet mégis lementené, így a mentései soha nem maradnak három óránál többet le.
 

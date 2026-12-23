@@ -35,7 +35,7 @@ BombVault keeps the look on the server. A browser that comes for the first time 
 - **Repositories**: repositories made for single entries, see [Placement per entry](offsite-recovery.md#placement).
 - **How long to keep** points to the storage locations, where retention is set, and **Preview** shows **What the next run would remove**, per repository and per entry, before it happens. It changes nothing and locks nothing, so it answers even while a backup runs.
 - **Off-site copies**: one row per section with **Test connection**, **Replicate now** and **Set up** or **Edit**, and **No off-site copies** while no section copies off-site, see [Off-site copies](offsite-recovery.md#off-site-copies).
-- **Off-site bandwidth**: **Upload limit (KiB/s)** and **Download limit (KiB/s)** for every copy. 0 means unlimited.
+- **Off-site bandwidth**: **Upload limit** and **Download limit** for every copy. 0 means unlimited.
 
 The **Streaming** card, which lowers the upload limit while Plex, Jellyfin or Emby stream, sits on the Storage locations page itself.
 
@@ -53,7 +53,7 @@ The **Streaming** card, which lowers the upload limit while Plex, Jellyfin or Em
 ## Verify {#verify}
 
 - **Check backups**: the result of the last `restic check` per section, with **Unlock** and **Prune** under **More** in each row. **Unlock** clears a stale lock and leaves one that is still being refreshed, and **Prune** applies the keep rules on demand.
-- **Automatic checks**: the scheduled restore check with its **Data sample (%)** and test targets, **Start test**, which also restores one container into an isolated copy and starts it, the **Scheduled off-site DR drill** and **Check delete protection**, the scheduled tamper test. See [DR drills](offsite-recovery.md#dr-drills) and [Tamper test](offsite-recovery.md#tamper-test).
+- **Automatic checks**: the scheduled restore check with its **Data sample** and test targets, **Start test**, which also restores one container into an isolated copy and starts it, the **Scheduled off-site DR drill** and **Check delete protection**, the scheduled tamper test. See [DR drills](offsite-recovery.md#dr-drills) and [Tamper test](offsite-recovery.md#tamper-test).
 - **Anomalies**: detection, sensitivity and which findings send a message. See [Anomalies](anomalies.md).
 
 ## Security {#security}
@@ -94,7 +94,7 @@ Several things need a login password, such as the recovery kit and key deposits.
 ## System {#system}
 
 - **Export / import settings**: your whole configuration as a portable JSON file, with or without the credentials. Import shows **This file contains** first and leaves out links to storage locations that are gone. **Encrypt exports with age** seals the plain exports, the flash ZIP and the recovery kit for the **age recipients** you list. See [Portable settings](configuration.md#portable-settings-export-and-import).
-- **Performance**: **CPU threads (0 = all)**, **Cache size limit (MB, 0 = unlimited)** for restic's cache under `/config`, and **Memory limit per backup (MiB, 0 = none)**, a soft limit that makes a large backup slow down instead of being killed for running out of memory.
+- **Performance**: **CPU threads**, **Cache size limit** for restic's cache under `/config`, and **Memory limit per backup**, a soft limit that makes a large backup slow down instead of being killed for running out of memory.
 
 ## Info {#info}
 

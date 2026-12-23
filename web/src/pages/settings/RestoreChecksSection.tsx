@@ -1,7 +1,7 @@
 import type { Container, Settings, VM } from "../../lib/api";
 import { Card, ToggleRow } from "../settings/shared";
 import { Note } from "../../components/entry/Note";
-import { NumberField } from "../../components/NumberField";
+import { UnitInput } from "../../components/glim-local/UnitField";
 import { PlanButton } from "../../components/PlanButton";
 import { SelectField } from "../../components/SelectField";
 import { Rows, SettingRow } from "../../components/storage/rows";
@@ -84,7 +84,8 @@ export function RestoreChecksSection({
               pulseNonce={pulse?.startTestEnabled}
             />
             <SettingRow label={t("verify.subsetPct")} hint={t("verify.subsetPctHint")}>
-              <NumberField
+              <UnitInput
+                unit="%"
                 min={1}
                 max={100}
                 value={settings.drillsSubsetPct}
@@ -94,7 +95,7 @@ export function RestoreChecksSection({
                   const clamped = isNaN(n) ? 1 : Math.min(100, Math.max(1, n));
                   update({ drillsSubsetPct: clamped });
                 }}
-                className="w-28 rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
+                className="rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
               />
             </SettingRow>
             <div className="flex flex-wrap gap-x-6 gap-y-4">

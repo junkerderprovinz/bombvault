@@ -50,7 +50,7 @@ Et område med sin egen plan sikkerhedskopieres ikke igen i den fulde sikkerheds
 
 **Rækkefølge** sætter den rækkefølge, som planlagte kørsler og den fulde sikkerhedskopi sikkerhedskopierer containere og VM'er i. Træk en post på plads eller brug pilene, og hver flytning gemmes med det samme. Poster, du lader stå uden rækkefølge, sikkerhedskopieres med den mest forsinkede først. En enkelt sikkerhedskopiering i hånden påvirkes ikke.
 
-**Genstart efter sikkerhedskopiering** på samme kort dækker de containere, som **Stop andre containere** tog ned under en sikkerhedskopiering. De starter igen i deres afhængighedsrækkefølge, og med **Vent, til afhængigheder er sunde, før den næste startes** skal hver melde sund eller kørende, før den næste starter. **Sundhedstimeout pr. container (sekunder)** sætter loft over ventetiden, 120 som standard, i et område fra 5 til 3600.
+**Genstart efter sikkerhedskopiering** på samme kort dækker de containere, som **Stop andre containere** tog ned under en sikkerhedskopiering. De starter igen i deres afhængighedsrækkefølge, og med **Vent, til afhængigheder er sunde, før den næste startes** skal hver melde sund eller kørende, før den næste starter. **Sundhedstimeout pr. container** sætter loft over ventetiden, 120 s som standard, i et område fra 5 til 3600 s.
 
 ## Snapshot i stedet for stop {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ En besked pr. opdateret container indstilles under **Indstillinger, Notifikation
 
 ## Ro før sikkerhedskopiering {#idle}
 
-Kortet **Ro før sikkerhedskopiering** sætter, hvornår en app regnes for rolig for en container, hvis planlagte sikkerhedskopiering venter på den: **CPU under (% af en kerne)**, **Trafik under (Mbit/s)** og **I mindst (min)**. En medieserver regnes for rolig, når den ikke streamer, og for en container på værtsnetværket tæller kun CPU. Selve ventetiden indstilles på hver container, se [Når appen er optaget](backups.md#app-busy).
+Kortet **Ro før sikkerhedskopiering** sætter, hvornår en app regnes for rolig for en container, hvis planlagte sikkerhedskopiering venter på den: **CPU under**, **Trafik under** og **I mindst**. En medieserver regnes for rolig, når den ikke streamer, og for en container på værtsnetværket tæller kun CPU. Selve ventetiden indstilles på hver container, se [Når appen er optaget](backups.md#app-busy).
 
 ## En egen plan til én post {#own-plan}
 

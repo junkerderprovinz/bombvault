@@ -35,7 +35,7 @@ BombVault guarda el aspecto en el servidor. Un navegador que llega por primera v
 - **Repositorios**: repositorios hechos para elementos sueltos, consulta [Destino por elemento](offsite-recovery.md#placement).
 - **Cuánto tiempo conservar** remite a los destinos, donde se fija la retención, y **Vista previa** muestra **Lo que eliminaría la próxima ejecución**, por repositorio y por elemento, antes de que ocurra. No cambia nada y no bloquea nada, así que responde incluso mientras se ejecuta una copia.
 - **Copias externas**: una fila por sección con **Probar conexión**, **Replicar ahora** y **Configurar** o **Editar**, consulta [Copias externas](offsite-recovery.md#off-site-copies).
-- **Ancho de banda externo**: **Límite de subida (KiB/s)** y **Límite de bajada (KiB/s)** para cada copia. 0 significa sin límite.
+- **Ancho de banda externo**: **Límite de subida** y **Límite de bajada** para cada copia. 0 significa sin límite.
 
 La tarjeta **Streaming**, que baja el límite de subida mientras Plex, Jellyfin o Emby hacen streaming, está en la propia página Destinos.
 
@@ -53,7 +53,7 @@ La tarjeta **Streaming**, que baja el límite de subida mientras Plex, Jellyfin 
 ## Verificación {#verify}
 
 - **Comprobar las copias**: el resultado del último `restic check` por sección, con **Desbloquear** y **Podar** bajo **Más** en cada fila. **Desbloquear** limpia un bloqueo caducado y deja uno que se sigue renovando, y **Podar** aplica las reglas de conservación a demanda.
-- **Comprobaciones automáticas**: la comprobación de restauración programada con su **Muestra de datos (%)** y sus destinos de prueba, **Prueba de arranque**, que además restaura un contenedor en una copia aislada y lo arranca, el **Simulacro DR externo programado** y **Comprobar la protección contra borrado**, la prueba de manipulación programada. Consulta [Simulacros de DR](offsite-recovery.md#dr-drills) y [Prueba de manipulación](offsite-recovery.md#tamper-test).
+- **Comprobaciones automáticas**: la comprobación de restauración programada con su **Muestra de datos** y sus destinos de prueba, **Prueba de arranque**, que además restaura un contenedor en una copia aislada y lo arranca, el **Simulacro DR externo programado** y **Comprobar la protección contra borrado**, la prueba de manipulación programada. Consulta [Simulacros de DR](offsite-recovery.md#dr-drills) y [Prueba de manipulación](offsite-recovery.md#tamper-test).
 - **Anomalías**: la detección, la sensibilidad y qué hallazgos envían un mensaje. Consulta [Anomalías](anomalies.md).
 
 ## Seguridad {#security}
@@ -94,7 +94,7 @@ Varias cosas requieren una contraseña de acceso, como el kit de recuperación y
 ## Sistema {#system}
 
 - **Exportar / importar ajustes**: toda tu configuración como un archivo JSON portátil, con o sin las credenciales. La importación muestra primero **Este archivo contiene** y deja fuera los enlaces a destinos que ya no existen. **Cifrar exportaciones con age** sella las exportaciones sin formato, el ZIP del flash y el kit de recuperación para los **Destinatarios age** que indiques. Consulta [Ajustes portátiles](configuration.md#portable-settings-export-and-import).
-- **Rendimiento**: **Hilos de CPU (0 = todos)**, **Límite de tamaño de la caché (MB, 0 = ilimitado)** para la caché de restic bajo `/config`, y **Límite de memoria por copia (MiB, 0 = ninguno)**, un límite blando que hace que una copia grande se ralentice en lugar de que la maten por quedarse sin memoria.
+- **Rendimiento**: **Hilos de CPU**, **Límite de tamaño de la caché** para la caché de restic bajo `/config`, y **Límite de memoria por copia**, un límite blando que hace que una copia grande se ralentice en lugar de que la maten por quedarse sin memoria.
 
 ## Info {#info}
 

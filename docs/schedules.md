@@ -50,7 +50,7 @@ A section with its own plan is not backed up again in the full backup, so nothin
 
 **Order** sets the order in which scheduled runs and the full backup back up containers and VMs. Drag an entry into place or use the arrows, and every move is saved right away. Entries you leave unordered are backed up most overdue first. A single backup by hand is not affected.
 
-**Restart after backup** in the same card covers the containers that **Stop other containers** took down during a backup. They start again in their dependency order, and with **Wait for dependencies to be healthy before starting the next** each one has to report healthy or running before the next starts. **Per-container health timeout (seconds)** caps the wait, 120 by default, in a range of 5 to 3600.
+**Restart after backup** in the same card covers the containers that **Stop other containers** took down during a backup. They start again in their dependency order, and with **Wait for dependencies to be healthy before starting the next** each one has to report healthy or running before the next starts. **Per-container health timeout** caps the wait, 120 s by default, in a range of 5 to 3600 s.
 
 ## Snapshot instead of stop {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ A message per updated container is set under **Settings, Notifications** with **
 
 ## Idle before backup {#idle}
 
-The **Idle before backup** card sets when an app counts as idle for a container whose scheduled backup waits for it: **CPU below (% of a core)**, **Traffic below (Mbit/s)** and **For at least (min)**. A media server counts as idle when it is not streaming, and for a container on the host network only CPU counts. The waiting itself is set on each container, see [When the app is busy](backups.md#app-busy).
+The **Idle before backup** card sets when an app counts as idle for a container whose scheduled backup waits for it: **CPU below**, **Traffic below** and **For at least**. A media server counts as idle when it is not streaming, and for a container on the host network only CPU counts. The waiting itself is set on each container, see [When the app is busy](backups.md#app-busy).
 
 ## An own plan for one entry {#own-plan}
 

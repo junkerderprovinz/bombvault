@@ -16,10 +16,10 @@ Zachowaj szybką kopię lokalną i dodaj jedno lub więcej miejsc docelowych poz
 - **Kopie węzła.** [Węzeł](nodes.md#copy-onward) z włączonym **Kopiuj poza siedzibę razem z kopiami tej instancji** jest też kopiowany do miejsc docelowych sekcji Containers i Foldery, według tego samego planu, i starzeje się tam według własnej reguły.
 - **Limity przepustowości** (**Przepustowość poza siedzibą** w **Ustawienia, Miejsca docelowe** albo karta **Kopiuj** miejsca docelowego) ograniczają tempo wysyłania i pobierania restic, żeby kopie nie nasycały Twojego WAN. Wpisuje się je w KiB/s, czyli w jednostce, którą przyjmuje restic, a każde pole pokazuje to samo tempo w MB/s i Mbit/s podczas pisania: 2048 czyta się jako około 2,0 MB/s (16,8 Mbit/s).
 - **Kompresja** to **Wyłączone**, **Automatycznie** (domyślne w restic) albo **Maksymalnie**, ustawiana w każdym miejscu docelowym i, dla jednej sekcji, w jej regułach tam. Kopie, kopiowanie i przycinanie zapisują z nią, a zestaw odzyskiwania ją podaje, więc zwykły restic może pisać dalej tak samo.
-- **Najpierw streaming.** Gdy serwer multimediów, taki jak Plex, Jellyfin czy Emby, streamuje, kopie wysyłają z niższym limitem i wracają do zwykłego kilka minut po końcu streamu. Karta **Streaming** na stronie Miejsca docelowe ma **Spowalniaj kopie poza siedzibą podczas streamingu**, **Serwery multimediów** (kontenery z Plex, Jellyfin lub Emby w nazwie obrazu, dopóki nie wybierzesz), **Streaming powyżej (Mbit/s)**, **Limit wysyłania podczas streamingu (KiB/s)** i **Powrót do normy po (min)**. BombVault odczytuje ruch z Dockera, więc serwera multimediów w sieci hosta nie da się zmierzyć. REST, S3, B2, Azure, Google Cloud, Swift i rclone przez HTTP zwalniają w środku kopiowania. SFTP oraz foldery lokalne lub zamontowane przyjmują niższy limit przy następnym kroku kopiowania.
+- **Najpierw streaming.** Gdy serwer multimediów, taki jak Plex, Jellyfin czy Emby, streamuje, kopie wysyłają z niższym limitem i wracają do zwykłego kilka minut po końcu streamu. Karta **Streaming** na stronie Miejsca docelowe ma **Spowalniaj kopie poza siedzibą podczas streamingu**, **Serwery multimediów** (kontenery z Plex, Jellyfin lub Emby w nazwie obrazu, dopóki nie wybierzesz), **Streaming powyżej**, **Limit wysyłania podczas streamingu** i **Powrót do normy po**. BombVault odczytuje ruch z Dockera, więc serwera multimediów w sieci hosta nie da się zmierzyć. REST, S3, B2, Azure, Google Cloud, Swift i rclone przez HTTP zwalniają w środku kopiowania. SFTP oraz foldery lokalne lub zamontowane przyjmują niższy limit przy następnym kroku kopiowania.
 - **Zimna pamięć (S3).** Miejsce docelowe S3 może używać tańszej **Klasa magazynu**, którą restic nadal odczyta od razu, na przykład Standard-IA, One Zone-IA, Intelligent-Tiering albo Glacier Instant Retrieval. Glacier Flexible Retrieval i Deep Archive są pominięte, bo restic nie potrafi z nich przywracać. Zasób rclone ustawia swoją klasę w konfiguracji rclone.
 - **Jednoczesne połączenia.** W miejscu docelowym S3, B2, Azure, Google Cloud, Swift, rest-server, SFTP lub rclone pole **Jednoczesne połączenia** na karcie **Połączenie** określa, ile połączeń restic otwiera naraz, od 1 do 32. Gdy pole jest puste, restic zostaje przy domyślnych 5. Więcej może przyspieszyć odległe lub wolne łącze, mniej oszczędza dostawcę, który dławi transfer. Korzystają z tego kopie, kopiowanie, sprawdzanie, przycinanie i przywracanie w tym miejscu, a eksport ustawień przenosi tę wartość. Lokalny lub zamontowany folder nie ma takiego ustawienia.
-- **Budżet wzrostu.** **Budżet wzrostu (GB, 0 = wył.)** w oknie kopiowania sekcji podnosi alarm, gdy repozytorium przekroczy ten rozmiar. Niczego nie usuwa, więc pasuje do kopii append-only, której stąd nic nie przycina.
+- **Budżet wzrostu.** **Budżet wzrostu** w oknie kopiowania sekcji podnosi alarm, gdy repozytorium przekroczy ten rozmiar. Niczego nie usuwa, więc pasuje do kopii append-only, której stąd nic nie przycina.
 - Gdy kopiowanie trwa, nagłówek stanu przeglądu pokazuje **Trwa kopiowanie poza siedzibę**. To aktywny wskaźnik, a nie pasek procentowy, bo `restic copy` nie udostępnia postępu w formie czytelnej dla maszyn.
 
 !!! note "Przywracanie z dowolnego miejsca"
@@ -76,7 +76,7 @@ Każde miejsce docelowe ma własną stronę. Pokazuje tylko te karty, które go 
 - **Dane logowania**: z których zapisanych danych korzysta (**Loguje się przez**), które inne miejsca używają ich też (**Używane też przez**) oraz **Edytuj**, co otwiera okno logowania. Zobacz [Dane logowania](#sign-ins).
 - **rclone.conf**: część konfiguracji rclone tego miejsca, dla miejsca działającego przez rclone.
 - **Ochrona przed usunięciem**, z **Ochrona przed usunięciem (append-only)**, **Akceptuj bez ochrony przed usunięciem**, **Przetestuj ochronę przed usunięciem teraz** i **Kto przycina**, co mówi, czy BombVault przycina tu kopię i własne foldery, według karty **Jak długo przechowywać** tego miejsca albo własnych wartości sekcji w **Reguły według sekcji**, czy zostawia to drugiej stronie. Folder lokalny pokazuje tę kartę tylko wtedy, gdy ma ochronę, którą można wyłączyć. Zobacz [Ochrona przed usunięciem](#delete-protection-append-only).
-- **Kopiuj**: **Kiedy kopiować** oraz **Limit wysyłania (KiB/s)** i **Limit pobierania (KiB/s)**. Miejsce, które ma tylko własne foldery i żadnych kopii, pokazuje limity jako kartę **Przepustowość**.
+- **Kopiuj**: **Kiedy kopiować** oraz **Limit wysyłania** i **Limit pobierania**. Miejsce, które ma tylko własne foldery i żadnych kopii, pokazuje limity jako kartę **Przepustowość**.
 - **Jak długo przechowywać**: **Krótko**, **Zrównoważone**, **Długo** albo **Własne wartości**, z osią czasu pokazującą, które kopie reguła zachowuje. Zobacz [Jak długo przechowywać](#keep).
 - **Już pod tym miejscem docelowym**: sekcje, których wpisany ręcznie adres leży w folderze tego miejsca. Przejęcie jednej zostawia repozytorium tam, gdzie jest. Logowanie, klasa magazynu i ochrona przed usunięciem pochodzą wtedy z miejsca. BombVault najpierw sprawdza, czy logowanie miejsca otwiera repozytorium, i odmawia umieszczenia repozytorium append-only pod miejscem, które nie jest append-only.
 - **Reguły według sekcji**: własne repozytorium, przechowywanie lub kompresja jednej sekcji w tym miejscu. **Zmień reguły** je otwiera, a **Przywróć ustawienia miejsca docelowego** przywraca sekcję. Logowanie, przepustowość i pora kopiowania zawsze pochodzą z miejsca.
@@ -193,7 +193,7 @@ Kontenery i autokopia mają leżeć także w Backblaze B2, żeby martwy serwer n
 
 Pierwsze kopiowanie rusza po następnej kopii. Aby uruchomić je teraz, otwórz **Ustawienia, Miejsca docelowe** i naciśnij **Replikuj teraz** w wierszu sekcji w **Kopie poza siedzibą**. Nagłówek stanu mówi **Trwa kopiowanie poza siedzibę**. Pierwsze kopiowanie zabiera całą historię, więc 200 GB łączem 100 Mbit/s trwa około czterech i pół godziny. Kolejne wysyłają tylko to, co nowe.
 
-Aby oszczędzić łącze, otwórz stronę miejsca i ustaw **Limit wysyłania (KiB/s)** w karcie **Kopiuj**, na przykład na `5120`, co czyta się jako około 5,0 MB/s (41,9 Mbit/s). Przy okazji sprawdź **Jak długo przechowywać** na tej samej stronie.
+Aby oszczędzić łącze, otwórz stronę miejsca i ustaw **Limit wysyłania** w karcie **Kopiuj**, na przykład na `5120` KiB/s, co czyta się jako około 5,0 MB/s (41,9 Mbit/s). Przy okazji sprawdź **Jak długo przechowywać** na tej samej stronie.
 
 Aby zobaczyć, że zadziałało, spójrz na **Stan ochrony** w przeglądzie, gdzie **Poza siedzibą** zmienia się na **kopia jest aktualna**, oraz na kartę **Kopie zapasowe** kontenera, gdzie jego migawki podają teraz `tower-backups` jako drugie miejsce. Potem naciśnij ponownie **Pobierz zestaw odzyskiwania** w **Ustawienia, Przywracanie**, bo zestaw wymienia nowe miejsce i jego logowanie.
 
@@ -220,7 +220,7 @@ Ostatnia linia pyta o hasło i zapisuje użytkownika w pliku `.htpasswd` w folde
 4. Zaznacz sekcje i naciśnij **Zapisz miejsce docelowe**.
 5. Gdy pierwsza kopia tam jest, otwórz stronę miejsca i naciśnij **Przetestuj ochronę przed usunięciem teraz**. BombVault próbuje usunąć testowy obiekt. Karta powinna powiedzieć **Ostatnio: usunięcie odrzucone**, a **Ochrona przed usunięciem** w przeglądzie zmienia się na **sprawdzona**. Jeśli mówi **Ostatnio: usunięcie nieodrzucone**, brakuje `--append-only`.
 
-Ponieważ nic stąd nie przycina tej kopii, ustaw **Budżet wzrostu (GB, 0 = wył.)** w oknie sekcji, otwieranym przez **Edytuj** w jej wierszu w **Kopie poza siedzibą**, żebyś się dowiedział, zanim dysk się zapełni. Przy certyfikacie samopodpisanym zobacz uwagę o `certs` wyżej.
+Ponieważ nic stąd nie przycina tej kopii, ustaw **Budżet wzrostu** w oknie sekcji, otwieranym przez **Edytuj** w jej wierszu w **Kopie poza siedzibą**, żebyś się dowiedział, zanim dysk się zapełni. Przy certyfikacie samopodpisanym zobacz uwagę o `certs` wyżej.
 
 ## Własny folder sekcji {#own-folder}
 
@@ -495,9 +495,9 @@ Właściciel też może kopiować do repozytorium swoje kopie: **Kopiuj tu też 
 
 Tylko właściciel zapomina i przycina. Jego ustawienia są w części **Wspólne repozytorium** okna **Serwer odbiorczy**, które otwiera się z własnej karty właściciela na stronie Instancje:
 
-- **Okno porządków** ustala, kiedy działa przycinanie, codziennie albo co tydzień. Dopóki go nie zmienisz, zaczyna się w niedziele o 03:00, a **Długość okna w godzinach** wynosi 6.
-- **Nieużywane miejsce, które może zostawić przycinanie, w %** wynosi 5, dopóki tego nie zmienisz. Wyższa wartość oznacza mniej przepakowywania, więc przycinanie kończy się szybciej.
-- **Dane odczytywane po przycinaniu, w %** wynosi 5, dopóki tego nie zmienisz. Po każdym przycinaniu właściciel sprawdza repozytorium i odczytuje z powrotem taką część danych.
+- **Okno porządków** ustala, kiedy działa przycinanie, codziennie albo co tydzień. Dopóki go nie zmienisz, zaczyna się w niedziele o 03:00, a **Długość okna** wynosi 6 godz..
+- **Nieużywane miejsce, które może zostawić przycinanie** wynosi 5 %, dopóki tego nie zmienisz. Wyższa wartość oznacza mniej przepakowywania, więc przycinanie kończy się szybciej.
+- **Dane odczytywane po przycinaniu** wynosi 5 %, dopóki tego nie zmienisz. Po każdym przycinaniu właściciel sprawdza repozytorium i odczytuje z powrotem taką część danych.
 - **Jak długo przechowywać** idzie za regułami właściciela dla kopii poza siedzibą w każdej sekcji, a **Ustaw własną regułę** daje wspólnemu repozytorium własną. Kopie każdego serwera starzeją się osobno.
 - **Zrób porządki teraz** od razu zapomina, przycina i sprawdza, gdy tylko da znać członkom.
 

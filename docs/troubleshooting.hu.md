@@ -71,13 +71,13 @@ A konténer alkalmazása foglalt volt, ezért a mentése vár, és magától új
 - **A Plexet, Jellyfint vagy Emby-t soha nem kérdezi meg.** A BombVault előbb a konténer saját címén kérdezi meg a szervert, és ha az nem válaszol, curlt vagy wgetet futtat a konténeren belül. Az az image, amelyben egyik sincs, nem kérdezhető meg önmagán át. A napló ekkor ezt megnevezi. Bekapcsolt **Mentés, ha a szerver nem válaszol** mellett az ilyen mentés mégis lefut, kikapcsolva vár.
 - **A Jellyfin vagy az Emby visszautasítja.** Ellenőrizd az **API-kulcsot**. A szerver vezérlőpultján az API-kulcsok alatt hozod létre.
 - **A Plex visszautasítja.** A BombVault a tokent a `/config` helyre csatolt mappa `Preferences.xml` fájljából olvassa. Egy soha be nem jelentkezett szervernek nincs ilyen, és csak ott válaszol, ahol token nélkül is engedi a hozzáférést.
-- **Egy megállított film egész éjjel várakoztatja a mentést.** Állítsd be a **Szüneteltetett munkamenetek kihagyása ennyi után (perc)** értékét, például 30-ra.
-- **A forgalomellenőrzés sosem engedi át a mentést.** Emeld a **Foglalt ettől (KiB/s)** értékét afölé, amit a konténer küld, amíg senki nem használja. Közvetlenül a BombVault indulása után az ellenőrzés megvárja, amíg a **Csendes ennyi ideig (perc)** percig figyelte a konténert.
+- **Egy megállított film egész éjjel várakoztatja a mentést.** Állítsd be a **Szüneteltetett munkamenetek figyelmen kívül hagyása ennyi idő után** értékét, például 30 perc-ra.
+- **A forgalomellenőrzés sosem engedi át a mentést.** Emeld a **Elfoglalt ettől** értékét afölé, amit a konténer küld, amíg senki nem használja. Közvetlenül a BombVault indulása után az ellenőrzés megvárja, amíg a **Nyugalom ennyi ideig** percig figyelte a konténert.
 - **A mentés sosem fut éjjel.** Beállított időablak mellett a próbák csak azon belül történnek. Egy olyan várakozás, amely az ablakon kívül éri el a határidejét, a határidőnél mégis véget ér.
 
 ## Egy nagy mentést memóriahiány miatt leállítottak {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Állítsd be a **Memóriakorlát biztonsági mentésenként (MiB, 0 = nincs)** értéket a **Teljesítmény** kártyán a **Beállítások, Rendszer** alatt, jóval azalatt, amit a konténer használhat. A korlát közelében a restic gyakrabban szabadít fel memóriát, ami valamennyi sebességbe kerül, így a mentés lelassul ahelyett, hogy leállítanák.
+Állítsd be a **Memóriakorlát mentésenként** értéket a **Teljesítmény** kártyán a **Beállítások, Rendszer** alatt, jóval azalatt, amit a konténer használhat. A korlát közelében a restic gyakrabban szabadít fel memóriát, ami valamennyi sebességbe kerül, így a mentés lelassul ahelyett, hogy leállítanák.
 
 ## Egy visszaállítás megszakadt, mielőtt elindult volna {#a-restore-aborted-before-it-started}
 

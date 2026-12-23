@@ -39,7 +39,7 @@ describe("the settings search index", () => {
   });
 
   it("knows every keep rule of the retention grids with its (i)", () => {
-    const grid = /\["\w+", "(settings\.retention\w+)", "(settings\.retention\w+Info)"\]/g;
+    const grid = /\["\w+", "(settings\.retention\w+)", "(settings\.retention\w+Info)", [\w."]+\]/g;
     const targetSource = readFileSync(join(HERE, "..", "..", "components", "OffsiteTargetsSection.tsx"), "utf8");
     const targetRules = [...targetSource.matchAll(grid)].map(([, key, hint]) => ({ key, hint }));
     expect(targetRules.map((r) => r.key)).toContain("settings.retentionYearly");

@@ -35,7 +35,7 @@ BombVault păstrează aspectul pe server. Un browser care vine pentru prima dat�
 - **Depozite**: depozite create pentru elemente individuale, vezi [Amplasare per element](offsite-recovery.md#placement).
 - **Cât timp se păstrează** trimite la destinații, unde se setează retenția, iar **Previzualizare** arată **Ce ar șterge următoarea rulare**, pe depozit și pe element, înainte să se întâmple. Nu schimbă nimic și nu blochează nimic, așa că răspunde chiar și în timpul unui backup.
 - **Copii externe**: un rând pe secțiune cu **Testează conexiunea**, **Replică acum** și **Configurează** sau **Editează**, vezi [Copii off-site](offsite-recovery.md#off-site-copies).
-- **Lățime de bandă externă**: **Limită încărcare (KiB/s)** și **Limită descărcare (KiB/s)** pentru fiecare copie. 0 înseamnă nelimitat.
+- **Lățime de bandă externă**: **Limită încărcare** și **Limită descărcare** pentru fiecare copie. 0 înseamnă nelimitat.
 
 Cardul **Streaming**, care coboară limita de încărcare cât timp Plex, Jellyfin sau Emby fac streaming, se află chiar pe pagina Destinații.
 
@@ -53,7 +53,7 @@ Cardul **Streaming**, care coboară limita de încărcare cât timp Plex, Jellyf
 ## Verificare {#verify}
 
 - **Verifică copiile de rezervă**: rezultatul ultimului `restic check` pe secțiune, cu **Deblochează** și **Curăță** sub **Mai mult** în fiecare rând. **Deblochează** șterge o blocare rămasă și o lasă neatinsă pe cea care încă este reîmprospătată, iar **Curăță** aplică la cerere regulile de păstrare.
-- **Verificări automate**: verificarea de restaurare programată cu **Eșantion de date (%)** și țintele de test, **Test de pornire**, care restaurează și un container într-o copie izolată și îl pornește, **Test DR extern programat** și **Verifică protecția la ștergere**, testul programat de manipulare. Vezi [Teste DR](offsite-recovery.md#dr-drills) și [Test de manipulare](offsite-recovery.md#tamper-test).
+- **Verificări automate**: verificarea de restaurare programată cu **Eșantion de date** și țintele de test, **Test de pornire**, care restaurează și un container într-o copie izolată și îl pornește, **Test DR extern programat** și **Verifică protecția la ștergere**, testul programat de manipulare. Vezi [Teste DR](offsite-recovery.md#dr-drills) și [Test de manipulare](offsite-recovery.md#tamper-test).
 - **Anomalii**: detectarea, sensibilitatea și ce constatări trimit un mesaj. Vezi [Anomalii](anomalies.md).
 
 ## Securitate {#security}
@@ -94,7 +94,7 @@ Mai multe lucruri cer o parolă de conectare, de exemplu kitul de recuperare și
 ## Sistem {#system}
 
 - **Exportă / importă setările**: întreaga ta configurație ca fișier JSON portabil, cu sau fără credențiale. Importul arată mai întâi **Acest fișier conține** și omite legăturile către destinații care nu mai există. **Criptează exporturile cu age** sigilează exporturile simple, ZIP-ul flash și kitul de recuperare pentru **Destinatari age** pe care îi listezi. Vezi [Setări portabile](configuration.md#portable-settings-export-and-import).
-- **Performanță**: **Fire CPU (0 = toate)**, **Limita dimensiunii cache-ului (MB, 0 = nelimitat)** pentru cache-ul restic de sub `/config` și **Limită de memorie per copie (MiB, 0 = fără)**, o limită flexibilă care face un backup mare să încetinească în loc să fie oprit pentru că a rămas fără memorie.
+- **Performanță**: **Fire de execuție ale procesorului**, **Limită pentru dimensiunea cache-ului** pentru cache-ul restic de sub `/config` și **Limită de memorie pentru fiecare copie de rezervă**, o limită flexibilă care face un backup mare să încetinească în loc să fie oprit pentru că a rămas fără memorie.
 
 ## Info {#info}
 

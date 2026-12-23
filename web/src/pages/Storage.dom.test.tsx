@@ -299,7 +299,7 @@ describe("streaming", () => {
     });
     await waitFor(() => expect(setStreaming).toHaveBeenCalledWith({ ...STREAMING, enabled: true }));
     expect(screen.getByText("Media servers")).toBeTruthy();
-    expect(screen.getByText("Stream above (Mbit/s)")).toBeTruthy();
+    expect(screen.getByText("Stream above")).toBeTruthy();
   });
 
   it("leaves the card out while every backup stays on the premises by choice", async () => {

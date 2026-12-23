@@ -50,7 +50,7 @@ Sekce s vlastním plánem se v úplné záloze nezálohuje podruhé, takže se n
 
 **Pořadí** určuje, v jakém pořadí plánované běhy a úplná záloha zálohují kontejnery a VM. Přetáhni položku na místo nebo použij šipky a každý posun se hned uloží. Položky, které necháš bez pořadí, se zálohují od nejvíc zpožděné. Jednotlivá ruční záloha tím není dotčena.
 
-**Restart po záloze** ve stejné kartě se týká kontejnerů, které **Zastavit ostatní kontejnery** během zálohy shodilo. Spustí se znovu v pořadí podle závislostí a s **Před spuštěním dalšího počkat, až budou závislosti v pořádku** musí každý hlásit, že je zdravý nebo běží, než nastartuje další. **Časový limit stavu na kontejner (sekundy)** čekání omezuje, ve výchozím stavu 120, v rozsahu 5 až 3600.
+**Restart po záloze** ve stejné kartě se týká kontejnerů, které **Zastavit ostatní kontejnery** během zálohy shodilo. Spustí se znovu v pořadí podle závislostí a s **Před spuštěním dalšího počkat, až budou závislosti v pořádku** musí každý hlásit, že je zdravý nebo běží, než nastartuje další. **Časový limit stavu na kontejner** čekání omezuje, ve výchozím stavu 120 s, v rozsahu 5 až 3600 s.
 
 ## Snímek místo zastavení {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ Zpráva za každý aktualizovaný kontejner se nastavuje v **Nastavení, Oznáme
 
 ## Klid před zálohou {#idle}
 
-Karta **Klid před zálohou** určuje, kdy se aplikace počítá jako v klidu, pro kontejner, jehož plánovaná záloha na to čeká: **CPU pod (% jádra)**, **Provoz pod (Mbit/s)** a **Aspoň (min)**. Mediální server se počítá jako v klidu, když nestreamuje, a u kontejneru v síti hostitele se počítá jen CPU. Samotné čekání se nastavuje u každého kontejneru, viz [Když je aplikace zaneprázdněná](backups.md#app-busy).
+Karta **Klid před zálohou** určuje, kdy se aplikace počítá jako v klidu, pro kontejner, jehož plánovaná záloha na to čeká: **Procesor pod**, **Provoz pod** a **Alespoň po dobu**. Mediální server se počítá jako v klidu, když nestreamuje, a u kontejneru v síti hostitele se počítá jen CPU. Samotné čekání se nastavuje u každého kontejneru, viz [Když je aplikace zaneprázdněná](backups.md#app-busy).
 
 ## Vlastní plán pro jednu položku {#own-plan}
 

@@ -153,15 +153,15 @@ Un dump qui échoue ne fait pas échouer la sauvegarde. Il apparaît comme sa pr
 Une sauvegarde arrête son conteneur, une sauvegarde planifiée peut donc attendre pendant que quelqu'un utilise l'application et réessayer toute seule. La carte **Quand l'application est occupée** sur l'onglet Paramètres d'un conteneur la configure :
 
 - **Vérification d'activité** demande à Plex, Jellyfin ou Emby, avant une sauvegarde planifiée, si quelqu'un regarde. Plex est interrogé avec le jeton de son propre `Preferences.xml`, il n'y a donc rien à saisir. Jellyfin et Emby demandent une **Clé API**, créée dans le tableau de bord du serveur sous API keys.
-- **Ignorer les sessions en pause après (min)** fait qu'un film mis en pause pour la nuit cesse de compter.
+- **Ignorer les sessions en pause après** fait qu'un film mis en pause pour la nuit cesse de compter.
 - **Sauvegarder quand le serveur ne répond pas** décide de ce qui se passe quand on ne peut pas interroger le serveur : activé, la sauvegarde s'exécute et le journal le dit. Désactivé, elle attend comme si quelqu'un regardait.
-- **Attendre tant que le conteneur envoie des données** sert aux applications sans un tel contrôle, comme un serveur de jeu ou un outil de téléchargement. La sauvegarde attend tant que le conteneur a envoyé plus que **Occupé à partir de (KiB/s)** à une mesure quelconque au cours des **Calme pendant (min)** dernières minutes.
-- **Réessayer toutes les (min)**, **Essayer seulement dans une plage horaire** avec **Essayer entre**, et **Attendre au plus (heures)** règlent le déroulement des essais.
+- **Attendre tant que le conteneur envoie des données** sert aux applications sans un tel contrôle, comme un serveur de jeu ou un outil de téléchargement. La sauvegarde attend tant que le conteneur a envoyé plus que **Occupé à partir de** à une mesure quelconque au cours des **Calme pendant** dernières minutes.
+- **Réessayer toutes les**, **Essayer seulement dans une plage horaire** avec **Essayer entre**, et **Attendre au maximum** règlent le déroulement des essais.
 - **À la fin de l'attente** soit abandonne, ce qui montre la sauvegarde sous **À traiter** avec **Réessayer**, soit **Sauvegarder quand même**.
 
 Une sauvegarde en attente est enregistrée comme **Reporté**, en ambre, et le reste de l'exécution continue. L'aperçu, la liste et l'élément la montrent avec le prochain essai, et l'alerte de retard et l'état de protection l'attendent jusqu'à son échéance. Vous recevez une notification quand elle est reportée et une quand elle se termine, pas une par essai. Un essai attend pendant qu'une autre sauvegarde tourne, et une attente continue après un redémarrage. Une sauvegarde que vous lancez vous-même s'exécute toujours tout de suite, que ce soit avec **Sauvegarder maintenant**, **Réessayer**, une sélection, l'API ou MCP, et celle qui passe met fin à une attente en cours.
 
-L'onglet Paramètres du conteneur a aussi une manière plus ancienne et plus simple : **Attendre que l'application soit au repos** avec **Attendre au plus (heures)**. La sauvegarde démarre dès que l'application est au repos, ce que définit la carte **Repos avant la sauvegarde** sous **Paramètres, Planning**. Les membres d'une stack Compose attendus dans la même exécution attendent ensemble, et la sauvegarde en attente ne tient aucun verrou, si bien que les autres conteneurs avancent.
+L'onglet Paramètres du conteneur a aussi une manière plus ancienne et plus simple : **Attendre que l'application soit au repos** avec **Attendre au maximum**. La sauvegarde démarre dès que l'application est au repos, ce que définit la carte **Repos avant la sauvegarde** sous **Paramètres, Planning**. Les membres d'une stack Compose attendus dans la même exécution attendent ensemble, et la sauvegarde en attente ne tient aucun verrou, si bien que les autres conteneurs avancent.
 
 ![La carte Quand l'application est occupée d'un conteneur Plex avec la vérification d'activité configurée.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![La carte Quand l'application est occupée d'un conteneur Plex avec la vérification d'activité configurée.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ La sauvegarde complète s'exécute chaque nuit à 03:00. Personne ne devrait voi
 
 1. Ouvrez **Sauvegardes**, puis l'élément `plex`, puis son onglet **Paramètres**.
 2. Dans **Quand l'application est occupée**, réglez **Vérification d'activité** sur Plex. Il n'y a rien à saisir.
-3. Réglez **Ignorer les sessions en pause après (min)** sur `30`, pour qu'un film mis en pause à minuit cesse de compter à minuit et demi.
+3. Réglez **Ignorer les sessions en pause après** sur `30` min, pour qu'un film mis en pause à minuit cesse de compter à minuit et demi.
 4. Laissez **Sauvegarder quand le serveur ne répond pas** activé.
-5. Réglez **Réessayer toutes les (min)** sur `15`.
+5. Réglez **Réessayer toutes les** sur `15` min.
 6. Activez **Essayer seulement dans une plage horaire** et réglez **Essayer entre** sur `22:00` et `06:00`.
-7. Réglez **Attendre au plus (heures)** sur `3` et **À la fin de l'attente** sur **Sauvegarder quand même**.
+7. Réglez **Attendre au maximum** sur `3` h et **À la fin de l'attente** sur **Sauvegarder quand même**.
 
 Voici ce qui se passe une nuit où quelqu'un regarde encore à 03:00 : BombVault interroge Plex, trouve une session en lecture et enregistre la sauvegarde comme **Reporté** avec le prochain essai à 03:15. Les autres conteneurs de l'exécution sont sauvegardés comme d'habitude. Quand le film se termine à 04:10, l'essai de 04:15 trouve Plex au repos et le sauvegarde, et l'attente se termine avec une notification. Si le film tournait encore à 06:00, l'attente arriverait à son terme et Plex serait sauvegardé quand même, ses sauvegardes ne prennent donc jamais plus de trois heures de retard.
 

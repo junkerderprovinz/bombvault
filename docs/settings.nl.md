@@ -35,7 +35,7 @@ BombVault houdt het uiterlijk op de server. Een browser die voor het eerst komt,
 - **Repository's**: repository's die voor losse items zijn gemaakt, zie [Plaatsing per item](offsite-recovery.md#placement).
 - **Hoe lang bewaren** wijst naar de bestemmingen, waar het bewaarbeleid wordt ingesteld, en **Voorbeeld** toont **Wat de volgende uitvoering zou verwijderen**, per repository en per item, voordat het gebeurt. Het verandert niets en neemt geen lock, dus het antwoordt ook terwijl er een back-up loopt.
 - **Offsite-kopieën**: één rij per onderdeel met **Verbinding testen**, **Nu repliceren** en **Instellen** of **Bewerken**, zie [Off-site-kopieën](offsite-recovery.md#off-site-copies).
-- **Off-site bandbreedte**: **Uploadlimiet (KiB/s)** en **Downloadlimiet (KiB/s)** voor elke kopie. 0 betekent onbeperkt.
+- **Off-site bandbreedte**: **Uploadlimiet** en **Downloadlimiet** voor elke kopie. 0 betekent onbeperkt.
 
 De kaart **Streaming**, die de uploadlimiet verlaagt terwijl Plex, Jellyfin of Emby streamen, staat op de pagina Bestemmingen zelf.
 
@@ -53,7 +53,7 @@ De kaart **Streaming**, die de uploadlimiet verlaagt terwijl Plex, Jellyfin of E
 ## Verificatie {#verify}
 
 - **Back-ups controleren**: het resultaat van de laatste `restic check` per onderdeel, met **Ontgrendelen** en **Opschonen** onder **Meer** in elke rij. **Ontgrendelen** wist een verouderde lock en laat er een staan die nog wordt ververst, en **Opschonen** past de bewaarregels op verzoek toe.
-- **Automatische controles**: de geplande herstelcontrole met zijn **Datasteekproef (%)** en testdoelen, **Starttest**, die ook één container in een geïsoleerde kopie herstelt en start, de **Geplande off-site DR-test** en **Verwijderbeveiliging controleren**, de geplande sabotagetest. Zie [DR-oefeningen](offsite-recovery.md#dr-drills) en [Sabotagetest](offsite-recovery.md#tamper-test).
+- **Automatische controles**: de geplande herstelcontrole met zijn **Datasteekproef** en testdoelen, **Starttest**, die ook één container in een geïsoleerde kopie herstelt en start, de **Geplande off-site DR-test** en **Verwijderbeveiliging controleren**, de geplande sabotagetest. Zie [DR-oefeningen](offsite-recovery.md#dr-drills) en [Sabotagetest](offsite-recovery.md#tamper-test).
 - **Anomalieën**: detectie, gevoeligheid en welke bevindingen een bericht sturen. Zie [Anomalieën](anomalies.md).
 
 ## Beveiliging {#security}
@@ -94,7 +94,7 @@ Een aantal dingen vraagt om een inlogwachtwoord, zoals de herstelkit en bewaarko
 ## Systeem {#system}
 
 - **Instellingen exporteren / importeren**: je hele configuratie als draagbaar JSON-bestand, met of zonder de inloggegevens. Import toont eerst **Dit bestand bevat** en laat verwijzingen naar bestemmingen die weg zijn weg. **Exports versleutelen met age** verzegelt de gewone exports, de flash-ZIP en de herstelkit voor de **age-ontvangers** die je opgeeft. Zie [Draagbare instellingen](configuration.md#portable-settings-export-and-import).
-- **Prestaties**: **CPU-threads (0 = alle)**, **Cachegroottelimiet (MB, 0 = onbeperkt)** voor de cache van restic onder `/config`, en **Geheugenlimiet per back-up (MiB, 0 = geen)**, een zachte limiet waardoor een grote back-up vertraagt in plaats van te worden gedood omdat het geheugen opraakt.
+- **Prestaties**: **CPU-threads**, **Limiet voor de cachegrootte** voor de cache van restic onder `/config`, en **Geheugenlimiet per back-up**, een zachte limiet waardoor een grote back-up vertraagt in plaats van te worden gedood omdat het geheugen opraakt.
 
 ## Info {#info}
 

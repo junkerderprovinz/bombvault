@@ -71,13 +71,13 @@ Containerns app var upptagen, så dess säkerhetskopiering väntar och provas ig
 - **Plex, Jellyfin eller Emby frågas aldrig.** BombVault frågar först servern på containerns egen adress och kör, när den inte svarar, curl eller wget inuti containern. En image med ingetdera kan inte frågas via sig själv. Loggen nämner då det. Med **Säkerhetskopiera när servern inte svarar** på körs en sådan säkerhetskopiering ändå, med den av väntar den.
 - **Jellyfin eller Emby nekar.** Kontrollera **API-nyckel**. Den görs i serverns instrumentpanel under API keys.
 - **Plex nekar.** BombVault läser token från `Preferences.xml` i mappen som är monterad på `/config`. En server som aldrig loggats in på har ingen och svarar bara där den tillåter åtkomst utan.
-- **En pausad film håller säkerhetskopian väntande hela natten.** Sätt **Ignorera pausade sessioner efter (min)**, till exempel till 30.
-- **Trafikkontrollen släpper aldrig igenom säkerhetskopian.** Höj **Upptagen från (KiB/s)** över vad containern skickar medan ingen använder den. Direkt efter att BombVault startat väntar kontrollen tills den har bevakat containern i **Tyst i (min)** minuter.
+- **En pausad film håller säkerhetskopian väntande hela natten.** Sätt **Ignorera pausade sessioner efter**, till exempel till 30 min.
+- **Trafikkontrollen släpper aldrig igenom säkerhetskopian.** Höj **Upptaget från** över vad containern skickar medan ingen använder den. Direkt efter att BombVault startat väntar kontrollen tills den har bevakat containern i **Lugnt i** minuter.
 - **Säkerhetskopian körs aldrig på natten.** Med ett fönster satt sker försöken bara inom det. En väntan som når sin tidsgräns utanför fönstret slutar ändå vid tidsgränsen.
 
 ## En stor säkerhetskopiering dödades för att minnet tog slut {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Sätt **Minnesgräns per säkerhetskopiering (MiB, 0 = ingen)** i kortet **Prestanda** under **Inställningar, System**, långt under vad containern får använda. Nära gränsen frigör restic minne oftare, vilket kostar lite fart, så säkerhetskopian går långsammare i stället för att dödas.
+Sätt **Minnesgräns per säkerhetskopia** i kortet **Prestanda** under **Inställningar, System**, långt under vad containern får använda. Nära gränsen frigör restic minne oftare, vilket kostar lite fart, så säkerhetskopian går långsammare i stället för att dödas.
 
 ## En återställning avbröts innan den startade {#a-restore-aborted-before-it-started}
 

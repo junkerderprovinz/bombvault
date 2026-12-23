@@ -35,7 +35,7 @@ BombVault hält das Aussehen auf dem Server. Ein Browser, der zum ersten Mal kom
 - **Repositories**: Repositories, die für einzelne Einträge angelegt wurden, siehe [Zuordnung pro Eintrag](offsite-recovery.md#placement).
 - **Wie lange aufheben** verweist auf die Speicherorte, wo die Aufbewahrung eingestellt wird, und **Vorschau** zeigt **Was der nächste Lauf entfernen würde**, pro Repository und pro Eintrag, bevor es passiert. Sie ändert und sperrt nichts und antwortet daher auch, während eine Sicherung läuft.
 - **Off-site-Kopien**: eine Zeile pro Bereich mit **Verbindung testen**, **Jetzt replizieren** und **Einrichten** oder **Bearbeiten**, siehe [Off-site-Kopien](offsite-recovery.md#off-site-copies).
-- **Off-site-Bandbreite**: **Upload-Limit (KiB/s)** und **Download-Limit (KiB/s)** für jede Kopie. 0 heißt unbegrenzt.
+- **Off-site-Bandbreite**: **Upload-Limit** und **Download-Limit** für jede Kopie. 0 heißt unbegrenzt.
 
 Die Karte **Streaming**, die das Upload-Limit senkt, während Plex, Jellyfin oder Emby streamen, liegt auf der Seite Speicherorte selbst.
 
@@ -53,7 +53,7 @@ Die Karte **Streaming**, die das Upload-Limit senkt, während Plex, Jellyfin ode
 ## Prüfung {#verify}
 
 - **Sicherungen prüfen**: das Ergebnis des letzten `restic check` pro Bereich, mit **Entsperren** und **Aufräumen** unter **Mehr** in jeder Zeile. **Entsperren** hebt eine veraltete Sperre auf, lässt aber eine stehen, die noch aufgefrischt wird, und **Aufräumen** wendet die Aufbewahrungsregeln auf Abruf an.
-- **Automatische Prüfungen**: die geplante Wiederherstellungsprüfung mit ihrer **Datenstichprobe (%)** und den Testzielen, **Start-Test**, der auch einen Container in eine isolierte Kopie wiederherstellt und startet, der **Geplante Off-site-DR-Test** und **Löschschutz prüfen**, der geplante Manipulationstest. Siehe [DR-Tests](offsite-recovery.md#dr-drills) und [Manipulationstest](offsite-recovery.md#tamper-test).
+- **Automatische Prüfungen**: die geplante Wiederherstellungsprüfung mit ihrer **Datenstichprobe** und den Testzielen, **Start-Test**, der auch einen Container in eine isolierte Kopie wiederherstellt und startet, der **Geplante Off-site-DR-Test** und **Löschschutz prüfen**, der geplante Manipulationstest. Siehe [DR-Tests](offsite-recovery.md#dr-drills) und [Manipulationstest](offsite-recovery.md#tamper-test).
 - **Anomalien**: Erkennung, Empfindlichkeit und welche Funde eine Nachricht schicken. Siehe [Anomalien](anomalies.md).
 
 ## Sicherheit {#security}
@@ -94,7 +94,7 @@ Mehreres braucht ein Login-Passwort, etwa das Recovery-Kit und Schlüsselhinterl
 ## System {#system}
 
 - **Einstellungen exportieren / importieren**: deine ganze Konfiguration als portable JSON-Datei, mit oder ohne die Zugangsdaten. Der Import zeigt zuerst **Diese Datei enthält** und lässt Links auf Speicherorte weg, die es nicht mehr gibt. **Exporte mit age verschlüsseln** versiegelt die einfachen Exporte, das Flash-ZIP und das Recovery-Kit für die **age-Empfänger**, die du aufführst. Siehe [Portable Einstellungen](configuration.md#portable-settings-export-and-import).
-- **Leistung**: **CPU-Threads (0 = alle)**, **Cache-Größenlimit (MB, 0 = unbegrenzt)** für den restic-Cache unter `/config` und **Speicherlimit pro Sicherung (MiB, 0 = keins)**, ein weiches Limit, das eine große Sicherung verlangsamt, statt sie wegen Speichermangels abzuschießen.
+- **Leistung**: **CPU-Threads**, **Cache-Größenlimit** für den restic-Cache unter `/config` und **Speicherlimit pro Sicherung**, ein weiches Limit, das eine große Sicherung verlangsamt, statt sie wegen Speichermangels abzuschießen.
 
 ## Info {#info}
 

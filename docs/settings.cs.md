@@ -35,7 +35,7 @@ BombVault drží vzhled na serveru. Prohlížeč, který přijde poprvé, ho př
 - **Repozitáře**: repozitáře vytvořené pro jednotlivé položky, viz [Umístění podle položky](offsite-recovery.md#placement).
 - **Jak dlouho uchovávat** ukazuje na cíle, kde se uchovávání nastavuje, a **Náhled** ukáže **Co by odstranilo příští spuštění**, podle repozitáře a podle položky, než se to stane. Nic nemění a nic nezamyká, takže odpoví i za běhu zálohy.
 - **Kopie mimo lokalitu**: jeden řádek na sekci s **Otestovat připojení**, **Replikovat nyní** a **Nastavit** nebo **Upravit**, viz [Kopie mimo lokalitu](offsite-recovery.md#off-site-copies).
-- **Šířka pásma mimo lokalitu**: **Limit nahrávání (KiB/s)** a **Limit stahování (KiB/s)** pro každou kopii. 0 znamená bez omezení.
+- **Šířka pásma mimo lokalitu**: **Limit nahrávání** a **Limit stahování** pro každou kopii. 0 znamená bez omezení.
 
 Karta **Streamování**, která snižuje limit nahrávání, zatímco streamuje Plex, Jellyfin nebo Emby, sedí přímo na stránce Cíle.
 
@@ -53,7 +53,7 @@ Karta **Streamování**, která snižuje limit nahrávání, zatímco streamuje 
 ## Ověření {#verify}
 
 - **Zkontrolovat zálohy**: výsledek posledního `restic check` pro každou sekci, s **Odemknout** a **Vyčistit** pod **Více** v každém řádku. **Odemknout** uvolní zastaralý zámek, ale ponechá ten, který se stále obnovuje, a **Vyčistit** použije pravidla uchovávání na požádání.
-- **Automatické kontroly**: plánovaná kontrola obnovy s **Vzorek dat (%)** a testovanými cíli, **Test spuštění**, který také obnoví jeden kontejner do izolované kopie a spustí ho, **Naplánované cvičení DR mimo lokalitu** a **Kontrola ochrany proti smazání**, plánovaný tamper test. Viz [Cvičení DR](offsite-recovery.md#dr-drills) a [Tamper test](offsite-recovery.md#tamper-test).
+- **Automatické kontroly**: plánovaná kontrola obnovy s **Vzorek dat** a testovanými cíli, **Test spuštění**, který také obnoví jeden kontejner do izolované kopie a spustí ho, **Naplánované cvičení DR mimo lokalitu** a **Kontrola ochrany proti smazání**, plánovaný tamper test. Viz [Cvičení DR](offsite-recovery.md#dr-drills) a [Tamper test](offsite-recovery.md#tamper-test).
 - **Anomálie**: rozpoznávání, citlivost a které nálezy pošlou zprávu. Viz [Anomálie](anomalies.md).
 
 ## Zabezpečení {#security}
@@ -94,7 +94,7 @@ Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a u
 ## Systém {#system}
 
 - **Export / import nastavení**: celá tvoje konfigurace jako přenosný soubor JSON, s přihlašovacími údaji nebo bez nich. Import nejdřív ukáže **Tento soubor obsahuje** a vynechá odkazy na cíle, které už neexistují. **Šifrovat exporty pomocí age** zapečetí obyčejné exporty, ZIP flashky a sadu pro obnovu pro **Příjemci age**, které vypíšeš. Viz [Přenosné nastavení](configuration.md#portable-settings-export-and-import).
-- **Výkon**: **Vlákna CPU (0 = vše)**, **Limit velikosti mezipaměti (MB, 0 = bez limitu)** pro cache resticu pod `/config` a **Limit paměti na zálohu (MiB, 0 = žádný)**, měkký limit, který velkou zálohu zpomalí, místo aby ji nechal zabít pro nedostatek paměti.
+- **Výkon**: **Vlákna procesoru**, **Limit velikosti mezipaměti** pro cache resticu pod `/config` a **Limit paměti na jednu zálohu**, měkký limit, který velkou zálohu zpomalí, místo aby ji nechal zabít pro nedostatek paměti.
 
 ## Info {#info}
 

@@ -153,15 +153,15 @@ En mislykket dump får ikke sikkerhetskopien til å feile. Den vises som en egen
 En sikkerhetskopi stopper containeren sin, så en planlagt kan vente mens noen bruker appen og prøve igjen av seg selv. Kortet **Når appen er opptatt** på en containers fane Innstillinger setter det opp:
 
 - **Aktivitetssjekk** spør Plex, Jellyfin eller Emby før en planlagt sikkerhetskopi om noen ser på. Plex spørres med tokenet fra sin egen `Preferences.xml`, så det er ingenting å skrive inn. Jellyfin og Emby tar en **API-nøkkel**, laget i serverens dashbord under API-nøkler.
-- **Ignorer pausede økter etter (min)** lar en film som er satt på pause for natten, slutte å telle.
+- **Ignorer pausede økter etter** lar en film som er satt på pause for natten, slutte å telle.
 - **Ta sikkerhetskopi når serveren ikke svarer** bestemmer hva som skjer når serveren ikke kan spørres: på, så kjører sikkerhetskopien og loggen sier det. Av, så venter den som om noen så på.
-- **Vent mens containeren sender data** er for apper uten en slik sjekk, for eksempel en spillserver eller en nedlaster. Sikkerhetskopien venter mens containeren sendte mer enn **Opptatt fra (KiB/s)** ved en hvilken som helst måling de siste **Rolig i (min)** minuttene.
-- **Nytt forsøk hvert (min)**, **Prøv bare innenfor et tidsvindu** med **Prøv mellom**, og **Vent maks (timer)** setter hvordan forsøkene går.
+- **Vent mens containeren sender data** er for apper uten en slik sjekk, for eksempel en spillserver eller en nedlaster. Sikkerhetskopien venter mens containeren sendte mer enn **Opptatt fra** ved en hvilken som helst måling de siste **Rolig i** minuttene.
+- **Prøv på nytt hvert**, **Prøv bare innenfor et tidsvindu** med **Prøv mellom**, og **Vent maks** setter hvordan forsøkene går.
 - **Når ventetiden er over** gir enten opp, som viser sikkerhetskopien under **Krever oppmerksomhet** med **Prøv igjen**, eller **Ta sikkerhetskopi likevel**.
 
 En ventende sikkerhetskopi registreres som **Utsatt**, i gult, og resten av kjøringen fortsetter. Oversikten, listen og elementet viser den med neste forsøk, og forsinkelsesvarselet og beskyttelsesstatusen venter på den til fristen. Du får ett varsel når den utsettes og ett når den er over, ikke ett per forsøk. Et forsøk venter mens en annen sikkerhetskopi kjører, og en ventetid fortsetter etter en omstart. En sikkerhetskopi du starter selv, kjører alltid med en gang, enten med **Sikkerhetskopier nå**, **Prøv igjen**, et utvalg, API-et eller MCP, og en som går gjennom, avslutter en ventetid som sto og ventet.
 
-Containerens fane Innstillinger har også en eldre, enklere måte: **Vent til appen er i ro** med **Vent maks (timer)**. Sikkerhetskopien starter så snart appen er i ro, noe kortet **Ro før sikkerhetskopi** under **Innstillinger, Tidsplan** definerer. Medlemmene av en Compose-stack som skal kjøre i samme runde, venter sammen, og den ventende sikkerhetskopien holder ingen lås, så de andre containerne går videre.
+Containerens fane Innstillinger har også en eldre, enklere måte: **Vent til appen er i ro** med **Vent maks**. Sikkerhetskopien starter så snart appen er i ro, noe kortet **Ro før sikkerhetskopi** under **Innstillinger, Tidsplan** definerer. Medlemmene av en Compose-stack som skal kjøre i samme runde, venter sammen, og den ventende sikkerhetskopien holder ingen lås, så de andre containerne går videre.
 
 ![Kortet Når appen er opptatt for en Plex-container med aktivitetssjekken satt opp.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![Kortet Når appen er opptatt for en Plex-container med aktivitetssjekken satt opp.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ Den fulle sikkerhetskopien kjører hver natt kl. 03:00. Ingen skal oppleve at en
 
 1. Åpne **Sikkerhetskopier**, deretter elementet `plex`, så fanen **Innstillinger**.
 2. I **Når appen er opptatt** setter du **Aktivitetssjekk** til Plex. Det er ingenting å skrive inn.
-3. Sett **Ignorer pausede økter etter (min)** til `30`, så en film som ble satt på pause ved midnatt, slutter å telle halv ett.
+3. Sett **Ignorer pausede økter etter** til `30` min, så en film som ble satt på pause ved midnatt, slutter å telle halv ett.
 4. La **Ta sikkerhetskopi når serveren ikke svarer** stå på.
-5. Sett **Nytt forsøk hvert (min)** til `15`.
+5. Sett **Prøv på nytt hvert** til `15` min.
 6. Slå på **Prøv bare innenfor et tidsvindu** og sett **Prøv mellom** til `22:00` og `06:00`.
-7. Sett **Vent maks (timer)** til `3` og **Når ventetiden er over** til **Ta sikkerhetskopi likevel**.
+7. Sett **Vent maks** til `3` t og **Når ventetiden er over** til **Ta sikkerhetskopi likevel**.
 
 Dette skjer en natt da noen fortsatt ser på kl. 03:00: BombVault spør Plex, finner en økt som spilles, og registrerer sikkerhetskopien som **Utsatt** med neste forsøk kl. 03:15. De andre containerne i kjøringen sikkerhetskopieres som vanlig. Når filmen slutter kl. 04:10, finner forsøket kl. 04:15 Plex i ro og tar sikkerhetskopi, og ventetiden slutter med ett varsel. Hvis filmen fortsatt gikk kl. 06:00, ville ventetiden nådd slutten og Plex blitt sikkerhetskopiert likevel, så sikkerhetskopiene aldri havner mer enn tre timer på etterskudd.
 

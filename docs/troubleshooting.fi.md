@@ -71,13 +71,13 @@ Kontin sovellus oli kiireinen, joten sen varmuuskopio odottaa ja sitä yritetä�
 - **Plexiltä, Jellyfiniltä tai Embyltä ei koskaan kysytä.** BombVault kysyy ensin palvelimelta kontin omassa osoitteessa ja ajaa, kun se ei vastaa, curlin tai wgetin kontin sisällä. Image, jossa ei ole kumpaakaan, ei voi kysyä itsensä kautta. Loki nimeää silloin tämän. Kun **Varmuuskopioi, kun palvelin ei vastaa** on päällä, tällainen varmuuskopio ajetaan silti, pois päältä se odottaa.
 - **Jellyfin tai Emby hylkää.** Tarkista **API-avain**. Se tehdään palvelimen kojelaudan kohdassa API keys.
 - **Plex hylkää.** BombVault lukee tunnisteen tiedostosta `Preferences.xml` kansiosta, joka on liitetty polkuun `/config`. Palvelimella, johon ei koskaan kirjauduttu, sellaista ei ole, ja se vastaa vain siellä, missä se sallii pääsyn ilman.
-- **Tauolle jätetty elokuva pitää varmuuskopion odottamassa koko yön.** Aseta **Ohita tauotetut istunnot (min) jälkeen**, esimerkiksi arvoon 30.
-- **Liikennetarkistus ei koskaan päästä varmuuskopiota läpi.** Nosta **Kiireinen alkaen (KiB/s)** korkeammaksi kuin mitä kontti lähettää, kun kukaan ei käytä sitä. Heti BombVaultin käynnistyksen jälkeen tarkistus odottaa, kunnes se on seurannut konttia **Hiljaisena (min)** minuuttia.
+- **Tauolle jätetty elokuva pitää varmuuskopion odottamassa koko yön.** Aseta **Ohita keskeytetyt istunnot, kun on kulunut**, esimerkiksi arvoon 30 min.
+- **Liikennetarkistus ei koskaan päästä varmuuskopiota läpi.** Nosta **Kiireinen alkaen** korkeammaksi kuin mitä kontti lähettää, kun kukaan ei käytä sitä. Heti BombVaultin käynnistyksen jälkeen tarkistus odottaa, kunnes se on seurannut konttia **Hiljaista** minuuttia.
 - **Varmuuskopio ei koskaan ajaudu yöllä.** Kun aikaikkuna on asetettu, yritykset tulevat vain sen sisällä. Odotus, joka saavuttaa määräaikansa ikkunan ulkopuolella, päättyy silti määräaikaan.
 
 ## Suuri varmuuskopio tapettiin muistin loppumisen vuoksi {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Aseta **Muistiraja varmuuskopiota kohden (MiB, 0 = ei rajaa)** **Suorituskyky**-kortissa kohdassa **Asetukset, Järjestelmä**, reilusti sen alapuolelle, mitä kontti saa käyttää. Rajan lähellä restic vapauttaa muistia useammin, mikä maksaa hieman nopeutta, joten varmuuskopio hidastuu sen sijaan, että se tapettaisiin.
+Aseta **Muistiraja yhtä varmuuskopiota kohden** **Suorituskyky**-kortissa kohdassa **Asetukset, Järjestelmä**, reilusti sen alapuolelle, mitä kontti saa käyttää. Rajan lähellä restic vapauttaa muistia useammin, mikä maksaa hieman nopeutta, joten varmuuskopio hidastuu sen sijaan, että se tapettaisiin.
 
 ## Palautus keskeytyi ennen alkua {#a-restore-aborted-before-it-started}
 

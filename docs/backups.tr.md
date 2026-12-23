@@ -153,15 +153,15 @@ Başarısız bir döküm çevresindeki yedeği başarısız kılmaz. Nedeniyle b
 Bir yedek konteynerini durdurur, bu yüzden zamanlanmış bir yedek biri uygulamayı kullanırken bekleyip kendiliğinden yeniden deneyebilir. Bir konteynerin Ayarlar sekmesindeki **Uygulama meşgulken** kartı bunu kurar:
 
 - **Etkinlik denetimi**, zamanlanmış bir yedekten önce Plex'e, Jellyfin'e ya da Emby'ye birinin izleyip izlemediğini sorar. Plex kendi `Preferences.xml` dosyasındaki belirteçle sorulur, yani girecek bir şey yoktur. Jellyfin ve Emby, sunucunun panelinde API keys altında oluşturulan bir **API anahtarı** alır.
-- **Duraklatılmış oturumları şu süreden sonra yok say (dk)**, gece için duraklatılmış bir filmin saymayı bırakmasını sağlar.
+- **Duraklatılmış oturumları şu süreden sonra yok say**, gece için duraklatılmış bir filmin saymayı bırakmasını sağlar.
 - **Sunucu yanıt vermezse yedekle**, sunucuya sorulamadığında ne olacağına karar verir: açıksa yedek çalışır ve günlük bunu söyler. Kapalıysa birisi izliyormuş gibi bekler.
-- **Konteyner veri gönderirken bekle**, bir oyun sunucusu ya da bir indirici gibi böyle bir denetimi olmayan uygulamalar içindir. Konteyner, son **Sessiz kalma süresi (dk)** dakika içindeki herhangi bir okumada **Şu hızdan itibaren meşgul (KiB/s)**'ten fazla gönderdiği sürece yedek bekler.
-- **Yeniden deneme aralığı (dk)**, **Şu saatler arasında dene** ile **Yalnızca bir zaman aralığında dene** ve **En fazla bekle (saat)** denemelerin nasıl gideceğini belirler.
+- **Konteyner veri gönderirken bekle**, bir oyun sunucusu ya da bir indirici gibi böyle bir denetimi olmayan uygulamalar içindir. Konteyner, son **Sakin kalma süresi** dakika içindeki herhangi bir okumada **Meşgul eşiği**'ten fazla gönderdiği sürece yedek bekler.
+- **Yeniden deneme aralığı**, **Şu saatler arasında dene** ile **Yalnızca bir zaman aralığında dene** ve **En fazla bekleme** denemelerin nasıl gideceğini belirler.
 - **Bekleme sonunda** ya pes eder, bu yedeği **İlgi bekliyor** altında **Yeniden dene** ile gösterir, ya da **Yine de yedekle**.
 
 Bekleyen bir yedek kehribar renkte **Ertelendi** olarak kaydedilir ve çalıştırmanın geri kalanı sürer. Genel bakış, liste ve öge onu sonraki denemeyle gösterir, gecikme uyarısı ve koruma durumu da süresi dolana kadar onu bekler. Ertelendiğinde bir, bittiğinde bir bildirim alırsın, her deneme için değil. Bir deneme başka bir yedek çalışırken bekler ve bir bekleme yeniden başlatmadan sonra devam eder. Kendi başlattığın bir yedek, **Şimdi yedekle**, **Yeniden dene**, bir seçim, API ya da MCP ile olsun, her zaman hemen çalışır ve geçen biri beklemekte olan bir beklemeyi sonlandırır.
 
-Konteynerin Ayarlar sekmesinde eski, daha basit bir yol da vardır: **En fazla bekle (saat)** ile **Uygulama boşta kalana kadar bekle**. Yedek, uygulama boşta olur olmaz başlar, boşta olmayı **Ayarlar, Zamanlama** altındaki **Yedek öncesi boşta kalma** kartı tanımlar. Aynı çalıştırmada sırası gelen bir Compose stack'inin üyeleri birlikte bekler ve bekleyen yedek hiçbir kilit tutmaz, bu yüzden diğer konteynerler ilerler.
+Konteynerin Ayarlar sekmesinde eski, daha basit bir yol da vardır: **En fazla bekleme** ile **Uygulama boşta kalana kadar bekle**. Yedek, uygulama boşta olur olmaz başlar, boşta olmayı **Ayarlar, Zamanlama** altındaki **Yedek öncesi boşta kalma** kartı tanımlar. Aynı çalıştırmada sırası gelen bir Compose stack'inin üyeleri birlikte bekler ve bekleyen yedek hiçbir kilit tutmaz, bu yüzden diğer konteynerler ilerler.
 
 ![Etkinlik denetimi kurulmuş bir Plex konteynerinin Uygulama meşgulken kartı.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![Etkinlik denetimi kurulmuş bir Plex konteynerinin Uygulama meşgulken kartı.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ Tam yedekleme her gece 03:00'te çalışır. Hiç kimse Plex yedeği için kapat
 
 1. **Yedekler**'i, sonra `plex` ögesini, sonra **Ayarlar** sekmesini aç.
 2. **Uygulama meşgulken** içinde **Etkinlik denetimi**'ni Plex yap. Yazacak bir şey yok.
-3. **Duraklatılmış oturumları şu süreden sonra yok say (dk)**'yı `30` yap, böylece gece yarısı duraklatılan bir film yarım saat geçince saymayı bırakır.
+3. **Duraklatılmış oturumları şu süreden sonra yok say**'yı `30` dk yap, böylece gece yarısı duraklatılan bir film yarım saat geçince saymayı bırakır.
 4. **Sunucu yanıt vermezse yedekle**'yi açık bırak.
-5. **Yeniden deneme aralığı (dk)**'yı `15` yap.
+5. **Yeniden deneme aralığı**'yı `15` dk yap.
 6. **Yalnızca bir zaman aralığında dene**'yi aç ve **Şu saatler arasında dene**'yi `22:00` ile `06:00` yap.
-7. **En fazla bekle (saat)**'i `3` ve **Bekleme sonunda**'yı **Yine de yedekle** yap.
+7. **En fazla bekleme**'i `3` sa ve **Bekleme sonunda**'yı **Yine de yedekle** yap.
 
 03:00'te biri hâlâ izlerken bir gecede olanlar: BombVault Plex'e sorar, oynayan bir oturum bulur ve yedeği sonraki deneme 03:15'te olacak şekilde **Ertelendi** olarak kaydeder. Çalıştırmanın diğer konteynerleri her zamanki gibi yedeklenir. Film 04:10'da bittiğinde 04:15'teki deneme Plex'i boşta bulur ve yedekler, bekleme tek bir bildirimle biter. Film 06:00'da hâlâ sürseydi bekleme sonuna gelirdi ve Plex yine de yedeklenirdi, böylece yedekleri hiçbir zaman üç saatten fazla geri kalmaz.
 

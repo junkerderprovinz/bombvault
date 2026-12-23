@@ -50,7 +50,7 @@ Sekcja z własnym planem nie jest kopiowana ponownie w pełnej kopii, więc nic 
 
 **Kolejność** ustawia porządek, w jakim zaplanowane przebiegi i pełna kopia kopiują kontenery i maszyny wirtualne. Przeciągnij element na miejsce albo użyj strzałek, a każde przesunięcie zapisuje się od razu. Elementy, których nie uporządkujesz, są kopiowane od najbardziej spóźnionego. Pojedyncza ręczna kopia nie jest tym dotknięta.
 
-**Ponowne uruchomienie po kopii zapasowej** w tej samej karcie dotyczy kontenerów, które **Zatrzymaj inne kontenery** wyłączyło podczas kopii. Startują z powrotem w kolejności zależności, a z **Zaczekaj, aż zależności będą sprawne, zanim uruchomisz następny** każdy musi zgłosić się jako sprawny lub działający, zanim wystartuje następny. **Limit czasu sprawności na kontener (sekundy)** ogranicza oczekiwanie, domyślnie 120, w zakresie od 5 do 3600.
+**Ponowne uruchomienie po kopii zapasowej** w tej samej karcie dotyczy kontenerów, które **Zatrzymaj inne kontenery** wyłączyło podczas kopii. Startują z powrotem w kolejności zależności, a z **Zaczekaj, aż zależności będą sprawne, zanim uruchomisz następny** każdy musi zgłosić się jako sprawny lub działający, zanim wystartuje następny. **Limit czasu sprawności na kontener** ogranicza oczekiwanie, domyślnie 120 s, w zakresie od 5 do 3600 s.
 
 ## Migawka zamiast zatrzymania {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ Wiadomość za każdy zaktualizowany kontener ustawia się w **Ustawienia, Powia
 
 ## Bezczynność przed kopią {#idle}
 
-Karta **Bezczynność przed kopią** ustawia, kiedy aplikacja uchodzi za bezczynną, dla kontenera, którego zaplanowana kopia na to czeka: **CPU poniżej (% rdzenia)**, **Ruch poniżej (Mbit/s)** i **Przez co najmniej (min)**. Serwer multimediów jest bezczynny, gdy nie streamuje, a dla kontenera w sieci hosta liczy się tylko CPU. Samo czekanie ustawia się na każdym kontenerze, zobacz [Gdy aplikacja jest zajęta](backups.md#app-busy).
+Karta **Bezczynność przed kopią** ustawia, kiedy aplikacja uchodzi za bezczynną, dla kontenera, którego zaplanowana kopia na to czeka: **Procesor poniżej**, **Ruch poniżej** i **Przez co najmniej**. Serwer multimediów jest bezczynny, gdy nie streamuje, a dla kontenera w sieci hosta liczy się tylko CPU. Samo czekanie ustawia się na każdym kontenerze, zobacz [Gdy aplikacja jest zajęta](backups.md#app-busy).
 
 ## Własny plan dla jednego elementu {#own-plan}
 

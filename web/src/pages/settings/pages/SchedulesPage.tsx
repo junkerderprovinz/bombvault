@@ -11,7 +11,7 @@ import { EXACT_CADENCE_MODES } from "../../../components/CadenceBuilder";
 import { BackupOrderPanel } from "../../../components/containers/BackupOrderPanel";
 import { Exceptions } from "../../../components/Exceptions";
 import { IconSchedules, IconTrash } from "../../../components/navGlyphs";
-import { NumberField } from "../../../components/NumberField";
+import { UnitInput } from "../../../components/glim-local/UnitField";
 import { PlanButton } from "../../../components/PlanButton";
 import { scheduleStatus } from "../../../components/ScheduleBadge";
 import { Rows, SettingRow } from "../../../components/storage/rows";
@@ -74,9 +74,11 @@ function schedulable(item: BackupItem): boolean {
  *  can pass through 3, and keeps to the 5 to 3600 the server takes in what it
  *  saves and once the field is left. */
 function HealthTimeoutField({ value, label, onChange }: { value: number; label: string; onChange: (n: number) => void }) {
+  const { t } = useT();
   const [draft, setDraft] = useState<string | null>(null);
   return (
-    <NumberField
+    <UnitInput
+      unit={t("unitFields.unitSec")}
       min={5}
       max={3600}
       value={draft ?? value}
@@ -87,7 +89,7 @@ function HealthTimeoutField({ value, label, onChange }: { value: number; label: 
         if (n > 0) onChange(Math.min(3600, Math.max(5, n)));
       }}
       onBlur={() => setDraft(null)}
-      className="w-28 pointer-coarse:w-36 rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
+      className="rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
     />
   );
 }
