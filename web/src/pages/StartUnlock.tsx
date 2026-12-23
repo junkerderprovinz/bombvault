@@ -25,7 +25,9 @@ export function StartUnlock({ onOpen }: { onOpen: () => void }) {
   async function open({ password }: { password: string }) {
     try {
       const res = await openStart(password);
-      if (!res.ok) return { error: res.code === "startSecret" ? t("startLock.wrong") : t("signin.failed") };
+      if (res.code === "startSecret") return { error: t("startLock.wrong") };
+      if (res.code === "startBusy") return { error: t("signin.errors.throttled").replace("{retry}", String(res.retry)) };
+      if (!res.ok) return { error: t("signin.failed") };
     } catch {
       return { error: t("signin.failed") };
     }

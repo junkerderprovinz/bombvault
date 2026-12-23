@@ -56,6 +56,13 @@ describe("settings from another machine", () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
+  it("says how long to wait when too many people are trying", async () => {
+    api.openStart.mockResolvedValue({ ok: false, code: "startBusy", retry: 5 });
+    await type("a code");
+    await settle(100);
+    expect(screen.getByText(en["signin.errors.throttled"].replace("{retry}", "5"))).toBeTruthy();
+  });
+
   it("goes on when somebody else opened them", async () => {
     api.getAuth.mockResolvedValue({ ok: true, enabled: true, authed: false });
     await settle(5100);

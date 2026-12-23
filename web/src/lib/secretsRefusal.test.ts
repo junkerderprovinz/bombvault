@@ -18,6 +18,16 @@ describe("flashZipRefusal", () => {
     vi.unstubAllGlobals();
   });
 
+  it("asks for the sign-in while that is turned off", async () => {
+    answer({ ok: true, enabled: true, authed: true, signInOff: true });
+    await api.getAuth();
+    expect(flashZipRefusal(t)).toBe(en["auth.signInOff"]);
+    answer({ ok: true, enabled: true, authed: true, signInOff: false });
+    await api.getAuth();
+    expect(flashZipRefusal(t)).toBeUndefined();
+    vi.unstubAllGlobals();
+  });
+
   it("asks a paired phone for its own sign-in", async () => {
     answer({ ok: true, enabled: true, authed: true, paired: true });
     await api.getAuth();

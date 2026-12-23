@@ -1,27 +1,60 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { componentText, type SignInMe, type ToastSeverity } from "@glimstone/core";
 import { EncryptionCard } from "@glimstone/react/EncryptionCard";
-import { getEncryption, newEncryptionCodes, type EncryptionState } from "../../lib/api";
-import { useT } from "../../lib/i18n";
+import { getEncryption, newEncryptionCodes, type EncryptionState, type OwnFile } from "../../lib/api";
+import { useT, type TranslationKey } from "../../lib/i18n";
 import { signIn } from "../../lib/signInKit";
+
+const FILE_NAME: Record<OwnFile, TranslationKey> = {
+  settings: "ownFiles.settings",
+  signIns: "ownFiles.signIns",
+  templates: "ownFiles.templates",
+  checkpoints: "ownFiles.checkpoints",
+  startTests: "ownFiles.startTests",
+  sshKey: "ownFiles.sshKey",
+};
+
+/** How long the card waits before it asks again while files are being converted. */
+const CHANGING_MS = 1000;
 
 /** OwnFilesCard shows whether the password encrypts what BombVault itself keeps, and makes the recovery codes that
  *  open it on another machine. It stays out where the system's own key store holds the key. */
 export function OwnFilesCard({ hueIndex, notify }: { hueIndex: number; notify: (message: string, severity: ToastSeverity) => void }) {
-  const { lang } = useT();
-  const text = useMemo(() => componentText(lang).encryptionCard, [lang]);
+  const { t, lang } = useT();
   const [key, setKey] = useState<EncryptionState | null>(null);
   const [me, setMe] = useState<SignInMe | null>(null);
+  const again = useRef<number | undefined>(undefined);
+
+  const text = useMemo(() => {
+    const words = componentText(lang).encryptionCard;
+    if (!key?.unconverted?.length) return words;
+    const files = new Intl.ListFormat(lang, { type: "conjunction" }).format(key.unconverted.map((id) => t(FILE_NAME[id])));
+    const line = t("ownFiles.partlyLine").replace("{files}", () => files);
+    return key.recoverable
+      ? { ...words, readable: t("ownFiles.partly"), readableLine: line }
+      : { ...words, off: t("ownFiles.partlyBack"), offLine: line, signInLine: line };
+  }, [t, lang, key]);
 
   const load = useCallback(async () => {
+    window.clearTimeout(again.current);
     const [state, visitor] = await Promise.all([getEncryption().catch(() => null), signIn.me()]);
+    // Until the files are converted the card keeps what it showed before.
+    if (state?.changing) {
+      window.clearTimeout(again.current);
+      again.current = window.setTimeout(() => void load(), CHANGING_MS);
+      return;
+    }
     if (state?.ok) setKey(state);
     if (visitor.ok) setMe(visitor.value);
   }, []);
 
   useEffect(() => {
     void load();
-    return signIn.subscribe(() => void load());
+    const stop = signIn.subscribe(() => void load());
+    return () => {
+      stop();
+      window.clearTimeout(again.current);
+    };
   }, [load]);
 
   async function makeCodes() {
@@ -31,11 +64,12 @@ export function OwnFilesCard({ hueIndex, notify }: { hueIndex: number; notify: (
   }
 
   if (!key?.offered) return null;
+  const partly = !!key.unconverted?.length;
   return (
     <EncryptionCard
       app="BombVault"
       text={text}
-      encryption={{ sealed: !!key.encrypted, readable: !!key.readable, codes: key.codes ?? 0 }}
+      encryption={{ sealed: !!key.recoverable, readable: !!key.readable || partly, codes: key.codes ?? 0 }}
       passwordSet={me?.password}
       signedOff={me?.via === "noSignIn"}
       onNewCodes={makeCodes}

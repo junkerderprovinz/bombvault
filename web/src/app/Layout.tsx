@@ -13,7 +13,7 @@ import { AppWindowBar } from "../components/AppWindowBar";
 import { QuickSearch } from "../components/QuickSearch";
 import { drawsOwnFrame } from "../lib/desktopWindow";
 import { useT } from "../lib/i18n";
-import { reauthClient } from "../lib/signInKit";
+import { reauthClient, signIn } from "../lib/signInKit";
 import { reauthText } from "../lib/signInWords";
 import { WhatsNewHost } from "../pages/settings/WhatsNew";
 import { WhatsNewDots } from "../components/WhatsNewDots";
@@ -187,6 +187,9 @@ export function Layout() {
   useEffect(() => {
     checkAuth();
   }, [checkAuth]);
+
+  // The switch for the sign-in decides what this page may still open.
+  useEffect(() => signIn.subscribe(() => void getAuth().catch(() => undefined)), []);
 
   // Settings decide which domain tabs the sidebar shows.
   const loadSettings = useCallback(() => {

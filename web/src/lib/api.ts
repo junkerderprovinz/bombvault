@@ -784,6 +784,8 @@ export interface AuthStatusResponse {
   /** The session is a paired phone's, through the relay or not, which some
    *  routes refuse. */
   paired?: boolean;
+  /** Nobody signed in: the switch that asks for a sign-in is off, which keeps keys and stored passwords closed. */
+  signInOff?: boolean;
   /** The server cannot start before somebody opens its settings, and answers nothing else. */
   waitsForKey?: boolean;
 }
@@ -808,6 +810,7 @@ export class ApiError extends Error {
 
 let throughRelay = false;
 let pairedSession = false;
+let switchedOff = false;
 
 /** Whether this page was opened through the relay, as GET /api/auth said. */
 export function openedThroughRelay(): boolean {
@@ -817,6 +820,11 @@ export function openedThroughRelay(): boolean {
 /** Whether this page runs on a paired phone's session, as GET /api/auth said. */
 export function openedAsPairedPhone(): boolean {
   return pairedSession;
+}
+
+/** Whether this page is open to anyone because the sign-in is turned off, as GET /api/auth said. */
+export function openedWithoutSignIn(): boolean {
+  return switchedOff;
 }
 
 /** The sentence of a failure this client can explain: a code it knows, a
@@ -829,6 +837,8 @@ function knownSentence(status: number, code: string | undefined, busy?: Busy): s
       break;
     case "own-login-needed":
       return translate(throughRelay ? "auth.relayLoginNeeded" : "auth.ownLoginNeeded");
+    case "sign-in-off":
+      return translate("auth.signInOff");
     case "session-ended":
       return translate("apiError.sessionEnded");
     // An instance of the group on an older BombVault still has the switch.
@@ -882,7 +892,8 @@ function knownSentence(status: number, code: string | undefined, busy?: Busy): s
  *  language. A failure this client cannot explain gets a general sentence,
  *  and what the server said stays apart as its detail. */
 export function failureOf(status: number, code?: string, said?: string, busy?: Busy): { message: string; detail?: string } {
-  const known = said === "signInAgain" ? translate("signin.errors.confirmOff") : knownSentence(status, code, busy);
+  const asksAgain = said === "signInAgain" && code === undefined;
+  const known = asksAgain ? translate("signin.errors.confirmOff") : knownSentence(status, code, busy);
   if (known) return { message: known };
   // Below 400 the call went through and failed on the server all the same.
   const general = status >= 400 && status < 500 ? "apiError.refused" : "apiError.serverFailed";
@@ -2523,11 +2534,20 @@ export function putSettings(settings: Settings, revision?: string): Promise<PutS
   });
 }
 
+/** What the server keeps beside its database, by the names GET /api/encryption uses. */
+export type OwnFile = "settings" | "signIns" | "templates" | "checkpoints" | "startTests" | "sshKey";
+
 export interface EncryptionState extends OkEnvelope {
   /** Whether the key can lie sealed here. A phone and the desktop leave it to the system's key store. */
   offered?: boolean;
-  /** Whether this server's own files are encrypted. */
+  /** A password opens the key on another machine, so this server's own files are to be encrypted. */
+  recoverable?: boolean;
+  /** Whether every one of them is. */
   encrypted?: boolean;
+  /** What is still in its other form because converting it failed. */
+  unconverted?: OwnFile[];
+  /** Files are being converted at the moment. */
+  changing?: boolean;
   /** The key lies open in the data folder: there is no password, or nothing identifies the machine. */
   readable?: boolean;
   /** How many recovery codes are left. */
@@ -8115,13 +8135,14 @@ export async function getAuth(): Promise<AuthStatusResponse> {
   const res = await fetchJSON<AuthStatusResponse>("/api/auth");
   throughRelay = res.relayed === true;
   pairedSession = res.paired === true;
+  switchedOff = res.signInOff === true;
   return res;
 }
 
 /** POST /api/start-secret: opens the settings of a server that waits for its password or a recovery code. */
-export async function openStart(secret: string): Promise<OkEnvelope & { code?: string }> {
+export async function openStart(secret: string): Promise<OkEnvelope & { code?: string; retry?: number }> {
   const res = await send("/api/start-secret", { method: "POST", body: JSON.stringify({ secret }) });
-  return (await res.json()) as OkEnvelope & { code?: string };
+  return (await res.json()) as OkEnvelope & { code?: string; retry?: number };
 }
 
 /** POST /api/logout: signs a paired phone out on this instance. A browser

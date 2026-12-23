@@ -47,6 +47,14 @@ describe("a refused settings change", () => {
     expect((err as Error).message).toBe(en["auth.relayLoginNeeded"]);
   });
 
+  it("says to turn the sign-in on where nobody can sign in", async () => {
+    answers(403, { error: "signInAgain", askPassword: false, code: "sign-in-off" });
+    const api = await import("./api");
+    const err = await api.getBackupKey().catch((e: unknown) => e);
+    expect((err as Error).message).toBe(en["auth.signInOff"]);
+    expect(api.explainedError(err)).toBe(en["auth.signInOff"]);
+  });
+
   it("keeps what the server said apart for a refusal this client does not know", async () => {
     answers(409, { ok: false, error: "a restore is running", code: "busy" });
     const api = await import("./api");

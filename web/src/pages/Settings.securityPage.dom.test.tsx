@@ -164,7 +164,7 @@ describe("the encryption of BombVault's own files", () => {
 
   it("shows new recovery codes once and counts them", async () => {
     visitor = signedIn;
-    encryption = { offered: true, encrypted: true, readable: false, codes: 0 };
+    encryption = { offered: true, recoverable: true, encrypted: true, readable: false, codes: 0 };
     codes = [{ status: 200, body: { ok: true, codes: ["aaaa-bbbb", "cccc-dddd"] } }];
     await renderPage();
     const make = await screen.findByRole("button", { name: words.encryptionCard.codesNew });
@@ -179,7 +179,7 @@ describe("the encryption of BombVault's own files", () => {
 
   it("says to sign in again where the question for the password is off", async () => {
     visitor = signedIn;
-    encryption = { offered: true, encrypted: true, readable: false, codes: 0 };
+    encryption = { offered: true, recoverable: true, encrypted: true, readable: false, codes: 0 };
     codes = [{ status: 403, body: { error: "signInAgain", askPassword: false } }];
     await renderPage();
     const make = await screen.findByRole("button", { name: words.encryptionCard.codesNew });
@@ -191,7 +191,7 @@ describe("the encryption of BombVault's own files", () => {
 
   it("makes no codes and shows no error when the question for the password is closed", async () => {
     visitor = signedIn;
-    encryption = { offered: true, encrypted: true, readable: false, codes: 0 };
+    encryption = { offered: true, recoverable: true, encrypted: true, readable: false, codes: 0 };
     codes = [{ status: 403, body: { error: "signInAgain", askPassword: true } }];
     await renderPage();
     const make = await screen.findByRole("button", { name: words.encryptionCard.codesNew });
@@ -201,6 +201,32 @@ describe("the encryption of BombVault's own files", () => {
     expect(codes).toEqual([]);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByText(en["signin.errors.confirmOff"])).toBeNull();
+  });
+
+  it("names the files that could not be encrypted", async () => {
+    visitor = signedIn;
+    encryption = { offered: true, recoverable: true, encrypted: false, unconverted: ["signIns", "sshKey"], readable: false, codes: 3 };
+    await renderPage();
+    expect(await screen.findByText(en["ownFiles.partly"])).toBeTruthy();
+    expect(screen.getByText(en["ownFiles.partlyLine"].replace("{files}", "cloud sign-ins and SSH key"))).toBeTruthy();
+    expect(screen.queryByText(words.encryptionCard.on)).toBeNull();
+    expect(screen.getByRole("button", { name: words.encryptionCard.codesAgain })).toBeTruthy();
+  });
+
+  it("names the files that stayed encrypted after the password was removed", async () => {
+    encryption = { offered: true, recoverable: false, encrypted: false, unconverted: ["settings"], readable: true, codes: 0 };
+    await renderPage();
+    expect(await screen.findByText(en["ownFiles.partlyBack"])).toBeTruthy();
+    expect(screen.getByText(en["ownFiles.partlyLine"].replace("{files}", en["ownFiles.settings"]))).toBeTruthy();
+  });
+
+  it("waits with its answer until the files are converted", async () => {
+    visitor = signedIn;
+    encryption = { offered: true, recoverable: true, encrypted: false, unconverted: [], changing: true, readable: false, codes: 0 };
+    await renderPage();
+    expect(document.querySelector('[data-signin-card="encryption"]')).toBeNull();
+    encryption = { ...encryption, encrypted: true, changing: false };
+    expect(await screen.findByText(words.encryptionCard.on, undefined, { timeout: 3000 })).toBeTruthy();
   });
 
   it("stays out where the system keeps the key", async () => {
@@ -226,7 +252,7 @@ describe("the switch for the sign-in", () => {
   it("is the only card of the sign-in while that is off, and new codes wait for it", async () => {
     visitor = { via: "noSignIn", owner: true, password: true };
     settings = { signIn: false };
-    encryption = { offered: true, encrypted: true, readable: false, codes: 5 };
+    encryption = { offered: true, recoverable: true, encrypted: true, readable: false, codes: 5 };
     await renderPage();
     expect(await screen.findByRole("switch", { name: words.signInSwitch.label })).toBeTruthy();
     expect(document.querySelector('[data-signin-card="password"]')).toBeNull();
