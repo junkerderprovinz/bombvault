@@ -1635,6 +1635,11 @@ const bg: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "Тези настройки са шифровани и тази машина още не може да ги отвори. Въведи веднъж паролата или един от кодовете си за възстановяване.",
+  "startLock.secret": "Парола или код за възстановяване",
+  "startLock.open": "Отвори настройките",
+  "startLock.opening": "Настройките ти се отварят…",
+  "startLock.wrong": "Това не е нито паролата, нито някой от кодовете за възстановяване.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Влез",
 
@@ -3393,6 +3398,7 @@ const bg: Partial<Translations> = {
   "settingsIO.title": "Експорт / импорт на настройки",
   "settingsIO.desc": "Запази конфигурацията на тази инстанция във файл, или зареди файл, експортиран по-рано, в тази инстанция. Преместват се само настройки и дестинации извън обекта. Твоите архивирания и история не се засягат.",
   "settingsIO.passwordHint": "С парола всичко влиза във файла криптирано, включително паролите и идентификационните данни. Без парола влизат само настройките ви.",
+  "settingsIO.sealed": "Шифровано с паролата ти",
   "settingsIO.exportButton": "Експортирай настройки",
   "settingsIO.importButton": "Импортирай настройки",
   "settingsIO.exporting": "Експортиране…",
@@ -6509,12 +6515,6 @@ const bg: Partial<Translations> = {
   "targetRows.groupSub": "Хранилище, което предлагат сдвоените ти инстанции",
   "targetRows.rcloneSub": "Remote от собствения ти rclone.conf",
   "settingsTransfer.passwordOpen": "Без парола",
-  "settingsTransfer.storedTitle": "Паролата за резервното копие е зададена",
-  "settingsTransfer.storedInfo": "Всеки експорт се защитава с нея, включително паролите, данните за достъп и ключът за резервното копие. Тя остава на този сървър.",
-  "settingsTransfer.keep": "Запази на този сървър",
-  "settingsTransfer.change": "Промени",
-  "settingsTransfer.remove": "Премахни",
-  "settingsBackup.password": "Парола за резервното копие",
   "settingsBackup.exportAsk": "Да се запишат ли настройките на този сървър в един файл?",
   "settingsBackup.confirm": "Да се заменят ли настройките на този сървър с {file}?",
   "settingsBackup.locked": "Този файл има парола. Въведете я и паролите и данните за вход ще се върнат заедно с настройките.",

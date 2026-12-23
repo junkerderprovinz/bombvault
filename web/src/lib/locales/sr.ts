@@ -1631,6 +1631,11 @@ const sr: Partial<Translations> = {
   "schedule.pausedHint": "Заказана извршавања и {everything} прескачу ову ставку. „{backupNow}“ и даље ради.",
 
   // Auth / Login
+  "startLock.waiting": "Ова подешавања су шифрована и овај уређај још не може да их отвори. Унеси једном лозинку или један од својих кодова за опоравак.",
+  "startLock.secret": "Лозинка или код за опоравак",
+  "startLock.open": "Отвори подешавања",
+  "startLock.opening": "Твоја подешавања се отварају…",
+  "startLock.wrong": "Ово није ни лозинка ни један од кодова за опоравак.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Пријава",
 
@@ -3378,6 +3383,7 @@ const sr: Partial<Translations> = {
   "settingsIO.title": "Извоз/увоз подешавања",
   "settingsIO.desc": "Сачувај конфигурацију ове инстанце у датотеку или учитај раније извезену датотеку у ову инстанцу. Премештају се само подешавања и спољна одредишта. Твоје резервне копије и историја остају нетакнути.",
   "settingsIO.passwordHint": "Sa lozinkom sve ide u datoteku šifrovano, uključujući lozinke i akreditive. Bez nje ulaze samo vaša podešavanja.",
+  "settingsIO.sealed": "Шифровано твојом лозинком",
   "settingsIO.exportButton": "Извези подешавања",
   "settingsIO.importButton": "Увези подешавања",
   "settingsIO.exporting": "Извожење…",
@@ -6493,12 +6499,6 @@ const sr: Partial<Translations> = {
   "targetRows.groupSub": "Skladište koje nude tvoje uparene instance",
   "targetRows.rcloneSub": "Remote iz tvoje sopstvene rclone.conf",
   "settingsTransfer.passwordOpen": "Без лозинке",
-  "settingsTransfer.storedTitle": "Лозинка резервне копије је постављена",
-  "settingsTransfer.storedInfo": "Сваки извоз је њоме заштићен, укључујући лозинке, приступне податке и кључ резервне копије. Остаје на овом серверу.",
-  "settingsTransfer.keep": "Задржи на овом серверу",
-  "settingsTransfer.change": "Промени",
-  "settingsTransfer.remove": "Уклони",
-  "settingsBackup.password": "Лозинка резервне копије",
   "settingsBackup.exportAsk": "Записати подешавања овог сервера у једну датотеку?",
   "settingsBackup.confirm": "Заменити подешавања овог сервера датотеком {file}?",
   "settingsBackup.locked": "Ова датотека има лозинку. Унесите је и лозинке и приступни подаци враћају се са подешавањима.",

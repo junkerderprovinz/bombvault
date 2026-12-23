@@ -1777,6 +1777,11 @@ export const en = {
   "schedule.pausedHint": "Scheduled runs and {everything} skip this item. “{backupNow}” still works.",
 
   // Auth / Login
+  "startLock.waiting": "These settings are encrypted, and this machine can't open them yet. Enter the password once, or one of your recovery codes.",
+  "startLock.secret": "Password or recovery code",
+  "startLock.open": "Open settings",
+  "startLock.opening": "Opening your settings…",
+  "startLock.wrong": "This is neither the password nor one of the recovery codes.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Sign in",
 
@@ -3988,6 +3993,7 @@ export const en = {
     "Save this instance's configuration to a file, or load a file exported earlier into this instance. Only settings and off-site storage locations are moved. Your backups, snapshots and history are not affected.",
   "settingsIO.passwordHint":
     "With a password, everything goes into the file encrypted, passwords and credentials included. Without one, only your settings go in.",
+  "settingsIO.sealed": "Encrypted with your password",
   "settingsIO.exportButton": "Export settings",
   // The import button names the action, like the export button beside it, so
   // the two read as one mirrored pair. The hidden <input type="file"> needs no
@@ -4059,12 +4065,6 @@ export const en = {
   "settingsIO.group.streaming": "Streaming first",
   "settingsIO.group.idle": "Idle before backup",
   "settingsTransfer.passwordOpen": "No password",
-  "settingsTransfer.storedTitle": "Backup password is set",
-  "settingsTransfer.storedInfo": "Every export is sealed with it, passwords, credentials and the backup key included. It stays on this server.",
-  "settingsTransfer.keep": "Keep on this server",
-  "settingsTransfer.change": "Change",
-  "settingsTransfer.remove": "Remove",
-  "settingsBackup.password": "Backup password",
   "settingsBackup.exportAsk": "Write the settings of this server to one file?",
   "settingsBackup.confirm": "Replace the settings of this server with {file}?",
   "settingsBackup.locked": "This file has a password. Enter it and the passwords and credentials come back with the settings.",
@@ -8550,6 +8550,11 @@ export const de: Translations = {
   "schedule.pausedHint": "Geplante Läufe und die {everything} lassen diesen Eintrag aus. „{backupNow}“ geht weiterhin.",
 
   // Auth / Login
+  "startLock.waiting": "Diese Einstellungen sind verschlüsselt, und dieses Gerät kann sie noch nicht öffnen. Gib einmal das Passwort ein oder einen deiner Wiederherstellungscodes.",
+  "startLock.secret": "Passwort oder Wiederherstellungscode",
+  "startLock.open": "Einstellungen öffnen",
+  "startLock.opening": "Deine Einstellungen werden geöffnet…",
+  "startLock.wrong": "Das ist weder das Passwort noch einer der Wiederherstellungscodes.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Anmelden",
 
@@ -10716,6 +10721,7 @@ export const de: Translations = {
     "Speichere die Konfiguration dieser Instanz in einer Datei oder lade eine zuvor exportierte Datei in diese Instanz. Es werden nur Einstellungen und Off-site-Speicherorte übertragen. Deine Sicherungen, Snapshots und der Verlauf bleiben unberührt.",
   "settingsIO.passwordHint":
     "Mit Passwort kommt alles verschlüsselt in die Datei, auch Passwörter und Zugangsdaten. Ohne Passwort nur deine Einstellungen.",
+  "settingsIO.sealed": "Mit deinem Passwort verschlüsselt",
   "settingsIO.exportButton": "Einstellungen exportieren",
   "settingsIO.importButton": "Einstellungen importieren",
   "settingsIO.exporting": "Exportiere…",
@@ -10784,12 +10790,6 @@ export const de: Translations = {
   "settingsIO.group.streaming": "Streaming zuerst",
   "settingsIO.group.idle": "Ruhe vor der Sicherung",
   "settingsTransfer.passwordOpen": "Ohne Passwort",
-  "settingsTransfer.storedTitle": "Sicherungspasswort ist gesetzt",
-  "settingsTransfer.storedInfo": "Jeder Export wird damit verschlüsselt, auch Passwörter, Zugangsdaten und der Sicherungsschlüssel. Es bleibt auf diesem Server.",
-  "settingsTransfer.keep": "Auf dem Server behalten",
-  "settingsTransfer.change": "Ändern",
-  "settingsTransfer.remove": "Entfernen",
-  "settingsBackup.password": "Sicherungspasswort",
   "settingsBackup.exportAsk": "Die Einstellungen dieses Servers in eine Datei schreiben?",
   "settingsBackup.confirm": "Die Einstellungen dieses Servers durch {file} ersetzen?",
   "settingsBackup.locked": "Diese Datei hat ein Passwort. Gib es ein, dann kommen Passwörter und Zugangsdaten mit den Einstellungen zurück.",

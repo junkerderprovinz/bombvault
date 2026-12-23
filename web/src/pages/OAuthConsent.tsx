@@ -7,6 +7,7 @@ import { useT, type TranslationKey } from "../lib/i18n";
 import { OTHER_CLIENT, clientById } from "../lib/mcpClients";
 import { ClientMark } from "./settings/McpClientMark";
 import { LoginPage } from "./Login";
+import { StartUnlock } from "./StartUnlock";
 import { withinBase } from "../lib/base";
 
 /** The refusals of the consent endpoints, each with the sentence it gets here. */
@@ -28,7 +29,7 @@ function hostOf(url: string): string {
   }
 }
 
-type Gate = "loading" | "pass" | "blocked";
+type Gate = "loading" | "pass" | "blocked" | "sealed";
 
 /** How long Allow stays disabled after the page shows or comes back to the
  *  front. A page opened under the pointer, or raised by another site, would
@@ -56,7 +57,7 @@ export function OAuthConsent() {
 
   const checkAuth = useCallback(() => {
     getAuth()
-      .then((res) => setGate(res.enabled && !res.authed ? "blocked" : "pass"))
+      .then((res) => setGate(res.waitsForKey ? "sealed" : res.enabled && !res.authed ? "blocked" : "pass"))
       .catch(() => setGate("pass"));
   }, []);
 
@@ -127,6 +128,7 @@ export function OAuthConsent() {
 
   if (gate === "loading") return null;
   if (gate === "blocked") return <LoginPage onLogin={checkAuth} />;
+  if (gate === "sealed") return <StartUnlock onOpen={checkAuth} />;
 
   const client = info?.client;
   const known = clientById(client?.known);

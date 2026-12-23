@@ -1635,6 +1635,11 @@ const id: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "Pengaturan ini terenkripsi, dan mesin ini belum bisa membukanya. Masukkan sekali kata sandi atau salah satu kode pemulihan Anda.",
+  "startLock.secret": "Kata sandi atau kode pemulihan",
+  "startLock.open": "Buka pengaturan",
+  "startLock.opening": "Membuka pengaturan Anda…",
+  "startLock.wrong": "Ini bukan kata sandi dan bukan pula salah satu kode pemulihan.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Masuk",
 
@@ -3393,6 +3398,7 @@ const id: Partial<Translations> = {
   "settingsIO.title": "Ekspor / impor pengaturan",
   "settingsIO.desc": "Simpan konfigurasi instance ini ke sebuah file, atau muat file yang diekspor sebelumnya ke instance ini. Hanya pengaturan dan tujuan off-site yang dipindahkan. Cadangan dan riwayat Anda tidak terpengaruh.",
   "settingsIO.passwordHint": "Dengan kata sandi, semuanya masuk ke berkas dalam bentuk terenkripsi, termasuk kata sandi dan kredensial. Tanpa kata sandi, hanya pengaturan Anda yang masuk.",
+  "settingsIO.sealed": "Terenkripsi dengan kata sandi Anda",
   "settingsIO.exportButton": "Ekspor pengaturan",
   "settingsIO.importButton": "Impor pengaturan",
   "settingsIO.exporting": "Mengekspor…",
@@ -6508,12 +6514,6 @@ const id: Partial<Translations> = {
   "targetRows.groupSub": "Penyimpanan yang ditawarkan instans yang Anda pasangkan",
   "targetRows.rcloneSub": "Remote dari rclone.conf milik Anda sendiri",
   "settingsTransfer.passwordOpen": "Tanpa kata sandi",
-  "settingsTransfer.storedTitle": "Kata sandi cadangan sudah diatur",
-  "settingsTransfer.storedInfo": "Setiap ekspor dilindungi olehnya, termasuk kata sandi, kredensial, dan kunci cadangan. Kata sandi ini tetap di server ini.",
-  "settingsTransfer.keep": "Simpan di server ini",
-  "settingsTransfer.change": "Ubah",
-  "settingsTransfer.remove": "Hapus",
-  "settingsBackup.password": "Kata sandi cadangan",
   "settingsBackup.exportAsk": "Tulis pengaturan server ini ke satu berkas?",
   "settingsBackup.confirm": "Ganti pengaturan server ini dengan {file}?",
   "settingsBackup.locked": "Berkas ini memiliki kata sandi. Masukkan kata sandinya, lalu kata sandi dan kredensial kembali bersama pengaturan.",

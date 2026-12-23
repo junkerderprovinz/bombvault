@@ -784,6 +784,8 @@ export interface AuthStatusResponse {
   /** The session is a paired phone's, through the relay or not, which some
    *  routes refuse. */
   paired?: boolean;
+  /** The server cannot start before somebody opens its settings, and answers nothing else. */
+  waitsForKey?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -2521,18 +2523,22 @@ export function putSettings(settings: Settings, revision?: string): Promise<PutS
   });
 }
 
-export interface BackupPasswordState extends OkEnvelope {
-  locked?: boolean;
+export interface EncryptionState extends OkEnvelope {
+  /** Whether the key can lie sealed here. A phone and the desktop leave it to the system's key store. */
+  offered?: boolean;
+  /** Whether this server's own files are encrypted. */
+  encrypted?: boolean;
+  /** The key lies open in the data folder: there is no password, or nothing identifies the machine. */
+  readable?: boolean;
+  /** How many recovery codes are left. */
+  codes?: number;
+  /** An export nobody types a password for is locked with the one of the sign-in. */
+  exportLocked?: boolean;
 }
 
-/** GET /api/settings/backup-password: whether the server keeps a password that seals every export. */
-export function getBackupPassword(): Promise<BackupPasswordState> {
-  return fetchJSON("/api/settings/backup-password");
-}
-
-/** PUT /api/settings/backup-password: keeps the password on the server, or removes it when empty. */
-export function putBackupPassword(password: string): Promise<BackupPasswordState> {
-  return fetchJSON("/api/settings/backup-password", { method: "PUT", body: JSON.stringify({ password }) });
+/** GET /api/encryption: how this server keeps its own files. */
+export function getEncryption(): Promise<EncryptionState> {
+  return fetchJSON("/api/encryption");
 }
 
 /**
@@ -2576,7 +2582,7 @@ export async function exportSettings(password = ""): Promise<string | null> {
   try {
     const init = password ? { headers: { [SETTINGS_PASSWORD_HEADER]: password } } : undefined;
     let res = await g.fetch(withinBase("/api/settings/export"), init);
-    // The stored password seals the file only after a sign-in from moments ago.
+    // The password of the sign-in locks the file only after a sign-in from moments ago.
     if (res.status === 403) {
       const refusal = await res.clone().json().catch(() => null);
       if (wantsPassword(res.status, refusal) && (await askPassword())) {
@@ -8098,6 +8104,12 @@ export async function getAuth(): Promise<AuthStatusResponse> {
   throughRelay = res.relayed === true;
   pairedSession = res.paired === true;
   return res;
+}
+
+/** POST /api/start-secret: opens the settings of a server that waits for its password or a recovery code. */
+export async function openStart(secret: string): Promise<OkEnvelope & { code?: string }> {
+  const res = await send("/api/start-secret", { method: "POST", body: JSON.stringify({ secret }) });
+  return (await res.json()) as OkEnvelope & { code?: string };
 }
 
 /** POST /api/logout: signs a paired phone out on this instance. A browser

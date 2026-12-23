@@ -1635,6 +1635,11 @@ const sk: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "Tieto nastavenia sú zašifrované a toto zariadenie ich zatiaľ nevie otvoriť. Zadaj raz heslo alebo jeden zo svojich záchranných kódov.",
+  "startLock.secret": "Heslo alebo záchranný kód",
+  "startLock.open": "Otvoriť nastavenia",
+  "startLock.opening": "Tvoje nastavenia sa otvárajú…",
+  "startLock.wrong": "Toto nie je heslo ani žiadny zo záchranných kódov.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Prihlásiť sa",
 
@@ -3393,6 +3398,7 @@ const sk: Partial<Translations> = {
   "settingsIO.title": "Exportovať / importovať nastavenia",
   "settingsIO.desc": "Ulož konfiguráciu tejto inštancie do súboru alebo načítaj skôr exportovaný súbor do tejto inštancie. Presúvajú sa iba nastavenia a externé ciele. Tvoje zálohy a história nie sú ovplyvnené.",
   "settingsIO.passwordHint": "S heslom sa do súboru uloží všetko zašifrované, vrátane hesiel a prihlasovacích údajov. Bez hesla sa uložia iba vaše nastavenia.",
+  "settingsIO.sealed": "Zašifrované tvojím heslom",
   "settingsIO.exportButton": "Exportovať nastavenia",
   "settingsIO.importButton": "Importovať nastavenia",
   "settingsIO.exporting": "Exportuje sa…",
@@ -6509,12 +6515,6 @@ const sk: Partial<Translations> = {
   "targetRows.groupSub": "Úložisko, ktoré ponúkajú tvoje spárované inštancie",
   "targetRows.rcloneSub": "Remote z tvojho vlastného rclone.conf",
   "settingsTransfer.passwordOpen": "Bez hesla",
-  "settingsTransfer.storedTitle": "Heslo zálohy je nastavené",
-  "settingsTransfer.storedInfo": "Každý export je ním chránený, vrátane hesiel, prihlasovacích údajov a kľúča zálohy. Zostáva na tomto serveri.",
-  "settingsTransfer.keep": "Ponechať na tomto serveri",
-  "settingsTransfer.change": "Zmeniť",
-  "settingsTransfer.remove": "Odstrániť",
-  "settingsBackup.password": "Heslo zálohy",
   "settingsBackup.exportAsk": "Zapísať nastavenia tohto servera do jedného súboru?",
   "settingsBackup.confirm": "Nahradiť nastavenia tohto servera súborom {file}?",
   "settingsBackup.locked": "Tento súbor má heslo. Zadajte ho a s nastaveniami sa vrátia aj heslá a prihlasovacie údaje.",

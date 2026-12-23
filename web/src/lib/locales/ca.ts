@@ -1635,6 +1635,11 @@ const ca: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "Aquesta configuració està xifrada i aquesta màquina encara no la pot obrir. Escriu un cop la contrasenya o un dels teus codis de recuperació.",
+  "startLock.secret": "Contrasenya o codi de recuperació",
+  "startLock.open": "Obre la configuració",
+  "startLock.opening": "S'està obrint la teva configuració…",
+  "startLock.wrong": "Això no és ni la contrasenya ni cap dels codis de recuperació.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Inicia sessió",
 
@@ -3393,6 +3398,7 @@ const ca: Partial<Translations> = {
   "settingsIO.title": "Exporta / importa configuració",
   "settingsIO.desc": "Desa la configuració d'aquesta instància en un fitxer, o carrega un fitxer exportat prèviament en aquesta instància. Només es mouen la configuració i les destinacions externes. Les teves còpies, instantànies i historial no es veuen afectats.",
   "settingsIO.passwordHint": "Amb una contrasenya, tot va xifrat al fitxer, incloses les contrasenyes i les credencials. Sense, només hi van els teus paràmetres.",
+  "settingsIO.sealed": "Xifrat amb la teva contrasenya",
   "settingsIO.exportButton": "Exporta la configuració",
   "settingsIO.importButton": "Importa la configuració",
   "settingsIO.exporting": "Exportant…",
@@ -6509,12 +6515,6 @@ const ca: Partial<Translations> = {
   "targetRows.groupSub": "Emmagatzematge que ofereixen les teves instàncies emparellades",
   "targetRows.rcloneSub": "Remots del teu propi rclone.conf",
   "settingsTransfer.passwordOpen": "Sense contrasenya",
-  "settingsTransfer.storedTitle": "La contrasenya de la còpia de seguretat està definida",
-  "settingsTransfer.storedInfo": "Cada exportació es protegeix amb ella, incloses les contrasenyes, les credencials i la clau de la còpia. Es queda en aquest servidor.",
-  "settingsTransfer.keep": "Mantén en aquest servidor",
-  "settingsTransfer.change": "Canvia",
-  "settingsTransfer.remove": "Elimina",
-  "settingsBackup.password": "Contrasenya de la còpia",
   "settingsBackup.exportAsk": "Vols escriure la configuració d'aquest servidor en un sol fitxer?",
   "settingsBackup.confirm": "Vols substituir la configuració d'aquest servidor per {file}?",
   "settingsBackup.locked": "Aquest fitxer té una contrasenya. Introdueix-la i les contrasenyes i les credencials tornaran amb la configuració.",

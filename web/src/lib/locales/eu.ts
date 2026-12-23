@@ -1635,6 +1635,11 @@ const eu: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "Ezarpen hauek zifratuta daude, eta makina honek ezin ditu oraindik ireki. Idatzi behin pasahitza edo zure berreskuratze-kodeetako bat.",
+  "startLock.secret": "Pasahitza edo berreskuratze-kodea",
+  "startLock.open": "Ireki ezarpenak",
+  "startLock.opening": "Zure ezarpenak irekitzen…",
+  "startLock.wrong": "Hau ez da pasahitza, ezta berreskuratze-kodeetako bat ere.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Hasi saioa",
 
@@ -3393,6 +3398,7 @@ const eu: Partial<Translations> = {
   "settingsIO.title": "Esportatu / inportatu ezarpenak",
   "settingsIO.desc": "Gorde instantzia honen konfigurazioa fitxategi batean, edo kargatu lehenago esportatutako fitxategi bat instantzia honetan. Ezarpenak eta kanpoko helmugak bakarrik mugitzen dira. Zure babeskopiak, argazkiak eta historia ez dira eragiten.",
   "settingsIO.passwordHint": "Pasahitz batekin, dena zifratuta sartzen da fitxategian, pasahitzak eta kredentzialak barne. Gabe, zure ezarpenak soilik sartzen dira.",
+  "settingsIO.sealed": "Zure pasahitzarekin zifratuta",
   "settingsIO.exportButton": "Esportatu ezarpenak",
   "settingsIO.importButton": "Inportatu ezarpenak",
   "settingsIO.exporting": "Esportatzen…",
@@ -6509,12 +6515,6 @@ const eu: Partial<Translations> = {
   "targetRows.groupSub": "Zure instantzia parekatuek eskaintzen duten biltegia",
   "targetRows.rcloneSub": "Zure rclone.conf fitxategiko urruneko lekuak",
   "settingsTransfer.passwordOpen": "Pasahitzik gabe",
-  "settingsTransfer.storedTitle": "Babeskopiaren pasahitza ezarrita dago",
-  "settingsTransfer.storedInfo": "Esportazio bakoitza horrekin babesten da, pasahitzak, kredentzialak eta babeskopiaren gakoa barne. Zerbitzari honetan geratzen da.",
-  "settingsTransfer.keep": "Mantendu zerbitzari honetan",
-  "settingsTransfer.change": "Aldatu",
-  "settingsTransfer.remove": "Kendu",
-  "settingsBackup.password": "Babeskopiaren pasahitza",
   "settingsBackup.exportAsk": "Zerbitzari honen ezarpenak fitxategi batean idatzi nahi dituzu?",
   "settingsBackup.confirm": "Zerbitzari honen ezarpenak {file} fitxategiarekin ordezkatu nahi dituzu?",
   "settingsBackup.locked": "Fitxategi honek pasahitza du. Idatzi eta pasahitzak eta kredentzialak ezarpenekin batera itzuliko dira.",

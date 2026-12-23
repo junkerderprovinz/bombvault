@@ -7,6 +7,7 @@ import { useIsDesktop } from "../lib/useMediaQuery";
 import { ANDROID, DESKTOP, RESCUE, desktopOnly, serverOnly, usePlatform } from "../lib/usePlatform";
 import { SignInReauthWindow } from "@glimstone/react/SignInReauthWindow";
 import { LoginPage } from "../pages/Login";
+import { StartUnlock } from "../pages/StartUnlock";
 import { FirstStart } from "../pages/FirstStart";
 import { AppWindowBar } from "../components/AppWindowBar";
 import { QuickSearch } from "../components/QuickSearch";
@@ -38,7 +39,7 @@ function releaseTag(version: string): string | null {
 }
 
 // "blocked" means a password is set and this browser is not signed in.
-type AuthGateState = "loading" | "pass" | "blocked";
+type AuthGateState = "loading" | "pass" | "blocked" | "sealed";
 
 export function Layout() {
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -168,7 +169,9 @@ export function Layout() {
       .then((res) => {
         setAuthEnabled(res.enabled);
         setRelayed(res.relayed === true);
-        if (res.enabled && !res.authed) {
+        if (res.waitsForKey) {
+          setAuthGate("sealed");
+        } else if (res.enabled && !res.authed) {
           setAuthGate("blocked");
         } else {
           setAuthGate("pass");
@@ -292,6 +295,9 @@ export function Layout() {
   // chrome (no Sidebar, no bottom bar): the guarantee is structural, not CSS.
   if (authGate === "blocked") {
     return <LoginPage onLogin={checkAuth} />;
+  }
+  if (authGate === "sealed") {
+    return <StartUnlock onOpen={checkAuth} />;
   }
 
   // The desktop app's window has no native frame, so the page draws its title

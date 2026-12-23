@@ -1635,6 +1635,11 @@ const is: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "Þessar stillingar eru dulkóðaðar og þessi vél getur ekki opnað þær enn. Sláðu einu sinni inn lykilorðið eða einn af endurheimtarkóðunum þínum.",
+  "startLock.secret": "Lykilorð eða endurheimtarkóði",
+  "startLock.open": "Opna stillingar",
+  "startLock.opening": "Opna stillingarnar þínar…",
+  "startLock.wrong": "Þetta er hvorki lykilorðið né einn af endurheimtarkóðunum.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Skrá inn",
 
@@ -3393,6 +3398,7 @@ const is: Partial<Translations> = {
   "settingsIO.title": "Flytja út / flytja inn stillingar",
   "settingsIO.desc": "Vistaðu stillingu þessa tilviks í skrá, eða hlaðið skrá sem áður var flutt út inn í þetta tilvik. Aðeins stillingar og fjarlægir áfangastaðir eru fluttir. Afritin þín og sagan verða ekki fyrir áhrifum.",
   "settingsIO.passwordHint": "Með lykilorði fer allt dulkóðað í skrána, líka lykilorð og innskráningargögn. Án þess fara aðeins stillingarnar þínar inn.",
+  "settingsIO.sealed": "Dulkóðað með lykilorðinu þínu",
   "settingsIO.exportButton": "Flytja út stillingar",
   "settingsIO.importButton": "Flytja inn stillingar",
   "settingsIO.exporting": "Flyt út…",
@@ -6508,12 +6514,6 @@ const is: Partial<Translations> = {
   "targetRows.groupSub": "Geymsla sem pöruðu tilvikin þín bjóða",
   "targetRows.rcloneSub": "Fjarstaðir úr þinni eigin rclone.conf",
   "settingsTransfer.passwordOpen": "Ekkert lykilorð",
-  "settingsTransfer.storedTitle": "Lykilorð afritsins er stillt",
-  "settingsTransfer.storedInfo": "Hver útflutningur er varinn með því, þar á meðal lykilorð, innskráningargögn og afritslykillinn. Það helst á þessum netþjóni.",
-  "settingsTransfer.keep": "Geyma á þessum netþjóni",
-  "settingsTransfer.change": "Breyta",
-  "settingsTransfer.remove": "Fjarlægja",
-  "settingsBackup.password": "Lykilorð afritsins",
   "settingsBackup.exportAsk": "Viltu skrifa stillingar þessa netþjóns í eina skrá?",
   "settingsBackup.confirm": "Viltu skipta stillingum þessa netþjóns út fyrir {file}?",
   "settingsBackup.locked": "Þessi skrá er með lykilorð. Sláðu það inn og lykilorð og innskráningarupplýsingar koma aftur með stillingunum.",

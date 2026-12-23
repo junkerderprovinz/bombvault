@@ -1635,6 +1635,11 @@ const lt: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "Šie nustatymai užšifruoti, ir šis įrenginys jų atverti dar negali. Vieną kartą įvesk slaptažodį arba vieną iš atkūrimo kodų.",
+  "startLock.secret": "Slaptažodis arba atkūrimo kodas",
+  "startLock.open": "Atverti nustatymus",
+  "startLock.opening": "Tavo nustatymai atveriami…",
+  "startLock.wrong": "Tai nei slaptažodis, nei vienas iš atkūrimo kodų.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Prisijungti",
 
@@ -3393,6 +3398,7 @@ const lt: Partial<Translations> = {
   "settingsIO.title": "Eksportuoti / importuoti nustatymus",
   "settingsIO.desc": "Išsaugok šio egzemplioriaus konfigūraciją į failą arba įkelk anksčiau eksportuotą failą į šį egzempliorių. Perkeliami tik nustatymai ir nuotolinės paskirties vietos. Tavo atsarginėms kopijoms ir istorijai tai neturi įtakos.",
   "settingsIO.passwordHint": "Su slaptažodžiu viskas patenka į failą užšifruota, įskaitant slaptažodžius ir prisijungimo duomenis. Be jo patenka tik jūsų nustatymai.",
+  "settingsIO.sealed": "Užšifruota tavo slaptažodžiu",
   "settingsIO.exportButton": "Eksportuoti nustatymus",
   "settingsIO.importButton": "Importuoti nustatymus",
   "settingsIO.exporting": "Eksportuojama…",
@@ -6508,12 +6514,6 @@ const lt: Partial<Translations> = {
   "targetRows.groupSub": "Saugykla, kurią siūlo tavo susietos instancijos",
   "targetRows.rcloneSub": "Nuotolinės vietos iš tavo rclone.conf",
   "settingsTransfer.passwordOpen": "Be slaptažodžio",
-  "settingsTransfer.storedTitle": "Atsarginės kopijos slaptažodis nustatytas",
-  "settingsTransfer.storedInfo": "Kiekvienas eksportas apsaugomas juo, įskaitant slaptažodžius, prisijungimo duomenis ir atsarginės kopijos raktą. Jis lieka šiame serveryje.",
-  "settingsTransfer.keep": "Palikti šiame serveryje",
-  "settingsTransfer.change": "Keisti",
-  "settingsTransfer.remove": "Pašalinti",
-  "settingsBackup.password": "Atsarginės kopijos slaptažodis",
   "settingsBackup.exportAsk": "Įrašyti šio serverio nustatymus į vieną failą?",
   "settingsBackup.confirm": "Pakeisti šio serverio nustatymus failu {file}?",
   "settingsBackup.locked": "Šis failas turi slaptažodį. Įveskite jį ir slaptažodžiai bei prisijungimo duomenys sugrįš kartu su nustatymais.",

@@ -1635,6 +1635,11 @@ const et: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "Need seaded on krüptitud ja see masin ei saa neid veel avada. Sisesta üks kord parool või üks oma taastekoodidest.",
+  "startLock.secret": "Parool või taastekood",
+  "startLock.open": "Ava seaded",
+  "startLock.opening": "Sinu seadeid avatakse…",
+  "startLock.wrong": "See pole parool ega ükski taastekoodidest.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Logi sisse",
 
@@ -3393,6 +3398,7 @@ const et: Partial<Translations> = {
   "settingsIO.title": "Ekspordi / impordi seaded",
   "settingsIO.desc": "Salvesta selle eksemplari seadistus faili või laadi varem eksporditud fail sellesse eksemplari. Liigutatakse ainult seaded ja välised sihtkohad. Sinu varundusi ja ajalugu see ei mõjuta.",
   "settingsIO.passwordHint": "Parooliga läheb kõik faili krüpteeritult, ka paroolid ja mandaadid. Ilma paroolita lähevad faili ainult sinu seaded.",
+  "settingsIO.sealed": "Sinu parooliga krüptitud",
   "settingsIO.exportButton": "Ekspordi seaded",
   "settingsIO.importButton": "Impordi seaded",
   "settingsIO.exporting": "Eksportimine…",
@@ -6509,12 +6515,6 @@ const et: Partial<Translations> = {
   "targetRows.groupSub": "Salvestusruum, mida sinu seotud instantsid pakuvad",
   "targetRows.rcloneSub": "Kaugkohad sinu enda rclone.conf-ist",
   "settingsTransfer.passwordOpen": "Parooli pole",
-  "settingsTransfer.storedTitle": "Varukoopia parool on määratud",
-  "settingsTransfer.storedInfo": "Iga eksport kaitstakse sellega, sh paroolid, sisselogimisandmed ja varukoopia võti. See jääb sellele serverile.",
-  "settingsTransfer.keep": "Hoia sellel serveril",
-  "settingsTransfer.change": "Muuda",
-  "settingsTransfer.remove": "Eemalda",
-  "settingsBackup.password": "Varukoopia parool",
   "settingsBackup.exportAsk": "Kas kirjutada selle serveri seaded ühte faili?",
   "settingsBackup.confirm": "Kas asendada selle serveri seaded failiga {file}?",
   "settingsBackup.locked": "Sellel failil on parool. Sisesta see ja paroolid ning sisselogimisandmed tulevad seadetega tagasi.",

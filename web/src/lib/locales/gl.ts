@@ -1635,6 +1635,11 @@ const gl: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "Estes axustes están cifrados e esta máquina aínda non pode abrilos. Escribe unha vez o contrasinal ou un dos teus códigos de recuperación.",
+  "startLock.secret": "Contrasinal ou código de recuperación",
+  "startLock.open": "Abrir os axustes",
+  "startLock.opening": "Abrindo os teus axustes…",
+  "startLock.wrong": "Isto non é nin o contrasinal nin un dos códigos de recuperación.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Iniciar sesión",
 
@@ -3393,6 +3398,7 @@ const gl: Partial<Translations> = {
   "settingsIO.title": "Exportar / importar configuración",
   "settingsIO.desc": "Garda a configuración desta instancia nun ficheiro, ou carga un ficheiro exportado previamente nesta instancia. Só se moven a configuración e os destinos externos. As túas copias, instantáneas e historial non se ven afectados.",
   "settingsIO.passwordHint": "Cun contrasinal, todo vai cifrado no ficheiro, incluídos os contrasinais e as credenciais. Sen el, só van os teus axustes.",
+  "settingsIO.sealed": "Cifrado co teu contrasinal",
   "settingsIO.exportButton": "Exportar configuración",
   "settingsIO.importButton": "Importar configuración",
   "settingsIO.exporting": "Exportando…",
@@ -6509,12 +6515,6 @@ const gl: Partial<Translations> = {
   "targetRows.groupSub": "Almacenamento que ofrecen as túas instancias emparelladas",
   "targetRows.rcloneSub": "Remotos do teu propio rclone.conf",
   "settingsTransfer.passwordOpen": "Sen contrasinal",
-  "settingsTransfer.storedTitle": "O contrasinal da copia de seguranza está definido",
-  "settingsTransfer.storedInfo": "Cada exportación protéxese con el, incluídos os contrasinais, as credenciais e a chave da copia. Queda neste servidor.",
-  "settingsTransfer.keep": "Manter neste servidor",
-  "settingsTransfer.change": "Cambiar",
-  "settingsTransfer.remove": "Quitar",
-  "settingsBackup.password": "Contrasinal da copia",
   "settingsBackup.exportAsk": "Queres escribir a configuración deste servidor nun só ficheiro?",
   "settingsBackup.confirm": "Queres substituír a configuración deste servidor por {file}?",
   "settingsBackup.locked": "Este ficheiro ten contrasinal. Introdúceo e os contrasinais e as credenciais volverán coa configuración.",

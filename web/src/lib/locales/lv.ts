@@ -1635,6 +1635,11 @@ const lv: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "Šie iestatījumi ir šifrēti, un šī ierīce tos vēl nevar atvērt. Vienreiz ievadi paroli vai vienu no atkopšanas kodiem.",
+  "startLock.secret": "Parole vai atkopšanas kods",
+  "startLock.open": "Atvērt iestatījumus",
+  "startLock.opening": "Tavi iestatījumi tiek atvērti…",
+  "startLock.wrong": "Tā nav ne parole, ne kāds no atkopšanas kodiem.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Pieteikties",
 
@@ -3393,6 +3398,7 @@ const lv: Partial<Translations> = {
   "settingsIO.title": "Eksportēt / importēt iestatījumus",
   "settingsIO.desc": "Saglabājiet šīs instances konfigurāciju failā vai ielādējiet iepriekš eksportētu failu šajā instancē. Tiek pārvietoti tikai iestatījumi un attālinātie mērķi. Jūsu rezerves kopijas un vēsture netiek ietekmētas.",
   "settingsIO.passwordHint": "Ar paroli viss nonāk failā šifrēts, arī paroles un akreditācijas dati. Bez tās failā nonāk tikai jūsu iestatījumi.",
+  "settingsIO.sealed": "Šifrēts ar tavu paroli",
   "settingsIO.exportButton": "Eksportēt iestatījumus",
   "settingsIO.importButton": "Importēt iestatījumus",
   "settingsIO.exporting": "Eksportē…",
@@ -6508,12 +6514,6 @@ const lv: Partial<Translations> = {
   "targetRows.groupSub": "Krātuve, ko piedāvā jūsu pārītās instances",
   "targetRows.rcloneSub": "Attālās vietas no jūsu rclone.conf",
   "settingsTransfer.passwordOpen": "Bez paroles",
-  "settingsTransfer.storedTitle": "Dublējuma parole ir iestatīta",
-  "settingsTransfer.storedInfo": "Katrs eksports tiek aizsargāts ar to, arī paroles, akreditācijas dati un dublējuma atslēga. Tā paliek šajā serverī.",
-  "settingsTransfer.keep": "Paturēt šajā serverī",
-  "settingsTransfer.change": "Mainīt",
-  "settingsTransfer.remove": "Noņemt",
-  "settingsBackup.password": "Rezerves kopijas parole",
   "settingsBackup.exportAsk": "Ierakstīt šī servera iestatījumus vienā failā?",
   "settingsBackup.confirm": "Aizstāt šī servera iestatījumus ar failu {file}?",
   "settingsBackup.locked": "Šim failam ir parole. Ievadiet to, un paroles un piekļuves dati atgriezīsies kopā ar iestatījumiem.",

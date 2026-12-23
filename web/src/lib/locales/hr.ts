@@ -1635,6 +1635,11 @@ const hr: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "Ove su postavke šifrirane i ovo ih računalo još ne može otvoriti. Upiši jednom lozinku ili jedan od svojih kodova za oporavak.",
+  "startLock.secret": "Lozinka ili kôd za oporavak",
+  "startLock.open": "Otvori postavke",
+  "startLock.opening": "Tvoje se postavke otvaraju…",
+  "startLock.wrong": "Ovo nije ni lozinka ni jedan od kodova za oporavak.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Prijava",
 
@@ -3393,6 +3398,7 @@ const hr: Partial<Translations> = {
   "settingsIO.title": "Izvoz / uvoz postavki",
   "settingsIO.desc": "Spremite konfiguraciju ove instance u datoteku, ili učitajte prethodno izvezenu datoteku u ovu instancu. Prenose se samo postavke i odredišta izvan lokacije. Vaše sigurnosne kopije i povijest nisu pogođene.",
   "settingsIO.passwordHint": "S lozinkom sve ide u datoteku šifrirano, uključujući lozinke i vjerodajnice. Bez nje ulaze samo vaše postavke.",
+  "settingsIO.sealed": "Šifrirano tvojom lozinkom",
   "settingsIO.exportButton": "Izvezi postavke",
   "settingsIO.importButton": "Uvezi postavke",
   "settingsIO.exporting": "Izvoz…",
@@ -6509,12 +6515,6 @@ const hr: Partial<Translations> = {
   "targetRows.groupSub": "Pohrana koju nude vaše uparene instance",
   "targetRows.rcloneSub": "Remote iz vaše vlastite rclone.conf",
   "settingsTransfer.passwordOpen": "Bez lozinke",
-  "settingsTransfer.storedTitle": "Lozinka sigurnosne kopije je postavljena",
-  "settingsTransfer.storedInfo": "Svaki izvoz njome je zaštićen, uključujući lozinke, pristupne podatke i ključ sigurnosne kopije. Ostaje na ovom poslužitelju.",
-  "settingsTransfer.keep": "Zadrži na ovom poslužitelju",
-  "settingsTransfer.change": "Promijeni",
-  "settingsTransfer.remove": "Ukloni",
-  "settingsBackup.password": "Lozinka sigurnosne kopije",
   "settingsBackup.exportAsk": "Zapisati postavke ovog poslužitelja u jednu datoteku?",
   "settingsBackup.confirm": "Zamijeniti postavke ovog poslužitelja datotekom {file}?",
   "settingsBackup.locked": "Ova datoteka ima lozinku. Unesite je i lozinke i pristupni podaci vratit će se s postavkama.",

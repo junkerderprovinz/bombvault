@@ -1631,6 +1631,11 @@ const sl: Partial<Translations> = {
   "schedule.pausedHint": "Načrtovani zagoni in {everything} ta vnos preskočijo. „{backupNow}“ še vedno deluje.",
 
   // Auth / Login
+  "startLock.waiting": "Te nastavitve so šifrirane in ta naprava jih še ne more odpreti. Enkrat vnesi geslo ali eno od svojih obnovitvenih kod.",
+  "startLock.secret": "Geslo ali obnovitvena koda",
+  "startLock.open": "Odpri nastavitve",
+  "startLock.opening": "Tvoje nastavitve se odpirajo…",
+  "startLock.wrong": "To ni ne geslo ne ena od obnovitvenih kod.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Prijava",
 
@@ -3378,6 +3383,7 @@ const sl: Partial<Translations> = {
   "settingsIO.title": "Izvoz/uvoz nastavitev",
   "settingsIO.desc": "Shrani konfiguracijo te instance v datoteko ali naloži prej izvoženo datoteko v to instanco. Premaknejo se samo nastavitve in zunanji cilji. Tvoje varnostne kopije in zgodovina ostanejo nedotaknjene.",
   "settingsIO.passwordHint": "Z geslom gre vse šifrirano v datoteko, vključno z gesli in poverilnicami. Brez njega gredo vanjo samo vaše nastavitve.",
+  "settingsIO.sealed": "Šifrirano s tvojim geslom",
   "settingsIO.exportButton": "Izvozi nastavitve",
   "settingsIO.importButton": "Uvozi nastavitve",
   "settingsIO.exporting": "Izvažanje…",
@@ -6493,12 +6499,6 @@ const sl: Partial<Translations> = {
   "targetRows.groupSub": "Shramba, ki jo ponujajo tvoji seznanjeni primerki",
   "targetRows.rcloneSub": "Remote iz tvoje lastne rclone.conf",
   "settingsTransfer.passwordOpen": "Brez gesla",
-  "settingsTransfer.storedTitle": "Geslo varnostne kopije je nastavljeno",
-  "settingsTransfer.storedInfo": "Vsak izvoz je z njim zaščiten, vključno z gesli, prijavnimi podatki in ključem varnostne kopije. Ostane na tem strežniku.",
-  "settingsTransfer.keep": "Obdrži na tem strežniku",
-  "settingsTransfer.change": "Spremeni",
-  "settingsTransfer.remove": "Odstrani",
-  "settingsBackup.password": "Geslo varnostne kopije",
   "settingsBackup.exportAsk": "Želite nastavitve tega strežnika zapisati v eno datoteko?",
   "settingsBackup.confirm": "Želite nastavitve tega strežnika zamenjati z datoteko {file}?",
   "settingsBackup.locked": "Ta datoteka ima geslo. Vnesite ga in gesla ter prijavni podatki se vrnejo z nastavitvami.",

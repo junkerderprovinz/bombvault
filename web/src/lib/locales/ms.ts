@@ -1635,6 +1635,11 @@ const ms: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "Tetapan ini disulitkan, dan peranti ini belum dapat membukanya. Masukkan kata laluan atau salah satu kod pemulihan anda, sekali sahaja.",
+  "startLock.secret": "Kata laluan atau kod pemulihan",
+  "startLock.open": "Buka tetapan",
+  "startLock.opening": "Membuka tetapan anda…",
+  "startLock.wrong": "Ini bukan kata laluan dan bukan juga salah satu kod pemulihan.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "Log masuk",
 
@@ -3393,6 +3398,7 @@ const ms: Partial<Translations> = {
   "settingsIO.title": "Eksport / import tetapan",
   "settingsIO.desc": "Simpan konfigurasi instans ini ke dalam fail, atau muatkan fail yang dieksport sebelum ini ke dalam instans ini. Hanya tetapan dan destinasi luar tapak dipindahkan. Sandaran dan sejarah anda tidak terjejas.",
   "settingsIO.passwordHint": "Dengan kata laluan, semuanya masuk ke dalam fail dalam bentuk disulitkan, termasuk kata laluan dan bukti kelayakan. Tanpa kata laluan, hanya tetapan anda yang masuk.",
+  "settingsIO.sealed": "Disulitkan dengan kata laluan anda",
   "settingsIO.exportButton": "Eksport tetapan",
   "settingsIO.importButton": "Import tetapan",
   "settingsIO.exporting": "Mengeksport…",
@@ -6509,12 +6515,6 @@ const ms: Partial<Translations> = {
   "targetRows.groupSub": "Storan yang ditawarkan oleh instans anda yang dipasangkan",
   "targetRows.rcloneSub": "Remote daripada rclone.conf anda sendiri",
   "settingsTransfer.passwordOpen": "Tiada kata laluan",
-  "settingsTransfer.storedTitle": "Kata laluan sandaran telah ditetapkan",
-  "settingsTransfer.storedInfo": "Setiap eksport dilindungi dengannya, termasuk kata laluan, bukti kelayakan dan kunci sandaran. Ia kekal di pelayan ini.",
-  "settingsTransfer.keep": "Simpan pada pelayan ini",
-  "settingsTransfer.change": "Tukar",
-  "settingsTransfer.remove": "Buang",
-  "settingsBackup.password": "Kata laluan sandaran",
   "settingsBackup.exportAsk": "Tulis tetapan pelayan ini ke dalam satu fail?",
   "settingsBackup.confirm": "Ganti tetapan pelayan ini dengan {file}?",
   "settingsBackup.locked": "Fail ini mempunyai kata laluan. Masukkannya dan kata laluan serta bukti kelayakan akan kembali bersama tetapan.",

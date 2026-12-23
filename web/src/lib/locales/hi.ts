@@ -1635,6 +1635,11 @@ const hi: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "ये सेटिंग्स एन्क्रिप्टेड हैं और यह मशीन इन्हें अभी खोल नहीं सकती। एक बार पासवर्ड या अपना कोई रिकवरी कोड डालें।",
+  "startLock.secret": "पासवर्ड या रिकवरी कोड",
+  "startLock.open": "सेटिंग्स खोलें",
+  "startLock.opening": "आपकी सेटिंग्स खुल रही हैं…",
+  "startLock.wrong": "यह न तो पासवर्ड है और न ही कोई रिकवरी कोड।",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "साइन इन करें",
 
@@ -3393,6 +3398,7 @@ const hi: Partial<Translations> = {
   "settingsIO.title": "सेटिंग्स एक्सपोर्ट / इंपोर्ट करें",
   "settingsIO.desc": "इस इंस्टेंस की कॉन्फ़िगरेशन को किसी फ़ाइल में सहेजें, या पहले एक्सपोर्ट की गई फ़ाइल को इस इंस्टेंस में लोड करें। केवल सेटिंग्स और ऑफ़-साइट गंतव्य ही ले जाए जाते हैं। आपके बैकअप, स्नैपशॉट और इतिहास प्रभावित नहीं होते।",
   "settingsIO.passwordHint": "पासवर्ड के साथ सब कुछ एन्क्रिप्ट होकर फ़ाइल में जाता है, पासवर्ड और क्रेडेंशियल समेत। इसके बिना सिर्फ़ आपकी सेटिंग्स जाती हैं।",
+  "settingsIO.sealed": "आपके पासवर्ड से एन्क्रिप्टेड",
   "settingsIO.exportButton": "सेटिंग्स एक्सपोर्ट करें",
   "settingsIO.importButton": "सेटिंग्स इंपोर्ट करें",
   "settingsIO.exporting": "एक्सपोर्ट हो रहा है…",
@@ -6509,12 +6515,6 @@ const hi: Partial<Translations> = {
   "targetRows.groupSub": "आपके जोड़े गए इंस्टेंस जो स्टोरेज देते हैं",
   "targetRows.rcloneSub": "आपकी अपनी rclone.conf के रिमोट",
   "settingsTransfer.passwordOpen": "कोई पासवर्ड नहीं",
-  "settingsTransfer.storedTitle": "बैकअप का पासवर्ड सेट है",
-  "settingsTransfer.storedInfo": "हर एक्सपोर्ट इसी से सुरक्षित होता है, पासवर्ड, क्रेडेंशियल और बैकअप कुंजी समेत। यह इसी सर्वर पर रहता है।",
-  "settingsTransfer.keep": "इस सर्वर पर रखें",
-  "settingsTransfer.change": "बदलें",
-  "settingsTransfer.remove": "हटाएं",
-  "settingsBackup.password": "बैकअप पासवर्ड",
   "settingsBackup.exportAsk": "इस सर्वर की सेटिंग्स एक फ़ाइल में लिखें?",
   "settingsBackup.confirm": "इस सर्वर की सेटिंग्स को {file} से बदलें?",
   "settingsBackup.locked": "इस फ़ाइल में पासवर्ड है। उसे दर्ज करें, तब पासवर्ड और लॉगिन जानकारी सेटिंग्स के साथ लौट आती हैं।",

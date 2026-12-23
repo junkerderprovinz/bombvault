@@ -1635,6 +1635,11 @@ const fa: Partial<Translations> = {
   // Per-item schedule overrides
 
   // Auth / Login
+  "startLock.waiting": "این تنظیمات رمزگذاری شده‌اند و این دستگاه هنوز نمی‌تواند بازشان کند. یک بار گذرواژه یا یکی از کدهای بازیابی‌ات را وارد کن.",
+  "startLock.secret": "گذرواژه یا کد بازیابی",
+  "startLock.open": "باز کردن تنظیمات",
+  "startLock.opening": "تنظیماتت باز می‌شوند…",
+  "startLock.wrong": "این نه گذرواژه است و نه یکی از کدهای بازیابی.",
   "auth.loginTitle": "BombVault",
   "auth.signIn": "ورود",
 
@@ -3393,6 +3398,7 @@ const fa: Partial<Translations> = {
   "settingsIO.title": "خروجی/ورودی گرفتن از تنظیمات",
   "settingsIO.desc": "پیکربندی این نمونه را در یک فایل ذخیره کن، یا فایلی که قبلاً خروجی گرفته‌ای را در این نمونه بارگذاری کن. فقط تنظیمات و مقصدهای خارج از محل جابه‌جا می‌شوند. پشتیبان‌ها و تاریخچه‌ات تحت تأثیر قرار نمی‌گیرند.",
   "settingsIO.passwordHint": "با گذرواژه، همه چیز رمزگذاری‌شده در فایل قرار می‌گیرد، از جمله گذرواژه‌ها و اطلاعات ورود. بدون گذرواژه فقط تنظیمات شما در فایل می‌آید.",
+  "settingsIO.sealed": "رمزگذاری‌شده با گذرواژهٔ تو",
   "settingsIO.exportButton": "خروجی‌گیری از تنظیمات",
   "settingsIO.importButton": "وارد کردن تنظیمات",
   "settingsIO.exporting": "در حال خروجی‌گیری…",
@@ -6509,12 +6515,6 @@ const fa: Partial<Translations> = {
   "targetRows.groupSub": "فضایی که نمونه‌های جفت‌شده‌ات ارائه می‌دهند",
   "targetRows.rcloneSub": "remoteهای rclone.conf خودت",
   "settingsTransfer.passwordOpen": "بدون گذرواژه",
-  "settingsTransfer.storedTitle": "گذرواژه پشتیبان تنظیم شده است",
-  "settingsTransfer.storedInfo": "هر خروجی با آن محافظت می‌شود، از جمله گذرواژه‌ها، اطلاعات ورود و کلید پشتیبان. این گذرواژه روی همین سرور می‌ماند.",
-  "settingsTransfer.keep": "نگه‌داشتن روی این سرور",
-  "settingsTransfer.change": "تغییر",
-  "settingsTransfer.remove": "حذف",
-  "settingsBackup.password": "گذرواژه پشتیبان",
   "settingsBackup.exportAsk": "تنظیمات این سرور در یک فایل نوشته شود؟",
   "settingsBackup.confirm": "تنظیمات این سرور با {file} جایگزین شود؟",
   "settingsBackup.locked": "این فایل گذرواژه دارد. آن را وارد کنید تا گذرواژه‌ها و اطلاعات ورود همراه با تنظیمات برگردند.",
