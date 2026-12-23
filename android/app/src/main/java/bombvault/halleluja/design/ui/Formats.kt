@@ -30,7 +30,7 @@ fun sizeOf(bytes: Long): String = sizeText(bytes, appLocale())
 
 @Composable
 fun timeAgo(seconds: Long): String =
-    DateUtils.getRelativeTimeSpanString(seconds * 1000, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
+    DateUtils.getRelativeTimeSpanString(seconds * 1000, System.currentTimeMillis(), DateUtils.SECOND_IN_MILLIS).toString()
 
 /** [timeAgo] inside a sentence. From a week on it is a date, which keeps its capital. */
 @Composable
@@ -97,6 +97,18 @@ fun durationText(seconds: Long): String {
 fun contentsOf(run: BackupRun): String {
     val what = if (run.packages.isNotEmpty() || run.folders.isEmpty()) appsText(run.packages.size) else pluralStringResource(R.plurals.ui_folders, run.folders.size, run.folders.size)
     return "$what · ${sizeOf(run.bytes)}"
+}
+
+/** What a backup put away itself, or the state it left when nothing was noted about it. */
+@Composable
+fun savedBy(run: BackupRun): String {
+    val by = run.by?.takeIf { !it.running } ?: return contentsOf(run)
+    val what = listOfNotNull(
+        by.subject.ifEmpty { if (by.apps > 0) appsText(by.apps) else null },
+        if (by.folders > 0) pluralStringResource(R.plurals.ui_folders, by.folders, by.folders) else null,
+        sizeOf(by.bytes),
+    )
+    return what.joinToString(" · ")
 }
 
 /** How often a plan runs, such as every day at two. */

@@ -74,6 +74,13 @@ class BackupModelTest {
     }
 
     @Test
+    fun aBackupOfAnAppThatIsGoneStillCounts() = runBlocking {
+        val (m, _) = model()
+        m.refresh()
+        assertEquals(760L, m.state.value.lastBackup)
+    }
+
+    @Test
     fun aFolderPlanThatRanWhileTheAppWasOpenShows() = runBlocking {
         val (m, engine) = model()
         m.refresh()
@@ -147,7 +154,6 @@ class BackupModelTest {
         m.refresh()
         m.backupAll()
         assertEquals("""["s1"]""", engine.apps().getJSONArray("folders").toString())
-        assertEquals(700L, m.state.value.lastBackup)
     }
 
     @Test

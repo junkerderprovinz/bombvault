@@ -58,11 +58,11 @@ class BackupModel(
             val filesRunning = runs.filter { it.running && it.domain == "files" && it.kind == "backup" }.map { it.target }
             val wifi = or(ui.value.wifiSaved) { api.wifi().saved }
             val phoneRuns = or(listOfNotNull(ui.value.last)) { api.phoneRuns() }
-            val ended = phoneRuns.firstOrNull { it.kind == "backup" && !it.running }
+            val ended = phoneRuns.lastBackup()
             val lastEnd = maxOf(ui.value.lastEnd, runs.maxOfOrNull { it.finishedAt } ?: 0, phoneRuns.maxOfOrNull { it.finishedAt } ?: 0)
             // A plan may have run while the app was open.
             if (lastEnd > ui.value.lastEnd) loadFolders()
-            val last = maxOf(apps.maxOfOrNull { it.lastBackup } ?: 0, ui.value.folders.maxOfOrNull { it.lastBackup } ?: 0)
+            val last = lastBackupAt(apps.map { it.lastBackup } + ui.value.folders.map { it.lastBackup }, ended)
             val hero = heroOf(
                 storageChosen = store.storage != null,
                 accessAllowed = status.root || status.shizuku || status.storageAccess,

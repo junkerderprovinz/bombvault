@@ -175,7 +175,7 @@
     <string name="ui_unpair">Trennen</string>
     <string name="ui_unpair_ask">Wirklich trennen?</string>
     <string name="ui_unpaired">%1$s ist getrennt</string>
-    <string name="ui_server_none_sub">Koppel das Handy mit BombVault auf deinem Server oder NAS, dann steuerst du es von hier.</string>
+    <string name="ui_server_none_sub">Kopple das Handy mit BombVault auf deinem Server oder NAS, dann steuerst du es von hier.</string>
     <string name="ui_pair_intro">Gib die zwölf Wörter deiner Instanz ein oder scanne ihren QR-Code. Du findest beides in BombVault auf deinem Server oder NAS unter Einstellungen, Kopplung.</string>
     <string name="ui_pair_phrase">Phrase</string>
     <string name="ui_pair_paste">Einfügen</string>
