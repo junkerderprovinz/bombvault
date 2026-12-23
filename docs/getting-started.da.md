@@ -129,7 +129,7 @@ En container erstatter ikke sig selv, så du opdaterer BombVault dér, hvor du i
 
 ## Nøglen {#the-one-required-setting}
 
-BombVault kræver ingen indstilling for at komme i gang. Ved første start laver den en 32-byte hemmelighed, `APP_KEY`, og gemmer den i `/config/app.key`, så diskenheden `/config` skal blive. Restic-repositoriets adgangskode udledes af den. En `APP_KEY`, du selv sætter, virker stadig: den kopieres til `/config/app.key` ved første start, og variablen kan fjernes bagefter. Hvis variablen og filen rummer forskellige nøgler, nægter BombVault at starte og nævner begge, så intet bliver overskrevet.
+BombVault kræver ingen indstilling for at komme i gang. Ved første start laver den en 32-byte hemmelighed, `APP_KEY`, og gemmer den i `/config/app.key`, så diskenheden `/config` skal blive. Restic-repositoriets adgangskode udledes af den. En `APP_KEY`, du selv sætter, virker stadig: BombVault overtager den i `/config/app.key` ved første start, og variablen kan fjernes bagefter. Så snart du angiver en login-adgangskode, kan filen kun åbnes på denne server, se [Én adgangskode til det hele](configuration.md#one-password). Hvis variablen og filen rummer forskellige nøgler, nægter BombVault at starte og nævner begge, så intet bliver overskrevet.
 
 !!! danger "Mist ikke din nøgle"
     Mister du nøglen, kan dine krypterede sikkerhedskopier ikke gendannes. Når BombVault kører, skal du angive en login-adgangskode og hente **Gendannelseskit** under **Indstillinger, Gendannelse** (se [Off-site og gendannelse](offsite-recovery.md#recovery-kit)). Det indeholder nøglen, hver destination og restic-kommandoerne. **Indstillinger, Sikkerhed** kan også vise selve nøglen.

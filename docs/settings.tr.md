@@ -63,6 +63,8 @@ Plex, Jellyfin ya da Emby yayın yaparken yükleme sınırını düşüren **Yay
 - **Geçiş anahtarları**: telefonundaki, dizüstündeki ya da güvenlik anahtarındaki bir anahtarla oturum açma. Gerçek bir alan adı ve tarayıcının güvendiği bir sertifika gerektirirler.
 - **Adres**: BombVault'u açtığın adres, örneğin `https://bombvault.example.com`. Geçiş anahtarları ve giriş hizmetleri buna göre çalışır.
 - **Giriş hizmetleri**: parolanın yanında Pocket ID, Authentik, Authelia, Kanidm, Keycloak veya Zitadel ile giriş yap. Bunun için BombVault adresinin kökünde durmalı. `https://example.com/bombvault/` gibi bir yolun altında hizmet seni henüz geri gönderemez.
+- **Giriş**: bir parola ayarlıyken **Giriş yapılmasını iste** kapatılabilir, böylece ağındaki herkes BombVault'u parolasız açar. Sakladığı her şey şifreli kalır.
+- **Şifreleme**: parolanın BombVault'un kendi tuttuklarını şifreleyip şifrelemediği ve bunları başka bir makinede açan kurtarma kodları. Bkz. [Her şey için tek parola](configuration.md#one-password).
 - **Yedek şifreleme**: varsayılan olarak açık **Yedekleri şifrele**.
 
 Kurtarma kiti ve anahtar emanetleri gibi bazı şeyler bir giriş parolası gerektirir. Bkz. [Güvenlik modeli](configuration.md#security-model).

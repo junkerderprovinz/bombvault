@@ -18,6 +18,14 @@ BombVault 开箱即用地在 `3443` 端口提供 HTTPS（自签名证书），�
 
 在登录页面上选择**忘记密码？**。BombVault 会把一个 12 个字符的代码写进它的容器日志（在 Unraid 上：Docker 标签页，BombVault 图标，**Logs**）。请在 10 分钟内连同新密码一起输入。重置还会关闭两步验证、移除所有通行密钥、撤销所有 API 令牌、MCP 密钥和 OAuth 登录、结束所有其他会话，并让所有手机退出登录，之后手机会自动重新登录。请在**设置、安全**下重新添加你的通行密钥，并在仍然需要的地方创建新的令牌和密钥。参见[安全模型](configuration.md#login)。
 
+## BombVault 启动前要求输入密码 {#locked-after-a-move}
+
+`/config` 来自另一台机器，或者主板被更换了。请输入登录密码或五个恢复码中的一个。BombVault 随后就会启动，并从下次启动起在这台机器上自己打开。如果两者都没有，有恢复工具包就够了：把 `APP_KEY` 变量设为工具包里的 APP_KEY，然后重新启动。那次启动之后可以删掉这个变量。工具包也适用于空的 `/config`，参见[应急向导](offsite-recovery.md#emergency)。
+
+## BombVault 无法启动，并说缺少 app.key {#app-key-missing}
+
+`/config` 里的数据库是加密的，而存放它密钥的文件不见了。BombVault 不会改动任何东西，也不会生成新密钥，因为新密钥打不开这个数据库。请从副本放回 `/config/app.key`，或者把 `APP_KEY` 变量设为恢复工具包里的 APP_KEY，然后重新启动。BombVault 随后会重新写入这个文件，你可以删掉这个变量。之后请用密码登录一次，让文件重新加密。
+
 ## 备份停止了，并说密钥无法再打开 {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
 这台服务器在应急向导里接管了另一台服务器的备份密钥，之后 `APP_KEY` 被更改了。接管的密钥是用旧的 APP_KEY 封存的，所以 BombVault 打不开它，宁可什么都不备份，也不用错误的密钥写入。概览上的**需要处理**会点名它。请把 APP_KEY 改回原来的值，或在恢复页面的**紧急**下再次上传恢复工具包。

@@ -16,7 +16,15 @@ BombVault tarjoaa HTTPS:n valmiiksi portissa `3443` (itse allekirjoitettu varmen
 
 ## Unohdin kirjautumissalasanan {#i-forgot-the-login-password}
 
-Valitse kirjautumissivulla **Unohtuiko salasana?**. BombVault kirjoittaa 12 merkin koodin konttinsa lokiin (Unraidissa: Docker-välilehti, BombVaultin kuvake, **Lokit**). Kirjoita se uuden salasanan kanssa 10 minuutin kuluessa. Nollaus kytkee myös kaksivaiheisen tunnistautumisen pois, poistaa jokaisen pääsyavaimen, kumoaa jokaisen API-tokenin, MCP-avaimen ja OAuth-kirjautumisen, päättää jokaisen muun istunnon ja kirjaa jokaisen puhelimen ulos, ja puhelimet kirjautuvat sen jälkeen itse uudelleen. Lisää pääsyavaimesi uudelleen kohdassa **Asetukset, Turvallisuus** ja luo uudet tokenit ja avaimet siellä, missä niitä vielä tarvitset. Katso [Tietoturvamalli](configuration.md#login).
+Valitse kirjautumissivulla **Unohditko salasanan?**. BombVault kirjoittaa 12 merkin koodin konttinsa lokiin (Unraidissa: Docker-välilehti, BombVaultin kuvake, **Lokit**). Kirjoita se uuden salasanan kanssa 10 minuutin kuluessa. Nollaus kytkee myös kaksivaiheisen tunnistautumisen pois, poistaa jokaisen pääsyavaimen, kumoaa jokaisen API-tokenin, MCP-avaimen ja OAuth-kirjautumisen, päättää jokaisen muun istunnon ja kirjaa jokaisen puhelimen ulos, ja puhelimet kirjautuvat sen jälkeen itse uudelleen. Lisää pääsyavaimesi uudelleen kohdassa **Asetukset, Turvallisuus** ja luo uudet tokenit ja avaimet siellä, missä niitä vielä tarvitset. Katso [Tietoturvamalli](configuration.md#login).
+
+## BombVault kysyy salasanaa ennen kuin se käynnistyy {#locked-after-a-move}
+
+`/config` tuli toiselta koneelta, tai emolevy on vaihdettu. Kirjoita kirjautumissalasana tai yksi viidestä palautuskoodista. BombVault käynnistyy silloin ja aukeaa tällä koneella itsestään seuraavasta käynnistyksestä alkaen. Jos sinulla ei ole kumpaakaan, palautuspaketti riittää: aseta muuttujaan `APP_KEY` paketin APP_KEY ja käynnistä uudelleen. Sen käynnistyksen jälkeen voit poistaa muuttujan. Paketti toimii myös tyhjän `/config`-hakemiston kanssa, katso [Hätäohjattu toiminto](offsite-recovery.md#emergency).
+
+## BombVault ei käynnisty ja sanoo, että app.key puuttuu {#app-key-missing}
+
+Hakemistossa `/config` oleva tietokanta on salattu, ja sen avaimen sisältävä tiedosto on kadonnut. BombVault ei muuta mitään eikä luo uutta avainta, koska uusi ei avaisi tietokantaa. Palauta `/config/app.key` kopiosta tai aseta muuttujaan `APP_KEY` palautuspakettisi APP_KEY ja käynnistä uudelleen. BombVault kirjoittaa tiedoston silloin uudelleen, ja voit poistaa muuttujan. Kirjaudu sen jälkeen kerran salasanallasi, jotta tiedosto salataan taas.
 
 ## Varmuuskopiointi on pysähtynyt ja sanoo, ettei avainta voi enää avata {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 

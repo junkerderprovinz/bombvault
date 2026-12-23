@@ -18,6 +18,14 @@ BombVault serverer HTTPS rett ut av boksen på port `3443` (selvsignert sertifik
 
 Velg **Glemt passordet?** på innloggingssiden. BombVault skriver en kode på 12 tegn til containerloggen sin (på Unraid: Docker-fanen, BombVault-ikonet, **Logs**). Skriv den inn sammen med et nytt passord innen 10 minutter. Tilbakestillingen slår også av tofaktorautentisering, fjerner alle passnøkler, trekker tilbake alle API-tokener, MCP-nøkler og OAuth-pålogginger, avslutter alle andre økter og logger ut alle telefoner, og telefonene logger seg deretter på igjen selv. Legg til passnøklene dine igjen under **Innstillinger, Sikkerhet** og lag nye tokener og nøkler der du fortsatt trenger dem. Se [Sikkerhetsmodell](configuration.md#login).
 
+## BombVault ber om passordet før den starter {#locked-after-a-move}
+
+`/config` kom fra en annen maskin, eller hovedkortet er byttet ut. Skriv inn innloggingspassordet eller en av de fem gjenopprettingskodene. BombVault starter da og åpner av seg selv på denne maskinen fra neste oppstart. Har du ingen av delene, er gjenopprettingssettet nok: sett variabelen `APP_KEY` til APP_KEY fra settet og start på nytt. Etter den oppstarten kan du fjerne variabelen. Settet virker også med en tom `/config`, se [Nødveiviser](offsite-recovery.md#emergency).
+
+## BombVault starter ikke og sier at app.key mangler {#app-key-missing}
+
+Databasen i `/config` er kryptert, og filen med nøkkelen til den er borte. BombVault endrer ingenting og lager ingen ny nøkkel, for en ny ville ikke kunne åpne databasen. Legg `/config/app.key` tilbake fra en kopi, eller sett variabelen `APP_KEY` til APP_KEY fra gjenopprettingssettet ditt, og start på nytt. BombVault skriver da filen på nytt, og du kan fjerne variabelen. Logg inn med passordet ditt én gang etterpå, så filen blir kryptert igjen.
+
 ## Sikkerhetskopiene har stoppet og sier at nøkkelen ikke lenger kan åpnes {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
 Denne serveren overtok en annen servers sikkerhetskopinøkkel i nødveiviseren, og `APP_KEY` ble endret etterpå. Den overtatte nøkkelen er forseglet med den gamle APP_KEY-en, så BombVault kan ikke åpne den og tar heller ingen sikkerhetskopier enn å skrive med feil nøkkel. **Krever oppmerksomhet** på oversikten nevner det. Sett APP_KEY tilbake til det den var, eller last opp gjenopprettingssettet på nytt på siden Gjenoppretting under **Nød**.

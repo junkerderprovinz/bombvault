@@ -63,6 +63,8 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 - **Pääsyavaimet**: kirjaudu avaimella puhelimessa, kannettavassa tai turvatikulla. Ne tarvitsevat oikean verkkotunnuksen ja varmenteen, johon selain luottaa.
 - **Osoite**: osoite, josta avaat BombVaultin, esimerkiksi `https://bombvault.example.com`. Pääsyavaimet ja kirjautumispalvelut käyttävät sitä.
 - **Kirjautumispalvelut**: kirjaudu palvelulla Pocket ID, Authentik, Authelia, Kanidm, Keycloak tai Zitadel salasanan lisäksi. Silloin BombVaultin pitää olla osoitteensa juuressa. Polun kuten `https://example.com/bombvault/` alta palvelu ei vielä osaa palauttaa sinua.
+- **Kirjautuminen**: kun salasana on asetettu, **Vaadi kirjautuminen** voidaan kytkeä pois, jolloin kaikki verkossasi avaavat BombVaultin ilman sitä. Sen säilyttämät tiedot pysyvät salattuina.
+- **Salaus**: salaako salasana sen, mitä BombVault itse säilyttää, sekä palautuskoodit, jotka avaavat sen toisella koneella. Katso [Yksi salasana kaikkeen](configuration.md#one-password).
 - **Varmuuskopioiden salaus**: **Salaa varmuuskopiot**, oletuksena päällä.
 
 Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tallennus. Katso [Tietoturvamalli](configuration.md#security-model).

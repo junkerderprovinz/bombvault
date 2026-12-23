@@ -129,7 +129,7 @@ Container không tự thay chính nó, nên bạn cập nhật BombVault ở nơ
 
 ## Khóa {#the-one-required-setting}
 
-BombVault không cần cài đặt nào để bắt đầu. Ở lần khởi động đầu, nó tạo một bí mật 32 byte, tức `APP_KEY`, và giữ trong `/config/app.key`, nên volume `/config` phải được giữ lại. Mật khẩu kho restic được dẫn xuất từ nó. `APP_KEY` do bạn tự đặt vẫn dùng được: nó được chép vào `/config/app.key` ở lần khởi động đầu và sau đó có thể bỏ biến này đi. Nếu biến và tệp chứa hai khóa khác nhau, BombVault từ chối khởi động và nêu tên cả hai, nên không có gì bị ghi đè.
+BombVault không cần cài đặt nào để bắt đầu. Ở lần khởi động đầu, nó tạo một bí mật 32 byte, tức `APP_KEY`, và giữ trong `/config/app.key`, nên volume `/config` phải được giữ lại. Mật khẩu kho restic được dẫn xuất từ nó. `APP_KEY` do bạn tự đặt vẫn dùng được: BombVault tiếp nhận nó vào `/config/app.key` ở lần khởi động đầu và sau đó có thể bỏ biến này đi. Khi bạn đặt mật khẩu đăng nhập, tệp này chỉ mở được trên máy chủ này, xem [Một mật khẩu cho mọi thứ](configuration.md#one-password). Nếu biến và tệp chứa hai khóa khác nhau, BombVault từ chối khởi động và nêu tên cả hai, nên không có gì bị ghi đè.
 
 !!! danger "Đừng đánh mất khóa của bạn"
     Đánh mất khóa khiến các bản sao lưu đã mã hóa của bạn không thể khôi phục được. Khi BombVault đã chạy, hãy đặt mật khẩu đăng nhập và tải **bộ khôi phục** trong **Cài đặt, Khôi phục** (xem [Off-site & khôi phục](offsite-recovery.md#recovery-kit)). Bộ này chứa khóa, mọi đích sao lưu và các lệnh restic. **Cài đặt, Bảo mật** cũng có thể hiện chính khóa.

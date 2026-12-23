@@ -18,6 +18,14 @@ BombVault phục vụ HTTPS ngay từ đầu trên cổng `3443` (chứng chỉ 
 
 Chọn **Quên mật khẩu?** trên trang đăng nhập. BombVault ghi một mã gồm 12 ký tự vào nhật ký container của nó (trên Unraid: tab Docker, biểu tượng BombVault, **Logs**). Hãy nhập mã đó cùng một mật khẩu mới trong vòng 10 phút. Việc đặt lại cũng tắt xác thực hai yếu tố, gỡ mọi khóa truy cập, thu hồi mọi mã thông báo API, khóa MCP và phiên đăng nhập OAuth, kết thúc mọi phiên khác và đăng xuất mọi điện thoại, rồi các điện thoại tự đăng nhập lại. Hãy thêm lại khóa truy cập trong **Cài đặt, Bảo mật**, rồi tạo mã thông báo và khóa mới ở nơi bạn vẫn cần. Xem [Mô hình bảo mật](configuration.md#login).
 
+## BombVault hỏi mật khẩu trước khi khởi động {#locked-after-a-move}
+
+`/config` đến từ một máy khác, hoặc bo mạch chủ đã được thay. Hãy gõ mật khẩu đăng nhập hoặc một trong năm mã khôi phục. BombVault khi đó khởi động, và từ lần khởi động kế tiếp nó tự mở trên máy này. Nếu bạn không có cả hai, bộ khôi phục là đủ: đặt biến `APP_KEY` thành APP_KEY trong bộ khôi phục rồi khởi động lại. Sau lần khởi động đó bạn có thể bỏ biến này đi. Bộ khôi phục cũng dùng được với `/config` trống, xem [Trình hướng dẫn khẩn cấp](offsite-recovery.md#emergency).
+
+## BombVault không khởi động và báo thiếu app.key {#app-key-missing}
+
+Cơ sở dữ liệu trong `/config` đã được mã hóa, còn tệp chứa khóa của nó thì không còn. BombVault không thay đổi gì và không tạo khóa mới, vì khóa mới sẽ không mở được cơ sở dữ liệu. Hãy đưa `/config/app.key` trở lại từ một bản sao, hoặc đặt biến `APP_KEY` thành APP_KEY trong bộ khôi phục của bạn, rồi khởi động lại. BombVault khi đó ghi lại tệp, và bạn có thể bỏ biến này đi. Sau đó hãy đăng nhập một lần bằng mật khẩu để tệp được mã hóa trở lại.
+
 ## Sao lưu dừng lại và báo không thể mở khóa nữa {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
 Máy chủ này đã tiếp nhận khóa sao lưu của một máy chủ khác trong Trình hướng dẫn khẩn cấp, và sau đó `APP_KEY` bị đổi. Khóa được tiếp nhận được niêm phong bằng APP_KEY cũ, nên BombVault không mở được nó và không sao lưu gì thay vì ghi bằng khóa sai. **Cần chú ý** trên Tổng quan nêu tên nó. Hãy đặt APP_KEY về giá trị cũ, hoặc tải lại bộ khôi phục trên trang Khôi phục trong **Khẩn cấp**.

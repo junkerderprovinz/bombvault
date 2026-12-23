@@ -63,6 +63,8 @@ Karta **Streamování**, která snižuje limit nahrávání, zatímco streamuje 
 - **Přístupové klíče**: přihlášení klíčem v telefonu, notebooku nebo na bezpečnostní tyčince. Potřebují skutečné doménové jméno a certifikát, kterému prohlížeč důvěřuje.
 - **Adresa**: na které BombVault otevíráš, třeba `https://bombvault.example.com`. Řídí se jí přístupové klíče a přihlašovací služby.
 - **Přihlašovací služby**: přihlášení přes Pocket ID, Authentik, Authelia, Kanidm, Keycloak nebo Zitadel, vedle hesla. BombVault k tomu musí ležet přímo v kořeni své adresy. Pod cestou jako `https://example.com/bombvault/` tě služba zatím neumí vrátit zpět.
+- **Přihlašování**: s nastaveným heslem jde **Vyžadovat přihlášení** vypnout, takže každý v tvé síti otevře BombVault bez něj. Co ukládá, zůstává zašifrované.
+- **Šifrování**: jestli heslo šifruje to, co si ukládá sám BombVault, a záchranné kódy, které to otevřou na jiném stroji. Viz [Jedno heslo na všechno](configuration.md#one-password).
 - **Šifrování záloh**: **Šifrovat zálohy**, ve výchozím stavu zapnuto.
 
 Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a uložení klíčů u strážce. Viz [Bezpečnostní model](configuration.md#security-model).

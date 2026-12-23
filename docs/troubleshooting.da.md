@@ -18,6 +18,14 @@ BombVault serverer HTTPS fra start på port `3443` (selvsigneret certifikat), s�
 
 Vælg **Glemt adgangskode?** på loginsiden. BombVault skriver en kode på 12 tegn i sin containerlog (på Unraid: fanen Docker, BombVault-ikonet, **Logs**). Skriv den sammen med en ny adgangskode inden for 10 minutter. Nulstillingen slår også tofaktorgodkendelse fra, fjerner alle passkeys, tilbagekalder alle API-tokens, MCP-nøgler og OAuth-logins, afslutter alle andre sessioner og logger alle telefoner ud, og telefonerne logger selv ind igen. Tilføj dine passkeys igen under **Indstillinger, Sikkerhed** og opret nye tokens og nøgler, hvor du stadig har brug for dem. Se [Sikkerhedsmodel](configuration.md#login).
 
+## BombVault beder om adgangskoden, før den starter {#locked-after-a-move}
+
+`/config` kom fra en anden maskine, eller bundkortet er blevet skiftet. Skriv login-adgangskoden eller en af de fem gendannelseskoder. Så starter BombVault og åbner af sig selv på denne maskine fra næste start. Har du ingen af delene, er gendannelseskittet nok: sæt variablen `APP_KEY` til kittets APP_KEY, og start igen. Efter den start kan du fjerne variablen. Kittet virker også med en tom `/config`, se [Nødguide](offsite-recovery.md#emergency).
+
+## BombVault starter ikke og siger, at app.key mangler {#app-key-missing}
+
+Databasen i `/config` er krypteret, og filen med dens nøgle er væk. BombVault ændrer intet og laver ingen ny nøgle, for en ny ville ikke kunne åbne databasen. Læg `/config/app.key` tilbage fra en kopi, eller sæt variablen `APP_KEY` til APP_KEY fra dit gendannelseskit, og start igen. BombVault skriver så filen på ny, og du kan fjerne variablen. Log ind med din adgangskode én gang bagefter, så filen bliver krypteret igen.
+
 ## Sikkerhedskopierne stoppede og siger, at nøglen ikke længere kan åbnes {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
 Denne server overtog en anden servers sikkerhedskopinøgle i Nødguiden, og `APP_KEY` blev ændret bagefter. Den overtagne nøgle er forseglet med den gamle APP_KEY, så BombVault kan ikke åbne den og tager i stedet ingen sikkerhedskopier, frem for at skrive med den forkerte nøgle. **Kræver opmærksomhed** på oversigten nævner den. Sæt APP_KEY tilbage til det, den var, eller upload gendannelseskittet igen på siden Gendannelse under **Nødsituation**.

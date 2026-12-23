@@ -129,7 +129,7 @@ Egy konténer nem cseréli le önmagát, ezért a BombVaultot ott frissíted, ah
 
 ## A kulcs {#the-one-required-setting}
 
-A BombVaultnak nincs szüksége beállításra az induláshoz. Az első indításkor készít egy 32 bájtos titkot, az `APP_KEY`-t, és a `/config/app.key` fájlban tartja, ezért a `/config` kötetnek meg kell maradnia. Ebből származik a restic tároló jelszava. A magad megadta `APP_KEY` továbbra is működik: az első indításkor átmásolódik a `/config/app.key` fájlba, a változót utána el lehet távolítani. Ha a változóban és a fájlban eltérő kulcs van, a BombVault nem indul el, és mindkettőt megnevezi, így semmi nem íródik felül.
+A BombVaultnak nincs szüksége beállításra az induláshoz. Az első indításkor készít egy 32 bájtos titkot, az `APP_KEY`-t, és a `/config/app.key` fájlban tartja, ezért a `/config` kötetnek meg kell maradnia. Ebből származik a restic tároló jelszava. A magad megadta `APP_KEY` továbbra is működik: a BombVault az első indításkor átveszi a `/config/app.key` fájlba, a változót utána el lehet távolítani. Ha beállítasz egy bejelentkezési jelszót, a fájl csak ezen a szerveren nyílik meg, lásd: [Egy jelszó mindenhez](configuration.md#one-password). Ha a változóban és a fájlban eltérő kulcs van, a BombVault nem indul el, és mindkettőt megnevezi, így semmi nem íródik felül.
 
 !!! danger "Ne veszítsd el a kulcsot"
     A kulcs elvesztése visszaállíthatatlanná teszi a titkosított mentéseidet. Amint a BombVault fut, állíts be bejelentkezési jelszót, és töltsd le a **Helyreállítási csomagot** a **Beállítások, Visszaállítás** alatt (lásd: [Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md#recovery-kit)). Ebben ott van a kulcs, minden cél és a restic parancsai. A **Beállítások, Biztonság** magát a kulcsot is meg tudja mutatni.

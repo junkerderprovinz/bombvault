@@ -129,7 +129,7 @@ Un container nu se înlocuiește singur, așa că actualizezi BombVault acolo un
 
 ## Cheia {#the-one-required-setting}
 
-BombVault nu are nevoie de nicio setare ca să pornească. La prima pornire face un secret de 32 de octeți, `APP_KEY`, și îl păstrează în `/config/app.key`, așa că volumul `/config` trebuie să rămână. Parola depozitului restic este derivată din el. Un `APP_KEY` setat de tine funcționează în continuare: este copiat în `/config/app.key` la prima pornire, iar variabila poate fi ștearsă după aceea. Dacă variabila și fișierul conțin chei diferite, BombVault refuză să pornească și le numește pe amândouă, așa că nimic nu este suprascris.
+BombVault nu are nevoie de nicio setare ca să pornească. La prima pornire face un secret de 32 de octeți, `APP_KEY`, și îl păstrează în `/config/app.key`, așa că volumul `/config` trebuie să rămână. Parola depozitului restic este derivată din el. Un `APP_KEY` setat de tine funcționează în continuare: BombVault îl preia în `/config/app.key` la prima pornire, iar variabila poate fi ștearsă după aceea. De îndată ce setezi o parolă de conectare, fișierul se deschide doar pe acest server, vezi [O singură parolă pentru tot](configuration.md#one-password). Dacă variabila și fișierul conțin chei diferite, BombVault refuză să pornească și le numește pe amândouă, așa că nimic nu este suprascris.
 
 !!! danger "Nu-ți pierde cheia"
     Pierderea cheii face ca backupurile tale criptate să nu mai poată fi recuperate. Odată ce BombVault rulează, setează o parolă de conectare și descarcă **kitul de recuperare** de la **Setări, Restaurare** (vezi [Off-site și recuperare](offsite-recovery.md#recovery-kit)). Conține cheia, toate destinațiile și comenzile restic. **Setări, Securitate** poate arăta și cheia însăși.

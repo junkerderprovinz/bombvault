@@ -18,6 +18,14 @@ BombVault serwuje HTTPS od razu po instalacji na porcie `3443` (certyfikat samop
 
 Wybierz **Nie pamiętasz hasła?** na stronie logowania. BombVault zapisuje kod z 12 znaków w logu swojego kontenera (w Unraid: zakładka Docker, ikona BombVault, **Logs**). Wpisz go razem z nowym hasłem w ciągu 10 minut. Reset wyłącza też uwierzytelnianie dwuskładnikowe, usuwa każdy klucz dostępu (passkey), unieważnia każdy token API, klucz MCP i logowanie OAuth, kończy wszystkie inne sesje i wylogowuje wszystkie telefony, a telefony potem same logują się ponownie. Dodaj swoje klucze dostępu ponownie w **Ustawienia, Bezpieczeństwo** i utwórz nowe tokeny i klucze tam, gdzie jeszcze ich potrzebujesz. Zobacz [Model bezpieczeństwa](configuration.md#login).
 
+## BombVault prosi o hasło, zanim wystartuje {#locked-after-a-move}
+
+`/config` pochodzi z innej maszyny albo wymieniono płytę główną. Wpisz hasło logowania lub jeden z pięciu kodów odzyskiwania. BombVault wtedy wystartuje, a od następnego startu będzie się na tej maszynie otwierać sam. Jeśli nie masz ani jednego, ani drugiego, wystarczy zestaw odzyskiwania: ustaw zmienną `APP_KEY` na APP_KEY z zestawu i uruchom ponownie. Po tym starcie możesz usunąć zmienną. Zestaw działa też z pustym `/config`, zobacz [Kreator awaryjny](offsite-recovery.md#emergency).
+
+## BombVault nie startuje i mówi, że brakuje app.key {#app-key-missing}
+
+Baza danych w `/config` jest zaszyfrowana, a plik z jej kluczem zniknął. BombVault niczego nie zmienia i nie tworzy nowego klucza, bo nowy nie otworzyłby bazy danych. Przywróć `/config/app.key` z kopii albo ustaw zmienną `APP_KEY` na APP_KEY z zestawu odzyskiwania i uruchom ponownie. BombVault zapisze wtedy plik od nowa, a zmienną możesz usunąć. Potem zaloguj się raz swoim hasłem, żeby plik był znów zaszyfrowany.
+
 ## Kopie zapasowe się zatrzymały i mówią, że klucza nie można już otworzyć {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
 Ten serwer przejął w Kreatorze awaryjnym klucz kopii innego serwera, a potem zmieniono `APP_KEY`. Przejęty klucz jest zapieczętowany starym APP_KEY, więc BombVault nie może go otworzyć i raczej niczego nie kopiuje, niż miałby zapisywać złym kluczem. **Wymaga uwagi** w przeglądzie go wymienia. Ustaw APP_KEY z powrotem na dawną wartość albo wgraj zestaw odzyskiwania ponownie na stronie Przywracanie w **Awaria**.

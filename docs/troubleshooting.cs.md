@@ -18,6 +18,14 @@ BombVault obsluhuje HTTPS rovnou z krabice na portu `3443` (samopodepsaný certi
 
 Zvol **Zapomenuté heslo?** na přihlašovací stránce. BombVault zapíše kód o 12 znacích do logu svého kontejneru (na Unraidu: záložka Docker, ikona BombVault, **Logy**). Zadej ho s novým heslem do 10 minut. Reset také vypne dvoufázové ověření, odstraní všechny passkeys, zruší všechny API tokeny, klíče MCP a přihlášení OAuth, ukončí všechny ostatní relace a odhlásí všechny telefony, které se pak samy přihlásí znovu. Passkeys přidej znovu v **Nastavení, Zabezpečení** a nové tokeny a klíče vytvoř tam, kde je ještě potřebuješ. Viz [Bezpečnostní model](configuration.md#login).
 
+## BombVault chce heslo, než se spustí {#locked-after-a-move}
+
+`/config` pochází z jiného stroje, nebo se vyměnila základní deska. Zadej přihlašovací heslo nebo jeden z pěti záchranných kódů. BombVault se pak spustí a od příštího spuštění se na tomto stroji otevře sám. Pokud nemáš ani jedno, stačí sada pro obnovu: nastav proměnnou `APP_KEY` na APP_KEY ze sady a spusť ho znovu. Po tomto spuštění můžeš proměnnou odstranit. Sada funguje i s prázdným `/config`, viz [Nouzový průvodce](offsite-recovery.md#emergency).
+
+## BombVault se nespustí a hlásí, že chybí app.key {#app-key-missing}
+
+Databáze v `/config` je zašifrovaná a soubor s jejím klíčem je pryč. BombVault nic nemění a nevytvoří nový klíč, protože nový by databázi neotevřel. Vrať `/config/app.key` z kopie, nebo nastav proměnnou `APP_KEY` na APP_KEY ze své sady pro obnovu a spusť ho znovu. BombVault pak soubor zapíše znovu a proměnnou můžeš odstranit. Potom se jednou přihlas heslem, aby byl soubor zase zašifrovaný.
+
 ## Zálohy se zastavily a hlásí, že klíč už nejde otevřít {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
 Tento server převzal v Nouzovém průvodci zálohovací klíč jiného serveru a `APP_KEY` se potom změnil. Převzatý klíč je zapečetěný starým APP_KEY, takže ho BombVault neotevře a raději nezálohuje nic, než aby zapisoval špatným klíčem. Pojmenuje ho **Vyžaduje pozornost** v Přehledu. Nastav APP_KEY zpět na původní hodnotu, nebo znovu nahraj sadu pro obnovu na stránce Obnova pod **Nouze**.

@@ -18,6 +18,14 @@ BombVault servește HTTPS din start pe portul `3443` (certificat auto-semnat), d
 
 Alege **Ai uitat parola?** pe pagina de autentificare. BombVault scrie un cod de 12 caractere în jurnalul containerului său (în Unraid: fila Docker, pictograma BombVault, **Logs**). Tastează-l cu o parolă nouă în 10 minute. Resetarea dezactivează și autentificarea în doi pași, elimină toate cheile de acces, revocă toate tokenurile API, cheile MCP și autentificările OAuth, încheie toate celelalte sesiuni și deconectează toate telefoanele, iar telefoanele se conectează apoi din nou singure. Adaugă din nou cheile de acces la **Setări, Securitate** și creează tokenuri și chei noi unde mai ai nevoie de ele. Vezi [Model de securitate](configuration.md#login).
 
+## BombVault cere parola înainte să pornească {#locked-after-a-move}
+
+`/config` a venit de pe altă mașină sau placa de bază a fost înlocuită. Scrie parola de conectare sau unul dintre cele cinci coduri de recuperare. BombVault pornește apoi, iar de la următoarea pornire se deschide singur pe această mașină. Dacă nu ai niciuna dintre ele, kitul de recuperare este de ajuns: setează variabila `APP_KEY` la APP_KEY din kit și pornește din nou. După acea pornire poți șterge variabila. Kitul funcționează și cu un `/config` gol, vezi [Asistentul de urgență](offsite-recovery.md#emergency).
+
+## BombVault nu pornește și spune că lipsește app.key {#app-key-missing}
+
+Baza de date din `/config` este criptată, iar fișierul cu cheia ei a dispărut. BombVault nu schimbă nimic și nu face o cheie nouă, pentru că una nouă nu ar deschide baza de date. Pune `/config/app.key` la loc dintr-o copie sau setează variabila `APP_KEY` la APP_KEY din kitul tău de recuperare și pornește din nou. BombVault scrie atunci fișierul din nou, iar tu poți șterge variabila. Autentifică-te apoi o dată cu parola, ca fișierul să fie criptat din nou.
+
 ## Backupurile s-au oprit și spun că cheia nu mai poate fi deschisă {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
 Acest server a preluat cheia de backup a altui server în Asistentul de urgență, iar `APP_KEY` a fost schimbat după aceea. Cheia preluată este sigilată cu vechiul APP_KEY, așa că BombVault nu o poate deschide și nu face niciun backup, în loc să scrie cu cheia greșită. **Necesită atenție** din prezentare o numește. Pune APP_KEY la loc, cum era, sau încarcă din nou kitul de recuperare pe pagina Restaurare, la **Urgență**.

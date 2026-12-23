@@ -129,7 +129,7 @@ Bir konteyner kendini değiştirmez, bu yüzden BombVault'u kurduğun yerde gün
 
 ## Anahtar {#the-one-required-setting}
 
-BombVault'un başlaması için hiçbir ayar gerekmez. İlk açılışta 32 baytlık bir gizli bilgi üretir, yani `APP_KEY`'i, ve onu `/config/app.key` içinde tutar. Bu yüzden `/config` birimi kalmalı. restic deposu parolası ondan türetilir. Kendi ayarladığın bir `APP_KEY` yine çalışır: ilk açılışta `/config/app.key` dosyasına kopyalanır ve değişkeni sonra kaldırabilirsin. Değişkenle dosya farklı anahtarlar tutuyorsa BombVault başlamayı reddeder ve ikisini de adıyla bildirir, böylece hiçbir şey ezilmez.
+BombVault'un başlaması için hiçbir ayar gerekmez. İlk açılışta 32 baytlık bir gizli bilgi üretir, yani `APP_KEY`'i, ve onu `/config/app.key` içinde tutar. Bu yüzden `/config` birimi kalmalı. restic deposu parolası ondan türetilir. Kendi ayarladığın bir `APP_KEY` yine çalışır: BombVault onu ilk açılışta `/config/app.key` dosyasına devralır ve değişkeni sonra kaldırabilirsin. Bir giriş parolası ayarladığında dosya yalnızca bu sunucuda açılır, bkz. [Her şey için tek parola](configuration.md#one-password). Değişkenle dosya farklı anahtarlar tutuyorsa BombVault başlamayı reddeder ve ikisini de adıyla bildirir, böylece hiçbir şey ezilmez.
 
 !!! danger "Anahtarını kaybetme"
     Anahtarı kaybetmek şifreli yedeklerini kurtarılamaz yapar. BombVault çalışmaya başlayınca bir giriş parolası ayarla ve **Ayarlar, Geri yükleme** altından **kurtarma kitini** indir (bkz. [Site dışı ve kurtarma](offsite-recovery.md#recovery-kit)). İçinde anahtar, her hedef ve restic komutları bulunur. **Ayarlar, Güvenlik** anahtarın kendisini de gösterebilir.
