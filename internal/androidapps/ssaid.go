@@ -202,8 +202,7 @@ func (e *Engine) WriteSSAID(ctx context.Context) (int, error) {
 			return 0, fmt.Errorf("writing the device IDs: %w", err)
 		}
 	}
-	// The file is rewritten in place so its owner and security label stay.
-	if err := os.WriteFile(e.ssaidFile(), body, 0o600); err != nil {
+	if err := replaceFile(e.ssaidFile(), body); err != nil {
 		return 0, fmt.Errorf("writing the device IDs: %w", err)
 	}
 	return len(e.ssaid), nil

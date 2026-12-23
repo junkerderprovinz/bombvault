@@ -233,6 +233,36 @@ func (e hookedEngine) Backup(ctx context.Context, repo string, paths, tags []str
 	return sum, err
 }
 
+func TestAFolderRestoreThatIsStillGettingReadyCountsAsRunning(t *testing.T) {
+	f := rootedPhone(t)
+	f.write("photos", map[string]string{"one.jpg": "1"})
+	set := f.fileSet("photos")
+	snap := f.backup("files", "photos", "fileset:"+set.Name)
+	asked, answer := make(chan struct{}, 10), make(chan struct{})
+	f.svc.engine = hookedEngine{ResticEngine: f.svc.engine, listing: func() {
+		asked <- struct{}{}
+		<-answer
+	}}
+	done := make(chan error, 1)
+	go func() {
+		_, _, err := f.svc.StartRestoreFileSet(context.Background(), set.ID, snap.ID, "local", "back", true, RestoreOptions{})
+		done <- err
+	}()
+	select {
+	case <-asked:
+	case err := <-done:
+		t.Fatalf("it ended before it asked for the snapshots: %v", err)
+	}
+	if n := f.svc.runningJobs(); n != 1 {
+		t.Errorf("%d jobs run, want the restore", n)
+	}
+	close(answer)
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	phoneIsDone(t, func() bool { return f.svc.runningJobs() == 0 })
+}
+
 func TestAnAppThatIsReadTwiceIsCountedAgainstTheBackupBefore(t *testing.T) {
 	f := rootedPhone(t)
 	f.write("org.notes", map[string]string{"data/a": "a", "data/b": "b", "data/c": "c"})
