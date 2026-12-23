@@ -24,7 +24,7 @@ A BombVault a megjelenést a szerveren tárolja. Az első alkalommal érkező b�
 
 ## Ütemezések {#schedule}
 
-**Hét**, **Teljes biztonsági mentés** a **Mikor futnak a mentések**, az **Elmaradt biztonsági mentések pótlása indulás után** és a **Parancsok előtte és utána** beállítással, **Ütemezések szakaszonként** a **Telephelyen kívüli másolatok szakaszonként** résszel, **Ütemezett elemek**, **Sorrend** az **Újraindítás biztonsági mentés után** résszel, **Konténerek** a **ZFS-en a konténerek leállítása csak a pillanatkép idejére**, a **Frissítések a mentés után** és a **Nyugalom biztonsági mentés előtt** résszel. Lásd: [Ütemezések](schedules.md).
+**Hét**, **Teljes biztonsági mentés**, **Ütemezések szakaszonként**, **Telephelyen kívüli másolatok szakaszonként**, **Ütemezett elemek**, **Sorrend**, **Konténerek** és **Nyugalom biztonsági mentés előtt**. Lásd: [Ütemezések](schedules.md).
 
 ## Célok {#storage-locations}
 
@@ -33,9 +33,9 @@ A BombVault a megjelenést a szerveren tárolja. Az első alkalommal érkező b�
 - **Bejelentkezések**: az elmentett bejelentkezések az alapértelmezett csillaggal, lásd: [Bejelentkezések](offsite-recovery.md#sign-ins).
 - **Célok szakaszonként**: a 3-2-1 folyamat, ahol minden sor egy kapcsoló, lásd: [Alapértelmezések szakaszonként](offsite-recovery.md#placement-defaults).
 - **Tárolók**: az egyes elemekhez készült tárolók, lásd: [Elhelyezés elemenként](offsite-recovery.md#placement).
-- A **Meddig őrizze meg** a célokra mutat, ahol a megőrzés be van állítva, az **Előnézet** pedig megmutatja a **Mit törölne a következő futás** listát, tárolónként és elemenként, mielőtt megtörténne. Semmit nem változtat és semmit nem zár le, ezért futó mentés közben is válaszol.
+- A **Meddig őrizze meg** megmutatja a **Mit törölne a következő futás** listát, tárolónként és elemenként, mielőtt megtörténne. Semmit nem változtat és semmit nem zár le, ezért futó mentés közben is válaszol.
 - **Telephelyen kívüli másolatok**: szakaszonként egy sor a **Kapcsolat tesztelése**, a **Replikálás most** és a **Beállítás** vagy **Szerkesztés** gombbal, lásd: [Telephelyen kívüli másolatok](offsite-recovery.md#off-site-copies).
-    - **Telephelyen kívüli sávszélesség**: **Feltöltési korlát (KiB/s)** és **Letöltési korlát (KiB/s)** minden másolatra. A 0 korlátlant jelent.
+- **Telephelyen kívüli sávszélesség**: **Feltöltési korlát (KiB/s)** és **Letöltési korlát (KiB/s)** minden másolatra. A 0 korlátlant jelent.
 
 A **Streamelés** kártya, amely lejjebb viszi a feltöltési korlátot, amíg a Plex, a Jellyfin vagy az Emby streamel, magán a Célok oldalon áll.
 
@@ -76,7 +76,7 @@ Néhány dologhoz belépési jelszó kell, például a helyreállítási csomagh
 
 ## Párosítás {#pairing}
 
-A **Párosítás** a lépéskártyákkal és a **Jelmondat létrehozása** vagy a **Jelmondat megadása** lehetőséggel. Amint a BombVaultnak van jelmondata, az **Ez a példány** kártyán ott van a neve, a **Jelmondat megjelenítése** és a **Módosítás**, és ugyanezek a szavak hozzák be a példányaidat, a telefonjaidat és a család többi alkalmazását. A **Kilépés az erődből** második kattintásra egyelőre kiveszi ezt a példányt az erődből, az **Újra csatlakozás** pedig visszahozza. A **Kilépés** a **Ez a szerver a csoportban** alatt van, és a csoportot is elhagyja. Alatta jönnek a **Jóváhagyás** gombra váró eszközök, a tagok a Példányok oldal kártyáiként, az erőd többi alkalmazása az alkalmazások közötti minden engedélyhez saját kapcsolóval és a **Mentések visszaadása az alkalmazásoknak** elemmel, valamint a **Relay** kártya a három formájával és a **Mit lát a relay** résszel. Lásd: [Példányok párosítása](offsite-recovery.md#pairing) és [Az erőd](offsite-recovery.md#fortress).
+A **Párosítás** a lépéskártyákkal és a **Jelmondat létrehozása** vagy a **Jelmondat megadása** lehetőséggel. Amint a BombVaultnak van jelmondata, az **Ez a példány** kártyán ott van a neve, a **Jelmondat megjelenítése** és a **Módosítás**, és ugyanezek a szavak hozzák be a példányaidat, a telefonjaidat és a család többi alkalmazását. A **Csoport elhagyása** kiveszi a BombVaultot a csoportból, és a párosítás a többi eszközöddel és alkalmazásoddal megszűnik. Alatta jönnek a **Jóváhagyás** gombra váró eszközök, a tagok a Példányok oldal kártyáiként, a csoport többi alkalmazása az alkalmazások közötti minden engedélyhez saját kapcsolóval és a **Mentések visszaadása az alkalmazásoknak** elemmel, valamint a **Relay** kártya a három formájával és a **Mit lát a relay** résszel. Lásd: [Példányok párosítása](offsite-recovery.md#pairing) és [A csoport többi alkalmazása](offsite-recovery.md#fortress).
 
 ## Integrációk {#integrations}
 
@@ -90,7 +90,7 @@ A **Párosítás** a lépéskártyákkal és a **Jelmondat létrehozása** vagy 
 
 - **Android-alkalmazás**: a szervered kiadásához tartozó APK QR-kóddal, és az F-Droid-lista. Lásd: [Android-alkalmazás](android.md#install).
 - **ParleyPort**: a relay konténer az Unraid-sablonjával és az őt elindító Docker-paranccsal.
-- **TollRoll**: egyetlen csempe az Unraid vezérlőpultján a BombVaultnak és az erődöd többi alkalmazásának. Telepítsd a Community Applications segítségével, és hagyd, hogy csatlakozzon az erődhöz. Az alkalmazásokat az erődön keresztül olvassa, és nincs szüksége tokenre. Lásd: [Az erőd](offsite-recovery.md#fortress).
+- **TollRoll**: egyetlen csempe az Unraid vezérlőpultján a BombVaultnak és a csoportod többi alkalmazásának. Telepítsd a Community Applications segítségével, és hagyd, hogy csatlakozzon a csoporthoz. Az alkalmazásokat a csoporton keresztül olvassa, és nincs szüksége tokenre. Lásd: [A csoport többi alkalmazása](offsite-recovery.md#fortress).
 
 ## Rendszer {#system}
 

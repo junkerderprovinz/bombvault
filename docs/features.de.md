@@ -84,8 +84,8 @@ Ein eingebauter MCP-Server lässt einen Assistenten Sicherungsstatus, Abdeckung,
 ## Apps und Begleiter {#apps}
 
 - **Android-App**: sichert dein Handy, mit oder ohne Server, und steuert die Server deiner Gruppe. [Android-App](android.md)
-- **Die Festung**: BombVault schließt sich den anderen Apps der Familie an. ShipLog und TowerTorch fragen nach einer Sicherung, bevor sie einen Container ändern, FireSquire prüft, wann der Flash zuletzt gesichert wurde, und Apps, die sich selbst sichern können, geben diese Sicherung an BombVault. [Die Festung](offsite-recovery.md#fortress)
-- **TollRoll**: eine Kachel im Unraid-Dashboard für BombVault und die anderen Apps deiner Festung. [Apps](settings.md#apps)
+- **Weitere Apps der Gruppe**: BombVault schließt sich den anderen Apps der Familie an. ShipLog und TowerTorch fragen nach einer Sicherung, bevor sie einen Container ändern, FireSquire prüft, wann der Flash zuletzt gesichert wurde, und Apps, die sich selbst sichern können, geben diese Sicherung an BombVault. [Weitere Apps der Gruppe](offsite-recovery.md#fortress)
+- **TollRoll**: eine Kachel im Unraid-Dashboard für BombVault und die anderen Apps deiner Gruppe. [Apps](settings.md#apps)
 - **Einbettbares Aktivitätsprotokoll** für Dashboards wie Homepage oder Heimdall. [Dashboard-Widget](api.md#dashboard-widget)
 
 ## Weiteres {#other}

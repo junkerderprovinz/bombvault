@@ -24,7 +24,7 @@ BombVault păstrează aspectul pe server. Un browser care vine pentru prima dat�
 
 ## Programare {#schedule}
 
-**Săptămâna**, **Backup total** cu **Când rulează backupurile**, **Recuperează backupurile ratate după pornire** și **Comenzi înainte și după**, **Programări pe secțiuni** cu **Copii externe pe secțiuni**, **Elemente programate**, **Ordine** cu **Repornire după backup**, **Containere** cu **Oprește containerele pe ZFS doar pentru un instantaneu**, **Actualizări după copia de rezervă** și **Inactivitate înainte de copie**. Vezi [Programări](schedules.md).
+**Săptămâna**, **Copie completă**, **Programări pe secțiuni**, **Copii externe pe secțiuni**, **Elemente programate**, **Ordine**, **Containere** și **Inactivitate înainte de copie**. Vezi [Programări](schedules.md).
 
 ## Destinații {#storage-locations}
 
@@ -33,9 +33,9 @@ BombVault păstrează aspectul pe server. Un browser care vine pentru prima dat�
 - **Autentificări**: autentificările salvate, cu steaua implicită, vezi [Autentificări](offsite-recovery.md#sign-ins).
 - **Destinații pe secțiuni**: fluxul 3-2-1, în care fiecare rând este un comutator, vezi [Implicite pe secțiuni](offsite-recovery.md#placement-defaults).
 - **Depozite**: depozite create pentru elemente individuale, vezi [Amplasare per element](offsite-recovery.md#placement).
-- **Cât timp se păstrează** trimite la destinații, unde se setează retenția, iar **Previzualizare** arată **Ce ar șterge următoarea rulare**, pe depozit și pe element, înainte să se întâmple. Nu schimbă nimic și nu blochează nimic, așa că răspunde chiar și în timpul unui backup.
+- **Cât timp se păstrează** arată **Ce ar șterge următoarea rulare**, pe depozit și pe element, înainte să se întâmple. Nu schimbă nimic și nu blochează nimic, așa că răspunde chiar și în timpul unui backup.
 - **Copii externe**: un rând pe secțiune cu **Testează conexiunea**, **Replică acum** și **Configurează** sau **Editează**, vezi [Copii off-site](offsite-recovery.md#off-site-copies).
-    - **Lățime de bandă externă**: **Limită încărcare (KiB/s)** și **Limită descărcare (KiB/s)** pentru fiecare copie. 0 înseamnă nelimitat.
+- **Lățime de bandă externă**: **Limită încărcare (KiB/s)** și **Limită descărcare (KiB/s)** pentru fiecare copie. 0 înseamnă nelimitat.
 
 Cardul **Streaming**, care coboară limita de încărcare cât timp Plex, Jellyfin sau Emby fac streaming, se află chiar pe pagina Destinații.
 
@@ -76,7 +76,7 @@ Mai multe lucruri cer o parolă de conectare, de exemplu kitul de recuperare și
 
 ## Împerechere {#pairing}
 
-**Împerechere** cu cardurile cu pași și **Generează frază** sau **Introdu frază**. Odată ce BombVault are o frază, cardul **Această instanță** cuprinde numele ei, **Arată fraza** și **Schimbă**, iar aceleași cuvinte îți aduc înăuntru instanțele, telefoanele și celelalte aplicații ale familiei. **Părăsește fortăreața** scoate deocamdată această instanță din fortăreață după a doua apăsare, iar **Intră din nou** o aduce înapoi. **Părăsește** se află sub **Acest server în grup** și părăsește și grupul. Sub el vin dispozitivele care așteaptă **Aprobă**, membrii în cardurile de pe pagina Instanțe, celelalte aplicații din fortăreață cu câte un comutator pentru fiecare permisiune dintre aplicații și **Dă copiile de rezervă înapoi aplicațiilor**, și cardul **Relay** cu cele trei forme ale lui și **Ce vede relay-ul**. Vezi [Împerecherea instanțelor](offsite-recovery.md#pairing) și [Fortăreața](offsite-recovery.md#fortress).
+**Împerechere** cu cardurile cu pași și **Generează frază** sau **Introdu frază**. Odată ce BombVault are o frază, cardul **Această instanță** cuprinde numele ei, **Arată fraza** și **Schimbă**, iar aceleași cuvinte îți aduc înăuntru instanțele, telefoanele și celelalte aplicații ale familiei. **Părăsește grupul** scoate BombVault din grup. Împerecherea cu celelalte dispozitive și aplicații ale tale se încheie. Sub el vin dispozitivele care așteaptă **Aprobă**, membrii în cardurile de pe pagina Instanțe, celelalte aplicații din grup cu câte un comutator pentru fiecare permisiune dintre aplicații și **Dă copiile de rezervă înapoi aplicațiilor**, și cardul **Relay** cu cele trei forme ale lui și **Ce vede relay-ul**. Vezi [Împerecherea instanțelor](offsite-recovery.md#pairing) și [Alte aplicații din grup](offsite-recovery.md#fortress).
 
 ## Integrări {#integrations}
 
@@ -90,7 +90,7 @@ Mai multe lucruri cer o parolă de conectare, de exemplu kitul de recuperare și
 
 - **Aplicația Android**: APK-ul pentru versiunea pe care o rulează serverul tău, cu un cod QR, și lista F-Droid. Vezi [Aplicația Android](android.md#install).
 - **ParleyPort**: containerul relay cu șablonul lui Unraid și comanda Docker care îl pornește.
-- **TollRoll**: o singură placă pe Dashboardul Unraid pentru BombVault și celelalte aplicații ale fortăreței tale. Instalează-l din Community Applications și lasă-l să intre în fortăreață. Citește aplicațiile prin fortăreață și nu are nevoie de token. Vezi [Fortăreața](offsite-recovery.md#fortress).
+- **TollRoll**: o singură placă pe Dashboardul Unraid pentru BombVault și celelalte aplicații ale grupului tău. Instalează-l din Community Applications și lasă-l să intre în grup. Citește aplicațiile prin grup și nu are nevoie de token. Vezi [Alte aplicații din grup](offsite-recovery.md#fortress).
 
 ## Sistem {#system}
 

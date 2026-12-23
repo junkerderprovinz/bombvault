@@ -50,7 +50,7 @@ Một phần có kế hoạch riêng sẽ không được sao lưu lại trong b
 
 **Thứ tự** đặt trình tự mà các lần chạy theo lịch và bản sao lưu toàn bộ sao lưu container và VM. Kéo một mục vào vị trí hoặc dùng các mũi tên, và mỗi lần di chuyển được lưu ngay. Các mục bạn để không xếp thứ tự sẽ được sao lưu theo thứ tự trễ nhất trước. Một bản sao lưu đơn lẻ làm bằng tay không bị ảnh hưởng.
 
-**Khởi động lại sau khi sao lưu** trong cùng thẻ áp dụng cho các container mà **Dừng các container khác** đã tắt trong lúc sao lưu. Chúng khởi động lại theo thứ tự phụ thuộc, và với **Chờ các phụ thuộc khỏe mạnh trước khi khởi động cái tiếp theo**, mỗi container phải báo khỏe hoặc đang chạy trước khi cái kế tiếp khởi động. **Thời gian chờ tình trạng theo từng container (giây)** giới hạn thời gian chờ, mặc định 120, trong khoảng từ 5 đến 3600.
+Khởi động lại sau khi sao lưu trong cùng thẻ áp dụng cho các container mà **Dừng các container khác** đã tắt trong lúc sao lưu. Chúng khởi động lại theo thứ tự phụ thuộc, và với **Chờ các phụ thuộc khỏe mạnh trước khi khởi động cái tiếp theo**, mỗi container phải báo khỏe hoặc đang chạy trước khi cái kế tiếp khởi động. **Thời gian chờ tình trạng theo từng container (giây)** giới hạn thời gian chờ, mặc định 120, trong khoảng từ 5 đến 3600.
 
 ## Ảnh chụp thay cho dừng {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ Tin nhắn cho từng container được cập nhật được đặt trong **C�
 
 ## Rảnh trước khi sao lưu {#idle}
 
-Mục **Rảnh trước khi sao lưu** đặt khi nào một ứng dụng được coi là rảnh đối với container có bản sao lưu theo lịch đang chờ nó: **CPU dưới (% một lõi)**, **Lưu lượng dưới (Mbit/s)** và **Trong ít nhất (phút)**. Một máy chủ media được coi là rảnh khi nó không phát, và với container trên mạng của máy chủ thì chỉ CPU được tính. Việc chờ được đặt trên từng container, xem [Khi ứng dụng đang bận](backups.md#app-busy).
+Thẻ **Rảnh trước khi sao lưu** đặt khi nào một ứng dụng được coi là rảnh đối với container có bản sao lưu theo lịch đang chờ nó: **CPU dưới (% một lõi)**, **Lưu lượng dưới (Mbit/s)** và **Trong ít nhất (phút)**. Một máy chủ media được coi là rảnh khi nó không phát, và với container trên mạng của máy chủ thì chỉ CPU được tính. Việc chờ được đặt trên từng container, xem [Khi ứng dụng đang bận](backups.md#app-busy).
 
 ## Kế hoạch riêng cho một mục {#own-plan}
 

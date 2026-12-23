@@ -24,7 +24,7 @@ BombVault sparar utseendet på servern. En webbläsare som kommer för första g
 
 ## Schema {#schedule}
 
-**Vecka**, **Total säkerhetskopia** med **När säkerhetskopiorna körs**, **Kör ikapp missade säkerhetskopieringar efter start** och **Kommandon före och efter**, **Scheman per avsnitt** med **Externa kopior per avsnitt**, **Schemalagda poster**, **Ordning** med **Starta om efter säkerhetskopiering**, **Containers** med **Stoppa containrar på ZFS bara för en ögonblicksbild**, **Uppdateringar efter säkerhetskopian** och **Vila före säkerhetskopia**. Se [Scheman](schedules.md).
+**Vecka**, **Total säkerhetskopia**, **Scheman per avsnitt**, **Externa kopior per avsnitt**, **Schemalagda poster**, **Ordning**, **Containers** och **Vila före säkerhetskopia**. Se [Scheman](schedules.md).
 
 ## Lagringsmål {#storage-locations}
 
@@ -33,9 +33,9 @@ BombVault sparar utseendet på servern. En webbläsare som kommer för första g
 - **Inloggningar**: de sparade inloggningarna med standardstjärnan, se [Inloggningar](offsite-recovery.md#sign-ins).
 - **Mål per avsnitt**: 3-2-1-flödet, där varje rad är en omkopplare, se [Standard per avsnitt](offsite-recovery.md#placement-defaults).
 - **Arkiv**: repositorier som gjorts för enskilda poster, se [Placering per post](offsite-recovery.md#placement).
-- **Hur länge det bevaras** pekar på lagringsmålen, där gallringen ställs in, och **Förhandsgranska** visar **Vad nästa körning skulle ta bort**, per repositorium och per post, innan det händer. Det ändrar ingenting och låser ingenting, så det svarar även medan en säkerhetskopiering pågår.
+- **Hur länge det bevaras** visar **Vad nästa körning skulle ta bort**, per repositorium och per post, innan det händer. Det ändrar ingenting och låser ingenting, så det svarar även medan en säkerhetskopiering pågår.
 - **Externa kopior**: en rad per avsnitt med **Testa anslutning**, **Replikera nu** och **Konfigurera** eller **Redigera**, se [Externa kopior](offsite-recovery.md#off-site-copies).
-    - **Off-site-bandbredd**: **Uppladdningsgräns (KiB/s)** och **Nedladdningsgräns (KiB/s)** för varje kopia. 0 betyder obegränsat.
+- **Off-site-bandbredd**: **Uppladdningsgräns (KiB/s)** och **Nedladdningsgräns (KiB/s)** för varje kopia. 0 betyder obegränsat.
 
 Kortet **Streaming**, som sänker uppladdningsgränsen medan Plex, Jellyfin eller Emby strömmar, finns på sidan Lagringsmål.
 
@@ -76,7 +76,7 @@ Flera saker kräver ett inloggningslösenord, till exempel återställningskitet
 
 ## Parkoppling {#pairing}
 
-**Parkoppling** med stegkorten och **Skapa fras** eller **Ange fras**. När BombVault har en fras rymmer kortet **Den här instansen** dess namn, **Visa fras** och **Byt**, och samma ord tar in dina instanser, dina telefoner och familjens andra appar. **Lämna fästningen** tar ut den här instansen ur fästningen tills vidare efter ett andra tryck, och **Gå med igen** tar tillbaka den. **Lämna** finns under **Den här servern i gruppen** och lämnar även gruppen. Under det kommer enheterna som väntar på **Godkänn**, medlemmarna som korten från sidan Instanser, fästningens andra appar med en brytare för varje behörighet mellan apparna och **Ge tillbaka säkerhetskopior till appar**, och kortet **Relä** med sina tre former och **Vad reläet ser**. Se [Parkoppla instanser](offsite-recovery.md#pairing) och [Fästningen](offsite-recovery.md#fortress).
+**Parkoppling** med stegkorten och **Skapa fras** eller **Ange fras**. När BombVault har en fras rymmer kortet **Den här instansen** dess namn, **Visa fras** och **Byt**, och samma ord tar in dina instanser, dina telefoner och familjens andra appar. **Lämna gruppen** tar ut BombVault ur gruppen. Parkopplingen med dina andra enheter och appar upphör. Under det kommer enheterna som väntar på **Godkänn**, medlemmarna som korten från sidan Instanser, gruppens andra appar med en brytare för varje behörighet mellan apparna och **Ge tillbaka säkerhetskopior till appar**, och kortet **Relä** med sina tre former och **Vad reläet ser**. Se [Parkoppla instanser](offsite-recovery.md#pairing) och [Andra appar i gruppen](offsite-recovery.md#fortress).
 
 ## Integrationer {#integrations}
 
@@ -90,7 +90,7 @@ Flera saker kräver ett inloggningslösenord, till exempel återställningskitet
 
 - **Android-app**: APK-filen för den version din server kör med en QR-kod, och F-Droid-listningen. Se [Android-appen](android.md#install).
 - **ParleyPort**: relä-containern med sin Unraid-mall och Docker-kommandot som startar den.
-- **TollRoll**: en enda bricka på Unraids Dashboard för BombVault och de andra apparna i din fästning. Installera den från Community Applications och låt den gå med i fästningen. Den läser apparna genom fästningen och behöver inget token. Se [Fästningen](offsite-recovery.md#fortress).
+- **TollRoll**: en enda bricka på Unraids Dashboard för BombVault och de andra apparna i din grupp. Installera den från Community Applications och låt den gå med i gruppen. Den läser apparna genom gruppen och behöver inget token. Se [Andra appar i gruppen](offsite-recovery.md#fortress).
 
 ## System {#system}
 

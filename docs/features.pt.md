@@ -84,8 +84,8 @@ Um servidor MCP incorporado deixa um assistente ler o estado dos backups, a cobe
 ## Aplicações e companheiros {#apps}
 
 - **App para Android**: faz o backup do teu telemóvel, com ou sem servidor, e controla os servidores do teu grupo. [Aplicação Android](android.md)
-- **A fortaleza**: o BombVault junta-se às outras apps da família. O ShipLog e o TowerTorch pedem um backup antes de mudarem um container, o FireSquire verifica quando foi feito o último backup da flash, e as apps que sabem fazer backup de si próprias entregam esse backup ao BombVault. [A fortaleza](offsite-recovery.md#fortress)
-- **TollRoll**: um único mosaico no painel do Unraid para o BombVault e as outras apps da tua fortaleza. [Aplicações](settings.md#apps)
+- **Outras apps do grupo**: o BombVault junta-se às outras apps da família. O ShipLog e o TowerTorch pedem um backup antes de mudarem um container, o FireSquire verifica quando foi feito o último backup da flash, e as apps que sabem fazer backup de si próprias entregam esse backup ao BombVault. [Outras apps do grupo](offsite-recovery.md#fortress)
+- **TollRoll**: um único mosaico no painel do Unraid para o BombVault e as outras apps do teu grupo. [Aplicações](settings.md#apps)
 - **Registo de atividade incorporável** para painéis como o Homepage ou o Heimdall. [Widget de painel](api.md#dashboard-widget)
 
 ## Outros {#other}

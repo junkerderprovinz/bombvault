@@ -24,7 +24,7 @@ O BombVault guarda o aspeto no servidor. Um navegador que chega pela primeira ve
 
 ## Agendamento {#schedule}
 
-**Semana**, **Backup total** com **Quando os backups correm**, **Recuperar backups perdidos após o arranque** e **Comandos antes e depois**, **Agendamentos por secção** com **Cópias externas por secção**, **Entradas agendadas**, **Ordem** com **Reiniciar após o backup**, **Containers** com **Parar os contentores em ZFS só para um instantâneo**, **Atualizações após o backup** e **Inatividade antes do backup**. Vê [Agendamentos](schedules.md).
+**Semana**, **Backup total**, **Agendamentos por secção**, **Cópias externas por secção**, **Entradas agendadas**, **Ordem**, **Containers** e **Inatividade antes do backup**. Vê [Agendamentos](schedules.md).
 
 ## Destinos {#storage-locations}
 
@@ -33,9 +33,9 @@ O BombVault guarda o aspeto no servidor. Um navegador que chega pela primeira ve
 - **Credenciais**: os inícios de sessão guardados com a estrela de predefinição, vê [Credenciais](offsite-recovery.md#sign-ins).
 - **Destinos por secção**: o fluxo 3-2-1, em que cada linha é um interruptor, vê [Predefinições por secção](offsite-recovery.md#placement-defaults).
 - **Repositórios**: repositórios feitos para entradas individuais, vê [Localização por entrada](offsite-recovery.md#placement).
-- **Durante quanto tempo guardar** aponta para os destinos, onde se define a retenção, e **Pré-visualizar** mostra **O que a próxima execução iria remover**, por repositório e por entrada, antes de acontecer. Não muda nada e não bloqueia nada, por isso responde mesmo enquanto um backup corre.
+- **Durante quanto tempo guardar** mostra **O que a próxima execução iria remover**, por repositório e por entrada, antes de acontecer. Não muda nada e não bloqueia nada, por isso responde mesmo enquanto um backup corre.
 - **Cópias externas**: uma linha por secção com **Testar ligação**, **Replicar agora** e **Configurar** ou **Editar**, vê [Cópias externas](offsite-recovery.md#off-site-copies).
-    - **Largura de banda externa**: **Limite de envio (KiB/s)** e **Limite de receção (KiB/s)** para todas as cópias. 0 significa sem limite.
+- **Largura de banda externa**: **Limite de envio (KiB/s)** e **Limite de receção (KiB/s)** para todas as cópias. 0 significa sem limite.
 
 O cartão **Streaming**, que baixa o limite de envio enquanto o Plex, o Jellyfin ou o Emby transmitem, fica na própria página Destinos.
 
@@ -76,7 +76,7 @@ Várias coisas precisam de uma palavra-passe de acesso, como o kit de recuperaç
 
 ## Emparelhamento {#pairing}
 
-**Emparelhamento** com os cartões de passos e **Gerar frase** ou **Introduzir frase**. Assim que o BombVault tem uma frase, o cartão **Esta instância** reúne o nome dela, **Mostrar frase** e **Alterar**, e as mesmas palavras trazem as tuas instâncias, os teus telemóveis e as outras apps da família. **Sair da fortaleza** tira esta instância da fortaleza por agora após um segundo toque, e **Voltar a entrar** trá-la de volta. **Sair** fica em **Este servidor no grupo** e sai também do grupo. Por baixo vêm os dispositivos à espera de **Aprovar**, os membros nos cartões da página Instâncias, as outras apps da fortaleza com um interruptor para cada permissão entre as apps e **Devolver backups às apps**, e o cartão **Relay** com as suas três formas e **O que o relay vê**. Vê [Emparelhar instâncias](offsite-recovery.md#pairing) e [A fortaleza](offsite-recovery.md#fortress).
+**Emparelhamento** com os cartões de passos e **Gerar frase** ou **Introduzir frase**. Assim que o BombVault tem uma frase, o cartão **Esta instância** reúne o nome dela, **Mostrar frase** e **Alterar**, e as mesmas palavras trazem as tuas instâncias, os teus telemóveis e as outras apps da família. **Sair do grupo** tira o BombVault do grupo, e o emparelhamento com os teus outros dispositivos e apps termina. Por baixo vêm os dispositivos à espera de **Aprovar**, os membros nos cartões da página Instâncias, as outras apps do grupo com um interruptor para cada permissão entre as apps e **Devolver backups às apps**, e o cartão **Relay** com as suas três formas e **O que o relay vê**. Vê [Emparelhar instâncias](offsite-recovery.md#pairing) e [Outras apps do grupo](offsite-recovery.md#fortress).
 
 ## Integrações {#integrations}
 
@@ -90,7 +90,7 @@ Várias coisas precisam de uma palavra-passe de acesso, como o kit de recuperaç
 
 - **App para Android**: o APK da versão que o teu servidor corre, com um código QR, e a entrada no F-Droid. Vê [Aplicação Android](android.md#install).
 - **ParleyPort**: o container de relay com o seu template Unraid e o comando Docker que o inicia.
-- **TollRoll**: um único mosaico no painel do Unraid para o BombVault e as outras apps da tua fortaleza. Instala-o a partir das Community Applications e deixa-o entrar na fortaleza. Lê as apps através da fortaleza e não precisa de token. Vê [A fortaleza](offsite-recovery.md#fortress).
+- **TollRoll**: um único mosaico no painel do Unraid para o BombVault e as outras apps do teu grupo. Instala-o a partir das Community Applications e deixa-o entrar no grupo. Lê as apps através do grupo e não precisa de token. Vê [Outras apps do grupo](offsite-recovery.md#fortress).
 
 ## Sistema {#system}
 

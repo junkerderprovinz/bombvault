@@ -50,7 +50,7 @@ Uma secção com plano próprio não é copiada outra vez no backup total, por i
 
 **Ordem** define a ordem pela qual as execuções agendadas e o backup total copiam containers e VMs. Arrasta uma entrada para o lugar ou usa as setas, e cada movimento é guardado logo. As entradas que deixares sem ordem são copiadas pela mais atrasada primeiro. Um backup único à mão não é afetado.
 
-**Reiniciar após o backup** no mesmo cartão trata dos containers que **Parar outros contentores** parou durante um backup. Arrancam outra vez pela ordem das suas dependências, e com **Aguardar que as dependências estejam saudáveis antes de iniciar o seguinte** cada um tem de se declarar saudável ou em execução antes de o seguinte arrancar. **Tempo limite de saúde por contentor (segundos)** limita a espera, 120 por predefinição, num intervalo de 5 a 3600.
+Reiniciar após o backup no mesmo cartão trata dos containers que **Parar outros contentores** parou durante um backup. Arrancam outra vez pela ordem das suas dependências, e com **Aguardar que as dependências estejam saudáveis antes de iniciar o seguinte** cada um tem de se declarar saudável ou em execução antes de o seguinte arrancar. **Tempo limite de saúde por contentor (segundos)** limita a espera, 120 por predefinição, num intervalo de 5 a 3600.
 
 ## Instantâneo em vez de parar {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ Uma mensagem por container atualizado define-se em **Definições, Notificaçõe
 
 ## Inatividade antes do backup {#idle}
 
-A parte **Inatividade antes do backup** define quando uma aplicação conta como inativa para um container cujo backup agendado espera por isso: **CPU abaixo de (% de um núcleo)**, **Tráfego abaixo de (Mbit/s)** e **Durante pelo menos (min)**. Um servidor multimédia conta como inativo quando não está a transmitir, e para um container na rede do host só conta o CPU. A espera em si define-se em cada container, vê [Quando a aplicação está ocupada](backups.md#app-busy).
+O cartão **Inatividade antes do backup** define quando uma aplicação conta como inativa para um container cujo backup agendado espera por isso: **CPU abaixo de (% de um núcleo)**, **Tráfego abaixo de (Mbit/s)** e **Durante pelo menos (min)**. Um servidor multimédia conta como inativo quando não está a transmitir, e para um container na rede do host só conta o CPU. A espera em si define-se em cada container, vê [Quando a aplicação está ocupada](backups.md#app-busy).
 
 ## Um plano próprio para uma entrada {#own-plan}
 

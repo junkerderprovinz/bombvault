@@ -24,7 +24,7 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 
 ## Aikataulut {#schedule}
 
-**Viikko**, **Täysvarmuuskopio** kohtineen **Milloin varmuuskopiot ajetaan**, **Aja väliin jääneet varmuuskopiot käynnistyksen jälkeen** ja **Komennot ennen ja jälkeen**, **Aikataulut osioittain** kohtineen **Etäkopiot osioittain**, **Aikataulutetut merkinnät**, **Järjestys** kohtineen **Uudelleenkäynnistys varmuuskopioinnin jälkeen**, **Kontit** kohtineen **Pysäytä ZFS:llä olevat kontit vain tilannevedoksen ajaksi**, **Päivitykset varmuuskopioinnin jälkeen** ja **Joutilaisuus ennen varmuuskopiota**. Katso [Aikataulut](schedules.md).
+**Viikko**, **Täysvarmuuskopio**, **Aikataulut osioittain**, **Etäkopiot osioittain**, **Aikataulutetut merkinnät**, **Järjestys**, **Kontit** ja **Joutilaisuus ennen varmuuskopiota**. Katso [Aikataulut](schedules.md).
 
 ## Kohteet {#storage-locations}
 
@@ -33,9 +33,9 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 - **Tunnukset**: tallennetut tunnukset oletustähtineen, katso [Tunnukset](offsite-recovery.md#sign-ins).
 - **Kohteet osioittain**: 3-2-1-kulku, jossa jokainen rivi on kytkin, katso [Osioiden oletukset](offsite-recovery.md#placement-defaults).
 - **Arkistot**: yksittäisille merkinnöille tehdyt repot, katso [Sijoittelu merkinnän mukaan](offsite-recovery.md#placement).
-- **Kuinka kauan säilytetään** osoittaa kohteisiin, joissa säilytys asetetaan, ja **Esikatselu** näyttää **Mitä seuraava ajo poistaisi**, repoa ja merkintää kohti, ennen kuin se tapahtuu. Se ei muuta eikä lukitse mitään, joten se vastaa myös varmuuskopion ollessa käynnissä.
+- **Kuinka kauan säilytetään** näyttää **Mitä seuraava ajo poistaisi**, repoa ja merkintää kohti, ennen kuin se tapahtuu. Se ei muuta eikä lukitse mitään, joten se vastaa myös varmuuskopion ollessa käynnissä.
 - **Etäkopiot**: yksi rivi osiota kohti, kohdilla **Testaa yhteys**, **Replikoi nyt** ja **Määritä** tai **Muokkaa**, katso [Etäkopiot](offsite-recovery.md#off-site-copies).
-    - **Etäkaistanleveys**: **Lähetysraja (KiB/s)** ja **Latausraja (KiB/s)** kaikille kopioille. 0 tarkoittaa rajatonta.
+- **Etäkaistanleveys**: **Lähetysraja (KiB/s)** ja **Latausraja (KiB/s)** kaikille kopioille. 0 tarkoittaa rajatonta.
 
 **Suoratoisto**-kortti, joka laskee lähetysrajaa, kun Plex, Jellyfin tai Emby striimaa, on Kohteet-sivulla itsellään.
 
@@ -76,7 +76,7 @@ Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tal
 
 ## Pariliitos {#pairing}
 
-**Pariliitos** vaihekortteineen sekä **Luo lause** tai **Syötä lause**. Kun BombVaultilla on lause, **Tämä instanssi** -kortissa ovat sen nimi, **Näytä lause** ja **Vaihda**, ja samat sanat tuovat mukaan instanssisi, puhelimesi ja perheen muut sovellukset. **Poistu linnoituksesta** vie tämän instanssin toisella painalluksella toistaiseksi pois linnoituksesta, ja **Liity uudelleen** tuo sen takaisin. **Poistu** on kohdassa **Tämä palvelin ryhmässä** ja poistuu myös ryhmästä. Sen alla ovat laitteet, jotka odottavat **Hyväksy**-painallusta, jäsenet Ilmentymät-sivun kortteina, linnoituksen muut sovellukset, joissa on kytkin jokaiselle sovellusten väliselle luvalle ja **Palauta varmuuskopiot sovelluksille**, sekä **Rele**-kortti kolmine muotoineen ja **Mitä rele näkee**. Katso [Ilmentymien pariliitos](offsite-recovery.md#pairing) ja [Linnoitus](offsite-recovery.md#fortress).
+**Pariliitos** vaihekortteineen sekä **Luo lause** tai **Syötä lause**. Kun BombVaultilla on lause, **Tämä instanssi** -kortissa ovat sen nimi, **Näytä lause** ja **Vaihda**, ja samat sanat tuovat mukaan instanssisi, puhelimesi ja perheen muut sovellukset. **Poistu ryhmästä** ottaa BombVault pois ryhmästä. Pariutus muiden laitteidesi ja sovellustesi kanssa päättyy. Sen alla ovat laitteet, jotka odottavat **Hyväksy**-painallusta, jäsenet Ilmentymät-sivun kortteina, ryhmän muut sovellukset, joissa on kytkin jokaiselle sovellusten väliselle luvalle ja **Palauta varmuuskopiot sovelluksille**, sekä **Rele**-kortti kolmine muotoineen ja **Mitä rele näkee**. Katso [Ilmentymien pariliitos](offsite-recovery.md#pairing) ja [Ryhmän muut sovellukset](offsite-recovery.md#fortress).
 
 ## Integraatiot {#integrations}
 
@@ -90,7 +90,7 @@ Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tal
 
 - **Android-sovellus**: palvelimesi ajaman version APK QR-koodilla ja F-Droid-listaus. Katso [Android-sovellus](android.md#install).
 - **ParleyPort**: relekontti Unraid-malleineen ja Docker-komento, joka sen käynnistää.
-- **TollRoll**: yksi ruutu Unraidin kojelaudalla BombVaultille ja linnoituksesi muille sovelluksille. Asenna se Community Applicationsista ja anna sen liittyä linnoitukseen. Se lukee sovelluksia linnoituksen kautta eikä tarvitse tokenia. Katso [Linnoitus](offsite-recovery.md#fortress).
+- **TollRoll**: yksi ruutu Unraidin kojelaudalla BombVaultille ja ryhmäsi muille sovelluksille. Asenna se Community Applicationsista ja anna sen liittyä ryhmään. Se lukee sovelluksia ryhmän kautta eikä tarvitse tokenia. Katso [Ryhmän muut sovellukset](offsite-recovery.md#fortress).
 
 ## Järjestelmä {#system}
 

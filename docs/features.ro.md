@@ -84,8 +84,8 @@ Un server MCP încorporat lasă un asistent să citească starea backupurilor, a
 ## Aplicații și însoțitori {#apps}
 
 - **Aplicația Android**: face copia telefonului tău, cu sau fără server, și controlează serverele grupului tău. [Aplicația Android](android.md)
-- **Fortăreața**: BombVault se alătură celorlalte aplicații ale familiei. ShipLog și TowerTorch cer o copie de rezervă înainte să schimbe un container, FireSquire verifică când a primit stickul flash ultima copie de rezervă, iar aplicațiile care își pot face singure copia de rezervă i-o predau lui BombVault. [Fortăreața](offsite-recovery.md#fortress)
-- **TollRoll**: o singură placă pe Dashboardul Unraid pentru BombVault și celelalte aplicații ale fortăreței tale. [Aplicații](settings.md#apps)
+- **Alte aplicații din grup**: BombVault se alătură celorlalte aplicații ale familiei. ShipLog și TowerTorch cer o copie de rezervă înainte să schimbe un container, FireSquire verifică când a primit stickul flash ultima copie de rezervă, iar aplicațiile care își pot face singure copia de rezervă i-o predau lui BombVault. [Alte aplicații din grup](offsite-recovery.md#fortress)
+- **TollRoll**: o singură placă pe Dashboardul Unraid pentru BombVault și celelalte aplicații ale grupului tău. [Aplicații](settings.md#apps)
 - **Jurnal de activitate încorporabil** pentru dashboarduri precum Homepage sau Heimdall. [Widget pentru dashboard](api.md#dashboard-widget)
 
 ## Altele {#other}

@@ -24,7 +24,7 @@ BombVault hält das Aussehen auf dem Server. Ein Browser, der zum ersten Mal kom
 
 ## Zeitplan {#schedule}
 
-**Woche**, **Gesamtsicherung** mit **Wann gesichert wird**, **Verpasste Sicherungen nach dem Start nachholen** und **Befehle vorher und nachher**, **Pläne pro Bereich** mit **Off-site-Kopien pro Bereich**, **Einträge im Zeitplan**, **Reihenfolge** mit **Neustart nach der Sicherung**, **Container** mit **Container auf ZFS nur für einen Snapshot stoppen**, **Updates nach der Sicherung** und **Ruhe vor der Sicherung**. Siehe [Zeitpläne](schedules.md).
+**Woche**, **Gesamtsicherung**, **Pläne pro Bereich**, **Off-site-Kopien pro Bereich**, **Einträge im Zeitplan**, **Reihenfolge**, **Container** und **Ruhe vor der Sicherung**. Siehe [Zeitpläne](schedules.md).
 
 ## Speicherorte {#storage-locations}
 
@@ -33,9 +33,9 @@ BombVault hält das Aussehen auf dem Server. Ein Browser, der zum ersten Mal kom
 - **Zugangsdaten**: die gespeicherten Zugangsdaten mit dem Standardstern, siehe [Zugangsdaten](offsite-recovery.md#sign-ins).
 - **Speicherorte je Bereich**: der 3-2-1-Ablauf, in dem jede Zeile ein Schalter ist, siehe [Vorgaben pro Bereich](offsite-recovery.md#placement-defaults).
 - **Repositories**: Repositories, die für einzelne Einträge angelegt wurden, siehe [Zuordnung pro Eintrag](offsite-recovery.md#placement).
-- **Wie lange aufheben** verweist auf die Speicherorte, wo die Aufbewahrung eingestellt wird, und **Vorschau** zeigt **Was der nächste Lauf entfernen würde**, pro Repository und pro Eintrag, bevor es passiert. Sie ändert und sperrt nichts und antwortet daher auch, während eine Sicherung läuft.
+- **Wie lange aufheben** zeigt **Was der nächste Lauf entfernen würde**, pro Repository und pro Eintrag, bevor es passiert. Dabei wird nichts geändert und nichts gesperrt, du bekommst die Antwort also auch, während eine Sicherung läuft.
 - **Off-site-Kopien**: eine Zeile pro Bereich mit **Verbindung testen**, **Jetzt replizieren** und **Einrichten** oder **Bearbeiten**, siehe [Off-site-Kopien](offsite-recovery.md#off-site-copies).
-    - **Off-site-Bandbreite**: **Upload-Limit (KiB/s)** und **Download-Limit (KiB/s)** für jede Kopie. 0 heißt unbegrenzt.
+- **Off-site-Bandbreite**: **Upload-Limit (KiB/s)** und **Download-Limit (KiB/s)** für jede Kopie. 0 heißt unbegrenzt.
 
 Die Karte **Streaming**, die das Upload-Limit senkt, während Plex, Jellyfin oder Emby streamen, liegt auf der Seite Speicherorte selbst.
 
@@ -76,7 +76,7 @@ Mehreres braucht ein Login-Passwort, etwa das Recovery-Kit und Schlüsselhinterl
 
 ## Kopplung {#pairing}
 
-**Kopplung** mit den Schrittkarten und **Phrase generieren** oder **Phrase eingeben**. Sobald BombVault eine Phrase hat, enthält die Karte **Diese Instanz** ihren Namen, **Phrase zeigen** und **Ändern**, und dieselben Wörter holen deine Instanzen, deine Handys und die anderen Apps der Familie herein. **Festung verlassen** nimmt diese Instanz nach einem zweiten Druck vorerst aus der Festung, und **Wieder beitreten** holt sie zurück. **Verlassen** steht unter **Dieser Server in der Gruppe** und verlässt auch die Gruppe. Darunter kommen die Geräte, die auf **Freigeben** warten, die Mitglieder als die Karten der Seite Instanzen, die anderen Apps der Festung mit einem Schalter für jede Erlaubnis zwischen den Apps und **Sicherungen an Apps zurückgeben**, und die Karte **Relay** mit ihren drei Formen und **Was das Relay sieht**. Siehe [Instanzen koppeln](offsite-recovery.md#pairing) und [Die Festung](offsite-recovery.md#fortress).
+**Kopplung** mit den Schrittkarten und **Phrase generieren** oder **Phrase eingeben**. Sobald BombVault eine Phrase hat, enthält die Karte **Diese Instanz** ihren Namen, **Phrase zeigen** und **Ändern**, und dieselben Wörter holen deine Instanzen, deine Handys und die anderen Apps der Familie herein. **Gruppe verlassen** nimmt BombVault aus der Gruppe, und die Kopplung mit deinen anderen Geräten und Apps endet. Darunter kommen die Geräte, die auf **Freigeben** warten, die Mitglieder als die Karten der Seite Instanzen, die anderen Apps der Gruppe mit einem Schalter für jede Erlaubnis zwischen den Apps und **Sicherungen an Apps zurückgeben**, und die Karte **Relay** mit ihren drei Formen und **Was das Relay sieht**. Siehe [Instanzen koppeln](offsite-recovery.md#pairing) und [Weitere Apps der Gruppe](offsite-recovery.md#fortress).
 
 ## Anbindungen {#integrations}
 
@@ -90,7 +90,7 @@ Mehreres braucht ein Login-Passwort, etwa das Recovery-Kit und Schlüsselhinterl
 
 - **Android-App**: die APK für die Version, die dein Server betreibt, mit einem QR-Code, und der F-Droid-Eintrag. Siehe [Android-App](android.md#install).
 - **ParleyPort**: der Relay-Container mit seinem Unraid-Template und dem Docker-Befehl, der ihn startet.
-- **TollRoll**: eine Kachel im Unraid-Dashboard für BombVault und die anderen Apps deiner Festung. Installiere es aus den Community Applications und lass es der Festung beitreten. Es liest die Apps über die Festung und braucht kein Token. Siehe [Die Festung](offsite-recovery.md#fortress).
+- **TollRoll**: eine Kachel im Unraid-Dashboard für BombVault und die anderen Apps deiner Gruppe. Installiere es aus den Community Applications und lass es der Gruppe beitreten. Es liest die Apps über die Gruppe und braucht kein Token. Siehe [Weitere Apps der Gruppe](offsite-recovery.md#fortress).
 
 ## System {#system}
 

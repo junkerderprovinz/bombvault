@@ -50,7 +50,7 @@ Osiota, jolla on oma aikataulu, ei varmuuskopioida uudelleen täysvarmuuskopioss
 
 **Järjestys** asettaa järjestyksen, jossa ajastetut ajot ja täysvarmuuskopio varmuuskopioivat kontit ja virtuaalikoneet. Vedä merkintä paikalleen tai käytä nuolia, ja jokainen siirto tallentuu heti. Merkinnät, joita et järjestä, varmuuskopioidaan eniten myöhässä oleva ensin. Yksittäinen käsin tehty varmuuskopio ei vaikuta tähän.
 
-**Uudelleenkäynnistys varmuuskopioinnin jälkeen** samalla kortilla koskee kontteja, jotka **Pysäytä muut säiliöt** pysäytti varmuuskopioinnin ajaksi. Ne käynnistyvät uudelleen riippuvuusjärjestyksessään, ja kun **Odota, että riippuvuudet ovat kunnossa, ennen seuraavan käynnistämistä** on päällä, jokaisen on raportoitava olevansa kunnossa tai käynnissä, ennen kuin seuraava käynnistyy. **Säiliökohtainen kunnon aikakatkaisu (sekuntia)** rajoittaa odotuksen, oletuksena 120, välillä 5-3600.
+Uudelleenkäynnistys varmuuskopioinnin jälkeen samalla kortilla koskee kontteja, jotka **Pysäytä muut säiliöt** pysäytti varmuuskopioinnin ajaksi. Ne käynnistyvät uudelleen riippuvuusjärjestyksessään, ja kun **Odota, että riippuvuudet ovat kunnossa, ennen seuraavan käynnistämistä** on päällä, jokaisen on raportoitava olevansa kunnossa tai käynnissä, ennen kuin seuraava käynnistyy. **Säiliökohtainen kunnon aikakatkaisu (sekuntia)** rajoittaa odotuksen, oletuksena 120, välillä 5-3600.
 
 ## Tilannevedos pysäytyksen sijaan {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ Viesti päivitettyä konttia kohti asetetaan kohdassa **Asetukset, Ilmoitukset**
 
 ## Joutilaisuus ennen varmuuskopiota {#idle}
 
-**Joutilaisuus ennen varmuuskopiota** -osa asettaa, milloin sovellus lasketaan joutilaaksi kontille, jonka ajastettu varmuuskopio odottaa sitä: **Suoritin alle (% ytimestä)**, **Liikenne alle (Mbit/s)** ja **Vähintään (min)**. Mediapalvelin lasketaan joutilaaksi, kun se ei striimaa, ja isäntäverkossa olevalle kontille vain suoritin ratkaisee. Itse odotus asetetaan jokaiselle kontille, katso [Kun sovellus on kiireinen](backups.md#app-busy).
+**Joutilaisuus ennen varmuuskopiota** -kortti asettaa, milloin sovellus lasketaan joutilaaksi kontille, jonka ajastettu varmuuskopio odottaa sitä: **Suoritin alle (% ytimestä)**, **Liikenne alle (Mbit/s)** ja **Vähintään (min)**. Mediapalvelin lasketaan joutilaaksi, kun se ei striimaa, ja isäntäverkossa olevalle kontille vain suoritin ratkaisee. Itse odotus asetetaan jokaiselle kontille, katso [Kun sovellus on kiireinen](backups.md#app-busy).
 
 ## Oma aikataulu yhdelle merkinnälle {#own-plan}
 

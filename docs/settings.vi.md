@@ -24,7 +24,7 @@ BombVault giữ giao diện trên máy chủ. Một trình duyệt lần đầu 
 
 ## Lịch trình {#schedule}
 
-**Tuần**, **Sao lưu toàn bộ** với **Khi nào sao lưu chạy**, **Chạy bù các bản sao lưu bị bỏ lỡ sau khi khởi động** và **Lệnh trước và sau**, **Lịch trình theo phần** với **Bản sao ngoài site theo phần**, **Mục trong lịch trình**, **Thứ tự** với **Khởi động lại sau khi sao lưu**, **Containers** với **Chỉ dừng container trên ZFS để chụp ảnh**, **Cập nhật sau khi sao lưu** và **Rảnh trước khi sao lưu**. Xem [Lịch trình](schedules.md).
+**Tuần**, **Sao lưu toàn bộ**, **Lịch trình theo phần**, **Bản sao ngoài site theo phần**, **Mục trong lịch trình**, **Thứ tự**, **Containers** và **Rảnh trước khi sao lưu**. Xem [Lịch trình](schedules.md).
 
 ## Đích sao lưu {#storage-locations}
 
@@ -33,9 +33,9 @@ BombVault giữ giao diện trên máy chủ. Một trình duyệt lần đầu 
 - **Thông tin đăng nhập**: các thông tin đăng nhập đã lưu với ngôi sao mặc định, xem [Thông tin đăng nhập](offsite-recovery.md#sign-ins).
 - **Đích theo phần**: luồng 3-2-1, nơi mỗi dòng là một công tắc, xem [Mặc định theo phần](offsite-recovery.md#placement-defaults).
 - **Kho**: các kho được tạo cho từng mục, xem [Vị trí theo từng mục](offsite-recovery.md#placement).
-- **Giữ trong bao lâu** chỉ tới các đích sao lưu, nơi chính sách lưu giữ được đặt, và **Xem trước** hiện **Những gì lần chạy tới sẽ xóa**, theo từng kho và từng mục, trước khi nó xảy ra. Nó không thay đổi hay khóa gì cả, nên trả lời được ngay cả khi một bản sao lưu đang chạy.
+- **Giữ trong bao lâu** hiện **Những gì lần chạy tới sẽ xóa**, theo từng kho và từng mục, trước khi nó xảy ra. Nó không thay đổi hay khóa gì cả, nên trả lời được ngay cả khi một bản sao lưu đang chạy.
 - **Bản sao ngoài site**: mỗi phần một dòng với **Kiểm tra kết nối**, **Sao chép ngay** và **Thiết lập** hoặc **Chỉnh sửa**, xem [Bản sao ngoài site](offsite-recovery.md#off-site-copies).
-    - **Băng thông off-site**: **Giới hạn tải lên (KiB/s)** và **Giới hạn tải xuống (KiB/s)** cho mọi bản sao. 0 nghĩa là không giới hạn.
+- **Băng thông off-site**: **Giới hạn tải lên (KiB/s)** và **Giới hạn tải xuống (KiB/s)** cho mọi bản sao. 0 nghĩa là không giới hạn.
 
 Thẻ **Phát trực tuyến**, giảm giới hạn tải lên khi Plex, Jellyfin hoặc Emby đang phát, nằm ngay trên trang Đích sao lưu.
 
@@ -76,7 +76,7 @@ Một số việc cần mật khẩu đăng nhập, chẳng hạn bộ khôi ph�
 
 ## Ghép nối {#pairing}
 
-**Ghép nối** với các thẻ từng bước và **Tạo cụm từ** hoặc **Nhập cụm từ**. Khi BombVault đã có cụm từ, thẻ **Phiên bản này** chứa tên của nó, **Hiện cụm từ** và **Đổi**, và cùng những từ đó đưa các phiên bản, điện thoại của bạn và các ứng dụng khác trong gia đình vào. **Rời pháo đài** tạm đưa phiên bản này ra khỏi pháo đài sau lần nhấn thứ hai, và **Tham gia lại** đưa nó trở lại. **Rời đi** nằm dưới **Máy chủ này trong nhóm** và rời cả nhóm. Bên dưới là các thiết bị đang chờ **Duyệt**, các thành viên dưới dạng các thẻ của trang Phiên bản, các ứng dụng khác trong pháo đài với một công tắc cho mỗi quyền giữa các ứng dụng và **Trả bản sao lưu về cho ứng dụng**, và thẻ **Relay** với ba dạng của nó và **Những gì relay thấy**. Xem [Ghép nối các phiên bản](offsite-recovery.md#pairing) và [Pháo đài](offsite-recovery.md#fortress).
+**Ghép nối** với các thẻ từng bước và **Tạo cụm từ** hoặc **Nhập cụm từ**. Khi BombVault đã có cụm từ, thẻ **Phiên bản này** chứa tên của nó, **Hiện cụm từ** và **Đổi**, và cùng những từ đó đưa các phiên bản, điện thoại của bạn và các ứng dụng khác trong gia đình vào. **Rời nhóm** đưa BombVault ra khỏi nhóm. Việc ghép nối với các thiết bị và ứng dụng khác của bạn sẽ kết thúc. Bên dưới là các thiết bị đang chờ **Duyệt**, các thành viên dưới dạng các thẻ của trang Phiên bản, các ứng dụng khác trong nhóm với một công tắc cho mỗi quyền giữa các ứng dụng và **Trả bản sao lưu về cho ứng dụng**, và thẻ **Relay** với ba dạng của nó và **Những gì relay thấy**. Xem [Ghép nối các phiên bản](offsite-recovery.md#pairing) và [Các ứng dụng khác trong nhóm](offsite-recovery.md#fortress).
 
 ## Tích hợp {#integrations}
 
@@ -90,7 +90,7 @@ Một số việc cần mật khẩu đăng nhập, chẳng hạn bộ khôi ph�
 
 - **Ứng dụng Android**: APK cho bản phát hành mà máy chủ của bạn đang chạy kèm mã QR, và mục trên F-Droid. Xem [Ứng dụng Android](android.md#install).
 - **ParleyPort**: container relay với mẫu Unraid của nó và lệnh Docker để khởi động nó.
-- **TollRoll**: một ô duy nhất trên Dashboard của Unraid cho BombVault và các ứng dụng khác trong pháo đài của bạn. Hãy cài nó từ Community Applications rồi cho nó vào pháo đài. Nó đọc các ứng dụng qua pháo đài và không cần mã thông báo. Xem [Pháo đài](offsite-recovery.md#fortress).
+- **TollRoll**: một ô duy nhất trên Dashboard của Unraid cho BombVault và các ứng dụng khác trong nhóm của bạn. Hãy cài nó từ Community Applications rồi cho nó vào nhóm. Nó đọc các ứng dụng qua nhóm và không cần mã thông báo. Xem [Các ứng dụng khác trong nhóm](offsite-recovery.md#fortress).
 
 ## Hệ thống {#system}
 

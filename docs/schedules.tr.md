@@ -50,7 +50,7 @@ Kendi planı olan bir bölüm tam yedeklemede yeniden yedeklenmez, yani hiçbir 
 
 **Sıra**, zamanlanmış çalıştırmaların ve tam yedeklemenin konteynerleri ve VM'leri hangi sırayla yedekleyeceğini belirler. Bir ögeyi yerine sürükle ya da oklarla taşı, her hareket hemen kaydedilir. Sıralamadığın ögeler en çok gecikmiş olandan başlayarak yedeklenir. Elle alınan tek bir yedek bundan etkilenmez.
 
-Aynı karttaki **Yedeklemeden sonra yeniden başlatma**, bir yedekleme sırasında **Diğer konteynerleri durdur**'un kapattığı konteynerleri kapsar. Bağımlılık sırasına göre yeniden başlarlar ve **Sonrakini başlatmadan önce bağımlılıkların sağlıklı olmasını bekle** ile her biri, sonraki başlamadan önce sağlıklı ya da çalışıyor bildirmelidir. **Konteyner başına sağlık zaman aşımı (saniye)** beklemeyi sınırlar, varsayılan 120, 5 ile 3600 arasında.
+Aynı karttaki Yedeklemeden sonra yeniden başlatma, bir yedekleme sırasında **Diğer konteynerleri durdur**'un kapattığı konteynerleri kapsar. Bağımlılık sırasına göre yeniden başlarlar ve **Sonrakini başlatmadan önce bağımlılıkların sağlıklı olmasını bekle** ile her biri, sonraki başlamadan önce sağlıklı ya da çalışıyor bildirmelidir. **Konteyner başına sağlık zaman aşımı (saniye)** beklemeyi sınırlar, varsayılan 120, 5 ile 3600 arasında.
 
 ## Durdurma yerine anlık görüntü {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ Güncellenen her konteyner için bir mesaj, **Ayarlar, Bildirimler** altında **
 
 ## Yedek öncesi boşta kalma {#idle}
 
-**Yedek öncesi boşta kalma** kısmı, zamanlanmış yedeği onu bekleyen bir konteyner için bir uygulamanın ne zaman boşta sayılacağını belirler: **CPU şunun altında (bir çekirdeğin %)**, **Trafik şunun altında (Mbit/s)** ve **En az (dk)**. Bir medya sunucusu yayın yapmadığında boşta sayılır, ana makine ağındaki bir konteyner için ise yalnızca CPU sayılır. Bekleme her konteynerde ayarlanır, bkz. [Uygulama meşgulken](backups.md#app-busy).
+**Yedek öncesi boşta kalma** kartı, zamanlanmış yedeği onu bekleyen bir konteyner için bir uygulamanın ne zaman boşta sayılacağını belirler: **CPU şunun altında (bir çekirdeğin %)**, **Trafik şunun altında (Mbit/s)** ve **En az (dk)**. Bir medya sunucusu yayın yapmadığında boşta sayılır, ana makine ağındaki bir konteyner için ise yalnızca CPU sayılır. Bekleme her konteynerde ayarlanır, bkz. [Uygulama meşgulken](backups.md#app-busy).
 
 ## Tek bir öge için kendi plan {#own-plan}
 

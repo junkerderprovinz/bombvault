@@ -24,7 +24,7 @@ BombVault drží vzhled na serveru. Prohlížeč, který přijde poprvé, ho př
 
 ## Plán {#schedule}
 
-**Týden**, **Úplná záloha** s **Kdy zálohy běží**, **Dohnat zmeškané zálohy po startu** a **Příkazy před a po**, **Plány podle sekcí** s **Kopie mimo lokalitu podle sekcí**, **Naplánované položky**, **Pořadí** s **Restart po záloze**, **Kontejnery** s **Kontejnery na ZFS zastavit jen kvůli snímku**, **Aktualizace po záloze** a **Klid před zálohou**. Viz [Plány](schedules.md).
+**Týden**, **Úplná záloha**, **Plány podle sekcí**, **Kopie mimo lokalitu podle sekcí**, **Naplánované položky**, **Pořadí**, **Kontejnery** a **Klid před zálohou**. Viz [Plány](schedules.md).
 
 ## Cíle {#storage-locations}
 
@@ -33,9 +33,9 @@ BombVault drží vzhled na serveru. Prohlížeč, který přijde poprvé, ho př
 - **Přihlašovací údaje**: uložená přihlášení s výchozí hvězdičkou, viz [Přihlašovací údaje](offsite-recovery.md#sign-ins).
 - **Cíle podle sekcí**: tok 3-2-1, kde je každý řádek přepínač, viz [Výchozí nastavení podle sekcí](offsite-recovery.md#placement-defaults).
 - **Repozitáře**: repozitáře vytvořené pro jednotlivé položky, viz [Umístění podle položky](offsite-recovery.md#placement).
-- **Jak dlouho uchovávat** ukazuje na cíle, kde se uchovávání nastavuje, a **Náhled** ukáže **Co by odstranilo příští spuštění**, podle repozitáře a podle položky, než se to stane. Nic nemění a nic nezamyká, takže odpoví i za běhu zálohy.
+- **Jak dlouho uchovávat** ukáže **Co by odstranilo příští spuštění**, podle repozitáře a podle položky, než se to stane. Nic nemění a nic nezamyká, takže odpoví i za běhu zálohy.
 - **Kopie mimo lokalitu**: jeden řádek na sekci s **Otestovat připojení**, **Replikovat nyní** a **Nastavit** nebo **Upravit**, viz [Kopie mimo lokalitu](offsite-recovery.md#off-site-copies).
-    - **Šířka pásma mimo lokalitu**: **Limit nahrávání (KiB/s)** a **Limit stahování (KiB/s)** pro každou kopii. 0 znamená bez omezení.
+- **Šířka pásma mimo lokalitu**: **Limit nahrávání (KiB/s)** a **Limit stahování (KiB/s)** pro každou kopii. 0 znamená bez omezení.
 
 Karta **Streamování**, která snižuje limit nahrávání, zatímco streamuje Plex, Jellyfin nebo Emby, sedí přímo na stránce Cíle.
 
@@ -76,7 +76,7 @@ Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a u
 
 ## Párování {#pairing}
 
-**Párování** s kartami kroků a **Vygenerovat frázi** nebo **Zadat frázi**. Jakmile má BombVault frázi, karta **Tato instance** obsahuje její jméno, **Zobrazit frázi** a **Změnit**, a stejná slova přivedou tvoje instance, tvoje telefony i ostatní aplikace z rodiny. **Opustit pevnost** po druhém stisknutí dočasně vyjme tuto instanci z pevnosti a **Znovu se připojit** ji vrátí. **Opustit** je pod **Tento server ve skupině** a opustí i skupinu. Pod ní jsou zařízení čekající na **Schválit**, členové jako karty ze stránky Instance, ostatní aplikace pevnosti s přepínačem pro každé oprávnění mezi aplikacemi a **Vracet zálohy aplikacím** a karta **Přeposílač** se svými třemi podobami a **Co přeposílač vidí**. Viz [Párování instancí](offsite-recovery.md#pairing) a [Pevnost](offsite-recovery.md#fortress).
+**Párování** s kartami kroků a **Vygenerovat frázi** nebo **Zadat frázi**. Jakmile má BombVault frázi, karta **Tato instance** obsahuje její jméno, **Zobrazit frázi** a **Změnit**, a stejná slova přivedou tvoje instance, tvoje telefony i ostatní aplikace z rodiny. **Opustit skupinu** vyjme BombVault ze skupiny. Spárování s tvými dalšími zařízeními a aplikacemi skončí. Pod ní jsou zařízení čekající na **Schválit**, členové jako karty ze stránky Instance, ostatní aplikace skupiny s přepínačem pro každé oprávnění mezi aplikacemi a **Vracet zálohy aplikacím** a karta **Přeposílač** se svými třemi podobami a **Co přeposílač vidí**. Viz [Párování instancí](offsite-recovery.md#pairing) a [Další aplikace ve skupině](offsite-recovery.md#fortress).
 
 ## Integrace {#integrations}
 
@@ -90,7 +90,7 @@ Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a u
 
 - **Aplikace pro Android**: APK pro vydání, se kterým tvůj server běží, s QR kódem, a záznam v F-Droidu. Viz [Aplikace pro Android](android.md#install).
 - **ParleyPort**: kontejner přeposílače s jeho šablonou pro Unraid a příkazem Dockeru, který ho spustí.
-- **TollRoll**: jedna dlaždice na dashboardu Unraidu pro BombVault a ostatní aplikace tvé pevnosti. Nainstaluj ho z Community Applications a nech ho vstoupit do pevnosti. Aplikace čte přes pevnost a nepotřebuje žádný token. Viz [Pevnost](offsite-recovery.md#fortress).
+- **TollRoll**: jedna dlaždice na dashboardu Unraidu pro BombVault a ostatní aplikace tvé skupiny. Nainstaluj ho z Community Applications a nech ho vstoupit do skupiny. Aplikace čte přes skupinu a nepotřebuje žádný token. Viz [Další aplikace ve skupině](offsite-recovery.md#fortress).
 
 ## Systém {#system}
 

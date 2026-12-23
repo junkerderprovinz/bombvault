@@ -24,7 +24,7 @@ BombVault guarda el aspecto en el servidor. Un navegador que llega por primera v
 
 ## Calendario {#schedule}
 
-**Semana**, **Copia total** con **Cuándo se ejecutan las copias**, **Recuperar copias perdidas tras el arranque** y **Comandos antes y después**, **Calendarios por sección** con **Copias externas por sección**, **Elementos programados**, **Orden** con **Reinicio tras la copia de seguridad**, **Contenedores** con **Detener los contenedores en ZFS solo para una instantánea**, **Actualizaciones tras la copia** e **Inactividad antes de la copia**. Consulta [Calendarios](schedules.md).
+**Semana**, **Copia total**, **Calendarios por sección**, **Copias externas por sección**, **Elementos programados**, **Orden**, **Contenedores** y **Inactividad antes de la copia**. Consulta [Calendarios](schedules.md).
 
 ## Destinos {#storage-locations}
 
@@ -33,9 +33,9 @@ BombVault guarda el aspecto en el servidor. Un navegador que llega por primera v
 - **Credenciales**: las credenciales guardadas con la estrella de la predeterminada, consulta [Credenciales](offsite-recovery.md#sign-ins).
 - **Destinos por sección**: el flujo 3-2-1, donde cada línea es un interruptor, consulta [Valores predeterminados por sección](offsite-recovery.md#placement-defaults).
 - **Repositorios**: repositorios hechos para elementos sueltos, consulta [Destino por elemento](offsite-recovery.md#placement).
-- **Cuánto tiempo conservar** remite a los destinos, donde se fija la retención, y **Vista previa** muestra **Lo que eliminaría la próxima ejecución**, por repositorio y por elemento, antes de que ocurra. No cambia nada y no bloquea nada, así que responde incluso mientras se ejecuta una copia.
+- **Cuánto tiempo conservar** muestra **Lo que eliminaría la próxima ejecución**, por repositorio y por elemento, antes de que ocurra. No cambia nada y no bloquea nada, así que responde incluso mientras se ejecuta una copia.
 - **Copias externas**: una fila por sección con **Probar conexión**, **Replicar ahora** y **Configurar** o **Editar**, consulta [Copias externas](offsite-recovery.md#off-site-copies).
-    - **Ancho de banda externo**: **Límite de subida (KiB/s)** y **Límite de bajada (KiB/s)** para cada copia. 0 significa sin límite.
+- **Ancho de banda externo**: **Límite de subida (KiB/s)** y **Límite de bajada (KiB/s)** para cada copia. 0 significa sin límite.
 
 La tarjeta **Streaming**, que baja el límite de subida mientras Plex, Jellyfin o Emby hacen streaming, está en la propia página Destinos.
 
@@ -76,7 +76,7 @@ Varias cosas requieren una contraseña de acceso, como el kit de recuperación y
 
 ## Emparejamiento {#pairing}
 
-**Emparejamiento** con las tarjetas de pasos y **Generar frase** o **Introducir frase**. En cuanto BombVault tiene una frase, la tarjeta **Esta instancia** reúne su nombre, **Mostrar frase** y **Cambiar**, y las mismas palabras traen tus instancias, tus teléfonos y las demás apps de la familia. **Salir de la fortaleza** saca esta instancia de la fortaleza por ahora tras una segunda pulsación, y **Volver a unirse** la devuelve. **Salir** está bajo **Este servidor en el grupo** y sale también del grupo. Debajo vienen los dispositivos que esperan **Aprobar**, los miembros en las tarjetas de la página Instancias, las demás apps de la fortaleza con un interruptor para cada permiso entre las apps y **Devolver copias a las apps**, y la tarjeta **Repetidor** con sus tres formas y **Qué ve el repetidor**. Consulta [Emparejar instancias](offsite-recovery.md#pairing) y [La fortaleza](offsite-recovery.md#fortress).
+**Emparejamiento** con las tarjetas de pasos y **Generar frase** o **Introducir frase**. En cuanto BombVault tiene una frase, la tarjeta **Esta instancia** reúne su nombre, **Mostrar frase** y **Cambiar**, y las mismas palabras traen tus instancias, tus teléfonos y las demás apps de la familia. **Salir del grupo** saca a BombVault del grupo, y el emparejamiento con tus otros dispositivos y apps termina. Debajo vienen los dispositivos que esperan **Aprobar**, los miembros en las tarjetas de la página Instancias, las demás apps del grupo con un interruptor para cada permiso entre las apps y **Devolver copias a las apps**, y la tarjeta **Repetidor** con sus tres formas y **Qué ve el repetidor**. Consulta [Emparejar instancias](offsite-recovery.md#pairing) y [Otras apps del grupo](offsite-recovery.md#fortress).
 
 ## Integraciones {#integrations}
 
@@ -90,7 +90,7 @@ Varias cosas requieren una contraseña de acceso, como el kit de recuperación y
 
 - **App de Android**: el APK de la versión que ejecuta tu servidor con un código QR, y la ficha de F-Droid. Consulta [App de Android](android.md#install).
 - **ParleyPort**: el contenedor repetidor con su plantilla de Unraid y el comando de Docker que lo inicia.
-- **TollRoll**: un solo mosaico en el panel de Unraid para BombVault y las demás apps de tu fortaleza. Instálalo desde Community Applications y deja que se una a la fortaleza. Lee las apps a través de la fortaleza y no necesita ningún token. Consulta [La fortaleza](offsite-recovery.md#fortress).
+- **TollRoll**: un solo mosaico en el panel de Unraid para BombVault y las demás apps de tu grupo. Instálalo desde Community Applications y deja que se una al grupo. Lee las apps a través del grupo y no necesita ningún token. Consulta [Otras apps del grupo](offsite-recovery.md#fortress).
 
 ## Sistema {#system}
 

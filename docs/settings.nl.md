@@ -24,7 +24,7 @@ BombVault houdt het uiterlijk op de server. Een browser die voor het eerst komt,
 
 ## Planning {#schedule}
 
-**Week**, **Volledige back-up** met **Wanneer back-ups draaien**, **Gemiste back-ups na de start inhalen** en **Opdrachten ervoor en erna**, **Planningen per onderdeel** met **Off-site-kopieën per onderdeel**, **Geplande items**, **Volgorde** met **Herstarten na back-up**, **Containers** met **Containers op ZFS alleen voor een snapshot stoppen**, **Updates na de back-up** en **Rust voor de back-up**. Zie [Planningen](schedules.md).
+**Week**, **Volledige back-up**, **Planningen per onderdeel**, **Off-site-kopieën per onderdeel**, **Geplande items**, **Volgorde**, **Containers** en **Rust voor de back-up**. Zie [Planningen](schedules.md).
 
 ## Bestemmingen {#storage-locations}
 
@@ -33,9 +33,9 @@ BombVault houdt het uiterlijk op de server. Een browser die voor het eerst komt,
 - **Inloggegevens**: de opgeslagen inloggegevens met de standaardster, zie [Inloggegevens](offsite-recovery.md#sign-ins).
 - **Bestemmingen per onderdeel**: de 3-2-1-stroom, waarin elke lijn een schakelaar is, zie [Standaarden per onderdeel](offsite-recovery.md#placement-defaults).
 - **Repository's**: repository's die voor losse items zijn gemaakt, zie [Plaatsing per item](offsite-recovery.md#placement).
-- **Hoe lang bewaren** wijst naar de bestemmingen, waar het bewaarbeleid wordt ingesteld, en **Voorbeeld** toont **Wat de volgende uitvoering zou verwijderen**, per repository en per item, voordat het gebeurt. Het verandert niets en neemt geen lock, dus het antwoordt ook terwijl er een back-up loopt.
+- **Hoe lang bewaren** toont **Wat de volgende uitvoering zou verwijderen**, per repository en per item, voordat het gebeurt. Het verandert niets en neemt geen lock, dus het antwoordt ook terwijl er een back-up loopt.
 - **Offsite-kopieën**: één rij per onderdeel met **Verbinding testen**, **Nu repliceren** en **Instellen** of **Bewerken**, zie [Off-site-kopieën](offsite-recovery.md#off-site-copies).
-    - **Off-site bandbreedte**: **Uploadlimiet (KiB/s)** en **Downloadlimiet (KiB/s)** voor elke kopie. 0 betekent onbeperkt.
+- **Off-site bandbreedte**: **Uploadlimiet (KiB/s)** en **Downloadlimiet (KiB/s)** voor elke kopie. 0 betekent onbeperkt.
 
 De kaart **Streaming**, die de uploadlimiet verlaagt terwijl Plex, Jellyfin of Emby streamen, staat op de pagina Bestemmingen zelf.
 
@@ -76,7 +76,7 @@ Een aantal dingen vraagt om een inlogwachtwoord, zoals de herstelkit en bewaarko
 
 ## Koppeling {#pairing}
 
-**Koppeling** met de stapkaarten en **Frase genereren** of **Frase invoeren**. Zodra BombVault een frase heeft, bevat de kaart **Deze instantie** haar naam, **Frase tonen** en **Wijzigen**, en dezelfde woorden halen je instanties, je telefoons en de andere apps van de familie binnen. **Vesting verlaten** haalt deze instantie na een tweede druk voorlopig uit de vesting, en **Opnieuw meedoen** brengt haar terug. **Verlaten** staat onder **Deze server in de groep** en verlaat ook de groep. Daaronder komen de apparaten die op **Goedkeuren** wachten, de leden als de kaarten van de pagina Instanties, de andere apps van de vesting met een schakelaar voor elke toestemming tussen de apps en **Back-ups teruggeven aan apps**, en de kaart **Relay** met zijn drie vormen en **Wat de relay ziet**. Zie [Instanties koppelen](offsite-recovery.md#pairing) en [De vesting](offsite-recovery.md#fortress).
+**Koppeling** met de stapkaarten en **Frase genereren** of **Frase invoeren**. Zodra BombVault een frase heeft, bevat de kaart **Deze instantie** haar naam, **Frase tonen** en **Wijzigen**, en dezelfde woorden halen je instanties, je telefoons en de andere apps van de familie binnen. **Groep verlaten** haalt BombVault uit de groep. De koppeling met je andere apparaten en apps stopt. Daaronder komen de apparaten die op **Goedkeuren** wachten, de leden als de kaarten van de pagina Instanties, de andere apps van de groep met een schakelaar voor elke toestemming tussen de apps en **Back-ups teruggeven aan apps**, en de kaart **Relay** met zijn drie vormen en **Wat de relay ziet**. Zie [Instanties koppelen](offsite-recovery.md#pairing) en [Andere apps in de groep](offsite-recovery.md#fortress).
 
 ## Integraties {#integrations}
 
@@ -90,7 +90,7 @@ Een aantal dingen vraagt om een inlogwachtwoord, zoals de herstelkit en bewaarko
 
 - **Android-app**: de APK voor de release die je server draait met een QR-code, en de vermelding op F-Droid. Zie [Android-app](android.md#install).
 - **ParleyPort**: de relaycontainer met zijn Unraid-template en de Docker-opdracht die hem start.
-- **TollRoll**: één tegel op het Unraid-dashboard voor BombVault en de andere apps van je vesting. Installeer het via Community Applications en laat het bij de vesting aansluiten. Het leest de apps via de vesting en heeft geen token nodig. Zie [De vesting](offsite-recovery.md#fortress).
+- **TollRoll**: één tegel op het Unraid-dashboard voor BombVault en de andere apps van je groep. Installeer het via Community Applications en laat het bij de groep aansluiten. Het leest de apps via de groep en heeft geen token nodig. Zie [Andere apps in de groep](offsite-recovery.md#fortress).
 
 ## Systeem {#system}
 

@@ -50,7 +50,7 @@ Ett avsnitt med en egen plan säkerhetskopieras inte igen i den totala säkerhet
 
 **Ordning** bestämmer i vilken ordning schemalagda körningar och den totala säkerhetskopian säkerhetskopierar containrar och VM:ar. Dra en post på plats eller använd pilarna, och varje flytt sparas direkt. Poster du lämnar utan ordning säkerhetskopieras med den mest försenade först. En enskild säkerhetskopiering för hand påverkas inte.
 
-**Starta om efter säkerhetskopiering** på samma kort gäller de containrar som **Stoppa andra containrar** tog ner under en säkerhetskopiering. De startar igen i sin beroendeordning, och med **Vänta tills beroenden är felfria innan nästa startas** måste var och en rapportera frisk eller körande innan nästa startar. **Hälsotimeout per container (sekunder)** begränsar väntan, 120 som standard, i intervallet 5 till 3600.
+Starta om efter säkerhetskopiering på samma kort gäller de containrar som **Stoppa andra containrar** tog ner under en säkerhetskopiering. De startar igen i sin beroendeordning, och med **Vänta tills beroenden är felfria innan nästa startas** måste var och en rapportera frisk eller körande innan nästa startar. **Hälsotimeout per container (sekunder)** begränsar väntan, 120 som standard, i intervallet 5 till 3600.
 
 ## Ögonblicksbild i stället för stopp {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ Ett meddelande per uppdaterad container ställs in under **Inställningar, Avise
 
 ## Vila före säkerhetskopia {#idle}
 
-Delen **Vila före säkerhetskopia** bestämmer när en app räknas som i vila för en container vars schemalagda säkerhetskopiering väntar på den: **CPU under (% av en kärna)**, **Trafik under (Mbit/s)** och **I minst (min)**. En mediaserver räknas som i vila när den inte strömmar, och för en container på värdnätverket räknas bara CPU. Själva väntan ställs in på varje container, se [När appen är upptagen](backups.md#app-busy).
+Kortet **Vila före säkerhetskopia** bestämmer när en app räknas som i vila för en container vars schemalagda säkerhetskopiering väntar på den: **CPU under (% av en kärna)**, **Trafik under (Mbit/s)** och **I minst (min)**. En mediaserver räknas som i vila när den inte strömmar, och för en container på värdnätverket räknas bara CPU. Själva väntan ställs in på varje container, se [När appen är upptagen](backups.md#app-busy).
 
 ## En egen plan för en post {#own-plan}
 

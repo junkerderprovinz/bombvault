@@ -50,7 +50,7 @@ Een onderdeel met een eigen planning wordt in de volledige back-up niet nog eens
 
 **Volgorde** bepaalt in welke volgorde geplande runs en de volledige back-up containers en VM's back-uppen. Sleep een item op zijn plek of gebruik de pijlen, en elke verplaatsing wordt meteen opgeslagen. Items die je ongeordend laat, worden geback-upt met de langst achterstallige eerst. Een enkele back-up met de hand blijft onaangetast.
 
-**Herstarten na back-up** in dezelfde kaart betreft de containers die **Andere containers stoppen** tijdens een back-up heeft stilgelegd. Ze starten weer in hun afhankelijkheidsvolgorde, en met **Wachten tot afhankelijkheden gezond zijn voordat de volgende start** moet elke container healthy of running melden voordat de volgende start. **Gezondheidstime-out per container (seconden)** begrenst het wachten, standaard 120, in een bereik van 5 tot 3600.
+Herstarten na back-up in dezelfde kaart betreft de containers die **Andere containers stoppen** tijdens een back-up heeft stilgelegd. Ze starten weer in hun afhankelijkheidsvolgorde, en met **Wachten tot afhankelijkheden gezond zijn voordat de volgende start** moet elke container healthy of running melden voordat de volgende start. **Gezondheidstime-out per container (seconden)** begrenst het wachten, standaard 120, in een bereik van 5 tot 3600.
 
 ## Snapshot in plaats van stoppen {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ Een bericht per bijgewerkte container stel je in onder **Instellingen, Meldingen
 
 ## Rust voor de back-up {#idle}
 
-Het gedeelte **Rust voor de back-up** bepaalt wanneer een app als rustig telt voor een container waarvan de geplande back-up erop wacht: **CPU onder (% van een kern)**, **Verkeer onder (Mbit/s)** en **Minstens (min)**. Een mediaserver telt als rustig als hij niet streamt, en voor een container op het hostnetwerk telt alleen de CPU. Het wachten zelf stel je per container in, zie [Als de app bezig is](backups.md#app-busy).
+De kaart **Rust voor de back-up** bepaalt wanneer een app als rustig telt voor een container waarvan de geplande back-up erop wacht: **CPU onder (% van een kern)**, **Verkeer onder (Mbit/s)** en **Minstens (min)**. Een mediaserver telt als rustig als hij niet streamt, en voor een container op het hostnetwerk telt alleen de CPU. Het wachten zelf stel je per container in, zie [Als de app bezig is](backups.md#app-busy).
 
 ## Een eigen planning voor één item {#own-plan}
 

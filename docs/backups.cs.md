@@ -144,7 +144,7 @@ Neúspěšný výpis nezpůsobí selhání zálohy. Objeví se jako vlastní ne�
 ## Příkazy a jiné kontejnery {#commands}
 
 - **Příkazy před a po** běží uvnitř kontejneru přes `sh -c`, například aby vyprázdnily mezipaměť na disk. Příkaz před zálohou, který selže, zálohu přeruší. Příkaz před zálohou, který skončí s kódem 75, plánovanou zálohu místo toho odloží, viz níže.
-- **Zastavit ostatní kontejnery** jmenuje kontejnery, které se mají zastavit, zatímco se zálohuje tento, třeba jeho databáze. Potom se spustí znovu v pořadí podle `depends_on` v Compose a ve výchozím stavu musí každý hlásit, že je zdravý, než nastartuje další. Čekání a jeho časový limit jsou pod **Restart po záloze** na kartě **Pořadí** v **Nastavení, Plán**.
+- **Zastavit ostatní kontejnery** jmenuje kontejnery, které se mají zastavit, zatímco se zálohuje tento, třeba jeho databáze. Potom se spustí znovu v pořadí podle `depends_on` v Compose a ve výchozím stavu musí každý hlásit, že je zdravý, než nastartuje další. Čekání a jeho časový limit jsou pod **Před spuštěním dalšího počkat, až budou závislosti v pořádku** na kartě **Pořadí** v **Nastavení, Plán**.
 - Kontejner, který sdílí síťový, PID nebo IPC namespace s kontejnerem, který se zastavuje, přes `--net=container:` nebo `network_mode: service:` v Compose, se zastaví a spustí s ním, i když není na seznamu, a spustí se až po kontejneru, ke kterému se připojuje. Restartovaný kontejner dostane novou síť a ten, který by zůstal běžet ve staré síti, by měl jen svůj loopback. Samotný seznam zůstane, jak jsi ho nastavil. Pokud takový kontejner nešlo zastavit, běh řekne, že nemá síť, dokud se nerestartuje. Totéž platí pro vlastní kontejner BombVaultu, který se nikdy sám nezastaví a nelze ho dát na seznam.
 - Kontejner, který potom znovu neběží, jmenuje běh i oznámení, i když samotná záloha selhala.
 
@@ -161,7 +161,7 @@ Záloha zastavuje svůj kontejner, takže plánovaná může počkat, zatímco n
 
 Čekající záloha se zapíše jako **Odloženo**, jantarově, a zbytek běhu pokračuje. Přehled, seznam i položka ji ukazují s dalším pokusem a upozornění na zpoždění i stav ochrany na ni čekají do její lhůty. Dostaneš jedno oznámení, když se odloží, a jedno, když skončí, ne jedno za pokus. Pokus počká, zatímco běží jiná záloha, a čekání po restartu pokračuje. Záloha, kterou spustíš sám, vždy běží hned, ať už přes **Zálohovat nyní**, **Zkusit znovu**, výběr, API nebo MCP, a ta, která projde, ukončí čekání, které bylo v běhu.
 
-Záložka Nastavení kontejneru má i starší, jednodušší cestu: **Počkat, až bude aplikace v klidu** s **Čekat nejvýš (hodin)**. Záloha začne, jakmile je aplikace v klidu, což definuje část **Klid před zálohou** v **Nastavení, Plán**. Členové zásobníku Compose, kteří přijdou na řadu ve stejném běhu, čekají společně a čekající záloha nedrží žádný zámek, takže ostatní kontejnery pokračují.
+Záložka Nastavení kontejneru má i starší, jednodušší cestu: **Počkat, až bude aplikace v klidu** s **Čekat nejvýš (hodin)**. Záloha začne, jakmile je aplikace v klidu, což definuje karta **Klid před zálohou** v **Nastavení, Plán**. Členové zásobníku Compose, kteří přijdou na řadu ve stejném běhu, čekají společně a čekající záloha nedrží žádný zámek, takže ostatní kontejnery pokračují.
 
 ![Karta Když je aplikace zaneprázdněná u kontejneru Plex s nastavenou kontrolou aktivity.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![Karta Když je aplikace zaneprázdněná u kontejneru Plex s nastavenou kontrolou aktivity.](assets/screenshots/backups/app-busy-light.png#only-light)

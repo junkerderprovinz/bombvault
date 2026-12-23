@@ -24,7 +24,7 @@ BombVault trzyma wygląd na serwerze. Przeglądarka, która przychodzi pierwszy 
 
 ## Harmonogram {#schedule}
 
-**Tydzień**, **Pełna kopia** z **Kiedy działają kopie**, **Nadrabiaj pominięte kopie zapasowe po starcie** i **Polecenia przed i po**, **Harmonogramy według sekcji** z **Kopie poza siedzibą według sekcji**, **Zaplanowane elementy**, **Kolejność** z **Ponowne uruchomienie po kopii zapasowej**, **Containers** z **Kontenery na ZFS zatrzymuj tylko na czas migawki**, **Aktualizacje po kopii** i **Bezczynność przed kopią**. Zobacz [Harmonogramy](schedules.md).
+**Tydzień**, **Pełna kopia**, **Harmonogramy według sekcji**, **Kopie poza siedzibą według sekcji**, **Zaplanowane elementy**, **Kolejność**, **Containers** i **Bezczynność przed kopią**. Zobacz [Harmonogramy](schedules.md).
 
 ## Miejsca docelowe {#storage-locations}
 
@@ -33,9 +33,9 @@ BombVault trzyma wygląd na serwerze. Przeglądarka, która przychodzi pierwszy 
 - **Dane logowania**: zapisane logowania z gwiazdką domyślną, zobacz [Dane logowania](offsite-recovery.md#sign-ins).
 - **Miejsca docelowe według sekcji**: przepływ 3-2-1, gdzie każda linia jest przełącznikiem, zobacz [Ustawienia domyślne dla sekcji](offsite-recovery.md#placement-defaults).
 - **Repozytoria**: repozytoria utworzone dla pojedynczych elementów, zobacz [Ustawienie dla elementu](offsite-recovery.md#placement).
-- **Jak długo przechowywać** wskazuje miejsca docelowe, gdzie ustawia się przechowywanie, a **Podgląd** pokazuje **Co usunęłoby następne uruchomienie**, dla każdego repozytorium i elementu, zanim to nastąpi. Niczego nie zmienia i niczego nie blokuje, więc odpowiada nawet podczas kopii.
+- **Jak długo przechowywać** pokazuje **Co usunęłoby następne uruchomienie**, dla każdego repozytorium i elementu, zanim to nastąpi. Niczego nie zmienia i niczego nie blokuje, więc odpowiada nawet podczas kopii.
 - **Kopie poza siedzibą**: jeden wiersz na sekcję z **Testuj połączenie**, **Replikuj teraz** i **Skonfiguruj** albo **Edytuj**, zobacz [Kopie poza siedzibą](offsite-recovery.md#off-site-copies).
-    - **Przepustowość poza siedzibą**: **Limit wysyłania (KiB/s)** i **Limit pobierania (KiB/s)** dla każdej kopii. 0 znaczy bez limitu.
+- **Przepustowość poza siedzibą**: **Limit wysyłania (KiB/s)** i **Limit pobierania (KiB/s)** dla każdej kopii. 0 znaczy bez limitu.
 
 Karta **Streaming**, która obniża limit wysyłania, gdy Plex, Jellyfin lub Emby streamują, leży na samej stronie Miejsca docelowe.
 
@@ -76,7 +76,7 @@ Kilka rzeczy wymaga hasła logowania, jak zestaw odzyskiwania i depozyty kluczy.
 
 ## Parowanie {#pairing}
 
-**Parowanie** z kartami kroków i **Wygeneruj frazę** albo **Wpisz frazę**. Gdy BombVault ma już frazę, karta **Ta instancja** zawiera jej nazwę, **Pokaż frazę** i **Zmień**, a te same słowa wprowadzają twoje instancje, twoje telefony i pozostałe aplikacje z rodziny. **Opuść twierdzę** po drugim kliknięciu na razie wyprowadza tę instancję z twierdzy, a **Dołącz ponownie** ją przywraca. **Opuść** jest pod **Ten serwer w grupie** i opuszcza też grupę. Pod nią są urządzenia czekające na **Zatwierdź**, członkowie jako karty ze strony Instancje, inne aplikacje twierdzy z przełącznikiem dla każdego uprawnienia między aplikacjami i **Oddawaj kopie zapasowe aplikacjom** oraz karta **Relay** z jej trzema formami i **Co widzi Relay**. Zobacz [Parowanie instancji](offsite-recovery.md#pairing) i [Twierdza](offsite-recovery.md#fortress).
+**Parowanie** z kartami kroków i **Wygeneruj frazę** albo **Wpisz frazę**. Gdy BombVault ma już frazę, karta **Ta instancja** zawiera jej nazwę, **Pokaż frazę** i **Zmień**, a te same słowa wprowadzają twoje instancje, twoje telefony i pozostałe aplikacje z rodziny. **Opuść grupę** wyjmuje BombVault z grupy. Parowanie z innymi twoimi urządzeniami i aplikacjami się kończy. Pod nią są urządzenia czekające na **Zatwierdź**, członkowie jako karty ze strony Instancje, inne aplikacje grupy z przełącznikiem dla każdego uprawnienia między aplikacjami i **Oddawaj kopie zapasowe aplikacjom** oraz karta **Relay** z jej trzema formami i **Co widzi Relay**. Zobacz [Parowanie instancji](offsite-recovery.md#pairing) i [Inne aplikacje grupy](offsite-recovery.md#fortress).
 
 ## Integracje {#integrations}
 
@@ -90,7 +90,7 @@ Kilka rzeczy wymaga hasła logowania, jak zestaw odzyskiwania i depozyty kluczy.
 
 - **Aplikacja na Androida**: APK dla wydania, na którym działa Twój serwer, z kodem QR i wpisem F-Droid. Zobacz [Aplikacja na Androida](android.md#install).
 - **ParleyPort**: kontener relay z szablonem Unraid i poleceniem Docker, które go uruchamia.
-- **TollRoll**: jeden kafelek na Pulpicie Unraid dla BombVault i pozostałych aplikacji Twojej twierdzy. Zainstaluj go z Community Applications i pozwól mu dołączyć do twierdzy. Odczytuje aplikacje przez twierdzę i nie potrzebuje tokenu. Zobacz [Twierdza](offsite-recovery.md#fortress).
+- **TollRoll**: jeden kafelek na Pulpicie Unraid dla BombVault i pozostałych aplikacji Twojej grupy. Zainstaluj go z Community Applications i pozwól mu dołączyć do grupy. Odczytuje aplikacje przez grupę i nie potrzebuje tokenu. Zobacz [Inne aplikacje grupy](offsite-recovery.md#fortress).
 
 ## System {#system}
 
