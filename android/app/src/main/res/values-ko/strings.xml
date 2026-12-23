@@ -13,7 +13,9 @@
     <string name="engine_channel">이 휴대폰의 BombVault</string>
     <string name="engine_running">백업할 준비가 됐어요. 탭해서 여세요.</string>
     <string name="engine_stop">끄기</string>
-    <string name="notice_channel">백업 경고</string>
+    <string name="notice_kind_failed">백업 실패</string>
+    <string name="notice_kind_overdue">백업 지연</string>
+    <string name="notice_kind_comeback">다시 가져올 앱 데이터</string>
     <string name="notice_failed">마지막 백업에 문제가 있었어요</string>
     <string name="notice_overdue">백업할 때가 지났어요</string>
     <string name="notice_last">마지막 백업 날짜: %1$s</string>

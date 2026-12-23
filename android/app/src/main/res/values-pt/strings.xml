@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault neste telemóvel</string>
     <string name="engine_running">Pronto para cópias de segurança. Toca para abrir.</string>
     <string name="engine_stop">Desligar</string>
-    <string name="notice_channel">Avisos de backup</string>
+    <string name="notice_kind_failed">O backup falhou</string>
+    <string name="notice_kind_overdue">Backup atrasado</string>
+    <string name="notice_kind_comeback">Dados de apps para recuperar</string>
     <string name="notice_failed">Houve um problema no último backup</string>
     <string name="notice_overdue">Seu backup está atrasado</string>
     <string name="notice_last">O último é de %1$s.</string>

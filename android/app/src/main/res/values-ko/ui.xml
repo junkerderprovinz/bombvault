@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">카드는 설정 그룹마다 고유한 면을 줍니다. 카드가 없으면 그룹이 페이지 위에 평평하게 놓입니다.</string>
     <string name="ui_look_density">줄 간격</string>
     <string name="ui_look_density_tip">목록에서 줄의 높이예요.</string>
+    <string name="ui_look_notices">알림</string>
+    <string name="ui_notice_overdue_tip">예정된 백업이 이틀 넘게 늦어지면 알려 드려요.</string>
+    <string name="ui_notice_comeback_tip">BombVault에 데이터가 남아 있는 앱을 설치하면 알려 드려요.</string>
     <string name="ui_look_quiet">조용한 알림</string>
     <string name="ui_look_quiet_tip">저장이나 복사 확인 같은 성공 알림을 숨겨요. 오류와 내가 챙겨야 할 일은 계속 표시돼요.</string>
     <string name="ui_look_hidden">숨긴 안내</string>

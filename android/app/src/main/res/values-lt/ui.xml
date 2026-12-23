@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Kortelės kiekvienai nustatymų grupei suteikia savo paviršių. Be jų grupės guli plokščiai puslapyje.</string>
     <string name="ui_look_density">Tankis</string>
     <string name="ui_look_density_tip">Kokio aukščio yra sąrašų eilutės.</string>
+    <string name="ui_look_notices">Pranešimai</string>
+    <string name="ui_notice_overdue_tip">Praneša, kai suplanuota kopija vėluoja daugiau nei dvi dienas.</string>
+    <string name="ui_notice_comeback_tip">Praneša, kai įdiegi programą, kurios duomenis BombVault dar turi.</string>
     <string name="ui_look_quiet">Tylūs pranešimai</string>
     <string name="ui_look_quiet_tip">Slepia pranešimus apie sėkmę, pavyzdžiui, išsaugojimo ir kopijavimo patvirtinimus. Klaidos ir visa kita, kam reikia tavęs, vis tiek rodoma.</string>
     <string name="ui_look_hidden">Paslėptos pastabos</string>

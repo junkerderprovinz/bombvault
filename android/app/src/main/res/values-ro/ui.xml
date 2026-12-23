@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Cardurile dau fiecărui grup de setări o suprafață proprie. Fără ele, grupurile stau plat pe pagină.</string>
     <string name="ui_look_density">Densitate</string>
     <string name="ui_look_density_tip">Cât de înalte sunt rândurile din liste.</string>
+    <string name="ui_look_notices">Notificări</string>
+    <string name="ui_notice_overdue_tip">Îți spune când o copie programată întârzie mai mult de două zile.</string>
+    <string name="ui_notice_comeback_tip">Îți spune când instalezi o aplicație ale cărei date BombVault încă le are.</string>
     <string name="ui_look_quiet">Notificări discrete</string>
     <string name="ui_look_quiet_tip">Ascunde mesajele de succes, cum ar fi confirmările de salvare și copiere. Erorile și orice altceva are nevoie de tine apar în continuare.</string>
     <string name="ui_look_hidden">Avertismente ascunse</string>

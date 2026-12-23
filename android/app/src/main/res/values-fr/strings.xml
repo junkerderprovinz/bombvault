@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault sur ce téléphone</string>
     <string name="engine_running">Prêt pour les sauvegardes. Touche pour ouvrir.</string>
     <string name="engine_stop">Désactiver</string>
-    <string name="notice_channel">Alertes de sauvegarde</string>
+    <string name="notice_kind_failed">Échec de la sauvegarde</string>
+    <string name="notice_kind_overdue">Sauvegarde en retard</string>
+    <string name="notice_kind_comeback">Données d\'applis à récupérer</string>
     <string name="notice_failed">La dernière sauvegarde a eu un problème</string>
     <string name="notice_overdue">Ta sauvegarde est en retard</string>
     <string name="notice_last">La dernière date du %1$s.</string>

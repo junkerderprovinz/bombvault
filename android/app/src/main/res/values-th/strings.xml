@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault บนโทรศัพท์เครื่องนี้</string>
     <string name="engine_running">พร้อมสำรองข้อมูลแล้ว แตะเพื่อเปิด</string>
     <string name="engine_stop">ปิด</string>
-    <string name="notice_channel">คำเตือนการสำรองข้อมูล</string>
+    <string name="notice_kind_failed">สำรองข้อมูลไม่สำเร็จ</string>
+    <string name="notice_kind_overdue">เลยกำหนดสำรองข้อมูล</string>
+    <string name="notice_kind_comeback">ข้อมูลแอปที่นำกลับมาได้</string>
     <string name="notice_failed">การสำรองข้อมูลครั้งล่าสุดมีปัญหา</string>
     <string name="notice_overdue">เลยกำหนดสำรองข้อมูลแล้ว</string>
     <string name="notice_last">ครั้งล่าสุดคือวันที่ %1$s</string>

@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Картки дають кожній групі налаштувань власну поверхню. Без них групи лежать на сторінці пласко.</string>
     <string name="ui_look_density">Щільність</string>
     <string name="ui_look_density_tip">Висота рядків у списках.</string>
+    <string name="ui_look_notices">Сповіщення</string>
+    <string name="ui_notice_overdue_tip">Повідомляє, коли запланована копія запізнюється більш ніж на два дні.</string>
+    <string name="ui_notice_comeback_tip">Повідомляє, коли ти встановлюєш застосунок, дані якого ще є в BombVault.</string>
     <string name="ui_look_quiet">Тихі сповіщення</string>
     <string name="ui_look_quiet_tip">Приховує повідомлення про успіх, як-от підтвердження збереження й копіювання. Помилки та все інше, що потребує твоєї уваги, і далі показуються.</string>
     <string name="ui_look_hidden">Приховані підказки</string>

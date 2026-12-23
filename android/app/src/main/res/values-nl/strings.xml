@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault op deze telefoon</string>
     <string name="engine_running">Klaar voor back-ups. Tik om te openen.</string>
     <string name="engine_stop">Uitzetten</string>
-    <string name="notice_channel">Waarschuwingen over back-ups</string>
+    <string name="notice_kind_failed">Back-up mislukt</string>
+    <string name="notice_kind_overdue">Back-up te laat</string>
+    <string name="notice_kind_comeback">App-gegevens om terug te halen</string>
     <string name="notice_failed">Er was een probleem met de laatste back-up</string>
     <string name="notice_overdue">Je back-up is te laat</string>
     <string name="notice_last">De laatste is van %1$s.</string>

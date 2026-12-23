@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Os cartões dão a cada grupo de configurações uma superfície própria. Sem eles, os grupos ficam planos na página.</string>
     <string name="ui_look_density">Densidade</string>
     <string name="ui_look_density_tip">A altura das linhas nas listas.</string>
+    <string name="ui_look_notices">Notificações</string>
+    <string name="ui_notice_overdue_tip">Avisa você quando um backup planejado está mais de dois dias atrasado.</string>
+    <string name="ui_notice_comeback_tip">Avisa quando você instala um app que ainda tem dados no BombVault.</string>
     <string name="ui_look_quiet">Notificações discretas</string>
     <string name="ui_look_quiet_tip">Oculta avisos de sucesso, como as confirmações de salvar e copiar. Erros, e tudo o mais que precise de você, continuam aparecendo.</string>
     <string name="ui_look_hidden">Avisos ocultos</string>

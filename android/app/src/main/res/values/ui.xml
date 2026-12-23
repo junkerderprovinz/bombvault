@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Cards give every group of settings a surface of its own. Without them the groups lie flat on the page.</string>
     <string name="ui_look_density">Density</string>
     <string name="ui_look_density_tip">How high the rows in lists are.</string>
+    <string name="ui_look_notices">Notifications</string>
+    <string name="ui_notice_overdue_tip">Tells you when a planned backup is more than two days late.</string>
+    <string name="ui_notice_comeback_tip">Tells you when you install an app that BombVault still has data for.</string>
     <string name="ui_look_quiet">Quiet notifications</string>
     <string name="ui_look_quiet_tip">Hides success notices like save and copy confirmations. Errors, and anything else that needs you, still come through.</string>
     <string name="ui_look_hidden">Hidden notices</string>

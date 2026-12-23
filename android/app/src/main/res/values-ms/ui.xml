@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Kad memberi setiap kumpulan tetapan permukaannya sendiri. Tanpa kad, kumpulan terletak rata pada halaman.</string>
     <string name="ui_look_density">Kepadatan</string>
     <string name="ui_look_density_tip">Ketinggian baris dalam senarai.</string>
+    <string name="ui_look_notices">Pemberitahuan</string>
+    <string name="ui_notice_overdue_tip">Memberitahu anda apabila sandaran berjadual lewat lebih daripada dua hari.</string>
+    <string name="ui_notice_comeback_tip">Memberitahu anda apabila anda memasang apl yang datanya masih disimpan BombVault.</string>
     <string name="ui_look_quiet">Pemberitahuan senyap</string>
     <string name="ui_look_quiet_tip">Menyembunyikan notis kejayaan seperti pengesahan simpan dan salin. Ralat, dan apa-apa lagi yang memerlukan anda, tetap dipaparkan.</string>
     <string name="ui_look_hidden">Notis tersembunyi</string>

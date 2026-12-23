@@ -13,7 +13,9 @@
     <string name="engine_channel">このスマホのBombVault</string>
     <string name="engine_running">バックアップの準備ができました。タップして開きます。</string>
     <string name="engine_stop">オフにする</string>
-    <string name="notice_channel">バックアップの警告</string>
+    <string name="notice_kind_failed">バックアップの失敗</string>
+    <string name="notice_kind_overdue">バックアップの遅れ</string>
+    <string name="notice_kind_comeback">元に戻せるアプリのデータ</string>
     <string name="notice_failed">前回のバックアップで問題がありました</string>
     <string name="notice_overdue">バックアップの期限が過ぎています</string>
     <string name="notice_last">前回のバックアップの日付: %1$s</string>

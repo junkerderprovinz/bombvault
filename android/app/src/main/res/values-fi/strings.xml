@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault tässä puhelimessa</string>
     <string name="engine_running">Valmis varmuuskopioimaan. Avaa napauttamalla.</string>
     <string name="engine_stop">Sammuta</string>
-    <string name="notice_channel">Varmuuskopioinnin varoitukset</string>
+    <string name="notice_kind_failed">Varmuuskopiointi epäonnistui</string>
+    <string name="notice_kind_overdue">Varmuuskopio myöhässä</string>
+    <string name="notice_kind_comeback">Palautettavissa olevat sovellustiedot</string>
     <string name="notice_failed">Viime varmuuskopioinnissa oli ongelma</string>
     <string name="notice_overdue">Varmuuskopiosi on myöhässä</string>
     <string name="notice_last">Viimeisin on päivältä %1$s.</string>

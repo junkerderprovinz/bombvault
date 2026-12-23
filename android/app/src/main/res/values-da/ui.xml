@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Kort giver hver gruppe af indstillinger sin egen flade. Uden dem ligger grupperne fladt på siden.</string>
     <string name="ui_look_density">Tæthed</string>
     <string name="ui_look_density_tip">Hvor høje rækkerne i lister er.</string>
+    <string name="ui_look_notices">Notifikationer</string>
+    <string name="ui_notice_overdue_tip">Siger til, når en planlagt sikkerhedskopi er mere end to dage forsinket.</string>
+    <string name="ui_notice_comeback_tip">Siger til, når du installerer en app, som BombVault stadig har data fra.</string>
     <string name="ui_look_quiet">Stille notifikationer</string>
     <string name="ui_look_quiet_tip">Skjuler beskeder om succes, som gem- og kopibekræftelser. Fejl og alt andet, der har brug for dig, vises stadig.</string>
     <string name="ui_look_hidden">Skjulte meddelelser</string>

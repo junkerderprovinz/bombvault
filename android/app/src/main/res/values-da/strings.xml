@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault på denne telefon</string>
     <string name="engine_running">Klar til backup. Tryk for at åbne.</string>
     <string name="engine_stop">Sluk</string>
-    <string name="notice_channel">Advarsler om sikkerhedskopien</string>
+    <string name="notice_kind_failed">Sikkerhedskopi mislykkedes</string>
+    <string name="notice_kind_overdue">Sikkerhedskopi forsinket</string>
+    <string name="notice_kind_comeback">Appdata, du kan hente tilbage</string>
     <string name="notice_failed">Der var et problem med den seneste sikkerhedskopi</string>
     <string name="notice_overdue">Din sikkerhedskopi er forsinket</string>
     <string name="notice_last">Den seneste er fra %1$s.</string>

@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Kartlar her ayar grubuna kendi yüzeyini verir. Kartlar olmadan gruplar sayfada düz durur.</string>
     <string name="ui_look_density">Yoğunluk</string>
     <string name="ui_look_density_tip">Listelerdeki satırların yüksekliği.</string>
+    <string name="ui_look_notices">Bildirimler</string>
+    <string name="ui_notice_overdue_tip">Planlı bir yedekleme iki günden fazla gecikince haber verir.</string>
+    <string name="ui_notice_comeback_tip">BombVault\'ta verileri hâlâ duran bir uygulamayı yükleyince haber verir.</string>
     <string name="ui_look_quiet">Sessiz bildirimler</string>
     <string name="ui_look_quiet_tip">Kaydetme ve kopyalama onayları gibi başarı bildirimlerini gizler. Hatalar ve senin ilgilenmen gereken diğer her şey yine gösterilir.</string>
     <string name="ui_look_hidden">Gizlenen uyarılar</string>

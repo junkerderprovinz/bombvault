@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault neste teléfono</string>
     <string name="engine_running">Listo para copias de seguranza. Toca para abrir.</string>
     <string name="engine_stop">Apagar</string>
-    <string name="notice_channel">Avisos da copia</string>
+    <string name="notice_kind_failed">Copia fallida</string>
+    <string name="notice_kind_overdue">Copia atrasada</string>
+    <string name="notice_kind_comeback">Datos de apps por recuperar</string>
     <string name="notice_failed">A última copia tivo un problema</string>
     <string name="notice_overdue">A túa copia está atrasada</string>
     <string name="notice_last">A última é do %1$s.</string>

@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Kortit antavat jokaiselle asetusryhmälle oman pinnan. Ilman niitä ryhmät ovat sivulla tasaisina.</string>
     <string name="ui_look_density">Tiheys</string>
     <string name="ui_look_density_tip">Kuinka korkeita luetteloiden rivit ovat.</string>
+    <string name="ui_look_notices">Ilmoitukset</string>
+    <string name="ui_notice_overdue_tip">Kertoo, kun ajastettu varmuuskopio on yli kaksi päivää myöhässä.</string>
+    <string name="ui_notice_comeback_tip">Kertoo, kun asennat sovelluksen, jonka tiedot ovat yhä BombVaultissa.</string>
     <string name="ui_look_quiet">Hiljaiset ilmoitukset</string>
     <string name="ui_look_quiet_tip">Piilottaa onnistumisilmoitukset, kuten tallennus- ja kopiointivahvistukset. Virheet ja kaikki muu, mikä tarvitsee sinua, näkyvät edelleen.</string>
     <string name="ui_look_hidden">Piilotetut huomautukset</string>

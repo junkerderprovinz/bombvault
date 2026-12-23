@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">כרטיסים נותנים לכל קבוצת הגדרות משטח משלה. בלעדיהם הקבוצות שוכבות שטוחות על הדף.</string>
     <string name="ui_look_density">צפיפות</string>
     <string name="ui_look_density_tip">גובה השורות ברשימות.</string>
+    <string name="ui_look_notices">התראות</string>
+    <string name="ui_notice_overdue_tip">מודיע לך כשגיבוי מתוזמן מאחר ביותר מיומיים.</string>
+    <string name="ui_notice_comeback_tip">מודיע לך כשמותקנת אפליקציה שהנתונים שלה עדיין שמורים ב BombVault.</string>
     <string name="ui_look_quiet">התראות שקטות</string>
     <string name="ui_look_quiet_tip">מסתיר הודעות הצלחה, כמו אישורי שמירה והעתקה. שגיאות וכל דבר אחר שצריך אותך ממשיכים להופיע.</string>
     <string name="ui_look_hidden">הודעות מוסתרות</string>

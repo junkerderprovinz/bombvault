@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault на овом телефону</string>
     <string name="engine_running">Спреман за резервне копије. Додирни да отвориш.</string>
     <string name="engine_stop">Искључи</string>
-    <string name="notice_channel">Упозорења о бекапу</string>
+    <string name="notice_kind_failed">Бекап није успео</string>
+    <string name="notice_kind_overdue">Бекап касни</string>
+    <string name="notice_kind_comeback">Подаци апликација за враћање</string>
     <string name="notice_failed">Било је проблема са последњим бекапом</string>
     <string name="notice_overdue">Време је за бекап</string>
     <string name="notice_last">Датум последњег бекапа: %1$s.</string>

@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault auf diesem Handy</string>
     <string name="engine_running">Bereit für Sicherungen. Tippe zum Öffnen.</string>
     <string name="engine_stop">Ausschalten</string>
-    <string name="notice_channel">Warnungen zur Sicherung</string>
+    <string name="notice_kind_failed">Sicherung fehlgeschlagen</string>
+    <string name="notice_kind_overdue">Sicherung überfällig</string>
+    <string name="notice_kind_comeback">App-Daten zum Zurückholen</string>
     <string name="notice_failed">Bei der letzten Sicherung gab es ein Problem</string>
     <string name="notice_overdue">Deine Sicherung ist überfällig</string>
     <string name="notice_last">Die letzte ist vom %1$s.</string>

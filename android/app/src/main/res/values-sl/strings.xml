@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault v tem telefonu</string>
     <string name="engine_running">Pripravljen na varnostno kopiranje. Tapni, da odpreš.</string>
     <string name="engine_stop">Izklopi</string>
-    <string name="notice_channel">Opozorila o varnostni kopiji</string>
+    <string name="notice_kind_failed">Varnostna kopija ni uspela</string>
+    <string name="notice_kind_overdue">Varnostna kopija zamuja</string>
+    <string name="notice_kind_comeback">Podatki aplikacij za vrnitev</string>
     <string name="notice_failed">Pri zadnji varnostni kopiji je prišlo do težave</string>
     <string name="notice_overdue">Čas je za varnostno kopijo</string>
     <string name="notice_last">Datum zadnje kopije: %1$s.</string>

@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Karty dają każdej grupie ustawień własną powierzchnię. Bez nich grupy leżą płasko na stronie.</string>
     <string name="ui_look_density">Gęstość</string>
     <string name="ui_look_density_tip">Wysokość wierszy na listach.</string>
+    <string name="ui_look_notices">Powiadomienia</string>
+    <string name="ui_notice_overdue_tip">Daje znać, gdy zaplanowana kopia spóźnia się o więcej niż dwa dni.</string>
+    <string name="ui_notice_comeback_tip">Daje znać, gdy instalujesz aplikację, której dane BombVault nadal ma.</string>
     <string name="ui_look_quiet">Ciche powiadomienia</string>
     <string name="ui_look_quiet_tip">Ukrywa komunikaty o powodzeniu, takie jak potwierdzenia zapisu i kopiowania. Błędy i wszystko inne, co wymaga twojej uwagi, nadal się pojawiają.</string>
     <string name="ui_look_hidden">Ukryte komunikaty</string>

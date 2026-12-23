@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Kartice svakoj skupini postavki daju vlastitu površinu. Bez njih skupine leže ravno na stranici.</string>
     <string name="ui_look_density">Gustoća</string>
     <string name="ui_look_density_tip">Koliko su visoki redci na popisima.</string>
+    <string name="ui_look_notices">Obavijesti</string>
+    <string name="ui_notice_overdue_tip">Javlja ti kad planirana sigurnosna kopija kasni više od dva dana.</string>
+    <string name="ui_notice_comeback_tip">Javlja ti kad instaliraš aplikaciju čije podatke BombVault još ima.</string>
     <string name="ui_look_quiet">Tihe obavijesti</string>
     <string name="ui_look_quiet_tip">Skriva poruke o uspjehu, poput potvrda spremanja i kopiranja. Greške, i sve ostalo što te treba, i dalje se prikazuju.</string>
     <string name="ui_look_hidden">Skrivene napomene</string>

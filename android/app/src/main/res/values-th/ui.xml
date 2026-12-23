@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">การ์ดให้กลุ่มการตั้งค่าแต่ละกลุ่มมีพื้นผิวของตัวเอง หากไม่มีการ์ด กลุ่มจะวางราบบนหน้า</string>
     <string name="ui_look_density">ความหนาแน่น</string>
     <string name="ui_look_density_tip">ความสูงของแถวในรายการ</string>
+    <string name="ui_look_notices">การแจ้งเตือน</string>
+    <string name="ui_notice_overdue_tip">บอกให้รู้เมื่อการสำรองข้อมูลตามกำหนดช้าไปเกินสองวัน</string>
+    <string name="ui_notice_comeback_tip">บอกให้รู้เมื่อติดตั้งแอปที่ BombVault ยังมีข้อมูลอยู่</string>
     <string name="ui_look_quiet">การแจ้งเตือนแบบเงียบ</string>
     <string name="ui_look_quiet_tip">ซ่อนข้อความเมื่อทำสำเร็จ เช่น การยืนยันการบันทึกและคัดลอก ข้อผิดพลาดและสิ่งอื่นที่ต้องให้คุณจัดการยังคงแสดงอยู่</string>
     <string name="ui_look_hidden">ประกาศที่ซ่อนไว้</string>

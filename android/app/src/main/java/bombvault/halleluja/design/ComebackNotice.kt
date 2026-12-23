@@ -5,6 +5,7 @@ import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.LoopbackTransport
 import bombvault.halleluja.design.model.Comebacks
+import bombvault.halleluja.design.model.NoticeKind
 
 /** Offers the data of an app someone installed again. */
 class ComebackNotice(private val context: Context, private val notices: Notices) {
@@ -14,7 +15,7 @@ class ComebackNotice(private val context: Context, private val notices: Notices)
     suspend fun installed(packageName: String) = try {
         comebacks.of(packageName)?.let {
             notices.show(
-                NOTIFICATION, context.getString(R.string.notice_comeback, it.label.ifEmpty { packageName }),
+                NoticeKind.Comeback, NOTIFICATION, context.getString(R.string.notice_comeback, it.label.ifEmpty { packageName }),
                 context.getString(R.string.notice_comeback_sub, day(context, it.at)), R.string.notice_comeback_btn,
                 EngineService.bringBackIntent(context, it), tag = packageName,
             )

@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault på denne telefonen</string>
     <string name="engine_running">Klar for sikkerhetskopiering. Trykk for å åpne.</string>
     <string name="engine_stop">Slå av</string>
-    <string name="notice_channel">Varsler om sikkerhetskopi</string>
+    <string name="notice_kind_failed">Sikkerhetskopiering mislyktes</string>
+    <string name="notice_kind_overdue">Sikkerhetskopi på overtid</string>
+    <string name="notice_kind_comeback">Appdata du kan hente tilbake</string>
     <string name="notice_failed">Det var et problem med den siste sikkerhetskopien</string>
     <string name="notice_overdue">Sikkerhetskopien din er på overtid</string>
     <string name="notice_last">Den siste er fra %1$s.</string>

@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Txartelek ezarpen talde bakoitzari bere azalera ematen diote. Haiek gabe, taldeak orrian lau geratzen dira.</string>
     <string name="ui_look_density">Dentsitatea</string>
     <string name="ui_look_density_tip">Zerrendetako errenkaden altuera.</string>
+    <string name="ui_look_notices">Jakinarazpenak</string>
+    <string name="ui_notice_overdue_tip">Programatutako babeskopia bat bi egun baino gehiago atzeratzen denean abisatzen dizu.</string>
+    <string name="ui_notice_comeback_tip">BombVaultek oraindik datuak dituen aplikazio bat instalatzen duzunean abisatzen dizu.</string>
     <string name="ui_look_quiet">Jakinarazpen isilak</string>
     <string name="ui_look_quiet_tip">Arrakasta-mezuak ezkutatzen ditu, gorde eta kopiatze-baieztapenak adibidez. Erroreak, eta zure beharra duen beste edozer, agertzen jarraitzen dute.</string>
     <string name="ui_look_hidden">Ezkutatutako oharrak</string>

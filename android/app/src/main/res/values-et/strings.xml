@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault selles telefonis</string>
     <string name="engine_running">Valmis varundama. Puuduta avamiseks.</string>
     <string name="engine_stop">Lülita välja</string>
-    <string name="notice_channel">Varunduse hoiatused</string>
+    <string name="notice_kind_failed">Varundus ebaõnnestus</string>
+    <string name="notice_kind_overdue">Varundus hilineb</string>
+    <string name="notice_kind_comeback">Rakenduste andmed, mida tagasi tuua</string>
     <string name="notice_failed">Viimase varundusega oli probleem</string>
     <string name="notice_overdue">Sinu varundus on hiljaks jäänud</string>
     <string name="notice_last">Viimase kuupäev: %1$s.</string>

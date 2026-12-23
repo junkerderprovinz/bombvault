@@ -46,6 +46,8 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.lifecycleScope
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.LoopbackTransport
+import bombvault.halleluja.design.model.NoticeBlock
+import bombvault.halleluja.design.model.NoticeKind
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.PrefsValues
 import bombvault.halleluja.design.model.Theme
@@ -92,6 +94,8 @@ class MainActivity : ComponentActivity(), Host {
     private lateinit var pairing: Pairing
 
     private val phoneStore by lazy { PhoneStore(PrefsValues(getSharedPreferences("phone", MODE_PRIVATE))) }
+
+    private val noticeSwitches by lazy { Notices(this).switches }
 
     /** Covers the screens while the phone's lock has not been given. */
     private lateinit var cover: LinearLayout
@@ -150,6 +154,17 @@ class MainActivity : ComponentActivity(), Host {
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
         // The engine runs without its notification showing, so a refusal does not stop it.
         EngineService.start(this)
+        publish()
+    }
+
+    /** Whether the person has refused notifications once, after which Android asks a last time. */
+    private var noticesRefused = false
+
+    private val noticeAnswer = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        // Android refuses without asking after a second no, and then only its settings page helps.
+        if (!granted && !noticesRefused && !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+            openPhoneSettings(PhoneAccess.noticesIntent(this))
+        }
         publish()
     }
 
@@ -415,15 +430,16 @@ class MainActivity : ComponentActivity(), Host {
     private fun cameraAllowed() =
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
+    // Android 13 and later show notifications only when the person allowed them.
+    private fun noticesNeedAsking() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+
     override fun switchPhone(on: Boolean) {
         if (!on) {
             EngineService.stop(this)
             return
         }
-        // Android 13 and later show the service's notification only when allowed.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
+        if (noticesNeedAsking()) {
             askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             return
         }
@@ -457,6 +473,7 @@ class MainActivity : ComponentActivity(), Host {
             lockAvailable = deviceSecure,
             oled = oled,
             quiet = quiet,
+            notices = NoticeKind.entries.filter(noticeSwitches::isOn).toSet(),
             version = version(),
             versionCode = packageInfo().longVersionCode,
         )
@@ -566,6 +583,24 @@ class MainActivity : ComponentActivity(), Host {
     override fun useQuiet(on: Boolean) {
         quiet = on
         publish()
+    }
+
+    override fun useNotice(kind: NoticeKind, on: Boolean) {
+        when (noticeSwitches.switch(kind, on)) {
+            NoticeBlock.App -> allowNotices()
+            NoticeBlock.Channel -> openPhoneSettings(PhoneAccess.channelIntent(this, kind.channel))
+            null -> {}
+        }
+        publish()
+    }
+
+    private fun allowNotices() {
+        if (noticesNeedAsking()) {
+            noticesRefused = shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+            noticeAnswer.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            openPhoneSettings(PhoneAccess.noticesIntent(this))
+        }
     }
 
     override fun askShizuku() = ShizukuAccess.requestPermission()

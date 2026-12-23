@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault روی این گوشی</string>
     <string name="engine_running">آماده پشتیبان‌گیری. برای باز کردن لمس کن.</string>
     <string name="engine_stop">خاموش کردن</string>
-    <string name="notice_channel">هشدارهای پشتیبان‌گیری</string>
+    <string name="notice_kind_failed">پشتیبان‌گیری ناموفق</string>
+    <string name="notice_kind_overdue">پشتیبان‌گیری عقب‌افتاده</string>
+    <string name="notice_kind_comeback">داده‌های برنامه برای برگردوندن</string>
     <string name="notice_failed">آخرین پشتیبان‌گیری مشکلی داشت</string>
     <string name="notice_overdue">پشتیبان‌گیریت عقب افتاده</string>
     <string name="notice_last">تاریخ آخرین پشتیبان: %1$s.</string>

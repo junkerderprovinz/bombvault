@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Kaarten geven elke groep instellingen een eigen vlak. Zonder kaarten liggen de groepen plat op de pagina.</string>
     <string name="ui_look_density">Dichtheid</string>
     <string name="ui_look_density_tip">Hoe hoog de rijen in lijsten zijn.</string>
+    <string name="ui_look_notices">Meldingen</string>
+    <string name="ui_notice_overdue_tip">Laat het je weten als een geplande back-up meer dan twee dagen te laat is.</string>
+    <string name="ui_notice_comeback_tip">Laat het je weten als je een app installeert waarvan BombVault nog gegevens heeft.</string>
     <string name="ui_look_quiet">Stille meldingen</string>
     <string name="ui_look_quiet_tip">Verbergt meldingen bij succes, zoals bevestigingen van opslaan en kopiëren. Fouten, en al het andere dat jou nodig heeft, komen nog steeds door.</string>
     <string name="ui_look_hidden">Verborgen mededelingen</string>

@@ -134,6 +134,11 @@ class PhoneStore(private val v: Values) {
         get() = v.text("lastRun", "0").toLong()
         set(t) = v.put("lastRun", t.toString())
 
+    /** The kinds of notices the person wants to get. */
+    var notices: Set<NoticeKind>
+        get() = NoticeKind.entries.filter { v.flag("notice.${it.channel}", true) }.toSet()
+        set(chosen) = NoticeKind.entries.forEach { v.put("notice.${it.channel}", it in chosen) }
+
     /** The warning about the backups that was shown last, empty when all is well. */
     var warned: String
         get() = v.text("warned")
@@ -241,12 +246,12 @@ class PhoneStore(private val v: Values) {
 
     companion object {
         const val DEFAULT_KEEP = 3
-        private val CARRIED = listOf("theme", "keyWritten", "sched", "excluded", "withoutPermissions", "wifi", "records", "lock", "look")
+        private val CARRIED = listOf("theme", "keyWritten", "sched", "excluded", "withoutPermissions", "wifi", "records", "notice", "lock", "look")
         private val NUMBERS = setOf("sched.min", "sched.n", "sched.keep", "sched.battery", "lock.count")
         private val SWITCHES = setOf(
             "keyWritten", "wifi", "sched.on", "sched.wifi", "sched.charge", "lock.bio", "lock.hours",
             "look.rainbow", "look.disco", "look.reactive", "look.rotate",
-        ) + PhoneRecord.entries.map { "records.${it.engine}" }
+        ) + PhoneRecord.entries.map { "records.${it.engine}" } + NoticeKind.entries.map { "notice.${it.channel}" }
     }
 }
 

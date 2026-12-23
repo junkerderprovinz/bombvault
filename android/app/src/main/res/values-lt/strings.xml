@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault šiame telefone</string>
     <string name="engine_running">Paruošta kopijoms. Palieski, kad atidarytum.</string>
     <string name="engine_stop">Išjungti</string>
-    <string name="notice_channel">Įspėjimai apie kopijas</string>
+    <string name="notice_kind_failed">Kopija nepavyko</string>
+    <string name="notice_kind_overdue">Kopija vėluoja</string>
+    <string name="notice_kind_comeback">Programų duomenys, kuriuos gali susigrąžinti</string>
     <string name="notice_failed">Su paskutine kopija kilo problema</string>
     <string name="notice_overdue">Laikas pasidaryti kopiją</string>
     <string name="notice_last">Paskutinės kopijos data: %1$s.</string>

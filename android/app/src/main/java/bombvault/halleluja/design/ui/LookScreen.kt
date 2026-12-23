@@ -19,7 +19,9 @@ import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.Density
 import bombvault.halleluja.design.model.DiscoFinder
 import bombvault.halleluja.design.model.Look
+import bombvault.halleluja.design.model.NoticeKind
 import bombvault.halleluja.design.model.Theme
+import bombvault.halleluja.design.title
 import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphStyle
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
@@ -36,6 +38,7 @@ import io.github.junkerderprovinz.glimstone.isLight
 @Composable
 fun LookPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.string.ui_set_look)) {
     Card(stringResource(R.string.ui_look_display)) { DisplayRows(c, host) }
+    Card(stringResource(R.string.ui_look_notices)) { NoticeRows(c, host) }
     Card(stringResource(R.string.ui_look_labels), stringResource(R.string.ui_look_labels_tip)) {
         val modes = listOf(
             Choice(GlimLabelMode.Text, stringResource(R.string.ui_label_text), GlimGlyphs.labelText),
@@ -129,10 +132,24 @@ private fun DisplayRows(c: AppController, host: HostState) {
         ),
         look.density, stringResource(R.string.ui_look_density_tip),
     ) { v -> c.setLook { it.copy(density = v) } }
-    SwitchRow(stringResource(R.string.ui_look_quiet), host.quiet, c.host::useQuiet, stringResource(R.string.ui_look_quiet_tip))
     FormRow(stringResource(R.string.ui_look_hidden), stringResource(R.string.ui_look_hidden_tip)) {
         Btn(stringResource(R.string.ui_show_again), GlimGlyphs.eye, if (c.dismissed.isEmpty()) null else c::showHints)
     }
+}
+
+@Composable
+private fun NoticeRows(c: AppController, host: HostState) {
+    if (c.phoneMode) {
+        NoticeKind.entries.forEach { kind ->
+            val tip = when (kind) {
+                NoticeKind.Failed -> null
+                NoticeKind.Overdue -> stringResource(R.string.ui_notice_overdue_tip)
+                NoticeKind.Comeback -> stringResource(R.string.ui_notice_comeback_tip)
+            }
+            SwitchRow(stringResource(kind.title), kind in host.notices, { c.host.useNotice(kind, it) }, tip)
+        }
+    }
+    SwitchRow(stringResource(R.string.ui_look_quiet), host.quiet, c.host::useQuiet, stringResource(R.string.ui_look_quiet_tip))
 }
 
 @Composable

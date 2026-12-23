@@ -11,6 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.model.ImportModel
 import bombvault.halleluja.design.model.MemoryValues
+import bombvault.halleluja.design.model.NoticeKind
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.Storage
 import bombvault.halleluja.design.model.Theme
@@ -33,6 +34,7 @@ class ExampleActivity : ComponentActivity(), Host {
             access = Access(engine = EngineState.Running, files = true),
             servers = example.servers,
             group = Group(paired = true, connected = true),
+            notices = NoticeKind.entries.toSet(),
         ),
     )
 
@@ -83,6 +85,7 @@ class ExampleActivity : ComponentActivity(), Host {
     override fun setLock(on: Boolean) = Unit
     override fun useOled(on: Boolean) = Unit
     override fun useQuiet(on: Boolean) = Unit
+    override fun useNotice(kind: NoticeKind, on: Boolean) = Unit
     override fun adopt() = Unit
     override fun cancelJoin() = Unit
     override fun leave() = Unit

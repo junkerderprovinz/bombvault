@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">卡片为每组设置提供各自的底面。没有卡片时，各组平铺在页面上。</string>
     <string name="ui_look_density">疏密</string>
     <string name="ui_look_density_tip">列表中每一行的高度。</string>
+    <string name="ui_look_notices">通知</string>
+    <string name="ui_notice_overdue_tip">计划的备份晚了两天以上时告诉你。</string>
+    <string name="ui_notice_comeback_tip">你安装的应用在 BombVault 里还有数据时告诉你。</string>
     <string name="ui_look_quiet">安静的通知</string>
     <string name="ui_look_quiet_tip">隐藏保存和复制确认等成功提示。错误以及其他需要你处理的内容仍会显示。</string>
     <string name="ui_look_hidden">已隐藏的提示</string>

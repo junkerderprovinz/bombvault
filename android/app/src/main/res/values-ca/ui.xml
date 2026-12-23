@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Les targetes donen a cada grup de configuració una superfície pròpia. Sense elles, els grups queden plans sobre la pàgina.</string>
     <string name="ui_look_density">Densitat</string>
     <string name="ui_look_density_tip">L\'alçada de les files a les llistes.</string>
+    <string name="ui_look_notices">Notificacions</string>
+    <string name="ui_notice_overdue_tip">T\'avisa quan una còpia planificada porta més de dos dies de retard.</string>
+    <string name="ui_notice_comeback_tip">T\'avisa quan instal·les una app de la qual BombVault encara té dades.</string>
     <string name="ui_look_quiet">Notificacions discretes</string>
     <string name="ui_look_quiet_tip">Amaga els avisos d\'èxit, com les confirmacions de desat i còpia. Els errors, i tot el que et necessiti, es continuen mostrant.</string>
     <string name="ui_look_hidden">Avisos amagats</string>

@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Картите дават на всяка група настройки собствена повърхност. Без тях групите лежат плоско върху страницата.</string>
     <string name="ui_look_density">Плътност</string>
     <string name="ui_look_density_tip">Колко високи са редовете в списъците.</string>
+    <string name="ui_look_notices">Известия</string>
+    <string name="ui_notice_overdue_tip">Казва ти, когато планиран архив закъснее с повече от два дни.</string>
+    <string name="ui_notice_comeback_tip">Казва ти, когато инсталираш приложение, чиито данни BombVault още пази.</string>
     <string name="ui_look_quiet">Тихи известия</string>
     <string name="ui_look_quiet_tip">Скрива съобщенията за успех, като потвърждения за запазване и копиране. Грешките и всичко друго, което има нужда от теб, продължават да се показват.</string>
     <string name="ui_look_hidden">Скрити бележки</string>

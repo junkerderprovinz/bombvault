@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault di ponsel ini</string>
     <string name="engine_running">Siap untuk pencadangan. Ketuk untuk membuka.</string>
     <string name="engine_stop">Matikan</string>
-    <string name="notice_channel">Peringatan cadangan</string>
+    <string name="notice_kind_failed">Pencadangan gagal</string>
+    <string name="notice_kind_overdue">Cadangan terlambat</string>
+    <string name="notice_kind_comeback">Data aplikasi yang bisa dikembalikan</string>
     <string name="notice_failed">Cadangan terakhir bermasalah</string>
     <string name="notice_overdue">Cadanganmu sudah terlambat</string>
     <string name="notice_last">Yang terakhir tertanggal %1$s.</string>

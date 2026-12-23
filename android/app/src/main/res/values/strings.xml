@@ -14,7 +14,9 @@
     <string name="engine_channel">BombVault on this phone</string>
     <string name="engine_running">Ready for backups. Tap to open.</string>
     <string name="engine_stop">Turn off</string>
-    <string name="notice_channel">Backup warnings</string>
+    <string name="notice_kind_failed">Backup failed</string>
+    <string name="notice_kind_overdue">Backup overdue</string>
+    <string name="notice_kind_comeback">App data to bring back</string>
     <string name="notice_failed">The last backup had a problem</string>
     <string name="notice_overdue">Your backup is overdue</string>
     <string name="notice_last">The last one is from %1$s.</string>

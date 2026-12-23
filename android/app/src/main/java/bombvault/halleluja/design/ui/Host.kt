@@ -6,6 +6,7 @@ import bombvault.halleluja.design.PhraseError
 import bombvault.halleluja.design.Server
 import bombvault.halleluja.design.model.CopiesModel
 import bombvault.halleluja.design.model.ImportModel
+import bombvault.halleluja.design.model.NoticeKind
 import bombvault.halleluja.design.model.Volume
 import kotlinx.coroutines.flow.StateFlow
 
@@ -37,6 +38,8 @@ data class HostState(
     val lockAvailable: Boolean = false,
     val oled: Boolean = false,
     val quiet: Boolean = false,
+    /** The kinds of notices that reach the person, which Android can block too. */
+    val notices: Set<NoticeKind> = emptySet(),
     val version: String = "",
     val versionCode: Long = 0,
 )
@@ -59,6 +62,9 @@ interface Host {
     fun setLock(on: Boolean)
     fun useOled(on: Boolean)
     fun useQuiet(on: Boolean)
+
+    /** Switches a kind of notice, and asks Android or opens its page when a notice that is on would still be blocked there. */
+    fun useNotice(kind: NoticeKind, on: Boolean)
 
     /** Looks at a pairing phrase, and says why it is no phrase when it is not. */
     fun lookAt(phrase: String): PhraseError?

@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Karten geben jeder Gruppe von Einstellungen eine eigene Fläche. Ohne sie liegen die Gruppen flach auf der Seite.</string>
     <string name="ui_look_density">Dichte</string>
     <string name="ui_look_density_tip">Die Höhe der Zeilen in Listen.</string>
+    <string name="ui_look_notices">Benachrichtigungen</string>
+    <string name="ui_notice_overdue_tip">Sagt dir Bescheid, wenn eine geplante Sicherung mehr als zwei Tage zu spät ist.</string>
+    <string name="ui_notice_comeback_tip">Sagt dir Bescheid, wenn du eine App installierst, von der BombVault noch Daten hat.</string>
     <string name="ui_look_quiet">Leise Benachrichtigungen</string>
     <string name="ui_look_quiet_tip">Blendet Meldungen bei Erfolg aus, etwa Speicher- und Kopierbestätigungen. Fehler und alles andere, das dich braucht, kommen weiter.</string>
     <string name="ui_look_hidden">Ausgeblendete Hinweise</string>

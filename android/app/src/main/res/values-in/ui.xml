@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Kartu memberi setiap kelompok pengaturan permukaannya sendiri. Tanpa kartu, kelompok terletak datar di halaman.</string>
     <string name="ui_look_density">Kerapatan</string>
     <string name="ui_look_density_tip">Tinggi baris dalam daftar.</string>
+    <string name="ui_look_notices">Notifikasi</string>
+    <string name="ui_notice_overdue_tip">Memberi tahu kamu saat cadangan terjadwal terlambat lebih dari dua hari.</string>
+    <string name="ui_notice_comeback_tip">Memberi tahu kamu saat kamu memasang aplikasi yang datanya masih disimpan BombVault.</string>
     <string name="ui_look_quiet">Notifikasi senyap</string>
     <string name="ui_look_quiet_tip">Menyembunyikan pesan keberhasilan seperti konfirmasi simpan dan salin. Kesalahan, dan hal lain yang membutuhkanmu, tetap muncul.</string>
     <string name="ui_look_hidden">Pemberitahuan tersembunyi</string>

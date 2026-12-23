@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">कार्ड सेटिंग्स के हर समूह को उसकी अपनी सतह देते हैं। उनके बिना समूह पेज पर सपाट रहते हैं।</string>
     <string name="ui_look_density">घनत्व</string>
     <string name="ui_look_density_tip">सूचियों में पंक्तियों की ऊँचाई।</string>
+    <string name="ui_look_notices">सूचनाएँ</string>
+    <string name="ui_notice_overdue_tip">जब तय बैकअप में दो दिन से ज़्यादा की देर हो, तो तुम्हें बताता है।</string>
+    <string name="ui_notice_comeback_tip">जब तुम ऐसा ऐप इंस्टॉल करो जिसका डेटा BombVault के पास अब भी है, तो तुम्हें बताता है।</string>
     <string name="ui_look_quiet">शांत सूचनाएँ</string>
     <string name="ui_look_quiet_tip">सफलता वाले संदेश छिपाता है, जैसे सहेजने और कॉपी करने की पुष्टि। त्रुटियाँ, और बाकी सब कुछ जिसमें तुम्हारी ज़रूरत हो, फिर भी दिखता रहता है।</string>
     <string name="ui_look_hidden">छिपे हुए नोटिस</string>

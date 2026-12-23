@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault på den här telefonen</string>
     <string name="engine_running">Redo för säkerhetskopiering. Tryck för att öppna.</string>
     <string name="engine_stop">Stäng av</string>
-    <string name="notice_channel">Varningar om säkerhetskopian</string>
+    <string name="notice_kind_failed">Säkerhetskopian misslyckades</string>
+    <string name="notice_kind_overdue">Säkerhetskopian är försenad</string>
+    <string name="notice_kind_comeback">Appdata att hämta tillbaka</string>
     <string name="notice_failed">Det blev problem med den senaste säkerhetskopian</string>
     <string name="notice_overdue">Din säkerhetskopia är försenad</string>
     <string name="notice_last">Senaste säkerhetskopian är från %1$s.</string>

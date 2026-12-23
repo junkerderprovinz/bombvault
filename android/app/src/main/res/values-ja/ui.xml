@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">カードは設定のグループごとに専用の面を与えます。カードなしでは、グループはページ上に平らに並びます。</string>
     <string name="ui_look_density">行の間隔</string>
     <string name="ui_look_density_tip">リストの行の高さです。</string>
+    <string name="ui_look_notices">通知</string>
+    <string name="ui_notice_overdue_tip">予定のバックアップが2日を超えて遅れたときにお知らせします。</string>
+    <string name="ui_notice_comeback_tip">BombVaultにデータが残っているアプリをインストールしたときにお知らせします。</string>
     <string name="ui_look_quiet">控えめな通知</string>
     <string name="ui_look_quiet_tip">保存やコピーの完了など、成功のお知らせを表示しません。エラーや対応が必要なことは、これまでどおり表示されます。</string>
     <string name="ui_look_hidden">非表示にしたお知らせ</string>

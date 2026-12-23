@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Karty dávajú každej skupine nastavení vlastnú plochu. Bez nich ležia skupiny naplocho na stránke.</string>
     <string name="ui_look_density">Hustota</string>
     <string name="ui_look_density_tip">Aké vysoké sú riadky v zoznamoch.</string>
+    <string name="ui_look_notices">Oznámenia</string>
+    <string name="ui_notice_overdue_tip">Dá ti vedieť, keď plánovaná záloha mešká viac ako dva dni.</string>
+    <string name="ui_notice_comeback_tip">Dá ti vedieť, keď nainštaluješ aplikáciu, ktorej údaje má BombVault stále uložené.</string>
     <string name="ui_look_quiet">Tiché oznámenia</string>
     <string name="ui_look_quiet_tip">Skryje hlásenia o úspechu, napríklad potvrdenia uloženia a kopírovania. Chyby a všetko ostatné, čo ťa potrebuje, sa zobrazujú ďalej.</string>
     <string name="ui_look_hidden">Skryté upozornenia</string>

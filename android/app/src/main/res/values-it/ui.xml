@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Le schede danno a ogni gruppo di impostazioni una superficie propria. Senza, i gruppi stanno piatti sulla pagina.</string>
     <string name="ui_look_density">Densità</string>
     <string name="ui_look_density_tip">Quanto sono alte le righe nelle liste.</string>
+    <string name="ui_look_notices">Notifiche</string>
+    <string name="ui_notice_overdue_tip">Ti avvisa quando un backup pianificato è in ritardo di più di due giorni.</string>
+    <string name="ui_notice_comeback_tip">Ti avvisa quando installi un\'app di cui BombVault ha ancora i dati.</string>
     <string name="ui_look_quiet">Notifiche silenziose</string>
     <string name="ui_look_quiet_tip">Nasconde gli avvisi di successo, come le conferme di salvataggio e copia. Gli errori e tutto ciò che ha bisogno di te arrivano comunque.</string>
     <string name="ui_look_hidden">Avvisi nascosti</string>

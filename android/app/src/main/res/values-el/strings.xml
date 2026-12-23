@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault σε αυτό το τηλέφωνο</string>
     <string name="engine_running">Έτοιμο για αντίγραφα ασφαλείας. Πάτησε για άνοιγμα.</string>
     <string name="engine_stop">Απενεργοποίηση</string>
-    <string name="notice_channel">Προειδοποιήσεις αντιγράφου</string>
+    <string name="notice_kind_failed">Το αντίγραφο απέτυχε</string>
+    <string name="notice_kind_overdue">Το αντίγραφο καθυστερεί</string>
+    <string name="notice_kind_comeback">Δεδομένα εφαρμογών για επαναφορά</string>
     <string name="notice_failed">Το τελευταίο αντίγραφο είχε πρόβλημα</string>
     <string name="notice_overdue">Το αντίγραφό σου έχει καθυστερήσει</string>
     <string name="notice_last">Ημερομηνία του τελευταίου: %1$s.</string>

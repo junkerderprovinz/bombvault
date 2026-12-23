@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">کارت‌ها به هر گروه از تنظیمات سطحی از آن خودش می‌دهند. بدون آن‌ها گروه‌ها صاف روی صفحه قرار می‌گیرند.</string>
     <string name="ui_look_density">تراکم</string>
     <string name="ui_look_density_tip">ارتفاع ردیف‌ها در فهرست‌ها.</string>
+    <string name="ui_look_notices">اعلان‌ها</string>
+    <string name="ui_notice_overdue_tip">وقتی یک پشتیبان‌گیری برنامه‌ریزی‌شده بیش از دو روز عقب بیفته، بهت خبر می‌ده.</string>
+    <string name="ui_notice_comeback_tip">وقتی برنامه‌ای نصب کنی که BombVault هنوز داده‌هاش رو داره، بهت خبر می‌ده.</string>
     <string name="ui_look_quiet">اعلان‌های بی‌صدا</string>
     <string name="ui_look_quiet_tip">پیام‌های موفقیت، مثل تأیید ذخیره و کپی، را پنهان می‌کند. خطاها و هر چیز دیگری که به تو نیاز دارد، همچنان نشان داده می‌شوند.</string>
     <string name="ui_look_hidden">هشدارهای پنهان</string>

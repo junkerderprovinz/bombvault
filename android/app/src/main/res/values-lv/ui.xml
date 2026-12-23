@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Kartītes katrai iestatījumu grupai piešķir savu virsmu. Bez tām grupas guļ plakaniski lapā.</string>
     <string name="ui_look_density">Blīvums</string>
     <string name="ui_look_density_tip">Cik augstas ir rindas sarakstos.</string>
+    <string name="ui_look_notices">Paziņojumi</string>
+    <string name="ui_notice_overdue_tip">Paziņo, kad plānots dublējums kavējas vairāk nekā divas dienas.</string>
+    <string name="ui_notice_comeback_tip">Paziņo, kad instalē lietotni, kuras datus BombVault joprojām glabā.</string>
     <string name="ui_look_quiet">Klusi paziņojumi</string>
     <string name="ui_look_quiet_tip">Slēpj veiksmes paziņojumus, piemēram, saglabāšanas un kopēšanas apstiprinājumus. Kļūdas un viss cits, kam vajag tevi, joprojām tiek rādīts.</string>
     <string name="ui_look_hidden">Paslēptās piezīmes</string>

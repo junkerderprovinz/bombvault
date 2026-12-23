@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault šajā tālrunī</string>
     <string name="engine_running">Gatavs kopijām. Pieskaries, lai atvērtu.</string>
     <string name="engine_stop">Izslēgt</string>
-    <string name="notice_channel">Brīdinājumi par dublējumiem</string>
+    <string name="notice_kind_failed">Dublējums neizdevās</string>
+    <string name="notice_kind_overdue">Dublējums kavējas</string>
+    <string name="notice_kind_comeback">Atgūstami lietotņu dati</string>
     <string name="notice_failed">Ar pēdējo dublējumu radās problēma</string>
     <string name="notice_overdue">Dublējums ir nokavēts</string>
     <string name="notice_last">Pēdējā dublējuma datums: %1$s.</string>

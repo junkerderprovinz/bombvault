@@ -40,7 +40,7 @@ SMS, the call log and the contacts need root too, because the app asks Android f
 
 The last three backups of each app and every backup of a folder are kept until you choose a number of your own in the plan. In **History** you can write a note on a backup and protect it. A protected backup stays whatever the number says.
 
-When a backup fails or is overdue, BombVault tells you with a notification. If your backups go to a stick or card that isn't plugged in, a due backup waits and starts within a minute once you plug it in.
+When a backup fails or is overdue, BombVault tells you with a notification. You can turn off each kind of notification in the app's settings under Appearance. If your backups go to a stick or card that isn't plugged in, a due backup waits and starts within a minute once you plug it in.
 
 With root, BombVault stops an app while it reads its data, so nothing changes halfway. On Android 13 and later the app keeps its alarms and scheduled jobs. On older versions Android holds them back until you open the app again, so open your messenger and your alarm clock once after a backup there.
 

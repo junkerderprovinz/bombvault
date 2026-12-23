@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Kort ger varje grupp av inställningar en egen yta. Utan dem ligger grupperna platt på sidan.</string>
     <string name="ui_look_density">Täthet</string>
     <string name="ui_look_density_tip">Hur höga raderna i listor är.</string>
+    <string name="ui_look_notices">Aviseringar</string>
+    <string name="ui_notice_overdue_tip">Säger till när en planerad säkerhetskopia är mer än två dagar sen.</string>
+    <string name="ui_notice_comeback_tip">Säger till när du installerar en app som BombVault har kvar data från.</string>
     <string name="ui_look_quiet">Tysta aviseringar</string>
     <string name="ui_look_quiet_tip">Döljer meddelanden om att något lyckades, som bekräftelser för sparande och kopiering. Fel och allt annat som behöver dig visas fortfarande.</string>
     <string name="ui_look_hidden">Dolda meddelanden</string>

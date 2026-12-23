@@ -7,6 +7,7 @@ import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.LoopbackTransport
 import bombvault.halleluja.design.model.BackupAlarm
 import bombvault.halleluja.design.model.BackupWatch
+import bombvault.halleluja.design.model.NoticeKind
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.PrefsValues
 import kotlinx.coroutines.runBlocking
@@ -29,15 +30,15 @@ class BackupNotice(private val context: Context, private val notices: Notices) {
 
     private fun say(alarm: BackupAlarm?) = when (alarm) {
         null -> clear()
-        is BackupAlarm.Failed -> show(R.string.notice_failed, alarm.reason.ifEmpty { context.getString(R.string.ui_hero_failed_sub) })
+        is BackupAlarm.Failed -> show(NoticeKind.Failed, R.string.notice_failed, alarm.reason.ifEmpty { context.getString(R.string.ui_hero_failed_sub) })
         is BackupAlarm.Overdue -> show(
-            R.string.notice_overdue,
+            NoticeKind.Overdue, R.string.notice_overdue,
             if (alarm.last == 0L) context.getString(R.string.notice_never) else context.getString(R.string.notice_last, day(context, alarm.last)),
         )
     }
 
-    private fun show(title: Int, text: String) =
-        notices.show(NOTIFICATION, context.getString(title), text, R.string.ui_try_again, EngineService.backUpIntent(context))
+    private fun show(kind: NoticeKind, title: Int, text: String) =
+        notices.show(kind, NOTIFICATION, context.getString(title), text, R.string.ui_try_again, EngineService.backUpIntent(context))
 
     private companion object {
         const val NOTIFICATION = 8

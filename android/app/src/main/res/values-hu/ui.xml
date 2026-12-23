@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">A kártyák minden beállításcsoportnak saját felületet adnak. Nélkülük a csoportok laposan fekszenek az oldalon.</string>
     <string name="ui_look_density">Sűrűség</string>
     <string name="ui_look_density_tip">Milyen magasak a sorok a listákban.</string>
+    <string name="ui_look_notices">Értesítések</string>
+    <string name="ui_notice_overdue_tip">Szól, ha egy tervezett mentés több mint két napot késik.</string>
+    <string name="ui_notice_comeback_tip">Szól, ha olyan appot telepítesz, amelynek az adatait a BombVault még őrzi.</string>
     <string name="ui_look_quiet">Csendes értesítések</string>
     <string name="ui_look_quiet_tip">Elrejti a sikeres műveletekről szóló üzeneteket, például a mentési és másolási visszaigazolásokat. A hibák és minden, amihez rád van szükség, továbbra is megjelennek.</string>
     <string name="ui_look_hidden">Elrejtett figyelmeztetések</string>

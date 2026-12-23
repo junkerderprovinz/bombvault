@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Οι κάρτες δίνουν σε κάθε ομάδα ρυθμίσεων τη δική της επιφάνεια. Χωρίς αυτές οι ομάδες βρίσκονται επίπεδες στη σελίδα.</string>
     <string name="ui_look_density">Πυκνότητα</string>
     <string name="ui_look_density_tip">Το ύψος των γραμμών στις λίστες.</string>
+    <string name="ui_look_notices">Ειδοποιήσεις</string>
+    <string name="ui_notice_overdue_tip">Σε ενημερώνει όταν ένα προγραμματισμένο αντίγραφο καθυστερεί πάνω από δύο μέρες.</string>
+    <string name="ui_notice_comeback_tip">Σε ενημερώνει όταν εγκαθιστάς μια εφαρμογή που το BombVault έχει ακόμα τα δεδομένα της.</string>
     <string name="ui_look_quiet">Σιωπηλές ειδοποιήσεις</string>
     <string name="ui_look_quiet_tip">Κρύβει τα μηνύματα επιτυχίας, όπως επιβεβαιώσεις αποθήκευσης και αντιγραφής. Τα σφάλματα και ό,τι άλλο σε χρειάζεται εμφανίζονται κανονικά.</string>
     <string name="ui_look_hidden">Κρυμμένες υποδείξεις</string>

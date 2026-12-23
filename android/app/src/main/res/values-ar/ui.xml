@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">تمنح البطاقات كل مجموعة من الإعدادات سطحًا خاصًا بها. وبدونها تستقر المجموعات مسطحة على الصفحة.</string>
     <string name="ui_look_density">الكثافة</string>
     <string name="ui_look_density_tip">ارتفاع الصفوف في القوائم.</string>
+    <string name="ui_look_notices">الإشعارات</string>
+    <string name="ui_notice_overdue_tip">يخبرك عندما تتأخر نسخة مجدولة أكثر من يومين.</string>
+    <string name="ui_notice_comeback_tip">يخبرك عندما تثبّت تطبيقًا ما زال BombVault يحتفظ ببياناته.</string>
     <string name="ui_look_quiet">إشعارات هادئة</string>
     <string name="ui_look_quiet_tip">يُخفي رسائل النجاح، مثل تأكيدات الحفظ والنسخ. الأخطاء وكل ما يحتاج إليك يظل يظهر.</string>
     <string name="ui_look_hidden">التنبيهات المخفية</string>

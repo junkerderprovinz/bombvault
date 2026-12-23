@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Thẻ cho mỗi nhóm cài đặt một bề mặt riêng. Không có thẻ, các nhóm nằm phẳng trên trang.</string>
     <string name="ui_look_density">Mật độ</string>
     <string name="ui_look_density_tip">Chiều cao của các dòng trong danh sách.</string>
+    <string name="ui_look_notices">Thông báo</string>
+    <string name="ui_notice_overdue_tip">Báo cho bạn khi bản sao lưu theo lịch trễ hơn hai ngày.</string>
+    <string name="ui_notice_comeback_tip">Báo cho bạn khi bạn cài ứng dụng mà BombVault vẫn còn dữ liệu.</string>
     <string name="ui_look_quiet">Thông báo im lặng</string>
     <string name="ui_look_quiet_tip">Ẩn thông báo khi thành công, như xác nhận lưu và sao chép. Lỗi và mọi thứ khác cần đến bạn vẫn hiển thị.</string>
     <string name="ui_look_hidden">Lưu ý đã ẩn</string>

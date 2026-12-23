@@ -441,6 +441,9 @@
     <string name="ui_look_layout_tip">Kaardid annavad igale seadete rühmale oma pinna. Ilma nendeta on rühmad lehel tasased.</string>
     <string name="ui_look_density">Tihedus</string>
     <string name="ui_look_density_tip">Kui kõrged on loendite read.</string>
+    <string name="ui_look_notices">Teavitused</string>
+    <string name="ui_notice_overdue_tip">Annab teada, kui plaanitud varundus on üle kahe päeva hiljaks jäänud.</string>
+    <string name="ui_notice_comeback_tip">Annab teada, kui paigaldad rakenduse, mille andmed on BombVaultil veel alles.</string>
     <string name="ui_look_quiet">Vaiksed teavitused</string>
     <string name="ui_look_quiet_tip">Peidab õnnestumise teated, nagu salvestamise ja kopeerimise kinnitused. Vead ja kõik muu, mis sind vajab, tulevad ikka läbi.</string>
     <string name="ui_look_hidden">Peidetud märkused</string>

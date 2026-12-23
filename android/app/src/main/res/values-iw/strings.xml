@@ -13,7 +13,9 @@
     <string name="engine_channel">BombVault בטלפון הזה</string>
     <string name="engine_running">מוכן לגיבויים. הקש כדי לפתוח.</string>
     <string name="engine_stop">כיבוי</string>
-    <string name="notice_channel">אזהרות גיבוי</string>
+    <string name="notice_kind_failed">הגיבוי נכשל</string>
+    <string name="notice_kind_overdue">הגיבוי באיחור</string>
+    <string name="notice_kind_comeback">נתוני אפליקציות שאפשר להחזיר</string>
     <string name="notice_failed">בגיבוי האחרון הייתה בעיה</string>
     <string name="notice_overdue">הגיבוי שלך באיחור</string>
     <string name="notice_last">התאריך של הגיבוי האחרון: %1$s.</string>
