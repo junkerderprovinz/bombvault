@@ -1187,7 +1187,6 @@ const zh: Partial<Translations> = {
   "whatsNew.nodeHome": "每个节点的卡片上都有按部分设置的计划，并会补上错过的备份。概览中有节点卡片，备份页面会把每个节点的容器和文件夹集放在单独的部分中。",
   "whatsNew.nodeRebuilt": "当节点的 compose 文件在新服务器上启动时，此实例会重新接管该节点。节点会取回它的目标、文件夹集、容器定义和最近的运行记录。",
   "whatsNew.nodeCopyOnward": "节点卡片上的“更改目标”新增了开关“随本实例的备份一起异地复制”。打开后，节点的容器和文件夹会按同一计划发往与本实例相同的存储位置，并在那里按节点自己的保留规则清理。",
-  "whatsNew.signInServices": "设置 › 安全中有“登录服务”卡片。添加 Pocket ID、authentik、Authelia、Kanidm、Keycloak 或 Zitadel，运行测试登录，登录页面就会多出它的按钮。",
   "whatsNew.instanceAddress": "设置 › 安全中的“地址”卡片记住你从外部打开 BombVault 的地址。通行密钥和登录服务都以它为准。",
   "whatsNew.sessionsCard": "“会话”卡片列出每个已登录的浏览器。你可以让其中任意一个退出登录，也可以一次让其他所有浏览器退出。",
   "whatsNew.passwordCheck": "如果你登录已超过十分钟，BombVault 会在新的通行密钥或登录服务这类更改之前询问你的密码。这个开关在密码卡片里。",

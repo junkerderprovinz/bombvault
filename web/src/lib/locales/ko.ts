@@ -1179,7 +1179,6 @@ const ko: Partial<Translations> = {
   "whatsNew.nodeHome": "각 노드는 카드에 섹션별 일정이 있고, 놓친 백업을 나중에 따라잡습니다. 개요에는 노드 카드가 있고, 백업에는 각 노드의 컨테이너와 폴더 세트가 별도 섹션에 표시됩니다.",
   "whatsNew.nodeRebuilt": "노드의 compose 파일이 새 서버에서 시작되면 이 인스턴스가 그 노드를 다시 맡습니다. 노드는 보낼 곳, 폴더 세트, 컨테이너 정의, 최근 실행 기록을 돌려받습니다.",
   "whatsNew.nodeCopyOnward": "노드 카드의 '보낼 곳 변경'에 새 스위치 '이 인스턴스의 백업과 함께 오프사이트로 복사'가 생겼습니다. 켜면 노드의 컨테이너와 폴더가 이 인스턴스의 백업과 같은 저장 위치로 같은 일정에 따라 가고, 그곳에서 노드의 보존 규칙에 따라 정리됩니다.",
-  "whatsNew.signInServices": "설정 › 보안에 '로그인 서비스' 카드가 있습니다. Pocket ID, authentik, Authelia, Kanidm, Keycloak 또는 Zitadel을 추가하고 테스트 로그인을 실행하면 로그인 페이지에 그 버튼이 생깁니다.",
   "whatsNew.instanceAddress": "설정 › 보안의 '주소' 카드는 밖에서 BombVault를 여는 주소를 기억합니다. 패스키와 로그인 서비스는 이 주소를 따릅니다.",
   "whatsNew.sessionsCard": "'세션' 카드는 로그인된 모든 브라우저를 보여 줍니다. 그중 아무거나 로그아웃하거나, 나머지 모두를 한 번에 로그아웃할 수 있습니다.",
   "whatsNew.passwordCheck": "로그인한 지 10분이 넘었으면, 새 패스키나 로그인 서비스 같은 변경 전에 BombVault가 비밀번호를 묻습니다. 이 스위치는 비밀번호 카드에 있습니다.",

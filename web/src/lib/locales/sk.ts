@@ -866,7 +866,6 @@ const sk: Partial<Translations> = {
   "whatsNew.nodeHome": "Každý uzol má na svojej karte plán pre každú sekciu a dobieha zmeškané zálohy. Prehľad má kartu Uzly a Zálohy ukazujú kontajnery a sady priečinkov každého uzla vo vlastnej sekcii.",
   "whatsNew.nodeRebuilt": "Keď sa compose súbor uzla spustí na novom serveri, táto inštancia uzol znova prevezme. Uzol dostane späť svoj cieľ, sady priečinkov, definície kontajnerov a posledné behy.",
   "whatsNew.nodeCopyOnward": "„Zmeniť cieľ“ na karte uzla má nový prepínač „Kopírovať mimo miesta spolu so zálohami tejto inštancie“. Kontajnery a priečinky uzla potom idú do rovnakých cieľov ako zálohy tejto inštancie, podľa rovnakého plánu, a upratujú sa tam podľa pravidiel uchovávania uzla.",
-  "whatsNew.signInServices": "V Nastavenia › Zabezpečenie je karta „Prihlasovacie služby“. Pridaj Pocket ID, authentik, Authelia, Kanidm, Keycloak alebo Zitadel, spusti skúšobné prihlásenie a prihlasovacia stránka pre ňu dostane tlačidlo.",
   "whatsNew.instanceAddress": "Karta „Adresa“ v Nastavenia › Zabezpečenie si pamätá adresu, z ktorej BombVault otváraš zvonku. Prístupové kľúče a prihlasovacie služby sa podľa nej riadia.",
   "whatsNew.sessionsCard": "Karta „Relácie“ ukazuje každý prihlásený prehliadač. Môžeš odhlásiť ktorýkoľvek z nich, alebo všetky ostatné naraz.",
   "whatsNew.passwordCheck": "Keď si sa prihlásil pred viac ako desiatimi minútami, BombVault sa pred zmenou, ako je nový prístupový kľúč alebo prihlasovacia služba, opýta na heslo. Prepínač na to je v karte hesla.",

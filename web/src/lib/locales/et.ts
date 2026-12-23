@@ -866,7 +866,6 @@ const et: Partial<Translations> = {
   "whatsNew.nodeHome": "Igal sõlmel on oma kaardil ajakava iga jaotise kohta ja ta teeb vahelejäänud varundused tagantjärele. Ülevaates on kaart Sõlmed ja Varundused näitab iga sõlme konteinereid ja kaustakomplekte eraldi jaotises.",
   "whatsNew.nodeRebuilt": "Kui sõlme compose-fail käivitub uuel serveril, võtab see eksemplar sõlme uuesti vastu. Sõlm saab tagasi oma sihtkoha, kaustakomplektid, konteinerite määratlused ja viimased käivitused.",
   "whatsNew.nodeCopyOnward": "Sõlme kaardil oleval nupul „Muuda sihtkohta“ on uus lüliti „Kopeeri väljapoole koos selle eksemplari varundustega“. Siis lähevad sõlme konteinerid ja kaustad samadesse sihtkohtadesse kui selle eksemplari omad, sama ajakava järgi, ja neid korrastatakse seal sõlme säilitusreeglite järgi.",
-  "whatsNew.signInServices": "Seaded › Turvalisus all on kaart „Sisselogimisteenused“. Lisa Pocket ID, authentik, Authelia, Kanidm, Keycloak või Zitadel, tee proovisisselogimine ja sisselogimisleht saab selle jaoks nupu.",
   "whatsNew.instanceAddress": "Kaart „Aadress“ jaotises Seaded › Turvalisus hoiab aadressi, millelt sa BombVaulti väljastpoolt avad. Pääsuvõtmed ja sisselogimisteenused lähtuvad sellest.",
   "whatsNew.sessionsCard": "Kaart „Seansid“ näitab iga sisselogitud brauserit. Saad neist ükskõik millise välja logida või kõik teised korraga.",
   "whatsNew.passwordCheck": "Kui logisid sisse rohkem kui kümme minutit tagasi, küsib BombVault enne muudatust, näiteks uut pääsuvõtit või sisselogimisteenust, sinu parooli. Selle lüliti on paroolikaardil.",

@@ -62,7 +62,6 @@ Kortet **Strømming**, som senker opplastingsgrensen mens Plex, Jellyfin eller E
 - **Tofaktorautentisering**: en kode fra en autentiseringsapp i tillegg til passordet, med åtte gjenopprettingskoder som vises én gang.
 - **Passnøkler**: logg inn med en nøkkel på telefonen, laptopen eller en sikkerhetsnøkkel. De trenger et ekte domenenavn og et sertifikat nettleseren stoler på.
 - **Adresse**: adressen du åpner BombVault på, for eksempel `https://bombvault.example.com`. Passnøkler og innloggingstjenester følger den.
-- **Innloggingstjenester**: logg inn via Pocket ID, Authentik, Authelia, Kanidm, Keycloak eller Zitadel ved siden av passordet. Da må BombVault ligge i roten av adressen sin. Under en sti som `https://example.com/bombvault/` kan tjenesten ennå ikke sende deg tilbake.
 - **Innlogging**: når et passord er satt, kan **Krev innlogging** slås av, så alle på nettverket ditt åpner BombVault uten det. Det den lagrer, forblir kryptert.
 - **Kryptering**: om passordet krypterer det BombVault selv lagrer, og gjenopprettingskodene som åpner det på en annen maskin. Se [Ett passord for alt](configuration.md#one-password).
 - **Kryptering av sikkerhetskopier**: **Krypter sikkerhetskopier**, på som standard.

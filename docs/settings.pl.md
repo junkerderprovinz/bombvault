@@ -62,7 +62,6 @@ Karta **Streaming**, która obniża limit wysyłania, gdy Plex, Jellyfin lub Emb
 - **Uwierzytelnianie dwuskładnikowe**: kod z aplikacji uwierzytelniającej dodatkowo do hasła, z ośmioma kodami odzyskiwania pokazanymi raz.
 - **Klucze dostępu**: logowanie kluczem w telefonie, laptopie albo kluczu sprzętowym. Potrzebują prawdziwej nazwy domeny i certyfikatu, któremu ufa przeglądarka.
 - **Adres**: pod którym otwierasz BombVault, np. `https://bombvault.example.com`. Klucze dostępu i usługi logowania się nim kierują.
-- **Usługi logowania**: logowanie przez Pocket ID, Authentik, Authelia, Kanidm, Keycloak lub Zitadel, obok hasła. BombVault musi wtedy leżeć w katalogu głównym swojego adresu. Pod ścieżką taką jak `https://example.com/bombvault/` usługa nie potrafi jeszcze cię odesłać z powrotem.
 - **Logowanie**: gdy hasło jest ustawione, **Wymagaj logowania** można wyłączyć, a wtedy każdy w twojej sieci otwiera BombVault bez hasła. To, co przechowuje, pozostaje zaszyfrowane.
 - **Szyfrowanie**: czy hasło szyfruje to, co BombVault sam przechowuje, oraz kody odzyskiwania, które otwierają to na innej maszynie. Zobacz [Jedno hasło do wszystkiego](configuration.md#one-password).
 - **Szyfrowanie kopii zapasowych**: **Szyfruj kopie zapasowe**, domyślnie włączone.

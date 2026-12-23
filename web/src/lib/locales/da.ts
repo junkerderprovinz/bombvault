@@ -1196,7 +1196,6 @@ const da: Partial<Translations> = {
   "whatsNew.nodeHome": "Hver node har en plan pr. sektion på sit kort og indhenter sikkerhedskopier, den er gået glip af. Oversigten har et Noder-kort, og Sikkerhedskopier viser hver nodes containere og mappesæt i en sektion for sig.",
   "whatsNew.nodeRebuilt": "Når en nodes compose-fil starter på en ny server, tager denne instans noden til sig igen. Den får sin destination, sine mappesæt, containerdefinitioner og seneste kørsler tilbage.",
   "whatsNew.nodeCopyOnward": "„Skift destination“ på en nodes kort har en ny kontakt, „Kopiér eksternt sammen med denne instans' sikkerhedskopier“. Så går nodens containere og mapper til de samme destinationer som denne instans' egne, efter samme tidsplan, og beskæres der efter nodens opbevaringsregler.",
-  "whatsNew.signInServices": "Under Indstillinger › Sikkerhed er der et kort, „Logintjenester“. Tilføj Pocket ID, authentik, Authelia, Kanidm, Keycloak eller Zitadel, kør testlogin, og loginsiden får en knap til den.",
   "whatsNew.instanceAddress": "Kortet „Adresse“ under Indstillinger › Sikkerhed gemmer adressen, du åbner BombVault fra udefra. Adgangsnøgler og logintjenester retter sig efter den.",
   "whatsNew.sessionsCard": "Kortet „Sessioner“ viser hver browser, der er logget ind. Du kan logge enhver af dem ud, eller alle de andre på én gang.",
   "whatsNew.passwordCheck": "Når du loggede ind for mere end ti minutter siden, beder BombVault om din adgangskode før en ændring som en ny adgangsnøgle eller logintjeneste. Kontakten til det sidder i kortet for adgangskoden.",

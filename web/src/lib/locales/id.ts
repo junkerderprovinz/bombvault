@@ -866,7 +866,6 @@ const id: Partial<Translations> = {
   "whatsNew.nodeHome": "Setiap node punya jadwal per bagian di kartunya dan menyusul cadangan yang terlewat. Ringkasan punya kartu Node, dan Cadangan menampilkan kontainer dan set folder setiap node di bagiannya sendiri.",
   "whatsNew.nodeRebuilt": "Saat file compose sebuah node berjalan di server baru, instance ini menerima node itu lagi. Node mendapatkan kembali tujuannya, set foldernya, definisi kontainernya, dan proses terakhirnya.",
   "whatsNew.nodeCopyOnward": "“Ubah tujuan” di kartu node punya sakelar baru, “Salin off-site bersama cadangan instans ini”. Dengan itu, kontainer dan folder node dikirim ke tujuan yang sama dengan milik instans ini, dengan jadwal yang sama, lalu dirapikan di sana menurut aturan penyimpanan node.",
-  "whatsNew.signInServices": "Pengaturan › Keamanan punya kartu “Layanan masuk”. Tambahkan Pocket ID, authentik, Authelia, Kanidm, Keycloak, atau Zitadel, jalankan uji masuk, dan halaman masuk mendapat tombol untuknya.",
   "whatsNew.instanceAddress": "Kartu “Alamat” di Pengaturan › Keamanan menyimpan alamat yang kamu pakai untuk membuka BombVault dari luar. Kunci sandi dan layanan masuk berpatokan padanya.",
   "whatsNew.sessionsCard": "Kartu “Sesi” menampilkan setiap browser yang sedang masuk. Kamu bisa mengeluarkan salah satunya, atau semua yang lain sekaligus.",
   "whatsNew.passwordCheck": "Jika kamu masuk lebih dari sepuluh menit lalu, BombVault meminta kata sandimu sebelum perubahan seperti kunci sandi atau layanan masuk baru. Sakelarnya ada di kartu kata sandi.",

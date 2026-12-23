@@ -193,7 +193,6 @@ export const RELEASES: Release[] = [
       { id: "app-settings", text: "whatsNew.appSettings" },
       { id: "app-release-notes", text: "whatsNew.appReleaseNotes" },
       // The sign-in tile is GlimStone's and carries no marks, so only the Address card beside it is placed.
-      { id: "signin-services", text: "whatsNew.signInServices" },
       {
         id: "instance-address",
         page: "/settings/security",

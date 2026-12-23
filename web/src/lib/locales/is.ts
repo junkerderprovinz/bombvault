@@ -866,7 +866,6 @@ const is: Partial<Translations> = {
   "whatsNew.nodeHome": "Hver hnútur hefur tímaáætlun fyrir hvern hluta á spjaldinu sínu og vinnur upp afrit sem hann missti af. Yfirlitið er með spjaldið Hnútar og Afrit sýnir gáma og möppusett hvers hnúts í sérstökum hluta.",
   "whatsNew.nodeRebuilt": "Þegar compose-skrá hnúts ræsist á nýjum þjóni tekur þetta tilvik hnútinn aftur að sér. Hnúturinn fær aftur áfangastað sinn, möppusett, skilgreiningar gáma og nýlegar keyrslur.",
   "whatsNew.nodeCopyOnward": "„Breyta áfangastað“ á korti hnúts er með nýjum rofa, „Afrita utan staðar með afritum þessa tilviks“. Þá fara gámar og möppur hnútsins á sömu áfangastaði og afrit þessa tilviks, eftir sömu áætlun, og eru grisjuð þar eftir geymslureglum hnútsins.",
-  "whatsNew.signInServices": "Undir Stillingar › Öryggi er kortið „Innskráningarþjónustur“. Bættu við Pocket ID, authentik, Authelia, Kanidm, Keycloak eða Zitadel, keyrðu prufuinnskráninguna, og innskráningarsíðan fær hnapp fyrir hana.",
   "whatsNew.instanceAddress": "Kortið „Heimilisfang“ undir Stillingar › Öryggi geymir slóðina sem þú opnar BombVault frá utan heimilis. Aðgangslyklar og innskráningarþjónustur fara eftir henni.",
   "whatsNew.sessionsCard": "Kortið „Setur“ sýnir hvern vafra sem er skráður inn. Þú getur skráð hvern þeirra út, eða alla hina í einu.",
   "whatsNew.passwordCheck": "Ef þú skráðir þig inn fyrir meira en tíu mínútum spyr BombVault um lykilorðið þitt á undan breytingu eins og nýjum aðgangslykli eða innskráningarþjónustu. Rofinn fyrir það er í lykilorðskortinu.",

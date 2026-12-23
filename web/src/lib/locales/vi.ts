@@ -1187,7 +1187,6 @@ const vi: Partial<Translations> = {
   "whatsNew.nodeHome": "Mỗi node có lịch theo từng phần trên thẻ của nó và bù lại các lần sao lưu bị lỡ. Trang tổng quan có thẻ Node, và Bản sao lưu hiển thị container và bộ thư mục của từng node trong một phần riêng.",
   "whatsNew.nodeRebuilt": "Khi tệp compose của một node khởi động trên máy chủ mới, phiên bản này nhận lại node đó. Node lấy lại đích, các bộ thư mục, định nghĩa container và các lần chạy gần đây.",
   "whatsNew.nodeCopyOnward": "“Đổi đích” trên thẻ của nút có công tắc mới, “Sao chép ra ngoài cùng các bản sao lưu của phiên bản này”. Khi bật, container và thư mục của nút được gửi tới cùng các đích như của phiên bản này, theo cùng lịch, và được dọn ở đó theo quy tắc lưu giữ của nút.",
-  "whatsNew.signInServices": "Cài đặt › Bảo mật có thẻ “Dịch vụ đăng nhập”. Thêm Pocket ID, authentik, Authelia, Kanidm, Keycloak hoặc Zitadel, chạy lần đăng nhập thử, và trang đăng nhập có thêm một nút cho dịch vụ đó.",
   "whatsNew.instanceAddress": "Thẻ “Địa chỉ” trong Cài đặt › Bảo mật giữ địa chỉ bạn dùng để mở BombVault từ bên ngoài. Khóa truy cập và dịch vụ đăng nhập dựa theo địa chỉ này.",
   "whatsNew.sessionsCard": "Thẻ “Phiên” liệt kê mọi trình duyệt đang đăng nhập. Bạn có thể đăng xuất bất kỳ trình duyệt nào, hoặc tất cả các trình duyệt khác cùng lúc.",
   "whatsNew.passwordCheck": "Nếu bạn đăng nhập hơn mười phút trước, BombVault sẽ hỏi mật khẩu trước một thay đổi như khóa truy cập hay dịch vụ đăng nhập mới. Công tắc cho việc này nằm trong thẻ mật khẩu.",
