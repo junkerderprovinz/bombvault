@@ -6,7 +6,7 @@ This page covers the container's environment variables, the mounts the template 
 
 | Variable | Required | Description |
 |---|---|---|
-| `APP_KEY` | No | Not needed on a new install: BombVault makes its own key on the first start and keeps it in `/config/app.key`. An existing `APP_KEY` (64 hex chars) still works and is copied to `/config/app.key` on the first start. If both are set and differ, BombVault refuses to start. Keep the recovery kit safe: losing the key makes encrypted backups unrecoverable. |
+| `APP_KEY` | No | Not needed on a new install: BombVault makes its own key on the first start and keeps it in `/config/app.key`. An existing `APP_KEY` (64 hex chars) still works. BombVault takes it over on the first start, and you can remove the variable afterwards. If both are set and differ, BombVault refuses to start. Keep the recovery kit safe: losing the key makes encrypted backups unrecoverable. |
 | `LIBVIRT_HOST` | For VMs and ZFS datasets | Unraid host reached over SSH for VM and ZFS dataset backups (template field **Host SSH: Address**, default `host.docker.internal`). The template pre-fills the placeholder `192.168.x.x`, which counts as unset. Use your Unraid LAN IP, required on a custom `br0.x` network. When `host.docker.internal` does not resolve, as in a TrueNAS app, and `LIBVIRT_URI` names no host either, BombVault uses the container's default gateway and the boot log names it. |
 | `LIBVIRT_SSH_PORT` | No | Host SSH port for VM and ZFS dataset backups (template field **Host SSH: Port**, default `22`). |
 | `LIBVIRT_SSH_USER` | No | SSH user on the host for VM and ZFS dataset backups (template field **Host SSH: User**, default `root`). |
@@ -65,7 +65,7 @@ For each container, BombVault auto-selects which bind mounts and named volumes t
 
 ### Login {#login}
 
-- **Optional password protection** (**Password** card under **Settings, Security**): set a password to require login, clear it to disable. Off by default for trusted-LAN use. The password is stored with Argon2id over an `APP_KEY`-keyed pepper, so a copied `/config` is worthless without the key and slow to attack with it. A password of any length works, and below 12 characters the page suggests a longer one. Sessions are signed (HMAC derived from `APP_KEY`) and changing the password invalidates them. Logins are limited to five failures a minute per client. Changing or clearing the password asks for the **Current password** and, with two-factor authentication on, the code.
+- **Optional password protection** (**Password** card under **Settings, Security**): set a password to require login, clear it to disable. Off by default for trusted-LAN use. The password also encrypts what BombVault keeps in `/config`, see [One password for everything](#one-password). It is stored with Argon2id over an `APP_KEY`-keyed pepper, which makes guessing slow. A password of any length works, and below 12 characters the page suggests a longer one. Sessions are signed (HMAC derived from `APP_KEY`) and changing the password invalidates them. Logins are limited to five failures a minute per client. Changing or clearing the password asks for the **Current password** and, with two-factor authentication on, the code.
 - **Some things need a sign-in once a password is set.** Downloading the recovery kit, the bug report and the ZIP of a flash backup, exporting a flash or self-backup, depositing the key with a key keeper, allowing a deposit to be handed out, making a new recovery code, exporting settings with credentials, adding a node, changing who plans it, showing a node's compose values again and opening a node's entries work without a login password too, and then anyone who reaches BombVault can do them. With a password set they need a sign-in at the instance itself, and so does deleting backups. Two-factor authentication and passkeys need a password first, since each is an extra way in and never the only one.
 - **A location shows no password.** A location can hold a sign-in, as in `rest:https://user:password@host/repo`, and every page and API answer shows it as `rest:https://[redacted]@host/repo`, with or without a login password. Change the path behind it and the stored password stays. To point the location at another server, type the whole location with its password, because a hidden password stays with its server.
 - **Two-factor authentication** (**Settings, Security**): a time code from an authenticator app on top of the password, plus eight single-use recovery codes handed out once when it is switched on. The shared secret is stored encrypted with `APP_KEY`, and turning the factor off again requires a current code.
@@ -84,9 +84,20 @@ For each container, BombVault auto-selects which bind mounts and named volumes t
 ### Keys {#keys}
 
 - **APP_KEY does two things.** It seals what this install stores (passwords, sign-ins, tokens) and it is the key of the backups: the restic password is derived from it, and container and VM definitions are sealed with it.
+- **With a login password the key file opens on this server only.** `/config/app.key` then holds the key sealed to the server's mainboard, or to its disks where the mainboard gives no number, so a restart needs nobody. Reading that number takes root in the container, which is the default. Without a password, or where nothing identifies the machine, the key lies readable in the file.
 - **A taken-over key is kept apart.** When the Emergency wizard takes over another server's backups, this install keeps sealing with its own APP_KEY and stores the other server's key as its **backup key**, sealed like every other secret. The recovery kit then prints both. If APP_KEY is changed afterwards, the backup key can no longer be opened: BombVault stops backing up and says so under **Needs you**, instead of writing with the wrong key. Upload the recovery kit again under **Restore, Emergency**, or set APP_KEY back. See [Emergency wizard](offsite-recovery.md#emergency).
 - **Encryption** is on by default (**Encrypt backups** in the **Encryption** card under **Settings, Security**). Backups are encrypted by restic with the password derived from the backup key.
 - **Key deposits.** A key keeper in your group holds a sealed copy of this server's recovery kit that it cannot open itself. Only the 20-character recovery code opens it, and the keeper hands it out only after someone there presses **Allow**. See [Key keeper](offsite-recovery.md#key-keeper).
+
+### One password for everything {#one-password}
+
+- **The login password encrypts BombVault's own files.** Once you set one, the settings, the stored sign-ins, the history, the logs in the database and the copies of your container templates in `/config` are encrypted. Without a password they stay readable.
+- **An existing password counts from its next sign-in.** After the update BombVault encrypts its files as soon as you sign in with the password once. Signing in with a passkey or a sign-in service is not enough, because BombVault never sees a password then.
+- **On another machine it asks once.** If you copy `/config` to a new server, BombVault opens with a page that asks for the password or a recovery code. Until then no backup runs. While the `APP_KEY` variable is still set, it opens by itself.
+- **Five recovery codes** open the files as well when the password is gone, each of them once. `POST /api/encryption/codes` makes a new set after a fresh sign-in, and the old set stops working.
+- **Removing the password** makes the files readable again. Do that before you go back to an older BombVault version, which cannot open the encrypted database.
+- **Two keys stay readable in `/config`.** The certificate's key in `certs/` is needed to show the page that asks for the password. The key for ZFS replication in `ssh-replica/` is used by the server itself. Both are encrypted inside the settings backup.
+- **The recovery kit does not depend on any of this.** It opens your backups without the password and without `/config`.
 
 ### Nodes {#nodes}
 
@@ -159,6 +170,9 @@ The **Export / import settings** card under **Settings, System** writes your who
 
 !!! warning "The export can contain credentials"
     You choose whether to include the off-site, notification and MQTT broker credentials in the file. With credentials included, the export is as sensitive as your recovery kit, so store it somewhere safe. Without them, the file holds only non-secret settings.
+
+!!! note "The login password locks the file"
+    With a login password set, the export and the automatic settings backups are encrypted with it, and an import asks for it. You can type another password for a single export. An older BombVault version cannot read a file locked with the login password.
 
 !!! warning "The APP_KEY does not travel with the file"
     The repositories are locked with a password derived from the `APP_KEY`, and the file does not hold it. For a planned move, give the new box the old `APP_KEY` in its template, or take the key over with the recovery kit under **Emergency**. Under another key the repositories answer with a wrong password. Nothing is lost, and setting the right key opens them again.
