@@ -1876,13 +1876,15 @@
 /* The field steps (rule 14): a field sits a little into the surface it stands
    on. The steps are translucent, so the same ones read on a card, in a well
    and on the page, and the field never carries a line or a ring. Rest and
-   hover are a faint wash of the theme's ink, focus lifts the field to its
-   brightest, and a wrong value turns the wash red. */
+   hover are a faint wash of the theme's ink. Focus lifts the field to its
+   brightest step on the dark ramp and washes it in the accent on the light
+   one, where white would vanish on a white card. A wrong value turns the wash
+   red. */
 :root,
 [data-theme] {
   --field-rest: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.075));
   --field-hover: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.095));
-  --field-focus: light-dark(#ffffff, rgba(255, 255, 255, 0.13));
+  --field-focus: light-dark(color-mix(in srgb, var(--accent) 14%, transparent), rgba(255, 255, 255, 0.13));
   --field-invalid: color-mix(in srgb, var(--status-fail-solid) 14%, transparent);
   --field-invalid-focus: color-mix(in srgb, var(--status-fail-solid) 20%, transparent);
 }
@@ -2258,9 +2260,9 @@ body {
 
 /* The field steps (GlimStone rule 14). A field carries no line or ring: it
    rests on a faint wash of the theme's ink, takes a deeper one under the
-   pointer, and focus lifts it to its brightest, with the caret in the
-   accent's ink. The washes are translucent, so the same steps read on a card,
-   in a well and on the page.
+   pointer, and focus shows in the fill, with the caret in the accent's ink.
+   The washes are translucent, so the same steps read on a card, in a well and
+   on the page.
 
    .glim-field-focus marks a field that would otherwise rest on surface2, and
    .glim-field-focus-well one inside a surface2 well, which rested on surface3
@@ -2646,12 +2648,16 @@ body {
   /* Restated for the same reason as --accent-text, so a quiet button's fill
      on the lit row steps from the position's hue. */
   --accent-raised: var(--item-hue-raised);
+  /* Mixed from the accent rather than from --accent-soft, which is
+     transparent while reactive mode rests. */
+  --field-focus: light-dark(color-mix(in srgb, var(--accent) 14%, transparent), rgba(255, 255, 255, 0.13));
   --color-accent: var(--item-hue);
   --color-accentContrast: var(--item-hue-ink);
   --color-accentSoft: var(--item-hue-soft);
   --color-accentGlyph: var(--accent-glyph);
   --color-accentHover: var(--accent-hover);
   --color-accentRaised: var(--accent-raised);
+  --color-fieldFocus: var(--field-focus);
   --color-hover: var(--hover);
   --color-hoverRaised: var(--hover-raised);
   /* The focus ring belongs to the position and is drawn around the element
@@ -8329,7 +8335,9 @@ a.glim-version-number {
      title would run into the buttons, so the two stack, and the buttons stand
      in the middle under the glyph and title. GlimStone's Card
      (.glim-panel) puts heading and body in one grid cell, which keeps the
-     card at the empty state's height. This app's Card (.glim-card) is a
+     card at the empty state's height. WebKit up to 26 keeps a :has() with a
+     sibling in it after the empty state is gone, so each selector also asks
+     that nothing else stands in the card. This app's Card (.glim-card) is a
      column, where the empty state grows into the free height, and an empty
      state deeper inside it keeps the same 7.5rem. */
   .glim-empty-foot {
@@ -8341,20 +8349,20 @@ a.glim-version-number {
   .glim-empty:not(.glim-card) + .glim-empty-foot { justify-content: center; }
   @media (min-width: 40rem) {
     .glim-empty:not(.glim-card) + .glim-empty-foot { justify-content: flex-end; }
-    :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child),
-    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child),
-    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child),
-    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child),
-    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child) {
+    :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-empty:not(.glim-card), .glim-empty-foot))),
+    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card)))),
+    .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card), .glim-empty-foot))),
+    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card)))),
+    .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card), .glim-empty-foot))) {
       display: grid;
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     }
     :is(
-        :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child),
-        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child),
-        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child),
-        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child),
-        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child)
+        :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-empty:not(.glim-card), .glim-empty-foot))),
+        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card)))),
+        .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card), .glim-empty-foot))),
+        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):only-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card)))),
+        .glim-panel:has(> .glim-panel-heading:first-child + :last-child > .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading) > :not(.glim-empty:not(.glim-card), .glim-empty-foot)))
       )
       > * {
       grid-area: 1 / 1;
