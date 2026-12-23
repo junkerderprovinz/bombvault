@@ -79,7 +79,13 @@ private fun Jobs(c: AppController, server: Server, jobs: List<ServerJob>, away: 
             job.ok || job.running -> timeAgo(job.at)
             else -> stringResource(R.string.ui_job_failed, timeAgo(job.at))
         }
-        ListRow(job.name, glyph = if (job.running) GlimGlyphs.live else if (job.ok) GlimGlyphs.check else GlimGlyphs.warning, sub = state) {
+        val glyph = when {
+            running -> GlimGlyphs.live
+            job.running -> GlimGlyphs.clock
+            job.ok -> GlimGlyphs.check
+            else -> GlimGlyphs.warning
+        }
+        ListRow(job.name, glyph = glyph, sub = state) {
             when {
                 running -> if (job.key != null) Btn(stringResource(R.string.ui_cancel), GlimGlyphs.stop, { c.stopJob(server, job) })
                 job.start != null && server.member != null -> Btn(stringResource(R.string.ui_job_start), GlimGlyphs.play, if (away) null else ({ c.startJob(server, job) }))
