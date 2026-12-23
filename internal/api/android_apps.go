@@ -102,11 +102,11 @@ func (s *Service) SetAndroidWifiStores(paths []string) {
 }
 
 // SetAndroidSSAIDFile replaces the system's file of per-app device IDs and
-// shortens the wait before the restart, for tests.
-func (s *Service) SetAndroidSSAIDFile(path string) {
+// the wait before the restart, for tests.
+func (s *Service) SetAndroidSSAIDFile(path string, delay time.Duration) {
 	s.android.mu.Lock()
 	s.android.ssaidFile = path
-	s.android.restartDelay = time.Millisecond
+	s.android.restartDelay = delay
 	s.android.mu.Unlock()
 }
 
@@ -477,17 +477,13 @@ func (s *Service) runAndroid(ctx context.Context, run androidRun) {
 	defer s.stopAndroidCancel()
 	// The restart runs last, after the run has been marked as ended and the
 	// domain is free, so the page shows the result before the phone goes away.
-	var restart func()
-	defer func() {
-		if restart != nil {
-			restart()
-		}
-	}()
+	var restored []*androidapps.Engine
+	defer func() { go s.restartWithDeviceIDs(restored) }()
 	defer s.setAndroidJob(func(j *androidJob) { j.Running, j.Current, j.EndedAt = false, "", time.Now().Unix() })
 	rec := s.noteAndroidRun(run)
 	defer func() { s.finishAndroidRun(rec) }()
 	if len(run.items) > 0 {
-		restart = s.runAndroidItems(ctx, run, &rec)
+		restored = s.runAndroidItems(ctx, run, &rec)
 	}
 	if len(run.folders) > 0 {
 		s.backupAndroidFolders(ctx, run.folders, run.keep, &rec)
@@ -501,9 +497,9 @@ type androidPlace struct {
 	err  error
 }
 
-// runAndroidItems goes through the apps of a run and returns what restarts the
-// phone, nil when nothing needs that.
-func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *store.AndroidRun) func() {
+// runAndroidItems goes through the apps of a run and returns the engines that
+// restored device IDs, which only hold after a restart.
+func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *store.AndroidRun) []*androidapps.Engine {
 	defer s.lockDomain("files")()
 	places := map[string]*androidPlace{}
 	for _, it := range run.items {
@@ -544,45 +540,62 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 		}
 		s.setAndroidJob(func(j *androidJob) { j.Done++ })
 	}
-	var restart func()
+	var restored []*androidapps.Engine
 	for _, place := range places {
 		if place.err != nil {
 			continue
 		}
 		if run.kind == "restore" {
-			if again := s.writeAndroidSSAID(ctx, place.eng); again != nil {
-				restart = again
+			if s.writeAndroidSSAID(ctx, place.eng) {
+				restored = append(restored, place.eng)
 			}
 		} else if r, ok := place.repo.(*resticAppRepo); ok {
 			s.keepPhoneProfile(ctx, r)
 		}
 	}
-	return restart
+	return restored
 }
 
-// writeAndroidSSAID writes the device IDs the restores of a run queued, once.
-// It returns what restarts the phone so they take hold, or nil
-// when nothing was written.
-func (s *Service) writeAndroidSSAID(ctx context.Context, eng *androidapps.Engine) func() {
+// writeAndroidSSAID writes the device IDs the restores of a run queued and
+// says whether there were any.
+func (s *Service) writeAndroidSSAID(ctx context.Context, eng *androidapps.Engine) bool {
 	n, err := eng.WriteSSAID(ctx)
 	if err != nil {
 		s.setAndroidJob(func(j *androidJob) { j.Errors = append(j.Errors, scrubError(err)) })
-		return nil
+		return false
 	}
-	if n == 0 {
-		return nil
+	if n > 0 {
+		s.setAndroidJob(func(j *androidJob) {
+			j.Notes = append(j.Notes, "Device IDs restored, the phone restarts once everything is done")
+		})
 	}
-	s.setAndroidJob(func(j *androidJob) {
-		j.Notes = append(j.Notes, "Device IDs restored, the phone restarts now")
-	})
+	return n > 0
+}
+
+// restartWithDeviceIDs restarts the phone once nothing has run for the restart
+// delay. A restore of everything goes on with the folders and the Wi-Fi
+// networks, each a run of its own that the restart would cut off.
+func (s *Service) restartWithDeviceIDs(restored []*androidapps.Engine) {
+	if len(restored) == 0 {
+		return
+	}
 	s.android.mu.Lock()
 	delay := cmp.Or(s.android.restartDelay, androidRestartDelay)
 	s.android.mu.Unlock()
-	return func() {
-		time.Sleep(delay)
-		if err := eng.RestartPhone(context.Background()); err != nil {
+	for quiet := time.Duration(0); quiet < delay; quiet += delay / 10 {
+		time.Sleep(delay / 10)
+		if s.runningJobs() > 0 {
+			quiet = 0
+		}
+	}
+	ctx := context.Background()
+	for _, eng := range restored {
+		if _, err := eng.WriteSSAID(ctx); err != nil {
 			log.Printf("android: %v", err)
 		}
+	}
+	if err := restored[0].RestartPhone(ctx); err != nil {
+		log.Printf("android: %v", err)
 	}
 }
 
@@ -1274,7 +1287,10 @@ func (h *Handler) handleAndroidVersions(w http.ResponseWriter, r *http.Request) 
 	}
 	out := make([]androidVersionView, 0, len(rows))
 	for _, v := range rows {
-		out = append(out, versionView(v))
+		// Older releases backed BombVault itself up, which no restore takes.
+		if v.Package != h.svc.cfg.AndroidPackage {
+			out = append(out, versionView(v))
+		}
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"versions": out}))
 }

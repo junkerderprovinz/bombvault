@@ -55,7 +55,7 @@ import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimTourState
 import io.github.junkerderprovinz.glimstone.GlimType
-import io.github.junkerderprovinz.glimstone.accentInk
+import io.github.junkerderprovinz.glimstone.accentGlyph
 import io.github.junkerderprovinz.glimstone.focusRing
 import io.github.junkerderprovinz.glimstone.glimFocusRing
 import io.github.junkerderprovinz.glimstone.glimOutline
@@ -140,7 +140,7 @@ private fun NavTile(name: String, glyph: GlimGlyphData, onClick: () -> Unit, mod
         horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space7),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GlimGlyph(glyph, size = 20.dp, color = colors.accentInk)
+        GlimGlyph(glyph, size = 20.dp, color = colors.accentGlyph)
         GlimText(name, Modifier.weight(1f), weight = GlimType.medium, maxLines = 2)
         end()
         GlimGlyph(GlimGlyphs.forward, size = 12.dp, color = colors.stoneTextMuted)

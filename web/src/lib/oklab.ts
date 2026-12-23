@@ -9,9 +9,9 @@
 
 export type Oklab = [number, number, number];
 
-// GlimStone's lightness steps of the ink, which index.css declares as
-// --ink-l-light and --ink-l-dark.
-export { INK_LIGHTNESS } from "@glimstone/core/oklab";
+// GlimStone's lightness steps of the ink and of a glyph, which index.css
+// declares as --ink-l-light, --ink-l-dark and --glyph-l-light.
+export { GLYPH_LIGHTNESS, INK_LIGHTNESS } from "@glimstone/core/oklab";
 
 const linear = (v: number) => {
   const s = v / 255;
@@ -84,7 +84,15 @@ export function lightenTo(hex: string, lightness: number): string {
 
 /** The CSS that moves `colour` down onto the light step, as darkenTo does. */
 export function lightInkCss(colour: string): string {
-  const step = "var(--ink-l-light)";
+  return downCss(colour, "var(--ink-l-light)");
+}
+
+/** The same onto a glyph's step, which leaves all but a very pale colour clean. */
+export function lightGlyphCss(colour: string): string {
+  return downCss(colour, "var(--glyph-l-light)");
+}
+
+function downCss(colour: string, step: string): string {
   return `oklab(from ${colour} min(l, ${step}) calc(a * min(1, ${step} / l)) calc(b * min(1, ${step} / l)))`;
 }
 
@@ -100,4 +108,9 @@ export function darkInkCss(colour: string): string {
  */
 export function inkCss(colour: string): string {
   return `light-dark(${lightInkCss(colour)}, ${darkInkCss(colour)})`;
+}
+
+/** The same for a glyph, which is a shape and not text and stays clean on light. */
+export function glyphCss(colour: string): string {
+  return `light-dark(${lightGlyphCss(colour)}, ${darkInkCss(colour)})`;
 }

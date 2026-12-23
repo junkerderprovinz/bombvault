@@ -92,7 +92,7 @@ function FirstStart({ items }: { items: BackupItem[] }) {
       <p className="text-base text-stone-textSub">{t(platform === "unraid" ? "welcome.leadUnraid" : "welcome.lead")}</p>
       {sentence && (
         <p data-testid="welcome-found" className="flex items-center gap-2 text-sm text-stone-textSub">
-          <span className="flex flex-none text-accentText [&_svg]:h-4 [&_svg]:w-4">
+          <span className="flex flex-none text-accentGlyph [&_svg]:h-4 [&_svg]:w-4">
             <IconSearch />
           </span>
           <span>{sentence}</span>

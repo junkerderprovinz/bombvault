@@ -73,7 +73,7 @@ class TileBackup(
                 run = api.status().run
                 filesRunning = api.filesRunning().isNotEmpty()
                 // Planned backups start in the engine, so only it knows the last one.
-                last = maxOf(api.apps().maxOfOrNull { it.lastBackup } ?: 0, api.fileSets().maxOfOrNull { it.lastBackup } ?: 0)
+                last = lastBackupAt(api.apps().map { it.lastBackup } + api.fileSets().map { it.lastBackup }, api.phoneRuns().lastBackup())
             } catch (_: EngineRefused) {
                 // The tile shows what the phone knows by itself.
             }

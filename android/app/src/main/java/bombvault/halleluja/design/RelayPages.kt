@@ -24,12 +24,14 @@ import java.util.concurrent.TimeUnit
  * Serves the interface of a group member through the relay, for a server the
  * phone cannot reach at its own address. Every request the WebView makes to
  * the member's relay origin becomes one sealed call, and the server answers
- * it as it would a paired phone at home.
+ * it as it would a paired phone at home. [older] is whether the WebView needs
+ * the interface's stylesheet for older browsers.
  */
 class RelayPages(
     private val pairing: Pairing,
     private val servers: Servers,
     cacheDir: File,
+    private val older: Boolean,
 ) {
     private val cache = Bundles(File(cacheDir, "relay-pages"))
     private val documents = Documents(File(cacheDir, "relay-documents"))
@@ -121,7 +123,7 @@ class RelayPages(
      */
     private fun kept(member: String, key: ByteArray, path: String): PageAnswer? {
         val doc = documents.get(member, key, path) ?: return null
-        return doc.takeIf { bundlesOf(String(doc.body)).all { cache.has(member, key, it) } }
+        return doc.takeIf { bundlesOf(String(doc.body), older).all { cache.has(member, key, it) } }
     }
 
     /**
@@ -290,8 +292,17 @@ internal class Documents(private val dir: File) {
 internal fun isDocument(a: PageAnswer): Boolean =
     a.status == 200 && a.header["Content-Type"]?.startsWith("text/html") == true
 
-/** The hashed bundles a document loads from its own origin. */
-internal fun bundlesOf(html: String): List<String> = BUNDLE.findAll(html).map { it.groupValues[1] }.distinct().toList()
+/**
+ * The hashed bundles a document loads from its own origin. An [older] WebView
+ * loads another sheet for each stylesheet, which the document does not name.
+ */
+internal fun bundlesOf(html: String, older: Boolean = false): List<String> {
+    val named = BUNDLE.findAll(html).map { it.groupValues[1] }.distinct().toList()
+    return if (older) named + named.filter { it.endsWith(".css") }.map { it.removeSuffix("css") + "older.css" } else named
+}
+
+/** Whether a WebView of [version] lacks color-mix, which Chromium has since 111. */
+internal fun needsOlderStyles(version: String?): Boolean = (version?.substringBefore('.')?.toIntOrNull() ?: return false) < 111
 
 private val BUNDLE = Regex("""(?:src|href)="(/assets/[^"?#]+)"""")
 

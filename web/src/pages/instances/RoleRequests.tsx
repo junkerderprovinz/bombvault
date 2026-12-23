@@ -91,7 +91,7 @@ export function RoleRequests({
     <>
       {shown.map(({ role, request }) => (
         <div key={role} data-request={role} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-stone-ground p-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentText">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentGlyph">
             {ROLES[role].glyph}
           </span>
           <div className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5">

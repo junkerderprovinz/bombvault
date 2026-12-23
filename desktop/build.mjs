@@ -37,11 +37,14 @@ const appimage = process.argv.includes('--appimage')
 const installer = process.argv.includes('--installer')
 const dmg = process.argv.includes('--dmg')
 
-function run(command, args, cwd = here, env = {}) {
+function run(command, args, cwd = here, env = {}, tries = 1) {
   // npm is a batch file on Windows, which only a shell starts.
   const shell = windows && command === 'npm'
   const res = spawnSync(command, args, { cwd, stdio: 'inherit', shell, env: { ...process.env, ...env } })
-  if (res.status !== 0) {
+  if (res.status !== 0 && tries > 1) {
+    spawnSync('sleep', ['10'])
+    run(command, args, cwd, env, tries - 1)
+  } else if (res.status !== 0) {
     console.error(`failed: ${command} ${args.join(' ')}`)
     process.exit(res.status ?? 1)
   }
@@ -285,8 +288,9 @@ if (windows) {
     // Without -size, hdiutil estimates its scratch image, and a short estimate
     // fails inside that image with "No space left on device" however much the
     // runner has free.
+    // It also fails with "Resource busy" while macOS still looks at the new app.
     const need = Number(execSync(`du -sm "${stage}"`, { encoding: 'utf8' }).split(/\s/)[0])
-    run('hdiutil', ['create', '-volname', 'BombVault', '-srcfolder', stage, '-format', 'UDZO', '-size', `${need + 200}m`, '-ov', join(bin, 'BombVault.dmg')])
+    run('hdiutil', ['create', '-volname', 'BombVault', '-srcfolder', stage, '-format', 'UDZO', '-size', `${need + 200}m`, '-ov', join(bin, 'BombVault.dmg')], here, {}, 4)
     rmSync(stage, { recursive: true, force: true })
   }
   console.log(`built ${bin}`)

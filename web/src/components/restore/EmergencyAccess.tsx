@@ -80,7 +80,7 @@ function WayCard({
     >
       <span
         className={`flex h-11 w-11 flex-none items-center justify-center rounded-control [&_svg]:h-5 [&_svg]:w-5 ${
-          on ? "bg-stone-surface text-accentText" : "bg-accent text-accentContrast"
+          on ? "bg-stone-surface text-accentGlyph" : "bg-accent text-accentContrast"
         }`}
       >
         {glyph}

@@ -165,7 +165,7 @@ export function BackupRail({
                     {marks.map((mark) => (
                       <span
                         key={mark.place}
-                        className="inline-flex h-6 items-center gap-1.5 rounded-[calc(var(--radius-control)/1.5)] bg-stone-surface2 px-2 group-aria-selected:bg-stone-surface [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:text-accentText"
+                        className="inline-flex h-6 items-center gap-1.5 rounded-[calc(var(--radius-control)/1.5)] bg-stone-surface2 px-2 group-aria-selected:bg-stone-surface [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:text-accentGlyph"
                       >
                         {places.find((p) => p.place === mark.place)?.remote ? <IconCloud /> : <IconLocal />}
                         {labelOf(mark.place)}

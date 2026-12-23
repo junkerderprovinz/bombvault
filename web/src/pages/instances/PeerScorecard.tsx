@@ -83,7 +83,7 @@ export function PeerScorecard({
         const [, lock] = lockCheck(d);
         return (
           <li key={d.domain} data-domain={d.domain} className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentText">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentGlyph">
               {DOMAIN_GLYPH[d.domain]}
             </span>
             <span className="flex min-w-0 flex-1 flex-col">

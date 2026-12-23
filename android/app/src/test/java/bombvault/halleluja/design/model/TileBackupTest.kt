@@ -55,6 +55,13 @@ class TileBackupTest {
     }
 
     @Test
+    fun aBackupOfAnAppThatIsGoneStillCounts() = runBlocking {
+        val engine = engine()
+        engine.answer("GET /api/android/runs", """{"ok":true,"runs":[{"id":"p1","kind":"backup","status":"success","startedAt":5900,"finishedAt":6000}]}""")
+        assertEquals(TileFace.Last(6_000), tile(engine).face())
+    }
+
+    @Test
     fun whileTheEngineIsOffThePhoneSaysWhenItLastStartedOne() = runBlocking {
         val engine = engine()
         assertEquals(TileFace.Last(3_000), tile(engine, up = false, store = phoneStore().also { it.lastRun = 3_000 }).face())

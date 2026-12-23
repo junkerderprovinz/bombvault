@@ -45,7 +45,7 @@ export function PageLinkCard({
   return (
     <Card hueIndex={hueIndex}>
       <div data-search-card={label} className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="flex h-(--btn-h) w-(--btn-h) shrink-0 items-center justify-center rounded-control bg-stone-surface2 text-accentText">
+        <span className="flex h-(--btn-h) w-(--btn-h) shrink-0 items-center justify-center rounded-control bg-stone-surface2 text-accentGlyph">
           {glyph}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
