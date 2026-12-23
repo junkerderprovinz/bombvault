@@ -129,7 +129,7 @@ En container erstatter ikke seg selv, så du oppdaterer BombVault der du install
 
 ## Nøkkelen {#the-one-required-setting}
 
-BombVault trenger ingen innstilling for å komme i gang. Ved første oppstart lager den en 32-byte hemmelighet, `APP_KEY`, og lagrer den i `/config/app.key`, så volumet `/config` må bli stående. Passordet til restic-repositoriet utledes fra den. En `APP_KEY` du setter selv, virker fortsatt: den kopieres til `/config/app.key` ved første oppstart, og variabelen kan fjernes etterpå. Hvis variabelen og filen har ulike nøkler, nekter BombVault å starte og nevner begge, så ingenting blir overskrevet.
+BombVault trenger ingen innstilling for å komme i gang. Ved første oppstart lager den en 32-byte hemmelighet, `APP_KEY`, og lagrer den i `/config/app.key`, så volumet `/config` må bli stående. Passordet til restic-repositoriet utledes fra den. En `APP_KEY` du setter selv, virker fortsatt: BombVault tar den over i `/config/app.key` ved første oppstart, og variabelen kan fjernes etterpå. Så snart du setter et påloggingspassord, åpnes filen bare på denne serveren, se [Ett passord for alt](configuration.md#one-password). Hvis variabelen og filen har ulike nøkler, nekter BombVault å starte og nevner begge, så ingenting blir overskrevet.
 
 !!! danger "Ikke mist nøkkelen din"
     Mister du nøkkelen, blir de krypterte sikkerhetskopiene dine umulige å gjenopprette. Når BombVault kjører, sett et påloggingspassord og last ned **gjenopprettingssettet** under **Innstillinger, Gjenoppretting** (se [Ekstern lagring og gjenoppretting](offsite-recovery.md#recovery-kit)). Det inneholder nøkkelen, hvert mål og restic-kommandoene. **Innstillinger, Sikkerhet** kan også vise selve nøkkelen.

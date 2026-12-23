@@ -96,6 +96,9 @@ func (h *Handler) answerShared(w http.ResponseWriter, r *http.Request, told bool
 // handleAllowSharedJoin lets a member into the shared repository.
 // POST /api/shared-repo/joins/{id}/allow
 func (h *Handler) handleAllowSharedJoin(w http.ResponseWriter, r *http.Request) {
+	if !h.requirePerson(w, r, "letting a server into the shared repository") {
+		return
+	}
 	told, err := h.svc.AllowSharedJoin(r.Context(), r.PathValue("id"))
 	h.answerShared(w, r, told, err)
 }

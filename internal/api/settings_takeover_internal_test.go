@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -16,6 +17,7 @@ import (
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/restickey"
 	"github.com/junkerderprovinz/bombvault/internal/secret"
@@ -183,7 +185,7 @@ func TestNothingSealedUnderTheOldKeyIsLeftInTheRestoredSettings(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	db, err := store.OpenStaged(staged)
+	db, err := store.OpenStaged(staged, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -205,6 +207,77 @@ func TestNothingSealedUnderTheOldKeyIsLeftInTheRestoredSettings(t *testing.T) {
 	// adopted backup key.
 	if seen != 5 || underOwn != 5 {
 		t.Fatalf("%d sealed values, %d of them under this server's key; want 5 and 5", seen, underOwn)
+	}
+}
+
+// sealSettings seals the settings database at path, as an install with a
+// password keeps it.
+func sealSettings(t *testing.T, path, key string) {
+	t.Helper()
+	db, err := store.OpenKeyed(path, lockbox.Bytes(key), true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTheKitAloneBringsBackSealedSettings(t *testing.T) {
+	for _, withPassword := range []bool{false, true} {
+		t.Run(fmt.Sprintf("password on the new server %v", withPassword), func(t *testing.T) {
+			kit := kitOfTheOldInstall(t)
+			old := settingsOfTheOldInstall(t, oldKey)
+			sealSettings(t, old, oldKey)
+			f := newPlacementFixture(t)
+			own := f.svc.cfg.AppKey
+			if withPassword {
+				box, err := lockbox.Open(t.TempDir(), lockbox.Options{EnvKey: own, Machine: func() []string { return []string{"board"} }})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := box.SetPassword("owner", "the new password"); err != nil {
+					t.Fatal(err)
+				}
+				f.svc.cfg.Box = box
+			}
+			staged := f.stage(old)
+			template := filepath.Join(filepath.Dir(staged), "templates", "my-plex.xml")
+			if err := os.MkdirAll(filepath.Dir(template), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(template, lockbox.Seal(lockbox.Bytes(oldKey), []byte("<Container/>")), 0o600); err != nil {
+				t.Fatal(err)
+			}
+
+			if err := f.svc.takeOverStagedSettings(f.inEmergency()); !errors.Is(err, errSettingsOtherKey) {
+				t.Fatalf("without the kit: %v, want %v", err, errSettingsOtherKey)
+			}
+			f.emergency("POST", "/api/emergency/read", map[string]any{"kit": kit})
+			if err := f.svc.takeOverStagedSettings(f.inEmergency()); err != nil {
+				t.Fatalf("with the kit: %v", err)
+			}
+
+			db, err := store.OpenKeyed(staged, lockbox.Bytes(own), withPassword)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close() //nolint:errcheck // test database
+			settings, err := store.NewKeyed(db).GetSettings()
+			if err != nil || settings.InstanceName != "tower" {
+				t.Fatalf("the settings read %q, %v", settings.InstanceName, err)
+			}
+			raw, err := os.ReadFile(template) //nolint:gosec // test file
+			if err != nil {
+				t.Fatal(err)
+			}
+			if lockbox.IsSealed(raw) != withPassword {
+				t.Fatalf("the template beside the settings is sealed: %v", !withPassword)
+			}
+			if plain, err := lockbox.Unseal(lockbox.Bytes(own), raw); err != nil || string(plain) != "<Container/>" {
+				t.Fatalf("the template reads %q, %v", plain, err)
+			}
+		})
 	}
 }
 
@@ -390,7 +463,7 @@ func TestARestoreNamesTheSealedValuesItCouldNotBringOver(t *testing.T) {
 	old := settingsOfTheOldInstall(t, oldKey)
 	// Two values sealed under a key nobody has any more.
 	stranger := strings.Repeat("9", 64)
-	db, err := store.OpenStaged(old)
+	db, err := store.OpenStaged(old, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

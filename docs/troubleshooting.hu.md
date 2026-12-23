@@ -16,7 +16,15 @@ Az `APP_KEY`-ből származik a restic tároló jelszava. Nélküle, a helyreáll
 
 ## Elfelejtettem a bejelentkezési jelszót {#i-forgot-the-login-password}
 
-Válaszd az **Elfelejtetted a jelszót?** lehetőséget a bejelentkezési oldalon. A BombVault egy 12 karakteres kódot ír a konténere naplójába (Unraidon: Docker fül, BombVault ikon, **Logs**). Írd be 10 percen belül egy új jelszóval. A visszaállítás a kétlépcsős azonosítást is kikapcsolja, eltávolít minden hozzáférési kulcsot, visszavon minden API-tokent, MCP-kulcsot és OAuth-bejelentkezést, lezár minden más munkamenetet, és minden telefont kijelentkeztet, utána a telefonok maguktól újra bejelentkeznek. Add hozzá újra a hozzáférési kulcsaidat a **Beállítások, Biztonság** alatt, és hozz létre új tokeneket és kulcsokat ott, ahol még szükség van rájuk. Lásd: [Biztonsági modell](configuration.md#login).
+Válaszd az **Elfelejtett jelszó?** lehetőséget a bejelentkezési oldalon. A BombVault egy 12 karakteres kódot ír a konténere naplójába (Unraidon: Docker fül, BombVault ikon, **Logs**). Írd be 10 percen belül egy új jelszóval. A visszaállítás a kétlépcsős azonosítást is kikapcsolja, eltávolít minden hozzáférési kulcsot, visszavon minden API-tokent, MCP-kulcsot és OAuth-bejelentkezést, lezár minden más munkamenetet, és minden telefont kijelentkeztet, utána a telefonok maguktól újra bejelentkeznek. Add hozzá újra a hozzáférési kulcsaidat a **Beállítások, Biztonság** alatt, és hozz létre új tokeneket és kulcsokat ott, ahol még szükség van rájuk. Lásd: [Biztonsági modell](configuration.md#login).
+
+## A BombVault indulás előtt a jelszót kéri {#locked-after-a-move}
+
+A `/config` egy másik gépről származik, vagy kicserélték az alaplapot. Írd be a bejelentkezési jelszót vagy az öt helyreállítási kód egyikét. A BombVault ekkor elindul, és a következő indítástól ezen a gépen magától megnyílik. Ha egyik sincs meg, elég a helyreállítási csomag: állítsd az `APP_KEY` változót a csomagban lévő APP_KEY-re, és indítsd el újra. Ez után az indítás után a változót eltávolíthatod. A csomag üres `/config` mappával is működik, lásd: [Vészvarázsló](offsite-recovery.md#emergency).
+
+## A BombVault nem indul el, és azt írja, hogy hiányzik az app.key {#app-key-missing}
+
+A `/config` mappában lévő adatbázis titkosított, és a kulcsát tartalmazó fájl eltűnt. A BombVault semmit sem módosít, és nem készít új kulcsot, mert az új nem nyitná meg az adatbázist. Tedd vissza a `/config/app.key` fájlt egy másolatból, vagy állítsd az `APP_KEY` változót a helyreállítási csomagodban lévő APP_KEY-re, és indítsd el újra. A BombVault ekkor újra megírja a fájlt, a változót pedig eltávolíthatod. Utána jelentkezz be egyszer a jelszavaddal, hogy a fájl újra titkosítva legyen.
 
 ## A mentések leálltak, és azt írják, hogy a kulcs már nem nyitható meg {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { setContainerHooks } from "../../lib/api";
+import { openedWithoutSignIn, setContainerHooks, type Container } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
 import { useDebouncedSave } from "../../lib/useDebouncedSave";
@@ -13,27 +13,29 @@ type T = ReturnType<typeof useT>["t"];
 // a shell command is free text the user may still be typing, so the toast
 // reports the failure and the value stays for the next edit. One-click toggles
 // such as FoldersEditor's mount switches do revert on failure.
+// The server hides the commands from somebody who has not signed in. Fields
+// that started blank for that stay closed, since saving them would delete what
+// is stored.
 export function HooksEditor({
-  name,
-  initialPre,
-  initialPost,
+  container,
   open,
   t,
 }: {
-  name: string;
-  initialPre: string;
-  initialPost: string;
+  container: Container;
   open: boolean;
   t: T;
 }) {
-  const [pre, setPre] = useState(initialPre);
-  const [post, setPost] = useState(initialPost);
+  const [pre, setPre] = useState(container.preHook);
+  const [post, setPost] = useState(container.postHook);
+  const [preHidden] = useState(!!container.preHookSet && !container.preHook);
+  const [postHidden] = useState(!!container.postHookSet && !container.postHook);
+  const hidden = preHidden || postHidden;
   const { push } = useToast();
   const { debouncedSave } = useDebouncedSave();
 
   async function saveHooks(nextPre: string, nextPost: string) {
     try {
-      const r = await setContainerHooks(name, nextPre, nextPost);
+      const r = await setContainerHooks(container.name, nextPre, nextPost);
       if (r.ok) push(t("settings.saved"), "success");
       else push(r.error ?? t("settings.error"), "fail");
     } catch (err) {
@@ -42,7 +44,7 @@ export function HooksEditor({
   }
 
   const inputCls =
-    "rounded-control bg-stone-surface2 text-stone-text text-xs font-mono px-2 py-1 glim-field-focus";
+    "rounded-control bg-stone-surface2 text-stone-text text-xs font-mono px-2 py-1 glim-field-focus disabled:text-off";
 
   if (!open) return null;
 
@@ -55,8 +57,8 @@ export function HooksEditor({
           const nextPre = e.target.value;
           setPre(nextPre);
           debouncedSave(() => void saveHooks(nextPre, post));
-        }} spellCheck={false}
-          placeholder="redis-cli SAVE" className={inputCls} />
+        }} spellCheck={false} disabled={hidden}
+          placeholder={preHidden ? t("cloud.secretSet") : "redis-cli SAVE"} className={inputCls} />
       </label>
       {/* bv-convention-exception: setting-row-beside-label: a shell command is long text that needs the panel width under its name. */}
       <label className="flex flex-col gap-1">
@@ -65,9 +67,10 @@ export function HooksEditor({
           const nextPost = e.target.value;
           setPost(nextPost);
           debouncedSave(() => void saveHooks(pre, nextPost));
-        }} spellCheck={false}
-          placeholder="curl -fsS https://hooks.example/done" className={inputCls} />
+        }} spellCheck={false} disabled={hidden}
+          placeholder={postHidden ? t("cloud.secretSet") : "curl -fsS https://hooks.example/done"} className={inputCls} />
       </label>
+      {hidden && openedWithoutSignIn() && <p className="text-xs text-stone-textMuted">{t("auth.signInOff")}</p>}
     </div>
   );
 }

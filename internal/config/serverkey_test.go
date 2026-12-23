@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 )
 
 func serverEnv(t *testing.T, appKey string) string {
@@ -18,17 +19,13 @@ func serverEnv(t *testing.T, appKey string) string {
 }
 
 func TestServerMakesItsOwnKeyOnFirstStart(t *testing.T) {
-	dir := serverEnv(t, "")
+	serverEnv(t, "")
 	c, err := config.LoadFromEnv()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(c.AppKey) != 64 {
 		t.Fatalf("key %q, want 64 characters", c.AppKey)
-	}
-	saved, err := os.ReadFile(filepath.Join(dir, "app.key")) //nolint:gosec // G304: a file the test wrote
-	if err != nil || strings.TrimSpace(string(saved)) != c.AppKey {
-		t.Fatalf("app.key = %q, %v, want the made key", saved, err)
 	}
 	again, err := config.LoadFromEnv()
 	if err != nil || again.AppKey != c.AppKey {
@@ -50,14 +47,10 @@ func TestServerReadsTheKeyFileWhenNoVariableIsSet(t *testing.T) {
 
 func TestServerCopiesTheVariableIntoTheKeyFile(t *testing.T) {
 	want := strings.Repeat("cd", 32)
-	dir := serverEnv(t, want)
+	serverEnv(t, want)
 	c, err := config.LoadFromEnv()
 	if err != nil || c.AppKey != want {
 		t.Fatalf("key %q, %v, want %q", c.AppKey, err, want)
-	}
-	saved, err := os.ReadFile(filepath.Join(dir, "app.key")) //nolint:gosec // G304: a file the test wrote
-	if err != nil || strings.TrimSpace(string(saved)) != want {
-		t.Errorf("app.key = %q, %v, want the variable's key", saved, err)
 	}
 	t.Setenv("APP_KEY", "")
 	again, err := config.LoadFromEnv()
@@ -123,5 +116,28 @@ func TestServerLeavesNoTempFilesBesideTheKey(t *testing.T) {
 	entries, _ := os.ReadDir(dir)
 	if len(entries) != 1 || entries[0].Name() != "app.key" {
 		t.Errorf("config dir holds %v, want only app.key", entries)
+	}
+}
+
+func TestServerWaitsForItsKeyOnAnotherMachine(t *testing.T) {
+	dir := serverEnv(t, "")
+	key := strings.Repeat("ab", 32)
+	elsewhere, err := lockbox.Open(dir, lockbox.Options{EnvKey: key, Machine: func() []string { return []string{"another board"} }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := elsewhere.SetPassword("owner", "a long enough password"); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("APP_KEY", "")
+	c, err := config.LoadFromEnv()
+	if err != nil || !c.Box.Locked() || c.AppKey != "" {
+		t.Fatalf("locked %v, key %q, %v", c.Box.Locked(), c.AppKey, err)
+	}
+	if err := c.Box.Unlock("a long enough password"); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.TakeKey(); err != nil || c.AppKey != key {
+		t.Fatalf("key %q, %v, want %q", c.AppKey, err, key)
 	}
 }

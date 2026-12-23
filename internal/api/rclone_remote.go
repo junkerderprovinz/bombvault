@@ -81,6 +81,10 @@ func (r rcloneRemote) validate() error {
 		// exists to prevent.
 		return errors.New("the password was not obscured")
 	}
+	// A line break would add settings nobody typed, or a whole remote.
+	if strings.ContainsAny(r.Type+r.Host+r.Port+r.URL+r.Vendor+r.User+r.SecretKey, "\r\n") {
+		return errors.New("the fields of a remote cannot hold a line break")
+	}
 	switch r.Type {
 	case rcloneTypeSMB:
 		if strings.TrimSpace(r.Host) == "" {

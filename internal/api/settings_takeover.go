@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 	"github.com/junkerderprovinz/bombvault/internal/secret"
 	"github.com/junkerderprovinz/bombvault/internal/selfrestore"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -140,17 +141,10 @@ var errNothingStaged = errors.New("this self-backup holds no settings database, 
 // it is taken for this server's and gets this server's login all the same.
 // The staged file is somebody's input, so its triggers and views go first.
 func (s *Service) takeOverStagedSettings(ctx context.Context) error {
-	path := filepath.Join(selfrestore.RestoredSnapshotDir(s.cfg.DataDir), "bombvault.sqlite")
+	staged := selfrestore.RestoredSnapshotDir(s.cfg.DataDir)
+	path := filepath.Join(staged, "bombvault.sqlite")
 	if _, err := os.Stat(path); err != nil {
 		return errNothingStaged
-	}
-	db, err := store.OpenStaged(path)
-	if err != nil {
-		return err
-	}
-	if err := store.DropTriggersAndViews(db); err != nil {
-		_ = db.Close()
-		return err
 	}
 	s.emergencyMu.Lock()
 	s.takeoverLoss = nil
@@ -159,14 +153,25 @@ func (s *Service) takeOverStagedSettings(ctx context.Context) error {
 	// none goes by this server's key alone, whatever is in progress.
 	own, from := s.cfg.AppKey, ""
 	var sess *emergencySession
+	var err error
 	if id := restoreEmergency(ctx); id != "" {
 		if sess, err = s.emergencyByID(id); err != nil {
-			_ = db.Close()
 			return err
 		}
 		if sess.sealingKey != own {
 			from = sess.sealingKey
 		}
+	}
+	if err := s.rekeyStaged(staged, from); err != nil {
+		return err
+	}
+	db, err := store.OpenStaged(path, lockbox.Bytes(own))
+	if err != nil {
+		return err
+	}
+	if err := store.DropTriggersAndViews(db); err != nil {
+		_ = db.Close()
+		return err
 	}
 	var opened, moved int
 	var ownLogin bool

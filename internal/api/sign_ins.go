@@ -248,26 +248,42 @@ func (s *Service) importSignIns(sets []CloudCredSet) error {
 			return fmt.Errorf("saved sign-in %q: %w", sets[i].Name, err)
 		}
 	}
+	return s.editCloudCredSets(func(stored []CloudCredSet) []CloudCredSet { return withImportedSignIns(stored, sets) })
+}
+
+// withImportedSignIns lays the sign-ins of a settings file over the stored
+// ones, which it changes in place.
+func withImportedSignIns(stored, sets []CloudCredSet) []CloudCredSet {
 	fileDefault := defaultSetIndex(sets) >= 0
-	return s.editCloudCredSets(func(stored []CloudCredSet) []CloudCredSet {
-		if fileDefault {
-			for i := range stored {
-				stored[i].Default = false
-			}
+	if fileDefault {
+		for i := range stored {
+			stored[i].Default = false
 		}
-		for _, c := range sets {
-			i := slices.IndexFunc(stored, func(o CloudCredSet) bool { return o.ID == c.ID })
-			if i < 0 {
-				stored = append(stored, c)
-				continue
-			}
-			if !fileDefault {
-				c.Default = stored[i].Default
-			}
-			stored[i] = c
+	}
+	for _, c := range sets {
+		i := slices.IndexFunc(stored, func(o CloudCredSet) bool { return o.ID == c.ID })
+		if i < 0 {
+			stored = append(stored, c)
+			continue
 		}
-		return stored
-	})
+		if !fileDefault {
+			c.Default = stored[i].Default
+		}
+		stored[i] = c
+	}
+	return stored
+}
+
+// markDefault moves the default mark to the sign-in id, or leaves it where it
+// is and returns false when there is none.
+func markDefault(sets []CloudCredSet, id string) bool {
+	if !slices.ContainsFunc(sets, func(c CloudCredSet) bool { return c.ID == id }) {
+		return false
+	}
+	for i := range sets {
+		sets[i].Default = sets[i].ID == id
+	}
+	return true
 }
 
 // MakeDefaultSignIn moves the default mark to the saved sign-in id in one
@@ -275,13 +291,7 @@ func (s *Service) importSignIns(sets []CloudCredSet) error {
 func (s *Service) MakeDefaultSignIn(id string) error {
 	missing := false
 	err := s.editCloudCredSets(func(sets []CloudCredSet) []CloudCredSet {
-		if !slices.ContainsFunc(sets, func(c CloudCredSet) bool { return c.ID == id }) {
-			missing = true
-			return sets
-		}
-		for i := range sets {
-			sets[i].Default = sets[i].ID == id
-		}
+		missing = !markDefault(sets, id)
 		return sets
 	})
 	if err == nil && missing {

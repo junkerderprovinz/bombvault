@@ -80,7 +80,7 @@ func TestResealDatabaseRewritesBothFormsAndLeavesNoLogBehind(t *testing.T) {
 		}
 	})
 
-	db, err := store.OpenStaged(path)
+	db, err := store.OpenStaged(path, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -109,7 +109,7 @@ func TestResealDatabaseRewritesBothFormsAndLeavesNoLogBehind(t *testing.T) {
 		}
 	}
 
-	again, err := store.OpenStaged(path)
+	again, err := store.OpenStaged(path, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,7 +152,7 @@ func TestAnAdoptedKeyAndTheLoginGoIntoAnOlderDatabase(t *testing.T) {
 		}
 	}
 
-	db, err := store.OpenStaged(path)
+	db, err := store.OpenStaged(path, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,7 +218,7 @@ func TestNamesInAStagedSchemaAreReadAsNamesAndNeverRun(t *testing.T) {
 	hostile := `x'); COMMIT; ATTACH DATABASE '` + outside + `' AS a; CREATE TABLE a.t(x); INSERT INTO a.t VALUES (1); DETACH DATABASE a; BEGIN; --`
 	quoted := func(name string) string { return `"` + strings.ReplaceAll(name, `"`, `""`) + `"` }
 
-	db, err := sql.Open("sqlite", staged)
+	db, err := store.Open(staged)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -236,7 +236,7 @@ func TestNamesInAStagedSchemaAreReadAsNamesAndNeverRun(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	db, err = store.OpenStaged(staged)
+	db, err = store.OpenStaged(staged, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -263,7 +263,7 @@ func TestNamesInAStagedSchemaAreReadAsNamesAndNeverRun(t *testing.T) {
 
 func TestAResealLeavesNoOldSealedBytesInTheFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "staged.sqlite")
-	db, err := sql.Open("sqlite", path)
+	db, err := store.Open(path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -282,7 +282,7 @@ func TestAResealLeavesNoOldSealedBytesInTheFile(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	db, err = store.OpenStaged(path)
+	db, err = store.OpenStaged(path, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

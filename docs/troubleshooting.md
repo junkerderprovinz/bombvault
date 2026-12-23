@@ -18,6 +18,14 @@ BombVault serves HTTPS out of the box on port `3443` (self-signed certificate), 
 
 Choose **Forgot password?** on the login page. BombVault writes a code of 12 characters to its container log (on Unraid: Docker tab, BombVault icon, **Logs**). Type it with a new password within 10 minutes. The reset also turns two-factor authentication off, removes every passkey, revokes every API token, MCP key and OAuth sign-in, ends every other session and signs every phone out, and the phones sign in again by themselves. Add your passkeys again under **Settings, Security** and create new tokens and keys where you still need them. See [Security model](configuration.md#login).
 
+## BombVault asks for the password before it starts {#locked-after-a-move}
+
+`/config` came from another machine, or the mainboard was replaced. Type the login password or one of the five recovery codes. BombVault then starts and opens by itself on this machine from the next start on. If you have neither, the recovery kit is enough: set the `APP_KEY` variable to the kit's APP_KEY and start again. You can remove the variable after that start. The kit also works with an empty `/config`, see [Emergency wizard](offsite-recovery.md#emergency).
+
+## BombVault does not start and says app.key is missing {#app-key-missing}
+
+The database in `/config` is encrypted, and the file with its key is gone. BombVault changes nothing and makes no new key, because a new one would not open the database. Put `/config/app.key` back from a copy, or set the `APP_KEY` variable to the APP_KEY in your recovery kit, and start again. BombVault then writes the file anew, and you can remove the variable. Sign in with your password once afterwards, so that the file is encrypted again.
+
 ## Backups stopped and say the key can no longer be opened {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
 This server took over another server's backup key in the Emergency wizard, and `APP_KEY` was changed afterwards. The taken-over key is sealed with the old APP_KEY, so BombVault cannot open it and backs nothing up rather than write with the wrong key. **Needs you** on the overview names it. Set APP_KEY back to what it was, or upload the recovery kit again on the Restore page under **Emergency**.

@@ -129,7 +129,7 @@ A container does not replace itself, so you update BombVault where you installed
 
 ## The key {#the-one-required-setting}
 
-BombVault needs no setting to get going. On the first start it makes a 32-byte secret, the `APP_KEY`, and keeps it in `/config/app.key`, so the `/config` volume has to stay. The restic repository password is derived from it. An `APP_KEY` you set yourself still works: it is copied to `/config/app.key` on the first start, and the variable can be removed afterwards. If the variable and the file hold different keys, BombVault refuses to start and names both, so nothing is overwritten.
+BombVault needs no setting to get going. On the first start it makes a 32-byte secret, the `APP_KEY`, and keeps it in `/config/app.key`, so the `/config` volume has to stay. The restic repository password is derived from it. An `APP_KEY` you set yourself still works: BombVault takes it over into `/config/app.key` on the first start, and the variable can be removed afterwards. Once you set a login password, the file opens on this server only, see [One password for everything](configuration.md#one-password). If the variable and the file hold different keys, BombVault refuses to start and names both, so nothing is overwritten.
 
 !!! danger "Do not lose your key"
     Losing the key makes your encrypted backups unrecoverable. Once BombVault is running, set a login password and download the **recovery kit** under **Settings, Restore** (see [Off-site & recovery](offsite-recovery.md#recovery-kit)). It holds the key, every storage location and the restic commands. **Settings, Security** can also show the key itself.

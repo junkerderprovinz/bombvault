@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -43,6 +44,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/paths"
 	"github.com/junkerderprovinz/bombvault/internal/redact"
 	"github.com/junkerderprovinz/bombvault/internal/releasenotes"
+	"github.com/junkerderprovinz/bombvault/internal/remotes"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
 	"github.com/junkerderprovinz/bombvault/internal/secret"
@@ -690,6 +692,8 @@ type containerView struct {
 	LastBackupStarted *int64   `json:"lastBackupStarted"`
 	PreHook           string   `json:"preHook"`
 	PostHook          string   `json:"postHook"`
+	PreHookSet        bool     `json:"preHookSet"`
+	PostHookSet       bool     `json:"postHookSet"`
 	StopContainers    []string `json:"stopContainers"`
 	Excludes          []string `json:"excludes"`
 	// StartTestOff is the entry's own choice to stay out of start tests.
@@ -1031,7 +1035,7 @@ func (h *Handler) containerViews(r *http.Request, infos []dockercli.ContainerInf
 	for i := range views {
 		views[i].Placement = placements[views[i].Name]
 	}
-	if isPaired(r) {
+	if hooksHidden(r) {
 		for i := range views {
 			views[i].PreHook, views[i].PostHook = "", ""
 		}
@@ -1047,6 +1051,7 @@ func (v *containerView) takeStored(t store.Target, settings store.Settings, idle
 	v.IncludeInSchedule = t.IncludeInSchedule
 	v.PreHook = t.PreHook
 	v.PostHook = t.PostHook
+	v.PreHookSet, v.PostHookSet = t.PreHook != "", t.PostHook != ""
 	v.StopContainers = t.StopContainers
 	v.Excludes = t.Excludes
 	v.StartTestOff = t.StartTestOff
@@ -2144,6 +2149,26 @@ func (h *Handler) handlePatchContainer(w http.ResponseWriter, r *http.Request) {
 		placementFail(w, err, nil)
 		return
 	}
+	hooks := body.PreHook != nil || body.PostHook != nil
+	var pre, post string
+	if hooks {
+		t, err := h.store.GetTargetByContainer(name)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		pre, post = t.PreHook, t.PostHook
+		if body.PreHook != nil {
+			pre = *body.PreHook
+		}
+		if body.PostHook != nil {
+			post = *body.PostHook
+		}
+		// They run inside the container, and that can be BombVault's own.
+		if !h.staysHome(w, r, func() (bool, error) { return pre != t.PreHook || post != t.PostHook, nil }) {
+			return
+		}
+	}
 	if body.IncludeInSchedule != nil {
 		if err := h.svc.SetInclude(r.Context(), name, *body.IncludeInSchedule); err != nil {
 			writeJSON(w, http.StatusOK, failEnvelope(err))
@@ -2154,8 +2179,7 @@ func (h *Handler) handlePatchContainer(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if body.PreHook != nil || body.PostHook != nil {
-		pre, post := strOr(body.PreHook), strOr(body.PostHook)
+	if hooks {
 		if err := h.svc.SetContainerHooks(r.Context(), name, pre, post); err != nil {
 			writeJSON(w, http.StatusOK, failEnvelope(err))
 			return
@@ -3327,6 +3351,9 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		placementFail(w, err, nil)
 		return
 	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.settingsTravel(v, cur) }) {
+		return
+	}
 	if err := rejectOptionLikeSettingsLocations(v, cur); err != nil {
 		placementFail(w, err, nil)
 		return
@@ -3691,7 +3718,7 @@ func (h *Handler) handleDetectEncryption(w http.ResponseWriter, r *http.Request)
 // the owner's own recovery document and carries the real repo locations (no
 // path scrubbing here), and it is never logged.
 func (h *Handler) handleRecoveryKit(w http.ResponseWriter, r *http.Request) {
-	if !h.requireSignIn(w, r, "downloading the recovery kit") {
+	if !h.requirePerson(w, r, "downloading the recovery kit") {
 		return
 	}
 	// The seal decision is made BEFORE the kit is built, from ONE settings read,
@@ -3750,7 +3777,7 @@ func (h *Handler) handleRecoveryKit(w http.ResponseWriter, r *http.Request) {
 // server's backups, which is an adopted key after an emergency takeover. It is
 // as secret as the kit, so it has the kit's guard and is never logged.
 func (h *Handler) handleBackupKey(w http.ResponseWriter, r *http.Request) {
-	if !h.requireSignIn(w, r, "showing the backup key") {
+	if !h.requirePerson(w, r, "showing the backup key") {
 		return
 	}
 	key, err := h.svc.backupKey()
@@ -4130,6 +4157,9 @@ func (h *Handler) handleSetRclone(w http.ResponseWriter, r *http.Request) {
 	if !decodeBody(w, r, &body) {
 		return
 	}
+	if !h.staysHome(w, r, func() (bool, error) { return !remotes.PlainConf(body.Conf), nil }) {
+		return
+	}
 	if err := h.svc.AddRcloneSections(body.Conf); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
@@ -4195,6 +4225,9 @@ func notifyProblemsEnvelope(err error) map[string]any {
 func (h *Handler) handleSetNotify(w http.ResponseWriter, r *http.Request) {
 	var c notify.Config
 	if !decodeNotifyBody(w, r, c.DecodeStrict) {
+		return
+	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.mailTravels(c.Channels) }) {
 		return
 	}
 	channels, err := h.withStoredSecrets(c.Channels)
@@ -4344,6 +4377,16 @@ func (h *Handler) handleSetCloudCredSets(w http.ResponseWriter, r *http.Request)
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	if !h.staysHome(w, r, func() (bool, error) {
+		return h.svc.signInsTravel(signInChange{
+			sets: func(stored []CloudCredSet) []CloudCredSet {
+				return keepCredSecrets(slices.Clone(body.Sets), stored)
+			},
+			typed: credSecrets(body.Sets),
+		})
+	}) {
+		return
+	}
 	if err := h.svc.SetCloudCredSets(body.Sets); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
@@ -4359,7 +4402,16 @@ func (h *Handler) handleMakeDefaultSignIn(w http.ResponseWriter, r *http.Request
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
-	if err := h.svc.MakeDefaultSignIn(r.PathValue("id")); err != nil {
+	id := r.PathValue("id")
+	if !h.staysHome(w, r, func() (bool, error) {
+		return h.svc.signInsTravel(signInChange{sets: func(sets []CloudCredSet) []CloudCredSet {
+			markDefault(sets, id)
+			return sets
+		}})
+	}) {
+		return
+	}
+	if err := h.svc.MakeDefaultSignIn(id); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
@@ -4396,6 +4448,9 @@ func (h *Handler) handleTestNotify(w http.ResponseWriter, r *http.Request) {
 		return dec.Decode(&body)
 	}
 	if !decodeNotifyBody(w, r, strict) {
+		return
+	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.mailTravels([]kitnotify.Channel{body.Channel}) }) {
 		return
 	}
 	channels, err := h.withStoredSecrets([]kitnotify.Channel{body.Channel})
@@ -4946,6 +5001,9 @@ func (h *Handler) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 		// out there.
 		"relayed": relayedPage(r) || windowed,
 		"paired":  paired,
+		// Everyone is let in without a password, but gets no key and no
+		// stored sign-in.
+		"signInOff": letInBySwitch(r),
 	})
 }
 
@@ -5311,7 +5369,7 @@ func (h *Handler) authGate(next http.Handler) http.Handler {
 			refusePaired(w)
 			return
 		}
-		if (found && v.Via == signin.ViaAnyone) || authGatePublicPath(r.URL.Path) {
+		if (found && (v.Via == signin.ViaAnyone || v.Via == signin.ViaNoSignIn)) || authGatePublicPath(r.URL.Path) {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -5645,6 +5703,13 @@ func (h *Handler) handleRestoreConfig(w http.ResponseWriter, r *http.Request) {
 	// The source rides the BODY here (not ?source=), so normalize it explicitly —
 	// same contract as sourceParam, incl. the "offsite:<id>" per-target form.
 	source := normalizeSource(body.Source)
+	// Settings of another install bring the key of its backups along.
+	if !h.staysHome(w, r, func() (bool, error) {
+		sess, err := h.svc.emergencyByID(body.Emergency)
+		return err == nil && h.svc.otherBackupKey(sess.backupKey), nil
+	}) {
+		return
+	}
 	started, auto, err := h.svc.StartRestoreConfig(forEmergency(r.Context(), body.Emergency), body.Snapshot, source)
 	if code := emergencyCode(err); code != "" {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": err.Error(), "code": code})
@@ -5688,7 +5753,7 @@ func (h *headerOnFirstWrite) Write(p []byte) (int, error) {
 // (restic dump). GET so it can be a plain link; non-destructive — the live /boot
 // is never touched. ?snapshot=<id> selects the snapshot ("" / "latest" = newest).
 func (h *Handler) handleDownloadFlash(w http.ResponseWriter, r *http.Request) {
-	if !h.requireSignIn(w, r, "downloading a flash backup") {
+	if !h.requirePerson(w, r, "downloading a flash backup") {
 		return
 	}
 	id := r.URL.Query().Get("snapshot")

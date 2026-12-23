@@ -18,6 +18,14 @@ BombVault serve HTTPS pronto all'uso sulla porta `3443` (certificato autofirmato
 
 Scegli **Password dimenticata?** nella pagina di accesso. BombVault scrive un codice di 12 caratteri nel log del suo container (su Unraid: scheda Docker, icona di BombVault, **Logs**). Digitalo con una nuova password entro 10 minuti. Il reset disattiva anche l'autenticazione a due fattori, rimuove ogni passkey, revoca ogni token API, chiave MCP e accesso OAuth, chiude ogni altra sessione e fa uscire ogni telefono, e i telefoni poi accedono di nuovo da soli. Aggiungi di nuovo le tue passkey in **Impostazioni, Sicurezza** e crea nuovi token e chiavi dove ti servono ancora. Vedi [Modello di sicurezza](configuration.md#login).
 
+## BombVault chiede la password prima di avviarsi {#locked-after-a-move}
+
+`/config` viene da un'altra macchina, oppure la scheda madre è stata sostituita. Scrivi la password di accesso o uno dei cinque codici di recupero. BombVault allora si avvia, e dal prossimo avvio si apre da solo su questa macchina. Se non hai né l'una né gli altri, basta il kit di ripristino: imposta la variabile `APP_KEY` sull'APP_KEY del kit e riavvia. Dopo quell'avvio puoi togliere la variabile. Il kit funziona anche con un `/config` vuoto, vedi [Procedura guidata di emergenza](offsite-recovery.md#emergency).
+
+## BombVault non si avvia e dice che manca app.key {#app-key-missing}
+
+Il database in `/config` è cifrato, e il file con la sua chiave è sparito. BombVault non cambia nulla e non crea una nuova chiave, perché una nuova non aprirebbe il database. Rimetti `/config/app.key` da una copia, oppure imposta la variabile `APP_KEY` sull'APP_KEY del tuo kit di ripristino, e riavvia. BombVault scrive allora di nuovo il file, e puoi togliere la variabile. Dopo accedi una volta con la tua password, così il file viene cifrato di nuovo.
+
 ## I backup si sono fermati e dicono che la chiave non si può più aprire {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
 Questo server ha adottato la chiave dei backup di un altro server nella Procedura guidata di emergenza, e `APP_KEY` è stata cambiata dopo. La chiave adottata è sigillata con la vecchia APP_KEY, quindi BombVault non può aprirla e non salva nulla piuttosto che scrivere con la chiave sbagliata. **Richiede attenzione** nella panoramica la nomina. Rimetti APP_KEY com'era, oppure carica di nuovo il kit di ripristino nella pagina Ripristino sotto **Emergenza**.

@@ -112,18 +112,6 @@ func SealedColumns(db columnQuerier) ([]SealedColumn, error) {
 	return out, nil
 }
 
-// OpenStaged opens a settings database that is not the live one. CloseStaged
-// has to close it, so that everything written is in the file itself before
-// the file is moved.
-func OpenStaged(path string) (*sql.DB, error) {
-	db, err := sql.Open("sqlite", path)
-	if err != nil {
-		return nil, fmt.Errorf("OpenStaged: %w", err)
-	}
-	db.SetMaxOpenConns(1)
-	return db, nil
-}
-
 // CloseStaged rebuilds db, folds its write-ahead log into the file and closes
 // it. The values a settings restore sealed again or replaced leave their old
 // form on pages that are free afterwards, and the rebuild drops those pages.

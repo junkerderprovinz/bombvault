@@ -39,6 +39,8 @@ type ZFSDatasetView struct {
 	HookContainer     string                     `json:"hookContainer"`
 	PreSnapshot       string                     `json:"preSnapshot"`
 	PostSnapshot      string                     `json:"postSnapshot"`
+	PreSnapshotSet    bool                       `json:"preSnapshotSet"`
+	PostSnapshotSet   bool                       `json:"postSnapshotSet"`
 	HostMountpoint    string                     `json:"hostMountpoint"`
 	LastBackup        int64                      `json:"lastBackup"`
 	LastRunStatus     string                     `json:"lastRunStatus"`
@@ -83,6 +85,8 @@ func (s *Service) ListZFSDatasetViews(_ context.Context) ([]ZFSDatasetView, erro
 			HookContainer:     d.HookContainer,
 			PreSnapshot:       d.PreSnapshot,
 			PostSnapshot:      d.PostSnapshot,
+			PreSnapshotSet:    d.PreSnapshot != "",
+			PostSnapshotSet:   d.PostSnapshot != "",
 			HostMountpoint:    d.LastHostMountpoint,
 			LastCheckCode:     d.LastCheckCode,
 			LastCheckDetail:   d.LastCheckDetail,

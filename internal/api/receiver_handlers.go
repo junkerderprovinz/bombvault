@@ -214,6 +214,9 @@ func (h *Handler) handleCreateReceiverRepo(w http.ResponseWriter, r *http.Reques
 	if !decodeBody(w, r, &in) {
 		return
 	}
+	if !h.copySourceStaysHome(w, r, copySource{repo: in.Repo, credsRef: in.CredsRef}) {
+		return
+	}
 	rr, offered, msg := h.buildReceivedRepo(r.Context(), in, store.ReceivedRepo{}, true)
 	if msg != "" {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": msg})
@@ -247,6 +250,12 @@ func (h *Handler) handleUpdateReceiverRepo(w http.ResponseWriter, r *http.Reques
 	}
 	var in receivedRepoInput
 	if !decodeBody(w, r, &in) {
+		return
+	}
+	if !h.copySourceStaysHome(w, r, copySource{
+		repo: in.Repo, credsRef: in.CredsRef, was: existing.Repo,
+		keepsPassword: strings.TrimSpace(in.MemberID) == "" && len(existing.ResticPasswordEnc) > 0,
+	}) {
 		return
 	}
 	rr, offered, msg := h.buildReceivedRepo(r.Context(), in, existing, false)

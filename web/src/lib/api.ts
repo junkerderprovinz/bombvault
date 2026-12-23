@@ -38,6 +38,10 @@ export interface Container {
   lastBackupStarted: number | null;
   preHook: string;
   postHook: string;
+  /** Whether a command is stored, also where its text is left out because
+   *  nobody has signed in. */
+  preHookSet?: boolean;
+  postHookSet?: boolean;
   /** Other container names to stop during this container's backup. */
   stopContainers: string[];
   /** restic --exclude patterns for this container's backup, one per line. */
@@ -784,6 +788,10 @@ export interface AuthStatusResponse {
   /** The session is a paired phone's, through the relay or not, which some
    *  routes refuse. */
   paired?: boolean;
+  /** Nobody signed in: the switch that asks for a sign-in is off, which keeps keys and stored passwords closed. */
+  signInOff?: boolean;
+  /** The server cannot start before somebody opens its settings, and answers nothing else. */
+  waitsForKey?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -806,6 +814,7 @@ export class ApiError extends Error {
 
 let throughRelay = false;
 let pairedSession = false;
+let switchedOff = false;
 
 /** Whether this page was opened through the relay, as GET /api/auth said. */
 export function openedThroughRelay(): boolean {
@@ -815,6 +824,11 @@ export function openedThroughRelay(): boolean {
 /** Whether this page runs on a paired phone's session, as GET /api/auth said. */
 export function openedAsPairedPhone(): boolean {
   return pairedSession;
+}
+
+/** Whether this page is open to anyone because the sign-in is turned off, as GET /api/auth said. */
+export function openedWithoutSignIn(): boolean {
+  return switchedOff;
 }
 
 /** The sentence of a failure this client can explain: a code it knows, a
@@ -827,6 +841,8 @@ function knownSentence(status: number, code: string | undefined, busy?: Busy): s
       break;
     case "own-login-needed":
       return translate(throughRelay ? "auth.relayLoginNeeded" : "auth.ownLoginNeeded");
+    case "sign-in-off":
+      return translate("auth.signInOff");
     case "session-ended":
       return translate("apiError.sessionEnded");
     // An instance of the group on an older BombVault still has the switch.
@@ -880,7 +896,8 @@ function knownSentence(status: number, code: string | undefined, busy?: Busy): s
  *  language. A failure this client cannot explain gets a general sentence,
  *  and what the server said stays apart as its detail. */
 export function failureOf(status: number, code?: string, said?: string, busy?: Busy): { message: string; detail?: string } {
-  const known = knownSentence(status, code, busy);
+  const asksAgain = said === "signInAgain" && code === undefined;
+  const known = asksAgain ? translate("signin.errors.confirmOff") : knownSentence(status, code, busy);
   if (known) return { message: known };
   // Below 400 the call went through and failed on the server all the same.
   const general = status >= 400 && status < 500 ? "apiError.refused" : "apiError.serverFailed";
@@ -2521,18 +2538,43 @@ export function putSettings(settings: Settings, revision?: string): Promise<PutS
   });
 }
 
-export interface BackupPasswordState extends OkEnvelope {
-  locked?: boolean;
+/** What the server keeps beside its database, by the names GET /api/encryption uses. */
+export type OwnFile = "settings" | "signIns" | "templates" | "checkpoints" | "startTests" | "sshKey";
+
+export interface EncryptionState extends OkEnvelope {
+  /** Whether the key can lie sealed here. A phone and the desktop leave it to the system's key store. */
+  offered?: boolean;
+  /** A password opens the key on another machine, so this server's own files are to be encrypted. */
+  recoverable?: boolean;
+  /** Whether every one of them is. */
+  encrypted?: boolean;
+  /** What is still in its other form because converting it failed. */
+  unconverted?: OwnFile[];
+  /** Files are being converted at the moment. */
+  changing?: boolean;
+  /** The key lies open in the data folder: there is no password, or nothing identifies the machine. */
+  readable?: boolean;
+  /** How many recovery codes are left. */
+  codes?: number;
+  /** An export nobody types a password for is locked with the one of the sign-in. */
+  exportLocked?: boolean;
 }
 
-/** GET /api/settings/backup-password: whether the server keeps a password that seals every export. */
-export function getBackupPassword(): Promise<BackupPasswordState> {
-  return fetchJSON("/api/settings/backup-password");
+/** GET /api/encryption: how this server keeps its own files. */
+export function getEncryption(): Promise<EncryptionState> {
+  return fetchJSON("/api/encryption");
 }
 
-/** PUT /api/settings/backup-password: keeps the password on the server, or removes it when empty. */
-export function putBackupPassword(password: string): Promise<BackupPasswordState> {
-  return fetchJSON("/api/settings/backup-password", { method: "PUT", body: JSON.stringify({ password }) });
+/**
+ * POST /api/encryption/codes: replaces the recovery codes, which this answer shows once. Null means the question for
+ * the password was closed.
+ */
+export async function newEncryptionCodes(): Promise<string[] | null> {
+  const res = await send("/api/encryption/codes", { method: "POST" });
+  const body = (await res.json().catch(() => null)) as (OkEnvelope & { codes?: string[]; code?: string }) | null;
+  if (wantsPassword(res.status, body)) return null;
+  if (!body?.codes) throw apiError(res, body);
+  return body.codes;
 }
 
 /**
@@ -2576,7 +2618,7 @@ export async function exportSettings(password = ""): Promise<string | null> {
   try {
     const init = password ? { headers: { [SETTINGS_PASSWORD_HEADER]: password } } : undefined;
     let res = await g.fetch(withinBase("/api/settings/export"), init);
-    // The stored password seals the file only after a sign-in from moments ago.
+    // The password of the sign-in locks the file only after a sign-in from moments ago.
     if (res.status === 403) {
       const refusal = await res.clone().json().catch(() => null);
       if (wantsPassword(res.status, refusal) && (await askPassword())) {
@@ -5357,6 +5399,10 @@ export interface ZFSDatasetView {
   hookContainer: string;
   preSnapshot: string;
   postSnapshot: string;
+  /** Whether a command is stored, also where its text is left out because
+   *  nobody has signed in. */
+  preSnapshotSet?: boolean;
+  postSnapshotSet?: boolean;
   hostMountpoint: string;
   lastBackup: number;
   lastRunStatus: string;
@@ -8097,7 +8143,14 @@ export async function getAuth(): Promise<AuthStatusResponse> {
   const res = await fetchJSON<AuthStatusResponse>("/api/auth");
   throughRelay = res.relayed === true;
   pairedSession = res.paired === true;
+  switchedOff = res.signInOff === true;
   return res;
+}
+
+/** POST /api/start-secret: opens the settings of a server that waits for its password or a recovery code. */
+export async function openStart(secret: string): Promise<OkEnvelope & { code?: string; retry?: number }> {
+  const res = await send("/api/start-secret", { method: "POST", body: JSON.stringify({ secret }) });
+  return (await res.json()) as OkEnvelope & { code?: string; retry?: number };
 }
 
 /** POST /api/logout: signs a paired phone out on this instance. A browser

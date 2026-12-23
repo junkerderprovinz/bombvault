@@ -298,6 +298,9 @@ func (h *Handler) handleCreateOffsiteTarget(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	t := v.toStoreTarget()
+	if !h.signInStaysHome(w, r, store.SignInPlace{Repo: t.Repo, CredsRef: t.CredsRef}) {
+		return
+	}
 	if err := restic.CheckLocation(t.Repo); err != nil {
 		placementFail(w, err, nil)
 		return
@@ -430,6 +433,9 @@ func (h *Handler) handleUpdateOffsiteTarget(w http.ResponseWriter, r *http.Reque
 			return
 		}
 	}
+	if !h.signInStaysHome(w, r, store.SignInPlace{Repo: t.Repo, CredsRef: t.CredsRef}) {
+		return
+	}
 	if moved {
 		if err := h.rejectOffsiteTargetOnNamedRepo(t); err != nil {
 			placementFail(w, err, nil)
@@ -533,7 +539,11 @@ func (h *Handler) followDestination(t *store.OffsiteTarget, existing store.Offsi
 // while an item or a default still uses that direct repository.
 // DELETE /api/offsite/targets/{id}.
 func (h *Handler) handleDeleteOffsiteTarget(w http.ResponseWriter, r *http.Request) {
-	use, err := h.store.DeleteOffsiteTargetIfUnused(r.PathValue("id"))
+	id := r.PathValue("id")
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.fieldFallsToDefault(id) }) {
+		return
+	}
+	use, err := h.store.DeleteOffsiteTargetIfUnused(id)
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return

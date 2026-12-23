@@ -34,7 +34,7 @@ func TestABackendWithoutAboutIsSaidToBeUnmeasurable(t *testing.T) {
 func TestRcloneAboutStartsTheConfiguredProgram(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "librclone.so")
 
-	_, err := rcloneAbout(context.Background(), missing, "", "box:bv")
+	_, err := rcloneAbout(context.Background(), missing, "box:bv")
 
 	if err == nil || !strings.Contains(err.Error(), "librclone.so") {
 		t.Fatalf("err = %v, want the failure of starting %s", err, missing)

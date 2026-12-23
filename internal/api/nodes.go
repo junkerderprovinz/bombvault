@@ -552,7 +552,7 @@ func (s *Service) nodeCompose(n store.Node) (map[string]string, error) {
 // has none: another instance takes its place through the group.
 // POST /api/nodes/{id}/compose
 func (h *Handler) handleNodeCompose(w http.ResponseWriter, r *http.Request) {
-	if !h.requireSignIn(w, r, "showing a node's APP_KEY") {
+	if !h.requirePerson(w, r, "showing a node's APP_KEY") {
 		return
 	}
 	n, err := h.store.GetNode(r.PathValue("id"))

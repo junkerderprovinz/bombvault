@@ -46,6 +46,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/group"
 	"github.com/junkerderprovinz/bombvault/internal/hostfs"
 	"github.com/junkerderprovinz/bombvault/internal/hostload"
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 	"github.com/junkerderprovinz/bombvault/internal/locstate"
 	"github.com/junkerderprovinz/bombvault/internal/model"
 	"github.com/junkerderprovinz/bombvault/internal/nodelink"
@@ -1940,8 +1941,9 @@ func (s *Service) configSnapshotDir() string { return filepath.Join(s.cfg.DataDi
 
 // stageConfigSnapshot builds a consistent, restic-ready copy of BombVault's own
 // /config state in a staging dir: a VACUUM-INTO snapshot of the live DB plus the
-// rclone.conf and ssh/ keypair (copied as-is; they are static files). The live
-// DB is never handed to restic directly (WAL mode can tear a raw file copy).
+// rclone.conf and the folders of selfrestore.StagedDirs. The live DB is never
+// handed to restic directly (WAL mode can tear a raw file copy). While the data
+// folder is sealed, all of it is sealed with the key the recovery kit names.
 // Returns the staging dir; the caller removes it after the backup.
 func (s *Service) stageConfigSnapshot() (string, error) {
 	dir := s.configSnapshotDir()
@@ -1962,7 +1964,11 @@ func (s *Service) stageConfigSnapshot() (string, error) {
 		}
 	}()
 	stagedDB := filepath.Join(dir, "bombvault.sqlite")
-	if err := s.store.VacuumInto(stagedDB); err != nil {
+	var key []byte
+	if s.cfg.Box.Sealed() {
+		key = s.cfg.Box.Key()
+	}
+	if err := s.store.CopyTo(context.Background(), stagedDB, key); err != nil {
 		return "", err
 	}
 	// The SQLite driver creates the VACUUM'd DB at its default mode (~0o644); tighten
@@ -1972,15 +1978,23 @@ func (s *Service) stageConfigSnapshot() (string, error) {
 	if err := os.Chmod(stagedDB, 0o600); err != nil {
 		return "", fmt.Errorf("config snapshot: chmod db: %w", err)
 	}
-	// rclone.conf + ssh/ are static on disk; copy verbatim if present.
-	if src := filepath.Join(s.cfg.DataDir, "rclone.conf"); fileExists(src) {
-		if err := copyFile(src, filepath.Join(dir, "rclone.conf"), 0o600); err != nil {
+	stage := func(dst string, data []byte) error {
+		if key != nil {
+			data = lockbox.Seal(key, data)
+		}
+		if err := os.MkdirAll(filepath.Dir(dst), 0o700); err != nil {
+			return err
+		}
+		return os.WriteFile(dst, data, 0o600)
+	}
+	if conf := s.rcloneFile(); conf != "" {
+		if err := stage(filepath.Join(dir, "rclone.conf"), []byte(conf)); err != nil {
 			return "", fmt.Errorf("config snapshot: copy rclone.conf: %w", err)
 		}
 	}
 	for _, name := range selfrestore.StagedDirs {
 		if src := filepath.Join(s.cfg.DataDir, name); dirExists(src) {
-			if err := copyTree(src, filepath.Join(dir, name)); err != nil {
+			if err := s.eachFile(src, func(rel string, data []byte) error { return stage(filepath.Join(dir, name, rel), data) }); err != nil {
 				return "", fmt.Errorf("config snapshot: copy %s: %w", name, err)
 			}
 		}
@@ -1993,59 +2007,6 @@ func (s *Service) stageConfigSnapshot() (string, error) {
 func dirExists(p string) bool {
 	fi, err := os.Stat(p)
 	return err == nil && fi.IsDir()
-}
-
-// copyFile copies src to dst with the given mode, truncating dst if it exists.
-func copyFile(src, dst string, mode os.FileMode) error {
-	in, err := os.Open(src) //nolint:gosec // G304: src is an internal DataDir path (rclone.conf / ssh key), not user-supplied
-	if err != nil {
-		return err
-	}
-	// in is read-only; a close error is not actionable.
-	defer func() { _ = in.Close() }()
-	out, err := os.OpenFile(dst, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, mode) //nolint:gosec // G304: dst is under our staging dir
-	if err != nil {
-		return err
-	}
-	if _, err := io.Copy(out, in); err != nil {
-		out.Close() //nolint:errcheck,gosec // cleanup on error path; original error takes priority
-		return err
-	}
-	return out.Close()
-}
-
-// copyTree recursively copies the directory src to dst, preserving file modes.
-func copyTree(src, dst string) error {
-	entries, err := os.ReadDir(src)
-	if err != nil {
-		return err
-	}
-	if err := os.MkdirAll(dst, 0o700); err != nil {
-		return err
-	}
-	for _, e := range entries {
-		sp := filepath.Join(src, e.Name())
-		dp := filepath.Join(dst, e.Name())
-		if e.IsDir() {
-			if err := copyTree(sp, dp); err != nil {
-				return err
-			}
-			continue
-		}
-		info, err := e.Info()
-		if err != nil {
-			return err
-		}
-		// Cap at 0o600: these are private keys/config; never widen perms on copy.
-		mode := info.Mode().Perm()
-		if mode > 0o600 {
-			mode = 0o600
-		}
-		if err := copyFile(sp, dp, mode); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 // toContainerPath maps a host path below HostSourceRoot to where the Host Data
@@ -7612,7 +7573,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		MissingData:          dataMissing,
 		StopTimeout:          backupStopTimeout,
 		TargetID:             tg.ID,
-		SnapshotTemplatesDir: filepath.Join(s.cfg.DataDir, "templates"),
+		SnapshotTemplatesDir: s.snapshotTemplatesDir(),
 		FlashTemplatesDir:    s.cfg.FlashTemplatesDir,
 		WasRunning:           in.Running,
 		PreHook:              tg.PreHook,
@@ -7641,7 +7602,7 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 		Excludes:     excludes,
 		Docker:       s.docker,
 		Restic:       live,
-		Templates:    templatesAdapter{},
+		Templates:    s.templates(),
 		Runs:         runs,
 		DBDump:       dumpPlan,
 		DBDumper:     dumper,
@@ -9910,7 +9871,7 @@ func (s *Service) executeRestore(ctx context.Context, name string, plan containe
 		Docker:            docker,
 		Images:            docker,
 		Restic:            &resticAdapter{engine: s.engine, mode: plan.mode, refuseWrite: s.refuseLinkOutOfMount, metadataRefused: refused},
-		Templates:         templatesAdapter{},
+		Templates:         s.templates(),
 		Runs:              metadataNoteRuns{runsAdapter{st: s.store, ctx: ctx}, refused},
 		Removals:          restoreRemovals{st: s.store},
 		OnNotBack: func(names []string) {
@@ -13482,13 +13443,30 @@ func (a *resticAdapter) VerifySnapshot(ctx context.Context, repo, snapshotID str
 	}
 }
 
+// snapshotTemplatesDir is where every container backup keeps a copy of the
+// template it was made with.
+func (s *Service) snapshotTemplatesDir() string { return filepath.Join(s.cfg.DataDir, "templates") }
+
+func (s *Service) templates() templatesAdapter {
+	return templatesAdapter{own: s.snapshotTemplatesDir(), box: s.cfg.Box}
+}
+
 // templatesAdapter satisfies backup.Templates over the template package funcs.
-type templatesAdapter struct{}
+// box seals what goes to own, since templates carry the containers' passwords.
+type templatesAdapter struct {
+	own string
+	box *lockbox.Box
+}
 
 var _ backup.Templates = templatesAdapter{}
 
 func (templatesAdapter) Read(dir, name string) (string, bool, error) { return template.Read(dir, name) }
-func (templatesAdapter) Write(dir, name, xml string) error           { return template.Write(dir, name, xml) }
+func (a templatesAdapter) Write(dir, name, xml string) error {
+	if dir == a.own && a.box.Sealed() {
+		return a.box.WriteFile(filepath.Join(dir, template.FileName(name)), []byte(xml), 0o600)
+	}
+	return template.Write(dir, name, xml)
+}
 
 // runsAdapter satisfies backup.Runs over *store.Repo (StartRun/FinishRun).
 // ctx is captured at construction solely so Start can read the "Backup
@@ -19872,12 +19850,14 @@ func (s *Service) repoHoldingSnapshot(ctx context.Context, settings store.Settin
 
 // Off-site rclone config.
 
-// rcloneConfPath is where the decrypted rclone config is written for restic→rclone.
+// rcloneConfPath is where the rclone config is written for restic→rclone.
 func (s *Service) rcloneConfPath() string { return filepath.Join(s.cfg.DataDir, "rclone.conf") }
 
 // remotes runs rclone against this instance's own config file.
 func (s *Service) remotes() *remotes.Rclone {
-	s.rcloneOnce.Do(func() { s.rclone = &remotes.Rclone{Bin: s.cfg.RcloneBinary, Config: s.rcloneConfPath()} })
+	s.rcloneOnce.Do(func() {
+		s.rclone = &remotes.Rclone{Bin: s.cfg.RcloneBinary, Config: s.rcloneConfPath(), Env: []string{lockbox.RcloneEnv(s.cfg.AppKey)}}
+	})
 	return s.rclone
 }
 
@@ -19902,8 +19882,9 @@ func (s *Service) WriteRcloneConfFile() error {
 	return s.writeRcloneFile(settings.RcloneConf)
 }
 
-// writeRcloneFile writes the decrypted rclone config (from its base64+AES-GCM
-// stored form) to a 0600 file, or removes the file when the stored value is empty.
+// writeRcloneFile writes the rclone config (from its base64+AES-GCM stored
+// form) to a 0600 file, encrypted the way rclone does it while the data folder
+// is sealed. It removes the file when the stored value is empty.
 func (s *Service) writeRcloneFile(encB64 string) error {
 	p := s.rcloneConfPath()
 	if strings.TrimSpace(encB64) == "" {
@@ -19920,13 +19901,12 @@ func (s *Service) writeRcloneFile(encB64 string) error {
 	if err != nil {
 		return fmt.Errorf("decrypt rclone conf: %w", err)
 	}
-	if err := os.WriteFile(p, plain, 0o600); err != nil {
-		return fmt.Errorf("write rclone conf: %w", err)
+	if s.cfg.Box.Sealed() {
+		plain = lockbox.SealRclone(s.cfg.AppKey, plain)
 	}
-	// WriteFile sets the mode only when it creates the file, and an older file
-	// with looser permissions would leave cleartext cloud credentials readable.
-	if err := os.Chmod(p, 0o600); err != nil {
-		return fmt.Errorf("chmod rclone conf: %w", err)
+	// A run may start while the file is written, and must not meet half of it.
+	if err := lockbox.Replace(p, plain, 0o600); err != nil {
+		return fmt.Errorf("write rclone conf: %w", err)
 	}
 	return nil
 }
@@ -20434,32 +20414,7 @@ func (s *Service) SetCloudCredSets(sets []CloudCredSet) error {
 	}
 	var dropped *CloudCredSet
 	err = s.editCloudCredSets(func(prev []CloudCredSet) []CloudCredSet {
-		prevByID := make(map[string]CloudCredSet, len(prev))
-		for _, p := range prev {
-			prevByID[p.ID] = p
-		}
-		for i := range next {
-			old, ok := prevByID[next[i].ID]
-			if !ok {
-				continue
-			}
-			if next[i].S3Secret == "" {
-				next[i].S3Secret = old.S3Secret
-			}
-			if next[i].RESTPassword == "" {
-				next[i].RESTPassword = old.RESTPassword
-			}
-			if next[i].KeptFor == "" {
-				next[i].KeptFor = old.KeptFor
-			}
-		}
-		if d := defaultSetIndex(prev); defaults == 0 && d >= 0 {
-			if i := slices.IndexFunc(next, func(c CloudCredSet) bool { return c.ID == prev[d].ID }); i >= 0 {
-				next[i].Default = true
-			} else {
-				next = append(next, prev[d])
-			}
-		}
+		next = keepCredSecrets(next, prev)
 		for _, p := range prev {
 			if inUse[p.ID] && !slices.ContainsFunc(next, func(c CloudCredSet) bool { return c.ID == p.ID }) {
 				dropped = &p
@@ -20472,6 +20427,29 @@ func (s *Service) SetCloudCredSets(sets []CloudCredSet) error {
 		return s.signInStillUsed(*dropped)
 	}
 	return err
+}
+
+// keepCredSecrets fills what a list from the page leaves out from the stored
+// sign-ins: blank secrets, and the default when it marks none. next is changed
+// in place.
+func keepCredSecrets(next, prev []CloudCredSet) []CloudCredSet {
+	for i := range next {
+		j := slices.IndexFunc(prev, func(p CloudCredSet) bool { return p.ID == next[i].ID })
+		if j < 0 {
+			continue
+		}
+		next[i].S3Secret = cmp.Or(next[i].S3Secret, prev[j].S3Secret)
+		next[i].RESTPassword = cmp.Or(next[i].RESTPassword, prev[j].RESTPassword)
+		next[i].KeptFor = cmp.Or(next[i].KeptFor, prev[j].KeptFor)
+	}
+	if d := defaultSetIndex(prev); defaultSetIndex(next) < 0 && d >= 0 {
+		if i := slices.IndexFunc(next, func(c CloudCredSet) bool { return c.ID == prev[d].ID }); i >= 0 {
+			next[i].Default = true
+		} else {
+			next = append(next, prev[d])
+		}
+	}
+	return next
 }
 
 // signInStillUsed is the refusal for removing a saved sign-in a row still
@@ -20732,7 +20710,8 @@ func (s *Service) RecoveryKit() (string, error) {
 	} else if settings.EncryptionEnabled {
 		password := restickey.Derive(key)
 		w("Status: ENABLED\n\n")
-		w("APP_KEY (the master key — recreate the BombVault container with this exact value):\n\n")
+		w("APP_KEY (the master key: a new BombVault reads it from this kit under Restore,\n")
+		w("Emergency, or takes it as the APP_KEY variable on its first start):\n\n")
 		w("    %s\n\n", key)
 		w("restic repository password (derived from APP_KEY; use this with plain restic):\n\n")
 		w("    %s\n\n", password)

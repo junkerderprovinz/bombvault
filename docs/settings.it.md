@@ -62,8 +62,9 @@ La scheda **Streaming**, che abbassa il limite di upload mentre Plex, Jellyfin o
 - **Autenticazione a due fattori**: un codice da un'app di autenticazione oltre alla password, con otto codici di ripristino mostrati una sola volta.
 - **Passkey**: accedi con una chiave sul telefono, sul portatile o su una chiavetta di sicurezza. Richiedono un vero nome di dominio e un certificato di cui il browser si fida.
 - **Indirizzo**: dove apri BombVault, ad esempio `https://bombvault.example.com`. Passkey e servizi di accesso si basano su questo.
-- **Servizi di accesso**: accedi con Pocket ID, Authentik, Authelia, Kanidm, Keycloak o Zitadel, oltre alla password. Per questo BombVault deve stare alla radice del suo indirizzo. Sotto un percorso come `https://example.com/bombvault/` il servizio non riesce ancora a riportarti indietro.
-- **Crittografia**: **Crittografa i backup**, attivo di default.
+- **Accesso**: con una password impostata, **Richiedi l'accesso** si può disattivare, così chiunque nella tua rete apre BombVault senza password. Ciò che conserva resta cifrato.
+- **Cifratura**: se la password cifra ciò che BombVault stesso conserva, e i codici di recupero che lo aprono su un'altra macchina. Vedi [Una sola password per tutto](configuration.md#one-password).
+- **Crittografia dei backup**: **Crittografa i backup**, attivo di default.
 
 Diverse cose richiedono una password di accesso, come il kit di ripristino e i depositi della chiave. Vedi [Modello di sicurezza](configuration.md#security-model).
 

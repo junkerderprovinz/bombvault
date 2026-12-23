@@ -107,7 +107,11 @@ func (s *Service) verifyMember(ctx context.Context, memberID, action string, pay
 // the member's own. The next signed call pins the key the member names
 // through the group. DELETE /api/group/members/{id}/key
 func (h *Handler) handleForgetMemberKey(w http.ResponseWriter, r *http.Request) {
-	if err := h.store.ForgetMemberKey(r.PathValue("id")); err != nil {
+	id := r.PathValue("id")
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.trustsMember(id) }) {
+		return
+	}
+	if err := h.store.ForgetMemberKey(id); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}

@@ -62,8 +62,9 @@ La tarjeta **Streaming**, que baja el límite de subida mientras Plex, Jellyfin 
 - **Verificación en dos pasos**: un código de una app autenticadora además de la contraseña, con ocho códigos de recuperación que se muestran una vez.
 - **Claves de acceso**: inicia sesión con una clave en tu teléfono, portátil o llave de seguridad. Necesitan un nombre de dominio real y un certificado en el que confíe el navegador.
 - **Dirección**: donde abres BombVault, por ejemplo `https://bombvault.example.com`. Las claves de acceso y los servicios de inicio de sesión se rigen por ella.
-- **Servicios de inicio de sesión**: inicia sesión con Pocket ID, Authentik, Authelia, Kanidm, Keycloak o Zitadel, además de la contraseña. Para ello BombVault tiene que estar en la raíz de su dirección. Bajo una ruta como `https://example.com/bombvault/` el servicio todavía no puede devolverte.
-- **Cifrado**: **Cifrar las copias**, activado por defecto.
+- **Inicio de sesión**: con una contraseña definida, **Exigir inicio de sesión** se puede desactivar, y entonces cualquiera de tu red abre BombVault sin ella. Lo que guarda sigue cifrado.
+- **Cifrado**: si la contraseña cifra lo que guarda el propio BombVault, y los códigos de recuperación que lo abren en otra máquina. Consulta [Una sola contraseña para todo](configuration.md#one-password).
+- **Cifrado de las copias**: **Cifrar las copias**, activado por defecto.
 
 Varias cosas requieren una contraseña de acceso, como el kit de recuperación y los depósitos de claves. Consulta [Modelo de seguridad](configuration.md#security-model).
 

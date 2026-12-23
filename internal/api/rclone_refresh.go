@@ -4,6 +4,8 @@ import (
 	"log"
 	"os"
 	"strings"
+
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 )
 
 // rcloneSignInKeys are the options rclone writes into its config file on its
@@ -143,7 +145,12 @@ func (s *Service) rcloneFile() string {
 	if err != nil {
 		return ""
 	}
-	return string(raw)
+	conf, err := lockbox.OpenRclone(s.cfg.AppKey, raw)
+	if err != nil {
+		log.Printf("rclone: %s: %v", s.rcloneConfPath(), err)
+		return ""
+	}
+	return string(conf)
 }
 
 // currentRcloneConf returns the stored rclone config with what rclone wrote

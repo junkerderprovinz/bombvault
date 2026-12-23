@@ -129,7 +129,7 @@ Kontejner se sám nenahradí, takže BombVault aktualizuješ tam, kde jsi ho nai
 
 ## Klíč {#the-one-required-setting}
 
-BombVault nepotřebuje žádné nastavení, aby se rozběhl. Při prvním spuštění vytvoří 32bajtové tajemství, `APP_KEY`, a uloží ho do `/config/app.key`, takže svazek `/config` musí zůstat. Z něj se odvozuje heslo k restic repozitáři. `APP_KEY`, který nastavíš sám, dál funguje: při prvním spuštění se zkopíruje do `/config/app.key` a proměnnou pak můžeš odstranit. Pokud proměnná a soubor obsahují různé klíče, BombVault odmítne nastartovat a vypíše oba, takže se nic nepřepíše.
+BombVault nepotřebuje žádné nastavení, aby se rozběhl. Při prvním spuštění vytvoří 32bajtové tajemství, `APP_KEY`, a uloží ho do `/config/app.key`, takže svazek `/config` musí zůstat. Z něj se odvozuje heslo k restic repozitáři. `APP_KEY`, který nastavíš sám, dál funguje: BombVault ho při prvním spuštění převezme do `/config/app.key` a proměnnou pak můžeš odstranit. Jakmile nastavíš přihlašovací heslo, soubor se otevře jen na tomto serveru, viz [Jedno heslo na všechno](configuration.md#one-password). Pokud proměnná a soubor obsahují různé klíče, BombVault odmítne nastartovat a vypíše oba, takže se nic nepřepíše.
 
 !!! danger "Neztrať svůj klíč"
     Ztráta klíče učiní tvé šifrované zálohy neobnovitelnými. Jakmile BombVault běží, nastav přihlašovací heslo a stáhni **sadu pro obnovu** v **Nastavení, Obnova** (viz [Mimo lokalitu a obnova](offsite-recovery.md#recovery-kit)). Obsahuje klíč, každý cíl a příkazy resticu. **Nastavení, Zabezpečení** umí zobrazit i samotný klíč.

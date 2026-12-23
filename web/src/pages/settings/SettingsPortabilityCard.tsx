@@ -1,17 +1,15 @@
-import { backupPasswordRow, componentText } from "@glimstone/core";
+import { componentText } from "@glimstone/core";
 import { FieldRow } from "@glimstone/react/FieldRow";
 import { PasswordField } from "@glimstone/react/PasswordField";
 import { Button } from "../../components/Button";
 import { CheckDraw } from "../../components/CheckDraw";
-import { ConfirmButton } from "../../components/ConfirmButton";
 import { ConfirmPrompt } from "../../components/ConfirmPrompt";
 import { IconExport, IconImport } from "../../components/glyphs";
 import {
   excludeFromTarget,
   exportSettings,
-  getBackupPassword,
+  getEncryption,
   importSettingsPreview,
-  putBackupPassword,
   type ImportSettingsResponse,
   type ImportSettingsSummary,
   type NewTargetExclusion,
@@ -71,12 +69,8 @@ export function SettingsPortabilityCard({
   const words = useMemo(() => componentText(lang).passwordField, [lang]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // The password the server keeps, which seals an export without being asked for.
+  // The password of the sign-in locks an export without being asked for.
   const [locked, setLocked] = useState(false);
-  const [typed, setTyped] = useState("");
-  const [typedConfirmed, setTypedConfirmed] = useState(false);
-  const [keeping, setKeeping] = useState(false);
-  const [refusedKeep, setRefusedKeep] = useState<string | undefined>();
 
   // The export window asks for the password that brings the secrets along.
   const [exporting, setExporting] = useState(false);
@@ -114,33 +108,15 @@ export function SettingsPortabilityCard({
 
   useEffect(() => {
     let alive = true;
-    getBackupPassword()
+    getEncryption()
       .then((res) => {
-        if (alive && res.ok) setLocked(!!res.locked);
+        if (alive && res.ok) setLocked(!!res.exportLocked);
       })
       .catch(() => undefined);
     return () => {
       alive = false;
     };
   }, []);
-
-  async function keepPassword(password: string) {
-    setKeeping(true);
-    setRefusedKeep(undefined);
-    try {
-      const res = await putBackupPassword(password);
-      if (res.ok) {
-        setLocked(!!res.locked);
-        setTyped("");
-      } else {
-        setRefusedKeep(res.error ?? t("settings.error"));
-      }
-    } catch (err) {
-      setRefusedKeep(err instanceof Error ? err.message : String(err));
-    } finally {
-      setKeeping(false);
-    }
-  }
 
   async function save(password: string) {
     setWorking(true);
@@ -247,42 +223,10 @@ export function SettingsPortabilityCard({
     }
   }
 
-  const row = backupPasswordRow(locked, typed, keeping);
   const opening = !!picked && !simple && !preview;
 
   return (
     <Card title={t("settingsIO.title")} hueIndex={hueIndex}>
-      <FieldRow label={t("settingsBackup.password")} hint={t("settingsTransfer.storedInfo")}>
-        <span className="glim-backup-password">
-          <PasswordField
-            value={typed}
-            onChange={(e) => setTyped(e.currentTarget.value)}
-            autoComplete="new-password"
-            placeholder={locked ? t("settingsTransfer.storedTitle") : undefined}
-            text={words}
-            confirm
-            onConfirmedChange={setTypedConfirmed}
-            error={refusedKeep}
-          />
-          <Button
-            label={locked ? t("settingsTransfer.change") : t("settingsTransfer.keep")}
-            labelKey={locked ? "settingsTransfer.change" : "settingsTransfer.keep"}
-            busy={keeping}
-            disabled={!row.canSave || !typedConfirmed}
-            onClick={() => void keepPassword(typed)}
-          />
-          {locked && (
-            <ConfirmButton
-              label={t("settingsTransfer.remove")}
-              labelKey="settingsTransfer.remove"
-              verb="remove"
-              disabled={!row.canRemove}
-              onConfirm={() => void keepPassword("")}
-            />
-          )}
-        </span>
-      </FieldRow>
-
       <SettingRow label={t("settingsFile.title")} hint={t("settingsIO.desc")}>
         <div data-testid="backup-buttons" className="flex flex-wrap items-center justify-end gap-3">
           <Button
@@ -312,6 +256,7 @@ export function SettingsPortabilityCard({
           />
         </div>
       </SettingRow>
+      {locked && <p className="text-subline text-stone-textMuted">{t("settingsIO.sealed")}</p>}
       {error && (
         <div key={refused} className="glim-shake text-subline">
           <p className="text-statusFail">{error}</p>

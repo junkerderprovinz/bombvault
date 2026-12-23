@@ -969,6 +969,9 @@ func (h *Handler) handleGroup(w http.ResponseWriter, _ *http.Request) {
 // a new secret would cut off every member of the old one.
 // POST /api/group/phrase
 func (h *Handler) handleGroupCreate(w http.ResponseWriter, r *http.Request) {
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.trustsMember("") }) {
+		return
+	}
 	if h.svc.pairing().Active() {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "code": "groupExists", "error": "this instance is already paired; leave the group first to start a new one"})
 		return
@@ -1094,6 +1097,9 @@ func (h *Handler) handleGroupJoin(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.trustsMember("") }) {
 		return
 	}
 	// Other words leave the ones this instance is on first. Their members

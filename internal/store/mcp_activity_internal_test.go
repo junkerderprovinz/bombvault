@@ -17,11 +17,13 @@ func TestUpgradeSortsAKeysLogIntoActionsAndTheRest(t *testing.T) {
 	for _, stmt := range []string{
 		`DROP INDEX idx_mcp_key_events_routine`,
 		`ALTER TABLE mcp_key_events DROP COLUMN routine`,
-		`DELETE FROM schema_migrations WHERE version > ?`,
 	} {
-		if _, err := db.Exec(stmt, mcpActivityMigration); err != nil {
+		if _, err := db.Exec(stmt); err != nil {
 			t.Fatalf("%s: %v", stmt, err)
 		}
+	}
+	if _, err := db.Exec(`DELETE FROM schema_migrations WHERE version > ?`, mcpActivityMigration); err != nil {
+		t.Fatal(err)
 	}
 	for _, row := range [][3]string{
 		{"get_activity", "ok", ""},

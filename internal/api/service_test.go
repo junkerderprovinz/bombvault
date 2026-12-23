@@ -6238,7 +6238,7 @@ func (f *fakeResticEngine) RestoreInclude(ctx context.Context, repo, snapshotID,
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return err
 		}
-		if err := f.stageFrom.VacuumInto(filepath.Join(dir, "bombvault.sqlite")); err != nil {
+		if err := f.stageFrom.CopyTo(context.Background(), filepath.Join(dir, "bombvault.sqlite"), nil); err != nil {
 			return err
 		}
 	}

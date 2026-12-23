@@ -18,7 +18,6 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/progress"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/store"
-	"github.com/junkerderprovinz/bombvault/internal/template"
 )
 
 // appdataImportTagPrefix marks a snapshot made from an Appdata.Backup archive.
@@ -302,7 +301,7 @@ func (s *Service) importAppdataArchive(ctx context.Context, p abPlanned, read fu
 	}
 	snapID, bytes = sum.SnapshotID, int64(sum.BytesAdded)
 	if xml, ok := p.backup.Template(p.archive.Container); ok && snapID != "" {
-		if err := template.Write(filepath.Join(s.cfg.DataDir, "templates"), snapID+"-"+p.archive.Container, xml); err != nil {
+		if err := s.templates().Write(s.snapshotTemplatesDir(), snapID+"-"+p.archive.Container, xml); err != nil {
 			log.Printf("api: import: keeping the template of %s failed: %v", p.archive.Container, err) //nolint:gosec // G706: a container name from the folder listing
 		}
 	}

@@ -2,6 +2,7 @@ package store_test
 
 import (
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -290,5 +291,38 @@ func TestATargetMovedElsewhereLeavesTheOldPlacesProofBehind(t *testing.T) {
 	}
 	if _, found, _ := r.LatestTamperTestForTarget("files", "x"); found || drills("offsite:x") != 0 {
 		t.Error("the moved additional target kept the proof of its old place")
+	}
+}
+
+func TestSignInPlacesListsCopiesOfOthersOnlyWithASignInOfTheirOwn(t *testing.T) {
+	db := store.OpenMem(t)
+	if err := store.Migrate(db); err != nil {
+		t.Fatal(err)
+	}
+	r := store.New(db)
+	if _, err := r.UpsertOffsiteTarget(store.OffsiteTarget{Domain: "files", Name: "a", Repo: "rest:https://a"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.SaveDestination(store.OffsiteTarget{Role: store.RoleDestination, Name: "b", Repo: "rest:https://b", CredsRef: "one"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, s := range []store.PullSource{{Name: "c", Repo: "rest:https://c", CredsRef: "two"}, {Name: "d", Repo: "rest:https://d"}} {
+		s.MemberID, s.Domain, s.ResticPasswordEnc = "m1", "files", []byte("sealed")
+		if _, err := r.CreatePullSource(s); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, rr := range []store.ReceivedRepo{{Name: "e", Repo: "rest:https://e", CredsRef: "three"}, {Name: "f", Repo: "rest:https://f"}} {
+		rr.MemberID, rr.ResticPasswordEnc = "m1", []byte("sealed")
+		if _, err := r.CreateReceivedRepo(rr); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := []store.SignInPlace{
+		{Repo: "rest:https://a"}, {Repo: "rest:https://b", CredsRef: "one"},
+		{Repo: "rest:https://c", CredsRef: "two"}, {Repo: "rest:https://e", CredsRef: "three"},
+	}
+	if got, err := r.SignInPlaces(); err != nil || !slices.Equal(got, want) {
+		t.Errorf("%+v, %v", got, err)
 	}
 }

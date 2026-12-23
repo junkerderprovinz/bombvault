@@ -18,6 +18,14 @@ BombVault serveert standaard HTTPS op poort `3443` (zelfondertekend certificaat)
 
 Kies **Wachtwoord vergeten?** op de inlogpagina. BombVault schrijft een code van 12 tekens naar het containerlogboek (op Unraid: tabblad Docker, BombVault-icoon, **Logs**). Typ haar binnen 10 minuten met een nieuw wachtwoord. De reset zet ook tweefactorauthenticatie uit, verwijdert elke passkey, trekt elk API-token, elke MCP-sleutel en elke OAuth-aanmelding in, beëindigt elke andere sessie en meldt alle telefoons af, en de telefoons melden zich daarna zelf weer aan. Voeg je passkeys opnieuw toe onder **Instellingen, Beveiliging** en maak nieuwe tokens en sleutels aan waar je ze nog nodig hebt. Zie [Beveiligingsmodel](configuration.md#login).
 
+## BombVault vraagt om het wachtwoord voordat het start {#locked-after-a-move}
+
+`/config` kwam van een andere machine, of het moederbord is vervangen. Typ het inlogwachtwoord of een van de vijf herstelcodes. BombVault start dan en gaat op deze machine vanaf de volgende start vanzelf open. Heb je geen van beide, dan is de herstelkit genoeg: zet de variabele `APP_KEY` op de APP_KEY uit de kit en start opnieuw. Na die start kun je de variabele weghalen. De kit werkt ook met een lege `/config`, zie [Noodassistent](offsite-recovery.md#emergency).
+
+## BombVault start niet en zegt dat app.key ontbreekt {#app-key-missing}
+
+De database in `/config` is versleuteld, en het bestand met de sleutel ervan is weg. BombVault verandert niets en maakt geen nieuwe sleutel, omdat een nieuwe de database niet zou openen. Zet `/config/app.key` terug vanuit een kopie, of zet de variabele `APP_KEY` op de APP_KEY uit je herstelkit, en start opnieuw. BombVault schrijft het bestand dan opnieuw, en je kunt de variabele weghalen. Meld je daarna één keer met je wachtwoord aan, zodat het bestand weer versleuteld wordt.
+
 ## Back-ups staan stil en zeggen dat de sleutel niet meer te openen is {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
 Deze server nam in de Noodassistent de back-upsleutel van een andere server over, en `APP_KEY` is daarna gewijzigd. De overgenomen sleutel is verzegeld met de oude APP_KEY, dus BombVault kan hem niet openen en maakt geen back-ups in plaats van met de verkeerde sleutel te schrijven. **Aandacht nodig** op het overzicht noemt het. Zet APP_KEY terug op wat hij was, of upload de herstelkit opnieuw op de pagina Herstel onder **Noodgeval**.

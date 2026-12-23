@@ -309,7 +309,7 @@ func TestRcloneWordsAnEndedSignInAsTheMarkersExpect(t *testing.T) {
 	if err := os.WriteFile(conf, []byte(ended), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := rcloneAbout(context.Background(), bin, conf, "box:phone"); !isSignedOut(err) {
+	if _, err := rcloneAbout(context.Background(), bin, "box:phone", "RCLONE_CONFIG="+conf); !isSignedOut(err) {
 		t.Errorf("about: %v", err)
 	}
 	if _, err := (&remotes.Rclone{Bin: bin, Config: conf}).Folders(context.Background(), "box", nil, "phone"); !isSignedOut(err) {

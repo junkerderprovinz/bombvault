@@ -129,7 +129,7 @@ Un container non si sostituisce da solo, quindi aggiorni BombVault dove l'hai in
 
 ## La chiave {#the-one-required-setting}
 
-BombVault non richiede nessuna impostazione per partire. Al primo avvio crea un segreto di 32 byte, la `APP_KEY`, e lo conserva in `/config/app.key`, quindi il volume `/config` deve restare. La password del repository restic ne deriva. Una `APP_KEY` impostata da te funziona ancora: al primo avvio viene copiata in `/config/app.key` e dopo puoi togliere la variabile. Se la variabile e il file contengono chiavi diverse, BombVault rifiuta di avviarsi e le nomina entrambe, così nulla viene sovrascritto.
+BombVault non richiede nessuna impostazione per partire. Al primo avvio crea un segreto di 32 byte, la `APP_KEY`, e lo conserva in `/config/app.key`, quindi il volume `/config` deve restare. La password del repository restic ne deriva. Una `APP_KEY` impostata da te funziona ancora: al primo avvio BombVault la adotta in `/config/app.key` e dopo puoi togliere la variabile. Appena imposti una password di accesso, il file si apre solo su questo server, vedi [Una sola password per tutto](configuration.md#one-password). Se la variabile e il file contengono chiavi diverse, BombVault rifiuta di avviarsi e le nomina entrambe, così nulla viene sovrascritto.
 
 !!! danger "Non perdere la tua chiave"
     Perdere la chiave rende i tuoi backup cifrati irrecuperabili. Quando BombVault è in funzione, imposta una password di accesso e scarica il **kit di ripristino** in **Impostazioni, Ripristino** (vedi [Off-site e ripristino](offsite-recovery.md#recovery-kit)). Contiene la chiave, ogni destinazione e i comandi restic. **Impostazioni, Sicurezza** può mostrare anche la chiave stessa.

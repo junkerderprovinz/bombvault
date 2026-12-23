@@ -129,7 +129,7 @@ Kontti ei korvaa itseään, joten päivität BombVaultin siellä, mihin sen asen
 
 ## Avain {#the-one-required-setting}
 
-BombVault ei tarvitse yhtään asetusta käynnistyäkseen. Ensimmäisellä käynnistyksellä se luo 32-tavuisen salaisuuden, `APP_KEY`:n, ja säilyttää sen tiedostossa `/config/app.key`, joten `/config`-taltion pitää pysyä. Resticin repon salasana johdetaan siitä. Itse asettamasi `APP_KEY` toimii yhä: se kopioidaan tiedostoon `/config/app.key` ensimmäisellä käynnistyksellä, ja muuttujan voi sen jälkeen poistaa. Jos muuttujassa ja tiedostossa on eri avaimet, BombVault kieltäytyy käynnistymästä ja nimeää molemmat, joten mitään ei ylikirjoiteta.
+BombVault ei tarvitse yhtään asetusta käynnistyäkseen. Ensimmäisellä käynnistyksellä se luo 32-tavuisen salaisuuden, `APP_KEY`:n, ja säilyttää sen tiedostossa `/config/app.key`, joten `/config`-taltion pitää pysyä. Resticin repon salasana johdetaan siitä. Itse asettamasi `APP_KEY` toimii yhä: BombVault siirtää sen tiedostoon `/config/app.key` ensimmäisellä käynnistyksellä, ja muuttujan voi sen jälkeen poistaa. Kun asetat kirjautumissalasanan, tiedosto aukeaa vain tällä palvelimella, katso [Yksi salasana kaikkeen](configuration.md#one-password). Jos muuttujassa ja tiedostossa on eri avaimet, BombVault kieltäytyy käynnistymästä ja nimeää molemmat, joten mitään ei ylikirjoiteta.
 
 !!! danger "Älä hukkaa avaintasi"
     Avaimen menettäminen tekee salatuista varmuuskopioistasi palauttamattomia. Kun BombVault on käynnissä, aseta kirjautumissalasana ja lataa **palautuspaketti** kohdassa **Asetukset, Palautus** (katso [Etäsijainti ja palautus](offsite-recovery.md#recovery-kit)). Se sisältää avaimen, jokaisen kohteen ja resticin komennot. **Asetukset, Turvallisuus** voi näyttää myös itse avaimen.

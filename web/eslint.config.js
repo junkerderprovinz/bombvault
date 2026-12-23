@@ -131,6 +131,8 @@ export default [
             // The OAuth consent page stands alone like the login screen, one
             // narrow card in the middle of the window.
             "OAuthConsent.tsx": null,
+            // The page that opens a server's settings is that same card.
+            "StartUnlock.tsx": null,
             // BombVault Rescue fills the screen of the computer it started.
             "Rescue.tsx": null,
           },

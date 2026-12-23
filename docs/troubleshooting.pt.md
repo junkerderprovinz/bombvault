@@ -16,7 +16,15 @@ A `APP_KEY` deriva a palavra-passe do repositório restic. Sem ela, sem o kit de
 
 ## Esqueci-me da palavra-passe de acesso {#i-forgot-the-login-password}
 
-Escolhe **Esqueceste-te da palavra-passe?** na página de início de sessão. O BombVault escreve um código de 12 caracteres no registo do seu container (no Unraid: separador Docker, ícone do BombVault, **Logs**). Escreve-o com uma palavra-passe nova no prazo de 10 minutos. A reposição também desliga a autenticação de dois fatores, remove todas as chaves de acesso, revoga todos os tokens de API, chaves MCP e inícios de sessão OAuth, termina todas as outras sessões e a sessão de todos os telemóveis, e os telemóveis voltam depois a iniciar sessão sozinhos. Volta a adicionar as tuas chaves de acesso em **Definições, Segurança** e cria tokens e chaves novos onde ainda precisares deles. Vê [Modelo de segurança](configuration.md#login).
+Escolhe **Esqueceu-se da palavra-passe?** na página de início de sessão. O BombVault escreve um código de 12 caracteres no registo do seu container (no Unraid: separador Docker, ícone do BombVault, **Logs**). Escreve-o com uma palavra-passe nova no prazo de 10 minutos. A reposição também desliga a autenticação de dois fatores, remove todas as chaves de acesso, revoga todos os tokens de API, chaves MCP e inícios de sessão OAuth, termina todas as outras sessões e a sessão de todos os telemóveis, e os telemóveis voltam depois a iniciar sessão sozinhos. Volta a adicionar as tuas chaves de acesso em **Definições, Segurança** e cria tokens e chaves novos onde ainda precisares deles. Vê [Modelo de segurança](configuration.md#login).
+
+## O BombVault pede a palavra-passe antes de arrancar {#locked-after-a-move}
+
+O `/config` veio de outra máquina, ou a placa-mãe foi trocada. Escreve a palavra-passe de início de sessão ou um dos cinco códigos de recuperação. O BombVault arranca então e, a partir do próximo arranque, abre sozinho nesta máquina. Se não tiveres nem uma coisa nem outra, basta o kit de recuperação: define a variável `APP_KEY` com a APP_KEY do kit e volta a arrancar. Depois desse arranque podes remover a variável. O kit também funciona com um `/config` vazio, vê [Assistente de emergência](offsite-recovery.md#emergency).
+
+## O BombVault não arranca e diz que falta o app.key {#app-key-missing}
+
+A base de dados em `/config` está encriptada, e o ficheiro com a chave dela desapareceu. O BombVault não altera nada e não cria uma chave nova, porque uma nova não abriria a base de dados. Repõe `/config/app.key` a partir de uma cópia, ou define a variável `APP_KEY` com a APP_KEY do teu kit de recuperação, e volta a arrancar. O BombVault escreve então o ficheiro de novo, e podes remover a variável. Depois inicia sessão uma vez com a tua palavra-passe, para que o ficheiro volte a ficar encriptado.
 
 ## Os backups pararam e dizem que a chave já não pode ser aberta {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 

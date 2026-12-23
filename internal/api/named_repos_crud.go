@@ -367,6 +367,9 @@ func (h *Handler) handleCreateNamedRepo(w http.ResponseWriter, r *http.Request) 
 	if body.OffPremises == nil {
 		row.OffPremises = restic.IsRemoteRepo(row.Repo)
 	}
+	if !h.signInStaysHome(w, r, store.SignInPlace{Repo: row.Repo, CredsRef: row.CredsRef}) {
+		return
+	}
 	if err := h.validateNamedRepo(row, body.StorageClass != nil, true); err != nil {
 		placementFail(w, err, nil)
 		return
@@ -421,6 +424,9 @@ func (h *Handler) handleUpdateNamedRepo(w http.ResponseWriter, r *http.Request) 
 	current := strings.TrimSpace(row.Repo)
 	moving := body.Repo != nil && strings.TrimSpace(*body.Repo) != current
 	body.applyTo(&row)
+	if !h.signInStaysHome(w, r, store.SignInPlace{Repo: row.Repo, CredsRef: row.CredsRef}) {
+		return
+	}
 	if err := h.validateNamedRepo(row, body.StorageClass != nil, moving); err != nil {
 		placementFail(w, err, nil)
 		return

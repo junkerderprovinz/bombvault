@@ -219,7 +219,7 @@ func (h *Handler) handleListDeposits(w http.ResponseWriter, _ *http.Request) {
 // given this install's deposit. The answer carries the recovery code when
 // this made it, which is the one time it is shown.
 func (h *Handler) askKeeper(w http.ResponseWriter, r *http.Request) {
-	if !crossOriginGuard(w, r) || !h.requireSignIn(w, r, "depositing the key") {
+	if !crossOriginGuard(w, r) || !h.requirePerson(w, r, "depositing the key") {
 		return
 	}
 	state, code, err := h.svc.MakeDeposit(r.Context(), r.PathValue("id"))
@@ -253,7 +253,7 @@ func (h *Handler) withdrawKeeper(w http.ResponseWriter, r *http.Request) {
 // one, which is shown this once.
 // POST /api/group/deposit/code
 func (h *Handler) handleNewDepositCode(w http.ResponseWriter, r *http.Request) {
-	if !crossOriginGuard(w, r) || !h.requireSignIn(w, r, "making a new recovery code") {
+	if !crossOriginGuard(w, r) || !h.requirePerson(w, r, "making a new recovery code") {
 		return
 	}
 	code, err := h.svc.NewDepositCode(r.Context())
@@ -290,7 +290,7 @@ func (h *Handler) handleDecideRelease(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": "the decision must be allow or refuse"})
 		return
 	}
-	if !h.requireSignIn(w, r, "answering a request for a deposit") {
+	if !h.requirePerson(w, r, "answering a request for a deposit") {
 		return
 	}
 	req, err := h.svc.DecideRelease(r.Context(), r.PathValue("id"), body.Decision == "allow")

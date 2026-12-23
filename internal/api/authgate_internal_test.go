@@ -43,7 +43,7 @@ func newAuthGateHandler(t *testing.T) (*Handler, *store.Repo, *sql.DB) {
 	}
 	repo := store.New(db)
 	h := &Handler{
-		cfg:      config.Config{AppKey: strings.Repeat("a", 64)},
+		cfg:      config.Config{AppKey: strings.Repeat("a", 64), DataDir: t.TempDir()},
 		store:    repo,
 		resetOut: io.Discard,
 	}

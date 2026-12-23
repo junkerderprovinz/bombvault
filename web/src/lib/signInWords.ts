@@ -301,6 +301,7 @@ export function tileText(t: T, lang: string): SignInTileText {
     roles: { admin: s("role.admin") },
     via: {
       open: tile("via.open"),
+      noSignIn: tile("via.open"),
       password: s("password"),
       passkey: tile("via.passkey"),
       service: "{name}",

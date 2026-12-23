@@ -473,6 +473,9 @@ func (h *Handler) handleSetPrimaryRemote(w http.ResponseWriter, r *http.Request)
 	if !decodeBody(w, r, &v) {
 		return
 	}
+	if !h.ownFolderSignInStaysHome(w, r, domain, v.CredsRef) {
+		return
+	}
 	stored, err := h.svc.SetPrimaryRemoteConfig(domain, store.OffsiteTarget{
 		Immutable:      v.Immutable,
 		LimitUpload:    v.LimitUpload,
@@ -487,11 +490,26 @@ func (h *Handler) handleSetPrimaryRemote(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"config": primaryRemoteToView(stored, true)}))
 }
 
+// ownFolderSignInStaysHome is signInStaysHome for another sign-in at the own
+// folder a section has. A blank one is the default.
+func (h *Handler) ownFolderSignInStaysHome(w http.ResponseWriter, r *http.Request, domain, credsRef string) bool {
+	return h.staysHome(w, r, func() (bool, error) {
+		settings, err := h.store.GetSettings()
+		if err != nil {
+			return false, err
+		}
+		return h.svc.placeTravels(store.SignInPlace{Repo: domainPathRaw(domain, settings), CredsRef: credsRef})
+	})
+}
+
 // handleDeletePrimaryRemote clears a domain's saved remote-primary safety
 // settings. DELETE /api/settings/primary-remote/{domain}
 func (h *Handler) handleDeletePrimaryRemote(w http.ResponseWriter, r *http.Request) {
 	domain, ok := handlePrimaryRemoteDomain(w, r)
 	if !ok {
+		return
+	}
+	if !h.ownFolderSignInStaysHome(w, r, domain, "") {
 		return
 	}
 	if err := h.svc.ClearPrimaryRemoteConfig(domain); err != nil {

@@ -129,7 +129,7 @@ services:
 
 ## 密钥 {#the-one-required-setting}
 
-BombVault 不需要任何设置就能启动。首次启动时它会生成一个 32 字节的密钥，也就是 `APP_KEY`，并保存在 `/config/app.key`，所以 `/config` 卷必须保留。restic 仓库的密码由它派生。你自己设置的 `APP_KEY` 仍然有效：首次启动时会把它复制到 `/config/app.key`，之后可以删掉这个变量。如果变量和文件里的密钥不同，BombVault 会拒绝启动并点明这两个来源，所以不会覆盖任何东西。
+BombVault 不需要任何设置就能启动。首次启动时它会生成一个 32 字节的密钥，也就是 `APP_KEY`，并保存在 `/config/app.key`，所以 `/config` 卷必须保留。restic 仓库的密码由它派生。你自己设置的 `APP_KEY` 仍然有效：首次启动时 BombVault 会把它接管到 `/config/app.key`，之后可以删掉这个变量。设置登录密码之后，这个文件只能在这台服务器上打开，参见[一个密码管全部](configuration.md#one-password)。如果变量和文件里的密钥不同，BombVault 会拒绝启动并点明这两个来源，所以不会覆盖任何东西。
 
 !!! danger "不要丢失你的密钥"
     丢失密钥会让加密的备份无法恢复。BombVault 运行起来后，请设置登录密码，并在**设置、恢复**中下载**恢复工具包**（参见[异地与恢复](offsite-recovery.md#recovery-kit)）。里面有密钥、每个存储位置和 restic 命令。**设置、安全**也可以直接显示密钥。

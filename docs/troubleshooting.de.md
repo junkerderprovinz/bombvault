@@ -18,6 +18,14 @@ BombVault liefert ab Werk HTTPS auf Port `3443` (selbstsigniertes Zertifikat), �
 
 Wähle auf der Login-Seite **Passwort vergessen?**. BombVault schreibt einen Code mit 12 Zeichen in sein Container-Protokoll (auf Unraid: Docker-Tab, BombVault-Symbol, **Logs**). Tippe ihn innerhalb von 10 Minuten mit einem neuen Passwort ein. Das Zurücksetzen schaltet außerdem die Zwei-Faktor-Authentifizierung aus, entfernt jeden Passkey, entzieht jedes API-Token, jeden MCP-Schlüssel und jede OAuth-Anmeldung, beendet jede andere Sitzung und meldet jedes Handy ab, und die Handys melden sich danach von selbst wieder an. Füge deine Passkeys unter **Einstellungen, Sicherheit** wieder hinzu und lege neue Tokens und Schlüssel an, wo du sie noch brauchst. Siehe [Sicherheitsmodell](configuration.md#login).
 
+## BombVault fragt nach dem Passwort, bevor es startet {#locked-after-a-move}
+
+`/config` kam von einem anderen Rechner, oder das Mainboard wurde getauscht. Gib das Login-Passwort oder einen der fünf Wiederherstellungscodes ein. BombVault startet dann und öffnet sich auf diesem Rechner ab dem nächsten Start von selbst. Hast du beides nicht, reicht das Recovery-Kit: Setze die Variable `APP_KEY` auf den APP_KEY aus dem Kit und starte neu. Nach diesem Start kannst du die Variable entfernen. Das Kit funktioniert auch mit einem leeren `/config`, siehe [Notfall-Assistent](offsite-recovery.md#emergency).
+
+## BombVault startet nicht und sagt, app.key fehle {#app-key-missing}
+
+Die Datenbank in `/config` ist verschlüsselt, und die Datei mit ihrem Schlüssel ist weg. BombVault ändert nichts und erzeugt keinen neuen Schlüssel, weil ein neuer die Datenbank nicht öffnen würde. Lege `/config/app.key` aus einer Kopie zurück, oder setze die Variable `APP_KEY` auf den APP_KEY aus deinem Recovery-Kit, und starte neu. BombVault schreibt die Datei dann neu, und du kannst die Variable entfernen. Melde dich danach einmal mit deinem Passwort an, damit die Datei wieder verschlüsselt wird.
+
 ## Sicherungen stehen still und sagen, der Schlüssel lasse sich nicht mehr öffnen {#backups-stopped-and-say-the-key-can-no-longer-be-opened}
 
 Dieser Server hat im Notfall-Assistenten den Sicherungsschlüssel eines anderen Servers übernommen, und `APP_KEY` wurde danach geändert. Der übernommene Schlüssel ist mit dem alten APP_KEY versiegelt, BombVault kann ihn also nicht öffnen und sichert nichts, statt mit dem falschen Schlüssel zu schreiben. **Braucht dich** in der Übersicht nennt es. Setze APP_KEY auf den alten Wert zurück oder lade das Recovery-Kit auf der Seite Wiederherstellung unter **Notfall** erneut hoch.

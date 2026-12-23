@@ -213,6 +213,9 @@ func (h *Handler) handleCreatePullSource(w http.ResponseWriter, r *http.Request)
 	if !decodeBody(w, r, &in) {
 		return
 	}
+	if !h.copySourceStaysHome(w, r, copySource{repo: in.Repo, credsRef: in.CredsRef}) {
+		return
+	}
 	settings, err := h.store.GetSettings()
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
@@ -253,6 +256,12 @@ func (h *Handler) handleUpdatePullSource(w http.ResponseWriter, r *http.Request)
 	}
 	var in pullSourceInput
 	if !decodeBody(w, r, &in) {
+		return
+	}
+	if !h.copySourceStaysHome(w, r, copySource{
+		repo: in.Repo, credsRef: in.CredsRef, was: existing.Repo,
+		keepsPassword: strings.TrimSpace(in.MemberID) == "" && len(existing.ResticPasswordEnc) > 0,
+	}) {
 		return
 	}
 	ps, offered, msg := h.buildPullSource(r.Context(), in, existing, false)

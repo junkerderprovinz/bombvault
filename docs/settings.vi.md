@@ -62,8 +62,9 @@ Thẻ **Phát trực tuyến**, giảm giới hạn tải lên khi Plex, Jellyfi
 - **Xác thực hai yếu tố**: một mã từ ứng dụng xác thực thêm vào mật khẩu, với tám mã khôi phục chỉ hiện một lần.
 - **Khóa truy cập**: đăng nhập bằng một khóa trên điện thoại, laptop hoặc thiết bị bảo mật. Chúng cần một tên miền thật và một chứng chỉ mà trình duyệt tin cậy.
 - **Địa chỉ**: nơi bạn mở BombVault, ví dụ `https://bombvault.example.com`. Khóa truy cập và dịch vụ đăng nhập dựa vào địa chỉ này.
-- **Dịch vụ đăng nhập**: đăng nhập qua Pocket ID, Authentik, Authelia, Kanidm, Keycloak hoặc Zitadel, bên cạnh mật khẩu. Khi đó BombVault phải nằm ở gốc địa chỉ của nó. Dưới một đường dẫn như `https://example.com/bombvault/`, dịch vụ chưa thể đưa bạn quay lại.
-- **Mã hóa**: **Mã hóa bản sao lưu**, bật theo mặc định.
+- **Đăng nhập**: khi đã đặt mật khẩu, bạn có thể tắt **Yêu cầu đăng nhập** để mọi người trong mạng của bạn mở BombVault mà không cần mật khẩu. Những gì nó lưu vẫn được mã hóa.
+- **Mã hóa**: cho biết mật khẩu có mã hóa những gì chính BombVault lưu hay không, cùng các mã khôi phục để mở chúng trên máy khác. Xem [Một mật khẩu cho mọi thứ](configuration.md#one-password).
+- **Mã hóa bản sao lưu**: **Mã hóa bản sao lưu**, bật theo mặc định.
 
 Một số việc cần mật khẩu đăng nhập, chẳng hạn bộ khôi phục và ký gửi khóa. Xem [Mô hình bảo mật](configuration.md#security-model).
 

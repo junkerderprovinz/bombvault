@@ -412,6 +412,9 @@ func (h *Handler) handleSetReceiverNodeAddress(w http.ResponseWriter, r *http.Re
 	if !decodeBody(w, r, &body) {
 		return
 	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.nodeAddressDiffers(body.URL, body.CAPEM) }) {
+		return
+	}
 	addr, err := h.svc.SetReceiverNodeAddress(body.URL, body.CAPEM)
 	switch {
 	case errors.Is(err, errNodeAddressForm) || errors.Is(err, errNodeAddressPlain) || errors.Is(err, errNodeCertificate):
@@ -428,7 +431,7 @@ func (h *Handler) handleSetReceiverNodeAddress(w http.ResponseWriter, r *http.Re
 // POST /api/nodes/{id}/placement
 func (h *Handler) handlePlaceNode(w http.ResponseWriter, r *http.Request) {
 	var req nodePlaceRequest
-	if !decodeBody(w, r, &req) || !h.requireSignIn(w, r, "placing a node's backups") {
+	if !decodeBody(w, r, &req) || !h.requirePerson(w, r, "placing a node's backups") {
 		return
 	}
 	result, err := h.svc.PlaceNode(r.Context(), r.PathValue("id"), req)

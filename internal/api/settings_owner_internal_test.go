@@ -135,7 +135,7 @@ func TestASecondFactorSealedWithAnotherKeyMarksTheSettingsAsAnothers(t *testing.
 	if err != nil {
 		t.Fatal(err)
 	}
-	db, err := store.OpenStaged(path)
+	db, err := store.OpenStaged(path, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -169,7 +169,7 @@ func TestASettingsRestoreStoresNoKeyAnAdoptionWouldRefuse(t *testing.T) {
 	if err := f.svc.takeOverStagedSettings(f.inEmergency()); !errors.Is(err, errAdoptOwnBackups) {
 		t.Fatalf("the settings of the old install on a server with backups of its own: %v, want %v", err, errAdoptOwnBackups)
 	}
-	db, err := store.OpenStaged(staged)
+	db, err := store.OpenStaged(staged, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

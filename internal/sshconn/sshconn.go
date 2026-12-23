@@ -55,7 +55,8 @@ func NewIsolated(host, user, port, keyDir, knownHosts string) *Conn {
 	return &Conn{Host: host, User: user, Port: port, dir: keyDir, isolated: true, knownHosts: knownHosts}
 }
 
-func (c *Conn) keyPath() string { return filepath.Join(c.dir, "id_ed25519") }
+// KeyPath is where the private key lies.
+func (c *Conn) KeyPath() string { return filepath.Join(c.dir, "id_ed25519") }
 
 func (c *Conn) knownHostsPath() string {
 	if c.knownHosts != "" {
@@ -81,10 +82,10 @@ func (c *Conn) EnsureKey() error {
 	}
 	keygen.Lock()
 	defer keygen.Unlock()
-	if _, err := os.Stat(c.keyPath()); err == nil {
+	if _, err := os.Stat(c.KeyPath()); err == nil {
 		return nil
 	}
-	cmd := exec.Command("ssh-keygen", "-t", "ed25519", "-N", "", "-C", "bombvault", "-f", c.keyPath()) //nolint:gosec // fixed args, no user input
+	cmd := exec.Command("ssh-keygen", "-t", "ed25519", "-N", "", "-C", "bombvault", "-f", c.KeyPath()) //nolint:gosec // fixed args, no user input
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("sshconn: keygen: %s", strings.TrimSpace(string(out)))
 	}
@@ -93,7 +94,7 @@ func (c *Conn) EnsureKey() error {
 
 // PublicKey returns the authorized_keys line to add on the host.
 func (c *Conn) PublicKey() (string, error) {
-	b, err := os.ReadFile(c.keyPath() + ".pub")
+	b, err := os.ReadFile(c.KeyPath() + ".pub")
 	if err != nil {
 		return "", fmt.Errorf("sshconn: read pubkey: %w", err)
 	}
@@ -113,7 +114,7 @@ func (c *Conn) VirshURI() string {
 		return c.explicitURI
 	}
 	return fmt.Sprintf("qemu+ssh://%s@%s:%s/system?keyfile=%s&known_hosts=%s&known_hosts_verify=auto",
-		c.User, c.Host, c.Port, filepath.ToSlash(c.keyPath()), filepath.ToSlash(c.knownHostsPath()))
+		c.User, c.Host, c.Port, filepath.ToSlash(c.KeyPath()), filepath.ToSlash(c.knownHostsPath()))
 }
 
 // StreamCiphers puts AES-GCM ahead of OpenSSH's default chacha20-poly1305.
@@ -135,7 +136,7 @@ func (c *Conn) sshArgs() []string {
 			"-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4"}
 	}
 	return append(args,
-		"-i", c.keyPath(),
+		"-i", c.KeyPath(),
 		"-p", c.Port,
 		"-o", "Ciphers="+StreamCiphers,
 		"-o", "BatchMode=yes",
@@ -209,7 +210,7 @@ func (c *Conn) WriteSSHConfig() error {
 		return fmt.Errorf("sshconn: %s: %w", path, ErrForeignSSHConfig)
 	}
 	cfg := fmt.Sprintf("%sHost *\n  IdentityFile %s\n  UserKnownHostsFile %s\n  StrictHostKeyChecking accept-new\n  BatchMode yes\n  ConnectTimeout 10\n",
-		sshConfigMark, filepath.ToSlash(c.keyPath()), filepath.ToSlash(c.knownHostsPath()))
+		sshConfigMark, filepath.ToSlash(c.KeyPath()), filepath.ToSlash(c.knownHostsPath()))
 	if err := os.WriteFile(path, []byte(cfg), 0o600); err != nil {
 		return fmt.Errorf("sshconn: write %s: %w", path, err)
 	}
@@ -220,7 +221,7 @@ func (c *Conn) WriteSSHConfig() error {
 // the mark, or one from a build before the mark that points at this key.
 func (c *Conn) ownsSSHConfig(cfg string) bool {
 	return strings.HasPrefix(cfg, sshConfigMark) ||
-		strings.Contains(cfg, "IdentityFile "+filepath.ToSlash(c.keyPath())+"\n")
+		strings.Contains(cfg, "IdentityFile "+filepath.ToSlash(c.KeyPath())+"\n")
 }
 
 // EnsureKnownHost opens a throwaway SSH connection so the host key is in

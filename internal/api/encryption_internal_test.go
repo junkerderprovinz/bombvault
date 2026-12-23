@@ -1,0 +1,442 @@
+package api
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/junkerderprovinz/bombvault/internal/config"
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
+	"github.com/junkerderprovinz/bombvault/internal/secret"
+)
+
+// The locks of a test cost next to nothing.
+func init() { exportLockWork = 4 }
+
+// boxInstance is an instance that holds its key in a box of its own, on a
+// machine called "board".
+func boxInstance(t *testing.T, appKey string) *instance {
+	t.Helper()
+	in := newInstance(t, "attic", appKey)
+	dir := in.h.cfg.DataDir
+	box, err := lockbox.Open(dir, lockbox.Options{EnvKey: appKey, Machine: func() []string { return []string{"board"} }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(box.Wait)
+	in.h.cfg.Box, in.svc.cfg.Box = box, box
+	in.session = signInWith(t, in.router, testPassword)
+	return in
+}
+
+// moved opens the data folder of in on another machine.
+func moved(t *testing.T, in *instance) *lockbox.Box {
+	t.Helper()
+	in.h.cfg.Box.Wait()
+	dir := t.TempDir()
+	raw, err := os.ReadFile(filepath.Join(in.h.cfg.DataDir, lockbox.KeyFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, lockbox.KeyFile), raw, 0o600); err != nil { //nolint:gosec // test file
+		t.Fatal(err)
+	}
+	box, err := lockbox.Open(dir, lockbox.Options{Machine: func() []string { return []string{"another board"} }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return box
+}
+
+func exportOf(t *testing.T, in *instance) []byte { return exportUnder(t, in, "") }
+
+func exportUnder(t *testing.T, in *instance, password string) []byte {
+	t.Helper()
+	r := httptest.NewRequest(http.MethodGet, "/api/settings/export", nil)
+	r.Host = "localhost"
+	if password != "" {
+		r.Header.Set(settingsPasswordHeader, password)
+	}
+	if in.session != "" {
+		r.AddCookie(sessionCookieFor(in.session))
+	}
+	w := httptest.NewRecorder()
+	in.router.ServeHTTP(w, r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("export: %d %s", w.Code, w.Body)
+	}
+	return w.Body.Bytes()
+}
+
+func exported(t *testing.T, plain []byte) settingsExport {
+	t.Helper()
+	var exp settingsExport
+	if err := json.Unmarshal(plain, &exp); err != nil {
+		t.Fatal(err)
+	}
+	return exp
+}
+
+func TestThePasswordOfTheSignInOpensTheKeyElsewhere(t *testing.T) {
+	appKey := strings.Repeat("c3", 32)
+	in := boxInstance(t, appKey)
+	if _, out := in.do(t, http.MethodGet, "/api/encryption", nil); out["encrypted"] != true || out["offered"] != true || out["exportLocked"] != true {
+		t.Fatalf("after a sign-in: %v", out)
+	}
+
+	there := moved(t, in)
+	if !there.Locked() {
+		t.Fatal("another machine opens the key by itself")
+	}
+	if err := there.Unlock(testPassword); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := there.AppKey(); err != nil || got != appKey {
+		t.Fatalf("the key is %s, %v", got, err)
+	}
+}
+
+func TestFilesThatKeptTheirFormAreNamed(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("e1", 32))
+	broken := true
+	in.h.cfg.Box.Follow("signIns", func(bool) error {
+		if broken {
+			return errors.New("no space left")
+		}
+		return nil
+	})
+	in.h.cfg.Box.Follow("settings", func(bool) error { return nil })
+	_, out := in.do(t, http.MethodGet, "/api/encryption", nil)
+	if out["encrypted"] != false || out["recoverable"] != true || out["changing"] != false || fmt.Sprint(out["unconverted"]) != "[signIns]" {
+		t.Errorf("with a password: %v", out)
+	}
+	removePasswordOn(t, in.router, in.session, testPassword)
+	in.h.cfg.Box.Wait()
+	in.session = ""
+	_, out = in.do(t, http.MethodGet, "/api/encryption", nil)
+	if out["encrypted"] != false || out["recoverable"] != false || fmt.Sprint(out["unconverted"]) != "[signIns]" {
+		t.Errorf("without one: %v", out)
+	}
+	broken = false
+	in.session = setPasswordOn(t, in.router, testPassword)
+	in.h.cfg.Box.Wait()
+	if _, out = in.do(t, http.MethodGet, "/api/encryption", nil); out["encrypted"] != true || fmt.Sprint(out["unconverted"]) != "[]" {
+		t.Errorf("once it works: %v", out)
+	}
+}
+
+func TestAChangedPasswordTakesTheOldOnesPlaceAtTheKeyAndTheExport(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("c4", 32))
+	next := "another long password"
+	if w := kitRequest(t, in.router, http.MethodPut, "me/password", in.session, map[string]any{"current": testPassword, "next": next}); w.Code != http.StatusOK {
+		t.Fatalf("%d %s", w.Code, w.Body)
+	} else if s := w.Result().Cookies(); len(s) > 0 {
+		in.session = sessionFrom(t, w)
+	}
+	there := moved(t, in)
+	if there.Unlock(testPassword) == nil {
+		t.Error("the old password still opens the key")
+	}
+	if err := there.Unlock(next); err != nil {
+		t.Error(err)
+	}
+	file := exportOf(t, in)
+	if _, err := unlockSettings(file, testPassword); err == nil {
+		t.Error("the old password still opens the export")
+	}
+	if _, err := unlockSettings(file, next); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestWithoutAPasswordEverythingIsOpenAgain(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("c5", 32))
+	removePasswordOn(t, in.router, in.session, testPassword)
+	in.session = ""
+	if _, out := in.do(t, http.MethodGet, "/api/encryption", nil); out["encrypted"] != false || out["exportLocked"] != false {
+		t.Fatalf("after the removal: %v", out)
+	}
+	if moved(t, in).Locked() {
+		t.Error("another machine cannot open the key")
+	}
+	file := exportOf(t, in)
+	if settingsLocked(file) {
+		t.Error("the export is locked with a password that is gone")
+	}
+	if exported(t, file).Credentials != nil {
+		t.Error("an open export carries the credentials")
+	}
+}
+
+func TestRecoveryCodesWantAFreshSignInAndOpenTheKeyElsewhere(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("c6", 32))
+	fresh := in.session
+	in.session = staleSession(t, in)
+	if code, out := in.do(t, http.MethodPost, "/api/encryption/codes", map[string]any{}); code != http.StatusForbidden || out["error"] != "signInAgain" {
+		t.Fatalf("a sign-in from days ago got %d %v", code, out)
+	}
+	in.session = fresh
+	code, out := in.do(t, http.MethodPost, "/api/encryption/codes", map[string]any{})
+	codes, _ := out["codes"].([]any)
+	if code != http.StatusOK || len(codes) != 5 {
+		t.Fatalf("%d %v", code, out)
+	}
+	if err := moved(t, in).Unlock(codes[3].(string)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestRecoveryCodesNeedAPassword(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("c7", 32))
+	removePasswordOn(t, in.router, in.session, testPassword)
+	in.session = ""
+	if code, out := in.do(t, http.MethodPost, "/api/encryption/codes", map[string]any{}); code != http.StatusConflict || out["code"] != "encryption-needs-password" {
+		t.Fatalf("%d %v", code, out)
+	}
+}
+
+func TestTheExportIsLockedWithThePasswordOfTheSignIn(t *testing.T) {
+	in := newInstance(t, "attic", strings.Repeat("c8", 32))
+	file := exportOf(t, in)
+	if !settingsLocked(file) {
+		t.Fatalf("the export is open: %.60s", file)
+	}
+	plain, err := unlockSettings(file, testPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if exp := exported(t, plain); exp.Credentials == nil || exp.BackupKey == "" {
+		t.Error("the locked file leaves the credentials or the backup key out")
+	}
+	for _, wrong := range []string{"", "not the password"} {
+		if _, err := unlockSettings(file, wrong); err != errSettingsPassword {
+			t.Errorf("%q: %v", wrong, err)
+		}
+	}
+	if _, err := unlockSettings(file[:len(file)-80], testPassword); err == nil || err == errSettingsPassword {
+		t.Errorf("a cut-off file: %v", err)
+	}
+}
+
+func TestAnExportLockedWithTheSignInWantsAFreshOne(t *testing.T) {
+	in := newInstance(t, "attic", strings.Repeat("c9", 32))
+	in.session = staleSession(t, in)
+	if code, out := in.do(t, http.MethodGet, "/api/settings/export", nil); code != http.StatusForbidden || out["error"] != "signInAgain" {
+		t.Fatalf("a sign-in from days ago got %d %v", code, out)
+	}
+}
+
+func TestATypedPasswordWinsOverTheOneOfTheSignIn(t *testing.T) {
+	in := newInstance(t, "attic", strings.Repeat("d1", 32))
+	file := exportUnder(t, in, "typed words")
+	if _, err := unlockSettings(file, testPassword); err == nil {
+		t.Error("the password of the sign-in opens a file sealed with a typed one")
+	}
+	if _, err := unlockSettings(file, "typed words"); err != nil {
+		t.Error(err)
+	}
+}
+
+func TestANodeLeavesTheKeyOutOfALockedExport(t *testing.T) {
+	in := newInstance(t, "attic", strings.Repeat("d2", 32))
+	in.h.cfg.Mode = config.ModeNode
+	plain, err := unlockSettings(exportOf(t, in), testPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if exported(t, plain).BackupKey != "" {
+		t.Fatal("a node hands out its key")
+	}
+}
+
+// keepOldBackupPassword stores the password the way older versions did.
+func keepOldBackupPassword(t *testing.T, h *Handler, password string) {
+	t.Helper()
+	sealed, err := secret.Encrypt(h.cfg.AppKey, []byte(password))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(h.oldBackupPasswordPath(), sealed, 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTheOldBackupPasswordLocksUntilTheFirstSignIn(t *testing.T) {
+	in := newInstance(t, "attic", strings.Repeat("d3", 32))
+	if err := in.h.unlockExportsOf(ownerID); err != nil {
+		t.Fatal(err)
+	}
+	keepOldBackupPassword(t, in.h, "stored words")
+	if _, err := unlockSettings(exportOf(t, in), "stored words"); err != nil {
+		t.Fatal(err)
+	}
+
+	in.session = signInWith(t, in.router, testPassword)
+	if _, err := os.Stat(in.h.oldBackupPasswordPath()); !os.IsNotExist(err) {
+		t.Errorf("the old password is still there: %v", err)
+	}
+	if _, err := unlockSettings(exportOf(t, in), testPassword); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestAnOldBackupPasswordThatDoesNotOpenStopsTheExport(t *testing.T) {
+	h, _ := newPortableHandler(t, appKeyA)
+	keepOldBackupPassword(t, h, "stored words")
+	h.cfg.AppKey = appKeyB
+	w := httptest.NewRecorder()
+	h.handleExportSettings(w, httptest.NewRequest(http.MethodGet, "/api/settings/export", nil))
+	var out map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &out); err != nil || out["ok"] != false {
+		t.Fatalf("%s %v", w.Body, err)
+	}
+}
+
+func TestWithTheSignInOffEveryoneIsTheOwner(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("d4", 32))
+	if w := kitRequest(t, in.router, http.MethodPatch, "settings", in.session, map[string]any{"signIn": false}); w.Code != http.StatusOK {
+		t.Fatalf("turn it off: %d %s", w.Code, w.Body)
+	}
+	in.session = ""
+	if code, out := in.do(t, http.MethodGet, "/api/auth", nil); code != http.StatusOK || out["authed"] != true {
+		t.Errorf("the page asks for a sign-in: %d %v", code, out)
+	}
+	if code, out := in.do(t, http.MethodGet, "/api/settings", nil); code != http.StatusOK || out["ok"] != true {
+		t.Errorf("the settings: %d %v", code, out)
+	}
+	for _, path := range []string{"/api/encryption/codes", "/api/tokens"} {
+		if code, out := in.do(t, http.MethodPost, path, map[string]any{"label": "x"}); code != http.StatusForbidden || out["error"] != "signInAgain" {
+			t.Errorf("%s: %d %v", path, code, out)
+		}
+	}
+	if _, out := in.do(t, http.MethodGet, "/api/encryption", nil); out["encrypted"] != true {
+		t.Errorf("the files lie open without the sign-in: %v", out)
+	}
+	if !in.h.everyoneIsOwner() || in.h.signInOpen() {
+		t.Error("the instance does not know the two apart")
+	}
+}
+
+// keyRoutes hand out a key or a stored sign-in.
+var keyRoutes = []string{
+	"GET /api/recovery-kit",
+	"GET /api/backup-key",
+	"GET /api/settings/export",
+	"GET /api/flash/download",
+	"GET /api/containers/web/appexports/abc123/download",
+	"POST /api/items/flash/flash/export",
+	"POST /api/items/config/config/export",
+	"POST /api/items/config/config/export/preview",
+	"PUT /api/group/members/m1/roles/keeper",
+	"POST /api/group/deposit/code",
+	"POST /api/group/deposits/releases/r1",
+	"POST /api/group/phrase/show",
+	"POST /api/fortress/phrase/show",
+	"POST /api/nodes/n1/compose",
+	"POST /api/nodes/n1/placement",
+	"POST /api/nodes/n1/replace",
+	"POST /api/emergency/try-again",
+	"POST /api/emergency/sign-ins",
+	"POST /api/emergency/attach",
+	"POST /api/emergency/undo",
+	"POST /api/emergency/adopt",
+	"PUT /api/group/members/m1/roles/receiver",
+	"PUT /api/group/members/m1/roles/fetcher",
+	"POST /api/shared-repo/joins/m1/allow",
+	"POST /api/offsite/group-receivers/m1/login",
+	"POST /api/encryption/codes",
+}
+
+func (in *instance) doRoute(t *testing.T, route string) (int, map[string]any) {
+	t.Helper()
+	method, path, _ := strings.Cut(route, " ")
+	var body any
+	if method != http.MethodGet {
+		body = map[string]any{}
+	}
+	if strings.Contains(path, "/releases/") {
+		body = map[string]any{"decision": "allow"}
+	}
+	return in.do(t, method, path, body)
+}
+
+func signInOff(t *testing.T, in *instance) {
+	t.Helper()
+	if w := kitRequest(t, in.router, http.MethodPatch, "settings", in.session, map[string]any{"signIn": false}); w.Code != http.StatusOK {
+		t.Fatalf("turn it off: %d %s", w.Code, w.Body)
+	}
+}
+
+func TestWithTheSignInOffNobodyGetsAKeyWithoutThePassword(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("d5", 32))
+	signInOff(t, in)
+	session := in.session
+	in.session = ""
+	for _, route := range keyRoutes {
+		if code, out := in.doRoute(t, route); code != http.StatusForbidden || out["error"] != "signInAgain" || out["code"] != "sign-in-off" {
+			t.Errorf("%s: %d %v", route, code, out)
+		}
+	}
+	if _, out := in.do(t, http.MethodGet, "/api/auth", nil); out["signInOff"] != true {
+		t.Errorf("the page does not hear of it: %v", out)
+	}
+
+	r := httptest.NewRequest(http.MethodGet, "/api/settings/export", nil)
+	r.Host = "localhost"
+	r.Header.Set(settingsPasswordHeader, "typed by a stranger")
+	w := httptest.NewRecorder()
+	in.router.ServeHTTP(w, r)
+	if w.Code != http.StatusForbidden || codeIn(t, w) != "sign-in-off" {
+		t.Errorf("an export under a typed password: %d %.80s", w.Code, w.Body)
+	}
+
+	in.session = session
+	for _, route := range []string{"GET /api/backup-key", "POST /api/encryption/codes"} {
+		if code, out := in.doRoute(t, route); code != http.StatusOK || out["ok"] != true {
+			t.Errorf("%s for somebody who signed in: %d %v", route, code, out)
+		}
+	}
+}
+
+func TestWithTheSignInOffBackupsStillRunAndGo(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("d6", 32))
+	signInOff(t, in)
+	in.session = ""
+	for _, route := range []string{
+		"DELETE /api/files/sets/none/backups",
+		"DELETE /api/zfs/datasets/none/backups",
+		"DELETE /api/host-snapshots/plans/none",
+		"POST /api/files/sets/none/backup",
+	} {
+		if code, out := in.doRoute(t, route); code == http.StatusForbidden || code == http.StatusUnauthorized {
+			t.Errorf("%s: %d %v", route, code, out)
+		}
+	}
+}
+
+func TestWithoutAPasswordTheKeysStayInReach(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("d7", 32))
+	removePasswordOn(t, in.router, in.session, testPassword)
+	in.session = ""
+	for _, route := range []string{
+		"GET /api/recovery-kit",
+		"GET /api/backup-key",
+		"GET /api/settings/export",
+		"POST /api/group/deposit/code",
+		"POST /api/group/phrase/show",
+		"POST /api/nodes/none/compose",
+	} {
+		if code, out := in.doRoute(t, route); code == http.StatusForbidden || code == http.StatusUnauthorized {
+			t.Errorf("%s: %d %v", route, code, out)
+		}
+	}
+	if _, out := in.do(t, http.MethodGet, "/api/auth", nil); out["signInOff"] != false {
+		t.Errorf("the page hears of a switch nobody turned: %v", out)
+	}
+}

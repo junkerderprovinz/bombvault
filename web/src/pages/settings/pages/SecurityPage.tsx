@@ -12,13 +12,11 @@ import { useDesktopApp } from "../../../lib/usePlatform";
 import { Rows, SettingRow } from "../../../components/storage/rows";
 import { BackupKeyCard } from "../BackupKeyCard";
 import { EncryptionCard } from "../EncryptionCard";
+import { OwnFilesCard } from "../OwnFilesCard";
 import { Card, hueCounter } from "../shared";
 
 // API tokens are BombVault's own and live under Integrations beside the MCP keys, so the tile leaves the kit's out.
-const CARDS: SignInTileCard[] = ["password", "askPassword", "twoFactor", "passkeys", "sessions", "services", "accounts"];
-// The desktop app is reached on the computer itself, so it has no address of
-// its own for sign-in services to send people back to.
-const DESKTOP_CARDS = CARDS.filter((card) => card !== "services" && card !== "accounts");
+const CARDS: SignInTileCard[] = ["password", "askPassword", "signIn", "twoFactor", "passkeys", "sessions"];
 
 export function SecurityPage() {
   const { t, lang } = useT();
@@ -27,7 +25,10 @@ export function SecurityPage() {
   const [arrived] = useState(takeSignInCode);
   const notify = (message: string, severity: ToastSeverity) => push(message, severity === "fail" ? "fail" : severity === "warn" ? "warn" : "success");
   const desktopApp = useDesktopApp();
-  const cards = desktopApp ? DESKTOP_CARDS : CARDS;
+  const hasServices = useHasSignInServices();
+  // The desktop app has no address of its own for a sign-in service to send people back to. Elsewhere the services
+  // show once one is set up, because nowhere else can it be turned off or removed.
+  const cards: SignInTileCard[] = desktopApp ? CARDS : hasServices ? [...CARDS, "services", "accounts"] : [...CARDS, "accounts"];
   const nextHue = hueCounter();
   const addressHue = nextHue();
   const tileHue = nextHue();
@@ -39,6 +40,7 @@ export function SecurityPage() {
         api={signIn}
         text={text}
         lang={lang}
+        app="BombVault"
         providers={IDENTITY_PROVIDERS}
         cards={cards}
         notify={notify}
@@ -47,10 +49,27 @@ export function SecurityPage() {
         hueStart={tileHue}
       />
       {/* The tile takes at most one hue for each of its cards. */}
-      <EncryptionCard hueIndex={tileHue + cards.length} />
-      <BackupKeyCard hueIndex={tileHue + cards.length + 1} />
+      <OwnFilesCard hueIndex={tileHue + cards.length} notify={notify} />
+      <EncryptionCard hueIndex={tileHue + cards.length + 1} />
+      <BackupKeyCard hueIndex={tileHue + cards.length + 2} />
     </>
   );
+}
+
+/** useHasSignInServices is whether a sign-in service is set up, read again after every change on the tile. */
+function useHasSignInServices(): boolean {
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const read = () => void signIn.services().then((r) => live && setHas(r.ok && r.value.length > 0));
+    read();
+    const stop = signIn.subscribe(read);
+    return () => {
+      live = false;
+      stop();
+    };
+  }, []);
+  return has;
 }
 
 /** AddressCard keeps where people reach this instance, which passkeys and sign-in services need. It saves as soon

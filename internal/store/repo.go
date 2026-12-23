@@ -6,11 +6,15 @@ import (
 	"encoding/hex"
 	"fmt"
 	"sync"
+
+	"github.com/junkerderprovinz/parleyport/kit/sealeddb"
 )
 
 // Repo provides typed access to the bombvault SQLite database.
 type Repo struct {
 	db *sql.DB
+	// keyed is db where it was opened with a key.
+	keyed *sealeddb.DB
 	// settingsMu serialises writes to the settings row. UpdateSettings rewrites
 	// every column, so an unserialised read-modify-write reverts whatever another
 	// writer changed in between. MutateSettings also holds a transaction, which
@@ -26,6 +30,11 @@ type Repo struct {
 // New wraps db in a Repo. Migrate must have been called before using the Repo.
 func New(db *sql.DB) *Repo {
 	return &Repo{db: db}
+}
+
+// NewKeyed wraps a database opened with a key in a Repo, as New does.
+func NewKeyed(db *sealeddb.DB) *Repo {
+	return &Repo{db: db.DB, keyed: db}
 }
 
 // newID returns a 16-byte (32 hex char) cryptographically random ID.

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { getBackupKey } from "../../lib/api";
+import { explainedError, getBackupKey } from "../../lib/api";
 import { copyText } from "../../lib/clipboard";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
@@ -24,17 +24,17 @@ export function BackupKeyReveal() {
   const { push } = useToast();
   const [key, setKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
 
   async function load() {
     setBusy(true);
-    setFailed(false);
+    setFailure(null);
     try {
       const res = await getBackupKey();
       if (res.ok && res.key) setKey(res.key);
-      else setFailed(true);
-    } catch {
-      setFailed(true);
+      else setFailure(t("backupKey.failed"));
+    } catch (err) {
+      setFailure(explainedError(err) ?? t("backupKey.failed"));
     } finally {
       setBusy(false);
     }
@@ -56,9 +56,9 @@ export function BackupKeyReveal() {
           className={TOUCH}
           onConfirm={() => void load()}
         />
-        {failed && (
+        {failure && (
           <p role="alert" className="text-xs text-statusFail wrap-break-word">
-            {t("backupKey.failed")}
+            {failure}
           </p>
         )}
       </div>

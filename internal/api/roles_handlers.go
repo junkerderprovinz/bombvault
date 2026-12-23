@@ -285,6 +285,10 @@ func (h *Handler) handleListRoles(w http.ResponseWriter, _ *http.Request) {
 // changes the sections of a request already sent.
 // PUT /api/group/members/{id}/roles/{role}
 func (h *Handler) handleAskRole(w http.ResponseWriter, r *http.Request) {
+	// The member asked gets this instance's backup password once it allows.
+	if !h.requirePerson(w, r, "asking a member of the group for a role") {
+		return
+	}
 	if r.PathValue("role") == roleKeeper {
 		h.askKeeper(w, r)
 		return

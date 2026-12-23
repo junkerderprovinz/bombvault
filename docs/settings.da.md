@@ -62,8 +62,9 @@ Kortet **Streaming**, som sænker upload-grænsen, mens Plex, Jellyfin eller Emb
 - **Tofaktorgodkendelse**: en kode fra en autentificeringsapp oven i adgangskoden, med otte gendannelseskoder, der vises én gang.
 - **Adgangsnøgler**: log ind med en nøgle på din telefon, laptop eller sikkerhedspind. De kræver et rigtigt domænenavn og et certifikat, browseren stoler på.
 - **Adresse**: den adresse, du åbner BombVault på, fx `https://bombvault.example.com`. Adgangsnøgler og logintjenester følger den.
-- **Logintjenester**: log ind via Pocket ID, Authentik, Authelia, Kanidm, Keycloak eller Zitadel ved siden af adgangskoden. Det kræver, at BombVault ligger i roden af sin adresse. Under en sti som `https://example.com/bombvault/` kan tjenesten endnu ikke sende dig tilbage.
-- **Kryptering**: **Kryptér sikkerhedskopier**, slået til som standard.
+- **Login**: når der er angivet en adgangskode, kan **Kræv login** slås fra, så alle på dit netværk åbner BombVault uden den. Det, den gemmer, forbliver krypteret.
+- **Kryptering**: om adgangskoden krypterer det, BombVault selv gemmer, og de gendannelseskoder, der åbner det på en anden maskine. Se [Én adgangskode til det hele](configuration.md#one-password).
+- **Kryptering af sikkerhedskopier**: **Kryptér sikkerhedskopier**, slået til som standard.
 
 Flere ting kræver en loginadgangskode, for eksempel gendannelseskittet og nøgledepoter. Se [Sikkerhedsmodel](configuration.md#security-model).
 

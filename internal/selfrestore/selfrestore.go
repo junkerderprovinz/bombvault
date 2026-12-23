@@ -3,18 +3,16 @@
 // SQLite file open, so the API layer restores into a staging directory and
 // writes a marker, and cmd/bombvault calls ApplyPending before store.Open to
 // swap the files into place.
-//
-// The package imports nothing from internal/, so both cmd/bombvault and
-// internal/api can use it without an import cycle.
 package selfrestore
 
 import (
-	"database/sql"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 
-	_ "modernc.org/sqlite" // "sqlite" driver for validSQLite
+	"github.com/junkerderprovinz/bombvault/internal/lockbox"
+	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
 const stagingDirName = ".restore-staging"
@@ -58,20 +56,20 @@ func WriteMarker(dataDir string) error {
 // present and reports whether it did. Call it before store.Open. A missing or
 // invalid staged database leaves the live one untouched, moves the staging
 // directory aside to <root>.bad and clears the marker, so boot cannot loop on a
-// broken restore.
-func ApplyPending(dataDir string) (bool, error) {
+// broken restore. key opens what the backup holds sealed.
+func ApplyPending(dataDir string, key []byte) (bool, error) {
 	if _, err := os.Stat(MarkerPath(dataDir)); os.IsNotExist(err) {
 		return false, nil
 	}
 	staged := RestoredSnapshotDir(dataDir)
 	stagedDB := filepath.Join(staged, "bombvault.sqlite")
-	if !validSQLite(stagedDB) {
-		// Remove an older .bad first, or the rename fails and leaves the bad
-		// staging where the next boot would find it.
-		_ = os.RemoveAll(StagingRoot(dataDir) + ".bad")
-		_ = os.Rename(StagingRoot(dataDir), StagingRoot(dataDir)+".bad")
-		_ = os.Remove(MarkerPath(dataDir))
+	if !validSQLite(stagedDB, key) {
+		setAside(dataDir)
 		return false, fmt.Errorf("selfrestore: staged config DB missing/invalid at %q; kept live DB", stagedDB)
+	}
+	if err := unsealStaged(staged, key); err != nil {
+		setAside(dataDir)
+		return false, fmt.Errorf("%w; kept the live settings", err)
 	}
 	// The database goes last. A crash in between leaves a new rclone.conf or
 	// ssh directory next to the old database, which is harmless.
@@ -111,14 +109,44 @@ func ApplyPending(dataDir string) (bool, error) {
 	return true, nil
 }
 
+// setAside takes a staged restore that cannot be applied out of the next
+// boot's way.
+func setAside(dataDir string) {
+	// Remove an older .bad first, or the rename fails and leaves the bad
+	// staging where the next boot would find it.
+	_ = os.RemoveAll(StagingRoot(dataDir) + ".bad")
+	_ = os.Rename(StagingRoot(dataDir), StagingRoot(dataDir)+".bad")
+	_ = os.Remove(MarkerPath(dataDir))
+}
+
+// unsealStaged opens the sealed files of a staged restore, which are written
+// back to the form in use once the server has started on them.
+func unsealStaged(staged string, key []byte) error {
+	var open *lockbox.Box
+	return filepath.WalkDir(staged, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || !d.Type().IsRegular() || path == filepath.Join(staged, "bombvault.sqlite") {
+			return err
+		}
+		raw, err := os.ReadFile(path) //nolint:gosec // G304: a file of the staged restore
+		if err != nil || !lockbox.IsSealed(raw) {
+			return err
+		}
+		plain, err := lockbox.Unseal(key, raw)
+		if err != nil {
+			return fmt.Errorf("selfrestore: %s: %w", d.Name(), err)
+		}
+		return open.WriteFile(path, plain, 0o600)
+	})
+}
+
 // validSQLite reports whether path is an intact SQLite database. It runs
 // PRAGMA quick_check instead of reading the header, because a truncated file
 // with a valid header still opens and must not replace the live database.
-func validSQLite(path string) bool {
+func validSQLite(path string, key []byte) bool {
 	if !fileExists(path) {
 		return false
 	}
-	db, err := sql.Open("sqlite", path)
+	db, err := store.OpenStaged(path, key)
 	if err != nil {
 		return false
 	}

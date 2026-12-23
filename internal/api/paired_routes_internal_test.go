@@ -276,7 +276,7 @@ var pairedRefused = []string{
 	"POST /api/android/move/look",
 	"GET /api/android/move",
 	"POST /api/android/move",
-	"PUT /api/settings/backup-password",
+	"POST /api/encryption/codes",
 	// The address passkeys and sign-in services go by, tokens, MCP keys and
 	// OAuth. The sign-in itself refuses a phone what it may not do there.
 	"GET /api/address",
@@ -508,7 +508,7 @@ var pairedRefused = []string{
 	"GET /api/homeassistant",
 	"GET /api/mdns",
 	"GET /api/notify",
-	"GET /api/settings/backup-password",
+	"GET /api/encryption",
 	"GET /api/settings/export",
 	"GET /api/settings/idle",
 	"GET /api/settings/streaming",

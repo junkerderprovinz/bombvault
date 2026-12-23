@@ -103,7 +103,7 @@ func TestTurningBlockBackupsOffDeletesTheKeptBitmap(t *testing.T) {
 	if v.bitmaps["bombvault-1"] || !v.bitmaps["nightly"] || !slices.Equal(v.names, []string{"nightly"}) {
 		t.Fatalf("bitmaps %v, checkpoints %v, want only the foreign one left", v.bitmaps, v.names)
 	}
-	if _, err := os.Stat(string(kept)); !os.IsNotExist(err) {
+	if _, err := os.Stat(kept.path); !os.IsNotExist(err) {
 		t.Fatalf("kept definition still there: %v", err)
 	}
 }

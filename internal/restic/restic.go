@@ -455,6 +455,9 @@ type Restic struct {
 	// exists, RCLONE_CONFIG is exported for every restic run so rclone-backed
 	// (off-site) repos authenticate. Ignored for local repos.
 	RcloneConfig string
+	// RcloneEnv goes along with RCLONE_CONFIG, for the password of a config
+	// that is encrypted.
+	RcloneEnv []string
 	// CacheDir, when set, is exported as RESTIC_CACHE_DIR so restic's index/pack
 	// cache lives on persistent storage (/config) instead of restic's default
 	// ($HOME/.cache/restic, which is ephemeral here — only /config is a volume, so
@@ -1580,7 +1583,7 @@ func (r Restic) Env(m Mode) []string {
 	// the location names, regardless of Env. See Mode.NoAmbientCreds.
 	if r.RcloneConfig != "" && !m.NoAmbientCreds {
 		if _, statErr := os.Stat(r.RcloneConfig); statErr == nil {
-			env = append(env, "RCLONE_CONFIG="+r.RcloneConfig)
+			env = append(append(env, "RCLONE_CONFIG="+r.RcloneConfig), r.RcloneEnv...)
 		}
 	}
 	if r.CacheDir != "" {

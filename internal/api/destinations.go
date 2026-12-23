@@ -959,12 +959,8 @@ func (h *Handler) handleOffsiteProviders(w http.ResponseWriter, r *http.Request)
 // handleCheckDraft tests a destination before it is saved.
 // POST /api/offsite/drafts/check
 func (h *Handler) handleCheckDraft(w http.ResponseWriter, r *http.Request) {
-	var req draftRequest
-	if !decodeBody(w, r, &req) {
-		return
-	}
-	if err := h.svc.signInFromSaved(&req); err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
+	req, ok := h.decodeDraft(w, r)
+	if !ok {
 		return
 	}
 	got, err := h.svc.CheckDraft(r.Context(), req)
@@ -985,12 +981,8 @@ func (h *Handler) handleCheckDraft(w http.ResponseWriter, r *http.Request) {
 // handleDraftFolders lists a folder of a destination before it is saved.
 // POST /api/offsite/drafts/folders
 func (h *Handler) handleDraftFolders(w http.ResponseWriter, r *http.Request) {
-	var req draftRequest
-	if !decodeBody(w, r, &req) {
-		return
-	}
-	if err := h.svc.signInFromSaved(&req); err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
+	req, ok := h.decodeDraft(w, r)
+	if !ok {
 		return
 	}
 	folders, free, err := h.svc.DraftFolders(r.Context(), req)
@@ -1008,12 +1000,8 @@ func (h *Handler) handleDraftFolders(w http.ResponseWriter, r *http.Request) {
 // handleDraftMakeFolder creates a folder on a destination before it is saved.
 // POST /api/offsite/drafts/mkdir
 func (h *Handler) handleDraftMakeFolder(w http.ResponseWriter, r *http.Request) {
-	var req draftRequest
-	if !decodeBody(w, r, &req) {
-		return
-	}
-	if err := h.svc.signInFromSaved(&req); err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
+	req, ok := h.decodeDraft(w, r)
+	if !ok {
 		return
 	}
 	created, err := h.svc.DraftMakeFolder(r.Context(), req)
@@ -1047,12 +1035,8 @@ func (h *Handler) handleListDestinations(w http.ResponseWriter, _ *http.Request)
 // handleCreateDestination saves a destination the wizard set up.
 // POST /api/offsite/destinations
 func (h *Handler) handleCreateDestination(w http.ResponseWriter, r *http.Request) {
-	var req draftRequest
-	if !decodeBody(w, r, &req) {
-		return
-	}
-	if err := h.svc.signInFromSaved(&req); err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
+	req, ok := h.decodeDraft(w, r)
+	if !ok {
 		return
 	}
 	d, err := h.svc.SaveNewDestination(r.Context(), req)

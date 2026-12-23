@@ -143,6 +143,9 @@ func (h *Handler) handleToolImport(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.toolJobsTravel(views, body.Jobs) }) {
+		return
+	}
 	results := make([]toolJobResult, 0, len(body.Jobs))
 	for _, choice := range body.Jobs {
 		i := slices.IndexFunc(views, func(v toolJobView) bool { return v.Key == choice.Key })
@@ -281,6 +284,31 @@ func (h *Handler) namedRepoAt(loc string, repos []store.OffsiteTarget) (store.Of
 		}
 	}
 	return store.OffsiteTarget{}, false
+}
+
+// toolJobsTravel reports whether a job's destination would be the first place
+// on its server the default sign-in is used at. An S3 one brings its own keys,
+// and one that is a storage location here already keeps its sign-in.
+func (h *Handler) toolJobsTravel(views []toolJobView, choices []toolJobChoice) (bool, error) {
+	repos, err := h.store.ListNamedRepos()
+	if err != nil {
+		return false, err
+	}
+	var places []store.SignInPlace
+	for _, c := range choices {
+		i := slices.IndexFunc(views, func(v toolJobView) bool { return v.Key == c.Key })
+		if i < 0 {
+			continue
+		}
+		loc := views[i].Dest.Location
+		if c.Location != nil {
+			loc = strings.TrimSpace(*c.Location)
+		}
+		if _, known := h.namedRepoAt(loc, repos); !known && !strings.HasPrefix(loc, "s3:") {
+			places = append(places, store.SignInPlace{Repo: loc})
+		}
+	}
+	return h.svc.signInsTravel(signInChange{places: places})
 }
 
 func (h *Handler) applyToolJob(ctx context.Context, finder *folderFinder, job jobimport.Job, view toolJobView, choice toolJobChoice) toolJobResult {

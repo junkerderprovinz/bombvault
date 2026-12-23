@@ -129,7 +129,7 @@ Kontener nie podmienia sam siebie, więc BombVaulta aktualizujesz tam, gdzie go 
 
 ## Klucz {#the-one-required-setting}
 
-BombVault nie wymaga żadnego ustawienia na start. Przy pierwszym uruchomieniu tworzy 32-bajtowy sekret, czyli `APP_KEY`, i trzyma go w `/config/app.key`, więc wolumen `/config` musi zostać. Wyprowadza się z niego hasło repozytorium restic. Ustawiony przez Ciebie `APP_KEY` nadal działa: przy pierwszym uruchomieniu jest kopiowany do `/config/app.key`, a potem zmienną można usunąć. Jeśli zmienna i plik zawierają różne klucze, BombVault odmawia startu i wymienia oba, więc nic nie zostaje nadpisane.
+BombVault nie wymaga żadnego ustawienia na start. Przy pierwszym uruchomieniu tworzy 32-bajtowy sekret, czyli `APP_KEY`, i trzyma go w `/config/app.key`, więc wolumen `/config` musi zostać. Wyprowadza się z niego hasło repozytorium restic. Ustawiony przez Ciebie `APP_KEY` nadal działa: przy pierwszym uruchomieniu BombVault przejmuje go do `/config/app.key`, a potem zmienną można usunąć. Gdy ustawisz hasło logowania, plik otwiera się tylko na tym serwerze, zobacz [Jedno hasło do wszystkiego](configuration.md#one-password). Jeśli zmienna i plik zawierają różne klucze, BombVault odmawia startu i wymienia oba, więc nic nie zostaje nadpisane.
 
 !!! danger "Nie zgub klucza"
     Utrata klucza sprawia, że zaszyfrowane kopie zapasowe stają się nieodzyskiwalne. Gdy BombVault już działa, ustaw hasło logowania i pobierz **zestaw odzyskiwania** w **Ustawienia, Przywracanie** (zobacz [Kopie poza siedzibą i odzyskiwanie](offsite-recovery.md#recovery-kit)). Zawiera klucz, każde miejsce docelowe i polecenia restic. **Ustawienia, Bezpieczeństwo** mogą też pokazać sam klucz.
