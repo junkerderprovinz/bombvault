@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Enquanto estiver ligada, o Android pode encerrar o backup à noite.</string>
     <string name="ui_acc_battery_off">Está desligada, então o backup roda a noite toda.</string>
     <string name="ui_acc_maker">Regras de segundo plano do celular</string>
-    <string name="ui_acc_maker_tip">Os celulares Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung e Asus têm regras próprias para apps em segundo plano. Permita o BombVault ali, ou um backup planejado pode não começar.</string>
+    <string name="ui_acc_maker_tip">Os celulares Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung e Asus têm regras próprias para apps em segundo plano. Permita o BombVault ali, ou um backup planejado pode não começar. Se em vez disso abrir a informação da aplicação, a regra está aí, na utilização da bateria.</string>
     <string name="ui_acc_root_unasked">Com isso você também faz backup dos dados protegidos dos apps. O seu gerenciador de root pergunta uma vez quando você ativar.</string>
     <string name="ui_acc_root_asking">Confirme o pedido no seu gerenciador de root.</string>
     <string name="ui_acc_root_denied">O seu gerenciador de root recusou. Desative e ative de novo para ele perguntar mais uma vez.</string>

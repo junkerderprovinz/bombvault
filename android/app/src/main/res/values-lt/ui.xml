@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Kol jis įjungtas, Android gali naktį nutraukti kopijavimą.</string>
     <string name="ui_acc_battery_off">Jis išjungtas, todėl kopijavimas vyksta visą naktį.</string>
     <string name="ui_acc_maker">Telefono fono taisyklės</string>
-    <string name="ui_acc_maker_tip">Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ir Asus telefonai turi savo taisykles fone veikiančioms programoms. Leisk ten BombVault, kitaip suplanuota kopija gali neprasidėti.</string>
+    <string name="ui_acc_maker_tip">Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ir Asus telefonai turi savo taisykles fone veikiančioms programoms. Leisk ten BombVault, kitaip suplanuota kopija gali neprasidėti. Jei vietoj to atsidaro programos informacija, taisyklė yra ten, prie akumuliatoriaus naudojimo.</string>
     <string name="ui_acc_root_unasked">Taip kopijuosi ir apsaugotus programų duomenis. Kai įjungsi, tavo root tvarkytuvė vieną kartą paklaus.</string>
     <string name="ui_acc_root_asking">Patvirtink užklausą savo root tvarkytuvėje.</string>
     <string name="ui_acc_root_denied">Tavo root tvarkytuvė atmetė. Išjunk ir vėl įjunk, tada ji paklaus dar kartą.</string>

@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Piztuta dagoen bitartean, Android-ek gauean babeskopia eten dezake.</string>
     <string name="ui_acc_battery_off">Itzalita dago, beraz babeskopiak gau osoan jarraitzen du.</string>
     <string name="ui_acc_maker">Telefonoaren atzeko planoko arauak</string>
-    <string name="ui_acc_maker_tip">Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung eta Asus telefonoek beren arauak dituzte atzeko planoko aplikazioetarako. Baimendu BombVault han, bestela programatutako babeskopia bat agian ez da hasiko.</string>
+    <string name="ui_acc_maker_tip">Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung eta Asus telefonoek beren arauak dituzte atzeko planoko aplikazioetarako. Baimendu BombVault han, bestela programatutako babeskopia bat agian ez da hasiko. Horren ordez aplikazioaren informazioa irekitzen bada, araua han dago, bateriaren erabileran.</string>
     <string name="ui_acc_root_unasked">Honi esker aplikazioen datu babestuen babeskopia ere egin dezakezu. Aktibatzean zure root kudeatzaileak behin galdetuko dizu.</string>
     <string name="ui_acc_root_asking">Berretsi eskaera zure root kudeatzailean.</string>
     <string name="ui_acc_root_denied">Zure root kudeatzaileak ezetz esan du. Itzali eta piztu berriro, berriz galdetu diezazun.</string>

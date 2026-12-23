@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Amíg be van kapcsolva, az Android éjjel leállíthatja a mentést.</string>
     <string name="ui_acc_battery_off">Ki van kapcsolva, így a mentés egész éjjel futhat.</string>
     <string name="ui_acc_maker">A telefon háttérszabályai</string>
-    <string name="ui_acc_maker_tip">A Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung és Asus telefonoknak saját szabályaik vannak a háttérben futó appokra. Engedélyezd ott a BombVaultot, különben egy tervezett mentés talán nem indul el.</string>
+    <string name="ui_acc_maker_tip">A Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung és Asus telefonoknak saját szabályaik vannak a háttérben futó appokra. Engedélyezd ott a BombVaultot, különben egy tervezett mentés talán nem indul el. Ha helyette az alkalmazásinformáció nyílik meg, a szabály ott van, az akkumulátorhasználatnál.</string>
     <string name="ui_acc_root_unasked">Ezzel a védett appadatokat is mentheted. Bekapcsoláskor a rootkezelőd egyszer rákérdez.</string>
     <string name="ui_acc_root_asking">Erősítsd meg a kérést a rootkezelődben.</string>
     <string name="ui_acc_root_denied">A rootkezelőd elutasította. Kapcsold ki, majd újra be, és ismét rákérdez.</string>

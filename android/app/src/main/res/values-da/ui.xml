@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Så længe den er slået til, kan Android afbryde sikkerhedskopieringen om natten.</string>
     <string name="ui_acc_battery_off">Den er slået fra, så sikkerhedskopieringen kører hele natten.</string>
     <string name="ui_acc_maker">Telefonens baggrundsregler</string>
-    <string name="ui_acc_maker_tip">Telefoner fra Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung og Asus har deres egne regler for apps i baggrunden. Tillad BombVault dér, ellers starter en planlagt sikkerhedskopi måske ikke.</string>
+    <string name="ui_acc_maker_tip">Telefoner fra Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung og Asus har deres egne regler for apps i baggrunden. Tillad BombVault dér, ellers starter en planlagt sikkerhedskopi måske ikke. Åbnes appinfoen i stedet, står reglen dér under batteriforbrug.</string>
     <string name="ui_acc_root_unasked">Så kan du også sikkerhedskopiere beskyttede appdata. Din root-manager spørger én gang, når du slår det til.</string>
     <string name="ui_acc_root_asking">Bekræft anmodningen i din root-manager.</string>
     <string name="ui_acc_root_denied">Din root-manager sagde nej. Slå det fra og til igen for at blive spurgt en gang til.</string>

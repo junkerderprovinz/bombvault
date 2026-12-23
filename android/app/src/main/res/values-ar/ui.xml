@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">ما دام مفعّلًا، قد يوقف أندرويد النسخ ليلًا.</string>
     <string name="ui_acc_battery_off">إنه متوقف، لذلك يستمر النسخ طوال الليل.</string>
     <string name="ui_acc_maker">قواعد الخلفية في الهاتف</string>
-    <string name="ui_acc_maker_tip">لهواتف Xiaomi وOnePlus وOPPO وvivo وHuawei وSamsung وAsus قواعدها الخاصة للتطبيقات في الخلفية. اسمح لتطبيق BombVault هناك، وإلا فقد لا تبدأ نسخة مجدولة.</string>
+    <string name="ui_acc_maker_tip">لهواتف Xiaomi وOnePlus وOPPO وvivo وHuawei وSamsung وAsus قواعدها الخاصة للتطبيقات في الخلفية. اسمح لتطبيق BombVault هناك، وإلا فقد لا تبدأ نسخة مجدولة. إذا فُتحت معلومات التطبيق بدلًا من ذلك، فستجد القاعدة هناك ضمن استخدام البطارية.</string>
     <string name="ui_acc_root_unasked">بهذا تنسخ أيضًا بيانات التطبيقات المحمية. سيسألك مدير الروت مرة واحدة عند تفعيله.</string>
     <string name="ui_acc_root_asking">أكّد الطلب في مدير الروت.</string>
     <string name="ui_acc_root_denied">رفض مدير الروت الطلب. أوقفه ثم فعّله مجددًا ليسألك مرة أخرى.</string>

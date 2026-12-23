@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Dokler je vklopljena, lahko Android ponoči prekine varnostno kopiranje.</string>
     <string name="ui_acc_battery_off">Izklopljena je, zato varnostno kopiranje teče vso noč.</string>
     <string name="ui_acc_maker">Pravila telefona za ozadje</string>
-    <string name="ui_acc_maker_tip">Telefoni Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung in Asus imajo lastna pravila za aplikacije v ozadju. Dovoli tam BombVault, sicer se načrtovana varnostna kopija morda ne bo zagnala.</string>
+    <string name="ui_acc_maker_tip">Telefoni Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung in Asus imajo lastna pravila za aplikacije v ozadju. Dovoli tam BombVault, sicer se načrtovana varnostna kopija morda ne bo zagnala. Če se namesto tega odprejo podatki o aplikaciji, je pravilo tam pri porabi baterije.</string>
     <string name="ui_acc_root_unasked">S tem varnostno kopiraš tudi zaščitene podatke aplikacij. Ko ga vklopiš, te upravitelj roota enkrat vpraša.</string>
     <string name="ui_acc_root_asking">Potrdi zahtevo v svojem upravitelju roota.</string>
     <string name="ui_acc_root_denied">Tvoj upravitelj roota je zavrnil. Izklopi in znova vklopi, da te vpraša še enkrat.</string>

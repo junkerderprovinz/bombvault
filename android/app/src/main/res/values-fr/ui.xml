@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Tant qu\'elle est activée, Android peut interrompre la sauvegarde la nuit.</string>
     <string name="ui_acc_battery_off">Elle est désactivée, la sauvegarde tourne donc toute la nuit.</string>
     <string name="ui_acc_maker">Règles d\'arrière-plan du téléphone</string>
-    <string name="ui_acc_maker_tip">Les téléphones Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung et Asus ont leurs propres règles pour les applis en arrière-plan. Autorises-y BombVault, sinon une sauvegarde prévue risque de ne pas démarrer.</string>
+    <string name="ui_acc_maker_tip">Les téléphones Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung et Asus ont leurs propres règles pour les applis en arrière-plan. Autorises-y BombVault, sinon une sauvegarde prévue risque de ne pas démarrer. Si les infos de l\'application s\'ouvrent à la place, la règle s\'y trouve, sous l\'utilisation de la batterie.</string>
     <string name="ui_acc_root_unasked">Ça te permet aussi de sauvegarder les données protégées des applis. Ton gestionnaire root te le demande une fois quand tu l\'actives.</string>
     <string name="ui_acc_root_asking">Confirme la demande dans ton gestionnaire root.</string>
     <string name="ui_acc_root_denied">Ton gestionnaire root a refusé. Désactive puis réactive pour qu\'il te redemande.</string>

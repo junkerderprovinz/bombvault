@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Поки її ввімкнено, Android може перервати копіювання вночі.</string>
     <string name="ui_acc_battery_off">Її вимкнено, тож копіювання триває всю ніч.</string>
     <string name="ui_acc_maker">Фонові правила телефона</string>
-    <string name="ui_acc_maker_tip">Телефони Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung та Asus мають власні правила для застосунків у фоні. Дозволь там BombVault, інакше запланована копія може не запуститися.</string>
+    <string name="ui_acc_maker_tip">Телефони Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung та Asus мають власні правила для застосунків у фоні. Дозволь там BombVault, інакше запланована копія може не запуститися. Якщо натомість відкриються відомості про додаток, правило є там, у розділі використання акумулятора.</string>
     <string name="ui_acc_root_unasked">Так можна копіювати й захищені дані застосунків. Коли ти це ввімкнеш, твій менеджер root запитає один раз.</string>
     <string name="ui_acc_root_asking">Підтвердь запит у своєму менеджері root.</string>
     <string name="ui_acc_root_denied">Твій менеджер root відмовив. Вимкни й увімкни знову, щоб він запитав ще раз.</string>

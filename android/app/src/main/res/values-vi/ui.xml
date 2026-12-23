@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Khi tính năng này bật, Android có thể dừng việc sao lưu vào ban đêm.</string>
     <string name="ui_acc_battery_off">Đang tắt, nên việc sao lưu chạy suốt đêm.</string>
     <string name="ui_acc_maker">Quy tắc chạy nền của điện thoại</string>
-    <string name="ui_acc_maker_tip">Điện thoại Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung và Asus có quy tắc riêng cho ứng dụng chạy nền. Hãy cho phép BombVault ở đó, nếu không bản sao lưu theo lịch có thể không bắt đầu.</string>
+    <string name="ui_acc_maker_tip">Điện thoại Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung và Asus có quy tắc riêng cho ứng dụng chạy nền. Hãy cho phép BombVault ở đó, nếu không bản sao lưu theo lịch có thể không bắt đầu. Nếu thay vào đó thông tin ứng dụng mở ra, quy tắc nằm ở đó trong phần mức sử dụng pin.</string>
     <string name="ui_acc_root_unasked">Nhờ đó bạn sao lưu được cả dữ liệu ứng dụng được bảo vệ. Khi bạn bật, trình quản lý root sẽ hỏi một lần.</string>
     <string name="ui_acc_root_asking">Xác nhận yêu cầu trong trình quản lý root của bạn.</string>
     <string name="ui_acc_root_denied">Trình quản lý root đã từ chối. Tắt rồi bật lại để được hỏi lần nữa.</string>

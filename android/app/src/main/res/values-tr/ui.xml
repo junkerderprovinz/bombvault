@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Açık olduğu sürece Android yedeklemeyi gece durdurabilir.</string>
     <string name="ui_acc_battery_off">Kapalı, yani yedekleme gece boyunca çalışır.</string>
     <string name="ui_acc_maker">Telefonun arka plan kuralları</string>
-    <string name="ui_acc_maker_tip">Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ve Asus telefonların arka plandaki uygulamalar için kendi kuralları vardır. BombVault\'a orada izin ver, yoksa planlı bir yedekleme başlamayabilir.</string>
+    <string name="ui_acc_maker_tip">Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ve Asus telefonların arka plandaki uygulamalar için kendi kuralları vardır. BombVault\'a orada izin ver, yoksa planlı bir yedekleme başlamayabilir. Bunun yerine uygulama bilgileri açılırsa kural orada, pil kullanımının altındadır.</string>
     <string name="ui_acc_root_unasked">Bu sayede korumalı uygulama verilerini de yedekleyebilirsin. Açtığında root yöneticin bir kez sorar.</string>
     <string name="ui_acc_root_asking">İsteği root yöneticinde onayla.</string>
     <string name="ui_acc_root_denied">Root yöneticin reddetti. Yeniden sorulması için kapatıp tekrar aç.</string>

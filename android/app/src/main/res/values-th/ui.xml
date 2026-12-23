@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">ขณะที่เปิดอยู่ Android อาจหยุดการสำรองข้อมูลตอนกลางคืน</string>
     <string name="ui_acc_battery_off">ปิดอยู่ การสำรองข้อมูลจึงทำงานได้ตลอดคืน</string>
     <string name="ui_acc_maker">กฎการทำงานเบื้องหลังของโทรศัพท์</string>
-    <string name="ui_acc_maker_tip">โทรศัพท์ Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung และ Asus มีกฎของตัวเองสำหรับแอปที่ทำงานเบื้องหลัง อนุญาต BombVault ที่นั่น ไม่อย่างนั้นการสำรองข้อมูลตามกำหนดอาจไม่เริ่ม</string>
+    <string name="ui_acc_maker_tip">โทรศัพท์ Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung และ Asus มีกฎของตัวเองสำหรับแอปที่ทำงานเบื้องหลัง อนุญาต BombVault ที่นั่น ไม่อย่างนั้นการสำรองข้อมูลตามกำหนดอาจไม่เริ่ม หากหน้าข้อมูลแอปเปิดขึ้นแทน กฎนี้จะอยู่ในนั้นที่การใช้แบตเตอรี่</string>
     <string name="ui_acc_root_unasked">ช่วยให้คุณสำรองข้อมูลแอปที่ถูกป้องกันได้ด้วย ตัวจัดการ root จะถามหนึ่งครั้งเมื่อคุณเปิด</string>
     <string name="ui_acc_root_asking">ยืนยันคำขอในตัวจัดการ root ของคุณ</string>
     <string name="ui_acc_root_denied">ตัวจัดการ root ปฏิเสธ ปิดแล้วเปิดใหม่เพื่อให้ถามอีกครั้ง</string>

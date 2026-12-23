@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Á meðan kveikt er á honum getur Android stöðvað afritunina á nóttunni.</string>
     <string name="ui_acc_battery_off">Slökkt er á honum, svo afritunin gengur alla nóttina.</string>
     <string name="ui_acc_maker">Bakgrunnsreglur símans</string>
-    <string name="ui_acc_maker_tip">Símar frá Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung og Asus hafa eigin reglur um forrit í bakgrunni. Leyfðu BombVault þar, annars gæti áætluð afritun ekki farið af stað.</string>
+    <string name="ui_acc_maker_tip">Símar frá Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung og Asus hafa eigin reglur um forrit í bakgrunni. Leyfðu BombVault þar, annars gæti áætluð afritun ekki farið af stað. Ef forritsupplýsingarnar opnast í staðinn er reglan þar undir rafhlöðunotkun.</string>
     <string name="ui_acc_root_unasked">Með þessu afritarðu líka varin forritagögn. Root-stjórinn þinn spyr einu sinni þegar þú kveikir á því.</string>
     <string name="ui_acc_root_asking">Staðfestu beiðnina í root-stjóranum þínum.</string>
     <string name="ui_acc_root_denied">Root-stjórinn þinn hafnaði. Slökktu og kveiktu aftur til að fá spurninguna aftur.</string>

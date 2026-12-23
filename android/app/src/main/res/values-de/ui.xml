@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Solange sie an ist, kann Android die Sicherung nachts beenden.</string>
     <string name="ui_acc_battery_off">Sie ist aus, die Sicherung läuft auch nachts durch.</string>
     <string name="ui_acc_maker">Hintergrundregeln des Handys</string>
-    <string name="ui_acc_maker_tip">Handys von Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung und Asus haben eigene Regeln für Apps im Hintergrund. Erlaube BombVault dort, sonst startet eine geplante Sicherung vielleicht nicht.</string>
+    <string name="ui_acc_maker_tip">Handys von Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung und Asus haben eigene Regeln für Apps im Hintergrund. Erlaube BombVault dort, sonst startet eine geplante Sicherung vielleicht nicht. Öffnet sich stattdessen die App-Info, steht die Regel dort unter Akkuverbrauch.</string>
     <string name="ui_acc_root_unasked">Damit sicherst du auch geschützte App-Daten. Beim Einschalten fragt dein Root-Manager einmal nach.</string>
     <string name="ui_acc_root_asking">Bestätige die Anfrage in deinem Root-Manager.</string>
     <string name="ui_acc_root_denied">Dein Root-Manager hat abgelehnt. Schalte aus und wieder ein, dann fragt er neu.</string>

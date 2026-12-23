@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Пока она включена, Android может прервать копирование ночью.</string>
     <string name="ui_acc_battery_off">Она выключена, поэтому копирование идёт всю ночь.</string>
     <string name="ui_acc_maker">Фоновые правила телефона</string>
-    <string name="ui_acc_maker_tip">У телефонов Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung и Asus есть свои правила для приложений в фоне. Разреши там BombVault, иначе копия по расписанию может не запуститься.</string>
+    <string name="ui_acc_maker_tip">У телефонов Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung и Asus есть свои правила для приложений в фоне. Разреши там BombVault, иначе копия по расписанию может не запуститься. Если вместо этого откроются сведения о приложении, правило находится там, в разделе расхода заряда.</string>
     <string name="ui_acc_root_unasked">Так можно копировать и защищённые данные приложений. Когда ты включишь это, твой менеджер root спросит один раз.</string>
     <string name="ui_acc_root_asking">Подтверди запрос в своём менеджере root.</string>
     <string name="ui_acc_root_denied">Твой менеджер root отказал. Выключи и снова включи, чтобы он спросил ещё раз.</string>

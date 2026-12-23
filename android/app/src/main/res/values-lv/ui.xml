@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Kamēr tā ir ieslēgta, Android naktī var pārtraukt dublēšanu.</string>
     <string name="ui_acc_battery_off">Tā ir izslēgta, tāpēc dublēšana darbojas visu nakti.</string>
     <string name="ui_acc_maker">Tālruņa fona noteikumi</string>
-    <string name="ui_acc_maker_tip">Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung un Asus tālruņiem ir savi noteikumi lietotnēm fonā. Atļauj tur BombVault, citādi plānots dublējums var nesākties.</string>
+    <string name="ui_acc_maker_tip">Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung un Asus tālruņiem ir savi noteikumi lietotnēm fonā. Atļauj tur BombVault, citādi plānots dublējums var nesākties. Ja tā vietā atveras lietotnes informācija, noteikums ir tur pie akumulatora lietojuma.</string>
     <string name="ui_acc_root_unasked">Tā vari dublēt arī aizsargātos lietotņu datus. Kad to ieslēgsi, tavs root pārvaldnieks vienreiz pajautās.</string>
     <string name="ui_acc_root_asking">Apstiprini pieprasījumu savā root pārvaldniekā.</string>
     <string name="ui_acc_root_denied">Tavs root pārvaldnieks atteica. Izslēdz un atkal ieslēdz, lai tas pajautātu vēlreiz.</string>

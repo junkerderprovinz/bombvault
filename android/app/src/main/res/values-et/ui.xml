@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Kuni see on sees, võib Android varunduse öösel lõpetada.</string>
     <string name="ui_acc_battery_off">See on väljas, nii et varundus töötab kogu öö.</string>
     <string name="ui_acc_maker">Telefoni taustareeglid</string>
-    <string name="ui_acc_maker_tip">Xiaomi, OnePlusi, OPPO, vivo, Huawei, Samsungi ja Asuse telefonidel on taustal töötavate rakenduste jaoks oma reeglid. Luba seal BombVault, muidu ei pruugi plaanitud varundus käivituda.</string>
+    <string name="ui_acc_maker_tip">Xiaomi, OnePlusi, OPPO, vivo, Huawei, Samsungi ja Asuse telefonidel on taustal töötavate rakenduste jaoks oma reeglid. Luba seal BombVault, muidu ei pruugi plaanitud varundus käivituda. Kui avaneb hoopis rakenduse teave, leiad reegli sealt aku kasutuse alt.</string>
     <string name="ui_acc_root_unasked">Nii varundad ka kaitstud rakenduseandmeid. Kui selle sisse lülitad, küsib sinu root-haldur ühe korra.</string>
     <string name="ui_acc_root_asking">Kinnita päring oma root-halduris.</string>
     <string name="ui_acc_root_denied">Sinu root-haldur keeldus. Lülita see välja ja uuesti sisse, siis küsitakse veel korra.</string>

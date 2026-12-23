@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ExcludePreset, FileSetPresetResponse } from "../../lib/api";
 import { en } from "../../lib/i18n";
+import { pickOption } from "../selectField.testsupport";
 
 const created = vi.hoisted(() => vi.fn(async () => ({ ok: true, id: "s1" })));
 
@@ -80,7 +81,7 @@ describe("the size limit on a new folder set", () => {
     created.mockClear();
     renderForm();
     fireEvent.change(screen.getByRole("spinbutton", { name: en["files.maxFileSize"] }), { target: { value: "4" } });
-    fireEvent.click(screen.getByRole("radio", { name: "GB" }));
+    await pickOption(screen.getByRole("combobox", { name: en["files.maxFileSize"] }), "GB");
     await create();
     expect(created.mock.calls[0][0]).toMatchObject({ maxFileSize: 4 * 1024 ** 3 });
   });

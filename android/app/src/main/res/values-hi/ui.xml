@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">जब तक यह चालू है, Android रात में बैकअप रोक सकता है।</string>
     <string name="ui_acc_battery_off">यह बंद है, इसलिए बैकअप रात भर चलता है।</string>
     <string name="ui_acc_maker">फ़ोन के बैकग्राउंड नियम</string>
-    <string name="ui_acc_maker_tip">Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung और Asus के फ़ोन में बैकग्राउंड ऐप्स के लिए अपने नियम होते हैं। वहाँ BombVault को अनुमति दो, नहीं तो हो सकता है कि तय बैकअप शुरू न हो।</string>
+    <string name="ui_acc_maker_tip">Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung और Asus के फ़ोन में बैकग्राउंड ऐप्स के लिए अपने नियम होते हैं। वहाँ BombVault को अनुमति दो, नहीं तो हो सकता है कि तय बैकअप शुरू न हो। अगर इसकी जगह ऐप की जानकारी खुले, तो यह नियम वहाँ बैटरी के इस्तेमाल में मिलेगा।</string>
     <string name="ui_acc_root_unasked">इससे तुम सुरक्षित ऐप डेटा का बैकअप भी ले सकते हो। चालू करने पर तुम्हारा रूट मैनेजर एक बार पूछेगा।</string>
     <string name="ui_acc_root_asking">अपने रूट मैनेजर में अनुरोध की पुष्टि करो।</string>
     <string name="ui_acc_root_denied">तुम्हारे रूट मैनेजर ने मना कर दिया। इसे बंद करके फिर चालू करो, तो वह दोबारा पूछेगा।</string>

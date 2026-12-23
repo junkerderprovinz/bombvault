@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">Dokud je zapnutá, může Android zálohu v noci ukončit.</string>
     <string name="ui_acc_battery_off">Je vypnutá, takže záloha poběží i přes noc.</string>
     <string name="ui_acc_maker">Pravidla telefonu pro pozadí</string>
-    <string name="ui_acc_maker_tip">Telefony Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung a Asus mají pro aplikace na pozadí vlastní pravidla. Povol tam BombVault, jinak se plánovaná záloha nemusí spustit.</string>
+    <string name="ui_acc_maker_tip">Telefony Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung a Asus mají pro aplikace na pozadí vlastní pravidla. Povol tam BombVault, jinak se plánovaná záloha nemusí spustit. Pokud se místo toho otevřou informace o aplikaci, najdeš pravidlo tam pod využitím baterie.</string>
     <string name="ui_acc_root_unasked">Díky tomu zálohuješ i chráněná data aplikací. Když to zapneš, tvůj správce rootu se jednou zeptá.</string>
     <string name="ui_acc_root_asking">Potvrď žádost ve svém správci rootu.</string>
     <string name="ui_acc_root_denied">Tvůj správce rootu to odmítl. Vypni to a znovu zapni a zeptá se ještě jednou.</string>

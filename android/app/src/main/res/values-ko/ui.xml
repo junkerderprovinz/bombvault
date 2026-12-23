@@ -345,7 +345,7 @@
     <string name="ui_acc_battery_on">켜져 있는 동안에는 Android가 밤에 백업을 끝낼 수 있어요.</string>
     <string name="ui_acc_battery_off">꺼져 있어서 백업이 밤새 잘 돌아가요.</string>
     <string name="ui_acc_maker">휴대폰의 백그라운드 규칙</string>
-    <string name="ui_acc_maker_tip">Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung, Asus 휴대폰에는 백그라운드 앱에 대한 자체 규칙이 있어요. 그곳에서 BombVault를 허용하지 않으면 예정된 백업이 시작되지 않을 수 있어요.</string>
+    <string name="ui_acc_maker_tip">Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung, Asus 휴대폰에는 백그라운드 앱에 대한 자체 규칙이 있어요. 그곳에서 BombVault를 허용하지 않으면 예정된 백업이 시작되지 않을 수 있어요. 대신 앱 정보가 열리면 그 안의 배터리 사용량에서 규칙을 찾을 수 있습니다.</string>
     <string name="ui_acc_root_unasked">이걸로 보호된 앱 데이터도 백업할 수 있어요. 켜면 root 관리자가 한 번 물어봐요.</string>
     <string name="ui_acc_root_asking">root 관리자에서 요청을 확인해 주세요.</string>
     <string name="ui_acc_root_denied">root 관리자가 거부했어요. 껐다가 다시 켜면 한 번 더 물어봐요.</string>
