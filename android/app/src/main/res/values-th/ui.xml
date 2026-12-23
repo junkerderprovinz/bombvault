@@ -93,6 +93,7 @@
     <string name="ui_needs_root">ต้องใช้ root</string>
     <string name="ui_restoring">กำลังกู้คืน</string>
     <string name="ui_restored">ทุกอย่างกลับมาแล้ว</string>
+    <string name="ui_restored_partly">บางอย่างยังไม่กลับมา</string>
     <string name="ui_restored_restart">โทรศัพท์ของคุณจะรีสตาร์ตหนึ่งครั้งตอนนี้</string>
     <string name="ui_failed_title">ไม่สำเร็จ</string>
     <string name="ui_restore_failed_sub">เชื่อมต่อที่เก็บข้อมูลไม่ได้ ไม่มีอะไรสูญหาย</string>

@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Butuh root.</string>
     <string name="ui_restoring">Sedang memulihkan</string>
     <string name="ui_restored">Semuanya sudah kembali</string>
+    <string name="ui_restored_partly">Tidak semuanya kembali</string>
     <string name="ui_restored_restart">Ponselmu dimulai ulang sekali sekarang.</string>
     <string name="ui_failed_title">Itu tidak berhasil</string>
     <string name="ui_restore_failed_sub">Tempat penyimpanan tidak bisa dijangkau. Tidak ada yang hilang.</string>

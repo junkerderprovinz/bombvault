@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Vereist root.</string>
     <string name="ui_restoring">Ik herstel</string>
     <string name="ui_restored">Alles is terug</string>
+    <string name="ui_restored_partly">Niet alles is terug</string>
     <string name="ui_restored_restart">Je telefoon start nu één keer opnieuw op.</string>
     <string name="ui_failed_title">Dat is niet gelukt</string>
     <string name="ui_restore_failed_sub">De opslaglocatie was niet bereikbaar. Er is niets verloren gegaan.</string>

@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Requiere root.</string>
     <string name="ui_restoring">Restaurando</string>
     <string name="ui_restored">Todo ha vuelto</string>
+    <string name="ui_restored_partly">No ha vuelto todo</string>
     <string name="ui_restored_restart">Tu móvil se reinicia ahora una vez.</string>
     <string name="ui_failed_title">No ha funcionado</string>
     <string name="ui_restore_failed_sub">No se pudo acceder al lugar de almacenamiento. No se ha perdido nada.</string>

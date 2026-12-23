@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Треба root.</string>
     <string name="ui_restoring">Враћам</string>
     <string name="ui_restored">Све је враћено</string>
+    <string name="ui_restored_partly">Није све враћено</string>
     <string name="ui_restored_restart">Телефон ће се сада једном рестартовати.</string>
     <string name="ui_failed_title">То није успело</string>
     <string name="ui_restore_failed_sub">Место чувања није било доступно. Ништа није изгубљено.</string>

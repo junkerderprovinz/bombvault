@@ -119,6 +119,11 @@ class PhoneStore(private val v: Values) {
         get() = v.text("lastRun", "0").toLong()
         set(t) = v.put("lastRun", t.toString())
 
+    /** What the last restore could not bring back, until the person has closed the window that says so. */
+    var restoreProblem: String
+        get() = v.text("restoreProblem")
+        set(s) = v.put("restoreProblem", s)
+
     /** The notices the person closed, which stay away until they are asked for again. */
     var dismissed: Set<String>
         get() = v.text("dismissed").split('\n').filter { it.isNotEmpty() }.toSet()

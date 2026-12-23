@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Vyžaduje root.</string>
     <string name="ui_restoring">Obnovujem</string>
     <string name="ui_restored">Všetko je späť</string>
+    <string name="ui_restored_partly">Nie je späť všetko</string>
     <string name="ui_restored_restart">Telefón sa teraz raz reštartuje.</string>
     <string name="ui_failed_title">Nepodarilo sa</string>
     <string name="ui_restore_failed_sub">Úložisko nebolo dostupné. Nič sa nestratilo.</string>

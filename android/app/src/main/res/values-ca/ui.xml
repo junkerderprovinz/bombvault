@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Cal root.</string>
     <string name="ui_restoring">Restaurant</string>
     <string name="ui_restored">Tot ha tornat</string>
+    <string name="ui_restored_partly">No ha tornat tot</string>
     <string name="ui_restored_restart">El teu telèfon es reinicia ara una vegada.</string>
     <string name="ui_failed_title">No ha funcionat</string>
     <string name="ui_restore_failed_sub">No s\'ha pogut accedir al lloc d\'emmagatzematge. No s\'ha perdut res.</string>
