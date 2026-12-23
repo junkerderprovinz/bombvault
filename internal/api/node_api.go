@@ -203,6 +203,16 @@ func (s *Service) CallNodeAPI(ctx context.Context, id string, req nodeAPIRequest
 	return ans.Status, body, nil
 }
 
+// setsHook reports whether body carries the command of a container. Whether it
+// differs from the stored one is the node's to know.
+func setsHook(body []byte) bool {
+	var hooks struct {
+		PreHook, PostHook json.RawMessage
+	}
+	err := json.NewDecoder(bytes.NewReader(body)).Decode(&hooks)
+	return err == nil && (hooks.PreHook != nil || hooks.PostHook != nil)
+}
+
 // handleNodeAPI passes a request to a node's own routes. It reaches a server
 // that holds Docker as root, so where a password is set it takes a person
 // signed in for it, never a paired phone or a token.
@@ -217,6 +227,9 @@ func (h *Handler) handleNodeAPI(w http.ResponseWriter, r *http.Request) {
 	body, err := io.ReadAll(io.LimitReader(r.Body, maxNodeCall/2))
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "the request could not be read"})
+		return
+	}
+	if !h.staysHome(w, r, func() (bool, error) { return setsHook(body), nil }) {
 		return
 	}
 	req := nodeAPIRequest{Method: r.Method, Path: "/api/" + r.PathValue("path"), Query: r.URL.RawQuery}

@@ -1198,6 +1198,9 @@ func (h *Handler) handleSetReceiverAddress(w http.ResponseWriter, r *http.Reques
 	if !decodeBody(w, r, &in) {
 		return
 	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.receiverHostDiffers(in.Host) }) {
+		return
+	}
 	v, err := h.svc.SetReceiverAddress(r.Context(), in.Host)
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))

@@ -407,6 +407,9 @@ func (h *Handler) handleSetHomeAssistant(w http.ResponseWriter, r *http.Request)
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	if !h.staysHome(w, r, func() (bool, error) { return brokerLosesTLS(prev, s, body.Password), nil }) {
+		return
+	}
 	if s.NodeID == "" {
 		s.NodeID = newNodeID()
 	}
@@ -455,6 +458,12 @@ func (h *Handler) sealBrokerPassword(prev store.MQTTSettings, s *store.MQTTSetti
 		s.PasswordEnc = sealed
 	}
 	return nil
+}
+
+// brokerLosesTLS reports whether next would send the stored password to the
+// broker in the clear, which prev did not.
+func brokerLosesTLS(prev, next store.MQTTSettings, typed string) bool {
+	return prev.TLS && !next.TLS && typed == "" && len(next.PasswordEnc) > 0
 }
 
 // newNodeID names this instance in the topics: short, and random so two

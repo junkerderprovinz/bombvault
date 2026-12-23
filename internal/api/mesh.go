@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/junkerderprovinz/bombvault/internal/keydeposit"
+	"github.com/junkerderprovinz/bombvault/internal/remotes"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/secret"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -209,6 +210,9 @@ func (h *Handler) handleAcceptMeshOffer(w http.ResponseWriter, r *http.Request) 
 	// here is held to.
 	if err := h.newLocationRefusal(in.Domain, "", offer.Repo, "target"); err != nil {
 		placementFail(w, err, nil)
+		return
+	}
+	if !h.staysHome(w, r, func() (bool, error) { return remotes.InlineRemote(offer.Repo), nil }) {
 		return
 	}
 	password, err := secret.Decrypt(h.cfg.AppKey, offer.RESTPasswordEnc)

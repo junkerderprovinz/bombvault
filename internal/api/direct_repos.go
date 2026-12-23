@@ -489,6 +489,9 @@ func (h *Handler) handleTestDirectLocation(w http.ResponseWriter, r *http.Reques
 	if !ok {
 		return
 	}
+	if !h.signInStaysHome(w, r, store.SignInPlace{Repo: body.Location, CredsRef: target.CredsRef}) {
+		return
+	}
 	reachable, initialized, err := h.svc.probeDirectLocation(r.Context(), target, body.Location)
 	if err != nil {
 		placementFail(w, err, nil)
@@ -683,12 +686,32 @@ func (h *Handler) handleCreateDirectRepo(w http.ResponseWriter, r *http.Request,
 	if body.Repo != nil {
 		loc = *body.Repo
 	}
-	row, err := h.svc.createDirectRepo(r.Context(), strings.TrimSpace(*body.CompanionOf), name, loc)
+	targetID := strings.TrimSpace(*body.CompanionOf)
+	if !h.targetSignInStaysHome(w, r, targetID, func() (string, error) { return loc, nil }) {
+		return
+	}
+	row, err := h.svc.createDirectRepo(r.Context(), targetID, name, loc)
 	if err != nil {
 		placementFail(w, err, nil)
 		return
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"repo": h.namedRepoViews([]store.OffsiteTarget{row})[0]}))
+}
+
+// targetSignInStaysHome is signInStaysHome for the sign-in of a target at the
+// place of its direct repository.
+func (h *Handler) targetSignInStaysHome(w http.ResponseWriter, r *http.Request, targetID string, repo func() (string, error)) bool {
+	return h.staysHome(w, r, func() (bool, error) {
+		target, _, err := h.store.GetOffsiteTarget(targetID)
+		if err != nil {
+			return false, err
+		}
+		loc, err := repo()
+		if err != nil {
+			return false, err
+		}
+		return h.svc.placeTravels(store.SignInPlace{Repo: loc, CredsRef: target.CredsRef})
+	})
 }
 
 // lockedFieldsSet names the mirrored fields a direct repository's create body
@@ -761,7 +784,14 @@ func (h *Handler) handleConnectRepo(w http.ResponseWriter, r *http.Request) {
 	if !decodeBody(w, r, &body) {
 		return
 	}
-	row, err := h.svc.connectDirectRepo(r.Context(), strings.TrimSpace(r.PathValue("id")), strings.TrimSpace(body.TargetID))
+	repoID, targetID := strings.TrimSpace(r.PathValue("id")), strings.TrimSpace(body.TargetID)
+	if !h.targetSignInStaysHome(w, r, targetID, func() (string, error) {
+		repo, err := h.store.GetNamedRepo(repoID)
+		return repo.Repo, err
+	}) {
+		return
+	}
+	row, err := h.svc.connectDirectRepo(r.Context(), repoID, targetID)
 	var inUse *repoInUseErr
 	if errors.As(err, &inUse) {
 		placementFail(w, err, map[string]any{"items": inUse.use.Items, "defaultDomains": inUse.use.DefaultDomains})

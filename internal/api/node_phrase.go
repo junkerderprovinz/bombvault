@@ -619,7 +619,7 @@ func (h *Handler) handleReplaceNode(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		MemberID string `json:"memberId"`
 	}
-	if !decodeBody(w, r, &body) || !h.requireSignIn(w, r, "replacing a node") {
+	if !decodeBody(w, r, &body) || !h.requirePerson(w, r, "replacing a node") {
 		return
 	}
 	node, err := h.svc.ReplaceNode(r.Context(), r.PathValue("id"), body.MemberID)

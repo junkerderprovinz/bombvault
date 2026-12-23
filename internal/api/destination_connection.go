@@ -99,39 +99,17 @@ func (s *Service) editSignInConnection(ctx context.Context, d store.OffsiteTarge
 		return store.OffsiteTarget{}, nil, err
 	}
 	was := creds
-	repo := d.Repo
+	creds, repo, err := editedSignIn(p, d.Repo, creds, e)
+	if err != nil {
+		return store.OffsiteTarget{}, nil, err
+	}
 	draft := draftRequest{Provider: p.ID}
 	if p.Route == remotes.RouteRest {
-		creds.RESTUser = patched(e.Settings, "user", creds.RESTUser)
-		creds.RESTPassword = cmp.Or(e.Settings["pass"], creds.RESTPassword)
-		if strings.TrimSpace(e.Settings["url"]) != "" {
-			addr, err := restAddress(e.Settings["url"])
-			if err != nil {
-				return store.OffsiteTarget{}, nil, err
-			}
-			repo = "rest:" + addr
-		}
 		draft.Settings = map[string]string{"url": strings.TrimPrefix(repo, "rest:"), "user": creds.RESTUser}
 		draft.savedRestPassword = creds.RESTPassword
 	} else {
-		creds.S3KeyID = patched(e.Settings, "access_key_id", creds.S3KeyID)
-		creds.S3Secret = cmp.Or(e.Settings["secret_access_key"], creds.S3Secret)
-		creds.S3Region = patched(e.Settings, "region", creds.S3Region)
-		endpoint := s3Host(d.Repo)
-		dir := strings.TrimPrefix(strings.TrimPrefix(d.Repo, "s3:"), endpoint+"/")
-		if e.Dir != nil {
-			dir = strings.Trim(strings.TrimSpace(*e.Dir), "/")
-		}
-		if dir == "" {
-			return store.OffsiteTarget{}, nil, errors.New("choose a bucket first")
-		}
-		if typed, sent := e.Settings["endpoint"]; sent || (p.ID == "aws" && e.Settings["region"] != "") {
-			if endpoint, err = s3Endpoint(p, map[string]string{"endpoint": typed, "region": creds.S3Region}); err != nil {
-				return store.OffsiteTarget{}, nil, err
-			}
-		}
-		repo = "s3:" + endpoint + "/" + dir
-		draft.Dir = dir
+		endpoint := s3Host(repo)
+		draft.Dir = strings.TrimPrefix(strings.TrimPrefix(repo, "s3:"), endpoint+"/")
 		draft.Settings = map[string]string{
 			"endpoint": endpoint, "region": creds.S3Region,
 			"access_key_id": creds.S3KeyID, "secret_access_key": creds.S3Secret,
@@ -189,6 +167,38 @@ func (s *Service) editSignInConnection(ctx context.Context, d store.OffsiteTarge
 	}
 	warnings := s.directCredsWarnings(ctx, before, func(_, target store.OffsiteTarget) bool { return target.DestinationID == d.ID })
 	return saved, warnings, nil
+}
+
+// editedSignIn returns the sign-in and the address an edit leaves an S3 or
+// rest-server destination at repo with. A blank password keeps the stored one.
+func editedSignIn(p remotes.Provider, repo string, creds CloudCreds, e connectionEdit) (CloudCreds, string, error) {
+	if p.Route == remotes.RouteRest {
+		creds.RESTUser = patched(e.Settings, "user", creds.RESTUser)
+		creds.RESTPassword = cmp.Or(e.Settings["pass"], creds.RESTPassword)
+		if strings.TrimSpace(e.Settings["url"]) == "" {
+			return creds, repo, nil
+		}
+		addr, err := restAddress(e.Settings["url"])
+		return creds, "rest:" + addr, err
+	}
+	creds.S3KeyID = patched(e.Settings, "access_key_id", creds.S3KeyID)
+	creds.S3Secret = cmp.Or(e.Settings["secret_access_key"], creds.S3Secret)
+	creds.S3Region = patched(e.Settings, "region", creds.S3Region)
+	endpoint := s3Host(repo)
+	dir := strings.TrimPrefix(strings.TrimPrefix(repo, "s3:"), endpoint+"/")
+	if e.Dir != nil {
+		dir = strings.Trim(strings.TrimSpace(*e.Dir), "/")
+	}
+	if dir == "" {
+		return creds, "", errors.New("choose a bucket first")
+	}
+	if typed, sent := e.Settings["endpoint"]; sent || (p.ID == "aws" && e.Settings["region"] != "") {
+		var err error
+		if endpoint, err = s3Endpoint(p, map[string]string{"endpoint": typed, "region": creds.S3Region}); err != nil {
+			return creds, "", err
+		}
+	}
+	return creds, "s3:" + endpoint + "/" + dir, nil
 }
 
 // ownsSignIn reports whether creds may be written into the saved sign-in d
@@ -425,7 +435,11 @@ func (h *Handler) handleUpdateDestinationConnection(w http.ResponseWriter, r *ht
 	if !decodeBody(w, r, &e) {
 		return
 	}
-	d, warnings, err := h.svc.EditDestinationConnection(r.Context(), r.PathValue("id"), e)
+	id := r.PathValue("id")
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.connectionTravels(r.Context(), id, e) }) {
+		return
+	}
+	d, warnings, err := h.svc.EditDestinationConnection(r.Context(), id, e)
 	if errors.Is(err, store.ErrNotDestination) {
 		writeJSON(w, http.StatusNotFound, map[string]any{"ok": false, "error": err.Error()})
 		return

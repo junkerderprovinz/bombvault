@@ -152,7 +152,7 @@ func (h *Handler) handlePatchZFSDataset(w http.ResponseWriter, r *http.Request) 
 	if !decodeBody(w, r, &body) {
 		return
 	}
-	err := h.svc.PatchZFSDataset(r.Context(), id, ZFSDatasetPatch{
+	patch := ZFSDatasetPatch{
 		Enabled:          body.Enabled,
 		Excludes:         body.Excludes,
 		ExcludedChildren: body.ExcludedChildren,
@@ -162,8 +162,11 @@ func (h *Handler) handlePatchZFSDataset(w http.ResponseWriter, r *http.Request) 
 		HookContainer:    body.HookContainer,
 		PreSnapshot:      body.PreSnapshot,
 		PostSnapshot:     body.PostSnapshot,
-	})
-	if err != nil {
+	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.snapshotHooksDiffer(id, patch) }) {
+		return
+	}
+	if err := h.svc.PatchZFSDataset(r.Context(), id, patch); err != nil {
 		zfsFail(w, err)
 		return
 	}

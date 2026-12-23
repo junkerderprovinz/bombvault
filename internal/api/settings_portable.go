@@ -502,6 +502,9 @@ func (h *Handler) handleImportSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !h.staysHome(w, r, func() (bool, error) { return h.importTravels(exp) }) {
+		return
+	}
 	adopt, err := h.checkImportedBackupKey(r.Context(), exp)
 	if err != nil {
 		importFail(w, err)

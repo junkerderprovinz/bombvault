@@ -975,7 +975,7 @@ func (h *Handler) handleEmergencyFinish(w http.ResponseWriter, r *http.Request) 
 // {session, replace}.
 func (h *Handler) handleEmergencySignIns(w http.ResponseWriter, r *http.Request) {
 	var body emergencyAct
-	if !decodeBody(w, r, &body) || !h.requireSignIn(w, r, "storing the sign-ins of a recovery kit") {
+	if !decodeBody(w, r, &body) || !h.requirePerson(w, r, "storing the sign-ins of a recovery kit") {
 		return
 	}
 	h.answerEmergency(w, r.Context(), keyEventSignIns, h.svc.StoreEmergencySignIns(r.Context(), body.Session, body.Replace))
@@ -995,7 +995,7 @@ func (h *Handler) handleEmergencyTryAgain(w http.ResponseWriter, r *http.Request
 // {session}.
 func (h *Handler) handleEmergencyAttach(w http.ResponseWriter, r *http.Request) {
 	var body emergencyAct
-	if !decodeBody(w, r, &body) || !h.requireSignIn(w, r, "taking over the storage locations of a recovery kit") {
+	if !decodeBody(w, r, &body) || !h.requirePerson(w, r, "taking over the storage locations of a recovery kit") {
 		return
 	}
 	h.answerEmergency(w, r.Context(), "", h.svc.AttachEmergencyPlaces(r.Context(), body.Session))
@@ -1013,7 +1013,7 @@ func (h *Handler) handleEmergencyCancel(w http.ResponseWriter, r *http.Request) 
 // handleEmergencyUndo serves POST /api/emergency/undo: the key that was taken
 // over and the sign-ins that were replaced go back to what they were.
 func (h *Handler) handleEmergencyUndo(w http.ResponseWriter, r *http.Request) {
-	if !crossOriginGuard(w, r) || !h.requireSignIn(w, r, "putting the backup key back") {
+	if !crossOriginGuard(w, r) || !h.requirePerson(w, r, "putting the backup key back") {
 		return
 	}
 	h.answerEmergency(w, r.Context(), keyEventUndo, h.svc.UndoAdoption())

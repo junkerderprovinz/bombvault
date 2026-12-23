@@ -20405,32 +20405,7 @@ func (s *Service) SetCloudCredSets(sets []CloudCredSet) error {
 	}
 	var dropped *CloudCredSet
 	err = s.editCloudCredSets(func(prev []CloudCredSet) []CloudCredSet {
-		prevByID := make(map[string]CloudCredSet, len(prev))
-		for _, p := range prev {
-			prevByID[p.ID] = p
-		}
-		for i := range next {
-			old, ok := prevByID[next[i].ID]
-			if !ok {
-				continue
-			}
-			if next[i].S3Secret == "" {
-				next[i].S3Secret = old.S3Secret
-			}
-			if next[i].RESTPassword == "" {
-				next[i].RESTPassword = old.RESTPassword
-			}
-			if next[i].KeptFor == "" {
-				next[i].KeptFor = old.KeptFor
-			}
-		}
-		if d := defaultSetIndex(prev); defaults == 0 && d >= 0 {
-			if i := slices.IndexFunc(next, func(c CloudCredSet) bool { return c.ID == prev[d].ID }); i >= 0 {
-				next[i].Default = true
-			} else {
-				next = append(next, prev[d])
-			}
-		}
+		next = keepCredSecrets(next, prev)
 		for _, p := range prev {
 			if inUse[p.ID] && !slices.ContainsFunc(next, func(c CloudCredSet) bool { return c.ID == p.ID }) {
 				dropped = &p
@@ -20443,6 +20418,29 @@ func (s *Service) SetCloudCredSets(sets []CloudCredSet) error {
 		return s.signInStillUsed(*dropped)
 	}
 	return err
+}
+
+// keepCredSecrets fills what a list from the page leaves out from the stored
+// sign-ins: blank secrets, and the default when it marks none. next is changed
+// in place.
+func keepCredSecrets(next, prev []CloudCredSet) []CloudCredSet {
+	for i := range next {
+		j := slices.IndexFunc(prev, func(p CloudCredSet) bool { return p.ID == next[i].ID })
+		if j < 0 {
+			continue
+		}
+		next[i].S3Secret = cmp.Or(next[i].S3Secret, prev[j].S3Secret)
+		next[i].RESTPassword = cmp.Or(next[i].RESTPassword, prev[j].RESTPassword)
+		next[i].KeptFor = cmp.Or(next[i].KeptFor, prev[j].KeptFor)
+	}
+	if d := defaultSetIndex(prev); defaultSetIndex(next) < 0 && d >= 0 {
+		if i := slices.IndexFunc(next, func(c CloudCredSet) bool { return c.ID == prev[d].ID }); i >= 0 {
+			next[i].Default = true
+		} else {
+			next = append(next, prev[d])
+		}
+	}
+	return next
 }
 
 // signInStillUsed is the refusal for removing a saved sign-in a row still

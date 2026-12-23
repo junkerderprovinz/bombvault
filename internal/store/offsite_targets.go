@@ -852,6 +852,36 @@ func (r *Repo) ReposBySignIn() (map[string][]string, error) {
 	return out, rows.Err()
 }
 
+// SignInPlace is a repository and the credential set it signs in with. A blank
+// CredsRef is the default one.
+type SignInPlace struct {
+	Repo, CredsRef string
+}
+
+// SignInPlaces lists every repository of a stored row with its credential set.
+// Pull sources and received repositories count only with a set of their own,
+// since they never fall back to the default.
+func (r *Repo) SignInPlaces() ([]SignInPlace, error) {
+	rows, err := r.db.Query(`SELECT repo, creds_ref FROM offsite_targets WHERE repo <> ''
+		UNION SELECT repo, creds_ref FROM former_own_folders WHERE repo <> ''
+		UNION SELECT repo, creds_ref FROM pull_sources WHERE creds_ref <> '' AND repo <> ''
+		UNION SELECT repo, creds_ref FROM received_repos WHERE creds_ref <> '' AND repo <> ''
+		ORDER BY 1, 2`)
+	if err != nil {
+		return nil, fmt.Errorf("SignInPlaces: %w", err)
+	}
+	defer rows.Close() //nolint:errcheck // rows.Close on a completed query is always nil for SQLite
+	var out []SignInPlace
+	for rows.Next() {
+		var p SignInPlace
+		if err := rows.Scan(&p.Repo, &p.CredsRef); err != nil {
+			return nil, fmt.Errorf("SignInPlaces: %w", err)
+		}
+		out = append(out, p)
+	}
+	return out, rows.Err()
+}
+
 // CredsRefNamedBeyond reports whether a row other than the destination
 // destID, its domain targets and their direct repositories, or a pull source or
 // received repository, names the credential set ref.

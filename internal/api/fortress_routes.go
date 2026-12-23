@@ -196,6 +196,9 @@ func (h *Handler) handleFortressJoin(w http.ResponseWriter, r *http.Request) {
 	if !decodeBody(w, r, &body) {
 		return
 	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.trustsMember("") }) {
+		return
+	}
 	err := h.svc.JoinFortress(body.Phrase)
 	var de *phrase.DecodeError
 	switch {

@@ -768,6 +768,9 @@ func (h *Handler) handleOwnFolderPreview(w http.ResponseWriter, r *http.Request)
 	if !decodeBody(w, r, &req) {
 		return
 	}
+	if !h.ownFolderStaysHome(w, r, req) {
+		return
+	}
 	steps, err := h.svc.planOwnFolders(r.Context(), req)
 	if err != nil {
 		moveFail(w, err)
@@ -776,11 +779,20 @@ func (h *Handler) handleOwnFolderPreview(w http.ResponseWriter, r *http.Request)
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"steps": steps}))
 }
 
+// ownFolderStaysHome is signInStaysHome for a typed address. A saved storage
+// location brings its own sign-in.
+func (h *Handler) ownFolderStaysHome(w http.ResponseWriter, r *http.Request, req ownFolderRequest) bool {
+	return req.Location != "" || h.signInStaysHome(w, r, store.SignInPlace{Repo: req.Address, CredsRef: req.CredsRef})
+}
+
 // handleMoveOwnFolders moves the own folders of the sections the body names.
 // POST /api/storage/own-folders
 func (h *Handler) handleMoveOwnFolders(w http.ResponseWriter, r *http.Request) {
 	var req ownFolderRequest
 	if !decodeBody(w, r, &req) {
+		return
+	}
+	if !h.ownFolderStaysHome(w, r, req) {
 		return
 	}
 	// The scheduler reads the paths and the off-site fields a switch writes.

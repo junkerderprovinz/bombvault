@@ -43,6 +43,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/paths"
 	"github.com/junkerderprovinz/bombvault/internal/redact"
 	"github.com/junkerderprovinz/bombvault/internal/releasenotes"
+	"github.com/junkerderprovinz/bombvault/internal/remotes"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
 	"github.com/junkerderprovinz/bombvault/internal/secret"
@@ -2144,6 +2145,11 @@ func (h *Handler) handlePatchContainer(w http.ResponseWriter, r *http.Request) {
 		placementFail(w, err, nil)
 		return
 	}
+	hooks := body.PreHook != nil || body.PostHook != nil
+	pre, post := strOr(body.PreHook), strOr(body.PostHook)
+	if hooks && !h.staysHome(w, r, func() (bool, error) { return h.svc.hooksDiffer(name, pre, post) }) {
+		return
+	}
 	if body.IncludeInSchedule != nil {
 		if err := h.svc.SetInclude(r.Context(), name, *body.IncludeInSchedule); err != nil {
 			writeJSON(w, http.StatusOK, failEnvelope(err))
@@ -2154,8 +2160,7 @@ func (h *Handler) handlePatchContainer(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if body.PreHook != nil || body.PostHook != nil {
-		pre, post := strOr(body.PreHook), strOr(body.PostHook)
+	if hooks {
 		if err := h.svc.SetContainerHooks(r.Context(), name, pre, post); err != nil {
 			writeJSON(w, http.StatusOK, failEnvelope(err))
 			return
@@ -3327,6 +3332,9 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		placementFail(w, err, nil)
 		return
 	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.settingsTravel(v, cur) }) {
+		return
+	}
 	if err := rejectOptionLikeSettingsLocations(v, cur); err != nil {
 		placementFail(w, err, nil)
 		return
@@ -4130,6 +4138,9 @@ func (h *Handler) handleSetRclone(w http.ResponseWriter, r *http.Request) {
 	if !decodeBody(w, r, &body) {
 		return
 	}
+	if !h.staysHome(w, r, func() (bool, error) { return !remotes.PlainConf(body.Conf), nil }) {
+		return
+	}
 	if err := h.svc.AddRcloneSections(body.Conf); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
@@ -4195,6 +4206,9 @@ func notifyProblemsEnvelope(err error) map[string]any {
 func (h *Handler) handleSetNotify(w http.ResponseWriter, r *http.Request) {
 	var c notify.Config
 	if !decodeNotifyBody(w, r, c.DecodeStrict) {
+		return
+	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.mailTravels(c.Channels) }) {
 		return
 	}
 	channels, err := h.withStoredSecrets(c.Channels)
@@ -4344,6 +4358,16 @@ func (h *Handler) handleSetCloudCredSets(w http.ResponseWriter, r *http.Request)
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	if !h.staysHome(w, r, func() (bool, error) {
+		return h.svc.signInsTravel(signInChange{
+			sets: func(stored []CloudCredSet) []CloudCredSet {
+				return keepCredSecrets(slices.Clone(body.Sets), stored)
+			},
+			typed: credSecrets(body.Sets),
+		})
+	}) {
+		return
+	}
 	if err := h.svc.SetCloudCredSets(body.Sets); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
@@ -4359,7 +4383,16 @@ func (h *Handler) handleMakeDefaultSignIn(w http.ResponseWriter, r *http.Request
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
-	if err := h.svc.MakeDefaultSignIn(r.PathValue("id")); err != nil {
+	id := r.PathValue("id")
+	if !h.staysHome(w, r, func() (bool, error) {
+		return h.svc.signInsTravel(signInChange{sets: func(sets []CloudCredSet) []CloudCredSet {
+			markDefault(sets, id)
+			return sets
+		}})
+	}) {
+		return
+	}
+	if err := h.svc.MakeDefaultSignIn(id); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
@@ -4396,6 +4429,9 @@ func (h *Handler) handleTestNotify(w http.ResponseWriter, r *http.Request) {
 		return dec.Decode(&body)
 	}
 	if !decodeNotifyBody(w, r, strict) {
+		return
+	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.mailTravels([]kitnotify.Channel{body.Channel}) }) {
 		return
 	}
 	channels, err := h.withStoredSecrets([]kitnotify.Channel{body.Channel})
