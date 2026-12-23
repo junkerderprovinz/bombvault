@@ -82,3 +82,9 @@ description = "A prose table row in a planning document, verified by hand"
 commits = [
   "d923e122d49ccfd03d2bebc662583024256d5200",
 ]
+
+[[allowlists]]
+description = "The public fingerprint of Shizuku+'s signing certificate"
+regexes = [
+  '''317c5ecad91285fc0f3cfd2c91775825d57541a6db253e94b15413264d055b80''',
+]
