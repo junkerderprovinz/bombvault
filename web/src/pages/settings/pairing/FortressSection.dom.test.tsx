@@ -1,17 +1,17 @@
 // @vitest-environment jsdom
-// The fortress on the Pairing page, as GlimStone draws it in every app: the
-// Fortress card holds the one phrase with its QR code, changes it, steps out
-// for now and back in, and leaves the group, and the Fortress card below it
-// joins a fortress, shows the other apps with their logos and what they may
-// do, and puts giving backups back under the permission it goes with.
+// The other apps of the group on the Pairing page: the rows for the card of
+// this instance show and change the one phrase, bring an instance back that
+// stepped away from the other apps, and leave the group, and the section below
+// draws the other apps with their logos and what they may do, and puts giving
+// backups back under the permission it goes with.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { fortressText, listOf, storeShowOthers } from "@glimstone/core";
+import { fortressText, listOf } from "@glimstone/core";
 import jsQR from "jsqr";
 import { I18nProvider, en } from "../../../lib/i18n";
 import type { FortressMember, FortressState, GroupState } from "../../../lib/api";
 import { fortressApps } from "./fortressModel";
-import { PhraseRow, FortressSection, type GiveBack } from "./FortressSection";
+import { FortressSection, LeaveRow, NewWords, PhraseRow, RejoinRow, type GiveBack } from "./FortressSection";
 
 const PHRASE = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
 const NEW_PHRASE = "zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo zoo wrong";
@@ -90,10 +90,6 @@ vi.mock("../../../lib/api", async (importOriginal) => {
       calls.push("leave");
       return Promise.resolve(state({ joined: false, phrase: false }));
     },
-    stepOutOfFortress: () => {
-      calls.push("step out");
-      return Promise.resolve(state({ steppedOut: true }));
-    },
     rejoinFortress: () => {
       calls.push("rejoin");
       return Promise.resolve(state());
@@ -127,8 +123,9 @@ vi.mock("../../../lib/toast", () => ({ useToast: () => ({ push: (message: string
 function renderSection(g: GroupState = group(), giveBack?: GiveBack) {
   return render(
     <I18nProvider>
-      {view.joined && <PhraseRow view={view} group={g} onChanged={() => changed++} />}
-      <FortressSection view={view} apps={fortressApps(view.members, String)} group={g} giveBack={giveBack} hueStart={3} onChanged={() => changed++} />
+      <PhraseRow view={view} group={g} onChanged={() => changed++} />
+      <LeaveRow onChanged={() => changed++} />
+      <FortressSection view={view} apps={fortressApps(view.members, String)} group={g} giveBack={giveBack} showOthers hueStart={3} onChanged={() => changed++} />
     </I18nProvider>,
   );
 }
@@ -148,7 +145,6 @@ async function leaveGroup() {
 
 beforeEach(() => {
   localStorage.setItem("bv-lang", "en");
-  storeShowOthers(true);
   view = state();
   joinAnswer = state();
   calls.length = 0;
@@ -163,29 +159,10 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe("the rows of the phrase and the fortress", () => {
-  it("holds Show phrase and Change in one row, and the fortress, the group and the switch in the Fortress card", () => {
+describe("the rows of the phrase", () => {
+  it("holds Show phrase and Change in one row", () => {
     renderSection();
-    const card = document.querySelector('[data-glim="FortressPairing"]')!;
-    const rows = card.querySelectorAll(".glim-field-row");
-    expect(card.querySelector('[data-fortress="show"]')).toBeNull();
-    expect(rows[0].textContent).toContain(fortressText("en").yourFortress);
-    expect(rows[0].textContent).toContain(fortressText("en").inFortress);
-    expect(within(rows[0] as HTMLElement).getByRole("button", { name: fortressText("en").leave })).toBeTruthy();
-    expect(rows[1].textContent).toContain(en["fortress.groupRow"]);
-    expect(within(rows[1] as HTMLElement).getByRole("button", { name: en["pairing.leave"] })).toBeTruthy();
-    expect(rows[2].querySelector('[data-fortress="others"]')).toBeTruthy();
     expect([...document.querySelectorAll(".glim-field-row")[0].querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Show phrase", "Change"]);
-    const fortress = document.querySelector('[data-glim="Fortress"]')!;
-    expect(card.compareDocumentPosition(fortress) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it("leaves this instance's name, the relay and the members to cards of their own", () => {
-    renderSection();
-    const card = document.querySelector('[data-glim="FortressPairing"]')!;
-    expect(card.querySelector("#instance-name")).toBeNull();
-    expect(card.querySelector("[data-testid=members]")).toBeNull();
-    expect(card.textContent).not.toContain(en["relay.lead"]);
   });
 
   it("shows the phrase with its QR code", async () => {
@@ -195,7 +172,6 @@ describe("the rows of the phrase and the fortress", () => {
     expect(document.querySelector('[data-fortress="qr"]')).toBeTruthy();
     expect(screen.getByText(en["pairing.qrCaption"])).toBeTruthy();
   });
-
 
   it("puts an own relay's address into the code under the words", async () => {
     renderSection(group({ relay: { ...group().relay, mode: "own", url: "wss://relay.example/relay/connect" } }));
@@ -236,9 +212,6 @@ describe("the rows of the phrase and the fortress", () => {
     expect(document.querySelector('[data-fortress="words"]')).toBeNull();
   });
 
-
-
-
   it("changes the phrase without asking where BombVault has no password", async () => {
     view = state({ passwordSet: false });
     renderSection();
@@ -248,7 +221,6 @@ describe("the rows of the phrase and the fortress", () => {
     expect(button("words").textContent).toContain("wrong");
     expect(changed).toBe(1);
   });
-
 
   it("changes the phrase, names each member that missed it, and leaves", async () => {
     renderSection();
@@ -268,65 +240,45 @@ describe("the rows of the phrase and the fortress", () => {
   it("offers neither showing nor changing a phrase BombVault does not keep", () => {
     view = state({ phrase: false });
     renderSection(group({ active: false }));
-    expect(screen.getByText(en["fortress.noPhraseKept"])).toBeTruthy();
     expect(button("show")).toBeNull();
     expect(button("open-change")).toBeNull();
-    expect(screen.getByRole("button", { name: en["pairing.leave"] })).toBeTruthy();
+  });
+
+  it("offers no new phrase to an instance that stepped away from the other apps", () => {
+    view = state({ steppedOut: true });
+    renderSection();
+    expect(button("show")).toBeTruthy();
+    expect(button("open-change")).toBeNull();
   });
 });
 
-describe("stepping out of the fortress", () => {
-  const card = () => document.querySelector('[data-glim="FortressPairing"]') as HTMLElement;
-  const stepOut = () => within(card()).getByRole("button", { name: fortressText("en").leave });
+describe("coming back to the other apps", () => {
+  const renderRow = () =>
+    render(
+      <I18nProvider>
+        <RejoinRow onChanged={() => changed++} />
+      </I18nProvider>,
+    );
 
-  it("asks on the first press and steps out on the second, keeping the group", async () => {
-    renderSection();
-    fireEvent.click(stepOut());
-    expect(calls).toEqual([]);
-    const asking = within(card()).getByRole("button", { name: new RegExp(fortressText("en").stepOutAsk) });
-    await act(async () => fireEvent.click(asking));
-    expect(calls).toEqual(["step out"]);
-    expect(changed).toBe(1);
-  });
-
-  it("offers to rejoin and hides the other apps and the phrase change meanwhile", async () => {
-    view = state({ steppedOut: true, members: [member({})] });
-    renderSection();
-    expect(card().textContent).toContain(fortressText("en").steppedOut);
-    const fortress = document.querySelector('[data-glim="Fortress"]')!;
-    expect(fortress.textContent).toContain(fortressText("en").steppedOutTitle);
-    expect(document.querySelector('[data-fortress-app="knightloader"]')).toBeNull();
-    expect(button("others")).toBeNull();
-    expect(button("open-change")).toBeNull();
-    expect(within(card()).getByRole("button", { name: en["pairing.leave"] })).toBeTruthy();
-    await act(async () => fireEvent.click(card().querySelector<HTMLButtonElement>('[data-fortress="rejoin"]')!));
+  it("rejoins on one press and reads the page again", async () => {
+    renderRow();
+    await act(async () => fireEvent.click(button("rejoin")));
     expect(calls).toEqual(["rejoin"]);
     expect(changed).toBe(1);
   });
 
-  it("rejoins from the empty place of the fortress too", async () => {
-    view = state({ steppedOut: true });
-    renderSection();
-    const place = document.querySelector('[data-glim="Fortress"]')!;
-    await act(async () => fireEvent.click(place.querySelector<HTMLButtonElement>('[data-fortress="rejoin"]')!));
-    expect(calls).toEqual(["rejoin"]);
-  });
-
-  it("says so on the card when the server refuses", async () => {
-    view = state({ steppedOut: true });
-    renderSection();
-    calls.length = 0;
-    const refused = { ...state(), ok: false, error: "no fortress" };
+  it("says why in a toast when the server refuses", async () => {
     const api = await import("../../../lib/api");
-    vi.spyOn(api, "rejoinFortress").mockResolvedValueOnce(refused);
-    await act(async () => fireEvent.click(card().querySelector<HTMLButtonElement>('[data-fortress="rejoin"]')!));
-    expect(within(card()).getByRole("alert").textContent).toBe("no fortress");
+    vi.spyOn(api, "rejoinFortress").mockResolvedValueOnce({ ...state(), ok: false, error: "the group is gone" });
+    renderRow();
+    await act(async () => fireEvent.click(button("rejoin")));
+    expect(toasts).toEqual(["the group is gone"]);
     expect(changed).toBe(0);
   });
 });
 
 describe("leaving the group", () => {
-  it("asks on the button and leaves the group and the fortress on the second press", async () => {
+  it("asks on the button and ends the group and the other apps with one request on the second press", async () => {
     renderSection();
     fireEvent.click(screen.getByRole("button", { name: en["pairing.leave"] }));
     expect(calls).toEqual([]);
@@ -489,7 +441,7 @@ describe("the other apps", () => {
   });
 });
 
-describe("removing another app from the fortress", () => {
+describe("removing another app from the group", () => {
   it("asks first from the app's own card, then offers the new phrase", async () => {
     view = state({ members: [member({ id: "fs1", app: "firesquire", name: "FireSquire", device: "Tower", deployment: "plugin" })] });
     renderSection();
@@ -512,69 +464,35 @@ describe("removing another app from the fortress", () => {
   });
 });
 
-describe("outside a fortress", () => {
-  beforeEach(() => {
-    view = state({ joined: false, phrase: false });
-  });
-
-  it("shows only the Fortress card, with its picture and a way to enter the phrase", () => {
-    renderSection(group({ active: false }));
-    expect(document.querySelector('[data-glim="FortressPairing"]')).toBeNull();
-    const out = document.querySelector('[data-fortress="out"]')!;
-    expect(out.querySelector("img, svg")).toBeTruthy();
-    expect(out.textContent).toContain(fortressText("en").outTitle);
-    expect(button("open-join")).toBeTruthy();
-  });
-
-  it("says another app took this instance out, until it joins again", () => {
-    view = state({ joined: false, phrase: false, removedHere: true });
-    renderSection(group({ active: false }));
-    expect(document.querySelector('[data-fortress="out"]')!.textContent).toContain(fortressText("en").removedHereTitle);
-  });
-
-  it("joins with the twelve words and reads the group and the fortress again", async () => {
-    renderSection(group({ active: false }));
-    fireEvent.click(button("open-join"));
-    fireEvent.change(document.querySelector<HTMLInputElement>('[data-word="0"]')!, { target: { value: PHRASE } });
-    await act(async () => fireEvent.click(button("join")));
-    expect(calls).toEqual([`join ${PHRASE}`]);
-    expect(changed).toBe(1);
-  });
-
-  it("says the fortress takes no new app while a member was removed there", async () => {
-    joinAnswer = { ...state(), ok: false, code: "closedUntilNewPhrase" };
-    renderSection(group({ active: false }));
-    fireEvent.click(button("open-join"));
-    fireEvent.change(document.querySelector<HTMLInputElement>('[data-word="0"]')!, { target: { value: PHRASE } });
-    await act(async () => fireEvent.click(button("join")));
-    expect(screen.getByRole("alert").textContent).toBe(fortressText("en").joinLocked);
-    expect(changed).toBe(0);
-  });
-
-  it("asks to leave the fortress it is in before joining another", async () => {
-    joinAnswer = { ...state(), ok: false, code: "inFortress" };
-    renderSection(group({ active: false }));
-    fireEvent.click(button("open-join"));
-    fireEvent.change(document.querySelector<HTMLInputElement>('[data-word="0"]')!, { target: { value: PHRASE } });
-    await act(async () => fireEvent.click(button("join")));
-    expect(screen.getByRole("alert").textContent).toBe(en["fortress.inFortress"]);
-  });
-});
-
-describe("after the fortress moved to a new phrase without this instance", () => {
-  it("says so on the Fortress card and takes the new words from its own window", async () => {
-    view = state({ phraseChanged: true });
-    renderSection();
-    const card = document.querySelector('[data-glim="FortressPairing"]')!;
-    expect(card.querySelector('[data-fortress="moved"]')).toBeTruthy();
+describe("after the group moved to a new phrase without this instance", () => {
+  const enterWords = async () => {
+    render(
+      <I18nProvider>
+        <NewWords onChanged={() => changed++} />
+      </I18nProvider>,
+    );
     fireEvent.click(button("open-new-words"));
     fireEvent.change(document.querySelector<HTMLInputElement>('[data-word="0"]')!, { target: { value: PHRASE } });
     await act(async () => fireEvent.click(button("join")));
+  };
+
+  it("takes the new words from its own window and reads the page again", async () => {
+    await enterWords();
     expect(calls).toEqual([`join ${PHRASE}`]);
+    expect(changed).toBe(1);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("says nothing of a new phrase while the instance is on the current one", () => {
-    renderSection();
-    expect(document.querySelector('[data-fortress="moved"]')).toBeNull();
+  it("says the group takes no new app while a member was removed there", async () => {
+    joinAnswer = { ...state(), ok: false, code: "closedUntilNewPhrase" };
+    await enterWords();
+    expect(screen.getByRole("alert").textContent).toBe(en["fortress.joinLocked"]);
+    expect(changed).toBe(0);
+  });
+
+  it("asks to leave the group it is in before joining another", async () => {
+    joinAnswer = { ...state(), ok: false, code: "inFortress" };
+    await enterWords();
+    expect(screen.getByRole("alert").textContent).toBe(en["fortress.inFortress"]);
   });
 });

@@ -19,14 +19,14 @@ import { STAGE_BADGE, type PairStage } from "./pairStage";
 
 /**
  * Who is in the group: the instances that wait for approval, those that did
- * not follow into the fortress, this instance with where it stands, the
- * others that are there and the ones that are away, each with the button
- * that takes it out.
+ * not follow into it, this instance with where it stands, the others that are
+ * there and the ones that are away, each with the button that takes it out.
  */
 export function GroupCard({
   group,
   stage,
   joinedAgo,
+  otherApps,
   onGroup,
   onRefresh,
   hueIndex,
@@ -34,6 +34,7 @@ export function GroupCard({
   group: GroupState;
   stage: PairStage;
   joinedAgo: number;
+  otherApps?: ReactNode;
   onGroup: (g: GroupState) => void;
   onRefresh: () => void;
   hueIndex: number;
@@ -168,6 +169,7 @@ export function GroupCard({
           ) : stage !== "paired" && stage !== "unpaired" ? (
             <WaitRow text={t("pairing.waitPhrase")} seconds={stage === "searching" ? joinedAgo : undefined} />
           ) : null}
+          {otherApps}
         </div>
       </div>
     </Card>

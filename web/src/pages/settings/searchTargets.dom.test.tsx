@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// A settings search result opens its page and marks the row at once, so a
-// section that loads its own settings has to be there before they arrive.
+// A settings search result opens its page and marks the card at once, so a
+// card that loads its own settings has to be there before they arrive.
 import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";
 import { I18nProvider, en, useT } from "../../lib/i18n";
@@ -16,20 +16,20 @@ vi.mock("../../lib/api", async (importOriginal) => {
   return { ...actual, getIdle: () => reply() };
 });
 
-const { IdleSection } = await import("./IdleSection");
+const { IdleCard } = await import("./IdleCard");
 
-function Section() {
+function Cards() {
   const { t } = useT();
-  return <IdleSection t={t} />;
+  return <IdleCard t={t} />;
 }
 
-async function renderSection() {
+async function renderCards() {
   let container!: HTMLElement;
   await act(async () => {
     ({ container } = render(
       <I18nProvider>
         <ToastProvider>
-          <Section />
+          <Cards />
         </ToastProvider>
       </I18nProvider>
     ));
@@ -42,15 +42,15 @@ afterEach(() => {
   answer = "pending";
 });
 
-it("offers the idle section as a search target while its settings load", async () => {
-  const root = await renderSection();
-  expect(jumpTarget(root, { row: en["idle.title"] })?.getAttribute("data-search-row")).toBe(en["idle.title"]);
+it("offers the idle card as a search target while its settings load", async () => {
+  const root = await renderCards();
+  expect(jumpTarget(root, { card: en["idle.title"], row: en["unitFields.idleCpu"] })?.getAttribute("data-search-card")).toBe(en["idle.title"]);
 });
 
-it("leaves the idle section out when its settings cannot be read", async () => {
+it("leaves the idle card out when its settings cannot be read", async () => {
   answer = "failed";
-  const root = await renderSection();
-  expect(jumpTarget(root, { row: en["idle.title"] })).toBeNull();
+  const root = await renderCards();
+  expect(jumpTarget(root, { card: en["idle.title"] })).toBeNull();
 });
 
 it("lands on a card that appears after its page, and says so when none comes", async () => {

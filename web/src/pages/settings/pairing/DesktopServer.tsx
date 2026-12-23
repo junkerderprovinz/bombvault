@@ -45,7 +45,7 @@ export function LeaveServerButton({ onLeft }: { onLeft: () => void }) {
 }
 
 function JoinCard({ onJoined, hueIndex }: { onJoined: (group: GroupState) => void; hueIndex: number }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const id = useId();
   const [entering, setEntering] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -54,7 +54,7 @@ function JoinCard({ onJoined, hueIndex }: { onJoined: (group: GroupState) => voi
     setBusy(true);
     try {
       const res = await joinGroup(phrase);
-      if (!res.ok) return refusalText(t, lang, res);
+      if (!res.ok) return refusalText(t, res);
       setEntering(false);
       onJoined(res);
       return null;

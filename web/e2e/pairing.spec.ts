@@ -267,17 +267,13 @@ for (const width of [1280, 390]) {
     // attention is written out.
     await expect(memberCard(page, "Büro Linz")).toContainText("Direkt im selben Netz");
     await expect(memberCard(page, "Büro Linz")).not.toContainText("Verbunden");
-    // The card of this instance holds its name, Show phrase and Change, and the
-    // Fortress card stepping out, leaving the group and the switch for the other apps.
-    const fortress = page.locator('[data-glim="FortressPairing"]');
-    await expect(page.getByRole("textbox", { name: "Instanzname" })).toBeVisible();
-    await expect(fortress.getByRole("textbox", { name: "Instanzname" })).toHaveCount(0);
+    // The card of this instance holds its name, the phrase and the one way out.
+    const own = page.locator('[data-search-card="Diese Instanz"]');
+    await expect(own.getByRole("textbox", { name: "Instanzname" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Phrase zeigen" })).toHaveCount(1);
-    await expect(fortress.locator('[data-fortress="open-change"]')).toHaveCount(0);
-    await expect(page.locator('[data-fortress="open-change"]')).toBeVisible();
-    await expect(fortress.locator('[data-fortress="stepOut"]')).toBeVisible();
-    await expect(fortress.getByRole("button", { name: "Gruppe verlassen" })).toBeVisible();
-    await expect(fortress.locator('[data-fortress="others"]')).toBeVisible();
+    await expect(own.locator('[data-fortress="open-change"]')).toBeVisible();
+    await expect(own.getByRole("button", { name: "Gruppe verlassen" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /verlassen|beitreten/ })).toHaveCount(1);
     await expect(enter(page)).toHaveCount(0);
     // ZFS servers and nodes join no group, so the Instances page adds them.
     await expect(page.getByTestId("zfs-row")).toHaveCount(0);

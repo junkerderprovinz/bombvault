@@ -1,6 +1,5 @@
-// The fortress on the Pairing page, built from GlimStone's parts as in the
-// other apps: the Fortress card with the one phrase, its change, stepping out
-// and leaving the group, and the Fortress with the other apps and their permissions.
+// The rows and the section the Pairing page builds on the fortress. One phrase
+// opens the group and the fortress alike, so the page speaks of the group only.
 import { useMemo, useRef, useSyncExternalStore, useState, type ReactNode } from "react";
 import {
   createFortressFlow,
@@ -9,8 +8,6 @@ import {
   joinRefusalText,
   openRefusalText,
   phraseReady,
-  storedShowOthers,
-  storeShowOthers,
   type ChangeAnswer,
   type FortressAnswer,
   type FortressApp,
@@ -26,7 +23,7 @@ import { FieldRow } from "@glimstone/react/FieldRow";
 import { FortressStatusWindow } from "@glimstone/react/FortressStatusWindow";
 import { glyphFor } from "@glimstone/react/glyphs";
 import { Window } from "@glimstone/react/Window";
-import { Fortress, FortressPairing, FortressPhraseRow, FortressSwitchRow } from "@glimstone/react/Fortress";
+import { Fortress, FortressPhraseRow, FortressSwitchRow } from "@glimstone/react/Fortress";
 import { ConfirmButton } from "../../../components/ConfirmButton";
 import {
   changeFortressPhrase,
@@ -40,7 +37,6 @@ import {
   setFortressPermission,
   showFortressPhrase,
   showPhrase,
-  stepOutOfFortress,
   type FortressState,
   type GroupState,
   type NodeKind,
@@ -58,8 +54,6 @@ const APP = { id: "bombvault", name: "BombVault", logo: "/logo.svg" };
 // the same glyphs: a new phrase is a key rotated.
 const LABEL_KEYS = {
   join: "pairing.join",
-  rejoin: "pairing.join",
-  leave: "pairing.leave",
   showPhrase: "pairing.show",
   changePhrase: "api.rotate",
   remove: "fortress.remove",
@@ -73,26 +67,31 @@ export interface GiveBack {
   onChange: (on: boolean) => void;
 }
 
-/** useFortressText is GlimStone's words for the fortress with BombVault's own
- *  where this page says more: members away follow a new phrase for 30 days. */
+/** useFortressText is GlimStone's words with BombVault's own where they would
+ *  name the fortress or where this page says more. */
 export function useFortressText(): FortressText {
   const { t, lang } = useT();
   return useMemo(() => {
     const own = fortressText(lang);
     return {
       ...own,
-      pairing: t("fortress.title"),
-      enterPhrase: own.joinTitle,
-      outHint: t("fortress.outBody"),
+      showOthers: t("instances.fortressApps"),
+      about: t("fortress.about"),
+      enterPhrase: t("pairing.enter"),
       phraseWhere: t("fortress.phraseWhere"),
+      phraseBody: t("pairing.wordsTip"),
+      phraseMoved: t("fortress.phraseMoved"),
       changePhraseAbout: t("fortress.changePhraseAbout"),
       changeBody: t("fortress.changeBody"),
       changeAway: t("fortress.changeAway"),
       changedLeft: t("fortress.changedLeft"),
       scanHint: t("pairing.qrCaption"),
-      // Leaving ends the group as well, since stepping out is the way out of the fortress alone.
-      leaveRow: t("fortress.groupRow"),
-      leaveAbout: t("fortress.groupAbout"),
+      joinRefused: t("pairing.joinError"),
+      joinLocked: t("fortress.joinLocked"),
+      removeBack: t("fortress.removeBack"),
+      removedBody: t("fortress.removedBody"),
+      removedNote: t("fortress.removedNote"),
+      openRefused: { ...own.openRefused, permission_off: t("fortress.openOff"), removed: t("fortress.openRemoved") },
     };
   }, [lang, t]);
 }
@@ -198,7 +197,6 @@ function usePhraseHandlers(view: FortressState, group: GroupState, onChanged: ()
   return { onShowPhrase, onChangePhrase, phraseQr };
 }
 
-/** PhraseRow is Show phrase and Change on the card of an instance in a fortress. */
 export function PhraseRow({ view, group, onChanged }: { view: FortressState; group: GroupState; onChanged: () => void }) {
   const { lang } = useT();
   const text = useFortressText();
@@ -217,49 +215,82 @@ export function PhraseRow({ view, group, onChanged }: { view: FortressState; gro
   );
 }
 
-/** answerOf words the server's answer to a step out, a rejoin or a leave for
- *  GlimStone's flow, and reads the fortress again once it went through. */
-async function answerOf(act: () => Promise<FortressState>, failed: string, onChanged: () => void): Promise<FortressAnswer> {
-  const r = await act().catch(() => null);
-  if (!r?.ok) return { error: r?.error ?? failed };
-  onChanged();
-  return { ok: true };
+function useAct(act: () => Promise<FortressState>, onChanged: () => void): [boolean, () => Promise<void>] {
+  const { push } = useToast();
+  const text = useFortressText();
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    const r = await act().catch(() => null);
+    setBusy(false);
+    if (r?.ok) onChanged();
+    else push(r?.error ?? text.failed, "fail");
+  };
+  return [busy, run];
 }
 
-/** GroupLeaveRow takes BombVault out of the group and the fortress together,
- *  on the button's second press, since stepping out leaves the group as it is. */
-function GroupLeaveRow({ onLeave }: { onLeave: () => Promise<FortressAnswer> }) {
+/** LeaveRow ends both, the pairing with the devices and the one with the other apps. */
+export function LeaveRow({ onChanged }: { onChanged: () => void }) {
   const { t } = useT();
-  const { push } = useToast();
-  const [busy, setBusy] = useState(false);
-  const leave = async () => {
-    setBusy(true);
-    const r = await onLeave();
-    setBusy(false);
-    if (r.error) push(r.error, "fail");
-  };
+  const [busy, leave] = useAct(leaveFortress, onChanged);
   return (
-    <FieldRow label={t("fortress.groupRow")} hint={fill(t("fortress.groupAbout"), { app: APP.name })}>
+    <FieldRow data-search-row={t("fortress.groupRow")} label={t("fortress.groupRow")} hint={fill(t("fortress.groupAbout"), { app: APP.name })}>
       <ConfirmButton label={t("pairing.leave")} labelKey="pairing.leave" question={t("fortress.groupAsk")} tone="neutral" busy={busy} onConfirm={() => void leave()} />
     </FieldRow>
   );
 }
 
+/** RejoinRow brings the other apps back to an instance that stepped away from them. */
+export function RejoinRow({ onChanged }: { onChanged: () => void }) {
+  const { t } = useT();
+  const text = useFortressText();
+  const [busy, rejoin] = useAct(rejoinFortress, onChanged);
+  return (
+    <FieldRow label={text.showOthers} hint={fill(t("fortress.steppedOut"), { app: APP.name })}>
+      <Button label={text.rejoin} labelKey="pairing.join" busy={busy} onClick={() => void rejoin()} data-fortress="rejoin" />
+    </FieldRow>
+  );
+}
+
+export function OtherAppsRow({ apps, on, onChange }: { apps: FortressApp[]; on: boolean; onChange: (on: boolean) => void }) {
+  const { lang } = useT();
+  const text = useFortressText();
+  return (
+    <div data-search-row={text.showOthers}>
+      <FortressSwitchRow text={text} lang={lang} apps={apps} on={on} onChange={onChange} />
+    </div>
+  );
+}
+
+/** useJoin enters twelve words and words the server's answer for GlimStone's flow. */
+function useJoin(onChanged: () => void): (words: string[]) => Promise<FortressAnswer> {
+  const { t } = useT();
+  const text = useFortressText();
+  return async (words) => {
+    const r = await joinFortress(words.join(" ")).catch(() => null);
+    if (r?.ok) {
+      onChanged();
+      return { ok: true };
+    }
+    if (r?.code === "closedUntilNewPhrase") return { code: r.code };
+    if (r?.code === "inFortress") return { error: t("fortress.inFortress") };
+    return { error: r ? refusalText(t, r) : text.failed };
+  };
+}
+
 /**
- * The fortress on the Pairing page. Inside one, the Fortress card shows the
- * phrase behind a fresh sign-in, changes it, steps BombVault out for now and
- * back in, lets it leave together with the group, and says when the fortress
- * moved to a phrase this instance has not followed. The Fortress card
- * follows with the other apps and what they may do. Outside, it
- * says so, and its twelve words join one. Giving an app its own backup back
- * needs the permission and the setting that lets backups go back at all, so
- * that permission's one switch turns both.
+ * The other apps of the group and what they may do, below BombVault's own
+ * cards. Giving an app its own backup back needs the permission and the
+ * setting that lets backups go back at all, so that permission's one switch
+ * turns both. After the last other app was removed the section stays for the
+ * line that no new app can join until the phrase changes.
  */
 export function FortressSection({
   view,
   apps,
   group,
   giveBack,
+  showOthers,
   hueStart,
   onChanged,
 }: {
@@ -267,8 +298,8 @@ export function FortressSection({
   apps: FortressApp[];
   group: GroupState;
   giveBack?: GiveBack;
+  showOthers: boolean;
   hueStart: number;
-  /** Reads the group and the fortress again after a join, a new phrase or a leave. */
   onChanged: () => void;
 }) {
   const { t, lang } = useT();
@@ -280,26 +311,8 @@ export function FortressSection({
   const permissions = all.map((p) => (givesBack(p) ? { ...p, on: p.on && !!giveBack?.on } : p));
   const giveBackAt = all.find(givesBack)?.id;
   const phrase = usePhraseHandlers(view, group, onChanged);
-  const showsPhrase = view.phrase || (group.active && !view.joined);
-  const [showOthers, setOthers] = useState(storedShowOthers);
-  const setShowOthers = (on: boolean) => {
-    storeShowOthers(on);
-    setOthers(on);
-  };
+  const onJoin = useJoin(onChanged);
 
-  const onJoin = async (words: string[]): Promise<FortressAnswer> => {
-    const r = await joinFortress(words.join(" ")).catch(() => null);
-    if (r?.ok) {
-      onChanged();
-      return { ok: true };
-    }
-    if (r?.code === "closedUntilNewPhrase") return { code: r.code };
-    if (r?.code === "inFortress") return { error: t("fortress.inFortress") };
-    return { error: r ? refusalText(t, lang, r) : text.failed };
-  };
-  const onLeave = () => answerOf(leaveFortress, text.failed, onChanged);
-  const onStepOut = () => answerOf(stepOutOfFortress, text.failed, onChanged);
-  const onRejoin = () => answerOf(rejoinFortress, text.failed, onChanged);
   const onRemove = async (id: string): Promise<FortressAnswer> => {
     const r = await removeFortressMember(id);
     if (!r.ok) return { error: r.error ?? text.failed };
@@ -323,41 +336,12 @@ export function FortressSection({
   };
 
   return (
-    <div id="fortress" data-search-card={t("fortress.title")} data-new="fortress-join" className="flex scroll-mt-6 flex-col gap-8">
-      {(view.joined || group.active) && (
-        <FortressPairing
-          text={text}
-          lang={lang}
-          app={APP}
-          onShowPhrase={showsPhrase && !view.joined ? phrase.onShowPhrase : undefined}
-          phraseQr={phrase.phraseQr}
-          onLeave={view.joined ? undefined : onLeave}
-          onStepOut={view.joined ? onStepOut : undefined}
-          onRejoin={view.joined ? onRejoin : undefined}
-          steppedOut={view.steppedOut}
-          pairedWith={view.pairedWith}
-          labelKeys={LABEL_KEYS}
-          hueIndex={hueStart}
-          after={
-            view.joined && (
-              <>
-                <GroupLeaveRow onLeave={onLeave} />
-                {!view.steppedOut && <FortressSwitchRow text={text} lang={lang} apps={apps} on={showOthers} onChange={setShowOthers} />}
-              </>
-            )
-          }
-        >
-          {view.phraseChanged && <NewWords text={text} onJoin={onJoin} />}
-          {view.joined && !view.phrase && <p className="text-sm text-stone-textSub">{t("fortress.noPhraseKept")}</p>}
-        </FortressPairing>
-      )}
+    <div className="flex flex-col gap-8">
       <Fortress
         text={text}
         lang={lang}
         app={APP}
-        joined={view.joined && !view.steppedOut}
-        steppedOut={view.steppedOut}
-        onRejoin={onRejoin}
+        joined
         hideSwitch
         showOthers={showOthers}
         apps={apps}
@@ -368,14 +352,13 @@ export function FortressSection({
         onRemove={onRemove}
         onChangePhrase={view.phrase ? phrase.onChangePhrase : undefined}
         removed={view.removed.map((r) => fill(text.memberOn, { app: r.name, device: r.device }))}
-        removedHere={view.removedHere}
         onOpen={onOpen}
         pairedWith={view.pairedWith}
         permissionExtra={(p: FortressPermission) =>
           p.id === giveBackAt && <p className="text-xs text-stone-textMuted">{t("appImport.toggleHint")}</p>
         }
         labelKeys={LABEL_KEYS}
-        hueStart={hueStart + 1}
+        hueStart={hueStart}
       />
       {statusWindow}
     </div>
@@ -383,11 +366,12 @@ export function FortressSection({
 }
 
 /**
- * Says on the Fortress card that the fortress has a new phrase BombVault
- * could not follow on its own, and takes its words. With them BombVault stays
- * the member it was.
+ * Says that the group has a new phrase BombVault could not follow on its own,
+ * and takes its words. With them BombVault stays the member it was.
  */
-function NewWords({ text, onJoin }: { text: FortressText; onJoin: (words: string[]) => Promise<FortressAnswer> }) {
+export function NewWords({ onChanged }: { onChanged: () => void }) {
+  const text = useFortressText();
+  const onJoin = useJoin(onChanged);
   const latest = useRef({ text, onJoin });
   latest.current = { text, onJoin };
   const flow = useMemo(

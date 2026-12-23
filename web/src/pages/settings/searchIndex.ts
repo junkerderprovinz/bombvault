@@ -117,7 +117,6 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       rows: [
         { key: "schedules.whenRuns", hint: "schedules.whenRunsHint" },
         { key: "settings.catchUpMissed", hint: "settings.catchUpMissedHint" },
-        { key: "schedules.hooks" },
         { key: "schedules.hookPre", hint: "schedules.hookPreHint" },
         { key: "schedules.hookPost", hint: "schedules.hookPostHint" },
       ],
@@ -125,8 +124,9 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
     {
       title: "schedules.plans",
       hint: "schedules.plansCardHint",
-      rows: [{ key: "exceptions.add" }, { key: "schedules.offsite" }],
+      rows: [{ key: "exceptions.add" }],
     },
+    { title: "schedules.offsite", rows: [{ key: "exceptions.add" }] },
     {
       title: "schedules.entries",
       hint: "schedules.entriesHint",
@@ -144,11 +144,15 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       title: "nav.containers",
       rows: [
         { key: "settings.containerSnapshots", hint: "settings.containerSnapshotsHint" },
-        { key: "schedules.updates" },
         { key: "settings.updateEveryContainer", hint: "settings.updateEveryContainerHint" },
         { key: "settings.pruneImageAfterUpdate", hint: "settings.pruneImageAfterUpdateHint" },
         { key: "settings.reconcileUnraidStatus", hint: "settings.reconcileUnraidStatusHint" },
-        { key: "idle.title", hint: "idle.hint" },
+      ],
+    },
+    {
+      title: "idle.title",
+      hint: "idle.hint",
+      rows: [
         { key: "unitFields.idleCpu", hint: "idle.cpuHint" },
         { key: "unitFields.idleNet" },
         { key: "unitFields.idleQuiet", hint: "idle.quietHint" },
@@ -203,26 +207,18 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
     },
     {
       title: "storage.keep.title",
-      rows: [
-        { key: "settings.retentionWhere" },
-        { key: "storage.rules.open" },
-        { key: "restore.preview" },
-        { key: "retentionPreview.title", hint: "retentionPreview.hint" },
-        { key: "retentionPreview.sourceLabel" },
-        { key: "retentionPreview.show" },
-      ],
+      rows: [{ key: "retentionPreview.title", hint: "retentionPreview.hint" }],
     },
     {
       title: "offsite.copies.title",
       hint: "settings.offsiteHint",
-      rows: [
-        ...OFFSITE_TARGET_ROWS,
-        { key: "offsite.byChoice", hint: "offsite.byChoiceHint" },
-        { key: "settings.offsiteLimits", hint: "settings.limitHint" },
-        { key: "settings.limitUpload" },
-        { key: "settings.limitDownload" },
-      ],
+      rows: [...OFFSITE_TARGET_ROWS, { key: "offsite.byChoice", hint: "offsite.byChoiceHint" }],
       body: ["offsite.targets.hint", "offsite.targets.scheduleNote", "offsite.test", "offsite.replicateNow", "offsite.wizard.setup"],
+    },
+    {
+      title: "settings.offsiteLimits",
+      hint: "settings.limitHint",
+      rows: [{ key: "settings.limitUpload" }, { key: "settings.limitDownload" }],
     },
   ],
 
@@ -402,9 +398,16 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
     },
     {
       title: "instances.thisInstance",
-      rows: [{ key: "settings.instanceName", hint: "pairing.nameHint" }],
+      rows: [
+        { key: "settings.instanceName", hint: "pairing.nameHint" },
+        { key: "fortress.groupRow", hint: "fortress.groupAbout" },
+      ],
     },
-    { title: "fortress.title", rows: [] },
+    {
+      title: "instances.title",
+      hint: "pairing.groupHint",
+      rows: [{ key: "instances.fortressApps", hint: "fortress.about" }],
+    },
     { title: "pairing.pendingTitle", hint: "pairing.pendingTip", rows: [] },
     {
       title: "relay.title",

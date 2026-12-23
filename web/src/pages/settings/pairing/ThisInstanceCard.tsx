@@ -1,11 +1,11 @@
 // ThisInstanceCard is where an instance gets its phrase, its name and its
 // key. Outside a group it offers two tiles: generate a phrase, or enter one
-// that already exists, each opening a window. In a fortress it holds Show
-// phrase and Change, and while nobody has come it says what to do next. The
-// phrase is the group's and the fortress's at once, so other apps join with
-// the same words.
+// that already exists, each opening a window. In a group it holds Show phrase,
+// Change and the way out, and while nobody has come it says what to do next.
+// The phrase opens the group and the fortress of the other apps at once, and
+// leaving ends both.
 import { useEffect, useState, type ReactNode } from "react";
-import { componentText, fortressText } from "@glimstone/core";
+import { componentText, fill } from "@glimstone/core";
 import { Notice as GlimNotice } from "@glimstone/react/Notice";
 import { useDismissed } from "@glimstone/react/useDismissed";
 import { Card, useOpenPasswordField } from "../shared";
@@ -16,7 +16,7 @@ import { createPhrase, joinGroup, leaveGroup, type FortressState, type GroupStat
 import { copyText } from "../../../lib/clipboard";
 import { useT } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
-import { PhraseRow } from "./FortressSection";
+import { LeaveRow, NewWords, PhraseRow, RejoinRow } from "./FortressSection";
 import { PairingWindow } from "./PairingWindow";
 import { usePhraseEntry } from "./PhraseInput";
 import { WordSlots } from "./WordSlots";
@@ -26,10 +26,9 @@ import type { PairStage } from "./pairStage";
 type T = ReturnType<typeof useT>["t"];
 
 /** refusalText says what is wrong with a phrase the server turned down, in
- *  the reader's language. A fortress that turned the words away has its
- *  sentence in GlimStone's text. */
-export function refusalText(t: T, lang: string, r: PhraseRefusal): string {
-  if (r.code === "closedUntilNewPhrase") return fortressText(lang).joinLocked;
+ *  the reader's language. */
+export function refusalText(t: T, r: PhraseRefusal): string {
+  if (r.code === "closedUntilNewPhrase") return t("fortress.joinLocked");
   switch (r.reason) {
     case "word_count":
       return t("pairing.errWordCount").replace("{count}", String(r.count ?? 0));
@@ -124,10 +123,10 @@ export function ThisInstanceCard({
 }: {
   group: GroupState;
   view: FortressState;
-  /** Where this instance stands. With other apps in the fortress it counts as paired. */
+  /** Where this instance stands. With other apps in the group it counts as paired. */
   stage: PairStage;
   onGroup: (g: GroupState) => void;
-  /** Asks the server for the group and the fortress again. */
+  /** Asks the server for the group and the other apps again. */
   onRefresh: () => void;
   /** Names this instance. */
   nameRow: ReactNode;
@@ -138,9 +137,8 @@ export function ThisInstanceCard({
   const { lang } = useT();
   // The words of a phrase made here, which show once without the password.
   const [phrase, setPhrase] = useState<string | null>(null);
-  // The window over the card: the words just made, the field for the words
-  // of a first instance, for another group's words, or for the fortress's
-  // new words.
+  // The window over the card: the words just made, or the field for the words
+  // of a first instance or of another group.
   const [shown, setShown] = useState<"words" | "enter" | null>(null);
   const [busy, setBusy] = useState(false);
   const [shake, setShake] = useState(0);
@@ -184,7 +182,7 @@ export function ThisInstanceCard({
     setBusy(true);
     try {
       const res = await joinGroup(words);
-      if (!res.ok) return refusalText(t, lang, res);
+      if (!res.ok) return refusalText(t, res);
       forget();
       setShown(null);
       onGroup(res);
@@ -292,6 +290,7 @@ export function ThisInstanceCard({
       />
     ) : null;
 
+  const inside = group.active || view.joined;
   const outside = stage === "unpaired" && !view.joined;
   const choices = (
     <>
@@ -342,13 +341,20 @@ export function ThisInstanceCard({
       >
         <div className="flex flex-col gap-4.5" data-stage={stage}>
           {noPassword}
-          {(outside || guidance || view.joined) && (
-            <div data-search-card={t("pairing.phraseTitle")} className="flex flex-col gap-4.5">
-              {outside ? choices : guidance}
-              {view.joined && <PhraseRow view={view} group={group} onChanged={onRefresh} />}
+          {view.phraseChanged && <NewWords onChanged={onRefresh} />}
+          {outside && view.removedHere && (
+            <div role="status" data-fortress="removed-here">
+              <GlimNotice tone="warn">{fill(t("fortress.removedHere"), { app: "BombVault" })}</GlimNotice>
             </div>
           )}
+          <div data-search-card={t("pairing.phraseTitle")} data-new="fortress-join" className="flex flex-col gap-4.5">
+            {outside ? choices : guidance}
+            {inside && <PhraseRow view={view} group={group} onChanged={onRefresh} />}
+            {view.joined && !view.phrase && <p className="text-sm text-stone-textSub">{t("fortress.noPhraseKept")}</p>}
+          </div>
           {nameRow}
+          {view.steppedOut && <RejoinRow onChanged={onRefresh} />}
+          {inside && <LeaveRow onChanged={onRefresh} />}
           {group.fingerprint && (
             <p className="flex items-center justify-end gap-1.5 text-sm text-stone-textMuted">
               <span dir="ltr">{t("pairing.ownKey").replace("{fingerprint}", () => group.fingerprint ?? "")}</span>

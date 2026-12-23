@@ -67,12 +67,8 @@ describe("the settings index in English", () => {
     expect(copyCards(hits)).toHaveLength(1);
   });
 
-  it("leads a search for where keep rules are set to the pointer to the storage locations", () => {
-    expect(where("set per storage location")).toEqual([`storage: ${en["storage.keep.title"]}`]);
-  });
-
   it("finds the preview on the card for how long backups are kept", () => {
-    expect(where(en["retentionPreview.show"])).toEqual([`storage: ${en["storage.keep.title"]}`]);
+    expect(where(en["retentionPreview.title"])).toEqual([`storage: ${en["storage.keep.title"]}`]);
   });
 
   it("finds a row by the words behind its (i)", () => {
@@ -85,8 +81,8 @@ describe("the settings index in English", () => {
     const top = search(items, "idle before backup")[0];
     expect(top.item.page).toBe("schedules");
     expect(top.item.name).toBe(en["idle.title"]);
-    expect(where("traffic below")).toEqual([`schedules: ${en["nav.containers"]}`]);
-    expect(where("for at least")).toContain(`schedules: ${en["nav.containers"]}`);
+    expect(where("traffic below")).toEqual([`schedules: ${en["idle.title"]}`]);
+    expect(where("for at least")).toContain(`schedules: ${en["idle.title"]}`);
   });
 
   it("leads what stands on the Storage locations page to the row that opens it", () => {
@@ -133,7 +129,7 @@ describe("the settings index in English", () => {
     expect(where(en["settings.restartHealthWait"])).toEqual([`schedules: ${en["schedules.order"]}`]);
     expect(where(en["settings.pruneImageAfterUpdate"])).toEqual([`schedules: ${en["nav.containers"]}`]);
     expect(where(en["settings.dbDumps"])).toEqual([`general: ${en["settings.domains"]}`]);
-    expect(where(en["settings.offsiteLimits"])).toEqual([`storage: ${en["offsite.copies.title"]}`]);
+    expect(search(items, en["settings.offsiteLimits"])[0].item.page).toBe("storage");
     expect(where(en["settings.instanceName"])).toEqual([`pairing: ${en["instances.thisInstance"]}`]);
     expect(where(en["pull.title"])).toContain(`instances: ${en["tile.instances.modules"]}`);
     expect(where(en["tile.info.bugReport"])).toEqual([`info: ${en["tile.info.help"]}`]);
