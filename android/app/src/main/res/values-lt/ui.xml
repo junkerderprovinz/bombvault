@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Atspalvis</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Naujienos</string>
-    <string name="ui_number">Skaičius</string>
     <string name="ui_unit">Vienetas</string>
     <string name="ui_privacy">Privatumo politika</string>
     <string name="ui_report_tip">Pridėk klaidų ataskaitą, kai apie kažką praneši. Tai ZIP failas, kurį išsaugai, kur nori, ir jame nėra nei slaptažodžio, nei rakto, nei frazės.</string>
@@ -680,7 +679,6 @@
     <string name="ui_copies_none">Kol kas nėra</string>
     <string name="ui_copies_kept">laikoma %1$d iš %2$d</string>
     <string name="ui_copies_failed">Paskutinės kopijos nepavyko įrašyti: %1$s. BombVault bandys dar kartą po valandos.</string>
-    <string name="ui_copies_every">Dienos tarp kopijų</string>
     <string name="ui_copies_every_tip">BombVault patikrina kartą per tiek dienų ir padaro kopiją, jei nuo paskutinės kas nors pasikeitė.</string>
     <string name="ui_copies_at">Laikas</string>
     <string name="ui_copies_at_tip">Kopija daroma šiuo laiku pagal kompiuterio ar telefono, kuriame veikia BombVault, laikrodį. Jei tuo metu jis išjungtas ar užmigęs, kopija padaroma vos jam grįžus.</string>
@@ -703,7 +701,7 @@
     <string name="ui_backup_saved">Išsaugota</string>
     <string name="ui_backup_fail">Nepavyko pakeisti kopijos.</string>
     <string name="ui_only_battery">Tik kai užtenka akumuliatoriaus</string>
-    <string name="ui_battery_least">Bent jau, procentais</string>
+    <string name="ui_battery_least">Bent jau</string>
     <string name="ui_cond_battery">nuo %1$d proc. akumuliatoriaus</string>
     <string name="ui_keep_tip">Tiek kiekvienos programos ir aplanko kopijų lieka. Apsaugotos lieka papildomai.</string>
     <string name="ui_keep_folders">Kol čia nepasirinksi skaičiaus, BombVault laiko tris kiekvienos programos kopijas ir visas aplanko kopijas.</string>

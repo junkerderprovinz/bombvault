@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">درجة اللون</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">الجديد</string>
-    <string name="ui_number">العدد</string>
     <string name="ui_unit">الوحدة</string>
     <string name="ui_privacy">سياسة الخصوصية</string>
     <string name="ui_report_tip">أرسل تقرير الخطأ عندما تبلّغ عن شيء. إنه ملف ZIP تحفظه أينما تشاء، ولا يحتوي على أي كلمة مرور أو مفتاح أو عبارة.</string>
@@ -706,7 +705,6 @@
     <string name="ui_copies_none">لا شيء بعد</string>
     <string name="ui_copies_kept">%1$d من %2$d محفوظة</string>
     <string name="ui_copies_failed">تعذّرت كتابة آخر نسخة احتياطية: %1$s. سيحاول BombVault مجددًا بعد ساعة.</string>
-    <string name="ui_copies_every">الأيام بين النسخ</string>
     <string name="ui_copies_every_tip">يتفقد BombVault الأمر مرة كل هذا العدد من الأيام، وينشئ نسخة إن تغيّر شيء منذ النسخة الأخيرة.</string>
     <string name="ui_copies_at">وقت النسخ</string>
     <string name="ui_copies_at_tip">تُنشأ النسخة في هذا الوقت حسب ساعة الحاسوب أو الهاتف الذي يعمل عليه BombVault. وإن كان مطفأً أو نائمًا حينها، تُنشأ النسخة فور عودته.</string>
@@ -729,7 +727,7 @@
     <string name="ui_backup_saved">تم الحفظ</string>
     <string name="ui_backup_fail">لم أستطع تغيير النسخة.</string>
     <string name="ui_only_battery">فقط عند وجود شحن كافٍ</string>
-    <string name="ui_battery_least">على الأقل، بالمئة</string>
+    <string name="ui_battery_least">على الأقل</string>
     <string name="ui_cond_battery">ابتداءً من %1$d بالمئة من البطارية</string>
     <string name="ui_keep_tip">هذا عدد النسخ التي تبقى من كل تطبيق ومجلد. والنسخ المحمية تبقى إضافة إليها.</string>
     <string name="ui_keep_folders">إلى أن تختار رقمًا هنا، يحتفظ BombVault بثلاث نسخ من كل تطبيق وبكل نسخ المجلد.</string>

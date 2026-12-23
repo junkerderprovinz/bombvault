@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Оттенок</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Что нового</string>
-    <string name="ui_number">Число</string>
     <string name="ui_unit">Единица</string>
     <string name="ui_privacy">Политика конфиденциальности</string>
     <string name="ui_report_tip">Приложи отчёт об ошибке, когда о чём-то сообщаешь. Это ZIP-файл, который ты сохраняешь куда хочешь, и в нём нет ни пароля, ни ключа, ни фразы.</string>
@@ -680,7 +679,6 @@
     <string name="ui_copies_none">Пока нет</string>
     <string name="ui_copies_kept">хранится: %1$d из %2$d</string>
     <string name="ui_copies_failed">Не удалось записать последнюю копию: %1$s. BombVault попробует снова через час.</string>
-    <string name="ui_copies_every">Дней между копиями</string>
     <string name="ui_copies_every_tip">BombVault проверяет раз в столько дней и делает копию, если с прошлой что-то изменилось.</string>
     <string name="ui_copies_at">Время</string>
     <string name="ui_copies_at_tip">Копия делается в это время по часам компьютера или телефона, на котором работает BombVault. Если в этот момент он выключен или спит, копия появится, как только он вернётся.</string>
@@ -703,7 +701,7 @@
     <string name="ui_backup_saved">Сохранено</string>
     <string name="ui_backup_fail">Не удалось изменить копию.</string>
     <string name="ui_only_battery">Только при достаточном заряде</string>
-    <string name="ui_battery_least">Не меньше, в процентах</string>
+    <string name="ui_battery_least">Не меньше</string>
     <string name="ui_cond_battery">от %1$d процентов заряда</string>
     <string name="ui_keep_tip">Столько копий остаётся для каждого приложения и папки. Защищённые хранятся сверх этого.</string>
     <string name="ui_keep_folders">Пока ты не выберешь здесь число, BombVault хранит три копии каждого приложения и все копии папок.</string>

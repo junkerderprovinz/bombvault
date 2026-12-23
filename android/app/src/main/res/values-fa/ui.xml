@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">رنگ‌مایه</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">تازه‌ها</string>
-    <string name="ui_number">تعداد</string>
     <string name="ui_unit">واحد</string>
     <string name="ui_privacy">سیاست حریم خصوصی</string>
     <string name="ui_report_tip">وقتی چیزی را گزارش می‌دهی، گزارش خطا را هم همراهش بفرست. یک فایل ZIP است که هر جا بخواهی ذخیره‌اش می‌کنی و هیچ رمز عبور، کلید یا عبارتی در آن نیست.</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">هنوز هیچ</string>
     <string name="ui_copies_kept">%1$d از %2$d نگه داشته شده</string>
     <string name="ui_copies_failed">آخرین پشتیبان نوشته نشد: %1$s. BombVault یک ساعت دیگر دوباره تلاش می‌کند.</string>
-    <string name="ui_copies_every">روزهای بین پشتیبان‌ها</string>
     <string name="ui_copies_every_tip">BombVault هر بار پس از این تعداد روز سر می‌زند و اگر از نسخه‌ی قبلی چیزی تغییر کرده باشد، نسخه‌ی تازه‌ای می‌سازد.</string>
     <string name="ui_copies_at">ساعت پشتیبان‌گیری</string>
     <string name="ui_copies_at_tip">نسخه در این ساعت ساخته می‌شود، طبق ساعت رایانه یا گوشی‌ای که BombVault روی آن اجرا می‌شود. اگر آن موقع خاموش یا در خواب باشد، به محض برگشتن ساخته می‌شود.</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">ذخیره شد</string>
     <string name="ui_backup_fail">نتونستم پشتیبان را تغییر بدم.</string>
     <string name="ui_only_battery">فقط با باتری کافی</string>
-    <string name="ui_battery_least">حداقل، به درصد</string>
+    <string name="ui_battery_least">حداقل</string>
     <string name="ui_cond_battery">از %1$d درصد باتری به بالا</string>
     <string name="ui_keep_tip">از هر برنامه و پوشه همین تعداد پشتیبان می‌مونه. محافظت‌شده‌ها جدا از این‌ها می‌مونن.</string>
     <string name="ui_keep_folders">تا وقتی اینجا عددی انتخاب نکنی، BombVault از هر برنامه سه پشتیبان و همه پشتیبان‌های پوشه را نگه می‌داره.</string>

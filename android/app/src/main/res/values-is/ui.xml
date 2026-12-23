@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Litblær</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Nýjungar</string>
-    <string name="ui_number">Fjöldi</string>
     <string name="ui_unit">Eining</string>
     <string name="ui_privacy">Persónuverndarstefna</string>
     <string name="ui_report_tip">Sendu villuskýrsluna með þegar þú tilkynnir eitthvað. Hún er ZIP-skrá sem þú vistar þar sem þú vilt, og í henni er hvorki lykilorð, lykill né setning.</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">Ekkert enn</string>
     <string name="ui_copies_kept">%1$d af %2$d geymd</string>
     <string name="ui_copies_failed">Ekki tókst að skrifa síðasta afrit: %1$s. BombVault reynir aftur eftir klukkustund.</string>
-    <string name="ui_copies_every">Dagar milli afrita</string>
     <string name="ui_copies_every_tip">BombVault athugar einu sinni á þessum dagafjölda og tekur afrit ef eitthvað hefur breyst frá því síðasta.</string>
     <string name="ui_copies_at">Tími dags</string>
     <string name="ui_copies_at_tip">Afritið er tekið á þessum tíma, eftir klukku tækisins sem BombVault keyrir á. Ef slökkt er á tækinu eða það í hvíld þá, er afritið tekið um leið og það kemur aftur.</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">Vistað</string>
     <string name="ui_backup_fail">Ég gat ekki breytt afritinu.</string>
     <string name="ui_only_battery">Aðeins með nægri rafhlöðu</string>
-    <string name="ui_battery_least">Að lágmarki, í prósentum</string>
+    <string name="ui_battery_least">Að lágmarki</string>
     <string name="ui_cond_battery">frá %1$d prósent rafhlöðu</string>
     <string name="ui_keep_tip">Svona mörg afrit af hverju forriti og möppu eru geymd. Varin afrit bætast þar við.</string>
     <string name="ui_keep_folders">Þar til þú velur tölu hér geymir BombVault þrjú afrit af hverju forriti og öll afrit af möppu.</string>

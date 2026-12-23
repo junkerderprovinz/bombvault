@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Värvitoon</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Uudised</string>
-    <string name="ui_number">Arv</string>
     <string name="ui_unit">Ühik</string>
     <string name="ui_privacy">Privaatsuspoliitika</string>
     <string name="ui_report_tip">Saada veaaruanne kaasa, kui millestki teatad. See on ZIP-fail, mille salvestad, kuhu soovid, ega sisalda parooli, võtit ega fraasi.</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">Veel pole</string>
     <string name="ui_copies_kept">%1$d/%2$d alles</string>
     <string name="ui_copies_failed">Viimast varukoopiat ei õnnestunud kirjutada: %1$s. BombVault proovib tunni aja pärast uuesti.</string>
-    <string name="ui_copies_every">Päevi varukoopiate vahel</string>
     <string name="ui_copies_every_tip">BombVault vaatab kord nii mitme päeva tagant järele ja teeb koopia, kui midagi on pärast eelmist muutunud.</string>
     <string name="ui_copies_at">Kellaaeg</string>
     <string name="ui_copies_at_tip">Koopia tehakse sel kellaajal selle arvuti või telefoni kella järgi, kus BombVault töötab. Kui see on siis välja lülitatud või unes, tehakse koopia kohe, kui see tagasi on.</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">Salvestatud</string>
     <string name="ui_backup_fail">Ma ei saanud varukoopiat muuta.</string>
     <string name="ui_only_battery">Ainult piisava akuga</string>
-    <string name="ui_battery_least">Vähemalt, protsentides</string>
+    <string name="ui_battery_least">Vähemalt</string>
     <string name="ui_cond_battery">alates %1$d protsendist akust</string>
     <string name="ui_keep_tip">Nii mitu varukoopiat jääb igast rakendusest ja kaustast. Kaitstud jäävad lisaks alles.</string>
     <string name="ui_keep_folders">Kuni sa siin arvu ei vali, hoiab BombVault igast rakendusest kolm varukoopiat ja kaustast kõik varukoopiad.</string>

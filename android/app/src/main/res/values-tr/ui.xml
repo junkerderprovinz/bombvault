@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Renk tonu</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Yenilikler</string>
-    <string name="ui_number">Sayı</string>
     <string name="ui_unit">Birim</string>
     <string name="ui_privacy">Gizlilik politikası</string>
     <string name="ui_report_tip">Bir şey bildirirken hata raporunu da gönder. İstediğin yere kaydettiğin bir ZIP dosyasıdır ve içinde parola, anahtar ya da ifade bulunmaz.</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">Henüz yok</string>
     <string name="ui_copies_kept">%1$d / %2$d saklanıyor</string>
     <string name="ui_copies_failed">Son yedek yazılamadı: %1$s. BombVault bir saat sonra yeniden dener.</string>
-    <string name="ui_copies_every">Yedekler arası gün</string>
     <string name="ui_copies_every_tip">BombVault bu kadar günde bir bakar ve sonuncusundan beri bir şey değiştiyse bir kopya alır.</string>
     <string name="ui_copies_at">Saat</string>
     <string name="ui_copies_at_tip">Kopya, BombVault\'un çalıştığı bilgisayarın ya da telefonun saatine göre bu saatte alınır. O sırada kapalıysa ya da uykudaysa, geri gelir gelmez alınır.</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">Kaydedildi</string>
     <string name="ui_backup_fail">Yedeği değiştiremedim.</string>
     <string name="ui_only_battery">Yalnızca yeterli pil varken</string>
-    <string name="ui_battery_least">En az, yüzde olarak</string>
+    <string name="ui_battery_least">En az</string>
     <string name="ui_cond_battery">pil en az yüzde %1$d iken</string>
     <string name="ui_keep_tip">Her uygulama ve klasörden bu kadar yedek kalır. Korunanlar buna ek olarak durur.</string>
     <string name="ui_keep_folders">Burada bir sayı seçene kadar BombVault her uygulamanın üç yedeğini ve klasörlerin tüm yedeklerini tutar.</string>

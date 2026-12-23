@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">גוון</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">מה חדש</string>
-    <string name="ui_number">מספר</string>
     <string name="ui_unit">יחידה</string>
     <string name="ui_privacy">מדיניות פרטיות</string>
     <string name="ui_report_tip">צרף את דוח הבאגים כשאתה מדווח על משהו. זה קובץ ZIP שאתה שומר איפה שתרצה, ואין בו סיסמה, מפתח או ביטוי.</string>
@@ -667,7 +666,6 @@
     <string name="ui_copies_none">עדיין אין</string>
     <string name="ui_copies_kept">%1$d מתוך %2$d נשמרים</string>
     <string name="ui_copies_failed">לא ניתן היה לכתוב את הגיבוי האחרון: %1$s. BombVault ינסה שוב בעוד שעה.</string>
-    <string name="ui_copies_every">ימים בין גיבויים</string>
     <string name="ui_copies_every_tip">BombVault בודק פעם במספר הימים הזה ויוצר עותק אם משהו השתנה מאז העותק הקודם.</string>
     <string name="ui_copies_at">שעה</string>
     <string name="ui_copies_at_tip">העותק נוצר בשעה הזו, לפי השעון של המחשב או הטלפון שעליו BombVault פועל. אם הוא כבוי או במצב שינה באותו זמן, העותק נוצר מיד כשהוא חוזר.</string>
@@ -690,7 +688,7 @@
     <string name="ui_backup_saved">נשמר</string>
     <string name="ui_backup_fail">לא הצלחתי לשנות את הגיבוי.</string>
     <string name="ui_only_battery">רק עם מספיק סוללה</string>
-    <string name="ui_battery_least">לפחות, באחוזים</string>
+    <string name="ui_battery_least">לפחות</string>
     <string name="ui_cond_battery">החל מ %1$d אחוז סוללה</string>
     <string name="ui_keep_tip">זה מספר הגיבויים שנשמרים מכל אפליקציה ותיקייה. המוגנים נשמרים בנוסף.</string>
     <string name="ui_keep_folders">עד שתבחר כאן מספר, BombVault שומר שלושה גיבויים של כל אפליקציה ואת כל הגיבויים של תיקייה.</string>

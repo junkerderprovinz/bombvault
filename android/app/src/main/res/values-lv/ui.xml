@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Nokrāsa</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Jaunumi</string>
-    <string name="ui_number">Skaits</string>
     <string name="ui_unit">Vienība</string>
     <string name="ui_privacy">Privātuma politika</string>
     <string name="ui_report_tip">Pievieno kļūdu ziņojumu, kad par kaut ko ziņo. Tas ir ZIP fails, ko tu saglabā, kur vēlies, un tajā nav ne paroles, ne atslēgas, ne frāzes.</string>
@@ -667,7 +666,6 @@
     <string name="ui_copies_none">Vēl nav</string>
     <string name="ui_copies_kept">glabāti %1$d no %2$d</string>
     <string name="ui_copies_failed">Pēdējo dublējumu neizdevās ierakstīt: %1$s. BombVault mēģinās vēlreiz pēc stundas.</string>
-    <string name="ui_copies_every">Dienas starp dublējumiem</string>
     <string name="ui_copies_every_tip">BombVault pārbauda reizi tik dienās un izveido kopiju, ja kopš pēdējās kaut kas ir mainījies.</string>
     <string name="ui_copies_at">Laiks</string>
     <string name="ui_copies_at_tip">Kopija tiek veidota šajā laikā pēc tā datora vai tālruņa pulksteņa, kurā darbojas BombVault. Ja tad tas ir izslēgts vai miega režīmā, kopija tiek izveidota, tiklīdz tas atkal darbojas.</string>
@@ -690,7 +688,7 @@
     <string name="ui_backup_saved">Saglabāts</string>
     <string name="ui_backup_fail">Neizdevās mainīt dublējumu.</string>
     <string name="ui_only_battery">Tikai ar pietiekamu akumulatora lādiņu</string>
-    <string name="ui_battery_least">Vismaz, procentos</string>
+    <string name="ui_battery_least">Vismaz</string>
     <string name="ui_cond_battery">no %1$d proc. akumulatora</string>
     <string name="ui_keep_tip">Tik daudz katras lietotnes un mapes dublējumu paliek. Aizsargātie paliek papildus.</string>
     <string name="ui_keep_folders">Kamēr šeit neizvēlies skaitli, BombVault glabā trīs katras lietotnes dublējumus un visus mapes dublējumus.</string>

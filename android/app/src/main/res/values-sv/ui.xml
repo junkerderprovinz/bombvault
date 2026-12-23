@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Nyans</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Nyheter</string>
-    <string name="ui_number">Antal</string>
     <string name="ui_unit">Enhet</string>
     <string name="ui_privacy">Integritetspolicy</string>
     <string name="ui_report_tip">Skicka med felrapporten när du anmäler något. Den är en ZIP-fil som du sparar var du vill, och den innehåller varken lösenord, nyckel eller fras.</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">Inga än</string>
     <string name="ui_copies_kept">%1$d av %2$d sparade</string>
     <string name="ui_copies_failed">Den senaste kopian kunde inte skrivas: %1$s. BombVault försöker igen om en timme.</string>
-    <string name="ui_copies_every">Dagar mellan kopior</string>
     <string name="ui_copies_every_tip">BombVault tittar efter en gång på så många dagar och gör en kopia om något har ändrats sedan den förra.</string>
     <string name="ui_copies_at">Klockslag</string>
     <string name="ui_copies_at_tip">Kopian görs vid den här tiden enligt klockan på datorn eller telefonen som BombVault körs på. Är den avstängd eller i viloläge då, görs kopian så snart den är tillbaka.</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">Sparat</string>
     <string name="ui_backup_fail">Jag kunde inte ändra säkerhetskopian.</string>
     <string name="ui_only_battery">Bara med tillräckligt batteri</string>
-    <string name="ui_battery_least">Minst, i procent</string>
+    <string name="ui_battery_least">Minst</string>
     <string name="ui_cond_battery">från %1$d procent batteri</string>
     <string name="ui_keep_tip">Så här många kopior finns kvar av varje app och mapp. Skyddade behålls utöver det.</string>
     <string name="ui_keep_folders">Tills du väljer ett antal här behåller BombVault tre kopior av varje app och alla kopior av en mapp.</string>

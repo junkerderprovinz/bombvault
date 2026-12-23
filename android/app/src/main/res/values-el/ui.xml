@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Απόχρωση</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Τι νέο υπάρχει</string>
-    <string name="ui_number">Αριθμός</string>
     <string name="ui_unit">Μονάδα</string>
     <string name="ui_privacy">Πολιτική απορρήτου</string>
     <string name="ui_report_tip">Στείλε μαζί την αναφορά σφάλματος όταν αναφέρεις κάτι. Είναι ένα αρχείο ZIP που το αποθηκεύεις όπου θέλεις, και δεν περιέχει κωδικό πρόσβασης, κλειδί ή φράση.</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">Κανένα ακόμη</string>
     <string name="ui_copies_kept">%1$d από %2$d διατηρούνται</string>
     <string name="ui_copies_failed">Το τελευταίο αντίγραφο δεν μπόρεσε να γραφτεί: %1$s. Το BombVault θα ξαναδοκιμάσει σε μία ώρα.</string>
-    <string name="ui_copies_every">Μέρες ανάμεσα στα αντίγραφα</string>
     <string name="ui_copies_every_tip">Το BombVault κοιτάζει μία φορά κάθε τόσες μέρες και φτιάχνει αντίγραφο, αν κάτι άλλαξε από το τελευταίο.</string>
     <string name="ui_copies_at">Ώρα</string>
     <string name="ui_copies_at_tip">Το αντίγραφο γίνεται αυτή την ώρα, με το ρολόι του υπολογιστή ή του τηλεφώνου όπου τρέχει το BombVault. Αν τότε είναι κλειστό ή σε αναστολή, γίνεται μόλις ξαναξυπνήσει.</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">Αποθηκεύτηκε</string>
     <string name="ui_backup_fail">Δεν μπόρεσα να αλλάξω το αντίγραφο.</string>
     <string name="ui_only_battery">Μόνο με αρκετή μπαταρία</string>
-    <string name="ui_battery_least">Τουλάχιστον, σε ποσοστό</string>
+    <string name="ui_battery_least">Τουλάχιστον</string>
     <string name="ui_cond_battery">από %1$d τοις εκατό μπαταρία</string>
     <string name="ui_keep_tip">Τόσα αντίγραφα μένουν από κάθε εφαρμογή και φάκελο. Τα προστατευμένα μένουν επιπλέον.</string>
     <string name="ui_keep_folders">Μέχρι να διαλέξεις έναν αριθμό εδώ, το BombVault κρατά τρία αντίγραφα κάθε εφαρμογής και όλα τα αντίγραφα ενός φακέλου.</string>

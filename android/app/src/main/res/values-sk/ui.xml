@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Odtieň</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Novinky</string>
-    <string name="ui_number">Počet</string>
     <string name="ui_unit">Jednotka</string>
     <string name="ui_privacy">Zásady ochrany osobných údajov</string>
     <string name="ui_report_tip">Keď niečo nahlasuješ, pošli aj hlásenie o chybe. Je to súbor ZIP, ktorý si uložíš, kam chceš, a neobsahuje žiadne heslo, kľúč ani frázu.</string>
@@ -680,7 +679,6 @@
     <string name="ui_copies_none">Zatiaľ žiadna</string>
     <string name="ui_copies_kept">uchované %1$d z %2$d</string>
     <string name="ui_copies_failed">Poslednú zálohu sa nepodarilo zapísať: %1$s. BombVault to skúsi znova o hodinu.</string>
-    <string name="ui_copies_every">Dni medzi zálohami</string>
     <string name="ui_copies_every_tip">BombVault sa raz za toľko dní pozrie a urobí kópiu, ak sa od poslednej niečo zmenilo.</string>
     <string name="ui_copies_at">Čas</string>
     <string name="ui_copies_at_tip">Kópia vznikne v tento čas podľa hodín počítača alebo telefónu, na ktorom BombVault beží. Ak je vtedy vypnutý alebo uspaný, vznikne hneď, ako sa znova prebudí.</string>
@@ -703,7 +701,7 @@
     <string name="ui_backup_saved">Uložené</string>
     <string name="ui_backup_fail">Zálohu sa mi nepodarilo zmeniť.</string>
     <string name="ui_only_battery">Iba s dostatkom batérie</string>
-    <string name="ui_battery_least">Aspoň, v percentách</string>
+    <string name="ui_battery_least">Aspoň</string>
     <string name="ui_cond_battery">od %1$d percent batérie</string>
     <string name="ui_keep_tip">Toľkoto záloh zostane z každej aplikácie a priečinka. Chránené zostávajú navyše.</string>
     <string name="ui_keep_folders">Kým tu nevyberieš číslo, BombVault si necháva tri zálohy každej aplikácie a všetky zálohy priečinka.</string>

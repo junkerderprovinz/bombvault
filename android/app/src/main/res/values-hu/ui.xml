@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Színárnyalat</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Újdonságok</string>
-    <string name="ui_number">Mennyiség</string>
     <string name="ui_unit">Egység</string>
     <string name="ui_privacy">Adatvédelmi irányelvek</string>
     <string name="ui_report_tip">Küldd el a hibajelentést is, amikor bejelentesz valamit. Ez egy ZIP-fájl, amelyet oda mentesz, ahová szeretnéd, és nincs benne sem jelszó, sem kulcs, sem jelmondat.</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">Még nincs</string>
     <string name="ui_copies_kept">%1$d/%2$d megőrizve</string>
     <string name="ui_copies_failed">A legutóbbi mentést nem sikerült kiírni: %1$s. Az BombVault egy óra múlva újra megpróbálja.</string>
-    <string name="ui_copies_every">Napok két mentés között</string>
     <string name="ui_copies_every_tip">Az BombVault ennyi naponta egyszer megnézi, és másolatot készít, ha az előző óta valami változott.</string>
     <string name="ui_copies_at">Időpont</string>
     <string name="ui_copies_at_tip">A másolat ebben az időpontban készül, annak a számítógépnek vagy telefonnak az órája szerint, amelyen az BombVault fut. Ha akkor ki van kapcsolva vagy alszik, a másolat rögtön elkészül, amint újra fut.</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">Elmentve</string>
     <string name="ui_backup_fail">Nem tudtam módosítani a mentést.</string>
     <string name="ui_only_battery">Csak elég akkutöltöttséggel</string>
-    <string name="ui_battery_least">Legalább, százalékban</string>
+    <string name="ui_battery_least">Legalább</string>
     <string name="ui_cond_battery">%1$d százalékos akkutöltöttségtől</string>
     <string name="ui_keep_tip">Ennyi mentés marad meg minden appról és mappáról. A védettek ezen felül maradnak.</string>
     <string name="ui_keep_folders">Amíg itt nem választasz számot, a BombVault minden appról három mentést, egy mappáról pedig minden mentést megtart.</string>

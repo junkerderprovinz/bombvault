@@ -182,24 +182,62 @@ private fun Option(text: String, on: Boolean, modifier: Modifier = Modifier, onC
 @Composable
 fun <T> Dropdown(label: String, choices: List<Choice<T>>, value: T, onPick: (T) -> Unit, modifier: Modifier = Modifier.width(192.dp)) =
     Opener(label, choices.firstOrNull { it.value == value }?.label.orEmpty(), GlimGlyphs.expand, atEnd = true, modifier) { close ->
-        Column(
-            Modifier.width(IntrinsicSize.Max).widthIn(min = 160.dp, max = 320.dp).heightIn(max = 320.dp).verticalScroll(rememberScrollState()).padding(GlimMetrics.space2),
-        ) {
-            choices.forEach { o -> Option(o.label, o.value == value, Modifier.fillMaxWidth()) { onPick(o.value); close() } }
-        }
+        Options(choices, value) { onPick(it); close() }
     }
 
-/** A small field for a whole number from 1 to [max]. */
 @Composable
-fun NumberField(label: String, value: Int, max: Int = 999, onChange: (Int) -> Unit) {
+private fun <T> Options(choices: List<Choice<T>>, value: T, onPick: (T) -> Unit) = Column(
+    Modifier.width(IntrinsicSize.Max).widthIn(min = 160.dp, max = 320.dp).heightIn(max = 320.dp).verticalScroll(rememberScrollState()).padding(GlimMetrics.space2),
+) {
+    choices.forEach { o -> Option(o.label, o.value == value, Modifier.fillMaxWidth()) { onPick(o.value) } }
+}
+
+/** A small field for a whole number from 1 to [max], with its [unit] behind the number. */
+@Composable
+fun NumberField(label: String, value: Int, max: Int = 999, unit: String? = null, onChange: (Int) -> Unit) =
+    NumberBox(listOfNotNull(label, unit).joinToString(), value, max, onChange) {
+        if (unit != null) GlimText(unit, Modifier.padding(end = GlimMetrics.space6), color = GlimTheme.colors.stoneTextSub, maxLines = 1)
+    }
+
+/** A small field for a whole number whose unit opens a list of [units]. */
+@Composable
+fun <T> AmountField(label: String, value: Int, units: List<Choice<T>>, unit: T, onUnit: (T) -> Unit, onChange: (Int) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val c = GlimTheme.colors
+    val name = units.firstOrNull { it.value == unit }?.label.orEmpty()
+    val picker = "${stringResource(R.string.ui_unit)}: $name"
+    NumberBox("$label, $name", value, 999, onChange) {
+        Row(
+            Modifier
+                .heightIn(min = GlimMetrics.btnH)
+                .clickable(remember { MutableInteractionSource() }, indication = null, role = Role.DropdownList) { open = true }
+                .semantics { contentDescription = picker }
+                .padding(horizontal = GlimMetrics.space6),
+            horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space3),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GlimText(name, color = c.stoneTextSub, maxLines = 1)
+            GlimGlyph(GlimGlyphs.expand, color = c.stoneTextSub)
+            if (open) Float({ open = false }, atStart = true) { Options(units, unit) { onUnit(it); open = false } }
+        }
+    }
+}
+
+// The end keeps clear of the three digits, whatever the font size.
+@Composable
+private fun NumberBox(label: String, value: Int, max: Int, onChange: (Int) -> Unit, end: @Composable () -> Unit) {
     val state = rememberTextFieldState(value.toString())
     val change by rememberUpdatedState(onChange)
     LaunchedEffect(state) { snapshotFlow { state.text.toString().toIntOrNull() }.drop(1).collect { n -> if (n != null && n in 1..max) change(n) } }
-    GlimTextField(
-        state, label, Modifier.width(72.dp),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        inputTransformation = InputTransformation.maxLength(3),
-    )
+    val digits = with(LocalDensity.current) { 28.sp.toDp() }
+    Box(Modifier.widthIn(min = 144.dp).heightIn(min = GlimMetrics.btnH), contentAlignment = Alignment.CenterEnd) {
+        GlimTextField(
+            state, label, Modifier.matchParentSize(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            inputTransformation = InputTransformation.maxLength(3),
+        )
+        Box(Modifier.padding(start = GlimMetrics.space6 + digits)) { end() }
+    }
 }
 
 /** A field with its name above it. */

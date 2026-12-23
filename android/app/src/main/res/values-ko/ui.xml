@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">색조</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">새로운 기능</string>
-    <string name="ui_number">개수</string>
     <string name="ui_unit">단위</string>
     <string name="ui_privacy">개인정보 처리방침</string>
     <string name="ui_report_tip">문제를 알릴 때 버그 보고서를 같이 보내 주세요. 원하는 곳에 저장하는 ZIP 파일이고, 비밀번호나 키, 문구는 들어 있지 않아요.</string>
@@ -641,7 +640,6 @@
     <string name="ui_copies_none">아직 없음</string>
     <string name="ui_copies_kept">%2$d개 중 %1$d개 보관</string>
     <string name="ui_copies_failed">마지막 백업을 쓰지 못했습니다: %1$s. BombVault이 한 시간 뒤에 다시 시도합니다.</string>
-    <string name="ui_copies_every">백업 간격(일)</string>
     <string name="ui_copies_every_tip">BombVault이 이 일수마다 한 번 확인하고, 지난 사본 이후 바뀐 것이 있으면 사본을 만듭니다.</string>
     <string name="ui_copies_at">시각</string>
     <string name="ui_copies_at_tip">BombVault를 실행하는 컴퓨터나 휴대폰의 시계를 기준으로 이 시각에 사본을 만듭니다. 그때 꺼져 있거나 절전 중이면 다시 켜지는 대로 만듭니다.</string>
@@ -664,7 +662,7 @@
     <string name="ui_backup_saved">저장했어요</string>
     <string name="ui_backup_fail">백업을 바꾸지 못했어요.</string>
     <string name="ui_only_battery">배터리가 충분할 때만</string>
-    <string name="ui_battery_least">최소 잔량(퍼센트)</string>
+    <string name="ui_battery_least">최소 잔량</string>
     <string name="ui_cond_battery">배터리 %1$d퍼센트 이상일 때만</string>
     <string name="ui_keep_tip">앱과 폴더마다 이 수만큼 백업이 남아요. 보호한 백업은 그 외에 추가로 남아요.</string>
     <string name="ui_keep_folders">여기서 숫자를 고르기 전까지 BombVault는 앱마다 백업 세 개를, 폴더는 모든 백업을 보관해요.</string>

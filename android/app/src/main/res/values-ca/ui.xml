@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">To</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Novetats</string>
-    <string name="ui_number">Quantitat</string>
     <string name="ui_unit">Unitat</string>
     <string name="ui_privacy">Política de privadesa</string>
     <string name="ui_report_tip">Envia l\'informe d\'errors quan informis d\'alguna cosa. És un fitxer ZIP que deses on vulguis, i no conté cap contrasenya, clau ni frase.</string>
@@ -667,7 +666,6 @@
     <string name="ui_copies_none">Encara cap</string>
     <string name="ui_copies_kept">%1$d de %2$d conservades</string>
     <string name="ui_copies_failed">No s\'ha pogut escriure l\'última còpia: %1$s. BombVault ho tornarà a provar d\'aquí a una hora.</string>
-    <string name="ui_copies_every">Dies entre còpies</string>
     <string name="ui_copies_every_tip">BombVault hi mira cada tants dies i fa una còpia si alguna cosa ha canviat des de l\'última.</string>
     <string name="ui_copies_at">Hora</string>
     <string name="ui_copies_at_tip">La còpia es fa a aquesta hora, segons el rellotge de l\'ordinador o el telèfon on funciona BombVault. Si llavors està apagat o en repòs, es fa tan bon punt torna.</string>
@@ -690,7 +688,7 @@
     <string name="ui_backup_saved">Desat</string>
     <string name="ui_backup_fail">No he pogut canviar la còpia.</string>
     <string name="ui_only_battery">Només amb prou bateria</string>
-    <string name="ui_battery_least">Com a mínim, en percentatge</string>
+    <string name="ui_battery_least">Com a mínim</string>
     <string name="ui_cond_battery">a partir del %1$d per cent de bateria</string>
     <string name="ui_keep_tip">Aquestes són les còpies que es queden de cada app i carpeta. Les protegides es queden a més a més.</string>
     <string name="ui_keep_folders">Mentre no triïs un número aquí, BombVault guarda tres còpies de cada app i totes les còpies d\'una carpeta.</string>

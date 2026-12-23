@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Sävy</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Uutta</string>
-    <string name="ui_number">Määrä</string>
     <string name="ui_unit">Yksikkö</string>
     <string name="ui_privacy">Tietosuojaseloste</string>
     <string name="ui_report_tip">Lähetä virheraportti mukana, kun ilmoitat jostain. Se on ZIP-tiedosto, jonka tallennat minne haluat, eikä siinä ole salasanaa, avainta eikä lausetta.</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">Ei vielä yhtään</string>
     <string name="ui_copies_kept">%1$d/%2$d tallessa</string>
     <string name="ui_copies_failed">Viimeisintä varmuuskopiota ei voitu kirjoittaa: %1$s. BombVault yrittää uudelleen tunnin kuluttua.</string>
-    <string name="ui_copies_every">Päiviä varmuuskopioiden välillä</string>
     <string name="ui_copies_every_tip">BombVault tarkistaa näin monen päivän välein ja tekee kopion, jos jokin on muuttunut edellisen jälkeen.</string>
     <string name="ui_copies_at">Kellonaika</string>
     <string name="ui_copies_at_tip">Kopio tehdään tähän aikaan sen tietokoneen tai puhelimen kellon mukaan, jolla BombVault toimii. Jos laite on silloin pois päältä tai lepotilassa, kopio tehdään heti, kun se on taas käytössä.</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">Tallennettu</string>
     <string name="ui_backup_fail">En voinut muuttaa varmuuskopiota.</string>
     <string name="ui_only_battery">Vain kun akkua on tarpeeksi</string>
-    <string name="ui_battery_least">Vähintään, prosentteina</string>
+    <string name="ui_battery_least">Vähintään</string>
     <string name="ui_cond_battery">vähintään %1$d prosentin akulla</string>
     <string name="ui_keep_tip">Näin monta varmuuskopiota jokaisesta sovelluksesta ja kansiosta säilytetään. Suojatut säilyvät niiden lisäksi.</string>
     <string name="ui_keep_folders">Kunnes valitset tähän luvun, BombVault säilyttää kolme varmuuskopiota jokaisesta sovelluksesta ja kaikki kansion varmuuskopiot.</string>

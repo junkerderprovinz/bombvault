@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">रंगत</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">नया क्या है</string>
-    <string name="ui_number">संख्या</string>
     <string name="ui_unit">इकाई</string>
     <string name="ui_privacy">गोपनीयता नीति</string>
     <string name="ui_report_tip">जब तुम कुछ रिपोर्ट करो तो बग रिपोर्ट साथ भेजो। यह एक ZIP फ़ाइल है जिसे तुम जहाँ चाहो सहेज सकते हो, और इसमें कोई पासवर्ड, कुंजी या वाक्यांश नहीं होता।</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">अभी कोई नहीं</string>
     <string name="ui_copies_kept">%2$d में से %1$d रखे गए</string>
     <string name="ui_copies_failed">पिछला बैकअप लिखा नहीं जा सका: %1$s। BombVault एक घंटे बाद फिर कोशिश करेगा।</string>
-    <string name="ui_copies_every">बैकअप के बीच के दिन</string>
     <string name="ui_copies_every_tip">BombVault इतने दिनों में एक बार देखता है और पिछली कॉपी के बाद कुछ बदला हो, तो नई कॉपी बनाता है।</string>
     <string name="ui_copies_at">समय</string>
     <string name="ui_copies_at_tip">कॉपी इसी समय बनती है, उस कंप्यूटर या फ़ोन की घड़ी के हिसाब से जिस पर BombVault चलता है। अगर उस समय वह बंद हो या स्लीप में हो, तो वापस आते ही कॉपी बन जाती है।</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">सहेज लिया</string>
     <string name="ui_backup_fail">मैं बैकअप बदल नहीं पाया।</string>
     <string name="ui_only_battery">सिर्फ़ पर्याप्त बैटरी होने पर</string>
-    <string name="ui_battery_least">कम से कम, प्रतिशत में</string>
+    <string name="ui_battery_least">कम से कम</string>
     <string name="ui_cond_battery">%1$d प्रतिशत बैटरी से</string>
     <string name="ui_keep_tip">हर ऐप और फ़ोल्डर के इतने बैकअप रखे जाते हैं। सुरक्षित बैकअप इनके अलावा रहते हैं।</string>
     <string name="ui_keep_folders">जब तक तुम यहाँ कोई संख्या नहीं चुनते, BombVault हर ऐप के तीन बैकअप और फ़ोल्डर के सभी बैकअप रखता है।</string>

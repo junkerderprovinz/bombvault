@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Farbton</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Neuigkeiten</string>
-    <string name="ui_number">Anzahl</string>
     <string name="ui_unit">Einheit</string>
     <string name="ui_privacy">Datenschutzerklärung</string>
     <string name="ui_report_tip">Schick den Fehlerbericht mit, wenn du etwas meldest. Du speicherst ihn als ZIP-Datei, wo du magst, und es stehen weder Passwort noch Schlüssel noch Phrase drin.</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">Noch keine</string>
     <string name="ui_copies_kept">%1$d von %2$d aufbewahrt</string>
     <string name="ui_copies_failed">Die letzte Sicherung ließ sich nicht schreiben: %1$s. BombVault versucht es in einer Stunde wieder.</string>
-    <string name="ui_copies_every">Tage zwischen Sicherungen</string>
     <string name="ui_copies_every_tip">BombVault schaut alle so viele Tage nach und legt eine Kopie an, wenn sich seit der letzten etwas geändert hat.</string>
     <string name="ui_copies_at">Uhrzeit</string>
     <string name="ui_copies_at_tip">Die Sicherung entsteht zu dieser Uhrzeit, nach der Uhr des Geräts, auf dem BombVault läuft. Ist das Gerät da gerade aus oder im Ruhezustand, holt BombVault die Sicherung nach, sobald es wieder läuft.</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">Gespeichert</string>
     <string name="ui_backup_fail">Ich konnte die Sicherung nicht ändern.</string>
     <string name="ui_only_battery">Nur mit genug Akku</string>
-    <string name="ui_battery_least">Mindestens, in Prozent</string>
+    <string name="ui_battery_least">Mindestens</string>
     <string name="ui_cond_battery">ab %1$d Prozent Akku</string>
     <string name="ui_keep_tip">So viele Sicherungen bleiben von jeder App und jedem Ordner. Geschützte bleiben zusätzlich.</string>
     <string name="ui_keep_folders">Solange du hier keine Zahl wählst, behält BombVault drei Sicherungen jeder App und alle Sicherungen eines Ordners.</string>

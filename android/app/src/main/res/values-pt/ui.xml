@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Matiz</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Novidades</string>
-    <string name="ui_number">Quantidade</string>
     <string name="ui_unit">Unidade</string>
     <string name="ui_privacy">Política de privacidade</string>
     <string name="ui_report_tip">Envie o relatório de erros quando relatar algo. É um arquivo ZIP que você salva onde quiser, e não contém senha, chave nem frase.</string>
@@ -668,7 +667,6 @@
     <string name="ui_copies_none">Ainda nenhuma</string>
     <string name="ui_copies_kept">guardadas: %1$d de %2$d</string>
     <string name="ui_copies_failed">Não foi possível gravar a última cópia: %1$s. O BombVault tenta de novo em uma hora.</string>
-    <string name="ui_copies_every">Dias entre cópias</string>
     <string name="ui_copies_every_tip">O BombVault verifica uma vez a cada tantos dias e faz uma cópia se algo tiver mudado desde a última.</string>
     <string name="ui_copies_at">Hora</string>
     <string name="ui_copies_at_tip">A cópia é feita neste horário, pelo relógio do computador ou do celular onde o BombVault roda. Se ele estiver desligado ou em repouso nessa hora, a cópia é feita assim que ele voltar.</string>
@@ -691,7 +689,7 @@
     <string name="ui_backup_saved">Salvo</string>
     <string name="ui_backup_fail">Não consegui alterar o backup.</string>
     <string name="ui_only_battery">Só com bateria suficiente</string>
-    <string name="ui_battery_least">No mínimo, em porcentagem</string>
+    <string name="ui_battery_least">No mínimo</string>
     <string name="ui_cond_battery">a partir de %1$d por cento de bateria</string>
     <string name="ui_keep_tip">É esta a quantidade de backups de cada app e pasta que fica. Os protegidos ficam além disso.</string>
     <string name="ui_keep_folders">Até você escolher um número aqui, o BombVault mantém três backups de cada app e todos os backups de uma pasta.</string>

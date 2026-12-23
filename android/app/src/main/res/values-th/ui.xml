@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">เฉดสี</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">มีอะไรใหม่</string>
-    <string name="ui_number">จำนวน</string>
     <string name="ui_unit">หน่วย</string>
     <string name="ui_privacy">นโยบายความเป็นส่วนตัว</string>
     <string name="ui_report_tip">ส่งรายงานข้อผิดพลาดไปด้วยเมื่อคุณแจ้งปัญหา รายงานเป็นไฟล์ ZIP ที่คุณบันทึกไว้ที่ไหนก็ได้ และไม่มีรหัสผ่าน คีย์ หรือวลีอยู่ในนั้น</string>
@@ -641,7 +640,6 @@
     <string name="ui_copies_none">ยังไม่มี</string>
     <string name="ui_copies_kept">เก็บไว้ %1$d จาก %2$d</string>
     <string name="ui_copies_failed">เขียนสำเนาสำรองล่าสุดไม่สำเร็จ: %1$s BombVault จะลองใหม่ในอีกหนึ่งชั่วโมง</string>
-    <string name="ui_copies_every">จำนวนวันระหว่างการสำรอง</string>
     <string name="ui_copies_every_tip">BombVault จะตรวจดูทุก ๆ จำนวนวันนี้ และสร้างสำเนาหากมีอะไรเปลี่ยนไปตั้งแต่ครั้งล่าสุด</string>
     <string name="ui_copies_at">เวลา</string>
     <string name="ui_copies_at_tip">สำเนาจะถูกสร้างในเวลานี้ ตามนาฬิกาของคอมพิวเตอร์หรือโทรศัพท์ที่ BombVault ทำงานอยู่ ถ้าตอนนั้นเครื่องปิดอยู่หรือพักเครื่อง สำเนาจะถูกสร้างทันทีที่เครื่องกลับมา</string>
@@ -664,7 +662,7 @@
     <string name="ui_backup_saved">บันทึกแล้ว</string>
     <string name="ui_backup_fail">เปลี่ยนข้อมูลสำรองไม่ได้</string>
     <string name="ui_only_battery">เฉพาะเมื่อแบตเตอรี่เพียงพอ</string>
-    <string name="ui_battery_least">อย่างน้อย (เปอร์เซ็นต์)</string>
+    <string name="ui_battery_least">อย่างน้อย</string>
     <string name="ui_cond_battery">เมื่อแบตเตอรี่ตั้งแต่ %1$d เปอร์เซ็นต์</string>
     <string name="ui_keep_tip">จำนวนข้อมูลสำรองที่เก็บไว้ของแต่ละแอปและโฟลเดอร์ ชุดที่ป้องกันไว้จะเก็บเพิ่มต่างหาก</string>
     <string name="ui_keep_folders">จนกว่าคุณจะเลือกตัวเลขตรงนี้ BombVault จะเก็บข้อมูลสำรองของแต่ละแอปไว้สามชุด และเก็บของโฟลเดอร์ไว้ทุกชุด</string>

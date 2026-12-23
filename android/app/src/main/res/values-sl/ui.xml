@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Odtenek</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Novosti</string>
-    <string name="ui_number">Število</string>
     <string name="ui_unit">Enota</string>
     <string name="ui_privacy">Pravilnik o zasebnosti</string>
     <string name="ui_report_tip">Ko nekaj prijaviš, pošlji zraven poročilo o napaki. To je datoteka ZIP, ki jo shraniš, kamor želiš, in ne vsebuje gesla, ključa ali fraze.</string>
@@ -680,7 +679,6 @@
     <string name="ui_copies_none">Še nobene</string>
     <string name="ui_copies_kept">hranjenih %1$d od %2$d</string>
     <string name="ui_copies_failed">Zadnje kopije ni bilo mogoče zapisati: %1$s. BombVault poskusi znova čez eno uro.</string>
-    <string name="ui_copies_every">Dni med kopijami</string>
     <string name="ui_copies_every_tip">BombVault enkrat na toliko dni pogleda in naredi kopijo, če se je od zadnje kaj spremenilo.</string>
     <string name="ui_copies_at">Čas</string>
     <string name="ui_copies_at_tip">Kopija nastane ob tem času, kot ga kaže ura računalnika ali telefona, na katerem teče BombVault. Če je takrat izklopljen ali v stanju spanja, nastane takoj, ko se spet zbudi.</string>
@@ -703,7 +701,7 @@
     <string name="ui_backup_saved">Shranjeno</string>
     <string name="ui_backup_fail">Kopije ni bilo mogoče spremeniti.</string>
     <string name="ui_only_battery">Samo z dovolj baterije</string>
-    <string name="ui_battery_least">Vsaj, v odstotkih</string>
+    <string name="ui_battery_least">Vsaj</string>
     <string name="ui_cond_battery">od %1$d odstotkov baterije</string>
     <string name="ui_keep_tip">Toliko kopij ostane za vsako aplikacijo in mapo. Zaščitene ostanejo poleg tega.</string>
     <string name="ui_keep_folders">Dokler tukaj ne izbereš številke, BombVault hrani tri kopije vsake aplikacije in vse kopije mape.</string>

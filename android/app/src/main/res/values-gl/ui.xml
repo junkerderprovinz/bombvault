@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Ton</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Novidades</string>
-    <string name="ui_number">Cantidade</string>
     <string name="ui_unit">Unidade</string>
     <string name="ui_privacy">Política de privacidade</string>
     <string name="ui_report_tip">Envía o informe de erros cando informes de algo. É un ficheiro ZIP que gardas onde queiras, e non contén contrasinal, chave nin frase.</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">Aínda ningunha</string>
     <string name="ui_copies_kept">%1$d de %2$d gardadas</string>
     <string name="ui_copies_failed">Non se puido escribir a última copia: %1$s. BombVault téntao de novo nunha hora.</string>
-    <string name="ui_copies_every">Días entre copias</string>
     <string name="ui_copies_every_tip">BombVault mira unha vez cada tantos días e fai unha copia se algo cambiou desde a última.</string>
     <string name="ui_copies_at">Hora</string>
     <string name="ui_copies_at_tip">A copia faise a esta hora, segundo o reloxo do ordenador ou do teléfono onde funciona BombVault. Se nese momento está apagado ou en repouso, faise en canto volva.</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">Gardado</string>
     <string name="ui_backup_fail">Non puiden cambiar a copia.</string>
     <string name="ui_only_battery">Só con batería suficiente</string>
-    <string name="ui_battery_least">Como mínimo, en tanto por cento</string>
+    <string name="ui_battery_least">Como mínimo</string>
     <string name="ui_cond_battery">desde o %1$d por cento de batería</string>
     <string name="ui_keep_tip">Este é o número de copias que se conservan de cada app e cartafol. As protexidas consérvanse ademais desas.</string>
     <string name="ui_keep_folders">Ata que escollas un número aquí, BombVault conserva tres copias de cada app e todas as copias dun cartafol.</string>

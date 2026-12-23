@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Нијанса</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Новости</string>
-    <string name="ui_number">Број</string>
     <string name="ui_unit">Јединица</string>
     <string name="ui_privacy">Политика приватности</string>
     <string name="ui_report_tip">Пошаљи извештај о грешци кад нешто пријављујеш. То је ZIP датотека коју чуваш где год желиш и не садржи ни лозинку, ни кључ, ни фразу.</string>
@@ -667,7 +666,6 @@
     <string name="ui_copies_none">Још нема</string>
     <string name="ui_copies_kept">чува се %1$d од %2$d</string>
     <string name="ui_copies_failed">Последња копија није могла да се запише: %1$s. BombVault покушава поново за сат времена.</string>
-    <string name="ui_copies_every">Дана између копија</string>
     <string name="ui_copies_every_tip">BombVault једном у толико дана погледа и направи копију ако се од последње нешто променило.</string>
     <string name="ui_copies_at">Време</string>
     <string name="ui_copies_at_tip">Копија се прави у ово време, по сату рачунара или телефона на ком ради BombVault. Ако је тада искључен или у стању спавања, прави се чим се врати.</string>
@@ -690,7 +688,7 @@
     <string name="ui_backup_saved">Сачувано</string>
     <string name="ui_backup_fail">Бекап није могао да се промени.</string>
     <string name="ui_only_battery">Само уз довољно батерије</string>
-    <string name="ui_battery_least">Најмање, у процентима</string>
+    <string name="ui_battery_least">Најмање</string>
     <string name="ui_cond_battery">од %1$d процената батерије</string>
     <string name="ui_keep_tip">Оволико бекапа остаје за сваку апликацију и фасциклу. Заштићени остају поред тога.</string>
     <string name="ui_keep_folders">Док овде не изабереш број, BombVault чува три бекапа сваке апликације и све бекапе фасцикле.</string>

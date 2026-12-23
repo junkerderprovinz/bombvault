@@ -159,7 +159,7 @@ private fun SchedulePage(c: AppController) = SubPage(c, stringResource(R.string.
             SwitchRow(stringResource(R.string.ui_only_battery), c.minBattery > 0, { c.setMinBattery(if (it) USUAL_BATTERY else 0) })
             Reveal(c.minBattery > 0) {
                 val least = stringResource(R.string.ui_battery_least)
-                FormRow(least) { NumberField(least, c.minBattery, max = 100) { c.setMinBattery(it) } }
+                FormRow(least) { NumberField(least, c.minBattery, max = 100, unit = "%") { c.setMinBattery(it) } }
             }
         }
     }
@@ -191,19 +191,17 @@ private fun ColumnScope.TimingFields(c: AppController) {
         )
     }
     Reveal(t.rhythm == Rhythm.Every) {
-        FormRow(stringResource(R.string.ui_sched_often)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
-                NumberField(stringResource(R.string.ui_number), t.count) { c.setTiming(c.timing.copy(count = it)) }
-                Dropdown(
-                    stringResource(R.string.ui_unit),
-                    listOf(
-                        Choice(Span.Hours, stringResource(R.string.ui_hours)),
-                        Choice(Span.Days, stringResource(R.string.ui_days)),
-                        Choice(Span.Weeks, stringResource(R.string.ui_weeks)),
-                    ),
-                    t.span, { c.setTiming(t.copy(span = it)) }, Modifier.width(132.dp),
-                )
-            }
+        val often = stringResource(R.string.ui_sched_often)
+        FormRow(often) {
+            AmountField(
+                often, t.count,
+                listOf(
+                    Choice(Span.Hours, stringResource(R.string.ui_hours)),
+                    Choice(Span.Days, stringResource(R.string.ui_days)),
+                    Choice(Span.Weeks, stringResource(R.string.ui_weeks)),
+                ),
+                t.span, { c.setTiming(t.copy(span = it)) },
+            ) { c.setTiming(c.timing.copy(count = it)) }
         }
     }
     Reveal(t.rhythm == Rhythm.Weekdays) {
@@ -353,15 +351,13 @@ private fun LockPage(c: AppController, host: HostState) = SubPage(c, stringResou
                 Dropdown(label, LockAfter.CHOICES.map { Choice(it, lockAfterName(it)) }, after.choice, { c.setLockAfter(after.copy(choice = it)) })
             }
             Reveal(after.choice == LockAfter.CUSTOM) {
-                FormRow(stringResource(R.string.ui_lock_own)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-                        NumberField(stringResource(R.string.ui_number), after.count) { c.setLockAfter(c.lockAfter.copy(count = it)) }
-                        Dropdown(
-                            stringResource(R.string.ui_unit),
-                            listOf(Choice(false, stringResource(R.string.ui_minutes)), Choice(true, stringResource(R.string.ui_hours))),
-                            after.hours, { c.setLockAfter(after.copy(hours = it)) }, Modifier.width(132.dp),
-                        )
-                    }
+                val own = stringResource(R.string.ui_lock_own)
+                FormRow(own) {
+                    AmountField(
+                        own, after.count,
+                        listOf(Choice(false, stringResource(R.string.ui_minutes)), Choice(true, stringResource(R.string.ui_hours))),
+                        after.hours, { c.setLockAfter(after.copy(hours = it)) },
+                    ) { c.setLockAfter(c.lockAfter.copy(count = it)) }
                 }
             }
         }

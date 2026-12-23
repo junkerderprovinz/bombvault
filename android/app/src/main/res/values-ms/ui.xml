@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Rona</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Apa yang baharu</string>
-    <string name="ui_number">Bilangan</string>
     <string name="ui_unit">Unit</string>
     <string name="ui_privacy">Dasar privasi</string>
     <string name="ui_report_tip">Sertakan laporan pepijat apabila anda melaporkan sesuatu. Ia fail ZIP yang anda simpan di mana sahaja, dan tidak mengandungi sebarang kata laluan, kunci atau frasa.</string>
@@ -641,7 +640,6 @@
     <string name="ui_copies_none">Belum ada</string>
     <string name="ui_copies_kept">%1$d daripada %2$d disimpan</string>
     <string name="ui_copies_failed">Sandaran terakhir tidak dapat ditulis: %1$s. BombVault akan cuba lagi dalam masa sejam.</string>
-    <string name="ui_copies_every">Hari antara sandaran</string>
     <string name="ui_copies_every_tip">BombVault menyemak sekali setiap sekian hari dan membuat salinan jika ada yang berubah sejak salinan terakhir.</string>
     <string name="ui_copies_at">Masa</string>
     <string name="ui_copies_at_tip">Salinan dibuat pada masa ini, mengikut jam komputer atau telefon tempat BombVault berjalan. Jika ia dimatikan atau tidur pada masa itu, salinan dibuat sebaik sahaja ia kembali.</string>
@@ -664,7 +662,7 @@
     <string name="ui_backup_saved">Disimpan</string>
     <string name="ui_backup_fail">Saya tidak dapat mengubah sandaran itu.</string>
     <string name="ui_only_battery">Hanya dengan bateri yang cukup</string>
-    <string name="ui_battery_least">Sekurang-kurangnya, dalam peratus</string>
+    <string name="ui_battery_least">Sekurang-kurangnya</string>
     <string name="ui_cond_battery">daripada %1$d peratus bateri</string>
     <string name="ui_keep_tip">Sebanyak inilah sandaran setiap apl dan folder yang kekal. Yang dilindungi kekal sebagai tambahan.</string>
     <string name="ui_keep_folders">Sehingga anda memilih nombor di sini, BombVault menyimpan tiga sandaran bagi setiap apl dan semua sandaran folder.</string>

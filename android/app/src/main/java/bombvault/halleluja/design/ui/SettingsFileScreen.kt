@@ -78,8 +78,8 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
             copies.failed?.let { GlimNotice(stringResource(R.string.ui_copies_failed, it), tone = GlimNoticeTone.Fail) }
             Reveal(copies.plan.on) {
                 val plan = copies.plan
-                FormRow(stringResource(R.string.ui_copies_every), stringResource(R.string.ui_copies_every_tip)) {
-                    NumberField(stringResource(R.string.ui_copies_every), plan.everyDays) { n -> change { setPlan(state.value.plan.copy(everyDays = n)) } }
+                FormRow(stringResource(R.string.ui_sched_often), stringResource(R.string.ui_copies_every_tip)) {
+                    NumberField(stringResource(R.string.ui_sched_often), plan.everyDays, unit = stringResource(R.string.ui_days)) { n -> change { setPlan(state.value.plan.copy(everyDays = n)) } }
                 }
                 FormRow(stringResource(R.string.ui_copies_at), stringResource(R.string.ui_copies_at_tip)) {
                     Box { TimePicker(plan.minutes) { m -> change { setPlan(state.value.plan.copy(minutes = m)) } } }

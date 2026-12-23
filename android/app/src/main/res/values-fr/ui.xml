@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Teinte</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Nouveautés</string>
-    <string name="ui_number">Nombre</string>
     <string name="ui_unit">Unité</string>
     <string name="ui_privacy">Politique de confidentialité</string>
     <string name="ui_report_tip">Joins le rapport de bug quand tu signales quelque chose. C\'est un fichier ZIP que tu enregistres où tu veux, et il ne contient ni mot de passe, ni clé, ni phrase.</string>
@@ -668,7 +667,6 @@
     <string name="ui_copies_none">Aucune pour l\'instant</string>
     <string name="ui_copies_kept">conservées : %1$d sur %2$d</string>
     <string name="ui_copies_failed">La dernière sauvegarde n\'a pas pu être écrite : %1$s. BombVault réessaie dans une heure.</string>
-    <string name="ui_copies_every">Jours entre deux sauvegardes</string>
     <string name="ui_copies_every_tip">BombVault vérifie une fois tous les tant de jours et fait une copie si quelque chose a changé depuis la dernière.</string>
     <string name="ui_copies_at">Heure</string>
     <string name="ui_copies_at_tip">La copie est faite à cette heure, selon l\'horloge de l\'ordinateur ou du téléphone où tourne BombVault. S\'il est éteint ou en veille à ce moment-là, elle est faite dès son retour.</string>
@@ -691,7 +689,7 @@
     <string name="ui_backup_saved">Enregistré</string>
     <string name="ui_backup_fail">Je n\'ai pas pu modifier la sauvegarde.</string>
     <string name="ui_only_battery">Seulement avec assez de batterie</string>
-    <string name="ui_battery_least">Au moins, en pour cent</string>
+    <string name="ui_battery_least">Au moins</string>
     <string name="ui_cond_battery">à partir de %1$d pour cent de batterie</string>
     <string name="ui_keep_tip">C\'est le nombre de sauvegardes gardées pour chaque appli et chaque dossier. Les sauvegardes protégées restent en plus.</string>
     <string name="ui_keep_folders">Tant que tu ne choisis pas de nombre ici, BombVault garde trois sauvegardes de chaque appli et toutes les sauvegardes d\'un dossier.</string>

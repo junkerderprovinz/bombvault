@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Nijansa</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Novosti</string>
-    <string name="ui_number">Broj</string>
     <string name="ui_unit">Jedinica</string>
     <string name="ui_privacy">Pravila o privatnosti</string>
     <string name="ui_report_tip">Pošalji izvješće o greški kad nešto prijavljuješ. To je ZIP datoteka koju spremaš gdje god želiš i ne sadrži ni lozinku, ni ključ, ni frazu.</string>
@@ -667,7 +666,6 @@
     <string name="ui_copies_none">Još nijedna</string>
     <string name="ui_copies_kept">čuva se %1$d od %2$d</string>
     <string name="ui_copies_failed">Zadnju kopiju nije bilo moguće zapisati: %1$s. BombVault pokušava ponovno za sat vremena.</string>
-    <string name="ui_copies_every">Dana između kopija</string>
     <string name="ui_copies_every_tip">BombVault provjerava jednom u toliko dana i izrađuje kopiju ako se od prošle nešto promijenilo.</string>
     <string name="ui_copies_at">Vrijeme</string>
     <string name="ui_copies_at_tip">Kopija se izrađuje u ovo vrijeme, po satu računala ili telefona na kojem BombVault radi. Ako je tada isključen ili u stanju mirovanja, izrađuje se čim se vrati.</string>
@@ -690,7 +688,7 @@
     <string name="ui_backup_saved">Spremljeno</string>
     <string name="ui_backup_fail">Kopija se nije mogla promijeniti.</string>
     <string name="ui_only_battery">Samo uz dovoljno baterije</string>
-    <string name="ui_battery_least">Najmanje, u postocima</string>
+    <string name="ui_battery_least">Najmanje</string>
     <string name="ui_cond_battery">od %1$d posto baterije</string>
     <string name="ui_keep_tip">Toliko kopija svake aplikacije i mape ostaje. Zaštićene ostaju povrh toga.</string>
     <string name="ui_keep_folders">Dok ovdje ne odabereš broj, BombVault čuva tri kopije svake aplikacije i sve kopije mape.</string>

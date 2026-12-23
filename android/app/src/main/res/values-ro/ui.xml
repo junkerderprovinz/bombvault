@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Nuanță</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Noutăți</string>
-    <string name="ui_number">Număr</string>
     <string name="ui_unit">Unitate</string>
     <string name="ui_privacy">Politica de confidențialitate</string>
     <string name="ui_report_tip">Trimite raportul de erori când raportezi ceva. E un fișier ZIP pe care îl salvezi unde vrei și nu conține nicio parolă, nicio cheie sau frază.</string>
@@ -667,7 +666,6 @@
     <string name="ui_copies_none">Încă niciuna</string>
     <string name="ui_copies_kept">%1$d din %2$d păstrate</string>
     <string name="ui_copies_failed">Ultima copie nu a putut fi scrisă: %1$s. BombVault încearcă din nou peste o oră.</string>
-    <string name="ui_copies_every">Zile între copii</string>
     <string name="ui_copies_every_tip">BombVault verifică o dată la atâtea zile și face o copie dacă s-a schimbat ceva de la ultima.</string>
     <string name="ui_copies_at">Ora</string>
     <string name="ui_copies_at_tip">Copia se face la această oră, după ceasul calculatorului sau al telefonului pe care rulează BombVault. Dacă atunci este oprit sau în repaus, copia se face imediat ce revine.</string>
@@ -690,7 +688,7 @@
     <string name="ui_backup_saved">Salvat</string>
     <string name="ui_backup_fail">Nu am putut modifica copia.</string>
     <string name="ui_only_battery">Doar cu baterie suficientă</string>
-    <string name="ui_battery_least">Cel puțin, în procente</string>
+    <string name="ui_battery_least">Cel puțin</string>
     <string name="ui_cond_battery">de la %1$d la sută baterie</string>
     <string name="ui_keep_tip">Atâtea copii din fiecare aplicație și dosar rămân. Cele protejate rămân pe deasupra.</string>
     <string name="ui_keep_folders">Până alegi aici un număr, BombVault păstrează trei copii pentru fiecare aplicație și toate copiile unui dosar.</string>

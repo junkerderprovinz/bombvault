@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Tint</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Nieuw</string>
-    <string name="ui_number">Aantal</string>
     <string name="ui_unit">Eenheid</string>
     <string name="ui_privacy">Privacybeleid</string>
     <string name="ui_report_tip">Stuur het foutrapport mee als je iets meldt. Het is een ZIP-bestand dat je opslaat waar je wilt, en er staat geen wachtwoord, sleutel of frase in.</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">Nog geen</string>
     <string name="ui_copies_kept">%1$d van %2$d bewaard</string>
     <string name="ui_copies_failed">De laatste back-up kon niet worden geschreven: %1$s. BombVault probeert het over een uur opnieuw.</string>
-    <string name="ui_copies_every">Dagen tussen back-ups</string>
     <string name="ui_copies_every_tip">BombVault kijkt eens in zoveel dagen en maakt een kopie als er sinds de vorige iets veranderd is.</string>
     <string name="ui_copies_at">Tijdstip</string>
     <string name="ui_copies_at_tip">De kopie wordt op dit tijdstip gemaakt, volgens de klok van de computer of telefoon waarop BombVault draait. Staat die dan uit of slaapt hij, dan wordt de kopie gemaakt zodra hij terug is.</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">Opgeslagen</string>
     <string name="ui_backup_fail">Ik kon de back-up niet wijzigen.</string>
     <string name="ui_only_battery">Alleen met genoeg batterij</string>
-    <string name="ui_battery_least">Minimaal, in procenten</string>
+    <string name="ui_battery_least">Minimaal</string>
     <string name="ui_cond_battery">vanaf %1$d procent batterij</string>
     <string name="ui_keep_tip">Zoveel back-ups van elke app en map blijven bewaard. Beveiligde komen daar nog bij.</string>
     <string name="ui_keep_folders">Zolang je hier geen getal kiest, bewaart BombVault drie back-ups van elke app en alle back-ups van een map.</string>

@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Rona</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Yang baru</string>
-    <string name="ui_number">Jumlah</string>
     <string name="ui_unit">Satuan</string>
     <string name="ui_privacy">Kebijakan privasi</string>
     <string name="ui_report_tip">Sertakan laporan bug saat kamu melaporkan sesuatu. Laporannya berupa file ZIP yang kamu simpan di mana saja, dan tidak berisi kata sandi, kunci, atau frasa.</string>
@@ -641,7 +640,6 @@
     <string name="ui_copies_none">Belum ada</string>
     <string name="ui_copies_kept">%1$d dari %2$d disimpan</string>
     <string name="ui_copies_failed">Cadangan terakhir tidak bisa ditulis: %1$s. BombVault mencoba lagi dalam satu jam.</string>
-    <string name="ui_copies_every">Hari di antara cadangan</string>
     <string name="ui_copies_every_tip">BombVault memeriksa sekali dalam sekian hari ini dan membuat salinan kalau ada yang berubah sejak salinan terakhir.</string>
     <string name="ui_copies_at">Jam</string>
     <string name="ui_copies_at_tip">Salinan dibuat pada jam ini, menurut jam komputer atau ponsel tempat BombVault berjalan. Kalau saat itu perangkatnya mati atau tidur, salinan dibuat begitu perangkatnya menyala lagi.</string>
@@ -664,7 +662,7 @@
     <string name="ui_backup_saved">Tersimpan</string>
     <string name="ui_backup_fail">Aku tidak bisa mengubah cadangan itu.</string>
     <string name="ui_only_battery">Hanya jika baterai cukup</string>
-    <string name="ui_battery_least">Minimal, dalam persen</string>
+    <string name="ui_battery_least">Minimal</string>
     <string name="ui_cond_battery">mulai baterai %1$d persen</string>
     <string name="ui_keep_tip">Sebanyak ini cadangan tiap aplikasi dan folder yang disimpan. Yang dilindungi tetap disimpan di luar jumlah itu.</string>
     <string name="ui_keep_folders">Sebelum kamu memilih angka di sini, BombVault menyimpan tiga cadangan tiap aplikasi dan semua cadangan folder.</string>

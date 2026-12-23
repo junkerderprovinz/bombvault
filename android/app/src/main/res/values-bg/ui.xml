@@ -473,7 +473,6 @@
     <string name="ui_pick_hue">Нюанс</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">Новости</string>
-    <string name="ui_number">Брой</string>
     <string name="ui_unit">Единица</string>
     <string name="ui_privacy">Политика за поверителност</string>
     <string name="ui_report_tip">Прати доклада за грешки, когато съобщаваш за нещо. Той е ZIP файл, който запазваш където искаш, и не съдържа нито парола, нито ключ, нито фраза.</string>
@@ -654,7 +653,6 @@
     <string name="ui_copies_none">Още няма</string>
     <string name="ui_copies_kept">пазени %1$d от %2$d</string>
     <string name="ui_copies_failed">Последното копие не можа да бъде записано: %1$s. BombVault ще опита отново след час.</string>
-    <string name="ui_copies_every">Дни между копията</string>
     <string name="ui_copies_every_tip">BombVault проверява веднъж на толкова дни и прави копие, ако нещо се е променило от последното.</string>
     <string name="ui_copies_at">Час</string>
     <string name="ui_copies_at_tip">Копието се прави в този час по часовника на компютъра или телефона, на който работи BombVault. Ако тогава е изключен или заспал, копието се прави веднага щом се върне.</string>
@@ -677,7 +675,7 @@
     <string name="ui_backup_saved">Запазено</string>
     <string name="ui_backup_fail">Не успях да променя архива.</string>
     <string name="ui_only_battery">Само при достатъчно батерия</string>
-    <string name="ui_battery_least">Поне, в проценти</string>
+    <string name="ui_battery_least">Поне</string>
     <string name="ui_cond_battery">от %1$d процента батерия</string>
     <string name="ui_keep_tip">Толкова архива остават за всяко приложение и папка. Защитените остават отделно от тях.</string>
     <string name="ui_keep_folders">Докато не избереш число тук, BombVault пази три архива на всяко приложение и всички архиви на папка.</string>
