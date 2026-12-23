@@ -112,7 +112,16 @@ export function PhoneAppCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"];
           newId="apps-obtainium"
         />
         <ApkButton t={t} href={apk} />
-        {release && <span className="glim-num glim-version-number ms-auto">{release}</span>}
+        {release && (
+          <a
+            href={`${REPO}/releases/tag/v${release}`}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="glim-num glim-version-number ms-auto"
+          >
+            {release}
+          </a>
+        )}
       </div>
     </Card>
   );

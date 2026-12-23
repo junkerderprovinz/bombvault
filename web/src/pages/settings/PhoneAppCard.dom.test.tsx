@@ -57,12 +57,12 @@ describe("PhoneAppCard", () => {
   });
   afterEach(cleanup);
 
-  it("gives the running release's APK and names that release in plain text", async () => {
+  it("gives the running release's APK and links that release from its number", async () => {
     await renderCard();
     expect(screen.getByRole("link", { name: "Android APK" }).getAttribute("href")).toBe(
       `${REPO}/releases/download/v9.8.0/bombvault-android.apk`
     );
-    expect(screen.getByText("9.8.0").closest("a, button")).toBeNull();
+    expect(screen.getByRole("link", { name: "9.8.0" }).getAttribute("href")).toBe(`${REPO}/releases/tag/v9.8.0`);
   });
 
   it("gives the latest APK and no number to a server that is no release", async () => {
