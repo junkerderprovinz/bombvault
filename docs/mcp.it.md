@@ -52,7 +52,7 @@ Gli avvii tramite l'[API](api.md#errors) e da [Home Assistant](api.md#home-assis
 
 ## Attivarlo {#switch-on}
 
-1. Apri **Impostazioni, Integrazioni, Server MCP**, fai clic su **Scegli un client** e scegli il tuo nella finestra. La ricerca in alto a destra lo trova per nome. Un client che non è nell'elenco si collega tramite **Altro client**.
+1. Apri **Impostazioni, Integrazioni, Client collegati**, fai clic su **Scegli un client** e scegli il tuo nella finestra. La ricerca in alto a destra lo trova per nome. Un client che non è nell'elenco si collega tramite **Altro client**.
 2. In **Chiave** lascia **Nuova chiave** e il nome proposto, cioè quello del client, oppure scrivine uno che dica dove si usa la chiave, per esempio «Claude Code sul portatile». Una chiave per client ti permette di revocarne una senza toccare le altre. **Chiave esistente** dà al client una chiave che hai creato prima.
 3. Attiva **Consenti di avviare backup** per una chiave che deve poter avviare backup. Senza, può solo leggere. Puoi cambiarlo più tardi nei **Dettagli** della chiave, e la modifica vale dalla richiesta successiva dell'assistente, senza riconnessione.
 4. Fai clic su **Crea chiave**. La chiave viene mostrata una volta sola. BombVault ne conserva solo un'impronta e non può mostrarla di nuovo, quindi copiala adesso. Se chiudi la finestra prima che il client abbia usato la chiave, la scheda continua a mostrarla finché non confermi di averla copiata.
@@ -61,7 +61,7 @@ Senza password di accesso l'interfaccia web stessa è aperta a tutta la tua rete
 
 ## Le tue chiavi e il loro registro {#keys}
 
-Ogni chiave ha una riga sua sotto **Chiavi e client connessi**. Mostra il nome della chiave, se può avviare backup o solo leggere, gli ultimi quattro caratteri della chiave, quando è stata creata o sostituita l'ultima volta, e quando un client l'ha usata l'ultima volta. **Dettagli** apre una finestra in cui rinomini la chiave, ne cambi il permesso, la sostituisci o la revochi, e che mostra quante chiamate ha fatto oggi. Una chiave revocata passa nell'elenco delle chiavi revocate, dove puoi eliminarla per sempre quando nessuna esecuzione nella cronologia la nomina più.
+Ogni chiave ha una riga sua sotto **Client collegati**. Mostra il nome della chiave, se può avviare backup o solo leggere, gli ultimi quattro caratteri della chiave, quando è stata creata o sostituita l'ultima volta, e quando un client l'ha usata l'ultima volta. **Dettagli** apre una finestra in cui rinomini la chiave, ne cambi il permesso, la sostituisci o la revochi, e che mostra quante chiamate ha fatto oggi. Una chiave revocata passa nell'elenco delle chiavi revocate, dove puoi eliminarla per sempre quando nessuna esecuzione nella cronologia la nomina più.
 
 Accanto al nome, la riga mostra il logo del client per cui la chiave è stata creata. Una chiave creata tramite **Altro client**, o prima che la scheda elencasse i client, mostra invece una chiave.
 

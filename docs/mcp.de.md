@@ -52,7 +52,7 @@ Starts über die [API](api.md#errors) und von [Home Assistant](api.md#home-assis
 
 ## Einschalten {#switch-on}
 
-1. Öffne **Einstellungen, Anbindungen, MCP-Server**, klicke auf **Client wählen** und wähle deinen im Fenster. Die Suche oben rechts findet ihn nach Namen. Ein Client, der nicht aufgelistet ist, verbindet sich über **Anderer Client**.
+1. Öffne **Einstellungen, Anbindungen, Verbundene Clients**, klicke auf **Client wählen** und wähle deinen im Fenster. Die Suche oben rechts findet ihn nach Namen. Ein Client, der nicht aufgelistet ist, verbindet sich über **Anderer Client**.
 2. Lass unter **Schlüssel** **Neuer Schlüssel** und den vorgeschlagenen Namen stehen, der der des Clients ist, oder tippe einen ein, der sagt, wo der Schlüssel genutzt wird, zum Beispiel „Claude Code auf dem Laptop“. Ein Schlüssel pro Client lässt dich einen entziehen, ohne die anderen anzufassen. **Vorhandener Schlüssel** gibt dem Client einen Schlüssel, den du früher angelegt hast.
 3. Schalte **Sicherungen starten erlauben** für einen Schlüssel ein, der Sicherungen starten können soll. Ohne das kann der Schlüssel nur lesen. Du kannst es später in den **Details** des Schlüssels ändern, und die Änderung gilt für die nächste Anfrage des Assistenten ohne neue Verbindung.
 4. Klicke auf **Schlüssel anlegen**. Der Schlüssel wird einmal angezeigt. BombVault behält nur einen Fingerabdruck davon und kann ihn nicht erneut zeigen, kopiere ihn also jetzt. Schließt du das Fenster, bevor der Client den Schlüssel genutzt hat, zeigt die Karte ihn weiter, bis du bestätigst, dass du ihn kopiert hast.
@@ -61,7 +61,7 @@ Ohne Login-Passwort steht die Weboberfläche selbst jedem in deinem Netzwerk off
 
 ## Deine Schlüssel und ihr Protokoll {#keys}
 
-Jeder Schlüssel hat unter **Schlüssel und angemeldete Clients** eine eigene Zeile. Sie zeigt den Namen des Schlüssels, ob er Sicherungen starten darf oder nur lesen, die letzten vier Zeichen des Schlüssels, wann er angelegt oder zuletzt ersetzt wurde und wann ein Client ihn zuletzt genutzt hat. **Details** öffnet ein Fenster, in dem du den Schlüssel umbenennst, seine Berechtigung änderst, ihn ersetzt oder entziehst und das zeigt, wie viele Aufrufe er heute gemacht hat. Ein entzogener Schlüssel wandert in die Liste der entzogenen Schlüssel, wo du ihn endgültig löschen kannst, sobald ihn kein Lauf im Verlauf mehr nennt.
+Jeder Schlüssel hat unter **Verbundene Clients** eine eigene Zeile. Sie zeigt den Namen des Schlüssels, ob er Sicherungen starten darf oder nur lesen, die letzten vier Zeichen des Schlüssels, wann er angelegt oder zuletzt ersetzt wurde und wann ein Client ihn zuletzt genutzt hat. **Details** öffnet ein Fenster, in dem du den Schlüssel umbenennst, seine Berechtigung änderst, ihn ersetzt oder entziehst und das zeigt, wie viele Aufrufe er heute gemacht hat. Ein entzogener Schlüssel wandert in die Liste der entzogenen Schlüssel, wo du ihn endgültig löschen kannst, sobald ihn kein Lauf im Verlauf mehr nennt.
 
 Neben ihrem Namen zeigt die Zeile das Zeichen des Clients, für den der Schlüssel gemacht wurde. Ein Schlüssel, der über **Anderer Client** oder vor der Client-Auswahl der Karte angelegt wurde, zeigt stattdessen einen Schlüssel.
 

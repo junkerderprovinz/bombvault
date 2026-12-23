@@ -3150,6 +3150,7 @@ const is: Partial<Translations> = {
   "mcp.showOnce": "Afritaðu hann núna. BombVault geymir aðeins fingrafar af honum og getur ekki sýnt hann aftur.",
   "mcp.copyKey": "Afrita lykil",
   "mcp.dismissKey": "Ég afritaði hann",
+  "mcp.clientsTitle": "Tengdir biðlarar",
   "mcp.snippetsLabel": "Tengja biðlara",
   "mcp.chooseClient": "Velja biðlara",
   "mcp.search": "Leita að biðlurum",

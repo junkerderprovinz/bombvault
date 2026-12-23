@@ -3135,6 +3135,7 @@ const sr: Partial<Translations> = {
   "mcp.showOnce": "Копирај га одмах. BombVault чува само његов отисак и не може га поново приказати.",
   "mcp.copyKey": "Копирај кључ",
   "mcp.dismissKey": "Копирао сам га",
+  "mcp.clientsTitle": "Повезани клијенти",
   "mcp.snippetsLabel": "Повежи клијента",
   "mcp.chooseClient": "Изабери клијента",
   "mcp.search": "Претражи клијенте",

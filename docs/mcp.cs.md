@@ -52,7 +52,7 @@ Spuštění přes [API](api.md#errors) a z [Home Assistant](api.md#home-assistan
 
 ## Zapnutí {#switch-on}
 
-1. Otevři **Nastavení, Integrace, Server MCP**, klikni na **Vybrat klienta** a v okně vyber svého. Vyhledávání vpravo nahoře ho najde podle názvu. Klient, který v seznamu není, se připojí přes **Jiný klient**.
+1. Otevři **Nastavení, Integrace, Připojení klienti**, klikni na **Vybrat klienta** a v okně vyber svého. Vyhledávání vpravo nahoře ho najde podle názvu. Klient, který v seznamu není, se připojí přes **Jiný klient**.
 2. V části **Klíč** nech **Nový klíč** a navržený název, tedy název klienta, nebo napiš takový, který říká, kde se klíč používá, například „Claude Code na notebooku“. Jeden klíč na klienta ti dovolí jeden odvolat, aniž bys sahal na ostatní. **Existující klíč** dá klientovi klíč, který jsi vytvořil dřív.
 3. Zapni **Povolit spouštění záloh** u klíče, který má moci spouštět zálohy. Bez toho může jen číst. Později to můžeš změnit v **Podrobnostech** klíče a změna platí od dalšího požadavku asistenta, bez nového připojení.
 4. Klikni na **Vytvořit klíč**. Klíč se zobrazí jen jednou. BombVault si nechává jen jeho otisk a znovu ho ukázat nedokáže, takže si ho hned zkopíruj. Když zavřeš okno dřív, než klient klíč použije, karta ho dál ukazuje, dokud nepotvrdíš, že sis ho zkopíroval.
@@ -61,7 +61,7 @@ Bez přihlašovacího hesla je samotné webové rozhraní otevřené všem ve tv
 
 ## Tvoje klíče a jejich protokol {#keys}
 
-Každý klíč má vlastní řádek pod **Klíče a přihlášení klienti**. Ukazuje název klíče, zda smí spouštět zálohy, nebo jen čte, poslední čtyři znaky klíče, kdy byl vytvořen nebo naposledy nahrazen a kdy ho klient naposledy použil. **Podrobnosti** otevřou okno, ve kterém klíč přejmenuješ, změníš jeho oprávnění, nahradíš ho nebo zneplatníš a které ukazuje, kolik volání dnes udělal. Zneplatněný klíč se přesune do seznamu zneplatněných klíčů, kde ho můžeš natrvalo smazat, jakmile ho už žádný běh v historii neuvádí.
+Každý klíč má vlastní řádek pod **Připojení klienti**. Ukazuje název klíče, zda smí spouštět zálohy, nebo jen čte, poslední čtyři znaky klíče, kdy byl vytvořen nebo naposledy nahrazen a kdy ho klient naposledy použil. **Podrobnosti** otevřou okno, ve kterém klíč přejmenuješ, změníš jeho oprávnění, nahradíš ho nebo zneplatníš a které ukazuje, kolik volání dnes udělal. Zneplatněný klíč se přesune do seznamu zneplatněných klíčů, kde ho můžeš natrvalo smazat, jakmile ho už žádný běh v historii neuvádí.
 
 Vedle názvu ukazuje řádek logo klienta, pro kterého byl klíč vytvořen. Klíč vytvořený přes **Jiný klient**, nebo dřív, než karta klienty vypisovala, ukazuje místo toho klíč.
 

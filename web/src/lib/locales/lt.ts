@@ -3150,6 +3150,7 @@ const lt: Partial<Translations> = {
   "mcp.showOnce": "Nusikopijuok jį dabar. BombVault saugo tik jo atspaudą ir parodyti iš naujo negali.",
   "mcp.copyKey": "Kopijuoti raktą",
   "mcp.dismissKey": "Nusikopijavau",
+  "mcp.clientsTitle": "Prijungti klientai",
   "mcp.snippetsLabel": "Prijungti klientą",
   "mcp.chooseClient": "Pasirinkti klientą",
   "mcp.search": "Ieškoti klientų",

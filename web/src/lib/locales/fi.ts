@@ -2610,6 +2610,7 @@ const fi: Partial<Translations> = {
   "mcp.showOnce": "Kopioi se nyt. BombVault säilyttää siitä vain sormenjäljen eikä voi näyttää sitä uudelleen.",
   "mcp.copyKey": "Kopioi avain",
   "mcp.dismissKey": "Kopioin sen",
+  "mcp.clientsTitle": "Yhdistetyt asiakasohjelmat",
   "mcp.snippetsLabel": "Yhdistä asiakasohjelma",
   "mcp.chooseClient": "Valitse asiakasohjelma",
   "mcp.search": "Hae asiakasohjelmia",

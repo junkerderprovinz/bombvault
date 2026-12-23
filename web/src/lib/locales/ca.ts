@@ -3150,6 +3150,7 @@ const ca: Partial<Translations> = {
   "mcp.showOnce": "Copia-la ara. El BombVault només en guarda una empremta i no la pot tornar a mostrar.",
   "mcp.copyKey": "Copia la clau",
   "mcp.dismissKey": "Ja l'he copiada",
+  "mcp.clientsTitle": "Clients connectats",
   "mcp.snippetsLabel": "Connecta un client",
   "mcp.chooseClient": "Tria un client",
   "mcp.search": "Cerca clients",

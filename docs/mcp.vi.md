@@ -52,7 +52,7 @@ Các lần bắt đầu qua [API](api.md#errors) và từ [Home Assistant](api.m
 
 ## Bật tính năng {#switch-on}
 
-1. Mở **Cài đặt, Tích hợp, Máy chủ MCP**, bấm **Chọn máy khách** rồi chọn máy khách của bạn trong cửa sổ. Ô tìm kiếm ở góc trên bên phải tìm theo tên. Máy khách không có trong danh sách kết nối qua **Máy khách khác**.
+1. Mở **Cài đặt, Tích hợp, Máy khách đã kết nối**, bấm **Chọn máy khách** rồi chọn máy khách của bạn trong cửa sổ. Ô tìm kiếm ở góc trên bên phải tìm theo tên. Máy khách không có trong danh sách kết nối qua **Máy khách khác**.
 2. Trong **Khóa**, giữ **Khóa mới** và tên được đề xuất, tức tên của máy khách, hoặc gõ một tên cho biết khóa dùng ở đâu, ví dụ "Claude Code trên laptop". Mỗi máy khách một khóa giúp bạn thu hồi một khóa mà không động đến các khóa khác. **Khóa hiện có** cấp cho máy khách một khóa bạn đã tạo trước đó.
 3. Bật **Cho phép bắt đầu sao lưu** cho khóa cần bắt đầu được bản sao lưu. Nếu không, khóa chỉ đọc được. Bạn có thể đổi sau trong **Chi tiết** của khóa, và thay đổi có hiệu lực từ yêu cầu tiếp theo của trợ lý mà không cần kết nối lại.
 4. Bấm **Tạo khóa**. Khóa chỉ hiện một lần. BombVault chỉ giữ dấu vân của khóa và không thể hiện lại nó, nên hãy sao chép ngay. Nếu bạn đóng cửa sổ trước khi máy khách dùng khóa, thẻ vẫn tiếp tục hiện khóa cho đến khi bạn xác nhận đã sao chép.
@@ -61,7 +61,7 @@ Khi không có mật khẩu đăng nhập, chính giao diện web đã mở cho 
 
 ## Các khóa của bạn và nhật ký của chúng {#keys}
 
-Mỗi khóa có một hàng riêng dưới **Khóa và các client đã đăng nhập**. Hàng hiển thị tên khóa, khóa được phép bắt đầu sao lưu hay chỉ đọc, bốn ký tự cuối của khóa, thời điểm tạo hoặc thay thế gần nhất và lần gần nhất một ứng dụng khách dùng nó. **Chi tiết** mở một cửa sổ nơi bạn đổi tên khóa, đổi quyền, thay thế hoặc thu hồi khóa, và cửa sổ đó cho biết số lượt gọi hôm nay. Khóa đã thu hồi chuyển sang danh sách khóa đã thu hồi, và bạn có thể xóa hẳn nó ở đó khi không còn lần chạy nào trong lịch sử nhắc đến nó.
+Mỗi khóa có một hàng riêng dưới **Máy khách đã kết nối**. Hàng hiển thị tên khóa, khóa được phép bắt đầu sao lưu hay chỉ đọc, bốn ký tự cuối của khóa, thời điểm tạo hoặc thay thế gần nhất và lần gần nhất một ứng dụng khách dùng nó. **Chi tiết** mở một cửa sổ nơi bạn đổi tên khóa, đổi quyền, thay thế hoặc thu hồi khóa, và cửa sổ đó cho biết số lượt gọi hôm nay. Khóa đã thu hồi chuyển sang danh sách khóa đã thu hồi, và bạn có thể xóa hẳn nó ở đó khi không còn lần chạy nào trong lịch sử nhắc đến nó.
 
 Cạnh tên, hàng hiện logo của máy khách mà khóa được tạo cho. Khóa tạo qua **Máy khách khác**, hoặc trước khi thẻ liệt kê máy khách, sẽ hiện biểu tượng chiếc khóa thay vào đó.
 

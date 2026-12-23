@@ -2611,6 +2611,7 @@ const th: Partial<Translations> = {
   "mcp.showOnce": "คัดลอกตอนนี้เลย BombVault เก็บเพียงลายนิ้วมือของคีย์ และแสดงคีย์ซ้ำอีกไม่ได้",
   "mcp.copyKey": "คัดลอกคีย์",
   "mcp.dismissKey": "คัดลอกแล้ว",
+  "mcp.clientsTitle": "ไคลเอนต์ที่เชื่อมต่อ",
   "mcp.snippetsLabel": "เชื่อมต่อไคลเอนต์",
   "mcp.chooseClient": "เลือกไคลเอนต์",
   "mcp.search": "ค้นหาไคลเอนต์",

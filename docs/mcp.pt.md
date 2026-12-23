@@ -52,7 +52,7 @@ Os inícios pela [API](api.md#errors) e a partir do [Home Assistant](api.md#home
 
 ## Ativar {#switch-on}
 
-1. Abre **Definições, Integrações, Servidor MCP** clica em **Escolher um cliente** e escolhe o teu na janela. A pesquisa no canto superior direito encontra-o pelo nome. Um cliente que não está na lista liga-se através de **Outro cliente**.
+1. Abre **Definições, Integrações, Clientes ligados**, clica em **Escolher um cliente** e escolhe o teu na janela. A pesquisa no canto superior direito encontra-o pelo nome. Um cliente que não está na lista liga-se através de **Outro cliente**.
 2. Em **Chave**, deixa **Chave nova** e o nome proposto, o do cliente, ou escreve um que diga onde a chave é usada, por exemplo «Claude Code no portátil». Uma chave por cliente permite revogar uma sem mexer nas outras. **Chave existente** dá ao cliente uma chave que criaste antes.
 3. Liga **Permitir iniciar backups** para uma chave que deva poder iniciar backups. Sem isso só pode ler. Podes mudar isto mais tarde nos **Detalhes** da chave, e a alteração vale a partir do pedido seguinte do assistente, sem nova ligação.
 4. Clica em **Criar chave**. A chave é mostrada uma vez. O BombVault guarda apenas uma impressão digital dela e não a pode mostrar outra vez, por isso copia-a agora. Se fechares a janela antes de o cliente ter usado a chave, o cartão continua a mostrá-la até confirmares que a copiaste.
@@ -61,7 +61,7 @@ Sem palavra-passe de início de sessão, a própria interface web está aberta a
 
 ## As suas chaves e o registo delas {#keys}
 
-Cada chave tem a sua própria linha em **Chaves e clientes com sessão iniciada**. Mostra o nome da chave, se pode iniciar backups ou só ler, os quatro últimos caracteres da chave, quando foi criada ou substituída pela última vez e quando um cliente a usou pela última vez. **Detalhes** abre uma janela onde mudas o nome da chave, alteras a permissão, substituis a chave ou revogas-a, e que mostra quantas chamadas fez hoje. Uma chave revogada passa para a lista de chaves revogadas, onde a podes apagar de vez quando nenhuma execução do histórico a nomear.
+Cada chave tem a sua própria linha em **Clientes ligados**. Mostra o nome da chave, se pode iniciar backups ou só ler, os quatro últimos caracteres da chave, quando foi criada ou substituída pela última vez e quando um cliente a usou pela última vez. **Detalhes** abre uma janela onde mudas o nome da chave, alteras a permissão, substituis a chave ou revogas-a, e que mostra quantas chamadas fez hoje. Uma chave revogada passa para a lista de chaves revogadas, onde a podes apagar de vez quando nenhuma execução do histórico a nomear.
 
 Ao lado do nome, a linha mostra o logótipo do cliente para o qual a chave foi criada. Uma chave criada através de **Outro cliente**, ou antes de o cartão listar clientes, mostra uma chave no seu lugar.
 

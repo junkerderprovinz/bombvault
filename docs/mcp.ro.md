@@ -52,7 +52,7 @@ Pornirile prin [API](api.md#errors) și din [Home Assistant](api.md#home-assista
 
 ## Pornire {#switch-on}
 
-1. Deschide **Setări, Integrări, Server MCP**, dă clic pe **Alege un client** și alege-l pe al tău în fereastră. Căutarea din colțul ei din dreapta sus îl găsește după nume. Un client care nu e în listă se conectează prin **Alt client**.
+1. Deschide **Setări, Integrări, Clienți conectați**, dă clic pe **Alege un client** și alege-l pe al tău în fereastră. Căutarea din colțul ei din dreapta sus îl găsește după nume. Un client care nu e în listă se conectează prin **Alt client**.
 2. La **Cheie** lasă **Cheie nouă** și numele propus, adică al clientului, sau scrie unul care spune unde e folosită cheia, de exemplu „Claude Code pe laptop”. O cheie pentru fiecare client îți permite să revoci una fără să le atingi pe celelalte. **Cheie existentă** îi dă clientului o cheie creată mai devreme.
 3. Pornește **Permite pornirea copiilor** pentru o cheie care trebuie să poată porni copii. Fără asta poate doar să citească. Poți schimba asta mai târziu la **Detalii** ale cheii, iar schimbarea se aplică de la următoarea cerere a asistentului, fără reconectare.
 4. Dă clic pe **Creează cheia**. Cheia e afișată o singură dată. BombVault păstrează doar o amprentă a ei și nu o mai poate arăta, așa că copiaz-o acum. Dacă închizi fereastra înainte ca clientul să fi folosit cheia, cardul continuă să o afișeze până confirmi că ai copiat-o.
@@ -61,7 +61,7 @@ Fără parolă de autentificare, interfața web însăși e deschisă pentru toa
 
 ## Cheile tale și jurnalul lor {#keys}
 
-Fiecare cheie are propriul rând sub **Chei și clienți conectați**. Arată numele cheii, dacă poate porni copii sau doar citește, ultimele patru caractere ale cheii, când a fost creată sau înlocuită ultima dată și când a folosit-o ultima dată un client. **Detalii** deschide o fereastră în care redenumești cheia, îi schimbi permisiunea, o înlocuiești sau o revoci și care arată câte apeluri a făcut azi. O cheie revocată trece în lista cheilor revocate, unde o poți șterge definitiv când nicio rulare din istoric nu o mai numește.
+Fiecare cheie are propriul rând sub **Clienți conectați**. Arată numele cheii, dacă poate porni copii sau doar citește, ultimele patru caractere ale cheii, când a fost creată sau înlocuită ultima dată și când a folosit-o ultima dată un client. **Detalii** deschide o fereastră în care redenumești cheia, îi schimbi permisiunea, o înlocuiești sau o revoci și care arată câte apeluri a făcut azi. O cheie revocată trece în lista cheilor revocate, unde o poți șterge definitiv când nicio rulare din istoric nu o mai numește.
 
 Lângă nume, rândul arată sigla clientului pentru care a fost creată cheia. O cheie creată prin **Alt client**, sau înainte ca cardul să listeze clienți, arată în schimb o cheie.
 

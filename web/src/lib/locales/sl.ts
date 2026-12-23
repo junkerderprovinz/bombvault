@@ -3135,6 +3135,7 @@ const sl: Partial<Translations> = {
   "mcp.showOnce": "Prekopiraj ga zdaj. BombVault hrani samo njegov prstni odtis in ga ne more pokazati znova.",
   "mcp.copyKey": "Kopiraj ključ",
   "mcp.dismissKey": "Prekopiral sem ga",
+  "mcp.clientsTitle": "Povezani odjemalci",
   "mcp.snippetsLabel": "Poveži odjemalca",
   "mcp.chooseClient": "Izberi odjemalca",
   "mcp.search": "Išči odjemalce",

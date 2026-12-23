@@ -2610,6 +2610,7 @@ const nl: Partial<Translations> = {
   "mcp.showOnce": "Kopieer hem nu. BombVault bewaart er alleen een vingerafdruk van en kan hem niet nog eens tonen.",
   "mcp.copyKey": "Sleutel kopiëren",
   "mcp.dismissKey": "Ik heb hem gekopieerd",
+  "mcp.clientsTitle": "Verbonden clients",
   "mcp.snippetsLabel": "Client verbinden",
   "mcp.chooseClient": "Kies een client",
   "mcp.search": "Clients zoeken",

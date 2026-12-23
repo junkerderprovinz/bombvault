@@ -2610,6 +2610,7 @@ const pt: Partial<Translations> = {
   "mcp.showOnce": "Copia-a agora. O BombVault guarda apenas uma impressão digital dela e não a pode mostrar outra vez.",
   "mcp.copyKey": "Copiar chave",
   "mcp.dismissKey": "Já a copiei",
+  "mcp.clientsTitle": "Clientes ligados",
   "mcp.snippetsLabel": "Ligar um cliente",
   "mcp.chooseClient": "Escolher um cliente",
   "mcp.search": "Pesquisar clientes",

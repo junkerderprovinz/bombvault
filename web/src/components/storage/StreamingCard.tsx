@@ -17,7 +17,8 @@ const NUMBER_FIELDS: { key: StreamingNumberKey; label: "streaming.threshold" | "
 ];
 
 /** StreamingFields are the media servers and the three numbers that say when
- *  a stream counts and how far a copy slows down for it. */
+ *  a stream counts and how far a copy slows down for it. They rest while the
+ *  throttle is off. */
 function StreamingFields({ t, state }: { t: ReturnType<typeof useT>["t"]; state: StreamingState }) {
   const { cfg, candidates, setNumber, toggleServer } = state;
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -27,6 +28,7 @@ function StreamingFields({ t, state }: { t: ReturnType<typeof useT>["t"]; state:
 
   const byName = new Map(candidates.map((c) => [c.name, c]));
   const chosen = cfg.mediaServers;
+  const off = !cfg.enabled;
 
   return (
     <>
@@ -36,10 +38,11 @@ function StreamingFields({ t, state }: { t: ReturnType<typeof useT>["t"]; state:
           <button
             ref={pickerRef}
             type="button"
+            disabled={off}
             aria-haspopup="listbox"
             aria-expanded={pickerOpen}
             onClick={() => setPickerOpen((v) => !v)}
-            className="flex items-center gap-2 w-64 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-xs text-stone-text hover:bg-hover transition-colors text-start"
+            className="flex items-center gap-2 w-64 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-xs text-stone-text hover:bg-hover disabled:bg-off disabled:text-off transition-colors text-start"
           >
             <span className="min-w-0 flex-1 truncate">{t("streaming.pick")}</span>
             <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true" className={`shrink-0 transition-transform ${pickerOpen ? "rotate-90" : "rtl:rotate-180"}`}>
@@ -90,6 +93,7 @@ function StreamingFields({ t, state }: { t: ReturnType<typeof useT>["t"]; state:
                   label={t("streaming.remove").replace("{name}", n)}
                   labelKey="streaming.remove"
                   variant="chip"
+                  disabled={off}
                   onClick={() => void toggleServer(n)}
                 />
               </span>
@@ -104,9 +108,10 @@ function StreamingFields({ t, state }: { t: ReturnType<typeof useT>["t"]; state:
             id: `${id}-${key}`,
             min: 1,
             max,
+            disabled: off,
             value: cfg[key],
             onChange: (e) => setNumber(key, Math.min(max, Math.max(1, parseInt(e.target.value, 10) || 1))),
-            className: "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus",
+            className: "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus disabled:bg-off disabled:text-off",
           };
           return (
             <SettingRow key={key} label={t(label)} hint={t(hint)} htmlFor={`${id}-${key}`}>
@@ -150,7 +155,7 @@ export function StreamingCard({ hueIndex }: { hueIndex: number }) {
           {t("streaming.now").replace("{name}", () => streaming)}
         </p>
       )}
-      {cfg.enabled && <StreamingFields t={t} state={state} />}
+      <StreamingFields t={t} state={state} />
     </Card>
   );
 }

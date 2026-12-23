@@ -52,7 +52,7 @@ Les lancements via l'[API](api.md#errors) et depuis [Home Assistant](api.md#home
 
 ## Activer le serveur {#switch-on}
 
-1. Ouvrez **Paramètres, Intégrations, Serveur MCP**, cliquez sur **Choisir un client** et choisissez le vôtre dans la fenêtre. La recherche en haut à droite le trouve par son nom. Un client qui n'est pas dans la liste se connecte via **Autre client**.
+1. Ouvrez **Paramètres, Intégrations, Clients connectés**, cliquez sur **Choisir un client** et choisissez le vôtre dans la fenêtre. La recherche en haut à droite le trouve par son nom. Un client qui n'est pas dans la liste se connecte via **Autre client**.
 2. Sous **Clé**, garde **Nouvelle clé** et le nom proposé, celui du client, ou saisissez un nom qui dit où la clé sert, par exemple « Claude Code sur le portable ». Une clé par client permet d'en révoquer une sans toucher aux autres. **Clé existante** donne au client une clé que vous avez créée avant.
 3. Activez **Autoriser le lancement de sauvegardes** pour une clé qui doit pouvoir lancer des sauvegardes. Sans cela, elle peut seulement lire. Vous pouvez le changer plus tard dans les **Détails** de la clé, et le changement vaut dès la requête suivante de l'assistant, sans reconnexion.
 4. Cliquez sur **Créer la clé**. La clé s'affiche une seule fois. BombVault n'en garde qu'une empreinte et ne peut pas la remontrer, alors copiez-la maintenant. Si vous fermez la fenêtre avant que le client ait utilisé la clé, la carte continue de l'afficher jusqu'à ce que vous confirmiez l'avoir copiée.
@@ -61,7 +61,7 @@ Sans mot de passe de connexion, l'interface web elle-même est ouverte à tout v
 
 ## Vos clés et leur journal {#keys}
 
-Chaque clé a sa propre ligne sous **Clés et clients connectés**. Elle affiche le nom de la clé, si elle peut lancer des sauvegardes ou seulement lire, les quatre derniers caractères de la clé, quand elle a été créée ou remplacée pour la dernière fois, et quand un client l'a utilisée pour la dernière fois. **Détails** ouvre une fenêtre où vous renommez la clé, changez son autorisation, la remplacez ou la révoquez, et qui montre combien d'appels elle a faits aujourd'hui. Une clé révoquée passe dans la liste des clés révoquées, où vous pouvez la supprimer définitivement dès qu'aucune exécution de l'historique ne la nomme.
+Chaque clé a sa propre ligne sous **Clients connectés**. Elle affiche le nom de la clé, si elle peut lancer des sauvegardes ou seulement lire, les quatre derniers caractères de la clé, quand elle a été créée ou remplacée pour la dernière fois, et quand un client l'a utilisée pour la dernière fois. **Détails** ouvre une fenêtre où vous renommez la clé, changez son autorisation, la remplacez ou la révoquez, et qui montre combien d'appels elle a faits aujourd'hui. Une clé révoquée passe dans la liste des clés révoquées, où vous pouvez la supprimer définitivement dès qu'aucune exécution de l'historique ne la nomme.
 
 À côté de son nom, la ligne montre le logo du client pour lequel la clé a été créée. Une clé créée via **Autre client**, ou avant que la carte liste les clients, montre une clé à la place.
 

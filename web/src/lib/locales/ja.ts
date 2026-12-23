@@ -2601,6 +2601,7 @@ const ja: Partial<Translations> = {
   "mcp.showOnce": "今すぐコピーしてください。BombVault は指紋だけを保存するため、二度と表示できません。",
   "mcp.copyKey": "キーをコピー",
   "mcp.dismissKey": "コピーしました",
+  "mcp.clientsTitle": "接続済みのクライアント",
   "mcp.snippetsLabel": "クライアントを接続",
   "mcp.chooseClient": "クライアントを選択",
   "mcp.search": "クライアントを検索",

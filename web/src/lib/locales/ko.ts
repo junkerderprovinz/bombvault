@@ -2601,6 +2601,7 @@ const ko: Partial<Translations> = {
   "mcp.showOnce": "지금 복사하세요. BombVault는 지문만 보관하므로 다시 보여줄 수 없습니다.",
   "mcp.copyKey": "키 복사",
   "mcp.dismissKey": "복사했습니다",
+  "mcp.clientsTitle": "연결된 클라이언트",
   "mcp.snippetsLabel": "클라이언트 연결",
   "mcp.chooseClient": "클라이언트 선택",
   "mcp.search": "클라이언트 검색",

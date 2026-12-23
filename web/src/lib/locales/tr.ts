@@ -2610,6 +2610,7 @@ const tr: Partial<Translations> = {
   "mcp.showOnce": "Şimdi kopyala. BombVault yalnızca parmak izini saklar ve anahtarı bir daha gösteremez.",
   "mcp.copyKey": "Anahtarı kopyala",
   "mcp.dismissKey": "Kopyaladım",
+  "mcp.clientsTitle": "Bağlı istemciler",
   "mcp.snippetsLabel": "İstemci bağla",
   "mcp.chooseClient": "İstemci seç",
   "mcp.search": "İstemci ara",

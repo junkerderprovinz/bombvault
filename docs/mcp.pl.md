@@ -52,7 +52,7 @@ Uruchomienia przez [API](api.md#errors) i z [Home Assistant](api.md#home-assista
 
 ## Włączanie {#switch-on}
 
-1. Otwórz **Ustawienia, Integracje, Serwer MCP** kliknij **Wybierz klienta** i wybierz swojego w oknie. Wyszukiwarka w jego prawym górnym rogu znajdzie go po nazwie. Klient, którego nie ma na liście, łączy się przez **Inny klient**.
+1. Otwórz **Ustawienia, Integracje, Podłączeni klienci**, kliknij **Wybierz klienta** i wybierz swojego w oknie. Wyszukiwarka w jego prawym górnym rogu znajdzie go po nazwie. Klient, którego nie ma na liście, łączy się przez **Inny klient**.
 2. W sekcji **Klucz** zostaw **Nowy klucz** i proponowaną nazwę, czyli nazwę klienta, albo wpisz taką, która mówi, gdzie klucz jest używany, na przykład „Claude Code na laptopie”. Jeden klucz na klienta pozwala odwołać jeden bez ruszania pozostałych. **Istniejący klucz** daje klientowi klucz utworzony wcześniej.
 3. Włącz **Pozwól uruchamiać kopie** dla klucza, który ma móc uruchamiać kopie. Bez tego klucz może tylko czytać. Możesz to zmienić później w **Szczegóły** klucza, a zmiana obowiązuje od następnego żądania asystenta, bez ponownego łączenia.
 4. Kliknij **Utwórz klucz**. Klucz jest pokazywany raz. BombVault trzyma tylko jego odcisk i nie pokaże go ponownie, więc skopiuj go teraz. Jeśli zamkniesz okno, zanim klient użyje klucza, karta nadal go pokazuje, dopóki nie potwierdzisz, że go skopiowałeś.
@@ -61,7 +61,7 @@ Bez hasła logowania sam interfejs WWW jest otwarty dla wszystkich w twojej siec
 
 ## Twoje klucze i ich dziennik {#keys}
 
-Każdy klucz ma własny wiersz w **Klucze i zalogowani klienci**. Pokazuje nazwę klucza, czy może uruchamiać kopie, czy tylko czyta, cztery ostatnie znaki klucza, kiedy go utworzono lub ostatnio zastąpiono i kiedy klient ostatnio go użył. **Szczegóły** otwierają okno, w którym zmieniasz nazwę klucza, jego uprawnienie, zastępujesz go albo unieważniasz i które pokazuje, ile wywołań wykonał dzisiaj. Unieważniony klucz trafia na listę unieważnionych kluczy, gdzie możesz go usunąć na zawsze, gdy żadne uruchomienie w historii już go nie wymienia.
+Każdy klucz ma własny wiersz w **Podłączeni klienci**. Pokazuje nazwę klucza, czy może uruchamiać kopie, czy tylko czyta, cztery ostatnie znaki klucza, kiedy go utworzono lub ostatnio zastąpiono i kiedy klient ostatnio go użył. **Szczegóły** otwierają okno, w którym zmieniasz nazwę klucza, jego uprawnienie, zastępujesz go albo unieważniasz i które pokazuje, ile wywołań wykonał dzisiaj. Unieważniony klucz trafia na listę unieważnionych kluczy, gdzie możesz go usunąć na zawsze, gdy żadne uruchomienie w historii już go nie wymienia.
 
 Obok nazwy wiersz pokazuje logo klienta, dla którego utworzono klucz. Klucz utworzony przez **Inny klient** albo zanim karta zaczęła wymieniać klientów pokazuje zamiast tego klucz.
 

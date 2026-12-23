@@ -3150,6 +3150,7 @@ const fa: Partial<Translations> = {
   "mcp.showOnce": "همین حالا رونوشت بگیر. BombVault فقط اثر انگشتی از آن نگه می‌دارد و نمی‌تواند دوباره نشانش دهد.",
   "mcp.copyKey": "رونوشت کلید",
   "mcp.dismissKey": "رونوشت گرفتم",
+  "mcp.clientsTitle": "کلاینت‌های متصل",
   "mcp.snippetsLabel": "اتصال یک کلاینت",
   "mcp.chooseClient": "انتخاب کلاینت",
   "mcp.search": "جستجوی کلاینت‌ها",

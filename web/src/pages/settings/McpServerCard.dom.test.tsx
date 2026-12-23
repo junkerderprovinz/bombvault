@@ -104,7 +104,7 @@ async function renderCard(...answers: McpKeysResponse[]) {
   listMcpKeys.mockReset();
   for (const a of answers) listMcpKeys.mockResolvedValueOnce(a);
   listMcpKeys.mockResolvedValue(answers[answers.length - 1]);
-  const view = render(<McpServerCard hueIndex={0} />, { wrapper: MemoryRouter });
+  const view = render(<McpServerCard hueIndex={0} clientsHueIndex={1} />, { wrapper: MemoryRouter });
   await waitFor(() => expect(listMcpKeys).toHaveBeenCalled());
   return view;
 }
@@ -183,7 +183,7 @@ describe("the MCP card without a key", () => {
     }
     render(
       <MemoryRouter initialEntries={["/settings/integrations"]}>
-        <McpServerCard hueIndex={0} />
+        <McpServerCard hueIndex={0} clientsHueIndex={1} />
         <Where />
       </MemoryRouter>,
     );
@@ -203,11 +203,11 @@ describe("the MCP card without a key", () => {
   it("drops the warning once a login password is set on this page", async () => {
     listMcpKeys.mockReset();
     listMcpKeys.mockResolvedValue(payload({ authEnabled: false }));
-    const view = render(<McpServerCard hueIndex={0} passwordSet={false} />, { wrapper: MemoryRouter });
+    const view = render(<McpServerCard hueIndex={0} clientsHueIndex={1} passwordSet={false} />, { wrapper: MemoryRouter });
     await waitFor(() => expect(screen.getByText(en["mcp.noPasswordWarning"])).toBeTruthy());
 
     listMcpKeys.mockResolvedValue(payload());
-    view.rerender(<McpServerCard hueIndex={0} passwordSet />);
+    view.rerender(<McpServerCard hueIndex={0} clientsHueIndex={1} passwordSet />);
 
     await waitFor(() => expect(screen.queryByText(en["mcp.noPasswordWarning"])).toBeNull());
   });
@@ -245,11 +245,21 @@ describe("the client picker", () => {
     expect(screen.queryByRole("searchbox")).toBeNull();
   });
 
-  it("explains the picker through one (i) on its label and one on the cloud group", async () => {
-    await renderCard(payload({ keys: [key()] }));
+  it("keeps the clients in a card of their own, which explains the picker", async () => {
+    await renderCard(payload({ keys: [key()], revoked: [key({ id: "k2", label: "old tablet", revokedAt: 1_700_000_500 })] }));
 
-    const row = (await screen.findByText(en["mcp.snippetsLabel"])).closest("[data-search-row]") as HTMLElement;
-    expect(within(row).getAllByLabelText(en["mcp.connectHint"])).toHaveLength(1);
+    const clients = await waitFor(() => {
+      const card = document.querySelector<HTMLElement>(`[data-search-card="${en["mcp.clientsTitle"]}"]`);
+      if (!card) throw new Error("no card for the clients");
+      return card;
+    });
+    const server = document.querySelector<HTMLElement>(`[data-search-card="${en["mcp.title"]}"]`)!;
+    expect(within(clients).getAllByLabelText(en["mcp.connectHint"])).toHaveLength(1);
+    expect(within(clients).getByRole("button", { name: en["mcp.chooseClient"] })).toBeTruthy();
+    expect(clients.textContent).toContain("office laptop");
+    expect(clients.textContent).toContain("old tablet");
+    expect(server.textContent).not.toContain("office laptop");
+    expect(within(server).getByText(en["mcp.endpointLabel"])).toBeTruthy();
 
     await openPicker();
     const cloud = screen.getByText(en["mcp.kindWebChat"]).closest(".glim-pick-eyebrow")!;
@@ -677,7 +687,7 @@ describe("the certificate of this address", () => {
     expect(screen.queryByRole("button", { name: en["mcp.certAddAddress"] })).toBeNull();
   });
 
-  it("keeps the certificate in a part of its own after the keys", async () => {
+  it("keeps the certificate in a part of its own on the server card, ahead of the keys", async () => {
     vi.stubGlobal("location", new URL("https://192.168.1.10:3443/settings"));
     await renderCard(
       payload({
@@ -693,9 +703,9 @@ describe("the certificate of this address", () => {
       en["mcp.noPasswordWarning"],
       en["mcp.restoreRevokedNotice"],
       en["mcp.appKeyChanged"],
-      "office laptop",
       en["mcp.certTitle"],
       en["mcp.certNotForThisAddress"].replace("{host}", "192.168.1.10"),
+      "office laptop",
     ].map((text) => screen.getAllByText(text)[0]);
     for (let i = 1; i < order.length; i++) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -713,7 +723,7 @@ describe("the certificate of this address", () => {
     vi.stubGlobal("location", new URL("https://bombvault.home.example.com/settings"));
     await renderCard(payload({ keys: [key()], certificate: null }));
 
-    await waitFor(() => expect(screen.getByText(en["mcp.snippetsLabel"])).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: en["mcp.chooseClient"] })).toBeTruthy());
     expect(screen.queryByRole("button", { name: en["mcp.certAddAddress"] })).toBeNull();
     await openClient("Claude Code");
     expect(dialogText()).not.toContain("NODE_EXTRA_CA_CERTS");
@@ -723,7 +733,7 @@ describe("the certificate of this address", () => {
     vi.stubGlobal("location", new URL("http://tower:3443/settings"));
     await renderCard(payload({ keys: [key()], certificate: selfIssued }));
 
-    await waitFor(() => expect(screen.getByText(en["mcp.snippetsLabel"])).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: en["mcp.chooseClient"] })).toBeTruthy());
     expect(cardText()).not.toContain(en["mcp.certNotForThisAddress"].replace("{host}", "tower"));
     expect(screen.queryByText(en["mcp.certDownload"])).toBeNull();
   });
@@ -1136,7 +1146,7 @@ describe("a refusal from the server", () => {
   it("says when the list cannot be loaded", async () => {
     listMcpKeys.mockReset();
     listMcpKeys.mockRejectedValue(new Error("offline"));
-    render(<McpServerCard hueIndex={0} />, { wrapper: MemoryRouter });
+    render(<McpServerCard hueIndex={0} clientsHueIndex={1} />, { wrapper: MemoryRouter });
 
     await waitFor(() => expect(screen.getByText(en["mcp.loadFailed"])).toBeTruthy());
     expect(screen.queryByRole("button", { name: en["mcp.otherClient"] })).toBeNull();

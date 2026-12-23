@@ -2610,6 +2610,7 @@ const fr: Partial<Translations> = {
   "mcp.showOnce": "Copiez-la maintenant. BombVault n'en garde qu'une empreinte et ne peut pas la remontrer.",
   "mcp.copyKey": "Copier la clé",
   "mcp.dismissKey": "Je l'ai copiée",
+  "mcp.clientsTitle": "Clients connectés",
   "mcp.snippetsLabel": "Connecter un client",
   "mcp.chooseClient": "Choisir un client",
   "mcp.search": "Rechercher un client",

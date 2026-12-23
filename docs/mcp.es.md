@@ -52,7 +52,7 @@ Los inicios por la [API](api.md#errors) y desde [Home Assistant](api.md#home-ass
 
 ## Actívalo {#switch-on}
 
-1. Abre **Ajustes, Integraciones, Servidor MCP**, haz clic en **Elegir un cliente** y elige el tuyo en la ventana. La búsqueda de arriba a la derecha lo encuentra por nombre. Un cliente que no figura se conecta mediante **Otro cliente**.
+1. Abre **Ajustes, Integraciones, Clientes conectados**, haz clic en **Elegir un cliente** y elige el tuyo en la ventana. La búsqueda de arriba a la derecha lo encuentra por nombre. Un cliente que no figura se conecta mediante **Otro cliente**.
 2. En **Clave**, deja **Clave nueva** y el nombre que sugiere, que es el del cliente, o escribe uno que diga dónde se usa la clave, por ejemplo "Claude Code en el portátil". Una clave por cliente te permite revocar una sin tocar las demás. **Clave existente** da al cliente una clave que hiciste antes.
 3. Activa **Permitir iniciar copias** para una clave que deba poder iniciar copias. Sin eso la clave solo puede leer. Puedes cambiarlo más tarde en los **Detalles** de la clave, y el cambio se aplica a la siguiente petición del asistente sin reconectar.
 4. Haz clic en **Crear clave**. La clave se muestra una sola vez. BombVault guarda solo una huella suya y no puede volver a mostrarla, así que cópiala ahora. Si cierras la ventana antes de que el cliente haya usado la clave, la tarjeta sigue mostrándola hasta que confirmes que la has copiado.
@@ -61,7 +61,7 @@ Sin contraseña de acceso la propia interfaz web está abierta a todos en tu red
 
 ## Tus claves y su registro {#keys}
 
-Cada clave tiene su propia fila en **Claves y clientes conectados**. Muestra el nombre de la clave, si puede iniciar copias o solo leer, los últimos cuatro caracteres de la clave, cuándo se creó o sustituyó por última vez y cuándo la usó un cliente por última vez. **Detalles** abre una ventana donde renombras la clave, cambias su permiso, la sustituyes o la revocas, y que muestra cuántas llamadas hizo hoy. Una clave revocada pasa a la lista de claves revocadas, donde puedes borrarla definitivamente cuando ninguna ejecución del historial la nombre.
+Cada clave tiene su propia fila en **Clientes conectados**. Muestra el nombre de la clave, si puede iniciar copias o solo leer, los últimos cuatro caracteres de la clave, cuándo se creó o sustituyó por última vez y cuándo la usó un cliente por última vez. **Detalles** abre una ventana donde renombras la clave, cambias su permiso, la sustituyes o la revocas, y que muestra cuántas llamadas hizo hoy. Una clave revocada pasa a la lista de claves revocadas, donde puedes borrarla definitivamente cuando ninguna ejecución del historial la nombre.
 
 Junto a su nombre, la fila muestra la marca del cliente para el que se hizo la clave. Una clave hecha mediante **Otro cliente**, o antes de que la tarjeta listara clientes, muestra una llave en su lugar.
 

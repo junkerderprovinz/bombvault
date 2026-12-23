@@ -52,7 +52,7 @@ Starter via [API:t](api.md#errors) och från [Home Assistant](api.md#home-assist
 
 ## Slå på det {#switch-on}
 
-1. Öppna **Inställningar, Integrationer, MCP-server**, klicka på **Välj en klient** och välj din i fönstret. Sökningen uppe till höger hittar den på namn. En klient som inte finns i listan ansluter via **Annan klient**.
+1. Öppna **Inställningar, Integrationer, Anslutna klienter**, klicka på **Välj en klient** och välj din i fönstret. Sökningen uppe till höger hittar den på namn. En klient som inte finns i listan ansluter via **Annan klient**.
 2. Behåll under **Nyckel** valet **Ny nyckel** och det föreslagna namnet, klientens, eller skriv ett som säger var nyckeln används, till exempel ”Claude Code på laptopen”. En nyckel per klient låter dig återkalla en utan att röra de andra. **Befintlig nyckel** ger klienten en nyckel som du skapat tidigare.
 3. Slå på **Tillåt att starta säkerhetskopior** för en nyckel som ska kunna starta säkerhetskopior. Utan det kan den bara läsa. Du kan ändra det senare i nyckelns **Detaljer**, och ändringen gäller från assistentens nästa förfrågan utan ny anslutning.
 4. Klicka på **Skapa nyckel**. Nyckeln visas en gång. BombVault behåller bara ett fingeravtryck av den och kan inte visa den igen, så kopiera den nu. Stänger du fönstret innan klienten har använt nyckeln fortsätter kortet att visa den tills du bekräftar att du har kopierat den.
@@ -61,7 +61,7 @@ Utan inloggningslösenord är själva webbgränssnittet öppet för alla i ditt 
 
 ## Dina nycklar och deras logg {#keys}
 
-Varje nyckel har en egen rad under **Nycklar och inloggade klienter**. Den visar nyckelns namn, om den får starta säkerhetskopior eller bara läser, nyckelns fyra sista tecken, när den skapades eller senast byttes och när en klient senast använde den. **Detaljer** öppnar ett fönster där du byter namn på nyckeln, ändrar dess behörighet, byter ut den eller återkallar den, och som visar hur många anrop den har gjort i dag. En återkallad nyckel flyttas till listan med återkallade nycklar, där du kan ta bort den för gott när ingen körning i historiken längre nämner den.
+Varje nyckel har en egen rad under **Anslutna klienter**. Den visar nyckelns namn, om den får starta säkerhetskopior eller bara läser, nyckelns fyra sista tecken, när den skapades eller senast byttes och när en klient senast använde den. **Detaljer** öppnar ett fönster där du byter namn på nyckeln, ändrar dess behörighet, byter ut den eller återkallar den, och som visar hur många anrop den har gjort i dag. En återkallad nyckel flyttas till listan med återkallade nycklar, där du kan ta bort den för gott när ingen körning i historiken längre nämner den.
 
 Bredvid namnet visar raden logotypen för den klient som nyckeln skapades för. En nyckel som skapats via **Annan klient**, eller innan kortet listade klienter, visar i stället en nyckel.
 

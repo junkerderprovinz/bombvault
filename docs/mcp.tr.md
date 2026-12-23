@@ -52,7 +52,7 @@ Bir bölüm ya da Şimdi tümünü yedekle başlatması, bir sınırın tuttuğu
 
 ## Aç {#switch-on}
 
-1. **Ayarlar, Entegrasyonlar, MCP sunucusu**'nu aç, **İstemci seç**'e tıkla ve penceredeki kendininkini seç. Sağ üstündeki arama onu adıyla bulur. Listelenmeyen bir istemci **Başka istemci** üzerinden bağlanır.
+1. **Ayarlar, Entegrasyonlar, Bağlı istemciler**'nu aç, **İstemci seç**'e tıkla ve penceredeki kendininkini seç. Sağ üstündeki arama onu adıyla bulur. Listelenmeyen bir istemci **Başka istemci** üzerinden bağlanır.
 2. **Anahtar** altında **Yeni anahtar**'ı ve önerdiği adı, yani istemcinin adını, bırak ya da anahtarın nerede kullanıldığını söyleyen birini yaz, örneğin "Dizüstündeki Claude Code". İstemci başına bir anahtar, diğerlerine dokunmadan birini iptal etmeni sağlar. **Mevcut anahtar** istemciye daha önce yaptığın bir anahtarı verir.
 3. Yedekleme başlatabilmesi gereken bir anahtar için **Yedekleme başlatmaya izin ver**'i aç. Onsuz anahtar yalnızca okuyabilir. Bunu sonra anahtarın **Ayrıntılar**'ında değiştirebilirsin ve değişiklik yeniden bağlanmadan asistanın sonraki isteğinde geçerli olur.
 4. **Anahtar oluştur**'a tıkla. Anahtar bir kez gösterilir. BombVault yalnızca parmak izini tutar ve onu yeniden gösteremez, bu yüzden şimdi kopyala. İstemci anahtarı kullanmadan pencereyi kapatırsan, kopyaladığını onaylayana kadar kart onu göstermeye devam eder.
@@ -61,7 +61,7 @@ Giriş parolası olmadan web arayüzünün kendisi ağındaki herkese açıktır
 
 ## Anahtarların ve günlükleri {#keys}
 
-Her anahtarın **Anahtarlar ve oturum açmış istemciler** altında kendi satırı vardır. Anahtarın adını, yedekleme başlatabildiğini ya da yalnızca okuyabildiğini, anahtarın son dört karakterini, ne zaman oluşturulduğunu ya da en son değiştirildiğini ve bir istemcinin onu en son ne zaman kullandığını gösterir. **Ayrıntılar**, anahtarı yeniden adlandırdığın, iznini değiştirdiğin, değiştirdiğin ya da iptal ettiğin ve bugün kaç çağrı yaptığını gösteren bir pencere açar. İptal edilmiş bir anahtar iptal edilmişler listesine gider, geçmişteki hiçbir çalıştırma onu adlandırmayınca orada kalıcı silebilirsin.
+Her anahtarın **Bağlı istemciler** altında kendi satırı vardır. Anahtarın adını, yedekleme başlatabildiğini ya da yalnızca okuyabildiğini, anahtarın son dört karakterini, ne zaman oluşturulduğunu ya da en son değiştirildiğini ve bir istemcinin onu en son ne zaman kullandığını gösterir. **Ayrıntılar**, anahtarı yeniden adlandırdığın, iznini değiştirdiğin, değiştirdiğin ya da iptal ettiğin ve bugün kaç çağrı yaptığını gösteren bir pencere açar. İptal edilmiş bir anahtar iptal edilmişler listesine gider, geçmişteki hiçbir çalıştırma onu adlandırmayınca orada kalıcı silebilirsin.
 
 Adının yanında satır, anahtarın yapıldığı istemcinin işaretini gösterir. **Başka istemci** üzerinden ya da kart istemcileri listelemeden önce yapılmış bir anahtar bunun yerine bir anahtar gösterir.
 

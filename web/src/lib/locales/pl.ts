@@ -2608,6 +2608,7 @@ const pl: Partial<Translations> = {
   "mcp.showOnce": "Skopiuj go teraz. BombVault trzyma tylko jego odcisk i nie pokaże go ponownie.",
   "mcp.copyKey": "Kopiuj klucz",
   "mcp.dismissKey": "Skopiowałem go",
+  "mcp.clientsTitle": "Podłączeni klienci",
   "mcp.snippetsLabel": "Podłącz klienta",
   "mcp.chooseClient": "Wybierz klienta",
   "mcp.search": "Szukaj klientów",

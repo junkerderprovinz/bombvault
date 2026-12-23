@@ -2610,6 +2610,7 @@ const el: Partial<Translations> = {
   "mcp.showOnce": "Αντιγράψτε το τώρα. Το BombVault κρατά μόνο ένα αποτύπωμά του και δεν μπορεί να το δείξει ξανά.",
   "mcp.copyKey": "Αντιγραφή κλειδιού",
   "mcp.dismissKey": "Το αντέγραψα",
+  "mcp.clientsTitle": "Συνδεδεμένοι πελάτες",
   "mcp.snippetsLabel": "Σύνδεση πελάτη",
   "mcp.chooseClient": "Επιλογή πελάτη",
   "mcp.search": "Αναζήτηση πελατών",

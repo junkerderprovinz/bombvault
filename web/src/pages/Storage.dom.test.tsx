@@ -284,22 +284,22 @@ describe("streaming", () => {
     listStorageLocations.mockResolvedValue({ ok: true, locations: [location()] });
   });
 
-  it("keeps the media servers and limits out of sight while the switch is off", async () => {
+  it("shows the media servers and limits at rest while the switch is off", async () => {
     await renderPage();
 
     expect(screen.getByRole("switch", { name: "Slow off-site copies while streaming" }).getAttribute("aria-checked")).toBe("false");
-    expect(screen.queryByText("Media servers")).toBeNull();
+    expect(screen.getByText("Media servers")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Choose media servers" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it("saves the switch and shows what depends on it", async () => {
+  it("saves the switch and frees what depends on it", async () => {
     await renderPage();
 
     await act(async () => {
       fireEvent.click(screen.getByRole("switch", { name: "Slow off-site copies while streaming" }));
     });
     await waitFor(() => expect(setStreaming).toHaveBeenCalledWith({ ...STREAMING, enabled: true }));
-    expect(screen.getByText("Media servers")).toBeTruthy();
-    expect(screen.getByText("Stream above")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Choose media servers" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it("leaves the card out while every backup stays on the premises by choice", async () => {

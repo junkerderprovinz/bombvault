@@ -52,7 +52,7 @@ Starter via [API'et](api.md#errors) og fra [Home Assistant](api.md#home-assistan
 
 ## Slå det til {#switch-on}
 
-1. Åbn **Indstillinger, Integrationer, MCP-server**, klik på **Vælg en klient**, og vælg din i vinduet. Søgningen øverst til højre finder den på navn. En klient, der ikke står på listen, forbinder via **Anden klient**.
+1. Åbn **Indstillinger, Integrationer, Forbundne klienter**, klik på **Vælg en klient**, og vælg din i vinduet. Søgningen øverst til højre finder den på navn. En klient, der ikke står på listen, forbinder via **Anden klient**.
 2. Behold under **Nøgle** valget **Ny nøgle** og det foreslåede navn, klientens, eller skriv et, der siger, hvor nøglen bruges, for eksempel "Claude Code på laptoppen". Én nøgle pr. klient lader dig tilbagekalde én uden at røre de andre. **Eksisterende nøgle** giver klienten en nøgle, du har lavet før.
 3. Slå **Tillad at starte sikkerhedskopier** til for en nøgle, der skal kunne starte sikkerhedskopier. Uden det kan den kun læse. Du kan ændre det senere under nøglens **Detaljer**, og ændringen gælder fra assistentens næste forespørgsel uden ny forbindelse.
 4. Klik på **Opret nøgle**. Nøglen vises én gang. BombVault gemmer kun et fingeraftryk af den og kan ikke vise den igen, så kopiér den nu. Lukker du vinduet, før klienten har brugt nøglen, bliver kortet ved med at vise den, til du bekræfter, at du har kopieret den.
@@ -61,7 +61,7 @@ Uden en login-adgangskode er selve webgrænsefladen åben for alle på dit netv�
 
 ## Dine nøgler og deres log {#keys}
 
-Hver nøgle har sin egen række under **Nøgler og tilsluttede klienter**. Den viser nøglens navn, om den må starte sikkerhedskopier eller kun læse, de sidste fire tegn af nøglen, hvornår den blev oprettet eller sidst udskiftet og hvornår en klient sidst brugte den. **Detaljer** åbner et vindue, hvor du omdøber nøglen, ændrer dens tilladelse, udskifter den eller tilbagekalder den, og som viser, hvor mange kald den har lavet i dag. En tilbagekaldt nøgle flytter til listen over tilbagekaldte nøgler, hvor du kan slette den for altid, når ingen kørsel i historikken nævner den længere.
+Hver nøgle har sin egen række under **Forbundne klienter**. Den viser nøglens navn, om den må starte sikkerhedskopier eller kun læse, de sidste fire tegn af nøglen, hvornår den blev oprettet eller sidst udskiftet og hvornår en klient sidst brugte den. **Detaljer** åbner et vindue, hvor du omdøber nøglen, ændrer dens tilladelse, udskifter den eller tilbagekalder den, og som viser, hvor mange kald den har lavet i dag. En tilbagekaldt nøgle flytter til listen over tilbagekaldte nøgler, hvor du kan slette den for altid, når ingen kørsel i historikken nævner den længere.
 
 Ved siden af navnet viser rækken logoet for den klient, nøglen blev lavet til. En nøgle lavet via **Anden klient**, eller før kortet viste klienter, viser en nøgle i stedet.
 

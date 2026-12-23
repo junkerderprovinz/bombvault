@@ -429,9 +429,12 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
         { key: "mcp.oauthToggle", hint: "mcp.oauthHint" },
         { key: "mcp.oauthAddressLabel", hint: "mcp.oauthAddressHint" },
         { key: "mcp.oauthConnectorLabel", hint: "mcp.oauthConnectorHint" },
-        { key: "mcp.snippetsLabel", hint: "mcp.connectHint" },
-        { key: "mcp.allowStart" },
       ],
+    },
+    {
+      title: "mcp.clientsTitle",
+      hint: "mcp.connectHint",
+      rows: [{ key: "mcp.chooseClient" }, { key: "mcp.allowStart" }],
     },
     {
       title: "api.title",

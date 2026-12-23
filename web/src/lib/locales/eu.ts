@@ -3150,6 +3150,7 @@ const eu: Partial<Translations> = {
   "mcp.showOnce": "Kopiatu orain. BombVaultek haren aztarna bakarrik gordetzen du eta ezin du berriro erakutsi.",
   "mcp.copyKey": "Kopiatu gakoa",
   "mcp.dismissKey": "Kopiatu dut",
+  "mcp.clientsTitle": "Konektatutako bezeroak",
   "mcp.snippetsLabel": "Konektatu bezero bat",
   "mcp.chooseClient": "Aukeratu bezero bat",
   "mcp.search": "Bilatu bezeroak",

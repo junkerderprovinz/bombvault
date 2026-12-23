@@ -3150,6 +3150,7 @@ const hi: Partial<Translations> = {
   "mcp.showOnce": "इसे अभी कॉपी कर लें। BombVault इसका सिर्फ़ फ़िंगरप्रिंट रखता है और इसे दोबारा नहीं दिखा सकता।",
   "mcp.copyKey": "कुंजी कॉपी करें",
   "mcp.dismissKey": "मैंने इसे कॉपी कर लिया",
+  "mcp.clientsTitle": "जुड़े हुए क्लाइंट",
   "mcp.snippetsLabel": "क्लाइंट जोड़ें",
   "mcp.chooseClient": "क्लाइंट चुनें",
   "mcp.search": "क्लाइंट खोजें",

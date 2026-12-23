@@ -3150,6 +3150,7 @@ const gl: Partial<Translations> = {
   "mcp.showOnce": "Cópiaa agora. BombVault só garda unha pegada dela e non a pode amosar outra vez.",
   "mcp.copyKey": "Copiar chave",
   "mcp.dismissKey": "Xa a copiei",
+  "mcp.clientsTitle": "Clientes conectados",
   "mcp.snippetsLabel": "Conectar un cliente",
   "mcp.chooseClient": "Escoller un cliente",
   "mcp.search": "Buscar clientes",

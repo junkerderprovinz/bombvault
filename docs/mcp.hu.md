@@ -52,7 +52,7 @@ Az [API-n](api.md#errors) keresztüli és a [Home Assistantből](api.md#home-ass
 
 ## Bekapcsolás {#switch-on}
 
-1. Nyisd meg a **Beállítások, Integrációk, MCP-kiszolgáló** részt, kattints a **Kliens kiválasztása** gombra, és válaszd ki a sajátodat az ablakban. A jobb felső sarkában lévő keresés név szerint megtalálja. A listában nem szereplő kliens az **Egyéb kliens** gombon át csatlakozik.
+1. Nyisd meg a **Beállítások, Integrációk, Csatlakoztatott kliensek** részt, kattints a **Kliens kiválasztása** gombra, és válaszd ki a sajátodat az ablakban. A jobb felső sarkában lévő keresés név szerint megtalálja. A listában nem szereplő kliens az **Egyéb kliens** gombon át csatlakozik.
 2. A **Kulcs** alatt hagyd meg az **Új kulcs** lehetőséget és a javasolt nevet, ami a kliens neve, vagy írj be egy olyat, amely megmondja, hol használod a kulcsot, például „Claude Code a laptopon”. Kliensenként egy kulccsal egyet visszavonhatsz a többi érintése nélkül. A **Meglévő kulcs** egy korábban létrehozott kulcsot ad a kliensnek.
 3. Kapcsold be a **Biztonsági mentések indításának engedélyezése** kapcsolót annál a kulcsnál, amelynek mentéseket kell tudnia indítani. Enélkül a kulcs csak olvasni tud. Később a kulcs **Részletek** ablakában módosíthatod, és a változás az asszisztens következő kérésétől érvényes, újracsatlakozás nélkül.
 4. Kattints a **Kulcs létrehozása** gombra. A kulcs egyszer jelenik meg. A BombVault csak egy ujjlenyomatot őriz belőle, és nem tudja újra megmutatni, ezért most másold ki. Ha bezárod az ablakot, mielőtt a kliens használta a kulcsot, a kártya tovább mutatja, amíg meg nem erősíted, hogy kimásoltad.
@@ -61,7 +61,7 @@ Bejelentkezési jelszó nélkül maga a webes felület is nyitva áll mindenki e
 
 ## A kulcsaid és a naplójuk {#keys}
 
-Minden kulcsnak saját sora van a **Kulcsok és bejelentkezett kliensek** alatt. Mutatja a kulcs nevét, hogy indíthat-e mentést vagy csak olvas, a kulcs utolsó négy karakterét, mikor hozták létre vagy cserélték utoljára, és mikor használta utoljára egy kliens. A **Részletek** olyan ablakot nyit, amelyben átnevezed a kulcsot, módosítod a jogosultságát, lecseréled vagy visszavonod, és amely megmutatja, hány hívást tett ma. A visszavont kulcs a visszavont kulcsok listájába kerül, ahol végleg törölheted, amint az előzményekben egyetlen futás sem hivatkozik rá.
+Minden kulcsnak saját sora van a **Csatlakoztatott kliensek** alatt. Mutatja a kulcs nevét, hogy indíthat-e mentést vagy csak olvas, a kulcs utolsó négy karakterét, mikor hozták létre vagy cserélték utoljára, és mikor használta utoljára egy kliens. A **Részletek** olyan ablakot nyit, amelyben átnevezed a kulcsot, módosítod a jogosultságát, lecseréled vagy visszavonod, és amely megmutatja, hány hívást tett ma. A visszavont kulcs a visszavont kulcsok listájába kerül, ahol végleg törölheted, amint az előzményekben egyetlen futás sem hivatkozik rá.
 
 A sor a neve mellett annak a kliensnek a jelét mutatja, amelyhez a kulcs készült. Az **Egyéb kliens** gombon át, vagy a kliensek listája előtt készült kulcsnál helyette egy kulcs látszik.
 

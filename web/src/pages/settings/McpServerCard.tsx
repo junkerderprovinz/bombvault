@@ -58,14 +58,15 @@ import { McpOAuthSettings } from "./McpOAuthSettings";
 import { Card, SubCard, useOpenPasswordField } from "./shared";
 import { EmptyArt } from "../../components/emptyArt";
 
-// McpServerCard is where an MCP key comes from, and the only place it is ever
-// visible: the server keeps a hash, so a key that is not copied out of the
-// panel below is lost and has to be replaced.
+// McpServerCard is two cards: the server with its address and certificate, and
+// the clients with their keys. A key comes from here, and it is the only place
+// it is ever visible: the server keeps a hash, so a key that is not copied out
+// of the panel below is lost and has to be replaced.
 //
-// Without a key the endpoint answers 404, which makes this card the switch for
-// the whole feature. It therefore also says when a key could go to the wrong
-// party: a web interface without a login password, where anyone who opens it
-// can make one.
+// Without a key the endpoint answers 404, which makes these cards the switch
+// for the whole feature. The first therefore also says when a key could go to
+// the wrong party: a web interface without a login password, where anyone who
+// opens it can make one.
 
 /** The refusals of mcp_keys.go that the card answers with a sentence of its
  *  own rather than with the server's English one. */
@@ -142,7 +143,15 @@ function ClientPicker({ onPick, onClose }: { onPick: (c: McpClient) => void; onC
   );
 }
 
-export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; passwordSet?: boolean }) {
+export function McpServerCard({
+  hueIndex,
+  clientsHueIndex,
+  passwordSet,
+}: {
+  hueIndex?: number;
+  clientsHueIndex?: number;
+  passwordSet?: boolean;
+}) {
   const { t } = useT();
   const { push } = useToast();
   const ownLogin = useOwnLogin();
@@ -415,251 +424,261 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
     setDetails(k.id);
   }
 
+  const loaded = data !== null && !failed;
+  const newKey = fresh !== null && dialog === null;
+
   return (
-    <Card title={t("mcp.title")} hint={t("mcp.hint")} hueIndex={hueIndex}>
-      {failed && <p className="text-sm text-statusWarn">{t("mcp.loadFailed")}</p>}
+    <>
+      <Card title={t("mcp.title")} hint={t("mcp.hint")} hueIndex={hueIndex}>
+        {failed && <p className="text-sm text-statusWarn">{t("mcp.loadFailed")}</p>}
 
-      {!failed && (
-        <Rows>
-          <SettingRow label={t("mcp.statusLabel")}>
-            <span className="flex items-center gap-2 text-sm text-stone-text">
-              <span
-                className={`inline-block h-2 w-2 rounded-full ${working > 0 ? "bg-statusOkSolid" : "bg-stone-textMuted"}`}
-              />
-              {data === null
-                ? t("folder.loading")
-                : working > 0
-                  ? t("mcp.statusOn", working)
-                  : oauthActive
-                    ? t("mcp.statusOAuthOnly")
-                    : keys.length > 0
-                      ? t("mcp.statusNoneWorks")
-                      : t("mcp.statusOff")}
-            </span>
-          </SettingRow>
-        </Rows>
-      )}
-
-      {data !== null && !failed && (
-        <>
-          {data.authEnabled === false && (
-            <Notice
-              dismissKey="mcp-no-password"
-              action={
-                <Button
-                  label={t("mcp.setPassword")}
-                  labelKey="mcp.setPassword"
-                  tone="subtle"
-                  onClick={openPasswordField}
-                  hueIndex={hueIndex}
-                />
-              }
-            >
-              {t("mcp.noPasswordWarning")}
-            </Notice>
-          )}
-
-          {/* Keyed by the restore, so the next one that revokes keys says so again. */}
-          {showRestoreNotice && (
-            <Notice dismissKey={`mcp-restore-revoked-${restoreRevoked}`}>{t("mcp.restoreRevokedNotice")}</Notice>
-          )}
-
-          {keys.some((k) => k.unusable === "app-key-changed") && <Note tone="warn">{t("mcp.appKeyChanged")}</Note>}
-
+        {!failed && (
           <Rows>
-            <SettingRow label={t("mcp.endpointLabel")} hint={t("mcp.endpointHint")}>
-              <CopyField value={endpoint} label={t("mcp.endpointLabel")} onCopy={() => void copy(endpoint)} t={t} />
+            <SettingRow label={t("mcp.statusLabel")}>
+              <span className="flex items-center gap-2 text-sm text-stone-text">
+                <span
+                  className={`inline-block h-2 w-2 rounded-full ${working > 0 ? "bg-statusOkSolid" : "bg-stone-textMuted"}`}
+                />
+                {data === null
+                  ? t("folder.loading")
+                  : working > 0
+                    ? t("mcp.statusOn", working)
+                    : oauthActive
+                      ? t("mcp.statusOAuthOnly")
+                      : keys.length > 0
+                        ? t("mcp.statusNoneWorks")
+                        : t("mcp.statusOff")}
+              </span>
             </SettingRow>
           </Rows>
+        )}
 
-          <McpOAuthSettings
-            oauth={data.oauth}
-            authEnabled={data.authEnabled}
-            onChange={oauthChanged}
-            idPrefix="bv-mcp-card"
-            t={t}
-          />
+        {loaded && (
+          <>
+            {data.authEnabled === false && (
+              <Notice
+                dismissKey="mcp-no-password"
+                action={
+                  <Button
+                    label={t("mcp.setPassword")}
+                    labelKey="mcp.setPassword"
+                    tone="subtle"
+                    onClick={openPasswordField}
+                    hueIndex={hueIndex}
+                  />
+                }
+              >
+                {t("mcp.noPasswordWarning")}
+              </Notice>
+            )}
 
-          <Rows>
-            <SettingRow label={t("mcp.snippetsLabel")} hint={t("mcp.connectHint")}>
+            {/* Keyed by the restore, so the next one that revokes keys says so again. */}
+            {showRestoreNotice && (
+              <Notice dismissKey={`mcp-restore-revoked-${restoreRevoked}`}>{t("mcp.restoreRevokedNotice")}</Notice>
+            )}
+
+            {keys.some((k) => k.unusable === "app-key-changed") && <Note tone="warn">{t("mcp.appKeyChanged")}</Note>}
+
+            <Rows>
+              <SettingRow label={t("mcp.endpointLabel")} hint={t("mcp.endpointHint")}>
+                <CopyField value={endpoint} label={t("mcp.endpointLabel")} onCopy={() => void copy(endpoint)} t={t} />
+              </SettingRow>
+            </Rows>
+
+            <McpOAuthSettings
+              oauth={data.oauth}
+              authEnabled={data.authEnabled}
+              onChange={oauthChanged}
+              idPrefix="bv-mcp-card"
+              t={t}
+            />
+
+            {secure && certificate !== null && (certificate.selfIssued || !certCovers) && (
+              <SubCard title={t("mcp.certTitle")}>
+                {ownCertificate && (
+                  <SettingRow label={t("mcp.certRow")} hint={t("mcp.certRowHint")}>
+                    <Button
+                      label={t("mcp.certDownload")}
+                      labelKey="mcp.certDownload"
+                      glyph={<IconDownload />}
+                      onClick={downloadCertificate}
+                    />
+                  </SettingRow>
+                )}
+                {!certCovers && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">
+                    <p className="min-w-0 flex-1 basis-60">
+                      {(certificate.selfIssued
+                        ? t("mcp.certNotForThisAddress")
+                        : t("mcp.certOwnNotForThisAddress")
+                      ).replace("{host}", host)}
+                    </p>
+                    {certificate.selfIssued && (
+                      <ConfirmButton
+                        label={t("mcp.certAddAddress")}
+                        labelKey="mcp.certAddAddress"
+                        question={t("mcp.certAddAsk")}
+                        warning={t("mcp.certAddWarn")}
+                        glyph={<IconAdd />}
+                        tone="neutral"
+                        onConfirm={() => void act("certificate", () => addMcpCertificateName(host), t("mcp.certAdded"))}
+                        disabled={busy}
+                        className={`glim-btn-wrap${shake.certificate ? " glim-shake" : ""}`}
+                      />
+                    )}
+                  </div>
+                )}
+              </SubCard>
+            )}
+          </>
+        )}
+      </Card>
+
+      {(loaded || newKey) && (
+        <Card
+          title={t("mcp.clientsTitle")}
+          hint={t("mcp.connectHint")}
+          hueIndex={clientsHueIndex}
+          foot={
+            loaded && (
               <Button
                 label={t("mcp.chooseClient")}
                 labelKey="mcp.chooseClient"
                 glyph={<IconLink />}
                 onClick={() => setChoosing(true)}
               />
+            )
+          }
+        >
+          {/* Outside the load gate: the server keeps no copy of this key, so a
+              failed reload must not hide it. The open setup dialog shows it itself. */}
+          {newKey && (
+            <SettingRow label={t("mcp.newKeyTitle")} hint={t("mcp.showOnce")}>
+              <RevealInput
+                visible={keyVisible}
+                onToggleVisible={() => setKeyVisible((v) => !v)}
+                showLabel={t("common.showValue")}
+                hideLabel={t("common.hideValue")}
+                value={fresh.key}
+                readOnly
+                aria-label={t("mcp.newKeyTitle")}
+                wrapperClassName="w-80 max-w-full"
+                className="rounded-control bg-stone-surface2 px-3 py-1.5 font-mono text-sm text-stone-text glim-field-focus"
+              />
+              <Button label={t("mcp.copyKey")} labelKey="common.copy" tone="subtle" onClick={() => void copy(fresh.key)} hueIndex={clientsHueIndex} />
+              <Button label={t("mcp.dismissKey")} labelKey="mcp.dismissKey" tone="accent" onClick={() => setFresh(null)} hueIndex={clientsHueIndex} />
             </SettingRow>
-          </Rows>
-        </>
-      )}
+          )}
 
-      {/* Outside the load gate: the server keeps no copy of this key, so a
-          failed reload must not hide it. The open setup dialog shows it itself. */}
-      {fresh !== null && dialog === null && (
-        <SettingRow label={t("mcp.newKeyTitle")} hint={t("mcp.showOnce")}>
-          <RevealInput
-            visible={keyVisible}
-            onToggleVisible={() => setKeyVisible((v) => !v)}
-            showLabel={t("common.showValue")}
-            hideLabel={t("common.hideValue")}
-            value={fresh.key}
-            readOnly
-            aria-label={t("mcp.newKeyTitle")}
-            wrapperClassName="w-80 max-w-full"
-            className="rounded-control bg-stone-surface2 px-3 py-1.5 font-mono text-sm text-stone-text glim-field-focus"
-          />
-          <Button label={t("mcp.copyKey")} labelKey="common.copy" tone="subtle" onClick={() => void copy(fresh.key)} hueIndex={hueIndex} />
-          <Button label={t("mcp.dismissKey")} labelKey="mcp.dismissKey" tone="accent" onClick={() => setFresh(null)} hueIndex={hueIndex} />
-        </SettingRow>
-      )}
-
-      {data !== null && !failed && (
-        <>
-          <div className="flex flex-col gap-1">
-            {keys.length === 0 ? (
-              <EmptyState nested glyph={<EmptyArt name="key" />} title={t("mcp.keysEmpty")} />
-            ) : (
-              <ul className="glim-key-tiles flex flex-col gap-2">
-                {keys.map((k) => (
-                  <li key={k.id}>
-                    <ConnectionRow
-                      data-key-id={k.id}
-                      name={k.label}
-                      mark={keyTileMark(keyClient(k))}
-                      status={who(k) || undefined}
-                      badges={
-                        <>
-                          {k.unusable === "app-key-changed" ? (
-                            <Badge tone="fail" size="small">
-                              {t("mcp.invalid")}
-                            </Badge>
-                          ) : (
-                            !k.canStartBackups && (
-                              <Badge tone="neutral" size="small">
-                                {t("mcp.readOnly")}
+          {loaded && (
+            <>
+              {keys.length === 0 ? (
+                <EmptyState nested glyph={<EmptyArt name="key" />} title={t("mcp.keysEmpty")} />
+              ) : (
+                <ul className="glim-key-tiles flex flex-col gap-2">
+                  {keys.map((k) => (
+                    <li key={k.id}>
+                      <ConnectionRow
+                        data-key-id={k.id}
+                        name={k.label}
+                        mark={keyTileMark(keyClient(k))}
+                        status={who(k) || undefined}
+                        badges={
+                          <>
+                            {k.unusable === "app-key-changed" ? (
+                              <Badge tone="fail" size="small">
+                                {t("mcp.invalid")}
                               </Badge>
-                            )
-                          )}
-                          {k.canRequestRestores && (
-                            <Badge tone="ok" size="small">
-                              {t("mcp.restoreRequestsOn")}
-                            </Badge>
-                          )}
-                        </>
-                      }
-                      control={
-                        <Toggle
-                          key={shake[`canStartBackups:${k.id}`] ?? 0}
-                          label={t("mcp.allowStart")}
-                          checked={k.canStartBackups}
-                          onChange={(v) => void setPermission(k, "canStartBackups", v)}
-                          disabled={busy}
-                          className={shake[`canStartBackups:${k.id}`] ? "glim-shake" : ""}
-                        />
-                      }
-                      actions={[
-                        {
-                          id: "details",
-                          label: t("mcp.details"),
-                          labelKey: "mcp.details",
-                          glyph: <IconInfo />,
-                          onClick: () => openDetails(k),
-                        },
-                        {
-                          id: "revoke",
-                          label: askedRevoke === k.id ? t("mcp.revokeAsk") : t("mcp.revoke"),
-                          labelKey: "mcp.revoke",
-                          glyph: <IconKeyRevoke />,
-                          title: askedRevoke === k.id ? t("mcp.revokeAsk") : undefined,
-                          disabled: busy,
-                          onClick: () => pressRevoke(k),
-                        },
-                      ]}
-                      text={{ test: "", edit: "", remove: "" }}
-                    >
-                      <span>{history(k)}</span>
-                    </ConnectionRow>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {secure && certificate !== null && (certificate.selfIssued || !certCovers) && (
-            <SubCard title={t("mcp.certTitle")}>
-              {ownCertificate && (
-                <SettingRow label={t("mcp.certRow")} hint={t("mcp.certRowHint")}>
-                  <Button
-                    label={t("mcp.certDownload")}
-                    labelKey="mcp.certDownload"
-                    glyph={<IconDownload />}
-                    onClick={downloadCertificate}
-                  />
-                </SettingRow>
+                            ) : (
+                              !k.canStartBackups && (
+                                <Badge tone="neutral" size="small">
+                                  {t("mcp.readOnly")}
+                                </Badge>
+                              )
+                            )}
+                            {k.canRequestRestores && (
+                              <Badge tone="ok" size="small">
+                                {t("mcp.restoreRequestsOn")}
+                              </Badge>
+                            )}
+                          </>
+                        }
+                        control={
+                          <Toggle
+                            key={shake[`canStartBackups:${k.id}`] ?? 0}
+                            label={t("mcp.allowStart")}
+                            checked={k.canStartBackups}
+                            onChange={(v) => void setPermission(k, "canStartBackups", v)}
+                            disabled={busy}
+                            className={shake[`canStartBackups:${k.id}`] ? "glim-shake" : ""}
+                          />
+                        }
+                        actions={[
+                          {
+                            id: "details",
+                            label: t("mcp.details"),
+                            labelKey: "mcp.details",
+                            glyph: <IconInfo />,
+                            onClick: () => openDetails(k),
+                          },
+                          {
+                            id: "revoke",
+                            label: askedRevoke === k.id ? t("mcp.revokeAsk") : t("mcp.revoke"),
+                            labelKey: "mcp.revoke",
+                            glyph: <IconKeyRevoke />,
+                            title: askedRevoke === k.id ? t("mcp.revokeAsk") : undefined,
+                            disabled: busy,
+                            onClick: () => pressRevoke(k),
+                          },
+                        ]}
+                        text={{ test: "", edit: "", remove: "" }}
+                      >
+                        <span>{history(k)}</span>
+                      </ConnectionRow>
+                    </li>
+                  ))}
+                </ul>
               )}
-              {!certCovers && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-statusWarnBgSoft px-3 py-2.5 text-sm leading-relaxed text-stone-text">
-                  <p className="min-w-0 flex-1 basis-60">
-                    {(certificate.selfIssued
-                      ? t("mcp.certNotForThisAddress")
-                      : t("mcp.certOwnNotForThisAddress")
-                    ).replace("{host}", host)}
-                  </p>
-                  {certificate.selfIssued && (
-                    <ConfirmButton
-                      label={t("mcp.certAddAddress")}
-                      labelKey="mcp.certAddAddress"
-                      question={t("mcp.certAddAsk")}
-                      warning={t("mcp.certAddWarn")}
-                      glyph={<IconAdd />}
-                      tone="neutral"
-                      onConfirm={() => void act("certificate", () => addMcpCertificateName(host), t("mcp.certAdded"))}
-                      disabled={busy}
-                      className={`glim-btn-wrap${shake.certificate ? " glim-shake" : ""}`}
-                    />
-                  )}
-                </div>
-              )}
-            </SubCard>
-          )}
 
-          {revoked.length > 0 && (
-            <SubCard title={t("mcp.revokedList", revoked.length)}>
-              <Rows as="ul">
-                {revoked.map((k) => (
-                  <SettingRow
-                    key={k.id}
-                    as="li"
-                    label={k.label}
-                    glyph={
-                      <span aria-hidden="true" className="inline-flex text-stone-textMuted">
-                        <IconKeyRevoke />
-                      </span>
-                    }
-                    note={t(REVOKED_REASON[k.revokedReason] ?? "mcp.revokedAt").replace("{date}", formatTs(k.revokedAt))}
-                  >
-                    <Button label={t("mcp.log")} labelKey="mcp.log" glyph={<IconLog />} onClick={() => setLogOf(k)} />
-                    <span className="flex items-center gap-1.5">
-                      <ConfirmButton
-                        label={t("common.delete")}
-                        labelKey="common.delete"
-                        glyph={<IconTrash />}
-                        tone="neutral"
-                        glyphOnly
-                        onConfirm={() => void act(`purge:${k.id}`, () => purgeMcpKey(k.id), t("mcp.purged"))}
-                        disabled={busy || k.inUse}
-                        className={shake[`purge:${k.id}`] ? "glim-shake" : ""}
-                      />
-                      {/* A disabled button takes no hover or focus, so the reason
-                          sits beside it. */}
-                      {k.inUse && <InfoBubble tip={t("mcp.inUseTip")} />}
-                    </span>
-                  </SettingRow>
-                ))}
-              </Rows>
-            </SubCard>
+              {revoked.length > 0 && (
+                <SubCard title={t("mcp.revokedList", revoked.length)}>
+                  <Rows as="ul">
+                    {revoked.map((k) => (
+                      <SettingRow
+                        key={k.id}
+                        as="li"
+                        label={k.label}
+                        glyph={
+                          <span aria-hidden="true" className="inline-flex text-stone-textMuted">
+                            <IconKeyRevoke />
+                          </span>
+                        }
+                        note={t(REVOKED_REASON[k.revokedReason] ?? "mcp.revokedAt").replace("{date}", formatTs(k.revokedAt))}
+                      >
+                        <Button label={t("mcp.log")} labelKey="mcp.log" glyph={<IconLog />} onClick={() => setLogOf(k)} />
+                        <span className="flex items-center gap-1.5">
+                          <ConfirmButton
+                            label={t("common.delete")}
+                            labelKey="common.delete"
+                            glyph={<IconTrash />}
+                            tone="neutral"
+                            glyphOnly
+                            onConfirm={() => void act(`purge:${k.id}`, () => purgeMcpKey(k.id), t("mcp.purged"))}
+                            disabled={busy || k.inUse}
+                            className={shake[`purge:${k.id}`] ? "glim-shake" : ""}
+                          />
+                          {/* A disabled button takes no hover or focus, so the reason
+                              sits beside it. */}
+                          {k.inUse && <InfoBubble tip={t("mcp.inUseTip")} />}
+                        </span>
+                      </SettingRow>
+                    ))}
+                  </Rows>
+                </SubCard>
+              )}
+            </>
           )}
-        </>
+        </Card>
       )}
 
       {open !== null && (
@@ -809,6 +828,6 @@ export function McpServerCard({ hueIndex, passwordSet }: { hueIndex?: number; pa
       )}
 
       {ownLogin.dialog}
-    </Card>
+    </>
   );
 }

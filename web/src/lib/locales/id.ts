@@ -3150,6 +3150,7 @@ const id: Partial<Translations> = {
   "mcp.showOnce": "Salin sekarang. BombVault hanya menyimpan sidik jarinya dan tidak bisa menampilkannya lagi.",
   "mcp.copyKey": "Salin kunci",
   "mcp.dismissKey": "Sudah saya salin",
+  "mcp.clientsTitle": "Klien terhubung",
   "mcp.snippetsLabel": "Hubungkan klien",
   "mcp.chooseClient": "Pilih klien",
   "mcp.search": "Cari klien",

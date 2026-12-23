@@ -16,7 +16,7 @@ export function IntegrationsPage() {
 
   return (
     <>
-      {mcpShipped && <McpServerCard hueIndex={nextHue()} passwordSet={authEnabled} />}
+      {mcpShipped && <McpServerCard hueIndex={nextHue()} clientsHueIndex={nextHue()} passwordSet={authEnabled} />}
       <ApiTokensCard hueIndex={nextHue()} passwordSet={authEnabled} />
       <ServicesCard hueIndex={nextHue()} />
       <DashboardWidgetCard

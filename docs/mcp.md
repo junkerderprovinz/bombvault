@@ -52,7 +52,7 @@ Starts through the [API](api.md#errors) and from [Home Assistant](api.md#home-as
 
 ## Switch it on {#switch-on}
 
-1. Open **Settings, Integrations, MCP server**, click **Choose a client** and pick yours in the window. The search at its top right finds it by name. A client that is not listed connects through **Other client**.
+1. Open **Settings, Integrations, Connected clients**, click **Choose a client** and pick yours in the window. The search at its top right finds it by name. A client that is not listed connects through **Other client**.
 2. Under **Key**, keep **New key** and the name it suggests, which is the client's, or type one that says where the key is used, for example "Claude Code on the laptop". One key per client lets you revoke one without touching the others. **Existing key** gives the client a key you made before.
 3. Switch **Allow starting backups** on for a key that should be able to start backups. Without it the key can only read. You can change it later in the key's **Details**, and the change applies to the assistant's next request without a reconnect.
 4. Click **Create key**. The key is shown once. BombVault keeps only a fingerprint of it and cannot show it again, so copy it now. If you close the window before the client has used the key, the card keeps showing it until you confirm that you have copied it.
@@ -61,7 +61,7 @@ Without a login password the web interface itself is open to everyone on your ne
 
 ## Your keys and their log {#keys}
 
-Each key has a row of its own under **Keys and signed-in clients**. It shows the key's name, whether it may start backups or only read, the last four characters of the key, when it was created or last replaced and when a client last used it. **Details** opens a window where you rename the key, change its permission, replace it or revoke it, and which shows how many calls it made today. A revoked key moves to the list of revoked keys, where you can delete it for good once no run in the history names it.
+Each key has a row of its own under **Connected clients**. It shows the key's name, whether it may start backups or only read, the last four characters of the key, when it was created or last replaced and when a client last used it. **Details** opens a window where you rename the key, change its permission, replace it or revoke it, and which shows how many calls it made today. A revoked key moves to the list of revoked keys, where you can delete it for good once no run in the history names it.
 
 Next to its name, the row shows the mark of the client the key was made for. A key made through **Other client**, or before the card listed clients, shows a key instead.
 

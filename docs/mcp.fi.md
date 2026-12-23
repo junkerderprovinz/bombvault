@@ -52,7 +52,7 @@ Osion tai Täysvarmuuskopion käynnistys jättää pois merkinnät, jotka jokin 
 
 ## Ota käyttöön {#switch-on}
 
-1. Avaa **Asetukset, Integraatiot, MCP-palvelin**, napsauta **Valitse asiakasohjelma** ja valitse omasi ikkunasta. Sen oikean yläkulman haku löytää sen nimellä. Luettelosta puuttuva asiakasohjelma yhdistää kohdan **Muu asiakasohjelma** kautta.
+1. Avaa **Asetukset, Integraatiot, Yhdistetyt asiakasohjelmat**, napsauta **Valitse asiakasohjelma** ja valitse omasi ikkunasta. Sen oikean yläkulman haku löytää sen nimellä. Luettelosta puuttuva asiakasohjelma yhdistää kohdan **Muu asiakasohjelma** kautta.
 2. Jätä kohtaan **Avain** valinta **Uusi avain** ja ehdotettu nimi, joka on asiakasohjelman nimi, tai kirjoita nimi, joka kertoo, missä avainta käytetään, esimerkiksi ”Claude Code kannettavalla”. Yksi avain asiakasohjelmaa kohden antaa perua yhden koskematta muihin. **Olemassa oleva avain** antaa asiakasohjelmalle aiemmin luomasi avaimen.
 3. Kytke **Salli varmuuskopioiden käynnistys** päälle avaimelle, jonka pitää voida käynnistää varmuuskopioita. Ilman sitä avain voi vain lukea. Voit muuttaa sitä myöhemmin avaimen kohdassa **Tiedot**, ja muutos pätee avustajan seuraavasta pyynnöstä alkaen ilman uutta yhteyttä.
 4. Napsauta **Luo avain**. Avain näytetään kerran. BombVault säilyttää siitä vain sormenjäljen eikä voi näyttää sitä uudelleen, joten kopioi se nyt. Jos suljet ikkunan ennen kuin asiakasohjelma on käyttänyt avainta, kortti näyttää sitä edelleen, kunnes vahvistat kopioineesi sen.
@@ -61,7 +61,7 @@ Ilman kirjautumissalasanaa itse verkkokäyttöliittymä on auki kaikille verkoss
 
 ## Avaimesi ja niiden loki {#keys}
 
-Jokaisella avaimella on oma rivinsä kohdassa **Avaimet ja kirjautuneet asiakkaat**. Siinä näkyy avaimen nimi, saako se käynnistää varmuuskopioita vai vain lukea, avaimen neljä viimeistä merkkiä, milloin se luotiin tai korvattiin viimeksi ja milloin asiakas viimeksi käytti sitä. **Tiedot** avaa ikkunan, jossa nimeät avaimen uudelleen, muutat sen oikeutta, korvaat sen tai peruutat sen ja joka näyttää, montako kutsua avain on tehnyt tänään. Peruutettu avain siirtyy peruutettujen avainten luetteloon, josta voit poistaa sen lopullisesti, kun mikään historian ajo ei enää mainitse sitä.
+Jokaisella avaimella on oma rivinsä kohdassa **Yhdistetyt asiakasohjelmat**. Siinä näkyy avaimen nimi, saako se käynnistää varmuuskopioita vai vain lukea, avaimen neljä viimeistä merkkiä, milloin se luotiin tai korvattiin viimeksi ja milloin asiakas viimeksi käytti sitä. **Tiedot** avaa ikkunan, jossa nimeät avaimen uudelleen, muutat sen oikeutta, korvaat sen tai peruutat sen ja joka näyttää, montako kutsua avain on tehnyt tänään. Peruutettu avain siirtyy peruutettujen avainten luetteloon, josta voit poistaa sen lopullisesti, kun mikään historian ajo ei enää mainitse sitä.
 
 Nimen vieressä rivi näyttää sen asiakasohjelman merkin, jolle avain luotiin. Kohdan **Muu asiakasohjelma** kautta tai ennen asiakasohjelmien luetteloa luotu avain näyttää sen sijaan avaimen.
 

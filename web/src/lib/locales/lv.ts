@@ -3150,6 +3150,7 @@ const lv: Partial<Translations> = {
   "mcp.showOnce": "Nokopējiet to tagad. BombVault glabā tikai tās nospiedumu un parādīt vēlreiz nevar.",
   "mcp.copyKey": "Kopēt atslēgu",
   "mcp.dismissKey": "Es to nokopēju",
+  "mcp.clientsTitle": "Pievienotie klienti",
   "mcp.snippetsLabel": "Pievienot klientu",
   "mcp.chooseClient": "Izvēlēties klientu",
   "mcp.search": "Meklēt klientus",

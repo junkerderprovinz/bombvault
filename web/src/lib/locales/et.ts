@@ -3150,6 +3150,7 @@ const et: Partial<Translations> = {
   "mcp.showOnce": "Kopeeri see kohe. BombVault hoiab sellest ainult sõrmejälge ega saa seda uuesti näidata.",
   "mcp.copyKey": "Kopeeri võti",
   "mcp.dismissKey": "Kopeerisin selle",
+  "mcp.clientsTitle": "Ühendatud kliendid",
   "mcp.snippetsLabel": "Ühenda klient",
   "mcp.chooseClient": "Vali klient",
   "mcp.search": "Otsi kliente",

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The card picks media servers by image name until the user chooses, and a
 // choice has to stick: once saved without mediaServersAuto the backend stops
-// guessing. The servers and the numbers show only while the throttle is on.
+// guessing. The servers and the numbers rest while the throttle is off.
 import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { I18nProvider, en } from "../../lib/i18n";
@@ -62,11 +62,23 @@ it("shows the media servers picked by image name", async () => {
   expect(screen.queryByText(en["streaming.none"])).toBeNull();
 });
 
-it("hides the servers and the numbers while the throttle is off", async () => {
+it("shows the servers and the numbers at rest while the throttle is off", async () => {
   enabled = false;
   await renderCard();
-  expect(screen.queryByText("plex")).toBeNull();
-  expect(screen.queryByRole("button", { name: en["streaming.pick"] })).toBeNull();
+  expect(screen.getByText("plex")).toBeTruthy();
+  const controls = [
+    screen.getByRole("button", { name: en["streaming.pick"] }),
+    screen.getByRole("button", { name: en["streaming.remove"].replace("{name}", "plex") }),
+    ...screen.getAllByRole("spinbutton"),
+  ] as (HTMLButtonElement | HTMLInputElement)[];
+  expect(controls).toHaveLength(5);
+  expect(controls.map((c) => c.disabled)).toEqual([true, true, true, true, true]);
+});
+
+it("frees the servers and the numbers while the throttle is on", async () => {
+  await renderCard();
+  const numbers = screen.getAllByRole("spinbutton") as HTMLInputElement[];
+  expect(numbers.map((n) => n.disabled)).toEqual([false, false, false]);
 });
 
 it("switching the throttle on keeps the picked servers automatic", async () => {

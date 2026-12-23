@@ -52,7 +52,7 @@ Starter via [API-et](api.md#errors) og fra [Home Assistant](api.md#home-assistan
 
 ## Slå det på {#switch-on}
 
-1. Åpne **Innstillinger, Integrasjoner, MCP-server**, klikk på **Velg en klient** og velg din i vinduet. Søkefeltet øverst til høyre finner den på navn. En klient som ikke står i listen, kobler til via **Annen klient**.
+1. Åpne **Innstillinger, Integrasjoner, Tilkoblede klienter**, klikk på **Velg en klient** og velg din i vinduet. Søkefeltet øverst til høyre finner den på navn. En klient som ikke står i listen, kobler til via **Annen klient**.
 2. Behold under **Nøkkel** valget **Ny nøkkel** og navnet som foreslås, klientens, eller skriv et som sier hvor nøkkelen brukes, for eksempel «Claude Code på laptopen». Én nøkkel per klient lar deg tilbakekalle én uten å røre de andre. **Eksisterende nøkkel** gir klienten en nøkkel du har laget før.
 3. Slå på **Tillat å starte sikkerhetskopier** for en nøkkel som skal kunne starte sikkerhetskopier. Uten det kan den bare lese. Du kan endre det senere i nøkkelens **Detaljer**, og endringen gjelder fra assistentens neste forespørsel uten ny tilkobling.
 4. Klikk på **Lag nøkkel**. Nøkkelen vises én gang. BombVault beholder bare et fingeravtrykk av den og kan ikke vise den igjen, så kopier den nå. Lukker du vinduet før klienten har brukt nøkkelen, fortsetter kortet å vise den til du bekrefter at du har kopiert den.
@@ -61,7 +61,7 @@ Uten påloggingspassord er selve webgrensesnittet åpent for alle på nettverket
 
 ## Nøklene dine og loggen deres {#keys}
 
-Hver nøkkel har sin egen rad under **Nøkler og påloggede klienter**. Den viser navnet på nøkkelen, om den kan starte sikkerhetskopier eller bare lese, de fire siste tegnene i nøkkelen, når den ble opprettet eller sist byttet og når en klient sist brukte den. **Detaljer** åpner et vindu der du gir nøkkelen nytt navn, endrer tillatelsen, bytter den eller tilbakekaller den, og som viser hvor mange kall den har gjort i dag. En tilbakekalt nøkkel flytter til listen over tilbakekalte nøkler, der du kan slette den for godt når ingen kjøring i historikken nevner den lenger.
+Hver nøkkel har sin egen rad under **Tilkoblede klienter**. Den viser navnet på nøkkelen, om den kan starte sikkerhetskopier eller bare lese, de fire siste tegnene i nøkkelen, når den ble opprettet eller sist byttet og når en klient sist brukte den. **Detaljer** åpner et vindu der du gir nøkkelen nytt navn, endrer tillatelsen, bytter den eller tilbakekaller den, og som viser hvor mange kall den har gjort i dag. En tilbakekalt nøkkel flytter til listen over tilbakekalte nøkler, der du kan slette den for godt når ingen kjøring i historikken nevner den lenger.
 
 Ved siden av navnet viser raden logoen til klienten nøkkelen ble laget for. En nøkkel laget via **Annen klient**, eller før kortet listet opp klienter, viser en nøkkel i stedet.
 

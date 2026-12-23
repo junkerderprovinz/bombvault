@@ -3150,6 +3150,7 @@ const sk: Partial<Translations> = {
   "mcp.showOnce": "Skopíruj si ho teraz. BombVault si necháva len jeho odtlačok a znova ho ukázať nevie.",
   "mcp.copyKey": "Kopírovať kľúč",
   "mcp.dismissKey": "Skopíroval som si ho",
+  "mcp.clientsTitle": "Pripojení klienti",
   "mcp.snippetsLabel": "Pripojiť klienta",
   "mcp.chooseClient": "Vybrať klienta",
   "mcp.search": "Hľadať klientov",

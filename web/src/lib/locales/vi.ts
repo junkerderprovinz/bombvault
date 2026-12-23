@@ -2601,6 +2601,7 @@ const vi: Partial<Translations> = {
   "mcp.showOnce": "Hãy sao chép ngay. BombVault chỉ giữ dấu vân của khóa và không thể hiện lại nó.",
   "mcp.copyKey": "Sao chép khóa",
   "mcp.dismissKey": "Tôi đã sao chép",
+  "mcp.clientsTitle": "Máy khách đã kết nối",
   "mcp.snippetsLabel": "Kết nối một máy khách",
   "mcp.chooseClient": "Chọn máy khách",
   "mcp.search": "Tìm máy khách",

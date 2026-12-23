@@ -2611,6 +2611,7 @@ const ro: Partial<Translations> = {
   "mcp.showOnce": "Copiaz-o acum. BombVault păstrează doar o amprentă a ei și nu o mai poate arăta.",
   "mcp.copyKey": "Copiază cheia",
   "mcp.dismissKey": "Am copiat-o",
+  "mcp.clientsTitle": "Clienți conectați",
   "mcp.snippetsLabel": "Conectează un client",
   "mcp.chooseClient": "Alege un client",
   "mcp.search": "Caută clienți",

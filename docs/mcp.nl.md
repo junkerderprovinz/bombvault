@@ -52,7 +52,7 @@ Starts via de [API](api.md#errors) en vanuit [Home Assistant](api.md#home-assist
 
 ## Inschakelen {#switch-on}
 
-1. Open **Instellingen, Integraties, MCP-server**, klik op **Kies een client** en kies de jouwe in het venster. Het zoekveld rechtsboven vindt hem op naam. Een client die er niet in staat, verbindt via **Andere client**.
+1. Open **Instellingen, Integraties, Verbonden clients**, klik op **Kies een client** en kies de jouwe in het venster. Het zoekveld rechtsboven vindt hem op naam. Een client die er niet in staat, verbindt via **Andere client**.
 2. Houd onder **Sleutel** **Nieuwe sleutel** aan met de naam die wordt voorgesteld, de naam van de client, of typ er een die zegt waar de sleutel wordt gebruikt, bijvoorbeeld "Claude Code op de laptop". Met één sleutel per client kun je er één intrekken zonder de andere aan te raken. **Bestaande sleutel** geeft de client een sleutel die je eerder maakte.
 3. Zet **Back-ups laten starten** aan voor een sleutel die back-ups moet kunnen starten. Zonder die schakelaar kan de sleutel alleen lezen. Je kunt dat later wijzigen in de **Details** van de sleutel, en de wijziging geldt voor het volgende verzoek van de assistent zonder opnieuw te verbinden.
 4. Klik op **Sleutel aanmaken**. De sleutel wordt één keer getoond. BombVault bewaart er alleen een vingerafdruk van en kan hem niet opnieuw tonen, dus kopieer hem nu. Sluit je het venster voordat de client de sleutel heeft gebruikt, dan blijft de kaart hem tonen tot je bevestigt dat je hem hebt gekopieerd.
@@ -61,7 +61,7 @@ Zonder inlogwachtwoord staat de webinterface zelf open voor iedereen op je netwe
 
 ## Je sleutels en hun logboek {#keys}
 
-Elke sleutel heeft een eigen rij onder **Sleutels en aangemelde clients**. Ze toont de naam van de sleutel, of hij back-ups mag starten of alleen mag lezen, de laatste vier tekens van de sleutel, wanneer hij is aangemaakt of voor het laatst vervangen en wanneer een client hem voor het laatst gebruikte. **Details** opent een venster waarin je de sleutel hernoemt, zijn rechten wijzigt, hem vervangt of intrekt, en dat laat zien hoeveel aanroepen hij vandaag deed. Een ingetrokken sleutel verhuist naar de lijst met ingetrokken sleutels, waar je hem definitief kunt verwijderen zodra geen run in de geschiedenis hem meer noemt.
+Elke sleutel heeft een eigen rij onder **Verbonden clients**. Ze toont de naam van de sleutel, of hij back-ups mag starten of alleen mag lezen, de laatste vier tekens van de sleutel, wanneer hij is aangemaakt of voor het laatst vervangen en wanneer een client hem voor het laatst gebruikte. **Details** opent een venster waarin je de sleutel hernoemt, zijn rechten wijzigt, hem vervangt of intrekt, en dat laat zien hoeveel aanroepen hij vandaag deed. Een ingetrokken sleutel verhuist naar de lijst met ingetrokken sleutels, waar je hem definitief kunt verwijderen zodra geen run in de geschiedenis hem meer noemt.
 
 Naast zijn naam toont de rij het merk van de client waarvoor de sleutel is gemaakt. Een sleutel die via **Andere client** is gemaakt, of voordat de kaart clients toonde, toont in plaats daarvan een sleutel.
 

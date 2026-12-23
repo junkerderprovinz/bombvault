@@ -2601,6 +2601,7 @@ const zh: Partial<Translations> = {
   "mcp.showOnce": "现在就复制。BombVault 只保留它的指纹，无法再次显示。",
   "mcp.copyKey": "复制密钥",
   "mcp.dismissKey": "我已复制",
+  "mcp.clientsTitle": "已连接的客户端",
   "mcp.snippetsLabel": "连接客户端",
   "mcp.chooseClient": "选择客户端",
   "mcp.search": "搜索客户端",

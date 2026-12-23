@@ -2611,6 +2611,7 @@ const ar: Partial<Translations> = {
   "mcp.showOnce": "يجب نسخه الآن. لا يحتفظ BombVault إلا ببصمته ولا يمكنه عرضه مرة أخرى.",
   "mcp.copyKey": "نسخ المفتاح",
   "mcp.dismissKey": "نسختُه",
+  "mcp.clientsTitle": "العملاء المتصلون",
   "mcp.snippetsLabel": "ربط عميل",
   "mcp.chooseClient": "اختيار عميل",
   "mcp.search": "البحث في العملاء",

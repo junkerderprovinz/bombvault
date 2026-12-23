@@ -2610,6 +2610,7 @@ const he: Partial<Translations> = {
   "mcp.showOnce": "יש להעתיק אותו עכשיו. BombVault שומר רק טביעת אצבע שלו ולא יוכל להציג אותו שוב.",
   "mcp.copyKey": "העתקת מפתח",
   "mcp.dismissKey": "העתקתי אותו",
+  "mcp.clientsTitle": "לקוחות מחוברים",
   "mcp.snippetsLabel": "חיבור לקוח",
   "mcp.chooseClient": "בחירת לקוח",
   "mcp.search": "חיפוש לקוחות",

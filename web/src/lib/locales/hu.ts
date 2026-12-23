@@ -2611,6 +2611,7 @@ const hu: Partial<Translations> = {
   "mcp.showOnce": "Másold ki most. A BombVault csak egy ujjlenyomatot őriz belőle, és nem tudja újra megmutatni.",
   "mcp.copyKey": "Kulcs másolása",
   "mcp.dismissKey": "Kimásoltam",
+  "mcp.clientsTitle": "Csatlakoztatott kliensek",
   "mcp.snippetsLabel": "Kliens csatlakoztatása",
   "mcp.chooseClient": "Kliens kiválasztása",
   "mcp.search": "Kliens keresése",

@@ -2610,6 +2610,7 @@ const no: Partial<Translations> = {
   "mcp.showOnce": "Kopier den nå. BombVault beholder bare et fingeravtrykk av den og kan ikke vise den igjen.",
   "mcp.copyKey": "Kopier nøkkel",
   "mcp.dismissKey": "Jeg har kopiert den",
+  "mcp.clientsTitle": "Tilkoblede klienter",
   "mcp.snippetsLabel": "Koble til en klient",
   "mcp.chooseClient": "Velg en klient",
   "mcp.search": "Søk i klienter",

@@ -249,13 +249,13 @@ describe("the switch for the sign-in", () => {
     expect(settingsSaved).toEqual([JSON.stringify({ signIn: false })]);
   });
 
-  it("is the only card of the sign-in while that is off, and new codes wait for it", async () => {
+  it("leaves the password open to change while the sign-in is off, and new codes wait for it", async () => {
     visitor = { via: "noSignIn", owner: true, password: true };
     settings = { signIn: false };
     encryption = { offered: true, recoverable: true, encrypted: true, readable: false, codes: 5 };
     await renderPage();
     expect(await screen.findByRole("switch", { name: words.signInSwitch.label })).toBeTruthy();
-    expect(document.querySelector('[data-signin-card="password"]')).toBeNull();
+    expect(document.querySelector('[data-signin-card="password"]')).not.toBeNull();
     const again = await screen.findByRole("button", { name: words.encryptionCard.codesAgain });
     expect((again as HTMLButtonElement).disabled).toBe(true);
   });
