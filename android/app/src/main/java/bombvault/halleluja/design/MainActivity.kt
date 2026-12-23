@@ -60,7 +60,6 @@ import bombvault.halleluja.design.ui.HostState
 import bombvault.halleluja.design.ui.Joining
 import bombvault.halleluja.design.ui.Permission
 import bombvault.halleluja.design.ui.PhoneVolume
-import bombvault.halleluja.design.ui.ShizukuLevel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.Dispatchers
@@ -444,11 +443,8 @@ class MainActivity : ComponentActivity(), Host {
             supported = Engine.supported(this),
             engine = Engine.state,
             files = PhoneAccess.allFiles(),
-            shizuku = when (ShizukuAccess.state(this)) {
-                ShizukuState.Missing -> ShizukuLevel.None
-                ShizukuState.Ready -> ShizukuLevel.On
-                else -> ShizukuLevel.Off
-            },
+            shizuku = ShizukuAccess.state(this),
+            shizukuApps = ShizukuAccess.apps(this),
             detail = if (Engine.state == EngineState.Failed) Engine.tail(this, 4) else "",
         )
         hostState.value = HostState(
@@ -580,6 +576,8 @@ class MainActivity : ComponentActivity(), Host {
     }
 
     override fun askShizuku() = ShizukuAccess.connect(this)
+
+    override fun openShizuku(edition: ShizukuEdition) = ShizukuAccess.open(this, edition)
 
     override fun openFilesAccess() {
         if (!openPhoneSettings(PhoneAccess.allFilesIntent(this))) toast(getString(R.string.no_app))

@@ -26,6 +26,12 @@ class ManifestTest {
     }
 
     @Test
+    fun everyShizukuEditionIsVisibleToTheApp() {
+        val queries = manifest.substringAfter("<queries>").substringBefore("</queries>")
+        for (edition in ShizukuEdition.entries) assertTrue(edition.name, "android:name=\"${edition.packageName}\"" in queries)
+    }
+
+    @Test
     fun onlyTheSystemMayBindTheTile() {
         val tile = manifest.substringAfter("android:name=\".BackupTileService\"").substringBefore("</service>")
         assertTrue("android.permission.BIND_QUICK_SETTINGS_TILE" in tile)

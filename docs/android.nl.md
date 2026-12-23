@@ -42,7 +42,7 @@ Met root gaan ook de machtigingen van elke app mee. Tik op een app in de lijst a
 
 - **Alle bestanden:** zonder deze toegang ziet BombVault je mappen niet. Android opent de pagina waar je die geeft.
 - **Root:** Android laat geen enkele app de gegevens van een andere lezen, dus zonder root gaan alleen de apps zelf mee in de back-up. Met root komen hun instellingen, accounts en opgeslagen spellen erbij, en ook de wifi-netwerken. Je rootmanager vraagt het je één keer, en op dezelfde pagina zet je root weer uit. Sommige rootmanagers, zoals APatch en KernelSU, vragen niets. Sta BombVault dan eerst toe in hun applijst.
-- **Shizuku:** installeert teruggezette apps zonder root en zonder het je per app te vragen. Na elke herstart van de telefoon start je het zelf. [Shizuku](https://shizuku.rikka.app/download/) zelf kreeg zijn laatste release in mei 2025. Forks die nog worden onderhouden, zoals [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) en [die van HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), werken ook en passen beter bij nieuwere Android-versies.
+- **Shizuku:** installeert teruggezette apps zonder root en zonder het je per app te vragen. Na elke herstart van de telefoon start je het zelf. De app toont de edities waaruit je kunt kiezen en opent de editie die je kiest. [Shizuku](https://shizuku.rikka.app/download/) zelf kreeg zijn laatste release in mei 2025. Forks die nog worden onderhouden, zoals [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) en [die van HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), werken ook en passen beter bij nieuwere Android-versies.
 - **Accu-optimalisatie:** zet dit uit voor BombVault, anders stopt Android 's nachts misschien een back-up.
 
 ### Herstelsleutel {#key}

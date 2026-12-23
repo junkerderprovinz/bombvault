@@ -42,7 +42,7 @@ Con il root vengono salvate anche le autorizzazioni di ogni app. Tocca un'app ne
 
 - **Tutti i file:** senza questo permesso BombVault non vede le tue cartelle. Android apre la pagina in cui lo concedi.
 - **Root:** Android non lascia che un'app legga i dati di un'altra, quindi senza root vengono salvate solo le app stesse. Con il root si aggiungono le loro impostazioni, gli account e i salvataggi dei giochi, e anche le reti Wi-Fi. Il tuo gestore root te lo chiede una volta, e nella stessa pagina puoi disattivarlo di nuovo. Alcuni gestori root, come APatch e KernelSU, non chiedono nulla. Consenti prima BombVault nel loro elenco di app.
-- **Shizuku:** installa le app ripristinate senza root e senza chiederti ogni volta. Lo avvii tu dopo ogni riavvio del telefono. L'ultima versione di [Shizuku](https://shizuku.rikka.app/download/) stesso è di maggio 2025. Funzionano anche i fork ancora mantenuti, come [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) e [quello di HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), e si adattano meglio alle versioni più recenti di Android.
+- **Shizuku:** installa le app ripristinate senza root e senza chiederti ogni volta. Lo avvii tu dopo ogni riavvio del telefono. L'app elenca le edizioni tra cui puoi scegliere e apre quella che scegli. L'ultima versione di [Shizuku](https://shizuku.rikka.app/download/) stesso è di maggio 2025. Funzionano anche i fork ancora mantenuti, come [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) e [quello di HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), e si adattano meglio alle versioni più recenti di Android.
 - **Ottimizzazione della batteria:** disattivala per BombVault, altrimenti Android potrebbe fermare un backup di notte.
 
 ### Chiave di ripristino {#key}

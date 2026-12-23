@@ -42,7 +42,7 @@ Med root säkerhetskopieras även varje apps behörigheter. Tryck på en app i l
 
 - **Alla filer:** utan den här åtkomsten ser BombVault inte dina mappar. Android öppnar sidan där du ger den.
 - **Root:** Android låter ingen app läsa en annans data, så utan root säkerhetskopieras bara själva apparna. Med root följer deras inställningar, konton och sparade spel med, och även wifi-nätverken. Din root-hanterare frågar dig en gång, och på samma sida kan du stänga av root igen. Vissa root-hanterare, till exempel APatch och KernelSU, frågar inte. Tillåt BombVault i deras applista först.
-- **Shizuku:** installerar återställda appar utan root och utan att fråga dig om var och en. Du startar det själv efter varje omstart av telefonen. [Shizuku](https://shizuku.rikka.app/download/) självt fick sin senaste utgåva i maj 2025. Forkar som fortfarande underhålls, till exempel [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) och [den från HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), fungerar också och passar bättre för nyare Android-versioner.
+- **Shizuku:** installerar återställda appar utan root och utan att fråga dig om var och en. Du startar det själv efter varje omstart av telefonen. Appen listar utgåvorna du kan välja mellan och öppnar den du väljer. [Shizuku](https://shizuku.rikka.app/download/) självt fick sin senaste utgåva i maj 2025. Forkar som fortfarande underhålls, till exempel [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) och [den från HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), fungerar också och passar bättre för nyare Android-versioner.
 - **Batterioptimering:** stäng av den för BombVault, annars kan Android stoppa en säkerhetskopiering på natten.
 
 ### Återställningsnyckel {#key}

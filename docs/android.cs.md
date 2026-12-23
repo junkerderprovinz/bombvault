@@ -42,7 +42,7 @@ S rootem se zálohují i oprávnění každé aplikace. Když je u některé vyn
 
 - **Všechny soubory:** bez toho BombVault tvé složky nevidí. Android otevře stránku, kde to povolíš.
 - **Root:** Android nedovolí žádné aplikaci číst data jiné, takže se bez rootu zálohují jen aplikace samotné. S rootem se přidají jejich nastavení, účty a uložené hry a také sítě Wi-Fi. Správce rootu se tě zeptá jednou a na stejné stránce root zase vypneš. Někteří správci rootu, třeba APatch a KernelSU, se neptají. Povol BombVault nejdřív v jejich seznamu aplikací.
-- **Shizuku:** instaluje obnovené aplikace bez rootu a bez dotazu u každé z nich. Po každém restartu telefonu ho spouštíš sám. Samotné [Shizuku](https://shizuku.rikka.app/download/) mělo poslední vydání v květnu 2025. Forky, o které se stále někdo stará, například [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) a [ten od HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), fungují také a novějším verzím Androidu vyhovují lépe.
+- **Shizuku:** instaluje obnovené aplikace bez rootu a bez dotazu u každé z nich. Po každém restartu telefonu ho spouštíš sám. Aplikace vypíše varianty, ze kterých si můžeš vybrat, a otevře tu zvolenou. Samotné [Shizuku](https://shizuku.rikka.app/download/) mělo poslední vydání v květnu 2025. Forky, o které se stále někdo stará, například [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) a [ten od HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), fungují také a novějším verzím Androidu vyhovují lépe.
 - **Optimalizace baterie:** pro BombVault ji vypni, jinak může Android noční zálohu ukončit.
 
 ### Obnovovací klíč {#key}

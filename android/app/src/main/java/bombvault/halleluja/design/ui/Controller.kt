@@ -98,6 +98,7 @@ sealed interface Window {
     data object Tile : Window
     data object News : Window
     data object Scan : Window
+    data object Shizuku : Window
 }
 
 /** The page Back shows from [route], or null where it leaves the app. [entry] is the setting that was opened from [tab]. */
