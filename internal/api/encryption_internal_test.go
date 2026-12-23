@@ -256,29 +256,29 @@ func TestANodeLeavesTheKeyOutOfALockedExport(t *testing.T) {
 }
 
 // keepOldBackupPassword stores the password the way older versions did.
-func keepOldBackupPassword(t *testing.T, h *Handler, password string) {
+func keepOldBackupPassword(t *testing.T, svc *Service, password string) {
 	t.Helper()
-	sealed, err := secret.Encrypt(h.cfg.AppKey, []byte(password))
+	sealed, err := secret.Encrypt(svc.cfg.AppKey, []byte(password))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(h.oldBackupPasswordPath(), sealed, 0o600); err != nil {
+	if err := os.WriteFile(svc.oldBackupPasswordPath(), sealed, 0o600); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestTheOldBackupPasswordLocksUntilTheFirstSignIn(t *testing.T) {
 	in := newInstance(t, "attic", strings.Repeat("d3", 32))
-	if err := in.h.unlockExportsOf(ownerID); err != nil {
+	if err := in.svc.unlockExportsOf(ownerID); err != nil {
 		t.Fatal(err)
 	}
-	keepOldBackupPassword(t, in.h, "stored words")
+	keepOldBackupPassword(t, in.svc, "stored words")
 	if _, err := unlockSettings(exportOf(t, in), "stored words"); err != nil {
 		t.Fatal(err)
 	}
 
 	in.session = signInWith(t, in.router, testPassword)
-	if _, err := os.Stat(in.h.oldBackupPasswordPath()); !os.IsNotExist(err) {
+	if _, err := os.Stat(in.svc.oldBackupPasswordPath()); !os.IsNotExist(err) {
 		t.Errorf("the old password is still there: %v", err)
 	}
 	if _, err := unlockSettings(exportOf(t, in), testPassword); err != nil {
@@ -288,8 +288,8 @@ func TestTheOldBackupPasswordLocksUntilTheFirstSignIn(t *testing.T) {
 
 func TestAnOldBackupPasswordThatDoesNotOpenStopsTheExport(t *testing.T) {
 	h, _ := newPortableHandler(t, appKeyA)
-	keepOldBackupPassword(t, h, "stored words")
-	h.cfg.AppKey = appKeyB
+	keepOldBackupPassword(t, h.svc, "stored words")
+	h.svc.cfg.AppKey = appKeyB
 	w := httptest.NewRecorder()
 	h.handleExportSettings(w, httptest.NewRequest(http.MethodGet, "/api/settings/export", nil))
 	var out map[string]any

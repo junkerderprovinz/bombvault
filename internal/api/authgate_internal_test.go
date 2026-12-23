@@ -29,8 +29,8 @@ var authGatePublicPaths = []string{
 }
 
 // newAuthGateHandler returns a Handler on a fresh in-memory store, plus the
-// *sql.DB so a test can break the store by closing it. authGate needs only cfg
-// and store.
+// *sql.DB so a test can break the store by closing it. The sign-in behind the
+// gate needs cfg, store and svc.
 func newAuthGateHandler(t *testing.T) (*Handler, *store.Repo, *sql.DB) {
 	t.Helper()
 	db, err := store.Open(":memory:")
@@ -42,9 +42,11 @@ func newAuthGateHandler(t *testing.T) (*Handler, *store.Repo, *sql.DB) {
 		t.Fatalf("migrate: %v", err)
 	}
 	repo := store.New(db)
+	cfg := config.Config{AppKey: strings.Repeat("a", 64), DataDir: t.TempDir()}
 	h := &Handler{
-		cfg:      config.Config{AppKey: strings.Repeat("a", 64), DataDir: t.TempDir()},
+		cfg:      cfg,
 		store:    repo,
+		svc:      NewService(cfg, repo, nil, nil, nil),
 		resetOut: io.Discard,
 	}
 	return h, repo, db

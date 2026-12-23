@@ -1,14 +1,15 @@
-import { componentText } from "@glimstone/core";
+import { backupCredentialsRow, backupGuard, backupShackle, componentText } from "@glimstone/core";
 import { FieldRow } from "@glimstone/react/FieldRow";
+import { GuardLock } from "@glimstone/react/guardLock";
 import { PasswordField } from "@glimstone/react/PasswordField";
 import { Button } from "../../components/Button";
 import { CheckDraw } from "../../components/CheckDraw";
 import { ConfirmPrompt } from "../../components/ConfirmPrompt";
 import { IconExport, IconImport } from "../../components/glyphs";
+import { Toggle } from "../../components/Toggle";
 import {
   excludeFromTarget,
   exportSettings,
-  getEncryption,
   importSettingsPreview,
   type ImportSettingsResponse,
   type ImportSettingsSummary,
@@ -16,14 +17,15 @@ import {
 } from "../../lib/api";
 import { type TranslationKey, useT } from "../../lib/i18n";
 import { Rows, SettingRow } from "../../components/storage/rows";
-import { Card, SubCard } from "./shared";
+import { Card, SubCard, useOpenPasswordField } from "./shared";
 import { NewTargetPreviewLines } from "../../components/placement/NewTargetQuestion";
 import { domainLabel, formatList } from "../../lib/placement";
 import { importProblemText } from "../../lib/importProblems";
 import { settingsLocked } from "../../lib/settingsBackup";
 import { placementErrorText } from "../../lib/placementCodes";
 import { placementChanged } from "../../lib/placementEvents";
-import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useExportLocked } from "../../lib/useExportLocked";
+import { useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
 
 const IMPORT_GROUP_KEYS: Record<string, TranslationKey> = {
@@ -54,6 +56,9 @@ export function SettingsPortabilityCard({
   t,
   hueIndex,
   applyImport,
+  credentials,
+  onCredentials,
+  credentialsBusy = false,
   simple = false,
   children,
 }: {
@@ -63,22 +68,20 @@ export function SettingsPortabilityCard({
   // the whole configuration, so the page that holds the save baseline has to be
   // the one that performs it and adopts the result. See applyImportedSettings.
   applyImport: (fileText: string, password: string) => Promise<ImportSettingsResponse>;
+  /** Whether an export carries the stored credentials. It does so only while a password locks it. */
+  credentials: boolean;
+  onCredentials: (on: boolean) => void;
+  credentialsBusy?: boolean;
   /** Applies a picked file after one confirmation, without the summary of what it holds. */
   simple?: boolean;
-  /** The rows for how exports are protected, under the two buttons. */
+  /** Further rows on how exports are protected, under the band. */
   children?: ReactNode;
 }) {
   const { lang } = useT();
   const words = useMemo(() => componentText(lang).passwordField, [lang]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  // The password of the sign-in locks an export without being asked for.
-  const [locked, setLocked] = useState(false);
-
-  // The export window asks for the password that brings the secrets along.
-  const [exporting, setExporting] = useState(false);
-  const [exportPassword, setExportPassword] = useState("");
-  const [exportConfirmed, setExportConfirmed] = useState(false);
+  const locked = useExportLocked();
   const [working, setWorking] = useState(false);
 
   const [reading, setReading] = useState(false);
@@ -109,42 +112,14 @@ export function SettingsPortabilityCard({
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
-  useEffect(() => {
-    let alive = true;
-    getEncryption()
-      .then((res) => {
-        if (alive && res.ok) setLocked(!!res.exportLocked);
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  async function save(password: string) {
+  async function exportFile() {
     setWorking(true);
     setError(null);
     // Backend-provided error text, if any, is shown verbatim: the API
     // answers English and is not translated client-side.
-    const err = await exportSettings(password);
+    const err = await exportSettings();
     setWorking(false);
     if (err) fail(err);
-  }
-
-  function startExport() {
-    setError(null);
-    if (locked) {
-      void save("");
-      return;
-    }
-    setExportPassword("");
-    setExportConfirmed(false);
-    setExporting(true);
-  }
-
-  function exportFile() {
-    setExporting(false);
-    void save(exportPassword);
   }
 
   async function handleFilePicked(e: React.ChangeEvent<HTMLInputElement>) {
@@ -229,39 +204,42 @@ export function SettingsPortabilityCard({
   const opening = !!picked && !simple && !preview;
 
   return (
-    <Card title={t("settingsIO.title")} hueIndex={hueIndex}>
-      <SettingRow label={t("settingsFile.title")} hint={t("settingsIO.desc")}>
-        <div data-testid="backup-buttons" className="flex flex-wrap items-center justify-end gap-3">
-          <Button
-            label={t("settingsIO.exportButton")}
-            labelKey="settingsIO.exportButton"
-            glyph={<IconExport />}
-            busy={working}
-            disabled={working || applying}
-            title={working ? t("settingsIO.exporting") : undefined}
-            onClick={startExport}
-          />
-          <Button
-            label={t("settingsIO.importButton")}
-            labelKey="settingsIO.importButton"
-            glyph={<IconImport />}
-            busy={reading || applying}
-            disabled={reading || working || applying}
-            title={reading ? t("settingsIO.reading") : applying ? t("settingsIO.importing") : undefined}
-            onClick={() => fileInputRef.current?.click()}
-          />
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json,.json"
-            onChange={(e) => void handleFilePicked(e)}
-            className="hidden"
-          />
-        </div>
-      </SettingRow>
-      {locked && <p className="text-subline text-stone-textMuted">{t("settingsIO.sealed")}</p>}
+    <Card title={t("settingsIO.title")} hint={t("settingsIO.desc")} hueIndex={hueIndex}>
+      {locked !== null && (
+        <ProtectionBand locked={locked} credentials={credentials} onCredentials={onCredentials} busy={credentialsBusy} />
+      )}
+
+      {children}
+
+      <div data-testid="backup-buttons" className="glim-backup-more">
+        <Button
+          label={t("settingsIO.exportButton")}
+          labelKey="settingsIO.exportButton"
+          glyph={<IconExport />}
+          busy={working}
+          disabled={working || applying}
+          title={working ? t("settingsIO.exporting") : undefined}
+          onClick={() => void exportFile()}
+        />
+        <Button
+          label={t("settingsIO.importButton")}
+          labelKey="settingsIO.importButton"
+          glyph={<IconImport />}
+          busy={reading || applying}
+          disabled={reading || working || applying}
+          title={reading ? t("settingsIO.reading") : applying ? t("settingsIO.importing") : undefined}
+          onClick={() => fileInputRef.current?.click()}
+        />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="application/json,.json"
+          onChange={(e) => void handleFilePicked(e)}
+          className="hidden"
+        />
+      </div>
       {error && (
-        <div key={refused} className="glim-shake text-subline">
+        <div key={refused} role="alert" className="glim-shake text-subline">
           <p className="text-statusFail">{error}</p>
         </div>
       )}
@@ -270,38 +248,6 @@ export function SettingsPortabilityCard({
           <CheckDraw />
           {t("settingsIO.importSuccess")}
         </span>
-      )}
-
-      {children}
-
-      {exporting && (
-        <InBody>
-        <ConfirmPrompt
-          title={t("settingsIO.exportButton")}
-          message={t("settingsBackup.exportAsk")}
-          confirmLabel={t("settingsIO.exportButton")}
-          confirmLabelKey="settingsIO.exportButton"
-          cancelLabel={t("settingsIO.cancel")}
-          confirmDisabled={exportPassword !== "" && !exportConfirmed}
-          extra={
-            <div className="flex flex-col gap-3">
-              <FieldRow label={t("settingsFile.password")}>
-                <PasswordField
-                  value={exportPassword}
-                  autoComplete="new-password"
-                  text={words}
-                  confirm
-                  onConfirmedChange={setExportConfirmed}
-                  onChange={(e) => setExportPassword(e.currentTarget.value)}
-                />
-              </FieldRow>
-              <p className="text-subline text-stone-textMuted">{t("settingsIO.passwordHint")}</p>
-            </div>
-          }
-          onCancel={() => setExporting(false)}
-          onConfirm={exportFile}
-        />
-        </InBody>
       )}
 
       {picked && (
@@ -344,6 +290,59 @@ export function SettingsPortabilityCard({
         </InBody>
       )}
     </Card>
+  );
+}
+
+/**
+ * ProtectionBand says what locks an export and whether the credentials go along.
+ * It is the band of GlimStone's AutoBackupCard, with the sign-in's password as
+ * the lock.
+ */
+function ProtectionBand({
+  locked,
+  credentials,
+  onCredentials,
+  busy,
+}: {
+  locked: boolean;
+  credentials: boolean;
+  onCredentials: (on: boolean) => void;
+  busy: boolean;
+}) {
+  const { t, lang } = useT();
+  const openPasswordField = useOpenPasswordField();
+  const text = useMemo(() => {
+    const waiting = t("settingsIO.credentialsWaiting");
+    return {
+      ...componentText(lang).autoBackupCard,
+      guarded: t("settingsIO.guarded"),
+      openHint: waiting,
+      credentialsWaiting: waiting,
+    };
+  }, [t, lang]);
+  const lock = { locked, passwordCall: true, sealed: true };
+  const carry = backupCredentialsRow(credentials, lock, text);
+  const guard = backupGuard(lock, carry.checked, text, "BombVault");
+  return (
+    <div className="glim-backup-guard" data-testid="export-guard">
+      <GuardLock shackle={backupShackle(lock)} />
+      <div className="glim-backup-guard-text">
+        <p className="glim-backup-guard-title">{guard.title}</p>
+        <p className="glim-backup-guard-line">{guard.line}</p>
+      </div>
+      <span className="glim-backup-carry">
+        {text.credentialsShort}
+        <Toggle
+          checked={carry.checked}
+          refused={carry.refused}
+          onChange={onCredentials}
+          label={text.credentials}
+          hideLabel
+          disabled={busy}
+        />
+      </span>
+      {!locked && <Button label={t("auth.setPassword")} labelKey="auth.setPassword" onClick={openPasswordField} />}
+    </div>
   );
 }
 

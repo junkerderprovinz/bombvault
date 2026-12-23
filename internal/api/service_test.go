@@ -195,7 +195,7 @@ func TestDownloadFlashZip(t *testing.T) {
 	t.Run("latest resolves to newest and streams zip bytes", func(t *testing.T) {
 		var buf bytes.Buffer
 		var resolved string
-		if err := svc.DownloadFlashZip(context.Background(), "latest", "", func(id string) { resolved = id }, &buf); err != nil {
+		if err := svc.DownloadFlashZip(context.Background(), "latest", "", func(id, _, _ string) { resolved = id }, &buf); err != nil {
 			t.Fatal(err)
 		}
 		if resolved != "cccc3333dddd4444" {
@@ -209,7 +209,7 @@ func TestDownloadFlashZip(t *testing.T) {
 	t.Run("unknown id is rejected before any bytes or headers", func(t *testing.T) {
 		var buf bytes.Buffer
 		called := false
-		err := svc.DownloadFlashZip(context.Background(), "deadbeef", "", func(string) { called = true }, &buf)
+		err := svc.DownloadFlashZip(context.Background(), "deadbeef", "", func(_, _, _ string) { called = true }, &buf)
 		if err == nil {
 			t.Fatal("expected an error for an unknown snapshot id")
 		}

@@ -175,7 +175,7 @@ De kaart **Instellingen exporteren / importeren** onder **Instellingen, Systeem*
     Je kiest zelf of de off-site-, meldings- en MQTT-brokerinloggegevens in het bestand komen. Met inloggegevens is de export net zo gevoelig als je herstelkit, dus bewaar hem op een veilige plek. Zonder inloggegevens bevat het bestand alleen instellingen zonder geheimen.
 
 !!! note "Het inlogwachtwoord vergrendelt het bestand"
-    Is er een inlogwachtwoord ingesteld, dan worden de export en de automatische instellingenback-ups ermee versleuteld, en een import vraagt erom. Voor een losse export kun je een ander wachtwoord typen. Een oudere versie van BombVault kan een bestand dat met het inlogwachtwoord is vergrendeld niet lezen.
+    Is er een inlogwachtwoord ingesteld, dan worden de export en de automatische instellingenback-ups ermee versleuteld, en een import vraagt erom. De schakelaar **Inloggegevens** op de kaart bepaalt of ze meegaan, en zonder inlogwachtwoord blijven ze er altijd buiten. Een oudere versie van BombVault kan een bestand dat met het inlogwachtwoord is vergrendeld niet lezen.
 
 !!! warning "De APP_KEY reist niet mee met het bestand"
     De repository's zijn vergrendeld met een wachtwoord dat van de `APP_KEY` is afgeleid, en het bestand bevat die niet. Geef bij een geplande verhuizing de nieuwe box de oude `APP_KEY` in zijn template, of neem de sleutel over met de herstelkit onder **Noodgeval**. Onder een andere sleutel antwoorden de repository's met een verkeerd wachtwoord. Er gaat niets verloren, en met de juiste sleutel gaan ze weer open.

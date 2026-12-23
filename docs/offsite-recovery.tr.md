@@ -651,7 +651,7 @@ Her sunucu yedeklerini kendine ait bir restic host'u altında yazar: `bv-` ve ye
 
 ### Kiti mühürlemek {#sealing-the-kit}
 
-**Ayarlar, Sistem** altında **Dışa aktarmaları age ile şifrele**'yi açtıysan kit de onunla mühürlenir ve `bombvault-recovery-kit.md.age` olarak iner. İkili değil ASCII zırhlıdır, bu yüzden hâlâ düz metindir: bir parola yöneticisine yapıştırmak ya da yazdırmak eskisi gibi çalışır, içerik anahtarın olmadan okunamaz.
+Dışa aktarmaların hâlâ kendi age anahtarların için mühürleniyorsa kit de onlar için mühürlenir ve `bombvault-recovery-kit.md.age` olarak iner. İkili değil ASCII zırhlıdır, bu yüzden hâlâ düz metindir: bir parola yöneticisine yapıştırmak ya da yazdırmak eskisi gibi çalışır, içerik anahtarın olmadan okunamaz.
 
 !!! warning "age anahtarını kitin içinde saklama"
     Mühürlü bir kiti açmak için age **özel** anahtarına ihtiyacın var. Onu kitin kendisine bağlı olmayan bir yerde tut, yoksa kurtarman gereken bir yerine iki şeyin olur. Mühürleme, kit tam olarak denetlemediğin bir yerde saklandığında (paylaşılan bir parola yöneticisi, bulut notları, bir ofisteki çıktı) buna değer. Kendi kasandaki bir kit zaten kasa tarafından korunur.

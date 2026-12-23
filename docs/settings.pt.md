@@ -94,7 +94,7 @@ Várias coisas precisam de uma palavra-passe de acesso, como o kit de recuperaç
 
 ## Sistema {#system}
 
-- **Exportar / importar configurações**: toda a tua configuração como um ficheiro JSON portátil, com ou sem as credenciais. A importação mostra primeiro **Este ficheiro contém** e deixa de fora as ligações a destinos que já não existem. **Cifrar exportações com age** sela as exportações simples, o ZIP do flash e o kit de recuperação para os **Destinatários age** que listares. Vê [Configurações portáteis](configuration.md#portable-settings-export-and-import).
+- **Exportar / importar configurações**: toda a tua configuração como um ficheiro JSON portátil, com ou sem as credenciais. A importação mostra primeiro **Este ficheiro contém** e deixa de fora as ligações a destinos que já não existem. Com uma palavra-passe de início de sessão definida, o ficheiro fica bloqueado com ela, e o interruptor **Credenciais** decide se vão incluídas. Vê [Configurações portáteis](configuration.md#portable-settings-export-and-import).
 - **Desempenho**: **Threads de CPU (0 = todos)**, **Limite de tamanho da cache (MB, 0 = ilimitado)** para a cache do restic em `/config`, e **Limite de memória por backup (MiB, 0 = nenhum)**, um limite suave que faz um backup grande abrandar em vez de ser morto por falta de memória.
 
 ## Info {#info}

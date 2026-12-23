@@ -189,7 +189,13 @@ Restic zůstává motorem, ale export ti dá kopii, která nepotřebuje ani Bomb
 - **Exportovat kontejner** a **Exportovat VM** pod **Více** na stránce položky zapíšou kopii tak, jak je právě teď, vedle repozitáře: zálohované složky kontejneru plus jeho šablonu Unraidu, nebo obrazy disků VM plus její definici, obnovitelnou přes `virsh define`.
 - **Export** u snapshotu zapíše uloženou zálohu do exportní složky na serveru, jako tar, zip nebo vlastní repozitář resticu, a může vzít jeden snapshot nebo všechny. Záloha flashky a autozáloha obsahují klíče, takže jejich export vyžaduje přihlašovací heslo a přihlášení přímo na instanci.
 
-Exporty jsou ve výchozím stavu obyčejné soubory. **Šifrovat exporty pomocí age** v **Nastavení, Systém** je zapečetí, včetně ZIPu flashky, pro příjemce, které vypíšeš, každý je veřejný klíč age nebo veřejný klíč SSH. Později je mimo server dešifruješ odpovídajícím soukromým klíčem. Se zapnutým šifrováním a bez platného příjemce export selže s jasnou chybou, místo aby kdy zapsal obyčejné soubory.
+S nastaveným přihlašovacím heslem jím BombVault zamyká exporty tar a ZIP včetně ZIPu flashky. Každý soubor pak končí na `.age` a vedle něj leží malý soubor s klíčem `open-with-password-….key`. S ním, svým heslem a [age](https://age-encryption.org) 1.3 nebo novějším otevřeš export na libovolném počítači i bez BombVaultu:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age se zeptá na heslo a soubor zapíše. Stažená záloha flashky přijde jako jeden ZIP s oběma soubory. Soubor s klíčem nech u jeho exportů: po změně hesla dostanou nové exporty nový soubor s klíčem a starší dál otevřeš jejich vlastním a tehdejším heslem. Bez přihlašovacího hesla jsou exporty obyčejné soubory. Tvoje vlastní klíče age z dřívější verze platí dál, dokud je neodebereš v **Nastavení, Systém**.
 
 ## Co ti běh řekne {#run-notes}
 

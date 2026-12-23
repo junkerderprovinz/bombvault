@@ -78,20 +78,20 @@ func (h *Handler) settleKey(ctx context.Context) error {
 		return err
 	}
 	if h.signInOpen() {
-		return removeIfThere(h.oldBackupPasswordPath())
+		return removeIfThere(h.svc.oldBackupPasswordPath())
 	}
 	return nil
 }
 
-// passwordHeard locks the server's key and the settings export with a
+// passwordHeard locks the server's key and the exports with a
 // password somebody set or signed in with. Neither keeps anybody out when it
 // fails, since the next sign-in tries again.
 func (h *Handler) passwordHeard(_ context.Context, account, password string) {
 	if err := h.cfg.Box.SetPassword(account, password); err != nil {
 		log.Printf("signin: the password does not open the server's key on another machine yet: %v", err)
 	}
-	if err := h.lockExportsWith(account, password); err != nil {
-		log.Printf("signin: the password does not lock the settings export yet: %v", err)
+	if err := h.svc.lockExportsWith(account, password); err != nil {
+		log.Printf("signin: the password does not lock the exports yet: %v", err)
 	}
 }
 
@@ -105,7 +105,7 @@ func (h *Handler) passwordGone(ctx context.Context, account string) error {
 	if err == nil && acc.Password {
 		return nil
 	}
-	if err := h.unlockExportsOf(account); err != nil {
+	if err := h.svc.unlockExportsOf(account); err != nil {
 		return err
 	}
 	return h.cfg.Box.RemovePassword(account)

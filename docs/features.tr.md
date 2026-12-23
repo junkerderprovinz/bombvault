@@ -22,7 +22,7 @@ BombVault'un neler yaptığının kısa bir kataloğu. Her satır, onu açıklay
 - **Öncesi ve sonrası komutları** ve bağımlılık sırasıyla sağlık denetimli yeniden başlatmaya sahip **Diğer konteynerleri durdur**. [Komutlar ve diğer konteynerler](backups.md#commands)
 - **Uygulama meşgulken**: zamanlanmış bir yedek Plex'i, Jellyfin'i, Emby'yi, kendi denetimini ya da sakin trafiği bekler ve kendiliğinden yeniden dener. [Uygulama meşgulken](backups.md#app-busy)
 - **Durdurma yerine anlık görüntü**: ZFS üzerindeki bir konteyner yalnızca birkaç saniye kapalı kalır. [Zamanlamalar](schedules.md#snapshot-instead-of-stop)
-- İsteğe bağlı olarak age ile mühürlenen **düz dışa aktarmalar**. [Düz dışa aktarmalar](backups.md#exports)
+- Parola belirlediğinde onunla kilitlenen **düz dışa aktarmalar**. [Düz dışa aktarmalar](backups.md#exports)
 
 ## Geri yükleme {#restore}
 
@@ -67,7 +67,7 @@ BombVault'un neler yaptığının kısa bir kataloğu. Her satır, onu açıklay
 - Karşı tarafça uygulanan ve bir kurcalama testiyle kanıtlanan **silmeye karşı koruma (append-only)**. [Silmeye karşı koruma](offsite-recovery.md#delete-protection-append-only)
 - Silmeyi reddedemeyen bir yer için **Silmeye karşı koruma olmadan kabul et**. [Silmeye karşı koruma](offsite-recovery.md#delete-protection-append-only)
 - **Bir giriş parolası ayarlıysa yedekleri kalıcı silmek kendi oturum açmanı gerektirir**, eşleşmiş bir telefon bunu yapamaz. [Güvenlik modeli](configuration.md#security-model)
-- İsteğe bağlı olarak age ile mühürlenen **kurtarma kiti** ve grubundaki bir **anahtar bekçisi**. [Kurtarma kiti](offsite-recovery.md#recovery-kit), [Anahtar bekçisi](offsite-recovery.md#key-keeper)
+- **Kurtarma kiti** ve grubundaki bir **anahtar bekçisi**. [Kurtarma kiti](offsite-recovery.md#recovery-kit), [Anahtar bekçisi](offsite-recovery.md#key-keeper)
 
 ## Birden çok sunucu {#several-servers}
 

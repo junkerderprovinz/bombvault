@@ -8,9 +8,11 @@ import { ToastProvider } from "../../lib/toast";
 const START = { flashZipExportEnabled: true, flashZipExportPath: "/backups/old", flashZipExportKeep: 0, exportEncryptEnabled: true } as Settings;
 const server = { settings: START, revision: 1 };
 let held: Promise<void> = Promise.resolve();
+let exportLocked = false;
 
 vi.mock("../../lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../lib/api")>()),
+  getEncryption: () => Promise.resolve({ ok: true, exportLocked }),
   getSettings: () => Promise.resolve({ ok: true, settings: { ...server.settings }, revision: String(server.revision), hostMountRoot: "/host/user" }),
   putSettings: async (s: Settings, revision?: string) => {
     await held;
@@ -34,6 +36,7 @@ afterEach(() => {
   server.settings = START;
   server.revision = 1;
   held = Promise.resolve();
+  exportLocked = false;
 });
 
 it("keeps a new folder when history is switched on while the folder is still being saved", async () => {
@@ -82,4 +85,23 @@ it("keeps a change made elsewhere since the card was opened", async () => {
   server.revision++;
   await act(async () => release());
   expect(server.settings).toMatchObject({ exportEncryptEnabled: false, flashZipExportKeep: 7 });
+});
+
+it.each([
+  { password: false, ownKeys: false, warns: true },
+  { password: true, ownKeys: false, warns: false },
+  { password: false, ownKeys: true, warns: false },
+])("warns about a readable zip only while nothing locks it: %o", async ({ password, ownKeys, warns }) => {
+  exportLocked = password;
+  server.settings = { ...START, exportEncryptEnabled: ownKeys };
+  await act(async () => {
+    render(
+      <I18nProvider>
+        <ToastProvider>
+          <Harness />
+        </ToastProvider>
+      </I18nProvider>
+    );
+  });
+  expect(screen.queryByText(en["flash.zipExport.plaintextWarn"]) !== null).toBe(warns);
 });

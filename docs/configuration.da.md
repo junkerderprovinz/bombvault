@@ -175,7 +175,7 @@ Kortet **Eksportér / importér indstillinger** under **Indstillinger, System** 
     Du vælger, om off-site-, notifikations- og MQTT-broker-legitimationsoplysninger skal medtages i filen. Med legitimationsoplysninger medtaget er eksporten lige så følsom som dit gendannelseskit, så opbevar den et sikkert sted. Uden dem indeholder filen kun ikke-hemmelige indstillinger.
 
 !!! note "Login-adgangskoden låser filen"
-    Når der er angivet en login-adgangskode, krypteres eksporten og de automatiske indstillingssikkerhedskopier med den, og en import beder om den. Du kan skrive en anden adgangskode til en enkelt eksport. En ældre version af BombVault kan ikke læse en fil, der er låst med login-adgangskoden.
+    Når der er angivet en login-adgangskode, krypteres eksporten og de automatiske indstillingssikkerhedskopier med den, og en import beder om den. Kontakten **Loginoplysninger** på kortet afgør, om de kommer med, og uden login-adgangskode bliver de altid udenfor. En ældre version af BombVault kan ikke læse en fil, der er låst med login-adgangskoden.
 
 !!! warning "APP_KEY rejser ikke med filen"
     Repositories er låst med en adgangskode, der er udledt af `APP_KEY`, og filen indeholder den ikke. Ved en planlagt flytning giver du den nye boks den gamle `APP_KEY` i dens skabelon, eller du overtager nøglen med gendannelseskittet under **Nødsituation**. Under en anden nøgle svarer repositories med en forkert adgangskode. Intet går tabt, og med den rigtige nøgle åbner de igen.

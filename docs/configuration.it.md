@@ -175,7 +175,7 @@ La scheda **Esporta / importa impostazioni** in **Impostazioni, Sistema** scrive
     Scegli tu se includere nel file le credenziali off-site, delle notifiche e del broker MQTT. Con le credenziali incluse, l'esportazione è delicata quanto il tuo kit di ripristino, quindi conservala in un posto sicuro. Senza di esse, il file contiene solo impostazioni non segrete.
 
 !!! note "La password di accesso blocca il file"
-    Con una password di accesso impostata, l'esportazione e i backup automatici delle impostazioni vengono cifrati con essa, e un'importazione la chiede. Puoi scrivere un'altra password per una singola esportazione. Una versione precedente di BombVault non può leggere un file bloccato con la password di accesso.
+    Con una password di accesso impostata, l'esportazione e i backup automatici delle impostazioni vengono cifrati con essa, e un'importazione la chiede. L'interruttore **Credenziali** sulla scheda decide se includerle, e senza password di accesso restano sempre fuori. Una versione precedente di BombVault non può leggere un file bloccato con la password di accesso.
 
 !!! warning "L'APP_KEY non viaggia con il file"
     I repository sono bloccati con una password derivata dall'`APP_KEY`, e il file non la contiene. Per un trasloco pianificato, dai alla nuova macchina la vecchia `APP_KEY` nel suo template, oppure riprendi la chiave con il kit di ripristino in **Emergenza**. Con un'altra chiave i repository rispondono con una password errata. Non si perde nulla, e impostando la chiave giusta si aprono di nuovo.

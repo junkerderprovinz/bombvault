@@ -22,7 +22,7 @@ BombVault가 하는 일을 짧게 모은 목록입니다. 각 줄은 그것을 �
 - **전후 명령**, 그리고 의존성 순서로 상태를 확인하며 재시작하는 **다른 컨테이너 중지**. [명령과 다른 컨테이너](backups.md#commands)
 - **앱이 사용 중일 때**: 예약된 백업이 Plex, Jellyfin, Emby, 직접 만든 확인, 또는 조용해진 트래픽을 기다렸다가 저절로 다시 시도합니다. [앱이 사용 중일 때](backups.md#app-busy)
 - **중지 대신 스냅샷**: ZFS의 컨테이너는 몇 초만 멈춥니다. [일정](schedules.md#snapshot-instead-of-stop)
-- age로 봉인할 수도 있는 **일반 내보내기**. [일반 내보내기](backups.md#exports)
+- 비밀번호를 설정하면 잠기는 **일반 내보내기**. [일반 내보내기](backups.md#exports)
 
 ## 복원 {#restore}
 
@@ -67,7 +67,7 @@ BombVault가 하는 일을 짧게 모은 목록입니다. 각 줄은 그것을 �
 - 상대편이 강제하고 변조 테스트로 증명하는 **삭제 방지 (append-only)**. [삭제 방지](offsite-recovery.md#delete-protection-append-only)
 - 삭제를 거부할 수 없는 곳을 위한 **삭제 방지 없이 수락**. [삭제 방지](offsite-recovery.md#delete-protection-append-only)
 - **로그인 비밀번호를 설정했다면 백업의 영구 삭제에는 본인 로그인이 필요합니다.** 페어링한 휴대폰으로는 삭제할 수 없습니다. [보안 모델](configuration.md#security-model)
-- age로 봉인할 수 있는 **복구 키트**와 그룹 안의 **키 보관 측**. [복구 키트](offsite-recovery.md#recovery-kit), [키 보관 측](offsite-recovery.md#key-keeper)
+- **복구 키트**와 그룹 안의 **키 보관 측**. [복구 키트](offsite-recovery.md#recovery-kit), [키 보관 측](offsite-recovery.md#key-keeper)
 
 ## 여러 서버 {#several-servers}
 

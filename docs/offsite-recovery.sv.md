@@ -651,7 +651,7 @@ Varje server skriver sina säkerhetskopior under en egen restic-host: `bv-` och 
 
 ### Försegla kitet {#sealing-the-kit}
 
-Om du har slagit på **Kryptera exporter med age** under **Inställningar, System** förseglas kitet med det också och laddas ner som `bombvault-recovery-kit.md.age`. Det är ASCII-pansrat snarare än binärt, så det är fortfarande vanlig text: att klistra in det i en lösenordshanterare eller skriva ut det fungerar precis som förut, innehållet är oläsligt utan din nyckel.
+Om dina exporter fortfarande förseglas för dina egna age-nycklar gäller det även kitet, som laddas ner som `bombvault-recovery-kit.md.age`. Det är ASCII-pansrat snarare än binärt, så det är fortfarande vanlig text: att klistra in det i en lösenordshanterare eller skriva ut det fungerar precis som förut, innehållet är oläsligt utan din nyckel.
 
 !!! warning "Förvara inte age-nyckeln inuti kitet"
     Du behöver din **privata** age-nyckel för att öppna ett förseglat kit. Förvara den någonstans som inte beror på själva kitet, annars har du två saker att återställa i stället för en. Förseglingen är värd det när kitet förvaras någonstans du inte helt kontrollerar (en delad lösenordshanterare, molnanteckningar, en utskrift på ett kontor). Ett kit i ditt eget kassaskåp är redan skyddat av kassaskåpet.

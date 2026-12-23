@@ -17,6 +17,7 @@ import { placementErrorText } from "../../lib/placementCodes";
 import { anyActive, busyPhraseKey, useProgress } from "../../lib/progress";
 import { formatRecent } from "../../lib/reltime";
 import { newestId, sourceOfPlace } from "../../lib/timeline";
+import { useExportLocked } from "../../lib/useExportLocked";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { PageSentence } from "../../pages/settings/SidebarTile";
 import { Button } from "../Button";
@@ -275,6 +276,7 @@ export function ExportWindow({
           </p>
           {preview.segments && <p className="text-xs text-stone-textMuted">{t("entry.export.segments")}</p>}
           {preview.encryption === "age" && <p className="text-xs text-stone-textMuted">{t("entry.export.keyAge")}</p>}
+          {preview.encryption === "signin" && <p className="text-xs text-stone-textMuted">{t("entry.export.keySignIn")}</p>}
           {form === "repository" && preview.encryption === "none" && (
             <p className="text-xs text-stone-textMuted">{t("entry.export.keyNone")}</p>
           )}
@@ -323,7 +325,8 @@ export function LiveExportWindow({ entry, name, onClose }: { entry: Entry; name:
   const [busy, setBusy] = useState(false);
   const [folder, setFolder] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const sealed = settings.exportEncryptEnabled ? ".age" : "";
+  const locked = useExportLocked();
+  const sealed = locked || settings.exportEncryptEnabled ? ".age" : "";
   const files = [`${item.key}.tar.gz${sealed}`, `${item.key}.xml${sealed}`];
 
   async function start() {
@@ -368,7 +371,9 @@ export function LiveExportWindow({ entry, name, onClose }: { entry: Entry; name:
         {t("entry.export.files").replace("{files}", () => files.join(", "))} {t("entry.export.tarHint")}{" "}
         {t("entry.export.where")}
       </p>
-      {sealed !== "" && <p className="text-xs text-stone-textMuted">{t("entry.export.keyAge")}</p>}
+      {sealed !== "" && (
+        <p className="text-xs text-stone-textMuted">{t(locked ? "entry.export.keySignIn" : "entry.export.keyAge")}</p>
+      )}
       {folder !== null && (
         <div data-testid="export-result" className="flex flex-col gap-2">
           <SubHead>{t("export.exportedTo")}</SubHead>

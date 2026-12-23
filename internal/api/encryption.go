@@ -11,7 +11,7 @@ import (
 // anything that opens them.
 // GET /api/encryption
 func (h *Handler) handleGetEncryption(w http.ResponseWriter, _ *http.Request) {
-	seal, err := h.exportSeal()
+	locks, err := h.svc.exportLocks()
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
@@ -39,7 +39,7 @@ func (h *Handler) handleGetEncryption(w http.ResponseWriter, _ *http.Request) {
 		// does without a password and where nothing identifies the machine.
 		"readable":     key.Readable,
 		"codes":        key.Codes,
-		"exportLocked": seal != nil,
+		"exportLocked": len(locks) > 0,
 	}))
 }
 

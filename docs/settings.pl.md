@@ -94,7 +94,7 @@ Kilka rzeczy wymaga hasła logowania, jak zestaw odzyskiwania i depozyty kluczy.
 
 ## System {#system}
 
-- **Eksport / import ustawień**: cała Twoja konfiguracja jako przenośny plik JSON, z danymi logowania albo bez nich. Import najpierw pokazuje **Ten plik zawiera** i pomija linki do miejsc docelowych, których już nie ma. **Szyfruj eksporty za pomocą age** zabezpiecza zwykłe eksporty, ZIP flash i zestaw odzyskiwania dla wymienionych **Odbiorcy age**. Zobacz [Przenośne ustawienia](configuration.md#portable-settings-export-and-import).
+- **Eksport / import ustawień**: cała Twoja konfiguracja jako przenośny plik JSON, z danymi logowania albo bez nich. Import najpierw pokazuje **Ten plik zawiera** i pomija linki do miejsc docelowych, których już nie ma. Gdy hasło logowania jest ustawione, plik jest nim zablokowany, a przełącznik **Dane logowania** decyduje, czy trafią do niego także one. Zobacz [Przenośne ustawienia](configuration.md#portable-settings-export-and-import).
 - **Wydajność**: **Wątki CPU (0 = wszystkie)**, **Limit rozmiaru pamięci podręcznej (MB, 0 = bez limitu)** dla pamięci podręcznej restic w `/config` i **Limit pamięci na kopię zapasową (MiB, 0 = brak)**, miękki limit, który spowalnia dużą kopię zamiast zabijać ją za brak pamięci.
 
 ## Info {#info}

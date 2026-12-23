@@ -175,7 +175,7 @@ O cartão **Exportar / importar configurações** em **Definições, Sistema** e
     Escolhe se inclui as credenciais externas, de notificação e do broker MQTT no ficheiro. Com as credenciais incluídas, a exportação é tão sensível como o teu kit de recuperação, por isso guarda-a num local seguro. Sem elas, o ficheiro contém apenas definições não secretas.
 
 !!! note "A palavra-passe de início de sessão fecha o ficheiro"
-    Com uma palavra-passe de início de sessão definida, a exportação e os backups automáticos das definições são encriptados com ela, e uma importação pede-a. Podes escrever outra palavra-passe para uma única exportação. Uma versão mais antiga do BombVault não consegue ler um ficheiro fechado com a palavra-passe de início de sessão.
+    Com uma palavra-passe de início de sessão definida, a exportação e os backups automáticos das definições são encriptados com ela, e uma importação pede-a. O interruptor **Credenciais** do cartão decide se vão incluídas, e sem palavra-passe de início de sessão ficam sempre de fora. Uma versão mais antiga do BombVault não consegue ler um ficheiro fechado com a palavra-passe de início de sessão.
 
 !!! warning "A APP_KEY não viaja com o ficheiro"
     Os repositórios estão fechados com uma palavra-passe derivada da `APP_KEY`, e o ficheiro não a contém. Para uma mudança planeada, dá à máquina nova a `APP_KEY` antiga no seu template, ou assume a chave com o kit de recuperação em **Emergência**. Com outra chave, os repositórios respondem com palavra-passe errada. Não se perde nada, e definir a chave certa volta a abri-los.

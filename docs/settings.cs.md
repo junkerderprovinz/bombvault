@@ -94,7 +94,7 @@ Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a u
 
 ## Systém {#system}
 
-- **Export / import nastavení**: celá tvoje konfigurace jako přenosný soubor JSON, s přihlašovacími údaji nebo bez nich. Import nejdřív ukáže **Tento soubor obsahuje** a vynechá odkazy na cíle, které už neexistují. **Šifrovat exporty pomocí age** zapečetí obyčejné exporty, ZIP flashky a sadu pro obnovu pro **Příjemci age**, které vypíšeš. Viz [Přenosné nastavení](configuration.md#portable-settings-export-and-import).
+- **Export / import nastavení**: celá tvoje konfigurace jako přenosný soubor JSON, s přihlašovacími údaji nebo bez nich. Import nejdřív ukáže **Tento soubor obsahuje** a vynechá odkazy na cíle, které už neexistují. S nastaveným přihlašovacím heslem je jím soubor zamčený a přepínač **Přihlašovací údaje** určuje, jestli půjdou s ním. Viz [Přenosné nastavení](configuration.md#portable-settings-export-and-import).
 - **Výkon**: **Vlákna CPU (0 = vše)**, **Limit velikosti mezipaměti (MB, 0 = bez limitu)** pro cache resticu pod `/config` a **Limit paměti na zálohu (MiB, 0 = žádný)**, měkký limit, který velkou zálohu zpomalí, místo aby ji nechal zabít pro nedostatek paměti.
 
 ## Info {#info}

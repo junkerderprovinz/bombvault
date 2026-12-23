@@ -175,7 +175,7 @@ Poikkeamien tunnistus ei tarvitse ympäristömuuttujaa. Se asetetaan **Poikkeama
     Valitset, otetaanko etäpään, ilmoitusten ja MQTT-välittäjän tunnukset mukaan tiedostoon. Tunnusten ollessa mukana vienti on yhtä arkaluonteinen kuin palautuspakettisi, joten säilytä se turvallisessa paikassa. Ilman niitä tiedosto sisältää vain ei-salaisia asetuksia.
 
 !!! note "Kirjautumissalasana lukitsee tiedoston"
-    Kun kirjautumissalasana on asetettu, vienti ja automaattiset asetusvarmuuskopiot salataan sillä, ja tuonti kysyy sitä. Voit kirjoittaa yksittäiselle viennille toisen salasanan. Vanhempi BombVault-versio ei osaa lukea kirjautumissalasanalla lukittua tiedostoa.
+    Kun kirjautumissalasana on asetettu, vienti ja automaattiset asetusvarmuuskopiot salataan sillä, ja tuonti kysyy sitä. Kortin kytkin **Kirjautumistiedot** ratkaisee, tulevatko ne mukaan, ja ilman kirjautumissalasanaa ne jäävät aina pois. Vanhempi BombVault-versio ei osaa lukea kirjautumissalasanalla lukittua tiedostoa.
 
 !!! warning "APP_KEY ei kulje tiedoston mukana"
     Repot on lukittu salasanalla, joka johdetaan `APP_KEY`:stä, eikä tiedosto sisällä avainta. Kun siirryt suunnitellusti uuteen laatikkoon, anna sille vanha `APP_KEY` sen mallissa tai ota avain käyttöön palautuspaketilla kohdassa **Hätätilanne**. Toisella avaimella repot vastaavat, että salasana on väärä. Mitään ei ole menetetty, ja oikean avaimen asettaminen avaa ne taas.

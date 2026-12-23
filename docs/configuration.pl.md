@@ -175,7 +175,7 @@ Karta **Eksport / import ustawień** w **Ustawienia, System** zapisuje całą Tw
     Sam decydujesz, czy dołączyć do pliku poświadczenia poza siedzibą, powiadomień i brokera MQTT. Z dołączonymi poświadczeniami eksport jest tak samo wrażliwy jak Twój zestaw odzyskiwania, więc przechowuj go w bezpiecznym miejscu. Bez nich plik zawiera tylko niesekretne ustawienia.
 
 !!! note "Hasło logowania zamyka plik"
-    Gdy hasło logowania jest ustawione, eksport i automatyczne kopie ustawień są nim szyfrowane, a import o nie pyta. Dla pojedynczego eksportu możesz wpisać inne hasło. Starsza wersja BombVault nie odczyta pliku zamkniętego hasłem logowania.
+    Gdy hasło logowania jest ustawione, eksport i automatyczne kopie ustawień są nim szyfrowane, a import o nie pyta. Przełącznik **Dane logowania** na karcie decyduje, czy trafią do pliku. Bez hasła logowania zawsze zostają poza nim. Starsza wersja BombVault nie odczyta pliku zamkniętego hasłem logowania.
 
 !!! warning "APP_KEY nie podróżuje z plikiem"
     Repozytoria są zamknięte hasłem wyprowadzonym z `APP_KEY`, a plik go nie zawiera. Przy planowanej przeprowadzce daj nowej maszynie stary `APP_KEY` w jej szablonie albo przejmij klucz zestawem odzyskiwania w **Awaria**. Pod innym kluczem repozytoria odpowiadają, że hasło jest błędne. Nic nie ginie, a ustawienie właściwego klucza otwiera je ponownie.

@@ -18,7 +18,6 @@ const SAME_AS_EN_IS_FINE = new Set<string>([
   // Literal input a user types or pastes. Translating a file path or a key
   // sample would make the example wrong, not localised.
   "excludes.placeholder",
-  "export.encrypt.recipientsPlaceholder",
   "fleet.mesh.dockerRun",
 
   // Nothing but placeholders and punctuation once the tokens are removed, so

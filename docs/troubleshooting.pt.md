@@ -95,7 +95,7 @@ Se a rede do container não existir, uma rede bridge que o backup registou, como
 
 ## Uma exportação simples falhou em vez de escrever um ficheiro {#a-plain-export-failed-instead-of-writing-a-file}
 
-Se **Cifrar exportações com age** estiver ligado em **Definições, Sistema** mas não estiver definido nenhum destinatário válido, uma exportação falha com um erro claro em vez de escrever texto simples. Adiciona um destinatário válido (uma chave pública age ou uma chave pública SSH), ou desliga a cifragem se pretenderes que a exportação seja texto simples. Vê [Exportações simples](backups.md#exports).
+Isto acontece quando as tuas exportações ainda são seladas para as tuas próprias chaves age e nenhuma é válida. Remove-as em **Definições, Sistema**. Uma palavra-passe de início de sessão bloqueia as exportações sem quaisquer chaves. Vê [Exportações simples](backups.md#exports).
 
 ## Um despejo da base de dados falhou {#a-database-dump-failed}
 

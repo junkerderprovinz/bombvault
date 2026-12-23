@@ -94,7 +94,7 @@ Flere ting krever et innloggingspassord, som gjenopprettingssettet og nøkkeldep
 
 ## System {#system}
 
-- **Eksporter / importer innstillinger**: hele konfigurasjonen din som en flyttbar JSON-fil, med eller uten påloggingsdataene. Import viser **Denne filen inneholder** først og utelater lenker til mål som er borte. **Krypter eksporter med age** forsegler de rene eksportene, flash-ZIP-en og gjenopprettingssettet for **age-mottakere** du lister opp. Se [Flyttbare innstillinger](configuration.md#portable-settings-export-and-import).
+- **Eksporter / importer innstillinger**: hele konfigurasjonen din som en flyttbar JSON-fil, med eller uten påloggingsdataene. Import viser **Denne filen inneholder** først og utelater lenker til mål som er borte. Når et påloggingspassord er satt, er filen låst med det, og bryteren **Påloggingsdetaljer** avgjør om de blir med. Se [Flyttbare innstillinger](configuration.md#portable-settings-export-and-import).
 - **Ytelse**: **CPU-tråder (0 = alle)**, **Grense for bufferstørrelse (MB, 0 = ubegrenset)** for restics buffer under `/config`, og **Minnegrense per sikkerhetskopi (MiB, 0 = ingen)**, en myk grense som får en stor sikkerhetskopi til å gå saktere i stedet for å bli drept for å gå tom for minne.
 
 ## Info {#info}

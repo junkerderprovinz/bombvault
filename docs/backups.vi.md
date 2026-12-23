@@ -189,7 +189,13 @@ restic vẫn là bộ máy, nhưng một bản xuất cho bạn một bản sao 
 - **Xuất container** và **Xuất máy ảo** dưới **Thêm** trên trang của một mục ghi một bản sao đúng như lúc này, bên cạnh kho: các thư mục sao lưu của container cùng mẫu Unraid của nó, hoặc các ảnh đĩa của VM cùng định nghĩa của nó, khôi phục được bằng `virsh define`.
 - **Xuất** trên một snapshot ghi một bản sao lưu đã lưu vào thư mục xuất trên máy chủ, dưới dạng tar, zip hoặc một kho restic riêng, và có thể lấy một snapshot hoặc tất cả. Một bản sao lưu flash và một bản tự sao lưu có chứa khóa, nên việc xuất chúng cần mật khẩu đăng nhập và đăng nhập ngay tại phiên bản.
 
-Bản xuất mặc định là tệp thuần. **Mã hóa bản xuất bằng age** trong **Cài đặt, Hệ thống** niêm phong chúng, kể cả ZIP của flash, cho những người nhận bạn liệt kê, mỗi người là một khóa công khai age hoặc khóa công khai SSH. Sau này bạn giải mã chúng ở ngoài máy chủ bằng khóa riêng tương ứng. Khi bật mã hóa mà không có người nhận hợp lệ, một bản xuất sẽ lỗi với thông báo rõ ràng thay vì ghi ra tệp thuần.
+Khi đã đặt mật khẩu đăng nhập, BombVault khóa các bản xuất tar và ZIP bằng mật khẩu đó, kể cả ZIP của flash. Mỗi tệp khi đó kết thúc bằng `.age`, và bên cạnh có một tệp khóa nhỏ tên là `open-with-password-….key`. Với tệp khóa này, mật khẩu của bạn và [age](https://age-encryption.org) 1.3 trở lên, bản xuất mở được trên mọi máy tính mà không cần BombVault:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age hỏi mật khẩu rồi ghi tệp. Bản sao lưu flash bạn tải xuống là một tệp ZIP chứa cả hai tệp. Hãy giữ tệp khóa cùng với các bản xuất của nó: sau khi đổi mật khẩu, bản xuất mới có tệp khóa mới, còn bản cũ vẫn mở được bằng tệp khóa của chúng và mật khẩu lúc đó. Không có mật khẩu đăng nhập, bản xuất là tệp thuần. Các khóa age của riêng bạn từ phiên bản trước vẫn có hiệu lực cho đến khi bạn gỡ bỏ chúng trong **Cài đặt, Hệ thống**.
 
 ## Một lần chạy cho bạn biết gì {#run-notes}
 

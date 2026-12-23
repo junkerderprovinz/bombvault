@@ -175,7 +175,7 @@ Die Karte **Einstellungen exportieren / importieren** unter **Einstellungen, Sys
     Du wählst, ob die Zugangsdaten für Off-site, Benachrichtigungen und den MQTT-Broker in die Datei kommen. Mit eingeschlossenen Zugangsdaten ist der Export so sensibel wie dein Recovery-Kit, bewahre ihn also sicher auf. Ohne sie enthält die Datei nur Einstellungen ohne Geheimnisse.
 
 !!! note "Das Login-Passwort verschließt die Datei"
-    Ist ein Login-Passwort gesetzt, werden der Export und die automatischen Einstellungssicherungen damit verschlüsselt, und ein Import fragt danach. Für einen einzelnen Export kannst du ein anderes Passwort eingeben. Eine ältere BombVault-Version kann eine mit dem Login-Passwort verschlossene Datei nicht lesen.
+    Ist ein Login-Passwort gesetzt, werden der Export und die automatischen Einstellungssicherungen damit verschlüsselt, und ein Import fragt danach. Der Schalter **Zugangsdaten** auf der Karte entscheidet, ob sie mitkommen. Ohne Login-Passwort bleiben sie immer draußen. Eine ältere BombVault-Version kann eine mit dem Login-Passwort verschlossene Datei nicht lesen.
 
 !!! warning "Der APP_KEY reist nicht mit der Datei"
     Die Repositories sind mit einem Passwort verschlossen, das aus dem `APP_KEY` abgeleitet ist, und die Datei enthält ihn nicht. Für einen geplanten Umzug gibst du der neuen Box den alten `APP_KEY` in ihr Template, oder du übernimmst den Schlüssel mit dem Recovery-Kit unter **Notfall**. Unter einem anderen Schlüssel antworten die Repositories mit einem falschen Passwort. Es geht nichts verloren, und mit dem richtigen Schlüssel öffnen sie sich wieder.

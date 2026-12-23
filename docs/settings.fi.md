@@ -94,7 +94,7 @@ Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tal
 
 ## Järjestelmä {#system}
 
-- **Vie / tuo asetukset**: koko kokoonpanosi siirrettävänä JSON-tiedostona, tunnuksineen tai ilman. Tuonti näyttää ensin **Tämä tiedosto sisältää** ja jättää pois linkit kohteisiin, joita ei enää ole. **Salaa viennit age:lla** sinetöi selkeät viennit, flash-ZIPin ja palautuspaketin listaamillesi **age-vastaanottajille**. Katso [Siirrettävät asetukset](configuration.md#portable-settings-export-and-import).
+- **Vie / tuo asetukset**: koko kokoonpanosi siirrettävänä JSON-tiedostona, tunnuksineen tai ilman. Tuonti näyttää ensin **Tämä tiedosto sisältää** ja jättää pois linkit kohteisiin, joita ei enää ole. Kun kirjautumissalasana on asetettu, tiedosto lukitaan sillä, ja kytkin **Kirjautumistiedot** ratkaisee, tulevatko ne mukaan. Katso [Siirrettävät asetukset](configuration.md#portable-settings-export-and-import).
 - **Suorituskyky**: **CPU-säikeet (0 = kaikki)**, **Välimuistin kokoraja (Mt, 0 = rajaton)** resticin välimuistille polussa `/config` ja **Muistiraja varmuuskopiota kohden (MiB, 0 = ei rajaa)**, pehmeä raja, joka saa ison varmuuskopion hidastumaan sen sijaan, että se tapettaisiin muistin loppumisen vuoksi.
 
 ## Tietoja {#info}

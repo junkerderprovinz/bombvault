@@ -22,7 +22,7 @@ Un scurt catalog cu ce face BombVault. Fiecare rând trimite la pagina care îl 
 - **Comenzi înainte și după** și **Oprește alte containere** cu o repornire condiționată de sănătate, în ordinea dependențelor. [Comenzi și alte containere](backups.md#commands)
 - **Când aplicația e ocupată**: un backup programat așteaptă Plex, Jellyfin, Emby, propria ta verificare sau trafic liniștit și încearcă din nou singur. [Când aplicația e ocupată](backups.md#app-busy)
 - **Instantaneu în loc de oprire**: un container pe ZFS este oprit doar câteva secunde. [Programări](schedules.md#snapshot-instead-of-stop)
-- **Exporturi în clar**, opțional sigilate cu age. [Exporturi în clar](backups.md#exports)
+- **Exporturi în clar**, încuiate cu parola ta imediat ce setezi una. [Exporturi în clar](backups.md#exports)
 
 ## Restaurare {#restore}
 
@@ -67,7 +67,7 @@ Un scurt catalog cu ce face BombVault. Fiecare rând trimite la pagina care îl 
 - **Protecție împotriva ștergerii (append-only)**, impusă de partea îndepărtată și dovedită printr-un test de manipulare. [Protecție împotriva ștergerii](offsite-recovery.md#delete-protection-append-only)
 - **Acceptă fără protecție împotriva ștergerii** pentru un loc care nu poate refuza o ștergere. [Protecție împotriva ștergerii](offsite-recovery.md#delete-protection-append-only)
 - **Ștergerea definitivă a backupurilor cere propria ta conectare** când este setată o parolă de conectare, iar un telefon asociat nu o poate face. [Model de securitate](configuration.md#security-model)
-- **Kit de recuperare**, opțional sigilat cu age, și un **păstrător de cheie** în grupul tău. [Kit de recuperare](offsite-recovery.md#recovery-kit), [Păstrător de cheie](offsite-recovery.md#key-keeper)
+- **Kit de recuperare** și un **păstrător de cheie** în grupul tău. [Kit de recuperare](offsite-recovery.md#recovery-kit), [Păstrător de cheie](offsite-recovery.md#key-keeper)
 
 ## Mai multe servere {#several-servers}
 

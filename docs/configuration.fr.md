@@ -175,7 +175,7 @@ La carte **Exporter / importer les paramètres** sous **Paramètres, Système** 
     Vous choisissez d'inclure ou non dans le fichier les identifiants hors site, de notification et du broker MQTT. Avec les identifiants, l'export est aussi sensible que votre kit de récupération, conservez-le donc en lieu sûr. Sans eux, le fichier ne contient que des réglages non secrets.
 
 !!! note "Le mot de passe de connexion verrouille le fichier"
-    Quand un mot de passe de connexion est défini, l'export et les sauvegardes automatiques des réglages sont chiffrés avec lui, et un import le demande. Vous pouvez saisir un autre mot de passe pour un export donné. Une ancienne version de BombVault ne peut pas lire un fichier verrouillé avec le mot de passe de connexion.
+    Quand un mot de passe de connexion est défini, l'export et les sauvegardes automatiques des réglages sont chiffrés avec lui, et un import le demande. L'interrupteur **Identifiants** de la carte décide s'ils en font partie, et sans mot de passe de connexion ils restent toujours dehors. Une ancienne version de BombVault ne peut pas lire un fichier verrouillé avec le mot de passe de connexion.
 
 !!! warning "L'APP_KEY ne voyage pas avec le fichier"
     Les dépôts sont verrouillés avec un mot de passe dérivé de l'`APP_KEY`, et le fichier ne la contient pas. Pour un déménagement prévu, donnez à la nouvelle machine l'ancienne `APP_KEY` dans son modèle, ou reprenez la clé avec le kit de récupération sous **Urgence**. Avec une autre clé, les dépôts répondent que le mot de passe est faux. Rien n'est perdu, et définir la bonne clé les ouvre de nouveau.

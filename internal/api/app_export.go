@@ -23,8 +23,8 @@ var errNotAnAppExport = errors.New("not the own backup of an app in this contain
 type appExportFile struct {
 	app, id, time string
 	// ext is what the first bytes say the file is, "" where they do not tell.
-	ext    string
-	sealed bool
+	ext  string
+	seal exportSeal
 }
 
 // name follows the way the apps name their own backups, with the snapshot
@@ -34,20 +34,14 @@ func (f appExportFile) name() string {
 	if at, err := time.Parse(time.RFC3339, f.time); err == nil {
 		out += "-" + at.Format("20060102-150405")
 	}
-	out += "-" + shortID(f.id) + f.ext
-	if f.sealed {
-		out += ".age"
-	}
-	return out
+	return out + "-" + shortID(f.id) + f.ext
 }
 
 func (f appExportFile) contentType() string {
-	switch {
-	case f.sealed:
-		return "application/octet-stream"
-	case f.ext == ".zip":
+	switch f.ext {
+	case ".zip":
 		return "application/zip"
-	case f.ext == ".gz":
+	case ".gz":
 		return "application/gzip"
 	}
 	return "application/octet-stream"
@@ -132,7 +126,7 @@ func (s *Service) appExportFor(ctx context.Context, settings store.Settings, nam
 }
 
 // DownloadAppExport streams the own backup an app in container name handed
-// over to w, age-sealed when export encryption is on. onStart gets the file
+// over to w, sealed for the configured age keys. onStart gets the file
 // with the first byte, so the handler can name the attachment. check runs the
 // refusals and streams nothing.
 func (s *Service) DownloadAppExport(ctx context.Context, name, source, snapshotID string, check bool, onStart func(appExportFile), w io.Writer) error {
@@ -141,7 +135,7 @@ func (s *Service) DownloadAppExport(ctx context.Context, name, source, snapshotI
 		return fmt.Errorf("read settings: %w", err)
 	}
 	// With sealing on but broken, a plaintext stream must never start.
-	recipients, sealed, err := s.exportRecipients(settings)
+	seal, err := s.ownKeysSeal(settings)
 	if err != nil {
 		return err
 	}
@@ -151,13 +145,8 @@ func (s *Service) DownloadAppExport(ctx context.Context, name, source, snapshotI
 	}
 
 	repo, mode, app, path := ae.repo, ae.mode, ae.app, ae.path
-	f := appExportFile{app: app.App, id: snapshotID, time: ae.snap.Time, sealed: sealed}
-	dst := w
-	var ageW *sealOnFirstWrite
-	if sealed {
-		ageW = &sealOnFirstWrite{dst: dst, recipients: recipients}
-		dst = ageW
-	}
+	f := appExportFile{app: app.App, id: snapshotID, time: ae.snap.Time, seal: seal}
+	dst := seal.stream(w, func() string { return f.name() })
 	look := &firstBytes{dst: dst, look: func(head []byte) {
 		f.ext = backupExt(head)
 		onStart(f)
@@ -166,10 +155,7 @@ func (s *Service) DownloadAppExport(ctx context.Context, name, source, snapshotI
 	if err := s.engine.DumpRaw(ctx, repo, snapshotID, path, look, mode); err != nil {
 		return err
 	}
-	if ageW != nil {
-		return ageW.Close()
-	}
-	return nil
+	return dst.Close()
 }
 
 // handleDownloadAppExport streams the own backup of an app in a container.
@@ -195,8 +181,9 @@ func (h *Handler) handleDownloadAppExport(w http.ResponseWriter, r *http.Request
 
 	var file appExportFile
 	lw := &headerOnFirstWrite{w: w, header: func() {
-		w.Header().Set("Content-Type", file.contentType())
-		w.Header().Set("Content-Disposition", `attachment; filename="`+file.name()+`"`)
+		name, contentType := file.seal.attachment(file.name(), file.contentType())
+		w.Header().Set("Content-Type", contentType)
+		w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "no-store")
 	}}

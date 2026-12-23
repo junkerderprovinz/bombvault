@@ -189,7 +189,13 @@ restic pysyy moottorina, mutta vienti antaa kopion, joka ei tarvitse BombVaultia
 - **Vie kontti** ja **Vie VM** kohdassa **Lisää** merkinnän sivulla kirjoittavat kopion sellaisena kuin se on juuri nyt, repon viereen: kontin varmuuskopioitavat kansiot ja sen Unraid-malli tai virtuaalikoneen levykuvat ja sen määritys, palautettavissa komennolla `virsh define`.
 - **Vie** tilannevedoksella kirjoittaa tallennetun varmuuskopion palvelimen vientikansioon tar-, zip- tai oman restic-repon muodossa, ja voi ottaa yhden tilannevedoksen tai kaikki. Flash-varmuuskopio ja itsevarmuuskopio sisältävät avaimia, joten niiden vienti vaatii kirjautumissalasanan ja kirjautumisen instanssissa.
 
-Viennit ovat oletuksena selkeitä tiedostoja. **Salaa viennit age:lla** kohdassa **Asetukset, Järjestelmä** sinetöi ne, myös flash-ZIPin, listaamillesi vastaanottajille, joista jokainen on age-julkinen avain tai SSH-julkinen avain. Puret ne myöhemmin laatikon ulkopuolella vastaavalla yksityisellä avaimella. Salauksen ollessa päällä ja ilman kelvollista vastaanottajaa vienti epäonnistuu selvään virheeseen sen sijaan, että kirjoittaisi koskaan selkeitä tiedostoja.
+Kun kirjautumissalasana on asetettu, BombVault lukitsee sillä tar- ja ZIP-viennit, myös flash-ZIPin. Jokaisen tiedoston lopussa on silloin `.age`, ja sen vieressä on pieni avaintiedosto nimeltä `open-with-password-….key`. Sillä, salasanallasi ja [age](https://age-encryption.org) 1.3:lla tai uudemmalla vienti aukeaa millä tahansa tietokoneella ilman BombVaultia:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age kysyy salasanan ja kirjoittaa tiedoston. Lataamasi flash-varmuuskopio tulee yhtenä ZIPinä, jossa molemmat tiedostot ovat. Säilytä avaintiedosto vientiensä mukana: salasanan vaihdon jälkeen uudet viennit saavat uuden avaintiedoston, ja vanhemmat aukeavat yhä omallaan ja silloisella salasanalla. Ilman kirjautumissalasanaa viennit ovat selkeitä tiedostoja. Aiemman version omat age-avaimesi toimivat, kunnes poistat ne kohdassa **Asetukset, Järjestelmä**.
 
 ## Mitä ajo kertoo sinulle {#run-notes}
 

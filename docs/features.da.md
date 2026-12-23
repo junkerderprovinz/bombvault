@@ -22,7 +22,7 @@ Et kort katalog over, hvad BombVault kan. Hver linje linker til den side, der fo
 - **Kommandoer før og efter** og **Stop andre containere** med en genstart, der venter på sundhed, i afhængighedsrækkefølge. [Kommandoer og andre containere](backups.md#commands)
 - **Når appen er optaget**: En planlagt sikkerhedskopiering venter på Plex, Jellyfin, Emby, dit eget tjek eller rolig trafik og prøver igen af sig selv. [Når appen er optaget](backups.md#app-busy)
 - **Snapshot i stedet for stop**: En container på ZFS er kun nede i nogle få sekunder. [Tidsplaner](schedules.md#snapshot-instead-of-stop)
-- **Almindelige eksporter**, om du vil forseglet med age. [Almindelige eksporter](backups.md#exports)
+- **Almindelige eksporter**, låst med din adgangskode, når der er angivet en. [Almindelige eksporter](backups.md#exports)
 
 ## Gendannelse {#restore}
 
@@ -67,7 +67,7 @@ Et kort katalog over, hvad BombVault kan. Hver linje linker til den side, der fo
 - **Beskyttelse mod sletning (append-only)**, håndhævet af den fjerne side og bevist af en manipulationstest. [Beskyttelse mod sletning](offsite-recovery.md#delete-protection-append-only)
 - **Accepter uden beskyttelse mod sletning** til et sted, der ikke kan afvise en sletning. [Beskyttelse mod sletning](offsite-recovery.md#delete-protection-append-only)
 - **At slette sikkerhedskopier for altid kræver dit eget login**, når en loginadgangskode er angivet, og en parret telefon kan ikke gøre det. [Sikkerhedsmodel](configuration.md#security-model)
-- **Gendannelseskit**, om du vil forseglet med age, og en **nøgleholder** i din gruppe. [Gendannelseskit](offsite-recovery.md#recovery-kit), [Nøgleholder](offsite-recovery.md#key-keeper)
+- **Gendannelseskit** og en **nøgleholder** i din gruppe. [Gendannelseskit](offsite-recovery.md#recovery-kit), [Nøgleholder](offsite-recovery.md#key-keeper)
 
 ## Flere servere {#several-servers}
 

@@ -196,9 +196,7 @@ function DumpRow({
       if (!res.ok) {
         push(
           res.code === "phone-plain-dump"
-            ? t("dbdump.downloadPlainOnPhone")
-                .replace("{switch}", t("export.encrypt.enable"))
-                .replace("{where}", `${t("nav.settings")} › ${t("settings.tab.system")}`)
+            ? t("dbdump.downloadPlainOnPhone").replace("{where}", `${t("nav.settings")} › ${t("settings.tab.security")}`)
             : `${t("dbdump.downloadRefused")}: ${res.error ?? ""}`.trim(),
           "fail",
         );

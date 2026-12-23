@@ -189,7 +189,13 @@ A restic marad a motor, de az export olyan másolatot ad, amelyhez sem a BombVau
 - A **Konténer exportálása** és a **VM exportálása** az elem oldalán a **Több** alatt a jelenlegi állapotról ír másolatot a tároló mellé: a konténer mentett mappáit az Unraid-sablonjával, vagy a VM lemezképeit a definíciójával, amely `virsh define` paranccsal visszaállítható.
 - Egy pillanatkép **Exportálás** művelete egy tárolt mentést ír a szerveren az exportmappába tarként, zipként vagy saját restic-tárolóként, és egy pillanatképet vagy az összeset is elvihet. A flash-mentés és az önmentés kulcsokat tartalmaz, ezért az exportálásukhoz bejelentkezési jelszó és magán a példányon történő bejelentkezés kell.
 
-Az exportok alapértelmezés szerint sima fájlok. Az **Exportok titkosítása age-dzsel** a **Beállítások, Rendszer** alatt lezárja őket, a flash ZIP-et is, az általad felsorolt címzettek számára, amelyek mindegyike egy age nyilvános kulcs vagy egy SSH nyilvános kulcs. Később a megfelelő privát kulccsal fejted vissza őket a gépen kívül. Bekapcsolt titkosítás és érvényes címzett nélkül az export egyértelmű hibával meghiúsul ahelyett, hogy valaha sima fájlokat írna.
+Ha van beállított bejelentkezési jelszó, a BombVault azzal zárja le a tar- és ZIP-exportokat, a flash ZIP-et is. Ilyenkor minden fájl `.age` végződést kap, és mellette egy kis kulcsfájl áll `open-with-password-….key` néven. Ezzel, a jelszavaddal és az [age](https://age-encryption.org) 1.3 vagy újabb verziójával az export bármelyik gépen megnyílik BombVault nélkül:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+Az age bekéri a jelszót, és kiírja a fájlt. A letöltött flash mentés egyetlen ZIP, benne mindkét fájllal. Tartsd a kulcsfájlt az exportjai mellett: jelszócsere után az új exportok új kulcsfájlt kapnak, a régebbiek pedig továbbra is a sajátjukkal és az akkori jelszóval nyílnak. Bejelentkezési jelszó nélkül az exportok sima fájlok. A korábbi verzióból való saját age kulcsaid addig érvényesek, amíg el nem távolítod őket itt: **Beállítások, Rendszer**.
 
 ## Amit egy futás elmond {#run-notes}
 

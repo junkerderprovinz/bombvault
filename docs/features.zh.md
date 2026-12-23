@@ -22,7 +22,7 @@ BombVault 功能的简短目录。每一行都链接到讲解它的页面。
 - **前后命令**，以及**停止其他容器**，按依赖顺序、等健康后再重启。[命令与其他容器](backups.md#commands)
 - **应用繁忙时**：计划备份会等 Plex、Jellyfin、Emby、你自己的检查或安静的流量，并自动重试。[应用繁忙时](backups.md#app-busy)
 - **用快照代替停止**：ZFS 上的容器只停机几秒钟。[计划](schedules.md#snapshot-instead-of-stop)
-- **普通导出**，可选地用 age 封存。[普通导出](backups.md#exports)
+- **普通导出**，设置密码后用它锁定。[普通导出](backups.md#exports)
 
 ## 恢复 {#restore}
 
@@ -67,7 +67,7 @@ BombVault 功能的简短目录。每一行都链接到讲解它的页面。
 - **防删除保护（append-only）**，由对方强制执行，并通过防篡改测试证明。[防删除保护](offsite-recovery.md#delete-protection-append-only)
 - 对无法拒绝删除的位置，可以**在没有防删除保护的情况下接受**。[防删除保护](offsite-recovery.md#delete-protection-append-only)
 - **设置了登录密码时，永久删除备份需要你本人登录，已配对的手机无法删除。**[安全模型](configuration.md#security-model)
-- **恢复工具包**，可选地用 age 封存，以及你组里的**密钥保管端**。[恢复工具包](offsite-recovery.md#recovery-kit)、[密钥保管端](offsite-recovery.md#key-keeper)
+- **恢复工具包**以及你组里的**密钥保管端**。[恢复工具包](offsite-recovery.md#recovery-kit)、[密钥保管端](offsite-recovery.md#key-keeper)
 
 ## 多台服务器 {#several-servers}
 

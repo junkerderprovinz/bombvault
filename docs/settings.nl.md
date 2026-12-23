@@ -94,7 +94,7 @@ Een aantal dingen vraagt om een inlogwachtwoord, zoals de herstelkit en bewaarko
 
 ## Systeem {#system}
 
-- **Instellingen exporteren / importeren**: je hele configuratie als draagbaar JSON-bestand, met of zonder de inloggegevens. Import toont eerst **Dit bestand bevat** en laat verwijzingen naar bestemmingen die weg zijn weg. **Exports versleutelen met age** verzegelt de gewone exports, de flash-ZIP en de herstelkit voor de **age-ontvangers** die je opgeeft. Zie [Draagbare instellingen](configuration.md#portable-settings-export-and-import).
+- **Instellingen exporteren / importeren**: je hele configuratie als draagbaar JSON-bestand, met of zonder de inloggegevens. Import toont eerst **Dit bestand bevat** en laat verwijzingen naar bestemmingen die weg zijn weg. Is er een inlogwachtwoord ingesteld, dan is het bestand ermee vergrendeld, en de schakelaar **Inloggegevens** bepaalt of ze meegaan. Zie [Draagbare instellingen](configuration.md#portable-settings-export-and-import).
 - **Prestaties**: **CPU-threads (0 = alle)**, **Cachegroottelimiet (MB, 0 = onbeperkt)** voor de cache van restic onder `/config`, en **Geheugenlimiet per back-up (MiB, 0 = geen)**, een zachte limiet waardoor een grote back-up vertraagt in plaats van te worden gedood omdat het geheugen opraakt.
 
 ## Info {#info}

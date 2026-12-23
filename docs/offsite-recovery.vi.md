@@ -651,7 +651,7 @@ Mỗi máy chủ ghi các bản sao lưu của nó dưới một host restic ri�
 
 ### Niêm phong bộ khôi phục {#sealing-the-kit}
 
-Nếu bạn đã bật **Mã hóa bản xuất bằng age** dưới **Cài đặt, Hệ thống**, bộ khôi phục cũng được niêm phong bằng nó và tải xuống dưới dạng `bombvault-recovery-kit.md.age`. Nó được bọc ASCII chứ không phải nhị phân, nên vẫn là văn bản thuần: dán vào trình quản lý mật khẩu hay in ra hoạt động y như trước, chỉ là nội dung không đọc được nếu thiếu khóa của bạn.
+Nếu các bản xuất của bạn vẫn được niêm phong cho khóa age của riêng bạn, bộ khôi phục cũng vậy và tải xuống dưới dạng `bombvault-recovery-kit.md.age`. Nó được bọc ASCII chứ không phải nhị phân, nên vẫn là văn bản thuần: dán vào trình quản lý mật khẩu hay in ra hoạt động y như trước, chỉ là nội dung không đọc được nếu thiếu khóa của bạn.
 
 !!! warning "Đừng cất khóa age bên trong bộ khôi phục"
     Bạn cần khóa **riêng** age để mở một bộ khôi phục đã niêm phong. Hãy cất nó ở nơi không phụ thuộc vào chính bộ khôi phục, nếu không bạn sẽ có hai thứ phải khôi phục thay vì một. Niêm phong đáng làm khi bộ khôi phục được cất ở nơi bạn không hoàn toàn kiểm soát (một trình quản lý mật khẩu dùng chung, ghi chú trên đám mây, một bản in ở văn phòng). Một bộ khôi phục trong két sắt của chính bạn đã được két sắt bảo vệ.

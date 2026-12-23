@@ -18,21 +18,24 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/secret"
 )
 
-// exportLockFile is the file beside the database that holds what locks a
-// settings export with the passwords of the sign-in. No backup or export
-// carries it, since the next sign-in makes it again.
+// exportLockFile is the file beside the database that holds what locks the
+// exports with the passwords of the sign-in. No backup or export carries it,
+// since the next sign-in makes it again.
 const exportLockFile = "export-lock"
 
-// oldBackupPasswordFile holds the password older versions kept for the export
-// alone. It locks the export until a password of the sign-in does.
+// oldBackupPasswordFile holds the password older versions kept for the
+// settings export alone.
 const oldBackupPasswordFile = "backup-password"
 
 // exportLock locks an export with the password of one account without knowing
-// it. Recipient is a key that only encrypts, and Opener is the key that opens
-// again, locked with the password as a typed one locks a whole export.
+// it. Recipient is a key that only encrypts, and Opener holds the key that
+// opens, locked with the password as a typed one locks a whole export.
 type exportLock struct {
 	Opener    string `json:"opener"`
 	Recipient string `json:"recipient"`
+	// Classic is a second key for exports that also go to classic age keys,
+	// which age refuses to put beside a post-quantum one. Opener opens both.
+	Classic string `json:"classic"`
 }
 
 // exportLockWork is the scrypt cost of an Opener.
@@ -43,11 +46,15 @@ func newExportLock(password string) (exportLock, error) {
 	if err != nil {
 		return exportLock{}, err
 	}
-	opener, err := lockWith([]byte(id.String()), password, exportLockWork)
+	classic, err := age.GenerateX25519Identity() //nolint:staticcheck // SA1019: only for exports that go to classic keys anyway
 	if err != nil {
 		return exportLock{}, err
 	}
-	return exportLock{Opener: string(opener), Recipient: id.Recipient().String()}, nil
+	opener, err := lockWith([]byte(id.String()+"\n"+classic.String()+"\n"), password, exportLockWork)
+	if err != nil {
+		return exportLock{}, err
+	}
+	return exportLock{Opener: string(opener), Recipient: id.Recipient().String(), Classic: classic.Recipient().String()}, nil
 }
 
 // lockSettingsWith seals an export for every one of locks. The file starts
@@ -59,7 +66,7 @@ func lockSettingsWith(body []byte, locks []exportLock) ([]byte, error) {
 	for _, l := range locks {
 		r, err := age.ParseHybridRecipient(l.Recipient)
 		if err != nil {
-			return nil, fmt.Errorf("read what locks the settings export: %w", err)
+			return nil, fmt.Errorf("read what locks the exports: %w", err)
 		}
 		to = append(to, r)
 		out.WriteString(l.Opener)
@@ -88,9 +95,9 @@ func lockedParts(body []byte) [][]byte {
 }
 
 // readExportLocks returns the locks by account. The caller holds exportLockMu.
-func (h *Handler) readExportLocks() (map[string]exportLock, error) {
+func (s *Service) readExportLocks() (map[string]exportLock, error) {
 	locks := map[string]exportLock{}
-	raw, err := h.cfg.Box.ReadFile(h.exportLockPath())
+	raw, err := s.cfg.Box.ReadFile(s.exportLockPath())
 	if errors.Is(err, fs.ErrNotExist) {
 		return locks, nil
 	}
@@ -98,23 +105,23 @@ func (h *Handler) readExportLocks() (map[string]exportLock, error) {
 		err = json.Unmarshal(raw, &locks)
 	}
 	if err != nil {
-		return nil, fmt.Errorf("read what locks the settings export: %w", err)
+		return nil, fmt.Errorf("read what locks the exports: %w", err)
 	}
 	return locks, nil
 }
 
-func (h *Handler) exportLockPath() string { return filepath.Join(h.cfg.DataDir, exportLockFile) }
+func (s *Service) exportLockPath() string { return filepath.Join(s.cfg.DataDir, exportLockFile) }
 
-func (h *Handler) oldBackupPasswordPath() string {
-	return filepath.Join(h.cfg.DataDir, oldBackupPasswordFile)
+func (s *Service) oldBackupPasswordPath() string {
+	return filepath.Join(s.cfg.DataDir, oldBackupPasswordFile)
 }
 
 // lockExportsWith lets password lock the exports from here on, in place of the
 // one the account had before.
-func (h *Handler) lockExportsWith(account, password string) error {
-	h.exportLockMu.Lock()
-	defer h.exportLockMu.Unlock()
-	locks, err := h.readExportLocks()
+func (s *Service) lockExportsWith(account, password string) error {
+	s.exportLockMu.Lock()
+	defer s.exportLockMu.Unlock()
+	locks, err := s.readExportLocks()
 	if err != nil {
 		// A file nobody can read locks nothing, and this one replaces it.
 		locks = map[string]exportLock{}
@@ -123,18 +130,18 @@ func (h *Handler) lockExportsWith(account, password string) error {
 		if locks[account], err = newExportLock(password); err != nil {
 			return err
 		}
-		if err := h.writeExportLocks(locks); err != nil {
+		if err := s.writeExportLocks(locks); err != nil {
 			return err
 		}
 	}
-	return removeIfThere(h.oldBackupPasswordPath())
+	return removeIfThere(s.oldBackupPasswordPath())
 }
 
 // unlockExportsOf ends that for an account whose password is gone.
-func (h *Handler) unlockExportsOf(account string) error {
-	h.exportLockMu.Lock()
-	defer h.exportLockMu.Unlock()
-	locks, err := h.readExportLocks()
+func (s *Service) unlockExportsOf(account string) error {
+	s.exportLockMu.Lock()
+	defer s.exportLockMu.Unlock()
+	locks, err := s.readExportLocks()
 	if err != nil {
 		return err
 	}
@@ -142,18 +149,18 @@ func (h *Handler) unlockExportsOf(account string) error {
 		return nil
 	}
 	delete(locks, account)
-	return h.writeExportLocks(locks)
+	return s.writeExportLocks(locks)
 }
 
-func (h *Handler) writeExportLocks(locks map[string]exportLock) error {
+func (s *Service) writeExportLocks(locks map[string]exportLock) error {
 	if len(locks) == 0 {
-		return removeIfThere(h.exportLockPath())
+		return removeIfThere(s.exportLockPath())
 	}
 	raw, err := json.Marshal(locks)
 	if err != nil {
 		return err
 	}
-	return h.cfg.Box.WriteFile(h.exportLockPath(), raw, 0o600)
+	return s.cfg.Box.WriteFile(s.exportLockPath(), raw, 0o600)
 }
 
 func removeIfThere(path string) error {
@@ -163,31 +170,46 @@ func removeIfThere(path string) error {
 	return nil
 }
 
-// exportSeal returns what seals an export nobody typed a password for: the
-// passwords of the sign-in, or the one an older version kept. It is nil when
-// there is neither.
-func (h *Handler) exportSeal() (func(body []byte) ([]byte, error), error) {
-	h.exportLockMu.Lock()
-	defer h.exportLockMu.Unlock()
-	locks, err := h.readExportLocks()
+// exportLocks returns the locks of every password that opens an export, none
+// where there is no password.
+func (s *Service) exportLocks() ([]exportLock, error) {
+	s.exportLockMu.Lock()
+	defer s.exportLockMu.Unlock()
+	locks, err := s.readExportLocks()
 	if err != nil {
 		return nil, err
 	}
-	if len(locks) > 0 {
-		return func(body []byte) ([]byte, error) {
-			return lockSettingsWith(body, slices.Collect(maps.Values(locks)))
-		}, nil
+	if len(locks) == 0 {
+		if err := s.adoptOldBackupPassword(locks); err != nil {
+			return nil, err
+		}
 	}
-	sealed, err := os.ReadFile(h.oldBackupPasswordPath())
+	out := make([]exportLock, 0, len(locks))
+	for _, account := range slices.Sorted(maps.Keys(locks)) {
+		out = append(out, locks[account])
+	}
+	return out, nil
+}
+
+// adoptOldBackupPassword lets the password an older version kept for the
+// export lock it until the owner signs in. The caller holds exportLockMu.
+func (s *Service) adoptOldBackupPassword(locks map[string]exportLock) error {
+	sealed, err := os.ReadFile(s.oldBackupPasswordPath())
 	if errors.Is(err, fs.ErrNotExist) {
-		return nil, nil
+		return nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("read the backup password: %w", err)
+		return fmt.Errorf("read the backup password: %w", err)
 	}
-	password, err := secret.Decrypt(h.cfg.AppKey, sealed)
+	password, err := secret.Decrypt(s.cfg.AppKey, sealed)
 	if err != nil {
-		return nil, fmt.Errorf("the stored backup password does not open: %w", err)
+		return fmt.Errorf("the stored backup password does not open: %w", err)
 	}
-	return func(body []byte) ([]byte, error) { return lockSettings(body, string(password)) }, nil
+	if locks[ownerID], err = newExportLock(string(password)); err != nil {
+		return err
+	}
+	if err := s.writeExportLocks(locks); err != nil {
+		return err
+	}
+	return removeIfThere(s.oldBackupPasswordPath())
 }

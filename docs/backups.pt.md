@@ -189,7 +189,13 @@ O restic continua a ser o motor, mas uma exportação dá-te uma cópia que não
 - **Exportar container** e **Exportar VM** em **Mais** na página de uma entrada escrevem uma cópia tal como está agora, junto ao repositório: as pastas copiadas do container mais o seu template Unraid, ou as imagens de disco da VM mais a sua definição, restauráveis com `virsh define`.
 - **Exportação** num instantâneo escreve um backup guardado na pasta de exportação do servidor, como tar, zip ou um repositório restic próprio, e pode levar um instantâneo ou todos. Um backup do flash e um auto-backup contêm chaves, por isso exportar um deles precisa de uma palavra-passe de início de sessão e de um início de sessão na instância.
 
-As exportações são ficheiros simples por predefinição. **Cifrar exportações com age** em **Definições, Sistema** sela-as, o ZIP do flash incluído, para os destinatários que listares, cada um uma chave pública age ou uma chave pública SSH. Descifra-las mais tarde fora do servidor com a chave privada correspondente. Com a cifragem ligada e sem nenhum destinatário válido, uma exportação falha com um erro claro em vez de alguma vez escrever ficheiros simples.
+Com uma palavra-passe de início de sessão definida, o BombVault bloqueia com ela as exportações tar e ZIP, o ZIP do flash incluído. Cada ficheiro termina então em `.age` e ao lado fica um pequeno ficheiro de chave chamado `open-with-password-….key`. Com ele, a tua palavra-passe e o [age](https://age-encryption.org) 1.3 ou mais recente, a exportação abre em qualquer computador sem o BombVault:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+O age pede a palavra-passe e escreve o ficheiro. Uma cópia do flash que transfiras chega como um único ZIP com os dois ficheiros. Guarda o ficheiro de chave junto das suas exportações: depois de mudares a palavra-passe, as novas recebem um ficheiro de chave novo, e as mais antigas continuam a abrir com o delas e a palavra-passe da altura. Sem palavra-passe de início de sessão, as exportações são ficheiros simples. As tuas próprias chaves age de uma versão anterior continuam a valer até as removeres em **Definições, Sistema**.
 
 ## O que uma execução te diz {#run-notes}
 

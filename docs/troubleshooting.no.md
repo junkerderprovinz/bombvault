@@ -95,7 +95,7 @@ Finnes ikke containerens nettverk, kommer et bridge-nettverk som sikkerhetskopie
 
 ## En vanlig eksport feilet i stedet for å skrive en fil {#a-plain-export-failed-instead-of-writing-a-file}
 
-Hvis **Krypter eksporter med age** er på under **Innstillinger, System** men ingen gyldig mottaker er satt, feiler en eksport med en tydelig feil i stedet for å skrive klartekst. Legg til en gyldig mottaker (en offentlig age-nøkkel eller en offentlig SSH-nøkkel), eller slå av krypteringen hvis du vil at eksporten skal være klartekst. Se [Rene eksporter](backups.md#exports).
+Dette skjer når eksportene dine fortsatt forsegles for dine egne age-nøkler og ingen av dem er gyldige. Fjern dem under **Innstillinger, System**. Et påloggingspassord låser eksporter helt uten nøkler. Se [Rene eksporter](backups.md#exports).
 
 ## En databasedump mislyktes {#a-database-dump-failed}
 

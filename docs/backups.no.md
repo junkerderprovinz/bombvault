@@ -189,7 +189,13 @@ restic er fortsatt motoren, men en eksport gir deg en kopi som verken trenger Bo
 - **Eksporter container** og **Eksporter VM** under **Mer** på et elements side skriver en kopi slik den er akkurat nå, ved siden av depotet: containerens sikkerhetskopierte mapper pluss Unraid-malen, eller VM-ens diskbilder pluss definisjonen, som kan gjenopprettes med `virsh define`.
 - **Eksporter** på et øyeblikksbilde skriver en lagret sikkerhetskopi til eksportmappen på serveren, som tar-arkiv, zip eller et eget restic-depot, og kan ta ett øyeblikksbilde eller alle. En flash-sikkerhetskopi og en auto-sikkerhetskopi inneholder nøkler, så eksport av en slik krever et påloggingspassord og en pålogging på instansen.
 
-Eksporter er vanlige filer som standard. **Krypter eksporter med age** under **Innstillinger, System** forsegler dem, flash-ZIP-en inkludert, for mottakerne du lister opp, hver en offentlig age-nøkkel eller en offentlig SSH-nøkkel. Du dekrypterer dem senere utenfor boksen med den tilhørende private nøkkelen. Med kryptering på og ingen gyldig mottaker feiler en eksport med en tydelig feil i stedet for å skrive vanlige filer.
+Når et påloggingspassord er satt, låser BombVault tar- og ZIP-eksporter med det, også flash-ZIP-en. Hver fil slutter da på `.age`, og ved siden av ligger en liten nøkkelfil med navnet `open-with-password-….key`. Med den, passordet ditt og [age](https://age-encryption.org) 1.3 eller nyere åpner du eksporten på en hvilken som helst datamaskin uten BombVault:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age spør om passordet og skriver filen. En flash-sikkerhetskopi du laster ned, kommer som én ZIP med begge filene i. Behold nøkkelfilen sammen med eksportene sine: etter et passordbytte får nye eksporter en ny nøkkelfil, og eldre åpnes fortsatt med sin egen og passordet fra den gangen. Uten påloggingspassord er eksporter vanlige filer. Dine egne age-nøkler fra en tidligere versjon virker til du fjerner dem under **Innstillinger, System**.
 
 ## Hva en kjøring forteller deg {#run-notes}
 

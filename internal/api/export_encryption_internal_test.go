@@ -340,7 +340,7 @@ func TestDownloadFlashZipAgeRoundTrip(t *testing.T) {
 
 	var buf bytes.Buffer
 	var resolved string
-	if err := svc.DownloadFlashZip(context.Background(), "latest", "", func(id string) { resolved = id }, &buf); err != nil {
+	if err := svc.DownloadFlashZip(context.Background(), "latest", "", func(id, _, _ string) { resolved = id }, &buf); err != nil {
 		t.Fatalf("DownloadFlashZip: %v", err)
 	}
 	if resolved != "aaaa1111bbbb2222" {
@@ -390,7 +390,7 @@ func TestDownloadFlashZipEncryptionNoRecipientFailsLoud(t *testing.T) {
 
 	var buf bytes.Buffer
 	called := false
-	err := svc.DownloadFlashZip(context.Background(), "latest", "", func(string) { called = true }, &buf)
+	err := svc.DownloadFlashZip(context.Background(), "latest", "", func(_, _, _ string) { called = true }, &buf)
 	if err == nil {
 		t.Fatal("expected a hard error when encryption is on with no recipient")
 	}

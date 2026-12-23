@@ -651,7 +651,7 @@ Každý server zapisuje své zálohy pod vlastním hostem resticu: `bv-` a dvan�
 
 ### Zapečetění sady {#sealing-the-kit}
 
-Pokud jsi zapnul **Šifrovat exporty pomocí age** v **Nastavení, Systém**, sada je jím zapečetěna také a stáhne se jako `bombvault-recovery-kit.md.age`. Je v ASCII obalu, ne binární, takže je to pořád prostý text: vložení do správce hesel nebo vytištění funguje přesně jako dřív, obsah je bez tvého klíče nečitelný.
+Pokud se tvoje exporty ještě pečetí pro tvoje vlastní klíče age, platí to i pro sadu a stáhne se jako `bombvault-recovery-kit.md.age`. Je v ASCII obalu, ne binární, takže je to pořád prostý text: vložení do správce hesel nebo vytištění funguje přesně jako dřív, obsah je bez tvého klíče nečitelný.
 
 !!! warning "Neukládej klíč age do sady"
     K otevření zapečetěné sady potřebuješ svůj **soukromý** klíč age. Drž ho někde, co nezávisí na samotné sadě, jinak budeš mít místo jedné věci k obnově dvě. Zapečetění se vyplatí, když je sada uložena někde, co plně neovládáš (sdílený správce hesel, cloudové poznámky, výtisk v kanceláři). Sada ve tvém vlastním trezoru je už chráněna trezorem.

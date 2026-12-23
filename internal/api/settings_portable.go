@@ -275,36 +275,40 @@ func redactedLocations(exp settingsExport) []string {
 // keys, the restic-REST password, the whole rclone config, the SMTP password and
 // the Matrix access token. That is the recovery kit's class of payload, so it
 // takes the recovery kit's gate: a paired phone's session does not reach it.
-// The password in X-Settings-Password decides: with one the file carries the
-// credentials and is locked with it. Without one the password of the sign-in
-// takes its place after a sign-in from moments ago, and with neither the file
-// carries no credentials. An older client's includeCredentials=true only asks
-// for the gate, so it gets the plain file.
+// The password of the sign-in locks every export, and the exportCredentials
+// setting says whether the credentials go in, which takes a sign-in from
+// moments ago. Without a password the file is plain and carries none. An older
+// client's X-Settings-Password locks the file in its place and takes the
+// credentials along, and its includeCredentials=true only asks for the gate.
 func (h *Handler) handleExportSettings(w http.ResponseWriter, r *http.Request) {
-	password := r.Header.Get(settingsPasswordHeader)
-	var seal func([]byte) ([]byte, error)
-	if password != "" {
-		seal = func(body []byte) ([]byte, error) { return lockSettings(body, password) }
-	} else {
-		var err error
-		if seal, err = h.exportSeal(); err != nil {
-			writeJSON(w, http.StatusOK, failEnvelope(err))
-			return
-		}
-		if seal != nil && !h.fresh(w, r, "exporting settings with credentials") {
-			return
-		}
-	}
-	withCredentials := seal != nil
-	if (withCredentials || truthy(r.URL.Query().Get("includeCredentials"))) && !h.requirePerson(w, r, "exporting settings with credentials") {
-		return
-	}
-
 	s, err := h.store.GetSettings()
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	password := r.Header.Get(settingsPasswordHeader)
+	withCredentials := password != ""
+	var seal func([]byte) ([]byte, error)
+	if password != "" {
+		seal = func(body []byte) ([]byte, error) { return lockSettings(body, password) }
+	} else {
+		locks, err := h.svc.exportLocks()
+		if err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		if len(locks) > 0 {
+			seal = func(body []byte) ([]byte, error) { return lockSettingsWith(body, locks) }
+			withCredentials = s.ExportCredentials
+		}
+		if withCredentials && !h.fresh(w, r, "exporting settings with credentials") {
+			return
+		}
+	}
+	if (withCredentials || truthy(r.URL.Query().Get("includeCredentials"))) && !h.requirePerson(w, r, "exporting settings with credentials") {
+		return
+	}
+
 	targets, err := h.store.ListOffsiteTargets()
 	if err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
@@ -1713,6 +1717,9 @@ func mergeImportedSettings(existing store.Settings, v settingsView, root string)
 	}
 	if v.NoOffsiteByChoice != nil {
 		out.NoOffsiteByChoice = *v.NoOffsiteByChoice
+	}
+	if v.ExportCredentials != nil {
+		out.ExportCredentials = *v.ExportCredentials
 	}
 	// Same contract as the dump switch, and the same reason: a file written
 	// before this version carries none of the four, and reading that as "off"

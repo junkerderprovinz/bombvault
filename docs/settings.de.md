@@ -94,7 +94,7 @@ Mehreres braucht ein Login-Passwort, etwa das Recovery-Kit und Schlüsselhinterl
 
 ## System {#system}
 
-- **Einstellungen exportieren / importieren**: deine ganze Konfiguration als portable JSON-Datei, mit oder ohne die Zugangsdaten. Der Import zeigt zuerst **Diese Datei enthält** und lässt Links auf Speicherorte weg, die es nicht mehr gibt. **Exporte mit age verschlüsseln** versiegelt die einfachen Exporte, das Flash-ZIP und das Recovery-Kit für die **age-Empfänger**, die du aufführst. Siehe [Portable Einstellungen](configuration.md#portable-settings-export-and-import).
+- **Einstellungen exportieren / importieren**: deine ganze Konfiguration als portable JSON-Datei, mit oder ohne die Zugangsdaten. Der Import zeigt zuerst **Diese Datei enthält** und lässt Links auf Speicherorte weg, die es nicht mehr gibt. Ist ein Login-Passwort gesetzt, ist die Datei damit gesperrt, und der Schalter **Zugangsdaten** entscheidet, ob sie mitkommen. Siehe [Portable Einstellungen](configuration.md#portable-settings-export-and-import).
 - **Leistung**: **CPU-Threads (0 = alle)**, **Cache-Größenlimit (MB, 0 = unbegrenzt)** für den restic-Cache unter `/config` und **Speicherlimit pro Sicherung (MiB, 0 = keins)**, ein weiches Limit, das eine große Sicherung verlangsamt, statt sie wegen Speichermangels abzuschießen.
 
 ## Info {#info}

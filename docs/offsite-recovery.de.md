@@ -651,7 +651,7 @@ Jeder Server schreibt seine Sicherungen unter einem eigenen restic-Host: `bv-` u
 
 ### Das Kit versiegeln {#sealing-the-kit}
 
-Hast du **Exporte mit age verschlüsseln** unter **Einstellungen, System** eingeschaltet, wird auch das Kit damit versiegelt und als `bombvault-recovery-kit.md.age` heruntergeladen. Es ist ASCII-gepanzert statt binär und damit weiterhin Klartext: Es in einen Passwortmanager einzufügen oder auszudrucken funktioniert genau wie zuvor, der Inhalt ist ohne deinen Schlüssel unlesbar.
+Werden deine Exporte noch für eigene age-Schlüssel versiegelt, gilt das auch für das Kit, und es wird als `bombvault-recovery-kit.md.age` heruntergeladen. Es ist ASCII-gepanzert statt binär und damit weiterhin Klartext: Es in einen Passwortmanager einzufügen oder auszudrucken funktioniert genau wie zuvor, der Inhalt ist ohne deinen Schlüssel unlesbar.
 
 !!! warning "Speichere den age-Schlüssel nicht im Kit"
     Du brauchst deinen **privaten** age-Schlüssel, um ein versiegeltes Kit zu öffnen. Bewahre ihn dort auf, wo er nicht vom Kit selbst abhängt, sonst hast du zwei Dinge wiederherzustellen statt einem. Das Versiegeln lohnt sich, wenn das Kit an einem Ort liegt, den du nicht ganz kontrollierst (ein geteilter Passwortmanager, Cloud-Notizen, ein Ausdruck in einem Büro). Ein Kit in deinem eigenen Safe ist durch den Safe schon geschützt.

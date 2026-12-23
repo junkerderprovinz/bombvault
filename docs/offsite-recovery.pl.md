@@ -651,7 +651,7 @@ Każdy serwer zapisuje swoje kopie pod własnym hostem restic: `bv-` i dwanaści
 
 ### Pieczętowanie zestawu {#sealing-the-kit}
 
-Jeśli włączyłeś **Szyfruj eksporty za pomocą age** w **Ustawienia, System**, zestaw jest nim także pieczętowany i pobiera się jako `bombvault-recovery-kit.md.age`. Jest w pancerzu ASCII, a nie binarny, więc nadal jest zwykłym tekstem: wklejenie do menedżera haseł albo wydruk działa dokładnie jak przedtem, a zawartość jest nieczytelna bez Twojego klucza.
+Jeśli Twoje eksporty są nadal pieczętowane dla Twoich własnych kluczy age, dotyczy to też zestawu, który pobiera się jako `bombvault-recovery-kit.md.age`. Jest w pancerzu ASCII, a nie binarny, więc nadal jest zwykłym tekstem: wklejenie do menedżera haseł albo wydruk działa dokładnie jak przedtem, a zawartość jest nieczytelna bez Twojego klucza.
 
 !!! warning "Nie przechowuj klucza age wewnątrz zestawu"
     Do otwarcia zapieczętowanego zestawu potrzebujesz swojego **prywatnego** klucza age. Trzymaj go w miejscu, które nie zależy od samego zestawu, inaczej będziesz mieć dwie rzeczy do odzyskania zamiast jednej. Pieczętowanie się opłaca, gdy zestaw leży w miejscu, którego nie w pełni kontrolujesz (współdzielony menedżer haseł, notatki w chmurze, wydruk w biurze). Zestaw we własnym sejfie jest już chroniony przez sejf.

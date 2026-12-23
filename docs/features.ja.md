@@ -22,7 +22,7 @@ BombVault ができることの短い一覧です。各行から、その説明�
 - **前後のコマンド**と、ヘルス確認を挟んで依存関係の順に再起動する**他のコンテナを停止**。[コマンドとほかのコンテナ](backups.md#commands)
 - **アプリが使用中のとき**：スケジュールされたバックアップが Plex、Jellyfin、Emby、独自のチェック、または静かなトラフィックを待ち、自動で再試行します。[アプリが使用中のとき](backups.md#app-busy)
 - **停止の代わりにスナップショット**：ZFS 上のコンテナは、停止するのが数秒だけです。[スケジュール](schedules.md#snapshot-instead-of-stop)
-- **通常のエクスポート**。age による暗号化も選べます。[通常のエクスポート](backups.md#exports)
+- **通常のエクスポート**。パスワードを設定するとロックされます。[通常のエクスポート](backups.md#exports)
 
 ## 復元 {#restore}
 
@@ -67,7 +67,7 @@ BombVault ができることの短い一覧です。各行から、その説明�
 - **削除に対する保護（append-only）**：相手側が強制し、改ざんテストで証明されます。[削除に対する保護](offsite-recovery.md#delete-protection-append-only)
 - 削除を拒否できない場所のための**削除に対する保護なしで承認**。[削除に対する保護](offsite-recovery.md#delete-protection-append-only)
 - **ログインパスワードを設定している場合、バックアップの完全な削除には本人のサインインが必要です。** ペアリングしたスマートフォンからは削除できません。[セキュリティモデル](configuration.md#security-model)
-- **リカバリーキット**（age による暗号化も選べます）と、グループ内の**鍵の保管側**。[リカバリーキット](offsite-recovery.md#recovery-kit)、[鍵の保管側](offsite-recovery.md#key-keeper)
+- **リカバリーキット**と、グループ内の**鍵の保管側**。[リカバリーキット](offsite-recovery.md#recovery-kit)、[鍵の保管側](offsite-recovery.md#key-keeper)
 
 ## 複数のサーバー {#several-servers}
 

@@ -95,7 +95,7 @@ Om containerns nätverk inte finns kommer ett bridge-nätverk som säkerhetskopi
 
 ## En vanlig export misslyckades i stället för att skriva en fil {#a-plain-export-failed-instead-of-writing-a-file}
 
-Om **Kryptera exporter med age** är på under **Inställningar, System** men ingen giltig mottagare är satt misslyckas en export med ett tydligt fel i stället för att skriva klartext. Lägg till en giltig mottagare (en publik age-nyckel eller en publik SSH-nyckel), eller stäng av krypteringen om du vill att exporten ska vara klartext. Se [Vanliga exporter](backups.md#exports).
+Det händer när dina exporter fortfarande förseglas för dina egna age-nycklar och ingen av dem är giltig. Ta bort dem under **Inställningar, System**. Ett inloggningslösenord låser exporter helt utan nycklar. Se [Vanliga exporter](backups.md#exports).
 
 ## En databasdump misslyckades {#a-database-dump-failed}
 

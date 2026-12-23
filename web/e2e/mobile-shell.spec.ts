@@ -414,7 +414,11 @@ test("the confirm sheet gives no point between its answers to the firing one", a
   await blockServerLook(page);
   await page.goto("/settings/system");
 
-  await page.getByTestId("backup-buttons").getByRole("button", { name: "Export settings" }).click();
+  await page.getByTestId("backup-buttons").locator('input[type="file"]').setInputFiles({
+    name: "bombvault-settings.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("-----BEGIN AGE ENCRYPTED FILE-----\nYWdl\n-----END AGE ENCRYPTED FILE-----\n"),
+  });
   const sheet = page.getByRole("dialog");
   await expect(sheet).toBeVisible();
 

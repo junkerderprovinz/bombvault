@@ -94,7 +94,7 @@ Mai multe lucruri cer o parolă de conectare, de exemplu kitul de recuperare și
 
 ## Sistem {#system}
 
-- **Exportă / importă setările**: întreaga ta configurație ca fișier JSON portabil, cu sau fără credențiale. Importul arată mai întâi **Acest fișier conține** și omite legăturile către destinații care nu mai există. **Criptează exporturile cu age** sigilează exporturile simple, ZIP-ul flash și kitul de recuperare pentru **Destinatari age** pe care îi listezi. Vezi [Setări portabile](configuration.md#portable-settings-export-and-import).
+- **Exportă / importă setările**: întreaga ta configurație ca fișier JSON portabil, cu sau fără credențiale. Importul arată mai întâi **Acest fișier conține** și omite legăturile către destinații care nu mai există. Cu o parolă de conectare setată, fișierul este încuiat cu ea, iar comutatorul **Date de autentificare** decide dacă merg și ele. Vezi [Setări portabile](configuration.md#portable-settings-export-and-import).
 - **Performanță**: **Fire CPU (0 = toate)**, **Limita dimensiunii cache-ului (MB, 0 = nelimitat)** pentru cache-ul restic de sub `/config` și **Limită de memorie per copie (MiB, 0 = fără)**, o limită flexibilă care face un backup mare să încetinească în loc să fie oprit pentru că a rămas fără memorie.
 
 ## Info {#info}

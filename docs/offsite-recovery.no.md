@@ -651,7 +651,7 @@ Hver server skriver sikkerhetskopiene sine under en egen restic-vert: `bv-` og t
 
 ### Forsegle settet {#sealing-the-kit}
 
-Har du slått på **Krypter eksporter med age** under **Innstillinger, System**, forsegles settet også med den og lastes ned som `bombvault-recovery-kit.md.age`. Det er ASCII-armert i stedet for binært, så det er fortsatt ren tekst: å lime det inn i en passordbehandler eller skrive det ut virker akkurat som før, innholdet er uleselig uten nøkkelen din.
+Hvis eksportene dine fortsatt forsegles for dine egne age-nøkler, gjelder det også settet, og det lastes ned som `bombvault-recovery-kit.md.age`. Det er ASCII-armert i stedet for binært, så det er fortsatt ren tekst: å lime det inn i en passordbehandler eller skrive det ut virker akkurat som før, innholdet er uleselig uten nøkkelen din.
 
 !!! warning "Ikke lagre age-nøkkelen inni settet"
     Du trenger den **private** age-nøkkelen din for å åpne et forseglet sett. Oppbevar den et sted som ikke avhenger av selve settet, ellers har du to ting å gjenopprette i stedet for én. Å forsegle er verdt det når settet lagres et sted du ikke kontrollerer helt (en delt passordbehandler, skynotater, en utskrift på et kontor). Et sett i din egen safe er allerede beskyttet av safen.

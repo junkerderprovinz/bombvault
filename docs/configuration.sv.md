@@ -175,7 +175,7 @@ Kortet **Exportera / importera inställningar** under **Inställningar, System**
     Du väljer om off-site-, aviserings- och MQTT-broker-uppgifterna ska tas med i filen. Med uppgifterna är exporten lika känslig som ditt återställningskit, så förvara den på en säker plats. Utan dem innehåller filen bara inställningar som inte är hemliga.
 
 !!! note "Inloggningslösenordet låser filen"
-    När ett inloggningslösenord är satt krypteras exporten och de automatiska inställningssäkerhetskopiorna med det, och en import frågar efter det. Du kan skriva ett annat lösenord för en enstaka export. En äldre version av BombVault kan inte läsa en fil som är låst med inloggningslösenordet.
+    När ett inloggningslösenord är satt krypteras exporten och de automatiska inställningssäkerhetskopiorna med det, och en import frågar efter det. Reglaget **Inloggningsuppgifter** på kortet avgör om de följer med, och utan inloggningslösenord stannar de alltid utanför. En äldre version av BombVault kan inte läsa en fil som är låst med inloggningslösenordet.
 
 !!! warning "APP_KEY följer inte med filen"
     Repositorierna är låsta med ett lösenord som härleds från `APP_KEY`, och filen innehåller inte nyckeln. Vid en planerad flytt ger du den nya boxen den gamla `APP_KEY` i dess mall, eller tar över nyckeln med återställningskitet under **Nödläge**. Med en annan nyckel svarar repositorierna att lösenordet är fel. Inget går förlorat, och när rätt nyckel är satt öppnas de igen.

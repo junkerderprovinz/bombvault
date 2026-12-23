@@ -95,7 +95,7 @@ Ha a konténer hálózata nem létezik, egy bridge hálózat, amelyet a mentés 
 
 ## Egy egyszerű export meghiúsult ahelyett, hogy fájlt írt volna {#a-plain-export-failed-instead-of-writing-a-file}
 
-Ha az **Exportok titkosítása age-dzsel** be van kapcsolva a **Beállítások, Rendszer** alatt, de nincs érvényes címzett megadva, az export egyértelmű hibával meghiúsul ahelyett, hogy sima szöveget írna. Adj hozzá érvényes címzettet (egy age nyilvános kulcsot vagy egy SSH nyilvános kulcsot), vagy kapcsold ki a titkosítást, ha az exportnak szándékosan sima szövegnek kell lennie. Lásd: [Sima exportok](backups.md#exports).
+Ez akkor fordul elő, ha az exportjaid még a saját age kulcsaidhoz készülnek lezárva, és egyikük sem érvényes. Távolítsd el őket itt: **Beállítások, Rendszer**. A bejelentkezési jelszó kulcsok nélkül is lezárja az exportokat. Lásd: [Sima exportok](backups.md#exports).
 
 ## Egy adatbázis-dump sikertelen volt {#a-database-dump-failed}
 

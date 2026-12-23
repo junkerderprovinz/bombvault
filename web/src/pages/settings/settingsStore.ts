@@ -370,7 +370,7 @@ export function useSettingsStore() {
     | "reconcileUnraidUpdateStatus"
     | "updateContainersAfterBackup"
     | "containerSnapshots"
-    | "exportEncryptEnabled"
+    | "exportCredentials"
     | "encryptionEnabled";
   const [mergedFieldBusy, setMergedFieldBusy] = useState<Partial<Record<MergedAutoSaveKey, boolean>>>({});
   const [mergedFieldShake, setMergedFieldShake] = useState<Partial<Record<MergedAutoSaveKey, number>>>({});

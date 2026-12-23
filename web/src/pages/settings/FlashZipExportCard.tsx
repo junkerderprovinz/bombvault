@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { useT } from "../../lib/i18n";
 import { putSettingsPatch } from "../../lib/settingsPatch";
 import { useToast } from "../../lib/toast";
+import { useExportLocked } from "../../lib/useExportLocked";
 
 // FlashZipExportCard sits on the flash drive's page, outside SettingsPage, so
 // it loads its own settings and saves the way ConfigSettingsCard does:
@@ -24,7 +25,8 @@ export function FlashZipExportCard({ t, hueIndex }: { t: ReturnType<typeof useT>
   // Turning history off zeroes the stored count; this brings the user's count
   // back when it is turned on again.
   const [rememberedKeep, setRememberedKeep] = useState(7);
-  const [sealed, setSealed] = useState(false);
+  const [ownKeys, setOwnKeys] = useState(false);
+  const locked = useExportLocked();
   const [busyEnabled, setBusyEnabled] = useState(false);
   const [busyKeep, setBusyKeep] = useState(false);
   const [shakeEnabled, setShakeEnabled] = useState(0);
@@ -42,7 +44,7 @@ export function FlashZipExportCard({ t, hueIndex }: { t: ReturnType<typeof useT>
         setEnabled(res.settings.flashZipExportEnabled);
         setPath(res.settings.flashZipExportPath);
         setKeep(res.settings.flashZipExportKeep);
-        setSealed(res.settings.exportEncryptEnabled);
+        setOwnKeys(res.settings.exportEncryptEnabled);
         if (res.settings.flashZipExportKeep > 0) setRememberedKeep(res.settings.flashZipExportKeep);
         setHostMountRoot(res.hostMountRoot);
       })
@@ -140,7 +142,7 @@ export function FlashZipExportCard({ t, hueIndex }: { t: ReturnType<typeof useT>
       />
       {enabled && (
         <>
-          {!sealed && <Notice dismissKey="flash-zip-plaintext">{t("flash.zipExport.plaintextWarn")}</Notice>}
+          {locked === false && !ownKeys && <Notice dismissKey="flash-zip-plaintext">{t("flash.zipExport.plaintextWarn")}</Notice>}
           <FolderBrowser
             label={t("flash.zipExport.path")}
             value={path}

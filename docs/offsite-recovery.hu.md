@@ -651,7 +651,7 @@ Minden szerver saját restic-hoszt alatt írja a mentéseit: `bv-` és tizenkét
 
 ### A csomag lezárása {#sealing-the-kit}
 
-Ha bekapcsoltad az **Exportok titkosítása age-dzsel** opciót a **Beállítások, Rendszer** alatt, a csomagot is ezzel zárják le, és `bombvault-recovery-kit.md.age` néven töltődik le. ASCII-páncélozott, nem bináris, tehát továbbra is egyszerű szöveg: jelszókezelőbe illesztése vagy kinyomtatása pontosan úgy működik, mint korábban, csak a tartalom olvashatatlan a kulcsod nélkül.
+Ha az exportjaid még a saját age kulcsaidhoz készülnek lezárva, a csomag is, és `bombvault-recovery-kit.md.age` néven töltődik le. ASCII-páncélozott, nem bináris, tehát továbbra is egyszerű szöveg: jelszókezelőbe illesztése vagy kinyomtatása pontosan úgy működik, mint korábban, csak a tartalom olvashatatlan a kulcsod nélkül.
 
 !!! warning "Ne tárold az age-kulcsot a csomagban"
     Egy lezárt csomag megnyitásához szükséged van az age **privát** kulcsodra. Olyan helyen tartsd, amely nem magától a csomagtól függ, különben egy helyett két dolgot kell majd helyreállítanod. A lezárás akkor éri meg, ha a csomag olyan helyen van, amely felett nincs teljes ellenőrzésed (megosztott jelszókezelő, felhős jegyzetek, egy kinyomtatott példány egy irodában). A saját széfedben lévő csomagot már a széf védi.

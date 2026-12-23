@@ -651,7 +651,7 @@ Fiecare server își scrie copiile sub o gazdă restic proprie: `bv-` și douăs
 
 ### Sigilarea kitului {#sealing-the-kit}
 
-Dacă ai pornit **Criptează exporturile cu age** la **Setări, Sistem**, și kitul este sigilat cu el și se descarcă drept `bombvault-recovery-kit.md.age`. Este în armură ASCII, nu binar, deci rămâne text simplu: lipirea lui într-un manager de parole sau tipărirea funcționează exact ca înainte, conținutul pur și simplu nu poate fi citit fără cheia ta.
+Dacă exporturile tale sunt încă sigilate pentru cheile tale age, și kitul este sigilat pentru ele și se descarcă drept `bombvault-recovery-kit.md.age`. Este în armură ASCII, nu binar, deci rămâne text simplu: lipirea lui într-un manager de parole sau tipărirea funcționează exact ca înainte, conținutul pur și simplu nu poate fi citit fără cheia ta.
 
 !!! warning "Nu păstra cheia age în interiorul kitului"
     Ai nevoie de cheia **privată** age ca să deschizi un kit sigilat. Păstrează-o undeva care nu depinde de kitul însuși, altfel vei avea de recuperat două lucruri în loc de unul. Sigilarea merită când kitul este stocat undeva pe care nu-l controlezi pe deplin (un manager de parole partajat, notițe în cloud, o tipăritură într-un birou). Un kit din propriul seif este deja protejat de seif.

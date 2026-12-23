@@ -651,7 +651,7 @@ Elke server schrijft zijn back-ups onder een eigen restic-host: `bv-` en twaalf 
 
 ### De kit verzegelen {#sealing-the-kit}
 
-Heb je **Exports versleutelen met age** ingeschakeld onder **Instellingen, Systeem**, dan wordt de kit er ook mee verzegeld en downloadt hij als `bombvault-recovery-kit.md.age`. Hij is ASCII-armored in plaats van binair, dus hij is nog steeds platte tekst: plakken in een wachtwoordmanager of afdrukken werkt precies zoals eerder, de inhoud is onleesbaar zonder je sleutel.
+Worden je exports nog verzegeld voor je eigen age-sleutels, dan geldt dat ook voor de kit en downloadt hij als `bombvault-recovery-kit.md.age`. Hij is ASCII-armored in plaats van binair, dus hij is nog steeds platte tekst: plakken in een wachtwoordmanager of afdrukken werkt precies zoals eerder, de inhoud is onleesbaar zonder je sleutel.
 
 !!! warning "Bewaar de age-sleutel niet in de kit"
     Je hebt je **privé**sleutel van age nodig om een verzegelde kit te openen. Bewaar hem ergens dat niet van de kit zelf afhangt, anders heb je twee dingen om te herstellen in plaats van één. Verzegelen loont als de kit ergens ligt dat je niet volledig beheert (een gedeelde wachtwoordmanager, cloudnotities, een afdruk op kantoor). Een kit in je eigen kluis is al beschermd door de kluis.

@@ -1925,16 +1925,8 @@ func (h *Handler) handleDownloadDBDump(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Cache-Control", "no-store")
 	}}
-	err := h.svc.DownloadDBDump(r.Context(), name, sourceParam(r), id, gz, false, func(v DBDumpView, sealed bool) {
-		filename = DBDumpDownloadName(name, v, gz, sealed)
-		switch {
-		case sealed:
-			contentType = "application/octet-stream"
-		case gz:
-			contentType = "application/gzip"
-		default:
-			contentType = "application/sql"
-		}
+	err := h.svc.DownloadDBDump(r.Context(), name, sourceParam(r), id, gz, false, func(attachment, kind string) {
+		filename, contentType = attachment, kind
 	}, lw)
 	switch {
 	case err == nil:
@@ -2721,6 +2713,9 @@ type settingsView struct {
 	// NoOffsiteByChoice says every backup stays on the premises on purpose. A
 	// pointer like DBDumpsEnabled, for the same reason.
 	NoOffsiteByChoice *bool `json:"noOffsiteByChoice"`
+	// ExportCredentials takes the credentials into a settings export the
+	// password of the sign-in locks. A pointer like DBDumpsEnabled.
+	ExportCredentials *bool `json:"exportCredentials"`
 	// Anomaly detection over the backup history: the switch, the preset every
 	// item follows, the severity from which a finding is pushed, and the pause
 	// on deleting old backups after a loss of data. The two switches are
@@ -2871,6 +2866,7 @@ func toView(s store.Settings) settingsView {
 		DBDumpsEnabled:              &s.DBDumpsEnabled,
 		AppImportEnabled:            &s.AppImportEnabled,
 		NoOffsiteByChoice:           &s.NoOffsiteByChoice,
+		ExportCredentials:           &s.ExportCredentials,
 		AnomalyEnabled:              &s.AnomalyEnabled,
 		AnomalySensitivity:          s.AnomalySensitivity,
 		AnomalyNotifyMin:            s.AnomalyNotifyMin,
@@ -3556,6 +3552,9 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		if v.NoOffsiteByChoice != nil {
 			cur.NoOffsiteByChoice = *v.NoOffsiteByChoice
 		}
+		if v.ExportCredentials != nil {
+			cur.ExportCredentials = *v.ExportCredentials
+		}
 		anomalyChanged = applyAnomalySettings(cur, v)
 		nameChanged = cur.InstanceName != strings.TrimSpace(v.InstanceName)
 		cur.InstanceName = strings.TrimSpace(v.InstanceName)
@@ -3722,11 +3721,9 @@ func (h *Handler) handleRecoveryKit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// The seal decision is made BEFORE the kit is built, from ONE settings read,
-	// and a failed read refuses outright. ExportEncryptionOn() will not do:
-	// that is a second, best-effort read which reports false when the store
-	// errors, harmless where it only picks a filename and catastrophic here,
-	// where it would answer "encryption off" to a transient error and hand out
-	// the master key in the clear.
+	// and a failed read refuses outright, since a transient error must not hand
+	// out the master key in the clear. The password of the sign-in does not lock
+	// the kit, which has to open when that password is forgotten.
 	settings, sErr := h.store.GetSettings()
 	if sErr != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(sErr))
@@ -5757,21 +5754,14 @@ func (h *Handler) handleDownloadFlash(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := r.URL.Query().Get("snapshot")
-	// When export encryption is on, DownloadFlashZip age-seals the stream, so the
-	// attachment is <name>.zip.age and the browser must save it under that name.
-	encrypted := h.svc.ExportEncryptionOn()
-	var resolved string
+	var filename, contentType string
 	lw := &headerOnFirstWrite{w: w, header: func() {
-		name := FlashDownloadName(resolved)
-		if encrypted {
-			w.Header().Set("Content-Type", "application/octet-stream")
-			name += ".age"
-		} else {
-			w.Header().Set("Content-Type", "application/zip")
-		}
-		w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
+		w.Header().Set("Content-Type", contentType)
+		w.Header().Set("Content-Disposition", `attachment; filename="`+filename+`"`)
 	}}
-	err := h.svc.DownloadFlashZip(r.Context(), id, sourceParam(r), func(rid string) { resolved = rid }, lw)
+	err := h.svc.DownloadFlashZip(r.Context(), id, sourceParam(r), func(_, name, kind string) {
+		filename, contentType = name, kind
+	}, lw)
 	// No bytes streamed yet → headers not sent, so report the failure as JSON
 	// (bad/ambiguous id, no backups, repo locked). A mid-stream failure (after
 	// bytes flowed) can only truncate the body; the failed run is recorded.

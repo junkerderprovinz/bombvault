@@ -175,7 +175,7 @@ Anormallik algılama için ortam değişkeni gerekmez. **Ayarlar, Doğrulama** a
     Dosyaya site dışı, bildirim ve MQTT broker kimlik bilgilerinin dahil edilip edilmeyeceğini sen seçersin. Kimlik bilgileri dahil edildiğinde dışa aktarma kurtarma kitin kadar hassastır, bu yüzden onu güvenli bir yerde sakla. Onlarsız dosya yalnızca gizli olmayan ayarları tutar.
 
 !!! note "Giriş parolası dosyayı kilitler"
-    Bir giriş parolası ayarlıysa dışa aktarma ve otomatik ayar yedekleri onunla şifrelenir, içe aktarma da onu sorar. Tek bir dışa aktarma için başka bir parola yazabilirsin. Daha eski bir BombVault sürümü, giriş parolasıyla kilitlenmiş bir dosyayı okuyamaz.
+    Bir giriş parolası ayarlıysa dışa aktarma ve otomatik ayar yedekleri onunla şifrelenir, içe aktarma da onu sorar. Karttaki **Giriş bilgileri** anahtarı bunların dahil olup olmayacağını belirler, giriş parolası yoksa her zaman dışarıda kalırlar. Daha eski bir BombVault sürümü, giriş parolasıyla kilitlenmiş bir dosyayı okuyamaz.
 
 !!! warning "APP_KEY dosyayla birlikte taşınmaz"
     Depolar `APP_KEY`'den türetilen bir parolayla kilitlidir ve dosya onu tutmaz. Planlı bir taşımada yeni sunucuya şablonunda eski `APP_KEY`'i ver ya da anahtarı **Acil durum** altında kurtarma kitiyle devral. Başka bir anahtarla depolar yanlış parola yanıtı verir. Hiçbir şey kaybolmaz ve doğru anahtarı ayarlamak onları yeniden açar.

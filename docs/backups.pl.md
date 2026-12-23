@@ -189,7 +189,13 @@ restic pozostaje silnikiem, ale eksport daje kopię, która nie potrzebuje ani B
 - **Eksportuj kontener** i **Eksportuj maszynę wirtualną** pod **Więcej** na stronie elementu zapisują kopię taką, jaka jest w tej chwili, obok repozytorium: foldery kontenera do kopii wraz z jego szablonem Unraid albo obrazy dysków maszyny wraz z jej definicją, do przywrócenia przez `virsh define`.
 - **Eksport** na migawce zapisuje zapisaną kopię do folderu eksportu na serwerze, jako tar, zip albo własne repozytorium restic, i może objąć jedną migawkę albo wszystkie. Kopia flash i autokopia zawierają klucze, więc ich eksport wymaga hasła logowania i zalogowania na samej instancji.
 
-Eksporty są domyślnie zwykłymi plikami. **Szyfruj eksporty za pomocą age** w **Ustawienia, System** zabezpiecza je, razem z ZIP-em flash, dla wymienionych odbiorców, z których każdy to klucz publiczny age albo klucz publiczny SSH. Odszyfrujesz je później poza serwerem pasującym kluczem prywatnym. Gdy szyfrowanie jest włączone, a nie ma ważnego odbiorcy, eksport kończy się wyraźnym błędem, zamiast kiedykolwiek zapisać zwykłe pliki.
+Gdy hasło logowania jest ustawione, BombVault blokuje nim eksporty tar i ZIP, razem z ZIP-em flash. Każdy plik kończy się wtedy na `.age`, a obok leży mały plik klucza o nazwie `open-with-password-….key`. Mając ten plik, swoje hasło i [age](https://age-encryption.org) 1.3 lub nowszy, otworzysz eksport na dowolnym komputerze bez BombVault:
+
+```bash
+age -d -i open-with-password-1a2b3c4d.key -o plex.tar.gz plex.tar.gz.age
+```
+
+age pyta o hasło i zapisuje plik. Pobrana kopia flash przychodzi jako jeden ZIP z oboma plikami w środku. Trzymaj plik klucza razem z jego eksportami: po zmianie hasła nowe eksporty dostają nowy plik klucza, a starsze nadal otwierają się swoim i ówczesnym hasłem. Bez hasła logowania eksporty są zwykłymi plikami. Twoje własne klucze age z wcześniejszej wersji działają, dopóki nie usuniesz ich w **Ustawienia, System**.
 
 ## Co mówi o sobie przebieg {#run-notes}
 
