@@ -45,20 +45,23 @@ export function SystemPage() {
   }
 
   const nextHue = hueCounter();
-  const exportEncryption = (
-    <div className="flex flex-col gap-3">
-      <ToggleRow
-        label={t("export.encrypt.enable")}
-        hint={`${t("export.encrypt.hint")} ${t("export.encrypt.ageInfo")} ${t("export.encrypt.enableHint")} ${t("export.encrypt.kitSealed")}`}
-        checked={settings.exportEncryptEnabled}
-        onChange={(v) => void autoSaveField("exportEncryptEnabled", v, setSaveState, setSaveError)}
-        disabled={mergedFieldBusy.exportEncryptEnabled}
-        shakeNonce={mergedFieldShake.exportEncryptEnabled}
-        pulseNonce={fieldPulse.exportEncryptEnabled}
-      />
-      {settings.exportEncryptEnabled && (
-        <>
-          <label className="flex flex-col gap-1">
+
+  // The desktop app applies a picked file after one question, a server shows
+  // first what the file changes.
+  return (
+    <>
+      <SettingsPortabilityCard t={t} hueIndex={nextHue()} applyImport={applyImportedSettings} simple={desktopApp}>
+        <ToggleRow
+          label={t("export.encrypt.enable")}
+          hint={`${t("export.encrypt.hint")} ${t("export.encrypt.ageInfo")} ${t("export.encrypt.enableHint")} ${t("export.encrypt.kitSealed")}`}
+          checked={settings.exportEncryptEnabled}
+          onChange={(v) => void autoSaveField("exportEncryptEnabled", v, setSaveState, setSaveError)}
+          disabled={mergedFieldBusy.exportEncryptEnabled}
+          shakeNonce={mergedFieldShake.exportEncryptEnabled}
+          pulseNonce={fieldPulse.exportEncryptEnabled}
+        />
+        {settings.exportEncryptEnabled && (
+          <label data-search-row={t("export.encrypt.recipients")} className="flex flex-col gap-1">
             <span className="flex items-center gap-1.5 text-xs text-stone-textSub">
               {t("export.encrypt.recipients")}
               <InfoBubble tip={t("export.encrypt.recipientsHint")} />
@@ -82,25 +85,13 @@ export function SystemPage() {
               <span className="text-xs text-statusFail">{t("export.encrypt.recipientsRequired")}</span>
             )}
           </label>
-          {onlyClassicRecipients(settings.exportAgeRecipients) && (
-            <Notice dismissKey="export-classic-age-keys">
-              {withLtrPlaceholder(t("export.encrypt.recipientsClassic"), "{command}", "age-keygen -pq -o key.txt")}
-            </Notice>
-          )}
-        </>
-      )}
-    </div>
-  );
-
-  // The desktop app applies a picked file after one question, a server shows
-  // first what the file changes.
-  return (
-    <>
-      <SettingsPortabilityCard t={t} hueIndex={nextHue()} applyImport={applyImportedSettings} simple={desktopApp} />
-
-      <Card title={t("settingsIO.group.exportEncryption")} hueIndex={nextHue()}>
-        {exportEncryption}
-      </Card>
+        )}
+        {settings.exportEncryptEnabled && onlyClassicRecipients(settings.exportAgeRecipients) && (
+          <Notice dismissKey="export-classic-age-keys">
+            {withLtrPlaceholder(t("export.encrypt.recipientsClassic"), "{command}", "age-keygen -pq -o key.txt")}
+          </Notice>
+        )}
+      </SettingsPortabilityCard>
 
       <Card title={t("tile.system.performance")} hint={t("tile.system.performanceHint")} hueIndex={nextHue()}>
         <Rows>

@@ -54,7 +54,7 @@ function answer(local: unknown, offsite: unknown = { ok: false, error: "unused" 
 }
 
 function show() {
-  fireEvent.click(screen.getByRole("button", { name: new RegExp(en["retentionPreview.show"], "i") }));
+  fireEvent.click(screen.getByRole("button", { name: en["runsBand.show"] }));
 }
 
 /** The part of the answer about the local or the off-site copy. */
@@ -107,7 +107,27 @@ describe("RetentionPreview", () => {
     await waitFor(() => expect(screen.getByText(/2b2b2b2b/)).toBeTruthy());
     expect(screen.getByText(/3c3c3c3c/)).toBeTruthy();
     expect(screen.queryByText(/1a1a1a1a/)).toBeNull();
-    expect(screen.getByText(/container:plex/)).toBeTruthy();
+    expect(screen.getByText("plex")).toBeTruthy();
+    expect(within(part(en["source.local"])).queryByText("Containers")).toBeNull();
+  });
+
+  it("opens the answer in a window, which closes again", async () => {
+    answer({ ok: false, error: "no backups yet" });
+    renderPanel();
+    show();
+    const win = screen.getByRole("dialog", { name: en["retentionPreview.title"] });
+    await waitFor(() => expect(within(win).getByText(/no backups yet/)).toBeTruthy());
+    fireEvent.click(within(win).getByRole("button", { name: en["common.close"] }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("names the repositories where a copy has more than one", async () => {
+    const repo = (name: string) => ({ name, appendOnly: false, items: [] });
+    answer({ ok: true, preview: { policy: policy({ keepLast: 1 }), repos: [repo("Main"), repo("Cold archive")] } });
+    renderPanel();
+    show();
+    await waitFor(() => expect(screen.getByText("Main")).toBeTruthy());
+    expect(screen.getByText("Cold archive")).toBeTruthy();
   });
 
   it("says retention is off instead of showing an empty list", async () => {
@@ -157,10 +177,13 @@ describe("RetentionPreview", () => {
     await waitFor(() => expect(screen.getByText(/not reachable now/)).toBeTruthy());
   });
 
-  it("names its picker a source, as the rest of the Retention card does", () => {
+  it("heads each answer with a sub-card and none before it is asked", async () => {
+    answer({ ok: false, error: "no backups yet" });
     renderPanel();
-    expect(screen.getByText(en["retentionPreview.sourceLabel"])).toBeTruthy();
-    expect(screen.getByRole("combobox", { name: en["retentionPreview.sourceLabel"] })).toBeTruthy();
+    expect(screen.queryAllByRole("heading")).toHaveLength(0);
+    show();
+    await waitFor(() => expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([en["source.local"], en["source.offsite"]]));
+    expect(screen.getAllByRole("heading", { level: 3 }).every((h) => h.closest(".glim-subcard"))).toBe(true);
   });
 
   it("offers every source that keeps snapshots, ZFS among them", async () => {
@@ -252,7 +275,7 @@ describe("RetentionPreview", () => {
 
     const paused = await screen.findByText(en["retentionPreview.paused"]);
     expect(paused.className).toContain("text-statusWarn");
-    expect(paused.closest("span.mt-1")?.textContent).toContain("container:plex");
+    expect(paused.closest("[data-search-row]")?.textContent).toContain("plex");
     expect(screen.getAllByText(en["retentionPreview.paused"])).toHaveLength(1);
   });
 
@@ -283,12 +306,10 @@ describe("RetentionPreview", () => {
 
 // jsdom lays nothing out, so this pins the classes the phone layout rests on.
 describe("RetentionPreview at phone width", () => {
-  it("keeps the button inside the card and wraps a repository's note under its name", async () => {
+  it("wraps a repository's note under its name", async () => {
     answer({ ok: true, preview: { policy: policy({ keepLast: 5 }), repos: [{ name: "Hetzner storage box", appendOnly: true, items: [] }] } });
     renderPanel();
-    const button = screen.getByRole("button", { name: new RegExp(en["retentionPreview.show"], "i") });
-    expect(button.className).toContain("glim-btn-wrap");
-    fireEvent.click(button);
+    show();
     const note = await screen.findByText(en["retentionPreview.appendOnly"]);
     expect(note.parentElement!.className).toContain("flex-wrap");
   });

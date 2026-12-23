@@ -18,7 +18,7 @@ import { Rows, SettingRow } from "../../../components/storage/rows";
 import { VMBackupOrderPanel } from "../../../components/vms/VMBackupOrderPanel";
 import { IdleCard } from "../IdleCard";
 import { ScheduleMembersWindow } from "../ScheduleMembersWindow";
-import { Card, SubCard, ToggleRow, hueCounter } from "../shared";
+import { Card, ToggleRow, hueCounter } from "../shared";
 import { useSettings } from "../settingsStore";
 import { WeekCard } from "../WeekCard";
 
@@ -197,7 +197,7 @@ export function SchedulesPage() {
               hueIndex={fullHue}
             />
           </SettingRow>
-          <div className="pt-3">
+          <div className="py-3">
             <ToggleRow
               label={t("settings.catchUpMissed")}
               hint={t("settings.catchUpMissedHint")}
@@ -209,28 +209,26 @@ export function SchedulesPage() {
             />
           </div>
         </div>
-        <SubCard title={t("schedules.hooks")}>
-          <Rows>
-            <HookRow
-              label={t("schedules.hookPre")}
-              hint={t("schedules.hookPreHint")}
-              value={settings.everythingPreHook}
-              isSet={settings.everythingPreHookSet}
-              placeholder="/boot/config/scripts/before.sh"
-              onChange={(v) => scheduleUpdate({ everythingPreHook: v })}
-              onClear={() => scheduleUpdate({ everythingPreHook: "", everythingPreHookClear: true })}
-            />
-            <HookRow
-              label={t("schedules.hookPost")}
-              hint={t("schedules.hookPostHint")}
-              value={settings.everythingPostHook}
-              isSet={settings.everythingPostHookSet}
-              placeholder="/boot/config/scripts/after.sh"
-              onChange={(v) => scheduleUpdate({ everythingPostHook: v })}
-              onClear={() => scheduleUpdate({ everythingPostHook: "", everythingPostHookClear: true })}
-            />
-          </Rows>
-        </SubCard>
+        <Rows>
+          <HookRow
+            label={t("schedules.hookPre")}
+            hint={t("schedules.hookPreHint")}
+            value={settings.everythingPreHook}
+            isSet={settings.everythingPreHookSet}
+            placeholder="/boot/config/scripts/before.sh"
+            onChange={(v) => scheduleUpdate({ everythingPreHook: v })}
+            onClear={() => scheduleUpdate({ everythingPreHook: "", everythingPreHookClear: true })}
+          />
+          <HookRow
+            label={t("schedules.hookPost")}
+            hint={t("schedules.hookPostHint")}
+            value={settings.everythingPostHook}
+            isSet={settings.everythingPostHookSet}
+            placeholder="/boot/config/scripts/after.sh"
+            onChange={(v) => scheduleUpdate({ everythingPostHook: v })}
+            onClear={() => scheduleUpdate({ everythingPostHook: "", everythingPostHookClear: true })}
+          />
+        </Rows>
       </Card>
 
       {sections.length > 0 &&
@@ -260,27 +258,33 @@ export function SchedulesPage() {
                 onAdd={(kind) => scheduleField(section(kind).schedule, NEW_SECTION_PLAN)}
                 onRemove={(kind) => scheduleField(section(kind).schedule, "off")}
               />
-              {!offsiteKeptOff(settings, allTargets) && (
-                <SubCard title={t("schedules.offsite")}>
-                  <Exceptions
-                    label={t("schedules.offsite")}
-                    taken={ownCopies.map(asException)}
-                    free={sections.filter((s) => !ownCopies.includes(s)).map(asException)}
-                    rule={t(ownCopies.length > 0 ? "schedules.offsiteRuleOthers" : "schedules.offsiteRuleAll")}
-                    control={(kind) => (
-                      <PlanButton
-                        label={`${t("schedules.offsite")}: ${label(kind as EntryKind)}`}
-                        value={settings[section(kind).offsite]}
-                        onChange={(v) => scheduleField(section(kind).offsite, v)}
-                        modes={EXACT_CADENCE_MODES}
-                        hueIndex={hue}
-                      />
-                    )}
-                    onAdd={(kind) => scheduleField(section(kind).offsite, NEW_COPY_PLAN)}
-                    onRemove={(kind) => scheduleField(section(kind).offsite, "")}
+            </Card>
+          );
+        })()}
+
+      {sections.length > 0 &&
+        !offsiteKeptOff(settings, allTargets) &&
+        (() => {
+          const hue = nextHue();
+          return (
+            <Card title={t("schedules.offsite")} hueIndex={hue}>
+              <Exceptions
+                label={t("schedules.offsite")}
+                taken={ownCopies.map(asException)}
+                free={sections.filter((s) => !ownCopies.includes(s)).map(asException)}
+                rule={t(ownCopies.length > 0 ? "schedules.offsiteRuleOthers" : "schedules.offsiteRuleAll")}
+                control={(kind) => (
+                  <PlanButton
+                    label={`${t("schedules.offsite")}: ${label(kind as EntryKind)}`}
+                    value={settings[section(kind).offsite]}
+                    onChange={(v) => scheduleField(section(kind).offsite, v)}
+                    modes={EXACT_CADENCE_MODES}
+                    hueIndex={hue}
                   />
-                </SubCard>
-              )}
+                )}
+                onAdd={(kind) => scheduleField(section(kind).offsite, NEW_COPY_PLAN)}
+                onRemove={(kind) => scheduleField(section(kind).offsite, "")}
+              />
             </Card>
           );
         })()}
@@ -324,8 +328,7 @@ export function SchedulesPage() {
             {settings.containersEnabled && <BackupOrderPanel containers={containers} t={t} heading={t("nav.containers")} />}
             {settings.vmsEnabled && <VMBackupOrderPanel vms={vms} t={t} heading={t("nav.vms")} />}
             {settings.containersEnabled && (
-              <section className="flex flex-col gap-3">
-                <h3 className="text-sm font-medium text-stone-text">{t("settings.restartHealthTitle")}</h3>
+              <div className="flex flex-col gap-3">
                 <ToggleRow
                   label={t("settings.restartHealthWait")}
                   hint={t("settings.restartHealthWaitHint")}
@@ -346,14 +349,14 @@ export function SchedulesPage() {
                     </SettingRow>
                   </div>
                 )}
-              </section>
+              </div>
             )}
           </Card>
         </div>
       )}
 
       {settings.containersEnabled && (
-        <Card title={t("settings.containerSnapshotsTitle")} hueIndex={nextHue()} newId="schedule-snapshot">
+        <Card title={t("nav.containers")} hueIndex={nextHue()}>
           <ToggleRow
             label={t("settings.containerSnapshots")}
             hint={t("settings.containerSnapshotsHint")}
@@ -362,12 +365,8 @@ export function SchedulesPage() {
             disabled={mergedFieldBusy.containerSnapshots}
             shakeNonce={mergedFieldShake.containerSnapshots}
             pulseNonce={fieldPulse.containerSnapshots}
+            newId="schedule-snapshot"
           />
-        </Card>
-      )}
-
-      {settings.containersEnabled && (
-        <Card title={t("schedules.updates")} hueIndex={nextHue()}>
           <ToggleRow
             label={t("settings.updateEveryContainer")}
             hint={t("settings.updateEveryContainerHint")}

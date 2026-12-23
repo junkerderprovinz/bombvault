@@ -60,17 +60,13 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       hint: "settings.domainsHint",
       rows: [
         { key: "settings.containersEnabled", hint: "settings.containersEnabledHint" },
+        { key: "settings.dbDumps", hint: "settings.dbDumpsHint" },
         { key: "settings.vmsEnabled", hint: "settings.vmsEnabledHint" },
         { key: "settings.flashEnabled", hint: "settings.flashEnabledHint" },
         { key: "settings.filesEnabled", hint: "settings.filesEnabledHint" },
         { key: "settings.zfsEnabled", hint: "settings.zfsEnabledHint" },
         { key: "settings.configEnabled", hint: "settings.configEnabledHint" },
       ],
-    },
-    {
-      title: "nav.containers",
-      hint: "tile.general.containersHint",
-      rows: [{ key: "settings.dbDumps", hint: "settings.dbDumpsHint" }],
     },
   ],
 
@@ -121,7 +117,6 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       rows: [
         { key: "schedules.whenRuns", hint: "schedules.whenRunsHint" },
         { key: "settings.catchUpMissed", hint: "settings.catchUpMissedHint" },
-        { key: "schedules.hooks" },
         { key: "schedules.hookPre", hint: "schedules.hookPreHint" },
         { key: "schedules.hookPost", hint: "schedules.hookPostHint" },
       ],
@@ -129,8 +124,9 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
     {
       title: "schedules.plans",
       hint: "schedules.plansCardHint",
-      rows: [{ key: "exceptions.add" }, { key: "schedules.offsite" }],
+      rows: [{ key: "exceptions.add" }],
     },
+    { title: "schedules.offsite", rows: [{ key: "exceptions.add" }] },
     {
       title: "schedules.entries",
       hint: "schedules.entriesHint",
@@ -145,12 +141,9 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       ],
     },
     {
-      title: "settings.containerSnapshotsTitle",
-      rows: [{ key: "settings.containerSnapshots", hint: "settings.containerSnapshotsHint" }],
-    },
-    {
-      title: "schedules.updates",
+      title: "nav.containers",
       rows: [
+        { key: "settings.containerSnapshots", hint: "settings.containerSnapshotsHint" },
         { key: "settings.updateEveryContainer", hint: "settings.updateEveryContainerHint" },
         { key: "settings.pruneImageAfterUpdate", hint: "settings.pruneImageAfterUpdateHint" },
         { key: "settings.reconcileUnraidStatus", hint: "settings.reconcileUnraidStatusHint" },
@@ -169,12 +162,8 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
 
   storage: [
     {
-      title: "settings.labels.sidebar",
-      rows: [{ key: "tile.sidebar.show", hint: "tile.sidebar.showHint" }],
-    },
-    {
       title: "storage.title",
-      rows: [],
+      rows: [{ key: "tile.sidebar.show", hint: "tile.sidebar.showHint" }],
       body: [
         "storage.add.title",
         "storage.add.ownRclone",
@@ -218,15 +207,7 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
     },
     {
       title: "storage.keep.title",
-      rows: [{ key: "settings.retentionWhere" }, { key: "storage.rules.open" }],
-    },
-    {
-      title: "restore.preview",
-      rows: [
-        { key: "retentionPreview.title", hint: "retentionPreview.hint" },
-        { key: "retentionPreview.sourceLabel" },
-        { key: "retentionPreview.show" },
-      ],
+      rows: [{ key: "retentionPreview.title", hint: "retentionPreview.hint" }],
     },
     {
       title: "offsite.copies.title",
@@ -378,25 +359,18 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
 
   instances: [
     {
-      title: "settings.labels.sidebar",
-      rows: [{ key: "tile.sidebar.show", hint: "tile.sidebar.showHint" }],
-    },
-    {
       title: "tile.instances.modules",
       hint: "tile.instances.modulesHint",
       rows: [
         { key: "instances.title", hint: "settings.fleetEnabledHint" },
         { key: "receiver.title", hint: "settings.receiverEnabledHint" },
         { key: "pull.title", hint: "settings.pullEnabledHint" },
+        { key: "tile.sidebar.show", hint: "tile.sidebar.showHint" },
       ],
     },
   ],
 
   snapshots: [
-    {
-      title: "settings.labels.sidebar",
-      rows: [{ key: "tile.sidebar.show", hint: "tile.sidebar.showHint" }],
-    },
     {
       title: "hostSnap.plans.title",
       hint: "hostSnap.plans.hint",
@@ -405,6 +379,11 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
         { key: "hostSnap.plans.skipAsleep", hint: "hostSnap.plans.skipAsleepHint" },
         { key: "hostSnap.create.recursive" },
       ],
+    },
+    {
+      title: "hostSnap.title",
+      rows: [{ key: "tile.sidebar.show", hint: "tile.sidebar.showHint" }],
+      body: ["hostSnap.link.sub"],
     },
   ],
 
@@ -418,8 +397,16 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       rows: [{ key: "pairing.wordsLabel" }, { key: "pairing.enterLabel" }, { key: "pairing.enterLabelOther" }],
     },
     {
-      title: "fortress.title",
-      rows: [{ key: "settings.instanceName", hint: "pairing.nameHint" }],
+      title: "instances.thisInstance",
+      rows: [
+        { key: "settings.instanceName", hint: "pairing.nameHint" },
+        { key: "fortress.groupRow", hint: "fortress.groupAbout" },
+      ],
+    },
+    {
+      title: "instances.title",
+      hint: "pairing.groupHint",
+      rows: [{ key: "instances.fortressApps", hint: "fortress.about" }],
     },
     { title: "pairing.pendingTitle", hint: "pairing.pendingTip", rows: [] },
     {
@@ -519,11 +506,6 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       rows: [
         { key: "settingsTransfer.passwordOpen" },
         { key: "settingsIO.passwordHint" },
-      ],
-    },
-    {
-      title: "settingsIO.group.exportEncryption",
-      rows: [
         { key: "export.encrypt.enable", hint: "export.encrypt.hint" },
         { key: "export.encrypt.recipients", hint: "export.encrypt.recipientsHint" },
       ],

@@ -7600,11 +7600,6 @@ export function leaveFortress(): Promise<FortressState> {
   return fetchJSON("/api/fortress", { method: "DELETE" });
 }
 
-/** POST /api/fortress/step-out: step out of the fortress for now and keep the group. */
-export function stepOutOfFortress(): Promise<FortressState> {
-  return fetchJSON("/api/fortress/step-out", { method: "POST" });
-}
-
 /** POST /api/fortress/rejoin: come back into the fortress stepped out of, on the phrase kept. */
 export function rejoinFortress(): Promise<FortressState> {
   return fetchJSON("/api/fortress/rejoin", { method: "POST" });

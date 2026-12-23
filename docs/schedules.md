@@ -50,7 +50,7 @@ A section with its own plan is not backed up again in the full backup, so nothin
 
 **Order** sets the order in which scheduled runs and the full backup back up containers and VMs. Drag an entry into place or use the arrows, and every move is saved right away. Entries you leave unordered are backed up most overdue first. A single backup by hand is not affected.
 
-**Restart after backup** in the same card covers the containers that **Stop other containers** took down during a backup. They start again in their dependency order, and with **Wait for dependencies to be healthy before starting the next** each one has to report healthy or running before the next starts. **Per-container health timeout (seconds)** caps the wait, 120 by default, in a range of 5 to 3600.
+Restart after backup in the same card covers the containers that **Stop other containers** took down during a backup. They start again in their dependency order, and with **Wait for dependencies to be healthy before starting the next** each one has to report healthy or running before the next starts. **Per-container health timeout (seconds)** caps the wait, 120 by default, in a range of 5 to 3600.
 
 ## Snapshot instead of stop {#snapshot-instead-of-stop}
 

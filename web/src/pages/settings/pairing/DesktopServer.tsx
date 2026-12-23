@@ -1,6 +1,6 @@
 // The desktop app's card on the Pairing page of Settings, in the form of the
-// server's phrase card: the tile that takes the server's twelve words, or the
-// server it joined and the way to leave it. Joining changes nothing on its
+// server's own: the tile that takes the server's twelve words, or the server
+// it joined and the way to leave it. Joining changes nothing on its
 // own: the computer keeps its plan until the server is allowed to plan it.
 import { useCallback, useEffect, useId, useState } from "react";
 
@@ -12,7 +12,7 @@ import { useT } from "../../../lib/i18n";
 import { useToast } from "../../../lib/toast";
 import { Card } from "../shared";
 import { WaitingCard } from "./WaitingCard";
-import { Choice, JoinWindow, refusalText } from "./PhraseCard";
+import { Choice, JoinWindow, refusalText } from "./ThisInstanceCard";
 import { PhrasePicture } from "./pairingArt";
 
 /** joinedServer is the server a computer's group holds, if it joined one. */
@@ -45,7 +45,7 @@ export function LeaveServerButton({ onLeft }: { onLeft: () => void }) {
 }
 
 function JoinCard({ onJoined, hueIndex }: { onJoined: (group: GroupState) => void; hueIndex: number }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const id = useId();
   const [entering, setEntering] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -54,7 +54,7 @@ function JoinCard({ onJoined, hueIndex }: { onJoined: (group: GroupState) => voi
     setBusy(true);
     try {
       const res = await joinGroup(phrase);
-      if (!res.ok) return refusalText(t, lang, res);
+      if (!res.ok) return refusalText(t, res);
       setEntering(false);
       onJoined(res);
       return null;

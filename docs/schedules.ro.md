@@ -50,7 +50,7 @@ O secțiune cu plan propriu nu mai este salvată o dată în backupul total, aș
 
 **Ordine** stabilește ordinea în care rulările programate și backupul total fac backup containerelor și VM-urilor. Trage un element la locul lui sau folosește săgețile, iar fiecare mutare se salvează imediat. Elementele pe care le lași fără ordine sunt salvate începând cu cel mai întârziat. Un singur backup manual nu este afectat.
 
-**Repornire după backup** din același card se ocupă de containerele pe care **Oprește alte containere** le-a oprit în timpul unui backup. Ele pornesc din nou în ordinea dependențelor lor, iar cu **Așteaptă ca dependențele să fie sănătoase înainte de a-l porni pe următorul** fiecare trebuie să raporteze că este sănătos sau pornit înainte ca următorul să înceapă. **Timp de așteptare pentru sănătate per container (secunde)** limitează așteptarea, implicit 120, într-un interval de la 5 la 3600.
+Repornire după backup din același card se ocupă de containerele pe care **Oprește alte containere** le-a oprit în timpul unui backup. Ele pornesc din nou în ordinea dependențelor lor, iar cu **Așteaptă ca dependențele să fie sănătoase înainte de a-l porni pe următorul** fiecare trebuie să raporteze că este sănătos sau pornit înainte ca următorul să înceapă. **Timp de așteptare pentru sănătate per container (secunde)** limitează așteptarea, implicit 120, într-un interval de la 5 la 3600.
 
 ## Instantaneu în loc de oprire {#snapshot-instead-of-stop}
 

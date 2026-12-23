@@ -9,6 +9,7 @@ import { Button } from "../Button";
 import { IconGrip } from "../glyphs";
 import { IconTipButton } from "../IconTipButton";
 import { EmptyArt } from "../emptyArt";
+import { SubCard } from "../../pages/settings/shared";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -130,8 +131,7 @@ export function VMBackupOrderPanel({
   if (savedOrder === null) return null;
 
   return (
-    <section className="flex flex-col gap-3">
-      <h3 className="text-sm font-medium text-stone-text">{heading}</h3>
+    <SubCard title={heading}>
       {names.length === 0 ? (
           <EmptyState nested glyph={<EmptyArt name="screens" />} title={t("vmBackupOrder.empty")} />
         ) : (
@@ -195,6 +195,6 @@ export function VMBackupOrderPanel({
             </div>
           </>
       )}
-    </section>
+    </SubCard>
   );
 }

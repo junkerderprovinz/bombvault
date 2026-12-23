@@ -169,12 +169,19 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("the switch for every database dump", () => {
-  it("has a card of its own on General, named after the containers it acts on", async () => {
+  it("stands on General right under the switch for the containers it acts on", async () => {
     await renderGeneralPage();
 
-    const card = dumpsToggle().closest("[data-search-card]");
-    expect(card?.getAttribute("data-search-card")).toBe(en["nav.containers"]);
-    expect(screen.getByRole("switch", { name: en["settings.containersEnabled"] })).toBeTruthy();
+    const row = dumpsToggle().closest("[data-search-row]");
+    expect(row?.closest("[data-search-card]")?.getAttribute("data-search-card")).toBe(en["settings.domains"]);
+    expect(row?.previousElementSibling?.getAttribute("data-search-row")).toBe(en["settings.containersEnabled"]);
+  });
+
+  it("goes away while containers are switched off", async () => {
+    settingsOnServer = baseSettings({ containersEnabled: false });
+    await renderGeneralPage();
+
+    expect(screen.queryByRole("switch", { name: en["settings.dbDumps"] })).toBeNull();
   });
 
   it("names the databases that are left with no consistent copy", async () => {

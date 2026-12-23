@@ -178,9 +178,7 @@ export function BackupRail({
               </div>
               <div
                 data-new-way={on ? "restore-window" : undefined}
-                className={`ms-auto max-md:w-full max-md:[&_button]:w-full max-md:[&_button]:justify-center ${
-                  on ? "" : "md:opacity-0 md:focus-within:opacity-100 md:group-hover:opacity-100"
-                }`}
+                className={`ms-auto ${on ? "" : "md:opacity-0 md:focus-within:opacity-100 md:group-hover:opacity-100"}`}
               >
                 <Button
                   label={t("snapshots.restore")}

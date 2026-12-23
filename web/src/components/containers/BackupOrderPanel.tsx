@@ -9,6 +9,7 @@ import { Button } from "../Button";
 import { useReorder } from "../../lib/dragLift";
 import { useToast } from "../../lib/toast";
 import { EmptyArt } from "../emptyArt";
+import { SubCard } from "../../pages/settings/shared";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -123,8 +124,7 @@ export function BackupOrderPanel({
   if (savedOrder === null) return null;
 
   return (
-    <section className="flex flex-col gap-3">
-      <h3 className="text-sm font-medium text-stone-text">{heading}</h3>
+    <SubCard title={heading}>
       {names.length === 0 ? (
           <EmptyState nested glyph={<EmptyArt name="yard" />} title={t("backupOrder.empty")} />
         ) : (
@@ -190,6 +190,6 @@ export function BackupOrderPanel({
             </div>
           </>
       )}
-    </section>
+    </SubCard>
   );
 }

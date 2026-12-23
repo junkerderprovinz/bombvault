@@ -12,7 +12,7 @@ Denne side viser hver flise og dens kort og linker til den side, der forklarer h
 ## Generelt {#general}
 
 - **Områder** slår hvert område til eller fra: **Containers**, **VMs**, **Flash**, **Mapper**, **ZFS-datasæt** og **Auto-sikkerhedskopi**. Et område, der er slået fra, sikkerhedskopieres ikke efter nogen tidsplan, heller ikke efter en posts egen plan, og dets poster tæller ikke. **Sikkerhedskopier nu** virker stadig. **Flash** vises kun på Unraid.
-- **Containers** rummer det, der gælder for hver container, for eksempel **Automatiske databasedumps**. Alt, der påvirker én container, står på dens side. Se [Databasedumps](backups.md#database-dumps).
+    - **Automatiske databasedumps** gælder for hver container. Alt, der påvirker én container, står på dens side. Se [Databasedumps](backups.md#database-dumps).
 
 ## Udseende {#look}
 
@@ -24,16 +24,16 @@ BombVault gemmer udseendet på serveren. En browser, der kommer for første gang
 
 ## Tidsplan {#schedule}
 
-**Uge**, **Fuld sikkerhedskopi** med **Hvornår sikkerhedskopierne kører**, **Indhent forpassede sikkerhedskopieringer efter start** og **Kommandoer før og efter**, **Tidsplaner pr. område** med **Off-site-kopier pr. område**, **Planlagte elementer**, **Rækkefølge** med **Genstart efter sikkerhedskopiering**, **Snapshot i stedet for stop**, **Opdateringer efter sikkerhedskopien** og **Ro før sikkerhedskopiering**. Se [Tidsplaner](schedules.md).
+**Uge**, **Fuld sikkerhedskopi**, **Tidsplaner pr. område**, **Off-site-kopier pr. område**, **Planlagte elementer**, **Rækkefølge**, **Containers** og **Ro før sikkerhedskopiering**. Se [Tidsplaner](schedules.md).
 
 ## Destinationer {#storage-locations}
 
-- **Vis også i sidepanelet** fastgør siden Destinationer til sidepanelet.
 - Listen over dine destinationer med **Tilføj destination**. Et klik åbner en destinations side, se [En destinations side](offsite-recovery.md#location-page).
+    - **Vis også i sidepanelet** fastgør siden Destinationer til sidepanelet.
 - **Adgangsoplysninger**: de gemte adgangsoplysninger med standardstjernen, se [Adgangsoplysninger](offsite-recovery.md#sign-ins).
 - **Destinationer pr. område**: 3-2-1-flowet, hvor hver linje er en kontakt, se [Standarder pr. område](offsite-recovery.md#placement-defaults).
 - **Depoter**: repositories lavet til enkelte poster, se [Placering pr. element](offsite-recovery.md#placement).
-- **Hvor længe der gemmes** peger på destinationerne, hvor opbevaring indstilles, og **Forhåndsvisning** viser **Hvad den næste kørsel ville fjerne**, pr. repository og pr. post, før det sker. Den ændrer intet og låser intet, så den svarer også, mens en sikkerhedskopiering kører.
+- **Hvor længe der gemmes** viser **Hvad den næste kørsel ville fjerne**, pr. repository og pr. post, før det sker. Den ændrer intet og låser intet, så den svarer også, mens en sikkerhedskopiering kører.
 - **Eksterne kopier**: én række pr. område med **Test forbindelse**, **Replikér nu** og **Opsæt** eller **Rediger**, se [Off-site-kopier](offsite-recovery.md#off-site-copies).
 - **Off-site-båndbredde**: **Upload-grænse (KiB/s)** og **Download-grænse (KiB/s)** for hver kopi. 0 betyder ubegrænset.
 
@@ -41,10 +41,10 @@ Kortet **Streaming**, som sænker upload-grænsen, mens Plex, Jellyfin eller Emb
 
 ## Gendannelse {#restore}
 
-- Et link til siden **Gendannelse**.
 - **Mapper til gendannelser**: **Standardmappe til gendannelse** for en gendannelse til en mappe, med **Undermappe pr. område** og en **Undtagelse** pr. område. Se [Hvor en gendannelse til en mappe havner](restore.md#folders).
 - **Container-registre**: adgangsoplysninger til private registre, for eksempel et `ghcr.io`-image bag en sponsorbarriere. En gendannelse bruger dem til at hente et manglende image, og en opdatering efter sikkerhedskopien til at se efter et nyere. Offentlige images hentes uden. **Tilføj register** tilbyder offentlige registre, selvhostede, dem hos en cloududbyder og **Andet register** til enhver adresse.
 - **Til nødsituationer**: **Download gendannelseskit**, som kræver en loginadgangskode. Se [Gendannelseskit](offsite-recovery.md#recovery-kit).
+    - Et link til siden **Gendannelse**.
 
 ## Notifikationer {#notifications}
 
@@ -70,13 +70,13 @@ Flere ting kræver en loginadgangskode, for eksempel gendannelseskittet og nøgl
 
 ## Instanser {#instances}
 
-- **Vis også i sidepanelet** fastgør siden Instanser til sidepanelet.
 - **Flere servere** slår delene af en gruppe til: **Instanser**, siden med et kort for hvert medlem, **Modtager** og **Hentning**. Se [Instanser og roller](offsite-recovery.md#roles).
-- Et link til siden Instanser med de dele, der er slået til.
+    - Et link til siden Instanser med de dele, der er slået til.
+    - **Vis også i sidepanelet** fastgør siden Instanser til sidepanelet.
 
 ## Parring {#pairing}
 
-**Parring** med trinkortene og **Generer sætning** eller **Indtast sætning**. Når BombVault har en sætning, rummer kortet **Fæstning** denne instans' navn, **Vis sætning**, **Skift** og **Forlad**, og de samme ord bringer dine instanser, dine telefoner og familiens andre apps ind. **Forlad fæstningen** tager denne instans ud af fæstningen for nu efter et andet tryk, og **Deltag igen** henter den tilbage. **Forlad** står under **Denne server i gruppen** og forlader også gruppen. Under det kommer de enheder, der venter på **Godkend**, medlemmerne som kortene fra siden Instanser, fæstningens andre apps med en kontakt for hver tilladelse mellem apps og **Giv sikkerhedskopier tilbage til apps**, og kortet **Videresender** med sine tre former og **Hvad videresenderen ser**. Se [Parring af instanser](offsite-recovery.md#pairing) og [Fæstningen](offsite-recovery.md#fortress).
+**Parring** med trinkortene og **Generer sætning** eller **Indtast sætning**. Når BombVault har en sætning, rummer kortet **Denne instans** dens navn, **Vis sætning** og **Skift**, og de samme ord bringer dine instanser, dine telefoner og familiens andre apps ind. **Forlad gruppen** tager BombVault ud af gruppen. Parringen med dine andre enheder og apps ophører. Under det kommer de enheder, der venter på **Godkend**, medlemmerne som kortene fra siden Instanser, gruppens andre apps med en kontakt for hver tilladelse mellem apps og **Giv sikkerhedskopier tilbage til apps**, og kortet **Videresender** med sine tre former og **Hvad videresenderen ser**. Se [Parring af instanser](offsite-recovery.md#pairing) og [Andre apps i gruppen](offsite-recovery.md#fortress).
 
 ## Integrationer {#integrations}
 
@@ -90,7 +90,7 @@ Flere ting kræver en loginadgangskode, for eksempel gendannelseskittet og nøgl
 
 - **Android-app**: APK'en til den udgave, din server kører, med en QR-kode, og F-Droid-opslaget. Se [Android-app](android.md#install).
 - **ParleyPort**: relay-containeren med dens Unraid-skabelon og Docker-kommandoen, der starter den.
-- **TollRoll**: én flise på Unraid Dashboard til BombVault og de andre apps i din fæstning. Installér den fra Community Applications, og lad den slutte sig til fæstningen. Den læser apps gennem fæstningen og har ikke brug for et token. Se [Fæstningen](offsite-recovery.md#fortress).
+- **TollRoll**: én flise på Unraid Dashboard til BombVault og de andre apps i din gruppe. Installér den fra Community Applications, og lad den slutte sig til gruppen. Den læser apps gennem gruppen og har ikke brug for et token. Se [Andre apps i gruppen](offsite-recovery.md#fortress).
 
 ## System {#system}
 

@@ -12,7 +12,7 @@ Bu sayfa her kutucuğu ve kartlarını listeler, her birini derinlemesine anlata
 ## Genel {#general}
 
 - **Bölümler**, her bölümü açar ya da kapatır: **Konteynerler**, **VM'ler**, **Flash**, **Klasörler**, **ZFS veri kümeleri** ve **Öz yedek**. Kapalı bir bölüm, bir ögenin kendi planı dahil hiçbir zamanlamayla yedeklenmez ve ögeleri sayılmaz. **Şimdi yedekle** yine de çalışır. **Flash** yalnızca Unraid'de görünür.
-- **Konteynerler**, tüm konteynerler için geçerli olanı barındırır, örneğin **Otomatik veritabanı dökümleri**. Tek bir konteyneri etkileyen her şey onun sayfasındadır. Bkz. [Veritabanı dökümleri](backups.md#database-dumps).
+    - **Otomatik veritabanı dökümleri** tüm konteynerler için geçerlidir. Tek bir konteyneri etkileyen her şey onun sayfasındadır. Bkz. [Veritabanı dökümleri](backups.md#database-dumps).
 
 ## Görünüm {#look}
 
@@ -24,16 +24,16 @@ BombVault görünümü sunucuda tutar. İlk kez gelen bir tarayıcı onu devral�
 
 ## Zamanlama {#schedule}
 
-**Hafta**, **Yedeklemeler ne zaman çalışır**, **Başlangıçtan sonra kaçırılan yedeklemeleri telafi et** ve **Öncesi ve sonrası komutları** ile **Tam yedekleme**, **Bölüm başına site dışı kopyalar** ile **Bölüm başına zamanlamalar**, **Zamanlanmış ögeler**, **Yedeklemeden sonra yeniden başlatma** ile **Sıra**, **Durdurma yerine anlık görüntü**, **Yedeklemeden sonra güncellemeler** ve **Yedek öncesi boşta kalma**. Bkz. [Zamanlamalar](schedules.md).
+**Hafta**, **Tam yedekleme**, **Bölüm başına zamanlamalar**, **Bölüm başına site dışı kopyalar**, **Zamanlanmış ögeler**, **Sıra**, **Konteynerler** ve **Yedek öncesi boşta kalma**. Bkz. [Zamanlamalar](schedules.md).
 
 ## Hedefler {#storage-locations}
 
-- **Kenar çubuğunda da göster**, Hedefler sayfasını kenar çubuğuna sabitler.
 - **Hedef ekle** ile hedeflerinin listesi. Tıklamak bir hedefin sayfasını açar, bkz. [Bir hedefin sayfası](offsite-recovery.md#location-page).
+    - **Kenar çubuğunda da göster**, Hedefler sayfasını kenar çubuğuna sabitler.
 - **Oturum açma bilgileri**: varsayılan yıldızı olan kayıtlı oturum açma bilgileri, bkz. [Oturum açma bilgileri](offsite-recovery.md#sign-ins).
 - **Bölüme göre hedefler**: her satırın bir anahtar olduğu 3-2-1 akışı, bkz. [Bölüm başına varsayılanlar](offsite-recovery.md#placement-defaults).
 - **Depolar**: tek tek ögeler için yapılmış depolar, bkz. [Öge başına yerleşim](offsite-recovery.md#placement).
-- **Ne kadar saklanır**, saklamanın ayarlandığı hedeflere işaret eder, **Önizleme** ise bunu olmadan önce depo başına ve öge başına **Sonraki çalışmanın kaldıracakları**'nı gösterir. Hiçbir şeyi değiştirmez ve kilitlemez, bu yüzden bir yedekleme çalışırken bile yanıt verir.
+- **Ne kadar saklanır**, olmadan önce depo başına ve öge başına **Sonraki çalışmanın kaldıracakları**'nı gösterir. Hiçbir şeyi değiştirmez ve kilitlemez, bu yüzden bir yedekleme çalışırken bile yanıt verir.
 - **Site dışı kopyalar**: her bölüm için **Bağlantıyı test et**, **Şimdi çoğalt** ve **Kur** ya da **Düzenle** içeren bir satır, bkz. [Site dışı kopyalar](offsite-recovery.md#off-site-copies).
 - **Site dışı bant genişliği**: her kopya için **Yükleme sınırı (KiB/s)** ve **İndirme sınırı (KiB/s)**. 0 sınırsız demektir.
 
@@ -41,10 +41,10 @@ Plex, Jellyfin ya da Emby yayın yaparken yükleme sınırını düşüren **Yay
 
 ## Geri yükleme {#restore}
 
-- **Geri yükleme** sayfasına bir bağlantı.
 - **Geri yükleme klasörleri**: bir klasöre geri yükleme için **Varsayılan geri yükleme klasörü**, **Her bölüm için alt klasör** ve bölüm başına bir **İstisna** ile. Bkz. [Bir klasöre geri yükleme nereye gider](restore.md#folders).
 - **Container registry'leri**: özel registry'ler için oturum açma bilgileri, örneğin sponsorlara özel bir `ghcr.io` image'i. Geri yükleme bunları eksik bir image'i çekmek için, yedekleme sonrası güncelleme de daha yeni birini denetlemek için kullanır. Herkese açık image'ler bunlar olmadan çekilir. **Registry ekle** herkese açık registry'leri, kendi barındırdıklarını, bulut sağlayıcısındakileri ve herhangi bir adres için **Diğer registry**'yi sunar.
 - **Acil durumlar için**: giriş parolası gerektiren **Kurtarma kitini indir**. Bkz. [Kurtarma kiti](offsite-recovery.md#recovery-kit).
+    - **Geri yükleme** sayfasına bir bağlantı.
 
 ## Bildirimler {#notifications}
 
@@ -70,13 +70,13 @@ Kurtarma kiti ve anahtar emanetleri gibi bazı şeyler bir giriş parolası gere
 
 ## Örnekler {#instances}
 
-- **Kenar çubuğunda da göster**, Örnekler sayfasını kenar çubuğuna sabitler.
 - **Birden çok sunucu**, grubun parçalarını açar: **Örnekler**, her üye için bir kartı olan sayfa, **Alıcı** ve **Çekme**. Bkz. [Örnekler ve roller](offsite-recovery.md#roles).
-- Örnekler sayfasına, açık olan parçalarla birlikte bir bağlantı.
+    - Örnekler sayfasına, açık olan parçalarla birlikte bir bağlantı.
+    - **Kenar çubuğunda da göster**, Örnekler sayfasını kenar çubuğuna sabitler.
 
 ## Eşleştirme {#pairing}
 
-Adım kartları ve **İfade oluştur** ya da **İfade gir** içeren **Eşleştirme**. BombVault bir ifadeye sahip olduğunda **Kale** kartı bu örneğin adını, **İfadeyi göster**, **Değiştir** ve **Ayrıl** düğmelerini barındırır, aynı kelimeler de örneklerini, telefonlarını ve ailenin diğer uygulamalarını içeri alır. **Kaleden ayrıl**, ikinci basışta bu örneği şimdilik kaleden çıkarır, **Yeniden katıl** ise geri getirir. **Ayrıl** düğmesi **Gruptaki bu sunucu** altında durur ve gruptan da ayrılır. Altında **Onayla** bekleyen cihazlar, Örnekler sayfasının kartları olarak üyeler, uygulamalar arasındaki her izin için bir anahtar ve **Yedekleri uygulamalara geri ver** anahtarıyla kalenin diğer uygulamaları, son olarak da üç biçimi ve **Rölenin gördüğü** olan **Röle** kartı gelir. Bkz. [Örnekleri eşleştirme](offsite-recovery.md#pairing) ve [Kale](offsite-recovery.md#fortress).
+Adım kartları ve **İfade oluştur** ya da **İfade gir** içeren **Eşleştirme**. BombVault bir ifadeye sahip olduğunda **Bu örnek** kartı örneğin adını, **İfadeyi göster** ve **Değiştir** düğmelerini barındırır, aynı kelimeler de örneklerini, telefonlarını ve ailenin diğer uygulamalarını içeri alır. **Gruptan ayrıl** BombVault'u gruptan çıkarır, diğer cihazların ve uygulamalarınla eşleşme de sona erer. Altında **Onayla** bekleyen cihazlar, Örnekler sayfasının kartları olarak üyeler, uygulamalar arasındaki her izin için bir anahtar ve **Yedekleri uygulamalara geri ver** anahtarıyla grubun diğer uygulamaları, son olarak da üç biçimi ve **Rölenin gördüğü** olan **Röle** kartı gelir. Bkz. [Örnekleri eşleştirme](offsite-recovery.md#pairing) ve [Gruptaki diğer uygulamalar](offsite-recovery.md#fortress).
 
 ## Entegrasyonlar {#integrations}
 
@@ -90,7 +90,7 @@ Adım kartları ve **İfade oluştur** ya da **İfade gir** içeren **Eşleştir
 
 - **Android uygulaması**: sunucunun çalıştırdığı sürümün APK'sı, bir QR koduyla, ve F-Droid sayfası. Bkz. [Android uygulaması](android.md#install).
 - **ParleyPort**: Unraid şablonu ve onu başlatan Docker komutuyla röle konteyneri.
-- **TollRoll**: Unraid Panosunda BombVault ve kalendeki diğer uygulamalar için tek bir kutucuk. Onu Community Applications'tan kur ve kaleye katılmasına izin ver. Uygulamaları kale üzerinden okur ve belirteç gerektirmez. Bkz. [Kale](offsite-recovery.md#fortress).
+- **TollRoll**: Unraid Panosunda BombVault ve grubundaki diğer uygulamalar için tek bir kutucuk. Onu Community Applications'tan kur ve gruba katılmasına izin ver. Uygulamaları grup üzerinden okur ve belirteç gerektirmez. Bkz. [Gruptaki diğer uygulamalar](offsite-recovery.md#fortress).
 
 ## Sistem {#system}
 

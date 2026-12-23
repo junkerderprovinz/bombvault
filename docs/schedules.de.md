@@ -50,7 +50,7 @@ Ein Bereich mit eigenem Plan wird in der Gesamtsicherung nicht noch einmal gesic
 
 **Reihenfolge** legt fest, in welcher Reihenfolge geplante Läufe und die Gesamtsicherung Container und VMs sichern. Zieh einen Eintrag an seinen Platz oder nutze die Pfeile, und jede Verschiebung wird sofort gespeichert. Einträge, die du ohne Reihenfolge lässt, werden nach dem am längsten Überfälligen zuerst gesichert. Eine einzelne Sicherung von Hand bleibt unberührt.
 
-**Neustart nach der Sicherung** in derselben Karte betrifft die Container, die **Andere Container stoppen** während einer Sicherung heruntergefahren hat. Sie starten in ihrer Abhängigkeitsreihenfolge wieder, und mit **Vor dem Start des nächsten warten, bis Abhängigkeiten gesund sind** muss jeder gesund oder laufend melden, bevor der nächste startet. **Gesundheits-Timeout pro Container (Sekunden)** begrenzt die Wartezeit, standardmäßig 120, in einem Bereich von 5 bis 3600.
+Neustart nach der Sicherung in derselben Karte betrifft die Container, die **Andere Container stoppen** während einer Sicherung heruntergefahren hat. Sie starten in ihrer Abhängigkeitsreihenfolge wieder, und mit **Vor dem Start des nächsten warten, bis Abhängigkeiten gesund sind** muss jeder gesund oder laufend melden, bevor der nächste startet. **Gesundheits-Timeout pro Container (Sekunden)** begrenzt die Wartezeit, standardmäßig 120, in einem Bereich von 5 bis 3600.
 
 ## Snapshot statt Stopp {#snapshot-instead-of-stop}
 

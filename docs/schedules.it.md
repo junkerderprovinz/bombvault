@@ -50,7 +50,7 @@ Una sezione con un piano proprio non viene salvata di nuovo nel backup completo,
 
 **Ordine** stabilisce l'ordine in cui le esecuzioni pianificate e il backup completo salvano container e VM. Trascina un elemento al suo posto o usa le frecce, e ogni spostamento viene salvato subito. Gli elementi che lasci senza ordine vengono salvati partendo dal più in ritardo. Un singolo backup a mano non ne è toccato.
 
-**Riavvio dopo il backup** nella stessa scheda riguarda i container che **Arresta altri container** ha fermato durante un backup. Ripartono nel loro ordine di dipendenza, e con **Attendere che le dipendenze siano integre prima di avviare il successivo** ciascuno deve risultare sano o in esecuzione prima che parta il successivo. Il **Timeout di integrità per container (secondi)** limita l'attesa, 120 di default, in un intervallo da 5 a 3600.
+Riavvio dopo il backup nella stessa scheda riguarda i container che **Arresta altri container** ha fermato durante un backup. Ripartono nel loro ordine di dipendenza, e con **Attendere che le dipendenze siano integre prima di avviare il successivo** ciascuno deve risultare sano o in esecuzione prima che parta il successivo. Il **Timeout di integrità per container (secondi)** limita l'attesa, 120 di default, in un intervallo da 5 a 3600.
 
 ## Snapshot invece dello stop {#snapshot-instead-of-stop}
 

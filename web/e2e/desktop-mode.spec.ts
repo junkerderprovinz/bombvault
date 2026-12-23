@@ -108,7 +108,7 @@ test("the settings backup of a computer exports with a password and imports a lo
   await open(page, "/settings/system");
   const card = page.locator(`[data-search-card="${t("settingsIO.title")}"]`);
   await expect(card).toBeVisible();
-  await expect(card.getByRole("switch")).toHaveCount(0);
+  await expect(card.getByRole("switch")).toHaveAccessibleName(t("export.encrypt.enable"));
 
   const locked = ["-----BEGIN AGE ENCRYPTED FILE-----", "YWdl", "-----END AGE ENCRYPTED FILE-----", ""].join("\n");
   let sent: string | null = null;

@@ -1,21 +1,17 @@
 // PairingSection is the Pairing page of Settings, where instances, phones and
-// the other apps of the family come together under twelve words. Three cards
-// explain it, the card of the phrase follows, then the group with whoever
-// waits to be let in, this instance's name, the relay, which is set up once,
-// and last the fortress that takes the group along to the other apps.
+// the other apps of the family come together under twelve words.
 // ZFS servers and nodes join no group, so they are added on the Instances page.
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { InfoBubble } from "../../../components/InfoBubble";
+import { storedShowOthers, storeShowOthers } from "@glimstone/core";
 import { getFortress, getGroup, openedAsPairedPhone, type FortressState, type GroupState } from "../../../lib/api";
 import type { useT } from "../../../lib/i18n";
 import { relativeTime } from "../../../lib/reltime";
-import { Card } from "../shared";
 import { fortressApps } from "./fortressModel";
-import { FortressSection, type GiveBack } from "./FortressSection";
+import { FortressSection, OtherAppsRow, type GiveBack } from "./FortressSection";
 import { GroupCard } from "./GroupCard";
 import { PairingSteps } from "./PairingSteps";
-import { PhraseCard, useJoinedAgo } from "./PhraseCard";
 import { RelayCard } from "./RelayCard";
+import { ThisInstanceCard, useJoinedAgo } from "./ThisInstanceCard";
 import { pairStage } from "./pairStage";
 
 type T = ReturnType<typeof useT>["t"];
@@ -24,8 +20,8 @@ type T = ReturnType<typeof useT>["t"];
 // relay connection and the local network, which nothing pushes here.
 const REFRESH_MS = 10_000;
 
-/** take reserves n rainbow positions in a row, for the fortress's cards, its
- *  switch and its permissions, and returns the first. */
+/** take reserves n rainbow positions in a row, for the other apps' cards and
+ *  their permissions, and returns the first. */
 function take(nextHue: () => number, n: number): number {
   const first = nextHue();
   for (let i = 1; i < n; i++) nextHue();
@@ -53,35 +49,49 @@ function Cards({
 }) {
   const joinedAgo = useJoinedAgo(group);
   const apps = view.joined ? fortressApps(view.members, (unix) => relativeTime(t, unix), !openedAsPairedPhone()) : [];
-  // With other apps in the fortress nobody waits for a first member, so the
+  const appsInReach = view.joined && !view.steppedOut;
+  const [showOthers, setOthers] = useState(storedShowOthers);
+  const setShowOthers = (on: boolean) => {
+    storeShowOthers(on);
+    setOthers(on);
+  };
+  // With other apps in the group nobody waits for a first member, so the
   // card has nothing to suggest and no line counts the seconds.
   const found = pairStage(group, joinedAgo);
   const stage = apps.length > 0 && (found === "new" || found === "searching" || found === "alone") ? "paired" : found;
   return (
     <>
-      <PhraseCard
+      <ThisInstanceCard
         group={group}
         view={view}
         stage={stage}
         onGroup={onGroup}
         onRefresh={onRefresh}
+        nameRow={nameRow(view.defaultDevice)}
         t={t}
         hueIndex={nextHue()}
       />
-      <GroupCard group={group} stage={stage} joinedAgo={joinedAgo} onGroup={onGroup} onRefresh={onRefresh} hueIndex={nextHue()} />
-      <Card title={t("instances.thisInstance")} hueIndex={nextHue()}>
-        <div className="flex flex-col gap-4">
-          {nameRow(view.defaultDevice)}
-          {group.fingerprint && (
-            <p className="flex items-center justify-end gap-1.5 text-sm text-stone-textMuted">
-              <span dir="ltr">{t("pairing.ownKey").replace("{fingerprint}", () => group.fingerprint ?? "")}</span>
-              <InfoBubble tip={t("pairing.ownKeyTip")} />
-            </p>
-          )}
-        </div>
-      </Card>
+      <GroupCard
+        group={group}
+        stage={stage}
+        joinedAgo={joinedAgo}
+        otherApps={appsInReach && apps.length > 0 && <OtherAppsRow apps={apps} on={showOthers} onChange={setShowOthers} />}
+        onGroup={onGroup}
+        onRefresh={onRefresh}
+        hueIndex={nextHue()}
+      />
       <RelayCard group={group} onGroup={onGroup} onRefresh={onRefresh} hueIndex={nextHue()} />
-      <FortressSection view={view} apps={apps} group={group} giveBack={giveBack} hueStart={take(nextHue, apps.length + 2)} onChanged={onRefresh} />
+      {appsInReach && (apps.length > 0 || view.removed.length > 0) && (
+        <FortressSection
+          view={view}
+          apps={apps}
+          group={group}
+          giveBack={giveBack}
+          showOthers={showOthers && apps.length > 0}
+          hueStart={take(nextHue, apps.length + 1)}
+          onChanged={onRefresh}
+        />
+      )}
     </>
   );
 }

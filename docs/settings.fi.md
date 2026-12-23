@@ -12,7 +12,7 @@ Tällä sivulla listataan jokainen ruutu ja sen kortit sekä linkit sivulle, jok
 ## Yleiset {#general}
 
 - **Osiot** kytkee jokaisen osion päälle tai pois: **Kontit**, **VMs**, **Flash**, **Kansiot**, **ZFS-tietojoukot** ja **Itsevarmuuskopio**. Pois päältä olevaa osiota ei varmuuskopioida millään aikataululla, ei myöskään merkinnän omalla aikataululla, eivätkä sen merkinnät lasketa mukaan. **Varmuuskopioi nyt** toimii silti. **Flash** näkyy vain Unraidissa.
-- **Kontit** sisältää sen, mikä koskee jokaista konttia, kuten **Automaattiset tietokantavedokset**. Kaikki, mikä vaikuttaa yhteen konttiin, on sen omalla sivulla. Katso [Tietokantavedokset](backups.md#database-dumps).
+    - **Automaattiset tietokantavedokset** koskee jokaista konttia. Kaikki, mikä vaikuttaa yhteen konttiin, on sen omalla sivulla. Katso [Tietokantavedokset](backups.md#database-dumps).
 
 ## Ulkoasu {#look}
 
@@ -24,16 +24,16 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 
 ## Aikataulut {#schedule}
 
-**Viikko**, **Täysvarmuuskopio** kohtineen **Milloin varmuuskopiot ajetaan**, **Aja väliin jääneet varmuuskopiot käynnistyksen jälkeen** ja **Komennot ennen ja jälkeen**, **Aikataulut osioittain** kohtineen **Etäkopiot osioittain**, **Aikataulutetut merkinnät**, **Järjestys** kohtineen **Uudelleenkäynnistys varmuuskopioinnin jälkeen**, **Tilannevedos pysäytyksen sijaan**, **Päivitykset varmuuskopioinnin jälkeen** ja **Joutilaisuus ennen varmuuskopiota**. Katso [Aikataulut](schedules.md).
+**Viikko**, **Täysvarmuuskopio**, **Aikataulut osioittain**, **Etäkopiot osioittain**, **Aikataulutetut merkinnät**, **Järjestys**, **Kontit** ja **Joutilaisuus ennen varmuuskopiota**. Katso [Aikataulut](schedules.md).
 
 ## Kohteet {#storage-locations}
 
-- **Näytä myös sivupalkissa** kiinnittää Kohteet-sivun sivupalkkiin.
 - Lista kohteistasi kohdan **Lisää kohde** kanssa. Napsautus avaa kohteen sivun, katso [Kohteen sivu](offsite-recovery.md#location-page).
+    - **Näytä myös sivupalkissa** kiinnittää Kohteet-sivun sivupalkkiin.
 - **Tunnukset**: tallennetut tunnukset oletustähtineen, katso [Tunnukset](offsite-recovery.md#sign-ins).
 - **Kohteet osioittain**: 3-2-1-kulku, jossa jokainen rivi on kytkin, katso [Osioiden oletukset](offsite-recovery.md#placement-defaults).
 - **Arkistot**: yksittäisille merkinnöille tehdyt repot, katso [Sijoittelu merkinnän mukaan](offsite-recovery.md#placement).
-- **Kuinka kauan säilytetään** osoittaa kohteisiin, joissa säilytys asetetaan, ja **Esikatselu** näyttää **Mitä seuraava ajo poistaisi**, repoa ja merkintää kohti, ennen kuin se tapahtuu. Se ei muuta eikä lukitse mitään, joten se vastaa myös varmuuskopion ollessa käynnissä.
+- **Kuinka kauan säilytetään** näyttää **Mitä seuraava ajo poistaisi**, repoa ja merkintää kohti, ennen kuin se tapahtuu. Se ei muuta eikä lukitse mitään, joten se vastaa myös varmuuskopion ollessa käynnissä.
 - **Etäkopiot**: yksi rivi osiota kohti, kohdilla **Testaa yhteys**, **Replikoi nyt** ja **Määritä** tai **Muokkaa**, katso [Etäkopiot](offsite-recovery.md#off-site-copies).
 - **Etäkaistanleveys**: **Lähetysraja (KiB/s)** ja **Latausraja (KiB/s)** kaikille kopioille. 0 tarkoittaa rajatonta.
 
@@ -41,10 +41,10 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 
 ## Palautus {#restore}
 
-- Linkki **Palautus**-sivulle.
 - **Palautuskansiot**: **Palautuksen oletuskansio** kansioon palautusta varten, kohdilla **Alikansio osiota kohti** ja **Poikkeus** osiota kohti. Katso [Minne kansioon palautus menee](restore.md#folders).
 - **Container-rekisterit**: tunnukset yksityisille rekistereille, kuten sponsorimuurin takana olevalle `ghcr.io`-imagelle. Palautus käyttää niitä puuttuvan imagen hakemiseen ja varmuuskopion jälkeinen päivitys uudemman tarkistamiseen. Julkiset imaget haetaan ilman. **Lisää rekisteri** tarjoaa julkisia rekistereitä, itse ylläpidettyjä, pilvipalveluntarjoajan rekistereitä ja **Muu rekisteri** mille tahansa osoitteelle.
 - **Hätätilanteiden varalle**: **Lataa palautuspaketti**, joka vaatii kirjautumissalasanan. Katso [Palautuspaketti](offsite-recovery.md#recovery-kit).
+    - Linkki **Palautus**-sivulle.
 
 ## Ilmoitukset {#notifications}
 
@@ -70,13 +70,13 @@ Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tal
 
 ## Ilmentymät {#instances}
 
-- **Näytä myös sivupalkissa** kiinnittää Ilmentymät-sivun sivupalkkiin.
 - **Useita palvelimia** kytkee päälle ryhmän osat: **Ilmentymät**, sivu, jolla on kortti jokaiselle jäsenelle, **Vastaanotin** ja **Nouto**. Katso [Ilmentymät ja roolit](offsite-recovery.md#roles).
-- Linkki Ilmentymät-sivulle, mukana päällä olevat osat.
+    - Linkki Ilmentymät-sivulle, mukana päällä olevat osat.
+    - **Näytä myös sivupalkissa** kiinnittää Ilmentymät-sivun sivupalkkiin.
 
 ## Pariliitos {#pairing}
 
-**Pariliitos** vaihekortteineen sekä **Luo lause** tai **Syötä lause**. Kun BombVaultilla on lause, **Linnoitus**-kortissa ovat tämän ilmentymän nimi, **Näytä lause**, **Vaihda** ja **Poistu**, ja samat sanat tuovat mukaan instanssisi, puhelimesi ja perheen muut sovellukset. **Poistu linnoituksesta** vie tämän instanssin toisella painalluksella toistaiseksi pois linnoituksesta, ja **Liity uudelleen** tuo sen takaisin. **Poistu** on kohdassa **Tämä palvelin ryhmässä** ja poistuu myös ryhmästä. Sen alla ovat laitteet, jotka odottavat **Hyväksy**-painallusta, jäsenet Ilmentymät-sivun kortteina, linnoituksen muut sovellukset, joissa on kytkin jokaiselle sovellusten väliselle luvalle ja **Palauta varmuuskopiot sovelluksille**, sekä **Rele**-kortti kolmine muotoineen ja **Mitä rele näkee**. Katso [Ilmentymien pariliitos](offsite-recovery.md#pairing) ja [Linnoitus](offsite-recovery.md#fortress).
+**Pariliitos** vaihekortteineen sekä **Luo lause** tai **Syötä lause**. Kun BombVaultilla on lause, **Tämä instanssi** -kortissa ovat sen nimi, **Näytä lause** ja **Vaihda**, ja samat sanat tuovat mukaan instanssisi, puhelimesi ja perheen muut sovellukset. **Poistu ryhmästä** ottaa BombVault pois ryhmästä. Pariutus muiden laitteidesi ja sovellustesi kanssa päättyy. Sen alla ovat laitteet, jotka odottavat **Hyväksy**-painallusta, jäsenet Ilmentymät-sivun kortteina, ryhmän muut sovellukset, joissa on kytkin jokaiselle sovellusten väliselle luvalle ja **Palauta varmuuskopiot sovelluksille**, sekä **Rele**-kortti kolmine muotoineen ja **Mitä rele näkee**. Katso [Ilmentymien pariliitos](offsite-recovery.md#pairing) ja [Ryhmän muut sovellukset](offsite-recovery.md#fortress).
 
 ## Integraatiot {#integrations}
 
@@ -90,7 +90,7 @@ Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tal
 
 - **Android-sovellus**: palvelimesi ajaman version APK QR-koodilla ja F-Droid-listaus. Katso [Android-sovellus](android.md#install).
 - **ParleyPort**: relekontti Unraid-malleineen ja Docker-komento, joka sen käynnistää.
-- **TollRoll**: yksi ruutu Unraidin kojelaudalla BombVaultille ja linnoituksesi muille sovelluksille. Asenna se Community Applicationsista ja anna sen liittyä linnoitukseen. Se lukee sovelluksia linnoituksen kautta eikä tarvitse tokenia. Katso [Linnoitus](offsite-recovery.md#fortress).
+- **TollRoll**: yksi ruutu Unraidin kojelaudalla BombVaultille ja ryhmäsi muille sovelluksille. Asenna se Community Applicationsista ja anna sen liittyä ryhmään. Se lukee sovelluksia ryhmän kautta eikä tarvitse tokenia. Katso [Ryhmän muut sovellukset](offsite-recovery.md#fortress).
 
 ## Järjestelmä {#system}
 

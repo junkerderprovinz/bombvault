@@ -12,7 +12,7 @@ Diese Seite listet jede Kachel und ihre Karten auf und verlinkt auf die Seite, d
 ## Allgemein {#general}
 
 - **Bereiche** schaltet jeden Bereich ein oder aus: **Container**, **VMs**, **Flash**, **Ordner**, **ZFS-Datasets** und **Selbstsicherung**. Ein Bereich, der aus ist, wird nach keinem Zeitplan gesichert, auch nicht nach dem eigenen Plan eines Eintrags, und seine Einträge zählen nicht. **Jetzt sichern** funktioniert trotzdem. **Flash** erscheint nur auf Unraid.
-- **Container** enthält, was für alle Container gilt, etwa **Automatische Datenbank-Dumps**. Alles, was einen einzelnen Container betrifft, steht auf seiner Seite. Siehe [Datenbank-Dumps](backups.md#database-dumps).
+    - **Automatische Datenbank-Dumps** gilt für alle Container. Alles, was einen einzelnen Container betrifft, steht auf seiner Seite. Siehe [Datenbank-Dumps](backups.md#database-dumps).
 
 ## Aussehen {#look}
 
@@ -24,16 +24,16 @@ BombVault hält das Aussehen auf dem Server. Ein Browser, der zum ersten Mal kom
 
 ## Zeitplan {#schedule}
 
-**Woche**, **Gesamtsicherung** mit **Wann gesichert wird**, **Verpasste Sicherungen nach dem Start nachholen** und **Befehle vorher und nachher**, **Pläne pro Bereich** mit **Off-site-Kopien pro Bereich**, **Einträge im Zeitplan**, **Reihenfolge** mit **Neustart nach der Sicherung**, **Snapshot statt Stopp**, **Updates nach der Sicherung** und **Ruhe vor der Sicherung**. Siehe [Zeitpläne](schedules.md).
+**Woche**, **Gesamtsicherung**, **Pläne pro Bereich**, **Off-site-Kopien pro Bereich**, **Einträge im Zeitplan**, **Reihenfolge**, **Container** und **Ruhe vor der Sicherung**. Siehe [Zeitpläne](schedules.md).
 
 ## Speicherorte {#storage-locations}
 
-- **Auch in der Seitenleiste zeigen** heftet die Seite Speicherorte an die Seitenleiste.
 - Die Liste deiner Speicherorte mit **Speicherort hinzufügen**. Ein Klick öffnet die Seite eines Speicherorts, siehe [Die Seite eines Speicherorts](offsite-recovery.md#location-page).
+    - **Auch in der Seitenleiste zeigen** heftet die Seite Speicherorte an die Seitenleiste.
 - **Zugangsdaten**: die gespeicherten Zugangsdaten mit dem Standardstern, siehe [Zugangsdaten](offsite-recovery.md#sign-ins).
 - **Speicherorte je Bereich**: der 3-2-1-Ablauf, in dem jede Zeile ein Schalter ist, siehe [Vorgaben pro Bereich](offsite-recovery.md#placement-defaults).
 - **Repositories**: Repositories, die für einzelne Einträge angelegt wurden, siehe [Zuordnung pro Eintrag](offsite-recovery.md#placement).
-- **Wie lange aufheben** verweist auf die Speicherorte, wo die Aufbewahrung eingestellt wird, und **Vorschau** zeigt **Was der nächste Lauf entfernen würde**, pro Repository und pro Eintrag, bevor es passiert. Sie ändert und sperrt nichts und antwortet daher auch, während eine Sicherung läuft.
+- **Wie lange aufheben** zeigt **Was der nächste Lauf entfernen würde**, pro Repository und pro Eintrag, bevor es passiert. Dabei wird nichts geändert und nichts gesperrt, du bekommst die Antwort also auch, während eine Sicherung läuft.
 - **Off-site-Kopien**: eine Zeile pro Bereich mit **Verbindung testen**, **Jetzt replizieren** und **Einrichten** oder **Bearbeiten**, siehe [Off-site-Kopien](offsite-recovery.md#off-site-copies).
 - **Off-site-Bandbreite**: **Upload-Limit (KiB/s)** und **Download-Limit (KiB/s)** für jede Kopie. 0 heißt unbegrenzt.
 
@@ -41,10 +41,10 @@ Die Karte **Streaming**, die das Upload-Limit senkt, während Plex, Jellyfin ode
 
 ## Wiederherstellung {#restore}
 
-- Ein Link auf die Seite **Wiederherstellung**.
 - **Ordner für Wiederherstellungen**: der **Standardordner für Wiederherstellungen** für eine Wiederherstellung in einen Ordner, mit **Unterordner pro Bereich** und einer **Ausnahme** pro Bereich. Siehe [Wohin eine Wiederherstellung in einen Ordner geht](restore.md#folders).
 - **Container-Registries**: Zugangsdaten für private Registries, etwa ein durch Sponsoring geschütztes `ghcr.io`-Image. Eine Wiederherstellung nutzt sie, um ein fehlendes Image zu ziehen, und ein Update nach der Sicherung, um nach einem neueren zu suchen. Öffentliche Images werden ohne sie gezogen. **Registry hinzufügen** bietet öffentliche Registries, selbst betriebene, solche bei einem Cloud-Anbieter und **Andere Registry** für jede Adresse.
 - **Für den Notfall**: **Recovery-Kit herunterladen**, was ein Login-Passwort braucht. Siehe [Recovery-Kit](offsite-recovery.md#recovery-kit).
+    - Ein Link auf die Seite **Wiederherstellung**.
 
 ## Benachrichtigungen {#notifications}
 
@@ -70,13 +70,13 @@ Mehreres braucht ein Login-Passwort, etwa das Recovery-Kit und Schlüsselhinterl
 
 ## Instanzen {#instances}
 
-- **Auch in der Seitenleiste zeigen** heftet die Seite Instanzen an die Seitenleiste.
 - **Mehrere Server** schaltet die Teile einer Gruppe ein: **Instanzen**, die Seite mit einer Karte für jedes Mitglied, **Empfänger** und **Holen**. Siehe [Instanzen und Rollen](offsite-recovery.md#roles).
-- Ein Link auf die Seite Instanzen, mit den Teilen, die an sind.
+    - Ein Link auf die Seite Instanzen, mit den Teilen, die an sind.
+    - **Auch in der Seitenleiste zeigen** heftet die Seite Instanzen an die Seitenleiste.
 
 ## Kopplung {#pairing}
 
-**Kopplung** mit den Schrittkarten und **Phrase generieren** oder **Phrase eingeben**. Sobald BombVault eine Phrase hat, enthält die Karte **Festung** den Namen dieser Instanz, **Phrase zeigen**, **Ändern** und **Verlassen**, und dieselben Wörter holen deine Instanzen, deine Handys und die anderen Apps der Familie herein. **Festung verlassen** nimmt diese Instanz nach einem zweiten Druck vorerst aus der Festung, und **Wieder beitreten** holt sie zurück. **Verlassen** steht unter **Dieser Server in der Gruppe** und verlässt auch die Gruppe. Darunter kommen die Geräte, die auf **Freigeben** warten, die Mitglieder als die Karten der Seite Instanzen, die anderen Apps der Festung mit einem Schalter für jede Erlaubnis zwischen den Apps und **Sicherungen an Apps zurückgeben**, und die Karte **Relay** mit ihren drei Formen und **Was das Relay sieht**. Siehe [Instanzen koppeln](offsite-recovery.md#pairing) und [Die Festung](offsite-recovery.md#fortress).
+**Kopplung** mit den Schrittkarten und **Phrase generieren** oder **Phrase eingeben**. Sobald BombVault eine Phrase hat, enthält die Karte **Diese Instanz** ihren Namen, **Phrase zeigen** und **Ändern**, und dieselben Wörter holen deine Instanzen, deine Handys und die anderen Apps der Familie herein. **Gruppe verlassen** nimmt BombVault aus der Gruppe, und die Kopplung mit deinen anderen Geräten und Apps endet. Darunter kommen die Geräte, die auf **Freigeben** warten, die Mitglieder als die Karten der Seite Instanzen, die anderen Apps der Gruppe mit einem Schalter für jede Erlaubnis zwischen den Apps und **Sicherungen an Apps zurückgeben**, und die Karte **Relay** mit ihren drei Formen und **Was das Relay sieht**. Siehe [Instanzen koppeln](offsite-recovery.md#pairing) und [Weitere Apps der Gruppe](offsite-recovery.md#fortress).
 
 ## Anbindungen {#integrations}
 
@@ -90,7 +90,7 @@ Mehreres braucht ein Login-Passwort, etwa das Recovery-Kit und Schlüsselhinterl
 
 - **Android-App**: die APK für die Version, die dein Server betreibt, mit einem QR-Code, und der F-Droid-Eintrag. Siehe [Android-App](android.md#install).
 - **ParleyPort**: der Relay-Container mit seinem Unraid-Template und dem Docker-Befehl, der ihn startet.
-- **TollRoll**: eine Kachel im Unraid-Dashboard für BombVault und die anderen Apps deiner Festung. Installiere es aus den Community Applications und lass es der Festung beitreten. Es liest die Apps über die Festung und braucht kein Token. Siehe [Die Festung](offsite-recovery.md#fortress).
+- **TollRoll**: eine Kachel im Unraid-Dashboard für BombVault und die anderen Apps deiner Gruppe. Installiere es aus den Community Applications und lass es der Gruppe beitreten. Es liest die Apps über die Gruppe und braucht kein Token. Siehe [Weitere Apps der Gruppe](offsite-recovery.md#fortress).
 
 ## System {#system}
 

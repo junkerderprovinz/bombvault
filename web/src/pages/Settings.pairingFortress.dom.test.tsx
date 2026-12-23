@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 // Settings > Pairing offers the one phrase whether or not a section that pairs
-// over the group is on, since the same words bring the other apps of the
-// fortress in, not only BombVault's own instances.
+// over the group is on, since the same words bring the other apps in, not only BombVault's own instances.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -46,7 +45,7 @@ const { SettingsPage } = await import("./Settings");
 afterEach(cleanup);
 
 describe("Settings > Pairing", () => {
-  it("offers to make or enter the phrase, with the Fortress card to join one, while no section pairs over the group", async () => {
+  it("offers to make or enter the phrase in one place while no section pairs over the group", async () => {
     localStorage.setItem("bv-lang", "en");
     await act(async () => {
       render(
@@ -68,7 +67,6 @@ describe("Settings > Pairing", () => {
     });
     expect(await screen.findByRole("button", { name: new RegExp(en["pairing.create"]) })).toBeTruthy();
     expect(screen.getByRole("button", { name: new RegExp(en["pairing.enter"]) })).toBeTruthy();
-    expect(document.querySelector('[data-glim="FortressPairing"]')).toBeNull();
-    expect(document.querySelector('[data-fortress="out"]')).toBeTruthy();
+    expect(document.querySelector('[data-glim="Fortress"]')).toBeNull();
   });
 });

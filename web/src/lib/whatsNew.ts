@@ -71,7 +71,6 @@ export const RELEASES: Release[] = [
       { id: "bug-report-zip", text: "whatsNew.bugReportZip" },
       { id: "new-phone", text: "whatsNew.newPhone" },
       { id: "phone-server-jobs", text: "whatsNew.phoneServerJobs" },
-      { id: "leave-fortress", text: "whatsNew.leaveFortress" },
       { id: "relay-announced", text: "whatsNew.relayAnnounced" },
       { id: "rclone-form", text: "whatsNew.rcloneForm" },
       { id: "key-store", text: "whatsNew.keyStore" },
@@ -259,9 +258,9 @@ export const RELEASES: Release[] = [
   {
     version: "10.6.0",
     changes: [
-      // The fortress shows on the Pairing page once it has loaded. The apps'
-      // own backups, giving one back and the asks of the other apps show only
-      // where an app takes part, so they stand in the list.
+      // The phrase shows on the Pairing page once it has loaded. The apps' own
+      // backups, giving one back and the asks of the other apps show only where
+      // an app takes part, so they stand in the list.
       {
         id: "fortress-join",
         page: "/settings/pairing",

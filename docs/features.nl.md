@@ -84,8 +84,8 @@ Een ingebouwde MCP-server laat een assistent de back-upstatus, de dekking, de ru
 ## Apps en aanvullingen {#apps}
 
 - **Android-app**: maakt een back-up van je telefoon, met of zonder server, en bedient de servers van je groep. [Android-app](android.md)
-- **De vesting**: BombVault sluit zich aan bij de andere apps van de familie. ShipLog en TowerTorch vragen om een back-up voordat ze een container veranderen, FireSquire kijkt wanneer de flash voor het laatst een back-up kreeg, en apps die een back-up van zichzelf kunnen maken, geven die aan BombVault. [De vesting](offsite-recovery.md#fortress)
-- **TollRoll**: één tegel op het Unraid-dashboard voor BombVault en de andere apps van je vesting. [Apps](settings.md#apps)
+- **Andere apps in de groep**: BombVault sluit zich aan bij de andere apps van de familie. ShipLog en TowerTorch vragen om een back-up voordat ze een container veranderen, FireSquire kijkt wanneer de flash voor het laatst een back-up kreeg, en apps die een back-up van zichzelf kunnen maken, geven die aan BombVault. [Andere apps in de groep](offsite-recovery.md#fortress)
+- **TollRoll**: één tegel op het Unraid-dashboard voor BombVault en de andere apps van je groep. [Apps](settings.md#apps)
 - **Insluitbaar activiteitenlogboek** voor dashboards zoals Homepage of Heimdall. [Dashboardwidget](api.md#dashboard-widget)
 
 ## Overig {#other}

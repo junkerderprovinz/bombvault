@@ -50,7 +50,7 @@ Une section avec son propre planning n'est pas sauvegardée de nouveau dans la s
 
 **Ordre** fixe l'ordre dans lequel les exécutions planifiées et la sauvegarde complète sauvegardent les conteneurs et les VMs. Faites glisser un élément à sa place ou utilisez les flèches, et chaque déplacement est enregistré aussitôt. Les éléments que vous laissez sans ordre sont sauvegardés du plus en retard au moins en retard. Une sauvegarde isolée lancée à la main n'est pas concernée.
 
-**Redémarrage après la sauvegarde**, dans la même carte, couvre les conteneurs qu'**Arrêter d'autres conteneurs** a arrêtés pendant une sauvegarde. Ils redémarrent dans l'ordre de leurs dépendances, et avec **Attendre que les dépendances soient saines avant de démarrer le suivant** chacun doit se déclarer sain ou en marche avant que le suivant démarre. **Délai de santé par conteneur (secondes)** plafonne l'attente, 120 par défaut, dans une plage de 5 à 3600.
+Redémarrage après la sauvegarde, dans la même carte, couvre les conteneurs qu'**Arrêter d'autres conteneurs** a arrêtés pendant une sauvegarde. Ils redémarrent dans l'ordre de leurs dépendances, et avec **Attendre que les dépendances soient saines avant de démarrer le suivant** chacun doit se déclarer sain ou en marche avant que le suivant démarre. **Délai de santé par conteneur (secondes)** plafonne l'attente, 120 par défaut, dans une plage de 5 à 3600.
 
 ## Instantané plutôt qu'arrêt {#snapshot-instead-of-stop}
 

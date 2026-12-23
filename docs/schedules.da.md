@@ -50,7 +50,7 @@ Et område med sin egen plan sikkerhedskopieres ikke igen i den fulde sikkerheds
 
 **Rækkefølge** sætter den rækkefølge, som planlagte kørsler og den fulde sikkerhedskopi sikkerhedskopierer containere og VM'er i. Træk en post på plads eller brug pilene, og hver flytning gemmes med det samme. Poster, du lader stå uden rækkefølge, sikkerhedskopieres med den mest forsinkede først. En enkelt sikkerhedskopiering i hånden påvirkes ikke.
 
-**Genstart efter sikkerhedskopiering** på samme kort dækker de containere, som **Stop andre containere** tog ned under en sikkerhedskopiering. De starter igen i deres afhængighedsrækkefølge, og med **Vent, til afhængigheder er sunde, før den næste startes** skal hver melde sund eller kørende, før den næste starter. **Sundhedstimeout pr. container (sekunder)** sætter loft over ventetiden, 120 som standard, i et område fra 5 til 3600.
+Genstart efter sikkerhedskopiering på samme kort dækker de containere, som **Stop andre containere** tog ned under en sikkerhedskopiering. De starter igen i deres afhængighedsrækkefølge, og med **Vent, til afhængigheder er sunde, før den næste startes** skal hver melde sund eller kørende, før den næste starter. **Sundhedstimeout pr. container (sekunder)** sætter loft over ventetiden, 120 som standard, i et område fra 5 til 3600.
 
 ## Snapshot i stedet for stop {#snapshot-instead-of-stop}
 

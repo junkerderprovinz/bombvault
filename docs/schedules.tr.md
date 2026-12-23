@@ -50,7 +50,7 @@ Kendi planı olan bir bölüm tam yedeklemede yeniden yedeklenmez, yani hiçbir 
 
 **Sıra**, zamanlanmış çalıştırmaların ve tam yedeklemenin konteynerleri ve VM'leri hangi sırayla yedekleyeceğini belirler. Bir ögeyi yerine sürükle ya da oklarla taşı, her hareket hemen kaydedilir. Sıralamadığın ögeler en çok gecikmiş olandan başlayarak yedeklenir. Elle alınan tek bir yedek bundan etkilenmez.
 
-Aynı karttaki **Yedeklemeden sonra yeniden başlatma**, bir yedekleme sırasında **Diğer konteynerleri durdur**'un kapattığı konteynerleri kapsar. Bağımlılık sırasına göre yeniden başlarlar ve **Sonrakini başlatmadan önce bağımlılıkların sağlıklı olmasını bekle** ile her biri, sonraki başlamadan önce sağlıklı ya da çalışıyor bildirmelidir. **Konteyner başına sağlık zaman aşımı (saniye)** beklemeyi sınırlar, varsayılan 120, 5 ile 3600 arasında.
+Aynı karttaki Yedeklemeden sonra yeniden başlatma, bir yedekleme sırasında **Diğer konteynerleri durdur**'un kapattığı konteynerleri kapsar. Bağımlılık sırasına göre yeniden başlarlar ve **Sonrakini başlatmadan önce bağımlılıkların sağlıklı olmasını bekle** ile her biri, sonraki başlamadan önce sağlıklı ya da çalışıyor bildirmelidir. **Konteyner başına sağlık zaman aşımı (saniye)** beklemeyi sınırlar, varsayılan 120, 5 ile 3600 arasında.
 
 ## Durdurma yerine anlık görüntü {#snapshot-instead-of-stop}
 

@@ -9,54 +9,60 @@ import { setNavPin, useNavPins, type NavPin } from "../../lib/navPins";
 import { Card, ToggleRow } from "./shared";
 import { useSettings } from "./settingsStore";
 
-export function SidebarCard({ pin, hueIndex }: { pin: NavPin; hueIndex: number }) {
+export function PinRow({ pin, hueIndex }: { pin: NavPin; hueIndex?: number }) {
   const { t } = useT();
   const { settings } = useSettings();
   const pins = useNavPins(settings);
   return (
-    <Card title={t("settings.labels.sidebar")} hueIndex={hueIndex} newId="settings-pin">
-      <ToggleRow
-        label={t("tile.sidebar.show")}
-        hint={t("tile.sidebar.showHint")}
-        checked={pins[pin]}
-        onChange={(on) => setNavPin(pin, on)}
-      />
-    </Card>
+    <ToggleRow
+      label={t("tile.sidebar.show")}
+      hint={t("tile.sidebar.showHint")}
+      checked={pins[pin]}
+      onChange={(on) => setNavPin(pin, on)}
+      hueIndex={hueIndex}
+      newId="settings-pin"
+    />
   );
 }
 
-/** PageLinkCard names a page, says in a line what stands there and opens it.
- *  The search finds it under the page's name. */
-export function PageLinkCard({
-  to,
-  label,
-  sub,
-  glyph,
-  hueIndex,
-}: {
+interface PageLink {
   to: string;
   label: string;
-  sub: string;
+  sub?: string;
   glyph: ReactNode;
-  hueIndex: number;
-}) {
+}
+
+/** PageLinkRow names a page and opens it, with a line on what stands there. */
+export function PageLinkRow({ to, label, sub, glyph }: PageLink) {
   const { t } = useT();
   const navigate = useNavigate();
   return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span className="flex h-(--btn-h) w-(--btn-h) shrink-0 items-center justify-center rounded-control bg-stone-surface2 text-accentGlyph">
+        {glyph}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-sm font-semibold text-stone-text">{label}</span>
+        {sub && <span className="text-xs text-stone-textMuted wrap-break-word">{sub}</span>}
+      </div>
+      {/* The page may be out of the sidebar, and then this is the way to it
+          that What's new marks. */}
+      <span data-new-way={to} className="ms-auto flex">
+        <Button label={t("instances.open")} labelKey="instances.open" glyph={<IconForward />} tone="accent" onClick={() => navigate(to)} />
+      </span>
+    </div>
+  );
+}
+
+/** PageLinkCard is that row on a card of its own, with the sidebar switch
+ *  under it for a page that has one. The search finds it under the page's
+ *  name. */
+export function PageLinkCard({ pin, hueIndex, ...link }: PageLink & { pin?: NavPin; hueIndex: number }) {
+  return (
     <Card hueIndex={hueIndex}>
-      <div data-search-card={label} className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="flex h-(--btn-h) w-(--btn-h) shrink-0 items-center justify-center rounded-control bg-stone-surface2 text-accentGlyph">
-          {glyph}
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-sm font-semibold text-stone-text">{label}</span>
-          <span className="text-xs text-stone-textMuted wrap-break-word">{sub}</span>
-        </div>
-        {/* The page may be out of the sidebar, and then this is the way to it
-            that What's new marks. */}
-        <span data-new-way={to} className="ms-auto flex">
-          <Button label={t("instances.open")} labelKey="instances.open" glyph={<IconForward />} tone="accent" onClick={() => navigate(to)} />
-        </span>
+      <div data-search-card={link.label} className="flex flex-col gap-4">
+        <PageLinkRow {...link} />
+        {pin && <PinRow pin={pin} />}
       </div>
     </Card>
   );

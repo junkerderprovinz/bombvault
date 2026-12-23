@@ -50,7 +50,7 @@ Một phần có kế hoạch riêng sẽ không được sao lưu lại trong b
 
 **Thứ tự** đặt trình tự mà các lần chạy theo lịch và bản sao lưu toàn bộ sao lưu container và VM. Kéo một mục vào vị trí hoặc dùng các mũi tên, và mỗi lần di chuyển được lưu ngay. Các mục bạn để không xếp thứ tự sẽ được sao lưu theo thứ tự trễ nhất trước. Một bản sao lưu đơn lẻ làm bằng tay không bị ảnh hưởng.
 
-**Khởi động lại sau khi sao lưu** trong cùng thẻ áp dụng cho các container mà **Dừng các container khác** đã tắt trong lúc sao lưu. Chúng khởi động lại theo thứ tự phụ thuộc, và với **Chờ các phụ thuộc khỏe mạnh trước khi khởi động cái tiếp theo**, mỗi container phải báo khỏe hoặc đang chạy trước khi cái kế tiếp khởi động. **Thời gian chờ tình trạng theo từng container (giây)** giới hạn thời gian chờ, mặc định 120, trong khoảng từ 5 đến 3600.
+Khởi động lại sau khi sao lưu trong cùng thẻ áp dụng cho các container mà **Dừng các container khác** đã tắt trong lúc sao lưu. Chúng khởi động lại theo thứ tự phụ thuộc, và với **Chờ các phụ thuộc khỏe mạnh trước khi khởi động cái tiếp theo**, mỗi container phải báo khỏe hoặc đang chạy trước khi cái kế tiếp khởi động. **Thời gian chờ tình trạng theo từng container (giây)** giới hạn thời gian chờ, mặc định 120, trong khoảng từ 5 đến 3600.
 
 ## Ảnh chụp thay cho dừng {#snapshot-instead-of-stop}
 

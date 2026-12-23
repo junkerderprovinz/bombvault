@@ -12,7 +12,7 @@ Cette page liste chaque tuile et ses cartes, et renvoie vers la page qui expliqu
 ## Général {#general}
 
 - **Sections** active ou désactive chaque section : **Conteneurs**, **VMs**, **Flash**, **Dossiers**, **Jeux de données ZFS** et **Auto-sauvegarde**. Une section désactivée n'est sauvegardée par aucun planning, propre planning d'un élément compris, et ses éléments ne comptent pas. **Sauvegarder maintenant** fonctionne toujours. **Flash** n'apparaît que sur Unraid.
-- **Conteneurs** contient ce qui s'applique à tous les conteneurs, comme **Exports SQL automatiques**. Tout ce qui concerne un seul conteneur se trouve sur sa page. Voir [Dumps de base de données](backups.md#database-dumps).
+    - **Exports SQL automatiques** s'applique à tous les conteneurs. Tout ce qui concerne un seul conteneur se trouve sur sa page. Voir [Dumps de base de données](backups.md#database-dumps).
 
 ## Apparence {#look}
 
@@ -24,16 +24,16 @@ BombVault garde l'apparence sur le serveur. Un navigateur qui vient pour la prem
 
 ## Planning {#schedule}
 
-**Semaine**, **Sauvegarde complète** avec **Quand les sauvegardes s'exécutent**, **Rattraper les sauvegardes manquées après le démarrage** et **Commandes avant et après**, **Plannings par section** avec **Copies hors site par section**, **Éléments planifiés**, **Ordre** avec **Redémarrage après la sauvegarde**, **Instantané plutôt qu'arrêt**, **Mises à jour après la sauvegarde** et **Repos avant la sauvegarde**. Voir [Plannings](schedules.md).
+**Semaine**, **Sauvegarde complète**, **Plannings par section**, **Copies hors site par section**, **Éléments planifiés**, **Ordre**, **Conteneurs** et **Repos avant la sauvegarde**. Voir [Plannings](schedules.md).
 
 ## Destinations {#storage-locations}
 
-- **Afficher aussi dans la barre latérale** épingle la page Destinations à la barre latérale.
 - La liste de vos destinations, avec **Ajouter une destination**. Un clic ouvre la page d'une destination, voir [La page d'une destination](offsite-recovery.md#location-page).
+    - **Afficher aussi dans la barre latérale** épingle la page Destinations à la barre latérale.
 - **Identifiants** : les identifiants enregistrés avec l'étoile du réglage par défaut, voir [Identifiants](offsite-recovery.md#sign-ins).
 - **Destinations par section** : le flux 3-2-1, où chaque ligne est un interrupteur, voir [Valeurs par défaut par section](offsite-recovery.md#placement-defaults).
 - **Dépôts** : les dépôts créés pour des éléments isolés, voir [Destinations par élément](offsite-recovery.md#placement).
-- **Durée de conservation** renvoie aux destinations, où la rétention se règle, et **Aperçu** montre **Ce que la prochaine exécution supprimerait**, par dépôt et par élément, avant que cela arrive. Cela ne change rien et ne verrouille rien, il répond donc même pendant qu'une sauvegarde tourne.
+- **Durée de conservation** montre **Ce que la prochaine exécution supprimerait**, par dépôt et par élément, avant que cela arrive. Cela ne change rien et ne verrouille rien, la réponse vient donc même pendant qu'une sauvegarde tourne.
 - **Copies hors site** : une ligne par section avec **Tester la connexion**, **Répliquer maintenant** et **Configurer** ou **Modifier**, voir [Copies hors site](offsite-recovery.md#off-site-copies).
 - **Bande passante hors site** : **Limite d'envoi (KiB/s)** et **Limite de téléchargement (KiB/s)** pour chaque copie. 0 veut dire illimité.
 
@@ -41,10 +41,10 @@ La carte **Streaming**, qui abaisse la limite d'envoi pendant que Plex, Jellyfin
 
 ## Restauration {#restore}
 
-- Un lien vers la page **Restauration**.
 - **Dossiers de restauration** : le **Dossier de restauration par défaut** pour une restauration dans un dossier, avec **Sous-dossier par section** et une **Exception** par section. Voir [Où va une restauration dans un dossier](restore.md#folders).
 - **Registres de containers** : identifiants pour les registres privés, comme une image `ghcr.io` réservée aux sponsors. Une restauration s'en sert pour tirer une image manquante, et une mise à jour après la sauvegarde pour chercher une version plus récente. Les images publiques sont tirées sans identifiants. **Ajouter un registre** propose des registres publics, des registres auto-hébergés, ceux d'un fournisseur cloud et **Autre registre** pour n'importe quelle adresse.
 - **En cas d'urgence** : **Télécharger le kit de récupération**, qui demande un mot de passe de connexion. Voir [Kit de récupération](offsite-recovery.md#recovery-kit).
+    - Un lien vers la page **Restauration**.
 
 ## Notifications {#notifications}
 
@@ -70,13 +70,13 @@ Plusieurs choses demandent un mot de passe de connexion, comme le kit de récup�
 
 ## Instances {#instances}
 
-- **Afficher aussi dans la barre latérale** épingle la page Instances à la barre latérale.
 - **Plusieurs serveurs** active les éléments d'un groupe : **Instances**, la page avec une carte pour chaque membre, **Récepteur** et **Rapatriement**. Voir [Instances et rôles](offsite-recovery.md#roles).
-- Un lien vers la page Instances, avec les éléments activés.
+    - Un lien vers la page Instances, avec les éléments activés.
+    - **Afficher aussi dans la barre latérale** épingle la page Instances à la barre latérale.
 
 ## Appairage {#pairing}
 
-**Appairage** avec les cartes d'étapes et **Générer une phrase** ou **Saisir une phrase**. Dès que BombVault a une phrase, la carte **Forteresse** réunit le nom de cette instance, **Afficher la phrase**, **Changer** et **Quitter**, et les mêmes mots font entrer vos instances, vos téléphones et les autres applications de la famille. **Quitter la forteresse** fait sortir cette instance de la forteresse pour l'instant après une deuxième pression, et **Rejoindre à nouveau** la ramène. **Quitter** se trouve sous **Ce serveur dans le groupe** et quitte aussi le groupe. En dessous viennent les appareils qui attendent **Approuver**, les membres dans les cartes de la page Instances, les autres applications de la forteresse avec un interrupteur pour chaque autorisation entre les applications et **Rendre les sauvegardes aux applications**, et la carte **Relais** avec ses trois formes et **Ce que voit le relais**. Voir [Appairage des instances](offsite-recovery.md#pairing) et [La forteresse](offsite-recovery.md#fortress).
+**Appairage** avec les cartes d'étapes et **Générer une phrase** ou **Saisir une phrase**. Dès que BombVault a une phrase, la carte **Cette instance** réunit son nom, **Afficher la phrase** et **Changer**, et les mêmes mots font entrer vos instances, vos téléphones et les autres applications de la famille. **Quitter le groupe** retire BombVault du groupe, et l'appairage avec vos autres appareils et applications prend fin. En dessous viennent les appareils qui attendent **Approuver**, les membres dans les cartes de la page Instances, les autres applications du groupe avec un interrupteur pour chaque autorisation entre les applications et **Rendre les sauvegardes aux applications**, et la carte **Relais** avec ses trois formes et **Ce que voit le relais**. Voir [Appairage des instances](offsite-recovery.md#pairing) et [Autres apps du groupe](offsite-recovery.md#fortress).
 
 ## Intégrations {#integrations}
 
@@ -90,7 +90,7 @@ Plusieurs choses demandent un mot de passe de connexion, comme le kit de récup�
 
 - **Application Android** : l'APK de la version que votre serveur exécute avec un code QR, et la fiche F-Droid. Voir [Application Android](android.md#install).
 - **ParleyPort** : le conteneur de relais avec son modèle Unraid et la commande Docker qui le démarre.
-- **TollRoll** : une seule tuile sur le tableau de bord d'Unraid pour BombVault et les autres applications de votre forteresse. Installez-le depuis Community Applications et laissez-le rejoindre la forteresse. Il lit les applications à travers la forteresse et n'a besoin d'aucun jeton. Voir [La forteresse](offsite-recovery.md#fortress).
+- **TollRoll** : une seule tuile sur le tableau de bord d'Unraid pour BombVault et les autres applications de votre groupe. Installez-le depuis Community Applications et laissez-le rejoindre le groupe. Il lit les applications à travers le groupe et n'a besoin d'aucun jeton. Voir [Autres apps du groupe](offsite-recovery.md#fortress).
 
 ## Système {#system}
 

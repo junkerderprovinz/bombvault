@@ -12,7 +12,7 @@ Esta página lista cada mosaico y sus tarjetas, y enlaza con la página que expl
 ## General {#general}
 
 - **Secciones** activa o desactiva cada sección: **Contenedores**, **VMs**, **Flash**, **Carpetas**, **Conjuntos de datos ZFS** y **Autocopia**. Una sección desactivada no se copia con ningún calendario, tampoco con el calendario propio de un elemento, y sus elementos no cuentan. **Copiar ahora** sigue funcionando. **Flash** solo aparece en Unraid.
-- **Contenedores** contiene lo que se aplica a todos los contenedores, como **Volcados automáticos de bases de datos**. Todo lo que afecta a un solo contenedor está en su página. Consulta [Volcados de bases de datos](backups.md#database-dumps).
+    - **Volcados automáticos de bases de datos** se aplica a todos los contenedores. Todo lo que afecta a un solo contenedor está en su página. Consulta [Volcados de bases de datos](backups.md#database-dumps).
 
 ## Aspecto {#look}
 
@@ -24,16 +24,16 @@ BombVault guarda el aspecto en el servidor. Un navegador que llega por primera v
 
 ## Calendario {#schedule}
 
-**Semana**, **Copia total** con **Cuándo se ejecutan las copias**, **Recuperar copias perdidas tras el arranque** y **Comandos antes y después**, **Calendarios por sección** con **Copias externas por sección**, **Elementos programados**, **Orden** con **Reinicio tras la copia de seguridad**, **Instantánea en vez de parada**, **Actualizaciones tras la copia** e **Inactividad antes de la copia**. Consulta [Calendarios](schedules.md).
+**Semana**, **Copia total**, **Calendarios por sección**, **Copias externas por sección**, **Elementos programados**, **Orden**, **Contenedores** y **Inactividad antes de la copia**. Consulta [Calendarios](schedules.md).
 
 ## Destinos {#storage-locations}
 
-- **Mostrar también en la barra lateral** ancla la página Destinos a la barra lateral.
 - La lista de tus destinos, con **Añadir destino**. Un clic abre la página de un destino, consulta [La página de un destino](offsite-recovery.md#location-page).
+    - **Mostrar también en la barra lateral** ancla la página Destinos a la barra lateral.
 - **Credenciales**: las credenciales guardadas con la estrella de la predeterminada, consulta [Credenciales](offsite-recovery.md#sign-ins).
 - **Destinos por sección**: el flujo 3-2-1, donde cada línea es un interruptor, consulta [Valores predeterminados por sección](offsite-recovery.md#placement-defaults).
 - **Repositorios**: repositorios hechos para elementos sueltos, consulta [Destino por elemento](offsite-recovery.md#placement).
-- **Cuánto tiempo conservar** remite a los destinos, donde se fija la retención, y **Vista previa** muestra **Lo que eliminaría la próxima ejecución**, por repositorio y por elemento, antes de que ocurra. No cambia nada y no bloquea nada, así que responde incluso mientras se ejecuta una copia.
+- **Cuánto tiempo conservar** muestra **Lo que eliminaría la próxima ejecución**, por repositorio y por elemento, antes de que ocurra. No cambia nada y no bloquea nada, así que responde incluso mientras se ejecuta una copia.
 - **Copias externas**: una fila por sección con **Probar conexión**, **Replicar ahora** y **Configurar** o **Editar**, consulta [Copias externas](offsite-recovery.md#off-site-copies).
 - **Ancho de banda externo**: **Límite de subida (KiB/s)** y **Límite de bajada (KiB/s)** para cada copia. 0 significa sin límite.
 
@@ -41,10 +41,10 @@ La tarjeta **Streaming**, que baja el límite de subida mientras Plex, Jellyfin 
 
 ## Restauración {#restore}
 
-- Un enlace a la página **Restauración**.
 - **Carpetas de restauración**: la **Carpeta de restauración predeterminada** para una restauración en una carpeta, con **Subcarpeta por sección** y una **Excepción** por sección. Consulta [Adónde va una restauración en una carpeta](restore.md#folders).
 - **Registros de contenedores**: credenciales para registros privados, como una imagen de `ghcr.io` reservada a patrocinadores. Una restauración las usa para descargar una imagen que falta, y una actualización tras la copia para comprobar si hay una más nueva. Las imágenes públicas se descargan sin ellas. **Añadir registro** ofrece registros públicos, autoalojados, los de un proveedor de nube y **Otro registro** para cualquier dirección.
 - **Para emergencias**: **Descargar kit de recuperación**, que requiere una contraseña de acceso. Consulta [Kit de recuperación](offsite-recovery.md#recovery-kit).
+    - Un enlace a la página **Restauración**.
 
 ## Notificaciones {#notifications}
 
@@ -70,13 +70,13 @@ Varias cosas requieren una contraseña de acceso, como el kit de recuperación y
 
 ## Instancias {#instances}
 
-- **Mostrar también en la barra lateral** ancla la página Instancias a la barra lateral.
 - **Varios servidores** activa las partes de un grupo: **Instancias**, la página con una tarjeta por cada miembro, **Receptor** y **Recogida**. Consulta [Instancias y roles](offsite-recovery.md#roles).
-- Un enlace a la página Instancias, con las partes que están activadas.
+    - Un enlace a la página Instancias, con las partes que están activadas.
+    - **Mostrar también en la barra lateral** ancla la página Instancias a la barra lateral.
 
 ## Emparejamiento {#pairing}
 
-**Emparejamiento** con las tarjetas de pasos y **Generar frase** o **Introducir frase**. En cuanto BombVault tiene una frase, la tarjeta **Fortaleza** reúne el nombre de esta instancia, **Mostrar frase**, **Cambiar** y **Salir**, y las mismas palabras traen tus instancias, tus teléfonos y las demás apps de la familia. **Salir de la fortaleza** saca esta instancia de la fortaleza por ahora tras una segunda pulsación, y **Volver a unirse** la devuelve. **Salir** está bajo **Este servidor en el grupo** y sale también del grupo. Debajo vienen los dispositivos que esperan **Aprobar**, los miembros en las tarjetas de la página Instancias, las demás apps de la fortaleza con un interruptor para cada permiso entre las apps y **Devolver copias a las apps**, y la tarjeta **Repetidor** con sus tres formas y **Qué ve el repetidor**. Consulta [Emparejar instancias](offsite-recovery.md#pairing) y [La fortaleza](offsite-recovery.md#fortress).
+**Emparejamiento** con las tarjetas de pasos y **Generar frase** o **Introducir frase**. En cuanto BombVault tiene una frase, la tarjeta **Esta instancia** reúne su nombre, **Mostrar frase** y **Cambiar**, y las mismas palabras traen tus instancias, tus teléfonos y las demás apps de la familia. **Salir del grupo** saca a BombVault del grupo, y el emparejamiento con tus otros dispositivos y apps termina. Debajo vienen los dispositivos que esperan **Aprobar**, los miembros en las tarjetas de la página Instancias, las demás apps del grupo con un interruptor para cada permiso entre las apps y **Devolver copias a las apps**, y la tarjeta **Repetidor** con sus tres formas y **Qué ve el repetidor**. Consulta [Emparejar instancias](offsite-recovery.md#pairing) y [Otras apps del grupo](offsite-recovery.md#fortress).
 
 ## Integraciones {#integrations}
 
@@ -90,7 +90,7 @@ Varias cosas requieren una contraseña de acceso, como el kit de recuperación y
 
 - **App de Android**: el APK de la versión que ejecuta tu servidor con un código QR, y la ficha de F-Droid. Consulta [App de Android](android.md#install).
 - **ParleyPort**: el contenedor repetidor con su plantilla de Unraid y el comando de Docker que lo inicia.
-- **TollRoll**: un solo mosaico en el panel de Unraid para BombVault y las demás apps de tu fortaleza. Instálalo desde Community Applications y deja que se una a la fortaleza. Lee las apps a través de la fortaleza y no necesita ningún token. Consulta [La fortaleza](offsite-recovery.md#fortress).
+- **TollRoll**: un solo mosaico en el panel de Unraid para BombVault y las demás apps de tu grupo. Instálalo desde Community Applications y deja que se una al grupo. Lee las apps a través del grupo y no necesita ningún token. Consulta [Otras apps del grupo](offsite-recovery.md#fortress).
 
 ## Sistema {#system}
 

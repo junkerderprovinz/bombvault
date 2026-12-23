@@ -12,7 +12,7 @@ const PAGE_MAP = readFileSync(join(PAGES_DIR, "index.ts"), "utf8");
 /** A page's source followed by that of each section it mounts, since a
  *  section's cards stand on the page like its own. */
 function withSections(source: string): string {
-  const sections = [...source.matchAll(/<([A-Z][A-Za-z]*Cards)\b/g)]
+  const sections = [...source.matchAll(/<([A-Z][A-Za-z]*Cards?)\b/g)]
     .map(([, name]) => join(SECTIONS_DIR, `${name}.tsx`))
     .filter((file) => existsSync(file))
     .map((file) => readFileSync(file, "utf8"));

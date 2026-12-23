@@ -94,7 +94,7 @@ export function runTargetText(t: ReturnType<typeof useT>["t"], run: Run): string
     return t("run.targetKey");
   }
   if (run.targetId === FORTRESS_TARGET_ID) {
-    return t("fortress.title");
+    return t("instances.fortressApps");
   }
   return run.target || `${run.targetId.slice(0, 12)}…`;
 }

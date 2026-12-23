@@ -14,7 +14,7 @@ import { DISK_ADD_PATH, DISK_IMAGES, diskFree } from "../lib/backupList";
 import { withinBase } from "../lib/base";
 import { useT } from "../lib/i18n";
 import { emergencyPath } from "../lib/restorePlan";
-import { Choice, refusalText } from "./settings/pairing/PhraseCard";
+import { Choice, refusalText } from "./settings/pairing/ThisInstanceCard";
 import { usePhraseEntry } from "./settings/pairing/PhraseInput";
 
 /** StartCard is BombVault's sign-in card, the way into this computer's
@@ -137,7 +137,7 @@ export function FirstStart({ onDone }: { onDone: () => void }) {
 /** JoinScreen takes the twelve words of the server, in the field the
  *  server's own Pairing page uses. */
 function JoinScreen({ onJoined, onSkip, back }: { onJoined: (group: GroupState) => void; onSkip: () => void; back: ReactNode }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const id = useId();
   const [busy, setBusy] = useState(false);
 
@@ -145,7 +145,7 @@ function JoinScreen({ onJoined, onSkip, back }: { onJoined: (group: GroupState) 
     setBusy(true);
     try {
       const res = await joinGroup(phrase);
-      if (!res.ok) return refusalText(t, lang, res);
+      if (!res.ok) return refusalText(t, res);
       onJoined(res);
       return null;
     } catch {

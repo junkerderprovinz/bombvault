@@ -101,13 +101,11 @@ describe("the settings search index", () => {
     }
   );
 
-  it("indexes the retention card's pointer to the storage locations and its link", () => {
-    const source = readFileSync(join(HERE, "sections", "RetentionCards.tsx"), "utf8");
-    const rows = SETTINGS_INDEX.storage.find((c) => c.title === "storage.keep.title")?.rows ?? [];
-    for (const key of ["settings.retentionWhere", "storage.rules.open"] as const) {
-      expect(source).toContain(`"${key}"`);
-      expect(rows).toContainEqual({ key });
-    }
+  it("indexes the one row of the retention card", () => {
+    const source = readFileSync(join(HERE, "..", "..", "components", "RetentionPreview.tsx"), "utf8");
+    const row = { key: "retentionPreview.title", hint: "retentionPreview.hint" } as const;
+    expect(source).toContain(`label={t("${row.key}")} hint={t("${row.hint}")}`);
+    expect(SETTINGS_INDEX.storage.find((c) => c.title === "storage.keep.title")?.rows).toEqual([row]);
   });
 
   it("lists no card twice on one page", () => {

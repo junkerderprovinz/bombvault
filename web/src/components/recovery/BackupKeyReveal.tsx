@@ -46,7 +46,7 @@ export function BackupKeyReveal() {
 
   if (key === null)
     return (
-      <div className="flex flex-col items-start gap-2">
+      <div className="flex flex-col items-start gap-2 max-md:items-end">
         <ConfirmButton
           label={t("backupKey.show")}
           labelKey={null}
@@ -65,7 +65,7 @@ export function BackupKeyReveal() {
     );
 
   return (
-    <div className="flex max-w-full flex-wrap items-center gap-2">
+    <div className="flex max-w-full flex-wrap items-center gap-2 max-md:justify-end">
       <input
         readOnly
         value={inBlocks(key)}

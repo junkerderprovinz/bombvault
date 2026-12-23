@@ -50,7 +50,7 @@ Una sección con calendario propio no se vuelve a copiar en la copia total, así
 
 **Orden** fija el orden en que las ejecuciones programadas y la copia total copian contenedores y VMs. Arrastra un elemento a su sitio o usa las flechas, y cada movimiento se guarda al instante. Los elementos que dejes sin ordenar se copian empezando por los más atrasados. Una copia suelta a mano no se ve afectada.
 
-**Reinicio tras la copia de seguridad** en la misma tarjeta cubre los contenedores que **Detener otros contenedores** paró durante una copia. Vuelven a arrancar en su orden de dependencias, y con **Esperar a que las dependencias estén sanas antes de iniciar el siguiente** cada uno tiene que informar de que está sano o en ejecución antes de que arranque el siguiente. **Tiempo de espera de salud por contenedor (segundos)** limita la espera, 120 por defecto, en un rango de 5 a 3600.
+Reinicio tras la copia de seguridad en la misma tarjeta cubre los contenedores que **Detener otros contenedores** paró durante una copia. Vuelven a arrancar en su orden de dependencias, y con **Esperar a que las dependencias estén sanas antes de iniciar el siguiente** cada uno tiene que informar de que está sano o en ejecución antes de que arranque el siguiente. **Tiempo de espera de salud por contenedor (segundos)** limita la espera, 120 por defecto, en un rango de 5 a 3600.
 
 ## Instantánea en vez de parada {#snapshot-instead-of-stop}
 

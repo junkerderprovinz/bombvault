@@ -30,7 +30,7 @@ import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { InstanceWindow } from "../instances/InstanceWindow";
-import { Card } from "./shared";
+import { Card, CardFoot } from "./shared";
 import { EmptyArt } from "../../components/emptyArt";
 
 const KEEP_SAVE_MS = 600;
@@ -383,9 +383,9 @@ export function SnapshotPlansCard({ hueIndex }: { hueIndex: number }) {
           ))}
         </ul>
       )}
-      <div className="flex justify-end">
+      <CardFoot>
         <Button label={t("hostSnap.plans.add")} labelKey="hostSnap.plans.add" glyph={<IconAdd />} tone="subtle" onClick={() => setAdding(true)} />
-      </div>
+      </CardFoot>
       {adding && (
         <AddPlanWindow
           onClose={() => setAdding(false)}

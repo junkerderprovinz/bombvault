@@ -17,6 +17,11 @@ const api = vi.hoisted(() => ({
   listStorageLocations: vi.fn(),
 }));
 
+vi.mock("./SnapshotPlansCard", async () => {
+  const { Card } = await import("./shared");
+  return { SnapshotPlansCard: () => <Card title="Plans">{null}</Card> };
+});
+
 vi.mock("../../lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../lib/api")>()),
   ...api,
@@ -24,8 +29,9 @@ vi.mock("../../lib/api", async (importOriginal) => ({
 
 const { InstancesPage } = await import("./pages/InstancesPage");
 const { RestorePage } = await import("./pages/RestorePage");
+const { SnapshotsPage } = await import("./pages/SnapshotsPage");
 const { SystemPage } = await import("./pages/SystemPage");
-const { SidebarCard, PageLinkCard } = await import("./SidebarTile");
+const { PageLinkCard } = await import("./SidebarTile");
 const { dismissedNoticeCount, restoreNotices } = await import("../../lib/notice");
 
 const PINS = "bombvault.navPins";
@@ -105,6 +111,11 @@ function card(title: string): HTMLElement {
   return el;
 }
 
+/** The titles of the page's cards from top to bottom, null for one without. */
+function cardTitles(): (string | null)[] {
+  return [...document.querySelectorAll(".glim-notch-card")].map((el) => el.getAttribute("data-search-card"));
+}
+
 function entry(over: Partial<RegistryAuthEntry>): RegistryAuthEntry {
   return { host: "", username: "", token: "", tokenSet: true, kind: "", ...over };
 }
@@ -151,6 +162,14 @@ describe("the Instances tile", () => {
     expect(JSON.parse(localStorage.getItem(PINS) ?? "{}")).toEqual({ instances: false });
   });
 
+  it("holds the way to the page, the modules and the sidebar switch on one card", async () => {
+    await renderTile(InstancesPage);
+    expect(cardTitles()).toEqual([en["tile.instances.modules"]]);
+    const only = within(card(en["tile.instances.modules"]));
+    expect(only.getByRole("button", { name: en["instances.open"] })).toBeTruthy();
+    expect(only.getAllByRole("switch").at(-1)?.getAttribute("aria-label")).toBe(en["tile.sidebar.show"]);
+  });
+
   it("holds the three module switches under the names their tabs carry", async () => {
     await renderTile(InstancesPage);
     const modules = within(card(en["tile.instances.modules"]));
@@ -159,14 +178,6 @@ describe("the Instances tile", () => {
     }
     fireEvent.click(modules.getByRole("switch", { name: en["receiver.title"] }));
     expect(toggleDomainEnabled).toHaveBeenCalledWith("receiverEnabled", true);
-  });
-
-  it("says which modules are on in the row that opens the page", async () => {
-    await renderTile(InstancesPage, settings({ fleetEnabled: true, pullEnabled: true }));
-    expect(screen.getByText(`${en["instances.title"]}, ${en["pull.title"]}`)).toBeTruthy();
-    cleanup();
-    await renderTile(InstancesPage);
-    expect(screen.getByText(en["tile.instances.none"])).toBeTruthy();
   });
 
   it("opens the Instances page and leaves Pairing to its own tile", async () => {
@@ -179,12 +190,7 @@ describe("the Instances tile", () => {
 
 describe("the sidebar switch of Storage locations", () => {
   function Tile() {
-    return (
-      <>
-        <SidebarCard pin="storage" hueIndex={0} />
-        <PageLinkCard to="/storage" label={en["storage.title"]} sub="" glyph={null} hueIndex={1} />
-      </>
-    );
+    return <PageLinkCard to="/storage" label={en["storage.title"]} sub="" glyph={null} pin="storage" hueIndex={0} />;
   }
 
   it("starts on, takes the page out of the sidebar and still leads to it", async () => {
@@ -198,15 +204,29 @@ describe("the sidebar switch of Storage locations", () => {
   });
 });
 
+describe("the Snapshots tile", () => {
+  it("ends with one card that leads to the page and pins it to the sidebar", async () => {
+    await renderTile(SnapshotsPage);
+    expect(cardTitles()).toEqual(["Plans", null]);
+    const link = within(card(en["hostSnap.title"]));
+    fireEvent.click(link.getByRole("switch", { name: en["tile.sidebar.show"] }));
+    expect(JSON.parse(localStorage.getItem(PINS) ?? "{}")).toEqual({ snapshots: true });
+    fireEvent.click(link.getByRole("button", { name: en["instances.open"] }));
+    expect(screen.getByTestId("where").textContent).toBe("/snapshots");
+  });
+});
+
 describe("the Restore tile", () => {
   const registries = () => within(card(en["settings.registriesTitle"]));
   const openPicker = () => fireEvent.click(registries().getByRole("button", { name: en["settings.registryAdd"] }));
   const dialog = () => within(screen.getByRole("dialog"));
 
-  it("leads to the Restore page and points to Verify for the trial restore", async () => {
+  it("ends with a card that leads to the Restore page and to Verify for the trial restore", async () => {
     await renderTile(RestorePage);
-    expect(screen.getByRole("link", { name: en["activityLog.typeVerify"] }).getAttribute("href")).toBe("/settings/integrity");
-    fireEvent.click(screen.getByRole("button", { name: en["instances.open"] }));
+    expect(cardTitles()).toEqual([en["tile.restore.folders"], en["settings.registriesTitle"], en["tile.restore.emergency"]]);
+    const last = within(card(en["tile.restore.emergency"]));
+    expect(last.getByRole("link", { name: en["activityLog.typeVerify"] }).getAttribute("href")).toBe("/settings/integrity");
+    fireEvent.click(last.getByRole("button", { name: en["instances.open"] }));
     expect(screen.getByTestId("where").textContent).toBe("/restore");
   });
 
@@ -415,6 +435,11 @@ describe("the Restore tile", () => {
 });
 
 describe("the System tile", () => {
+  it("has a card for the settings file with the export encryption on it, and one for performance", async () => {
+    await renderTile(SystemPage);
+    expect(cardTitles()).toEqual([en["settingsIO.title"], en["tile.system.performance"]]);
+  });
+
   it("holds the cache limit and the cores as Performance, and saves a number typed into them", async () => {
     await renderTile(SystemPage);
     const performance = within(card(en["tile.system.performance"]));
@@ -432,7 +457,7 @@ describe("the System tile", () => {
 
   it("protects an export with a key from the export card", async () => {
     await renderTile(SystemPage);
-    const data = within(card(en["settingsIO.group.exportEncryption"]));
+    const data = within(card(en["settingsIO.title"]));
     fireEvent.click(data.getByRole("switch", { name: en["export.encrypt.enable"] }));
     expect(autoSaveField.mock.calls[0].slice(0, 2)).toEqual(["exportEncryptEnabled", true]);
     expect(data.queryByText(en["export.encrypt.recipients"])).toBeNull();
@@ -440,7 +465,7 @@ describe("the System tile", () => {
 
   it("asks for the recipients while the protection is on", async () => {
     await renderTile(SystemPage, settings({ exportEncryptEnabled: true }));
-    const data = within(card(en["settingsIO.group.exportEncryption"]));
+    const data = within(card(en["settingsIO.title"]));
     expect(data.getByText(en["export.encrypt.recipients"])).toBeTruthy();
     expect(data.getByText(en["export.encrypt.recipientsRequired"])).toBeTruthy();
     expect(data.queryByText(en["export.encrypt.recipientsHint"])).toBeNull();
@@ -453,7 +478,7 @@ describe("the System tile", () => {
 
     async function renderRecipients(recipients: string) {
       await renderTile(SystemPage, settings({ exportEncryptEnabled: true, exportAgeRecipients: recipients }));
-      return card(en["settingsIO.group.exportEncryption"]);
+      return card(en["settingsIO.title"]);
     }
     const notice = (box: HTMLElement) => box.querySelector<HTMLElement>('[data-glim="Notice"]');
 

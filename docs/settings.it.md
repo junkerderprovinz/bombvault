@@ -12,7 +12,7 @@ Questa pagina elenca ogni riquadro e le sue schede, e rimanda alla pagina che sp
 ## Generale {#general}
 
 - **Sezioni** attiva o disattiva ogni sezione: **Container**, **VM**, **Flash**, **Cartelle**, **Dataset ZFS** e **Auto-backup**. Una sezione disattivata non viene salvata da nessuna pianificazione, compreso il piano proprio di un elemento, e i suoi elementi non contano. **Esegui backup ora** funziona comunque. **Flash** compare solo su Unraid.
-- **Container** contiene ciò che vale per ogni container, come i **Dump automatici dei database**. Tutto ciò che riguarda un singolo container sta nella sua pagina. Vedi [Dump dei database](backups.md#database-dumps).
+    - **Dump automatici dei database** vale per ogni container. Tutto ciò che riguarda un singolo container sta nella sua pagina. Vedi [Dump dei database](backups.md#database-dumps).
 
 ## Aspetto {#look}
 
@@ -24,16 +24,16 @@ BombVault tiene l'aspetto sul server. Un browser che arriva per la prima volta l
 
 ## Calendario {#schedule}
 
-**Settimana**, **Backup completo** con **Quando vengono eseguiti i backup**, **Recupera i backup mancati dopo l'avvio** e **Comandi prima e dopo**, **Pianificazioni per sezione** con **Copie off-site per sezione**, **Elementi pianificati**, **Ordine** con **Riavvio dopo il backup**, **Snapshot invece dello stop**, **Aggiornamenti dopo il backup** e **Inattività prima del backup**. Vedi [Pianificazioni](schedules.md).
+**Settimana**, **Backup completo**, **Pianificazioni per sezione**, **Copie off-site per sezione**, **Elementi pianificati**, **Ordine**, **Container** e **Inattività prima del backup**. Vedi [Pianificazioni](schedules.md).
 
 ## Destinazioni {#storage-locations}
 
-- **Mostra anche nella barra laterale** fissa la pagina Destinazioni alla barra laterale.
 - L'elenco delle tue destinazioni, con **Aggiungi destinazione**. Un clic apre la pagina di una destinazione, vedi [La pagina di una destinazione](offsite-recovery.md#location-page).
+    - **Mostra anche nella barra laterale** fissa la pagina Destinazioni alla barra laterale.
 - **Credenziali**: le credenziali salvate con la stella della predefinita, vedi [Credenziali](offsite-recovery.md#sign-ins).
 - **Destinazioni per sezione**: il flusso 3-2-1, in cui ogni linea è un interruttore, vedi [Valori predefiniti per sezione](offsite-recovery.md#placement-defaults).
 - **Repository**: repository creati per singoli elementi, vedi [Destinazioni per elemento](offsite-recovery.md#placement).
-- **Per quanto tempo conservare** rimanda alle destinazioni, dove si imposta la conservazione, e **Anteprima** mostra **Cosa rimuoverebbe la prossima esecuzione**, per repository e per elemento, prima che accada. Non cambia nulla e non blocca nulla, quindi risponde anche mentre gira un backup.
+- **Per quanto tempo conservare** mostra **Cosa rimuoverebbe la prossima esecuzione**, per repository e per elemento, prima che accada. Non cambia nulla e non blocca nulla, quindi risponde anche mentre gira un backup.
 - **Copie off-site**: una riga per sezione con **Prova connessione**, **Replica ora** e **Configura** o **Modifica**, vedi [Copie off-site](offsite-recovery.md#off-site-copies).
 - **Larghezza di banda off-site**: **Limite upload (KiB/s)** e **Limite download (KiB/s)** per ogni copia. 0 significa illimitato.
 
@@ -41,10 +41,10 @@ La scheda **Streaming**, che abbassa il limite di upload mentre Plex, Jellyfin o
 
 ## Ripristino {#restore}
 
-- Un link alla pagina **Ripristino**.
 - **Cartelle di ripristino**: la **Cartella di ripristino predefinita** per un ripristino in una cartella, con **Sottocartella per sezione** e un'**Eccezione** per sezione. Vedi [Dove va un ripristino in una cartella](restore.md#folders).
 - **Registry dei container**: credenziali per registry privati, come un'immagine `ghcr.io` riservata agli sponsor. Un ripristino le usa per scaricare un'immagine mancante, e un aggiornamento dopo il backup per cercarne una più recente. Le immagini pubbliche si scaricano senza. **Aggiungi registry** offre registry pubblici, self-hosted, quelli di un provider cloud e **Altro registry** per qualsiasi indirizzo.
 - **Per le emergenze**: **Scarica il kit di ripristino**, che richiede una password di accesso. Vedi [Kit di ripristino](offsite-recovery.md#recovery-kit).
+    - Un link alla pagina **Ripristino**.
 
 ## Notifiche {#notifications}
 
@@ -70,13 +70,13 @@ Diverse cose richiedono una password di accesso, come il kit di ripristino e i d
 
 ## Istanze {#instances}
 
-- **Mostra anche nella barra laterale** fissa la pagina Istanze alla barra laterale.
 - **Più server** attiva le parti di un gruppo: **Istanze**, la pagina con una scheda per ogni membro, **Ricevitore** e **Prelievo**. Vedi [Istanze e ruoli](offsite-recovery.md#roles).
-- Un link alla pagina Istanze, con le parti attive.
+    - Un link alla pagina Istanze, con le parti attive.
+    - **Mostra anche nella barra laterale** fissa la pagina Istanze alla barra laterale.
 
 ## Associazione {#pairing}
 
-**Associazione** con le schede dei passaggi e **Genera frase** o **Inserisci frase**. Quando BombVault ha una frase, la scheda **Fortezza** contiene il nome di questa istanza, **Mostra la frase**, **Cambia** e **Lascia**, e le stesse parole fanno entrare le tue istanze, i tuoi telefoni e le altre app della famiglia. **Lascia la fortezza** fa uscire questa istanza dalla fortezza per ora dopo una seconda pressione, e **Rientra** la riporta dentro. **Lascia** si trova sotto **Questo server nel gruppo** ed esce anche dal gruppo. Sotto vengono i dispositivi in attesa di **Approva**, i membri nelle schede della pagina Istanze, le altre app della fortezza con un interruttore per ogni permesso tra le app e **Restituisci i backup alle app**, e la scheda **Relay** con le sue tre forme e **Cosa vede il relay**. Vedi [Associare le istanze](offsite-recovery.md#pairing) e [La fortezza](offsite-recovery.md#fortress).
+**Associazione** con le schede dei passaggi e **Genera frase** o **Inserisci frase**. Quando BombVault ha una frase, la scheda **Questa istanza** contiene il suo nome, **Mostra la frase** e **Cambia**, e le stesse parole fanno entrare le tue istanze, i tuoi telefoni e le altre app della famiglia. **Lascia il gruppo** toglie BombVault dal gruppo, e l'associazione con gli altri tuoi dispositivi e app finisce. Sotto vengono i dispositivi in attesa di **Approva**, i membri nelle schede della pagina Istanze, le altre app del gruppo con un interruttore per ogni permesso tra le app e **Restituisci i backup alle app**, e la scheda **Relay** con le sue tre forme e **Cosa vede il relay**. Vedi [Associare le istanze](offsite-recovery.md#pairing) e [Altre app del gruppo](offsite-recovery.md#fortress).
 
 ## Integrazioni {#integrations}
 
@@ -90,7 +90,7 @@ Diverse cose richiedono una password di accesso, come il kit di ripristino e i d
 
 - **App Android**: l'APK per la release che gira sul tuo server con un codice QR, e la scheda su F-Droid. Vedi [App Android](android.md#install).
 - **ParleyPort**: il container relay con il suo template Unraid e il comando Docker che lo avvia.
-- **TollRoll**: un solo riquadro nella Dashboard di Unraid per BombVault e le altre app della tua fortezza. Installalo da Community Applications e fallo entrare nella fortezza. Legge le app attraverso la fortezza e non ha bisogno di token. Vedi [La fortezza](offsite-recovery.md#fortress).
+- **TollRoll**: un solo riquadro nella Dashboard di Unraid per BombVault e le altre app del tuo gruppo. Installalo da Community Applications e fallo entrare nel gruppo. Legge le app attraverso il gruppo e non ha bisogno di token. Vedi [Altre app del gruppo](offsite-recovery.md#fortress).
 
 ## Sistema {#system}
 

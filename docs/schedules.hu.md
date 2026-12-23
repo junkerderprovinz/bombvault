@@ -50,7 +50,7 @@ Az **Ütemezett elemek** szakaszonként megmondja, hány elem vesz részt, péld
 
 A **Sorrend** azt állítja be, milyen sorrendben menti az ütemezett futás és a teljes mentés a konténereket és a VM-eket. Húzz egy elemet a helyére, vagy használd a nyilakat, és minden mozdulat azonnal mentődik. A rendezetlenül hagyott elemeket a legrégebben mentettel kezdve menti. Egy kézi egyedi mentést ez nem érint.
 
-Az **Újraindítás biztonsági mentés után** ugyanazon a kártyán azokat a konténereket érinti, amelyeket a **Más konténerek leállítása** leállított egy mentés alatt. Ezek a függőségi sorrendjükben indulnak újra, és a **Várakozás, amíg a függőségek egészségesek lesznek, mielőtt a következő elindul** esetén mindegyiknek egészségesnek vagy futónak kell jelentkeznie, mielőtt a következő indul. Az **Egészség-időkorlát konténerenként (másodperc)** korlátozza a várakozást, alapértelmezés szerint 120, 5 és 3600 közötti tartományban.
+Az Újraindítás biztonsági mentés után ugyanazon a kártyán azokat a konténereket érinti, amelyeket a **Más konténerek leállítása** leállított egy mentés alatt. Ezek a függőségi sorrendjükben indulnak újra, és a **Várakozás, amíg a függőségek egészségesek lesznek, mielőtt a következő elindul** esetén mindegyiknek egészségesnek vagy futónak kell jelentkeznie, mielőtt a következő indul. Az **Egészség-időkorlát konténerenként (másodperc)** korlátozza a várakozást, alapértelmezés szerint 120, 5 és 3600 közötti tartományban.
 
 ## Pillanatkép leállítás helyett {#snapshot-instead-of-stop}
 

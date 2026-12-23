@@ -85,8 +85,8 @@ A built-in MCP server lets an assistant read backup status, coverage, run histor
 ## Apps and companions {#apps}
 
 - **Android app**: backs up your phone, with or without a server, and controls the servers of your group. [Android app](android.md)
-- **The fortress**: BombVault joins the other apps of the family. ShipLog and TowerTorch ask for a backup before they change a container, FireSquire checks when the flash was last backed up, and apps that can back themselves up hand that backup to BombVault. [The fortress](offsite-recovery.md#fortress)
-- **TollRoll**: one tile on the Unraid Dashboard for BombVault and the other apps of your fortress. [Apps](settings.md#apps)
+- **Other apps in the group**: BombVault joins the other apps of the family. ShipLog and TowerTorch ask for a backup before they change a container, FireSquire checks when the flash was last backed up, and apps that can back themselves up hand that backup to BombVault. [Other apps in the group](offsite-recovery.md#fortress)
+- **TollRoll**: one tile on the Unraid Dashboard for BombVault and the other apps of your group. [Apps](settings.md#apps)
 - **Embeddable activity log** for dashboards such as Homepage or Heimdall. [Dashboard widget](api.md#dashboard-widget)
 
 ## Other {#other}
