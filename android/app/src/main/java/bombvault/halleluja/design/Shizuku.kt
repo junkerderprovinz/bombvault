@@ -61,7 +61,8 @@ object ShizukuAccess {
             if (!granted()) runCatching { Shizuku.requestPermission(REQUEST_CODE) }
             return
         }
-        val app = manager(context)?.let(context.packageManager::getLaunchIntentForPackage) ?: return
+        // A fork can hold the original package name with a helper that has no page to open.
+        val app = MANAGERS.firstNotNullOfOrNull(context.packageManager::getLaunchIntentForPackage) ?: return
         context.startActivity(app)
     }
 
