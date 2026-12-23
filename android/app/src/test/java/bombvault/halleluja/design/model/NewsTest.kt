@@ -56,4 +56,27 @@ class NewsTest {
     fun anythingButAWebAddressStaysText() {
         assertEquals(listOf(NoteBlock.Text(listOf(NoteSpan("here")))), noteBlocks("[here](javascript:alert)"))
     }
+
+    @Test
+    fun textBetweenBackticksIsCodeAlsoInsideBold() {
+        val text = "Under `/config`.\n**Set `KEY` as the [guide](https://example.org) says.** Skips `**/cache/**`."
+        assertEquals(
+            listOf(
+                NoteBlock.Text(listOf(NoteSpan("Under "), NoteSpan("/config", code = true), NoteSpan("."))),
+                NoteBlock.Text(
+                    listOf(
+                        NoteSpan("Set ", strong = true),
+                        NoteSpan("KEY", strong = true, code = true),
+                        NoteSpan(" as the ", strong = true),
+                        NoteSpan("guide", strong = true, link = "https://example.org"),
+                        NoteSpan(" says.", strong = true),
+                        NoteSpan(" Skips "),
+                        NoteSpan("**/cache/**", code = true),
+                        NoteSpan("."),
+                    ),
+                ),
+            ),
+            noteBlocks(text),
+        )
+    }
 }

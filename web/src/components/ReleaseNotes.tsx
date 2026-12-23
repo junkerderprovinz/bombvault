@@ -17,18 +17,24 @@ function safeHref(url: string): string | null {
   return /^(https?:|mailto:)/i.test(u) ? u : null;
 }
 
-// renderInline turns **bold** and [text](url) into React nodes; everything else
-// stays plain text, which React escapes.
+// renderInline turns `code`, **bold** and [text](url) into React nodes;
+// everything else stays plain text, which React escapes.
 function renderInline(text: string, keyBase: string): ReactNode[] {
   const nodes: ReactNode[] = [];
-  const re = /\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*/g;
+  const re = /`([^`]+)`|\[([^\]]+)\]\(([^)]+)\)|\*\*((?:`[^`]+`|[^*`])+)\*\*/g;
   let last = 0;
   let i = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) nodes.push(text.slice(last, m.index));
-    if (m[0].startsWith("[")) {
-      const href = safeHref(m[2]);
+    if (m[1]) {
+      nodes.push(
+        <code key={`${keyBase}-c${i}`} className="font-mono text-stone-text">
+          {m[1]}
+        </code>
+      );
+    } else if (m[2]) {
+      const href = safeHref(m[3]);
       if (href) {
         // A plain link rather than a Badge, since it sits mid-sentence.
         nodes.push(
@@ -41,16 +47,16 @@ function renderInline(text: string, keyBase: string): ReactNode[] {
             // body text; text-accentText meets 4.5:1.
             className="text-accentText underline hover:no-underline"
           >
-            {m[1]}
+            {m[2]}
           </a>
         );
       } else {
-        nodes.push(m[1]);
+        nodes.push(m[2]);
       }
     } else {
       nodes.push(
         <strong key={`${keyBase}-b${i}`} className="font-semibold text-stone-text">
-          {m[3]}
+          {renderInline(m[4], `${keyBase}-b${i}`)}
         </strong>
       );
     }
