@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.update
 /** The parts of an app the person can bring back, with the part the engine calls each. */
 enum class Part(val engine: String) { App("apk"), Data("data"), Protected("devdata"), Shared("extdata"), Media("media") }
 
+/** The part with the permissions, which the person never picks on its own. */
+internal const val PERMISSIONS = "perms"
+
 /** What a restore covers: one of the three lots, or what the person marked. */
 enum class Scope { Apps, Folders, All, Picked }
 
@@ -24,10 +27,16 @@ data class Sheet(
     val packages: List<String>,
     val folders: List<FolderStand>,
     val wifi: Boolean,
+    /** The newest backup of each record of the phone that comes back. */
+    val records: List<AppVersion>,
     /** The parts the chosen backup holds for these apps. */
     val held: Set<Part>,
     val parts: Set<Part> = emptySet(),
     val deviceIds: Boolean = false,
+    /** The apps whose installer in the backup does not run on this phone. */
+    val unfit: Set<String> = emptySet(),
+    /** Those of [unfit] the phone does not have, so their data has no app to go into. */
+    val homeless: Set<String> = emptySet(),
     /** The folder below shared storage that takes the files of the apps and folders, or null for where they came from. */
     val target: String? = null,
     val phase: Phase = Phase.Choose,
@@ -36,8 +45,12 @@ data class Sheet(
 ) {
     enum class Phase { Choose, Running, Done, Error }
 
-    val count: Int get() = packages.size + folders.size + if (wifi) 1 else 0
-    val ready: Boolean get() = packages.isNotEmpty() && parts.isNotEmpty() || folders.isNotEmpty() || wifi
+    val count: Int get() = packages.size + folders.size + records.size + if (wifi) 1 else 0
+    val ready: Boolean get() = packages.any { p -> parts.any { brings(p, it) } } || folders.isNotEmpty() || wifi || records.isNotEmpty()
+
+    /** Whether [part] of [packageName] comes back. A folder takes everything, the phone only what it can run. */
+    fun brings(packageName: String, part: Part): Boolean =
+        part in parts && (target != null || packageName !in unfit || part != Part.App && packageName !in homeless)
 }
 
 data class RestoreUi(
@@ -53,6 +66,8 @@ data class RestoreUi(
     val installed: Map<String, Long> = emptyMap(),
     val root: Boolean = false,
     val wifi: WifiState = WifiState(0, 0),
+    /** The newest backup of each record of the phone, empty without root, which they need to come back. */
+    val records: Map<PhoneRecord, AppVersion> = emptyMap(),
     val sheet: Sheet? = null,
 ) {
     val run: BackupRun? get() = runs.getOrNull(chosen)
@@ -81,7 +96,7 @@ data class RestoreUi(
 }
 
 /** What Wiederherstellen shows: the backups the engine holds and the way back. */
-class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
+class RestoreModel(private val api: EngineApi, private val store: PhoneStore, private val phone: ThisPhone) {
     private val ui = MutableStateFlow(RestoreUi(sheet = store.restoreProblem.takeIf { it.isNotEmpty() }?.let(::untold)))
     val state: StateFlow<RestoreUi> = ui
 
@@ -89,9 +104,11 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
         try {
             val status = api.status()
             val apps = api.apps().associateBy { it.packageName }
-            val versions = api.allVersions().filter { it.part != RestoreUi.WIFI }.groupBy { it.packageName }
+            val all = api.allVersions()
+            val records = PhoneRecord.entries.mapNotNull { r -> all.filter { it.part == r.engine }.maxByOrNull { it.at }?.let { r to it } }.toMap()
+            val versions = all.filter { it.part != RestoreUi.WIFI && PhoneRecord.of(listOf(it.part)).isEmpty() }.groupBy { it.packageName }
             val folders = api.fileSets().flatMap { set ->
-                api.snapshots(set.id).map { FolderStand(set.id, set.name, set.path.trim('/'), it.id, it.at, it.bytes) }
+                api.snapshots(set.id).map { FolderStand(set.id, set.name, set.path.trim('/'), it.id, it.at, it.bytes, it.protected) }
             }
             val noted = api.phoneRuns(EVENTS)
             val runs = backupRuns(versions, folders, noted)
@@ -101,7 +118,8 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
                 it.copy(
                     loaded = true, problem = null, runs = runs, events = events, phoneRuns = noted,
                     labels = versions.mapValues { (id, all) -> apps[id] ?: gone(id, all) }, installed = apps.mapValues { (_, a) -> a.versionCode },
-                    root = status.root, wifi = wifi, chosen = it.chosen.coerceIn(0, (runs.size - 1).coerceAtLeast(0)),
+                    root = status.root, wifi = wifi, records = if (status.root) records else emptyMap(),
+                    chosen = it.chosen.coerceIn(0, (runs.size - 1).coerceAtLeast(0)),
                 )
             }
         } catch (e: EngineRefused) {
@@ -116,15 +134,26 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
 
     fun choose(i: Int) = ui.update { it.copy(chosen = i) }
 
+    /** Writes [note] on the chosen backup and protects what it wrote, or gives that free again. */
+    suspend fun change(note: String, protected: Boolean) {
+        val run = ui.value.run ?: return
+        api.changeBackup(
+            run.by?.id.orEmpty(), run.ownVersions.map { it.id }, run.ownFolders.associate { it.setId to it.snapshotId },
+            note.takeIf { run.by != null }, protected.takeIf { it != run.protected },
+        )
+        refresh()
+    }
+
     /** Chooses the backup that ended [at], if it is still there. */
     fun chooseAt(at: Long) = ui.update { s -> s.runs.indexOfFirst { it.at == at }.takeIf { it >= 0 }?.let { s.copy(chosen = it) } ?: s }
 
-    /** Opens the window for a lot, or for what is [picked]: apps by package, folders by their set and the Wi-Fi networks by [RestoreUi.WIFI]. */
+    /** Opens the window for a lot, or for what is [picked]: apps by package, folders by their set, the Wi-Fi networks by [RestoreUi.WIFI] and records by their part. */
     fun open(scope: Scope, picked: Set<String> = emptySet()) = ui.update { s ->
         val run = s.run ?: return@update s
         val apps = scope == Scope.Apps || scope == Scope.All
         val folders = scope == Scope.Folders || scope == Scope.All
         val packages = run.packages.filter { apps || it in picked }
+        val unfit = run.versions.filter { it.part == Part.App.engine && it.packageName in packages && !phone.runs(it.minSdk, it.abis) }.map { it.packageName }.toSet()
         val held = Part.entries.filter { p -> run.versions.any { it.packageName in packages && it.part == p.engine } }.toSet()
         val usual = if (s.root) setOf(Part.App, Part.Data, Part.Protected, Part.Shared) else setOf(Part.App)
         s.copy(
@@ -133,9 +162,12 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
                 packages = packages,
                 folders = run.folders.filter { folders || it.setId in picked },
                 wifi = s.wifi.lastBackup > 0 && (scope == Scope.All || RestoreUi.WIFI in picked),
+                records = s.records.filter { (r, _) -> scope == Scope.All || r.engine in picked }.values.toList(),
                 held = held,
                 parts = held intersect usual,
                 deviceIds = s.root,
+                unfit = unfit,
+                homeless = unfit - s.installed.keys,
             ),
         )
     }
@@ -145,11 +177,11 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
         ui.update { it.copy(sheet = null) }
     }
 
-    fun togglePart(part: Part) = change { it.copy(parts = if (part in it.parts) it.parts - part else it.parts + part) }
+    fun togglePart(part: Part) = sheet { it.copy(parts = if (part in it.parts) it.parts - part else it.parts + part) }
 
-    fun toggleDeviceIds() = change { it.copy(deviceIds = !it.deviceIds) }
+    fun toggleDeviceIds() = sheet { it.copy(deviceIds = !it.deviceIds) }
 
-    fun target(path: String?) = change { it.copy(target = path) }
+    fun target(path: String?) = sheet { it.copy(target = path) }
 
     /** Brings back what the window lists. One thing that fails does not keep the rest from coming back. */
     suspend fun restore() {
@@ -157,7 +189,7 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
         val sheet = s.sheet ?: return
         val run = s.run ?: return
         store.restoreProblem = ""
-        change { it.copy(phase = Sheet.Phase.Running, percent = 0, problem = null) }
+        sheet { it.copy(phase = Sheet.Phase.Running, percent = 0, problem = null) }
         val failed = mutableListOf<String>()
         for (folder in sheet.folders) failed += problemOf("${folder.name}: ") { restoreFolder(folder, sheet.target) }
         if (sheet.wifi) {
@@ -166,10 +198,16 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
                 follow {}
             }
         }
+        if (sheet.records.isNotEmpty()) {
+            failed += problemOf {
+                api.restoreVersions(sheet.records.map { it.id })
+                follow {}
+            }
+        }
         // The device IDs of the apps restart the phone, which would cut off whatever came after them.
         if (sheet.packages.isNotEmpty() && sheet.parts.isNotEmpty()) failed += problemOf { restoreApps(s, sheet, run) }
         if (failed.isEmpty()) {
-            change { it.copy(phase = Sheet.Phase.Done, percent = 100) }
+            sheet { it.copy(phase = Sheet.Phase.Done, percent = 100) }
             return
         }
         val problem = failed.distinct().joinToString("\n")
@@ -186,10 +224,14 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
     }
 
     private suspend fun restoreApps(s: RestoreUi, sheet: Sheet, run: BackupRun) {
-        val parts = sheet.parts.map { it.engine } + if (s.root && sheet.target == null && Part.App in sheet.parts) listOf(PERMISSIONS) else emptyList()
-        val wanted = run.versions.filter { it.packageName in sheet.packages && it.part in parts }
+        val wanted = run.versions.filter { v ->
+            val part = Part.entries.firstOrNull { it.engine == v.part }
+            val permissions = v.part == PERMISSIONS && s.root && sheet.target == null
+            v.packageName in sheet.packages && if (permissions) sheet.brings(v.packageName, Part.App) else part != null && sheet.brings(v.packageName, part)
+        }
+        if (wanted.isEmpty()) return
         api.restoreVersions(wanted.map { it.id }, sheet.deviceIds && sheet.target == null, sheet.target)
-        follow { percent -> change { it.copy(percent = percent) } }
+        follow { percent -> sheet { it.copy(percent = percent) } }
     }
 
     private suspend fun follow(onPercent: (Int) -> Unit) {
@@ -218,13 +260,12 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
         }
     }
 
-    private fun untold(problem: String) = Sheet(Scope.Picked, emptyList(), emptyList(), wifi = false, held = emptySet(), phase = Sheet.Phase.Error, problem = problem)
+    private fun untold(problem: String) = Sheet(Scope.Picked, emptyList(), emptyList(), wifi = false, records = emptyList(), held = emptySet(), phase = Sheet.Phase.Error, problem = problem)
 
-    private inline fun change(to: (Sheet) -> Sheet) = ui.update { s -> s.sheet?.let { s.copy(sheet = to(it)) } ?: s }
+    private inline fun sheet(to: (Sheet) -> Sheet) = ui.update { s -> s.sheet?.let { s.copy(sheet = to(it)) } ?: s }
 
     private companion object {
         const val POLL_MS = 700L
         const val EVENTS = 200
-        const val PERMISSIONS = "perms"
     }
 }

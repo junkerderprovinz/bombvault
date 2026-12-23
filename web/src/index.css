@@ -6449,6 +6449,20 @@ a.glim-version-number {
   color: var(--stone-text-muted);
   pointer-events: none;
 }
+.glim-rate:has(input:disabled) .glim-rate-unit {
+  color: var(--off-text);
+}
+/* A unit that can be picked: the list's button stands at the end of the field,
+   where the steppers would be. */
+.glim-rate-pick {
+  --rate-arrows: 0.375rem;
+}
+.glim-rate-pick .glim-rate-input {
+  padding-inline-end: calc(var(--rate-arrows) + 4.25rem);
+}
+.glim-rate-pick .glim-rate-unit {
+  pointer-events: auto;
+}
 
 /* The parts of Select, Combobox and Slider. Their behaviour comes from Zag,
    which marks state with data attributes (data-state, data-highlighted,

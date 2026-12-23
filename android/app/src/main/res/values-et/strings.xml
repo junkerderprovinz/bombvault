@@ -13,6 +13,16 @@
     <string name="engine_channel">BombVault selles telefonis</string>
     <string name="engine_running">Valmis varundama. Puuduta avamiseks.</string>
     <string name="engine_stop">Lülita välja</string>
+    <string name="notice_kind_failed">Varundus ebaõnnestus</string>
+    <string name="notice_kind_overdue">Varundus hilineb</string>
+    <string name="notice_kind_comeback">Rakenduste andmed, mida tagasi tuua</string>
+    <string name="notice_failed">Viimase varundusega oli probleem</string>
+    <string name="notice_overdue">Sinu varundus on hiljaks jäänud</string>
+    <string name="notice_last">Viimase kuupäev: %1$s.</string>
+    <string name="notice_comeback">Tere tulemast tagasi, %1$s</string>
+    <string name="notice_comeback_sub">BombVaultil on selle rakenduse andmed veel alles, kuupäev: %1$s. Kas soovid need tagasi?</string>
+    <string name="notice_comeback_btn">Too tagasi</string>
+    <string name="notice_never">Sellel telefonil pole veel varukoopiat.</string>
     <string name="tile_running">Töötab, %1$d%%</string>
     <string name="tile_just_now">Äsja</string>
     <string name="tile_not_set_up">Veel seadistamata</string>

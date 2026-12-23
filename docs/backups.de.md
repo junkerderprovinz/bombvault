@@ -153,15 +153,15 @@ Ein fehlgeschlagener Dump lässt die Sicherung nicht fehlschlagen. Er erscheint 
 Eine Sicherung hält ihren Container an, daher kann eine geplante warten, solange jemand die App nutzt, und es von selbst später wieder versuchen. Die Karte **Wenn die App beschäftigt ist** auf dem Tab Einstellungen eines Containers richtet das ein:
 
 - **Aktivitätsprüfung** fragt vor einer geplanten Sicherung bei Plex, Jellyfin oder Emby nach, ob jemand zuschaut. Plex wird mit dem Token aus seiner eigenen `Preferences.xml` gefragt, du musst also nichts eingeben. Jellyfin und Emby brauchen einen **API-Schlüssel**, den du im Dashboard des Servers unter API-Schlüssel erstellst.
-- **Pausierte Sitzungen ignorieren nach (Min.)** lässt einen Film, der über Nacht pausiert ist, nicht mehr mitzählen.
+- **Pausierte Sitzungen ignorieren nach** lässt einen Film, der über Nacht pausiert ist, nicht mehr mitzählen.
 - **Sichern, wenn der Server nicht antwortet** legt fest, was passiert, wenn der Server nicht gefragt werden kann: An, dann läuft die Sicherung und das Protokoll sagt es. Aus, dann wartet sie, als würde jemand zuschauen.
-- **Warten, solange der Container Daten sendet** ist für Apps ohne so eine Prüfung gedacht, etwa einen Spieleserver oder einen Downloader. Die Sicherung wartet, solange der Container bei irgendeiner Messung in den letzten **Ruhig für (Min.)** Minuten mehr als **Beschäftigt ab (KiB/s)** gesendet hat.
-- **Erneut versuchen alle (Min.)**, **Nur in einem Zeitfenster versuchen** mit **Versuchen zwischen** und **Höchstens warten (Stunden)** legen fest, wie die Versuche ablaufen.
+- **Warten, solange der Container Daten sendet** ist für Apps ohne so eine Prüfung gedacht, etwa einen Spieleserver oder einen Downloader. Die Sicherung wartet, solange der Container bei irgendeiner Messung in den letzten **Ruhig für** Minuten mehr als **Beschäftigt ab** gesendet hat.
+- **Neuer Versuch alle**, **Nur in einem Zeitfenster versuchen** mit **Versuchen zwischen** und **Höchstens warten** legen fest, wie die Versuche ablaufen.
 - **Am Ende der Wartezeit** gibt entweder auf, wodurch die Sicherung unter **Braucht dich** mit **Erneut versuchen** erscheint, oder **Trotzdem sichern**.
 
 Eine wartende Sicherung wird als **Zurückgestellt** vermerkt, in Gelb, und der Rest des Laufs geht weiter. Die Übersicht, die Liste und der Eintrag zeigen sie mit dem nächsten Versuch, und die Meldung über Überfälliges und der Schutzstatus warten bis zu ihrer Frist darauf. Du bekommst eine Benachrichtigung, wenn sie zurückgestellt wird, und eine, wenn sie endet, nicht eine pro Versuch. Ein Versuch wartet, solange eine andere Sicherung läuft, und eine Wartezeit läuft nach einem Neustart weiter. Eine Sicherung, die du selbst startest, läuft immer sofort, ob mit **Jetzt sichern**, **Erneut versuchen**, einer Auswahl, der API oder MCP, und eine, die durchläuft, beendet eine anstehende Wartezeit.
 
-Der Tab Einstellungen des Containers hat außerdem einen älteren, einfacheren Weg: **Warten, bis die App ruht** mit **Höchstens warten (Stunden)**. Die Sicherung startet, sobald die App ruht, was die Karte **Ruhe vor der Sicherung** unter **Einstellungen, Zeitplan** festlegt. Die Mitglieder eines Compose-Stacks, die im selben Lauf fällig sind, warten gemeinsam, und die wartende Sicherung hält keine Sperre, die anderen Container kommen also voran.
+Der Tab Einstellungen des Containers hat außerdem einen älteren, einfacheren Weg: **Warten, bis die App ruht** mit **Höchstens warten**. Die Sicherung startet, sobald die App ruht, was die Karte **Ruhe vor der Sicherung** unter **Einstellungen, Zeitplan** festlegt. Die Mitglieder eines Compose-Stacks, die im selben Lauf fällig sind, warten gemeinsam, und die wartende Sicherung hält keine Sperre, die anderen Container kommen also voran.
 
 ![Die Karte Wenn die App beschäftigt ist eines Plex-Containers mit eingerichteter Aktivitätsprüfung.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![Die Karte Wenn die App beschäftigt ist eines Plex-Containers mit eingerichteter Aktivitätsprüfung.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ Die Gesamtsicherung läuft jede Nacht um 03:00. Niemand soll einen Film abbreche
 
 1. Öffne **Sicherungen**, dann den Eintrag `plex`, dann seinen Tab **Einstellungen**.
 2. Stelle in **Wenn die App beschäftigt ist** die **Aktivitätsprüfung** auf Plex. Du musst nichts eintippen.
-3. Setze **Pausierte Sitzungen ignorieren nach (Min.)** auf `30`, damit ein um Mitternacht pausierter Film um halb eins nicht mehr zählt.
+3. Setze **Pausierte Sitzungen ignorieren nach** auf `30` Min., damit ein um Mitternacht pausierter Film um halb eins nicht mehr zählt.
 4. Lass **Sichern, wenn der Server nicht antwortet** an.
-5. Setze **Erneut versuchen alle (Min.)** auf `15`.
+5. Setze **Neuer Versuch alle** auf `15` Min..
 6. Schalte **Nur in einem Zeitfenster versuchen** ein und setze **Versuchen zwischen** auf `22:00` und `06:00`.
-7. Setze **Höchstens warten (Stunden)** auf `3` und **Am Ende der Wartezeit** auf **Trotzdem sichern**.
+7. Setze **Höchstens warten** auf `3` Std. und **Am Ende der Wartezeit** auf **Trotzdem sichern**.
 
 Was in einer Nacht passiert, in der um 03:00 noch jemand schaut: BombVault fragt Plex, findet eine Sitzung, die läuft, und vermerkt die Sicherung als **Zurückgestellt** mit dem nächsten Versuch um 03:15. Die anderen Container des Laufs werden wie gewohnt gesichert. Wenn der Film um 04:10 endet, findet der Versuch um 04:15 Plex untätig und sichert es, und die Wartezeit endet mit einer Benachrichtigung. Würde der Film um 06:00 immer noch laufen, erreichte die Wartezeit ihr Ende und Plex würde trotzdem gesichert, seine Sicherungen liegen also nie mehr als drei Stunden zurück.
 

@@ -144,6 +144,7 @@ object Engine {
                     port = chosen,
                     appKey = EngineKey.hex(context),
                     libDir = File(context.applicationInfo.nativeLibraryDir),
+                    apk = context.applicationInfo.sourceDir,
                     storage = Environment.getExternalStorageDirectory().absolutePath,
                     root = root,
                     timeZone = TimeZone.getDefault().id,

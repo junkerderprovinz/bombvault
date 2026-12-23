@@ -10,12 +10,12 @@ import { InfoBubble } from "../InfoBubble";
 import { NumberSetting } from "./fields";
 import { Rows, SettingRow } from "./rows";
 
-const COUNTS: { label: TranslationKey; tip: TranslationKey }[] = [
+const COUNTS: { label: TranslationKey; tip: TranslationKey; unit?: TranslationKey }[] = [
   { label: "storage.keep.count.last", tip: "storage.keep.tip.last" },
-  { label: "storage.keep.count.daily", tip: "storage.keep.tip.daily" },
-  { label: "storage.keep.count.weekly", tip: "storage.keep.tip.weekly" },
-  { label: "storage.keep.count.monthly", tip: "storage.keep.tip.monthly" },
-  { label: "storage.keep.count.yearly", tip: "storage.keep.tip.yearly" },
+  { label: "storage.keep.count.daily", tip: "storage.keep.tip.daily", unit: "unitFields.unitDays" },
+  { label: "storage.keep.count.weekly", tip: "storage.keep.tip.weekly", unit: "unitFields.unitWeeks" },
+  { label: "storage.keep.count.monthly", tip: "storage.keep.tip.monthly", unit: "unitFields.unitMonths" },
+  { label: "storage.keep.count.yearly", tip: "storage.keep.tip.yearly", unit: "unitFields.unitYears" },
 ];
 
 /** The five counts of a rule, each saving itself after a pause in typing. */
@@ -32,9 +32,15 @@ export function KeepCountFields({
   return (
     <div className="flex flex-col gap-1.5">
       <Rows>
-        {COUNTS.map(({ label, tip }, i) => (
+        {COUNTS.map(({ label, tip, unit }, i) => (
           <SettingRow key={label} label={t(label)} hint={t(tip)}>
-            <NumberSetting label={t(label)} value={counts[i]} disabled={disabled} onCommit={(n) => onCommit(i, n)} />
+            <NumberSetting
+              label={t(label)}
+              value={counts[i]}
+              unit={unit && t(unit)}
+              disabled={disabled}
+              onCommit={(n) => onCommit(i, n)}
+            />
           </SettingRow>
         ))}
       </Rows>

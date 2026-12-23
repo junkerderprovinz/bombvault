@@ -25,6 +25,8 @@ class AppsTest {
         deviceProtectedDataDir = "/data/user_de/0/$name",
         lastUpdateTime = 1_700_000_000_000L,
         firstInstallTime = 1_600_000_000_000L,
+        minSdk = 26,
+        installer = "com.android.vending",
     )
 
     @Test
@@ -48,6 +50,13 @@ class AppsTest {
         val app = JSONArray(appsJson(listOf(row("org.example.app")))).getJSONObject(0)
         assertEquals(1_700_000_000_000L, app.getLong("lastUpdateTime"))
         assertEquals(1_600_000_000_000L, app.getLong("firstInstallTime"))
+    }
+
+    @Test
+    fun theListNamesWhatAnAppNeedsAndTheStoreItCameFrom() {
+        val app = JSONArray(appsJson(listOf(row("org.example.app")))).getJSONObject(0)
+        assertEquals(26, app.optInt("minSdk"))
+        assertEquals("com.android.vending", app.optString("installer"))
     }
 
     @Test

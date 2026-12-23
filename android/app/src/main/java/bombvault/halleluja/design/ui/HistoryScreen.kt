@@ -74,6 +74,7 @@ fun StandSheet(c: AppController, at: Long, close: () -> Unit) {
         FormRow(stringResource(R.string.ui_protected), stringResource(R.string.ui_protected_tip)) {
             if (run.protected) OkBadge(stringResource(R.string.ui_yes)) else GlimText(stringResource(R.string.ui_no), step = GlimTextStep.Subline)
         }
+        run.by?.note?.ifEmpty { null }?.let { GlimFieldRow(stringResource(R.string.ui_backup_note), it) }
         run.by?.error?.ifEmpty { null }?.let { GlimNotice(it, tone = GlimNoticeTone.Fail) }
     }
 }
@@ -85,7 +86,7 @@ private fun EventRow(c: AppController, event: Happened, labels: Map<String, AppE
     when (event) {
         is Happened.Backup -> ListRow(
             stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,
-            sub = listOfNotNull(time, savedBy(event.run), originOf(event.run), event.run.by?.error?.ifEmpty { null }).joinToString(" · "),
+            sub = listOfNotNull(time, savedBy(event.run), originOf(event.run), event.run.by?.note?.ifEmpty { null }, event.run.by?.error?.ifEmpty { null }).joinToString(" · "),
             onClick = { c.window = Window.Stand(event.at) },
         ) {
             if (event.run.by?.hasFailures == true) FailBadge(stringResource(R.string.ui_run_failed))

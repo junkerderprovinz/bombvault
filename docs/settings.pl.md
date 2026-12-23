@@ -35,7 +35,7 @@ BombVault trzyma wygląd na serwerze. Przeglądarka, która przychodzi pierwszy 
 - **Repozytoria**: repozytoria utworzone dla pojedynczych elementów, zobacz [Ustawienie dla elementu](offsite-recovery.md#placement).
 - **Jak długo przechowywać** pokazuje **Co usunęłoby następne uruchomienie**, dla każdego repozytorium i elementu, zanim to nastąpi. Niczego nie zmienia i niczego nie blokuje, więc odpowiada nawet podczas kopii.
 - **Kopie poza siedzibą**: jeden wiersz na sekcję z **Testuj połączenie**, **Replikuj teraz** i **Skonfiguruj** albo **Edytuj**, zobacz [Kopie poza siedzibą](offsite-recovery.md#off-site-copies).
-- **Przepustowość poza siedzibą**: **Limit wysyłania (KiB/s)** i **Limit pobierania (KiB/s)** dla każdej kopii. 0 znaczy bez limitu.
+- **Przepustowość poza siedzibą**: **Limit wysyłania** i **Limit pobierania** dla każdej kopii. 0 znaczy bez limitu.
 
 Karta **Streaming**, która obniża limit wysyłania, gdy Plex, Jellyfin lub Emby streamują, leży na samej stronie Miejsca docelowe.
 
@@ -53,7 +53,7 @@ Karta **Streaming**, która obniża limit wysyłania, gdy Plex, Jellyfin lub Emb
 ## Weryfikacja {#verify}
 
 - **Sprawdź kopie zapasowe**: wynik ostatniego `restic check` dla każdej sekcji, z **Odblokuj** i **Przytnij** pod **Więcej** w każdym wierszu. **Odblokuj** czyści starą blokadę i zostawia taką, która jest nadal odświeżana, a **Przytnij** stosuje reguły przechowywania na żądanie.
-- **Automatyczne kontrole**: zaplanowane sprawdzanie przywracania z **Próbka danych (%)** i celami testów, **Test uruchomienia**, który przywraca też jeden kontener do odizolowanej kopii i ją uruchamia, **Zaplanowana próba DR poza siedzibą** i **Sprawdzaj ochronę przed usunięciem**, czyli zaplanowany test manipulacji. Zobacz [Próby DR](offsite-recovery.md#dr-drills) i [Test manipulacji](offsite-recovery.md#tamper-test).
+- **Automatyczne kontrole**: zaplanowane sprawdzanie przywracania z **Próbka danych** i celami testów, **Test uruchomienia**, który przywraca też jeden kontener do odizolowanej kopii i ją uruchamia, **Zaplanowana próba DR poza siedzibą** i **Sprawdzaj ochronę przed usunięciem**, czyli zaplanowany test manipulacji. Zobacz [Próby DR](offsite-recovery.md#dr-drills) i [Test manipulacji](offsite-recovery.md#tamper-test).
 - **Anomalie**: wykrywanie, czułość i to, które znaleziska wysyłają wiadomość. Zobacz [Anomalie](anomalies.md).
 
 ## Bezpieczeństwo {#security}
@@ -95,7 +95,7 @@ Kilka rzeczy wymaga hasła logowania, jak zestaw odzyskiwania i depozyty kluczy.
 ## System {#system}
 
 - **Eksport / import ustawień**: cała Twoja konfiguracja jako przenośny plik JSON, z danymi logowania albo bez nich. Import najpierw pokazuje **Ten plik zawiera** i pomija linki do miejsc docelowych, których już nie ma. Gdy hasło logowania jest ustawione, plik jest nim zablokowany, a przełącznik **Dane logowania** decyduje, czy trafią do niego także one. Zobacz [Przenośne ustawienia](configuration.md#portable-settings-export-and-import).
-- **Wydajność**: **Wątki CPU (0 = wszystkie)**, **Limit rozmiaru pamięci podręcznej (MB, 0 = bez limitu)** dla pamięci podręcznej restic w `/config` i **Limit pamięci na kopię zapasową (MiB, 0 = brak)**, miękki limit, który spowalnia dużą kopię zamiast zabijać ją za brak pamięci.
+- **Wydajność**: **Wątki procesora**, **Limit rozmiaru pamięci podręcznej** dla pamięci podręcznej restic w `/config` i **Limit pamięci na kopię zapasową**, miękki limit, który spowalnia dużą kopię zamiast zabijać ją za brak pamięci.
 
 ## Info {#info}
 

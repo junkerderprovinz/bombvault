@@ -79,13 +79,13 @@ Aplikace kontejneru byla zaneprázdněná, takže jeho záloha čeká a sama se 
 - **Na Plex, Jellyfin ani Emby nikdy nepřijde dotaz.** BombVault se nejdřív zeptá serveru na vlastní adrese kontejneru, a když tam nic neodpoví, spustí curl nebo wget uvnitř kontejneru. Image bez obou se přes sebe samu zeptat nedá. Protokol to pak uvede. Se zapnutým **Zálohovat, když server neodpovídá** taková záloha stejně proběhne, s vypnutým čeká.
 - **Jellyfin nebo Emby odmítá.** Zkontroluj **Klíč API**. Vytvoříš ho v dashboardu serveru v části API keys.
 - **Plex odmítá.** BombVault čte token z `Preferences.xml` ve složce připojené na `/config`. Server, ke kterému se nikdo nikdy nepřihlásil, žádný token nemá a odpovídá jen tam, kde povoluje přístup bez tokenu.
-- **Pozastavený film nechá zálohu čekat celou noc.** Nastav **Ignorovat pozastavené relace po (min)**, třeba na 30.
-- **Kontrola provozu zálohu nikdy nepustí.** Zvyš **Zaneprázdněný od (KiB/s)** nad to, co kontejner odesílá, když ho nikdo nepoužívá. Hned po startu BombVaultu kontrola čeká, dokud kontejner nesleduje **V klidu po dobu (min)** minut.
+- **Pozastavený film nechá zálohu čekat celou noc.** Nastav **Ignorovat pozastavené relace po**, třeba na 30 min.
+- **Kontrola provozu zálohu nikdy nepustí.** Zvyš **Vytíženo od** nad to, co kontejner odesílá, když ho nikdo nepoužívá. Hned po startu BombVaultu kontrola čeká, dokud kontejner nesleduje **Klid po dobu** minut.
 - **Záloha v noci nikdy neproběhne.** S nastaveným oknem přicházejí pokusy jen uvnitř něj. Čekání, které dosáhne svého termínu mimo okno, skončí v termínu i tak.
 
 ## Velká záloha byla ukončena kvůli nedostatku paměti {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Nastav **Limit paměti na zálohu (MiB, 0 = žádný)** v kartě **Výkon** v **Nastavení, Systém** výrazně pod to, co smí kontejner použít. Blízko limitu restic častěji uvolňuje paměť, což stojí trochu rychlosti, takže záloha zpomalí, místo aby byla ukončena.
+Nastav **Limit paměti na jednu zálohu** v kartě **Výkon** v **Nastavení, Systém** výrazně pod to, co smí kontejner použít. Blízko limitu restic častěji uvolňuje paměť, což stojí trochu rychlosti, takže záloha zpomalí, místo aby byla ukončena.
 
 ## Obnova se přerušila dříve, než začala {#a-restore-aborted-before-it-started}
 

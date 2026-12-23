@@ -38,7 +38,8 @@ type Repo interface {
 // Protector is a Repo that can mark a snapshot as one a keep rule spares. The
 // snapshot may get a new id, which is returned.
 type Protector interface {
-	SetProtected(ctx context.Context, snapshot string, on bool) (string, error)
+	// SetProtected returns the new id of each of the snapshots.
+	SetProtected(ctx context.Context, snapshots []string, on bool) (map[string]string, error)
 }
 
 // Result is what one backed up part left in the repository.
@@ -75,6 +76,9 @@ type Engine struct {
 	// WifiStores are the files the saved Wi-Fi networks are read from. Nil
 	// means the places Android keeps them.
 	WifiStores []string
+	// APK is the app the engine came with, which holds the helper for the
+	// messages, calls and contacts.
+	APK string
 	// SSAIDFile replaces the system's file of per-app device IDs.
 	SSAIDFile string
 	// RestoreSSAID makes a restore of permissions queue the device ID the
@@ -95,6 +99,8 @@ type PartResult struct {
 	// Files is nil where nothing was counted, which includes the parts that
 	// are one file the engine writes itself.
 	Files *FileCounts `json:"-"`
+	// Facts are what the snapshot says about the app.
+	Facts Facts `json:"-"`
 	// Skipped is a part the app does not have, such as media of an app that
 	// never wrote any.
 	Skipped bool `json:"skipped,omitempty"`
@@ -111,31 +117,6 @@ type Report struct {
 // that part alone.
 func Tags(pkg string, part Part) []string {
 	return []string{"app:" + pkg, "app:" + pkg + ":" + string(part)}
-}
-
-const versionTag = "appversion:"
-
-// tagsOf are the tags of a part plus the version of the app, so another phone
-// that finds the backup knows it too. restic splits a tag at a comma.
-func tagsOf(app App, part Part) []string {
-	tags := Tags(app.Package, part)
-	if app.VersionCode == 0 {
-		return tags
-	}
-	return append(tags, fmt.Sprintf("%s%d:%s", versionTag, app.VersionCode, strings.ReplaceAll(app.VersionName, ",", " ")))
-}
-
-// VersionOf reads the version of the app out of the tags of a snapshot, zero
-// when they name none.
-func VersionOf(tags []string) (code int64, name string) {
-	for _, t := range tags {
-		if rest, ok := strings.CutPrefix(t, versionTag); ok {
-			num, name, _ := strings.Cut(rest, ":")
-			code, _ := strconv.ParseInt(num, 10, 64)
-			return code, name
-		}
-	}
-	return 0, ""
 }
 
 func (e *Engine) paths(app App, part Part) []string {
@@ -213,13 +194,16 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 		}
 	}
 	for _, part := range parts {
-		if part == PartPermissions || part == PartWifi {
+		if part == PartPermissions || slices.Contains(phoneParts, part) {
 			var res PartResult
 			var err error
-			if part == PartWifi {
-				res, err = e.backupWifi(ctx)
-			} else {
+			switch part {
+			case PartPermissions:
 				res, err = e.backupPermissions(ctx, app)
+			case PartWifi:
+				res, err = e.backupWifi(ctx)
+			default:
+				res, err = e.backupRecords(ctx, part)
 			}
 			if err != nil {
 				return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
@@ -238,22 +222,23 @@ func (e *Engine) BackupApp(ctx context.Context, app App, parts []Part) (Report, 
 			rep.Parts = append(rep.Parts, PartResult{Part: part, Skipped: true})
 			continue
 		}
+		tags := tagsOf(app, part)
 		excludes := cacheExcludes(paths, part)
 		since := time.Now()
-		res, err := e.Repo.Backup(ctx, paths, tagsOf(app, part), excludes)
+		res, err := e.Repo.Backup(ctx, paths, tags, excludes)
 		if err == nil && canWake && needsStop([]Part{part}) && writtenBetween(paths, excludes, since, time.Now()) {
 			canWake = false
 			// The torn copy goes first, or the second read would count its files against
 			// it, and a cancelled run must not leave it as the newest one.
 			_ = e.Repo.Drop(context.WithoutCancel(ctx), res.SnapshotID)
 			if err = e.forceStop(ctx, app); err == nil {
-				res, err = e.Repo.Backup(ctx, paths, tagsOf(app, part), excludes)
+				res, err = e.Repo.Backup(ctx, paths, tags, excludes)
 			}
 		}
 		if err != nil {
 			return rep, fmt.Errorf("%s: backing up %s: %w", app.Package, part, err)
 		}
-		rep.Parts = append(rep.Parts, PartResult{Part: part, Snapshot: res.SnapshotID, Bytes: res.Bytes, Files: res.Files})
+		rep.Parts = append(rep.Parts, PartResult{Part: part, Snapshot: res.SnapshotID, Bytes: res.Bytes, Files: res.Files, Facts: FactsOf(tags)})
 	}
 	return rep, nil
 }
@@ -304,7 +289,7 @@ func (e *Engine) RestoreApp(ctx context.Context, app App, parts []Part) error {
 // older version can be put back.
 func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]string) error {
 	var parts []Part
-	for _, part := range append(slices.Clone(AllParts), PartWifi) {
+	for _, part := range append(slices.Clone(AllParts), phoneParts...) {
 		if _, ok := snaps[part]; ok {
 			parts = append(parts, part)
 		}
@@ -339,6 +324,11 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 		case PartWifi:
 			if err := e.restoreWifi(ctx, snaps[part]); err != nil {
 				return err
+			}
+			continue
+		case PartMessages, PartCalls, PartContacts:
+			if err := e.restoreRecords(ctx, part, snaps[part]); err != nil {
+				return fmt.Errorf("%s: %w", displayName(app), err)
 			}
 			continue
 		}
@@ -538,7 +528,11 @@ func (e *Engine) install(ctx context.Context, app App, snapshot string) error {
 	if len(apks) == 0 {
 		return fmt.Errorf("%s: the APK backup holds no APK", app.Package)
 	}
-	out, err := e.Runner.Run(ctx, sysBin+"pm", "install-create", "-r", "-d")
+	create := []string{"install-create", "-r", "-d"}
+	if app.Installer != "" {
+		create = append(create, "-i", app.Installer)
+	}
+	out, err := e.Runner.Run(ctx, sysBin+"pm", create...)
 	if err != nil {
 		return fmt.Errorf("%s: starting the install: %w", app.Package, err)
 	}

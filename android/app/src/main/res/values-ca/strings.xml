@@ -13,6 +13,16 @@
     <string name="engine_channel">BombVault en aquest telèfon</string>
     <string name="engine_running">A punt per a còpies de seguretat. Toca per obrir.</string>
     <string name="engine_stop">Apaga</string>
+    <string name="notice_kind_failed">Còpia fallida</string>
+    <string name="notice_kind_overdue">Còpia endarrerida</string>
+    <string name="notice_kind_comeback">Dades d\'apps per recuperar</string>
+    <string name="notice_failed">L\'última còpia ha tingut un problema</string>
+    <string name="notice_overdue">La teva còpia va amb retard</string>
+    <string name="notice_last">L\'última té data %1$s.</string>
+    <string name="notice_comeback">Hola de nou, %1$s</string>
+    <string name="notice_comeback_sub">BombVault encara en té les dades amb data %1$s. Les vols recuperar?</string>
+    <string name="notice_comeback_btn">Recupera-les</string>
+    <string name="notice_never">Aquest mòbil encara no té cap còpia.</string>
     <string name="tile_running">En marxa, %1$d %%</string>
     <string name="tile_just_now">Ara mateix</string>
     <string name="tile_not_set_up">Encara sense configurar</string>

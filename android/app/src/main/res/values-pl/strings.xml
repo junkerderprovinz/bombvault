@@ -13,6 +13,16 @@
     <string name="engine_channel">BombVault na tym telefonie</string>
     <string name="engine_running">Gotowe do tworzenia kopii. Dotknij, aby otworzyć.</string>
     <string name="engine_stop">Wyłącz</string>
+    <string name="notice_kind_failed">Nieudana kopia</string>
+    <string name="notice_kind_overdue">Zaległa kopia</string>
+    <string name="notice_kind_comeback">Dane aplikacji do odzyskania</string>
+    <string name="notice_failed">Z ostatnią kopią był problem</string>
+    <string name="notice_overdue">Twoja kopia jest zaległa</string>
+    <string name="notice_last">Data ostatniej kopii: %1$s.</string>
+    <string name="notice_comeback">Witaj ponownie, %1$s</string>
+    <string name="notice_comeback_sub">BombVault nadal ma dane tej aplikacji. Ich data: %1$s. Chcesz je odzyskać?</string>
+    <string name="notice_comeback_btn">Odzyskaj</string>
+    <string name="notice_never">Ten telefon nie ma jeszcze kopii.</string>
     <string name="tile_running">Trwa, %1$d%%</string>
     <string name="tile_just_now">Przed chwilą</string>
     <string name="tile_not_set_up">Jeszcze nieskonfigurowane</string>

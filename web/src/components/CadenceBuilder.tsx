@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useT } from "../lib/i18n";
 import { isValidCronExpression, nextCronFires } from "../lib/cron";
 import { Selector } from "./Selector";
-import { NumberField } from "./NumberField";
+import { UnitField } from "./glim-local/UnitField";
 import { TimePicker } from "./TimePicker";
 import { tLtr } from "../lib/ltrFragments";
 import { dateLocale } from "../lib/dateLocale";
@@ -329,24 +329,18 @@ export function CadenceBuilder({
       )}
 
       {state.mode === "everyN" && (
-        // In a column too narrow for the label beside them, the field and its
-        // unit go under the label together.
         <div className={`flex flex-wrap items-center gap-3 ${end}`}>
-          <label className={subLabel}>{t("cadence.every")}</label>
-          <span className="flex flex-wrap items-center gap-2">
-            <NumberField
-              min={1}
-              value={state.intervalDays}
-              onChange={(e) => {
-                const n = parseInt(e.target.value, 10);
-                if (!isNaN(n) && n >= 1) update({ intervalDays: n });
-              }}
-              // A coarse pointer puts the steppers side by side, 64px of the
-              // field, so it widens to keep three digits in view.
-              className={`${inputCls} w-20 pointer-coarse:w-28`}
-            />
-            <span className="text-xs text-stone-textMuted group-disabled:text-off">{t("cadence.daysUnit")}</span>
-          </span>
+          <span className={subLabel}>{t("cadence.every")}</span>
+          <UnitField
+            well
+            min={1}
+            value={state.intervalDays}
+            label={t("cadence.every")}
+            unit={t("cadence.daysUnit")}
+            onChange={(n) => {
+              if (n >= 1) update({ intervalDays: n });
+            }}
+          />
         </div>
       )}
 

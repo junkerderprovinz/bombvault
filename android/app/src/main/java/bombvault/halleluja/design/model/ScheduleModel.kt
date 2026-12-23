@@ -31,9 +31,15 @@ class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
         val cadence = if (store.scheduleOn) store.timing.cadence else "off"
         val templates = api.templates()
         val existing = main(templates)
-        val parts = if (store.wifi) PlanPart.entries.toSet() else setOf(PlanPart.Apps, PlanPart.Folders)
-        put(template(NAME, cadence, parts).copy(id = existing?.id ?: ""))
-        own(templates).forEach { put(it.copy(charging = store.onlyCharging, unmeteredWifi = store.onlyWifi)) }
+        put(template(NAME, cadence, PlanPart.entries.toSet()).copy(id = existing?.id ?: "", phone = store.wifi))
+        own(templates).forEach {
+            put(
+                it.copy(
+                    charging = store.onlyCharging, unmeteredWifi = store.onlyWifi, minBattery = store.minBattery, keep = store.keep,
+                    records = if (it.phone) records() else emptyList(),
+                ),
+            )
+        }
         main(api.templates())?.let { store.templateId = it.id }
         // The main plan takes the folders along, and a schedule of their own would not know its conditions.
         api.scheduleFiles("off")
@@ -80,7 +86,12 @@ class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
         parts = if (PlanPart.Apps in parts) BackupModel.ROOT_PARTS else emptyList(),
         folders = PlanPart.Folders in parts,
         phone = PlanPart.Phone in parts,
+        records = if (PlanPart.Phone in parts) records() else emptyList(),
+        keep = store.keep,
+        minBattery = store.minBattery,
     )
+
+    private fun records() = store.records.map { it.engine }
 
     private suspend fun put(t: Template) = api.saveTemplate(t, store.excluded, store.withoutPermissions, store.storage?.repo ?: "")
 

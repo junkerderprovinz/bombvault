@@ -67,7 +67,11 @@ type oldApp struct {
 	Parts   []androidapps.Part `json:"parts"`
 	At      int64              `json:"at"`
 	Bytes   int64              `json:"bytes"`
-	snaps   map[androidapps.Part]string
+	// MinSDK and ABIs are what a phone needs to run the app.
+	MinSDK    int      `json:"minSdk,omitempty"`
+	ABIs      []string `json:"abis,omitempty"`
+	installer string
+	snaps     map[androidapps.Part]string
 }
 
 // oldSet is the newest backup of a folder of the old phone.
@@ -88,11 +92,14 @@ type oldPhone struct {
 	Apps   []oldApp `json:"apps"`
 	Sets   []oldSet `json:"sets"`
 	Wifi   bool     `json:"wifi"`
+	// Records are the messages, calls and contacts it holds.
+	Records []androidapps.Part `json:"records"`
 	// Settings are the choices of the old app, null for a backup without them.
 	Settings map[string]string `json:"settings"`
 
-	repo  string
-	wifi  string
+	repo string
+	// own are the newest snapshots of what belongs to the phone itself.
+	own   map[androidapps.Part]string
 	snaps []restic.Snapshot
 }
 
@@ -141,7 +148,7 @@ func cleanMoveKey(key string) string {
 
 // sortOldPhone picks the newest backup of every app and folder out of snaps.
 func (s *Service) sortOldPhone(snaps []restic.Snapshot) oldPhone {
-	old := oldPhone{Apps: []oldApp{}, Sets: []oldSet{}, snaps: slices.DeleteFunc(slices.Clone(snaps), func(sn restic.Snapshot) bool {
+	old := oldPhone{Apps: []oldApp{}, Sets: []oldSet{}, Records: []androidapps.Part{}, own: map[androidapps.Part]string{}, snaps: slices.DeleteFunc(slices.Clone(snaps), func(sn restic.Snapshot) bool {
 		pkg, _ := appOfTags(sn.Tags)
 		return pkg != "" && pkg == s.cfg.AndroidPackage
 	})}
@@ -155,8 +162,13 @@ func (s *Service) sortOldPhone(snaps []restic.Snapshot) oldPhone {
 		}
 		if pkg, part := appOfTags(sn.Tags); pkg != "" {
 			old.At = max(old.At, at)
-			if pkg == androidapps.WifiPackage {
-				old.Wifi, old.wifi = true, cmp.Or(old.wifi, sn.ID)
+			if androidapps.OfPhone(pkg) {
+				part := androidapps.Part(pkg)
+				if old.own[part] == "" && part != androidapps.PartWifi {
+					old.Records = append(old.Records, part)
+				}
+				old.Wifi = old.Wifi || part == androidapps.PartWifi
+				old.own[part] = cmp.Or(old.own[part], sn.ID)
 				continue
 			}
 			i := slices.IndexFunc(old.Apps, func(a oldApp) bool { return a.Package == pkg })
@@ -168,6 +180,10 @@ func (s *Service) sortOldPhone(snaps []restic.Snapshot) oldPhone {
 			if _, newer := a.snaps[androidapps.Part(part)]; !newer {
 				a.Parts, a.Bytes = append(a.Parts, androidapps.Part(part)), a.Bytes+size
 				a.snaps[androidapps.Part(part)] = sn.ID
+				if androidapps.Part(part) == androidapps.PartAPK {
+					facts := androidapps.FactsOf(sn.Tags)
+					a.MinSDK, a.ABIs, a.installer = facts.MinSDK, facts.ABIs, facts.Installer
+				}
 			}
 			continue
 		}
@@ -226,6 +242,7 @@ type moveRequest struct {
 	Apps    []string  `json:"apps"`
 	Sets    []moveSet `json:"sets"`
 	Wifi    bool      `json:"wifi"`
+	Records []string  `json:"records"`
 	Confirm bool      `json:"confirm"`
 }
 
@@ -385,7 +402,9 @@ func (s *Service) importPhoneVersions(repoID string, old oldPhone) error {
 			continue
 		}
 		b := store.AndroidAppBackup{Package: pkg, Part: part, Repo: repoID, SnapshotID: sn.ID, At: parseSnapshotTime(sn.Time).Unix(), Imported: true}
-		b.VersionCode, b.VersionName = androidapps.VersionOf(sn.Tags)
+		facts := androidapps.FactsOf(sn.Tags)
+		b.VersionCode, b.VersionName = facts.VersionCode, facts.VersionName
+		b.MinSDK, b.ABIs, b.Installer = facts.MinSDK, joinABIs(facts.ABIs), facts.Installer
 		if i := slices.IndexFunc(old.Apps, func(a oldApp) bool { return a.Package == pkg }); i >= 0 {
 			b.Label = old.Apps[i].Label
 		}
@@ -427,7 +446,7 @@ func (s *Service) moveRun(repoID string, old oldPhone, req moveRequest, problems
 			*problems = append(*problems, pkg+": there is no backup of this app")
 			continue
 		}
-		it := androidItem{app: androidapps.App{Package: pkg, Label: old.Apps[i].Label}, repoID: repoID, snaps: map[androidapps.Part]string{}}
+		it := androidItem{app: androidapps.App{Package: pkg, Label: old.Apps[i].Label, Installer: old.Apps[i].installer}, repoID: repoID, snaps: map[androidapps.Part]string{}}
 		for part, id := range old.Apps[i].snaps {
 			if s.androidRoot() || s.androidWithoutRoot(run.kind, part) {
 				it.snaps[part] = id
@@ -440,11 +459,22 @@ func (s *Service) moveRun(repoID string, old oldPhone, req moveRequest, problems
 		}
 		run.items = append(run.items, it)
 	}
-	if req.Wifi && old.Wifi && s.androidRoot() {
-		run.items = append(run.items, androidItem{
-			app: wifiApp, parts: []androidapps.Part{androidapps.PartWifi}, repoID: repoID,
-			snaps: map[androidapps.Part]string{androidapps.PartWifi: old.wifi},
-		})
+	if !s.androidRoot() {
+		return run
+	}
+	wanted, err := androidapps.ParseRecords(req.Records)
+	if err != nil {
+		*problems = append(*problems, err.Error())
+	}
+	if req.Wifi {
+		wanted = append(wanted, androidapps.PartWifi)
+	}
+	for _, part := range wanted {
+		if id := old.own[part]; id != "" {
+			it := phoneItem(part, repoID)
+			it.snaps = map[androidapps.Part]string{part: id}
+			run.items = append(run.items, it)
+		}
 	}
 	return run
 }

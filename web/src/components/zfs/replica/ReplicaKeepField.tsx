@@ -1,14 +1,14 @@
 import { useId } from "react";
 import type { ZFSReplicaKeep, ZFSReplicaKeepPreset } from "../../../lib/api";
 import { useT } from "../../../lib/i18n";
-import { NumberField } from "../../NumberField";
+import { UnitInput } from "../../glim-local/UnitField";
 import { Selector } from "../../Selector";
 import { SettingRow } from "../../storage/rows";
-import { KEEP_FIELD_KEYS, KEEP_PRESET_KEY, keepSummary, withOwnCount } from "./replicaModel";
+import { KEEP_FIELDS, KEEP_PRESET_KEY, keepSummary, withOwnCount } from "./replicaModel";
 
 const PRESETS: ZFSReplicaKeepPreset[] = ["short", "balanced", "long", "own"];
 
-const COUNT = "w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus";
+const COUNT = "rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus";
 
 /** ReplicaKeepField picks how many snapshots a replica keeps: a preset, or
  *  five numbers of its own. It renders rows for a Rows list. */
@@ -41,11 +41,11 @@ export function ReplicaKeepField({
         />
       </SettingRow>
       {keep.preset === "own" &&
-        KEEP_FIELD_KEYS.map((key, i) => (
-          <SettingRow key={key} label={t(key)} htmlFor={`${id}-${i}`} narrow>
-            <NumberField
+        KEEP_FIELDS.map((field, i) => (
+          <SettingRow key={field.label} label={t(field.label)} htmlFor={`${id}-${i}`} narrow>
+            <UnitInput
               id={`${id}-${i}`}
-              wrapperClassName="w-28"
+              unit={field.unit && t(field.unit)}
               min={0}
               value={keep.own[i]}
               disabled={disabled}

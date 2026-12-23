@@ -79,13 +79,13 @@ L'app del container era occupata, quindi il suo backup aspetta e viene riprovato
 - **Plex, Jellyfin o Emby non viene mai interrogato.** BombVault interroga prima il server all'indirizzo del container stesso e, quando non risponde, esegue curl o wget dentro il container. Un'immagine con nessuno dei due non può essere interrogata tramite sé stessa. Il registro lo dice allora. Con **Esegui il backup quando il server non risponde** attivo, un backup simile parte comunque, con l'opzione disattivata aspetta.
 - **Jellyfin o Emby rifiuta.** Controlla la **Chiave API**. Si crea nella dashboard del server sotto API keys.
 - **Plex rifiuta.** BombVault legge il token da `Preferences.xml` nella cartella montata su `/config`. Un server in cui non si è mai fatto l'accesso non ne ha, e risponde solo dove consente l'accesso senza.
-- **Un film in pausa tiene il backup in attesa tutta la notte.** Imposta **Ignora le sessioni in pausa dopo (min)**, per esempio a 30.
-- **Il controllo del traffico non lascia mai passare il backup.** Alza **Occupato da (KiB/s)** sopra ciò che il container invia quando nessuno lo usa. Subito dopo l'avvio di BombVault, il controllo aspetta di aver osservato il container per **Tranquillo per (min)** minuti.
+- **Un film in pausa tiene il backup in attesa tutta la notte.** Imposta **Ignora le sessioni in pausa dopo**, per esempio a 30 min.
+- **Il controllo del traffico non lascia mai passare il backup.** Alza **Occupato da** sopra ciò che il container invia quando nessuno lo usa. Subito dopo l'avvio di BombVault, il controllo aspetta di aver osservato il container per **Calmo per** minuti.
 - **Il backup non gira mai di notte.** Con una fascia oraria impostata, i tentativi avvengono solo al suo interno. Un'attesa che raggiunge la scadenza fuori dalla fascia finisce comunque alla scadenza.
 
 ## Un backup grande è stato terminato per mancanza di memoria {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Imposta **Limite di memoria per backup (MiB, 0 = nessuno)** nella scheda **Prestazioni** in **Impostazioni, Sistema**, ben sotto quanto il container può usare. Vicino al limite restic libera memoria più spesso, il che costa un po' di velocità, così il backup rallenta invece di essere terminato.
+Imposta **Limite di memoria per backup** nella scheda **Prestazioni** in **Impostazioni, Sistema**, ben sotto quanto il container può usare. Vicino al limite restic libera memoria più spesso, il che costa un po' di velocità, così il backup rallenta invece di essere terminato.
 
 ## Un ripristino è stato interrotto prima di partire {#a-restore-aborted-before-it-started}
 

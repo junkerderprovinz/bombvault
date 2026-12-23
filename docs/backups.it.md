@@ -153,15 +153,15 @@ Un dump fallito non fa fallire il backup. Compare come esecuzione fallita a sé 
 Un backup ferma il suo container, quindi uno pianificato può aspettare mentre qualcuno usa l'app e riprovare da solo. La scheda **Quando l'app è occupata** nella scheda Impostazioni di un container lo configura:
 
 - **Controllo attività** chiede a Plex, Jellyfin o Emby prima di un backup pianificato se qualcuno sta guardando. Plex viene interrogato con il token del suo `Preferences.xml`, quindi non c'è nulla da inserire. Jellyfin ed Emby richiedono una **Chiave API**, creata nella dashboard del server sotto API keys.
-- **Ignora le sessioni in pausa dopo (min)** fa smettere di contare un film messo in pausa per la notte.
+- **Ignora le sessioni in pausa dopo** fa smettere di contare un film messo in pausa per la notte.
 - **Esegui il backup quando il server non risponde** decide cosa succede quando non si può interrogare il server: attivo, il backup parte e il registro lo dice. Disattivo, aspetta come se qualcuno stesse guardando.
-- **Attendi mentre il container invia dati** serve per le app senza un controllo simile, come un server di giochi o un downloader. Il backup aspetta finché il container ha inviato più di **Occupato da (KiB/s)** in una qualsiasi lettura degli ultimi **Tranquillo per (min)** minuti.
-- **Riprova ogni (min)**, **Prova solo in una fascia oraria** con **Prova tra** e **Attendi al massimo (ore)** stabiliscono come procedono i tentativi.
+- **Attendi mentre il container invia dati** serve per le app senza un controllo simile, come un server di giochi o un downloader. Il backup aspetta finché il container ha inviato più di **Occupato da** in una qualsiasi lettura degli ultimi **Calmo per** minuti.
+- **Riprova ogni**, **Prova solo in una fascia oraria** con **Prova tra** e **Attendi al massimo** stabiliscono come procedono i tentativi.
 - **Alla fine dell'attesa** rinuncia, il che mostra il backup sotto **Richiede attenzione** con **Riprova**, oppure fa **Esegui comunque il backup**.
 
 Un backup in attesa viene registrato come **Rinviato**, in ambra, e il resto dell'esecuzione prosegue. La panoramica, l'elenco e l'elemento lo mostrano con il prossimo tentativo, e l'avviso di ritardo e lo stato di protezione lo aspettano fino alla sua scadenza. Ricevi una notifica quando viene rinviato e una quando finisce, non una per ogni tentativo. Un tentativo aspetta mentre gira un altro backup, e un'attesa continua dopo un riavvio. Un backup che avvii tu parte sempre subito, sia con **Esegui backup ora**, sia con **Riprova**, con una selezione, con l'API o con MCP, e uno che passa chiude un'attesa in sospeso.
 
-La scheda Impostazioni del container ha anche un modo più vecchio e semplice: **Attendi che l'app sia inattiva** con **Attendi al massimo (ore)**. Il backup parte non appena l'app è inattiva, cosa che definisce la scheda **Inattività prima del backup** in **Impostazioni, Calendario**. I membri di uno stack Compose in programma nella stessa esecuzione aspettano insieme, e il backup in attesa non tiene alcun lock, così gli altri container proseguono.
+La scheda Impostazioni del container ha anche un modo più vecchio e semplice: **Attendi che l'app sia inattiva** con **Attendi al massimo**. Il backup parte non appena l'app è inattiva, cosa che definisce la scheda **Inattività prima del backup** in **Impostazioni, Calendario**. I membri di uno stack Compose in programma nella stessa esecuzione aspettano insieme, e il backup in attesa non tiene alcun lock, così gli altri container proseguono.
 
 ![La scheda Quando l'app è occupata di un container Plex con il controllo attività configurato.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![La scheda Quando l'app è occupata di un container Plex con il controllo attività configurato.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ Il backup completo gira ogni notte alle 03:00. Nessuno dovrebbe vedere un film i
 
 1. Apri **Backup**, poi l'elemento `plex`, poi la sua scheda **Impostazioni**.
 2. In **Quando l'app è occupata** imposta **Controllo attività** su Plex. Non c'è nulla da digitare.
-3. Imposta **Ignora le sessioni in pausa dopo (min)** su `30`, così un film messo in pausa a mezzanotte smette di contare a mezzanotte e mezza.
+3. Imposta **Ignora le sessioni in pausa dopo** su `30` min, così un film messo in pausa a mezzanotte smette di contare a mezzanotte e mezza.
 4. Lascia attivo **Esegui il backup quando il server non risponde**.
-5. Imposta **Riprova ogni (min)** su `15`.
+5. Imposta **Riprova ogni** su `15` min.
 6. Attiva **Prova solo in una fascia oraria** e imposta **Prova tra** su `22:00` e `06:00`.
-7. Imposta **Attendi al massimo (ore)** su `3` e **Alla fine dell'attesa** su **Esegui comunque il backup**.
+7. Imposta **Attendi al massimo** su `3` h e **Alla fine dell'attesa** su **Esegui comunque il backup**.
 
 Cosa succede in una notte in cui qualcuno sta ancora guardando alle 03:00: BombVault interroga Plex, trova una sessione in riproduzione e registra il backup come **Rinviato** con il prossimo tentativo alle 03:15. Gli altri container dell'esecuzione vengono salvati come al solito. Quando il film finisce alle 04:10, il tentativo delle 04:15 trova Plex inattivo e lo salva, e l'attesa finisce con una notifica. Se il film fosse ancora in corso alle 06:00, l'attesa arriverebbe alla sua fine e Plex verrebbe salvato comunque, così i suoi backup non restano mai indietro di più di tre ore.
 

@@ -49,7 +49,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import bombvault.halleluja.design.R
-import bombvault.halleluja.design.model.PHRASE_WORDS
 import bombvault.halleluja.design.model.PhraseFields
 import bombvault.halleluja.design.model.PhraseTyping
 import bombvault.halleluja.design.model.phraseWords
@@ -190,14 +189,14 @@ fun <T> Dropdown(label: String, choices: List<Choice<T>>, value: T, onPick: (T) 
         }
     }
 
-/** A small field for a whole number from 1 to 999. */
+/** A small field for a count from 1 to [max]. */
 @Composable
-fun NumberField(label: String, value: Int, onChange: (Int) -> Unit) {
+fun CountField(label: String, value: Int, max: Int = 999, onChange: (Int) -> Unit) {
     val state = rememberTextFieldState(value.toString())
     val change by rememberUpdatedState(onChange)
-    LaunchedEffect(state) { snapshotFlow { state.text.toString().toIntOrNull() }.drop(1).collect { n -> if (n != null && n > 0) change(n) } }
+    LaunchedEffect(state) { snapshotFlow { state.text.toString().toIntOrNull() }.drop(1).collect { n -> if (n != null && n in 1..max) change(n) } }
     GlimTextField(
-        state, label, Modifier.width(72.dp),
+        state, label, Modifier.width(144.dp),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         inputTransformation = InputTransformation.maxLength(3),
     )
@@ -259,7 +258,7 @@ fun PhraseGrid(label: String, fields: PhraseFields, onChange: (PhraseFields) -> 
         fields.words.indices.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
                 row.forEach { i ->
-                    WordField(i, states[i], Modifier.weight(1f)) { text ->
+                    WordField(i, states[i], Modifier.weight(1f), last = i == fields.words.lastIndex) { text ->
                         val before = typing.fields
                         write(typing.type(i, text))
                         if (typing.fields != before) change(typing.fields)
@@ -271,8 +270,9 @@ fun PhraseGrid(label: String, fields: PhraseFields, onChange: (PhraseFields) -> 
     if (error != null) GlimText(error, step = GlimTextStep.Subline, color = c.statusFailText)
 }
 
+/** The field for the word at [index] of a phrase, with its number in front. The keyboard leads on to the next one except from the [last]. */
 @Composable
-private fun WordField(index: Int, state: TextFieldState, modifier: Modifier, onType: (String) -> Unit) {
+fun WordField(index: Int, state: TextFieldState, modifier: Modifier, last: Boolean, onType: (String) -> Unit) {
     val type by rememberUpdatedState(onType)
     val focus = LocalFocusManager.current
     LaunchedEffect(state) {
@@ -282,7 +282,7 @@ private fun WordField(index: Int, state: TextFieldState, modifier: Modifier, onT
             val word = phraseWords(text).singleOrNull()
             if (word != null && text.last().isWhitespace()) {
                 state.setTextAndPlaceCursorAtEnd(word)
-                if (index < PHRASE_WORDS - 1) focus.moveFocus(FocusDirection.Next)
+                if (!last) focus.moveFocus(FocusDirection.Next)
             }
         }
     }
@@ -294,7 +294,7 @@ private fun WordField(index: Int, state: TextFieldState, modifier: Modifier, onT
         GlimText("${index + 1}", Modifier.width(with(LocalDensity.current) { 18.sp.toDp() }), GlimTextStep.Meta, color = c.stoneTextMuted, maxLines = 1)
         GlimTextField(
             state, stringResource(R.string.ui_phrase_word, index + 1), Modifier.weight(1f),
-            keyboardOptions = plain(KeyboardType.Text).copy(imeAction = if (index < PHRASE_WORDS - 1) ImeAction.Next else ImeAction.Done),
+            keyboardOptions = plain(KeyboardType.Text).copy(imeAction = if (last) ImeAction.Done else ImeAction.Next),
         )
     }
 }

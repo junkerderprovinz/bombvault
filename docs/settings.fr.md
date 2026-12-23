@@ -35,7 +35,7 @@ BombVault garde l'apparence sur le serveur. Un navigateur qui vient pour la prem
 - **Dépôts** : les dépôts créés pour des éléments isolés, voir [Destinations par élément](offsite-recovery.md#placement).
 - **Durée de conservation** montre **Ce que la prochaine exécution supprimerait**, par dépôt et par élément, avant que cela arrive. Cela ne change rien et ne verrouille rien, la réponse vient donc même pendant qu'une sauvegarde tourne.
 - **Copies hors site** : une ligne par section avec **Tester la connexion**, **Répliquer maintenant** et **Configurer** ou **Modifier**, voir [Copies hors site](offsite-recovery.md#off-site-copies).
-- **Bande passante hors site** : **Limite d'envoi (KiB/s)** et **Limite de téléchargement (KiB/s)** pour chaque copie. 0 veut dire illimité.
+- **Bande passante hors site** : **Limite d'envoi** et **Limite de téléchargement** pour chaque copie. 0 veut dire illimité.
 
 La carte **Streaming**, qui abaisse la limite d'envoi pendant que Plex, Jellyfin ou Emby diffusent, se trouve sur la page Destinations elle-même.
 
@@ -53,7 +53,7 @@ La carte **Streaming**, qui abaisse la limite d'envoi pendant que Plex, Jellyfin
 ## Vérification {#verify}
 
 - **Vérifier les sauvegardes** : le résultat du dernier `restic check` par section, avec **Déverrouiller** et **Élaguer** sous **Plus** dans chaque ligne. **Déverrouiller** lève un verrou périmé et laisse en place un verrou encore rafraîchi, et **Élaguer** applique les règles de conservation à la demande.
-- **Vérifications automatiques** : le contrôle de restauration planifié avec son **Échantillon de données (%)** et ses cibles de test, **Test de démarrage**, qui restaure aussi un conteneur dans une copie isolée et le démarre, l'**Exercice DR hors site planifié** et **Vérifier la protection contre la suppression**, le test d'altération planifié. Voir [Exercices de reprise](offsite-recovery.md#dr-drills) et [Test d'altération](offsite-recovery.md#tamper-test).
+- **Vérifications automatiques** : le contrôle de restauration planifié avec son **Échantillon de données** et ses cibles de test, **Test de démarrage**, qui restaure aussi un conteneur dans une copie isolée et le démarre, l'**Exercice DR hors site planifié** et **Vérifier la protection contre la suppression**, le test d'altération planifié. Voir [Exercices de reprise](offsite-recovery.md#dr-drills) et [Test d'altération](offsite-recovery.md#tamper-test).
 - **Anomalies** : la détection, la sensibilité et les anomalies qui envoient un message. Voir [Anomalies](anomalies.md).
 
 ## Sécurité {#security}
@@ -95,7 +95,7 @@ Plusieurs choses demandent un mot de passe de connexion, comme le kit de récup�
 ## Système {#system}
 
 - **Exporter / importer les paramètres** : toute votre configuration comme fichier JSON portable, avec ou sans les identifiants. L'import montre d'abord **Ce fichier contient** et omet les liens vers des destinations qui n'existent plus. Quand un mot de passe de connexion est défini, le fichier est verrouillé avec lui, et l'interrupteur **Identifiants** décide s'ils en font partie. Voir [Réglages portables](configuration.md#portable-settings-export-and-import).
-- **Performances** : **Threads CPU (0 = tous)**, **Limite de taille du cache (Mo, 0 = illimité)** pour le cache de restic sous `/config`, et **Limite de mémoire par sauvegarde (MiB, 0 = aucune)**, une limite souple qui fait ralentir une grosse sauvegarde au lieu de la faire tuer faute de mémoire.
+- **Performances** : **Threads du processeur**, **Limite de taille du cache** pour le cache de restic sous `/config`, et **Limite de mémoire par sauvegarde**, une limite souple qui fait ralentir une grosse sauvegarde au lieu de la faire tuer faute de mémoire.
 
 ## Info {#info}
 

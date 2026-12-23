@@ -113,6 +113,34 @@ func TestAMissingMemoryCardIsNamed(t *testing.T) {
 	}
 }
 
+func TestAPlannedBackupIsCaughtUpOnceItsCardIsBack(t *testing.T) {
+	f, card := cardPhone(t)
+	f.onPhone("DCIM/beach.jpg", "waves")
+	place, _ := f.placeOnCard(card + "/BombVault")
+	f.plan(map[string]any{"name": "Folders", "folders": true, "cadence": "hours 6", "repo": place})
+	out := filepath.FromSlash(card) + "-out"
+	if err := os.Rename(filepath.FromSlash(card), out); err != nil {
+		t.Fatal(err)
+	}
+	due := time.Now().Add(7 * time.Hour)
+	f.svc.androidScheduleTick(due)
+	if runs := f.history(); len(runs) != 0 {
+		t.Fatalf("ran without the card: %v", runs)
+	}
+	if err := os.Rename(out, filepath.FromSlash(card)); err != nil {
+		t.Fatal(err)
+	}
+	f.svc.androidScheduleTick(due)
+	f.runEnd()
+	if runs := f.history(); len(runs) != 1 || runs[0]["folders"] != float64(1) {
+		t.Fatalf("got %v", runs)
+	}
+	f.svc.androidScheduleTick(time.Now())
+	if runs := f.history(); len(runs) != 1 {
+		t.Fatalf("ran again without being due: %v", runs)
+	}
+}
+
 func TestOnlyAVolumeBesideTheSharedStorageIsAPlace(t *testing.T) {
 	f, _ := cardPhone(t)
 	for _, loc := range []string{f.root + "/elsewhere/BombVault", f.root + "/storage/emulated/1/BombVault", f.root + "/storage/1234-ABCD/../../BombVault"} {

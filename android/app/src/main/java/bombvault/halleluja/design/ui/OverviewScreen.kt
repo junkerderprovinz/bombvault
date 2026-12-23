@@ -181,7 +181,7 @@ fun nextRunInText(c: AppController): String = c.nextRun?.let { nextInText(it) } 
 @Composable
 private fun nextLine(c: AppController): String {
     val next = soonest(c.nextRun, c.plans)?.let { nextInText(it) } ?: if (c.scheduleOn) timingInText(c.timing) else null
-    return if (next != null) stringResource(R.string.ui_next_line, next, conditionsText(c.onlyWifi, c.onlyCharging)) else stringResource(R.string.ui_sched_off)
+    return if (next != null) stringResource(R.string.ui_next_line, next, conditionsText(c)) else stringResource(R.string.ui_sched_off)
 }
 
 /** The backup that runs now, how far it is and the way to stop it. */

@@ -37,6 +37,8 @@ type androidHost struct {
 	job    androidJob
 	// cleanup is the clean-up that deletes chosen backups.
 	cleanup androidCleanup
+	// check reads part of the backups to see whether they are whole.
+	check androidCheck
 	// move is the move from an old phone.
 	move androidMove
 	// profiles is what was last written beside the backups, by repository.
@@ -201,17 +203,20 @@ func (r *resticAppRepo) Latest(ctx context.Context, tags []string) (string, erro
 }
 
 // SetProtected adds or removes the protected tag. restic writes a tagged
-// snapshot anew and keeps the id of the very first one in original, so the
+// snapshot anew and keeps the id of the very first one in original, so each
 // snapshot is found afterwards by that first id.
-func (r *resticAppRepo) SetProtected(ctx context.Context, snapshot string, on bool) (string, error) {
+func (r *resticAppRepo) SetProtected(ctx context.Context, snapshots []string, on bool) (map[string]string, error) {
 	snaps, err := r.engine.Snapshots(ctx, r.repo, r.mode)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	first := snapshot
-	for _, sn := range snaps {
-		if sameSnapshot(sn.ID, snapshot) {
-			first = restic.Identity(sn)
+	first := map[string]string{}
+	for _, id := range snapshots {
+		first[id] = id
+		for _, sn := range snaps {
+			if sameSnapshot(sn.ID, id) {
+				first[id] = restic.Identity(sn)
+			}
 		}
 	}
 	var add, remove []string
@@ -220,18 +225,23 @@ func (r *resticAppRepo) SetProtected(ctx context.Context, snapshot string, on bo
 	} else {
 		remove = []string{restic.ProtectedTag}
 	}
-	if err := r.engine.Tag(ctx, r.repo, []string{snapshot}, add, remove, r.mode); err != nil {
-		return "", err
+	if err := r.engine.Tag(ctx, r.repo, snapshots, add, remove, r.mode); err != nil {
+		return nil, err
 	}
 	if snaps, err = r.engine.Snapshots(ctx, r.repo, r.mode); err != nil {
-		return "", err
+		return nil, err
 	}
-	for _, sn := range snaps {
-		if sameSnapshot(sn.Original, first) && slices.Contains(sn.Tags, restic.ProtectedTag) == on {
-			return sn.ID, nil
+	after := map[string]string{}
+	for _, id := range snapshots {
+		i := slices.IndexFunc(snaps, func(sn restic.Snapshot) bool {
+			return sameSnapshot(sn.Original, first[id]) && slices.Contains(sn.Tags, restic.ProtectedTag) == on
+		})
+		if i < 0 {
+			return nil, fmt.Errorf("snapshot %s is not in the repository after the tag change", id)
 		}
+		after[id] = snaps[i].ID
 	}
-	return "", fmt.Errorf("snapshot %s is not in the repository after the tag change", snapshot)
+	return after, nil
 }
 
 // sameSnapshot compares ids that may be given in full or as a prefix.
@@ -349,7 +359,7 @@ func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapp
 	if err := os.MkdirAll(scratch, 0o700); err != nil {
 		return nil, nil, err
 	}
-	eng := &androidapps.Engine{Runner: runner, Repo: repo, Storage: s.cfg.AndroidStorage, Scratch: scratch, Exists: exists, WifiStores: wifiStores, SSAIDFile: ssaidFile}
+	eng := &androidapps.Engine{Runner: runner, Repo: repo, Storage: s.cfg.AndroidStorage, Scratch: scratch, Exists: exists, WifiStores: wifiStores, SSAIDFile: ssaidFile, APK: s.cfg.AndroidAPK}
 	eng.Note = func(line string) {
 		s.setAndroidJob(func(j *androidJob) {
 			if len(j.Notes) < maxAndroidNotes {
@@ -386,8 +396,10 @@ type androidRun struct {
 	items []androidItem
 	// folders are the ids of the file sets a backup takes along after the apps.
 	folders []string
-	keep    int
-	fresh   int
+	// keep is how many backups of each app and folder stay. Zero leaves
+	// DefaultKeep to the apps and the keep rule of the settings to the folders.
+	keep  int
+	fresh int
 	// ssaid makes a restore take the device IDs along, which needs root.
 	ssaid bool
 	// target is the folder a restore writes to instead of into the apps.
@@ -478,7 +490,7 @@ func (s *Service) runAndroid(ctx context.Context, run androidRun) {
 		restored = s.runAndroidItems(ctx, run, &rec)
 	}
 	if len(run.folders) > 0 {
-		s.backupAndroidFolders(ctx, run.folders, &rec)
+		s.backupAndroidFolders(ctx, run.folders, run.keep, &rec)
 	}
 }
 
@@ -517,7 +529,7 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 		var err error
 		switch {
 		case run.kind != "restore":
-			err = s.backupAndroidApp(ctx, *place, it, run.keep, rec)
+			err = s.backupAndroidApp(ctx, *place, it, cmp.Or(run.keep, androidapps.DefaultKeep), rec)
 		case run.target != "":
 			err = place.eng.ExtractApp(ctx, it.app, it.snaps, run.target)
 		case it.snaps != nil:
@@ -527,7 +539,7 @@ func (s *Service) runAndroidItems(ctx context.Context, run androidRun, rec *stor
 		}
 		if err != nil {
 			s.failAndroidItem(rec, cmp.Or(it.app.Label, it.app.Package), err)
-		} else if it.app.Package != androidapps.WifiPackage {
+		} else if !androidapps.OfPhone(it.app.Package) {
 			rec.Apps++
 		}
 		s.setAndroidJob(func(j *androidJob) { j.Done++ })
@@ -625,6 +637,7 @@ func (s *Service) backupAndroidApp(ctx context.Context, place androidPlace, it a
 		row := store.AndroidAppBackup{
 			Package: it.app.Package, Part: string(p.Part), Repo: it.repoID, SnapshotID: p.Snapshot, At: now, Bytes: clampToInt64(p.Bytes),
 			Label: it.app.Label, VersionName: it.app.VersionName, VersionCode: it.app.VersionCode,
+			MinSDK: p.Facts.MinSDK, ABIs: joinABIs(p.Facts.ABIs), Installer: p.Facts.Installer,
 		}
 		if p.Files != nil {
 			row.Files = &p.Files.Total
@@ -724,10 +737,19 @@ func (s *Service) runAndroidTemplate(t androidapps.Template, scheduled bool) err
 // startAndroidBackupPlan backs up what a template covers on the phone now, so an
 // app installed since the last run is in it.
 func (s *Service) startAndroidBackupPlan(t androidapps.Template, plan string) error {
-	run := androidRun{kind: "backup", template: t.Name, plan: plan, keep: t.KeepOrDefault()}
+	run := androidRun{kind: "backup", template: t.Name, plan: plan, keep: t.Keep}
 	err := s.addPlannedApps(&run, t)
-	if t.Phone && s.androidRoot() {
-		run.items = append(run.items, wifiItem(t.Repo))
+	if s.androidRoot() {
+		if t.Phone {
+			run.items = append(run.items, phoneItem(androidapps.PartWifi, t.Repo))
+		}
+		records, rErr := androidapps.ParseRecords(t.Records)
+		if rErr != nil {
+			return rErr
+		}
+		for _, part := range records {
+			run.items = append(run.items, phoneItem(part, t.Repo))
+		}
 	}
 	if t.Folders {
 		sets, lErr := s.store.ListFileSets()
@@ -800,10 +822,24 @@ func (s *Service) androidScheduleTick(now time.Time) {
 		if t.Conditions.Any() && t.Conditions.Unmet(s.androidDeviceState(), now) != "" {
 			continue
 		}
+		if s.androidPlaceGone(t.Repo) {
+			continue
+		}
 		if err := s.runAndroidTemplate(t, true); err == nil {
 			return
 		}
 	}
+}
+
+// androidPlaceGone is whether the place lies on a card or stick that is out of
+// the phone. A plan for it stays due until the card is back.
+func (s *Service) androidPlaceGone(repoID string) bool {
+	settings, err := s.store.GetSettings()
+	if err != nil {
+		return false
+	}
+	_, err = s.androidRepoPlace(settings, repoID)
+	return errors.Is(err, errCardMissing)
 }
 
 // androidDeviceState is what the app last wrote about the phone, nil when it
@@ -948,10 +984,11 @@ type androidRunRequest struct {
 	Parts    []string `json:"parts"`
 	Repo     string   `json:"repo"`
 	SSAID    bool     `json:"ssaid"`
-	// Folders are the ids of the file sets a backup takes along, and Wifi the
-	// saved networks of the phone.
+	// Folders are the ids of the file sets a backup takes along, Wifi the saved
+	// networks of the phone and Records its messages, calls and contacts.
 	Folders []string `json:"folders"`
 	Wifi    bool     `json:"wifi"`
+	Records []string `json:"records"`
 	// WithoutPermissions lists the packages whose permissions stay out.
 	WithoutPermissions []string `json:"withoutPermissions"`
 	// Versions are the backups a restore puts back instead of the newest ones
@@ -960,6 +997,8 @@ type androidRunRequest struct {
 	// Target is the folder below the shared storage that takes the files of
 	// Versions instead of the apps.
 	Target string `json:"target"`
+	// Keep is how many backups of each app and folder stay, zero for none chosen.
+	Keep int `json:"keep"`
 }
 
 func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind string) {
@@ -970,11 +1009,23 @@ func (h *Handler) androidRunFrom(w http.ResponseWriter, r *http.Request, kind st
 	if !decodeBody(w, r, &req) {
 		return
 	}
-	run := androidRun{kind: kind, keep: androidapps.DefaultKeep, ssaid: req.SSAID}
+	if err := androidapps.CheckKeep(req.Keep); err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	run := androidRun{kind: kind, keep: req.Keep, ssaid: req.SSAID}
 	if kind == "backup" {
 		run.folders = req.Folders
 		if req.Wifi {
-			run.items = []androidItem{wifiItem(req.Repo)}
+			run.items = append(run.items, phoneItem(androidapps.PartWifi, req.Repo))
+		}
+		records, err := androidapps.ParseRecords(req.Records)
+		if err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		for _, part := range records {
+			run.items = append(run.items, phoneItem(part, req.Repo))
 		}
 	}
 	if kind == "restore" && strings.TrimSpace(req.Target) != "" {
@@ -1232,12 +1283,23 @@ type androidVersionView struct {
 	Label       string `json:"label"`
 	VersionName string `json:"versionName"`
 	VersionCode int64  `json:"versionCode"`
+	// MinSDK and ABIs are what a phone needs to run the app, zero and empty
+	// when the backup does not say or the app runs on any.
+	MinSDK int      `json:"minSdk,omitempty"`
+	ABIs   []string `json:"abis,omitempty"`
+}
+
+func joinABIs(abis []string) string { return strings.Join(abis, "+") }
+
+func splitABIs(abis string) []string {
+	return strings.FieldsFunc(abis, func(r rune) bool { return r == '+' })
 }
 
 func versionView(v store.AndroidAppVersion) androidVersionView {
 	return androidVersionView{
 		ID: v.ID, Package: v.Package, Part: v.Part, Repo: v.Repo, Snapshot: v.SnapshotID, At: v.At, Bytes: v.Bytes, Note: v.Note, Protected: v.Protected,
 		Label: v.Label, VersionName: v.VersionName, VersionCode: v.VersionCode,
+		MinSDK: v.MinSDK, ABIs: splitABIs(v.ABIs),
 	}
 }
 
@@ -1269,33 +1331,25 @@ func (s *Service) setAndroidVersion(ctx context.Context, id int64, note *string,
 		return err
 	}
 	if note != nil {
-		v.Note = strings.TrimSpace(*note)
-		if len([]rune(v.Note)) > maxAndroidNoteLen {
-			return fmt.Errorf("a note takes at most %d characters", maxAndroidNoteLen)
+		if v.Note, err = androidNote(*note); err != nil {
+			return err
 		}
 	}
 	if protected != nil && *protected != v.Protected {
-		repo, err := s.openAndroidRepo(ctx, v.Repo)
-		if err != nil {
+		if err := s.protectAndroid(ctx, v.Repo, []store.AndroidAppVersion{v}, nil, *protected); err != nil {
 			return err
-		}
-		if p, ok := repo.(androidapps.Protector); ok {
-			unlock, free := s.tryLockDomainFor("files", "tag")
-			if !free {
-				return s.busyErr("files", errDomainBusy)
-			}
-			defer unlock()
-			snap, err := p.SetProtected(ctx, v.SnapshotID, *protected)
-			if err != nil {
-				return err
-			}
-			if err := s.store.SetAndroidAppVersionSnapshot(id, snap); err != nil {
-				return err
-			}
 		}
 		v.Protected = *protected
 	}
 	return s.store.UpdateAndroidAppVersion(id, v.Note, v.Protected)
+}
+
+func androidNote(note string) (string, error) {
+	note = strings.TrimSpace(note)
+	if len([]rune(note)) > maxAndroidNoteLen {
+		return "", fmt.Errorf("a note takes at most %d characters", maxAndroidNoteLen)
+	}
+	return note, nil
 }
 
 func versionID(r *http.Request) (int64, bool) {
@@ -1457,10 +1511,6 @@ func (h *Handler) handleAndroidTemplatePreview(w http.ResponseWriter, r *http.Re
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"apps": out}))
 }
 
-// wifiApp stands in for an app where the saved Wi-Fi networks go through the
-// same run, versions and keep rule as an app's parts.
-var wifiApp = androidapps.App{Package: androidapps.WifiPackage, Label: "Wi-Fi"}
-
 // GET /api/android/wifi
 func (h *Handler) handleAndroidWifi(w http.ResponseWriter, _ *http.Request) {
 	if !h.onlyOnAndroid(w) {
@@ -1492,7 +1542,7 @@ func (h *Handler) handleAndroidWifiBackup(w http.ResponseWriter, r *http.Request
 	if !decodeBody(w, r, &body) {
 		return
 	}
-	run := androidRun{kind: "backup", items: []androidItem{wifiItem(body.Repo)}, keep: androidapps.DefaultKeep}
+	run := androidRun{kind: "backup", items: []androidItem{phoneItem(androidapps.PartWifi, body.Repo)}}
 	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
@@ -1514,7 +1564,8 @@ func (h *Handler) handleAndroidWifiRestore(w http.ResponseWriter, _ *http.Reques
 		return
 	}
 	v := versions[0]
-	item := androidItem{app: wifiApp, parts: []androidapps.Part{androidapps.PartWifi}, repoID: v.Repo, snaps: map[androidapps.Part]string{androidapps.PartWifi: v.SnapshotID}}
+	item := phoneItem(androidapps.PartWifi, v.Repo)
+	item.snaps = map[androidapps.Part]string{androidapps.PartWifi: v.SnapshotID}
 	run := androidRun{kind: "restore", items: []androidItem{item}}
 	if err := h.svc.startAndroidRun(run); err != nil {
 		writeJSON(w, http.StatusOK, failEnvelope(err))

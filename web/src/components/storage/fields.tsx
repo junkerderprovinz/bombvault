@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useDebouncedSave } from "../../lib/useDebouncedSave";
-import { NumberField } from "../NumberField";
+import { UnitInput } from "../glim-local/UnitField";
+import { NumberField, type NumberFieldProps } from "../NumberField";
 import { RateField } from "../RateField";
 
 const FIELD = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
@@ -16,6 +17,7 @@ export function NumberSetting({
   onCommit,
   disabled,
   rate,
+  unit,
 }: {
   /** The field's accessible name; the visible label stands beside it. */
   label: string;
@@ -24,8 +26,9 @@ export function NumberSetting({
   disabled?: boolean;
   /** The count is a rate in KiB/s, shown in MB/s and Mbit/s as well. */
   rate?: boolean;
+  /** What the count is in, shown inside the field. */
+  unit?: string;
 }) {
-  const Field = rate ? RateField : NumberField;
   const [draft, setDraft] = useState(value);
   const [seen, setSeen] = useState(value);
   const { debouncedSave } = useDebouncedSave();
@@ -33,21 +36,19 @@ export function NumberSetting({
     setSeen(value);
     setDraft(value);
   }
-  return (
-    <Field
-      min={0}
-      value={draft}
-      aria-label={label}
-      disabled={disabled}
-      onChange={(e) => {
-        const next = Math.max(0, parseInt(e.target.value, 10) || 0);
-        setDraft(next);
-        debouncedSave(() => onCommit(next));
-      }}
-      wrapperClassName="w-28"
-      className={`${FIELD} w-full`}
-    />
-  );
+  const field: NumberFieldProps = {
+    min: 0,
+    value: draft,
+    "aria-label": label,
+    disabled,
+    onChange: (e) => {
+      const next = Math.max(0, parseInt(e.target.value, 10) || 0);
+      setDraft(next);
+      debouncedSave(() => onCommit(next));
+    },
+    className: FIELD,
+  };
+  return rate ? <RateField {...field} /> : <UnitInput {...field} unit={unit} />;
 }
 
 /** The count typed into a CountSetting: 0 for an empty field, undefined for

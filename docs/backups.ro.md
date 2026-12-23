@@ -153,15 +153,15 @@ Un dump eșuat nu face să eșueze backupul. Apare ca o rulare eșuată separat�
 Un backup oprește containerul, așa că unul programat poate aștepta cât timp cineva folosește aplicația și poate încerca din nou singur. Cardul **Când aplicația e ocupată** din fila Setări a unui container îl configurează:
 
 - **Verificare a activității** întreabă Plex, Jellyfin sau Emby, înainte de un backup programat, dacă se uită cineva. Plex este întrebat cu tokenul din propriul `Preferences.xml`, așa că nu ai nimic de introdus. Jellyfin și Emby primesc o **Cheie API**, creată în panoul serverului la API keys.
-- **Ignoră sesiunile în pauză după (min)** lasă un film oprit pentru noapte să nu mai conteze.
+- **Ignoră sesiunile în pauză după** lasă un film oprit pentru noapte să nu mai conteze.
 - **Fă copia când serverul nu răspunde** hotărăște ce se întâmplă când serverul nu poate fi întrebat: pornit, backupul rulează și jurnalul spune asta. Oprit, așteaptă ca și cum s-ar uita cineva.
-- **Așteaptă cât timp containerul trimite date** este pentru aplicații fără o astfel de verificare, de exemplu un server de jocuri sau un downloader. Backupul așteaptă cât timp containerul a trimis mai mult de **Ocupat de la (KiB/s)** la orice citire din ultimele **Liniștit timp de (min)** minute.
-- **Încearcă din nou la fiecare (min)**, **Încearcă doar într-un interval orar** cu **Încearcă între** și **Așteaptă cel mult (ore)** stabilesc cum merg încercările.
+- **Așteaptă cât timp containerul trimite date** este pentru aplicații fără o astfel de verificare, de exemplu un server de jocuri sau un downloader. Backupul așteaptă cât timp containerul a trimis mai mult de **Ocupat de la** la orice citire din ultimele **Liniște timp de** minute.
+- **Încearcă din nou la fiecare**, **Încearcă doar într-un interval orar** cu **Încearcă între** și **Așteaptă cel mult** stabilesc cum merg încercările.
 - **La sfârșitul așteptării** fie renunță, ceea ce arată backupul sub **Necesită atenție** cu **Încearcă din nou**, fie **Fă copia oricum**.
 
 Un backup care așteaptă este înregistrat ca **Amânat**, în chihlimbar, iar restul rulării merge mai departe. Prezentarea, lista și elementul îl arată cu următoarea încercare, iar alerta de întârziere și starea protecției îl așteaptă până la termenul lui. Primești o notificare când este amânat și una când se termină, nu una la fiecare încercare. O încercare așteaptă cât rulează alt backup, iar o așteptare continuă după o repornire. Un backup pornit de tine rulează mereu pe loc, fie cu **Copiază acum**, **Încearcă din nou**, o selecție, API sau MCP, iar unul care trece încheie o așteptare aflată în curs.
 
-Fila Setări a containerului are și o variantă mai veche, mai simplă: **Așteaptă până când aplicația e inactivă** cu **Așteaptă cel mult (ore)**. Backupul pornește de îndată ce aplicația este inactivă, lucru definit de cardul **Inactivitate înainte de copie** de la **Setări, Programare**. Membrii unui stack Compose scadenți în aceeași rulare așteaptă împreună, iar backupul care așteaptă nu ține nicio blocare, așa că celelalte containere merg înainte.
+Fila Setări a containerului are și o variantă mai veche, mai simplă: **Așteaptă până când aplicația e inactivă** cu **Așteaptă cel mult**. Backupul pornește de îndată ce aplicația este inactivă, lucru definit de cardul **Inactivitate înainte de copie** de la **Setări, Programare**. Membrii unui stack Compose scadenți în aceeași rulare așteaptă împreună, iar backupul care așteaptă nu ține nicio blocare, așa că celelalte containere merg înainte.
 
 ![Cardul Când aplicația e ocupată al unui container Plex, cu verificarea activității configurată.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![Cardul Când aplicația e ocupată al unui container Plex, cu verificarea activității configurată.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ Backupul total rulează în fiecare noapte la 03:00. Nimeni nu ar trebui să vad
 
 1. Deschide **Copii de rezervă**, apoi elementul `plex`, apoi fila lui **Setări**.
 2. La **Când aplicația e ocupată**, setează **Verificare a activității** pe Plex. Nu ai nimic de scris.
-3. Setează **Ignoră sesiunile în pauză după (min)** pe `30`, ca un film pus pe pauză la miezul nopții să nu mai conteze la 00:30.
+3. Setează **Ignoră sesiunile în pauză după** pe `30` min, ca un film pus pe pauză la miezul nopții să nu mai conteze la 00:30.
 4. Lasă **Fă copia când serverul nu răspunde** pornit.
-5. Setează **Încearcă din nou la fiecare (min)** pe `15`.
+5. Setează **Încearcă din nou la fiecare** pe `15` min.
 6. Pornește **Încearcă doar într-un interval orar** și setează **Încearcă între** pe `22:00` și `06:00`.
-7. Setează **Așteaptă cel mult (ore)** pe `3` și **La sfârșitul așteptării** pe **Fă copia oricum**.
+7. Setează **Așteaptă cel mult** pe `3` h și **La sfârșitul așteptării** pe **Fă copia oricum**.
 
 Ce se întâmplă într-o noapte în care cineva se uită încă la 03:00: BombVault întreabă Plex, găsește o sesiune care redă și înregistrează backupul ca **Amânat**, cu următoarea încercare la 03:15. Celelalte containere ale rulării sunt salvate ca de obicei. Când filmul se termină la 04:10, încercarea de la 04:15 găsește Plex inactiv și îl salvează, iar așteptarea se încheie cu o notificare. Dacă filmul ar rula încă la 06:00, așteptarea ar ajunge la capăt și Plex ar fi salvat oricum, așa că backupurile lui nu rămân niciodată mai mult de trei ore în urmă.
 

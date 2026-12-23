@@ -35,7 +35,7 @@ BombVault gemmer udseendet på serveren. En browser, der kommer for første gang
 - **Depoter**: repositories lavet til enkelte poster, se [Placering pr. element](offsite-recovery.md#placement).
 - **Hvor længe der gemmes** viser **Hvad den næste kørsel ville fjerne**, pr. repository og pr. post, før det sker. Den ændrer intet og låser intet, så den svarer også, mens en sikkerhedskopiering kører.
 - **Eksterne kopier**: én række pr. område med **Test forbindelse**, **Replikér nu** og **Opsæt** eller **Rediger**, se [Off-site-kopier](offsite-recovery.md#off-site-copies).
-- **Off-site-båndbredde**: **Upload-grænse (KiB/s)** og **Download-grænse (KiB/s)** for hver kopi. 0 betyder ubegrænset.
+- **Off-site-båndbredde**: **Upload-grænse** og **Download-grænse** for hver kopi. 0 betyder ubegrænset.
 
 Kortet **Streaming**, som sænker upload-grænsen, mens Plex, Jellyfin eller Emby streamer, står på selve siden Destinationer.
 
@@ -53,7 +53,7 @@ Kortet **Streaming**, som sænker upload-grænsen, mens Plex, Jellyfin eller Emb
 ## Verificering {#verify}
 
 - **Tjek sikkerhedskopier**: resultatet af det sidste `restic check` pr. område, med **Lås op** og **Beskær** under **Mere** i hver række. **Lås op** rydder en forældet lås og lader en lås, der stadig bliver fornyet, være, og **Beskær** anvender behold-reglerne på forlangende.
-- **Automatiske tjek**: det planlagte gendannelsestjek med sin **Datastikprøve (%)** og testmål, **Starttest**, som også gendanner én container til en isoleret kopi og starter den, den **Planlagte off-site DR-test** og **Tjek sletningsbeskyttelse**, den planlagte manipulationstest. Se [DR-test](offsite-recovery.md#dr-drills) og [Manipulationstest](offsite-recovery.md#tamper-test).
+- **Automatiske tjek**: det planlagte gendannelsestjek med sin **Datastikprøve** og testmål, **Starttest**, som også gendanner én container til en isoleret kopi og starter den, den **Planlagte off-site DR-test** og **Tjek sletningsbeskyttelse**, den planlagte manipulationstest. Se [DR-test](offsite-recovery.md#dr-drills) og [Manipulationstest](offsite-recovery.md#tamper-test).
 - **Afvigelser**: registrering, følsomhed og hvilke fund der sender en besked. Se [Afvigelser](anomalies.md).
 
 ## Sikkerhed {#security}
@@ -95,7 +95,7 @@ Flere ting kræver en loginadgangskode, for eksempel gendannelseskittet og nøgl
 ## System {#system}
 
 - **Eksportér / importér indstillinger**: hele din konfiguration som en bærbar JSON-fil, med eller uden adgangsoplysningerne. Import viser først **Denne fil indeholder** og udelader links til destinationer, der er væk. Når der er angivet en login-adgangskode, er filen låst med den, og kontakten **Loginoplysninger** afgør, om de kommer med. Se [Bærbare indstillinger](configuration.md#portable-settings-export-and-import).
-- **Ydeevne**: **CPU-tråde (0 = alle)**, **Grænse for cachestørrelse (MB, 0 = ubegrænset)** til restics cache under `/config` og **Hukommelsesgrænse pr. sikkerhedskopi (MiB, 0 = ingen)**, en blød grænse, der får en stor sikkerhedskopiering til at gå langsommere i stedet for at blive dræbt for at løbe tør for hukommelse.
+- **Ydeevne**: **CPU-tråde**, **Grænse for cachestørrelse** til restics cache under `/config` og **Hukommelsesgrænse pr. sikkerhedskopi**, en blød grænse, der får en stor sikkerhedskopiering til at gå langsommere i stedet for at blive dræbt for at løbe tør for hukommelse.
 
 ## Info {#info}
 

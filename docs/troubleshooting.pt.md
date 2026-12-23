@@ -79,13 +79,13 @@ A app do container estava ocupada, por isso o seu backup espera e volta a ser te
 - **O Plex, o Jellyfin ou o Emby nunca é consultado.** O BombVault pergunta primeiro ao servidor no endereço do próprio container e, quando aí não há resposta, corre curl ou wget dentro do container. Uma imagem sem nenhum dos dois não pode ser consultada através de si mesma. O registo indica-o então. Com **Fazer backup quando o servidor não responde** ligado, um backup assim corre na mesma, com a opção desligada espera.
 - **O Jellyfin ou o Emby recusa.** Verifica a **Chave de API**. Cria-se no painel do servidor, em API keys.
 - **O Plex recusa.** O BombVault lê o token do `Preferences.xml` na pasta montada em `/config`. Um servidor onde nunca se iniciou sessão não tem token e só responde onde permite acesso sem ele.
-- **Um filme em pausa deixa o backup à espera a noite toda.** Define **Ignorar sessões em pausa após (min)**, por exemplo para 30.
-- **A verificação de tráfego nunca deixa passar o backup.** Sobe **Ocupado a partir de (KiB/s)** acima do que o container envia quando ninguém o usa. Logo depois de o BombVault arrancar, a verificação espera até ter observado o container durante **Calmo durante (min)** minutos.
+- **Um filme em pausa deixa o backup à espera a noite toda.** Define **Ignorar sessões em pausa após**, por exemplo para 30 min.
+- **A verificação de tráfego nunca deixa passar o backup.** Sobe **Ocupado a partir de** acima do que o container envia quando ninguém o usa. Logo depois de o BombVault arrancar, a verificação espera até ter observado o container durante **Tranquilo durante** minutos.
 - **O backup nunca corre à noite.** Com uma janela definida, as tentativas só acontecem dentro dela. Uma espera que chega ao prazo fora da janela termina na mesma no prazo.
 
 ## Um backup grande foi terminado por falta de memória {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Define **Limite de memória por backup (MiB, 0 = nenhum)** no cartão **Desempenho** em **Definições, Sistema**, bem abaixo do que o container pode usar. Perto do limite, o restic liberta memória mais vezes, o que custa alguma velocidade, por isso o backup abranda em vez de ser terminado.
+Define **Limite de memória por backup** no cartão **Desempenho** em **Definições, Sistema**, bem abaixo do que o container pode usar. Perto do limite, o restic liberta memória mais vezes, o que custa alguma velocidade, por isso o backup abranda em vez de ser terminado.
 
 ## Uma restauração abortou antes de começar {#a-restore-aborted-before-it-started}
 

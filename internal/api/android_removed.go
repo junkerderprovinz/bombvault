@@ -33,7 +33,7 @@ func (s *Service) removedApps() (map[string]removedApp, error) {
 	if len(apps) == 0 {
 		return nil, errors.New("the list of installed apps is not there yet")
 	}
-	there := map[string]bool{androidapps.WifiPackage: true}
+	there := map[string]bool{}
 	for _, a := range apps {
 		there[a.Package] = true
 	}
@@ -43,7 +43,7 @@ func (s *Service) removedApps() (map[string]removedApp, error) {
 	}
 	removed := map[string]removedApp{}
 	for _, v := range versions {
-		if there[v.Package] || v.Imported {
+		if there[v.Package] || androidapps.OfPhone(v.Package) || v.Imported {
 			continue
 		}
 		a := removed[v.Package]

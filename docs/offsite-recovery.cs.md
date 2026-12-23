@@ -16,10 +16,10 @@ Nech si rychlou místní zálohu a přidej jeden či více cílů mimo lokalitu.
 - **Zálohy uzlu.** [Uzel](nodes.md#copy-onward) se zapnutým **Kopírovat mimo místo spolu se zálohami této instance** se kopíruje i do cílů Kontejnerů a Složek, podle stejného plánu, a uklízí se tam podle vlastního pravidla.
 - **Limity šířky pásma** (**Šířka pásma mimo lokalitu** v **Nastavení, Cíle**, nebo karta **Kopírovat** cíle) omezují rychlost nahrávání a stahování resticu, aby kopie nezahltily tvou WAN. Zadávají se v KiB/s, což je jednotka, kterou restic bere, a každé pole při psaní ukazuje stejnou rychlost i v MB/s a Mbit/s: 2048 se čte jako asi 2,0 MB/s (16,8 Mbit/s).
 - **Komprese** je **Vypnuto**, **Automaticky** (výchozí v resticu) nebo **Maximum**, nastavená u každého cíle a pro jednu sekci v jejích pravidlech tam. Zálohy, kopie i čištění zapisují s ní a sada pro obnovu ji jmenuje, takže prostý restic může zapisovat dál stejně.
-- **Nejdřív streamování.** Zatímco streamuje mediální server jako Plex, Jellyfin nebo Emby, kopie nahrávají s nižším limitem a několik minut po skončení streamu se vrátí k běžnému. Karta **Streamování** na stránce Cíle má **Zpomalit kopie mimo lokalitu při streamování**, **Mediální servery** (kontejnery s Plex, Jellyfin nebo Emby v názvu image, dokud nevybereš), **Stream od (Mbit/s)**, **Limit nahrávání při streamování (KiB/s)** a **Zpět k normálu po (min)**. BombVault čte provoz z Dockeru, takže mediální server v síti hostitele změřit nejde. REST, S3, B2, Azure, Google Cloud, Swift a rclone přes HTTP zpomalí uprostřed kopírování. SFTP a místní či připojené složky berou nižší limit při dalším kroku kopírování.
+- **Nejdřív streamování.** Zatímco streamuje mediální server jako Plex, Jellyfin nebo Emby, kopie nahrávají s nižším limitem a několik minut po skončení streamu se vrátí k běžnému. Karta **Streamování** na stránce Cíle má **Zpomalit kopie mimo lokalitu při streamování**, **Mediální servery** (kontejnery s Plex, Jellyfin nebo Emby v názvu image, dokud nevybereš), **Stream od**, **Limit nahrávání při streamování** a **Zpět k normálu po**. BombVault čte provoz z Dockeru, takže mediální server v síti hostitele změřit nejde. REST, S3, B2, Azure, Google Cloud, Swift a rclone přes HTTP zpomalí uprostřed kopírování. SFTP a místní či připojené složky berou nižší limit při dalším kroku kopírování.
 - **Studené úložiště (S3).** Cíl S3 může použít levnější **Třídu úložiště**, kterou restic přesto přečte hned, například Standard-IA, One Zone-IA, Intelligent-Tiering nebo Glacier Instant Retrieval. Glacier Flexible Retrieval a Deep Archive jsou vynechány, protože z nich restic obnovit neumí. Remote rclone nastavuje třídu v konfiguraci rclone.
 - **Souběžná připojení.** U cíle S3, B2, Azure, Google Cloud, Swift, rest-server, SFTP nebo rclone určuje **Souběžná připojení** na jeho kartě **Připojení**, kolik připojení restic otevře najednou, od 1 do 32. Když pole necháš prázdné, zůstane restic u své výchozí hodnoty 5. Víc jich může zrychlit vzdálenou nebo pomalou linku, méně jich ušetří poskytovatele, který omezuje rychlost. Používají je zálohy, kopie, kontroly, čištění i obnovy na tomto cíli a export nastavení je přenáší. Místní ani připojená složka takové nastavení nemá.
-- **Rozpočet růstu.** **Rozpočet růstu (GB, 0 = vypnuto)** v okně kopírování sekce spustí poplach, když repozitář přeroste tuto velikost. Nikdy nic nemaže, takže se hodí pro kopii append-only, kterou odtud nic nečistí.
+- **Rozpočet růstu.** **Rozpočet růstu** v okně kopírování sekce spustí poplach, když repozitář přeroste tuto velikost. Nikdy nic nemaže, takže se hodí pro kopii append-only, kterou odtud nic nečistí.
 - Zatímco kopie běží, hlavička stavu v Přehledu říká **Probíhá kopie mimo lokalitu**. Je to ukazatel činnosti, ne procentní pruh, protože `restic copy` nezveřejňuje strojově čitelný průběh.
 
 !!! note "Obnova z libovolného místa"
@@ -76,7 +76,7 @@ Každý cíl má vlastní stránku. Ukazuje jen karty, které se na daný cíl v
 - **Přihlašovací údaje**: které uložené přihlašovací údaje používá (**Přihlašuje se pomocí**), které další cíle je používají také (**Používá také**) a **Upravit**, které otevře okno přihlášení. Viz [Přihlašovací údaje](#sign-ins).
 - **rclone.conf**: sekce konfigurace rclone tohoto cíle, pro cíl, který běží přes rclone.
 - **Ochrana proti smazání** s **Ochrana proti smazání (append-only)**, **Přijmout bez ochrany proti smazání**, **Otestovat ochranu proti smazání hned** a **Kdo čistí**, což říká, zda BombVault kopii a vlastní složky tady čistí, podle karty **Jak dlouho uchovávat** tohoto cíle nebo vlastních hodnot sekce pod **Pravidla podle sekcí**, nebo to nechává na druhé straně. Místní složka tuto kartu ukazuje, jen když má ochranu, kterou jde vypnout. Viz [Ochrana proti smazání](#delete-protection-append-only).
-- **Kopírovat**: **Kdy kopírovat** a **Limit nahrávání (KiB/s)** a **Limit stahování (KiB/s)**. Cíl, který drží jen vlastní složky a žádné kopie, ukazuje limity jako kartu **Šířka pásma**.
+- **Kopírovat**: **Kdy kopírovat** a **Limit nahrávání** a **Limit stahování**. Cíl, který drží jen vlastní složky a žádné kopie, ukazuje limity jako kartu **Šířka pásma**.
 - **Jak dlouho uchovávat**: **Krátké**, **Vyvážené**, **Dlouhé** nebo **Vlastní hodnoty**, s časovou osou, které zálohy pravidlo drží. Viz [Jak dlouho uchovávat](#keep).
 - **Už pod tímto cílem**: sekce, jejichž ručně napsaná adresa leží ve složce tohoto cíle. Převzetí jedné nechá repozitář, kde je. Přihlášení, třída úložiště a ochrana proti smazání pak pocházejí z cíle. BombVault napřed zkontroluje, že přihlášení cíle repozitář otevře, a odmítne dát repozitář append-only pod cíl, který append-only není.
 - **Pravidla podle sekcí**: vlastní repozitář, uchovávání nebo komprese jedné sekce v tomto cíli. **Změnit pravidla** je otevře a **Vrátit na hodnoty cíle** vrátí sekci zpět. Přihlášení, šířka pásma a kdy se kopíruje vždy pocházejí z cíle.
@@ -193,7 +193,7 @@ Kontejnery a autozáloha mají žít i na Backblaze B2, aby je mrtvý server nev
 
 První kopie proběhne po příští záloze. Chceš-li ji spustit hned, otevři **Nastavení, Cíle** a stiskni **Replikovat nyní** v řádku sekce v **Kopie mimo lokalitu**. Hlavička stavu říká **Probíhá kopie mimo lokalitu**. První kopie přenese celou historii, takže 200 GB po lince 100 Mbit/s trvá asi čtyři a půl hodiny. Další kopie posílají jen to, co je nové.
 
-Aby ti zůstala linka volná, otevři stránku cíle a nastav **Limit nahrávání (KiB/s)** v kartě **Kopírovat**, například na `5120`, což se čte jako asi 5,0 MB/s (41,9 Mbit/s). Když tam budeš, zkontroluj na stejné stránce i **Jak dlouho uchovávat**.
+Aby ti zůstala linka volná, otevři stránku cíle a nastav **Limit nahrávání** v kartě **Kopírovat**, například na `5120` KiB/s, což se čte jako asi 5,0 MB/s (41,9 Mbit/s). Když tam budeš, zkontroluj na stejné stránce i **Jak dlouho uchovávat**.
 
 Že to fungovalo, uvidíš ve **Stav ochrany** v Přehledu, kde **Mimo lokalitu** přejde na **kopie je aktuální**, a na záložce **Zálohy** kontejneru, kde jeho snapshoty nyní jmenují `tower-backups` jako druhé místo. Potom znovu stiskni **Stáhnout sadu pro obnovu** v **Nastavení, Obnova**, protože sada obsahuje nový cíl a jeho přihlášení.
 
@@ -220,7 +220,7 @@ Poslední řádek se zeptá na heslo a zapíše uživatele do souboru `.htpasswd
 4. Zaškrtni sekce a stiskni **Uložit cíl**.
 5. Jakmile je první kopie tam, otevři stránku cíle a stiskni **Otestovat ochranu proti smazání hned**. BombVault se pokusí smazat zkušební objekt. Karta by měla říct **Naposledy: smazání odmítnuto** a **Ochrana proti smazání** v Přehledu přejde na **ověřeno**. Pokud říká **Naposledy: smazání neodmítnuto**, chybí `--append-only`.
 
-Protože tuto kopii odsud nic nečistí, nastav **Rozpočet růstu (GB, 0 = vypnuto)** v okně sekce, otevřeném přes **Upravit** v jejím řádku v **Kopie mimo lokalitu**, abys to věděl dřív, než se disk zaplní. U samopodepsaného certifikátu viz poznámka o `certs` výše.
+Protože tuto kopii odsud nic nečistí, nastav **Rozpočet růstu** v okně sekce, otevřeném přes **Upravit** v jejím řádku v **Kopie mimo lokalitu**, abys to věděl dřív, než se disk zaplní. U samopodepsaného certifikátu viz poznámka o `certs` výše.
 
 ## Vlastní složka sekce {#own-folder}
 
@@ -494,9 +494,9 @@ Vlastník může do repozitáře kopírovat i své vlastní zálohy: **Kopírova
 
 Zapomíná a čistí jen vlastník. Jeho nastavení je v části **Sdílený repozitář** okna **Přijímací server**, které se otevře z vlastní karty vlastníka na stránce Instance:
 
-- **Okno pro úklid** určuje, kdy čištění běží, denně nebo týdně. Dokud ho nezměníš, začíná v neděli v 03:00 a **Délka okna v hodinách** je 6.
-- **Nevyužité místo, které smí čištění nechat, v %** je 5, dokud to nezměníš. Vyšší hodnota znamená méně přebalování, takže čištění skončí dřív.
-- **Data přečtená zpět po čištění, v %** je 5, dokud to nezměníš. Po každém čištění vlastník repozitář zkontroluje a tento podíl dat přečte zpět.
+- **Okno pro úklid** určuje, kdy čištění běží, denně nebo týdně. Dokud ho nezměníš, začíná v neděli v 03:00 a **Délka okna** je 6 h.
+- **Nevyužité místo, které smí čištění nechat** je 5 %, dokud to nezměníš. Vyšší hodnota znamená méně přebalování, takže čištění skončí dřív.
+- **Data přečtená zpět po čištění** je 5 %, dokud to nezměníš. Po každém čištění vlastník repozitář zkontroluje a tento podíl dat přečte zpět.
 - **Jak dlouho uchovávat** se u každé sekce řídí pravidly vlastníka pro kopie mimo lokalitu a **Nastavit vlastní pravidlo** dá sdílenému repozitáři vlastní. Zálohy každého serveru stárnou samostatně.
 - **Uklidit teď** hned zapomene, vyčistí a zkontroluje, jakmile dá vědět členům.
 

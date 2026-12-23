@@ -79,13 +79,13 @@ Die App des Containers war beschäftigt, ihre Sicherung wartet also und wird von
 - **Plex, Jellyfin oder Emby wird nie gefragt.** BombVault fragt zuerst den Server unter der eigenen Adresse des Containers und führt, wenn der nicht antwortet, curl oder wget im Container aus. Ein Image mit keinem von beiden lässt sich nicht über sich selbst fragen. Das Protokoll nennt das dann. Bei eingeschaltetem **Sichern, wenn der Server nicht antwortet** läuft so eine Sicherung trotzdem, bei ausgeschaltetem wartet sie.
 - **Jellyfin oder Emby lehnt ab.** Prüfe den **API-Schlüssel**. Er wird im Dashboard des Servers unter API-Schlüssel erstellt.
 - **Plex lehnt ab.** BombVault liest das Token aus `Preferences.xml` in dem Ordner, der unter `/config` gemountet ist. Ein Server, an dem nie jemand angemeldet war, hat keines und antwortet nur dort, wo er Zugriff ohne eines erlaubt.
-- **Ein pausierter Film hält die Sicherung die ganze Nacht warten.** Setze **Pausierte Sitzungen ignorieren nach (Min.)**, zum Beispiel auf 30.
-- **Die Verkehrsprüfung lässt die Sicherung nie durch.** Erhöhe **Beschäftigt ab (KiB/s)** über das, was der Container sendet, wenn ihn niemand nutzt. Direkt nach dem Start von BombVault wartet die Prüfung, bis sie den Container **Ruhig für (Min.)** Minuten lang beobachtet hat.
+- **Ein pausierter Film hält die Sicherung die ganze Nacht warten.** Setze **Pausierte Sitzungen ignorieren nach**, zum Beispiel auf 30 Min..
+- **Die Verkehrsprüfung lässt die Sicherung nie durch.** Erhöhe **Beschäftigt ab** über das, was der Container sendet, wenn ihn niemand nutzt. Direkt nach dem Start von BombVault wartet die Prüfung, bis sie den Container **Ruhig für** Minuten lang beobachtet hat.
 - **Die Sicherung läuft nie nachts.** Ist ein Fenster gesetzt, finden Versuche nur darin statt. Eine Wartezeit, die ihre Frist außerhalb des Fensters erreicht, endet trotzdem an der Frist.
 
 ## Eine große Sicherung wurde wegen Speichermangels beendet {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Setze **Speicherlimit pro Sicherung (MiB, 0 = keins)** in der Karte **Leistung** unter **Einstellungen, System** deutlich unter das, was der Container nutzen darf. Nahe am Limit gibt restic Speicher öfter frei, was etwas Tempo kostet, die Sicherung wird also langsamer, statt beendet zu werden.
+Setze **Speicherlimit pro Sicherung** in der Karte **Leistung** unter **Einstellungen, System** deutlich unter das, was der Container nutzen darf. Nahe am Limit gibt restic Speicher öfter frei, was etwas Tempo kostet, die Sicherung wird also langsamer, statt beendet zu werden.
 
 ## Eine Wiederherstellung brach ab, bevor sie begann {#a-restore-aborted-before-it-started}
 

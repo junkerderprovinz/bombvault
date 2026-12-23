@@ -96,6 +96,16 @@ class PhoneStore(private val v: Values) {
         get() = v.flag("sched.charge", true)
         set(on) = v.put("sched.charge", on)
 
+    /** How many backups of each app and folder stay, or 0 while nobody chose, when the engine keeps [DEFAULT_KEEP] of an app and all of a folder. */
+    var keep: Int
+        get() = v.number("sched.keep")
+        set(n) = v.put("sched.keep", n)
+
+    /** The battery level in percent a planned backup waits for, or 0 for none. */
+    var minBattery: Int
+        get() = v.number("sched.battery")
+        set(n) = v.put("sched.battery", n)
+
     var templateId: String
         get() = v.text("sched.template")
         set(id) = v.put("sched.template", id)
@@ -115,9 +125,29 @@ class PhoneStore(private val v: Values) {
         get() = v.flag("wifi", true)
         set(on) = v.put("wifi", on)
 
+    /** Which records of the phone go into the backup. */
+    var records: Set<PhoneRecord>
+        get() = PhoneRecord.entries.filter { v.flag("records.${it.engine}", true) }.toSet()
+        set(chosen) = PhoneRecord.entries.forEach { v.put("records.${it.engine}", it in chosen) }
+
     var lastRun: Long
         get() = v.text("lastRun", "0").toLong()
         set(t) = v.put("lastRun", t.toString())
+
+    /** The kinds of notices the person wants to get. */
+    var notices: Set<NoticeKind>
+        get() = NoticeKind.entries.filter { v.flag("notice.${it.channel}", true) }.toSet()
+        set(chosen) = NoticeKind.entries.forEach { v.put("notice.${it.channel}", it in chosen) }
+
+    /** The warning about the backups that was shown last, empty when all is well. */
+    var warned: String
+        get() = v.text("warned")
+        set(alarm) = v.put("warned", alarm)
+
+    /** Since when the phone waits for its first backup, or 0 when nobody looked yet. */
+    var waitingSince: Long
+        get() = v.text("waitingSince", "0").toLong()
+        set(t) = v.put("waitingSince", t.toString())
 
     /** What the last restore could not bring back, until the person has closed the window that says so. */
     var restoreProblem: String
@@ -219,13 +249,14 @@ class PhoneStore(private val v: Values) {
 
     private fun carried(key: String) = key != "sched.template" && CARRIED.any { key == it || key.startsWith("$it.") }
 
-    private companion object {
-        val CARRIED = listOf("theme", "keyWritten", "sched", "excluded", "withoutPermissions", "wifi", "lock", "look")
-        val NUMBERS = setOf("sched.min", "sched.n", "lock.count")
-        val SWITCHES = setOf(
+    companion object {
+        const val DEFAULT_KEEP = 3
+        private val CARRIED = listOf("theme", "keyWritten", "sched", "excluded", "withoutPermissions", "wifi", "records", "notice", "lock", "look")
+        private val NUMBERS = setOf("sched.min", "sched.n", "sched.keep", "sched.battery", "lock.count")
+        private val SWITCHES = setOf(
             "keyWritten", "wifi", "sched.on", "sched.wifi", "sched.charge", "lock.bio", "lock.hours",
             "look.rainbow", "look.disco", "look.reactive", "look.rotate",
-        )
+        ) + PhoneRecord.entries.map { "records.${it.engine}" } + NoticeKind.entries.map { "notice.${it.channel}" }
     }
 }
 

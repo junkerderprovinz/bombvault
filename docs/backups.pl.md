@@ -153,15 +153,15 @@ Nieudany zrzut nie psuje kopii. Pojawia się jako osobny nieudany przebieg z pow
 Kopia zatrzymuje swój kontener, więc zaplanowana może poczekać, gdy ktoś używa aplikacji, i spróbować sama jeszcze raz. Ustawia to karta **Gdy aplikacja jest zajęta** na karcie Ustawienia kontenera:
 
 - **Sprawdzanie aktywności** pyta Plex, Jellyfin lub Emby przed zaplanowaną kopią, czy ktoś ogląda. Plex dostaje pytanie z tokenem z własnego `Preferences.xml`, więc nic nie trzeba wpisywać. Jellyfin i Emby przyjmują **Klucz API**, utworzony w panelu serwera w kluczach API.
-- **Ignoruj wstrzymane sesje po (min)** pozwala, by film zatrzymany na noc przestał się liczyć.
+- **Ignoruj wstrzymane sesje po** pozwala, by film zatrzymany na noc przestał się liczyć.
 - **Twórz kopię, gdy serwer nie odpowiada** decyduje, co się dzieje, gdy nie da się zapytać serwera: włączone, kopia się wykonuje, a dziennik to mówi. Wyłączone, czeka tak, jakby ktoś oglądał.
-- **Czekaj, gdy kontener wysyła dane** jest dla aplikacji bez takiej kontroli, jak serwer gier czy program do pobierania. Kopia czeka, gdy kontener wysłał więcej niż **Zajęty od (KiB/s)** przy dowolnym odczycie w ciągu ostatnich **Spokój przez (min)** minut.
-- **Ponawiaj co (min)**, **Próbuj tylko w oknie czasowym** z **Próbuj między** i **Czekaj najwyżej (godz.)** ustawiają przebieg prób.
+- **Czekaj, gdy kontener wysyła dane** jest dla aplikacji bez takiej kontroli, jak serwer gier czy program do pobierania. Kopia czeka, gdy kontener wysłał więcej niż **Zajęty od** przy dowolnym odczycie w ciągu ostatnich **Spokój przez** minut.
+- **Ponawiaj co**, **Próbuj tylko w oknie czasowym** z **Próbuj między** i **Czekaj maksymalnie** ustawiają przebieg prób.
 - **Na koniec oczekiwania** albo się poddaje, co pokazuje kopię pod **Wymaga uwagi** z **Spróbuj ponownie**, albo **Utwórz kopię mimo to**.
 
 Oczekująca kopia jest zapisana jako **Odroczono**, na bursztynowo, a reszta przebiegu idzie dalej. Przegląd, lista i element pokazują ją z następną próbą, a alert o spóźnieniu i stan ochrony czekają na nią do jej terminu. Dostajesz jedno powiadomienie, gdy kopia jest odroczona, i jedno, gdy się kończy, a nie jedno na każdą próbę. Próba czeka, gdy trwa inna kopia, a oczekiwanie trwa dalej po restarcie. Kopia, którą uruchamiasz sam, zawsze rusza od razu, czy to przez **Utwórz kopię teraz**, **Spróbuj ponownie**, zaznaczenie, API czy MCP, a ta, która przejdzie, kończy oczekiwanie w toku.
 
-Karta Ustawienia kontenera ma też starszy, prostszy sposób: **Czekaj, aż aplikacja będzie bezczynna** z **Czekaj najwyżej (godz.)**. Kopia startuje, gdy tylko aplikacja jest bezczynna, co określa karta **Bezczynność przed kopią** w **Ustawienia, Harmonogram**. Członkowie stosu Compose, którzy mają kopię w tym samym przebiegu, czekają razem, a oczekująca kopia nie trzyma blokady, więc pozostałe kontenery idą dalej.
+Karta Ustawienia kontenera ma też starszy, prostszy sposób: **Czekaj, aż aplikacja będzie bezczynna** z **Czekaj maksymalnie**. Kopia startuje, gdy tylko aplikacja jest bezczynna, co określa karta **Bezczynność przed kopią** w **Ustawienia, Harmonogram**. Członkowie stosu Compose, którzy mają kopię w tym samym przebiegu, czekają razem, a oczekująca kopia nie trzyma blokady, więc pozostałe kontenery idą dalej.
 
 ![Karta Gdy aplikacja jest zajęta kontenera Plex z ustawionym sprawdzaniem aktywności.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![Karta Gdy aplikacja jest zajęta kontenera Plex z ustawionym sprawdzaniem aktywności.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ Pełna kopia rusza co noc o 03:00. Nikt nie powinien zobaczyć, jak film się za
 
 1. Otwórz **Kopie zapasowe**, potem element `plex`, a potem jego kartę **Ustawienia**.
 2. W **Gdy aplikacja jest zajęta** ustaw **Sprawdzanie aktywności** na Plex. Nic nie trzeba wpisywać.
-3. Ustaw **Ignoruj wstrzymane sesje po (min)** na `30`, żeby film wstrzymany o północy przestał się liczyć o wpół do pierwszej.
+3. Ustaw **Ignoruj wstrzymane sesje po** na `30` min, żeby film wstrzymany o północy przestał się liczyć o wpół do pierwszej.
 4. Zostaw włączone **Twórz kopię, gdy serwer nie odpowiada**.
-5. Ustaw **Ponawiaj co (min)** na `15`.
+5. Ustaw **Ponawiaj co** na `15` min.
 6. Włącz **Próbuj tylko w oknie czasowym** i ustaw **Próbuj między** na `22:00` i `06:00`.
-7. Ustaw **Czekaj najwyżej (godz.)** na `3`, a **Na koniec oczekiwania** na **Utwórz kopię mimo to**.
+7. Ustaw **Czekaj maksymalnie** na `3` godz., a **Na koniec oczekiwania** na **Utwórz kopię mimo to**.
 
 Co się dzieje w nocy, gdy ktoś jeszcze ogląda o 03:00: BombVault pyta Plex, znajduje sesję, która gra, i zapisuje kopię jako **Odroczono** z następną próbą o 03:15. Pozostałe kontenery przebiegu są kopiowane jak zwykle. Gdy film kończy się o 04:10, próba o 04:15 zastaje Plex bezczynny, kopiuje go i oczekiwanie kończy się jednym powiadomieniem. Gdyby film nadal trwał o 06:00, oczekiwanie doszłoby do końca i Plex zostałby skopiowany mimo to, więc jego kopie nigdy nie spóźniają się o więcej niż trzy godziny.
 

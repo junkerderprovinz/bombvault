@@ -31,8 +31,9 @@ func itemsOf(apps []androidapps.App, parts []androidapps.Part, repoID string, wi
 	return items
 }
 
-func wifiItem(repoID string) androidItem {
-	return androidItem{app: wifiApp, parts: []androidapps.Part{androidapps.PartWifi}, repoID: repoID}
+// phoneItem is a part of the phone itself in a run.
+func phoneItem(part androidapps.Part, repoID string) androidItem {
+	return androidItem{app: androidapps.PhoneApp(part), parts: []androidapps.Part{part}, repoID: repoID}
 }
 
 // itemsOfVersions are the restores that put the given backups back, one for each
@@ -61,6 +62,7 @@ func (s *Service) itemsOfVersions(ids []int64) ([]androidItem, error) {
 		if _, twice := items[i].snaps[part]; twice {
 			return nil, fmt.Errorf("%s: choose one backup of %s", cmp.Or(v.Label, v.Package), part)
 		}
+		items[i].app.Installer = cmp.Or(v.Installer, items[i].app.Installer)
 		items[i].parts = append(items[i].parts, part)
 		items[i].snaps[part] = v.SnapshotID
 	}
@@ -146,8 +148,8 @@ func countFiles(rec *store.AndroidRun, c androidapps.FileCounts, had int64) {
 }
 
 // backupAndroidFolders backs up the file sets of a run one after another.
-func (s *Service) backupAndroidFolders(ctx context.Context, ids []string, rec *store.AndroidRun) {
-	bctx := WithBulkReplicateSuppressed(context.WithoutCancel(ctx))
+func (s *Service) backupAndroidFolders(ctx context.Context, ids []string, keep int, rec *store.AndroidRun) {
+	bctx := withKeepLast(WithBulkReplicateSuppressed(context.WithoutCancel(ctx)), keep)
 	for _, id := range ids {
 		if ctx.Err() != nil {
 			s.cancelledAndroidRun(rec)
@@ -205,6 +207,7 @@ type androidRunView struct {
 	FilesChanged int64  `json:"filesChanged"`
 	FilesRemoved int64  `json:"filesRemoved"`
 	Error        string `json:"error"`
+	Note         string `json:"note"`
 }
 
 const (

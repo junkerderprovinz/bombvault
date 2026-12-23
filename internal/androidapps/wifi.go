@@ -13,8 +13,8 @@ import (
 )
 
 // WifiPackage is the name the saved Wi-Fi networks go by where an app's name
-// would stand. No real package has a name without a dot.
-const WifiPackage = "wifi"
+// would stand.
+const WifiPackage = string(PartWifi)
 
 // WifiStores are the files Android keeps the saved networks in, by release.
 var WifiStores = []string{

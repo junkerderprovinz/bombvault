@@ -76,9 +76,13 @@ func (r phoneRepo) Restore(_ context.Context, snapshot, target string) error {
 	return os.WriteFile(filepath.Join(target, "base.apk"), []byte("apk"), 0o600)
 }
 
-func (r phoneRepo) SetProtected(_ context.Context, snapshot string, on bool) (string, error) {
-	r.log.add(fmt.Sprintf("protect %s %v", snapshot, on))
-	return snapshot + "-p", nil
+func (r phoneRepo) SetProtected(_ context.Context, snapshots []string, on bool) (map[string]string, error) {
+	after := map[string]string{}
+	for _, id := range snapshots {
+		r.log.add(fmt.Sprintf("protect %s %v", id, on))
+		after[id] = id + "-p"
+	}
+	return after, nil
 }
 
 const ownPackage = "org.example.vault"

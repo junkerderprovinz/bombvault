@@ -79,13 +79,13 @@ La app del contenedor estaba ocupada, así que su copia espera y se vuelve a int
 - **Nunca se pregunta a Plex, Jellyfin o Emby.** BombVault pregunta primero al servidor en la propia dirección del contenedor y, cuando no responde, ejecuta curl o wget dentro del contenedor. Una imagen sin ninguno de los dos no puede consultarse por sí misma. El registro lo dice entonces. Con **Copiar cuando el servidor no responde** activado, una copia así se ejecuta igualmente, y con él desactivado espera.
 - **Jellyfin o Emby rechaza.** Comprueba la **Clave de API**. Se crea en el panel del servidor, en Claves de API.
 - **Plex rechaza.** BombVault lee el token de `Preferences.xml` en la carpeta montada en `/config`. Un servidor en el que nunca se inició sesión no tiene ninguno y solo responde donde permite el acceso sin él.
-- **Una película en pausa mantiene la copia esperando toda la noche.** Define **Ignorar sesiones en pausa tras (min)**, por ejemplo en 30.
-- **La comprobación de tráfico nunca deja pasar la copia.** Sube **Ocupado a partir de (KiB/s)** por encima de lo que envía el contenedor cuando nadie lo usa. Justo después de arrancar BombVault, la comprobación espera hasta haber vigilado el contenedor durante **Tranquilo durante (min)** minutos.
+- **Una película en pausa mantiene la copia esperando toda la noche.** Define **Ignorar sesiones en pausa después de**, por ejemplo en 30 min.
+- **La comprobación de tráfico nunca deja pasar la copia.** Sube **Ocupado desde** por encima de lo que envía el contenedor cuando nadie lo usa. Justo después de arrancar BombVault, la comprobación espera hasta haber vigilado el contenedor durante **Tranquilo durante** minutos.
 - **La copia nunca se ejecuta de noche.** Con una franja fijada, los intentos solo ocurren dentro de ella. Una espera que llega a su plazo fuera de la franja termina igualmente en el plazo.
 
 ## Una copia grande fue eliminada por quedarse sin memoria {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Define **Límite de memoria por copia (MiB, 0 = ninguno)** en la tarjeta **Rendimiento** de **Ajustes, Sistema**, bastante por debajo de lo que puede usar el contenedor. Cerca del límite restic libera memoria con más frecuencia, lo que cuesta algo de velocidad, de modo que la copia se ralentiza en lugar de ser eliminada.
+Define **Límite de memoria por copia** en la tarjeta **Rendimiento** de **Ajustes, Sistema**, bastante por debajo de lo que puede usar el contenedor. Cerca del límite restic libera memoria con más frecuencia, lo que cuesta algo de velocidad, de modo que la copia se ralentiza en lugar de ser eliminada.
 
 ## Una restauración se abortó antes de empezar {#a-restore-aborted-before-it-started}
 

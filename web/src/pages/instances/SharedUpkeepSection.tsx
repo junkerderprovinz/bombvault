@@ -141,13 +141,13 @@ function OwnedRepo({
           />
         </SettingRow>
         <SettingRow label={t("sharedUpkeep.hours")}>
-          <NumberSetting label={t("sharedUpkeep.hours")} value={rules.pruneHours} onCommit={(n) => change({ pruneHours: n })} />
+          <NumberSetting label={t("sharedUpkeep.hours")} unit={t("unitFields.unitHours")} value={rules.pruneHours} onCommit={(n) => change({ pruneHours: n })} />
         </SettingRow>
         <SettingRow label={t("sharedUpkeep.maxUnused")} hint={t("sharedUpkeep.maxUnusedTip")}>
-          <NumberSetting label={t("sharedUpkeep.maxUnused")} value={rules.maxUnused} onCommit={(n) => change({ maxUnused: n })} />
+          <NumberSetting label={t("sharedUpkeep.maxUnused")} unit="%" value={rules.maxUnused} onCommit={(n) => change({ maxUnused: n })} />
         </SettingRow>
         <SettingRow label={t("sharedUpkeep.checkSubset")} hint={t("sharedUpkeep.checkSubsetTip")}>
-          <NumberSetting label={t("sharedUpkeep.checkSubset")} value={rules.checkSubset} onCommit={(n) => change({ checkSubset: n })} />
+          <NumberSetting label={t("sharedUpkeep.checkSubset")} unit="%" value={rules.checkSubset} onCommit={(n) => change({ checkSubset: n })} />
         </SettingRow>
       </Rows>
 

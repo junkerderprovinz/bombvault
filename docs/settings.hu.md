@@ -35,7 +35,7 @@ A BombVault a megjelenést a szerveren tárolja. Az első alkalommal érkező b�
 - **Tárolók**: az egyes elemekhez készült tárolók, lásd: [Elhelyezés elemenként](offsite-recovery.md#placement).
 - A **Meddig őrizze meg** megmutatja a **Mit törölne a következő futás** listát, tárolónként és elemenként, mielőtt megtörténne. Semmit nem változtat és semmit nem zár le, ezért futó mentés közben is válaszol.
 - **Telephelyen kívüli másolatok**: szakaszonként egy sor a **Kapcsolat tesztelése**, a **Replikálás most** és a **Beállítás** vagy **Szerkesztés** gombbal, lásd: [Telephelyen kívüli másolatok](offsite-recovery.md#off-site-copies).
-- **Telephelyen kívüli sávszélesség**: **Feltöltési korlát (KiB/s)** és **Letöltési korlát (KiB/s)** minden másolatra. A 0 korlátlant jelent.
+- **Telephelyen kívüli sávszélesség**: **Feltöltési korlát** és **Letöltési korlát** minden másolatra. A 0 korlátlant jelent.
 
 A **Streamelés** kártya, amely lejjebb viszi a feltöltési korlátot, amíg a Plex, a Jellyfin vagy az Emby streamel, magán a Célok oldalon áll.
 
@@ -53,7 +53,7 @@ A **Streamelés** kártya, amely lejjebb viszi a feltöltési korlátot, amíg a
 ## Ellenőrzés {#verify}
 
 - **Mentések ellenőrzése**: az utolsó `restic check` eredménye szakaszonként, a **Feloldás** és a **Nyesés** műveletekkel a **Több** alatt minden sorban. A **Feloldás** feloldja a megmaradt zárat, a még frissülőt viszont meghagyja, a **Nyesés** pedig kérésre alkalmazza a megőrzési szabályokat.
-- **Automatikus ellenőrzések**: az ütemezett visszaállítás-ellenőrzés az **Adatminta (%)** értékével és a teszt célokkal, az **Indítási teszt**, amely egy konténert is visszaállít egy elszigetelt másolatba, és elindítja, az **Ütemezett telephelyen kívüli DR-próba** és a **Törlésvédelem ellenőrzése**, az ütemezett manipulációs teszt. Lásd: [DR-próbák](offsite-recovery.md#dr-drills) és [Manipulációs teszt](offsite-recovery.md#tamper-test).
+- **Automatikus ellenőrzések**: az ütemezett visszaállítás-ellenőrzés az **Adatminta** értékével és a teszt célokkal, az **Indítási teszt**, amely egy konténert is visszaállít egy elszigetelt másolatba, és elindítja, az **Ütemezett telephelyen kívüli DR-próba** és a **Törlésvédelem ellenőrzése**, az ütemezett manipulációs teszt. Lásd: [DR-próbák](offsite-recovery.md#dr-drills) és [Manipulációs teszt](offsite-recovery.md#tamper-test).
 - **Anomáliák**: a felismerés, az érzékenység, és hogy mely leletek küldenek üzenetet. Lásd: [Anomáliák](anomalies.md).
 
 ## Biztonság {#security}
@@ -95,7 +95,7 @@ A **Párosítás** a lépéskártyákkal és a **Jelmondat létrehozása** vagy 
 ## Rendszer {#system}
 
 - **Beállítások exportálása / importálása**: a teljes konfigurációd hordozható JSON-fájlként, a hitelesítő adatokkal vagy nélkülük. Az import először az **Ez a fájl tartalmazza** részt mutatja, és kihagyja a már nem létező célokra mutató hivatkozásokat. Ha van beállított bejelentkezési jelszó, a fájlt az zárja le, a **Belépési adatok** kapcsoló pedig eldönti, hogy azok is bekerüljenek-e. Lásd: [Hordozható beállítások](configuration.md#portable-settings-export-and-import).
-- **Teljesítmény**: **CPU szálak (0 = mind)**, **Gyorsítótár-méretkorlát (MB, 0 = korlátlan)** a restic `/config` alatti gyorsítótárához, és **Memóriakorlát biztonsági mentésenként (MiB, 0 = nincs)**, egy lágy korlát, amely miatt egy nagy mentés lelassul ahelyett, hogy memóriahiány miatt kilőnék.
+- **Teljesítmény**: **Processzorszálak**, **Gyorsítótár méretkorlátja** a restic `/config` alatti gyorsítótárához, és **Memóriakorlát mentésenként**, egy lágy korlát, amely miatt egy nagy mentés lelassul ahelyett, hogy memóriahiány miatt kilőnék.
 
 ## Információ {#info}
 

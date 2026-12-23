@@ -79,13 +79,13 @@ De app van de container was bezig, dus zijn back-up wacht en wordt vanzelf opnie
 - **Plex, Jellyfin of Emby wordt nooit bevraagd.** BombVault vraagt eerst de server op het eigen adres van de container en voert, als dat niet antwoordt, curl of wget uit in de container. Een image met geen van beide kan niet via zichzelf worden bevraagd. Het logboek noemt dat dan. Met **Back-up maken als de server niet antwoordt** aan loopt zo'n back-up toch, met uit wacht hij.
 - **Jellyfin of Emby weigert.** Controleer de **API-sleutel**. Die maak je in het dashboard van de server onder API keys.
 - **Plex weigert.** BombVault leest het token uit `Preferences.xml` in de map die op `/config` is gemount. Een server waarop nooit is aangemeld, heeft er geen en antwoordt alleen waar hij toegang zonder toestaat.
-- **Een gepauzeerde film houdt de back-up de hele nacht wachtend.** Stel **Gepauzeerde sessies negeren na (min)** in, bijvoorbeeld op 30.
-- **De verkeerscontrole laat de back-up nooit door.** Verhoog **Bezig vanaf (KiB/s)** boven wat de container verstuurt terwijl niemand hem gebruikt. Direct nadat BombVault start, wacht de controle tot hij de container **Rustig gedurende (min)** minuten heeft bekeken.
+- **Een gepauzeerde film houdt de back-up de hele nacht wachtend.** Stel **Gepauzeerde sessies negeren na** in, bijvoorbeeld op 30 min.
+- **De verkeerscontrole laat de back-up nooit door.** Verhoog **Druk vanaf** boven wat de container verstuurt terwijl niemand hem gebruikt. Direct nadat BombVault start, wacht de controle tot hij de container **Rustig gedurende** minuten heeft bekeken.
 - **De back-up draait nooit 's nachts.** Met een venster ingesteld komen pogingen alleen binnen het venster. Een wachttijd die zijn deadline buiten het venster bereikt, eindigt nog steeds op de deadline.
 
 ## Een grote back-up werd gedood omdat het geheugen opraakte {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Stel **Geheugenlimiet per back-up (MiB, 0 = geen)** in de kaart **Prestaties** onder **Instellingen, Systeem** in, ruim onder wat de container mag gebruiken. Dicht bij de limiet maakt restic vaker geheugen vrij, wat wat snelheid kost, zodat de back-up vertraagt in plaats van te worden gedood.
+Stel **Geheugenlimiet per back-up** in de kaart **Prestaties** onder **Instellingen, Systeem** in, ruim onder wat de container mag gebruiken. Dicht bij de limiet maakt restic vaker geheugen vrij, wat wat snelheid kost, zodat de back-up vertraagt in plaats van te worden gedood.
 
 ## Een herstel brak af voordat het begon {#a-restore-aborted-before-it-started}
 

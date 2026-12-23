@@ -35,6 +35,7 @@ import bombvault.halleluja.design.R
 import bombvault.halleluja.design.ShizukuState
 import bombvault.halleluja.design.model.BatteryState
 import bombvault.halleluja.design.model.LockAfter
+import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.Rhythm
 import bombvault.halleluja.design.model.RootStep
 import bombvault.halleluja.design.model.Span
@@ -57,6 +58,8 @@ import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimTourState
 import io.github.junkerderprovinz.glimstone.GlimType
+import io.github.junkerderprovinz.glimstone.GlimUnitChoice
+import io.github.junkerderprovinz.glimstone.GlimUnitField
 import io.github.junkerderprovinz.glimstone.accentGlyph
 import io.github.junkerderprovinz.glimstone.focusRing
 import io.github.junkerderprovinz.glimstone.glimFocusRing
@@ -155,9 +158,22 @@ private fun SchedulePage(c: AppController) = SubPage(c, stringResource(R.string.
             TimingFields(c)
             SwitchRow(stringResource(R.string.ui_only_wifi), c.onlyWifi, c::setOnlyWifi)
             SwitchRow(stringResource(R.string.ui_only_charge), c.onlyCharging, c::setOnlyCharging)
+            SwitchRow(stringResource(R.string.ui_only_battery), c.minBattery > 0, { c.setMinBattery(if (it) USUAL_BATTERY else 0) })
+            Reveal(c.minBattery > 0) {
+                val least = stringResource(R.string.ui_battery_least)
+                FormRow(least) { GlimUnitField(c.minBattery, c::setMinBattery, "%", label = least, min = 1, max = 100) }
+            }
         }
+        val keep = stringResource(R.string.ui_copies_keep)
+        FormRow(keep, stringResource(R.string.ui_keep_tip)) { CountField(keep, if (c.keep > 0) c.keep else PhoneStore.DEFAULT_KEEP, MOST_BACKUPS) { c.setKeep(it) } }
+        if (c.keep == 0) GlimText(stringResource(R.string.ui_keep_folders), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
     }
 }
+
+private const val USUAL_BATTERY = 30
+
+/** The engine keeps no more than this. */
+private const val MOST_BACKUPS = 365
 
 @Composable
 private fun ColumnScope.TimingFields(c: AppController) {
@@ -175,19 +191,18 @@ private fun ColumnScope.TimingFields(c: AppController) {
         )
     }
     Reveal(t.rhythm == Rhythm.Every) {
-        FormRow(stringResource(R.string.ui_sched_often)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
-                NumberField(stringResource(R.string.ui_number), t.count) { c.setTiming(c.timing.copy(count = it)) }
-                Dropdown(
-                    stringResource(R.string.ui_unit),
-                    listOf(
-                        Choice(Span.Hours, stringResource(R.string.ui_hours)),
-                        Choice(Span.Days, stringResource(R.string.ui_days)),
-                        Choice(Span.Weeks, stringResource(R.string.ui_weeks)),
-                    ),
-                    t.span, { c.setTiming(t.copy(span = it)) }, Modifier.width(132.dp),
-                )
-            }
+        val often = stringResource(R.string.ui_sched_often)
+        FormRow(often) {
+            GlimUnitField(
+                t.count, { c.setTiming(c.timing.copy(count = it)) },
+                t.span, { c.setTiming(t.copy(span = it)) },
+                listOf(
+                    GlimUnitChoice(Span.Hours, stringResource(R.string.ui_hours)),
+                    GlimUnitChoice(Span.Days, stringResource(R.string.ui_days)),
+                    GlimUnitChoice(Span.Weeks, stringResource(R.string.ui_weeks)),
+                ),
+                stringResource(R.string.ui_unit), label = often, min = 1,
+            )
         }
     }
     Reveal(t.rhythm == Rhythm.Weekdays) {
@@ -220,7 +235,16 @@ private fun KeyPage(c: AppController) = SubPage(c, stringResource(R.string.ui_se
     if (c.keyWritten) {
         Row(Modifier.align(Alignment.CenterHorizontally)) { OkBadge(stringResource(R.string.ui_set_key_written)) }
     } else {
-        Btn(stringResource(R.string.ui_key_written_btn), GlimGlyphs.check, c::keyWrittenDown, Modifier.fillMaxWidth(), main = true, key = true)
+        val written = {
+            // A key from a desktop has no words to ask for.
+            if (key.words.isEmpty()) {
+                c.keyWrittenDown()
+            } else {
+                shown = false
+                c.window = Window.KeyQuiz
+            }
+        }
+        Btn(stringResource(R.string.ui_key_written_btn), GlimGlyphs.check, if (key.hex.isEmpty()) null else written, Modifier.fillMaxWidth(), main = true, key = true)
     }
 }
 
@@ -290,6 +314,11 @@ private fun AccessPage(c: AppController, a: Access) = SubPage(c, stringResource(
         TipRow(stringResource(R.string.ui_acc_battery), stringResource(if (exempt) R.string.ui_acc_battery_off else R.string.ui_acc_battery_on), GlimGlyphs.power) {
             if (exempt) OkBadge(stringResource(R.string.ui_off)) else Btn(stringResource(R.string.ui_turn_off), GlimGlyphs.power, c::askBattery)
         }
+        if (c.makerRules.shown) {
+            TipRow(stringResource(R.string.ui_acc_maker), stringResource(R.string.ui_acc_maker_tip), GlimGlyphs.phone) {
+                Btn(stringResource(R.string.ui_open), GlimGlyphs.forward, c::openMakerRules)
+            }
+        }
     }
 }
 
@@ -307,15 +336,14 @@ private fun LockPage(c: AppController, host: HostState) = SubPage(c, stringResou
                 Dropdown(label, LockAfter.CHOICES.map { Choice(it, lockAfterName(it)) }, after.choice, { c.setLockAfter(after.copy(choice = it)) })
             }
             Reveal(after.choice == LockAfter.CUSTOM) {
-                FormRow(stringResource(R.string.ui_lock_own)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-                        NumberField(stringResource(R.string.ui_number), after.count) { c.setLockAfter(c.lockAfter.copy(count = it)) }
-                        Dropdown(
-                            stringResource(R.string.ui_unit),
-                            listOf(Choice(false, stringResource(R.string.ui_minutes)), Choice(true, stringResource(R.string.ui_hours))),
-                            after.hours, { c.setLockAfter(after.copy(hours = it)) }, Modifier.width(132.dp),
-                        )
-                    }
+                val own = stringResource(R.string.ui_lock_own)
+                FormRow(own) {
+                    GlimUnitField(
+                        after.count, { c.setLockAfter(c.lockAfter.copy(count = it)) },
+                        after.hours, { c.setLockAfter(after.copy(hours = it)) },
+                        listOf(GlimUnitChoice(false, stringResource(R.string.ui_minutes)), GlimUnitChoice(true, stringResource(R.string.ui_hours))),
+                        stringResource(R.string.ui_unit), label = own, min = 1,
+                    )
                 }
             }
         }

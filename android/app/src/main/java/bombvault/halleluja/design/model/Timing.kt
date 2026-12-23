@@ -28,6 +28,17 @@ data class Timing(
         }
     }
 
+    /** The most days that lie between two runs. */
+    val restDays: Int get() = when (rhythm) {
+        Rhythm.Daily -> 1
+        Rhythm.Weekdays -> days.sorted().let { d -> (d + d.first()).zipWithNext { a, b -> (b.value - a.value + 6) % 7 + 1 }.max() }
+        Rhythm.Every -> when (span) {
+            Span.Hours -> (count + 23) / 24
+            Span.Days -> count
+            Span.Weeks -> count * 7
+        }
+    }
+
     /** Takes [day] in or out and keeps at least one. */
     fun toggle(day: DayOfWeek): Timing = when {
         day !in days -> copy(days = days + day)

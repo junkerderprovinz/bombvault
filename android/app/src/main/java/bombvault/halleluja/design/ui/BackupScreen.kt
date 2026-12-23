@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.BackupUi
 import bombvault.halleluja.design.model.Hero
+import bombvault.halleluja.design.model.PhoneRecord
 import bombvault.halleluja.design.model.Plan
 import bombvault.halleluja.design.model.PlanPart
 import bombvault.halleluja.design.model.Rhythm
@@ -61,12 +62,42 @@ fun BackupScreen(c: AppController) = TabPage(c, stringResource(R.string.ui_tab_b
             stringResource(R.string.ui_wifi_name), glyph = WifiGlyph,
             sub = if (ui.root) pluralStringResource(R.plurals.ui_networks, ui.wifiSaved, ui.wifiSaved) else stringResource(R.string.ui_needs_root),
         ) { GlimSwitch(stringResource(R.string.ui_wifi_switch), ui.root && c.wifi, if (ui.root) c::setWifi else null, hideLabel = true) }
+        PhoneRecord.entries.forEach { r ->
+            val name = recordName(r)
+            ListRow(name, glyph = recordGlyph(r), sub = if (ui.root) recordHint(r) else stringResource(R.string.ui_needs_root)) {
+                GlimSwitch(name, ui.root && r in c.records, if (ui.root) ({ c.setRecord(r, it) }) else null, hideLabel = true)
+            }
+        }
     }
 }
 
 @Composable
+fun recordName(record: PhoneRecord) = stringResource(
+    when (record) {
+        PhoneRecord.Messages -> R.string.ui_sms
+        PhoneRecord.Calls -> R.string.ui_calls
+        PhoneRecord.Contacts -> R.string.ui_contacts
+    },
+)
+
+@Composable
+private fun recordHint(record: PhoneRecord) = stringResource(
+    when (record) {
+        PhoneRecord.Messages -> R.string.ui_sms_sub
+        PhoneRecord.Calls -> R.string.ui_calls_sub
+        PhoneRecord.Contacts -> R.string.ui_contacts_sub
+    },
+)
+
+fun recordGlyph(record: PhoneRecord) = when (record) {
+    PhoneRecord.Messages -> GlimGlyphs.mail
+    PhoneRecord.Calls -> GlimGlyphs.phone
+    PhoneRecord.Contacts -> GlimGlyphs.accounts
+}
+
+@Composable
 private fun PlansCard(c: AppController) = Card(stringResource(R.string.ui_card_plans), stringResource(R.string.ui_plans_tip)) {
-    val timing = if (c.scheduleOn) timingText(c.timing) + ", " + conditionsText(c.onlyWifi, c.onlyCharging) else stringResource(R.string.ui_sched_off)
+    val timing = if (c.scheduleOn) timingText(c.timing) + ", " + conditionsText(c) else stringResource(R.string.ui_sched_off)
     ListRow(
         stringResource(R.string.ui_plan_main), glyph = GlimGlyphs.schedules,
         sub = stringResource(R.string.ui_tab_backup) + " · " + timing,

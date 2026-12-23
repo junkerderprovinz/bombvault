@@ -13,6 +13,16 @@
     <string name="engine_channel">BombVault su questo telefono</string>
     <string name="engine_running">Pronto per i backup. Tocca per aprire.</string>
     <string name="engine_stop">Spegni</string>
+    <string name="notice_kind_failed">Backup non riuscito</string>
+    <string name="notice_kind_overdue">Backup in ritardo</string>
+    <string name="notice_kind_comeback">Dati delle app da riportare</string>
+    <string name="notice_failed">L\'ultimo backup ha avuto un problema</string>
+    <string name="notice_overdue">Il tuo backup è in ritardo</string>
+    <string name="notice_last">L\'ultimo è in data %1$s.</string>
+    <string name="notice_comeback">Bentornata, %1$s</string>
+    <string name="notice_comeback_sub">BombVault ha ancora i suoi dati in data %1$s. Vuoi riaverli?</string>
+    <string name="notice_comeback_btn">Riportali</string>
+    <string name="notice_never">Questo telefono non ha ancora un backup.</string>
     <string name="tile_running">In corso, %1$d%%</string>
     <string name="tile_just_now">Proprio ora</string>
     <string name="tile_not_set_up">Non ancora configurato</string>

@@ -50,7 +50,7 @@ O secțiune cu plan propriu nu mai este salvată o dată în backupul total, aș
 
 **Ordine** stabilește ordinea în care rulările programate și backupul total fac backup containerelor și VM-urilor. Trage un element la locul lui sau folosește săgețile, iar fiecare mutare se salvează imediat. Elementele pe care le lași fără ordine sunt salvate începând cu cel mai întârziat. Un singur backup manual nu este afectat.
 
-Repornire după backup din același card se ocupă de containerele pe care **Oprește alte containere** le-a oprit în timpul unui backup. Ele pornesc din nou în ordinea dependențelor lor, iar cu **Așteaptă ca dependențele să fie sănătoase înainte de a-l porni pe următorul** fiecare trebuie să raporteze că este sănătos sau pornit înainte ca următorul să înceapă. **Timp de așteptare pentru sănătate per container (secunde)** limitează așteptarea, implicit 120, într-un interval de la 5 la 3600.
+Repornire după backup din același card se ocupă de containerele pe care **Oprește alte containere** le-a oprit în timpul unui backup. Ele pornesc din nou în ordinea dependențelor lor, iar cu **Așteaptă ca dependențele să fie sănătoase înainte de a-l porni pe următorul** fiecare trebuie să raporteze că este sănătos sau pornit înainte ca următorul să înceapă. **Timp de așteptare pentru sănătate per container** limitează așteptarea, implicit 120 s, într-un interval de la 5 la 3600 s.
 
 ## Instantaneu în loc de oprire {#snapshot-instead-of-stop}
 
@@ -68,7 +68,7 @@ Un mesaj pentru fiecare container actualizat se setează la **Setări, Notifică
 
 ## Inactivitate înainte de backup {#idle}
 
-Cardul **Inactivitate înainte de copie** stabilește când o aplicație este socotită inactivă pentru un container al cărui backup programat o așteaptă: **CPU sub (% dintr-un nucleu)**, **Trafic sub (Mbit/s)** și **Cel puțin (min)**. Un server media este inactiv când nu face streaming, iar pentru un container pe rețeaua gazdei contează doar CPU. Așteptarea în sine se setează pe fiecare container, vezi [Când aplicația este ocupată](backups.md#app-busy).
+Cardul **Inactivitate înainte de copie** stabilește când o aplicație este socotită inactivă pentru un container al cărui backup programat o așteaptă: **Procesor sub**, **Trafic sub** și **Cel puțin**. Un server media este inactiv când nu face streaming, iar pentru un container pe rețeaua gazdei contează doar CPU. Așteptarea în sine se setează pe fiecare container, vezi [Când aplicația este ocupată](backups.md#app-busy).
 
 ## Un plan propriu pentru un element {#own-plan}
 

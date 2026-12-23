@@ -129,4 +129,14 @@ class LogicTest {
         assertEquals("2,0 KB", sizeText(2048, java.util.Locale.GERMANY))
         assertEquals("1,5 GB", sizeText(1_610_612_736L, java.util.Locale.GERMANY))
     }
+
+    @Test
+    fun aBackupKnowsWhatItWroteItself() {
+        val byApp = mapOf("a" to listOf(v(1, "a", 1000), v(3, "a", 90_000)), "b" to listOf(v(2, "b", 1010)))
+        val folders = listOf(FolderStand("s1", "DCIM", "DCIM", "x1", 90_020, 5, protected = true))
+        val newest = backupRuns(byApp, folders).first()
+        assertEquals(listOf(3L), newest.ownVersions.map { it.id })
+        assertEquals(listOf("x1"), newest.ownFolders.map { it.snapshotId })
+        assertTrue(newest.protected)
+    }
 }

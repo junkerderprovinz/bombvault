@@ -53,15 +53,34 @@ class SettingsModelsTest {
     @Test
     fun theMainPlanTakesTheFoldersAndNetworksSoItsConditionsHoldForThem() = runBlocking {
         val engine = Engine()
-        val store = PhoneStore(MemoryValues()).also { it.wifi = false }
+        val store = PhoneStore(MemoryValues()).also { it.wifi = false; it.records = setOf(PhoneRecord.Contacts) }
         ScheduleModel(EngineApi(engine), store).save()
         val plan = engine.sent.first { it.first == "POST" && it.second == "/api/android/templates" }.third
         assertTrue(plan.getBoolean("folders"))
         assertFalse(plan.getBoolean("phone"))
+        assertEquals("""["contacts"]""", plan.getJSONArray("records").toString())
         val settings = engine.sent.single { it.first == "PUT" && it.second == "/api/settings" }.third
         assertEquals("off", settings.getString("filesSchedule"))
         assertTrue(settings.getBoolean("filesEnabled"))
         assertEquals("de", settings.getString("language"))
+    }
+
+    @Test
+    fun theNumberOfBackupsAndTheBatteryGoIntoEveryPlan() = runBlocking {
+        val engine = Engine()
+        engine.templates = """[{"id":"t2","name":"Photos","cadence":"daily 03:00","folders":true}]"""
+        val store = phoneStore().also { it.keep = 7; it.minBattery = 40 }
+        ScheduleModel(EngineApi(engine), store).save()
+        val saved = engine.sent.filter { it.second.startsWith("/api/android/templates") && it.first != "GET" }.map { it.third }
+        assertEquals(listOf(7, 7), saved.map { it.getInt("keep") })
+        assertEquals(listOf(40, 40), saved.map { it.getJSONObject("conditions").getInt("minBattery") })
+    }
+
+    @Test
+    fun theNumberOfBackupsAndTheBatteryMoveAlongAsNumbers() {
+        val old = PhoneStore(MemoryValues()).also { it.keep = 7; it.minBattery = 40 }
+        val new = PhoneStore(MemoryValues()).also { it.restore(old.snapshot()) }
+        assertEquals(7 to 40, new.keep to new.minBattery)
     }
 
     @Test
@@ -298,6 +317,7 @@ class PhoneStoreFileTest {
             it.excluded = setOf("a.b")
             it.withoutPermissions = setOf("c.d")
             it.wifi = false
+            it.records = setOf(PhoneRecord.Messages)
             it.storage = Storage("local", "x", "r1")
             it.templateId = "t1"
         }
@@ -311,6 +331,7 @@ class PhoneStoreFileTest {
         assertEquals(setOf("a.b"), to.excluded)
         assertEquals(setOf("c.d"), to.withoutPermissions)
         assertFalse(to.wifi)
+        assertEquals(setOf(PhoneRecord.Messages), to.records)
         assertEquals(null, to.storage)
         assertEquals("", to.templateId)
     }

@@ -15,6 +15,7 @@ class EngineEnvTest {
         port = 40123,
         appKey = "ab".repeat(32),
         libDir = File("/data/app/lib/arm64"),
+        apk = "/data/app/base.apk",
         storage = "/storage/emulated/0",
         root = root,
         timeZone = "Europe/Berlin",
@@ -39,6 +40,7 @@ class EngineEnvTest {
         assertEquals(File("/data/app/lib/arm64/librclone.so").absolutePath, env["RCLONE_BINARY"])
         assertEquals("/storage/emulated/0", env["PHONE_STORAGE"])
         assertEquals("org.example.vault", env["ANDROID_PACKAGE"])
+        assertEquals("/data/app/base.apk", env["PHONE_APK"])
         assertEquals("Europe/Berlin", env["TZ"])
         assertEquals(File("/data/app/engine/nameservers").absolutePath, env["ANDROID_DNS_FILE"])
     }

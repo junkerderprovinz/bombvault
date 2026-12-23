@@ -33,6 +33,11 @@ type App struct {
 	// did not say.
 	UpdatedAt   int64 `json:"lastUpdateTime"`
 	InstalledAt int64 `json:"firstInstallTime"`
+	// MinSDK is the oldest Android the app runs on.
+	MinSDK int `json:"minSdk"`
+	// Installer is the app that installed it, such as a store, empty when the
+	// phone does not know.
+	Installer string `json:"installer"`
 }
 
 // Part is one piece of an app that can be backed up on its own.
@@ -48,6 +53,10 @@ const (
 	PartPermissions Part = "perms"
 	// PartWifi is the phone's saved Wi-Fi networks, kept under WifiPackage.
 	PartWifi Part = "wifi"
+	// The text messages, the call log and the contacts of the phone.
+	PartMessages Part = "sms"
+	PartCalls    Part = "calls"
+	PartContacts Part = "contacts"
 )
 
 // AllParts lists the parts in the order a restore needs them: the app has to

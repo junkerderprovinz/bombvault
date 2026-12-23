@@ -47,7 +47,7 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
     if (noBackups(c, host, ui)) return@TabPage
     val run = ui.run ?: return@TabPage
     Card(stringResource(R.string.ui_card_stand), stringResource(R.string.ui_restore_tip)) {
-        ActRow(whenText(run.at), GlimGlyphs.clock, contentsOf(run)) {
+        ActRow(whenText(run.at), GlimGlyphs.clock, listOfNotNull(contentsOf(run), run.by?.note?.ifEmpty { null }).joinToString(" · "), { c.window = Window.OneBackup }) {
             if (run.protected) OkBadge(stringResource(R.string.ui_protected))
             Btn(stringResource(R.string.ui_change), GlimGlyphs.pencil, { c.go(AppController.HISTORY) }, Modifier.snug())
         }
@@ -73,10 +73,12 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
             run.folders.forEach { f -> MarkRow(c, f.setId, f.name, sizeOf(f.bytes), opens = false, lead = { Tile(GlimGlyphs.folder) }, onOpen = hint) }
         }
     }
-    if (ui.wifi.lastBackup > 0) {
+    val networks = ui.wifi.lastBackup > 0
+    if (networks || ui.records.isNotEmpty()) {
         Card(stringResource(R.string.ui_group_phone)) {
-            ListMarks(c, listOf(RestoreUi.WIFI)) { marked, of -> pluralStringResource(R.plurals.ui_marks_phone, of, marked, of) }
-            MarkRow(c, RestoreUi.WIFI, stringResource(R.string.ui_wifi_name), timeAgo(ui.wifi.lastBackup), opens = false, lead = { Tile(WifiGlyph) }, onOpen = hint)
+            ListMarks(c, listOfNotNull(RestoreUi.WIFI.takeIf { networks }) + ui.records.keys.map { it.engine }) { marked, of -> pluralStringResource(R.plurals.ui_marks_phone, of, marked, of) }
+            if (networks) MarkRow(c, RestoreUi.WIFI, stringResource(R.string.ui_wifi_name), timeAgo(ui.wifi.lastBackup), opens = false, lead = { Tile(WifiGlyph) }, onOpen = hint)
+            ui.records.forEach { (r, last) -> MarkRow(c, r.engine, recordName(r), timeAgo(last.at), opens = false, lead = { Tile(recordGlyph(r)) }, onOpen = hint) }
         }
     }
 }
@@ -187,6 +189,7 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
                 Btn(stringResource(R.string.ui_restore_btn), GlimGlyphs.restore, if (sheet.ready) go else null, main = true)
             },
         ) {
+            if (sheet.unfit.isNotEmpty() && sheet.target == null && Part.App in sheet.parts) Unfit(sheet.unfit.map { ui.labels[it]?.label ?: it })
             if (sheet.packages.isNotEmpty()) Parts(c, sheet, ui.root)
             if (sheet.packages.isNotEmpty() || sheet.folders.isNotEmpty()) Target(c, sheet)
             if (sheet.packages.isNotEmpty()) DeviceIds(c, sheet, ui.root)
@@ -209,6 +212,10 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
         )
     }
 }
+
+/** Names the apps this phone cannot run and where to get them instead. */
+@Composable
+fun Unfit(names: List<String>) = GlimNotice(stringResource(R.string.ui_unfit, names.sorted().joinToString(", ")), tone = GlimNoticeTone.Warn)
 
 @Composable
 private fun Outcome(art: GlimArtData, title: String, text: String, close: () -> Unit, actions: @Composable (() -> Unit) -> Unit) =

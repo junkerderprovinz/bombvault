@@ -153,15 +153,15 @@ Een mislukte dump laat de back-up niet mislukken. Hij verschijnt als een eigen m
 Een back-up stopt zijn container, dus een geplande back-up kan wachten terwijl iemand de app gebruikt en het uit zichzelf opnieuw proberen. De kaart **Als de app bezig is** op het tabblad Instellingen van een container stelt dat in:
 
 - **Activiteitscontrole** vraagt Plex, Jellyfin of Emby vóór een geplande back-up of er iemand kijkt. Plex wordt gevraagd met het token uit zijn eigen `Preferences.xml`, dus er valt niets in te vullen. Jellyfin en Emby nemen een **API-sleutel**, aangemaakt in het dashboard van de server onder API keys.
-- **Gepauzeerde sessies negeren na (min)** laat een film die voor de nacht is gepauzeerd, ophouden mee te tellen.
+- **Gepauzeerde sessies negeren na** laat een film die voor de nacht is gepauzeerd, ophouden mee te tellen.
 - **Back-up maken als de server niet antwoordt** bepaalt wat er gebeurt als de server niet bevraagd kan worden: aan, dan loopt de back-up en zegt het logboek dat. Uit, dan wacht hij alsof er iemand kijkt.
-- **Wachten zolang de container data verstuurt** is voor apps zonder zo'n controle, zoals een gameserver of een downloader. De back-up wacht zolang de container bij een meting binnen de laatste **Rustig gedurende (min)** minuten meer dan **Bezig vanaf (KiB/s)** verstuurde.
-- **Opnieuw proberen elke (min)**, **Alleen binnen een tijdvenster proberen** met **Proberen tussen**, en **Hoogstens wachten (uur)** bepalen hoe de pogingen verlopen.
+- **Wachten zolang de container data verstuurt** is voor apps zonder zo'n controle, zoals een gameserver of een downloader. De back-up wacht zolang de container bij een meting binnen de laatste **Rustig gedurende** minuten meer dan **Druk vanaf** verstuurde.
+- **Opnieuw proberen elke**, **Alleen binnen een tijdvenster proberen** met **Proberen tussen**, en **Maximaal wachten** bepalen hoe de pogingen verlopen.
 - **Aan het einde van het wachten** geeft ofwel op, waarna de back-up onder **Aandacht nodig** staat met **Opnieuw proberen**, ofwel maakt **Toch back-up maken**.
 
 Een wachtende back-up wordt vastgelegd als **Uitgesteld**, in amber, en de rest van de run gaat door. Het overzicht, de lijst en het item tonen hem met de volgende poging, en de melding van achterstallige back-ups en de beschermingsstatus wachten erop tot zijn deadline. Je krijgt één melding als hij wordt uitgesteld en één als hij eindigt, niet één per poging. Een poging wacht zolang een andere back-up loopt, en een wacht gaat door na een herstart. Een back-up die je zelf start, loopt altijd meteen, of het nu met **Nu back-up maken**, **Opnieuw proberen**, een selectie, de API of MCP is, en een die doorgaat, beëindigt een openstaande wacht.
 
-Het tabblad Instellingen van de container heeft ook een oudere, eenvoudiger manier: **Wachten tot de app rustig is** met **Hoogstens wachten (uur)**. De back-up start zodra de app rustig is, wat de kaart **Rust voor de back-up** onder **Instellingen, Planning** bepaalt. De leden van een Compose-stack die in dezelfde run aan de beurt zijn, wachten samen, en de wachtende back-up houdt geen lock vast, zodat de andere containers doorgaan.
+Het tabblad Instellingen van de container heeft ook een oudere, eenvoudiger manier: **Wachten tot de app rustig is** met **Maximaal wachten**. De back-up start zodra de app rustig is, wat de kaart **Rust voor de back-up** onder **Instellingen, Planning** bepaalt. De leden van een Compose-stack die in dezelfde run aan de beurt zijn, wachten samen, en de wachtende back-up houdt geen lock vast, zodat de andere containers doorgaan.
 
 ![De kaart Als de app bezig is van een Plex-container met de activiteitscontrole ingesteld.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![De kaart Als de app bezig is van een Plex-container met de activiteitscontrole ingesteld.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ De volledige back-up loopt elke nacht om 03:00. Niemand hoort een film te zien s
 
 1. Open **Back-ups**, dan het item `plex`, dan zijn tabblad **Instellingen**.
 2. Zet in **Als de app bezig is** de **Activiteitscontrole** op Plex. Er valt niets te typen.
-3. Zet **Gepauzeerde sessies negeren na (min)** op `30`, zodat een film die om middernacht is gepauzeerd, om half een niet meer meetelt.
+3. Zet **Gepauzeerde sessies negeren na** op `30` min, zodat een film die om middernacht is gepauzeerd, om half een niet meer meetelt.
 4. Laat **Back-up maken als de server niet antwoordt** aan.
-5. Zet **Opnieuw proberen elke (min)** op `15`.
+5. Zet **Opnieuw proberen elke** op `15` min.
 6. Schakel **Alleen binnen een tijdvenster proberen** in en zet **Proberen tussen** op `22:00` en `06:00`.
-7. Zet **Hoogstens wachten (uur)** op `3` en **Aan het einde van het wachten** op **Toch back-up maken**.
+7. Zet **Maximaal wachten** op `3` u en **Aan het einde van het wachten** op **Toch back-up maken**.
 
 Wat er gebeurt op een nacht dat om 03:00 nog iemand kijkt: BombVault vraagt Plex, vindt een sessie die afspeelt en legt de back-up vast als **Uitgesteld** met de volgende poging om 03:15. De andere containers van de run worden gewoon geback-upt. Als de film om 04:10 afloopt, vindt de poging van 04:15 Plex rustig en maakt de back-up, en het wachten eindigt met één melding. Zou de film om 06:00 nog lopen, dan bereikt het wachten zijn einde en wordt Plex toch geback-upt, zodat zijn back-ups nooit meer dan drie uur achterlopen.
 

@@ -27,12 +27,12 @@ export const KEEP_PRESET_KEY = {
 } as const satisfies Record<ZFSReplicaKeepPreset, TranslationKey>;
 
 /** The labels of the five numbers, in the order the counts hold them. */
-export const KEEP_FIELD_KEYS: readonly TranslationKey[] = [
-  "zfs.replica.keep.latest",
-  "zfs.replica.keep.daily",
-  "zfs.replica.keep.weekly",
-  "zfs.replica.keep.monthly",
-  "zfs.replica.keep.yearly",
+export const KEEP_FIELDS: readonly { label: TranslationKey; unit?: TranslationKey }[] = [
+  { label: "zfs.replica.keep.latest" },
+  { label: "zfs.replica.keep.daily", unit: "unitFields.unitDays" },
+  { label: "zfs.replica.keep.weekly", unit: "unitFields.unitWeeks" },
+  { label: "zfs.replica.keep.monthly", unit: "unitFields.unitMonths" },
+  { label: "zfs.replica.keep.yearly", unit: "unitFields.unitYears" },
 ];
 
 const KEEP_SUMMARY_KEYS: readonly TranslationKey[] = [

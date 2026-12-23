@@ -153,15 +153,15 @@ Un volcado fallido no hace fallar la copia. Aparece como una ejecución fallida 
 Una copia detiene su contenedor, así que una programada puede esperar mientras alguien usa la app y volver a intentarlo por sí sola. La tarjeta **Cuando la app está ocupada** de la pestaña Ajustes de un contenedor lo configura:
 
 - **Comprobación de actividad** pregunta a Plex, Jellyfin o Emby antes de una copia programada si alguien está viendo algo. A Plex se le pregunta con el token de su propio `Preferences.xml`, así que no hay nada que introducir. Jellyfin y Emby aceptan una **Clave de API**, creada en el panel del servidor en Claves de API.
-- **Ignorar sesiones en pausa tras (min)** deja que una película en pausa durante la noche deje de contar.
+- **Ignorar sesiones en pausa después de** deja que una película en pausa durante la noche deje de contar.
 - **Copiar cuando el servidor no responde** decide qué pasa cuando no se puede preguntar al servidor: activado, la copia se ejecuta y el registro lo dice. Desactivado, espera como si alguien estuviera viendo algo.
-- **Esperar mientras el contenedor envía datos** es para apps sin esa comprobación, como un servidor de juegos o un descargador. La copia espera mientras el contenedor envió más de **Ocupado a partir de (KiB/s)** en cualquier lectura dentro de los últimos **Tranquilo durante (min)** minutos.
-- **Reintentar cada (min)**, **Intentar solo dentro de una franja horaria** con **Intentar entre**, y **Esperar como máximo (horas)** fijan cómo van los intentos.
+- **Esperar mientras el contenedor envía datos** es para apps sin esa comprobación, como un servidor de juegos o un descargador. La copia espera mientras el contenedor envió más de **Ocupado desde** en cualquier lectura dentro de los últimos **Tranquilo durante** minutos.
+- **Reintentar cada**, **Intentar solo dentro de una franja horaria** con **Intentar entre**, y **Esperar como máximo** fijan cómo van los intentos.
 - **Al final de la espera** o bien se rinde, lo que muestra la copia en **Necesita atención** con **Reintentar**, o bien **Copiar de todos modos**.
 
 Una copia en espera se registra como **Aplazado**, en ámbar, y el resto de la ejecución sigue adelante. El resumen, la lista y el elemento lo muestran con el siguiente intento, y la alerta de retraso y el estado de protección lo esperan hasta su plazo. Recibes una notificación cuando se aplaza y otra cuando termina, no una por intento. Un intento espera mientras se ejecuta otra copia, y una espera continúa tras un reinicio. Una copia que inicias tú siempre se ejecuta de inmediato, ya sea con **Copiar ahora**, **Reintentar**, una selección, la API o MCP, y una que sale adelante termina una espera pendiente.
 
-La pestaña Ajustes del contenedor también tiene una forma más antigua y sencilla: **Esperar a que la app esté inactiva** con **Esperar como máximo (horas)**. La copia empieza en cuanto la app está inactiva, algo que define la tarjeta **Inactividad antes de la copia** de **Ajustes, Calendario**. Los miembros de un stack de Compose que toquen en la misma ejecución esperan juntos, y la copia en espera no retiene ningún bloqueo, así que los demás contenedores siguen adelante.
+La pestaña Ajustes del contenedor también tiene una forma más antigua y sencilla: **Esperar a que la app esté inactiva** con **Esperar como máximo**. La copia empieza en cuanto la app está inactiva, algo que define la tarjeta **Inactividad antes de la copia** de **Ajustes, Calendario**. Los miembros de un stack de Compose que toquen en la misma ejecución esperan juntos, y la copia en espera no retiene ningún bloqueo, así que los demás contenedores siguen adelante.
 
 ![La tarjeta Cuando la app está ocupada de un contenedor Plex con la comprobación de actividad configurada.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![La tarjeta Cuando la app está ocupada de un contenedor Plex con la comprobación de actividad configurada.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ La copia total se ejecuta cada noche a las 03:00. Nadie debería ver cómo se co
 
 1. Abre **Copias de seguridad**, luego el elemento `plex` y su pestaña **Ajustes**.
 2. En **Cuando la app está ocupada**, pon **Comprobación de actividad** en Plex. No hay nada que escribir.
-3. Pon **Ignorar sesiones en pausa tras (min)** en `30`, para que una película en pausa a medianoche deje de contar a las doce y media.
+3. Pon **Ignorar sesiones en pausa después de** en `30` min, para que una película en pausa a medianoche deje de contar a las doce y media.
 4. Deja **Copiar cuando el servidor no responde** activado.
-5. Pon **Reintentar cada (min)** en `15`.
+5. Pon **Reintentar cada** en `15` min.
 6. Activa **Intentar solo dentro de una franja horaria** y pon **Intentar entre** en `22:00` y `06:00`.
-7. Pon **Esperar como máximo (horas)** en `3` y **Al final de la espera** en **Copiar de todos modos**.
+7. Pon **Esperar como máximo** en `3` h y **Al final de la espera** en **Copiar de todos modos**.
 
 Qué pasa una noche en que alguien sigue mirando algo a las 03:00: BombVault pregunta a Plex, encuentra una sesión que está reproduciendo y registra la copia como **Aplazado** con el siguiente intento a las 03:15. Los demás contenedores de la ejecución se copian como de costumbre. Cuando la película termina a las 04:10, el intento de las 04:15 encuentra Plex inactivo y lo copia, y la espera termina con una notificación. Si la película siguiera en marcha a las 06:00, la espera llegaría a su final y Plex se copiaría de todos modos, así que sus copias nunca se retrasan más de tres horas.
 

@@ -19,6 +19,8 @@ import { useCallback, useEffect, useRef, useState, type InputHTMLAttributes } fr
 export type NumberFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   /** Classes for the positioned wrapper, for callers that size their own row. */
   wrapperClassName?: string;
+  /** False beside a unit that is picked from a list, whose own arrow would stand next to these two. */
+  steppers?: boolean;
 };
 
 /** Whether a step in this direction would still land inside min/max. */
@@ -50,7 +52,7 @@ function setValueLikeAUser(el: HTMLInputElement, next: string) {
 // property, and the stylesheet would let w-fit win.
 const SIZED = /(?:^|\s)w-/;
 
-export function NumberField({ className = "", wrapperClassName = "", ...rest }: NumberFieldProps) {
+export function NumberField({ className = "", wrapperClassName = "", steppers = true, ...rest }: NumberFieldProps) {
   const ref = useRef<HTMLInputElement>(null);
   // State rather than a value computed during render: it reads the DOM node's
   // min, max and step, which do not exist on the first render.
@@ -128,36 +130,38 @@ export function NumberField({ className = "", wrapperClassName = "", ...rest }: 
         ref={ref}
         type="number"
         // pe-8 keeps the digits clear of the arrows.
-        className={`glim-num pe-8 pointer-coarse:pe-16! ${className}`}
+        className={`glim-num ${steppers ? "pe-8 pointer-coarse:pe-16! " : ""}${className}`}
       />
       {/* Hidden and unfocusable: the input already exposes the value, the
           range and the arrow keys. */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-px end-1.5 flex flex-col justify-center gap-px pointer-coarse:end-0 pointer-coarse:flex-row pointer-coarse:gap-0"
-      >
-        {([1, -1] as const).map((direction) => {
-          const enabled = direction > 0 ? ends.up : ends.down;
-          return (
-            <button
-              key={direction}
-              type="button"
-              tabIndex={-1}
-              disabled={rest.disabled || rest.readOnly || !enabled}
-              // No title: nobody reaches these by keyboard or screen reader, so
-              // it would only paint the OS tooltip the icon-badge rule forbids.
-              // No background, so the arrows stay part of the field.
-              className="pointer-events-auto flex h-[11px] w-[14px] pointer-coarse:h-full pointer-coarse:w-8 items-center justify-center border-0 bg-transparent p-0 text-stone-textMuted transition-colors hover:text-stone-text disabled:text-off disabled:hover:text-stone-textMuted focus:outline-none"
-              // Keep the caret in the field: a mousedown here would move focus
-              // and a field that saves on blur would fire on every click.
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => step(direction)}
-            >
-              <Arrow up={direction > 0} />
-            </button>
-          );
-        })}
-      </span>
+      {steppers && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-px end-1.5 flex flex-col justify-center gap-px pointer-coarse:end-0 pointer-coarse:flex-row pointer-coarse:gap-0"
+        >
+          {([1, -1] as const).map((direction) => {
+            const enabled = direction > 0 ? ends.up : ends.down;
+            return (
+              <button
+                key={direction}
+                type="button"
+                tabIndex={-1}
+                disabled={rest.disabled || rest.readOnly || !enabled}
+                // No title: nobody reaches these by keyboard or screen reader, so
+                // it would only paint the OS tooltip the icon-badge rule forbids.
+                // No background, so the arrows stay part of the field.
+                className="pointer-events-auto flex h-[11px] w-[14px] pointer-coarse:h-full pointer-coarse:w-8 items-center justify-center border-0 bg-transparent p-0 text-stone-textMuted transition-colors hover:text-stone-text disabled:text-off disabled:hover:text-stone-textMuted focus:outline-none"
+                // Keep the caret in the field: a mousedown here would move focus
+                // and a field that saves on blur would fire on every click.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => step(direction)}
+              >
+                <Arrow up={direction > 0} />
+              </button>
+            );
+          })}
+        </span>
+      )}
     </span>
   );
 }

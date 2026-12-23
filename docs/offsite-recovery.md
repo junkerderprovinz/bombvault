@@ -17,10 +17,10 @@ Keep the fast local backup and add one or more storage locations off the premise
 - **A node's backups.** A [node](nodes.md#copy-onward) with **Copy off site with this instance's backups** on is copied to the locations of Containers and Folders too, on the same plan, and ages there by its own rule.
 - **Bandwidth limits** (**Off-site bandwidth** under **Settings, Storage locations**, or a location's **Copy** card) cap the restic upload/download rate so copies do not saturate your WAN. They are entered in KiB/s, the unit restic takes, and each field shows the same rate in MB/s and Mbit/s while you type: 2048 reads as about 2.0 MB/s (16.8 Mbit/s).
 - **Compression** is **Off**, **Automatic** (restic's default) or **Maximum**, set on each storage location and, for one section, under its rules there. Backups, copies and prune write with it, and the recovery kit names it, so plain restic can keep writing the same way.
-- **Streaming first.** While a media server such as Plex, Jellyfin or Emby streams, copies upload at a lower limit and return to the normal one a few minutes after the stream ends. The **Streaming** card on the Storage locations page has **Slow off-site copies while streaming**, **Media servers** (containers with Plex, Jellyfin or Emby in the image name until you choose), **Stream above (Mbit/s)**, **Upload limit while streaming (KiB/s)** and **Back to normal after (min)**. BombVault reads the traffic from Docker, so a media server on the host network cannot be measured. REST, S3, B2, Azure, Google Cloud, Swift and rclone over HTTP slow down in the middle of a copy. SFTP and local or mounted folders take the lower limit at their next copy step.
+- **Streaming first.** While a media server such as Plex, Jellyfin or Emby streams, copies upload at a lower limit and return to the normal one a few minutes after the stream ends. The **Streaming** card on the Storage locations page has **Slow off-site copies while streaming**, **Media servers** (containers with Plex, Jellyfin or Emby in the image name until you choose), **Stream above**, **Upload limit while streaming** and **Back to normal after**. BombVault reads the traffic from Docker, so a media server on the host network cannot be measured. REST, S3, B2, Azure, Google Cloud, Swift and rclone over HTTP slow down in the middle of a copy. SFTP and local or mounted folders take the lower limit at their next copy step.
 - **Cold storage (S3).** An S3 location can use a cheaper **Storage class** that restic can still read at once, such as Standard-IA, One Zone-IA, Intelligent-Tiering or Glacier Instant Retrieval. Glacier Flexible Retrieval and Deep Archive are left out, because restic cannot restore from them. An rclone remote sets its class in the rclone configuration.
 - **Simultaneous connections.** On an S3, B2, Azure, Google Cloud, Swift, rest-server, SFTP or rclone location, **Simultaneous connections** on its **Connection** card sets how many connections restic opens at once, from 1 to 32. Left empty, restic keeps its default of 5. More can speed up a distant or slow line, fewer go easier on a provider that throttles. Backups, copies, checks, pruning and restores at the location all use it, and a settings export carries it. A local or mounted folder has no such setting.
-- **Growth budget.** **Growth budget (GB, 0 = off)** in a section's copy window raises an alarm when the repository grows past that size. It never deletes anything, so it suits an append-only copy that nothing prunes from here.
+- **Growth budget.** **Growth budget** in a section's copy window raises an alarm when the repository grows past that size. It never deletes anything, so it suits an append-only copy that nothing prunes from here.
 - While a copy runs, the overview's status head says **Off-site copy running**. It is an active indicator, not a percentage bar, because `restic copy` exposes no machine-readable progress.
 
 !!! note "Restore from any place"
@@ -77,7 +77,7 @@ Every storage location has a page of its own. It shows only the cards that apply
 - **Sign-in**: which saved sign-in it uses (**Signs in with**), which other locations use it too (**Also used by**), and **Edit**, which opens the sign-in window. See [Sign-ins](#sign-ins).
 - **rclone.conf**: this location's section of the rclone configuration, for a location that runs through rclone.
 - **Delete protection**, with **Delete protection (append-only)**, **Accept without delete protection**, **Test delete protection now** and **Who prunes**, which says whether BombVault prunes the copy and the own folders here, by this location's **How long to keep** card or a section's own values under **Rules per section**, or leaves that to the far side. A local folder shows this card only when it has a protection you can switch off. See [Delete protection](#delete-protection-append-only).
-- **Copy**: **When to copy**, and the **Upload limit (KiB/s)** and **Download limit (KiB/s)**. A location that holds only own folders and no copies shows the limits as a card called **Bandwidth**.
+- **Copy**: **When to copy**, and the **Upload limit** and **Download limit**. A location that holds only own folders and no copies shows the limits as a card called **Bandwidth**.
 - **How long to keep**: **Short**, **Balanced**, **Long** or **Custom values**, with a timeline of which backups the rule keeps. See [How long to keep](#keep).
 - **Already under this storage location**: sections whose hand-typed address lies in a folder of this location. Taking one over leaves the repository where it is. Sign-in, storage class and delete protection then come from the location. BombVault first checks that the location's sign-in opens the repository, and it refuses to put an append-only repository under a location that is not append-only.
 - **Rules per section**: one section's own repository, retention or compression at this location. **Change rules** opens them, and **Reset to the storage location** brings a section back. Sign-in, bandwidth and when copies run always come from the location.
@@ -194,7 +194,7 @@ The containers and the self-backup should also live at Backblaze B2, so a dead s
 
 The first copy runs after the next backup. To start it now, open **Settings, Storage locations** and press **Replicate now** in the section's row of **Off-site copies**. The status head says **Off-site copy running**. The first copy brings the whole history, so 200 GB over a 100 Mbit/s uplink takes about four and a half hours. Later copies send only what is new.
 
-To keep your line free, open the location's page and set **Upload limit (KiB/s)** in the **Copy** card, for example to `5120`, which reads as about 5.0 MB/s (41.9 Mbit/s). Check **How long to keep** on the same page while you are there.
+To keep your line free, open the location's page and set **Upload limit** in the **Copy** card, for example to `5120` KiB/s, which reads as about 5.0 MB/s (41.9 Mbit/s). Check **How long to keep** on the same page while you are there.
 
 To see that it worked, look at **Protection status** on the overview, where **Off-site** turns to **copy up to date**, and at a container's **Backups** tab, where its snapshots now name `tower-backups` as a second place. Then press **Download recovery kit** again under **Settings, Restore**, because the kit lists the new location and its sign-in.
 
@@ -221,7 +221,7 @@ The last line asks for a password and writes the user to the `.htpasswd` file in
 4. Tick the sections and press **Save storage location**.
 5. Once the first copy is there, open the location's page and press **Test delete protection now**. BombVault tries to delete a test object. The card should say **Last: delete refused**, and **Delete protection** on the overview turns to **checked**. If it says **Last: delete not refused**, `--append-only` is missing.
 
-Since nothing prunes this copy from here, set **Growth budget (GB, 0 = off)** in the section's window, opened with **Edit** in its row of **Off-site copies**, so you hear about it before the disk fills up. With a self-signed certificate, see the note on `certs` above.
+Since nothing prunes this copy from here, set **Growth budget** in the section's window, opened with **Edit** in its row of **Off-site copies**, so you hear about it before the disk fills up. With a self-signed certificate, see the note on `certs` above.
 
 ## A section's own folder {#own-folder}
 
@@ -495,9 +495,9 @@ The holder can copy its own backups in as well: **Copy this server's backups in 
 
 Only the holder forgets and prunes. Its settings are in the **Shared repository** part of the **Receiving server** window, which opens from the holder's own card on the Instances page:
 
-- **Tidy-up window** sets when the prune runs, daily or weekly. It starts on Sundays at 03:00 until you change it, and **Window length in hours** is 6.
-- **Unused space a prune may leave, in %** is 5 unless you change it. A higher value repacks less, so the prune finishes sooner.
-- **Data read back after a prune, in %** is 5 unless you change it. After every prune the holder checks the repository and reads this share of the data back.
+- **Tidy-up window** sets when the prune runs, daily or weekly. It starts on Sundays at 03:00 until you change it, and **Window length** is 6 h.
+- **Unused space a prune may leave** is 5% unless you change it. A higher value repacks less, so the prune finishes sooner.
+- **Data read back after a prune** is 5% unless you change it. After every prune the holder checks the repository and reads this share of the data back.
 - **How long to keep** follows the holder's off-site rules for each section, and **Set a rule of its own** gives the shared repository its own. The backups of each server age on their own.
 - **Tidy up now** forgets, prunes and checks right away, after telling the members.
 

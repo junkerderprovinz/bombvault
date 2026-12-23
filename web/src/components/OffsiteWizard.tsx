@@ -22,7 +22,7 @@ import { directUse, directWarning } from "../lib/directRepo";
 import { useNamedRepos } from "../lib/useNamedRepos";
 import { useOffsiteTargets } from "../lib/useOffsiteTargets";
 import { InfoBubble } from "./InfoBubble";
-import { NumberField } from "./NumberField";
+import { UnitInput } from "./glim-local/UnitField";
 import { RateField } from "./RateField";
 import { ConfirmToggle } from "./ConfirmToggle";
 import { Toggle } from "./Toggle";
@@ -828,7 +828,6 @@ export function OffsiteWizard({
             <SettingRow label={t("settings.limitUpload")} htmlFor="offsite-wizard-limit-up">
               <RateField
                 id="offsite-wizard-limit-up"
-                wrapperClassName="w-28"
                 min={0}
                 value={pLimitUpload}
                 onChange={(e) => {
@@ -836,13 +835,12 @@ export function OffsiteWizard({
                   setPLimitUpload(n);
                   debounced("pLimitUpload", () => void persistPrimarySafety({ limitUpload: n }));
                 }}
-                className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus-well"
+                className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well"
               />
             </SettingRow>
             <SettingRow label={t("settings.limitDownload")} htmlFor="offsite-wizard-limit-down">
               <RateField
                 id="offsite-wizard-limit-down"
-                wrapperClassName="w-28"
                 min={0}
                 value={pLimitDownload}
                 onChange={(e) => {
@@ -850,13 +848,13 @@ export function OffsiteWizard({
                   setPLimitDownload(n);
                   debounced("pLimitDownload", () => void persistPrimarySafety({ limitDownload: n }));
                 }}
-                className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus-well"
+                className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well"
               />
             </SettingRow>
-            <SettingRow label={t("offsite.retention.budget")} hint={t("settings.primaryRemote.budgetHint")} htmlFor="offsite-wizard-budget-primary">
-              <NumberField
+            <SettingRow label={t("offsite.retention.budget")} note={t("offsite.retention.budgetNote")} hint={t("settings.primaryRemote.budgetHint")} htmlFor="offsite-wizard-budget-primary">
+              <UnitInput
                 id="offsite-wizard-budget-primary"
-                wrapperClassName="w-28"
+                unit="GB"
                 min={0}
                 value={pBudget}
                 onChange={(e) => {
@@ -864,7 +862,7 @@ export function OffsiteWizard({
                   setPBudget(n);
                   debounced("pBudget", () => void persistPrimarySafety({ growthBudgetGb: n }));
                 }}
-                className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus-well"
+                className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well"
               />
             </SettingRow>
           </Rows>
@@ -901,10 +899,10 @@ export function OffsiteWizard({
 
           {/* Always shown: the wizard is the only editor for the growth
               budget. */}
-          <SettingRow label={t("offsite.retention.budget")} hint={t("offsite.prune.budgetInfo")} htmlFor="offsite-wizard-budget">
-            <NumberField
+          <SettingRow label={t("offsite.retention.budget")} note={t("offsite.retention.budgetNote")} hint={t("offsite.prune.budgetInfo")} htmlFor="offsite-wizard-budget">
+            <UnitInput
               id="offsite-wizard-budget"
-              wrapperClassName="w-28"
+              unit="GB"
               min={0}
               value={settings.offsiteGrowthBudgetGB}
               onChange={(e) => {
@@ -914,7 +912,7 @@ export function OffsiteWizard({
                   void save({ offsiteGrowthBudgetGB: n }, setBudgetState, () => undefined)
                 );
               }}
-              className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus-well"
+              className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well"
             />
           </SettingRow>
         </div>

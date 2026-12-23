@@ -13,6 +13,16 @@
     <string name="engine_channel">BombVault ezen a telefonon</string>
     <string name="engine_running">Készen áll a mentésre. Koppints a megnyitáshoz.</string>
     <string name="engine_stop">Kikapcsolás</string>
+    <string name="notice_kind_failed">Sikertelen mentés</string>
+    <string name="notice_kind_overdue">Késő mentés</string>
+    <string name="notice_kind_comeback">Visszahozható appadatok</string>
+    <string name="notice_failed">A legutóbbi mentéssel gond volt</string>
+    <string name="notice_overdue">A mentésed esedékes</string>
+    <string name="notice_last">A legutóbbi dátuma: %1$s.</string>
+    <string name="notice_comeback">Üdv újra, %1$s</string>
+    <string name="notice_comeback_sub">A BombVault még őrzi az adatait (dátum: %1$s). Visszakéred őket?</string>
+    <string name="notice_comeback_btn">Visszahozás</string>
+    <string name="notice_never">Erről a telefonról még nincs mentés.</string>
     <string name="tile_running">Fut, %1$d%%</string>
     <string name="tile_just_now">Épp most</string>
     <string name="tile_not_set_up">Még nincs beállítva</string>

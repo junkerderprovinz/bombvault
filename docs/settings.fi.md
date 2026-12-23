@@ -35,7 +35,7 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 - **Arkistot**: yksittäisille merkinnöille tehdyt repot, katso [Sijoittelu merkinnän mukaan](offsite-recovery.md#placement).
 - **Kuinka kauan säilytetään** näyttää **Mitä seuraava ajo poistaisi**, repoa ja merkintää kohti, ennen kuin se tapahtuu. Se ei muuta eikä lukitse mitään, joten se vastaa myös varmuuskopion ollessa käynnissä.
 - **Etäkopiot**: yksi rivi osiota kohti, kohdilla **Testaa yhteys**, **Replikoi nyt** ja **Määritä** tai **Muokkaa**, katso [Etäkopiot](offsite-recovery.md#off-site-copies).
-- **Etäkaistanleveys**: **Lähetysraja (KiB/s)** ja **Latausraja (KiB/s)** kaikille kopioille. 0 tarkoittaa rajatonta.
+- **Etäkaistanleveys**: **Lähetysraja** ja **Latausraja** kaikille kopioille. 0 tarkoittaa rajatonta.
 
 **Suoratoisto**-kortti, joka laskee lähetysrajaa, kun Plex, Jellyfin tai Emby striimaa, on Kohteet-sivulla itsellään.
 
@@ -53,7 +53,7 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 ## Tarkista {#verify}
 
 - **Tarkista varmuuskopiot**: viimeisen `restic check` -ajon tulos osiota kohti, ja jokaisella rivillä **Avaa lukitus** ja **Karsi** kohdassa **Lisää**. **Avaa lukitus** poistaa vanhentuneen lukon mutta jättää yhä päivitettävän lukon paikalleen, ja **Karsi** soveltaa säilytyssääntöjä pyydettäessä.
-- **Automaattiset tarkistukset**: ajastettu palautustarkistus kohtineen **Datanäyte (%)** ja testikohteet, **Käynnistystesti**, joka palauttaa myös yhden kontin eristettyyn kopioon ja käynnistää sen, **Ajastettu etä-DR-harjoitus** ja **Tarkista poistosuoja**, ajastettu peukalointitesti. Katso [DR-harjoitukset](offsite-recovery.md#dr-drills) ja [Peukalointitesti](offsite-recovery.md#tamper-test).
+- **Automaattiset tarkistukset**: ajastettu palautustarkistus kohtineen **Datanäyte** ja testikohteet, **Käynnistystesti**, joka palauttaa myös yhden kontin eristettyyn kopioon ja käynnistää sen, **Ajastettu etä-DR-harjoitus** ja **Tarkista poistosuoja**, ajastettu peukalointitesti. Katso [DR-harjoitukset](offsite-recovery.md#dr-drills) ja [Peukalointitesti](offsite-recovery.md#tamper-test).
 - **Poikkeamat**: tunnistus, herkkyys ja se, mitkä havainnot lähettävät viestin. Katso [Poikkeamat](anomalies.md).
 
 ## Turvallisuus {#security}
@@ -95,7 +95,7 @@ Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tal
 ## Järjestelmä {#system}
 
 - **Vie / tuo asetukset**: koko kokoonpanosi siirrettävänä JSON-tiedostona, tunnuksineen tai ilman. Tuonti näyttää ensin **Tämä tiedosto sisältää** ja jättää pois linkit kohteisiin, joita ei enää ole. Kun kirjautumissalasana on asetettu, tiedosto lukitaan sillä, ja kytkin **Kirjautumistiedot** ratkaisee, tulevatko ne mukaan. Katso [Siirrettävät asetukset](configuration.md#portable-settings-export-and-import).
-- **Suorituskyky**: **CPU-säikeet (0 = kaikki)**, **Välimuistin kokoraja (Mt, 0 = rajaton)** resticin välimuistille polussa `/config` ja **Muistiraja varmuuskopiota kohden (MiB, 0 = ei rajaa)**, pehmeä raja, joka saa ison varmuuskopion hidastumaan sen sijaan, että se tapettaisiin muistin loppumisen vuoksi.
+- **Suorituskyky**: **Suorittimen säikeet**, **Välimuistin kokoraja** resticin välimuistille polussa `/config` ja **Muistiraja yhtä varmuuskopiota kohden**, pehmeä raja, joka saa ison varmuuskopion hidastumaan sen sijaan, että se tapettaisiin muistin loppumisen vuoksi.
 
 ## Tietoja {#info}
 

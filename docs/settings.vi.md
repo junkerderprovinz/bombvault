@@ -35,7 +35,7 @@ BombVault giữ giao diện trên máy chủ. Một trình duyệt lần đầu 
 - **Kho**: các kho được tạo cho từng mục, xem [Vị trí theo từng mục](offsite-recovery.md#placement).
 - **Giữ trong bao lâu** hiện **Những gì lần chạy tới sẽ xóa**, theo từng kho và từng mục, trước khi nó xảy ra. Nó không thay đổi hay khóa gì cả, nên trả lời được ngay cả khi một bản sao lưu đang chạy.
 - **Bản sao ngoài site**: mỗi phần một dòng với **Kiểm tra kết nối**, **Sao chép ngay** và **Thiết lập** hoặc **Chỉnh sửa**, xem [Bản sao ngoài site](offsite-recovery.md#off-site-copies).
-- **Băng thông off-site**: **Giới hạn tải lên (KiB/s)** và **Giới hạn tải xuống (KiB/s)** cho mọi bản sao. 0 nghĩa là không giới hạn.
+- **Băng thông off-site**: **Giới hạn tải lên** và **Giới hạn tải xuống** cho mọi bản sao. 0 nghĩa là không giới hạn.
 
 Thẻ **Phát trực tuyến**, giảm giới hạn tải lên khi Plex, Jellyfin hoặc Emby đang phát, nằm ngay trên trang Đích sao lưu.
 
@@ -53,7 +53,7 @@ Thẻ **Phát trực tuyến**, giảm giới hạn tải lên khi Plex, Jellyfi
 ## Xác minh {#verify}
 
 - **Kiểm tra bản sao lưu**: kết quả của `restic check` gần nhất theo từng phần, với **Mở khóa** và **Dọn bớt** dưới **Thêm** trong mỗi dòng. **Mở khóa** xóa một khóa cũ và để yên khóa vẫn đang được làm mới, còn **Dọn bớt** áp dụng quy tắc giữ lại theo yêu cầu.
-- **Kiểm tra tự động**: kiểm tra khôi phục theo lịch với **Mẫu dữ liệu (%)** và các đích thử, **Kiểm tra khởi động**, cũng khôi phục một container vào một bản sao cô lập và khởi động nó, **Diễn tập DR ngoài site theo lịch** và **Kiểm tra bảo vệ chống xóa**, phép thử phá hoại theo lịch. Xem [Diễn tập DR](offsite-recovery.md#dr-drills) và [Phép thử phá hoại](offsite-recovery.md#tamper-test).
+- **Kiểm tra tự động**: kiểm tra khôi phục theo lịch với **Mẫu dữ liệu** và các đích thử, **Kiểm tra khởi động**, cũng khôi phục một container vào một bản sao cô lập và khởi động nó, **Diễn tập DR ngoài site theo lịch** và **Kiểm tra bảo vệ chống xóa**, phép thử phá hoại theo lịch. Xem [Diễn tập DR](offsite-recovery.md#dr-drills) và [Phép thử phá hoại](offsite-recovery.md#tamper-test).
 - **Bất thường**: phát hiện, độ nhạy và những phát hiện nào gửi tin nhắn. Xem [Bất thường](anomalies.md).
 
 ## Bảo mật {#security}
@@ -95,7 +95,7 @@ Một số việc cần mật khẩu đăng nhập, chẳng hạn bộ khôi ph�
 ## Hệ thống {#system}
 
 - **Xuất / nhập cài đặt**: toàn bộ cấu hình của bạn dưới dạng một tệp JSON di động, có hoặc không có thông tin xác thực. Nhập sẽ hiện **Tệp này chứa** trước và bỏ qua các liên kết tới đích sao lưu đã không còn. Khi đã đặt mật khẩu đăng nhập, tệp được khóa bằng mật khẩu đó, và công tắc **Thông tin đăng nhập** quyết định có đưa chúng vào hay không. Xem [Cài đặt di động](configuration.md#portable-settings-export-and-import).
-- **Hiệu năng**: **Luồng CPU (0 = tất cả)**, **Giới hạn kích thước bộ nhớ đệm (MB, 0 = không giới hạn)** cho bộ nhớ đệm của restic dưới `/config`, và **Giới hạn bộ nhớ mỗi bản sao lưu (MiB, 0 = không)**, một giới hạn mềm khiến một bản sao lưu lớn chạy chậm lại thay vì bị kết thúc vì hết bộ nhớ.
+- **Hiệu năng**: **Luồng CPU**, **Giới hạn dung lượng bộ nhớ đệm** cho bộ nhớ đệm của restic dưới `/config`, và **Giới hạn bộ nhớ cho mỗi bản sao lưu**, một giới hạn mềm khiến một bản sao lưu lớn chạy chậm lại thay vì bị kết thúc vì hết bộ nhớ.
 
 ## Thông tin {#info}
 

@@ -13,6 +13,16 @@
     <string name="engine_channel">BombVault í þessum síma</string>
     <string name="engine_running">Tilbúið fyrir afritun. Ýttu til að opna.</string>
     <string name="engine_stop">Slökkva</string>
+    <string name="notice_kind_failed">Afritun mistókst</string>
+    <string name="notice_kind_overdue">Afritun orðin of sein</string>
+    <string name="notice_kind_comeback">Forritagögn sem má fá aftur</string>
+    <string name="notice_failed">Vandamál kom upp í síðustu afritun</string>
+    <string name="notice_overdue">Afritunin þín er orðin of sein</string>
+    <string name="notice_last">Það síðasta er frá %1$s.</string>
+    <string name="notice_comeback">Velkomið aftur, %1$s</string>
+    <string name="notice_comeback_sub">BombVault á enn gögnin þess frá %1$s. Viltu fá þau aftur?</string>
+    <string name="notice_comeback_btn">Fá þau aftur</string>
+    <string name="notice_never">Ekkert afrit er til af þessum síma enn.</string>
     <string name="tile_running">Í gangi, %1$d%%</string>
     <string name="tile_just_now">Rétt í þessu</string>
     <string name="tile_not_set_up">Ekki sett upp enn</string>

@@ -29,6 +29,8 @@ type AndroidRun struct {
 	FilesChanged int64
 	FilesRemoved int64
 	Error        string
+	// Note is what a person wrote about the backup.
+	Note string
 }
 
 // StartAndroidRun notes that run began and returns it with its id.
@@ -54,10 +56,18 @@ func (r *Repo) FinishAndroidRun(run AndroidRun) error {
 	return nil
 }
 
+// SetAndroidRunNote saves what a person wrote about the backup id.
+func (r *Repo) SetAndroidRunNote(id, note string) error {
+	if _, err := r.db.Exec(`UPDATE android_runs SET note = ? WHERE id = ?`, note, id); err != nil {
+		return fmt.Errorf("SetAndroidRunNote: %w", err)
+	}
+	return nil
+}
+
 // ListAndroidRuns lists the last runs, newest first.
 func (r *Repo) ListAndroidRuns(limit int) ([]AndroidRun, error) {
 	rows, err := r.db.Query(`SELECT id, kind, plan, subject, status, started_at, finished_at, apps, folders, failed,
-		bytes, files_new, files_changed, files_removed, error
+		bytes, files_new, files_changed, files_removed, error, note
 		FROM android_runs ORDER BY started_at DESC, rowid DESC LIMIT ?`, limit)
 	if err != nil {
 		return nil, fmt.Errorf("ListAndroidRuns: %w", err)
@@ -67,7 +77,7 @@ func (r *Repo) ListAndroidRuns(limit int) ([]AndroidRun, error) {
 	for rows.Next() {
 		var a AndroidRun
 		if err := rows.Scan(&a.ID, &a.Kind, &a.Plan, &a.Subject, &a.Status, &a.StartedAt, &a.FinishedAt, &a.Apps, &a.Folders, &a.Failed,
-			&a.Bytes, &a.FilesNew, &a.FilesChanged, &a.FilesRemoved, &a.Error); err != nil {
+			&a.Bytes, &a.FilesNew, &a.FilesChanged, &a.FilesRemoved, &a.Error, &a.Note); err != nil {
 			return nil, fmt.Errorf("ListAndroidRuns: %w", err)
 		}
 		out = append(out, a)

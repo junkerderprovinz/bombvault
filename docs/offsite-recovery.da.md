@@ -16,10 +16,10 @@ Behold den hurtige lokale sikkerhedskopi, og tilføj en eller flere destinatione
 - **En nodes sikkerhedskopier.** En [node](nodes.md#copy-onward) med **Kopiér eksternt sammen med denne instans' sikkerhedskopier** slået til bliver også kopieret til destinationerne for Containers og Mapper, efter samme plan, og beskæres dér efter sin egen regel.
 - **Båndbreddegrænser** (**Off-site-båndbredde** under **Indstillinger, Destinationer** eller en destinations kort **Kopier**) begrænser restics upload- og downloadhastighed, så kopier ikke mætter din WAN-forbindelse. De skrives i KiB/s, den enhed restic tager, og hvert felt viser den samme hastighed i MB/s og Mbit/s, mens du skriver: 2048 læses som omkring 2,0 MB/s (16,8 Mbit/s).
 - **Komprimering** er **Fra**, **Automatisk** (restics standard) eller **Maksimum**, sat på hver destination og for ét område under dets regler dér. Sikkerhedskopier, kopier og beskæring skriver med den, og gendannelseskittet nævner den, så almindelig restic kan blive ved med at skrive på samme måde.
-- **Streaming først.** Mens en medieserver som Plex, Jellyfin eller Emby streamer, uploader kopier med en lavere grænse og vender tilbage til den normale nogle få minutter efter, at streamen er slut. Kortet **Streaming** på siden Destinationer har **Sænk off-site-kopier under streaming**, **Medieservere** (containere med Plex, Jellyfin eller Emby i image-navnet, indtil du vælger), **Stream over (Mbit/s)**, **Upload-grænse under streaming (KiB/s)** og **Tilbage til normal efter (min)**. BombVault læser trafikken fra Docker, så en medieserver på værtsnetværket ikke kan måles. REST, S3, B2, Azure, Google Cloud, Swift og rclone over HTTP sænker farten midt i en kopi. SFTP og lokale eller monterede mapper tager den lavere grænse ved deres næste kopitrin.
+- **Streaming først.** Mens en medieserver som Plex, Jellyfin eller Emby streamer, uploader kopier med en lavere grænse og vender tilbage til den normale nogle få minutter efter, at streamen er slut. Kortet **Streaming** på siden Destinationer har **Sænk off-site-kopier under streaming**, **Medieservere** (containere med Plex, Jellyfin eller Emby i image-navnet, indtil du vælger), **Stream over**, **Upload-grænse under streaming** og **Tilbage til normal efter**. BombVault læser trafikken fra Docker, så en medieserver på værtsnetværket ikke kan måles. REST, S3, B2, Azure, Google Cloud, Swift og rclone over HTTP sænker farten midt i en kopi. SFTP og lokale eller monterede mapper tager den lavere grænse ved deres næste kopitrin.
 - **Kold lagring (S3).** En S3-destination kan bruge en billigere **Lagerklasse**, som restic stadig kan læse med det samme, for eksempel Standard-IA, One Zone-IA, Intelligent-Tiering eller Glacier Instant Retrieval. Glacier Flexible Retrieval og Deep Archive er udeladt, fordi restic ikke kan gendanne fra dem. En rclone-remote sætter sin klasse i rclone-konfigurationen.
 - **Samtidige forbindelser.** På en S3-, B2-, Azure-, Google Cloud-, Swift-, rest-server-, SFTP- eller rclone-destination bestemmer **Samtidige forbindelser** på kortet **Forbindelse**, hvor mange forbindelser restic åbner på én gang, fra 1 til 32. Står feltet tomt, beholder restic sin standard på 5. Flere kan gøre en fjern eller langsom linje hurtigere, færre skåner en udbyder, der drosler. Sikkerhedskopier, kopier, kontroller, beskæring og gendannelser på destinationen bruger alle indstillingen, og en eksport af indstillinger tager den med. En lokal eller monteret mappe har ingen sådan indstilling.
-- **Vækstbudget.** **Vækstbudget (GB, 0 = fra)** i et områdes kopivindue slår alarm, når repositoryet vokser ud over den størrelse. Det sletter aldrig noget, så det passer til en append-only-kopi, som intet beskærer herfra.
+- **Vækstbudget.** **Vækstbudget** i et områdes kopivindue slår alarm, når repositoryet vokser ud over den størrelse. Det sletter aldrig noget, så det passer til en append-only-kopi, som intet beskærer herfra.
 - Mens en kopi kører, siger oversigtens statusdel **Off-site-kopi kører**. Det er en aktiv indikator, ikke en procentbjælke, fordi `restic copy` ikke afslører nogen maskinlæsbar fremdrift.
 
 !!! note "Gendan fra ethvert sted"
@@ -76,7 +76,7 @@ Hver destination har en side for sig. Den viser kun de kort, der gælder for den
 - **Legitimationsoplysninger**: hvilke gemte adgangsoplysninger den bruger (**Logger ind med**), hvilke andre destinationer der også bruger dem (**Bruges også af**) og **Rediger**, som åbner vinduet til adgangsoplysninger. Se [Adgangsoplysninger](#sign-ins).
 - **rclone.conf**: denne destinations afsnit af rclone-konfigurationen, for en destination der kører gennem rclone.
 - **Beskyttelse mod sletning**, med **Beskyttelse mod sletning (append-only)**, **Accepter uden beskyttelse mod sletning**, **Test beskyttelsen mod sletning nu** og **Hvem pruner**, som siger, om BombVault beskærer kopien og de egne mapper her, efter denne destinations kort **Hvor længe der gemmes** eller et områdes egne værdier under **Regler pr. område**, eller overlader det til den fjerne side. En lokal mappe viser kun dette kort, når den har en beskyttelse, du kan slå fra. Se [Beskyttelse mod sletning](#delete-protection-append-only).
-- **Kopier**: **Hvornår der kopieres** og **Upload-grænse (KiB/s)** og **Download-grænse (KiB/s)**. En destination, der kun rummer egne mapper og ingen kopier, viser grænserne som et kort kaldet **Båndbredde**.
+- **Kopier**: **Hvornår der kopieres** og **Upload-grænse** og **Download-grænse**. En destination, der kun rummer egne mapper og ingen kopier, viser grænserne som et kort kaldet **Båndbredde**.
 - **Hvor længe der gemmes**: **Kort**, **Afbalanceret**, **Lang** eller **Egne værdier**, med en tidslinje over, hvilke sikkerhedskopier reglen beholder. Se [Hvor længe der gemmes](#keep).
 - **Ligger allerede under denne destination**: områder, hvis håndskrevne adresse ligger i en mappe på denne destination. At overtage et lader repositoryet blive, hvor det er. Login, lagerklasse og beskyttelse mod sletning kommer så fra destinationen. BombVault tjekker først, at destinationens login åbner repositoryet, og afviser at lægge et append-only-repository under en destination, der ikke er append-only.
 - **Regler pr. område**: ét områdes eget repository, opbevaring eller komprimering på denne destination. **Ændr regler** åbner dem, og **Tilbage til destinationen** henter et område tilbage. Login, båndbredde og hvornår kopier kører kommer altid fra destinationen.
@@ -193,7 +193,7 @@ Containerne og auto-sikkerhedskopien skal også ligge hos Backblaze B2, så en d
 
 Den første kopi kører efter den næste sikkerhedskopiering. For at starte den nu skal du åbne **Indstillinger, Destinationer** og trykke på **Replikér nu** i områdets række under **Eksterne kopier**. Statusdelen siger **Off-site-kopi kører**. Den første kopi tager hele historikken med, så 200 GB over en 100 Mbit/s-uplink tager omkring fire en halv time. Senere kopier sender kun det nye.
 
-For at holde din linje fri åbner du destinationens side og sætter **Upload-grænse (KiB/s)** i kortet **Kopier**, for eksempel til `5120`, som læses som omkring 5,0 MB/s (41,9 Mbit/s). Tjek også **Hvor længe der gemmes** på samme side, mens du er der.
+For at holde din linje fri åbner du destinationens side og sætter **Upload-grænse** i kortet **Kopier**, for eksempel til `5120` KiB/s, som læses som omkring 5,0 MB/s (41,9 Mbit/s). Tjek også **Hvor længe der gemmes** på samme side, mens du er der.
 
 For at se, at det virkede, så se på **Beskyttelsesstatus** på oversigten, hvor **Off-site** skifter til **kopi opdateret**, og på en containers fane **Sikkerhedskopier**, hvor dens gendannelsespunkter nu nævner `tower-backups` som et andet sted. Tryk så på **Download gendannelseskit** igen under **Indstillinger, Gendannelse**, fordi kittet lister den nye destination og dens login.
 
@@ -220,7 +220,7 @@ Den sidste linje beder om en adgangskode og skriver brugeren i filen `.htpasswd`
 4. Sæt flueben ved områderne, og tryk på **Gem destination**.
 5. Når den første kopi er der, åbn destinationens side og tryk på **Test beskyttelsen mod sletning nu**. BombVault prøver at slette et testobjekt. Kortet skal sige **Sidst: sletning afvist**, og **Beskyttelse mod sletning** på oversigten skifter til **kontrolleret**. Hvis der står **Sidst: sletning ikke afvist**, mangler `--append-only`.
 
-Da intet beskærer denne kopi herfra, skal du sætte **Vækstbudget (GB, 0 = fra)** i områdets vindue, åbnet med **Rediger** i dets række under **Eksterne kopier**, så du hører om det, før disken løber fuld. Med et selvsigneret certifikat, se noten om `certs` ovenfor.
+Da intet beskærer denne kopi herfra, skal du sætte **Vækstbudget** i områdets vindue, åbnet med **Rediger** i dets række under **Eksterne kopier**, så du hører om det, før disken løber fuld. Med et selvsigneret certifikat, se noten om `certs` ovenfor.
 
 ## Et områdes egen mappe {#own-folder}
 
@@ -494,9 +494,9 @@ Ejeren kan også kopiere sine egne sikkerhedskopier ind: **Kopiér også denne s
 
 Kun ejeren glemmer og beskærer. Dens indstillinger står i delen **Delt arkiv** af vinduet **Modtageserver**, som du åbner fra ejerens eget kort på siden Instanser:
 
-- **Oprydningsvindue** bestemmer, hvornår prune kører, dagligt eller ugentligt. Indtil du ændrer det, starter det søndag kl. 03:00, og **Vinduets længde i timer** er 6.
-- **Ubrugt plads, som en prune må efterlade, i %** er 5, medmindre du ændrer det. En højere værdi pakker mindre om, så prune bliver hurtigere færdig.
-- **Data, der læses tilbage efter en prune, i %** er 5, medmindre du ændrer det. Efter hver prune tjekker ejeren arkivet og læser denne andel af dataene tilbage.
+- **Oprydningsvindue** bestemmer, hvornår prune kører, dagligt eller ugentligt. Indtil du ændrer det, starter det søndag kl. 03:00, og **Vinduets længde** er 6 t.
+- **Ubrugt plads, som en prune må efterlade** er 5 %, medmindre du ændrer det. En højere værdi pakker mindre om, så prune bliver hurtigere færdig.
+- **Data, der læses tilbage efter en prune** er 5 %, medmindre du ændrer det. Efter hver prune tjekker ejeren arkivet og læser denne andel af dataene tilbage.
 - **Hvor længe der gemmes** følger ejerens off-site-regler for hvert område, og **Sæt en egen regel** giver det delte arkiv sin egen. Hver servers sikkerhedskopier ældes for sig.
 - **Ryd op nu** glemmer, beskærer og tjekker med det samme, efter at medlemmerne har fået besked.
 

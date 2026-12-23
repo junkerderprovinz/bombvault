@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -45,7 +46,7 @@ func oldPhoneIn(t *testing.T, next *resticFixture) (repoID string) {
 	old.do(http.MethodPut, "/api/android/choices", map[string]any{"device": "Old phone", "settings": map[string]any{"sched.min": "90"}})
 	for i, body := range []string{"first", "second"} {
 		old.write("notes", map[string]string{"base.apk": body})
-		old.backup("files", "notes", append(androidapps.Tags("org.notes", androidapps.PartAPK), fmt.Sprintf("appversion:%d:1.%d", i+1, i+1))...)
+		old.backup("files", "notes", append(androidapps.Tags("org.notes", androidapps.PartAPK), fmt.Sprintf("appversion:%d:1.%d", i+1, i+1), fmt.Sprintf("appneeds:%d:arm64-v8a+x86", 29+i), "appstore:org.fdroid.fdroid")...)
 	}
 	old.write("notes-data", map[string]string{"db": "rows"})
 	old.backup("files", "notes-data", androidapps.Tags("org.notes", androidapps.PartData)...)
@@ -144,6 +145,9 @@ func TestLookingAtAnOldPhoneListsItsBackupsAndWritesNothing(t *testing.T) {
 	app := apps[0].(map[string]any)
 	if app["package"] != "org.notes" || app["label"] != "My notes" || len(app["parts"].([]any)) != 2 {
 		t.Errorf("app: %v", app)
+	}
+	if app["minSdk"] != float64(30) || !reflect.DeepEqual(app["abis"], []any{"arm64-v8a", "x86"}) {
+		t.Errorf("the newest backup needs Android 30 and one of two processors: %v", app)
 	}
 	if sets[0].(map[string]any)["name"] != "photos" {
 		t.Errorf("folder: %v", sets[0])

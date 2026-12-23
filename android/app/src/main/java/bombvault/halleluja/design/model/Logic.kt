@@ -34,11 +34,11 @@ fun List<PhoneRun>.lastBackup(): PhoneRun? = firstOrNull { it.kind == "backup" &
 fun Run.percent(): Int = if (total <= 0) 0 else (done * 100 / total).coerceIn(0, 100)
 
 /** A folder as one backup holds it. */
-data class FolderStand(val setId: String, val set: String, val path: String, val snapshotId: String, val at: Long, val bytes: Long) {
+data class FolderStand(val setId: String, val set: String, val path: String, val snapshotId: String, val at: Long, val bytes: Long, val protected: Boolean = false) {
     val name: String get() = path.substringAfterLast('/')
 }
 
-/** The phone as it was at [at]: the newest version of every app and folder up to then, whatever run wrote it. */
+/** The phone as it was at [at]: the newest version of every app and folder up to then, whatever run wrote it. What it wrote itself starts at [from]. */
 class BackupRun(
     val at: Long,
     val versions: List<AppVersion>,
@@ -46,7 +46,11 @@ class BackupRun(
     val protected: Boolean = false,
     /** How the backup went and who started it, or null for one older than the engine's notes. */
     val by: PhoneRun? = null,
+    private val from: Long = 0,
 ) {
+    val ownVersions: List<AppVersion> get() = versions.filter { it.at >= from }
+    val ownFolders: List<FolderStand> get() = folders.filter { it.at >= from }
+
     val packages: List<String> = versions.map { it.packageName }.distinct()
     val bytes: Long get() = versions.sumOf { it.bytes } + folders.sumOf { it.bytes }
 
@@ -74,8 +78,9 @@ fun backupRuns(byApp: Map<String, List<AppVersion>>, folders: List<FolderStand> 
             at = run.last,
             versions = versions.filter { it.at <= run.last }.groupBy { it.packageName to it.part }.map { (_, all) -> all.maxBy { it.at } },
             folders = folders.filter { it.at <= run.last }.groupBy { it.setId }.map { (_, all) -> all.maxBy { it.at } }.sortedBy { it.name.lowercase() },
-            protected = versions.any { it.at in run && it.protected },
+            protected = versions.any { it.at in run && it.protected } || folders.any { it.at in run && it.protected },
             by = by,
+            from = run.first,
         )
     }
 }

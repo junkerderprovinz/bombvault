@@ -13,6 +13,16 @@
     <string name="engine_channel">BombVault روی این گوشی</string>
     <string name="engine_running">آماده پشتیبان‌گیری. برای باز کردن لمس کن.</string>
     <string name="engine_stop">خاموش کردن</string>
+    <string name="notice_kind_failed">پشتیبان‌گیری ناموفق</string>
+    <string name="notice_kind_overdue">پشتیبان‌گیری عقب‌افتاده</string>
+    <string name="notice_kind_comeback">داده‌های برنامه برای برگردوندن</string>
+    <string name="notice_failed">آخرین پشتیبان‌گیری مشکلی داشت</string>
+    <string name="notice_overdue">پشتیبان‌گیریت عقب افتاده</string>
+    <string name="notice_last">تاریخ آخرین پشتیبان: %1$s.</string>
+    <string name="notice_comeback">خوش برگشتی، %1$s</string>
+    <string name="notice_comeback_sub">BombVault هنوز داده‌های این برنامه را به تاریخ %1$s داره. می‌خوای برگردن؟</string>
+    <string name="notice_comeback_btn">برگردونشون</string>
+    <string name="notice_never">این گوشی هنوز پشتیبانی نداره.</string>
     <string name="tile_running">در حال اجرا، %1$d%%</string>
     <string name="tile_just_now">همین حالا</string>
     <string name="tile_not_set_up">هنوز راه‌اندازی نشده</string>

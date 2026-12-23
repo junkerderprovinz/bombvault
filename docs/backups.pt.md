@@ -153,15 +153,15 @@ Um despejo falhado não faz o backup falhar. Aparece como uma execução falhada
 Um backup pára o seu container, por isso um backup agendado pode esperar enquanto alguém usa a aplicação e tentar de novo sozinho. O cartão **Quando a app está ocupada** no separador Definições de um container configura-o:
 
 - A **Verificação de atividade** pergunta ao Plex, Jellyfin ou Emby, antes de um backup agendado, se alguém está a ver. O Plex é consultado com o token do seu próprio `Preferences.xml`, por isso não há nada a introduzir. O Jellyfin e o Emby pedem uma **Chave de API**, criada no painel do servidor em API keys.
-- **Ignorar sessões em pausa após (min)** deixa um filme em pausa durante a noite deixar de contar.
+- **Ignorar sessões em pausa após** deixa um filme em pausa durante a noite deixar de contar.
 - **Fazer backup quando o servidor não responde** decide o que acontece quando não se consegue perguntar ao servidor: ligado, o backup corre e o registo di-lo. Desligado, espera como se alguém estivesse a ver.
-- **Esperar enquanto o contentor envia dados** serve para aplicações sem essa verificação, como um servidor de jogos ou um programa de transferências. O backup espera enquanto o container enviou mais do que **Ocupado a partir de (KiB/s)** em qualquer leitura nos últimos **Calmo durante (min)** minutos.
-- **Tentar de novo a cada (min)**, **Tentar só dentro de um intervalo horário** com **Tentar entre**, e **Esperar no máximo (horas)** definem como correm as tentativas.
+- **Esperar enquanto o contentor envia dados** serve para aplicações sem essa verificação, como um servidor de jogos ou um programa de transferências. O backup espera enquanto o container enviou mais do que **Ocupado a partir de** em qualquer leitura nos últimos **Tranquilo durante** minutos.
+- **Tentar de novo a cada**, **Tentar só dentro de um intervalo horário** com **Tentar entre**, e **Esperar no máximo** definem como correm as tentativas.
 - **No fim da espera** ou desiste, o que mostra o backup em **Precisa de atenção** com **Tentar de novo**, ou **Fazer backup na mesma**.
 
 Um backup em espera fica registado como **Adiado**, a âmbar, e o resto da execução continua. A visão geral, a lista e a entrada mostram-no com a próxima tentativa, e o alerta de atraso e o estado de proteção esperam por ele até ao prazo. Recebes uma notificação quando é adiado e outra quando termina, não uma por tentativa. Uma tentativa espera enquanto outro backup corre, e uma espera continua depois de um reinício. Um backup que inicias tu corre sempre logo, seja com **Fazer backup agora**, **Tentar de novo**, uma seleção, a API ou o MCP, e um que passa termina uma espera que estivesse pendente.
 
-O separador Definições do container tem também uma via mais antiga e simples: **Esperar até a app estar inativa** com **Esperar no máximo (horas)**. O backup começa assim que a aplicação está inativa, o que o cartão **Inatividade antes do backup** em **Definições, Agendamento** define. Os membros de uma stack Compose que vencem na mesma execução esperam juntos, e o backup em espera não segura nenhum bloqueio, por isso os outros containers avançam.
+O separador Definições do container tem também uma via mais antiga e simples: **Esperar até a app estar inativa** com **Esperar no máximo**. O backup começa assim que a aplicação está inativa, o que o cartão **Inatividade antes do backup** em **Definições, Agendamento** define. Os membros de uma stack Compose que vencem na mesma execução esperam juntos, e o backup em espera não segura nenhum bloqueio, por isso os outros containers avançam.
 
 ![O cartão Quando a app está ocupada de um container Plex com a verificação de atividade configurada.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![O cartão Quando a app está ocupada de um container Plex com a verificação de atividade configurada.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ O backup completo corre todas as noites às 03:00. Ninguém deve ver um filme pa
 
 1. Abre **Backups**, depois a entrada `plex`, depois o separador **Definições**.
 2. Em **Quando a app está ocupada**, põe a **Verificação de atividade** no Plex. Não há nada a escrever.
-3. Põe **Ignorar sessões em pausa após (min)** em `30`, para que um filme em pausa à meia-noite deixe de contar à meia-noite e meia.
+3. Põe **Ignorar sessões em pausa após** em `30` min, para que um filme em pausa à meia-noite deixe de contar à meia-noite e meia.
 4. Deixa **Fazer backup quando o servidor não responde** ligado.
-5. Põe **Tentar de novo a cada (min)** em `15`.
+5. Põe **Tentar de novo a cada** em `15` min.
 6. Liga **Tentar só dentro de um intervalo horário** e põe **Tentar entre** em `22:00` e `06:00`.
-7. Põe **Esperar no máximo (horas)** em `3` e **No fim da espera** em **Fazer backup na mesma**.
+7. Põe **Esperar no máximo** em `3` h e **No fim da espera** em **Fazer backup na mesma**.
 
 O que acontece numa noite em que alguém ainda está a ver às 03:00: o BombVault pergunta ao Plex, encontra uma sessão a reproduzir e regista o backup como **Adiado**, com a próxima tentativa às 03:15. Os outros containers da execução são copiados como de costume. Quando o filme acaba, às 04:10, a tentativa das 04:15 encontra o Plex inativo e faz o backup, e a espera termina com uma notificação. Se o filme ainda estivesse a correr às 06:00, a espera chegaria ao fim e o Plex seria copiado na mesma, por isso os seus backups nunca ficam mais de três horas para trás.
 

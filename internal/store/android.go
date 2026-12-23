@@ -87,6 +87,12 @@ type AndroidAppBackup struct {
 	// Imported is a backup another phone made. It does not show that the app
 	// was ever on this one.
 	Imported bool
+	// MinSDK is the oldest Android the app runs on, ABIs the processors it has
+	// native code for with a plus between them, and Installer the store it came
+	// from. Only a backup of the app itself says so.
+	MinSDK    int
+	ABIs      string
+	Installer string
 }
 
 // AndroidAppVersion is a backup of a part as the Apps page lists it, with the
@@ -104,8 +110,8 @@ var ErrNoAndroidVersion = errors.New("no such backup version")
 // RecordAndroidAppBackup notes a finished backup of a part as a new version.
 func (r *Repo) RecordAndroidAppBackup(b AndroidAppBackup) error {
 	_, err := r.db.Exec(`INSERT INTO android_app_versions
-		(package, part, repo, snapshot_id, at, bytes, label, version_name, version_code, files, imported) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		b.Package, b.Part, b.Repo, b.SnapshotID, b.At, b.Bytes, b.Label, b.VersionName, b.VersionCode, b.Files, b.Imported)
+		(package, part, repo, snapshot_id, at, bytes, label, version_name, version_code, files, imported, min_sdk, abis, installer) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		b.Package, b.Part, b.Repo, b.SnapshotID, b.At, b.Bytes, b.Label, b.VersionName, b.VersionCode, b.Files, b.Imported, b.MinSDK, b.ABIs, b.Installer)
 	if err != nil {
 		return fmt.Errorf("RecordAndroidAppBackup: %w", err)
 	}
@@ -133,13 +139,13 @@ func (r *Repo) AndroidAppBackups() ([]AndroidAppBackup, error) {
 }
 
 const (
-	androidBackupColumns  = `package, part, repo, snapshot_id, at, bytes, label, version_name, version_code, files, imported`
+	androidBackupColumns  = `package, part, repo, snapshot_id, at, bytes, label, version_name, version_code, files, imported, min_sdk, abis, installer`
 	androidVersionColumns = androidBackupColumns + `, id, note, protected`
 )
 
 // columns are the places a row of androidBackupColumns is read into.
 func (b *AndroidAppBackup) columns() []any {
-	return []any{&b.Package, &b.Part, &b.Repo, &b.SnapshotID, &b.At, &b.Bytes, &b.Label, &b.VersionName, &b.VersionCode, &b.Files, &b.Imported}
+	return []any{&b.Package, &b.Part, &b.Repo, &b.SnapshotID, &b.At, &b.Bytes, &b.Label, &b.VersionName, &b.VersionCode, &b.Files, &b.Imported, &b.MinSDK, &b.ABIs, &b.Installer}
 }
 
 func scanAndroidVersion(sc interface{ Scan(...any) error }) (AndroidAppVersion, error) {

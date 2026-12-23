@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.ui
 
 import android.content.Context
+import android.os.Build
 import android.os.Environment
 import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
@@ -21,6 +22,7 @@ import bombvault.halleluja.design.model.BackupModel
 import bombvault.halleluja.design.model.BackupNow
 import bombvault.halleluja.design.model.BatteryModel
 import bombvault.halleluja.design.model.BatteryState
+import bombvault.halleluja.design.model.CheckModel
 import bombvault.halleluja.design.model.CleanupModel
 import bombvault.halleluja.design.model.CloudModel
 import bombvault.halleluja.design.model.CleanupUi
@@ -28,9 +30,11 @@ import bombvault.halleluja.design.model.FilesModel
 import bombvault.halleluja.design.model.Folder
 import bombvault.halleluja.design.model.LockAfter
 import bombvault.halleluja.design.model.Look
+import bombvault.halleluja.design.model.MakerRulesModel
 import bombvault.halleluja.design.model.MoveStep
 import bombvault.halleluja.design.model.NoteBlock
 import bombvault.halleluja.design.model.OpenPointsModel
+import bombvault.halleluja.design.model.PhoneRecord
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.Plan
 import bombvault.halleluja.design.model.PlanPart
@@ -53,6 +57,7 @@ import bombvault.halleluja.design.phoneName
 import bombvault.halleluja.design.recoveryModel
 import bombvault.halleluja.design.signInModel
 import bombvault.halleluja.design.rootModel
+import bombvault.halleluja.design.thisPhone
 import io.github.junkerderprovinz.glimstone.GlimListSelection
 import io.github.junkerderprovinz.glimstone.GlimToastAction
 import io.github.junkerderprovinz.glimstone.GlimToastSeverity
@@ -90,6 +95,9 @@ sealed interface Window {
     /** The backup that ended [at]. */
     data class Stand(val at: Long) : Window
     data object NewPlan : Window
+
+    /** The protection and the note of the chosen backup. */
+    data object OneBackup : Window
     data class PickFolder(val use: FolderUse) : Window
 
     /** The kinds of place in one [area] of [PLACES]. */
@@ -99,6 +107,9 @@ sealed interface Window {
     data object News : Window
     data object Scan : Window
     data object Shizuku : Window
+
+    /** Asks for three words of the recovery key. */
+    data object KeyQuiz : Window
 }
 
 /** The page Back shows from [route], or null where it leaves the app. [entry] is the setting that was opened from [tab]. */
@@ -142,15 +153,17 @@ class AppController(
 ) {
     private val device = phoneName(context)
     val backup = BackupModel(api, store, FilesModel(api, Environment.getExternalStorageDirectory()), BackupNow(api, store, device))
-    val restore = RestoreModel(api, store)
+    val restore = RestoreModel(api, store, thisPhone())
     val storage = StorageModel(api, store)
     private val schedule = ScheduleModel(api, store)
     val battery = BatteryModel({ PhoneAccess.battery(context) }, host::openBattery)
+    val makerRules = MakerRulesModel(Build.MANUFACTURER, host::openMakerPage, host::openAppDetails)
     val root = rootModel(context)
     val tile = BackupTile.model(context)
     val room = StorageRoomModel(api, store)
     val openPoints = OpenPointsModel(store, battery.state, room.state)
     val cleanup = CleanupModel(api, store, room)
+    val check = CheckModel(api, store)
     val move = moveModel(context, api, store)
     val recovery = recoveryModel(context, api)
     val signIn = signInModel(context, api)
@@ -274,7 +287,10 @@ class AppController(
     val timing get() = read { store.timing }
     val onlyWifi get() = read { store.onlyWifi }
     val onlyCharging get() = read { store.onlyCharging }
+    val keep get() = read { store.keep }
+    val minBattery get() = read { store.minBattery }
     val wifi get() = read { store.wifi }
+    val records get() = read { store.records }
     val lockAfter get() = read { store.lockAfter }
     val lockBiometrics get() = read { store.lockBiometrics }
     val dismissed get() = read { store.dismissed }
@@ -283,7 +299,15 @@ class AppController(
 
     fun setLook(change: (Look) -> Look) = write { store.look = change(store.look) }
 
-    fun setWifi(on: Boolean) = write { store.wifi = on }
+    fun setWifi(on: Boolean) {
+        store.wifi = on
+        saveSchedule()
+    }
+
+    fun setRecord(record: PhoneRecord, on: Boolean) {
+        store.records = if (on) store.records + record else store.records - record
+        saveSchedule()
+    }
 
     fun setLockAfter(l: LockAfter) = write { store.lockAfter = l }
 
@@ -418,6 +442,10 @@ class AppController(
         if (!battery.ask()) warn(R.string.no_app)
     }
 
+    fun openMakerRules() {
+        if (!makerRules.open()) warn(R.string.no_app)
+    }
+
     /** Turns root on or off and says what the root manager answered. */
     private suspend fun switchRoot(on: Boolean) {
         if (!on) return root.turnOff()
@@ -457,7 +485,10 @@ class AppController(
     fun welcomeDone(phone: Boolean, server: Boolean) {
         write {
             store.welcomed = true
-            if (phone) store.phoneMode = true
+            if (phone) {
+                store.phoneMode = true
+                store.keep = PhoneStore.DEFAULT_KEEP
+            }
         }
         if (phone) host.switchPhone(true)
         startTour(phone, server)
@@ -579,6 +610,31 @@ class AppController(
         store.onlyCharging = on
         saveSchedule()
     }
+
+    fun setKeep(n: Int) {
+        store.keep = n
+        saveSchedule()
+    }
+
+    fun setMinBattery(percent: Int) {
+        store.minBattery = percent
+        saveSchedule()
+    }
+
+    fun changeBackup(note: String, protected: Boolean) = attempt(R.string.ui_backup_fail) {
+        restore.change(note, protected)
+        say(R.string.ui_backup_saved)
+    }
+
+    suspend fun followCheck() {
+        try {
+            check.follow()
+        } catch (_: EngineRefused) {
+            // The row keeps saying what it knew.
+        }
+    }
+
+    fun checkBackups() = attempt(R.string.ui_check_start_fail) { check.start() }
 
     /** The person's own plans beside the main one. */
     var plans by mutableStateOf<List<Plan>>(emptyList())

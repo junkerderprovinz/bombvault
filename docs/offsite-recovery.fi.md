@@ -16,10 +16,10 @@ Pidä nopea paikallinen varmuuskopio ja lisää yksi tai useampi kohde tilojen u
 - **Solmun varmuuskopiot.** [Solmu](nodes.md#copy-onward), jolla **Kopioi muualle tämän instanssin varmuuskopioiden mukana** on päällä, kopioidaan myös Konttien ja Kansioiden kohteisiin samalla aikataululla, ja siellä se siivotaan oman sääntönsä mukaan.
 - **Kaistanleveyden rajat** (**Etäkaistanleveys** kohdassa **Asetukset, Kohteet** tai kohteen **Kopioi**-kortti) rajoittavat resticin lähetys- ja latausnopeutta, jotta kopiot eivät tuki WAN-yhteyttäsi. Ne annetaan yksikössä KiB/s, jota restic käyttää, ja jokainen kenttä näyttää saman nopeuden myös yksiköissä MB/s ja Mbit/s kirjoittaessasi: 2048 näkyy noin 2,0 MB/s (16,8 Mbit/s).
 - **Pakkaus** on **Pois**, **Automaattinen** (resticin oletus) tai **Maksimi**. Se asetetaan jokaiselle kohteelle ja yhdelle osiolle sen säännöissä siellä. Varmuuskopiot, kopiot ja karsinta kirjoittavat sillä, ja palautuspaketti nimeää sen, joten tavallinen restic voi jatkaa kirjoittamista samalla tavalla.
-- **Suoratoisto ensin.** Kun mediapalvelin, kuten Plex, Jellyfin tai Emby, suoratoistaa, kopiot lähetetään alemmalla rajalla ja palaavat normaaliin muutaman minuutin kuluttua suoratoiston päättymisestä. Kohteet-sivun kortissa **Suoratoisto** ovat **Hidasta etäkopioita suoratoiston aikana**, **Mediapalvelimet** (kontit, joiden image-nimessä on Plex, Jellyfin tai Emby, kunnes valitset itse), **Suoratoisto yli (Mbit/s)**, **Lähetysraja suoratoiston aikana (KiB/s)** ja **Takaisin normaaliin (min) jälkeen**. BombVault lukee liikenteen Dockerista, joten isäntäverkossa olevaa mediapalvelinta ei voi mitata. REST, S3, B2, Azure, Google Cloud, Swift ja rclone HTTP:n yli hidastuvat kesken kopion. SFTP sekä paikalliset tai liitetyt kansiot ottavat alemman rajan käyttöön seuraavassa kopiointivaiheessa.
+- **Suoratoisto ensin.** Kun mediapalvelin, kuten Plex, Jellyfin tai Emby, suoratoistaa, kopiot lähetetään alemmalla rajalla ja palaavat normaaliin muutaman minuutin kuluttua suoratoiston päättymisestä. Kohteet-sivun kortissa **Suoratoisto** ovat **Hidasta etäkopioita suoratoiston aikana**, **Mediapalvelimet** (kontit, joiden image-nimessä on Plex, Jellyfin tai Emby, kunnes valitset itse), **Suoratoisto yli**, **Lähetysraja suoratoiston aikana** ja **Takaisin normaaliin viiveellä**. BombVault lukee liikenteen Dockerista, joten isäntäverkossa olevaa mediapalvelinta ei voi mitata. REST, S3, B2, Azure, Google Cloud, Swift ja rclone HTTP:n yli hidastuvat kesken kopion. SFTP sekä paikalliset tai liitetyt kansiot ottavat alemman rajan käyttöön seuraavassa kopiointivaiheessa.
 - **Kylmätallennus (S3).** S3-kohde voi käyttää edullisempaa **Tallennusluokkaa**, jonka restic pystyy yhä lukemaan heti, kuten Standard-IA, One Zone-IA, Intelligent-Tiering tai Glacier Instant Retrieval. Glacier Flexible Retrieval ja Deep Archive on jätetty pois, koska restic ei voi palauttaa niistä. Rclone-etäsijainti asettaa luokkansa rclone-määrityksessä.
 - **Samanaikaiset yhteydet.** S3-, B2-, Azure-, Google Cloud -, Swift-, rest-server-, SFTP- tai rclone-kohteessa sen **Yhteys**-kortin **Samanaikaiset yhteydet** määrää, kuinka monta yhteyttä restic avaa kerralla, 1:stä 32:een. Tyhjänä restic pitää oletuksensa 5. Useampi yhteys voi nopeuttaa kaukaista tai hidasta linjaa, harvempi säästää palveluntarjoajaa, joka rajoittaa nopeutta. Kaikki kohteen varmuuskopiot, kopiot, tarkistukset, karsinnat ja palautukset käyttävät sitä, ja asetusten vienti kuljettaa sen mukana. Paikallisella tai liitetyllä kansiolla ei ole tällaista asetusta.
-- **Kasvubudjetti.** **Kasvubudjetti (GB, 0 = pois)** osion kopioikkunassa antaa hälytyksen, kun arkisto kasvaa yli sen koon. Se ei koskaan poista mitään, joten se sopii append-only-kopiolle, jota täältä ei karsita.
+- **Kasvubudjetti.** **Kasvubudjetti** osion kopioikkunassa antaa hälytyksen, kun arkisto kasvaa yli sen koon. Se ei koskaan poista mitään, joten se sopii append-only-kopiolle, jota täältä ei karsita.
 - Kun kopio on käynnissä, yleiskatsauksen tilarivi kertoo **Etäkopiointi käynnissä**. Se on aktiivisuusilmaisin, ei prosenttipalkki, koska `restic copy` ei tarjoa koneluettavaa etenemistietoa.
 
 !!! note "Palautus mistä tahansa paikasta"
@@ -76,7 +76,7 @@ Jokaisella kohteella on oma sivunsa. Se näyttää vain kortit, jotka koskevat k
 - **Tunnistetiedot**: mitkä tallennetut tunnukset se käyttää (**Kirjautuu tunnuksilla**), mitkä muut kohteet käyttävät niitä myös (**Käyttää myös**) ja **Muokkaa**, joka avaa tunnusten ikkunan. Katso [Tunnukset](#sign-ins).
 - **rclone.conf**: tämän kohteen osa rclone-määrityksestä, kohteelle, joka kulkee rclonen kautta.
 - **Poistosuoja**, jossa **Poistosuoja (append-only)**, **Hyväksy ilman poistosuojaa**, **Testaa poistosuoja nyt** ja **Kuka karsii**, joka kertoo, karsiiko BombVault kopion ja omat kansiot täällä, joko tämän kohteen kortin **Kuinka kauan säilytetään** tai osion omien arvojen mukaan kohdassa **Säännöt osioittain**, vai jättääkö se sen vastapuolelle. Paikallinen kansio näyttää tämän kortin vain, kun sillä on suoja, jonka voi kytkeä pois. Katso [Poistosuoja](#delete-protection-append-only).
-- **Kopioi**: **Milloin kopioidaan** sekä **Lähetysraja (KiB/s)** ja **Latausraja (KiB/s)**. Kohde, jossa on vain omia kansioita eikä kopioita, näyttää rajat kortissa nimeltä **Kaistanleveys**.
+- **Kopioi**: **Milloin kopioidaan** sekä **Lähetysraja** ja **Latausraja**. Kohde, jossa on vain omia kansioita eikä kopioita, näyttää rajat kortissa nimeltä **Kaistanleveys**.
 - **Kuinka kauan säilytetään**: **Lyhyt**, **Tasapainoinen**, **Pitkä** tai **Omat arvot**, aikajanalla siitä, mitkä varmuuskopiot sääntö säilyttää. Katso [Kuinka kauan säilytetään](#keep).
 - **Jo tämän kohteen alla**: osiot, joiden käsin kirjoitettu osoite on tämän kohteen kansiossa. Haltuunotto jättää arkiston paikalleen. Tunnukset, tallennusluokka ja poistosuoja tulevat sen jälkeen kohteelta. BombVault tarkistaa ensin, että kohteen tunnukset avaavat arkiston, ja kieltäytyy asettamasta append-only-arkistoa kohteen alle, joka ei ole append-only.
 - **Säännöt osioittain**: yhden osion oma arkisto, säilytys tai pakkaus tässä kohteessa. **Muuta sääntöjä** avaa ne, ja **Palauta kohteen asetukset** tuo osion takaisin. Tunnukset, kaistanleveys ja kopiointiajat tulevat aina kohteelta.
@@ -193,7 +193,7 @@ Konttien ja itsevarmuuskopion pitäisi olla myös Backblaze B2:ssa, jotta kuollu
 
 Ensimmäinen kopio ajetaan seuraavan varmuuskopion jälkeen. Käynnistääksesi sen heti avaa **Asetukset, Kohteet** ja paina **Replikoi nyt** osion rivillä kortissa **Etäkopiot**. Tilarivi sanoo **Etäkopiointi käynnissä**. Ensimmäinen kopio tuo koko historian, joten 200 Gt 100 Mbit/s:n lähetysyhteydellä kestää noin neljä ja puoli tuntia. Myöhemmät kopiot lähettävät vain sen, mikä on uutta.
 
-Pitääksesi yhteytesi vapaana avaa kohteen sivu ja aseta **Lähetysraja (KiB/s)** kortissa **Kopioi**, esimerkiksi arvoon `5120`, joka vastaa noin 5,0 MB/s (41,9 Mbit/s). Tarkista samalla sivulla **Kuinka kauan säilytetään**.
+Pitääksesi yhteytesi vapaana avaa kohteen sivu ja aseta **Lähetysraja** kortissa **Kopioi**, esimerkiksi arvoon `5120` KiB/s, joka vastaa noin 5,0 MB/s (41,9 Mbit/s). Tarkista samalla sivulla **Kuinka kauan säilytetään**.
 
 Nähdäksesi, että se toimi, katso yleiskatsauksen **Suojaustila**-korttia, jossa **Etä** muuttuu tilaan **kopio ajan tasalla**, sekä kontin **Varmuuskopiot**-välilehteä, jossa sen varmuuskopiot nimeävät nyt `tower-backups`-kohteen toisena paikkana. Lataa sen jälkeen **Lataa palautuspaketti** uudelleen kohdassa **Asetukset, Palautus**, koska paketti listaa uuden kohteen ja sen tunnukset.
 
@@ -220,7 +220,7 @@ Viimeinen rivi kysyy salasanaa ja kirjoittaa käyttäjän datakansion `.htpasswd
 4. Ruksaa osiot ja paina **Tallenna kohde**.
 5. Kun ensimmäinen kopio on perillä, avaa kohteen sivu ja paina **Testaa poistosuoja nyt**. BombVault yrittää poistaa testiobjektin. Kortin pitäisi sanoa **Viimeksi: poisto estettiin**, ja yleiskatsauksen **Poistosuoja** muuttuu tilaan **tarkistettu**. Jos se sanoo **Viimeksi: poistoa ei estetty**, `--append-only` puuttuu.
 
-Koska mikään ei karsi tätä kopiota täältä, aseta **Kasvubudjetti (GB, 0 = pois)** osion ikkunassa, joka avataan kohdalla **Muokkaa** sen rivillä kortissa **Etäkopiot**, jotta kuulet siitä ennen kuin levy täyttyy. Itse allekirjoitetun varmenteen kanssa katso yllä oleva huomautus kansiosta `certs`.
+Koska mikään ei karsi tätä kopiota täältä, aseta **Kasvubudjetti** osion ikkunassa, joka avataan kohdalla **Muokkaa** sen rivillä kortissa **Etäkopiot**, jotta kuulet siitä ennen kuin levy täyttyy. Itse allekirjoitetun varmenteen kanssa katso yllä oleva huomautus kansiosta `certs`.
 
 ## Osion oma kansio {#own-folder}
 
@@ -494,9 +494,9 @@ Omistaja voi kopioida myös omat varmuuskopionsa arkistoon: sen kortin **Kopioi 
 
 Vain omistaja unohtaa ja karsii. Sen asetukset ovat **Vastaanottopalvelin**-ikkunan **Jaettu arkisto** -osassa, joka avautuu omistajan omasta kortista Ilmentymät-sivulla:
 
-- **Siivousikkuna** määrää, milloin karsinta ajetaan, päivittäin tai viikoittain. Kunnes muutat sitä, se alkaa sunnuntaisin klo 03:00, ja **Ikkunan pituus tunteina** on 6.
-- **Käyttämätön tila, jonka karsinta saa jättää, %** on 5, kunnes muutat sitä. Suurempi arvo pakkaa uudelleen vähemmän, joten karsinta valmistuu nopeammin.
-- **Karsinnan jälkeen takaisin luettu data, %** on 5, kunnes muutat sitä. Jokaisen karsinnan jälkeen omistaja tarkistaa arkiston ja lukee tämän osuuden datasta takaisin.
+- **Siivousikkuna** määrää, milloin karsinta ajetaan, päivittäin tai viikoittain. Kunnes muutat sitä, se alkaa sunnuntaisin klo 03:00, ja **Ikkunan pituus** on 6 h.
+- **Käyttämätön tila, jonka karsinta saa jättää** on 5 %, kunnes muutat sitä. Suurempi arvo pakkaa uudelleen vähemmän, joten karsinta valmistuu nopeammin.
+- **Karsinnan jälkeen takaisin luettu data** on 5 %, kunnes muutat sitä. Jokaisen karsinnan jälkeen omistaja tarkistaa arkiston ja lukee tämän osuuden datasta takaisin.
 - **Kuinka kauan säilytetään** seuraa kunkin osion kohdalla omistajan etäkopiosääntöjä, ja **Aseta oma sääntö** antaa jaetulle arkistolle oman. Kunkin palvelimen varmuuskopiot vanhenevat erikseen.
 - **Siivoa nyt** unohtaa, karsii ja tarkistaa heti, kun se on ilmoittanut jäsenille.
 

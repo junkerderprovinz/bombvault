@@ -35,7 +35,7 @@ BombVault görünümü sunucuda tutar. İlk kez gelen bir tarayıcı onu devral�
 - **Depolar**: tek tek ögeler için yapılmış depolar, bkz. [Öge başına yerleşim](offsite-recovery.md#placement).
 - **Ne kadar saklanır**, olmadan önce depo başına ve öge başına **Sonraki çalışmanın kaldıracakları**'nı gösterir. Hiçbir şeyi değiştirmez ve kilitlemez, bu yüzden bir yedekleme çalışırken bile yanıt verir.
 - **Site dışı kopyalar**: her bölüm için **Bağlantıyı test et**, **Şimdi çoğalt** ve **Kur** ya da **Düzenle** içeren bir satır, bkz. [Site dışı kopyalar](offsite-recovery.md#off-site-copies).
-- **Site dışı bant genişliği**: her kopya için **Yükleme sınırı (KiB/s)** ve **İndirme sınırı (KiB/s)**. 0 sınırsız demektir.
+- **Site dışı bant genişliği**: her kopya için **Yükleme sınırı** ve **İndirme sınırı**. 0 sınırsız demektir.
 
 Plex, Jellyfin ya da Emby yayın yaparken yükleme sınırını düşüren **Yayın** kartı, Hedefler sayfasının kendisinde durur.
 
@@ -53,7 +53,7 @@ Plex, Jellyfin ya da Emby yayın yaparken yükleme sınırını düşüren **Yay
 ## Doğrulama {#verify}
 
 - **Yedekleri denetle**: bölüm başına son `restic check` sonucu, her satırda **Diğer** altında **Kilidi aç** ve **Buda** ile. **Kilidi aç** eski bir kilidi temizler ve hâlâ yenilenen bir kilide dokunmaz, **Buda** saklama kurallarını istek üzerine uygular.
-- **Otomatik denetimler**: **Veri örneği (%)** ve test hedefleriyle zamanlanmış geri yükleme denetimi, bir konteyneri yalıtılmış bir kopyaya geri yükleyip başlatan **Başlatma testi**, **Zamanlanmış site dışı DR tatbikatı** ve zamanlanmış kurcalama testi olan **Silme korumasını denetle**. Bkz. [DR tatbikatları](offsite-recovery.md#dr-drills) ve [Kurcalama testi](offsite-recovery.md#tamper-test).
+- **Otomatik denetimler**: **Veri örneği** ve test hedefleriyle zamanlanmış geri yükleme denetimi, bir konteyneri yalıtılmış bir kopyaya geri yükleyip başlatan **Başlatma testi**, **Zamanlanmış site dışı DR tatbikatı** ve zamanlanmış kurcalama testi olan **Silme korumasını denetle**. Bkz. [DR tatbikatları](offsite-recovery.md#dr-drills) ve [Kurcalama testi](offsite-recovery.md#tamper-test).
 - **Anormallikler**: algılama, duyarlılık ve hangi bulguların mesaj göndereceği. Bkz. [Anormallikler](anomalies.md).
 
 ## Güvenlik {#security}
@@ -95,7 +95,7 @@ Adım kartları ve **İfade oluştur** ya da **İfade gir** içeren **Eşleştir
 ## Sistem {#system}
 
 - **Ayarları dışa / içe aktar**: tüm yapılandırman taşınabilir bir JSON dosyası olarak, kimlik bilgileriyle ya da onlarsız. İçe aktarma önce **Bu dosya şunları içerir**'i gösterir ve artık var olmayan hedeflere olan bağlantıları dışarıda bırakır. Bir giriş parolası ayarlıysa dosya onunla kilitlenir ve **Giriş bilgileri** anahtarı, bunların da dahil olup olmayacağını belirler. Bkz. [Taşınabilir ayarlar](configuration.md#portable-settings-export-and-import).
-- **Performans**: **CPU iş parçacığı (0 = tümü)**, `/config` altındaki restic önbelleği için **Önbellek boyutu sınırı (MB, 0 = sınırsız)** ve büyük bir yedeğin bellek yetersizliğinden öldürülmek yerine yavaşlamasını sağlayan yumuşak bir sınır olan **Yedekleme başına bellek sınırı (MiB, 0 = yok)**.
+- **Performans**: **CPU iş parçacıkları**, `/config` altındaki restic önbelleği için **Önbellek boyutu sınırı** ve büyük bir yedeğin bellek yetersizliğinden öldürülmek yerine yavaşlamasını sağlayan yumuşak bir sınır olan **Yedek başına bellek sınırı**.
 
 ## Bilgi {#info}
 

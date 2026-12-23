@@ -9,6 +9,8 @@ import bombvault.halleluja.design.ShizukuEdition
 import bombvault.halleluja.design.ShizukuState
 import bombvault.halleluja.design.model.CopiesModel
 import bombvault.halleluja.design.model.ImportModel
+import bombvault.halleluja.design.model.MakerPage
+import bombvault.halleluja.design.model.NoticeKind
 import bombvault.halleluja.design.model.Volume
 import kotlinx.coroutines.flow.StateFlow
 
@@ -39,6 +41,8 @@ data class HostState(
     val lockAvailable: Boolean = false,
     val oled: Boolean = false,
     val quiet: Boolean = false,
+    /** The kinds of notices that reach the person, which Android can block too. */
+    val notices: Set<NoticeKind> = emptySet(),
     val version: String = "",
     val versionCode: Long = 0,
 )
@@ -59,11 +63,20 @@ interface Host {
     /** Asks Android to leave the app out of battery optimisation. Returns false when this phone has no page for it. */
     fun openBattery(): Boolean
 
+    /** Returns false when this phone lacks [page] or keeps it from other apps. */
+    fun openMakerPage(page: MakerPage): Boolean
+
+    /** Android's own page about this app. Returns false when this phone has none. */
+    fun openAppDetails(): Boolean
+
     /** Asks for the camera, or opens its settings page once Android stops asking. */
     fun askCamera()
     fun setLock(on: Boolean)
     fun useOled(on: Boolean)
     fun useQuiet(on: Boolean)
+
+    /** Switches a kind of notice, and asks Android or opens its page when a notice that is on would still be blocked there. */
+    fun useNotice(kind: NoticeKind, on: Boolean)
 
     /** Looks at a pairing phrase, and says why it is no phrase when it is not. */
     fun lookAt(phrase: String): PhraseError?

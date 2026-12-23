@@ -153,15 +153,15 @@ A failed dump does not fail the backup. It shows up as its own failed run with t
 A backup stops its container, so a scheduled one can wait while somebody uses the app and try again on its own. The **When the app is busy** card on a container's Settings tab sets it up:
 
 - **Activity check** asks Plex, Jellyfin or Emby before a scheduled backup whether anybody is watching. Plex is asked with the token from its own `Preferences.xml`, so there is nothing to enter. Jellyfin and Emby take an **API key**, made in the server's dashboard under API keys.
-- **Ignore paused sessions after (min)** lets a film paused for the night stop counting.
+- **Ignore paused sessions after** lets a film paused for the night stop counting.
 - **Back up when the server does not answer** decides what happens when the server cannot be asked: on, the backup runs and the log says so. Off, it waits as if somebody were watching.
-- **Wait while the container sends data** is for apps without such a check, such as a game server or a downloader. The backup waits while the container sent more than **Busy from (KiB/s)** at any reading within the last **Quiet for (min)** minutes.
-- **Try again every (min)**, **Try only within a time window** with **Try between**, and **Wait at most (hours)** set how the tries go.
+- **Wait while the container sends data** is for apps without such a check, such as a game server or a downloader. The backup waits while the container sent more than **Busy from** at any reading within the last **Quiet for** minutes.
+- **Try again every**, **Try only within a time window** with **Try between**, and **Wait at most** set how the tries go.
 - **At the end of the wait** either gives up, which shows the backup under **Needs you** with **Try again**, or **Back up anyway**.
 
 A waiting backup is recorded as **Deferred**, in amber, and the rest of the run goes on. The overview, the list and the entry show it with the next try, and the overdue alert and the protection status wait for it until its deadline. You get one notification when it is deferred and one when it ends, not one per try. A try waits while another backup runs, and a wait carries on after a restart. A backup you start yourself always runs right away, whether with **Back up now**, **Try again**, a selection, the API or MCP, and one that goes through ends a wait that was pending.
 
-The container's Settings tab also has an older, simpler way: **Wait until the app is idle** with **Wait at most (hours)**. The backup starts as soon as the app is idle, which the **Idle before backup** card under **Settings, Schedule** defines. The members of a Compose stack due in the same run wait together, and the waiting backup holds no lock, so the other containers go ahead.
+The container's Settings tab also has an older, simpler way: **Wait until the app is idle** with **Wait at most**. The backup starts as soon as the app is idle, which the **Idle before backup** card under **Settings, Schedule** defines. The members of a Compose stack due in the same run wait together, and the waiting backup holds no lock, so the other containers go ahead.
 
 ![The When the app is busy card of a Plex container with the activity check set up.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![The When the app is busy card of a Plex container with the activity check set up.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ The full backup runs every night at 03:00. Nobody should see a film stop because
 
 1. Open **Backups**, then the `plex` entry, then its **Settings** tab.
 2. In **When the app is busy**, set **Activity check** to Plex. There is nothing to type.
-3. Set **Ignore paused sessions after (min)** to `30`, so a film paused at midnight stops counting at half past twelve.
+3. Set **Ignore paused sessions after** to `30` min, so a film paused at midnight stops counting at half past twelve.
 4. Leave **Back up when the server does not answer** on.
-5. Set **Try again every (min)** to `15`.
+5. Set **Try again every** to `15` min.
 6. Switch on **Try only within a time window** and set **Try between** to `22:00` and `06:00`.
-7. Set **Wait at most (hours)** to `3` and **At the end of the wait** to **Back up anyway**.
+7. Set **Wait at most** to `3` h and **At the end of the wait** to **Back up anyway**.
 
 What happens on a night when someone is still watching at 03:00: BombVault asks Plex, finds a session that plays, and records the backup as **Deferred** with the next try at 03:15. The other containers of the run are backed up as usual. When the film ends at 04:10, the try at 04:15 finds Plex idle and backs it up, and the wait ends with one notification. If the film were still running at 06:00, the wait would reach its end and Plex would be backed up anyway, so its backups never fall more than three hours behind.
 

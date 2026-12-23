@@ -1,0 +1,5 @@
+[
+  {"address": "+15550100", "date": "1700000000123", "date_sent": "1699999999000", "read": "1", "type": "1", "body": "See you at eight 🙂", "seen": "1"},
+  {"address": "+15550100", "date": "1700000060456", "read": "1", "type": "2", "body": "Great, I bring \"cake\"\nand coffee", "seen": "1"},
+  {"address": "Bank", "date": "1700000100000", "read": "0", "type": "1", "body": "Your code is 000000", "seen": "0"}
+]

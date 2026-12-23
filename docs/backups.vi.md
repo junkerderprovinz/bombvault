@@ -153,15 +153,15 @@ Một bản kết xuất lỗi không làm hỏng bản sao lưu. Nó hiện th�
 Một bản sao lưu dừng container của nó, nên một bản theo lịch có thể chờ trong lúc có người dùng ứng dụng và tự thử lại. Thẻ **Khi ứng dụng đang bận** trên tab Cài đặt của container thiết lập việc này:
 
 - **Kiểm tra hoạt động** hỏi Plex, Jellyfin hoặc Emby trước một bản sao lưu theo lịch xem có ai đang xem không. Plex được hỏi bằng token trong `Preferences.xml` của chính nó, nên không có gì để nhập. Jellyfin và Emby cần một **Khóa API**, tạo trong bảng điều khiển của máy chủ ở mục API keys.
-- **Bỏ qua phiên tạm dừng sau (phút)** cho phép một bộ phim tạm dừng qua đêm thôi không được tính.
+- **Bỏ qua các phiên đang tạm dừng sau** cho phép một bộ phim tạm dừng qua đêm thôi không được tính.
 - **Sao lưu khi máy chủ không trả lời** quyết định chuyện gì xảy ra khi không hỏi được máy chủ: bật thì bản sao lưu chạy và nhật ký ghi như vậy. Tắt thì nó chờ như thể có người đang xem.
-- **Chờ khi container đang gửi dữ liệu** dành cho các ứng dụng không có kiểm tra như vậy, chẳng hạn máy chủ game hoặc công cụ tải xuống. Bản sao lưu chờ khi container đã gửi nhiều hơn **Bận từ (KiB/s)** ở bất kỳ lần đọc nào trong **Yên trong (phút)** phút gần nhất.
-- **Thử lại mỗi (phút)**, **Chỉ thử trong một khung giờ** với **Thử trong khoảng**, và **Chờ tối đa (giờ)** đặt cách các lần thử diễn ra.
+- **Chờ khi container đang gửi dữ liệu** dành cho các ứng dụng không có kiểm tra như vậy, chẳng hạn máy chủ game hoặc công cụ tải xuống. Bản sao lưu chờ khi container đã gửi nhiều hơn **Bận từ** ở bất kỳ lần đọc nào trong **Yên tĩnh trong** phút gần nhất.
+- **Thử lại mỗi**, **Chỉ thử trong một khung giờ** với **Thử trong khoảng**, và **Chờ tối đa** đặt cách các lần thử diễn ra.
 - **Khi hết thời gian chờ** hoặc bỏ cuộc, khi đó bản sao lưu hiện dưới **Cần chú ý** với **Thử lại**, hoặc **Vẫn sao lưu**.
 
 Một bản sao lưu đang chờ được ghi là **Đã hoãn**, màu hổ phách, và phần còn lại của lần chạy vẫn tiếp tục. Tổng quan, danh sách và mục hiển thị nó cùng lần thử tiếp theo, còn cảnh báo trễ hạn và trạng thái bảo vệ chờ nó đến hạn chót. Bạn nhận một thông báo khi nó bị hoãn và một khi nó kết thúc, không phải một thông báo mỗi lần thử. Một lần thử chờ trong lúc một bản sao lưu khác chạy, và việc chờ tiếp tục sau khi khởi động lại. Một bản sao lưu bạn tự bắt đầu luôn chạy ngay, dù bằng **Sao lưu ngay**, **Thử lại**, một lựa chọn, API hay MCP, và một bản chạy qua sẽ kết thúc việc chờ đang treo.
 
-Tab Cài đặt của container cũng có một cách cũ hơn, đơn giản hơn: **Chờ đến khi ứng dụng rảnh** với **Chờ tối đa (giờ)**. Bản sao lưu bắt đầu ngay khi ứng dụng rảnh, điều mà thẻ **Rảnh trước khi sao lưu** trong **Cài đặt, Lịch trình** định nghĩa. Các thành viên của một stack Compose đến hạn trong cùng lần chạy chờ cùng nhau, và bản sao lưu đang chờ không giữ khóa nào, nên các container khác cứ đi tiếp.
+Tab Cài đặt của container cũng có một cách cũ hơn, đơn giản hơn: **Chờ đến khi ứng dụng rảnh** với **Chờ tối đa**. Bản sao lưu bắt đầu ngay khi ứng dụng rảnh, điều mà thẻ **Rảnh trước khi sao lưu** trong **Cài đặt, Lịch trình** định nghĩa. Các thành viên của một stack Compose đến hạn trong cùng lần chạy chờ cùng nhau, và bản sao lưu đang chờ không giữ khóa nào, nên các container khác cứ đi tiếp.
 
 ![Thẻ Khi ứng dụng đang bận của một container Plex với kiểm tra hoạt động đã thiết lập.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![Thẻ Khi ứng dụng đang bận của một container Plex với kiểm tra hoạt động đã thiết lập.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ Bản sao lưu toàn bộ chạy mỗi đêm lúc 03:00. Không ai nên thấy b
 
 1. Mở **Bản sao lưu**, rồi mục `plex`, rồi tab **Cài đặt** của nó.
 2. Trong **Khi ứng dụng đang bận**, đặt **Kiểm tra hoạt động** thành Plex. Không có gì để gõ.
-3. Đặt **Bỏ qua phiên tạm dừng sau (phút)** thành `30`, để một bộ phim tạm dừng lúc nửa đêm thôi được tính lúc mười hai giờ rưỡi.
+3. Đặt **Bỏ qua các phiên đang tạm dừng sau** thành `30` phút, để một bộ phim tạm dừng lúc nửa đêm thôi được tính lúc mười hai giờ rưỡi.
 4. Để **Sao lưu khi máy chủ không trả lời** đang bật.
-5. Đặt **Thử lại mỗi (phút)** thành `15`.
+5. Đặt **Thử lại mỗi** thành `15` phút.
 6. Bật **Chỉ thử trong một khung giờ** và đặt **Thử trong khoảng** từ `22:00` đến `06:00`.
-7. Đặt **Chờ tối đa (giờ)** thành `3` và **Khi hết thời gian chờ** thành **Vẫn sao lưu**.
+7. Đặt **Chờ tối đa** thành `3` giờ và **Khi hết thời gian chờ** thành **Vẫn sao lưu**.
 
 Chuyện gì xảy ra vào đêm có người vẫn đang xem lúc 03:00: BombVault hỏi Plex, thấy một phiên đang phát, và ghi bản sao lưu là **Đã hoãn** với lần thử tiếp theo lúc 03:15. Các container khác của lần chạy được sao lưu như thường. Khi bộ phim kết thúc lúc 04:10, lần thử lúc 04:15 thấy Plex rảnh và sao lưu nó, và việc chờ kết thúc với một thông báo. Nếu bộ phim vẫn đang chạy lúc 06:00, việc chờ sẽ đến hạn và Plex vẫn được sao lưu, nên các bản sao lưu của nó không bao giờ chậm quá ba giờ.
 

@@ -14,6 +14,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RestoreModelTest {
+    private val here = ThisPhone(34, listOf("arm64-v8a"))
+
     private class Engine : Transport {
         val posts = mutableListOf<Pair<String, JSONObject>>()
         var root = true
@@ -36,6 +38,9 @@ class RestoreModelTest {
                 200,
                 """{"ok":true,"versions":[$gone
                 {"id":9,"package":"wifi","part":"wifi","at":2000030,"bytes":5},
+                {"id":12,"package":"sms","part":"sms","at":2000031,"bytes":5},
+                {"id":11,"package":"sms","part":"sms","at":1000031,"bytes":5},
+                {"id":10,"package":"calls","part":"calls","at":2000032,"bytes":5},
                 {"id":6,"package":"b","part":"apk","at":2000020,"bytes":5,"protected":true,"versionName":"3.0","versionCode":3},
                 {"id":5,"package":"a","part":"devdata","at":2000015,"bytes":5,"protected":false},
                 {"id":4,"package":"a","part":"data","at":2000010,"bytes":5,"protected":false},
@@ -68,7 +73,7 @@ class RestoreModelTest {
 
     private fun JSONObject.ids() = getJSONArray("versions").let { ids -> (0 until ids.length()).map { ids.getLong(it) }.sorted() }
 
-    private suspend fun loaded(engine: Engine = Engine()) = RestoreModel(EngineApi(engine), PhoneStore(MemoryValues())).also { it.refresh() } to engine
+    private suspend fun loaded(engine: Engine = Engine()) = RestoreModel(EngineApi(engine), PhoneStore(MemoryValues()), here).also { it.refresh() } to engine
 
     @Test
     fun aBackupIsFoundAgainByItsTime() = runBlocking {
@@ -136,7 +141,7 @@ class RestoreModelTest {
 
     @Test
     fun protectedDataIsPickedWhereRootIsThere() = runBlocking {
-        val m = RestoreModel(EngineApi(Engine()), PhoneStore(MemoryValues()))
+        val m = RestoreModel(EngineApi(Engine()), PhoneStore(MemoryValues()), here)
         m.refresh()
         m.open(Scope.Apps)
         assertTrue(Part.Protected in m.state.value.sheet!!.parts)
@@ -171,6 +176,48 @@ class RestoreModelTest {
         assertEquals(listOf("d"), m.state.value.missing)
         assertEquals("Delta", m.state.value.labels.getValue("d").label)
         m.open(Scope.Picked, m.state.value.missing.toSet())
+        m.restore()
+        assertEquals(listOf(8L), engine.posts.single().second.ids())
+    }
+
+    @Test
+    fun anAppThatDoesNotRunHereIsNamedAndStaysBehind() = runBlocking {
+        val (m, engine) = loaded(
+            Engine().apply {
+                gone = """{"id":8,"package":"d","part":"apk","at":2000005,"bytes":5,"label":"Delta","minSdk":36},
+                    {"id":7,"package":"d","part":"data","at":2000005,"bytes":5,"label":"Delta"},"""
+            },
+        )
+        m.open(Scope.Picked, setOf("d"))
+        assertEquals(setOf("d"), m.state.value.sheet!!.unfit)
+        assertFalse(m.state.value.sheet!!.ready)
+
+        m.close()
+        m.open(Scope.Picked, setOf("b", "d"))
+        assertTrue(m.state.value.sheet!!.ready)
+        m.restore()
+        assertEquals(listOf(6L), engine.posts.single().second.ids())
+    }
+
+    @Test
+    fun theDataOfAnUnfitReleaseStillGoesIntoTheAppThatIsThere() = runBlocking {
+        val (m, engine) = loaded(
+            Engine().apply {
+                gone = """{"id":8,"package":"c","part":"apk","at":2000005,"bytes":5,"abis":["x86_64"]},
+                    {"id":7,"package":"c","part":"data","at":2000005,"bytes":5},"""
+            },
+        )
+        m.open(Scope.Picked, setOf("c"))
+        m.restore()
+        assertEquals(listOf(7L), engine.posts.single().second.ids())
+    }
+
+    @Test
+    fun anUnfitAppStillGoesIntoAFolder() = runBlocking {
+        val (m, engine) = loaded(Engine().apply { gone = """{"id":8,"package":"d","part":"apk","at":2000005,"bytes":5,"minSdk":36},""" })
+        m.open(Scope.Picked, setOf("d"))
+        m.target("Download/Alt")
+        assertTrue(m.state.value.sheet!!.ready)
         m.restore()
         assertEquals(listOf(8L), engine.posts.single().second.ids())
     }
@@ -232,13 +279,24 @@ class RestoreModelTest {
     fun everythingBringsBackTheAppsLastSinceTheirDeviceIdsRestartThePhone() = runBlocking {
         val (m, engine) = loaded()
         m.open(Scope.All)
-        assertEquals(5, m.state.value.sheet!!.count)
+        assertEquals(7, m.state.value.sheet!!.count)
         m.restore()
         assertEquals(
-            listOf("/api/files/sets/s2/restore", "/api/files/sets/s1/restore", "/api/android/wifi/restore", "/api/android/apps/restore"),
+            listOf("/api/files/sets/s2/restore", "/api/files/sets/s1/restore", "/api/android/wifi/restore", "/api/android/apps/restore", "/api/android/apps/restore"),
             engine.posts.map { it.first },
         )
+        assertEquals(listOf(10L, 12L), engine.posts[3].second.ids())
         assertEquals(Sheet.Phase.Done, m.state.value.sheet!!.phase)
+    }
+
+    @Test
+    fun recordsComeBackOneByOneAndOnlyWithRoot() = runBlocking {
+        val (m, engine) = loaded()
+        m.open(Scope.Picked, setOf("sms"))
+        assertTrue(m.state.value.sheet!!.ready)
+        m.restore()
+        assertEquals(listOf(12L), engine.posts.single().second.ids())
+        assertTrue(loaded(Engine().apply { root = false }).first.state.value.records.isEmpty())
     }
 
     @Test
@@ -246,7 +304,7 @@ class RestoreModelTest {
         val (m, engine) = loaded(Engine().apply { folderFails = true })
         m.open(Scope.All)
         m.restore()
-        assertEquals(4, engine.posts.size)
+        assertEquals(5, engine.posts.size)
         assertEquals("Arbeit: no room\nDCIM: no room", m.state.value.sheet!!.problem)
     }
 
@@ -261,7 +319,7 @@ class RestoreModelTest {
     @Test
     fun aFailureShowsAgainAfterARestartUntilItIsClosed() = runBlocking {
         val store = PhoneStore(MemoryValues())
-        fun model() = RestoreModel(EngineApi(Engine().apply { appErrors = listOf("Alpha: no room") }), store)
+        fun model() = RestoreModel(EngineApi(Engine().apply { appErrors = listOf("Alpha: no room") }), store, here)
         val m = model()
         m.refresh()
         m.open(Scope.Apps)
@@ -289,5 +347,37 @@ class RestoreModelTest {
         val (m, _) = loaded()
         assertEquals(listOf(0, 1), m.state.value.backupsOf("a"))
         assertEquals(listOf(0), m.state.value.backupsOf("b"))
+    }
+
+    @Test
+    fun aBackupIsProtectedWithEverythingItWrote() = runBlocking {
+        val engine = FakeEngine(
+            "GET /api/android/status" to """{"ok":true,"root":true}""",
+            "GET /api/android/apps" to """{"ok":true,"apps":[]}""",
+            "GET /api/android/versions" to """{"ok":true,"versions":[{"id":2,"package":"a","part":"apk","at":2000010,"bytes":5},{"id":1,"package":"a","part":"apk","at":1000000,"bytes":5}]}""",
+            "GET /api/files" to """{"ok":true,"fileSets":[{"id":"s1","name":"DCIM","path":"DCIM"}]}""",
+            "GET /api/files/sets/s1/snapshots" to """{"ok":true,"snapshots":[{"id":"x1","time":"1970-01-24T03:33:40Z"}]}""",
+            "GET /api/android/runs" to """{"ok":true,"runs":[{"id":"run1","kind":"backup","status":"success","startedAt":2000000,"finishedAt":2000030,"note":"Old"}]}""",
+        )
+        val m = RestoreModel(EngineApi(engine), phoneStore(), here).also { it.refresh() }
+        assertEquals("Old", m.state.value.run?.by?.note)
+        m.change("Before the trip", true)
+        val body = engine.bodies("PATCH /api/android/backup").single()
+        assertEquals("run1", body.getString("run"))
+        assertEquals("Before the trip", body.getString("note"))
+        assertTrue(body.getBoolean("protected"))
+        assertEquals("[2]", body.getJSONArray("versions").toString())
+        assertEquals("x1", body.getJSONArray("folders").getJSONObject(0).getString("snapshot"))
+    }
+
+    @Test
+    fun aNoteAloneLeavesTheProtectionAsItIs() = runBlocking {
+        val engine = FakeEngine(
+            "GET /api/android/versions" to """{"ok":true,"versions":[{"id":2,"package":"a","part":"apk","at":2000010,"bytes":5}]}""",
+            "GET /api/android/runs" to """{"ok":true,"runs":[{"id":"run1","kind":"backup","status":"success","startedAt":2000000,"finishedAt":2000030}]}""",
+        )
+        val m = RestoreModel(EngineApi(engine), phoneStore(), here).also { it.refresh() }
+        m.change("Before the trip", false)
+        assertFalse(engine.bodies("PATCH /api/android/backup").single().has("protected"))
     }
 }

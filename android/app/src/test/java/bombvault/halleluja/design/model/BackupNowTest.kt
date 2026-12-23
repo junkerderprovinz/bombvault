@@ -35,6 +35,18 @@ class BackupNowTest {
         assertEquals("""["apk","data","devdata","extdata","media","perms"]""", body.getJSONArray("parts").toString())
         assertEquals("""["s1","s2"]""", body.getJSONArray("folders").toString())
         assertTrue(body.getBoolean("wifi"))
+        assertEquals("""["sms","calls","contacts"]""", body.getJSONArray("records").toString())
+    }
+
+    @Test
+    fun recordsGoAlongOnlyWithRootAndWhenTheyAreChosen() = runBlocking {
+        val chosen = { phoneStore().also { it.records = setOf(PhoneRecord.Calls) } }
+        val rooted = engine(root = true)
+        backup(rooted, chosen()).start()
+        assertEquals("""["calls"]""", sent(rooted).getJSONArray("records").toString())
+        val plain = engine(root = false)
+        backup(plain, chosen()).start()
+        assertEquals("[]", sent(plain).getJSONArray("records").toString())
     }
 
     @Test
@@ -42,6 +54,13 @@ class BackupNowTest {
         val engine = engine(root = true)
         backup(engine, phoneStore().also { it.withoutPermissions = setOf("a.one") }).start()
         assertEquals("""["a.one"]""", sent(engine).getJSONArray("withoutPermissions").toString())
+    }
+
+    @Test
+    fun theChosenNumberOfBackupsGoesAlong() = runBlocking {
+        val engine = engine(root = true)
+        backup(engine, phoneStore().also { it.keep = 7 }).start()
+        assertEquals(7, sent(engine).getInt("keep"))
     }
 
     @Test

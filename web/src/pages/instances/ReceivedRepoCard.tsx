@@ -12,7 +12,7 @@ import { ConfirmButton } from "../../components/ConfirmButton";
 import { IconInfo } from "../../components/glyphs";
 import { InfoBubble } from "../../components/InfoBubble";
 import { EXACT_CADENCE_MODES } from "../../components/CadenceBuilder";
-import { NumberField } from "../../components/NumberField";
+import { UnitInput } from "../../components/glim-local/UnitField";
 import { PlanButton } from "../../components/PlanButton";
 import { SelectField } from "../../components/SelectField";
 import { Rows, SettingRow } from "../../components/storage/rows";
@@ -518,25 +518,25 @@ export function ReceiverDialog({
         </SettingRow>
 
         <SettingRow label={t("receiver.deadManHours")} hint={t("receiver.deadManHoursHint")} htmlFor="bv-receiver-deadman">
-          <NumberField
+          <UnitInput
             id="bv-receiver-deadman"
-            wrapperClassName="w-28"
+            unit={t("unitFields.unitHours")}
             min={1}
             value={deadManHours}
             onChange={(e) => setDeadManHours(parseInt(e.target.value, 10))}
-            className={`${inputCls} w-full`}
+            className={inputCls}
           />
         </SettingRow>
 
         <SettingRow label={t("receiver.readDataPercent")} htmlFor="bv-receiver-readdata">
-          <NumberField
+          <UnitInput
             id="bv-receiver-readdata"
-            wrapperClassName="w-28"
+            unit="%"
             min={0}
             max={100}
             value={readDataPercent}
             onChange={(e) => setReadDataPercent(parseInt(e.target.value, 10))}
-            className={`${inputCls} w-full`}
+            className={inputCls}
           />
         </SettingRow>
 

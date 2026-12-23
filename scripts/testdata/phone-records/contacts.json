@@ -1,0 +1,19 @@
+[
+  {
+    "starred": 1,
+    "data": [
+      {"mimetype": "vnd.android.cursor.item/name", "data1": "Ada Lovelace", "data2": "Ada", "data3": "Lovelace"},
+      {"mimetype": "vnd.android.cursor.item/phone_v2", "data1": "+1 555-0100", "data2": "2", "is_primary": "1"},
+      {"mimetype": "vnd.android.cursor.item/email_v2", "data1": "ada@example.org", "data2": "1"},
+      {"mimetype": "vnd.android.cursor.item/contact_event", "data1": "1815-12-10", "data2": "3"},
+      {"mimetype": "vnd.android.cursor.item/photo", "data15:base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="}
+    ]
+  },
+  {
+    "starred": 0,
+    "data": [
+      {"mimetype": "vnd.android.cursor.item/name", "data1": "Zoë Müller", "data2": "Zoë", "data3": "Müller"},
+      {"mimetype": "vnd.android.cursor.item/note", "data1": "Rings twice"}
+    ]
+  }
+]

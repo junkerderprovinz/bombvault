@@ -13,6 +13,16 @@
     <string name="engine_channel">BombVault على هذا الهاتف</string>
     <string name="engine_running">جاهز للنسخ الاحتياطي. المس للفتح.</string>
     <string name="engine_stop">إيقاف</string>
+    <string name="notice_kind_failed">فشل النسخ الاحتياطي</string>
+    <string name="notice_kind_overdue">تأخر النسخ الاحتياطي</string>
+    <string name="notice_kind_comeback">بيانات تطبيقات يمكن استرجاعها</string>
+    <string name="notice_failed">كانت هناك مشكلة في آخر نسخة</string>
+    <string name="notice_overdue">حان وقت نسختك وقد تأخرت</string>
+    <string name="notice_last">تاريخ آخر نسخة: %1$s.</string>
+    <string name="notice_comeback">مرحبًا بعودة %1$s</string>
+    <string name="notice_comeback_sub">ما زال BombVault يحتفظ ببياناته بتاريخ %1$s. هل تريد استرجاعها؟</string>
+    <string name="notice_comeback_btn">استرجاعها</string>
+    <string name="notice_never">لا توجد نسخة لهذا الهاتف بعد.</string>
     <string name="tile_running">قيد التشغيل، %1$d%%</string>
     <string name="tile_just_now">الآن</string>
     <string name="tile_not_set_up">لم يُضبط بعد</string>

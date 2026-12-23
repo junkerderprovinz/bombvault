@@ -13,6 +13,16 @@
     <string name="engine_channel">BombVault pada telefon ini</string>
     <string name="engine_running">Sedia untuk sandaran. Ketik untuk membuka.</string>
     <string name="engine_stop">Matikan</string>
+    <string name="notice_kind_failed">Sandaran gagal</string>
+    <string name="notice_kind_overdue">Sandaran lewat</string>
+    <string name="notice_kind_comeback">Data apl untuk didapatkan semula</string>
+    <string name="notice_failed">Sandaran terakhir ada masalah</string>
+    <string name="notice_overdue">Sandaran anda sudah lewat</string>
+    <string name="notice_last">Yang terakhir bertarikh %1$s.</string>
+    <string name="notice_comeback">Selamat kembali, %1$s</string>
+    <string name="notice_comeback_sub">BombVault masih menyimpan datanya bertarikh %1$s. Mahu mendapatkannya semula?</string>
+    <string name="notice_comeback_btn">Dapatkan semula</string>
+    <string name="notice_never">Telefon ini belum ada sandaran.</string>
     <string name="tile_running">Berjalan, %1$d%%</string>
     <string name="tile_just_now">Baru sahaja</string>
     <string name="tile_not_set_up">Belum disediakan</string>

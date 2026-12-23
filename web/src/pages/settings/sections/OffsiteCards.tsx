@@ -305,7 +305,6 @@ export function OffsiteCards({ nextHue }: { nextHue: () => number }) {
               <SettingRow key={key} label={t(label)} htmlFor={`offsite-${key}`}>
                 <RateField
                   id={`offsite-${key}`}
-                  wrapperClassName="w-28"
                   min={0}
                   value={settings[key]}
                   onChange={(e) => {
@@ -313,7 +312,7 @@ export function OffsiteCards({ nextHue }: { nextHue: () => number }) {
                     setSettings((prev) => (prev ? { ...prev, [key]: n } : prev));
                     debouncedSave(key, () => void save({ [key]: n } as Partial<Settings>, setLimSaveState, setLimSaveError));
                   }}
-                  className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus"
+                  className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
                 />
               </SettingRow>
             ))}

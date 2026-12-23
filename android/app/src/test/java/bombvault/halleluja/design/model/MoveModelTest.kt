@@ -20,7 +20,7 @@ class MoveModelTest {
     private val words = "legal winner thank year wave sausage worth useful legal winner thank yellow"
     private val kept = mutableListOf<ByteArray>()
 
-    private val phone = """{"ok":true,"phone":{"device":"Old phone","at":500,"wifi":true,
+    private val phone = """{"ok":true,"phone":{"device":"Old phone","at":500,"wifi":true,"records":["sms","contacts"],
         "apps":[{"package":"a.one","label":"One","parts":["apk","data"],"at":500,"bytes":10},
                 {"package":"b.two","label":"Two","parts":["data"],"at":400,"bytes":20}],
         "sets":[{"name":"BombVault_Fotos","path":"DCIM","at":500,"bytes":30},{"name":"Card","path":"","at":500,"bytes":40}],
@@ -38,7 +38,7 @@ class MoveModelTest {
     private fun emptyStore() = PhoneStore(MemoryValues())
 
     private fun model(engine: FakeEngine, store: PhoneStore): MoveModel {
-        return MoveModel(EngineApi(engine), store, "New phone", phrase, { kept += it }, pollMs = 1)
+        return MoveModel(EngineApi(engine), store, "New phone", phrase, ThisPhone(34, listOf("arm64-v8a")), { kept += it }, pollMs = 1)
     }
 
     private val volume = Volume("phone", File("/storage/emulated/0"))
@@ -95,6 +95,37 @@ class MoveModelTest {
         m.look(typed)
         assertEquals(setOf("a.one"), m.state.value.apps)
         assertFalse(m.state.value.wifi)
+        assertTrue(m.state.value.records.isEmpty())
+    }
+
+    @Test
+    fun theRecordsOfTheOldPhoneCanStayBehindOneByOne() = runBlocking {
+        val engine = engine(root = true)
+        val m = model(engine, emptyStore())
+        m.chooseFolder(volume, listOf("Backups"), "Old")
+        m.look(typed)
+        assertEquals(setOf(PhoneRecord.Messages, PhoneRecord.Contacts), m.state.value.records)
+        m.toggleRecord(PhoneRecord.Messages)
+        m.start()
+        assertEquals("""["contacts"]""", engine.bodies("POST /api/android/move").single().getJSONArray("records").toString())
+    }
+
+    @Test
+    fun appsThatDoNotRunHereAreNamedAndStayBehind() = runBlocking {
+        val engine = engine(root = true)
+        engine.answer(
+            "POST /api/android/move/look",
+            """{"ok":true,"phone":{"apps":[{"package":"a.one","label":"One","parts":["apk"],"minSdk":34,"abis":["arm64-v8a"]},
+                {"package":"b.two","label":"Two","parts":["apk","data"],"minSdk":36},
+                {"package":"c.three","label":"Three","parts":["apk"],"minSdk":29,"abis":["x86_64"]}]}}""",
+        )
+        val m = model(engine, emptyStore())
+        m.chooseFolder(volume, listOf("Backups"), "Old")
+        m.look(typed)
+        assertEquals(listOf("Two", "Three"), m.state.value.unfit.map { it.label })
+        assertEquals(setOf("a.one"), m.state.value.apps)
+        m.allApps(true)
+        assertEquals(setOf("a.one"), m.state.value.apps)
     }
 
     @Test

@@ -33,13 +33,19 @@ data class MoveUi(
     /** Whether the plans and settings of the old phone come along. */
     val settings: Boolean = false,
     val wifi: Boolean = false,
+    val records: Set<PhoneRecord> = emptySet(),
     val job: MoveJob = MoveJob(),
+    /** The apps of the old phone that do not run on this one. */
+    val unfit: List<OldApp> = emptyList(),
 ) {
     /** The apps this phone can bring back. Without root that takes a backup of the app itself. */
-    val movable: List<OldApp> get() = phone?.apps.orEmpty().filter { root || "apk" in it.parts }
+    val movable: List<OldApp> get() = phone?.apps.orEmpty().filter { it !in unfit && (root || "apk" in it.parts) }
 
     /** The folders that can be put back where they were. */
     val movableSets: List<OldSet> get() = phone?.sets.orEmpty().filter { it.path.isNotEmpty() }
+
+    /** The records of the old phone, which only root brings back. */
+    val movableRecords: Set<PhoneRecord> get() = if (root) PhoneRecord.of(phone?.records.orEmpty()) else emptySet()
 }
 
 /**
@@ -51,6 +57,7 @@ class MoveModel(
     private val store: PhoneStore,
     private val device: String,
     private val phrase: Phrase,
+    private val here: ThisPhone,
     /** Keeps the secret behind the typed words, so this phone can show them later. */
     private val keepSecret: (ByteArray) -> Unit,
     private val pollMs: Long = 1000,
@@ -106,12 +113,13 @@ class MoveModel(
             val root = api.status().root
             val phone = api.lookAtOldPhone(place.repo, read.hex)
             key = read
-            val found = MoveUi(step = MoveStep.Found, place = place, phone = phone, root = root)
+            val found = MoveUi(step = MoveStep.Found, place = place, phone = phone, root = root, unfit = phone.apps.filterNot { here.runs(it.minSdk, it.abis) })
             ui.value = found.copy(
                 apps = found.movable.map { it.packageName }.toSet(),
                 sets = found.movableSets.map { it.name }.toSet(),
                 settings = phone.settings != null,
                 wifi = root && phone.wifi,
+                records = found.movableRecords,
             )
         } catch (e: EngineRefused) {
             refused(e, if (e.code == "move-wrong-key") MoveStep.Key else MoveStep.Where)
@@ -140,6 +148,8 @@ class MoveModel(
 
     fun setWifi(on: Boolean) = ui.update { it.copy(wifi = on && it.root && it.phone?.wifi == true) }
 
+    fun toggleRecord(record: PhoneRecord) = ui.update { it.copy(records = if (record in it.records) it.records - record else it.records + record) }
+
     /** Restores what is chosen, makes the place this phone's own and returns once the restore ended. */
     suspend fun start() {
         val now = ui.value
@@ -148,7 +158,7 @@ class MoveModel(
         if (now.step != MoveStep.Found) return
         ui.update { it.copy(step = MoveStep.Run, problem = null, job = MoveJob(running = true)) }
         try {
-            api.startMove(place.repo, opened.hex, now.apps.toList(), now.sets.associateWith { emptyList() }, now.wifi)
+            api.startMove(place.repo, opened.hex, now.apps.toList(), now.sets.associateWith { emptyList() }, now.wifi, now.records.map { it.engine })
         } catch (e: EngineRefused) {
             return refused(e, MoveStep.Found)
         }

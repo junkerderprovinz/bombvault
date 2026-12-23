@@ -153,15 +153,15 @@ Neúspěšný výpis nezpůsobí selhání zálohy. Objeví se jako vlastní ne�
 Záloha zastavuje svůj kontejner, takže plánovaná může počkat, zatímco někdo aplikaci používá, a sama to zkusit znovu. Nastavuje se to na kartě **Když je aplikace zaneprázdněná** na záložce Nastavení kontejneru:
 
 - **Kontrola aktivity** se před plánovanou zálohou zeptá Plexu, Jellyfinu nebo Emby, zda se někdo dívá. Plex se ptá s tokenem z vlastního `Preferences.xml`, takže není co zadávat. Jellyfin a Emby berou **Klíč API**, vytvořený na dashboardu serveru pod API keys.
-- **Ignorovat pozastavené relace po (min)** nechá film pozastavený na noc přestat se počítat.
+- **Ignorovat pozastavené relace po** nechá film pozastavený na noc přestat se počítat.
 - **Zálohovat, když server neodpovídá** rozhoduje, co se stane, když se server nedá zeptat: zapnuto, záloha proběhne a log to řekne. Vypnuto, čeká, jako by se někdo díval.
-- **Čekat, dokud kontejner odesílá data** je pro aplikace bez takové kontroly, například herní server nebo stahovač. Záloha čeká, dokud kontejner při jakémkoli odečtu za posledních **V klidu po dobu (min)** minut odesílal víc než **Zaneprázdněný od (KiB/s)**.
-- **Zkusit znovu každých (min)**, **Zkoušet jen v časovém okně** s **Zkoušet mezi** a **Čekat nejvýš (hodin)** nastavují, jak pokusy probíhají.
+- **Čekat, dokud kontejner odesílá data** je pro aplikace bez takové kontroly, například herní server nebo stahovač. Záloha čeká, dokud kontejner při jakémkoli odečtu za posledních **Klid po dobu** minut odesílal víc než **Vytíženo od**.
+- **Zkusit znovu každých**, **Zkoušet jen v časovém okně** s **Zkoušet mezi** a **Čekat nejvýše** nastavují, jak pokusy probíhají.
 - **Na konci čekání** buď to vzdá, takže se záloha ukáže pod **Vyžaduje pozornost** s **Zkusit znovu**, nebo **Přesto zálohovat**.
 
 Čekající záloha se zapíše jako **Odloženo**, jantarově, a zbytek běhu pokračuje. Přehled, seznam i položka ji ukazují s dalším pokusem a upozornění na zpoždění i stav ochrany na ni čekají do její lhůty. Dostaneš jedno oznámení, když se odloží, a jedno, když skončí, ne jedno za pokus. Pokus počká, zatímco běží jiná záloha, a čekání po restartu pokračuje. Záloha, kterou spustíš sám, vždy běží hned, ať už přes **Zálohovat nyní**, **Zkusit znovu**, výběr, API nebo MCP, a ta, která projde, ukončí čekání, které bylo v běhu.
 
-Záložka Nastavení kontejneru má i starší, jednodušší cestu: **Počkat, až bude aplikace v klidu** s **Čekat nejvýš (hodin)**. Záloha začne, jakmile je aplikace v klidu, což definuje karta **Klid před zálohou** v **Nastavení, Plán**. Členové zásobníku Compose, kteří přijdou na řadu ve stejném běhu, čekají společně a čekající záloha nedrží žádný zámek, takže ostatní kontejnery pokračují.
+Záložka Nastavení kontejneru má i starší, jednodušší cestu: **Počkat, až bude aplikace v klidu** s **Čekat nejvýše**. Záloha začne, jakmile je aplikace v klidu, což definuje karta **Klid před zálohou** v **Nastavení, Plán**. Členové zásobníku Compose, kteří přijdou na řadu ve stejném běhu, čekají společně a čekající záloha nedrží žádný zámek, takže ostatní kontejnery pokračují.
 
 ![Karta Když je aplikace zaneprázdněná u kontejneru Plex s nastavenou kontrolou aktivity.](assets/screenshots/backups/app-busy-dark.png#only-dark)
 ![Karta Když je aplikace zaneprázdněná u kontejneru Plex s nastavenou kontrolou aktivity.](assets/screenshots/backups/app-busy-light.png#only-light)
@@ -172,11 +172,11 @@ Záložka Nastavení kontejneru má i starší, jednodušší cestu: **Počkat, 
 
 1. Otevři **Zálohy**, pak položku `plex` a její záložku **Nastavení**.
 2. V **Když je aplikace zaneprázdněná** nastav **Kontrola aktivity** na Plex. Není co psát.
-3. Nastav **Ignorovat pozastavené relace po (min)** na `30`, aby se film pozastavený o půlnoci přestal počítat v půl jedné.
+3. Nastav **Ignorovat pozastavené relace po** na `30` min, aby se film pozastavený o půlnoci přestal počítat v půl jedné.
 4. Nech **Zálohovat, když server neodpovídá** zapnuté.
-5. Nastav **Zkusit znovu každých (min)** na `15`.
+5. Nastav **Zkusit znovu každých** na `15` min.
 6. Zapni **Zkoušet jen v časovém okně** a nastav **Zkoušet mezi** na `22:00` a `06:00`.
-7. Nastav **Čekat nejvýš (hodin)** na `3` a **Na konci čekání** na **Přesto zálohovat**.
+7. Nastav **Čekat nejvýše** na `3` h a **Na konci čekání** na **Přesto zálohovat**.
 
 Co se stane v noci, kdy se ve 03:00 ještě někdo dívá: BombVault se zeptá Plexu, najde relaci, která hraje, a zapíše zálohu jako **Odloženo** s dalším pokusem ve 03:15. Ostatní kontejnery běhu se zálohují jako obvykle. Když film v 04:10 skončí, pokus ve 04:15 najde Plex v klidu a zazálohuje ho a čekání skončí jedním oznámením. Kdyby film ještě v 06:00 běžel, čekání by dosáhlo konce a Plex by se zazálohoval stejně, takže jeho zálohy nikdy nezaostanou o víc než tři hodiny.
 

@@ -262,8 +262,8 @@ fun Modifier.snug(): Modifier = widthIn(min = GlimMetrics.btnWXs)
 
 /** A row of a list with buttons at its end, or below the name where they would squeeze it. */
 @Composable
-fun ActRow(name: String, glyph: GlimGlyphData?, sub: String?, acts: @Composable RowScope.() -> Unit) =
-    NameAndEnd({ ListRow(name, glyph = glyph, sub = sub) }, acts, Modifier.fillMaxWidth(), lead = if (glyph == null) 0.dp else 40.dp + GlimMetrics.space5)
+fun ActRow(name: String, glyph: GlimGlyphData?, sub: String?, onClick: (() -> Unit)? = null, acts: @Composable RowScope.() -> Unit) =
+    NameAndEnd({ ListRow(name, glyph = glyph, sub = sub, onClick = onClick) }, acts, Modifier.fillMaxWidth(), lead = if (glyph == null) 0.dp else 40.dp + GlimMetrics.space5)
 
 /** Puts [end] beside [name], or below it where the name would keep too little room. [lead] is what stands before the name in its own row. */
 @Composable

@@ -212,10 +212,7 @@ func TestValidate(t *testing.T) {
 	}
 }
 
-func TestKeepDefaultsToThreeAndIsBounded(t *testing.T) {
-	if (androidapps.Template{}).KeepOrDefault() != 3 || (androidapps.Template{Keep: 7}).KeepOrDefault() != 7 {
-		t.Fatal("keep default wrong")
-	}
+func TestKeepIsBounded(t *testing.T) {
 	tpl := androidapps.Template{Name: "x", Select: androidapps.Selector{User: true}, Parts: []androidapps.Part{androidapps.PartAPK}, Keep: 1000}
 	if tpl.Validate() == nil {
 		t.Fatal("keeping a thousand backups of a part must be refused")

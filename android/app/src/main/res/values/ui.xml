@@ -59,6 +59,12 @@
     <string name="ui_app_out">Not in the backup</string>
     <string name="ui_app_version">Version %1$s</string>
     <string name="ui_wifi_name">Wi-Fi networks</string>
+    <string name="ui_sms">SMS</string>
+    <string name="ui_sms_sub">Text messages, without pictures</string>
+    <string name="ui_calls">Call log</string>
+    <string name="ui_calls_sub">Who called, when and for how long</string>
+    <string name="ui_contacts">Contacts</string>
+    <string name="ui_contacts_sub">Those saved only on this phone</string>
     <string name="ui_wifi_fail">The Wi-Fi networks could not be saved.</string>
     <string name="ui_selected">%1$d selected</string>
     <string name="ui_sel_end">End selection</string>
@@ -161,6 +167,9 @@
     <string name="ui_key_show">Show</string>
     <string name="ui_key_hide">Hide</string>
     <string name="ui_key_written_btn">I wrote it down</string>
+    <string name="ui_quiz">Three words from your note</string>
+    <string name="ui_quiz_sub">A quick look at your note shows that every word made it onto the paper.</string>
+    <string name="ui_quiz_wrong">That doesn\'t match the key yet. Please check your note again.</string>
     <string name="ui_key_thanks">Thanks, the key is marked as written down.</string>
     <string name="ui_acc_files">All files</string>
     <string name="ui_acc_files_off">This lets BombVault see your folders.</string>
@@ -323,6 +332,7 @@
     <string name="ui_restore_all">Restore everything</string>
     <string name="ui_sheet_apps">All apps from the backup made %1$s</string>
     <string name="ui_sheet_folders">All folders from the backup made %1$s</string>
+    <string name="ui_unfit">Won\'t run on this phone, so get it from your app store instead: %1$s</string>
     <string name="ui_part_not_held">Not in this backup</string>
     <string name="ui_where">Where to?</string>
     <string name="ui_where_origin">Original place</string>
@@ -345,6 +355,8 @@
     <string name="ui_about_talk">Problems, wishes or suggestions? You\'re welcome to open an issue on GitHub, or come say hi on Discord.</string>
     <string name="ui_acc_battery_on">While it is on, Android may end the backup at night.</string>
     <string name="ui_acc_battery_off">It is off, so the backup runs through the night.</string>
+    <string name="ui_acc_maker">Phone background rules</string>
+    <string name="ui_acc_maker_tip">Phones from Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung and Asus have rules of their own for apps in the background. Allow BombVault there, or a planned backup may not start. If the app info opens instead, the rule is there under battery usage.</string>
     <string name="ui_acc_root_unasked">This lets you back up protected app data too. Your root manager asks once when you turn it on.</string>
     <string name="ui_acc_root_asking">Confirm the request in your root manager.</string>
     <string name="ui_acc_root_denied">Your root manager said no. Turn it off and on again to be asked once more.</string>
@@ -390,7 +402,6 @@
     <string name="ui_file_secrets">Pairing secret, passwords and logins</string>
     <string name="ui_file_secrets_tip">They go into the file only with a password, and then encrypted. If they are missing, you type the twelve words of your instance when you import it.</string>
     <string name="ui_file_backups">Backups and history</string>
-    <string name="ui_file_move">Export and import</string>
     <string name="ui_file_open">No password</string>
     <string name="ui_file_locked">Protected by a password</string>
     <string name="ui_file_band_tip">With a password the whole file is encrypted, and you can take your logins along.</string>
@@ -443,6 +454,9 @@
     <string name="ui_look_layout_tip">Cards give every group of settings a surface of its own. Without them the groups lie flat on the page.</string>
     <string name="ui_look_density">Density</string>
     <string name="ui_look_density_tip">How high the rows in lists are.</string>
+    <string name="ui_look_notices">Notifications</string>
+    <string name="ui_notice_overdue_tip">Tells you when a planned backup is more than two days late.</string>
+    <string name="ui_notice_comeback_tip">Tells you when you install an app that BombVault still has data for.</string>
     <string name="ui_look_quiet">Quiet notifications</string>
     <string name="ui_look_quiet_tip">Hides success notices like save and copy confirmations. Errors, and anything else that needs you, still come through.</string>
     <string name="ui_look_hidden">Hidden notices</string>
@@ -469,7 +483,6 @@
     <string name="ui_pick_hue">Hue</string>
     <string name="ui_pick_hex">Hex</string>
     <string name="ui_news">What\'s new</string>
-    <string name="ui_number">Number</string>
     <string name="ui_unit">Unit</string>
     <string name="ui_privacy">Privacy policy</string>
     <string name="ui_report_tip">Send the bug report along when you report something. It\'s a ZIP file you save wherever you like, and it holds no password, key or phrase.</string>
@@ -524,7 +537,7 @@
     <string name="ui_move_old">Old phone</string>
     <string name="ui_move_last">Last backup %1$s</string>
     <string name="ui_move_takes">This comes along</string>
-    <string name="ui_move_apps_root">They come back with all their data.</string>
+    <string name="ui_move_apps_root">They come back with the data the old phone backed up.</string>
     <string name="ui_move_apps_ask">Android asks you once for each app.</string>
     <string name="ui_move_plans">Plans and settings</string>
     <string name="ui_move_plans_tip">This phone then keeps backing up the same way.</string>
@@ -650,7 +663,6 @@
     <string name="ui_copies_none">None yet</string>
     <string name="ui_copies_kept">%1$d of %2$d kept</string>
     <string name="ui_copies_failed">The last backup couldn\'t be written: %1$s. BombVault tries again in an hour.</string>
-    <string name="ui_copies_every">Days between backups</string>
     <string name="ui_copies_every_tip">BombVault looks once in this many days and makes a copy if anything has changed since the last one.</string>
     <string name="ui_copies_at">Time of day</string>
     <string name="ui_copies_at_tip">BombVault makes the backup at this time, by the clock of the computer or phone it runs on. If that\'s off or asleep then, the backup follows as soon as it\'s back.</string>
@@ -696,4 +708,23 @@
         <item quantity="one">%1$d of %2$d entry selected</item>
         <item quantity="other">%1$d of %2$d entries selected</item>
     </plurals>
+    <string name="ui_backup_protect">Protect this backup</string>
+    <string name="ui_backup_protect_tip">A protected backup stays until you turn this off, whatever number of backups you keep and however often you make room.</string>
+    <string name="ui_backup_note">Note</string>
+    <string name="ui_backup_note_hint">What is this backup for?</string>
+    <string name="ui_backup_saved">Saved</string>
+    <string name="ui_backup_fail">I couldn\'t change the backup.</string>
+    <string name="ui_only_battery">Only with enough battery</string>
+    <string name="ui_battery_least">At least</string>
+    <string name="ui_cond_battery">from %1$d percent battery</string>
+    <string name="ui_keep_tip">This is how many backups of each app and folder stay. Protected ones stay on top of that.</string>
+    <string name="ui_keep_folders">Until you pick a number here, BombVault keeps three backups of each app and every backup of a folder.</string>
+    <string name="ui_check">Check backups</string>
+    <string name="ui_check_tip">Reads part of your backups back and tells you whether everything is whole.</string>
+    <string name="ui_check_go">Check</string>
+    <string name="ui_check_never">Not checked yet</string>
+    <string name="ui_check_running">Checking</string>
+    <string name="ui_check_ok">Everything is whole</string>
+    <string name="ui_check_bad">The check found a problem</string>
+    <string name="ui_check_start_fail">I couldn\'t start the check.</string>
 </resources>

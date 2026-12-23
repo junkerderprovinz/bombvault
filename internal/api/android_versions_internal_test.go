@@ -72,9 +72,9 @@ func TestKeepingAppBackupsSparesProtectedOnesAndDropsTheForgottenVersions(t *tes
 func TestProtectingASnapshotTagsItAndFindsItUnderItsNewId(t *testing.T) {
 	eng := &keepEngine{snaps: []restic.Snapshot{{ID: "new1", Original: "old1", Tags: []string{restic.ProtectedTag}}}}
 	r := &resticAppRepo{engine: eng, repo: "/r"}
-	id, err := r.SetProtected(context.Background(), "old1", true)
-	if err != nil || id != "new1" {
-		t.Fatalf("got %q %v", id, err)
+	after, err := r.SetProtected(context.Background(), []string{"old1"}, true)
+	if err != nil || after["old1"] != "new1" {
+		t.Fatalf("got %v %v", after, err)
 	}
 	if len(eng.tagged) != 1 || !slices.Contains(eng.tagged[0], restic.ProtectedTag) {
 		t.Fatalf("tagged %v", eng.tagged)
@@ -87,8 +87,8 @@ func TestUnprotectingASnapshotFindsItAfterItsSecondTagChange(t *testing.T) {
 		after: []restic.Snapshot{{ID: "new2", Original: "old1"}},
 	}
 	r := &resticAppRepo{engine: eng, repo: "/r"}
-	id, err := r.SetProtected(context.Background(), "mid1", false)
-	if err != nil || id != "new2" {
-		t.Fatalf("got %q %v", id, err)
+	after, err := r.SetProtected(context.Background(), []string{"mid1"}, false)
+	if err != nil || after["mid1"] != "new2" {
+		t.Fatalf("got %v %v", after, err)
 	}
 }

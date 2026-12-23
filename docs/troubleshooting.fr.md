@@ -79,13 +79,13 @@ L'application du conteneur était occupée, si bien que sa sauvegarde attend et 
 - **Plex, Jellyfin ou Emby n'est jamais interrogé.** BombVault interroge d'abord le serveur à l'adresse propre du conteneur et, quand elle ne répond pas, exécute curl ou wget dans le conteneur. Une image qui n'a ni l'un ni l'autre ne peut pas être interrogée par elle-même. Le journal le dit alors. Avec **Sauvegarder quand le serveur ne répond pas** activé, une telle sauvegarde s'exécute quand même, désactivé elle attend.
 - **Jellyfin ou Emby refuse.** Vérifiez la **Clé API**. Elle se crée dans le tableau de bord du serveur sous API keys.
 - **Plex refuse.** BombVault lit le jeton dans `Preferences.xml`, dans le dossier monté sur `/config`. Un serveur auquel on ne s'est jamais connecté n'en a pas et ne répond que là où il autorise l'accès sans jeton.
-- **Un film en pause garde la sauvegarde en attente toute la nuit.** Réglez **Ignorer les sessions en pause après (min)**, par exemple sur 30.
-- **Le contrôle du trafic ne laisse jamais passer la sauvegarde.** Augmentez **Occupé à partir de (KiB/s)** au-dessus de ce que le conteneur envoie quand personne ne s'en sert. Juste après le démarrage de BombVault, le contrôle attend d'avoir observé le conteneur pendant **Calme pendant (min)** minutes.
+- **Un film en pause garde la sauvegarde en attente toute la nuit.** Réglez **Ignorer les sessions en pause après**, par exemple sur 30 min.
+- **Le contrôle du trafic ne laisse jamais passer la sauvegarde.** Augmentez **Occupé à partir de** au-dessus de ce que le conteneur envoie quand personne ne s'en sert. Juste après le démarrage de BombVault, le contrôle attend d'avoir observé le conteneur pendant **Calme pendant** minutes.
 - **La sauvegarde ne s'exécute jamais la nuit.** Avec une plage horaire réglée, les essais n'ont lieu qu'à l'intérieur. Une attente qui atteint son échéance hors de la plage se termine quand même à l'échéance.
 
 ## Une grosse sauvegarde a été tuée faute de mémoire {#a-large-backup-was-killed-for-running-out-of-memory}
 
-Réglez **Limite de mémoire par sauvegarde (MiB, 0 = aucune)** dans la carte **Performances** sous **Paramètres, Système**, bien en dessous de ce que le conteneur peut utiliser. Près de la limite, restic libère la mémoire plus souvent, ce qui coûte un peu de vitesse, la sauvegarde ralentit donc au lieu d'être tuée.
+Réglez **Limite de mémoire par sauvegarde** dans la carte **Performances** sous **Paramètres, Système**, bien en dessous de ce que le conteneur peut utiliser. Près de la limite, restic libère la mémoire plus souvent, ce qui coûte un peu de vitesse, la sauvegarde ralentit donc au lieu d'être tuée.
 
 ## Une restauration s'est interrompue avant de démarrer {#a-restore-aborted-before-it-started}
 

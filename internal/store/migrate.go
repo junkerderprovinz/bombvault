@@ -4396,6 +4396,21 @@ ALTER TABLE android_app_versions ADD COLUMN imported INTEGER NOT NULL DEFAULT 0;
 	},
 	{
 		version:          androidMigrationBase + 6,
+		name:             "android_runs_note",
+		alreadySatisfied: columnPresent("android_runs", "note"),
+		sql:              `ALTER TABLE android_runs ADD COLUMN note TEXT NOT NULL DEFAULT '';`,
+	},
+	{
+		// What a phone needs to run a backed up app, and the store it came from.
+		version:          androidMigrationBase + 7,
+		name:             "android_app_versions_needs",
+		alreadySatisfied: columnPresent("android_app_versions", "installer"),
+		sql: `ALTER TABLE android_app_versions ADD COLUMN min_sdk INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE android_app_versions ADD COLUMN abis TEXT NOT NULL DEFAULT '';
+ALTER TABLE android_app_versions ADD COLUMN installer TEXT NOT NULL DEFAULT '';`,
+	},
+	{
+		version:          androidMigrationBase + 8,
 		name:             "settings_export_credentials",
 		alreadySatisfied: columnPresent("settings", "export_credentials"),
 		sql:              `ALTER TABLE settings ADD COLUMN export_credentials INTEGER NOT NULL DEFAULT 1;`,

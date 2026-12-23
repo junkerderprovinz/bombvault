@@ -14,6 +14,7 @@ import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.RecoveryModel
 import bombvault.halleluja.design.model.RootModel
 import bombvault.halleluja.design.model.SignInModel
+import bombvault.halleluja.design.model.ThisPhone
 import java.util.TimeZone
 
 /** The name the person gave the phone in its settings, which its backups carry for a later move. */
@@ -29,7 +30,9 @@ fun rootModel(context: Context) = RootModel(
 fun recoveryModel(context: Context, api: EngineApi) = RecoveryModel(api, Phrase(context)) { EngineKey.secrets(context) }
 
 fun moveModel(context: Context, api: EngineApi, store: PhoneStore) =
-    MoveModel(api, store, phoneName(context), Phrase(context), { EngineKey.keep(context, it) })
+    MoveModel(api, store, phoneName(context), Phrase(context), thisPhone(), { EngineKey.keep(context, it) })
+
+fun thisPhone() = ThisPhone(Build.VERSION.SDK_INT, Build.SUPPORTED_ABIS.toList())
 
 fun signInModel(context: Context, api: EngineApi) = SignInModel(
     api,

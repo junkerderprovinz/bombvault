@@ -46,6 +46,7 @@ import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimType
+import io.github.junkerderprovinz.glimstone.GlimUnitField
 import io.github.junkerderprovinz.glimstone.accentGlyph
 import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
@@ -78,14 +79,14 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
             copies.failed?.let { GlimNotice(stringResource(R.string.ui_copies_failed, it), tone = GlimNoticeTone.Fail) }
             Reveal(copies.plan.on) {
                 val plan = copies.plan
-                FormRow(stringResource(R.string.ui_copies_every), stringResource(R.string.ui_copies_every_tip)) {
-                    NumberField(stringResource(R.string.ui_copies_every), plan.everyDays) { n -> change { setPlan(state.value.plan.copy(everyDays = n)) } }
+                FormRow(stringResource(R.string.ui_sched_often), stringResource(R.string.ui_copies_every_tip)) {
+                    GlimUnitField(plan.everyDays, { n -> change { setPlan(state.value.plan.copy(everyDays = n)) } }, stringResource(R.string.ui_days), label = stringResource(R.string.ui_sched_often), min = 1)
                 }
                 FormRow(stringResource(R.string.ui_copies_at), stringResource(R.string.ui_copies_at_tip)) {
                     Box { TimePicker(plan.minutes) { m -> change { setPlan(state.value.plan.copy(minutes = m)) } } }
                 }
                 FormRow(stringResource(R.string.ui_copies_keep), stringResource(R.string.ui_copies_keep_tip)) {
-                    NumberField(stringResource(R.string.ui_copies_keep), plan.keep) { n -> change { setPlan(state.value.plan.copy(keep = n)) } }
+                    CountField(stringResource(R.string.ui_copies_keep), plan.keep) { n -> change { setPlan(state.value.plan.copy(keep = n)) } }
                 }
                 FormRow(stringResource(R.string.ui_copies_folder), stringResource(R.string.ui_copies_folder_tip)) {
                     GlimText(copies.folder.ifEmpty { DownloadsShelf.FOLDER.trimEnd('/') }, color = GlimTheme.colors.stoneTextSub)
@@ -103,10 +104,6 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
             if (copies.locked) {
                 SwitchRow(stringResource(R.string.ui_file_creds), copies.plan.credentials, { on -> change { setPlan(state.value.plan.copy(credentials = on)) } }, stringResource(R.string.ui_file_creds_tip))
             }
-        }
-    }
-    Card(stringResource(R.string.ui_file_move)) {
-        Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space8)) {
             (step as? ImportStep.Refused)?.let {
                 GlimNotice(
                     stringResource(
