@@ -37,9 +37,9 @@ export function painted(body: string, accent: string): Record<string, string> {
   return out;
 }
 
-/** `share` of white or black laid over `ground`, as a translucent wash paints it. */
-export function washed(ground: string, toward: "white" | "black", share: number): string {
-  const end = toward === "white" ? 255 : 0;
-  const channels = [1, 3, 5].map((i) => parseInt(ground.slice(i, i + 2), 16));
-  return "#" + channels.map((v) => Math.round(v + (end - v) * share).toString(16).padStart(2, "0")).join("");
+/** `share` of white, black or a hex laid over `ground`, as a translucent wash paints it. */
+export function washed(ground: string, toward: string, share: number): string {
+  const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const end = channels({ white: "#ffffff", black: "#000000" }[toward] ?? toward);
+  return "#" + channels(ground).map((v, i) => Math.round(v + (end[i] - v) * share).toString(16).padStart(2, "0")).join("");
 }
