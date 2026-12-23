@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -33,6 +35,7 @@ import bombvault.halleluja.design.engine.AppEntry
 import bombvault.halleluja.design.model.Scope
 import io.github.junkerderprovinz.glimstone.GlimAppTile
 import io.github.junkerderprovinz.glimstone.GlimBadge
+import io.github.junkerderprovinz.glimstone.GlimGlyph
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
 import io.github.junkerderprovinz.glimstone.GlimText
@@ -98,6 +101,7 @@ fun Windows(c: AppController, host: HostState, route: String) {
             is Window.OneApp -> AppSheet(c, route, window, close)
             Window.PickApps -> PickAppsSheet(c, close)
             is Window.Quick -> if (window.lot == Lot.Removed) CleanupSheet(c, window.lot, close) else QuickSheet(c, window.lot, close)
+            is Window.Stand -> StandSheet(c, window.at, close)
             Window.NewPlan -> PlanSheet(c, close)
             is Window.PickFolder -> FolderSheet(c, window.use, close)
             is Window.PickPlace -> PlaceSheet(c, window.area, close)
@@ -141,9 +145,14 @@ private fun AllAppsSheet(c: AppController, route: String, close: () -> Unit) {
             }
         },
     ) {
-        val name = stringResource(R.string.ui_app_search)
-        GlimTextField(search, name, Modifier.fillMaxWidth(), name)
+        SearchField(search, stringResource(R.string.ui_app_search))
     }
+}
+
+@Composable
+private fun SearchField(state: TextFieldState, label: String) = Box(contentAlignment = Alignment.CenterEnd) {
+    GlimTextField(state, label, Modifier.fillMaxWidth(), label)
+    GlimGlyph(GlimGlyphs.search, Modifier.padding(end = GlimMetrics.space6), size = 16.dp, color = GlimTheme.colors.stoneTextMuted)
 }
 
 @Composable
@@ -229,25 +238,50 @@ private fun PickAppsSheet(c: AppController, close: () -> Unit) {
     ) {}
 }
 
+/** Lists the apps a quick action would take before it goes on. */
 @Composable
 private fun QuickSheet(c: AppController, lot: Lot, close: () -> Unit) {
-    val ui by c.backup.state.collectAsState()
-    val apps = if (lot == Lot.Missing) ui.missing else ui.updated
-    val title = stringResource(if (lot == Lot.Missing) R.string.ui_quick_missing else R.string.ui_quick_updated)
+    val backup by c.backup.state.collectAsState()
+    val restore by c.restore.state.collectAsState()
+    val coming = lot == Lot.Lost || lot == Lot.Newer
+    val apps = when (lot) {
+        Lot.Lost, Lot.Newer -> (if (lot == Lot.Lost) restore.missing else restore.newer).map { Listed(it, restore.labels[it]?.label ?: it, restore.run?.versionOf(it).orEmpty()) }
+        else -> (if (lot == Lot.Missing) backup.missing else backup.updated).map { Listed(it.packageName, it.label, it.versionName) }
+    }
+    val (name, tip) = when (lot) {
+        Lot.Lost -> R.string.ui_quick_back to R.string.ui_quick_back_tip
+        Lot.Newer -> R.string.ui_quick_newer to R.string.ui_quick_newer_tip
+        Lot.Missing -> R.string.ui_quick_missing to R.string.ui_quick_missing_tip
+        else -> R.string.ui_quick_updated to R.string.ui_quick_updated_tip
+    }
+    val title = stringResource(name)
     if (apps.isEmpty()) {
         BottomSheet(title, close, sub = stringResource(R.string.ui_quick_none), actions = { leave -> Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave) }) {}
         return
     }
     BottomSheet(
-        title, close, sub = stringResource(if (lot == Lot.Missing) R.string.ui_quick_missing_tip else R.string.ui_quick_updated_tip),
+        title, close, sub = stringResource(tip),
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
-            Btn(stringResource(R.string.ui_start), GlimGlyphs.play, { c.backup(apps.map { it.packageName }) }, main = true)
+            if (coming) {
+                Btn(
+                    stringResource(R.string.ui_next), GlimGlyphs.forward,
+                    {
+                        c.restore.open(Scope.Picked, apps.map { it.id }.toSet())
+                        close()
+                    },
+                    main = true,
+                )
+            } else {
+                Btn(stringResource(R.string.ui_start), GlimGlyphs.play, { c.backup(apps.map { it.id }) }, main = true)
+            }
         },
         list = {
-            items(apps, key = { it.packageName }) { app ->
-                ListRow(app.label, lead = { AppIcon(app.packageName, app.label) }, sub = stringResource(R.string.ui_app_version, app.versionName))
+            items(apps, key = { it.id }) { app ->
+                ListRow(app.label, lead = { AppIcon(app.id, app.label) }, sub = app.version.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.ui_app_version, it) })
             }
         },
     ) {}
 }
+
+private class Listed(val id: String, val label: String, val version: String)

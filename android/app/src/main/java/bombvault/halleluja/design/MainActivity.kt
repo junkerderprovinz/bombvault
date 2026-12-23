@@ -558,6 +558,9 @@ class MainActivity : ComponentActivity(), Host {
     override suspend fun tell(server: Server, path: String, body: String): Answer =
         withContext(Dispatchers.IO) { pairing.post(server, path, body) } ?: Answer(0, "not reached")
 
+    override suspend fun ask(server: Server, path: String): Answer =
+        withContext(Dispatchers.IO) { pairing.ask(server, path) } ?: Answer(0, "not reached")
+
     override fun useOled(on: Boolean) {
         oled = on
         publish()

@@ -74,6 +74,18 @@ class Example(private val now: Long) : Transport {
         return json("runs" to JSONArray(runs)).toString()
     }
 
+    /** What [server] is. */
+    fun about(server: Server): String {
+        val tower = server.id == "s1"
+        return json("kind" to if (tower) "container" else "server", "system" to if (tower) "Unraid" else "Debian", "version" to "9.4.0").toString()
+    }
+
+    /** How well the areas of [server] are protected. */
+    fun status(server: Server): String {
+        val lights = if (server.id == "s1") listOf("green", "green", "green", "amber") else listOf("green")
+        return json("version" to "9.4.0", "domains" to JSONArray(lights.map { json("enabled" to true, "protection" to it) })).toString()
+    }
+
     private fun app(a: App) = json(
         "package" to a.id, "label" to a.label, "versionName" to a.version, "versionCode" to 1, "lastBackup" to night(0) + 60,
         "bytes" to a.megabytes * MB, "parts" to JSONArray(listOf("apk", "data", "perms")), "updatedAt" to night(5) * 1000,

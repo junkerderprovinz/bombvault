@@ -1,15 +1,18 @@
 package bombvault.halleluja.design.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -17,9 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -31,8 +32,13 @@ import bombvault.halleluja.design.engine.PlaceRoom
 import bombvault.halleluja.design.model.BackupUi
 import bombvault.halleluja.design.model.Hero
 import bombvault.halleluja.design.model.OpenPoint
+import bombvault.halleluja.design.model.ScheduleModel
+import bombvault.halleluja.design.model.ServerUi
+import bombvault.halleluja.design.model.justBackedUp
 import bombvault.halleluja.design.model.percent
+import bombvault.halleluja.design.model.report
 import bombvault.halleluja.design.model.soonest
+import io.github.junkerderprovinz.glimstone.GlimBusyRing
 import io.github.junkerderprovinz.glimstone.GlimCard
 import io.github.junkerderprovinz.glimstone.GlimEmptyState
 import io.github.junkerderprovinz.glimstone.GlimFieldRow
@@ -45,16 +51,17 @@ import io.github.junkerderprovinz.glimstone.GlimNoticeTone
 import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimProgressBar
 import io.github.junkerderprovinz.glimstone.GlimRowTone
-import io.github.junkerderprovinz.glimstone.GlimStatusDot
 import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
 import io.github.junkerderprovinz.glimstone.GlimType
 import io.github.junkerderprovinz.glimstone.LocalGlimColors
+import io.github.junkerderprovinz.glimstone.accentGlyph
 import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
 import io.github.junkerderprovinz.glimstone.glimType
 import io.github.junkerderprovinz.glimstone.statusFailBg
+import io.github.junkerderprovinz.glimstone.statusOkBg
 import io.github.junkerderprovinz.glimstone.statusWarnBg
 
 @Composable
@@ -73,6 +80,7 @@ fun OverviewScreen(c: AppController, host: HostState) = TabPage(c, stringResourc
     if (c.phoneMode) HeroCard(c, host, backup)
     NeedsCard(c, host.servers)
     if (c.phoneMode) {
+        if (host.access.engine == EngineState.Running && backup.hero == Hero.Running) RunCard(c, backup)
         Card(stringResource(R.string.ui_card_next)) {
             GlimFieldRow(stringResource(R.string.ui_plan_main), if (c.scheduleOn) nextRunText(c) else stringResource(R.string.ui_off))
             c.plans.forEach { p -> GlimFieldRow(p.name, if (p.nextRun > 0) nextText(p.nextRun) else p.timing?.let { timingText(it) }.orEmpty()) }
@@ -97,15 +105,17 @@ private fun HeroCard(c: AppController, host: HostState, ui: BackupUi) {
             if (ui.problem != null) GlimNotice(stringResource(R.string.ui_engine_problem), tone = GlimNoticeTone.Warn)
             when (ui.hero) {
                 Hero.NoStorage -> StatusCard(GlimRowTone.Warn, stringResource(R.string.ui_hero_nostorage), stringResource(R.string.ui_hero_nostorage_sub)) {
-                    Btn(stringResource(R.string.ui_hero_nostorage_go), GlimGlyphs.tabStorage, { c.go(AppController.STORAGE) }, key = true)
+                    CardActions { Btn(stringResource(R.string.ui_hero_nostorage_go), GlimGlyphs.tabStorage, { c.go(AppController.STORAGE) }, main = true, key = true) }
                 }
                 Hero.NoAccess -> StatusCard(GlimRowTone.Warn, stringResource(R.string.ui_hero_noaccess), stringResource(R.string.ui_hero_noaccess_sub)) {
-                    Btn(stringResource(R.string.ui_hero_noaccess_go), GlimGlyphs.tabSecurity, { c.go(AppController.ACCESS) }, key = true)
+                    CardActions { Btn(stringResource(R.string.ui_hero_noaccess_go), GlimGlyphs.tabSecurity, { c.go(AppController.ACCESS) }, main = true, key = true) }
                 }
-                Hero.Running -> RunCard(c, ui)
-                Hero.Failed -> StatusCard(GlimRowTone.Fail, stringResource(R.string.ui_hero_failed), ui.run.errors.firstOrNull() ?: stringResource(R.string.ui_hero_failed_sub)) {
-                    NextLine(c)
-                    Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, c::backupNow, key = true)
+                Hero.Running -> StatusCard(
+                    GlimRowTone.Active, stringResource(R.string.ui_hero_running),
+                    ui.going?.let { stringResource(R.string.ui_started, timeAgoInText(it.startedAt)) }.orEmpty(), nextLine(c),
+                )
+                Hero.Failed -> StatusCard(GlimRowTone.Fail, stringResource(R.string.ui_hero_failed), ui.run.errors.firstOrNull() ?: stringResource(R.string.ui_hero_failed_sub), nextLine(c)) {
+                    CardActions { Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, c::backupNow, main = true, key = true) }
                 }
                 Hero.Empty -> GlimCard {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
@@ -113,22 +123,51 @@ private fun HeroCard(c: AppController, host: HostState, ui: BackupUi) {
                         Btn(stringResource(R.string.ui_backup_now), GlimGlyphs.backupNow, c::backupNow, main = true, key = true)
                     }
                 }
-                Hero.Done -> StatusCard(GlimRowTone.Ok, stringResource(R.string.ui_hero_done), stringResource(R.string.ui_hero_done_sub, timeAgoInText(ui.lastBackup))) { NextLine(c) }
+                Hero.Done -> {
+                    val fresh = justBackedUp(ui.lastBackup, System.currentTimeMillis() / 1000)
+                    StatusCard(
+                        GlimRowTone.Ok, stringResource(if (fresh) R.string.ui_hero_fresh else R.string.ui_hero_done),
+                        stringResource(R.string.ui_hero_done_sub, timeAgoInText(ui.lastBackup)), nextLine(c),
+                    )
+                }
             }
         }
     }
 }
 
-/** How something stands, in one large line with its dot. */
+/** How something stands: its mark, and beside that one large line over the smaller [lines]. */
 @Composable
-fun StatusCard(tone: GlimRowTone, title: String, sub: String, more: (@Composable () -> Unit)? = null) = GlimCard(Modifier.fillMaxWidth()) {
+fun StatusCard(tone: GlimRowTone, title: String, vararg lines: String, more: (@Composable () -> Unit)? = null) = GlimCard(Modifier.fillMaxWidth()) {
     Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space5)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space5), verticalAlignment = Alignment.CenterVertically) {
-            GlimStatusDot(tone)
-            GlimText(title, step = GlimTextStep.Status, weight = GlimType.strong)
+        Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6), verticalAlignment = Alignment.CenterVertically) {
+            StatusMark(tone)
+            Column(Modifier.weight(1f).heightIn(min = 40.dp), verticalArrangement = Arrangement.spacedBy(GlimMetrics.space1, Alignment.CenterVertically)) {
+                GlimText(title, step = GlimTextStep.Status, weight = GlimType.strong)
+                lines.filter { it.isNotEmpty() }.forEach { GlimText(it, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub) }
+            }
         }
-        if (sub.isNotEmpty()) GlimText(sub, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
         more?.invoke()
+    }
+}
+
+@Composable
+private fun StatusMark(tone: GlimRowTone) {
+    val c = GlimTheme.colors
+    val ground = when (tone) {
+        GlimRowTone.Ok -> c.statusOkBg
+        GlimRowTone.Warn -> c.statusWarnBg
+        GlimRowTone.Fail -> c.statusFailBg
+        GlimRowTone.Active -> c.accentSoft
+        GlimRowTone.Idle -> c.stoneSurface2
+    }
+    Box(Modifier.size(40.dp).background(ground, CircleShape), contentAlignment = Alignment.Center) {
+        when (tone) {
+            GlimRowTone.Ok -> GlimGlyph(GlimGlyphs.check, size = 20.dp, color = c.statusOkText)
+            GlimRowTone.Warn -> GlimGlyph(GlimGlyphs.warning, size = 20.dp, color = c.statusWarnText)
+            GlimRowTone.Fail -> GlimGlyph(GlimGlyphs.warning, size = 20.dp, color = c.statusFailText)
+            GlimRowTone.Active -> GlimGlyph(GlimGlyphs.backupNow, size = 20.dp, color = c.accentGlyph)
+            GlimRowTone.Idle -> GlimBusyRing(delayMillis = 0)
+        }
     }
 }
 
@@ -140,30 +179,31 @@ fun nextRunText(c: AppController): String = c.nextRun?.let { nextText(it) } ?: t
 fun nextRunInText(c: AppController): String = c.nextRun?.let { nextInText(it) } ?: timingInText(c.timing)
 
 @Composable
-private fun NextLine(c: AppController) = Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-    val quiet = GlimTheme.colors.stoneTextSub
-    GlimGlyph(GlimGlyphs.clock, size = 16.dp, color = quiet)
+private fun nextLine(c: AppController): String {
     val next = soonest(c.nextRun, c.plans)?.let { nextInText(it) } ?: if (c.scheduleOn) timingInText(c.timing) else null
-    val text = if (next != null) stringResource(R.string.ui_next_line, next, conditionsText(c.onlyWifi, c.onlyCharging)) else stringResource(R.string.ui_sched_off)
-    GlimText(text, step = GlimTextStep.Subline, color = quiet)
+    return if (next != null) stringResource(R.string.ui_next_line, next, conditionsText(c.onlyWifi, c.onlyCharging)) else stringResource(R.string.ui_sched_off)
 }
 
 /** The backup that runs now, how far it is and the way to stop it. */
 @Composable
-fun RunCard(c: AppController, ui: BackupUi) {
-    val title = stringResource(R.string.ui_hero_running)
+fun RunCard(c: AppController, ui: BackupUi) = Card(stringResource(R.string.ui_job_running)) {
+    val name = when (val plan = ui.going?.plan) {
+        null -> stringResource(R.string.ui_event_backup)
+        "" -> stringResource(R.string.ui_by_hand)
+        ScheduleModel.NAME -> stringResource(R.string.ui_plan_main)
+        else -> plan
+    }
     val now = if (ui.run.running) {
         ui.apps.firstOrNull { it.packageName == ui.run.current }?.label ?: ui.run.current
     } else {
         ui.folders.filter { it.set in ui.filesRunning }.joinToString(", ") { it.name }
     }
     val percent = if (ui.run.running) ui.run.percent() else null
-    StatusCard(GlimRowTone.Active, title, now) {
-        GlimProgressBar(percent?.let { it / 100f }, title)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            GlimText(percent?.let { stringResource(R.string.ui_percent, it) }.orEmpty(), Modifier.weight(1f), GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, { c.cancelBackup() })
-        }
+    ListRow(name, glyph = GlimGlyphs.backupNow, sub = now.ifEmpty { null })
+    GlimProgressBar(percent?.let { it / 100f }, stringResource(R.string.ui_hero_running), Modifier.padding(vertical = GlimMetrics.space3))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        GlimText(percent?.let { stringResource(R.string.ui_percent, it) }.orEmpty(), Modifier.weight(1f), GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+        Btn(stringResource(R.string.ui_cancel), GlimGlyphs.stop, { c.cancelBackup() })
     }
 }
 
@@ -277,44 +317,30 @@ fun roomText(room: PlaceRoom): String? {
     return if (room.full) stringResource(R.string.ui_stor_full, room.percent!!, free) else stringResource(R.string.ui_stor_free, free)
 }
 
-/** How full the place of the backups is, in the colour of a warning once it is nearly full. */
+/** How full the place of the backups is, in the colour of a failure once it is nearly full. */
 @Composable
 fun FillBar(room: PlaceRoom) {
     val percent = room.percent ?: return
     val colors = GlimTheme.colors
-    CompositionLocalProvider(LocalGlimColors provides if (room.full) colors.copy(accent = colors.statusWarnSolid) else colors) {
+    CompositionLocalProvider(LocalGlimColors provides if (room.full) colors.copy(accent = colors.statusFailSolid) else colors) {
         GlimProgressBar(percent / 100f, roomText(room).orEmpty(), Modifier.padding(bottom = GlimMetrics.space3))
     }
 }
 
-/** The steel grey most of BombVault's logo is drawn in, which its instances stand on. */
-private val STEEL = Color(0xFF4E5051)
-
-// Keeps the light parts of the logo, in white, and lets the strip through its dark parts and its edge.
-private val LOGO_INK = ColorFilter.colorMatrix(
-    ColorMatrix(
-        floatArrayOf(
-            0f, 0f, 0f, 0f, 255f,
-            0f, 0f, 0f, 0f, 255f,
-            0f, 0f, 0f, 0f, 255f,
-            1.2f, 2.36f, 0.44f, 4f, -1460f,
-        ),
-    ),
-)
-
-/** A paired instance as GlimStone draws one: the logo on its strip, name and state, address, and the foot with its last backup and the way in. */
+/** A paired instance as GlimStone draws one: the logo on its strip, name and state, what and where it is, how much of it is protected, and the foot with its last backup and the way in. */
 @Composable
-private fun InstanceCard(c: AppController, server: Server, index: Int) {
+private fun InstanceCard(c: AppController, server: Server, index: Int) = Hued {
     val ui = c.serverUi(server)
-    val sub = GlimTheme.colors.stoneTextSub
+    val colors = GlimTheme.colors
+    val sub = colors.stoneTextSub
     Conn(
-        server.name, STEEL,
-        mark = { Image(painterResource(R.drawable.logo), null, Modifier.size(40.dp), colorFilter = LOGO_INK) },
+        server.name, colors.accent,
+        mark = { Image(painterResource(R.drawable.logo_mono), null, Modifier.height(40.dp), colorFilter = ColorFilter.tint(colors.accentContrast)) },
         end = { ReachBadge(ui) },
         acts = {
             val note = when (ui) {
-                is ServerUi.Ready -> ui.view.runs.firstOrNull()?.let { stringResource(R.string.ui_move_last, whenInText(it.at)) }
-                ServerUi.Unreachable -> server.seen.takeIf { it > 0 }?.let { stringResource(R.string.ui_inst_seen, whenInText(it)) }
+                is ServerUi.Ready -> ui.report.view.runs.firstOrNull()?.let { stringResource(R.string.ui_move_last, whenInText(it.at)) }
+                is ServerUi.Unreachable -> server.seen.takeIf { it > 0 }?.let { stringResource(R.string.ui_inst_seen, whenInText(it)) }
                 ServerUi.Asking -> stringResource(R.string.ui_server_checking)
             }
             GlimText(note.orEmpty(), Modifier.weight(1f), GlimTextStep.Subline, color = sub)
@@ -324,6 +350,15 @@ private fun InstanceCard(c: AppController, server: Server, index: Int) {
             })
         },
     ) {
-        if (server.url.isNotEmpty()) GlimText(server.origin.substringAfter("://"), step = GlimTextStep.Subline, color = sub, maxLines = 1)
+        val report = ui.report
+        kindText(report)?.let { GlimText(it, step = GlimTextStep.Meta, weight = GlimType.strong, color = sub) }
+        val facts = listOfNotNull(report?.version, server.url.takeIf { it.isNotEmpty() }?.let { server.origin.substringAfter("://") }).filter { it.isNotEmpty() }
+        if (facts.isNotEmpty()) GlimText(facts.joinToString(" · "), step = GlimTextStep.Subline, color = sub)
+        report?.shielded?.let {
+            Column {
+                GlimText("${it.count} / ${it.of}", weight = GlimType.strong)
+                GlimText(stringResource(R.string.ui_protected), step = GlimTextStep.Meta, color = sub)
+            }
+        }
     }
 }

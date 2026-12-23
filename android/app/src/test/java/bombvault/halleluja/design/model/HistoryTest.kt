@@ -18,7 +18,7 @@ class HistoryTest {
         val days = history(listOf(BackupRun(2 * day + 60, emptyList()), BackupRun(60, emptyList())), listOf(run("restore", 2 * day + 90, "success")), emptyMap(), ZoneOffset.UTC)
         assertEquals(listOf(LocalDate.ofEpochDay(2), LocalDate.ofEpochDay(0)), days.keys.toList())
         assertTrue(days.values.first()[0] is Happened.Restore)
-        assertEquals(1, (days.values.last().single() as Happened.Backup).index)
+        assertEquals(60, (days.values.last().single() as Happened.Backup).run.at)
     }
 
     @Test
