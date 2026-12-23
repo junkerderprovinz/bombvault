@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/junkerderprovinz/bombvault/internal/redact"
+	"github.com/junkerderprovinz/bombvault/internal/remotes"
 )
 
 // ErrLocationReadsAsOption refuses a location whose host or remote starts with
@@ -17,7 +18,8 @@ var ErrLocationReadsAsOption = errors.New("the host or rclone remote of a storag
 // where it reads as a command-line option: the host of an sftp location goes to
 // ssh and the remote of an rclone location to rclone, each as a plain argument.
 // No real host or rclone remote starts with a dash, so this takes nothing away
-// from a location that works.
+// from a location that works. An inline rclone remote that names a program to
+// start is refused as well.
 func CheckLocation(loc string) error {
 	loc = strings.TrimSpace(loc)
 	var refused bool
@@ -31,7 +33,11 @@ func CheckLocation(loc string) error {
 	case strings.HasPrefix(loc, "sftp:"):
 		refused = sftpShortHostReadsAsOption(strings.TrimPrefix(loc, "sftp:"))
 	case strings.HasPrefix(loc, "rclone:"):
-		refused = strings.HasPrefix(strings.TrimPrefix(loc, "rclone:"), "-")
+		remote := strings.TrimPrefix(loc, "rclone:")
+		if remotes.InlineCommand(remote) {
+			return fmt.Errorf("%w: %s", remotes.ErrCommand, redact.MaskCredentials(loc))
+		}
+		refused = strings.HasPrefix(remote, "-")
 	}
 	if refused {
 		return fmt.Errorf("%w: %s", ErrLocationReadsAsOption, redact.MaskCredentials(loc))
