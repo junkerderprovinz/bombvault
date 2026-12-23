@@ -57,7 +57,7 @@ fun TileSheet(c: AppController, close: () -> Unit) {
             val off = stringResource(R.string.ui_off)
             val other = Modifier.weight(1f).clearAndSetSemantics {}
             Row(horizontalArrangement = gap) {
-                Pad(GlimGlyphs.network, stringResource(R.string.ui_tile_wifi), stringResource(R.string.ui_on), true, other)
+                Pad(WifiGlyph, stringResource(R.string.ui_tile_wifi), stringResource(R.string.ui_on), true, other)
                 Pad(GlimGlyphs.moon, stringResource(R.string.ui_tile_dnd), off, false, other)
             }
             Row(horizontalArrangement = gap) {

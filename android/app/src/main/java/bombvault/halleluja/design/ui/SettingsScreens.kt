@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -25,9 +25,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.R
 import bombvault.halleluja.design.model.BatteryState
@@ -60,7 +62,6 @@ import io.github.junkerderprovinz.glimstone.glimFocusRing
 import io.github.junkerderprovinz.glimstone.glimOutline
 import io.github.junkerderprovinz.glimstone.glimSurface
 import io.github.junkerderprovinz.glimstone.glimTourTarget
-import io.github.junkerderprovinz.glimstone.glimType
 import io.github.junkerderprovinz.glimstone.hover
 
 /** How many dots stand for a hidden part of the key, which keeps its length to itself. */
@@ -117,7 +118,7 @@ private fun SettingsHome(c: AppController, host: HostState, tour: GlimTourState)
 
 /** A settings page as a tile of its own: its glyph in the accent, its name, what waits there and the way on. */
 @Composable
-private fun NavTile(name: String, glyph: GlimGlyphData, onClick: () -> Unit, modifier: Modifier = Modifier, end: @Composable RowScope.() -> Unit = {}) {
+private fun NavTile(name: String, glyph: GlimGlyphData, onClick: () -> Unit, modifier: Modifier = Modifier, end: @Composable RowScope.() -> Unit = {}) = Hued {
     val colors = GlimTheme.colors
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()
@@ -175,7 +176,7 @@ private fun ColumnScope.TimingFields(c: AppController) {
     }
     Reveal(t.rhythm == Rhythm.Every) {
         FormRow(stringResource(R.string.ui_sched_often)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically) {
                 NumberField(stringResource(R.string.ui_number), t.count) { c.setTiming(c.timing.copy(count = it)) }
                 Dropdown(
                     stringResource(R.string.ui_unit),
@@ -202,15 +203,15 @@ private fun KeyPage(c: AppController) = SubPage(c, stringResource(R.string.ui_se
     LaunchedEffect(Unit) { c.recovery.refresh() }
     val key by c.recovery.state.collectAsState()
     var shown by remember { mutableStateOf(false) }
-    GlimCard { PictureHead(GlimPictures.safe, stringResource(R.string.ui_key_paper), sub = stringResource(R.string.ui_key_intro)) }
+    GlimCard { PictureHead(GlimPictures.safe, stringResource(if (key.words.isEmpty()) R.string.ui_key_paper else R.string.ui_key_paper_words), sub = stringResource(R.string.ui_key_intro)) }
     if (!c.keyWritten) ClosableNotice(c, "key", stringResource(R.string.ui_key_notwritten))
     if (key.failed) GlimNotice(stringResource(R.string.ui_key_fail), tone = GlimNoticeTone.Fail)
-    Card(stringResource(R.string.ui_key_card)) {
+    Card(stringResource(if (key.words.isEmpty()) R.string.ui_key_card else R.string.ui_move_words)) {
         if (key.hex.isEmpty()) {
             repeat(2) { GlimSkeletonRow(index = it) }
         } else {
             KeyParts(key.words.ifEmpty { keyGroups(key.hex) }, shown)
-            Row(Modifier.fillMaxWidth().padding(top = GlimMetrics.space4), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4, Alignment.End)) {
+            CardActions {
                 if (shown) Btn(stringResource(R.string.ui_key_copy), GlimGlyphs.copy, c::copyKey)
                 Btn(stringResource(if (shown) R.string.ui_key_hide else R.string.ui_key_show), if (shown) GlimGlyphs.eyeOff else GlimGlyphs.eye, { shown = !shown })
             }
@@ -223,20 +224,31 @@ private fun KeyPage(c: AppController) = SubPage(c, stringResource(R.string.ui_se
     }
 }
 
+// The parts of a key stand in two columns, or in one where a part would lose its last digits.
 @Composable
 private fun KeyParts(parts: List<String>, shown: Boolean) {
     val c = GlimTheme.colors
-    parts.withIndex().chunked(2).forEach { row ->
-        Row(Modifier.fillMaxWidth().padding(vertical = GlimMetrics.space2), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-            row.forEach { (i, part) ->
-                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4)) {
-                    GlimText("${i + 1}", step = GlimTextStep.Meta, color = c.stoneTextMuted)
-                    Text(
-                        if (shown) part else "\u2022".repeat(DOTS),
-                        style = glimType(GlimMetrics.textBody, 0f, GlimType.medium, c.stoneText).copy(fontFamily = FontFamily.Monospace),
-                        maxLines = 1,
-                    )
-                }
+    Layout({
+        parts.forEachIndexed { i, part ->
+            Row(
+                Modifier.heightIn(min = 40.dp).glimSurface(c.stoneSurface2, glimOutline(c.shape.control)).padding(horizontal = GlimMetrics.space6),
+                horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                GlimText("${i + 1}", Modifier.widthIn(min = 18.dp), GlimTextStep.Meta, color = c.stoneTextMuted, textAlign = TextAlign.End)
+                GlimText(if (shown) part else "\u2022".repeat(DOTS), weight = GlimType.medium)
+            }
+        }
+    }, Modifier.fillMaxWidth()) { cells, constraints ->
+        val gap = GlimMetrics.space4.roundToPx()
+        val half = (constraints.maxWidth - gap) / 2
+        val columns = if (cells.all { it.maxIntrinsicWidth(Constraints.Infinity) <= half }) 2 else 1
+        val width = if (columns == 2) half else constraints.maxWidth
+        val rows = cells.map { it.measure(Constraints.fixedWidth(width)) }.chunked(columns)
+        layout(constraints.maxWidth, rows.sumOf { r -> r.maxOf { it.height } } + gap * (rows.size - 1)) {
+            var y = 0
+            rows.forEach { row ->
+                row.forEachIndexed { i, cell -> cell.placeRelative(i * (width + gap), y) }
+                y += row.maxOf { it.height } + gap
             }
         }
     }

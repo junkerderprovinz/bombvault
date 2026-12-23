@@ -7,11 +7,13 @@ import bombvault.halleluja.design.model.FilesModel
 import bombvault.halleluja.design.model.Hero
 import bombvault.halleluja.design.model.RestoreModel
 import bombvault.halleluja.design.model.ScheduleModel
+import bombvault.halleluja.design.model.ServerReport
 import bombvault.halleluja.design.model.phoneStore
 import bombvault.halleluja.design.model.readActivity
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -50,6 +52,13 @@ class ExampleTest {
     @Test
     fun noMoveFromAnOldPhoneIsUnderWay() = runBlocking {
         assertFalse(api.move().running)
+    }
+
+    @Test
+    fun bothServersSayWhatTheyAre() = example.servers.forEach {
+        val report = ServerReport(now, example.activity(it), example.about(it), example.status(it))
+        assertNotNull(report.kind)
+        assertNotNull(report.shielded)
     }
 
     @Test

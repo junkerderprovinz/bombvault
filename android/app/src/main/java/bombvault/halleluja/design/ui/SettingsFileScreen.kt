@@ -90,14 +90,14 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
                 FormRow(stringResource(R.string.ui_copies_folder), stringResource(R.string.ui_copies_folder_tip)) {
                     GlimText(copies.folder.ifEmpty { DownloadsShelf.FOLDER.trimEnd('/') }, color = GlimTheme.colors.stoneTextSub)
                 }
-                Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
+                CardActions {
                     if (copies.folder.isNotEmpty()) Btn(stringResource(R.string.ui_reset), GlimGlyphs.undo, { change { setFolder("", "") } })
                     Btn(stringResource(R.string.ui_copies_folder_pick), GlimGlyphs.folderOpen, c.host::pickCopyFolder)
                 }
             }
             PasswordBand(copies.locked)
-            Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
-                if (copies.locked) Btn(stringResource(R.string.ui_file_password_remove), GlimGlyphs.trash, { change { setPassword(null) } })
+            CardActions {
+                if (copies.locked) AskBtn(stringResource(R.string.ui_file_password_remove), GlimGlyphs.trash, stringResource(R.string.ui_remove_ask), { change { setPassword(null) } })
                 Btn(stringResource(if (copies.locked) R.string.ui_file_password_replace else R.string.ui_file_password_add), GlimGlyphs.key, { asking = true })
             }
             if (copies.locked) {
@@ -119,9 +119,9 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
                     tone = GlimNoticeTone.Fail, onDismiss = c.host.importing::cancel, dismissLabel = stringResource(R.string.ui_close),
                 )
             }
-            Row(Modifier.align(Alignment.End), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
-                Btn(stringResource(R.string.ui_file_export), GlimGlyphs.exportGlyph, { startExport(copies.locked, { exporting = true }) { c.host.exportSettings("") } })
+            CardActions {
                 Btn(stringResource(R.string.ui_file_import), GlimGlyphs.importGlyph, c.host::pickSettings)
+                Btn(stringResource(R.string.ui_file_export), GlimGlyphs.exportGlyph, { startExport(copies.locked, { exporting = true }) { c.host.exportSettings("") } })
             }
         }
     }
@@ -144,17 +144,18 @@ private fun CopiesBand(copies: CopiesView, onSwitch: (Boolean) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(GlimMetrics.space6),
     ) {
         SwitchRow(stringResource(R.string.ui_copies_on), copies.plan.on, onSwitch)
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space6)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(GlimMetrics.space3)) {
+        NameAndEnd({
+            Column(verticalArrangement = Arrangement.spacedBy(GlimMetrics.space3)) {
                 Moment(stringResource(R.string.ui_copies_latest), copies.made.firstOrNull()?.let { whenText(it.epochSecond) } ?: stringResource(R.string.ui_copies_none))
                 copies.next?.let { Moment(stringResource(R.string.ui_copies_next), whenText(it.epochSecond)) }
             }
+        }, {
             val kept = minOf(copies.made.size, copies.plan.keep)
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(GlimMetrics.space3)) {
                 Slots(kept, copies.plan.keep, copies.plan.on)
                 GlimText(stringResource(R.string.ui_copies_kept, kept, copies.plan.keep), step = GlimTextStep.Subline, color = c.stoneTextSub)
             }
-        }
+        }, Modifier.fillMaxWidth(), align = Alignment.Bottom)
     }
 }
 
@@ -268,7 +269,7 @@ private fun WordsSheet(c: AppController, error: PhraseError?) {
             stringResource(R.string.ui_file_words), fields, { fields = it }, null,
             fields.tooMany?.let { stringResource(R.string.ui_pair_err_count, it) } ?: error?.let { phraseError(it) },
         )
-        PasteWords(c, fields) { fields = it }
+        CardActions { PasteWords(c, fields) { fields = it } }
     }
 }
 

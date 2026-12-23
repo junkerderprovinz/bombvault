@@ -54,8 +54,8 @@
     <string name="ui_group_apps">앱</string>
     <string name="ui_group_phone">휴대폰</string>
     <string name="ui_tap_hold_hint">항목을 길게 누르면 선택돼요.</string>
-    <string name="ui_app_sub_backup">버전 %1$s, %2$s에 백업됨</string>
-    <string name="ui_app_sub_never">버전 %1$s, 아직 백업 안 됨</string>
+    <string name="ui_app_sub_backup">버전 %1$s · %2$s에 백업됨</string>
+    <string name="ui_app_sub_never">버전 %1$s · 아직 백업 안 됨</string>
     <string name="ui_app_out">백업에 포함 안 됨</string>
     <string name="ui_app_version">버전 %1$s</string>
     <string name="ui_wifi_name">Wi-Fi 네트워크</string>
@@ -108,7 +108,7 @@
     <string name="ui_job_failed">%1$s, 실패</string>
     <string name="ui_run_ok">성공</string>
     <string name="ui_run_failed">실패</string>
-    <string name="ui_run_sub">%1$s, %2$d분</string>
+    <string name="ui_run_sub">%1$s · %2$d분</string>
     <string name="ui_server_unreach">%1$s이(가) 응답하지 않아요. 기기가 켜져 있고 같은 네트워크에 있는지 확인해 주세요.</string>
     <string name="ui_open_window">전체 화면 열기</string>
     <string name="ui_set_storage">저장 위치</string>
@@ -126,9 +126,9 @@
     <string name="ui_rep_week">일주일에 한 번</string>
     <string name="ui_stor_now">현재</string>
     <string name="ui_stor_new">새 위치</string>
-    <string name="ui_stor_phone">이 휴대폰에</string>
-    <string name="ui_stor_net">네트워크에</string>
-    <string name="ui_stor_cloud">클라우드에</string>
+    <string name="ui_stor_phone">휴대폰</string>
+    <string name="ui_stor_net">네트워크</string>
+    <string name="ui_stor_cloud">클라우드</string>
     <string name="ui_stor_obj">오브젝트 스토리지</string>
     <string name="ui_stor_phone_name">휴대폰 저장공간</string>
     <string name="ui_stor_free">%1$s 남음</string>
@@ -178,7 +178,7 @@
     <string name="ui_unpaired">%1$s 페어링을 해제했어요</string>
     <string name="ui_server_none_sub">휴대폰을 서버나 NAS의 BombVault와 페어링하면 여기서 제어할 수 있어요.</string>
     <string name="ui_pair_intro">인스턴스의 열두 단어를 입력하거나 QR 코드를 스캔해 주세요. 둘 다 서버나 NAS의 BombVault에서 설정, 페어링에 있어요.</string>
-    <string name="ui_pair_phrase">문구</string>
+    <string name="ui_pair_phrase">페어링 문구</string>
     <string name="ui_pair_paste">붙여넣기</string>
     <string name="ui_pair_go">페어링</string>
     <string name="ui_pair_busy">인스턴스를 찾는 중</string>
@@ -642,6 +642,24 @@
     <string name="ui_plans_tip">기본 플랜은 여기서 고른 모든 것을 일정에 따라 백업해요. 다른 플랜은 일부만 백업하거나 정리하고, 각자 자기 일정에 따라 돌아가요.</string>
     <string name="ui_quick_done">완료</string>
     <string name="ui_inst_seen">마지막 확인 %1$s</string>
+    <string name="ui_yes">예</string>
+    <string name="ui_no">아니요</string>
+    <string name="ui_add">추가</string>
+    <string name="ui_stand_title">%1$s 백업</string>
+    <string name="ui_stand_by">시작 방식</string>
+    <string name="ui_stand_open">백업 열기</string>
+    <string name="ui_protected_tip">보호된 백업은 정리할 때도 항상 남아요.</string>
+    <string name="ui_quick_back_tip">이 앱들이 휴대폰에 없어요.</string>
+    <string name="ui_quick_newer_tip">백업에 이 앱들의 새 버전이 있어요.</string>
+    <string name="ui_hero_fresh">방금 백업했어요</string>
+    <string name="ui_started">%1$s 시작됨</string>
+    <string name="ui_since">%1$s부터 연결됨</string>
+    <string name="ui_gone_since">%1$s부터 연결 불가</string>
+    <string name="ui_kind_container">컨테이너</string>
+    <string name="ui_kind_server">서버</string>
+    <string name="ui_kind_desktop">데스크톱 앱</string>
+    <string name="ui_restore_what">무엇을 되돌릴까요?</string>
+    <string name="ui_key_paper_words">열두 단어를 종이에 적어 주세요</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">앱 %2$d개 중 %1$d개 선택됨</item>
     </plurals>

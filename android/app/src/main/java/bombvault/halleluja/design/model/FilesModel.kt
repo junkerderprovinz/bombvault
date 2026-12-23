@@ -1,21 +1,22 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.EngineApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.Normalizer
 
-/** A folder in the backup: the engine's file set, its path below shared storage and what it holds. */
-data class Folder(val id: String, val set: String, val path: String, val bytes: Long = 0, val lastBackup: Long = 0) {
+/** A folder in the backup: the engine's file set, its path below shared storage and what it holds, or null until that is counted. */
+data class Folder(val id: String, val set: String, val path: String, val bytes: Long? = null, val lastBackup: Long = 0) {
     val name: String get() = path.substringAfterLast('/')
 }
 
 /** The folders of shared storage that go into the backup, each a file set of the engine. */
 class FilesModel(private val api: EngineApi, private val root: File) {
-    /** Walks every folder for its size, so it belongs off the main thread. */
-    suspend fun folders(): List<Folder> = api.fileSets().map {
-        val path = it.path.trim('/')
-        Folder(it.id, it.name, path, File(root, path).walkTopDown().filter(File::isFile).sumOf(File::length), it.lastBackup)
-    }
+    suspend fun folders(): List<Folder> = api.fileSets().map { Folder(it.id, it.name, it.path.trim('/'), lastBackup = it.lastBackup) }
+
+    /** Walks [folder] for its size, which takes a while with many photos in it. */
+    suspend fun size(folder: Folder): Long = withContext(Dispatchers.IO) { File(root, folder.path).walkTopDown().filter(File::isFile).sumOf(File::length) }
 
     /** Takes the folder at [path] into the backup, or returns false when it is in there. */
     suspend fun add(path: List<String>, repo: String): Boolean {

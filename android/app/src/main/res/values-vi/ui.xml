@@ -54,8 +54,8 @@
     <string name="ui_group_apps">Ứng dụng</string>
     <string name="ui_group_phone">Điện thoại</string>
     <string name="ui_tap_hold_hint">Nhấn giữ một mục để chọn.</string>
-    <string name="ui_app_sub_backup">Phiên bản %1$s, đã sao lưu %2$s</string>
-    <string name="ui_app_sub_never">Phiên bản %1$s, chưa sao lưu</string>
+    <string name="ui_app_sub_backup">Phiên bản %1$s · đã sao lưu %2$s</string>
+    <string name="ui_app_sub_never">Phiên bản %1$s · chưa sao lưu</string>
     <string name="ui_app_out">Không có trong bản sao lưu</string>
     <string name="ui_app_version">Phiên bản %1$s</string>
     <string name="ui_wifi_name">Mạng Wi-Fi</string>
@@ -108,7 +108,7 @@
     <string name="ui_job_failed">%1$s, không thành công</string>
     <string name="ui_run_ok">Thành công</string>
     <string name="ui_run_failed">Không thành công</string>
-    <string name="ui_run_sub">%1$s, %2$d phút</string>
+    <string name="ui_run_sub">%1$s · %2$d phút</string>
     <string name="ui_server_unreach">%1$s không phản hồi. Kiểm tra xem thiết bị có bật và cùng mạng không.</string>
     <string name="ui_open_window">Mở giao diện đầy đủ</string>
     <string name="ui_set_storage">Nơi lưu trữ</string>
@@ -126,9 +126,9 @@
     <string name="ui_rep_week">Mỗi tuần một lần</string>
     <string name="ui_stor_now">Bây giờ</string>
     <string name="ui_stor_new">Nơi mới</string>
-    <string name="ui_stor_phone">Trên điện thoại này</string>
-    <string name="ui_stor_net">Trên mạng</string>
-    <string name="ui_stor_cloud">Trên đám mây</string>
+    <string name="ui_stor_phone">Điện thoại</string>
+    <string name="ui_stor_net">Mạng</string>
+    <string name="ui_stor_cloud">Đám mây</string>
     <string name="ui_stor_obj">Lưu trữ đối tượng</string>
     <string name="ui_stor_phone_name">Bộ nhớ điện thoại</string>
     <string name="ui_stor_free">Còn trống %1$s</string>
@@ -178,7 +178,7 @@
     <string name="ui_unpaired">Đã hủy ghép nối %1$s</string>
     <string name="ui_server_none_sub">Ghép nối điện thoại với BombVault trên máy chủ hoặc NAS của bạn rồi điều khiển nó từ đây.</string>
     <string name="ui_pair_intro">Nhập mười hai từ của bản cài đặt hoặc quét mã QR của nó. Bạn sẽ thấy cả hai trong BombVault trên máy chủ hoặc NAS của bạn, ở Cài đặt, Ghép nối.</string>
-    <string name="ui_pair_phrase">Cụm từ</string>
+    <string name="ui_pair_phrase">Cụm từ ghép nối</string>
     <string name="ui_pair_paste">Dán</string>
     <string name="ui_pair_go">Ghép nối</string>
     <string name="ui_pair_busy">Đang tìm bản cài đặt</string>
@@ -642,6 +642,24 @@
     <string name="ui_plans_tip">Kế hoạch chính sao lưu mọi thứ bạn chọn ở đây theo lịch của nó. Các kế hoạch khác chỉ sao lưu một phần, hoặc dọn dẹp, mỗi kế hoạch theo lịch riêng.</string>
     <string name="ui_quick_done">Xong</string>
     <string name="ui_inst_seen">Thấy lần cuối %1$s</string>
+    <string name="ui_yes">Có</string>
+    <string name="ui_no">Không</string>
+    <string name="ui_add">Thêm</string>
+    <string name="ui_stand_title">Bản sao lưu %1$s</string>
+    <string name="ui_stand_by">Khởi chạy bởi</string>
+    <string name="ui_stand_open">Mở bản sao lưu</string>
+    <string name="ui_protected_tip">Bản sao lưu được bảo vệ luôn được giữ lại khi dọn dẹp.</string>
+    <string name="ui_quick_back_tip">Điện thoại chưa có các ứng dụng này.</string>
+    <string name="ui_quick_newer_tip">Bản sao lưu có phiên bản mới hơn của các ứng dụng này.</string>
+    <string name="ui_hero_fresh">Vừa sao lưu xong</string>
+    <string name="ui_started">Bắt đầu %1$s</string>
+    <string name="ui_since">Đã kết nối từ %1$s</string>
+    <string name="ui_gone_since">Không thể truy cập từ %1$s</string>
+    <string name="ui_kind_container">Container</string>
+    <string name="ui_kind_server">Máy chủ</string>
+    <string name="ui_kind_desktop">Ứng dụng máy tính</string>
+    <string name="ui_restore_what">Cần khôi phục những gì?</string>
+    <string name="ui_key_paper_words">Ghi mười hai từ ra giấy</string>
     <plurals name="ui_marks_apps">
         <item quantity="other">Đã chọn %1$d trên %2$d ứng dụng</item>
     </plurals>

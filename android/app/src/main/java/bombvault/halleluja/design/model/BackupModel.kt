@@ -5,11 +5,9 @@ import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.EngineRefused
 import bombvault.halleluja.design.engine.PhoneRun
 import bombvault.halleluja.design.engine.Run
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.withContext
 
 data class BackupUi(
     val hero: Hero = Hero.NoStorage,
@@ -22,6 +20,8 @@ data class BackupUi(
     val lastEnd: Long = 0,
     /** The last backup that ended, or null before the first. */
     val last: PhoneRun? = null,
+    /** The backup that goes on now, once the engine has noted it. */
+    val going: PhoneRun? = null,
     val loaded: Boolean = false,
     /** The engine's own words when it could not be asked. */
     val problem: String? = null,
@@ -57,7 +57,7 @@ class BackupModel(
             val runs = or(emptyList()) { api.runs() }
             val filesRunning = runs.filter { it.running && it.domain == "files" && it.kind == "backup" }.map { it.target }
             val wifi = or(ui.value.wifiSaved) { api.wifi().saved }
-            val phoneRuns = or(listOfNotNull(ui.value.last)) { api.phoneRuns() }
+            val phoneRuns = or(listOfNotNull(ui.value.going, ui.value.last)) { api.phoneRuns() }
             val ended = phoneRuns.lastBackup()
             val lastEnd = maxOf(ui.value.lastEnd, runs.maxOfOrNull { it.finishedAt } ?: 0, phoneRuns.maxOfOrNull { it.finishedAt } ?: 0)
             // A plan may have run while the app was open.
@@ -73,7 +73,7 @@ class BackupModel(
             )
             ui.update {
                 it.copy(
-                    hero = hero, run = status.run, apps = apps, lastBackup = last, lastEnd = lastEnd, last = ended, loaded = true, problem = null,
+                    hero = hero, run = status.run, apps = apps, lastBackup = last, lastEnd = lastEnd, last = ended, going = phoneRuns.firstOrNull { it.kind == "backup" && it.running }, loaded = true, problem = null,
                     root = status.root, excluded = store.excluded, withoutPermissions = store.withoutPermissions, wifiSaved = wifi, filesRunning = filesRunning,
                 )
             }
@@ -82,10 +82,16 @@ class BackupModel(
         }
     }
 
-    /** Reads the folders of the backup with their sizes. */
+    /** Reads the folders of the backup, with the sizes that are known. */
     suspend fun loadFolders() {
-        val folders = or(ui.value.folders) { withContext(Dispatchers.IO) { files.folders() } }
-        ui.update { it.copy(folders = folders) }
+        val folders = or(ui.value.folders) { files.folders() }
+        ui.update { old -> old.copy(folders = folders.map { f -> f.copy(bytes = old.folders.firstOrNull { it.path == f.path }?.bytes) }) }
+    }
+
+    /** Counts what each folder of the backup holds. */
+    suspend fun measureFolders() = ui.value.folders.forEach { folder ->
+        val bytes = files.size(folder)
+        ui.update { old -> old.copy(folders = old.folders.map { if (it.path == folder.path) it.copy(bytes = bytes) else it }) }
     }
 
     suspend fun addFolder(path: List<String>): Boolean = files.add(path, store.storage?.repo ?: "").also { loadFolders() }
