@@ -4677,7 +4677,6 @@ const sv: Partial<Translations> = {
   "tile.sidebar.showHint": "Visar sidan som en post i sidofältet. Den ställs då in där, här finns bara dess brytare och vägen till sidan kvar.",
   "tile.instances.modules": "Flera servrar",
   "tile.instances.modulesHint": "Valfritt. Med två servrar har du en kopia utanför huset, helt utan moln.",
-  "tile.instances.none": "Inget är påslaget än",
   "tile.look.title": "Utseende",
   "tile.look.hint": "BombVault sparar utseendet på servern. En webbläsare som kommer hit för första gången tar över det, tillsammans med ordningen på inställningssidorna.",
   "tile.look.order": "Ordning på inställningssidorna",

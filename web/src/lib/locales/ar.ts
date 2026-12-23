@@ -4678,7 +4678,6 @@ const ar: Partial<Translations> = {
   "tile.sidebar.showHint": "تعرض الصفحة كعنصر في الشريط الجانبي. وتُضبط حينها هناك؛ ولا يبقى هنا سوى مفاتيحها والطريق إلى الصفحة.",
   "tile.instances.modules": "عدة خوادم",
   "tile.instances.modulesHint": "اختياري. مع خادمين تتوفر نسخة خارج المنزل، دون أي سحابة.",
-  "tile.instances.none": "لم يُفعَّل أي شيء بعد",
   "tile.look.title": "المظهر",
   "tile.look.hint": "يحفظ BombVault المظهر على الخادم. والمتصفح الذي يأتي إلى هنا لأول مرة يتبنّاه مع ترتيب صفحات الإعدادات.",
   "tile.look.order": "ترتيب صفحات الإعدادات",

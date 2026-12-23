@@ -4677,7 +4677,6 @@ const tr: Partial<Translations> = {
   "tile.sidebar.showHint": "Sayfayı kenar çubuğunda bir giriş olarak gösterir. Ayarı o zaman orada yapılır; burada yalnızca anahtarları ve sayfaya giden yol kalır.",
   "tile.instances.modules": "Birden çok sunucu",
   "tile.instances.modulesHint": "İsteğe bağlı. İki sunucuyla bulut olmadan da site dışında bir kopyan olur.",
-  "tile.instances.none": "Henüz hiçbir şey açık değil",
   "tile.look.title": "Görünüm",
   "tile.look.hint": "BombVault görünümü sunucuda saklar. Buraya ilk kez gelen bir tarayıcı, ayar sayfalarının sırasıyla birlikte bunu devralır.",
   "tile.look.order": "Ayar sayfalarının sırası",

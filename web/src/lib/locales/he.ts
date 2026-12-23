@@ -4677,7 +4677,6 @@ const he: Partial<Translations> = {
   "tile.sidebar.showHint": "מציג את הדף כפריט בסרגל הצד. אז הוא מוגדר שם; כאן נשארים רק המתגים שלו והדרך אליו.",
   "tile.instances.modules": "כמה שרתים",
   "tile.instances.modulesHint": "אופציונלי. עם שני שרתים יש עותק מחוץ לבית, בלי ענן בכלל.",
-  "tile.instances.none": "עוד לא הופעל דבר",
   "tile.look.title": "מראה",
   "tile.look.hint": "BombVault שומר את המראה בשרת. דפדפן שמגיע לכאן בפעם הראשונה מאמץ אותו, יחד עם סדר דפי ההגדרות.",
   "tile.look.order": "סדר דפי ההגדרות",

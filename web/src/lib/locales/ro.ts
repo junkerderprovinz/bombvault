@@ -4678,7 +4678,6 @@ const ro: Partial<Translations> = {
   "tile.sidebar.showHint": "Arată pagina ca intrare în bara laterală. Se configurează atunci acolo; aici rămân doar comutatoarele ei și drumul spre pagină.",
   "tile.instances.modules": "Mai multe servere",
   "tile.instances.modulesHint": "Opțional. Cu două servere ai o copie în afara casei, complet fără cloud.",
-  "tile.instances.none": "Încă nimic pornit",
   "tile.look.title": "Aspect",
   "tile.look.hint": "BombVault păstrează aspectul pe server. Un browser care vine aici pentru prima dată îl preia, împreună cu ordinea paginilor de setări.",
   "tile.look.order": "Ordinea paginilor de setări",

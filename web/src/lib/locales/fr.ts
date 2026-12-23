@@ -4677,7 +4677,6 @@ const fr: Partial<Translations> = {
   "tile.sidebar.showHint": "Affiche la page comme une entrée de la barre latérale. Elle se règle alors là-bas ; ici ne restent que ses interrupteurs et le chemin vers la page.",
   "tile.instances.modules": "Plusieurs serveurs",
   "tile.instances.modulesHint": "Facultatif. Avec deux serveurs, vous avez une copie hors site, sans aucun cloud.",
-  "tile.instances.none": "Rien n'est encore activé",
   "tile.look.title": "Apparence",
   "tile.look.hint": "BombVault conserve l'apparence sur le serveur. Un navigateur qui vient ici pour la première fois la reprend, avec l'ordre des pages de paramètres.",
   "tile.look.order": "Ordre des pages de paramètres",

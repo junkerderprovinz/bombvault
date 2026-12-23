@@ -4677,7 +4677,6 @@ const nl: Partial<Translations> = {
   "tile.sidebar.showHint": "Toont de pagina als item in de zijbalk. Ze wordt dan daar ingesteld; alleen de schakelaars en de weg naar de pagina blijven hier.",
   "tile.instances.modules": "Meerdere servers",
   "tile.instances.modulesHint": "Optioneel. Met twee servers heb je een kopie buitenshuis, helemaal zonder cloud.",
-  "tile.instances.none": "Nog niets ingeschakeld",
   "tile.look.title": "Uiterlijk",
   "tile.look.hint": "BombVault bewaart het uiterlijk op de server. Een browser die hier voor het eerst komt, neemt het over, samen met de volgorde van de instellingenpagina's.",
   "tile.look.order": "Volgorde van de instellingenpagina's",

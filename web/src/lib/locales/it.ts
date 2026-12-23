@@ -4677,7 +4677,6 @@ const it: Partial<Translations> = {
   "tile.sidebar.showHint": "Mostra la pagina come voce nella barra laterale. Da lì viene poi configurata; qui restano solo i suoi interruttori e la via per raggiungerla.",
   "tile.instances.modules": "Più server",
   "tile.instances.modulesHint": "Facoltativo. Con due server hai una copia off-site, senza alcun cloud.",
-  "tile.instances.none": "Ancora nulla di attivo",
   "tile.look.title": "Aspetto",
   "tile.look.hint": "BombVault conserva l'aspetto sul server. Un browser che arriva qui per la prima volta lo adotta, insieme all'ordine delle pagine delle impostazioni.",
   "tile.look.order": "Ordine delle pagine delle impostazioni",

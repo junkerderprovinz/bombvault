@@ -4668,7 +4668,6 @@ const zh: Partial<Translations> = {
   "tile.sidebar.showHint": "将该页面作为一项显示在侧边栏。之后在那里设置，这里只保留它的开关和通往该页面的入口。",
   "tile.instances.modules": "多台服务器",
   "tile.instances.modulesHint": "可选。有两台服务器，就能在异地保留一份副本，完全不需要云。",
-  "tile.instances.none": "尚未开启任何内容",
   "tile.look.title": "外观",
   "tile.look.hint": "BombVault 把外观保存在服务器上。第一次来到这里的浏览器会沿用它，连同设置页面的顺序。",
   "tile.look.order": "设置页面的顺序",

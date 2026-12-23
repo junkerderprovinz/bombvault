@@ -4672,7 +4672,6 @@ const sl: Partial<Translations> = {
   "tile.sidebar.showHint": "Prikaže stran kot vnos v stranski vrstici. Nastavlja se potem tam, tukaj ostanejo le njena stikala in pot do strani.",
   "tile.instances.modules": "Več strežnikov",
   "tile.instances.modulesHint": "Izbirno. Z dvema strežnikoma imaš kopijo na drugi lokaciji, povsem brez oblaka.",
-  "tile.instances.none": "Še nič ni vklopljeno",
   "tile.look.title": "Videz",
   "tile.look.hint": "BombVault shrani videz na strežniku. Brskalnik, ki je tu prvič, ga prevzame skupaj z vrstnim redom strani nastavitev.",
   "tile.look.order": "Vrstni red strani nastavitev",

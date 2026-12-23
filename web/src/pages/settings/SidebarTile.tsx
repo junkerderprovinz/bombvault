@@ -28,11 +28,11 @@ export function PinRow({ pin, hueIndex }: { pin: NavPin; hueIndex?: number }) {
 interface PageLink {
   to: string;
   label: string;
-  sub: string;
+  sub?: string;
   glyph: ReactNode;
 }
 
-/** PageLinkRow names a page, says in a line what stands there and opens it. */
+/** PageLinkRow names a page and opens it, with a line on what stands there. */
 export function PageLinkRow({ to, label, sub, glyph }: PageLink) {
   const { t } = useT();
   const navigate = useNavigate();
@@ -43,7 +43,7 @@ export function PageLinkRow({ to, label, sub, glyph }: PageLink) {
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-sm font-semibold text-stone-text">{label}</span>
-        <span className="text-xs text-stone-textMuted wrap-break-word">{sub}</span>
+        {sub && <span className="text-xs text-stone-textMuted wrap-break-word">{sub}</span>}
       </div>
       {/* The page may be out of the sidebar, and then this is the way to it
           that What's new marks. */}

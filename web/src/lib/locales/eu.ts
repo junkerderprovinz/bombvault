@@ -4687,7 +4687,6 @@ const eu: Partial<Translations> = {
   "tile.sidebar.showHint": "Orria alboko barrako sarrera gisa erakusten du. Orduan han konfiguratzen da; hemen haren etengailuak eta orrira doan bidea baino ez dira geratzen.",
   "tile.instances.modules": "Zerbitzari anitz",
   "tile.instances.modulesHint": "Aukerakoa. Bi zerbitzarirekin etxetik kanpoko kopia bat duzu, hodeirik gabe.",
-  "tile.instances.none": "Oraindik ezer ez dago aktibatuta",
   "tile.look.title": "Itxura",
   "tile.look.hint": "BombVaultek itxura zerbitzarian gordetzen du. Hona lehen aldiz datorren nabigatzaileak hartzen du, ezarpen-orrien ordenarekin batera.",
   "tile.look.order": "Ezarpen-orrien ordena",

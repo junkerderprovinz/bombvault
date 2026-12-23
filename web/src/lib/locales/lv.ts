@@ -4687,7 +4687,6 @@ const lv: Partial<Translations> = {
   "tile.sidebar.showHint": "Parāda lapu kā ierakstu sānjoslā. Tad tā tiek iestatīta tur, šeit paliek tikai tās slēdži un ceļš uz lapu.",
   "tile.instances.modules": "Vairāki serveri",
   "tile.instances.modulesHint": "Neobligāti. Ar diviem serveriem jums ir attālināta kopija bez mākoņa.",
-  "tile.instances.none": "Vēl nekas nav ieslēgts",
   "tile.look.title": "Izskats",
   "tile.look.hint": "BombVault izskatu glabā serverī. Pārlūks, kas šeit ierodas pirmo reizi, to pārņem kopā ar iestatījumu lapu secību.",
   "tile.look.order": "Iestatījumu lapu secība",

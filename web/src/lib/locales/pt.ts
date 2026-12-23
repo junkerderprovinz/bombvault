@@ -4677,7 +4677,6 @@ const pt: Partial<Translations> = {
   "tile.sidebar.showHint": "Mostra a página como uma entrada na barra lateral. Passa então a ser configurada aí; aqui ficam apenas os seus interruptores e o caminho para a página.",
   "tile.instances.modules": "Vários servidores",
   "tile.instances.modulesHint": "Opcional. Com dois servidores, tem uma cópia fora de casa, sem qualquer nuvem.",
-  "tile.instances.none": "Ainda nada ligado",
   "tile.look.title": "Aspeto",
   "tile.look.hint": "O BombVault guarda o aspeto no servidor. Um navegador que aqui chega pela primeira vez adota-o, juntamente com a ordem das páginas de definições.",
   "tile.look.order": "Ordem das páginas de definições",

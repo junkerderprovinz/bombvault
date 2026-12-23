@@ -4668,7 +4668,6 @@ const ja: Partial<Translations> = {
   "tile.sidebar.showHint": "このページをサイドバーの項目として表示します。設定はそちらで行い、ここにはスイッチとページへの導線だけが残ります。",
   "tile.instances.modules": "複数のサーバー",
   "tile.instances.modulesHint": "任意です。サーバーを2台使うと、クラウドを使わずにオフサイトのコピーを持てます。",
-  "tile.instances.none": "まだ何もオンになっていません",
   "tile.look.title": "外観",
   "tile.look.hint": "BombVault は外観をサーバーに保存します。初めてここに来たブラウザーは、設定ページの並び順とともにそれを引き継ぎます。",
   "tile.look.order": "設定ページの並び順",

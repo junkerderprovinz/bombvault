@@ -4677,7 +4677,6 @@ const fi: Partial<Translations> = {
   "tile.sidebar.showHint": "Näyttää sivun merkintänä sivupalkissa. Silloin se asetetaan siellä, tänne jäävät vain sen kytkimet ja reitti sivulle.",
   "tile.instances.modules": "Useita palvelimia",
   "tile.instances.modulesHint": "Valinnainen. Kahdella palvelimella saat kopion toiseen paikkaan ilman pilveä.",
-  "tile.instances.none": "Mitään ei ole vielä kytketty päälle",
   "tile.look.title": "Ulkoasu",
   "tile.look.hint": "BombVault tallentaa ulkoasun palvelimelle. Selain, joka tulee tänne ensimmäistä kertaa, ottaa sen käyttöön asetussivujen järjestyksen kanssa.",
   "tile.look.order": "Asetussivujen järjestys",

@@ -4675,7 +4675,6 @@ const pl: Partial<Translations> = {
   "tile.sidebar.showHint": "Pokazuje stronę jako wpis na pasku bocznym. Ustawia się ją wtedy tam; tutaj zostają tylko jej przełączniki i droga do strony.",
   "tile.instances.modules": "Wiele serwerów",
   "tile.instances.modulesHint": "Opcjonalnie. Przy dwóch serwerach masz kopię poza domem, całkiem bez chmury.",
-  "tile.instances.none": "Nic jeszcze nie jest włączone",
   "tile.look.title": "Wygląd",
   "tile.look.hint": "BombVault przechowuje wygląd na serwerze. Przeglądarka, która trafia tu po raz pierwszy, przejmuje go razem z kolejnością stron ustawień.",
   "tile.look.order": "Kolejność stron ustawień",

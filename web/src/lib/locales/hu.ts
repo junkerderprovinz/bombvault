@@ -4678,7 +4678,6 @@ const hu: Partial<Translations> = {
   "tile.sidebar.showHint": "Az oldalt elemként mutatja az oldalsávban. Ott lehet beállítani, itt csak a kapcsolói és az oda vezető út marad.",
   "tile.instances.modules": "Több szerver",
   "tile.instances.modulesHint": "Opcionális. Két szerverrel telephelyen kívüli másolatod van, felhő nélkül.",
-  "tile.instances.none": "Még nincs semmi bekapcsolva",
   "tile.look.title": "Megjelenés",
   "tile.look.hint": "A BombVault a kiszolgálón tárolja a megjelenést. Az a böngésző, amely először jár itt, átveszi, a beállítási oldalak sorrendjével együtt.",
   "tile.look.order": "A beállítási oldalak sorrendje",

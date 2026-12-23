@@ -13,16 +13,10 @@ const MODULES = [
 export function InstancesPage() {
   const { t } = useT();
   const { settings, fieldPulse, toggleDomainEnabled, domainToggleBusy, domainToggleShake } = useSettings();
-  const on = MODULES.filter((m) => settings[m.key]).map((m) => t(m.label));
 
   return (
     <Card title={t("tile.instances.modules")} hint={t("tile.instances.modulesHint")} hueIndex={0}>
-      <PageLinkRow
-        to="/instances"
-        label={t("instances.title")}
-        sub={on.length > 0 ? on.join(", ") : t("tile.instances.none")}
-        glyph={<IconFleet />}
-      />
+      <PageLinkRow to="/instances" label={t("instances.title")} glyph={<IconFleet />} />
       {MODULES.map((m, i) => (
         <ToggleRow
           key={m.key}

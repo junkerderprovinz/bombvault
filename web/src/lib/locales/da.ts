@@ -4677,7 +4677,6 @@ const da: Partial<Translations> = {
   "tile.sidebar.showHint": "Viser siden som en post i sidepanelet. Den sættes så op dér; her bliver kun dens kontakter og vejen til siden.",
   "tile.instances.modules": "Flere servere",
   "tile.instances.modulesHint": "Valgfrit. Med to servere har du en kopi uden for huset, helt uden cloud.",
-  "tile.instances.none": "Intet er slået til endnu",
   "tile.look.title": "Udseende",
   "tile.look.hint": "BombVault gemmer udseendet på serveren. En browser, der kommer her for første gang, overtager det sammen med rækkefølgen af indstillingssiderne.",
   "tile.look.order": "Rækkefølgen af indstillingssiderne",

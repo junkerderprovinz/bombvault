@@ -4687,7 +4687,6 @@ const ms: Partial<Translations> = {
   "tile.sidebar.showHint": "Memaparkan halaman sebagai entri dalam bar sisi. Ia kemudian ditetapkan di sana; hanya suisnya dan laluan ke halaman kekal di sini.",
   "tile.instances.modules": "Berbilang pelayan",
   "tile.instances.modulesHint": "Pilihan. Dengan dua pelayan, anda mempunyai salinan di luar tapak tanpa awan sama sekali.",
-  "tile.instances.none": "Belum ada apa-apa yang dihidupkan",
   "tile.look.title": "Penampilan",
   "tile.look.hint": "BombVault menyimpan penampilan pada pelayan. Pelayar yang datang ke sini buat kali pertama akan mengambilnya, bersama susunan halaman tetapan.",
   "tile.look.order": "Susunan halaman tetapan",

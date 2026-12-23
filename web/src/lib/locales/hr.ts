@@ -4687,7 +4687,6 @@ const hr: Partial<Translations> = {
   "tile.sidebar.showHint": "Prikazuje stranicu kao stavku u bočnoj traci. Tada se postavlja ondje; ovdje ostaju samo njezini prekidači i put do stranice.",
   "tile.instances.modules": "Više poslužitelja",
   "tile.instances.modulesHint": "Neobavezno. S dva poslužitelja imate kopiju izvan kuće, bez ikakvog oblaka.",
-  "tile.instances.none": "Još ništa nije uključeno",
   "tile.look.title": "Izgled",
   "tile.look.hint": "BombVault izgled čuva na poslužitelju. Preglednik koji ovamo dolazi prvi put preuzima ga zajedno s redoslijedom stranica postavki.",
   "tile.look.order": "Redoslijed stranica postavki",

@@ -4675,7 +4675,6 @@ const es: Partial<Translations> = {
   "tile.sidebar.showHint": "Muestra la página como entrada en la barra lateral. Se configura entonces allí; aquí solo quedan sus interruptores y el acceso a la página.",
   "tile.instances.modules": "Varios servidores",
   "tile.instances.modulesHint": "Opcional. Con dos servidores tienes una copia fuera de casa, sin nube alguna.",
-  "tile.instances.none": "Todavía no hay nada activado",
   "tile.look.title": "Aspecto",
   "tile.look.hint": "BombVault guarda el aspecto en el servidor. Un navegador que entra por primera vez lo adopta, junto con el orden de las páginas de ajustes.",
   "tile.look.order": "Orden de las páginas de ajustes",

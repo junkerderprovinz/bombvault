@@ -180,14 +180,6 @@ describe("the Instances tile", () => {
     expect(toggleDomainEnabled).toHaveBeenCalledWith("receiverEnabled", true);
   });
 
-  it("says which modules are on in the row that opens the page", async () => {
-    await renderTile(InstancesPage, settings({ fleetEnabled: true, pullEnabled: true }));
-    expect(screen.getByText(`${en["instances.title"]}, ${en["pull.title"]}`)).toBeTruthy();
-    cleanup();
-    await renderTile(InstancesPage);
-    expect(screen.getByText(en["tile.instances.none"])).toBeTruthy();
-  });
-
   it("opens the Instances page and leaves Pairing to its own tile", async () => {
     await renderTile(InstancesPage);
     expect(screen.queryByRole("link", { name: en["pairing.title"] })).toBeNull();

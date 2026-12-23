@@ -4687,7 +4687,6 @@ const lt: Partial<Translations> = {
   "tile.sidebar.showHint": "Rodo puslapį kaip įrašą šoninėje juostoje. Tada jis nustatomas ten, čia lieka tik jo jungikliai ir kelias į puslapį.",
   "tile.instances.modules": "Keli serveriai",
   "tile.instances.modulesHint": "Neprivaloma. Su dviem serveriais turi nuotolinę kopiją be jokio debesies.",
-  "tile.instances.none": "Dar nieko neįjungta",
   "tile.look.title": "Išvaizda",
   "tile.look.hint": "BombVault išvaizdą saugo serveryje. Naršyklė, kuri čia apsilanko pirmą kartą, ją perima kartu su nustatymų puslapių tvarka.",
   "tile.look.order": "Nustatymų puslapių tvarka",

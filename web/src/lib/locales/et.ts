@@ -4687,7 +4687,6 @@ const et: Partial<Translations> = {
   "tile.sidebar.showHint": "Näitab lehte külgribal kirjena. Seejärel seadistatakse seda seal; siia jäävad ainult selle lülitid ja tee lehele.",
   "tile.instances.modules": "Mitu serverit",
   "tile.instances.modulesHint": "Valikuline. Kahe serveriga on sul koopia kodust väljas, ilma pilveta.",
-  "tile.instances.none": "Midagi pole veel sisse lülitatud",
   "tile.look.title": "Välimus",
   "tile.look.hint": "BombVault hoiab välimust serveris. Brauser, mis tuleb siia esimest korda, võtab selle üle koos seadete lehtede järjekorraga.",
   "tile.look.order": "Seadete lehtede järjekord",

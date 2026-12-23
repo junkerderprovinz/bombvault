@@ -4675,7 +4675,6 @@ const cs: Partial<Translations> = {
   "tile.sidebar.showHint": "Zobrazí stránku jako položku v postranním panelu. Nastavuje se pak tam; tady zůstanou jen její přepínače a cesta na stránku.",
   "tile.instances.modules": "Více serverů",
   "tile.instances.modulesHint": "Volitelné. Se dvěma servery máš kopii mimo domov, úplně bez cloudu.",
-  "tile.instances.none": "Zatím není nic zapnuto",
   "tile.look.title": "Vzhled",
   "tile.look.hint": "BombVault ukládá vzhled na serveru. Prohlížeč, který sem přijde poprvé, jej převezme spolu s pořadím stránek nastavení.",
   "tile.look.order": "Pořadí stránek nastavení",

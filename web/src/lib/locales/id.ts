@@ -4687,7 +4687,6 @@ const id: Partial<Translations> = {
   "tile.sidebar.showHint": "Menampilkan halaman sebagai entri di bilah samping. Pengaturannya lalu dilakukan di sana; di sini hanya tersisa sakelarnya dan jalan menuju halaman itu.",
   "tile.instances.modules": "Beberapa server",
   "tile.instances.modulesHint": "Opsional. Dengan dua server, Anda punya salinan off-site tanpa cloud sama sekali.",
-  "tile.instances.none": "Belum ada yang diaktifkan",
   "tile.look.title": "Tampilan",
   "tile.look.hint": "BombVault menyimpan tampilan di server. Browser yang baru pertama kali datang ke sini akan mengambilnya, beserta urutan halaman pengaturan.",
   "tile.look.order": "Urutan halaman pengaturan",

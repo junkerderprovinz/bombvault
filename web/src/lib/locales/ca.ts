@@ -4687,7 +4687,6 @@ const ca: Partial<Translations> = {
   "tile.sidebar.showHint": "Mostra la pàgina com a entrada a la barra lateral. Llavors s'hi configura; aquí només queden els seus interruptors i el camí fins a la pàgina.",
   "tile.instances.modules": "Diversos servidors",
   "tile.instances.modulesHint": "Opcional. Amb dos servidors tens una còpia fora de casa, sense cap núvol.",
-  "tile.instances.none": "Encara no hi ha res activat",
   "tile.look.title": "Aparença",
   "tile.look.hint": "BombVault desa l'aparença al servidor. Un navegador que hi entra per primera vegada l'adopta, juntament amb l'ordre de les pàgines de configuració.",
   "tile.look.order": "Ordre de les pàgines de configuració",

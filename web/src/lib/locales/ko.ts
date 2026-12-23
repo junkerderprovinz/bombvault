@@ -4668,7 +4668,6 @@ const ko: Partial<Translations> = {
   "tile.sidebar.showHint": "이 페이지를 사이드바 항목으로 표시합니다. 설정은 그쪽에서 하고, 여기에는 스위치와 페이지로 가는 길만 남습니다.",
   "tile.instances.modules": "여러 서버",
   "tile.instances.modulesHint": "선택 사항입니다. 서버가 두 대면 클라우드 없이도 오프사이트 사본을 둘 수 있습니다.",
-  "tile.instances.none": "아직 켜진 것이 없습니다",
   "tile.look.title": "모양",
   "tile.look.hint": "BombVault는 모양을 서버에 저장합니다. 처음 접속하는 브라우저는 설정 페이지의 순서와 함께 이를 가져옵니다.",
   "tile.look.order": "설정 페이지 순서",
