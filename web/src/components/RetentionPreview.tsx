@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { listOffsiteTargets, previewRetention, type OffsiteDomain, type RetentionPreview as Preview } from "../lib/api";
 import { dbDumpNameOf, isDbDumpIdentity } from "../lib/dbdump";
 import { useT } from "../lib/i18n";
+import { InstanceWindow } from "../pages/instances/InstanceWindow";
 import { SubCard } from "../pages/settings/shared";
 
 import { Button } from "./Button";
@@ -23,11 +24,11 @@ const DOMAINS = [
   { key: "zfs", labelKey: "settings.zfsEnabled" },
 ] as const satisfies readonly { key: Domain; labelKey: string }[];
 
-/** The group's name: its identity tag, the dumps of a container in words, or
+/** The group's name: the item's own, the dumps of a container in words, or
  *  the whole-repository fallback the legacy pass has no tag for. */
 function itemLabel(tag: string, t: ReturnType<typeof useT>["t"]): string {
   if (isDbDumpIdentity(tag)) return t("dbdump.retentionItem").replace("{name}", dbDumpNameOf(tag));
-  return tag || t("retentionPreview.wholeRepo");
+  return tag.slice(tag.indexOf(":") + 1) || t("retentionPreview.wholeRepo");
 }
 
 const RULES = [
@@ -77,8 +78,10 @@ const SOURCES = [
  */
 export function RetentionPreview({ t }: { t: ReturnType<typeof useT>["t"] }) {
   const [domain, setDomain] = useState<Domain>("containers");
-  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
   const [parts, setParts] = useState<Record<Source, Part[]> | null>(null);
+  // Closing the window and asking again must not show the earlier answer.
+  const question = useRef(0);
 
   async function ask(source?: string): Promise<Part> {
     try {
@@ -105,46 +108,51 @@ export function RetentionPreview({ t }: { t: ReturnType<typeof useT>["t"] }) {
   }
 
   async function run() {
-    setBusy(true);
+    setOpen(true);
     setParts(null);
+    const asked = ++question.current;
     const [local, offsite] = await Promise.all([ask(), askCopies()]);
-    setParts({ local: [local], offsite });
-    setBusy(false);
+    if (asked === question.current) setParts({ local: [local], offsite });
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <SettingRow label={t("retentionPreview.title")} hint={t("retentionPreview.hint")}>
         <SelectField
           value={domain}
           label={t("retentionPreview.sourceLabel")}
           options={DOMAINS.map((d) => ({ value: d.key, label: t(d.labelKey) }))}
-          onChange={(next) => {
-            setDomain(next);
-            // A stale answer under a new domain name would be worse than no
-            // answer: it would read as that domain's verdict.
-            setParts(null);
-          }}
+          onChange={setDomain}
           className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
         />
         <Button
           label={t("runsBand.show")}
           labelKey="runsBand.show"
           tone="neutral"
-          busy={busy}
           onClick={() => void run()}
         />
       </SettingRow>
 
-      {parts &&
-        SOURCES.map(([source, titleKey]) => (
-          <SubCard key={source} title={t(titleKey)}>
-            {parts[source].map((part, i) => (
-              <PartView key={part.name ?? i} part={part} t={t} />
+      {open && (
+        <InstanceWindow
+          title={t("retentionPreview.title")}
+          facts={t(DOMAINS.find((d) => d.key === domain)!.labelKey)}
+          picker
+          onClose={() => setOpen(false)}
+          footer={<Button label={t("common.close")} labelKey="common.close" tone="neutral" onClick={() => setOpen(false)} />}
+        >
+          {!parts && <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>}
+          {parts &&
+            SOURCES.map(([source, titleKey]) => (
+              <SubCard key={source} title={t(titleKey)}>
+                {parts[source].map((part, i) => (
+                  <PartView key={part.name ?? i} part={part} t={t} />
+                ))}
+              </SubCard>
             ))}
-          </SubCard>
-        ))}
-    </div>
+        </InstanceWindow>
+      )}
+    </>
   );
 }
 
@@ -171,38 +179,41 @@ function PartView({ part, t }: { part: Part; t: ReturnType<typeof useT>["t"] }) 
       )}
 
       <Rows>
-        {preview.repos.map((repo) => (
-          <SettingRow
-            key={repo.name}
-            label={repo.name}
-            note={
-              (repo.error || repo.items.length > 0) && (
-                <>
-                  {repo.error && <span className="text-sm text-statusFail">✗ {repo.error}</span>}
-                  {repo.items.map((item) => (
-                    <span key={item.tag || "__repo"} className="mt-1 flex flex-col gap-0.5">
-                      <span className="text-stone-textSub">
-                        {itemLabel(item.tag, t)} · {t("retentionPreview.keeps")}: {item.keep?.length ?? 0}
+        {preview.repos.flatMap((repo) => [
+          ...(preview.repos.length > 1 || repo.appendOnly || repo.error
+            ? [
+                <SettingRow
+                  key={repo.name}
+                  label={repo.name}
+                  note={repo.error && <span className="text-sm text-statusFail">✗ {repo.error}</span>}
+                >
+                  {repo.appendOnly && <span className="text-xs text-stone-textSub">{t("retentionPreview.appendOnly")}</span>}
+                </SettingRow>,
+              ]
+            : []),
+          ...repo.items.map((item) => (
+            <SettingRow
+              key={`${repo.name} ${item.tag}`}
+              label={itemLabel(item.tag, t)}
+              note={
+                (item.paused || !!item.remove?.length) && (
+                  <>
+                    {item.paused && <span className="text-statusWarn">{t("retentionPreview.paused")}</span>}
+                    {item.remove?.map((snap) => (
+                      <span key={snap.id}>
+                        {snap.id.slice(0, 8)} · {stamp(snap.time)}
                       </span>
-                      {item.paused && <span className="text-statusWarn">{t("retentionPreview.paused")}</span>}
-                      {(item.remove?.length ?? 0) > 0 && (
-                        <ul className="flex flex-col gap-0.5">
-                          {item.remove?.map((snap) => (
-                            <li key={snap.id} className="text-sm text-stone-text">
-                              {snap.id.slice(0, 8)} · {stamp(snap.time)}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </span>
-                  ))}
-                </>
-              )
-            }
-          >
-            {repo.appendOnly && <span className="text-xs text-stone-textSub">{t("retentionPreview.appendOnly")}</span>}
-          </SettingRow>
-        ))}
+                    ))}
+                  </>
+                )
+              }
+            >
+              <span className="text-sm text-stone-textSub">
+                {t("retentionPreview.keeps")}: {item.keep?.length ?? 0}
+              </span>
+            </SettingRow>
+          )),
+        ])}
 
         {preview.skipped?.length ? (
           <SettingRow
