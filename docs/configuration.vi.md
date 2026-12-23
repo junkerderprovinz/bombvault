@@ -85,7 +85,7 @@ Với mỗi container, BombVault tự động chọn bind mount và volume đặ
 
 - **APP_KEY làm hai việc.** Nó niêm phong những gì bản cài này lưu (mật khẩu, thông tin đăng nhập, mã thông báo) và là khóa của các bản sao lưu: mật khẩu restic được dẫn xuất từ nó, và định nghĩa container và VM được niêm phong bằng nó.
 - **Khóa được tiếp nhận được giữ riêng.** Khi Trình hướng dẫn khẩn cấp tiếp nhận các bản sao lưu của một máy chủ khác, bản cài này tiếp tục niêm phong bằng APP_KEY của chính nó và lưu khóa của máy chủ kia làm **khóa sao lưu**, được niêm phong như mọi bí mật khác. Bộ khôi phục khi đó in cả hai. Nếu sau đó APP_KEY bị đổi, khóa sao lưu không còn mở được: BombVault ngừng sao lưu và nói điều đó trong **Cần chú ý**, thay vì ghi bằng khóa sai. Hãy tải lại bộ khôi phục trong **Khôi phục, Khẩn cấp**, hoặc đặt APP_KEY về như cũ. Xem [Trình hướng dẫn khẩn cấp](offsite-recovery.md#emergency).
-- **Mã hóa** được bật mặc định (**Mã hóa bản sao lưu** trong thẻ **Mã hóa** dưới **Cài đặt, Bảo mật**). Các bản sao lưu được restic mã hóa bằng mật khẩu dẫn xuất từ khóa sao lưu.
+- **Mã hóa** được bật mặc định (**Mã hóa bản sao lưu** trong thẻ **Mã hóa bản sao lưu** dưới **Cài đặt, Bảo mật**). Các bản sao lưu được restic mã hóa bằng mật khẩu dẫn xuất từ khóa sao lưu.
 - **Bản gửi khóa.** Một bên giữ khóa trong nhóm của bạn giữ một bản niêm phong của bộ khôi phục của máy chủ này mà chính nó không mở được. Chỉ mã mở bản gửi 20 ký tự mới mở được, và bên giữ khóa chỉ trao nó sau khi ai đó ở đó nhấn **Cho phép**. Xem [Bên giữ khóa](offsite-recovery.md#key-keeper).
 
 ### Node {#nodes}

@@ -4723,7 +4723,7 @@ const ro: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Restaurare de probă într-un sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Test pornire oprit",
-  "tile.crypt.title": "Criptare",
+  "tile.crypt.title": "Criptarea copiilor de rezervă",
   "tile.crypt.line": "Destinația vede doar pachete criptate. Cheia o ai numai tu, în kitul tău de recuperare.",
   "tile.crypt.kitLine": "Kitul tău de recuperare se află la „{page}”.",
   "tile.crypt.toggle": "Criptează copiile de rezervă",

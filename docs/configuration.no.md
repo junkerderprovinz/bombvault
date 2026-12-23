@@ -83,7 +83,7 @@ For hver container velger BombVault selv hvilke bind-monteringer og navngitte vo
 
 - **APP_KEY gjør to ting.** Den forsegler det denne installasjonen lagrer (passord, pålogginger, tokens), og den er nøkkelen til sikkerhetskopiene: restic-passordet utledes fra den, og container- og VM-definisjoner forsegles med den.
 - **En overtatt nøkkel holdes for seg.** Når Nødveiviser tar over en annen servers sikkerhetskopier, forsegler denne installasjonen fortsatt med sin egen APP_KEY og lagrer den andre serverens nøkkel som sin **sikkerhetskopinøkkel**, forseglet som alle andre hemmeligheter. Gjenopprettingssettet skriver da ut begge. Endres APP_KEY etterpå, kan sikkerhetskopinøkkelen ikke lenger åpnes: BombVault slutter å ta sikkerhetskopier og sier fra under **Krever oppmerksomhet**, i stedet for å skrive med feil nøkkel. Last opp gjenopprettingssettet på nytt under **Gjenoppretting, Nød**, eller sett APP_KEY tilbake. Se [Nødveiviser](offsite-recovery.md#emergency).
-- **Kryptering** er på som standard (**Krypter sikkerhetskopier** i kortet **Kryptering** under **Innstillinger, Sikkerhet**). Sikkerhetskopier krypteres av restic med passordet som utledes fra sikkerhetskopinøkkelen.
+- **Kryptering** er på som standard (**Krypter sikkerhetskopier** i kortet **Kryptering av sikkerhetskopier** under **Innstillinger, Sikkerhet**). Sikkerhetskopier krypteres av restic med passordet som utledes fra sikkerhetskopinøkkelen.
 - **Nøkkeldeponeringer.** En nøkkelvokter i gruppen din holder en forseglet kopi av gjenopprettingssettet til denne serveren som den ikke kan åpne selv. Bare frigivelseskoden på 20 tegn åpner den, og vokteren leverer den ut først etter at noen der trykker **Tillat**. Se [Nøkkelvokter](offsite-recovery.md#key-keeper).
 
 ### Noder {#nodes}

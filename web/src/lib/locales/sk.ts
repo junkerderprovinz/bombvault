@@ -4732,7 +4732,7 @@ const sk: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Skúšobná obnova v sandboxe",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Bez testu spustenia",
-  "tile.crypt.title": "Šifrovanie",
+  "tile.crypt.title": "Šifrovanie záloh",
   "tile.crypt.line": "Cieľ vidí iba zašifrované balíky. Kľúč máš len ty, vo svojej súprave na obnovenie.",
   "tile.crypt.kitLine": "Tvoja súprava na obnovenie je v časti „{page}“.",
   "tile.crypt.toggle": "Šifrovať zálohy",

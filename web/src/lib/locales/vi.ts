@@ -4713,7 +4713,7 @@ const vi: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Khôi phục thử trong sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Tắt kiểm tra khởi động",
-  "tile.crypt.title": "Mã hóa",
+  "tile.crypt.title": "Mã hóa bản sao lưu",
   "tile.crypt.line": "Đích sao lưu chỉ thấy các gói đã mã hóa. Chỉ bạn có khóa, trong bộ khôi phục.",
   "tile.crypt.kitLine": "Bộ khôi phục của bạn nằm trong mục “{page}”.",
   "tile.crypt.toggle": "Mã hóa bản sao lưu",

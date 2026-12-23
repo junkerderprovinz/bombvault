@@ -4720,7 +4720,7 @@ const ru: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Пробное восстановление в sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Без теста запуска",
-  "tile.crypt.title": "Шифрование",
+  "tile.crypt.title": "Шифрование копий",
   "tile.crypt.line": "Место назначения видит только зашифрованные пакеты. Ключ есть только у вас, в наборе для восстановления.",
   "tile.crypt.kitLine": "Ваш набор для восстановления находится в разделе «{page}».",
   "tile.crypt.toggle": "Шифровать копии",

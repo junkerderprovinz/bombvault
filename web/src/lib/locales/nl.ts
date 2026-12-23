@@ -4722,7 +4722,7 @@ const nl: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Proefherstel in een sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Starttest uit",
-  "tile.crypt.title": "Versleuteling",
+  "tile.crypt.title": "Versleuteling van back-ups",
   "tile.crypt.line": "De bestemming ziet alleen versleutelde pakketten. Alleen jij hebt de sleutel, in je herstelkit.",
   "tile.crypt.kitLine": "Je herstelkit staat onder {page}.",
   "tile.crypt.toggle": "Back-ups versleutelen",

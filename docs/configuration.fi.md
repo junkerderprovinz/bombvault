@@ -85,7 +85,7 @@ BombVault valitsee jokaiselle kontille automaattisesti, mitkä bind mountit ja n
 
 - **APP_KEY tekee kaksi asiaa.** Se sinetöi sen, minkä tämä asennus tallentaa (salasanat, tunnukset, tokenit), ja se on varmuuskopioiden avain: restic-salasana johdetaan siitä, ja kontti- ja virtuaalikonemääritykset sinetöidään sillä.
 - **Käyttöön otettu avain pidetään erillään.** Kun Hätäohjattu toiminto ottaa käyttöön toisen palvelimen varmuuskopiot, tämä asennus jatkaa sinetöintiä omalla APP_KEYllään ja tallentaa toisen palvelimen avaimen **varmuuskopioavaimekseen**, sinetöitynä kuten jokainen muu salaisuus. Palautuspaketti tulostaa silloin molemmat. Jos APP_KEY muutetaan sen jälkeen, varmuuskopioavainta ei voi enää avata: BombVault lopettaa varmuuskopioinnin ja kertoo sen kohdassa **Vaatii huomiota** sen sijaan, että kirjoittaisi väärällä avaimella. Lähetä palautuspaketti uudelleen kohdassa **Palautus, Hätätilanne** tai aseta APP_KEY takaisin. Katso [Hätäohjattu toiminto](offsite-recovery.md#emergency).
-- **Salaus** on oletuksena päällä (**Salaa varmuuskopiot** **Salaus**-kortissa kohdassa **Asetukset, Turvallisuus**). Restic salaa varmuuskopiot salasanalla, joka johdetaan varmuuskopioavaimesta.
+- **Salaus** on oletuksena päällä (**Salaa varmuuskopiot** **Varmuuskopioiden salaus** -kortissa kohdassa **Asetukset, Turvallisuus**). Restic salaa varmuuskopiot salasanalla, joka johdetaan varmuuskopioavaimesta.
 - **Avaintallenteet.** Ryhmäsi säilyttäjä pitää sinetöityä kopiota tämän palvelimen palautuspaketista, jota se ei voi itse avata. Vain 20 merkin palautuskoodi avaa sen, ja säilyttäjä luovuttaa sen vasta, kun joku siellä painaa **Salli**. Katso [Säilyttäjä](offsite-recovery.md#key-keeper).
 
 ### Solmut {#nodes}

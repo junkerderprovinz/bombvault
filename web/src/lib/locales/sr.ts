@@ -4717,7 +4717,7 @@ const sr: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Пробно враћање у сандбоксу",
   "tile.verify.sandboxWord": "Сандбокс",
   "tile.verify.startTestOff": "Стартни тест искључен",
-  "tile.crypt.title": "Шифровање",
+  "tile.crypt.title": "Шифровање резервних копија",
   "tile.crypt.line": "Одредиште види само шифроване пакете. Кључ имаш само ти, у комплету за опоравак.",
   "tile.crypt.kitLine": "Твој комплет за опоравак је у одељку {page}.",
   "tile.crypt.toggle": "Шифруј резервне копије",

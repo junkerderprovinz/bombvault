@@ -12,10 +12,11 @@ import { useDesktopApp } from "../../../lib/usePlatform";
 import { Rows, SettingRow } from "../../../components/storage/rows";
 import { BackupKeyCard } from "../BackupKeyCard";
 import { EncryptionCard } from "../EncryptionCard";
+import { OwnFilesCard } from "../OwnFilesCard";
 import { Card, hueCounter } from "../shared";
 
 // API tokens are BombVault's own and live under Integrations beside the MCP keys, so the tile leaves the kit's out.
-const CARDS: SignInTileCard[] = ["password", "askPassword", "twoFactor", "passkeys", "sessions", "services", "accounts"];
+const CARDS: SignInTileCard[] = ["password", "askPassword", "signIn", "twoFactor", "passkeys", "sessions", "services", "accounts"];
 // The desktop app is reached on the computer itself, so it has no address of
 // its own for sign-in services to send people back to.
 const DESKTOP_CARDS = CARDS.filter((card) => card !== "services" && card !== "accounts");
@@ -39,6 +40,7 @@ export function SecurityPage() {
         api={signIn}
         text={text}
         lang={lang}
+        app="BombVault"
         providers={IDENTITY_PROVIDERS}
         cards={cards}
         notify={notify}
@@ -47,8 +49,9 @@ export function SecurityPage() {
         hueStart={tileHue}
       />
       {/* The tile takes at most one hue for each of its cards. */}
-      <EncryptionCard hueIndex={tileHue + cards.length} />
-      <BackupKeyCard hueIndex={tileHue + cards.length + 1} />
+      <OwnFilesCard hueIndex={tileHue + cards.length} notify={notify} />
+      <EncryptionCard hueIndex={tileHue + cards.length + 1} />
+      <BackupKeyCard hueIndex={tileHue + cards.length + 2} />
     </>
   );
 }

@@ -4732,7 +4732,7 @@ const bg: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Пробно възстановяване в сандбокс",
   "tile.verify.sandboxWord": "Сандбокс",
   "tile.verify.startTestOff": "Без пробен старт",
-  "tile.crypt.title": "Криптиране",
+  "tile.crypt.title": "Криптиране на архивите",
   "tile.crypt.line": "Дестинацията вижда само криптирани пакети. Ключът е само у теб, в комплекта за възстановяване.",
   "tile.crypt.kitLine": "Комплектът ти за възстановяване е в „{page}“.",
   "tile.crypt.toggle": "Криптирай архивите",

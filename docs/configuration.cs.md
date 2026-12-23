@@ -85,7 +85,7 @@ Pro každý kontejner BombVault sám vybírá, které bind mounty a pojmenované
 
 - **APP_KEY dělá dvě věci.** Zapečeťuje, co tato instalace ukládá (hesla, přihlášení, tokeny), a je klíčem záloh: odvozuje se z něj heslo resticu a zapečeťují se jím definice kontejnerů a VM.
 - **Převzatý klíč se drží zvlášť.** Když Nouzový průvodce převezme zálohy jiného serveru, tato instalace dál pečeťuje vlastním APP_KEY a klíč druhého serveru uloží jako svůj **Klíč záloh**, zapečetěný jako každé jiné tajemství. Sada pro obnovu pak vytiskne oba. Pokud se APP_KEY později změní, klíč záloh už nejde otevřít: BombVault přestane zálohovat a řekne to pod **Vyžaduje pozornost**, místo aby zapisoval špatným klíčem. Nahraj sadu pro obnovu znovu v **Obnova, Nouze**, nebo vrať APP_KEY zpět. Viz [Nouzový průvodce](offsite-recovery.md#emergency).
-- **Šifrování** je ve výchozím stavu zapnuté (**Šifrovat zálohy** v kartě **Šifrování** v **Nastavení, Zabezpečení**). Zálohy šifruje restic heslem odvozeným z klíče záloh.
+- **Šifrování** je ve výchozím stavu zapnuté (**Šifrovat zálohy** v kartě **Šifrování záloh** v **Nastavení, Zabezpečení**). Zálohy šifruje restic heslem odvozeným z klíče záloh.
 - **Úschova klíčů.** Strážce klíče ve tvé skupině drží zapečetěnou kopii sady pro obnovu tohoto serveru, kterou sám otevřít nemůže. Otevře ji jen kód úschovy o 20 znacích a strážce ji vydá, až když tam někdo stiskne **Povolit**. Viz [Strážce klíče](offsite-recovery.md#key-keeper).
 
 ### Uzly {#nodes}

@@ -882,7 +882,7 @@ function knownSentence(status: number, code: string | undefined, busy?: Busy): s
  *  language. A failure this client cannot explain gets a general sentence,
  *  and what the server said stays apart as its detail. */
 export function failureOf(status: number, code?: string, said?: string, busy?: Busy): { message: string; detail?: string } {
-  const known = knownSentence(status, code, busy);
+  const known = said === "signInAgain" ? translate("signin.errors.confirmOff") : knownSentence(status, code, busy);
   if (known) return { message: known };
   // Below 400 the call went through and failed on the server all the same.
   const general = status >= 400 && status < 500 ? "apiError.refused" : "apiError.serverFailed";
@@ -2539,6 +2539,18 @@ export interface EncryptionState extends OkEnvelope {
 /** GET /api/encryption: how this server keeps its own files. */
 export function getEncryption(): Promise<EncryptionState> {
   return fetchJSON("/api/encryption");
+}
+
+/**
+ * POST /api/encryption/codes: replaces the recovery codes, which this answer shows once. Null means the question for
+ * the password was closed.
+ */
+export async function newEncryptionCodes(): Promise<string[] | null> {
+  const res = await send("/api/encryption/codes", { method: "POST" });
+  const body = (await res.json().catch(() => null)) as (OkEnvelope & { codes?: string[]; code?: string }) | null;
+  if (wantsPassword(res.status, body)) return null;
+  if (!body?.codes) throw apiError(res, body);
+  return body.codes;
 }
 
 /**

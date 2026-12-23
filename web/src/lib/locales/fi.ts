@@ -4722,7 +4722,7 @@ const fi: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Koepalautus sandboxissa",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Käynnistystesti pois",
-  "tile.crypt.title": "Salaus",
+  "tile.crypt.title": "Varmuuskopioiden salaus",
   "tile.crypt.line": "Kohde näkee vain salattuja paketteja. Avain on vain sinulla, palautuspaketissa.",
   "tile.crypt.kitLine": "Palautuspakettisi löytyy täältä: {page}.",
   "tile.crypt.toggle": "Salaa varmuuskopiot",

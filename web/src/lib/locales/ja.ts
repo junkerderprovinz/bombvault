@@ -4713,7 +4713,7 @@ const ja: Partial<Translations> = {
   "tile.verify.sandboxAlt": "サンドボックスでの試験復元",
   "tile.verify.sandboxWord": "サンドボックス",
   "tile.verify.startTestOff": "起動テスト オフ",
-  "tile.crypt.title": "暗号化",
+  "tile.crypt.title": "バックアップの暗号化",
   "tile.crypt.line": "保存先には暗号化されたパックしか見えません。鍵を持つのはあなただけで、リカバリーキットに入っています。",
   "tile.crypt.kitLine": "リカバリーキットは「{page}」にあります。",
   "tile.crypt.toggle": "バックアップを暗号化",

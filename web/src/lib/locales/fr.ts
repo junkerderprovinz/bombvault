@@ -4722,7 +4722,7 @@ const fr: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Restauration test dans une sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Sans test de démarrage",
-  "tile.crypt.title": "Chiffrement",
+  "tile.crypt.title": "Chiffrement des sauvegardes",
   "tile.crypt.line": "La destination ne voit que des paquets chiffrés. Vous seul avez la clé, dans votre kit de récupération.",
   "tile.crypt.kitLine": "Votre kit de récupération se trouve sous {page}.",
   "tile.crypt.toggle": "Chiffrer les sauvegardes",

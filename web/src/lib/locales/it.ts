@@ -4722,7 +4722,7 @@ const it: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Ripristino di prova in una sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Test di avvio off",
-  "tile.crypt.title": "Crittografia",
+  "tile.crypt.title": "Crittografia dei backup",
   "tile.crypt.line": "La destinazione vede solo pacchetti cifrati. La chiave ce l'hai solo tu, nel kit di ripristino.",
   "tile.crypt.kitLine": "Il tuo kit di ripristino si trova in {page}.",
   "tile.crypt.toggle": "Crittografa i backup",

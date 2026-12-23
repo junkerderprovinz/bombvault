@@ -4732,7 +4732,7 @@ const id: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Uji pulih di sebuah sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Uji start nonaktif",
-  "tile.crypt.title": "Enkripsi",
+  "tile.crypt.title": "Enkripsi cadangan",
   "tile.crypt.line": "Tujuan hanya melihat paket terenkripsi. Kuncinya hanya ada pada Anda, di kit pemulihan.",
   "tile.crypt.kitLine": "Kit pemulihan Anda ada di {page}.",
   "tile.crypt.toggle": "Enkripsi cadangan",

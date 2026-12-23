@@ -4722,7 +4722,7 @@ const tr: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Sandbox'ta deneme geri yüklemesi",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Başlatma testi kapalı",
-  "tile.crypt.title": "Şifreleme",
+  "tile.crypt.title": "Yedek şifreleme",
   "tile.crypt.line": "Hedef yalnızca şifrelenmiş paketleri görür. Anahtar yalnızca sende, kurtarma kitinde.",
   "tile.crypt.kitLine": "Kurtarma kitin “{page}” bölümünde.",
   "tile.crypt.toggle": "Yedekleri şifrele",

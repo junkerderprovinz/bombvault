@@ -4722,7 +4722,7 @@ const sv: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Provåterställning i en sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Starttest av",
-  "tile.crypt.title": "Kryptering",
+  "tile.crypt.title": "Kryptering av säkerhetskopior",
   "tile.crypt.line": "Målet ser bara krypterade pack. Nyckeln har bara du, i återställningskitet.",
   "tile.crypt.kitLine": "Ditt återställningskit finns under {page}.",
   "tile.crypt.toggle": "Kryptera säkerhetskopior",

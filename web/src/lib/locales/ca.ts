@@ -4732,7 +4732,7 @@ const ca: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Restauració de prova en un sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Sense prova d'arrencada",
-  "tile.crypt.title": "Xifratge",
+  "tile.crypt.title": "Xifratge de les còpies",
   "tile.crypt.line": "La destinació només veu paquets xifrats. La clau només la tens tu, al kit de recuperació.",
   "tile.crypt.kitLine": "El teu kit de recuperació és a «{page}».",
   "tile.crypt.toggle": "Xifra les còpies",

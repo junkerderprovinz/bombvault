@@ -4722,7 +4722,7 @@ const pt: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Restauro de teste numa sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Sem teste de arranque",
-  "tile.crypt.title": "Encriptação",
+  "tile.crypt.title": "Encriptação dos backups",
   "tile.crypt.line": "O destino só vê pacotes encriptados. Só tu tens a chave, no teu kit de recuperação.",
   "tile.crypt.kitLine": "O teu kit de recuperação está em «{page}».",
   "tile.crypt.toggle": "Encriptar backups",

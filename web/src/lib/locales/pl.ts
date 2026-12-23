@@ -4720,7 +4720,7 @@ const pl: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Próbne przywracanie w sandboxie",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Bez testu uruchomienia",
-  "tile.crypt.title": "Szyfrowanie",
+  "tile.crypt.title": "Szyfrowanie kopii zapasowych",
   "tile.crypt.line": "Miejsce docelowe widzi tylko zaszyfrowane pakiety. Klucz masz tylko Ty, w zestawie odzyskiwania.",
   "tile.crypt.kitLine": "Twój zestaw odzyskiwania znajdziesz w sekcji „{page}”.",
   "tile.crypt.toggle": "Szyfruj kopie zapasowe",

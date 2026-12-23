@@ -4732,7 +4732,7 @@ const is: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Prufuendurheimt í sandkassa",
   "tile.verify.sandboxWord": "Sandkassi",
   "tile.verify.startTestOff": "Ræsipróf af",
-  "tile.crypt.title": "Dulkóðun",
+  "tile.crypt.title": "Dulkóðun afrita",
   "tile.crypt.line": "Áfangastaðurinn sér aðeins dulkóðaða pakka. Lykilinn átt þú einn, í endurheimtarpakkanum.",
   "tile.crypt.kitLine": "Endurheimtarpakkinn þinn er hér: {page}.",
   "tile.crypt.toggle": "Dulkóða afrit",

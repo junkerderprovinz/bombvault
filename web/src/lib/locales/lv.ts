@@ -4732,7 +4732,7 @@ const lv: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Izmēģinājuma atjaunošana sandbox vidē",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Palaišanas tests izslēgts",
-  "tile.crypt.title": "Šifrēšana",
+  "tile.crypt.title": "Rezerves kopiju šifrēšana",
   "tile.crypt.line": "Mērķis redz tikai šifrētas pakotnes. Atslēga ir tikai jums, atkopšanas komplektā.",
   "tile.crypt.kitLine": "Jūsu atkopšanas komplekts ir šeit: {page}.",
   "tile.crypt.toggle": "Šifrēt rezerves kopijas",

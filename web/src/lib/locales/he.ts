@@ -4722,7 +4722,7 @@ const he: Partial<Translations> = {
   "tile.verify.sandboxAlt": "שחזור ניסיון ב-sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "בלי בדיקת הפעלה",
-  "tile.crypt.title": "הצפנה",
+  "tile.crypt.title": "הצפנת גיבויים",
   "tile.crypt.line": "היעד רואה רק חבילות מוצפנות. המפתח נמצא רק אצל המשתמש, בערכת השחזור.",
   "tile.crypt.kitLine": "ערכת השחזור נמצאת תחת “{page}”.",
   "tile.crypt.toggle": "הצפנת גיבויים",

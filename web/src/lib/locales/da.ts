@@ -4722,7 +4722,7 @@ const da: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Prøvegendannelse i en sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Starttest fra",
-  "tile.crypt.title": "Kryptering",
+  "tile.crypt.title": "Kryptering af sikkerhedskopier",
   "tile.crypt.line": "Destinationen ser kun krypterede pakker. Nøglen har kun du, i dit gendannelseskit.",
   "tile.crypt.kitLine": "Dit gendannelseskit ligger under {page}.",
   "tile.crypt.toggle": "Kryptér sikkerhedskopier",

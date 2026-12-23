@@ -4720,7 +4720,7 @@ const es: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Restauración de prueba en un sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Sin prueba de arranque",
-  "tile.crypt.title": "Cifrado",
+  "tile.crypt.title": "Cifrado de las copias",
   "tile.crypt.line": "El destino solo ve paquetes cifrados. La clave la tienes solo tú, en tu kit de recuperación.",
   "tile.crypt.kitLine": "Tu kit de recuperación está en «{page}».",
   "tile.crypt.toggle": "Cifrar las copias",

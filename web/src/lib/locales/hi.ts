@@ -4732,7 +4732,7 @@ const hi: Partial<Translations> = {
   "tile.verify.sandboxAlt": "सैंडबॉक्स में ट्रायल रीस्टोर",
   "tile.verify.sandboxWord": "सैंडबॉक्स",
   "tile.verify.startTestOff": "स्टार्ट टेस्ट बंद",
-  "tile.crypt.title": "एन्क्रिप्शन",
+  "tile.crypt.title": "बैकअप का एन्क्रिप्शन",
   "tile.crypt.line": "गंतव्य सिर्फ़ एन्क्रिप्टेड पैक देखता है। कुंजी सिर्फ़ आपके पास है, रिकवरी किट में।",
   "tile.crypt.kitLine": "आपकी रिकवरी किट “{page}” में है।",
   "tile.crypt.toggle": "बैकअप एन्क्रिप्ट करें",

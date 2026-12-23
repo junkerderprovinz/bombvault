@@ -4732,7 +4732,7 @@ const fa: Partial<Translations> = {
   "tile.verify.sandboxAlt": "بازیابی آزمایشی در یک محیط ایزوله",
   "tile.verify.sandboxWord": "محیط ایزوله",
   "tile.verify.startTestOff": "بدون آزمون راه‌اندازی",
-  "tile.crypt.title": "رمزگذاری",
+  "tile.crypt.title": "رمزگذاری پشتیبان‌ها",
   "tile.crypt.line": "مقصد فقط بسته‌های رمزگذاری‌شده را می‌بیند. کلید فقط پیش خودت است، در کیت بازیابی.",
   "tile.crypt.kitLine": "کیت بازیابی‌ات در «{page}» است.",
   "tile.crypt.toggle": "رمزنگاری پشتیبان‌ها",

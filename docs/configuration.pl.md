@@ -85,7 +85,7 @@ Dla każdego kontenera BombVault sam wybiera, które montowania bind i wolumeny 
 
 - **APP_KEY robi dwie rzeczy.** Pieczętuje to, co ta instalacja przechowuje (hasła, logowania, tokeny), i jest kluczem kopii zapasowych: hasło restic jest z niego wyprowadzane, a definicje kontenerów i maszyn wirtualnych są nim pieczętowane.
 - **Przejęty klucz jest trzymany osobno.** Gdy Kreator awaryjny przejmuje kopie innego serwera, ta instalacja nadal pieczętuje własnym APP_KEY i zapisuje klucz drugiego serwera jako swój **klucz kopii zapasowych**, zapieczętowany jak każdy inny sekret. Zestaw odzyskiwania drukuje wtedy oba. Jeśli APP_KEY zostanie potem zmieniony, klucza kopii zapasowych nie da się już otworzyć: BombVault przestaje tworzyć kopie i mówi o tym w **Wymaga uwagi**, zamiast zapisywać złym kluczem. Wgraj zestaw odzyskiwania ponownie w **Przywracanie, Awaria** albo ustaw APP_KEY z powrotem. Zobacz [Kreator awaryjny](offsite-recovery.md#emergency).
-- **Szyfrowanie** jest domyślnie włączone (**Szyfruj kopie zapasowe** w karcie **Szyfrowanie** w **Ustawienia, Bezpieczeństwo**). Kopie zapasowe są szyfrowane przez restic hasłem wyprowadzonym z klucza kopii zapasowych.
+- **Szyfrowanie** jest domyślnie włączone (**Szyfruj kopie zapasowe** w karcie **Szyfrowanie kopii zapasowych** w **Ustawienia, Bezpieczeństwo**). Kopie zapasowe są szyfrowane przez restic hasłem wyprowadzonym z klucza kopii zapasowych.
 - **Depozyty kluczy.** Przechowawca klucza w Twojej grupie trzyma zapieczętowaną kopię zestawu odzyskiwania tego serwera, której sam nie może otworzyć. Otwiera ją tylko 20-znakowy kod odblokowania, a przechowawca wydaje ją dopiero po tym, jak ktoś tam naciśnie **Zezwól**. Zobacz [Przechowawca klucza](offsite-recovery.md#key-keeper).
 
 ### Węzły {#nodes}

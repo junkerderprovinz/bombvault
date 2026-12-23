@@ -4732,7 +4732,7 @@ const eu: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Berrezarpen-proba aisialdi babestu batean",
   "tile.verify.sandboxWord": "Aisialdi babestua",
   "tile.verify.startTestOff": "Abio-proba gabe",
-  "tile.crypt.title": "Zifratzea",
+  "tile.crypt.title": "Babeskopien zifratzea",
   "tile.crypt.line": "Helmugak zifratutako paketeak baino ez ditu ikusten. Gakoa zuk bakarrik duzu, berreskuratze-kitean.",
   "tile.crypt.kitLine": "Zure berreskuratze-kita hemen dago: {page}.",
   "tile.crypt.toggle": "Zifratu babeskopiak",

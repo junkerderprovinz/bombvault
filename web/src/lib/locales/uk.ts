@@ -4720,7 +4720,7 @@ const uk: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Пробне відновлення в пісочниці",
   "tile.verify.sandboxWord": "Пісочниця",
   "tile.verify.startTestOff": "Тест запуску вимкнено",
-  "tile.crypt.title": "Шифрування",
+  "tile.crypt.title": "Шифрування копій",
   "tile.crypt.line": "Місце призначення бачить лише зашифровані пакети. Ключ є тільки в вас, в наборі для відновлення.",
   "tile.crypt.kitLine": "Ваш набір для відновлення лежить у розділі «{page}».",
   "tile.crypt.toggle": "Шифрувати копії",

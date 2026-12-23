@@ -4732,7 +4732,7 @@ const lt: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Bandomasis atkūrimas sandbox aplinkoje",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Paleidimo bandymas išjungtas",
-  "tile.crypt.title": "Šifravimas",
+  "tile.crypt.title": "Atsarginių kopijų šifravimas",
   "tile.crypt.line": "Paskirties vieta mato tik užšifruotus paketus. Raktas yra tik pas tave, atkūrimo rinkinyje.",
   "tile.crypt.kitLine": "Tavo atkūrimo rinkinys yra čia: {page}.",
   "tile.crypt.toggle": "Šifruoti atsargines kopijas",

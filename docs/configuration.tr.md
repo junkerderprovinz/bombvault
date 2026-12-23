@@ -85,7 +85,7 @@ BombVault her konteyner için hangi bind bağlamalarının ve adlandırılmış 
 
 - **APP_KEY iki şey yapar.** Bu kurulumun sakladığını (parolalar, oturum açma bilgileri, belirteçler) mühürler ve yedeklerin anahtarıdır: restic parolası ondan türetilir ve konteyner ve VM tanımları onunla mühürlenir.
 - **Devralınan bir anahtar ayrı tutulur.** Acil durum sihirbazı başka bir sunucunun yedeklerini devraldığında, bu kurulum kendi APP_KEY'iyle mühürlemeye devam eder ve diğer sunucunun anahtarını **yedek anahtarı** olarak, diğer her gizli bilgi gibi mühürlenmiş halde saklar. Kurtarma kiti o zaman ikisini de basar. APP_KEY sonradan değiştirilirse yedek anahtarı artık açılamaz: BombVault yanlış anahtarla yazmak yerine yedeklemeyi bırakır ve bunu **İlgi bekliyor** altında söyler. Kurtarma kitini **Geri yükleme, Acil durum** altında yeniden yükle ya da APP_KEY'i eski haline getir. Bkz. [Acil durum sihirbazı](offsite-recovery.md#emergency).
-- **Şifreleme** varsayılan olarak açıktır (**Ayarlar, Güvenlik** altındaki **Şifreleme** kartında **Yedekleri şifrele**). Yedekler yedek anahtarından türetilen parolayla restic tarafından şifrelenir.
+- **Şifreleme** varsayılan olarak açıktır (**Ayarlar, Güvenlik** altındaki **Yedek şifreleme** kartında **Yedekleri şifrele**). Yedekler yedek anahtarından türetilen parolayla restic tarafından şifrelenir.
 - **Anahtar emanetleri.** Grubundaki bir anahtar bekçisi, bu sunucunun kurtarma kitinin kendisinin açamadığı mühürlü bir kopyasını tutar. Yalnızca 20 karakterlik kurtarma kodu onu açar ve bekçi onu ancak orada biri **İzin ver**'e bastıktan sonra verir. Bkz. [Anahtar bekçisi](offsite-recovery.md#key-keeper).
 
 ### Düğümler {#nodes}

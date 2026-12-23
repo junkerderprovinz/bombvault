@@ -85,7 +85,7 @@ Minden konténernél a BombVault maga választja ki, mely bind csatolások és n
 
 - **Az APP_KEY két dolgot tesz.** Lezárja, amit ez a telepítés tárol (jelszavak, bejelentkezések, tokenek), és ez a mentések kulcsa: ebből származik a restic jelszava, és a konténer- és VM-definíciók is ezzel vannak lezárva.
 - **Az átvett kulcs külön marad.** Amikor a Vészvarázsló átveszi egy másik szerver mentéseit, ez a telepítés a saját APP_KEY-jével zár tovább, a másik szerver kulcsát pedig **mentési kulcsként** tárolja, ugyanúgy lezárva, mint minden más titkot. A helyreállítási csomag ekkor mindkettőt kiírja. Ha az APP_KEY-t utólag megváltoztatod, a mentési kulcs már nem nyitható ki: a BombVault leáll a mentéssel, és a **Figyelmet igényel** alatt jelzi, ahelyett hogy rossz kulccsal írna. Töltsd fel újra a helyreállítási csomagot a **Visszaállítás, Vészhelyzet** alatt, vagy állítsd vissza az APP_KEY-t. Lásd: [Vészvarázsló](offsite-recovery.md#emergency).
-- **A titkosítás** alapból be van kapcsolva (**Mentések titkosítása** a **Beállítások, Biztonság** alatti **Titkosítás** kártyán). A mentéseket a restic titkosítja, a mentési kulcsból származtatott jelszóval.
+- **A titkosítás** alapból be van kapcsolva (**Mentések titkosítása** a **Beállítások, Biztonság** alatti **Mentések titkosítása** kártyán). A mentéseket a restic titkosítja, a mentési kulcsból származtatott jelszóval.
 - **Kulcsletétek.** A csoportod egy kulcsőrzője a szerver helyreállítási csomagjának lezárt másolatát tartja, amelyet maga nem tud kinyitni. Csak a 20 karakteres feloldókód nyitja ki, és az őrző csak akkor adja ki, ha valaki ott megnyomja az **Engedélyezés** gombot. Lásd: [Kulcsőrző](offsite-recovery.md#key-keeper).
 
 ### Csomópontok {#nodes}

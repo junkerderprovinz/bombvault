@@ -4713,7 +4713,7 @@ const ko: Partial<Translations> = {
   "tile.verify.sandboxAlt": "샌드박스에서의 시험 복원",
   "tile.verify.sandboxWord": "샌드박스",
   "tile.verify.startTestOff": "시작 테스트 끔",
-  "tile.crypt.title": "암호화",
+  "tile.crypt.title": "백업 암호화",
   "tile.crypt.line": "저장 위치는 암호화된 팩만 볼 수 있습니다. 키는 복구 키트에 담겨 있으며 당신만 가지고 있습니다.",
   "tile.crypt.kitLine": "복구 키트는 {page}에 있습니다.",
   "tile.crypt.toggle": "백업 암호화",

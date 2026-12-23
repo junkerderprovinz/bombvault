@@ -4723,7 +4723,7 @@ const th: Partial<Translations> = {
   "tile.verify.sandboxAlt": "กู้คืนทดลองใน sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "ปิดการทดสอบเริ่ม",
-  "tile.crypt.title": "การเข้ารหัส",
+  "tile.crypt.title": "การเข้ารหัสข้อมูลสำรอง",
   "tile.crypt.line": "ตำแหน่งจัดเก็บเห็นเฉพาะแพ็กที่เข้ารหัสแล้ว กุญแจอยู่กับคุณคนเดียว ในชุดกู้คืน",
   "tile.crypt.kitLine": "ชุดกู้คืนของคุณอยู่ที่ {page}",
   "tile.crypt.toggle": "เข้ารหัสข้อมูลสำรอง",

@@ -4723,7 +4723,7 @@ const hu: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Próba-visszaállítás egy sandboxban",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Indítási teszt ki",
-  "tile.crypt.title": "Titkosítás",
+  "tile.crypt.title": "Mentések titkosítása",
   "tile.crypt.line": "A cél csak titkosított csomagokat lát. A kulcs csak nálad van, a helyreállítási csomagban.",
   "tile.crypt.kitLine": "A helyreállítási csomagod itt van: {page}.",
   "tile.crypt.toggle": "Mentések titkosítása",

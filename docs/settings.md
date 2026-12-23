@@ -63,7 +63,9 @@ The **Streaming** card, which lowers the upload limit while Plex, Jellyfin or Em
 - **Passkeys**: sign in with a key on your phone, laptop or security stick. They need a real domain name and a certificate the browser trusts.
 - **Address**: where you open this instance, such as `https://bombvault.example.com`. Passkeys and sign-in services go by it.
 - **Sign-in services**: sign in through Pocket ID, Authentik, Authelia, Kanidm, Keycloak or Zitadel, next to the password. BombVault has to sit at the root of its address for that. Under a path such as `https://example.com/bombvault/` the service cannot send you back yet.
-- **Encryption**: **Encrypt backups**, on by default.
+- **Sign-in**: with a password set, **Require sign-in** can be turned off, so everyone on your network opens BombVault without it. What it keeps stays encrypted.
+- **Encryption**: whether the password encrypts what BombVault keeps itself, and the recovery codes that open it on another machine. See [One password for everything](configuration.md#one-password).
+- **Backup encryption**: **Encrypt backups**, on by default.
 
 Several things need a login password, such as the recovery kit and key deposits. See [Security model](configuration.md#security-model).
 

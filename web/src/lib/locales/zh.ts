@@ -4713,7 +4713,7 @@ const zh: Partial<Translations> = {
   "tile.verify.sandboxAlt": "在沙盒中试还原",
   "tile.verify.sandboxWord": "沙盒",
   "tile.verify.startTestOff": "启动测试关",
-  "tile.crypt.title": "加密",
+  "tile.crypt.title": "备份加密",
   "tile.crypt.line": "存储位置只看得到加密后的数据包。密钥只有你有，放在恢复工具包中。",
   "tile.crypt.kitLine": "你的恢复工具包在“{page}”中。",
   "tile.crypt.toggle": "加密备份",

@@ -4723,7 +4723,7 @@ const ar: Partial<Translations> = {
   "tile.verify.sandboxAlt": "استعادة تجريبية في sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "بلا اختبار تشغيل",
-  "tile.crypt.title": "التشفير",
+  "tile.crypt.title": "تشفير النسخ الاحتياطية",
   "tile.crypt.line": "لا ترى الوجهة سوى حزم مشفّرة. المفتاح لدى المستخدم وحده، في حقيبة الاستعادة.",
   "tile.crypt.kitLine": "حقيبة الاستعادة ضمن «{page}».",
   "tile.crypt.toggle": "تشفير النسخ الاحتياطية",

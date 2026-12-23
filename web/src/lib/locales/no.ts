@@ -4722,7 +4722,7 @@ const no: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Prøvegjenoppretting i en sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Starttest av",
-  "tile.crypt.title": "Kryptering",
+  "tile.crypt.title": "Kryptering av sikkerhetskopier",
   "tile.crypt.line": "Målet ser bare krypterte pakker. Bare du har nøkkelen, i gjenopprettingssettet ditt.",
   "tile.crypt.kitLine": "Gjenopprettingssettet ditt ligger under {page}.",
   "tile.crypt.toggle": "Krypter sikkerhetskopier",

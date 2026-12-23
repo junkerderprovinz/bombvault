@@ -2,6 +2,7 @@
 // Settings > Security: the address passkeys and sign-in services need, and the kit's sign-in tile. The api module is
 // mocked, and the kit's contract answers from a stub of fetch.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { componentText } from "@glimstone/core";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { I18nProvider, en } from "../lib/i18n";
@@ -10,6 +11,7 @@ import type { Settings } from "../lib/api";
 
 const saved: string[] = [];
 let refuse = false;
+const words = componentText("en");
 
 vi.mock("../lib/api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../lib/api")>();
@@ -30,11 +32,28 @@ vi.mock("../lib/api", async (importOriginal) => {
 
 const { SettingsPage } = await import("./Settings");
 
-// The kit answers an open instance: everyone is admin, and nothing is set up yet.
+let visitor: Record<string, unknown> = {};
+let settings: Record<string, unknown> = {};
+let encryption: Record<string, unknown> = {};
+let codes: { status: number; body: unknown }[] = [];
+let settingsSaved: string[] = [];
+
+function answer(url: string, init?: RequestInit): Response {
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  if (url.endsWith("/api/encryption")) return json({ ok: true, ...encryption });
+  if (url.endsWith("/api/encryption/codes")) {
+    const next = codes.shift();
+    return json(next?.body, next?.status);
+  }
+  if (init?.method === "PATCH") settingsSaved.push(String(init.body));
+  return json(kitAnswer(url));
+}
+
+// Without a visitor of the test's own the instance is open: everyone is admin, and nothing is set up yet.
 function kitAnswer(url: string): unknown {
   const path = new URL(url, "http://bv.test").pathname.replace(/^.*\/api\/signin\/v1\//, "");
-  if (path === "me") return { role: "admin", via: "open", owner: false, password: false, twoFactor: false, recoveryLeft: 0, fresh: true, askPassword: true };
-  if (path === "settings") return { askPassword: true };
+  if (path === "me") return { role: "admin", via: "open", owner: false, password: false, twoFactor: false, recoveryLeft: 0, fresh: true, askPassword: true, ...visitor };
+  if (path === "settings") return { askPassword: true, ...settings };
   if (path === "options") return { open: true, owner: true, minPassword: 12, signedIn: false, passkeys: false, services: [] };
   if (path === "roles") return { roles: ["admin"], serviceRole: "admin" };
   return { sessions: [], tokens: [], passkeys: [], services: [], accounts: [], presets: [] };
@@ -43,6 +62,11 @@ function kitAnswer(url: string): unknown {
 beforeEach(() => {
   saved.length = 0;
   refuse = false;
+  visitor = {};
+  settings = {};
+  encryption = { offered: true, encrypted: false, readable: true, codes: 0 };
+  codes = [];
+  settingsSaved = [];
   window.matchMedia = ((query: string) => ({
     matches: true,
     media: query,
@@ -58,7 +82,7 @@ beforeEach(() => {
     unobserve() {}
     disconnect() {}
   } as unknown as typeof ResizeObserver;
-  vi.stubGlobal("fetch", (url: string) => Promise.resolve(new Response(JSON.stringify(kitAnswer(String(url))), { status: 200, headers: { "Content-Type": "application/json" } })));
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) => Promise.resolve(answer(String(url), init)));
 });
 
 afterEach(() => {
@@ -119,5 +143,94 @@ describe("the Security page", () => {
     await renderPage();
     await waitFor(() => expect(screen.getAllByText(en["signin.tile.password.none"]).length).toBeGreaterThan(0));
     expect(screen.queryByText(en["apps.phone.title"])).toBeNull();
+  });
+});
+
+describe("the encryption of BombVault's own files", () => {
+  const signedIn = { via: "password", owner: true, password: true };
+
+  it("says that a password is missing", async () => {
+    await renderPage();
+    expect(await screen.findByText(words.encryptionCard.off)).toBeTruthy();
+    expect(screen.getByText(words.encryptionCard.offLine.replace("{app}", "BombVault"))).toBeTruthy();
+    expect(screen.getByText(en["tile.crypt.title"])).toBeTruthy();
+  });
+
+  it("asks somebody whose password has not encrypted anything yet to sign in again", async () => {
+    visitor = signedIn;
+    await renderPage();
+    expect(await screen.findByText(words.encryptionCard.signInLine.replace("{app}", "BombVault"))).toBeTruthy();
+  });
+
+  it("shows new recovery codes once and counts them", async () => {
+    visitor = signedIn;
+    encryption = { offered: true, encrypted: true, readable: false, codes: 0 };
+    codes = [{ status: 200, body: { ok: true, codes: ["aaaa-bbbb", "cccc-dddd"] } }];
+    await renderPage();
+    const make = await screen.findByRole("button", { name: words.encryptionCard.codesNew });
+    expect(screen.getByText(words.encryptionCard.on)).toBeTruthy();
+    encryption = { ...encryption, codes: 2 };
+    await act(async () => {
+      fireEvent.click(make);
+    });
+    expect(await screen.findByText("cccc-dddd")).toBeTruthy();
+    expect(await screen.findByText(words.encryptionCard.codesLeft.replace("{count}", "2"))).toBeTruthy();
+  });
+
+  it("says to sign in again where the question for the password is off", async () => {
+    visitor = signedIn;
+    encryption = { offered: true, encrypted: true, readable: false, codes: 0 };
+    codes = [{ status: 403, body: { error: "signInAgain", askPassword: false } }];
+    await renderPage();
+    const make = await screen.findByRole("button", { name: words.encryptionCard.codesNew });
+    await act(async () => {
+      fireEvent.click(make);
+    });
+    expect(await screen.findByText(en["signin.errors.confirmOff"])).toBeTruthy();
+  });
+
+  it("makes no codes and shows no error when the question for the password is closed", async () => {
+    visitor = signedIn;
+    encryption = { offered: true, encrypted: true, readable: false, codes: 0 };
+    codes = [{ status: 403, body: { error: "signInAgain", askPassword: true } }];
+    await renderPage();
+    const make = await screen.findByRole("button", { name: words.encryptionCard.codesNew });
+    await act(async () => {
+      fireEvent.click(make);
+    });
+    expect(codes).toEqual([]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByText(en["signin.errors.confirmOff"])).toBeNull();
+  });
+
+  it("stays out where the system keeps the key", async () => {
+    encryption = { offered: false };
+    await renderPage();
+    await waitFor(() => expect(screen.getAllByText(en["signin.tile.password.none"]).length).toBeGreaterThan(0));
+    expect(document.querySelector('[data-signin-card="encryption"]')).toBeNull();
+  });
+});
+
+describe("the switch for the sign-in", () => {
+  it("turns the sign-in off", async () => {
+    visitor = { via: "password", owner: true, password: true };
+    settings = { signIn: true };
+    await renderPage();
+    const toggle = await screen.findByRole("switch", { name: words.signInSwitch.label });
+    await act(async () => {
+      fireEvent.click(toggle);
+    });
+    expect(settingsSaved).toEqual([JSON.stringify({ signIn: false })]);
+  });
+
+  it("is the only card of the sign-in while that is off, and new codes wait for it", async () => {
+    visitor = { via: "noSignIn", owner: true, password: true };
+    settings = { signIn: false };
+    encryption = { offered: true, encrypted: true, readable: false, codes: 5 };
+    await renderPage();
+    expect(await screen.findByRole("switch", { name: words.signInSwitch.label })).toBeTruthy();
+    expect(document.querySelector('[data-signin-card="password"]')).toBeNull();
+    const again = await screen.findByRole("button", { name: words.encryptionCard.codesAgain });
+    expect((again as HTMLButtonElement).disabled).toBe(true);
   });
 });

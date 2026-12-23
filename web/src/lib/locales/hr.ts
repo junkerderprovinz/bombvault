@@ -4732,7 +4732,7 @@ const hr: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Probno vraćanje u izoliranom prostoru",
   "tile.verify.sandboxWord": "Izolirani prostor",
   "tile.verify.startTestOff": "Bez probnog pokretanja",
-  "tile.crypt.title": "Šifriranje",
+  "tile.crypt.title": "Šifriranje sigurnosnih kopija",
   "tile.crypt.line": "Odredište vidi samo šifrirane pakete. Ključ imate samo vi, u kompletu za oporavak.",
   "tile.crypt.kitLine": "Vaš komplet za oporavak nalazi se pod „{page}“.",
   "tile.crypt.toggle": "Šifriraj sigurnosne kopije",

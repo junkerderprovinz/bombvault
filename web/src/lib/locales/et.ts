@@ -4732,7 +4732,7 @@ const et: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Proovitaastus liivakastis",
   "tile.verify.sandboxWord": "Liivakast",
   "tile.verify.startTestOff": "Käivitustest väljas",
-  "tile.crypt.title": "Krüpteerimine",
+  "tile.crypt.title": "Varunduste krüpteerimine",
   "tile.crypt.line": "Sihtkoht näeb ainult krüpteeritud pakke. Võti on ainult sul, taastekomplektis.",
   "tile.crypt.kitLine": "Sinu taastekomplekt asub jaotises „{page}“.",
   "tile.crypt.toggle": "Krüpteeri varundused",

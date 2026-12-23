@@ -4732,7 +4732,7 @@ const ms: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Semakan pemulihan dalam sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Ujian mula mati",
-  "tile.crypt.title": "Penyulitan",
+  "tile.crypt.title": "Penyulitan sandaran",
   "tile.crypt.line": "Destinasi hanya melihat pek yang disulitkan. Hanya anda yang memegang kunci, dalam kit pemulihan anda.",
   "tile.crypt.kitLine": "Kit pemulihan anda terdapat di bawah {page}.",
   "tile.crypt.toggle": "Sulitkan sandaran",

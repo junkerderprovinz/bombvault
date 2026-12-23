@@ -4732,7 +4732,7 @@ const gl: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Restauración de proba nunha sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Sen proba de inicio",
-  "tile.crypt.title": "Cifrado",
+  "tile.crypt.title": "Cifrado das copias",
   "tile.crypt.line": "O destino só ve paquetes cifrados. A clave só a tes ti, no kit de recuperación.",
   "tile.crypt.kitLine": "O teu kit de recuperación está en «{page}».",
   "tile.crypt.toggle": "Cifrar as copias",

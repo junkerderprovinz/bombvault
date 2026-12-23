@@ -4722,7 +4722,7 @@ const el: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Δοκιμαστική επαναφορά σε sandbox",
   "tile.verify.sandboxWord": "Sandbox",
   "tile.verify.startTestOff": "Χωρίς τεστ εκκίνησης",
-  "tile.crypt.title": "Κρυπτογράφηση",
+  "tile.crypt.title": "Κρυπτογράφηση αντιγράφων",
   "tile.crypt.line": "Ο προορισμός βλέπει μόνο κρυπτογραφημένα πακέτα. Το κλειδί το έχετε μόνο εσείς, στο κιτ ανάκτησης.",
   "tile.crypt.kitLine": "Το κιτ ανάκτησης βρίσκεται στο «{page}».",
   "tile.crypt.toggle": "Κρυπτογράφηση αντιγράφων",

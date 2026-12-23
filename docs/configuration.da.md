@@ -85,7 +85,7 @@ For hver container vælger BombVault selv, hvilke bind-mounts og navngivne volum
 
 - **APP_KEY gør to ting.** Den forsegler det, denne installation gemmer (adgangskoder, logins, tokens), og den er sikkerhedskopiernes nøgle: restic-adgangskoden udledes af den, og container- og VM-definitioner forsegles med den.
 - **En overtaget nøgle holdes for sig.** Når Nødguiden overtager en anden servers sikkerhedskopier, forsegler denne installation fortsat med sin egen APP_KEY og gemmer den anden servers nøgle som sin **sikkerhedskopinøgle**, forseglet som enhver anden hemmelighed. Gendannelseskittet udskriver så begge. Hvis APP_KEY ændres bagefter, kan sikkerhedskopinøglen ikke længere åbnes: BombVault holder op med at tage sikkerhedskopier og siger det under **Kræver opmærksomhed**, i stedet for at skrive med den forkerte nøgle. Upload gendannelseskittet igen under **Gendannelse, Nødsituation**, eller sæt APP_KEY tilbage. Se [Nødguide](offsite-recovery.md#emergency).
-- **Kryptering** er slået til som standard (**Kryptér sikkerhedskopier** i kortet **Kryptering** under **Indstillinger, Sikkerhed**). Sikkerhedskopier krypteres af restic med adgangskoden udledt af sikkerhedskopinøglen.
+- **Kryptering** er slået til som standard (**Kryptér sikkerhedskopier** i kortet **Kryptering af sikkerhedskopier** under **Indstillinger, Sikkerhed**). Sikkerhedskopier krypteres af restic med adgangskoden udledt af sikkerhedskopinøglen.
 - **Nøgledeponeringer.** En nøgleholder i din gruppe har en forseglet kopi af denne servers gendannelseskit, som den ikke selv kan åbne. Kun frigivelseskoden på 20 tegn åbner den, og holderen udleverer den først, når nogen dér trykker på **Tillad**. Se [Nøgleholder](offsite-recovery.md#key-keeper).
 
 ### Noder {#nodes}

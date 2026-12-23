@@ -63,7 +63,7 @@ Die Karte **Streaming**, die das Upload-Limit senkt, während Plex, Jellyfin ode
 - **Passkeys**: Anmelden mit einem Schlüssel auf Handy, Laptop oder Sicherheitsstick. Sie brauchen einen echten Domainnamen und ein Zertifikat, dem der Browser vertraut.
 - **Adresse**: die Adresse, unter der du BombVault öffnest, etwa `https://bombvault.example.com`. Passkeys und Anmeldedienste richten sich danach.
 - **Anmeldedienste**: Anmelden über Pocket ID, Authentik, Authelia, Kanidm, Keycloak oder Zitadel, zusätzlich zum Passwort. Dafür muss BombVault direkt unter seiner Adresse liegen. Unter einem Pfad wie `https://example.com/bombvault/` kann der Dienst dich noch nicht zurückschicken.
-- **Verschlüsselung**: **Sicherungen verschlüsseln**, standardmäßig an.
+- **Verschlüsselung der Sicherungen**: **Sicherungen verschlüsseln**, standardmäßig an.
 
 Mehreres braucht ein Login-Passwort, etwa das Recovery-Kit und Schlüsselhinterlegungen. Siehe [Sicherheitsmodell](configuration.md#security-model).
 

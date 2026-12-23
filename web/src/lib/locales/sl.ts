@@ -4717,7 +4717,7 @@ const sl: Partial<Translations> = {
   "tile.verify.sandboxAlt": "Poskusna obnovitev v peskovniku",
   "tile.verify.sandboxWord": "Peskovnik",
   "tile.verify.startTestOff": "Zagonski preizkus izklopljen",
-  "tile.crypt.title": "Šifriranje",
+  "tile.crypt.title": "Šifriranje varnostnih kopij",
   "tile.crypt.line": "Cilj vidi samo šifrirane pakete. Ključ imaš samo ti, v obnovitvenem kompletu.",
   "tile.crypt.kitLine": "Tvoj obnovitveni komplet je v razdelku {page}.",
   "tile.crypt.toggle": "Šifriraj varnostne kopije",
