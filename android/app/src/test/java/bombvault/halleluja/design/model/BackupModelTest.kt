@@ -195,6 +195,14 @@ class BackupModelTest {
     }
 
     @Test
+    fun theBackupThatRunsIsToldApartFromTheLastOne() = runBlocking {
+        val (m, _) = model()
+        m.refresh()
+        assertEquals("p2", m.state.value.going?.id)
+        assertEquals("p1", m.state.value.last?.id)
+    }
+
+    @Test
     fun aCancelWhileAppsRunReachesTheEngine() = runBlocking {
         val (m, engine) = model(Engine().apply { running = true })
         m.refresh()

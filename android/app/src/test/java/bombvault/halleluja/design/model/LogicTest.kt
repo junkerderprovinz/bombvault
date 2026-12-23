@@ -4,6 +4,8 @@ import bombvault.halleluja.design.engine.AppVersion
 import bombvault.halleluja.design.engine.PhoneRun
 import bombvault.halleluja.design.engine.Run
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LogicTest {
@@ -38,6 +40,14 @@ class LogicTest {
     @Test
     fun noBackupYetIsEmpty() {
         assertEquals(Hero.Empty, hero(last = 0))
+    }
+
+    @Test
+    fun aBackupCountsAsJustDoneForTenMinutes() {
+        assertTrue(justBackedUp(1000, now = 1000))
+        assertTrue(justBackedUp(1000, now = 1599))
+        assertFalse(justBackedUp(1000, now = 1600))
+        assertFalse(justBackedUp(0, now = 100))
     }
 
     @Test

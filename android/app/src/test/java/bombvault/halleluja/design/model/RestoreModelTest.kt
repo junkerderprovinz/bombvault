@@ -7,6 +7,8 @@ import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -64,6 +66,18 @@ class RestoreModelTest {
     private fun JSONObject.ids() = getJSONArray("versions").let { ids -> (0 until ids.length()).map { ids.getLong(it) }.sorted() }
 
     private suspend fun loaded(engine: Engine = Engine()) = RestoreModel(EngineApi(engine), PhoneStore(MemoryValues())).also { it.refresh() } to engine
+
+    @Test
+    fun aBackupIsFoundAgainByItsTime() = runBlocking {
+        val (m, _) = loaded()
+        val older = m.state.value.runs[1]
+        m.chooseAt(older.at)
+        assertEquals(1, m.state.value.chosen)
+        assertSame(older, m.state.value.runAt(older.at))
+        m.chooseAt(7)
+        assertEquals(1, m.state.value.chosen)
+        assertNull(m.state.value.runAt(7))
+    }
 
     @Test
     fun backupsAreTheRunsOfTheAppsThatWereBackedUp() = runBlocking {

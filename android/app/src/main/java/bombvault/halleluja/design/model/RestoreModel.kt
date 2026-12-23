@@ -57,6 +57,8 @@ data class RestoreUi(
 ) {
     val run: BackupRun? get() = runs.getOrNull(chosen)
 
+    fun runAt(at: Long): BackupRun? = runs.firstOrNull { it.at == at }
+
     /** The apps the chosen backup can install that are not on the phone. */
     val missing: List<String> get() = installers().filter { it.packageName !in installed }.map { it.packageName }
 
@@ -113,6 +115,9 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore) {
     }
 
     fun choose(i: Int) = ui.update { it.copy(chosen = i) }
+
+    /** Chooses the backup that ended [at], if it is still there. */
+    fun chooseAt(at: Long) = ui.update { s -> s.runs.indexOfFirst { it.at == at }.takeIf { it >= 0 }?.let { s.copy(chosen = it) } ?: s }
 
     /** Opens the window for a lot, or for what is [picked]: apps by package, folders by their set and the Wi-Fi networks by [RestoreUi.WIFI]. */
     fun open(scope: Scope, picked: Set<String> = emptySet()) = ui.update { s ->

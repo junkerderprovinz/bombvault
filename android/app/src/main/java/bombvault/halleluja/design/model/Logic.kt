@@ -17,6 +17,11 @@ fun heroOf(storageChosen: Boolean, accessAllowed: Boolean, run: Run, lastBackup:
     else -> Hero.Done
 }
 
+private const val JUST_NOW_S = 600L
+
+/** Whether the [last] backup ended so short ago that its end is news. */
+fun justBackedUp(last: Long, now: Long): Boolean = last > 0 && now - last < JUST_NOW_S
+
 /** The newest of the backups of apps and folders. An app that has left the phone since is not among [held], but its [run] is still noted. */
 fun lastBackupAt(held: List<Long>, run: PhoneRun?): Long {
     val last = held.maxOrNull() ?: 0
