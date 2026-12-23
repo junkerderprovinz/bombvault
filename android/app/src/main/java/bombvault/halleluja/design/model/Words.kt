@@ -26,3 +26,23 @@ data class PhraseFields(val words: List<String> = List(PHRASE_WORDS) { "" }, val
         return PhraseFields(next, typed.size.takeIf { it > room })
     }
 }
+
+/** Tells the words typed into the fields from the ones that come from elsewhere, since writing a typed one back would undo the letters after it. */
+class PhraseTyping(start: PhraseFields) {
+    var fields = start
+        private set
+
+    /** Takes the [text] that field [from] holds and returns the fields that have to show another one, as after a paste. */
+    fun type(from: Int, text: String): List<Int> {
+        val typed = phraseWords(text)
+        if (typed.size > 1 || typed.firstOrNull().orEmpty() != fields.words[from]) fields = fields.put(from, text)
+        return if (typed.size > 1) (from until minOf(from + typed.size, PHRASE_WORDS)).toList() else emptyList()
+    }
+
+    /** Takes [next] and returns the fields whose word was not typed there. */
+    fun show(next: PhraseFields): List<Int> {
+        val before = fields.words
+        fields = next
+        return next.words.indices.filter { next.words[it] != before[it] }
+    }
+}

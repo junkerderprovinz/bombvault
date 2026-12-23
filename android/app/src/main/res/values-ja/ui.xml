@@ -93,6 +93,7 @@
     <string name="ui_needs_root">rootが必要です。</string>
     <string name="ui_restoring">復元しています</string>
     <string name="ui_restored">すべて元に戻りました</string>
+    <string name="ui_restored_partly">一部を元に戻せませんでした</string>
     <string name="ui_restored_restart">これからスマホが一度再起動します。</string>
     <string name="ui_failed_title">うまくいきませんでした</string>
     <string name="ui_restore_failed_sub">保存先に接続できませんでした。失われたものはありません。</string>

@@ -3,6 +3,7 @@ package bombvault.halleluja.design.model
 import bombvault.halleluja.design.engine.EngineRun
 import bombvault.halleluja.design.engine.PhoneRun
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -39,6 +40,15 @@ class HistoryTest {
         val phone = PhoneRun("p1", "backup", "failed", startedAt = 10, finishedAt = 30, apps = 3, failed = 1)
         val days = history(listOf(BackupRun(25, emptyList(), by = phone)), emptyList(), emptyMap(), ZoneOffset.UTC, listOf(phone))
         assertEquals(1, (days.values.single().single() as Happened.Backup).run.by?.failed)
+    }
+
+    @Test
+    fun aRunWithOneFailedAppOrFolderHasFailures() {
+        val run = PhoneRun("p1", "backup", "failed", startedAt = 10, finishedAt = 30, apps = 3, failed = 1)
+        assertTrue(run.hasFailures)
+        assertTrue(run.copy(status = "cancelled").hasFailures)
+        assertFalse(run.copy(status = "cancelled", failed = 0).hasFailures)
+        assertFalse(run.copy(status = "success", failed = 0).hasFailures)
     }
 
     @Test

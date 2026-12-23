@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Потрібен root.</string>
     <string name="ui_restoring">Відновлюю</string>
     <string name="ui_restored">Усе повернулося</string>
+    <string name="ui_restored_partly">Повернулося не все</string>
     <string name="ui_restored_restart">Телефон зараз один раз перезавантажиться.</string>
     <string name="ui_failed_title">Не вийшло</string>
     <string name="ui_restore_failed_sub">Місце зберігання було недоступне. Нічого не втрачено.</string>

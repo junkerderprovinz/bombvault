@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Θέλει root.</string>
     <string name="ui_restoring">Γίνεται επαναφορά</string>
     <string name="ui_restored">Όλα επανήλθαν</string>
+    <string name="ui_restored_partly">Δεν επανήλθαν όλα</string>
     <string name="ui_restored_restart">Το κινητό σου επανεκκινεί τώρα μία φορά.</string>
     <string name="ui_failed_title">Δεν πέτυχε</string>
     <string name="ui_restore_failed_sub">Η θέση αποθήκευσης δεν ήταν προσβάσιμη. Δεν χάθηκε τίποτα.</string>

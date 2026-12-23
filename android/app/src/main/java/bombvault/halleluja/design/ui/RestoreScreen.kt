@@ -196,10 +196,10 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
             GlimText(stringResource(R.string.ui_percent, sheet.percent), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
         }
         Sheet.Phase.Error -> Outcome(
-            GlimPictures.statusFail, stringResource(R.string.ui_failed_title), sheet.problem ?: stringResource(R.string.ui_restore_failed_sub), close,
+            GlimPictures.statusFail, stringResource(R.string.ui_restored_partly), sheet.problem ?: stringResource(R.string.ui_restore_failed_sub), close,
             actions = { leave ->
                 Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave)
-                Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, go, main = true)
+                if (sheet.ready) Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, go, main = true)
             },
         )
         Sheet.Phase.Done -> Outcome(

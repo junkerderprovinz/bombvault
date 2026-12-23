@@ -93,6 +93,7 @@
     <string name="ui_needs_root">root가 필요해요.</string>
     <string name="ui_restoring">복원하는 중</string>
     <string name="ui_restored">모두 돌아왔어요</string>
+    <string name="ui_restored_partly">일부는 돌아오지 못했어요</string>
     <string name="ui_restored_restart">이제 휴대폰이 한 번 다시 시작돼요.</string>
     <string name="ui_failed_title">잘 안 됐어요</string>
     <string name="ui_restore_failed_sub">저장 위치에 연결할 수 없었어요. 잃어버린 건 없어요.</string>

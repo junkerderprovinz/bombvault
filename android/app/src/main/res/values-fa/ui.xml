@@ -93,6 +93,7 @@
     <string name="ui_needs_root">به روت نیاز داره.</string>
     <string name="ui_restoring">در حال بازیابی</string>
     <string name="ui_restored">همه چیز برگشت</string>
+    <string name="ui_restored_partly">همه چیز برنگشت</string>
     <string name="ui_restored_restart">گوشی‌ات الان یک بار دوباره راه‌اندازی می‌شود.</string>
     <string name="ui_failed_title">نشد</string>
     <string name="ui_restore_failed_sub">به محل ذخیره دسترسی نبود. چیزی از دست نرفته.</string>

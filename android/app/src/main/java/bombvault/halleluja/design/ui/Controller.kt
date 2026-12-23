@@ -108,6 +108,29 @@ internal fun pageBefore(route: String, entry: String, tab: String): String? = wh
     else -> null
 }
 
+/** The way into the settings, for Back to lead out of them again. */
+internal class SettingsWay {
+    private var tab = AppController.OVERVIEW
+    private var entry = ""
+
+    /** Notes that the gear or a link opened [page] from [from]. */
+    fun opened(page: String, from: String) {
+        tab = from
+        entry = page
+    }
+
+    /** Whoever sees the list of settings goes on from there, whatever was opened first. */
+    fun shown(route: String) {
+        if (route == AppController.SETTINGS) entry = ""
+    }
+
+    fun forget() {
+        entry = ""
+    }
+
+    fun before(route: String): String? = pageBefore(route, entry, tab)
+}
+
 /** The state of the screens and what they ask of the engine and the activity. */
 class AppController(
     private val context: Context,
@@ -189,15 +212,11 @@ class AppController(
 
     var window by mutableStateOf<Window?>(null)
 
-    // The gear opens the settings from any tab, and Back leads there again.
-    private var tab = OVERVIEW
-    private var entry = ""
+    private val way = SettingsWay()
 
     fun go(to: String) {
         if (to.startsWith(SETTINGS) && !route.startsWith(SETTINGS)) {
-            val fromTab = route != WELCOME && !moving
-            if (fromTab) tab = route
-            entry = if (fromTab) to else ""
+            if (route != WELCOME && !moving) way.opened(to, route) else way.forget()
         }
         show(to)
     }
@@ -207,6 +226,7 @@ class AppController(
         window = null
         if (moving && to != MOVE && !to.startsWith(STORAGE)) leaveMove()
         route = to
+        way.shown(to)
     }
 
     /** One level up, or false on the first page, where Back leaves the app. */
@@ -219,7 +239,7 @@ class AppController(
                 show(if (moving) MOVE else STORAGE)
                 window = Window.PickPlace(up)
             }
-            else -> show(pageBefore(route, entry, tab) ?: return false)
+            else -> show(way.before(route) ?: return false)
         }
         return true
     }

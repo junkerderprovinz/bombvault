@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Servono i permessi di root.</string>
     <string name="ui_restoring">Sto ripristinando</string>
     <string name="ui_restored">È tornato tutto</string>
+    <string name="ui_restored_partly">Non è tornato tutto</string>
     <string name="ui_restored_restart">Il tuo telefono si riavvia ora una volta.</string>
     <string name="ui_failed_title">Non ha funzionato</string>
     <string name="ui_restore_failed_sub">La posizione di archiviazione non era raggiungibile. Non si è perso nulla.</string>

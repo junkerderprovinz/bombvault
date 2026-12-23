@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Needs root.</string>
     <string name="ui_restoring">Restoring</string>
     <string name="ui_restored">Everything is back</string>
+    <string name="ui_restored_partly">Not everything is back</string>
     <string name="ui_restored_restart">Your phone restarts once now.</string>
     <string name="ui_failed_title">That did not work</string>
     <string name="ui_restore_failed_sub">The storage place was not reachable. Nothing is lost.</string>

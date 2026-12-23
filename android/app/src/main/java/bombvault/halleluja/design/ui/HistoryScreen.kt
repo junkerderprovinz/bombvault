@@ -20,6 +20,8 @@ import bombvault.halleluja.design.model.history
 import io.github.junkerderprovinz.glimstone.GlimFieldRow
 import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimMetrics
+import io.github.junkerderprovinz.glimstone.GlimNotice
+import io.github.junkerderprovinz.glimstone.GlimNoticeTone
 import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
@@ -72,6 +74,7 @@ fun StandSheet(c: AppController, at: Long, close: () -> Unit) {
         FormRow(stringResource(R.string.ui_protected), stringResource(R.string.ui_protected_tip)) {
             if (run.protected) OkBadge(stringResource(R.string.ui_yes)) else GlimText(stringResource(R.string.ui_no), step = GlimTextStep.Subline)
         }
+        run.by?.error?.ifEmpty { null }?.let { GlimNotice(it, tone = GlimNoticeTone.Fail) }
     }
 }
 
@@ -81,9 +84,13 @@ private fun EventRow(c: AppController, event: Happened, labels: Map<String, AppE
     fun named(target: String) = labels[target]?.label ?: target
     when (event) {
         is Happened.Backup -> ListRow(
-            stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow, sub = listOfNotNull(time, savedBy(event.run), originOf(event.run)).joinToString(" · "),
+            stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,
+            sub = listOfNotNull(time, savedBy(event.run), originOf(event.run), event.run.by?.error?.ifEmpty { null }).joinToString(" · "),
             onClick = { c.window = Window.Stand(event.at) },
-        ) { if (event.run.protected) OkBadge(stringResource(R.string.ui_protected)) }
+        ) {
+            if (event.run.by?.hasFailures == true) FailBadge(stringResource(R.string.ui_run_failed))
+            if (event.run.protected) OkBadge(stringResource(R.string.ui_protected))
+        }
         is Happened.BackupFailed -> ListRow(
             stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,
             sub = listOf(time, named(event.target), event.error).filter { it.isNotEmpty() }.joinToString(" · "),

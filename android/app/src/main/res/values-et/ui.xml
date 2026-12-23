@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Vajab root-õigusi.</string>
     <string name="ui_restoring">Taastan</string>
     <string name="ui_restored">Kõik on tagasi</string>
+    <string name="ui_restored_partly">Kõik ei ole tagasi</string>
     <string name="ui_restored_restart">Su telefon taaskäivitub nüüd ühe korra.</string>
     <string name="ui_failed_title">See ei õnnestunud</string>
     <string name="ui_restore_failed_sub">Salvestuskohta ei õnnestunud kätte saada. Midagi pole kadunud.</string>

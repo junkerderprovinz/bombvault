@@ -93,6 +93,7 @@
     <string name="ui_needs_root">דורש root.</string>
     <string name="ui_restoring">משחזר</string>
     <string name="ui_restored">הכול חזר</string>
+    <string name="ui_restored_partly">לא הכול חזר</string>
     <string name="ui_restored_restart">הטלפון שלך יופעל מחדש עכשיו פעם אחת.</string>
     <string name="ui_failed_title">זה לא הצליח</string>
     <string name="ui_restore_failed_sub">מקום האחסון לא היה זמין. שום דבר לא אבד.</string>

@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Wymaga roota.</string>
     <string name="ui_restoring">Przywracam</string>
     <string name="ui_restored">Wszystko wróciło</string>
+    <string name="ui_restored_partly">Nie wszystko wróciło</string>
     <string name="ui_restored_restart">Twój telefon uruchomi się teraz raz ponownie.</string>
     <string name="ui_failed_title">To się nie udało</string>
     <string name="ui_restore_failed_sub">Miejsce zapisu było niedostępne. Nic nie zostało utracone.</string>

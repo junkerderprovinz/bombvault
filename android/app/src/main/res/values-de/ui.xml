@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Braucht Root.</string>
     <string name="ui_restoring">Ich stelle wieder her</string>
     <string name="ui_restored">Alles ist zurück</string>
+    <string name="ui_restored_partly">Nicht alles ist zurück</string>
     <string name="ui_restored_restart">Dein Handy startet jetzt einmal neu.</string>
     <string name="ui_failed_title">Das hat nicht geklappt</string>
     <string name="ui_restore_failed_sub">Der Speicherort war nicht erreichbar. Es ist nichts verloren gegangen.</string>
@@ -187,7 +188,7 @@
     <string name="ui_pair_ok_sub">Du findest die Instanz jetzt unten im Reiter Instanzen.</string>
     <string name="ui_pair_err_count">Das sind %1$d Wörter. Es müssen genau zwölf sein.</string>
     <string name="ui_pair_err_word">Das Wort „%1$s“ an Stelle %2$d kenne ich nicht.</string>
-    <string name="ui_pair_err_sum">Die Wörter passen nicht zusammen. Prüf sie noch einmal.</string>
+    <string name="ui_pair_err_sum">Die Wörter passen nicht zusammen. Prüfe sie noch einmal.</string>
     <string name="ui_look_scheme">Design</string>
     <string name="ui_look_light">Hell</string>
     <string name="ui_look_dark">Dunkel</string>

@@ -93,6 +93,7 @@
     <string name="ui_needs_root">रूट चाहिए।</string>
     <string name="ui_restoring">रीस्टोर हो रहा है</string>
     <string name="ui_restored">सब कुछ वापस आ गया</string>
+    <string name="ui_restored_partly">सब कुछ वापस नहीं आया</string>
     <string name="ui_restored_restart">तुम्हारा फ़ोन अब एक बार दोबारा शुरू होगा।</string>
     <string name="ui_failed_title">यह नहीं हो पाया</string>
     <string name="ui_restore_failed_sub">स्टोरेज जगह तक पहुँच नहीं हो पाई। कुछ भी खोया नहीं है।</string>

@@ -54,7 +54,7 @@ describe("OKLab", () => {
       [...new Set([...CSS.matchAll(new RegExp(`${name}:\\s*([\\d.]+);`, "g"))].map((m) => Number(m[1])))];
     expect(values("--ink-l-light")).toEqual([INK_LIGHTNESS.light]);
     expect(values("--ink-l-dark")).toEqual([INK_LIGHTNESS.dark]);
-    expect(values("--glyph-l-light")).toEqual([GLYPH_LIGHTNESS.light]);
+    expect(values("--glyph-l-light")).toEqual([GLYPH_LIGHTNESS.light, 0.4]);
   });
 
   it("keeps every preset clean as a glyph and brings a near-white one down until it shows", () => {

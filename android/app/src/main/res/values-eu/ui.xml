@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Root behar du.</string>
     <string name="ui_restoring">Berreskuratzen</string>
     <string name="ui_restored">Dena itzuli da</string>
+    <string name="ui_restored_partly">Ez da dena itzuli</string>
     <string name="ui_restored_restart">Zure telefonoa behin berrabiaraziko da orain.</string>
     <string name="ui_failed_title">Ez du funtzionatu</string>
     <string name="ui_restore_failed_sub">Biltegiratze lekua ez zegoen eskuragarri. Ez da ezer galdu.</string>

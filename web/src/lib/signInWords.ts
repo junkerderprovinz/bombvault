@@ -116,6 +116,7 @@ export function tileText(t: T, lang: string): SignInTileText {
     remove: s("remove"),
     ...eye(lang),
     confirmPassword: field.confirm,
+    again: field.again,
     mismatch: field.mismatch,
     failed: s("failed"),
     needsPassword: { title: tile("needsPassword.title") },

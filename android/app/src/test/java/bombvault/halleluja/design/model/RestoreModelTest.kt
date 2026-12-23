@@ -4,6 +4,7 @@ import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.Reply
 import bombvault.halleluja.design.engine.Transport
 import kotlinx.coroutines.runBlocking
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,12 +18,13 @@ class RestoreModelTest {
         val posts = mutableListOf<Pair<String, JSONObject>>()
         var root = true
         var folderFails = false
-        var appsFail = false
+        var appErrors = emptyList<String>()
+        var onPost = {}
         var gone = ""
         private val restored get() = posts.map { it.first }.filter { it.startsWith("/api/files/sets/") }.map { if ("/s1/" in it) "DCIM" else "Doc-Arbeit" }
 
         override suspend fun send(method: String, path: String, body: String?): Reply = when {
-            path == "/api/android/status" -> Reply(200, """{"ok":true,"root":$root,"storageAccess":true,"run":{"running":false,"errors":[${if (appsFail) "\"Alpha: no room\"" else ""}]}}""")
+            path == "/api/android/status" -> Reply(200, """{"ok":true,"root":$root,"storageAccess":true,"run":{"running":false,"errors":${JSONArray(appErrors)}}}""")
             path == "/api/android/apps" -> Reply(
                 200,
                 """{"ok":true,"apps":[
@@ -57,6 +59,7 @@ class RestoreModelTest {
             )
             method == "POST" -> {
                 posts += path to JSONObject(body ?: "{}")
+                onPost()
                 Reply(200, """{"ok":true}""")
             }
             else -> Reply(404, "")
@@ -150,7 +153,7 @@ class RestoreModelTest {
 
     @Test
     fun anAppThatDoesNotComeBackIsTold() = runBlocking {
-        val (m, _) = loaded(Engine().apply { appsFail = true })
+        val (m, _) = loaded(Engine().apply { appErrors = listOf("Alpha: no room") })
         m.open(Scope.Apps)
         m.restore()
         assertEquals("Alpha: no room", m.state.value.sheet!!.problem)
@@ -222,16 +225,63 @@ class RestoreModelTest {
         m.open(Scope.Picked, setOf("s1"))
         m.restore()
         assertEquals(Sheet.Phase.Error, m.state.value.sheet!!.phase)
-        assertEquals("no room", m.state.value.sheet!!.problem)
+        assertEquals("DCIM: no room", m.state.value.sheet!!.problem)
     }
 
     @Test
-    fun everythingCoversAppsFoldersAndTheNetworks() = runBlocking {
+    fun everythingBringsBackTheAppsLastSinceTheirDeviceIdsRestartThePhone() = runBlocking {
         val (m, engine) = loaded()
         m.open(Scope.All)
         assertEquals(5, m.state.value.sheet!!.count)
         m.restore()
-        assertEquals("/api/android/wifi/restore", engine.posts.last().first)
+        assertEquals(
+            listOf("/api/files/sets/s2/restore", "/api/files/sets/s1/restore", "/api/android/wifi/restore", "/api/android/apps/restore"),
+            engine.posts.map { it.first },
+        )
+        assertEquals(Sheet.Phase.Done, m.state.value.sheet!!.phase)
+    }
+
+    @Test
+    fun whatFailsKeepsNothingElseFromComingBackAndIsToldAtTheEnd() = runBlocking {
+        val (m, engine) = loaded(Engine().apply { folderFails = true })
+        m.open(Scope.All)
+        m.restore()
+        assertEquals(4, engine.posts.size)
+        assertEquals("Arbeit: no room\nDCIM: no room", m.state.value.sheet!!.problem)
+    }
+
+    @Test
+    fun everyAppThatFailedIsTold() = runBlocking {
+        val (m, _) = loaded(Engine().apply { appErrors = listOf("Alpha: no room", "Beta: no root") })
+        m.open(Scope.Apps)
+        m.restore()
+        assertEquals("Alpha: no room\nBeta: no root", m.state.value.sheet!!.problem)
+    }
+
+    @Test
+    fun aFailureShowsAgainAfterARestartUntilItIsClosed() = runBlocking {
+        val store = PhoneStore(MemoryValues())
+        fun model() = RestoreModel(EngineApi(Engine().apply { appErrors = listOf("Alpha: no room") }), store)
+        val m = model()
+        m.refresh()
+        m.open(Scope.Apps)
+        m.restore()
+        val restarted = model()
+        assertEquals(Sheet.Phase.Error, restarted.state.value.sheet!!.phase)
+        assertEquals("Alpha: no room", restarted.state.value.sheet!!.problem)
+        assertFalse(restarted.state.value.sheet!!.ready)
+        restarted.close()
+        assertNull(model().state.value.sheet)
+    }
+
+    @Test
+    fun aFailureShowsAlsoWhenTheWindowWasClosedMeanwhile() = runBlocking {
+        val engine = Engine().apply { appErrors = listOf("Alpha: no room") }
+        val (m, _) = loaded(engine)
+        m.open(Scope.Apps)
+        engine.onPost = m::close
+        m.restore()
+        assertEquals("Alpha: no room", m.state.value.sheet!!.problem)
     }
 
     @Test

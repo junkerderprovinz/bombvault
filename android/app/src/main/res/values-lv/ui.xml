@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Vajadzīgs root.</string>
     <string name="ui_restoring">Atjaunoju</string>
     <string name="ui_restored">Viss ir atpakaļ</string>
+    <string name="ui_restored_partly">Ne viss ir atpakaļ</string>
     <string name="ui_restored_restart">Tavs tālrunis tagad vienreiz pārstartēsies.</string>
     <string name="ui_failed_title">Tas neizdevās</string>
     <string name="ui_restore_failed_sub">Glabāšanas vieta nebija sasniedzama. Nekas nav pazudis.</string>

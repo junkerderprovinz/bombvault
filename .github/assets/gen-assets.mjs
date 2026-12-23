@@ -122,23 +122,23 @@ const tile = (side) =>
 // middle 72dp through its mask, at the tightest a circle that fills it. The logo
 // fills that circle less half a dp. The monochrome layer is the same shape in
 // one colour for themed icons; its alpha is doubled so the seams between the
-// logo's parts close up.
+// logo's parts close up. The app tints the same shape on an instance card.
 {
   const RES = join(ROOT, "android/app/src/main/res");
   const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
   const fg = canvas(108, 108, fillCircle(54, 54, 35.5));
   const flat = LOGO_SVG.replace(/fill="#[0-9a-fA-F]{3,6}"/g, 'fill="#000000"');
-  const mono = canvas(
-    108,
-    108,
-    `<filter id="solid"><feComponentTransfer><feFuncA type="table" tableValues="0 1 1"/></feComponentTransfer></filter><g filter="url(#solid)">${fillCircle(54, 54, 35.5, flat)}</g>`,
-  );
+  const solid = (body) =>
+    `<filter id="solid"><feComponentTransfer><feFuncA type="table" tableValues="0 1 1"/></feComponentTransfer></filter><g filter="url(#solid)">${body}</g>`;
+  const mono = canvas(108, 108, solid(fillCircle(54, 54, 35.5, flat)));
   for (const [name, factor] of Object.entries(DENSITIES)) {
     const width = Math.round(108 * factor);
     writeFileSync(join(RES, `mipmap-${name}`, "ic_launcher_foreground.png"), png(fg, width));
     writeFileSync(join(RES, `mipmap-${name}`, "ic_launcher_monochrome.png"), png(mono, width));
   }
-  console.log("android launcher foreground and monochrome layers written (108dp, five densities)");
+  const mark = canvas(LOGO_W, LOGO_H, solid(flat));
+  writeFileSync(join(RES, "drawable-nodpi/logo_mono.png"), png(mark, 320));
+  console.log("android launcher foreground and monochrome layers written (108dp, five densities), and the one-colour logo");
 }
 
 // The web app manifest's icons: the logo alone for launchers that show it as

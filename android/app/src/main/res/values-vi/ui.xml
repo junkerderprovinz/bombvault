@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Cần root.</string>
     <string name="ui_restoring">Đang khôi phục</string>
     <string name="ui_restored">Mọi thứ đã trở lại</string>
+    <string name="ui_restored_partly">Chưa phải mọi thứ đã trở lại</string>
     <string name="ui_restored_restart">Điện thoại của bạn sẽ khởi động lại một lần ngay bây giờ.</string>
     <string name="ui_failed_title">Không thành công</string>
     <string name="ui_restore_failed_sub">Không kết nối được nơi lưu trữ. Không mất gì cả.</string>
