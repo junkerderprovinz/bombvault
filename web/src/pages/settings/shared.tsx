@@ -5,7 +5,7 @@ import { ConfirmToggle } from "../../components/ConfirmToggle";
 import { InfoBubble } from "../../components/InfoBubble";
 import { Toggle } from "../../components/Toggle";
 import { hueVars } from "../../lib/appearance";
-import { type CSSProperties } from "react";
+import { type CSSProperties, useId } from "react";
 import { useNavigate } from "react-router-dom";
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
@@ -29,7 +29,8 @@ export function hueCounter(): () => number {
 
 // Rows that follow each other in a card keep 12px of room above them, the
 // rhythm of the storage cards' Rows.
-const ROW_RULES = "[&>[data-search-row]+[data-search-row]]:-mt-1 [&>[data-search-row]+[data-search-row]]:pt-3";
+const ROW_RULES =
+  "[&>[data-search-row]:not(.glim-subcard)+[data-search-row]:not(.glim-subcard)]:-mt-1 [&>[data-search-row]:not(.glim-subcard)+[data-search-row]:not(.glim-subcard)]:pt-3";
 
 export function Card({
   title,
@@ -101,15 +102,18 @@ export function CardFoot({ children, newId }: { children: React.ReactNode; newId
   );
 }
 
-/** SubCard groups related rows inside a card under a small heading, so they
- *  stay in view instead of hiding behind a click. */
+/** SubCard is GlimStone's titled group inside a card, so related rows stay in
+ *  view instead of hiding behind a click. */
 export function SubCard({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  const id = useId();
   return (
-    <section data-search-row={title} className="flex flex-col">
-      <h3 className="flex items-center gap-1.5 pb-3 text-xs font-semibold uppercase tracking-[.14em] text-stone-textSub">
-        {title}
-        {hint && <InfoBubble tip={hint} />}
-      </h3>
+    <section data-search-row={title} className="glim-subcard glim-subcard--titled" aria-labelledby={id}>
+      <div className="glim-subcard-head">
+        <h3 className="glim-subcard-title">
+          <span id={id}>{title}</span>
+          {hint && <InfoBubble tip={hint} />}
+        </h3>
+      </div>
       {children}
     </section>
   );

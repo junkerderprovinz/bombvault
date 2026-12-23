@@ -423,6 +423,24 @@
     background-color: light-dark(var(--hover), var(--hover-raised));
   }
 }
+/* A sub-card is filled in surface2 under the layout with cards, so what rests
+   on surface2 in it steps up one surface and hovers one step further. */
+:root:not([data-layout="flat"]) .glim-subcard :is(.glim-btn-subtle:not(:disabled), .bg-stone-surface2:not(.glim-field-focus, .glim-field-focus-within)) {
+  background-color: var(--stone-surface3);
+}
+:root:not([data-layout="flat"]) .glim-subcard .glim-btn-subtle:not(:disabled):focus-visible {
+  background-color: var(--hover-raised);
+}
+@media (hover: hover) {
+  :root:not([data-layout="flat"]) .glim-subcard .glim-btn-subtle:not(:disabled):hover {
+    background-color: var(--hover-raised);
+  }
+}
+/* The "(i)" in a sub-card's badge takes the badge's ink, as in a card's. */
+:root:not([data-layout="flat"]) .glim-subcard-title > [role="img"] {
+  color: inherit;
+  opacity: 1;
+}
 /* A lit list row already wears --hover, which a quiet button in it would hover
    to and vanish into, so there it fills with the accent, as the row's tile
    does, in the step that stands off --hover-raised. */
@@ -1889,11 +1907,13 @@
   --field-invalid-focus: color-mix(in srgb, var(--status-fail-solid) 20%, transparent);
 }
 
-/* A well is a step lighter than the card in the dark and a step darker in the
-   light, so its fields take a step more wash to stay apart from it. Without
-   cards a card's fields stand on the ground, where the plain wash reads
-   fainter, so they take the same deeper steps. */
+/* A well, and a sub-card under the layout with cards, is a step lighter than
+   the card in the dark and a step darker in the light, so its fields take a
+   step more wash to stay apart from it. Without cards a card's fields stand on
+   the ground, where the plain wash reads fainter, so they take the same deeper
+   steps. */
 .glim-well,
+:where(:root:not([data-layout="flat"])) .glim-subcard,
 :where(:root[data-layout="flat"]) .glim-card {
   --field-rest: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.09));
   --field-hover: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.11));
@@ -8617,7 +8637,7 @@ a.glim-version-number {
   .glim-disclosure-trigger:hover {
     background-color: var(--hover);
   }
-  :is(.glim-well, .glim-subcard) .glim-disclosure-trigger:hover {
+  :is(.glim-well, :where(:root:not([data-layout="flat"])) .glim-subcard) .glim-disclosure-trigger:hover {
     background-color: var(--hover);
   }
   .glim-disclosure-trigger:focus-visible {
@@ -8664,10 +8684,89 @@ a.glim-version-number {
     }
   }
   @media (forced-colors: active) {
-    :is(.glim-card, .glim-sidebar, .glim-well, .glim-subcard, .glim-panel, .glim-bubble, .glim-menu, .glim-listbox,
+    :is(.glim-card, .glim-sidebar, .glim-well, :where(:root:not([data-layout="flat"])) .glim-subcard, .glim-panel, .glim-bubble, .glim-menu, .glim-listbox,
         .glim-select-content, .glim-popover, .glim-sheet-panel, .glim-modal-card, .glim-window,
         .glim-toast-card, .glim-notice, .glim-tile, .glim-sel--well, .glim-list) {
       border: 1px solid CanvasText;
+    }
+    :where(:root:not([data-layout="flat"])) .glim-subcard-title {
+      border: 1px solid ButtonText;
+    }
+  }
+}
+
+/* GlimStone's sub-card (rule 1), a titled group on its card. With cards it is
+   a filled inset group in surface2 at the nested corner, and its title is a
+   section badge in the notch on its top edge. Without cards it has no ground of
+   its own and its title is plain text. */
+@layer components {
+  .glim-subcard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+  * + .glim-subcard--titled { margin-top: var(--space-4); }
+  .glim-subcard-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    min-height: var(--btn-h);
+  }
+  .glim-subcard-title {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0;
+    color: var(--stone-text);
+    font-size: var(--text-title);
+    font-weight: 600;
+    line-height: 1.25rem;
+    letter-spacing: var(--tracking-section);
+  }
+  :where(:root:not([data-layout="flat"])) .glim-subcard {
+    position: relative;
+    padding: var(--space-8);
+    border-radius: var(--radius-nested);
+    background-color: var(--stone-surface2);
+    --pill-ground: var(--stone-surface3);
+  }
+  /* The badge's lower half lies in the group, so the first row starts below
+     it. */
+  :where(:root:not([data-layout="flat"])) .glim-subcard--titled { padding-top: var(--space-9); }
+  :where(:root:not([data-layout="flat"])) .glim-subcard-head { display: contents; }
+  :where(:root:not([data-layout="flat"])) .glim-subcard-title {
+    position: absolute;
+    top: 0;
+    z-index: 10;
+    flex: none;
+    gap: var(--space-2);
+    max-width: calc(100% - 2 * var(--space-8));
+    min-height: 18px;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-pill);
+    background-color: var(--accent);
+    box-shadow: var(--elevation-notch);
+    color: var(--accent-contrast);
+    font-size: var(--text-meta);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
+    translate: 0 -50%;
+  }
+  :where(:root:not([data-layout="flat"])) .glim-subcard .glim-btn--subtle:not(:disabled, [aria-disabled="true"]),
+  :where(:root:not([data-layout="flat"])) .glim-subcard .glim-sel--chip:not(:has(> .glim-sel-thumb)) .glim-sel-seg:not(.glim-active) {
+    background-color: var(--stone-surface3);
+  }
+  @media (hover: hover) {
+    :where(:root:not([data-layout="flat"])) .glim-subcard .glim-btn--subtle:not(:disabled, [aria-disabled="true"]):hover,
+    :where(:root:not([data-layout="flat"])) .glim-subcard .glim-sel--chip .glim-sel-seg:not(.glim-active):not(:disabled):hover {
+      background-color: var(--hover-raised);
     }
   }
 }
