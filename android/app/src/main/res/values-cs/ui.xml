@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Vyžaduje root.</string>
     <string name="ui_restoring">Obnovuju</string>
     <string name="ui_restored">Vše je zpátky</string>
+    <string name="ui_restored_partly">Není zpátky všechno</string>
     <string name="ui_restored_restart">Telefon se teď jednou restartuje.</string>
     <string name="ui_failed_title">To nevyšlo</string>
     <string name="ui_restore_failed_sub">Místo uložení nebylo dostupné. Nic se neztratilo.</string>

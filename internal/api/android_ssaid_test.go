@@ -130,6 +130,25 @@ func TestTheRestartWaitsForWhatIsRestoredAfterTheApps(t *testing.T) {
 	}
 }
 
+func TestTwoRestoresWithDeviceIDsCloseTogetherRestartThePhoneOnce(t *testing.T) {
+	p, _ := phoneRestartingAfter(t, 400*time.Millisecond)
+	p.restorePermissions(t, `{"ssaid":true}`)
+	p.restorePermissions(t, `{"ssaid":true}`)
+	if !p.restarted() {
+		t.Fatalf("no restart: %v", p.log.snapshot())
+	}
+	time.Sleep(200 * time.Millisecond)
+	restarts := 0
+	for _, l := range p.log.snapshot() {
+		if l == "/system/bin/setprop sys.powerctl reboot" {
+			restarts++
+		}
+	}
+	if restarts != 1 {
+		t.Fatalf("%d restarts: %v", restarts, p.log.snapshot())
+	}
+}
+
 func TestRestoringWithTheSwitchOffLeavesTheDeviceIDsAloneAndRestartsNothing(t *testing.T) {
 	p, file := phoneWithDeviceIDs(t)
 	p.restorePermissions(t, `{}`)

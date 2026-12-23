@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Krever root.</string>
     <string name="ui_restoring">Gjenoppretter</string>
     <string name="ui_restored">Alt er tilbake</string>
+    <string name="ui_restored_partly">Ikke alt er tilbake</string>
     <string name="ui_restored_restart">Telefonen din starter på nytt én gang nå.</string>
     <string name="ui_failed_title">Det gikk ikke</string>
     <string name="ui_restore_failed_sub">Lagringsstedet var ikke tilgjengelig. Ingenting er tapt.</string>

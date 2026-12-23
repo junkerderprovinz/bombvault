@@ -46,12 +46,16 @@ private fun EventRow(c: AppController, event: Happened, labels: Map<String, AppE
     fun named(target: String) = labels[target]?.label ?: target
     when (event) {
         is Happened.Backup -> ListRow(
-            stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow, sub = listOfNotNull(time, savedBy(event.run), originOf(event.run)).joinToString(" · "),
+            stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,
+            sub = listOfNotNull(time, savedBy(event.run), originOf(event.run), event.run.by?.error?.ifEmpty { null }).joinToString(" · "),
             onClick = {
                 c.restore.choose(event.index)
                 c.go(AppController.RESTORE)
             },
-        ) { if (event.run.protected) OkBadge(stringResource(R.string.ui_protected)) }
+        ) {
+            if (event.run.by?.hasFailures == true) FailBadge(stringResource(R.string.ui_run_failed))
+            if (event.run.protected) OkBadge(stringResource(R.string.ui_protected))
+        }
         is Happened.BackupFailed -> ListRow(
             stringResource(R.string.ui_event_backup), glyph = GlimGlyphs.backupNow,
             sub = listOf(time, named(event.target), event.error).filter { it.isNotEmpty() }.joinToString(" · "),

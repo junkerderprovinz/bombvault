@@ -50,6 +50,10 @@ type androidHost struct {
 	// restartDelay is how long a run that restored device IDs waits for the
 	// page to show it has ended before the phone restarts.
 	restartDelay time.Duration
+	// restored are the engines whose device IDs wait for the restart.
+	restored []*androidapps.Engine
+	// restarting is whether that restart is on its way.
+	restarting bool
 }
 
 // androidRestartDelay is how long the page has to show the end of a run that
@@ -466,7 +470,7 @@ func (s *Service) runAndroid(ctx context.Context, run androidRun) {
 	// The restart runs last, after the run has been marked as ended and the
 	// domain is free, so the page shows the result before the phone goes away.
 	var restored []*androidapps.Engine
-	defer func() { go s.restartWithDeviceIDs(restored) }()
+	defer func() { s.planAndroidRestart(restored) }()
 	defer s.setAndroidJob(func(j *androidJob) { j.Running, j.Current, j.EndedAt = false, "", time.Now().Unix() })
 	rec := s.noteAndroidRun(run)
 	defer func() { s.finishAndroidRun(rec) }()
@@ -560,13 +564,25 @@ func (s *Service) writeAndroidSSAID(ctx context.Context, eng *androidapps.Engine
 	return n > 0
 }
 
-// restartWithDeviceIDs restarts the phone once nothing has run for the restart
-// delay. A restore of everything goes on with the folders and the Wi-Fi
-// networks, each a run of its own that the restart would cut off.
-func (s *Service) restartWithDeviceIDs(restored []*androidapps.Engine) {
+// planAndroidRestart has the phone restart for the device IDs of restored. One
+// that is on its way already takes them along.
+func (s *Service) planAndroidRestart(restored []*androidapps.Engine) {
 	if len(restored) == 0 {
 		return
 	}
+	s.android.mu.Lock()
+	s.android.restored = append(s.android.restored, restored...)
+	planned := s.android.restarting
+	s.android.restarting = true
+	s.android.mu.Unlock()
+	if !planned {
+		go s.restartWithDeviceIDs()
+	}
+}
+
+// restartWithDeviceIDs restarts the phone once nothing has run for the restart
+// delay, because the restart would cut off whatever goes on.
+func (s *Service) restartWithDeviceIDs() {
 	s.android.mu.Lock()
 	delay := cmp.Or(s.android.restartDelay, androidRestartDelay)
 	s.android.mu.Unlock()
@@ -576,6 +592,11 @@ func (s *Service) restartWithDeviceIDs(restored []*androidapps.Engine) {
 			quiet = 0
 		}
 	}
+	// A restore writes device IDs of its own under this lock.
+	defer s.lockDomainFor("files", "restore")()
+	s.android.mu.Lock()
+	restored := slices.Clone(s.android.restored)
+	s.android.mu.Unlock()
 	ctx := context.Background()
 	for _, eng := range restored {
 		if _, err := eng.WriteSSAID(ctx); err != nil {
@@ -584,6 +605,9 @@ func (s *Service) restartWithDeviceIDs(restored []*androidapps.Engine) {
 	}
 	if err := restored[0].RestartPhone(ctx); err != nil {
 		log.Printf("android: %v", err)
+		s.android.mu.Lock()
+		s.android.restarting = false
+		s.android.mu.Unlock()
 	}
 }
 
@@ -1178,6 +1202,10 @@ func (s *Service) runningJobs() int {
 	}
 	if s.androidMoveNow().Running {
 		n++
+	}
+	// A job holds batchActive before it can be cancelled and between its items.
+	if n == 0 && s.batchActive.Load() {
+		n = 1
 	}
 	return n
 }

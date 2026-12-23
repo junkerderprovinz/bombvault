@@ -93,6 +93,7 @@
     <string name="ui_needs_root">Potrebuje root.</string>
     <string name="ui_restoring">Obnavljam</string>
     <string name="ui_restored">Vse je spet tu</string>
+    <string name="ui_restored_partly">Ni še vse spet tu</string>
     <string name="ui_restored_restart">Tvoj telefon se zdaj enkrat znova zažene.</string>
     <string name="ui_failed_title">To ni uspelo</string>
     <string name="ui_restore_failed_sub">Mesto shranjevanja ni bilo dosegljivo. Nič ni izgubljeno.</string>
