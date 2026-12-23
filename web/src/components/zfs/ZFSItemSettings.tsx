@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { deleteBackupsZFSDataset, listContainers, patchZFSDataset, probeZFSDataset } from "../../lib/api";
+import { deleteBackupsZFSDataset, listContainers, openedWithoutSignIn, patchZFSDataset, probeZFSDataset } from "../../lib/api";
 import type { AnomalySeriesInfo, Container, ZFSDatasetPatch, ZFSDatasetView } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useDebouncedSave } from "../../lib/useDebouncedSave";
@@ -49,6 +49,12 @@ export function ZFSItemSettings({
   const [pre, setPre] = useState(item.preSnapshot);
   const [post, setPost] = useState(item.postSnapshot);
   const [hookContainer, setHookContainer] = useState(item.hookContainer);
+  // The server hides the commands from somebody who has not signed in. Fields
+  // that started blank for that stay closed, since saving them would delete
+  // what is stored.
+  const [preHidden] = useState(!!item.preSnapshotSet && !item.preSnapshot);
+  const [postHidden] = useState(!!item.postSnapshotSet && !item.postSnapshot);
+  const hidden = preHidden || postHidden;
   // The button the menu opened from, while it is open.
   const [menuAt, setMenuAt] = useState<HTMLElement | null>(null);
   const [connection, setConnection] = useState(false);
@@ -224,12 +230,16 @@ export function ZFSItemSettings({
 
       <SubCard title={t("zfs.commands")}>
         <Rows>
-          <SettingRow label={t("zfs.hookContainer")} hint={t("zfs.hooksHint")}>
+          <SettingRow
+            label={t("zfs.hookContainer")}
+            hint={t("zfs.hooksHint")}
+            note={hidden && openedWithoutSignIn() ? t("auth.signInOff") : undefined}
+          >
             <SelectField
               value={hookContainer}
               label={t("zfs.hookContainer")}
               onChange={(name) => void pickHookContainer(name)}
-              disabled={busy}
+              disabled={busy || hidden}
               className="w-80 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus"
               options={[
                 { value: "", label: t("zfs.hookContainerNone") },
@@ -246,7 +256,8 @@ export function ZFSItemSettings({
                 setPre(e.target.value);
                 saveHooks(e.target.value, post);
               }}
-              disabled={hookContainer === ""}
+              placeholder={preHidden ? t("cloud.secretSet") : undefined}
+              disabled={hidden || hookContainer === ""}
               className={`${FIELD} disabled:text-off`}
             />
           </SettingRow>
@@ -259,7 +270,8 @@ export function ZFSItemSettings({
                 setPost(e.target.value);
                 saveHooks(pre, e.target.value);
               }}
-              disabled={hookContainer === ""}
+              placeholder={postHidden ? t("cloud.secretSet") : undefined}
+              disabled={hidden || hookContainer === ""}
               className={`${FIELD} disabled:text-off`}
             />
           </SettingRow>

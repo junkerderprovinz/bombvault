@@ -1,6 +1,8 @@
 package api
 
 import (
+	"encoding/json"
+	"errors"
 	"maps"
 	"net/http"
 	"strings"
@@ -8,7 +10,9 @@ import (
 
 	kitnotify "github.com/junkerderprovinz/parleyport/kit/notify"
 
+	"github.com/junkerderprovinz/bombvault/internal/dockercli"
 	"github.com/junkerderprovinz/bombvault/internal/notify"
+	"github.com/junkerderprovinz/bombvault/internal/platform"
 	"github.com/junkerderprovinz/bombvault/internal/secret"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
@@ -483,4 +487,129 @@ func TestNobodyChangesTheSnapshotCommandsOfADataset(t *testing.T) {
 		{"another container", "PATCH", at, map[string]any{"hookContainer": "web"}},
 	})
 	in.wantSaved(t, []reachCase{{"the same commands", "PATCH", at, map[string]any{"preSnapshot": "dump", "postSnapshot": "clean", "excludes": []string{"*.tmp"}}}})
+}
+
+func TestNobodyReplacesTheBackupKey(t *testing.T) {
+	in, signedIn := openInstance(t)
+	exp := importFile(t, in, signedIn)
+	name := exp.Settings.InstanceName
+	exp.Settings.InstanceName = "moved"
+	exp.BackupKey = strings.Repeat("7", 64)
+	in.wantRefused(t, []reachCase{{"a file with another key", "POST", "/api/settings/import?apply=true", exp}})
+	if settings, err := in.st.GetSettings(); err != nil || settings.InstanceName != name {
+		t.Errorf("the refused file changed the name to %q, %v", settings.InstanceName, err)
+	}
+	if _, found, err := in.st.AdoptedKey(); err != nil || found {
+		t.Errorf("a key was taken over: %v, %v", found, err)
+	}
+
+	read := map[string]any{"key": strings.Repeat("7", 64), "places": []string{}}
+	if code, out := in.do(t, http.MethodPost, "/api/emergency/read", read); code != http.StatusOK || out["ok"] != true {
+		t.Fatalf("reading a key: %d %v", code, out)
+	}
+	sess, err := in.svc.currentEmergency()
+	if err != nil {
+		t.Fatal(err)
+	}
+	in.wantRefused(t, []reachCase{{"the settings of the other install", "POST", "/api/config/restore", map[string]any{"source": "local", "emergency": sess.id}}})
+}
+
+func TestNobodyTakesOverTheKeyOfAnotherPhone(t *testing.T) {
+	in, signedIn := openInstance(t)
+	in.svc.platform = platform.Android{}
+	move := func(key string) map[string]any { return map[string]any{"repo": "", "key": key} }
+	in.wantRefused(t, []reachCase{{"another key", "POST", "/api/android/move", move(strings.Repeat("7", 64))}})
+	if code, out := in.do(t, http.MethodPost, "/api/android/move", move(in.appKey)); refusedForNobody(code, out) {
+		t.Errorf("the key of this phone: %d %v", code, out)
+	}
+	in.session = signedIn
+	if code, out := in.do(t, http.MethodPost, "/api/android/move", move(strings.Repeat("7", 64))); refusedForNobody(code, out) {
+		t.Errorf("somebody signed in: %d %v", code, out)
+	}
+}
+
+const hookText = "PGPASSWORD=hooksecret pg_dump"
+
+// runsWeb gives in a Docker that lists the container web and no repository to
+// read.
+func (in *instance) runsWeb() {
+	docker := &checkDocker{list: []dockercli.ContainerInfo{{ID: "1", Name: "web"}}, self: "bombvault"}
+	in.h.docker, in.svc.docker = docker, docker
+	in.svc.engine = &previewEngine{snapsErr: errors.New("no repository")}
+}
+
+func TestNobodyReadsTheCommandsOfAnEntry(t *testing.T) {
+	in, signedIn := openInstance(t)
+	in.runsWeb()
+	if _, err := in.st.UpsertTarget(store.Target{ContainerName: "web", PreHook: hookText, PostHook: hookText}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := in.st.CreateZFSDataset(store.ZFSDataset{Dataset: "tank/data", Enabled: true, HookContainer: "db", PreSnapshot: hookText}); err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]string{
+		"/api/containers":     `"postHookSet":true`,
+		"/api/containers/web": `"preHookSet":true`,
+		"/api/zfs":            `"preSnapshotSet":true`,
+	} {
+		for session, shown := range map[string]bool{"": false, signedIn: true} {
+			in.session = session
+			code, out := in.do(t, http.MethodGet, path, nil)
+			raw, _ := json.Marshal(out)
+			if code != http.StatusOK || strings.Contains(string(raw), "hooksecret") != shown || !strings.Contains(string(raw), want) {
+				t.Errorf("%s, signed in %v: %d %s", path, shown, code, raw)
+			}
+		}
+	}
+}
+
+func TestAHookLeftOutOfAChangeStays(t *testing.T) {
+	in, signedIn := openInstance(t)
+	if _, err := in.st.UpsertTarget(store.Target{ContainerName: "web", PreHook: "dump", PostHook: "clean"}); err != nil {
+		t.Fatal(err)
+	}
+	const web = "/api/containers/web"
+	in.wantSaved(t, []reachCase{{"other fields", "PATCH", web, map[string]any{"excludes": []string{"*.tmp"}}}})
+	in.session = signedIn
+	in.wantSaved(t, []reachCase{{"one command", "PATCH", web, map[string]any{"preHook": "sync"}}})
+	if tg, err := in.st.GetTargetByContainer("web"); err != nil || tg.PreHook != "sync" || tg.PostHook != "clean" {
+		t.Errorf("the commands are %q and %q, %v", tg.PreHook, tg.PostHook, err)
+	}
+}
+
+func TestTheCommandsOnANodeAreForAPersonAtHome(t *testing.T) {
+	home := homeWithRelay(t)
+	node, id, _ := adoptedNode(t, home, newRepoStore())
+	node.runsWeb()
+	if _, err := node.st.UpsertTarget(store.Target{ContainerName: "web", PreHook: hookText}); err != nil {
+		t.Fatal(err)
+	}
+	signInOff(t, node)
+	node.svc.ServeNodeAPI(node.router)
+
+	list, web := "/api/nodes/"+id+"/api/containers", "/api/nodes/"+id+"/api/containers/web"
+	if code, out := home.do(t, http.MethodPatch, web, map[string]any{"preHook": hookText, "postHook": "clean"}); code != http.StatusOK || out["ok"] != true {
+		t.Errorf("a person at home changes a command: %d %v", code, out)
+	}
+	read := func(shown bool) {
+		t.Helper()
+		for _, path := range []string{list, web} {
+			code, out := home.do(t, http.MethodGet, path, nil)
+			raw, _ := json.Marshal(out)
+			if code != http.StatusOK || strings.Contains(string(raw), "hooksecret") != shown || !strings.Contains(string(raw), `"preHookSet":true`) {
+				t.Errorf("%s, wanted the command %v: %d %s", path, shown, code, raw)
+			}
+		}
+	}
+	read(true)
+	signInOff(t, home)
+	home.as("", func() { read(false) })
+}
+
+func TestAnAnswerOfAnOlderNodeLosesItsHooks(t *testing.T) {
+	got, err := withoutHooks([]byte(`{"containers":[{"name":"web","preHook":"secret","postHook":"","lastBackup":1790000000123456789}]}`))
+	want := `{"containers":[{"lastBackup":1790000000123456789,"name":"web","postHook":"","postHookSet":false,"preHook":"","preHookSet":true}]}`
+	if err != nil || string(got) != want {
+		t.Errorf("got %s, %v", got, err)
+	}
 }

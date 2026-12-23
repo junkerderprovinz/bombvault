@@ -345,6 +345,7 @@ var keyRoutes = []string{
 	"POST /api/emergency/sign-ins",
 	"POST /api/emergency/attach",
 	"POST /api/emergency/undo",
+	"POST /api/emergency/adopt",
 	"PUT /api/group/members/m1/roles/receiver",
 	"PUT /api/group/members/m1/roles/fetcher",
 	"POST /api/shared-repo/joins/m1/allow",

@@ -41,9 +41,9 @@ const ITEM = {
   postSnapshot: "",
 } as unknown as ZFSDatasetView;
 
-function Harness() {
+function Harness({ item = ITEM }: { item?: ZFSDatasetView }) {
   const { t } = useT();
-  return <ZFSItemSettings item={ITEM} t={t} onChanged={() => undefined} series={new Map()} />;
+  return <ZFSItemSettings item={item} t={t} onChanged={() => undefined} series={new Map()} />;
 }
 
 afterEach(() => {
@@ -109,4 +109,22 @@ it("deletes all backups of the entry on the second press and says what goes", as
     fireEvent.click(screen.getByRole("button", { name: new RegExp(en["zfs.deleteBackupsAsk"]) }));
   });
   expect(deleted).toEqual(["zfs-1"]);
+});
+
+it("leaves the commands closed while a saved one is hidden", async () => {
+  await act(async () => {
+    render(
+      <I18nProvider>
+        <ToastProvider>
+          <Harness item={{ ...ITEM, preSnapshotSet: true }} />
+        </ToastProvider>
+      </I18nProvider>,
+    );
+  });
+  const pre = screen.getByLabelText(en["zfs.preSnapshot"]) as HTMLInputElement;
+  const post = screen.getByLabelText(en["zfs.postSnapshot"]) as HTMLInputElement;
+  expect(pre.placeholder).toBe(en["cloud.secretSet"]);
+  expect(post.placeholder).toBe("");
+  expect([pre.disabled, post.disabled]).toEqual([true, true]);
+  expect((screen.getByRole("combobox", { name: en["zfs.hookContainer"] }) as HTMLButtonElement).disabled).toBe(true);
 });

@@ -537,6 +537,9 @@ func (h *Handler) handleStartAndroidMove(w http.ResponseWriter, r *http.Request)
 	if !decodeBody(w, r, &body) {
 		return
 	}
+	if !h.staysHome(w, r, func() (bool, error) { return h.svc.otherBackupKey(cleanMoveKey(body.Key)), nil }) {
+		return
+	}
 	ctx, cancel := h.svc.outlastRequest(r.Context())
 	defer cancel()
 	if err := h.svc.startAndroidMove(ctx, body); err != nil {

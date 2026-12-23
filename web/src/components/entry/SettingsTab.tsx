@@ -345,7 +345,7 @@ function ContainerCards({
         )}
       </Card>
       <Card title={t("entry.settings.hooks")} hint={`${t("hooks.hint")} ${t("hooks.deferHint")}`} hueIndex={nextHue()}>
-        <HooksEditor name={container.name} initialPre={container.preHook} initialPost={container.postHook} open t={t} />
+        <HooksEditor container={container} open t={t} />
       </Card>
       <DeferralCard name={container.name} initial={container.deferral ?? DEFAULT_DEFERRAL} waiting={waiting} hueIndex={nextHue()} />
       {aliases.length > 0 && (

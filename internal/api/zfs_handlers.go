@@ -54,7 +54,7 @@ func (h *Handler) handleListZFSDatasets(w http.ResponseWriter, r *http.Request) 
 	}
 	for i := range views {
 		views[i].RepoEffective = scrubRepoLocation(views[i].RepoEffective)
-		if isPaired(r) {
+		if hooksHidden(r) {
 			views[i].PreSnapshot, views[i].PostSnapshot = "", ""
 		}
 	}

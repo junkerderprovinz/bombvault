@@ -1,10 +1,10 @@
 package api
 
 import (
+	"bytes"
 	"cmp"
 	"context"
-	"database/sql"
-	"errors"
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"slices"
@@ -428,14 +428,46 @@ func (s *Service) mailTravels(next []kitnotify.Channel) (bool, error) {
 	return false, nil
 }
 
-// hooksDiffer reports whether a container's commands would change. They run
-// inside the container, and that can be BombVault's own.
-func (s *Service) hooksDiffer(name, pre, post string) (bool, error) {
-	t, err := s.store.GetTargetByContainer(name)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return false, err
+// hooksHidden reports whether r is told only that an entry has commands. They
+// can carry a password, so they show to a person who signed in.
+func hooksHidden(r *http.Request) bool { return isPaired(r) || letInBySwitch(r) }
+
+// withoutHooks blanks the commands of the containers in a node's answer and
+// says which of them are set.
+func withoutHooks(body []byte) ([]byte, error) {
+	dec := json.NewDecoder(bytes.NewReader(body))
+	dec.UseNumber()
+	var answer any
+	if err := dec.Decode(&answer); err != nil {
+		return nil, err
 	}
-	return pre != t.PreHook || post != t.PostHook, nil
+	blankHooks(answer)
+	return json.Marshal(answer)
+}
+
+func blankHooks(v any) {
+	switch v := v.(type) {
+	case []any:
+		for _, e := range v {
+			blankHooks(e)
+		}
+	case map[string]any:
+		for _, e := range v {
+			blankHooks(e)
+		}
+		for _, name := range []string{"preHook", "postHook"} {
+			if text, ok := v[name].(string); ok {
+				v[name] = ""
+				v[name+"Set"] = text != ""
+			}
+		}
+	}
+}
+
+// otherBackupKey reports whether key is not the one the backups are under.
+func (s *Service) otherBackupKey(key string) bool {
+	own, err := s.backupKey()
+	return err != nil || key != own
 }
 
 // snapshotHooksDiffer reports whether a patch changes the commands around a

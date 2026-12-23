@@ -954,7 +954,7 @@ type emergencyAct struct {
 // {session}.
 func (h *Handler) handleEmergencyAdopt(w http.ResponseWriter, r *http.Request) {
 	var body emergencyAct
-	if !decodeBody(w, r, &body) || !h.requireSignIn(w, r, "taking over a backup key") {
+	if !decodeBody(w, r, &body) || !h.requirePerson(w, r, "taking over a backup key") {
 		return
 	}
 	h.answerEmergency(w, r.Context(), keyEventAdopt, h.svc.AdoptEmergencyKey(body.Session))

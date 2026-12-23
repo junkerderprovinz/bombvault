@@ -249,6 +249,12 @@ func (h *Handler) handleNodeAPI(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		writeJSON(w, http.StatusBadGateway, failEnvelope(err))
 	default:
+		if hooksHidden(r) {
+			if answer, err = withoutHooks(answer); err != nil {
+				writeJSON(w, http.StatusBadGateway, failEnvelope(errNodeNotJSON))
+				return
+			}
+		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(status)
 		_, _ = w.Write(answer)

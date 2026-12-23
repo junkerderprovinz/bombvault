@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"crypto/subtle"
+	"database/sql"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -691,6 +692,8 @@ type containerView struct {
 	LastBackupStarted *int64   `json:"lastBackupStarted"`
 	PreHook           string   `json:"preHook"`
 	PostHook          string   `json:"postHook"`
+	PreHookSet        bool     `json:"preHookSet"`
+	PostHookSet       bool     `json:"postHookSet"`
 	StopContainers    []string `json:"stopContainers"`
 	Excludes          []string `json:"excludes"`
 	// StartTestOff is the entry's own choice to stay out of start tests.
@@ -1032,7 +1035,7 @@ func (h *Handler) containerViews(r *http.Request, infos []dockercli.ContainerInf
 	for i := range views {
 		views[i].Placement = placements[views[i].Name]
 	}
-	if isPaired(r) {
+	if hooksHidden(r) {
 		for i := range views {
 			views[i].PreHook, views[i].PostHook = "", ""
 		}
@@ -1048,6 +1051,7 @@ func (v *containerView) takeStored(t store.Target, settings store.Settings, idle
 	v.IncludeInSchedule = t.IncludeInSchedule
 	v.PreHook = t.PreHook
 	v.PostHook = t.PostHook
+	v.PreHookSet, v.PostHookSet = t.PreHook != "", t.PostHook != ""
 	v.StopContainers = t.StopContainers
 	v.Excludes = t.Excludes
 	v.StartTestOff = t.StartTestOff
@@ -2146,9 +2150,24 @@ func (h *Handler) handlePatchContainer(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	hooks := body.PreHook != nil || body.PostHook != nil
-	pre, post := strOr(body.PreHook), strOr(body.PostHook)
-	if hooks && !h.staysHome(w, r, func() (bool, error) { return h.svc.hooksDiffer(name, pre, post) }) {
-		return
+	var pre, post string
+	if hooks {
+		t, err := h.store.GetTargetByContainer(name)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+		pre, post = t.PreHook, t.PostHook
+		if body.PreHook != nil {
+			pre = *body.PreHook
+		}
+		if body.PostHook != nil {
+			post = *body.PostHook
+		}
+		// They run inside the container, and that can be BombVault's own.
+		if !h.staysHome(w, r, func() (bool, error) { return pre != t.PreHook || post != t.PostHook, nil }) {
+			return
+		}
 	}
 	if body.IncludeInSchedule != nil {
 		if err := h.svc.SetInclude(r.Context(), name, *body.IncludeInSchedule); err != nil {
@@ -5684,6 +5703,13 @@ func (h *Handler) handleRestoreConfig(w http.ResponseWriter, r *http.Request) {
 	// The source rides the BODY here (not ?source=), so normalize it explicitly —
 	// same contract as sourceParam, incl. the "offsite:<id>" per-target form.
 	source := normalizeSource(body.Source)
+	// Settings of another install bring the key of its backups along.
+	if !h.staysHome(w, r, func() (bool, error) {
+		sess, err := h.svc.emergencyByID(body.Emergency)
+		return err == nil && h.svc.otherBackupKey(sess.backupKey), nil
+	}) {
+		return
+	}
 	started, auto, err := h.svc.StartRestoreConfig(forEmergency(r.Context(), body.Emergency), body.Snapshot, source)
 	if code := emergencyCode(err); code != "" {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": err.Error(), "code": code})

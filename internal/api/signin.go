@@ -248,10 +248,11 @@ func (h *Handler) requirePerson(w http.ResponseWriter, r *http.Request, action s
 }
 
 // letInBySwitch reports whether r comes from somebody who is let in only
-// because an admin turned the sign-in off.
+// because an admin turned the sign-in off. Home checks its own visitors before
+// it passes a request on, so a node takes those as they come.
 func letInBySwitch(r *http.Request) bool {
 	v, found := visitor(r)
-	return found && v.Via == signin.ViaNoSignIn
+	return found && v.Via == signin.ViaNoSignIn && !passedOnByHome(r)
 }
 
 // codeSignInOff is the code of a refusal nobody gets past until the sign-in is

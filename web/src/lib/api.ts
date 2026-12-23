@@ -38,6 +38,10 @@ export interface Container {
   lastBackupStarted: number | null;
   preHook: string;
   postHook: string;
+  /** Whether a command is stored, also where its text is left out because
+   *  nobody has signed in. */
+  preHookSet?: boolean;
+  postHookSet?: boolean;
   /** Other container names to stop during this container's backup. */
   stopContainers: string[];
   /** restic --exclude patterns for this container's backup, one per line. */
@@ -5395,6 +5399,10 @@ export interface ZFSDatasetView {
   hookContainer: string;
   preSnapshot: string;
   postSnapshot: string;
+  /** Whether a command is stored, also where its text is left out because
+   *  nobody has signed in. */
+  preSnapshotSet?: boolean;
+  postSnapshotSet?: boolean;
   hostMountpoint: string;
   lastBackup: number;
   lastRunStatus: string;
