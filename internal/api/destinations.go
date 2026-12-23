@@ -253,10 +253,10 @@ func (s *Service) draftFor(p remotes.Provider, settings map[string]string) (remo
 			merged[k] = v
 		}
 	}
-	for _, name := range p.Unasked {
-		delete(merged, name)
-	}
 	remotes.UnpackAuthorize(merged)
+	maps.DeleteFunc(merged, func(k, _ string) bool {
+		return slices.ContainsFunc(p.Unasked, func(name string) bool { return strings.EqualFold(k, name) })
+	})
 	maps.Copy(merged, p.Preset)
 	if p.Route == remotes.RouteS3 {
 		if strings.TrimSpace(merged["endpoint"]) != "" {

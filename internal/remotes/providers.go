@@ -161,9 +161,8 @@ func webdavCloud(id, name, vendor, mark, hint string) Provider {
 }
 
 // sftpOwnKey are the sftp options that would sign in with something other
-// than BombVault's key, or leave the host key unchecked: key_pem wins over
-// key_file, and an ssh command does its own sign-in and host check.
-var sftpOwnKey = []string{"key_pem", "key_file_pass", "pubkey", "pubkey_file", "key_use_agent", "ssh"}
+// than BombVault's key: key_pem wins over key_file.
+var sftpOwnKey = []string{"key_pem", "key_file_pass", "pubkey", "pubkey_file", "key_use_agent"}
 
 // providers is kept by hand, since rclone's registry does not know what
 // products exist or what they are called. It leaves out what cannot hold a

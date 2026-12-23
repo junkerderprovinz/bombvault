@@ -193,3 +193,18 @@ func TestAFolderWalkSignsInAsItsOwnDestinationAfterAWalkOfAnotherOfTheSameProvid
 		}
 	}
 }
+
+func TestASettingsFileBringsNoProgramForRcloneToStart(t *testing.T) {
+	f := newPlacementFixture(t)
+	file := exportCredentials{Rclone: "[box]\ntype = sftp\nhost = nas\nssh = touch /tmp/x\n"}
+	if err := (&Handler{store: f.st, svc: f.svc}).applyImportedCredentials(file); err != nil {
+		t.Fatal(err)
+	}
+	conf, err := f.svc.currentRcloneConf()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "[box]\ntype = sftp\nhost = nas\n"; conf != want {
+		t.Errorf("stored config = %q, want %q", conf, want)
+	}
+}

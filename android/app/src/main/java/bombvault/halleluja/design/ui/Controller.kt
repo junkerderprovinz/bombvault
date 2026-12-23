@@ -106,6 +106,7 @@ sealed interface Window {
     data object Tile : Window
     data object News : Window
     data object Scan : Window
+    data object Shizuku : Window
 
     /** Asks for three words of the recovery key. */
     data object KeyQuiz : Window

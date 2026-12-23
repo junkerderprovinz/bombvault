@@ -4,6 +4,8 @@ import (
 	"errors"
 	"path/filepath"
 	"testing"
+
+	"github.com/junkerderprovinz/bombvault/internal/remotes"
 )
 
 func TestCheckLocationRefusesAHostThatReadsAsAnOption(t *testing.T) {
@@ -19,6 +21,18 @@ func TestCheckLocationRefusesAHostThatReadsAsAnOption(t *testing.T) {
 		"rclone:-badremote:bucket",
 	} {
 		if err := CheckLocation(loc); !errors.Is(err, ErrLocationReadsAsOption) {
+			t.Errorf("CheckLocation(%q) = %v, want a refusal", loc, err)
+		}
+	}
+}
+
+func TestCheckLocationRefusesARemoteThatStartsAProgram(t *testing.T) {
+	for _, loc := range []string{
+		"rclone::sftp,ssh=touch /tmp/x:",
+		" rclone::webdav,url=http://a,bearer_token_command=touch:",
+		"rclone:box,global.metadata_mapper=touch:bucket",
+	} {
+		if err := CheckLocation(loc); !errors.Is(err, remotes.ErrCommand) {
 			t.Errorf("CheckLocation(%q) = %v, want a refusal", loc, err)
 		}
 	}

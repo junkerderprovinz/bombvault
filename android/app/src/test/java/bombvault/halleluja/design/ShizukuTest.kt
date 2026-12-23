@@ -46,6 +46,88 @@ class ShizukuTest {
         assertEquals(ShizukuState.NeedsPermission, shizukuState(installed = false, running = true, granted = false))
     }
 
+    private fun app(edition: ShizukuEdition, label: String = "Shizuku", packageName: String = edition.packageName, opens: Boolean = true) =
+        ShizukuApp(packageName, label, edition.certificate, opens)
+
+    private val selfBuilt = ShizukuApp(ShizukuEdition.Original.packageName, "My Shizuku", null, opens = true)
+    private val compatHub = app(ShizukuEdition.Plus, "Shizuku+ Compat Hub", ShizukuEdition.Original.packageName, opens = false)
+
+    @Test
+    fun theSigningKeyTellsApartWhatSharesOnePackageName() {
+        for (edition in listOf(ShizukuEdition.Next, ShizukuEdition.SkyBoy, ShizukuEdition.Original)) {
+            assertEquals(ShizukuEdition.Original.packageName, edition.packageName)
+            assertEquals(edition, app(edition).edition)
+        }
+    }
+
+    @Test
+    fun aPackageNameOfItsOwnIsEnoughToKnowAnEdition() {
+        assertEquals(ShizukuEdition.Shevery, ShizukuApp("com.hamondev.shevery", "Shevery", null, opens = true).edition)
+        assertEquals(ShizukuEdition.Plus, ShizukuApp("af.shizuku.plus.api", "Shizuku+", null, opens = true).edition)
+    }
+
+    @Test
+    fun shizukuPlusIsKnownUnderTheSharedNameToo() {
+        assertEquals(ShizukuEdition.Plus, app(ShizukuEdition.Plus, packageName = ShizukuEdition.Original.packageName).edition)
+    }
+
+    @Test
+    fun aSelfBuiltForkIsInstalledWithoutBeingNamed() {
+        val apps = shizukuApps(listOf(selfBuilt), null)
+        assertEquals(emptySet<ShizukuEdition>(), apps.editions)
+        assertEquals(null, apps.current)
+        assertTrue(apps.unknown)
+    }
+
+    @Test
+    fun theCompatHubIsNoEditionButKeepsTheSharedNameTaken() {
+        val apps = shizukuApps(listOf(compatHub, app(ShizukuEdition.Plus)), null)
+        assertEquals(setOf(ShizukuEdition.Plus), apps.editions)
+        assertEquals(ShizukuEdition.Plus, apps.current)
+        assertFalse(apps.unknown)
+        assertEquals(compatHub, apps.blocking(ShizukuEdition.Next))
+    }
+
+    @Test
+    fun oneOfThreeKeepsTheOtherTwoFromBeingInstalled() {
+        val next = app(ShizukuEdition.Next)
+        val apps = shizukuApps(listOf(next), null)
+        assertEquals(next, apps.blocking(ShizukuEdition.SkyBoy))
+        assertEquals(next, apps.blocking(ShizukuEdition.Original))
+        assertEquals(null, apps.blocking(ShizukuEdition.Next))
+        assertEquals(null, apps.blocking(ShizukuEdition.Shevery))
+        assertEquals(null, apps.blocking(ShizukuEdition.Plus))
+    }
+
+    @Test
+    fun ofSeveralEditionsOnlyTheOneKnownToRunIsCurrent() {
+        val two = listOf(app(ShizukuEdition.Next), app(ShizukuEdition.Shevery))
+        assertEquals(null, shizukuApps(two, null).current)
+        assertEquals(ShizukuEdition.Shevery, shizukuApps(two, "com.hamondev.shevery").current)
+        assertEquals(ShizukuEdition.Next, shizukuApps(two, ShizukuEdition.Next.packageName).current)
+    }
+
+    @Test
+    fun aRunningForkWithoutANameLeavesTheOthersUnmarked() {
+        val apps = shizukuApps(listOf(selfBuilt, app(ShizukuEdition.Shevery)), selfBuilt.packageName)
+        assertEquals(null, apps.current)
+    }
+
+    @Test
+    fun thePersonChoosesWhatToStartOnlyAmongListedEditions() {
+        assertFalse(shizukuApps(listOf(app(ShizukuEdition.Next)), null).needsChoice)
+        assertTrue(shizukuApps(listOf(app(ShizukuEdition.Next), app(ShizukuEdition.Shevery)), null).needsChoice)
+        assertFalse(shizukuApps(listOf(selfBuilt, app(ShizukuEdition.Shevery), app(ShizukuEdition.Plus)), null).needsChoice)
+    }
+
+    @Test
+    fun theServerIsKnownByTheApkItRunsFrom() {
+        assertEquals("com.hamondev.shevery", shizukuPackageAt("/data/app/~~kT3w==/com.hamondev.shevery-9xQ==/base.apk"))
+        assertEquals("moe.shizuku.privileged.api", shizukuPackageAt("/data/app/moe.shizuku.privileged.api-Zk1==/base.apk"))
+        assertEquals(null, shizukuPackageAt("/data/local/tmp/shizuku.dex"))
+        assertEquals(null, shizukuPackageAt(""))
+    }
+
     @Test
     fun everySplitGoesIntoOneSessionThroughTheCommandInput() {
         val shell = FakeShell(mapOf(created, committed))

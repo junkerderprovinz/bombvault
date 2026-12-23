@@ -57,7 +57,7 @@ func TestAnSSHKeyServerAlsoGetsThePasswordTypedForIt(t *testing.T) {
 	svc, _, _ := newProbeSvc(t, nil)
 	box, _ := remotes.FindProvider("storagebox")
 
-	d, err := svc.draftFor(box, map[string]string{"pass": "typed", "key_pem": "a pasted key", "ssh": "ssh -i other"})
+	d, err := svc.draftFor(box, map[string]string{"pass": "typed", "key_pem": "a pasted key", "KEY_PEM": "a pasted key"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,8 +68,22 @@ func TestAnSSHKeyServerAlsoGetsThePasswordTypedForIt(t *testing.T) {
 	if _, ok := d.Settings["key_pem"]; ok {
 		t.Fatal("a pasted key replaced BombVault's key")
 	}
-	if _, ok := d.Settings["ssh"]; ok {
-		t.Fatal("an ssh command replaced BombVault's own sign-in")
+	if _, ok := d.Settings["KEY_PEM"]; ok {
+		t.Fatal("a key pasted under another spelling replaced BombVault's key")
+	}
+}
+
+func TestATokenBringsNoSignInOfItsOwnToAnSSHKeyServer(t *testing.T) {
+	svc, _, _ := newProbeSvc(t, nil)
+	box, _ := remotes.FindProvider("storagebox")
+	blob := base64.RawStdEncoding.EncodeToString([]byte(`{"token":"t","key_pem":"a key"}`))
+
+	d, err := svc.draftFor(box, map[string]string{"token": blob})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := d.Settings["key_pem"]; ok {
+		t.Fatal("a key in the token replaced BombVault's key")
 	}
 }
 

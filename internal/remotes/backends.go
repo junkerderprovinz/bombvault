@@ -133,7 +133,8 @@ type rcloneOption struct {
 }
 
 // ParseBackends reads the JSON `rclone config providers` prints. Backends
-// no provider uses are left out, and so are rclone's hidden options.
+// no provider uses are left out, and so are rclone's hidden options and those
+// that start a program.
 func ParseBackends(raw []byte) (map[string]Backend, error) {
 	var in []struct {
 		Name        string
@@ -156,7 +157,9 @@ func ParseBackends(raw []byte) (map[string]Backend, error) {
 		}
 		be := Backend{Name: b.Name, Description: b.Description, Options: []Option{}}
 		for _, o := range append(b.Options, added[b.Name]...) {
-			be.Options = append(be.Options, toOption(b.Name, o))
+			if !commandRe.MatchString(o.Name) {
+				be.Options = append(be.Options, toOption(b.Name, o))
+			}
 		}
 		sort.SliceStable(be.Options, func(i, j int) bool {
 			return optionRank(be.Options[i]) < optionRank(be.Options[j])

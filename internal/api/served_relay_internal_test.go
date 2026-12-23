@@ -130,19 +130,18 @@ func TestAMemberThatKnowsNothingOfServedRelaysStaysInReach(t *testing.T) {
 	a, p, _ := phoneOnAGroup(t)
 	saveRelay(t, a, map[string]any{"serve": true, "serveUrl": reachable(t, a)})
 	waitLong(t, "cellar to be on the relay it serves", func() bool { return a.svc.relayServer().Len() > 0 })
-	if code, body := p.get(a, group.ProbePath); code != http.StatusOK {
-		t.Fatalf("the phone on the relay it knows got %d %s", code, body)
-	}
+	peerHello(t, p, a)
 }
 
-// peerHello is what in answers the phone at group.ProbePath.
+// peerHello is what in answers the phone at group.ProbePath. A saved relay
+// makes the instance connect anew, so the first tries may not reach it.
 func peerHello(t *testing.T, p *phone, in *instance) group.Hello {
 	t.Helper()
-	code, body := p.get(in, group.ProbePath)
 	var h group.Hello
-	if code != http.StatusOK || json.Unmarshal(body, &h) != nil {
-		t.Fatalf("hello = %d %s", code, body)
-	}
+	waitLong(t, "the instance to answer the phone", func() bool {
+		code, body := p.get(in, group.ProbePath)
+		return code == http.StatusOK && json.Unmarshal(body, &h) == nil
+	})
 	return h
 }
 
