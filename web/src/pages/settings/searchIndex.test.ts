@@ -57,12 +57,11 @@ describe("the settings search index", () => {
     expect(SETTINGS_INDEX.storage.find((c) => c.title === "repos.title")?.rows).not.toContainEqual(row);
   });
 
-  it.each([["schedules", "IdleCard"]] as const)("has every caption and (i) of the card the %s page mounts as %s", (page, file) => {
-    expect(pageSource(page)).toContain(`<${file}`);
-    const source = readFileSync(join(HERE, `${file}.tsx`), "utf8");
-    const [title] = cardTitles(source);
-    const card = SETTINGS_INDEX[page].find((c) => c.title === title);
-    expect(card, `${title} on ${page}`).toBeDefined();
+  it("has every caption and (i) of the idle limits on the containers card of the schedules page", () => {
+    expect(pageSource("schedules")).toContain("<IdleSection");
+    const source = readFileSync(join(HERE, "IdleSection.tsx"), "utf8");
+    const card = SETTINGS_INDEX.schedules.find((c) => c.title === "nav.containers");
+    expect(card?.rows).toContainEqual({ key: "idle.title", hint: "idle.hint" });
     const rows = [
       ...source.matchAll(/key: "\w+", label: "([\w.]+)"(?:, hint: "([\w.]+)")?/g),
       ...source.matchAll(/label=\{t\("([\w.]+)"\)\}\s*hint=\{t\("([\w.]+)"\)\}/g),
@@ -102,7 +101,7 @@ describe("the settings search index", () => {
   );
 
   it("indexes the retention card's pointer to the storage locations and its link", () => {
-    const source = readFileSync(join(HERE, "sections", "RetentionCards.tsx"), "utf8");
+    const source = readFileSync(join(HERE, "sections", "RetentionCard.tsx"), "utf8");
     const rows = SETTINGS_INDEX.storage.find((c) => c.title === "storage.keep.title")?.rows ?? [];
     for (const key of ["settings.retentionWhere", "storage.rules.open"] as const) {
       expect(source).toContain(`"${key}"`);

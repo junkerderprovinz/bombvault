@@ -14,7 +14,7 @@ import { DISK_ADD_PATH, DISK_IMAGES, diskFree } from "../lib/backupList";
 import { withinBase } from "../lib/base";
 import { useT } from "../lib/i18n";
 import { emergencyPath } from "../lib/restorePlan";
-import { Choice, refusalText } from "./settings/pairing/PhraseCard";
+import { Choice, refusalText } from "./settings/pairing/ThisInstanceCard";
 import { usePhraseEntry } from "./settings/pairing/PhraseInput";
 
 /** StartCard is BombVault's sign-in card, the way into this computer's

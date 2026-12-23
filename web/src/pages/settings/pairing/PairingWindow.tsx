@@ -1,4 +1,4 @@
-// PairingWindow is the window the phrase card opens over itself: the twelve
+// PairingWindow is the window the card of this instance opens over itself: the twelve
 // words to read out, or the field for another instance's words. It wears the
 // hue of the card that opened it, and the footer holds its answers, one of
 // them always the way out.

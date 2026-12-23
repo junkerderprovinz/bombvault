@@ -2,9 +2,8 @@ import { LocationCards } from "../../../components/storage/LocationCards";
 import { useDesktopApp } from "../../../lib/usePlatform";
 import { useStorageLocationsOnDemand } from "../../../lib/useStorageLocations";
 import { ReposCard } from "../ReposCard";
-import { SidebarCard } from "../SidebarTile";
-import { OffsiteCards } from "../sections/OffsiteCards";
-import { RetentionCards } from "../sections/RetentionCards";
+import { OffsiteCard } from "../sections/OffsiteCard";
+import { RetentionCard } from "../sections/RetentionCard";
 import { hueCounter } from "../shared";
 
 export function StoragePage() {
@@ -15,13 +14,19 @@ export function StoragePage() {
 
   return (
     <>
-      {!desktopApp && <SidebarCard pin="storage" hueIndex={nextHue()} />}
-      <LocationCards list={list} nextHue={nextHue} newId="settings-storage-list" flowNewId="settings-storage-flow" signIns />
+      <LocationCards
+        list={list}
+        nextHue={nextHue}
+        newId="settings-storage-list"
+        flowNewId="settings-storage-flow"
+        pin={desktopApp ? undefined : "storage"}
+        signIns
+      />
 
       <ReposCard hueIndex={nextHue()} />
 
-      <RetentionCards nextHue={nextHue} />
-      <OffsiteCards nextHue={nextHue} />
+      <RetentionCard hueIndex={nextHue()} />
+      <OffsiteCard hueIndex={nextHue()} />
     </>
   );
 }

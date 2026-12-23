@@ -55,6 +55,7 @@ export function SettingsPortabilityCard({
   hueIndex,
   applyImport,
   simple = false,
+  children,
 }: {
   t: ReturnType<typeof useT>["t"];
   hueIndex?: number;
@@ -64,6 +65,8 @@ export function SettingsPortabilityCard({
   applyImport: (fileText: string, password: string) => Promise<ImportSettingsResponse>;
   /** Applies a picked file after one confirmation, without the summary of what it holds. */
   simple?: boolean;
+  /** The rows for how exports are protected, under the two buttons. */
+  children?: ReactNode;
 }) {
   const { lang } = useT();
   const words = useMemo(() => componentText(lang).passwordField, [lang]);
@@ -268,6 +271,8 @@ export function SettingsPortabilityCard({
           {t("settingsIO.importSuccess")}
         </span>
       )}
+
+      {children}
 
       {exporting && (
         <InBody>

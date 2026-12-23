@@ -5,7 +5,7 @@ import { getIdle, setIdle } from "../../lib/api";
 import type { IdleSettings } from "../../lib/api";
 import type { TranslationKey, useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
-import { Card } from "./shared";
+import { SubCard } from "./shared";
 
 const DEBOUNCE_MS = 800;
 
@@ -15,9 +15,9 @@ const FIELDS: { key: keyof IdleSettings; label: TranslationKey; hint?: Translati
   { key: "quietMin", label: "unitFields.idleQuiet", hint: "idle.quietHint", max: 60, unit: "unitFields.unitMin" },
 ];
 
-// IdleCard says when an app counts as idle for a container whose scheduled
+// IdleSection says when an app counts as idle for a container whose scheduled
 // backup waits for that.
-export function IdleCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hueIndex?: number }) {
+export function IdleSection({ t }: { t: ReturnType<typeof useT>["t"] }) {
   const { push } = useToast();
   const id = useId();
   const [cfg, setCfg] = useState<IdleSettings | null>(null);
@@ -73,11 +73,11 @@ export function IdleCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hue
 
   if (failed) return null;
   // Drawn before its numbers arrive, so a search result that opens this page
-  // finds the card to mark.
-  if (!cfg) return <Card title={t("idle.title")} hint={t("idle.hint")} hueIndex={hueIndex}>{null}</Card>;
+  // finds the section to mark.
+  if (!cfg) return <SubCard title={t("idle.title")} hint={t("idle.hint")}>{null}</SubCard>;
 
   return (
-    <Card title={t("idle.title")} hint={t("idle.hint")} hueIndex={hueIndex}>
+    <SubCard title={t("idle.title")} hint={t("idle.hint")}>
       <Rows>
         {FIELDS.map(({ key, label, hint, max, unit }) => (
           <SettingRow key={key} label={t(label)} hint={hint ? t(hint) : undefined} htmlFor={`${id}-${key}`}>
@@ -93,6 +93,6 @@ export function IdleCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hue
           </SettingRow>
         ))}
       </Rows>
-    </Card>
+    </SubCard>
   );
 }

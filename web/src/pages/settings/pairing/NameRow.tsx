@@ -30,7 +30,11 @@ export function NameRow({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   return (
-    <FieldRow label={t("settings.instanceName")} hint={fill(t("pairing.nameHint"), { name: defaultName })}>
+    <FieldRow
+      data-search-row={t("settings.instanceName")}
+      label={t("settings.instanceName")}
+      hint={fill(t("pairing.nameHint"), { name: defaultName })}
+    >
       <input
         id="instance-name"
         type="text"

@@ -60,17 +60,13 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       hint: "settings.domainsHint",
       rows: [
         { key: "settings.containersEnabled", hint: "settings.containersEnabledHint" },
+        { key: "settings.dbDumps", hint: "settings.dbDumpsHint" },
         { key: "settings.vmsEnabled", hint: "settings.vmsEnabledHint" },
         { key: "settings.flashEnabled", hint: "settings.flashEnabledHint" },
         { key: "settings.filesEnabled", hint: "settings.filesEnabledHint" },
         { key: "settings.zfsEnabled", hint: "settings.zfsEnabledHint" },
         { key: "settings.configEnabled", hint: "settings.configEnabledHint" },
       ],
-    },
-    {
-      title: "nav.containers",
-      hint: "tile.general.containersHint",
-      rows: [{ key: "settings.dbDumps", hint: "settings.dbDumpsHint" }],
     },
   ],
 
@@ -145,21 +141,14 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       ],
     },
     {
-      title: "settings.containerSnapshotsTitle",
-      rows: [{ key: "settings.containerSnapshots", hint: "settings.containerSnapshotsHint" }],
-    },
-    {
-      title: "schedules.updates",
+      title: "nav.containers",
       rows: [
+        { key: "settings.containerSnapshots", hint: "settings.containerSnapshotsHint" },
+        { key: "schedules.updates" },
         { key: "settings.updateEveryContainer", hint: "settings.updateEveryContainerHint" },
         { key: "settings.pruneImageAfterUpdate", hint: "settings.pruneImageAfterUpdateHint" },
         { key: "settings.reconcileUnraidStatus", hint: "settings.reconcileUnraidStatusHint" },
-      ],
-    },
-    {
-      title: "idle.title",
-      hint: "idle.hint",
-      rows: [
+        { key: "idle.title", hint: "idle.hint" },
         { key: "unitFields.idleCpu", hint: "idle.cpuHint" },
         { key: "unitFields.idleNet" },
         { key: "unitFields.idleQuiet", hint: "idle.quietHint" },
@@ -169,12 +158,8 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
 
   storage: [
     {
-      title: "settings.labels.sidebar",
-      rows: [{ key: "tile.sidebar.show", hint: "tile.sidebar.showHint" }],
-    },
-    {
       title: "storage.title",
-      rows: [],
+      rows: [{ key: "tile.sidebar.show", hint: "tile.sidebar.showHint" }],
       body: [
         "storage.add.title",
         "storage.add.ownRclone",
@@ -218,11 +203,10 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
     },
     {
       title: "storage.keep.title",
-      rows: [{ key: "settings.retentionWhere" }, { key: "storage.rules.open" }],
-    },
-    {
-      title: "restore.preview",
       rows: [
+        { key: "settings.retentionWhere" },
+        { key: "storage.rules.open" },
+        { key: "restore.preview" },
         { key: "retentionPreview.title", hint: "retentionPreview.hint" },
         { key: "retentionPreview.sourceLabel" },
         { key: "retentionPreview.show" },
@@ -231,13 +215,14 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
     {
       title: "offsite.copies.title",
       hint: "settings.offsiteHint",
-      rows: [...OFFSITE_TARGET_ROWS, { key: "offsite.byChoice", hint: "offsite.byChoiceHint" }],
+      rows: [
+        ...OFFSITE_TARGET_ROWS,
+        { key: "offsite.byChoice", hint: "offsite.byChoiceHint" },
+        { key: "settings.offsiteLimits", hint: "settings.limitHint" },
+        { key: "settings.limitUpload" },
+        { key: "settings.limitDownload" },
+      ],
       body: ["offsite.targets.hint", "offsite.targets.scheduleNote", "offsite.test", "offsite.replicateNow", "offsite.wizard.setup"],
-    },
-    {
-      title: "settings.offsiteLimits",
-      hint: "settings.limitHint",
-      rows: [{ key: "settings.limitUpload" }, { key: "settings.limitDownload" }],
     },
   ],
 
@@ -378,25 +363,18 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
 
   instances: [
     {
-      title: "settings.labels.sidebar",
-      rows: [{ key: "tile.sidebar.show", hint: "tile.sidebar.showHint" }],
-    },
-    {
       title: "tile.instances.modules",
       hint: "tile.instances.modulesHint",
       rows: [
         { key: "instances.title", hint: "settings.fleetEnabledHint" },
         { key: "receiver.title", hint: "settings.receiverEnabledHint" },
         { key: "pull.title", hint: "settings.pullEnabledHint" },
+        { key: "tile.sidebar.show", hint: "tile.sidebar.showHint" },
       ],
     },
   ],
 
   snapshots: [
-    {
-      title: "settings.labels.sidebar",
-      rows: [{ key: "tile.sidebar.show", hint: "tile.sidebar.showHint" }],
-    },
     {
       title: "hostSnap.plans.title",
       hint: "hostSnap.plans.hint",
@@ -405,6 +383,11 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
         { key: "hostSnap.plans.skipAsleep", hint: "hostSnap.plans.skipAsleepHint" },
         { key: "hostSnap.create.recursive" },
       ],
+    },
+    {
+      title: "hostSnap.title",
+      rows: [{ key: "tile.sidebar.show", hint: "tile.sidebar.showHint" }],
+      body: ["hostSnap.link.sub"],
     },
   ],
 
@@ -418,9 +401,10 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       rows: [{ key: "pairing.wordsLabel" }, { key: "pairing.enterLabel" }, { key: "pairing.enterLabelOther" }],
     },
     {
-      title: "fortress.title",
+      title: "instances.thisInstance",
       rows: [{ key: "settings.instanceName", hint: "pairing.nameHint" }],
     },
+    { title: "fortress.title", rows: [] },
     { title: "pairing.pendingTitle", hint: "pairing.pendingTip", rows: [] },
     {
       title: "relay.title",
@@ -519,11 +503,6 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       rows: [
         { key: "settingsTransfer.passwordOpen" },
         { key: "settingsIO.passwordHint" },
-      ],
-    },
-    {
-      title: "settingsIO.group.exportEncryption",
-      rows: [
         { key: "export.encrypt.enable", hint: "export.encrypt.hint" },
         { key: "export.encrypt.recipients", hint: "export.encrypt.recipientsHint" },
       ],

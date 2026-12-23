@@ -107,7 +107,6 @@ function card(name: string): HTMLElement {
 }
 
 const KEEP = en["storage.keep.title"];
-const PREVIEW = en["restore.preview"];
 
 beforeEach(() => {
   window.matchMedia = ((query: string) => ({
@@ -134,12 +133,9 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe("the retention cards of the Storage locations tile", () => {
+describe("the retention card of the Storage locations tile", () => {
   it("send the keep rules to the storage locations and keep no fields of their own", async () => {
     const router = await renderRetention();
-    const cards = [...document.querySelectorAll("[data-search-card]")].map((c) => c.getAttribute("data-search-card"));
-    const at = cards.indexOf(KEEP);
-    expect(cards.slice(at, at + 2)).toEqual([KEEP, PREVIEW]);
     expect(within(card(KEEP)).getByText(en["settings.retentionWhere"])).toBeTruthy();
     expect(within(card(KEEP)).queryAllByRole("spinbutton")).toHaveLength(0);
     await act(async () => {
@@ -148,12 +144,12 @@ describe("the retention cards of the Storage locations tile", () => {
     expect(router.state.location.pathname).toBe("/storage");
   });
 
-  it("has one preview, on its own card, asking about both copies", async () => {
+  it("has one preview, under the pointer to the locations, asking about both copies", async () => {
     await renderRetention();
     const buttons = screen.getAllByRole("button", { name: new RegExp(en["retentionPreview.show"], "i") });
     expect(buttons).toHaveLength(1);
-    expect(card(PREVIEW).contains(buttons[0])).toBe(true);
-    expect(within(card(PREVIEW)).getByRole("combobox", { name: en["retentionPreview.sourceLabel"] })).toBeTruthy();
+    expect(card(KEEP).contains(buttons[0])).toBe(true);
+    expect(within(card(KEEP)).getByRole("combobox", { name: en["retentionPreview.sourceLabel"] })).toBeTruthy();
     await act(async () => {
       fireEvent.click(buttons[0]);
     });
@@ -164,6 +160,20 @@ describe("the retention cards of the Storage locations tile", () => {
 
 
 describe("the storage locations tile", () => {
+  it("ends with one card for how long backups are kept and one for the off-site copies", async () => {
+    await renderRetention();
+    const cards = [...document.querySelectorAll("[data-search-card]")].map((c) => c.getAttribute("data-search-card"));
+    expect(cards.slice(-2)).toEqual([KEEP, en["offsite.copies.title"]]);
+    expect(within(card(en["offsite.copies.title"])).getByText(en["settings.offsiteLimits"])).toBeTruthy();
+  });
+
+  it("pins the page to the sidebar from the card with its locations", async () => {
+    await renderRetention();
+    const pin = screen.getByRole("switch", { name: en["tile.sidebar.show"] });
+    expect(card(en["storage.title"]).contains(pin)).toBe(true);
+    expect(pin.closest("[data-new]")?.getAttribute("data-new")).toBe("settings-pin");
+  });
+
   it("says the locations could not be read instead of checking forever", async () => {
     await renderRetention();
     await waitFor(() => expect(screen.getByText(en["storage.loadFailed"])).toBeTruthy());

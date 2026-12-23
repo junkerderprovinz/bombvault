@@ -50,7 +50,7 @@ import { useT } from "../../../lib/i18n";
 import { formatTs } from "../../../lib/reltime";
 import { useToast } from "../../../lib/toast";
 import { fortressPermissions, permissionOf } from "./fortressModel";
-import { refusalText } from "./PhraseCard";
+import { refusalText } from "./ThisInstanceCard";
 
 // The logo lets the permissions show BombVault beside the app it works with.
 const APP = { id: "bombvault", name: "BombVault", logo: "/logo.svg" };
@@ -198,7 +198,7 @@ function usePhraseHandlers(view: FortressState, group: GroupState, onChanged: ()
   return { onShowPhrase, onChangePhrase, phraseQr };
 }
 
-/** PhraseRow is Show phrase and Change on the phrase card of an instance in a fortress. */
+/** PhraseRow is Show phrase and Change on the card of an instance in a fortress. */
 export function PhraseRow({ view, group, onChanged }: { view: FortressState; group: GroupState; onChanged: () => void }) {
   const { lang } = useT();
   const text = useFortressText();
@@ -323,7 +323,7 @@ export function FortressSection({
   };
 
   return (
-    <div id="fortress" data-new="fortress-join" className="flex scroll-mt-6 flex-col gap-8">
+    <div id="fortress" data-search-card={t("fortress.title")} data-new="fortress-join" className="flex scroll-mt-6 flex-col gap-8">
       {(view.joined || group.active) && (
         <FortressPairing
           text={text}

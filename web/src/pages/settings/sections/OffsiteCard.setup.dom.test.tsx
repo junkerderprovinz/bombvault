@@ -19,7 +19,7 @@ vi.mock("../../../lib/api", async (importOriginal) => ({
   getCloud: () => Promise.resolve({ ok: true, s3KeyId: "", s3Region: "", restUser: "", s3StorageClass: "", s3SecretSet: false, restPasswordSet: false }),
 }));
 
-const { OffsiteCards } = await import("./OffsiteCards");
+const { OffsiteCard } = await import("./OffsiteCard");
 
 const LOCATION = "rest:http://nas:8000/bombvault-containers/containers";
 
@@ -58,7 +58,7 @@ async function openSetup(save: SettingsStore["save"]) {
         <I18nProvider>
           <ToastProvider>
             <SettingsStoreContext.Provider value={store(save)}>
-              <OffsiteCards nextHue={() => 0} />
+              <OffsiteCard hueIndex={0} />
             </SettingsStoreContext.Provider>
           </ToastProvider>
         </I18nProvider>

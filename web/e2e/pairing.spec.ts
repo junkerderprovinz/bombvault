@@ -267,7 +267,8 @@ for (const width of [1280, 390]) {
     // attention is written out.
     await expect(memberCard(page, "Büro Linz")).toContainText("Direkt im selben Netz");
     await expect(memberCard(page, "Büro Linz")).not.toContainText("Verbunden");
-    // This instance's name has a card of its own, and the phrase card holds Show phrase and Change, and the Fortress card stepping out, leaving the group and the switch for the other apps.
+    // The card of this instance holds its name, Show phrase and Change, and the
+    // Fortress card stepping out, leaving the group and the switch for the other apps.
     const fortress = page.locator('[data-glim="FortressPairing"]');
     await expect(page.getByRole("textbox", { name: "Instanzname" })).toBeVisible();
     await expect(fortress.getByRole("textbox", { name: "Instanzname" })).toHaveCount(0);

@@ -1,14 +1,16 @@
-// PhraseCard is where an instance gets its phrase. Outside a group it offers
-// two tiles: generate a phrase, or enter one that already exists, each opening
-// a window. In a fortress it holds Show phrase and Change, and while nobody
-// has come it says what to do next. The phrase is the group's
-// and the fortress's at once, so other apps join with the same words.
+// ThisInstanceCard is where an instance gets its phrase, its name and its
+// key. Outside a group it offers two tiles: generate a phrase, or enter one
+// that already exists, each opening a window. In a fortress it holds Show
+// phrase and Change, and while nobody has come it says what to do next. The
+// phrase is the group's and the fortress's at once, so other apps join with
+// the same words.
 import { useEffect, useState, type ReactNode } from "react";
 import { componentText, fortressText } from "@glimstone/core";
 import { Notice as GlimNotice } from "@glimstone/react/Notice";
 import { useDismissed } from "@glimstone/react/useDismissed";
 import { Card, useOpenPasswordField } from "../shared";
 import { Button } from "../../../components/Button";
+import { InfoBubble } from "../../../components/InfoBubble";
 import { IconCheck, IconClose, IconCopy } from "../../../components/navGlyphs";
 import { createPhrase, joinGroup, leaveGroup, type FortressState, type GroupState, type PhraseRefusal } from "../../../lib/api";
 import { copyText } from "../../../lib/clipboard";
@@ -110,12 +112,13 @@ function CloseButton({ onClose, t }: { onClose: () => void; t: T }) {
   return <Button label={t("common.close")} labelKey="common.close" glyph={<IconClose />} tone="neutral" onClick={onClose} />;
 }
 
-export function PhraseCard({
+export function ThisInstanceCard({
   group,
   view,
   stage,
   onGroup,
   onRefresh,
+  nameRow,
   t,
   hueIndex,
 }: {
@@ -126,6 +129,8 @@ export function PhraseCard({
   onGroup: (g: GroupState) => void;
   /** Asks the server for the group and the fortress again. */
   onRefresh: () => void;
+  /** Names this instance. */
+  nameRow: ReactNode;
   t: T;
   hueIndex: number;
 }) {
@@ -287,64 +292,69 @@ export function PhraseCard({
       />
     ) : null;
 
-  if (stage === "unpaired" && !view.joined) {
-    return (
-      <Card title={t("pairing.phraseTitle")} hint={`${t("pairing.phraseTip")} ${t("pairing.lead")} ${t("pairing.keyNote")}`} hueIndex={hueIndex}>
-        <div className="flex flex-col gap-4.5" data-stage={stage} data-new="pairing-card">
-          {noPassword}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Choice
-              key={`create-${shake}`}
-              picture={<PhrasePicture kind="create" />}
-              title={t("pairing.create")}
-              sub={t("pairing.createSub")}
-              disabled={busy}
-              shaking={shake > 0}
-              onClick={() => void create()}
-            />
-            <Choice picture={<PhrasePicture kind="enter" />} title={t("pairing.enter")} sub={t("pairing.enterSub")} onClick={() => setShown("enter")} />
-          </div>
-          <p className="text-meta text-stone-textMuted">{t("pairing.relayNote")}</p>
-        </div>
-        {windows}
-      </Card>
-    );
-  }
-
-  const lead = stage === "alone" ? "pairing.aloneLead" : "pairing.searchingHint";
-  const guidance = (
+  const outside = stage === "unpaired" && !view.joined;
+  const choices = (
     <>
-      {stage === "new" ? (
-        <>
-          <div className="flex flex-wrap items-center justify-end gap-2 text-subline text-stone-textMuted">
-            {t("pairing.notFirst")}
-            <Button
-              label={t("pairing.notFirstButton")}
-              labelKey="pairing.notFirstButton"
-              glyph={<PhraseGlyph kind="enter" />}
-              tone="neutral"
-              onClick={() => void leave(() => setShown("enter"))}
-              disabled={busy}
-            />
-          </div>
-          <NextStep t={t} />
-        </>
-      ) : (
-        (stage === "alone" || stage === "searching" || stage === "gone") && <p className="text-sm text-stone-textSub">{t(lead)}</p>
-      )}
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <Choice
+          key={`create-${shake}`}
+          picture={<PhrasePicture kind="create" />}
+          title={t("pairing.create")}
+          sub={t("pairing.createSub")}
+          disabled={busy}
+          shaking={shake > 0}
+          onClick={() => void create()}
+        />
+        <Choice picture={<PhrasePicture kind="enter" />} title={t("pairing.enter")} sub={t("pairing.enterSub")} onClick={() => setShown("enter")} />
+      </div>
+      <p className="text-meta text-stone-textMuted">{t("pairing.relayNote")}</p>
     </>
   );
 
-  // A group without a fortress has its phrase on the fortress card, so this card stays out until it has something to say.
-  if (!view.joined && (stage === "paired" || stage === "gone") && !noPassword) return <>{windows}</>;
+  const lead = stage === "alone" ? "pairing.aloneLead" : "pairing.searchingHint";
+  const guidance =
+    stage === "new" ? (
+      <>
+        <div className="flex flex-wrap items-center justify-end gap-2 text-subline text-stone-textMuted">
+          {t("pairing.notFirst")}
+          <Button
+            label={t("pairing.notFirstButton")}
+            labelKey="pairing.notFirstButton"
+            glyph={<PhraseGlyph kind="enter" />}
+            tone="neutral"
+            onClick={() => void leave(() => setShown("enter"))}
+            disabled={busy}
+          />
+        </div>
+        <NextStep t={t} />
+      </>
+    ) : (
+      (stage === "alone" || stage === "searching" || stage === "gone") && <p className="text-sm text-stone-textSub">{t(lead)}</p>
+    );
 
   return (
     <>
-      <Card title={t("pairing.phraseTitle")} hint={t("pairing.phraseTip")} hueIndex={hueIndex}>
-        <div className="flex flex-col gap-4.5" data-stage={stage} data-new="pairing-card">
+      <Card
+        title={t("instances.thisInstance")}
+        hint={outside ? `${t("pairing.phraseTip")} ${t("pairing.lead")} ${t("pairing.keyNote")}` : t("pairing.phraseTip")}
+        hueIndex={hueIndex}
+        newId="pairing-card"
+      >
+        <div className="flex flex-col gap-4.5" data-stage={stage}>
           {noPassword}
-          {guidance}
-          {view.joined && <PhraseRow view={view} group={group} onChanged={onRefresh} />}
+          {(outside || guidance || view.joined) && (
+            <div data-search-card={t("pairing.phraseTitle")} className="flex flex-col gap-4.5">
+              {outside ? choices : guidance}
+              {view.joined && <PhraseRow view={view} group={group} onChanged={onRefresh} />}
+            </div>
+          )}
+          {nameRow}
+          {group.fingerprint && (
+            <p className="flex items-center justify-end gap-1.5 text-sm text-stone-textMuted">
+              <span dir="ltr">{t("pairing.ownKey").replace("{fingerprint}", () => group.fingerprint ?? "")}</span>
+              <InfoBubble tip={t("pairing.ownKeyTip")} />
+            </p>
+          )}
         </div>
       </Card>
       {windows}

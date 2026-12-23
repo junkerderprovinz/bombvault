@@ -71,8 +71,8 @@ describe("the settings index in English", () => {
     expect(where("set per storage location")).toEqual([`storage: ${en["storage.keep.title"]}`]);
   });
 
-  it("finds the preview on its own card", () => {
-    expect(where(en["retentionPreview.show"])).toEqual([`storage: ${en["restore.preview"]}`]);
+  it("finds the preview on the card for how long backups are kept", () => {
+    expect(where(en["retentionPreview.show"])).toEqual([`storage: ${en["storage.keep.title"]}`]);
   });
 
   it("finds a row by the words behind its (i)", () => {
@@ -85,8 +85,8 @@ describe("the settings index in English", () => {
     const top = search(items, "idle before backup")[0];
     expect(top.item.page).toBe("schedules");
     expect(top.item.name).toBe(en["idle.title"]);
-    expect(where("traffic below")).toEqual([`schedules: ${en["idle.title"]}`]);
-    expect(where("for at least")).toContain(`schedules: ${en["idle.title"]}`);
+    expect(where("traffic below")).toEqual([`schedules: ${en["nav.containers"]}`]);
+    expect(where("for at least")).toContain(`schedules: ${en["nav.containers"]}`);
   });
 
   it("leads what stands on the Storage locations page to the row that opens it", () => {
@@ -129,9 +129,12 @@ describe("the settings index in English", () => {
     expect(where(en["recovery.title"])).toContain(`restore: ${en["tile.restore.emergency"]}`);
     expect(where(en["settings.registryHost"])).toEqual([`restore: ${en["settings.registriesTitle"]}`]);
     expect(where(en["unitFields.cacheLimit"])).toEqual([`system: ${en["tile.system.performance"]}`]);
-    expect(where(en["export.encrypt.enable"])).toEqual([`system: ${en["settingsIO.group.exportEncryption"]}`]);
+    expect(where(en["export.encrypt.enable"])).toEqual([`system: ${en["settingsIO.title"]}`]);
     expect(where(en["settings.restartHealthWait"])).toEqual([`schedules: ${en["schedules.order"]}`]);
-    expect(where(en["settings.pruneImageAfterUpdate"])).toEqual([`schedules: ${en["schedules.updates"]}`]);
+    expect(where(en["settings.pruneImageAfterUpdate"])).toEqual([`schedules: ${en["nav.containers"]}`]);
+    expect(where(en["settings.dbDumps"])).toEqual([`general: ${en["settings.domains"]}`]);
+    expect(where(en["settings.offsiteLimits"])).toEqual([`storage: ${en["offsite.copies.title"]}`]);
+    expect(where(en["settings.instanceName"])).toEqual([`pairing: ${en["instances.thisInstance"]}`]);
     expect(where(en["pull.title"])).toContain(`instances: ${en["tile.instances.modules"]}`);
     expect(where(en["tile.info.bugReport"])).toEqual([`info: ${en["tile.info.help"]}`]);
     expect(search(items, en["tile.crypt.title"])[0].item.page).toBe("security");

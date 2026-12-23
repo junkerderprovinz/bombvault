@@ -105,7 +105,7 @@ export function CardFoot({ children, newId }: { children: React.ReactNode; newId
  *  stay in view instead of hiding behind a click. */
 export function SubCard({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col">
+    <section data-search-row={title} className="flex flex-col">
       <h3 className="flex items-center gap-1.5 pb-3 text-xs font-semibold uppercase tracking-[.14em] text-stone-textSub">
         {title}
         {hint && <InfoBubble tip={hint} />}

@@ -89,6 +89,7 @@ vi.mock("../lib/api", async (importOriginal) => {
       return Promise.resolve({ ok: true });
     },
     getStatus: () => Promise.resolve({ ok: true }),
+    getIdle: () => Promise.resolve({ ok: true, settings: { cpuPct: 5, netMbit: 2, quietMin: 5 } }),
   };
 });
 
@@ -258,10 +259,28 @@ describe("scheduled entries", () => {
     await waitFor(() => expect(patches).toEqual([["zfs/z1", true]]));
   });
 
+  // The card for the order has a heading with this name too.
+  const containersCard = () => document.querySelector<HTMLElement>(`[data-search-card="${en["nav.containers"]}"]`)!;
+
+  it("keeps everything that concerns only containers on one card", async () => {
+    settingsOnServer = baseSettings({ containersEnabled: true });
+    await renderPage();
+    const rows = [...containersCard().querySelectorAll("[data-search-row]")].map((r) => r.getAttribute("data-search-row"));
+    expect(rows).toEqual(
+      expect.arrayContaining([en["settings.containerSnapshots"], en["schedules.updates"], en["settings.pruneImageAfterUpdate"], en["idle.title"]])
+    );
+    expect(containersCard().querySelector('[data-new="schedule-snapshot"]')?.getAttribute("data-search-row")).toBe(en["settings.containerSnapshots"]);
+  });
+
+  it("has no containers card while containers are switched off", async () => {
+    await renderPage();
+    expect(containersCard()).toBeNull();
+  });
+
   it("updates every container after its backup once switched on", async () => {
     settingsOnServer = baseSettings({ containersEnabled: true, updateContainersAfterBackup: false });
     await renderPage();
-    const updates = card("schedules.updates");
+    const updates = containersCard();
     const toggle = within(updates).getByRole("switch", { name: en["settings.updateEveryContainer"] });
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(toggle);
@@ -271,7 +290,7 @@ describe("scheduled entries", () => {
   it("stops containers on ZFS only for a snapshot until switched off", async () => {
     settingsOnServer = baseSettings({ containersEnabled: true, containerSnapshots: true });
     await renderPage();
-    const snapshots = card("settings.containerSnapshotsTitle");
+    const snapshots = containersCard();
     const toggle = within(snapshots).getByRole("switch", { name: en["settings.containerSnapshots"] });
     expect(toggle.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(toggle);

@@ -163,8 +163,8 @@ afterEach(() => {
   localStorage.clear();
 });
 
-describe("the card of the phrase", () => {
-  it("holds Show phrase and Change in one row of the phrase card, and the fortress, the group and the switch in the Fortress card", () => {
+describe("the rows of the phrase and the fortress", () => {
+  it("holds Show phrase and Change in one row, and the fortress, the group and the switch in the Fortress card", () => {
     renderSection();
     const card = document.querySelector('[data-glim="FortressPairing"]')!;
     const rows = card.querySelectorAll(".glim-field-row");

@@ -723,7 +723,7 @@ test("settings storage on a phone: a repository is one row that opens its own pa
 
 test("settings storage: an off-site limit in KiB/s shows the rate in MB/s and Mbit/s beside it", async ({ page }, testInfo) => {
   await openPage(page, testInfo.project.use.viewport!.width, "storage", "Speicherorte");
-  const card = page.locator('[data-search-card="Off-site-Bandbreite"]');
+  const card = page.locator('[data-search-card="Off-site-Kopien"]');
   const upload = card.getByRole("spinbutton", { name: "Upload-Limit (KiB/s)" });
   await expect(upload).toHaveAccessibleDescription("≈ 19,5 MB/s (163,8 Mbit/s)");
   await expect(card.getByRole("spinbutton", { name: "Download-Limit (KiB/s)" })).toHaveAccessibleDescription("≈ 48,8 MB/s (409,6 Mbit/s)");

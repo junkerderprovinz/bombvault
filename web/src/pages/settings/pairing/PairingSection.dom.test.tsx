@@ -198,8 +198,8 @@ async function renderTab() {
   });
 }
 
-function phraseCard(): HTMLElement {
-  return document.querySelector("[data-stage]")!.closest('[data-glim="FortressPairing"], .glim-notch-card') as HTMLElement;
+function instanceCard(): HTMLElement {
+  return document.querySelector("[data-stage]")!.closest(".glim-notch-card") as HTMLElement;
 }
 
 function stage(): string | null {
@@ -306,7 +306,7 @@ describe("the tiles outside a group", () => {
     group = outside();
     fortress = noFortress();
     await renderTab();
-    expect(within(phraseCard()).getByText(en["pairing.relayNote"])).toBeTruthy();
+    expect(within(instanceCard()).getByText(en["pairing.relayNote"])).toBeTruthy();
     cleanup();
     group = makeGroup();
     fortress = fortressOf();
@@ -577,17 +577,18 @@ describe("the badge and the members", () => {
 
   it("offers no second way to words once paired, since the card holds the one phrase", async () => {
     await renderTab();
-    expect(within(phraseCard()).queryByRole("button", { name: en["pairing.notFirstButton"] })).toBeNull();
+    expect(within(instanceCard()).queryByRole("button", { name: en["pairing.notFirstButton"] })).toBeNull();
     expect(screen.getAllByRole("button", { name: "Show phrase" })).toHaveLength(1);
   });
 
-  it("gives this instance's name, the members and the fortress a card each, with the words on the phrase card", async () => {
+  it("keeps the words and the name on the card of this instance, and gives the members and the fortress a card each", async () => {
     await renderTab();
-    expect(within(phraseCard()).queryByText("attic")).toBeNull();
-    expect(phraseCard().querySelector('[data-fortress="open-change"]')).toBeTruthy();
+    expect(within(instanceCard()).queryByText("attic")).toBeNull();
+    expect(instanceCard().querySelector('[data-fortress="open-change"]')).toBeTruthy();
     const name = screen.getByTestId("name-row");
     expect(name.textContent).toBe("Tower");
-    expect(name.closest(".glim-notch-card")!.textContent).toContain(en["instances.thisInstance"]);
+    expect(name.closest(".glim-notch-card")).toBe(instanceCard());
+    expect(instanceCard().getAttribute("data-search-card")).toBe(en["instances.thisInstance"]);
     const words = document.querySelector('[data-glim="FortressPairing"]')!;
     expect(words.contains(name)).toBe(false);
     expect(words.querySelector('[data-fortress="open-change"]')).toBeNull();
@@ -595,15 +596,15 @@ describe("the badge and the members", () => {
     expect(within(words as HTMLElement).getByRole("button", { name: en["pairing.leave"] })).toBeTruthy();
   });
 
-  it("holds Show phrase and Change on the phrase card once the instance is in a fortress", async () => {
+  it("holds Show phrase and Change on the card of this instance once the instance is in a fortress", async () => {
     await renderTab();
-    expect(within(phraseCard()).getByRole("button", { name: "Show phrase" })).toBeTruthy();
-    expect(within(phraseCard()).getByRole("button", { name: "Change" })).toBeTruthy();
+    expect(within(instanceCard()).getByRole("button", { name: "Show phrase" })).toBeTruthy();
+    expect(within(instanceCard()).getByRole("button", { name: "Change" })).toBeTruthy();
   });
 
-  it("lists the cards in the order of the other apps: phrase, members, name, relay, fortress", async () => {
+  it("lists the cards in the order of the other apps: this instance, members, relay, fortress", async () => {
     await renderTab();
-    const order = [phraseCard(), screen.getByTestId("members"), screen.getByTestId("name-row"), document.querySelector('[data-glim="FortressPairing"]')!];
+    const order = [instanceCard(), screen.getByTestId("members"), relayCard(), document.querySelector('[data-glim="FortressPairing"]')!];
     for (let i = 1; i < order.length; i++) {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
@@ -707,7 +708,7 @@ describe("after a minute alone", () => {
   it("says only that nobody has shown up, and asks for nothing", async () => {
     group = alone();
     await renderTab();
-    expect(phraseCard().textContent).toContain(en["pairing.aloneLead"]);
+    expect(instanceCard().textContent).toContain(en["pairing.aloneLead"]);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByText(en["pairing.otherNetTitle"])).toBeNull();
   });
@@ -834,6 +835,8 @@ describe("the instances card", () => {
     expect(screen.queryByTestId("pair-state")).toBeNull();
     expect(screen.getByTestId("members").querySelectorAll("[data-instance-row]")).toHaveLength(1);
     expect(tile("pairing.create")).not.toBeNull();
+    expect(instanceCard().contains(screen.getByTestId("name-row"))).toBe(true);
+    expect(instanceCard().contains(tile("pairing.create"))).toBe(true);
   });
 });
 
@@ -925,13 +928,13 @@ describe("relay card", () => {
   });
 });
 
-describe("phrase card without a login password", () => {
+describe("the card of this instance without a login password", () => {
   it("warns plainly, leads to the password field on the Security page and still pairs", async () => {
     group = outside({ passwordSet: false });
     fortress = noFortress();
     await renderTab();
     const note = screen.getByTestId("no-password");
-    expect(phraseCard().contains(note)).toBe(true);
+    expect(instanceCard().contains(note)).toBe(true);
     expect(note.textContent).toContain(en["pairing.noPasswordTitle"]);
     expect(note.textContent).toContain(en["pairing.noPasswordHint"]);
     await act(async () => {
@@ -956,11 +959,11 @@ describe("phrase card without a login password", () => {
     expect(document.querySelectorAll('[data-fortress="words"] li')).toHaveLength(12);
   });
 
-  it("stands inside the phrase card, and stays away on this device once closed", async () => {
+  it("stands inside the card, and stays away on this device once closed", async () => {
     group = makeGroup({ passwordSet: false });
     await renderTab();
     const note = screen.getByTestId("no-password");
-    expect(phraseCard().contains(note)).toBe(true);
+    expect(instanceCard().contains(note)).toBe(true);
     await act(async () => {
       fireEvent.click(within(note).getByRole("button", { name: "Dismiss notice" }));
     });
@@ -977,7 +980,7 @@ describe("phrase card without a login password", () => {
 });
 
 describe("a group that moved into the fortress", () => {
-  it("keeps the one card of the phrase for a group that moved into the fortress", async () => {
+  it("shows the phrase once for a group that moved into the fortress", async () => {
     group = makeGroup({ fortress: true, oldPhrase: ["attic", "pixel"] });
     await renderTab();
     expect(screen.getAllByRole("button", { name: "Show phrase" })).toHaveLength(1);

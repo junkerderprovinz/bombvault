@@ -16,7 +16,7 @@ import { PlanButton } from "../../../components/PlanButton";
 import { scheduleStatus } from "../../../components/ScheduleBadge";
 import { Rows, SettingRow } from "../../../components/storage/rows";
 import { VMBackupOrderPanel } from "../../../components/vms/VMBackupOrderPanel";
-import { IdleCard } from "../IdleCard";
+import { IdleSection } from "../IdleSection";
 import { ScheduleMembersWindow } from "../ScheduleMembersWindow";
 import { Card, SubCard, ToggleRow, hueCounter } from "../shared";
 import { useSettings } from "../settingsStore";
@@ -353,7 +353,7 @@ export function SchedulesPage() {
       )}
 
       {settings.containersEnabled && (
-        <Card title={t("settings.containerSnapshotsTitle")} hueIndex={nextHue()} newId="schedule-snapshot">
+        <Card title={t("nav.containers")} hueIndex={nextHue()}>
           <ToggleRow
             label={t("settings.containerSnapshots")}
             hint={t("settings.containerSnapshotsHint")}
@@ -362,43 +362,42 @@ export function SchedulesPage() {
             disabled={mergedFieldBusy.containerSnapshots}
             shakeNonce={mergedFieldShake.containerSnapshots}
             pulseNonce={fieldPulse.containerSnapshots}
+            newId="schedule-snapshot"
           />
+          <SubCard title={t("schedules.updates")}>
+            <div className="flex flex-col gap-6">
+              <ToggleRow
+                label={t("settings.updateEveryContainer")}
+                hint={t("settings.updateEveryContainerHint")}
+                checked={settings.updateContainersAfterBackup}
+                onChange={(v) => void autoSaveField("updateContainersAfterBackup", v, ignoreSaveState, ignoreSaveError)}
+                disabled={mergedFieldBusy.updateContainersAfterBackup}
+                shakeNonce={mergedFieldShake.updateContainersAfterBackup}
+                pulseNonce={fieldPulse.updateContainersAfterBackup}
+              />
+              <ToggleRow
+                label={t("settings.pruneImageAfterUpdate")}
+                hint={t("settings.pruneImageAfterUpdateHint")}
+                checked={settings.pruneImageAfterUpdate}
+                onChange={(v) => void autoSaveField("pruneImageAfterUpdate", v, ignoreSaveState, ignoreSaveError)}
+                disabled={mergedFieldBusy.pruneImageAfterUpdate}
+                shakeNonce={mergedFieldShake.pruneImageAfterUpdate}
+                pulseNonce={fieldPulse.pruneImageAfterUpdate}
+              />
+              <ToggleRow
+                label={t("settings.reconcileUnraidStatus")}
+                hint={t("settings.reconcileUnraidStatusHint")}
+                checked={settings.reconcileUnraidUpdateStatus}
+                onChange={(v) => void autoSaveField("reconcileUnraidUpdateStatus", v, ignoreSaveState, ignoreSaveError)}
+                disabled={mergedFieldBusy.reconcileUnraidUpdateStatus}
+                shakeNonce={mergedFieldShake.reconcileUnraidUpdateStatus}
+                pulseNonce={fieldPulse.reconcileUnraidUpdateStatus}
+              />
+            </div>
+          </SubCard>
+          <IdleSection t={t} />
         </Card>
       )}
-
-      {settings.containersEnabled && (
-        <Card title={t("schedules.updates")} hueIndex={nextHue()}>
-          <ToggleRow
-            label={t("settings.updateEveryContainer")}
-            hint={t("settings.updateEveryContainerHint")}
-            checked={settings.updateContainersAfterBackup}
-            onChange={(v) => void autoSaveField("updateContainersAfterBackup", v, ignoreSaveState, ignoreSaveError)}
-            disabled={mergedFieldBusy.updateContainersAfterBackup}
-            shakeNonce={mergedFieldShake.updateContainersAfterBackup}
-            pulseNonce={fieldPulse.updateContainersAfterBackup}
-          />
-          <ToggleRow
-            label={t("settings.pruneImageAfterUpdate")}
-            hint={t("settings.pruneImageAfterUpdateHint")}
-            checked={settings.pruneImageAfterUpdate}
-            onChange={(v) => void autoSaveField("pruneImageAfterUpdate", v, ignoreSaveState, ignoreSaveError)}
-            disabled={mergedFieldBusy.pruneImageAfterUpdate}
-            shakeNonce={mergedFieldShake.pruneImageAfterUpdate}
-            pulseNonce={fieldPulse.pruneImageAfterUpdate}
-          />
-          <ToggleRow
-            label={t("settings.reconcileUnraidStatus")}
-            hint={t("settings.reconcileUnraidStatusHint")}
-            checked={settings.reconcileUnraidUpdateStatus}
-            onChange={(v) => void autoSaveField("reconcileUnraidUpdateStatus", v, ignoreSaveState, ignoreSaveError)}
-            disabled={mergedFieldBusy.reconcileUnraidUpdateStatus}
-            shakeNonce={mergedFieldShake.reconcileUnraidUpdateStatus}
-            pulseNonce={fieldPulse.reconcileUnraidUpdateStatus}
-          />
-        </Card>
-      )}
-
-      {settings.containersEnabled && <IdleCard t={t} hueIndex={nextHue()} />}
 
       {members && (
         <ScheduleMembersWindow

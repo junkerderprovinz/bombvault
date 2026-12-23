@@ -493,7 +493,7 @@ export function FactGlyph({ kind }: { kind: "need" | "sees" | "search" | "shield
   }
 }
 
-/** The glyphs of the phrase card: the two answers to its question, the next
+/** The glyphs beside the phrase: the two answers to its question, the next
  *  step, the path to it, and the warning and done marks of the hints. */
 export function PhraseGlyph({ kind, size = 16 }: { kind: "create" | "enter" | "arrow" | "chevron" | "warn" | "check"; size?: number }) {
   const common = {
