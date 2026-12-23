@@ -16,7 +16,7 @@ fun releasesToShow(names: List<String>, seen: String, running: String): List<Str
     return new.ifEmpty { known.take(1) }
 }
 
-data class NoteSpan(val text: String, val strong: Boolean = false, val link: String? = null)
+data class NoteSpan(val text: String, val strong: Boolean = false, val link: String? = null, val code: Boolean = false)
 
 /** One block of a release's notes, which use a small part of Markdown. */
 sealed interface NoteBlock {
@@ -29,7 +29,7 @@ sealed interface NoteBlock {
 private val RULE = Regex("([-*_])\\1{2,}")
 private val HEADING = Regex("(#{1,6})\\s+(.*)")
 private val POINT = Regex("[-*]\\s+(.*)")
-private val INLINE = Regex("\\[([^]]+)]\\(([^)]+)\\)|\\*\\*([^*]+)\\*\\*")
+private val INLINE = Regex("`([^`]+)`|\\[([^]]+)]\\(([^)]+)\\)|\\*\\*((?:`[^`]+`|[^*`])+)\\*\\*")
 
 fun noteBlocks(text: String): List<NoteBlock> = text.lines().map { it.trim() }.filter { it.isNotEmpty() }.map { line ->
     val heading = HEADING.matchEntire(line)
@@ -42,13 +42,17 @@ fun noteBlocks(text: String): List<NoteBlock> = text.lines().map { it.trim() }.f
     }
 }
 
-private fun spans(line: String): List<NoteSpan> = buildList {
+private fun spans(line: String, strong: Boolean = false): List<NoteSpan> = buildList {
     var at = 0
     for (m in INLINE.findAll(line)) {
-        if (m.range.first > at) add(NoteSpan(line.substring(at, m.range.first)))
-        val (label, address, strong) = m.destructured
-        add(if (strong.isNotEmpty()) NoteSpan(strong, strong = true) else NoteSpan(label, link = address.takeIf { it.startsWith("https://") || it.startsWith("http://") }))
+        if (m.range.first > at) add(NoteSpan(line.substring(at, m.range.first), strong))
+        val (code, label, address, bold) = m.destructured
+        when {
+            code.isNotEmpty() -> add(NoteSpan(code, strong, code = true))
+            bold.isNotEmpty() -> addAll(spans(bold, strong = true))
+            else -> add(NoteSpan(label, strong, link = address.takeIf { it.startsWith("https://") || it.startsWith("http://") }))
+        }
         at = m.range.last + 1
     }
-    if (at < line.length) add(NoteSpan(line.substring(at)))
+    if (at < line.length) add(NoteSpan(line.substring(at), strong))
 }
