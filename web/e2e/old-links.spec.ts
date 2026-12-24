@@ -83,11 +83,14 @@ test("a link to a folder set that is gone opens the list of folders", async ({ p
   await expect(page.getByTestId("backup-row")).toHaveCount(1);
 });
 
-test("a link to a container that is gone says so and leads back to the list", async ({ page }) => {
+test("a link to a container that is gone says so and leads back to the list", async ({ page }, testInfo) => {
   await stageEntries(page, EVERY_KIND);
   await page.goto("/containers?item=vanished");
   await expect(page).toHaveURL(/\/backups\/container\/vanished$/);
-  await page.locator("#bv-main").getByRole("button", { name: "Backups" }).click();
+  const back = MOBILE_PROJECTS.has(testInfo.project.name)
+    ? page.locator(".glim-page-head").getByRole("link", { name: "Back" })
+    : page.locator("#bv-main").getByRole("button", { name: "Backups" });
+  await back.click();
   await expect(page).toHaveURL(/\/backups$/);
 });
 

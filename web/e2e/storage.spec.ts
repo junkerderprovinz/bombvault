@@ -118,23 +118,22 @@ for (const width of [320, 390]) {
     await expect(window.getByRole("button", { name: "Umziehen" })).toBeInViewport();
   });
 
-  test(`a location's head wraps under the way back instead of cutting its name @ ${width}px`, async ({ page }, testInfo) => {
+  test(`a location's name stands whole in the page's head @ ${width}px`, async ({ page }, testInfo) => {
     test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the phone layout lives below 48rem");
     await stageStorage(page, width);
     await page.goto(locationUrl(OWN_ONLY.id));
-    await expect(page.getByRole("heading", { level: 1, name: OWN_ONLY.name })).toBeAttached();
-    const name = page.locator("#bv-main span", { hasText: new RegExp(`^${OWN_ONLY.name}$`) }).first();
+    const name = page.locator(".glim-page-head").getByRole("heading", { level: 1, name: OWN_ONLY.name });
     await expect(name).toBeVisible();
     const cut = await name.evaluate((el) => el.scrollWidth > el.clientWidth);
     expect(cut, "the name is cut").toBe(false);
-    // The line under the name gets the width of the page, not a sliver beside
-    // the size and the menu.
-    const box = await name.boundingBox();
-    expect(box!.width).toBeGreaterThan(width / 2);
+    // What the location is gets the width of the page, not a sliver beside the
+    // size and the menu.
+    const what = page.locator("#bv-main span", { hasText: new RegExp(`^${OWN_ONLY.name}$`) }).first().locator("xpath=..");
+    expect((await what.boundingBox())!.width).toBeGreaterThan(width / 2);
     await expectNothingPansOrClips(page);
   });
 
-  test(`a location's actions under its name start where the name starts @ ${width}px`, async ({ page }, testInfo) => {
+  test(`a location's actions start where the line above them starts @ ${width}px`, async ({ page }, testInfo) => {
     test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the phone layout lives below 48rem");
     await stageStorage(page, width);
     // The folder on this host before it has measured anything, so it has no
@@ -150,13 +149,13 @@ for (const width of [320, 390]) {
       const row = name.parentElement!.nextElementSibling!;
       const shown = [...row.children].filter((el) => el.getBoundingClientRect().width > 0);
       return {
-        name: name.getBoundingClientRect().left,
+        line: name.nextElementSibling!.getBoundingClientRect().left,
         first: shown[0]?.getBoundingClientRect().left,
         empty: [...row.children].filter((el) => !el.textContent?.trim() && !el.querySelector("button, svg")).length,
       };
     });
     expect(found.empty, "an empty element stands in the row").toBe(0);
-    expect(Math.abs(found.first! - found.name), "the first action is indented against the name").toBeLessThanOrEqual(1);
+    expect(Math.abs(found.first! - found.line), "the first action is indented against the line above").toBeLessThanOrEqual(1);
   });
 
   test(`the dots of the keep picture stay apart @ ${width}px`, async ({ page }, testInfo) => {

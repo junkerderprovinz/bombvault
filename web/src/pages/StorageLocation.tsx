@@ -162,7 +162,7 @@ function Location({
             <Back />
             <LocationMark location={location} size="head" />
           </span>
-          {/* On a phone the name takes a line of its own, so the actions under
+          {/* On a phone this takes a line of its own, so the actions under
               it start where it starts. */}
           <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5 max-md:basis-full">
             <span className="min-w-0 text-status font-semibold text-stone-text text-start wrap-anywhere max-md:hidden">{location.name}</span>
