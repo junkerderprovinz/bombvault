@@ -592,7 +592,6 @@ const lt: Partial<Translations> = {
   "offsite.tamperUnverifiable": "šiam saugyklos tipui neįmanoma patikrinti",
   "offsite.tamperError": "Klastojimo testas neįtikinamas (serveris nepasiekiamas)",
   "offsite.retention.budget": "Augimo biudžetas",
-  "offsite.retention.budgetNote": "0 = išjungta",
   "offsite.prune.title": "5 · Nuotolinis valymas",
   "offsite.prune.info": "Šis žingsnis tik praneša, kas vyksta, jis nieko nenustato. Ar ši kopija valoma, lemia tik-pridėjimas iš 4 žingsnio ir saugojimo reikšmės skiltyje Nustatymai, Paskirties vietos. Jei tik-pridėjimo kopiją vis dėlto nori išvalyti, paleisk restic forget --prune saugyklos pusėje, arba pagal atskirą tvarkaraštį, arba trumpam pakėlus antrą REST serverį be tik-pridėjimo, per jį išvalius ir vėl jį išjungus.",
   "offsite.prune.stateFarSide": "Iš čia šios kopijos niekas nevalo. Tik-pridėjimas įjungtas, todėl BombVault tik prideda prie jos, o valymas yra saugyklos pusės užduotis.",
@@ -600,7 +599,7 @@ const lt: Partial<Translations> = {
   "offsite.prune.stateNone": "Šios kopijos niekas nevalo. Tik-pridėjimas išjungtas, o visos nuotolinio saugojimo reikšmės yra 0, todėl ji auga tol, kol užtenka disko.",
   "offsite.prune.effective": "Saugo {last} naujausias, {daily} dienines, {weekly} savaitines, {monthly} mėnesines, {yearly} metines.",
   "offsite.prune.editedElsewhere": "Nustatoma paskirties vietos puslapyje, skiltyje Paskirties vietos.",
-  "offsite.prune.budgetInfo": "Sukelia pavojaus signalą, kai tik nuotolinė saugykla peraugs tiek gigabaitų. Ji niekada nieko netrina, todėl tai apsauginis tinklas kopijai, kurios niekas nevalo.",
+  "offsite.prune.budgetInfo": "Sukelia pavojaus signalą, kai tik nuotolinė saugykla peraugs tiek gigabaitų. Ji niekada nieko netrina, todėl tai apsauginis tinklas kopijai, kurios niekas nevalo. 0 = išjungta.",
 
   // Additional off-site targets
   "offsite.targets.title": "Papildomos nuotolinės paskirties vietos",
@@ -2351,7 +2350,7 @@ const lt: Partial<Translations> = {
   "settings.watchdogToggle": "Pranešti apie vėluojančias atsargines kopijas",
   "settings.coresHint": "Kiek CPU gijų gali naudoti atsarginė kopija. 0 reiškia visus branduolius. Skaičius riboja, kiek dirbama vienu metu, o ne kiek gijų rodo top ar btop: restic visada laiko jų daugiau nei riba, ir dauguma laukia disko, o ne užima branduolį.",
   "settings.memoryHint": "Minkšta atminties riba kiekvienam atsarginės kopijos procesui. 0 reiškia, kad ribos nėra. Prie ribos procesas atlaisvina atmintį dažniau, o tai kainuoja šiek tiek greičio, ir vis tiek viršija ribą, kai prireikia daugiau. Nustatykite ją gerokai žemiau, nei gali naudoti konteineris, kad didelė atsarginė kopija sulėtėtų, o ne būtų nutraukta dėl atminties trūkumo.",
-  "settings.cacheHint": "Atsarginio kopijavimo variklis palaiko saugyklos duomenų talpyklą po /config, kad prieauginiai ir nuotoliniai vykdymai išliktų greiti. Kai ji viršija šią ribą, po suplanuotų vykdymų pašalinamos mažiausiai naudotos kiekvienos saugyklos talpyklos.",
+  "settings.cacheHint": "Atsarginio kopijavimo variklis palaiko saugyklos duomenų talpyklą po /config, kad prieauginiai ir nuotoliniai vykdymai išliktų greiti. Kai ji viršija šią ribą, po suplanuotų vykdymų pašalinamos mažiausiai naudotos kiekvienos saugyklos talpyklos. 0 reiškia be apribojimų.",
 
   // What is new dialog
   "whatsnew.loading": "Įkeliamos leidimo pastabos…",
@@ -4155,7 +4154,6 @@ const lt: Partial<Translations> = {
   "entry.settings.inScheduleGone": "Neįdiegtas įrašas tvarkaraštyje praleidžiamas kiekvieną kartą ir tai užfiksuojama. Išjunk, kad tai liautųsi.",
   "entry.settings.repository": "Saugykla",
   "entry.settings.storedOnHint": "Kur rašomos šio įrašo atsarginės kopijos. Vieta nustatoma nuo pirmos kopijos, kopijas galima keisti bet kada.",
-  "entry.settings.fromFirstBackup": "Taikoma nuo pirmos kopijos",
   "entry.settings.database": "Duomenų bazė",
   "entry.settings.databaseHint": "Prieš kiekvieną kopiją BombVault švariai išrašo duomenų bazę, užuot kopijavęs tik jos failus. Išrašus rasi skirtuke Atsarginės kopijos.",
   "entry.settings.container": "Konteineris",
@@ -6520,11 +6518,8 @@ const lt: Partial<Translations> = {
   "settingsBackup.confirm": "Pakeisti šio serverio nustatymus failu {file}?",
   "settingsBackup.locked": "Šis failas turi slaptažodį. Įveskite jį ir slaptažodžiai bei prisijungimo duomenys sugrįš kartu su nustatymais.",
   "unitFields.cacheLimit": "Podėlio dydžio riba",
-  "unitFields.cacheNote": "0 reiškia be apribojimų",
   "unitFields.cores": "Procesoriaus gijos",
-  "unitFields.coresNote": "0 naudoja visus branduolius",
   "unitFields.memory": "Atminties riba vienai atsarginei kopijai",
-  "unitFields.memoryNote": "0 reiškia be apribojimų",
   "unitFields.idleCpu": "Procesorius mažiau nei",
   "unitFields.idleNet": "Srautas mažiau nei",
   "unitFields.idleQuiet": "Bent",

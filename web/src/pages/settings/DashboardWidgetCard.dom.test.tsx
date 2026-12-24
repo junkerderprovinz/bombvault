@@ -72,7 +72,7 @@ describe("the Unraid dashboard", () => {
   it("has one row that leads to the TollRoll card on the Apps page", async () => {
     await renderCard();
     const tile = row(en["settings.dashTile"]);
-    expect(within(tile).getByText(en["settings.dashTileHint"])).toBeTruthy();
+    expect(within(tile).getByLabelText(en["settings.dashTileHint"])).toBeTruthy();
     fireEvent.click(within(tile).getByRole("button", { name: en["apps.widget.title"] }));
     expect(screen.getByTestId("where").textContent).toBe(`/settings/apps{"jump":{"card":"${en["apps.widget.title"]}"}}`);
   });

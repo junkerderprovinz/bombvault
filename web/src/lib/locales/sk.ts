@@ -592,7 +592,6 @@ const sk: Partial<Translations> = {
   "offsite.tamperUnverifiable": "pre tento typ repozitára nemožno overiť",
   "offsite.tamperError": "Test neoprávnenej manipulácie nie je jednoznačný (server nedostupný)",
   "offsite.retention.budget": "Rozpočet rastu",
-  "offsite.retention.budgetNote": "0 = vypnuté",
   "offsite.prune.title": "5 · Externé čistenie",
   "offsite.prune.info": "Tento krok len oznamuje, čo sa deje, nič nenastavuje. O tom, či sa táto kópia čistí, rozhoduje len-na-pridávanie z kroku 4 a hodnoty uchovávania v časti Nastavenia, Ciele. Ak chceš kópiu s len-na-pridávaním napriek tomu vyčistiť, spusti restic forget --prune na strane úložiska, buď podľa vlastného plánu, alebo tak, že nakrátko postavíš druhý REST server bez len-na-pridávania, cez neho vyčistíš a znova ho vypneš.",
   "offsite.prune.stateFarSide": "Odtiaľto túto kópiu nič nečistí. Len-na-pridávanie je zapnuté, takže BombVault do nej iba pridáva a čistenie je úlohou strany úložiska.",
@@ -600,7 +599,7 @@ const sk: Partial<Translations> = {
   "offsite.prune.stateNone": "Túto kópiu nič nečistí. Len-na-pridávanie je vypnuté a všetky externé hodnoty uchovávania sú 0, takže rastie, kým disk vydrží.",
   "offsite.prune.effective": "Uchováva {last} najnovších, {daily} denných, {weekly} týždenných, {monthly} mesačných, {yearly} ročných.",
   "offsite.prune.editedElsewhere": "Nastavuje sa na stránke cieľa v časti Ciele.",
-  "offsite.prune.budgetInfo": "Spustí poplach, len čo externý repozitár prerastie tento počet gigabajtov. Nikdy nič nemaže, takže je to záchranná sieť pre kópiu, ktorú nič nečistí.",
+  "offsite.prune.budgetInfo": "Spustí poplach, len čo externý repozitár prerastie tento počet gigabajtov. Nikdy nič nemaže, takže je to záchranná sieť pre kópiu, ktorú nič nečistí. 0 = vypnuté.",
 
   // Additional off-site targets
   "offsite.targets.title": "Ďalšie externé ciele",
@@ -2351,7 +2350,7 @@ const sk: Partial<Translations> = {
   "settings.watchdogToggle": "Hlásiť oneskorené zálohy",
   "settings.coresHint": "Koľko vlákien CPU smie záloha použiť. 0 znamená všetky jadrá. Číslo obmedzuje, koľko beží naraz, nie koľko vlákien ukáže top alebo btop: restic ich vždy drží viac ako limit a väčšina čaká na disk, namiesto toho aby zaberala jadro.",
   "settings.memoryHint": "Mäkký limit pamäte pre každý proces zálohy. 0 znamená žiadny. Blízko limitu proces uvoľňuje pamäť častejšie, čo stojí časť rýchlosti, a napriek tomu limit prekročí, keď potrebuje viac. Nastavte ho výrazne pod hodnotu, ktorú môže kontajner použiť, aby sa veľká záloha spomalila, namiesto toho aby bola ukončená pre nedostatok pamäte.",
-  "settings.cacheHint": "Zálohovacia jednotka udržiava vyrovnávaciu pamäť dát repozitára pod /config, aby prírastkové a externé behy zostali rýchle. Keď prekročí tento limit, po naplánovaných behoch sa odstránia najmenej používané vyrovnávacie pamäte pre jednotlivé repozitáre.",
+  "settings.cacheHint": "Zálohovacia jednotka udržiava vyrovnávaciu pamäť dát repozitára pod /config, aby prírastkové a externé behy zostali rýchle. Keď prekročí tento limit, po naplánovaných behoch sa odstránia najmenej používané vyrovnávacie pamäte pre jednotlivé repozitáre. 0 znamená bez obmedzenia.",
 
   // What is new dialog
   "whatsnew.loading": "Načítavajú sa poznámky k vydaniu…",
@@ -4155,7 +4154,6 @@ const sk: Partial<Translations> = {
   "entry.settings.inScheduleGone": "Nenainštalovaná položka v pláne sa pri každom behu preskočí a zaznamená sa to. Vypni to, aby to prestalo.",
   "entry.settings.repository": "Repozitár",
   "entry.settings.storedOnHint": "Kam sa zálohy tejto položky zapisujú. Miesto je pevné od prvej zálohy, kópie možno zmeniť kedykoľvek.",
-  "entry.settings.fromFirstBackup": "Platí od prvej zálohy",
   "entry.settings.database": "Databáza",
   "entry.settings.databaseHint": "Pred každou zálohou BombVault databázu čisto vyexportuje, namiesto toho aby len kopíroval jej súbory. Výpisy nájdeš na karte Zálohy.",
   "entry.settings.container": "Kontajner",
@@ -6521,11 +6519,8 @@ const sk: Partial<Translations> = {
   "settingsBackup.confirm": "Nahradiť nastavenia tohto servera súborom {file}?",
   "settingsBackup.locked": "Tento súbor má heslo. Zadajte ho a s nastaveniami sa vrátia aj heslá a prihlasovacie údaje.",
   "unitFields.cacheLimit": "Limit veľkosti vyrovnávacej pamäte",
-  "unitFields.cacheNote": "0 znamená bez obmedzenia",
   "unitFields.cores": "Vlákna procesora",
-  "unitFields.coresNote": "0 použije všetky jadrá",
   "unitFields.memory": "Limit pamäte na jednu zálohu",
-  "unitFields.memoryNote": "0 znamená bez obmedzenia",
   "unitFields.idleCpu": "Procesor pod",
   "unitFields.idleNet": "Prevádzka pod",
   "unitFields.idleQuiet": "Aspoň po dobu",

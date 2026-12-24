@@ -1187,7 +1187,7 @@ describe("sign-in through OAuth on the card", () => {
     await renderCard(payload({ authEnabled: false }));
     const toggle = await screen.findByRole("switch", { name: en["mcp.oauthToggle"] });
     expect((toggle as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(en["mcp.oauthNeedsPassword"])).toBeTruthy();
+    expect(screen.getByLabelText((tip) => tip.includes(en["mcp.oauthNeedsPassword"]))).toBeTruthy();
   });
 
   it("switches off with the address kept", async () => {

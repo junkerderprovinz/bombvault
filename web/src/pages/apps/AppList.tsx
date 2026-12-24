@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { Card } from "@glimstone/react/Card";
 import { Button } from "../../components/Button";
 import { Checkbox } from "../../components/Checkbox";
@@ -97,7 +98,7 @@ export function AppList({ root, shizuku = false, running, onStarted }: Props) {
           <Checkbox checked={allShown} onChange={selectShown} label={t("android.apps.selectAll")} disabled={shown.length === 0} />
         </div>
         {apps !== null && shown.length === 0 ? (
-          <p className="mt-4 text-sm text-stone-textMuted">{apps.length === 0 ? t("android.apps.noList") : t("android.apps.empty")}</p>
+          <EmptyState nested title={apps.length === 0 ? t("android.apps.noList") : t("android.apps.empty")} />
         ) : (
           <ul className="mt-4 flex flex-col">
             {shown.map((app) => (

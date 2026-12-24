@@ -1,3 +1,4 @@
+import { Badge } from "../../components/Badge";
 import type { CoverageReport } from "../../lib/api";
 import type { TranslationKey, useT } from "../../lib/i18n";
 import { tLtr } from "../../lib/ltrFragments";
@@ -81,7 +82,9 @@ export function CoverageCard({
                   {r.code && <InfoBubble tip={skippedTip(r.code)} />}
                 </span>
                 {r.neverBackedUp && (
-                  <span className="text-xs text-statusWarn">{t("coverage.neverBackedUp")}</span>
+                  <Badge tone="warn" size="small">
+                    {t("coverage.neverBackedUp")}
+                  </Badge>
                 )}
               </li>
             ))}

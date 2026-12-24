@@ -191,15 +191,15 @@ describe("plans per section", () => {
     const plans = card("schedules.plans");
     expect(within(plans).getByRole("button", { name: /self-backup.*weekly/i })).toBeTruthy();
     expect(within(plans).queryByRole("button", { name: /^ZFS:/ })).toBeNull();
-    expect(within(plans).getByText(en["schedules.plansRuleOthers"])).toBeTruthy();
+    expect(within(plans).getByLabelText((tip) => tip.includes(en["schedules.plansRuleOthers"]))).toBeTruthy();
   });
 
   it("does not send the other sections to a full backup that is off", async () => {
     settingsOnServer = baseSettings({ everythingSchedule: "off" });
     await renderPage();
     const plans = card("schedules.plans");
-    expect(within(plans).getByText(en["schedules.plansRuleFullOff"])).toBeTruthy();
-    expect(within(plans).queryByText(en["schedules.plansRuleOthers"])).toBeNull();
+    expect(within(plans).getByLabelText((tip) => tip.includes(en["schedules.plansRuleFullOff"]))).toBeTruthy();
+    expect(within(plans).queryByLabelText((tip) => tip.includes(en["schedules.plansRuleOthers"]))).toBeNull();
     expect(within(plans).queryByText(en["schedules.plansRuleAll"])).toBeNull();
   });
 
@@ -218,7 +218,7 @@ describe("plans per section", () => {
     settingsOnServer = baseSettings({ configSchedule: "off" });
     await renderPage();
     const plans = card("schedules.plans");
-    expect(within(plans).getByText(en["schedules.plansRuleAll"])).toBeTruthy();
+    expect(plans.querySelector(".glim-empty")?.textContent).toBe(en["schedules.plansRuleAll"]);
     fireEvent.click(within(plans).getAllByRole("button", { name: en["exceptions.add"] })[0]);
     fireEvent.click(await screen.findByRole("menuitem", { name: en["nav.zfs"] }));
     await waitFor(() => expect(putBodies.at(-1)?.zfsSchedule).toBe("weekly Sun 04:00"), SAVED);
@@ -228,7 +228,7 @@ describe("plans per section", () => {
     settingsOnServer = baseSettings({ zfsOffsiteSchedule: "daily 05:00" });
     await renderPage();
     const copies = card("schedules.offsite");
-    expect(within(copies).getByText(en["schedules.offsiteRuleOthers"])).toBeTruthy();
+    expect(within(copies).getByLabelText(en["schedules.offsiteRuleOthers"])).toBeTruthy();
     fireEvent.click(within(copies).getByRole("button", { name: `${en["exceptions.remove"]}: ${en["nav.zfs"]}` }));
     await waitFor(() => expect(putBodies.at(-1)?.zfsOffsiteSchedule).toBe(""), SAVED);
   });

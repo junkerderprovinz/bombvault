@@ -149,9 +149,8 @@ export function DeferralCard({
       <Rows>
         <SettingRow
           label={t("deferral.preset")}
-          hint={t("deferral.presetHint")}
+          hint={preset === "plex" ? `${t("deferral.presetHint")} ${t("deferral.plexToken")}` : t("deferral.presetHint")}
           htmlFor={`${uid}-preset`}
-          note={preset === "plex" ? t("deferral.plexToken") : undefined}
           newId="deferral-preset"
         >
           <SelectField

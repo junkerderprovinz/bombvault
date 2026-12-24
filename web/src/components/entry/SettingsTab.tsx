@@ -24,7 +24,7 @@ import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
 import { zfsCodeSentence } from "../../lib/zfsCodes";
 import { tLtr } from "../../lib/ltrFragments";
-import { lockHint, viewHomeLabel } from "../../lib/placement";
+import { viewHomeLabel } from "../../lib/placement";
 import { useLocalName } from "../../lib/useLocalName";
 import { usePlacementOptions } from "../../lib/usePlacementOptions";
 import { useDesktopApp } from "../../lib/usePlatform";
@@ -51,7 +51,6 @@ import { FileSetFoldersEditor, fileSetEditorKey } from "../files/FileSetFoldersE
 import { FormerNames } from "../FormerNames";
 import { IdleWaitLine, IdleWaitRow } from "../IdleWaitRow";
 import { IncludeToggle } from "../IncludeToggle";
-import { InfoBubble } from "../InfoBubble";
 import { IconPencil } from "../navGlyphs";
 import { PlacementFlow } from "../placement/PlacementFlow";
 import { PlacementRow } from "../placement/PlacementRow";
@@ -252,7 +251,6 @@ function RepositoryCard({
     <Card title={t("entry.settings.repository")} hueIndex={hueIndex}>
       <SettingRow label={t("placement.storedOn")} hint={t("entry.settings.storedOnHint")}>
         <span className="text-sm text-stone-textSub wrap-anywhere">{home}</span>
-        <InfoBubble tip={view.locked ? lockHint(t, "home-fixed", home) : t("entry.settings.fromFirstBackup")} />
       </SettingRow>
     </Card>
   );

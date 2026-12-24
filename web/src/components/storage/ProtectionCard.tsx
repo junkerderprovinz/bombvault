@@ -1,3 +1,4 @@
+import { Badge } from "../Badge";
 import { tamperTestOffsiteTarget, type Provider, type RetentionKeep, type StorageLocationSection } from "../../lib/api";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { formatList } from "../../lib/placement";
@@ -126,7 +127,7 @@ export function ProtectionCard({ edit, provider, hueIndex }: { edit: LocationEdi
             {can("immutable") ? (
               <Toggle hideLabel label={t("storage.lock.toggle")} checked={immutable} disabled={busy} onChange={toggle} />
             ) : (
-              <span className="text-sm text-stone-textSub">{t(immutable ? "storage.on" : "storage.off")}</span>
+              <Badge tone={immutable ? "ok" : "neutral"}>{t(immutable ? "storage.on" : "storage.off")}</Badge>
             )}
           </SettingRow>
         )}
@@ -147,15 +148,14 @@ export function ProtectionCard({ edit, provider, hueIndex }: { edit: LocationEdi
         {immutable && testable && copies.length > 0 && (
           <SettingRow
             label={t("storage.lock.test")}
-            hint={t("storage.lock.testHint")}
+            hint={targets.length === 0 ? `${t("storage.lock.testHint")} ${t("storage.lock.testOff")}` : t("storage.lock.testHint")}
             note={
-              targets.length === 0
-                ? t("storage.lock.testOff")
-                : lastTamper &&
-                  t(lastTamper.protected ? "storage.lock.lastRefused" : "storage.lock.lastOpen").replace(
-                    "{when}",
-                    relativeTime(t, lastTamper.at)
-                  )
+              targets.length > 0 &&
+              lastTamper &&
+              t(lastTamper.protected ? "storage.lock.lastRefused" : "storage.lock.lastOpen").replace(
+                "{when}",
+                relativeTime(t, lastTamper.at)
+              )
             }
           >
             {targets.length > 0 && (

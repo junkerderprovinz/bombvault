@@ -592,7 +592,6 @@ const ca: Partial<Translations> = {
   "offsite.tamperUnverifiable": "no verificable per a aquest tipus de repositori",
   "offsite.tamperError": "La prova de manipulació no és concloent (servidor inaccessible)",
   "offsite.retention.budget": "Pressupost de creixement",
-  "offsite.retention.budgetNote": "0 = desactivat",
   "offsite.prune.title": "5 · Neteja externa",
   "offsite.prune.info": "Aquest pas només informa del que passa, no configura res. Que aquesta còpia es netegi ho decideixen el només-afegir del pas 4 i els valors de conservació a Configuració, Destinacions. Per netejar igualment una còpia de només-afegir, executa restic forget --prune al costat de l'emmagatzematge, ja sigui amb una planificació pròpia o aixecant breument un segon servidor REST sense només-afegir, netejant a través seu i tornant-lo a aturar.",
   "offsite.prune.stateFarSide": "Des d'aquí res no neteja aquesta còpia. El només-afegir està activat, així que BombVault només hi afegeix, i la neteja és tasca del costat de l'emmagatzematge.",
@@ -600,7 +599,7 @@ const ca: Partial<Translations> = {
   "offsite.prune.stateNone": "Res no neteja aquesta còpia. El només-afegir està desactivat i tots els valors de conservació externs són 0, així que creix fins que el disc s'acaba.",
   "offsite.prune.effective": "Conserva {last} últimes, {daily} diàries, {weekly} setmanals, {monthly} mensuals, {yearly} anuals.",
   "offsite.prune.editedElsewhere": "S'estableix a la pàgina de la destinació, a Destinacions.",
-  "offsite.prune.budgetInfo": "Dispara una alarma quan el repositori extern supera aquesta quantitat de gigabytes. No elimina mai res, així que és la xarxa de seguretat per a una còpia que ningú no neteja.",
+  "offsite.prune.budgetInfo": "Dispara una alarma quan el repositori extern supera aquesta quantitat de gigabytes. No elimina mai res, així que és la xarxa de seguretat per a una còpia que ningú no neteja. 0 = desactivat.",
 
   // Additional off-site targets
   "offsite.targets.title": "Destinacions externes addicionals",
@@ -2351,7 +2350,7 @@ const ca: Partial<Translations> = {
   "settings.watchdogToggle": "Informa de les còpies endarrerides",
   "settings.coresHint": "Quants fils de CPU pot fer servir una còpia. 0 vol dir tots els nuclis. El número limita quant s'executa alhora, no quants fils mostra el top o el btop: el restic sempre en manté més que el límit, i la majoria esperen el disc en comptes d'ocupar un nucli.",
   "settings.memoryHint": "Un límit de memòria tou per a cada procés de còpia. 0 vol dir que no n'hi ha. Prop del límit el procés allibera memòria més sovint, cosa que costa una mica de velocitat, i tot i així el supera quan en necessita més. Fixa'l ben per sota del que pot fer servir el contenidor, perquè una còpia gran vagi més lenta en comptes de ser matada per falta de memòria.",
-  "settings.cacheHint": "El motor de còpies manté una caché de dades de repositori sota /config perquè les execucions incrementals i externes es mantinguin ràpides. Quan supera aquest límit, les cachés de repositori menys usades recentment s'eliminen després de les execucions programades.",
+  "settings.cacheHint": "El motor de còpies manté una caché de dades de repositori sota /config perquè les execucions incrementals i externes es mantinguin ràpides. Quan supera aquest límit, les cachés de repositori menys usades recentment s'eliminen després de les execucions programades. 0 vol dir sense límit.",
 
   // What is new dialog
   "whatsnew.loading": "Carregant les notes de la versió…",
@@ -4155,7 +4154,6 @@ const ca: Partial<Translations> = {
   "entry.settings.inScheduleGone": "Un element no instal·lat a l'horari s'omet a cada execució i ho deixa registrat. Desactiva-ho perquè deixi de passar.",
   "entry.settings.repository": "Repositori",
   "entry.settings.storedOnHint": "On s'escriuen les còpies d'aquest element. El lloc queda fix des de la primera còpia, les rèpliques es poden canviar en qualsevol moment.",
-  "entry.settings.fromFirstBackup": "S'aplica des de la primera còpia",
   "entry.settings.database": "Base de dades",
   "entry.settings.databaseHint": "Abans de cada còpia, BombVault bolca la base de dades de manera neta en comptes de copiar-ne només els fitxers. Els bolcats són a la pestanya Còpies de seguretat.",
   "entry.settings.container": "Contenidor",
@@ -6521,11 +6519,8 @@ const ca: Partial<Translations> = {
   "settingsBackup.confirm": "Vols substituir la configuració d'aquest servidor per {file}?",
   "settingsBackup.locked": "Aquest fitxer té una contrasenya. Introdueix-la i les contrasenyes i les credencials tornaran amb la configuració.",
   "unitFields.cacheLimit": "Límit de mida de la memòria cau",
-  "unitFields.cacheNote": "0 vol dir sense límit",
   "unitFields.cores": "Fils de la CPU",
-  "unitFields.coresNote": "0 fa servir tots els nuclis",
   "unitFields.memory": "Límit de memòria per còpia",
-  "unitFields.memoryNote": "0 vol dir sense límit",
   "unitFields.idleCpu": "CPU per sota de",
   "unitFields.idleNet": "Trànsit per sota de",
   "unitFields.idleQuiet": "Durant almenys",

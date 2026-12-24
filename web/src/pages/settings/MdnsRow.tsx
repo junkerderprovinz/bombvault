@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { Badge } from "../../components/Badge";
+import { useEffect, useState, type ReactNode } from "react";
 import { getMdns, setMdns, type MdnsState } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
@@ -36,24 +37,33 @@ export function MdnsRow() {
     }
   }
 
-  let status = t("mdns.statusOff");
-  if (state?.running && state.hostOnly) status = t("mdns.statusHostOnly");
-  else if (state?.running) status = t("mdns.statusOn").replace("{url}", state.url);
-  else if (state?.enabled && state.error) status = t("mdns.statusError").replace("{error}", state.error);
-  else if (state?.enabled) status = t("mdns.statusStarting");
+  let problem: ReactNode;
+  if (state?.running && state.hostOnly) problem = <span className="text-statusWarn">{t("mdns.statusHostOnly")}</span>;
+  else if (state?.enabled && !state.running && state.error) {
+    problem = <span className="text-statusFail">{t("mdns.statusError").replace("{error}", state.error)}</span>;
+  }
 
   return (
-    <SettingRow label={t("mdns.enable")} hint={t("mdns.hint")} note={state === null ? undefined : status}>
+    <SettingRow label={t("mdns.enable")} hint={t("mdns.hint")} note={problem}>
       {state !== null && (
-        <Toggle
-          key={shake}
-          hideLabel
-          label={t("mdns.enable")}
-          checked={state.enabled}
-          onChange={(v) => void toggle(v)}
-          disabled={busy}
-          className={shake ? "glim-shake" : ""}
-        />
+        <>
+          {!problem && (
+            <Badge tone={state.running ? "ok" : "neutral"} size="small" wrap>
+              {state.running
+                ? t("mdns.statusOn").replace("{url}", state.url)
+                : t(state.enabled ? "mdns.statusStarting" : "mdns.statusOff")}
+            </Badge>
+          )}
+          <Toggle
+            key={shake}
+            hideLabel
+            label={t("mdns.enable")}
+            checked={state.enabled}
+            onChange={(v) => void toggle(v)}
+            disabled={busy}
+            className={shake ? "glim-shake" : ""}
+          />
+        </>
       )}
     </SettingRow>
   );

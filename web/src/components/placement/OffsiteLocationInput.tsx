@@ -1,6 +1,5 @@
 import { useImperativeHandle, useRef, useState, type Ref } from "react";
 import { Button } from "../Button";
-import { InfoBubble } from "../InfoBubble";
 import {
   destinationFolder,
   excludeFromTarget,
@@ -179,12 +178,12 @@ export function OffsiteLocationInput({
               key={d.id}
               label={t("offsite.primary.use").replace("{name}", () => d.name)}
               labelKey="offsite.primary.use"
+              hint={t("offsite.primary.useTip")}
               tone="neutral"
               onClick={() => void once(() => use(d))}
               className="glim-btn-wrap glim-tile-raise"
             />
           ))}
-          <InfoBubble tip={t("offsite.primary.useTip")} />
         </div>
       )}
     </div>

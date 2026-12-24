@@ -237,18 +237,20 @@ export function SchedulesPage() {
         (() => {
           const hue = nextHue();
           return (
-            <Card title={t("schedules.plans")} hint={t("schedules.plansCardHint")} hueIndex={hue}>
+            <Card
+              title={t("schedules.plans")}
+              hint={
+                ownPlans.length > 0
+                  ? `${t("schedules.plansCardHint")} ${t(fullOn ? "schedules.plansRuleOthers" : "schedules.plansRuleFullOff")}`
+                  : t("schedules.plansCardHint")
+              }
+              hueIndex={hue}
+            >
               <Exceptions
                 label={t("schedules.plans")}
                 taken={ownPlans.map(asException)}
                 free={inFull.map(asException)}
-                rule={t(
-                  !fullOn
-                    ? "schedules.plansRuleFullOff"
-                    : ownPlans.length > 0
-                      ? "schedules.plansRuleOthers"
-                      : "schedules.plansRuleAll"
-                )}
+                emptyTitle={t(fullOn ? "schedules.plansRuleAll" : "schedules.plansRuleFullOff")}
                 control={(kind) => (
                   <PlanButton
                     label={label(kind as EntryKind)}
@@ -269,12 +271,16 @@ export function SchedulesPage() {
         (() => {
           const hue = nextHue();
           return (
-            <Card title={t("schedules.offsite")} hueIndex={hue}>
+            <Card
+              title={t("schedules.offsite")}
+              hint={ownCopies.length > 0 ? t("schedules.offsiteRuleOthers") : undefined}
+              hueIndex={hue}
+            >
               <Exceptions
                 label={t("schedules.offsite")}
                 taken={ownCopies.map(asException)}
                 free={sections.filter((s) => !ownCopies.includes(s)).map(asException)}
-                rule={t(ownCopies.length > 0 ? "schedules.offsiteRuleOthers" : "schedules.offsiteRuleAll")}
+                emptyTitle={t("schedules.offsiteRuleAll")}
                 control={(kind) => (
                   <PlanButton
                     label={`${t("schedules.offsite")}: ${label(kind as EntryKind)}`}

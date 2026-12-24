@@ -592,7 +592,6 @@ const lv: Partial<Translations> = {
   "offsite.tamperUnverifiable": "šim repozitorija veidam nav pārbaudāms",
   "offsite.tamperError": "Manipulācijas tests nav pārliecinošs (serveris nav sasniedzams)",
   "offsite.retention.budget": "Pieauguma budžets",
-  "offsite.retention.budgetNote": "0 = izslēgts",
   "offsite.prune.title": "5 · Attālinātā tīrīšana",
   "offsite.prune.info": "Šis solis tikai ziņo, kas notiek, tas neko neiestata. To, vai šī kopija tiek tīrīta, nosaka tikai-pievienot 4. solī un saglabāšanas vērtības sadaļā Iestatījumi, Mērķi. Ja tikai-pievienot kopiju tomēr gribat iztīrīt, palaidiet restic forget --prune krātuves pusē, vai nu pēc paša grafika, vai uz brīdi paceļot otru REST serveri bez tikai-pievienot, iztīrot caur to un atkal to izslēdzot.",
   "offsite.prune.stateFarSide": "No šejienes šo kopiju nekas netīra. Tikai-pievienot ir ieslēgts, tāpēc BombVault tai tikai pievieno, un tīrīšana ir krātuves puses uzdevums.",
@@ -600,7 +599,7 @@ const lv: Partial<Translations> = {
   "offsite.prune.stateNone": "Šo kopiju nekas netīra. Tikai-pievienot ir izslēgts un visas attālinātās saglabāšanas vērtības ir 0, tāpēc tā aug, kamēr disks vēl velk.",
   "offsite.prune.effective": "Saglabā {last} jaunākās, {daily} ikdienas, {weekly} iknedēļas, {monthly} ikmēneša, {yearly} ikgadējās.",
   "offsite.prune.editedElsewhere": "Iestata mērķa lapā, sadaļā Mērķi.",
-  "offsite.prune.budgetInfo": "Ceļ trauksmi, tiklīdz attālinātais repozitorijs pārsniedz tik gigabaitu. Tas nekad neko nedzēš, tāpēc ir drošības tīkls kopijai, ko nekas netīra.",
+  "offsite.prune.budgetInfo": "Ceļ trauksmi, tiklīdz attālinātais repozitorijs pārsniedz tik gigabaitu. Tas nekad neko nedzēš, tāpēc ir drošības tīkls kopijai, ko nekas netīra. 0 = izslēgts.",
 
   // Additional off-site targets
   "offsite.targets.title": "Papildu attālinātie mērķi",
@@ -2351,7 +2350,7 @@ const lv: Partial<Translations> = {
   "settings.watchdogToggle": "Ziņot par nokavētām rezerves kopijām",
   "settings.coresHint": "Cik CPU pavedienus drīkst izmantot dublēšana. 0 nozīmē visus kodolus. Skaitlis ierobežo, cik daudz darbojas vienlaikus, nevis cik pavedienus rāda top vai btop: restic vienmēr tur vairāk par ierobežojumu, un lielākā daļa gaida disku, nevis aizņem kodolu.",
   "settings.memoryHint": "Mīksts atmiņas ierobežojums katram dublēšanas procesam. 0 nozīmē, ka ierobežojuma nav. Pie ierobežojuma process atbrīvo atmiņu biežāk, kas maksā nedaudz ātruma, un tomēr pārsniedz ierobežojumu, kad vajag vairāk. Iestatiet to krietni zem tā, ko drīkst izmantot konteiners, lai liela dublēšana palēninātos, nevis tiktu nogalināta atmiņas trūkuma dēļ.",
-  "settings.cacheHint": "Rezerves kopēšanas dzinējs uztur repozitorija datu kešatmiņu zem /config, lai pieaugoši un attālināti izpildījumi paliktu ātri. Kad tā pārsniedz šo ierobežojumu, pēc ieplānotajiem izpildījumiem tiek noņemtas mazāk izmantotās kešatmiņas katram repozitorijam.",
+  "settings.cacheHint": "Rezerves kopēšanas dzinējs uztur repozitorija datu kešatmiņu zem /config, lai pieaugoši un attālināti izpildījumi paliktu ātri. Kad tā pārsniedz šo ierobežojumu, pēc ieplānotajiem izpildījumiem tiek noņemtas mazāk izmantotās kešatmiņas katram repozitorijam. 0 nozīmē bez ierobežojuma.",
 
   // What is new dialog
   "whatsnew.loading": "Ielādē izlaidumu piezīmes…",
@@ -4155,7 +4154,6 @@ const lv: Partial<Translations> = {
   "entry.settings.inScheduleGone": "Neinstalēts ieraksts grafikā tiek izlaists katrā izpildē, un tas tiek reģistrēts. Izslēdziet to, lai tas beigtos.",
   "entry.settings.repository": "Repozitorijs",
   "entry.settings.storedOnHint": "Kur tiek rakstītas šī ieraksta rezerves kopijas. Vieta ir fiksēta no pirmās kopijas, kopijas var mainīt jebkurā laikā.",
-  "entry.settings.fromFirstBackup": "Attiecas no pirmās kopijas",
   "entry.settings.database": "Datubāze",
   "entry.settings.databaseHint": "Pirms katras kopijas BombVault tīri izraksta datubāzi, nevis kopē tikai tās failus. Izrakstus atradīsiet cilnē Rezerves kopijas.",
   "entry.settings.container": "Konteiners",
@@ -6520,11 +6518,8 @@ const lv: Partial<Translations> = {
   "settingsBackup.confirm": "Aizstāt šī servera iestatījumus ar failu {file}?",
   "settingsBackup.locked": "Šim failam ir parole. Ievadiet to, un paroles un piekļuves dati atgriezīsies kopā ar iestatījumiem.",
   "unitFields.cacheLimit": "Kešatmiņas izmēra ierobežojums",
-  "unitFields.cacheNote": "0 nozīmē bez ierobežojuma",
   "unitFields.cores": "Procesora pavedieni",
-  "unitFields.coresNote": "0 izmanto visus kodolus",
   "unitFields.memory": "Atmiņas ierobežojums vienai kopijai",
-  "unitFields.memoryNote": "0 nozīmē bez ierobežojuma",
   "unitFields.idleCpu": "Procesors zem",
   "unitFields.idleNet": "Trafiks zem",
   "unitFields.idleQuiet": "Vismaz",

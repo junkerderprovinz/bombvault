@@ -82,7 +82,7 @@ it("keeps the numbers beside their label on a phone and lets the end of the wait
 
 it("tells Plex users there is no key to enter", async () => {
   await show(<DeferralCard name="plex" initial={{ ...DEFAULT_DEFERRAL, preset: "plex" }} hueIndex={0} />);
-  expect(screen.getByText(en["deferral.plexToken"])).toBeTruthy();
+  expect(screen.getByLabelText((tip) => tip.includes(en["deferral.plexToken"]))).toBeTruthy();
   expect(screen.queryByText(en["deferral.apiKey"])).toBeNull();
 });
 

@@ -592,7 +592,6 @@ const sl: Partial<Translations> = {
   "offsite.tamperUnverifiable": "za to vrsto repozitorija ni mogoče preveriti",
   "offsite.tamperError": "Preizkus nespremenljivosti ni bil dokončan (strežnik ni dosegljiv)",
   "offsite.retention.budget": "Proračun rasti",
-  "offsite.retention.budgetNote": "0 = izklopljeno",
   "offsite.prune.title": "5 · Čiščenje zunanje kopije",
   "offsite.prune.info": "Ta korak samo poroča, kaj se dogaja, ničesar ne nastavlja. Ali se ta kopija čisti, določata samo-dodajanje iz koraka 4 in vrednosti hrambe v razdelku Nastavitve, Cilji. Če želiš kopijo s samo-dodajanjem vseeno počistiti, zaženi restic forget --prune na strani shrambe, bodisi po lastnem urniku bodisi tako, da za kratko postaviš drugi strežnik REST brez samo-dodajanja, počistiš prek njega in ga spet ugasneš.",
   "offsite.prune.stateFarSide": "Od tu te kopije ne čisti nič. Samo-dodajanje je vklopljeno, zato BombVault vanjo samo dodaja, čiščenje pa je opravilo strani shrambe.",
@@ -600,7 +599,7 @@ const sl: Partial<Translations> = {
   "offsite.prune.stateNone": "Te kopije ne čisti nič. Samo-dodajanje je izklopljeno in vse vrednosti hrambe zunanje kopije so 0, zato raste, dokler disk zdrži.",
   "offsite.prune.effective": "Ohranja {last} najnovejših, {daily} dnevnih, {weekly} tedenskih, {monthly} mesečnih, {yearly} letnih.",
   "offsite.prune.editedElsewhere": "Nastavi se na strani cilja, v razdelku Cilji.",
-  "offsite.prune.budgetInfo": "Sproži alarm, brž ko zunanji repozitorij preraste toliko gigabajtov. Nikoli ničesar ne izbriše, zato je varnostna mreža za kopijo, ki je nič ne čisti.",
+  "offsite.prune.budgetInfo": "Sproži alarm, brž ko zunanji repozitorij preraste toliko gigabajtov. Nikoli ničesar ne izbriše, zato je varnostna mreža za kopijo, ki je nič ne čisti. 0 = izklopljeno.",
 
   // Additional off-site targets (multi-off-site)
   "offsite.targets.title": "Dodatni zunanji cilji",
@@ -2337,7 +2336,7 @@ const sl: Partial<Translations> = {
   "settings.watchdogToggle": "Sporoči zamujene varnostne kopije",
   "settings.coresHint": "Koliko niti CPU lahko uporabi varnostna kopija. 0 pomeni vsa jedra. Število omejuje, koliko teče hkrati, ne koliko niti pokaže top ali btop: restic jih vedno hrani več od omejitve, večina pa čaka na disk, namesto da bi zasedla jedro.",
   "settings.memoryHint": "Mehka omejitev pomnilnika za vsak postopek varnostne kopije. 0 pomeni brez omejitve. Blizu omejitve postopek pogosteje sprošča pomnilnik, kar stane nekaj hitrosti, a omejitev vseeno preseže, kadar potrebuje več. Nastavite jo precej pod tem, kar sme uporabiti vsebnik, da se velika varnostna kopija upočasni, namesto da bi jo ubili zaradi pomanjkanja pomnilnika.",
-  "settings.cacheHint": "Pogon za varnostno kopiranje pod /config vodi predpomnilnik podatkov repozitorija, tako da postopni in zunanji zagoni ostajajo hitri. Ko preseže to omejitev, se po načrtovanih zagonih odstranijo najmanj nedavno uporabljeni predpomnilniki posameznih repozitorijev.",
+  "settings.cacheHint": "Pogon za varnostno kopiranje pod /config vodi predpomnilnik podatkov repozitorija, tako da postopni in zunanji zagoni ostajajo hitri. Ko preseže to omejitev, se po načrtovanih zagonih odstranijo najmanj nedavno uporabljeni predpomnilniki posameznih repozitorijev. 0 pomeni brez omejitve.",
 
   // What's new dialog (#48)
   "whatsnew.loading": "Nalaganje opomb o izdaji…",
@@ -4140,7 +4139,6 @@ const sl: Partial<Translations> = {
   "entry.settings.inScheduleGone": "Vnos, ki ni nameščen, se ob vsakem zagonu preskoči in to se zabeleži. Izklopi to, da preneha.",
   "entry.settings.repository": "Repozitorij",
   "entry.settings.storedOnHint": "Kam se pišejo varnostne kopije tega vnosa. Mesto je fiksno od prve kopije, replike lahko kadar koli spremeniš.",
-  "entry.settings.fromFirstBackup": "Velja od prve varnostne kopije",
   "entry.settings.database": "Baza podatkov",
   "entry.settings.databaseHint": "Pred vsako varnostno kopijo BombVault čisto izvozi bazo podatkov, namesto da bi kopiral samo njene datoteke. Izvozi so v zavihku Varnostne kopije.",
   "entry.settings.container": "Vsebnik",
@@ -6505,11 +6503,8 @@ const sl: Partial<Translations> = {
   "settingsBackup.confirm": "Želite nastavitve tega strežnika zamenjati z datoteko {file}?",
   "settingsBackup.locked": "Ta datoteka ima geslo. Vnesite ga in gesla ter prijavni podatki se vrnejo z nastavitvami.",
   "unitFields.cacheLimit": "Omejitev velikosti predpomnilnika",
-  "unitFields.cacheNote": "0 pomeni brez omejitve",
   "unitFields.cores": "Niti procesorja",
-  "unitFields.coresNote": "0 uporabi vsa jedra",
   "unitFields.memory": "Omejitev pomnilnika na varnostno kopijo",
-  "unitFields.memoryNote": "0 pomeni brez omejitve",
   "unitFields.idleCpu": "Procesor pod",
   "unitFields.idleNet": "Promet pod",
   "unitFields.idleQuiet": "Vsaj",

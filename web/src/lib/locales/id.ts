@@ -592,7 +592,6 @@ const id: Partial<Translations> = {
   "offsite.tamperUnverifiable": "tidak dapat diverifikasi untuk jenis repositori ini",
   "offsite.tamperError": "Uji sabotase tidak meyakinkan (server tidak dapat dijangkau)",
   "offsite.retention.budget": "Anggaran pertumbuhan",
-  "offsite.retention.budgetNote": "0 = mati",
   "offsite.prune.title": "5 · Prune off-site",
   "offsite.prune.info": "Langkah ini hanya melaporkan apa yang terjadi, tidak mengatur apa pun. Apakah salinan ini di-prune ditentukan oleh append-only pada langkah 4 dan oleh nilai penyimpanan di Pengaturan, Tujuan. Untuk tetap mem-prune salinan append-only, jalankan restic forget --prune di sisi penyimpanan, entah dengan jadwalnya sendiri atau dengan menyalakan sebentar server REST kedua tanpa append-only, mem-prune lewat server itu, lalu mematikannya lagi.",
   "offsite.prune.stateFarSide": "Dari sini tidak ada yang mem-prune salinan ini. Append-only aktif, jadi BombVault hanya menambah ke sana, dan prune adalah tugas sisi penyimpanan.",
@@ -600,7 +599,7 @@ const id: Partial<Translations> = {
   "offsite.prune.stateNone": "Tidak ada yang mem-prune salinan ini. Append-only mati dan semua nilai penyimpanan off-site adalah 0, jadi ia tumbuh sampai diska tidak sanggup lagi.",
   "offsite.prune.effective": "Menyimpan {last} terbaru, {daily} harian, {weekly} mingguan, {monthly} bulanan, {yearly} tahunan.",
   "offsite.prune.editedElsewhere": "Diatur di halaman tujuan, di bawah Tujuan.",
-  "offsite.prune.budgetInfo": "Membunyikan alarm begitu repositori off-site tumbuh melewati sekian gigabyte ini. Ia tidak pernah menghapus apa pun, jadi ini jaring pengaman untuk salinan yang tidak di-prune siapa pun.",
+  "offsite.prune.budgetInfo": "Membunyikan alarm begitu repositori off-site tumbuh melewati sekian gigabyte ini. Ia tidak pernah menghapus apa pun, jadi ini jaring pengaman untuk salinan yang tidak di-prune siapa pun. 0 = mati.",
 
   // Additional off-site targets
   "offsite.targets.title": "Tujuan off-site tambahan",
@@ -2351,7 +2350,7 @@ const id: Partial<Translations> = {
   "settings.watchdogToggle": "Laporkan cadangan yang terlambat",
   "settings.coresHint": "Berapa utas CPU yang boleh dipakai pencadangan. 0 berarti semua inti. Angka ini membatasi berapa banyak yang berjalan bersamaan, bukan berapa banyak utas yang ditampilkan top atau btop: restic selalu menyimpan lebih banyak dari batas itu, dan sebagian besar menunggu disk alih-alih memakai inti.",
   "settings.memoryHint": "Batas memori lunak untuk setiap proses pencadangan. 0 berarti tanpa batas. Mendekati batas, proses membebaskan memori lebih sering, yang mengorbankan sedikit kecepatan, dan tetap melampaui batas saat butuh lebih banyak. Setel jauh di bawah yang boleh dipakai kontainer, agar pencadangan besar melambat alih-alih dimatikan karena kehabisan memori.",
-  "settings.cacheHint": "Mesin pencadangan mempertahankan cache data repositori di bawah /config agar eksekusi inkremental dan off-site tetap cepat. Saat melebihi batas ini, cache per-repositori yang paling jarang digunakan dihapus setelah eksekusi terjadwal.",
+  "settings.cacheHint": "Mesin pencadangan mempertahankan cache data repositori di bawah /config agar eksekusi inkremental dan off-site tetap cepat. Saat melebihi batas ini, cache per-repositori yang paling jarang digunakan dihapus setelah eksekusi terjadwal. 0 berarti tanpa batas.",
 
   // What is new dialog
   "whatsnew.loading": "Memuat catatan rilis…",
@@ -4155,7 +4154,6 @@ const id: Partial<Translations> = {
   "entry.settings.inScheduleGone": "Entri yang tidak terpasang di jadwal dilewati pada setiap eksekusi dan hal itu dicatat. Matikan ini untuk menghentikannya.",
   "entry.settings.repository": "Repositori",
   "entry.settings.storedOnHint": "Tempat cadangan entri ini ditulis. Lokasinya tetap sejak cadangan pertama, salinannya bisa diubah kapan saja.",
-  "entry.settings.fromFirstBackup": "Berlaku sejak cadangan pertama",
   "entry.settings.database": "Basis data",
   "entry.settings.databaseHint": "Sebelum setiap cadangan, BombVault menulis keluar basis data dengan bersih, bukan hanya menyalin berkasnya. Dump ada di tab Cadangan.",
   "entry.settings.container": "Container",
@@ -6520,11 +6518,8 @@ const id: Partial<Translations> = {
   "settingsBackup.confirm": "Ganti pengaturan server ini dengan {file}?",
   "settingsBackup.locked": "Berkas ini memiliki kata sandi. Masukkan kata sandinya, lalu kata sandi dan kredensial kembali bersama pengaturan.",
   "unitFields.cacheLimit": "Batas ukuran cache",
-  "unitFields.cacheNote": "0 berarti tanpa batas",
   "unitFields.cores": "Thread CPU",
-  "unitFields.coresNote": "0 memakai semua inti",
   "unitFields.memory": "Batas memori per cadangan",
-  "unitFields.memoryNote": "0 berarti tanpa batas",
   "unitFields.idleCpu": "CPU di bawah",
   "unitFields.idleNet": "Lalu lintas di bawah",
   "unitFields.idleQuiet": "Selama minimal",

@@ -114,7 +114,7 @@ it("has nothing to accept while delete protection is on", () => {
 
 it("says every copy is switched off instead of offering a test", () => {
   show([copy("containers", "t-off", false)]);
-  expect(screen.getByText(en["storage.lock.testOff"])).toBeTruthy();
+  expect(screen.getByLabelText((tip) => tip.includes(en["storage.lock.testOff"]))).toBeTruthy();
   expect(screen.queryByRole("button", { name: en["storage.lock.testNow"] })).toBeNull();
 });
 

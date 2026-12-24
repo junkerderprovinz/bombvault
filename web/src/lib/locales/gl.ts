@@ -592,7 +592,6 @@ const gl: Partial<Translations> = {
   "offsite.tamperUnverifiable": "non verificable para este tipo de repositorio",
   "offsite.tamperError": "A proba de manipulación non é concluínte (servidor non accesible)",
   "offsite.retention.budget": "Orzamento de crecemento",
-  "offsite.retention.budgetNote": "0 = desactivado",
   "offsite.prune.title": "5 · Limpeza externa",
   "offsite.prune.info": "Este paso só informa do que ocorre, non configura nada. Que esta copia se limpe decídeno o só-engadir do paso 4 e os valores de conservación en Configuración, Destinos. Para limpar aínda así unha copia de só-engadir, executa restic forget --prune no lado do almacenamento, xa sexa cunha planificación propia ou levantando brevemente un segundo servidor REST sen só-engadir, limpando a través del e apagándoo de novo.",
   "offsite.prune.stateFarSide": "Dende aquí nada limpa esta copia. O só-engadir está activado, así que BombVault só engade nela, e limpar é tarefa do lado do almacenamento.",
@@ -600,7 +599,7 @@ const gl: Partial<Translations> = {
   "offsite.prune.stateNone": "Nada limpa esta copia. O só-engadir está desactivado e todos os valores de conservación externos son 0, así que medra ata que o disco non dá máis.",
   "offsite.prune.effective": "Conserva {last} últimas, {daily} diarias, {weekly} semanais, {monthly} mensuais, {yearly} anuais.",
   "offsite.prune.editedElsewhere": "Defínese na páxina do destino, en Destinos.",
-  "offsite.prune.budgetInfo": "Dá a alarma en canto o repositorio externo supera esta cantidade de xigabytes. Nunca borra nada, así que é a rede de seguridade para unha copia que ninguén limpa.",
+  "offsite.prune.budgetInfo": "Dá a alarma en canto o repositorio externo supera esta cantidade de xigabytes. Nunca borra nada, así que é a rede de seguridade para unha copia que ninguén limpa. 0 = desactivado.",
 
   // Additional off-site targets
   "offsite.targets.title": "Destinos externos adicionais",
@@ -2351,7 +2350,7 @@ const gl: Partial<Translations> = {
   "settings.watchdogToggle": "Avisar das copias atrasadas",
   "settings.coresHint": "Cantos fíos de CPU pode usar unha copia. 0 significa todos os núcleos. O número limita canto se executa á vez, non cantos fíos amosa top ou btop: restic mantén sempre máis dos do límite, e a maioría agardan polo disco en vez de ocupar un núcleo.",
   "settings.memoryHint": "Un límite de memoria flexible para cada proceso de copia. 0 significa ningún límite. Preto do límite o proceso libera memoria con máis frecuencia, o que custa algo de velocidade, e aínda así supéraa cando precisa máis. Fíxao ben por debaixo do que pode usar o contedor, para que unha copia grande vaia máis lenta en vez de ser terminada por falta de memoria.",
-  "settings.cacheHint": "O motor de copia mantén unha caché de datos de repositorio baixo /config para que as execucións incrementais e externas se manteñan rápidas. Cando supera este límite, elimínanse as cachés de repositorio menos usadas recentemente despois das execucións programadas.",
+  "settings.cacheHint": "O motor de copia mantén unha caché de datos de repositorio baixo /config para que as execucións incrementais e externas se manteñan rápidas. Cando supera este límite, elimínanse as cachés de repositorio menos usadas recentemente despois das execucións programadas. 0 significa sen límite.",
 
   // What is new dialog
   "whatsnew.loading": "Cargando as notas da versión…",
@@ -4155,7 +4154,6 @@ const gl: Partial<Translations> = {
   "entry.settings.inScheduleGone": "Un elemento non instalado no horario sáltase en cada execución e déixao rexistrado. Desactívao para que deixe de pasar.",
   "entry.settings.repository": "Repositorio",
   "entry.settings.storedOnHint": "Onde se escriben as copias deste elemento. O lugar queda fixo desde a primeira copia, as réplicas pódense cambiar en calquera momento.",
-  "entry.settings.fromFirstBackup": "Aplícase desde a primeira copia",
   "entry.settings.database": "Base de datos",
   "entry.settings.databaseHint": "Antes de cada copia, BombVault volca a base de datos de forma limpa en vez de copiar só os seus ficheiros. Os volcados están na lapela Copias de seguridade.",
   "entry.settings.container": "Contedor",
@@ -6521,11 +6519,8 @@ const gl: Partial<Translations> = {
   "settingsBackup.confirm": "Queres substituír a configuración deste servidor por {file}?",
   "settingsBackup.locked": "Este ficheiro ten contrasinal. Introdúceo e os contrasinais e as credenciais volverán coa configuración.",
   "unitFields.cacheLimit": "Límite de tamaño da caché",
-  "unitFields.cacheNote": "0 significa sen límite",
   "unitFields.cores": "Fíos da CPU",
-  "unitFields.coresNote": "0 usa todos os núcleos",
   "unitFields.memory": "Límite de memoria por copia",
-  "unitFields.memoryNote": "0 significa sen límite",
   "unitFields.idleCpu": "CPU por baixo de",
   "unitFields.idleNet": "Tráfico por baixo de",
   "unitFields.idleQuiet": "Durante polo menos",

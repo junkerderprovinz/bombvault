@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { RateField } from "../../../components/RateField";
 import { replicateOffsite, testOffsite } from "../../../lib/api";
 import type { OffsiteDomain } from "../../../lib/useOffsiteTargets";
@@ -116,7 +117,9 @@ function CopyRow({
                   {where}
                 </span>
               ) : (
-                <span>{t("dashboard.noOffsite")}</span>
+                <Badge tone="neutral" size="small">
+                  {t("dashboard.noOffsite")}
+                </Badge>
               )}
               {target && !target.enabled && (
                 <Badge tone="muted" size="small">
@@ -131,7 +134,7 @@ function CopyRow({
             </span>
           </span>
         </div>
-        <span className="relative z-10 inline-flex flex-wrap items-center gap-2">
+        <span ref={watchButtonRowFit} className="glim-button-row relative z-10 gap-2">
           {repo && !setupOpen && (
             <>
               <TestButton

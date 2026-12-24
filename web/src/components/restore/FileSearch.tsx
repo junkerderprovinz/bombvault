@@ -2,7 +2,9 @@
 // holding a file of that name comes out, each a click away from the restore
 // window.
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
+import { Badge } from "../Badge";
 import { searchFiles, type BackupItem, type FileSearchResponse, type FoundFile, type SearchedPlace } from "../../lib/api";
 import { hueVars } from "../../lib/appearance";
 import { kindOfDomain } from "../../lib/backupEntry";
@@ -44,9 +46,9 @@ function PlaceList({ places }: { places: SearchedPlace[] }) {
           <span className="font-semibold text-stone-text wrap-anywhere">
             {repoDisplayName(t, p.label, p.directOf) || localName(p.domain)}
           </span>
-          <span className={p.state === "failed" ? "text-statusWarn" : "text-stone-textMuted"}>
+          <Badge tone={p.state === "failed" ? "warn" : "neutral"} size="small" wrap>
             {p.state === "searched" ? t("fileSearch.place.searched", p.backups) : t(PLACE_STATE[p.state])}
-          </span>
+          </Badge>
           {p.error && <InfoBubble tip={p.error} />}
         </li>
       ))}
@@ -209,7 +211,7 @@ export function FileSearch({
   };
 
   return (
-    <Card title={t("fileSearch.title")} hint={t("fileSearch.hint")} hueIndex={hueIndex} newId="restore-file-search">
+    <Card title={t("fileSearch.title")} hint={vmsSaved ? `${t("fileSearch.hint")} ${t("fileSearch.vms")}` : t("fileSearch.hint")} hueIndex={hueIndex} newId="restore-file-search">
       <form className="flex items-center gap-2" onSubmit={(e) => void start(e)}>
         <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-control bg-stone-surface2 px-3.5 glim-field-focus-within">
           <span className="shrink-0 text-stone-textMuted [&_svg]:h-[18px] [&_svg]:w-[18px]">
@@ -259,7 +261,7 @@ export function FileSearch({
         <>
           <PlaceList places={places} />
           {files.length === 0 ? (
-            <p className="text-sm text-stone-textMuted">{t("fileSearch.none")}</p>
+            <EmptyState nested title={t("fileSearch.none")} />
           ) : (
             <Rows as="ul">
               {files.map((file) => {
@@ -279,7 +281,6 @@ export function FileSearch({
           {result.more && <p className="text-sm text-stone-textMuted">{t("fileSearch.more").replace("{n}", String(files.length))}</p>}
         </>
       )}
-      {vmsSaved && <p className="text-xs text-stone-textMuted">{t("fileSearch.vms")}</p>}
     </Card>
   );
 }

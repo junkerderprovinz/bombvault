@@ -1,3 +1,4 @@
+import { Badge } from "./Badge";
 import { Fragment, useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useT } from "../lib/i18n";
 import { browse, type BrowseDirEntry, type BrowseResponse, type CustomPath, type MountInfo } from "../lib/api";
@@ -284,7 +285,11 @@ export function SelectionTree({
             {/* A folder set passes its root as a mount without a dest. */}
             {m.dest === "" ? m.source : `${m.dest} ← ${m.source}`}
           </span>
-          {m.isAppdata && <span className="text-statusOk">{t("folders.appdataDefault")}</span>}
+          {m.isAppdata && (
+            <Badge tone="ok" size="small" className="w-fit">
+              {t("folders.appdataDefault")}
+            </Badge>
+          )}
           {m.viaView ? (
             <span className="text-xs text-stone-textMuted">{t("folders.viaView")}</span>
           ) : (

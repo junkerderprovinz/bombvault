@@ -182,8 +182,7 @@ export function ZFSItemSettings({
       <div className="flex flex-col pt-3">
         <SettingRow
           label={t("zfs.stopContainers")}
-          hint={t("zfs.stopContainersHint")}
-          note={stopped.length === 0 ? t("zfs.stopContainersNone") : undefined}
+          hint={stopped.length === 0 ? `${t("zfs.stopContainersHint")} ${t("zfs.stopContainersNone")}` : t("zfs.stopContainersHint")}
         >
           {stopped.map((name) => (
             <Badge key={name} tone="neutral" wrap>

@@ -592,7 +592,6 @@ const hr: Partial<Translations> = {
   "offsite.tamperUnverifiable": "nije provjerljivo za ovu vrstu repozitorija",
   "offsite.tamperError": "Test neovlaštene izmjene nije uvjerljiv (poslužitelj nedostupan)",
   "offsite.retention.budget": "Proračun rasta",
-  "offsite.retention.budgetNote": "0 = isključeno",
   "offsite.prune.title": "5 · Čišćenje izvan lokacije",
   "offsite.prune.info": "Ovaj korak samo javlja što se događa, ništa ne postavlja. Hoće li se ova kopija čistiti, određuju samo-dodavanje iz koraka 4 i vrijednosti zadržavanja u odjeljku „Postavke, Odredišta“. Želite li ipak očistiti kopiju sa samo-dodavanjem, pokrenite restic forget --prune na strani pohrane, bilo po vlastitom rasporedu bilo tako da nakratko podignete drugi REST poslužitelj bez samo-dodavanja, kroz njega očistite i opet ga ugasite.",
   "offsite.prune.stateFarSide": "Odavde ništa ne čisti ovu kopiju. Samo-dodavanje je uključeno, pa joj BombVault samo dodaje, a čišćenje je zadatak strane pohrane.",
@@ -600,7 +599,7 @@ const hr: Partial<Translations> = {
   "offsite.prune.stateNone": "Ništa ne čisti ovu kopiju. Samo-dodavanje je isključeno i sve vrijednosti zadržavanja izvan lokacije su 0, pa raste dok disk izdrži.",
   "offsite.prune.effective": "Zadržava {last} najnovijih, {daily} dnevnih, {weekly} tjednih, {monthly} mjesečnih, {yearly} godišnjih.",
   "offsite.prune.editedElsewhere": "Postavlja se na stranici odredišta, pod Odredišta.",
-  "offsite.prune.budgetInfo": "Diže uzbunu čim repozitorij izvan lokacije naraste preko toliko gigabajta. Nikad ništa ne briše, pa je sigurnosna mreža za kopiju koju ništa ne čisti.",
+  "offsite.prune.budgetInfo": "Diže uzbunu čim repozitorij izvan lokacije naraste preko toliko gigabajta. Nikad ništa ne briše, pa je sigurnosna mreža za kopiju koju ništa ne čisti. 0 = isključeno.",
 
   // Additional off-site targets
   "offsite.targets.title": "Dodatna odredišta izvan lokacije",
@@ -2351,7 +2350,7 @@ const hr: Partial<Translations> = {
   "settings.watchdogToggle": "Prijavi zakašnjele sigurnosne kopije",
   "settings.coresHint": "Koliko CPU niti kopija smije koristiti. 0 znači sve jezgre. Broj ograničava koliko se izvodi istodobno, a ne koliko niti prikazuje top ili btop: restic ih uvijek drži više od ograničenja, a većina čeka disk umjesto da zauzima jezgru.",
   "settings.memoryHint": "Meko ograničenje memorije za svaki proces kopije. 0 znači bez ograničenja. Blizu ograničenja proces češće oslobađa memoriju, što košta nešto brzine, a ipak prelazi ograničenje kad treba više. Postavite ga znatno ispod onoga što spremnik smije koristiti, tako da se velika kopija uspori umjesto da bude ubijena zbog nedostatka memorije.",
-  "settings.cacheHint": "Mehanizam sigurnosne kopije održava predmemoriju podataka repozitorija ispod /config kako bi inkrementalna izvršavanja i ona izvan lokacije ostala brza. Kad premaši ovo ograničenje, najmanje korištene predmemorije po repozitoriju uklanjaju se nakon zakazanih izvršavanja.",
+  "settings.cacheHint": "Mehanizam sigurnosne kopije održava predmemoriju podataka repozitorija ispod /config kako bi inkrementalna izvršavanja i ona izvan lokacije ostala brza. Kad premaši ovo ograničenje, najmanje korištene predmemorije po repozitoriju uklanjaju se nakon zakazanih izvršavanja. 0 znači bez ograničenja.",
 
   // What is new dialog
   "whatsnew.loading": "Učitavanje bilješki o izdanju…",
@@ -4155,7 +4154,6 @@ const hr: Partial<Translations> = {
   "entry.settings.inScheduleGone": "Neinstalirana stavka u rasporedu preskače se pri svakom pokretanju i to se bilježi. Isključite to da prestane.",
   "entry.settings.repository": "Repozitorij",
   "entry.settings.storedOnHint": "Gdje se pišu sigurnosne kopije ove stavke. Mjesto je fiksno od prve kopije, replike se mogu mijenjati u bilo kojem trenutku.",
-  "entry.settings.fromFirstBackup": "Vrijedi od prve sigurnosne kopije",
   "entry.settings.database": "Baza podataka",
   "entry.settings.databaseHint": "Prije svake sigurnosne kopije BombVault čisto izvozi bazu podataka umjesto da kopira samo njezine datoteke. Izvozi su na kartici Sigurnosne kopije.",
   "entry.settings.container": "Kontejner",
@@ -6521,11 +6519,8 @@ const hr: Partial<Translations> = {
   "settingsBackup.confirm": "Zamijeniti postavke ovog poslužitelja datotekom {file}?",
   "settingsBackup.locked": "Ova datoteka ima lozinku. Unesite je i lozinke i pristupni podaci vratit će se s postavkama.",
   "unitFields.cacheLimit": "Ograničenje veličine predmemorije",
-  "unitFields.cacheNote": "0 znači bez ograničenja",
   "unitFields.cores": "Dretve procesora",
-  "unitFields.coresNote": "0 koristi sve jezgre",
   "unitFields.memory": "Ograničenje memorije po sigurnosnoj kopiji",
-  "unitFields.memoryNote": "0 znači bez ograničenja",
   "unitFields.idleCpu": "Procesor ispod",
   "unitFields.idleNet": "Promet ispod",
   "unitFields.idleQuiet": "Najmanje",

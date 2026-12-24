@@ -592,7 +592,6 @@ const et: Partial<Translations> = {
   "offsite.tamperUnverifiable": "seda hoidla tüüpi ei saa kontrollida",
   "offsite.tamperError": "Manipuleerimistest ebamäärane (server pole kättesaadav)",
   "offsite.retention.budget": "Kasvueelarve",
-  "offsite.retention.budgetNote": "0 = väljas",
   "offsite.prune.title": "5 · Väline puhastamine",
   "offsite.prune.info": "See samm üksnes teatab, mis toimub, see ei sea midagi paika. Kas seda koopiat puhastatakse, otsustavad ainult-lisamine 4. sammus ja säilitusväärtused jaotises Seaded, Sihtkohad. Kui tahad ainult-lisamise koopiat siiski puhastada, käivita salvestuspoolel restic forget --prune, kas oma ajakava järgi või tõstes korraks püsti teise, ainult-lisamiseta REST-serveri, puhastades selle kaudu ja lülitades ta uuesti välja.",
   "offsite.prune.stateFarSide": "Siit ei puhasta seda koopiat miski. Ainult-lisamine on sees, nii et BombVault ainult lisab sellele ja puhastamine on salvestuspoole töö.",
@@ -600,7 +599,7 @@ const et: Partial<Translations> = {
   "offsite.prune.stateNone": "Miski ei puhasta seda koopiat. Ainult-lisamine on väljas ja kõik välised säilitusväärtused on 0, seega kasvab see, kuni ketas otsa saab.",
   "offsite.prune.effective": "Säilitab {last} viimast, {daily} päevast, {weekly} nädalast, {monthly} kuist, {yearly} aastast.",
   "offsite.prune.editedElsewhere": "Määratakse sihtkoha lehel, jaotises Sihtkohad.",
-  "offsite.prune.budgetInfo": "Annab häire, kui väline hoidla kasvab üle nii mitme gigabaidi. See ei kustuta kunagi midagi, seega on see turvavõrk koopiale, mida miski ei puhasta.",
+  "offsite.prune.budgetInfo": "Annab häire, kui väline hoidla kasvab üle nii mitme gigabaidi. See ei kustuta kunagi midagi, seega on see turvavõrk koopiale, mida miski ei puhasta. 0 = väljas.",
 
   // Additional off-site targets
   "offsite.targets.title": "Täiendavad välised sihtkohad",
@@ -2351,7 +2350,7 @@ const et: Partial<Translations> = {
   "settings.watchdogToggle": "Teata hilinenud varundustest",
   "settings.coresHint": "Mitu CPU lõime võib varundus kasutada. 0 tähendab kõiki tuumasid. Arv piirab seda, kui palju korraga töötab, mitte seda, mitu lõime top või btop näitab: restic hoiab neid alati piirist rohkem ja enamik ootab ketast, mitte ei hõiva tuuma.",
   "settings.memoryHint": "Pehme mälupiir iga varundusprotsessi jaoks. 0 tähendab, et piiri pole. Piiri lähedal vabastab protsess mälu sagedamini, mis maksab veidi kiirust, ja ületab piiri siiski, kui vajab rohkem. Määra see konteineri lubatud mahust selgelt väiksemaks, et suur varundus aeglustuks, mitte ei lõpetataks mälupuuduse tõttu.",
-  "settings.cacheHint": "Varundusmootor hoiab kausta /config all hoidla andmete vahemälu, et järkjärgulised ja välised käivitused püsiksid kiired. Kui see ületab selle piiri, eemaldatakse vähim kasutatud hoidla vahemälud pärast plaanitud käivitusi.",
+  "settings.cacheHint": "Varundusmootor hoiab kausta /config all hoidla andmete vahemälu, et järkjärgulised ja välised käivitused püsiksid kiired. Kui see ületab selle piiri, eemaldatakse vähim kasutatud hoidla vahemälud pärast plaanitud käivitusi. 0 tähendab piiranguta.",
 
   // What is new dialog
   "whatsnew.loading": "Väljalaskemärkmete laadimine…",
@@ -4155,7 +4154,6 @@ const et: Partial<Translations> = {
   "entry.settings.inScheduleGone": "Paigaldamata kirjet ajakavas jäetakse igal käivitusel vahele ja see logitakse. Lülita see välja, et see lõppeks.",
   "entry.settings.repository": "Hoidla",
   "entry.settings.storedOnHint": "Kuhu selle kirje varundused kirjutatakse. Koht on kindel esimesest varundusest alates, koopiaid saab igal ajal muuta.",
-  "entry.settings.fromFirstBackup": "Kehtib esimesest varundusest alates",
   "entry.settings.database": "Andmebaas",
   "entry.settings.databaseHint": "Enne iga varundust kirjutab BombVault andmebaasi puhtalt välja, selle asemel et kopeerida ainult selle faile. Tõmmised leiad vahekaardilt Varundused.",
   "entry.settings.container": "Konteiner",
@@ -6521,11 +6519,8 @@ const et: Partial<Translations> = {
   "settingsBackup.confirm": "Kas asendada selle serveri seaded failiga {file}?",
   "settingsBackup.locked": "Sellel failil on parool. Sisesta see ja paroolid ning sisselogimisandmed tulevad seadetega tagasi.",
   "unitFields.cacheLimit": "Vahemälu suuruse piir",
-  "unitFields.cacheNote": "0 tähendab piiranguta",
   "unitFields.cores": "Protsessori lõimed",
-  "unitFields.coresNote": "0 kasutab kõiki tuumi",
   "unitFields.memory": "Mälupiir ühe varunduse kohta",
-  "unitFields.memoryNote": "0 tähendab piiranguta",
   "unitFields.idleCpu": "Protsessor alla",
   "unitFields.idleNet": "Liiklus alla",
   "unitFields.idleQuiet": "Vähemalt",

@@ -592,7 +592,6 @@ const is: Partial<Translations> = {
   "offsite.tamperUnverifiable": "ekki hægt að staðfesta fyrir þessa tegund geymslusafns",
   "offsite.tamperError": "Prófun á átroðslu er óvissuþrungin (netþjónn ekki aðgengilegur)",
   "offsite.retention.budget": "Vaxtarfjárhagsáætlun",
-  "offsite.retention.budgetNote": "0 = slökkt",
   "offsite.prune.title": "5 · Fjarlæg hreinsun",
   "offsite.prune.info": "Þetta skref segir aðeins frá því sem gerist, það stillir ekkert. Hvort þetta afrit er hreinsað ræðst af aðeins-bæta-við í skrefi 4 og af varðveislugildunum undir Stillingar, Áfangastaðir. Viljir þú samt hreinsa aðeins-bæta-við afrit skaltu keyra restic forget --prune geymslumegin, annaðhvort á eigin áætlun eða með því að reisa stutta stund upp annan REST netþjón án aðeins-bæta-við, hreinsa í gegnum hann og slökkva svo á honum aftur.",
   "offsite.prune.stateFarSide": "Héðan hreinsar ekkert þetta afrit. Aðeins-bæta-við er kveikt, svo BombVault bætir aðeins við það og hreinsunin er verk geymslumegin.",
@@ -600,7 +599,7 @@ const is: Partial<Translations> = {
   "offsite.prune.stateNone": "Ekkert hreinsar þetta afrit. Aðeins-bæta-við er slökkt og öll fjarlæg geymslugildi eru 0, svo það vex þar til diskurinn gefst upp.",
   "offsite.prune.effective": "Geymir {last} nýjustu, {daily} daglega, {weekly} vikulega, {monthly} mánaðarlega, {yearly} árlega.",
   "offsite.prune.editedElsewhere": "Stillt á síðu áfangastaðarins, undir Áfangastaðir.",
-  "offsite.prune.budgetInfo": "Slær viðvörun um leið og fjarlæga geymslusafnið vex fram yfir svona mörg gígabæti. Það eyðir aldrei neinu, svo það er öryggisnetið fyrir afrit sem ekkert hreinsar.",
+  "offsite.prune.budgetInfo": "Slær viðvörun um leið og fjarlæga geymslusafnið vex fram yfir svona mörg gígabæti. Það eyðir aldrei neinu, svo það er öryggisnetið fyrir afrit sem ekkert hreinsar. 0 = slökkt.",
 
   // Additional off-site targets
   "offsite.targets.title": "Fleiri fjarlægir áfangastaðir",
@@ -2351,7 +2350,7 @@ const is: Partial<Translations> = {
   "settings.watchdogToggle": "Tilkynna um seinkuð afrit",
   "settings.coresHint": "Hversu marga CPU þræði afritun má nota. 0 þýðir alla kjarna. Talan takmarkar hversu mikið keyrir í einu, ekki hversu marga þræði top eða btop sýnir: restic heldur alltaf fleirum en markinu, og flestir bíða eftir disknum í stað þess að taka kjarna.",
   "settings.memoryHint": "Mjúk minnismörk fyrir hvert afritunarferli. 0 þýðir engin mörk. Nálægt mörkunum losar ferlið minni oftar, sem kostar nokkurn hraða, og fer samt yfir mörkin þegar það þarf meira. Stilltu það vel undir því sem gámurinn má nota, svo stór afritun hægist frekar en að vera drepin vegna minnisskorts.",
-  "settings.cacheHint": "Afritunarvélin heldur skyndiminni af gögnum geymslusafns undir /config svo að stigvaxandi og fjarlægar keyrslur haldist hraðar. Þegar það fer yfir þessa mörk eru minnst notuðu skyndiminnin fyrir hvert geymslusafn fjarlægð eftir áætlaðar keyrslur.",
+  "settings.cacheHint": "Afritunarvélin heldur skyndiminni af gögnum geymslusafns undir /config svo að stigvaxandi og fjarlægar keyrslur haldist hraðar. Þegar það fer yfir þessa mörk eru minnst notuðu skyndiminnin fyrir hvert geymslusafn fjarlægð eftir áætlaðar keyrslur. 0 þýðir engin mörk.",
 
   // What is new dialog
   "whatsnew.loading": "Hleð útgáfuathugasemdum…",
@@ -4155,7 +4154,6 @@ const is: Partial<Translations> = {
   "entry.settings.inScheduleGone": "Færsla sem er ekki uppsett er hoppuð yfir í hverri keyrslu og það er skráð. Slökktu á þessu til að stöðva það.",
   "entry.settings.repository": "Geymsla",
   "entry.settings.storedOnHint": "Hvert afrit þessarar færslu eru skrifuð. Staðurinn er fastur frá fyrsta afriti, afritunum má breyta hvenær sem er.",
-  "entry.settings.fromFirstBackup": "Gildir frá fyrsta afriti",
   "entry.settings.database": "Gagnagrunnur",
   "entry.settings.databaseHint": "Fyrir hvert afrit skrifar BombVault gagnagrunninn snyrtilega út í stað þess að afrita aðeins skrárnar. Útflutningana finnurðu í flipanum Afrit.",
   "entry.settings.container": "Gámur",
@@ -6520,11 +6518,8 @@ const is: Partial<Translations> = {
   "settingsBackup.confirm": "Viltu skipta stillingum þessa netþjóns út fyrir {file}?",
   "settingsBackup.locked": "Þessi skrá er með lykilorð. Sláðu það inn og lykilorð og innskráningarupplýsingar koma aftur með stillingunum.",
   "unitFields.cacheLimit": "Stærðarmörk skyndiminnis",
-  "unitFields.cacheNote": "0 þýðir engin mörk",
   "unitFields.cores": "Þræðir örgjörva",
-  "unitFields.coresNote": "0 notar alla kjarna",
   "unitFields.memory": "Minnismörk fyrir hvert afrit",
-  "unitFields.memoryNote": "0 þýðir engin mörk",
   "unitFields.idleCpu": "Örgjörvi undir",
   "unitFields.idleNet": "Umferð undir",
   "unitFields.idleQuiet": "Í að minnsta kosti",

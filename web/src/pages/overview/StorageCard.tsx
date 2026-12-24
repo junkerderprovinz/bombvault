@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import { getStats } from "../../lib/api";
 import type { DomainStatus, RepoStat, StorageForecast } from "../../lib/api";
 import { hueVars } from "../../lib/appearance";
@@ -242,7 +243,7 @@ export function StorageCard({
         <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>
       )}
       {!loading && !anyData && (
-        <p className="text-sm text-stone-textMuted">{t("dashboard.noStats")}</p>
+        <EmptyState nested art="empty-storage" title={t("dashboard.noStats")} />
       )}
       {!loading && anyData && data && (
         // Rows separated by shade (soft tiles), never divider lines.

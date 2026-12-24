@@ -661,7 +661,6 @@ export const en = {
   "offsite.tamperUnverifiable": "not verifiable for this repo type",
   "offsite.tamperError": "Tamper test inconclusive (server unreachable)",
   "offsite.retention.budget": "Growth budget",
-  "offsite.retention.budgetNote": "0 = off",
   "offsite.prune.title": "5 · Off-site pruning",
   "offsite.prune.info": "This step reports what happens, it does not set anything. Whether this copy is pruned is decided by append-only in step 4 and by the keep values in Settings, Storage locations. To prune an append-only copy anyway, run restic forget --prune on the storage side, either on a schedule of its own or by briefly standing up a second, non-append-only REST server, pruning through it and shutting it down again.",
   "offsite.prune.stateFarSide": "Nothing here prunes this copy. Append-only is on, so BombVault only ever adds to it, and pruning is the storage side's job.",
@@ -669,7 +668,7 @@ export const en = {
   "offsite.prune.stateNone": "Nothing prunes this copy. Append-only is off and every off-site keep value is 0, so it grows until the disk does.",
   "offsite.prune.effective": "Keeping {last} latest, {daily} daily, {weekly} weekly, {monthly} monthly, {yearly} yearly.",
   "offsite.prune.editedElsewhere": "Set on the storage location's page, under Storage locations.",
-  "offsite.prune.budgetInfo": "Raises an alarm once the off-site repository grows past this many gigabytes. It never deletes anything, so it is the safety net for a copy nothing prunes.",
+  "offsite.prune.budgetInfo": "Raises an alarm once the off-site repository grows past this many gigabytes. It never deletes anything, so it is the safety net for a copy nothing prunes. 0 = off.",
 
   // Additional off-site targets: extra copies per domain
   "offsite.targets.title": "Additional off-site storage locations",
@@ -2625,7 +2624,7 @@ export const en = {
   "settings.watchdogToggle": "Report overdue backups",
   "settings.coresHint": "How many CPU threads a backup may use. 0 means every core, which is restic's own default. Lower it if backups make the machine hot or sluggish. The number caps how much runs at once, not how many threads top or btop lists: restic always keeps more than the cap, most of them waiting on the disk rather than using a core.",
   "settings.memoryHint": "A soft memory limit for each backup process. 0 sets none. Near the limit the process frees memory more often, which costs some speed, and it still goes past the limit when it needs more. Set it well below what the container may use, so a large backup slows down instead of being killed for running out of memory.",
-  "settings.cacheHint": "The backup engine keeps a cache of repository data under /config so incremental and off-site runs stay fast. When it grows past this limit, the least-recently-used per-repository caches are removed after scheduled runs.",
+  "settings.cacheHint": "The backup engine keeps a cache of repository data under /config so incremental and off-site runs stay fast. When it grows past this limit, the least-recently-used per-repository caches are removed after scheduled runs. 0 means unlimited.",
 
   // What's new dialog, shown once when a new version is running
   "whatsnew.loading": "Loading release notes…",
@@ -4062,11 +4061,8 @@ export const en = {
   "settingsBackup.confirm": "Replace the settings of this server with {file}?",
   "settingsBackup.locked": "This file has a password. Enter it and the passwords and credentials come back with the settings.",
   "unitFields.cacheLimit": "Cache size limit",
-  "unitFields.cacheNote": "0 means unlimited",
   "unitFields.cores": "CPU threads",
-  "unitFields.coresNote": "0 uses every core",
   "unitFields.memory": "Memory limit per backup",
-  "unitFields.memoryNote": "0 means no limit",
   "unitFields.idleCpu": "CPU below",
   "unitFields.idleNet": "Traffic below",
   "unitFields.idleQuiet": "For at least",
@@ -4536,7 +4532,6 @@ export const en = {
   "entry.settings.inScheduleGone": "A not-installed entry in the schedule is skipped on every run and records that. Switch this off to stop it.",
   "entry.settings.repository": "Repository",
   "entry.settings.storedOnHint": "Where this entry's backups are written. The location is fixed from the first backup on, the copies can change at any time.",
-  "entry.settings.fromFirstBackup": "Applies from the first backup on",
   "entry.settings.database": "Database",
   "entry.settings.databaseHint": "Before each backup, BombVault writes the database out cleanly instead of only copying its files. You find the dumps in the Backups tab.",
   "entry.settings.container": "Container",
@@ -7496,7 +7491,6 @@ export const de: Translations = {
   "offsite.tamperUnverifiable": "für diesen Repository-Typ nicht überprüfbar",
   "offsite.tamperError": "Tamper-Test nicht eindeutig (Server nicht erreichbar)",
   "offsite.retention.budget": "Wachstumsbudget",
-  "offsite.retention.budgetNote": "0 = aus",
   "offsite.prune.title": "5 · Off-site-Pruning",
   "offsite.prune.info": "Dieser Schritt zeigt an, was passiert, er stellt nichts ein. Ob diese Kopie geprunt wird, entscheiden Append-only aus Schritt 4 und die Keep-Werte unter Einstellungen, Speicherorte. Wer eine Append-only-Kopie trotzdem prunen will, führt restic forget --prune auf der Gegenseite aus, entweder nach eigenem Zeitplan oder indem er kurz einen zweiten, nicht-append-only REST-Server hochzieht, darüber prunt und ihn wieder abschaltet.",
   "offsite.prune.stateFarSide": "Von hier prunt nichts diese Kopie. Append-only ist an, BombVault legt also nur dazu, und das Prunen ist Sache der Gegenseite.",
@@ -7504,7 +7498,7 @@ export const de: Translations = {
   "offsite.prune.stateNone": "Nichts prunt diese Kopie. Append-only ist aus und alle Off-site-Keep-Werte stehen auf 0, sie wächst also, bis die Platte nicht mehr mitmacht.",
   "offsite.prune.effective": "Behält {last} neueste, {daily} täglich, {weekly} wöchentlich, {monthly} monatlich, {yearly} jährlich.",
   "offsite.prune.editedElsewhere": "Eingestellt auf der Seite des Speicherorts, unter Speicherorte.",
-  "offsite.prune.budgetInfo": "Schlägt Alarm, sobald das Off-site-Repository über so viele Gigabyte wächst. Es löscht nie etwas, ist also das Sicherheitsnetz für eine Kopie, die niemand prunt.",
+  "offsite.prune.budgetInfo": "Schlägt Alarm, sobald das Off-site-Repository über so viele Gigabyte wächst. Es löscht nie etwas, ist also das Sicherheitsnetz für eine Kopie, die niemand prunt. 0 = aus.",
 
   // Additional off-site targets: extra copies per domain
   "offsite.targets.title": "Weitere Off-site-Speicherorte",
@@ -9372,7 +9366,7 @@ export const de: Translations = {
   "settings.watchdogToggle": "Überfällige Sicherungen melden",
   "settings.coresHint": "Wie viele CPU-Threads eine Sicherung nutzen darf. 0 heißt alle Kerne, so wie restic es selbst vorgibt. Verringere den Wert, wenn Sicherungen die Maschine heiß oder träge machen. Die Zahl deckelt, wie viel gleichzeitig rechnet, nicht wie viele Threads top oder btop anzeigt: restic hält immer mehr davon, die meisten warten auf die Platte, statt einen Kern zu belegen.",
   "settings.memoryHint": "Ein weiches Speicherlimit für jeden Sicherungsprozess. 0 setzt keins. Nahe am Limit gibt der Prozess Speicher öfter frei, was etwas Tempo kostet, und er geht trotzdem darüber hinaus, wenn er mehr braucht. Setze es deutlich unter den Speicher, den der Container nutzen darf, damit eine große Sicherung langsamer wird, statt wegen fehlenden Speichers beendet zu werden.",
-  "settings.cacheHint": "Für die Sicherungen hält restic unter /config einen Cache mit Repository-Daten, damit inkrementelle und Off-site-Läufe schnell bleiben. Wächst er über dieses Limit, werden nach geplanten Läufen die am längsten ungenutzten Repository-Caches entfernt.",
+  "settings.cacheHint": "Für die Sicherungen hält restic unter /config einen Cache mit Repository-Daten, damit inkrementelle und Off-site-Läufe schnell bleiben. Wächst er über dieses Limit, werden nach geplanten Läufen die am längsten ungenutzten Repository-Caches entfernt. 0 heißt unbegrenzt.",
 
   // Neu-Dialog, einmalig bei einer neuen laufenden Version
   "whatsnew.loading": "Lade Release-Notes…",
@@ -10792,11 +10786,8 @@ export const de: Translations = {
   "settingsBackup.confirm": "Die Einstellungen dieses Servers durch {file} ersetzen?",
   "settingsBackup.locked": "Diese Datei hat ein Passwort. Gib es ein, dann kommen Passwörter und Zugangsdaten mit den Einstellungen zurück.",
   "unitFields.cacheLimit": "Cache-Größenlimit",
-  "unitFields.cacheNote": "0 heißt unbegrenzt",
   "unitFields.cores": "CPU-Threads",
-  "unitFields.coresNote": "0 nutzt alle Kerne",
   "unitFields.memory": "Speicherlimit pro Sicherung",
-  "unitFields.memoryNote": "0 heißt kein Limit",
   "unitFields.idleCpu": "CPU unter",
   "unitFields.idleNet": "Verkehr unter",
   "unitFields.idleQuiet": "Mindestens",
@@ -11265,7 +11256,6 @@ export const de: Translations = {
   "entry.settings.inScheduleGone": "Ein nicht installierter Eintrag im Zeitplan wird bei jedem Lauf übersprungen und hält das fest. Schalte das aus, damit es aufhört.",
   "entry.settings.repository": "Repository",
   "entry.settings.storedOnHint": "Wo die Sicherungen dieses Eintrags geschrieben werden. Der Ort ist ab der ersten Sicherung fest, die Kopien lassen sich jederzeit ändern.",
-  "entry.settings.fromFirstBackup": "Gilt ab der ersten Sicherung",
   "entry.settings.database": "Datenbank",
   "entry.settings.databaseHint": "Vor jeder Sicherung schreibt BombVault die Datenbank sauber heraus, statt nur ihre Dateien zu kopieren. Die Dumps findest du im Tab Sicherungen.",
   "entry.settings.container": "Container",

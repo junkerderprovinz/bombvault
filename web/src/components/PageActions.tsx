@@ -73,6 +73,7 @@ export function PageAction({
   disabled = false,
   busy = false,
   title,
+  hint,
   shake = false,
   question,
   warning,
@@ -87,6 +88,8 @@ export function PageAction({
   busy?: boolean;
   /** What changes about the action: that it runs, or why it cannot. */
   title?: string;
+  /** What the action is for, in an (i) on the button. */
+  hint?: string;
   /** Plays the refusal. The caller keys the action on its failure count, so
    *  every failure plays it again. */
   shake?: boolean;
@@ -111,6 +114,7 @@ export function PageAction({
         disabled={disabled}
         busy={busy}
         title={title}
+        hint={hint}
         className={shake ? "glim-btn-key glim-shake" : "glim-btn-key"}
       />
     );
@@ -127,6 +131,7 @@ export function PageAction({
       disabled={disabled}
       busy={busy}
       title={title}
+      hint={hint}
       className={shake ? "glim-btn-key glim-shake" : "glim-btn-key"}
     />
   );

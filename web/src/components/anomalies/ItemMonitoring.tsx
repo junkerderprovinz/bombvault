@@ -66,14 +66,19 @@ function SeriesLine({ t, label, series, ltr }: { t: TranslateAnomaly; label: str
 
 function LearningState({ t, item }: { t: TranslateAnomaly; item: AnomalyItem }) {
   const { learning } = item;
-  if (!item.scheduled) return <span className="text-xs text-stone-textSub">{t("anomaly.items.notScheduled")}</span>;
+  if (!item.scheduled) {
+    return (
+      <Badge tone="neutral" size="small">
+        {t("anomaly.items.notScheduled")}
+      </Badge>
+    );
+  }
   if (learning.noData) return <span className="text-xs text-stone-textSub">{t("anomaly.noData")}</span>;
   if (learning.samples >= learning.needed) {
     return (
-      <span className="inline-flex items-center gap-2 text-subline text-stone-textSub">
-        <i aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-statusOkSolid" />
+      <Badge tone="ok" size="small">
         {t("anomaly.learningDone")}
-      </span>
+      </Badge>
     );
   }
   return (

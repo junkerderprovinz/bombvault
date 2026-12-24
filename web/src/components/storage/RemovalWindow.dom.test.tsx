@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { LocationRemoval, StorageLocation } from "../../lib/api";
-import { I18nProvider } from "../../lib/i18n";
+import { I18nProvider, en } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
 
 vi.mock("../../lib/api", async (importOriginal) => ({
@@ -95,6 +95,9 @@ it("names the busy section when a removal has to wait for it", async () => {
   await act(async () => {
     screen.getByRole("button", { name: "Remove storage location" }).click();
   });
+  await act(async () => {
+    screen.getByRole("button", { name: en["confirmButton.remove"] }).click();
+  });
 
   expect(
     screen.getByText("Nothing was removed, because another task is using VMs right now, such as a backup, a copy or a check. Try again when it has finished.")
@@ -126,6 +129,9 @@ it("says a backup holds the section when the refusal names it", async () => {
   });
   await act(async () => {
     screen.getByRole("button", { name: "Remove storage location" }).click();
+  });
+  await act(async () => {
+    screen.getByRole("button", { name: en["confirmButton.remove"] }).click();
   });
 
   expect(screen.getByText("VMs is being backed up right now. Try again when the backup has finished.")).toBeTruthy();

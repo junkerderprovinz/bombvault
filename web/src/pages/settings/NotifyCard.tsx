@@ -848,7 +848,13 @@ function ChannelForm({
           <label className={fieldCls}>
             <span className="flex items-center gap-1.5">
               {t("notify.healthchecks")}
-              <InfoBubble tip={t("notify.healthchecksLifecycle")} />
+              <InfoBubble
+                tip={
+                  taken.length > 0
+                    ? `${t("notify.healthchecksLifecycle")} ${t("notify.hcRuleOthers")}`
+                    : t("notify.healthchecksLifecycle")
+                }
+              />
             </span>
             <input
               key={shakeOf("healthchecks.url")}
@@ -865,7 +871,7 @@ function ChannelForm({
               label={t("notify.healthchecksTitle")}
               taken={taken.map(asSection)}
               free={sections.filter((kind) => !own(kind)).map(asSection)}
-              rule={t(taken.length > 0 ? "notify.hcRuleOthers" : "notify.hcRuleAll")}
+              emptyTitle={t("notify.hcRuleAll")}
               control={(kind) => {
                 const key = HC_KEY[kind as EntryKind];
                 const path = `healthchecks.byKey.${key}`;

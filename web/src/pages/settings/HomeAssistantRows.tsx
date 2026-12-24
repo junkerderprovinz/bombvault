@@ -1,3 +1,4 @@
+import { Badge } from "../../components/Badge";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../../components/Button";
 import { NumberField } from "../../components/NumberField";
@@ -125,14 +126,8 @@ export function HomeAssistantRows() {
   const fieldCls =
     "w-80 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-start font-mono text-sm text-stone-text glim-field-focus";
 
-  let statusText = t("ha.statusOff");
-  if (saved?.enabled && saved.status.connected) {
-    statusText = t("ha.statusConnected");
-  } else if (saved?.enabled && saved.status.error) {
-    statusText = t("ha.statusError").replace("{error}", saved.status.error);
-  } else if (saved?.enabled) {
-    statusText = t("ha.statusConnecting");
-  }
+  const failure = saved?.enabled && !saved.status.connected ? saved.status.error : "";
+  const connected = saved?.enabled === true && saved.status.connected;
   // The server keeps a stored password only for the broker and user it was
   // entered for, so the field stops showing it as set once either changes.
   const passwordKept =
@@ -147,10 +142,25 @@ export function HomeAssistantRows() {
       <SettingRow
         label={t("ha.title")}
         hint={t("ha.hint")}
-        note={failed ? t("ha.loadFailed") : form === null ? t("folder.loading") : statusText}
+        note={
+          failed ? (
+            t("ha.loadFailed")
+          ) : form === null ? (
+            t("folder.loading")
+          ) : failure ? (
+            <span className="text-statusFail">{t("ha.statusError").replace("{error}", failure)}</span>
+          ) : undefined
+        }
       >
         {form !== null && (
-          <Toggle hideLabel label={t("ha.enable")} checked={form.enabled} onChange={toggle} disabled={busy} />
+          <>
+            {!failure && (
+              <Badge tone={connected ? "ok" : "neutral"} size="small">
+                {t(connected ? "ha.statusConnected" : saved?.enabled ? "ha.statusConnecting" : "ha.statusOff")}
+              </Badge>
+            )}
+            <Toggle hideLabel label={t("ha.enable")} checked={form.enabled} onChange={toggle} disabled={busy} />
+          </>
         )}
       </SettingRow>
       {form?.enabled && (

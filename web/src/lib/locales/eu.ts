@@ -592,7 +592,6 @@ const eu: Partial<Translations> = {
   "offsite.tamperUnverifiable": "biltegi mota honentzat ezin da egiaztatu",
   "offsite.tamperError": "Manipulazio-proba ez da erabakigarria (zerbitzaria ez dago eskuragarri)",
   "offsite.retention.budget": "Hazkunde-aurrekontua",
-  "offsite.retention.budgetNote": "0 = itzalita",
   "offsite.prune.title": "5 · Kanpoko garbiketa",
   "offsite.prune.info": "Urrats honek zer gertatzen den jakinarazten du soilik, ez du ezer ezartzen. Kopia hau garbitzen den ala ez 4. urratseko gehitu-soilik aukerak eta Ezarpenak, Helmugak atalean dauden gordetze-balioek erabakitzen dute. Gehitu-soilik kopia bat hala ere garbitu nahi baduzu, exekutatu restic forget --prune biltegiratze-aldean, bere ordutegi propioarekin edo gehitu-soilik gabeko bigarren REST zerbitzari bat une labur batez altxatuz, haren bidez garbituz eta berriro itzaliz.",
   "offsite.prune.stateFarSide": "Hemendik ez du ezerk kopia hau garbitzen. Gehitu-soilik piztuta dago, beraz BombVaultek gehitu baino ez dio egiten, eta garbitzea biltegiratze-aldearen lana da.",
@@ -600,7 +599,7 @@ const eu: Partial<Translations> = {
   "offsite.prune.stateNone": "Ez du ezerk kopia hau garbitzen. Gehitu-soilik itzalita dago eta kanpoko gordetze-balio guztiak 0 dira, beraz diskoak eusten dion arte haziko da.",
   "offsite.prune.effective": "{last} azken, {daily} eguneko, {weekly} asteko, {monthly} hileko eta {yearly} urteko gordetzen ditu.",
   "offsite.prune.editedElsewhere": "Helmugaren orrian ezartzen da, Helmugak atalean.",
-  "offsite.prune.budgetInfo": "Alarma jotzen du kanpoko biltegia gigabyte kopuru hori gainditzen duenean. Ez du inoiz ezer ezabatzen, beraz inork garbitzen ez duen kopia baten segurtasun-sarea da.",
+  "offsite.prune.budgetInfo": "Alarma jotzen du kanpoko biltegia gigabyte kopuru hori gainditzen duenean. Ez du inoiz ezer ezabatzen, beraz inork garbitzen ez duen kopia baten segurtasun-sarea da. 0 = itzalita.",
 
   // Additional off-site targets
   "offsite.targets.title": "Kanpoko helmuga gehigarriak",
@@ -2351,7 +2350,7 @@ const eu: Partial<Translations> = {
   "settings.watchdogToggle": "Jakinarazi atzeratutako babeskopiak",
   "settings.coresHint": "Babeskopia batek zenbat CPU hari erabil ditzakeen. 0 nukleo guztiak esan nahi du. Zenbakiak aldi berean zenbat exekutatzen den mugatzen du, ez top edo btop-ek zenbat hari erakusten dituen: restic-ek beti mugak baino gehiago izaten ditu, eta gehienak diskoaren zain daude, nukleo bat hartu ordez.",
   "settings.memoryHint": "Babeskopia-prozesu bakoitzaren memoria-muga bigun bat. 0 esan nahi du mugarik ez dagoela. Mugatik gertu prozesuak memoria maizago askatzen du, eta horrek abiadura apur bat kostatzen du, baina muga gainditzen du gehiago behar duenean. Ezarri edukiontziak erabil dezakeena baino nabarmen txikiagoa, babeskopia handi bat motelagoa izan dadin memoria-faltagatik hil beharrean.",
-  "settings.cacheHint": "Babeskopia-motorrak biltegiaren datuen cache bat mantentzen du /config azpian, exekuzio inkrementalak eta kanpokoak azkarrak izaten jarraitu dezaten. Muga hori gaindituz gero, azkenik erabilitako biltegi-cacheak kentzen dira programatutako exekuzioen ondoren.",
+  "settings.cacheHint": "Babeskopia-motorrak biltegiaren datuen cache bat mantentzen du /config azpian, exekuzio inkrementalak eta kanpokoak azkarrak izaten jarraitu dezaten. Muga hori gaindituz gero, azkenik erabilitako biltegi-cacheak kentzen dira programatutako exekuzioen ondoren. 0 = mugarik gabe.",
 
   // What is new dialog
   "whatsnew.loading": "Bertsio-oharrak kargatzen…",
@@ -4155,7 +4154,6 @@ const eu: Partial<Translations> = {
   "entry.settings.inScheduleGone": "Egutegiko instalatu gabeko elementua exekuzio bakoitzean saltatzen da eta hori erregistratzen da. Desaktibatu hau gelditzeko.",
   "entry.settings.repository": "Biltegia",
   "entry.settings.storedOnHint": "Elementu honen babeskopiak non idazten diren. Lekua lehen babeskopiatik finkoa da, kopiak edonoiz alda daitezke.",
-  "entry.settings.fromFirstBackup": "Lehen babeskopiatik aplikatzen da",
   "entry.settings.database": "Datu-basea",
   "entry.settings.databaseHint": "Babeskopia bakoitzaren aurretik, BombVaultek datu-basea garbi esportatzen du, fitxategiak kopiatu beharrean. Iraulkiak Babeskopiak fitxan aurkituko dituzu.",
   "entry.settings.container": "Edukiontzia",
@@ -6521,11 +6519,8 @@ const eu: Partial<Translations> = {
   "settingsBackup.confirm": "Zerbitzari honen ezarpenak {file} fitxategiarekin ordezkatu nahi dituzu?",
   "settingsBackup.locked": "Fitxategi honek pasahitza du. Idatzi eta pasahitzak eta kredentzialak ezarpenekin batera itzuliko dira.",
   "unitFields.cacheLimit": "Cache-tamainaren muga",
-  "unitFields.cacheNote": "0 = mugarik gabe",
   "unitFields.cores": "CPU hariak",
-  "unitFields.coresNote": "0 balioak nukleo guztiak erabiltzen ditu",
   "unitFields.memory": "Memoria-muga babeskopia bakoitzeko",
-  "unitFields.memoryNote": "0 = mugarik ez",
   "unitFields.idleCpu": "CPU hauen azpitik",
   "unitFields.idleNet": "Trafikoa hauen azpitik",
   "unitFields.idleQuiet": "Gutxienez",

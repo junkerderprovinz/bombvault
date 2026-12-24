@@ -156,9 +156,9 @@ describe("FileSearch", () => {
 
   it("explains that the files inside a virtual machine are not searched", async () => {
     await show([IMMICH, WIN11]);
-    expect(screen.getByText(en["fileSearch.vms"])).toBeTruthy();
+    expect(screen.getByLabelText((tip) => tip.includes(en["fileSearch.vms"]))).toBeTruthy();
     cleanup();
     await show([IMMICH, entryItem({ ...WIN11, lastBackup: 0 })]);
-    expect(screen.queryByText(en["fileSearch.vms"])).toBeNull();
+    expect(screen.queryByLabelText((tip) => tip.includes(en["fileSearch.vms"]))).toBeNull();
   });
 });

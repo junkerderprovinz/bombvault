@@ -592,7 +592,6 @@ const ms: Partial<Translations> = {
   "offsite.tamperUnverifiable": "tidak boleh disahkan untuk jenis repositori ini",
   "offsite.tamperError": "Ujian gangguan tidak meyakinkan (pelayan tidak boleh dicapai)",
   "offsite.retention.budget": "Bajet pertumbuhan",
-  "offsite.retention.budgetNote": "0 = mati",
   "offsite.prune.title": "5 · Prune luar tapak",
   "offsite.prune.info": "Langkah ini hanya melaporkan apa yang berlaku, ia tidak menetapkan apa-apa. Sama ada salinan ini di-prune ditentukan oleh tambah-sahaja pada langkah 4 dan oleh nilai simpanan dalam Tetapan, Destinasi. Untuk tetap mem-prune salinan tambah-sahaja, jalankan restic forget --prune di sebelah storan, sama ada mengikut jadualnya sendiri atau dengan menaikkan sebentar pelayan REST kedua tanpa tambah-sahaja, mem-prune melaluinya dan mematikannya semula.",
   "offsite.prune.stateFarSide": "Dari sini tiada apa-apa yang mem-prune salinan ini. Tambah-sahaja dihidupkan, jadi BombVault hanya menambah padanya, dan prune ialah tugas sebelah storan.",
@@ -600,7 +599,7 @@ const ms: Partial<Translations> = {
   "offsite.prune.stateNone": "Tiada apa-apa yang mem-prune salinan ini. Tambah-sahaja dimatikan dan setiap nilai simpanan luar tapak ialah 0, jadi ia membesar selagi cakera mampu.",
   "offsite.prune.effective": "Menyimpan {last} terkini, {daily} harian, {weekly} mingguan, {monthly} bulanan, {yearly} tahunan.",
   "offsite.prune.editedElsewhere": "Ditetapkan pada halaman destinasi, di bawah Destinasi.",
-  "offsite.prune.budgetInfo": "Membunyikan penggera sebaik sahaja repositori luar tapak membesar melebihi jumlah gigabait ini. Ia tidak pernah memadam apa-apa, jadi ia jaring keselamatan bagi salinan yang tiada apa-apa mem-prune-nya.",
+  "offsite.prune.budgetInfo": "Membunyikan penggera sebaik sahaja repositori luar tapak membesar melebihi jumlah gigabait ini. Ia tidak pernah memadam apa-apa, jadi ia jaring keselamatan bagi salinan yang tiada apa-apa mem-prune-nya. 0 = mati.",
 
   // Additional off-site targets
   "offsite.targets.title": "Destinasi luar tapak tambahan",
@@ -2351,7 +2350,7 @@ const ms: Partial<Translations> = {
   "settings.watchdogToggle": "Laporkan sandaran yang lewat",
   "settings.coresHint": "Berapa banyak benang CPU boleh digunakan sandaran. 0 bermaksud semua teras. Nombor ini mengehadkan berapa banyak yang berjalan serentak, bukan berapa banyak bebenang yang disenaraikan top atau btop: restic sentiasa menyimpan lebih daripada had itu, dan kebanyakannya menunggu cakera dan bukannya menggunakan teras.",
   "settings.memoryHint": "Had memori lembut bagi setiap proses sandaran. 0 bermaksud tiada had. Menghampiri had itu, proses membebaskan memori lebih kerap, yang mengorbankan sedikit kelajuan, dan ia tetap melepasi had apabila memerlukan lebih. Tetapkan jauh di bawah apa yang boleh digunakan oleh kontena, supaya sandaran besar menjadi perlahan dan bukannya dimatikan kerana kehabisan memori.",
-  "settings.cacheHint": "Enjin sandaran mengekalkan cache data repositori di bawah /config supaya larian tokokan dan luar tapak kekal pantas. Apabila ia melebihi had ini, cache setiap repositori yang paling kurang digunakan dialih keluar selepas larian berjadual.",
+  "settings.cacheHint": "Enjin sandaran mengekalkan cache data repositori di bawah /config supaya larian tokokan dan luar tapak kekal pantas. Apabila ia melebihi had ini, cache setiap repositori yang paling kurang digunakan dialih keluar selepas larian berjadual. 0 bermaksud tanpa had.",
 
   // What is new dialog
   "whatsnew.loading": "Memuatkan nota keluaran…",
@@ -4155,7 +4154,6 @@ const ms: Partial<Translations> = {
   "entry.settings.inScheduleGone": "Entri yang tidak dipasang dalam jadual dilangkau pada setiap larian dan perkara itu direkodkan. Matikan ini untuk menghentikannya.",
   "entry.settings.repository": "Repositori",
   "entry.settings.storedOnHint": "Tempat sandaran entri ini ditulis. Lokasinya tetap sejak sandaran pertama, salinan boleh diubah bila-bila masa.",
-  "entry.settings.fromFirstBackup": "Berkuat kuasa sejak sandaran pertama",
   "entry.settings.database": "Pangkalan data",
   "entry.settings.databaseHint": "Sebelum setiap sandaran, BombVault menulis keluar pangkalan data dengan bersih, bukan sekadar menyalin failnya. Dump terdapat dalam tab Sandaran.",
   "entry.settings.container": "Bekas",
@@ -6521,11 +6519,8 @@ const ms: Partial<Translations> = {
   "settingsBackup.confirm": "Ganti tetapan pelayan ini dengan {file}?",
   "settingsBackup.locked": "Fail ini mempunyai kata laluan. Masukkannya dan kata laluan serta bukti kelayakan akan kembali bersama tetapan.",
   "unitFields.cacheLimit": "Had saiz cache",
-  "unitFields.cacheNote": "0 bermaksud tanpa had",
   "unitFields.cores": "Thread CPU",
-  "unitFields.coresNote": "0 menggunakan semua teras",
   "unitFields.memory": "Had memori bagi setiap sandaran",
-  "unitFields.memoryNote": "0 bermaksud tanpa had",
   "unitFields.idleCpu": "CPU di bawah",
   "unitFields.idleNet": "Trafik di bawah",
   "unitFields.idleQuiet": "Sekurang-kurangnya",

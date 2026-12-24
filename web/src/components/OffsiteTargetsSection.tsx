@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { ListCard } from "@glimstone/react/ListCard";
 import type { OffsiteTarget } from "../lib/api";
 import {
@@ -149,7 +150,7 @@ function TargetRow({
       </div>
       {/* On a phone the actions move under the name, which otherwise
           shrinks to a column one character wide beside them. */}
-      <div className="flex shrink-0 flex-wrap items-start gap-2">
+      <div ref={watchButtonRowFit} className="glim-button-row shrink-0 gap-2 max-md:w-full">
         <TestButton
           label={t("offsite.targets.test")}
           labelKey="offsite.targets.test"
@@ -392,19 +393,28 @@ export function OffsiteTargetsSection({
         empty={loaded && !loadErr && targets.length === 0}
         emptyTitle={t("offsite.targets.none")}
         art="empty-storage"
-        actions={unusedDestinations.map((d) => (
-          <Button
-            key={d.id}
-            label={t("offsite.targets.addFrom").replace("{name}", () => d.name)}
-            labelKey="offsite.targets.addFrom"
-            glyph={<IconAdd />}
-            title={t("offsite.targets.addFromTip")}
-            onClick={() => void addFrom(d)}
-            className="glim-btn-wrap"
-          />
-        ))}
-        addLabel={t("offsite.targets.add")}
-        onAdd={openNew}
+        actions={
+          <>
+            {unusedDestinations.map((d) => (
+              <Button
+                key={d.id}
+                label={t("offsite.targets.addFrom").replace("{name}", () => d.name)}
+                labelKey="offsite.targets.addFrom"
+                glyph={<IconAdd />}
+                title={t("offsite.targets.addFromTip")}
+                onClick={() => void addFrom(d)}
+                className="glim-btn-wrap"
+              />
+            ))}
+            <Button
+              label={t("offsite.targets.add")}
+              labelKey="offsite.targets.add"
+              glyph={<IconAdd />}
+              onClick={openNew}
+              className="glim-btn-wrap"
+            />
+          </>
+        }
       >
         {loadErr && <span className="text-xs text-statusFail wrap-break-word">{loadErr}</span>}
         <Rows>
@@ -575,7 +585,7 @@ export function OffsiteTargetsSection({
             </Rows>
           </div>
 
-          <SettingRow label={t("offsite.retention.budget")} note={t("offsite.retention.budgetNote")} htmlFor="offsite-target-budget">
+          <SettingRow label={t("offsite.retention.budget")} hint={t("offsite.prune.budgetInfo")} htmlFor="offsite-target-budget">
             <UnitInput
               id="offsite-target-budget"
               unit={sizeUnit("gigabyte")}

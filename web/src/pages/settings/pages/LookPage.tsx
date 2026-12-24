@@ -345,8 +345,10 @@ export function LookPage() {
           <SettingRow
             label={t("tile.look.order")}
             hint={t("tile.look.orderHint")}
-            note={t(orderIsDefault ? "tile.look.orderDefault" : "tile.look.orderOwn")}
           >
+            <Badge tone="neutral" size="small">
+              {t(orderIsDefault ? "tile.look.orderDefault" : "tile.look.orderOwn")}
+            </Badge>
             <Button
               label={t("placement.reset")}
               labelKey="placement.reset"

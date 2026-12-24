@@ -2,6 +2,7 @@
 // broken and writes an image back. The app downloads the medium for its own
 // version, checks it, and writes it onto a stick or saves the ISO.
 import { useEffect, useState, type CSSProperties } from "react";
+import { EmptyState } from "@glimstone/react/EmptyState";
 
 import { BackButton } from "../components/BackButton";
 import { Badge } from "../components/Badge";
@@ -172,7 +173,7 @@ export function RescueMediaPage() {
             }
           >
             {media.sticks.length === 0 ? (
-              <p className="text-sm text-stone-textSub">{t("rescue.media.noStick")}</p>
+              <EmptyState nested art="empty-drives" title={t("rescue.media.noStick")} />
             ) : (
               <Choices label={t("rescue.media.step2")}>
                 {media.sticks.map((s) => (
