@@ -453,6 +453,7 @@ test.describe("on the desktop", () => {
     expect(staged.writes).toEqual([]);
 
     await window.getByRole("button", { name: "Speicherort entfernen" }).click();
+    await window.getByRole("button", { name: "Wirklich entfernen?" }).click();
     await expect(page).toHaveURL(/\/storage$/);
     expect(staged.writes).toEqual([{ method: "POST", path: "/api/storage/locations/destination%3Abox/removal", body: { expect: REMOVAL } }]);
   });

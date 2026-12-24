@@ -148,7 +148,7 @@ it("lets the last sign-in go with the default mark", async () => {
     fireEvent.click(remove);
   });
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Confirm remove" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really remove?" }));
   });
   expect(removeSignIn).toHaveBeenCalledWith("hetzner");
 });
@@ -161,7 +161,7 @@ it("removes an unused sign-in on the second click", async () => {
   });
   expect(removeSignIn).not.toHaveBeenCalled();
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Confirm remove" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really remove?" }));
   });
   expect(removeSignIn).toHaveBeenCalledWith("nas");
   expect(setCloudCredSets).not.toHaveBeenCalled();

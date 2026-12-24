@@ -133,7 +133,7 @@ describe("the target editor beside a used direct repository", () => {
     render(<OffsiteTargetsSection domain="containers" t={t} />);
     fireEvent.click(await screen.findByText(en["offsite.targets.remove"]));
     await act(async () => {
-      fireEvent.click(screen.getByText(en["offsite.targets.confirmRemove"]));
+      fireEvent.click(screen.getByRole("button", { name: en["confirmButton.remove"] }));
     });
     await waitFor(() =>
       expect(pushed).toContainEqual({

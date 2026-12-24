@@ -447,12 +447,13 @@ function KeptCopy({ containerName, stamp, t }: { containerName: string; stamp: s
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs text-stone-textSub">
       <span className="min-w-0 flex-1">{t("dbdump.keptIncluded")}</span>
-      <Button
+      <ConfirmButton
         label={t("dbdump.removeKept")}
         labelKey="dbdump.removeKept"
+        verb="remove"
         glyph={<IconTrash />}
         tone="subtle"
-        onClick={() => void remove()}
+        onConfirm={() => void remove()}
         busy={state === "removing"}
         disabled={state === "removing"}
       />

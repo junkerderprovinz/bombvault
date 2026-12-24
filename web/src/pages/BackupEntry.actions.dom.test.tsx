@@ -159,7 +159,10 @@ const card = (title: string) => screen.getByRole("heading", { level: 2, name: ne
 const scheduleSwitch = () => screen.getByRole("switch", { name: en["entry.settings.inSchedule"] });
 
 async function confirmWith(name: string) {
-  await press(within(await screen.findByRole("dialog")).getByRole("button", { name }));
+  const window = within(await screen.findByRole("dialog"));
+  const asks = name === en["entry.remove.keepGo"] ? "confirmButton.remove" : "confirmButton.delete";
+  await press(window.getByRole("button", { name }));
+  await press(window.getByRole("button", { name: en[asks] }));
 }
 
 /** The actions beside the entry's name. */

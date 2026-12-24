@@ -15,6 +15,7 @@ import { useT } from "../../lib/i18n";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { Checkbox } from "../Checkbox";
 import { Note } from "../entry/Note";
 import { IconAdd, IconCheck, IconPencil, IconTrash } from "../Sidebar";
@@ -302,14 +303,14 @@ export function BusyWindow({
       footer={
         <>
           <Button label={t("common.cancel")} labelKey="common.cancel" tone="subtle" onClick={onClose} />
-          <Button
+          <ConfirmButton
             label={t("hostSnap.busy.free")}
             labelKey="hostSnap.busy.free"
             glyph={<IconTrash />}
             tone="accent"
             disabled={busy || mounts === null}
             busy={busy}
-            onClick={() => void free()}
+            onConfirm={() => void free()}
           />
         </>
       }

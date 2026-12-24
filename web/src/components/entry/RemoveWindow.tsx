@@ -15,6 +15,7 @@ import { useOwnLogin } from "../../lib/useOwnLogin";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { ToggleRow } from "../../pages/settings/shared";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { IconTrash } from "../navGlyphs";
 import { Choice, Choices } from "./Choice";
 
@@ -85,14 +86,16 @@ export function RemoveWindow({
       footer={
         <>
           <Button label={t("common.cancel")} labelKey="common.cancel" tone="subtle" onClick={onClose} disabled={busy} />
-          <Button
+          <ConfirmButton
+            key={way}
             label={t(way === "keep" ? "entry.remove.keepGo" : "entry.remove.dropGo")}
             labelKey={way === "keep" ? "entry.remove.keepGo" : "entry.remove.dropGo"}
+            verb={way === "keep" ? "remove" : "delete"}
             glyph={<IconTrash />}
             tone="accent"
             disabled={busy}
             busy={busy}
-            onClick={() => void remove()}
+            onConfirm={() => void remove()}
           />
         </>
       }

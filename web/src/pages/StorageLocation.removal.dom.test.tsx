@@ -154,6 +154,12 @@ async function click(el: HTMLElement) {
   });
 }
 
+/** Removes the location and keeps its backups, which asks once more. */
+async function remove(dialog: HTMLElement) {
+  await click(within(dialog).getByRole("button", { name: "Remove storage location" }));
+  await click(within(dialog).getByRole("button", { name: "Really remove?" }));
+}
+
 async function openRemoval(name = "Storage Box"): Promise<HTMLElement> {
   await click(screen.getByRole("button", { name: "Remove storage location" }));
   return screen.getByRole("dialog", { name: `Remove ${name}?` });
@@ -223,7 +229,7 @@ describe("removing a destination", () => {
     await renderPage();
     const dialog = await openRemoval();
 
-    await click(within(dialog).getByRole("button", { name: "Remove storage location" }));
+    await remove(dialog);
 
     expect(removeLocation).toHaveBeenCalledWith("destination:box", PREVIEW, undefined);
     expect(screen.getByText("the list")).toBeTruthy();
@@ -247,12 +253,12 @@ describe("removing a destination", () => {
     await renderPage();
     const dialog = await openRemoval();
 
-    await click(within(dialog).getByRole("button", { name: "Remove storage location" }));
+    await remove(dialog);
 
     expect(within(dialog).getByText("The numbers changed since they were shown. Check them again.")).toBeTruthy();
     expect(within(dialog).getAllByRole("listitem")).toHaveLength(1);
 
-    await click(within(dialog).getByRole("button", { name: "Remove storage location" }));
+    await remove(dialog);
     expect(removeLocation).toHaveBeenLastCalledWith("destination:box", now, undefined);
     expect(screen.getByText("the list")).toBeTruthy();
   });
@@ -490,7 +496,7 @@ describe("removing a destination and deleting the backups there", () => {
     const dialog = await openDeletion();
 
     await click(within(dialog).getAllByRole("radio")[0]);
-    await click(within(dialog).getByRole("button", { name: "Remove storage location" }));
+    await remove(dialog);
 
     expect(removeLocation).toHaveBeenCalledWith("destination:box", PREVIEW, undefined);
     expect(eraseLocation).not.toHaveBeenCalled();
@@ -600,7 +606,7 @@ describe("removing the folder the sections keep their backups in", () => {
     await typeFolder(dialog, "user/vault", "user/elsewhere/");
 
     expect(within(dialog).getAllByRole("listitem")[0].textContent).toContain("user/elsewhere/containers");
-    await click(action(dialog, "Remove storage location"));
+    await remove(dialog);
 
     expect(removeLocation).toHaveBeenCalledWith("path:9c1e", MOVE, "user/elsewhere");
     expect(screen.getByText("the list")).toBeTruthy();
@@ -631,7 +637,7 @@ describe("removing the folder the sections keep their backups in", () => {
     await renderPage(FOLDER);
     const dialog = await openRemoval("Local");
 
-    await click(action(dialog, "Remove storage location"));
+    await remove(dialog);
 
     expect(within(dialog).getByText("The folder is inside another storage location.")).toBeTruthy();
     expect(screen.queryByText("the list")).toBeNull();
@@ -642,7 +648,7 @@ describe("removing the folder the sections keep their backups in", () => {
     await renderPage(FOLDER);
     const dialog = await openRemoval("Local");
 
-    await click(action(dialog, "Remove storage location"));
+    await remove(dialog);
     await act(async () => {});
 
     expect(within(dialog).getByText("The numbers changed since they were shown. Check them again.")).toBeTruthy();
