@@ -69,7 +69,6 @@ Thẻ **Đăng nhập**:
 Thẻ **Mã hóa**:
 
 - Cho biết mật khẩu có mã hóa những gì chính BombVault lưu hay không, cùng các mã khôi phục để mở chúng trên máy khác. Xem [Một mật khẩu cho mọi thứ](configuration.md#one-password).
-- **Khóa sao lưu**: khóa mở các bản sao lưu của bạn, hiện ra sau lần nhấp thứ hai.
 - **Mã hóa bản sao lưu**, bật theo mặc định.
 - **Bộ khôi phục**: **Mở** đưa bạn đến **Cài đặt, Khôi phục**, nơi bạn tải nó xuống.
 

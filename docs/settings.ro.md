@@ -69,7 +69,6 @@ Cardul **Conectare**:
 Cardul **Criptare**:
 
 - Dacă parola criptează ce păstrează BombVault însuși, plus codurile de recuperare care îl deschid pe altă mașină. Vezi [O singură parolă pentru tot](configuration.md#one-password).
-- **Cheia copiilor de rezervă**: cheia care deschide copiile tale de rezervă, afișată după un al doilea clic.
 - **Criptează copiile de rezervă**, pornit implicit.
 - **Kit de recuperare**: **Deschide** duce la **Setări, Restaurare**, de unde îl descarci.
 

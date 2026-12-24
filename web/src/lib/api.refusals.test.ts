@@ -50,7 +50,7 @@ describe("a refused settings change", () => {
   it("says to turn the sign-in on where nobody can sign in", async () => {
     answers(403, { error: "signInAgain", askPassword: false, code: "sign-in-off" });
     const api = await import("./api");
-    const err = await api.getBackupKey().catch((e: unknown) => e);
+    const err = await api.putSettings({} as Parameters<typeof api.putSettings>[0]).catch((e: unknown) => e);
     expect((err as Error).message).toBe(en["auth.signInOff"]);
     expect(api.explainedError(err)).toBe(en["auth.signInOff"]);
   });

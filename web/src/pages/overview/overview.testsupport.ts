@@ -322,7 +322,6 @@ export function stagedApi<M extends object>(actual: M): M {
       return record("ackRecoveryKit")(...args);
     },
     downloadRecoveryKit: record("downloadRecoveryKit", null),
-    getBackupKey: record("getBackupKey", { ok: true, key: "0123abcd".repeat(8) }),
     replicateOffsite: record("replicateOffsite"),
     ackRuns: record("ackRuns", { ok: true, count: 1 }),
     ackFailedCopies: (targetIds: string[]) => {

@@ -69,7 +69,6 @@ Kortet **Login**:
 Kortet **Kryptering**:
 
 - Om adgangskoden krypterer det, BombVault selv gemmer, og de gendannelseskoder, der åbner det på en anden maskine. Se [Én adgangskode til det hele](configuration.md#one-password).
-- **Sikkerhedsnøgle**: nøglen, der åbner dine sikkerhedskopier, vist efter et klik mere.
 - **Kryptér sikkerhedskopier**, slået til som standard.
 - **Gendannelseskit**: **Åbn** fører til **Indstillinger, Gendannelse**, hvor du downloader det.
 

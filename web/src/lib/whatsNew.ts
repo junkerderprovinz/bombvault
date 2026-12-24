@@ -64,6 +64,20 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "10.9.6",
+    changes: [
+      { id: "one-password", text: "whatsNew.onePassword" },
+      { id: "own-key", text: "whatsNew.ownKey" },
+      { id: "sign-in-optional", text: "whatsNew.signInOptional" },
+      { id: "settings-copies", text: "whatsNew.settingsCopies" },
+      { id: "locked-exports", text: "whatsNew.lockedExports" },
+      { id: "phone-messages", text: "whatsNew.phoneMessages" },
+      { id: "phone-plans", text: "whatsNew.phonePlans" },
+      { id: "phone-notices", text: "whatsNew.phoneNotices" },
+      { id: "shizuku-forks", text: "whatsNew.shizukuForks" },
+    ],
+  },
+  {
     version: "10.9.5",
     changes: [
       { id: "phone-backup", text: "whatsNew.phoneBackup" },

@@ -69,7 +69,6 @@ O cartão **Início de sessão**:
 O cartão **Encriptação**:
 
 - Se a palavra-passe encripta o que o próprio BombVault guarda, e os códigos de recuperação que o abrem noutra máquina. Vê [Uma palavra-passe para tudo](configuration.md#one-password).
-- **Chave dos backups**: a chave que abre os teus backups, mostrada depois de um segundo clique.
 - **Encriptar backups**, ligado por predefinição.
 - **Kit de recuperação**: **Abrir** leva a **Definições, Restauro**, onde o descarregas.
 

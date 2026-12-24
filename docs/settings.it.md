@@ -69,7 +69,6 @@ La scheda **Accesso**:
 La scheda **Cifratura**:
 
 - Se la password cifra ciò che BombVault stesso conserva, e i codici di recupero che lo aprono su un'altra macchina. Vedi [Una sola password per tutto](configuration.md#one-password).
-- **Chiave dei backup**: la chiave che apre i tuoi backup, mostrata dopo un secondo clic.
 - **Crittografa i backup**, attivo di default.
 - **Kit di ripristino**: **Apri** porta a **Impostazioni, Ripristino**, dove lo scarichi.
 

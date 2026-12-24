@@ -4,7 +4,6 @@ import { FieldRow } from "@glimstone/react/FieldRow";
 import { Toggle } from "@glimstone/react/Toggle";
 import { Button } from "../../components/Button";
 import { IconForward } from "../../components/glyphs";
-import { BackupKeyReveal } from "../../components/recovery/BackupKeyReveal";
 import { useT } from "../../lib/i18n";
 import { CryptScene } from "./pictures";
 import type { SaveState } from "./shared";
@@ -23,8 +22,8 @@ export function BackupEncryptionPicture() {
   );
 }
 
-/** BackupEncryptionRows are the key that opens the backups, the switch that
- *  encrypts them and the way to the recovery kit. */
+/** BackupEncryptionRows are the switch that encrypts the backups and the way to
+ *  the recovery kit. */
 export function BackupEncryptionRows() {
   const { t } = useT();
   const navigate = useNavigate();
@@ -36,9 +35,6 @@ export function BackupEncryptionRows() {
 
   return (
     <>
-      <FieldRow data-search-row={t("backupKey.title")} label={t("backupKey.title")} hint={t("backupKey.hint")}>
-        <BackupKeyReveal />
-      </FieldRow>
       <FieldRow data-search-row={t("tile.crypt.toggle")} label={t("tile.crypt.toggle")} hint={`${t("settings.encryptionHint")} ${t("settings.encryptionPasswordWhere")}`}>
         <Toggle
           // A new key replays the animation of a save or a refusal.

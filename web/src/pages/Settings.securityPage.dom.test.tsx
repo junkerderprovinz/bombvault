@@ -265,13 +265,12 @@ describe("the encryption of the backups", () => {
     ["when the server cannot say how it keeps its own files", null],
   ];
 
-  it.each(cases)("shows the picture, the key, the switch and the recovery kit %s", async (_, state) => {
+  it.each(cases)("shows the picture, the switch and the recovery kit, %s", async (_, state) => {
     encryption = state;
     await renderPage();
     const picture = await screen.findByRole("img", { name: en["tile.crypt.sceneAlt"] });
     const box = picture.closest<HTMLElement>(".glim-notch-card")!;
     expect(within(box).getByText(words.encryptionCard.title)).toBeTruthy();
-    expect(within(box).getByRole("button", { name: en["backupKey.show"] })).toBeTruthy();
     expect(within(box).getByRole("switch", { name: en["tile.crypt.toggle"] })).toBeTruthy();
     expect(within(box).getByText(en["recovery.title"])).toBeTruthy();
   });

@@ -69,7 +69,6 @@ La carte **Connexion** :
 La carte **Chiffrement** :
 
 - Si le mot de passe chiffre ce que BombVault conserve lui-même, et les codes de récupération qui l'ouvrent sur une autre machine. Voir [Un seul mot de passe pour tout](configuration.md#one-password).
-- **Clé des sauvegardes** : la clé qui ouvre vos sauvegardes, affichée après un second clic.
 - **Chiffrer les sauvegardes**, activé par défaut.
 - **Kit de récupération** : **Ouvrir** mène à **Paramètres, Restauration**, où vous le téléchargez.
 

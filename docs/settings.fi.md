@@ -69,7 +69,6 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 **Salaus**-kortti:
 
 - Salaako salasana sen, mitä BombVault itse säilyttää, sekä palautuskoodit, jotka avaavat sen toisella koneella. Katso [Yksi salasana kaikkeen](configuration.md#one-password).
-- **Varmuuskopioiden avain**: avain, joka avaa varmuuskopiosi, näkyy toisen napsautuksen jälkeen.
 - **Salaa varmuuskopiot**, oletuksena päällä.
 - **Palautuspaketti**: **Avaa** vie kohtaan **Asetukset, Palautus**, josta lataat sen.
 

@@ -6598,8 +6598,119 @@ a.glim-version-number {
 .glim-select-item[data-highlighted]:not([data-disabled]) :is(.glim-select-glyph, .glim-select-check) { color: inherit; }
 .glim-select-item[data-state="checked"] { font-weight: 600; }
 .glim-select-item[data-disabled] { color: var(--stone-text-muted); cursor: default; }
+.glim-select-item [data-search] { color: var(--stone-text-sub); }
+.glim-combobox-hit { color: var(--stone-text); font-weight: 600; }
 .glim-select-check { display: inline-flex; color: var(--accent-glyph); }
 .glim-select-check:not([data-state="checked"]) { visibility: hidden; }
+
+/* GlimStone's MultiSelect: the field's shell with the picks as quiet pills
+   inside it, each with its own cross. A new pick fades in. */
+@layer components {
+  .glim-tags {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .glim-tags-control {
+    border-radius: var(--radius-control);
+    background-color: var(--field-rest);
+    color: var(--stone-text);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--btn-h);
+    padding: var(--space-2);
+    cursor: text;
+  }
+  .glim-tags-control:focus-within { background-color: var(--field-focus); }
+  @media (hover: hover) {
+    .glim-tags-control:hover:not(:focus-within, [data-disabled], [data-state="open"]) { background-color: var(--field-hover); }
+  }
+  .glim-tags-control[data-disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .glim-tag-item {
+    display: inline-flex;
+    min-width: 0;
+  }
+  .glim-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    max-width: 100%;
+    height: 1.375rem;
+    padding-inline: var(--space-4) var(--space-1);
+    border-radius: var(--radius-pill);
+    background-color: var(--field-rest);
+    color: var(--stone-text);
+    font-size: var(--text-subline);
+  }
+  .glim-tag[data-highlighted] {
+    background-color: var(--accent);
+    color: var(--accent-contrast);
+    translate: 0 -1px;
+    box-shadow: var(--elevation-control);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-tag { transition: translate var(--motion-shape-dur) var(--motion-spring), box-shadow var(--motion-shape-dur) var(--motion-ease), background-color var(--motion-content-dur) var(--motion-ease); }
+    .glim-tag-item { animation: glim-tag-in var(--motion-stagger-dur) var(--motion-ease); }
+  }
+  @keyframes glim-tag-in { from { opacity: 0; scale: 0.9; } }
+  .glim-tag-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .glim-tag-remove {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: var(--stone-text-sub);
+    cursor: pointer;
+  }
+  .glim-tag-remove svg {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+  .glim-tag[data-highlighted] .glim-tag-remove { color: inherit; }
+  @media (hover: hover) {
+    .glim-tag:not([data-highlighted]) .glim-tag-remove:hover {
+      background-color: var(--hover);
+      color: var(--stone-text);
+    }
+  }
+  .glim-tag-remove:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+  .glim-tags-input {
+    flex: 1;
+    min-width: 6rem;
+    height: 1.5rem;
+    padding-inline: var(--space-3);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-body);
+    outline: none;
+  }
+  .glim-tags-input::placeholder { color: var(--field-placeholder); }
+  /* A MultiSelect over a short list takes no typing, so it opens like a
+     select wherever the field is pressed and shows no caret. */
+  .glim-tags-control--pick,
+  .glim-tags-control--pick .glim-tags-input { cursor: pointer; }
+  .glim-tags-control--pick .glim-tags-input { caret-color: transparent; }
+}
+
 .glim-select-label {
   flex: 1;
   min-width: 0;
@@ -8229,7 +8340,7 @@ a.glim-version-number {
 }
 /* Outside the layer, as in GlimStone: a field shows its focus with its fill
    and caret, and the base ring would win otherwise. */
-.glim-input:focus-visible { outline: none; }
+:is(.glim-input, .glim-tags-input):focus-visible { outline: none; }
 
 /* GlimStone's sign-in parts (@glimstone/react's SignInCard, SignInTile and
    SignInReauthWindow) and what they draw inside: list rows, the accordion,

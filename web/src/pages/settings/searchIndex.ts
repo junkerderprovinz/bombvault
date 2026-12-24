@@ -377,8 +377,6 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       hint: "kit.encryptionHint",
       rows: [
         { key: "kit.recoveryCodes", hint: "kit.recoveryCodesHint" },
-        { key: "backupKey.title", hint: "backupKey.hint" },
-        { key: "backupKey.show" },
         { key: "tile.crypt.toggle", hint: "settings.encryptionHint" },
         { key: "recovery.title", hint: "recovery.rowHint" },
       ],

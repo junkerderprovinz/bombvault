@@ -69,7 +69,6 @@ Plex, Jellyfin ya da Emby yayın yaparken yükleme sınırını düşüren **Yay
 **Şifreleme** kartı:
 
 - Parolanın BombVault'un kendi tuttuklarını şifreleyip şifrelemediği ve bunları başka bir makinede açan kurtarma kodları. Bkz. [Her şey için tek parola](configuration.md#one-password).
-- **Yedek anahtarı**: yedeklerini açan anahtar, ikinci bir tıklamadan sonra gösterilir.
 - Varsayılan olarak açık **Yedekleri şifrele**.
 - **Kurtarma kiti**: **Aç** seni **Ayarlar, Geri yükleme** sayfasına götürür, kiti oradan indirirsin.
 

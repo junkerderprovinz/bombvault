@@ -69,7 +69,6 @@ The **Sign-in** card:
 The **Encryption** card:
 
 - Whether the password encrypts what BombVault keeps itself, and the recovery codes that open it on another machine. See [One password for everything](configuration.md#one-password).
-- **Backup key**: the key that opens your backups, shown after a second click.
 - **Encrypt backups**, on by default.
 - **Recovery kit**: **Open** leads to **Settings, Restore**, where you download it.
 

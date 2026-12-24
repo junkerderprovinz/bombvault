@@ -69,7 +69,6 @@ Die Karte **Anmeldung**:
 Die Karte **Verschlüsselung**:
 
 - Ob das Passwort verschlüsselt, was BombVault selbst speichert, und die Wiederherstellungscodes, die es auf einem anderen Rechner öffnen. Siehe [Ein Passwort für alles](configuration.md#one-password).
-- **Sicherungsschlüssel**: der Schlüssel, der deine Sicherungen öffnet, sichtbar nach einem zweiten Klick.
 - **Sicherungen verschlüsseln**, standardmäßig an.
 - **Recovery-Kit**: **Öffnen** führt zu **Einstellungen, Wiederherstellung**, dort lädst du es herunter.
 

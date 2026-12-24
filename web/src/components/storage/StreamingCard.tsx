@@ -1,109 +1,56 @@
-import { useId, useRef, useState } from "react";
+import { useId } from "react";
+import { componentText } from "@glimstone/core";
+import { MultiSelect } from "@glimstone/react/MultiSelect";
 import { useT } from "../../lib/i18n";
 import { useStreaming, type StreamingNumberKey, type StreamingState } from "../../lib/useStreaming";
 import { Card, ToggleRow } from "../../pages/settings/shared";
-import { SelectDot } from "../backups/SelectMark";
-import { Button } from "../Button";
-import { CheckList } from "../CheckList";
 import { UnitInput } from "../glim-local/UnitField";
+import { InfoBubble } from "../InfoBubble";
 import type { NumberFieldProps } from "../NumberField";
 import { RateField } from "../RateField";
-import { Rows, SettingRow } from "./rows";
+import { SettingRow } from "./rows";
 
-const NUMBER_FIELDS: { key: StreamingNumberKey; label: "streaming.threshold" | "streaming.limit" | "streaming.hold"; hint: "streaming.thresholdHint" | "streaming.limitHint" | "streaming.holdHint"; max: number }[] = [
-  { key: "thresholdMbit", label: "streaming.threshold", hint: "streaming.thresholdHint", max: 10000 },
-  { key: "limitKiB", label: "streaming.limit", hint: "streaming.limitHint", max: 10000000 },
-  { key: "holdMin", label: "streaming.hold", hint: "streaming.holdHint", max: 120 },
+const NUMBER_FIELDS: { key: StreamingNumberKey; label: "streaming.threshold" | "streaming.limit" | "streaming.hold"; hint: "streaming.thresholdHint" | "streaming.limitHint" | "streaming.holdHint"; max: number; width: string }[] = [
+  { key: "thresholdMbit", label: "streaming.threshold", hint: "streaming.thresholdHint", max: 10000, width: "not-pointer-coarse:[&_.glim-rate]:w-32!" },
+  { key: "limitKiB", label: "streaming.limit", hint: "streaming.limitHint", max: 10000000, width: "not-pointer-coarse:[&_.glim-rate]:w-40!" },
+  { key: "holdMin", label: "streaming.hold", hint: "streaming.holdHint", max: 120, width: "not-pointer-coarse:[&_.glim-rate]:w-32!" },
 ];
 
 /** StreamingFields are the media servers and the three numbers that say when
  *  a stream counts and how far a copy slows down for it. They rest while the
  *  throttle is off. */
-function StreamingFields({ t, state }: { t: ReturnType<typeof useT>["t"]; state: StreamingState }) {
-  const { cfg, candidates, setNumber, toggleServer } = state;
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const pickerRef = useRef<HTMLButtonElement>(null);
+function StreamingFields({ state }: { state: StreamingState }) {
+  const { t, lang } = useT();
+  const { cfg, candidates, setNumber, setServers } = state;
   const id = useId();
   if (!cfg) return null;
 
-  const byName = new Map(candidates.map((c) => [c.name, c]));
-  const chosen = cfg.mediaServers;
   const off = !cfg.enabled;
+  const gone = cfg.mediaServers.filter((name) => !candidates.some((c) => c.name === name));
+  const options = [
+    ...candidates.map((c) => ({ value: c.name, label: c.hostNetwork ? `${c.name} (${t("streaming.hostNetwork")})` : c.name })),
+    ...gone.map((name) => ({ value: name, label: `${name} (${t("containers.notInstalled")})` })),
+  ];
 
   return (
     <>
-      <>
-        <SettingRow label={t("streaming.servers")} hint={t("streaming.serversHint")}>
-        <div className="inline-block">
-          <button
-            ref={pickerRef}
-            type="button"
-            disabled={off}
-            aria-haspopup="listbox"
-            aria-expanded={pickerOpen}
-            onClick={() => setPickerOpen((v) => !v)}
-            className="flex items-center gap-2 w-64 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-xs text-stone-text hover:bg-hover disabled:bg-off disabled:text-off transition-colors text-start"
-          >
-            <span className="min-w-0 flex-1 truncate">{t("streaming.pick")}</span>
-            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true" className={`shrink-0 transition-transform ${pickerOpen ? "rotate-90" : "rtl:rotate-180"}`}>
-              <path fill="currentColor" d="M4 1.3 8.5 6 4 10.7Z" />
-            </svg>
-          </button>
-          <CheckList
-            open={pickerOpen}
-            onClose={() => setPickerOpen(false)}
-            triggerRef={pickerRef}
+      <SettingRow label={t("streaming.servers")} hint={t("streaming.serversHint")}>
+        <div className="w-96 max-w-full">
+          <MultiSelect
             label={t("streaming.servers")}
-            multiselectable
-          >
-            <>
-              {candidates.map((c) => {
-                const checked = chosen.includes(c.name);
-                return (
-                  <button
-                    key={c.name}
-                    type="button"
-                    role="option"
-                    aria-selected={checked}
-                    onClick={() => void toggleServer(c.name)}
-                    className={`flex items-center gap-2.5 w-full px-3 py-2 text-xs text-start transition-colors ${
-                      checked ? "bg-stone-surface3 text-stone-text" : "text-stone-textSub hover:bg-hover hover:text-stone-text"
-                    }`}
-                  >
-                    <SelectDot checked={checked} />
-                    <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                    {c.hostNetwork && <span className="shrink-0 text-caption text-statusWarn">{t("streaming.hostNetwork")}</span>}
-                  </button>
-                );
-              })}
-            </>
-          </CheckList>
+            hideLabel
+            options={options}
+            value={cfg.mediaServers}
+            onChange={(names) => void setServers(names)}
+            placeholder={t("streaming.pick")}
+            disabled={off}
+            text={componentText(lang).multiSelect}
+          />
         </div>
-        </SettingRow>
-        {chosen.length === 0 ? (
-          <p className="text-xs text-stone-textMuted">{t("streaming.none")}</p>
-        ) : (
-          <div className="flex flex-wrap gap-1.5">
-            {chosen.map((n) => (
-              <span key={n} className="inline-flex items-center gap-1.5 rounded-pill bg-stone-surface2 px-2 py-0.5 text-xs text-stone-textSub">
-                {n}
-                {byName.get(n)?.hostNetwork && <span className="text-caption text-statusWarn">{t("streaming.hostNetwork")}</span>}
-                {!byName.has(n) && <span className="text-caption text-statusFail">{t("containers.notInstalled")}</span>}
-                <Button
-                  label={t("streaming.remove").replace("{name}", n)}
-                  labelKey="streaming.remove"
-                  variant="chip"
-                  disabled={off}
-                  onClick={() => void toggleServer(n)}
-                />
-              </span>
-            ))}
-          </div>
-        )}
-      </>
+      </SettingRow>
 
-      <Rows>
-        {NUMBER_FIELDS.map(({ key, label, hint, max }) => {
+      <div className="flex flex-wrap gap-2">
+        {NUMBER_FIELDS.map(({ key, label, hint, max, width }) => {
           const field: NumberFieldProps = {
             id: `${id}-${key}`,
             min: 1,
@@ -111,19 +58,25 @@ function StreamingFields({ t, state }: { t: ReturnType<typeof useT>["t"]; state:
             disabled: off,
             value: cfg[key],
             onChange: (e) => setNumber(key, Math.min(max, Math.max(1, parseInt(e.target.value, 10) || 1))),
-            className: "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus disabled:bg-off disabled:text-off",
+            className: "rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well disabled:bg-off disabled:text-off",
           };
           return (
-            <SettingRow key={key} label={t(label)} hint={t(hint)} htmlFor={`${id}-${key}`}>
-              {key === "limitKiB" ? (
-                <RateField {...field} />
-              ) : (
-                <UnitInput {...field} unit={key === "holdMin" ? t("unitFields.unitMin") : "Mbit/s"} />
-              )}
-            </SettingRow>
+            <div
+              key={key}
+              data-search-row={t(label)}
+              className="flex min-w-fit max-w-full flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-(--radius-nested) bg-stone-surface2 px-3 py-2 max-md:basis-full"
+            >
+              <span className="flex items-center gap-1.5 text-sm text-stone-text">
+                <label htmlFor={field.id}>{t(label)}</label>
+                <InfoBubble tip={t(hint)} />
+              </span>
+              <span className={`ms-auto flex flex-wrap items-center justify-end gap-2 ${width}`}>
+                {key === "limitKiB" ? <RateField {...field} /> : <UnitInput {...field} unit={key === "holdMin" ? t("unitFields.unitMin") : "Mbit/s"} />}
+              </span>
+            </div>
           );
         })}
-      </Rows>
+      </div>
     </>
   );
 }
@@ -155,7 +108,7 @@ export function StreamingCard({ hueIndex }: { hueIndex: number }) {
           {t("streaming.now").replace("{name}", () => streaming)}
         </p>
       )}
-      <StreamingFields t={t} state={state} />
+      <StreamingFields state={state} />
     </Card>
   );
 }

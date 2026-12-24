@@ -4,12 +4,14 @@
 // guessing. The servers and the numbers rest while the throttle is off.
 import { afterEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { componentText } from "@glimstone/core";
 import { I18nProvider, en } from "../../lib/i18n";
 import { ToastProvider } from "../../lib/toast";
 import type { StreamingSettings } from "../../lib/api";
 
 const saved: StreamingSettings[] = [];
 let enabled = true;
+let mediaServers = ["plex"];
 let streamingNow = "";
 let refuse = false;
 
@@ -20,7 +22,7 @@ vi.mock("../../lib/api", async (importOriginal) => {
     getStreaming: () =>
       Promise.resolve({
         ok: true,
-        settings: { enabled, mediaServers: ["plex"], mediaServersAuto: true, thresholdMbit: 2, limitKiB: 512, holdMin: 5 },
+        settings: { enabled, mediaServers, mediaServersAuto: true, thresholdMbit: 2, limitKiB: 512, holdMin: 5 },
         candidates: [
           { name: "jellyfin", image: "jellyfin/jellyfin", hostNetwork: true },
           { name: "plex", image: "plexinc/pms-docker", hostNetwork: false },
@@ -48,27 +50,53 @@ async function renderCard() {
   });
 }
 
+const servers = () => screen.getByRole("combobox", { name: en["streaming.servers"] }) as HTMLInputElement;
+
+const cross = (server: string) => screen.getByRole("button", { name: componentText("en").multiSelect.remove(server) }) as HTMLButtonElement;
+
+async function openList() {
+  await act(async () => {
+    fireEvent.click(servers());
+  });
+}
+
 afterEach(() => {
   cleanup();
+  mediaServers = ["plex"];
   saved.length = 0;
   enabled = true;
   streamingNow = "";
   refuse = false;
 });
 
-it("shows the media servers picked by image name", async () => {
+it("shows the media servers picked by image name inside the field that picks them", async () => {
   await renderCard();
-  expect(screen.getByText("plex")).toBeTruthy();
-  expect(screen.queryByText(en["streaming.none"])).toBeNull();
+  const field = servers().closest('[data-glim="MultiSelect"]');
+  expect(field?.textContent).toContain("plex");
+  expect(field?.textContent).not.toContain("jellyfin");
+});
+
+it("asks for media servers in the field while none is picked", async () => {
+  mediaServers = [];
+  await renderCard();
+  expect(servers().placeholder).toBe(en["streaming.pick"]);
+});
+
+it("keeps a picked server that is no longer installed in the field, so it can be taken out", async () => {
+  mediaServers = ["emby", "plex"];
+  await renderCard();
+  await act(async () => {
+    fireEvent.click(cross(`emby (${en["containers.notInstalled"]})`));
+  });
+  expect(saved.at(-1)).toMatchObject({ mediaServers: ["plex"], mediaServersAuto: false });
 });
 
 it("shows the servers and the numbers at rest while the throttle is off", async () => {
   enabled = false;
   await renderCard();
-  expect(screen.getByText("plex")).toBeTruthy();
   const controls = [
-    screen.getByRole("button", { name: en["streaming.pick"] }),
-    screen.getByRole("button", { name: en["streaming.remove"].replace("{name}", "plex") }),
+    servers(),
+    cross("plex"),
     ...screen.getAllByRole("spinbutton"),
   ] as (HTMLButtonElement | HTMLInputElement)[];
   expect(controls).toHaveLength(5);
@@ -94,9 +122,7 @@ it("switching the throttle on keeps the picked servers automatic", async () => {
 
 it("choosing a server stores the list as a choice", async () => {
   await renderCard();
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: en["streaming.pick"] }));
-  });
+  await openList();
   const jellyfin = screen.getByRole("option", { name: /jellyfin/ });
   expect(jellyfin.textContent).toContain(en["streaming.hostNetwork"]);
   await act(async () => {
@@ -114,9 +140,7 @@ it("names the server whose stream slows the copies", async () => {
 it("takes back a server choice the server refused, so the next save leaves it out", async () => {
   await renderCard();
   refuse = true;
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: en["streaming.pick"] }));
-  });
+  await openList();
   await act(async () => {
     fireEvent.click(screen.getByRole("option", { name: /jellyfin/ }));
   });
@@ -130,9 +154,7 @@ it("takes back a server choice the server refused, so the next save leaves it ou
 
 it("marks the chosen servers in the list without a checkbox", async () => {
   await renderCard();
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: en["streaming.pick"] }));
-  });
+  await openList();
   expect(screen.getByRole("option", { name: /plex/ }).getAttribute("aria-selected")).toBe("true");
   expect(screen.getByRole("option", { name: /jellyfin/ }).getAttribute("aria-selected")).toBe("false");
   expect(document.querySelector('input[type="checkbox"]')).toBeNull();

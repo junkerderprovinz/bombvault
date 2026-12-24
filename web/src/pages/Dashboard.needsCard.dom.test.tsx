@@ -389,17 +389,9 @@ describe("NeedsCard", () => {
     window.removeEventListener("bv:settings-changed", settingsChanged);
   });
 
-  it("shows the backup key in the recovery kit row only after a second click", async () => {
+  it("offers the kit and no key of its own in the recovery kit row", () => {
     renderCard([{ is: "recoveryKit" }]);
     const row = within(screen.getByTestId("need-recovery-kit"));
-
-    fireEvent.click(row.getByRole("button", { name: en["backupKey.show"] }));
-    await act(async () => {});
-    expect(called("getBackupKey")).toHaveLength(0);
-
-    fireEvent.click(row.getByRole("button", { name: en["backupKey.ask"] }));
-    await act(async () => {});
-    expect(called("getBackupKey")).toHaveLength(1);
-    expect((row.getByLabelText(en["backupKey.field"]) as HTMLInputElement).value).toBe(Array(8).fill("0123abcd").join(" "));
+    expect(row.getAllByRole("button").map((b) => b.textContent)).toEqual([en["dbdump.download"], en["recovery.stored"]]);
   });
 });

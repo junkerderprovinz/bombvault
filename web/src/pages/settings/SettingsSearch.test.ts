@@ -140,7 +140,7 @@ describe("the settings index in English", () => {
     const { signInSwitch, encryptionCard } = componentText("en");
     for (const row of [en["signin.password"], en["signin.tile.twoFactor.title"], en["signin.tile.passkeys.title"], signInSwitch.label, en["signin.address.label"]])
       expect(where(row), row).toContain(`security: ${signInSwitch.title}`);
-    for (const row of [encryptionCard.codes, en["backupKey.title"], en["tile.crypt.toggle"], en["recovery.title"]])
+    for (const row of [encryptionCard.codes, en["tile.crypt.toggle"], en["recovery.title"]])
       expect(where(row), row).toContain(`security: ${encryptionCard.title}`);
   });
 

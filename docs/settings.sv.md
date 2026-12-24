@@ -69,7 +69,6 @@ Kortet **Inloggning**:
 Kortet **Kryptering**:
 
 - Om lösenordet krypterar det som BombVault själv sparar, och återställningskoderna som öppnar det på en annan maskin. Se [Ett lösenord för allt](configuration.md#one-password).
-- **Säkerhetskopieringsnyckel**: nyckeln som öppnar dina säkerhetskopior, visas efter ett andra klick.
 - **Kryptera säkerhetskopior**, på som standard.
 - **Återställningskit**: **Öppna** leder till **Inställningar, Återställning**, där du laddar ner det.
 

@@ -111,12 +111,10 @@ export function useStreaming(t: ReturnType<typeof useT>["t"]) {
     }, DEBOUNCE_MS);
   }
 
-  async function toggleServer(name: string) {
+  async function setServers(names: string[]) {
     const base = cfgRef.current;
     if (!base) return;
-    const servers = base.mediaServers.includes(name)
-      ? base.mediaServers.filter((n) => n !== name)
-      : [...base.mediaServers, name].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+    const servers = [...names].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
     if (await save({ mediaServers: servers, mediaServersAuto: false })) return;
     const reverted = cfgRef.current
       ? { ...cfgRef.current, mediaServers: base.mediaServers, mediaServersAuto: base.mediaServersAuto }
@@ -125,7 +123,7 @@ export function useStreaming(t: ReturnType<typeof useT>["t"]) {
     setCfg(reverted);
   }
 
-  return { cfg, failed, candidates, streaming, busy, shake, pulse, toggle, setNumber, toggleServer };
+  return { cfg, failed, candidates, streaming, busy, shake, pulse, toggle, setNumber, setServers };
 }
 
 export type StreamingState = ReturnType<typeof useStreaming>;

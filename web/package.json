@@ -23,6 +23,7 @@
     "@glimstone/core": "5.3.5",
     "@glimstone/react": "5.3.5",
     "@zag-js/accordion": "1.49.5",
+    "@zag-js/combobox": "1.49.5",
     "@zag-js/menu": "1.49.5",
     "@zag-js/react": "1.49.5",
     "@zag-js/select": "1.49.5",
