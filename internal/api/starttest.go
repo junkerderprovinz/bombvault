@@ -690,7 +690,7 @@ func methodFor(st dockercli.IsolatedState) string {
 
 func exitReason(st dockercli.IsolatedState) error {
 	if st.OOMKilled {
-		return fmt.Errorf("it ran out of memory (the limit is %d MiB)", startTestMemory>>20)
+		return fmt.Errorf("it ran out of memory (the limit is %d MB)", startTestMemory>>20)
 	}
 	return fmt.Errorf("it stopped with exit code %d", st.ExitCode)
 }

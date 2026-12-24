@@ -423,7 +423,8 @@ describe("the state of the entry", () => {
     progress({ key: "container:immich", phase: "backup", percent: 42, active: true });
     const before = mocks.getBackupItem.mock.calls.length;
     progress({ key: "container:immich", phase: "backup", percent: 100, active: false, finished: true });
-    await waitFor(() => expect(mocks.getBackupItem.mock.calls.length).toBeGreaterThan(before));
+    // A finished run stays on the page for 800 ms, close to waitFor's own limit.
+    await waitFor(() => expect(mocks.getBackupItem.mock.calls.length).toBeGreaterThan(before), { timeout: 5000 });
   });
 
   it("says of BombVault's own container why it has no backup and offers nothing else", async () => {

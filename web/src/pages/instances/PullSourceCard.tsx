@@ -3,8 +3,7 @@
 // to this disk. So a source card leads with its last result and not with a
 // live probe, and removing a source touches neither repository.
 import { useState, type CSSProperties } from "react";
-import { componentText } from "@glimstone/core";
-import { RateField } from "@glimstone/react/RateField";
+import { RateField } from "../../components/RateField";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
@@ -213,7 +212,6 @@ export function PullDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const { lang } = useT();
   const { push } = useToast();
   const [name, setName] = useState(initial?.name ?? "");
   const [repo, setRepo] = useState(initial?.repo ?? "");
@@ -372,7 +370,6 @@ export function PullDialog({
             aria-label={t("pull.limitDownload")}
             value={limitDownload}
             onChange={setLimitDownload}
-            text={componentText(lang).rateField}
           />
         </SettingRow>
       </Rows>

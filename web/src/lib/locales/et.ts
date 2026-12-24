@@ -5037,6 +5037,7 @@ const et: Partial<Translations> = {
   "whatsNew.phonePlans": "Telefonis saad teha oma ajakavad rakendustele, kaustadele või kogu telefonile. Üksikuid varukoopiaid saab kaitsta ja neile märkuse lisada.",
   "whatsNew.phoneNotices": "Telefon annab märku, kui varundus ebaõnnestus või on hilinenud. Iga teavituse liigi saab välja lülitada.",
   "whatsNew.shizukuForks": "Telefonirakendus töötab Shizuku ja selle nelja hargmikuga. Enda oma valid jaotises Seaded, Juurdepääs.",
+  "whatsNew.speedUnit": "Kiirusi näidatakse ühikus MB/s või Mbit/s, nagu soovid.",
   "whatsNew.moreAsButtons": "Telefonis avab Rohkem nuppude veeru, iga koha jaoks oma nupp.",
   "whatsNew.linuxDiskPartitions": "Linuxi töölauarakendus näitab Ketaste all iga ketta partitsioone.",
   "whatsNew.borgmaticImport": "Taastamise lehe tööde import loeb nüüd ka borgmaticu seadistust. Igast hoidlast saab töö oma kaustade, välistuste ja salvestuskohaga.",

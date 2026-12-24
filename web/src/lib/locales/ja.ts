@@ -5018,6 +5018,7 @@ const ja: Partial<Translations> = {
   "whatsNew.phonePlans": "スマートフォンでは、アプリ、フォルダー、または端末全体に独自のスケジュールを作れます。個々のバックアップは保護したり、メモを付けたりできます。",
   "whatsNew.phoneNotices": "バックアップが失敗したり予定を過ぎたりすると、スマートフォンが知らせます。通知は種類ごとにオフにできます。",
   "whatsNew.shizukuForks": "スマートフォンアプリは Shizuku と 4 つの派生版に対応しています。使うものは「設定」の「アクセス」で選びます。",
+  "whatsNew.speedUnit": "速度は MB/s と Mbit/s のどちらでも表示できます。",
   "whatsNew.moreAsButtons": "スマートフォンでは、その他を押すとボタンが縦に並び、場所ごとに 1 つずつ表示されます。",
   "whatsNew.linuxDiskPartitions": "Linux のデスクトップアプリは、ディスクでそれぞれのディスクのパーティションを表示します。",
   "whatsNew.borgmaticImport": "復元ページのジョブの取り込みで、borgmatic の設定も読めるようになりました。リポジトリごとに、フォルダー、除外、保存先を持つジョブになります。",

@@ -109,13 +109,13 @@ it("frees the servers and the numbers while the throttle is on", async () => {
   expect(numbers.map((n) => n.disabled)).toEqual([false, false, false]);
 });
 
-it("shows both rates in kB/s and takes no rate below what the server accepts", async () => {
+it("shows both rates in KB/s and takes no rate below what the server accepts", async () => {
   await renderCard();
   const threshold = screen.getByRole("spinbutton", { name: en["streaming.threshold"] }) as HTMLInputElement;
   const limit = screen.getByRole("spinbutton", { name: en["streaming.limit"] }) as HTMLInputElement;
   const unitOf = (field: HTMLInputElement) => document.getElementById(field.getAttribute("aria-describedby")!)?.textContent;
-  expect([threshold.value, unitOf(threshold)]).toEqual(["250", "kB/s"]);
-  expect([limit.value, unitOf(limit)]).toEqual(["512", "kB/s"]);
+  expect([threshold.value, unitOf(threshold)]).toEqual(["250", "KB/s"]);
+  expect([limit.value, unitOf(limit)]).toEqual(["512", "KB/s"]);
 
   fireEvent.change(limit, { target: { value: "" } });
   fireEvent.blur(limit);

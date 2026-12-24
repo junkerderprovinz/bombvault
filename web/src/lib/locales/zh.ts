@@ -5018,6 +5018,7 @@ const zh: Partial<Translations> = {
   "whatsNew.phonePlans": "在手机上，你可以为应用、文件夹或整部手机制定自己的计划。单个备份可以设为受保护，也可以添加备注。",
   "whatsNew.phoneNotices": "备份失败或逾期时，手机会通知你。每一类通知都可以单独关闭。",
   "whatsNew.shizukuForks": "手机应用支持 Shizuku 及其四个分支版本。在“设置”的“访问权限”中选择你使用的那个。",
+  "whatsNew.speedUnit": "速度可按你的喜好以 MB/s 或 Mbit/s 显示。",
   "whatsNew.moreAsButtons": "在手机上，点“更多”会展开一列按钮，每个位置对应一个按钮。",
   "whatsNew.linuxDiskPartitions": "Linux 桌面应用在“磁盘”下显示每块磁盘的分区。",
   "whatsNew.borgmaticImport": "恢复页面的任务导入现在也能读取 borgmatic 配置。每个仓库都会成为一个任务，带上它的文件夹、排除项和存储位置。",

@@ -5025,6 +5025,7 @@ const es: Partial<Translations> = {
   "whatsNew.phonePlans": "En el móvil puedes crear calendarios propios para apps, carpetas o el teléfono entero. Se pueden proteger copias sueltas y ponerles una nota.",
   "whatsNew.phoneNotices": "El móvil te avisa cuando una copia ha fallado o va con retraso. Puedes desactivar cada tipo de notificación.",
   "whatsNew.shizukuForks": "La app del móvil funciona con Shizuku y cuatro de sus forks. Eliges el tuyo en Ajustes, Acceso.",
+  "whatsNew.speedUnit": "Las velocidades se muestran en MB/s o en Mbit/s, como prefieras.",
   "whatsNew.moreAsButtons": "En el móvil, Más abre una columna de botones, uno para cada lugar.",
   "whatsNew.linuxDiskPartitions": "La aplicación de escritorio para Linux muestra las particiones de cada disco en Discos.",
   "whatsNew.borgmaticImport": "La importación de tareas en la página Restaurar también lee tu configuración de borgmatic. Cada repositorio se convierte en una tarea con sus carpetas, exclusiones y lugar de almacenamiento.",

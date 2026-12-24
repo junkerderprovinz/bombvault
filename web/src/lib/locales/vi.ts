@@ -5018,6 +5018,7 @@ const vi: Partial<Translations> = {
   "whatsNew.phonePlans": "Trên điện thoại, bạn có thể tạo lịch trình riêng cho ứng dụng, thư mục hoặc cả máy. Từng bản sao lưu có thể được bảo vệ và kèm ghi chú.",
   "whatsNew.phoneNotices": "Điện thoại báo cho bạn khi một lần sao lưu thất bại hoặc quá hạn. Bạn có thể tắt từng loại thông báo.",
   "whatsNew.shizukuForks": "Ứng dụng điện thoại hoạt động với Shizuku và bốn bản fork của nó. Bạn chọn bản của mình trong Cài đặt, Quyền truy cập.",
+  "whatsNew.speedUnit": "Tốc độ hiển thị theo MB/s hoặc Mbit/s, tùy bạn chọn.",
   "whatsNew.moreAsButtons": "Trên điện thoại, Thêm mở ra một cột nút, mỗi nút cho một nơi.",
   "whatsNew.linuxDiskPartitions": "Ứng dụng máy tính cho Linux hiển thị các phân vùng của từng ổ đĩa trong Ổ đĩa.",
   "whatsNew.borgmaticImport": "Tính năng nhập tác vụ trên trang Khôi phục giờ đọc được cả cấu hình borgmatic. Mỗi kho lưu trữ trở thành một tác vụ với thư mục, mục loại trừ và nơi lưu trữ của nó.",

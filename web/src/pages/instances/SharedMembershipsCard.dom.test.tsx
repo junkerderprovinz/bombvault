@@ -161,7 +161,7 @@ describe("SharedMembershipsCard", () => {
     ];
     await renderCard();
     const card = screen.getByRole("region", { name: "tower" });
-    expect(within(card).getByText(/^Holds 1\.2 kB\./)).toBeTruthy();
+    expect(within(card).getByText(/^Holds 1\.2 KB\./)).toBeTruthy();
     expect(within(card).getByText(en["shared.member.window"])).toBeTruthy();
     expect(within(card).queryByText(en["shared.member.windowUnknown"])).toBeNull();
   });

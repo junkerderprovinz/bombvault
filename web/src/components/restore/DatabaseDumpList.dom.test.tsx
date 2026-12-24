@@ -162,7 +162,7 @@ describe("the database dump list", () => {
     expect(screen.getByText("PostgreSQL")).toBeTruthy();
     expect(screen.getByText(filled("dbdump.versionLabel", { engine: "PostgreSQL", version: "16.4" }))).toBeTruthy();
     expect(document.body.textContent).toContain(filled("dbdump.databasesLine", { names: "immich" }));
-    expect(screen.getByText("2 kB")).toBeTruthy();
+    expect(screen.getByText("2 KB")).toBeTruthy();
   });
 
   it("offers nothing but delete on a damaged dump", async () => {

@@ -5037,6 +5037,7 @@ const lv: Partial<Translations> = {
   "whatsNew.phonePlans": "Tālrunī vari izveidot savus grafikus lietotnēm, mapēm vai visam tālrunim. Atsevišķas rezerves kopijas var aizsargāt un tām pievienot piezīmi.",
   "whatsNew.phoneNotices": "Tālrunis paziņo, kad dublēšana neizdevās vai kavējas. Katru paziņojumu veidu var izslēgt.",
   "whatsNew.shizukuForks": "Tālruņa lietotne darbojas ar Shizuku un četrām tā atzarām. Savu izvēlies sadaļā Iestatījumi, Piekļuve.",
+  "whatsNew.speedUnit": "Ātrumi redzami MB/s vai Mbit/s, kā vēlies.",
   "whatsNew.moreAsButtons": "Tālrunī Vēl atver pogu kolonnu, pa vienai katrai vietai.",
   "whatsNew.linuxDiskPartitions": "Linux darbvirsmas lietotne sadaļā Diski rāda katra diska nodalījumus.",
   "whatsNew.borgmaticImport": "Atjaunošanas lapas darbu imports tagad nolasa arī borgmatic konfigurāciju. Katra krātuve kļūst par darbu ar savām mapēm, izņēmumiem un glabāšanas vietu.",

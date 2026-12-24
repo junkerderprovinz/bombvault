@@ -5027,6 +5027,7 @@ const fi: Partial<Translations> = {
   "whatsNew.phonePlans": "Puhelimessa voit tehdä omia aikatauluja sovelluksille, kansioille tai koko puhelimelle. Yksittäisiä varmuuskopioita voi suojata ja niihin voi liittää muistiinpanon.",
   "whatsNew.phoneNotices": "Puhelin ilmoittaa, kun varmuuskopio on epäonnistunut tai myöhässä. Voit kytkeä jokaisen ilmoitustyypin pois.",
   "whatsNew.shizukuForks": "Puhelinsovellus toimii Shizukun ja neljän sen haaran kanssa. Omasi valitset kohdassa Asetukset, Käyttöoikeus.",
+  "whatsNew.speedUnit": "Nopeudet näkyvät yksikössä Mt/s tai Mbit/s, miten vain haluat.",
   "whatsNew.moreAsButtons": "Puhelimessa Lisää avaa painikkeiden sarakkeen, yhden jokaiselle paikalle.",
   "whatsNew.linuxDiskPartitions": "Linuxin työpöytäsovellus näyttää Levyt-sivulla jokaisen levyn osiot.",
   "whatsNew.borgmaticImport": "Palautussivun töiden tuonti lukee nyt myös borgmaticin asetukset. Jokaisesta tietovarastosta tulee työ kansioineen, poikkeuksineen ja tallennuspaikkoineen.",

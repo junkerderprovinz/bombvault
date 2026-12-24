@@ -317,7 +317,7 @@ describe("exclusion assistant size presentation", () => {
     });
 
     expect(suggestCalls).toEqual([undefined, "live"]);
-    expect(screen.getByText("1 kB")).toBeTruthy();
+    expect(screen.getByText("1 KB")).toBeTruthy();
     expect(screen.queryByText("Could not finish reading the backup index.")).toBeNull();
 
     // …and it must not then claim the container has never been backed up. The

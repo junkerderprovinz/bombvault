@@ -30,7 +30,7 @@ func validateIdle(v idleView) error {
 	case v.CPUPct < 1 || v.CPUPct > 3200:
 		return errors.New("the CPU limit for an idle app has to be between 1 and 3200 percent")
 	case v.NetKiB < minTrafficKiB || v.NetKiB > maxTrafficKiB:
-		return fmt.Errorf("the traffic limit for an idle app has to be between %d and %d kB/s", minTrafficKiB, maxTrafficKiB)
+		return fmt.Errorf("the traffic limit for an idle app has to be between %d and %d KB/s", minTrafficKiB, maxTrafficKiB)
 	case v.QuietMin < 1 || v.QuietMin > 60:
 		return errors.New("the quiet time for an idle app has to be between 1 and 60 minutes")
 	}

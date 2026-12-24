@@ -5037,6 +5037,7 @@ const lt: Partial<Translations> = {
   "whatsNew.phonePlans": "Telefone gali susikurti savus tvarkaraščius programėlėms, aplankams ar visam telefonui. Atskiras kopijas galima apsaugoti ir pridėti pastabą.",
   "whatsNew.phoneNotices": "Telefonas praneša, kai atsarginė kopija nepavyko arba vėluoja. Kiekvieną pranešimų rūšį gali išjungti.",
   "whatsNew.shizukuForks": "Telefono programėlė veikia su Shizuku ir keturiomis jo atšakomis. Savąją pasirenki skiltyje Nustatymai, Prieiga.",
+  "whatsNew.speedUnit": "Greitis rodomas MB/s arba Mbit/s, kaip nori.",
   "whatsNew.moreAsButtons": "Telefone Daugiau atveria mygtukų stulpelį, po vieną kiekvienai vietai.",
   "whatsNew.linuxDiskPartitions": "Linux darbalaukio programa skiltyje Diskai rodo kiekvieno disko skaidinius.",
   "whatsNew.borgmaticImport": "Atkūrimo puslapio užduočių importas dabar skaito ir borgmatic konfigūraciją. Kiekviena saugykla tampa užduotimi su savo aplankais, išimtimis ir saugojimo vieta.",

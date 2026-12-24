@@ -1,6 +1,6 @@
 import { componentText } from "@glimstone/core";
 import { MultiSelect } from "@glimstone/react/MultiSelect";
-import { RateField } from "@glimstone/react/RateField";
+import { RateField } from "../RateField";
 import { MAX_TRAFFIC_KIB, MIN_TRAFFIC_KIB } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useStreaming, type StreamingNumberKey, type StreamingState } from "../../lib/useStreaming";
@@ -68,7 +68,7 @@ function StreamingFields({ state }: { state: StreamingState }) {
                 {key === "holdMin" ? (
                   <UnitField {...field} min={min} max={max} label={t(label)} unit={t("unitFields.unitMin")} />
                 ) : (
-                  <RateField {...field} aria-label={t(label)} text={componentText(lang).rateField} />
+                  <RateField {...field} aria-label={t(label)} />
                 )}
               </span>
             </div>

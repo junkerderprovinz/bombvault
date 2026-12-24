@@ -5037,6 +5037,7 @@ const eu: Partial<Translations> = {
   "whatsNew.phonePlans": "Telefonoan zure plangintzak egin ditzakezu aplikazioetarako, karpetetarako edo telefono osorako. Babeskopia jakin batzuk babestu eta ohar bat erants diezaiekezu.",
   "whatsNew.phoneNotices": "Telefonoak abisatzen dizu babeskopia batek huts egin duenean edo atzeratuta dagoenean. Jakinarazpen mota bakoitza itzal dezakezu.",
   "whatsNew.shizukuForks": "Telefonoko aplikazioa Shizuku-rekin eta haren lau forkekin dabil. Zurea Ezarpenak, Sarbidea atalean aukeratzen duzu.",
+  "whatsNew.speedUnit": "Abiadurak MB/s edo Mbit/s unitatean agertzen dira, nahi duzun bezala.",
   "whatsNew.moreAsButtons": "Telefonoan, Gehiago botoien zutabe bat irekitzen du, toki bakoitzeko bat.",
   "whatsNew.linuxDiskPartitions": "Linuxeko mahaigaineko aplikazioak disko bakoitzaren partizioak erakusten ditu Diskoak atalean.",
   "whatsNew.borgmaticImport": "Leheneratze orriko lanen inportazioak borgmatic-en konfigurazioa ere irakurtzen du. Biltegi bakoitza lan bihurtzen da, bere karpeta, salbuespen eta biltegiratze-lekuarekin.",

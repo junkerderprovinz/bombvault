@@ -5037,6 +5037,7 @@ const id: Partial<Translations> = {
   "whatsNew.phonePlans": "Di ponsel Anda bisa membuat jadwal sendiri untuk aplikasi, folder, atau seluruh ponsel. Cadangan tertentu bisa dilindungi dan diberi catatan.",
   "whatsNew.phoneNotices": "Ponsel memberi tahu Anda saat pencadangan gagal atau terlambat. Setiap jenis notifikasi bisa dimatikan.",
   "whatsNew.shizukuForks": "Aplikasi ponsel bekerja dengan Shizuku dan empat fork-nya. Pilih milik Anda di Pengaturan, Akses.",
+  "whatsNew.speedUnit": "Kecepatan ditampilkan dalam MB/s atau Mbit/s, sesuai keinginan Anda.",
   "whatsNew.moreAsButtons": "Di ponsel, Lainnya membuka kolom tombol, satu untuk setiap tempat.",
   "whatsNew.linuxDiskPartitions": "Aplikasi desktop Linux menampilkan partisi setiap disk di bawah Disk.",
   "whatsNew.borgmaticImport": "Impor tugas di halaman Pemulihan kini juga membaca konfigurasi borgmatic. Setiap repositori menjadi tugas dengan folder, pengecualian, dan tempat penyimpanannya.",

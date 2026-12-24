@@ -5037,6 +5037,7 @@ const is: Partial<Translations> = {
   "whatsNew.phonePlans": "Í símanum geturðu búið til eigin áætlanir fyrir forrit, möppur eða allan símann. Hægt er að verja stök afrit og bæta athugasemd við þau.",
   "whatsNew.phoneNotices": "Síminn lætur þig vita þegar afritun mistekst eða er komin fram yfir tíma. Þú getur slökkt á hverri tegund tilkynninga.",
   "whatsNew.shizukuForks": "Símaforritið virkar með Shizuku og fjórum afleggjurum þess. Þú velur þinn undir Stillingar, Aðgangur.",
+  "whatsNew.speedUnit": "Hraði birtist í MB/s eða Mbit/s, eins og þú vilt.",
   "whatsNew.moreAsButtons": "Í síma opnar Meira dálk af hnöppum, einn fyrir hvern stað.",
   "whatsNew.linuxDiskPartitions": "Skjáborðsforritið fyrir Linux sýnir skiptingar hvers disks undir Diskar.",
   "whatsNew.borgmaticImport": "Innflutningur verka á endurheimtarsíðunni les nú líka stillingar borgmatic. Hver geymsla verður verk með möppum sínum, undantekningum og geymslustað.",

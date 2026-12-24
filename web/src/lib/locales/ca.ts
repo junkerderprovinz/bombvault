@@ -5037,6 +5037,7 @@ const ca: Partial<Translations> = {
   "whatsNew.phonePlans": "Al telèfon pots crear planificacions pròpies per a aplicacions, carpetes o tot el telèfon. Es poden protegir còpies concretes i posar-hi una nota.",
   "whatsNew.phoneNotices": "El telèfon t'avisa quan una còpia ha fallat o va amb retard. Pots desactivar cada tipus de notificació.",
   "whatsNew.shizukuForks": "L'aplicació del telèfon funciona amb Shizuku i quatre dels seus forks. Tries el teu a Configuració, Accés.",
+  "whatsNew.speedUnit": "Les velocitats es mostren en MB/s o en Mbit/s, com vulguis.",
   "whatsNew.moreAsButtons": "Al telèfon, Més obre una columna de botons, un per a cada lloc.",
   "whatsNew.linuxDiskPartitions": "L'aplicació d'escriptori per a Linux mostra les particions de cada disc a Discos.",
   "whatsNew.borgmaticImport": "La importació de tasques a la pàgina de restauració també llegeix la configuració de borgmatic. Cada repositori es converteix en una tasca amb les seves carpetes, exclusions i lloc d'emmagatzematge.",

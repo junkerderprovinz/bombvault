@@ -5028,6 +5028,7 @@ const ro: Partial<Translations> = {
   "whatsNew.phonePlans": "Pe telefon îți poți face propriile programări pentru aplicații, foldere sau tot telefonul. Copiile individuale pot fi protejate și pot primi o notă.",
   "whatsNew.phoneNotices": "Telefonul te anunță când o copie de rezervă a eșuat sau a întârziat. Poți dezactiva fiecare tip de notificare.",
   "whatsNew.shizukuForks": "Aplicația de pe telefon merge cu Shizuku și patru dintre fork-urile sale. Îl alegi pe al tău la Setări, Acces.",
+  "whatsNew.speedUnit": "Vitezele apar în MB/s sau în Mbit/s, cum preferi.",
   "whatsNew.moreAsButtons": "Pe telefon, Mai mult deschide o coloană de butoane, câte unul pentru fiecare loc.",
   "whatsNew.linuxDiskPartitions": "Aplicația desktop pentru Linux arată partițiile fiecărui disc la Discuri.",
   "whatsNew.borgmaticImport": "Importul de sarcini de pe pagina Restaurare citește acum și configurația borgmatic. Fiecare depozit devine o sarcină cu dosarele, excluderile și locul său de stocare.",

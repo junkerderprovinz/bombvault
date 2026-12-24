@@ -101,7 +101,7 @@ describe("the restore plan", () => {
     });
     expect(screen.getByText("1 new file")).toBeTruthy();
     expect(screen.getByText("2 files replaced")).toBeTruthy();
-    expect(screen.getByText("Needs 2 kB, 4 kB free.")).toBeTruthy();
+    expect(screen.getByText("Needs 2 KB, 4 KB free.")).toBeTruthy();
     expect(screen.queryByText("/mnt/user/appdata/plex/new.conf")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: en["restoreCheck.plan.showFiles"] }));
     const files = screen.getByRole("dialog", { name: en["restoreCheck.plan.title"] });

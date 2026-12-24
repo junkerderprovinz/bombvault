@@ -5027,6 +5027,7 @@ const it: Partial<Translations> = {
   "whatsNew.phonePlans": "Sul telefono puoi creare pianificazioni tue per app, cartelle o l'intero telefono. I singoli backup si possono proteggere e annotare con una nota.",
   "whatsNew.phoneNotices": "Il telefono ti avvisa quando un backup è fallito o è in ritardo. Puoi disattivare ogni tipo di notifica.",
   "whatsNew.shizukuForks": "L'app del telefono funziona con Shizuku e quattro dei suoi fork. Scegli il tuo in Impostazioni, Accesso.",
+  "whatsNew.speedUnit": "Le velocità si leggono in MB/s o in Mbit/s, come preferisci.",
   "whatsNew.moreAsButtons": "Sul telefono, Altro apre una colonna di pulsanti, uno per ogni posto.",
   "whatsNew.linuxDiskPartitions": "L'app desktop per Linux mostra le partizioni di ogni disco sotto Dischi.",
   "whatsNew.borgmaticImport": "L'importazione dei lavori nella pagina Ripristino legge anche la configurazione di borgmatic. Ogni repository diventa un lavoro con le sue cartelle, esclusioni e destinazione.",

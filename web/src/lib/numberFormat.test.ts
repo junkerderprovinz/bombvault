@@ -34,15 +34,15 @@ describe("numbers in the page's language", () => {
 
   it("falls back to English before a language is set", () => {
     pageIn("");
-    expect(humanBytes(1536)).toBe("1.5 kB");
+    expect(humanBytes(1536)).toBe("1.5 KB");
   });
 
   it("writes a speed in the units of a size", () => {
     pageIn("de");
-    expect(spaced(humanRate(512))).toBe("512 kB/s");
+    expect(spaced(humanRate(512))).toBe("512 KB/s");
     expect(spaced(humanRate(2560))).toBe("2,5 MB/s");
     pageIn("fr");
-    expect(spaced(humanRate(512))).toBe("512 ko/s");
+    expect(spaced(humanRate(512))).toBe("512 Ko/s");
   });
 
   it("names the unit of a number field the way sizes are written", () => {

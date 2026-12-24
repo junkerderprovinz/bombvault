@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-import { componentText } from "@glimstone/core";
-import { RateField } from "@glimstone/react/RateField";
+import { RateField } from "../../../components/RateField";
 import { replicateOffsite, testOffsite } from "../../../lib/api";
 import type { OffsiteDomain } from "../../../lib/useOffsiteTargets";
 import { DomainGlyph, Rows, SettingRow } from "../../../components/storage/rows";
@@ -158,7 +157,7 @@ function CopyRow({
 /** OffsiteCards hold every section's off-site copy and the limits all copies
  *  share. */
 export function OffsiteCards({ nextHue }: { nextHue: () => number }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const { settings, setSettings, savedBaseline, allTargets, save, debouncedSave, autoSaveToggle, fieldBusy, fieldShake } = useSettings();
 
   const [, setOffsiteSaveState] = useState<SaveState>("idle");
@@ -311,7 +310,6 @@ export function OffsiteCards({ nextHue }: { nextHue: () => number }) {
                     setSettings((prev) => (prev ? { ...prev, [key]: kb } : prev));
                     debouncedSave(key, () => void save({ [key]: kb } as Partial<Settings>, setLimSaveState, setLimSaveError));
                   }}
-                  text={componentText(lang).rateField}
                 />
               </SettingRow>
             ))}

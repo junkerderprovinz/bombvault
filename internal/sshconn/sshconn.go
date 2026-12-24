@@ -280,7 +280,7 @@ func (c *Conn) RunCapture(ctx context.Context, args ...string) (string, string, 
 // ErrStdoutCut is what RunCapture returns when stdout ran past its limit. The
 // trimmed output cannot show a cut that fell on a line boundary, so a caller
 // parsing a listing has to hear it from here.
-var ErrStdoutCut = errors.New("the output is larger than the 16 MiB capture limit")
+var ErrStdoutCut = errors.New("the output is larger than the 16 MB capture limit")
 
 // cappedBuffer keeps the first max bytes and reports the rest as written, so a
 // remote command that floods a stream neither fills the container's memory nor

@@ -412,7 +412,7 @@ func TestVMChanges(t *testing.T) {
 <disk device='disk'><source file='/mnt/user/domains/win/vdisk2.img'/><target dev='hdd'/></disk>
 <interface type='bridge'><mac address='52:54:00:aa:bb:cc'/><source bridge='br0.20'/></interface></devices></domain>`
 	want := []DefinitionChange{
-		{Field: "memory", Change: changeChanged, Backup: "8192 MiB", Now: "16384 MiB"},
+		{Field: "memory", Change: changeChanged, Backup: "8192 MB", Now: "16384 MB"},
 		{Field: "disk", Change: changeRemoved, Now: "hdd: /mnt/user/domains/win/vdisk2.img"},
 		{Field: "network", Change: changeAdded, Backup: "52:54:00:aa:bb:cc (br0)"},
 		{Field: "network", Change: changeRemoved, Now: "52:54:00:aa:bb:cc (br0.20)"},

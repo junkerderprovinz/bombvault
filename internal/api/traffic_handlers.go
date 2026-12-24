@@ -65,9 +65,9 @@ func applyStreamingView(cfg store.TrafficSettings, v streamingView) store.Traffi
 func validateStreaming(v streamingView) error {
 	switch {
 	case v.ThresholdKiB < minTrafficKiB || v.ThresholdKiB > maxTrafficKiB:
-		return fmt.Errorf("the streaming threshold has to be between %d and %d kB/s", minTrafficKiB, maxTrafficKiB)
+		return fmt.Errorf("the streaming threshold has to be between %d and %d KB/s", minTrafficKiB, maxTrafficKiB)
 	case v.LimitKiB < 1 || v.LimitKiB > 10_000_000:
-		return errors.New("the upload limit while streaming has to be between 1 and 10000000 kB/s")
+		return errors.New("the upload limit while streaming has to be between 1 and 10000000 KB/s")
 	case v.HoldMin < 1 || v.HoldMin > maxStreamHoldMin:
 		return fmt.Errorf("the wait after a stream has to be between 1 and %d minutes", maxStreamHoldMin)
 	case len(v.MediaServers) > 200:

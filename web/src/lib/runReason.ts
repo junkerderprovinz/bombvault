@@ -56,7 +56,7 @@ const DEFERRALS: { re: RegExp; key: TranslationKey; fill: (m: RegExpExecArray) =
   { re: /^(Plex|Jellyfin|Emby) did not answer$/, key: "runReason.deferredNoAnswer", fill: (m) => ({ values: { server: m[1] } }) },
   { re: /^(Plex|Jellyfin|Emby) has no API key set$/, key: "runReason.deferredNoKey", fill: (m) => ({ values: { server: m[1] } }) },
   {
-    re: /^the container sent (\d+) KiB\/s or more within the last (?:(\d+) minutes|1 minute)$/,
+    re: /^the container sent (\d+) Ki?B\/s or more within the last (?:(\d+) minutes|1 minute)$/,
     key: "runReason.deferredSending",
     fill: (m) => ({ count: Number(m[2] ?? 1), values: { rate: humanRate(Number(m[1])) } }),
   },

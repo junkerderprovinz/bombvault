@@ -58,7 +58,7 @@ func checkDataDirAside(dir string) error {
 		return fmt.Errorf("read the data folder %s: %w", dir, err)
 	}
 	if free, ferr := freeBytesOf(parent); ferr == nil && free < need {
-		return fmt.Errorf("the data folder %s is a mount of its own and its %d MiB are kept next to it, but %s has only %d MiB free",
+		return fmt.Errorf("the data folder %s is a mount of its own and its %d MB are kept next to it, but %s has only %d MB free",
 			dir, need>>20, parent, free>>20)
 	}
 	return nil

@@ -5027,6 +5027,7 @@ const nl: Partial<Translations> = {
   "whatsNew.phonePlans": "Op de telefoon maak je eigen planningen voor apps, mappen of de hele telefoon. Losse back-ups kun je beschermen en van een notitie voorzien.",
   "whatsNew.phoneNotices": "De telefoon meldt het als een back-up is mislukt of te laat is. Elk soort melding kun je uitzetten.",
   "whatsNew.shizukuForks": "De telefoonapp werkt met Shizuku en vier forks daarvan. Die van jou kies je onder Instellingen, Toegang.",
+  "whatsNew.speedUnit": "Snelheden staan in MB/s of in Mbit/s, net wat je wilt.",
   "whatsNew.moreAsButtons": "Op een telefoon opent Meer een kolom knoppen, een voor elke plek.",
   "whatsNew.linuxDiskPartitions": "De desktopapp voor Linux toont onder Schijven de partities van elke schijf.",
   "whatsNew.borgmaticImport": "De taakimport op de pagina Herstellen leest nu ook je borgmatic-configuratie. Elke repository wordt een taak met zijn mappen, uitsluitingen en opslagplaats.",

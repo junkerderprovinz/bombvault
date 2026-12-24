@@ -162,7 +162,7 @@ func (st *trafficState) setStreaming(who string, on bool, limitKiB int) {
 	}
 	switch {
 	case was == "" && who != "":
-		log.Printf("traffic: %s is streaming, off-site uploads slowed to %d KiB/s", who, limitKiB)
+		log.Printf("traffic: %s is streaming, off-site uploads slowed to %d KB/s", who, limitKiB)
 	case was != "" && who == "":
 		log.Print("traffic: streaming ended, off-site uploads back to their normal limit")
 	}

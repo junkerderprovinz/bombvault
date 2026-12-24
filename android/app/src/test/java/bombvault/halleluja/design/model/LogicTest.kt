@@ -126,7 +126,7 @@ class LogicTest {
     @Test
     fun sizesUseTheLargestFittingUnit() {
         assertEquals("0 B", sizeText(0, java.util.Locale.GERMANY))
-        assertEquals("2 kB", sizeText(2048, java.util.Locale.GERMANY))
+        assertEquals("2 KB", sizeText(2048, java.util.Locale.GERMANY))
         assertEquals("681 GB", sizeText(731_000_000_000L, java.util.Locale.GERMANY))
         assertEquals("1.5 GB", sizeText(1_610_612_736L, java.util.Locale.US))
         assertEquals("1,5 GB", sizeText(1_610_612_736L, java.util.Locale.GERMANY))

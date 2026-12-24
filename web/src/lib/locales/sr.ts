@@ -5022,6 +5022,7 @@ const sr: Partial<Translations> = {
   "whatsNew.phonePlans": "На телефону можеш да направиш своје распореде за апликације, фасцикле или цео телефон. Појединачне копије могу да се заштите и добију белешку.",
   "whatsNew.phoneNotices": "Телефон ти јавља кад копирање не успе или касни. Сваку врсту обавештења можеш да искључиш.",
   "whatsNew.shizukuForks": "Апликација на телефону ради са Shizuku и четири његова форка. Свој бираш у Подешавања, Приступ.",
+  "whatsNew.speedUnit": "Брзине се приказују у MB/s или у Mbit/s, како желиш.",
   "whatsNew.moreAsButtons": "На телефону Још отвара колону дугмади, по једно за свако место.",
   "whatsNew.linuxDiskPartitions": "Апликација за рачунар на Linuxu приказује партиције сваког диска под Дискови.",
   "whatsNew.borgmaticImport": "Uvoz poslova na stranici Vraćanje sada čita i konfiguraciju borgmatic-a. Svaki repozitorijum postaje posao sa svojim fasciklama, izuzecima i mestom skladištenja.",

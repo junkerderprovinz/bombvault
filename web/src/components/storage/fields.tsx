@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { componentText } from "@glimstone/core";
-import { RateField } from "@glimstone/react/RateField";
-import { useT } from "../../lib/i18n";
+import { RateField } from "../RateField";
 import { useDebouncedSave } from "../../lib/useDebouncedSave";
 import { UnitInput } from "../glim-local/UnitField";
 import { NumberField } from "../NumberField";
@@ -31,7 +29,6 @@ export function NumberSetting({
   /** What the count is in, shown inside the field. */
   unit?: string;
 }) {
-  const { lang } = useT();
   const [draft, setDraft] = useState(value);
   const [seen, setSeen] = useState(value);
   const { debouncedSave } = useDebouncedSave();
@@ -43,7 +40,7 @@ export function NumberSetting({
     setDraft(next);
     debouncedSave(() => onCommit(next));
   }
-  if (rate) return <RateField aria-label={label} value={draft} onChange={change} text={componentText(lang).rateField} disabled={disabled} />;
+  if (rate) return <RateField aria-label={label} value={draft} onChange={change} disabled={disabled} />;
   return (
     <UnitInput
       min={0}

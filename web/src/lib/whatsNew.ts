@@ -75,6 +75,13 @@ export const RELEASES: Release[] = [
       { id: "phone-plans", text: "whatsNew.phonePlans" },
       { id: "phone-notices", text: "whatsNew.phoneNotices" },
       { id: "shizuku-forks", text: "whatsNew.shizukuForks" },
+      {
+        id: "speed-unit",
+        page: "/settings/look",
+        where: ["nav.settings", "settings.tab.look"],
+        way: ["/settings", "/settings/look"],
+        text: "whatsNew.speedUnit",
+      },
     ],
   },
   {

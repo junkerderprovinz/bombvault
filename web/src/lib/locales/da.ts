@@ -5027,6 +5027,7 @@ const da: Partial<Translations> = {
   "whatsNew.phonePlans": "På telefonen kan du lave dine egne tidsplaner for apps, mapper eller hele telefonen. Enkelte sikkerhedskopier kan beskyttes og få en note.",
   "whatsNew.phoneNotices": "Telefonen giver besked, når en sikkerhedskopi er mislykket eller forsinket. Du kan slå hver slags meddelelse fra.",
   "whatsNew.shizukuForks": "Telefonappen virker med Shizuku og fire af dens forks. Du vælger din under Indstillinger, Adgang.",
+  "whatsNew.speedUnit": "Hastigheder vises i MB/s eller i Mbit/s, som du vil.",
   "whatsNew.moreAsButtons": "På en telefon åbner Mere en søjle af knapper, én for hvert sted.",
   "whatsNew.linuxDiskPartitions": "Skrivebordsappen til Linux viser hver disks partitioner under Diske.",
   "whatsNew.borgmaticImport": "Jobimporten på siden Gendan læser nu også din borgmatic-konfiguration. Hvert repository bliver et job med dets mapper, undtagelser og lagersted.",

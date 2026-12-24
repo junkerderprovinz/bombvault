@@ -8,6 +8,8 @@ import { I18nProvider, en } from "../lib/i18n";
 import { ToastProvider } from "../lib/toast";
 import type { Settings } from "../lib/api";
 import { LABEL_MODES } from "../lib/controls";
+import { collect } from "../lib/displayPrefs";
+import { humanRate } from "../lib/numberFormat";
 import { componentText } from "@glimstone/core";
 
 function baseSettings(over: Partial<Settings> = {}): Settings {
@@ -259,5 +261,21 @@ it.each(["look", "general", "schedules", "system"])("draws no line between the r
       if (el.closest("ul")) continue;
       expect(LINE.test(el.getAttribute("class") ?? ""), `${card.dataset.searchCard}: ${el.className}`).toBe(false);
     }
+  }
+});
+
+it("shows speeds in megabits once that is chosen, and keeps the choice", async () => {
+  try {
+    await renderAt("/settings/look");
+    const text = componentText("en").speedUnit;
+    const strip = await screen.findByRole("tablist", { name: text.label });
+    expect(within(strip).getByRole("tab", { name: "MB/s" }).getAttribute("aria-selected")).toBe("true");
+    expect(humanRate(512)).toBe("512 KB/s");
+    await act(async () => within(strip).getByRole("tab", { name: "Mbit/s" }).click());
+    expect(within(strip).getByRole("tab", { name: "Mbit/s" }).getAttribute("aria-selected")).toBe("true");
+    expect(humanRate(512)).toBe("4.2 Mbit/s");
+    expect(collect()["bv-speed-unit"]).toBe("bits");
+  } finally {
+    localStorage.removeItem("bv-speed-unit");
   }
 });

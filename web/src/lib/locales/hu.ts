@@ -5028,6 +5028,7 @@ const hu: Partial<Translations> = {
   "whatsNew.phonePlans": "A telefonon saját ütemezéseket készíthetsz alkalmazásokhoz, mappákhoz vagy az egész telefonhoz. Egyes mentések védhetők és megjegyzéssel láthatók el.",
   "whatsNew.phoneNotices": "A telefon szól, ha egy mentés nem sikerült vagy késik. Minden értesítésfajtát külön kikapcsolhatsz.",
   "whatsNew.shizukuForks": "A telefonos alkalmazás a Shizukuval és annak négy forkjával működik. A sajátodat a Beállítások, Hozzáférés alatt választod ki.",
+  "whatsNew.speedUnit": "A sebességek MB/s-ban vagy Mbit/s-ban jelennek meg, ahogy szeretnéd.",
   "whatsNew.moreAsButtons": "Telefonon a Több gombok oszlopát nyitja meg, minden helyhez egyet.",
   "whatsNew.linuxDiskPartitions": "A Linuxos asztali alkalmazás a Lemezek alatt megmutatja az egyes lemezek partícióit.",
   "whatsNew.borgmaticImport": "A Visszaállítás oldal feladatimportja mostantól a borgmatic konfigurációját is beolvassa. Minden tárolóból feladat lesz a mappáival, kivételeivel és tárolási helyével.",

@@ -5025,6 +5025,7 @@ const cs: Partial<Translations> = {
   "whatsNew.phonePlans": "V telefonu si můžeš vytvořit vlastní plány pro aplikace, složky nebo celý telefon. Jednotlivé zálohy jde chránit a připsat k nim poznámku.",
   "whatsNew.phoneNotices": "Telefon ti dá vědět, když záloha selže nebo je po termínu. Každý druh oznámení můžeš vypnout.",
   "whatsNew.shizukuForks": "Mobilní aplikace funguje se Shizuku a čtyřmi jeho forky. Ten svůj vybereš v Nastavení, Přístup.",
+  "whatsNew.speedUnit": "Rychlosti se zobrazují v MB/s nebo v Mbit/s, jak chceš.",
   "whatsNew.moreAsButtons": "V telefonu Více otevře sloupec tlačítek, po jednom pro každé místo.",
   "whatsNew.linuxDiskPartitions": "Desktopová aplikace pro Linux ukazuje v Discích oddíly každého disku.",
   "whatsNew.borgmaticImport": "Import úloh na stránce Obnovení nyní čte i konfiguraci borgmatic. Z každého repozitáře je úloha s jeho složkami, výjimkami a úložištěm.",

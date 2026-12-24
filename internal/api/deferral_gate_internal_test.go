@@ -146,7 +146,7 @@ func TestTheTrafficGateDefersWhileTheContainerSends(t *testing.T) {
 		want  string
 	}{
 		{"after 20 seconds of readings", 3, 10, "traffic for less than 1 minute"},
-		{"while it sends", 12, 50_000_000, "sent 100 KiB/s or more within the last 1 minute"},
+		{"while it sends", 12, 50_000_000, "sent 100 KB/s or more within the last 1 minute"},
 		{"after a quiet minute", 12, 1_000, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

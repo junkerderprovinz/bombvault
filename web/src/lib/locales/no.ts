@@ -5027,6 +5027,7 @@ const no: Partial<Translations> = {
   "whatsNew.phonePlans": "På telefonen kan du lage egne tidsplaner for apper, mapper eller hele telefonen. Enkelte sikkerhetskopier kan beskyttes og få et notat.",
   "whatsNew.phoneNotices": "Telefonen sier fra når en sikkerhetskopi mislyktes eller er forsinket. Du kan slå av hver type varsel.",
   "whatsNew.shizukuForks": "Telefonappen virker med Shizuku og fire av forkene. Du velger din under Innstillinger, Tilgang.",
+  "whatsNew.speedUnit": "Hastigheter vises i MB/s eller i Mbit/s, som du vil.",
   "whatsNew.moreAsButtons": "På en telefon åpner Mer en kolonne med knapper, én for hvert sted.",
   "whatsNew.linuxDiskPartitions": "Skrivebordsappen for Linux viser partisjonene til hver disk under Disker.",
   "whatsNew.borgmaticImport": "Jobbimporten på Gjenopprett-siden leser nå også borgmatic-konfigurasjonen din. Hvert repository blir en jobb med sine mapper, unntak og lagringssted.",

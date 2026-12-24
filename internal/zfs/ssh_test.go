@@ -70,7 +70,7 @@ func TestSSHHostRefusesACutListing(t *testing.T) {
 	} {
 		err := list()
 		var ce *CmdError
-		if !errors.As(err, &ce) || ce.Code != "zfs-error" || !strings.Contains(err.Error(), "16 MiB") {
+		if !errors.As(err, &ce) || ce.Code != "zfs-error" || !strings.Contains(err.Error(), "16 MB") {
 			t.Errorf("%s of a cut listing = %v, want a zfs-error naming the limit", name, err)
 		}
 	}

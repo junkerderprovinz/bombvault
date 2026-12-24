@@ -392,10 +392,10 @@ func DeferredNoAnswer(server string) string { return server + " did not answer" 
 // DeferredNoKey is a Jellyfin or Emby without its API key.
 func DeferredNoKey(server string) string { return server + " has no API key set" }
 
-// DeferredSending is a container that sent kib KiB/s or more within the last
+// DeferredSending is a container that sent kib KB/s or more within the last
 // minutes.
 func DeferredSending(kib, minutes int) string {
-	return fmt.Sprintf("the container sent %d KiB/s or more within the last %s", kib, minutesText(minutes))
+	return fmt.Sprintf("the container sent %d KB/s or more within the last %s", kib, minutesText(minutes))
 }
 
 // DeferredMeasuring is a container BombVault has watched for less than the

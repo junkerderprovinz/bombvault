@@ -5025,6 +5025,7 @@ const pl: Partial<Translations> = {
   "whatsNew.phonePlans": "W telefonie możesz tworzyć własne harmonogramy dla aplikacji, folderów lub całego telefonu. Pojedyncze kopie można chronić i dodać do nich notatkę.",
   "whatsNew.phoneNotices": "Telefon daje znać, gdy kopia się nie udała lub jest spóźniona. Każdy rodzaj powiadomień możesz wyłączyć.",
   "whatsNew.shizukuForks": "Aplikacja w telefonie działa z Shizuku i czterema jego forkami. Swój wybierzesz w Ustawienia, Dostęp.",
+  "whatsNew.speedUnit": "Prędkości widać w MB/s albo w Mbit/s, jak wolisz.",
   "whatsNew.moreAsButtons": "Na telefonie Więcej otwiera kolumnę przycisków, po jednym dla każdego miejsca.",
   "whatsNew.linuxDiskPartitions": "Aplikacja desktopowa na Linuksa pokazuje w Dyskach partycje każdego dysku.",
   "whatsNew.borgmaticImport": "Import zadań na stronie Przywracanie czyta teraz także konfigurację borgmatic. Każde repozytorium staje się zadaniem z jego folderami, wykluczeniami i miejscem przechowywania.",

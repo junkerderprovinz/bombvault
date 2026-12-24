@@ -26,6 +26,7 @@ const KEYS = [
   "bv-labels-sidebar",
   "bv-labels-tabs",
   "bv-lang",
+  "bv-speed-unit",
   // The order of the Settings tiles, which a reader arranges once for good.
   "bombvault.settingsOrder",
   // Which Settings pages also sit in the sidebar.

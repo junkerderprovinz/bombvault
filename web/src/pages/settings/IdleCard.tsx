@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { componentText } from "@glimstone/core";
-import { RateField } from "@glimstone/react/RateField";
+import { RateField } from "../../components/RateField";
 import { UnitField } from "../../components/glim-local/UnitField";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { MAX_TRAFFIC_KIB, MIN_TRAFFIC_KIB, getIdle, setIdle } from "../../lib/api";
@@ -21,7 +20,6 @@ const FIELDS: { key: keyof IdleSettings; label: TranslationKey; hint?: Translati
 // backup waits for that.
 export function IdleCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hueIndex?: number }) {
   const { push } = useToast();
-  const { lang } = useT();
   const [cfg, setCfg] = useState<IdleSettings | null>(null);
   const [failed, setFailed] = useState(false);
   const cfgRef = useRef<IdleSettings | null>(null);
@@ -86,7 +84,7 @@ export function IdleCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hue
           return (
             <SettingRow key={key} label={t(label)} hint={hint ? t(hint) : undefined}>
               {key === "netKiB" ? (
-                <RateField {...field} aria-label={t(label)} text={componentText(lang).rateField} />
+                <RateField {...field} aria-label={t(label)} />
               ) : (
                 <UnitField {...field} min={min} max={max} label={t(label)} unit={key === "cpuPct" ? "%" : t("unitFields.unitMin")} />
               )}

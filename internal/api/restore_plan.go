@@ -510,7 +510,7 @@ func vmChanges(backupXML, liveXML string) []DefinitionChange {
 	return out
 }
 
-// memoryText spells the domain's memory in MiB, whatever unit it was written in.
+// memoryText spells the domain's memory in MB, whatever unit it was written in.
 func memoryText(d domainShape) string {
 	kib := d.Memory.Value
 	switch strings.ToLower(d.Memory.Unit) {
@@ -521,7 +521,7 @@ func memoryText(d domainShape) string {
 	case "g", "gib":
 		kib *= 1024 * 1024
 	}
-	return strconv.FormatInt(kib/1024, 10) + " MiB"
+	return strconv.FormatInt(kib/1024, 10) + " MB"
 }
 
 func diskList(d domainShape) []string {

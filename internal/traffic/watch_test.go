@@ -62,7 +62,7 @@ func TestTrafficBelowTheThresholdIsNoStream(t *testing.T) {
 	w := NewWatch(time.Hour, 30*time.Second)
 	last := feed(w, "plex", 4, 0.1, 100_000)
 	if _, on := w.Streaming(StreamRule{Servers: []string{"plex"}, Threshold: 250_000, Hold: time.Minute}, last); on {
-		t.Fatal("10 kB/s counted as a stream")
+		t.Fatal("10 KB/s counted as a stream")
 	}
 }
 

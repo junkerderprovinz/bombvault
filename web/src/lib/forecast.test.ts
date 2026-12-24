@@ -104,7 +104,7 @@ describe("humanBytes", () => {
     expect(humanBytes(0)).toBe("0 byte");
     expect(humanBytes(-5)).toBe("0 byte");
     expect(humanBytes(512)).toBe("512 byte");
-    expect(humanBytes(1536)).toBe("1.5 kB");
+    expect(humanBytes(1536)).toBe("1.5 KB");
     expect(humanBytes(2 * GIB)).toBe("2 GB");
   });
 });

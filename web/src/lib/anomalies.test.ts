@@ -120,7 +120,7 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
       details: { collapse: true },
     }),
     "anomaly.sentence.sourceCollapse",
-    ["plex", "1 kB", "40 GB"],
+    ["plex", "1 KB", "40 GB"],
   ],
   [
     "a draining source",
@@ -155,7 +155,7 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
       details: { collapse: true },
     }),
     "anomaly.sentence.dumpCollapse",
-    ["plex", "2 kB", "900 MB"],
+    ["plex", "2 KB", "900 MB"],
   ],
   [
     "a shrunken dump",
@@ -359,7 +359,7 @@ describe("anomalySentence", () => {
     expect(anomalySentence(dump, t, "en")).toBe(
       en["anomaly.sentence.dumpShrink"]
         .replace("{name}", "plex")
-        .replace("{current}", isolateValue("1 kB"))
+        .replace("{current}", isolateValue("1 KB"))
         .replace("{typical}", isolateValue("1 GB"))
     );
   });
@@ -368,7 +368,7 @@ describe("anomalySentence", () => {
   it("keeps each figure in one piece inside right-to-left prose", () => {
     const shrink = view({ metric: "source_bytes_shrink", observed: 1024, expected: 1024 ** 3 });
     const sentence = anomalySentence(shrink, t, "en");
-    expect(sentence).toContain(isolateValue("1 kB"));
+    expect(sentence).toContain(isolateValue("1 KB"));
     expect(sentence).toContain(isolateValue("1 GB"));
     const files = view({ metric: "source_files_shrink", observed: 0, expected: 2057 });
     expect(anomalySentence(files, t, "en")).toContain(isolateLtr("2,057"));

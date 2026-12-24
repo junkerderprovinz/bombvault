@@ -5027,6 +5027,7 @@ const pt: Partial<Translations> = {
   "whatsNew.phonePlans": "No telemóvel podes criar agendamentos teus para aplicações, pastas ou o telemóvel inteiro. Cópias individuais podem ser protegidas e receber uma nota.",
   "whatsNew.phoneNotices": "O telemóvel avisa quando uma cópia falhou ou está atrasada. Podes desligar cada tipo de notificação.",
   "whatsNew.shizukuForks": "A app do telemóvel funciona com o Shizuku e quatro dos seus forks. Escolhes o teu em Ajustes, Acesso.",
+  "whatsNew.speedUnit": "As velocidades aparecem em MB/s ou em Mbit/s, como preferires.",
   "whatsNew.moreAsButtons": "No telemóvel, Mais abre uma coluna de botões, um para cada lugar.",
   "whatsNew.linuxDiskPartitions": "A aplicação de ambiente de trabalho para Linux mostra as partições de cada disco em Discos.",
   "whatsNew.borgmaticImport": "A importação de tarefas na página Restaurar também lê a tua configuração do borgmatic. Cada repositório vira uma tarefa com as suas pastas, exclusões e local de armazenamento.",

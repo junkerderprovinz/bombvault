@@ -5037,6 +5037,7 @@ const gl: Partial<Translations> = {
   "whatsNew.phonePlans": "No teléfono podes crear planificacións propias para aplicacións, cartafoles ou o teléfono enteiro. Pódense protexer copias soltas e poñerlles unha nota.",
   "whatsNew.phoneNotices": "O teléfono avísate cando unha copia fallou ou vai con atraso. Podes desactivar cada tipo de notificación.",
   "whatsNew.shizukuForks": "A app do teléfono funciona con Shizuku e catro dos seus forks. Escolles o teu en Axustes, Acceso.",
+  "whatsNew.speedUnit": "As velocidades móstranse en MB/s ou en Mbit/s, como prefiras.",
   "whatsNew.moreAsButtons": "No móbil, Máis abre unha columna de botóns, un para cada lugar.",
   "whatsNew.linuxDiskPartitions": "A aplicación de escritorio para Linux mostra as particións de cada disco en Discos.",
   "whatsNew.borgmaticImport": "A importación de tarefas na páxina Restaurar tamén le a configuración de borgmatic. Cada repositorio convértese nunha tarefa cos seus cartafoles, exclusións e lugar de almacenamento.",

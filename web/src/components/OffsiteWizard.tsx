@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type Ref } from "react";
-import { componentText } from "@glimstone/core";
 import { NumberField } from "@glimstone/react/NumberField";
-import { RateField } from "@glimstone/react/RateField";
+import { RateField } from "./RateField";
 import type { Settings, DeploySnippetData, PrimaryRemoteConfig, OffsiteDomain } from "../lib/api";
 import {
   deploySnippet,
@@ -835,7 +834,6 @@ export function OffsiteWizard({
                   setPLimitUpload(kb);
                   debounced("pLimitUpload", () => void persistPrimarySafety({ limitUpload: kb }));
                 }}
-                text={componentText(lang).rateField}
               />
             </SettingRow>
             <SettingRow label={t("settings.limitDownload")}>
@@ -846,7 +844,6 @@ export function OffsiteWizard({
                   setPLimitDownload(kb);
                   debounced("pLimitDownload", () => void persistPrimarySafety({ limitDownload: kb }));
                 }}
-                text={componentText(lang).rateField}
               />
             </SettingRow>
             <SettingRow label={t("offsite.retention.budget")} note={t("offsite.retention.budgetNote")} hint={t("settings.primaryRemote.budgetHint")} htmlFor="offsite-wizard-budget-primary">

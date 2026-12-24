@@ -1,3 +1,4 @@
+import { componentText, speedUnitItems, type SpeedUnit } from "@glimstone/core";
 import { useRef, useState, type ReactNode } from "react";
 import { AccentCard, IconResetArrow, ToneRow, ToneStrengthRow } from "../AccentCard";
 import { OledRow, ThemePicker } from "../ThemeCard";
@@ -63,6 +64,7 @@ import {
   type Layout,
   type Light,
 } from "../../../lib/look";
+import { setSpeedUnit, useSpeedUnit } from "../../../lib/speedUnit";
 import { LABEL_GLYPHS } from "../../../components/labelGlyphs";
 import { Selector } from "../../../components/Selector";
 import { Card, ToggleRow, hueCounter } from "../shared";
@@ -130,7 +132,9 @@ function PaletteSwatch({
 }
 
 export function LookPage() {
-  const { t } = useT();
+  const { t, lang } = useT();
+  const speedText = componentText(lang).speedUnit;
+  const speedUnit = useSpeedUnit();
   const { quiet, setQuiet } = useToast();
   const order = useSettingsOrder();
   const orderIsDefault = orderPages(order).every((p, i) => p.id === SETTINGS_PAGES[i].id);
@@ -203,6 +207,17 @@ export function LookPage() {
         <Rows>
           <SettingRow label={t("language.label")}>
             <LanguagePicker t={t} />
+          </SettingRow>
+          <SettingRow label={speedText.label} hint={speedText.info}>
+            <Selector
+              items={speedUnitItems(speedText)}
+              label={speedText.label}
+              newId="speed-unit"
+              select="one"
+              active={speedUnit}
+              onChange={(id) => setSpeedUnit(id as SpeedUnit)}
+              inline
+            />
           </SettingRow>
           <SettingRow label={t("settings.theme")}>
             <ThemePicker t={t} />

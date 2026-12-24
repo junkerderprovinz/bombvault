@@ -1,6 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { componentText } from "@glimstone/core";
-import { RateField } from "@glimstone/react/RateField";
+import { RateField } from "../RateField";
 import { setDeferral, type ActivityPreset, type AtDeadline, type DeferralPatch, type DeferralPolicy, type DeferredBackup } from "../../lib/api";
 import { deferralSentence } from "../../lib/deferral";
 import { useT } from "../../lib/i18n";
@@ -83,7 +82,7 @@ export function DeferralCard({
   waiting?: DeferredBackup;
   hueIndex: number;
 }) {
-  const { t, lang } = useT();
+  const { t } = useT();
   const { push } = useToast();
   const { debouncedSave } = useDebouncedSave();
   const reveal = useReveal();
@@ -225,7 +224,6 @@ export function DeferralCard({
                   setLastKiB(kib);
                   change({ netKiB: kib });
                 }}
-                text={componentText(lang).rateField}
               />
             </SettingRow>
             <SettingRow label={t("unitFields.netMin")} hint={t("deferral.netMinHint")} htmlFor={`${uid}-netmin`} narrow>

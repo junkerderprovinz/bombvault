@@ -90,7 +90,7 @@ fun keyGroups(key: String): List<String> = key.chunked(8)
 
 fun sizeText(bytes: Long, locale: Locale): String {
     if (bytes < 1024) return "$bytes B"
-    val units = listOf("kB", "MB", "GB", "TB")
+    val units = listOf("KB", "MB", "GB", "TB")
     var value = bytes.toDouble()
     var unit = -1
     while (value >= 1024 && unit < units.lastIndex) {

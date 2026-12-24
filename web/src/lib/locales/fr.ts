@@ -5027,6 +5027,7 @@ const fr: Partial<Translations> = {
   "whatsNew.phonePlans": "Sur le téléphone, vous pouvez créer vos propres plannings pour des applications, des dossiers ou tout le téléphone. Des sauvegardes isolées peuvent être protégées et recevoir une note.",
   "whatsNew.phoneNotices": "Le téléphone vous prévient quand une sauvegarde a échoué ou est en retard. Vous pouvez désactiver chaque type de notification.",
   "whatsNew.shizukuForks": "L'application du téléphone fonctionne avec Shizuku et quatre de ses forks. Vous choisissez le vôtre dans Réglages, Accès.",
+  "whatsNew.speedUnit": "Les débits s'affichent en Mo/s ou en Mbit/s, comme vous préférez.",
   "whatsNew.moreAsButtons": "Sur un téléphone, Plus ouvre une colonne de boutons, un pour chaque endroit.",
   "whatsNew.linuxDiskPartitions": "L'application de bureau Linux montre les partitions de chaque disque sous Disques.",
   "whatsNew.borgmaticImport": "L'import de tâches de la page Restauration lit aussi votre configuration borgmatic. Chaque dépôt devient une tâche avec ses dossiers, ses exclusions et sa destination.",

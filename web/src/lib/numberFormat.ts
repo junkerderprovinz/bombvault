@@ -3,6 +3,7 @@
 // one as the text around the number.
 
 import { formatRate } from "@glimstone/core";
+import { getSpeedUnit } from "./speedUnit";
 
 export function numberLocale(): string {
   return (typeof document !== "undefined" && document.documentElement.lang) || "en";
@@ -15,9 +16,9 @@ export function formatNumber(n: number, options?: Intl.NumberFormatOptions): str
 }
 
 /** humanRate writes a speed held in KiB/s, the unit restic's limits take: 512
- *  is "512 kB/s", 2048 is "2 MB/s". */
+ *  is "512 KB/s" or, with megabits chosen, "4.2 Mbit/s". */
 export function humanRate(kib: number): string {
-  return formatRate(kib * 1024, numberLocale());
+  return formatRate(kib * 1024, numberLocale(), getSpeedUnit());
 }
 
 /** sizeUnit is the short name of a unit of size, for a field that counts in it. */

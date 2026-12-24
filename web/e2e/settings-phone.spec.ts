@@ -726,7 +726,7 @@ test("settings storage on a phone: a repository is one row that opens its own pa
   expect(box && box.x + box.width, "the card runs past the screen").toBeLessThanOrEqual(width + 1);
 });
 
-test("settings storage: an off-site limit reads in kB/s or MB/s inside its field", async ({ page }, testInfo) => {
+test("settings storage: an off-site limit reads in KB/s or MB/s inside its field", async ({ page }, testInfo) => {
   await openPage(page, testInfo.project.use.viewport!.width, "storage", "Speicherorte");
   const card = page.locator('[data-search-card="Off-site-Bandbreite"]');
   const upload = card.getByRole("spinbutton", { name: "Upload-Limit" });
@@ -736,7 +736,7 @@ test("settings storage: an off-site limit reads in kB/s or MB/s inside its field
   await upload.fill("0.5");
   await upload.blur();
   await expect(upload).toHaveValue("512");
-  await expect(upload).toHaveAccessibleDescription("kB/s");
+  await expect(upload).toHaveAccessibleDescription("KB/s");
   await upload.fill("");
   await expect(upload).toHaveAttribute("placeholder", "Kein Limit");
 });

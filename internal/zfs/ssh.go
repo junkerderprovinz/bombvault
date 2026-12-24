@@ -196,7 +196,7 @@ func (h *SSHHost) SetProperties(ctx context.Context, dataset string, p Propertie
 func (h *SSHHost) runCapped(ctx context.Context, args []string) (string, error) {
 	out, err := h.Run(ctx, args)
 	if errors.Is(err, sshconn.ErrStdoutCut) {
-		return "", &CmdError{Args: args, Code: "zfs-error", Stderr: "dataset listing is larger than the 16 MiB limit", Err: err}
+		return "", &CmdError{Args: args, Code: "zfs-error", Stderr: "dataset listing is larger than the 16 MB limit", Err: err}
 	}
 	return out, err
 }

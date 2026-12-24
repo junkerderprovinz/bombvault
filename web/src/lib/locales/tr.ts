@@ -5027,6 +5027,7 @@ const tr: Partial<Translations> = {
   "whatsNew.phonePlans": "Telefonda uygulamalar, klasörler ya da tüm telefon için kendi zamanlamalarını oluşturabilirsin. Tek tek yedekler korunabilir ve not eklenebilir.",
   "whatsNew.phoneNotices": "Bir yedekleme başarısız olduğunda ya da geciktiğinde telefon haber verir. Her bildirim türünü kapatabilirsin.",
   "whatsNew.shizukuForks": "Telefon uygulaması Shizuku ve dört çatalıyla çalışır. Seninkini Ayarlar, Erişim altında seçersin.",
+  "whatsNew.speedUnit": "Hızlar MB/s ya da Mbit/s olarak görünür, nasıl istersen.",
   "whatsNew.moreAsButtons": "Telefonda Diğer, her yer için bir düğmeden oluşan bir sütun açar.",
   "whatsNew.linuxDiskPartitions": "Linux masaüstü uygulaması, Diskler altında her diskin bölümlerini gösterir.",
   "whatsNew.borgmaticImport": "Geri Yükleme sayfasındaki iş içe aktarma artık borgmatic yapılandırmanı da okuyor. Her depo, klasörleri, hariç tutmaları ve depolama yeriyle bir iş oluyor.",

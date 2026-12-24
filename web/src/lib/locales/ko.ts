@@ -5018,6 +5018,7 @@ const ko: Partial<Translations> = {
   "whatsNew.phonePlans": "휴대폰에서 앱, 폴더 또는 휴대폰 전체를 위한 나만의 일정을 만들 수 있습니다. 개별 백업은 보호하고 메모를 달 수 있습니다.",
   "whatsNew.phoneNotices": "백업이 실패했거나 기한이 지나면 휴대폰이 알려 줍니다. 알림은 종류별로 끌 수 있습니다.",
   "whatsNew.shizukuForks": "휴대폰 앱은 Shizuku와 그 포크 4종에서 동작합니다. 사용할 것은 설정, 접근에서 고릅니다.",
+  "whatsNew.speedUnit": "속도를 MB/s나 Mbit/s 중 원하는 단위로 볼 수 있습니다.",
   "whatsNew.moreAsButtons": "휴대폰에서 더보기를 누르면 버튼이 세로로 열리고, 장소마다 버튼이 하나씩 있습니다.",
   "whatsNew.linuxDiskPartitions": "Linux 데스크톱 앱은 디스크 아래에 각 디스크의 파티션을 보여 줍니다.",
   "whatsNew.borgmaticImport": "복원 페이지의 작업 가져오기가 이제 borgmatic 설정도 읽습니다. 각 저장소는 폴더, 제외 항목, 저장 위치를 갖춘 작업이 됩니다.",
