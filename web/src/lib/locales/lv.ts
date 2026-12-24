@@ -4675,7 +4675,7 @@ const lv: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Rādīt arī sānjoslā",
-  "tile.sidebar.showHint": "Parāda lapu kā ierakstu sānjoslā. Tad tā tiek iestatīta tur, šeit paliek tikai tās slēdži un ceļš uz lapu.",
+  "tile.sidebar.showHint": "Parāda lapu kā ierakstu sānjoslā, kas redzama tikai platā logā. Tad tā tiek iestatīta tur, šeit paliek tikai tās slēdži un ceļš uz lapu.",
   "tile.instances.modules": "Vairāki serveri",
   "tile.instances.modulesHint": "Neobligāti. Ar diviem serveriem jums ir attālināta kopija bez mākoņa.",
   "tile.look.title": "Izskats",

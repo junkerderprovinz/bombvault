@@ -4675,7 +4675,7 @@ const is: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Sýna líka í hliðarstikunni",
-  "tile.sidebar.showHint": "Sýnir síðuna sem færslu í hliðarstikunni. Hún er þá stillt þar, hér verða aðeins rofarnir hennar og leiðin á síðuna eftir.",
+  "tile.sidebar.showHint": "Sýnir síðuna sem færslu í hliðarstikunni, sem er aðeins til staðar í breiðum glugga. Hún er þá stillt þar, hér verða aðeins rofarnir hennar og leiðin á síðuna eftir.",
   "tile.instances.modules": "Margir netþjónar",
   "tile.instances.modulesHint": "Valfrjálst. Með tveimur netþjónum áttu fjarlægt afrit án nokkurs skýs.",
   "tile.look.title": "Útlit",

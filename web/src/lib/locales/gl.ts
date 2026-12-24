@@ -4675,7 +4675,7 @@ const gl: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Mostrar tamén na barra lateral",
-  "tile.sidebar.showHint": "Mostra a páxina como unha entrada na barra lateral. Entón configúrase alí; aquí só quedan os seus interruptores e o camiño á páxina.",
+  "tile.sidebar.showHint": "Mostra a páxina como unha entrada na barra lateral, que só aparece nunha ventá ancha. Entón configúrase alí; aquí só quedan os seus interruptores e o camiño á páxina.",
   "tile.instances.modules": "Varios servidores",
   "tile.instances.modulesHint": "Opcional. Con dous servidores tes unha copia externa, sen ningunha nube.",
   "tile.look.title": "Aparencia",

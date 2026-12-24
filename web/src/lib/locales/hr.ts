@@ -4675,7 +4675,7 @@ const hr: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Prikaži i u bočnoj traci",
-  "tile.sidebar.showHint": "Prikazuje stranicu kao stavku u bočnoj traci. Tada se postavlja ondje; ovdje ostaju samo njezini prekidači i put do stranice.",
+  "tile.sidebar.showHint": "Prikazuje stranicu kao stavku u bočnoj traci, koja postoji samo u širokom prozoru. Tada se postavlja ondje; ovdje ostaju samo njezini prekidači i put do stranice.",
   "tile.instances.modules": "Više poslužitelja",
   "tile.instances.modulesHint": "Neobavezno. S dva poslužitelja imate kopiju izvan kuće, bez ikakvog oblaka.",
   "tile.look.title": "Izgled",

@@ -4663,7 +4663,7 @@ const cs: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Zobrazit také v postranním panelu",
-  "tile.sidebar.showHint": "Zobrazí stránku jako položku v postranním panelu. Nastavuje se pak tam; tady zůstanou jen její přepínače a cesta na stránku.",
+  "tile.sidebar.showHint": "Zobrazí stránku jako položku v postranním panelu, který je vidět jen v širokém okně. Nastavuje se pak tam; tady zůstanou jen její přepínače a cesta na stránku.",
   "tile.instances.modules": "Více serverů",
   "tile.instances.modulesHint": "Volitelné. Se dvěma servery máš kopii mimo domov, úplně bez cloudu.",
   "tile.look.title": "Vzhled",

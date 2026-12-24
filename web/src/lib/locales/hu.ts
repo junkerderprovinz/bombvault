@@ -4666,7 +4666,7 @@ const hu: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Mutatás az oldalsávban is",
-  "tile.sidebar.showHint": "Az oldalt elemként mutatja az oldalsávban. Ott lehet beállítani, itt csak a kapcsolói és az oda vezető út marad.",
+  "tile.sidebar.showHint": "Az oldalt elemként mutatja az oldalsávban, amely csak széles ablakban látszik. Ott lehet beállítani, itt csak a kapcsolói és az oda vezető út marad.",
   "tile.instances.modules": "Több szerver",
   "tile.instances.modulesHint": "Opcionális. Két szerverrel telephelyen kívüli másolatod van, felhő nélkül.",
   "tile.look.title": "Megjelenés",

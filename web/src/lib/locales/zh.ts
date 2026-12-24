@@ -4656,7 +4656,7 @@ const zh: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "同时显示在侧边栏",
-  "tile.sidebar.showHint": "将该页面作为一项显示在侧边栏。之后在那里设置，这里只保留它的开关和通往该页面的入口。",
+  "tile.sidebar.showHint": "将该页面作为一项显示在侧边栏，侧边栏只在较宽的窗口中出现。之后在那里设置，这里只保留它的开关和通往该页面的入口。",
   "tile.instances.modules": "多台服务器",
   "tile.instances.modulesHint": "可选。有两台服务器，就能在异地保留一份副本，完全不需要云。",
   "tile.look.title": "外观",

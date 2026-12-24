@@ -4656,7 +4656,7 @@ const ja: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "サイドバーにも表示",
-  "tile.sidebar.showHint": "このページをサイドバーの項目として表示します。設定はそちらで行い、ここにはスイッチとページへの導線だけが残ります。",
+  "tile.sidebar.showHint": "このページを、幅の広いウィンドウでだけ表示されるサイドバーの項目として表示します。設定はそちらで行い、ここにはスイッチとページへの導線だけが残ります。",
   "tile.instances.modules": "複数のサーバー",
   "tile.instances.modulesHint": "任意です。サーバーを2台使うと、クラウドを使わずにオフサイトのコピーを持てます。",
   "tile.look.title": "外観",

@@ -4675,7 +4675,7 @@ const sk: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Zobraziť aj v bočnom paneli",
-  "tile.sidebar.showHint": "Zobrazí stránku ako položku v bočnom paneli. Nastavuje sa potom tam; tu zostanú len jej prepínače a cesta na stránku.",
+  "tile.sidebar.showHint": "Zobrazí stránku ako položku v bočnom paneli, ktorý je vidieť len v širokom okne. Nastavuje sa potom tam; tu zostanú len jej prepínače a cesta na stránku.",
   "tile.instances.modules": "Viac serverov",
   "tile.instances.modulesHint": "Voliteľné. Pri dvoch serveroch máš kópiu mimo domu, úplne bez cloudu.",
   "tile.look.title": "Vzhľad",

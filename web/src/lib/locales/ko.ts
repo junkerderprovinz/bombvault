@@ -4656,7 +4656,7 @@ const ko: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "사이드바에도 표시",
-  "tile.sidebar.showHint": "이 페이지를 사이드바 항목으로 표시합니다. 설정은 그쪽에서 하고, 여기에는 스위치와 페이지로 가는 길만 남습니다.",
+  "tile.sidebar.showHint": "이 페이지를 사이드바 항목으로 표시하며, 사이드바는 넓은 창에서만 보입니다. 설정은 그쪽에서 하고, 여기에는 스위치와 페이지로 가는 길만 남습니다.",
   "tile.instances.modules": "여러 서버",
   "tile.instances.modulesHint": "선택 사항입니다. 서버가 두 대면 클라우드 없이도 오프사이트 사본을 둘 수 있습니다.",
   "tile.look.title": "모양",

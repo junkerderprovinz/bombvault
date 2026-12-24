@@ -4675,7 +4675,7 @@ const lt: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Rodyti ir šoninėje juostoje",
-  "tile.sidebar.showHint": "Rodo puslapį kaip įrašą šoninėje juostoje. Tada jis nustatomas ten, čia lieka tik jo jungikliai ir kelias į puslapį.",
+  "tile.sidebar.showHint": "Rodo puslapį kaip įrašą šoninėje juostoje, kuri matoma tik plačiame lange. Tada jis nustatomas ten, čia lieka tik jo jungikliai ir kelias į puslapį.",
   "tile.instances.modules": "Keli serveriai",
   "tile.instances.modulesHint": "Neprivaloma. Su dviem serveriais turi nuotolinę kopiją be jokio debesies.",
   "tile.look.title": "Išvaizda",

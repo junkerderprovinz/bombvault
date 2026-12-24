@@ -4665,7 +4665,7 @@ const da: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Vis også i sidepanelet",
-  "tile.sidebar.showHint": "Viser siden som en post i sidepanelet. Den sættes så op dér; her bliver kun dens kontakter og vejen til siden.",
+  "tile.sidebar.showHint": "Viser siden som en post i sidepanelet, der kun er der i et bredt vindue. Den sættes så op dér; her bliver kun dens kontakter og vejen til siden.",
   "tile.instances.modules": "Flere servere",
   "tile.instances.modulesHint": "Valgfrit. Med to servere har du en kopi uden for huset, helt uden cloud.",
   "tile.look.title": "Udseende",

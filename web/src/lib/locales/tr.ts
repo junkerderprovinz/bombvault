@@ -4665,7 +4665,7 @@ const tr: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Kenar çubuğunda da göster",
-  "tile.sidebar.showHint": "Sayfayı kenar çubuğunda bir giriş olarak gösterir. Ayarı o zaman orada yapılır; burada yalnızca anahtarları ve sayfaya giden yol kalır.",
+  "tile.sidebar.showHint": "Sayfayı, yalnızca geniş pencerede görünen kenar çubuğunda bir giriş olarak gösterir. Ayarı o zaman orada yapılır; burada yalnızca anahtarları ve sayfaya giden yol kalır.",
   "tile.instances.modules": "Birden çok sunucu",
   "tile.instances.modulesHint": "İsteğe bağlı. İki sunucuyla bulut olmadan da site dışında bir kopyan olur.",
   "tile.look.title": "Görünüm",

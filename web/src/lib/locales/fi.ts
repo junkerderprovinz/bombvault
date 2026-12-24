@@ -4665,7 +4665,7 @@ const fi: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Näytä myös sivupalkissa",
-  "tile.sidebar.showHint": "Näyttää sivun merkintänä sivupalkissa. Silloin se asetetaan siellä, tänne jäävät vain sen kytkimet ja reitti sivulle.",
+  "tile.sidebar.showHint": "Näyttää sivun merkintänä sivupalkissa, joka näkyy vain leveässä ikkunassa. Silloin se asetetaan siellä, tänne jäävät vain sen kytkimet ja reitti sivulle.",
   "tile.instances.modules": "Useita palvelimia",
   "tile.instances.modulesHint": "Valinnainen. Kahdella palvelimella saat kopion toiseen paikkaan ilman pilveä.",
   "tile.look.title": "Ulkoasu",

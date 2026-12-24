@@ -4656,7 +4656,7 @@ const vi: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Hiện cả trong thanh bên",
-  "tile.sidebar.showHint": "Hiện trang này thành một mục trong thanh bên. Khi đó nó được thiết lập ở đó, ở đây chỉ còn các công tắc của nó và lối dẫn đến trang.",
+  "tile.sidebar.showHint": "Hiện trang này thành một mục trong thanh bên, vốn chỉ có trong cửa sổ rộng. Khi đó nó được thiết lập ở đó, ở đây chỉ còn các công tắc của nó và lối dẫn đến trang.",
   "tile.instances.modules": "Nhiều máy chủ",
   "tile.instances.modulesHint": "Tùy chọn. Với hai máy chủ, bạn có một bản sao ở nơi khác mà hoàn toàn không cần đám mây.",
   "tile.look.title": "Giao diện",

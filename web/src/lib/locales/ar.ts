@@ -4666,7 +4666,7 @@ const ar: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "العرض أيضًا في الشريط الجانبي",
-  "tile.sidebar.showHint": "تعرض الصفحة كعنصر في الشريط الجانبي. وتُضبط حينها هناك؛ ولا يبقى هنا سوى مفاتيحها والطريق إلى الصفحة.",
+  "tile.sidebar.showHint": "تعرض الصفحة كعنصر في الشريط الجانبي الذي لا يظهر إلا في نافذة عريضة. وتُضبط حينها هناك؛ ولا يبقى هنا سوى مفاتيحها والطريق إلى الصفحة.",
   "tile.instances.modules": "عدة خوادم",
   "tile.instances.modulesHint": "اختياري. مع خادمين تتوفر نسخة خارج المنزل، دون أي سحابة.",
   "tile.look.title": "المظهر",

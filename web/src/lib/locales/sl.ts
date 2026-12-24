@@ -4660,7 +4660,7 @@ const sl: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Pokaži tudi v stranski vrstici",
-  "tile.sidebar.showHint": "Prikaže stran kot vnos v stranski vrstici. Nastavlja se potem tam, tukaj ostanejo le njena stikala in pot do strani.",
+  "tile.sidebar.showHint": "Prikaže stran kot vnos v stranski vrstici, ki je vidna samo v širokem oknu. Nastavlja se potem tam, tukaj ostanejo le njena stikala in pot do strani.",
   "tile.instances.modules": "Več strežnikov",
   "tile.instances.modulesHint": "Izbirno. Z dvema strežnikoma imaš kopijo na drugi lokaciji, povsem brez oblaka.",
   "tile.look.title": "Videz",

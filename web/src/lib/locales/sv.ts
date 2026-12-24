@@ -4665,7 +4665,7 @@ const sv: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Visa även i sidofältet",
-  "tile.sidebar.showHint": "Visar sidan som en post i sidofältet. Den ställs då in där, här finns bara dess brytare och vägen till sidan kvar.",
+  "tile.sidebar.showHint": "Visar sidan som en post i sidofältet, som bara finns i ett brett fönster. Den ställs då in där, här finns bara dess brytare och vägen till sidan kvar.",
   "tile.instances.modules": "Flera servrar",
   "tile.instances.modulesHint": "Valfritt. Med två servrar har du en kopia utanför huset, helt utan moln.",
   "tile.look.title": "Utseende",

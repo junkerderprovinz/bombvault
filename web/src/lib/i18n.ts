@@ -5056,7 +5056,7 @@ export const en = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Also show in the sidebar",
-  "tile.sidebar.showHint": "Shows the page as an entry in the sidebar. It is then set up there; only its switches and the way to the page stay here.",
+  "tile.sidebar.showHint": "Shows the page as an entry in the sidebar, which you only see in a wide window. It is then set up there; only its switches and the way to the page stay here.",
   "tile.instances.modules": "Multiple servers",
   "tile.instances.modulesHint": "Optional. With two servers you have a copy off site, with no cloud at all.",
   "tile.look.title": "Appearance",
@@ -11785,7 +11785,7 @@ export const de: Translations = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Auch in der Seitenleiste zeigen",
-  "tile.sidebar.showHint": "Zeigt die Seite als Eintrag in der Seitenleiste. Eingestellt wird sie dann dort, hier bleiben nur ihre Schalter und der Weg zur Seite.",
+  "tile.sidebar.showHint": "Zeigt die Seite als Eintrag in der Seitenleiste, die es nur in einem breiten Fenster gibt. Eingestellt wird sie dann dort, hier bleiben nur ihre Schalter und der Weg zur Seite.",
   "tile.instances.modules": "Mehrere Server",
   "tile.instances.modulesHint": "Optional. Mit zwei Servern hast du eine Kopie außer Haus, ganz ohne Cloud.",
   "tile.look.title": "Darstellung",

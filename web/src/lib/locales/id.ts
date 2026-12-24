@@ -4675,7 +4675,7 @@ const id: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Tampilkan juga di bilah samping",
-  "tile.sidebar.showHint": "Menampilkan halaman sebagai entri di bilah samping. Pengaturannya lalu dilakukan di sana; di sini hanya tersisa sakelarnya dan jalan menuju halaman itu.",
+  "tile.sidebar.showHint": "Menampilkan halaman sebagai entri di bilah samping, yang hanya ada di jendela lebar. Pengaturannya lalu dilakukan di sana; di sini hanya tersisa sakelarnya dan jalan menuju halaman itu.",
   "tile.instances.modules": "Beberapa server",
   "tile.instances.modulesHint": "Opsional. Dengan dua server, Anda punya salinan off-site tanpa cloud sama sekali.",
   "tile.look.title": "Tampilan",

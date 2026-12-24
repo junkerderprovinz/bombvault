@@ -4665,7 +4665,7 @@ const he: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "הצגה גם בסרגל הצד",
-  "tile.sidebar.showHint": "מציג את הדף כפריט בסרגל הצד. אז הוא מוגדר שם; כאן נשארים רק המתגים שלו והדרך אליו.",
+  "tile.sidebar.showHint": "מציג את הדף כפריט בסרגל הצד, שמופיע רק בחלון רחב. אז הוא מוגדר שם; כאן נשארים רק המתגים שלו והדרך אליו.",
   "tile.instances.modules": "כמה שרתים",
   "tile.instances.modulesHint": "אופציונלי. עם שני שרתים יש עותק מחוץ לבית, בלי ענן בכלל.",
   "tile.look.title": "מראה",

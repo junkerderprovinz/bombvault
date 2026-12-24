@@ -4665,7 +4665,7 @@ const pt: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Mostrar também na barra lateral",
-  "tile.sidebar.showHint": "Mostra a página como uma entrada na barra lateral. Passa então a ser configurada aí; aqui ficam apenas os seus interruptores e o caminho para a página.",
+  "tile.sidebar.showHint": "Mostra a página como uma entrada na barra lateral, que só existe numa janela larga. Passa então a ser configurada aí; aqui ficam apenas os seus interruptores e o caminho para a página.",
   "tile.instances.modules": "Vários servidores",
   "tile.instances.modulesHint": "Opcional. Com dois servidores, tem uma cópia fora de casa, sem qualquer nuvem.",
   "tile.look.title": "Aspeto",

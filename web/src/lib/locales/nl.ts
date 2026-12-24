@@ -4665,7 +4665,7 @@ const nl: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Ook in de zijbalk tonen",
-  "tile.sidebar.showHint": "Toont de pagina als item in de zijbalk. Ze wordt dan daar ingesteld; alleen de schakelaars en de weg naar de pagina blijven hier.",
+  "tile.sidebar.showHint": "Toont de pagina als item in de zijbalk, die er alleen in een breed venster is. Ze wordt dan daar ingesteld; alleen de schakelaars en de weg naar de pagina blijven hier.",
   "tile.instances.modules": "Meerdere servers",
   "tile.instances.modulesHint": "Optioneel. Met twee servers heb je een kopie buitenshuis, helemaal zonder cloud.",
   "tile.look.title": "Uiterlijk",

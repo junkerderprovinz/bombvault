@@ -4675,7 +4675,7 @@ const eu: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Alboko barran ere erakutsi",
-  "tile.sidebar.showHint": "Orria alboko barrako sarrera gisa erakusten du. Orduan han konfiguratzen da; hemen haren etengailuak eta orrira doan bidea baino ez dira geratzen.",
+  "tile.sidebar.showHint": "Orria alboko barrako sarrera gisa erakusten du, eta barra hori leiho zabal batean bakarrik agertzen da. Orduan han konfiguratzen da; hemen haren etengailuak eta orrira doan bidea baino ez dira geratzen.",
   "tile.instances.modules": "Zerbitzari anitz",
   "tile.instances.modulesHint": "Aukerakoa. Bi zerbitzarirekin etxetik kanpoko kopia bat duzu, hodeirik gabe.",
   "tile.look.title": "Itxura",

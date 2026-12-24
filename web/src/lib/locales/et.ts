@@ -4675,7 +4675,7 @@ const et: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Näita ka külgribal",
-  "tile.sidebar.showHint": "Näitab lehte külgribal kirjena. Seejärel seadistatakse seda seal; siia jäävad ainult selle lülitid ja tee lehele.",
+  "tile.sidebar.showHint": "Näitab lehte kirjena külgribal, mis on olemas ainult laias aknas. Seejärel seadistatakse seda seal; siia jäävad ainult selle lülitid ja tee lehele.",
   "tile.instances.modules": "Mitu serverit",
   "tile.instances.modulesHint": "Valikuline. Kahe serveriga on sul koopia kodust väljas, ilma pilveta.",
   "tile.look.title": "Välimus",

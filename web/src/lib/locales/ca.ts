@@ -4675,7 +4675,7 @@ const ca: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Mostra també a la barra lateral",
-  "tile.sidebar.showHint": "Mostra la pàgina com a entrada a la barra lateral. Llavors s'hi configura; aquí només queden els seus interruptors i el camí fins a la pàgina.",
+  "tile.sidebar.showHint": "Mostra la pàgina com a entrada a la barra lateral, que només hi és en una finestra ampla. Llavors s'hi configura; aquí només queden els seus interruptors i el camí fins a la pàgina.",
   "tile.instances.modules": "Diversos servidors",
   "tile.instances.modulesHint": "Opcional. Amb dos servidors tens una còpia fora de casa, sense cap núvol.",
   "tile.look.title": "Aparença",

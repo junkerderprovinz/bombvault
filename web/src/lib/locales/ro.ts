@@ -4666,7 +4666,7 @@ const ro: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Arată și în bara laterală",
-  "tile.sidebar.showHint": "Arată pagina ca intrare în bara laterală. Se configurează atunci acolo; aici rămân doar comutatoarele ei și drumul spre pagină.",
+  "tile.sidebar.showHint": "Arată pagina ca intrare în bara laterală, care apare doar într-o fereastră lată. Se configurează atunci acolo; aici rămân doar comutatoarele ei și drumul spre pagină.",
   "tile.instances.modules": "Mai multe servere",
   "tile.instances.modulesHint": "Opțional. Cu două servere ai o copie în afara casei, complet fără cloud.",
   "tile.look.title": "Aspect",

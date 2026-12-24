@@ -4663,7 +4663,7 @@ const pl: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Pokaż także na pasku bocznym",
-  "tile.sidebar.showHint": "Pokazuje stronę jako wpis na pasku bocznym. Ustawia się ją wtedy tam; tutaj zostają tylko jej przełączniki i droga do strony.",
+  "tile.sidebar.showHint": "Pokazuje stronę jako wpis na pasku bocznym, który jest widoczny tylko w szerokim oknie. Ustawia się ją wtedy tam; tutaj zostają tylko jej przełączniki i droga do strony.",
   "tile.instances.modules": "Wiele serwerów",
   "tile.instances.modulesHint": "Opcjonalnie. Przy dwóch serwerach masz kopię poza domem, całkiem bez chmury.",
   "tile.look.title": "Wygląd",
