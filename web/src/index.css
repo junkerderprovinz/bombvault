@@ -3525,6 +3525,7 @@ a.glim-version-number {
    on the same edge. */
 .glim-form-rows .glim-form-row > :nth-child(2) {
   justify-self: stretch;
+  margin-inline: 0;
   justify-content: flex-start;
 }
 .glim-form-rows .glim-form-row > :nth-child(2) > span.flex { justify-content: flex-start; }
@@ -3538,6 +3539,7 @@ a.glim-version-number {
 .glim-form-rows .glim-form-box { margin-inline: -0.75rem; }
 @media (max-width: 39.99rem) {
   .glim-form-rows .glim-form-row { grid-template-columns: minmax(0, 1fr); }
+  .glim-form-rows [data-strip-room] { min-width: 100%; }
 }
 /* A password asked for twice stands in a settings row as two lines of one
    grid: the repeat's label under the row's label and its field under the
@@ -3581,7 +3583,6 @@ a.glim-version-number {
   gap: 1.5rem;
   min-height: 0;
   overflow-y: auto;
-  .glim-form-rows [data-strip-room] { min-width: 100%; }
 }
 .glim-pick-section {
   display: flex;

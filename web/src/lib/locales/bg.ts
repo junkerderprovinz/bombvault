@@ -943,7 +943,7 @@ const bg: Partial<Translations> = {
   "cloud.hint": "Данните за вход, които BombVault използва навсякъде, където не са посочени други, например при възстановяване на нова инсталация. Тайните се пазят криптирани и никога повече не се показват.",
   "cloud.secretSet": "запазено — остави празно, за да запазиш",
   "cloud.storageClass.label": "Клас на съхранение извън обекта",
-  "cloud.storageClass.default": "(по подразбиране на доставчика)",
+  "cloud.storageClass.default": "По подразбиране на доставчика",
   "cloud.storageClass.hint": "Прилага се само за нативни S3 бекенди (хранилища, започващи с s3:). Дълбоки архивни нива (Glacier Flexible Retrieval, Deep Archive) съзнателно не се предлагат, защото нарушават възстановяването с restic.",
   "cloud.credSets.name": "Име",
   "cloud.credSets.kept": "{name} (запазени данни за достъп)",

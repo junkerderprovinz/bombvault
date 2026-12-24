@@ -636,7 +636,7 @@ const zh: Partial<Translations> = {
   "cloud.hint": "在没有指定其他登录凭据的地方，BombVault 使用的登录凭据，例如在新安装上恢复时。机密信息加密保存，不会再次显示。",
   "cloud.secretSet": "已保存，留空以保留",
   "cloud.storageClass.label": "异地存储类别",
-  "cloud.storageClass.default": "(提供商默认)",
+  "cloud.storageClass.default": "提供商默认",
   "cloud.storageClass.hint": "仅适用于原生 S3 后端 (以 s3: 开头的仓库)。深度归档层级 (Glacier Flexible Retrieval、Deep Archive) 会破坏 restic 还原，因此有意不提供。",
   "cloud.credSets.name": "名称",
   "cloud.credSets.kept": "{name}（保留的凭据）",

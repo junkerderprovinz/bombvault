@@ -638,7 +638,7 @@ const ro: Partial<Translations> = {
   "cloud.hint": "Datele de conectare pe care BombVault le folosește peste tot unde nu sunt indicate altele, de exemplu la o recuperare pe o instalare nouă. Secretele sunt stocate criptat și nu mai sunt afișate niciodată.",
   "cloud.secretSet": "salvat, lasă gol pentru a păstra",
   "cloud.storageClass.label": "Clasă de stocare off-site",
-  "cloud.storageClass.default": "(implicit al furnizorului)",
+  "cloud.storageClass.default": "Implicit al furnizorului",
   "cloud.storageClass.hint": "Se aplică doar backendurilor S3 native (depozite care încep cu s3:). Nivelurile de arhivă profundă (Glacier Flexible Retrieval, Deep Archive) nu sunt oferite în mod intenționat deoarece strică restaurarea restic.",
   "cloud.credSets.name": "Nume",
   "cloud.credSets.kept": "{name} (credențiale păstrate)",

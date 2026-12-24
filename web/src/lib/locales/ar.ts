@@ -641,7 +641,7 @@ const ar: Partial<Translations> = {
   "cloud.hint": "بيانات تسجيل الدخول التي يستخدمها BombVault في كل مكان لا تُذكر فيه غيرها، مثل الاستعادة على تثبيت جديد. تُحفظ الأسرار مشفّرة ولا تُعرض مرة أخرى.",
   "cloud.secretSet": "محفوظ، تركه فارغًا يُبقي عليه",
   "cloud.storageClass.label": "فئة التخزين خارج الموقع",
-  "cloud.storageClass.default": "(الافتراضي للمزود)",
+  "cloud.storageClass.default": "الافتراضي للمزود",
   "cloud.storageClass.hint": "ينطبق فقط على خلفيات S3 الأصلية (المستودعات التي تبدأ بـ s3:). لا يتم تقديم مستويات الأرشفة العميقة (Glacier Flexible Retrieval وDeep Archive) عمدًا لأنها تُعطّل استعادة restic.",
   "cloud.credSets.name": "الاسم",
   "cloud.credSets.kept": "{name} (بيانات اعتماد محتفظ بها)",

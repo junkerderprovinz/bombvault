@@ -636,7 +636,7 @@ const vi: Partial<Translations> = {
   "cloud.hint": "Thông tin đăng nhập BombVault dùng ở mọi nơi không chỉ định cái khác, ví dụ khi khôi phục trên một bản cài mới. Bí mật được lưu mã hóa và không bao giờ hiển thị lại.",
   "cloud.secretSet": "đã lưu, để trống để giữ nguyên",
   "cloud.storageClass.label": "Lớp lưu trữ off-site",
-  "cloud.storageClass.default": "(mặc định của nhà cung cấp)",
+  "cloud.storageClass.default": "Mặc định của nhà cung cấp",
   "cloud.storageClass.hint": "Chỉ áp dụng cho các backend S3 gốc (kho lưu trữ bắt đầu bằng s3:). Các tầng lưu trữ sâu (Glacier Flexible Retrieval, Deep Archive) cố ý không được cung cấp vì chúng làm hỏng việc khôi phục restic.",
   "cloud.credSets.name": "Tên",
   "cloud.credSets.kept": "{name} (thông tin xác thực được giữ lại)",

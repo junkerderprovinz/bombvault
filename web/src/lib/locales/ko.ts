@@ -636,7 +636,7 @@ const ko: Partial<Translations> = {
   "cloud.hint": "다른 지정이 없는 곳에서 BombVault가 쓰는 로그인 정보입니다. 예를 들어 새 설치에서 복구할 때 씁니다. 비밀 정보는 암호화되어 저장되며 다시 표시되지 않습니다.",
   "cloud.secretSet": "저장됨. 유지하려면 비워 두세요",
   "cloud.storageClass.label": "오프사이트 스토리지 클래스",
-  "cloud.storageClass.default": "(제공자 기본값)",
+  "cloud.storageClass.default": "제공자 기본값",
   "cloud.storageClass.hint": "네이티브 S3 백엔드 (s3: 로 시작하는 저장소) 에만 적용됩니다. 딥 아카이브 계층 (Glacier Flexible Retrieval, Deep Archive) 은 restic 복원을 망가뜨리므로 의도적으로 제공하지 않습니다.",
   "cloud.credSets.name": "이름",
   "cloud.credSets.kept": "{name} (유지된 자격 증명)",

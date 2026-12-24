@@ -943,7 +943,7 @@ const sl: Partial<Translations> = {
   "cloud.hint": "Prijavni podatki, ki jih BombVault uporablja povsod, kjer niso navedeni drugi, na primer pri obnovi na novi namestitvi. Skrivnosti so shranjene šifrirano in se nikoli več ne prikažejo.",
   "cloud.secretSet": "shranjeno, pusti prazno, da ohraniš",
   "cloud.storageClass.label": "Razred shrambe za zunanjo kopijo",
-  "cloud.storageClass.default": "(privzeto ponudnika)",
+  "cloud.storageClass.default": "Privzeto ponudnika",
   "cloud.storageClass.hint": "Velja samo za izvorna S3 zaledja (repozitoriji, ki se začnejo z s3:). Ravni globokega arhiva (Glacier Flexible Retrieval, Deep Archive) namenoma niso na voljo, ker onemogočajo resticovo obnovitev.",
   "cloud.credSets.name": "Ime",
   "cloud.credSets.kept": "{name} (ohranjene poverilnice)",

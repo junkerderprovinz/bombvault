@@ -639,7 +639,7 @@ const uk: Partial<Translations> = {
   "cloud.hint": "Дані для входу, які BombVault використовує всюди, де не вказано інших, наприклад під час відновлення на новій інсталяції. Секрети зберігаються зашифрованими і більше ніколи не показуються.",
   "cloud.secretSet": "збережено — залиште порожнім, щоб зберегти",
   "cloud.storageClass.label": "Клас сховища off-site",
-  "cloud.storageClass.default": "(за замовчуванням провайдера)",
+  "cloud.storageClass.default": "За замовчуванням провайдера",
   "cloud.storageClass.hint": "Застосовується лише до нативних бекендів S3 (репозиторіїв, що починаються з s3:). Рівні глибокого архіву (Glacier Flexible Retrieval, Deep Archive) навмисно не пропонуються, бо вони ламають відновлення restic.",
   "cloud.credSets.name": "Назва",
   "cloud.credSets.kept": "{name} (збережені облікові дані)",

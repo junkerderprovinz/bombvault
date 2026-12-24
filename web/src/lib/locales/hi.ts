@@ -943,7 +943,7 @@ const hi: Partial<Translations> = {
   "cloud.hint": "वह साइन इन जिसे BombVault हर उस जगह इस्तेमाल करता है जहाँ कोई दूसरा नहीं बताया गया, जैसे नई इंस्टॉलेशन पर रिकवरी। गुप्त जानकारी एन्क्रिप्ट करके रखी जाती है और फिर कभी नहीं दिखाई जाती।",
   "cloud.secretSet": "सहेजा गया, रखने के लिए खाली छोड़ें",
   "cloud.storageClass.label": "ऑफ़-साइट स्टोरेज क्लास",
-  "cloud.storageClass.default": "(प्रोवाइडर का डिफ़ॉल्ट)",
+  "cloud.storageClass.default": "प्रोवाइडर का डिफ़ॉल्ट",
   "cloud.storageClass.hint": "यह केवल नेटिव S3 बैकएंड (s3: से शुरू होने वाली रिपॉज़िटरीज़) पर लागू होता है। डीप-आर्काइव टियर (Glacier Flexible Retrieval, Deep Archive) जानबूझकर नहीं दिए जाते क्योंकि वे restic रीस्टोर को तोड़ देते हैं।",
   "cloud.credSets.name": "नाम",
   "cloud.credSets.kept": "{name} (रखे गए क्रेडेंशियल)",

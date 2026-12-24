@@ -943,7 +943,7 @@ const hr: Partial<Translations> = {
   "cloud.hint": "Podaci za prijavu koje BombVault koristi svugdje gdje nisu navedeni drugi, na primjer pri vraćanju na novoj instalaciji. Tajne se spremaju šifrirane i nikad se više ne prikazuju.",
   "cloud.secretSet": "spremljeno, ostavite prazno za zadržavanje",
   "cloud.storageClass.label": "Klasa pohrane izvan lokacije",
-  "cloud.storageClass.default": "(zadano pružatelja usluge)",
+  "cloud.storageClass.default": "Zadano pružatelja usluge",
   "cloud.storageClass.hint": "Odnosi se samo na izvorne S3 backendove (repozitoriji koji počinju s s3:). Slojevi dubokog arhiviranja (Glacier Flexible Retrieval, Deep Archive) namjerno se ne nude jer razbijaju resticovo vraćanje.",
   "cloud.credSets.name": "Naziv",
   "cloud.credSets.kept": "{name} (zadržane vjerodajnice)",

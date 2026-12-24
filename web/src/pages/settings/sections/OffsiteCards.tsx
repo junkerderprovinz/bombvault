@@ -11,7 +11,6 @@ import { OffsiteTargetsSection } from "../../../components/OffsiteTargetsSection
 import { TestButton, VerdictLine } from "../../../components/TestButton";
 import { useTestVerdict } from "../../../lib/useTestVerdict";
 import { offsiteVerdict } from "../../../lib/offsiteVerdict";
-import { offQualifier } from "../../../lib/placement";
 import { DOMAIN_LABEL } from "../../../lib/storageLocations";
 import { Badge } from "../../../components/Badge";
 import { Button } from "../../../components/Button";
@@ -122,8 +121,8 @@ function CopyRow({
                 </Badge>
               )}
               {target && !target.enabled && (
-                <Badge tone="muted" size="small">
-                  {offQualifier(t)}
+                <Badge tone="neutral" size="small">
+                  {t("storage.off")}
                 </Badge>
               )}
               {more > 0 && (
@@ -134,7 +133,7 @@ function CopyRow({
             </span>
           </span>
         </div>
-        <span ref={watchButtonRowFit} className="glim-button-row relative z-10 gap-2">
+        <span ref={watchButtonRowFit} className="glim-button-row relative z-10 ms-auto gap-2">
           {repo && !setupOpen && (
             <>
               <TestButton

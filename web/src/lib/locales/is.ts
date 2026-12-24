@@ -943,7 +943,7 @@ const is: Partial<Translations> = {
   "cloud.hint": "Innskráningin sem BombVault notar alls staðar þar sem engin önnur er tilgreind, til dæmis við endurheimt á nýrri uppsetningu. Leyndarmál eru geymd dulkóðuð og aldrei sýnd aftur.",
   "cloud.secretSet": "vistað, skildu eftir autt til að halda",
   "cloud.storageClass.label": "Fjarlægur geymsluflokkur",
-  "cloud.storageClass.default": "(sjálfgefið hjá þjónustuveitanda)",
+  "cloud.storageClass.default": "Sjálfgefið hjá þjónustuveitanda",
   "cloud.storageClass.hint": "Gildir aðeins fyrir upprunalega S3-bakenda (geymslusöfn sem byrja á s3:). Djúpsafnstig (Glacier Flexible Retrieval, Deep Archive) eru viljandi ekki í boði því þau eyðileggja restic-endurheimt.",
   "cloud.credSets.name": "Nafn",
   "cloud.credSets.kept": "{name} (varðveitt aðgangsgögn)",

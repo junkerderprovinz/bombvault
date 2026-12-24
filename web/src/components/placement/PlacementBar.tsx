@@ -5,7 +5,7 @@ import type { Destination, PlacementDomain, PlacementOptions, PlacementView } fr
 import { useT } from "../../lib/i18n";
 import { useDesktopApp } from "../../lib/usePlatform";
 import { useStorageLocations } from "../../lib/useStorageLocations";
-import { homeOptionLabel, lockHint, offQualifier, placementButtons, viewHomeLabel } from "../../lib/placement";
+import { homeOptionLabel, lockHint, placementButtons, viewHomeLabel } from "../../lib/placement";
 import { HomeSelect } from "./HomeSelect";
 
 export interface PlacementBarProps {
@@ -59,7 +59,7 @@ export function PlacementBar({
     { id: LOCAL, label: local, title: b.local ? fixed : undefined },
     ...options.targets.map((x) => ({
       id: x.id,
-      label: x.enabled ? x.name : `${x.name} ${offQualifier(t)}`,
+      label: x.enabled ? x.name : t("placement.off").replace("{name}", () => x.name),
       disabled: !x.enabled && !b.ticked.includes(x.id),
       title: x.id === b.home ? fixed : x.hint === "creds-differ" ? t("placement.credsDiffer") : undefined,
     })),

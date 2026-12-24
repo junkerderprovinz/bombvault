@@ -2,7 +2,6 @@ import { useEffect, useId, useState } from "react";
 import { listRepos, type NamedRepo } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { repoDisplayName } from "../lib/directRepo";
-import { offQualifier } from "../lib/placement";
 import { SelectField } from "./SelectField";
 import { SettingRow } from "./storage/rows";
 
@@ -63,7 +62,7 @@ export function RepoPicker({
       .map((r) => ({
         value: r.id,
         // "off", not "not in use": this item may well be on it.
-        label: r.enabled ? repoDisplayName(t, r.name, r.directOf) : `${repoDisplayName(t, r.name, r.directOf)} (${offQualifier(t)})`,
+        label: r.enabled ? repoDisplayName(t, r.name, r.directOf) : t("placement.off").replace("{name}", () => repoDisplayName(t, r.name, r.directOf)),
         disabled: !r.enabled && r.id !== value,
       })),
   ];

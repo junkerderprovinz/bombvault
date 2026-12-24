@@ -636,7 +636,7 @@ const ru: Partial<Translations> = {
   "cloud.hint": "Данные для входа, которые BombVault использует везде, где не указаны другие, например при восстановлении на новой установке. Секреты хранятся в зашифрованном виде и больше никогда не показываются.",
   "cloud.secretSet": "сохранено — оставьте пустым, чтобы сохранить",
   "cloud.storageClass.label": "Класс хранения off-site",
-  "cloud.storageClass.default": "(по умолчанию провайдера)",
+  "cloud.storageClass.default": "По умолчанию провайдера",
   "cloud.storageClass.hint": "Применяется только к нативным бэкендам S3 (репозитории, начинающиеся с s3:). Уровни глубокого архива (Glacier Flexible Retrieval, Deep Archive) намеренно не предлагаются, так как они ломают восстановление restic.",
   "cloud.credSets.name": "Имя",
   "cloud.credSets.kept": "{name} (сохранённые учётные данные)",

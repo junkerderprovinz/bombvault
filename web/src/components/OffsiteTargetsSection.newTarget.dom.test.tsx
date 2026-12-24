@@ -60,7 +60,7 @@ describe("the off-site targets and a new location", () => {
       preview: targetPreview({ formerlyExcluded: [{ identity: "container:plex", skip: ["t-b2"] }] }),
     });
     renderWithProviders(<OffsiteTargetsSection domain="containers" t={t} />);
-    fireEvent.click(await screen.findByRole("button", { name: en["offsite.targets.add"] }));
+    fireEvent.click(await screen.findByRole("button", { name: en["storage.add.title"] }));
     fireEvent.change(repoField(), { target: { value: "b2:bucket:containers" } });
     save();
     const dialog = await question();
@@ -74,7 +74,7 @@ describe("the off-site targets and a new location", () => {
 
   it("adds nothing when the question is cancelled", async () => {
     renderWithProviders(<OffsiteTargetsSection domain="containers" t={t} />);
-    fireEvent.click(await screen.findByRole("button", { name: en["offsite.targets.add"] }));
+    fireEvent.click(await screen.findByRole("button", { name: en["storage.add.title"] }));
     fireEvent.change(repoField(), { target: { value: "b2:bucket:containers" } });
     save();
     fireEvent.click(within(await question()).getByRole("button", { name: "Cancel" }));
@@ -85,7 +85,7 @@ describe("the off-site targets and a new location", () => {
   it("locks Save while the question is still being prepared", async () => {
     const answer = fake.hold("getNewTargetPreview");
     renderWithProviders(<OffsiteTargetsSection domain="containers" t={t} />);
-    fireEvent.click(await screen.findByRole("button", { name: en["offsite.targets.add"] }));
+    fireEvent.click(await screen.findByRole("button", { name: en["storage.add.title"] }));
     fireEvent.change(repoField(), { target: { value: "b2:bucket:containers" } });
     const saveButton = () => screen.getByRole("button", { name: en["offsite.targets.save"] });
 
@@ -116,7 +116,7 @@ describe("the off-site targets and a new location", () => {
   it("says a refused create in the language the rest of the page speaks", async () => {
     fake.reply("createOffsiteTarget", { ok: false, code: "nested-location", error: "the server's own sentence" });
     renderWithProviders(<OffsiteTargetsSection domain="containers" t={t} />);
-    fireEvent.click(await screen.findByRole("button", { name: en["offsite.targets.add"] }));
+    fireEvent.click(await screen.findByRole("button", { name: en["storage.add.title"] }));
     fireEvent.change(repoField(), { target: { value: "b2:bucket:containers" } });
     save();
     fireEvent.click(within(await question()).getByRole("button", { name: "Confirm" }));
@@ -204,12 +204,12 @@ describe("the off-site targets and a new location", () => {
     listed.targets = [hetzner];
     renderWithProviders(<OffsiteTargetsSection domain="containers" t={t} />);
     await screen.findByText(hetzner.name);
-    expect(screen.queryByText("(off)")).toBeNull();
+    expect(screen.queryByText(en["storage.off"])).toBeNull();
     cleanup();
 
     listed.targets = [{ ...hetzner, enabled: false }];
     renderWithProviders(<OffsiteTargetsSection domain="containers" t={t} />);
     await screen.findByText(hetzner.name);
-    expect(screen.queryByText("(off)")).not.toBeNull();
+    expect(screen.queryByText(en["storage.off"])).not.toBeNull();
   });
 });

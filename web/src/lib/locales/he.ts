@@ -641,7 +641,7 @@ const he: Partial<Translations> = {
   "cloud.hint": "פרטי ההתחברות ש-BombVault משתמש בהם בכל מקום שלא צוינו אחרים, למשל בשחזור על התקנה חדשה. סודות נשמרים מוצפנים ולא מוצגים שוב לעולם.",
   "cloud.secretSet": "נשמר, שדה ריק שומר על הקיים",
   "cloud.storageClass.label": "מחלקת אחסון מחוץ לאתר",
-  "cloud.storageClass.default": "(ברירת המחדל של הספק)",
+  "cloud.storageClass.default": "ברירת המחדל של הספק",
   "cloud.storageClass.hint": "חל רק על backends מסוג S3 מקוריים (מאגרים שמתחילים ב-s3:). שכבות ארכיון עמוק (Glacier Flexible Retrieval, Deep Archive) לא מוצעות במכוון כי הן שוברות את שחזור restic.",
   "cloud.credSets.name": "שם",
   "cloud.credSets.kept": "{name} (אישורים שנשמרו)",

@@ -943,7 +943,7 @@ const ms: Partial<Translations> = {
   "cloud.hint": "Log masuk yang digunakan BombVault di mana-mana yang tiada lain dinyatakan, contohnya semasa pemulihan pada pemasangan baharu. Rahsia disimpan secara tersulit dan tidak dipaparkan lagi.",
   "cloud.secretSet": "disimpan, biarkan kosong untuk mengekalkan",
   "cloud.storageClass.label": "Kelas storan luar tapak",
-  "cloud.storageClass.default": "(lalai penyedia)",
+  "cloud.storageClass.default": "Lalai penyedia",
   "cloud.storageClass.hint": "Hanya terpakai kepada backend S3 asli (repositori yang bermula dengan s3:). Tahap arkib mendalam (Glacier Flexible Retrieval, Deep Archive) sengaja tidak ditawarkan kerana ia merosakkan pemulihan restic.",
   "cloud.credSets.name": "Nama",
   "cloud.credSets.kept": "{name} (kelayakan yang dikekalkan)",

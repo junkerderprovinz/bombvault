@@ -641,7 +641,7 @@ const th: Partial<Translations> = {
   "cloud.hint": "ข้อมูลเข้าสู่ระบบที่ BombVault ใช้ในทุกที่ที่ไม่ได้ระบุอย่างอื่น เช่น การกู้คืนบนการติดตั้งใหม่ ความลับถูกเก็บแบบเข้ารหัสและจะไม่แสดงอีก",
   "cloud.secretSet": "บันทึกแล้ว เว้นว่างเพื่อคงไว้",
   "cloud.storageClass.label": "คลาสพื้นที่จัดเก็บ off-site",
-  "cloud.storageClass.default": "(ค่าเริ่มต้นของผู้ให้บริการ)",
+  "cloud.storageClass.default": "ค่าเริ่มต้นของผู้ให้บริการ",
   "cloud.storageClass.hint": "ใช้ได้เฉพาะกับแบ็กเอนด์ S3 ดั้งเดิม (ที่เก็บที่ขึ้นต้นด้วย s3:) เท่านั้น ระดับการเก็บถาวรเชิงลึก (Glacier Flexible Retrieval, Deep Archive) ไม่ได้ถูกนำเสนอโดยเจตนาเพราะทำให้การกู้คืน restic เสียหาย",
   "cloud.credSets.name": "ชื่อ",
   "cloud.credSets.kept": "{name} (ข้อมูลรับรองที่เก็บไว้)",

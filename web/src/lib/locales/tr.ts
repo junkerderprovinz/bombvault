@@ -641,7 +641,7 @@ const tr: Partial<Translations> = {
   "cloud.hint": "BombVault'un başka bir şey belirtilmeyen her yerde kullandığı oturum açma bilgisi, örneğin yeni bir kurulumda geri yükleme için. Gizli bilgiler şifreli saklanır ve bir daha gösterilmez.",
   "cloud.secretSet": "kaydedildi, korumak için boş bırak",
   "cloud.storageClass.label": "Off-site depolama sınıfı",
-  "cloud.storageClass.default": "(sağlayıcı varsayılanı)",
+  "cloud.storageClass.default": "Sağlayıcı varsayılanı",
   "cloud.storageClass.hint": "Yalnızca yerel S3 arka uçları için geçerlidir (s3: ile başlayan depolar). Derin arşiv katmanları (Glacier Flexible Retrieval, Deep Archive) restic geri yüklemesini bozdukları için bilerek sunulmaz.",
   "cloud.credSets.name": "Ad",
   "cloud.credSets.kept": "{name} (korunan kimlik bilgileri)",

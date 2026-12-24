@@ -943,7 +943,7 @@ const eu: Partial<Translations> = {
   "cloud.hint": "BombVault-ek beste bat adierazita ez dagoen lekuetan erabiltzen duen saio-hasiera, adibidez instalazio berri batean berreskuratzeko. Sekretuak zifratuta gordetzen dira eta ez dira berriro erakusten.",
   "cloud.secretSet": "gordeta, utzi hutsik mantentzeko",
   "cloud.storageClass.label": "Kanpoko biltegiratze-klasea",
-  "cloud.storageClass.default": "(hornitzailearen lehenetsia)",
+  "cloud.storageClass.default": "Hornitzailearen lehenetsia",
   "cloud.storageClass.hint": "S3 backend natiboetan bakarrik aplikatzen da (s3:-rekin hasten diren biltegietan). Artxibo sakoneko mailak (Glacier Flexible Retrieval, Deep Archive) nahita ez dira eskaintzen, restic-en berrezarpena hausten dutelako.",
   "cloud.credSets.name": "Izena",
   "cloud.credSets.kept": "{name} (gordetako kredentzialak)",

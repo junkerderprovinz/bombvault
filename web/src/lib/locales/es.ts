@@ -641,7 +641,7 @@ const es: Partial<Translations> = {
   "cloud.hint": "Las credenciales de inicio de sesión que BombVault usa en todo lugar donde no se indica ninguna, por ejemplo en una recuperación en una instalación nueva. Los secretos se guardan cifrados y no se vuelven a mostrar.",
   "cloud.secretSet": "guardado, déjalo vacío para conservar",
   "cloud.storageClass.label": "Clase de almacenamiento off-site",
-  "cloud.storageClass.default": "(predeterminado del proveedor)",
+  "cloud.storageClass.default": "Predeterminado del proveedor",
   "cloud.storageClass.hint": "Se aplica solo a los backends S3 nativos (repositorios que empiezan por s3:). Los niveles de archivo profundo (Glacier Flexible Retrieval, Deep Archive) no se ofrecen a propósito porque rompen la restauración de restic.",
   "cloud.credSets.name": "Nombre",
   "cloud.credSets.kept": "{name} (credenciales conservadas)",

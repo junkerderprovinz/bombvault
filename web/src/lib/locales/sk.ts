@@ -943,7 +943,7 @@ const sk: Partial<Translations> = {
   "cloud.hint": "Prihlasovacie údaje, ktoré BombVault používa všade, kde nie sú uvedené iné, napríklad pri obnove na novej inštalácii. Tajné údaje sa ukladajú šifrovane a už sa nikdy nezobrazia.",
   "cloud.secretSet": "uložené, nechaj prázdne na zachovanie",
   "cloud.storageClass.label": "Trieda externého úložiska",
-  "cloud.storageClass.default": "(predvolená hodnota poskytovateľa)",
+  "cloud.storageClass.default": "Predvolená hodnota poskytovateľa",
   "cloud.storageClass.hint": "Platí iba pre natívne backendy S3 (repozitáre začínajúce na s3:). Vrstvy hlbokého archívu (Glacier Flexible Retrieval, Deep Archive) sa zámerne neponúkajú, pretože narúšajú obnovu restic.",
   "cloud.credSets.name": "Názov",
   "cloud.credSets.kept": "{name} (ponechané poverenia)",

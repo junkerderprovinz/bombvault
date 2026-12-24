@@ -636,7 +636,7 @@ const pl: Partial<Translations> = {
   "cloud.hint": "Dane logowania, których BombVault używa wszędzie tam, gdzie nie wskazano innych, na przykład przy odtwarzaniu na nowej instalacji. Sekrety są przechowywane w postaci zaszyfrowanej i nigdy więcej nie są wyświetlane.",
   "cloud.secretSet": "zapisano, zostaw puste, aby zachować",
   "cloud.storageClass.label": "Klasa pamięci off-site",
-  "cloud.storageClass.default": "(domyślna dostawcy)",
+  "cloud.storageClass.default": "Domyślna dostawcy",
   "cloud.storageClass.hint": "Dotyczy tylko natywnych backendów S3 (repozytoriów zaczynających się od s3:). Poziomy głębokiego archiwum (Glacier Flexible Retrieval, Deep Archive) celowo nie są oferowane, ponieważ psują przywracanie restic.",
   "cloud.credSets.name": "Nazwa",
   "cloud.credSets.kept": "{name} (zachowane poświadczenia)",

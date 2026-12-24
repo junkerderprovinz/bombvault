@@ -641,7 +641,7 @@ const el: Partial<Translations> = {
   "cloud.hint": "Τα στοιχεία σύνδεσης που χρησιμοποιεί το BombVault όπου δεν ορίζονται άλλα, για παράδειγμα σε επαναφορά σε νέα εγκατάσταση. Τα μυστικά αποθηκεύονται κρυπτογραφημένα και δεν εμφανίζονται ποτέ ξανά.",
   "cloud.secretSet": "αποθηκεύτηκε, αφήστε κενό για διατήρηση",
   "cloud.storageClass.label": "Κλάση αποθήκευσης off-site",
-  "cloud.storageClass.default": "(προεπιλογή παρόχου)",
+  "cloud.storageClass.default": "Προεπιλογή παρόχου",
   "cloud.storageClass.hint": "Ισχύει μόνο για εγγενή backend S3 (αποθετήρια που ξεκινούν με s3:). Τα επίπεδα βαθιάς αρχειοθέτησης (Glacier Flexible Retrieval, Deep Archive) σκόπιμα δεν προσφέρονται επειδή χαλούν την επαναφορά του restic.",
   "cloud.credSets.name": "Όνομα",
   "cloud.credSets.kept": "{name} (διατηρημένα διαπιστευτήρια)",

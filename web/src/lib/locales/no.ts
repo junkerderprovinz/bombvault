@@ -638,7 +638,7 @@ const no: Partial<Translations> = {
   "cloud.hint": "Påloggingen BombVault bruker overalt der ingen er angitt, for eksempel ved en gjenoppretting på en ny installasjon. Hemmeligheter lagres kryptert og vises aldri igjen.",
   "cloud.secretSet": "lagret, la stå tomt for å beholde",
   "cloud.storageClass.label": "Off-site-lagringsklasse",
-  "cloud.storageClass.default": "(leverandørens standard)",
+  "cloud.storageClass.default": "Leverandørens standard",
   "cloud.storageClass.hint": "Gjelder kun native S3-backends (repositorier som begynner med s3:). Dyparkivnivåer (Glacier Flexible Retrieval, Deep Archive) tilbys bevisst ikke fordi de ødelegger restic-gjenoppretting.",
   "cloud.credSets.name": "Navn",
   "cloud.credSets.kept": "{name} (beholdt legitimasjon)",

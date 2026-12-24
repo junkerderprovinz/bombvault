@@ -943,7 +943,7 @@ const fa: Partial<Translations> = {
   "cloud.hint": "اطلاعات ورودی که BombVault هر جا چیز دیگری مشخص نشده به کار می‌برد، مثلاً در بازیابی روی یک نصب تازه. رمزها رمزگذاری‌شده ذخیره می‌شوند و دیگر هرگز نمایش داده نمی‌شوند.",
   "cloud.secretSet": "ذخیره شد، برای حفظ آن خالی بگذار",
   "cloud.storageClass.label": "کلاس ذخیره‌سازی خارج از محل",
-  "cloud.storageClass.default": "(پیش‌فرض ارائه‌دهنده)",
+  "cloud.storageClass.default": "پیش‌فرض ارائه‌دهنده",
   "cloud.storageClass.hint": "فقط برای بک‌اندهای بومی S3 (مخزن‌هایی که با s3: شروع می‌شوند) اعمال می‌شود. سطوح آرشیو عمیق (Glacier Flexible Retrieval، Deep Archive) عمداً ارائه نمی‌شوند چون بازیابی restic را مختل می‌کنند.",
   "cloud.credSets.name": "نام",
   "cloud.credSets.kept": "{name} (اطلاعات ورود نگه‌داشته‌شده)",

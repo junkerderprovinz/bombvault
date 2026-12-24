@@ -73,14 +73,14 @@ it("labels rclone's S3 bucket options in words", async () => {
 
 it("offers only the storage classes the provider takes", async () => {
   await show(<FolderBody draft={draft(s3("r2", "Cloudflare", ["STANDARD", "STANDARD_IA"]))} />);
-  const picker = screen.getByRole("combobox", { name: "(provider default)" });
+  const picker = screen.getByRole("combobox", { name: "Provider default" });
   expect(picker.textContent).toContain("STANDARD_IA");
   expect(picker.textContent).not.toContain("GLACIER_IR");
 });
 
 it("offers no storage class where the provider takes none", async () => {
   await show(<FolderBody draft={draft(s3("silo", "Minio", []))} />);
-  expect(screen.queryByRole("combobox", { name: "(provider default)" })).toBeNull();
+  expect(screen.queryByRole("combobox", { name: "Provider default" })).toBeNull();
 });
 
 it("asks for a bucket on an S3 service, from the bucket of a pasted address", async () => {

@@ -943,7 +943,7 @@ const ca: Partial<Translations> = {
   "cloud.hint": "Les dades d'inici de sessió que BombVault fa servir arreu on no se n'indiquen d'altres, per exemple en una recuperació en una instal·lació nova. Els secrets es desen xifrats i no es tornen a mostrar.",
   "cloud.secretSet": "desat, deixa-ho buit per conservar-lo",
   "cloud.storageClass.label": "Classe d'emmagatzematge extern",
-  "cloud.storageClass.default": "(per defecte del proveïdor)",
+  "cloud.storageClass.default": "Per defecte del proveïdor",
   "cloud.storageClass.hint": "Només s'aplica a backends S3 natius (repositoris que comencen amb s3:). Els nivells d'arxiu profund (Glacier Flexible Retrieval, Deep Archive) no s'ofereixen deliberadament perquè trenquen la restauració de restic.",
   "cloud.credSets.name": "Nom",
   "cloud.credSets.kept": "{name} (credencials conservades)",

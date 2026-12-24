@@ -943,7 +943,7 @@ const id: Partial<Translations> = {
   "cloud.hint": "Login yang dipakai BombVault di mana pun tidak ada yang lain disebutkan, misalnya saat pemulihan di instalasi baru. Rahasia disimpan terenkripsi dan tidak pernah ditampilkan lagi.",
   "cloud.secretSet": "tersimpan, biarkan kosong untuk mempertahankan",
   "cloud.storageClass.label": "Kelas penyimpanan off-site",
-  "cloud.storageClass.default": "(bawaan penyedia)",
+  "cloud.storageClass.default": "Bawaan penyedia",
   "cloud.storageClass.hint": "Hanya berlaku untuk backend S3 asli (repositori yang dimulai dengan s3:). Tingkatan arsip dalam (Glacier Flexible Retrieval, Deep Archive) sengaja tidak ditawarkan karena merusak pemulihan restic.",
   "cloud.credSets.name": "Nama",
   "cloud.credSets.kept": "{name} (kredensial yang dipertahankan)",

@@ -638,7 +638,7 @@ const nl: Partial<Translations> = {
   "cloud.hint": "De inloggegevens die BombVault overal gebruikt waar er geen genoemd zijn, bijvoorbeeld bij een herstel op een nieuwe installatie. Geheimen worden versleuteld opgeslagen en nooit meer getoond.",
   "cloud.secretSet": "opgeslagen, laat leeg om te behouden",
   "cloud.storageClass.label": "Off-site opslagklasse",
-  "cloud.storageClass.default": "(standaard van provider)",
+  "cloud.storageClass.default": "Standaard van provider",
   "cloud.storageClass.hint": "Geldt alleen voor native S3-backends (repositories die met s3: beginnen). Deep-archive-niveaus (Glacier Flexible Retrieval, Deep Archive) worden bewust niet aangeboden omdat ze het restic-herstel breken.",
   "cloud.credSets.name": "Naam",
   "cloud.credSets.kept": "{name} (behouden referenties)",

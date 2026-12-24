@@ -641,7 +641,7 @@ const hu: Partial<Translations> = {
   "cloud.hint": "A bejelentkezés, amelyet a BombVault mindenhol használ, ahol nincs más megadva, például egy friss telepítésen végzett helyreállításnál. A titkok titkosítva tárolódnak, és soha többé nem jelennek meg.",
   "cloud.secretSet": "elmentve, hagyd üresen a megtartáshoz",
   "cloud.storageClass.label": "Off-site tárolási osztály",
-  "cloud.storageClass.default": "(szolgáltató alapértelmezése)",
+  "cloud.storageClass.default": "Szolgáltató alapértelmezése",
   "cloud.storageClass.hint": "Csak natív S3 háttértárakra vonatkozik (s3: kezdetű tárolók). A mély archív szinteket (Glacier Flexible Retrieval, Deep Archive) szándékosan nem kínáljuk fel, mert megtörik a restic visszaállítást.",
   "cloud.credSets.name": "Név",
   "cloud.credSets.kept": "{name} (megtartott hitelesítő adatok)",

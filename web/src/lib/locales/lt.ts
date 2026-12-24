@@ -943,7 +943,7 @@ const lt: Partial<Translations> = {
   "cloud.hint": "Prisijungimo duomenys, kuriuos BombVault naudoja visur, kur kiti nenurodyti, pavyzdžiui, atkuriant naujoje įdiegtyje. Paslaptys saugomos užšifruotos ir daugiau niekada nerodomos.",
   "cloud.secretSet": "išsaugota, palik tuščią, kad išlaikytum",
   "cloud.storageClass.label": "Nuotolinės saugyklos klasė",
-  "cloud.storageClass.default": "(teikėjo numatytoji)",
+  "cloud.storageClass.default": "Teikėjo numatytoji",
   "cloud.storageClass.hint": "Taikoma tik natyvioms S3 programinėms sąsajoms (saugykloms, prasidedančioms s3:). Gilaus archyvavimo lygiai (Glacier Flexible Retrieval, Deep Archive) sąmoningai nesiūlomi, nes jie sugadina restic atkūrimą.",
   "cloud.credSets.name": "Pavadinimas",
   "cloud.credSets.kept": "{name} (išsaugoti prisijungimo duomenys)",

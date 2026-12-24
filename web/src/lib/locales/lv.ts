@@ -943,7 +943,7 @@ const lv: Partial<Translations> = {
   "cloud.hint": "Pierakstīšanās dati, ko BombVault izmanto visur, kur citi nav norādīti, piemēram, atjaunošanā jaunā instalācijā. Noslēpumi tiek glabāti šifrēti un vairs netiek rādīti.",
   "cloud.secretSet": "saglabāts, atstājiet tukšu, lai saglabātu",
   "cloud.storageClass.label": "Attālinātās krātuves klase",
-  "cloud.storageClass.default": "(sniedzēja noklusējums)",
+  "cloud.storageClass.default": "Sniedzēja noklusējums",
   "cloud.storageClass.hint": "Attiecas tikai uz oriģinālajām S3 aizmugursistēmām (repozitorijiem, kas sākas ar s3:). Dziļās arhivēšanas līmeņi (Glacier Flexible Retrieval, Deep Archive) apzināti netiek piedāvāti, jo tie sabojā restic atjaunošanu.",
   "cloud.credSets.name": "Nosaukums",
   "cloud.credSets.kept": "{name} (saglabātie akreditācijas dati)",

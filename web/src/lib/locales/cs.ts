@@ -639,7 +639,7 @@ const cs: Partial<Translations> = {
   "cloud.hint": "Přihlašovací údaje, které BombVault používá všude, kde nejsou uvedeny jiné, například při obnově na nové instalaci. Tajné údaje se ukládají šifrovaně a už se nikdy nezobrazí.",
   "cloud.secretSet": "uloženo, ponech prázdné pro zachování",
   "cloud.storageClass.label": "Třída úložiště off-site",
-  "cloud.storageClass.default": "(výchozí poskytovatele)",
+  "cloud.storageClass.default": "Výchozí poskytovatele",
   "cloud.storageClass.hint": "Platí pouze pro nativní backendy S3 (repozitáře začínající s3:). Úrovně hlubokého archivu (Glacier Flexible Retrieval, Deep Archive) se záměrně nenabízejí, protože rozbíjejí obnovu restic.",
   "cloud.credSets.name": "Název",
   "cloud.credSets.kept": "{name} (ponechané přihlašovací údaje)",

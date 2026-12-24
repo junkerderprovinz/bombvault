@@ -943,7 +943,7 @@ const et: Partial<Translations> = {
   "cloud.hint": "Sisselogimisandmed, mida BombVault kasutab kõikjal, kus muid pole nimetatud, näiteks taastamisel uuele paigaldusele. Saladused salvestatakse krüpteeritult ja neid ei näidata enam kunagi.",
   "cloud.secretSet": "salvestatud, jäta tühjaks säilitamiseks",
   "cloud.storageClass.label": "Välise salvestuse klass",
-  "cloud.storageClass.default": "(pakkuja vaikeväärtus)",
+  "cloud.storageClass.default": "Pakkuja vaikeväärtus",
   "cloud.storageClass.hint": "Kehtib ainult natiivsetele S3 taustasüsteemidele (hoidlad, mis algavad s3:-ga). Sügavaid arhiivitasemeid (Glacier Flexible Retrieval, Deep Archive) teadlikult ei pakuta, kuna need rikuvad restic taastamise.",
   "cloud.credSets.name": "Nimi",
   "cloud.credSets.kept": "{name} (alles hoitud mandaat)",

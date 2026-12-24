@@ -32,7 +32,7 @@ import { withLtrIsolates, REPO_LOCAL_HINT_LTR_FRAGMENTS } from "../lib/ltrFragme
 import { useToast } from "../lib/toast";
 import { destinationsChanged, useDestinations } from "../lib/useDestinations";
 import { useNamedRepos } from "../lib/useNamedRepos";
-import { isPlacementDomain, offQualifier } from "../lib/placement";
+import { isPlacementDomain } from "../lib/placement";
 import { placementErrorText, pushSaveWarnings } from "../lib/placementCodes";
 import { placementChanged } from "../lib/placementEvents";
 import { alsoDirectText, directUse, retentionLowered, type DirectUse } from "../lib/directRepo";
@@ -136,8 +136,8 @@ function TargetRow({
             {tgt.storageClass || t("cloud.storageClass.default")}
           </Badge>
           {!tgt.enabled && (
-            <Badge tone="muted" size={ROW_BADGE_SIZE} wrap>
-              {offQualifier(t)}
+            <Badge tone="neutral" size={ROW_BADGE_SIZE} wrap>
+              {t("storage.off")}
             </Badge>
           )}
           {tgt.immutable && (
@@ -407,9 +407,10 @@ export function OffsiteTargetsSection({
               />
             ))}
             <Button
-              label={t("offsite.targets.add")}
-              labelKey="offsite.targets.add"
+              label={t("storage.add.title")}
+              labelKey="storage.add.title"
               glyph={<IconAdd />}
+              title={t("offsite.targets.add")}
               onClick={openNew}
               className="glim-btn-wrap"
             />
@@ -446,7 +447,8 @@ export function OffsiteTargetsSection({
 
       {draft && (
         <InstanceWindow
-          title={draft.id === "" ? t("offsite.targets.add") : t("common.editTitle").replace("{name}", () => draft.name || draft.repo)}
+          title={draft.id === "" ? t("storage.add.title") : t("common.editTitle").replace("{name}", () => draft.name || draft.repo)}
+          hint={draft.id === "" ? t("offsite.targets.add") : undefined}
           closeOnBackdrop={false}
           onClose={closeEditor}
           footer={
@@ -541,22 +543,20 @@ export function OffsiteTargetsSection({
                 className={inputCls}
               />
             </SettingRow>
-          </Rows>
-
-          <CompressionSelector
-            value={draft.compression}
-            onChange={(c) => setDraft((d) => (d ? { ...d, compression: c } : d))}
-          />
-
-          <SettingRow label={t("offsite.immutable")} hint={t("offsite.immutableHint")} narrow>
-            <Toggle
-              hideLabel
-              label={t("offsite.immutable")}
-              checked={draft.immutable}
-              onChange={(v) => setDraft((d) => (d ? { ...d, immutable: v } : d))}
-              disabled={draftFrom !== null}
+            <CompressionSelector
+              value={draft.compression}
+              onChange={(c) => setDraft((d) => (d ? { ...d, compression: c } : d))}
             />
-          </SettingRow>
+            <SettingRow label={t("offsite.immutable")} hint={t("offsite.immutableHint")} narrow>
+              <Toggle
+                hideLabel
+                label={t("offsite.immutable")}
+                checked={draft.immutable}
+                onChange={(v) => setDraft((d) => (d ? { ...d, immutable: v } : d))}
+                disabled={draftFrom !== null}
+              />
+            </SettingRow>
+          </Rows>
 
           <div className="flex flex-col gap-2">
             <span className="text-xs text-stone-textSub">{t("offsite.targets.retentionTitle")}</span>

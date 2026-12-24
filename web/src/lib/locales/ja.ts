@@ -636,7 +636,7 @@ const ja: Partial<Translations> = {
   "cloud.hint": "ほかに指定がない場所で BombVault が使うログイン情報です。たとえば新しいインストールでの復元に使います。シークレットは暗号化して保存され、二度と表示されません。",
   "cloud.secretSet": "保存済み、維持する場合は空欄",
   "cloud.storageClass.label": "オフサイトのストレージクラス",
-  "cloud.storageClass.default": "(プロバイダーの既定)",
+  "cloud.storageClass.default": "プロバイダーの既定",
   "cloud.storageClass.hint": "ネイティブの S3 バックエンド (s3: で始まるリポジトリ) にのみ適用されます。ディープアーカイブ層 (Glacier Flexible Retrieval、Deep Archive) は restic のリストアを壊すため、意図的に提供していません。",
   "cloud.credSets.name": "名前",
   "cloud.credSets.kept": "{name}（保持された認証情報）",

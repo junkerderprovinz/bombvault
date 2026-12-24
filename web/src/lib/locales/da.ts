@@ -641,7 +641,7 @@ const da: Partial<Translations> = {
   "cloud.hint": "De loginoplysninger BombVault bruger alle steder, hvor ingen er angivet, for eksempel ved en gendannelse på en ny installation. Hemmeligheder gemmes krypteret og vises aldrig igen.",
   "cloud.secretSet": "gemt, lad stå tomt for at beholde",
   "cloud.storageClass.label": "Off-site-lagringsklasse",
-  "cloud.storageClass.default": "(udbyderens standard)",
+  "cloud.storageClass.default": "Udbyderens standard",
   "cloud.storageClass.hint": "Gælder kun native S3-backends (repositorier der starter med s3:). Dybarkivniveauer (Glacier Flexible Retrieval, Deep Archive) tilbydes bevidst ikke, fordi de ødelægger restic-gendannelse.",
   "cloud.credSets.name": "Navn",
   "cloud.credSets.kept": "{name} (bevarede legitimationsoplysninger)",

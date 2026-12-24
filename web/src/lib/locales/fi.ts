@@ -641,7 +641,7 @@ const fi: Partial<Translations> = {
   "cloud.hint": "Kirjautumistiedot, joita BombVault käyttää kaikkialla, missä muita ei ole nimetty, esimerkiksi palautuksessa uuteen asennukseen. Salaisuudet tallennetaan salattuina, eikä niitä näytetä enää koskaan.",
   "cloud.secretSet": "tallennettu, jätä tyhjäksi säilyttääksesi",
   "cloud.storageClass.label": "Off-site-tallennusluokka",
-  "cloud.storageClass.default": "(palveluntarjoajan oletus)",
+  "cloud.storageClass.default": "Palveluntarjoajan oletus",
   "cloud.storageClass.hint": "Koskee vain natiiveja S3-taustajärjestelmiä (arkistot, jotka alkavat s3:). Syväarkistotasoja (Glacier Flexible Retrieval, Deep Archive) ei tarjota tarkoituksella, koska ne rikkovat restic-palautuksen.",
   "cloud.credSets.name": "Nimi",
   "cloud.credSets.kept": "{name} (säilytetyt kirjautumistiedot)",
