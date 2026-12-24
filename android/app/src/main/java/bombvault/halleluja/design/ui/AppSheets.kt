@@ -227,7 +227,7 @@ private fun PickAppsSheet(c: AppController, close: () -> Unit) {
     BottomSheet(
         stringResource(R.string.ui_apps_pick), close,
         actions = { leave ->
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             Btn(stringResource(R.string.ui_done), GlimGlyphs.check, { c.exclude(ui.apps.map { it.packageName }.toSet() - picked); leave() }, main = true)
         },
         list = {
@@ -269,7 +269,7 @@ private fun QuickSheet(c: AppController, lot: Lot, close: () -> Unit) {
     BottomSheet(
         title, close, sub = stringResource(tip),
         actions = { leave ->
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             if (coming) {
                 Btn(
                     stringResource(R.string.ui_next), GlimGlyphs.forward,
@@ -303,7 +303,7 @@ private fun BackupSheet(c: AppController, close: () -> Unit) {
     BottomSheet(
         whenText(run.at), close, sub = contentsOf(run),
         actions = { leave ->
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             Btn(stringResource(R.string.ui_save), GlimGlyphs.check, { c.changeBackup(note.text.toString(), protected); leave() }, main = true)
         },
     ) {

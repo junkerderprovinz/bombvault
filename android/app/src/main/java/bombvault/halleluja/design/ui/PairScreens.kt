@@ -120,6 +120,6 @@ fun WaitCard(title: String, hint: String = stringResource(R.string.ui_conn_waiti
         GlimBusyRing(size = GlimBusyRingSize.Large)
         GlimText(title)
         GlimText(hint, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
-        if (onCancel != null) Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, onCancel)
+        if (onCancel != null) Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, onCancel)
     }
 }

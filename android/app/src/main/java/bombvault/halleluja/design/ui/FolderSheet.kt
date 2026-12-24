@@ -81,7 +81,7 @@ fun FolderSheet(c: AppController, use: FolderUse, close: () -> Unit) {
         ),
         close,
         actions = { leave ->
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             Btn(stringResource(if (use == FolderUse.Backup) R.string.ui_add else R.string.ui_pick_use), GlimGlyphs.check, if (anywhere(use) || path.isNotEmpty()) choose else null, main = true)
         },
     ) {
@@ -176,7 +176,7 @@ private fun NewFolder(picker: FolderPicker, onCancel: () -> Unit, onDone: () -> 
             error = fault?.let { stringResource(if (it == NameFault.Taken) R.string.ui_folder_taken else R.string.ui_pick_bad_name) },
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space4, Alignment.End)) {
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, onCancel)
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, onCancel)
             val create = {
                 fault = picker.create(name.text.toString())
                 if (fault == null) onDone()

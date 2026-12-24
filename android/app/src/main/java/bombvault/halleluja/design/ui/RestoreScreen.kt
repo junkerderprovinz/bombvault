@@ -185,7 +185,7 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
         Sheet.Phase.Choose -> BottomSheet(
             stringResource(R.string.ui_restore_btn), close, sub = what,
             actions = { leave ->
-                Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+                Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
                 Btn(stringResource(R.string.ui_restore_btn), GlimGlyphs.restore, if (sheet.ready) go else null, main = true)
             },
         ) {

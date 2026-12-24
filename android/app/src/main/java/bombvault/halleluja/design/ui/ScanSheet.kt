@@ -57,7 +57,7 @@ fun ScanSheet(c: AppController, host: HostState, close: () -> Unit) {
     BottomSheet(
         stringResource(R.string.ui_scan), close,
         actions = { leave ->
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             if (!host.camera) Btn(stringResource(R.string.ui_allow), GlimGlyphs.check, c.host::askCamera, main = true)
         },
     ) {

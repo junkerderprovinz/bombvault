@@ -225,7 +225,7 @@ fun PlanSheet(c: AppController, close: () -> Unit) {
     BottomSheet(
         backUp, close,
         actions = { leave ->
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             Btn(
                 stringResource(R.string.ui_create), GlimGlyphs.add,
                 if (cleanup || parts.isNotEmpty()) {

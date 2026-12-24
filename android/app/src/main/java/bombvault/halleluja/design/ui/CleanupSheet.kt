@@ -32,7 +32,7 @@ fun CleanupSheet(c: AppController, lot: Lot?, close: () -> Unit) {
         stringResource(if (lot == null) R.string.ui_clean else R.string.ui_quick_gone), close,
         sub = if (lot == null) roomText(room) else null,
         actions = { leave ->
-            Btn(stringResource(if (choosing) R.string.ui_cancel else R.string.ui_close), if (choosing) GlimGlyphs.reject else GlimGlyphs.close, leave)
+            Btn(stringResource(if (choosing) R.string.ui_cancel else R.string.ui_close), GlimGlyphs.close, leave)
             if (choosing) {
                 val delete = stringResource(R.string.ui_delete)
                 if (ui.ids.isEmpty()) Btn(delete, GlimGlyphs.trash, null) else AskBtn(delete, GlimGlyphs.trash, stringResource(R.string.ui_delete_ask), { c.cleanUp(lot) })

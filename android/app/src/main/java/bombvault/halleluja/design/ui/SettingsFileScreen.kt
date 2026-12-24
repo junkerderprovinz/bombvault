@@ -205,7 +205,7 @@ private fun PasswordSheet(close: () -> Unit, onPick: (String) -> Unit) {
     BottomSheet(
         stringResource(R.string.ui_file_password_add), close, sub = stringResource(R.string.ui_file_password_tip),
         actions = { leave ->
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             val take = {
                 onPick(password.text.toString())
                 leave()
@@ -227,7 +227,7 @@ private fun ExportSheet(close: () -> Unit, onExport: (String) -> Unit) {
     BottomSheet(
         stringResource(R.string.ui_file_export), close, stringResource(R.string.ui_file_secrets_tip),
         actions = { leave ->
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             val export = {
                 onExport(password.text.toString())
                 leave()
@@ -246,7 +246,7 @@ private fun UnlockSheet(c: AppController, wrong: Boolean) {
     BottomSheet(
         stringResource(R.string.ui_file_import), c.host.importing::cancel, stringResource(R.string.ui_file_ask_password),
         actions = { leave ->
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (password.text.isNotEmpty()) ({ c.unlockSettings(password.text.toString()) }) else null, main = true)
         },
     ) { SecretField(stringResource(R.string.ui_f_password), password, if (wrong) stringResource(R.string.ui_file_wrong) else null) }
@@ -258,7 +258,7 @@ private fun WordsSheet(c: AppController, error: PhraseError?) {
     BottomSheet(
         stringResource(R.string.ui_file_import), c.host.importing::cancel, sub = stringResource(R.string.ui_file_ask_words),
         actions = { leave ->
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (fields.complete) ({ c.host.importing.words(fields.phrase) }) else null, main = true)
         },
     ) {
@@ -276,7 +276,7 @@ private fun PreviewSheet(importing: ImportModel, file: ImportStep.Preview) {
     BottomSheet(
         stringResource(R.string.ui_file_import), importing::cancel, sub = file.name.ifEmpty { null },
         actions = { leave ->
-            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, leave)
+            Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             Btn(stringResource(R.string.ui_file_replace), GlimGlyphs.importGlyph, importing::confirm, main = true)
         },
     ) {

@@ -59,7 +59,7 @@ fun DoubtPage(name: String, doubt: Doubt, onCancel: () -> Unit, onTrust: () -> U
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GlimMetrics.space3, Alignment.End)) {
-                    Btn(stringResource(R.string.ui_cancel), GlimGlyphs.reject, onCancel)
+                    Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, onCancel)
                     Btn(stringResource(trust), GlimGlyphs.shieldOn, onTrust, main = true)
                 }
             }
