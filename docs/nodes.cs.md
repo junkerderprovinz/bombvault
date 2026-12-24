@@ -73,7 +73,7 @@ Domovská instance je krabice s Unraidem jménem `tower`, na které běží [př
 3. Na `tower`: **Instance**, **Přidat**, **Server s BombVault**, **Další**, **Zobrazit frázi**. Na VPS: **Nastavení, Párování**, **Zadat frázi** a zadej dvanáct slov.
 4. Za pár sekund okno na `tower` napíše **vps-helsinki se připojil k tomuto serveru.** Zvol **Další**.
 5. Vyber **Přijímací server této instance** a do **Adresa pro uzly** napiš `https://backup.tower.example.org`. Kontejnery domovské instance se zálohují ve 02:30, takže okno nabídne 03:00. Nech to tak a zvol **Hotovo**.
-6. Ve 03:00 domovská instance spustí zálohy uzlu. Druhý den ráno ukáže karta **Uzly** v Přehledu poslední zálohu `vps-helsinki` a **Zálohy** vypíšou jeho kontejnery ve vlastní sekci.
+6. Ve 03:00 domovská instance spustí zálohy uzlu. Druhý den ráno ukáže karta `vps-helsinki` v části **Instance** jeho poslední zálohu a **Zálohy** vypíšou jeho kontejnery ve vlastní sekci.
 
 Jak se data kontejneru najdou na obyčejném hostiteli s Dockerem, popisuje [Rozpoznávání zdrojů zálohy](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ Plán každého uzlu, který domovská instance plánuje, patří jí. Karta uka
 
 ## Hlídání uzlů {#watch}
 
-Karta **Uzly** v Přehledu vypisuje každý uzel s jeho stavem, poslední zálohou, chybami a otevřenými anomáliemi. Objeví se, jakmile máš nějaký uzel.
+Karta **Uzly** v Přehledu shrnuje tvé uzly: kolik jich je připojených a které mají chyby nebo otevřené anomálie nebo jsou neaktivní. Objeví se, jakmile máš nějaký uzel. Kliknutí vede na stránku **Instance**, kde má každý uzel vlastní kartu se svou poslední zálohou a chybami.
 
-![Karta Uzly v Přehledu se třemi uzly: jeden připojený, jeden neaktivní se dvěma chybami a jeden stále čekající na uzel.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![Karta Uzly v Přehledu se třemi uzly: jeden připojený, jeden neaktivní se dvěma chybami a jeden stále čekající na uzel.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![Karta Uzly v Přehledu: jeden ze tří uzlů připojený, dvě chyby, jedna anomálie a jeden neaktivní uzel.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![Karta Uzly v Přehledu: jeden ze tří uzlů připojený, dvě chyby, jedna anomálie a jeden neaktivní uzel.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 Domovská instance pošle přes své [kanály oznámení](notifications.md) jedno upozornění na epizodu a další až po skončení té epizody:
 

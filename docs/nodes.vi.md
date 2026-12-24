@@ -73,7 +73,7 @@ Phiên bản chủ là một máy Unraid tên `tower`, chạy [máy chủ nhận
 3. Trên `tower`, vào **Phiên bản**, **Thêm**, **Máy chủ có BombVault**, **Tiếp**, **Hiện cụm từ**. Trên VPS, vào **Cài đặt, Ghép nối**, **Nhập cụm từ**, rồi nhập mười hai từ.
 4. Vài giây sau, cửa sổ trên `tower` hiện **vps-helsinki đã tham gia máy chủ này.** Chọn **Tiếp**.
 5. Chọn **Máy chủ nhận của phiên bản này** và gõ `https://backup.tower.example.org` vào **Địa chỉ cho node**. Các container của phiên bản chủ sao lưu lúc 02:30, nên cửa sổ đề xuất 03:00. Giữ nguyên và chọn **Xong**.
-6. Lúc 03:00 phiên bản chủ bắt đầu sao lưu cho node. Sáng hôm sau, thẻ **Node** trên Tổng quan hiện bản sao lưu gần nhất của `vps-helsinki`, và **Bản sao lưu** liệt kê các container của nó trong một phần riêng.
+6. Lúc 03:00 phiên bản chủ bắt đầu sao lưu cho node. Sáng hôm sau, thẻ của `vps-helsinki` trong **Phiên bản** hiện bản sao lưu gần nhất của nó, và **Bản sao lưu** liệt kê các container của nó trong một phần riêng.
 
 Cách tìm dữ liệu của một container trên một host Docker thông thường được mô tả ở [Nhận diện nguồn sao lưu](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ Phiên bản chủ nắm lịch của mọi node mà nó lên kế hoạch. Th�
 
 ## Theo dõi các node của bạn {#watch}
 
-Thẻ **Node** trên Tổng quan liệt kê mọi node cùng trạng thái, bản sao lưu gần nhất, lỗi và các bất thường còn mở của nó. Thẻ xuất hiện khi bạn đã có một node.
+Thẻ **Node** trên Tổng quan tóm tắt các node của bạn: bao nhiêu node đã kết nối, node nào có lỗi hoặc bất thường còn mở, node nào không hoạt động. Thẻ xuất hiện khi bạn đã có một node. Nhấp vào sẽ mở **Phiên bản**, nơi mỗi node có thẻ riêng với bản sao lưu gần nhất và các lỗi của nó.
 
-![Thẻ Node trên Tổng quan với ba node: một đã kết nối, một không hoạt động với hai lỗi, và một vẫn đang chờ node.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![Thẻ Node trên Tổng quan với ba node: một đã kết nối, một không hoạt động với hai lỗi, và một vẫn đang chờ node.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![Thẻ Node trên Tổng quan: một trong ba node đã kết nối, hai lỗi, một bất thường và một node không hoạt động.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![Thẻ Node trên Tổng quan: một trong ba node đã kết nối, hai lỗi, một bất thường và một node không hoạt động.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 Phiên bản chủ gửi một cảnh báo cho mỗi sự cố qua các [kênh thông báo](notifications.md) của nó, và chỉ gửi cảnh báo tiếp theo sau khi sự cố đó đã qua:
 

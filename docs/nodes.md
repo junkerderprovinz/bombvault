@@ -72,7 +72,7 @@ Home is an Unraid box called `tower` that runs the [receiving server](offsite-re
 3. On `tower`, **Instances**, **Add**, **Server with BombVault**, **Next**, **Show phrase**. On the VPS, **Settings, Pairing**, **Enter phrase**, and enter the twelve words.
 4. A few seconds later the window on `tower` says **vps-helsinki has joined this server.** Choose **Next**.
 5. Pick **This instance's receiving server** and type `https://backup.tower.example.org` under **Address for nodes**. Home's containers back up at 02:30, so the window offers 03:00. Keep it and choose **Done**.
-6. At 03:00 home starts the node's backups. The next morning the **Nodes** card on the overview shows the last backup of `vps-helsinki`, and **Backups** lists its containers in a section of their own.
+6. At 03:00 home starts the node's backups. The next morning the card of `vps-helsinki` under **Instances** shows its last backup, and **Backups** lists its containers in a section of their own.
 
 How a container's data is found on a plain Docker host is described under [Backup source detection](configuration.md#backup-source-detection).
 
@@ -142,10 +142,10 @@ Home owns the schedule of every node it plans. The card shows a plan per section
 
 ## Watching your nodes {#watch}
 
-The **Nodes** card on the overview lists every node with its state, its last backup, its errors and its open anomalies. It shows up once you have a node.
+The **Nodes** card on the overview sums up your nodes: how many are connected, and which of them have errors or open anomalies or are inactive. It shows up once you have a node. A click leads to **Instances**, where each node has a card of its own with its last backup and its errors.
 
-![The Nodes card on the overview with three nodes: one connected, one inactive with two errors, and one still waiting for the node.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![The Nodes card on the overview with three nodes: one connected, one inactive with two errors, and one still waiting for the node.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![The Nodes card on the overview: one of three nodes connected, two errors, one anomaly and one inactive node.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![The Nodes card on the overview: one of three nodes connected, two errors, one anomaly and one inactive node.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 Home sends one alert per episode through its [notification channels](notifications.md), and the next only after that episode is over:
 

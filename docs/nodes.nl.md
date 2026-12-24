@@ -73,7 +73,7 @@ De thuisinstantie is een Unraid-machine met de naam `tower` die de [ontvangserve
 3. Op `tower`: **Instanties**, **Toevoegen**, **Server met BombVault**, **Volgende**, **Frase tonen**. Op de VPS: **Instellingen, Koppeling**, **Frase invoeren**, en voer de twaalf woorden in.
 4. Een paar seconden later zegt het venster op `tower` **vps-helsinki heeft zich bij deze server aangesloten.** Kies **Volgende**.
 5. Kies **Ontvangserver van deze instantie** en typ `https://backup.tower.example.org` onder **Adres voor nodes**. De containers van de thuisinstantie maken om 02:30 een back-up, dus het venster stelt 03:00 voor. Laat dat zo en kies **Klaar**.
-6. Om 03:00 start de thuisinstantie de back-ups van de node. De volgende ochtend toont de kaart **Nodes** in het overzicht de laatste back-up van `vps-helsinki`, en **Back-ups** toont zijn containers in een eigen onderdeel.
+6. Om 03:00 start de thuisinstantie de back-ups van de node. De volgende ochtend toont de kaart van `vps-helsinki` onder **Instanties** zijn laatste back-up, en **Back-ups** toont zijn containers in een eigen onderdeel.
 
 Hoe BombVault de data van een container op een gewone Docker-host vindt, staat onder [Detectie van back-upbronnen](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ De thuisinstantie beheert de planning van elke node die ze plant. De kaart toont
 
 ## Je nodes in de gaten houden {#watch}
 
-De kaart **Nodes** in het overzicht toont elke node met zijn status, zijn laatste back-up, zijn fouten en zijn openstaande anomalieën. Ze verschijnt zodra je een node hebt.
+De kaart **Nodes** in het overzicht vat je nodes samen: hoeveel er verbonden zijn, en welke fouten of openstaande anomalieën hebben of inactief zijn. Ze verschijnt zodra je een node hebt. Een klik leidt naar **Instanties**, waar elke node een eigen kaart heeft met zijn laatste back-up en zijn fouten.
 
-![De kaart Nodes in het overzicht met drie nodes: een verbonden, een inactief met twee fouten en een die nog op de node wacht.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![De kaart Nodes in het overzicht met drie nodes: een verbonden, een inactief met twee fouten en een die nog op de node wacht.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![De kaart Nodes in het overzicht: een van drie nodes verbonden, twee fouten, een anomalie en een inactieve node.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![De kaart Nodes in het overzicht: een van drie nodes verbonden, twee fouten, een anomalie en een inactieve node.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 De thuisinstantie stuurt één waarschuwing per voorval via haar [meldingskanalen](notifications.md), en de volgende pas als dat voorval voorbij is:
 

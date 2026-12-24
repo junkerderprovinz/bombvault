@@ -73,7 +73,7 @@ Ana örnek, [alıcı sunucuyu](offsite-recovery.md#receiving-server) çalıştı
 3. `tower` üzerinde: **Örnekler**, **Ekle**, **BombVault çalıştıran sunucu**, **İleri**, **İfadeyi göster**. VPS'te: **Ayarlar, Eşleştirme**, **İfade gir**, ve on iki kelimeyi gir.
 4. Birkaç saniye sonra `tower` üzerindeki pencerede **vps-helsinki bu sunucuya katıldı.** yazar. **İleri**'yi seç.
 5. **Bu örneğin alıcı sunucusu**'nu seç ve **Düğümler için adres** alanına `https://backup.tower.example.org` yaz. Ana örneğin konteynerleri 02:30'da yedeklenir, bu yüzden pencere 03:00'ü önerir. Bunu bırak ve **Tamam**'ı seç.
-6. Saat 03:00'te ana örnek düğümün yedeklerini başlatır. Ertesi sabah genel bakıştaki **Düğümler** kartı `vps-helsinki` düğümünün son yedeğini gösterir, **Yedekler** de konteynerlerini ayrı bir bölümde listeler.
+6. Saat 03:00'te ana örnek düğümün yedeklerini başlatır. Ertesi sabah **Örnekler** sayfasındaki `vps-helsinki` kartı düğümün son yedeğini gösterir, **Yedekler** de konteynerlerini ayrı bir bölümde listeler.
 
 Bir konteynerin verilerinin düz bir Docker ana makinesinde nasıl bulunduğu [Yedek kaynağı algılama](configuration.md#backup-source-detection) altında anlatılır.
 
@@ -143,10 +143,10 @@ Ana örneğin planladığı her düğümün zamanlaması ana örneğe aittir. Ka
 
 ## Düğümleri izlemek {#watch}
 
-Genel bakıştaki **Düğümler** kartı her düğümü durumu, son yedeği, hataları ve açık anormallikleriyle listeler. Bir düğümün olduğunda görünür.
+Genel bakıştaki **Düğümler** kartı düğümlerini özetler: kaçının bağlı olduğunu, hangilerinde hata ya da açık anormallik bulunduğunu ve hangilerinin etkin olmadığını gösterir. Bir düğümün olduğunda görünür. Bir tıklama **Örnekler** sayfasına götürür. Orada her düğümün, son yedeğini ve hatalarını gösteren kendi kartı vardır.
 
-![Genel bakışta üç düğümlü Düğümler kartı: biri bağlı, biri iki hatayla etkin değil, biri hâlâ düğümü bekliyor.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![Genel bakışta üç düğümlü Düğümler kartı: biri bağlı, biri iki hatayla etkin değil, biri hâlâ düğümü bekliyor.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![Genel bakıştaki Düğümler kartı: üç düğümden biri bağlı, iki hata, bir anormallik ve etkin olmayan bir düğüm.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![Genel bakıştaki Düğümler kartı: üç düğümden biri bağlı, iki hata, bir anormallik ve etkin olmayan bir düğüm.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 Ana örnek, [bildirim kanalları](notifications.md) üzerinden her olay için bir uyarı gönderir, bir sonrakini de ancak o olay bittikten sonra:
 

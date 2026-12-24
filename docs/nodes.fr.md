@@ -73,7 +73,7 @@ L'instance d'attache est un serveur Unraid appelé `tower` qui fait tourner le [
 3. Sur `tower` : **Instances**, **Ajouter**, **Serveur avec BombVault**, **Suivant**, **Afficher la phrase**. Sur le VPS : **Paramètres, Appairage**, **Saisir une phrase**, puis entrez les douze mots.
 4. Quelques secondes plus tard, la fenêtre sur `tower` affiche **vps-helsinki a rejoint ce serveur.** Choisissez **Suivant**.
 5. Choisissez **Le serveur récepteur de cette instance** et saisissez `https://backup.tower.example.org` sous **Adresse pour les nœuds**. Les conteneurs de l'instance d'attache se sauvegardent à 02:30, la fenêtre propose donc 03:00. Gardez cette heure et choisissez **Terminé**.
-6. À 03:00, l'instance d'attache lance les sauvegardes du nœud. Le lendemain matin, la carte **Nœuds** de l'aperçu montre la dernière sauvegarde de `vps-helsinki`, et **Sauvegardes** liste ses conteneurs dans une section à part.
+6. À 03:00, l'instance d'attache lance les sauvegardes du nœud. Le lendemain matin, la carte de `vps-helsinki` sous **Instances** montre sa dernière sauvegarde, et **Sauvegardes** liste ses conteneurs dans une section à part.
 
 La façon dont BombVault trouve les données d'un conteneur sur un simple hôte Docker est décrite sous [Détection des sources de sauvegarde](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ L'instance d'attache tient le planning de chaque nœud qu'elle planifie. La cart
 
 ## Surveiller vos nœuds {#watch}
 
-La carte **Nœuds** de l'aperçu liste chaque nœud avec son état, sa dernière sauvegarde, ses erreurs et ses anomalies ouvertes. Elle apparaît dès que vous avez un nœud.
+La carte **Nœuds** de l'aperçu résume vos nœuds : combien sont connectés, et lesquels ont des erreurs ou des anomalies ouvertes ou sont inactifs. Elle apparaît dès que vous avez un nœud. Un clic mène à **Instances**, où chaque nœud a sa propre carte avec sa dernière sauvegarde et ses erreurs.
 
-![La carte Nœuds de l'aperçu avec trois nœuds : un connecté, un inactif avec deux erreurs, et un encore en attente du nœud.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![La carte Nœuds de l'aperçu avec trois nœuds : un connecté, un inactif avec deux erreurs, et un encore en attente du nœud.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![La carte Nœuds de l'aperçu : un nœud sur trois connecté, deux erreurs, une anomalie et un nœud inactif.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![La carte Nœuds de l'aperçu : un nœud sur trois connecté, deux erreurs, une anomalie et un nœud inactif.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 L'instance d'attache envoie une alerte par épisode via ses [canaux de notification](notifications.md), et la suivante seulement une fois cet épisode terminé :
 
