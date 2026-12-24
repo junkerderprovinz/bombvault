@@ -107,6 +107,7 @@ describe("the list", () => {
     document.documentElement.dataset.layout = "flat";
     await open();
     expect(rows().slice(0, 3).map((row) => row.getAttribute("href"))).toEqual(TOP);
+    expect(rows().filter((row) => row.getAttribute("href") === "/anomalies")).toHaveLength(1);
   });
 
   it("has no row for Anomalies while detection is off, and none beside the sidebar", async () => {
