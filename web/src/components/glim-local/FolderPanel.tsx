@@ -114,7 +114,10 @@ export function FolderPanel({
 
       {showList && (
         <>
-          <label className="flex items-center gap-2.5 text-stone-textSub" style={{ ...nested, padding: "9px 12px", background: "var(--field-rest)" }}>
+          <label
+            className="glim-field-focus-within flex items-center gap-2.5 bg-stone-surface2 text-stone-textSub"
+            style={{ ...nested, padding: "9px 12px" }}
+          >
             <IconSearch />
             <input
               type="search"
