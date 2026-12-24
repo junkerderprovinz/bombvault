@@ -288,8 +288,7 @@ describe("streaming", () => {
     await renderPage();
 
     expect(screen.getByRole("switch", { name: "Slow off-site copies while streaming" }).getAttribute("aria-checked")).toBe("false");
-    expect(screen.getByText("Media servers")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Choose media servers" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("combobox", { name: "Media servers" }) as HTMLInputElement).disabled).toBe(true);
   });
 
   it("saves the switch and frees what depends on it", async () => {
@@ -299,7 +298,7 @@ describe("streaming", () => {
       fireEvent.click(screen.getByRole("switch", { name: "Slow off-site copies while streaming" }));
     });
     await waitFor(() => expect(setStreaming).toHaveBeenCalledWith({ ...STREAMING, enabled: true }));
-    expect((screen.getByRole("button", { name: "Choose media servers" }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole("combobox", { name: "Media servers" }) as HTMLInputElement).disabled).toBe(false);
   });
 
   it("leaves the card out while every backup stays on the premises by choice", async () => {

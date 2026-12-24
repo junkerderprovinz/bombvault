@@ -21,26 +21,25 @@ import { describe, expect, it } from "vitest";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(join(HERE, "..", "index.css"), "utf8");
 
-/** The body of the `@media (prefers-reduced-motion: reduce)` block that
- *  carries the substitutes, found by brace matching rather than by a line
- *  number so an edit above it cannot silently point this test at nothing. */
-function reduceBlock(): string {
-  const needle = "@media (prefers-reduced-motion: reduce)";
-  let from = -1;
-  // The file has several such blocks; the substitutes live in the last one.
-  for (let i = css.indexOf(needle); i !== -1; i = css.indexOf(needle, i + 1)) from = i;
-  expect(from).toBeGreaterThan(-1);
-  const open = css.indexOf("{", from);
-  let depth = 0;
-  for (let i = open; i < css.length; i++) {
-    if (css[i] === "{") depth++;
-    else if (css[i] === "}") {
-      depth--;
-      if (depth === 0) return css.slice(open + 1, i);
+/** The body of the first `needle` block that contains `mark`. */
+function blockWith(needle: string, mark: string): string {
+  for (let i = css.indexOf(needle); i !== -1; i = css.indexOf(needle, i + 1)) {
+    const open = css.indexOf("{", i);
+    let depth = 0;
+    for (let j = open; j < css.length; j++) {
+      if (css[j] === "{") depth++;
+      else if (css[j] === "}" && --depth === 0) {
+        const body = css.slice(open + 1, j);
+        if (body.includes(mark)) return body;
+        break;
+      }
     }
   }
-  throw new Error("unbalanced reduce block");
+  throw new Error(`no ${needle} block with ${mark}`);
 }
+
+/** The reduce block that carries the substitutes. */
+const reduceBlock = () => blockWith("@media (prefers-reduced-motion: reduce)", ".glim-logo-quake");
 
 /** Every substitute in that block, as selector plus declaration. */
 function substitutes(): { selector: string; body: string }[] {
@@ -53,29 +52,9 @@ function substitutes(): { selector: string; body: string }[] {
   return out;
 }
 
-/** The body of the `@media (prefers-reduced-motion: no-preference)` block that
- *  holds the full animations, so the tests below can ask what "restored"
- *  actually means instead of hard-coding a list that drifts. */
-function noPreferenceBlock(): string {
-  const needle = "@media (prefers-reduced-motion: no-preference)";
-  for (let i = css.indexOf(needle); i !== -1; i = css.indexOf(needle, i + 1)) {
-    const open = css.indexOf("{", i);
-    let depth = 0;
-    for (let j = open; j < css.length; j++) {
-      if (css[j] === "{") depth++;
-      else if (css[j] === "}") {
-        depth--;
-        if (depth === 0) {
-          const body = css.slice(open + 1, j);
-          if (body.includes(".glim-logo-quake")) return body;
-          i = j;
-          break;
-        }
-      }
-    }
-  }
-  throw new Error("no-preference block holding the held logo not found");
-}
+/** The no-preference block with the full animations, so the tests below can ask
+ *  what "restored" means instead of hard-coding a list that drifts. */
+const noPreferenceBlock = () => blockWith("@media (prefers-reduced-motion: no-preference)", ".glim-logo-quake");
 
 /** Every animation name a block applies to the held logo's mark, through
  *  selectors that `gate` accepts. Names alone would also accept the rules
