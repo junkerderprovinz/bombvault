@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
+	"github.com/junkerderprovinz/parleyport/kit/signin"
 )
 
 // handleGetEncryption tells how this instance keeps its own files, without
@@ -44,17 +45,30 @@ func (h *Handler) handleGetEncryption(w http.ResponseWriter, _ *http.Request) {
 }
 
 // handleNewKeyCodes replaces the recovery codes, which open the settings on
-// another machine like the password does. They are shown this once.
+// another machine like the password does. They are shown this once. With the
+// sign-in off the password comes along, as no sign-in can stand in for it.
 // POST /api/encryption/codes
 func (h *Handler) handleNewKeyCodes(w http.ResponseWriter, r *http.Request) {
-	if !crossOriginGuard(w, r) {
+	var in struct {
+		Password string `json:"password"`
+	}
+	if !decodeOptionalBody(w, r, &in) {
 		return
 	}
 	var codes []string
-	done, err := h.mint(w, r, "making new recovery codes", func() (err error) {
+	add := func() (err error) {
 		codes, err = h.cfg.Box.NewCodes()
 		return err
-	})
+	}
+	var done bool
+	var err error
+	if in.Password != "" && letInBySwitch(r) {
+		if done = h.passwordTyped(w, r, in.Password); done {
+			err = add()
+		}
+	} else {
+		done, err = h.mint(w, r, "making new recovery codes", add)
+	}
 	switch {
 	case errors.Is(err, sealedkey.ErrNoPassword):
 		writeJSON(w, http.StatusConflict, codedFailEnvelope(errors.New("set a password first, the recovery codes stand in for it"), "encryption-needs-password"))
@@ -64,4 +78,32 @@ func (h *Handler) handleNewKeyCodes(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"codes": codes}))
 	}
+}
+
+// passwordTyped checks the password of the account the switched-off sign-in
+// lets everyone in as, and answers in the kit's form when it is not right. An
+// account with two-factor is sent to the sign-in, which asks for the code too.
+func (h *Handler) passwordTyped(w http.ResponseWriter, r *http.Request, password string) bool {
+	v, _ := visitor(r)
+	acc, err := h.auth.Account(r.Context(), v.Account)
+	if err == nil && acc.TwoFactor {
+		h.signInAgain(w, r)
+		return false
+	}
+	if err == nil {
+		_, err = h.auth.CheckPassword(r, "codes", v.Name, password)
+	}
+	var no *signin.Refusal
+	switch {
+	case err == nil:
+		return true
+	case !errors.As(err, &no):
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+	case no.Retry > 0:
+		w.Header().Set("Retry-After", retryAfterSeconds(no.Retry))
+		writeJSON(w, no.Status, map[string]any{"error": no.Code, "retryAfter": secondsUntil(no.Retry)})
+	default:
+		writeJSON(w, no.Status, map[string]any{"error": no.Code})
+	}
+	return false
 }

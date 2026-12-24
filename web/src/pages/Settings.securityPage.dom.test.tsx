@@ -275,6 +275,15 @@ describe("the encryption of the backups", () => {
     expect(within(box).getByText(en["recovery.title"])).toBeTruthy();
   });
 
+  it("stands right under the sign-in", async () => {
+    encryption = { offered: true, recoverable: true, encrypted: true, readable: false, codes: 5 };
+    visitor = { via: "password", owner: true, password: true };
+    await renderPage();
+    await screen.findByText(words.encryptionCard.title);
+    const cards = [...document.querySelectorAll("[data-signin-card]")].map((c) => c.getAttribute("data-signin-card"));
+    expect(cards.slice(0, 2)).toEqual(["signIn", "encryption"]);
+  });
+
   it("turns the encryption of new backups off", async () => {
     await renderPage();
     const toggle = await screen.findByRole("switch", { name: en["tile.crypt.toggle"] });
@@ -308,14 +317,27 @@ describe("the switch for the sign-in", () => {
     expect(settingsSaved).toEqual([JSON.stringify({ signIn: false })]);
   });
 
-  it("leaves the password open to change while the sign-in is off, and new codes wait for it", async () => {
+  it("leaves the password open to change while the sign-in is off, and new codes ask for it", async () => {
     visitor = { via: "noSignIn", owner: true, password: true };
     settings = { signIn: false };
-    encryption = { offered: true, recoverable: true, encrypted: true, readable: false, codes: 5 };
+    encryption = { offered: true, recoverable: true, encrypted: true, readable: false, codes: 0 };
     await renderPage();
     expect(await screen.findByRole("switch", { name: words.signInSwitch.label })).toBeTruthy();
     expect((screen.getByRole("button", { name: en["signin.tile.password.change"] }) as HTMLButtonElement).disabled).toBe(false);
-    const again = await screen.findByRole("button", { name: words.encryptionCard.codesAgain });
-    expect((again as HTMLButtonElement).disabled).toBe(true);
+    codes = [
+      { status: 401, body: { error: "wrongPassword" } },
+      { status: 200, body: { ok: true, codes: ["aaaa-bbbb"] } },
+    ];
+    fireEvent.click(await screen.findByRole("button", { name: words.encryptionCard.codesNew }));
+    const type = async (password: string) => {
+      fireEvent.change(screen.getByLabelText(words.encryptionCard.current), { target: { value: password } });
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: words.encryptionCard.codesNew }));
+      });
+    };
+    await type("a wrong guess");
+    expect(await screen.findByText(words.encryptionCard.wrong)).toBeTruthy();
+    await type("kaiserschmarrn");
+    expect(await screen.findByText("aaaa-bbbb")).toBeTruthy();
   });
 });

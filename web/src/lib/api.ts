@@ -2574,12 +2574,13 @@ export function getEncryption(): Promise<EncryptionState> {
 }
 
 /**
- * POST /api/encryption/codes: replaces the recovery codes, which this answer shows once. Null means the question for
- * the password was closed.
+ * POST /api/encryption/codes: replaces the recovery codes, which this answer shows once. The password goes along where
+ * the sign-in is off. Null means the question for the password was closed.
  */
-export async function newEncryptionCodes(): Promise<string[] | null> {
-  const res = await send("/api/encryption/codes", { method: "POST" });
+export async function newEncryptionCodes(password?: string): Promise<string[] | "wrongPassword" | "throttled" | null> {
+  const res = await send("/api/encryption/codes", { method: "POST", body: password === undefined ? undefined : JSON.stringify({ password }) });
   const body = (await res.json().catch(() => null)) as (OkEnvelope & { codes?: string[]; code?: string }) | null;
+  if (body?.error === "wrongPassword" || body?.error === "throttled") return body.error;
   if (wantsPassword(res.status, body)) return null;
   if (!body?.codes) throw apiError(res, body);
   return body.codes;
@@ -2830,11 +2831,6 @@ export async function downloadRecoveryKit(): Promise<string | null> {
   } catch (e) {
     return e instanceof Error ? e.message : String(e);
   }
-}
-
-/** GET /api/backup-key: the key that opens this server's backups. */
-export function getBackupKey(): Promise<OkEnvelope & { key?: string }> {
-  return fetchJSON("/api/backup-key");
 }
 
 /**

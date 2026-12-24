@@ -310,8 +310,8 @@ func TestWithTheSignInOffEveryoneIsTheOwner(t *testing.T) {
 	if code, out := in.do(t, http.MethodGet, "/api/settings", nil); code != http.StatusOK || out["ok"] != true {
 		t.Errorf("the settings: %d %v", code, out)
 	}
-	for _, path := range []string{"/api/encryption/codes", "/api/tokens"} {
-		if code, out := in.do(t, http.MethodPost, path, map[string]any{"label": "x"}); code != http.StatusForbidden || out["error"] != "signInAgain" {
+	for path, body := range map[string]any{"/api/encryption/codes": nil, "/api/tokens": map[string]string{"label": "x"}} {
+		if code, out := in.do(t, http.MethodPost, path, body); code != http.StatusForbidden || out["error"] != "signInAgain" {
 			t.Errorf("%s: %d %v", path, code, out)
 		}
 	}
@@ -401,6 +401,52 @@ func TestWithTheSignInOffNobodyGetsAKeyWithoutThePassword(t *testing.T) {
 		if code, out := in.doRoute(t, route); code != http.StatusOK || out["ok"] != true {
 			t.Errorf("%s for somebody who signed in: %d %v", route, code, out)
 		}
+	}
+}
+
+func TestWithTheSignInOffThePasswordMakesNewRecoveryCodes(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("d8", 32))
+	signInOff(t, in)
+	in.session = ""
+
+	code, out := in.do(t, http.MethodPost, "/api/encryption/codes", map[string]string{"password": testPassword})
+	made, _ := out["codes"].([]any)
+	if code != http.StatusOK || len(made) == 0 {
+		t.Fatalf("with the password: %d %v", code, out)
+	}
+	if got := in.h.cfg.Box.State().Codes; got != len(made) {
+		t.Errorf("the box counts %d codes, %d were shown", got, len(made))
+	}
+}
+
+func TestWithTheSignInOffWrongPasswordsMakeNoRecoveryCodesAndSlowDown(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("d9", 32))
+	signInOff(t, in)
+	in.session = ""
+
+	guess := map[string]string{"password": "a wrong guess"}
+	code, out := in.do(t, http.MethodPost, "/api/encryption/codes", guess)
+	if code != http.StatusUnauthorized || out["error"] != "wrongPassword" {
+		t.Fatalf("the first guess: %d %v", code, out)
+	}
+	for range 20 {
+		if code, out = in.do(t, http.MethodPost, "/api/encryption/codes", guess); code == http.StatusTooManyRequests {
+			break
+		}
+	}
+	if wait, _ := out["retryAfter"].(float64); out["error"] != "throttled" || wait <= 0 {
+		t.Errorf("after many guesses: %d %v", code, out)
+	}
+	if got := in.h.cfg.Box.State().Codes; got != 0 {
+		t.Errorf("guessing made %d codes", got)
+	}
+}
+
+func TestATypedPasswordStandsInForNoSignInWhileItIsOn(t *testing.T) {
+	in := boxInstance(t, strings.Repeat("da", 32))
+	in.session = ""
+	if code, out := in.do(t, http.MethodPost, "/api/encryption/codes", map[string]string{"password": testPassword}); code == http.StatusOK || out["codes"] != nil {
+		t.Errorf("a stranger with the password: %d %v", code, out)
 	}
 }
 

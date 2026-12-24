@@ -69,9 +69,9 @@ export function OwnFilesCard({ hueIndex, notify }: { hueIndex: number; notify: (
     };
   }, [load]);
 
-  async function makeCodes() {
-    const codes = await newEncryptionCodes();
-    if (codes) void load();
+  async function makeCodes(password?: string) {
+    const codes = await newEncryptionCodes(password);
+    if (Array.isArray(codes)) void load();
     return codes;
   }
 

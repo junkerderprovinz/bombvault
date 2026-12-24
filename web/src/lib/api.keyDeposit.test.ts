@@ -61,3 +61,21 @@ describe("a call that hands out or creates key material", () => {
     await expect(askKeeper("m1")).rejects.toMatchObject({ status: 404 });
   });
 });
+
+describe("new recovery codes", () => {
+  it("sends the password that stands in for a sign-in", async () => {
+    answers(200, { ok: true, codes: ["aaaa-bbbb"] });
+    const { newEncryptionCodes } = await import("./api");
+    expect(await newEncryptionCodes("kaiserschmarrn")).toEqual(["aaaa-bbbb"]);
+    expect(await newEncryptionCodes()).toEqual(["aaaa-bbbb"]);
+    expect(fetchMock.mock.calls.map(([, init]) => init.body)).toEqual([JSON.stringify({ password: "kaiserschmarrn" }), undefined]);
+  });
+
+  it("tells a wrong password and too many tries apart", async () => {
+    const { newEncryptionCodes } = await import("./api");
+    answers(401, { error: "wrongPassword" });
+    expect(await newEncryptionCodes("a guess")).toBe("wrongPassword");
+    answers(429, { error: "throttled", retryAfter: 4 });
+    expect(await newEncryptionCodes("a guess")).toBe("throttled");
+  });
+});

@@ -28,24 +28,21 @@ export function SecurityPage() {
   const cards: SignInTileCard[] = desktopApp ? CARDS : hasServices ? [...CARDS, "services", "accounts"] : [...CARDS, "accounts"];
 
   return (
-    <>
-      <SignInTile
-        api={signIn}
-        text={text}
-        lang={lang}
-        app="BombVault"
-        providers={IDENTITY_PROVIDERS}
-        cards={cards}
-        notify={notify}
-        arrived={arrived}
-        time={(iso) => formatTs(Math.floor(Date.parse(iso) / 1000))}
-        hueStart={0}
-      >
-        {!desktopApp && <AddressRow />}
-      </SignInTile>
-      {/* The tile takes at most one hue for each of its cards. */}
-      <OwnFilesCard hueIndex={cards.length} notify={notify} />
-    </>
+    <SignInTile
+      api={signIn}
+      text={text}
+      lang={lang}
+      app="BombVault"
+      providers={IDENTITY_PROVIDERS}
+      cards={cards}
+      notify={notify}
+      arrived={arrived}
+      time={(iso) => formatTs(Math.floor(Date.parse(iso) / 1000))}
+      hueStart={0}
+      belowSignIn={<OwnFilesCard hueIndex={1} notify={notify} />}
+    >
+      {!desktopApp && <AddressRow />}
+    </SignInTile>
   );
 }
 
