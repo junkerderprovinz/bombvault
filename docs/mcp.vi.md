@@ -274,7 +274,6 @@ Mọi thứ trợ lý đọc đều được gửi tới nhà cung cấp AI đ�
 | `not_restorable` | Bước kiểm tra khôi phục phát hiện một vấn đề. Hộp thoại khôi phục trong giao diện web cho thấy đó là gì. |
 | `too_many` | Khóa đã có 5 yêu cầu khôi phục đang chờ. Hãy trả lời chúng hoặc để chúng hết hạn. |
 | `domain_off` | Phần đó đang tắt trong **Cài đặt, Chung**. |
-
 | `not_found` | BombVault không bảo vệ mục đó. Hãy thêm nó trong giao diện web trước. MCP không bao giờ tạo cấu hình. |
 | Máy khách không tìm thấy máy chủ ủy quyền | Đăng nhập qua OAuth đang tắt, chưa đặt mật khẩu đăng nhập, hoặc proxy không cho `/.well-known/` đi qua tới BombVault. |
 | Trang đồng ý báo địa chỉ quay về chưa đăng ký | Máy khách gửi một địa chỉ quay về mà nó chưa đăng ký. Xóa trình kết nối trong máy khách rồi thêm lại. |

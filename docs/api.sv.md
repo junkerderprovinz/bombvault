@@ -81,7 +81,7 @@ Rutterna som sköter [noder](nodes.md) hör till webbgränssnittet, inte till to
 | `PUT /api/nodes/{id}/planned` | `{"planned":true}` låter hemmainstansen planera noden, `false` lämnar tillbaka den till dess eget schema. Noden får veta det först |
 | `POST /api/nodes/{id}/replace` | Låter en annan instans i gruppen ta platsen för en förlorad nod, som `{"memberId":"<member id>"}`, och ger den nodens nyckel. Nekas så länge noden är online |
 | `POST /api/nodes/{id}/compose` | Returnerar `MODE`, `APP_KEY`, `NODE_HOME` och `NODE_NAME` för en nod som har lagts till med en compose-fil. En nod som har gått med via frasen har inga och svarar `409` med koden `node-paired-by-phrase` |
-| `POST /api/nodes/{id}/placement` | Skickar nodens säkerhetskopior till ett mål och svarar per avsnitt om noden nådde sitt repositorium, med en `warning` för ett lagringsmål |
+| `POST /api/nodes/{id}/placement` | Skickar nodens säkerhetskopior till ett mål och svarar per avsnitt om noden nådde sitt repositorium, med en `warning` för ett mål |
 | `PUT /api/nodes/{id}/schedule` | Ställer in scheman, som `{"containers":"daily 03:00","files":"off"}`. Ett avsnitt som utelämnas behåller sitt schema |
 | `PUT /api/nodes/{id}/copy-onward` | Slår på eller av **Kopiera externt med den här instansens säkerhetskopior**, som `{"on":true}` |
 | `DELETE /api/nodes/{id}` | Släpper noden. `told` säger om den fick veta det nu eller får veta det när den är tillbaka |

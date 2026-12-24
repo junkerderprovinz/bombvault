@@ -12,7 +12,7 @@ Allt som BombVault säkerhetskopierar står i en enda lista under **Säkerhetsko
 | **Containers** | Appdata-mappen plus containerdefinitionen: image, variabler, portar, etiketter och volymer. Kortet **Säkerhetskopierade mappar** på containerns flik **Inställningar** bockar exakt vilka mappar säkerhetskopian täcker, med en levande räkning av sökvägarna och en lista över det du lämnat utanför. Data som en container håller utanför Host Data, till exempel i en TrueNAS ixVolume eller ett Compose-projekt under `/opt`, säkerhetskopieras inte, och körningen nämner de mappar den lämnade utanför. Körningen nämner också en mapp i Host Data som inte finns just nu. Systemsökvägar som `/etc/localtime` eller Docker-socketen räknas inte som data. |
 | **VMs** | Diskavbilderna, XML-definitionen och UEFI NVRAM, med en kontrollerad avstängning eller en live-ögonblicksbild, över SSH. Se [VM-säkerhetskopior](vm-backup-ssh-setup.md). |
 | **Flash** | Bara Unraid. Hela USB-flashen (`/boot`): OS, licens, array-config, resurser, nätverks- och plugin-config. |
-| **Auto-säkerhetskopia** | BombVaults egen `/config`: dess inställningsdatabas, inloggningarna till lagringsmålen, libvirt-SSH-nyckelparet, ZFS-servrarnas nyckel och fästa värdnycklar samt certifikaten, tagna med SQLites `VACUUM INTO` så att databasen aldrig fångas mitt i en skrivning. |
+| **Auto-säkerhetskopia** | BombVaults egen `/config`: dess inställningsdatabas, inloggningarna till målen, libvirt-SSH-nyckelparet, ZFS-servrarnas nyckel och fästa värdnycklar samt certifikaten, tagna med SQLites `VACUUM INTO` så att databasen aldrig fångas mitt i en skrivning. |
 | **Mappar** | Valfri mapp på servern som en mappuppsättning, till exempel en delad resurs, dina dokument eller ett fotobibliotek, med valfria exkluderingsmönster. Mappuppsättningar har scheman, gallring, externa kopior, kontroller och återställningsövningar som allt annat. |
 | **ZFS-datauppsättningar** | En datauppsättning med alla uppsättningar under den, läst från en ZFS-ögonblicksbild så att alla kommer från samma ögonblick, och sparad med restic som en mapp. En ZFS-post kan också hålla en blockexakt replik på en andra ZFS-server. Se [ZFS-datauppsättningar](zfs-datasets.md). |
 
@@ -37,7 +37,7 @@ Med [noder](nodes.md) har listorna Containers och Mappar ett avsnitt för varje 
 Sidans huvudåtgärd svävar nere till höger: **Säkerhetskopiera allt nu** startar en körning över varje påslaget avsnitt. **Mer** innehåller resten:
 
 - **Markera** startar ett urval, se nedan.
-- **Identifiera säkerhetskopior** läser vad lagringsmålen innehåller och bygger upp poster av det, till exempel efter en ny installation. En container utan egna data har ingen ögonblicksbild, och den kommer tillbaka från definitionen som speglas bredvid repositoriet. Externa kopior av återuppbyggda avsnitt väntar sedan tills du tar över deras säkerhetskopior som den här serverns egna, se [Efter en återuppbyggnad](offsite-recovery.md#after-a-rebuild).
+- **Identifiera säkerhetskopior** läser vad målen innehåller och bygger upp poster av det, till exempel efter en ny installation. En container utan egna data har ingen ögonblicksbild, och den kommer tillbaka från definitionen som speglas bredvid repositoriet. Externa kopior av återuppbyggda avsnitt väntar sedan tills du tar över deras säkerhetskopior som den här serverns egna, se [Efter en återuppbyggnad](offsite-recovery.md#after-a-rebuild).
 - **ZFS-anslutning till den här servern** öppnar SSH-testet för ZFS-avsnittet, se [ZFS-datauppsättningar](zfs-datasets.md#requirements).
 - **Replikera allt nu**, med brickan ZFS vald, skickar repliken för varje ZFS-post.
 
@@ -69,22 +69,22 @@ En post som du lämnar utanför med avsikt, till exempel en testcontainer, kan m
 
 Ett klick på en rad öppnar postens sida. Huvudet nämner posten och dess läge på en rad, till exempel **Senast säkerhetskopierad för 3 timmar sedan** eller **Uppskjuten, nästa försök 03:15**, och innehåller dess åtgärder: **Säkerhetskopiera nu**, **Återställ**, och under **Mer** de sällsynta, till exempel **Exportera senaste säkerhetskopian**, **Exportera container** eller **Exportera VM**, **Länka till en tidigare post**, **Ta bort alla säkerhetskopior**, **Ta bort post** och **Ta bort säkerhetskopior överallt**. En bakåtknapp till vänster om ikonen leder till listan. Medan en säkerhetskopiering körs står **Avbryt säkerhetskopiering** bredvid dess förlopp, och en avbruten körning loggas som avbruten, inte som misslyckad.
 
-**Ta bort säkerhetskopior överallt** tar bort postens säkerhetskopior på alla lagringsmål på en gång, externa kopior inräknade. Fönstret visar varje plats med hur många säkerhetskopior den har, och knappen låses upp när du skriver postens namn. En plats som är inställd på append-only behåller sina säkerhetskopior och säger det. Posten och dess inställningar finns kvar, så en post du inte längre säkerhetskopierar förblir så, och bara dess säkerhetskopior och deras historik försvinner.
+**Ta bort säkerhetskopior överallt** tar bort postens säkerhetskopior på alla mål på en gång, externa kopior inräknade. Fönstret visar varje plats med hur många säkerhetskopior den har, och knappen låses upp när du skriver postens namn. En plats som är inställd på append-only behåller sina säkerhetskopior och säger det. Posten och dess inställningar finns kvar, så en post du inte längre säkerhetskopierar förblir så, och bara dess säkerhetskopior och deras historik försvinner.
 
 Sidan har tre flikar: **Säkerhetskopior**, **Inställningar** och **Verifiering**.
 
 ### Fliken Säkerhetskopior {#backups-tab}
 
-Den här fliken listar postens ögonblicksbilder, de nyaste först, med ett fält per dag. En säkerhetskopia som ligger på flera ställen visas en gång, märkt med varje lagringsmål som har den. Ett klick på en ögonblicksbild återställer den, och ett klick på ett ställe inuti en ögonblicksbild återställer den från exakt där.
+Den här fliken listar postens ögonblicksbilder, de nyaste först, med ett fält per dag. En säkerhetskopia som ligger på flera ställen visas en gång, märkt med varje mål som har den. Ett klick på en ögonblicksbild återställer den, och ett klick på ett ställe inuti en ögonblicksbild återställer den från exakt där.
 
 - **Mål** nämner varje plats med säkerhetskopior av den här posten och hur många. Externa platser läses först när du trycker på **Kontrollera**, eftersom det tar en stund att lista molnlagring. En plats som posten inte längre säkerhetskopierar till står som **Bara äldre säkerhetskopior** och kan fortfarande återställas från.
 - Varje ögonblicksbild har en meny: **Lägg till tagg** eller **Ändra tagg**, **Jämför med en annan säkerhetskopia**, som listar de filer som tillkom, försvann eller ändrades, **Exportera** som tar, zip eller ett eget restic-repositorium, och radera på bara ett ställe.
 - **Databasdumpar** för en container står i en egen lista, med nedladdning, sparande i en mapp och import.
 
-Hur många ögonblicksbilder som stannar bestäms av lagringsmålet, se [Hur länge det bevaras](offsite-recovery.md#keep).
+Hur många ögonblicksbilder som stannar bestäms av målet, se [Hur länge det bevaras](offsite-recovery.md#keep).
 
-![Fliken Säkerhetskopior för en container: ett fält per dag och de lagringsmål som har varje ögonblicksbild.](assets/screenshots/backups/entry-backups-dark.png#only-dark)
-![Fliken Säkerhetskopior för en container: ett fält per dag och de lagringsmål som har varje ögonblicksbild.](assets/screenshots/backups/entry-backups-light.png#only-light)
+![Fliken Säkerhetskopior för en container: ett fält per dag och de mål som har varje ögonblicksbild.](assets/screenshots/backups/entry-backups-dark.png#only-dark)
+![Fliken Säkerhetskopior för en container: ett fält per dag och de mål som har varje ögonblicksbild.](assets/screenshots/backups/entry-backups-light.png#only-light)
 
 ### Fliken Inställningar {#settings-tab}
 
@@ -92,7 +92,7 @@ Varje post börjar med **Schema och mål**:
 
 - **I schemat** tar posten in i eller ur de schemalagda körningarna.
 - **Egen plan** ger just den här posten en egen plan, se [En egen plan för en post](schedules.md#own-plan). Utan en körs den enligt sitt avsnitts plan eller i den totala säkerhetskopian.
-- En rad knappar, **Lokal** och en per externt lagringsmål, säger vart säkerhetskopiorna går. **Följer standarden** betyder att posten går dit dess avsnitt går, och ett klick på den öppnar **Mål per avsnitt**. Se [Placering per post](offsite-recovery.md#placement).
+- En rad knappar, **Lokal** och en per externt mål, säger vart säkerhetskopiorna går. **Följer standarden** betyder att posten går dit dess avsnitt går, och ett klick på den öppnar **Mål per avsnitt**. Se [Placering per post](offsite-recovery.md#placement).
 - **Repository** nämner var säkerhetskopiorna skrivs (**Sparad på**). Den platsen är fast från den första säkerhetskopian, kopiorna kan ändras när som helst.
 
 Korten nedanför beror på typen av post:

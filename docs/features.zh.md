@@ -45,9 +45,10 @@ BombVault 功能的简短目录。每一行都链接到讲解它的页面。
 - 这台服务器上或存储位置里的**专属文件夹**。[分区的专属文件夹](offsite-recovery.md#own-folder)
 - **3-2-1 流程**，每一行都是一个开关，以及**按条目放置**。[按条目放置](offsite-recovery.md#placement)
 - 每个分区可以**异地复制**到多个位置，带带宽限制、压缩、冷存储类别，以及 Plex 串流时的减速。[异地副本](offsite-recovery.md#off-site-copies)
+- **不做异地副本**，适合应当留在本地的备份。[异地副本](offsite-recovery.md#off-site-copies)
 - **直接仓库**，列在**直接备份到这里**下。[直接仓库](offsite-recovery.md#direct-repositories)
 - **以时间线呈现的保留**：每个位置选**短**、**均衡**、**长**或**自定义值**，并可按分区设置规则。[保留多久](offsite-recovery.md#keep)
-- **移动分区的历史**，以及带或不带备份的**移除目标**。[移动与移除](offsite-recovery.md#move-remove)
+- **移动分区的历史**，以及带或不带备份的**移除存储位置**。[移动与移除](offsite-recovery.md#move-remove)
 - **读起来像句子的计划**、**一周**带、全部备份、按分区的计划和每个条目的独立计划。[计划](schedules.md)
 - **补做错过的备份**、手动顺序，以及备份成功后的更新。[计划](schedules.md)
 

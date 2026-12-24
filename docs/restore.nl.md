@@ -115,6 +115,8 @@ Kies op de pagina Herstel items zoals je rijen kiest in de lijst Back-ups: Ctrl+
 
 Elk item wordt gecontroleerd zoals een enkel herstel, en daarna lopen ze na elkaar. Elke rij toont hoe zijn eigen herstel ging: **Wacht**, **Actief**, **Hersteld**, **Mislukt** of **Weggelaten**. **Stoppen na dit item** laat het lopende herstel afmaken en start er geen meer. De flash komt als ZIP om te downloaden, en ZFS-datasets en de zelf-back-up worden één voor één hersteld.
 
+Als sommige items zijn mislukt of gestopt, toont **Mislukte opnieuw proberen** ze en start een nieuw herstel van alleen die items, uit dezelfde back-ups en met dezelfde keuzes. Is de back-up van een item weg, dan weigert het en noemt het dat item. De knop staat ook in de details van zo'n run in de geschiedenis, en een nieuwe poging die weer mislukt biedt hetzelfde aan.
+
 ![Meerdere items herstellen: één rij per item met zijn voortgang.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Meerdere items herstellen: één rij per item met zijn voortgang.](assets/screenshots/restore/several-light.png#only-light)
 

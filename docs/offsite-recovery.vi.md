@@ -12,6 +12,7 @@ Giữ bản sao lưu cục bộ nhanh và thêm một hoặc nhiều đích sao 
 - **Nhiều đích sao lưu cho mỗi phần.** Mỗi phần (container, VM, flash, tự sao lưu, thư mục và tập dữ liệu ZFS) có thể sao chép tới nhiều đích off-site cùng lúc, nên bạn có thể giữ, chẳng hạn, một rest-server trên máy của bạn bè và một bucket S3 song song. Thẻ **Đích theo phần** trên trang Đích sao lưu bật hoặc tắt từng dòng từ một phần tới một đích.
 - **Khi nào các bản sao chạy.** Thẻ **Sao chép** của một đích đặt **Khi nào sao chép**: **Sau mỗi bản sao lưu**, hoặc theo kế hoạch riêng thu thập các bản sao lưu và sao chép vào những giờ cố định. Dưới **Cài đặt, Lịch trình, Bản sao ngoài site theo phần**, **Ngoại lệ** cho một phần kế hoạch sao chép riêng.
 - **Thẻ Bản sao ngoài site.** Dưới **Cài đặt, Đích sao lưu**, mỗi phần có bản sao off-site đều có một dòng trong **Bản sao ngoài site**, với **Kiểm tra kết nối**, **Sao chép ngay** để bắt đầu một lần sao chép theo yêu cầu, và **Thiết lập** hoặc **Chỉnh sửa**. Phần còn lại của các cài đặt sao chép của phần đó mở trong cửa sổ của nó từ đây.
+- **Không có bản sao ngoài site.** Nếu các bản sao lưu của bạn nên ở lại tại chỗ, hãy bật mục này ở cuối thẻ **Bản sao ngoài site**. Khi đó phần tổng quan hiển thị bản sao còn thiếu bằng màu xám thay vì màu đỏ, nên bản sao lưu thất bại hoặc bị trễ vẫn nổi bật. Khi mục này bật, các dòng của từng phần, **Băng thông off-site**, thẻ **Phát trực tuyến** và các kế hoạch off-site dưới **Cài đặt, Lịch trình** được ẩn đi, và chúng trở lại khi bạn tắt. Nó chỉ có hiệu lực khi không phần nào sao chép ra off-site, và công tắc biến mất ngay khi có một phần làm vậy.
 - **Lưu giữ** được đặt cho từng đích sao lưu dưới **Giữ trong bao lâu**, nên bạn có thể giữ bản sao off-site lâu hơn làm kho lưu trữ. Bản sao trong trường off-site của một phần theo nó như mọi bản sao khác, và một phần có thể giữ giá trị riêng dưới **Quy tắc theo phần**. Để toàn bộ bằng 0 thì không bao giờ cắt tỉa snapshot off-site. Xem [Giữ trong bao lâu](#keep).
 - **Bản sao lưu của một node.** Một [node](nodes.md#copy-onward) đã bật **Sao chép ra ngoài cùng các bản sao lưu của phiên bản này** cũng được sao chép tới các đích của Containers và Thư mục, theo cùng kế hoạch, và được dọn ở đó theo quy tắc riêng của nó.
 - **Giới hạn băng thông** (**Băng thông off-site** dưới **Cài đặt, Đích sao lưu**, hoặc thẻ **Sao chép** của một đích) giới hạn tốc độ tải lên/tải xuống của restic để các bản sao không làm nghẽn WAN của bạn. Chúng được nhập bằng KB/s theo bước 1024, như restic đếm, và từ 1 MB/s trở lên ô đếm theo MB/s: 2048 KB/s đọc là 2 MB/s. Ô trống nghĩa là không giới hạn.
@@ -32,15 +33,15 @@ Giữ bản sao lưu cục bộ nhanh và thêm một hoặc nhiều đích sao 
 ![Trang Đích sao lưu: danh sách các đích và luồng cho biết phần nào đi đâu.](assets/screenshots/storage/locations-dark.png#only-dark)
 ![Trang Đích sao lưu: danh sách các đích và luồng cho biết phần nào đi đâu.](assets/screenshots/storage/locations-light.png#only-light)
 
-**Thêm đích** mở một cửa sổ gồm bốn bước:
+Thẻ **Thêm đích** ở trên cùng có một ô cho mỗi loại nơi lưu. Mỗi ô mở một cửa sổ gồm bốn bước:
 
-1. **Nhà cung cấp.** Mọi dịch vụ được liệt kê cùng logo, với một ô tìm kiếm ở góc trên bên phải của cửa sổ, theo nhóm: **Cục bộ** cho một đĩa hoặc share gắn vào máy chủ này, **NAS hoặc máy chủ** (rest-server, Hetzner Storage Box, SFTP, SMB, WebDAV và các loại khác), **Dịch vụ S3** (Backblaze B2, Wasabi, Cloudflare R2, Hetzner Object Storage, Amazon S3 và các dịch vụ khác), máy chủ S3 của riêng bạn (Garage, SeaweedFS, RustFS, Silo, Ceph, JuiceFS, Versity S3 Gateway), **Lưu trữ đám mây** (OneDrive, Google Drive, Dropbox, pCloud, Nextcloud và phần còn lại mà rclone hỗ trợ) và **Từ nhóm của bạn**, các máy chủ nhận của nhóm bạn. Mỗi dịch vụ cho biết nó hợp với việc sao lưu đến đâu: ổ đám mây chậm đi khi có nhiều yêu cầu, nên bản sao lưu đầu tiên và việc dọn dẹp ở đó lâu hơn. Với một dịch vụ mà không ô nào bao phủ, ô **Rclone** dưới **Cấu hình rclone riêng** nhận các remote dán từ một rclone.conf.
+1. **Nhà cung cấp.** Cửa sổ liệt kê các dịch vụ thuộc loại đó cùng logo, với một ô tìm kiếm ở góc trên bên phải khi có nhiều dịch vụ. Các loại gồm: **Thư mục cục bộ** cho một đĩa hoặc share gắn vào máy chủ này, **NAS hoặc máy chủ** (rest-server, Hetzner Storage Box, SFTP, SMB, WebDAV và các loại khác), **Dịch vụ S3** (Backblaze B2, Wasabi, Cloudflare R2, Hetzner Object Storage, Amazon S3 và các dịch vụ khác), máy chủ S3 của riêng bạn (Garage, SeaweedFS, RustFS, Silo, Ceph, JuiceFS, Versity S3 Gateway), **Lưu trữ đám mây** (OneDrive, Google Drive, Dropbox, pCloud, Nextcloud và phần còn lại mà rclone hỗ trợ) và **Từ nhóm của bạn**, các máy chủ nhận của nhóm bạn. Mỗi dịch vụ cho biết nó hợp với việc sao lưu đến đâu: ổ đám mây chậm đi khi có nhiều yêu cầu, nên bản sao lưu đầu tiên và việc dọn dẹp ở đó lâu hơn. Với một dịch vụ mà không ô nào bao phủ, **Cấu hình rclone riêng** nhận các remote dán từ một rclone.conf.
 2. **Đăng nhập.** Các trường tùy theo dịch vụ: khóa truy cập cho S3, người dùng và mật khẩu cho WebDAV và SMB, mật khẩu ứng dụng nơi đăng nhập hai yếu tố chặn mật khẩu thường, khóa SSH công khai của BombVault cho SFTP và Storage Box, hoặc mã thông báo cho các dịch vụ đăng nhập qua trình duyệt. Với các dịch vụ đó, cửa sổ hiển thị một lệnh `rclone authorize` để chạy trên máy tính có trình duyệt, và mã thông báo nó in ra được dán vào trường. Nếu bạn đã có một [thông tin đăng nhập đã lưu](#sign-ins) cho dịch vụ, **Thông tin đăng nhập đã lưu** chọn nó thay cho **Khóa mới**. **Kiểm tra kết nối** kiểm tra đăng nhập trước khi lưu bất cứ gì. Sau đó cửa sổ liệt kê các thư mục trên đích sao lưu, với **Thư mục mới** để tạo một thư mục và dung lượng trống nơi dịch vụ báo cáo. Một thư mục trống là an toàn nhất. BombVault đặt mỗi phần một thư mục trong đó.
 3. **Bảo vệ.** Cửa sổ nói thẳng dịch vụ làm được gì. Một rest-server ở chế độ append-only từ chối xóa, và kiểm tra can thiệp xác nhận điều đó. Một bucket S3 có thể giữ phiên bản cũ nhờ versioning và object lock, điều BombVault chưa kiểm tra được. Một ổ đám mây hoàn toàn không từ chối xóa được: ai vào được máy chủ thì cũng vào được bản sao đó. Chỉ bật **Bảo vệ chống xóa (append-only)** khi phía xa thật sự từ chối xóa. Khi đó BombVault không bao giờ dọn ở đó. **Phòng khi khẩn cấp** cho biết bộ khôi phục chứa gì cho đích này.
 4. **Cho phần nào.** Chọn các phần sao lưu tới đây. Bản sao đầu tiên mang theo cả lịch sử. Các mục đã chọn đích sao lưu riêng không tự nhận đích mới, và cửa sổ nêu tên chúng.
 
-![Thêm đích: bước đầu tiên, với mỗi nhà cung cấp là một ô.](assets/screenshots/storage/add-providers-dark.png#only-dark)
-![Thêm đích: bước đầu tiên, với mỗi nhà cung cấp là một ô.](assets/screenshots/storage/add-providers-light.png#only-light)
+![Thêm đích: bước đầu tiên, với mỗi dịch vụ đám mây là một ô.](assets/screenshots/storage/add-providers-dark.png#only-dark)
+![Thêm đích: bước đầu tiên, với mỗi dịch vụ đám mây là một ô.](assets/screenshots/storage/add-providers-light.png#only-light)
 
 ![Thêm đích: bước đăng nhập sau khi kiểm tra thành công.](assets/screenshots/storage/add-signin-dark.png#only-dark)
 ![Thêm đích: bước đăng nhập sau khi kiểm tra thành công.](assets/screenshots/storage/add-signin-light.png#only-light)
@@ -168,7 +169,7 @@ Một thư mục trên máy chủ này không cần thông tin đăng nhập. SM
 
 Một share Windows hoặc Samba và một máy chủ WebDAV (Nextcloud, ownCloud, SharePoint hay bất kỳ loại nào khác) là các ô nhà cung cấp trong **Thêm đích**, dưới **NAS hoặc máy chủ**. Điền máy chủ và share (SMB) hoặc địa chỉ và loại máy chủ (WebDAV), người dùng và mật khẩu, và BombVault viết phần rclone cho bạn. rclone làm mờ mật khẩu trước khi lưu.
 
-Với một dịch vụ mà không ô nào bao phủ, ô **Rclone** dưới **Cấu hình rclone riêng** nhận các remote dán từ một rclone.conf. Chúng được thêm vào các remote mà BombVault đã có và không bao giờ thay thế chúng, và được lưu đã mã hóa. Để sao lưu một phần tới một trong số đó, hãy nhập `rclone:<remote>:<folder>` làm kho off-site của phần ấy, ví dụ `rclone:nas:backups/bombvault`. Share hoặc bucket là đoạn đường dẫn đầu tiên, không thuộc tên.
+Với một dịch vụ mà không ô nào bao phủ, **Cấu hình rclone riêng** nhận các remote dán từ một rclone.conf. Chúng được thêm vào các remote mà BombVault đã có và không bao giờ thay thế chúng, và được lưu đã mã hóa. Để sao lưu một phần tới một trong số đó, hãy nhập `rclone:<remote>:<folder>` làm kho off-site của phần ấy, ví dụ `rclone:nas:backups/bombvault`. Share hoặc bucket là đoạn đường dẫn đầu tiên, không thuộc tên.
 
 Đây là cách tốt hơn việc gắn share trên Unraid: restic khuyên không đặt một kho trên một share CIFS đã gắn, và ở đây không có gì được gắn. NFS không có ô vì cả restic lẫn rclone đều không có backend NFS. Với NFS, hãy gắn export trên máy chủ và dùng như một thư mục cục bộ.
 
@@ -184,7 +185,7 @@ Với một dịch vụ mà không ô nào bao phủ, ô **Rclone** dưới **C�
 Các container và tự sao lưu cũng nên nằm ở Backblaze B2, để một máy chủ hỏng không kéo chúng theo. Các bước tương tự dùng được cho Wasabi, Hetzner Object Storage và hầu hết dịch vụ S3 khác.
 
 1. **Trong B2,** tạo một bucket riêng tư, chẳng hạn `tower-backups`, ở một vùng gần bạn. Dưới **Application Keys**, tạo một khóa có quyền đọc và ghi, giới hạn trong bucket đó, và ghi lại key ID cùng application key của nó. B2 chỉ hiện application key một lần. Đặt lifecycle của bucket để chỉ giữ phiên bản cuối, nếu không B2 giữ dữ liệu đã dọn dưới dạng các phiên bản ẩn và tính phí bạn.
-2. **Nhà cung cấp.** Trong BombVault, mở **Đích sao lưu**, bấm **Thêm đích** và chọn **Backblaze B2** dưới **Dịch vụ S3**.
+2. **Nhà cung cấp.** Trong BombVault, mở **Đích sao lưu**, bấm **Dịch vụ S3** và chọn **Backblaze B2**.
 3. **Đăng nhập.** Nhập key ID làm **Access key ID** và application key làm **Secret access key**. Nhập endpoint của bucket vào **Endpoint**, chẳng hạn `s3.eu-central-003.backblazeb2.com`, và BombVault đọc vùng từ đó. Gõ `tower-backups` vào **Bucket**, vì khóa này chỉ mở một bucket.
 4. **Kiểm tra kết nối.** Nó phải báo **Đã kết nối** và liệt kê các thư mục của bucket. Bấm **Thư mục mới** và đặt tên `bombvault`. BombVault đặt mỗi phần một thư mục trong đó, chẳng hạn `bombvault/containers`.
 5. **Bảo vệ.** Cửa sổ giải thích rằng B2 có thể giữ phiên bản cũ nhờ object lock và BombVault không kiểm tra được điều này. Để **Bảo vệ chống xóa (append-only)** tắt trừ khi bucket thật sự từ chối xóa, để BombVault dọn được theo quy tắc giữ của đích.
@@ -214,7 +215,7 @@ docker exec -it rest-server create_user bombvault
 
 Dòng cuối hỏi một mật khẩu và ghi người dùng vào tệp `.htpasswd` trong thư mục dữ liệu.
 
-1. Trong BombVault, bấm **Thêm đích** và chọn **rest-server** dưới **NAS hoặc máy chủ**.
+1. Trong BombVault, mở **Đích sao lưu**, bấm **NAS hoặc máy chủ** và chọn **rest-server**.
 2. Nhập địa chỉ với người dùng làm thư mục của nó, chẳng hạn `http://192.168.2.20:8000/bombvault`, cùng **Tên người dùng** và **Mật khẩu**. Bấm **Kiểm tra kết nối**.
 3. Trong **Bảo vệ**, bật **Bảo vệ chống xóa (append-only)**. Khi đó BombVault không bao giờ dọn ở đó và để phía bên kia làm.
 4. Đánh dấu các phần và bấm **Lưu đích**.
@@ -480,7 +481,7 @@ Thẻ liệt kê các **Thành viên**, mỗi thành viên kèm khóa và bản 
 
 ### Tham gia {#shared-join}
 
-Trên máy chủ muốn tham gia, hãy mở **Thêm đích**. Dưới **Từ nhóm của bạn**, máy chủ giữ kho xuất hiện thêm một lần nữa, dưới dạng **Kho chung trên** và tên của nó. Chọn mục này sẽ gửi một yêu cầu tới máy chủ giữ kho, nơi yêu cầu hiện trên thẻ **Kho chung** cùng **Cho phép** và **Từ chối**.
+Trên máy chủ muốn tham gia, hãy mở **Đích sao lưu** và bấm **Từ nhóm của bạn**. Ở đó, máy chủ giữ kho xuất hiện thêm một lần nữa, dưới dạng **Kho chung trên** và tên của nó. Chọn mục này sẽ gửi một yêu cầu tới máy chủ giữ kho, nơi yêu cầu hiện trên thẻ **Kho chung** cùng **Cho phép** và **Từ chối**.
 
 Sau khi **Cho phép**, máy chủ giữ kho gửi qua nhóm một khóa dùng một lần và thông tin đăng nhập vào rest-server thứ hai của nó. Thành viên dùng chúng để thêm một khóa restic riêng, rồi máy chủ giữ kho xóa khóa dùng một lần. Thành viên nào chưa xong trong vòng một ngày sẽ mất lại khóa dùng một lần và thông tin đăng nhập, và có thể xin thêm lần nữa. Khi máy chủ giữ kho không gửi được câu trả lời tới thành viên, thẻ sẽ có **Báo lại**.
 

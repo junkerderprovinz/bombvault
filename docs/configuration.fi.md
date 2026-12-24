@@ -148,7 +148,7 @@ Malli lisää `--add-host=host.docker.internal:host-gateway`, jotta kontti tavoi
 
 ## Etäkohteiden määritys {#off-site-setup}
 
-Etäkopiot menevät **kohteisiin**. Avaa **Kohteet** sen asetusruudusta (tai kiinnitä se sivupalkkiin) ja valitse **Lisää kohde**. Katso [Etäsijainti ja palautus](offsite-recovery.md) koko työnkulusta (poistosuoja, peukalointitestaus ja DR-harjoitukset). Lyhyesti:
+Etäkopiot menevät **kohteisiin**. Avaa **Kohteet** sen asetusruudusta (tai kiinnitä se sivupalkkiin) ja valitse ruutu kohdasta **Lisää kohde**. Katso [Etäsijainti ja palautus](offsite-recovery.md) koko työnkulusta (poistosuoja, peukalointitestaus ja DR-harjoitukset). Lyhyesti:
 
 - **Taustajärjestelmät:** SMB/CIFS ja WebDAV rclonen kautta ilman isäntäliitosta, NFS (liitä jako isännälle ja käytä sitä paikallisena kansiona), natiivit restic-taustajärjestelmät ilman rclonea (`s3:...`, `rest:http://host:8000/repo`, `sftp:user@host:/repo`) tai mikä tahansa rclone-remote (`rclone:<remote>:<bucket>/path`). Backblaze B2:lla ei ole natiivia taustajärjestelmää täällä: käytä sitä sen S3-päätepisteen kautta (`s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`) avaintunnuksella ja sovellusavaimella S3-tunnuksina.
 - **Tunnukset** tallennetaan salattuina yhtenä listana tallennettuja tunnuksia **Tunnukset**-kortissa kohdassa **Asetukset, Kohteet**. Tähti merkitsee oletuksen, jota käytetään kaikkialla, missä tunnusta ei ole valittu. Kohteen oma sivu valitsee käytettävän **Tunnistetiedot**-kortissaan. Katso [Tunnukset](offsite-recovery.md#sign-ins).

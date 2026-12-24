@@ -48,7 +48,7 @@ Máy tính hoạt động giống vậy, với hai điểm khác: nó chỉ sao 
 
 Phiên bản chủ là một máy Unraid tên `tower`, chạy [máy chủ nhận](offsite-recovery.md#receiving-server). Một proxy ngược công bố nó thành `https://backup.tower.example.org`. VPS `vps-helsinki` chạy Nextcloud và Caddy, với dữ liệu nằm dưới `/srv/appdata`.
 
-1. Trên VPS, khởi động BombVault bằng tệp compose thông thường, với volume Host Data và `HOST_SOURCE_ROOT` đặt thành `/srv/appdata` cùng một `APP_KEY` riêng, xem [Cài đặt bắt buộc duy nhất](getting-started.md#the-one-required-setting). Cổng được gắn vào `127.0.0.1`, nên giao diện web không lộ ra internet:
+1. Trên VPS, khởi động BombVault bằng tệp compose thông thường, với volume Host Data và `HOST_SOURCE_ROOT` đặt thành `/srv/appdata` và không có `APP_KEY`, vì nó tự tạo khóa của mình, xem [Khóa](getting-started.md#the-one-required-setting). Cổng được gắn vào `127.0.0.1`, nên giao diện web không lộ ra internet:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ Phiên bản chủ là một máy Unraid tên `tower`, chạy [máy chủ nhận
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

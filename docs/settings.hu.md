@@ -34,7 +34,7 @@ A BombVault a megjelenést a szerveren tárolja. Az első alkalommal érkező b�
 - **Célok szakaszonként**: a 3-2-1 folyamat, ahol minden sor egy kapcsoló, lásd: [Alapértelmezések szakaszonként](offsite-recovery.md#placement-defaults).
 - **Tárolók**: az egyes elemekhez készült tárolók, lásd: [Elhelyezés elemenként](offsite-recovery.md#placement).
 - A **Meddig őrizze meg** megmutatja a **Mit törölne a következő futás** listát, tárolónként és elemenként, mielőtt megtörténne. Semmit nem változtat és semmit nem zár le, ezért futó mentés közben is válaszol.
-- **Telephelyen kívüli másolatok**: szakaszonként egy sor a **Kapcsolat tesztelése**, a **Replikálás most** és a **Beállítás** vagy **Szerkesztés** gombbal, lásd: [Telephelyen kívüli másolatok](offsite-recovery.md#off-site-copies).
+- **Telephelyen kívüli másolatok**: szakaszonként egy sor a **Kapcsolat tesztelése**, a **Replikálás most** és a **Beállítás** vagy **Szerkesztés** gombbal, valamint a **Nincsenek telephelyen kívüli másolatok** kapcsoló, amíg egyetlen szakasz sem másol a telephelyen kívülre, lásd: [Telephelyen kívüli másolatok](offsite-recovery.md#off-site-copies).
 - **Telephelyen kívüli sávszélesség**: **Feltöltési korlát** és **Letöltési korlát** minden másolatra. A 0 korlátlant jelent.
 
 A **Streamelés** kártya, amely lejjebb viszi a feltöltési korlátot, amíg a Plex, a Jellyfin vagy az Emby streamel, magán a Célok oldalon áll.
@@ -107,5 +107,5 @@ A **Párosítás** a lépéskártyákkal és a **Jelmondat létrehozása** vagy 
 
 - **Verzió**: a BombVault verziója és a frissítései állása. A **Frissítések keresése** megkérdezi a GitHubot a legújabb kiadásról. Az **Újdonságok** megszámolja a még nem látott változásokat, és megnyit egy ablakot, amely felsorolja őket. Ha újabb kiadás vár, helyettük annak a kiadásnak a jegyzeteit mutatja, **A frissítés módja** pedig megnyitja a [Frissítés](getting-started.md#update) részt.
 - **Összetevők**: rclone, restic és GlimStone, azokkal a verziókkal, amelyeket ez a kiadás hoz. Minden szám a saját projektje legújabb kiadását nyitja meg.
-- **Súgó**: a **Kézikönyv** megnyitja ezt a dokumentációt, a **Hibajelentés** pedig letölt egy kitakart ZIP-et egy GitHub-hibajegyhez. A mellette lévő **Összegzés** egy rövid szöveget másol, amelyet a hibajegybe illeszthetsz. Belépési jelszó kell hozzá.
+- **Súgó**: a **Kézikönyv** megnyitja ezt a dokumentációt, a **Hibajelentés** pedig letölt egy kitakart ZIP-et egy GitHub-hibajegyhez. Belépési jelszó kell hozzá.
 - **Névjegy**: a projekt, a licence és az, hogyan érhető el a szerző.

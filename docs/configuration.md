@@ -148,7 +148,7 @@ The template adds `--add-host=host.docker.internal:host-gateway` so the containe
 
 ## Off-site setup {#off-site-setup}
 
-Off-site copies go to **storage locations**. Open **Storage locations** from its settings tile (or pin it to the sidebar) and choose **Add storage location**. See [Off-site & recovery](offsite-recovery.md) for the full workflow (delete protection, tamper testing and DR drills). In short:
+Off-site copies go to **storage locations**. Open **Storage locations** from its settings tile (or pin it to the sidebar) and pick a tile under **Add storage location**. See [Off-site & recovery](offsite-recovery.md) for the full workflow (delete protection, tamper testing and DR drills). In short:
 
 - **Backends:** SMB/CIFS and WebDAV through rclone without a host mount, NFS (mount the export on the host and use it as a local folder), native restic backends without rclone (`s3:...`, `rest:http://host:8000/repo`, `sftp:user@host:/repo`), or any rclone remote (`rclone:<remote>:<bucket>/path`). Backblaze B2 has no native backend here: reach it through its S3 endpoint (`s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`) with the key ID and application key as the S3 credentials.
 - **Sign-ins** are stored encrypted, as one list of saved sign-ins in the **Sign-ins** card under **Settings, Storage locations**. A star marks the default, which is used wherever no sign-in is picked. A location's own page picks the one it uses in its **Sign-in** card. See [Sign-ins](offsite-recovery.md#sign-ins).

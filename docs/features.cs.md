@@ -45,6 +45,7 @@ Stručný katalog toho, co BombVault umí. Každý řádek odkazuje na stránku,
 - **Vlastní složky** na tomto serveru nebo v cíli. [Vlastní složka sekce](offsite-recovery.md#own-folder)
 - **3-2-1 jako tok**, kde je každý řádek přepínač, a **umístění podle položky**. [Umístění podle položky](offsite-recovery.md#placement)
 - **Kopie mimo lokalitu** do několika cílů na sekci, s limity šířky pásma, kompresí, studenými třídami úložiště a zpomalením, zatímco streamuje Plex. [Kopie mimo lokalitu](offsite-recovery.md#off-site-copies)
+- **Žádné kopie mimo lokalitu** pro zálohy, které mají zůstat na místě. [Kopie mimo lokalitu](offsite-recovery.md#off-site-copies)
 - **Přímé repozitáře**, vypsané pod **Zálohuje se rovnou sem**. [Přímé repozitáře](offsite-recovery.md#direct-repositories)
 - **Uchovávání jako časová osa**: **Krátké**, **Vyvážené**, **Dlouhé** nebo **Vlastní hodnoty** pro každý cíl, s pravidly podle sekcí. [Jak dlouho uchovávat](offsite-recovery.md#keep)
 - **Přesun historie sekce** a **Odebrat cíl** se zálohami nebo bez nich. [Přesun a odebrání](offsite-recovery.md#move-remove)

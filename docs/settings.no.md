@@ -34,7 +34,7 @@ BombVault husker utseendet på serveren. En nettleser som kommer for første gan
 - **Mål per område**: 3-2-1-flyten, der hver linje er en bryter, se [Standarder per område](offsite-recovery.md#placement-defaults).
 - **Depoter**: depoter laget for enkeltelementer, se [Plassering per element](offsite-recovery.md#placement).
 - **Hvor lenge det beholdes** viser **Hva neste kjøring ville fjerne**, per depot og per element, før det skjer. Den endrer ingenting og låser ingenting, så den svarer også mens en sikkerhetskopi kjører.
-- **Eksterne kopier**: én rad per område med **Test tilkobling**, **Replikér nå** og **Sett opp** eller **Rediger**, se [Eksterne kopier](offsite-recovery.md#off-site-copies).
+- **Eksterne kopier**: én rad per område med **Test tilkobling**, **Replikér nå** og **Sett opp** eller **Rediger**, og **Ingen off-site-kopier** så lenge ingen områder kopierer off-site, se [Eksterne kopier](offsite-recovery.md#off-site-copies).
 - **Ekstern båndbredde**: **Opplastingsgrense** og **Nedlastingsgrense** for alle kopier. 0 betyr ubegrenset.
 
 Kortet **Strømming**, som senker opplastingsgrensen mens Plex, Jellyfin eller Emby strømmer, ligger på selve siden Mål.
@@ -107,5 +107,5 @@ Flere ting krever et innloggingspassord, som gjenopprettingssettet og nøkkeldep
 
 - **Versjon**: BombVaults versjon og hvordan oppdateringene står. **Se etter oppdateringer** spør GitHub om den nyeste utgivelsen. **Nyheter** teller endringene du ikke har sett ennå og åpner et vindu som viser dem. Venter en nyere utgivelse, viser det i stedet notatene for den, og **Slik oppdaterer du** åpner [Oppdatering](getting-started.md#update).
 - **Komponenter**: rclone, restic og GlimStone, i versjonene denne utgivelsen har med seg. Hvert nummer åpner den nyeste utgivelsen til prosjektet sitt.
-- **Hjelp**: **Håndbok** åpner denne dokumentasjonen, og **Feilrapport** laster ned en renset ZIP for en GitHub-sak. **Sammendrag** ved siden av kopierer en kort tekst å lime inn i saken. Den krever et innloggingspassord.
+- **Hjelp**: **Håndbok** åpner denne dokumentasjonen, og **Feilrapport** laster ned en renset ZIP for en GitHub-sak. Den krever et innloggingspassord.
 - **Om**: prosjektet, lisensen og hvordan du når utvikleren.

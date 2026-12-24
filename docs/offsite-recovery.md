@@ -33,15 +33,15 @@ A storage location is a place backups go: a local folder, a share, a server of y
 ![The Storage locations page: the list of locations and the flow of which section goes where.](assets/screenshots/storage/locations-dark.png#only-dark)
 ![The Storage locations page: the list of locations and the flow of which section goes where.](assets/screenshots/storage/locations-light.png#only-light)
 
-**Add storage location** opens a window in four steps:
+The **Add storage location** card at the top has a tile for each kind of place. A tile opens a window in four steps:
 
-1. **Provider.** Every service is listed with its logo, with a search at the top right of the window, in groups: **Local** for a disk or share attached to this server, **NAS or server** (rest-server, Hetzner Storage Box, SFTP, SMB, WebDAV and others), **S3 service** (Backblaze B2, Wasabi, Cloudflare R2, Hetzner Object Storage, Amazon S3 and others), your own S3 server (Garage, SeaweedFS, RustFS, Silo, Ceph, JuiceFS, Versity S3 Gateway), **Cloud storage** (OneDrive, Google Drive, Dropbox, pCloud, Nextcloud and the rest rclone supports) and **From your group**, the receiving servers of your group. Each one says how well it suits backups: cloud drives slow down under many requests, so the first backup and pruning take longer there. For a service no tile covers, the **Rclone** tile under **Own rclone configuration** takes remotes pasted from an rclone.conf.
+1. **Provider.** The window lists the services of that kind with their logos, with a search at the top right where there are many. The kinds are **Local folder** for a disk or share attached to this server, **NAS or server** (rest-server, Hetzner Storage Box, SFTP, SMB, WebDAV and others), **S3 service** (Backblaze B2, Wasabi, Cloudflare R2, Hetzner Object Storage, Amazon S3 and others), your own S3 server (Garage, SeaweedFS, RustFS, Silo, Ceph, JuiceFS, Versity S3 Gateway), **Cloud storage** (OneDrive, Google Drive, Dropbox, pCloud, Nextcloud and the rest rclone supports) and **From your group**, the receiving servers of your group. Each one says how well it suits backups: cloud drives slow down under many requests, so the first backup and pruning take longer there. For a service no tile covers, **Own rclone configuration** takes remotes pasted from an rclone.conf.
 2. **Sign in.** The fields depend on the service: an access key for S3, a user and password for WebDAV and SMB, an app password where two-factor sign-in blocks the normal one, BombVault's public SSH key for SFTP and the Storage Box, or a token for services that sign in through a browser. For those, the window shows an `rclone authorize` command to run on a computer with a browser, and the token it prints goes into the field. Where you already have a [saved sign-in](#sign-ins) for the service, **Saved sign-in** picks it instead of **New keys**. **Test connection** checks the sign-in before anything is saved. The window then lists the folders on the storage location, with **New folder** to create one and the free space where the service reports it. An empty folder is safest. BombVault puts one folder per section in it.
 3. **Protection.** The window says plainly what the service can do. A rest-server in append-only mode refuses deletion, and the tamper test checks that. An S3 bucket can keep old versions with versioning and object lock, which BombVault cannot check yet. A cloud drive cannot refuse deletion at all: whoever gets into the server gets into that copy too. Switch **Delete protection (append-only)** on only where the far side really refuses deletion. BombVault then never prunes there. **For an emergency** says what the recovery kit holds for this location.
 4. **For which sections.** Pick the sections that back up here. The first copy brings the whole history along. Entries that chose their own storage locations do not get the new one on their own, and the window names them.
 
-![Add storage location: the first step, with every provider as a tile.](assets/screenshots/storage/add-providers-dark.png#only-dark)
-![Add storage location: the first step, with every provider as a tile.](assets/screenshots/storage/add-providers-light.png#only-light)
+![Add storage location: the first step, with the cloud services as tiles.](assets/screenshots/storage/add-providers-dark.png#only-dark)
+![Add storage location: the first step, with the cloud services as tiles.](assets/screenshots/storage/add-providers-light.png#only-light)
 
 ![Add storage location: the sign-in step after a successful test.](assets/screenshots/storage/add-signin-dark.png#only-dark)
 ![Add storage location: the sign-in step after a successful test.](assets/screenshots/storage/add-signin-light.png#only-light)
@@ -169,7 +169,7 @@ A folder on this server needs no sign-in. SMB, WebDAV, SFTP, the Storage Box and
 
 A Windows or Samba share and a WebDAV server (Nextcloud, ownCloud, SharePoint or any other) are provider tiles in **Add storage location**, under **NAS or server**. Fill in the host and share (SMB) or the address and server type (WebDAV), the user and the password, and BombVault writes the rclone section for you. rclone obscures the password before it is stored.
 
-For a service no tile covers, the **Rclone** tile under **Own rclone configuration** takes remotes pasted from an rclone.conf. They are added to the remotes BombVault already has and never replace them, and they are stored encrypted. To back up a section to one of them, enter `rclone:<remote>:<folder>` as that section's off-site repository, for example `rclone:nas:backups/bombvault`. The share or bucket is the first path segment, not part of the name.
+For a service no tile covers, **Own rclone configuration** takes remotes pasted from an rclone.conf. They are added to the remotes BombVault already has and never replace them, and they are stored encrypted. To back up a section to one of them, enter `rclone:<remote>:<folder>` as that section's off-site repository, for example `rclone:nas:backups/bombvault`. The share or bucket is the first path segment, not part of the name.
 
 This is the better route than mounting the share on Unraid: restic advises against keeping a repository on a mounted CIFS share, and here nothing is mounted. NFS has no tile because neither restic nor rclone has an NFS backend. For NFS, mount the export on the host and use it as a local folder.
 
@@ -185,7 +185,7 @@ This is the better route than mounting the share on Unraid: restic advises again
 The containers and the self-backup should also live at Backblaze B2, so a dead server does not take them along. The same steps fit Wasabi, Hetzner Object Storage and most other S3 services.
 
 1. **In B2,** create a private bucket, such as `tower-backups`, in a region near you. Under **Application Keys**, create a key with read and write access, limited to that bucket, and note its key ID and application key. B2 shows the application key once. Set the bucket's lifecycle to keep only the last version, or B2 keeps pruned data as hidden versions and bills you for them.
-2. **Provider.** In BombVault, open **Storage locations**, press **Add storage location** and pick **Backblaze B2** under **S3 service**.
+2. **Provider.** In BombVault, open **Storage locations**, press **S3 service** and pick **Backblaze B2**.
 3. **Sign in.** Enter the key ID as **Access key ID** and the application key as **Secret access key**. Enter the bucket's endpoint under **Endpoint**, such as `s3.eu-central-003.backblazeb2.com`, and BombVault reads the region from it. Type `tower-backups` into **Bucket**, because this key opens only one bucket.
 4. **Test connection.** It should say **Connection established** and list the bucket's folders. Press **New folder** and name it `bombvault`. BombVault puts one folder per section in it, such as `bombvault/containers`.
 5. **Protection.** The window explains that B2 can keep old versions with object lock and that BombVault cannot check this. Leave **Delete protection (append-only)** off unless the bucket really refuses deletes, so BombVault can prune by the location's keep rules.
@@ -215,7 +215,7 @@ docker exec -it rest-server create_user bombvault
 
 The last line asks for a password and writes the user to the `.htpasswd` file in the data folder.
 
-1. In BombVault, press **Add storage location** and pick **rest-server** under **NAS or server**.
+1. In BombVault, open **Storage locations**, press **NAS or server** and pick **rest-server**.
 2. Enter the address with the user as its folder, such as `http://192.168.2.20:8000/bombvault`, and the **User name** and **Password**. Press **Test connection**.
 3. In **Protection**, switch on **Delete protection (append-only)**. BombVault then never prunes there and leaves that to the far side.
 4. Tick the sections and press **Save storage location**.
@@ -481,7 +481,7 @@ The card lists the **Members**, each with its keys and its last backup, the asks
 
 ### Joining {#shared-join}
 
-On the server that wants to join, open **Add storage location**. Under **From your group** the holder shows up a second time, as **Shared repository on** and its name. Picking it sends an ask to the holder, where it stands on the **Shared repository** card with **Allow** and **Decline**.
+On the server that wants to join, open **Storage locations** and press **From your group**. The holder shows up there a second time, as **Shared repository on** and its name. Picking it sends an ask to the holder, where it stands on the **Shared repository** card with **Allow** and **Decline**.
 
 After **Allow** the holder hands out a one-time key and a login on its second rest-server over the group. The member adds a restic key of its own with it, and the holder then removes the one-time key. A member that has not finished within a day loses the one-time key and the login again and can ask once more. When the holder could not reach the member with its answer, the card offers **Tell it again**.
 

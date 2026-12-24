@@ -26,18 +26,18 @@ BombVault sparar utseendet på servern. En webbläsare som kommer för första g
 
 **Vecka**, **Total säkerhetskopia**, **Scheman per avsnitt**, **Externa kopior per avsnitt**, **Schemalagda poster**, **Ordning**, **Containers** och **Vila före säkerhetskopia**. Se [Scheman](schedules.md).
 
-## Lagringsmål {#storage-locations}
+## Mål {#storage-locations}
 
-- Listan över dina lagringsmål, med **Lägg till mål**. Ett klick öppnar ett måls sida, se [Ett lagringsmåls sida](offsite-recovery.md#location-page).
-    - **Visa även i sidofältet** fäster sidan Lagringsmål i sidofältet.
+- Listan över dina mål, med **Lägg till mål**. Ett klick öppnar ett måls sida, se [Ett måls sida](offsite-recovery.md#location-page).
+    - **Visa även i sidofältet** fäster sidan Mål i sidofältet.
 - **Inloggningar**: de sparade inloggningarna med standardstjärnan, se [Inloggningar](offsite-recovery.md#sign-ins).
 - **Mål per avsnitt**: 3-2-1-flödet, där varje rad är en omkopplare, se [Standard per avsnitt](offsite-recovery.md#placement-defaults).
 - **Arkiv**: repositorier som gjorts för enskilda poster, se [Placering per post](offsite-recovery.md#placement).
 - **Hur länge det bevaras** visar **Vad nästa körning skulle ta bort**, per repositorium och per post, innan det händer. Det ändrar ingenting och låser ingenting, så det svarar även medan en säkerhetskopiering pågår.
-- **Externa kopior**: en rad per avsnitt med **Testa anslutning**, **Replikera nu** och **Konfigurera** eller **Redigera**, se [Externa kopior](offsite-recovery.md#off-site-copies).
+- **Externa kopior**: en rad per avsnitt med **Testa anslutning**, **Replikera nu** och **Konfigurera** eller **Redigera**, och **Inga externa kopior** så länge inget avsnitt kopierar off-site, se [Externa kopior](offsite-recovery.md#off-site-copies).
 - **Off-site-bandbredd**: **Uppladdningsgräns** och **Nedladdningsgräns** för varje kopia. 0 betyder obegränsat.
 
-Kortet **Streaming**, som sänker uppladdningsgränsen medan Plex, Jellyfin eller Emby strömmar, finns på sidan Lagringsmål.
+Kortet **Streaming**, som sänker uppladdningsgränsen medan Plex, Jellyfin eller Emby strömmar, finns på sidan Mål.
 
 ## Återställning {#restore}
 
@@ -100,12 +100,12 @@ Flera saker kräver ett inloggningslösenord, till exempel återställningskitet
 
 ## System {#system}
 
-- **Automatiska säkerhetskopior**: BombVault säkerhetskopierar sina egna inställningar varje dag kl. 03:00 och behåller de sju senaste filerna. Dagar, tid, antal och mapp ändras på kortet. **Exportera inställningar** och **Importera inställningar** gör samma sak för hand: hela din konfiguration som en portabel JSON-fil, med eller utan inloggningsuppgifterna. Importen visar först **Den här filen innehåller** och utelämnar länkar till lagringsmål som inte finns längre. När ett inloggningslösenord är satt är filen låst med det, och reglaget **Inloggningsuppgifter** avgör om de följer med. Se [Portabla inställningar](configuration.md#portable-settings-export-and-import).
+- **Automatiska säkerhetskopior**: BombVault säkerhetskopierar sina egna inställningar varje dag kl. 03:00 och behåller de sju senaste filerna. Dagar, tid, antal och mapp ändras på kortet. **Exportera inställningar** och **Importera inställningar** gör samma sak för hand: hela din konfiguration som en portabel JSON-fil, med eller utan inloggningsuppgifterna. Importen visar först **Den här filen innehåller** och utelämnar länkar till mål som inte finns längre. När ett inloggningslösenord är satt är filen låst med det, och reglaget **Inloggningsuppgifter** avgör om de följer med. Se [Portabla inställningar](configuration.md#portable-settings-export-and-import).
 - **Prestanda**: **CPU-trådar**, **Gräns för cachestorlek** för restics cache under `/config`, och **Minnesgräns per säkerhetskopia**, en mjuk gräns som får en stor säkerhetskopiering att gå långsammare i stället för att dödas för att minnet tar slut.
 
 ## Info {#info}
 
 - **Version**: BombVaults version och hur det står till med uppdateringarna. **Sök efter uppdateringar** frågar GitHub efter den senaste utgåvan. **Nyheter** räknar de ändringar du inte sett än och öppnar ett fönster som listar dem. Väntar en nyare utgåva visar det i stället dess anteckningar, och **Så uppdaterar du** öppnar [Uppdatering](getting-started.md#update).
 - **Komponenter**: rclone, restic och GlimStone i de versioner som den här utgåvan har med sig. Varje nummer öppnar den senaste utgåvan av sitt projekt.
-- **Hjälp**: **Manual** öppnar den här dokumentationen, och **Felrapport** laddar ner en redigerad ZIP-fil för ett GitHub-ärende. **Sammanfattning** bredvid kopierar en kort text att klistra in i ärendet. Den kräver ett inloggningslösenord.
+- **Hjälp**: **Manual** öppnar den här dokumentationen, och **Felrapport** laddar ner en redigerad ZIP-fil för ett GitHub-ärende. Den kräver ett inloggningslösenord.
 - **Om**: projektet, dess licens och hur du når upphovsmannen.

@@ -115,6 +115,8 @@ Sur la page Restauration, choisissez des éléments comme vous choisissez des li
 
 Chaque élément est contrôlé comme pour une restauration isolée, puis ils s'exécutent l'un après l'autre. Chaque ligne montre comment la sienne s'est passée : **En attente**, **En cours**, **Restauré**, **Échec** ou **Laissé de côté**. **Arrêter après celui-ci** laisse la restauration en cours se terminer et n'en démarre plus. La clé flash arrive en ZIP à télécharger, et les jeux de données ZFS et l'auto-sauvegarde sont restaurés un par un.
 
+Quand certains éléments ont échoué ou ont été arrêtés, **Réessayer les échecs** les liste et lance une nouvelle restauration pour eux seuls, depuis les mêmes sauvegardes et avec les mêmes choix. Si la sauvegarde d'un élément a disparu, il refuse et nomme l'élément. Le bouton figure aussi dans les détails d'une telle exécution dans l'historique, et une nouvelle tentative qui échoue encore propose la même chose.
+
 ![Restaurer plusieurs éléments : une ligne par élément avec sa progression.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Restaurer plusieurs éléments : une ligne par élément avec sa progression.](assets/screenshots/restore/several-light.png#only-light)
 

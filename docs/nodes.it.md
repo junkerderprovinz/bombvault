@@ -48,7 +48,7 @@ Un computer funziona allo stesso modo, con due differenze: fa il backup solo di 
 
 L'istanza madre è una macchina Unraid chiamata `tower` che gestisce il [server ricevente](offsite-recovery.md#receiving-server). Un reverse proxy lo pubblica come `https://backup.tower.example.org`. Il VPS `vps-helsinki` fa girare Nextcloud e Caddy, con i loro dati in `/srv/appdata`.
 
-1. Sul VPS, avvia BombVault con il file compose generico, con il volume Host Data e `HOST_SOURCE_ROOT` impostati su `/srv/appdata` e una `APP_KEY` propria, vedi [L'unica impostazione obbligatoria](getting-started.md#the-one-required-setting). La porta è legata a `127.0.0.1`, così l'interfaccia web resta fuori da internet:
+1. Sul VPS, avvia BombVault con il file compose generico, con il volume Host Data e `HOST_SOURCE_ROOT` impostati su `/srv/appdata` e senza `APP_KEY`, perché ne crea una da sé, vedi [La chiave](getting-started.md#the-one-required-setting). La porta è legata a `127.0.0.1`, così l'interfaccia web resta fuori da internet:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ L'istanza madre è una macchina Unraid chiamata `tower` che gestisce il [server 
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

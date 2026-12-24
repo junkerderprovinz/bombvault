@@ -148,7 +148,7 @@ O template adiciona `--add-host=host.docker.internal:host-gateway` para que o co
 
 ## Configuração do externo {#off-site-setup}
 
-As cópias externas vão para **destinos**. Abre **Destinos** a partir do seu mosaico de definições (ou fixa-o à barra lateral) e escolhe **Adicionar destino**. Consulta [Externo e recuperação](offsite-recovery.md) para o fluxo de trabalho completo (proteção contra eliminação, teste de adulteração e simulacros de DR). Em resumo:
+As cópias externas vão para **destinos**. Abre **Destinos** a partir do seu mosaico de definições (ou fixa-o à barra lateral) e escolhe um mosaico em **Adicionar destino**. Consulta [Externo e recuperação](offsite-recovery.md) para o fluxo de trabalho completo (proteção contra eliminação, teste de adulteração e simulacros de DR). Em resumo:
 
 - **Backends:** SMB/CIFS e WebDAV através do rclone sem montagem no host, NFS (monta a exportação no host e usa-a como pasta local), backends restic nativos sem rclone (`s3:...`, `rest:http://host:8000/repo`, `sftp:user@host:/repo`) ou qualquer remoto rclone (`rclone:<remote>:<bucket>/path`). O Backblaze B2 não tem backend nativo aqui: chega-se lá pelo seu ponto de acesso S3 (`s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`), com o ID da chave e a chave da aplicação como credenciais S3.
 - **As credenciais** são guardadas encriptadas, como uma lista de credenciais guardadas no cartão **Credenciais** em **Definições, Destinos**. Uma estrela marca a predefinida, usada onde não se escolhe nenhuma. A página de um destino escolhe a que usa no seu cartão **Credenciais**. Vê [Credenciais](offsite-recovery.md#sign-ins).

@@ -48,7 +48,7 @@ Ein Computer funktioniert genauso, mit zwei Unterschieden: Er sichert nur Ordner
 
 Die Heiminstanz ist eine Unraid-Box namens `tower`, auf der der [Empfangsserver](offsite-recovery.md#receiving-server) läuft. Ein Reverse Proxy macht ihn als `https://backup.tower.example.org` erreichbar. Auf dem VPS `vps-helsinki` laufen Nextcloud und Caddy, ihre Daten liegen unter `/srv/appdata`.
 
-1. Starte BombVault auf dem VPS mit der generischen Compose-Datei, das Volume Host Data und `HOST_SOURCE_ROOT` auf `/srv/appdata` gesetzt und mit einem eigenen `APP_KEY`, siehe [Die eine erforderliche Einstellung](getting-started.md#the-one-required-setting). Der Port ist an `127.0.0.1` gebunden, damit die Weboberfläche nicht im Internet steht:
+1. Starte BombVault auf dem VPS mit der generischen Compose-Datei, das Volume Host Data und `HOST_SOURCE_ROOT` auf `/srv/appdata` gesetzt und ohne `APP_KEY`, denn den erzeugt es selbst, siehe [Der Schlüssel](getting-started.md#the-one-required-setting). Der Port ist an `127.0.0.1` gebunden, damit die Weboberfläche nicht im Internet steht:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ Die Heiminstanz ist eine Unraid-Box namens `tower`, auf der der [Empfangsserver]
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

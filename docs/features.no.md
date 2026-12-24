@@ -45,6 +45,7 @@ Et kort katalog over hva BombVault gjør. Hver linje lenker til siden som forkla
 - **Egne mapper** på denne serveren eller i et mål. [Et områdes egen mappe](offsite-recovery.md#own-folder)
 - **3-2-1 som en flyt** der hver linje er en bryter, og **plassering per element**. [Plassering per element](offsite-recovery.md#placement)
 - **Eksterne kopier** til flere mål per område, med båndbreddegrenser, komprimering, kalde lagringsklasser og en nedsakking mens Plex strømmer. [Eksterne kopier](offsite-recovery.md#off-site-copies)
+- **Ingen off-site-kopier** for sikkerhetskopier som skal bli på stedet. [Eksterne kopier](offsite-recovery.md#off-site-copies)
 - **Direkte depoter**, listet under **Sikkerhetskopieres rett hit**. [Direkte depoter](offsite-recovery.md#direct-repositories)
 - **Oppbevaring som tidslinje**: **Kort**, **Balansert**, **Lang** eller **Egne verdier** per mål, med regler per område. [Hvor lenge det beholdes](offsite-recovery.md#keep)
 - **Flytt historikken til et område**, og **Fjern mål** med eller uten sikkerhetskopiene. [Flytte og fjerne](offsite-recovery.md#move-remove)

@@ -34,7 +34,7 @@ BombVault giữ giao diện trên máy chủ. Một trình duyệt lần đầu 
 - **Đích theo phần**: luồng 3-2-1, nơi mỗi dòng là một công tắc, xem [Mặc định theo phần](offsite-recovery.md#placement-defaults).
 - **Kho**: các kho được tạo cho từng mục, xem [Vị trí theo từng mục](offsite-recovery.md#placement).
 - **Giữ trong bao lâu** hiện **Những gì lần chạy tới sẽ xóa**, theo từng kho và từng mục, trước khi nó xảy ra. Nó không thay đổi hay khóa gì cả, nên trả lời được ngay cả khi một bản sao lưu đang chạy.
-- **Bản sao ngoài site**: mỗi phần một dòng với **Kiểm tra kết nối**, **Sao chép ngay** và **Thiết lập** hoặc **Chỉnh sửa**, xem [Bản sao ngoài site](offsite-recovery.md#off-site-copies).
+- **Bản sao ngoài site**: mỗi phần một dòng với **Kiểm tra kết nối**, **Sao chép ngay** và **Thiết lập** hoặc **Chỉnh sửa**, và **Không có bản sao ngoài site** khi không phần nào sao chép ra off-site, xem [Bản sao ngoài site](offsite-recovery.md#off-site-copies).
 - **Băng thông off-site**: **Giới hạn tải lên** và **Giới hạn tải xuống** cho mọi bản sao. 0 nghĩa là không giới hạn.
 
 Thẻ **Phát trực tuyến**, giảm giới hạn tải lên khi Plex, Jellyfin hoặc Emby đang phát, nằm ngay trên trang Đích sao lưu.
@@ -107,5 +107,5 @@ Một số việc cần mật khẩu đăng nhập, chẳng hạn bộ khôi ph�
 
 - **Phiên bản**: phiên bản của BombVault và tình trạng cập nhật. **Tìm bản cập nhật** hỏi GitHub về bản phát hành mới nhất. **Có gì mới** đếm những thay đổi bạn chưa xem và mở một cửa sổ liệt kê chúng. Khi có bản phát hành mới hơn đang chờ, nó hiện ghi chú của bản đó thay vào, và **Cách cập nhật** mở [Cập nhật](getting-started.md#update).
 - **Thành phần**: rclone, restic và GlimStone với các phiên bản đi kèm bản phát hành này. Mỗi số mở bản phát hành mới nhất của dự án đó.
-- **Trợ giúp**: **Hướng dẫn** mở tài liệu này, và **Báo lỗi** tải về một tệp ZIP đã che thông tin nhạy cảm cho một issue trên GitHub. **Tóm tắt** bên cạnh sao chép một đoạn văn bản ngắn để dán vào issue. Nó cần mật khẩu đăng nhập.
+- **Trợ giúp**: **Hướng dẫn** mở tài liệu này, và **Báo lỗi** tải về một tệp ZIP đã che thông tin nhạy cảm cho một issue trên GitHub. Nó cần mật khẩu đăng nhập.
 - **Giới thiệu**: dự án, giấy phép của nó và cách liên lạc với tác giả.

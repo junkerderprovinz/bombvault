@@ -45,6 +45,7 @@ Lyhyt luettelo siitä, mitä BombVault tekee. Jokainen rivi linkittää sivulle,
 - **Omat kansiot** tällä palvelimella tai kohteessa. [Osion oma kansio](offsite-recovery.md#own-folder)
 - **3-2-1 kulkuna**, jossa jokainen rivi on kytkin, ja **sijoittelu merkinnän mukaan**. [Sijoittelu merkinnän mukaan](offsite-recovery.md#placement)
 - **Etäkopiot** useaan kohteeseen osiota kohti, kaistanleveysrajoin, pakkauksella, kylmillä tallennusluokilla ja hidastuksella Plexin striimatessa. [Etäkopiot](offsite-recovery.md#off-site-copies)
+- **Ei etäkopioita** varmuuskopioille, joiden pitää pysyä omissa tiloissa. [Etäkopiot](offsite-recovery.md#off-site-copies)
 - **Suorat arkistot**, listattuina kohdassa **Varmuuskopioidaan suoraan tänne**. [Suorat arkistot](offsite-recovery.md#direct-repositories)
 - **Säilytys aikajanana**: **Lyhyt**, **Tasapainoinen**, **Pitkä** tai **Omat arvot** kohdetta kohti, säännöt osioittain. [Kuinka kauan säilytetään](offsite-recovery.md#keep)
 - **Osion historian siirto** ja **Poista kohde** varmuuskopioineen tai ilman. [Siirto ja poisto](offsite-recovery.md#move-remove)

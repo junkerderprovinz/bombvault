@@ -48,7 +48,7 @@ En computer fungerer på samme måde, med to forskelle: Den tager kun sikkerheds
 
 Hjemmeinstansen er en Unraid-boks ved navn `tower`, der kører [modtageserveren](offsite-recovery.md#receiving-server). En reverse proxy udgiver den som `https://backup.tower.example.org`. VPS'en `vps-helsinki` kører Nextcloud og Caddy, med deres data under `/srv/appdata`.
 
-1. Start BombVault på VPS'en med den generiske compose-fil, med volumen Host Data og `HOST_SOURCE_ROOT` sat til `/srv/appdata` og en `APP_KEY` for sig selv, se [Den ene påkrævede indstilling](getting-started.md#the-one-required-setting). Porten er bundet til `127.0.0.1`, så brugerfladen holdes væk fra internettet:
+1. Start BombVault på VPS'en med den generiske compose-fil, med volumen Host Data og `HOST_SOURCE_ROOT` sat til `/srv/appdata` og uden `APP_KEY`, for den laver sin egen, se [Nøglen](getting-started.md#the-one-required-setting). Porten er bundet til `127.0.0.1`, så brugerfladen holdes væk fra internettet:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ Hjemmeinstansen er en Unraid-boks ved navn `tower`, der kører [modtageserveren]
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

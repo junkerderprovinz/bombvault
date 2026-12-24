@@ -48,7 +48,7 @@ Un ordinateur fonctionne de la même façon, à deux différences près : il ne 
 
 L'instance d'attache est un serveur Unraid appelé `tower` qui fait tourner le [serveur récepteur](offsite-recovery.md#receiving-server). Un reverse proxy le publie sous `https://backup.tower.example.org`. Le VPS `vps-helsinki` fait tourner Nextcloud et Caddy, avec leurs données sous `/srv/appdata`.
 
-1. Sur le VPS, démarrez BombVault avec le fichier compose générique, son volume Host Data et `HOST_SOURCE_ROOT` réglés sur `/srv/appdata` et un `APP_KEY` qui lui est propre, voir [Le seul réglage obligatoire](getting-started.md#the-one-required-setting). Le port est lié à `127.0.0.1`, l'interface web reste donc hors d'Internet :
+1. Sur le VPS, démarrez BombVault avec le fichier compose générique, son volume Host Data et `HOST_SOURCE_ROOT` réglés sur `/srv/appdata` et sans `APP_KEY`, puisqu'il crée la sienne, voir [La clé](getting-started.md#the-one-required-setting). Le port est lié à `127.0.0.1`, l'interface web reste donc hors d'Internet :
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ L'instance d'attache est un serveur Unraid appelé `tower` qui fait tourner le [
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

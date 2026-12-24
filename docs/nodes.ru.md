@@ -48,7 +48,7 @@
 
 Домашний экземпляр работает на машине Unraid по имени `tower`, на которой запущен [принимающий сервер](offsite-recovery.md#receiving-server). Обратный прокси публикует его как `https://backup.tower.example.org`. На VPS `vps-helsinki` работают Nextcloud и Caddy, их данные лежат в `/srv/appdata`.
 
-1. На VPS запустите BombVault с обычным compose-файлом, в котором том Host Data и `HOST_SOURCE_ROOT` указывают на `/srv/appdata`, и с собственным `APP_KEY`, см. [Единственная обязательная настройка](getting-started.md#the-one-required-setting). Порт привязан к `127.0.0.1`, так что веб-интерфейс недоступен из интернета:
+1. На VPS запустите BombVault с обычным compose-файлом, в котором том Host Data и `HOST_SOURCE_ROOT` указывают на `/srv/appdata`, и без `APP_KEY`, потому что он создаёт свой, см. [Ключ](getting-started.md#the-one-required-setting). Порт привязан к `127.0.0.1`, так что веб-интерфейс недоступен из интернета:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

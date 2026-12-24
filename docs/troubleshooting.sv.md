@@ -54,7 +54,7 @@ Det här är oftast ett föräldralöst restic-lås som lämnats kvar när conta
 
 ## Min off-site-kopia gjordes inte efter en säkerhetskopiering {#my-off-site-copy-did-not-happen-after-a-backup}
 
-Off-site-replikering görs efter bästa förmåga med avsikt, så ett off-site-hack får aldrig den lokala säkerhetskopian att misslyckas. Kontrollera när lagringsmålet kopierar: dess kort **Kopiera** säger **Efter varje säkerhetskopia** eller nämner en egen plan, och **Inställningar, Schema, Externa kopior per avsnitt** kan ge ett avsnitt en egen plan. Använd **Replikera nu** på avsnittets rad i kortet **Externa kopior** under **Inställningar, Lagringsmål** för en körning på begäran, och titta på översiktens statushuvud, som säger **Extern kopiering pågår** medan den körs. En misslyckad kopia visas under **Behöver uppmärksamhet**.
+Off-site-replikering görs efter bästa förmåga med avsikt, så ett off-site-hack får aldrig den lokala säkerhetskopian att misslyckas. Kontrollera när målet kopierar: dess kort **Kopiera** säger **Efter varje säkerhetskopia** eller nämner en egen plan, och **Inställningar, Schema, Externa kopior per avsnitt** kan ge ett avsnitt en egen plan. Använd **Replikera nu** på avsnittets rad i kortet **Externa kopior** under **Inställningar, Mål** för en körning på begäran, och titta på översiktens statushuvud, som säger **Extern kopiering pågår** medan den körs. En misslyckad kopia visas under **Behöver uppmärksamhet**.
 
 ## En rest-servers certifikat är inte betrott {#a-rest-servers-certificate-is-not-trusted}
 
@@ -147,7 +147,7 @@ Efter uppgraderingen läser BombVault storlekarna på tidigare säkerhetskopior 
 
 ## Varningen om diskutrymme stämmer inte med Unraids instrumentpanel {#the-disk-space-warning-does-not-match-the-unraid-dashboard}
 
-På Unraids användarresurs (`/mnt/user`) är det lediga utrymmet hela arrayens, inte en disks. Lagringsmål på distans som BombVault når via rclone, till exempel SFTP, Hetzner Storage Box, SMB, WebDAV eller en molndisk, mäts när andra sidan rapporterar sitt lediga utrymme, och det gör även en `sftp:`-adress som skrivits in för hand. S3-, B2- och REST-repositorier har inget värde: deras lagringsmål säger **Storlek okänd**, och kortet **Avvikelser** listar dem som inte mätta.
+På Unraids användarresurs (`/mnt/user`) är det lediga utrymmet hela arrayens, inte en disks. Mål på distans som BombVault når via rclone, till exempel SFTP, Hetzner Storage Box, SMB, WebDAV eller en molndisk, mäts när andra sidan rapporterar sitt lediga utrymme, och det gör även en `sftp:`-adress som skrivits in för hand. S3-, B2- och REST-repositorier har inget värde: deras mål säger **Storlek okänd**, och kortet **Avvikelser** listar dem som inte mätta.
 
 ## En AI-assistent kan inte ansluta {#an-ai-assistant-cannot-connect}
 
@@ -157,7 +157,7 @@ På Unraids användarresurs (`/mnt/user`) är det lediga utrymmet hela arrayens,
 
 BombVault rapporterar frisk/ohälsosam från sitt eget `/api/health`. Ett verktyg som reparerar sig själv (till exempel Autoheal) kan starta om den automatiskt om motorn någonsin hänger sig. Kontrollera containerloggen och kortet **Värdintegration** för den underliggande orsaken.
 
-## Ett lagringsmål vägrar sparas {#location-refused}
+## Ett mål vägrar sparas {#location-refused}
 
 BombVault kontrollerar ett mål innan det sparar det, och nekandet säger varför i en mening. De vanliga:
 
@@ -167,7 +167,7 @@ BombVault kontrollerar ett mål innan det sparar det, och nekandet säger varfö
 - **"That is not an off-site target of this domain"** kom från en länk till ett mål som tagits bort. En aktuell version rensar de vid start och i en import. Om du fortfarande ser det, uppdatera BombVault.
 - **En fullständig värdsökväg** som `/mnt/user/backups`. BombVault körs i en container, så den vill ha sökvägen under Host Data, `user/backups`, och meddelandet nämner den du ska skriva.
 
-## Ett lagringsmål på distans säger att dess repositorium är borta {#repository-gone}
+## Ett mål på distans säger att dess repositorium är borta {#repository-gone}
 
 Ett mål som höll säkerhetskopior och plötsligt inte håller något repositorium får inget nytt, tomt av sig självt, eftersom det skulle dölja det verkliga när en disk är tillbaka. En rest-server vars disk inte monterades är den vanliga orsaken, så montera disken igen och kör säkerhetskopian eller kopian en gång till. Bara om du tömde eller raderade det gamla repositoriet med avsikt trycker du på **Skapa ett nytt arkiv här** på målets sida. Det börjar om för varje avsnitt i det målet på en gång.
 
@@ -177,7 +177,7 @@ Testet eller nästa kopia säger då att inloggningen gick ut. **Ändra anslutni
 
 - **Box, Jottacloud och andra med engångstoken för förnyelse:** BombVault behåller token som rclone förnyade, även över omstarter och i återställningskitet. Efter en återställning från en äldre inställningssäkerhetskopia kan token i den ha gått ut, så logga in en gång till. Repositoriet förblir som det är.
 - **iCloud Drive:** Apple avslutar inloggningen efter 30 dagar. Den behöver en ny förtroendetoken och nya kakor från `rclone config`.
-- **OneDrive:** en inloggning med flera diskar frågar vilken som ska användas, så ett mål som lämnats utan val förblir oanvändbart tills du väljer. För OneDrive Business och Google Drive, se anmärkningen om rensad data under [Lagringsmål](offsite-recovery.md#destinations).
+- **OneDrive:** en inloggning med flera diskar frågar vilken som ska användas, så ett mål som lämnats utan val förblir oanvändbart tills du väljer. För OneDrive Business och Google Drive, se anmärkningen om rensad data under [Mål](offsite-recovery.md#destinations).
 
 ## "Off-site-kopian av den senaste säkerhetskopian pågår fortfarande" {#copy-still-running}
 
@@ -193,7 +193,7 @@ BombVault följer varje disks stödkedja och säkerhetskopierar varje fil i den.
 
 ## Off-site-kopior väntar på ditt beslut efter en återuppbyggnad {#copies-paused}
 
-Efter **Identifiera säkerhetskopior** eller Nödguiden utan återställda inställningar, eller när ett avsnitt hittar egna säkerhetskopior från tiden före den här databasen, väntar off-site-kopior av det avsnittet, eftersom BombVault inte längre vet vilka poster du lämnat utanför. **Behöver uppmärksamhet** och lagringsmålets sida frågar om det. Tryck på **Ta över dem som den här serverns egna** för att fortsätta, eller på **Kontrollera reglerna först** för att titta på avsnittets regler innan du gör det. Att importera en inställningsfil fattar inte beslutet åt dig. Se [Efter en återuppbyggnad](offsite-recovery.md#after-a-rebuild).
+Efter **Identifiera säkerhetskopior** eller Nödguiden utan återställda inställningar, eller när ett avsnitt hittar egna säkerhetskopior från tiden före den här databasen, väntar off-site-kopior av det avsnittet, eftersom BombVault inte längre vet vilka poster du lämnat utanför. **Behöver uppmärksamhet** och målets sida frågar om det. Tryck på **Ta över dem som den här serverns egna** för att fortsätta, eller på **Kontrollera reglerna först** för att titta på avsnittets regler innan du gör det. Att importera en inställningsfil fattar inte beslutet åt dig. Se [Efter en återuppbyggnad](offsite-recovery.md#after-a-rebuild).
 
 ## Aviseringar kommer inte fram {#notifications-do-not-arrive}
 
@@ -233,7 +233,7 @@ För en nod som har lagts till med en compose-fil öppnar du dess containerlogg 
 
 ## En nod når inte sina repositorier {#node-reach}
 
-Efter att du valt ett mål säger hemmainstansen per avsnitt om noden öppnade sitt repositorium, till exempel **Noden når inte arkivet för Containers** med orsaken från restic. Kontrollera från nodens server att adressen svarar. På mottagarservern är det **Adress för noder**: en omvänd proxy måste skicka den vidare till rest-servern, och en server med ett eget certifikat behöver det certifikatet under **Certifikat**. På ett lagringsmål kontrollerar du inloggningen som skapades för noden. Välj sedan **Ändra mål** och **Spara** igen. Se [Vart säkerhetskopiorna går](nodes.md#placement).
+Efter att du valt ett mål säger hemmainstansen per avsnitt om noden öppnade sitt repositorium, till exempel **Noden når inte arkivet för Containers** med orsaken från restic. Kontrollera från nodens server att adressen svarar. På mottagarservern är det **Adress för noder**: en omvänd proxy måste skicka den vidare till rest-servern, och en server med ett eget certifikat behöver det certifikatet under **Certifikat**. På ett mål kontrollerar du inloggningen som skapades för noden. Välj sedan **Ändra mål** och **Spara** igen. Se [Vart säkerhetskopiorna går](nodes.md#placement).
 
 För en nod som behåller sina säkerhetskopior själv nekas en port som en annan container på noden håller, med den containerns namn, så välj en annan. När hemmainstansen inte kan hämta, släpp igenom porten i nodens brandvägg.
 

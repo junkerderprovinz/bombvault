@@ -34,7 +34,7 @@ BombVault görünümü sunucuda tutar. İlk kez gelen bir tarayıcı onu devral�
 - **Bölüme göre hedefler**: her satırın bir anahtar olduğu 3-2-1 akışı, bkz. [Bölüm başına varsayılanlar](offsite-recovery.md#placement-defaults).
 - **Depolar**: tek tek ögeler için yapılmış depolar, bkz. [Öge başına yerleşim](offsite-recovery.md#placement).
 - **Ne kadar saklanır**, olmadan önce depo başına ve öge başına **Sonraki çalışmanın kaldıracakları**'nı gösterir. Hiçbir şeyi değiştirmez ve kilitlemez, bu yüzden bir yedekleme çalışırken bile yanıt verir.
-- **Site dışı kopyalar**: her bölüm için **Bağlantıyı test et**, **Şimdi çoğalt** ve **Kur** ya da **Düzenle** içeren bir satır, bkz. [Site dışı kopyalar](offsite-recovery.md#off-site-copies).
+- **Site dışı kopyalar**: her bölüm için **Bağlantıyı test et**, **Şimdi çoğalt** ve **Kur** ya da **Düzenle** içeren bir satır, ayrıca hiçbir bölüm site dışına kopyalamadığı sürece **Site dışı kopya yok**, bkz. [Site dışı kopyalar](offsite-recovery.md#off-site-copies).
 - **Site dışı bant genişliği**: her kopya için **Yükleme sınırı** ve **İndirme sınırı**. 0 sınırsız demektir.
 
 Plex, Jellyfin ya da Emby yayın yaparken yükleme sınırını düşüren **Yayın** kartı, Hedefler sayfasının kendisinde durur.
@@ -107,5 +107,5 @@ Adım kartları ve **İfade oluştur** ya da **İfade gir** içeren **Eşleştir
 
 - **Sürüm**: BombVault'un sürümü ve güncellemelerinin durumu. **Güncellemeleri ara** GitHub'a en yeni sürümü sorar. **Yenilikler** henüz görmediğin değişiklikleri sayar ve onları listeleyen bir pencere açar. Daha yeni bir sürüm beklerken onun yerine o sürümün notlarını gösterir, **Nasıl güncellenir** de [Güncelleme](getting-started.md#update) bölümünü açar.
 - **Bileşenler**: bu sürümün getirdiği sürümleriyle rclone, restic ve GlimStone. Her numara kendi projesinin en yeni sürümünü açar.
-- **Yardım**: **Kılavuz** bu belgeleri açar, **Hata bildirimi** bir GitHub issue'su için temizlenmiş bir ZIP indirir. Yanındaki **Özet**, issue'ya yapıştırmak için kısa bir metin kopyalar. Giriş parolası gerekir.
+- **Yardım**: **Kılavuz** bu belgeleri açar, **Hata bildirimi** bir GitHub issue'su için temizlenmiş bir ZIP indirir. Giriş parolası gerekir.
 - **Hakkında**: proje, lisansı ve yazara nasıl ulaşılacağı.

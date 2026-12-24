@@ -48,7 +48,7 @@ Um computador funciona da mesma maneira, com duas diferenças: só faz backup de
 
 A instância base é uma máquina Unraid chamada `tower` que corre o [servidor recetor](offsite-recovery.md#receiving-server). Um proxy reverso publica-o como `https://backup.tower.example.org`. O VPS `vps-helsinki` corre o Nextcloud e o Caddy, com os dados em `/srv/appdata`.
 
-1. No VPS, arranca o BombVault com o ficheiro compose genérico, com o volume Host Data e o `HOST_SOURCE_ROOT` definidos para `/srv/appdata` e uma `APP_KEY` própria, vê [A única definição obrigatória](getting-started.md#the-one-required-setting). A porta fica ligada a `127.0.0.1`, por isso a interface web fica fora da internet:
+1. No VPS, arranca o BombVault com o ficheiro compose genérico, com o volume Host Data e o `HOST_SOURCE_ROOT` definidos para `/srv/appdata` e sem `APP_KEY`, porque ele cria a sua, vê [A chave](getting-started.md#the-one-required-setting). A porta fica ligada a `127.0.0.1`, por isso a interface web fica fora da internet:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ A instância base é uma máquina Unraid chamada `tower` que corre o [servidor r
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

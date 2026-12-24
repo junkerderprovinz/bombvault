@@ -48,7 +48,7 @@ Tietokone toimii samalla tavalla kahta eroa lukuun ottamatta: se varmuuskopioi v
 
 Kotiinstanssi on Unraid-kone nimeltä `tower`, joka ajaa [vastaanottopalvelinta](offsite-recovery.md#receiving-server). Käänteinen välityspalvelin julkaisee sen osoitteessa `https://backup.tower.example.org`. VPS `vps-helsinki` ajaa Nextcloudia ja Caddya, joiden data on hakemistossa `/srv/appdata`.
 
-1. Käynnistä VPS:llä BombVault yleisellä compose-tiedostolla niin, että sen Host Data -taltio ja `HOST_SOURCE_ROOT` osoittavat hakemistoon `/srv/appdata` ja sillä on oma `APP_KEY`, katso [Yksi pakollinen asetus](getting-started.md#the-one-required-setting). Portti on sidottu osoitteeseen `127.0.0.1`, joten verkkokäyttöliittymä ei näy internetiin:
+1. Käynnistä VPS:llä BombVault yleisellä compose-tiedostolla niin, että sen Host Data -taltio ja `HOST_SOURCE_ROOT` osoittavat hakemistoon `/srv/appdata`, ilman `APP_KEY`-avainta, koska se luo omansa, katso [Avain](getting-started.md#the-one-required-setting). Portti on sidottu osoitteeseen `127.0.0.1`, joten verkkokäyttöliittymä ei näy internetiin:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ Kotiinstanssi on Unraid-kone nimeltä `tower`, joka ajaa [vastaanottopalvelinta]
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

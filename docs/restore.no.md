@@ -115,6 +115,8 @@ På siden Gjenoppretting velger du elementer på samme måte som du velger rader
 
 Hvert element sjekkes på samme måte som en enkeltgjenoppretting, og deretter kjører de ett etter ett. Hver rad viser hvordan det gikk med det: **Venter**, **Kjører**, **Gjenopprettet**, **Mislyktes** eller **Holdt utenfor**. **Stopp etter dette** lar den kjørende gjenopprettingen bli ferdig og starter ingen flere. Flash-disken kommer som en ZIP å laste ned, og ZFS-datasett og auto-sikkerhetskopien gjenopprettes én om gangen.
 
+Når noen elementer mislyktes eller ble stoppet, viser **Prøv de mislykkede på nytt** dem og starter en ny gjenoppretting av bare disse, fra de samme sikkerhetskopiene og med de samme valgene. Den nekter og nevner elementet når sikkerhetskopien er borte. Knappen står også i detaljene for en slik kjøring i historikken, og et nytt forsøk som mislykkes igjen tilbyr det samme.
+
 ![Gjenoppretting av flere elementer: én rad per element med framdriften.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Gjenoppretting av flere elementer: én rad per element med framdriften.](assets/screenshots/restore/several-light.png#only-light)
 

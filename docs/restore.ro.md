@@ -115,6 +115,8 @@ Pe pagina Restaurare alege elementele cum alegi rândurile din lista Copii de re
 
 Fiecare element este verificat ca la o restaurare singulară, apoi rulează unul după altul. Fiecare rând arată cum i-a mers: **În așteptare**, **În rulare**, **Restaurat**, **Eșuat** sau **Lăsat afară**. **Oprește după acesta** lasă restaurarea care rulează să se termine și nu mai pornește altele. Unitatea flash vine ca un ZIP de descărcat, iar seturile de date ZFS și auto-backupul sunt restaurate pe rând.
 
+Când unele elemente au eșuat sau au fost oprite, **Reîncearcă cele eșuate** le enumeră și pornește o nouă restaurare doar pentru ele, din aceleași copii și cu aceleași alegeri. Dacă backupul unui element nu mai există, refuză și numește elementul. Butonul apare și în detaliile unei astfel de rulări din istoric, iar o nouă încercare care eșuează iar oferă același lucru.
+
 ![Restaurarea mai multor elemente: un rând pe element cu progresul lui.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Restaurarea mai multor elemente: un rând pe element cu progresul lui.](assets/screenshots/restore/several-light.png#only-light)
 

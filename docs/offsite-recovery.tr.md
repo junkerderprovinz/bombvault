@@ -12,6 +12,7 @@ Hızlı yerel yedeği tut ve tesis dışında bir ya da daha fazla hedef ekle. B
 - **Bölüm başına birden çok hedef.** Her bölüm (konteynerler, VM'ler, flash, öz yedek, klasörler ve ZFS veri kümeleri) aynı anda birkaç site dışı hedefe kopyalayabilir, böylece örneğin bir arkadaşının makinesindeki bir rest-server'ı ve bir S3 bucket'ını paralel tutabilirsin. Hedefler sayfasındaki **Bölüme göre hedefler** kartı bir bölümden bir hedefe giden her satırı açıp kapatır.
 - **Kopyalar ne zaman çalışır.** Bir hedefin **Kopyala** kartı **Ne zaman kopyalanır**'ı ayarlar: **Her yedekten sonra** ya da anlık görüntüleri toplayıp belirli zamanlarda kopyalayan kendi planında. **Ayarlar, Zamanlama, Bölüm başına site dışı kopyalar** altında **İstisna** bir bölüme kendi kopyalama planını verir.
 - **Site dışı kopyalar kartı.** **Ayarlar, Hedefler** altında site dışı kopyası olan her bölümün **Site dışı kopyalar** içinde bir satırı vardır, **Bağlantıyı test et**, istek üzerine kopya başlatan **Şimdi çoğalt** ve **Kur** ya da **Düzenle** ile. Bölümün kopya ayarlarının geri kalanı oradan kendi penceresinde açılır.
+- **Site dışı kopya yok.** Yedeklerin tesiste kalacaksa bunu **Site dışı kopyalar** kartının sonunda aç. Genel bakış o zaman eksik kopyayı kırmızı yerine gri gösterir, böylece başarısız ya da gecikmiş bir yedek yine göze çarpar. Açık olduğu sürece bölüm satırları, **Site dışı bant genişliği**, **Yayın** kartı ve **Ayarlar, Zamanlama** altındaki site dışı planlar gizlenir, kapattığında geri gelirler. Yalnızca hiçbir bölüm site dışına kopyalamadığı sürece geçerlidir ve bir bölüm kopyalamaya başlar başlamaz anahtar kaybolur.
 - **Saklama** hedef başına **Ne kadar saklanır** altında ayarlanır, böylece site dışı kopyaları bir arşiv olarak daha uzun tutabilirsin. Bir bölümün site dışı alanındaki kopya, her diğer kopya gibi onu izler ve bir bölüm **Bölüme göre kurallar** altında kendi değerlerini tutabilir. Hepsi sıfır, site dışı anlık görüntüleri hiçbir zaman budamaz. Bkz. [Ne kadar saklanır](#keep).
 - **Bir düğümün yedekleri.** **Bu örneğin yedekleriyle birlikte dış konuma kopyala** açık olan bir [düğüm](nodes.md#copy-onward) de Konteynerler ve Klasörler hedeflerine aynı planla kopyalanır ve orada kendi kuralına göre budanır.
 - **Bant genişliği sınırları** (**Ayarlar, Hedefler** altında **Site dışı bant genişliği** ya da bir hedefin **Kopyala** kartı) kopyalar WAN'ını doldurmasın diye restic yükleme/indirme hızını sınırlar. restic'in saydığı gibi 1024'lük adımlarla KB/s olarak girilirler ve 1 MB/s değerinden itibaren alan MB/s olarak sayar: 2048 KB/s, 2 MB/s okunur. Boş alan sınır koymaz.
@@ -32,15 +33,15 @@ Bir hedef, yedeklerin gittiği bir yerdir: yerel bir klasör, bir paylaşım, ke
 ![Hedefler sayfası: hedeflerin listesi ve hangi bölümün nereye gittiğinin akışı.](assets/screenshots/storage/locations-dark.png#only-dark)
 ![Hedefler sayfası: hedeflerin listesi ve hangi bölümün nereye gittiğinin akışı.](assets/screenshots/storage/locations-light.png#only-light)
 
-**Hedef ekle** dört adımlı bir pencere açar:
+Üstteki **Hedef ekle** kartında her yer türü için bir kutucuk vardır. Bir kutucuk dört adımlı bir pencere açar:
 
-1. **Sağlayıcı.** Her servis logosuyla listelenir, pencerenin sağ üstünde bir arama vardır ve gruplar halindedir: bu sunucuya bağlı bir disk ya da paylaşım için **Yerel**, **NAS veya sunucu** (rest-server, Hetzner Storage Box, SFTP, SMB, WebDAV ve diğerleri), **S3 hizmeti** (Backblaze B2, Wasabi, Cloudflare R2, Hetzner Object Storage, Amazon S3 ve diğerleri), kendi S3 sunucun (Garage, SeaweedFS, RustFS, Silo, Ceph, JuiceFS, Versity S3 Gateway), **Bulut depolama** (OneDrive, Google Drive, Dropbox, pCloud, Nextcloud ve rclone'un desteklediği geri kalanlar) ve grubunun alıcı sunucuları olan **Grubundan**. Her biri yedekler için ne kadar uygun olduğunu söyler: bulut sürücüleri çok istek altında yavaşlar, bu yüzden ilk yedek ve budama orada daha uzun sürer. Hiçbir kutucuğun kapsamadığı bir servis için **Kendi rclone yapılandırman** altındaki **Rclone** kutucuğu bir rclone.conf'tan yapıştırılan remote'ları alır.
+1. **Sağlayıcı.** Pencere o türdeki servisleri logolarıyla listeler, sayıları çoksa sağ üstte bir arama vardır. Türler şunlardır: bu sunucuya bağlı bir disk ya da paylaşım için **Yerel klasör**, **NAS veya sunucu** (rest-server, Hetzner Storage Box, SFTP, SMB, WebDAV ve diğerleri), **S3 hizmeti** (Backblaze B2, Wasabi, Cloudflare R2, Hetzner Object Storage, Amazon S3 ve diğerleri), kendi S3 sunucun (Garage, SeaweedFS, RustFS, Silo, Ceph, JuiceFS, Versity S3 Gateway), **Bulut depolama** (OneDrive, Google Drive, Dropbox, pCloud, Nextcloud ve rclone'un desteklediği geri kalanlar) ve grubunun alıcı sunucuları olan **Grubundan**. Her biri yedekler için ne kadar uygun olduğunu söyler: bulut sürücüleri çok istek altında yavaşlar, bu yüzden ilk yedek ve budama orada daha uzun sürer. Hiçbir kutucuğun kapsamadığı bir servis için **Kendi rclone yapılandırman** bir rclone.conf'tan yapıştırılan remote'ları alır.
 2. **Oturum aç.** Alanlar servise bağlıdır: S3 için bir erişim anahtarı, WebDAV ve SMB için bir kullanıcı ve parola, iki adımlı girişin normalini engellediği yerde bir uygulama parolası, SFTP ve Storage Box için BombVault'un açık SSH anahtarı ya da bir tarayıcı aracılığıyla oturum açan servisler için bir belirteç. Bunlar için pencere tarayıcılı bir bilgisayarda çalıştırılacak bir `rclone authorize` komutu gösterir ve yazdırdığı belirteç alana girilir. Servis için zaten [kaydedilmiş bir oturum açma bilgin](#sign-ins) olan yerde **Kaydedilmiş oturum açma**, **Yeni anahtarlar** yerine onu seçer. **Bağlantıyı test et**, hiçbir şey kaydedilmeden önce oturum açmayı kontrol eder. Pencere sonra hedefteki klasörleri, yenisini oluşturmak için **Yeni klasör** ve servis bildiriyorsa boş alanla listeler. Boş bir klasör en güvenlisidir. BombVault içine bölüm başına bir klasör koyar.
 3. **Koruma.** Pencere servisin neler yapabildiğini açıkça söyler. Append-only kipindeki bir rest-server silmeyi reddeder ve kurcalama testi bunu doğrular. Bir S3 bucket'ı sürümleme ve object lock ile eski sürümleri tutabilir, BombVault bunu henüz denetleyemez. Bir bulut sürücüsü silmeyi hiç reddedemez: sunucuya giren o kopyaya da girer. **Silmeye karşı koruma (append-only)**'yi yalnızca karşı taraf silmeyi gerçekten reddediyorsa aç. BombVault o zaman orada hiç budamaz. **Acil durum için**, kurtarma kitinin bu hedef için ne tuttuğunu söyler.
 4. **Hangi bölümler için.** Buraya yedekleyen bölümleri seç. İlk kopya tüm geçmişi getirir. Kendi hedeflerini seçen ögeler yenisini kendiliğinden almaz ve pencere onları adlandırır.
 
-![Hedef ekle: her sağlayıcının bir kutucuk olduğu ilk adım.](assets/screenshots/storage/add-providers-dark.png#only-dark)
-![Hedef ekle: her sağlayıcının bir kutucuk olduğu ilk adım.](assets/screenshots/storage/add-providers-light.png#only-light)
+![Hedef ekle: bulut servislerinin kutucuk olarak göründüğü ilk adım.](assets/screenshots/storage/add-providers-dark.png#only-dark)
+![Hedef ekle: bulut servislerinin kutucuk olarak göründüğü ilk adım.](assets/screenshots/storage/add-providers-light.png#only-light)
 
 ![Hedef ekle: başarılı bir testten sonra oturum açma adımı.](assets/screenshots/storage/add-signin-dark.png#only-dark)
 ![Hedef ekle: başarılı bir testten sonra oturum açma adımı.](assets/screenshots/storage/add-signin-light.png#only-light)
@@ -168,7 +169,7 @@ Bu sunucudaki bir klasör oturum açma bilgisi istemez. SMB, WebDAV, SFTP, Stora
 
 Bir Windows ya da Samba paylaşımı ve bir WebDAV sunucusu (Nextcloud, ownCloud, SharePoint ya da başka biri), **Hedef ekle** içinde **NAS veya sunucu** altında sağlayıcı kutucuklarıdır. Ana makineyi ve paylaşımı (SMB) ya da adresi ve sunucu türünü (WebDAV), kullanıcıyı ve parolayı doldur, BombVault rclone bölümünü senin için yazar. rclone parolayı saklanmadan önce gizler.
 
-Hiçbir kutucuğun kapsamadığı bir servis için **Kendi rclone yapılandırman** altındaki **Rclone** kutucuğu bir rclone.conf'tan yapıştırılan remote'ları alır. BombVault'un zaten sahip olduğu remote'lara eklenirler ve onların yerini asla almazlar, şifreli saklanırlar. Bir bölümü onlardan birine yedeklemek için o bölümün site dışı deposu olarak `rclone:<remote>:<folder>` gir, örneğin `rclone:nas:backups/bombvault`. Paylaşım ya da bucket ilk yol parçasıdır, adın parçası değil.
+Hiçbir kutucuğun kapsamadığı bir servis için **Kendi rclone yapılandırman** bir rclone.conf'tan yapıştırılan remote'ları alır. BombVault'un zaten sahip olduğu remote'lara eklenirler ve onların yerini asla almazlar, şifreli saklanırlar. Bir bölümü onlardan birine yedeklemek için o bölümün site dışı deposu olarak `rclone:<remote>:<folder>` gir, örneğin `rclone:nas:backups/bombvault`. Paylaşım ya da bucket ilk yol parçasıdır, adın parçası değil.
 
 Bu, paylaşımı Unraid'e bağlamaktan daha iyi bir yoldur: restic bir depoyu bağlı bir CIFS paylaşımında tutmayı önermez ve burada hiçbir şey bağlanmaz. NFS'in kutucuğu yoktur, çünkü ne restic'in ne rclone'un NFS arka ucu var. NFS için dışa aktarmayı ana makinede bağla ve yerel klasör olarak kullan.
 
@@ -184,7 +185,7 @@ Bu, paylaşımı Unraid'e bağlamaktan daha iyi bir yoldur: restic bir depoyu ba
 Konteynerler ve öz yedek ölü bir sunucu onları da götürmesin diye Backblaze B2'de de bulunmalı. Aynı adımlar Wasabi, Hetzner Object Storage ve çoğu diğer S3 servisi için de uygundur.
 
 1. **B2'de** sana yakın bir bölgede `tower-backups` gibi özel bir bucket oluştur. **Application Keys** altında o bucket ile sınırlı, okuma ve yazma erişimli bir anahtar oluştur ve anahtar kimliğini ve uygulama anahtarını not al. B2 uygulama anahtarını bir kez gösterir. Bucket'ın yaşam döngüsünü yalnızca son sürümü tutacak şekilde ayarla, yoksa B2 budanan veriyi gizli sürümler olarak tutar ve bunlar için sana fatura keser.
-2. **Sağlayıcı.** BombVault'ta **Hedefler**'i aç, **Hedef ekle**'ye bas ve **S3 hizmeti** altında **Backblaze B2**'yi seç.
+2. **Sağlayıcı.** BombVault'ta **Hedefler**'i aç, **S3 hizmeti**'ne bas ve **Backblaze B2**'yi seç.
 3. **Oturum aç.** Anahtar kimliğini **Erişim anahtarı kimliği** olarak ve uygulama anahtarını **Gizli erişim anahtarı** olarak gir. Bucket'ın uç noktasını **Uç nokta** altına gir, örneğin `s3.eu-central-003.backblazeb2.com`, BombVault bölgeyi ondan okur. Bu anahtar yalnızca bir bucket'ı açtığı için `tower-backups`'ı **Bucket** alanına yaz.
 4. **Bağlantıyı test et.** **Bağlantı kuruldu** demeli ve bucket'ın klasörlerini listelemeli. **Yeni klasör**'e bas ve adını `bombvault` koy. BombVault içine bölüm başına bir klasör koyar, örneğin `bombvault/containers`.
 5. **Koruma.** Pencere B2'nin object lock ile eski sürümleri tutabildiğini ve BombVault'un bunu denetleyemediğini açıklar. Bucket gerçekten silmeyi reddetmiyorsa **Silmeye karşı koruma (append-only)**'yi kapalı bırak, böylece BombVault hedefin saklama kurallarına göre budayabilir.
@@ -214,7 +215,7 @@ docker exec -it rest-server create_user bombvault
 
 Son satır bir parola ister ve kullanıcıyı veri klasöründeki `.htpasswd` dosyasına yazar.
 
-1. BombVault'ta **Hedef ekle**'ye bas ve **NAS veya sunucu** altında **rest-server**'ı seç.
+1. BombVault'ta **Hedefler**'i aç, **NAS veya sunucu**'ya bas ve **rest-server**'ı seç.
 2. Adresi, kullanıcısı klasör olarak gir, örneğin `http://192.168.2.20:8000/bombvault`, ve **Kullanıcı adı** ile **Parola**'yı. **Bağlantıyı test et**'e bas.
 3. **Koruma** içinde **Silmeye karşı koruma (append-only)**'yi aç. BombVault o zaman orada hiç budamaz ve bunu karşı tarafa bırakır.
 4. Bölümleri işaretle ve **Hedefi kaydet**'e bas.
@@ -480,7 +481,7 @@ Kart **Üyeler** altında her üyeyi anahtarları ve son yedeğiyle, katılma is
 
 ### Katılma {#shared-join}
 
-Katılmak isteyen sunucuda **Hedef ekle**'yi aç. **Grubundan** altında depo sahibi ikinci kez görünür: adı ve ardından **üzerindeki ortak depo**. Onu seçmek depo sahibine bir istek gönderir ve istek orada **Ortak depo** kartında **İzin ver** ve **Reddet** ile durur.
+Katılmak isteyen sunucuda **Hedefler**'i aç ve **Grubundan**'a bas. Depo sahibi orada ikinci kez görünür: adı ve ardından **üzerindeki ortak depo**. Onu seçmek depo sahibine bir istek gönderir ve istek orada **Ortak depo** kartında **İzin ver** ve **Reddet** ile durur.
 
 **İzin ver**'den sonra depo sahibi grup üzerinden tek kullanımlık bir anahtar ve ikinci rest-server'ında bir giriş verir. Üye bununla kendine ait bir restic anahtarı ekler, depo sahibi de ardından tek kullanımlık anahtarı kaldırır. Bir gün içinde bitirmeyen bir üye tek kullanımlık anahtarı ve girişi yeniden kaybeder ve bir kez daha isteyebilir. Depo sahibi yanıtını üyeye ulaştıramadıysa kart **Yeniden bildir**'i sunar.
 

@@ -115,6 +115,8 @@ Valitse Palautus-sivulla merkintöjä samalla tavalla kuin rivejä Varmuuskopiot
 
 Jokainen merkintä tarkistetaan kuten yksittäinen palautus, ja sitten ne ajetaan peräkkäin. Jokainen rivi näyttää, miten sen oma meni: **Odottaa**, **Käynnissä**, **Palautettu**, **Epäonnistui** tai **Jätetty pois**. **Pysäytä tämän jälkeen** antaa käynnissä olevan palautuksen valmistua eikä aloita enempää. Flash-asema tulee ladattavana ZIP-tiedostona, ja ZFS-tietojoukot ja itsevarmuuskopio palautetaan yksi kerrallaan.
 
+Kun jotkin merkinnät epäonnistuivat tai pysäytettiin, **Yritä epäonnistuneita uudelleen** luettelee ne ja aloittaa uuden palautuksen vain niille, samoista varmuuskopioista ja samoilla valinnoilla. Se kieltäytyy ja nimeää merkinnän, jos sen varmuuskopio on poissa. Painike näkyy myös tällaisen ajon tiedoissa historiassa, ja jos uusi yritys epäonnistuu taas, se tarjoaa samaa.
+
 ![Useiden merkintöjen palautus: yksi rivi merkintää kohti edistymisineen.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Useiden merkintöjen palautus: yksi rivi merkintää kohti edistymisineen.](assets/screenshots/restore/several-light.png#only-light)
 

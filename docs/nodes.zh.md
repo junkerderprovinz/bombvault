@@ -48,7 +48,7 @@
 
 主实例是一台叫 `tower` 的 Unraid 机器，运行着[接收服务器](offsite-recovery.md#receiving-server)。一个反向代理把它发布为 `https://backup.tower.example.org`。VPS `vps-helsinki` 运行着 Nextcloud 和 Caddy，数据在 `/srv/appdata` 下。
 
-1. 在 VPS 上用通用的 compose 文件启动 BombVault，把 Host Data 卷和 `HOST_SOURCE_ROOT` 设为 `/srv/appdata`，并使用它自己的 `APP_KEY`，参见[唯一必填的设置](getting-started.md#the-one-required-setting)。端口绑定到 `127.0.0.1`，所以网页界面不会暴露在互联网上：
+1. 在 VPS 上用通用的 compose 文件启动 BombVault，把 Host Data 卷和 `HOST_SOURCE_ROOT` 设为 `/srv/appdata`，不要设置 `APP_KEY`，因为它会自己生成，参见[密钥](getting-started.md#the-one-required-setting)。端口绑定到 `127.0.0.1`，所以网页界面不会暴露在互联网上：
 
     ```yaml
     services:
@@ -62,7 +62,6 @@
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

@@ -107,6 +107,8 @@ Replika je kopie datových sad položky na druhém serveru ZFS. BombVault ji udr
 
 Replika nikdy nenahrazuje zálohu. Starší verze, jednotlivé soubory i kontrola se dál berou ze záloh a replika drží jen tolik snímků, kolik nastavíš. Aktuální replika se počítá jako kopie mimo lokalitu, ale položka s replikou a bez zálohy zůstává oranžová.
 
+Replika nečeká na zálohu. **Po každé záloze** znamená po záložním běhu položky, ať se povedl, selhal, nebo nenašel nic k práci. Když sekce ZFS nemá zapnutý žádný cíl a položka nemá vlastní repozitář, záložní běh položky pošle jen repliku a karta Replika to říká v bublině vedle **Kdy**. Seznam Zálohy, záhlaví položky a historie běhů repliku ukazují: **Replikuje se**, dokud běží, a **Replikováno** s časem, jakmile doběhne.
+
 **Jen replika, bez zálohy** na kartě Replika způsobí, že celá sekce ZFS posílá repliky a nedělá zálohy. Vlastní složka a cíle mimo lokalitu si nechají své přepínače, takže po vypnutí se sekce do nich zase zálohuje, a karta každé položky ZFS ukazuje přepínač sekce tak, jak stojí. Taková položka čeká místo zálohy na svou první repliku, **Zálohovat nyní** se u ní nabízí jako **Replikovat teď** a kolem snímku se zastaví její kontejnery a spustí její příkazy jako u zálohy. Její repliky se počítají pro plán jednou za několik dní, upozornění na zpoždění i pokrytí.
 
 Zapneš ji na kartě **Replika** na záložce Nastavení položky. Karta vypisuje každou datovou sadu a každý svazek s jeho stavem a **Replikovat teď** spustí běh. Běh repliky má vlastní zámek, takže dlouhý první přenos nikdy nezdrží zálohy.

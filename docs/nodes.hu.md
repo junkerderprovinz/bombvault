@@ -48,7 +48,7 @@ A számítógép ugyanígy működik, két különbséggel: csak mappákat ment,
 
 Az anyapéldány egy `tower` nevű Unraid-gép, amely a [fogadószervert](offsite-recovery.md#receiving-server) futtatja. Egy fordított proxy `https://backup.tower.example.org` címen teszi elérhetővé. A `vps-helsinki` VPS Nextcloudot és Caddyt futtat, az adataik a `/srv/appdata` alatt vannak.
 
-1. A VPS-en indítsd el a BombVaultot az általános compose fájllal úgy, hogy a Host Data kötete és a `HOST_SOURCE_ROOT` a `/srv/appdata` útvonalra mutasson, és saját `APP_KEY` kulcsa legyen, lásd: [Az egyetlen kötelező beállítás](getting-started.md#the-one-required-setting). A port a `127.0.0.1` címhez van kötve, így a webes felület nem látszik az internetről:
+1. A VPS-en indítsd el a BombVaultot az általános compose fájllal úgy, hogy a Host Data kötete és a `HOST_SOURCE_ROOT` a `/srv/appdata` útvonalra mutasson, és ne adj meg `APP_KEY` kulcsot, mert létrehozza a sajátját, lásd: [A kulcs](getting-started.md#the-one-required-setting). A port a `127.0.0.1` címhez van kötve, így a webes felület nem látszik az internetről:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ Az anyapéldány egy `tower` nevű Unraid-gép, amely a [fogadószervert](offsit
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

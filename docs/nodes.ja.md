@@ -48,7 +48,7 @@
 
 ホームインスタンスは `tower` という Unraid マシンで、[受信サーバー](offsite-recovery.md#receiving-server)を動かしています。リバースプロキシがそれを `https://backup.tower.example.org` として公開しています。VPS `vps-helsinki` では Nextcloud と Caddy が動いていて、データは `/srv/appdata` の下にあります。
 
-1. VPS で、汎用の compose ファイルを使って BombVault を起動します。Host Data のボリュームと `HOST_SOURCE_ROOT` は `/srv/appdata` にし、`APP_KEY` は専用のものを設定します。[唯一の必須設定](getting-started.md#the-one-required-setting)を参照してください。ポートは `127.0.0.1` にバインドするので、Web 画面はインターネットに出ません。
+1. VPS で、汎用の compose ファイルを使って BombVault を起動します。Host Data のボリュームと `HOST_SOURCE_ROOT` は `/srv/appdata` にし、`APP_KEY` は BombVault が自分で作るので設定しません。[鍵](getting-started.md#the-one-required-setting)を参照してください。ポートは `127.0.0.1` にバインドするので、Web 画面はインターネットに出ません。
 
     ```yaml
     services:
@@ -62,7 +62,6 @@
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

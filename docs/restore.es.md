@@ -115,6 +115,8 @@ En la página Restauración, elige elementos como eliges filas en la lista de Co
 
 Cada elemento se comprueba como una restauración individual, y luego se ejecutan uno tras otro. Cada fila muestra cómo fue la suya: **En espera**, **En ejecución**, **Restaurado**, **Error** o **Dejado fuera**. **Parar después de este** deja terminar la restauración en curso y no inicia más. La unidad flash llega como un ZIP para descargar, y los conjuntos de datos ZFS y la autocopia se restauran de uno en uno.
 
+Cuando algunos elementos han fallado o se han detenido, **Reintentar los fallidos** los enumera e inicia una nueva restauración solo de esos, desde las mismas copias y con las mismas opciones. Si la copia de un elemento ya no existe, se niega y lo nombra. El botón también aparece en los detalles de esa ejecución en el historial, y si el nuevo intento vuelve a fallar, ofrece lo mismo.
+
 ![Restaurar varios elementos: una fila por elemento con su progreso.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Restaurar varios elementos: una fila por elemento con su progreso.](assets/screenshots/restore/several-light.png#only-light)
 

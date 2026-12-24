@@ -107,6 +107,8 @@ Bản nhân bản là một bản sao các tập dữ liệu của một mục t
 
 Bản nhân bản không bao giờ thay thế bản sao lưu. Phiên bản cũ hơn, từng tệp và việc kiểm tra vẫn đến từ các bản sao lưu, và bản nhân bản chỉ giữ số snapshot bạn đặt. Một bản nhân bản cập nhật được tính là bản sao ngoài cơ sở, nhưng một mục có bản nhân bản mà không có bản sao lưu vẫn ở màu cam.
 
+Bản nhân bản không chờ bản sao lưu. **Sau mỗi lần sao lưu** nghĩa là sau lượt sao lưu của mục, dù lượt đó thành công, thất bại hay không có gì để làm. Khi phần ZFS không có đích nào đang bật và mục không có kho riêng, một lượt sao lưu của mục chỉ gửi bản nhân bản, và thẻ Bản nhân bản cho biết điều đó trong bong bóng bên cạnh **Khi nào**. Danh sách Bản sao lưu, phần đầu của mục và lịch sử chạy hiển thị bản nhân bản: **Đang nhân bản** khi đang chạy, và **Đã nhân bản** kèm thời gian khi đã xong.
+
 **Chỉ bản nhân bản, không sao lưu** trong thẻ **Bản nhân bản** khiến cả phần ZFS gửi bản nhân bản và không tạo bản sao lưu. Thư mục riêng và các đích sao lưu off-site vẫn giữ công tắc của chúng, nên khi tắt tùy chọn này, phần đó lại sao lưu tới những nơi ấy, và thẻ của mọi mục ZFS hiển thị công tắc của phần đúng như trạng thái hiện tại. Một mục như vậy chờ bản nhân bản đầu tiên thay vì bản sao lưu, **Sao lưu ngay** được thay bằng **Nhân bản ngay**, và các container của mục dừng lại cùng các lệnh của nó chạy quanh snapshot như khi sao lưu. Các bản nhân bản của nó được tính cho lịch vài ngày một lần, cảnh báo quá hạn và độ bao phủ.
 
 Bật nó trong thẻ **Bản nhân bản** ở tab Cài đặt của mục. Thẻ liệt kê mọi tập dữ liệu và volume cùng trạng thái, và **Nhân bản ngay** bắt đầu một lần chạy. Một lần chạy nhân bản có khóa riêng, nên lần truyền đầu tiên dài không bao giờ làm chậm các bản sao lưu.

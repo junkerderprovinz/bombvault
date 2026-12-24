@@ -2,8 +2,8 @@
 
 Översikten är första sidan i sidofältet och den du bör kolla varje morgon. Den svarar på två frågor med en blick: är allt säkerhetskopierat, och är det något som behöver dig? Den börjar med ett statushuvud och fyra kort, och fler kort väntar under **Anpassa**.
 
-![Översikten efter några dagar: statushuvudet, Behöver uppmärksamhet med en varning, skyddet för varje avsnitt, lagringsmålen och historiken.](assets/screenshots/overview/home-dark.png#only-dark)
-![Översikten efter några dagar: statushuvudet, Behöver uppmärksamhet med en varning, skyddet för varje avsnitt, lagringsmålen och historiken.](assets/screenshots/overview/home-light.png#only-light)
+![Översikten efter några dagar: statushuvudet, Behöver uppmärksamhet med en varning, skyddet för varje avsnitt, målen och historiken.](assets/screenshots/overview/home-dark.png#only-dark)
+![Översikten efter några dagar: statushuvudet, Behöver uppmärksamhet med en varning, skyddet för varje avsnitt, målen och historiken.](assets/screenshots/overview/home-light.png#only-light)
 
 ## Statushuvudet {#status-head}
 
@@ -40,11 +40,11 @@ Varje påslaget avsnitt har en rad med fyra kontroller:
 | Kontroll | Den blir grön när | Andra ord du kan se |
 |---|---|---|
 | **Lokal** | den senaste säkerhetskopian är aktuell | ingen säkerhetskopia än, inget schema, senaste körningen misslyckades, säkerhetskopian är försenad, inte varje post är skyddad, säkerhetskopia snart |
-| **Extern** | den senaste kopian utanför lokalen är aktuell | ingen extern kopia, kopiering pågår, kopian är försenad, väntar på ditt beslut, ingen kopia än, repliken misslyckades |
+| **Extern** | den senaste kopian utanför lokalen är aktuell | ingen extern kopia, inga kopior, kopiering pågår, kopian är försenad, väntar på ditt beslut, ingen kopia än, repliken misslyckades |
 | **Skydd mot radering** | ett manipuleringstest har visat att andra sidan vägrar radering | inget, inget och risken accepterad, inte bevisat än, testet misslyckades, inte bevisat eftersom kontrollen är av |
 | **Teståterställning** | en återställning från den externa kopian lyckades | aldrig körd, pågår, misslyckades, försenad, bara manuellt, inte möjligt för det här avsnittet |
 
-Ett avsnitt är grönt bara på kontrollerade fakta. En kopia på den här servern räknas inte som extern, och ett mål som du markerat **Acceptera utan skydd mot radering** får en grå ring i stället för en gul punkt, så avsnittets färg följer dess andra kontroller.
+Ett avsnitt är grönt bara på kontrollerade fakta. En kopia på den här servern räknas inte som extern, och ett mål som du markerat **Acceptera utan skydd mot radering** får en grå ring i stället för en gul punkt, så avsnittets färg följer dess andra kontroller. **Inga externa kopior** gör samma sak för den externa kontrollen: den blir grå, och ett avsnitt med aktuella säkerhetskopior visar **Skyddad här, inga externa kopior**.
 
 Ett schemalagt avsnitt visar **Ingen säkerhetskopia ännu** och förblir neutralt tills det är dags för dess första körning, räknat från när dess plan senast ställdes in. Därefter står det **Försenad** och det larmar en gång. **Försenad** utgår från den post som har hamnat längst efter sin egen plan, så att en granne som körs inte döljer en som har stannat. En post vars container är borta eller som inget schema når räknas inte. En post med en egen veckoplan hålls inte till avsnittets dagliga plan. Ett avsnitt utan något att säkerhetskopiera, eftersom inget schema når någon av dess poster, visar **Ej schemalagd** och är aldrig försenat.
 
@@ -53,9 +53,9 @@ Ett klick på ett avsnitt öppnar dess fönster med varje kontroll utskriven, de
 ![Skyddsfönstret för avsnittet Containers med sina fyra kontroller utskrivna.](assets/screenshots/overview/protection-window-dark.png#only-dark)
 ![Skyddsfönstret för avsnittet Containers med sina fyra kontroller utskrivna.](assets/screenshots/overview/protection-window-light.png#only-light)
 
-## Lagringsmål {#storage-locations}
+## Mål {#storage-locations}
 
-Varje lagringsmål står här som ett kärl med sin fyllnadsgrad, hur snabbt det växer, till exempel **Växer 4,2 GB/vecka**, och när det skulle vara fullt i den takten, till exempel **full om ~31 veckor**. S3, B2 och rest-servrar rapporterar inte hur mycket utrymme som finns kvar, så de visar **Ledigt utrymme okänt** och bara sin tillväxt. Ett klick leder till målets sida. Se [Lagringsmål](offsite-recovery.md#destinations).
+Varje mål står här som ett kärl med sin fyllnadsgrad, hur snabbt det växer, till exempel **Växer 4,2 GB/vecka**, och när det skulle vara fullt i den takten, till exempel **full om ~31 veckor**. S3, B2 och rest-servrar rapporterar inte hur mycket utrymme som finns kvar, så de visar **Ledigt utrymme okänt** och bara sin tillväxt. Ett klick leder till målets sida. Se [Mål](offsite-recovery.md#destinations).
 
 ## Historik {#history}
 

@@ -115,6 +115,8 @@ Trên trang Khôi phục, chọn các mục như cách bạn chọn các dòng t
 
 Mỗi mục được kiểm tra như một lần khôi phục đơn lẻ, rồi chúng chạy lần lượt từng cái. Mỗi dòng hiện việc của nó diễn ra thế nào: **Đang chờ**, **Đang chạy**, **Đã khôi phục**, **Thất bại** hoặc **Để ngoài**. **Dừng sau mục này** để lần khôi phục đang chạy hoàn tất và không bắt đầu thêm. Ổ flash đến dưới dạng ZIP để tải xuống, còn các tập dữ liệu ZFS và tự sao lưu được khôi phục từng cái một.
 
+Khi một số mục bị lỗi hoặc đã bị dừng, **Thử lại các mục lỗi** liệt kê chúng và bắt đầu một lần khôi phục mới chỉ cho những mục đó, từ cùng các bản sao lưu và với cùng lựa chọn. Nếu bản sao lưu của một mục không còn, nó từ chối và nêu tên mục đó. Nút này cũng có trong chi tiết của lần chạy như vậy trong lịch sử, và nếu lần thử lại vẫn lỗi thì nó lại cho bạn làm như thế.
+
 ![Khôi phục nhiều mục: mỗi mục một dòng với tiến trình của nó.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Khôi phục nhiều mục: mỗi mục một dòng với tiến trình của nó.](assets/screenshots/restore/several-light.png#only-light)
 

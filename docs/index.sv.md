@@ -2,8 +2,8 @@
 
 **Dina Unraid-data, förseglade i ett valv. Släpp en säkerhetskopia. Detonera en återställning.**
 
-![Översikten: statushuvudet, det som behöver dig, skyddet för varje avsnitt, lagringsmålen och historiken.](assets/screenshots/overview/home-dark.png#only-dark)
-![Översikten: statushuvudet, det som behöver dig, skyddet för varje avsnitt, lagringsmålen och historiken.](assets/screenshots/overview/home-light.png#only-light)
+![Översikten: statushuvudet, det som behöver dig, skyddet för varje avsnitt, målen och historiken.](assets/screenshots/overview/home-dark.png#only-dark)
+![Översikten: statushuvudet, det som behöver dig, skyddet för varje avsnitt, målen och historiken.](assets/screenshots/overview/home-light.png#only-light)
 
 BombVault är en självhostad webbapp för **säkerhetskopiering och fullständig katastrofåterställning** på Unraid och andra Docker-värdar, till exempel TrueNAS SCALE, ZimaOS eller en vanlig Linux-låda. Den säkerhetskopierar Docker-containrar, KVM/libvirt-VM:ar, mappar, ZFS-datauppsättningar och Unraids flashenhet. Den körs som en enda multi-arch Docker-container, ger dig ett webbgränssnitt med mörkt, ljust eller systemets tema, och sköter hela livscykeln: säkerhetskopiera, schemalägg, verifiera och återställ.
 
@@ -72,7 +72,7 @@ Några ord har en fast betydelse i BombVault och på de här sidorna.
 |---|---|
 | **Post** | En sak som BombVault säkerhetskopierar: en container, en VM, en mappuppsättning, flashenheten, en ZFS-datauppsättning med de under den, eller BombVaults egna inställningar. Varje post har en egen sida. |
 | **Avsnitt** | Alla poster av samma slag, till exempel Containers. Du slår på avsnitt under **Inställningar, Allmänt**. |
-| **Mål** | En plats dit säkerhetskopior går: en mapp på den här servern, en delad resurs, en egen server eller en molntjänst. Se [Lagringsmål](offsite-recovery.md#destinations). |
+| **Mål** | En plats dit säkerhetskopior går: en mapp på den här servern, en delad resurs, en egen server eller en molntjänst. Se [Mål](offsite-recovery.md#destinations). |
 | **Lokal** | Det mål på den här servern som rymmer avsnittens mappar. |
 | **Egen mapp** | Det repositorium som ett avsnitt skriver sina säkerhetskopior till först. Som standard ligger det på den här servern, och det kan ligga i ett mål. Se [Ett avsnitts egna mapp](offsite-recovery.md#own-folder). |
 | **Kopia** | En säkerhetskopia som kopierats från den egna mappen till ett annat mål med `restic copy`. |

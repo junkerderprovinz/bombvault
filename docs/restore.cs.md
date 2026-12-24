@@ -115,6 +115,8 @@ Na stránce Obnova vybírej položky tak, jak vybíráš řádky v seznamu Zálo
 
 Každá položka se zkontroluje tak jako jednotlivá obnova a pak běží jedna po druhé. Každý řádek ukazuje, jak dopadla ta jeho: **Čeká**, **Probíhá**, **Obnoveno**, **Selhalo** nebo **Vynecháno**. **Zastavit po této** nechá běžící obnovu doběhnout a další už nespustí. Flashka přijde jako ZIP ke stažení a datové sady ZFS a autozáloha se obnovují po jedné.
 
+Když některé položky selhaly nebo byly zastaveny, **Zkusit znovu neúspěšné** je vypíše a spustí novou obnovu jen pro ně, ze stejných záloh a se stejnými volbami. Pokud záloha některé položky už neexistuje, odmítne to a položku pojmenuje. Tlačítko je i v podrobnostech takového běhu v historii, a když opakování znovu selže, nabídne totéž.
+
 ![Obnova více položek: jeden řádek na položku s jejím průběhem.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Obnova více položek: jeden řádek na položku s jejím průběhem.](assets/screenshots/restore/several-light.png#only-light)
 

@@ -48,7 +48,7 @@ Un equipo funciona igual, con dos diferencias: solo copia carpetas, así que **H
 
 La instancia base es un equipo Unraid llamado `tower` que ejecuta el [servidor receptor](offsite-recovery.md#receiving-server). Un proxy inverso lo publica como `https://backup.tower.example.org`. El VPS `vps-helsinki` ejecuta Nextcloud y Caddy, con sus datos en `/srv/appdata`.
 
-1. En el VPS, arranca BombVault con el archivo compose genérico, con su volumen Host Data y `HOST_SOURCE_ROOT` en `/srv/appdata` y una `APP_KEY` propia, consulta [El único ajuste obligatorio](getting-started.md#the-one-required-setting). El puerto está ligado a `127.0.0.1`, así que la interfaz web queda fuera de internet:
+1. En el VPS, arranca BombVault con el archivo compose genérico, con su volumen Host Data y `HOST_SOURCE_ROOT` en `/srv/appdata` y sin `APP_KEY`, porque crea la suya, consulta [La clave](getting-started.md#the-one-required-setting). El puerto está ligado a `127.0.0.1`, así que la interfaz web queda fuera de internet:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ La instancia base es un equipo Unraid llamado `tower` que ejecuta el [servidor r
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

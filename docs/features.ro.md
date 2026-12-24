@@ -45,6 +45,7 @@ Un scurt catalog cu ce face BombVault. Fiecare rând trimite la pagina care îl 
 - **Foldere proprii** pe acest server sau într-o destinație. [Folderul propriu al unei secțiuni](offsite-recovery.md#own-folder)
 - **3-2-1 ca flux** în care fiecare rând este un comutator, și **amplasare per element**. [Amplasare per element](offsite-recovery.md#placement)
 - **Copii off-site** în mai multe destinații pe secțiune, cu limite de bandă, comprimare, clase de stocare la rece și o încetinire cât Plex face streaming. [Copii off-site](offsite-recovery.md#off-site-copies)
+- **Fără copii externe** pentru backupuri care trebuie să rămână la sediu. [Copii off-site](offsite-recovery.md#off-site-copies)
 - **Depozite directe**, listate sub **Se salvează direct aici**. [Depozite directe](offsite-recovery.md#direct-repositories)
 - **Retenție ca linie a timpului**: **Scurt**, **Echilibrat**, **Lung** sau **Valori proprii** pe destinație, cu reguli pe secțiune. [Cât timp se păstrează](offsite-recovery.md#keep)
 - **Mută istoricul unei secțiuni** și **Elimină destinația** cu sau fără backupurile ei. [Mutare și eliminare](offsite-recovery.md#move-remove)

@@ -148,7 +148,7 @@ A sablon hozzáadja a `--add-host=host.docker.internal:host-gateway` opciót, ho
 
 ## Telephelyen kívüli beállítás {#off-site-setup}
 
-A telephelyen kívüli másolatok **célokra** kerülnek. Nyisd meg a **Célok** oldalt a beállítási csempéjéről (vagy tűzd az oldalsávra), és válaszd a **Cél hozzáadása** gombot. A teljes munkafolyamathoz (törlésvédelem, manipulációs tesztelés és DR-próbák) lásd: [Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md). Röviden:
+A telephelyen kívüli másolatok **célokra** kerülnek. Nyisd meg a **Célok** oldalt a beállítási csempéjéről (vagy tűzd az oldalsávra), és válassz egy csempét a **Cél hozzáadása** alatt. A teljes munkafolyamathoz (törlésvédelem, manipulációs tesztelés és DR-próbák) lásd: [Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md). Röviden:
 
 - **Backendek:** SMB/CIFS és WebDAV az rclone-on át, hoszt-csatolás nélkül, NFS (csatold az exportot a hoszton, és használd helyi mappaként), natív restic backendek rclone nélkül (`s3:...`, `rest:http://host:8000/repo`, `sftp:user@host:/repo`), vagy bármely rclone remote (`rclone:<remote>:<bucket>/path`). A Backblaze B2-nek itt nincs saját backendje: az S3-végpontján keresztül érhető el (`s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`), a kulcsazonosítóval és az alkalmazáskulccsal mint S3-hitelesítő adatokkal.
 - **A bejelentkezések** titkosítva tárolódnak, az elmentett bejelentkezések egyetlen listájaként, a **Beállítások, Célok** alatti **Bejelentkezések** kártyán. Egy csillag jelöli az alapértelmezettet, amelyet ott használ, ahol nincs kiválasztva bejelentkezés. A cél saját oldalán a **Hitelesítő adatok** kártyán választod ki a használtat. Lásd: [Bejelentkezések](offsite-recovery.md#sign-ins).

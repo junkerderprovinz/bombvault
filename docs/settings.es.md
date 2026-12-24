@@ -34,7 +34,7 @@ BombVault guarda el aspecto en el servidor. Un navegador que llega por primera v
 - **Destinos por sección**: el flujo 3-2-1, donde cada línea es un interruptor, consulta [Valores predeterminados por sección](offsite-recovery.md#placement-defaults).
 - **Repositorios**: repositorios hechos para elementos sueltos, consulta [Destino por elemento](offsite-recovery.md#placement).
 - **Cuánto tiempo conservar** muestra **Lo que eliminaría la próxima ejecución**, por repositorio y por elemento, antes de que ocurra. No cambia nada y no bloquea nada, así que responde incluso mientras se ejecuta una copia.
-- **Copias externas**: una fila por sección con **Probar conexión**, **Replicar ahora** y **Configurar** o **Editar**, consulta [Copias externas](offsite-recovery.md#off-site-copies).
+- **Copias externas**: una fila por sección con **Probar conexión**, **Replicar ahora** y **Configurar** o **Editar**, y **Sin copias externas** mientras ninguna sección copia fuera, consulta [Copias externas](offsite-recovery.md#off-site-copies).
 - **Ancho de banda externo**: **Límite de subida** y **Límite de bajada** para cada copia. 0 significa sin límite.
 
 La tarjeta **Streaming**, que baja el límite de subida mientras Plex, Jellyfin o Emby hacen streaming, está en la propia página Destinos.
@@ -107,5 +107,5 @@ Varias cosas requieren una contraseña de acceso, como el kit de recuperación y
 
 - **Versión**: la versión de BombVault y cómo están sus actualizaciones. **Buscar actualizaciones** pregunta a GitHub por la versión más reciente. **Novedades** cuenta los cambios que aún no has visto y abre una ventana que los lista. Si espera una versión más nueva, muestra en su lugar las notas de esa versión, y **Cómo actualizar** abre [Actualizar](getting-started.md#update).
 - **Componentes**: rclone, restic y GlimStone, con las versiones que trae esta versión. Cada número abre la versión más reciente de su proyecto.
-- **Ayuda**: **Manual** abre esta documentación, e **Informe de error** descarga un ZIP con los datos sensibles tapados para una incidencia de GitHub. **Resumen**, a su lado, copia un texto corto para pegar en la incidencia. Requiere una contraseña de acceso.
+- **Ayuda**: **Manual** abre esta documentación, e **Informe de error** descarga un ZIP con los datos sensibles tapados para una incidencia de GitHub. Requiere una contraseña de acceso.
 - **Acerca de**: el proyecto, su licencia y cómo contactar con el autor.

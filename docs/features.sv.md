@@ -40,11 +40,12 @@ En kort katalog över vad BombVault gör. Varje rad länkar till sidan som förk
 
 ## Lagring och scheman {#storage-scheduling}
 
-- **Lagringsmål** av alla slag: lokala mappar, SMB, WebDAV, SFTP, rest-server, S3, molndiskar och vilken rclone-remote som helst. [Lagringsmål](offsite-recovery.md#destinations)
+- **Mål** av alla slag: lokala mappar, SMB, WebDAV, SFTP, rest-server, S3, molndiskar och vilken rclone-remote som helst. [Mål](offsite-recovery.md#destinations)
 - **Inloggningar**: en lista med en standard. [Inloggningar](offsite-recovery.md#sign-ins)
-- **Egna mappar** på den här servern eller i ett lagringsmål. [Ett avsnitts egna mapp](offsite-recovery.md#own-folder)
+- **Egna mappar** på den här servern eller i ett mål. [Ett avsnitts egna mapp](offsite-recovery.md#own-folder)
 - **3-2-1 som ett flöde** där varje rad är en omkopplare, och **placering per post**. [Placering per post](offsite-recovery.md#placement)
 - **Externa kopior** till flera mål per avsnitt, med bandbreddsgränser, komprimering, kalla lagringsklasser och en inbromsning medan Plex strömmar. [Externa kopior](offsite-recovery.md#off-site-copies)
+- **Inga externa kopior** för säkerhetskopior som ska stanna i lokalerna. [Externa kopior](offsite-recovery.md#off-site-copies)
 - **Direkta repositorier**, listade under **Säkerhetskopieras direkt hit**. [Direkta repositorier](offsite-recovery.md#direct-repositories)
 - **Gallring som en tidslinje**: **Kort**, **Balanserad**, **Lång** eller **Egna värden** per mål, med regler per avsnitt. [Hur länge det bevaras](offsite-recovery.md#keep)
 - **Flytta ett avsnitts historik**, och **Ta bort mål** med eller utan dess säkerhetskopior. [Flytta och ta bort](offsite-recovery.md#move-remove)

@@ -48,7 +48,7 @@ Un computer funcționează la fel, cu două diferențe: face copii doar ale fold
 
 Instanța-mamă este o stație Unraid numită `tower`, care rulează [serverul receptor](offsite-recovery.md#receiving-server). Un reverse proxy îl publică drept `https://backup.tower.example.org`. VPS-ul `vps-helsinki` rulează Nextcloud și Caddy, cu datele lor în `/srv/appdata`.
 
-1. Pe VPS, pornește BombVault cu fișierul compose generic, cu volumul Host Data și `HOST_SOURCE_ROOT` setate la `/srv/appdata` și cu un `APP_KEY` propriu, vezi [Singura setare obligatorie](getting-started.md#the-one-required-setting). Portul este legat la `127.0.0.1`, așa că interfața web rămâne departe de internet:
+1. Pe VPS, pornește BombVault cu fișierul compose generic, cu volumul Host Data și `HOST_SOURCE_ROOT` setate la `/srv/appdata` și fără `APP_KEY`, fiindcă își creează unul singur, vezi [Cheia](getting-started.md#the-one-required-setting). Portul este legat la `127.0.0.1`, așa că interfața web rămâne departe de internet:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ Instanța-mamă este o stație Unraid numită `tower`, care rulează [serverul r
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

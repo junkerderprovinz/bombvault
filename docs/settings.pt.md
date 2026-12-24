@@ -34,7 +34,7 @@ O BombVault guarda o aspeto no servidor. Um navegador que chega pela primeira ve
 - **Destinos por secção**: o fluxo 3-2-1, em que cada linha é um interruptor, vê [Predefinições por secção](offsite-recovery.md#placement-defaults).
 - **Repositórios**: repositórios feitos para entradas individuais, vê [Localização por entrada](offsite-recovery.md#placement).
 - **Durante quanto tempo guardar** mostra **O que a próxima execução iria remover**, por repositório e por entrada, antes de acontecer. Não muda nada e não bloqueia nada, por isso responde mesmo enquanto um backup corre.
-- **Cópias externas**: uma linha por secção com **Testar ligação**, **Replicar agora** e **Configurar** ou **Editar**, vê [Cópias externas](offsite-recovery.md#off-site-copies).
+- **Cópias externas**: uma linha por secção com **Testar ligação**, **Replicar agora** e **Configurar** ou **Editar**, e **Sem cópias externas** enquanto nenhuma secção copiar para fora, vê [Cópias externas](offsite-recovery.md#off-site-copies).
 - **Largura de banda externa**: **Limite de envio** e **Limite de receção** para todas as cópias. 0 significa sem limite.
 
 O cartão **Streaming**, que baixa o limite de envio enquanto o Plex, o Jellyfin ou o Emby transmitem, fica na própria página Destinos.
@@ -107,5 +107,5 @@ Várias coisas precisam de uma palavra-passe de acesso, como o kit de recuperaç
 
 - **Versão**: a versão do BombVault e o ponto das suas atualizações. **Procurar atualizações** pergunta ao GitHub pela versão mais recente. **Novidades** conta as alterações que ainda não viste e abre uma janela que as lista. Quando espera uma versão mais nova, mostra em vez disso as notas dessa versão, e **Como atualizar** abre [Atualizar](getting-started.md#update).
 - **Componentes**: rclone, restic e GlimStone, nas versões que esta versão traz. Cada número abre a versão mais recente do seu projeto.
-- **Ajuda**: o **Manual** abre esta documentação, e o **Relatório de erro** descarrega um ZIP com dados ocultados para um issue do GitHub. O **Resumo**, ao lado, copia um texto curto para colar no issue. Precisa de uma palavra-passe de acesso.
+- **Ajuda**: o **Manual** abre esta documentação, e o **Relatório de erro** descarrega um ZIP com dados ocultados para um issue do GitHub. Precisa de uma palavra-passe de acesso.
 - **Sobre**: o projeto, a sua licença e como contactar o autor.

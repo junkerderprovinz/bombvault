@@ -115,6 +115,8 @@ På siden Gendannelse vælger du poster på samme måde som rækker på listen S
 
 Hver post tjekkes, som en enkelt gendannelse tjekkes, og så kører de efter hinanden. Hver række viser, hvordan dens egen gik: **Venter**, **Kører**, **Gendannet**, **Mislykkedes** eller **Holdt udenfor**. **Stop efter dette** lader den kørende gendannelse blive færdig og starter ikke flere. Flashdrevet kommer som en ZIP til download, og ZFS-datasæt og auto-sikkerhedskopien gendannes én ad gangen.
 
+Når nogle poster mislykkedes eller blev stoppet, viser **Prøv de mislykkede igen** dem og starter en ny gendannelse af netop dem, fra de samme sikkerhedskopier og med de samme valg. Den afviser og nævner posten, når dens sikkerhedskopi er væk. Knappen findes også i detaljerne for sådan en kørsel i historikken, og et nyt forsøg, der mislykkes igen, tilbyder det samme.
+
 ![Gendan flere poster: én række pr. post med dens fremdrift.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Gendan flere poster: én række pr. post med dens fremdrift.](assets/screenshots/restore/several-light.png#only-light)
 

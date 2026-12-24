@@ -40,14 +40,15 @@ BombVault가 하는 일을 짧게 모은 목록입니다. 각 줄은 그것을 �
 
 ## 저장소와 일정 {#storage-scheduling}
 
-- 모든 종류의 **대상**: 로컬 폴더, SMB, WebDAV, SFTP, rest-server, S3, 클라우드 드라이브, 모든 rclone 리모트. [대상](offsite-recovery.md#destinations)
+- 모든 종류의 **저장 위치**: 로컬 폴더, SMB, WebDAV, SFTP, rest-server, S3, 클라우드 드라이브, 모든 rclone 리모트. [저장 위치](offsite-recovery.md#destinations)
 - **자격 증명**: 기본값이 있는 하나의 목록. [자격 증명](offsite-recovery.md#sign-ins)
-- 이 서버나 대상 안의 **전용 폴더**. [섹션 전용 폴더](offsite-recovery.md#own-folder)
+- 이 서버나 저장 위치 안의 **전용 폴더**. [섹션 전용 폴더](offsite-recovery.md#own-folder)
 - 모든 줄이 스위치인 **흐름으로서의 3-2-1**과 **항목별 배치**. [항목별 배치](offsite-recovery.md#placement)
-- 섹션마다 여러 대상으로의 **오프사이트 복사**이며, 대역폭 제한, 압축, 콜드 스토리지 클래스, Plex 스트리밍 중 속도 제한이 있습니다. [오프사이트 복사](offsite-recovery.md#off-site-copies)
+- 섹션마다 여러 저장 위치로의 **오프사이트 복사**이며, 대역폭 제한, 압축, 콜드 스토리지 클래스, Plex 스트리밍 중 속도 제한이 있습니다. [오프사이트 복사](offsite-recovery.md#off-site-copies)
+- **오프사이트 복사본 없음**은 현장 안에만 두어야 하는 백업을 위한 것입니다. [오프사이트 복사](offsite-recovery.md#off-site-copies)
 - **여기로 바로 백업**에 나열되는 **직접 저장소**. [직접 저장소](offsite-recovery.md#direct-repositories)
-- **타임라인으로서의 보존**: 대상마다 **짧게**, **균형**, **길게**, **사용자 지정 값**이며 섹션별 규칙이 있습니다. [보존 기간](offsite-recovery.md#keep)
-- **섹션의 기록 옮기기**, 그리고 백업을 함께 지우거나 남기는 **대상 제거**. [이동과 제거](offsite-recovery.md#move-remove)
+- **타임라인으로서의 보존**: 저장 위치마다 **짧게**, **균형**, **길게**, **사용자 지정 값**이며 섹션별 규칙이 있습니다. [보존 기간](offsite-recovery.md#keep)
+- **섹션의 기록 옮기기**, 그리고 백업을 함께 지우거나 남기는 **저장 위치 제거**. [이동과 제거](offsite-recovery.md#move-remove)
 - **문장처럼 읽히는 일정**, **주** 띠, 전체 백업, 섹션별 계획, 항목별 전용 계획. [일정](schedules.md)
 - **놓친 백업 따라잡기**, 수동 순서, 백업 성공 후 업데이트. [일정](schedules.md)
 

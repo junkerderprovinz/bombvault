@@ -28,13 +28,13 @@ BombVault păstrează aspectul pe server. Un browser care vine pentru prima dat�
 
 ## Destinații {#storage-locations}
 
-- Lista destinațiilor tale, cu **Adaugă destinația**. Un clic deschide pagina unei destinații, vezi [Pagina unei destinații](offsite-recovery.md#location-page).
+- Lista destinațiilor tale, cu **Adaugă destinație**. Un clic deschide pagina unei destinații, vezi [Pagina unei destinații](offsite-recovery.md#location-page).
     - **Arată și în bara laterală** fixează pagina Destinații în bara laterală.
 - **Autentificări**: autentificările salvate, cu steaua implicită, vezi [Autentificări](offsite-recovery.md#sign-ins).
 - **Destinații pe secțiuni**: fluxul 3-2-1, în care fiecare rând este un comutator, vezi [Implicite pe secțiuni](offsite-recovery.md#placement-defaults).
 - **Depozite**: depozite create pentru elemente individuale, vezi [Amplasare per element](offsite-recovery.md#placement).
 - **Cât timp se păstrează** arată **Ce ar șterge următoarea rulare**, pe depozit și pe element, înainte să se întâmple. Nu schimbă nimic și nu blochează nimic, așa că răspunde chiar și în timpul unui backup.
-- **Copii externe**: un rând pe secțiune cu **Testează conexiunea**, **Replică acum** și **Configurează** sau **Editează**, vezi [Copii off-site](offsite-recovery.md#off-site-copies).
+- **Copii externe**: un rând pe secțiune cu **Testează conexiunea**, **Replică acum** și **Configurează** sau **Editează**, și **Fără copii externe** cât timp nicio secțiune nu copiază off-site, vezi [Copii off-site](offsite-recovery.md#off-site-copies).
 - **Lățime de bandă externă**: **Limită încărcare** și **Limită descărcare** pentru fiecare copie. 0 înseamnă nelimitat.
 
 Cardul **Streaming**, care coboară limita de încărcare cât timp Plex, Jellyfin sau Emby fac streaming, se află chiar pe pagina Destinații.
@@ -107,5 +107,5 @@ Mai multe lucruri cer o parolă de conectare, de exemplu kitul de recuperare și
 
 - **Versiune**: versiunea BombVault și stadiul actualizărilor. **Caută actualizări** întreabă GitHub de cea mai nouă versiune. **Noutăți** numără schimbările pe care nu le-ai văzut încă și deschide o fereastră care le enumeră. Când așteaptă o versiune mai nouă, arată în schimb notele ei, iar **Cum actualizezi** deschide [Actualizare](getting-started.md#update).
 - **Componente**: rclone, restic și GlimStone, în versiunile pe care le aduce această versiune. Fiecare număr deschide cea mai nouă versiune a proiectului său.
-- **Ajutor**: **Manual** deschide această documentație, iar **Raport de eroare** descarcă un ZIP cu date șterse pentru un issue GitHub. **Rezumat** de lângă el copiază un text scurt de lipit în issue. Cere o parolă de conectare.
+- **Ajutor**: **Manual** deschide această documentație, iar **Raport de eroare** descarcă un ZIP cu date șterse pentru un issue GitHub. Cere o parolă de conectare.
 - **Despre**: proiectul, licența lui și cum îl poți contacta pe autor.

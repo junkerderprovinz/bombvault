@@ -12,6 +12,7 @@ Behold den raske lokale sikkerhetskopien og legg til ett eller flere mål utenfo
 - **Flere mål per område.** Hvert område (containere, VM-er, flash, auto-sikkerhetskopi, mapper og ZFS-datasett) kan kopiere til flere off-site-mål samtidig, så du for eksempel kan ha en rest-server hos en venn og en S3-bøtte parallelt. Kortet **Mål per område** på siden Mål slår hver linje fra et område til et mål av eller på.
 - **Når kopier kjører.** Kortet **Kopier** til et mål setter **Når det kopieres**: **Etter hver sikkerhetskopi**, eller etter en egen plan som samler øyeblikksbildene og kopierer til faste tider. Under **Innstillinger, Tidsplan, Off-site-kopier per område** gir **Unntak** ett område en egen kopieringsplan.
 - **Kortet Eksterne kopier.** Under **Innstillinger, Mål** har hvert område med en off-site-kopi en rad i **Eksterne kopier**, med **Test tilkobling**, **Replikér nå** for å starte en kopi på forespørsel, og **Sett opp** eller **Rediger**. Resten av områdets kopiinnstillinger åpnes i vinduet fra den raden.
+- **Ingen off-site-kopier.** Skal sikkerhetskopiene dine bli på stedet, slår du på dette nederst på kortet **Eksterne kopier**. Oversikten viser da den manglende kopien i grått i stedet for rødt, så en mislykket eller forsinket sikkerhetskopi synes fortsatt. Mens det er på, trer områdenes rader, **Ekstern båndbredde**, kortet **Strømming** og off-site-planene under **Innstillinger, Tidsplan** til side, og de kommer tilbake når du slår det av. Det gjelder bare så lenge ingen områder kopierer off-site, og bryteren forsvinner så snart ett gjør det.
 - **Oppbevaring** settes per mål under **Hvor lenge det beholdes**, så du kan beholde off-site-kopier lenger som arkiv. Kopien i et områdes off-site-felt følger den som alle andre kopier, og et område kan ha egne verdier under **Regler per område**. Med alle verdier på null beskjæres aldri off-site-øyeblikksbilder. Se [Hvor lenge det beholdes](#keep).
 - **En nodes sikkerhetskopier.** En [node](nodes.md#copy-onward) med **Kopier eksternt sammen med denne instansens sikkerhetskopier** slått på kopieres også til målene til Kontainere og Mapper, etter samme plan, og beskjæres der etter sin egen regel.
 - **Båndbreddegrenser** (**Ekstern båndbredde** under **Innstillinger, Mål**, eller kortet **Kopier** til et mål) begrenser resticts opplastings- og nedlastingshastighet slik at kopier ikke metter WAN-et ditt. De skrives i KB/s i steg på 1024, slik restic teller, og fra 1 MB/s teller et felt i MB/s: 2048 KB/s leses som 2 MB/s. Et tomt felt setter ingen grense.
@@ -32,15 +33,15 @@ Et mål er et sted sikkerhetskopier går: en lokal mappe, en deling, en server d
 ![Siden Mål: listen over mål og flyten som viser hvilket område som går hvor.](assets/screenshots/storage/locations-dark.png#only-dark)
 ![Siden Mål: listen over mål og flyten som viser hvilket område som går hvor.](assets/screenshots/storage/locations-light.png#only-light)
 
-**Legg til mål** åpner et vindu i fire trinn:
+Kortet **Legg til mål** øverst har en flis for hver type sted. En flis åpner et vindu i fire trinn:
 
-1. **Leverandør.** Hver tjeneste er listet med logoen sin, med et søkefelt øverst til høyre i vinduet, i grupper: **Lokal** for en disk eller deling som er koblet til denne serveren, **NAS eller server** (rest-server, Hetzner Storage Box, SFTP, SMB, WebDAV og andre), **S3-tjeneste** (Backblaze B2, Wasabi, Cloudflare R2, Hetzner Object Storage, Amazon S3 og andre), din egen S3-server (Garage, SeaweedFS, RustFS, Silo, Ceph, JuiceFS, Versity S3 Gateway), **Skylagring** (OneDrive, Google Drive, Dropbox, pCloud, Nextcloud og resten rclone støtter) og **Fra gruppen din**, mottaksserverne i gruppen din. Hver sier hvor godt den passer for sikkerhetskopier: skystasjoner går tregere under mange forespørsler, så den første sikkerhetskopien og prune tar lengre tid der. For en tjeneste ingen flis dekker, tar flisen **Rclone** under **Egen rclone-konfigurasjon** imot remotes limt inn fra en rclone.conf.
+1. **Leverandør.** Vinduet viser tjenestene av den typen med logoene deres, med et søkefelt øverst til høyre når det er mange. Typene er: **Lokal mappe** for en disk eller deling som er koblet til denne serveren, **NAS eller server** (rest-server, Hetzner Storage Box, SFTP, SMB, WebDAV og andre), **S3-tjeneste** (Backblaze B2, Wasabi, Cloudflare R2, Hetzner Object Storage, Amazon S3 og andre), din egen S3-server (Garage, SeaweedFS, RustFS, Silo, Ceph, JuiceFS, Versity S3 Gateway), **Skylagring** (OneDrive, Google Drive, Dropbox, pCloud, Nextcloud og resten rclone støtter) og **Fra gruppen din**, mottaksserverne i gruppen din. Hver sier hvor godt den passer for sikkerhetskopier: skystasjoner går tregere under mange forespørsler, så den første sikkerhetskopien og prune tar lengre tid der. For en tjeneste ingen flis dekker, tar **Egen rclone-konfigurasjon** imot remotes limt inn fra en rclone.conf.
 2. **Logg inn.** Feltene avhenger av tjenesten: en tilgangsnøkkel for S3, brukernavn og passord for WebDAV og SMB, et appassord der tofaktorpålogging blokkerer det vanlige, BombVaults offentlige SSH-nøkkel for SFTP og Storage Box, eller et token for tjenester som logger inn via en nettleser. For dem viser vinduet en `rclone authorize`-kommando du kjører på en datamaskin med nettleser, og tokenet den skriver ut, går i feltet. Har du allerede en [lagret pålogging](#sign-ins) for tjenesten, velger **Lagret pålogging** den i stedet for **Nye nøkler**. **Test tilkobling** sjekker påloggingen før noe lagres. Vinduet lister så mappene på målet, med **Ny mappe** for å lage en og ledig plass der tjenesten melder den. En tom mappe er tryggest. BombVault legger én mappe per område i den.
 3. **Beskyttelse.** Vinduet sier rett ut hva tjenesten kan gjøre. En rest-server i append-only-modus nekter sletting, og tamper-testen sjekker det. En S3-bøtte kan beholde gamle versjoner med versjonering og objektlås, som BombVault ikke kan sjekke ennå. En skystasjon kan ikke nekte sletting i det hele tatt: den som kommer inn på serveren, kommer også inn på den kopien. Slå **Beskyttelse mot sletting (append-only)** på bare der den andre siden virkelig nekter sletting. BombVault beskjærer da aldri der. **For en nødsituasjon** sier hva gjenopprettingssettet inneholder for dette målet.
 4. **For hvilke områder.** Velg områdene som sikkerhetskopierer hit. Den første kopien tar med hele historikken. Elementer som har valgt egne mål, får ikke det nye av seg selv, og vinduet nevner dem.
 
-![Legg til mål: det første trinnet, med hver leverandør som en flis.](assets/screenshots/storage/add-providers-dark.png#only-dark)
-![Legg til mål: det første trinnet, med hver leverandør som en flis.](assets/screenshots/storage/add-providers-light.png#only-light)
+![Legg til mål: det første trinnet, med skytjenestene som fliser.](assets/screenshots/storage/add-providers-dark.png#only-dark)
+![Legg til mål: det første trinnet, med skytjenestene som fliser.](assets/screenshots/storage/add-providers-light.png#only-light)
 
 ![Legg til mål: påloggingstrinnet etter en vellykket test.](assets/screenshots/storage/add-signin-dark.png#only-dark)
 ![Legg til mål: påloggingstrinnet etter en vellykket test.](assets/screenshots/storage/add-signin-light.png#only-light)
@@ -168,7 +169,7 @@ En mappe på denne serveren trenger ingen pålogging. SMB, WebDAV, SFTP, Storage
 
 En Windows- eller Samba-deling og en WebDAV-server (Nextcloud, ownCloud, SharePoint eller en annen) er leverandørfliser i **Legg til mål**, under **NAS eller server**. Fyll ut verten og delingen (SMB) eller adressen og servertypen (WebDAV), brukeren og passordet, så skriver BombVault rclone-seksjonen for deg. rclone tilslører passordet før det lagres.
 
-For en tjeneste ingen flis dekker, tar flisen **Rclone** under **Egen rclone-konfigurasjon** imot remotes limt inn fra en rclone.conf. De legges til remotene BombVault allerede har og erstatter dem aldri, og de lagres kryptert. For å sikkerhetskopiere et område til en av dem skriver du `rclone:<remote>:<folder>` som off-site-repository for det området, for eksempel `rclone:nas:backups/bombvault`. Delingen eller bucketen er det første stisegmentet, ikke en del av navnet.
+For en tjeneste ingen flis dekker, tar **Egen rclone-konfigurasjon** imot remotes limt inn fra en rclone.conf. De legges til remotene BombVault allerede har og erstatter dem aldri, og de lagres kryptert. For å sikkerhetskopiere et område til en av dem skriver du `rclone:<remote>:<folder>` som off-site-repository for det området, for eksempel `rclone:nas:backups/bombvault`. Delingen eller bucketen er det første stisegmentet, ikke en del av navnet.
 
 Dette er den bedre veien enn å montere delingen på Unraid: restic advarer mot å ha et repository på en montert CIFS-deling, og her monteres ingenting. NFS har ingen flis fordi verken restic eller rclone har en NFS-backend. For NFS monterer du eksporten på verten og bruker den som en lokal mappe.
 
@@ -184,7 +185,7 @@ Dette er den bedre veien enn å montere delingen på Unraid: restic advarer mot 
 Containerne og auto-sikkerhetskopien skal også ligge hos Backblaze B2, så en død server ikke tar dem med seg. De samme trinnene passer for Wasabi, Hetzner Object Storage og de fleste andre S3-tjenester.
 
 1. **I B2** oppretter du en privat bucket, for eksempel `tower-backups`, i en region nær deg. Under **Application Keys** oppretter du en nøkkel med lese- og skrivetilgang, begrenset til den bucketen, og noterer nøkkel-ID-en og applikasjonsnøkkelen. B2 viser applikasjonsnøkkelen én gang. Sett livssyklusen til bucketen til å beholde bare siste versjon, ellers beholder B2 beskårne data som skjulte versjoner og fakturerer deg for dem.
-2. **Leverandør.** Åpne **Mål** i BombVault, trykk **Legg til mål** og velg **Backblaze B2** under **S3-tjeneste**.
+2. **Leverandør.** Åpne **Mål** i BombVault, trykk **S3-tjeneste** og velg **Backblaze B2**.
 3. **Logg inn.** Skriv nøkkel-ID-en som **Tilgangsnøkkel-ID** og applikasjonsnøkkelen som **Hemmelig tilgangsnøkkel**. Skriv endepunktet til bucketen under **Endepunkt**, for eksempel `s3.eu-central-003.backblazeb2.com`, så leser BombVault regionen fra det. Skriv `tower-backups` i **Bucket**, fordi denne nøkkelen bare åpner én bucket.
 4. **Test tilkobling.** Den skal si **Forbindelsen er opprettet** og liste mappene i bucketen. Trykk **Ny mappe** og kall den `bombvault`. BombVault legger én mappe per område i den, for eksempel `bombvault/containers`.
 5. **Beskyttelse.** Vinduet forklarer at B2 kan beholde gamle versjoner med objektlås og at BombVault ikke kan sjekke det. La **Beskyttelse mot sletting (append-only)** stå av med mindre bucketen virkelig nekter sletting, så BombVault kan beskjære etter oppbevaringsreglene til målet.
@@ -214,7 +215,7 @@ docker exec -it rest-server create_user bombvault
 
 Den siste linjen ber om et passord og skriver brukeren til filen `.htpasswd` i datamappen.
 
-1. Trykk **Legg til mål** i BombVault og velg **rest-server** under **NAS eller server**.
+1. Åpne **Mål** i BombVault, trykk **NAS eller server** og velg **rest-server**.
 2. Skriv adressen med brukeren som mappe, for eksempel `http://192.168.2.20:8000/bombvault`, og **Brukernavn** og **Passord**. Trykk **Test tilkobling**.
 3. Slå på **Beskyttelse mot sletting (append-only)** i **Beskyttelse**. BombVault beskjærer da aldri der og overlater det til den andre siden.
 4. Huk av områdene og trykk **Lagre mål**.
@@ -480,7 +481,7 @@ Kortet lister **Medlemmer**, hvert med nøklene sine og sin siste sikkerhetskopi
 
 ### Bli med {#shared-join}
 
-På serveren som vil bli med, åpner du **Legg til mål**. Under **Fra gruppen din** dukker eieren opp en gang til, som **Felles repositorium på** og navnet sitt. Velger du det, går en forespørsel til eieren. Der står den på kortet **Felles repositorium** med **Tillat** og **Avslå**.
+På serveren som vil bli med, åpner du **Mål** og trykker **Fra gruppen din**. Der dukker eieren opp en gang til, som **Felles repositorium på** og navnet sitt. Velger du det, går en forespørsel til eieren. Der står den på kortet **Felles repositorium** med **Tillat** og **Avslå**.
 
 Etter **Tillat** deler eieren ut en engangsnøkkel og en pålogging til sin ekstra rest-server gjennom gruppen. Med dem legger medlemmet til en egen restic-nøkkel, og deretter fjerner eieren engangsnøkkelen. Et medlem som ikke er ferdig innen et døgn, mister engangsnøkkelen og påloggingen igjen og kan spørre en gang til. Når eieren ikke nådde medlemmet med svaret sitt, tilbyr kortet **Si fra igjen**.
 

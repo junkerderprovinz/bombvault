@@ -12,6 +12,7 @@ Nech si rychlou místní zálohu a přidej jeden či více cílů mimo lokalitu.
 - **Několik cílů na sekci.** Každá sekce (kontejnery, VM, flash, autozáloha, složky a datové sady ZFS) může kopírovat do několika cílů mimo lokalitu najednou, takže můžeš mít například rest-server na krabici kamaráda a bucket S3 souběžně. Karta **Cíle podle sekcí** na stránce Cíle zapíná nebo vypíná každou linku ze sekce do cíle.
 - **Kdy se kopíruje.** Karta **Kopírovat** cíle určuje **Kdy kopírovat**: **Po každé záloze**, nebo podle vlastního plánu, který snapshoty sbírá a kopíruje v pevných časech. V **Nastavení, Plán, Kopie mimo lokalitu podle sekcí** dává **Výjimka** jedné sekci vlastní plán kopírování.
 - **Karta Kopie mimo lokalitu.** V **Nastavení, Cíle** má každá sekce s kopií mimo lokalitu řádek v **Kopie mimo lokalitu**, s **Otestovat připojení**, **Replikovat nyní** pro spuštění kopie na požádání a **Nastavit** nebo **Upravit**. Zbytek nastavení kopírování sekce se odtud otevře v jejím okně.
+- **Žádné kopie mimo lokalitu.** Pokud mají tvé zálohy zůstat na místě, zapni tohle na konci karty **Kopie mimo lokalitu**. Přehled pak ukazuje chybějící kopii šedě místo červeně, takže neúspěšná nebo opožděná záloha je pořád vidět. Dokud je to zapnuté, zmizí řádky sekcí, **Šířka pásma mimo lokalitu**, karta **Streamování** a plány kopií mimo lokalitu v **Nastavení, Plán**, a po vypnutí se zase vrátí. Platí to jen tehdy, když žádná sekce nekopíruje mimo lokalitu, a jakmile některá začne, přepínač zmizí.
 - **Uchovávání** se nastavuje pro každý cíl pod **Jak dlouho uchovávat**, takže kopie mimo lokalitu můžeš držet déle jako archiv. Kopie v poli sekce mimo lokalitu se jím řídí jako každá jiná kopie a sekce si může ponechat vlastní hodnoty pod **Pravidla podle sekcí**. Samé nuly snapshoty mimo lokalitu nikdy neořezávají. Viz [Jak dlouho uchovávat](#keep).
 - **Zálohy uzlu.** [Uzel](nodes.md#copy-onward) se zapnutým **Kopírovat mimo místo spolu se zálohami této instance** se kopíruje i do cílů Kontejnerů a Složek, podle stejného plánu, a uklízí se tam podle vlastního pravidla.
 - **Limity šířky pásma** (**Šířka pásma mimo lokalitu** v **Nastavení, Cíle**, nebo karta **Kopírovat** cíle) omezují rychlost nahrávání a stahování resticu, aby kopie nezahltily tvou WAN. Zadávají se v KB/s po 1024, jak počítá restic, a od 1 MB/s pole počítá v MB/s: 2048 KB/s se čte jako 2 MB/s. Prázdné pole znamená bez omezení.
@@ -32,15 +33,15 @@ Cíl je místo, kam zálohy jdou: místní složka, sdílená složka, tvůj vla
 ![Stránka Cíle: seznam cílů a tok, která sekce kam míří.](assets/screenshots/storage/locations-dark.png#only-dark)
 ![Stránka Cíle: seznam cílů a tok, která sekce kam míří.](assets/screenshots/storage/locations-light.png#only-light)
 
-**Přidat cíl** otevře okno o čtyřech krocích:
+Karta **Přidat cíl** nahoře má dlaždici pro každý druh místa. Dlaždice otevře okno o čtyřech krocích:
 
-1. **Poskytovatel.** Každá služba je vypsána se svým logem, s vyhledáváním vpravo nahoře v okně, ve skupinách: **Místní** pro disk nebo sdílenou složku připojenou k tomuto serveru, **NAS nebo server** (rest-server, Hetzner Storage Box, SFTP, SMB, WebDAV a další), **Služba S3** (Backblaze B2, Wasabi, Cloudflare R2, Hetzner Object Storage, Amazon S3 a další), tvůj vlastní server S3 (Garage, SeaweedFS, RustFS, Silo, Ceph, JuiceFS, Versity S3 Gateway), **Cloudové úložiště** (OneDrive, Google Drive, Dropbox, pCloud, Nextcloud a zbytek, co rclone podporuje) a **Z tvé skupiny**, přijímací servery tvé skupiny. Každá říká, jak se hodí pro zálohy: cloudové disky při mnoha požadavcích zpomalují, takže první záloha a čištění tam trvají déle. Pro službu, kterou žádná dlaždice nepokrývá, bere dlaždice **Rclone** pod **Vlastní konfigurace rclone** remoty vložené z rclone.conf.
+1. **Poskytovatel.** Okno vypíše služby daného druhu s jejich logy, a když je jich hodně, má vpravo nahoře vyhledávání. Druhy jsou: **Místní složka** pro disk nebo sdílenou složku připojenou k tomuto serveru, **NAS nebo server** (rest-server, Hetzner Storage Box, SFTP, SMB, WebDAV a další), **Služba S3** (Backblaze B2, Wasabi, Cloudflare R2, Hetzner Object Storage, Amazon S3 a další), tvůj vlastní server S3 (Garage, SeaweedFS, RustFS, Silo, Ceph, JuiceFS, Versity S3 Gateway), **Cloudové úložiště** (OneDrive, Google Drive, Dropbox, pCloud, Nextcloud a zbytek, co rclone podporuje) a **Z tvé skupiny**, přijímací servery tvé skupiny. Každá říká, jak se hodí pro zálohy: cloudové disky při mnoha požadavcích zpomalují, takže první záloha a čištění tam trvají déle. Pro službu, kterou žádná dlaždice nepokrývá, bere **Vlastní konfigurace rclone** remoty vložené z rclone.conf.
 2. **Přihlášení.** Pole závisejí na službě: přístupový klíč pro S3, uživatel a heslo pro WebDAV a SMB, heslo aplikace tam, kde dvoufázové přihlášení blokuje běžné, veřejný klíč SSH BombVaultu pro SFTP a Storage Box, nebo token pro služby, které se přihlašují přes prohlížeč. Pro ně okno ukáže příkaz `rclone authorize`, který spustíš na počítači s prohlížečem, a token, který vypíše, jde do pole. Pokud už pro službu máš [uložené přihlašovací údaje](#sign-ins), vybere je **Uložené přihlašovací údaje** místo **Nové klíče**. **Otestovat připojení** ověří přihlášení dřív, než se cokoli uloží. Okno pak vypíše složky v cíli, s **Nová složka** pro vytvoření jedné a s volným místem tam, kde ho služba hlásí. Prázdná složka je nejbezpečnější. BombVault do ní dá jednu složku na sekci.
 3. **Ochrana.** Okno říká jasně, co služba umí. Rest-server v režimu append-only mazání odmítá a tamper test to ověřuje. Bucket S3 může držet staré verze pomocí verzování a zámku objektů, což BombVault zatím ověřit neumí. Cloudový disk mazání odmítnout vůbec neumí: kdo se dostane na server, dostane se i k té kopii. **Ochranu proti smazání (append-only)** zapni jen tam, kde druhá strana mazání opravdu odmítá. BombVault tam pak nikdy nečistí. **Pro případ nouze** říká, co sada pro obnovu pro tento cíl drží.
 4. **Pro které sekce.** Vyber sekce, které se tam zálohují. První kopie přenese celou historii. Položky, které si zvolily vlastní cíle, nový nedostanou samy a okno je jmenuje.
 
-![Přidat cíl: první krok, s každým poskytovatelem jako dlaždicí.](assets/screenshots/storage/add-providers-dark.png#only-dark)
-![Přidat cíl: první krok, s každým poskytovatelem jako dlaždicí.](assets/screenshots/storage/add-providers-light.png#only-light)
+![Přidat cíl: první krok, s cloudovými službami jako dlaždicemi.](assets/screenshots/storage/add-providers-dark.png#only-dark)
+![Přidat cíl: první krok, s cloudovými službami jako dlaždicemi.](assets/screenshots/storage/add-providers-light.png#only-light)
 
 ![Přidat cíl: krok přihlášení po úspěšném testu.](assets/screenshots/storage/add-signin-dark.png#only-dark)
 ![Přidat cíl: krok přihlášení po úspěšném testu.](assets/screenshots/storage/add-signin-light.png#only-light)
@@ -168,7 +169,7 @@ Složka na tomto serveru žádné přihlášení nepotřebuje. SMB, WebDAV, SFTP
 
 Sdílená složka Windows nebo Samba a server WebDAV (Nextcloud, ownCloud, SharePoint nebo jiný) jsou dlaždice poskytovatelů v **Přidat cíl**, pod **NAS nebo server**. Vyplň hostitele a sdílenou složku (SMB) nebo adresu a typ serveru (WebDAV), uživatele a heslo a BombVault napíše sekci rclone za tebe. rclone heslo před uložením zakryje.
 
-Pro službu, kterou žádná dlaždice nepokrývá, bere dlaždice **Rclone** pod **Vlastní konfigurace rclone** remoty vložené z rclone.conf. Přidají se k remotům, které BombVault už má, a nikdy je nenahradí, a ukládají se zašifrované. Chceš-li na jeden z nich zálohovat sekci, zadej `rclone:<remote>:<složka>` jako repozitář sekce mimo lokalitu, například `rclone:nas:backups/bombvault`. Sdílená složka nebo bucket je první segment cesty, ne součást jména.
+Pro službu, kterou žádná dlaždice nepokrývá, bere **Vlastní konfigurace rclone** remoty vložené z rclone.conf. Přidají se k remotům, které BombVault už má, a nikdy je nenahradí, a ukládají se zašifrované. Chceš-li na jeden z nich zálohovat sekci, zadej `rclone:<remote>:<složka>` jako repozitář sekce mimo lokalitu, například `rclone:nas:backups/bombvault`. Sdílená složka nebo bucket je první segment cesty, ne součást jména.
 
 Tohle je lepší cesta než připojení sdílené složky na Unraidu: restic nedoporučuje držet repozitář na připojené sdílené složce CIFS a tady se nic nepřipojuje. NFS dlaždici nemá, protože restic ani rclone nemá backend NFS. Pro NFS připoj export na hostiteli a použij ho jako místní složku.
 
@@ -184,7 +185,7 @@ Tohle je lepší cesta než připojení sdílené složky na Unraidu: restic ned
 Kontejnery a autozáloha mají žít i na Backblaze B2, aby je mrtvý server nevzal s sebou. Stejné kroky platí pro Wasabi, Hetzner Object Storage a většinu dalších služeb S3.
 
 1. **V B2** vytvoř soukromý bucket, například `tower-backups`, v regionu poblíž tebe. Pod **Application Keys** vytvoř klíč s právem čtení a zápisu omezený na ten bucket a poznamenej si jeho ID klíče a aplikační klíč. B2 ukáže aplikační klíč jednou. Nastav životní cyklus bucketu tak, aby držel jen poslední verzi, jinak B2 drží vyčištěná data jako skryté verze a účtuje je.
-2. **Poskytovatel.** V BombVaultu otevři **Cíle**, stiskni **Přidat cíl** a pod **Služba S3** vyber **Backblaze B2**.
+2. **Poskytovatel.** V BombVaultu otevři **Cíle**, stiskni **Služba S3** a vyber **Backblaze B2**.
 3. **Přihlášení.** Zadej ID klíče jako **ID přístupového klíče** a aplikační klíč jako **Tajný přístupový klíč**. Zadej endpoint bucketu pod **Endpoint**, například `s3.eu-central-003.backblazeb2.com`, a BombVault z něj přečte region. Napiš `tower-backups` do **Bucket**, protože tento klíč otevře jen jeden bucket.
 4. **Otestovat připojení.** Mělo by říct **Spojení navázáno** a vypsat složky bucketu. Stiskni **Nová složka** a pojmenuj ji `bombvault`. BombVault do ní dá jednu složku na sekci, například `bombvault/containers`.
 5. **Ochrana.** Okno vysvětluje, že B2 umí držet staré verze se zámkem objektů a že BombVault to neumí ověřit. Nech **Ochranu proti smazání (append-only)** vypnutou, pokud bucket opravdu nemazání neodmítá, aby BombVault mohl čistit podle pravidel uchovávání cíle.
@@ -214,7 +215,7 @@ docker exec -it rest-server create_user bombvault
 
 Poslední řádek se zeptá na heslo a zapíše uživatele do souboru `.htpasswd` v datové složce.
 
-1. V BombVaultu stiskni **Přidat cíl** a pod **NAS nebo server** vyber **rest-server**.
+1. V BombVaultu otevři **Cíle**, stiskni **NAS nebo server** a vyber **rest-server**.
 2. Zadej adresu s uživatelem jako složkou, například `http://192.168.2.20:8000/bombvault`, a **Uživatelské jméno** a **Heslo**. Stiskni **Otestovat připojení**.
 3. V **Ochrana** zapni **Ochranu proti smazání (append-only)**. BombVault tam pak nikdy nečistí a nechá to na druhé straně.
 4. Zaškrtni sekce a stiskni **Uložit cíl**.
@@ -480,7 +481,7 @@ Karta vypisuje **Členové**, každého s jeho klíči a poslední zálohou, ž�
 
 ### Připojení {#shared-join}
 
-Na serveru, který se chce připojit, otevři **Přidat cíl**. Pod **Z tvé skupiny** se vlastník ukáže podruhé, jako **Sdílený repozitář na** a jeho jméno. Když ho vybereš, pošle se vlastníkovi žádost, která se u něj objeví na kartě **Sdílený repozitář** s **Povolit** a **Odmítnout**.
+Na serveru, který se chce připojit, otevři **Cíle** a stiskni **Z tvé skupiny**. Vlastník se tam ukáže podruhé, jako **Sdílený repozitář na** a jeho jméno. Když ho vybereš, pošle se vlastníkovi žádost, která se u něj objeví na kartě **Sdílený repozitář** s **Povolit** a **Odmítnout**.
 
 Po **Povolit** vydá vlastník přes skupinu jednorázový klíč a přihlášení ke svému druhému rest-serveru. Člen jím přidá vlastní klíč resticu a vlastník pak jednorázový klíč odstraní. Člen, který to do jednoho dne nedokončí, jednorázový klíč i přihlášení zase ztratí a může požádat znovu. Když se vlastník se svou odpovědí ke členovi nedostal, nabídne karta **Oznámit znovu**.
 

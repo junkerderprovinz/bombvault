@@ -115,6 +115,8 @@ Geri yükleme sayfasında ögeleri Yedekler listesinde satır seçer gibi seç: 
 
 Her öge tek bir geri yüklemedeki gibi denetlenir, sonra birbiri ardına çalışırlar. Her satır kendi durumunu gösterir: **Bekliyor**, **Çalışıyor**, **Geri yüklendi**, **Başarısız** ya da **Dışarıda bırakıldı**. **Bundan sonra durdur**, çalışan geri yüklemenin bitmesine izin verir ve başka başlatmaz. Flash sürücü indirilecek bir ZIP olarak gelir, ZFS veri kümeleri ve öz yedek tek tek geri yüklenir.
 
+Bazı ögeler başarısız olduğunda ya da durdurulduğunda, **Başarısız olanları yeniden dene** onları listeler ve yalnızca onlar için, aynı yedeklerden ve aynı seçimlerle yeni bir geri yükleme başlatır. Bir ögenin yedeği artık yoksa reddeder ve ögenin adını söyler. Düğme, geçmişte böyle bir çalıştırmanın ayrıntılarında da bulunur ve yeniden deneme yine başarısız olursa aynısını sunar.
+
 ![Birden çok ögeyi geri yükleme: her öge için ilerlemesiyle bir satır.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Birden çok ögeyi geri yükleme: her öge için ilerlemesiyle bir satır.](assets/screenshots/restore/several-light.png#only-light)
 

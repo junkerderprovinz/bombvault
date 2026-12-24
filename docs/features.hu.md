@@ -45,6 +45,7 @@ Rövid katalógus arról, mit tud a BombVault. Minden sor arra az oldalra mutat,
 - **Saját mappák** ezen a szerveren vagy egy célon. [Egy szakasz saját mappája](offsite-recovery.md#own-folder)
 - **3-2-1 folyamatként**, ahol minden sor egy kapcsoló, és **elhelyezés elemenként**. [Elhelyezés elemenként](offsite-recovery.md#placement)
 - **Telephelyen kívüli másolatok** szakaszonként több célra, sávszélesség-korlátokkal, tömörítéssel, hideg tárolási osztályokkal és lassítással, amíg a Plex streamel. [Telephelyen kívüli másolatok](offsite-recovery.md#off-site-copies)
+- **Nincsenek telephelyen kívüli másolatok** az olyan mentésekhez, amelyeknek a helyszínen kell maradniuk. [Telephelyen kívüli másolatok](offsite-recovery.md#off-site-copies)
 - **Közvetlen tárolók**, az **Ide ment közvetlenül** alatt felsorolva. [Közvetlen tárolók](offsite-recovery.md#direct-repositories)
 - **Megőrzés idővonalként**: **Rövid**, **Kiegyensúlyozott**, **Hosszú** vagy **Saját értékek** célonként, szakaszonkénti szabályokkal. [Meddig őrizze meg](offsite-recovery.md#keep)
 - **Egy szakasz előzményeinek áthelyezése**, és a **Cél eltávolítása** a mentéseivel vagy anélkül. [Költöztetés és eltávolítás](offsite-recovery.md#move-remove)

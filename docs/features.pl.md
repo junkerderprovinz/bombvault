@@ -45,6 +45,7 @@ Krótki katalog tego, co robi BombVault. Każda linia odsyła do strony, która 
 - **Własne foldery** na tym serwerze albo w miejscu docelowym. [Własny folder sekcji](offsite-recovery.md#own-folder)
 - **3-2-1 jako przepływ**, w którym każda linia jest przełącznikiem, oraz **ustawienie dla elementu**. [Ustawienie dla elementu](offsite-recovery.md#placement)
 - **Kopie poza siedzibą** do kilku miejsc na sekcję, z limitami przepustowości, kompresją, klasami zimnej pamięci i zwolnieniem, gdy Plex streamuje. [Kopie poza siedzibą](offsite-recovery.md#off-site-copies)
+- **Bez kopii poza siedzibą** dla kopii zapasowych, które mają zostać na miejscu. [Kopie poza siedzibą](offsite-recovery.md#off-site-copies)
 - **Repozytoria bezpośrednie**, wymienione pod **Kopie trafiają prosto tutaj**. [Repozytoria bezpośrednie](offsite-recovery.md#direct-repositories)
 - **Przechowywanie jako oś czasu**: **Krótko**, **Zrównoważone**, **Długo** albo **Własne wartości** dla każdego miejsca, z regułami dla sekcji. [Jak długo przechowywać](offsite-recovery.md#keep)
 - **Przenoszenie historii sekcji** i **Usuń miejsce docelowe** z kopiami lub bez nich. [Przenoszenie i usuwanie](offsite-recovery.md#move-remove)

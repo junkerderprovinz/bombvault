@@ -45,6 +45,7 @@ Một danh mục ngắn về những gì BombVault làm. Mỗi dòng liên kết
 - **Thư mục riêng** trên máy chủ này hoặc trong một đích sao lưu. [Thư mục riêng của một phần](offsite-recovery.md#own-folder)
 - **3-2-1 như một luồng** nơi mỗi dòng là một công tắc, và **vị trí theo từng mục**. [Vị trí theo từng mục](offsite-recovery.md#placement)
 - **Bản sao ngoài site** tới nhiều đích cho mỗi phần, với giới hạn băng thông, nén, lớp lưu trữ lạnh và giảm tốc trong lúc Plex đang phát. [Bản sao ngoài site](offsite-recovery.md#off-site-copies)
+- **Không có bản sao ngoài site** cho các bản sao lưu nên ở lại tại chỗ. [Bản sao ngoài site](offsite-recovery.md#off-site-copies)
 - **Kho trực tiếp**, được liệt kê dưới **Sao lưu thẳng vào đây**. [Kho trực tiếp](offsite-recovery.md#direct-repositories)
 - **Chính sách lưu giữ dưới dạng dòng thời gian**: **Ngắn**, **Cân bằng**, **Dài** hoặc **Giá trị riêng** cho mỗi đích, với quy tắc theo từng phần. [Giữ trong bao lâu](offsite-recovery.md#keep)
 - **Chuyển lịch sử của một phần**, và **Xóa đích sao lưu** có hoặc không kèm bản sao lưu của nó. [Di chuyển và xóa](offsite-recovery.md#move-remove)

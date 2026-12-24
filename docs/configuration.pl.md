@@ -148,7 +148,7 @@ Szablon dodaje `--add-host=host.docker.internal:host-gateway`, aby kontener móg
 
 ## Konfiguracja poza siedzibą {#off-site-setup}
 
-Kopie poza siedzibą trafiają do **miejsc docelowych**. Otwórz **Miejsca docelowe** z kafelka ustawień (albo przypnij go do paska bocznego) i wybierz **Dodaj miejsce docelowe**. Zobacz [Kopie poza siedzibą i odzyskiwanie](offsite-recovery.md), aby poznać pełny przebieg (ochrona przed usuwaniem, testy manipulacji i ćwiczenia DR). W skrócie:
+Kopie poza siedzibą trafiają do **miejsc docelowych**. Otwórz **Miejsca docelowe** z kafelka ustawień (albo przypnij go do paska bocznego) i wybierz kafelek pod **Dodaj miejsce docelowe**. Zobacz [Kopie poza siedzibą i odzyskiwanie](offsite-recovery.md), aby poznać pełny przebieg (ochrona przed usuwaniem, testy manipulacji i ćwiczenia DR). W skrócie:
 
 - **Backendy:** SMB/CIFS i WebDAV przez rclone bez montowania na hoście, NFS (zamontuj eksport na hoście i użyj go jako folderu lokalnego), natywne backendy restic bez rclone (`s3:...`, `rest:http://host:8000/repo`, `sftp:user@host:/repo`) albo dowolny zdalny zasób rclone (`rclone:<remote>:<bucket>/path`). Backblaze B2 nie ma tu natywnego backendu: dotrzesz do niego przez jego punkt końcowy S3 (`s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`), z identyfikatorem klucza i kluczem aplikacji jako danymi logowania S3.
 - **Dane logowania** są przechowywane zaszyfrowane, jako jedna lista zapisanych logowań w karcie **Dane logowania** w **Ustawienia, Miejsca docelowe**. Gwiazdka oznacza domyślne, używane wszędzie tam, gdzie nie wybrano logowania. Strona miejsca docelowego wybiera używane w swojej karcie **Logowanie**. Zobacz [Dane logowania](offsite-recovery.md#sign-ins).

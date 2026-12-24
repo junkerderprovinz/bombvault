@@ -2,8 +2,8 @@
 
 **Unraid 데이터를 금고에 봉인하세요. 백업을 넣고, 복원을 폭파하세요.**
 
-![개요: 상태 머리글, 확인이 필요한 것, 각 섹션의 보호 상태, 대상, 기록.](assets/screenshots/overview/home-dark.png#only-dark)
-![개요: 상태 머리글, 확인이 필요한 것, 각 섹션의 보호 상태, 대상, 기록.](assets/screenshots/overview/home-light.png#only-light)
+![개요: 상태 머리글, 확인이 필요한 것, 각 섹션의 보호 상태, 저장 위치, 기록.](assets/screenshots/overview/home-dark.png#only-dark)
+![개요: 상태 머리글, 확인이 필요한 것, 각 섹션의 보호 상태, 저장 위치, 기록.](assets/screenshots/overview/home-light.png#only-light)
 
 BombVault는 Unraid와 TrueNAS SCALE, ZimaOS, 일반 Linux 장비 같은 다른 Docker 호스트에서 **백업과 전체 재해 복구**를 맡는 셀프 호스팅 웹 앱입니다. Docker 컨테이너, KVM/libvirt VM, 폴더, ZFS 데이터세트, Unraid 플래시 드라이브를 백업합니다. 단일 멀티 아치 Docker 컨테이너로 실행되고, 다크, 라이트, 시스템 테마를 고를 수 있는 웹 화면을 제공하며, 백업, 예약, 검증, 복원까지 전체 수명 주기를 처리합니다.
 
@@ -23,7 +23,7 @@ BombVault는 Unraid와 TrueNAS SCALE, ZimaOS, 일반 Linux 장비 같은 다른 
 | **컨테이너** | Appdata 디렉터리와 컨테이너 정의(이미지, 환경 변수, 포트, 레이블, 볼륨). |
 | **가상 머신** | VM 디스크 이미지, XML 정의, UEFI NVRAM. SSH를 통해 백업됩니다(libvirt 마운트 없음). |
 | **플래시** | USB 플래시 전체(`/boot`): OS, 라이선스, 배열 구성, 공유, 네트워크 및 플러그인 구성. |
-| **셀프 백업** | BombVault 자체 `/config`: 설정 데이터베이스, 대상의 로그인 정보, libvirt SSH 키 쌍, ZFS 서버의 키와 고정된 호스트 키, 인증서. |
+| **셀프 백업** | BombVault 자체 `/config`: 설정 데이터베이스, 저장 위치의 로그인 정보, libvirt SSH 키 쌍, ZFS 서버의 키와 고정된 호스트 키, 인증서. |
 | **폴더** | 서버의 모든 폴더를 폴더 세트로 저장합니다. 각각 선택적으로 제외 패턴을 가질 수 있습니다. |
 | **ZFS 데이터세트** | 데이터세트와 그 아래의 모든 데이터세트를 하나의 ZFS 스냅샷에서 읽어 폴더처럼 저장합니다. [ZFS 데이터세트](zfs-datasets.md)를 참고하세요. |
 
@@ -58,7 +58,7 @@ BombVault는 오케스트레이션 및 UI 계층이지 스토리지 엔진이 �
 
 여기가 처음이신가요? **[시작하기](getting-started.md)**로 이동하여 BombVault를 설치하고 첫 백업을 실행한 다음, **[오프사이트 및 복구](offsite-recovery.md)**를 설정하세요. **[실전 예시](guides.md)**는 자주 하는 작업을 처음부터 끝까지 안내하고, **[설정](settings.md)** 페이지는 모든 타일을 나열하며, **[기능](features.md)**은 BombVault가 하는 모든 일의 짧은 목록입니다.
 
-각 섹션은 여러 대상에 동시에 복사할 수 있고, 페어링한 BombVault는 삭제를 거부하는 서버에 오프사이트 사본을 보관할 수 있습니다. **긴급 마법사**는 복구 키트로 잃어버린 서버를 되살리며, 그룹을 통하거나 직접 입력한 키를 사용합니다. 구성을 새 장비로 옮기려면 **자동 백업** 카드를 사용하세요. [오프사이트 및 복구](offsite-recovery.md)와 [구성](configuration.md#portable-settings-export-and-import)을 참고하세요.
+각 섹션은 여러 저장 위치에 동시에 복사할 수 있고, 페어링한 BombVault는 삭제를 거부하는 서버에 오프사이트 사본을 보관할 수 있습니다. **긴급 마법사**는 복구 키트로 잃어버린 서버를 되살리며, 그룹을 통하거나 직접 입력한 키를 사용합니다. 구성을 새 장비로 옮기려면 **자동 백업** 카드를 사용하세요. [오프사이트 및 복구](offsite-recovery.md)와 [구성](configuration.md#portable-settings-export-and-import)을 참고하세요.
 
 **[Android 앱](android.md)**은 휴대폰을 알아서 백업하고, 그룹의 모든 서버를 휴대폰에서 볼 수 있게 합니다.
 
@@ -72,13 +72,13 @@ BombVault는 오케스트레이션 및 UI 계층이지 스토리지 엔진이 �
 |---|---|
 | **항목** | BombVault가 백업하는 것 하나. 컨테이너, VM, 폴더 세트, 플래시 드라이브, 아래 데이터세트를 포함한 ZFS 데이터세트, 또는 자체 설정입니다. 각각 전용 페이지가 있습니다. |
 | **섹션** | 컨테이너처럼 같은 종류의 모든 항목. 섹션은 **설정, 일반**에서 켭니다. |
-| **대상** | 백업이 가는 곳. 이 서버의 폴더, 공유, 직접 운영하는 서버, 클라우드 서비스입니다. [대상](offsite-recovery.md#destinations)을 참고하세요. |
-| **로컬** | 섹션들의 폴더가 있는, 이 서버의 대상. |
-| **전용 폴더** | 섹션이 백업을 가장 먼저 기록하는 저장소. 기본적으로 이 서버에 있으며 다른 대상에 둘 수도 있습니다. [섹션의 전용 폴더](offsite-recovery.md#own-folder)를 참고하세요. |
-| **복사** | `restic copy`로 전용 폴더에서 다른 대상으로 복사한 백업. |
+| **저장 위치** | 백업이 가는 곳. 이 서버의 폴더, 공유, 직접 운영하는 서버, 클라우드 서비스입니다. [저장 위치](offsite-recovery.md#destinations)를 참고하세요. |
+| **로컬** | 섹션들의 폴더가 있는, 이 서버의 저장 위치. |
+| **전용 폴더** | 섹션이 백업을 가장 먼저 기록하는 저장소. 기본적으로 이 서버에 있으며 다른 저장 위치에 둘 수도 있습니다. [섹션의 전용 폴더](offsite-recovery.md#own-folder)를 참고하세요. |
+| **복사** | `restic copy`로 전용 폴더에서 다른 저장 위치로 복사한 백업. |
 | **직접 저장소** | 항목이 로컬 사본을 거치지 않고 바로 백업하는 오프사이트 위치의 저장소. [직접 저장소](offsite-recovery.md#direct-repositories)를 참고하세요. |
 | **로그인 정보** | S3 서비스나 rest-server에 저장해 둔 키 또는 비밀번호. 그중 하나가 기본값입니다. [로그인 정보](offsite-recovery.md#sign-ins)를 참고하세요. |
-| **배치** | 항목의 백업이 가는 대상. 항목에서 정하거나 섹션의 기본값으로 정합니다. [항목별 배치](offsite-recovery.md#placement)를 참고하세요. |
+| **배치** | 항목의 백업이 가는 저장 위치. 항목에서 정하거나 섹션의 기본값으로 정합니다. [항목별 배치](offsite-recovery.md#placement)를 참고하세요. |
 | **복제본** | `zfs send`로 만든, 두 번째 ZFS 서버에 있는 ZFS 항목의 블록 단위 동일 사본. 백업 옆에 두는 것이며 백업을 대신하지 않습니다. [복제본](zfs-datasets.md#replica)을 참고하세요. |
 | **역할** | 그룹의 한 인스턴스가 다른 인스턴스를 위해 하는 일: 수신기, 가져오기 측, ZFS 서버, 키 보관 측. [인스턴스와 역할](offsite-recovery.md#roles)을 참고하세요. |
 | **노드** | 열두 단어로 합류한 다른 BombVault로, 예를 들어 VPS나 컴퓨터에서 실행되며, 홈 인스턴스라 부르는 다른 인스턴스가 무엇을, 언제, 어디로 백업할지 알려 줄 수 있습니다. [노드](nodes.md)를 참고하세요. |

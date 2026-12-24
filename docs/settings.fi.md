@@ -34,7 +34,7 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 - **Kohteet osioittain**: 3-2-1-kulku, jossa jokainen rivi on kytkin, katso [Osioiden oletukset](offsite-recovery.md#placement-defaults).
 - **Arkistot**: yksittäisille merkinnöille tehdyt repot, katso [Sijoittelu merkinnän mukaan](offsite-recovery.md#placement).
 - **Kuinka kauan säilytetään** näyttää **Mitä seuraava ajo poistaisi**, repoa ja merkintää kohti, ennen kuin se tapahtuu. Se ei muuta eikä lukitse mitään, joten se vastaa myös varmuuskopion ollessa käynnissä.
-- **Etäkopiot**: yksi rivi osiota kohti, kohdilla **Testaa yhteys**, **Replikoi nyt** ja **Määritä** tai **Muokkaa**, katso [Etäkopiot](offsite-recovery.md#off-site-copies).
+- **Etäkopiot**: yksi rivi osiota kohti, kohdilla **Testaa yhteys**, **Replikoi nyt** ja **Määritä** tai **Muokkaa**, sekä **Ei etäkopioita**, kun mikään osio ei kopioi etäsijaintiin, katso [Etäkopiot](offsite-recovery.md#off-site-copies).
 - **Etäkaistanleveys**: **Lähetysraja** ja **Latausraja** kaikille kopioille. 0 tarkoittaa rajatonta.
 
 **Suoratoisto**-kortti, joka laskee lähetysrajaa, kun Plex, Jellyfin tai Emby striimaa, on Kohteet-sivulla itsellään.
@@ -107,5 +107,5 @@ Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tal
 
 - **Versio**: BombVaultin versio ja päivitysten tilanne. **Hae päivityksiä** kysyy GitHubilta uusinta julkaisua. **Uutta** laskee muutokset, joita et ole vielä nähnyt, ja avaa ikkunan, jossa ne luetellaan. Kun uudempi julkaisu odottaa, se näyttää sen sijaan julkaisun tiedot, ja **Näin päivität** avaa kohdan [Päivitys](getting-started.md#update).
 - **Komponentit**: rclone, restic ja GlimStone niinä versioina, jotka tämä julkaisu tuo mukanaan. Jokainen numero avaa projektinsa uusimman julkaisun.
-- **Ohje**: **Käyttöopas** avaa tämän dokumentaation, ja **Virheraportti** lataa sensuroidun ZIP-tiedoston GitHub-issuea varten. Sen vieressä oleva **Yhteenveto** kopioi lyhyen tekstin issueen liitettäväksi. Se vaatii kirjautumissalasanan.
+- **Ohje**: **Käyttöopas** avaa tämän dokumentaation, ja **Virheraportti** lataa sensuroidun ZIP-tiedoston GitHub-issuea varten. Se vaatii kirjautumissalasanan.
 - **Tietoja**: projekti, sen lisenssi ja miten tavoitat tekijän.

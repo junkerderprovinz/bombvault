@@ -45,6 +45,7 @@ BombVault'un neler yaptığının kısa bir kataloğu. Her satır, onu açıklay
 - Bu sunucuda ya da bir hedefte **kendi klasörleri**. [Bir bölümün kendi klasörü](offsite-recovery.md#own-folder)
 - Her satırın bir anahtar olduğu bir akış olarak **3-2-1** ve **öge başına yerleşim**. [Öge başına yerleşim](offsite-recovery.md#placement)
 - Bölüm başına birden çok konuma **site dışı kopyalar**, bant genişliği sınırları, sıkıştırma, soğuk depolama sınıfları ve Plex yayın yaparken yavaşlama ile. [Site dışı kopyalar](offsite-recovery.md#off-site-copies)
+- **Site dışı kopya yok** seçeneği, tesiste kalması gereken yedekler içindir. [Site dışı kopyalar](offsite-recovery.md#off-site-copies)
 - **Doğrudan buraya yedekleniyor** altında listelenen **doğrudan depolar**. [Doğrudan depolar](offsite-recovery.md#direct-repositories)
 - Bir zaman çizelgesi olarak **saklama**: hedef başına **Kısa**, **Dengeli**, **Uzun** ya da **Özel değerler**, bölüm başına kurallarla. [Ne kadar saklanır](offsite-recovery.md#keep)
 - **Bir bölümün geçmişini taşı** ve yedekleriyle ya da yedeksiz **Hedefi kaldır**. [Taşıma ve kaldırma](offsite-recovery.md#move-remove)

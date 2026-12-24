@@ -81,7 +81,7 @@ BombVault는 이 경로들의 설명을 `/api/v1/openapi.json`(OpenAPI 3.1)에�
 | `PUT /api/nodes/{id}/planned` | `{"planned":true}`면 홈 인스턴스가 노드를 계획하고, `false`면 노드 자신의 계획으로 돌려줍니다. 노드가 먼저 이를 듣습니다 |
 | `POST /api/nodes/{id}/replace` | `{"memberId":"<member id>"}`처럼 그룹의 다른 인스턴스가 잃어버린 노드의 자리를 맡게 하고, 노드의 키를 건넵니다. 노드가 온라인인 동안에는 거부됩니다 |
 | `POST /api/nodes/{id}/compose` | compose 파일로 추가한 노드의 `MODE`, `APP_KEY`, `NODE_HOME`, `NODE_NAME`을 돌려줍니다. 문구로 합류한 노드에는 이 값이 없어 `409`와 코드 `node-paired-by-phrase`를 돌려줍니다 |
-| `POST /api/nodes/{id}/placement` | 노드의 백업을 보낼 곳을 정하고, 노드가 저장소에 닿았는지 섹션마다 답합니다. 대상이면 `warning`이 붙습니다 |
+| `POST /api/nodes/{id}/placement` | 노드의 백업을 보낼 곳을 정하고, 노드가 저장소에 닿았는지 섹션마다 답합니다. 저장 위치면 `warning`이 붙습니다 |
 | `PUT /api/nodes/{id}/schedule` | `{"containers":"daily 03:00","files":"off"}`처럼 계획을 정합니다. 빠진 섹션은 계획을 유지합니다 |
 | `PUT /api/nodes/{id}/copy-onward` | `{"on":true}`처럼 **이 인스턴스의 백업과 함께 오프사이트로 복사**를 켜고 끕니다 |
 | `DELETE /api/nodes/{id}` | 노드를 해제합니다. `told`는 노드가 지금 들었는지, 돌아오면 듣게 되는지를 알려 줍니다 |

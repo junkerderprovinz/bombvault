@@ -148,7 +148,7 @@ Malen legger til `--add-host=host.docker.internal:host-gateway` så containeren 
 
 ## Oppsett for ekstern lagring {#off-site-setup}
 
-Eksterne kopier går til **mål**. Åpne **Mål** fra innstillingsflisen (eller fest den til sidefeltet) og velg **Legg til mål**. Se [Ekstern lagring og gjenoppretting](offsite-recovery.md) for hele arbeidsflyten (slettebeskyttelse, tamper-testing og DR-øvelser). Kort fortalt:
+Eksterne kopier går til **mål**. Åpne **Mål** fra innstillingsflisen (eller fest den til sidefeltet) og velg en flis under **Legg til mål**. Se [Ekstern lagring og gjenoppretting](offsite-recovery.md) for hele arbeidsflyten (slettebeskyttelse, tamper-testing og DR-øvelser). Kort fortalt:
 
 - **Backender:** SMB/CIFS og WebDAV via rclone uten host-montering, NFS (monter eksporten på hosten og bruk den som lokal mappe), native restic-backender uten rclone (`s3:...`, `rest:http://host:8000/repo`, `sftp:user@host:/repo`), eller en hvilken som helst rclone-remote (`rclone:<remote>:<bucket>/path`). Backblaze B2 har ingen egen backend her: nå det gjennom S3-endepunktet (`s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`) med nøkkel-ID-en og applikasjonsnøkkelen som S3-legitimasjon.
 - **Pålogginger** lagres kryptert, som én liste med lagrede pålogginger i kortet **Pålogginger** under **Innstillinger, Mål**. En stjerne markerer standarden, som brukes overalt der ingen pålogging er valgt. Siden til et mål velger den det bruker i kortet **Legitimasjon**. Se [Pålogginger](offsite-recovery.md#sign-ins).

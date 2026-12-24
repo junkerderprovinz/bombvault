@@ -34,7 +34,7 @@ BombVault gemmer udseendet på serveren. En browser, der kommer for første gang
 - **Destinationer pr. område**: 3-2-1-flowet, hvor hver linje er en kontakt, se [Standarder pr. område](offsite-recovery.md#placement-defaults).
 - **Depoter**: repositories lavet til enkelte poster, se [Placering pr. element](offsite-recovery.md#placement).
 - **Hvor længe der gemmes** viser **Hvad den næste kørsel ville fjerne**, pr. repository og pr. post, før det sker. Den ændrer intet og låser intet, så den svarer også, mens en sikkerhedskopiering kører.
-- **Eksterne kopier**: én række pr. område med **Test forbindelse**, **Replikér nu** og **Opsæt** eller **Rediger**, se [Off-site-kopier](offsite-recovery.md#off-site-copies).
+- **Eksterne kopier**: én række pr. område med **Test forbindelse**, **Replikér nu** og **Opsæt** eller **Rediger**, og **Ingen off-site-kopier**, så længe intet område kopierer off-site, se [Off-site-kopier](offsite-recovery.md#off-site-copies).
 - **Off-site-båndbredde**: **Upload-grænse** og **Download-grænse** for hver kopi. 0 betyder ubegrænset.
 
 Kortet **Streaming**, som sænker upload-grænsen, mens Plex, Jellyfin eller Emby streamer, står på selve siden Destinationer.
@@ -107,5 +107,5 @@ Flere ting kræver en loginadgangskode, for eksempel gendannelseskittet og nøgl
 
 - **Version**: BombVaults version og hvordan opdateringerne står. **Søg efter opdateringer** spørger GitHub om den nyeste udgivelse. **Nyheder** tæller de ændringer, du endnu ikke har set, og åbner et vindue, der viser dem. Venter en nyere udgivelse, viser det i stedet dens noter, og **Sådan opdaterer du** åbner [Opdatering](getting-started.md#update).
 - **Komponenter**: rclone, restic og GlimStone i de versioner, denne udgivelse har med. Hvert nummer åbner sit projekts nyeste udgivelse.
-- **Hjælp**: **Manual** åbner denne dokumentation, og **Fejlrapport** downloader en redigeret ZIP til et GitHub-issue. **Resumé** ved siden af kopierer en kort tekst til at indsætte i issuet. Den kræver en loginadgangskode.
+- **Hjælp**: **Manual** åbner denne dokumentation, og **Fejlrapport** downloader en redigeret ZIP til et GitHub-issue. Den kræver en loginadgangskode.
 - **Om**: projektet, dets licens og hvordan du når forfatteren.

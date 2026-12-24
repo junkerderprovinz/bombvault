@@ -115,6 +115,8 @@ A Visszaállítás oldalon az elemeket úgy jelölheted ki, mint a sorokat a Biz
 
 Minden elemet ugyanúgy ellenőriz, mint egy egyedi visszaállítást, majd egymás után futnak. Minden sor megmutatja, hogyan alakult a sajátja: **Várakozik**, **Fut**, **Visszaállítva**, **Sikertelen** vagy **Kihagyva**. A **Megállítás ezután** hagyja befejezni a futó visszaállítást, és nem indít többet. A flash ZIP-ként érkezik letöltésre, a ZFS-adatkészleteket és az önmentést pedig egyenként állítja vissza.
 
+Ha néhány elem sikertelen volt vagy leállt, **A sikertelenek újrapróbálása** felsorolja őket, és új visszaállítást indít csak ezekhez, ugyanazokból a mentésekből és ugyanazokkal a választásokkal. Ha egy elem mentése már nincs meg, elutasítja, és megnevezi az elemet. A gomb egy ilyen futás részleteinél is megjelenik az előzményekben, és ha az újrapróbálás megint sikertelen, ugyanezt kínálja fel.
+
 ![Több elem visszaállítása: elemenként egy sor a haladásával.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Több elem visszaállítása: elemenként egy sor a haladásával.](assets/screenshots/restore/several-light.png#only-light)
 

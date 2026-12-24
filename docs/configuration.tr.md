@@ -148,7 +148,7 @@ Hızlı kurulum:
 
 ## Site dışı kurulum {#off-site-setup}
 
-Site dışı kopyalar **hedeflere** gider. **Hedefler**'i ayar kutucuğundan aç (ya da kenar çubuğuna sabitle) ve **Hedef ekle**'yi seç. Tam iş akışı (silmeye karşı koruma, kurcalama testi ve DR tatbikatları) için bkz. [Site dışı ve kurtarma](offsite-recovery.md). Kısaca:
+Site dışı kopyalar **hedeflere** gider. **Hedefler**'i ayar kutucuğundan aç (ya da kenar çubuğuna sabitle) ve **Hedef ekle** altında bir kutucuk seç. Tam iş akışı (silmeye karşı koruma, kurcalama testi ve DR tatbikatları) için bkz. [Site dışı ve kurtarma](offsite-recovery.md). Kısaca:
 
 - **Arka uçlar:** rclone ile ana makine bağlaması olmadan SMB/CIFS ve WebDAV, NFS (dışa aktarmayı ana makinede bağla ve yerel klasör olarak kullan), rclone olmadan yerel restic arka uçları (`s3:...`, `rest:http://host:8000/repo`, `sftp:user@host:/repo`) ya da herhangi bir rclone remote'u (`rclone:<remote>:<bucket>/path`). Backblaze B2'nin burada yerel bir arka ucu yoktur: ona S3 uç noktasıyla (`s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`), anahtar kimliği ve uygulama anahtarını S3 kimlik bilgileri olarak girerek ulaş.
 - **Oturum açma bilgileri** şifreli saklanır, **Ayarlar, Hedefler** altındaki **Oturum açma bilgileri** kartında kayıtlı oturum açma bilgilerinin tek listesi olarak. Bir yıldız, hiçbiri seçilmediği her yerde kullanılan varsayılanı işaretler. Bir hedefin kendi sayfası, kullandığını **Oturum açma** kartında seçer. Bkz. [Oturum açma bilgileri](offsite-recovery.md#sign-ins).

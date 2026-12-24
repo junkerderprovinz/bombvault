@@ -45,6 +45,7 @@ Een korte catalogus van wat BombVault doet. Elke regel linkt naar de pagina die 
 - **Eigen mappen** op deze server of in een bestemming. [De eigen map van een onderdeel](offsite-recovery.md#own-folder)
 - **3-2-1 als een stroom** waarin elke lijn een schakelaar is, en **plaatsing per item**. [Plaatsing per item](offsite-recovery.md#placement)
 - **Offsite-kopieën** naar meerdere bestemmingen per onderdeel, met bandbreedtelimieten, compressie, koude opslagklassen en een vertraging terwijl Plex streamt. [Off-site-kopieën](offsite-recovery.md#off-site-copies)
+- **Geen off-site-kopieën** voor back-ups die in huis moeten blijven. [Off-site-kopieën](offsite-recovery.md#off-site-copies)
 - **Directe repository's**, getoond onder **Back-upt rechtstreeks hierheen**. [Directe repository's](offsite-recovery.md#direct-repositories)
 - **Bewaarbeleid als tijdlijn**: **Kort**, **Gebalanceerd**, **Lang** of **Eigen waarden** per bestemming, met regels per onderdeel. [Hoe lang bewaren](offsite-recovery.md#keep)
 - **De geschiedenis van een onderdeel verplaatsen**, en **Bestemming verwijderen** met of zonder de back-ups. [Verplaatsen en verwijderen](offsite-recovery.md#move-remove)

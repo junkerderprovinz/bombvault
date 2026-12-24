@@ -34,7 +34,7 @@ BombVault drží vzhled na serveru. Prohlížeč, který přijde poprvé, ho př
 - **Cíle podle sekcí**: tok 3-2-1, kde je každý řádek přepínač, viz [Výchozí nastavení podle sekcí](offsite-recovery.md#placement-defaults).
 - **Repozitáře**: repozitáře vytvořené pro jednotlivé položky, viz [Umístění podle položky](offsite-recovery.md#placement).
 - **Jak dlouho uchovávat** ukáže **Co by odstranilo příští spuštění**, podle repozitáře a podle položky, než se to stane. Nic nemění a nic nezamyká, takže odpoví i za běhu zálohy.
-- **Kopie mimo lokalitu**: jeden řádek na sekci s **Otestovat připojení**, **Replikovat nyní** a **Nastavit** nebo **Upravit**, viz [Kopie mimo lokalitu](offsite-recovery.md#off-site-copies).
+- **Kopie mimo lokalitu**: jeden řádek na sekci s **Otestovat připojení**, **Replikovat nyní** a **Nastavit** nebo **Upravit**, a **Žádné kopie mimo lokalitu**, dokud žádná sekce nekopíruje mimo lokalitu, viz [Kopie mimo lokalitu](offsite-recovery.md#off-site-copies).
 - **Šířka pásma mimo lokalitu**: **Limit nahrávání** a **Limit stahování** pro každou kopii. 0 znamená bez omezení.
 
 Karta **Streamování**, která snižuje limit nahrávání, zatímco streamuje Plex, Jellyfin nebo Emby, sedí přímo na stránce Cíle.
@@ -107,5 +107,5 @@ Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a u
 
 - **Verze**: verze BombVaultu a jak jsou na tom aktualizace. **Hledat aktualizace** se zeptá GitHubu na nejnovější vydání. **Novinky** spočítá změny, které jsi ještě neviděl, a otevře okno, které je vypíše. Když čeká novější vydání, ukáže místo toho jeho poznámky a **Jak aktualizovat** otevře [Aktualizace](getting-started.md#update).
 - **Komponenty**: rclone, restic a GlimStone ve verzích, které toto vydání přináší. Každé číslo otevře nejnovější vydání svého projektu.
-- **Nápověda**: **Příručka** otevře tuto dokumentaci a **Hlášení chyby** stáhne vyčištěné ZIP pro issue na GitHubu. **Souhrn** vedle něj zkopíruje krátký text k vložení do issue. Vyžaduje přihlašovací heslo.
+- **Nápověda**: **Příručka** otevře tuto dokumentaci a **Hlášení chyby** stáhne vyčištěné ZIP pro issue na GitHubu. Vyžaduje přihlašovací heslo.
 - **O aplikaci**: projekt, jeho licence a jak autora zastihnout.

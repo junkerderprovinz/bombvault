@@ -48,7 +48,7 @@
 
 Η μητρική είναι ένα μηχάνημα Unraid με όνομα `tower`, που τρέχει τον [διακομιστή λήψης](offsite-recovery.md#receiving-server). Ένα reverse proxy τον δημοσιεύει ως `https://backup.tower.example.org`. Το VPS `vps-helsinki` τρέχει Nextcloud και Caddy, με τα δεδομένα τους κάτω από το `/srv/appdata`.
 
-1. Στο VPS, ξεκινήστε το BombVault με το γενικό αρχείο compose, με τον τόμο Host Data και το `HOST_SOURCE_ROOT` ορισμένα στο `/srv/appdata` και με δικό του `APP_KEY`, δείτε [Η μία απαιτούμενη ρύθμιση](getting-started.md#the-one-required-setting). Η θύρα είναι δεμένη στο `127.0.0.1`, ώστε η διεπαφή ιστού να μένει εκτός διαδικτύου:
+1. Στο VPS, ξεκινήστε το BombVault με το γενικό αρχείο compose, με τον τόμο Host Data και το `HOST_SOURCE_ROOT` ορισμένα στο `/srv/appdata` και χωρίς `APP_KEY`, αφού φτιάχνει δικό του, δείτε [Το κλειδί](getting-started.md#the-one-required-setting). Η θύρα είναι δεμένη στο `127.0.0.1`, ώστε η διεπαφή ιστού να μένει εκτός διαδικτύου:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

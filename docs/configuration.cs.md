@@ -148,7 +148,7 @@ Rychlé nastavení:
 
 ## Nastavení mimo lokalitu {#off-site-setup}
 
-Kopie mimo lokalitu jdou do **cílů**. Otevři **Cíle** z jejich dlaždice v nastavení (nebo je připni do postranního panelu) a zvol **Přidat cíl**. Úplný postup (ochrana proti mazání, tamper testy a DR cvičení) viz [Mimo lokalitu a obnova](offsite-recovery.md). Ve zkratce:
+Kopie mimo lokalitu jdou do **cílů**. Otevři **Cíle** z jejich dlaždice v nastavení (nebo je připni do postranního panelu) a vyber dlaždici pod **Přidat cíl**. Úplný postup (ochrana proti mazání, tamper testy a DR cvičení) viz [Mimo lokalitu a obnova](offsite-recovery.md). Ve zkratce:
 
 - **Backendy:** SMB/CIFS a WebDAV přes rclone bez připojení na hostiteli, NFS (připoj export na hostiteli a použij ho jako místní složku), nativní backendy resticu bez rclone (`s3:...`, `rest:http://host:8000/repo`, `sftp:user@host:/repo`) nebo libovolný rclone remote (`rclone:<remote>:<bucket>/path`). Backblaze B2 tu nativní backend nemá: dosáhni na něj přes jeho S3 endpoint (`s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`) s ID klíče a aplikačním klíčem jako S3 přihlašovacími údaji.
 - **Přihlašovací údaje** se ukládají zašifrované, jako jeden seznam uložených přihlášení v kartě **Přihlašovací údaje** v **Nastavení, Cíle**. Hvězdička označuje výchozí, které se používá všude, kde není vybráno žádné. Stránka samotného cíle vybírá to, které používá, ve své kartě **Přihlašovací údaje**. Viz [Přihlašovací údaje](offsite-recovery.md#sign-ins).

@@ -48,7 +48,7 @@
 
 المثيل الأم جهاز Unraid اسمه `tower` يشغّل [خادم الاستقبال](offsite-recovery.md#receiving-server). وكيل عكسي ينشره باسم `https://backup.tower.example.org`. خادم VPS المسمى `vps-helsinki` يشغّل Nextcloud وCaddy وبياناتهما تحت `/srv/appdata`.
 
-1. على VPS شغّل BombVault بملف compose العام، مع ضبط وحدة التخزين Host Data و`HOST_SOURCE_ROOT` على `/srv/appdata` و`APP_KEY` خاص به، راجع [الإعداد الوحيد المطلوب](getting-started.md#the-one-required-setting). المنفذ مربوط بـ `127.0.0.1`، فتبقى واجهة الويب بعيدة عن الإنترنت:
+1. على VPS شغّل BombVault بملف compose العام، مع ضبط وحدة التخزين Host Data و`HOST_SOURCE_ROOT` على `/srv/appdata`، ومن دون `APP_KEY` لأنه ينشئ مفتاحه بنفسه، راجع [المفتاح](getting-started.md#the-one-required-setting). المنفذ مربوط بـ `127.0.0.1`، فتبقى واجهة الويب بعيدة عن الإنترنت:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

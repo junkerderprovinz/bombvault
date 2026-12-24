@@ -34,7 +34,7 @@ BombVault trzyma wygląd na serwerze. Przeglądarka, która przychodzi pierwszy 
 - **Miejsca docelowe według sekcji**: przepływ 3-2-1, gdzie każda linia jest przełącznikiem, zobacz [Ustawienia domyślne dla sekcji](offsite-recovery.md#placement-defaults).
 - **Repozytoria**: repozytoria utworzone dla pojedynczych elementów, zobacz [Ustawienie dla elementu](offsite-recovery.md#placement).
 - **Jak długo przechowywać** pokazuje **Co usunęłoby następne uruchomienie**, dla każdego repozytorium i elementu, zanim to nastąpi. Niczego nie zmienia i niczego nie blokuje, więc odpowiada nawet podczas kopii.
-- **Kopie poza siedzibą**: jeden wiersz na sekcję z **Testuj połączenie**, **Replikuj teraz** i **Skonfiguruj** albo **Edytuj**, zobacz [Kopie poza siedzibą](offsite-recovery.md#off-site-copies).
+- **Kopie poza siedzibą**: jeden wiersz na sekcję z **Testuj połączenie**, **Replikuj teraz** i **Skonfiguruj** albo **Edytuj**, a także **Bez kopii poza siedzibą**, dopóki żadna sekcja nie kopiuje poza siedzibę, zobacz [Kopie poza siedzibą](offsite-recovery.md#off-site-copies).
 - **Przepustowość poza siedzibą**: **Limit wysyłania** i **Limit pobierania** dla każdej kopii. 0 znaczy bez limitu.
 
 Karta **Streaming**, która obniża limit wysyłania, gdy Plex, Jellyfin lub Emby streamują, leży na samej stronie Miejsca docelowe.
@@ -107,5 +107,5 @@ Kilka rzeczy wymaga hasła logowania, jak zestaw odzyskiwania i depozyty kluczy.
 
 - **Wersja**: wersja BombVaulta i stan jego aktualizacji. **Szukaj aktualizacji** pyta GitHuba o najnowsze wydanie. **Nowości** liczą zmiany, których jeszcze nie widziałeś, i otwierają okno, które je wypisuje. Gdy czeka nowsze wydanie, pokazują zamiast tego jego notatki, a **Jak zaktualizować** otwiera [Aktualizację](getting-started.md#update).
 - **Komponenty**: rclone, restic i GlimStone w wersjach, które przynosi to wydanie. Każdy numer otwiera najnowsze wydanie swojego projektu.
-- **Pomoc**: **Podręcznik** otwiera tę dokumentację, a **Zgłoszenie błędu** pobiera ZIP z usuniętymi danymi wrażliwymi do zgłoszenia na GitHubie. **Podsumowanie** obok kopiuje krótki tekst do wklejenia w zgłoszenie. Wymaga hasła logowania.
+- **Pomoc**: **Podręcznik** otwiera tę dokumentację, a **Zgłoszenie błędu** pobiera ZIP z usuniętymi danymi wrażliwymi do zgłoszenia na GitHubie. Wymaga hasła logowania.
 - **O aplikacji**: projekt, jego licencja i jak skontaktować się z autorem.

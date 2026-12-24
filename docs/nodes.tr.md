@@ -48,7 +48,7 @@ Bir bilgisayar da aynı şekilde çalışır, iki farkla: yalnızca klasörleri 
 
 Ana örnek, [alıcı sunucuyu](offsite-recovery.md#receiving-server) çalıştıran `tower` adlı bir Unraid makinesidir. Bir ters proxy onu `https://backup.tower.example.org` olarak yayınlar. `vps-helsinki` VPS'i Nextcloud ve Caddy çalıştırır, verileri `/srv/appdata` altındadır.
 
-1. VPS'te BombVault'u genel compose dosyasıyla başlat: Host Data birimi ve `HOST_SOURCE_ROOT` `/srv/appdata` olarak ayarlı, `APP_KEY` de kendine ait olsun, bkz. [Gerekli tek ayar](getting-started.md#the-one-required-setting). Port `127.0.0.1` adresine bağlıdır, böylece web arayüzü internete kapalı kalır:
+1. VPS'te BombVault'u genel compose dosyasıyla başlat: Host Data birimi ve `HOST_SOURCE_ROOT` `/srv/appdata` olarak ayarlı olsun, `APP_KEY` verme, çünkü kendi anahtarını oluşturur, bkz. [Anahtar](getting-started.md#the-one-required-setting). Port `127.0.0.1` adresine bağlıdır, böylece web arayüzü internete kapalı kalır:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ Ana örnek, [alıcı sunucuyu](offsite-recovery.md#receiving-server) çalıştı
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

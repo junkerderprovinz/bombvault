@@ -9,7 +9,7 @@ En nod är en annan BombVault som har gått med i din med frasen på tolv ord, t
 
 - **Noden skapar sin egen nyckel.** När hemmainstansen tar in den skapar noden nyckeln som dess länk och dess säkerhetskopior härleds från, och ger hemmainstansen en kopia via gruppen, förseglad så att bara hemmainstansen kan öppna den. Med den kopian når hemmainstansen noden och öppnar dess säkerhetskopior.
 - **Noden behöver ingen öppen port.** Hemmainstansen och noden pratar via reläet över en egen privat länk. Hemmainstansen startar varje anrop och signerar det, och noden ber den inte om något annat än sitt hej. Det enda mål som behöver en öppen port är [att behålla säkerhetskopiorna på noden](#keep-on-node).
-- **Säkerhetskopior går aldrig över reläet.** Noden skickar dem direkt till platsen du valde: hemmainstansens mottagarserver, ett av dess lagringsmål eller en rest-server på själva noden.
+- **Säkerhetskopior går aldrig över reläet.** Noden skickar dem direkt till platsen du valde: hemmainstansens mottagarserver, ett av dess mål eller en rest-server på själva noden.
 - **Hemmainstansen planerar nodens säkerhetskopior.** Så länge hemmainstansen planerar en nod startar den dess säkerhetskopior, följer hur de går och skickar larmen. Med **Låt den här servern planera** avslaget förblir noden medlem i gruppen och säkerhetskopierar enligt sin egen plan.
 - **En server säkerhetskopierar containrar och mappuppsättningar, en dator säkerhetskopierar mappar.** VM:ar, flashenheten, ZFS-datauppsättningar och auto-säkerhetskopian stannar hos fullständiga installationer.
 - **Noder som lagts till med en compose-fil fungerar som förut.** En sådan nod behåller sin `APP_KEY` och sin `NODE_HOME`, och den här sidan gäller för den också. Nya noder går med via frasen.
@@ -48,7 +48,7 @@ En dator fungerar på samma sätt, med två skillnader: den säkerhetskopierar b
 
 Hemmainstansen är en Unraid-låda som heter `tower` och kör [mottagarservern](offsite-recovery.md#receiving-server). En omvänd proxy publicerar den som `https://backup.tower.example.org`. VPS:en `vps-helsinki` kör Nextcloud och Caddy, med sin data under `/srv/appdata`.
 
-1. Starta BombVault på VPS:en med den generiska compose-filen, med volymen Host Data och `HOST_SOURCE_ROOT` satta till `/srv/appdata` och en egen `APP_KEY`, se [Den enda obligatoriska inställningen](getting-started.md#the-one-required-setting). Porten är bunden till `127.0.0.1`, så webbgränssnittet syns inte från internet:
+1. Starta BombVault på VPS:en med den generiska compose-filen, med volymen Host Data och `HOST_SOURCE_ROOT` satta till `/srv/appdata` och utan `APP_KEY`, eftersom den skapar sin egen, se [Nyckeln](getting-started.md#the-one-required-setting). Porten är bunden till `127.0.0.1`, så webbgränssnittet syns inte från internet:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ Hemmainstansen är en Unraid-låda som heter `tower` och kör [mottagarservern](
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:
@@ -94,11 +93,11 @@ Noden når servern på **Adress för noder**, som du anger i planeringssteget el
 
 Vanlig `http://` till en offentlig adress nekas, eftersom noden då skulle skicka sina säkerhetskopior okrypterade över internet. När du ändrar adressen meddelar hemmainstansen varje nod på mottagaren, och en nod som är borta får veta det så snart den är tillbaka.
 
-### Ett lagringsmål {#to-location}
+### Ett mål {#to-location}
 
-Noden skriver till ett av hemmainstansens lagringsmål som den själv kan nå: en S3-tjänst eller en REST-server, över `https://` eller på en privat adress. Dess repositorier ligger där i `bombvault-node-<node id>-containers` och `bombvault-node-<node id>-files`.
+Noden skriver till ett av hemmainstansens mål som den själv kan nå: en S3-tjänst eller en REST-server, över `https://` eller på en privat adress. Dess repositorier ligger där i `bombvault-node-<node id>-containers` och `bombvault-node-<node id>-files`.
 
-Noden loggar in med en [sparad inloggning](offsite-recovery.md#sign-ins) som skapats för den, och den måste vara en annan än den hemmainstansen skriver till lagringsmålet med. Lägg till en först om fönstret säger att det inte finns någon. Med den inloggningen kan noden oftast radera det som ligger på lagringsmålet, till skillnad från på mottagarservern, och fönstret säger det.
+Noden loggar in med en [sparad inloggning](offsite-recovery.md#sign-ins) som skapats för den, och den måste vara en annan än den hemmainstansen skriver till målet med. Lägg till en först om fönstret säger att det inte finns någon. Med den inloggningen kan noden oftast radera det som ligger på målet, till skillnad från på mottagarservern, och fönstret säger det.
 
 ### Behåll dem på noden {#keep-on-node}
 
@@ -115,13 +114,13 @@ Hemmainstansen hämtar ett avsnitt direkt efter att nodens säkerhetskopior av d
 
 ### Off-site-kopior med hemmainstansens {#copy-onward}
 
-Slå på **Kopiera externt med den här instansens säkerhetskopior** i planeringssteget eller under **Ändra mål**, så kopierar hemmainstansen nodens containrar och mappuppsättningar till de lagringsmål som dess egna Containers och Mappar kopierar till, enligt samma plan. Noden behöver ingen egen mapp och ingen egen kopieringsplan för det.
+Slå på **Kopiera externt med den här instansens säkerhetskopior** i planeringssteget eller under **Ändra mål**, så kopierar hemmainstansen nodens containrar och mappuppsättningar till de mål som dess egna Containers och Mappar kopierar till, enligt samma plan. Noden behöver ingen egen mapp och ingen egen kopieringsplan för det.
 
-- Kopiorna ligger i samma repositorier som hemmainstansens kopior, under nodens värd. Hemmainstansens regler på lagringsmålet lämnar dem i fred, och hemmainstansen behåller dem efter nodens regel, samma som den [rensar nodens säkerhetskopior](#schedule) efter.
-- Hemmainstansen läser nodens repositorier med sin egen nyckel och skriver med sin egen inloggning för lagringsmålet. Noden får inga nya inloggningsuppgifter, och mottagarservern förblir append-only. För en nod som behåller sina säkerhetskopior själv kopierar hemmainstansen det den har hämtat.
-- Nodens repositorier har egna chunker-inställningar, så deras kopior delar lite data med hemmainstansens på lagringsmålet.
-- På ett append-only-lagringsmål gallras ingenting, precis som med hemmainstansens egna kopior. Ett [gemensamt arkiv](offsite-recovery.md#shared-repository) får inga kopior av en nod, eftersom dess ägare gallrar det efter reglerna för gruppens servrar.
-- Kortet visar **Kopior går till** och lagringsmålen. En kopia som misslyckas räknas som ett fel på kortet och skickar ett larm, se [Hålla koll på dina noder](#watch).
+- Kopiorna ligger i samma repositorier som hemmainstansens kopior, under nodens värd. Hemmainstansens regler på målet lämnar dem i fred, och hemmainstansen behåller dem efter nodens regel, samma som den [rensar nodens säkerhetskopior](#schedule) efter.
+- Hemmainstansen läser nodens repositorier med sin egen nyckel och skriver med sin egen inloggning för målet. Noden får inga nya inloggningsuppgifter, och mottagarservern förblir append-only. För en nod som behåller sina säkerhetskopior själv kopierar hemmainstansen det den har hämtat.
+- Nodens repositorier har egna chunker-inställningar, så deras kopior delar lite data med hemmainstansens på målet.
+- På ett append-only-mål gallras ingenting, precis som med hemmainstansens egna kopior. Ett [gemensamt arkiv](offsite-recovery.md#shared-repository) får inga kopior av en nod, eftersom dess ägare gallrar det efter reglerna för gruppens servrar.
+- Kortet visar **Kopior går till** och målen. En kopia som misslyckas räknas som ett fel på kortet och skickar ett larm, se [Hålla koll på dina noder](#watch).
 - Avslaget kopierar hemmainstansen inget mer. Kopiorna som redan finns stannar kvar, och hemmainstansens regler lämnar dem fortfarande i fred.
 
 #### Exempel: en VPS kopierad till B2 med hemmainstansens containrar {#example-copy-onward}
@@ -138,7 +137,7 @@ Hemmainstansen äger schemat för varje nod som den planerar. Kortet visar ett s
 - **En nod som var borta** startar de säkerhetskopior den missade så snart den är tillbaka. Hemmainstansen tittar var femte minut. En dator som var avstängd eller i viloläge gör likadant.
 - **En nod som är upptagen** blir tillfrågad igen fem minuter senare.
 - **En dator håller inne med en säkerhetskopia som är dags** medan den går på batteri, använder en anslutning med datapriser, har pausats av någon vid datorn eller inte når platsen dit dess säkerhetskopior går. Dess kort visar då **Säkerhetskopian väntar** med orsaken, till exempel **Går på batteri**, bredvid **Senaste säkerhetskopia**.
-- **Medan hemmainstansen rensar** en nods gamla säkerhetskopior startar noden ingenting förrän den är klar. På mottagarservern och på själva noden öppnas det här fönstret varje söndag kl. 03:00 och varar upp till sex timmar. På ett lagringsmål följer det hemmainstansens schema för off-site-kopian till det lagringsmålet. Hemmainstansen behåller säkerhetskopiorna efter sin egen regel för avsnittet under **Hur länge det bevaras**, eller efter lagringsmålets regel där det har en.
+- **Medan hemmainstansen rensar** en nods gamla säkerhetskopior startar noden ingenting förrän den är klar. På mottagarservern och på själva noden öppnas det här fönstret varje söndag kl. 03:00 och varar upp till sex timmar. På ett mål följer det hemmainstansens schema för off-site-kopian till det målet. Hemmainstansen behåller säkerhetskopiorna efter sin egen regel för avsnittet under **Hur länge det bevaras**, eller efter målets regel där det har en.
 - **I nodens lista över körningar** visas de säkerhetskopieringar och återställningar som hemmainstansen startade som startade av hemmainstansen.
 
 ## Hålla koll på dina noder {#watch}
@@ -152,7 +151,7 @@ Hemmainstansen skickar ett larm per händelse via sina [aviseringskanaler](notif
 
 - **En säkerhetskopiering misslyckades**, till exempel *BombVault: vps-helsinki: backup failed*, med posten och orsaken. En senare säkerhetskopiering av den posten som lyckas avslutar händelsen.
 - **Noden går inte att nå**, till exempel *BombVault: vps-helsinki is out of reach*. Hemmainstansen väntar lika länge som den kortaste död mans knapp på nodens repositorier, 26 timmar om du inte ändrar det, eller 6 timmar medan noden ännu inte har något mål.
-- **En off-site-kopia misslyckades**, till exempel *BombVault: vps-helsinki: off-site copy failed*, när hemmainstansen inte kunde kopiera nodens säkerhetskopior till ett av sina lagringsmål. Nästa kopia som går igenom avslutar händelsen.
+- **En off-site-kopia misslyckades**, till exempel *BombVault: vps-helsinki: off-site copy failed*, när hemmainstansen inte kunde kopiera nodens säkerhetskopior till ett av sina mål. Nästa kopia som går igenom avslutar händelsen.
 
 Hemmainstansens mottagarövervakning tar också hand om varje repositorium för en nod, med en död mans knapp och en daglig `restic check` kl. 04:00, se [Mottagare och hämtare](offsite-recovery.md#receiver).
 

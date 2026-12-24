@@ -148,7 +148,7 @@ Skabelonen tilføjer `--add-host=host.docker.internal:host-gateway`, så contain
 
 ## Off-site-opsætning {#off-site-setup}
 
-Off-site-kopier går til **destinationer**. Åbn **Destinationer** fra dens indstillingsfelt (eller fæst den til sidepanelet) og vælg **Tilføj destination**. Se [Off-site og gendannelse](offsite-recovery.md) for det fulde forløb (sletningsbeskyttelse, tamper-test og DR-øvelser). Kort fortalt:
+Off-site-kopier går til **destinationer**. Åbn **Destinationer** fra dens indstillingsfelt (eller fæst den til sidepanelet) og vælg en flise under **Tilføj destination**. Se [Off-site og gendannelse](offsite-recovery.md) for det fulde forløb (sletningsbeskyttelse, tamper-test og DR-øvelser). Kort fortalt:
 
 - **Backends:** SMB/CIFS og WebDAV gennem rclone uden en værtsmontering, NFS (monter eksporten på værten og brug den som en lokal mappe), native restic-backends uden rclone (`s3:...`, `rest:http://host:8000/repo`, `sftp:user@host:/repo`) eller en hvilken som helst rclone-remote (`rclone:<remote>:<bucket>/path`). Backblaze B2 har ingen native backend her: nå det gennem dets S3-endpoint (`s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`) med nøgle-ID og applikationsnøgle som S3-legitimationsoplysninger.
 - **Adgangsoplysninger** gemmes krypteret som én liste af gemte adgangsoplysninger i kortet **Adgangsoplysninger** under **Indstillinger, Destinationer**. En stjerne markerer standarden, som bruges, hvor ingen adgangsoplysninger er valgt. En destinations egen side vælger dem, den bruger, i sit kort **Legitimationsoplysninger**. Se [Adgangsoplysninger](offsite-recovery.md#sign-ins).

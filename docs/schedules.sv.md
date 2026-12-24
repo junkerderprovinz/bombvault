@@ -40,7 +40,7 @@ Ett avsnitt kan lämna den totala säkerhetskopian och köras vid egen tid. Unde
 
 Ett avsnitt med en egen plan säkerhetskopieras inte igen i den totala säkerhetskopian, så ingenting säkerhetskopieras två gånger. Detsamma gäller en enskild post med en egen plan.
 
-**Externa kopior per avsnitt** fungerar på samma sätt för kopior. Som standard kopierar varje avsnitt till sina externa lagringsmål direkt efter varje säkerhetskopiering. **Undantag** ger ett avsnitt en egen kopieringsplan, till exempel så att VM:arna kopierar till Backblaze B2 först söndagsnätterna. Ett lagringsmåls eget kort **Kopiera** kan också sätta **När det kopieras**, se [Externa kopior](offsite-recovery.md#off-site-copies).
+**Externa kopior per avsnitt** fungerar på samma sätt för kopior. Som standard kopierar varje avsnitt till sina externa mål direkt efter varje säkerhetskopiering. **Undantag** ger ett avsnitt en egen kopieringsplan, till exempel så att VM:arna kopierar till Backblaze B2 först söndagsnätterna. Ett måls eget kort **Kopiera** kan också sätta **När det kopieras**, se [Externa kopior](offsite-recovery.md#off-site-copies).
 
 ## Schemalagda poster {#scheduled-entries}
 

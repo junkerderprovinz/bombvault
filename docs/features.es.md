@@ -45,6 +45,7 @@ Un breve catálogo de lo que hace BombVault. Cada línea enlaza con la página q
 - **Carpetas propias** en este servidor o en un destino. [La carpeta propia de una sección](offsite-recovery.md#own-folder)
 - **3-2-1 como un flujo** donde cada línea es un interruptor, y **destino por elemento**. [Destino por elemento](offsite-recovery.md#placement)
 - **Copias externas** a varios destinos por sección, con límites de ancho de banda, compresión, clases de almacenamiento frío y una ralentización mientras Plex hace streaming. [Copias externas](offsite-recovery.md#off-site-copies)
+- **Sin copias externas** para copias que deben quedarse en las instalaciones. [Copias externas](offsite-recovery.md#off-site-copies)
 - **Repositorios directos**, listados en **Se guarda directamente aquí**. [Repositorios directos](offsite-recovery.md#direct-repositories)
 - **Retención como línea de tiempo**: **Corto**, **Equilibrado**, **Largo** o **Valores propios** por destino, con reglas por sección. [Cuánto tiempo conservar](offsite-recovery.md#keep)
 - **Mover el historial de una sección**, y **Eliminar destino** con o sin sus copias. [Mover y eliminar](offsite-recovery.md#move-remove)

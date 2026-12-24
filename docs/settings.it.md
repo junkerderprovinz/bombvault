@@ -34,7 +34,7 @@ BombVault tiene l'aspetto sul server. Un browser che arriva per la prima volta l
 - **Destinazioni per sezione**: il flusso 3-2-1, in cui ogni linea è un interruttore, vedi [Valori predefiniti per sezione](offsite-recovery.md#placement-defaults).
 - **Repository**: repository creati per singoli elementi, vedi [Destinazioni per elemento](offsite-recovery.md#placement).
 - **Per quanto tempo conservare** mostra **Cosa rimuoverebbe la prossima esecuzione**, per repository e per elemento, prima che accada. Non cambia nulla e non blocca nulla, quindi risponde anche mentre gira un backup.
-- **Copie off-site**: una riga per sezione con **Prova connessione**, **Replica ora** e **Configura** o **Modifica**, vedi [Copie off-site](offsite-recovery.md#off-site-copies).
+- **Copie off-site**: una riga per sezione con **Prova connessione**, **Replica ora** e **Configura** o **Modifica**, e **Nessuna copia off-site** finché nessuna sezione copia off-site, vedi [Copie off-site](offsite-recovery.md#off-site-copies).
 - **Larghezza di banda off-site**: **Limite upload** e **Limite download** per ogni copia. 0 significa illimitato.
 
 La scheda **Streaming**, che abbassa il limite di upload mentre Plex, Jellyfin o Emby fanno streaming, sta nella pagina Destinazioni stessa.
@@ -107,5 +107,5 @@ Diverse cose richiedono una password di accesso, come il kit di ripristino e i d
 
 - **Versione**: la versione di BombVault e a che punto sono i suoi aggiornamenti. **Cerca aggiornamenti** chiede a GitHub la versione più recente. **Novità** conta le modifiche che non hai ancora visto e apre una finestra che le elenca. Se aspetta una versione più nuova, mostra invece le note di quella versione, e **Come aggiornare** apre [Aggiornare](getting-started.md#update).
 - **Componenti**: rclone, restic e GlimStone, nelle versioni che questa versione porta con sé. Ogni numero apre la versione più recente del suo progetto.
-- **Aiuto**: **Manuale** apre questa documentazione, e **Segnala bug** scarica uno ZIP ripulito per una issue su GitHub. **Riepilogo**, accanto, copia un breve testo da incollare nella issue. Richiede una password di accesso.
+- **Aiuto**: **Manuale** apre questa documentazione, e **Segnala bug** scarica uno ZIP ripulito per una issue su GitHub. Richiede una password di accesso.
 - **Informazioni**: il progetto, la sua licenza e come raggiungere l'autore.

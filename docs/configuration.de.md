@@ -148,7 +148,7 @@ Das Template fügt `--add-host=host.docker.internal:host-gateway` hinzu, damit d
 
 ## Off-site-Einrichtung {#off-site-setup}
 
-Off-site-Kopien gehen an **Speicherorte**. Öffne **Speicherorte** über seine Einstellungskachel (oder hefte es an die Seitenleiste) und wähle **Speicherort hinzufügen**. Siehe [Off-site und Wiederherstellung](offsite-recovery.md) für den ganzen Ablauf (Löschschutz, Manipulationstest und DR-Tests). Kurz gefasst:
+Off-site-Kopien gehen an **Speicherorte**. Öffne **Speicherorte** über seine Einstellungskachel (oder hefte es an die Seitenleiste) und wähle eine Kachel unter **Speicherort hinzufügen**. Siehe [Off-site und Wiederherstellung](offsite-recovery.md) für den ganzen Ablauf (Löschschutz, Manipulationstest und DR-Tests). Kurz gefasst:
 
 - **Backends:** SMB/CIFS und WebDAV über rclone ohne Host-Mount, NFS (mounte den Export auf dem Host und nutze ihn als lokalen Ordner), native restic-Backends ohne rclone (`s3:...`, `rest:http://host:8000/repo`, `sftp:user@host:/repo`) oder jedes rclone-Remote (`rclone:<remote>:<bucket>/path`). Backblaze B2 hat hier kein natives Backend: Erreiche es über seinen S3-Endpunkt (`s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`) mit der Schlüssel-ID und dem Application Key als S3-Zugangsdaten.
 - **Zugangsdaten** werden verschlüsselt gespeichert, als eine Liste gespeicherter Zugangsdaten in der Karte **Zugangsdaten** unter **Einstellungen, Speicherorte**. Ein Stern markiert die Vorgabe, die überall genutzt wird, wo keine gewählt ist. Die eigene Seite eines Speicherorts wählt in ihrer Karte **Zugangsdaten**, welche er nutzt. Siehe [Zugangsdaten](offsite-recovery.md#sign-ins).

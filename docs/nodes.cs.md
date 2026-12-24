@@ -48,7 +48,7 @@ Počítač funguje stejně, jen se dvěma rozdíly: zálohuje jen složky, takž
 
 Domovská instance je krabice s Unraidem jménem `tower`, na které běží [přijímací server](offsite-recovery.md#receiving-server). Reverzní proxy ho zveřejňuje jako `https://backup.tower.example.org`. Na VPS `vps-helsinki` běží Nextcloud a Caddy s daty pod `/srv/appdata`.
 
-1. Na VPS spusť BombVault s obecným souborem compose, se svazkem Host Data a `HOST_SOURCE_ROOT` nastavenými na `/srv/appdata` a s vlastním `APP_KEY`, viz [Jediné povinné nastavení](getting-started.md#the-one-required-setting). Port je navázaný na `127.0.0.1`, takže webové rozhraní zůstane mimo internet:
+1. Na VPS spusť BombVault s obecným souborem compose, se svazkem Host Data a `HOST_SOURCE_ROOT` nastavenými na `/srv/appdata` a bez `APP_KEY`, protože si vytvoří vlastní, viz [Klíč](getting-started.md#the-one-required-setting). Port je navázaný na `127.0.0.1`, takže webové rozhraní zůstane mimo internet:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@ Domovská instance je krabice s Unraidem jménem `tower`, na které běží [př
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

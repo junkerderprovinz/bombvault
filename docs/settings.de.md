@@ -34,7 +34,7 @@ BombVault hält das Aussehen auf dem Server. Ein Browser, der zum ersten Mal kom
 - **Speicherorte je Bereich**: der 3-2-1-Ablauf, in dem jede Zeile ein Schalter ist, siehe [Vorgaben pro Bereich](offsite-recovery.md#placement-defaults).
 - **Repositories**: Repositories, die für einzelne Einträge angelegt wurden, siehe [Zuordnung pro Eintrag](offsite-recovery.md#placement).
 - **Wie lange aufheben** zeigt **Was der nächste Lauf entfernen würde**, pro Repository und pro Eintrag, bevor es passiert. Dabei wird nichts geändert und nichts gesperrt, du bekommst die Antwort also auch, während eine Sicherung läuft.
-- **Off-site-Kopien**: eine Zeile pro Bereich mit **Verbindung testen**, **Jetzt replizieren** und **Einrichten** oder **Bearbeiten**, siehe [Off-site-Kopien](offsite-recovery.md#off-site-copies).
+- **Off-site-Kopien**: eine Zeile pro Bereich mit **Verbindung testen**, **Jetzt replizieren** und **Einrichten** oder **Bearbeiten**, dazu **Keine Off-site-Kopien**, solange kein Bereich off-site kopiert, siehe [Off-site-Kopien](offsite-recovery.md#off-site-copies).
 - **Off-site-Bandbreite**: **Upload-Limit** und **Download-Limit** für jede Kopie. 0 heißt unbegrenzt.
 
 Die Karte **Streaming**, die das Upload-Limit senkt, während Plex, Jellyfin oder Emby streamen, liegt auf der Seite Speicherorte selbst.
@@ -107,5 +107,5 @@ Mehreres braucht ein Login-Passwort, etwa das Recovery-Kit und Schlüsselhinterl
 
 - **Version**: die Version von BombVault und wie es um die Updates steht. **Nach Updates suchen** fragt GitHub nach dem neuesten Release. **Neuigkeiten** zählt die Änderungen, die du noch nicht gesehen hast, und öffnet ein Fenster, das sie auflistet. Wartet ein neueres Release, zeigt es stattdessen dessen Hinweise, und **Anleitung zum Update** öffnet [Update](getting-started.md#update).
 - **Komponenten**: rclone, restic und GlimStone mit den Versionen, die dieses Release mitbringt. Jede Nummer öffnet das neueste Release ihres Projekts.
-- **Hilfe**: **Handbuch** öffnet diese Dokumentation, und **Fehlerbericht** lädt eine bereinigte ZIP für ein GitHub-Issue herunter. **Zusammenfassung** daneben kopiert einen kurzen Text zum Einfügen ins Issue. Es braucht ein Login-Passwort.
+- **Hilfe**: **Handbuch** öffnet diese Dokumentation, und **Fehlerbericht** lädt eine bereinigte ZIP für ein GitHub-Issue herunter. Es braucht ein Login-Passwort.
 - **Über**: das Projekt, seine Lizenz und wie du den Autor erreichst.

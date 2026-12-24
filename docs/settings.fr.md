@@ -34,7 +34,7 @@ BombVault garde l'apparence sur le serveur. Un navigateur qui vient pour la prem
 - **Destinations par section** : le flux 3-2-1, où chaque ligne est un interrupteur, voir [Valeurs par défaut par section](offsite-recovery.md#placement-defaults).
 - **Dépôts** : les dépôts créés pour des éléments isolés, voir [Destinations par élément](offsite-recovery.md#placement).
 - **Durée de conservation** montre **Ce que la prochaine exécution supprimerait**, par dépôt et par élément, avant que cela arrive. Cela ne change rien et ne verrouille rien, la réponse vient donc même pendant qu'une sauvegarde tourne.
-- **Copies hors site** : une ligne par section avec **Tester la connexion**, **Répliquer maintenant** et **Configurer** ou **Modifier**, voir [Copies hors site](offsite-recovery.md#off-site-copies).
+- **Copies hors site** : une ligne par section avec **Tester la connexion**, **Répliquer maintenant** et **Configurer** ou **Modifier**, et **Pas de copies hors site** tant qu'aucune section ne copie hors site, voir [Copies hors site](offsite-recovery.md#off-site-copies).
 - **Bande passante hors site** : **Limite d'envoi** et **Limite de téléchargement** pour chaque copie. 0 veut dire illimité.
 
 La carte **Streaming**, qui abaisse la limite d'envoi pendant que Plex, Jellyfin ou Emby diffusent, se trouve sur la page Destinations elle-même.
@@ -107,5 +107,5 @@ Plusieurs choses demandent un mot de passe de connexion, comme le kit de récup�
 
 - **Version** : la version de BombVault et où en sont ses mises à jour. **Rechercher des mises à jour** demande à GitHub la version la plus récente. **Nouveautés** compte les changements que vous n'avez pas encore vus et ouvre une fenêtre qui les liste. Quand une version plus récente attend, elle montre à la place les notes de cette version, et **Comment mettre à jour** ouvre [Mettre à jour](getting-started.md#update).
 - **Composants** : rclone, restic et GlimStone, dans les versions que cette version embarque. Chaque numéro ouvre la version la plus récente de son projet.
-- **Aide** : **Manuel** ouvre cette documentation, et **Rapport de bug** télécharge un ZIP expurgé pour un ticket GitHub. **Résumé**, à côté, copie un court texte à coller dans le ticket. Il demande un mot de passe de connexion.
+- **Aide** : **Manuel** ouvre cette documentation, et **Rapport de bug** télécharge un ZIP expurgé pour un ticket GitHub. Il demande un mot de passe de connexion.
 - **À propos** : le projet, sa licence et comment joindre l'auteur.

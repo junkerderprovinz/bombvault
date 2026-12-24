@@ -48,7 +48,7 @@
 
 מופע הבית הוא תיבת Unraid בשם `tower` שמריצה את [שרת המקלט](offsite-recovery.md#receiving-server). reverse proxy מפרסם אותו בתור `https://backup.tower.example.org`. ה-VPS `vps-helsinki` מריץ Nextcloud ו-Caddy, והנתונים שלהם תחת `/srv/appdata`.
 
-1. ב-VPS מפעילים את BombVault עם קובץ ה-compose הכללי, כשהכרך Host Data ו-`HOST_SOURCE_ROOT` מוגדרים ל-`/srv/appdata` ויש לו `APP_KEY` משלו, ראו [ההגדרה היחידה הנדרשת](getting-started.md#the-one-required-setting). הפורט קשור ל-`127.0.0.1`, כך שממשק הרשת נשאר מחוץ לאינטרנט:
+1. ב-VPS מפעילים את BombVault עם קובץ ה-compose הכללי, כשהכרך Host Data ו-`HOST_SOURCE_ROOT` מוגדרים ל-`/srv/appdata` ובלי `APP_KEY`, כי הוא יוצר אחד משלו, ראו [המפתח](getting-started.md#the-one-required-setting). הפורט קשור ל-`127.0.0.1`, כך שממשק הרשת נשאר מחוץ לאינטרנט:
 
     ```yaml
     services:
@@ -62,7 +62,6 @@
           - /var/run/docker.sock:/var/run/docker.sock
           - /srv/appdata:/host/user
         environment:
-          APP_KEY: "<64 hex characters>"
           PLATFORM: generic
           HOST_SOURCE_ROOT: /srv/appdata
         ports:

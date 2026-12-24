@@ -148,7 +148,7 @@ De template voegt `--add-host=host.docker.internal:host-gateway` toe zodat de co
 
 ## Off-site instellen {#off-site-setup}
 
-Off-site-kopieën gaan naar **bestemmingen**. Open **Bestemmingen** via zijn instellingentegel (of zet hem vast in de zijbalk) en kies **Bestemming toevoegen**. Zie [Off-site en herstel](offsite-recovery.md) voor de volledige werkwijze (bescherming tegen verwijderen, sabotagetest en DR-oefeningen). In het kort:
+Off-site-kopieën gaan naar **bestemmingen**. Open **Bestemmingen** via zijn instellingentegel (of zet hem vast in de zijbalk) en kies een tegel onder **Bestemming toevoegen**. Zie [Off-site en herstel](offsite-recovery.md) voor de volledige werkwijze (bescherming tegen verwijderen, sabotagetest en DR-oefeningen). In het kort:
 
 - **Backends:** SMB/CIFS en WebDAV via rclone zonder host-mount, NFS (mount de export op de host en gebruik hem als lokale map), native restic-backends zonder rclone (`s3:...`, `rest:http://host:8000/repo`, `sftp:user@host:/repo`), of elke rclone-remote (`rclone:<remote>:<bucket>/path`). Backblaze B2 heeft hier geen native backend: bereik het via zijn S3-eindpunt (`s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`) met de sleutel-ID en de applicatiesleutel als S3-inloggegevens.
 - **Inloggegevens** worden versleuteld opgeslagen, als één lijst met opgeslagen inloggegevens in de kaart **Inloggegevens** onder **Instellingen, Bestemmingen**. Een ster markeert de standaard, die wordt gebruikt waar geen inlog is gekozen. De eigen pagina van een bestemming kiest in zijn kaart **Inloggegevens** welke hij gebruikt. Zie [Inloggegevens](offsite-recovery.md#sign-ins).

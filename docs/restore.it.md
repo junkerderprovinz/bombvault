@@ -115,6 +115,8 @@ Nella pagina Ripristino scegli gli elementi come scegli le righe nell'elenco Bac
 
 Ogni elemento viene verificato come un ripristino singolo, e poi girano uno dopo l'altro. Ogni riga mostra come è andato il suo: **In attesa**, **In esecuzione**, **Ripristinato**, **Fallito** o **Lasciato fuori**. **Ferma dopo questo** lascia finire il ripristino in corso e non ne avvia altri. La chiavetta flash arriva come ZIP da scaricare, e i dataset ZFS e l'auto-backup vengono ripristinati uno alla volta.
 
+Quando alcuni elementi sono falliti o sono stati fermati, **Riprova i falliti** li elenca e avvia un nuovo ripristino solo di quelli, dagli stessi backup e con le stesse scelte. Se il backup di un elemento non c'è più, rifiuta e indica l'elemento. Il pulsante compare anche nei dettagli di un'esecuzione del genere nella cronologia, e un nuovo tentativo che fallisce ancora offre la stessa cosa.
+
 ![Ripristino di più elementi: una riga per elemento con il suo avanzamento.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Ripristino di più elementi: una riga per elemento con il suo avanzamento.](assets/screenshots/restore/several-light.png#only-light)
 

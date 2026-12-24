@@ -148,7 +148,7 @@ Template thêm `--add-host=host.docker.internal:host-gateway` để container c�
 
 ## Thiết lập off-site {#off-site-setup}
 
-Các bản sao off-site đi tới **đích sao lưu**. Mở **Đích sao lưu** từ ô cài đặt của nó (hoặc ghim vào thanh bên) và chọn **Thêm đích**. Xem [Off-site & khôi phục](offsite-recovery.md) để biết quy trình đầy đủ (bảo vệ chống xóa, kiểm tra can thiệp và diễn tập DR). Tóm tắt:
+Các bản sao off-site đi tới **đích sao lưu**. Mở **Đích sao lưu** từ ô cài đặt của nó (hoặc ghim vào thanh bên) và chọn một ô dưới **Thêm đích**. Xem [Off-site & khôi phục](offsite-recovery.md) để biết quy trình đầy đủ (bảo vệ chống xóa, kiểm tra can thiệp và diễn tập DR). Tóm tắt:
 
 - **Backend:** SMB/CIFS và WebDAV qua rclone không cần gắn kết trên máy chủ, NFS (gắn export trên máy chủ và dùng như thư mục cục bộ), các backend restic gốc không cần rclone (`s3:...`, `rest:http://host:8000/repo`, `sftp:user@host:/repo`), hoặc bất kỳ rclone remote nào (`rclone:<remote>:<bucket>/path`). Backblaze B2 ở đây không có backend gốc: hãy dùng điểm cuối S3 của nó (`s3:https://s3.<region>.backblazeb2.com/<bucket>/<path>`) với ID khóa và khóa ứng dụng làm thông tin xác thực S3.
 - **Thông tin đăng nhập** được lưu mã hóa, dưới dạng một danh sách các thông tin đăng nhập đã lưu trong thẻ **Thông tin đăng nhập** dưới **Cài đặt, Đích sao lưu**. Một ngôi sao đánh dấu mặc định, được dùng ở bất cứ nơi nào không chọn thông tin đăng nhập. Trang riêng của một đích chọn cái nó dùng trong thẻ **Thông tin đăng nhập** của nó. Xem [Thông tin đăng nhập](offsite-recovery.md#sign-ins).

@@ -115,6 +115,8 @@ Na stronie Przywracanie wybieraj elementy tak jak wiersze na liście Kopie zapas
 
 Każdy element jest sprawdzany tak jak pojedyncze przywracanie, a potem idą jeden po drugim. Każdy wiersz pokazuje, jak poszło jemu: **Czeka**, **W toku**, **Przywrócono**, **Niepowodzenie** albo **Pominięto**. **Zatrzymaj po tej** pozwala skończyć trwające przywracanie i nie startuje kolejnych. Dysk flash przychodzi jako ZIP do pobrania, a zbiory danych ZFS i autokopia są przywracane po jednym.
 
+Gdy niektóre elementy się nie udały albo zostały zatrzymane, **Ponów nieudane** je wymienia i uruchamia nowe przywracanie tylko dla nich, z tych samych kopii i z tymi samymi wyborami. Jeśli kopii jakiegoś elementu już nie ma, odmawia i podaje jego nazwę. Przycisk jest też w szczegółach takiego przebiegu w historii, a ponowna próba, która znowu się nie uda, proponuje to samo.
+
 ![Przywracanie kilku elementów: jeden wiersz na element z jego postępem.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Przywracanie kilku elementów: jeden wiersz na element z jego postępem.](assets/screenshots/restore/several-light.png#only-light)
 

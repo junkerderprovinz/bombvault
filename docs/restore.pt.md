@@ -115,6 +115,8 @@ Na página Restauração, escolhe entradas como escolhes linhas na lista de Back
 
 Cada entrada é verificada como numa restauração única, e depois correm uma a seguir à outra. Cada linha mostra como correu a sua: **À espera**, **Em curso**, **Restaurado**, **Falhou** ou **Deixado de fora**. **Parar depois desta** deixa a restauração em curso terminar e não inicia mais nenhuma. A unidade flash vem como um ZIP para transferir, e os conjuntos de dados ZFS e o auto-backup são restaurados um de cada vez.
 
+Quando algumas entradas falharam ou foram paradas, **Tentar de novo os que falharam** lista-as e inicia uma nova restauração só dessas, a partir dos mesmos backups e com as mesmas escolhas. Se o backup de uma entrada já não existir, recusa e indica a entrada. O botão também aparece nos detalhes de uma execução dessas no histórico, e uma nova tentativa que volte a falhar oferece o mesmo.
+
 ![Restaurar várias entradas: uma linha por entrada com o seu progresso.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Restaurar várias entradas: uma linha por entrada com o seu progresso.](assets/screenshots/restore/several-light.png#only-light)
 

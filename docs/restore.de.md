@@ -115,6 +115,8 @@ Wähle auf der Seite Wiederherstellung Einträge so, wie du Zeilen in der Liste 
 
 Jeder Eintrag wird so geprüft wie eine einzelne Wiederherstellung, und dann laufen sie nacheinander. Jede Zeile zeigt, wie ihre eigene verlief: **Wartet**, **Läuft**, **Wiederhergestellt**, **Fehlgeschlagen** oder **Ausgelassen**. **Nach diesem anhalten** lässt die laufende Wiederherstellung fertig werden und startet keine weitere. Der Flash kommt als ZIP zum Herunterladen, und ZFS-Datasets und die Selbstsicherung werden einzeln wiederhergestellt.
 
+Sind einige Einträge fehlgeschlagen oder wurden sie angehalten, listet **Fehlgeschlagene wiederholen** sie auf und startet eine neue Wiederherstellung nur für diese, aus denselben Sicherungen und mit derselben Auswahl. Ist die Sicherung eines Eintrags weg, lehnt es ab und nennt den Eintrag. Der Knopf steht auch in den Details so eines Laufs im Verlauf, und schlägt ein neuer Versuch wieder fehl, bietet er dasselbe noch einmal an.
+
 ![Mehrere Einträge wiederherstellen: eine Zeile pro Eintrag mit ihrem Fortschritt.](assets/screenshots/restore/several-dark.png#only-dark)
 ![Mehrere Einträge wiederherstellen: eine Zeile pro Eintrag mit ihrem Fortschritt.](assets/screenshots/restore/several-light.png#only-light)
 
