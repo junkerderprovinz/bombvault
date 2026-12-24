@@ -46,14 +46,15 @@ test("the navigation offers what one computer needs and nothing a server has", a
   await expect(nav.getByRole("link", { name: t("desktop.navBackup"), exact: true })).not.toHaveAttribute("aria-current", "page");
 });
 
-test("the phone's bar holds the backups, restore and settings", async ({ page }, testInfo) => {
+test("the phone's bar holds what one computer needs, with the settings behind the gear", async ({ page }, testInfo) => {
   test.skip(!testInfo.project.name.startsWith("mobile"), "the bar is the phone's");
   await open(page, "/backups");
-  const bar = page.getByRole("navigation").last();
-  for (const key of ["desktop.navBackup", "nav.restore", "nav.settings"]) {
+  const bar = page.getByTestId("bottom-nav");
+  for (const key of ["desktop.navBackup", "nav.restore", "storage.title", "instances.title"]) {
     await expect(bar.getByRole("link", { name: t(key) })).toBeVisible();
   }
-  await expect(bar.getByRole("link", { name: t("nav.overview") })).toHaveCount(0);
+  await expect(bar.getByRole("link")).toHaveCount(4);
+  await expect(page.locator(".glim-page-head").getByRole("link", { name: t("nav.settings") })).toBeVisible();
   expect((await overflow(page)).pan).toBe(0);
 });
 
@@ -163,7 +164,7 @@ test("the instances page keeps its pairing action at the foot of the window, whe
 test("a computer on its own joins a server with the server's twelve words and keeps its plan", async ({ page }) => {
   const calls = await open(page, "/instances");
   const self = page.locator('[data-instance="self"]');
-  await expect(self.locator("[data-card-kind]")).toHaveText(`${t("mcp.kindDesktop")} · Windows 11`);
+  await expect(self.locator(".glim-eyebrow")).toHaveText(`${t("mcp.kindDesktop")} · Windows 11`);
   await expect(self).toContainText("Arbeitslaptop");
   await expect(self.getByRole("button", { name: t("desk.join") })).toHaveCount(0);
   await page.getByRole("button", { name: t("pairing.title"), exact: true }).click();
@@ -192,7 +193,7 @@ test("a computer on its own joins a server with the server's twelve words and ke
   await page.goto("/instances");
   const tower = page.locator('[data-instance="member:m-tower"]');
   await expect(tower.locator("[data-planned-by]")).toHaveAttribute("data-planned-by", "here");
-  await expect(tower.locator("[data-card-kind]")).toContainText("Unraid 7.2");
+  await expect(tower.locator(".glim-eyebrow")).toContainText("Unraid 7.2");
   expect(calls.joined).toEqual(["orbit velvet canyon timber lemon harvest river embark pilot meadow copper abandon", PHRASE]);
   expect((await overflow(page)).pan).toBe(0);
 });

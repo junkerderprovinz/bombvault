@@ -149,7 +149,7 @@ async function expectOn(dot: Locator, marked: Locator): Promise<void> {
 }
 
 /** Expects a dot on a row of the navigation: after the row's name and level
- *  with it in the rail, on the glyph's corner in the phone's bar. */
+ *  with it in the rail, on the glyph's corner on a phone. */
 async function expectOnRow(dot: Locator, link: Locator, phone: boolean): Promise<void> {
   await expect(dot).toBeVisible();
   const target = phone ? link.locator("svg").first() : link.locator(":scope > span").first();
@@ -170,12 +170,13 @@ test("a dot leads from the navigation over the settings tile to the change, and 
   await stage(page);
   await openUpdated(page, "/dashboard");
 
-  // The entry in the rail, or its slot in the phone's bar.
+  // The entry in the rail, or the gear in the phone's head.
   const settings = phone
-    ? page.getByRole("navigation", { name: "Mobile navigation" }).locator('a[href="/settings"]')
+    ? page.locator('.glim-page-head a[href="/settings"]')
     : page.locator('a[href="/settings"]').first();
   const fromNavigation = page.locator(`[data-new-dot="way"][aria-label*="${VERSION_NEWS}"][aria-label*="${WEEK_NEWS}"]`);
-  await expectOnRow(fromNavigation, settings, phone);
+  if (phone) await expectOn(fromNavigation, settings);
+  else await expectOnRow(fromNavigation, settings, false);
   await expect(fromNavigation).toHaveAttribute("aria-label", /^This way to \d+ changes:/);
 
   await fromNavigation.click();

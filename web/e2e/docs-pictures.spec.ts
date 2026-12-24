@@ -193,8 +193,8 @@ picture("getting-started/settings-rail", DESKTOP, async (page) => {
 
 picture("getting-started/phone-more", PHONE, async (page) => {
   await overview(page);
-  await page.getByTestId("bottom-nav").getByRole("button", { name: t("nav.more") }).click();
-  await expect(page.getByTestId("more-sheet")).toBeInViewport({ ratio: 1 });
+  await page.locator('.glim-page-head a[href$="/settings"]').click();
+  await expect(page.locator(".glim-settings-nav").first()).toBeVisible();
 });
 
 picture(
@@ -518,7 +518,7 @@ picture("nodes/overview-card", DESKTOP, async (page) => {
   await stageNodes(page);
   await overview(page);
   const nodes = page.getByTestId("overview-nodes");
-  await expect(nodes.locator("[data-node]")).toHaveCount(3);
+  await expect(nodes.locator(".glim-status-summary-need").first()).toBeVisible();
   return nodes.locator("xpath=ancestor::*[@data-grid-block][1]");
 });
 

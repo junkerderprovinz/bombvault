@@ -52,12 +52,16 @@ test("the desktop app lists its images beside the folders", async ({ page }, tes
   await expect(page.getByTestId("desktop-sidebar").getByRole("link", { name: t("desktop.navBackup"), exact: true })).toHaveClass(/glim-active/);
 });
 
-test("the Restore page lists the images and writes one back", async ({ page }) => {
+test("the Restore page lists the images and writes one back", async ({ page }, testInfo) => {
   await open(page, "/restore");
   await page.getByTestId("restore-backups").getByRole("button", { name: /Windows/ }).click();
   await expect(page).toHaveURL(/\/disks\/restore\?/);
   expect(new URL(page.url()).searchParams.get("set")).toBe(SYSTEM_SET);
-  await page.getByRole("button", { name: t("common.backTo").replace("{page}", t("nav.restore")) }).click();
+  const phone = testInfo.project.name.startsWith("mobile");
+  await (phone
+    ? page.locator(".glim-page-head").getByRole("link", { name: "Back" })
+    : page.getByRole("button", { name: t("common.backTo").replace("{page}", t("nav.restore")) })
+  ).click();
   await expect(page).toHaveURL(/\/restore$/);
 });
 
