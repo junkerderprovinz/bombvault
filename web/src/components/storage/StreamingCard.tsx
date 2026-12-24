@@ -3,6 +3,7 @@ import { MultiSelect } from "@glimstone/react/MultiSelect";
 import { RateField } from "../RateField";
 import { MAX_TRAFFIC_KIB, MIN_TRAFFIC_KIB } from "../../lib/api";
 import { useT } from "../../lib/i18n";
+import { useIsDesktop } from "../../lib/useMediaQuery";
 import { useStreaming, type StreamingNumberKey, type StreamingState } from "../../lib/useStreaming";
 import { Card, ToggleRow } from "../../pages/settings/shared";
 import { UnitField } from "../glim-local/UnitField";
@@ -20,6 +21,7 @@ const NUMBER_FIELDS: { key: StreamingNumberKey; label: "streaming.threshold" | "
  *  throttle is off. */
 function StreamingFields({ state }: { state: StreamingState }) {
   const { t, lang } = useT();
+  const isDesktop = useIsDesktop();
   const { cfg, candidates, setNumber, setServers } = state;
   if (!cfg) return null;
 
@@ -29,6 +31,39 @@ function StreamingFields({ state }: { state: StreamingState }) {
     ...candidates.map((c) => ({ value: c.name, label: c.hostNetwork ? `${c.name} (${t("streaming.hostNetwork")})` : c.name })),
     ...gone.map((name) => ({ value: name, label: `${name} (${t("containers.notInstalled")})` })),
   ];
+
+  const numbers = NUMBER_FIELDS.map(({ key, label, hint, min, max }) => {
+    const field = {
+      value: cfg[key],
+      disabled: off,
+      onChange: (n: number) => setNumber(key, Math.min(max, Math.max(min, n))),
+    };
+    const control =
+      key === "holdMin" ? (
+        <UnitField {...field} min={min} max={max} label={t(label)} unit={t("unitFields.unitMin")} />
+      ) : (
+        <RateField {...field} aria-label={t(label)} />
+      );
+    if (!isDesktop)
+      return (
+        <SettingRow key={key} label={t(label)} hint={t(hint)}>
+          {control}
+        </SettingRow>
+      );
+    return (
+      <div
+        key={key}
+        data-search-row={t(label)}
+        className="flex min-w-fit max-w-full flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-(--radius-nested) bg-stone-surface2 px-3 py-2"
+      >
+        <span className="flex items-center gap-1.5 text-sm text-stone-text">
+          {t(label)}
+          <InfoBubble tip={t(hint)} />
+        </span>
+        <span className="ms-auto">{control}</span>
+      </div>
+    );
+  });
 
   return (
     <>
@@ -47,34 +82,7 @@ function StreamingFields({ state }: { state: StreamingState }) {
         </div>
       </SettingRow>
 
-      <div className="flex flex-wrap gap-2">
-        {NUMBER_FIELDS.map(({ key, label, hint, min, max }) => {
-          const field = {
-            value: cfg[key],
-            disabled: off,
-            onChange: (n: number) => setNumber(key, Math.min(max, Math.max(min, n))),
-          };
-          return (
-            <div
-              key={key}
-              data-search-row={t(label)}
-              className="flex min-w-fit max-w-full flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-(--radius-nested) bg-stone-surface2 px-3 py-2 max-md:basis-full"
-            >
-              <span className="flex items-center gap-1.5 text-sm text-stone-text">
-                {t(label)}
-                <InfoBubble tip={t(hint)} />
-              </span>
-              <span className="ms-auto">
-                {key === "holdMin" ? (
-                  <UnitField {...field} min={min} max={max} label={t(label)} unit={t("unitFields.unitMin")} />
-                ) : (
-                  <RateField {...field} aria-label={t(label)} />
-                )}
-              </span>
-            </div>
-          );
-        })}
-      </div>
+      {isDesktop ? <div className="flex flex-wrap gap-2">{numbers}</div> : numbers}
     </>
   );
 }
