@@ -398,8 +398,10 @@ test("an empty overview card and an empty settings list show the same GlimStone 
   const shape = (empty: Locator) =>
     empty.evaluate((el) => ({
       kind: el.className,
-      parts: [...el.children].map((c) => `${c.tagName.toLowerCase()}.${c.className}`),
-      glyph: el.querySelector(".glim-empty-glyph svg") !== null,
+      // A list draws a house picture, or its own where none fits.
+      picture: el.querySelector(":scope > :is(.glim-empty-art, .glim-empty-glyph):first-child svg") !== null,
+      titled: el.querySelector(":scope > .glim-empty-title") !== null,
+      parts: el.children.length,
       controls: el.querySelectorAll("button, a, input").length,
       height: Math.round(el.getBoundingClientRect().height),
       fits: el.scrollWidth <= el.clientWidth,
@@ -417,8 +419,9 @@ test("an empty overview card and an empty settings list show the same GlimStone 
 
   expect(overview).toEqual({
     kind: "glim-empty",
-    parts: ["span.glim-empty-glyph", "p.glim-empty-title"],
-    glyph: true,
+    picture: true,
+    titled: true,
+    parts: 2,
     controls: 0,
     height: overview.height,
     fits: true,

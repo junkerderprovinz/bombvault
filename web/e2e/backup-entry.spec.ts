@@ -592,9 +592,11 @@ test("a folder set skips files over the size its edit window sets", async ({ pag
   const dialog = page.getByRole("dialog", { name: "Ordner-Set bearbeiten" });
   const size = dialog.getByRole("spinbutton", { name: "Dateien überspringen, die größer sind als" });
   await expect(size).toHaveValue("2");
-  await expect(dialog.getByRole("radio", { name: "GB" })).toHaveAttribute("aria-checked", "true");
+  const unit = dialog.getByRole("combobox", { name: "Dateien überspringen, die größer sind als" });
+  await expect(unit).toHaveText(/GB/);
   await size.fill("300");
-  await dialog.getByRole("radio", { name: "MB" }).click();
+  await unit.click();
+  await page.getByRole("option", { name: "MB" }).click();
   await dialog.getByRole("button", { name: "Speichern" }).click();
   await expect.poll(() => saved.length, { timeout: 5000 }).toBe(1);
   expect(saved[0]).toMatchObject({ maxFileSize: 300 * MB });
@@ -609,7 +611,7 @@ test("the size limit keeps its field and unit inside the edit window @ phone", a
   const width = page.viewportSize()!.width;
   for (const control of [
     dialog.getByRole("spinbutton", { name: "Dateien überspringen, die größer sind als" }),
-    dialog.getByRole("radio", { name: "GB" }),
+    dialog.getByRole("combobox", { name: "Dateien überspringen, die größer sind als" }),
   ]) {
     await control.scrollIntoViewIfNeeded();
     const box = (await control.boundingBox())!;
