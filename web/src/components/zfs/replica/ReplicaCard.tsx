@@ -214,8 +214,8 @@ export function ReplicaCard({ itemId, name }: { itemId: string; name: string }) 
         <SettingRow
           label={t("zfs.replica.target")}
           hint={`${t("zfs.replica.targetHint")} ${t("zfs.replica.targetKindHint")}`}
+          status={hasTarget && <ReplicaStatePill replica={view} running={running} peerName={shownName} />}
         >
-          {hasTarget && <ReplicaStatePill replica={view} running={running} peerName={shownName} />}
           <SelectField
             label={t("zfs.replica.target")}
             value={targetId(view.target)}

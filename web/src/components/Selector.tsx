@@ -557,6 +557,8 @@ export function Selector(props: SelectorProps) {
       // A pixel over, so rounding cannot leave the last segment short of room.
       const row = segmentsWidth && segmentsWidth + gap * (count - 1) + 1;
       const next: SelectorLayout = { ...fits, pinned, row, hug: row && row + inset };
+      // What the labels need side by side, for the row the strip stands in.
+      el.dataset.stripRoom = String(Math.ceil(oneLine.reduce((sum, w) => sum + w, inset + gap * (count - 1) + 1)));
       if (sameLayout(last, next)) return;
       last = next;
       setLayout(next);

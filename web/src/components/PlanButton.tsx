@@ -43,11 +43,11 @@ export function PlanButton({
             <IconSchedules />
           </span>
           <span className="sr-only">{label}: </span>
-          <span className="block min-w-0 truncate first-letter:uppercase">{text}</span>
+          <span className="block min-w-0 truncate leading-normal first-letter:uppercase">{text}</span>
           <SelectArrow />
         </>
       }
-      triggerClassName="glim-btn min-w-0 max-w-full gap-2 bg-stone-surface2 px-3 text-stone-text hover:bg-hover"
+      triggerClassName="glim-plan-btn glim-btn min-w-0 max-w-full gap-2 bg-stone-surface2 px-3 text-stone-text hover:bg-hover"
       panelClassName="p-4 max-w-[min(94vw,36rem)]"
     >
       <CadenceBuilder label={label} value={value} onChange={onChange} modes={modes} hueIndex={hueIndex} />

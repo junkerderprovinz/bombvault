@@ -142,6 +142,14 @@ export function HomeAssistantRows() {
       <SettingRow
         label={t("ha.title")}
         hint={t("ha.hint")}
+        status={
+          form !== null &&
+          !failure && (
+            <Badge tone={connected ? "ok" : "neutral"} size="small">
+              {t(connected ? "ha.statusConnected" : saved?.enabled ? "ha.statusConnecting" : "ha.statusOff")}
+            </Badge>
+          )
+        }
         note={
           failed ? (
             t("ha.loadFailed")
@@ -152,16 +160,7 @@ export function HomeAssistantRows() {
           ) : undefined
         }
       >
-        {form !== null && (
-          <>
-            {!failure && (
-              <Badge tone={connected ? "ok" : "neutral"} size="small">
-                {t(connected ? "ha.statusConnected" : saved?.enabled ? "ha.statusConnecting" : "ha.statusOff")}
-              </Badge>
-            )}
-            <Toggle hideLabel label={t("ha.enable")} checked={form.enabled} onChange={toggle} disabled={busy} />
-          </>
-        )}
+        {form !== null && <Toggle hideLabel label={t("ha.enable")} checked={form.enabled} onChange={toggle} disabled={busy} />}
       </SettingRow>
       {form?.enabled && (
         <div key={shake} className={`flex flex-col py-3 ps-4 ${shake ? "glim-shake" : ""}`}>

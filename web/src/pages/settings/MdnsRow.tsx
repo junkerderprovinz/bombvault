@@ -44,26 +44,31 @@ export function MdnsRow() {
   }
 
   return (
-    <SettingRow label={t("mdns.enable")} hint={t("mdns.hint")} note={problem}>
+    <SettingRow
+      label={t("mdns.enable")}
+      hint={t("mdns.hint")}
+      status={
+        state !== null &&
+        !problem && (
+          <Badge tone={state.running ? "ok" : "neutral"} size="small" wrap>
+            {state.running
+              ? t("mdns.statusOn").replace("{url}", state.url)
+              : t(state.enabled ? "mdns.statusStarting" : "mdns.statusOff")}
+          </Badge>
+        )
+      }
+      note={problem}
+    >
       {state !== null && (
-        <>
-          {!problem && (
-            <Badge tone={state.running ? "ok" : "neutral"} size="small" wrap>
-              {state.running
-                ? t("mdns.statusOn").replace("{url}", state.url)
-                : t(state.enabled ? "mdns.statusStarting" : "mdns.statusOff")}
-            </Badge>
-          )}
-          <Toggle
-            key={shake}
-            hideLabel
-            label={t("mdns.enable")}
-            checked={state.enabled}
-            onChange={(v) => void toggle(v)}
-            disabled={busy}
-            className={shake ? "glim-shake" : ""}
-          />
-        </>
+        <Toggle
+          key={shake}
+          hideLabel
+          label={t("mdns.enable")}
+          checked={state.enabled}
+          onChange={(v) => void toggle(v)}
+          disabled={busy}
+          className={shake ? "glim-shake" : ""}
+        />
       )}
     </SettingRow>
   );

@@ -432,19 +432,22 @@ export function McpServerCard({
 
         {!failed && (
           <Rows>
-            <SettingRow label={t("mcp.statusLabel")}>
-              <Badge tone={working > 0 ? "ok" : "neutral"} wrap>
-                {data === null
-                  ? t("folder.loading")
-                  : working > 0
-                    ? t("mcp.statusOn", working)
-                    : oauthActive
-                      ? t("mcp.statusOAuthOnly")
-                      : keys.length > 0
-                        ? t("mcp.statusNoneWorks")
-                        : t("mcp.statusOff")}
-              </Badge>
-            </SettingRow>
+            <SettingRow
+              label={t("mcp.statusLabel")}
+              status={
+                <Badge tone={working > 0 ? "ok" : "neutral"} size="small" wrap>
+                  {data === null
+                    ? t("folder.loading")
+                    : working > 0
+                      ? t("mcp.statusOn", working)
+                      : oauthActive
+                        ? t("mcp.statusOAuthOnly")
+                        : keys.length > 0
+                          ? t("mcp.statusNoneWorks")
+                          : t("mcp.statusOff")}
+                </Badge>
+              }
+            />
           </Rows>
         )}
 

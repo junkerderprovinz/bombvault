@@ -779,6 +779,36 @@
   height: calc(var(--btn-h) - 0.4rem);
 }
 
+/* The fields of a card or a window share one width beside their labels, or all
+   stand under them (lib/fieldRows.ts). While a row is read, its label and its
+   control have the width their content asks for. */
+[data-field-row][data-reading] > :first-child {
+  flex: none;
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+}
+[data-field-row][data-reading] > :first-child > :not(:first-child) { display: none; }
+[data-field-row][data-reading] > [data-row-control] {
+  flex: none;
+  flex-wrap: nowrap;
+  width: max-content;
+  max-width: none;
+}
+[data-row-control][data-shared] { flex: none; }
+[data-field-row][data-stacked] > :first-child { flex: 1 0 100%; }
+[data-field-row][data-stacked] > [data-row-control] { flex: 1 0 100%; }
+[data-field-row][data-stacked] [data-strip-room] { min-width: 100%; }
+[data-row-fill] {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+[data-row-fill="line"] { flex: 1 1 0; }
+/* A schedule wider than its sentence reads from the start, like a select. */
+.glim-plan-btn[data-row-fill] { justify-content: flex-start; }
+.glim-plan-btn[data-row-fill] > :last-child { margin-inline-start: auto; }
+
 /* Behind a strip's dropdown its segments go. The display above is unlayered
    and would otherwise outrank the Selector's hiding utility. */
 [data-listed] > .glim-seg,
@@ -1433,6 +1463,12 @@
 /* Tailwind v4 defaults borders to currentcolor; this keeps v3's gray-200 for
    elements that rely on the default. */
 @layer base {
+  /* Arabic letters reach below the line a Latin face sets, and a line that cuts
+     its overflow would take their dots away. */
+  [dir="rtl"] .truncate {
+    padding-block: 0.15em;
+    margin-block: -0.15em;
+  }
   *,
   ::after,
   ::before,
@@ -3450,8 +3486,8 @@ a.glim-version-number {
   justify-content: flex-start;
 }
 .glim-form-rows .glim-form-row > :nth-child(2) > span.flex { justify-content: flex-start; }
-.glim-form-rows .glim-form-row > :nth-child(2):is(input, textarea, .relative),
-.glim-form-rows .glim-form-row > :nth-child(2) > :is(input, textarea, .relative) { width: 100%; }
+.glim-form-rows .glim-form-row > :nth-child(2):is(input, textarea, .relative, [data-scope="select"][data-part="trigger"]),
+.glim-form-rows .glim-form-row > :nth-child(2) > :is(input, textarea, .relative, [data-scope="select"][data-part="trigger"]) { width: 100%; }
 /* A field's suggested values stand on the step card's surface, so they take
    the fields' step to read as choices. */
 .glim-form-rows [data-examples] > .bg-stone-surface2:not(:hover) { background-color: var(--stone-surface3); }
@@ -3503,6 +3539,7 @@ a.glim-version-number {
   gap: 1.5rem;
   min-height: 0;
   overflow-y: auto;
+  .glim-form-rows [data-strip-room] { min-width: 100%; }
 }
 .glim-pick-section {
   display: flex;

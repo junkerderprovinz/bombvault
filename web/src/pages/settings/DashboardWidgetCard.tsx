@@ -92,6 +92,13 @@ export function DashboardWidgetCard({
         <SettingRow
           label={t("settings.widgetToken")}
           hint={tokenSet && !token ? `${t("settings.widgetAccess")} ${t("settings.widgetUrlOnce")}` : t("settings.widgetAccess")}
+          status={
+            !tokenSet && (
+              <Badge tone="neutral" size="small">
+                {t("settings.widgetNoToken")}
+              </Badge>
+            )
+          }
         >
           {tokenSet ? (
             <>
@@ -113,19 +120,14 @@ export function DashboardWidgetCard({
               />
             </>
           ) : (
-            <>
-              <Badge tone="neutral" size="small">
-                {t("settings.widgetNoToken")}
-              </Badge>
-              <Button
-                key={`g${shake.generate ?? 0}`}
-                label={t("settings.widgetGenerate")}
-                labelKey="settings.widgetGenerate"
-                onClick={() => void handleGenerate()}
-                disabled={busy}
-                className={shake.generate ? "glim-shake" : ""}
-              />
-            </>
+            <Button
+              key={`g${shake.generate ?? 0}`}
+              label={t("settings.widgetGenerate")}
+              labelKey="settings.widgetGenerate"
+              onClick={() => void handleGenerate()}
+              disabled={busy}
+              className={shake.generate ? "glim-shake" : ""}
+            />
           )}
         </SettingRow>
         {widgetUrl && (

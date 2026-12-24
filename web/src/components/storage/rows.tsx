@@ -1,8 +1,9 @@
 // The rows every list and card in the app is made of: a setting with its
 // control, and the sections of a storage location that hold a setting for
 // themselves.
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode, type Ref } from "react";
 import type { FollowedSetting, OffsiteDomain, StorageLocation, StorageLocationSection } from "../../lib/api";
+import { watchFieldRow } from "../../lib/fieldRows";
 import { useT } from "../../lib/i18n";
 import { DOMAIN_LABEL, canFollow, deviating } from "../../lib/storageLocations";
 import { Button } from "../Button";
@@ -49,6 +50,7 @@ export function SettingRow({
   glyph,
   hint,
   htmlFor,
+  status,
   note,
   narrow,
   as: Tag = "div",
@@ -65,6 +67,8 @@ export function SettingRow({
   hint?: string;
   /** The id of the field the label names. */
   htmlFor?: string;
+  /** The setting's state as a Badge, under the label. */
+  status?: ReactNode;
   /** What the control cannot say itself, under the label. */
   note?: ReactNode;
   /** The control is small enough to stay beside any label, which wraps instead. */
@@ -77,8 +81,12 @@ export function SettingRow({
   /** The control. A row without one only says something. */
   children?: ReactNode;
 }) {
+  const row = useRef<HTMLElement>(null);
+  useLayoutEffect(() => watchFieldRow(row.current!), []);
   return (
     <Tag
+      ref={row as Ref<HTMLDivElement & HTMLLIElement>}
+      data-field-row=""
       data-search-row={label}
       data-new={newId}
       data-needs-decision={attention ? "true" : undefined}
@@ -98,13 +106,12 @@ export function SettingRow({
             ))}
           {hint && <InfoBubble tip={hint} />}
         </span>
-        {note && <div className="flex flex-col gap-1 text-xs text-stone-textMuted wrap-break-word">{note}</div>}
+        {status && <div className="mt-0.5 flex">{status}</div>}
+        {note && <div data-row-note className="flex flex-col gap-1 text-xs text-stone-textMuted wrap-break-word">{note}</div>}
       </div>
-      {/* A selector wraps by the room this box has, so on a phone the box takes
-          all the row leaves it, beside the label or under it. In the box a
-          selector is as tall as a field (index.css). */}
+      {/* In this box a selector is as tall as a field (index.css). */}
       {children && (
-        <div data-row-control className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2 max-md:has-[[aria-orientation=horizontal]]:grow">
+        <div data-row-control className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-2">
           {children}
         </div>
       )}
