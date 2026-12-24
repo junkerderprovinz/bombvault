@@ -3467,6 +3467,48 @@ a.glim-version-number {
 .glim-window.glim-pick-window--form,
 .glim-window.glim-form-window { max-width: 48rem; }
 
+/* An empty card keeps its button at the end on a phone too, where the button
+   stands once the card has entries. */
+.glim-empty:not(.glim-card) + .glim-empty-foot { justify-content: flex-end; }
+
+/* On a phone a GlimStone window is the sheet BottomSheet draws for the app's
+   own ones: the whole screen, its title in the flow and its buttons in a foot
+   that stays at the bottom. */
+@media (max-width: 47.99rem) {
+  .glim-modal-backdrop:has(> .glim-window) { padding: 0; }
+  .glim-modal-card.glim-window {
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    background-color: var(--surface-overlay);
+  }
+  .glim-window > .glim-window-title,
+  .glim-window > .glim-window-body,
+  .glim-window > .glim-modal-foot {
+    padding-inline: max(1rem, var(--safe-area-left)) max(1rem, var(--safe-area-right));
+  }
+  .glim-window > .glim-window-title { padding-block: 0.75rem; }
+  .glim-window > .glim-window-title > .glim-badge {
+    position: static;
+    max-width: 100%;
+    translate: none;
+    transform: none;
+  }
+  .glim-window > .glim-window-body {
+    flex: 1;
+    padding-block: 0.25rem 1rem;
+  }
+  .glim-window > .glim-modal-foot {
+    margin: 0;
+    padding-block: 0.75rem calc(0.75rem + var(--safe-area-bottom));
+    background-color: var(--stone-sidebar);
+  }
+  .glim-window > .glim-modal-foot > .glim-window-actions { flex: 1; }
+  .glim-window > .glim-modal-foot > .glim-window-actions > * { flex-grow: 1; }
+}
+
 /* The fields of a form in a window: one row each, the label in a column of one
    width at the start and the control at the end, so the controls line up on
    one edge. A long label wraps inside its column. On a phone the label stands

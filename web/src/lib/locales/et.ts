@@ -1096,7 +1096,7 @@ const et: Partial<Translations> = {
   "notify.notifyOnUpdate": "Teavita konteineri uuendusest",
   "notify.notifyOnUpdateHint": "Kui „uuenda pärast varundust” tõstab konteineri uuemale tõmmisele, saada sõnum, et saaksid kontrollida, kas see ikka töötab. Käivitub iga uuendatud konteineri kohta (uuendused on haruldased).",
   "notify.unraid": "Unraidi teavitused",
-  "notify.unraidHint": "Saadab Unraidi enda teavitussüsteemi (mis võib edastada Pushoverile, e-postile, Discordile, …). Töötab SSH-ühenduse kaudu jaotisest Seaded, Integratsioonid, Hosti SSH, seega peab võti olema seal lubatud, kuid libvirt/VM-id pole vajalikud (ignoreeri „libvirt not reachable” tulemust, kui VM-e ei varunda). Kasuta kontrollimiseks allpool Saada test.",
+  "notify.unraidHint": "Saadab Unraidi enda teavitussüsteemi (mis võib edastada Pushoverile, e-postile, Discordile, …). Töötab SSH-ühenduse kaudu jaotisest Seaded, Integratsioonid, Hosti SSH, seega peab võti olema seal lubatud, kuid libvirt/VM-id pole vajalikud.",
   "notify.unraidPlatformMismatch": "BombVault tuvastas selle hosti kui „{platform}”, mitte Unraidi. Unraidi teavitused jäävad väljas isegi selle lülitiga sees. Kui see on Unraidi host, kontrolli, et hosti /boot oleks konteineris seotud kausta /host/boot külge (vaata BombVaulti Unraidi malli), ja käivita konteiner uuesti.",
   "notify.unraidOffOnPlatformSetting": "PLATFORM määrab selle hosti platvormiks „{platform}”, seega jäävad Unraidi teavitused välja ka selle lülitiga sees.",
   "notify.unraidOffOnTrueNAS": "See host kasutab TrueNAS-i, seega jäävad Unraidi teavitused välja ka selle lülitiga sees.",

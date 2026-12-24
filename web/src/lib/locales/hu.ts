@@ -974,7 +974,7 @@ const hu: Partial<Translations> = {
   "notify.healthchecks": "Ping URL",
   "notify.healthchecksLifecycle": "A Healthchecks minden biztonsági mentésről tud az elejétől a végéig, sikerül vagy sem, így az ellenőrzés zöld marad, amíg minden rendben van.",
   "notify.unraid": "Unraid-értesítések",
-  "notify.unraidHint": "Küldés az Unraid saját értesítési rendszerébe (amely továbbíthat Pushoverre, e-mailre, Discordra, …). A Beállítások, Integrációk, Gazdagép SSH SSH-kapcsolatán keresztül fut, ezért a kulcsot ott engedélyezni kell, de a libvirt/VMs nem szükséges (hagyd figyelmen kívül a „libvirt not reachable” eredményt, ha nem mentesz VMs-t). Az ellenőrzéshez használd a lenti „Teszt küldése” gombot.",
+  "notify.unraidHint": "Küldés az Unraid saját értesítési rendszerébe (amely továbbíthat Pushoverre, e-mailre, Discordra, …). A Beállítások, Integrációk, Gazdagép SSH SSH-kapcsolatán keresztül fut, ezért a kulcsot ott engedélyezni kell, de a libvirt/VMs nem szükséges.",
   "notify.unraidPlatformMismatch": "A BombVault ezt a hosztot \"{platform}\" típusúnak érzékelte, nem Unraidnek. Az Unraid-értesítések így kikapcsolva maradnak, még ha ez a kapcsoló be is van kapcsolva. Ha ez valóban Unraid hoszt, ellenőrizd, hogy a host /boot útvonala be van-e kötve (bind-mount) a konténeren belül a /host/boot alá (lásd a BombVault Unraid sablonját), majd indítsd újra a konténert.",
   "notify.unraidOffOnPlatformSetting": "A PLATFORM ezt a hosztot \"{platform}\" platformra állítja, ezért az Unraid-értesítések kikapcsolva maradnak, még ha ez a beállítás be is van kapcsolva.",
   "notify.unraidOffOnTrueNAS": "Ez a hoszt TrueNAS-t futtat, ezért az Unraid-értesítések kikapcsolva maradnak, még ha ez a beállítás be is van kapcsolva.",

@@ -1096,7 +1096,7 @@ const ms: Partial<Translations> = {
   "notify.notifyOnUpdate": "Beritahu apabila bekas dikemas kini",
   "notify.notifyOnUpdateHint": "Apabila \"kemas kini selepas sandaran\" menaik taraf bekas kepada imej yang lebih baharu, hantar mesej supaya anda boleh mengesahkan ia masih berfungsi. Tercetus bagi setiap bekas yang dikemas kini (kemas kini jarang berlaku).",
   "notify.unraid": "Pemberitahuan Unraid",
-  "notify.unraidHint": "Menghantar ke sistem pemberitahuan Unraid sendiri (yang boleh meneruskan ke Pushover, e-mel, Discord, …). Berjalan melalui sambungan SSH daripada Tetapan, Integrasi, SSH hos, jadi kunci mesti dibenarkan di sana, tetapi libvirt/VM tidak diperlukan (abaikan keputusan \"libvirt not reachable\" jika anda tidak menyandarkan VM). Gunakan Hantar ujian di bawah untuk menyemak.",
+  "notify.unraidHint": "Menghantar ke sistem pemberitahuan Unraid sendiri (yang boleh meneruskan ke Pushover, e-mel, Discord, …). Berjalan melalui sambungan SSH daripada Tetapan, Integrasi, SSH hos, jadi kunci mesti dibenarkan di sana, tetapi libvirt/VM tidak diperlukan.",
   "notify.unraidPlatformMismatch": "BombVault mengesan hos ini sebagai \"{platform}\", bukan Unraid. Pemberitahuan Unraid kekal mati walaupun suis ini dihidupkan. Jika ini sebenarnya hos Unraid, semak sama ada /boot hos telah bind-mount ke /host/boot di dalam bekas (lihat templat Unraid BombVault) dan mulakan semula bekas.",
   "notify.unraidOffOnPlatformSetting": "PLATFORM menetapkan hos ini sebagai \"{platform}\", jadi pemberitahuan Unraid kekal mati walaupun suis ini dihidupkan.",
   "notify.unraidOffOnTrueNAS": "Hos ini menjalankan TrueNAS, jadi pemberitahuan Unraid kekal mati walaupun suis ini dihidupkan.",

@@ -971,7 +971,7 @@ const pt: Partial<Translations> = {
   "notify.healthchecks": "URL de ping",
   "notify.healthchecksLifecycle": "O Healthchecks fica a saber de cada backup do início ao fim, com ou sem sucesso, para que a verificação fique verde enquanto tudo está bem.",
   "notify.unraid": "Notificações do Unraid",
-  "notify.unraidHint": "Enviar para o sistema de notificações do próprio Unraid (que pode encaminhar para Pushover, e-mail, Discord, …). Funciona pela conexão SSH de Definições, Integrações, SSH do anfitrião, então a chave precisa estar autorizada ali, mas libvirt/VMs não são necessários (ignora um resultado “libvirt not reachable” se não fazes backup de VMs). Para verificar, usa “Enviar teste” abaixo.",
+  "notify.unraidHint": "Enviar para o sistema de notificações do próprio Unraid (que pode encaminhar para Pushover, e-mail, Discord, …). Funciona pela conexão SSH de Definições, Integrações, SSH do anfitrião, então a chave precisa estar autorizada ali, mas libvirt/VMs não são necessários.",
   "notify.unraidPlatformMismatch": "O BombVault detetou este host como \"{platform}\", não como Unraid. As notificações do Unraid permanecem desativadas mesmo com esta opção ativada. Se este for realmente um host Unraid, verifica se o /boot do host está montado (bind-mount) em /host/boot dentro do contêiner (consulta o template Unraid do BombVault) e reinicia o contêiner.",
   "notify.unraidOffOnPlatformSetting": "PLATFORM define este host como \"{platform}\", por isso as notificações do Unraid permanecem desativadas mesmo com esta opção ativada.",
   "notify.unraidOffOnTrueNAS": "Este host executa o TrueNAS, por isso as notificações do Unraid permanecem desativadas mesmo com esta opção ativada.",

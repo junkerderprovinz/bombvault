@@ -435,6 +435,8 @@ function ChannelRow({
   const { confirm, confirmDialog } = useConfirm();
   const check = useChannelTest(c, t);
   const title = c.name?.trim() || t(KIND_LABEL[c.kind]);
+  const editTitle = t("common.editTitle").replace("{name}", () => title);
+  const hint = KIND_HINT[c.kind];
   const target = channelTarget(c);
   const status = check.outcome ?? (c.enabled ? t(ON_LABEL[c.on || "failure"]) : t("notify.statusOff"));
 
@@ -473,7 +475,15 @@ function ChannelRow({
       </ConnectionRow>
       {editing && (
         <Window
-          title={t("common.editTitle").replace("{name}", () => title)}
+          title={editTitle}
+          drawn={
+            hint && (
+              <>
+                {editTitle}
+                <InfoBubble tip={tLtr(t, hint)} onAccent />
+              </>
+            )
+          }
           text={{ cancel: t("common.cancel"), close: t("common.close") }}
           actions={[check.action]}
           start={check.start}
@@ -513,10 +523,11 @@ function AddChannelWindow({
 }) {
   const check = useChannelTest(channel, t);
   const [picked, setPicked] = useState<string>();
+  const hint = channel && KIND_HINT[channel.kind];
   return (
     <PickerWindow
       title={t("notify.add")}
-      hint={t("notify.channelsHint")}
+      hint={hint ? tLtr(t, hint) : t("notify.channelsHint")}
       {...channelPicker(t, lang, desktop)}
       text={{
         search: t("notify.search"),
@@ -568,7 +579,6 @@ function ChannelForm({
   platformSet: boolean;
 }) {
   const title = c.name?.trim() || t(KIND_LABEL[c.kind]);
-  const hint = KIND_HINT[c.kind];
   const shakeOf = (path: string) => shake[`${c.id}:${path}`];
   const shook = (path: string) => (shakeOf(path) ? "glim-shake" : "");
   // A section added as an exception keeps its row while its URL is still blank.
@@ -922,7 +932,6 @@ function ChannelForm({
 
   return (
     <div data-channel-form={c.id} className="glim-form-rows flex flex-col gap-2">
-      {hint && <p className="text-xs text-stone-textSub">{tLtr(t, hint)}</p>}
       {loose.map((p) => (
         <p key={`${p.field}:${p.code}`} className="text-xs text-statusFail">
           {t(problemKey(p.code))}
