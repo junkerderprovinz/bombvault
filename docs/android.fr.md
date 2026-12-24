@@ -32,28 +32,41 @@ BombVault essaie la connexion avant d'enregistrer quoi que ce soit, si bien qu'u
 
 ### Applis, dossiers et plans {#plans}
 
-Sous **Sauvegarder**, vous choisissez les applis et les dossiers, et si les réseaux Wi-Fi enregistrés du téléphone sont inclus. Le plan principal sauvegarde tout selon votre horaire, uniquement en Wi-Fi ou uniquement en charge si vous le souhaitez. Vous pouvez ajouter vos propres plans pour des applis, des dossiers ou des réseaux Wi-Fi, et un plan qui supprime les sauvegardes des applis désinstallées depuis longtemps. La tuile **Sauvegarder maintenant** des réglages rapides lance une sauvegarde sans ouvrir l'application.
+Sous **Sauvegarder**, vous choisissez les applis et les dossiers, et ce que vous voulez inclure d'autre du téléphone : les réseaux Wi-Fi enregistrés, les SMS, le journal d'appels et les contacts. Le plan principal sauvegarde tout selon l'horaire que vous définissez. Si vous le souhaitez, il attend le Wi-Fi, le chargeur ou une batterie assez chargée. Vous pouvez ajouter vos propres plans pour des applis, des dossiers ou le téléphone, et un plan qui supprime les sauvegardes des applis désinstallées depuis longtemps. La tuile **Sauvegarder maintenant** des réglages rapides lance une sauvegarde sans ouvrir l'application.
 
-Avec root, les autorisations de chaque appli sont sauvegardées aussi. Touchez une appli dans la liste pour laisser les siennes de côté. Les applis fournies avec le téléphone, les SMS, les contacts et le journal d'appels ne sont pas sauvegardés.
+Avec root, les autorisations de chaque appli sont sauvegardées aussi. Touchez une appli dans la liste pour laisser les siennes de côté. Les applis fournies avec le téléphone ne sont pas sauvegardées. BombVault se laisse aussi de côté, ses réglages rejoignent la sauvegarde d'eux-mêmes.
+
+Les SMS, le journal d'appels et les contacts demandent aussi root, car l'appli ne demande aucune de ces autorisations à Android. Les SMS reçus et envoyés sont sauvegardés, mais pas les images ni les autres pièces jointes. Les contacts liés à un compte, comme Google, reviennent avec sa synchronisation, BombVault ne prend donc que ceux qui existent uniquement sur le téléphone. Les groupes de contacts ne sont pas repris.
+
+Les trois dernières sauvegardes de chaque appli et toutes les sauvegardes d'un dossier sont conservées jusqu'à ce que vous choisissiez votre propre nombre dans le plan. Dans **Historique**, vous pouvez écrire une note sur une sauvegarde et la protéger. Une sauvegarde protégée reste, quel que soit le nombre.
+
+Quand une sauvegarde échoue ou prend du retard, BombVault vous prévient par une notification. Vous pouvez désactiver chaque type de notification dans les réglages de l'appli, sous Apparence. Si vos sauvegardes vont sur une clé ou une carte qui n'est pas branchée, une sauvegarde prévue attend et démarre dans la minute une fois que vous l'avez branchée.
+
+Avec root, BombVault arrête une appli pendant qu'il lit ses données, pour que rien ne change en cours de route. À partir d'Android 13, l'appli garde ses alarmes et ses tâches planifiées. Sur les versions plus anciennes, Android les retient jusqu'à ce que vous rouvriez l'appli, alors ouvrez-y une fois votre messagerie et votre réveil après une sauvegarde.
 
 ### Accès {#access}
 
 **Réglages, Accès** montre ce que BombVault peut faire sur le téléphone :
 
 - **Tous les fichiers :** sans cet accès, BombVault ne voit pas vos dossiers. Android ouvre la page où vous l'accordez.
-- **Root :** Android ne laisse aucune appli lire les données d'une autre, donc sans root seules les applis elles-mêmes sont sauvegardées. Avec root s'y ajoutent leurs réglages, leurs comptes et leurs parties, ainsi que les réseaux Wi-Fi. Votre gestionnaire root vous demande une fois, et la même page permet de désactiver root. Certains gestionnaires root, comme APatch et KernelSU, ne demandent rien. Autorisez d'abord BombVault dans leur liste d'applis.
+- **Root :** Android ne laisse aucune appli lire les données d'une autre, donc sans root seules les applis elles-mêmes sont sauvegardées. Avec root s'y ajoutent leurs réglages, leurs comptes et leurs parties, ainsi que les réseaux Wi-Fi, les SMS, le journal d'appels et les contacts. Votre gestionnaire root vous demande une fois, et la même page permet de désactiver root. Certains gestionnaires root, comme APatch et KernelSU, ne demandent rien. Autorisez d'abord BombVault dans leur liste d'applis.
 - **Shizuku :** installe les applis restaurées sans root et sans vous demander pour chacune. Vous le lancez vous-même après chaque redémarrage du téléphone. L'appli liste les éditions au choix et ouvre celle que vous choisissez. La dernière version de [Shizuku](https://shizuku.rikka.app/download/) lui-même date de mai 2025. Les forks encore maintenus, comme [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) et [celui de HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), fonctionnent aussi et conviennent mieux aux versions récentes d'Android.
 - **Optimisation de la batterie :** désactivez-la pour BombVault, sinon Android risque d'arrêter une sauvegarde la nuit.
+- **Règles d'arrière-plan du téléphone :** les téléphones Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung et Asus ont leurs propres règles pour les applis en arrière-plan. Le bouton vous y emmène. Autorisez BombVault, sinon une sauvegarde planifiée pourrait ne pas démarrer.
 
 ### Clé de récupération {#key}
 
-La clé se compose de douze mots. Écrivez-les sur papier sous **Réglages, Clé de récupération** et gardez la feuille en lieu sûr. Sans eux, personne ne peut ouvrir la sauvegarde une fois le téléphone perdu, pas même vous.
+La clé se compose de douze mots. Écrivez-les sur papier sous **Réglages, Clé de récupération** et gardez la feuille en lieu sûr. Sans eux, personne ne peut ouvrir la sauvegarde une fois le téléphone perdu, pas même vous. Avant de cocher ce point, l'appli vous demande trois des mots.
 
 ### Restaurer {#restore}
 
 Sous **Restaurer**, vous choisissez une sauvegarde et récupérez tout, toutes les applis, tous les dossiers ou des éléments isolés. Vous décidez quelles parties d'une appli reviennent et si elles vont à leur place d'origine ou dans un dossier de votre choix. Sans root, Android vous interroge pour chaque appli qu'il installe, sauf si Shizuku tourne.
 
-Avec root, vous pouvez aussi reprendre l'identifiant d'appareil des applis. L'interface d'Android redémarre alors une fois à la fin.
+Les données d'une appli reviennent exactement telles qu'elles ont été sauvegardées, et ce que l'appli a enregistré depuis est perdu. Les fichiers des dossiers partagés d'une appli, comme les images d'une messagerie, restent. Les réseaux Wi-Fi reviennent à partir d'Android 11. Les SMS, les appels et les contacts s'ajoutent à ce qui se trouve sur le téléphone, et rien n'apparaît en double.
+
+Si une appli ne fonctionne pas sur ce téléphone, BombVault le dit avant que vous commenciez. Quand vous réinstallez une appli qui a encore des données dans une sauvegarde, une notification propose de les récupérer. Il faut root pour cela.
+
+Avec root, vous pouvez aussi reprendre l'identifiant d'appareil des applis. Le téléphone redémarre alors une fois à la fin.
 
 ### Passer à un nouveau téléphone {#move}
 
@@ -105,7 +118,7 @@ Un certificat auto-signé est approuvé une fois, par son empreinte SHA-256. L'a
 
 ## Le téléphone sur la page Instances {#instances}
 
-Le téléphone obtient sa propre carte sur la page Instances de chaque serveur du groupe, marquée comme application Android et portant le nom que le téléphone a dans les réglages d'Android. Elle n'a pas de fiche de protection, puisque le téléphone garde ses propres sauvegardes pour lui. **Supprimer** la retire de la page et met fin à sa session sur-le-champ, tout comme la désactivation de **Interroger cette instance** sous **Surveillance** dans ses détails. Le téléphone connaît toujours les mots, il réapparaît donc quand son application s'ouvre, mais désactivé, et il n'obtient aucune session tant que personne ne l'active. Pour un téléphone perdu, supprimez sa carte sur chaque serveur, ou faites **Quitter le groupe** sur chaque instance et appairez-les de nouveau avec de nouveaux mots.
+Le téléphone obtient sa propre carte sur la page Instances de chaque serveur du groupe, marquée comme application Android et portant le nom que le téléphone a dans les réglages d'Android. Elle n'a pas de fiche de protection, puisque le téléphone garde ses propres sauvegardes pour lui. **Supprimer** la retire de la page et met fin à sa session sur-le-champ, tout comme la désactivation de **Interroger cette instance** sous **Surveillance** dans ses détails. **Supprimer** retire aussi l'accès que le téléphone a reçu pour le serveur récepteur de ce serveur. Ses sauvegardes y restent, et dès que vous réactivez le téléphone, il peut se connecter au serveur récepteur depuis son aperçu. Un téléphone simplement désactivé garde cet accès. Le téléphone connaît toujours les mots, il réapparaît donc quand son application s'ouvre, mais désactivé, et il n'obtient aucune session tant que personne ne l'active. Pour un téléphone perdu, supprimez sa carte sur chaque serveur, ou faites **Quitter le groupe** sur chaque instance et appairez-les de nouveau avec de nouveaux mots. Quitter le groupe retire aussi l'accès de tous ses téléphones aux serveurs récepteurs.
 
 Un téléphone appairé avant la version 10.0.0 commence à signer ses appels lors de sa première visite après la mise à jour, et chaque serveur garde la première clé qu'il reçoit pour ce téléphone. Si quelqu'un d'autre qui connaît les mots du groupe arrive le premier pendant que le téléphone est hors ligne, ce serveur refuse alors le téléphone, et l'application ne peut plus l'ouvrir via le relais. Pour y remédier, connectez-vous à ce serveur dans un navigateur, choisissez **Oublier la clé** sur la carte du téléphone dans la page Instances, puis **Confirmer l'oubli**, et rouvrez l'application. Le serveur prend la clé propre du téléphone à son prochain appel. Si le téléphone est de nouveau refusé, quelqu'un d'autre a les mots : faites **Quitter le groupe** sur chaque instance et appairez-les de nouveau avec de nouveaux mots, comme pour un téléphone perdu.
 
@@ -121,7 +134,7 @@ La roue dentée ouvre les réglages de l'application. En plus du lieu de stockag
 - **Verrouillage de l'appli :** demande le verrouillage de l'écran à l'ouverture de l'application, par empreinte ou visage si vous le souhaitez, et de nouveau après le délai que vous choisissez.
 - **Tuile « Sauvegarder maintenant » :** ajoute la tuile aux réglages rapides.
 - **Sauvegarde des réglages :** enregistre vos instances et les réglages de l'application dans un fichier et les récupère. Avec un mot de passe, tout le fichier est chiffré et peut contenir vos identifiants. Avant de remplacer quoi que ce soit, l'application montre ce que contient le fichier. La carte **Sauvegardes automatiques** écrit toute seule un tel fichier tous les quelques jours et en garde autant que vous le voulez.
-- **Infos :** la version, **Nouveautés**, les composants et un **Rapport de bug** à copier en cas de problème. Il ne contient ni adresse, ni nom, ni phrase.
+- **Infos :** la version, **Nouveautés**, les composants et un **Rapport de bug** à enregistrer sous forme de fichier ZIP en cas de problème. Il ne contient ni mot de passe, ni clé, ni phrase.
 
 L'application parle la langue de votre téléphone.
 

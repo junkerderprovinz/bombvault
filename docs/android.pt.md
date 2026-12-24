@@ -32,28 +32,41 @@ O BombVault experimenta a ligação antes de guardar seja o que for, por isso um
 
 ### Aplicações, pastas e planos {#plans}
 
-Em **Backup** escolhes as aplicações e as pastas, e se as redes Wi-Fi guardadas do telemóvel também vão. O plano principal guarda tudo segundo o teu horário e, se quiseres, só com Wi-Fi ou só a carregar. Podes acrescentar planos teus para aplicações, pastas ou redes Wi-Fi, e um que apaga os backups de aplicações que removeste há muito tempo. O bloco **Fazer backup agora** nas definições rápidas inicia um backup sem abrires a aplicação.
+Em **Backup** escolhes as aplicações e as pastas, e o que mais do telemóvel vai também: as redes Wi-Fi guardadas, as SMS, o registo de chamadas e os contactos. O plano principal guarda tudo segundo o horário que definires. Se quiseres, espera pelo Wi-Fi, pelo carregador ou por bateria suficiente. Podes acrescentar planos teus para aplicações, pastas ou o telemóvel, e um que apaga os backups de aplicações que removeste há muito tempo. O bloco **Fazer backup agora** nas definições rápidas inicia um backup sem abrires a aplicação.
 
-Com root, as permissões de cada aplicação também são guardadas. Toca numa aplicação da lista se quiseres deixar as dela de fora. As aplicações que já vinham no telemóvel, as SMS, os contactos e o registo de chamadas não entram no backup.
+Com root, as permissões de cada aplicação também são guardadas. Toca numa aplicação da lista se quiseres deixar as dela de fora. As aplicações que já vinham no telemóvel não entram no backup. O BombVault também se deixa de fora, as suas definições vão no backup por si.
+
+As SMS, o registo de chamadas e os contactos também precisam de root, porque a aplicação não pede ao Android nenhuma destas permissões. As mensagens de texto recebidas e enviadas são guardadas, mas as imagens e outros anexos não. Os contactos que pertencem a uma conta, como a Google, voltam com a sincronização dela, por isso o BombVault só leva os que existem apenas no telemóvel. Os grupos de contactos ficam de fora.
+
+Os três últimos backups de cada aplicação e todos os backups de uma pasta são mantidos até escolheres um número teu no plano. Em **Histórico** podes escrever uma nota num backup e protegê-lo. Um backup protegido fica, diga o número o que disser.
+
+Quando um backup falha ou está atrasado, o BombVault avisa-te com uma notificação. Podes desligar cada tipo de notificação nos ajustes da aplicação, em Aparência. Se os teus backups vão para uma pen ou um cartão que não está ligado, um backup previsto espera e começa no espaço de um minuto depois de o ligares.
+
+Com root, o BombVault para uma aplicação enquanto lê os seus dados, para que nada mude a meio. No Android 13 e posteriores a aplicação mantém os seus alarmes e tarefas agendadas. Em versões mais antigas o Android retém-nos até voltares a abrir a aplicação, por isso abre lá uma vez a tua aplicação de mensagens e o despertador depois de um backup.
 
 ### Acesso {#access}
 
 **Ajustes, Acesso** mostra o que o BombVault pode fazer no telemóvel:
 
 - **Todos os arquivos:** sem este acesso, o BombVault não vê as tuas pastas. O Android abre a página onde o concedes.
-- **Root:** o Android não deixa nenhuma aplicação ler os dados de outra, por isso sem root só as próprias aplicações são guardadas. Com root vêm também as suas definições, contas e jogos guardados, e ainda as redes Wi-Fi. O teu gestor de root pergunta-te uma vez, e na mesma página podes voltar a desligar o root. Alguns gestores de root, como o APatch e o KernelSU, não perguntam. Permite primeiro o BombVault na lista de aplicações deles.
+- **Root:** o Android não deixa nenhuma aplicação ler os dados de outra, por isso sem root só as próprias aplicações são guardadas. Com root vêm também as suas definições, contas e jogos guardados, e ainda as redes Wi-Fi, as SMS, o registo de chamadas e os contactos. O teu gestor de root pergunta-te uma vez, e na mesma página podes voltar a desligar o root. Alguns gestores de root, como o APatch e o KernelSU, não perguntam. Permite primeiro o BombVault na lista de aplicações deles.
 - **Shizuku:** instala as aplicações restauradas sem root e sem te perguntar por cada uma. És tu que o inicias depois de cada reinício do telemóvel. A aplicação mostra as edições à escolha e abre a que escolheres. A última versão do próprio [Shizuku](https://shizuku.rikka.app/download/) é de maio de 2025. Os forks que continuam a ser mantidos, como o [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) e [o de HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), também funcionam e dão-se melhor com as versões mais recentes do Android.
 - **Otimização de bateria:** desliga-a para o BombVault, senão o Android pode parar um backup durante a noite.
+- **Regras de segundo plano do celular:** os telemóveis Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung e Asus têm regras próprias para aplicações em segundo plano. O botão leva-te até lá. Permite o BombVault, ou um backup agendado pode não começar.
 
 ### Chave de recuperação {#key}
 
-A chave são doze palavras. Escreve-as em papel em **Ajustes, Chave de recuperação** e guarda a folha num lugar seguro. Sem elas ninguém consegue abrir o backup quando o telemóvel se perder, nem sequer tu.
+A chave são doze palavras. Escreve-as em papel em **Ajustes, Chave de recuperação** e guarda a folha num lugar seguro. Sem elas ninguém consegue abrir o backup quando o telemóvel se perder, nem sequer tu. Antes de dar isto por feito, a aplicação pede-te três das palavras.
 
 ### Restaurar {#restore}
 
 Em **Restaurar** escolhes um backup e recuperas tudo, todas as aplicações, todas as pastas ou itens soltos. Tu decides que partes de uma aplicação voltam e se vão para o lugar original ou para uma pasta à tua escolha. Sem root, o Android pergunta-te por cada aplicação que instala, a não ser que o Shizuku esteja a correr.
 
-Com root também podes manter o ID do dispositivo das aplicações. A interface do Android reinicia-se então uma vez no fim.
+Os dados de uma aplicação voltam exatamente como foram guardados, e o que a aplicação guardou desde então perde-se. Os ficheiros nas pastas partilhadas de uma aplicação, como as imagens de uma aplicação de mensagens, ficam. As redes Wi-Fi voltam no Android 11 e posteriores. As SMS, as chamadas e os contactos juntam-se ao que está no telemóvel, e nada aparece duas vezes.
+
+Se uma aplicação não funcionar neste telemóvel, o BombVault diz isso antes de começares. Quando voltas a instalar uma aplicação que ainda tem dados num backup, uma notificação propõe trazê-los de volta. Isto precisa de root.
+
+Com root também podes manter o ID do dispositivo das aplicações. O telemóvel reinicia-se então uma vez no fim.
 
 ### Mudar para um telemóvel novo {#move}
 
@@ -105,7 +118,7 @@ Um certificado autoassinado é aceite uma vez pela sua impressão digital SHA-25
 
 ## O telemóvel na página Instâncias {#instances}
 
-O telemóvel recebe um cartão próprio na página Instâncias de cada servidor do grupo, marcado como aplicação Android e com o nome que o telemóvel tem nas definições do Android. Não tem scorecard porque o telemóvel guarda os seus próprios backups para si. **Remover** retira-o da página e termina logo a sua sessão, tal como desligar **Consultar esta instância** em **Monitorização** nos seus detalhes. O telemóvel continua a conhecer as palavras, por isso volta a aparecer quando a sua aplicação abre, mas desligado, e não recebe sessão até alguém o ligar. Para um telemóvel perdido, remove o seu cartão em cada servidor, ou faz **Sair do grupo** em cada instância e emparelha-as de novo com palavras novas.
+O telemóvel recebe um cartão próprio na página Instâncias de cada servidor do grupo, marcado como aplicação Android e com o nome que o telemóvel tem nas definições do Android. Não tem scorecard porque o telemóvel guarda os seus próprios backups para si. **Remover** retira-o da página e termina logo a sua sessão, tal como desligar **Consultar esta instância** em **Monitorização** nos seus detalhes. **Remover** retira também o acesso que o telemóvel recebeu para o servidor recetor deste servidor. Os backups dele ficam lá e, assim que voltares a ligar o telemóvel, ele pode iniciar sessão no servidor recetor a partir da sua visão geral. Se desligares um telemóvel, ele mantém esse acesso. O telemóvel continua a conhecer as palavras, por isso volta a aparecer quando a sua aplicação abre, mas desligado, e não recebe sessão até alguém o ligar. Para um telemóvel perdido, remove o seu cartão em cada servidor, ou faz **Sair do grupo** em cada instância e emparelha-as de novo com palavras novas. Sair do grupo retira também o acesso de todos os seus telemóveis aos servidores recetores.
 
 Um telemóvel emparelhado antes da 10.0.0 começa a assinar as suas chamadas na primeira visita depois da atualização, e cada servidor guarda a primeira chave que recebe para o telemóvel. Se outra pessoa que conhece as palavras do grupo chegar primeiro enquanto o telemóvel está offline, esse servidor passa a recusar o telemóvel, e a aplicação já não consegue abri-lo através do relay. Para resolver, inicia sessão nesse servidor num navegador, escolhe **Esquecer a chave** no cartão do telemóvel na página Instâncias e depois **Confirmar esquecimento**, e abre a aplicação de novo. O servidor fica com a chave própria do telemóvel na chamada seguinte. Se o telemóvel for recusado outra vez, outra pessoa tem as palavras: faz **Sair do grupo** em cada instância e emparelha-as de novo com palavras novas, como para um telemóvel perdido.
 
@@ -121,7 +134,7 @@ A roda dentada abre as definições da aplicação. Além do local de armazename
 - **Bloqueio do app:** pede o bloqueio de ecrã quando abres a aplicação, com impressão digital ou rosto se quiseres, e outra vez depois do tempo que escolheres.
 - **Bloco “Fazer backup agora”:** coloca o bloco nas definições rápidas.
 - **Backup das configurações:** guarda as tuas instâncias e as definições da aplicação num ficheiro e recupera-as. Com uma palavra-passe, todo o ficheiro é cifrado e pode conter os teus dados de acesso. Antes de substituir alguma coisa, a aplicação mostra o que o ficheiro contém. O cartão **Cópias automáticas** grava sozinho um ficheiro destes de poucos em poucos dias e guarda tantos quantos definires.
-- **Info:** a versão, **Novidades**, os componentes e um **Relatório de erros** para copiar quando algo corre mal. Não contém nenhum endereço, nome ou frase.
+- **Info:** a versão, **Novidades**, os componentes e um **Relatório de erros** para guardar como ficheiro ZIP quando algo corre mal. Não contém nenhuma palavra-passe, chave ou frase.
 
 A aplicação fala a língua do teu telemóvel.
 

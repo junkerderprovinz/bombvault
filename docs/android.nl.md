@@ -32,28 +32,41 @@ BombVault probeert de verbinding voordat het iets opslaat, dus een verkeerd adre
 
 ### Apps, mappen en plannen {#plans}
 
-Onder **Back-up** kies je de apps en mappen, en of de opgeslagen wifi-netwerken van de telefoon meegaan. Het hoofdplan maakt volgens jouw schema een back-up van alles, als je wilt alleen via wifi of alleen tijdens het opladen. Je kunt eigen plannen toevoegen voor apps, mappen of wifi-netwerken, en een plan dat back-ups wist van apps die je allang hebt verwijderd. De tegel **Nu back-uppen** in de snelle instellingen start een back-up zonder dat je de app opent.
+Onder **Back-up** kies je de apps en mappen, en wat er verder van de telefoon meegaat: de opgeslagen wifi-netwerken, sms'jes, het oproeplogboek en de contacten. Het hoofdplan maakt van alles een back-up volgens het schema dat je instelt. Als je wilt, wacht het op wifi, op de oplader of op genoeg batterij. Je kunt eigen plannen toevoegen voor apps, mappen of de telefoon, en een plan dat back-ups wist van apps die je allang hebt verwijderd. De tegel **Nu back-uppen** in de snelle instellingen start een back-up zonder dat je de app opent.
 
-Met root gaan ook de machtigingen van elke app mee. Tik op een app in de lijst als je de machtigingen ervan wilt weglaten. Apps die al op de telefoon stonden, sms'jes, contacten en de oproeplijst gaan niet mee.
+Met root gaan ook de machtigingen van elke app mee. Tik op een app in de lijst als je de machtigingen ervan wilt weglaten. Apps die al op de telefoon stonden, gaan niet mee. BombVault slaat ook zichzelf over, de instellingen ervan gaan vanzelf mee in de back-up.
+
+Voor sms'jes, het oproeplogboek en contacten is ook root nodig, omdat de app Android om geen van deze machtigingen vraagt. Van ontvangen en verzonden sms'jes wordt een back-up gemaakt, van afbeeldingen en andere bijlagen niet. Contacten die bij een account horen, zoals Google, komen terug met de synchronisatie daarvan, dus BombVault neemt alleen de contacten mee die uitsluitend op de telefoon staan. Contactgroepen gaan niet mee.
+
+De laatste drie back-ups van elke app en alle back-ups van een map blijven bewaard tot je in het plan een eigen aantal kiest. Onder **Geschiedenis** kun je een notitie bij een back-up schrijven en hem beveiligen. Een beveiligde back-up blijft, wat het aantal ook zegt.
+
+Als een back-up mislukt of te laat is, laat BombVault je dat weten met een melding. Elke soort melding kun je uitzetten in de instellingen van de app, onder Uiterlijk. Gaan je back-ups naar een stick of kaart die er niet in zit, dan wacht een geplande back-up en start hij binnen een minuut nadat je hem insteekt.
+
+Met root stopt BombVault een app terwijl het de gegevens ervan leest, zodat er halverwege niets verandert. Op Android 13 en nieuwer houdt de app zijn wekkers en geplande taken. Op oudere versies houdt Android ze tegen tot je de app weer opent, dus open daar na een back-up één keer je berichtenapp en je wekker.
 
 ### Toegang {#access}
 
 **Instellingen, Toegang** laat zien wat BombVault op de telefoon mag:
 
 - **Alle bestanden:** zonder deze toegang ziet BombVault je mappen niet. Android opent de pagina waar je die geeft.
-- **Root:** Android laat geen enkele app de gegevens van een andere lezen, dus zonder root gaan alleen de apps zelf mee in de back-up. Met root komen hun instellingen, accounts en opgeslagen spellen erbij, en ook de wifi-netwerken. Je rootmanager vraagt het je één keer, en op dezelfde pagina zet je root weer uit. Sommige rootmanagers, zoals APatch en KernelSU, vragen niets. Sta BombVault dan eerst toe in hun applijst.
+- **Root:** Android laat geen enkele app de gegevens van een andere lezen, dus zonder root gaan alleen de apps zelf mee in de back-up. Met root komen hun instellingen, accounts en opgeslagen spellen erbij, en ook de wifi-netwerken, sms'jes, het oproeplogboek en de contacten. Je rootmanager vraagt het je één keer, en op dezelfde pagina zet je root weer uit. Sommige rootmanagers, zoals APatch en KernelSU, vragen niets. Sta BombVault dan eerst toe in hun applijst.
 - **Shizuku:** installeert teruggezette apps zonder root en zonder het je per app te vragen. Na elke herstart van de telefoon start je het zelf. De app toont de edities waaruit je kunt kiezen en opent de editie die je kiest. [Shizuku](https://shizuku.rikka.app/download/) zelf kreeg zijn laatste release in mei 2025. Forks die nog worden onderhouden, zoals [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) en [die van HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), werken ook en passen beter bij nieuwere Android-versies.
 - **Accu-optimalisatie:** zet dit uit voor BombVault, anders stopt Android 's nachts misschien een back-up.
+- **Achtergrondregels van de telefoon:** telefoons van Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung en Asus hebben eigen regels voor apps op de achtergrond. De knop brengt je erheen. Sta BombVault toe, anders start een geplande back-up misschien niet.
 
 ### Herstelsleutel {#key}
 
-De sleutel bestaat uit twaalf woorden. Schrijf ze onder **Instellingen, Herstelsleutel** op papier en bewaar het briefje goed. Zonder die woorden kan niemand de back-up openen als de telefoon weg is, ook jij niet.
+De sleutel bestaat uit twaalf woorden. Schrijf ze onder **Instellingen, Herstelsleutel** op papier en bewaar het briefje goed. Zonder die woorden kan niemand de back-up openen als de telefoon weg is, ook jij niet. Voordat de app dit afvinkt, vraagt hij je om drie van de woorden.
 
 ### Terugzetten {#restore}
 
 Onder **Herstellen** kies je een back-up en haal je alles terug, alle apps, alle mappen of losse onderdelen. Jij bepaalt welke delen van een app terugkomen en of ze naar de oorspronkelijke plek gaan of naar een map die je kiest. Zonder root vraagt Android het je bij elke app die het installeert, tenzij Shizuku draait.
 
-Met root kun je ook de apparaat-ID van de apps overnemen. De interface van Android start dan aan het eind één keer opnieuw.
+De gegevens van een app komen precies zo terug als ze in de back-up staan, en wat de app sindsdien heeft opgeslagen is weg. Bestanden in de gedeelde mappen van een app, zoals de afbeeldingen van een berichtenapp, blijven. Wifi-netwerken komen terug op Android 11 en nieuwer. Sms'jes, oproepen en contacten worden toegevoegd aan wat er op de telefoon staat, en niets verschijnt dubbel.
+
+Als een app niet op deze telefoon werkt, zegt BombVault dat voordat je begint. Installeer je een app opnieuw waarvan nog gegevens in een back-up zitten, dan biedt een melding aan ze terug te halen. Hiervoor is root nodig.
+
+Met root kun je ook de apparaat-ID van de apps overnemen. De telefoon start dan aan het eind één keer opnieuw.
 
 ### Overstappen op een nieuwe telefoon {#move}
 
@@ -105,7 +118,7 @@ Een zelfondertekend certificaat wordt één keer vertrouwd op basis van de SHA-2
 
 ## De telefoon op de Instanties-pagina {#instances}
 
-De telefoon krijgt een eigen kaart op de Instanties-pagina van elke server in de groep, gemarkeerd als Android-app en met de naam die de telefoon in de instellingen van Android heeft. Hij heeft geen scorecard, omdat de telefoon zijn eigen back-ups voor zichzelf houdt. **Verwijderen** haalt hem van de pagina en beëindigt meteen zijn sessie, net als het uitzetten van **Deze instantie bevragen** onder **Bewaking** in de details. De telefoon kent de woorden nog, dus hij duikt weer op als zijn app opent, maar uitgeschakeld, en hij krijgt geen sessie tot iemand hem inschakelt. Verwijder voor een verloren telefoon zijn kaart op elke server, of laat elke instantie **Groep verlaten** en koppel ze opnieuw met nieuwe woorden.
+De telefoon krijgt een eigen kaart op de Instanties-pagina van elke server in de groep, gemarkeerd als Android-app en met de naam die de telefoon in de instellingen van Android heeft. Hij heeft geen scorecard, omdat de telefoon zijn eigen back-ups voor zichzelf houdt. **Verwijderen** haalt hem van de pagina en beëindigt meteen zijn sessie, net als het uitzetten van **Deze instantie bevragen** onder **Bewaking** in de details. **Verwijderen** trekt ook de aanmelding in die de telefoon voor de ontvangserver van deze server heeft gekregen. Zijn back-ups daar blijven staan, en zodra je de telefoon weer inschakelt, kan hij zich vanuit zijn overzicht bij de ontvangserver aanmelden. Schakel je een telefoon alleen uit, dan houdt hij die aanmelding. De telefoon kent de woorden nog, dus hij duikt weer op als zijn app opent, maar uitgeschakeld, en hij krijgt geen sessie tot iemand hem inschakelt. Verwijder voor een verloren telefoon zijn kaart op elke server, of laat elke instantie **Groep verlaten** en koppel ze opnieuw met nieuwe woorden. Het verlaten van de groep trekt ook de aanmeldingen van al haar telefoons bij de ontvangservers in.
 
 Een telefoon die voor 10.0.0 is gekoppeld, gaat zijn aanroepen ondertekenen bij het eerste bezoek na de update, en elke server bewaart de eerste sleutel die hij voor de telefoon krijgt. Als iemand anders die de woorden van de groep kent er eerder bij is terwijl de telefoon offline is, wijst die server de telefoon vanaf dat moment af, en kan de app hem niet meer openen via de relay. Los dit op door in een browser in te loggen op die server, op de kaart van de telefoon op de Instanties-pagina **Sleutel vergeten** te kiezen en daarna **Vergeten bevestigen**, en de app opnieuw te openen. De server neemt bij de volgende aanroep de eigen sleutel van de telefoon over. Wordt de telefoon opnieuw afgewezen, dan heeft iemand anders de woorden. Laat dan elke instantie **Groep verlaten** en koppel ze opnieuw met nieuwe woorden, net als bij een verloren telefoon.
 
@@ -121,7 +134,7 @@ Het tandwiel opent de instellingen van de app. Naast opslagplek, schema, herstel
 - **Appvergrendeling:** vraagt om je schermvergrendeling als je de app opent, met vingerafdruk of gezicht als je wilt, en opnieuw na de tijd die je kiest.
 - **Tegel ‘Nu back-uppen’:** zet de tegel in de snelle instellingen.
 - **Back-up van instellingen:** bewaart je instanties en de instellingen van de app in een bestand en haalt ze terug. Met een wachtwoord is het hele bestand versleuteld en kan het je inloggegevens bevatten. Voordat er iets wordt vervangen, laat de app zien wat er in het bestand zit. De kaart **Automatische back-ups** schrijft zo'n bestand om de paar dagen vanzelf en bewaart er zoveel als je instelt.
-- **Info:** de versie, **Nieuw**, de componenten en een **Foutrapport** om te kopiëren als er iets misgaat. Er staat geen adres, naam of frase in.
+- **Info:** de versie, **Nieuw**, de componenten en een **Foutrapport** om als ZIP-bestand op te slaan als er iets misgaat. Er staat geen wachtwoord, sleutel of frase in.
 
 De app spreekt de taal van je telefoon.
 

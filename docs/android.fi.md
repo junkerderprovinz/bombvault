@@ -32,28 +32,41 @@ BombVault kokeilee yhteyttä ennen kuin se tallentaa mitään, joten väärä os
 
 ### Sovellukset, kansiot ja suunnitelmat {#plans}
 
-Välilehdellä **Varmuuskopioi** valitset sovellukset ja kansiot sekä sen, otetaanko puhelimen tallennetut Wi-Fi-verkot mukaan. Pääsuunnitelma varmuuskopioi kaiken aikataulusi mukaan, halutessasi vain Wi-Fi-yhteydellä tai vain latauksen aikana. Voit lisätä omia suunnitelmia sovelluksille, kansioille tai Wi-Fi-verkoille sekä suunnitelman, joka poistaa kauan sitten poistamiesi sovellusten varmuuskopiot. Pika-asetusten ruutu **Varmuuskopioi nyt** aloittaa varmuuskopioinnin avaamatta sovellusta.
+Välilehdellä **Varmuuskopioi** valitset sovellukset ja kansiot sekä sen, mitä muuta puhelimesta otetaan mukaan: tallennetut Wi-Fi-verkot, tekstiviestit, puheluloki ja yhteystiedot. Pääsuunnitelma varmuuskopioi kaiken asettamasi aikataulun mukaan. Halutessasi se odottaa Wi-Fi-yhteyttä, laturia tai riittävää akun varausta. Voit lisätä omia suunnitelmia sovelluksille, kansioille tai puhelimelle sekä suunnitelman, joka poistaa kauan sitten poistamiesi sovellusten varmuuskopiot. Pika-asetusten ruutu **Varmuuskopioi nyt** aloittaa varmuuskopioinnin avaamatta sovellusta.
 
-Rootin kanssa myös kunkin sovelluksen käyttöoikeudet varmuuskopioidaan. Napauta sovellusta luettelossa, jos haluat jättää sen käyttöoikeudet pois. Puhelimen mukana tulleita sovelluksia, tekstiviestejä, yhteystietoja ja puheluluetteloa ei varmuuskopioida.
+Rootin kanssa myös kunkin sovelluksen käyttöoikeudet varmuuskopioidaan. Napauta sovellusta luettelossa, jos haluat jättää sen käyttöoikeudet pois. Puhelimen mukana tulleita sovelluksia ei varmuuskopioida. BombVault jättää pois myös itsensä, sen asetukset tulevat varmuuskopioon mukaan itsestään.
+
+Myös tekstiviestit, puheluloki ja yhteystiedot tarvitsevat rootin, koska sovellus ei pyydä Androidilta mitään näistä oikeuksista. Vastaanotetut ja lähetetyt tekstiviestit varmuuskopioidaan, mutta kuvia ja muita liitteitä ei. Tiliin kuuluvat yhteystiedot, kuten Googlen, palaavat tilin synkronoinnin mukana, joten BombVault ottaa vain ne, jotka ovat pelkästään puhelimessa. Yhteystietoryhmät jäävät pois.
+
+Kunkin sovelluksen kolme viimeistä varmuuskopiota ja kansion kaikki varmuuskopiot säilyvät, kunnes valitset suunnitelmassa oman määrän. Kohdassa **Historia** voit kirjoittaa varmuuskopioon muistiinpanon ja suojata sen. Suojattu varmuuskopio säilyy määrästä riippumatta.
+
+Kun varmuuskopio epäonnistuu tai on myöhässä, BombVault kertoo siitä ilmoituksella. Voit poistaa kunkin ilmoitustyypin käytöstä sovelluksen asetuksissa kohdassa Ulkoasu. Jos varmuuskopiosi menevät muistitikulle tai kortille, joka ei ole paikallaan, vuorossa oleva varmuuskopio odottaa ja alkaa minuutin sisällä siitä, kun kytket sen.
+
+Rootin kanssa BombVault pysäyttää sovelluksen siksi aikaa, kun se lukee sen tietoja, jotta mikään ei muutu kesken kaiken. Android 13:ssa ja uudemmissa sovellus säilyttää herätyksensä ja ajoitetut tehtävänsä. Vanhemmissa versioissa Android pidättää ne, kunnes avaat sovelluksen uudelleen, joten avaa siellä viestisovelluksesi ja herätyskellosi kerran varmuuskopion jälkeen.
 
 ### Käyttöoikeus {#access}
 
 **Asetukset, Käyttöoikeus** näyttää, mitä BombVault saa tehdä puhelimessa:
 
 - **Kaikki tiedostot:** ilman tätä lupaa BombVault ei näe kansioitasi. Android avaa sivun, jolla annat sen.
-- **Root:** Android ei anna minkään sovelluksen lukea toisen tietoja, joten ilman rootia varmuuskopioidaan vain itse sovellukset. Rootin kanssa mukaan tulevat niiden asetukset, tilit ja pelitallennukset, samoin Wi-Fi-verkot. Root-hallinta kysyy sinulta kerran, ja samalla sivulla voit poistaa rootin taas käytöstä. Jotkin root-hallinnat, kuten APatch ja KernelSU, eivät kysy. Salli BombVault ensin niiden sovellusluettelossa.
+- **Root:** Android ei anna minkään sovelluksen lukea toisen tietoja, joten ilman rootia varmuuskopioidaan vain itse sovellukset. Rootin kanssa mukaan tulevat niiden asetukset, tilit ja pelitallennukset, samoin Wi-Fi-verkot, tekstiviestit, puheluloki ja yhteystiedot. Root-hallinta kysyy sinulta kerran, ja samalla sivulla voit poistaa rootin taas käytöstä. Jotkin root-hallinnat, kuten APatch ja KernelSU, eivät kysy. Salli BombVault ensin niiden sovellusluettelossa.
 - **Shizuku:** asentaa palautetut sovellukset ilman rootia ja kysymättä jokaisesta erikseen. Käynnistät sen itse puhelimen jokaisen uudelleenkäynnistyksen jälkeen. Sovellus luettelee versiot, joista voit valita, ja avaa valitsemasi. [Shizukun](https://shizuku.rikka.app/download/) oma viimeisin julkaisu on toukokuulta 2025. Yhä ylläpidetyt haarat, kuten [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) ja [HSSkyBoyn versio](https://github.com/HSSkyBoy/Shizuku), toimivat myös ja sopivat paremmin uudempiin Android-versioihin.
 - **Akun optimointi:** poista se käytöstä BombVaultilta, muuten Android voi keskeyttää varmuuskopioinnin yöllä.
+- **Puhelimen taustasäännöt:** Xiaomin, OnePlusin, OPPOn, vivon, Huawein, Samsungin ja Asuksen puhelimilla on omat sääntönsä taustalla toimiville sovelluksille. Painike vie sinut sinne. Salli BombVault, muuten ajoitettu varmuuskopio ei ehkä käynnisty.
 
 ### Palautusavain {#key}
 
-Avain on kaksitoista sanaa. Kirjoita ne paperille kohdassa **Asetukset, Palautusavain** ja säilytä lappu turvallisessa paikassa. Ilman niitä kukaan ei voi avata varmuuskopiota, kun puhelin on poissa, et edes sinä.
+Avain on kaksitoista sanaa. Kirjoita ne paperille kohdassa **Asetukset, Palautusavain** ja säilytä lappu turvallisessa paikassa. Ilman niitä kukaan ei voi avata varmuuskopiota, kun puhelin on poissa, et edes sinä. Ennen kuin sovellus merkitsee tämän tehdyksi, se kysyy sinulta kolme sanoista.
 
 ### Palauttaminen {#restore}
 
 Välilehdellä **Palauta** valitset varmuuskopion ja tuot takaisin kaiken, kaikki sovellukset, kaikki kansiot tai yksittäisiä kohteita. Päätät itse, mitkä sovelluksen osat palautetaan ja menevätkö ne alkuperäiselle paikalleen vai valitsemaasi kansioon. Ilman rootia Android kysyy sinulta jokaisesta asentamastaan sovelluksesta, ellei Shizuku ole käynnissä.
 
-Rootin kanssa voit ottaa mukaan myös sovellusten laitetunnuksen. Androidin käyttöliittymä käynnistyy silloin lopuksi kerran uudelleen.
+Sovelluksen tiedot palaavat täsmälleen sellaisina kuin ne varmuuskopioitiin, ja sovelluksen sen jälkeen tallentamat tiedot katoavat. Sovelluksen jaetuissa kansioissa olevat tiedostot, kuten viestisovelluksen kuvat, säilyvät. Wi-Fi-verkot palaavat Android 11:ssä ja uudemmissa. Tekstiviestit, puhelut ja yhteystiedot lisätään puhelimessa oleviin, eikä mikään näy kahdesti.
+
+Jos sovellus ei toimi tässä puhelimessa, BombVault kertoo sen ennen kuin aloitat. Kun asennat uudelleen sovelluksen, jolla on vielä tietoja varmuuskopiossa, ilmoitus tarjoutuu palauttamaan ne. Tähän tarvitaan root.
+
+Rootin kanssa voit ottaa mukaan myös sovellusten laitetunnuksen. Puhelin käynnistyy silloin lopuksi kerran uudelleen.
 
 ### Siirtyminen uuteen puhelimeen {#move}
 
@@ -93,7 +106,7 @@ Pariliitetty puhelin ei saa kaikkea, minkä salasana antaa. Sen istunto yltää 
 
 Palautus, joka korvaa alkuperäisen, varmuuskopioi ensin nykytilan: kontin, virtuaalikoneen, kansiojoukon, koko Compose-stackin projektikansioineen, flash-liitännäisen (flash varmuuskopioidaan) ja käynnissä olevaan tietokantaan tuotavan tietokantavedoksen (kontti varmuuskopioidaan). Jos varmuuskopiointi epäonnistuu, mitään ei korvata. Palautus kansioon, samoin kuin kansioon tallennettava tietokantavedos, menee uuteen kansioon kohdassa **Asetukset, Palautus** asetetun palautuskansion sisälle, eikä ikkuna tarjoa muuta kansiota.
 
-Kohdassa **Muut lähteet** valinta **Vanhasta varmuuskopiokansiosta** avaa toisen ilmentymän repositoryn sen avaimella tai palautuspaketilla. Verkossa oleva repository avautuu kirjoittamillasi kirjautumistiedoilla, joita käytetään vain siinä istunnossa eikä niitä koskaan lähetetä takaisin. Palvelimella oleva kansio avautuu vain palautuskansion sisältä, ja jokainen merkintä palaa tiedostoina uuteen kansioon sinne: konttia tai virtuaalikonetta ei luoda uudelleen puhelimesta. **Tuo Appdata.Backup-liitännäisestä** ja **Tehtävät Duplicatista, Duplicacysta tai Borgista** vaativat kirjautumisen itse palvelimella, koska ne lukevat kansioita mistä tahansa palvelimelta tai luovat kohteita ja kirjautumistietoja.
+Kohdassa **Muut lähteet** valinta **Vanhasta varmuuskopiokansiosta** avaa toisen ilmentymän repositoryn sen avaimella tai palautuspaketilla. Verkossa oleva repository avautuu kirjoittamillasi kirjautumistiedoilla, joita käytetään vain siinä istunnossa eikä niitä koskaan lähetetä takaisin. Palvelimella oleva kansio avautuu vain palautuskansion sisältä, ja jokainen merkintä palaa tiedostoina uuteen kansioon sinne: konttia tai virtuaalikonetta ei luoda uudelleen puhelimesta. **Tuo Appdata.Backup-liitännäisestä** ja **Tehtävät Duplicatista, Duplicacysta tai Borgista** vaativat kirjautumisen itse palvelimella, koska ne lukevat kansioita mistä tahansa kohtaa palvelinta tai luovat kohteita ja kirjautumistietoja.
 
 Puhelimessa kuitattu tai odotetuksi merkitty poikkeama pitää vanhat varmuuskopiot tallessa, kunnes joku kirjautuu salasanalla ja valitsee suljettujen löydösten joukosta **Lopeta vanhojen varmuuskopioiden säilytys**. Avaimet, palautuspaketti, avaintalletukset, asetukset ja varmuuskopioiden poistaminen vaativat kirjautumisen itse palvelimella, ja kaikki muu vastaa tarvitsevansa sen kirjautumisen. Releen kautta pätee sama luettelo, myös palvelimella, jolla ei ole salasanaa.
 
@@ -105,7 +118,7 @@ Itse allekirjoitettuun varmenteeseen luotetaan kerran sen SHA-256-sormenjäljen 
 
 ## Puhelin Ilmentymät-sivulla {#instances}
 
-Puhelin saa oman korttinsa ryhmän jokaisen palvelimen Ilmentymät-sivulle, merkittynä Android-sovellukseksi ja sillä nimellä, joka puhelimella on Androidin asetuksissa. Sillä ei ole tuloskorttia, koska puhelin pitää omat varmuuskopionsa itsellään. **Poista** poistaa sen sivulta ja päättää sen istunnon heti, samoin kuin **Kysele tätä instanssia** -kohdan kytkeminen pois sen tietojen kohdassa **Valvonta**. Puhelin tuntee yhä sanat, joten se ilmestyy takaisin, kun sen sovellus avataan, mutta pois kytkettynä, eikä se saa istuntoa ennen kuin joku kytkee sen päälle. Kadonneen puhelimen kohdalla poista sen kortti jokaiselta palvelimelta tai anna jokaisen ilmentymän valita **Poistu ryhmästä** ja pariuta ne uudelleen uusilla sanoilla.
+Puhelin saa oman korttinsa ryhmän jokaisen palvelimen Ilmentymät-sivulle, merkittynä Android-sovellukseksi ja sillä nimellä, joka puhelimella on Androidin asetuksissa. Sillä ei ole tuloskorttia, koska puhelin pitää omat varmuuskopionsa itsellään. **Poista** poistaa sen sivulta ja päättää sen istunnon heti, samoin kuin **Kysele tätä instanssia** -kohdan kytkeminen pois sen tietojen kohdassa **Valvonta**. **Poista** peruu myös kirjautumisen, jonka puhelin sai tämän palvelimen vastaanottopalvelimelle. Sen varmuuskopiot säilyvät siellä, ja kun kytket puhelimen taas päälle, se voi kirjautua vastaanottopalvelimelle yleiskatsauksestaan. Jos kytket puhelimen vain pois, kirjautuminen säilyy. Puhelin tuntee yhä sanat, joten se ilmestyy takaisin, kun sen sovellus avataan, mutta pois kytkettynä, eikä se saa istuntoa ennen kuin joku kytkee sen päälle. Kadonneen puhelimen kohdalla poista sen kortti jokaiselta palvelimelta tai anna jokaisen ilmentymän valita **Poistu ryhmästä** ja pariuta ne uudelleen uusilla sanoilla. Ryhmästä poistuminen peruu myös kaikkien sen puhelinten kirjautumiset vastaanottopalvelimille.
 
 Ennen versiota 10.0.0 pariutettu puhelin alkaa allekirjoittaa kutsunsa ensimmäisellä käynnillä päivityksen jälkeen, ja jokainen palvelin pitää ensimmäisen puhelimelle saamansa avaimen. Jos joku muu, joka tuntee ryhmän sanat, ehtii ensin puhelimen ollessa offline-tilassa, palvelin hylkää puhelimen siitä lähtien, eikä sovellus enää voi avata sitä releen kautta. Korjaa tämä kirjautumalla kyseiselle palvelimelle selaimella, valitsemalla puhelimen kortista Ilmentymät-sivulla **Unohda avain** ja sitten **Vahvista unohtaminen**, ja avaamalla sovellus uudelleen. Palvelin ottaa puhelimen oman avaimen seuraavassa kutsussa. Jos puhelin hylätään uudelleen, joku muu tuntee sanat: anna jokaisen ilmentymän valita **Poistu ryhmästä** ja pariuta ne uudelleen uusilla sanoilla, kuten kadonneen puhelimen kohdalla.
 
@@ -121,7 +134,7 @@ Hammasratas avaa sovelluksen asetukset. Tallennuspaikan, aikataulun, palautusava
 - **Sovelluslukko:** pyytää näytön lukituksen avausta, kun avaat sovelluksen, halutessasi sormenjäljellä tai kasvoilla, ja uudelleen valitsemasi ajan jälkeen.
 - **Ruutu ”Varmuuskopioi nyt”:** lisää ruudun pika-asetuksiin.
 - **Asetusten varmuuskopio:** tallentaa instanssisi ja sovelluksen asetukset tiedostoon ja tuo ne takaisin. Salasanalla koko tiedosto salataan, ja se voi sisältää kirjautumistietosi. Ennen kuin mitään korvataan, sovellus näyttää, mitä tiedosto sisältää. Kortti **Automaattiset varmuuskopiot** tallentaa tällaisen tiedoston itsestään muutaman päivän välein ja säilyttää niitä niin monta kuin asetat.
-- **Tietoja:** versio, **Uutta**, komponentit ja **Virheraportti**, jonka voit kopioida, kun jokin menee vikaan. Siinä ei ole osoitetta, nimeä eikä lausetta.
+- **Tietoja:** versio, **Uutta**, komponentit ja **Virheraportti**, jonka voit tallentaa ZIP-tiedostona, kun jokin menee vikaan. Siinä ei ole salasanaa, avainta eikä lausetta.
 
 Sovellus puhuu puhelimesi kieltä.
 

@@ -32,28 +32,41 @@ BombVault thử kết nối trước khi lưu bất cứ thứ gì, nên địa 
 
 ### Ứng dụng, thư mục và kế hoạch {#plans}
 
-Trong **Sao lưu** bạn chọn ứng dụng và thư mục, và có sao lưu cả các mạng Wi-Fi đã lưu trên điện thoại hay không. Kế hoạch chính sao lưu mọi thứ theo lịch của bạn, nếu muốn thì chỉ khi có Wi-Fi hoặc chỉ khi đang sạc. Bạn có thể thêm kế hoạch riêng cho ứng dụng, thư mục hoặc mạng Wi-Fi, và một kế hoạch xóa bản sao lưu của những ứng dụng bạn đã gỡ từ lâu. Ô **Sao lưu ngay** trong cài đặt nhanh bắt đầu sao lưu mà không cần mở ứng dụng.
+Trong **Sao lưu** bạn chọn ứng dụng và thư mục, và những gì khác trên điện thoại được sao lưu cùng: các mạng Wi-Fi đã lưu, tin nhắn SMS, nhật ký cuộc gọi và danh bạ. Kế hoạch chính sao lưu mọi thứ theo lịch bạn đặt. Nếu muốn, nó chờ đến khi có Wi-Fi, khi cắm sạc hoặc khi đủ pin. Bạn có thể thêm kế hoạch riêng cho ứng dụng, thư mục hoặc điện thoại, và một kế hoạch xóa bản sao lưu của những ứng dụng bạn đã gỡ từ lâu. Ô **Sao lưu ngay** trong cài đặt nhanh bắt đầu sao lưu mà không cần mở ứng dụng.
 
-Khi có root, quyền của từng ứng dụng cũng được sao lưu. Chạm vào một ứng dụng trong danh sách nếu bạn muốn bỏ qua quyền của nó. Các ứng dụng có sẵn trên điện thoại, tin nhắn SMS, danh bạ và nhật ký cuộc gọi không được sao lưu.
+Khi có root, quyền của từng ứng dụng cũng được sao lưu. Chạm vào một ứng dụng trong danh sách nếu bạn muốn bỏ qua quyền của nó. Các ứng dụng có sẵn trên điện thoại không được sao lưu. BombVault cũng bỏ qua chính nó, còn cài đặt của nó tự đi kèm bản sao lưu.
+
+Tin nhắn SMS, nhật ký cuộc gọi và danh bạ cũng cần root, vì ứng dụng không xin Android quyền nào trong số này. Tin nhắn văn bản đã nhận và đã gửi được sao lưu, nhưng hình ảnh và các tệp đính kèm khác thì không. Các liên hệ thuộc về một tài khoản, như Google, sẽ trở lại nhờ đồng bộ của tài khoản đó, nên BombVault chỉ lấy những liên hệ chỉ có trên điện thoại. Nhóm liên hệ không được sao lưu.
+
+Ba bản sao lưu gần nhất của mỗi ứng dụng và mọi bản sao lưu của một thư mục được giữ lại cho đến khi bạn tự chọn một con số trong kế hoạch. Trong **Lịch sử** bạn có thể viết ghi chú cho một bản sao lưu và bảo vệ nó. Bản sao lưu được bảo vệ luôn ở lại, bất kể con số là bao nhiêu.
+
+Khi một lần sao lưu thất bại hoặc quá hạn, BombVault báo cho bạn bằng thông báo. Bạn có thể tắt từng loại thông báo trong cài đặt của ứng dụng, ở mục Giao diện. Nếu bản sao lưu của bạn được lưu vào USB hoặc thẻ nhớ chưa cắm, lần sao lưu đến hạn sẽ chờ và bắt đầu trong vòng một phút sau khi bạn cắm vào.
+
+Khi có root, BombVault dừng ứng dụng trong lúc đọc dữ liệu của nó, để không có gì thay đổi giữa chừng. Trên Android 13 trở lên, ứng dụng giữ nguyên báo thức và các tác vụ đã lên lịch. Trên các phiên bản cũ hơn, Android giữ chúng lại cho đến khi bạn mở lại ứng dụng, nên ở đó hãy mở ứng dụng nhắn tin và đồng hồ báo thức một lần sau khi sao lưu.
 
 ### Quyền truy cập {#access}
 
 **Cài đặt, Quyền truy cập** cho thấy BombVault được làm gì trên điện thoại:
 
 - **Tất cả tệp:** thiếu quyền này, BombVault không thấy các thư mục của bạn. Android mở trang để bạn cấp quyền.
-- **Root:** Android không cho ứng dụng nào đọc dữ liệu của ứng dụng khác, nên khi không có root thì chỉ bản thân ứng dụng được sao lưu. Khi có root, cài đặt, tài khoản và dữ liệu trò chơi đã lưu của chúng cũng đi kèm, cả các mạng Wi-Fi nữa. Trình quản lý root hỏi bạn một lần, và trên cùng trang đó bạn có thể tắt root. Một số trình quản lý root, như APatch và KernelSU, không hỏi. Hãy cho phép BombVault trong danh sách ứng dụng của chúng trước.
+- **Root:** Android không cho ứng dụng nào đọc dữ liệu của ứng dụng khác, nên khi không có root thì chỉ bản thân ứng dụng được sao lưu. Khi có root, cài đặt, tài khoản và dữ liệu trò chơi đã lưu của chúng cũng đi kèm, cả các mạng Wi-Fi, tin nhắn SMS, nhật ký cuộc gọi và danh bạ nữa. Trình quản lý root hỏi bạn một lần, và trên cùng trang đó bạn có thể tắt root. Một số trình quản lý root, như APatch và KernelSU, không hỏi. Hãy cho phép BombVault trong danh sách ứng dụng của chúng trước.
 - **Shizuku:** cài các ứng dụng được khôi phục mà không cần root và không hỏi bạn từng cái. Bạn tự khởi động nó sau mỗi lần điện thoại khởi động lại. Ứng dụng liệt kê các phiên bản để bạn chọn và mở phiên bản bạn chọn. Bản phát hành cuối cùng của chính [Shizuku](https://shizuku.rikka.app/download/) là vào tháng 5 năm 2025. Các bản fork vẫn được bảo trì, như [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) và [bản của HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), cũng hoạt động và hợp với các phiên bản Android mới hơn.
 - **Tối ưu hóa pin:** hãy tắt nó cho BombVault, nếu không Android có thể dừng một lần sao lưu vào ban đêm.
+- **Quy tắc chạy nền của điện thoại:** điện thoại của Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung và Asus có quy tắc riêng cho các ứng dụng chạy nền. Nút này đưa bạn đến đó. Hãy cho phép BombVault, nếu không một lần sao lưu theo lịch có thể không bắt đầu.
 
 ### Khóa khôi phục {#key}
 
-Khóa gồm mười hai từ. Hãy chép chúng ra giấy trong **Cài đặt, Khóa khôi phục** và cất tờ giấy ở nơi an toàn. Nếu mất điện thoại mà không có các từ này thì không ai mở được bản sao lưu, kể cả bạn.
+Khóa gồm mười hai từ. Hãy chép chúng ra giấy trong **Cài đặt, Khóa khôi phục** và cất tờ giấy ở nơi an toàn. Nếu mất điện thoại mà không có các từ này thì không ai mở được bản sao lưu, kể cả bạn. Trước khi đánh dấu là xong, ứng dụng hỏi bạn ba trong số các từ đó.
 
 ### Khôi phục {#restore}
 
 Trong **Khôi phục** bạn chọn một bản sao lưu và lấy lại mọi thứ, tất cả ứng dụng, tất cả thư mục hoặc từng mục riêng. Bạn quyết định phần nào của ứng dụng được lấy lại và chúng về chỗ cũ hay vào một thư mục bạn chọn. Khi không có root, Android hỏi bạn về từng ứng dụng nó cài, trừ khi Shizuku đang chạy.
 
-Khi có root, bạn còn có thể giữ ID thiết bị của các ứng dụng. Khi đó giao diện Android khởi động lại một lần ở cuối.
+Dữ liệu của một ứng dụng trở lại đúng như lúc được sao lưu, và những gì ứng dụng lưu từ đó đến nay sẽ mất. Các tệp trong thư mục dùng chung của ứng dụng, như hình ảnh của ứng dụng nhắn tin, vẫn ở lại. Mạng Wi-Fi trở lại trên Android 11 trở lên. Tin nhắn SMS, cuộc gọi và danh bạ được thêm vào những gì đang có trên điện thoại, và không có gì xuất hiện hai lần.
+
+Nếu một ứng dụng không chạy được trên điện thoại này, BombVault cho biết trước khi bạn bắt đầu. Khi bạn cài lại một ứng dụng vẫn còn dữ liệu trong bản sao lưu, một thông báo sẽ đề nghị đưa dữ liệu đó trở lại. Việc này cần root.
+
+Khi có root, bạn còn có thể giữ ID thiết bị của các ứng dụng. Khi đó điện thoại khởi động lại một lần ở cuối.
 
 ### Chuyển sang điện thoại mới {#move}
 
@@ -105,7 +118,7 @@ Chứng chỉ tự ký được tin cậy một lần theo dấu vân tay SHA-25
 
 ## Điện thoại trên trang Phiên bản {#instances}
 
-Điện thoại có thẻ riêng trên trang Phiên bản của mọi máy chủ trong nhóm, được đánh dấu là ứng dụng Android và mang tên của điện thoại trong phần cài đặt Android. Thẻ này không có bảng điểm vì điện thoại giữ các bản sao lưu của mình cho riêng nó. **Xóa** gỡ nó khỏi trang và kết thúc phiên của nó ngay lập tức, giống như khi tắt **Truy vấn phiên bản này** trong **Giám sát** ở phần chi tiết của nó. Điện thoại vẫn biết các từ, nên nó xuất hiện lại khi ứng dụng của nó mở ra, nhưng ở trạng thái tắt, và không nhận được phiên nào cho đến khi có người bật nó lên. Với điện thoại bị mất, hãy xóa thẻ của nó trên mọi máy chủ, hoặc cho từng phiên bản chọn **Rời nhóm** rồi ghép nối lại bằng các từ mới.
+Điện thoại có thẻ riêng trên trang Phiên bản của mọi máy chủ trong nhóm, được đánh dấu là ứng dụng Android và mang tên của điện thoại trong phần cài đặt Android. Thẻ này không có bảng điểm vì điện thoại giữ các bản sao lưu của mình cho riêng nó. **Xóa** gỡ nó khỏi trang và kết thúc phiên của nó ngay lập tức, giống như khi tắt **Truy vấn phiên bản này** trong **Giám sát** ở phần chi tiết của nó. **Xóa** cũng thu hồi thông tin đăng nhập mà điện thoại đã nhận cho máy chủ nhận của máy chủ này. Các bản sao lưu của nó ở đó vẫn còn, và khi bạn bật lại điện thoại, nó có thể đăng nhập vào máy chủ nhận từ phần tổng quan của nó. Nếu chỉ tắt một điện thoại, nó vẫn giữ thông tin đăng nhập đó. Điện thoại vẫn biết các từ, nên nó xuất hiện lại khi ứng dụng của nó mở ra, nhưng ở trạng thái tắt, và không nhận được phiên nào cho đến khi có người bật nó lên. Với điện thoại bị mất, hãy xóa thẻ của nó trên mọi máy chủ, hoặc cho từng phiên bản chọn **Rời nhóm** rồi ghép nối lại bằng các từ mới. Rời nhóm cũng thu hồi thông tin đăng nhập máy chủ nhận của mọi điện thoại trong nhóm.
 
 Điện thoại đã ghép nối trước 10.0.0 sẽ bắt đầu ký các lệnh gọi của mình ở lần truy cập đầu tiên sau khi cập nhật, và mỗi máy chủ giữ khóa đầu tiên nhận được cho điện thoại đó. Nếu một người khác biết các từ của nhóm đến trước khi điện thoại đang ngoại tuyến, máy chủ đó sẽ từ chối điện thoại kể từ lúc ấy, và ứng dụng không còn mở được nó qua relay. Để khắc phục, hãy đăng nhập vào máy chủ đó bằng trình duyệt, chọn **Quên khóa** trên thẻ của điện thoại ở trang Phiên bản rồi chọn **Xác nhận quên**, sau đó mở lại ứng dụng. Máy chủ sẽ lấy khóa riêng của điện thoại ở lệnh gọi tiếp theo. Nếu điện thoại lại bị từ chối, nghĩa là người khác có các từ: hãy cho từng phiên bản chọn **Rời nhóm** rồi ghép nối lại bằng các từ mới, như với điện thoại bị mất.
 
@@ -121,7 +134,7 @@ Biểu tượng bánh răng mở phần cài đặt của ứng dụng. Ngoài n
 - **Khóa ứng dụng:** hỏi khóa màn hình khi bạn mở ứng dụng, bằng vân tay hoặc khuôn mặt nếu muốn, và hỏi lại sau khoảng thời gian bạn chọn.
 - **Ô “Sao lưu ngay”:** thêm ô vào cài đặt nhanh.
 - **Sao lưu cài đặt:** lưu các bản cài đặt cùng phần cài đặt của ứng dụng vào một tệp rồi lấy lại được. Khi đặt mật khẩu, toàn bộ tệp được mã hóa và có thể chứa thông tin đăng nhập của bạn. Trước khi thay thế bất cứ thứ gì, ứng dụng cho bạn xem tệp chứa gì. Thẻ **Sao lưu tự động** tự ghi một tệp như vậy vài ngày một lần và giữ lại đúng số bản bạn đặt.
-- **Thông tin:** phiên bản, **Có gì mới**, các thành phần và một **Báo cáo lỗi** để sao chép khi có trục trặc. Báo cáo không chứa địa chỉ, tên hay cụm từ nào.
+- **Thông tin:** phiên bản, **Có gì mới**, các thành phần và một **Báo cáo lỗi** để lưu thành tệp ZIP khi có trục trặc. Báo cáo không chứa mật khẩu, khóa hay cụm từ nào.
 
 Ứng dụng dùng ngôn ngữ của điện thoại bạn.
 

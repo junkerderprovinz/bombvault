@@ -32,28 +32,41 @@ BombVault încearcă conexiunea înainte să salveze ceva, așa că o adresă sa
 
 ### Aplicații, dosare și planuri {#plans}
 
-La **Copie** alegi aplicațiile și dosarele și dacă se copiază și rețelele Wi-Fi salvate ale telefonului. Planul principal copiază totul după programul tău, la cerere doar pe Wi-Fi sau doar la încărcat. Poți adăuga planuri proprii pentru aplicații, dosare sau rețele Wi-Fi și unul care șterge copiile aplicațiilor pe care le-ai scos de mult. Dala **Fă copie acum** din setările rapide pornește o copie fără să deschizi aplicația.
+La **Copie** alegi aplicațiile și dosarele și ce altceva de pe telefon se mai copiază: rețelele Wi-Fi salvate, SMS-urile, jurnalul de apeluri și contactele. Planul principal copiază totul după programul pe care îl stabilești. Dacă vrei, așteaptă Wi-Fi, încărcătorul sau o baterie destul de încărcată. Poți adăuga planuri proprii pentru aplicații, dosare sau telefon și unul care șterge copiile aplicațiilor pe care le-ai scos de mult. Dala **Fă copie acum** din setările rapide pornește o copie fără să deschizi aplicația.
 
-Cu root se copiază și permisiunile fiecărei aplicații. Atinge o aplicație din listă dacă vrei să le lași pe ale ei deoparte. Aplicațiile venite odată cu telefonul, SMS-urile, contactele și jurnalul de apeluri nu intră în copie.
+Cu root se copiază și permisiunile fiecărei aplicații. Atinge o aplicație din listă dacă vrei să le lași pe ale ei deoparte. Aplicațiile venite odată cu telefonul nu intră în copie. BombVault se lasă și pe sine deoparte, iar setările lui merg singure în copie.
+
+SMS-urile, jurnalul de apeluri și contactele au nevoie și ele de root, pentru că aplicația nu cere de la Android niciuna dintre aceste permisiuni. Mesajele text primite și trimise se copiază, dar imaginile și celelalte atașamente nu. Contactele care țin de un cont, cum ar fi Google, revin odată cu sincronizarea lui, așa că BombVault le ia doar pe cele aflate numai pe telefon. Grupurile de contacte rămân deoparte.
+
+Ultimele trei copii ale fiecărei aplicații și toate copiile unui dosar se păstrează până alegi în plan un număr al tău. În **Istoric** poți scrie o notiță la o copie și o poți proteja. O copie protejată rămâne, orice ar spune numărul.
+
+Când o copie eșuează sau întârzie, BombVault te anunță printr-o notificare. Poți opri fiecare tip de notificare în setările aplicației, la Aspect. Dacă se copiază pe un stick sau pe un card care nu este introdus, copia programată așteaptă și pornește în cel mult un minut după ce îl introduci.
+
+Cu root, BombVault oprește o aplicație cât timp îi citește datele, ca să nu se schimbe nimic pe parcurs. Pe Android 13 și mai nou, aplicația își păstrează alarmele și sarcinile programate. Pe versiunile mai vechi, Android le reține până deschizi din nou aplicația, așa că deschide acolo o dată aplicația de mesagerie și ceasul deșteptător după o copie.
 
 ### Acces {#access}
 
 **Setări, Acces** arată ce are voie BombVault pe telefon:
 
 - **Toate fișierele:** fără acest acces, BombVault nu îți vede dosarele. Android deschide pagina unde îl acorzi.
-- **Root:** Android nu lasă nicio aplicație să citească datele alteia, așa că fără root se copiază doar aplicațiile în sine. Cu root vin și setările, conturile și jocurile salvate, la fel și rețelele Wi-Fi. Managerul tău de root te întreabă o dată, iar pe aceeași pagină poți opri rootul din nou. Unii manageri de root, cum ar fi APatch și KernelSU, nu întreabă. Permite mai întâi BombVault în lista lor de aplicații.
+- **Root:** Android nu lasă nicio aplicație să citească datele alteia, așa că fără root se copiază doar aplicațiile în sine. Cu root vin și setările, conturile și jocurile salvate, la fel și rețelele Wi-Fi, SMS-urile, jurnalul de apeluri și contactele. Managerul tău de root te întreabă o dată, iar pe aceeași pagină poți opri rootul din nou. Unii manageri de root, cum ar fi APatch și KernelSU, nu întreabă. Permite mai întâi BombVault în lista lor de aplicații.
 - **Shizuku:** instalează aplicațiile restaurate fără root și fără să te întrebe la fiecare. Îl pornești chiar tu după fiecare repornire a telefonului. Aplicația afișează edițiile dintre care poți alege și o deschide pe cea aleasă. Ultima versiune a lui [Shizuku](https://shizuku.rikka.app/download/) însuși a apărut în mai 2025. Fork-urile încă întreținute, precum [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) și [cel al lui HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), funcționează și ele și se potrivesc mai bine cu versiunile noi de Android.
 - **Optimizarea bateriei:** oprește-o pentru BombVault, altfel Android poate opri o copie în timpul nopții.
+- **Regulile de fundal ale telefonului:** telefoanele Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung și Asus au reguli proprii pentru aplicațiile din fundal. Butonul te duce acolo. Permite BombVault, altfel s-ar putea ca o copie programată să nu pornească.
 
 ### Cheia de recuperare {#key}
 
-Cheia are douăsprezece cuvinte. Scrie-le pe hârtie la **Setări, Cheia de recuperare** și păstrează biletul într-un loc sigur. Fără ele nimeni nu poate deschide copia după ce telefonul s-a pierdut, nici măcar tu.
+Cheia are douăsprezece cuvinte. Scrie-le pe hârtie la **Setări, Cheia de recuperare** și păstrează biletul într-un loc sigur. Fără ele nimeni nu poate deschide copia după ce telefonul s-a pierdut, nici măcar tu. Înainte să bifeze acest pas, aplicația îți cere trei dintre cuvinte.
 
 ### Restaurare {#restore}
 
 La **Restaurare** alegi o copie și aduci înapoi totul, toate aplicațiile, toate dosarele sau elemente separate. Tu hotărăști ce părți ale unei aplicații revin și dacă merg în locul inițial sau într-un dosar ales de tine. Fără root, Android te întreabă la fiecare aplicație pe care o instalează, în afară de cazul în care rulează Shizuku.
 
-Cu root poți prelua și ID-ul de dispozitiv al aplicațiilor. Interfața Android repornește atunci o dată la final.
+Datele unei aplicații revin exact așa cum au fost copiate, iar ce a salvat aplicația de atunci se pierde. Fișierele din dosarele partajate ale unei aplicații, cum ar fi pozele dintr-o aplicație de mesagerie, rămân. Rețelele Wi-Fi revin pe Android 11 și mai nou. SMS-urile, apelurile și contactele se adaugă la ce este pe telefon și nimic nu apare de două ori.
+
+Dacă o aplicație nu merge pe acest telefon, BombVault îți spune înainte să începi. Când reinstalezi o aplicație care mai are date într-o copie, o notificare îți propune să le aducă înapoi. Pentru asta e nevoie de root.
+
+Cu root poți prelua și ID-ul de dispozitiv al aplicațiilor. Telefonul repornește atunci o dată la final.
 
 ### Mutarea pe un telefon nou {#move}
 
@@ -105,7 +118,7 @@ Un certificat autosemnat este acceptat o dată, după amprenta sa SHA-256. Aplic
 
 ## Telefonul pe pagina Instanțe {#instances}
 
-Telefonul primește propriul card pe pagina Instanțe a fiecărui server din grup, marcat ca aplicație Android și cu numele pe care telefonul îl are în setările Android. Nu are fișă de evaluare, pentru că telefonul își ține copiile pentru el. **Elimină** îl scoate de pe pagină și îi încheie imediat sesiunea, la fel ca dezactivarea lui **Interoghează această instanță** la **Monitorizare** în detaliile lui. Telefonul cunoaște în continuare cuvintele, așa că reapare când i se deschide aplicația, dar dezactivat, și nu primește nicio sesiune până când cineva îl activează. Pentru un telefon pierdut elimină-i cardul pe fiecare server sau lasă fiecare instanță să aleagă **Părăsește grupul** și împerechează-le din nou cu cuvinte noi.
+Telefonul primește propriul card pe pagina Instanțe a fiecărui server din grup, marcat ca aplicație Android și cu numele pe care telefonul îl are în setările Android. Nu are fișă de evaluare, pentru că telefonul își ține copiile pentru el. **Elimină** îl scoate de pe pagină și îi încheie imediat sesiunea, la fel ca dezactivarea lui **Interoghează această instanță** la **Monitorizare** în detaliile lui. **Elimină** retrage și autentificarea pe care telefonul a primit-o pentru serverul receptor al acestui server. Copiile lui rămân acolo, iar după ce activezi din nou telefonul, acesta se poate conecta la serverul receptor din prezentarea lui. Dacă doar dezactivezi un telefon, el păstrează această autentificare. Telefonul cunoaște în continuare cuvintele, așa că reapare când i se deschide aplicația, dar dezactivat, și nu primește nicio sesiune până când cineva îl activează. Pentru un telefon pierdut elimină-i cardul pe fiecare server sau lasă fiecare instanță să aleagă **Părăsește grupul** și împerechează-le din nou cu cuvinte noi. Părăsirea grupului retrage și autentificările tuturor telefoanelor lui la serverele receptoare.
 
 Un telefon împerecheat înainte de 10.0.0 începe să-și semneze apelurile la prima vizită după actualizare, iar fiecare server păstrează prima cheie pe care o primește pentru telefon. Dacă altcineva care cunoaște cuvintele grupului ajunge primul în timp ce telefonul este offline, serverul acela respinge telefonul din acel moment, iar aplicația nu-l mai poate deschide prin relay. Ca să rezolvi, autentifică-te pe serverul respectiv într-un browser, alege **Uită cheia** pe cardul telefonului din pagina Instanțe, apoi **Confirmă uitarea**, și deschide din nou aplicația. Serverul preia cheia proprie a telefonului la următorul apel. Dacă telefonul este respins din nou, altcineva are cuvintele: lasă fiecare instanță să aleagă **Părăsește grupul** și împerechează-le din nou cu cuvinte noi, ca în cazul unui telefon pierdut.
 
@@ -121,7 +134,7 @@ Rotița deschide setările aplicației. Pe lângă locul de stocare, program, ch
 - **Blocare aplicație:** cere blocarea ecranului când deschizi aplicația, cu amprentă sau față dacă vrei, și din nou după timpul pe care îl alegi.
 - **Dala „Fă copie acum”:** pune dala în setările rapide.
 - **Copie de siguranță a setărilor:** salvează instanțele tale și setările aplicației într-un fișier și le aduce înapoi. Cu o parolă, tot fișierul este criptat și poate conține datele tale de conectare. Înainte să înlocuiască ceva, aplicația arată ce conține fișierul. Cardul **Copii automate** scrie singur un astfel de fișier la câteva zile și păstrează câte alegi tu.
-- **Info:** versiunea, **Noutăți**, componentele și un **Raport de erori** de copiat când ceva nu merge. Nu conține nicio adresă, niciun nume și nicio frază.
+- **Info:** versiunea, **Noutăți**, componentele și un **Raport de erori** de salvat ca fișier ZIP când ceva nu merge. Nu conține nicio parolă, nicio cheie și nicio frază.
 
 Aplicația vorbește limba telefonului tău.
 

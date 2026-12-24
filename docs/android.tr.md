@@ -32,28 +32,41 @@ BombVault bir şey kaydetmeden önce bağlantıyı dener, böylece yanlış bir 
 
 ### Uygulamalar, klasörler ve planlar {#plans}
 
-**Yedekle** sekmesinde uygulamaları ve klasörleri, ayrıca telefonun kayıtlı Wi-Fi ağlarının dahil olup olmayacağını seçersin. Ana plan her şeyi senin zamanlamana göre yedekler, istersen yalnızca Wi-Fi üzerinden ya da yalnızca şarj olurken. Uygulamalar, klasörler ya da Wi-Fi ağları için kendi planlarını ve çoktan kaldırdığın uygulamaların yedeklerini silen bir plan ekleyebilirsin. Hızlı ayarlardaki **Şimdi yedekle** kutucuğu uygulamayı açmadan yedeklemeyi başlatır.
+**Yedekle** sekmesinde uygulamaları ve klasörleri, ayrıca telefondan başka nelerin dahil olacağını seçersin: kayıtlı Wi-Fi ağları, SMS'ler, arama kaydı ve kişiler. Ana plan her şeyi belirlediğin zamanlamaya göre yedekler. İstersen Wi-Fi'yi, şarj aletini ya da yeterli pili bekler. Uygulamalar, klasörler ya da telefon için kendi planlarını ve çoktan kaldırdığın uygulamaların yedeklerini silen bir plan ekleyebilirsin. Hızlı ayarlardaki **Şimdi yedekle** kutucuğu uygulamayı açmadan yedeklemeyi başlatır.
 
-Root ile her uygulamanın izinleri de yedeklenir. İzinlerini dışarıda bırakmak istediğin uygulamaya listede dokun. Telefonla birlikte gelen uygulamalar, SMS'ler, kişiler ve arama kaydı yedeklenmez.
+Root ile her uygulamanın izinleri de yedeklenir. İzinlerini dışarıda bırakmak istediğin uygulamaya listede dokun. Telefonla birlikte gelen uygulamalar yedeklenmez. BombVault kendini de dışarıda bırakır, ayarları ise yedekle birlikte kendiliğinden gelir.
+
+SMS'ler, arama kaydı ve kişiler için de root gerekir, çünkü uygulama Android'den bu izinlerin hiçbirini istemez. Alınan ve gönderilen kısa mesajlar yedeklenir, ama resimler ve diğer ekler yedeklenmez. Google gibi bir hesaba ait kişiler o hesabın eşitlemesiyle geri gelir, bu yüzden BombVault yalnızca telefonda bulunanları alır. Kişi grupları dışarıda kalır.
+
+Planda kendi sayını seçene kadar her uygulamanın son üç yedeği ve bir klasörün tüm yedekleri saklanır. **Geçmiş** sekmesinde bir yedeğe not yazabilir ve onu koruyabilirsin. Korunan bir yedek, sayı ne olursa olsun kalır.
+
+Bir yedek başarısız olduğunda ya da geciktiğinde BombVault sana bir bildirimle haber verir. Her bildirim türünü uygulamanın ayarlarında, Görünüm altında kapatabilirsin. Yedeklerin takılı olmayan bir USB belleğe ya da karta gidiyorsa, zamanı gelen yedek bekler ve taktıktan sonra bir dakika içinde başlar.
+
+Root ile BombVault, verilerini okurken uygulamayı durdurur, böylece işin ortasında hiçbir şey değişmez. Android 13 ve sonrasında uygulama alarmlarını ve zamanlanmış işlerini korur. Daha eski sürümlerde Android bunları uygulamayı yeniden açana kadar bekletir, bu yüzden orada bir yedekten sonra mesajlaşma uygulamanı ve çalar saatini bir kez aç.
 
 ### Erişim {#access}
 
 **Ayarlar, Erişim**, BombVault'un telefonda neler yapabileceğini gösterir:
 
 - **Tüm dosyalar:** bu izin olmadan BombVault klasörlerini göremez. Android, izni verdiğin sayfayı açar.
-- **Root:** Android hiçbir uygulamanın bir başkasının verilerini okumasına izin vermez, bu yüzden root olmadan yalnızca uygulamaların kendisi yedeklenir. Root ile ayarları, hesapları ve oyun kayıtları da gelir, Wi-Fi ağları da öyle. Root yöneticin sana bir kez sorar ve aynı sayfada root'u yeniden kapatabilirsin. APatch ve KernelSU gibi bazı root yöneticileri sormaz. Önce onların uygulama listesinde BombVault'a izin ver.
+- **Root:** Android hiçbir uygulamanın bir başkasının verilerini okumasına izin vermez, bu yüzden root olmadan yalnızca uygulamaların kendisi yedeklenir. Root ile ayarları, hesapları ve oyun kayıtları da gelir, Wi-Fi ağları, SMS'ler, arama kaydı ve kişiler de öyle. Root yöneticin sana bir kez sorar ve aynı sayfada root'u yeniden kapatabilirsin. APatch ve KernelSU gibi bazı root yöneticileri sormaz. Önce onların uygulama listesinde BombVault'a izin ver.
 - **Shizuku:** geri yüklenen uygulamaları root olmadan ve her birini tek tek sormadan kurar. Telefonun her yeniden başlatılışından sonra onu sen başlatırsın. Uygulama, aralarından seçebileceğin sürümleri listeler ve seçtiğini açar. [Shizuku](https://shizuku.rikka.app/download/) uygulamasının kendi son sürümü Mayıs 2025'te çıktı. [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) ve [HSSkyBoy'un çatalı](https://github.com/HSSkyBoy/Shizuku) gibi bakımı süren çatallar da çalışır ve yeni Android sürümlerine daha uygundur.
 - **Pil optimizasyonu:** BombVault için kapat, yoksa Android gece bir yedeklemeyi durdurabilir.
+- **Telefonun arka plan kuralları:** Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung ve Asus telefonların arka plandaki uygulamalar için kendi kuralları vardır. Düğme seni oraya götürür. BombVault'a izin ver, yoksa planlanan bir yedek başlamayabilir.
 
 ### Kurtarma anahtarı {#key}
 
-Anahtar on iki kelimedir. Onları **Ayarlar, Kurtarma anahtarı** altında kâğıda yaz ve notu güvenli bir yerde sakla. Telefon kaybolduğunda onlar olmadan yedeği kimse açamaz, sen bile.
+Anahtar on iki kelimedir. Onları **Ayarlar, Kurtarma anahtarı** altında kâğıda yaz ve notu güvenli bir yerde sakla. Telefon kaybolduğunda onlar olmadan yedeği kimse açamaz, sen bile. Uygulama bunu tamamlandı saymadan önce sana kelimelerden üçünü sorar.
 
 ### Geri yükleme {#restore}
 
 **Geri yükle** sekmesinde bir yedek seçer ve her şeyi, tüm uygulamaları, tüm klasörleri ya da tek tek öğeleri geri getirirsin. Bir uygulamanın hangi bölümlerinin döneceğine ve bunların eski yerine mi yoksa seçtiğin bir klasöre mi gideceğine sen karar verirsin. Root yoksa Android kurduğu her uygulama için sana sorar, Shizuku çalışıyorsa sormaz.
 
-Root ile uygulamaların cihaz kimliğini de devralabilirsin. O zaman Android arayüzü en sonda bir kez yeniden başlar.
+Bir uygulamanın verileri tam yedeklendiği gibi geri gelir, uygulamanın o zamandan beri kaydettikleri ise kaybolur. Bir mesajlaşma uygulamasının resimleri gibi, uygulamanın paylaşılan klasörlerindeki dosyalar kalır. Wi-Fi ağları Android 11 ve sonrasında geri gelir. SMS'ler, aramalar ve kişiler telefondakilere eklenir ve hiçbir şey iki kez görünmez.
+
+Bir uygulama bu telefonda çalışmıyorsa BombVault bunu sen başlamadan söyler. Bir yedekte hâlâ verisi olan bir uygulamayı yeniden yüklediğinde, bir bildirim onları geri getirmeyi önerir. Bunun için root gerekir.
+
+Root ile uygulamaların cihaz kimliğini de devralabilirsin. O zaman telefon en sonda bir kez yeniden başlar.
 
 ### Yeni bir telefona geçiş {#move}
 
@@ -105,7 +118,7 @@ Kendi kendine imzalı bir sertifikaya SHA-256 parmak iziyle bir kez güvenilir. 
 
 ## Örnekler sayfasında telefon {#instances}
 
-Telefon, gruptaki her sunucunun Örnekler sayfasında kendi kartını alır, Android uygulaması olarak işaretlenmiş ve telefonun Android ayarlarındaki adını taşır. Telefon kendi yedeklerini kendine sakladığı için puan tablosu yoktur. **Kaldır** onu sayfadan alır ve oturumunu hemen sonlandırır, ayrıntılarında **İzleme** altındaki **Bu örneği sorgula**'yı kapatmak da öyle. Telefon kelimeleri hâlâ bilir, bu yüzden uygulaması yeniden açıldığında tekrar görünür, ama kapalı olarak, ve biri açana kadar oturum almaz. Kayıp bir telefon için kartını her sunucuda kaldır, ya da her örneğin **Gruptan ayrıl**'ını yapmasını sağla ve onları yeni kelimelerle yeniden eşleştir.
+Telefon, gruptaki her sunucunun Örnekler sayfasında kendi kartını alır, Android uygulaması olarak işaretlenmiş ve telefonun Android ayarlarındaki adını taşır. Telefon kendi yedeklerini kendine sakladığı için puan tablosu yoktur. **Kaldır** onu sayfadan alır ve oturumunu hemen sonlandırır, ayrıntılarında **İzleme** altındaki **Bu örneği sorgula**'yı kapatmak da öyle. **Kaldır**, telefonun bu sunucunun alıcı sunucusu için aldığı oturum açma bilgisini de geri alır. Oradaki yedekleri kalır ve telefonu yeniden açtığında telefon, genel bakışından alıcı sunucuda oturum açabilir. Bir telefonu yalnızca kapatırsan bu bilgi onda kalır. Telefon kelimeleri hâlâ bilir, bu yüzden uygulaması yeniden açıldığında tekrar görünür, ama kapalı olarak, ve biri açana kadar oturum almaz. Kayıp bir telefon için kartını her sunucuda kaldır, ya da her örneğin **Gruptan ayrıl**'ını yapmasını sağla ve onları yeni kelimelerle yeniden eşleştir. Gruptan ayrılmak, gruptaki tüm telefonların alıcı sunucu oturum açma bilgilerini de geri alır.
 
 10.0.0'dan önce eşleşmiş bir telefon, güncellemeden sonraki ilk ziyaretinde çağrılarını imzalamaya başlar ve her sunucu telefon için aldığı ilk anahtarı tutar. Grubun kelimelerini bilen başka biri, telefon çevrimdışıyken oraya önce ulaşırsa, o sunucu telefonu o andan sonra geri çevirir ve uygulama onu artık röle üzerinden açamaz. Bunu düzeltmek için o sunucuda bir tarayıcıda oturum aç, Örnekler sayfasındaki telefonun kartında **Anahtarı unut**'u, sonra **Unutmayı onayla**'yı seç ve uygulamayı yeniden aç. Sunucu bir sonraki çağrıda telefonun kendi anahtarını alır. Telefon yine geri çevrilirse kelimeleri başkası biliyor demektir: her örnek **Gruptan ayrıl** yapsın ve onları kayıp bir telefonda olduğu gibi yeni kelimelerle yeniden eşleştir.
 
@@ -121,7 +134,7 @@ Dişli, uygulamanın ayarlarını açar. Depolama yeri, zamanlama, kurtarma anah
 - **Uygulama kilidi:** uygulamayı açtığında ekran kilidini ister, istersen parmak izi ya da yüzle, ve seçtiğin süre sonunda yeniden.
 - **“Şimdi yedekle” kutucuğu:** kutucuğu hızlı ayarlara ekler.
 - **Ayar yedeği:** kurulumlarını ve uygulamanın ayarlarını bir dosyaya kaydeder ve geri getirir. Parola ile dosyanın tamamı şifrelenir ve giriş bilgilerini içerebilir. Bir şey değiştirilmeden önce uygulama dosyada ne olduğunu gösterir. **Otomatik yedekler** kartı böyle bir dosyayı birkaç günde bir kendiliğinden kaydeder ve belirlediğin kadarını saklar.
-- **Bilgi:** sürüm, **Yenilikler**, bileşenler ve bir şey ters gittiğinde kopyalayabileceğin bir **Hata raporu**. Raporda adres, ad ya da ifade bulunmaz.
+- **Bilgi:** sürüm, **Yenilikler**, bileşenler ve bir şey ters gittiğinde ZIP dosyası olarak kaydedebileceğin bir **Hata raporu**. Raporda parola, anahtar ya da ifade bulunmaz.
 
 Uygulama telefonunun dilini konuşur.
 

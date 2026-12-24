@@ -32,28 +32,41 @@ BombVault prøver forbindelsen, før det gemmer noget, så en forkert adresse el
 
 ### Apps, mapper og planer {#plans}
 
-Under **Sikkerhedskopi** vælger du apps og mapper, og om telefonens gemte wi-fi-netværk skal med. Hovedplanen sikkerhedskopierer alt efter din tidsplan, kun på wi-fi eller kun under opladning, hvis du vil. Du kan tilføje dine egne planer for apps, mapper eller wi-fi-netværk og en plan, der sletter sikkerhedskopier af apps, du fjernede for længe siden. Feltet **Sikkerhedskopiér nu** i kvikmenuen starter en sikkerhedskopi, uden at du åbner appen.
+Under **Sikkerhedskopi** vælger du apps og mapper, og hvad der ellers skal med fra telefonen: de gemte wi-fi-netværk, sms'er, opkaldslisten og kontakterne. Hovedplanen sikkerhedskopierer alt efter den tidsplan, du vælger. Hvis du vil, venter den på wi-fi, på opladeren eller på nok batteri. Du kan tilføje dine egne planer for apps, mapper eller telefonen og en plan, der sletter sikkerhedskopier af apps, du fjernede for længe siden. Feltet **Sikkerhedskopiér nu** i kvikmenuen starter en sikkerhedskopi, uden at du åbner appen.
 
-Med root kommer hver apps tilladelser også med. Tryk på en app på listen, hvis dens tilladelser skal blive ude. Apps, der fulgte med telefonen, sms'er, kontakter og opkaldslisten sikkerhedskopieres ikke.
+Med root kommer hver apps tilladelser også med. Tryk på en app på listen, hvis dens tilladelser skal blive ude. Apps, der fulgte med telefonen, sikkerhedskopieres ikke. BombVault udelader også sig selv, dens indstillinger kommer helt af sig selv med i sikkerhedskopien.
+
+Sms'er, opkaldslisten og kontakter kræver også root, fordi appen ikke beder Android om nogen af de tilladelser. Modtagne og sendte sms'er sikkerhedskopieres, men billeder og andre vedhæftninger gør ikke. Kontakter, der hører til en konto, for eksempel Google, kommer tilbage med dens synkronisering, så BombVault tager kun dem med, der alene ligger på telefonen. Kontaktgrupper kommer ikke med.
+
+De sidste tre sikkerhedskopier af hver app og alle sikkerhedskopier af en mappe beholdes, indtil du vælger dit eget antal i planen. Under **Historik** kan du skrive en note på en sikkerhedskopi og beskytte den. En beskyttet sikkerhedskopi bliver, uanset hvad antallet siger.
+
+Når en sikkerhedskopi mislykkes eller er overskredet, giver BombVault dig besked med en notifikation. Du kan slå hver slags notifikation fra i appens indstillinger under Udseende. Hvis dine sikkerhedskopier ligger på et USB-stik eller et kort, der ikke er sat i, venter en planlagt sikkerhedskopi og starter inden for et minut, når du sætter det i.
+
+Med root stopper BombVault en app, mens den læser dens data, så intet ændrer sig undervejs. På Android 13 og nyere beholder appen sine alarmer og planlagte opgaver. På ældre versioner holder Android dem tilbage, indtil du åbner appen igen, så åbn din beskedapp og dit vækkeur én gang efter en sikkerhedskopi dér.
 
 ### Adgang {#access}
 
 **Indstillinger, Adgang** viser, hvad BombVault må på telefonen:
 
 - **Alle filer:** uden den kan BombVault ikke se dine mapper. Android åbner siden, hvor du giver adgangen.
-- **Root:** Android lader ingen app læse en andens data, så uden root er det kun selve appsene, der sikkerhedskopieres. Med root kommer deres indstillinger, konti og gemte spil med, og det samme gør wi-fi-netværkene. Din root-manager spørger dig én gang, og du kan slå root fra igen på samme side. Nogle root-managere, for eksempel APatch og KernelSU, spørger ikke. Tillad først BombVault i deres appliste.
+- **Root:** Android lader ingen app læse en andens data, så uden root er det kun selve appsene, der sikkerhedskopieres. Med root kommer deres indstillinger, konti og gemte spil med, og det samme gør wi-fi-netværkene, sms'erne, opkaldslisten og kontakterne. Din root-manager spørger dig én gang, og du kan slå root fra igen på samme side. Nogle root-managere, for eksempel APatch og KernelSU, spørger ikke. Tillad først BombVault i deres appliste.
 - **Shizuku:** installerer gendannede apps uden root og uden at spørge dig for hver enkelt. Du starter det selv efter hver genstart af telefonen. Appen viser de udgaver, du kan vælge imellem, og åbner den, du vælger. [Shizuku](https://shizuku.rikka.app/download/) selv fik sin seneste udgivelse i maj 2025. Forks, der stadig vedligeholdes, for eksempel [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) og [den fra HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), virker også og passer bedre til nyere Android-versioner.
 - **Batterioptimering:** slå den fra for BombVault, ellers kan Android stoppe en sikkerhedskopi om natten.
+- **Telefonens baggrundsregler:** telefoner fra Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung og Asus har deres egne regler for apps i baggrunden. Knappen fører dig derhen. Tillad BombVault, ellers starter en planlagt sikkerhedskopi måske ikke.
 
 ### Gendannelsesnøgle {#key}
 
-Nøglen er tolv ord. Skriv dem på papir under **Indstillinger, Gendannelsesnøgle**, og gem sedlen et sikkert sted. Uden dem kan ingen åbne sikkerhedskopien, når telefonen er væk, heller ikke du.
+Nøglen er tolv ord. Skriv dem på papir under **Indstillinger, Gendannelsesnøgle**, og gem sedlen et sikkert sted. Uden dem kan ingen åbne sikkerhedskopien, når telefonen er væk, heller ikke du. Før appen sætter flueben ved det, beder den dig om tre af ordene.
 
 ### Gendannelse {#restore}
 
 Under **Gendan** vælger du en sikkerhedskopi og henter alt tilbage, alle apps, alle mapper eller enkelte ting. Du bestemmer, hvilke dele af en app der kommer tilbage, og om de skal til det oprindelige sted eller i en mappe, du vælger. Uden root spørger Android dig om hver app, det installerer, medmindre Shizuku kører.
 
-Med root kan du også overtage appsenes enheds-id. Androids brugerflade starter så forfra én gang til sidst.
+En apps data kommer tilbage, præcis som de blev sikkerhedskopieret, og det, appen har gemt siden da, er væk. Filer i appens delte mapper, for eksempel billederne fra en beskedapp, bliver. Wi-fi-netværk kommer tilbage på Android 11 og nyere. Sms'er, opkald og kontakter føjes til det, der er på telefonen, og intet dukker op to gange.
+
+Hvis en app ikke kan køre på denne telefon, siger BombVault det, før du går i gang. Når du geninstallerer en app, der stadig har data i en sikkerhedskopi, tilbyder en notifikation at hente dem tilbage. Det kræver root.
+
+Med root kan du også overtage appsenes enheds-id. Telefonen genstarter så én gang til sidst.
 
 ### Flytning til en ny telefon {#move}
 
@@ -105,13 +118,13 @@ Et selvsigneret certifikat bliver stolet på én gang ud fra sit SHA-256-fingera
 
 ## Telefonen på Instanser-siden {#instances}
 
-Telefonen får sit eget kort på Instanser-siden på hver server i gruppen, markeret som Android-app og med det navn, telefonen har i Androids indstillinger. Den har intet scorekort, fordi telefonen holder sine egne sikkerhedskopier for sig selv. **Fjern** tager den af siden og afslutter straks dens session, ligesom når du slår **Forespørg denne instans** fra under **Overvågning** i dens detaljer. Telefonen kender stadig ordene, så den dukker op igen, når dens app åbner, men slået fra, og den får ingen session, før nogen slår den til. For en mistet telefon fjerner du dens kort på hver server, eller du lader hver instans forlade gruppen med **Forlad gruppen** og parrer dem igen med nye ord.
+Telefonen får sit eget kort på Instanser-siden på hver server i gruppen, markeret som Android-app og med det navn, telefonen har i Androids indstillinger. Den har intet scorekort, fordi telefonen holder sine egne sikkerhedskopier for sig selv. **Fjern** tager den af siden og afslutter straks dens session, ligesom når du slår **Forespørg denne instans** fra under **Overvågning** i dens detaljer. **Fjern** tilbagekalder også det login, telefonen fik til denne servers modtageserver. Dens sikkerhedskopier der bliver, og når du slår telefonen til igen, kan den logge ind på modtageserveren fra sin oversigt. Slår du en telefon fra, beholder den sit login. Telefonen kender stadig ordene, så den dukker op igen, når dens app åbner, men slået fra, og den får ingen session, før nogen slår den til. For en mistet telefon fjerner du dens kort på hver server, eller du lader hver instans forlade gruppen med **Forlad gruppen** og parrer dem igen med nye ord. Når gruppen forlades, tilbagekaldes også alle dens telefoners login til modtageserverne.
 
 En telefon, der blev parret før 10.0.0, begynder at signere sine kald ved det første besøg efter opdateringen, og hver server beholder den første nøgle, den får til telefonen. Hvis en anden, der kender gruppens ord, kommer først, mens telefonen er offline, afviser den server telefonen fra da af, og appen kan ikke længere åbne den over relayet. Sådan løser du det: log ind på den server i en browser, vælg **Glem nøglen** på telefonens kort på Instanser-siden og derefter **Bekræft at glemme**, og åbn appen igen. Serveren tager telefonens egen nøgle ved næste kald. Bliver telefonen afvist igen, har en anden ordene: lad hver instans **Forlad gruppen** og par dem igen med nye ord, som ved en mistet telefon.
 
 ## Noder {#nodes}
 
-[Noder](nodes.md) passes i brugerfladen. En parret telefons session når ikke frem til dem, så appen viser ingen nodekort på siden Instanser, intet **Noder**-kort i oversigten og ingen nodeområder under **Sikkerhedskopier**, og **Vis sætning** i vinduet **Tilføj** svarer, at det kræver et login på selve serveren. Åbn serveren i en browser, og log ind med adgangskoden for at tilføje en node, ændre, hvor dens sikkerhedskopier går hen, eller gendanne en af dens poster.
+[Noder](nodes.md) passes i webgrænsefladen. En parret telefons session når ikke frem til dem, så appen viser ingen nodekort på siden Instanser, intet **Noder**-kort i oversigten og ingen nodeområder under **Sikkerhedskopier**, og **Vis sætning** i vinduet **Tilføj** svarer, at det kræver et login på selve serveren. Åbn serveren i en browser, og log ind med adgangskoden for at tilføje en node, ændre, hvor dens sikkerhedskopier går hen, eller gendanne en af dens poster.
 
 ## Indstillinger {#settings}
 
@@ -121,7 +134,7 @@ Tandhjulet åbner appens indstillinger. Ud over lagersted, tidsplan, gendannelse
 - **Applås:** beder om din skærmlås, når du åbner appen, med fingeraftryk eller ansigt hvis du vil, og igen efter den tid, du vælger.
 - **Feltet „Sikkerhedskopiér nu“:** lægger feltet i kvikmenuen.
 - **Sikkerhedskopi af indstillinger:** gemmer dine instanser og appens indstillinger i en fil og henter dem tilbage. Med en adgangskode er hele filen krypteret og kan indeholde dine login. Før noget erstattes, viser appen, hvad filen indeholder. Kortet **Automatiske sikkerhedskopier** gemmer selv sådan en fil med nogle dages mellemrum og beholder så mange, som du vælger.
-- **Info:** versionen, **Nyheder**, komponenterne og en **Fejlrapport** til at kopiere, når noget går galt. Den indeholder ingen adresse, intet navn og ingen sætning.
+- **Info:** versionen, **Nyheder**, komponenterne og en **Fejlrapport** til at gemme som ZIP-fil, når noget går galt. Den indeholder ingen adgangskode, ingen nøgle og ingen sætning.
 
 Appen taler din telefons sprog.
 

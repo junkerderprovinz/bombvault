@@ -32,28 +32,41 @@ A BombVault kipróbálja a kapcsolatot, mielőtt bármit elmentene, így a hibá
 
 ### Alkalmazások, mappák és tervek {#plans}
 
-A **Mentés** lapon választod ki az alkalmazásokat és a mappákat, és azt is, hogy a telefon mentett wifi-hálózatai bekerüljenek-e. A fő terv mindent az ütemezésed szerint ment, ha szeretnéd, csak wifin vagy csak töltés közben. Saját terveket is hozzáadhatsz alkalmazásokhoz, mappákhoz vagy wifi-hálózatokhoz, és olyat is, amely törli a rég eltávolított alkalmazások mentéseit. A gyorsbeállításokban lévő **Mentés most** csempe az alkalmazás megnyitása nélkül indít mentést.
+A **Mentés** lapon választod ki az alkalmazásokat és a mappákat, és azt is, hogy mi kerüljön még be a telefonról: a mentett wifi-hálózatok, az SMS-ek, a hívásnapló és a névjegyek. A fő terv mindent az általad beállított ütemezés szerint ment. Ha szeretnéd, megvárja a wifit, a töltőt vagy az elegendő töltöttséget. Saját terveket is hozzáadhatsz alkalmazásokhoz, mappákhoz vagy a telefonhoz, és olyat is, amely törli a rég eltávolított alkalmazások mentéseit. A gyorsbeállításokban lévő **Mentés most** csempe az alkalmazás megnyitása nélkül indít mentést.
 
-Roottal az egyes alkalmazások engedélyei is bekerülnek a mentésbe. Koppints egy alkalmazásra a listában, ha az övéit ki szeretnéd hagyni. A telefonnal együtt érkezett alkalmazások, az SMS-ek, a névjegyek és a hívásnapló nem kerülnek a mentésbe.
+Roottal az egyes alkalmazások engedélyei is bekerülnek a mentésbe. Koppints egy alkalmazásra a listában, ha az övéit ki szeretnéd hagyni. A telefonnal együtt érkezett alkalmazások nem kerülnek a mentésbe. A BombVault saját magát is kihagyja, a beállításai maguktól a mentéssel mennek.
+
+Az SMS-ekhez, a hívásnaplóhoz és a névjegyekhez is root kell, mert az alkalmazás egyik ilyen engedélyt sem kéri az Androidtól. A kapott és elküldött szöveges üzenetek bekerülnek a mentésbe, a képek és más mellékletek nem. A fiókhoz, például a Google-fiókhoz tartozó névjegyek a fiók szinkronizálásával térnek vissza, ezért a BombVault csak azokat viszi, amelyek kizárólag a telefonon vannak. A névjegycsoportok kimaradnak.
+
+Minden alkalmazás utolsó három mentése és egy mappa összes mentése megmarad, amíg a tervben saját számot nem választasz. Az **Előzmények** lapon jegyzetet írhatsz egy mentéshez, és védetté teheted. A védett mentés megmarad, bármit mond is a szám.
+
+Ha egy mentés sikertelen vagy késik, a BombVault értesítést küld. Az értesítések minden fajtáját kikapcsolhatod az alkalmazás beállításaiban, a Megjelenés alatt. Ha a mentéseid olyan pendrive-ra vagy kártyára mennek, amely nincs csatlakoztatva, az esedékes mentés vár, és a csatlakoztatás után egy percen belül elindul.
+
+Roottal a BombVault leállítja az alkalmazást, amíg az adatait olvassa, hogy közben semmi ne változzon. Android 13-on és újabbon az alkalmazás megtartja az ébresztéseit és az ütemezett feladatait. Régebbi verziókon az Android visszatartja őket, amíg újra meg nem nyitod az alkalmazást, ezért ott egy mentés után nyisd meg egyszer az üzenetküldődet és az ébresztőórádat.
 
 ### Hozzáférés {#access}
 
 A **Beállítások, Hozzáférés** oldal megmutatja, mit tehet a BombVault a telefonon:
 
 - **Minden fájl:** enélkül a BombVault nem látja a mappáidat. Az Android megnyitja azt az oldalt, ahol megadhatod.
-- **Root:** az Android egyetlen alkalmazásnak sem engedi, hogy egy másik adatait olvassa, ezért root nélkül csak maguk az alkalmazások kerülnek mentésre. Roottal a beállításaik, fiókjaik és játékállásaik is velük mennek, és a wifi-hálózatok is. A rootkezelőd egyszer kérdez meg, és ugyanazon az oldalon a rootot ki is kapcsolhatod. Néhány rootkezelő, például az APatch és a KernelSU, nem kérdez. Előbb engedélyezd a BombVaultot az alkalmazáslistájukban.
+- **Root:** az Android egyetlen alkalmazásnak sem engedi, hogy egy másik adatait olvassa, ezért root nélkül csak maguk az alkalmazások kerülnek mentésre. Roottal a beállításaik, fiókjaik és játékállásaik is velük mennek, és a wifi-hálózatok, az SMS-ek, a hívásnapló és a névjegyek is. A rootkezelőd egyszer kérdez meg, és ugyanazon az oldalon a rootot ki is kapcsolhatod. Néhány rootkezelő, például az APatch és a KernelSU, nem kérdez. Előbb engedélyezd a BombVaultot az alkalmazáslistájukban.
 - **Shizuku:** root nélkül telepíti a visszaállított alkalmazásokat, és nem kérdez rá mindegyikre. A telefon minden újraindítása után te indítod el. Az alkalmazás felsorolja a választható változatokat, és megnyitja azt, amelyiket kiválasztod. Magának a [Shizukunak](https://shizuku.rikka.app/download/) az utolsó kiadása 2025 májusában jelent meg. A ma is karbantartott változatok, például a [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) és [HSSkyBoy változata](https://github.com/HSSkyBoy/Shizuku), szintén működnek, és jobban illenek az újabb Android-verziókhoz.
 - **Akkumulátor-optimalizálás:** kapcsold ki a BombVaultnál, különben az Android éjszaka leállíthat egy mentést.
+- **A telefon háttérszabályai:** a Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung és Asus telefonoknak saját szabályaik vannak a háttérben futó alkalmazásokra. A gomb odavisz. Engedélyezd a BombVaultot, különben előfordulhat, hogy egy ütemezett mentés nem indul el.
 
 ### Helyreállítási kulcs {#key}
 
-A kulcs tizenkét szó. Írd fel őket papírra a **Beállítások, Helyreállítási kulcs** oldalon, és tedd a cetlit biztos helyre. Nélkülük senki sem tudja megnyitni a mentést, ha a telefon elveszett, még te sem.
+A kulcs tizenkét szó. Írd fel őket papírra a **Beállítások, Helyreállítási kulcs** oldalon, és tedd a cetlit biztos helyre. Nélkülük senki sem tudja megnyitni a mentést, ha a telefon elveszett, még te sem. Mielőtt az alkalmazás ezt kipipálja, megkérdez tőled hármat a szavak közül.
 
 ### Visszaállítás {#restore}
 
 A **Visszaállítás** lapon kiválasztasz egy mentést, és visszahozol mindent, az összes alkalmazást, az összes mappát vagy egyes elemeket. Te döntöd el, egy alkalmazás mely részei térjenek vissza, és hogy az eredeti helyükre vagy egy általad választott mappába kerüljenek. Root nélkül az Android minden telepített alkalmazásnál megkérdez, hacsak nem fut a Shizuku.
 
-Roottal az alkalmazások eszközazonosítóját is átveheted. Az Android felülete ilyenkor a végén egyszer újraindul.
+Egy alkalmazás adatai pontosan úgy térnek vissza, ahogy a mentésbe kerültek, és amit az alkalmazás azóta mentett, elvész. Az alkalmazás megosztott mappáiban lévő fájlok, például egy üzenetküldő képei, megmaradnak. A wifi-hálózatok Android 11-en és újabbon térnek vissza. Az SMS-ek, a hívások és a névjegyek hozzáadódnak ahhoz, ami a telefonon van, és semmi sem jelenik meg kétszer.
+
+Ha egy alkalmazás nem fut ezen a telefonon, a BombVault ezt még a kezdés előtt jelzi. Ha újratelepítesz egy alkalmazást, amelynek még vannak adatai egy mentésben, egy értesítés felajánlja a visszahozásukat. Ehhez root kell.
+
+Roottal az alkalmazások eszközazonosítóját is átveheted. A telefon ilyenkor a végén egyszer újraindul.
 
 ### Költözés új telefonra {#move}
 
@@ -105,7 +118,7 @@ Egy önaláírt tanúsítványt egyszer, az SHA-256 ujjlenyomata alapján fogads
 
 ## A telefon a Példányok oldalon {#instances}
 
-A telefon saját kártyát kap a csoport minden szerverének Példányok oldalán, Android-alkalmazásként megjelölve, és azon a néven, amelyet a telefon az Android beállításaiban visel. Nincs eredménytáblája, mert a telefon megtartja magának a saját mentéseit. Az **Eltávolítás** leveszi az oldalról, és azonnal lezárja a munkamenetét, ahogy az is, ha a részleteiben a **Felügyelet** alatt kikapcsolod az **Ennek a példánynak a lekérdezése** kapcsolót. A telefon továbbra is ismeri a szavakat, így újra megjelenik, amikor megnyílik az alkalmazása, de kikapcsolva, és addig nem kap munkamenetet, amíg valaki be nem kapcsolja. Elveszett telefonnál távolítsd el a kártyáját minden szerveren, vagy válaszd minden példánynál a **Csoport elhagyása** lehetőséget, és párosítsd őket újra új szavakkal.
+A telefon saját kártyát kap a csoport minden szerverének Példányok oldalán, Android-alkalmazásként megjelölve, és azon a néven, amelyet a telefon az Android beállításaiban visel. Nincs eredménytáblája, mert a telefon megtartja magának a saját mentéseit. Az **Eltávolítás** leveszi az oldalról, és azonnal lezárja a munkamenetét, ahogy az is, ha a részleteiben a **Felügyelet** alatt kikapcsolod az **Ennek a példánynak a lekérdezése** kapcsolót. Az **Eltávolítás** azt a belépést is visszavonja, amelyet a telefon ennek a szervernek a fogadószerveréhez kapott. Az ottani mentései megmaradnak, és amint újra bekapcsolod a telefont, az áttekintéséből be tud jelentkezni a fogadószerverre. Ha csak kikapcsolod a telefont, ez a belépés megmarad. A telefon továbbra is ismeri a szavakat, így újra megjelenik, amikor megnyílik az alkalmazása, de kikapcsolva, és addig nem kap munkamenetet, amíg valaki be nem kapcsolja. Elveszett telefonnál távolítsd el a kártyáját minden szerveren, vagy válaszd minden példánynál a **Csoport elhagyása** lehetőséget, és párosítsd őket újra új szavakkal. A csoport elhagyása az összes telefonjának a fogadószerverekhez kapott belépését is visszavonja.
 
 A 10.0.0 előtt párosított telefon a frissítés utáni első látogatásakor kezdi aláírni a hívásait, és minden szerver megtartja az első kulcsot, amelyet a telefonhoz kap. Ha a telefon offline állapota alatt valaki más, aki ismeri a csoport szavait, előbb ér oda, az a szerver attól kezdve elutasítja a telefont, és az alkalmazás már nem tudja megnyitni a relayen keresztül. A javításhoz jelentkezz be arra a szerverre böngészőből, válaszd a **Kulcs elfelejtése** gombot a telefon kártyáján a Példányok oldalon, majd az **Elfelejtés megerősítése** gombot, és nyisd meg újra az alkalmazást. A szerver a következő híváskor a telefon saját kulcsát veszi át. Ha a telefont újra elutasítják, valaki másnak megvannak a szavak: válaszd minden példánynál a **Csoport elhagyása** lehetőséget, és párosítsd őket újra új szavakkal, mint elveszett telefon esetén.
 
@@ -121,7 +134,7 @@ A fogaskerék megnyitja az alkalmazás beállításait. A tárhely, az ütemezé
 - **Appzár:** az alkalmazás megnyitásakor a képernyőzárat kéri, ha szeretnéd, ujjlenyomattal vagy arccal, és a választott idő után újra.
 - **„Mentés most” csempe:** felveszi a csempét a gyorsbeállításokba.
 - **Beállítások biztonsági mentése:** fájlba menti a példányaidat és az alkalmazás beállításait, és vissza is hozza őket. Jelszóval az egész fájl titkosított, és a belépési adataidat is tartalmazhatja. Mielőtt bármit lecserélne, az alkalmazás megmutatja, mi van a fájlban. Az **Automatikus mentések** kártya néhány naponta magától ment egy ilyen fájlt, és annyit tart meg, amennyit beállítasz.
-- **Infó:** a verzió, **Újdonságok**, az összetevők és egy kimásolható **Hibajelentés**, ha valami elromlik. Nincs benne cím, név vagy kifejezés.
+- **Infó:** a verzió, **Újdonságok**, az összetevők és egy ZIP-fájlként menthető **Hibajelentés**, ha valami elromlik. Nincs benne jelszó, kulcs vagy jelmondat.
 
 Az alkalmazás a telefonod nyelvén beszél.
 

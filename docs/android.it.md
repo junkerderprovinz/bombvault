@@ -32,28 +32,41 @@ BombVault prova la connessione prima di salvare qualcosa, quindi un indirizzo o 
 
 ### App, cartelle e piani {#plans}
 
-In **Backup** scegli le app e le cartelle, e se includere le reti Wi-Fi salvate del telefono. Il piano principale salva tutto secondo il tuo orario, se vuoi solo con il Wi-Fi o solo in carica. Puoi aggiungere piani tuoi per app, cartelle o reti Wi-Fi, e uno che elimina i backup delle app che hai tolto da tempo. Il riquadro **Fai il backup ora** nelle impostazioni rapide avvia un backup senza aprire l'app.
+In **Backup** scegli le app e le cartelle, e cos'altro del telefono includere: le reti Wi-Fi salvate, gli SMS, il registro chiamate e i contatti. Il piano principale salva tutto secondo l'orario che imposti. Se vuoi, aspetta il Wi-Fi, il caricabatterie o una batteria abbastanza carica. Puoi aggiungere piani tuoi per app, cartelle o il telefono, e uno che elimina i backup delle app che hai tolto da tempo. Il riquadro **Fai il backup ora** nelle impostazioni rapide avvia un backup senza aprire l'app.
 
-Con il root vengono salvate anche le autorizzazioni di ogni app. Tocca un'app nell'elenco se vuoi lasciare fuori le sue. Le app già presenti sul telefono, gli SMS, i contatti e il registro chiamate non entrano nel backup.
+Con il root vengono salvate anche le autorizzazioni di ogni app. Tocca un'app nell'elenco se vuoi lasciare fuori le sue. Le app già presenti sul telefono non entrano nel backup. BombVault lascia fuori anche se stesso, le sue impostazioni vanno nel backup da sole.
+
+Anche gli SMS, il registro chiamate e i contatti richiedono il root, perché l'app non chiede ad Android nessuna di queste autorizzazioni. I messaggi di testo ricevuti e inviati vengono salvati, le immagini e gli altri allegati no. I contatti che appartengono a un account, come Google, tornano con la sua sincronizzazione, quindi BombVault prende solo quelli che si trovano unicamente sul telefono. I gruppi di contatti restano fuori.
+
+Gli ultimi tre backup di ogni app e tutti i backup di una cartella restano finché non scegli un numero tuo nel piano. In **Cronologia** puoi scrivere una nota su un backup e proteggerlo. Un backup protetto resta, qualunque sia il numero.
+
+Quando un backup fallisce o è in ritardo, BombVault ti avvisa con una notifica. Puoi disattivare ogni tipo di notifica nelle impostazioni dell'app, in Aspetto. Se i tuoi backup vanno su una chiavetta o una scheda non inserita, il backup previsto aspetta e parte entro un minuto da quando la inserisci.
+
+Con il root, BombVault ferma un'app mentre ne legge i dati, così nulla cambia a metà. Su Android 13 e successivi l'app conserva le sue sveglie e le attività pianificate. Sulle versioni precedenti Android le trattiene finché non riapri l'app, quindi lì, dopo un backup, apri una volta la tua app di messaggi e la sveglia.
 
 ### Accesso {#access}
 
 **Impostazioni, Accesso** mostra cosa può fare BombVault sul telefono:
 
 - **Tutti i file:** senza questo permesso BombVault non vede le tue cartelle. Android apre la pagina in cui lo concedi.
-- **Root:** Android non lascia che un'app legga i dati di un'altra, quindi senza root vengono salvate solo le app stesse. Con il root si aggiungono le loro impostazioni, gli account e i salvataggi dei giochi, e anche le reti Wi-Fi. Il tuo gestore root te lo chiede una volta, e nella stessa pagina puoi disattivarlo di nuovo. Alcuni gestori root, come APatch e KernelSU, non chiedono nulla. Consenti prima BombVault nel loro elenco di app.
+- **Root:** Android non lascia che un'app legga i dati di un'altra, quindi senza root vengono salvate solo le app stesse. Con il root si aggiungono le loro impostazioni, gli account e i salvataggi dei giochi, e anche le reti Wi-Fi, gli SMS, il registro chiamate e i contatti. Il tuo gestore root te lo chiede una volta, e nella stessa pagina puoi disattivarlo di nuovo. Alcuni gestori root, come APatch e KernelSU, non chiedono nulla. Consenti prima BombVault nel loro elenco di app.
 - **Shizuku:** installa le app ripristinate senza root e senza chiederti ogni volta. Lo avvii tu dopo ogni riavvio del telefono. L'app elenca le edizioni tra cui puoi scegliere e apre quella che scegli. L'ultima versione di [Shizuku](https://shizuku.rikka.app/download/) stesso è di maggio 2025. Funzionano anche i fork ancora mantenuti, come [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) e [quello di HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), e si adattano meglio alle versioni più recenti di Android.
 - **Ottimizzazione della batteria:** disattivala per BombVault, altrimenti Android potrebbe fermare un backup di notte.
+- **Regole in background del telefono:** i telefoni Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung e Asus hanno regole proprie per le app in background. Il pulsante ti porta lì. Consenti BombVault, altrimenti un backup pianificato potrebbe non partire.
 
 ### Chiave di ripristino {#key}
 
-La chiave è fatta di dodici parole. Scrivile su carta in **Impostazioni, Chiave di ripristino** e conserva il foglio in un posto sicuro. Senza di esse nessuno può aprire il backup quando il telefono non c'è più, nemmeno tu.
+La chiave è fatta di dodici parole. Scrivile su carta in **Impostazioni, Chiave di ripristino** e conserva il foglio in un posto sicuro. Senza di esse nessuno può aprire il backup quando il telefono non c'è più, nemmeno tu. Prima di segnarla come fatta, l'app ti chiede tre delle parole.
 
 ### Ripristinare {#restore}
 
 In **Ripristina** scegli un backup e recuperi tutto, tutte le app, tutte le cartelle o singole voci. Decidi tu quali parti di un'app tornano e se vanno al posto originale o in una cartella a tua scelta. Senza root Android ti chiede conferma per ogni app che installa, a meno che Shizuku non sia attivo.
 
-Con il root puoi riprendere anche l'ID dispositivo delle app. In quel caso l'interfaccia di Android si riavvia una volta alla fine.
+I dati di un'app tornano esattamente come sono stati salvati, e ciò che l'app ha salvato da allora va perso. I file nelle cartelle condivise di un'app, come le immagini di un'app di messaggi, restano. Le reti Wi-Fi tornano su Android 11 e successivi. SMS, chiamate e contatti si aggiungono a ciò che c'è sul telefono, e nulla compare due volte.
+
+Se un'app non funziona su questo telefono, BombVault lo dice prima che inizi. Quando reinstalli un'app che ha ancora dati in un backup, una notifica propone di riportarli. Per questo serve il root.
+
+Con il root puoi riprendere anche l'ID dispositivo delle app. In quel caso il telefono si riavvia una volta alla fine.
 
 ### Passare a un telefono nuovo {#move}
 
@@ -105,7 +118,7 @@ Un certificato autofirmato viene considerato attendibile una volta, tramite la s
 
 ## Il telefono nella pagina Istanze {#instances}
 
-Il telefono ha una scheda propria nella pagina Istanze di ogni server del gruppo, contrassegnata come app Android e col nome che il telefono ha nelle impostazioni di Android. Non ha un riepilogo, perché il telefono tiene per sé i propri backup. **Rimuovi** la toglie dalla pagina e termina subito la sua sessione, come fa anche disattivare **Interroga questa istanza** sotto **Monitoraggio** nei suoi dettagli. Il telefono conosce ancora le parole, quindi riappare quando si apre la sua app, ma disattivato, e non riceve una sessione finché qualcuno non lo riattiva. Per un telefono perso rimuovi la sua scheda su ogni server, oppure fai **Lascia il gruppo** a ogni istanza e associale di nuovo con parole nuove.
+Il telefono ha una scheda propria nella pagina Istanze di ogni server del gruppo, contrassegnata come app Android e col nome che il telefono ha nelle impostazioni di Android. Non ha un riepilogo, perché il telefono tiene per sé i propri backup. **Rimuovi** la toglie dalla pagina e termina subito la sua sessione, come fa anche disattivare **Interroga questa istanza** sotto **Monitoraggio** nei suoi dettagli. **Rimuovi** ritira anche l'accesso che il telefono ha ricevuto per il server ricevente di questo server. I suoi backup lì restano e, appena riattivi il telefono, può accedere al server ricevente dalla sua panoramica. Se disattivi un telefono, conserva questo accesso. Il telefono conosce ancora le parole, quindi riappare quando si apre la sua app, ma disattivato, e non riceve una sessione finché qualcuno non lo riattiva. Per un telefono perso rimuovi la sua scheda su ogni server, oppure fai **Lascia il gruppo** a ogni istanza e associale di nuovo con parole nuove. Lasciare il gruppo ritira anche gli accessi di tutti i suoi telefoni ai server riceventi.
 
 Un telefono associato prima della 10.0.0 comincia a firmare le sue chiamate alla prima visita dopo l'aggiornamento, e ogni server tiene la prima chiave che riceve per il telefono. Se qualcun altro che conosce le parole del gruppo arriva prima mentre il telefono è offline, quel server respinge da quel momento il telefono, e l'app non riesce più ad aprirlo tramite il relay. Per rimediare, accedi a quel server in un browser, scegli **Dimentica chiave** sulla scheda del telefono nella pagina Istanze e poi **Conferma di dimenticare**, e riapri l'app. Il server prende la chiave del telefono alla chiamata successiva. Se il telefono viene respinto di nuovo, qualcun altro ha le parole: fai **Lascia il gruppo** a ogni istanza e associale di nuovo con parole nuove, come per un telefono perso.
 
@@ -121,7 +134,7 @@ L'ingranaggio apre le impostazioni dell'app. Oltre a posizione di archiviazione,
 - **Blocco dell'app:** chiede il blocco schermo quando apri l'app, con impronta o volto se vuoi, e di nuovo dopo il tempo che scegli.
 - **Riquadro «Fai il backup ora»:** aggiunge il riquadro alle impostazioni rapide.
 - **Backup delle impostazioni:** salva le tue istanze e le impostazioni dell'app in un file e le recupera. Con una password tutto il file è cifrato e può contenere i tuoi dati di accesso. Prima di sostituire qualcosa, l'app mostra cosa contiene il file. La scheda **Backup automatici** salva da sola un file così ogni pochi giorni e ne tiene quanti ne imposti.
-- **Info:** la versione, **Novità**, i componenti e un **Rapporto errori** da copiare quando qualcosa va storto. Non contiene indirizzi, nomi o frasi.
+- **Info:** la versione, **Novità**, i componenti e un **Rapporto errori** da salvare come file ZIP quando qualcosa va storto. Non contiene password, chiavi o frasi.
 
 L'app parla la lingua del tuo telefono.
 

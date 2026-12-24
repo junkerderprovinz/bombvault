@@ -32,28 +32,41 @@ BombVault prueba la conexión antes de guardar nada, así que una dirección o u
 
 ### Apps, carpetas y planes {#plans}
 
-En **Copia** eliges las apps y las carpetas, y si también se copian las redes wifi guardadas del teléfono. El plan principal lo copia todo según tu horario y, si quieres, solo con wifi o solo mientras se carga. Puedes añadir planes propios para apps, carpetas o redes wifi, y uno que borra las copias de las apps que quitaste hace tiempo. El mosaico **Copiar ahora** de los ajustes rápidos inicia una copia sin abrir la app.
+En **Copia** eliges las apps y las carpetas, y qué más del teléfono se copia: las redes wifi guardadas, los SMS, el registro de llamadas y los contactos. El plan principal lo copia todo con el horario que fijes. Si quieres, espera a que haya wifi, a que conectes el cargador o a que haya batería suficiente. Puedes añadir planes propios para apps, carpetas o el teléfono, y uno que borra las copias de las apps que quitaste hace tiempo. El mosaico **Copiar ahora** de los ajustes rápidos inicia una copia sin abrir la app.
 
-Con root también se copian los permisos de cada app. Toca una app de la lista si quieres dejar fuera los suyos. Las apps que venían con el teléfono, los SMS, los contactos y el registro de llamadas no se copian.
+Con root también se copian los permisos de cada app. Toca una app de la lista si quieres dejar fuera los suyos. Las apps que venían con el teléfono no se copian. BombVault tampoco se copia a sí mismo, sus ajustes van en la copia por su cuenta.
+
+Los SMS, el registro de llamadas y los contactos también necesitan root, porque la app no pide a Android ninguno de esos permisos. Se copian los mensajes de texto recibidos y enviados, pero no las imágenes ni otros adjuntos. Los contactos que pertenecen a una cuenta, como la de Google, vuelven con su sincronización, así que BombVault solo copia los que están únicamente en el teléfono. Los grupos de contactos se quedan fuera.
+
+Las tres últimas copias de cada app y todas las copias de una carpeta se conservan hasta que elijas tu propio número en el plan. En **Historial** puedes escribir una nota en una copia y protegerla. Una copia protegida se queda, diga lo que diga el número.
+
+Cuando una copia falla o se retrasa, BombVault te avisa con una notificación. Puedes desactivar cada tipo de notificación en los ajustes de la app, en Apariencia. Si tus copias van a una memoria USB o una tarjeta que no está conectada, la copia pendiente espera y empieza en menos de un minuto cuando la conectas.
+
+Con root, BombVault detiene una app mientras lee sus datos, para que nada cambie a medias. En Android 13 y posteriores la app conserva sus alarmas y tareas programadas. En versiones anteriores Android las retiene hasta que vuelves a abrir la app, así que allí abre una vez tu mensajería y tu despertador después de una copia.
 
 ### Acceso {#access}
 
 **Ajustes, Acceso** muestra lo que BombVault puede hacer en el teléfono:
 
 - **Todos los archivos:** sin este permiso, BombVault no ve tus carpetas. Android abre la página donde lo concedes.
-- **Root:** Android no deja que ninguna app lea los datos de otra, así que sin root solo se copian las propias apps. Con root se añaden sus ajustes, cuentas y partidas guardadas, y también las redes wifi. Tu gestor de root te pregunta una vez, y en la misma página puedes volver a desactivarlo. Algunos gestores de root, como APatch y KernelSU, no preguntan. Permite antes BombVault en su lista de apps.
+- **Root:** Android no deja que ninguna app lea los datos de otra, así que sin root solo se copian las propias apps. Con root se añaden sus ajustes, cuentas y partidas guardadas, y también las redes wifi, los SMS, el registro de llamadas y los contactos. Tu gestor de root te pregunta una vez, y en la misma página puedes volver a desactivarlo. Algunos gestores de root, como APatch y KernelSU, no preguntan. Permite antes BombVault en su lista de apps.
 - **Shizuku:** instala las apps restauradas sin root y sin preguntarte por cada una. Lo inicias tú después de cada reinicio del teléfono. La app muestra las ediciones entre las que puedes elegir y abre la que elijas. La última versión del propio [Shizuku](https://shizuku.rikka.app/download/) es de mayo de 2025. Las bifurcaciones que siguen manteniéndose, como [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) y [la de HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), también funcionan y van mejor con las versiones nuevas de Android.
 - **Optimización de batería:** desactívala para BombVault, o Android podría detener una copia por la noche.
+- **Reglas de segundo plano del móvil:** los teléfonos de Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung y Asus tienen sus propias reglas para las apps en segundo plano. El botón te lleva allí. Permite BombVault, o puede que una copia programada no empiece.
 
 ### Clave de recuperación {#key}
 
-La clave son doce palabras. Escríbelas en papel en **Ajustes, Clave de recuperación** y guarda la nota en un lugar seguro. Sin ellas nadie puede abrir la copia si pierdes el teléfono, ni siquiera tú.
+La clave son doce palabras. Escríbelas en papel en **Ajustes, Clave de recuperación** y guarda la nota en un lugar seguro. Sin ellas nadie puede abrir la copia si pierdes el teléfono, ni siquiera tú. Antes de darlo por hecho, la app te pide tres de las palabras.
 
 ### Restaurar {#restore}
 
 En **Restaurar** eliges una copia y recuperas todo, todas las apps, todas las carpetas o elementos sueltos. Tú decides qué partes de una app vuelven y si van a su lugar original o a una carpeta que elijas. Sin root, Android te pregunta por cada app que instala, salvo que Shizuku esté en marcha.
 
-Con root también puedes conservar el ID de dispositivo de las apps. La interfaz de Android se reinicia entonces una vez al final.
+Los datos de una app vuelven exactamente como se copiaron, y lo que la app guardó desde entonces se pierde. Los archivos en las carpetas compartidas de una app, como las fotos de una app de mensajería, se quedan. Las redes wifi vuelven en Android 11 y posteriores. Los SMS, las llamadas y los contactos se añaden a lo que hay en el teléfono, y nada aparece dos veces.
+
+Si una app no funciona en este teléfono, BombVault lo dice antes de que empieces. Cuando vuelves a instalar una app que todavía tiene datos en una copia, una notificación te ofrece recuperarlos. Para eso hace falta root.
+
+Con root también puedes conservar el ID de dispositivo de las apps. El teléfono se reinicia entonces una vez al final.
 
 ### Cambiar a un teléfono nuevo {#move}
 
@@ -105,7 +118,7 @@ Un certificado autofirmado se acepta una vez por su huella SHA-256. La app lo pr
 
 ## El teléfono en la página Instancias {#instances}
 
-El teléfono tiene su propia tarjeta en la página Instancias de cada servidor del grupo, marcada como app de Android y con el nombre que el teléfono tiene en los ajustes de Android. No tiene marcador porque el teléfono se guarda sus copias para sí. **Eliminar** la quita de la página y termina su sesión al instante, igual que desactivar **Consultar esta instancia** en **Supervisión** dentro de sus detalles. El teléfono sigue conociendo las palabras, así que vuelve a aparecer cuando se abre su app, pero desactivado, y no recibe sesión hasta que alguien lo active. Si pierdes un teléfono, elimina su tarjeta en cada servidor, o deja que cada instancia use **Salir del grupo** y empareja de nuevo con palabras nuevas.
+El teléfono tiene su propia tarjeta en la página Instancias de cada servidor del grupo, marcada como app de Android y con el nombre que el teléfono tiene en los ajustes de Android. No tiene marcador porque el teléfono se guarda sus copias para sí. **Eliminar** la quita de la página y termina su sesión al instante, igual que desactivar **Consultar esta instancia** en **Supervisión** dentro de sus detalles. **Eliminar** también retira el acceso que el teléfono recibió para el servidor receptor de este servidor. Sus copias se quedan allí y, cuando vuelvas a activar el teléfono, podrá iniciar sesión en el servidor receptor desde su resumen. Si desactivas un teléfono, conserva ese acceso. El teléfono sigue conociendo las palabras, así que vuelve a aparecer cuando se abre su app, pero desactivado, y no recibe sesión hasta que alguien lo active. Si pierdes un teléfono, elimina su tarjeta en cada servidor, o deja que cada instancia use **Salir del grupo** y empareja de nuevo con palabras nuevas. Salir del grupo también retira el acceso de todos sus teléfonos a los servidores receptores.
 
 Un teléfono emparejado antes de la 10.0.0 empieza a firmar sus llamadas en su primera visita tras la actualización, y cada servidor se queda con la primera clave que recibe del teléfono. Si otra persona que conoce las palabras del grupo llega antes mientras el teléfono está sin conexión, ese servidor rechaza el teléfono desde ese momento y la app ya no puede abrirlo por el repetidor. Para arreglarlo, inicia sesión en ese servidor en un navegador, elige **Olvidar la clave** en la tarjeta del teléfono de la página Instancias y luego **Confirmar olvido**, y abre la app otra vez. El servidor toma la clave propia del teléfono en su siguiente llamada. Si el teléfono vuelve a ser rechazado, otra persona tiene las palabras: deja que cada instancia use **Salir del grupo** y empareja de nuevo con palabras nuevas, como con un teléfono perdido.
 
@@ -121,7 +134,7 @@ La rueda dentada abre los ajustes de la app. Además del lugar de almacenamiento
 - **Bloqueo de la app:** pide el bloqueo de pantalla al abrir la app, con huella o cara si quieres, y otra vez pasado el tiempo que elijas.
 - **Mosaico «Copiar ahora»:** añade el mosaico a los ajustes rápidos.
 - **Copia de seguridad de ajustes:** guarda tus instancias y los ajustes de la app en un archivo y los recupera. Con una contraseña, todo el archivo va cifrado y puede incluir tus datos de acceso. Antes de reemplazar nada, la app muestra lo que contiene el archivo. La tarjeta **Copias automáticas** guarda sola un archivo así cada pocos días y conserva tantos como indiques.
-- **Info:** la versión, **Novedades**, los componentes y un **Informe de errores** para copiar cuando algo falla. El informe no contiene ninguna dirección, nombre ni frase.
+- **Info:** la versión, **Novedades**, los componentes y un **Informe de errores** para guardar como archivo ZIP cuando algo falla. El informe no contiene ninguna contraseña, clave ni frase.
 
 La app habla el idioma de tu teléfono.
 

@@ -6,7 +6,7 @@ Na dole są karty **Przegląd**, **Kopia**, **Przywracanie**, **Historia** i **I
 
 ## Instalacja aplikacji {#install}
 
-- **Ustawienia, Aplikacje:** karta aplikacji na Androida oferuje plik APK dla wydania, które uruchamia Twój serwer, wraz z kodem QR do zeskanowania z telefonu.
+- **Ustawienia, Aplikacje:** karta aplikacji na Androida oferuje plik APK dla wydania, które uruchamia Twój serwer, wraz z kodem QR do zeskanowania z telefonu, i odsyła do strony w F-Droid.
 - **APK:** każde wydanie ma na swojej stronie plik `bombvault-android.apk`, a [ten link](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-android.apk) zawsze pobiera najnowszą kompilację. Aplikacja wymaga Androida 10 lub nowszego, a Android raz zapyta, czy aplikacja, w której otwierasz plik, może instalować aplikacje.
 - **Google Play:** [BombVault w Google Play](https://play.google.com/store/apps/details?id=bombvault.halleluja.design). Jest podpisana tym samym kluczem co APK, więc jedną można zainstalować na drugiej.
 - **F-Droid:** [BombVault w F-Droid](https://f-droid.org/packages/bombvault.halleluja.design/). F-Droid sam buduje aplikację z kodu źródłowego i podpisuje ją własnym kluczem, dlatego nowe wydanie trafia tam kilka dni później. Jeśli chcesz przejść między aplikacją z F-Droid a APK, najpierw odinstaluj tę drugą.
@@ -32,28 +32,41 @@ BombVault sprawdza połączenie, zanim cokolwiek zapisze, więc zły adres albo 
 
 ### Aplikacje, foldery i plany {#plans}
 
-W karcie **Kopia** wybierasz aplikacje i foldery oraz to, czy dołączyć zapisane sieci Wi-Fi telefonu. Główny plan kopiuje wszystko według twojego harmonogramu, a jeśli chcesz, tylko przez Wi-Fi albo tylko podczas ładowania. Możesz dodać własne plany dla aplikacji, folderów lub sieci Wi-Fi oraz plan, który usuwa kopie aplikacji dawno odinstalowanych. Kafelek **Zrób kopię teraz** w szybkich ustawieniach uruchamia kopię bez otwierania aplikacji.
+W karcie **Kopia** wybierasz aplikacje i foldery oraz to, co jeszcze z telefonu trafi do kopii: zapisane sieci Wi-Fi, SMS-y, rejestr połączeń i kontakty. Główny plan kopiuje wszystko według ustawionego przez ciebie harmonogramu. Jeśli chcesz, czeka na Wi-Fi, na ładowarkę albo na wystarczająco naładowaną baterię. Możesz dodać własne plany dla aplikacji, folderów lub telefonu oraz plan, który usuwa kopie aplikacji dawno odinstalowanych. Kafelek **Zrób kopię teraz** w szybkich ustawieniach uruchamia kopię bez otwierania aplikacji.
 
-Z rootem kopiowane są też uprawnienia każdej aplikacji. Stuknij aplikację na liście, jeśli jej uprawnienia mają zostać pominięte. Aplikacje, które były w telefonie od początku, SMS-y, kontakty i rejestr połączeń nie trafiają do kopii.
+Z rootem kopiowane są też uprawnienia każdej aplikacji. Stuknij aplikację na liście, jeśli jej uprawnienia mają zostać pominięte. Aplikacje, które były w telefonie od początku, nie trafiają do kopii. BombVault pomija też siebie, a jego ustawienia same trafiają do kopii.
+
+SMS-y, rejestr połączeń i kontakty też wymagają roota, bo aplikacja nie prosi Androida o żadne z tych uprawnień. Odebrane i wysłane wiadomości tekstowe trafiają do kopii, ale obrazy i inne załączniki nie. Kontakty należące do konta, na przykład Google, wracają z jego synchronizacją, więc BombVault zabiera tylko te, które są wyłącznie w telefonie. Grupy kontaktów są pomijane.
+
+Ostatnie trzy kopie każdej aplikacji i wszystkie kopie folderu są zachowywane, dopóki nie wybierzesz w planie własnej liczby. W zakładce **Historia** możesz dopisać do kopii notatkę i ją chronić. Chroniona kopia zostaje niezależnie od tej liczby.
+
+Gdy kopia się nie uda albo się spóźnia, BombVault powiadamia cię o tym. Każdy rodzaj powiadomień możesz wyłączyć w ustawieniach aplikacji, w części Wygląd. Jeśli kopie trafiają na pendrive lub kartę, która nie jest włożona, zaplanowana kopia czeka i rusza w ciągu minuty od jej włożenia.
+
+Z rootem BombVault zatrzymuje aplikację na czas odczytu jej danych, więc nic nie zmienia się w połowie. Na Androidzie 13 i nowszym aplikacja zachowuje swoje alarmy i zaplanowane zadania. Na starszych wersjach Android wstrzymuje je, aż znowu otworzysz aplikację, więc po kopii otwórz tam raz komunikator i budzik.
 
 ### Dostęp {#access}
 
 **Ustawienia, Dostęp** pokazuje, co BombVault może robić na telefonie:
 
 - **Wszystkie pliki:** bez tego BombVault nie widzi twoich folderów. Android otwiera stronę, na której na to pozwalasz.
-- **Root:** Android nie pozwala żadnej aplikacji czytać danych innej, więc bez roota kopiowane są tylko same aplikacje. Z rootem dochodzą ich ustawienia, konta i zapisane gry, a także sieci Wi-Fi. Menedżer roota zapyta cię raz, a na tej samej stronie możesz roota znowu wyłączyć. Niektóre menedżery roota, na przykład APatch i KernelSU, nie pytają. Najpierw zezwól BombVault na ich liście aplikacji.
+- **Root:** Android nie pozwala żadnej aplikacji czytać danych innej, więc bez roota kopiowane są tylko same aplikacje. Z rootem dochodzą ich ustawienia, konta i zapisane gry, a także sieci Wi-Fi, SMS-y, rejestr połączeń i kontakty. Menedżer roota zapyta cię raz, a na tej samej stronie możesz roota znowu wyłączyć. Niektóre menedżery roota, na przykład APatch i KernelSU, nie pytają. Najpierw zezwól BombVault na ich liście aplikacji.
 - **Shizuku:** instaluje przywrócone aplikacje bez roota i bez pytania o każdą z nich. Włączasz go samodzielnie po każdym restarcie telefonu. Aplikacja pokazuje odmiany, z których możesz wybierać, i otwiera wybraną. Ostatnie wydanie samego [Shizuku](https://shizuku.rikka.app/download/) ukazało się w maju 2025. Forki, które nadal są rozwijane, na przykład [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) i [ten od HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), też działają i lepiej pasują do nowszych wersji Androida.
 - **Optymalizacja baterii:** wyłącz ją dla BombVault, bo inaczej Android może w nocy przerwać kopię.
+- **Reguły telefonu dla aplikacji w tle:** telefony Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung i Asus mają własne reguły dla aplikacji w tle. Przycisk cię tam zaprowadzi. Zezwól BombVault na działanie, inaczej zaplanowana kopia może nie ruszyć.
 
 ### Klucz odzyskiwania {#key}
 
-Klucz to dwanaście słów. Zapisz je na papierze w **Ustawienia, Klucz odzyskiwania** i trzymaj kartkę w bezpiecznym miejscu. Bez nich nikt nie otworzy kopii po utracie telefonu, nawet ty.
+Klucz to dwanaście słów. Zapisz je na papierze w **Ustawienia, Klucz odzyskiwania** i trzymaj kartkę w bezpiecznym miejscu. Bez nich nikt nie otworzy kopii po utracie telefonu, nawet ty. Zanim aplikacja to odhaczy, poprosi cię o trzy z tych słów.
 
 ### Przywracanie {#restore}
 
 W karcie **Przywracanie** wybierasz kopię i odzyskujesz wszystko, wszystkie aplikacje, wszystkie foldery albo pojedyncze pozycje. Decydujesz, które części aplikacji wracają i czy trafią na pierwotne miejsce, czy do wybranego folderu. Bez roota Android pyta o każdą instalowaną aplikację, chyba że działa Shizuku.
 
-Z rootem możesz też przejąć identyfikator urządzenia aplikacji. Interfejs Androida uruchamia się wtedy na końcu raz od nowa.
+Dane aplikacji wracają dokładnie takie, jakie trafiły do kopii, a to, co aplikacja zapisała od tego czasu, znika. Pliki we współdzielonych folderach aplikacji, na przykład zdjęcia z komunikatora, zostają. Sieci Wi-Fi wracają na Androidzie 11 i nowszym. SMS-y, połączenia i kontakty są dodawane do tego, co jest w telefonie, i nic nie pojawia się dwa razy.
+
+Jeśli jakaś aplikacja nie działa na tym telefonie, BombVault mówi o tym, zanim zaczniesz. Gdy ponownie zainstalujesz aplikację, która ma jeszcze dane w kopii, powiadomienie zaproponuje ich przywrócenie. Wymaga to roota.
+
+Z rootem możesz też przejąć identyfikator urządzenia aplikacji. Telefon uruchamia się wtedy na końcu raz od nowa.
 
 ### Przejście na nowy telefon {#move}
 
@@ -88,6 +101,7 @@ Stuknij **Otwórz pełny interfejs**, a strony instancji otworzą się w oknie, 
 ## Logowanie na sparowanym telefonie {#sign-in}
 
 Telefon sparowany z Twoją grupą otwiera każdy z jej serwerów od razu zalogowany. Zanim załaduje stronę, prosi ten serwer przez grupę o sesję, a serwer wydaje ją tylko członkowi, który jest telefonem.
+
 Sparowany telefon nie dostaje wszystkiego, co daje hasło. Jego sesja sięga do stałej listy tego, co pokazuje aplikacja: przeglądu, uruchomień i dziennika aktywności, kopii zapasowych do podejrzenia, uruchomienia, sprawdzenia i przywrócenia, anomalii, sprawdzania aktualizacji oraz strony Instancje do podejrzenia, bez odbieranych repozytoriów i źródeł pobierania jej członków. Na stronach kopii zapasowych i elementów może też włączyć element do harmonogramu albo go z niego wyjąć, odrzucić go, oznaczyć kopię tagiem, usunąć pozostawione migawki drzewa ZFS i poszukać elementów w magazynie kopii. Dodawanie elementu zostaje przy interfejsie webowym, bo nowy element wybiera się z folderów serwera. Miejsca docelowe, serwery ZFS i polecenia wracają bez adresów, danych logowania i sekretów.
 
 Przywrócenie, które zastępuje oryginał, najpierw tworzy kopię zapasową bieżącego stanu: kontenera, maszyny wirtualnej, zestawu folderów, całego stacka Compose z folderem projektu, wtyczki flasha (kopię dostaje flash) i zrzutu bazy danych importowanego do działającej bazy (kopię dostaje kontener). Jeśli ta kopia się nie uda, nic nie zostanie zastąpione. Przywrócenie do folderu, a także zrzut bazy danych zapisywany do folderu, trafia do nowego folderu wewnątrz folderu przywracania ustawionego w **Ustawienia, Przywracanie**, a okno nie oferuje innego.
@@ -104,7 +118,7 @@ Certyfikatowi samopodpisanemu ufa się raz, na podstawie jego odcisku SHA-256. A
 
 ## Telefon na stronie Instancje {#instances}
 
-Telefon dostaje własną kartę na stronie Instancje każdego serwera w grupie, oznaczoną jako aplikacja na Androida i z nazwą, którą telefon ma w ustawieniach Androida. Nie ma karty wyników, bo telefon zachowuje swoje kopie dla siebie. **Usuń** zdejmuje go ze strony i od razu kończy jego sesję, podobnie jak wyłączenie **Odpytuj tę instancję** w sekcji **Monitorowanie** w jego szczegółach. Telefon nadal zna słowa, więc pojawia się znowu, gdy otworzy się jego aplikacja, ale wyłączony, i nie dostaje sesji, dopóki ktoś go nie włączy. W razie zgubienia telefonu usuń jego kartę na każdym serwerze albo na każdej instancji wybierz **Opuść grupę** i sparuj je ponownie z nowymi słowami.
+Telefon dostaje własną kartę na stronie Instancje każdego serwera w grupie, oznaczoną jako aplikacja na Androida i z nazwą, którą telefon ma w ustawieniach Androida. Nie ma karty wyników, bo telefon zachowuje swoje kopie dla siebie. **Usuń** zdejmuje go ze strony i od razu kończy jego sesję, podobnie jak wyłączenie **Odpytuj tę instancję** w sekcji **Monitorowanie** w jego szczegółach. **Usuń** cofa też logowanie, które telefon dostał do serwera odbiorczego na tym serwerze. Jego kopie tam zostają, a gdy znowu włączysz telefon, może zalogować się do serwera odbiorczego ze swojego przeglądu. Samo wyłączenie telefonu zachowuje to logowanie. Telefon nadal zna słowa, więc pojawia się znowu, gdy otworzy się jego aplikacja, ale wyłączony, i nie dostaje sesji, dopóki ktoś go nie włączy. W razie zgubienia telefonu usuń jego kartę na każdym serwerze albo na każdej instancji wybierz **Opuść grupę** i sparuj je ponownie z nowymi słowami. Opuszczenie grupy cofa też logowania wszystkich jej telefonów do serwerów odbiorczych.
 
 Telefon sparowany przed wersją 10.0.0 zaczyna podpisywać swoje wywołania przy pierwszej wizycie po aktualizacji, a każdy serwer zachowuje pierwszy klucz, jaki dostanie dla telefonu. Jeśli ktoś inny, kto zna słowa grupy, zdąży pierwszy, gdy telefon jest offline, ten serwer od tej pory odrzuca telefon, a aplikacja nie może go już otworzyć przez relay. Aby to naprawić, zaloguj się na ten serwer w przeglądarce, wybierz **Zapomnij klucz** na karcie telefonu na stronie Instancje, potem **Potwierdź zapomnienie** i otwórz aplikację ponownie. Serwer przejmie własny klucz telefonu przy następnym wywołaniu. Jeśli telefon zostanie odrzucony ponownie, słowa ma ktoś inny: na każdej instancji wybierz **Opuść grupę** i sparuj je ponownie z nowymi słowami, tak jak w przypadku zgubionego telefonu.
 
@@ -120,7 +134,7 @@ Koło zębate otwiera ustawienia aplikacji. Oprócz miejsca zapisu, harmonogramu
 - **Blokada aplikacji:** prosi o blokadę ekranu przy otwarciu aplikacji, jeśli chcesz, odciskiem palca lub twarzą, i ponownie po wybranym czasie.
 - **Kafelek „Zrób kopię teraz”:** dodaje kafelek do szybkich ustawień.
 - **Kopia zapasowa ustawień:** zapisuje twoje instancje i ustawienia aplikacji do pliku i je przywraca. Z hasłem cały plik jest zaszyfrowany i może zawierać dane logowania. Zanim coś zostanie zastąpione, aplikacja pokazuje, co jest w pliku. Karta **Automatyczne kopie** sama zapisuje taki plik co kilka dni i zachowuje ich tyle, ile ustawisz.
-- **Informacje:** wersja, **Nowości**, komponenty i **Raport o błędzie** do skopiowania, gdy coś pójdzie nie tak. Nie zawiera adresów, nazw ani frazy.
+- **Informacje:** wersja, **Nowości**, komponenty i **Raport o błędzie** do zapisania jako plik ZIP, gdy coś pójdzie nie tak. Nie zawiera hasła, klucza ani frazy.
 
 Aplikacja mówi językiem twojego telefonu.
 

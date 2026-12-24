@@ -32,28 +32,41 @@ Bevor BombVault etwas speichert, probiert es die Verbindung aus. Eine falsche Ad
 
 ### Apps, Ordner und Pläne {#plans}
 
-Unter **Sichern** wählst du die Apps und Ordner aus und ob die gespeicherten WLANs des Handys mitkommen. Der Hauptplan sichert alles nach deinem Zeitplan, auf Wunsch nur im WLAN oder nur beim Laden. Dazu kannst du eigene Pläne für Apps, Ordner oder WLANs anlegen und einen, der die Sicherungen von Apps löscht, die du schon lange entfernt hast. Die Kachel **Jetzt sichern** in den Schnelleinstellungen startet eine Sicherung, ohne dass du die App öffnest.
+Unter **Sichern** wählst du die Apps und Ordner aus und was vom Handy sonst noch mitkommt: die gespeicherten WLANs, SMS, die Anrufliste und die Kontakte. Der Hauptplan sichert alles nach dem Zeitplan, den du einstellst. Auf Wunsch wartet er auf WLAN, auf das Ladegerät oder auf genug Akku. Dazu kannst du eigene Pläne für Apps, Ordner oder das Handy anlegen und einen, der die Sicherungen von Apps löscht, die du schon lange entfernt hast. Die Kachel **Jetzt sichern** in den Schnelleinstellungen startet eine Sicherung, ohne dass du die App öffnest.
 
-Mit Root werden auch die Berechtigungen jeder App mitgesichert. Tippe eine App in der Liste an, wenn ihre Berechtigungen draußen bleiben sollen. Apps, die schon auf dem Handy waren, SMS, Kontakte und die Anrufliste werden nicht gesichert.
+Mit Root werden auch die Berechtigungen jeder App mitgesichert. Tippe eine App in der Liste an, wenn ihre Berechtigungen draußen bleiben sollen. Apps, die schon auf dem Handy waren, werden nicht gesichert. Auch sich selbst lässt BombVault aus, seine Einstellungen kommen von allein mit in die Sicherung.
+
+SMS, Anrufliste und Kontakte brauchen ebenfalls Root, weil die App Android um keine dieser Berechtigungen bittet. Empfangene und gesendete Textnachrichten werden gesichert, Bilder und andere Anhänge nicht. Kontakte, die zu einem Konto gehören, etwa zu Google, kommen mit dessen Abgleich zurück, deshalb nimmt BombVault nur die mit, die allein auf dem Handy liegen. Kontaktgruppen bleiben außen vor.
+
+Die letzten drei Sicherungen jeder App und alle Sicherungen eines Ordners bleiben erhalten, bis du im Plan eine eigene Zahl wählst. Unter **Verlauf** kannst du an eine Sicherung eine Notiz schreiben und sie schützen. Eine geschützte Sicherung bleibt, egal was die Zahl sagt.
+
+Schlägt eine Sicherung fehl oder ist sie überfällig, meldet sich BombVault mit einer Benachrichtigung. Jede Art von Benachrichtigung kannst du in den Einstellungen der App unter Aussehen abschalten. Gehen deine Sicherungen auf einen Stick oder eine Karte und steckt sie gerade nicht, wartet eine fällige Sicherung und startet binnen einer Minute, sobald du sie einsteckst.
+
+Mit Root hält BombVault eine App an, während es ihre Daten liest, damit sich mittendrin nichts ändert. Ab Android 13 behält die App ihre Wecker und geplanten Aufgaben. Auf älteren Versionen hält Android sie zurück, bis du die App wieder öffnest. Öffne dort also nach einer Sicherung einmal deinen Messenger und deinen Wecker.
 
 ### Zugriff {#access}
 
 **Einstellungen, Zugriff** zeigt, was BombVault auf dem Handy darf:
 
 - **Alle Dateien:** Ohne diese Erlaubnis sieht BombVault deine Ordner nicht. Android öffnet die Seite, auf der du sie gibst.
-- **Root:** Android lässt keine App die Daten einer anderen lesen, deshalb werden ohne Root nur die Apps selbst gesichert. Mit Root kommen ihre Einstellungen, Konten und Spielstände mit, und auch die WLANs. Dein Root-Manager fragt dich einmal, und auf derselben Seite schaltest du Root wieder aus. Manche Root-Manager, etwa APatch und KernelSU, fragen nicht. Erlaube BombVault dort zuerst in der App-Liste.
+- **Root:** Android lässt keine App die Daten einer anderen lesen, deshalb werden ohne Root nur die Apps selbst gesichert. Mit Root kommen ihre Einstellungen, Konten und Spielstände mit, und auch die WLANs, SMS, Anrufliste und Kontakte. Dein Root-Manager fragt dich einmal, und auf derselben Seite schaltest du Root wieder aus. Manche Root-Manager, etwa APatch und KernelSU, fragen nicht. Erlaube BombVault dort zuerst in der App-Liste.
 - **Shizuku:** installiert wiederhergestellte Apps ohne Root und ohne dich bei jeder einzeln zu fragen. Nach jedem Neustart des Handys startest du es selbst. Die App listet die Varianten auf, aus denen du wählen kannst, und öffnet die gewählte. Von [Shizuku](https://shizuku.rikka.app/download/) selbst kam das letzte Release im Mai 2025. Ableger, die weiter gepflegt werden, etwa [Shizuku-Next](https://github.com/rushiranpise/Shizuku-Next) und [der von HSSkyBoy](https://github.com/HSSkyBoy/Shizuku), funktionieren auch und passen besser zu neueren Android-Versionen.
 - **Akku-Optimierung:** Schalte sie für BombVault aus, sonst beendet Android nachts womöglich eine Sicherung.
+- **Hintergrundregeln des Handys:** Handys von Xiaomi, OnePlus, OPPO, vivo, Huawei, Samsung und Asus haben eigene Regeln für Apps im Hintergrund. Der Knopf bringt dich dorthin. Erlaube BombVault, sonst startet eine geplante Sicherung womöglich nicht.
 
 ### Wiederherstellungsschlüssel {#key}
 
-Der Schlüssel besteht aus zwölf Wörtern. Schreib sie unter **Einstellungen, Wiederherstellungsschlüssel** auf Papier und bewahre den Zettel gut auf. Ohne sie kann niemand die Sicherung öffnen, wenn das Handy weg ist, auch du nicht.
+Der Schlüssel besteht aus zwölf Wörtern. Schreib sie unter **Einstellungen, Wiederherstellungsschlüssel** auf Papier und bewahre den Zettel gut auf. Ohne sie kann niemand die Sicherung öffnen, wenn das Handy weg ist, auch du nicht. Bevor die App das abhakt, fragt sie dich nach drei der Wörter.
 
 ### Wiederherstellen {#restore}
 
 Unter **Wiederherstellen** suchst du eine Sicherung aus und holst alles zurück, alle Apps, alle Ordner oder einzelne Einträge. Du entscheidest, welche Teile einer App zurückkommen und ob sie an den ursprünglichen Ort gehen oder in einen Ordner deiner Wahl. Ohne Root fragt Android bei jeder App nach, die es installiert, es sei denn, Shizuku läuft.
 
-Mit Root kannst du auch die Geräte-ID der Apps übernehmen. Die Oberfläche von Android startet dann am Ende einmal neu.
+Die Daten einer App kommen genau so zurück, wie sie gesichert wurden, und was die App seitdem gespeichert hat, ist weg. Dateien in den gemeinsamen Ordnern einer App, etwa die Bilder eines Messengers, bleiben. WLANs kommen ab Android 11 zurück. SMS, Anrufe und Kontakte kommen zu dem dazu, was auf dem Handy ist, und nichts erscheint doppelt.
+
+Läuft eine App auf diesem Handy nicht, sagt BombVault das, bevor du anfängst. Installierst du eine App neu, von der noch Daten in einer Sicherung liegen, bietet eine Benachrichtigung an, sie zurückzuholen. Dafür braucht es Root.
+
+Mit Root kannst du auch die Geräte-ID der Apps übernehmen. Das Handy startet dann am Ende einmal neu.
 
 ### Umzug auf ein neues Handy {#move}
 
@@ -105,7 +118,7 @@ Ein selbstsigniertes Zertifikat wird einmal über seinen SHA-256-Fingerabdruck a
 
 ## Das Handy auf der Seite Instanzen {#instances}
 
-Das Handy bekommt auf der Seite Instanzen jedes Servers der Gruppe eine eigene Karte, als Android-App gekennzeichnet und mit dem Namen, den das Handy in den Einstellungen von Android hat. Sie hat keine Bewertungskarte, weil das Handy seine eigenen Sicherungen für sich behält. **Entfernen** nimmt es von der Seite und beendet sofort seine Sitzung, genauso wie das Ausschalten von **Diese Instanz abfragen** unter **Überwachung** in seinen Details. Das Handy kennt die Wörter weiter, taucht also wieder auf, wenn seine App sich öffnet, aber ausgeschaltet, und es bekommt keine Sitzung, bis jemand es einschaltet. Bei einem verlorenen Handy entferne seine Karte auf jedem Server, oder lass jede Instanz **Gruppe verlassen** und koppele sie mit neuen Wörtern neu.
+Das Handy bekommt auf der Seite Instanzen jedes Servers der Gruppe eine eigene Karte, als Android-App gekennzeichnet und mit dem Namen, den das Handy in den Einstellungen von Android hat. Sie hat keine Bewertungskarte, weil das Handy seine eigenen Sicherungen für sich behält. **Entfernen** nimmt es von der Seite und beendet sofort seine Sitzung, genauso wie das Ausschalten von **Diese Instanz abfragen** unter **Überwachung** in seinen Details. **Entfernen** nimmt auch die Anmeldung zurück, die das Handy für den Empfangsserver dieses Servers bekommen hat. Seine Sicherungen dort bleiben, und sobald du das Handy wieder einschaltest, kann es sich über seine Übersicht am Empfangsserver anmelden. Schaltest du ein Handy nur aus, behält es diese Anmeldung. Das Handy kennt die Wörter weiter, taucht also wieder auf, wenn seine App sich öffnet, aber ausgeschaltet, und es bekommt keine Sitzung, bis jemand es einschaltet. Bei einem verlorenen Handy entferne seine Karte auf jedem Server, oder lass jede Instanz **Gruppe verlassen** und koppele sie mit neuen Wörtern neu. Das Verlassen der Gruppe nimmt auch die Anmeldungen aller ihrer Handys an den Empfangsservern zurück.
 
 Ein Handy, das vor 10.0.0 gekoppelt wurde, beginnt bei seinem ersten Besuch nach dem Update, seine Aufrufe zu signieren, und jeder Server behält den ersten Schlüssel, den er für das Handy bekommt. Kommt jemand anderes, der die Wörter der Gruppe kennt, zuerst dorthin, während das Handy offline ist, weist dieser Server das Handy von da an ab, und die App kann ihn über das Relay nicht mehr öffnen. Zur Behebung melde dich an diesem Server in einem Browser an, wähle auf der Karte des Handys auf der Seite Instanzen **Schlüssel vergessen** und dann **Vergessen bestätigen**, und öffne die App wieder. Der Server nimmt bei seinem nächsten Aufruf den eigenen Schlüssel des Handys. Wird das Handy wieder abgewiesen, hat jemand anderes die Wörter: Lass jede Instanz **Gruppe verlassen** und koppele sie mit neuen Wörtern neu, wie bei einem verlorenen Handy.
 
@@ -121,7 +134,7 @@ Das Zahnrad öffnet die Einstellungen der App. Neben Speicherort, Zeitplan, Wied
 - **App-Sperre:** fragt beim Öffnen der App nach der Bildschirmsperre, auf Wunsch per Fingerabdruck oder Gesicht, und nach der Zeit, die du wählst, noch einmal.
 - **Kachel „Jetzt sichern“:** legt die Kachel in die Schnelleinstellungen.
 - **Einstellungssicherung:** speichert deine Instanzen und die Einstellungen der App in einer Datei und holt sie zurück. Mit einem Passwort ist die ganze Datei verschlüsselt und kann deine Zugangsdaten enthalten. Bevor etwas ersetzt wird, zeigt die App, was in der Datei steckt. Die Karte **Automatische Sicherungen** schreibt so eine Datei alle paar Tage von selbst und behält so viele, wie du einstellst.
-- **Info:** die Version, **Neuigkeiten**, die Komponenten und ein **Fehlerbericht** zum Kopieren, falls etwas schiefgeht. Er enthält keine Adresse, keinen Namen und keine Phrase.
+- **Info:** die Version, **Neuigkeiten**, die Komponenten und ein **Fehlerbericht** zum Speichern als ZIP-Datei, falls etwas schiefgeht. Er enthält kein Passwort, keinen Schlüssel und keine Phrase.
 
 Die App spricht die Sprache deines Handys.
 
