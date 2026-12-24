@@ -645,6 +645,16 @@ for (const width of [320, 360]) {
       expect(new Set(tiles).size, `the role tiles of ${key} share a row`).toBe(4);
       expect(tiles, `the role tiles of ${key} left their order`).toEqual([...tiles].sort((a, b) => a - b));
     }
+    const off = await page.locator("#bv-main [data-role]").evaluateAll((els) =>
+      els.map((el) => {
+        const tile = el.getBoundingClientRect();
+        const text = el.querySelector("span")!;
+        const top = text.firstElementChild!.getBoundingClientRect().top;
+        const bottom = text.lastElementChild!.getBoundingClientRect().bottom;
+        return Math.abs((top + bottom) / 2 - (tile.top + tile.bottom) / 2);
+      }),
+    );
+    expect(Math.max(...off), "a role's text stands off the middle of its tile").toBeLessThanOrEqual(1);
     const states = await card(page, MEMBER)
       .locator("button[data-role]")
       .evaluateAll((els) => els.map((el) => `${el.getAttribute("data-role")}:${el.getAttribute("data-state")}`));

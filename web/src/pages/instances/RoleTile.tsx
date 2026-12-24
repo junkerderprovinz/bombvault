@@ -94,11 +94,7 @@ export function RoleTile({
         >
           {t(label)}
         </span>
-        {/* Room for two lines on every tile, so a longer line keeps the tile
-            as tall as its neighbours on this card and the next. */}
-        <span className="line-clamp-2 min-h-[2.6em] text-dense leading-[1.3] wrap-break-word">
-          {line}
-        </span>
+        <span className="line-clamp-2 text-dense leading-[1.3] wrap-break-word">{line}</span>
       </span>
     </>
   );
@@ -177,7 +173,7 @@ export function RoleTiles({
       </span>
       {/* The same four columns on every card, whether three roles show or
           four, two by two and then one below where the card is narrow. */}
-      <div className="grid grid-cols-1 gap-1.5 @min-[14rem]:grid-cols-2 @min-[36rem]:grid-cols-4 md:gap-2">
+      <div className="grid grid-cols-1 gap-1.5 @min-[14rem]:auto-rows-fr @min-[14rem]:grid-cols-2 @min-[36rem]:grid-cols-4 md:gap-2">
         {shown.map((k) => (
           <RoleTile
             key={k}
