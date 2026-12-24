@@ -112,6 +112,17 @@ describe("keyboard", () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it("closes on Back and stays on the page", async () => {
+    // jsdom steps back in the history a task later than the window closes.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    renderApp();
+    act(() => openQuickSearch());
+    await waitFor(() => expect(window.history.state?.bvLayers).toHaveLength(1));
+    act(() => window.history.back());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(where()).toBe("/dashboard");
+  });
+
   it("keeps Tab inside the window", () => {
     renderApp();
     fireEvent.keyDown(document.body, { key: "k", ctrlKey: true });

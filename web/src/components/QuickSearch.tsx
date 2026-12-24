@@ -18,6 +18,7 @@ import { useNavPins } from "../lib/navPins";
 import { QUICK_SEARCH_EVENT } from "../lib/quickSearchOpen";
 import { buildQuickItems, searchQuick, type QuickItem } from "../lib/quickSearch";
 import { useToast } from "../lib/toast";
+import { useBackCloses } from "../lib/useBackCloses";
 import { useBackupItems } from "../lib/useBackupItems";
 import { useIsDesktop } from "../lib/useMediaQuery";
 import { SETTINGS_PAGES, shownPages } from "../pages/settings/settingsPages";
@@ -87,7 +88,8 @@ export function QuickSearch({ settings, desktopApp }: { settings: Settings | nul
     close();
     const { target } = item;
     if (target.do === "go") {
-      navigate(target.to, target.jump ? { state: { jump: target.jump } } : undefined);
+      // The page takes the entry the window held for Back.
+      navigate(target.to, { replace: true, state: target.jump && { jump: target.jump } });
     } else if (target.do === "backUp") {
       if (target.item.kind === "container") acknowledgeStop();
       await startEntryBackup(target.item, push, t);
@@ -134,6 +136,7 @@ function QuickWindow({
   const titleId = useId();
 
   useDialogKeys(true, card, onClose);
+  useBackCloses(true, onClose);
   useEffect(() => {
     field.current?.focus();
   }, []);
