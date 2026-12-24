@@ -203,10 +203,14 @@ describe("the channel list", () => {
     expect(within(screen.getByRole("dialog")).getByRole("button", { name: en["notify.kindNtfy"] })).toBeTruthy();
   });
 
-  it("removes a channel", async () => {
+  it("removes a channel once the question is answered", async () => {
     show();
     await waitChannel("gotify");
     fireEvent.click(within(row("phone")).getByRole("button", { name: en["notify.remove"] }));
+    await pause(50);
+    expect(saved).toHaveLength(0);
+    const question = screen.getByText(en["confirmButton.remove"]).closest<HTMLElement>("[role=dialog]")!;
+    fireEvent.click(within(question).getByRole("button", { name: en["notify.remove"] }));
     await pause(50);
     expect(saved.at(-1)?.channels.map((c) => c.id)).toEqual(["gotify"]);
   });
@@ -275,7 +279,7 @@ describe("a Healthchecks channel", () => {
     };
     show();
     const checks = await waitChannel("checks");
-    expect(within(checks).getByText(en["notify.hcRuleOthers"])).toBeTruthy();
+    expect(within(checks).getByLabelText((tip) => tip.includes(en["notify.hcRuleOthers"]))).toBeTruthy();
     fireEvent.click(within(checks).getByRole("button", { name: en["exceptions.add"] }));
     fireEvent.click(await screen.findByRole("menuitem", { name: en["nav.containers"] }));
     fireEvent.change(within(checks).getByRole("textbox", { name: `${en["notify.healthchecks"]}: ${en["nav.containers"]}` }), {

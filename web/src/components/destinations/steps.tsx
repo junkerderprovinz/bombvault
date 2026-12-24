@@ -476,9 +476,8 @@ export function KeyInstall({ draft }: { draft: DestinationDraftState }) {
       <Rows>
         <SettingRow
           label={t("dest.keyInstall.password")}
-          hint={t("dest.keyInstall.tip")}
+          hint={storageBox ? `${t("dest.keyInstall.tip")} ${t("dest.keyInstall.subAccount")}` : t("dest.keyInstall.tip")}
           htmlFor={id}
-          note={storageBox ? t("dest.keyInstall.subAccount") : undefined}
         >
           <span className="flex max-w-full flex-wrap justify-end gap-2">
             <input

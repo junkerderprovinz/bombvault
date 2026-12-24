@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { Link } from "react-router-dom";
 import type { Compression, FollowedSetting, OffsiteDomain, StorageLocationSection } from "../../lib/api";
 import { useT, type TranslationKey } from "../../lib/i18n";
@@ -192,7 +193,7 @@ export function RulesCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: nu
             return (
               <div key={section.domain} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
                 <DomainGlyph domain={section.domain} />
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
                   <span className="flex items-center gap-1.5 text-sm text-stone-text">
                     {t(DOMAIN_LABEL[section.domain])}
                     {section.primary && <InfoBubble tip={t("storage.own.primary")} />}
@@ -206,26 +207,28 @@ export function RulesCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: nu
                     </span>
                   )}
                 </div>
-                {movable && !run && (
-                  <span data-new="location-move" className="flex">
+                <span ref={watchButtonRowFit} className="glim-button-row ms-auto gap-2">
+                  {movable && !run && (
+                    <span data-new="location-move" className="flex">
+                      <Button
+                        label={t("storage.move.action")}
+                        labelKey="storage.move.action"
+                        glyph={<IconForward />}
+                        tone="neutral"
+                        onClick={() => setMoving(section.domain)}
+                      />
+                    </span>
+                  )}
+                  {sectionSettings(location, records, section).length > 0 && (
                     <Button
-                      label={t("storage.move.action")}
-                      labelKey="storage.move.action"
-                      glyph={<IconForward />}
+                      label={t("storage.rules.change")}
+                      labelKey="storage.rules.change"
+                      glyph={<IconPencil />}
                       tone="neutral"
-                      onClick={() => setMoving(section.domain)}
+                      onClick={() => setOpen(section.domain)}
                     />
-                  </span>
-                )}
-                {sectionSettings(location, records, section).length > 0 && (
-                  <Button
-                    label={t("storage.rules.change")}
-                    labelKey="storage.rules.change"
-                    glyph={<IconPencil />}
-                    tone="neutral"
-                    onClick={() => setOpen(section.domain)}
-                  />
-                )}
+                  )}
+                </span>
               </div>
             );
           })}
@@ -279,9 +282,9 @@ export function AdoptCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: nu
         {adoptable.map((target) => {
           const domain = target.domain in DOMAIN_LABEL ? t(DOMAIN_LABEL[target.domain as OffsiteDomain]) : target.domain;
           return (
-            <div key={target.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
+            <div key={target.id} className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 py-3 first:pt-0 last:pb-0">
               {target.domain in DOMAIN_LABEL && <DomainGlyph domain={target.domain as OffsiteDomain} />}
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <div className="flex min-w-0 flex-1 basis-56 flex-col gap-0.5">
                 <span className="text-sm text-stone-text">{domain}</span>
                 <span dir="ltr" className="break-all text-start font-mono text-xs text-stone-textMuted">
                   {target.repo}

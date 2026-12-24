@@ -9,6 +9,7 @@
 // lives in lib/useConfirm.tsx, which has to handle keys even after focus has
 // left the dialog.
 import type { ReactNode, Ref } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { Badge } from "./Badge";
 import type { ConfirmAsk } from "../lib/confirmButton";
 import { Button, type ButtonTone } from "./Button";
@@ -99,7 +100,7 @@ export function ConfirmDialog({
           {extra !== undefined && <div className="mt-4">{extra}</div>}
         </div>
 
-        <div data-dialog-actions className="flex items-center justify-end gap-3 px-5 py-4">
+        <div ref={watchButtonRowFit} data-dialog-actions className="glim-button-row gap-3 px-5 py-4">
           <Button
             label={cancelLabel}
             labelKey="common.cancel"

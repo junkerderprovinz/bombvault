@@ -4,6 +4,7 @@
 // which asks on a second press before it replaces the original or creates a
 // dataset.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { useNavigate } from "react-router-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import {
@@ -86,7 +87,6 @@ import { checkRequest, startRestore, type RestoreChoice } from "./restoreJob";
 import { RestoreProgress } from "./RestoreProgress";
 import { WhereOption } from "./WhereOption";
 import { WhatHappens } from "./WhatHappens";
-import { EmptyArt } from "../emptyArt";
 
 /** What a link or a click asks the window to open on. */
 export interface RestoreAsk {
@@ -140,7 +140,7 @@ function DeleteBackup({
   const place = timeline.places.find((p) => p.place === mark.place);
   if (!place) return null;
   return (
-    <span className="flex flex-wrap gap-2">
+    <span ref={watchButtonRowFit} className="glim-button-row gap-2">
       <Button
         label={t("common.delete")}
         labelKey="common.delete"
@@ -797,7 +797,7 @@ function RestoreForm({
       {timeline.error !== null && <p className="text-sm text-statusFail">{timeline.error || t("common.loadBackupsFailed")}</p>}
       {!timeline.loading && timeline.error === null && !row && (
         <>
-          <EmptyState nested glyph={<EmptyArt name="backups" />} title={t("restoreWindow.noBackup")} />
+          <EmptyState nested art="empty-backups" title={t("restoreWindow.noBackup")} />
           <PlaceChecks timeline={timeline} />
         </>
       )}

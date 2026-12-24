@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { EmptyState } from "@glimstone/react/EmptyState";
-import { Card } from "./shared";
+import { ListCard } from "@glimstone/react/ListCard";
 import { Button } from "../../components/Button";
 import { IconSave } from "../../components/glyphs";
-import { IconAdd, IconClose } from "../../components/navGlyphs";
+import { IconClose } from "../../components/navGlyphs";
 import { LOCATION_ROWS, LocationRow } from "../../components/storage/LocationList";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { useToast } from "../../lib/toast";
@@ -13,7 +12,6 @@ import { keptText } from "../../lib/directRepo";
 import { placementErrorText } from "../../lib/placementCodes";
 import { reposChanged } from "../../lib/useNamedRepos";
 import { storageLocationsChanged, useStorageLocationsOnDemand } from "../../lib/useStorageLocations";
-import { EmptyArt } from "../../components/emptyArt";
 import { InstanceWindow } from "../instances/InstanceWindow";
 
 function AddRepoWindow({ onAdded, onClose }: { onAdded: () => void; onClose: () => void }) {
@@ -132,22 +130,24 @@ export function ReposCard({ hueIndex }: { hueIndex?: number }) {
   });
 
   return (
-    <Card
-      title={t("repos.title")}
-      hint={t("repos.intro")}
-      hueIndex={hueIndex}
-      foot={<Button label={t("repos.add")} labelKey="repos.add" glyph={<IconAdd />} onClick={() => setAdding(true)} />}
-    >
-      {loaded && rows.length === 0 && <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("repos.empty")} />}
-
-      {rows.length > 0 && (
+    <>
+      <ListCard
+        title={t("repos.title")}
+        hint={t("repos.intro")}
+        hueIndex={hueIndex}
+        empty={loaded && rows.length === 0}
+        emptyTitle={t("repos.empty")}
+        art="empty-storage"
+        addLabel={t("repos.add")}
+        onAdd={() => setAdding(true)}
+      >
         <ul className={LOCATION_ROWS}>
           {rows.map(({ repo: r, location }) => (
             <LocationRow key={r.id} location={location} note={r.companionLost ? `${keptText(t, lang, r)} · ${t("repos.companionLost")}` : keptText(t, lang, r)} />
           ))}
         </ul>
-      )}
+      </ListCard>
       {adding && <AddRepoWindow onAdded={() => void reload()} onClose={() => setAdding(false)} />}
-    </Card>
+    </>
   );
 }

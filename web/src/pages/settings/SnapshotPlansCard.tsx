@@ -1,7 +1,8 @@
 // The schedules of the server's own snapshots. Every change is saved as it is
 // made; a plan keeps what it takes snapshots of, so changing that is a new plan.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { EmptyState } from "@glimstone/react/EmptyState";
+import { watchButtonRowFit } from "@glimstone/core";
+import { ListCard } from "@glimstone/react/ListCard";
 import { Button } from "../../components/Button";
 import { ConfirmButton } from "../../components/ConfirmButton";
 import { CadenceBuilder, ALL_CADENCE_MODES } from "../../components/CadenceBuilder";
@@ -30,14 +31,15 @@ import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
 import { useOwnLogin } from "../../lib/useOwnLogin";
 import { InstanceWindow } from "../instances/InstanceWindow";
-import { Card, CardFoot } from "./shared";
-import { EmptyArt } from "../../components/emptyArt";
+import { Card } from "./shared";
 
 const KEEP_SAVE_MS = 600;
 
 const FIELD = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
-// A plan sits on its own sub-card, so its field and buttons take the next surface up.
-const PLAN_FIELD = "rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well";
+
+const NEW_PLAN = { cadence: "daily 03:00", keep: 7, recursive: false, skipAsleep: true };
+
+const keepAllowed = (n: number) => n >= 1 && n <= 1000;
 
 function input(p: HostSnapPlan): HostSnapPlanInput {
   return {
@@ -90,20 +92,68 @@ function lastRunLine(p: HostSnapPlan, t: ReturnType<typeof useT>["t"]): string {
   return t("hostSnap.plans.lastRun").replace("{age}", relativeTime(t, p.lastRunAt)).replace("{result}", () => result);
 }
 
+type PlanSettings = Pick<HostSnapPlan, "cadence" | "keep" | "recursive" | "skipAsleep">;
+
+/** PlanFields are what a schedule can be set to, for a new one and for one
+ *  being edited. */
+function PlanFields({
+  kind,
+  settings,
+  onChange,
+}: {
+  kind: HostSnapPlan["kind"];
+  settings: PlanSettings;
+  onChange: (patch: Partial<PlanSettings>) => void;
+}) {
+  const { t } = useT();
+  const toggle = (name: string, checked: boolean, change: (v: boolean) => void, hint?: string) => (
+    <SettingRow label={name} hint={hint} narrow>
+      <Toggle hideLabel label={name} checked={checked} onChange={change} />
+    </SettingRow>
+  );
+  return (
+    <>
+      <div className="py-3 first:pt-0">
+        <CadenceBuilder
+          label={t("hostSnap.plans.when")}
+          inline
+          row
+          value={settings.cadence}
+          modes={ALL_CADENCE_MODES.filter((m) => m !== "off")}
+          onChange={(cadence) => {
+            if (cadence !== settings.cadence && cadence !== "off" && cadence !== "") onChange({ cadence });
+          }}
+        />
+      </div>
+      <SettingRow label={t("hostSnap.plans.keep")} narrow>
+        <NumberField
+          min={1}
+          max={1000}
+          value={settings.keep}
+          aria-label={t("hostSnap.plans.keep")}
+          onChange={(e) => onChange({ keep: Number(e.target.value) })}
+          wrapperClassName="w-28"
+          className={`w-full ${FIELD}`}
+        />
+      </SettingRow>
+      {kind === "zfs" && toggle(t("hostSnap.create.recursive"), settings.recursive, (recursive) => onChange({ recursive }))}
+      {kind !== "vm" &&
+        toggle(t("hostSnap.plans.skipAsleep"), settings.skipAsleep, (skipAsleep) => onChange({ skipAsleep }), t("hostSnap.plans.skipAsleepHint"))}
+    </>
+  );
+}
+
 function PlanRow({
   plan,
-  open: openAtFirst = false,
   onChange,
   onRemove,
 }: {
   plan: HostSnapPlan;
-  /** Shows the fields from the start, for a schedule just added. */
-  open?: boolean;
   onChange: (next: HostSnapPlan) => void;
   onRemove: () => void;
 }) {
   const { t } = useT();
-  const [open, setOpen] = useState(openAtFirst);
+  const [editing, setEditing] = useState(false);
   const { push } = useToast();
   const ownLogin = useOwnLogin();
   const [keep, setKeep] = useState(plan.keep);
@@ -137,7 +187,7 @@ function PlanRow({
     setKeep(n);
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      if (n >= 1 && n <= 1000) save({ keep: n });
+      if (keepAllowed(n)) save({ keep: n });
     }, KEEP_SAVE_MS);
   }
 
@@ -162,11 +212,6 @@ function PlanRow({
   }
 
   const summary = [plan.enabled ? cadenceLabel(plan.cadence, t) : t("jobs.notScheduled"), `${t("hostSnap.plans.keep")}: ${plan.keep}`].join(" · ");
-  const toggle = (name: string, checked: boolean, change: (v: boolean) => void, hint?: string) => (
-    <SettingRow label={name} hint={hint} narrow>
-      <Toggle hideLabel label={name} checked={checked} onChange={change} />
-    </SettingRow>
-  );
 
   return (
     <li className="flex flex-col gap-3 rounded-card bg-stone-surface2 p-4">
@@ -182,49 +227,13 @@ function PlanRow({
           label={t("hostSnap.plans.enabled")}
           checked={plan.enabled}
           onChange={(v) => save({ enabled: v })}
-          className="mt-0.5"
+          className="mt-0.5 pointer-coarse:-mt-1"
         />
       </div>
-      {open && (
-        <Rows>
-          <div className="py-3 first:pt-0">
-            <CadenceBuilder
-              label={t("hostSnap.plans.when")}
-              inline
-              row
-              value={plan.cadence}
-              modes={ALL_CADENCE_MODES.filter((m) => m !== "off")}
-              onChange={(cadence) => {
-                if (cadence !== plan.cadence && cadence !== "off" && cadence !== "") save({ cadence });
-              }}
-            />
-          </div>
-          <SettingRow label={t("hostSnap.plans.keep")} narrow>
-            <NumberField
-              min={1}
-              max={1000}
-              value={keep}
-              aria-label={t("hostSnap.plans.keep")}
-              onChange={(e) => changeKeep(Number(e.target.value))}
-              wrapperClassName="w-28"
-              className={`w-full ${PLAN_FIELD}`}
-            />
-          </SettingRow>
-          {plan.kind === "zfs" && toggle(t("hostSnap.create.recursive"), plan.recursive, (v) => save({ recursive: v }))}
-          {plan.kind !== "vm" &&
-            toggle(t("hostSnap.plans.skipAsleep"), plan.skipAsleep, (v) => save({ skipAsleep: v }), t("hostSnap.plans.skipAsleepHint"))}
-        </Rows>
-      )}
       <div className="flex flex-wrap items-center justify-end gap-2">
         <span className="min-w-0 flex-1 basis-48 text-xs text-stone-textMuted">{lastRunLine(plan, t)}</span>
-        <div className="flex min-w-0 flex-wrap justify-end gap-2">
-          <Button
-            label={t(open ? "common.done" : "common.edit")}
-            labelKey={open ? "common.done" : "common.edit"}
-            tone="neutral"
-            ariaExpanded={open}
-            onClick={() => setOpen((v) => !v)}
-          />
+        <div ref={watchButtonRowFit} className="glim-button-row min-w-0 gap-2">
+          <Button label={t("common.edit")} labelKey="common.edit" tone="neutral" onClick={() => setEditing(true)} />
           <Button
             label={t("hostSnap.plans.runNow")}
             labelKey="hostSnap.plans.runNow"
@@ -245,6 +254,21 @@ function PlanRow({
           />
         </div>
       </div>
+      {editing && (
+        <InstanceWindow
+          title={t("common.editTitle").replace("{name}", () => label)}
+          onClose={() => setEditing(false)}
+          footer={<Button label={t("common.done")} labelKey="common.done" tone="accent" onClick={() => setEditing(false)} />}
+        >
+          <Rows>
+            <PlanFields
+              kind={plan.kind}
+              settings={{ ...plan, keep }}
+              onChange={({ keep: n, ...patch }) => (n === undefined ? save(patch) : changeKeep(n))}
+            />
+          </Rows>
+        </InstanceWindow>
+      )}
       {ownLogin.dialog}
     </li>
   );
@@ -269,6 +293,7 @@ function AddPlanWindow({
   );
   const [chosen, setPicked] = useState("");
   const picked = chosen || (options[0]?.value ?? "");
+  const [settings, setSettings] = useState<PlanSettings>(NEW_PLAN);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const src = options.find((o) => o.value === picked)?.src;
@@ -282,10 +307,7 @@ function AddPlanWindow({
         kind: src.kind,
         fs: src.fs ?? "",
         source: src.source,
-        cadence: "daily 03:00",
-        keep: 7,
-        recursive: false,
-        skipAsleep: true,
+        ...settings,
         enabled: true,
       });
       if (res.ok && res.plan) {
@@ -303,6 +325,7 @@ function AddPlanWindow({
   return (
     <InstanceWindow
       title={t("hostSnap.plans.add")}
+      closeOnBackdrop={false}
       onClose={onClose}
       footer={
         <>
@@ -312,7 +335,7 @@ function AddPlanWindow({
             labelKey="hostSnap.plans.add"
             glyph={<IconAdd />}
             tone="accent"
-            disabled={!src || busy}
+            disabled={!src || busy || !keepAllowed(settings.keep)}
             busy={busy}
             onClick={() => void add()}
           />
@@ -322,11 +345,13 @@ function AddPlanWindow({
       {sources === null ? null : options.length === 0 ? (
         <Note>{t("hostSnap.plans.noSources")}</Note>
       ) : (
-        <SettingRow label={t("hostSnap.create.source")}>
-          <SelectField value={picked} onChange={setPicked} options={options} label={t("hostSnap.create.source")} wrap className={FIELD} />
-        </SettingRow>
+        <Rows>
+          <SettingRow label={t("hostSnap.create.source")}>
+            <SelectField value={picked} onChange={setPicked} options={options} label={t("hostSnap.create.source")} wrap className={FIELD} />
+          </SettingRow>
+          {src && <PlanFields kind={src.kind} settings={settings} onChange={(patch) => setSettings((s) => ({ ...s, ...patch }))} />}
+        </Rows>
       )}
-      <Note>{t("hostSnap.plans.addHint")}</Note>
       {sources && needsQcow2(sources).length > 0 && (
         <Note>{t("hostSnap.create.needsQcow2").replace("{names}", () => needsQcow2(sources).join(", "))}</Note>
       )}
@@ -347,7 +372,6 @@ export function SnapshotPlansCard({ hueIndex }: { hueIndex: number }) {
   const ownLogin = useOwnLogin();
   const { plans, setPlans } = usePlans();
   const [adding, setAdding] = useState(false);
-  const [added, setAdded] = useState<string | null>(null);
 
   async function remove(p: HostSnapPlan) {
     try {
@@ -368,35 +392,39 @@ export function SnapshotPlansCard({ hueIndex }: { hueIndex: number }) {
   }
 
   return (
-    <Card title={t("hostSnap.plans.title")} hint={t("hostSnap.plans.hint")} hueIndex={hueIndex} newId="settings-snapshots">
-      {plans !== null && plans.length === 0 && <EmptyState nested glyph={<EmptyArt name="calendar" />} title={t("hostSnap.plans.none")} />}
-      {plans !== null && plans.length > 0 && (
-        <ul aria-label={t("hostSnap.plans.title")} className="m-0 flex list-none flex-col gap-4 p-0">
-          {plans.map((p) => (
-            <PlanRow
-              key={p.id}
-              plan={p}
-              open={p.id === added}
-              onChange={(next) => setPlans((prev) => (prev ?? []).map((x) => (x.id === next.id ? next : x)))}
-              onRemove={() => void remove(p)}
-            />
-          ))}
-        </ul>
-      )}
-      <CardFoot>
-        <Button label={t("hostSnap.plans.add")} labelKey="hostSnap.plans.add" glyph={<IconAdd />} tone="subtle" onClick={() => setAdding(true)} />
-      </CardFoot>
+    <div data-new="settings-snapshots">
+      <ListCard
+        title={t("hostSnap.plans.title")}
+        hint={t("hostSnap.plans.hint")}
+        hueIndex={hueIndex}
+        empty={plans?.length === 0}
+        emptyTitle={t("hostSnap.plans.none")}
+        addLabel={t("hostSnap.plans.add")}
+        onAdd={() => setAdding(true)}
+      >
+        {plans && (
+          <ul aria-label={t("hostSnap.plans.title")} className="m-0 flex list-none flex-col gap-4 p-0">
+            {plans.map((p) => (
+              <PlanRow
+                key={p.id}
+                plan={p}
+                onChange={(next) => setPlans((prev) => (prev ?? []).map((x) => (x.id === next.id ? next : x)))}
+                onRemove={() => void remove(p)}
+              />
+            ))}
+          </ul>
+        )}
+      </ListCard>
       {adding && (
         <AddPlanWindow
           onClose={() => setAdding(false)}
           onAdded={(p) => {
             setAdding(false);
-            setAdded(p.id);
             setPlans((prev) => [...(prev ?? []), p]);
           }}
         />
       )}
       {ownLogin.dialog}
-    </Card>
+    </div>
   );
 }

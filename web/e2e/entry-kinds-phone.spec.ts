@@ -201,9 +201,9 @@ test("the Replica card puts each control on the row of its label on the desktop"
   }
 });
 
-// A number field is narrow, so it stays at the end of its label's row on a
-// phone and a long German label wraps beside it instead.
-test("the Replica card keeps its number fields beside their labels @ 390px", async ({ page }, testInfo) => {
+// The target's select has no room beside its label on a phone, so every field
+// of the card goes under its label and takes the whole row.
+test("the Replica card puts its fields under their labels at full width @ 390px", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "the phone layout lives below 48rem");
   await page.setViewportSize({ width: 390, height: 844 });
   const rows = await rowBoxes(await openReplica(page));
@@ -211,7 +211,8 @@ test("the Replica card keeps its number fields beside their labels @ 390px", asy
     const r = rows.find((row) => row.name === name);
     expect(r?.label && r.control && r.row, `${name}: row, label and field`).toBeTruthy();
     if (!r?.label || !r.control || !r.row) continue;
-    expect(r.control.top, `${name}: field beside its label, not below it`).toBeLessThan(r.label.bottom);
+    expect(r.control.top, `${name}: field under its label`).toBeGreaterThanOrEqual(r.label.bottom - 1);
+    expect(r.control.left, `${name}: field from the row's start`).toBeLessThan(r.row.left + 4);
     expect(r.control.right, `${name}: field at the row's end`).toBeGreaterThan(r.row.right - 4);
   }
 });

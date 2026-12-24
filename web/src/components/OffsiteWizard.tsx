@@ -846,7 +846,7 @@ export function OffsiteWizard({
                 }}
               />
             </SettingRow>
-            <SettingRow label={t("offsite.retention.budget")} note={t("offsite.retention.budgetNote")} hint={t("settings.primaryRemote.budgetHint")} htmlFor="offsite-wizard-budget-primary">
+            <SettingRow label={t("offsite.retention.budget")} hint={t("settings.primaryRemote.budgetHint")} htmlFor="offsite-wizard-budget-primary">
               <NumberField
                 id="offsite-wizard-budget-primary"
                 unit={sizeUnit("gigabyte")}
@@ -893,7 +893,7 @@ export function OffsiteWizard({
 
           {/* Always shown: the wizard is the only editor for the growth
               budget. */}
-          <SettingRow label={t("offsite.retention.budget")} note={t("offsite.retention.budgetNote")} hint={t("offsite.prune.budgetInfo")} htmlFor="offsite-wizard-budget">
+          <SettingRow label={t("offsite.retention.budget")} hint={t("offsite.prune.budgetInfo")} htmlFor="offsite-wizard-budget">
             <NumberField
               id="offsite-wizard-budget"
               unit={sizeUnit("gigabyte")}

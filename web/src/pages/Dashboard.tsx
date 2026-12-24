@@ -9,7 +9,6 @@ import { IconPencil } from "../components/navGlyphs";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
 import { Button } from "../components/Button";
-import { InfoBubble } from "../components/InfoBubble";
 import { IconConfirm, IconRefresh } from "../components/glyphs";
 import { getCoverage, getScheduleNext, getStatus, listRuns } from "../lib/api";
 import type { CoverageReport, DomainStatus, Run, ScheduleNext } from "../lib/api";
@@ -523,7 +522,6 @@ export function Dashboard() {
 
         {arranging && (
           <div className="flex flex-wrap items-center justify-end gap-3">
-            <InfoBubble tip={t("overview.customizeHint")} />
             <Button label={t("dashboard.resetLayout")} labelKey="dashboard.resetLayout" glyph={<IconRefresh />} onClick={reset} />
           </div>
         )}
@@ -585,6 +583,7 @@ export function Dashboard() {
                 primary={editing}
                 label={t(editing ? "dashboard.customizeDone" : "dashboard.customize")}
                 glyph={editing ? <IconConfirm /> : <IconPencil />}
+                hint={editing ? t("overview.customizeHint") : undefined}
                 onClick={() => setEditing((on) => !on)}
               />
             </span>

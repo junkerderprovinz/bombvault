@@ -592,9 +592,11 @@ test("a folder set skips files over the size its edit window sets", async ({ pag
   const dialog = page.getByRole("dialog", { name: "Ordner-Set bearbeiten" });
   const size = dialog.getByRole("spinbutton", { name: "Dateien überspringen, die größer sind als" });
   await expect(size).toHaveValue("2");
-  await expect(dialog.getByRole("radio", { name: "GB" })).toHaveAttribute("aria-checked", "true");
+  const unit = dialog.getByRole("combobox", { name: "Dateien überspringen, die größer sind als" });
+  await expect(unit).toHaveText(/GB/);
   await size.fill("300");
-  await dialog.getByRole("radio", { name: "MB" }).click();
+  await unit.click();
+  await page.getByRole("option", { name: "MB" }).click();
   await dialog.getByRole("button", { name: "Speichern" }).click();
   await expect.poll(() => saved.length, { timeout: 5000 }).toBe(1);
   expect(saved[0]).toMatchObject({ maxFileSize: 300 * MB });
@@ -609,7 +611,7 @@ test("the size limit keeps its field and unit inside the edit window @ phone", a
   const width = page.viewportSize()!.width;
   for (const control of [
     dialog.getByRole("spinbutton", { name: "Dateien überspringen, die größer sind als" }),
-    dialog.getByRole("radio", { name: "GB" }),
+    dialog.getByRole("combobox", { name: "Dateien überspringen, die größer sind als" }),
   ]) {
     await control.scrollIntoViewIfNeeded();
     const box = (await control.boundingBox())!;
@@ -641,26 +643,28 @@ test("the card for a busy app saves its whole policy", async ({ page }, testInfo
   expect(saved[saved.length - 1]).toMatchObject({ deferral: { netKiB: 100, netMin: 5, retryMin: 30, maxHours: 12, atDeadline: "give-up" } });
 });
 
-test("the card for a busy app keeps each number beside its label and the end of the wait readable @ 390px", async ({ page }, testInfo) => {
+test("the card for a busy app puts its fields under their labels at one width @ 390px", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "the phone layout");
   await stage(page);
   await page.setViewportSize({ width: 390, height: 900 });
   await openEntry(page, "/backups/container/immich?tab=settings", "immich");
   const busy = card(page, "Wenn die App beschäftigt ist");
   await busy.scrollIntoViewIfNeeded();
+  const widths: number[] = [];
   for (const [label, control] of [
     ["Neuer Versuch alle", busy.getByLabel("Neuer Versuch alle")],
     ["Höchstens warten", busy.getByLabel("Höchstens warten")],
   ] as const) {
     const text = (await busy.getByText(label, { exact: true }).boundingBox())!;
     const box = (await control.boundingBox())!;
-    expect(box.y, `${label}: the control sits under its label`).toBeLessThan(text.y + text.height);
-    expect(box.x, `${label}: the control sits under its label`).toBeGreaterThan(text.x);
+    expect(box.y, `${label}: the field under its label`).toBeGreaterThanOrEqual(text.y + text.height);
+    widths.push(Math.round(box.width));
   }
-  // The two-way switch is too wide to share the row, so it moves under the
-  // label instead of squeezing the label into a column of single letters.
+  // The two-way switch has no room beside its label, which takes the numbers
+  // of its card under theirs as well.
   const end = (await busy.getByText("Am Ende der Wartezeit", { exact: true }).boundingBox())!;
   const giveUp = (await busy.getByRole("radio", { name: "Aufgeben" }).boundingBox())!;
+  expect(widths[1], "the fields share one width").toBe(widths[0]);
   expect(end.width, "the label keeps its words on one line").toBeGreaterThan(120);
   expect(giveUp.x + giveUp.width, "the switch stays inside the page").toBeLessThanOrEqual(390);
 });

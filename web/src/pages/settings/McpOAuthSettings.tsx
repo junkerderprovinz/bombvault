@@ -93,8 +93,7 @@ export function McpOAuthSettings({
     <Rows>
       <SettingRow
         label={t("mcp.oauthToggle")}
-        hint={t("mcp.oauthHint")}
-        note={authEnabled ? undefined : t("mcp.oauthNeedsPassword")}
+        hint={authEnabled ? t("mcp.oauthHint") : `${t("mcp.oauthHint")} ${t("mcp.oauthNeedsPassword")}`}
       >
         <Toggle
           key={shake}

@@ -59,14 +59,14 @@ it("builds the manual command for the host, user and port in the form", () => {
 it("shows a Storage Box the install-ssh-key command and the note about sub-accounts", async () => {
   await show(draft(STORAGE_BOX, { host: "u1.your-storagebox.de", user: "u1", port: "22" }));
   expect(screen.getByText(`echo "${KEY}" | ssh -p23 u1@u1.your-storagebox.de install-ssh-key`)).toBeTruthy();
-  expect(screen.getByText(en["dest.keyInstall.subAccount"])).toBeTruthy();
+  expect(screen.getByLabelText((tip) => tip.includes(en["dest.keyInstall.subAccount"]))).toBeTruthy();
 });
 
 it("waits for host, user and password before it signs in", async () => {
   await show(draft(SFTP, { host: "nas" }));
   const add = screen.getByRole("button", { name: en["dest.keyInstall.add"] }) as HTMLButtonElement;
   expect(add.disabled).toBe(true);
-  expect(screen.queryByText(en["dest.keyInstall.subAccount"])).toBeNull();
+  expect(screen.queryByLabelText((tip) => tip.includes(en["dest.keyInstall.subAccount"]))).toBeNull();
 });
 
 it("sends the password once, forgets it and tests the connection", async () => {

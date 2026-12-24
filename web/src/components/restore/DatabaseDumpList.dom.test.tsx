@@ -346,6 +346,8 @@ describe("the database dump list", () => {
 
     expect(await screen.findByText(en["dbdump.keptIncluded"], {}, { timeout: 4000 })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: en["dbdump.removeKept"] }));
+    expect(removeKeptDataDir).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: en["confirmButton.remove"] }));
     expect(await screen.findByText(en["dbdump.keptRemoved"])).toBeTruthy();
     expect(removeKeptDataDir).toHaveBeenCalledWith("immich_postgres", "20261015-194119");
   });
@@ -359,6 +361,7 @@ describe("the database dump list", () => {
     await confirmImport();
 
     fireEvent.click(await screen.findByRole("button", { name: en["dbdump.removeKept"] }, { timeout: 4000 }));
+    fireEvent.click(screen.getByRole("button", { name: en["confirmButton.remove"] }));
     await waitFor(() => expect(push).toHaveBeenCalledWith("a backup or restore is already running", "fail"));
     expect(screen.getByRole("button", { name: en["dbdump.removeKept"] })).toBeTruthy();
   });

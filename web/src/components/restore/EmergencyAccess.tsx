@@ -4,6 +4,7 @@
 // key over stores it.
 import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
+import { EmptyState } from "@glimstone/react/EmptyState";
 import {
   adoptEmergencyKey,
   cancelEmergency,
@@ -110,10 +111,7 @@ function PlaceRow({ place }: { place: EmergencyPlace }) {
           )}
         </div>
         {place.state === "readable" ? (
-          <span className="flex items-center gap-1.5 text-sm text-stone-text">
-            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-statusOkSolid" />
-            {t(PLACE_LABEL.readable)}
-          </span>
+          <Badge tone="ok">{t(PLACE_LABEL.readable)}</Badge>
         ) : (
           <Badge tone={place.state === "wrong-key" ? "fail" : "warn"}>{t(PLACE_LABEL[place.state])}</Badge>
         )}
@@ -338,7 +336,7 @@ export function EmergencyAccess({
 
         <Section title={t("storage.title")}>
           {session.places.length === 0 ? (
-            <p className="text-sm text-stone-textMuted">{t("emergency.noPlaces")}</p>
+            <EmptyState nested art="empty-storage" title={t("emergency.noPlaces")} />
           ) : (
             <Rows>
               {session.places.map((place) => (

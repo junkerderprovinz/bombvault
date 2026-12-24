@@ -999,13 +999,13 @@ export function EmergencyWindow({
                     {reasons[keyOf(p)] && <span className="text-xs leading-relaxed text-stone-textMuted wrap-break-word">{reasons[keyOf(p)]}</span>}
                   </span>
                   {outcome === "done" ? (
-                    <span className="text-sm text-statusOk">{t("common.done")}</span>
+                    <Badge tone="ok">{t("common.done")}</Badge>
                   ) : outcome === "failed" ? (
                     <Badge tone="fail">{t("run.statusFailed")}</Badge>
                   ) : outcome === "running" ? (
                     <Badge tone="active">{t("run.statusRunning")}</Badge>
                   ) : (
-                    <span className="text-sm text-stone-textMuted">{t("zfs.replica.state.waiting")}</span>
+                    <Badge tone="neutral">{t("zfs.replica.state.waiting")}</Badge>
                   )}
                 </li>
               );

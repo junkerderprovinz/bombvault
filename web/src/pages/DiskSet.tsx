@@ -2,6 +2,7 @@
 // its images, and the checks that show an image would start again. Under
 // "new" the same form sets up a set, and the tabs come once it exists.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
 
@@ -35,7 +36,6 @@ import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { formatRecent } from "../lib/reltime";
 import { useToast } from "../lib/toast";
 import { Card, hueCounter, ToggleRow } from "./settings/shared";
-import { EmptyArt } from "../components/emptyArt";
 
 type Tab = "images" | "settings" | "verify";
 
@@ -118,7 +118,7 @@ function ImagesTab({ set, version, onListed, nextHue }: { set: DiskSet; version:
       {!images ? (
         failed === null && <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : images.length === 0 ? (
-        <EmptyState nested glyph={<EmptyArt name="disk" />} title={t("disks.noImageYet")} />
+        <EmptyState nested art="empty-drives" title={t("disks.noImageYet")} />
       ) : (
         <ul className="flex flex-col">
           {images.map((image, i) => (
@@ -134,7 +134,7 @@ function ImagesTab({ set, version, onListed, nextHue }: { set: DiskSet; version:
                 </span>
                 <span className="text-xs text-stone-textMuted">{[image.system, t("disks.added").replace("{size}", humanBytes(image.addedBytes))].filter(Boolean).join(" · ")}</span>
               </span>
-              <span className="flex flex-wrap items-center gap-2">
+              <span ref={watchButtonRowFit} className="glim-button-row gap-2">
                 <Button
                   label={t("disks.browse")}
                   labelKey="disks.browse"

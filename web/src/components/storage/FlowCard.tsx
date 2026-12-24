@@ -1,3 +1,4 @@
+import { Badge } from "../Badge";
 import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import type { OffsiteDomain, StorageLocation } from "../../lib/api";
@@ -98,8 +99,20 @@ function FlowSwitches({
                 <Counts counts={row.counts} />
                 <OwnRules row={row} own={own} />
               </span>
-              {row.unreadable && <span className="text-xs text-statusWarn">{t("placement.unreadable")}</span>}
-              {row.nowhere && <span className="text-xs text-statusWarn">{t("storage.flow.nowhere")}</span>}
+              {(row.unreadable || row.nowhere) && (
+                <span className="flex flex-wrap gap-1.5">
+                  {row.unreadable && (
+                    <Badge tone="warn" size="small">
+                      {t("placement.unreadable")}
+                    </Badge>
+                  )}
+                  {row.nowhere && (
+                    <Badge tone="warn" size="small">
+                      {t("storage.flow.nowhere")}
+                    </Badge>
+                  )}
+                </span>
+              )}
             </div>
             {row.lines.length > 0 && (
               <div className="min-w-0 max-w-full max-md:w-full">

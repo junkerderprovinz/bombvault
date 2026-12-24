@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { EmptyState } from "@glimstone/react/EmptyState";
+import { watchButtonRowFit } from "@glimstone/core";
+import { ListCard } from "@glimstone/react/ListCard";
 import type { OffsiteTarget } from "../lib/api";
 import {
   listOffsiteTargets,
@@ -21,18 +22,17 @@ import { SelectField } from "./SelectField";
 import { Toggle } from "./Toggle";
 import { UnitInput } from "./glim-local/UnitField";
 import { Rows, SettingRow } from "./storage/rows";
-import { InfoBubble } from "./InfoBubble";
 import { CompressionSelector } from "./CompressionSelector";
 import { Badge, type BadgeSize } from "./Badge";
-import { CardFoot } from "../pages/settings/shared";
+import { InstanceWindow } from "../pages/instances/InstanceWindow";
 import { Button } from "./Button";
 import { ConfirmButton } from "./ConfirmButton";
 import { IconAdd } from "./Sidebar";
-import { withLtrFragments, REPO_LOCAL_HINT_LTR_FRAGMENTS } from "../lib/ltrFragments";
+import { withLtrIsolates, REPO_LOCAL_HINT_LTR_FRAGMENTS } from "../lib/ltrFragments";
 import { useToast } from "../lib/toast";
 import { destinationsChanged, useDestinations } from "../lib/useDestinations";
 import { useNamedRepos } from "../lib/useNamedRepos";
-import { isPlacementDomain, offQualifier } from "../lib/placement";
+import { isPlacementDomain } from "../lib/placement";
 import { placementErrorText, pushSaveWarnings } from "../lib/placementCodes";
 import { placementChanged } from "../lib/placementEvents";
 import { alsoDirectText, directUse, retentionLowered, type DirectUse } from "../lib/directRepo";
@@ -40,7 +40,6 @@ import { useNewTargetQuestion } from "./placement/NewTargetQuestion";
 import { offsiteVerdict } from "../lib/offsiteVerdict";
 import { useTestVerdict } from "../lib/useTestVerdict";
 import { TestButton, VerdictLine } from "./TestButton";
-import { EmptyArt } from "./emptyArt";
 
 // The storage-class and immutable tags on a target row. Medium is the app's
 // usual chip size.
@@ -137,8 +136,8 @@ function TargetRow({
             {tgt.storageClass || t("cloud.storageClass.default")}
           </Badge>
           {!tgt.enabled && (
-            <Badge tone="muted" size={ROW_BADGE_SIZE} wrap>
-              {offQualifier(t)}
+            <Badge tone="neutral" size={ROW_BADGE_SIZE} wrap>
+              {t("storage.off")}
             </Badge>
           )}
           {tgt.immutable && (
@@ -151,7 +150,7 @@ function TargetRow({
       </div>
       {/* On a phone the actions move under the name, which otherwise
           shrinks to a column one character wide beside them. */}
-      <div className="flex shrink-0 flex-wrap items-start gap-2">
+      <div ref={watchButtonRowFit} className="glim-button-row shrink-0 gap-2 max-md:w-full">
         <TestButton
           label={t("offsite.targets.test")}
           labelKey="offsite.targets.test"
@@ -184,12 +183,9 @@ export function OffsiteTargetsSection({
   // The target being edited: null = editor closed; id "" = a new target.
   const [draft, setDraft] = useState<OffsiteTarget | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
-  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
-  // One shake nonce per action is enough: only one editor and one remove
-  // confirmation can be open at a time.
   const [saveShake, setSaveShake] = useState(0);
-  const [removeShake, setRemoveShake] = useState(0);
+  const [refusedRemoval, setRefusedRemoval] = useState<{ id: string; count: number }>({ id: "", count: 0 });
   // The shared hook rather than a local copy, because the Sign-ins card on the
   // same page can add a set while this section is mounted.
   const credSets = useCloudCredSets();
@@ -365,47 +361,63 @@ export function OffsiteTargetsSection({
   // deleteOffsiteTarget resolves {ok: false} instead of throwing when the
   // server refuses, for example for an append-only target.
   async function remove(id: string) {
+    const refuse = () => setRefusedRemoval((r) => ({ id, count: r.count + 1 }));
     setRemovingId(id);
     try {
       const r = await deleteOffsiteTarget(id);
       if (!r.ok) {
         push(placementErrorText(t, lang, r, "settings.error"), "fail");
-        setRemoveShake((n) => n + 1);
+        refuse();
         return;
       }
-      setConfirmRemove(null);
       offsiteTargetsChanged();
     } catch (e) {
       push(e instanceof Error ? e.message : t("settings.error"), "fail");
-      setRemoveShake((n) => n + 1);
+      refuse();
     } finally {
       setRemovingId(null);
     }
   }
 
-  const inputCls =
-    "rounded-control bg-stone-surface3 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus-well";
+  const inputCls = "rounded-control bg-stone-surface2 text-stone-text text-sm font-mono px-3 py-1.5 glim-field-focus";
   const draftFrom = draft ? destinationOf(draft) : null;
-  const numCls =
-    "rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus-well";
+  const numCls = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 w-full glim-field-focus";
+  const saving = saveState === "saving";
 
   return (
-    <div className="flex flex-col gap-3">
-      {newTargetDialog}
-      <div className="flex flex-col gap-0.5">
-        <span className="flex items-center gap-1.5 text-xs font-semibold text-stone-textSub uppercase tracking-widest">
-          {t("offsite.targets.title")}
-          <InfoBubble tip={`${t("offsite.targets.hint")} ${t("offsite.targets.scheduleNote")}`} />
-        </span>
-      </div>
-
-      {loadErr && <span className="text-xs text-statusFail wrap-break-word">{loadErr}</span>}
-
-      {loaded && targets.length === 0 && !draft && (
-        <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("offsite.targets.none")} />
-      )}
-
-      {targets.length > 0 && (
+    <>
+      <ListCard
+        nested
+        title={t("offsite.targets.title")}
+        hint={`${t("offsite.targets.hint")} ${t("offsite.targets.scheduleNote")}`}
+        empty={loaded && !loadErr && targets.length === 0}
+        emptyTitle={t("offsite.targets.none")}
+        art="empty-storage"
+        actions={
+          <>
+            {unusedDestinations.map((d) => (
+              <Button
+                key={d.id}
+                label={t("offsite.targets.addFrom").replace("{name}", () => d.name)}
+                labelKey="offsite.targets.addFrom"
+                glyph={<IconAdd />}
+                title={t("offsite.targets.addFromTip")}
+                onClick={() => void addFrom(d)}
+                className="glim-btn-wrap"
+              />
+            ))}
+            <Button
+              label={t("storage.add.title")}
+              labelKey="storage.add.title"
+              glyph={<IconAdd />}
+              title={t("offsite.targets.add")}
+              onClick={openNew}
+              className="glim-btn-wrap"
+            />
+          </>
+        }
+      >
+        {loadErr && <span className="text-xs text-statusFail wrap-break-word">{loadErr}</span>}
         <Rows>
           {targets.map((tgt) => (
             <TargetRow key={tgt.id} tgt={tgt} from={destinationOf(tgt)} t={t} hueIndex={hueIndex}>
@@ -416,38 +428,61 @@ export function OffsiteTargetsSection({
                 hueIndex={hueIndex}
                 onClick={() => openEdit(tgt)}
               />
-              {/* Neutral like Edit, not red. The two-click confirm, whose label
-                  changes, is what guards the removal. */}
-              {confirmRemove === tgt.id ? (
-                <Button
-                  key={removeShake}
-                  label={t("offsite.targets.confirmRemove")}
-                  labelKey="offsite.targets.confirmRemove"
-                  tone="neutral"
-                  hueIndex={hueIndex}
-                  onClick={() => void remove(tgt.id)}
-                  disabled={removingId === tgt.id}
-                  busy={removingId === tgt.id}
-                  title={removingId === tgt.id ? t("offsite.targets.removing") : undefined}
-                  className={removeShake ? "glim-shake" : ""}
-                />
-              ) : (
-                <Button
-                  label={t("offsite.targets.remove")}
-                  labelKey="offsite.targets.remove"
-                  tone="neutral"
-                  hueIndex={hueIndex}
-                  onClick={() => setConfirmRemove(tgt.id)}
-                />
-              )}
+              <ConfirmButton
+                key={refusedRemoval.id === tgt.id ? refusedRemoval.count : 0}
+                label={t("offsite.targets.remove")}
+                labelKey="offsite.targets.remove"
+                verb="remove"
+                hueIndex={hueIndex}
+                onConfirm={() => void remove(tgt.id)}
+                disabled={removingId === tgt.id}
+                busy={removingId === tgt.id}
+                title={removingId === tgt.id ? t("offsite.targets.removing") : undefined}
+                className={refusedRemoval.id === tgt.id ? "glim-shake" : ""}
+              />
             </TargetRow>
           ))}
         </Rows>
-      )}
+      </ListCard>
 
-      {/* Editor form (new or edit) */}
       {draft && (
-        <div className="glim-tile flex flex-col gap-3 rounded-card p-3">
+        <InstanceWindow
+          title={draft.id === "" ? t("storage.add.title") : t("common.editTitle").replace("{name}", () => draft.name || draft.repo)}
+          hint={draft.id === "" ? t("offsite.targets.add") : undefined}
+          closeOnBackdrop={false}
+          onClose={closeEditor}
+          footer={
+            <>
+              <Button label={t("offsite.targets.cancel")} labelKey="offsite.targets.cancel" tone="neutral" onClick={closeEditor} />
+              {risk ? (
+                <ConfirmButton
+                  key={saveShake}
+                  label={t("offsite.targets.save")}
+                  labelKey="offsite.targets.save"
+                  tone="accent"
+                  question={risk.question}
+                  warning={risk.warning}
+                  onConfirm={() => void saveDraft()}
+                  disabled={saving}
+                  busy={saving}
+                  className={saveShake ? "glim-shake" : ""}
+                />
+              ) : (
+                <Button
+                  key={saveShake}
+                  label={t("offsite.targets.save")}
+                  labelKey="offsite.targets.save"
+                  tone="accent"
+                  onClick={() => void saveDraft()}
+                  disabled={saving}
+                  busy={saving}
+                  title={saving ? t("common.saving") : undefined}
+                  className={saveShake ? "glim-shake" : ""}
+                />
+              )}
+            </>
+          }
+        >
           {savedUse && <p className="text-xs text-stone-textMuted">{alsoDirectText(t, savedUse)}</p>}
           {draftFrom !== null && (
             <p className="text-xs text-stone-textMuted">{t("offsite.targets.fromDestinationEdit").replace("{name}", () => draftFrom)}</p>
@@ -464,7 +499,11 @@ export function OffsiteTargetsSection({
                 className={`w-72 max-w-full ${inputCls}`}
               />
             </SettingRow>
-            <SettingRow label={t("offsite.wizard.repoUrl")} htmlFor="offsite-target-repo">
+            <SettingRow
+              label={t("offsite.wizard.repoUrl")}
+              hint={withLtrIsolates(t("offsite.repoLocalHint"), REPO_LOCAL_HINT_LTR_FRAGMENTS)}
+              htmlFor="offsite-target-repo"
+            >
               <input
                 id="offsite-target-repo"
                 value={draft.repo}
@@ -476,11 +515,6 @@ export function OffsiteTargetsSection({
                 className={`w-72 max-w-full ${inputCls} text-start`}
               />
             </SettingRow>
-          </Rows>
-          <span className="-mt-1 text-xs text-stone-textMuted">
-            {withLtrFragments(t("offsite.repoLocalHint"), REPO_LOCAL_HINT_LTR_FRAGMENTS)}
-          </span>
-          <Rows>
             <SettingRow label={t("offsite.targets.credsLabel")} htmlFor="offsite-target-creds">
               <SelectField
                 id="offsite-target-creds"
@@ -509,30 +543,21 @@ export function OffsiteTargetsSection({
                 className={inputCls}
               />
             </SettingRow>
+            <CompressionSelector
+              value={draft.compression}
+              onChange={(c) => setDraft((d) => (d ? { ...d, compression: c } : d))}
+            />
+            <SettingRow label={t("offsite.immutable")} hint={t("offsite.immutableHint")} narrow>
+              <Toggle
+                hideLabel
+                label={t("offsite.immutable")}
+                checked={draft.immutable}
+                onChange={(v) => setDraft((d) => (d ? { ...d, immutable: v } : d))}
+                disabled={draftFrom !== null}
+              />
+            </SettingRow>
           </Rows>
 
-          <CompressionSelector
-            value={draft.compression}
-            onChange={(c) => setDraft((d) => (d ? { ...d, compression: c } : d))}
-          />
-
-          {/* Append-only (immutable) toggle */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex flex-col gap-0.5">
-              <span className="text-sm text-stone-text">{t("offsite.immutable")}</span>
-              <span className="text-xs text-stone-textMuted">{t("offsite.immutableHint")}</span>
-            </div>
-            <Toggle
-              hideLabel
-              label={t("offsite.immutable")}
-              checked={draft.immutable}
-              onChange={(v) => setDraft((d) => (d ? { ...d, immutable: v } : d))}
-              disabled={draftFrom !== null}
-              className="mt-0.5"
-            />
-          </div>
-
-          {/* Retention */}
           <div className="flex flex-col gap-2">
             <span className="text-xs text-stone-textSub">{t("offsite.targets.retentionTitle")}</span>
             <Rows>
@@ -560,8 +585,7 @@ export function OffsiteTargetsSection({
             </Rows>
           </div>
 
-          {/* Growth budget */}
-          <SettingRow label={t("offsite.retention.budget")} note={t("offsite.retention.budgetNote")} htmlFor="offsite-target-budget">
+          <SettingRow label={t("offsite.retention.budget")} hint={t("offsite.prune.budgetInfo")} htmlFor="offsite-target-budget">
             <UnitInput
               id="offsite-target-budget"
               unit={sizeUnit("gigabyte")}
@@ -574,73 +598,9 @@ export function OffsiteTargetsSection({
               className={numCls}
             />
           </SettingRow>
-
-          <div className="flex items-center gap-3 flex-wrap">
-            <Button
-              label={t("offsite.targets.cancel")}
-              labelKey="offsite.targets.cancel"
-              tone="neutral"
-              onClick={closeEditor}
-            />
-            {risk ? (
-              <ConfirmButton
-                key={saveShake}
-                label={t("offsite.targets.save")}
-                labelKey="offsite.targets.save"
-                tone="accent"
-                question={risk.question}
-                warning={risk.warning}
-                onConfirm={() => void saveDraft()}
-                disabled={saveState === "saving"}
-                busy={saveState === "saving"}
-                className={saveShake ? "glim-shake" : ""}
-              />
-            ) : (
-              <Button
-                key={saveShake}
-                label={t("offsite.targets.save")}
-                labelKey="offsite.targets.save"
-                tone="accent"
-                onClick={() => void saveDraft()}
-                disabled={saveState === "saving"}
-                busy={saveState === "saving"}
-                title={saveState === "saving" ? t("common.saving") : undefined}
-                className={saveShake ? "glim-shake" : ""}
-              />
-            )}
-          </div>
-        </div>
+        </InstanceWindow>
       )}
-
-      {!draft && unusedDestinations.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          {unusedDestinations.map((d) => (
-            <Button
-              key={d.id}
-              label={t("offsite.targets.addFrom").replace("{name}", () => d.name)}
-              labelKey="offsite.targets.addFrom"
-              glyph={<IconAdd />}
-              tone="neutral"
-              onClick={() => void addFrom(d)}
-              className="glim-btn-wrap"
-            />
-          ))}
-          <InfoBubble tip={t("offsite.targets.addFromTip")} />
-        </div>
-      )}
-      {!draft && (
-        <CardFoot>
-          <Button
-            label={t("offsite.targets.add")}
-            labelKey="offsite.targets.add"
-            glyph={<IconAdd />}
-            tone="accent"
-            onClick={openNew}
-            hueIndex={hueIndex}
-            className="glim-btn-wrap"
-          />
-        </CardFoot>
-      )}
-    </div>
+      {newTargetDialog}
+    </>
   );
 }

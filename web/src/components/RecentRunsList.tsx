@@ -1,3 +1,4 @@
+import { Badge } from "./Badge";
 import { useEffect, useState } from "react";
 
 import { listRuns } from "../lib/api";
@@ -109,8 +110,8 @@ export function RecentRunsList({
                 {run.kind === "import" && <span className="text-stone-textMuted">{runKindLabel(t, run.kind)}</span>}
                 {run.status !== "failed" && <RunFigureLine run={run} flagged={flagged} />}
                 {/* The grey dot alone reads as a failure. */}
-                {run.status === "cancelled" && <span className="text-stone-textMuted">{t("run.statusCancelled")}</span>}
-                {run.status === "deferred" && <span className="text-statusWarn">{t("run.statusDeferred")}</span>}
+                {run.status === "cancelled" && <Badge tone="neutral" size="small">{t("run.statusCancelled")}</Badge>}
+                {run.status === "deferred" && <Badge tone="warn" size="small">{t("run.statusDeferred")}</Badge>}
                 <RunAnomalyBadge findings={findings} t={t} />
               </div>
               {run.status === "failed" && <RunReasonLine t={t} run={run} />}

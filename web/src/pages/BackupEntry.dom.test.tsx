@@ -673,7 +673,12 @@ describe("removing an entry", () => {
   }
 
   const ways = () => within(screen.getByRole("dialog")).getAllByRole("radio");
-  const go = (label: string) => press(within(screen.getByRole("dialog")).getByRole("button", { name: label }));
+  const go = async (label: string) => {
+    const window = within(screen.getByRole("dialog"));
+    const asks = label === en["entry.remove.keepGo"] ? "confirmButton.remove" : "confirmButton.delete";
+    await press(window.getByRole("button", { name: label }));
+    await press(window.getByRole("button", { name: en[asks] }));
+  };
 
   it("deletes the backups of a container that is gone with its entry, which the server keeps otherwise", async () => {
     await renderPage("/backups/container/pihole");

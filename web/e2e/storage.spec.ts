@@ -453,6 +453,7 @@ test.describe("on the desktop", () => {
     expect(staged.writes).toEqual([]);
 
     await window.getByRole("button", { name: "Speicherort entfernen" }).click();
+    await window.getByRole("button", { name: "Wirklich entfernen?" }).click();
     await expect(page).toHaveURL(/\/storage$/);
     expect(staged.writes).toEqual([{ method: "POST", path: "/api/storage/locations/destination%3Abox/removal", body: { expect: REMOVAL } }]);
   });
@@ -630,14 +631,14 @@ test.describe("on the desktop", () => {
     ]);
 
     await page.goto(locationUrl(REST.id));
-    await expect(page.getByText("Jede Kopie an diesen Speicherort ist ausgeschaltet", { exact: false })).toBeVisible();
+    await expect(page.getByLabel(/Jede Kopie an diesen Speicherort ist ausgeschaltet/)).toBeVisible();
     await expect(page.getByRole("switch", { name: "Ohne Löschschutz akzeptieren" })).toHaveCount(0);
   });
 
   test("a location whose only copy is switched off offers no tamper test", async ({ page }) => {
     const staged = await stageStorage(page, 1280);
     await page.goto(locationUrl(REST.id));
-    await expect(page.getByText("Jede Kopie an diesen Speicherort ist ausgeschaltet", { exact: false })).toBeVisible();
+    await expect(page.getByLabel(/Jede Kopie an diesen Speicherort ist ausgeschaltet/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Testen", exact: true })).toHaveCount(0);
     expect(staged.writes).toEqual([]);
   });

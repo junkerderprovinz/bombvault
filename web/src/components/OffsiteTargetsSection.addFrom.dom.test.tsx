@@ -49,7 +49,7 @@ describe("adding a destination to a domain without a placement row", () => {
 
   it("leaves a domain with a placement row to that row", async () => {
     render(<OffsiteTargetsSection domain="vms" t={t} />);
-    await screen.findByRole("button", { name: en["offsite.targets.add"] });
+    await screen.findByRole("button", { name: en["storage.add.title"] });
     expect(screen.queryByRole("button", { name: addFromQnap })).toBeNull();
   });
 });

@@ -9,7 +9,7 @@ import { Button } from "../Button";
 import { IconGrip } from "../glyphs";
 import { IconTipButton } from "../IconTipButton";
 import { EmptyArt } from "../emptyArt";
-import { SubCard } from "../../pages/settings/shared";
+import { CardFoot, SubCard } from "../../pages/settings/shared";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -180,19 +180,16 @@ export function VMBackupOrderPanel({
                 </li>
               ))}
             </ol>
-            <div className="flex items-center gap-3 flex-wrap">
+            <CardFoot>
               <Button
                 key={shakeReset}
                 label={t("backupOrder.reset")}
                 labelKey="backupOrder.reset"
-                tone="subtle"
                 onClick={clearOrder}
                 disabled={saveState === "saving"}
-                className={`inline-flex items-center rounded-pill px-3 py-1.5 text-xs font-medium text-stone-textSub hover:text-stone-text transition-colors disabled:text-off ${
-                  shakeReset ? "glim-shake" : ""
-                }`}
+                className={shakeReset ? "glim-shake" : ""}
               />
-            </div>
+            </CardFoot>
           </>
       )}
     </SubCard>

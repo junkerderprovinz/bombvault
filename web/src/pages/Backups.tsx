@@ -86,7 +86,6 @@ import { useAndroid, useDesktopApp } from "../lib/usePlatform";
 import { useNodes } from "../lib/useNodes";
 import { usePageReturn } from "../lib/useVisibilityGate";
 import type { NodeEntryKind } from "../lib/nodeEntries";
-import { EmptyArt } from "../components/emptyArt";
 
 const PHONE_ROWS = 20;
 
@@ -479,7 +478,7 @@ export function Backups() {
           {onZFS && zfsDown && <ZFSDownNote result={zfsDown} onView={() => setZfsOpen(true)} t={t} />}
 
           {entries.length === 0 && !self ? (
-            <EmptyState glyph={<EmptyArt name="backups" />} title={t("backups.empty")} />
+            <EmptyState art="empty-backups" title={t("backups.empty")} />
           ) : (
             <div className="flex flex-col gap-4 md:gap-6">
               <ListBar view={view} onView={changeView} query={query} onQuery={setQuery} t={t} />
@@ -500,7 +499,7 @@ export function Backups() {
                   </div>
                   {installed.length > 0 && <RunLegend />}
                   {shown.length === 0 && !selfShown && (
-                    <EmptyState nested glyph={<EmptyArt name="search" />} title={t("filter.noMatch")} />
+                    <EmptyState nested art="empty" title={t("filter.noMatch")} />
                   )}
                   {hasMore && (
                     <div className="pt-2">

@@ -33,6 +33,12 @@ function save() {
   fireEvent.click(screen.getByRole("button", { name: en["offsite.targets.save"] }));
 }
 
+/** The question Save asks, over the window that holds the target's fields. */
+async function question(): Promise<HTMLElement> {
+  await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(2));
+  return screen.getAllByRole("dialog")[1];
+}
+
 describe("the off-site targets and a new location", () => {
   beforeEach(() => {
     fake.reset();
@@ -54,10 +60,10 @@ describe("the off-site targets and a new location", () => {
       preview: targetPreview({ formerlyExcluded: [{ identity: "container:plex", skip: ["t-b2"] }] }),
     });
     renderWithProviders(<OffsiteTargetsSection domain="containers" t={t} />);
-    fireEvent.click(await screen.findByRole("button", { name: en["offsite.targets.add"] }));
+    fireEvent.click(await screen.findByRole("button", { name: en["storage.add.title"] }));
     fireEvent.change(repoField(), { target: { value: "b2:bucket:containers" } });
     save();
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await question();
     expect(dialog.textContent).toContain("At its first run b2:bucket:containers receives every item not set to Local.");
     fireEvent.click(within(dialog).getByRole("switch", { name: "Leave these out here too" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
@@ -68,18 +74,18 @@ describe("the off-site targets and a new location", () => {
 
   it("adds nothing when the question is cancelled", async () => {
     renderWithProviders(<OffsiteTargetsSection domain="containers" t={t} />);
-    fireEvent.click(await screen.findByRole("button", { name: en["offsite.targets.add"] }));
+    fireEvent.click(await screen.findByRole("button", { name: en["storage.add.title"] }));
     fireEvent.change(repoField(), { target: { value: "b2:bucket:containers" } });
     save();
-    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    fireEvent.click(within(await question()).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.getAllByRole("dialog")).toHaveLength(1));
     expect(fake.callsTo("createOffsiteTarget")).toEqual([]);
   });
 
   it("locks Save while the question is still being prepared", async () => {
     const answer = fake.hold("getNewTargetPreview");
     renderWithProviders(<OffsiteTargetsSection domain="containers" t={t} />);
-    fireEvent.click(await screen.findByRole("button", { name: en["offsite.targets.add"] }));
+    fireEvent.click(await screen.findByRole("button", { name: en["storage.add.title"] }));
     fireEvent.change(repoField(), { target: { value: "b2:bucket:containers" } });
     const saveButton = () => screen.getByRole("button", { name: en["offsite.targets.save"] });
 
@@ -89,7 +95,7 @@ describe("the off-site targets and a new location", () => {
     expect(saveButton().hasAttribute("disabled")).toBe(true);
 
     answer();
-    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Cancel" }));
+    fireEvent.click(within(await question()).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(saveButton().hasAttribute("disabled")).toBe(false));
   });
 
@@ -99,7 +105,7 @@ describe("the off-site targets and a new location", () => {
     fireEvent.click(await screen.findByText(en["offsite.targets.edit"]));
     fireEvent.change(repoField(), { target: { value: "sftp:u1@box:/containers-new" } });
     save();
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await question();
     expect(dialog.textContent).toContain("The new location of Hetzner receives the whole history.");
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
     await waitFor(() => expect(fake.callsTo("updateOffsiteTarget")).toHaveLength(1));
@@ -110,10 +116,10 @@ describe("the off-site targets and a new location", () => {
   it("says a refused create in the language the rest of the page speaks", async () => {
     fake.reply("createOffsiteTarget", { ok: false, code: "nested-location", error: "the server's own sentence" });
     renderWithProviders(<OffsiteTargetsSection domain="containers" t={t} />);
-    fireEvent.click(await screen.findByRole("button", { name: en["offsite.targets.add"] }));
+    fireEvent.click(await screen.findByRole("button", { name: en["storage.add.title"] }));
     fireEvent.change(repoField(), { target: { value: "b2:bucket:containers" } });
     save();
-    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Confirm" }));
+    fireEvent.click(within(await question()).getByRole("button", { name: "Confirm" }));
     expect(await screen.findByText(en["placementCode.nestedLocation"])).toBeTruthy();
   });
 
@@ -128,7 +134,7 @@ describe("the off-site targets and a new location", () => {
     fireEvent.click(await screen.findByText(en["offsite.targets.edit"]));
     fireEvent.change(repoField(), { target: { value: "sftp:u1@box:/containers-new" } });
     save();
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await question();
     fireEvent.click(within(dialog).getByRole("switch", { name: "Leave these out here too" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
     await waitFor(() =>
@@ -152,7 +158,7 @@ describe("the off-site targets and a new location", () => {
     fireEvent.click(await screen.findByText(en["offsite.targets.edit"]));
     fireEvent.change(repoField(), { target: { value: "sftp:u1@box:/containers-new" } });
     save();
-    const dialog = await screen.findByRole("dialog");
+    const dialog = await question();
     fireEvent.click(within(dialog).getByRole("switch", { name: "Leave these out here too" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm" }));
     expect(await screen.findByText(en["placementCode.unknownTarget"])).toBeTruthy();
@@ -167,7 +173,7 @@ describe("the off-site targets and a new location", () => {
     fireEvent.click(await screen.findByText(en["offsite.targets.edit"]));
     fireEvent.change(repoField(), { target: { value: "sftp:u1@box:/containers-new" } });
     save();
-    fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Confirm" }));
+    fireEvent.click(within(await question()).getByRole("button", { name: "Confirm" }));
     expect(await screen.findByText(en["placementCode.exclusionUnsaved"])).toBeTruthy();
   });
 
@@ -198,12 +204,12 @@ describe("the off-site targets and a new location", () => {
     listed.targets = [hetzner];
     renderWithProviders(<OffsiteTargetsSection domain="containers" t={t} />);
     await screen.findByText(hetzner.name);
-    expect(screen.queryByText("(off)")).toBeNull();
+    expect(screen.queryByText(en["storage.off"])).toBeNull();
     cleanup();
 
     listed.targets = [{ ...hetzner, enabled: false }];
     renderWithProviders(<OffsiteTargetsSection domain="containers" t={t} />);
     await screen.findByText(hetzner.name);
-    expect(screen.queryByText("(off)")).not.toBeNull();
+    expect(screen.queryByText(en["storage.off"])).not.toBeNull();
   });
 });

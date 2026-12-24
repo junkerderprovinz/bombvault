@@ -339,12 +339,12 @@ describe("the storage locations", () => {
     );
   });
 
-  it("name the repository and say that it is fixed once a backup exists", async () => {
+  it("name the repository and say that it is fixed from the first backup on", async () => {
     serveEntries(mocks, { containers: [containerView({ placement: { ...PLACEMENT, locked: true, lockReason: "first-backup" } })] });
     await renderSettings("container/immich");
     const repository = within(await waitFor(() => card(en["entry.settings.repository"])));
     expect(repository.getByText(/\/mnt\/user\/backups\/containers/)).toBeTruthy();
-    expect(repository.getByLabelText(/^Fixed since the first backup/)).toBeTruthy();
+    expect(repository.getByLabelText(en["entry.settings.storedOnHint"])).toBeTruthy();
   });
 });
 

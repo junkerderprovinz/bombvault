@@ -3,6 +3,7 @@
 // window.
 
 import { useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { Link, useNavigate } from "react-router-dom";
 
 import { Badge } from "../Badge";
@@ -253,7 +254,7 @@ export function FindingLine({
             />
           )}
         </span>
-        <span className="flex flex-wrap items-center justify-end gap-2 max-sm:w-full">
+        <span ref={watchButtonRowFit} className="glim-button-row gap-2 max-sm:w-full">
           <Button
             label={t("fleet.details")}
             labelKey="fleet.details"

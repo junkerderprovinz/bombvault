@@ -152,7 +152,10 @@ const card = (title: string) => screen.getByRole("heading", { level: 2, name: ne
 const runRows = () => screen.queryAllByTestId("entry-run");
 
 async function confirmWith(name: string) {
-  await press(within(await screen.findByRole("dialog")).getByRole("button", { name }));
+  const window = within(await screen.findByRole("dialog"));
+  const asks = name === en["entry.remove.keepGo"] ? "confirmButton.remove" : "confirmButton.delete";
+  await press(window.getByRole("button", { name }));
+  await press(window.getByRole("button", { name: en[asks] }));
 }
 
 /** The actions beside the entry's name. */
@@ -533,7 +536,7 @@ describe("removing a ZFS entry", () => {
     await renderPage();
     const dialog = await openRemoval();
     expect(within(dialog).getByRole("switch", { name: SAFETY_TOO })).toBeTruthy();
-    await press(within(dialog).getByRole("button", { name: en["entry.remove.keepGo"] }));
+    await confirmWith(en["entry.remove.keepGo"]);
     await waitFor(() => expect(deleteZFSDataset).toHaveBeenCalledWith(ZFS_ID, false));
     expect(pushed).toContainEqual({ message: countText(en["zfs.deleteKeptSafety"], "en", 2), severity: "warn" });
     expect(await screen.findByText("at /backups?kind=zfs")).toBeTruthy();
@@ -543,8 +546,8 @@ describe("removing a ZFS entry", () => {
     serve();
     deleteZFSDataset.mockResolvedValue({ ok: true, replicaKept: true } as never);
     await renderPage();
-    const dialog = await openRemoval();
-    await press(within(dialog).getByRole("button", { name: en["entry.remove.keepGo"] }));
+    await openRemoval();
+    await confirmWith(en["entry.remove.keepGo"]);
     await waitFor(() => expect(deleteZFSDataset).toHaveBeenCalled());
     expect(pushed).toContainEqual({ message: en["zfs.deleteKeptReplica"], severity: "warn" });
   });
@@ -554,7 +557,7 @@ describe("removing a ZFS entry", () => {
     await renderPage();
     const dialog = await openRemoval();
     await press(within(dialog).getByRole("switch", { name: SAFETY_TOO }));
-    await press(within(dialog).getByRole("button", { name: en["entry.remove.keepGo"] }));
+    await confirmWith(en["entry.remove.keepGo"]);
     await waitFor(() => expect(deleteZFSDataset).toHaveBeenCalledWith(ZFS_ID, true));
   });
 
@@ -564,7 +567,7 @@ describe("removing a ZFS entry", () => {
     await renderPage();
     const dialog = await openRemoval();
     await press(within(dialog).getByRole("switch", { name: SAFETY_TOO }));
-    await press(within(dialog).getByRole("button", { name: en["entry.remove.keepGo"] }));
+    await confirmWith(en["entry.remove.keepGo"]);
     await waitFor(() => expect(pushed).toContainEqual({ message: "the pool is busy", severity: "fail" }));
     expect(screen.queryByText("at /backups?kind=zfs")).toBeNull();
   });

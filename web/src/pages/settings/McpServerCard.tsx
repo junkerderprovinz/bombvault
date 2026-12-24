@@ -10,7 +10,6 @@ import { ConfirmButton } from "../../components/ConfirmButton";
 import { Note } from "../../components/entry/Note";
 import { Notice } from "../../components/Notice";
 import { IconInfo, IconKeyRevoke, IconLink, IconLog, IconRetry } from "../../components/glyphs";
-import { InfoBubble } from "../../components/InfoBubble";
 import { RevealInput } from "../../components/RevealInput";
 import { IconAdd, IconDownload, IconPencil, IconTrash } from "../../components/navGlyphs";
 import { Rows, SettingRow } from "../../components/storage/rows";
@@ -56,7 +55,6 @@ import { CopyField } from "./CopyField";
 import { McpKeyLog } from "./McpKeyLog";
 import { McpOAuthSettings } from "./McpOAuthSettings";
 import { Card, SubCard, useOpenPasswordField } from "./shared";
-import { EmptyArt } from "../../components/emptyArt";
 
 // McpServerCard is two cards: the server with its address and certificate, and
 // the clients with their keys. A key comes from here, and it is the only place
@@ -434,22 +432,22 @@ export function McpServerCard({
 
         {!failed && (
           <Rows>
-            <SettingRow label={t("mcp.statusLabel")}>
-              <span className="flex items-center gap-2 text-sm text-stone-text">
-                <span
-                  className={`inline-block h-2 w-2 rounded-full ${working > 0 ? "bg-statusOkSolid" : "bg-stone-textMuted"}`}
-                />
-                {data === null
-                  ? t("folder.loading")
-                  : working > 0
-                    ? t("mcp.statusOn", working)
-                    : oauthActive
-                      ? t("mcp.statusOAuthOnly")
-                      : keys.length > 0
-                        ? t("mcp.statusNoneWorks")
-                        : t("mcp.statusOff")}
-              </span>
-            </SettingRow>
+            <SettingRow
+              label={t("mcp.statusLabel")}
+              status={
+                <Badge tone={working > 0 ? "ok" : "neutral"} size="small" wrap>
+                  {data === null
+                    ? t("folder.loading")
+                    : working > 0
+                      ? t("mcp.statusOn", working)
+                      : oauthActive
+                        ? t("mcp.statusOAuthOnly")
+                        : keys.length > 0
+                          ? t("mcp.statusNoneWorks")
+                          : t("mcp.statusOff")}
+                </Badge>
+              }
+            />
           </Rows>
         )}
 
@@ -573,7 +571,7 @@ export function McpServerCard({
           {loaded && (
             <>
               {keys.length === 0 ? (
-                <EmptyState nested glyph={<EmptyArt name="key" />} title={t("mcp.keysEmpty")} />
+                <EmptyState nested art="empty-connections" title={t("mcp.keysEmpty")} />
               ) : (
                 <ul className="glim-key-tiles flex flex-col gap-2">
                   {keys.map((k) => (
@@ -656,21 +654,16 @@ export function McpServerCard({
                         note={t(REVOKED_REASON[k.revokedReason] ?? "mcp.revokedAt").replace("{date}", formatTs(k.revokedAt))}
                       >
                         <Button label={t("mcp.log")} labelKey="mcp.log" glyph={<IconLog />} onClick={() => setLogOf(k)} />
-                        <span className="flex items-center gap-1.5">
-                          <ConfirmButton
-                            label={t("common.delete")}
-                            labelKey="common.delete"
-                            glyph={<IconTrash />}
-                            tone="neutral"
-                            glyphOnly
-                            onConfirm={() => void act(`purge:${k.id}`, () => purgeMcpKey(k.id), t("mcp.purged"))}
-                            disabled={busy || k.inUse}
-                            className={shake[`purge:${k.id}`] ? "glim-shake" : ""}
-                          />
-                          {/* A disabled button takes no hover or focus, so the reason
-                              sits beside it. */}
-                          {k.inUse && <InfoBubble tip={t("mcp.inUseTip")} />}
-                        </span>
+                        <ConfirmButton
+                          label={t("common.delete")}
+                          labelKey="common.delete"
+                          glyph={<IconTrash />}
+                          tone="neutral"
+                          onConfirm={() => void act(`purge:${k.id}`, () => purgeMcpKey(k.id), t("mcp.purged"))}
+                          disabled={busy || k.inUse}
+                          hint={k.inUse ? t("mcp.inUseTip") : undefined}
+                          className={shake[`purge:${k.id}`] ? "glim-shake" : ""}
+                        />
                       </SettingRow>
                     ))}
                   </Rows>

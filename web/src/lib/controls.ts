@@ -153,29 +153,3 @@ export function widthStage(label: string): WidthStage {
   }
   return "lg";
 }
-
-/**
- * groupStage is the stage the longest of `labels` needs, for buttons that sit
- * side by side but are rendered by different components, such as "Jetzt
- * sichern" (sm) and "Export (Plain-tar)" (md) on the container card. Each
- * component computes it from the same labels, so they agree in every language
- * without a width passed between them.
- */
-export function groupStage(labels: string[]): WidthStage {
-  let widest: WidthStage = "xs";
-  for (const label of labels) {
-    const stage = widthStage(label + GROUP_CHROME);
-    if (WIDTH_STAGES.indexOf(stage) > WIDTH_STAGES.indexOf(widest)) widest = stage;
-  }
-  return widest;
-}
-
-/**
- * The glyph, gap and padding a rendered button adds to its text: about 52px,
- * or eight units at the ~7px per unit the stages are calibrated to. A single
- * button treats its stage as a floor and may overhang it, but a group's stage
- * is applied as an exact width, and without this "Diesen Ordner verwenden"
- * lands on md (184px) while rendering 218px wide. Eight blanks rather than a
- * number, so the padding goes through labelWidth like any other text.
- */
-const GROUP_CHROME = "        ";

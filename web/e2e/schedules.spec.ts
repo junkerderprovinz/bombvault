@@ -96,7 +96,7 @@ test("the full backup opens its plan editor from the sentence", async ({ page })
 test("a section joins the exceptions from the Exception list", async ({ page }) => {
   await open(page);
   const plans = page.locator("[data-search-card='Plans per section']");
-  await expect(plans.getByText("All other sections run in the full backup.")).toBeVisible();
+  await expect(plans.getByLabel(/All other sections run in the full backup\./)).toBeVisible();
   const add = plans.getByRole("button", { name: "Exception", exact: true }).first();
   await add.scrollIntoViewIfNeeded();
   await scrollRest(page);

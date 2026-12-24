@@ -1,3 +1,4 @@
+import { Badge } from "../Badge";
 import { useT } from "../../lib/i18n";
 import { CheckDraw } from "../CheckDraw";
 
@@ -33,17 +34,17 @@ export function OutcomeMark({ outcome }: { outcome: Outcome }) {
   switch (outcome.is) {
     case "done":
       return (
-        <span className="flex items-center gap-1.5 text-xs text-statusOk [&_svg]:h-3.5 [&_svg]:w-3.5">
+        <Badge tone="ok" size="small">
           <CheckDraw />
           {word}
-        </span>
+        </Badge>
       );
     case "failed":
-      return <span className="text-xs text-statusFail">{word}</span>;
+      return <Badge tone="fail" size="small">{word}</Badge>;
     case "running":
-      return <span className="text-xs text-accentText">{word}</span>;
+      return <Badge tone="active" size="small">{word}</Badge>;
     default:
-      return <span className="text-xs text-stone-textMuted">{word}</span>;
+      return <Badge tone="neutral" size="small">{word}</Badge>;
   }
 }
 

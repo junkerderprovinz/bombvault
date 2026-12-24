@@ -1,3 +1,4 @@
+import { Badge } from "../Badge";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../Button";
@@ -211,7 +212,7 @@ export function PlacementRow({
           <InfoBubble tip={t("placement.titleHint")} />
         </span>
         {unreadable ? (
-          <span className="pt-1.5 text-xs text-statusWarn">{t("placement.unreadable")}</span>
+          <Badge tone="warn" size="small">{t("placement.unreadable")}</Badge>
         ) : (
           options && (
             // Beside the label a phone leaves the bar too narrow for its

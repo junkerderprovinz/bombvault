@@ -61,6 +61,8 @@ it("lands on a card GlimStone draws, and on a marked row inside it", () => {
   expect(jumpTarget(root, { card: "Sign-in", signInCard: "signIn", row: "Address" })).toBe(signIn!.firstElementChild);
   expect(jumpTarget(root, { card: "Sessions", signInCard: "sessions" })).toBe(sessions);
   expect(jumpTarget(root, { card: "Accounts", signInCard: "accounts" })).toBeNull();
+  root.innerHTML = `<div data-glim="ListCard" data-glim-title="Repositories"></div>`;
+  expect(jumpTarget(root, { card: "Repositories" })).toBe(root.firstElementChild);
 });
 
 it("lands on a card that appears after its page, and says so when none comes", async () => {

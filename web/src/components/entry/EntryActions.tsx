@@ -2,6 +2,7 @@
 // there for, in its corner, and the rare ones beside its name.
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import {
   deleteBackups,
   deleteBackupsVM,
@@ -415,7 +416,7 @@ export function EntryHeadActions({
 
   return (
     <>
-      <span data-new="entry-menu" className="flex flex-wrap items-center justify-end gap-2 max-md:justify-start">
+      <span ref={watchButtonRowFit} data-new="entry-menu" className="glim-button-row gap-2 max-md:justify-start">
         {actions.map((action) =>
           action.question ? (
             <ConfirmButton

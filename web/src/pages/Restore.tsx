@@ -284,7 +284,7 @@ function PickedEntry({
           ) : (
             <EmptyState
               nested
-              glyph={<EmptyArt name="backups" />}
+              art="empty-backups"
               title={t(read.places.every((p) => p.state === "read") ? "restoreWindow.noBackup" : "restorePage.noneReadYet")}
             />
           )
@@ -502,7 +502,7 @@ function DesktopRestore() {
       ) : !items ? (
         <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       ) : restorable.length === 0 && diskSets.length === 0 ? (
-        <EmptyState glyph={<EmptyArt name="backups" />} title={t("desktop.restoreEmpty")} />
+        <EmptyState art="empty-backups" title={t("desktop.restoreEmpty")} />
       ) : (
         <>
           {running.length > 0 && <RunningCard running={running} nameOf={runningName} hueIndex={nextHue()} />}
@@ -812,7 +812,7 @@ function ServerRestore() {
           {running.length > 0 && <RunningCard running={running} nameOf={runningName} hueIndex={nextHue()} />}
 
           {entries.length === 0 ? (
-            <EmptyState glyph={<EmptyArt name="backups" />} title={t("backups.empty")} />
+            <EmptyState art="empty-backups" title={t("backups.empty")} />
           ) : (
             <>
               <TileRow label={t("restorePage.tiles")} newId="restore-tiles" chips={false}>
@@ -909,7 +909,7 @@ function ServerRestore() {
                     );
                   })}
                 </ul>
-                {shown.length === 0 && <EmptyState nested glyph={<EmptyArt name="search" />} title={t("restorePage.noMatch")} />}
+                {shown.length === 0 && <EmptyState nested art="empty" title={t("restorePage.noMatch")} />}
               </div>
 
               {picked && !selection.selecting && (

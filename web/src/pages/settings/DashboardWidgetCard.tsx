@@ -1,3 +1,4 @@
+import { Badge } from "../../components/Badge";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../../components/Button";
 import { IconTipButton } from "../../components/IconTipButton";
@@ -90,8 +91,14 @@ export function DashboardWidgetCard({
       <Rows>
         <SettingRow
           label={t("settings.widgetToken")}
-          hint={t("settings.widgetAccess")}
-          note={tokenSet ? (token ? undefined : t("settings.widgetUrlOnce")) : t("settings.widgetNoToken")}
+          hint={tokenSet && !token ? `${t("settings.widgetAccess")} ${t("settings.widgetUrlOnce")}` : t("settings.widgetAccess")}
+          status={
+            !tokenSet && (
+              <Badge tone="neutral" size="small">
+                {t("settings.widgetNoToken")}
+              </Badge>
+            )
+          }
         >
           {tokenSet ? (
             <>
@@ -145,7 +152,7 @@ export function DashboardWidgetCard({
             />
           </div>
         )}
-        <SettingRow label={t("settings.dashTile")} note={t("settings.dashTileHint")}>
+        <SettingRow label={t("settings.dashTile")} hint={t("settings.dashTileHint")}>
           <Button
             label={t("apps.widget.title")}
             labelKey={null}

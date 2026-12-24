@@ -242,6 +242,7 @@ export function RemovalWindow({
           <Button label={t("common.cancel")} labelKey="common.cancel" glyph={<IconClose />} tone="neutral" onClick={onClose} />
           {deleting ? (
             <ConfirmButton
+              key="delete"
               label={t("storage.remove.deleteAction")}
               labelKey="storage.remove.deleteAction"
               tone="accent"
@@ -252,14 +253,16 @@ export function RemovalWindow({
               onConfirm={() => void erase()}
             />
           ) : (
-            <Button
+            <ConfirmButton
+              key="remove"
               label={t("storage.remove.action")}
               labelKey="storage.remove.action"
+              verb="remove"
               glyph={<IconTrash />}
               tone="accent"
               busy={busy}
               disabled={busy || !removal || !homeReady || ownHere.length > 0}
-              onClick={() => void remove()}
+              onConfirm={() => void remove()}
             />
           )}
         </>

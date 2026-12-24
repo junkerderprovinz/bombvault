@@ -110,7 +110,7 @@ export function SystemPage() {
 
       <Card title={t("tile.system.performance")} hint={t("tile.system.performanceHint")} hueIndex={nextHue()}>
         <Rows>
-          <SettingRow label={t("unitFields.cacheLimit")} note={t("unitFields.cacheNote")} hint={tLtr(t, "settings.cacheHint")}>
+          <SettingRow label={t("unitFields.cacheLimit")} hint={tLtr(t, "settings.cacheHint")}>
             <UnitField
               min={0}
               value={settings.resticCacheMaxMB}
@@ -119,7 +119,7 @@ export function SystemPage() {
               onChange={(n) => saveNumber("resticCacheMaxMB", n)}
             />
           </SettingRow>
-          <SettingRow label={t("unitFields.cores")} note={t("unitFields.coresNote")} hint={t("settings.coresHint")}>
+          <SettingRow label={t("unitFields.cores")} hint={t("settings.coresHint")}>
             <UnitField
               min={0}
               value={settings.backupCores}
@@ -127,12 +127,7 @@ export function SystemPage() {
               onChange={(n) => saveNumber("backupCores", n)}
             />
           </SettingRow>
-          <SettingRow
-            label={t("unitFields.memory")}
-            note={t("unitFields.memoryNote")}
-            hint={t("settings.memoryHint")}
-            newId="backup-memory-limit"
-          >
+          <SettingRow label={t("unitFields.memory")} hint={t("settings.memoryHint")} newId="backup-memory-limit">
             <UnitField
               min={0}
               value={settings.backupMemoryMB}

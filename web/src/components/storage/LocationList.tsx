@@ -20,7 +20,6 @@ import { IconForward } from "../glyphs";
 import { InfoBubble } from "../InfoBubble";
 import { IconCloud, IconLocal } from "../navGlyphs";
 import { fillTip, forecastText } from "./Vessel";
-import { EmptyArt } from "../emptyArt";
 
 /** Every row as tall as one with its space meter, so the tiles line up. */
 export const LOCATION_ROWS = "glim-connection-list";
@@ -189,7 +188,7 @@ export function LocationList({ list }: { list: StorageLocationList }) {
     );
   }
   if (!loaded) return <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>;
-  if (locations.length === 0) return <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("storage.empty")} />;
+  if (locations.length === 0) return <EmptyState nested art="empty-storage" title={t("storage.empty")} />;
   return (
     <ul className={LOCATION_ROWS}>
       {locations.map((location) => (

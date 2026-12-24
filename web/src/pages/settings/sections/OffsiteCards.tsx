@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { RateField } from "../../../components/RateField";
 import { replicateOffsite, testOffsite } from "../../../lib/api";
 import type { OffsiteDomain } from "../../../lib/useOffsiteTargets";
@@ -10,7 +11,6 @@ import { OffsiteTargetsSection } from "../../../components/OffsiteTargetsSection
 import { TestButton, VerdictLine } from "../../../components/TestButton";
 import { useTestVerdict } from "../../../lib/useTestVerdict";
 import { offsiteVerdict } from "../../../lib/offsiteVerdict";
-import { offQualifier } from "../../../lib/placement";
 import { DOMAIN_LABEL } from "../../../lib/storageLocations";
 import { Badge } from "../../../components/Badge";
 import { Button } from "../../../components/Button";
@@ -116,11 +116,13 @@ function CopyRow({
                   {where}
                 </span>
               ) : (
-                <span>{t("dashboard.noOffsite")}</span>
+                <Badge tone="neutral" size="small">
+                  {t("dashboard.noOffsite")}
+                </Badge>
               )}
               {target && !target.enabled && (
-                <Badge tone="muted" size="small">
-                  {offQualifier(t)}
+                <Badge tone="neutral" size="small">
+                  {t("storage.off")}
                 </Badge>
               )}
               {more > 0 && (
@@ -131,7 +133,7 @@ function CopyRow({
             </span>
           </span>
         </div>
-        <span className="relative z-10 inline-flex flex-wrap items-center gap-2">
+        <span ref={watchButtonRowFit} className="glim-button-row relative z-10 ms-auto gap-2">
           {repo && !setupOpen && (
             <>
               <TestButton

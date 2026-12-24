@@ -7,19 +7,18 @@ import { PickerWindow } from "@glimstone/react/PickerWindow";
 import { ConnectionRow } from "@glimstone/react/ConnectionRow";
 import { BrandMark } from "@glimstone/react/ReadmeButton";
 import { Window, type WindowAction } from "@glimstone/react/Window";
-import { EmptyState } from "@glimstone/react/EmptyState";
-import { Button } from "../../components/Button";
+import { ListCard } from "@glimstone/react/ListCard";
 import { IconSave } from "../../components/glyphs";
-import { IconAdd, IconDatabase } from "../../components/navGlyphs";
+import { IconDatabase } from "../../components/navGlyphs";
 import { RevealInput } from "../../components/RevealInput";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import type { RegistryAuthEntry } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { REGISTRY_KINDS, registryKind, type RegistryKind } from "../../lib/registries";
+import { useConfirm } from "../../lib/useConfirm";
 import { useReveal } from "../../lib/useReveal";
-import { Card, type SaveState } from "./shared";
+import { type SaveState } from "./shared";
 import { useSettings } from "./settingsStore";
-import { EmptyArt } from "../../components/emptyArt";
 
 // The tile that takes any address. Its entries are stored without a kind.
 const OTHER = "other";
@@ -235,6 +234,7 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
   const [open, setOpen] = useState<Open | null>(null);
   const [, setSaveState] = useState<SaveState>("idle");
   const [, setSaveError] = useState<string | null>(null);
+  const { confirm, confirmDialog } = useConfirm();
   const entries = settings.registryAuths;
 
   // A token is sent once and never read back, so the list on screen keeps the
@@ -245,26 +245,28 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
     }));
   }
 
+  async function remove(entry: RegistryAuthEntry, name: string) {
+    if (await confirm(t("confirmButton.remove"), { title: name, confirmKey: "settings.registryRemove" })) {
+      await store(entries.filter((e) => e !== entry));
+    }
+  }
+
   return (
-    <Card
-      title={t("settings.registriesTitle")}
-      hint={t("settings.registriesHint")}
-      hueIndex={hueIndex}
-      foot={
-        <Button
-          label={t("settings.registryAdd")}
-          labelKey="settings.registryAdd"
-          glyph={<IconAdd />}
-          onClick={() => setOpen({ at: "add" })}
-        />
-      }
-    >
-      {entries.length === 0 ? (
-        <EmptyState nested glyph={<EmptyArt name="registry" />} title={t("settings.registriesEmpty")} />
-      ) : (
+    <>
+      <ListCard
+        title={t("settings.registriesTitle")}
+        hint={t("settings.registriesHint")}
+        hueIndex={hueIndex}
+        empty={entries.length === 0}
+        emptyTitle={t("settings.registriesEmpty")}
+        art="empty-cloud"
+        addLabel={t("settings.registryAdd")}
+        onAdd={() => setOpen({ at: "add" })}
+      >
         <ul className="flex flex-col gap-2">
           {entries.map((entry, i) => {
             const kind = registryKind(entry.host, entry.kind);
+            const name = kind?.name ?? entry.host;
             const facts = [
               entry.host,
               entry.username && t("tile.registry.userLine").replace("{user}", () => entry.username),
@@ -273,19 +275,19 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
             return (
               <li key={entry.host}>
                 <ConnectionRow
-                  name={kind?.name ?? entry.host}
+                  name={name}
                   mark={kind?.mark ?? <IconDatabase />}
                   status={facts.filter(Boolean).join(" · ")}
                   text={{ test: t("offsite.test"), edit: t("common.edit"), remove: t("settings.registryRemove") }}
                   labelKeys={{ edit: "common.edit", remove: "offsite.targets.remove" }}
                   onEdit={() => setOpen({ at: "edit", index: i })}
-                  onRemove={() => void store(entries.filter((_, j) => j !== i))}
+                  onRemove={() => void remove(entry, name)}
                 />
               </li>
             );
           })}
         </ul>
-      )}
+      </ListCard>
       {open?.at === "add" && <AddRegistryWindow onSave={(entry) => store([...entries, entry])} onClose={() => setOpen(null)} />}
       {open?.at === "edit" && (
         <EditRegistryWindow
@@ -295,6 +297,7 @@ export function RegistriesCard({ hueIndex }: { hueIndex: number }) {
           onClose={() => setOpen(null)}
         />
       )}
-    </Card>
+      {confirmDialog}
+    </>
   );
 }

@@ -12,6 +12,7 @@ import { useTestVerdict } from "../../lib/useTestVerdict";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { Badge } from "../Badge";
 import { Button } from "../Button";
+import { ConfirmButton } from "../ConfirmButton";
 import { RevealInput } from "../RevealInput";
 import { SelectField } from "../SelectField";
 import { TestButton, VerdictLine, verdictGlyph, verdictKey } from "../TestButton";
@@ -65,7 +66,6 @@ export function SignInWindow({
   const [saving, setSaving] = useState(false);
   const [shake, setShake] = useState(0);
   const [defaulting, setDefaulting] = useState(false);
-  const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
   // A failed action shakes the button that caused it.
   const [failed, setFailed] = useState<Record<string, number>>({});
@@ -100,14 +100,9 @@ export function SignInWindow({
 
   async function runRemove() {
     if (!remove) return;
-    if (!confirming) {
-      setConfirming(true);
-      return;
-    }
     setRemoving(true);
     const ok = await remove.run();
     setRemoving(false);
-    setConfirming(false);
     if (ok) onClose();
     else fail("remove");
   }
@@ -218,13 +213,12 @@ export function SignInWindow({
             </span>
           )}
           {remove && (
-            // A destructive action gets no red of its own in this app.
-            <Button
+            <ConfirmButton
               key={failed.remove ?? 0}
-              label={t(confirming ? "offsite.targets.confirmRemove" : "offsite.targets.remove")}
-              labelKey={confirming ? "offsite.targets.confirmRemove" : "offsite.targets.remove"}
-              tone="neutral"
-              onClick={() => void runRemove()}
+              label={t("offsite.targets.remove")}
+              labelKey="offsite.targets.remove"
+              verb="remove"
+              onConfirm={() => void runRemove()}
               disabled={remove.blocker !== null || removing}
               busy={removing}
               hint={remove.blocker ?? undefined}

@@ -15,6 +15,7 @@ import { READY_TEMPLATE_KEY, describeRule } from "../../lib/androidApps";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
 import { TemplateEditor } from "./TemplateEditor";
+import { CardFoot } from "../settings/shared";
 
 interface Props {
   root: boolean;
@@ -80,7 +81,7 @@ export function Templates({ root, running, onStarted }: Props) {
               {t("android.templates.matches").replace("{n}", String(tpl.matches ?? 0))}
               {(tpl.new ?? 0) > 0 && `, ${t("android.templates.newApps").replace("{n}", String(tpl.new))}`}
             </p>
-            <div className="flex flex-wrap gap-2">
+            <CardFoot>
               <Button label={t("android.templates.run")} labelKey="android.templates.run" glyph={<IconBackupNow />} disabled={running || (!root && !tpl.parts.includes("apk")) || (tpl.matches ?? 0) === 0} onClick={() => void run(tpl.id)} />
               <Button
                 label={t("android.templates.copy")}
@@ -95,11 +96,13 @@ export function Templates({ root, running, onStarted }: Props) {
                   <ConfirmButton label={t("android.templates.delete")} labelKey="android.templates.delete" onConfirm={() => void remove(tpl.id)} />
                 </>
               )}
-            </div>
+            </CardFoot>
           </div>
         </Card>
       ))}
-      <Button label={t("android.templates.new")} labelKey="android.templates.new" glyph={<IconAdd />} tone="neutral" onClick={() => setEditing(BLANK)} />
+      <CardFoot>
+        <Button label={t("android.templates.new")} labelKey="android.templates.new" glyph={<IconAdd />} tone="neutral" onClick={() => setEditing(BLANK)} />
+      </CardFoot>
     </>
   );
 }

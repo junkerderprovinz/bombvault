@@ -714,7 +714,7 @@ test("settings storage on a phone: a repository is one row that opens its own pa
   await page.route("**/api/storage/locations", (route) => route.fulfill({ json: { ok: true, locations } }));
   await openPage(page, 320, "storage", "Speicherorte");
 
-  const repos = page.locator('[data-search-card="Repositories"]');
+  const repos = page.locator('[data-glim-title="Repositories"]');
   for (const r of REPOS) {
     const link = repos.getByRole("link", { name: r.name, exact: true });
     await expect(link).toBeVisible();
@@ -848,25 +848,22 @@ test("settings integrations on a phone: the MCP confirmations fit the screen", a
   await expect(page.getByRole("dialog")).toBeInViewport({ ratio: 1 });
 });
 
-test("settings: the button of an empty list stands centred on a phone and in the corner on the desktop", async ({ page }, testInfo) => {
-  const phone = MOBILE_PROJECTS.has(testInfo.project.name);
+test("settings: the button of an empty list stands in the corner of its card", async ({ page }) => {
   await blockServerLook(page);
   await page.route("**/api/host-snapshots/plans", (route) => route.fulfill({ json: { ok: true, plans: [] } }));
   for (const id of ["notifications", "restore", "storage", "snapshots"]) {
     await page.goto(`/settings/${id}`);
-    const empty = page.locator("[data-settings-content] .glim-card:has(.glim-empty):has(button)");
+    const empty = page.locator("[data-settings-content] .glim-notch-card:has(.glim-empty):has(button)");
     await expect(empty, `empty lists on ${id}`).toHaveCount(1);
     const off = await empty.evaluate((card) => {
       const box = card.getBoundingClientRect();
       const button = [...card.querySelectorAll("button")].pop()!.getBoundingClientRect();
       return {
-        centre: Math.abs((button.left + button.right - box.left - box.right) / 2),
         right: box.right - button.right,
         bottom: box.bottom - button.bottom,
       };
     });
-    if (phone) expect(off.centre, `${id}: from the card's middle`).toBeLessThanOrEqual(1);
-    else expect(off.right, `${id}: from the card's end`).toBeLessThanOrEqual(21);
+    expect(off.right, `${id}: from the card's end`).toBeLessThanOrEqual(21);
     expect(off.bottom, `${id}: from the card's lower edge`).toBeLessThanOrEqual(21);
   }
 });
