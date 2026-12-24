@@ -10580,6 +10580,13 @@ a.glim-version-number {
   height: 32px;
   overflow: visible;
 }
+/* The server and the clouds stand on stone bodies of their own tone, so they
+   take one further from it. */
+.glim-flow-head .glim-flow-thing,
+.glim-flow-name .glim-flow-thing {
+  --art-stone: color-mix(in oklab, var(--stone-text) 62%, var(--stone-surface2));
+  --art-stone-shade: color-mix(in oklab, var(--art-stone) 76%, var(--stone-surface2));
+}
 .glim-flow-off { opacity: .5; }
 .glim-scene-brand {
   display: flex;
