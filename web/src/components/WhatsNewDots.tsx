@@ -150,8 +150,8 @@ function find(unseen: PlacedChange[], absent: ReadonlySet<string>, pathname: str
     if (onPage) (steps.length > 0 ? found.met : found.lacking).push(change.id);
     if (away) continue;
     // The step furthest along that is in view carries the dot, and a phone
-    // keeps the entries its bar has no room for behind More.
-    const way = steps.reverse().find(place) ?? (steps.length === 0 && !onPage ? first('[data-new-way="more"]') : undefined);
+    // opens what its bar has no room for from the gear.
+    const way = steps.reverse().find(place) ?? (steps.length === 0 && !onPage ? first('.glim-page-head [data-new-way="/settings"]') : undefined);
     if (way) ways.set(way, [...(ways.get(way) ?? []), change]);
   }
   for (const [way, changes] of ways) {

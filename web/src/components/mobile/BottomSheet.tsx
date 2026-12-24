@@ -68,7 +68,7 @@ function focusableElements(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
 }
 
-// The open panels, newest last. Two sheets can be up at once (the More sheet
+// The open panels, newest last. Two sheets can be up at once (a menu
 // with the run sheet over it), and each listens on the document, so without a
 // top-of-stack check both would pull focus into their own panel on every Tab
 // and the keyboard would stop moving.

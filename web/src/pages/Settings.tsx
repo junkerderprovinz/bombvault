@@ -4,11 +4,17 @@ import { useLayout } from "@glimstone/react/engines";
 import { SettingsNav } from "@glimstone/react/SettingsNav";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
+import { NavCount } from "../components/NavCount";
 import { PageTitle } from "../components/PageTitle";
 import { withinBase } from "../lib/base";
+import { useNavCounts } from "../lib/navCounts";
+import { sidebarDestinations } from "../lib/navModel";
+import { useNavPins } from "../lib/navPins";
 import { PAGE_SHELL_RESPONSIVE } from "../lib/pageShell";
 import { useT } from "../lib/i18n";
 import { useToast } from "../lib/toast";
+import { useIsDesktop } from "../lib/useMediaQuery";
+import { SessionRow } from "./settings/SessionRow";
 import { SettingsSearch, awaitJumpTarget, jumpTarget, markHit, type SearchJump } from "./settings/SettingsSearch";
 import {
   GROUP_TITLE,
@@ -26,7 +32,7 @@ import {
 } from "./settings/settingsPages";
 import { SettingsStoreContext, useSettingsStore } from "./settings/settingsStore";
 import { PAGE_COMPONENTS } from "./settings/pages";
-import { useDesktopApp } from "../lib/usePlatform";
+import { useDesktopApp, useNavHost } from "../lib/usePlatform";
 
 /** How long a jump waits for a card that appears after the page, before it
  *  says the card is not on screen. */
@@ -54,6 +60,13 @@ export function SettingsPage() {
   const order = shownPages(orderPages(useSettingsOrder()), desktop);
   // With cards the tiles stand in the person's order, without them the list keeps the app's.
   const pages = layout === "flat" ? all : order;
+  const phone = !useIsDesktop();
+  const counts = useNavCounts();
+  // A phone has no sidebar, so what the sidebar holds beyond the bar and these
+  // pages opens from the top of the list.
+  const beyond = sidebarDestinations(settings, useNavPins(settings), useNavHost()).filter(
+    (d) => phone && !d.bar && !d.footer && !all.some((p) => d.to === `/${p.id}`),
+  );
   const column = useRef<HTMLDivElement>(null);
   // A page slides in from the side its tile sits on.
   const shownPage = useRef(page);
@@ -142,24 +155,52 @@ export function SettingsPage() {
   if (page && !all.some((p) => p.id === page)) return <Navigate to="/settings" replace />;
 
   const Page = page && PAGE_COMPONENTS[page];
+  const pageName = all.find((p) => p.id === page)?.label;
+  const beyondItems = beyond.map((d) => {
+    const count = d.count && counts[d.count];
+    return {
+      id: d.to,
+      label: t(d.labelKey),
+      href: withinBase(d.to),
+      glyph: (
+        <span className="relative flex shrink-0 [&_svg]:h-5 [&_svg]:w-5">
+          <d.icon />
+          {count && count.value > 0 && <NavCount count={count} size="corner" className="absolute -end-2 -top-1.5" />}
+        </span>
+      ),
+    };
+  });
 
   return (
     <>
-      <PageTitle>{t("settings.title")}</PageTitle>
+      {/* Below 38rem the list and a page take turns, and a page is named in the
+          head. From there on both stand beside each other. */}
+      {phone && pageName && (
+        <div className="min-[38rem]:hidden">
+          <PageTitle back="/settings">{t(pageName)}</PageTitle>
+        </div>
+      )}
+      <div className={phone && pageName ? "max-[38rem]:hidden" : "contents"}>
+        <PageTitle>{t("settings.title")}</PageTitle>
+      </div>
       <SettingsNav
         data-new="settings-tiles"
         groups={groupTiles(all).map(({ group, pages: rows }) => ({
           title: t(GROUP_TITLE[group]),
-          items: rows.map((p) => ({ id: p.id, label: t(p.label), glyph: p.icon, href: withinBase(`/settings/${p.id}`) })),
+          items: [
+            ...(group === "backup" ? beyondItems : []),
+            ...rows.map((p) => ({ id: p.id, label: t(p.label), glyph: p.icon, href: withinBase(`/settings/${p.id}`) })),
+          ],
         }))}
         value={page}
         label={t("settings.title")}
         backHref={withinBase("/settings")}
-        order={order.map((p) => p.id)}
-        onReorder={writeOrder}
+        order={[...beyond.map((d) => d.to), ...order.map((p) => p.id)]}
+        onReorder={(ids) => writeOrder(ids.filter(isSettingsPage))}
         text={componentText(lang).settingsNav}
-        onChange={(next) => navigate(next ? `/settings/${next}` : "/settings")}
-        className="grow"
+        onChange={(next) => navigate(!next ? "/settings" : isSettingsPage(next) ? `/settings/${next}` : next)}
+        // On a phone the page's head leads back to the list.
+        className={phone ? "[&_.glim-settings-back]:hidden" : "grow"}
       >
         <div ref={column} data-settings-content className={PAGE_SHELL_RESPONSIVE}>
           {loadError ? (
@@ -191,6 +232,11 @@ export function SettingsPage() {
           )}
         </div>
       </SettingsNav>
+      {phone && (
+        <div className={page ? "max-[38rem]:hidden" : undefined}>
+          <SessionRow rank={beyond.length + pages.length} />
+        </div>
+      )}
     </>
   );
 }

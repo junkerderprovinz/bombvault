@@ -155,7 +155,7 @@ function Location({
 
   return (
     <>
-      <PageTitle>{location.name}</PageTitle>
+      <PageTitle back="/storage">{location.name}</PageTitle>
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
           <span className="flex flex-none items-center gap-2">
@@ -165,7 +165,7 @@ function Location({
           {/* On a phone the name takes a line of its own, so the actions under
               it start where it starts. */}
           <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5 max-md:basis-full">
-            <span className="min-w-0 text-status font-semibold text-stone-text text-start wrap-anywhere">{location.name}</span>
+            <span className="min-w-0 text-status font-semibold text-stone-text text-start wrap-anywhere max-md:hidden">{location.name}</span>
             <span className="flex flex-wrap items-center gap-x-1.5 text-sm text-stone-textMuted">
               <span>
                 {what} · {usedByText(t, lang, location)}
@@ -268,7 +268,7 @@ function LocationView({ id }: { id: string }) {
   if (location) return <Location location={location} records={records} onMoved={(domains) => (moved.current = domains)} />;
   return (
     <>
-      <PageTitle>{t("storage.title")}</PageTitle>
+      <PageTitle back="/storage">{t("storage.title")}</PageTitle>
       <Back />
       {status === "missing" ? (
         <p className="text-sm text-stone-textSub">{t("storage.gone")}</p>

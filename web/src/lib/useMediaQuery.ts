@@ -5,7 +5,7 @@
 // pinned to Tailwind's md breakpoint (`--breakpoint-md: 48rem`,
 // node_modules/tailwindcss/theme.css) by src/lib/useMediaQuery.test.ts's
 // source assert. It must never be copied: Layout's chrome switch (the
-// Sidebar against bottom-bar and More sheet) is its only consumer, and the
+// Sidebar against the bottom bar) and the page head follow it, and the
 // CSS side uses the `md:`/`max-md:` variants. A second js
 // literal somewhere else would let the js chrome flip at one width while the
 // CSS variants flip at another, flickering both chrome systems in the 1px

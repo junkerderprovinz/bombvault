@@ -41,7 +41,6 @@ const indexCss = readFileSync(join(SRC, "index.css"), "utf8");
 const layout = readFileSync(join(HERE, "Layout.tsx"), "utf8");
 const sidebar = readFileSync(join(SRC, "components", "Sidebar.tsx"), "utf8");
 const bottomNav = readFileSync(join(SRC, "components", "mobile", "BottomNav.tsx"), "utf8");
-const moreSheet = readFileSync(join(SRC, "components", "mobile", "MoreSheet.tsx"), "utf8");
 
 // The shell root div, anchored on the ref plus the template-literal className
 // rather than any includes() for a unit name: Layout's comments discuss
@@ -431,7 +430,6 @@ describe("the one keyboard mechanism lives at Layout level", () => {
     for (const [name, source] of [
       ["Sidebar.tsx", sidebar],
       ["BottomNav.tsx", bottomNav],
-      ["MoreSheet.tsx", moreSheet],
     ] as const) {
       expect(
         source.includes("visualViewport"),
@@ -452,25 +450,14 @@ describe("the chrome testids live in the mobile component sources", () => {
       "BottomNav.tsx no longer exports BottomNav; the testid asserts below are " +
         "running against a file that no longer contains the component."
     ).toContain("export function BottomNav");
-    expect(
-      moreSheet,
-      "MoreSheet.tsx no longer exports MoreSheet; the testid asserts below are " +
-        "running against a file that no longer contains the component."
-    ).toContain("export function MoreSheet");
   });
 
-  it("carries data-testid=bottom-nav on the bar and data-testid=more-sheet in the sheet", () => {
+  it("carries data-testid=bottom-nav on the bar", () => {
     expect(
       bottomNav.includes('data-testid="bottom-nav"'),
       "BottomNav.tsx lost data-testid=\"bottom-nav\". The e2e suite locates the bar " +
         "through that testid on both mobile projects; without it the chrome-switch " +
-        "smoke and every sheet assertion fail."
-    ).toBe(true);
-    expect(
-      moreSheet.includes('data-testid="more-sheet"'),
-      "MoreSheet.tsx lost data-testid=\"more-sheet\". The e2e suite locates the " +
-        "sheet content through that testid; without it the sheet assertions " +
-        "cannot run."
+        "smoke fails."
     ).toBe(true);
   });
 
@@ -484,28 +471,25 @@ describe("the chrome testids live in the mobile component sources", () => {
   });
 });
 
-// The sidebar, the bottom bar and the More sheet list the same navigation. They
-// stay one list only while each of them takes its rows from the registry, and a
-// row written by hand into one of them would be a destination the other two do
-// not know. Sign out is an action and no destination, so it may stand in the
+// The sidebar and the bottom bar list the same navigation. They stay one list
+// only while both take their rows from the registry, and a row written by hand
+// into one of them would be a destination the other does not know. Sign out is an action and no destination, so it may stand in the
 // source.
 describe("the chrome takes its destinations from the navigation registry", () => {
   it.each([
     ["Sidebar.tsx", sidebar, "sidebarDestinations("],
     ["BottomNav.tsx", bottomNav, "barDestinations("],
-    ["MoreSheet.tsx", moreSheet, "moreDestinations("],
   ] as const)("%s reads its rows through the registry", (name, source, derivation) => {
     expect(
       source.includes(derivation),
       `${name} no longer calls ${derivation.slice(0, -1)}. Its rows have to come from ` +
-        "lib/navModel.ts, or the three surfaces can name, order and gate a destination differently."
+        "lib/navModel.ts, or the two surfaces can name, order and gate a destination differently."
     ).toBe(true);
   });
 
   it.each([
     ["Sidebar.tsx", sidebar],
     ["BottomNav.tsx", bottomNav],
-    ["MoreSheet.tsx", moreSheet],
   ] as const)("%s writes no route of its own into a link", (name, source) => {
     const written = source.match(/\bto="\/[^"]*"/g) ?? [];
     expect(
@@ -556,15 +540,6 @@ describe("Filled tab; the active bottom-bar slot is a filled accent surface, not
         "(text-accentContrast; glyphs inherit it because every navGlyph draws " +
         'fill="currentColor"). Accent-coloured text on the bar ground is the ' +
         "link idiom, not the selected idiom."
-    ).toBe(true);
-    // The More trigger fills by the same idiom while a More-side route is
-    // current; its own active branch must not drift back to coloured text.
-    expect(
-      bottomNav.includes('moreActive ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"'),
-      "BottomNav.tsx's More trigger no longer fills while its side of the " +
-        "registry is current. The same filled contract applies: a filled " +
-        "trigger is how this language says \"you are on one of the More " +
-        "sheet's routes\", coloured text would read as a link."
     ).toBe(true);
   });
 

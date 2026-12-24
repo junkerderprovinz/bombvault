@@ -1,5 +1,5 @@
 // The quick search: one window, opened with Ctrl+K (Cmd+K on a Mac) or from
-// the More sheet on a phone, that finds a page, a setting or an entry and runs
+// the head of a page on a phone, that finds a page, a setting or an entry and runs
 // what is picked. Backing up starts the same backups the Backups page does, and a
 // restore only opens the entry with its newest backup, which still asks before
 // it writes. A pick that asks first turns its row into the question, and a

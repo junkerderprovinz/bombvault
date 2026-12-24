@@ -1,7 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "../components/Sidebar";
 import { BottomNav } from "../components/mobile/BottomNav";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { getSettings, getAuth, getHealth, getDesktopStart, type AuthStatusResponse, type Settings } from "../lib/api";
 import { useIsDesktop } from "../lib/useMediaQuery";
 import { ANDROID, DESKTOP, RESCUE, desktopOnly, serverOnly, usePlatform } from "../lib/usePlatform";
@@ -20,6 +20,7 @@ import { WhatsNewDots } from "../components/WhatsNewDots";
 import { AnomalyProvider } from "../lib/useAnomalies";
 import { AttentionProvider } from "../lib/attentionProvider";
 import { InstanceNameContext } from "../lib/instanceName";
+import { SessionContext } from "../lib/session";
 import { sync as syncDisplayPrefs } from "../lib/displayPrefs";
 import { beginWhatsNew, openWhatsNew } from "../lib/whatsNewStore";
 
@@ -306,6 +307,7 @@ export function Layout() {
     };
   }, [desktopApp, authGate]);
   const startDone = useCallback(() => setStarted(true), []);
+  const session = useMemo(() => ({ endable: signOutOffered && !relayed, relayed }), [signOutOffered, relayed]);
 
   // Render nothing until the auth probe answers, so app content never flashes.
   if (authGate === "loading") {
@@ -335,19 +337,21 @@ export function Layout() {
     );
 
   const page = (
-    <InstanceNameContext.Provider value={settings?.instanceName ?? ""}>
-      {platform === RESCUE ? (
-        <Navigate to="/rescue" replace />
-      ) : (desktopApp || phone) && serverOnly(location.pathname) ? (
-        <Navigate to="/backups" replace />
-      ) : phone && desktopOnly(location.pathname) ? (
-        <Navigate to="/backups" replace />
-      ) : platform !== "" && !desktopApp && !phone && desktopOnly(location.pathname) ? (
-        <Navigate to="/dashboard" replace />
-      ) : (
-        <Outlet />
-      )}
-    </InstanceNameContext.Provider>
+    <SessionContext.Provider value={session}>
+      <InstanceNameContext.Provider value={settings?.instanceName ?? ""}>
+        {platform === RESCUE ? (
+          <Navigate to="/rescue" replace />
+        ) : (desktopApp || phone) && serverOnly(location.pathname) ? (
+          <Navigate to="/backups" replace />
+        ) : phone && desktopOnly(location.pathname) ? (
+          <Navigate to="/backups" replace />
+        ) : platform !== "" && !desktopApp && !phone && desktopOnly(location.pathname) ? (
+          <Navigate to="/dashboard" replace />
+        ) : (
+          <Outlet />
+        )}
+      </InstanceNameContext.Provider>
+    </SessionContext.Provider>
   );
 
   // The scroller; per-page content (the Outlet subtree) must never know which
@@ -443,18 +447,13 @@ export function Layout() {
               to both shells. */}
           {isDesktop ? (
             <>
-              <Sidebar settings={settings} authEnabled={signOutOffered && !relayed} desktop={phone ? "android" : desktopApp} />
+              <Sidebar settings={settings} authEnabled={session.endable} desktop={phone ? "android" : desktopApp} />
               {scroller}
             </>
           ) : (
             <>
               {scroller}
-              <BottomNav
-                settings={settings}
-                authEnabled={signOutOffered}
-                relayed={relayed}
-                scrollMainToTop={scrollMainToTop}
-              />
+              <BottomNav scrollMainToTop={scrollMainToTop} />
             </>
           )}
           {windowBar}

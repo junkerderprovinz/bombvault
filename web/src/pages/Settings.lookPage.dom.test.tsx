@@ -77,7 +77,8 @@ const { SettingsPage } = await import("./Settings");
 
 function stubBrowser() {
   window.matchMedia = ((query: string) => ({
-    matches: false,
+    // A window wide enough for the sidebar.
+    matches: query.includes("min-width"),
     media: query,
     onchange: null,
     addEventListener: () => {},

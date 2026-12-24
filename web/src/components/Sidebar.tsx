@@ -1,11 +1,12 @@
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import type { CSSProperties } from "react";
-import { signOut as endSession, type Settings } from "../lib/api";
+import type { Settings } from "../lib/api";
 import { useT } from "../lib/i18n";
 import { hueVars } from "../lib/appearance";
 import { onDestination, sidebarDestinations, type NavDestination, type NavHost } from "../lib/navModel";
 import { useNavCounts, type NavCount as Count } from "../lib/navCounts";
 import { useNavPins } from "../lib/navPins";
+import { signOut } from "../lib/session";
 
 import { IconSignOut } from "./glyphs";
 import { NavCount } from "./NavCount";
@@ -138,8 +139,7 @@ function NavItem({ destination, hueIndex, count }: NavItem) {
   );
 }
 
-// SidebarSignOut is the footer's sign-out row. Signing out clears this
-// browser's cookie and reloads, which brings the login screen back.
+// SidebarSignOut is the footer's sign-out row.
 function SidebarSignOut({ hueIndex }: { hueIndex: number }) {
   const { t } = useT();
   const labelMode = useLabelMode("sidebar");
@@ -148,12 +148,6 @@ function SidebarSignOut({ hueIndex }: { hueIndex: number }) {
   const reactive = labelMode === "reactive";
   const label = t("auth.logout");
   const tooltip = useTipBubble(showLabel || reactive ? undefined : label);
-
-  async function signOut() {
-    await endSession();
-    const g = globalThis as unknown as { location: { reload(): void } };
-    g.location.reload();
-  }
 
   return (
     <>

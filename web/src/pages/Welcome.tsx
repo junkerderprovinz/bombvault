@@ -83,10 +83,10 @@ function FirstStart({ items }: { items: BackupItem[] }) {
   };
 
   return (
-    <div className="mx-auto mt-[6vh] flex w-full max-w-[64rem] flex-col items-center gap-[22px] pb-6 text-center">
-      <img src={withinBase("/logo.svg")} alt="" draggable={false} className="glim-welcome-logo block w-[120px]" />
+    <div className="mx-auto flex md:mt-[6vh] w-full max-w-[64rem] flex-col items-center gap-[22px] pb-6 text-center">
+      <img src={withinBase("/logo.svg")} alt="" draggable={false} className="glim-welcome-logo block w-[120px] max-md:hidden" />
       {/* The page title says the same to a screen reader. */}
-      <p aria-hidden="true" className="text-status font-semibold leading-tight text-stone-text">
+      <p aria-hidden="true" className="text-status font-semibold leading-tight text-stone-text max-md:hidden">
         {t("welcome.title")}
       </p>
       <p className="text-base text-stone-textSub">{t(platform === "unraid" ? "welcome.leadUnraid" : "welcome.lead")}</p>

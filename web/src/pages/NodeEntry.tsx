@@ -143,7 +143,7 @@ export function NodeEntryPage() {
 
   return (
     <div className={PAGE_SHELL_RESPONSIVE}>
-      <PageTitle>{name}</PageTitle>
+      <PageTitle back={entryListPath(kind)}>{name}</PageTitle>
       {ownLogin.dialog}
       {restoring && nodeView && (
         <NodeRestoreWindow node={nodeView} setId={key} name={name} snapshot={restoring} when={when(restoring)} onClose={() => setRestoring(null)} />
@@ -156,7 +156,7 @@ export function NodeEntryPage() {
           </span>
         </span>
         <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
-          <span className="min-w-0 text-status font-semibold text-stone-text wrap-anywhere">{name}</span>
+          <span className="min-w-0 text-status font-semibold text-stone-text wrap-anywhere max-md:hidden">{name}</span>
           <span className="text-sm text-stone-textMuted wrap-anywhere">{facts.join(" · ")}</span>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2 max-md:justify-start">

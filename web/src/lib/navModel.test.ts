@@ -1,6 +1,6 @@
 // The navigation registry's data contract: one ordered list, gates that flip
-// flags without removing entries, the sidebar, bar and More sheet as filters of
-// it, and no colour anywhere in it.
+// flags without removing entries, the sidebar and the bar as filters of it, and
+// no colour anywhere in it.
 import { describe, expect, it } from "vitest";
 import type { Settings } from "./api";
 import { ENTRY_LIST_PATH } from "./backupEntry";
@@ -8,7 +8,6 @@ import { en } from "./i18n";
 import {
   barDestinations,
   destinations,
-  moreDestinations,
   onDestination,
   sidebarDestinations,
   type NavDestination,
@@ -22,7 +21,7 @@ const UNPINNED: NavPins = { storage: false, instances: false, snapshots: false }
 const PINNED: NavPins = { storage: true, instances: true, snapshots: true };
 
 const ORDER = ["/dashboard", "/anomalies", "/backups", "/restore", "/storage", "/instances", "/snapshots", "/settings"];
-const BAR = ["/dashboard", "/backups", "/restore", "/settings"];
+const BAR = ["/dashboard", "/backups", "/restore", "/storage"];
 
 const routes = (list: NavDestination[]) => list.map((d) => d.to);
 
@@ -30,7 +29,7 @@ describe("destinations, the one ordered registry", () => {
   it("holds every entry in sidebar order, all of them shown with every gate open", () => {
     const all = destinations(DETECTION_ON, PINNED);
     expect(routes(all)).toEqual(ORDER);
-    expect(all.every((d) => d.sidebar && d.phone)).toBe(true);
+    expect(all.every((d) => d.sidebar)).toBe(true);
   });
 
   it("sends Backups to the list of entries", () => {
@@ -88,34 +87,27 @@ describe("each gate flips exactly its own entry", () => {
 
   function changed(after: NavDestination[]): string[] {
     expect(routes(after)).toEqual(routes(closed));
-    return after
-      .filter((d, i) => d.sidebar !== closed[i].sidebar || d.phone !== closed[i].phone)
-      .map((d) => d.to);
+    return routes(after.filter((d, i) => d.sidebar !== closed[i].sidebar));
   }
 
-  it("detection shows Anomalies in the sidebar and on a phone", () => {
+  it("detection shows Anomalies in the sidebar", () => {
     const after = destinations(DETECTION_ON, UNPINNED);
     expect(changed(after)).toEqual(["/anomalies"]);
-    const anomalies = after.find((d) => d.to === "/anomalies");
-    expect(anomalies).toMatchObject({ sidebar: true, phone: true });
   });
 
   it("pinning the storage locations shows them in the sidebar", () => {
     const after = destinations(DETECTION_OFF, { ...UNPINNED, storage: true });
     expect(changed(after)).toEqual(["/storage"]);
-    expect(after.find((d) => d.to === "/storage")).toMatchObject({ sidebar: true, phone: true });
   });
 
-  it("pinning Instances shows them in the sidebar and on a phone", () => {
+  it("pinning Instances shows them in the sidebar", () => {
     const after = destinations(DETECTION_OFF, { ...UNPINNED, instances: true });
     expect(changed(after)).toEqual(["/instances"]);
-    expect(after.find((d) => d.to === "/instances")).toMatchObject({ sidebar: true, phone: true });
   });
 
-  it("pinning Snapshots shows them in the sidebar and on a phone", () => {
+  it("pinning Snapshots shows them in the sidebar", () => {
     const after = destinations(DETECTION_OFF, { ...UNPINNED, snapshots: true });
     expect(changed(after)).toEqual(["/snapshots"]);
-    expect(after.find((d) => d.to === "/snapshots")).toMatchObject({ sidebar: true, phone: true });
   });
 });
 
@@ -140,35 +132,16 @@ describe("sidebarDestinations, the rail's rows", () => {
 });
 
 describe("barDestinations, the bottom bar's slots", () => {
-  it("is Overview, Backups, Restore and Settings whatever the gates say", () => {
-    expect(routes(barDestinations(DETECTION_ON, PINNED))).toEqual(BAR);
-    expect(routes(barDestinations(DETECTION_OFF, UNPINNED))).toEqual(BAR);
-    expect(routes(barDestinations(null, UNPINNED))).toEqual(BAR);
-  });
-});
-
-describe("moreDestinations, the More sheet's rows", () => {
-  it("holds every phone entry without a slot, in sidebar order", () => {
-    const more = routes(moreDestinations(DETECTION_ON, PINNED));
-    expect(more).toEqual(["/anomalies", "/storage", "/instances", "/snapshots"]);
-    for (const slot of BAR) expect(more, `${slot} has a slot in the bar`).not.toContain(slot);
+  it("is Overview, Backups, Restore and Storage locations on a server, in sidebar order", () => {
+    expect(routes(barDestinations())).toEqual(BAR);
   });
 
-  it("keeps the storage locations with every gate closed, so the sheet never opens empty", () => {
-    expect(routes(moreDestinations(DETECTION_OFF, UNPINNED))).toEqual(["/storage"]);
-  });
-
-  it("keeps its order when a gate opens, being a filter of the one list", () => {
-    const before = routes(moreDestinations(DETECTION_OFF, UNPINNED));
-    const after = routes(moreDestinations(DETECTION_OFF, PINNED));
-    expect(after.filter((r) => before.includes(r))).toEqual(before);
-    expect(after).toEqual(["/storage", "/instances", "/snapshots"]);
-  });
-
-  it("splits the phone entries with the bar and loses none", () => {
-    const phone = routes(destinations(DETECTION_ON, PINNED).filter((d) => d.phone));
-    const shown = [...routes(barDestinations(DETECTION_ON, PINNED)), ...routes(moreDestinations(DETECTION_ON, PINNED))];
-    expect(shown.sort()).toEqual(phone.sort());
+  it.each([[true], ["android"]] as const)("holds four at most and never Settings on the host %s", (host) => {
+    const bar = routes(barDestinations(host));
+    expect(bar.length).toBeGreaterThan(1);
+    expect(bar.length).toBeLessThanOrEqual(4);
+    expect(bar).not.toContain("/settings");
+    expect(bar).toEqual(routes(destinations(null, PINNED, host)).filter((to) => bar.includes(to)));
   });
 });
 

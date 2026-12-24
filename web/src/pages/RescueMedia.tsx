@@ -94,7 +94,7 @@ export function RescueMediaPage() {
 
   return (
     <div className={PAGE_SHELL_RESPONSIVE}>
-      <PageTitle>{t("rescue.media.title")}</PageTitle>
+      <PageTitle back="/backups">{t("rescue.media.title")}</PageTitle>
       <div style={hueVars(0) as CSSProperties} className="glim-hue flex flex-wrap items-center gap-x-4 gap-y-3">
         <span className="flex flex-none items-center gap-2">
           <BackButton to="/backups" label={t("desktop.navBackup")} />
@@ -103,7 +103,7 @@ export function RescueMediaPage() {
           </span>
         </span>
         <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
-          <span className="text-status font-semibold text-stone-text">{t("rescue.media.title")}</span>
+          <span className="text-status font-semibold text-stone-text max-md:hidden">{t("rescue.media.title")}</span>
           <span className="text-sm text-stone-textMuted">{t("rescue.media.line")}</span>
         </div>
       </div>

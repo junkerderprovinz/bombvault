@@ -30,7 +30,7 @@ export function DiskRestore() {
 
   return (
     <div className={PAGE_SHELL_RESPONSIVE}>
-      <PageTitle>{t("disks.restoreTitle")}</PageTitle>
+      <PageTitle back={back.to}>{t("disks.restoreTitle")}</PageTitle>
       <div style={hueVars(0) as CSSProperties} className="glim-hue flex flex-wrap items-center gap-x-4 gap-y-3">
         <span className="flex flex-none items-center gap-2">
           <BackButton to={back.to} label={back.label} />
@@ -39,7 +39,7 @@ export function DiskRestore() {
           </span>
         </span>
         <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
-          <span className="text-status font-semibold text-stone-text">{t("disks.restoreTitle")}</span>
+          <span className="text-status font-semibold text-stone-text max-md:hidden">{t("disks.restoreTitle")}</span>
           <span className="text-sm text-stone-textMuted">{t("disks.restoreLine")}</span>
         </div>
       </div>

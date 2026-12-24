@@ -44,22 +44,23 @@ async function renderPage() {
 const backToApp = () => screen.queryByRole("button", { name: en["overview.backToApp"] });
 
 describe("the top of the overview in a browser", () => {
-  it("names the product and offers no way back to an app", async () => {
+  it("names the page and offers no way back to an app", async () => {
     await renderPage();
 
-    expect(screen.getByText("BombVault", { selector: "span" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(en["nav.overview"]);
+    expect(document.querySelector(".glim-page-head-mark img")?.getAttribute("src")).toBe("/logo.svg");
     expect(screen.queryByText("BV-RC")).toBeNull();
     expect(backToApp()).toBeNull();
   });
 });
 
 describe("the top of the overview in the app", () => {
-  it("names the server as a plain label behind an arrow back to the app", async () => {
+  it("names the server behind an arrow back to the app, in the logo's place", async () => {
     fakeApp();
     await renderPage();
 
-    const name = screen.getByText("BV-RC");
-    expect(name.closest("button")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("BV-RC");
+    expect(document.querySelector(".glim-page-head-mark")).toBeNull();
     expect(backToApp()).toBeTruthy();
   });
 
@@ -68,7 +69,7 @@ describe("the top of the overview in the app", () => {
     fakeApp();
     await renderPage();
 
-    expect(screen.getByText("BombVault", { selector: "span" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("BombVault");
   });
 
   it("asks the app for its own overview when the arrow is tapped", async () => {
@@ -85,7 +86,7 @@ describe("the top of the overview in the app", () => {
     fakeApp();
     await renderPage();
 
-    expect(backToApp()!.closest("[data-new]")?.getAttribute("data-new")).toBe("overview-instances");
+    expect(backToApp()!.getAttribute("data-new")).toBe("overview-instances");
   });
 
   it("opens no list of servers", async () => {
