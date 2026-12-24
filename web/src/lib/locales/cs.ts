@@ -2178,7 +2178,6 @@ const cs: Partial<Translations> = {
   "hostSnap.plans.hint": "Plán pořizuje snímky jedné datové sady, subvolume nebo VM a drží ty nejnovější. Odstraňuje jen snímky, které pořídil sám, nikdy držené a nikdy ty, které jsi přejmenoval.",
   "hostSnap.plans.none": "Zatím žádné plány",
   "hostSnap.plans.add": "Přidat plán",
-  "hostSnap.plans.addHint": "Začíná denně ve 3:00 a drží 7. Obojí můžeš hned potom změnit.",
   "hostSnap.plans.noSources": "BombVault na serveru nenašel nic, z čeho by šlo pořídit snímky.",
   "hostSnap.plans.when": "Kdy",
   "hostSnap.plans.keep": "Držet nejnovějších",

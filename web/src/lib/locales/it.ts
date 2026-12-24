@@ -2180,7 +2180,6 @@ const it: Partial<Translations> = {
   "hostSnap.plans.hint": "Una pianificazione crea snapshot di un dataset, un sottovolume o una VM e tiene i più recenti. Rimuove solo gli snapshot che ha creato lei, mai quelli trattenuti e mai quelli che hai rinominato.",
   "hostSnap.plans.none": "Ancora nessuna pianificazione",
   "hostSnap.plans.add": "Aggiungi una pianificazione",
-  "hostSnap.plans.addHint": "Parte ogni giorno alle 3:00 e ne tiene 7. Puoi cambiare entrambi subito dopo.",
   "hostSnap.plans.noSources": "BombVault non ha trovato nulla sul server di cui fare snapshot.",
   "hostSnap.plans.when": "Quando",
   "hostSnap.plans.keep": "Tieni i più recenti",

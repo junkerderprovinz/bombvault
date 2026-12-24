@@ -2693,7 +2693,6 @@ const hr: Partial<Translations> = {
   "hostSnap.plans.hint": "Raspored izrađuje snimke jednog skupa podataka, podvolumena ili VM-a i čuva najnovije. Uklanja samo snimke koje je sam izradio, nikad zadržane i nikad one koje ste preimenovali.",
   "hostSnap.plans.none": "Još nema rasporeda",
   "hostSnap.plans.add": "Dodaj raspored",
-  "hostSnap.plans.addHint": "Pokreće se svaki dan u 3:00 i čuva 7. Oboje možete promijeniti odmah nakon toga.",
   "hostSnap.plans.noSources": "BombVault na poslužitelju nije pronašao ništa od čega bi mogao izraditi snimke.",
   "hostSnap.plans.when": "Kada",
   "hostSnap.plans.keep": "Čuvaj najnovije",

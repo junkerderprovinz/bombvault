@@ -2180,7 +2180,6 @@ const he: Partial<Translations> = {
   "hostSnap.plans.hint": "לוח זמנים יוצר תצלומים של מערך נתונים, תת-כרך או VM אחד ושומר את החדשים ביותר. הוא מסיר רק תצלומים שהוא יצר בעצמו, אף פעם לא תצלומים מוחזקים ואף פעם לא תצלומים ששמם שונה.",
   "hostSnap.plans.none": "עדיין אין לוחות זמנים",
   "hostSnap.plans.add": "הוספת לוח זמנים",
-  "hostSnap.plans.addHint": "הוא מתחיל כל יום ב-3:00 ושומר 7. אפשר לשנות את שניהם מיד אחר כך.",
   "hostSnap.plans.noSources": "BombVault לא מצא בשרת שום דבר שאפשר ליצור ממנו תצלומים.",
   "hostSnap.plans.when": "מתי",
   "hostSnap.plans.keep": "לשמור את החדשים ביותר",

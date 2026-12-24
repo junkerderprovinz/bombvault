@@ -112,7 +112,7 @@ async function renderTile(Page: ComponentType, s: Settings = settings()) {
 }
 
 function card(title: string): HTMLElement {
-  const el = document.querySelector<HTMLElement>(`[data-search-card="${title}"]`);
+  const el = document.querySelector<HTMLElement>(`[data-search-card="${title}"], [data-glim-title="${title}"]`);
   if (!el) throw new Error(`no card ${title}`);
   return el;
 }
@@ -432,11 +432,17 @@ describe("the Restore tile", () => {
     });
   });
 
-  it("removes an entry at once", async () => {
+  it("removes an entry once the question is answered", async () => {
     const stored = [entry({ host: "git.home.lan", kind: "gitea" }), entry({ host: "ghcr.io" })];
     await renderTile(RestorePage, settings({ registryAuths: stored }));
     await act(async () => {
       fireEvent.click(registries().getAllByRole("button", { name: en["settings.registryRemove"] })[0]);
+    });
+    expect(save).not.toHaveBeenCalled();
+    const question = within(screen.getByRole("dialog"));
+    expect(question.getByText(en["confirmButton.remove"])).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(question.getByRole("button", { name: en["settings.registryRemove"] }));
     });
     expect(save.mock.calls[0][0]).toEqual({ registryAuths: [stored[1]] });
   });

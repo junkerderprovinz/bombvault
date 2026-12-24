@@ -2693,7 +2693,6 @@ const lt: Partial<Translations> = {
   "hostSnap.plans.hint": "Tvarkaraštis daro vieno duomenų rinkinio, potomio ar VM momentines kopijas ir laiko naujausias. Jis šalina tik pats sukurtas momentines kopijas, niekada sulaikytų ir niekada tų, kurias pervadinai.",
   "hostSnap.plans.none": "Tvarkaraščių dar nėra",
   "hostSnap.plans.add": "Pridėti tvarkaraštį",
-  "hostSnap.plans.addHint": "Jis paleidžiamas kasdien 3:00 ir laiko 7. Abu gali pakeisti iš karto po to.",
   "hostSnap.plans.noSources": "BombVault serveryje nerado nieko, iš ko būtų galima daryti momentines kopijas.",
   "hostSnap.plans.when": "Kada",
   "hostSnap.plans.keep": "Laikyti naujausias",

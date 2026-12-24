@@ -2180,7 +2180,6 @@ const tr: Partial<Translations> = {
   "hostSnap.plans.hint": "Bir zamanlama tek bir veri kümesinin, alt birimin ya da VM'nin anlık görüntülerini alır ve en yenilerini tutar. Yalnızca kendi aldığı anlık görüntüleri kaldırır, tutulanları ve senin yeniden adlandırdıklarını asla.",
   "hostSnap.plans.none": "Henüz zamanlama yok",
   "hostSnap.plans.add": "Zamanlama ekle",
-  "hostSnap.plans.addHint": "Her gün 3:00'te başlar ve 7 tane tutar. İkisini de hemen sonra değiştirebilirsin.",
   "hostSnap.plans.noSources": "BombVault sunucuda anlık görüntüsü alınabilecek bir şey bulamadı.",
   "hostSnap.plans.when": "Ne zaman",
   "hostSnap.plans.keep": "En yenileri tut",

@@ -2693,7 +2693,6 @@ const hi: Partial<Translations> = {
   "hostSnap.plans.hint": "शेड्यूल किसी एक डेटासेट, सबवॉल्यूम या VM के स्नैपशॉट लेता है और सबसे नए रखता है। यह केवल अपने लिए हुए स्नैपशॉट हटाता है, होल्ड वाले कभी नहीं और आपके नाम बदले हुए कभी नहीं।",
   "hostSnap.plans.none": "अभी कोई शेड्यूल नहीं",
   "hostSnap.plans.add": "शेड्यूल जोड़ें",
-  "hostSnap.plans.addHint": "यह रोज़ 3:00 बजे शुरू होता है और 7 रखता है। आप दोनों को तुरंत बाद बदल सकते हैं।",
   "hostSnap.plans.noSources": "BombVault को सर्वर पर ऐसा कुछ नहीं मिला जिसके स्नैपशॉट लिए जा सकें।",
   "hostSnap.plans.when": "कब",
   "hostSnap.plans.keep": "सबसे नए रखें",

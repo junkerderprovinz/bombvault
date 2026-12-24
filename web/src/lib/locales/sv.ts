@@ -2180,7 +2180,6 @@ const sv: Partial<Translations> = {
   "hostSnap.plans.hint": "Ett schema tar ögonblicksbilder av en datauppsättning, subvolym eller VM och behåller de nyaste. Det tar bara bort ögonblicksbilder som det har tagit själv, aldrig sådana som hålls kvar och aldrig sådana du har bytt namn på.",
   "hostSnap.plans.none": "Inga scheman än",
   "hostSnap.plans.add": "Lägg till ett schema",
-  "hostSnap.plans.addHint": "Det startar dagligen kl. 3:00 och behåller 7. Du kan ändra båda direkt efteråt.",
   "hostSnap.plans.noSources": "BombVault hittade inget på servern att ta ögonblicksbilder av.",
   "hostSnap.plans.when": "När",
   "hostSnap.plans.keep": "Behåll de nyaste",

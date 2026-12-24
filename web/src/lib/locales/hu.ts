@@ -2181,7 +2181,6 @@ const hu: Partial<Translations> = {
   "hostSnap.plans.hint": "Egy ütemezés pillanatképeket készít egy adatkészletről, alkötetről vagy VM-ről, és a legújabbakat megtartja. Csak az általa készített pillanatképeket távolítja el, a visszatartottakat és az általad átnevezetteket soha.",
   "hostSnap.plans.none": "Még nincs ütemezés",
   "hostSnap.plans.add": "Ütemezés hozzáadása",
-  "hostSnap.plans.addHint": "Naponta 3:00-kor indul, és 7-et tart meg. Mindkettőt rögtön utána módosíthatod.",
   "hostSnap.plans.noSources": "A BombVault semmit sem talált a szerveren, amiről pillanatképet készíthetne.",
   "hostSnap.plans.when": "Mikor",
   "hostSnap.plans.keep": "A legújabbak megtartása",

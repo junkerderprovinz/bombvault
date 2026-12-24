@@ -36,7 +36,10 @@ vi.mock("../../lib/api", async (importOriginal) => ({
       ok: true,
       sources: [{ kind: "zfs", source: "tank/new", group: "tank", usedBytes: 0, newSinceLatestBytes: 0, canRecursive: true, canCreate: true }],
     }),
-  addHostSnapshotPlan: () => Promise.resolve({ ok: true, plan: { ...PLAN, id: "p2", source: "tank/new" } }),
+  addHostSnapshotPlan: (input: HostSnapPlanInput) => {
+    sent.push(input);
+    return Promise.resolve({ ok: true, plan: { ...PLAN, ...input, id: "p2" } });
+  },
   updateHostSnapshotPlan: async (id: string, input: HostSnapPlanInput) => {
     sent.push(input);
     await held;
@@ -65,6 +68,11 @@ async function show() {
     );
   });
   return screen.getAllByRole("listitem")[0];
+}
+
+function edit(plan: HTMLElement) {
+  fireEvent.click(within(plan).getByRole("button", { name: en["common.edit"] }));
+  return screen.getByRole("dialog");
 }
 
 afterEach(() => {
@@ -110,35 +118,37 @@ describe("a snapshot schedule", () => {
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
-  it("shows its target, its plan and its switch, and keeps the fields closed until Edit", async () => {
+  it("shows its target, its plan and its switch, and asks for the rest in a window", async () => {
     const plan = await show();
     expect(within(plan).getByRole("switch", { name: en["hostSnap.plans.enabled"] })).toBeTruthy();
-    expect(within(plan).queryByLabelText(en["hostSnap.plans.keep"])).toBeNull();
-    const edit = within(plan).getByRole("button", { name: en["common.edit"] });
-    expect(edit.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(edit);
-    expect(within(plan).getByLabelText(en["hostSnap.plans.keep"])).toBeTruthy();
-    fireEvent.click(within(plan).getByRole("button", { name: en["common.done"] }));
-    expect(within(plan).queryByLabelText(en["hostSnap.plans.keep"])).toBeNull();
+    expect(screen.queryByLabelText(en["hostSnap.plans.keep"])).toBeNull();
+    const window = edit(plan);
+    expect(within(window).getByLabelText(en["hostSnap.plans.keep"])).toBeTruthy();
+    fireEvent.click(within(window).getByRole("button", { name: en["common.done"] }));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("opens a new schedule with its fields shown", async () => {
+  it("asks for a new one with every field at once and sends what was set", async () => {
     await show();
     fireEvent.click(screen.getByRole("button", { name: en["hostSnap.plans.add"] }));
     const window = await screen.findByRole("dialog");
+    const add = await within(window).findByRole("button", { name: en["hostSnap.plans.add"] });
+    fireEvent.change(await within(window).findByLabelText(en["hostSnap.plans.keep"]), { target: { value: "0" } });
+    expect((add as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(within(window).getByLabelText(en["hostSnap.plans.keep"]), { target: { value: "21" } });
+    fireEvent.click(within(window).getByRole("switch", { name: en["hostSnap.create.recursive"] }));
     await act(async () => {
-      fireEvent.click(await within(window).findByRole("button", { name: en["hostSnap.plans.add"] }));
+      fireEvent.click(add);
     });
-    const added = screen.getAllByRole("listitem")[1];
-    expect(within(added).getByLabelText(en["hostSnap.plans.keep"])).toBeTruthy();
-    expect(within(screen.getAllByRole("listitem")[0]).queryByLabelText(en["hostSnap.plans.keep"])).toBeNull();
+    expect(sent).toEqual([expect.objectContaining({ kind: "zfs", source: "tank/new", cadence: "daily 03:00", keep: 21, recursive: true, skipAsleep: true })]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
   });
 
   it("saves a new Keep without switching back on a plan switched off meanwhile", async () => {
     const plan = await show();
     vi.useFakeTimers();
-    fireEvent.click(within(plan).getByRole("button", { name: en["common.edit"] }));
-    fireEvent.change(within(plan).getByLabelText(en["hostSnap.plans.keep"]), { target: { value: "9" } });
+    fireEvent.change(within(edit(plan)).getByLabelText(en["hostSnap.plans.keep"]), { target: { value: "9" } });
     await act(async () => {
       fireEvent.click(within(plan).getByRole("switch", { name: en["hostSnap.plans.enabled"] }));
     });
@@ -167,12 +177,12 @@ describe("a snapshot schedule", () => {
     let release: () => void = () => undefined;
     held = new Promise((resolve) => (release = resolve));
     const plan = await show();
-    fireEvent.click(within(plan).getByRole("button", { name: en["common.edit"] }));
+    const window = edit(plan);
     await act(async () => {
       fireEvent.click(within(plan).getByRole("switch", { name: en["hostSnap.plans.enabled"] }));
     });
     await act(async () => {
-      fireEvent.click(within(plan).getByRole("switch", { name: en["hostSnap.plans.skipAsleep"] }));
+      fireEvent.click(within(window).getByRole("switch", { name: en["hostSnap.plans.skipAsleep"] }));
     });
     await act(async () => release());
     expect(sent.at(-1)).toMatchObject({ enabled: false, skipAsleep: false });

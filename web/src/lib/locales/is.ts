@@ -2693,7 +2693,6 @@ const is: Partial<Translations> = {
   "hostSnap.plans.hint": "Tímaáætlun tekur skyndimyndir af einu gagnasafni, undirbindi eða sýndarvél og geymir þær nýjustu. Hún fjarlægir aðeins skyndimyndir sem hún tók sjálf, aldrei þær sem eru í haldi og aldrei þær sem þú endurnefndir.",
   "hostSnap.plans.none": "Engar tímaáætlanir enn",
   "hostSnap.plans.add": "Bæta við tímaáætlun",
-  "hostSnap.plans.addHint": "Hún byrjar daglega kl. 3:00 og geymir 7. Þú getur breytt hvoru tveggja strax á eftir.",
   "hostSnap.plans.noSources": "BombVault fann ekkert á þjóninum til að taka skyndimyndir af.",
   "hostSnap.plans.when": "Hvenær",
   "hostSnap.plans.keep": "Geyma þær nýjustu",

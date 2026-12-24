@@ -2171,7 +2171,6 @@ const ko: Partial<Translations> = {
   "hostSnap.plans.hint": "일정은 데이터세트, 하위 볼륨 또는 VM 하나의 스냅샷을 만들고 가장 새것들을 남깁니다. 지우는 것은 스스로 만든 스냅샷뿐이며, 보존된 것과 이름을 바꾼 것은 절대 지우지 않습니다.",
   "hostSnap.plans.none": "아직 일정이 없습니다",
   "hostSnap.plans.add": "일정 추가",
-  "hostSnap.plans.addHint": "매일 3:00에 시작하고 7개를 남깁니다. 둘 다 바로 다음에 바꿀 수 있습니다.",
   "hostSnap.plans.noSources": "BombVault가 서버에서 스냅샷을 만들 대상을 찾지 못했습니다.",
   "hostSnap.plans.when": "실행 시각",
   "hostSnap.plans.keep": "남길 최신 개수",

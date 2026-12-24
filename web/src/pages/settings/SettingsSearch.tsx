@@ -337,7 +337,10 @@ export function SettingsSearch({ pages }: { pages: SettingsPageDef[] }) {
 export function jumpTarget(root: ParentNode, jump: SearchJump): HTMLElement | null {
   const within = (scope: ParentNode, attr: string, name: string | undefined) =>
     name ? Array.from(scope.querySelectorAll<HTMLElement>(`[${attr}]`)).find((el) => el.getAttribute(attr) === name) : undefined;
-  const card = within(root, "data-search-card", jump.card) ?? within(root, "data-signin-card", jump.signInCard);
+  const card =
+    within(root, "data-search-card", jump.card) ??
+    within(root, "data-signin-card", jump.signInCard) ??
+    within(root, "data-glim-title", jump.card);
   const row = within(card ?? root, "data-search-row", jump.row);
   return row ?? card ?? null;
 }

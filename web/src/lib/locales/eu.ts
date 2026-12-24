@@ -2693,7 +2693,6 @@ const eu: Partial<Translations> = {
   "hostSnap.plans.hint": "Egutegi batek datu multzo, azpibolumen edo VM bakar baten argazkiak ateratzen ditu eta berrienak gordetzen ditu. Berak ateratako argazkiak bakarrik kentzen ditu, inoiz ez atxikitakoak eta inoiz ez zuk izena aldatu dizkiezunak.",
   "hostSnap.plans.none": "Ez dago egutegirik oraindik",
   "hostSnap.plans.add": "Gehitu egutegi bat",
-  "hostSnap.plans.addHint": "Egunero 3:00etan hasten da eta 7 gordetzen ditu. Biak berehala alda ditzakezu.",
   "hostSnap.plans.noSources": "BombVault-ek ez du ezer aurkitu zerbitzarian argazkiak ateratzeko.",
   "hostSnap.plans.when": "Noiz",
   "hostSnap.plans.keep": "Gorde berrienak",

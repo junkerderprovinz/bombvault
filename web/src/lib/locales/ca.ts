@@ -2693,7 +2693,6 @@ const ca: Partial<Translations> = {
   "hostSnap.plans.hint": "Un horari fa instantànies d'un conjunt de dades, subvolum o VM i conserva les més recents. Només treu instantànies que ha fet ell mateix, mai les retingudes i mai les que has reanomenat.",
   "hostSnap.plans.none": "Encara no hi ha cap horari",
   "hostSnap.plans.add": "Afegeix un horari",
-  "hostSnap.plans.addHint": "Comença cada dia a les 3:00 i en conserva 7. Pots canviar totes dues coses just després.",
   "hostSnap.plans.noSources": "BombVault no ha trobat res al servidor de què fer instantànies.",
   "hostSnap.plans.when": "Quan",
   "hostSnap.plans.keep": "Conserva les més recents",

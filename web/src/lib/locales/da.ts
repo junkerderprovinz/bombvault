@@ -2180,7 +2180,6 @@ const da: Partial<Translations> = {
   "hostSnap.plans.hint": "En tidsplan tager snapshots af et datasæt, en subvolumen eller en VM og beholder de nyeste. Den fjerner kun snapshots, den selv har taget, aldrig holdte og aldrig nogen, du har omdøbt.",
   "hostSnap.plans.none": "Ingen tidsplaner endnu",
   "hostSnap.plans.add": "Tilføj en tidsplan",
-  "hostSnap.plans.addHint": "Den starter dagligt kl. 3:00 og beholder 7. Du kan ændre begge dele lige bagefter.",
   "hostSnap.plans.noSources": "BombVault fandt intet på serveren at tage snapshots af.",
   "hostSnap.plans.when": "Hvornår",
   "hostSnap.plans.keep": "Behold de nyeste",

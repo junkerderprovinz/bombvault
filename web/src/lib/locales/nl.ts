@@ -2180,7 +2180,6 @@ const nl: Partial<Translations> = {
   "hostSnap.plans.hint": "Een planning maakt snapshots van één dataset, subvolume of VM en bewaart de nieuwste. Hij verwijdert alleen snapshots die hij zelf heeft gemaakt, nooit vastgehouden snapshots en nooit snapshots die je hebt hernoemd.",
   "hostSnap.plans.none": "Nog geen planningen",
   "hostSnap.plans.add": "Planning toevoegen",
-  "hostSnap.plans.addHint": "Hij start dagelijks om 3:00 en bewaart er 7. Je kunt beide meteen daarna aanpassen.",
   "hostSnap.plans.noSources": "BombVault vond niets op de server om snapshots van te maken.",
   "hostSnap.plans.when": "Wanneer",
   "hostSnap.plans.keep": "De nieuwste bewaren",

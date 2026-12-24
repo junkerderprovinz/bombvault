@@ -2693,7 +2693,6 @@ const gl: Partial<Translations> = {
   "hostSnap.plans.hint": "Un horario fai instantáneas dun conxunto de datos, subvolume ou VM e garda as máis novas. Só quita instantáneas que fixo el mesmo, nunca as retidas e nunca as que renomeaches.",
   "hostSnap.plans.none": "Aínda non hai horarios",
   "hostSnap.plans.add": "Engadir un horario",
-  "hostSnap.plans.addHint": "Empeza cada día ás 3:00 e garda 7. Podes cambiar as dúas cousas xusto despois.",
   "hostSnap.plans.noSources": "BombVault non atopou nada no servidor do que facer instantáneas.",
   "hostSnap.plans.when": "Cando",
   "hostSnap.plans.keep": "Gardar as máis novas",

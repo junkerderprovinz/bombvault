@@ -56,7 +56,6 @@ import { CopyField } from "./CopyField";
 import { McpKeyLog } from "./McpKeyLog";
 import { McpOAuthSettings } from "./McpOAuthSettings";
 import { Card, SubCard, useOpenPasswordField } from "./shared";
-import { EmptyArt } from "../../components/emptyArt";
 
 // McpServerCard is two cards: the server with its address and certificate, and
 // the clients with their keys. A key comes from here, and it is the only place
@@ -573,7 +572,7 @@ export function McpServerCard({
           {loaded && (
             <>
               {keys.length === 0 ? (
-                <EmptyState nested glyph={<EmptyArt name="key" />} title={t("mcp.keysEmpty")} />
+                <EmptyState nested art="empty-connections" title={t("mcp.keysEmpty")} />
               ) : (
                 <ul className="glim-key-tiles flex flex-col gap-2">
                   {keys.map((k) => (

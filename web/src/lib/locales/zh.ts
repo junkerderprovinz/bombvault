@@ -2171,7 +2171,6 @@ const zh: Partial<Translations> = {
   "hostSnap.plans.hint": "计划为一个数据集、子卷或 VM 创建快照，并保留最新的几个。它只删除自己创建的快照，从不删除被保留的或你重命名过的快照。",
   "hostSnap.plans.none": "还没有计划",
   "hostSnap.plans.add": "添加计划",
-  "hostSnap.plans.addHint": "它每天 3:00 运行，保留 7 个。你可以随后立即修改这两项。",
   "hostSnap.plans.noSources": "BombVault 在服务器上没有找到可以创建快照的对象。",
   "hostSnap.plans.when": "时间",
   "hostSnap.plans.keep": "保留最新的",

@@ -2171,7 +2171,6 @@ const ja: Partial<Translations> = {
   "hostSnap.plans.hint": "スケジュールは 1 つのデータセット、サブボリューム、VM のスナップショットを作成し、新しいものを残します。削除するのは自分で作成したスナップショットだけで、保持中のものや名前を変えたものは削除しません。",
   "hostSnap.plans.none": "スケジュールはまだありません",
   "hostSnap.plans.add": "スケジュールを追加",
-  "hostSnap.plans.addHint": "毎日 3:00 に開始し、7 件を残します。どちらもこのあとすぐ変更できます。",
   "hostSnap.plans.noSources": "BombVault はサーバー上にスナップショットを作成できる対象を見つけられませんでした。",
   "hostSnap.plans.when": "実行時刻",
   "hostSnap.plans.keep": "新しいものを残す件数",

@@ -2178,7 +2178,6 @@ const pl: Partial<Translations> = {
   "hostSnap.plans.hint": "Harmonogram robi migawki jednego zbioru danych, podwoluminu lub VM i zachowuje najnowsze. Usuwa tylko migawki, które sam zrobił, nigdy przytrzymanych i nigdy tych, którym zmieniono nazwę.",
   "hostSnap.plans.none": "Nie ma jeszcze harmonogramów",
   "hostSnap.plans.add": "Dodaj harmonogram",
-  "hostSnap.plans.addHint": "Rusza codziennie o 3:00 i zachowuje 7. Oba możesz zmienić zaraz potem.",
   "hostSnap.plans.noSources": "BombVault nie znalazł na serwerze niczego, z czego można zrobić migawki.",
   "hostSnap.plans.when": "Kiedy",
   "hostSnap.plans.keep": "Zachowaj najnowsze",

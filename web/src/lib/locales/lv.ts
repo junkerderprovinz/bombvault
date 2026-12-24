@@ -2693,7 +2693,6 @@ const lv: Partial<Translations> = {
   "hostSnap.plans.hint": "Grafiks veido vienas datu kopas, apakšsējuma vai VM momentuzņēmumus un patur jaunākos. Tas noņem tikai paša izveidotos momentuzņēmumus, nekad aizturētos un nekad tos, kurus jūs pārdēvējāt.",
   "hostSnap.plans.none": "Grafiku vēl nav",
   "hostSnap.plans.add": "Pievienot grafiku",
-  "hostSnap.plans.addHint": "Tas sākas katru dienu 3:00 un patur 7. Abus varat mainīt uzreiz pēc tam.",
   "hostSnap.plans.noSources": "BombVault serverī neatrada neko, no kā veidot momentuzņēmumus.",
   "hostSnap.plans.when": "Kad",
   "hostSnap.plans.keep": "Paturēt jaunākos",

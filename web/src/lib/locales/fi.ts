@@ -2180,7 +2180,6 @@ const fi: Partial<Translations> = {
   "hostSnap.plans.hint": "Aikataulu ottaa tilannevedoksia yhdestä tietojoukosta, alitaltiosta tai VM:stä ja säilyttää uusimmat. Se poistaa vain itse ottamiaan tilannevedoksia, ei koskaan pidossa olevia eikä koskaan niitä, jotka olet nimennyt uudelleen.",
   "hostSnap.plans.none": "Ei vielä aikatauluja",
   "hostSnap.plans.add": "Lisää aikataulu",
-  "hostSnap.plans.addHint": "Se käynnistyy päivittäin klo 3:00 ja säilyttää 7. Voit muuttaa kumpaakin heti sen jälkeen.",
   "hostSnap.plans.noSources": "BombVault ei löytänyt palvelimelta mitään, mistä ottaa tilannevedoksia.",
   "hostSnap.plans.when": "Milloin",
   "hostSnap.plans.keep": "Säilytä uusimmat",

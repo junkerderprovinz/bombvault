@@ -203,10 +203,14 @@ describe("the channel list", () => {
     expect(within(screen.getByRole("dialog")).getByRole("button", { name: en["notify.kindNtfy"] })).toBeTruthy();
   });
 
-  it("removes a channel", async () => {
+  it("removes a channel once the question is answered", async () => {
     show();
     await waitChannel("gotify");
     fireEvent.click(within(row("phone")).getByRole("button", { name: en["notify.remove"] }));
+    await pause(50);
+    expect(saved).toHaveLength(0);
+    const question = screen.getByText(en["confirmButton.remove"]).closest<HTMLElement>("[role=dialog]")!;
+    fireEvent.click(within(question).getByRole("button", { name: en["notify.remove"] }));
     await pause(50);
     expect(saved.at(-1)?.channels.map((c) => c.id)).toEqual(["gotify"]);
   });

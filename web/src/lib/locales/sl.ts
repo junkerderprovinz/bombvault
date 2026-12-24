@@ -2678,7 +2678,6 @@ const sl: Partial<Translations> = {
   "hostSnap.plans.hint": "Urnik dela posnetke ene zbirke podatkov, podvolumna ali VM in hrani najnovejše. Odstrani samo posnetke, ki jih je naredil sam, nikoli zadržanih in nikoli tistih, ki si jih preimenoval.",
   "hostSnap.plans.none": "Urnikov še ni",
   "hostSnap.plans.add": "Dodaj urnik",
-  "hostSnap.plans.addHint": "Zažene se vsak dan ob 3:00 in hrani 7. Oboje lahko takoj spremeniš.",
   "hostSnap.plans.noSources": "BombVault na strežniku ni našel ničesar, od česar bi lahko delal posnetke.",
   "hostSnap.plans.when": "Kdaj",
   "hostSnap.plans.keep": "Hrani najnovejših",

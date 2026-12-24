@@ -9733,12 +9733,6 @@ a.glim-version-number {
   );
 }
 .glim-empty-ghost { fill: color-mix(in oklab, var(--art-detail, var(--stone-text-muted)) 45%, transparent); }
-.glim-empty-wave {
-  fill: none;
-  stroke: var(--art-detail, var(--stone-text-muted));
-  stroke-width: 4px;
-  stroke-linecap: round;
-}
 .glim-empty-way {
   fill: none;
   stroke: var(--art-detail, var(--stone-text-muted));
@@ -9747,15 +9741,12 @@ a.glim-version-number {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.glim-empty-hand,
-.glim-empty-handle {
+.glim-empty-hand {
   fill: none;
   stroke: var(--art-accent, var(--accent));
   stroke-width: 6px;
   stroke-linecap: round;
 }
-.glim-empty-handle { stroke-width: 13px; }
-.glim-empty-lens { fill: color-mix(in oklab, var(--art-deep, var(--stone-ground)) 70%, transparent); }
 .glim-empty-check {
   fill: none;
   stroke: var(--art-cut, var(--stone-text));

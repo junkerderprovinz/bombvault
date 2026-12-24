@@ -40,7 +40,6 @@ import { useToast } from "../lib/toast";
 import { useNodes } from "../lib/useNodes";
 import { useOwnLogin } from "../lib/useOwnLogin";
 import { Card } from "./settings/shared";
-import { EmptyArt } from "../components/emptyArt";
 
 async function readEntry(node: string, kind: NodeEntryKind, key: string): Promise<BackupItem | null> {
   if (kind === "container") {
@@ -191,7 +190,7 @@ export function NodeEntryPage() {
 
       <Card title={t("backups.title")} hueIndex={0}>
         {!snapshots && !error && <p className="text-sm text-stone-textMuted">{t("dashboard.checking")}</p>}
-        {snapshots && snapshots.length === 0 && <EmptyState nested glyph={<EmptyArt name="backups" />} title={t("nodes.noSnapshots")} />}
+        {snapshots && snapshots.length === 0 && <EmptyState nested art="empty-backups" title={t("nodes.noSnapshots")} />}
         {snapshots && snapshots.length > 0 && (
           <Rows as="ul" label={t("backups.title")}>
             {snapshots.map((s) => (

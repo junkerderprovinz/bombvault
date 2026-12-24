@@ -2181,7 +2181,6 @@ const ro: Partial<Translations> = {
   "hostSnap.plans.hint": "O programare face instantanee ale unui set de date, subvolum sau VM și le păstrează pe cele mai noi. Șterge doar instantaneele făcute de ea, niciodată pe cele reținute și niciodată pe cele pe care le-ai redenumit.",
   "hostSnap.plans.none": "Încă nu există programări",
   "hostSnap.plans.add": "Adaugă o programare",
-  "hostSnap.plans.addHint": "Pornește zilnic la 3:00 și păstrează 7. Le poți schimba pe amândouă imediat după.",
   "hostSnap.plans.noSources": "BombVault nu a găsit pe server nimic din care să facă instantanee.",
   "hostSnap.plans.when": "Când",
   "hostSnap.plans.keep": "Păstrează cele mai noi",

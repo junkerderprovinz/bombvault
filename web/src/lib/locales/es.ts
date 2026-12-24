@@ -2178,7 +2178,6 @@ const es: Partial<Translations> = {
   "hostSnap.plans.hint": "Una programación crea instantáneas de un conjunto de datos, subvolumen o VM y conserva las más recientes. Solo quita instantáneas que creó ella misma, nunca las retenidas y nunca las que renombraste.",
   "hostSnap.plans.none": "Aún no hay programaciones",
   "hostSnap.plans.add": "Añadir una programación",
-  "hostSnap.plans.addHint": "Empieza a diario a las 3:00 y conserva 7. Puedes cambiar ambas cosas justo después.",
   "hostSnap.plans.noSources": "BombVault no encontró nada en el servidor de lo que crear instantáneas.",
   "hostSnap.plans.when": "Cuándo",
   "hostSnap.plans.keep": "Conservar las más recientes",

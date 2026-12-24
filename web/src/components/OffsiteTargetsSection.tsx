@@ -40,7 +40,6 @@ import { useNewTargetQuestion } from "./placement/NewTargetQuestion";
 import { offsiteVerdict } from "../lib/offsiteVerdict";
 import { useTestVerdict } from "../lib/useTestVerdict";
 import { TestButton, VerdictLine } from "./TestButton";
-import { EmptyArt } from "./emptyArt";
 
 // The storage-class and immutable tags on a target row. Medium is the app's
 // usual chip size.
@@ -402,7 +401,7 @@ export function OffsiteTargetsSection({
       {loadErr && <span className="text-xs text-statusFail wrap-break-word">{loadErr}</span>}
 
       {loaded && targets.length === 0 && !draft && (
-        <EmptyState nested glyph={<EmptyArt name="shelf" />} title={t("offsite.targets.none")} />
+        <EmptyState nested art="empty-storage" title={t("offsite.targets.none")} />
       )}
 
       {targets.length > 0 && (

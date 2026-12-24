@@ -14,7 +14,6 @@ import { SizeBreakdown } from "../SizeBreakdown";
 import { DedupScene } from "./DedupScene";
 import { EntryRuns } from "./EntryRuns";
 import { Note } from "./Note";
-import { EmptyArt } from "../emptyArt";
 
 /**
  * VerifyTab says whether the entry's backups are any good: the checks that
@@ -52,7 +51,7 @@ export function VerifyTab({
     <>
       <Card title={t("entry.verify.checks")} hueIndex={nextHue()}>
         {!hasBackup ? (
-          <EmptyState nested glyph={<EmptyArt name="backups" />} title={t("breakdown.none")} />
+          <EmptyState nested art="empty-backups" title={t("breakdown.none")} />
         ) : !checks ? (
           <p className="text-sm text-stone-textMuted">{t("checks.restoreNever")}</p>
         ) : (
@@ -91,7 +90,7 @@ export function VerifyTab({
         hint={newest ? `${t("entry.dedup.hint")}${breakdownDomain ? ` ${t("breakdown.hint")}` : ""}` : undefined}
         hueIndex={nextHue()}
       >
-        {!newest && <EmptyState nested glyph={<EmptyArt name="backups" />} title={t("breakdown.none")} />}
+        {!newest && <EmptyState nested art="empty-backups" title={t("breakdown.none")} />}
         {newest?.sourceBytes != null && (
           <DedupScene id={`${item.kind}:${item.key}`} read={newest.sourceBytes} added={newest.bytes} />
         )}

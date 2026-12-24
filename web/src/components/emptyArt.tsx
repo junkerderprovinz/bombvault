@@ -1,11 +1,10 @@
-// The pictures of empty lists, in the slot GlimStone's EmptyState keeps for
-// one (.glim-empty-art): each shows the place where something will be, with a
-// faint flat shape for what is not there yet, drawn like GlimStone's own empty
-// pictures but with more weight, since they stand on dark cards at 6rem.
+// The pictures of empty lists that none of GlimStone's own fits, in the slot its
+// EmptyState keeps for one (.glim-empty-art): each shows the place where
+// something will be, with a faint flat shape for what is not there yet.
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { ART, Kit, Lit, Part } from "./art";
 
-// At 6rem GlimStone's reach would move a bead less than half a pixel a frame.
+// With GlimStone's reach a bead would move less than a pixel a frame.
 // A bead circles a point below it, so none sits lower than the reach allows.
 const REACH = { "--art-orbit-r": "18px" } as CSSProperties;
 
@@ -94,20 +93,6 @@ const PICTURES = {
       <Motes at={[[16, 64, 5], [186, 30, 6]]} />
     </>
   ),
-  /** A shelf with room for a place to keep backups and nothing on it. */
-  shelf: () => (
-    <>
-      <Part name="shelf" layer={1}>
-        <Body shape={{ x: 30, y: 10, width: 140, height: 132, rx: 14 }} />
-        <rect className="glim-art-fill-deep" x={42} y={22} width={116} height={52} rx={8} />
-        <rect className="glim-art-fill-deep" x={42} y={84} width={116} height={46} rx={8} />
-      </Part>
-      <Part name="room" layer={3}>
-        <Ghost x={74} y={30} width={52} height={36} />
-      </Part>
-      <Motes at={[[66, 104, 5], [138, 102, 6]]} />
-    </>
-  ),
   /** A container yard with its bays marked and none taken, and the arrows
    *  of an order that has nothing to sort. */
   yard: () => (
@@ -178,23 +163,6 @@ const PICTURES = {
       <Motes at={[[18, 54, 5], [184, 104, 6]]} />
     </>
   ),
-  /** A list searched through without a hit. */
-  search: () => (
-    <>
-      <Part name="list" layer={1}>
-        <Kit name="sheet" x={80} y={75} width={106} only={["sheet-body"]} />
-        <Ghost x={46} y={44} width={58} height={10} rx={5} />
-        <Ghost x={46} y={68} width={44} height={10} rx={5} />
-        <Ghost x={46} y={92} width={52} height={10} rx={5} />
-      </Part>
-      <Part name="lens" layer={3}>
-        <path className="glim-empty-handle" d="M152 116L178 142" />
-        <Body shape={{ cx: 128, cy: 92, r: 37 }} />
-        <circle className="glim-empty-lens" cx={128} cy={92} r={28} />
-      </Part>
-      <Motes at={[[18, 28, 5], [184, 46, 6]]} />
-    </>
-  ),
   /** A database with no dump beside it. */
   dumps: () => (
     <>
@@ -231,32 +199,6 @@ const PICTURES = {
       <Motes at={[[14, 28, 5], [188, 22, 6]]} />
     </>
   ),
-  /** A pool that waits for what another server will send it. */
-  replica: () => (
-    <>
-      <Part name="pool" layer={1}>
-        <Kit name="zfs" x={116} y={82} width={156} />
-      </Part>
-      <Part name="way" layer={3}>
-        <path className="glim-empty-way" d="M6 82H32M24 70L36 82L24 94" />
-      </Part>
-      <Motes at={[[20, 34, 5], [180, 104, 6]]} />
-    </>
-  ),
-  /** A disk with no image taken of it yet. */
-  disk: () => (
-    <>
-      <Part name="disk" layer={1}>
-        <Body shape={{ x: 22, y: 12, width: 104, height: 132, rx: 14 }} />
-        <circle className="glim-art-fill-deep" cx={74} cy={64} r={36} />
-        <circle className="glim-art-fill-accent" cx={74} cy={64} r={9} />
-      </Part>
-      <Part name="room" layer={3}>
-        <Ghost x={138} y={36} width={50} height={74} />
-      </Part>
-      <Motes at={[[162, 20, 5], [178, 104, 6]]} />
-    </>
-  ),
   /** A vault and the faint shape of a key no one keeps yet. */
   keys: () => (
     <>
@@ -269,24 +211,6 @@ const PICTURES = {
         </g>
       </Part>
       <Motes at={[[152, 26, 5], [180, 104, 6]]} />
-    </>
-  ),
-  /** A key board with an empty hook and the faint shape of the key to come. */
-  key: () => (
-    <>
-      <Part name="board" layer={1}>
-        <Body shape={{ x: 22, y: 12, width: 156, height: 44, rx: 12 }} />
-        {[60, 100, 140].map((x) => (
-          <circle key={x} className="glim-art-fill-deep" cx={x} cy={34} r={7} />
-        ))}
-      </Part>
-      <Part name="key" layer={3}>
-        <circle className="glim-empty-ghost" cx={100} cy={82} r={20} />
-        <Ghost x={95} y={98} width={10} height={46} rx={5} />
-        <Ghost x={100} y={117} width={20} height={10} rx={4} />
-        <Ghost x={100} y={131} width={16} height={9} rx={4} />
-      </Part>
-      <Motes at={[[44, 102, 5], [158, 104, 6]]} />
     </>
   ),
   /** A log with no line written in it. */
@@ -306,34 +230,6 @@ const PICTURES = {
       <Motes at={[[20, 50, 5], [180, 104, 6]]} />
     </>
   ),
-  /** A bell that has nowhere to ring yet. */
-  bell: () => (
-    <>
-      <Part name="bell" layer={1}>
-        <Body tone="accent" shape={{ cx: 100, cy: 14, r: 11 }} />
-        <Body tone="accent" shape={{ box: [34, 18, 132, 104], d: "M100 18C66 18 54 44 54 74V98L34 120H166L146 98V74C146 44 134 18 100 18Z" }} />
-        <Body shape={{ cx: 100, cy: 134, r: 13 }} />
-      </Part>
-      <Part name="waves" layer={3}>
-        <path className="glim-empty-wave" d="M172 42C188 62 188 94 172 114M28 42C12 62 12 94 28 114" />
-      </Part>
-      <Motes at={[[188, 22, 5], [12, 104, 6]]} />
-    </>
-  ),
-
-  /** A registry in the cloud with no image in it. */
-  registry: () => (
-    <>
-      <Part name="cloud" layer={1}>
-        <Kit name="cloud" x={100} y={64} width={184} />
-      </Part>
-      <Part name="room" layer={3}>
-        <Ghost x={60} y={112} width={80} height={34} rx={5} />
-      </Part>
-      <Motes at={[[14, 104, 5], [188, 104, 6]]} />
-    </>
-  ),
-
   /** A padlock and the faint shape of a sign-in not kept yet. */
   signin: () => (
     <>
@@ -406,21 +302,6 @@ const PICTURES = {
         <rect className="glim-art-fill-detail" x={86} y={122} width={28} height={8} rx={4} />
       </Part>
       <Motes at={[[78, 92, 5], [124, 88, 6]]} />
-    </>
-  ),
-  /** A rack with no server in it yet, and the plus that adds one. */
-  server: () => (
-    <>
-      <Part name="rack" layer={1}>
-        <Kit name="server" x={86} y={78} width={88} />
-      </Part>
-      <Part name="add" layer={3}>
-        <g className="glim-art-pop">
-          <Body tone="accent" shape={{ x: 148, y: 22, width: 14, height: 46, rx: 5 }} />
-          <Body tone="accent" shape={{ x: 132, y: 38, width: 46, height: 14, rx: 5 }} />
-        </g>
-      </Part>
-      <Motes at={[[20, 40, 5], [176, 104, 6]]} />
     </>
   ),
 } satisfies Record<string, () => ReactNode>;

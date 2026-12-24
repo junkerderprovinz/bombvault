@@ -2181,7 +2181,6 @@ const ar: Partial<Translations> = {
   "hostSnap.plans.hint": "يلتقط الجدول لقطات لمجموعة بيانات واحدة أو وحدة تخزين فرعية أو VM ويحتفظ بأحدثها. لا يزيل إلا اللقطات التي التقطها بنفسه، ولا يزيل أبدًا المحتجزة ولا التي أعدت تسميتها.",
   "hostSnap.plans.none": "لا توجد جداول بعد",
   "hostSnap.plans.add": "أضف جدولًا",
-  "hostSnap.plans.addHint": "يبدأ يوميًا عند 3:00 ويحتفظ بـ7. يمكنك تغيير الاثنين مباشرة بعد ذلك.",
   "hostSnap.plans.noSources": "لم يجد BombVault على الخادم شيئًا يلتقط له لقطات.",
   "hostSnap.plans.when": "متى",
   "hostSnap.plans.keep": "احتفظ بالأحدث",

@@ -1,5 +1,6 @@
 // The pieces every settings card uses.
 
+import { watchButtonRowFit } from "@glimstone/core";
 import { Badge } from "../../components/Badge";
 import { ConfirmToggle } from "../../components/ConfirmToggle";
 import { InfoBubble } from "../../components/InfoBubble";
@@ -97,7 +98,7 @@ export function Card({
  *  keeps it at the bottom of a card stretched to its grid row. */
 export function CardFoot({ children, newId }: { children: React.ReactNode; newId?: string }) {
   return (
-    <div data-new={newId} className="glim-empty-foot mt-auto items-center gap-2">
+    <div ref={watchButtonRowFit} data-new={newId} className="glim-empty-foot mt-auto items-center gap-2">
       {children}
     </div>
   );

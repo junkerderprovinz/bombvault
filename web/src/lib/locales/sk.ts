@@ -2693,7 +2693,6 @@ const sk: Partial<Translations> = {
   "hostSnap.plans.hint": "Plán robí snímky jednej dátovej sady, podzväzku alebo VM a uchováva tie najnovšie. Odstraňuje len snímky, ktoré urobil sám, nikdy nie podržané ani tie, ktoré si premenoval.",
   "hostSnap.plans.none": "Zatiaľ žiadne plány",
   "hostSnap.plans.add": "Pridať plán",
-  "hostSnap.plans.addHint": "Spúšťa sa denne o 3:00 a uchováva 7. Obe hodnoty môžeš hneď zmeniť.",
   "hostSnap.plans.noSources": "BombVault na serveri nenašiel nič, z čoho by sa dali robiť snímky.",
   "hostSnap.plans.when": "Kedy",
   "hostSnap.plans.keep": "Uchovať najnovších",

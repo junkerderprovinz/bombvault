@@ -2180,7 +2180,6 @@ const fr: Partial<Translations> = {
   "hostSnap.plans.hint": "Un planning prend des instantanés d'un jeu de données, d'un sous-volume ou d'une VM et garde les plus récents. Il ne supprime que les instantanés qu'il a pris lui-même, jamais ceux qui sont retenus et jamais ceux que vous avez renommés.",
   "hostSnap.plans.none": "Aucun planning pour l'instant",
   "hostSnap.plans.add": "Ajouter un planning",
-  "hostSnap.plans.addHint": "Il démarre chaque jour à 3:00 et en garde 7. Vous pouvez changer les deux juste après.",
   "hostSnap.plans.noSources": "BombVault n'a rien trouvé sur le serveur dont on puisse prendre des instantanés.",
   "hostSnap.plans.when": "Quand",
   "hostSnap.plans.keep": "Garder les plus récents",

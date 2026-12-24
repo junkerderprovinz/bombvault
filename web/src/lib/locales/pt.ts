@@ -2180,7 +2180,6 @@ const pt: Partial<Translations> = {
   "hostSnap.plans.hint": "Um agendamento cria instantâneos de um conjunto de dados, subvolume ou VM e guarda os mais recentes. Só remove instantâneos que ele próprio criou, nunca os retidos e nunca os que renomeaste.",
   "hostSnap.plans.none": "Ainda não há agendamentos",
   "hostSnap.plans.add": "Adicionar um agendamento",
-  "hostSnap.plans.addHint": "Começa todos os dias às 3:00 e guarda 7. Podes mudar as duas coisas logo a seguir.",
   "hostSnap.plans.noSources": "O BombVault não encontrou nada no servidor de que se possam criar instantâneos.",
   "hostSnap.plans.when": "Quando",
   "hostSnap.plans.keep": "Guardar os mais recentes",

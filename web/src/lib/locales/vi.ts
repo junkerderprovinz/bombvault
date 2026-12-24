@@ -2171,7 +2171,6 @@ const vi: Partial<Translations> = {
   "hostSnap.plans.hint": "Lịch trình chụp một tập dữ liệu, subvolume hoặc VM và giữ các ảnh chụp mới nhất. Nó chỉ xóa ảnh chụp do chính nó tạo, không bao giờ xóa ảnh đang được giữ hay ảnh bạn đã đổi tên.",
   "hostSnap.plans.none": "Chưa có lịch trình nào",
   "hostSnap.plans.add": "Thêm lịch trình",
-  "hostSnap.plans.addHint": "Nó chạy hằng ngày lúc 3:00 và giữ 7. Bạn có thể đổi cả hai ngay sau đó.",
   "hostSnap.plans.noSources": "BombVault không tìm thấy gì trên máy chủ để chụp.",
   "hostSnap.plans.when": "Khi nào",
   "hostSnap.plans.keep": "Giữ mới nhất",

@@ -2180,7 +2180,6 @@ const no: Partial<Translations> = {
   "hostSnap.plans.hint": "En tidsplan tar øyeblikksbilder av ett datasett, ett subvolum eller én VM og beholder de nyeste. Den fjerner bare øyeblikksbilder den har tatt selv, aldri holdte og aldri de du har gitt nytt navn.",
   "hostSnap.plans.none": "Ingen tidsplaner ennå",
   "hostSnap.plans.add": "Legg til en tidsplan",
-  "hostSnap.plans.addHint": "Den starter daglig kl. 3:00 og beholder 7. Du kan endre begge rett etterpå.",
   "hostSnap.plans.noSources": "BombVault fant ingenting på serveren å ta øyeblikksbilder av.",
   "hostSnap.plans.when": "Når",
   "hostSnap.plans.keep": "Behold de nyeste",

@@ -2693,7 +2693,6 @@ const id: Partial<Translations> = {
   "hostSnap.plans.hint": "Jadwal mengambil snapshot dari satu set data, subvolume, atau VM dan menyimpan yang terbaru. Jadwal hanya menghapus snapshot yang diambilnya sendiri, tidak pernah yang ditahan dan tidak pernah yang namanya Anda ganti.",
   "hostSnap.plans.none": "Belum ada jadwal",
   "hostSnap.plans.add": "Tambah jadwal",
-  "hostSnap.plans.addHint": "Jadwal ini mulai setiap hari pukul 3:00 dan menyimpan 7. Anda bisa mengubah keduanya langsung setelahnya.",
   "hostSnap.plans.noSources": "BombVault tidak menemukan apa pun di server yang bisa diambil snapshot-nya.",
   "hostSnap.plans.when": "Kapan",
   "hostSnap.plans.keep": "Simpan yang terbaru",

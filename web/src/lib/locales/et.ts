@@ -2693,7 +2693,6 @@ const et: Partial<Translations> = {
   "hostSnap.plans.hint": "Ajakava teeb hetktõmmiseid ühest andmestikust, alamköitest või VM-ist ja hoiab uusimad alles. See eemaldab ainult hetktõmmiseid, mille ta ise tegi, mitte kunagi hoitud ega sinu ümber nimetatud hetktõmmiseid.",
   "hostSnap.plans.none": "Ajakavasid veel pole",
   "hostSnap.plans.add": "Lisa ajakava",
-  "hostSnap.plans.addHint": "See käivitub iga päev kell 3:00 ja hoiab 7. Mõlemat saad kohe pärast muuta.",
   "hostSnap.plans.noSources": "BombVault ei leidnud serverist midagi, millest hetktõmmiseid teha.",
   "hostSnap.plans.when": "Millal",
   "hostSnap.plans.keep": "Hoia uusimad",

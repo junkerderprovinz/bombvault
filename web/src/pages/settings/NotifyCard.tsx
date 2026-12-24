@@ -6,7 +6,7 @@ import { Badge as GlimBadge } from "@glimstone/react/Badge";
 import { ConnectionRow, type ConnectionTest } from "@glimstone/react/ConnectionRow";
 import { PickerWindow } from "@glimstone/react/PickerWindow";
 import { Window, type WindowAction } from "@glimstone/react/Window";
-import { EmptyState } from "@glimstone/react/EmptyState";
+import { ListCard } from "@glimstone/react/ListCard";
 import { BrandLine } from "../../components/BrandLine";
 import { Button } from "../../components/Button";
 import { Exceptions } from "../../components/Exceptions";
@@ -20,7 +20,7 @@ import { Toggle } from "../../components/Toggle";
 import { SettingRow } from "../../components/storage/rows";
 import { KIND_LABEL as SECTION_LABEL, KindGlyph } from "../../components/backups/kinds";
 import { IconLink, IconMail } from "../../components/glyphs";
-import { IconAdd, IconTrash } from "../../components/navGlyphs";
+import { IconAdd, IconCheck, IconPencil, IconTrash } from "../../components/navGlyphs";
 import {
   REDACTED,
   getNotify,
@@ -34,6 +34,7 @@ import type { EntryKind } from "../../lib/backupEntry";
 import { useT } from "../../lib/i18n";
 import { tLtr } from "../../lib/ltrFragments";
 import { useToast } from "../../lib/toast";
+import { useConfirm } from "../../lib/useConfirm";
 import { DESKTOP } from "../../lib/usePlatform";
 import { useReveal } from "../../lib/useReveal";
 import { useTestVerdict } from "../../lib/useTestVerdict";
@@ -55,7 +56,6 @@ import {
 } from "./notifyChannels";
 import { PageSentence } from "./SidebarTile";
 import { Card, ToggleRow, type SaveState } from "./shared";
-import { EmptyArt } from "../../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -286,54 +286,51 @@ export function NotifyCard({
         <PageSentence text="notify.anomaliesWhere" page="activityLog.typeVerify" to="/settings/integrity#anomalies" />
       </Card>
 
-      <Card
+      <ListCard
         title={t("notify.channelsTitle")}
         hint={t("notify.channelsHint")}
         hueIndex={channelsHueIndex}
-        foot={
-          <Button label={t("notify.add")} labelKey="notify.add" glyph={<IconAdd />} onClick={() => setAdding(true)} />
-        }
+        empty={cfg.channels.length === 0}
+        emptyTitle={t("notify.empty")}
+        art="empty-notify"
+        addLabel={t("notify.add")}
+        onAdd={() => setAdding(true)}
       >
-        {cfg.channels.length === 0 ? (
-          <EmptyState nested glyph={<EmptyArt name="bell" />} title={t("notify.empty")} />
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {cfg.channels.map((c) => (
-              <li key={c.id}>
-                <ChannelRow
-                  t={t}
-                  channel={c}
-                  idle={c.kind === "unraid" && c.enabled && platformKind !== "unraid"}
-                  switchShake={shake[`${c.id}:enabled`] ?? shake[`${c.id}:`]}
-                  onSwitch={(v) => editChannel(c.id)((ch) => ({ ...ch, enabled: v }), "enabled", false)}
-                  onRemove={() => removeChannel(c.id)}
-                >
-                  {formFor(c)}
-                </ChannelRow>
-              </li>
-            ))}
-          </ul>
-        )}
-        {adding && (
-          <AddChannelWindow
-            t={t}
-            lang={lang}
-            desktop={platformKind === DESKTOP}
-            channel={addedAt < 0 ? undefined : cfg.channels[addedAt]}
-            onPick={(kind) => setAdded(addChannel(kind))}
-            onBack={() => {
-              if (added) removeChannel(added);
-              setAdded(null);
-            }}
-            onClose={() => {
-              setAdding(false);
-              setAdded(null);
-            }}
-          >
-            {addedAt < 0 ? null : formFor(cfg.channels[addedAt])}
-          </AddChannelWindow>
-        )}
-      </Card>
+        <div className="glim-notify-tiles">
+          {cfg.channels.map((c) => (
+            <ChannelRow
+              key={c.id}
+              t={t}
+              channel={c}
+              idle={c.kind === "unraid" && c.enabled && platformKind !== "unraid"}
+              switchShake={shake[`${c.id}:enabled`] ?? shake[`${c.id}:`]}
+              onSwitch={(v) => editChannel(c.id)((ch) => ({ ...ch, enabled: v }), "enabled", false)}
+              onRemove={() => removeChannel(c.id)}
+            >
+              {formFor(c)}
+            </ChannelRow>
+          ))}
+        </div>
+      </ListCard>
+      {adding && (
+        <AddChannelWindow
+          t={t}
+          lang={lang}
+          desktop={platformKind === DESKTOP}
+          channel={addedAt < 0 ? undefined : cfg.channels[addedAt]}
+          onPick={(kind) => setAdded(addChannel(kind))}
+          onBack={() => {
+            if (added) removeChannel(added);
+            setAdded(null);
+          }}
+          onClose={() => {
+            setAdding(false);
+            setAdded(null);
+          }}
+        >
+          {addedAt < 0 ? null : formFor(cfg.channels[addedAt])}
+        </AddChannelWindow>
+      )}
     </>
   );
 }
@@ -411,8 +408,8 @@ function channelMark(kind: NotifyKind): ReactNode | TileMark {
 const ON_LABEL = { never: "notify.onNever", failure: "notify.onFailure", always: "notify.onAlways" } as const;
 
 /**
- * ChannelRow is one channel as a connection row: its mark, its switch, where
- * it sends and how its last test went. Edit opens its form in a window, where
+ * ChannelRow is one channel as a tile: its mark, its switch, where it sends
+ * and how its last test went. Edit opens its form in a window, where
  * every field saves itself as everywhere else in the settings.
  */
 function ChannelRow({
@@ -435,10 +432,16 @@ function ChannelRow({
   children: ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
+  const { confirm, confirmDialog } = useConfirm();
   const check = useChannelTest(c, t);
   const title = c.name?.trim() || t(KIND_LABEL[c.kind]);
   const target = channelTarget(c);
   const status = check.outcome ?? (c.enabled ? t(ON_LABEL[c.on || "failure"]) : t("notify.statusOff"));
+
+  async function remove() {
+    if (await confirm(t("confirmButton.remove"), { title, confirmKey: "notify.remove" })) onRemove();
+  }
+
   return (
     <>
       <ConnectionRow
@@ -448,21 +451,21 @@ function ChannelRow({
         mark={channelMark(c.kind)}
         status={status}
         badges={
-          <>
-            {idle && (
-              <GlimBadge tone="warn" size="small">
-                {t("notify.idle")}
-              </GlimBadge>
-            )}
-            <Toggle key={switchShake} hideLabel label={title} checked={c.enabled} onChange={onSwitch} className={switchShake ? "glim-shake" : undefined} />
-          </>
+          idle && (
+            <GlimBadge tone="warn" size="small">
+              {t("notify.idle")}
+            </GlimBadge>
+          )
         }
-        test={check.face}
-        text={{ test: t("notify.test"), edit: t("common.edit"), remove: t("notify.remove") }}
-        labelKeys={{ test: "notify.test", edit: "common.edit", remove: "notify.remove" }}
-        onTest={check.run}
-        onEdit={() => setEditing(true)}
-        onRemove={onRemove}
+        control={
+          <Toggle key={switchShake} hideLabel label={title} checked={c.enabled} onChange={onSwitch} className={switchShake ? "glim-shake" : undefined} />
+        }
+        actions={[
+          { ...check.face, id: "test", label: t("notify.test"), labelKey: "notify.test", glyph: <IconCheck />, compact: true, onClick: check.run },
+          { id: "edit", label: t("common.edit"), labelKey: "common.edit", glyph: <IconPencil />, compact: true, onClick: () => setEditing(true) },
+          { id: "remove", label: t("notify.remove"), labelKey: "notify.remove", glyph: <IconTrash />, compact: true, onClick: () => void remove() },
+        ]}
+        text={{ test: "", edit: "", remove: "" }}
       >
         <span dir="ltr" title={target || undefined} className="block truncate text-start">
           {target || t("notify.noAddress")}
@@ -481,6 +484,7 @@ function ChannelRow({
           {children}
         </Window>
       )}
+      {confirmDialog}
     </>
   );
 }

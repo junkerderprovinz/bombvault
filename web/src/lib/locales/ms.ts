@@ -2693,7 +2693,6 @@ const ms: Partial<Translations> = {
   "hostSnap.plans.hint": "Jadual mengambil syot kilat satu set data, subvolum atau VM dan menyimpan yang terbaharu. Ia hanya membuang syot kilat yang diambilnya sendiri, tidak sekali-kali yang ditahan dan tidak sekali-kali yang anda namakan semula.",
   "hostSnap.plans.none": "Belum ada jadual",
   "hostSnap.plans.add": "Tambah jadual",
-  "hostSnap.plans.addHint": "Ia bermula setiap hari pada 3:00 dan menyimpan 7. Anda boleh mengubah kedua-duanya sejurus selepas itu.",
   "hostSnap.plans.noSources": "BombVault tidak menemui apa-apa pada pelayan yang boleh diambil syot kilatnya.",
   "hostSnap.plans.when": "Bila",
   "hostSnap.plans.keep": "Simpan yang terbaharu",
