@@ -2,7 +2,7 @@
 
 Los **Ajustes** son catorce mosaicos. Cada mosaico es una página de tarjetas, y cada cambio se escribe en cuanto lo haces, con un destello breve en el control, o una sacudida cuando el servidor lo rechaza. Algunas ventanas conservan un botón **Guardar** porque guardarlas a medias no sería seguro, como unas credenciales o la contraseña de acceso. Las explicaciones están en los globos (i) junto a cada control.
 
-Pulsa `/` en cualquier punto de los ajustes para buscar en todos, también por los nombres que tenían las páginas en versiones anteriores. Ctrl+K (Cmd+K en Mac) abre la búsqueda rápida en todas las páginas, ajustes y entradas. El orden de los mosaicos se puede cambiar en **Aspecto**. Donde una columna de mosaicos junto a la página la apretaría, como en una ventana de unos 1200 píxeles de ancho o en un teléfono, los mosaicos se convierten en una tira sobre la página que se desplaza hacia los lados.
+Pulsa `/` en cualquier punto de los ajustes para buscar en todos, también por los nombres que tenían las páginas en versiones anteriores. Ctrl+K (Cmd+K en Mac) abre la búsqueda rápida en todas las páginas, ajustes y entradas. El orden de los mosaicos se puede cambiar en **Aspecto**. Donde una columna de mosaicos junto a la página la apretaría, como en una ventana de unos 1200 píxeles de ancho, los mosaicos se convierten en una tira sobre la página que se desplaza hacia los lados. En un teléfono los mosaicos son una lista, y cada uno abre su propia página.
 
 ![Ajustes con el mosaico General abierto.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Ajustes con el mosaico General abierto.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

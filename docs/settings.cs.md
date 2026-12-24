@@ -2,7 +2,7 @@
 
 **Nastavení** je čtrnáct dlaždic. Každá dlaždice je stránka karet a každá změna se zapíše hned, jak ji uděláš, s krátkým probliknutím ovládacího prvku, nebo zachvěním, když ji server odmítne. Několik oken si nechává tlačítko **Uložit**, protože uložení napůl hotového by nebylo bezpečné, například přihlášení nebo přihlašovací heslo. Vysvětlení najdeš v bublinách (i) vedle každého ovládacího prvku.
 
-Stiskni `/` kdekoli v nastavení a prohledáš všechna, i podle názvů, které stránky měly v dřívějších verzích. Ctrl+K (na Macu Cmd+K) otevře rychlé hledání ve všech stránkách, nastaveních a položkách. Pořadí dlaždic se dá změnit pod **Vzhled**. Tam, kde by sloupec dlaždic vedle stránky stránku stlačil, třeba v okně široké asi 1200 pixelů nebo v telefonu, se dlaždice změní v pás nad stránkou, který se posouvá do stran.
+Stiskni `/` kdekoli v nastavení a prohledáš všechna, i podle názvů, které stránky měly v dřívějších verzích. Ctrl+K (na Macu Cmd+K) otevře rychlé hledání ve všech stránkách, nastaveních a položkách. Pořadí dlaždic se dá změnit pod **Vzhled**. Tam, kde by sloupec dlaždic vedle stránky stránku stlačil, třeba v okně široké asi 1200 pixelů, se dlaždice změní v pás nad stránkou, který se posouvá do stran. Na telefonu jsou dlaždice seznamem a každá otevře vlastní stránku.
 
 ![Nastavení s otevřenou dlaždicí Obecné.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Nastavení s otevřenou dlaždicí Obecné.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

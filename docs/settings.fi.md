@@ -2,7 +2,7 @@
 
 **Asetukset** koostuvat neljästätoista ruudusta. Jokainen ruutu on sivu täynnä kortteja, ja jokainen muutos kirjoitetaan heti, kun teet sen, ja säädin välähtää lyhyesti tai tärähtää, kun palvelin hylkää muutoksen. Muutamassa ikkunassa on **Tallenna**-painike, koska niiden tallentaminen vain puoliksi valmiina olisi vaarallista, kuten kirjautuminen tai kirjautumissalasana. Selitykset ovat (i)-kuplissa jokaisen säätimen vieressä.
 
-Paina `/` missä tahansa asetuksissa hakeaksesi kaikista, myös niillä nimillä, jotka sivuilla oli aiemmissa versioissa. Ctrl+K (Macilla Cmd+K) avaa pikahaun kaikista sivuista, asetuksista ja kohteista. Ruutujen järjestystä voi muuttaa kohdassa **Ulkoasu**. Kun sivun vieressä oleva ruutujen sarake puristaisi sivua, kuten noin 1200 pikselin levyisessä ikkunassa tai puhelimella, ruuduista tulee sivun yläpuolella oleva kaista, jota voi vierittää sivuttain.
+Paina `/` missä tahansa asetuksissa hakeaksesi kaikista, myös niillä nimillä, jotka sivuilla oli aiemmissa versioissa. Ctrl+K (Macilla Cmd+K) avaa pikahaun kaikista sivuista, asetuksista ja kohteista. Ruutujen järjestystä voi muuttaa kohdassa **Ulkoasu**. Kun sivun vieressä oleva ruutujen sarake puristaisi sivua, kuten noin 1200 pikselin levyisessä ikkunassa, ruuduista tulee sivun yläpuolella oleva kaista, jota voi vierittää sivuttain. Puhelimella ruudut ovat luettelona, ja jokainen avaa oman sivunsa.
 
 ![Asetukset, Yleiset-ruutu auki.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Asetukset, Yleiset-ruutu auki.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

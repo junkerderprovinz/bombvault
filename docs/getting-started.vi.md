@@ -196,17 +196,17 @@ Khi node trả lời, thẻ của nó hiện **Đã kết nối** và các conta
 
 *Cài đặt dưới dạng các ô, với các thẻ của ô được chọn bên cạnh. Mỗi thay đổi được ghi ngay khi bạn thực hiện.*
 
-Thanh bên có năm mục: **Tổng quan**, **Bất thường** (khi bật phát hiện bất thường), **Bản sao lưu**, **Khôi phục** và, bên dưới **Đăng xuất**, **Cài đặt**. Hành động chính của một trang nổi ở dưới cùng bên phải, còn **Thêm** chứa những hành động hiếm dùng. Trên điện thoại, thanh chứa Tổng quan, Bản sao lưu, Khôi phục và Cài đặt, còn **Thêm** có phần còn lại.
+Thanh bên có năm mục: **Tổng quan**, **Bất thường** (khi bật phát hiện bất thường), **Bản sao lưu**, **Khôi phục** và, bên dưới **Đăng xuất**, **Cài đặt**. Hành động chính của một trang nổi ở dưới cùng bên phải, còn **Thêm** chứa những hành động hiếm dùng. Trên điện thoại, thanh chứa Tổng quan, Bản sao lưu, Khôi phục và Đích sao lưu. Biểu tượng bánh răng ở trên cùng bên phải mở phần cài đặt, nơi cũng có **Bất thường** và **Đăng xuất**.
 
 Các trang và phần cài đặt dùng toàn bộ chiều rộng cửa sổ. Một cửa sổ giữ các nút của nó ở chân, nút đi tiếp nằm bên phải. Trên điện thoại, một chân có hơn ba nút giữ lại lối thoát và hành động chính, còn các nút khác nằm dưới **Thêm**.
 
-![Trên điện thoại, thanh ở dưới cùng với mục Thêm đang mở.](assets/screenshots/getting-started/phone-more-dark.png#only-dark)
-![Trên điện thoại, thanh ở dưới cùng với mục Thêm đang mở.](assets/screenshots/getting-started/phone-more-light.png#only-light)
+![Phần cài đặt trên điện thoại, với thanh ở dưới cùng.](assets/screenshots/getting-started/phone-more-dark.png#only-dark)
+![Phần cài đặt trên điện thoại, với thanh ở dưới cùng.](assets/screenshots/getting-started/phone-more-light.png#only-light)
 
 - **Tổng quan** cho biết mọi thứ đã được sao lưu chưa và có gì cần bạn xử lý. Xem [Tổng quan](overview.md).
 - **Bản sao lưu** liệt kê mọi container, VM, bộ thư mục, ổ flash, mọi tập dữ liệu ZFS và mục tự sao lưu. Các ô phía trên danh sách chọn một loại, còn **Bộ lọc**, **Sắp xếp** và **Tìm kiếm** thu hẹp danh sách. Mỗi mục có một trang riêng với ba tab: **Bản sao lưu**, **Cài đặt** và **Xác minh**. Một nút quay lại ở bên trái biểu tượng của mục dẫn về danh sách. Xem [Bản sao lưu và các mục](backups.md).
 - **Khôi phục** là một trang cho mọi thứ: chọn một phần, tìm một mục và chọn một bản sao lưu. Trình hướng dẫn khẩn cấp và các nguồn khác cũng bắt đầu từ đây. Xem [Khôi phục](restore.md).
-- **Cài đặt** gồm mười bốn ô: Chung, Giao diện, Lịch trình, Đích sao lưu, Khôi phục, Thông báo, Xác minh, Bảo mật, Phiên bản, Ghép nối, Tích hợp, Ứng dụng, Hệ thống và Thông tin. Xem [Cài đặt](settings.md). Nhấn `/` để tìm trong tất cả, kể cả theo tên mà các trang từng có ở các phiên bản trước. Ctrl+K (Cmd+K trên Mac) mở tìm nhanh trong mọi trang, cài đặt và mục. Kéo các ô vào thứ tự riêng của bạn trong **Giao diện**. Khi một cột ô bên cạnh trang sẽ làm trang quá hẹp, như trong cửa sổ rộng khoảng 1200 pixel, các ô trở thành một dải phía trên trang và cuộn ngang được. Điện thoại hiển thị cùng dải đó.
+- **Cài đặt** gồm mười bốn ô: Chung, Giao diện, Lịch trình, Đích sao lưu, Khôi phục, Thông báo, Xác minh, Bảo mật, Phiên bản, Ghép nối, Tích hợp, Ứng dụng, Hệ thống và Thông tin. Xem [Cài đặt](settings.md). Nhấn `/` để tìm trong tất cả, kể cả theo tên mà các trang từng có ở các phiên bản trước. Ctrl+K (Cmd+K trên Mac) mở tìm nhanh trong mọi trang, cài đặt và mục. Kéo các ô vào thứ tự riêng của bạn trong **Giao diện**. Khi một cột ô bên cạnh trang sẽ làm trang quá hẹp, như trong cửa sổ rộng khoảng 1200 pixel, các ô trở thành một dải phía trên trang và cuộn ngang được. Trên điện thoại, các ô là một danh sách và mỗi ô mở một trang riêng.
 - **Đích sao lưu** và **Phiên bản** là các ô cài đặt có trang riêng. **Hiện cả trong thanh bên** trên ô của chúng ghim chúng vào thanh bên.
 
 Không có gì có nút Lưu và không có gì bung ra: những thứ hiếm dùng có thẻ riêng hoặc một cửa sổ, và phần giải thích nằm trong các bong bóng (i). Sau một bản cập nhật, một cửa sổ tự mở với một thẻ cho mỗi bản phát hành kể từ phiên bản trước của bạn, và các chấm xanh đánh dấu những gì đã đổi. Một cú nhấp sẽ ẩn chấm. **Có gì mới** trong thẻ Phiên bản dưới **Cài đặt, Thông tin** đếm những gì bạn chưa xem và mở lại cửa sổ đó, với ghi chú phát hành của từng bản và các thay đổi của nó kèm **Đi tới đó**.

@@ -2,7 +2,7 @@
 
 As **Definições** são catorze mosaicos. Cada mosaico é uma página de cartões, e cada alteração é escrita à medida que a fazes, com um breve clarão no controlo, ou um abanão quando o servidor a recusa. Algumas janelas mantêm um botão **Guardar** porque guardá-las a meio seria arriscado, por exemplo um início de sessão ou a palavra-passe de acesso. As explicações estão nos balões (i) ao lado de cada controlo.
 
-Carrega em `/` em qualquer ponto das definições para pesquisar em todas elas, também pelos nomes que as páginas tinham em versões anteriores. Ctrl+K (Cmd+K no Mac) abre a pesquisa rápida em todas as páginas, definições e entradas. A ordem dos mosaicos pode ser mudada em **Aspeto**. Onde uma coluna de mosaicos ao lado da página a apertaria, como numa janela com cerca de 1200 píxeis de largura ou num telemóvel, os mosaicos passam a uma faixa por cima da página que desliza para os lados.
+Carrega em `/` em qualquer ponto das definições para pesquisar em todas elas, também pelos nomes que as páginas tinham em versões anteriores. Ctrl+K (Cmd+K no Mac) abre a pesquisa rápida em todas as páginas, definições e entradas. A ordem dos mosaicos pode ser mudada em **Aspeto**. Onde uma coluna de mosaicos ao lado da página a apertaria, como numa janela com cerca de 1200 píxeis de largura, os mosaicos passam a uma faixa por cima da página que desliza para os lados. Num telemóvel os mosaicos são uma lista, e cada um abre a sua própria página.
 
 ![As Definições com o mosaico Geral aberto.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![As Definições com o mosaico Geral aberto.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

@@ -2,7 +2,7 @@
 
 **Instellingen** zijn veertien tegels. Elke tegel is een pagina met kaarten, en elke wijziging wordt opgeslagen terwijl je haar maakt, met een korte flits op het bedieningselement, of een schudding als de server haar weigert. Een paar vensters houden een knop **Opslaan**, omdat half opslaan onveilig zou zijn, zoals bij inloggegevens of het inlogwachtwoord. Uitleg staat in de (i)-bubbels naast elk bedieningselement.
 
-Druk overal in de instellingen op `/` om ze allemaal te doorzoeken, ook op de namen die pagina's in eerdere versies hadden. Ctrl+K (Cmd+K op een Mac) opent snel zoeken in alle pagina's, instellingen en items. De volgorde van de tegels kan worden gewijzigd onder **Uiterlijk**. Waar een kolom met tegels naast de pagina haar zou samenknijpen, zoals in een venster van ongeveer 1200 pixels breed of op een telefoon, worden de tegels een strook boven de pagina die zijwaarts scrolt.
+Druk overal in de instellingen op `/` om ze allemaal te doorzoeken, ook op de namen die pagina's in eerdere versies hadden. Ctrl+K (Cmd+K op een Mac) opent snel zoeken in alle pagina's, instellingen en items. De volgorde van de tegels kan worden gewijzigd onder **Uiterlijk**. Waar een kolom met tegels naast de pagina haar zou samenknijpen, zoals in een venster van ongeveer 1200 pixels breed, worden de tegels een strook boven de pagina die zijwaarts scrolt. Op een telefoon zijn de tegels een lijst, en elke tegel opent een eigen pagina.
 
 ![Instellingen met de tegel Algemeen geopend.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Instellingen met de tegel Algemeen geopend.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

@@ -194,17 +194,17 @@ Jakmile uzel odpoví, jeho karta říká **Připojeno** a jeho kontejnery se obj
 ![Nastavení jako dlaždice, vedle nich karty zvolené dlaždice. Každá změna se zapíše hned, jak ji uděláš.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Nastavení jako dlaždice, vedle nich karty zvolené dlaždice. Každá změna se zapíše hned, jak ji uděláš.](assets/screenshots/getting-started/settings-rail-light.png#only-light)
 
-Postranní panel má pět položek: **Přehled**, **Anomálie** (dokud je zapnuté zjišťování anomálií), **Zálohy**, **Obnova** a pod **Odhlásit se** **Nastavení**. Hlavní akce stránky plave vpravo dole a **Více** skrývá ty vzácné. Na telefonu lišta obsahuje Přehled, Zálohy, Obnovu a Nastavení a **Více** má zbytek.
+Postranní panel má pět položek: **Přehled**, **Anomálie** (dokud je zapnuté zjišťování anomálií), **Zálohy**, **Obnova** a pod **Odhlásit se** **Nastavení**. Hlavní akce stránky plave vpravo dole a **Více** skrývá ty vzácné. Na telefonu lišta obsahuje Přehled, Zálohy, Obnovu a Cíle. Ozubené kolo vpravo nahoře otevře nastavení, kde najdeš i **Anomálie** a **Odhlásit se**.
 
 Stránky a nastavení využívají celou šířku okna. Okno drží svá tlačítka v patě a to, které vede dál, je vpravo. Na telefonu pata s více než třemi tlačítky ponechá cestu ven a hlavní akci a ostatní dá pod **Více**.
 
-![V telefonu, lišta dole s otevřeným Více.](assets/screenshots/getting-started/phone-more-dark.png#only-dark)
-![V telefonu, lišta dole s otevřeným Více.](assets/screenshots/getting-started/phone-more-light.png#only-light)
+![Nastavení v telefonu, dole lišta.](assets/screenshots/getting-started/phone-more-dark.png#only-dark)
+![Nastavení v telefonu, dole lišta.](assets/screenshots/getting-started/phone-more-light.png#only-light)
 
 - **Přehled** ukazuje, zda je všechno zálohované a co vyžaduje pozornost. Viz [Přehled](overview.md).
 - **Zálohy** vypisují každý kontejner, VM, sadu složek, flash disk, každou datovou sadu ZFS a autozálohu jako položky. Dlaždice nad seznamem vybírají druh a **Filtry**, **Řazení** a **Hledat** výběr zužují. Každá položka má vlastní stránku se třemi záložkami: **Zálohy**, **Nastavení** a **Ověření**. Tlačítko zpět vlevo od ikony položky vede na seznam. Viz [Zálohy a položky](backups.md).
 - **Obnova** je jedna stránka pro všechno: vyber sekci, vyhledej položku a zvol zálohu. Odtud začíná i Nouzový průvodce a další zdroje. Viz [Obnova](restore.md).
-- **Nastavení** je čtrnáct dlaždic: Obecné, Vzhled, Plán, Cíle, Obnova, Oznámení, Ověření, Zabezpečení, Instance, Párování, Integrace, Aplikace, Systém a Info. Viz [Nastavení](settings.md). Klávesa `/` prohledá všechny, i podle názvů, které stránky měly v dřívějších verzích. Ctrl+K (na Macu Cmd+K) otevře rychlé hledání ve všech stránkách, nastaveních a položkách. Dlaždice si přetáhni do vlastního pořadí pod **Vzhled**. Kde by sloupec dlaždic vedle stránky stránku zúžil, například v okně širokém asi 1200 pixelů, stanou se dlaždice pruhem nad stránkou, který se posouvá do stran. Telefon ukazuje stejný pruh.
+- **Nastavení** je čtrnáct dlaždic: Obecné, Vzhled, Plán, Cíle, Obnova, Oznámení, Ověření, Zabezpečení, Instance, Párování, Integrace, Aplikace, Systém a Info. Viz [Nastavení](settings.md). Klávesa `/` prohledá všechny, i podle názvů, které stránky měly v dřívějších verzích. Ctrl+K (na Macu Cmd+K) otevře rychlé hledání ve všech stránkách, nastaveních a položkách. Dlaždice si přetáhni do vlastního pořadí pod **Vzhled**. Kde by sloupec dlaždic vedle stránky stránku zúžil, například v okně širokém asi 1200 pixelů, stanou se dlaždice pruhem nad stránkou, který se posouvá do stran. Na telefonu jsou dlaždice seznamem a každá otevře vlastní stránku.
 - **Cíle** a **Instance** jsou dlaždice nastavení s vlastními stránkami. **Zobrazit také v postranním panelu** na jejich dlaždici je připne do postranního panelu.
 
 Nic nemá tlačítko Uložit a nic se nerozbaluje: vzácné věci mají vlastní kartu nebo okno a vysvětlení jsou v bublinách (i). Po aktualizaci se samo otevře okno s kartou pro každé vydání od tvé poslední verze a zelené tečky označují, co se změnilo. Klepnutím tečku skryješ. **Novinky** na kartě Verze v **Nastavení, Info** počítají, co jsi ještě neviděl, a znovu otevřou toto okno, s poznámkami ke každému vydání a jeho změnami s **Přejít tam**.
