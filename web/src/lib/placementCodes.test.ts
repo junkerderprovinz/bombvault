@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PlacementDomain } from "./api";
 import { en, type TranslationKey } from "./i18n";
-import { placementErrorText, pushSaveWarnings, saveWarningText } from "./placementCodes";
+import { placementErrorText, pushSaveWarnings, saveWarningText, settingRefusalText } from "./placementCodes";
 
 const t = (key: TranslationKey) => en[key];
 
@@ -89,6 +89,19 @@ describe("placementErrorText", () => {
       en["placementCode.pathAbsoluteTo"].replace("{path}", "⁦user/backups⁩")
     );
     expect(placementErrorText(t, "en", { ok: false, code: "path-absolute" }, "settings.error")).toBe(en["placementCode.pathAbsolute"]);
+  });
+
+  it("offers no remote for a setting that takes a folder on the host", () => {
+    const full = { ok: false, error: "x", code: "path-absolute", suggest: "user/backups" };
+    const outside = { ok: false, error: "x", code: "path-outside" };
+    for (const patch of [{ copiesFolder: "/x" }, { restoreFolder: "/x" }, { restoreFolderOverrides: { containers: "/x" } }]) {
+      expect(settingRefusalText(t, "en", full, patch, "settings.error")).toBe(
+        en["files.pathAbsoluteTo"].replace("{path}", "⁦user/backups⁩")
+      );
+      expect(settingRefusalText(t, "en", outside, patch, "settings.error")).not.toContain("rclone");
+    }
+    expect(settingRefusalText(t, "en", outside, { copiesFolder: "../x" }, "settings.error")).toBe(en["placementCode.copiesFolder"]);
+    expect(settingRefusalText(t, "en", outside, { filesPath: "../x" }, "settings.error")).toBe(en["placementCode.pathOutside"]);
   });
 
   it("leaves the host mount out of the path to enter in the desktop app", () => {

@@ -14,7 +14,7 @@ import { destinationsChanged } from "../../lib/useDestinations";
 import { reposChanged } from "../../lib/useNamedRepos";
 import { storageLocationsChanged } from "../../lib/useStorageLocations";
 import { placementChanged } from "../../lib/placementEvents";
-import { placementErrorText, pushSaveWarnings } from "../../lib/placementCodes";
+import { pushSaveWarnings, settingRefusalText } from "../../lib/placementCodes";
 import type { Settings, Container, VM } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
@@ -309,7 +309,7 @@ export function useSettingsStore() {
       }
       setSaveState("idle");
       showRefused(patch, fresh ?? base);
-      refused(placementErrorText(t, lang, res, "settings.error"));
+      refused(settingRefusalText(t, lang, res, patch, "settings.error"));
       return false;
     } catch (err) {
       setSaveState("idle");

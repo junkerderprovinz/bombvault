@@ -1,5 +1,6 @@
-import type { OkEnvelope, RefusalTarget, SaveWarning, TargetUse } from "./api";
+import type { OkEnvelope, RefusalTarget, SaveWarning, Settings, TargetUse } from "./api";
 import { busySentence } from "./busySentence";
+import { fullPathText } from "./folderSetError";
 import type { TranslationKey, useT } from "./i18n";
 import { isolateLtr, tLtr } from "./ltrFragments";
 import type { ToastSeverity } from "./toastEngine";
@@ -136,6 +137,27 @@ export function placementErrorText(t: T, lang: string, res: PlacementRefusal, fa
   const key = res.code ? CODE_KEYS[res.code] : undefined;
   if (key) return tLtr(t, key);
   return res.error ?? t(fallback);
+}
+
+const HOST_FOLDERS: Partial<Record<keyof Settings, TranslationKey>> = {
+  copiesFolder: "placementCode.copiesFolder",
+  restoreFolder: "placementCode.restoreFolderRemote",
+  restoreFolderOverrides: "placementCode.restoreFolderRemote",
+};
+
+/** settingRefusalText is placementErrorText for a save of `patch`. A setting
+ *  that takes only a folder on the host is not told about restic remotes. */
+export function settingRefusalText(
+  t: T,
+  lang: string,
+  res: PlacementRefusal,
+  patch: Partial<Settings>,
+  fallback: TranslationKey
+): string {
+  const unfit = (Object.keys(patch) as (keyof Settings)[]).map((key) => HOST_FOLDERS[key]).find(Boolean);
+  if (unfit && res.code === "path-absolute" && res.suggest) return fullPathText(t, res.suggest, isDesktopApp());
+  if (unfit && (res.code === "path-absolute" || res.code === "path-outside")) return t(unfit);
+  return placementErrorText(t, lang, res, fallback);
 }
 
 /** linkRefusalText is the desktop app's sentence for a folder behind a link:

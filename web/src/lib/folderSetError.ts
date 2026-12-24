@@ -16,6 +16,14 @@ const KEYS: Record<string, TranslationKey> = {
   "no-location": "apiError.noLocation",
 };
 
+/** fullPathText names the path to enter instead of a full one, for a field that
+ *  takes a folder and no remote. */
+export function fullPathText(t: (key: TranslationKey) => string, suggest: string, desktop: boolean): string {
+  return t(desktop ? "files.pathAbsoluteToDesktop" : "files.pathAbsoluteTo")
+    .replace("{path}", () => isolateLtr(suggest))
+    .replace("{browse}", () => t("folder.browseTitle"));
+}
+
 /** folderSetError is what a refused folder set shows. The desktop app speaks
  *  of a folder on this computer, a server keeps its own words. A full path
  *  comes back with the path to enter instead, as a repository's does, and a
@@ -30,12 +38,7 @@ export function folderSetError(
     const fit = setNameFor(name);
     return fit ? t("files.nameInvalidTry").replace("{name}", () => isolateLtr(fit)) : t("files.nameInvalid");
   }
-  const suggest = res.suggest;
-  if (res.code === "set-path-invalid" && suggest) {
-    return t(desktop ? "files.pathAbsoluteToDesktop" : "files.pathAbsoluteTo")
-      .replace("{path}", () => isolateLtr(suggest))
-      .replace("{browse}", () => t("folder.browseTitle"));
-  }
+  if (res.code === "set-path-invalid" && res.suggest) return fullPathText(t, res.suggest, desktop);
   const key = res.code ? (KEYS[res.code] ?? (desktop ? DESKTOP_KEYS[res.code] : undefined)) : undefined;
   if (key) return t(key).replace("{browse}", () => t("folder.browseTitle"));
   return res.error ?? t("settings.error");
