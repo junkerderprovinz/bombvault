@@ -936,7 +936,6 @@ const gl: Partial<Translations> = {
   "settings.instanceName": "Nome da instancia",
   "settings.dashTile": "Mosaico no panel de Unraid",
   "settings.dashTileHint": "TollRoll amosa BombVault e as outras apps do teu grupo nun só mosaico do panel de Unraid. Instálao desde Community Applications e deixa que se una ao grupo.",
-  "settings.dashTollroll": "Para o panel de Unraid existe TollRoll. Amosa BombVault e as túas outras apps nun só mosaico.",
 
   // Off-site (rclone)
   "rclone.title": "Externa (rclone)",

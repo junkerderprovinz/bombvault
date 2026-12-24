@@ -936,7 +936,6 @@ const sk: Partial<Translations> = {
   "settings.instanceName": "Názov inštancie",
   "settings.dashTile": "Dlaždica na nástenke Unraid",
   "settings.dashTileHint": "TollRoll ukáže BombVault a ostatné aplikácie tvojej skupiny v jednej dlaždici na nástenke Unraid. Nainštaluj ho z Community Applications a nechaj ho pripojiť sa ku skupine.",
-  "settings.dashTollroll": "Pre nástenku Unraid existuje TollRoll. Ukáže BombVault a tvoje ďalšie aplikácie v jednej dlaždici.",
 
   // Off-site (rclone)
   "rclone.title": "Externé (rclone)",

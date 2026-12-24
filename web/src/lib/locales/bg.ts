@@ -936,7 +936,6 @@ const bg: Partial<Translations> = {
   "settings.instanceName": "Име на инстанцията",
   "settings.dashTile": "Плочка в таблото на Unraid",
   "settings.dashTileHint": "TollRoll показва BombVault и другите приложения от твоята група в една плочка в таблото на Unraid. Инсталирай го от Community Applications и го присъедини към групата.",
-  "settings.dashTollroll": "За таблото на Unraid има TollRoll. Той показва BombVault и другите ти приложения в една плочка.",
 
   // Off-site (rclone)
   "rclone.title": "Извън обекта (rclone)",

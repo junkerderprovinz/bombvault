@@ -936,7 +936,6 @@ const hi: Partial<Translations> = {
   "settings.instanceName": "इंस्टेंस नाम",
   "settings.dashTile": "Unraid डैशबोर्ड टाइल",
   "settings.dashTileHint": "TollRoll आपके समूह के BombVault और बाकी ऐप्स को Unraid डैशबोर्ड पर एक टाइल में दिखाता है। इसे Community Applications से इंस्टॉल करें और समूह से जुड़ने दें।",
-  "settings.dashTollroll": "Unraid डैशबोर्ड के लिए TollRoll है। यह BombVault और आपके बाकी ऐप्स को एक टाइल में दिखाता है।",
 
   // Off-site (rclone)
   "rclone.title": "ऑफ़-साइट (rclone)",

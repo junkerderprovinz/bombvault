@@ -1245,7 +1245,6 @@ const no: Partial<Translations> = {
   "settings.widgetPreview": "Direkte forhåndsvisning",
   "settings.dashTile": "Flis på Unraid-dashbordet",
   "settings.dashTileHint": "TollRoll viser BombVault og de andre appene i gruppen din i én flis på Unraid-dashbordet. Installer det fra Community Applications og la det bli med i gruppen.",
-  "settings.dashTollroll": "Til Unraid-dashbordet finnes TollRoll. Det viser BombVault og de andre appene dine i én flis.",
 
   // Notifications — email (SMTP)
   "notify.smtp": "E-post (SMTP)",

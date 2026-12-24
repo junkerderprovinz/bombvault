@@ -936,7 +936,6 @@ const ca: Partial<Translations> = {
   "settings.instanceName": "Nom de la instància",
   "settings.dashTile": "Rajola al tauler d'Unraid",
   "settings.dashTileHint": "TollRoll mostra BombVault i les altres apps del teu grup en una sola rajola al tauler d'Unraid. Instal·la'l des de Community Applications i deixa que s'uneixi al grup.",
-  "settings.dashTollroll": "Per al tauler d'Unraid hi ha TollRoll. Mostra BombVault i les teves altres apps en una sola rajola.",
 
   // Off-site (rclone)
   "rclone.title": "Extern (rclone)",

@@ -1248,7 +1248,6 @@ const it: Partial<Translations> = {
   "settings.widgetPreview": "Anteprima dal vivo",
   "settings.dashTile": "Riquadro sulla dashboard di Unraid",
   "settings.dashTileHint": "TollRoll mostra BombVault e le altre app del tuo gruppo in un solo riquadro sulla dashboard di Unraid. Installalo da Community Applications e lascia che entri nel gruppo.",
-  "settings.dashTollroll": "Per la dashboard di Unraid c'è TollRoll. Mostra BombVault e le tue altre app in un solo riquadro.",
 
   // Restore-verification drills ("verify restorability")
   "verify.running": "Verifica in corso…",

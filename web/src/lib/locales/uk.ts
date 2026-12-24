@@ -1254,7 +1254,6 @@ const uk: Partial<Translations> = {
   "settings.widgetPreview": "Попередній перегляд наживо",
   "settings.dashTile": "Плитка на панелі Unraid",
   "settings.dashTileHint": "TollRoll показує BombVault та інші застосунки вашої групи в одній плитці на панелі Unraid. Установіть його з Community Applications і дайте йому приєднатися до групи.",
-  "settings.dashTollroll": "Для панелі Unraid є TollRoll. Він показує BombVault та інші ваші застосунки в одній плитці.",
 
   // Notifications — Email (SMTP)
   "notify.smtp": "Електронна пошта (SMTP)",

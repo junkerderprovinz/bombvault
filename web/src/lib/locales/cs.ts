@@ -1254,7 +1254,6 @@ const cs: Partial<Translations> = {
   "settings.widgetPreview": "Živý náhled",
   "settings.dashTile": "Dlaždice na nástěnce Unraid",
   "settings.dashTileHint": "TollRoll ukáže BombVault a ostatní aplikace tvé skupiny v jedné dlaždici na nástěnce Unraid. Nainstaluj ho z Community Applications a nech ho připojit se ke skupině.",
-  "settings.dashTollroll": "Pro nástěnku Unraid existuje TollRoll. Ukáže BombVault a tvé další aplikace v jedné dlaždici.",
 
   // Email (SMTP)
   "notify.smtp": "E-mail (SMTP)",

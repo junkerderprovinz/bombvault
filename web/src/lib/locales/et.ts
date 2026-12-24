@@ -936,7 +936,6 @@ const et: Partial<Translations> = {
   "settings.instanceName": "Eksemplari nimi",
   "settings.dashTile": "Paan Unraidi juhtpaneelil",
   "settings.dashTileHint": "TollRoll näitab BombVaulti ja sinu grupi teisi rakendusi ühes paanis Unraidi juhtpaneelil. Paigalda see Community Applicationsist ja lase sel grupiga liituda.",
-  "settings.dashTollroll": "Unraidi juhtpaneeli jaoks on olemas TollRoll. See näitab BombVaulti ja sinu teisi rakendusi ühes paanis.",
 
   // Off-site (rclone)
   "rclone.title": "Väline (rclone)",

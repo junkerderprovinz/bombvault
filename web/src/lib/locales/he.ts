@@ -1248,7 +1248,6 @@ const he: Partial<Translations> = {
   "settings.widgetPreview": "תצוגה מקדימה חיה",
   "settings.dashTile": "אריח בלוח הבקרה של Unraid",
   "settings.dashTileHint": "TollRoll מציג את BombVault ואת שאר האפליקציות של הקבוצה שלכם באריח אחד בלוח הבקרה של Unraid. התקינו אותו מ-Community Applications ותנו לו להצטרף לקבוצה.",
-  "settings.dashTollroll": "ללוח הבקרה של Unraid יש את TollRoll. הוא מציג את BombVault ואת שאר האפליקציות שלכם באריח אחד.",
 
   // Notifications — SMTP
   "notify.smtp": "אימייל (SMTP)",

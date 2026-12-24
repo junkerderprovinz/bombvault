@@ -1247,7 +1247,6 @@ const vi: Partial<Translations> = {
   "settings.widgetPreview": "Xem trước trực tiếp",
   "settings.dashTile": "Ô trên bảng điều khiển Unraid",
   "settings.dashTileHint": "TollRoll hiển thị BombVault và các ứng dụng khác trong nhóm của bạn trong một ô trên bảng điều khiển Unraid. Hãy cài nó từ Community Applications và để nó tham gia nhóm.",
-  "settings.dashTollroll": "Cho bảng điều khiển Unraid có TollRoll. Nó hiển thị BombVault và các ứng dụng khác của bạn trong một ô.",
 
   // Notifications — Email (SMTP)
   "notify.smtp": "Email (SMTP)",

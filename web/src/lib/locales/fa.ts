@@ -936,7 +936,6 @@ const fa: Partial<Translations> = {
   "settings.instanceName": "نام نمونه",
   "settings.dashTile": "کاشی در داشبورد Unraid",
   "settings.dashTileHint": "TollRoll برنامهٔ BombVault و دیگر برنامه‌های گروهت را در یک کاشی روی داشبورد Unraid نشان می‌دهد. آن را از Community Applications نصب کن و بگذار به گروه بپیوندد.",
-  "settings.dashTollroll": "برای داشبورد Unraid برنامه TollRoll هست. BombVault و دیگر برنامه‌هایت را در یک کاشی نشان می‌دهد.",
 
   // Off-site (rclone)
   "rclone.title": "خارج از محل (rclone)",

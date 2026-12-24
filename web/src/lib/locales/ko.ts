@@ -1239,7 +1239,6 @@ const ko: Partial<Translations> = {
   "settings.widgetPreview": "실시간 미리보기",
   "settings.dashTile": "Unraid 대시보드 타일",
   "settings.dashTileHint": "TollRoll은 BombVault와 그룹의 다른 앱을 Unraid 대시보드의 타일 하나에 보여 줍니다. Community Applications에서 설치하고 그룹에 참여시키세요.",
-  "settings.dashTollroll": "Unraid 대시보드에는 TollRoll이 있습니다. BombVault와 다른 앱을 타일 하나에 보여 줍니다.",
 
   // Restore-verification drills
   "verify.running": "검증 중…",

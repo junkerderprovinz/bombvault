@@ -1257,7 +1257,6 @@ const ar: Partial<Translations> = {
   "settings.widgetPreview": "معاينة مباشرة",
   "settings.dashTile": "مربع لوحة Unraid",
   "settings.dashTileHint": "يعرض TollRoll تطبيق BombVault وبقية تطبيقات مجموعتك في مربع واحد على لوحة Unraid. ثبّته من Community Applications ودعه ينضم إلى المجموعة.",
-  "settings.dashTollroll": "للوحة Unraid يوجد TollRoll. يعرض BombVault وتطبيقاتك الأخرى في مربع واحد.",
 
   // Email (SMTP)
   "notify.smtp": "البريد الإلكتروني (SMTP)",

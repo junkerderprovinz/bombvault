@@ -1248,7 +1248,6 @@ const fr: Partial<Translations> = {
   "settings.widgetPreview": "Aperçu en direct",
   "settings.dashTile": "Tuile du tableau de bord Unraid",
   "settings.dashTileHint": "TollRoll affiche BombVault et les autres apps de votre groupe dans une seule tuile du tableau de bord Unraid. Installez-le depuis Community Applications et laissez-le rejoindre le groupe.",
-  "settings.dashTollroll": "Pour le tableau de bord Unraid, il existe TollRoll. Il affiche BombVault et vos autres apps dans une seule tuile.",
 
   // Notifications — SMTP
   "notify.smtp": "E-mail (SMTP)",

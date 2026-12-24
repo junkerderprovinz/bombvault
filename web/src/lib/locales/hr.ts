@@ -936,7 +936,6 @@ const hr: Partial<Translations> = {
   "settings.instanceName": "Naziv instance",
   "settings.dashTile": "Pločica na nadzornoj ploči Unraida",
   "settings.dashTileHint": "TollRoll prikazuje BombVault i ostale aplikacije vaše skupine u jednoj pločici na nadzornoj ploči Unraida. Instalirajte ga iz Community Applications i pustite da se pridruži skupini.",
-  "settings.dashTollroll": "Za nadzornu ploču Unraida postoji TollRoll. Prikazuje BombVault i vaše ostale aplikacije u jednoj pločici.",
 
   // Off-site (rclone)
   "rclone.title": "Izvan lokacije (rclone)",

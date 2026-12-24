@@ -69,18 +69,11 @@ describe("the widget token", () => {
 });
 
 describe("the Unraid dashboard", () => {
-  it("leads to TollRoll and installs nothing itself", async () => {
+  it("has one row that leads to the TollRoll card on the Apps page", async () => {
     await renderCard();
     const tile = row(en["settings.dashTile"]);
     expect(within(tile).getByText(en["settings.dashTileHint"])).toBeTruthy();
-    expect(within(tile).queryByRole("button")).toBeNull();
-  });
-
-  it("points to the TollRoll card on the Apps page", async () => {
-    await renderCard();
-    const pointer = row(en["settings.dashTollroll"]);
-    expect(pointer.querySelector("img")).toBeNull();
-    fireEvent.click(within(pointer).getByRole("button", { name: en["apps.widget.title"] }));
+    fireEvent.click(within(tile).getByRole("button", { name: en["apps.widget.title"] }));
     expect(screen.getByTestId("where").textContent).toBe(`/settings/apps{"jump":{"card":"${en["apps.widget.title"]}"}}`);
   });
 

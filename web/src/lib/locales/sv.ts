@@ -1256,7 +1256,6 @@ const sv: Partial<Translations> = {
   "settings.widgetPreview": "Live-förhandsvisning",
   "settings.dashTile": "Ruta på Unraids instrumentpanel",
   "settings.dashTileHint": "TollRoll visar BombVault och de andra apparna i din grupp i en enda ruta på Unraids instrumentpanel. Installera det från Community Applications och låt det gå med i gruppen.",
-  "settings.dashTollroll": "För Unraids instrumentpanel finns TollRoll. Det visar BombVault och dina andra appar i en enda ruta.",
 
   // Notifications — SMTP
   "notify.smtp": "E-post (SMTP)",

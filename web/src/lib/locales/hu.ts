@@ -1249,7 +1249,6 @@ const hu: Partial<Translations> = {
   "settings.widgetPreview": "Élő előnézet",
   "settings.dashTile": "Csempe az Unraid irányítópultján",
   "settings.dashTileHint": "A TollRoll egyetlen csempén mutatja a BombVaultot és a csoportod többi appját az Unraid irányítópultján. Telepítsd a Community Applicationsből, és hagyd, hogy csatlakozzon a csoporthoz.",
-  "settings.dashTollroll": "Az Unraid irányítópultjához van TollRoll. Egyetlen csempén mutatja a BombVaultot és a többi appodat.",
 
   // Notifications — SMTP
   "notify.smtp": "E-mail (SMTP)",

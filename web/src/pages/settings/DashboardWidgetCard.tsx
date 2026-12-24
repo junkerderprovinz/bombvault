@@ -145,8 +145,7 @@ export function DashboardWidgetCard({
             />
           </div>
         )}
-        <SettingRow label={t("settings.dashTile")} note={t("settings.dashTileHint")} />
-        <SettingRow label={t("settings.dashTollroll")}>
+        <SettingRow label={t("settings.dashTile")} note={t("settings.dashTileHint")}>
           <Button
             label={t("apps.widget.title")}
             labelKey={null}

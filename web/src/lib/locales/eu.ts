@@ -936,7 +936,6 @@ const eu: Partial<Translations> = {
   "settings.instanceName": "Instantziaren izena",
   "settings.dashTile": "Unraid arbeleko lauza",
   "settings.dashTileHint": "TollRoll-ek BombVault eta zure taldeko beste aplikazioak lauza bakarrean erakusten ditu Unraid arbelean. Instalatu Community Applications-etik eta utzi taldean sartzen.",
-  "settings.dashTollroll": "Unraid arbelerako TollRoll dago. BombVault eta zure beste aplikazioak lauza bakar batean erakusten ditu.",
 
   // Off-site (rclone)
   "rclone.title": "Kanpokoa (rclone)",

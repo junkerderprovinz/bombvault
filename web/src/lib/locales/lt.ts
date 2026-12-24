@@ -936,7 +936,6 @@ const lt: Partial<Translations> = {
   "settings.instanceName": "Egzemplioriaus pavadinimas",
   "settings.dashTile": "Plytelė Unraid skydelyje",
   "settings.dashTileHint": "TollRoll vienoje Unraid skydelio plytelėje rodo BombVault ir kitas tavo grupės programėles. Įdiek jį iš Community Applications ir leisk jam prisijungti prie grupės.",
-  "settings.dashTollroll": "Unraid skydeliui yra TollRoll. Jis vienoje plytelėje rodo BombVault ir kitas tavo programėles.",
 
   // Off-site (rclone)
   "rclone.title": "Nuotolinis (rclone)",

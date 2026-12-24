@@ -1256,7 +1256,6 @@ const tr: Partial<Translations> = {
   "settings.widgetPreview": "Canlı önizleme",
   "settings.dashTile": "Unraid panosunda kutucuk",
   "settings.dashTileHint": "TollRoll, BombVault'u ve grubundaki diğer uygulamaları Unraid panosunda tek bir kutucukta gösterir. Community Applications'tan kur ve gruba katılmasına izin ver.",
-  "settings.dashTollroll": "Unraid panosu için TollRoll var. BombVault'u ve diğer uygulamalarını tek bir kutucukta gösterir.",
 
   // Notifications — Email (SMTP)
   "notify.smtp": "E-posta (SMTP)",

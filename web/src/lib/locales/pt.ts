@@ -1245,7 +1245,6 @@ const pt: Partial<Translations> = {
   "settings.widgetPreview": "Pré-visualização ao vivo",
   "settings.dashTile": "Mosaico no painel do Unraid",
   "settings.dashTileHint": "O TollRoll mostra o BombVault e as outras apps do teu grupo num só mosaico do painel do Unraid. Instala-o a partir das Community Applications e deixa-o juntar-se ao grupo.",
-  "settings.dashTollroll": "Para o painel do Unraid há o TollRoll. Mostra o BombVault e as tuas outras apps num só mosaico.",
 
   // Notifications — email (SMTP)
   "notify.smtp": "E-mail (SMTP)",

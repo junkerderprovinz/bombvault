@@ -1257,7 +1257,6 @@ const th: Partial<Translations> = {
   "settings.widgetPreview": "ตัวอย่างแบบสด",
   "settings.dashTile": "ไทล์บนแดชบอร์ด Unraid",
   "settings.dashTileHint": "TollRoll แสดง BombVault และแอปอื่นในป้อมของคุณในไทล์เดียวบนแดชบอร์ด Unraid ติดตั้งจาก Community Applications แล้วให้เข้าร่วมป้อม",
-  "settings.dashTollroll": "สำหรับแดชบอร์ด Unraid มี TollRoll ซึ่งแสดง BombVault และแอปอื่นของคุณในไทล์เดียว",
 
   // Email (SMTP)
   "notify.smtp": "อีเมล (SMTP)",

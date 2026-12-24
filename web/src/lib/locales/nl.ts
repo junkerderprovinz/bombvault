@@ -1245,7 +1245,6 @@ const nl: Partial<Translations> = {
   "settings.widgetPreview": "Livevoorbeeld",
   "settings.dashTile": "Tegel op het Unraid-dashboard",
   "settings.dashTileHint": "TollRoll toont BombVault en de andere apps van je groep in één tegel op het Unraid-dashboard. Installeer het uit Community Applications en laat het lid worden van de groep.",
-  "settings.dashTollroll": "Voor het Unraid-dashboard bestaat TollRoll. Het toont BombVault en je andere apps in één tegel.",
 
   // Notifications (SMTP email)
   "notify.smtp": "E-mail (SMTP)",

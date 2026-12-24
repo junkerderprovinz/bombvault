@@ -1243,7 +1243,6 @@ const pl: Partial<Translations> = {
   "settings.widgetPreview": "Podgląd na żywo",
   "settings.dashTile": "Kafelek na pulpicie Unraid",
   "settings.dashTileHint": "TollRoll pokazuje BombVault i inne aplikacje twojej grupy na jednym kafelku pulpitu Unraid. Zainstaluj go z Community Applications i pozwól mu dołączyć do grupy.",
-  "settings.dashTollroll": "Dla pulpitu Unraid jest TollRoll. Pokazuje BombVault i twoje inne aplikacje na jednym kafelku.",
 
   // Notifications — SMTP
   "notify.smtp": "E-mail (SMTP)",

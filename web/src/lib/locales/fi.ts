@@ -1256,7 +1256,6 @@ const fi: Partial<Translations> = {
   "settings.widgetPreview": "Live-esikatselu",
   "settings.dashTile": "Ruutu Unraidin koontinäytössä",
   "settings.dashTileHint": "TollRoll näyttää BombVaultin ja ryhmäsi muut sovellukset yhdessä ruudussa Unraidin koontinäytössä. Asenna se Community Applicationsista ja anna sen liittyä ryhmään.",
-  "settings.dashTollroll": "Unraidin koontinäyttöä varten on TollRoll. Se näyttää BombVaultin ja muut sovelluksesi yhdessä ruudussa.",
 
   // Notifications — SMTP
   "notify.smtp": "Sähköposti (SMTP)",

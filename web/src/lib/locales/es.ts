@@ -1264,7 +1264,6 @@ const es: Partial<Translations> = {
   "settings.widgetPreview": "Vista previa en vivo",
   "settings.dashTile": "Mosaico en el panel de Unraid",
   "settings.dashTileHint": "TollRoll muestra BombVault y las demás apps de tu grupo en un solo mosaico del panel de Unraid. Instálalo desde Community Applications y deja que se una al grupo.",
-  "settings.dashTollroll": "Para el panel de Unraid existe TollRoll. Muestra BombVault y tus otras apps en un solo mosaico.",
 
   // Restore-verification drills ("verify restorability")
   "verify.running": "Verificando…",

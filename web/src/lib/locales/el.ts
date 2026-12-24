@@ -1256,7 +1256,6 @@ const el: Partial<Translations> = {
   "settings.widgetPreview": "Ζωντανή προεπισκόπηση",
   "settings.dashTile": "Πλακίδιο στον πίνακα του Unraid",
   "settings.dashTileHint": "Το TollRoll δείχνει το BombVault και τις άλλες εφαρμογές της ομάδας σας σε ένα πλακίδιο στον πίνακα του Unraid. Εγκαταστήστε το από τα Community Applications και αφήστε το να μπει στην ομάδα.",
-  "settings.dashTollroll": "Για τον πίνακα του Unraid υπάρχει το TollRoll. Δείχνει το BombVault και τις άλλες εφαρμογές σας σε ένα πλακίδιο.",
 
   // Notifications — SMTP
   "notify.smtp": "Email (SMTP)",

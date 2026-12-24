@@ -1239,7 +1239,6 @@ const ja: Partial<Translations> = {
   "settings.widgetPreview": "ライブプレビュー",
   "settings.dashTile": "Unraid ダッシュボードのタイル",
   "settings.dashTileHint": "TollRoll は BombVault とグループのほかのアプリを Unraid ダッシュボードの 1 つのタイルにまとめて表示します。Community Applications からインストールして、グループに参加させてください。",
-  "settings.dashTollroll": "Unraid ダッシュボード向けには TollRoll があります。BombVault とほかのアプリを 1 つのタイルにまとめて表示します。",
 
   // Email (SMTP)
   "notify.smtp": "メール (SMTP)",

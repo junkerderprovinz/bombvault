@@ -936,7 +936,6 @@ const ms: Partial<Translations> = {
   "settings.instanceName": "Nama instans",
   "settings.dashTile": "Jubin pada papan pemuka Unraid",
   "settings.dashTileHint": "TollRoll menunjukkan BombVault dan aplikasi lain dalam kumpulan anda dalam satu jubin pada papan pemuka Unraid. Pasang daripada Community Applications dan biarkan ia menyertai kumpulan.",
-  "settings.dashTollroll": "Untuk papan pemuka Unraid ada TollRoll. Ia menunjukkan BombVault dan aplikasi anda yang lain dalam satu jubin.",
 
   // Off-site (rclone)
   "rclone.title": "Luar tapak (rclone)",

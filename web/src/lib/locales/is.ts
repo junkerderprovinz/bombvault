@@ -936,7 +936,6 @@ const is: Partial<Translations> = {
   "settings.instanceName": "Nafn tilviks",
   "settings.dashTile": "Reitur á stjórnborði Unraid",
   "settings.dashTileHint": "TollRoll sýnir BombVault og hin forritin í hópnum þínum í einum reit á stjórnborði Unraid. Settu það upp úr Community Applications og leyfðu því að ganga í hópinn.",
-  "settings.dashTollroll": "Fyrir stjórnborð Unraid er til TollRoll. Það sýnir BombVault og hin forritin þín í einum reit.",
 
   // Off-site (rclone)
   "rclone.title": "Fjarlægt (rclone)",

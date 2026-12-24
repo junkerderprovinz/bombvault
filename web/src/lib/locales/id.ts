@@ -936,7 +936,6 @@ const id: Partial<Translations> = {
   "settings.instanceName": "Nama instance",
   "settings.dashTile": "Ubin di dasbor Unraid",
   "settings.dashTileHint": "TollRoll menampilkan BombVault dan aplikasi lain di grup Anda dalam satu ubin di dasbor Unraid. Pasang dari Community Applications dan biarkan bergabung ke grup.",
-  "settings.dashTollroll": "Untuk dasbor Unraid ada TollRoll. Aplikasi ini menampilkan BombVault dan aplikasi Anda yang lain dalam satu ubin.",
 
   // Off-site (rclone)
   "rclone.title": "Off-site (rclone)",

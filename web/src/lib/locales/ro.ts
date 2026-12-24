@@ -1246,7 +1246,6 @@ const ro: Partial<Translations> = {
   "settings.widgetPreview": "Previzualizare live",
   "settings.dashTile": "Țiglă pe tabloul de bord Unraid",
   "settings.dashTileHint": "TollRoll arată BombVault și celelalte aplicații ale grupului tău într-o singură țiglă pe tabloul de bord Unraid. Instalează-l din Community Applications și lasă-l să se alăture grupului.",
-  "settings.dashTollroll": "Pentru tabloul de bord Unraid există TollRoll. Arată BombVault și celelalte aplicații ale tale într-o singură țiglă.",
 
   // SMTP email notifications
   "notify.smtp": "E-mail (SMTP)",

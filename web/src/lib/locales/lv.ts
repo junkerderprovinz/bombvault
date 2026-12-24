@@ -936,7 +936,6 @@ const lv: Partial<Translations> = {
   "settings.instanceName": "Instances nosaukums",
   "settings.dashTile": "Flīze Unraid informācijas panelī",
   "settings.dashTileHint": "TollRoll vienā Unraid informācijas paneļa flīzē rāda BombVault un citas jūsu grupas lietotnes. Instalējiet to no Community Applications un ļaujiet tam pievienoties grupai.",
-  "settings.dashTollroll": "Unraid informācijas panelim ir TollRoll. Tas vienā flīzē rāda BombVault un jūsu citas lietotnes.",
 
   // Off-site (rclone)
   "rclone.title": "Attālināts (rclone)",
