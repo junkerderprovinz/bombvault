@@ -5,6 +5,7 @@
 // it.
 
 import { useEffect, useRef, useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import {
   checkDbDumpDownload,
@@ -279,65 +280,68 @@ function DumpRow({
         )}
         <span className="text-xs text-stone-textMuted flex-1">{humanBytes(dump.bytes)}</span>
 
-        {dump.damaged ? (
+        {dump.damaged && (
           <span className="flex items-center gap-1.5">
             <Badge tone="warn" size="small">
               {t("dbdump.damagedBadge")}
             </Badge>
             <InfoBubble tip={t("dbdump.damagedHint")} />
           </span>
-        ) : (
-          <>
-            <FormatPicker format={format} onChange={onFormat} t={t} />
-            {downloadable && (
+        )}
+        <span ref={watchButtonRowFit} className="glim-button-row ms-auto min-w-0 gap-2">
+          {!dump.damaged && (
+            <>
+              <FormatPicker format={format} onChange={onFormat} t={t} />
+              {downloadable && (
+                <Button
+                  label={t("dbdump.download")}
+                  labelKey="dbdump.download"
+                  glyph={<IconDownload />}
+                  tone="accent"
+                  onClick={() => void handleDownload()}
+                  disabled={preparing}
+                  busy={preparing}
+                  className="shrink-0 glim-btn-wrap"
+                />
+              )}
               <Button
-                label={t("dbdump.download")}
-                labelKey="dbdump.download"
-                glyph={<IconDownload />}
+                label={t("dbdump.saveToFolder")}
+                labelKey="dbdump.saveToFolder"
+                glyph={<IconRestore />}
                 tone="accent"
-                onClick={() => void handleDownload()}
-                disabled={preparing}
-                busy={preparing}
+                onClick={() => setSaveOpen((p) => !p)}
+                disabled={saving}
+                busy={saving}
+                title={saving ? t("dbdump.busySaving") : undefined}
                 className="shrink-0 glim-btn-wrap"
               />
-            )}
-            <Button
-              label={t("dbdump.saveToFolder")}
-              labelKey="dbdump.saveToFolder"
-              glyph={<IconRestore />}
-              tone="accent"
-              onClick={() => setSaveOpen((p) => !p)}
-              disabled={saving}
-              busy={saving}
-              title={saving ? t("dbdump.busySaving") : undefined}
-              className="shrink-0 glim-btn-wrap"
-            />
-            {importable && (
-              <Button
-                key={shake}
-                label={t("dbdump.import")}
-                labelKey="dbdump.import"
-                glyph={<IconDatabase />}
-                tone="accent"
-                onClick={() => void handleImport()}
-                disabled={importing || checking}
-                busy={importing || checking}
-                title={importing ? t("dbdump.busyImporting") : undefined}
-                className={`shrink-0 glim-btn-wrap${shake ? " glim-shake" : ""}`}
-              />
-            )}
-          </>
-        )}
+              {importable && (
+                <Button
+                  key={shake}
+                  label={t("dbdump.import")}
+                  labelKey="dbdump.import"
+                  glyph={<IconDatabase />}
+                  tone="accent"
+                  onClick={() => void handleImport()}
+                  disabled={importing || checking}
+                  busy={importing || checking}
+                  title={importing ? t("dbdump.busyImporting") : undefined}
+                  className={`shrink-0 glim-btn-wrap${shake ? " glim-shake" : ""}`}
+                />
+              )}
+            </>
+          )}
 
-        <ConfirmButton
-          label={t("snapshots.delete")}
-          labelKey="snapshots.delete"
-          glyph={<IconTrash />}
-          warning={t("dbdump.deleteWarn")}
-          onConfirm={() => void handleDelete()}
-          disabled={deleting}
-          className="shrink-0 glim-btn-wrap"
-        />
+          <ConfirmButton
+            label={t("snapshots.delete")}
+            labelKey="snapshots.delete"
+            glyph={<IconTrash />}
+            warning={t("dbdump.deleteWarn")}
+            onConfirm={() => void handleDelete()}
+            disabled={deleting}
+            className="shrink-0 glim-btn-wrap"
+          />
+        </span>
       </div>
 
       {dump.databases.length > 0 && (

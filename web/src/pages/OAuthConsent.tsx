@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { Button } from "../components/Button";
 import { InfoBubble } from "../components/InfoBubble";
 import { Toggle } from "../components/Toggle";
@@ -203,7 +204,7 @@ export function OAuthConsent() {
               {/* The page is often opened on a phone, straight from the
                   assistant, so under a touch pointer both answers get a 44px
                   height. */}
-              <div className="flex flex-wrap items-center justify-end gap-3">
+              <div ref={watchButtonRowFit} className="glim-button-row gap-3">
                 <Button
                   label={t("oauth.decline")}
                   labelKey="oauth.decline"

@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { createPortal } from "react-dom";
 
 import { restoreZFSReplica } from "../../../lib/api";
@@ -137,7 +138,7 @@ export function ReplicaSnapshotsSheet({
             </>
           )}
 
-          <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <div ref={watchButtonRowFit} className="glim-button-row gap-2 pt-1">
             <Button label={t("common.close")} labelKey="common.close" tone="neutral" onClick={onClose} />
             <ConfirmButton
               label={t("zfs.replica.restore")}

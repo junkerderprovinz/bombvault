@@ -7,6 +7,7 @@
 // counts the failures reads them again.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { createPortal } from "react-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import { listRuns, ackRuns, openedAsPairedPhone } from "../lib/api";
@@ -319,7 +320,7 @@ export function ErrorDetailPanel({ onClose }: { onClose: () => void }) {
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-3 px-5 py-4">
+        <div ref={watchButtonRowFit} className="glim-button-row gap-3 px-5 py-4">
           {!onPhone && (
             <Button
               label={t("errorPanel.resolveAll")}

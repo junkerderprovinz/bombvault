@@ -7,6 +7,7 @@ import { backUpAndroidWifi, getAndroidWifi, restoreAndroidWifi, type AndroidWifi
 import { useT } from "../../lib/i18n";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
+import { CardFoot } from "../settings/shared";
 
 interface Props {
   root: boolean;
@@ -44,7 +45,7 @@ export function WifiCard({ root, running, onStarted }: Props) {
           {wifi && wifi.lastBackup > 0 ? t("android.wifi.last").replace("{when}", relativeTime(t, wifi.lastBackup)) : t("android.wifi.never")}
         </p>
         {!root && <p className="text-sm text-stone-textMuted">{t("android.part.needsRoot")}</p>}
-        <div className="flex flex-wrap gap-2">
+        <CardFoot>
           <Button label={t("android.wifi.backUp")} labelKey="android.wifi.backUp" glyph={<IconBackupNow />} disabled={off} onClick={() => void start(backUpAndroidWifi)} />
           <ConfirmButton
             label={t("android.wifi.restore")}
@@ -55,7 +56,7 @@ export function WifiCard({ root, running, onStarted }: Props) {
             disabled={off || !wifi || wifi.lastBackup === 0}
             onConfirm={() => void start(restoreAndroidWifi)}
           />
-        </div>
+        </CardFoot>
       </div>
     </Card>
   );

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 
 import { decideZFSReceiveRequest, listZFSLocalPools, patchZFSReceiveRequest } from "../../../lib/api";
 import type { ZFSReceiveDecision, ZFSReceiveRequest, ZFSReplicaKeep, ZFSReplicaPool } from "../../../lib/api";
@@ -187,7 +188,7 @@ function AskedRequest({
 
       {error && <p className="text-xs text-statusFail">{error}</p>}
 
-      <div className="flex items-center justify-end gap-2 flex-wrap">
+      <div ref={watchButtonRowFit} className="glim-button-row gap-2">
         <Button
           label={t("zfs.receive.decline")}
           labelKey="zfs.receive.decline"

@@ -1443,6 +1443,6 @@ describe("at phone width", () => {
     await renderPage();
     expect(screen.getByRole("group", { name: en["anomaly.filter.severity"] }).className).toContain("grid-cols-2");
     const details = within(findings()[0]!).getByRole("button", { name: en["fleet.details"] });
-    expect(details.closest("span.flex")?.className).toContain("max-sm:w-full");
+    expect(details.closest(".glim-button-row")?.className).toContain("max-sm:w-full");
   });
 });

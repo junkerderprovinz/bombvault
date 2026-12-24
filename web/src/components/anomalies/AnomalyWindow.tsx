@@ -2,6 +2,7 @@
 // the page at desktop widths, a sheet from the bottom edge on a phone.
 
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { createPortal } from "react-dom";
 
 import { Badge } from "../Badge";
@@ -140,7 +141,7 @@ function DesktopWindow({
           className="flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-card bg-overlay p-6 pt-7 shadow-(--elevation-modal) outline-none"
         >
           {children}
-          <div data-dialog-actions className="flex flex-wrap items-center justify-end gap-2.5">
+          <div ref={watchButtonRowFit} data-dialog-actions className="glim-button-row gap-2.5">
             {actions}
             <Button label={t("common.close")} labelKey="common.close" onClick={onClose} />
           </div>

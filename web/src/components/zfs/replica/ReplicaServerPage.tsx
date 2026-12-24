@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { EmptyState } from "@glimstone/react/EmptyState";
 
 import {
@@ -248,7 +249,7 @@ export function ReplicaServerPage({ serverId, onBack }: { serverId: string; onBa
         )}
       </SubCard>
 
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div ref={watchButtonRowFit} className="glim-button-row gap-2">
         <Button label={t("common.back")} labelKey="common.back" tone="neutral" onClick={onBack} />
         <ConfirmButton
           label={t("zfs.replica.server.remove")}

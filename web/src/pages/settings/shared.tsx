@@ -48,7 +48,7 @@ export function Card({
   /** One-line explanation of the whole card, shown as an (i) bubble beside
    *  the title (design-language.md rule 8). */
   hint?: string;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   /** Rainbow position of the heading notch among the cards on the active
    *  tab. Call sites take it from their page's hueCounter(). */
   hueIndex?: number;

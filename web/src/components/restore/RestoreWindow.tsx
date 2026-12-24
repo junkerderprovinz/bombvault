@@ -4,6 +4,7 @@
 // which asks on a second press before it replaces the original or creates a
 // dataset.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { useNavigate } from "react-router-dom";
 import { EmptyState } from "@glimstone/react/EmptyState";
 import {
@@ -139,7 +140,7 @@ function DeleteBackup({
   const place = timeline.places.find((p) => p.place === mark.place);
   if (!place) return null;
   return (
-    <span className="flex flex-wrap gap-2">
+    <span ref={watchButtonRowFit} className="glim-button-row gap-2">
       <Button
         label={t("common.delete")}
         labelKey="common.delete"

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { watchButtonRowFit } from "@glimstone/core";
 import { Card } from "@glimstone/react/Card";
 import { Button } from "../../components/Button";
 import { Checkbox } from "../../components/Checkbox";
@@ -175,7 +176,7 @@ export function TemplateEditor({ template, onSave, onCancel }: Props) {
           </label>
         </div>
       </Card>
-      <div className="flex flex-wrap gap-2">
+      <div ref={watchButtonRowFit} className="glim-button-row gap-2">
         <Button label={t("android.templates.cancel")} labelKey="android.templates.cancel" tone="neutral" onClick={onCancel} />
         <Button label={t("android.templates.save")} labelKey="android.templates.save" glyph={<IconCheck />} busy={busy} disabled={busy || draft.name.trim() === "" || draft.parts.length === 0} onClick={() => void save()} />
       </div>

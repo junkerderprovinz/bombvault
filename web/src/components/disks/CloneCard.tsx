@@ -24,11 +24,11 @@ export function CloneCard({ hueIndex }: { hueIndex: number }) {
 
   if (!two) return null;
   return (
-    <Card title={t("disks.clone.title")} hint={t("disks.clone.line")} hueIndex={hueIndex}>
-      <p className="text-sm text-stone-textSub">{t("disks.clone.cardText")}</p>
-      <div>
-        <Button label={t("disks.clone.open")} labelKey="disks.clone.open" glyph={<IconForward />} tone="neutral" onClick={() => navigate("/disks/clone")} />
-      </div>
-    </Card>
+    <Card
+      title={t("disks.clone.title")}
+      hint={`${t("disks.clone.line")} ${t("disks.clone.cardText")}`}
+      hueIndex={hueIndex}
+      foot={<Button label={t("disks.clone.open")} labelKey="disks.clone.open" glyph={<IconForward />} tone="neutral" onClick={() => navigate("/disks/clone")} />}
+    />
   );
 }
