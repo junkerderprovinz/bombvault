@@ -851,7 +851,7 @@ test("settings integrations on a phone: the MCP confirmations fit the screen", a
   await expect(page.getByRole("dialog")).toBeInViewport({ ratio: 1 });
 });
 
-test("settings: the button of an empty list stands in the corner of its card", async ({ page }) => {
+test("settings: the button of an empty list stands in the corner of its card, on a phone in the middle", async ({ page }, testInfo) => {
   await blockServerLook(page);
   await page.route("**/api/host-snapshots/plans", (route) => route.fulfill({ json: { ok: true, plans: [] } }));
   for (const id of ["notifications", "restore", "storage", "snapshots"]) {
@@ -862,11 +862,16 @@ test("settings: the button of an empty list stands in the corner of its card", a
       const box = card.getBoundingClientRect();
       const button = [...card.querySelectorAll("button")].pop()!.getBoundingClientRect();
       return {
+        left: button.left - box.left,
         right: box.right - button.right,
         bottom: box.bottom - button.bottom,
       };
     });
-    expect(off.right, `${id}: from the card's end`).toBeLessThanOrEqual(21);
+    if (MOBILE_PROJECTS.has(testInfo.project.name)) {
+      expect(Math.abs(off.left - off.right), `${id}: off the middle`).toBeLessThanOrEqual(1);
+    } else {
+      expect(off.right, `${id}: from the card's end`).toBeLessThanOrEqual(21);
+    }
     expect(off.bottom, `${id}: from the card's lower edge`).toBeLessThanOrEqual(21);
   }
 });

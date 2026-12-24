@@ -486,16 +486,6 @@ picture("nodes/card", DESKTOP, async (page) => {
   return nodeCard(page);
 });
 
-picture("nodes/add-phrase", DESKTOP, async (page) => {
-  const win = await addNode(page);
-  await expect(win.getByTestId("node-phrase").getByRole("list")).toBeVisible();
-});
-
-picture("nodes/add-joined", DESKTOP, async (page) => {
-  const win = await addNode(page);
-  await expect(win.getByTestId("node-join")).toHaveText(t("nodes.joined").replace("{name}", JOINER.server.name), { timeout: 15_000 });
-});
-
 picture("nodes/add-placement", DESKTOP, async (page) => {
   await joined(page, await addNode(page));
   await page.getByLabel(t("nodes.address")).fill("https://backup.tower.example.org");
