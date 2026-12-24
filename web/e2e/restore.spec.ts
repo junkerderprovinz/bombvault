@@ -612,7 +612,8 @@ test("a backup is picked with the keys and by dragging the handle", async ({ pag
   await expect(rows(page).nth(0)).toHaveAttribute("aria-selected", "true");
 
   const handle = page.getByTestId("rail-handle");
-  await handle.scrollIntoViewIfNeeded();
+  // Firefox reports a wrong place for a pointer below the window.
+  await rows(page).nth(3).scrollIntoViewIfNeeded();
   // The handle glides to the row Home picked, so it is measured once it stops.
   await settle(page);
   const from = (await handle.boundingBox())!;

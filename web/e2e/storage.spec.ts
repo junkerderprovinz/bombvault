@@ -564,9 +564,9 @@ test.describe("on the desktop", () => {
   test("the chosen media servers carry the round mark, and the list has no checkbox", async ({ page }) => {
     await stageStorage(page, 1280);
     await page.goto("/storage");
-    // The list closes when the page under it scrolls, and bringing the button
+    // The list closes when the page under it scrolls, and bringing the field
     // into view scrolls it.
-    const picker = page.getByRole("button", { name: "Mediaserver auswählen" });
+    const picker = page.getByRole("combobox", { name: "Mediaserver" });
     await picker.scrollIntoViewIfNeeded();
     await expect(async () => {
       await picker.click();
