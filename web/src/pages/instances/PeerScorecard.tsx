@@ -86,7 +86,7 @@ export function PeerScorecard({
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-stone-surface3 text-accentGlyph">
               {DOMAIN_GLYPH[d.domain]}
             </span>
-            <span className="flex min-w-0 flex-1 flex-col">
+            <span className="flex min-w-0 flex-1 basis-40 flex-col">
               <span className="text-sm font-semibold text-stone-text">{t(domainLabelKey(d.domain))}</span>
               {d.lastSuccess > 0 && (
                 <span className="text-xs text-stone-textMuted">
