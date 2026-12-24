@@ -21,6 +21,7 @@ import {
   SETTINGS_PAGES,
   groupTiles,
   isSettingsPage,
+  afterLook,
   orderPages,
   shownPages,
   readLastPage,
@@ -63,7 +64,7 @@ export function SettingsPage() {
   const phone = !useIsDesktop();
   const counts = useNavCounts();
   // A phone has no sidebar, so what the sidebar holds beyond the bar and these
-  // pages opens from the top of the list.
+  // pages opens from the list, below General and Appearance.
   const beyond = sidebarDestinations(settings, useNavPins(settings), useNavHost()).filter(
     (d) => phone && !d.bar && !d.footer && !all.some((p) => d.to === `/${p.id}`),
   );
@@ -185,17 +186,17 @@ export function SettingsPage() {
       </div>
       <SettingsNav
         data-new="settings-tiles"
-        groups={groupTiles(all).map(({ group, pages: rows }, i) => ({
+        groups={groupTiles(all).map(({ group, pages: rows }) => ({
           title: t(GROUP_TITLE[group]),
-          items: [
-            ...(i === 0 ? beyondItems : []),
-            ...rows.map((p) => ({ id: p.id, label: t(p.label), glyph: p.icon, href: withinBase(`/settings/${p.id}`) })),
-          ],
+          items: afterLook(
+            rows.map((p) => ({ id: p.id as string, label: t(p.label), glyph: p.icon, href: withinBase(`/settings/${p.id}`) })),
+            beyondItems,
+          ),
         }))}
         value={page}
         label={t("settings.title")}
         backHref={withinBase("/settings")}
-        order={[...beyond.map((d) => d.to), ...order.map((p) => p.id)]}
+        order={afterLook<{ id: string }>(order, beyond.map((d) => ({ id: d.to }))).map((p) => p.id)}
         onReorder={(ids) => writeOrder(ids.filter(isSettingsPage))}
         text={componentText(lang).settingsNav}
         onChange={(next) => navigate(!next ? "/settings" : isSettingsPage(next) ? `/settings/${next}` : next)}

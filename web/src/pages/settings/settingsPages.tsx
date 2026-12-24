@@ -172,6 +172,12 @@ export function orderPages(saved: readonly string[]): SettingsPageDef[] {
   return [...SETTINGS_PAGES].sort((a, b) => rank(a.id) - rank(b.id));
 }
 
+/** afterLook puts what is not a page of its own behind Appearance, which every list has. */
+export function afterLook<T extends { id: string }>(rows: readonly T[], extra: readonly T[]): T[] {
+  const at = rows.findIndex((row) => row.id === "look") + 1;
+  return [...rows.slice(0, at), ...extra, ...rows.slice(at)];
+}
+
 const ORDER_KEY = "bombvault.settingsOrder";
 const ORDER_EVENT = "bv:settings-order";
 const LAST_KEY = "bombvault.settingsPage";

@@ -65,6 +65,7 @@ async function open(path = "/settings", session = { endable: true, relayed: fals
 }
 
 const rows = () => within(screen.getByRole("navigation", { name: en["settings.title"] })).getAllByRole("link");
+const TOP = ["/settings/general", "/settings/look", "/anomalies"];
 const where = () => screen.getByTestId("where").textContent;
 
 beforeEach(() => {
@@ -80,18 +81,18 @@ afterEach(() => {
 });
 
 describe("the list", () => {
-  it("opens Anomalies from its first row, which counts the open findings", async () => {
+  it("starts with General and Appearance, then opens Anomalies, which counts the open findings", async () => {
     await open();
-    const [first] = rows();
-    expect(first.getAttribute("href")).toBe("/anomalies");
-    expect(within(first).getByLabelText(en["anomaly.navCountAria"].replace("{n}", "3")).textContent).toBe("3");
-    fireEvent.click(first);
+    expect(rows().slice(0, 3).map((row) => row.getAttribute("href"))).toEqual(TOP);
+    const anomalies = rows()[2];
+    expect(within(anomalies).getByLabelText(en["anomaly.navCountAria"].replace("{n}", "3")).textContent).toBe("3");
+    fireEvent.click(anomalies);
     expect(where()).toBe("/anomalies");
   });
 
   it("keeps Anomalies out of the saved order of the pages", async () => {
     await open();
-    const general = rows()[1];
+    const general = rows()[0];
     expect(general.textContent?.trim()).toBe(en["settings.tab.general"]);
     await act(async () => {
       fireEvent.keyDown(general, { key: "ArrowDown", altKey: true });
@@ -99,13 +100,13 @@ describe("the list", () => {
     const saved = JSON.parse(localStorage.getItem("bombvault.settingsOrder") ?? "[]") as string[];
     expect(saved).toHaveLength(15);
     expect(saved).not.toContain("/anomalies");
-    expect(rows()[0].getAttribute("href")).toBe("/anomalies");
+    expect(rows()[1].getAttribute("href")).toBe("/anomalies");
   });
 
-  it("puts Anomalies at the top of the list without cards too", async () => {
+  it("puts Anomalies below Appearance in the list without cards too", async () => {
     document.documentElement.dataset.layout = "flat";
     await open();
-    expect(rows()[0].getAttribute("href")).toBe("/anomalies");
+    expect(rows().slice(0, 3).map((row) => row.getAttribute("href"))).toEqual(TOP);
   });
 
   it("has no row for Anomalies while detection is off, and none beside the sidebar", async () => {
