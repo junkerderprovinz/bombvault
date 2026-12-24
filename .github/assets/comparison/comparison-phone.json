@@ -1,0 +1,402 @@
+{
+  "repo": "junkerderprovinz/bombvault",
+  "accent": "#FCC419",
+  "alt": "The BombVault app for Android compared with Swift Backup, Seedvault, Neo Backup, DataBackup and Google's own backup on 18 points. It has 15 of them and two with a catch. Seedvault has 10, Swift Backup and Google's backup six each, Neo Backup and DataBackup five each. The same table follows as text.",
+  "note": "With root, BombVault also backs up app data, permissions, Wi-Fi networks, SMS, the call log and contacts. Without root it backs up your apps, photos and folders. The other apps were checked against their source code, documentation and store pages on 22 December 2026.",
+  "legend": {
+    "yes": "yes",
+    "partly": "with a catch: only in part, paid, off by default or needing an extra step",
+    "no": "no",
+    "unknown": "undocumented"
+  },
+  "programs": [
+    {
+      "name": "BombVault",
+      "self": true,
+      "title": "BombVault (Android app)"
+    },
+    {
+      "name": "Swift Backup",
+      "title": "Swift Backup",
+      "url": "https://www.swiftapps.org/"
+    },
+    {
+      "name": "Seedvault",
+      "title": "Seedvault",
+      "url": "https://github.com/seedvault-app/seedvault"
+    },
+    {
+      "name": "Neo Backup",
+      "title": "Neo Backup",
+      "url": "https://github.com/NeoApplications/Neo-Backup"
+    },
+    {
+      "name": "DataBackup",
+      "title": "DataBackup",
+      "url": "https://github.com/XayahSuSuSu/Android-DataBackup"
+    },
+    {
+      "name": "Google backup",
+      "title": "Google backup",
+      "url": "https://support.google.com/android/answer/2819582"
+    }
+  ],
+  "rows": [
+    {
+      "label": "Installs on a phone as it is",
+      "values": [
+        "yes",
+        "yes",
+        {
+          "mark": "no",
+          "note": "part of custom Android systems"
+        },
+        {
+          "mark": "partly",
+          "note": "needs root"
+        },
+        {
+          "mark": "partly",
+          "note": "needs root"
+        },
+        {
+          "mark": "yes",
+          "note": "already there"
+        }
+      ]
+    },
+    {
+      "label": "Open source",
+      "values": [
+        "yes",
+        "no",
+        "yes",
+        "yes",
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "label": "App data without root",
+      "values": [
+        "no",
+        "no",
+        "yes",
+        "no",
+        "no",
+        {
+          "mark": "partly",
+          "note": "25 MB per app at most"
+        }
+      ]
+    },
+    {
+      "label": "Data of apps that opt out of Android's backup",
+      "values": [
+        {
+          "mark": "yes",
+          "note": "with root"
+        },
+        {
+          "mark": "yes",
+          "note": "with root"
+        },
+        {
+          "mark": "partly",
+          "note": "most of them"
+        },
+        "yes",
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "label": "Photos and other folders",
+      "values": [
+        "yes",
+        "yes",
+        {
+          "mark": "partly",
+          "note": "beta"
+        },
+        "no",
+        "yes",
+        {
+          "mark": "partly",
+          "note": "photos, through Google Photos"
+        }
+      ]
+    },
+    {
+      "label": "SMS and call log",
+      "values": [
+        {
+          "mark": "yes",
+          "note": "with root, no pictures"
+        },
+        "yes",
+        "yes",
+        {
+          "mark": "partly",
+          "note": "off by default, marked as needing tests"
+        },
+        "no",
+        "yes"
+      ]
+    },
+    {
+      "label": "Contacts kept only on the phone",
+      "values": [
+        {
+          "mark": "yes",
+          "note": "with root"
+        },
+        {
+          "mark": "partly",
+          "note": "with root, as a system app's data"
+        },
+        "yes",
+        "no",
+        "no",
+        {
+          "mark": "partly",
+          "note": "they become Google contacts"
+        }
+      ]
+    },
+    {
+      "label": "Saved Wi-Fi networks",
+      "values": [
+        {
+          "mark": "partly",
+          "note": "with root, back on Android 11 and later"
+        },
+        {
+          "mark": "yes",
+          "note": "with root or Shizuku"
+        },
+        "yes",
+        {
+          "mark": "partly",
+          "note": "off by default, needs a restart"
+        },
+        "no",
+        "yes"
+      ]
+    },
+    {
+      "label": "App permissions come back",
+      "values": [
+        {
+          "mark": "yes",
+          "note": "with root"
+        },
+        {
+          "mark": "yes",
+          "note": "with root or Shizuku"
+        },
+        {
+          "mark": "no",
+          "note": "planned"
+        },
+        "yes",
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "label": "Offers an app its data when you install it again",
+      "values": [
+        {
+          "mark": "yes",
+          "note": "with root"
+        },
+        "unknown",
+        {
+          "mark": "yes",
+          "note": "without asking"
+        },
+        "no",
+        "no",
+        {
+          "mark": "yes",
+          "note": "without asking"
+        }
+      ]
+    },
+    {
+      "label": "Encryption",
+      "values": [
+        {
+          "mark": "yes",
+          "note": "always"
+        },
+        {
+          "mark": "partly",
+          "note": "the app files stay readable"
+        },
+        {
+          "mark": "yes",
+          "note": "always"
+        },
+        {
+          "mark": "partly",
+          "note": "optional, the app files stay readable"
+        },
+        "no",
+        {
+          "mark": "partly",
+          "note": "only some of it with your screen lock"
+        }
+      ]
+    },
+    {
+      "label": "Saves the same data only once",
+      "values": [
+        "yes",
+        {
+          "mark": "partly",
+          "note": "paid, unchanged files in folders"
+        },
+        "yes",
+        "no",
+        "no",
+        "unknown"
+      ]
+    },
+    {
+      "label": "Network and cloud storage built in",
+      "values": [
+        "yes",
+        {
+          "mark": "partly",
+          "note": "paid for apps and folders"
+        },
+        {
+          "mark": "partly",
+          "note": "WebDAV only"
+        },
+        {
+          "mark": "no",
+          "note": "through other apps"
+        },
+        "yes",
+        {
+          "mark": "partly",
+          "note": "Google only"
+        }
+      ]
+    },
+    {
+      "label": "Several schedules",
+      "values": [
+        "yes",
+        {
+          "mark": "partly",
+          "note": "paid"
+        },
+        "no",
+        "yes",
+        {
+          "mark": "no",
+          "note": "no schedules"
+        },
+        "no"
+      ]
+    },
+    {
+      "label": "Waits for Wi-Fi or the charger",
+      "values": [
+        "yes",
+        {
+          "mark": "partly",
+          "note": "paid"
+        },
+        "yes",
+        "no",
+        "no",
+        "yes"
+      ]
+    },
+    {
+      "label": "You choose how many backups stay",
+      "values": [
+        "yes",
+        {
+          "mark": "partly",
+          "note": "paid, up to 10"
+        },
+        {
+          "mark": "no",
+          "note": "fixed"
+        },
+        "yes",
+        {
+          "mark": "partly",
+          "note": "you can lock single ones"
+        },
+        {
+          "mark": "no",
+          "note": "only the latest"
+        }
+      ]
+    },
+    {
+      "label": "Checks a backup in the app",
+      "values": [
+        "yes",
+        "unknown",
+        "yes",
+        "no",
+        {
+          "mark": "no",
+          "note": "only right after saving"
+        },
+        "unknown"
+      ]
+    },
+    {
+      "label": "Readable on a computer without the app",
+      "values": [
+        {
+          "mark": "partly",
+          "note": "with restic, after deriving the password"
+        },
+        "no",
+        {
+          "mark": "partly",
+          "note": "with a third-party tool"
+        },
+        {
+          "mark": "partly",
+          "note": "only without encryption"
+        },
+        "yes",
+        "no"
+      ]
+    },
+    {
+      "label": "Around since",
+      "values": [
+        {
+          "text": "2026"
+        },
+        {
+          "text": "2017"
+        },
+        {
+          "text": "2017"
+        },
+        {
+          "text": "2019"
+        },
+        {
+          "text": "2021"
+        },
+        {
+          "text": "2010"
+        }
+      ]
+    }
+  ]
+}

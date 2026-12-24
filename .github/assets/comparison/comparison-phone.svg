@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="851" viewBox="0 0 830 851" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+  <defs><g id="yes"><path d="M-6.5 0.5l4.2 4.2 8.8-9" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g id="partly"><path d="M0-7.4L7.8 6.2H-7.8Z" fill="#bf8700" stroke="#bf8700" stroke-width="2.2" stroke-linejoin="round"/><rect x="-1.1" y="-3.2" width="2.2" height="5.2" rx="1.1" fill="#ffffff"/><circle cy="4.1" r="1.25" fill="#ffffff"/></g><g id="no"><path d="M-5.2-5.2L5.2 5.2M5.2-5.2L-5.2 5.2" stroke="#cf222e" stroke-width="2.6" stroke-linecap="round"/></g><g id="unknown"><circle r="7.6" fill="none" stroke="#59636e" stroke-width="1.6"/><path d="M-2.5-2.2a2.6 2.6 0 1 1 3.6 2.4c-.8.35-1.1.85-1.1 1.6v.3" fill="none" stroke="#59636e" stroke-width="1.7" stroke-linecap="round"/><circle cy="4" r="1.1" fill="#59636e"/></g><g id="yes-on"><path d="M-6.5 0.5l4.2 4.2 8.8-9" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g id="partly-on"><path d="M0-7.4L7.8 6.2H-7.8Z" fill="#bf8700" stroke="#bf8700" stroke-width="2.2" stroke-linejoin="round"/><rect x="-1.1" y="-3.2" width="2.2" height="5.2" rx="1.1" fill="#fff599"/><circle cy="4.1" r="1.25" fill="#fff599"/></g><g id="no-on"><path d="M-5.2-5.2L5.2 5.2M5.2-5.2L-5.2 5.2" stroke="#cf222e" stroke-width="2.6" stroke-linecap="round"/></g><g id="unknown-on"><circle r="7.6" fill="none" stroke="#59636e" stroke-width="1.6"/><path d="M-2.5-2.2a2.6 2.6 0 1 1 3.6 2.4c-.8.35-1.1.85-1.1 1.6v.3" fill="none" stroke="#59636e" stroke-width="1.7" stroke-linecap="round"/><circle cy="4" r="1.1" fill="#59636e"/></g></defs>
+  <rect x="0" y="157" width="785.46" height="34" rx="6" fill="#f6f8fa"/>
+  <rect x="0" y="225" width="785.46" height="34" rx="6" fill="#f6f8fa"/>
+  <rect x="0" y="313" width="785.46" height="34" rx="6" fill="#f6f8fa"/>
+  <rect x="0" y="381" width="785.46" height="34" rx="6" fill="#f6f8fa"/>
+  <rect x="0" y="449" width="785.46" height="34" rx="6" fill="#f6f8fa"/>
+  <rect x="0" y="537" width="785.46" height="34" rx="6" fill="#f6f8fa"/>
+  <rect x="0" y="605" width="785.46" height="34" rx="6" fill="#f6f8fa"/>
+  <rect x="0" y="673" width="785.46" height="34" rx="6" fill="#f6f8fa"/>
+  <rect x="0" y="741" width="785.46" height="34" rx="6" fill="#f6f8fa"/>
+  <clipPath id="pillar-lit"><polygon points="-363.12,-261.24 1117.36,-261.24 -363.12,1219.24"/></clipPath>
+  <rect x="347" y="148" width="68.24" height="672" rx="14" fill="#cfd6de"/>
+  <rect x="343" y="143" width="68.24" height="672" rx="14" fill="#f6ec99"/>
+  <rect x="343" y="143" width="68.24" height="672" rx="14" fill="#fff599" clip-path="url(#pillar-lit)"/>
+  <text transform="translate(379.12 137) rotate(-45)" font-size="14" font-weight="600" fill="#1f2328">BombVault (Android app)</text>
+  <text transform="translate(453.36 137) rotate(-45)" font-size="14" fill="#1f2328">Swift Backup</text>
+  <text transform="translate(527.61 137) rotate(-45)" font-size="14" fill="#1f2328">Seedvault</text>
+  <text transform="translate(601.85 137) rotate(-45)" font-size="14" fill="#1f2328">Neo Backup</text>
+  <text transform="translate(676.09 137) rotate(-45)" font-size="14" fill="#1f2328">DataBackup</text>
+  <text transform="translate(750.33 137) rotate(-45)" font-size="14" fill="#1f2328">Google backup</text>
+  <rect x="0" y="151" width="785.46" height="2" rx="1" fill="#1f2328"/>
+  <text transform="translate(10 178.4)" font-size="15" fill="#1f2328">Installs on a phone as it is</text>
+  <use href="#yes-on" x="377.12" y="174"/>
+  <use href="#yes" x="451.36" y="174"/>
+  <use href="#no" x="525.61" y="174"/>
+  <use href="#partly" x="599.85" y="174"/>
+  <use href="#partly" x="674.09" y="174"/>
+  <use href="#yes" x="748.33" y="174"/>
+  <text transform="translate(10 212.4)" font-size="15" fill="#1f2328">Open source</text>
+  <use href="#yes-on" x="377.12" y="208"/>
+  <use href="#no" x="451.36" y="208"/>
+  <use href="#yes" x="525.61" y="208"/>
+  <use href="#yes" x="599.85" y="208"/>
+  <use href="#yes" x="674.09" y="208"/>
+  <use href="#no" x="748.33" y="208"/>
+  <text transform="translate(10 246.4)" font-size="15" fill="#1f2328">App data without root</text>
+  <use href="#no-on" x="377.12" y="242"/>
+  <use href="#no" x="451.36" y="242"/>
+  <use href="#yes" x="525.61" y="242"/>
+  <use href="#no" x="599.85" y="242"/>
+  <use href="#no" x="674.09" y="242"/>
+  <use href="#partly" x="748.33" y="242"/>
+  <text transform="translate(10 280.4)" font-size="15" fill="#1f2328">Data of apps that opt</text>
+  <text transform="translate(10 300.4)" font-size="15" fill="#1f2328">out of Android's backup</text>
+  <use href="#yes-on" x="377.12" y="286"/>
+  <use href="#yes" x="451.36" y="286"/>
+  <use href="#partly" x="525.61" y="286"/>
+  <use href="#yes" x="599.85" y="286"/>
+  <use href="#yes" x="674.09" y="286"/>
+  <use href="#no" x="748.33" y="286"/>
+  <text transform="translate(10 334.4)" font-size="15" fill="#1f2328">Photos and other folders</text>
+  <use href="#yes-on" x="377.12" y="330"/>
+  <use href="#yes" x="451.36" y="330"/>
+  <use href="#partly" x="525.61" y="330"/>
+  <use href="#no" x="599.85" y="330"/>
+  <use href="#yes" x="674.09" y="330"/>
+  <use href="#partly" x="748.33" y="330"/>
+  <text transform="translate(10 368.4)" font-size="15" fill="#1f2328">SMS and call log</text>
+  <use href="#yes-on" x="377.12" y="364"/>
+  <use href="#yes" x="451.36" y="364"/>
+  <use href="#yes" x="525.61" y="364"/>
+  <use href="#partly" x="599.85" y="364"/>
+  <use href="#no" x="674.09" y="364"/>
+  <use href="#yes" x="748.33" y="364"/>
+  <text transform="translate(10 402.4)" font-size="15" fill="#1f2328">Contacts kept only on the phone</text>
+  <use href="#yes-on" x="377.12" y="398"/>
+  <use href="#partly" x="451.36" y="398"/>
+  <use href="#yes" x="525.61" y="398"/>
+  <use href="#no" x="599.85" y="398"/>
+  <use href="#no" x="674.09" y="398"/>
+  <use href="#partly" x="748.33" y="398"/>
+  <text transform="translate(10 436.4)" font-size="15" fill="#1f2328">Saved Wi-Fi networks</text>
+  <use href="#partly-on" x="377.12" y="432"/>
+  <use href="#yes" x="451.36" y="432"/>
+  <use href="#yes" x="525.61" y="432"/>
+  <use href="#partly" x="599.85" y="432"/>
+  <use href="#no" x="674.09" y="432"/>
+  <use href="#yes" x="748.33" y="432"/>
+  <text transform="translate(10 470.4)" font-size="15" fill="#1f2328">App permissions come back</text>
+  <use href="#yes-on" x="377.12" y="466"/>
+  <use href="#yes" x="451.36" y="466"/>
+  <use href="#no" x="525.61" y="466"/>
+  <use href="#yes" x="599.85" y="466"/>
+  <use href="#yes" x="674.09" y="466"/>
+  <use href="#yes" x="748.33" y="466"/>
+  <text transform="translate(10 504.4)" font-size="15" fill="#1f2328">Offers an app its data</text>
+  <text transform="translate(10 524.4)" font-size="15" fill="#1f2328">when you install it again</text>
+  <use href="#yes-on" x="377.12" y="510"/>
+  <use href="#unknown" x="451.36" y="510"/>
+  <use href="#yes" x="525.61" y="510"/>
+  <use href="#no" x="599.85" y="510"/>
+  <use href="#no" x="674.09" y="510"/>
+  <use href="#yes" x="748.33" y="510"/>
+  <text transform="translate(10 558.4)" font-size="15" fill="#1f2328">Encryption</text>
+  <use href="#yes-on" x="377.12" y="554"/>
+  <use href="#partly" x="451.36" y="554"/>
+  <use href="#yes" x="525.61" y="554"/>
+  <use href="#partly" x="599.85" y="554"/>
+  <use href="#no" x="674.09" y="554"/>
+  <use href="#partly" x="748.33" y="554"/>
+  <text transform="translate(10 592.4)" font-size="15" fill="#1f2328">Saves the same data only once</text>
+  <use href="#yes-on" x="377.12" y="588"/>
+  <use href="#partly" x="451.36" y="588"/>
+  <use href="#yes" x="525.61" y="588"/>
+  <use href="#no" x="599.85" y="588"/>
+  <use href="#no" x="674.09" y="588"/>
+  <use href="#unknown" x="748.33" y="588"/>
+  <text transform="translate(10 626.4)" font-size="15" fill="#1f2328">Network and cloud storage built in</text>
+  <use href="#yes-on" x="377.12" y="622"/>
+  <use href="#partly" x="451.36" y="622"/>
+  <use href="#partly" x="525.61" y="622"/>
+  <use href="#no" x="599.85" y="622"/>
+  <use href="#yes" x="674.09" y="622"/>
+  <use href="#partly" x="748.33" y="622"/>
+  <text transform="translate(10 660.4)" font-size="15" fill="#1f2328">Several schedules</text>
+  <use href="#yes-on" x="377.12" y="656"/>
+  <use href="#partly" x="451.36" y="656"/>
+  <use href="#no" x="525.61" y="656"/>
+  <use href="#yes" x="599.85" y="656"/>
+  <use href="#no" x="674.09" y="656"/>
+  <use href="#no" x="748.33" y="656"/>
+  <text transform="translate(10 694.4)" font-size="15" fill="#1f2328">Waits for Wi-Fi or the charger</text>
+  <use href="#yes-on" x="377.12" y="690"/>
+  <use href="#partly" x="451.36" y="690"/>
+  <use href="#yes" x="525.61" y="690"/>
+  <use href="#no" x="599.85" y="690"/>
+  <use href="#no" x="674.09" y="690"/>
+  <use href="#yes" x="748.33" y="690"/>
+  <text transform="translate(10 728.4)" font-size="15" fill="#1f2328">You choose how many backups stay</text>
+  <use href="#yes-on" x="377.12" y="724"/>
+  <use href="#partly" x="451.36" y="724"/>
+  <use href="#no" x="525.61" y="724"/>
+  <use href="#yes" x="599.85" y="724"/>
+  <use href="#partly" x="674.09" y="724"/>
+  <use href="#no" x="748.33" y="724"/>
+  <text transform="translate(10 762.4)" font-size="15" fill="#1f2328">Checks a backup in the app</text>
+  <use href="#yes-on" x="377.12" y="758"/>
+  <use href="#unknown" x="451.36" y="758"/>
+  <use href="#yes" x="525.61" y="758"/>
+  <use href="#no" x="599.85" y="758"/>
+  <use href="#no" x="674.09" y="758"/>
+  <use href="#unknown" x="748.33" y="758"/>
+  <text transform="translate(10 796.4)" font-size="15" fill="#1f2328">Readable on a computer without the app</text>
+  <use href="#partly-on" x="377.12" y="792"/>
+  <use href="#no" x="451.36" y="792"/>
+  <use href="#partly" x="525.61" y="792"/>
+  <use href="#partly" x="599.85" y="792"/>
+  <use href="#yes" x="674.09" y="792"/>
+  <use href="#no" x="748.33" y="792"/>
+  <use href="#yes" transform="translate(18 838) scale(0.85)"/>
+  <text transform="translate(32 843)" font-size="14" fill="#1f2328">yes</text>
+  <use href="#no" transform="translate(86.61 838) scale(0.85)"/>
+  <text transform="translate(100.61 843)" font-size="14" fill="#1f2328">no</text>
+  <use href="#unknown" transform="translate(150.42 838) scale(0.85)"/>
+  <text transform="translate(164.42 843)" font-size="14" fill="#1f2328">undocumented</text>
+  <use href="#partly" transform="translate(301.41 838) scale(0.85)"/>
+  <text transform="translate(315.41 843)" font-size="14" fill="#1f2328">with a catch: only in part, paid, off by default or needing an extra step</text>
+</svg>

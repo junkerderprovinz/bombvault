@@ -246,7 +246,7 @@ The other tools were checked against their code and docs on 25 September 2026, t
 If you only want to back up a Windows, Linux or macOS computer, these are the desktop programs next to the BombVault desktop app.
 
 <!-- comparison-table desktop: written by .github/assets/gen-comparison-table.mjs -->
-<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-desktop-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-desktop.svg" alt="The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 17 of them and three with a catch. Acronis True Image comes next with 16, then Macrium Reflect Home with 13. The same table follows as text." width="100%"></picture></p>
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-desktop-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-desktop.svg" alt="The BombVault desktop app compared with six other desktop backup programs on 22 points. It has 17 of them and four with a catch. Acronis True Image comes next with 16, then Macrium Reflect Home with 13. The same table follows as text." width="100%"></picture></p>
 
 The other programs were checked against their documentation and pricing pages on 13 December 2026, and Clonezilla's image check again on 14 December 2026.
 
@@ -271,7 +271,7 @@ The other programs were checked against their documentation and pricing pages on
 | Central management by a server you run | ✅ | ❌ | ❌ | ⚠️ needs Community Edition server | ❌ | ⚠️ hosted console, self-hosting not free | ⚠️ |
 | Clone a disk straight to another disk | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ | ❌ |
 | Mount an image or snapshot to browse it | ✅ | ✅ | ✅ | ⚠️ | ❌ | ❌ | ✅ |
-| Back up phones | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Back up phones | ⚠️ Android only, with the BombVault phone app | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Protects backups from ransomware | ✅ | ✅ | ✅ | ⚠️ immutability needs object storage, not in Free | ❌ | ⚠️ needs lock-capable backend | ⚠️ needs object lock bucket |
 | Continuous backup | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Open source | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
@@ -282,6 +282,43 @@ The other programs were checked against their documentation and pricing pages on
 
 </details>
 <!-- /comparison-table desktop -->
+
+On a phone, these backup apps come closest to the BombVault app. Swift Backup charges for schedules and most cloud backups, Seedvault ships with some custom Android systems, Neo Backup and DataBackup need root, and Google's own backup is already on most phones.
+
+<!-- comparison-table phone: written by .github/assets/gen-comparison-table.mjs -->
+<p><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-phone-dark.svg"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/comparison/comparison-phone.svg" alt="The BombVault app for Android compared with Swift Backup, Seedvault, Neo Backup, DataBackup and Google's own backup on 18 points. It has 15 of them and two with a catch. Seedvault has 10, Swift Backup and Google's backup six each, Neo Backup and DataBackup five each. The same table follows as text." width="100%"></picture></p>
+
+With root, BombVault also backs up app data, permissions, Wi-Fi networks, SMS, the call log and contacts. Without root it backs up your apps, photos and folders. The other apps were checked against their source code, documentation and store pages on 22 December 2026.
+
+<details>
+<summary>The table as text</summary>
+
+| | **BombVault** | Swift Backup | Seedvault | Neo Backup | DataBackup | Google backup |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| Installs on a phone as it is | ✅ | ✅ | ❌ part of custom Android systems | ⚠️ needs root | ⚠️ needs root | ✅ already there |
+| Open source | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ |
+| App data without root | ❌ | ❌ | ✅ | ❌ | ❌ | ⚠️ 25 MB per app at most |
+| Data of apps that opt out of Android's backup | ✅ with root | ✅ with root | ⚠️ most of them | ✅ | ✅ | ❌ |
+| Photos and other folders | ✅ | ✅ | ⚠️ beta | ❌ | ✅ | ⚠️ photos, through Google Photos |
+| SMS and call log | ✅ with root, no pictures | ✅ | ✅ | ⚠️ off by default, marked as needing tests | ❌ | ✅ |
+| Contacts kept only on the phone | ✅ with root | ⚠️ with root, as a system app's data | ✅ | ❌ | ❌ | ⚠️ they become Google contacts |
+| Saved Wi-Fi networks | ⚠️ with root, back on Android 11 and later | ✅ with root or Shizuku | ✅ | ⚠️ off by default, needs a restart | ❌ | ✅ |
+| App permissions come back | ✅ with root | ✅ with root or Shizuku | ❌ planned | ✅ | ✅ | ✅ |
+| Offers an app its data when you install it again | ✅ with root | ❓ | ✅ without asking | ❌ | ❌ | ✅ without asking |
+| Encryption | ✅ always | ⚠️ the app files stay readable | ✅ always | ⚠️ optional, the app files stay readable | ❌ | ⚠️ only some of it with your screen lock |
+| Saves the same data only once | ✅ | ⚠️ paid, unchanged files in folders | ✅ | ❌ | ❌ | ❓ |
+| Network and cloud storage built in | ✅ | ⚠️ paid for apps and folders | ⚠️ WebDAV only | ❌ through other apps | ✅ | ⚠️ Google only |
+| Several schedules | ✅ | ⚠️ paid | ❌ | ✅ | ❌ no schedules | ❌ |
+| Waits for Wi-Fi or the charger | ✅ | ⚠️ paid | ✅ | ❌ | ❌ | ✅ |
+| You choose how many backups stay | ✅ | ⚠️ paid, up to 10 | ❌ fixed | ✅ | ⚠️ you can lock single ones | ❌ only the latest |
+| Checks a backup in the app | ✅ | ❓ | ✅ | ❌ | ❌ only right after saving | ❓ |
+| Readable on a computer without the app | ⚠️ with restic, after deriving the password | ❌ | ⚠️ with a third-party tool | ⚠️ only without encryption | ✅ | ❌ |
+| Around since | 2026 | 2017 | 2017 | 2019 | 2021 | 2010 |
+
+✅ yes · ⚠️ with a catch: only in part, paid, off by default or needing an extra step · ❌ no · ❓ undocumented.
+
+</details>
+<!-- /comparison-table phone -->
 
 <br>
 
