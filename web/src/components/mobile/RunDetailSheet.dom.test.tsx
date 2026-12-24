@@ -327,7 +327,7 @@ describe("RunDetailSheet", () => {
     expect(screen.getByTitle("/config/jellyfin.ini")).toBeTruthy();
   });
 
-  it("no-snapshot runs render placeholders, never a claimed 0 B or a blank tile", () => {
+  it("no-snapshot runs render placeholders, never a claimed zero size or a blank tile", () => {
     // The Backup Everything parent run shape: kind "backup", empty snapshot
     // id, zero bytes; nothing was snapshotted by this run.
     renderSheet(
@@ -346,15 +346,15 @@ describe("RunDetailSheet", () => {
     expect(screen.queryByText(en["run.statVolume"])).toBeNull();
     expect(screen.queryByText(en["run.statSnapshot"])).toBeNull();
     expect(screen.getByText(en["dashboard.duration"])).toBeTruthy();
-    // humanBytes(0) would have claimed a measured "0 B"; the mono slice
+    // humanBytes(0) would have claimed a measured "0 byte"; the mono slice
     // would have rendered a blank tile.
-    expect(screen.queryByText("0 B")).toBeNull();
+    expect(screen.queryByText("0 byte")).toBeNull();
     expect(screen.queryByText("0f1e2d3c")).toBeNull();
   });
 
-  it("a real zero-byte backup that HAS a snapshot keeps its honest 0 B", () => {
+  it("a real zero-byte backup that HAS a snapshot keeps its honest zero", () => {
     renderSheet(makeRun({ bytes: 0 }));
-    expect(screen.getByText("0 B")).toBeTruthy();
+    expect(screen.getByText("0 byte")).toBeTruthy();
     expect(screen.getByText("0f1e2d3c")).toBeTruthy();
   });
 

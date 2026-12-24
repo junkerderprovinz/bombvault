@@ -650,7 +650,7 @@ describe("a running backup", () => {
   it("names the database dump and its size while that is the step", async () => {
     await renderPage();
     progress({ key: "container:plex", phase: "backup", percent: 0, active: true, stage: "dbdump", bytes: 5 * 1024 ** 2 });
-    expect(row("plex").textContent).toContain("Dumping the database: 5.0 MB");
+    expect(row("plex").textContent).toContain("Dumping the database: 5 MB");
   });
 
   it("finds a VM by its libvirt name and a folder set by its name", async () => {

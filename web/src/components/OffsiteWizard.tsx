@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, type Ref } from "react";
+import { componentText } from "@glimstone/core";
+import { NumberField } from "@glimstone/react/NumberField";
+import { RateField } from "@glimstone/react/RateField";
 import type { Settings, DeploySnippetData, PrimaryRemoteConfig, OffsiteDomain } from "../lib/api";
 import {
   deploySnippet,
@@ -18,12 +21,11 @@ import { credSetLabel, useCloudCredSets } from "../lib/useCloudCredSets";
 import { restPathUserMismatch } from "../lib/restRepo";
 import { SelectField } from "./SelectField";
 import { useT } from "../lib/i18n";
+import { sizeUnit } from "../lib/numberFormat";
 import { directUse, directWarning } from "../lib/directRepo";
 import { useNamedRepos } from "../lib/useNamedRepos";
 import { useOffsiteTargets } from "../lib/useOffsiteTargets";
 import { InfoBubble } from "./InfoBubble";
-import { UnitInput } from "./glim-local/UnitField";
-import { RateField } from "./RateField";
 import { ConfirmToggle } from "./ConfirmToggle";
 import { Toggle } from "./Toggle";
 import { Badge } from "./Badge";
@@ -825,36 +827,32 @@ export function OffsiteWizard({
             <InfoBubble tip={t("settings.limitHint")} />
           </span>
           <Rows>
-            <SettingRow label={t("settings.limitUpload")} htmlFor="offsite-wizard-limit-up">
+            <SettingRow label={t("settings.limitUpload")}>
               <RateField
-                id="offsite-wizard-limit-up"
-                min={0}
+                aria-label={t("settings.limitUpload")}
                 value={pLimitUpload}
-                onChange={(e) => {
-                  const n = Math.max(0, parseInt(e.target.value, 10) || 0);
-                  setPLimitUpload(n);
-                  debounced("pLimitUpload", () => void persistPrimarySafety({ limitUpload: n }));
+                onChange={(kb) => {
+                  setPLimitUpload(kb);
+                  debounced("pLimitUpload", () => void persistPrimarySafety({ limitUpload: kb }));
                 }}
-                className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well"
+                text={componentText(lang).rateField}
               />
             </SettingRow>
-            <SettingRow label={t("settings.limitDownload")} htmlFor="offsite-wizard-limit-down">
+            <SettingRow label={t("settings.limitDownload")}>
               <RateField
-                id="offsite-wizard-limit-down"
-                min={0}
+                aria-label={t("settings.limitDownload")}
                 value={pLimitDownload}
-                onChange={(e) => {
-                  const n = Math.max(0, parseInt(e.target.value, 10) || 0);
-                  setPLimitDownload(n);
-                  debounced("pLimitDownload", () => void persistPrimarySafety({ limitDownload: n }));
+                onChange={(kb) => {
+                  setPLimitDownload(kb);
+                  debounced("pLimitDownload", () => void persistPrimarySafety({ limitDownload: kb }));
                 }}
-                className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well"
+                text={componentText(lang).rateField}
               />
             </SettingRow>
             <SettingRow label={t("offsite.retention.budget")} note={t("offsite.retention.budgetNote")} hint={t("settings.primaryRemote.budgetHint")} htmlFor="offsite-wizard-budget-primary">
-              <UnitInput
+              <NumberField
                 id="offsite-wizard-budget-primary"
-                unit="GB"
+                unit={sizeUnit("gigabyte")}
                 min={0}
                 value={pBudget}
                 onChange={(e) => {
@@ -862,7 +860,6 @@ export function OffsiteWizard({
                   setPBudget(n);
                   debounced("pBudget", () => void persistPrimarySafety({ growthBudgetGb: n }));
                 }}
-                className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well"
               />
             </SettingRow>
           </Rows>
@@ -900,9 +897,9 @@ export function OffsiteWizard({
           {/* Always shown: the wizard is the only editor for the growth
               budget. */}
           <SettingRow label={t("offsite.retention.budget")} note={t("offsite.retention.budgetNote")} hint={t("offsite.prune.budgetInfo")} htmlFor="offsite-wizard-budget">
-            <UnitInput
+            <NumberField
               id="offsite-wizard-budget"
-              unit="GB"
+              unit={sizeUnit("gigabyte")}
               min={0}
               value={settings.offsiteGrowthBudgetGB}
               onChange={(e) => {
@@ -912,7 +909,6 @@ export function OffsiteWizard({
                   void save({ offsiteGrowthBudgetGB: n }, setBudgetState, () => undefined)
                 );
               }}
-              className="rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well"
             />
           </SettingRow>
         </div>

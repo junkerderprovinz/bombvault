@@ -193,7 +193,7 @@ describe("receiving a ZFS replica", () => {
     renderCard();
     expect(await screen.findByText("cache/appdata from tower-2")).toBeTruthy();
     expect(screen.getByText("tank/bombvault-replica/tower-2")).toBeTruthy();
-    expect(screen.getByText("Last received 2 hours ago · 118.0 MB")).toBeTruthy();
+    expect(screen.getByText("Last received 2 hours ago · 118 MB")).toBeTruthy();
     expect(screen.queryByRole("button", { name: en["zfs.receive.allow"] })).toBeNull();
   });
 

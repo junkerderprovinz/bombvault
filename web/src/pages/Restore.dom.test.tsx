@@ -253,7 +253,7 @@ describe("the backups of the picked entry", () => {
     timeline.rows[0].places.push({ place: BOX.place, snapshotIds: ["copy"], tags: [] });
     getTimeline.mockResolvedValue(timeline);
     await renderPage();
-    expect(within(railRows()[0]).getByText("65.0 MB")).toBeTruthy();
+    expect(within(railRows()[0]).getByText("65 MB")).toBeTruthy();
     expect(within(railRows()[0]).getByText("Storage Box")).toBeTruthy();
     expect(within(railRows()[1]).queryByText("Storage Box")).toBeNull();
   });

@@ -46,7 +46,7 @@ describe("buildLogLines", () => {
     expect(line.atMs).toBe(1030 * 1000); // ordered by finish time, in ms
     expect(line.text).toContain("activityLog.lineBackupSuccess");
     expect(line.text).toContain("name=plex");
-    expect(line.text).toContain("bytes=2.0 KB");
+    expect(line.text).toContain("bytes=2 kB");
     expect(line.text).toContain("duration=30s");
   });
 
@@ -837,7 +837,7 @@ describe("dbdump runs", () => {
     expect(line.kind).toBe("dbdump");
     expect(line.text).toContain("activityLog.lineDbDumpSuccess");
     expect(line.text).toContain("name=immich_postgres");
-    expect(line.text).toContain("bytes=5.0 MB");
+    expect(line.text).toContain("bytes=5 MB");
     expect(line.text).toContain("duration=30s");
     expect(line.text).not.toContain("lineOther");
   });
@@ -982,7 +982,7 @@ describe("dbdump runs", () => {
     const unreadable = lines.find((l) => l.id === "run:b2")!;
     expect(unreadable.warn).toBe(true);
     expect(unreadable.text).toContain("some files could not be read and are missing from this backup");
-    expect(lines.find((l) => l.id === "run:b3")!.text).toBe("plex backed up: 2.0 KB in 30s");
+    expect(lines.find((l) => l.id === "run:b3")!.text).toBe("plex backed up: 2 kB in 30s");
   });
 
   it("finds a warning behind another note and words every note of the run", () => {
@@ -1022,7 +1022,7 @@ describe("dbdump runs", () => {
     };
     const [line] = buildLogLines([], progress, [], resolveName, 5_000_000);
     expect(line.text).toContain("activityLog.lineDumpingItem");
-    expect(line.text).toContain("bytes=1.0 MB");
+    expect(line.text).toContain("bytes=1 MB");
     expect(line.text).not.toContain("percent=");
     expect(line.kind).toBe("dbdump");
   });

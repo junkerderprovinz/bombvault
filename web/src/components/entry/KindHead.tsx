@@ -5,10 +5,10 @@ import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { sweepZFSDataset, type FileSetView, type ZFSDatasetView } from "../../lib/api";
 import type { Entry, EntryTab } from "../../lib/entry";
+import { humanBytes } from "../../lib/forecast";
 import { useT } from "../../lib/i18n";
 import { tLtr } from "../../lib/ltrFragments";
 import { relativeTime } from "../../lib/reltime";
-import { sizeLimitText } from "../../lib/sizeLimit";
 import { emergencyPath } from "../../lib/restorePlan";
 import { useToast } from "../../lib/toast";
 import { zfsCodeSentence, zfsFixKey } from "../../lib/zfsCodes";
@@ -130,7 +130,7 @@ function FilesHead({ set }: { set: FileSetView }) {
             <Fact glyph={<IconFilter />}>{t("files.excludesCount").replace("{n}", String(set.excludes.length))}</Fact>
           )}
           {maxFileSize > 0 && (
-            <Fact glyph={<IconFile />}>{t("files.maxFileSizeSet").replace("{size}", sizeLimitText(maxFileSize))}</Fact>
+            <Fact glyph={<IconFile />}>{t("files.maxFileSizeSet").replace("{size}", humanBytes(maxFileSize))}</Fact>
           )}
         </Facts>
       )}

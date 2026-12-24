@@ -1,19 +1,18 @@
-import { useId } from "react";
 import { componentText } from "@glimstone/core";
 import { MultiSelect } from "@glimstone/react/MultiSelect";
+import { RateField } from "@glimstone/react/RateField";
+import { MAX_TRAFFIC_KIB, MIN_TRAFFIC_KIB } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { useStreaming, type StreamingNumberKey, type StreamingState } from "../../lib/useStreaming";
 import { Card, ToggleRow } from "../../pages/settings/shared";
-import { UnitInput } from "../glim-local/UnitField";
+import { UnitField } from "../glim-local/UnitField";
 import { InfoBubble } from "../InfoBubble";
-import type { NumberFieldProps } from "../NumberField";
-import { RateField } from "../RateField";
 import { SettingRow } from "./rows";
 
-const NUMBER_FIELDS: { key: StreamingNumberKey; label: "streaming.threshold" | "streaming.limit" | "streaming.hold"; hint: "streaming.thresholdHint" | "streaming.limitHint" | "streaming.holdHint"; max: number; width: string }[] = [
-  { key: "thresholdMbit", label: "streaming.threshold", hint: "streaming.thresholdHint", max: 10000, width: "not-pointer-coarse:[&_.glim-rate]:w-32!" },
-  { key: "limitKiB", label: "streaming.limit", hint: "streaming.limitHint", max: 10000000, width: "not-pointer-coarse:[&_.glim-rate]:w-40!" },
-  { key: "holdMin", label: "streaming.hold", hint: "streaming.holdHint", max: 120, width: "not-pointer-coarse:[&_.glim-rate]:w-32!" },
+const NUMBER_FIELDS: { key: StreamingNumberKey; label: "streaming.threshold" | "streaming.limit" | "streaming.hold"; hint: "streaming.thresholdHint" | "streaming.limitHint" | "streaming.holdHint"; min: number; max: number }[] = [
+  { key: "thresholdKiB", label: "streaming.threshold", hint: "streaming.thresholdHint", min: MIN_TRAFFIC_KIB, max: MAX_TRAFFIC_KIB },
+  { key: "limitKiB", label: "streaming.limit", hint: "streaming.limitHint", min: 1, max: 10000000 },
+  { key: "holdMin", label: "streaming.hold", hint: "streaming.holdHint", min: 1, max: 120 },
 ];
 
 /** StreamingFields are the media servers and the three numbers that say when
@@ -22,7 +21,6 @@ const NUMBER_FIELDS: { key: StreamingNumberKey; label: "streaming.threshold" | "
 function StreamingFields({ state }: { state: StreamingState }) {
   const { t, lang } = useT();
   const { cfg, candidates, setNumber, setServers } = state;
-  const id = useId();
   if (!cfg) return null;
 
   const off = !cfg.enabled;
@@ -50,15 +48,11 @@ function StreamingFields({ state }: { state: StreamingState }) {
       </SettingRow>
 
       <div className="flex flex-wrap gap-2">
-        {NUMBER_FIELDS.map(({ key, label, hint, max, width }) => {
-          const field: NumberFieldProps = {
-            id: `${id}-${key}`,
-            min: 1,
-            max,
-            disabled: off,
+        {NUMBER_FIELDS.map(({ key, label, hint, min, max }) => {
+          const field = {
             value: cfg[key],
-            onChange: (e) => setNumber(key, Math.min(max, Math.max(1, parseInt(e.target.value, 10) || 1))),
-            className: "rounded-control bg-stone-surface3 text-stone-text text-sm px-3 py-1.5 glim-field-focus-well disabled:bg-off disabled:text-off",
+            disabled: off,
+            onChange: (n: number) => setNumber(key, Math.min(max, Math.max(min, n))),
           };
           return (
             <div
@@ -67,11 +61,15 @@ function StreamingFields({ state }: { state: StreamingState }) {
               className="flex min-w-fit max-w-full flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-(--radius-nested) bg-stone-surface2 px-3 py-2 max-md:basis-full"
             >
               <span className="flex items-center gap-1.5 text-sm text-stone-text">
-                <label htmlFor={field.id}>{t(label)}</label>
+                {t(label)}
                 <InfoBubble tip={t(hint)} />
               </span>
-              <span className={`ms-auto flex flex-wrap items-center justify-end gap-2 ${width}`}>
-                {key === "limitKiB" ? <RateField {...field} /> : <UnitInput {...field} unit={key === "holdMin" ? t("unitFields.unitMin") : "Mbit/s"} />}
+              <span className="ms-auto">
+                {key === "holdMin" ? (
+                  <UnitField {...field} min={min} max={max} label={t(label)} unit={t("unitFields.unitMin")} />
+                ) : (
+                  <RateField {...field} aria-label={t(label)} text={componentText(lang).rateField} />
+                )}
               </span>
             </div>
           );

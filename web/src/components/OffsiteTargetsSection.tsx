@@ -15,6 +15,7 @@ import type { NewTargetExclusion } from "../lib/api";
 import { credSetLabel, useCloudCredSets } from "../lib/useCloudCredSets";
 import { offsiteTargetLabel, offsiteTargetsChanged, subscribeOffsiteTargets, type OffsiteDomain } from "../lib/useOffsiteTargets";
 import { useT } from "../lib/i18n";
+import { sizeUnit } from "../lib/numberFormat";
 import { STORAGE_CLASSES } from "../lib/storageClasses";
 import { SelectField } from "./SelectField";
 import { Toggle } from "./Toggle";
@@ -563,7 +564,7 @@ export function OffsiteTargetsSection({
           <SettingRow label={t("offsite.retention.budget")} note={t("offsite.retention.budgetNote")} htmlFor="offsite-target-budget">
             <UnitInput
               id="offsite-target-budget"
-              unit="GB"
+              unit={sizeUnit("gigabyte")}
               min={0}
               value={draft.growthBudgetGb}
               onChange={(e) => {

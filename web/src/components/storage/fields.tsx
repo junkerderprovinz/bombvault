@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { componentText } from "@glimstone/core";
+import { RateField } from "@glimstone/react/RateField";
+import { useT } from "../../lib/i18n";
 import { useDebouncedSave } from "../../lib/useDebouncedSave";
 import { UnitInput } from "../glim-local/UnitField";
-import { NumberField, type NumberFieldProps } from "../NumberField";
-import { RateField } from "../RateField";
+import { NumberField } from "../NumberField";
 
 const FIELD = "rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus";
 
@@ -24,11 +26,12 @@ export function NumberSetting({
   value: number;
   onCommit: (next: number) => void;
   disabled?: boolean;
-  /** The count is a rate in KiB/s, shown in MB/s and Mbit/s as well. */
+  /** The count is a speed limit in KiB/s, and 0 is none. */
   rate?: boolean;
   /** What the count is in, shown inside the field. */
   unit?: string;
 }) {
+  const { lang } = useT();
   const [draft, setDraft] = useState(value);
   const [seen, setSeen] = useState(value);
   const { debouncedSave } = useDebouncedSave();
@@ -36,19 +39,22 @@ export function NumberSetting({
     setSeen(value);
     setDraft(value);
   }
-  const field: NumberFieldProps = {
-    min: 0,
-    value: draft,
-    "aria-label": label,
-    disabled,
-    onChange: (e) => {
-      const next = Math.max(0, parseInt(e.target.value, 10) || 0);
-      setDraft(next);
-      debouncedSave(() => onCommit(next));
-    },
-    className: FIELD,
-  };
-  return rate ? <RateField {...field} /> : <UnitInput {...field} unit={unit} />;
+  function change(next: number) {
+    setDraft(next);
+    debouncedSave(() => onCommit(next));
+  }
+  if (rate) return <RateField aria-label={label} value={draft} onChange={change} text={componentText(lang).rateField} disabled={disabled} />;
+  return (
+    <UnitInput
+      min={0}
+      value={draft}
+      aria-label={label}
+      disabled={disabled}
+      unit={unit}
+      onChange={(e) => change(Math.max(0, parseInt(e.target.value, 10) || 0))}
+      className={FIELD}
+    />
+  );
 }
 
 /** The count typed into a CountSetting: 0 for an empty field, undefined for

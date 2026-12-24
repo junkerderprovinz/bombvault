@@ -156,10 +156,10 @@ describe("the received inventory", () => {
     const items = screen.getAllByRole("listitem");
     expect(items).toHaveLength(2);
     expect(items[0].textContent).toContain("nextcloud");
-    expect(items[0].textContent).toContain("2.0 GB");
+    expect(items[0].textContent).toContain("2 GB");
     expect(items[0].textContent).toContain(en["receiver.colLastReceived"]);
     expect(items[1].textContent).toContain(en["receiver.total"]);
-    expect(items[1].textContent).toContain("3.0 GB");
+    expect(items[1].textContent).toContain("3 GB");
   });
 });
 

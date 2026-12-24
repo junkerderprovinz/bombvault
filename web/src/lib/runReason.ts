@@ -13,6 +13,7 @@ import { dumpLeftRunning, ORPHAN_NOTE } from "./dbdump";
 import { DEPOSIT_CODE_KEY } from "./depositCodes";
 import { refusalKey } from "./emergency";
 import type { TranslationKey, useT } from "./i18n";
+import { humanRate } from "./numberFormat";
 
 /** The code a refused key run stores, as its sentence. */
 function keyRunKey(code: string): TranslationKey | undefined {
@@ -57,7 +58,7 @@ const DEFERRALS: { re: RegExp; key: TranslationKey; fill: (m: RegExpExecArray) =
   {
     re: /^the container sent (\d+) KiB\/s or more within the last (?:(\d+) minutes|1 minute)$/,
     key: "runReason.deferredSending",
-    fill: (m) => ({ count: Number(m[2] ?? 1), values: { kib: m[1] } }),
+    fill: (m) => ({ count: Number(m[2] ?? 1), values: { rate: humanRate(Number(m[1])) } }),
   },
   {
     re: /^BombVault has watched the container's traffic for less than (?:(\d+) minutes|1 minute)$/,

@@ -1,25 +1,27 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { componentText } from "@glimstone/core";
+import { RateField } from "@glimstone/react/RateField";
 import { UnitField } from "../../components/glim-local/UnitField";
 import { Rows, SettingRow } from "../../components/storage/rows";
-import { getIdle, setIdle } from "../../lib/api";
+import { MAX_TRAFFIC_KIB, MIN_TRAFFIC_KIB, getIdle, setIdle } from "../../lib/api";
 import type { IdleSettings } from "../../lib/api";
-import type { TranslationKey, useT } from "../../lib/i18n";
+import { useT, type TranslationKey } from "../../lib/i18n";
 import { useToast } from "../../lib/toast";
 import { Card } from "./shared";
 
 const DEBOUNCE_MS = 800;
 
-const FIELDS: { key: keyof IdleSettings; label: TranslationKey; hint?: TranslationKey; max: number; unit: string | TranslationKey }[] = [
-  { key: "cpuPct", label: "unitFields.idleCpu", hint: "idle.cpuHint", max: 3200, unit: "%" },
-  { key: "netMbit", label: "unitFields.idleNet", max: 10000, unit: "Mbit/s" },
-  { key: "quietMin", label: "unitFields.idleQuiet", hint: "idle.quietHint", max: 60, unit: "unitFields.unitMin" },
+const FIELDS: { key: keyof IdleSettings; label: TranslationKey; hint?: TranslationKey; min: number; max: number }[] = [
+  { key: "cpuPct", label: "unitFields.idleCpu", hint: "idle.cpuHint", min: 1, max: 3200 },
+  { key: "netKiB", label: "unitFields.idleNet", min: MIN_TRAFFIC_KIB, max: MAX_TRAFFIC_KIB },
+  { key: "quietMin", label: "unitFields.idleQuiet", hint: "idle.quietHint", min: 1, max: 60 },
 ];
 
 // IdleCard says when an app counts as idle for a container whose scheduled
 // backup waits for that.
 export function IdleCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hueIndex?: number }) {
   const { push } = useToast();
-  const id = useId();
+  const { lang } = useT();
   const [cfg, setCfg] = useState<IdleSettings | null>(null);
   const [failed, setFailed] = useState(false);
   const cfgRef = useRef<IdleSettings | null>(null);
@@ -79,19 +81,18 @@ export function IdleCard({ t, hueIndex }: { t: ReturnType<typeof useT>["t"]; hue
   return (
     <Card title={t("idle.title")} hint={t("idle.hint")} hueIndex={hueIndex}>
       <Rows>
-        {FIELDS.map(({ key, label, hint, max, unit }) => (
-          <SettingRow key={key} label={t(label)} hint={hint ? t(hint) : undefined} htmlFor={`${id}-${key}`}>
-            <UnitField
-              id={`${id}-${key}`}
-              min={1}
-              max={max}
-              value={cfg[key]}
-              label={t(label)}
-              unit={unit.startsWith("unitFields.") ? t(unit as TranslationKey) : unit}
-              onChange={(n) => change(key, Math.min(max, Math.max(1, n)))}
-            />
-          </SettingRow>
-        ))}
+        {FIELDS.map(({ key, label, hint, min, max }) => {
+          const field = { value: cfg[key], onChange: (n: number) => change(key, Math.min(max, Math.max(min, n))) };
+          return (
+            <SettingRow key={key} label={t(label)} hint={hint ? t(hint) : undefined}>
+              {key === "netKiB" ? (
+                <RateField {...field} aria-label={t(label)} text={componentText(lang).rateField} />
+              ) : (
+                <UnitField {...field} min={min} max={max} label={t(label)} unit={key === "cpuPct" ? "%" : t("unitFields.unitMin")} />
+              )}
+            </SettingRow>
+          );
+        })}
       </Rows>
     </Card>
   );

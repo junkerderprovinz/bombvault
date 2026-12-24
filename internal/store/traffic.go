@@ -15,25 +15,25 @@ type TrafficSettings struct {
 	// MediaServers are the containers watched for streams. Nil means nobody
 	// chose yet, and the image names decide; an empty list watches none.
 	MediaServers []string
-	// StreamMbit is the send rate of a media server, in Mbit/s, from which it
-	// counts as streaming.
-	StreamMbit int
+	// StreamThresholdKiB is the send rate of a media server, in KiB/s, from
+	// which it counts as streaming.
+	StreamThresholdKiB int
 	// StreamLimitKiB is the upload limit while a stream runs.
 	StreamLimitKiB int
-	// StreamHoldMin is how long the send rate has to stay below StreamMbit
-	// before the normal limit comes back.
+	// StreamHoldMin is how long the send rate has to stay below
+	// StreamThresholdKiB before the normal limit comes back.
 	StreamHoldMin int
-	// IdleCPUPct, IdleNetMbit and IdleQuietMin say when a container that is
+	// IdleCPUPct, IdleNetKiB and IdleQuietMin say when a container that is
 	// no media server counts as idle: CPU below IdleCPUPct percent of a core
-	// and traffic both ways below IdleNetMbit, for IdleQuietMin minutes.
+	// and traffic both ways below IdleNetKiB, for IdleQuietMin minutes.
 	IdleCPUPct   int
-	IdleNetMbit  int
+	IdleNetKiB   int
 	IdleQuietMin int
 }
 
 // DefaultTrafficSettings is what an install that never saved them uses.
 func DefaultTrafficSettings() TrafficSettings {
-	return TrafficSettings{StreamMbit: 2, StreamLimitKiB: 512, StreamHoldMin: 5, IdleCPUPct: 10, IdleNetMbit: 1, IdleQuietMin: 3}
+	return TrafficSettings{StreamThresholdKiB: 250, StreamLimitKiB: 512, StreamHoldMin: 5, IdleCPUPct: 10, IdleNetKiB: 125, IdleQuietMin: 3}
 }
 
 // TrafficSettings returns the stored settings, or the defaults.
@@ -41,11 +41,11 @@ func (r *Repo) TrafficSettings() (TrafficSettings, error) {
 	s := DefaultTrafficSettings()
 	var throttle int
 	var servers sql.NullString
-	err := r.db.QueryRow(`SELECT stream_throttle, media_servers, stream_mbit, stream_limit_kib, stream_hold_min,
-		idle_cpu_pct, idle_net_mbit, idle_quiet_min
+	err := r.db.QueryRow(`SELECT stream_throttle, media_servers, stream_threshold_kib, stream_limit_kib, stream_hold_min,
+		idle_cpu_pct, idle_net_kib, idle_quiet_min
 		FROM traffic_settings WHERE id = 1`).
-		Scan(&throttle, &servers, &s.StreamMbit, &s.StreamLimitKiB, &s.StreamHoldMin,
-			&s.IdleCPUPct, &s.IdleNetMbit, &s.IdleQuietMin)
+		Scan(&throttle, &servers, &s.StreamThresholdKiB, &s.StreamLimitKiB, &s.StreamHoldMin,
+			&s.IdleCPUPct, &s.IdleNetKiB, &s.IdleQuietMin)
 	if errors.Is(err, sql.ErrNoRows) {
 		return s, nil
 	}
@@ -72,14 +72,14 @@ func (r *Repo) SetTrafficSettings(s TrafficSettings) error {
 		}
 		servers = sql.NullString{String: string(b), Valid: true}
 	}
-	_, err := r.db.Exec(`INSERT INTO traffic_settings (id, stream_throttle, media_servers, stream_mbit, stream_limit_kib, stream_hold_min,
-		  idle_cpu_pct, idle_net_mbit, idle_quiet_min)
+	_, err := r.db.Exec(`INSERT INTO traffic_settings (id, stream_throttle, media_servers, stream_threshold_kib, stream_limit_kib, stream_hold_min,
+		  idle_cpu_pct, idle_net_kib, idle_quiet_min)
 		VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(id) DO UPDATE SET stream_throttle = excluded.stream_throttle, media_servers = excluded.media_servers,
-		  stream_mbit = excluded.stream_mbit, stream_limit_kib = excluded.stream_limit_kib, stream_hold_min = excluded.stream_hold_min,
-		  idle_cpu_pct = excluded.idle_cpu_pct, idle_net_mbit = excluded.idle_net_mbit, idle_quiet_min = excluded.idle_quiet_min`,
-		boolInt(s.StreamThrottle), servers, s.StreamMbit, s.StreamLimitKiB, s.StreamHoldMin,
-		s.IdleCPUPct, s.IdleNetMbit, s.IdleQuietMin)
+		  stream_threshold_kib = excluded.stream_threshold_kib, stream_limit_kib = excluded.stream_limit_kib, stream_hold_min = excluded.stream_hold_min,
+		  idle_cpu_pct = excluded.idle_cpu_pct, idle_net_kib = excluded.idle_net_kib, idle_quiet_min = excluded.idle_quiet_min`,
+		boolInt(s.StreamThrottle), servers, s.StreamThresholdKiB, s.StreamLimitKiB, s.StreamHoldMin,
+		s.IdleCPUPct, s.IdleNetKiB, s.IdleQuietMin)
 	if err != nil {
 		return fmt.Errorf("SetTrafficSettings: %w", err)
 	}

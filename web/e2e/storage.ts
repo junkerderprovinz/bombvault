@@ -503,7 +503,7 @@ export async function stageStorage(page: Page, width: number, lang = "de"): Prom
     route.fulfill({
       json: {
         ok: true,
-        settings: { enabled: true, mediaServers: ["jellyfin"], mediaServersAuto: false, thresholdMbit: 2, limitKiB: 512, holdMin: 5 },
+        settings: { enabled: true, mediaServers: ["jellyfin"], mediaServersAuto: false, thresholdKiB: 250, limitKiB: 512, holdMin: 5 },
         candidates: [{ name: "jellyfin", image: "jellyfin/jellyfin", hostNetwork: false }],
         streaming: "",
       },

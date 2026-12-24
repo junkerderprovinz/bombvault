@@ -10,7 +10,7 @@ import {
 } from "../../lib/api";
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { placementChanged } from "../../lib/placementEvents";
-import { sizeLimitText } from "../../lib/sizeLimit";
+import { humanBytes } from "../../lib/forecast";
 import { useToast } from "../../lib/toast";
 import { InstanceWindow } from "../../pages/instances/InstanceWindow";
 import { SubCard } from "../../pages/settings/shared";
@@ -327,7 +327,7 @@ export function ToolImportWindow({ hostMountRoot, onClose }: { hostMountRoot: st
                             : t("toolImport.noExcludes")}
                         </span>
                         {s.maxFileSize ? (
-                          <span>{t("files.maxFileSizeSet").replace("{size}", sizeLimitText(s.maxFileSize))}</span>
+                          <span>{t("files.maxFileSizeSet").replace("{size}", humanBytes(s.maxFileSize))}</span>
                         ) : null}
                       </>
                     }

@@ -22,7 +22,7 @@ vi.mock("../../lib/api", async (importOriginal) => {
     getStreaming: () =>
       Promise.resolve({
         ok: true,
-        settings: { enabled, mediaServers, mediaServersAuto: true, thresholdMbit: 2, limitKiB: 512, holdMin: 5 },
+        settings: { enabled, mediaServers, mediaServersAuto: true, thresholdKiB: 250, limitKiB: 512, holdMin: 5 },
         candidates: [
           { name: "jellyfin", image: "jellyfin/jellyfin", hostNetwork: true },
           { name: "plex", image: "plexinc/pms-docker", hostNetwork: false },
@@ -107,6 +107,22 @@ it("frees the servers and the numbers while the throttle is on", async () => {
   await renderCard();
   const numbers = screen.getAllByRole("spinbutton") as HTMLInputElement[];
   expect(numbers.map((n) => n.disabled)).toEqual([false, false, false]);
+});
+
+it("shows both rates in kB/s and takes no rate below what the server accepts", async () => {
+  await renderCard();
+  const threshold = screen.getByRole("spinbutton", { name: en["streaming.threshold"] }) as HTMLInputElement;
+  const limit = screen.getByRole("spinbutton", { name: en["streaming.limit"] }) as HTMLInputElement;
+  const unitOf = (field: HTMLInputElement) => document.getElementById(field.getAttribute("aria-describedby")!)?.textContent;
+  expect([threshold.value, unitOf(threshold)]).toEqual(["250", "kB/s"]);
+  expect([limit.value, unitOf(limit)]).toEqual(["512", "kB/s"]);
+
+  fireEvent.change(limit, { target: { value: "" } });
+  fireEvent.blur(limit);
+  expect(limit.value).toBe("1");
+  fireEvent.change(threshold, { target: { value: "5" } });
+  fireEvent.blur(threshold);
+  expect(threshold.value).toBe("122");
 });
 
 it("switching the throttle on keeps the picked servers automatic", async () => {

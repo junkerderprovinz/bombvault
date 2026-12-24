@@ -73,7 +73,7 @@ describe("a ZFS server", () => {
     await renderServer();
     expect(await screen.findByText("Replica of cache/appdata", { exact: false })).toBeTruthy();
     expect(screen.getByText("root@192.168.1.30:22")).toBeTruthy();
-    expect(screen.getByText("3.1 TB free of 8.0 TB")).toBeTruthy();
+    expect(screen.getByText("3.1 TB free of 8 TB")).toBeTruthy();
     expect(screen.getByText("backup/bombvault-replica/tower/cache/appdata")).toBeTruthy();
     expect(screen.getByText("Replicated 2 hours ago")).toBeTruthy();
   });

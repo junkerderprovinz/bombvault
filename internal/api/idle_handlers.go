@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -20,7 +21,7 @@ func setIdleWait(st *store.Repo, name string, hours int) error {
 // idleView is the card that says when an app counts as idle.
 type idleView struct {
 	CPUPct   int `json:"cpuPct"`
-	NetMbit  int `json:"netMbit"`
+	NetKiB   int `json:"netKiB"`
 	QuietMin int `json:"quietMin"`
 }
 
@@ -28,8 +29,8 @@ func validateIdle(v idleView) error {
 	switch {
 	case v.CPUPct < 1 || v.CPUPct > 3200:
 		return errors.New("the CPU limit for an idle app has to be between 1 and 3200 percent")
-	case v.NetMbit < 1 || v.NetMbit > 10000:
-		return errors.New("the traffic limit for an idle app has to be between 1 and 10000 Mbit/s")
+	case v.NetKiB < minTrafficKiB || v.NetKiB > maxTrafficKiB:
+		return fmt.Errorf("the traffic limit for an idle app has to be between %d and %d kB/s", minTrafficKiB, maxTrafficKiB)
 	case v.QuietMin < 1 || v.QuietMin > 60:
 		return errors.New("the quiet time for an idle app has to be between 1 and 60 minutes")
 	}
@@ -37,11 +38,11 @@ func validateIdle(v idleView) error {
 }
 
 func idleToView(cfg store.TrafficSettings) *idleView {
-	return &idleView{CPUPct: cfg.IdleCPUPct, NetMbit: cfg.IdleNetMbit, QuietMin: cfg.IdleQuietMin}
+	return &idleView{CPUPct: cfg.IdleCPUPct, NetKiB: cfg.IdleNetKiB, QuietMin: cfg.IdleQuietMin}
 }
 
 func applyIdleView(cfg store.TrafficSettings, v idleView) store.TrafficSettings {
-	cfg.IdleCPUPct, cfg.IdleNetMbit, cfg.IdleQuietMin = v.CPUPct, v.NetMbit, v.QuietMin
+	cfg.IdleCPUPct, cfg.IdleNetKiB, cfg.IdleQuietMin = v.CPUPct, v.NetKiB, v.QuietMin
 	return cfg
 }
 

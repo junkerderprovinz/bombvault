@@ -332,7 +332,6 @@ export function CadenceBuilder({
         <div className={`flex flex-wrap items-center gap-3 ${end}`}>
           <span className={subLabel}>{t("cadence.every")}</span>
           <UnitField
-            well
             min={1}
             value={state.intervalDays}
             label={t("cadence.every")}

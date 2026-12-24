@@ -23,7 +23,7 @@ import {
   type AnomalyView,
 } from "../../lib/api";
 import { humanBytes } from "../../lib/forecast";
-import { isolateLtr } from "../../lib/ltrFragments";
+import { isolateLtr, isolateValue } from "../../lib/ltrFragments";
 import { formatMillis, formatTs } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
 import { Rows, SettingRow } from "../storage/rows";
@@ -32,7 +32,7 @@ import { formatNumber } from "../../lib/numberFormat";
 
 function typicalSize(t: TranslateAnomaly, sourceBytes: number, resticMs: number): string {
   return t("anomaly.items.typicalSize")
-    .replace("{size}", isolateLtr(humanBytes(sourceBytes)))
+    .replace("{size}", isolateValue(humanBytes(sourceBytes)))
     .replace("{duration}", isolateLtr(formatMillis(resticMs)));
 }
 
@@ -146,8 +146,8 @@ export function ItemMonitoring({
           <p className="text-xs text-stone-textSub">
             {typical.newDataBytes !== null
               ? t("anomaly.items.typical")
-                  .replace("{size}", isolateLtr(humanBytes(typical.sourceBytes)))
-                  .replace("{newData}", isolateLtr(humanBytes(typical.newDataBytes)))
+                  .replace("{size}", isolateValue(humanBytes(typical.sourceBytes)))
+                  .replace("{newData}", isolateValue(humanBytes(typical.newDataBytes)))
                   .replace("{duration}", isolateLtr(formatMillis(typical.resticMs)))
               : typicalSize(t, typical.sourceBytes, typical.resticMs)}
           </p>

@@ -1,8 +1,6 @@
 // A folder set's size limit is stored in bytes and set in MB or GB, the binary
 // units restic and the rest of the interface count in.
 
-import { formatNumber } from "./numberFormat";
-
 export type SizeUnit = "MB" | "GB";
 
 export const SIZE_UNITS: SizeUnit[] = ["MB", "GB"];
@@ -30,8 +28,3 @@ export function sizeLimitBytes({ value, unit }: SizeLimit): number {
   return n > 0 ? Math.round(n * UNIT_BYTES[unit]) : 0;
 }
 
-/** sizeLimitText writes a limit for a sentence, such as 300 MB. */
-export function sizeLimitText(bytes: number): string {
-  const { value, unit } = sizeLimitParts(bytes);
-  return `${formatNumber(Number(value))} ${unit}`;
-}

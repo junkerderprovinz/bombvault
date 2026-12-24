@@ -100,7 +100,7 @@ it("lists each folder with what was removed, added and changed, and leaves a cel
       .getAllByRole("cell")
       .map((td) => td.textContent);
   expect(cells("data/photos/")).toEqual(["", "1.1 GB", ""]);
-  expect(cells(en["anomaly.changes.rest"])).toEqual(["2.0 MB", "4.0 MB", "31 files"]);
+  expect(cells(en["anomaly.changes.rest"])).toEqual(["2 MB", "4 MB", "31 files"]);
 });
 
 it("says so instead of drawing a table when both backups hold the same files", async () => {

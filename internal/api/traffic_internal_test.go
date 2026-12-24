@@ -102,7 +102,7 @@ func enableThrottle(t *testing.T, st *store.Repo, servers []string) {
 	}
 }
 
-// stream advances plex by 5 MB per poll, well above the 2 Mbit/s default.
+// stream advances plex by 5 MB per poll, well above the 250 KiB/s default.
 func stream(s *Service, d *trafficDocker, from time.Time, polls int) time.Time {
 	at := from
 	for i := range polls {
@@ -361,7 +361,7 @@ func TestStreamingSettingsHandlersRoundTrip(t *testing.T) {
 	h.handleGetStreaming(rec, httptest.NewRequest(http.MethodGet, "/api/settings/streaming", nil))
 	env := decodeEnvelope(t, rec)
 	set := env["settings"].(map[string]any)
-	if set["mediaServersAuto"] != true || set["thresholdMbit"] != float64(2) {
+	if set["mediaServersAuto"] != true || set["thresholdKiB"] != float64(250) {
 		t.Fatalf("defaults = %v", set)
 	}
 	cands := env["candidates"].([]any)
@@ -373,7 +373,7 @@ func TestStreamingSettingsHandlersRoundTrip(t *testing.T) {
 		t.Fatalf("jf = %v, want marked as host network", jf)
 	}
 
-	body, _ := json.Marshal(streamingView{Enabled: true, MediaServers: []string{"db"}, ThresholdMbit: 5, LimitKiB: 300, HoldMin: 2})
+	body, _ := json.Marshal(streamingView{Enabled: true, MediaServers: []string{"db"}, ThresholdKiB: 600, LimitKiB: 300, HoldMin: 2})
 	rec = httptest.NewRecorder()
 	h.handleSetStreaming(rec, jsonReq(http.MethodPut, "/api/settings/streaming", bytes.NewReader(body)))
 	if env := decodeEnvelope(t, rec); env["ok"] != true {
@@ -383,7 +383,7 @@ func TestStreamingSettingsHandlersRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !cfg.StreamThrottle || !slices.Equal(cfg.MediaServers, []string{"db"}) || cfg.StreamMbit != 5 || cfg.StreamLimitKiB != 300 || cfg.StreamHoldMin != 2 {
+	if !cfg.StreamThrottle || !slices.Equal(cfg.MediaServers, []string{"db"}) || cfg.StreamThresholdKiB != 600 || cfg.StreamLimitKiB != 300 || cfg.StreamHoldMin != 2 {
 		t.Fatalf("stored %+v", cfg)
 	}
 }
@@ -392,10 +392,10 @@ func TestStreamingSettingsRejectOutOfRangeValues(t *testing.T) {
 	s, st, _ := newTrafficService(t)
 	h := &Handler{store: st, svc: s}
 	for _, v := range []streamingView{
-		{ThresholdMbit: 0, LimitKiB: 10, HoldMin: 1},
-		{ThresholdMbit: 1, LimitKiB: 0, HoldMin: 1},
-		{ThresholdMbit: 1, LimitKiB: 10, HoldMin: 0},
-		{ThresholdMbit: 1, LimitKiB: 10, HoldMin: 1, MediaServers: []string{" "}},
+		{ThresholdKiB: 121, LimitKiB: 10, HoldMin: 1},
+		{ThresholdKiB: 122, LimitKiB: 0, HoldMin: 1},
+		{ThresholdKiB: 122, LimitKiB: 10, HoldMin: 0},
+		{ThresholdKiB: 122, LimitKiB: 10, HoldMin: 1, MediaServers: []string{" "}},
 	} {
 		body, _ := json.Marshal(v)
 		rec := httptest.NewRecorder()

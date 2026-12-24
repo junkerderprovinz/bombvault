@@ -31,7 +31,7 @@ export interface RunFigures {
   stoppedMs?: number;
 }
 
-/** The figures of a run that are not zero, so a line never says "0 B". */
+/** The figures of a run that are not zero, so a line never says "0 byte". */
 export function runFigures(run: Run): RunFigures {
   const out: RunFigures = {};
   if (run.bytes > 0) out.fresh = run.bytes;

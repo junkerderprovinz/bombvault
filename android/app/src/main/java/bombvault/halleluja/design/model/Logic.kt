@@ -3,6 +3,7 @@ package bombvault.halleluja.design.model
 import bombvault.halleluja.design.engine.AppVersion
 import bombvault.halleluja.design.engine.PhoneRun
 import bombvault.halleluja.design.engine.Run
+import java.text.NumberFormat
 import java.util.Locale
 
 /** What the card at the top of the overview shows. */
@@ -89,12 +90,13 @@ fun keyGroups(key: String): List<String> = key.chunked(8)
 
 fun sizeText(bytes: Long, locale: Locale): String {
     if (bytes < 1024) return "$bytes B"
-    val units = listOf("KB", "MB", "GB", "TB")
+    val units = listOf("kB", "MB", "GB", "TB")
     var value = bytes.toDouble()
     var unit = -1
     while (value >= 1024 && unit < units.lastIndex) {
         value /= 1024
         unit++
     }
-    return String.format(locale, "%.1f %s", value, units[unit])
+    val number = NumberFormat.getInstance(locale).apply { maximumFractionDigits = if (value >= 100) 0 else 1 }
+    return "${number.format(value)} ${units[unit]}"
 }

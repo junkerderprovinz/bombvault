@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math"
 	"net/http"
 	"slices"
 	"strings"
@@ -115,11 +116,24 @@ func (e *settingsExport) UnmarshalJSON(b []byte) error {
 		Settings       map[string]json.RawMessage   `json:"settings"`
 		OffsiteTargets []map[string]json.RawMessage `json:"offsiteTargets"`
 		Destinations   json.RawMessage              `json:"destinations"`
+		// Files from 10.9.5 and before carry both rates in Mbit/s.
+		Streaming struct {
+			ThresholdMbit *int `json:"thresholdMbit"`
+		} `json:"streaming"`
+		Idle struct {
+			NetMbit *int `json:"netMbit"`
+		} `json:"idle"`
 	}
 	if err := json.Unmarshal(b, &probe); err != nil {
 		return err
 	}
 	e.carriesDestinations = probe.Destinations != nil
+	if mbit := probe.Streaming.ThresholdMbit; mbit != nil {
+		e.Streaming.ThresholdKiB = kibFromMbit(*mbit)
+	}
+	if mbit := probe.Idle.NetMbit; mbit != nil {
+		e.Idle.NetKiB = kibFromMbit(*mbit)
+	}
 	_, hasZFS := probe.Settings["zfsEnabled"]
 	e.predatesZFS = !hasZFS
 	_, hasYearly := probe.Settings["retentionKeepYearly"]
@@ -131,6 +145,11 @@ func (e *settingsExport) UnmarshalJSON(b []byte) error {
 		e.targetsPredate.compression = e.targetsPredate.compression || !compression
 	}
 	return nil
+}
+
+// kibFromMbit turns megabits a second into KiB/s.
+func kibFromMbit(mbit int) int {
+	return int(math.Round(float64(mbit) * 125000 / 1024))
 }
 
 // buildSettingsView returns the export's settings block: the user-facing view with
@@ -987,19 +1006,20 @@ func destinationCount(exp settingsExport) *int {
 }
 
 // exportGroups is settingsGroups plus the blocks the file carries beside the
-// settings view. The streaming card is named only when it departs from how
-// the card ships; the integrations name themselves (integrationGroups).
+// settings view. The streaming and idle cards are named only when they depart
+// from how they ship, which was at 2 and 1 Mbit/s up to 10.9.5; the
+// integrations name themselves (integrationGroups).
 func exportGroups(exp settingsExport) []string {
 	groups := settingsGroups(exp.Settings)
 	if v := exp.Streaming; v != nil {
 		d := store.DefaultTrafficSettings()
-		if v.Enabled || !v.MediaServersAuto || v.ThresholdMbit != d.StreamMbit || v.LimitKiB != d.StreamLimitKiB || v.HoldMin != d.StreamHoldMin {
+		if v.Enabled || !v.MediaServersAuto || (v.ThresholdKiB != d.StreamThresholdKiB && v.ThresholdKiB != kibFromMbit(2)) || v.LimitKiB != d.StreamLimitKiB || v.HoldMin != d.StreamHoldMin {
 			groups = append(groups, "streaming")
 		}
 	}
 	if v := exp.Idle; v != nil {
 		d := store.DefaultTrafficSettings()
-		if v.CPUPct != d.IdleCPUPct || v.NetMbit != d.IdleNetMbit || v.QuietMin != d.IdleQuietMin {
+		if v.CPUPct != d.IdleCPUPct || (v.NetKiB != d.IdleNetKiB && v.NetKiB != kibFromMbit(1)) || v.QuietMin != d.IdleQuietMin {
 			groups = append(groups, "idle")
 		}
 	}

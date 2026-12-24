@@ -5,6 +5,7 @@ import { UnitField } from "../../../components/glim-local/UnitField";
 import { Rows, SettingRow } from "../../../components/storage/rows";
 import { useT } from "../../../lib/i18n";
 import { tLtr } from "../../../lib/ltrFragments";
+import { sizeUnit } from "../../../lib/numberFormat";
 import { useDesktopApp } from "../../../lib/usePlatform";
 import { SettingsPortabilityCard } from "../SettingsPortabilityCard";
 import { Card, hueCounter, type SaveState } from "../shared";
@@ -114,7 +115,7 @@ export function SystemPage() {
               min={0}
               value={settings.resticCacheMaxMB}
               label={t("unitFields.cacheLimit")}
-              unit="MB"
+              unit={sizeUnit("megabyte")}
               onChange={(n) => saveNumber("resticCacheMaxMB", n)}
             />
           </SettingRow>
@@ -136,7 +137,7 @@ export function SystemPage() {
               min={0}
               value={settings.backupMemoryMB}
               label={t("unitFields.memory")}
-              unit="MiB"
+              unit={sizeUnit("megabyte")}
               onChange={(n) => saveNumber("backupMemoryMB", n)}
             />
           </SettingRow>

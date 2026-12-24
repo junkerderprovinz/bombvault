@@ -142,7 +142,7 @@ func (s *Service) pollTraffic(ctx context.Context, sr statsReader, now time.Time
 func streamRule(cfg store.TrafficSettings, servers []string) traffic.StreamRule {
 	return traffic.StreamRule{
 		Servers:   servers,
-		Threshold: float64(cfg.StreamMbit) * 1e6 / 8,
+		Threshold: float64(cfg.StreamThresholdKiB) * 1024,
 		Hold:      time.Duration(cfg.StreamHoldMin) * time.Minute,
 	}
 }

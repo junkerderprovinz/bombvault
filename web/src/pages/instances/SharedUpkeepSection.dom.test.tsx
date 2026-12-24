@@ -87,8 +87,8 @@ afterEach(() => {
 describe("SharedUpkeepSection", () => {
   it("says what the repository saves and how its last passes went", async () => {
     await show([owned]);
-    expect(screen.getByText("Holds 3.0 MB. Kept apart, the 2 servers would need 4.0 MB. Saved: 1.0 MB.")).toBeTruthy();
-    expect(screen.getByText("Tower uses 2.0 MB")).toBeTruthy();
+    expect(screen.getByText("Holds 3 MB. Kept apart, the 2 servers would need 4 MB. Saved: 1 MB.")).toBeTruthy();
+    expect(screen.getByText("Tower uses 2 MB")).toBeTruthy();
     expect(screen.getByText(/Kept every backup of Cube/)).toBeTruthy();
     expect(screen.getByText("The check after it found no errors.")).toBeTruthy();
     expect(document.querySelector('[data-new="shared-upkeep"]')).not.toBeNull();

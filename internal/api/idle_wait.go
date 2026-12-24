@@ -504,7 +504,7 @@ func (s *Service) appIdle(ctx context.Context, name string, now time.Time) (bool
 	}
 	rule := traffic.IdleRule{
 		CPUPct: float64(cfg.IdleCPUPct),
-		NetBps: float64(cfg.IdleNetMbit) * 1e6 / 8,
+		NetBps: float64(cfg.IdleNetKiB) * 1024,
 		Quiet:  time.Duration(cfg.IdleQuietMin) * time.Minute,
 	}
 	servers := s.mediaServers(ctx, cfg, now)

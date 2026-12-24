@@ -4429,6 +4429,19 @@ CREATE TABLE IF NOT EXISTS settings_copies (
   print TEXT NOT NULL
 );`,
 	},
+	{
+		// The two rates of traffic_settings in KiB/s, the unit of every other
+		// limit. One Mbit/s is 125000 bytes a second.
+		version:          trafficKiBMigration,
+		name:             "traffic_settings_kib",
+		alreadySatisfied: columnPresent("traffic_settings", "stream_threshold_kib"),
+		sql: `ALTER TABLE traffic_settings ADD COLUMN stream_threshold_kib INTEGER NOT NULL DEFAULT 250;
+ALTER TABLE traffic_settings ADD COLUMN idle_net_kib INTEGER NOT NULL DEFAULT 125;
+UPDATE traffic_settings SET stream_threshold_kib = CAST(ROUND(stream_mbit * 125000 / 1024.0) AS INTEGER),
+  idle_net_kib = CAST(ROUND(idle_net_mbit * 125000 / 1024.0) AS INTEGER);
+ALTER TABLE traffic_settings DROP COLUMN stream_mbit;
+ALTER TABLE traffic_settings DROP COLUMN idle_net_mbit;`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -5453,3 +5466,6 @@ func (r *Repo) DatabaseBornAt() (time.Time, error) {
 // Every later migration counts on above them, because refuseNewerDatabase
 // knows a newer database by its highest number.
 const androidMigrationBase = 1100
+
+// trafficKiBMigration moves the streaming and idle rates to KiB/s.
+const trafficKiBMigration = androidMigrationBase + 10

@@ -1,4 +1,6 @@
 import { useId, useRef, useState } from "react";
+import { componentText } from "@glimstone/core";
+import { RateField } from "@glimstone/react/RateField";
 import { setDeferral, type ActivityPreset, type AtDeadline, type DeferralPatch, type DeferralPolicy, type DeferredBackup } from "../../lib/api";
 import { deferralSentence } from "../../lib/deferral";
 import { useT } from "../../lib/i18n";
@@ -7,7 +9,6 @@ import { useDebouncedSave } from "../../lib/useDebouncedSave";
 import { useReveal } from "../../lib/useReveal";
 import { Card, ToggleRow } from "../../pages/settings/shared";
 import { UnitField } from "../glim-local/UnitField";
-import { RateHint } from "../RateField";
 import { RevealInput } from "../RevealInput";
 import { SelectField } from "../SelectField";
 import { Selector } from "../Selector";
@@ -82,7 +83,7 @@ export function DeferralCard({
   waiting?: DeferredBackup;
   hueIndex: number;
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { push } = useToast();
   const { debouncedSave } = useDebouncedSave();
   const reveal = useReveal();
@@ -215,20 +216,16 @@ export function DeferralCard({
         </div>
         {netOn && (
           <>
-            <SettingRow label={t("unitFields.netKiB")} hint={t("deferral.netKiBHint")} htmlFor={`${uid}-kib`} narrow>
-              <RateHint kib={policy.netKiB} />
-              <UnitField
-                id={`${uid}-kib`}
-                min={1}
-                max={1 << 20}
+            <SettingRow label={t("unitFields.netKiB")} hint={t("deferral.netKiBHint")} narrow>
+              <RateField
+                aria-label={t("unitFields.netKiB")}
                 value={policy.netKiB}
-                label={t("unitFields.netKiB")}
-                unit="KiB/s"
-                onChange={(n) => {
-                  const kib = Math.min(1 << 20, Math.max(1, n));
+                onChange={(kb) => {
+                  const kib = clamp(kb, 1, 1 << 20);
                   setLastKiB(kib);
                   change({ netKiB: kib });
                 }}
+                text={componentText(lang).rateField}
               />
             </SettingRow>
             <SettingRow label={t("unitFields.netMin")} hint={t("deferral.netMinHint")} htmlFor={`${uid}-netmin`} narrow>

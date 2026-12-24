@@ -103,7 +103,7 @@ describe("replica card", () => {
     renderCard();
     expect(await screen.findByText("Replicated 2 hours ago")).toBeTruthy();
     expect(screen.getAllByText(en["zfs.replica.member.ok"])).toHaveLength(2);
-    expect(screen.getByText("Last run 2 hours ago: 118.0 MB sent in 42s.")).toBeTruthy();
+    expect(screen.getByText("Last run 2 hours ago: 118 MB sent in 42s.")).toBeTruthy();
     expect(screen.getByText(en["zfs.replica.volume"])).toBeTruthy();
     expect(screen.getByText("to backup/bombvault-replica/tower/cache/appdata")).toBeTruthy();
   });
@@ -176,7 +176,7 @@ describe("replica card", () => {
     renderCard();
     expect(await screen.findByText("cache/appdata")).toBeTruthy();
     expect(screen.queryAllByText(/^to /)).toHaveLength(0);
-    expect(screen.getByText("+31.0 MB in the last run")).toBeTruthy();
+    expect(screen.getByText("+31 MB in the last run")).toBeTruthy();
   });
 
   it("says a paired instance declined and offers no new request", async () => {

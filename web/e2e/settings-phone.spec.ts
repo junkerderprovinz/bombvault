@@ -726,18 +726,19 @@ test("settings storage on a phone: a repository is one row that opens its own pa
   expect(box && box.x + box.width, "the card runs past the screen").toBeLessThanOrEqual(width + 1);
 });
 
-test("settings storage: an off-site limit in KiB/s shows the rate in MB/s and Mbit/s beside it", async ({ page }, testInfo) => {
+test("settings storage: an off-site limit reads in kB/s or MB/s inside its field", async ({ page }, testInfo) => {
   await openPage(page, testInfo.project.use.viewport!.width, "storage", "Speicherorte");
   const card = page.locator('[data-search-card="Off-site-Bandbreite"]');
   const upload = card.getByRole("spinbutton", { name: "Upload-Limit" });
-  await expect(upload).toHaveAccessibleDescription("≈ 19,5 MB/s (163,8 Mbit/s) KiB/s");
-  await expect(card.getByRole("spinbutton", { name: "Download-Limit" })).toHaveAccessibleDescription("≈ 48,8 MB/s (409,6 Mbit/s) KiB/s");
+  await expect(upload).toHaveValue("19.53");
+  await expect(upload).toHaveAccessibleDescription("MB/s");
 
-  await upload.fill("2048");
-  await expect(upload).toHaveAccessibleDescription("≈ 2,0 MB/s (16,8 Mbit/s) KiB/s");
-  await upload.fill("0");
-  await expect(card.getByText("≈", { exact: false })).toHaveCount(1);
-  await expect(upload).toHaveAccessibleDescription("KiB/s");
+  await upload.fill("0.5");
+  await upload.blur();
+  await expect(upload).toHaveValue("512");
+  await expect(upload).toHaveAccessibleDescription("kB/s");
+  await upload.fill("");
+  await expect(upload).toHaveAttribute("placeholder", "Kein Limit");
 });
 
 test("settings schedules on a phone: the every-N-days field shows three digits beside its steppers", async ({ page }, testInfo) => {

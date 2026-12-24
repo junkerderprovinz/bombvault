@@ -13,6 +13,7 @@ const NOT_DRAWN: Record<string, string[]> = {
   ConfirmDialog: ["glim-modal-close", "glim-modal-extra"],
   IconButton: ["glim-icon-btn-gap"],
   Meter: ["glim-meter-row", "glim-meter-value", "glim-slosh-edge", "glim-slosh-pop-bar"],
+  RateField: ["glim-rate--timetable", "glim-rate-timetable", "glim-rate-timetable-said"],
   Select: ["glim-select-group"],
   useTipBubble: ["glim-bubble-key"],
 };

@@ -89,7 +89,7 @@ vi.mock("../lib/api", async (importOriginal) => {
       return Promise.resolve({ ok: true });
     },
     getStatus: () => Promise.resolve({ ok: true }),
-    getIdle: () => Promise.resolve({ ok: true, settings: { cpuPct: 5, netMbit: 2, quietMin: 5 } }),
+    getIdle: () => Promise.resolve({ ok: true, settings: { cpuPct: 5, netKiB: 250, quietMin: 5 } }),
   };
 });
 

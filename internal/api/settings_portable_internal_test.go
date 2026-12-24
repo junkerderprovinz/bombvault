@@ -1199,8 +1199,8 @@ func TestImportKeepsAdditionalTargetsLeftOnThePrimarySortOrder(t *testing.T) {
 func TestSettingsExportImportCarriesTheStreamingAndIdleCards(t *testing.T) {
 	src, srcStore := newPortableHandler(t, appKeyA)
 	seedSource(t, src, srcStore)
-	want := store.TrafficSettings{StreamThrottle: true, MediaServers: []string{"plex"}, StreamMbit: 6, StreamLimitKiB: 300, StreamHoldMin: 9,
-		IdleCPUPct: 30, IdleNetMbit: 2, IdleQuietMin: 7}
+	want := store.TrafficSettings{StreamThrottle: true, MediaServers: []string{"plex"}, StreamThresholdKiB: 700, StreamLimitKiB: 300, StreamHoldMin: 9,
+		IdleCPUPct: 30, IdleNetKiB: 240, IdleQuietMin: 7}
 	if err := srcStore.SetTrafficSettings(want); err != nil {
 		t.Fatal(err)
 	}
@@ -1227,6 +1227,45 @@ func TestSettingsExportImportCarriesTheStreamingAndIdleCards(t *testing.T) {
 	}
 }
 
+// Version 10.9.5 wrote both rates in Mbit/s, and its defaults were 2 and 1.
+func TestRatesInMbitFromAnOlderSettingsFileAreConverted(t *testing.T) {
+	src, srcStore := newPortableHandler(t, appKeyA)
+	seedSource(t, src, srcStore)
+	body, _ := doExport(t, src, "")
+	older := func(streaming, idle int) []byte {
+		var raw map[string]any
+		if err := json.Unmarshal(body, &raw); err != nil {
+			t.Fatal(err)
+		}
+		s, i := raw["streaming"].(map[string]any), raw["idle"].(map[string]any)
+		delete(s, "thresholdKiB")
+		delete(i, "netKiB")
+		s["thresholdMbit"], i["netMbit"] = streaming, idle
+		b, err := json.Marshal(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+
+	dst, dstStore := newPortableHandler(t, appKeyB)
+	if env := doImport(t, dst, older(8, 10000), "?apply=true"); env["ok"] != true {
+		t.Fatalf("apply failed: %v", env)
+	}
+	got, err := dstStore.TrafficSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.StreamThresholdKiB != 977 || got.IdleNetKiB != 1_220_703 {
+		t.Fatalf("8 and 10000 Mbit/s became %d and %d KiB/s", got.StreamThresholdKiB, got.IdleNetKiB)
+	}
+
+	groups := doImport(t, dst, older(2, 1), "")["summary"].(map[string]any)["settingsGroups"].([]any)
+	if slices.Contains(groups, any("streaming")) || slices.Contains(groups, any("idle")) {
+		t.Fatalf("the preview names cards the older file left at its defaults: %v", groups)
+	}
+}
+
 func TestAFileWithoutTheStreamingAndIdleCardsLeavesThemAlone(t *testing.T) {
 	src, srcStore := newPortableHandler(t, appKeyA)
 	seedSource(t, src, srcStore)
@@ -1240,8 +1279,8 @@ func TestAFileWithoutTheStreamingAndIdleCardsLeavesThemAlone(t *testing.T) {
 	old, _ := json.Marshal(raw)
 
 	dst, dstStore := newPortableHandler(t, appKeyB)
-	kept := store.TrafficSettings{StreamThrottle: true, MediaServers: []string{"jellyfin"}, StreamMbit: 3, StreamLimitKiB: 100, StreamHoldMin: 2,
-		IdleCPUPct: 40, IdleNetMbit: 5, IdleQuietMin: 4}
+	kept := store.TrafficSettings{StreamThrottle: true, MediaServers: []string{"jellyfin"}, StreamThresholdKiB: 366, StreamLimitKiB: 100, StreamHoldMin: 2,
+		IdleCPUPct: 40, IdleNetKiB: 610, IdleQuietMin: 4}
 	if err := dstStore.SetTrafficSettings(kept); err != nil {
 		t.Fatal(err)
 	}

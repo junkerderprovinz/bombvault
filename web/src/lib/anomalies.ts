@@ -17,7 +17,7 @@ import type { BadgeTone } from "../components/Badge";
 import { entryKey, entryPath, kindOfDomain } from "./backupEntry";
 import { dbDumpNameOf, isDbDumpIdentity } from "./dbdump";
 import { humanBytes } from "./forecast";
-import { isolateLtr } from "./ltrFragments";
+import { isolateLtr, isolateValue } from "./ltrFragments";
 import { formatMillis } from "./reltime";
 import { formatNumber, oneDecimal } from "./numberFormat";
 
@@ -233,7 +233,7 @@ function fill(text: string, params: Record<string, string>): string {
 
 // A figure goes into the sentence isolated, or right-to-left prose reorders it.
 function bytes(n: number): string {
-  return isolateLtr(humanBytes(n));
+  return isolateValue(humanBytes(n));
 }
 
 function count(n: number): string {

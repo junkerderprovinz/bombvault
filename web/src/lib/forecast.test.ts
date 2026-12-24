@@ -25,9 +25,9 @@ describe("buildForecastLine", () => {
       resolve
     );
     expect(line).not.toBeNull();
-    expect(line!.growth).toBe("dashboard.forecastGrowth bytes=2.0 GB");
+    expect(line!.growth).toBe("dashboard.forecastGrowth bytes=2 GB");
     expect(line!.projection).toBe("dashboard.forecastFull weeks=20");
-    expect(line!.free).toBe("dashboard.forecastFree bytes=40.0 GB");
+    expect(line!.free).toBe("dashboard.forecastFree bytes=40 GB");
     expect(line!.warn).toBe(false);
   });
 
@@ -36,7 +36,7 @@ describe("buildForecastLine", () => {
       { growthBytesPerWeek: -512 * 1024 * 1024, freeBytes: 40 * GIB },
       resolve
     );
-    expect(line!.growth).toBe("dashboard.forecastShrink bytes=512.0 MB");
+    expect(line!.growth).toBe("dashboard.forecastShrink bytes=512 MB");
     // A shrinking repo never fills the disk.
     expect(line!.projection).toBeNull();
     expect(line!.warn).toBe(false);
@@ -46,7 +46,7 @@ describe("buildForecastLine", () => {
     const line = buildForecastLine({ freeBytes: GIB }, resolve);
     expect(line!.growth).toBeNull();
     expect(line!.projection).toBeNull();
-    expect(line!.free).toBe("dashboard.forecastFree bytes=1.0 GB");
+    expect(line!.free).toBe("dashboard.forecastFree bytes=1 GB");
   });
 
   it("rounds the projection to whole weeks", () => {
@@ -100,19 +100,19 @@ describe("buildForecastLine", () => {
 });
 
 describe("humanBytes", () => {
-  it("formats with a binary unit and one decimal, collapsing non-positives to 0 B", () => {
-    expect(humanBytes(0)).toBe("0 B");
-    expect(humanBytes(-5)).toBe("0 B");
-    expect(humanBytes(512)).toBe("512 B");
-    expect(humanBytes(1536)).toBe("1.5 KB");
-    expect(humanBytes(2 * GIB)).toBe("2.0 GB");
+  it("counts in steps of 1024 with at most one decimal, and shows nothing below zero", () => {
+    expect(humanBytes(0)).toBe("0 byte");
+    expect(humanBytes(-5)).toBe("0 byte");
+    expect(humanBytes(512)).toBe("512 byte");
+    expect(humanBytes(1536)).toBe("1.5 kB");
+    expect(humanBytes(2 * GIB)).toBe("2 GB");
   });
 });
 
 describe("a backend that reports no free space", () => {
   it("keeps the growth and says the free space is unknown, with the reason behind an info bubble", () => {
     const line = buildForecastLine({ growthBytesPerWeek: GIB, capacityUnsupported: true }, resolve);
-    expect(line!.growth).toBe("dashboard.forecastGrowth bytes=1.0 GB");
+    expect(line!.growth).toBe("dashboard.forecastGrowth bytes=1 GB");
     expect(line!.free).toBeNull();
     expect(line!.freeUnknown).toBe("dashboard.forecastFreeUnknown");
     expect(line!.freeUnknownTip).toBe("dashboard.forecastFreeUnknownInfo");

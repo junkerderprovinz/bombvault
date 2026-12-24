@@ -12,7 +12,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { MemoryRouter, useLocation } from "react-router-dom";
 
 import { I18nProvider, en } from "../lib/i18n";
-import { isolateLtr } from "../lib/ltrFragments";
+import { isolateLtr, isolateValue } from "../lib/ltrFragments";
 import { ToastProvider } from "../lib/toast";
 import { AnomalyProvider } from "../lib/useAnomalies";
 import { ANOMALY_CHANGED_EVENT } from "../lib/anomalies";
@@ -350,8 +350,8 @@ describe("the list", () => {
 
     const line = findings()[0]!;
     const short = en["anomaly.short.shrink"]
-      .replace("{current}", isolateLtr("2.0 GB"))
-      .replace("{typical}", isolateLtr("40.0 GB"));
+      .replace("{current}", isolateValue("2 GB"))
+      .replace("{typical}", isolateValue("40 GB"));
     expect(within(line).getByText(short)).toBeTruthy();
     expect(within(line).getAllByText(/plex/)).toHaveLength(1);
 
@@ -360,8 +360,8 @@ describe("the list", () => {
       within(window).getByText(
         en["anomaly.sentence.sourceShrink"]
           .replace("{name}", "plex")
-          .replace("{current}", isolateLtr("2.0 GB"))
-          .replace("{typical}", isolateLtr("40.0 GB"))
+          .replace("{current}", isolateValue("2 GB"))
+          .replace("{typical}", isolateValue("40 GB"))
       )
     ).toBeTruthy();
   });
@@ -668,8 +668,8 @@ describe("a finding's window", () => {
     serve([finding({})]);
     await renderPage();
     const window = await openDetails(findings()[0]!);
-    expect(row(window, en["anomaly.detail.observed"])).toBe(isolateLtr("2.0 GB"));
-    expect(row(window, en["anomaly.detail.expected"])).toBe(isolateLtr("40.0 GB"));
+    expect(row(window, en["anomaly.detail.observed"])).toBe(isolateValue("2 GB"));
+    expect(row(window, en["anomaly.detail.expected"])).toBe(isolateValue("40 GB"));
   });
 
   // The detector measures a rate per second; the window has to say per hour.
@@ -678,7 +678,7 @@ describe("a finding's window", () => {
     await renderPage();
     const window = await openDetails(findings()[0]!);
     expect(within(window).getByText(en["anomaly.detail.more"])).toBeTruthy();
-    expect(row(window, en["anomaly.detail.refRate"])).toBe(isolateLtr("3.5 MB"));
+    expect(row(window, en["anomaly.detail.refRate"])).toBe(isolateValue("3.5 MB"));
   });
 
   // The two projections are independent: one is what BombVault itself writes,
@@ -698,7 +698,7 @@ describe("a finding's window", () => {
     const window = await openDetails(findings()[0]!);
     expect(row(window, en["anomaly.detail.etaGrowth"])).toBe("12 days");
     expect(row(window, en["anomaly.detail.etaFree"])).toBe("6 days");
-    expect(row(window, en["anomaly.detail.slope"])).toBe(isolateLtr("2.0 GB"));
+    expect(row(window, en["anomaly.detail.slope"])).toBe(isolateValue("2 GB"));
   });
 
   it("asks for the item's measurements and draws them where a finding has any", async () => {
@@ -1236,7 +1236,7 @@ describe("monitoring", () => {
     for (const line of sized) expect(line.textContent).not.toContain("{");
     expect(
       screen.getByText(
-        en["anomaly.items.typicalSize"].replace("{size}", isolateLtr("2.0 MB")).replace("{duration}", isolateLtr("4s"))
+        en["anomaly.items.typicalSize"].replace("{size}", isolateValue("2 MB")).replace("{duration}", isolateLtr("4s"))
       )
     ).toBeTruthy();
   });
@@ -1260,7 +1260,7 @@ describe("monitoring", () => {
     await openMonitoring("plex");
     expect(
       screen.getByText(
-        en["anomaly.items.typicalSize"].replace("{size}", isolateLtr("2.0 MB")).replace("{duration}", isolateLtr("359ms"))
+        en["anomaly.items.typicalSize"].replace("{size}", isolateValue("2 MB")).replace("{duration}", isolateLtr("359ms"))
       )
     ).toBeTruthy();
   });
@@ -1312,7 +1312,7 @@ describe("monitoring", () => {
     await openMonitoring("plex");
     expect(
       screen.getByText(
-        en["anomaly.expectation.ceiling"].replace("{family}", en["anomaly.family.newData"]).replace("{bytes}", "1.0 GB")
+        en["anomaly.expectation.ceiling"].replace("{family}", en["anomaly.family.newData"]).replace("{bytes}", "1 GB")
       )
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: en["anomaly.expectation.forget"] })).toBeTruthy();

@@ -6,7 +6,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { I18nProvider, en } from "../../lib/i18n";
-import { isolateLtr } from "../../lib/ltrFragments";
+import { isolateLtr, isolateValue } from "../../lib/ltrFragments";
 import type { AnomalyQuantity, AnomalySeries, AnomalyView } from "../../lib/api";
 
 vi.mock("../../lib/api", async (importOriginal) => {
@@ -93,7 +93,7 @@ describe("with a usual range", () => {
     await show(finding());
     expect(getAnomalyItemSeries).toHaveBeenCalledWith("tg-1");
     expect(parts("band")).toHaveLength(1);
-    expect(screen.getByText(usualRange(en["anomaly.curve.upTo"].replace("{value}", isolateLtr("40.0 MB"))))).toBeTruthy();
+    expect(screen.getByText(usualRange(en["anomaly.curve.upTo"].replace("{value}", isolateValue("40 MB"))))).toBeTruthy();
     expect(screen.getByText(en["anomaly.curve.newData"])).toBeTruthy();
   });
 

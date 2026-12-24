@@ -21,7 +21,7 @@ import {
   worstSeverity,
 } from "./anomalies";
 import { countText, en } from "./i18n";
-import { isolateLtr } from "./ltrFragments";
+import { isolateLtr, isolateValue } from "./ltrFragments";
 import type { TranslationKey } from "./i18n";
 import type { AnomalyView } from "./api";
 
@@ -83,7 +83,7 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
     "new data",
     view({ metric: "new_data", observed: 3 * 1024 ** 3, details: { refBytes: 512 * 1024 ** 2 } }),
     "anomaly.sentence.newData",
-    ["plex", "3.0 GB", "512.0 MB"],
+    ["plex", "3 GB", "512 MB"],
   ],
   [
     "a rewrite",
@@ -93,7 +93,7 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
       details: { sourceBytes: 10 * 1024 ** 3 },
     }),
     "anomaly.sentence.newDataRewrite",
-    ["plex", "8.0 GB", "10.0 GB"],
+    ["plex", "8 GB", "10 GB"],
   ],
   [
     "a rewrite where every file looks new",
@@ -103,13 +103,13 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
       details: { sourceBytes: 10 * 1024 ** 3, allFilesNew: true },
     }),
     "anomaly.sentence.newDataRenamed",
-    ["plex", "8.0 GB", "10.0 GB"],
+    ["plex", "8 GB", "10 GB"],
   ],
   [
     "a repository that matched nothing",
     view({ metric: "new_data_full", observed: 2 * 1024 ** 4 }),
     "anomaly.sentence.newDataFull",
-    ["plex", "2.0 TB"],
+    ["plex", "2 TB"],
   ],
   [
     "a collapsed source",
@@ -120,7 +120,7 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
       details: { collapse: true },
     }),
     "anomaly.sentence.sourceCollapse",
-    ["plex", "1.0 KB", "40.0 GB"],
+    ["plex", "1 kB", "40 GB"],
   ],
   [
     "a draining source",
@@ -131,19 +131,19 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
       details: { drain: true },
     }),
     "anomaly.sentence.sourceDrain",
-    ["plex", "4.0 GB", "40.0 GB"],
+    ["plex", "4 GB", "40 GB"],
   ],
   [
     "a shrunken source",
     view({ metric: "source_bytes_shrink", observed: 20 * 1024 ** 3, expected: 40 * 1024 ** 3 }),
     "anomaly.sentence.sourceShrink",
-    ["plex", "20.0 GB", "40.0 GB"],
+    ["plex", "20 GB", "40 GB"],
   ],
   [
     "a grown source",
     view({ metric: "source_bytes_growth", observed: 90 * 1024 ** 3, expected: 40 * 1024 ** 3 }),
     "anomaly.sentence.sourceGrowth",
-    ["plex", "90.0 GB", "40.0 GB"],
+    ["plex", "90 GB", "40 GB"],
   ],
   [
     "a collapsed dump",
@@ -155,7 +155,7 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
       details: { collapse: true },
     }),
     "anomaly.sentence.dumpCollapse",
-    ["plex", "2.0 KB", "900.0 MB"],
+    ["plex", "2 kB", "900 MB"],
   ],
   [
     "a shrunken dump",
@@ -166,7 +166,7 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
       expected: 900 * 1024 ** 2,
     }),
     "anomaly.sentence.dumpShrink",
-    ["plex", "300.0 MB", "900.0 MB"],
+    ["plex", "300 MB", "900 MB"],
   ],
   [
     "a grown dump",
@@ -177,7 +177,7 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
       expected: 900 * 1024 ** 2,
     }),
     "anomaly.sentence.dumpGrowth",
-    ["plex", "4.0 GB", "900.0 MB"],
+    ["plex", "4 GB", "900 MB"],
   ],
   [
     "a collapsed file count",
@@ -310,7 +310,7 @@ const CASES: [string, AnomalyView, TranslationKey, string[]][] = [
       details: { freeBytes: 30 * 1024 ** 3 },
     }),
     "anomaly.sentence.capacityLow",
-    ["Containers", "30.0 GB", "4"],
+    ["Containers", "30 GB", "4"],
   ],
   [
     "a metric this build does not know",
@@ -359,17 +359,17 @@ describe("anomalySentence", () => {
     expect(anomalySentence(dump, t, "en")).toBe(
       en["anomaly.sentence.dumpShrink"]
         .replace("{name}", "plex")
-        .replace("{current}", isolateLtr("1.0 KB"))
-        .replace("{typical}", isolateLtr("1.0 GB"))
+        .replace("{current}", isolateValue("1 kB"))
+        .replace("{typical}", isolateValue("1 GB"))
     );
   });
 
-  // In Arabic or Hebrew prose "4.0 GB" would otherwise show as "GB 4.0".
+  // In Arabic or Hebrew prose "4 GB" would otherwise show as "GB 4".
   it("keeps each figure in one piece inside right-to-left prose", () => {
     const shrink = view({ metric: "source_bytes_shrink", observed: 1024, expected: 1024 ** 3 });
     const sentence = anomalySentence(shrink, t, "en");
-    expect(sentence).toContain(isolateLtr("1.0 KB"));
-    expect(sentence).toContain(isolateLtr("1.0 GB"));
+    expect(sentence).toContain(isolateValue("1 kB"));
+    expect(sentence).toContain(isolateValue("1 GB"));
     const files = view({ metric: "source_files_shrink", observed: 0, expected: 2057 });
     expect(anomalySentence(files, t, "en")).toContain(isolateLtr("2,057"));
   });
@@ -380,7 +380,7 @@ describe("anomalySentence", () => {
       const files = view({ metric: "source_files_shrink", observed: 9000, expected: 12000 });
       expect(anomalySentence(files, t, "de")).toContain(isolateLtr("12.000"));
       const shrink = view({ metric: "source_bytes_shrink", observed: 1024, expected: 1024 ** 3 });
-      expect(anomalySentence(shrink, t, "de")).toContain(isolateLtr("1,0 GB"));
+      expect(anomalySentence(shrink, t, "de")).toContain(isolateValue("1\u00a0GB"));
     } finally {
       vi.unstubAllGlobals();
     }
@@ -644,8 +644,8 @@ describe("anomalyDeviation", () => {
     expect(anomalyDeviation(a, t, "en")).toEqual({
       figure: isolateLtr(en["anomaly.curve.times"].replace("{n}", "30")),
       versus: en["anomaly.curve.atMost"]
-        .replace("{current}", isolateLtr("12.0 GB"))
-        .replace("{typical}", isolateLtr("409.6 MB")),
+        .replace("{current}", isolateValue("12 GB"))
+        .replace("{typical}", isolateValue("410 MB")),
     });
   });
 
@@ -653,7 +653,7 @@ describe("anomalyDeviation", () => {
     const shrunk = view({ metric: "source_bytes_shrink", observed: 2 * GB, expected: 16 * GB });
     expect(anomalyDeviation(shrunk, t, "en")?.figure).toBe(isolateLtr("-88%"));
     expect(anomalyDeviation(shrunk, t, "en")?.versus).toBe(
-      en["anomaly.curve.about"].replace("{current}", isolateLtr("2.0 GB")).replace("{typical}", isolateLtr("16.0 GB"))
+      en["anomaly.curve.about"].replace("{current}", isolateValue("2 GB")).replace("{typical}", isolateValue("16 GB"))
     );
     const grown = view({ metric: "source_bytes_growth", observed: 12 * GB, expected: 10 * GB });
     expect(anomalyDeviation(grown, t, "en")?.figure).toBe(isolateLtr("+20%"));

@@ -3,13 +3,14 @@
 // to this disk. So a source card leads with its last result and not with a
 // live probe, and removing a source touches neither repository.
 import { useState, type CSSProperties } from "react";
+import { componentText } from "@glimstone/core";
+import { RateField } from "@glimstone/react/RateField";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
 import { InfoBubble } from "../../components/InfoBubble";
 import { EXACT_CADENCE_MODES } from "../../components/CadenceBuilder";
 import { PlanButton } from "../../components/PlanButton";
-import { RateField } from "../../components/RateField";
 import { SelectField } from "../../components/SelectField";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { TestButton, VerdictLine } from "../../components/TestButton";
@@ -212,6 +213,7 @@ export function PullDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { lang } = useT();
   const { push } = useToast();
   const [name, setName] = useState(initial?.name ?? "");
   const [repo, setRepo] = useState(initial?.repo ?? "");
@@ -365,13 +367,12 @@ export function PullDialog({
           <PlanButton label={t("pull.cadence")} value={cadence} onChange={setCadence} modes={EXACT_CADENCE_MODES} />
         </div>
 
-        <SettingRow label={t("pull.limitDownload")} htmlFor="bv-pull-limit">
+        <SettingRow label={t("pull.limitDownload")}>
           <RateField
-            id="bv-pull-limit"
-            min={0}
+            aria-label={t("pull.limitDownload")}
             value={limitDownload}
-            onChange={(e) => setLimitDownload(Math.max(0, parseInt(e.target.value, 10) || 0))}
-            className={inputCls}
+            onChange={setLimitDownload}
+            text={componentText(lang).rateField}
           />
         </SettingRow>
       </Rows>

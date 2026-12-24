@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { componentText } from "@glimstone/core";
 import { getSettings, type OffsiteDomain, type Settings } from "../../lib/api";
 import { useT } from "../../lib/i18n";
+import { humanRate } from "../../lib/numberFormat";
 import { DOMAIN_LABEL } from "../../lib/storageLocations";
 import { Card } from "../../pages/settings/shared";
 import { cadenceLabel } from "../ScheduleBadge";
@@ -24,7 +26,7 @@ const SCHEDULE: Record<OffsiteDomain, keyof Settings> = {
  * schedule, so the times are shown here and set with the schedules.
  */
 export function CopyCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: number }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { location, can, save, follow, busy } = edit;
   const [settings, setSettings] = useState<Settings | null>(null);
   const copies = location.sections.filter((section) => section.use === "copy");
@@ -48,6 +50,7 @@ export function CopyCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: num
     return schedule ? cadenceLabel(schedule, t) : t("storage.copy.afterBackup");
   }
 
+  const limitText = (kib: number) => (kib > 0 ? humanRate(kib) : componentText(lang).rateField.none);
   const limits: { key: "limitUpload" | "limitDownload"; label: "storage.copy.upload" | "storage.copy.download" }[] = [
     { key: "limitUpload", label: "storage.copy.upload" },
     { key: "limitDownload", label: "storage.copy.download" },
@@ -82,7 +85,7 @@ export function CopyCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: num
               {can(key) ? (
                 <NumberSetting label={t(label)} value={value} disabled={busy} rate onCommit={(n) => void save(key === "limitUpload" ? { limitUpload: n } : { limitDownload: n })} />
               ) : (
-                <span className="text-sm tabular-nums text-stone-textSub">{value}</span>
+                <span className="text-sm tabular-nums text-stone-textSub">{limitText(value)}</span>
               )}
             </SettingRow>
           );
@@ -92,8 +95,8 @@ export function CopyCard({ edit, hueIndex }: { edit: LocationEdit; hueIndex: num
           setting="limits"
           describe={(section) =>
             t("storage.copy.ownLimits")
-              .replace("{up}", String(section.limitUpload))
-              .replace("{down}", String(section.limitDownload))
+              .replace("{up}", limitText(section.limitUpload))
+              .replace("{down}", limitText(section.limitDownload))
           }
           onFollow={follow}
           busy={busy}

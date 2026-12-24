@@ -18,7 +18,7 @@ import {
 import { getAnomalyItemSeries, type AnomalySeries, type AnomalyView } from "../../lib/api";
 import { humanBytes } from "../../lib/forecast";
 import { useT, type TranslationKey } from "../../lib/i18n";
-import { isolateLtr } from "../../lib/ltrFragments";
+import { isolateLtr, isolateValue } from "../../lib/ltrFragments";
 import { formatMillis } from "../../lib/reltime";
 import { formatNumber } from "../../lib/numberFormat";
 import { dateLocale } from "../../lib/dateLocale";
@@ -61,7 +61,7 @@ function titleKey({ series, quantity }: CurveSource): TranslationKey {
 function formatValue(quantity: CurveQuantity, value: number): string {
   if (quantity === "resticMs") return isolateLtr(formatMillis(value));
   if (quantity === "sourceFiles") return isolateLtr(formatNumber(Math.round(value)));
-  return isolateLtr(humanBytes(value));
+  return isolateValue(humanBytes(value));
 }
 
 function shortDate(unix: number): string {

@@ -36,7 +36,7 @@ describe("RestoreProgress", () => {
   it("counts the bytes of a dump being imported", () => {
     renderBanner({ prog: importing(5_242_880) });
     expect(document.body.textContent).toContain(
-      en["activityLog.lineImportingItem"].replace("{name}", "immich_postgres").replace("{bytes}", "5.0 MB")
+      en["activityLog.lineImportingItem"].replace("{name}", "immich_postgres").replace("{bytes}", "5 MB")
     );
   });
 

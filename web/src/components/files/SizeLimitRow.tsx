@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { useT } from "../../lib/i18n";
+import { sizeUnit } from "../../lib/numberFormat";
 import { SIZE_UNITS, type SizeLimit } from "../../lib/sizeLimit";
 import { NumberField } from "../NumberField";
 import { SelectField } from "../SelectField";
@@ -11,7 +12,7 @@ export function SizeLimitRow({ value, onChange }: { value: SizeLimit; onChange: 
   const id = useId();
   return (
     <SettingRow label={t("files.maxFileSize")} hint={t("files.maxFileSizeHint")} htmlFor={id} newId="files-size-limit">
-      <span className="glim-rate glim-rate-pick">
+      <span className="glim-unit glim-unit-pick">
         <NumberField
           id={id}
           wrapperClassName="w-full"
@@ -19,12 +20,12 @@ export function SizeLimitRow({ value, onChange }: { value: SizeLimit; onChange: 
           min={0}
           value={value.value}
           onChange={(e) => onChange({ ...value, value: e.target.value })}
-          className="w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus glim-rate-input"
+          className="w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-sm text-stone-text glim-field-focus glim-unit-input"
         />
-        <span className="glim-rate-unit">
+        <span className="glim-unit-name">
           <SelectField
             label={t("files.maxFileSize")}
-            options={SIZE_UNITS.map((unit) => ({ value: unit, label: unit }))}
+            options={SIZE_UNITS.map((unit) => ({ value: unit, label: sizeUnit(unit === "GB" ? "gigabyte" : "megabyte") }))}
             value={value.unit}
             onChange={(unit) => onChange({ ...value, unit })}
             className="rounded-control px-1.5 py-0.5"

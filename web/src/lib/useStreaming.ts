@@ -8,7 +8,7 @@ const DEBOUNCE_MS = 800;
 // The card shows who streams right now, so it asks again while it is open.
 const POLL_MS = 15000;
 
-export type StreamingNumberKey = "thresholdMbit" | "limitKiB" | "holdMin";
+export type StreamingNumberKey = "thresholdKiB" | "limitKiB" | "holdMin";
 
 /**
  * useStreaming holds the settings that let off-site copies give way to a

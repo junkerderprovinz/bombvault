@@ -289,7 +289,7 @@ describe("DatabaseDumpRow", () => {
 
   it("says how much the last dump held", () => {
     renderRow({ lastDbDump: { at: 1_700_000_000, status: "success", bytes: 5_242_880, error: "" } });
-    expect(screen.getByText(/5\.0 MB/)).toBeTruthy();
+    expect(screen.getByText(/5 MB/)).toBeTruthy();
     expect(document.body.textContent).not.toContain("{result}");
     expect(document.body.textContent).not.toContain("{when}");
   });

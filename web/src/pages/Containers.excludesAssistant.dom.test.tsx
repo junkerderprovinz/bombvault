@@ -131,8 +131,8 @@ describe("exclusion assistant size presentation", () => {
     expect(screen.queryByText("5.3 GB")).toBeNull();
 
     // The finished row is a plain size, with no hedge bolted onto it.
-    const exact = screen.getByText("1.0 MB");
-    expect(exact.textContent).toBe("1.0 MB");
+    const exact = screen.getByText("1 MB");
+    expect(exact.textContent).toBe("1 MB");
     expect(exact.getAttribute("title")).toBeNull();
 
     // The caveat may not be the least legible text in its own row: both figures
@@ -290,7 +290,7 @@ describe("exclusion assistant size presentation", () => {
     // line must carry a rendered timestamp, not an empty placeholder.
     const when = new Date("2026-08-01T10:00:00Z").toLocaleString(dateLocale());
     expect(screen.getByText(`Sizes come from the backup of ${when}, so they are exact.`)).toBeTruthy();
-    expect(screen.getByText("2.0 MB")).toBeTruthy();
+    expect(screen.getByText("2 MB")).toBeTruthy();
     expect(screen.queryByText(/at least/)).toBeNull();
   });
 
@@ -317,7 +317,7 @@ describe("exclusion assistant size presentation", () => {
     });
 
     expect(suggestCalls).toEqual([undefined, "live"]);
-    expect(screen.getByText("1.0 KB")).toBeTruthy();
+    expect(screen.getByText("1 kB")).toBeTruthy();
     expect(screen.queryByText("Could not finish reading the backup index.")).toBeNull();
 
     // …and it must not then claim the container has never been backed up. The

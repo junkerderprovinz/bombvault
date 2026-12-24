@@ -1,5 +1,5 @@
-// Stands in for GlimStone's UnitField until the package ships it.
 import { useId } from "react";
+import { NumberField as GlimNumberField } from "@glimstone/react/NumberField";
 import { NumberField, type NumberFieldProps } from "../NumberField";
 
 /**
@@ -14,15 +14,15 @@ export function UnitInput({
 }: Omit<NumberFieldProps, "wrapperClassName"> & { unit?: string }) {
   const unitId = useId();
   return (
-    <span className="glim-rate">
+    <span className="glim-unit">
       <NumberField
         {...rest}
         aria-describedby={[describedBy, unit && unitId].filter(Boolean).join(" ") || undefined}
         wrapperClassName="w-full"
-        className={`${className} w-full glim-rate-input`}
+        className={`${className} w-full glim-unit-input`}
       />
       {unit && (
-        <span id={unitId} className="glim-rate-unit">
+        <span id={unitId} className="glim-unit-name">
           {unit}
         </span>
       )}
@@ -30,9 +30,8 @@ export function UnitInput({
   );
 }
 
-const FIELD = "rounded-control px-3 py-1.5 text-sm text-stone-text disabled:bg-off disabled:text-off";
-
-/** A whole number with its unit, for a value that is kept as a number. */
+/** A whole number with its unit, for a value that is kept as a number. It is as
+ *  wide as a RateField, with or without a unit, so a card's fields line up. */
 export function UnitField({
   value,
   onChange,
@@ -42,7 +41,6 @@ export function UnitField({
   unit,
   id,
   disabled,
-  well = false,
 }: {
   value: number;
   onChange: (next: number) => void;
@@ -52,11 +50,9 @@ export function UnitField({
   unit?: string;
   id?: string;
   disabled?: boolean;
-  /** Set where the field stands on a lighter surface than the card. */
-  well?: boolean;
 }) {
   return (
-    <UnitInput
+    <GlimNumberField
       id={id}
       value={value}
       min={min}
@@ -64,7 +60,7 @@ export function UnitField({
       disabled={disabled}
       aria-label={label}
       unit={unit}
-      className={`${FIELD} ${well ? "bg-stone-surface3 glim-field-focus-well" : "bg-stone-surface2 glim-field-focus"}`}
+      className="w-36 pointer-coarse:w-46"
       onChange={(e) => {
         const next = parseInt(e.currentTarget.value, 10);
         // An empty box is a number still being typed.

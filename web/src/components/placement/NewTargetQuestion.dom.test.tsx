@@ -52,7 +52,7 @@ describe("the new target question", () => {
   it("gives the size when the sources were measured", async () => {
     fake.reply("getNewTargetPreview", { ok: true, preview: targetPreview({ bytes: 5 * 1024 ** 3 }) });
     askWith();
-    expect((await screen.findByRole("dialog")).textContent).toContain("Size: up to 5.0 GB");
+    expect((await screen.findByRole("dialog")).textContent).toContain("Size: up to 5 GB");
   });
 
   it("asks about the whole history when a target moves", async () => {

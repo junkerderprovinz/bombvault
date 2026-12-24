@@ -11,13 +11,20 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
+// The rates from which a media server streams and an app is busy lie between
+// one and ten thousand megabits a second.
+const (
+	minTrafficKiB = 122
+	maxTrafficKiB = 1_220_703
+)
+
 // streamingView is the "Streaming first" card. Saved with MediaServersAuto,
 // the media servers go back to being chosen by image name.
 type streamingView struct {
 	Enabled          bool     `json:"enabled"`
 	MediaServers     []string `json:"mediaServers"`
 	MediaServersAuto bool     `json:"mediaServersAuto"`
-	ThresholdMbit    int      `json:"thresholdMbit"`
+	ThresholdKiB     int      `json:"thresholdKiB"`
 	LimitKiB         int      `json:"limitKiB"`
 	HoldMin          int      `json:"holdMin"`
 }
@@ -37,7 +44,7 @@ func streamingToView(cfg store.TrafficSettings) *streamingView {
 		Enabled:          cfg.StreamThrottle,
 		MediaServers:     cfg.MediaServers,
 		MediaServersAuto: cfg.MediaServers == nil,
-		ThresholdMbit:    cfg.StreamMbit,
+		ThresholdKiB:     cfg.StreamThresholdKiB,
 		LimitKiB:         cfg.StreamLimitKiB,
 		HoldMin:          cfg.StreamHoldMin,
 	}
@@ -49,7 +56,7 @@ func applyStreamingView(cfg store.TrafficSettings, v streamingView) store.Traffi
 	if v.MediaServersAuto {
 		cfg.MediaServers = nil
 	}
-	cfg.StreamMbit = v.ThresholdMbit
+	cfg.StreamThresholdKiB = v.ThresholdKiB
 	cfg.StreamLimitKiB = v.LimitKiB
 	cfg.StreamHoldMin = v.HoldMin
 	return cfg
@@ -57,10 +64,10 @@ func applyStreamingView(cfg store.TrafficSettings, v streamingView) store.Traffi
 
 func validateStreaming(v streamingView) error {
 	switch {
-	case v.ThresholdMbit < 1 || v.ThresholdMbit > 10000:
-		return errors.New("the streaming threshold has to be between 1 and 10000 Mbit/s")
+	case v.ThresholdKiB < minTrafficKiB || v.ThresholdKiB > maxTrafficKiB:
+		return fmt.Errorf("the streaming threshold has to be between %d and %d kB/s", minTrafficKiB, maxTrafficKiB)
 	case v.LimitKiB < 1 || v.LimitKiB > 10_000_000:
-		return errors.New("the upload limit while streaming has to be between 1 and 10000000 KiB/s")
+		return errors.New("the upload limit while streaming has to be between 1 and 10000000 kB/s")
 	case v.HoldMin < 1 || v.HoldMin > maxStreamHoldMin:
 		return fmt.Errorf("the wait after a stream has to be between 1 and %d minutes", maxStreamHoldMin)
 	case len(v.MediaServers) > 200:
@@ -106,7 +113,7 @@ func (h *Handler) handleGetStreaming(w http.ResponseWriter, r *http.Request) {
 			Enabled:          cfg.StreamThrottle,
 			MediaServers:     servers,
 			MediaServersAuto: cfg.MediaServers == nil,
-			ThresholdMbit:    cfg.StreamMbit,
+			ThresholdKiB:     cfg.StreamThresholdKiB,
 			LimitKiB:         cfg.StreamLimitKiB,
 			HoldMin:          cfg.StreamHoldMin,
 		},

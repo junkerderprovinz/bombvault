@@ -228,14 +228,14 @@ func TestIdleSettingsHandlersRoundTripAndRefuseNonsense(t *testing.T) {
 		h.handleSetIdle(rec, jsonReq(http.MethodPut, "/api/settings/idle", bytes.NewReader(body)))
 		return decodeEnvelope(t, rec)
 	}
-	if env := put(idleView{CPUPct: 20, NetMbit: 3, QuietMin: 5}); env["ok"] != true {
+	if env := put(idleView{CPUPct: 20, NetKiB: 400, QuietMin: 5}); env["ok"] != true {
 		t.Fatalf("save failed: %v", env)
 	}
 	cfg, _ := st.TrafficSettings()
-	if cfg.IdleCPUPct != 20 || cfg.IdleNetMbit != 3 || cfg.IdleQuietMin != 5 || cfg.StreamMbit != 2 {
+	if cfg.IdleCPUPct != 20 || cfg.IdleNetKiB != 400 || cfg.IdleQuietMin != 5 || cfg.StreamThresholdKiB != 250 {
 		t.Fatalf("stored %+v", cfg)
 	}
-	for _, bad := range []idleView{{CPUPct: 0, NetMbit: 1, QuietMin: 1}, {CPUPct: 1, NetMbit: 0, QuietMin: 1}, {CPUPct: 1, NetMbit: 1, QuietMin: 61}} {
+	for _, bad := range []idleView{{CPUPct: 0, NetKiB: 125, QuietMin: 1}, {CPUPct: 1, NetKiB: 121, QuietMin: 1}, {CPUPct: 1, NetKiB: 125, QuietMin: 61}} {
 		if env := put(bad); env["ok"] != false {
 			t.Fatalf("%+v accepted", bad)
 		}

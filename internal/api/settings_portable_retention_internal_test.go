@@ -35,8 +35,8 @@ func TestSettingsExportImportCarriesRetentionCompressionTrafficAndIntegrationsTo
 		t.Fatal(err)
 	}
 
-	traffic := store.TrafficSettings{StreamThrottle: true, MediaServers: []string{"plex"}, StreamMbit: 6, StreamLimitKiB: 300, StreamHoldMin: 9,
-		IdleCPUPct: 30, IdleNetMbit: 2, IdleQuietMin: 7}
+	traffic := store.TrafficSettings{StreamThrottle: true, MediaServers: []string{"plex"}, StreamThresholdKiB: 700, StreamLimitKiB: 300, StreamHoldMin: 9,
+		IdleCPUPct: 30, IdleNetKiB: 240, IdleQuietMin: 7}
 	if err := srcStore.SetTrafficSettings(traffic); err != nil {
 		t.Fatal(err)
 	}

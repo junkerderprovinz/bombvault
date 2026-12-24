@@ -519,7 +519,7 @@ describe("the actions of the corner", () => {
     await press(corner().getByRole("button", { name: en["containers.backupNow"] }));
     await waitFor(() => expect(backupNow).toHaveBeenCalled());
     progress({ key: "container:immich", phase: "backup", stage: "dbdump", bytes: 5_242_880, percent: 0, active: true });
-    expect(whyHeld()).toContain("5.0 MB");
+    expect(whyHeld()).toContain("5 MB");
   });
 
   it.each([

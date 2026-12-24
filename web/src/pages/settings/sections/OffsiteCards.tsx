@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
+import { componentText } from "@glimstone/core";
+import { RateField } from "@glimstone/react/RateField";
 import { replicateOffsite, testOffsite } from "../../../lib/api";
 import type { OffsiteDomain } from "../../../lib/useOffsiteTargets";
-import { RateField } from "../../../components/RateField";
 import { DomainGlyph, Rows, SettingRow } from "../../../components/storage/rows";
 import { OffsiteWizard } from "../../../components/OffsiteWizard";
 import { OffsiteLocationInput, type LocationField } from "../../../components/placement/OffsiteLocationInput";
@@ -157,7 +158,7 @@ function CopyRow({
 /** OffsiteCards hold every section's off-site copy and the limits all copies
  *  share. */
 export function OffsiteCards({ nextHue }: { nextHue: () => number }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { settings, setSettings, savedBaseline, allTargets, save, debouncedSave, autoSaveToggle, fieldBusy, fieldShake } = useSettings();
 
   const [, setOffsiteSaveState] = useState<SaveState>("idle");
@@ -302,17 +303,15 @@ export function OffsiteCards({ nextHue }: { nextHue: () => number }) {
               ["offsiteLimitUpload", "settings.limitUpload"],
               ["offsiteLimitDownload", "settings.limitDownload"],
             ] as const).map(([key, label]) => (
-              <SettingRow key={key} label={t(label)} htmlFor={`offsite-${key}`}>
+              <SettingRow key={key} label={t(label)}>
                 <RateField
-                  id={`offsite-${key}`}
-                  min={0}
+                  aria-label={t(label)}
                   value={settings[key]}
-                  onChange={(e) => {
-                    const n = Math.max(0, parseInt(e.target.value, 10) || 0);
-                    setSettings((prev) => (prev ? { ...prev, [key]: n } : prev));
-                    debouncedSave(key, () => void save({ [key]: n } as Partial<Settings>, setLimSaveState, setLimSaveError));
+                  onChange={(kb) => {
+                    setSettings((prev) => (prev ? { ...prev, [key]: kb } : prev));
+                    debouncedSave(key, () => void save({ [key]: kb } as Partial<Settings>, setLimSaveState, setLimSaveError));
                   }}
-                  className="rounded-control bg-stone-surface2 text-stone-text text-sm px-3 py-1.5 glim-field-focus"
+                  text={componentText(lang).rateField}
                 />
               </SettingRow>
             ))}

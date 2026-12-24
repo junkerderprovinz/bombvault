@@ -103,7 +103,7 @@ const STREAMING: StreamingSettings = {
   enabled: false,
   mediaServers: [],
   mediaServersAuto: true,
-  thresholdMbit: 2,
+  thresholdKiB: 250,
   limitKiB: 512,
   holdMin: 5,
 };
@@ -182,7 +182,7 @@ describe("the list", () => {
     expect(within(row("Local")).getByText("90 GB of 100 GB free")).toBeTruthy();
     expect(within(row("Local")).queryByText(/Size unknown/)).toBeNull();
     const b2 = row("B2");
-    expect(within(b2).getByText("2.0 GB · Size unknown")).toBeTruthy();
+    expect(within(b2).getByText("2 GB · Size unknown")).toBeTruthy();
     expect(within(b2).queryByRole("meter")).toBeNull();
     expect(
       within(b2).getByLabelText('This storage location does not report how big it is. That is why the "full" line is missing.')

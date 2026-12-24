@@ -109,6 +109,17 @@ it("keeps a number typed out of range inside the server's limits", async () => {
   expect(saved.at(-1)?.retryMin).toBe(5);
 });
 
+it("keeps the traffic check on while its rate is emptied", async () => {
+  await show(<DeferralCard name="game" initial={{ ...DEFAULT_DEFERRAL, netKiB: 2048 }} hueIndex={0} />);
+  const rate = screen.getByRole("spinbutton", { name: en["unitFields.netKiB"] }) as HTMLInputElement;
+  expect(rate.value).toBe("2");
+  await act(async () => {
+    fireEvent.change(rate, { target: { value: "" } });
+  });
+  await leave();
+  expect(saved.at(-1)?.netKiB).toBe(1);
+});
+
 it("says when a waiting backup is tried again and what happens at its deadline", async () => {
   const now = Math.floor(Date.now() / 1000);
   const waiting: DeferredBackup = {

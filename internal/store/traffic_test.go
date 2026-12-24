@@ -23,7 +23,7 @@ func TestTrafficSettingsStartAtTheDefaults(t *testing.T) {
 
 func TestTrafficSettingsRoundTrip(t *testing.T) {
 	r := newRepo(t)
-	want := store.TrafficSettings{StreamThrottle: true, MediaServers: []string{"plex", "jellyfin"}, StreamMbit: 8, StreamLimitKiB: 256, StreamHoldMin: 10}
+	want := store.TrafficSettings{StreamThrottle: true, MediaServers: []string{"plex", "jellyfin"}, StreamThresholdKiB: 977, StreamLimitKiB: 256, StreamHoldMin: 10}
 	if err := r.SetTrafficSettings(want); err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +82,7 @@ func TestIdleWaitHoursAreKeptPerTargetAndZeroSwitchesThemOff(t *testing.T) {
 func TestIdleSettingsRoundTrip(t *testing.T) {
 	r := newRepo(t)
 	s := store.DefaultTrafficSettings()
-	s.IdleCPUPct, s.IdleNetMbit, s.IdleQuietMin = 25, 4, 10
+	s.IdleCPUPct, s.IdleNetKiB, s.IdleQuietMin = 25, 490, 10
 	if err := r.SetTrafficSettings(s); err != nil {
 		t.Fatal(err)
 	}
@@ -90,7 +90,7 @@ func TestIdleSettingsRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.IdleCPUPct != 25 || got.IdleNetMbit != 4 || got.IdleQuietMin != 10 {
+	if got.IdleCPUPct != 25 || got.IdleNetKiB != 490 || got.IdleQuietMin != 10 {
 		t.Fatalf("got %+v", got)
 	}
 }

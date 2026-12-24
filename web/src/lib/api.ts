@@ -3290,13 +3290,18 @@ export interface PrimaryRemoteConfig {
   credsRef: string;
 }
 
+/** The slowest and the fastest send rate, in KiB/s, the server measures a media
+ *  server and an idle app against. */
+export const MIN_TRAFFIC_KIB = 122;
+export const MAX_TRAFFIC_KIB = 1220703;
+
 /** The "Streaming first" card. Saved with mediaServersAuto, the media
  *  servers go back to being picked by image name. */
 export interface StreamingSettings {
   enabled: boolean;
   mediaServers: string[];
   mediaServersAuto: boolean;
-  thresholdMbit: number;
+  thresholdKiB: number;
   limitKiB: number;
   holdMin: number;
 }
@@ -4645,10 +4650,10 @@ export async function getScheduleWaiting(): Promise<IdleWait[]> {
 }
 
 /** When an app that is no media server counts as idle: CPU below cpuPct
- *  percent of a core and traffic below netMbit, for quietMin minutes. */
+ *  percent of a core and traffic below netKiB, for quietMin minutes. */
 export interface IdleSettings {
   cpuPct: number;
-  netMbit: number;
+  netKiB: number;
   quietMin: number;
 }
 

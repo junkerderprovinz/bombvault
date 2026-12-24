@@ -589,7 +589,7 @@ export function RunDetailSheet({ run, open, onClose, windowed = false, onRestore
 
   // A fact without a value is left out rather than shown as a dash. A run
   // that wrote no snapshot has no volume and no id, and a run still going has
-  // no duration yet. A real zero-byte backup keeps its "0 B".
+  // no duration yet. A real zero-byte backup keeps its zero.
   const hasSnapshot = run.snapshotId !== "";
   const duration = run.finishedAt != null ? formatDuration(run.finishedAt - run.startedAt) : "";
   const facts = [

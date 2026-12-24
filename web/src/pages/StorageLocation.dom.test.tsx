@@ -271,7 +271,7 @@ describe("a destination", () => {
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Storage Box");
     expect(await screen.findByText("Hetzner Storage Box · Used by Containers and Flash")).toBeTruthy();
-    expect(screen.getByText("268.0 GB of 1.0 TB")).toBeTruthy();
+    expect(screen.getByText("268 GB of 1 TB")).toBeTruthy();
     expect(cardTitles()).toEqual(["Own folders", "Connection", "rclone.conf", "Delete protection", "Copy", "How long to keep", "Rules per section"]);
   });
 

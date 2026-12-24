@@ -3,26 +3,19 @@
 // injected resolver, as in activityLog.ts, so this is testable without an
 // I18nProvider.
 
+import { formatFileSize } from "@glimstone/core";
 import type { StorageForecast } from "./api";
-import { formatNumber, oneDecimal } from "./numberFormat";
+import { numberLocale } from "./numberFormat";
 
 /** ResolveForecast translates a key and fills its {placeholder} params. The app
  *  passes a closure over useT()'s t; tests pass a stub. */
 export type ResolveForecast = (key: string, params?: Record<string, string>) => string;
 
-/** humanBytes formats a byte count with a binary (1024) unit and one decimal,
- *  in the page's language: 1.2 GB in English, 1,2 GB in German. Zero and
- *  negatives collapse to "0 B"; a signed display is up to the caller. */
+/** humanBytes writes a size in GlimStone's words: 1.2 GB in English, 1,2 Go in
+ *  French. Zero and negatives read as no bytes; a signed display is up to the
+ *  caller. */
 export function humanBytes(n: number): string {
-  if (!n || n <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  let v = n;
-  let i = 0;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
-    i++;
-  }
-  return `${i === 0 ? formatNumber(v) : oneDecimal(v)} ${units[i]}`;
+  return formatFileSize(n > 0 ? n : 0, numberLocale());
 }
 
 /** Below this many weeksToFull the projection renders in the warn token. */
