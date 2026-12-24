@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { groupStage } from "../lib/controls";
 import { useT, type TranslationKey } from "../lib/i18n";
 import type { TestVerdictState, Verdict } from "../lib/useTestVerdict";
 import { Button, type ButtonTone } from "./Button";
@@ -30,8 +29,7 @@ export function verdictGlyph(verdict: Verdict): ReactNode {
  * itself: the success fill with a word like Connected and a check, or the
  * danger fill with Not connected and a cross, so colour is never the only
  * signal. The resting label stays the hover text, since clicking again runs
- * the test again. All three words share one width stage, so the verdict does
- * not resize the button.
+ * the test again.
  */
 export function TestButton({
   label,
@@ -67,7 +65,6 @@ export function TestButton({
 }) {
   const { t } = useT();
   const { verdict, running, shake, shaking } = test;
-  const [passKey, failKey] = WORDS[words];
   const key = verdict ? verdictKey(verdict, words) : null;
   return (
     <Button
@@ -76,7 +73,6 @@ export function TestButton({
       labelKey={key ?? labelKey}
       glyph={verdict ? verdictGlyph(verdict) : glyph}
       tone={verdict ? (verdict.ok ? "ok" : "danger") : tone}
-      stage={groupStage([label, t(passKey), t(failKey)])}
       hueIndex={hueIndex}
       onClick={onClick}
       disabled={disabled || running}

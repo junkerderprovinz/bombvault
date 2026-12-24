@@ -87,7 +87,6 @@ export function Button({
   pressed,
   ariaControls,
   ariaDescribedBy,
-  stage: stageOverride,
   keepLabel = false,
   glyphOnly = false,
   hint,
@@ -138,11 +137,6 @@ export function Button({
   /** The id of the text a button needs to be told apart from its namesakes,
    *  such as the line of a list it stands in. */
   ariaDescribedBy?: string;
-  /** Forces a width stage instead of deriving one from the label, for two
-   *  buttons that must match but live in different components. Pass
-   *  `groupStage([labelA, labelB])` to both so they agree in every language.
-   *  Ignored in glyph mode, which takes no stage. */
-  stage?: WidthStage;
   /** Shows the text in every mode. Only for a label that is content rather
    *  than an action, such as a directory row in the folder browser, where a
    *  column of identical folder glyphs would be unreadable. */
@@ -193,7 +187,7 @@ export function Button({
       ? iconOnly
         ? "glim-btn-icon"
         : ""
-      : STAGE_CLASS[stageOverride ?? widthStage(label)];
+      : STAGE_CLASS[widthStage(label)];
 
   // A hint with no room inside the button goes into its bubble, after the
   // title it adds to.
@@ -216,10 +210,6 @@ export function Button({
     ...(hueOn ? (hueVars(hueIndex) as CSSProperties) : {}),
     // Caps the reveal width; see `.glim-label-reactive` in index.css.
     ...(reactive ? ({ "--reactive-chars": labelWidth(label) } as CSSProperties) : {}),
-    // An explicit stage promises that two buttons match, so it sets a real
-    // width, unless the caller brings a width class of its own, which wins.
-    // A derived stage is only a floor that a long label may overhang.
-    ...(stageOverride && stage && !/(^|\s)w-/.test(className) ? ({ width: `var(--btn-w-${stageOverride})` } as CSSProperties) : {}),
   };
 
   const button = (
