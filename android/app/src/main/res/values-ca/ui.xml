@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Obert</string>
     <string name="ui_on">Activat</string>
     <string name="ui_set_file">Còpia de seguretat de la configuració</string>
-    <string name="ui_file_ask_password">Aquest fitxer té contrasenya. Escriu-la i la teva configuració tornarà.</string>
     <string name="ui_file_wrong">Aquesta contrasenya no obre el fitxer.</string>
     <string name="ui_file_ask_words">En aquest fitxer no hi ha dades d\'accés. Les dotze paraules de la teva instància recuperen l\'aparellament.</string>
     <string name="ui_file_words">Les dotze paraules</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Icones</string>
     <string name="ui_look_glyphs_tip">Dibuixa les icones com a formes plenes o com a línies. Els logotips de marca es queden com són.</string>
     <string name="ui_look_layout">Disposició</string>
-    <string name="ui_look_layout_tip">Les targetes donen a cada grup de configuració una superfície pròpia. Sense elles, els grups queden plans sobre la pàgina.</string>
     <string name="ui_look_density">Densitat</string>
-    <string name="ui_look_density_tip">L\'alçada de les files a les llistes.</string>
     <string name="ui_look_notices">Notificacions</string>
     <string name="ui_notice_overdue_tip">T\'avisa quan una còpia planificada porta més de dos dies de retard.</string>
     <string name="ui_notice_comeback_tip">T\'avisa quan instal·les una app de la qual BombVault encara té dades.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Els avisos que tanques amb la creu queden amagats en aquest mòbil fins que els tornis a mostrar aquí.</string>
     <string name="ui_show_again">Torna a mostrar</string>
     <string name="ui_look_labels">Etiquetes</string>
-    <string name="ui_look_labels_tip">Quant es mostra de cada control: les paraules, el símbol o totes dues coses.</string>
     <string name="ui_look_buttons">Botons</string>
     <string name="ui_look_tabs">Pestanyes</string>
     <string name="ui_look_colours">Colors</string>
@@ -700,7 +696,6 @@
     <string name="ui_only_battery">Només amb prou bateria</string>
     <string name="ui_battery_least">Com a mínim</string>
     <string name="ui_cond_battery">a partir del %1$d per cent de bateria</string>
-    <string name="ui_keep_tip">Aquestes són les còpies que es queden de cada app i carpeta. Les protegides es queden a més a més.</string>
     <string name="ui_keep_folders">Mentre no triïs un número aquí, BombVault guarda tres còpies de cada app i totes les còpies d\'una carpeta.</string>
     <string name="ui_check">Comprova les còpies</string>
     <string name="ui_check_tip">Llegeix una part de les teves còpies i et diu si tot està sencer.</string>

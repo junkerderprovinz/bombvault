@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Irekita</string>
     <string name="ui_on">Aktibo</string>
     <string name="ui_set_file">Ezarpenen babeskopia</string>
-    <string name="ui_file_ask_password">Fitxategi honek pasahitza du. Idatzi eta zure ezarpenak itzuliko dira.</string>
     <string name="ui_file_wrong">Pasahitz horrek ez du fitxategia irekitzen.</string>
     <string name="ui_file_ask_words">Fitxategi honetan ez dago saio daturik. Zure instantziaren hamabi hitzek parekatzea itzultzen dute.</string>
     <string name="ui_file_words">Hamabi hitzak</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Ikonoak</string>
     <string name="ui_look_glyphs_tip">Ikonoak forma bete gisa edo marra gisa marrazten ditu. Marken logotipoak dauden bezala geratzen dira.</string>
     <string name="ui_look_layout">Diseinua</string>
-    <string name="ui_look_layout_tip">Txartelek ezarpen talde bakoitzari bere azalera ematen diote. Haiek gabe, taldeak orrian lau geratzen dira.</string>
     <string name="ui_look_density">Dentsitatea</string>
-    <string name="ui_look_density_tip">Zerrendetako errenkaden altuera.</string>
     <string name="ui_look_notices">Jakinarazpenak</string>
     <string name="ui_notice_overdue_tip">Programatutako babeskopia bat bi egun baino gehiago atzeratzen denean abisatzen dizu.</string>
     <string name="ui_notice_comeback_tip">BombVaultek oraindik datuak dituen aplikazio bat instalatzen duzunean abisatzen dizu.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Gurutzearekin ixten dituzun oharrak ezkutatuta geratzen dira telefono honetan, hemen berriro erakutsi arte.</string>
     <string name="ui_show_again">Erakutsi berriro</string>
     <string name="ui_look_labels">Etiketak</string>
-    <string name="ui_look_labels_tip">Kontrol bakoitzetik zenbat erakusten den: hitzak, ikurra edo biak.</string>
     <string name="ui_look_buttons">Botoiak</string>
     <string name="ui_look_tabs">Fitxak</string>
     <string name="ui_look_colours">Koloreak</string>
@@ -687,7 +683,6 @@
     <string name="ui_only_battery">Bateria nahikoarekin bakarrik</string>
     <string name="ui_battery_least">Gutxienez</string>
     <string name="ui_cond_battery">bateria ehuneko %1$d edo gehiago denean</string>
-    <string name="ui_keep_tip">Aplikazio eta karpeta bakoitzeko hainbeste babeskopia gelditzen dira. Babestutakoak horiez gain gelditzen dira.</string>
     <string name="ui_keep_folders">Hemen zenbaki bat aukeratu arte, BombVaultek aplikazio bakoitzeko hiru babeskopia eta karpeta baten babeskopia guztiak gordetzen ditu.</string>
     <string name="ui_check">Egiaztatu babeskopiak</string>
     <string name="ui_check_tip">Zure babeskopien zati bat irakurri eta dena osorik dagoen esaten dizu.</string>

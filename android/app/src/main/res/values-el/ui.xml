@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Ανοιχτό</string>
     <string name="ui_on">Ενεργό</string>
     <string name="ui_set_file">Αντίγραφο ασφαλείας ρυθμίσεων</string>
-    <string name="ui_file_ask_password">Αυτό το αρχείο έχει κωδικό. Γράψε τον και οι ρυθμίσεις σου επιστρέφουν.</string>
     <string name="ui_file_wrong">Αυτός ο κωδικός δεν ανοίγει το αρχείο.</string>
     <string name="ui_file_ask_words">Αυτό το αρχείο δεν έχει στοιχεία σύνδεσης. Οι δώδεκα λέξεις της παρουσίας σου φέρνουν πίσω τη σύζευξη.</string>
     <string name="ui_file_words">Οι δώδεκα λέξεις</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Εικονίδια</string>
     <string name="ui_look_glyphs_tip">Τα εικονίδια σχεδιάζονται ως γεμάτα σχήματα ή ως γραμμές. Τα λογότυπα των εμπορικών σημάτων μένουν όπως είναι.</string>
     <string name="ui_look_layout">Διάταξη</string>
-    <string name="ui_look_layout_tip">Οι κάρτες δίνουν σε κάθε ομάδα ρυθμίσεων τη δική της επιφάνεια. Χωρίς αυτές οι ομάδες βρίσκονται επίπεδες στη σελίδα.</string>
     <string name="ui_look_density">Πυκνότητα</string>
-    <string name="ui_look_density_tip">Το ύψος των γραμμών στις λίστες.</string>
     <string name="ui_look_notices">Ειδοποιήσεις</string>
     <string name="ui_notice_overdue_tip">Σε ενημερώνει όταν ένα προγραμματισμένο αντίγραφο καθυστερεί πάνω από δύο μέρες.</string>
     <string name="ui_notice_comeback_tip">Σε ενημερώνει όταν εγκαθιστάς μια εφαρμογή που το BombVault έχει ακόμα τα δεδομένα της.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Οι ειδοποιήσεις που κλείνεις με το Χ μένουν κρυφές σε αυτό το κινητό μέχρι να τις εμφανίσεις ξανά εδώ.</string>
     <string name="ui_show_again">Εμφάνιση ξανά</string>
     <string name="ui_look_labels">Ετικέτες</string>
-    <string name="ui_look_labels_tip">Τι φαίνεται στα κουμπιά και τους διακόπτες: οι λέξεις, το σύμβολο ή και τα δύο.</string>
     <string name="ui_look_buttons">Κουμπιά</string>
     <string name="ui_look_tabs">Καρτέλες</string>
     <string name="ui_look_colours">Χρώματα</string>
@@ -687,7 +683,6 @@
     <string name="ui_only_battery">Μόνο με αρκετή μπαταρία</string>
     <string name="ui_battery_least">Τουλάχιστον</string>
     <string name="ui_cond_battery">από %1$d τοις εκατό μπαταρία</string>
-    <string name="ui_keep_tip">Τόσα αντίγραφα μένουν από κάθε εφαρμογή και φάκελο. Τα προστατευμένα μένουν επιπλέον.</string>
     <string name="ui_keep_folders">Μέχρι να διαλέξεις έναν αριθμό εδώ, το BombVault κρατά τρία αντίγραφα κάθε εφαρμογής και όλα τα αντίγραφα ενός φακέλου.</string>
     <string name="ui_check">Έλεγχος αντιγράφων</string>
     <string name="ui_check_tip">Διαβάζει ένα μέρος των αντιγράφων σου και σου λέει αν είναι όλα ακέραια.</string>

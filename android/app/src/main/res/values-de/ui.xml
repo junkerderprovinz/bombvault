@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Offen</string>
     <string name="ui_on">An</string>
     <string name="ui_set_file">Einstellungssicherung</string>
-    <string name="ui_file_ask_password">Diese Datei hat ein Passwort. Gib es ein, dann kommen deine Einstellungen zurück.</string>
     <string name="ui_file_wrong">Mit diesem Passwort geht die Datei nicht auf.</string>
     <string name="ui_file_ask_words">In dieser Datei stecken keine Zugangsdaten. Mit den zwölf Wörtern deiner Instanz holst du die Kopplung zurück.</string>
     <string name="ui_file_words">Die zwölf Wörter</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Symbole</string>
     <string name="ui_look_glyphs_tip">Zeichnet die Symbole gefüllt oder als Linien. Markenlogos bleiben, wie sie sind.</string>
     <string name="ui_look_layout">Layout</string>
-    <string name="ui_look_layout_tip">Karten geben jeder Gruppe von Einstellungen eine eigene Fläche. Ohne sie liegen die Gruppen flach auf der Seite.</string>
     <string name="ui_look_density">Dichte</string>
-    <string name="ui_look_density_tip">Die Höhe der Zeilen in Listen.</string>
     <string name="ui_look_notices">Benachrichtigungen</string>
     <string name="ui_notice_overdue_tip">Sagt dir Bescheid, wenn eine geplante Sicherung mehr als zwei Tage zu spät ist.</string>
     <string name="ui_notice_comeback_tip">Sagt dir Bescheid, wenn du eine App installierst, von der BombVault noch Daten hat.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Hinweise, die du mit dem Kreuz schließt, bleiben auf diesem Handy ausgeblendet, bis du sie hier wieder anzeigst.</string>
     <string name="ui_show_again">Wieder anzeigen</string>
     <string name="ui_look_labels">Beschriftungen</string>
-    <string name="ui_look_labels_tip">Wie viel von einem Bedienelement gezeigt wird: seine Wörter, sein Symbol oder beides.</string>
     <string name="ui_look_buttons">Buttons</string>
     <string name="ui_look_tabs">Tabs</string>
     <string name="ui_look_colours">Farben</string>
@@ -687,7 +683,6 @@
     <string name="ui_only_battery">Nur mit genug Akku</string>
     <string name="ui_battery_least">Mindestens</string>
     <string name="ui_cond_battery">ab %1$d Prozent Akku</string>
-    <string name="ui_keep_tip">So viele Sicherungen bleiben von jeder App und jedem Ordner. Geschützte bleiben zusätzlich.</string>
     <string name="ui_keep_folders">Solange du hier keine Zahl wählst, behält BombVault drei Sicherungen jeder App und alle Sicherungen eines Ordners.</string>
     <string name="ui_check">Sicherungen prüfen</string>
     <string name="ui_check_tip">Liest einen Teil deiner Sicherungen und sagt dir, ob alles heil ist.</string>

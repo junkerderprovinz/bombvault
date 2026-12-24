@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Avatud</string>
     <string name="ui_on">Sees</string>
     <string name="ui_set_file">Seadete varukoopia</string>
-    <string name="ui_file_ask_password">Sellel failil on parool. Sisesta see ja sinu seaded tulevad tagasi.</string>
     <string name="ui_file_wrong">See parool ei ava faili.</string>
     <string name="ui_file_ask_words">Selles failis pole sisselogimisi. Sinu eksemplari kaksteist sõna toovad sidumise tagasi.</string>
     <string name="ui_file_words">Kaksteist sõna</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Ikoonid</string>
     <string name="ui_look_glyphs_tip">Joonistab ikoonid täidetud kujunditena või joontena. Kaubamärkide logod jäävad samaks.</string>
     <string name="ui_look_layout">Paigutus</string>
-    <string name="ui_look_layout_tip">Kaardid annavad igale seadete rühmale oma pinna. Ilma nendeta on rühmad lehel tasased.</string>
     <string name="ui_look_density">Tihedus</string>
-    <string name="ui_look_density_tip">Kui kõrged on loendite read.</string>
     <string name="ui_look_notices">Teavitused</string>
     <string name="ui_notice_overdue_tip">Annab teada, kui plaanitud varundus on üle kahe päeva hiljaks jäänud.</string>
     <string name="ui_notice_comeback_tip">Annab teada, kui paigaldad rakenduse, mille andmed on BombVaultil veel alles.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Vihjed, mille ristist sulged, jäävad selles telefonis peidetuks, kuni sa need siin uuesti välja tood.</string>
     <string name="ui_show_again">Näita uuesti</string>
     <string name="ui_look_labels">Sildid</string>
-    <string name="ui_look_labels_tip">Kui palju nupust näha on: tekst, sümbol või mõlemad.</string>
     <string name="ui_look_buttons">Nupud</string>
     <string name="ui_look_tabs">Vahekaardid</string>
     <string name="ui_look_colours">Värvid</string>
@@ -687,7 +683,6 @@
     <string name="ui_only_battery">Ainult piisava akuga</string>
     <string name="ui_battery_least">Vähemalt</string>
     <string name="ui_cond_battery">alates %1$d protsendist akust</string>
-    <string name="ui_keep_tip">Nii mitu varukoopiat jääb igast rakendusest ja kaustast. Kaitstud jäävad lisaks alles.</string>
     <string name="ui_keep_folders">Kuni sa siin arvu ei vali, hoiab BombVault igast rakendusest kolm varukoopiat ja kaustast kõik varukoopiad.</string>
     <string name="ui_check">Kontrolli varukoopiaid</string>
     <string name="ui_check_tip">Loeb osa sinu varukoopiatest ja ütleb, kas kõik on terve.</string>

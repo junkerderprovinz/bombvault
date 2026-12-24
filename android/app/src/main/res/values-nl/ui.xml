@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Open</string>
     <string name="ui_on">Aan</string>
     <string name="ui_set_file">Back-up van instellingen</string>
-    <string name="ui_file_ask_password">Dit bestand heeft een wachtwoord. Voer het in, dan komen je instellingen terug.</string>
     <string name="ui_file_wrong">Dat wachtwoord opent dit bestand niet.</string>
     <string name="ui_file_ask_words">In dit bestand zitten geen logins. Met de twaalf woorden van je instantie haal je de koppeling terug.</string>
     <string name="ui_file_words">De twaalf woorden</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Pictogrammen</string>
     <string name="ui_look_glyphs_tip">Tekent de pictogrammen als gevulde vormen of als lijnen. Merklogo\'s blijven zoals ze zijn.</string>
     <string name="ui_look_layout">Indeling</string>
-    <string name="ui_look_layout_tip">Kaarten geven elke groep instellingen een eigen vlak. Zonder kaarten liggen de groepen plat op de pagina.</string>
     <string name="ui_look_density">Dichtheid</string>
-    <string name="ui_look_density_tip">Hoe hoog de rijen in lijsten zijn.</string>
     <string name="ui_look_notices">Meldingen</string>
     <string name="ui_notice_overdue_tip">Laat het je weten als een geplande back-up meer dan twee dagen te laat is.</string>
     <string name="ui_notice_comeback_tip">Laat het je weten als je een app installeert waarvan BombVault nog gegevens heeft.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Meldingen die je met het kruisje sluit, blijven op deze telefoon verborgen tot je ze hier weer toont.</string>
     <string name="ui_show_again">Weer tonen</string>
     <string name="ui_look_labels">Labels</string>
-    <string name="ui_look_labels_tip">Hoeveel je van een knop ziet: de tekst, het symbool of allebei.</string>
     <string name="ui_look_buttons">Knoppen</string>
     <string name="ui_look_tabs">Tabbladen</string>
     <string name="ui_look_colours">Kleuren</string>
@@ -687,7 +683,6 @@
     <string name="ui_only_battery">Alleen met genoeg batterij</string>
     <string name="ui_battery_least">Minimaal</string>
     <string name="ui_cond_battery">vanaf %1$d procent batterij</string>
-    <string name="ui_keep_tip">Zoveel back-ups van elke app en map blijven bewaard. Beveiligde komen daar nog bij.</string>
     <string name="ui_keep_folders">Zolang je hier geen getal kiest, bewaart BombVault drie back-ups van elke app en alle back-ups van een map.</string>
     <string name="ui_check">Back-ups controleren</string>
     <string name="ui_check_tip">Leest een deel van je back-ups terug en vertelt je of alles heel is.</string>

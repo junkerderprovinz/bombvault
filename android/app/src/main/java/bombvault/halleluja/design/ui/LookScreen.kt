@@ -39,7 +39,7 @@ import io.github.junkerderprovinz.glimstone.isLight
 fun LookPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.string.ui_set_look)) {
     Card(stringResource(R.string.ui_look_display)) { DisplayRows(c, host) }
     if (c.phoneMode) Card(stringResource(R.string.ui_look_notices)) { NoticeRows(c, host) }
-    Card(stringResource(R.string.ui_look_labels), stringResource(R.string.ui_look_labels_tip)) {
+    Card(stringResource(R.string.ui_look_labels)) {
         val modes = listOf(
             Choice(GlimLabelMode.Text, stringResource(R.string.ui_label_text), GlimGlyphs.labelText),
             Choice(GlimLabelMode.TextGlyph, stringResource(R.string.ui_label_both), GlimGlyphs.labelTextGlyph),
@@ -121,7 +121,7 @@ private fun DisplayRows(c: AppController, host: HostState) {
             Choice(GlimLayout.Cards, stringResource(R.string.ui_layout_cards), GlimGlyphs.layoutCards),
             Choice(GlimLayout.Flat, stringResource(R.string.ui_layout_flat), GlimGlyphs.layoutFlat),
         ),
-        look.layout, stringResource(R.string.ui_look_layout_tip),
+        look.layout,
     ) { v -> c.setLook { it.copy(layout = v) } }
     PickRow(
         stringResource(R.string.ui_look_density),
@@ -130,7 +130,7 @@ private fun DisplayRows(c: AppController, host: HostState) {
             Choice(Density.Normal, stringResource(R.string.ui_density_normal), GlimGlyphs.dashboard),
             Choice(Density.Airy, stringResource(R.string.ui_density_airy), GlimGlyphs.move),
         ),
-        look.density, stringResource(R.string.ui_look_density_tip),
+        look.density,
     ) { v -> c.setLook { it.copy(density = v) } }
     FormRow(stringResource(R.string.ui_look_hidden), stringResource(R.string.ui_look_hidden_tip)) {
         Btn(stringResource(R.string.ui_show_again), GlimGlyphs.eye, if (c.dismissed.isEmpty()) null else c::showHints)

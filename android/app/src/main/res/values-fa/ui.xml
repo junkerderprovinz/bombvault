@@ -225,7 +225,6 @@
     <string name="ui_open_badge">باز</string>
     <string name="ui_on">روشن</string>
     <string name="ui_set_file">پشتیبان تنظیمات</string>
-    <string name="ui_file_ask_password">این فایل رمز عبور داره. واردش کن تا تنظیماتت برگرده.</string>
     <string name="ui_file_wrong">این گذرواژه فایل را باز نمی‌کند.</string>
     <string name="ui_file_ask_words">در این فایل اطلاعات ورود نیست. دوازده کلمهٔ نمونه‌ات جفت‌سازی را برمی‌گرداند.</string>
     <string name="ui_file_words">دوازده کلمه</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">نمادها</string>
     <string name="ui_look_glyphs_tip">نمادها را به شکل توپر یا خطی می‌کشد. نشان‌های تجاری همان‌طور که هستند می‌مانند.</string>
     <string name="ui_look_layout">چیدمان</string>
-    <string name="ui_look_layout_tip">کارت‌ها به هر گروه از تنظیمات سطحی از آن خودش می‌دهند. بدون آن‌ها گروه‌ها صاف روی صفحه قرار می‌گیرند.</string>
     <string name="ui_look_density">تراکم</string>
-    <string name="ui_look_density_tip">ارتفاع ردیف‌ها در فهرست‌ها.</string>
     <string name="ui_look_notices">اعلان‌ها</string>
     <string name="ui_notice_overdue_tip">وقتی یک پشتیبان‌گیری برنامه‌ریزی‌شده بیش از دو روز عقب بیفته، بهت خبر می‌ده.</string>
     <string name="ui_notice_comeback_tip">وقتی برنامه‌ای نصب کنی که BombVault هنوز داده‌هاش رو داره، بهت خبر می‌ده.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">اطلاعیه‌هایی که با ضربدر می‌بندی روی این گوشی پنهان می‌مونن تا وقتی اینجا دوباره نشونشون بدی.</string>
     <string name="ui_show_again">نمایش دوباره</string>
     <string name="ui_look_labels">برچسب‌ها</string>
-    <string name="ui_look_labels_tip">روی دکمه‌ها و کلیدها چی دیده بشه: نوشته، نماد یا هر دو.</string>
     <string name="ui_look_buttons">دکمه‌ها</string>
     <string name="ui_look_tabs">زبانه‌ها</string>
     <string name="ui_look_colours">رنگ‌ها</string>
@@ -687,7 +683,6 @@
     <string name="ui_only_battery">فقط با باتری کافی</string>
     <string name="ui_battery_least">حداقل</string>
     <string name="ui_cond_battery">از %1$d درصد باتری به بالا</string>
-    <string name="ui_keep_tip">از هر برنامه و پوشه همین تعداد پشتیبان می‌مونه. محافظت‌شده‌ها جدا از این‌ها می‌مونن.</string>
     <string name="ui_keep_folders">تا وقتی اینجا عددی انتخاب نکنی، BombVault از هر برنامه سه پشتیبان و همه پشتیبان‌های پوشه را نگه می‌داره.</string>
     <string name="ui_check">بررسی پشتیبان‌ها</string>
     <string name="ui_check_tip">بخشی از پشتیبان‌هات را می‌خونه و می‌گه همه‌چیز سالمه یا نه.</string>

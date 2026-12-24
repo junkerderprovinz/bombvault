@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Opið</string>
     <string name="ui_on">Kveikt</string>
     <string name="ui_set_file">Öryggisafrit stillinga</string>
-    <string name="ui_file_ask_password">Þessi skrá er með lykilorð. Sláðu það inn og þá koma stillingarnar þínar aftur.</string>
     <string name="ui_file_wrong">Þetta lykilorð opnar ekki skrána.</string>
     <string name="ui_file_ask_words">Engar innskráningar eru í þessari skrá. Orðin tólf frá tilvikinu þínu koma pöruninni aftur á.</string>
     <string name="ui_file_words">Orðin tólf</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Tákn</string>
     <string name="ui_look_glyphs_tip">Teiknar táknin sem fyllt form eða sem línur. Vörumerki halda sinni eigin teikningu.</string>
     <string name="ui_look_layout">Uppsetning</string>
-    <string name="ui_look_layout_tip">Spjöld gefa hverjum stillingahópi eigið svæði. Án þeirra liggja hóparnir flatir á síðunni.</string>
     <string name="ui_look_density">Þéttleiki</string>
-    <string name="ui_look_density_tip">Hversu háar línurnar í listum eru.</string>
     <string name="ui_look_notices">Tilkynningar</string>
     <string name="ui_notice_overdue_tip">Lætur þig vita þegar áætluð afritun er meira en tveimur dögum of sein.</string>
     <string name="ui_notice_comeback_tip">Lætur þig vita þegar þú setur upp forrit sem BombVault á enn gögn frá.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Ábendingar sem þú lokar með krossinum haldast faldar í þessum síma þar til þú sýnir þær aftur hér.</string>
     <string name="ui_show_again">Sýna aftur</string>
     <string name="ui_look_labels">Merkingar</string>
-    <string name="ui_look_labels_tip">Hversu mikið sést af hnappi: textinn, táknið eða bæði.</string>
     <string name="ui_look_buttons">Hnappar</string>
     <string name="ui_look_tabs">Flipar</string>
     <string name="ui_look_colours">Litir</string>
@@ -687,7 +683,6 @@
     <string name="ui_only_battery">Aðeins með nægri rafhlöðu</string>
     <string name="ui_battery_least">Að lágmarki</string>
     <string name="ui_cond_battery">frá %1$d prósent rafhlöðu</string>
-    <string name="ui_keep_tip">Svona mörg afrit af hverju forriti og möppu eru geymd. Varin afrit bætast þar við.</string>
     <string name="ui_keep_folders">Þar til þú velur tölu hér geymir BombVault þrjú afrit af hverju forriti og öll afrit af möppu.</string>
     <string name="ui_check">Athuga afrit</string>
     <string name="ui_check_tip">Les hluta af afritunum þínum til baka og segir þér hvort allt sé heilt.</string>

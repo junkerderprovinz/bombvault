@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Otvoreno</string>
     <string name="ui_on">Uključeno</string>
     <string name="ui_set_file">Sigurnosna kopija postavki</string>
-    <string name="ui_file_ask_password">Ova datoteka ima lozinku. Upiši je i tvoje se postavke vraćaju.</string>
     <string name="ui_file_wrong">Ta lozinka ne otvara ovu datoteku.</string>
     <string name="ui_file_ask_words">U ovoj datoteci nema prijava. Uparivanje vraćaš s dvanaest riječi svoje instance.</string>
     <string name="ui_file_words">Dvanaest riječi</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Ikone</string>
     <string name="ui_look_glyphs_tip">Ikone se crtaju kao ispunjeni oblici ili kao linije. Logotipi robnih marki ostaju kakvi jesu.</string>
     <string name="ui_look_layout">Raspored</string>
-    <string name="ui_look_layout_tip">Kartice svakoj skupini postavki daju vlastitu površinu. Bez njih skupine leže ravno na stranici.</string>
     <string name="ui_look_density">Gustoća</string>
-    <string name="ui_look_density_tip">Koliko su visoki redci na popisima.</string>
     <string name="ui_look_notices">Obavijesti</string>
     <string name="ui_notice_overdue_tip">Javlja ti kad planirana sigurnosna kopija kasni više od dva dana.</string>
     <string name="ui_notice_comeback_tip">Javlja ti kad instaliraš aplikaciju čije podatke BombVault još ima.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Obavijesti koje zatvoriš križićem ostaju skrivene na ovom mobitelu dok ih ovdje ponovno ne prikažeš.</string>
     <string name="ui_show_again">Prikaži ponovno</string>
     <string name="ui_look_labels">Oznake</string>
-    <string name="ui_look_labels_tip">Koliko se od kontrole prikazuje: njezine riječi, njezin simbol ili oboje.</string>
     <string name="ui_look_buttons">Gumbi</string>
     <string name="ui_look_tabs">Kartice</string>
     <string name="ui_look_colours">Boje</string>
@@ -700,7 +696,6 @@
     <string name="ui_only_battery">Samo uz dovoljno baterije</string>
     <string name="ui_battery_least">Najmanje</string>
     <string name="ui_cond_battery">od %1$d posto baterije</string>
-    <string name="ui_keep_tip">Toliko kopija svake aplikacije i mape ostaje. Zaštićene ostaju povrh toga.</string>
     <string name="ui_keep_folders">Dok ovdje ne odabereš broj, BombVault čuva tri kopije svake aplikacije i sve kopije mape.</string>
     <string name="ui_check">Provjeri kopije</string>
     <string name="ui_check_tip">Ponovno čita dio tvojih kopija i kaže ti je li sve cijelo.</string>

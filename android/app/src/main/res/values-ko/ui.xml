@@ -225,7 +225,6 @@
     <string name="ui_open_badge">미완료</string>
     <string name="ui_on">켜짐</string>
     <string name="ui_set_file">설정 백업</string>
-    <string name="ui_file_ask_password">이 파일에는 비밀번호가 있어요. 입력하면 설정이 돌아와요.</string>
     <string name="ui_file_wrong">이 비밀번호로는 파일을 열 수 없습니다.</string>
     <string name="ui_file_ask_words">이 파일에는 로그인 정보가 없어요. 인스턴스의 열두 단어를 입력하면 페어링이 돌아와요.</string>
     <string name="ui_file_words">12개의 단어</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">아이콘</string>
     <string name="ui_look_glyphs_tip">아이콘을 채워진 모양이나 선으로 그립니다. 브랜드 로고는 그대로 유지됩니다.</string>
     <string name="ui_look_layout">레이아웃</string>
-    <string name="ui_look_layout_tip">카드는 설정 그룹마다 고유한 면을 줍니다. 카드가 없으면 그룹이 페이지 위에 평평하게 놓입니다.</string>
     <string name="ui_look_density">줄 간격</string>
-    <string name="ui_look_density_tip">목록에서 줄의 높이예요.</string>
     <string name="ui_look_notices">알림</string>
     <string name="ui_notice_overdue_tip">예정된 백업이 이틀 넘게 늦어지면 알려 드려요.</string>
     <string name="ui_notice_comeback_tip">BombVault에 데이터가 남아 있는 앱을 설치하면 알려 드려요.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">X로 닫은 알림은 여기서 다시 표시할 때까지 이 휴대폰에서 숨겨져요.</string>
     <string name="ui_show_again">다시 표시</string>
     <string name="ui_look_labels">레이블</string>
-    <string name="ui_look_labels_tip">버튼을 어떻게 보여 줄지 정해요. 글자만, 기호만, 또는 둘 다 고를 수 있어요.</string>
     <string name="ui_look_buttons">버튼</string>
     <string name="ui_look_tabs">탭</string>
     <string name="ui_look_colours">색상</string>
@@ -674,7 +670,6 @@
     <string name="ui_only_battery">배터리가 충분할 때만</string>
     <string name="ui_battery_least">최소 잔량</string>
     <string name="ui_cond_battery">배터리 %1$d퍼센트 이상일 때만</string>
-    <string name="ui_keep_tip">앱과 폴더마다 이 수만큼 백업이 남아요. 보호한 백업은 그 외에 추가로 남아요.</string>
     <string name="ui_keep_folders">여기서 숫자를 고르기 전까지 BombVault는 앱마다 백업 세 개를, 폴더는 모든 백업을 보관해요.</string>
     <string name="ui_check">백업 검사</string>
     <string name="ui_check_tip">백업 일부를 다시 읽어서 모두 온전한지 알려 드려요.</string>

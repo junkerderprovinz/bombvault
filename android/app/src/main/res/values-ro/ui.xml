@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Deschis</string>
     <string name="ui_on">Pornit</string>
     <string name="ui_set_file">Copie de siguranță a setărilor</string>
-    <string name="ui_file_ask_password">Acest fișier are o parolă. Introdu-o și setările tale revin.</string>
     <string name="ui_file_wrong">Parola aceea nu deschide fișierul.</string>
     <string name="ui_file_ask_words">În acest fișier nu sunt date de conectare. Cele douăsprezece cuvinte ale instanței tale readuc împerecherea.</string>
     <string name="ui_file_words">Cele douăsprezece cuvinte</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Pictograme</string>
     <string name="ui_look_glyphs_tip">Desenează pictogramele ca forme pline sau ca linii. Siglele mărcilor rămân cum sunt.</string>
     <string name="ui_look_layout">Aspect</string>
-    <string name="ui_look_layout_tip">Cardurile dau fiecărui grup de setări o suprafață proprie. Fără ele, grupurile stau plat pe pagină.</string>
     <string name="ui_look_density">Densitate</string>
-    <string name="ui_look_density_tip">Cât de înalte sunt rândurile din liste.</string>
     <string name="ui_look_notices">Notificări</string>
     <string name="ui_notice_overdue_tip">Îți spune când o copie programată întârzie mai mult de două zile.</string>
     <string name="ui_notice_comeback_tip">Îți spune când instalezi o aplicație ale cărei date BombVault încă le are.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Mesajele pe care le închizi cu crucea rămân ascunse pe acest telefon până le arăți din nou aici.</string>
     <string name="ui_show_again">Afișează din nou</string>
     <string name="ui_look_labels">Etichete</string>
-    <string name="ui_look_labels_tip">Cât se vede din fiecare control: cuvintele, simbolul sau ambele.</string>
     <string name="ui_look_buttons">Butoane</string>
     <string name="ui_look_tabs">File</string>
     <string name="ui_look_colours">Culori</string>
@@ -700,7 +696,6 @@
     <string name="ui_only_battery">Doar cu baterie suficientă</string>
     <string name="ui_battery_least">Cel puțin</string>
     <string name="ui_cond_battery">de la %1$d la sută baterie</string>
-    <string name="ui_keep_tip">Atâtea copii din fiecare aplicație și dosar rămân. Cele protejate rămân pe deasupra.</string>
     <string name="ui_keep_folders">Până alegi aici un număr, BombVault păstrează trei copii pentru fiecare aplicație și toate copiile unui dosar.</string>
     <string name="ui_check">Verifică copiile</string>
     <string name="ui_check_tip">Citește o parte din copiile tale și îți spune dacă totul este întreg.</string>

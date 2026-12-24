@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Ouvert</string>
     <string name="ui_on">Activé</string>
     <string name="ui_set_file">Sauvegarde des réglages</string>
-    <string name="ui_file_ask_password">Ce fichier a un mot de passe. Saisis-le et tes réglages reviennent.</string>
     <string name="ui_file_wrong">Ce mot de passe n\'ouvre pas ce fichier.</string>
     <string name="ui_file_ask_words">Il n\'y a pas d\'identifiants dans ce fichier. Les douze mots de ton instance ramènent l\'appairage.</string>
     <string name="ui_file_words">Les douze mots</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Icônes</string>
     <string name="ui_look_glyphs_tip">Dessine les icônes en formes pleines ou en traits. Les logos de marque restent tels quels.</string>
     <string name="ui_look_layout">Disposition</string>
-    <string name="ui_look_layout_tip">Les cartes donnent à chaque groupe de réglages sa propre surface. Sans elles, les groupes reposent à plat sur la page.</string>
     <string name="ui_look_density">Densité</string>
-    <string name="ui_look_density_tip">La hauteur des lignes dans les listes.</string>
     <string name="ui_look_notices">Notifications</string>
     <string name="ui_notice_overdue_tip">Te prévient quand une sauvegarde prévue a plus de deux jours de retard.</string>
     <string name="ui_notice_comeback_tip">Te prévient quand tu installes une appli dont BombVault a encore les données.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Les avis que tu fermes avec la croix restent masqués sur ce téléphone jusqu\'à ce que tu les affiches de nouveau ici.</string>
     <string name="ui_show_again">Afficher de nouveau</string>
     <string name="ui_look_labels">Libellés</string>
-    <string name="ui_look_labels_tip">Ce qui s\'affiche pour chaque commande : ses mots, son symbole ou les deux.</string>
     <string name="ui_look_buttons">Boutons</string>
     <string name="ui_look_tabs">Onglets</string>
     <string name="ui_look_colours">Couleurs</string>
@@ -701,7 +697,6 @@
     <string name="ui_only_battery">Seulement avec assez de batterie</string>
     <string name="ui_battery_least">Au moins</string>
     <string name="ui_cond_battery">à partir de %1$d pour cent de batterie</string>
-    <string name="ui_keep_tip">C\'est le nombre de sauvegardes gardées pour chaque appli et chaque dossier. Les sauvegardes protégées restent en plus.</string>
     <string name="ui_keep_folders">Tant que tu ne choisis pas de nombre ici, BombVault garde trois sauvegardes de chaque appli et toutes les sauvegardes d\'un dossier.</string>
     <string name="ui_check">Vérifier les sauvegardes</string>
     <string name="ui_check_tip">Relit une partie de tes sauvegardes et te dit si tout est intact.</string>

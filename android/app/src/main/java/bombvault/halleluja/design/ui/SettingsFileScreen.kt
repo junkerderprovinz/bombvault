@@ -244,7 +244,7 @@ private fun ExportSheet(close: () -> Unit, onExport: (String) -> Unit) {
 private fun UnlockSheet(c: AppController, wrong: Boolean) {
     val password = rememberTextFieldState()
     BottomSheet(
-        stringResource(R.string.ui_file_import), c.host.importing::cancel, stringResource(R.string.ui_file_ask_password),
+        stringResource(R.string.ui_file_import), c.host.importing::cancel,
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             Btn(stringResource(R.string.ui_next), GlimGlyphs.forward, if (password.text.isNotEmpty()) ({ c.unlockSettings(password.text.toString()) }) else null, main = true)

@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Açık</string>
     <string name="ui_on">Açık</string>
     <string name="ui_set_file">Ayar yedeği</string>
-    <string name="ui_file_ask_password">Bu dosyanın parolası var. Gir, ayarların geri gelsin.</string>
     <string name="ui_file_wrong">Bu parola dosyayı açmıyor.</string>
     <string name="ui_file_ask_words">Bu dosyada giriş bilgisi yok. Kurulumunun on iki kelimesi eşleşmeyi geri getirir.</string>
     <string name="ui_file_words">On iki kelime</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Simgeler</string>
     <string name="ui_look_glyphs_tip">Simgeleri dolgulu şekiller ya da çizgiler olarak çizer. Marka logoları olduğu gibi kalır.</string>
     <string name="ui_look_layout">Düzen</string>
-    <string name="ui_look_layout_tip">Kartlar her ayar grubuna kendi yüzeyini verir. Kartlar olmadan gruplar sayfada düz durur.</string>
     <string name="ui_look_density">Yoğunluk</string>
-    <string name="ui_look_density_tip">Listelerdeki satırların yüksekliği.</string>
     <string name="ui_look_notices">Bildirimler</string>
     <string name="ui_notice_overdue_tip">Planlı bir yedekleme iki günden fazla gecikince haber verir.</string>
     <string name="ui_notice_comeback_tip">BombVault\'ta verileri hâlâ duran bir uygulamayı yükleyince haber verir.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Çarpıyla kapattığın bildirimler, burada yeniden gösterene kadar bu telefonda gizli kalır.</string>
     <string name="ui_show_again">Yeniden göster</string>
     <string name="ui_look_labels">Etiketler</string>
-    <string name="ui_look_labels_tip">Düğmelerde ve anahtarlarda ne görünür: yazısı, simgesi ya da ikisi birden.</string>
     <string name="ui_look_buttons">Düğmeler</string>
     <string name="ui_look_tabs">Sekmeler</string>
     <string name="ui_look_colours">Renkler</string>
@@ -687,7 +683,6 @@
     <string name="ui_only_battery">Yalnızca yeterli pil varken</string>
     <string name="ui_battery_least">En az</string>
     <string name="ui_cond_battery">pil en az yüzde %1$d iken</string>
-    <string name="ui_keep_tip">Her uygulama ve klasörden bu kadar yedek kalır. Korunanlar buna ek olarak durur.</string>
     <string name="ui_keep_folders">Burada bir sayı seçene kadar BombVault her uygulamanın üç yedeğini ve klasörlerin tüm yedeklerini tutar.</string>
     <string name="ui_check">Yedekleri kontrol et</string>
     <string name="ui_check_tip">Yedeklerinin bir kısmını okur ve her şeyin sağlam olup olmadığını söyler.</string>

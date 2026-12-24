@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Отворено</string>
     <string name="ui_on">Включено</string>
     <string name="ui_set_file">Резервно копие на настройките</string>
-    <string name="ui_file_ask_password">Този файл има парола. Въведи я и настройките ти се връщат.</string>
     <string name="ui_file_wrong">Тази парола не отваря файла.</string>
     <string name="ui_file_ask_words">В този файл няма данни за вход. С дванайсетте думи на инстанцията си връщаш сдвояването.</string>
     <string name="ui_file_words">Дванайсетте думи</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Икони</string>
     <string name="ui_look_glyphs_tip">Иконите се рисуват като запълнени форми или като линии. Логата на марките остават както са.</string>
     <string name="ui_look_layout">Оформление</string>
-    <string name="ui_look_layout_tip">Картите дават на всяка група настройки собствена повърхност. Без тях групите лежат плоско върху страницата.</string>
     <string name="ui_look_density">Плътност</string>
-    <string name="ui_look_density_tip">Колко високи са редовете в списъците.</string>
     <string name="ui_look_notices">Известия</string>
     <string name="ui_notice_overdue_tip">Казва ти, когато планиран архив закъснее с повече от два дни.</string>
     <string name="ui_notice_comeback_tip">Казва ти, когато инсталираш приложение, чиито данни BombVault още пази.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Съобщенията, които затваряш с кръстчето, остават скрити на този телефон, докато не ги покажеш отново тук.</string>
     <string name="ui_show_again">Покажи отново</string>
     <string name="ui_look_labels">Надписи</string>
-    <string name="ui_look_labels_tip">Каква част от бутоните и превключвателите се вижда: думите, символът или и двете.</string>
     <string name="ui_look_buttons">Бутони</string>
     <string name="ui_look_tabs">Раздели</string>
     <string name="ui_look_colours">Цветове</string>
@@ -687,7 +683,6 @@
     <string name="ui_only_battery">Само при достатъчно батерия</string>
     <string name="ui_battery_least">Поне</string>
     <string name="ui_cond_battery">от %1$d процента батерия</string>
-    <string name="ui_keep_tip">Толкова архива остават за всяко приложение и папка. Защитените остават отделно от тях.</string>
     <string name="ui_keep_folders">Докато не избереш число тук, BombVault пази три архива на всяко приложение и всички архиви на папка.</string>
     <string name="ui_check">Провери архивите</string>
     <string name="ui_check_tip">Прочита част от архивите ти и ти казва дали всичко е здраво.</string>

@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Aberto</string>
     <string name="ui_on">Ativado</string>
     <string name="ui_set_file">Backup das configurações</string>
-    <string name="ui_file_ask_password">Este arquivo tem uma senha. Digite e os seus ajustes voltam.</string>
     <string name="ui_file_wrong">Essa senha não abre o arquivo.</string>
     <string name="ui_file_ask_words">Não há dados de acesso neste arquivo. As doze palavras da sua instância trazem o emparelhamento de volta.</string>
     <string name="ui_file_words">As doze palavras</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Ícones</string>
     <string name="ui_look_glyphs_tip">Desenha os ícones como formas preenchidas ou como linhas. Os logotipos de marcas ficam como estão.</string>
     <string name="ui_look_layout">Layout</string>
-    <string name="ui_look_layout_tip">Os cartões dão a cada grupo de configurações uma superfície própria. Sem eles, os grupos ficam planos na página.</string>
     <string name="ui_look_density">Densidade</string>
-    <string name="ui_look_density_tip">A altura das linhas nas listas.</string>
     <string name="ui_look_notices">Notificações</string>
     <string name="ui_notice_overdue_tip">Avisa você quando um backup planejado está mais de dois dias atrasado.</string>
     <string name="ui_notice_comeback_tip">Avisa quando você instala um app que ainda tem dados no BombVault.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Os avisos que você fecha com o X ficam ocultos neste celular até que você os mostre de novo aqui.</string>
     <string name="ui_show_again">Mostrar de novo</string>
     <string name="ui_look_labels">Rótulos</string>
-    <string name="ui_look_labels_tip">Quanto aparece de cada controle: as palavras, o símbolo ou os dois.</string>
     <string name="ui_look_buttons">Botões</string>
     <string name="ui_look_tabs">Abas</string>
     <string name="ui_look_colours">Cores</string>
@@ -701,7 +697,6 @@
     <string name="ui_only_battery">Só com bateria suficiente</string>
     <string name="ui_battery_least">No mínimo</string>
     <string name="ui_cond_battery">a partir de %1$d por cento de bateria</string>
-    <string name="ui_keep_tip">É esta a quantidade de backups de cada app e pasta que fica. Os protegidos ficam além disso.</string>
     <string name="ui_keep_folders">Até você escolher um número aqui, o BombVault mantém três backups de cada app e todos os backups de uma pasta.</string>
     <string name="ui_check">Verificar backups</string>
     <string name="ui_check_tip">Lê de volta parte dos seus backups e diz se está tudo inteiro.</string>

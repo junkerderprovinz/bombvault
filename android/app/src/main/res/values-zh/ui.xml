@@ -225,7 +225,6 @@
     <string name="ui_open_badge">未完成</string>
     <string name="ui_on">开</string>
     <string name="ui_set_file">设置备份</string>
-    <string name="ui_file_ask_password">这个文件有密码。输入密码，你的设置就回来了。</string>
     <string name="ui_file_wrong">这个密码打不开该文件。</string>
     <string name="ui_file_ask_words">这个文件里没有登录信息。输入实例的十二个单词，就能恢复配对。</string>
     <string name="ui_file_words">这十二个单词</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">图标</string>
     <string name="ui_look_glyphs_tip">图标以填充形状或线条绘制。品牌标志保持原样。</string>
     <string name="ui_look_layout">布局</string>
-    <string name="ui_look_layout_tip">卡片为每组设置提供各自的底面。没有卡片时，各组平铺在页面上。</string>
     <string name="ui_look_density">疏密</string>
-    <string name="ui_look_density_tip">列表中每一行的高度。</string>
     <string name="ui_look_notices">通知</string>
     <string name="ui_notice_overdue_tip">计划的备份晚了两天以上时告诉你。</string>
     <string name="ui_notice_comeback_tip">你安装的应用在 BombVault 里还有数据时告诉你。</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">你用叉号关闭的提示会在这部手机上一直隐藏，直到你在这里重新显示它们。</string>
     <string name="ui_show_again">重新显示</string>
     <string name="ui_look_labels">标签</string>
-    <string name="ui_look_labels_tip">按钮等控件显示多少内容：文字、图标，或两者都显示。</string>
     <string name="ui_look_buttons">按钮</string>
     <string name="ui_look_tabs">标签页</string>
     <string name="ui_look_colours">颜色</string>
@@ -674,7 +670,6 @@
     <string name="ui_only_battery">仅在电量充足时</string>
     <string name="ui_battery_least">最低电量</string>
     <string name="ui_cond_battery">电量不低于百分之 %1$d 时</string>
-    <string name="ui_keep_tip">每个应用和文件夹保留这么多份备份。受保护的备份另外保留。</string>
     <string name="ui_keep_folders">在这里选定数字之前，BombVault 会为每个应用保留三份备份，并保留文件夹的所有备份。</string>
     <string name="ui_check">检查备份</string>
     <string name="ui_check_tip">读取一部分备份，告诉你是否一切完好。</string>

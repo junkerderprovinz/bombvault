@@ -165,7 +165,7 @@ private fun SchedulePage(c: AppController) = SubPage(c, stringResource(R.string.
             }
         }
         val keep = stringResource(R.string.ui_copies_keep)
-        FormRow(keep, stringResource(R.string.ui_keep_tip)) { CountField(keep, if (c.keep > 0) c.keep else PhoneStore.DEFAULT_KEEP, MOST_BACKUPS) { c.setKeep(it) } }
+        FormRow(keep) { CountField(keep, if (c.keep > 0) c.keep else PhoneStore.DEFAULT_KEEP, MOST_BACKUPS) { c.setKeep(it) } }
         if (c.keep == 0) GlimText(stringResource(R.string.ui_keep_folders), step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
     }
 }

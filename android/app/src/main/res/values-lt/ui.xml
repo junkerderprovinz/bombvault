@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Atvira</string>
     <string name="ui_on">Įjungta</string>
     <string name="ui_set_file">Nustatymų atsarginė kopija</string>
-    <string name="ui_file_ask_password">Šis failas turi slaptažodį. Įvesk jį ir tavo nustatymai sugrįš.</string>
     <string name="ui_file_wrong">Šis slaptažodis neatidaro failo.</string>
     <string name="ui_file_ask_words">Šiame faile nėra prisijungimų. Susiejimą sugrąžinsi dvylika savo egzemplioriaus žodžių.</string>
     <string name="ui_file_words">Dvylika žodžių</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Piktogramos</string>
     <string name="ui_look_glyphs_tip">Piktogramos piešiamos kaip užpildytos formos arba linijos. Prekių ženklų logotipai lieka tokie, kokie yra.</string>
     <string name="ui_look_layout">Išdėstymas</string>
-    <string name="ui_look_layout_tip">Kortelės kiekvienai nustatymų grupei suteikia savo paviršių. Be jų grupės guli plokščiai puslapyje.</string>
     <string name="ui_look_density">Tankis</string>
-    <string name="ui_look_density_tip">Kokio aukščio yra sąrašų eilutės.</string>
     <string name="ui_look_notices">Pranešimai</string>
     <string name="ui_notice_overdue_tip">Praneša, kai suplanuota kopija vėluoja daugiau nei dvi dienas.</string>
     <string name="ui_notice_comeback_tip">Praneša, kai įdiegi programą, kurios duomenis BombVault dar turi.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Pranešimai, kuriuos uždarai kryželiu, šiame telefone lieka paslėpti, kol čia jų vėl neparodysi.</string>
     <string name="ui_show_again">Rodyti vėl</string>
     <string name="ui_look_labels">Etiketės</string>
-    <string name="ui_look_labels_tip">Kiek matyti iš valdiklio: jo žodžiai, simbolis ar abu.</string>
     <string name="ui_look_buttons">Mygtukai</string>
     <string name="ui_look_tabs">Kortelės</string>
     <string name="ui_look_colours">Spalvos</string>
@@ -713,7 +709,6 @@
     <string name="ui_only_battery">Tik kai užtenka akumuliatoriaus</string>
     <string name="ui_battery_least">Bent jau</string>
     <string name="ui_cond_battery">nuo %1$d proc. akumuliatoriaus</string>
-    <string name="ui_keep_tip">Tiek kiekvienos programos ir aplanko kopijų lieka. Apsaugotos lieka papildomai.</string>
     <string name="ui_keep_folders">Kol čia nepasirinksi skaičiaus, BombVault laiko tris kiekvienos programos kopijas ir visas aplanko kopijas.</string>
     <string name="ui_check">Patikrinti kopijas</string>
     <string name="ui_check_tip">Perskaito dalį tavo kopijų ir pasako, ar viskas sveika.</string>

@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Åbn</string>
     <string name="ui_on">Til</string>
     <string name="ui_set_file">Sikkerhedskopi af indstillinger</string>
-    <string name="ui_file_ask_password">Denne fil har en adgangskode. Skriv den, så kommer dine indstillinger tilbage.</string>
     <string name="ui_file_wrong">Den adgangskode åbner ikke filen.</string>
     <string name="ui_file_ask_words">Der er ingen logins i denne fil. De tolv ord fra din instans henter parringen tilbage.</string>
     <string name="ui_file_words">De tolv ord</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Ikoner</string>
     <string name="ui_look_glyphs_tip">Tegner ikonerne som udfyldte former eller som streger. Varemærkelogoer forbliver, som de er.</string>
     <string name="ui_look_layout">Layout</string>
-    <string name="ui_look_layout_tip">Kort giver hver gruppe af indstillinger sin egen flade. Uden dem ligger grupperne fladt på siden.</string>
     <string name="ui_look_density">Tæthed</string>
-    <string name="ui_look_density_tip">Hvor høje rækkerne i lister er.</string>
     <string name="ui_look_notices">Notifikationer</string>
     <string name="ui_notice_overdue_tip">Siger til, når en planlagt sikkerhedskopi er mere end to dage forsinket.</string>
     <string name="ui_notice_comeback_tip">Siger til, når du installerer en app, som BombVault stadig har data fra.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Beskeder, du lukker med krydset, forbliver skjult på denne telefon, indtil du viser dem igen her.</string>
     <string name="ui_show_again">Vis igen</string>
     <string name="ui_look_labels">Etiketter</string>
-    <string name="ui_look_labels_tip">Hvor meget der vises af en knap: teksten, symbolet eller begge dele.</string>
     <string name="ui_look_buttons">Knapper</string>
     <string name="ui_look_tabs">Faner</string>
     <string name="ui_look_colours">Farver</string>
@@ -687,7 +683,6 @@
     <string name="ui_only_battery">Kun med nok batteri</string>
     <string name="ui_battery_least">Mindst</string>
     <string name="ui_cond_battery">fra %1$d procent batteri</string>
-    <string name="ui_keep_tip">Så mange sikkerhedskopier bliver der af hver app og mappe. Beskyttede kommer oveni.</string>
     <string name="ui_keep_folders">Indtil du vælger et tal her, beholder BombVault tre sikkerhedskopier af hver app og alle sikkerhedskopier af en mappe.</string>
     <string name="ui_check">Tjek sikkerhedskopier</string>
     <string name="ui_check_tip">Læser en del af dine sikkerhedskopier og fortæller dig, om alt er helt.</string>

@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Otevřít</string>
     <string name="ui_on">Zapnuto</string>
     <string name="ui_set_file">Záloha nastavení</string>
-    <string name="ui_file_ask_password">Tento soubor má heslo. Zadej ho a tvoje nastavení se vrátí.</string>
     <string name="ui_file_wrong">Toto heslo soubor neotevře.</string>
     <string name="ui_file_ask_words">V tomto souboru nejsou přihlašovací údaje. Spárování vrátíš dvanácti slovy své instance.</string>
     <string name="ui_file_words">Dvanáct slov</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Ikony</string>
     <string name="ui_look_glyphs_tip">Ikony se kreslí jako vyplněné tvary nebo jako čáry. Loga značek zůstávají, jak jsou.</string>
     <string name="ui_look_layout">Rozvržení</string>
-    <string name="ui_look_layout_tip">Karty dávají každé skupině nastavení vlastní plochu. Bez nich leží skupiny naplocho na stránce.</string>
     <string name="ui_look_density">Hustota</string>
-    <string name="ui_look_density_tip">Jak vysoké jsou řádky v seznamech.</string>
     <string name="ui_look_notices">Oznámení</string>
     <string name="ui_notice_overdue_tip">Dá ti vědět, když má plánovaná záloha víc než dva dny zpoždění.</string>
     <string name="ui_notice_comeback_tip">Dá ti vědět, když nainstaluješ aplikaci, jejíž data BombVault pořád má.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Upozornění, která zavřeš křížkem, zůstanou v tomto telefonu skrytá, dokud je tady znovu nezobrazíš.</string>
     <string name="ui_show_again">Znovu zobrazit</string>
     <string name="ui_look_labels">Popisky</string>
-    <string name="ui_look_labels_tip">Co z ovládacího prvku uvidíš: slova, symbol, nebo obojí.</string>
     <string name="ui_look_buttons">Tlačítka</string>
     <string name="ui_look_tabs">Karty</string>
     <string name="ui_look_colours">Barvy</string>
@@ -713,7 +709,6 @@
     <string name="ui_only_battery">Jen s dostatkem baterie</string>
     <string name="ui_battery_least">Alespoň</string>
     <string name="ui_cond_battery">od %1$d procent baterie</string>
-    <string name="ui_keep_tip">Tolik záloh zůstane od každé aplikace a složky. Chráněné zůstávají navíc.</string>
     <string name="ui_keep_folders">Dokud tu nevybereš číslo, BombVault nechává tři zálohy každé aplikace a všechny zálohy složky.</string>
     <string name="ui_check">Zkontrolovat zálohy</string>
     <string name="ui_check_tip">Přečte část tvých záloh a řekne ti, jestli je všechno v pořádku.</string>

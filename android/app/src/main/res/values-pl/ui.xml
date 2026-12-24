@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Otwarte</string>
     <string name="ui_on">Włączone</string>
     <string name="ui_set_file">Kopia zapasowa ustawień</string>
-    <string name="ui_file_ask_password">Ten plik ma hasło. Wpisz je, a twoje ustawienia wrócą.</string>
     <string name="ui_file_wrong">To hasło nie otwiera pliku.</string>
     <string name="ui_file_ask_words">W tym pliku nie ma danych logowania. Parowanie przywrócisz dwunastoma słowami swojej instancji.</string>
     <string name="ui_file_words">Dwanaście słów</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Ikony</string>
     <string name="ui_look_glyphs_tip">Rysuje ikony jako wypełnione kształty lub jako linie. Logo marek zostają bez zmian.</string>
     <string name="ui_look_layout">Układ</string>
-    <string name="ui_look_layout_tip">Karty dają każdej grupie ustawień własną powierzchnię. Bez nich grupy leżą płasko na stronie.</string>
     <string name="ui_look_density">Gęstość</string>
-    <string name="ui_look_density_tip">Wysokość wierszy na listach.</string>
     <string name="ui_look_notices">Powiadomienia</string>
     <string name="ui_notice_overdue_tip">Daje znać, gdy zaplanowana kopia spóźnia się o więcej niż dwa dni.</string>
     <string name="ui_notice_comeback_tip">Daje znać, gdy instalujesz aplikację, której dane BombVault nadal ma.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Wskazówki zamknięte krzyżykiem pozostają ukryte na tym telefonie, dopóki nie pokażesz ich tu ponownie.</string>
     <string name="ui_show_again">Pokaż ponownie</string>
     <string name="ui_look_labels">Etykiety</string>
-    <string name="ui_look_labels_tip">Ile widać z przycisku: jego słowa, symbol czy jedno i drugie.</string>
     <string name="ui_look_buttons">Przyciski</string>
     <string name="ui_look_tabs">Karty</string>
     <string name="ui_look_colours">Kolory</string>
@@ -713,7 +709,6 @@
     <string name="ui_only_battery">Tylko przy wystarczającej baterii</string>
     <string name="ui_battery_least">Co najmniej</string>
     <string name="ui_cond_battery">od %1$d procent baterii</string>
-    <string name="ui_keep_tip">Tyle kopii każdej aplikacji i folderu zostaje. Chronione zostają dodatkowo.</string>
     <string name="ui_keep_folders">Dopóki nie wybierzesz tu liczby, BombVault trzyma trzy kopie każdej aplikacji i wszystkie kopie folderu.</string>
     <string name="ui_check">Sprawdź kopie</string>
     <string name="ui_check_tip">Odczytuje część twoich kopii i mówi, czy wszystko jest całe.</string>

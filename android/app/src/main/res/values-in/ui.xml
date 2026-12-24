@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Terbuka</string>
     <string name="ui_on">Aktif</string>
     <string name="ui_set_file">Cadangan pengaturan</string>
-    <string name="ui_file_ask_password">File ini punya kata sandi. Masukkan, dan pengaturanmu akan kembali.</string>
     <string name="ui_file_wrong">Kata sandi itu tidak membuka berkas ini.</string>
     <string name="ui_file_ask_words">Tidak ada data login dalam file ini. Dua belas kata dari instansmu akan mengembalikan pemasangannya.</string>
     <string name="ui_file_words">Dua belas kata</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Ikon</string>
     <string name="ui_look_glyphs_tip">Menggambar ikon sebagai bentuk terisi atau garis. Logo merek tetap seperti aslinya.</string>
     <string name="ui_look_layout">Tata letak</string>
-    <string name="ui_look_layout_tip">Kartu memberi setiap kelompok pengaturan permukaannya sendiri. Tanpa kartu, kelompok terletak datar di halaman.</string>
     <string name="ui_look_density">Kerapatan</string>
-    <string name="ui_look_density_tip">Tinggi baris dalam daftar.</string>
     <string name="ui_look_notices">Notifikasi</string>
     <string name="ui_notice_overdue_tip">Memberi tahu kamu saat cadangan terjadwal terlambat lebih dari dua hari.</string>
     <string name="ui_notice_comeback_tip">Memberi tahu kamu saat kamu memasang aplikasi yang datanya masih disimpan BombVault.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Pemberitahuan yang kamu tutup dengan tanda silang tetap tersembunyi di ponsel ini sampai kamu menampilkannya lagi di sini.</string>
     <string name="ui_show_again">Tampilkan lagi</string>
     <string name="ui_look_labels">Label</string>
-    <string name="ui_look_labels_tip">Apa yang ditampilkan pada tombol: kata-katanya, simbolnya, atau keduanya.</string>
     <string name="ui_look_buttons">Tombol</string>
     <string name="ui_look_tabs">Tab</string>
     <string name="ui_look_colours">Warna</string>
@@ -674,7 +670,6 @@
     <string name="ui_only_battery">Hanya jika baterai cukup</string>
     <string name="ui_battery_least">Minimal</string>
     <string name="ui_cond_battery">mulai baterai %1$d persen</string>
-    <string name="ui_keep_tip">Sebanyak ini cadangan tiap aplikasi dan folder yang disimpan. Yang dilindungi tetap disimpan di luar jumlah itu.</string>
     <string name="ui_keep_folders">Sebelum kamu memilih angka di sini, BombVault menyimpan tiga cadangan tiap aplikasi dan semua cadangan folder.</string>
     <string name="ui_check">Periksa cadangan</string>
     <string name="ui_check_tip">Membaca ulang sebagian cadanganmu dan memberi tahu apakah semuanya utuh.</string>

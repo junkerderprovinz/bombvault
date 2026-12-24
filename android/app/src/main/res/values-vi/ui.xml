@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Mở</string>
     <string name="ui_on">Bật</string>
     <string name="ui_set_file">Sao lưu cài đặt</string>
-    <string name="ui_file_ask_password">Tệp này có mật khẩu. Nhập mật khẩu và cài đặt của bạn sẽ trở lại.</string>
     <string name="ui_file_wrong">Mật khẩu đó không mở được tệp này.</string>
     <string name="ui_file_ask_words">Tệp này không có thông tin đăng nhập. Mười hai từ của bản cài đặt sẽ đưa việc ghép nối trở lại.</string>
     <string name="ui_file_words">Mười hai từ</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Biểu tượng</string>
     <string name="ui_look_glyphs_tip">Vẽ biểu tượng dạng khối đặc hoặc dạng nét. Logo thương hiệu giữ nguyên.</string>
     <string name="ui_look_layout">Bố cục</string>
-    <string name="ui_look_layout_tip">Thẻ cho mỗi nhóm cài đặt một bề mặt riêng. Không có thẻ, các nhóm nằm phẳng trên trang.</string>
     <string name="ui_look_density">Mật độ</string>
-    <string name="ui_look_density_tip">Chiều cao của các dòng trong danh sách.</string>
     <string name="ui_look_notices">Thông báo</string>
     <string name="ui_notice_overdue_tip">Báo cho bạn khi bản sao lưu theo lịch trễ hơn hai ngày.</string>
     <string name="ui_notice_comeback_tip">Báo cho bạn khi bạn cài ứng dụng mà BombVault vẫn còn dữ liệu.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Thông báo bạn đóng bằng dấu X sẽ ẩn trên điện thoại này cho đến khi bạn hiện lại ở đây.</string>
     <string name="ui_show_again">Hiển thị lại</string>
     <string name="ui_look_labels">Nhãn</string>
-    <string name="ui_look_labels_tip">Nút bấm hiện những gì: chữ, biểu tượng hoặc cả hai.</string>
     <string name="ui_look_buttons">Nút</string>
     <string name="ui_look_tabs">Thẻ</string>
     <string name="ui_look_colours">Màu sắc</string>
@@ -674,7 +670,6 @@
     <string name="ui_only_battery">Chỉ khi đủ pin</string>
     <string name="ui_battery_least">Tối thiểu</string>
     <string name="ui_cond_battery">pin từ %1$d phần trăm</string>
-    <string name="ui_keep_tip">Đây là số bản sao lưu được giữ cho mỗi ứng dụng và thư mục. Bản được bảo vệ được giữ thêm ngoài số đó.</string>
     <string name="ui_keep_folders">Khi bạn chưa chọn số ở đây, BombVault giữ ba bản sao lưu của mỗi ứng dụng và mọi bản sao lưu của thư mục.</string>
     <string name="ui_check">Kiểm tra bản sao lưu</string>
     <string name="ui_check_tip">Đọc lại một phần các bản sao lưu và cho bạn biết mọi thứ có còn nguyên vẹn không.</string>

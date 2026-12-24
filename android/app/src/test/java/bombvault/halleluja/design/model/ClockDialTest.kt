@@ -58,6 +58,14 @@ class ClockDialTest {
     }
 
     @Test
+    fun theWheelTurnsToTheNearestRowOfAValue() {
+        assertEquals(119, nearestRow(121, 59, 60))
+        assertEquals(121, nearestRow(119, 1, 60))
+        assertEquals(24, nearestRow(24, 0, 24))
+        assertEquals(20, nearestRow(23, 20, 24))
+    }
+
+    @Test
     fun aFaceChangesItsHalfOfTheTimeAlone() {
         assertEquals(15 * 60 + 37, ClockFace.Hours.put(3 * 60 + 37, 15))
         assertEquals(3 * 60 + 41, ClockFace.Minutes.put(3 * 60 + 37, 41))

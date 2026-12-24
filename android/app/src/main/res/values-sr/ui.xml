@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Отворено</string>
     <string name="ui_on">Укључено</string>
     <string name="ui_set_file">Резервна копија подешавања</string>
-    <string name="ui_file_ask_password">Овај фајл има лозинку. Унеси је и твоја подешавања се враћају.</string>
     <string name="ui_file_wrong">Та лозинка не отвара датотеку.</string>
     <string name="ui_file_ask_words">У овом фајлу нема пријава. Упаривање враћаш помоћу дванаест речи своје инстанце.</string>
     <string name="ui_file_words">Дванаест речи</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Иконе</string>
     <string name="ui_look_glyphs_tip">Иконе се цртају као попуњени облици или као линије. Логотипи брендова остају какви јесу.</string>
     <string name="ui_look_layout">Распоред</string>
-    <string name="ui_look_layout_tip">Картице дају свакој групи подешавања сопствену површину. Без њих групе леже равно на страници.</string>
     <string name="ui_look_density">Густина</string>
-    <string name="ui_look_density_tip">Колико су високи редови на листама.</string>
     <string name="ui_look_notices">Обавештења</string>
     <string name="ui_notice_overdue_tip">Јавља ти кад планирани бекап касни више од два дана.</string>
     <string name="ui_notice_comeback_tip">Јавља ти кад инсталираш апликацију чије податке BombVault и даље има.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Обавештења која затвориш крстићем остају скривена на овом телефону док их овде поново не прикажеш.</string>
     <string name="ui_show_again">Прикажи поново</string>
     <string name="ui_look_labels">Ознаке</string>
-    <string name="ui_look_labels_tip">Колико се од контроле приказује: њене речи, њен симбол или обоје.</string>
     <string name="ui_look_buttons">Дугмад</string>
     <string name="ui_look_tabs">Картице</string>
     <string name="ui_look_colours">Боје</string>
@@ -700,7 +696,6 @@
     <string name="ui_only_battery">Само уз довољно батерије</string>
     <string name="ui_battery_least">Најмање</string>
     <string name="ui_cond_battery">од %1$d процената батерије</string>
-    <string name="ui_keep_tip">Оволико бекапа остаје за сваку апликацију и фасциклу. Заштићени остају поред тога.</string>
     <string name="ui_keep_folders">Док овде не изабереш број, BombVault чува три бекапа сваке апликације и све бекапе фасцикле.</string>
     <string name="ui_check">Провери бекапе</string>
     <string name="ui_check_tip">Чита део твојих бекапа и каже ти да ли је све цело.</string>

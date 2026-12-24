@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Avoin</string>
     <string name="ui_on">Päällä</string>
     <string name="ui_set_file">Asetusten varmuuskopio</string>
-    <string name="ui_file_ask_password">Tällä tiedostolla on salasana. Anna se, niin asetuksesi palautuvat.</string>
     <string name="ui_file_wrong">Tämä salasana ei avaa tiedostoa.</string>
     <string name="ui_file_ask_words">Tässä tiedostossa ei ole kirjautumisia. Instanssisi kaksitoista sanaa palauttavat pariliitoksen.</string>
     <string name="ui_file_words">Kaksitoista sanaa</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Kuvakkeet</string>
     <string name="ui_look_glyphs_tip">Piirtää kuvakkeet täytettyinä muotoina tai viivoina. Tuotemerkkien logot pysyvät ennallaan.</string>
     <string name="ui_look_layout">Asettelu</string>
-    <string name="ui_look_layout_tip">Kortit antavat jokaiselle asetusryhmälle oman pinnan. Ilman niitä ryhmät ovat sivulla tasaisina.</string>
     <string name="ui_look_density">Tiheys</string>
-    <string name="ui_look_density_tip">Kuinka korkeita luetteloiden rivit ovat.</string>
     <string name="ui_look_notices">Ilmoitukset</string>
     <string name="ui_notice_overdue_tip">Kertoo, kun ajastettu varmuuskopio on yli kaksi päivää myöhässä.</string>
     <string name="ui_notice_comeback_tip">Kertoo, kun asennat sovelluksen, jonka tiedot ovat yhä BombVaultissa.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Vihjeet, jotka suljet rastista, pysyvät piilossa tässä puhelimessa, kunnes näytät ne taas täällä.</string>
     <string name="ui_show_again">Näytä uudelleen</string>
     <string name="ui_look_labels">Nimikkeet</string>
-    <string name="ui_look_labels_tip">Mitä painikkeesta näytetään: teksti, symboli vai molemmat.</string>
     <string name="ui_look_buttons">Painikkeet</string>
     <string name="ui_look_tabs">Välilehdet</string>
     <string name="ui_look_colours">Värit</string>
@@ -687,7 +683,6 @@
     <string name="ui_only_battery">Vain kun akkua on tarpeeksi</string>
     <string name="ui_battery_least">Vähintään</string>
     <string name="ui_cond_battery">vähintään %1$d prosentin akulla</string>
-    <string name="ui_keep_tip">Näin monta varmuuskopiota jokaisesta sovelluksesta ja kansiosta säilytetään. Suojatut säilyvät niiden lisäksi.</string>
     <string name="ui_keep_folders">Kunnes valitset tähän luvun, BombVault säilyttää kolme varmuuskopiota jokaisesta sovelluksesta ja kaikki kansion varmuuskopiot.</string>
     <string name="ui_check">Tarkista varmuuskopiot</string>
     <string name="ui_check_tip">Lukee osan varmuuskopioistasi takaisin ja kertoo, onko kaikki ehjää.</string>

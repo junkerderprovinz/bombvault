@@ -225,7 +225,6 @@
     <string name="ui_open_badge">Open</string>
     <string name="ui_on">On</string>
     <string name="ui_set_file">Settings backup</string>
-    <string name="ui_file_ask_password">This file has a password. Enter it and your settings come back.</string>
     <string name="ui_file_wrong">That password doesn\'t open this file.</string>
     <string name="ui_file_ask_words">There are no logins in this file. The twelve words of your instance bring the pairing back.</string>
     <string name="ui_file_words">The twelve words</string>
@@ -451,9 +450,7 @@
     <string name="ui_look_glyphs">Icons</string>
     <string name="ui_look_glyphs_tip">Draws the icons as filled shapes or as lines. Brand logos stay as they are.</string>
     <string name="ui_look_layout">Layout</string>
-    <string name="ui_look_layout_tip">Cards give every group of settings a surface of its own. Without them the groups lie flat on the page.</string>
     <string name="ui_look_density">Density</string>
-    <string name="ui_look_density_tip">How high the rows in lists are.</string>
     <string name="ui_look_notices">Notifications</string>
     <string name="ui_notice_overdue_tip">Tells you when a planned backup is more than two days late.</string>
     <string name="ui_notice_comeback_tip">Tells you when you install an app that BombVault still has data for.</string>
@@ -463,7 +460,6 @@
     <string name="ui_look_hidden_tip">Notices you close with the cross stay hidden on this phone until you show them again here.</string>
     <string name="ui_show_again">Show again</string>
     <string name="ui_look_labels">Labels</string>
-    <string name="ui_look_labels_tip">How much of a control is shown: its words, its symbol, or both.</string>
     <string name="ui_look_buttons">Buttons</string>
     <string name="ui_look_tabs">Tabs</string>
     <string name="ui_look_colours">Colours</string>
@@ -717,7 +713,6 @@
     <string name="ui_only_battery">Only with enough battery</string>
     <string name="ui_battery_least">At least</string>
     <string name="ui_cond_battery">from %1$d percent battery</string>
-    <string name="ui_keep_tip">This is how many backups of each app and folder stay. Protected ones stay on top of that.</string>
     <string name="ui_keep_folders">Until you pick a number here, BombVault keeps three backups of each app and every backup of a folder.</string>
     <string name="ui_check">Check backups</string>
     <string name="ui_check_tip">Reads part of your backups back and tells you whether everything is whole.</string>

@@ -5,7 +5,7 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
-/** The two faces of the clock a time is picked on. Points and radii are in parts of the face's radius. */
+/** The two halves of a time, each a face of the clock and a wheel. Points and radii are in parts of the face's radius. */
 enum class ClockFace(val last: Int) {
     Hours(23), Minutes(59);
 
@@ -40,3 +40,6 @@ enum class ClockFace(val last: Int) {
 
 /** The turn closest to [from] that points where [to] does, so the hand never spins the long way round. */
 fun nearestTurn(from: Float, to: Float): Float = to + 360 * ((from - to) / 360).roundToInt()
+
+/** The row closest to [from] that shows [value], on a wheel that repeats [count] values from 0 on. */
+fun nearestRow(from: Int, value: Int, count: Int): Int = from + (value - from + count / 2).mod(count) - count / 2
