@@ -86,7 +86,7 @@ describe("FileSearch", () => {
     const hit = screen.getByTestId("found-file");
     expect(within(hit).getByText(IMMICH.name)).toBeTruthy();
     expect(within(hit).getByText("/config/app.conf")).toBeTruthy();
-    const versions = within(hit).getAllByRole("button", { name: /KB/ });
+    const versions = within(hit).getAllByRole("button", { name: /kB/ });
     expect(versions).toHaveLength(2);
     await act(async () => {
       fireEvent.click(versions[1]);

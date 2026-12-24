@@ -124,7 +124,7 @@ describe("the Snapshots page", () => {
       fireEvent.click(screen.getByRole("button", { name: en["common.delete"] }));
     });
     expect(calls.estimate).toHaveLength(1);
-    expect(screen.getByText(/^That frees about 2(\.0)? KB\.$/)).toBeTruthy();
+    expect(screen.getByText(/^That frees about 2 kB\.$/)).toBeTruthy();
     expect(calls.deleted).toHaveLength(0);
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Really delete it for good?" }));
