@@ -2,7 +2,7 @@
 
 **Inställningar** består av fjorton brickor. Varje bricka är en sida med kort, och varje ändring skrivs medan du gör den, med en kort blinkning på reglaget, eller ett skakande när servern nekar. Några fönster behåller en knapp **Spara** eftersom det vore osäkert att spara dem halvfärdiga, till exempel en inloggning eller inloggningslösenordet. Förklaringar finns i (i)-bubblorna bredvid varje reglage.
 
-Tryck `/` var som helst i inställningarna för att söka i alla, även efter de namn sidorna hade i tidigare versioner. Ctrl+K (Cmd+K på Mac) öppnar snabbsök bland alla sidor, inställningar och poster. Brickornas ordning kan ändras under **Utseende**. Där en kolumn med brickor bredvid sidan skulle klämma ihop den, som i ett fönster på omkring 1200 pixlar eller på en telefon, blir brickorna en list ovanför sidan som rullar i sidled.
+Tryck `/` var som helst i inställningarna för att söka i alla, även efter de namn sidorna hade i tidigare versioner. Ctrl+K (Cmd+K på Mac) öppnar snabbsök bland alla sidor, inställningar och poster. Brickornas ordning kan ändras under **Utseende**. Där en kolumn med brickor bredvid sidan skulle klämma ihop den, som i ett fönster på omkring 1200 pixlar, blir brickorna en list ovanför sidan som rullar i sidled. På en telefon är brickorna en lista, och var och en öppnar en egen sida.
 
 ![Inställningar med brickan Allmänt öppen.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Inställningar med brickan Allmänt öppen.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

@@ -4663,7 +4663,7 @@ const ro: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Arată și în bara laterală",
-  "tile.sidebar.showHint": "Arată pagina ca intrare în bara laterală. Se configurează atunci acolo; aici rămân doar comutatoarele ei și drumul spre pagină.",
+  "tile.sidebar.showHint": "Arată pagina ca intrare în bara laterală, care apare doar într-o fereastră lată. Se configurează atunci acolo; aici rămân doar comutatoarele ei și drumul spre pagină.",
   "tile.instances.modules": "Mai multe servere",
   "tile.instances.modulesHint": "Opțional. Cu două servere ai o copie în afara casei, complet fără cloud.",
   "tile.look.title": "Aspect",
@@ -5023,6 +5023,7 @@ const ro: Partial<Translations> = {
   "whatsNew.phoneMessages": "Cu root, aplicația de pe telefon salvează și SMS-urile, apelurile și contactele. O restaurare nu adaugă nimic de două ori.",
   "whatsNew.phonePlans": "Pe telefon îți poți face propriile programări pentru aplicații, foldere sau tot telefonul. Copiile individuale pot fi protejate și pot primi o notă.",
   "whatsNew.phoneNotices": "Telefonul te anunță când o copie de rezervă a eșuat sau a întârziat. Poți dezactiva fiecare tip de notificare.",
+  "whatsNew.phoneLayout": "Pe telefon, rotița din dreapta sus deschide setările, iar destinațiile au locul lor în bară.",
   "whatsNew.shizukuForks": "Aplicația de pe telefon merge cu Shizuku și patru dintre fork-urile sale. Îl alegi pe al tău la Setări, Acces.",
   "whatsNew.speedUnit": "Vitezele apar în MB/s sau în Mbit/s, cum preferi.",
   "whatsNew.moreAsButtons": "Pe telefon, Mai mult deschide o coloană de butoane, câte unul pentru fiecare loc.",
@@ -5446,8 +5447,8 @@ const ro: Partial<Translations> = {
   "whatsNew.sharedRepo": "O instanță cu server receptor poate găzdui un depozit comun pentru grupul ei. Celelalte cer să intre, tu le primești pe pagina Instanțe, și doar acest server îl curăță.",
   "whatsNew.sharedRepoMember": "Pagina Instanțe arată depozitele comune în care copiază acest server, cine le curăță și cine mai face parte. Cere să intri într-unul la „Din grupul tău” când adaugi o destinație.",
   "shared.title": "Depozit comun",
-  "shared.hint": "Un depozit în care instanțele din grupul tău copiază împreună. Ce au în comun se păstrează o singură dată, așa că toate au nevoie de mai puțin spațiu.",
-  "shared.intro": "Lasă instanțele din grupul tău să copieze într-un depozit de pe acest server. Ele cer să intre din destinațiile lor, iar tu spui aici da sau nu. Acest server îl curăță, celelalte pot doar adăuga.",
+  "shared.hint": "Un depozit în care instanțele din grupul tău copiază împreună. Ce au în comun se păstrează o singură dată, așa că toate au nevoie de mai puțin spațiu. Ele cer să intre din destinațiile lor, iar tu spui aici da sau nu. Acest server îl curăță, celelalte pot doar adăuga.",
+  "shared.none": "Încă nu există un depozit comun",
   "shared.setUp": "Configurează depozitul comun",
   "shared.formIntro": "BombVault pornește lângă serverul receptor un al doilea rest-server în modul append-only și creează acolo depozitul. Folosește Adresa pentru parteneri a serverului receptor.",
   "shared.folder": "Folder pentru depozitul comun",

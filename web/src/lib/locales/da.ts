@@ -4662,7 +4662,7 @@ const da: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Vis også i sidepanelet",
-  "tile.sidebar.showHint": "Viser siden som en post i sidepanelet. Den sættes så op dér; her bliver kun dens kontakter og vejen til siden.",
+  "tile.sidebar.showHint": "Viser siden som en post i sidepanelet, der kun er der i et bredt vindue. Den sættes så op dér; her bliver kun dens kontakter og vejen til siden.",
   "tile.instances.modules": "Flere servere",
   "tile.instances.modulesHint": "Valgfrit. Med to servere har du en kopi uden for huset, helt uden cloud.",
   "tile.look.title": "Udseende",
@@ -5022,6 +5022,7 @@ const da: Partial<Translations> = {
   "whatsNew.phoneMessages": "Med root sikkerhedskopierer telefonappen også SMS, opkald og kontakter. En gendannelse tilføjer ikke noget to gange.",
   "whatsNew.phonePlans": "På telefonen kan du lave dine egne tidsplaner for apps, mapper eller hele telefonen. Enkelte sikkerhedskopier kan beskyttes og få en note.",
   "whatsNew.phoneNotices": "Telefonen giver besked, når en sikkerhedskopi er mislykket eller forsinket. Du kan slå hver slags meddelelse fra.",
+  "whatsNew.phoneLayout": "På en telefon åbner tandhjulet øverst til højre indstillingerne, og destinationerne har deres egen plads i bjælken.",
   "whatsNew.shizukuForks": "Telefonappen virker med Shizuku og fire af dens forks. Du vælger din under Indstillinger, Adgang.",
   "whatsNew.speedUnit": "Hastigheder vises i MB/s eller i Mbit/s, som du vil.",
   "whatsNew.moreAsButtons": "På en telefon åbner Mere en søjle af knapper, én for hvert sted.",
@@ -5445,8 +5446,8 @@ const da: Partial<Translations> = {
   "whatsNew.sharedRepo": "En instans med en modtageserver kan have ét delt arkiv for sin gruppe. De andre beder om at komme med, du lukker dem ind på siden Instanser, og kun denne server beskærer det.",
   "whatsNew.sharedRepoMember": "Siden Instanser viser de delte arkiver, denne server kopierer til, hvem der beskærer dem, og hvem der ellers er med. Bed om at komme med i et under Fra din gruppe, når du tilføjer en destination.",
   "shared.title": "Delt arkiv",
-  "shared.hint": "Ét arkiv, som instanserne i din gruppe kopierer til sammen. Det, de har til fælles, gemmes kun én gang, så alle bruger mindre plads.",
-  "shared.intro": "Lad instanserne i din gruppe kopiere til ét arkiv på denne server. De beder om at komme med fra deres destinationer, og du siger ja eller nej her. Denne server beskærer det, og de andre kan kun tilføje.",
+  "shared.hint": "Ét arkiv, som instanserne i din gruppe kopierer til sammen. Det, de har til fælles, gemmes kun én gang, så alle bruger mindre plads. De beder om at komme med fra deres destinationer, og du siger ja eller nej her. Denne server beskærer det, og de andre kan kun tilføje.",
+  "shared.none": "Intet delt arkiv endnu",
   "shared.setUp": "Opsæt delt arkiv",
   "shared.formIntro": "BombVault starter en anden rest-server i append-only-tilstand ved siden af modtageserveren og opretter arkivet dér. Den bruger modtageserverens Adresse til partnere.",
   "shared.folder": "Mappe til det delte arkiv",

@@ -2,7 +2,7 @@
 
 **Innstillinger** består av fjorten fliser. Hver flis er en side med kort, og hver endring skrives mens du gjør den, med et kort glimt på kontrollen, eller et rist når serveren avviser den. Noen få vinduer beholder en **Lagre**-knapp fordi det ville vært utrygt å lagre dem halvferdige, for eksempel en pålogging eller innloggingspassordet. Forklaringer står i (i)-boblene ved siden av hver kontroll.
 
-Trykk `/` hvor som helst i innstillingene for å søke i alle, også etter navnene sider hadde i tidligere versjoner. Ctrl+K (Cmd+K på Mac) åpner hurtigsøk i alle sider, innstillinger og oppføringer. Rekkefølgen på flisene kan endres under **Utseende**. Der en flisrekke ved siden av siden ville presse den sammen, som i et vindu rundt 1200 piksler bredt eller på en telefon, blir flisene en stripe over siden som ruller sideveis.
+Trykk `/` hvor som helst i innstillingene for å søke i alle, også etter navnene sider hadde i tidligere versjoner. Ctrl+K (Cmd+K på Mac) åpner hurtigsøk i alle sider, innstillinger og oppføringer. Rekkefølgen på flisene kan endres under **Utseende**. Der en flisrekke ved siden av siden ville presse den sammen, som i et vindu rundt 1200 piksler bredt, blir flisene en stripe over siden som ruller sideveis. På en telefon er flisene en liste, og hver av dem åpner sin egen side.
 
 ![Innstillinger med flisen Generelt åpen.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Innstillinger med flisen Generelt åpen.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

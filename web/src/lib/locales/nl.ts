@@ -4662,7 +4662,7 @@ const nl: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Ook in de zijbalk tonen",
-  "tile.sidebar.showHint": "Toont de pagina als item in de zijbalk. Ze wordt dan daar ingesteld; alleen de schakelaars en de weg naar de pagina blijven hier.",
+  "tile.sidebar.showHint": "Toont de pagina als item in de zijbalk, die er alleen in een breed venster is. Ze wordt dan daar ingesteld; alleen de schakelaars en de weg naar de pagina blijven hier.",
   "tile.instances.modules": "Meerdere servers",
   "tile.instances.modulesHint": "Optioneel. Met twee servers heb je een kopie buitenshuis, helemaal zonder cloud.",
   "tile.look.title": "Uiterlijk",
@@ -5022,6 +5022,7 @@ const nl: Partial<Translations> = {
   "whatsNew.phoneMessages": "Met root maakt de telefoonapp ook back-ups van sms, oproepen en contacten. Terugzetten voegt niets dubbel toe.",
   "whatsNew.phonePlans": "Op de telefoon maak je eigen planningen voor apps, mappen of de hele telefoon. Losse back-ups kun je beschermen en van een notitie voorzien.",
   "whatsNew.phoneNotices": "De telefoon meldt het als een back-up is mislukt of te laat is. Elk soort melding kun je uitzetten.",
+  "whatsNew.phoneLayout": "Op een telefoon opent het tandwiel rechtsboven de instellingen, en de bestemmingen hebben een eigen plek in de balk.",
   "whatsNew.shizukuForks": "De telefoonapp werkt met Shizuku en vier forks daarvan. Die van jou kies je onder Instellingen, Toegang.",
   "whatsNew.speedUnit": "Snelheden staan in MB/s of in Mbit/s, net wat je wilt.",
   "whatsNew.moreAsButtons": "Op een telefoon opent Meer een kolom knoppen, een voor elke plek.",
@@ -5445,8 +5446,8 @@ const nl: Partial<Translations> = {
   "whatsNew.sharedRepo": "Een instantie met een ontvangserver kan één gedeelde repository voor haar groep bijhouden. De anderen vragen om mee te doen, jij laat ze toe op de pagina Instanties, en alleen deze server schoont hem op.",
   "whatsNew.sharedRepoMember": "De pagina Instanties toont de gedeelde repository's waar deze server naartoe kopieert, met wie ze opschoont en wie er nog meer in zit. Vraag om mee te doen onder „Uit je groep” als je een bestemming toevoegt.",
   "shared.title": "Gedeelde repository",
-  "shared.hint": "Eén repository waar de instanties van je groep samen naartoe kopiëren. Wat ze gemeen hebben, wordt maar één keer opgeslagen, dus hebben ze allemaal minder ruimte nodig.",
-  "shared.intro": "Laat de instanties van je groep naar één repository op deze server kopiëren. Ze vragen vanuit hun bestemmingen om mee te doen, en jij zegt hier ja of nee. Deze server schoont hem op, de anderen kunnen alleen toevoegen.",
+  "shared.hint": "Eén repository waar de instanties van je groep samen naartoe kopiëren. Wat ze gemeen hebben, wordt maar één keer opgeslagen, dus hebben ze allemaal minder ruimte nodig. Ze vragen vanuit hun bestemmingen om mee te doen, en jij zegt hier ja of nee. Deze server schoont hem op, de anderen kunnen alleen toevoegen.",
+  "shared.none": "Nog geen gedeelde repository",
   "shared.setUp": "Gedeelde repository instellen",
   "shared.formIntro": "BombVault start naast de ontvangserver een tweede rest-server in append-only-modus en maakt daar de repository aan. Hij gebruikt het Adres voor partners van de ontvangserver.",
   "shared.folder": "Map voor de gedeelde repository",

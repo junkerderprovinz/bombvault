@@ -4662,7 +4662,7 @@ const fi: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Näytä myös sivupalkissa",
-  "tile.sidebar.showHint": "Näyttää sivun merkintänä sivupalkissa. Silloin se asetetaan siellä, tänne jäävät vain sen kytkimet ja reitti sivulle.",
+  "tile.sidebar.showHint": "Näyttää sivun merkintänä sivupalkissa, joka näkyy vain leveässä ikkunassa. Silloin se asetetaan siellä, tänne jäävät vain sen kytkimet ja reitti sivulle.",
   "tile.instances.modules": "Useita palvelimia",
   "tile.instances.modulesHint": "Valinnainen. Kahdella palvelimella saat kopion toiseen paikkaan ilman pilveä.",
   "tile.look.title": "Ulkoasu",
@@ -5022,6 +5022,7 @@ const fi: Partial<Translations> = {
   "whatsNew.phoneMessages": "Rootin kanssa puhelinsovellus varmuuskopioi myös SMS-viestit, puhelut ja yhteystiedot. Palautus ei lisää mitään kahteen kertaan.",
   "whatsNew.phonePlans": "Puhelimessa voit tehdä omia aikatauluja sovelluksille, kansioille tai koko puhelimelle. Yksittäisiä varmuuskopioita voi suojata ja niihin voi liittää muistiinpanon.",
   "whatsNew.phoneNotices": "Puhelin ilmoittaa, kun varmuuskopio on epäonnistunut tai myöhässä. Voit kytkeä jokaisen ilmoitustyypin pois.",
+  "whatsNew.phoneLayout": "Puhelimella oikean yläkulman ratas avaa asetukset, ja kohteilla on oma paikkansa palkissa.",
   "whatsNew.shizukuForks": "Puhelinsovellus toimii Shizukun ja neljän sen haaran kanssa. Omasi valitset kohdassa Asetukset, Käyttöoikeus.",
   "whatsNew.speedUnit": "Nopeudet näkyvät yksikössä Mt/s tai Mbit/s, miten vain haluat.",
   "whatsNew.moreAsButtons": "Puhelimessa Lisää avaa painikkeiden sarakkeen, yhden jokaiselle paikalle.",
@@ -5445,8 +5446,8 @@ const fi: Partial<Translations> = {
   "whatsNew.sharedRepo": "Instanssilla, jolla on vastaanottopalvelin, voi olla yksi jaettu arkisto ryhmälleen. Muut pyytävät liittyä, sinä päästät ne mukaan Instanssit-sivulla, ja vain tämä palvelin karsii sitä.",
   "whatsNew.sharedRepoMember": "Instanssit-sivulla näkyvät jaetut arkistot, joihin tämä palvelin kopioi, sekä kuka niitä karsii ja ketkä muut ovat mukana. Voit pyytää liittyä johonkin kohdassa Ryhmästäsi, kun lisäät kohteen.",
   "shared.title": "Jaettu arkisto",
-  "shared.hint": "Yksi arkisto, johon ryhmäsi instanssit kopioivat yhdessä. Yhteinen sisältö tallentuu vain kerran, joten kaikki tarvitsevat vähemmän tilaa.",
-  "shared.intro": "Anna ryhmäsi instanssien kopioida yhteen arkistoon tällä palvelimella. Ne pyytävät liittyä omista kohteistaan, ja sinä vastaat täällä kyllä tai ei. Tämä palvelin karsii arkistoa, muut voivat vain lisätä.",
+  "shared.hint": "Yksi arkisto, johon ryhmäsi instanssit kopioivat yhdessä. Yhteinen sisältö tallentuu vain kerran, joten kaikki tarvitsevat vähemmän tilaa. Ne pyytävät liittyä omista kohteistaan, ja sinä vastaat täällä kyllä tai ei. Tämä palvelin karsii arkistoa, muut voivat vain lisätä.",
+  "shared.none": "Ei vielä jaettua arkistoa",
   "shared.setUp": "Ota jaettu arkisto käyttöön",
   "shared.formIntro": "BombVault käynnistää vastaanottopalvelimen viereen toisen rest-serverin append-only-tilassa ja luo arkiston sinne. Se käyttää vastaanottopalvelimen osoitetta kumppaneille.",
   "shared.folder": "Jaetun arkiston kansio",

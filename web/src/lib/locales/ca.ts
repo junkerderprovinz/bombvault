@@ -4672,7 +4672,7 @@ const ca: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Mostra també a la barra lateral",
-  "tile.sidebar.showHint": "Mostra la pàgina com a entrada a la barra lateral. Llavors s'hi configura; aquí només queden els seus interruptors i el camí fins a la pàgina.",
+  "tile.sidebar.showHint": "Mostra la pàgina com a entrada a la barra lateral, que només hi és en una finestra ampla. Llavors s'hi configura; aquí només queden els seus interruptors i el camí fins a la pàgina.",
   "tile.instances.modules": "Diversos servidors",
   "tile.instances.modulesHint": "Opcional. Amb dos servidors tens una còpia fora de casa, sense cap núvol.",
   "tile.look.title": "Aparença",
@@ -5032,6 +5032,7 @@ const ca: Partial<Translations> = {
   "whatsNew.phoneMessages": "Amb root, l'aplicació del telèfon també fa còpia dels SMS, les trucades i els contactes. En restaurar no s'afegeix res dues vegades.",
   "whatsNew.phonePlans": "Al telèfon pots crear planificacions pròpies per a aplicacions, carpetes o tot el telèfon. Es poden protegir còpies concretes i posar-hi una nota.",
   "whatsNew.phoneNotices": "El telèfon t'avisa quan una còpia ha fallat o va amb retard. Pots desactivar cada tipus de notificació.",
+  "whatsNew.phoneLayout": "Al telèfon, l'engranatge de dalt a la dreta obre la configuració, i les destinacions tenen un lloc propi a la barra.",
   "whatsNew.shizukuForks": "L'aplicació del telèfon funciona amb Shizuku i quatre dels seus forks. Tries el teu a Configuració, Accés.",
   "whatsNew.speedUnit": "Les velocitats es mostren en MB/s o en Mbit/s, com vulguis.",
   "whatsNew.moreAsButtons": "Al telèfon, Més obre una columna de botons, un per a cada lloc.",
@@ -5455,8 +5456,8 @@ const ca: Partial<Translations> = {
   "whatsNew.sharedRepo": "Una instància amb servidor receptor pot tenir un repositori compartit per al seu grup. Les altres demanen unir-s'hi, tu les deixes entrar a la pàgina Instàncies, i només aquest servidor el neteja.",
   "whatsNew.sharedRepoMember": "La pàgina Instàncies mostra els repositoris compartits on copia aquest servidor, qui els neteja i qui més hi és. Per unir-te a un, el trobaràs a Del teu grup quan afegeixis una destinació.",
   "shared.title": "Repositori compartit",
-  "shared.hint": "Un repositori on les instàncies del teu grup copien juntes. El que tenen en comú es desa només una vegada, així que totes necessiten menys espai.",
-  "shared.intro": "Deixa que les instàncies del teu grup copiïn en un sol repositori d'aquest servidor. Demanen unir-s'hi des de les seves destinacions, i tu hi dius sí o no aquí. Aquest servidor el neteja, i les altres només hi poden afegir.",
+  "shared.hint": "Un repositori on les instàncies del teu grup copien juntes. El que tenen en comú es desa només una vegada, així que totes necessiten menys espai. Demanen unir-s'hi des de les seves destinacions, i tu hi dius sí o no aquí. Aquest servidor el neteja, i les altres només hi poden afegir.",
+  "shared.none": "Encara no hi ha cap repositori compartit",
   "shared.setUp": "Configura el repositori compartit",
   "shared.formIntro": "BombVault engega un segon rest-server en mode només-afegir al costat del servidor receptor i hi crea el repositori. Fa servir l'adreça per als companys del servidor receptor.",
   "shared.folder": "Carpeta per al repositori compartit",

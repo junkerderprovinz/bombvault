@@ -4662,7 +4662,7 @@ const tr: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Kenar çubuğunda da göster",
-  "tile.sidebar.showHint": "Sayfayı kenar çubuğunda bir giriş olarak gösterir. Ayarı o zaman orada yapılır; burada yalnızca anahtarları ve sayfaya giden yol kalır.",
+  "tile.sidebar.showHint": "Sayfayı, yalnızca geniş pencerede görünen kenar çubuğunda bir giriş olarak gösterir. Ayarı o zaman orada yapılır; burada yalnızca anahtarları ve sayfaya giden yol kalır.",
   "tile.instances.modules": "Birden çok sunucu",
   "tile.instances.modulesHint": "İsteğe bağlı. İki sunucuyla bulut olmadan da site dışında bir kopyan olur.",
   "tile.look.title": "Görünüm",
@@ -5022,6 +5022,7 @@ const tr: Partial<Translations> = {
   "whatsNew.phoneMessages": "Root ile telefon uygulaması SMS, arama ve kişileri de yedekler. Geri yükleme hiçbir şeyi iki kez eklemez.",
   "whatsNew.phonePlans": "Telefonda uygulamalar, klasörler ya da tüm telefon için kendi zamanlamalarını oluşturabilirsin. Tek tek yedekler korunabilir ve not eklenebilir.",
   "whatsNew.phoneNotices": "Bir yedekleme başarısız olduğunda ya da geciktiğinde telefon haber verir. Her bildirim türünü kapatabilirsin.",
+  "whatsNew.phoneLayout": "Telefonda sağ üstteki dişli ayarları açar, hedeflerin de çubukta kendi yeri var.",
   "whatsNew.shizukuForks": "Telefon uygulaması Shizuku ve dört çatalıyla çalışır. Seninkini Ayarlar, Erişim altında seçersin.",
   "whatsNew.speedUnit": "Hızlar MB/s ya da Mbit/s olarak görünür, nasıl istersen.",
   "whatsNew.moreAsButtons": "Telefonda Diğer, her yer için bir düğmeden oluşan bir sütun açar.",
@@ -5444,8 +5445,8 @@ const tr: Partial<Translations> = {
   "whatsNew.sharedRepo": "Alıcı sunucusu olan bir örnek, grubu için bir ortak depo tutabilir. Diğerleri katılmak ister, sen onları Örnekler sayfasında içeri alırsın ve depoyu yalnızca bu sunucu budar.",
   "whatsNew.sharedRepoMember": "Örnekler sayfası, bu sunucunun kopyaladığı ortak depoları, onları kimin budadığını ve başka kimlerin içeride olduğunu gösterir. Bir hedef eklerken Grubundan altında birine katılmak isteyebilirsin.",
   "shared.title": "Ortak depo",
-  "shared.hint": "Grubundaki örneklerin birlikte kopyaladığı tek bir depo. Ortak olan veriler yalnızca bir kez saklanır, böylece hepsi daha az yer kullanır.",
-  "shared.intro": "Grubundaki örneklerin bu sunucudaki tek bir depoya kopyalamasına izin ver. Kendi hedeflerinden katılmak isterler, sen de burada evet ya da hayır dersin. Depoyu bu sunucu budar, diğerleri yalnızca ekleme yapabilir.",
+  "shared.hint": "Grubundaki örneklerin birlikte kopyaladığı tek bir depo. Ortak olan veriler yalnızca bir kez saklanır, böylece hepsi daha az yer kullanır. Kendi hedeflerinden katılmak isterler, sen de burada evet ya da hayır dersin. Depoyu bu sunucu budar, diğerleri yalnızca ekleme yapabilir.",
+  "shared.none": "Henüz ortak depo yok",
   "shared.setUp": "Ortak depoyu kur",
   "shared.formIntro": "BombVault, alıcı sunucunun yanında append-only kipinde ikinci bir rest-server başlatır ve depoyu orada oluşturur. Alıcı sunucunun ortaklar için adresini kullanır.",
   "shared.folder": "Ortak depo için klasör",

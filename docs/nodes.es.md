@@ -73,7 +73,7 @@ La instancia base es un equipo Unraid llamado `tower` que ejecuta el [servidor r
 3. En `tower`: **Instancias**, **Añadir**, **Servidor con BombVault**, **Siguiente**, **Mostrar frase**. En el VPS: **Ajustes, Emparejamiento**, **Introducir frase**, e introduce las doce palabras.
 4. Unos segundos después, la ventana en `tower` dice **vps-helsinki se ha unido a este servidor.** Elige **Siguiente**.
 5. Elige **El servidor receptor de esta instancia** y escribe `https://backup.tower.example.org` en **Dirección para nodos**. Los contenedores de la instancia base se copian a las 02:30, así que la ventana propone las 03:00. Déjalo así y elige **Listo**.
-6. A las 03:00, la instancia base inicia las copias del nodo. A la mañana siguiente, la tarjeta **Nodos** del resumen muestra la última copia de `vps-helsinki`, y **Copias de seguridad** lista sus contenedores en una sección propia.
+6. A las 03:00, la instancia base inicia las copias del nodo. A la mañana siguiente, la tarjeta de `vps-helsinki` en **Instancias** muestra su última copia, y **Copias de seguridad** lista sus contenedores en una sección propia.
 
 Cómo encuentra BombVault los datos de un contenedor en un host Docker normal se describe en [Detección del origen de la copia](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ La instancia base lleva el calendario de cada nodo que planifica. La tarjeta mue
 
 ## Vigilar tus nodos {#watch}
 
-La tarjeta **Nodos** del resumen lista cada nodo con su estado, su última copia, sus errores y sus anomalías abiertas. Aparece en cuanto tienes un nodo.
+La tarjeta **Nodos** del resumen reúne tus nodos: cuántos están conectados y cuáles tienen errores o anomalías abiertas o están inactivos. Aparece en cuanto tienes un nodo. Un clic lleva a **Instancias**, donde cada nodo tiene su propia tarjeta con su última copia y sus errores.
 
-![La tarjeta Nodos del resumen con tres nodos: uno conectado, uno inactivo con dos errores y uno que todavía espera al nodo.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![La tarjeta Nodos del resumen con tres nodos: uno conectado, uno inactivo con dos errores y uno que todavía espera al nodo.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![La tarjeta Nodos del resumen: uno de tres nodos conectado, dos errores, una anomalía y un nodo inactivo.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![La tarjeta Nodos del resumen: uno de tres nodos conectado, dos errores, una anomalía y un nodo inactivo.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 La instancia base envía una alerta por episodio a través de sus [canales de notificación](notifications.md), y la siguiente solo cuando ese episodio ha terminado:
 

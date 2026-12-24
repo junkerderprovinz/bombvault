@@ -4672,7 +4672,7 @@ const is: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Sýna líka í hliðarstikunni",
-  "tile.sidebar.showHint": "Sýnir síðuna sem færslu í hliðarstikunni. Hún er þá stillt þar, hér verða aðeins rofarnir hennar og leiðin á síðuna eftir.",
+  "tile.sidebar.showHint": "Sýnir síðuna sem færslu í hliðarstikunni, sem er aðeins til staðar í breiðum glugga. Hún er þá stillt þar, hér verða aðeins rofarnir hennar og leiðin á síðuna eftir.",
   "tile.instances.modules": "Margir netþjónar",
   "tile.instances.modulesHint": "Valfrjálst. Með tveimur netþjónum áttu fjarlægt afrit án nokkurs skýs.",
   "tile.look.title": "Útlit",
@@ -5032,6 +5032,7 @@ const is: Partial<Translations> = {
   "whatsNew.phoneMessages": "Með root tekur símaforritið líka afrit af SMS, símtölum og tengiliðum. Endurheimt bætir engu við tvisvar.",
   "whatsNew.phonePlans": "Í símanum geturðu búið til eigin áætlanir fyrir forrit, möppur eða allan símann. Hægt er að verja stök afrit og bæta athugasemd við þau.",
   "whatsNew.phoneNotices": "Síminn lætur þig vita þegar afritun mistekst eða er komin fram yfir tíma. Þú getur slökkt á hverri tegund tilkynninga.",
+  "whatsNew.phoneLayout": "Í síma opnar tannhjólið efst til hægri stillingarnar og áfangastaðirnir eiga sinn eigin stað á stikunni.",
   "whatsNew.shizukuForks": "Símaforritið virkar með Shizuku og fjórum afleggjurum þess. Þú velur þinn undir Stillingar, Aðgangur.",
   "whatsNew.speedUnit": "Hraði birtist í MB/s eða Mbit/s, eins og þú vilt.",
   "whatsNew.moreAsButtons": "Í síma opnar Meira dálk af hnöppum, einn fyrir hvern stað.",
@@ -5454,8 +5455,8 @@ const is: Partial<Translations> = {
   "whatsNew.sharedRepo": "Tilvik með móttökuþjón getur haldið einu sameiginlegu geymslusafni fyrir hópinn sinn. Hin biðja um aðild, þú hleypir þeim inn á síðunni Tilvik, og aðeins þessi þjónn hreinsar það.",
   "whatsNew.sharedRepoMember": "Síðan Tilvik sýnir sameiginlegu geymslusöfnin sem þessi þjónn afritar í, hver hreinsar þau og hverjir aðrir eru með. Biddu um aðild að einu undir Úr hópnum þínum þegar þú bætir við áfangastað.",
   "shared.title": "Sameiginlegt geymslusafn",
-  "shared.hint": "Eitt geymslusafn sem tilvikin í hópnum þínum afrita í saman. Það sem þau eiga sameiginlegt er aðeins geymt einu sinni, svo þau þurfa öll minna pláss.",
-  "shared.intro": "Leyfðu tilvikunum í hópnum þínum að afrita í eitt geymslusafn á þessum þjóni. Þau biðja um aðild frá áfangastöðum sínum og þú segir já eða nei hér. Þessi þjónn hreinsar það og hin geta aðeins bætt við.",
+  "shared.hint": "Eitt geymslusafn sem tilvikin í hópnum þínum afrita í saman. Það sem þau eiga sameiginlegt er aðeins geymt einu sinni, svo þau þurfa öll minna pláss. Þau biðja um aðild frá áfangastöðum sínum og þú segir já eða nei hér. Þessi þjónn hreinsar það og hin geta aðeins bætt við.",
+  "shared.none": "Ekkert sameiginlegt geymslusafn enn",
   "shared.setUp": "Setja upp sameiginlegt geymslusafn",
   "shared.formIntro": "BombVault ræsir annan rest-server í aðeins-bæta-við ham við hlið móttökuþjónsins og býr til geymslusafnið þar. Hann notar Heimilisfang fyrir samstarfsaðila móttökuþjónsins.",
   "shared.folder": "Mappa fyrir sameiginlega geymslusafnið",

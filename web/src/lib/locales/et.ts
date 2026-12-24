@@ -4672,7 +4672,7 @@ const et: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Näita ka külgribal",
-  "tile.sidebar.showHint": "Näitab lehte külgribal kirjena. Seejärel seadistatakse seda seal; siia jäävad ainult selle lülitid ja tee lehele.",
+  "tile.sidebar.showHint": "Näitab lehte kirjena külgribal, mis on olemas ainult laias aknas. Seejärel seadistatakse seda seal; siia jäävad ainult selle lülitid ja tee lehele.",
   "tile.instances.modules": "Mitu serverit",
   "tile.instances.modulesHint": "Valikuline. Kahe serveriga on sul koopia kodust väljas, ilma pilveta.",
   "tile.look.title": "Välimus",
@@ -5032,6 +5032,7 @@ const et: Partial<Translations> = {
   "whatsNew.phoneMessages": "Rootiga varundab telefonirakendus ka SMS-id, kõned ja kontaktid. Taastamine ei lisa midagi kaks korda.",
   "whatsNew.phonePlans": "Telefonis saad teha oma ajakavad rakendustele, kaustadele või kogu telefonile. Üksikuid varukoopiaid saab kaitsta ja neile märkuse lisada.",
   "whatsNew.phoneNotices": "Telefon annab märku, kui varundus ebaõnnestus või on hilinenud. Iga teavituse liigi saab välja lülitada.",
+  "whatsNew.phoneLayout": "Telefonis avab paremal ülal olev hammasratas seaded ja sihtkohtadel on ribal oma koht.",
   "whatsNew.shizukuForks": "Telefonirakendus töötab Shizuku ja selle nelja hargmikuga. Enda oma valid jaotises Seaded, Juurdepääs.",
   "whatsNew.speedUnit": "Kiirusi näidatakse ühikus MB/s või Mbit/s, nagu soovid.",
   "whatsNew.moreAsButtons": "Telefonis avab Rohkem nuppude veeru, iga koha jaoks oma nupp.",
@@ -5455,8 +5456,8 @@ const et: Partial<Translations> = {
   "whatsNew.sharedRepo": "Vastuvõtuserveriga eksemplar saab hoida oma grupi jaoks üht ühist hoidlat. Teised paluvad liituda, sina lased nad lehel Eksemplarid sisse ja ainult see server puhastab seda.",
   "whatsNew.sharedRepoMember": "Leht Eksemplarid näitab ühiseid hoidlaid, kuhu see server kopeerib, kes neid puhastab ja kes veel kaasas on. Mõnega liituda saad jaotises Sinu grupist, kui lisad sihtkoha.",
   "shared.title": "Ühine hoidla",
-  "shared.hint": "Üks hoidla, kuhu sinu grupi eksemplarid koos kopeerivad. Mis neil ühist on, salvestatakse ainult korra, nii et kõik vajavad vähem ruumi.",
-  "shared.intro": "Lase oma grupi eksemplaridel kopeerida ühte hoidlasse selles serveris. Nad paluvad liituda oma sihtkohtadest ja sina ütled siin jah või ei. See server puhastab seda, teised saavad ainult lisada.",
+  "shared.hint": "Üks hoidla, kuhu sinu grupi eksemplarid koos kopeerivad. Mis neil ühist on, salvestatakse ainult korra, nii et kõik vajavad vähem ruumi. Nad paluvad liituda oma sihtkohtadest ja sina ütled siin jah või ei. See server puhastab seda, teised saavad ainult lisada.",
+  "shared.none": "Ühist hoidlat veel pole",
   "shared.setUp": "Seadista ühine hoidla",
   "shared.formIntro": "BombVault käivitab vastuvõtuserveri kõrval teise rest-serveri append-only režiimis ja loob hoidla sinna. See kasutab vastuvõtuserveri välja Aadress partneritele.",
   "shared.folder": "Ühise hoidla kaust",

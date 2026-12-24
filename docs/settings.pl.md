@@ -2,7 +2,7 @@
 
 **Ustawienia** to czternaście kafelków. Każdy kafelek to strona z kartami, a każda zmiana jest zapisywana na bieżąco, z krótkim błyskiem na kontrolce albo drżeniem, gdy serwer ją odrzuci. Kilka okien zachowuje przycisk **Zapisz**, bo zapisanie ich w połowie byłoby niebezpieczne, jak logowanie albo hasło logowania. Wyjaśnienia stoją w dymkach (i) obok każdej kontrolki.
 
-Naciśnij `/` gdziekolwiek w ustawieniach, aby przeszukać je wszystkie, także po nazwach, jakie strony miały w dawniejszych wersjach. Ctrl+K (Cmd+K na Macu) otwiera szybkie wyszukiwanie we wszystkich stronach, ustawieniach i wpisach. Kolejność kafelków można zmienić w **Wygląd**. Gdy kolumna kafelków obok strony by ją ścisnęła, jak w oknie o szerokości około 1200 pikseli albo w telefonie, kafelki zmieniają się w pasek nad stroną, który przewija się na boki.
+Naciśnij `/` gdziekolwiek w ustawieniach, aby przeszukać je wszystkie, także po nazwach, jakie strony miały w dawniejszych wersjach. Ctrl+K (Cmd+K na Macu) otwiera szybkie wyszukiwanie we wszystkich stronach, ustawieniach i wpisach. Kolejność kafelków można zmienić w **Wygląd**. Gdy kolumna kafelków obok strony by ją ścisnęła, jak w oknie o szerokości około 1200 pikseli, kafelki zmieniają się w pasek nad stroną, który przewija się na boki. Na telefonie kafelki są listą, a każdy otwiera własną stronę.
 
 ![Ustawienia z otwartym kafelkiem Ogólne.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Ustawienia z otwartym kafelkiem Ogólne.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

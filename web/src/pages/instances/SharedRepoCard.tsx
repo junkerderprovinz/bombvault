@@ -189,7 +189,7 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
 
       {shared.loaded && !server && (
         <>
-          <p className="text-sm text-stone-textSub">{t("shared.intro")}</p>
+          <EmptyState nested art="empty-storage" title={t("shared.none")} />
           <CardFoot>
             <Button label={t("shared.setUp")} labelKey="shared.setUp" tone="accent" onClick={() => setFormOpen(true)} className="glim-btn-wrap" />
           </CardFoot>

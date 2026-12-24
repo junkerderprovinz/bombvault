@@ -4662,7 +4662,7 @@ const no: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Vis også i sidefeltet",
-  "tile.sidebar.showHint": "Viser siden som en oppføring i sidefeltet. Den stilles da inn der; bare bryterne og veien til siden blir igjen her.",
+  "tile.sidebar.showHint": "Viser siden som en oppføring i sidefeltet, som bare finnes i et bredt vindu. Den stilles da inn der; bare bryterne og veien til siden blir igjen her.",
   "tile.instances.modules": "Flere servere",
   "tile.instances.modulesHint": "Valgfritt. Med to servere har du en kopi utenfor huset, helt uten sky.",
   "tile.look.title": "Utseende",
@@ -5022,6 +5022,7 @@ const no: Partial<Translations> = {
   "whatsNew.phoneMessages": "Med root sikkerhetskopierer telefonappen også SMS, anrop og kontakter. En gjenoppretting legger ikke til noe to ganger.",
   "whatsNew.phonePlans": "På telefonen kan du lage egne tidsplaner for apper, mapper eller hele telefonen. Enkelte sikkerhetskopier kan beskyttes og få et notat.",
   "whatsNew.phoneNotices": "Telefonen sier fra når en sikkerhetskopi mislyktes eller er forsinket. Du kan slå av hver type varsel.",
+  "whatsNew.phoneLayout": "På en telefon åpner tannhjulet øverst til høyre innstillingene, og målene har sin egen plass i linjen.",
   "whatsNew.shizukuForks": "Telefonappen virker med Shizuku og fire av forkene. Du velger din under Innstillinger, Tilgang.",
   "whatsNew.speedUnit": "Hastigheter vises i MB/s eller i Mbit/s, som du vil.",
   "whatsNew.moreAsButtons": "På en telefon åpner Mer en kolonne med knapper, én for hvert sted.",
@@ -5445,8 +5446,8 @@ const no: Partial<Translations> = {
   "whatsNew.sharedRepo": "En instans med mottaksserver kan ha ett felles repositorium for gruppen sin. De andre ber om å bli med, du slipper dem inn på siden Instanser, og bare denne serveren beskjærer det.",
   "whatsNew.sharedRepoMember": "Siden Instanser viser de felles repositoriene denne serveren kopierer til, med hvem som beskjærer dem og hvem andre som er med. Be om å bli med under «Fra gruppen din» når du legger til et mål.",
   "shared.title": "Felles repositorium",
-  "shared.hint": "Ett repositorium som instansene i gruppen din kopierer til sammen. Det de har felles, lagres bare én gang, så alle trenger mindre plass.",
-  "shared.intro": "La instansene i gruppen din kopiere til ett repositorium på denne serveren. De ber om å bli med fra målene sine, og du sier ja eller nei her. Denne serveren beskjærer det, de andre kan bare legge til.",
+  "shared.hint": "Ett repositorium som instansene i gruppen din kopierer til sammen. Det de har felles, lagres bare én gang, så alle trenger mindre plass. De ber om å bli med fra målene sine, og du sier ja eller nei her. Denne serveren beskjærer det, de andre kan bare legge til.",
+  "shared.none": "Ingen felles repositorium ennå",
   "shared.setUp": "Sett opp felles repositorium",
   "shared.formIntro": "BombVault starter en ekstra rest-server i append-only-modus ved siden av mottaksserveren og oppretter repositoriet der. Den bruker Adresse for partnere fra mottaksserveren.",
   "shared.folder": "Mappe for det felles repositoriet",

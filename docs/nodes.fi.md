@@ -73,7 +73,7 @@ Kotiinstanssi on Unraid-kone nimeltä `tower`, joka ajaa [vastaanottopalvelinta]
 3. Koneella `tower`: **Instanssit**, **Lisää**, **Palvelin, jossa on BombVault**, **Seuraava**, **Näytä lause**. VPS:llä: **Asetukset, Pariliitos**, **Syötä lause** ja syötä kaksitoista sanaa.
 4. Muutamaa sekuntia myöhemmin koneen `tower` ikkunassa lukee **vps-helsinki on liittynyt tähän palvelimeen.** Valitse **Seuraava**.
 5. Valitse **Tämän instanssin vastaanottopalvelin** ja kirjoita `https://backup.tower.example.org` kohtaan **Osoite solmuille**. Kotiinstanssin kontit varmuuskopioidaan kello 02.30, joten ikkuna tarjoaa aikaa 03:00. Pidä se ja valitse **Valmis**.
-6. Kello 03.00 kotiinstanssi käynnistää solmun varmuuskopiot. Seuraavana aamuna yleiskatsauksen **Solmut**-kortti näyttää solmun `vps-helsinki` viimeisen varmuuskopion, ja **Varmuuskopiot** listaa sen kontit omassa osiossaan.
+6. Kello 03.00 kotiinstanssi käynnistää solmun varmuuskopiot. Seuraavana aamuna solmun `vps-helsinki` kortti kohdassa **Instanssit** näyttää sen viimeisen varmuuskopion, ja **Varmuuskopiot** listaa sen kontit omassa osiossaan.
 
 Miten kontin data löytyy tavalliselta Docker-isännältä, kerrotaan kohdassa [Varmuuskopiolähteen tunnistus](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ Kotiinstanssi omistaa jokaisen suunnittelemansa solmun aikataulun. Kortti näytt
 
 ## Solmujen seuraaminen {#watch}
 
-Yleiskatsauksen **Solmut**-kortti listaa jokaisen solmun tilan, viimeisen varmuuskopion, virheet ja avoimet poikkeamat. Kortti ilmestyy, kun sinulla on solmu.
+Yleiskatsauksen **Solmut**-kortti kokoaa solmusi yhteen: kuinka moni on yhdistetty ja missä on virheitä tai avoimia poikkeamia tai mikä ei ole aktiivinen. Kortti ilmestyy, kun sinulla on solmu. Napsautus vie kohtaan **Instanssit**, jossa jokaisella solmulla on oma kortti viimeisestä varmuuskopiosta ja virheistä.
 
-![Yleiskatsauksen Solmut-kortti, jossa on kolme solmua: yksi yhdistetty, yksi ei aktiivinen kahdella virheellä ja yksi, joka odottaa yhä solmua.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![Yleiskatsauksen Solmut-kortti, jossa on kolme solmua: yksi yhdistetty, yksi ei aktiivinen kahdella virheellä ja yksi, joka odottaa yhä solmua.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![Yleiskatsauksen Solmut-kortti: yksi kolmesta solmusta yhdistetty, kaksi virhettä, yksi poikkeama ja yksi solmu, joka ei ole aktiivinen.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![Yleiskatsauksen Solmut-kortti: yksi kolmesta solmusta yhdistetty, kaksi virhettä, yksi poikkeama ja yksi solmu, joka ei ole aktiivinen.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 Kotiinstanssi lähettää yhden hälytyksen jaksoa kohti [ilmoituskanaviensa](notifications.md) kautta ja seuraavan vasta, kun jakso on ohi:
 

@@ -593,7 +593,7 @@ test("a folder set skips files over the size its edit window sets", async ({ pag
   const size = dialog.getByRole("spinbutton", { name: "Dateien überspringen, die größer sind als" });
   await expect(size).toHaveValue("2");
   const unit = dialog.getByRole("combobox", { name: "Dateien überspringen, die größer sind als" });
-  await expect(unit).toHaveText(/GB/);
+  await expect(unit.locator('[aria-hidden="false"]')).toHaveText("GB");
   await size.fill("300");
   await unit.click();
   await page.getByRole("option", { name: "MB" }).click();

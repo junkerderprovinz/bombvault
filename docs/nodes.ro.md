@@ -73,7 +73,7 @@ Instanța-mamă este o stație Unraid numită `tower`, care rulează [serverul r
 3. Pe `tower`: **Instanțe**, **Adaugă**, **Server cu BombVault**, **Înainte**, **Arată fraza**. Pe VPS: **Setări, Împerechere**, **Introdu frază** și introdu cele douăsprezece cuvinte.
 4. Câteva secunde mai târziu, fereastra de pe `tower` spune **vps-helsinki s-a alăturat acestui server.** Alege **Înainte**.
 5. Alege **Serverul receptor al acestei instanțe** și scrie `https://backup.tower.example.org` la **Adresă pentru noduri**. Containerele instanței-mamă fac copii la 02:30, așa că fereastra propune 03:00. Păstrează ora și alege **Gata**.
-6. La 03:00 instanța-mamă pornește copiile nodului. A doua zi dimineață, cardul **Noduri** din prezentare arată ultima copie a lui `vps-helsinki`, iar **Copii de rezervă** îi listează containerele într-o secțiune proprie.
+6. La 03:00 instanța-mamă pornește copiile nodului. A doua zi dimineață, cardul lui `vps-helsinki` din **Instanțe** îi arată ultima copie, iar **Copii de rezervă** îi listează containerele într-o secțiune proprie.
 
 Cum sunt găsite datele unui container pe o gazdă Docker obișnuită este descris la [Detectarea surselor de backup](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ Programarea fiecărui nod pe care îl planifică este a instanței-mamă. Cardul
 
 ## Urmărirea nodurilor {#watch}
 
-Cardul **Noduri** din prezentare listează fiecare nod cu starea lui, ultima copie, erorile și anomaliile deschise. Apare de îndată ce ai un nod.
+Cardul **Noduri** din prezentare îți rezumă nodurile: câte sunt conectate și care au erori sau anomalii deschise ori sunt inactive. Apare de îndată ce ai un nod. Un clic duce la **Instanțe**, unde fiecare nod are cardul lui cu ultima copie și erorile.
 
-![Cardul Noduri din prezentare cu trei noduri: unul conectat, unul inactiv cu două erori și unul care încă așteaptă nodul.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![Cardul Noduri din prezentare cu trei noduri: unul conectat, unul inactiv cu două erori și unul care încă așteaptă nodul.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![Cardul Noduri din prezentare: unul din trei noduri conectat, două erori, o anomalie și un nod inactiv.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![Cardul Noduri din prezentare: unul din trei noduri conectat, două erori, o anomalie și un nod inactiv.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 Instanța-mamă trimite o singură alertă pe episod prin [canalele ei de notificare](notifications.md), iar următoarea abia după ce acel episod s-a încheiat:
 

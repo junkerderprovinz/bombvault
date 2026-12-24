@@ -73,7 +73,7 @@ Instancja domowa to maszyna Unraid o nazwie `tower`, na której działa [serwer 
 3. Na `tower`: **Instancje**, **Dodaj**, **Serwer z BombVault**, **Dalej**, **Pokaż frazę**. Na VPS-ie: **Ustawienia, Parowanie**, **Wpisz frazę** i wpisz dwanaście słów.
 4. Kilka sekund później okno na `tower` pokazuje **vps-helsinki dołączył do tego serwera.** Wybierz **Dalej**.
 5. Wybierz **Serwer odbiorczy tej instancji** i wpisz `https://backup.tower.example.org` w **Adres dla węzłów**. Kontenery instancji domowej robią kopie o 02:30, więc okno proponuje 03:00. Zostaw to i wybierz **Gotowe**.
-6. O 03:00 instancja domowa uruchamia kopie węzła. Następnego ranka karta **Węzły** w przeglądzie pokazuje ostatnią kopię `vps-helsinki`, a **Kopie zapasowe** wymieniają jego kontenery w osobnej sekcji.
+6. O 03:00 instancja domowa uruchamia kopie węzła. Następnego ranka karta `vps-helsinki` na stronie **Instancje** pokazuje jego ostatnią kopię, a **Kopie zapasowe** wymieniają jego kontenery w osobnej sekcji.
 
 Jak BombVault znajduje dane kontenera na zwykłym hoście Docker, opisuje [Wykrywanie źródeł kopii zapasowej](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ Harmonogramem każdego węzła, który planuje, zarządza instancja domowa. Kart
 
 ## Pilnowanie węzłów {#watch}
 
-Karta **Węzły** w przeglądzie wymienia każdy węzeł z jego stanem, ostatnią kopią, błędami i otwartymi anomaliami. Pojawia się, gdy masz jakiś węzeł.
+Karta **Węzły** w przeglądzie podsumowuje twoje węzły: ile jest połączonych, a które mają błędy lub otwarte anomalie albo są nieaktywne. Pojawia się, gdy masz jakiś węzeł. Kliknięcie prowadzi na stronę **Instancje**, gdzie każdy węzeł ma własną kartę z ostatnią kopią i błędami.
 
-![Karta Węzły w przeglądzie z trzema węzłami: jeden połączony, jeden nieaktywny z dwoma błędami i jeden wciąż oczekujący na węzeł.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![Karta Węzły w przeglądzie z trzema węzłami: jeden połączony, jeden nieaktywny z dwoma błędami i jeden wciąż oczekujący na węzeł.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![Karta Węzły w przeglądzie: jeden z trzech węzłów połączony, dwa błędy, jedna anomalia i jeden nieaktywny węzeł.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![Karta Węzły w przeglądzie: jeden z trzech węzłów połączony, dwa błędy, jedna anomalia i jeden nieaktywny węzeł.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 Instancja domowa wysyła jeden alert na epizod przez swoje [kanały powiadomień](notifications.md), a następny dopiero wtedy, gdy ten epizod się skończy:
 

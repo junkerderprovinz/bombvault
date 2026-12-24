@@ -73,7 +73,7 @@ Die Heiminstanz ist eine Unraid-Box namens `tower`, auf der der [Empfangsserver]
 3. Auf `tower`: **Instanzen**, **Hinzufügen**, **Server mit BombVault**, **Weiter**, **Phrase zeigen**. Auf dem VPS: **Einstellungen, Kopplung**, **Phrase eingeben**, und gib die zwölf Wörter ein.
 4. Ein paar Sekunden später meldet das Fenster auf `tower` **vps-helsinki ist diesem Server beigetreten.** Wähle **Weiter**.
 5. Wähle **Empfangsserver dieser Instanz** und gib unter **Adresse für Knoten** `https://backup.tower.example.org` ein. Die Container der Heiminstanz sichern um 02:30, also schlägt das Fenster 03:00 vor. Lass es dabei und wähle **Fertig**.
-6. Um 03:00 startet die Heiminstanz die Sicherungen des Knotens. Am nächsten Morgen zeigt die Karte **Knoten** in der Übersicht die letzte Sicherung von `vps-helsinki`, und **Sicherungen** listet seine Container in einem eigenen Abschnitt.
+6. Um 03:00 startet die Heiminstanz die Sicherungen des Knotens. Am nächsten Morgen zeigt die Karte von `vps-helsinki` unter **Instanzen** seine letzte Sicherung, und **Sicherungen** listet seine Container in einem eigenen Abschnitt.
 
 Wie BombVault die Daten eines Containers auf einem schlichten Docker-Host findet, steht unter [Erkennung der Sicherungsquellen](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ Die Heiminstanz bestimmt den Zeitplan jedes Knotens, den sie plant. Die Karte ze
 
 ## Deine Knoten im Blick {#watch}
 
-Die Karte **Knoten** in der Übersicht listet jeden Knoten mit seinem Zustand, seiner letzten Sicherung, seinen Fehlern und seinen offenen Anomalien. Sie erscheint, sobald du einen Knoten hast.
+Die Karte **Knoten** in der Übersicht fasst deine Knoten zusammen: wie viele verbunden sind und welche Fehler oder offene Anomalien haben oder inaktiv sind. Sie erscheint, sobald du einen Knoten hast. Ein Klick führt zu **Instanzen**, wo jeder Knoten eine eigene Karte mit seiner letzten Sicherung und seinen Fehlern hat.
 
-![Die Karte Knoten in der Übersicht mit drei Knoten: einer verbunden, einer inaktiv mit zwei Fehlern und einer, auf den noch gewartet wird.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![Die Karte Knoten in der Übersicht mit drei Knoten: einer verbunden, einer inaktiv mit zwei Fehlern und einer, auf den noch gewartet wird.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![Die Karte Knoten in der Übersicht: einer von drei Knoten verbunden, zwei Fehler, eine Anomalie und ein inaktiver Knoten.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![Die Karte Knoten in der Übersicht: einer von drei Knoten verbunden, zwei Fehler, eine Anomalie und ein inaktiver Knoten.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 Die Heiminstanz schickt über ihre [Benachrichtigungskanäle](notifications.md) einen Alarm pro Vorfall und den nächsten erst, wenn dieser Vorfall vorbei ist:
 

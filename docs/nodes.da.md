@@ -73,7 +73,7 @@ Hjemmeinstansen er en Unraid-boks ved navn `tower`, der kører [modtageserveren]
 3. På `tower`: **Instanser**, **Tilføj**, **Server med BombVault**, **Næste**, **Vis sætning**. På VPS'en: **Indstillinger, Parring**, **Indtast sætning**, og indtast de tolv ord.
 4. Et par sekunder senere siger vinduet på `tower` **vps-helsinki har tilsluttet sig denne server.** Vælg **Næste**.
 5. Vælg **Denne instans' modtageserver**, og skriv `https://backup.tower.example.org` under **Adresse til noder**. Hjemmeinstansens containere tager sikkerhedskopi kl. 02:30, så vinduet foreslår 03:00. Behold det, og vælg **Færdig**.
-6. Kl. 03:00 starter hjemmeinstansen nodens sikkerhedskopier. Næste morgen viser kortet **Noder** i oversigten den seneste sikkerhedskopi af `vps-helsinki`, og **Sikkerhedskopier** viser dens containere i et område for sig.
+6. Kl. 03:00 starter hjemmeinstansen nodens sikkerhedskopier. Næste morgen viser kortet for `vps-helsinki` under **Instanser** dens seneste sikkerhedskopi, og **Sikkerhedskopier** viser dens containere i et område for sig.
 
 Hvordan BombVault finder en containers data på en almindelig Docker-vært, står under [Genkendelse af sikkerhedskopiernes kilder](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ Hjemmeinstansen ejer tidsplanen for hver node, den planlægger. Kortet viser en 
 
 ## Hold øje med dine noder {#watch}
 
-Kortet **Noder** i oversigten viser hver node med dens tilstand, dens seneste sikkerhedskopi, dens fejl og dens åbne afvigelser. Det dukker op, så snart du har en node.
+Kortet **Noder** i oversigten sammenfatter dine noder: hvor mange der er forbundet, og hvilke der har fejl eller åbne afvigelser eller er inaktive. Det dukker op, så snart du har en node. Et klik fører til **Instanser**, hvor hver node har sit eget kort med sin seneste sikkerhedskopi og sine fejl.
 
-![Kortet Noder i oversigten med tre noder: én forbundet, én inaktiv med to fejl og én, der stadig venter på noden.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![Kortet Noder i oversigten med tre noder: én forbundet, én inaktiv med to fejl og én, der stadig venter på noden.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![Kortet Noder i oversigten: én af tre noder forbundet, to fejl, én afvigelse og én inaktiv node.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![Kortet Noder i oversigten: én af tre noder forbundet, to fejl, én afvigelse og én inaktiv node.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 Hjemmeinstansen sender én advarsel pr. hændelse gennem sine [notifikationskanaler](notifications.md), og den næste først, når den hændelse er overstået:
 

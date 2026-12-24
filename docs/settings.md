@@ -2,7 +2,7 @@
 
 **Settings** are fourteen tiles. Each tile is a page of cards, and every change is written as you make it, with a short flash on the control, or a shake when the server refuses it. A few windows keep a **Save** button because saving them half-done would be unsafe, such as a sign-in or the login password. Explanations sit in the (i) bubbles beside each control.
 
-Press `/` anywhere in the settings to search all of them, also by the names pages had in earlier versions. Ctrl+K (Cmd+K on a Mac) opens the quick search over all pages, settings and entries. The order of the tiles can be changed under **Look**. Where a column of tiles beside the page would squeeze it, as in a window about 1200 pixels wide or on a phone, the tiles become a strip above the page that scrolls sideways.
+Press `/` anywhere in the settings to search all of them, also by the names pages had in earlier versions. Ctrl+K (Cmd+K on a Mac) opens the quick search over all pages, settings and entries. The order of the tiles can be changed under **Look**. Where a column of tiles beside the page would squeeze it, as in a window about 1200 pixels wide, the tiles become a strip above the page that scrolls sideways. On a phone the tiles are a list, and each one opens a page of its own.
 
 ![Settings with the General tile open.](assets/screenshots/getting-started/settings-rail-dark.png#only-dark)
 ![Settings with the General tile open.](assets/screenshots/getting-started/settings-rail-light.png#only-light)

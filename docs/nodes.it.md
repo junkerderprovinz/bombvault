@@ -73,7 +73,7 @@ L'istanza madre è una macchina Unraid chiamata `tower` che gestisce il [server 
 3. Su `tower`: **Istanze**, **Aggiungi**, **Server con BombVault**, **Avanti**, **Mostra frase**. Sul VPS: **Impostazioni, Associazione**, **Inserisci frase**, e inserisci le dodici parole.
 4. Pochi secondi dopo, la finestra su `tower` dice **vps-helsinki si è unito a questo server.** Scegli **Avanti**.
 5. Scegli **Il server ricevente di questa istanza** e scrivi `https://backup.tower.example.org` in **Indirizzo per i nodi**. I container dell'istanza madre fanno il backup alle 02:30, quindi la finestra propone le 03:00. Lascia così e scegli **Fatto**.
-6. Alle 03:00 l'istanza madre avvia i backup del nodo. La mattina dopo, la scheda **Nodi** nella panoramica mostra l'ultimo backup di `vps-helsinki`, e **Backup** elenca i suoi container in una sezione a parte.
+6. Alle 03:00 l'istanza madre avvia i backup del nodo. La mattina dopo, la scheda di `vps-helsinki` in **Istanze** mostra il suo ultimo backup, e **Backup** elenca i suoi container in una sezione a parte.
 
 Come BombVault trova i dati di un container su un semplice host Docker è descritto in [Rilevamento delle sorgenti di backup](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ L'istanza madre gestisce la pianificazione di ogni nodo che pianifica. La scheda
 
 ## Tenere d'occhio i nodi {#watch}
 
-La scheda **Nodi** nella panoramica elenca ogni nodo con il suo stato, l'ultimo backup, gli errori e le anomalie aperte. Compare appena hai un nodo.
+La scheda **Nodi** nella panoramica riassume i tuoi nodi: quanti sono connessi e quali hanno errori o anomalie aperte o sono inattivi. Compare appena hai un nodo. Un clic porta a **Istanze**, dove ogni nodo ha una scheda propria con l'ultimo backup e gli errori.
 
-![La scheda Nodi nella panoramica con tre nodi: uno connesso, uno inattivo con due errori e uno ancora in attesa del nodo.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![La scheda Nodi nella panoramica con tre nodi: uno connesso, uno inattivo con due errori e uno ancora in attesa del nodo.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![La scheda Nodi nella panoramica: uno di tre nodi connesso, due errori, un'anomalia e un nodo inattivo.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![La scheda Nodi nella panoramica: uno di tre nodi connesso, due errori, un'anomalia e un nodo inattivo.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 L'istanza madre manda un avviso per episodio attraverso i suoi [canali di notifica](notifications.md), e il successivo solo quando quell'episodio è finito:
 

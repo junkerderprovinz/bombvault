@@ -4672,7 +4672,7 @@ const id: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Tampilkan juga di bilah samping",
-  "tile.sidebar.showHint": "Menampilkan halaman sebagai entri di bilah samping. Pengaturannya lalu dilakukan di sana; di sini hanya tersisa sakelarnya dan jalan menuju halaman itu.",
+  "tile.sidebar.showHint": "Menampilkan halaman sebagai entri di bilah samping, yang hanya ada di jendela lebar. Pengaturannya lalu dilakukan di sana; di sini hanya tersisa sakelarnya dan jalan menuju halaman itu.",
   "tile.instances.modules": "Beberapa server",
   "tile.instances.modulesHint": "Opsional. Dengan dua server, Anda punya salinan off-site tanpa cloud sama sekali.",
   "tile.look.title": "Tampilan",
@@ -5032,6 +5032,7 @@ const id: Partial<Translations> = {
   "whatsNew.phoneMessages": "Dengan root, aplikasi ponsel juga mencadangkan SMS, panggilan, dan kontak. Pemulihan tidak menambahkan apa pun dua kali.",
   "whatsNew.phonePlans": "Di ponsel Anda bisa membuat jadwal sendiri untuk aplikasi, folder, atau seluruh ponsel. Cadangan tertentu bisa dilindungi dan diberi catatan.",
   "whatsNew.phoneNotices": "Ponsel memberi tahu Anda saat pencadangan gagal atau terlambat. Setiap jenis notifikasi bisa dimatikan.",
+  "whatsNew.phoneLayout": "Di ponsel, ikon roda gigi di kanan atas membuka pengaturan, dan tujuan punya tempat sendiri di bilah bawah.",
   "whatsNew.shizukuForks": "Aplikasi ponsel bekerja dengan Shizuku dan empat fork-nya. Pilih milik Anda di Pengaturan, Akses.",
   "whatsNew.speedUnit": "Kecepatan ditampilkan dalam MB/s atau Mbit/s, sesuai keinginan Anda.",
   "whatsNew.moreAsButtons": "Di ponsel, Lainnya membuka kolom tombol, satu untuk setiap tempat.",
@@ -5454,8 +5455,8 @@ const id: Partial<Translations> = {
   "whatsNew.sharedRepo": "Instance dengan server penerima dapat menyimpan satu repositori bersama untuk grupnya. Yang lain meminta bergabung, Anda mengizinkan mereka masuk di halaman Instance, dan hanya server ini yang mem-prune-nya.",
   "whatsNew.sharedRepoMember": "Halaman Instance menampilkan repositori bersama tempat server ini menyalin, beserta siapa yang mem-prune-nya dan siapa lagi yang ikut. Minta bergabung ke salah satunya di Dari grup Anda saat menambah tujuan.",
   "shared.title": "Repositori bersama",
-  "shared.hint": "Satu repositori tempat instance di grup Anda menyalin bersama. Yang sama di antara mereka hanya disimpan sekali, jadi semuanya butuh lebih sedikit ruang.",
-  "shared.intro": "Biarkan instance di grup Anda menyalin ke satu repositori di server ini. Mereka meminta bergabung dari tujuan masing-masing, dan Anda menjawab ya atau tidak di sini. Server ini yang mem-prune-nya, yang lain hanya bisa menambah.",
+  "shared.hint": "Satu repositori tempat instance di grup Anda menyalin bersama. Yang sama di antara mereka hanya disimpan sekali, jadi semuanya butuh lebih sedikit ruang. Mereka meminta bergabung dari tujuan masing-masing, dan Anda menjawab ya atau tidak di sini. Server ini yang mem-prune-nya, yang lain hanya bisa menambah.",
+  "shared.none": "Belum ada repositori bersama",
   "shared.setUp": "Siapkan repositori bersama",
   "shared.formIntro": "BombVault menjalankan rest-server kedua dalam mode append-only di samping server penerima dan membuat repositorinya di sana. Ia memakai Alamat untuk mitra milik server penerima.",
   "shared.folder": "Folder untuk repositori bersama",

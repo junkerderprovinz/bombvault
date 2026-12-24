@@ -4672,7 +4672,7 @@ const hr: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Prikaži i u bočnoj traci",
-  "tile.sidebar.showHint": "Prikazuje stranicu kao stavku u bočnoj traci. Tada se postavlja ondje; ovdje ostaju samo njezini prekidači i put do stranice.",
+  "tile.sidebar.showHint": "Prikazuje stranicu kao stavku u bočnoj traci, koja postoji samo u širokom prozoru. Tada se postavlja ondje; ovdje ostaju samo njezini prekidači i put do stranice.",
   "tile.instances.modules": "Više poslužitelja",
   "tile.instances.modulesHint": "Neobavezno. S dva poslužitelja imate kopiju izvan kuće, bez ikakvog oblaka.",
   "tile.look.title": "Izgled",
@@ -5032,6 +5032,7 @@ const hr: Partial<Translations> = {
   "whatsNew.phoneMessages": "Uz root aplikacija na telefonu kopira i SMS, pozive i kontakte. Vraćanje ništa ne dodaje dvaput.",
   "whatsNew.phonePlans": "Na telefonu možeš napraviti vlastite rasporede za aplikacije, mape ili cijeli telefon. Pojedine se kopije mogu zaštititi i dobiti bilješku.",
   "whatsNew.phoneNotices": "Telefon ti javlja kad kopiranje ne uspije ili kasni. Svaku vrstu obavijesti možeš isključiti.",
+  "whatsNew.phoneLayout": "Na telefonu zupčanik gore desno otvara postavke, a odredišta imaju svoje mjesto u traci.",
   "whatsNew.shizukuForks": "Aplikacija na telefonu radi sa Shizuku i četiri njegove inačice. Svoju biraš pod Postavke, Pristup.",
   "whatsNew.speedUnit": "Brzine se prikazuju u MB/s ili u Mbit/s, kako želiš.",
   "whatsNew.moreAsButtons": "Na telefonu Više otvara stupac gumba, po jedan za svako mjesto.",
@@ -5455,8 +5456,8 @@ const hr: Partial<Translations> = {
   "whatsNew.sharedRepo": "Instanca s prijamnim poslužiteljem može voditi jedan zajednički repozitorij za svoju skupinu. Ostale traže pristup, vi ih propuštate na stranici Instance, a samo ovaj poslužitelj ga čisti.",
   "whatsNew.sharedRepoMember": "Stranica Instance prikazuje zajedničke repozitorije u koje ovaj poslužitelj kopira, tko ih čisti i tko je još u njima. Pristup nekome od njih zatražite pod Iz vaše skupine kad dodajete odredište.",
   "shared.title": "Zajednički repozitorij",
-  "shared.hint": "Jedan repozitorij u koji instance vaše skupine kopiraju zajedno. Ono što im je zajedničko sprema se samo jednom, pa svima treba manje prostora.",
-  "shared.intro": "Dopustite instancama vaše skupine da kopiraju u jedan repozitorij na ovom poslužitelju. One traže pristup sa svojih odredišta, a vi ovdje kažete da ili ne. Ovaj poslužitelj ga čisti, a ostali mogu samo dodavati.",
+  "shared.hint": "Jedan repozitorij u koji instance vaše skupine kopiraju zajedno. Ono što im je zajedničko sprema se samo jednom, pa svima treba manje prostora. One traže pristup sa svojih odredišta, a vi ovdje kažete da ili ne. Ovaj poslužitelj ga čisti, a ostali mogu samo dodavati.",
+  "shared.none": "Još nema zajedničkog repozitorija",
   "shared.setUp": "Postavi zajednički repozitorij",
   "shared.formIntro": "BombVault pokreće drugi rest-server u načinu samo-dodavanja pored prijamnog poslužitelja i ondje stvara repozitorij. Koristi Adresu za partnere prijamnog poslužitelja.",
   "shared.folder": "Mapa za zajednički repozitorij",

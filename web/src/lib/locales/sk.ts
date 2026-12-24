@@ -4672,7 +4672,7 @@ const sk: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Zobraziť aj v bočnom paneli",
-  "tile.sidebar.showHint": "Zobrazí stránku ako položku v bočnom paneli. Nastavuje sa potom tam; tu zostanú len jej prepínače a cesta na stránku.",
+  "tile.sidebar.showHint": "Zobrazí stránku ako položku v bočnom paneli, ktorý je vidieť len v širokom okne. Nastavuje sa potom tam; tu zostanú len jej prepínače a cesta na stránku.",
   "tile.instances.modules": "Viac serverov",
   "tile.instances.modulesHint": "Voliteľné. Pri dvoch serveroch máš kópiu mimo domu, úplne bez cloudu.",
   "tile.look.title": "Vzhľad",
@@ -5032,6 +5032,7 @@ const sk: Partial<Translations> = {
   "whatsNew.phoneMessages": "S rootom zálohuje mobilná aplikácia aj SMS, hovory a kontakty. Obnova nič nepridá dvakrát.",
   "whatsNew.phonePlans": "V telefóne si môžeš vytvoriť vlastné plány pre aplikácie, priečinky alebo celý telefón. Jednotlivé zálohy sa dajú chrániť a doplniť poznámkou.",
   "whatsNew.phoneNotices": "Telefón ti dá vedieť, keď záloha zlyhá alebo mešká. Každý druh upozornení môžeš vypnúť.",
+  "whatsNew.phoneLayout": "Na telefóne ozubené koleso vpravo hore otvorí nastavenia a ciele majú v lište vlastné miesto.",
   "whatsNew.shizukuForks": "Mobilná aplikácia funguje so Shizuku a štyrmi jeho forkmi. Ten svoj si vyberieš v Nastavenia, Prístup.",
   "whatsNew.speedUnit": "Rýchlosti sa zobrazujú v MB/s alebo v Mbit/s, ako chceš.",
   "whatsNew.moreAsButtons": "V telefóne Viac otvorí stĺpec tlačidiel, po jednom pre každé miesto.",
@@ -5455,8 +5456,8 @@ const sk: Partial<Translations> = {
   "whatsNew.sharedRepo": "Inštancia s prijímacím serverom môže mať jeden spoločný repozitár pre svoju skupinu. Ostatné požiadajú o pripojenie, ty ich pustíš na stránke Inštancie a čistí ho len tento server.",
   "whatsNew.sharedRepoMember": "Stránka Inštancie ukazuje spoločné repozitáre, do ktorých tento server kopíruje, kto ich čistí a kto ďalší je v nich. O pripojenie k jednému z nich požiadaš v časti „Z tvojej skupiny“, keď pridávaš cieľ.",
   "shared.title": "Spoločný repozitár",
-  "shared.hint": "Jeden repozitár, do ktorého inštancie tvojej skupiny kopírujú spolu. Čo majú spoločné, sa uloží iba raz, takže všetky potrebujú menej miesta.",
-  "shared.intro": "Nechaj inštancie tvojej skupiny kopírovať do jedného repozitára na tomto serveri. O pripojenie žiadajú zo svojich cieľov a ty tu povieš áno alebo nie. Tento server ho čistí, ostatné môžu len pridávať.",
+  "shared.hint": "Jeden repozitár, do ktorého inštancie tvojej skupiny kopírujú spolu. Čo majú spoločné, sa uloží iba raz, takže všetky potrebujú menej miesta. O pripojenie žiadajú zo svojich cieľov a ty tu povieš áno alebo nie. Tento server ho čistí, ostatné môžu len pridávať.",
+  "shared.none": "Zatiaľ žiadny spoločný repozitár",
   "shared.setUp": "Nastaviť spoločný repozitár",
   "shared.formIntro": "BombVault spustí vedľa prijímacieho servera druhý rest-server v režime append-only a vytvorí v ňom repozitár. Používa Adresu pre partnerov prijímacieho servera.",
   "shared.folder": "Priečinok pre spoločný repozitár",

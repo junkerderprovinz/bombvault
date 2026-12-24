@@ -73,7 +73,7 @@ Az anyapéldány egy `tower` nevű Unraid-gép, amely a [fogadószervert](offsit
 3. A `tower` gépen: **Példányok**, **Hozzáadás**, **Szerver BombVaulttal**, **Tovább**, **Jelmondat megjelenítése**. A VPS-en: **Beállítások, Párosítás**, **Jelmondat megadása**, és add meg a tizenkét szót.
 4. Néhány másodperc múlva a `tower` ablakában ez áll: **vps-helsinki csatlakozott ehhez a szerverhez.** Válaszd a **Tovább** gombot.
 5. Válaszd az **Ennek a példánynak a fogadószervere** lehetőséget, és a **Cím a csomópontoknak** mezőbe írd be: `https://backup.tower.example.org`. Az anyapéldány konténerei 02:30-kor mentenek, ezért az ablak 03:00-t kínál. Hagyd így, és válaszd a **Kész** gombot.
-6. 03:00-kor az anyapéldány elindítja a csomópont mentéseit. Másnap reggel az áttekintés **Csomópontok** kártyája mutatja a `vps-helsinki` utolsó mentését, a **Biztonsági mentések** pedig külön szakaszban sorolja fel a konténereit.
+6. 03:00-kor az anyapéldány elindítja a csomópont mentéseit. Másnap reggel a `vps-helsinki` kártyája a **Példányok** oldalon mutatja az utolsó mentését, a **Biztonsági mentések** pedig külön szakaszban sorolja fel a konténereit.
 
 Hogy egy sima Docker-hoszton hogyan találja meg a BombVault egy konténer adatait, azt [A mentési források felismerése](configuration.md#backup-source-detection) írja le.
 
@@ -143,10 +143,10 @@ Minden csomópont ütemezése, amelyet az anyapéldány tervez, az anyapéldány
 
 ## A csomópontok figyelése {#watch}
 
-Az áttekintés **Csomópontok** kártyája minden csomópontot felsorol az állapotával, az utolsó mentésével, a hibáival és a nyitott anomáliáival. Akkor jelenik meg, amikor már van csomópontod.
+Az áttekintés **Csomópontok** kártyája összefoglalja a csomópontjaidat: hány csatlakozik, és melyiknek vannak hibái vagy nyitott anomáliái, vagy melyik inaktív. Akkor jelenik meg, amikor már van csomópontod. Egy kattintás a **Példányok** oldalra visz, ahol minden csomópontnak saját kártyája van az utolsó mentésével és a hibáival.
 
-![Az áttekintés Csomópontok kártyája három csomóponttal: egy csatlakozva, egy inaktív két hibával, egy pedig még várakozik a csomópontra.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![Az áttekintés Csomópontok kártyája három csomóponttal: egy csatlakozva, egy inaktív két hibával, egy pedig még várakozik a csomópontra.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![Az áttekintés Csomópontok kártyája: háromból egy csomópont csatlakozva, két hiba, egy anomália és egy inaktív csomópont.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![Az áttekintés Csomópontok kártyája: háromból egy csomópont csatlakozva, két hiba, egy anomália és egy inaktív csomópont.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 Az anyapéldány epizódonként egy riasztást küld az [értesítési csatornáin](notifications.md), a következőt pedig csak akkor, ha az az epizód véget ért:
 

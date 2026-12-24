@@ -4672,7 +4672,7 @@ const ms: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Papar juga dalam bar sisi",
-  "tile.sidebar.showHint": "Memaparkan halaman sebagai entri dalam bar sisi. Ia kemudian ditetapkan di sana; hanya suisnya dan laluan ke halaman kekal di sini.",
+  "tile.sidebar.showHint": "Memaparkan halaman sebagai entri dalam bar sisi, yang hanya ada dalam tetingkap lebar. Ia kemudian ditetapkan di sana; hanya suisnya dan laluan ke halaman kekal di sini.",
   "tile.instances.modules": "Berbilang pelayan",
   "tile.instances.modulesHint": "Pilihan. Dengan dua pelayan, anda mempunyai salinan di luar tapak tanpa awan sama sekali.",
   "tile.look.title": "Penampilan",
@@ -5032,6 +5032,7 @@ const ms: Partial<Translations> = {
   "whatsNew.phoneMessages": "Dengan root, aplikasi telefon turut menyandarkan SMS, panggilan dan kenalan. Pemulihan tidak menambah apa-apa dua kali.",
   "whatsNew.phonePlans": "Pada telefon anda boleh membuat jadual sendiri untuk aplikasi, folder atau seluruh telefon. Sandaran tertentu boleh dilindungi dan diberi nota.",
   "whatsNew.phoneNotices": "Telefon memberitahu anda apabila sandaran gagal atau tertunggak. Setiap jenis pemberitahuan boleh dimatikan.",
+  "whatsNew.phoneLayout": "Pada telefon, ikon gear di kanan atas membuka tetapan, dan destinasi ada tempatnya sendiri pada bar.",
   "whatsNew.shizukuForks": "Aplikasi telefon berfungsi dengan Shizuku dan empat fork miliknya. Pilih yang anda guna di Tetapan, Akses.",
   "whatsNew.speedUnit": "Kelajuan dipaparkan dalam MB/s atau Mbit/s, ikut pilihan anda.",
   "whatsNew.moreAsButtons": "Pada telefon, Lagi membuka lajur butang, satu untuk setiap tempat.",
@@ -5455,8 +5456,8 @@ const ms: Partial<Translations> = {
   "whatsNew.sharedRepo": "Instans yang mempunyai pelayan penerima boleh menyimpan satu repositori bersama untuk kumpulannya. Instans lain meminta untuk menyertai, anda membenarkan mereka masuk di halaman Instans, dan hanya pelayan ini yang mem-prune repositori itu.",
   "whatsNew.sharedRepoMember": "Halaman Instans menyenaraikan repositori bersama yang disalin oleh pelayan ini, siapa yang mem-prune dan siapa lagi yang ada di dalamnya. Minta untuk menyertai satu di bawah “Daripada kumpulan anda” apabila anda menambah destinasi.",
   "shared.title": "Repositori bersama",
-  "shared.hint": "Satu repositori yang disalin bersama oleh instans dalam kumpulan anda. Data yang sama antara mereka disimpan sekali sahaja, jadi semuanya memerlukan kurang ruang.",
-  "shared.intro": "Biarkan instans dalam kumpulan anda menyalin ke satu repositori pada pelayan ini. Mereka meminta untuk menyertai daripada destinasi masing-masing, dan anda menjawab ya atau tidak di sini. Pelayan ini mem-prune repositori itu, yang lain hanya boleh menambah.",
+  "shared.hint": "Satu repositori yang disalin bersama oleh instans dalam kumpulan anda. Data yang sama antara mereka disimpan sekali sahaja, jadi semuanya memerlukan kurang ruang. Mereka meminta untuk menyertai daripada destinasi masing-masing, dan anda menjawab ya atau tidak di sini. Pelayan ini mem-prune repositori itu, yang lain hanya boleh menambah.",
+  "shared.none": "Belum ada repositori bersama",
   "shared.setUp": "Sediakan repositori bersama",
   "shared.formIntro": "BombVault memulakan rest-server kedua dalam mod append-only di sebelah pelayan penerima dan mencipta repositori di situ. Ia menggunakan Alamat untuk rakan kongsi pelayan penerima.",
   "shared.folder": "Folder untuk repositori bersama",

@@ -4662,7 +4662,7 @@ const sv: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Visa även i sidofältet",
-  "tile.sidebar.showHint": "Visar sidan som en post i sidofältet. Den ställs då in där, här finns bara dess brytare och vägen till sidan kvar.",
+  "tile.sidebar.showHint": "Visar sidan som en post i sidofältet, som bara finns i ett brett fönster. Den ställs då in där, här finns bara dess brytare och vägen till sidan kvar.",
   "tile.instances.modules": "Flera servrar",
   "tile.instances.modulesHint": "Valfritt. Med två servrar har du en kopia utanför huset, helt utan moln.",
   "tile.look.title": "Utseende",
@@ -5022,6 +5022,7 @@ const sv: Partial<Translations> = {
   "whatsNew.phoneMessages": "Med root säkerhetskopierar telefonappen även SMS, samtal och kontakter. En återställning lägger inte till något två gånger.",
   "whatsNew.phonePlans": "På telefonen kan du göra egna scheman för appar, mappar eller hela telefonen. Enskilda säkerhetskopior kan skyddas och få en anteckning.",
   "whatsNew.phoneNotices": "Telefonen säger till när en säkerhetskopia har misslyckats eller är försenad. Du kan stänga av varje typ av avisering.",
+  "whatsNew.phoneLayout": "På en telefon öppnar kugghjulet uppe till höger inställningarna, och målen har en egen plats i fältet.",
   "whatsNew.shizukuForks": "Telefonappen fungerar med Shizuku och fyra av dess förgreningar. Du väljer din under Inställningar, Åtkomst.",
   "whatsNew.speedUnit": "Hastigheter visas i MB/s eller i Mbit/s, som du vill.",
   "whatsNew.moreAsButtons": "På en telefon öppnar Mer en kolumn med knappar, en för varje plats.",
@@ -5444,8 +5445,8 @@ const sv: Partial<Translations> = {
   "whatsNew.sharedRepo": "En instans med mottagarserver kan ha ett gemensamt arkiv för sin grupp. De andra ber om att få gå med, du släpper in dem på sidan Instanser, och bara den här servern rensar det.",
   "whatsNew.sharedRepoMember": "Sidan Instanser visar de gemensamma arkiv som den här servern kopierar till, vem som rensar dem och vilka fler som är med. Be om att få gå med under Från din grupp när du lägger till ett mål.",
   "shared.title": "Gemensamt arkiv",
-  "shared.hint": "Ett arkiv som instanserna i din grupp kopierar till tillsammans. Det de har gemensamt lagras bara en gång, så alla behöver mindre utrymme.",
-  "shared.intro": "Låt instanserna i din grupp kopiera till ett arkiv på den här servern. De ber om att få gå med från sina mål, och du svarar ja eller nej här. Den här servern rensar det, och de andra kan bara lägga till.",
+  "shared.hint": "Ett arkiv som instanserna i din grupp kopierar till tillsammans. Det de har gemensamt lagras bara en gång, så alla behöver mindre utrymme. De ber om att få gå med från sina mål, och du svarar ja eller nej här. Den här servern rensar det, och de andra kan bara lägga till.",
+  "shared.none": "Inget gemensamt arkiv än",
   "shared.setUp": "Ställ in gemensamt arkiv",
   "shared.formIntro": "BombVault startar en andra rest-server i append-only-läge bredvid mottagarservern och skapar arkivet där. Den använder mottagarserverns Adress för partner.",
   "shared.folder": "Mapp för det gemensamma arkivet",

@@ -73,7 +73,7 @@ A instância base é uma máquina Unraid chamada `tower` que corre o [servidor r
 3. Em `tower`: **Instâncias**, **Adicionar**, **Servidor com BombVault**, **Seguinte**, **Mostrar frase**. No VPS: **Definições, Emparelhamento**, **Introduzir frase**, e introduz as doze palavras.
 4. Uns segundos depois, a janela em `tower` diz **vps-helsinki juntou-se a este servidor.** Escolhe **Seguinte**.
 5. Escolhe **Servidor recetor desta instância** e escreve `https://backup.tower.example.org` em **Endereço para os nós**. Os containers da instância base fazem backup às 02:30, por isso a janela sugere as 03:00. Deixa ficar e escolhe **Concluído**.
-6. Às 03:00 a instância base inicia os backups do nó. Na manhã seguinte, o cartão **Nós** na visão geral mostra o último backup de `vps-helsinki`, e **Backups** lista os seus containers numa secção própria.
+6. Às 03:00 a instância base inicia os backups do nó. Na manhã seguinte, o cartão de `vps-helsinki` em **Instâncias** mostra o seu último backup, e **Backups** lista os seus containers numa secção própria.
 
 A forma como o BombVault encontra os dados de um container num host Docker simples está descrita em [Deteção das fontes de backup](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ A instância base gere o agendamento de cada nó que planeia. O cartão mostra u
 
 ## Acompanhar os teus nós {#watch}
 
-O cartão **Nós** na visão geral lista cada nó com o seu estado, o último backup, os erros e as anomalias em aberto. Aparece assim que tens um nó.
+O cartão **Nós** na visão geral resume os teus nós: quantos estão ligados e quais têm erros ou anomalias em aberto ou estão inativos. Aparece assim que tens um nó. Um clique leva a **Instâncias**, onde cada nó tem um cartão próprio com o último backup e os erros.
 
-![O cartão Nós na visão geral com três nós: um ligado, um inativo com dois erros e um ainda à espera do nó.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![O cartão Nós na visão geral com três nós: um ligado, um inativo com dois erros e um ainda à espera do nó.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![O cartão Nós na visão geral: um de três nós ligado, dois erros, uma anomalia e um nó inativo.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![O cartão Nós na visão geral: um de três nós ligado, dois erros, uma anomalia e um nó inativo.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 A instância base envia um alerta por episódio pelos seus [canais de notificação](notifications.md), e o seguinte só depois de esse episódio terminar:
 

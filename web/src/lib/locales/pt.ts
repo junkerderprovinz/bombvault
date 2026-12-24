@@ -4662,7 +4662,7 @@ const pt: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Mostrar também na barra lateral",
-  "tile.sidebar.showHint": "Mostra a página como uma entrada na barra lateral. Passa então a ser configurada aí; aqui ficam apenas os seus interruptores e o caminho para a página.",
+  "tile.sidebar.showHint": "Mostra a página como uma entrada na barra lateral, que só existe numa janela larga. Passa então a ser configurada aí; aqui ficam apenas os seus interruptores e o caminho para a página.",
   "tile.instances.modules": "Vários servidores",
   "tile.instances.modulesHint": "Opcional. Com dois servidores, tem uma cópia fora de casa, sem qualquer nuvem.",
   "tile.look.title": "Aspeto",
@@ -5022,6 +5022,7 @@ const pt: Partial<Translations> = {
   "whatsNew.phoneMessages": "Com root, a app do telemóvel também guarda SMS, chamadas e contactos. Um restauro não acrescenta nada em duplicado.",
   "whatsNew.phonePlans": "No telemóvel podes criar agendamentos teus para aplicações, pastas ou o telemóvel inteiro. Cópias individuais podem ser protegidas e receber uma nota.",
   "whatsNew.phoneNotices": "O telemóvel avisa quando uma cópia falhou ou está atrasada. Podes desligar cada tipo de notificação.",
+  "whatsNew.phoneLayout": "No telemóvel, a roda dentada em cima à direita abre as definições, e os destinos têm um lugar próprio na barra.",
   "whatsNew.shizukuForks": "A app do telemóvel funciona com o Shizuku e quatro dos seus forks. Escolhes o teu em Ajustes, Acesso.",
   "whatsNew.speedUnit": "As velocidades aparecem em MB/s ou em Mbit/s, como preferires.",
   "whatsNew.moreAsButtons": "No telemóvel, Mais abre uma coluna de botões, um para cada lugar.",
@@ -5445,8 +5446,8 @@ const pt: Partial<Translations> = {
   "whatsNew.sharedRepo": "Uma instância com servidor recetor pode ter um repositório partilhado para o seu grupo. As outras pedem para entrar, tu deixa-las entrar na página Instâncias, e só este servidor o poda.",
   "whatsNew.sharedRepoMember": "A página Instâncias mostra os repositórios partilhados para onde este servidor copia, quem os poda e quem mais faz parte. Pede para entrar num deles em «Do teu grupo» quando adicionares um destino.",
   "shared.title": "Repositório partilhado",
-  "shared.hint": "Um repositório para onde as instâncias do teu grupo copiam em conjunto. O que têm em comum fica guardado só uma vez, por isso todas precisam de menos espaço.",
-  "shared.intro": "Deixa as instâncias do teu grupo copiarem para um repositório neste servidor. Elas pedem para entrar a partir dos seus destinos, e tu dizes aqui sim ou não. Este servidor poda-o, as outras só podem adicionar.",
+  "shared.hint": "Um repositório para onde as instâncias do teu grupo copiam em conjunto. O que têm em comum fica guardado só uma vez, por isso todas precisam de menos espaço. Elas pedem para entrar a partir dos seus destinos, e tu dizes aqui sim ou não. Este servidor poda-o, as outras só podem adicionar.",
+  "shared.none": "Ainda não há repositório partilhado",
   "shared.setUp": "Configurar repositório partilhado",
   "shared.formIntro": "O BombVault inicia um segundo rest-server em modo append-only ao lado do servidor recetor e cria lá o repositório. Usa o endereço para os parceiros do servidor recetor.",
   "shared.folder": "Pasta para o repositório partilhado",

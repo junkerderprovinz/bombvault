@@ -4660,7 +4660,7 @@ const cs: Partial<Translations> = {
 
   // The fourteen settings tiles
   "tile.sidebar.show": "Zobrazit také v postranním panelu",
-  "tile.sidebar.showHint": "Zobrazí stránku jako položku v postranním panelu. Nastavuje se pak tam; tady zůstanou jen její přepínače a cesta na stránku.",
+  "tile.sidebar.showHint": "Zobrazí stránku jako položku v postranním panelu, který je vidět jen v širokém okně. Nastavuje se pak tam; tady zůstanou jen její přepínače a cesta na stránku.",
   "tile.instances.modules": "Více serverů",
   "tile.instances.modulesHint": "Volitelné. Se dvěma servery máš kopii mimo domov, úplně bez cloudu.",
   "tile.look.title": "Vzhled",
@@ -5020,6 +5020,7 @@ const cs: Partial<Translations> = {
   "whatsNew.phoneMessages": "S rootem zálohuje mobilní aplikace i SMS, hovory a kontakty. Obnova nic nepřidá dvakrát.",
   "whatsNew.phonePlans": "V telefonu si můžeš vytvořit vlastní plány pro aplikace, složky nebo celý telefon. Jednotlivé zálohy jde chránit a připsat k nim poznámku.",
   "whatsNew.phoneNotices": "Telefon ti dá vědět, když záloha selže nebo je po termínu. Každý druh oznámení můžeš vypnout.",
+  "whatsNew.phoneLayout": "Na telefonu otevře ozubené kolo vpravo nahoře nastavení a cíle mají v liště vlastní místo.",
   "whatsNew.shizukuForks": "Mobilní aplikace funguje se Shizuku a čtyřmi jeho forky. Ten svůj vybereš v Nastavení, Přístup.",
   "whatsNew.speedUnit": "Rychlosti se zobrazují v MB/s nebo v Mbit/s, jak chceš.",
   "whatsNew.moreAsButtons": "V telefonu Více otevře sloupec tlačítek, po jednom pro každé místo.",
@@ -5443,8 +5444,8 @@ const cs: Partial<Translations> = {
   "whatsNew.sharedRepo": "Instance s přijímacím serverem může mít pro svou skupinu jeden sdílený repozitář. Ostatní požádají o připojení, ty je pustíš na stránce Instance a čistí ho jen tento server.",
   "whatsNew.sharedRepoMember": "Stránka Instance ukazuje sdílené repozitáře, do kterých tento server kopíruje, kdo je čistí a kdo další je uvnitř. Připojit se k některému můžeš v části Z tvé skupiny, když přidáváš cíl.",
   "shared.title": "Sdílený repozitář",
-  "shared.hint": "Jeden repozitář, do kterého instance tvé skupiny kopírují společně. Co mají společné, se uloží jen jednou, takže všechny potřebují méně místa.",
-  "shared.intro": "Nech instance své skupiny kopírovat do jednoho repozitáře na tomto serveru. O připojení požádají ze svých cílů a ty tady řekneš ano, nebo ne. Tento server ho čistí a ostatní mohou jen přidávat.",
+  "shared.hint": "Jeden repozitář, do kterého instance tvé skupiny kopírují společně. Co mají společné, se uloží jen jednou, takže všechny potřebují méně místa. O připojení požádají ze svých cílů a ty tady řekneš ano, nebo ne. Tento server ho čistí a ostatní mohou jen přidávat.",
+  "shared.none": "Zatím žádný sdílený repozitář",
   "shared.setUp": "Nastavit sdílený repozitář",
   "shared.formIntro": "BombVault spustí vedle přijímacího serveru druhý rest-server v režimu append-only a vytvoří tam repozitář. Používá Adresu pro partnery přijímacího serveru.",
   "shared.folder": "Složka pro sdílený repozitář",

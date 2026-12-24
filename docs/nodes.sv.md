@@ -73,7 +73,7 @@ Hemmainstansen är en Unraid-låda som heter `tower` och kör [mottagarservern](
 3. På `tower`: **Instanser**, **Lägg till**, **Server med BombVault**, **Nästa**, **Visa fras**. På VPS:en: **Inställningar, Parkoppling**, **Ange fras**, och ange de tolv orden.
 4. Några sekunder senare säger fönstret på `tower` **vps-helsinki har gått med i den här servern.** Välj **Nästa**.
 5. Välj **Den här instansens mottagarserver** och skriv `https://backup.tower.example.org` under **Adress för noder**. Hemmainstansens containrar säkerhetskopieras 02:30, så fönstret föreslår 03:00. Behåll det och välj **Klar**.
-6. Klockan 03:00 startar hemmainstansen nodens säkerhetskopior. Nästa morgon visar kortet **Noder** i översikten den senaste säkerhetskopian av `vps-helsinki`, och **Säkerhetskopior** listar dess containrar i ett eget avsnitt.
+6. Klockan 03:00 startar hemmainstansen nodens säkerhetskopior. Nästa morgon visar kortet för `vps-helsinki` under **Instanser** dess senaste säkerhetskopia, och **Säkerhetskopior** listar dess containrar i ett eget avsnitt.
 
 Hur BombVault hittar en containers data på en vanlig Docker-värd beskrivs under [Igenkänning av säkerhetskopieringens källor](configuration.md#backup-source-detection).
 
@@ -143,10 +143,10 @@ Hemmainstansen äger schemat för varje nod som den planerar. Kortet visar ett s
 
 ## Hålla koll på dina noder {#watch}
 
-Kortet **Noder** i översikten listar varje nod med dess tillstånd, dess senaste säkerhetskopia, dess fel och dess öppna avvikelser. Det dyker upp så snart du har en nod.
+Kortet **Noder** i översikten sammanfattar dina noder: hur många som är anslutna, och vilka som har fel eller öppna avvikelser eller är inaktiva. Det dyker upp så snart du har en nod. Ett klick leder till **Instanser**, där varje nod har ett eget kort med sin senaste säkerhetskopia och sina fel.
 
-![Kortet Noder i översikten med tre noder: en ansluten, en inaktiv med två fel och en som fortfarande väntar på noden.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
-![Kortet Noder i översikten med tre noder: en ansluten, en inaktiv med två fel och en som fortfarande väntar på noden.](assets/screenshots/nodes/overview-card-light.png#only-light)
+![Kortet Noder i översikten: en av tre noder ansluten, två fel, en avvikelse och en inaktiv nod.](assets/screenshots/nodes/overview-card-dark.png#only-dark)
+![Kortet Noder i översikten: en av tre noder ansluten, två fel, en avvikelse och en inaktiv nod.](assets/screenshots/nodes/overview-card-light.png#only-light)
 
 Hemmainstansen skickar ett larm per händelse via sina [aviseringskanaler](notifications.md), och nästa först när den händelsen är över:
 
