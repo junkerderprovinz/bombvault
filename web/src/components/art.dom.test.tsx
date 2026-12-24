@@ -64,7 +64,7 @@ const PICTURES: [string, ReactNode][] = [
   ["the pack grid", <PackGrid percent={30} />],
   ["the sandbox", <SandboxPicture startTest />],
   ["the encryption scene", <CryptScene sealed />],
-  ...(["calendar", "yard", "screens", "runs", "clear", "dumps", "plugins", "snapshots", "keys", "log", "signin", "switch", "unreadable", "backups", "connections"] as const).map((name): [string, ReactNode] => [`the empty picture ${name}`, <EmptyArt name={name} />]),
+  ...(["calendar", "yard", "screens", "runs", "clear", "dumps", "plugins", "snapshots", "keys", "log", "signin", "switch", "unreadable"] as const).map((name): [string, ReactNode] => [`the empty picture ${name}`, <EmptyArt name={name} />]),
   [
     "the net of instances",
     <NetPicture

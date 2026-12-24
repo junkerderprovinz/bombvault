@@ -272,38 +272,6 @@ const PICTURES = {
       <Motes at={[[16, 36, 5], [188, 104, 6]]} />
     </>
   ),
-  /** Two servers that are not joined yet: the line between them is dashed
-   *  and its plugs hang apart. */
-  connections: () => (
-    <>
-      <Part name="servers" layer={1}>
-        <Kit name="server" x={34} y={78} width={60} />
-        <Kit name="server" x={166} y={78} width={60} />
-      </Part>
-      <Part name="line" layer={2}>
-        <path className="glim-empty-way" d="M66 78H84M116 78H134" />
-        <Body tone="accent" shape={{ x: 82, y: 66, width: 16, height: 24, rx: 5 }} />
-        <Body tone="accent" shape={{ x: 102, y: 66, width: 16, height: 24, rx: 5 }} />
-      </Part>
-      <Motes at={[[100, 34, 5], [100, 104, 6]]} />
-    </>
-  ),
-  /** A cabinet with its drawer pulled out and nothing in it. */
-  backups: () => (
-    <>
-      <Part name="cabinet" layer={1}>
-        <Body shape={{ x: 46, y: 8, width: 108, height: 132, rx: 14 }} />
-        <rect className="glim-art-fill-stone-shade" x={60} y={22} width={80} height={44} rx={8} />
-        <rect className="glim-art-fill-detail" x={86} y={40} width={28} height={8} rx={4} />
-        <rect className="glim-art-fill-deep" x={60} y={76} width={80} height={52} rx={8} />
-      </Part>
-      <Part name="drawer" layer={2}>
-        <Body shape={{ x: 52, y: 106, width: 96, height: 40, rx: 10 }} />
-        <rect className="glim-art-fill-detail" x={86} y={122} width={28} height={8} rx={4} />
-      </Part>
-      <Motes at={[[78, 92, 5], [124, 88, 6]]} />
-    </>
-  ),
 } satisfies Record<string, () => ReactNode>;
 
 export type EmptyName = keyof typeof PICTURES;

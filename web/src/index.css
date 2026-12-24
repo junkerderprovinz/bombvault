@@ -9795,14 +9795,6 @@ a.glim-version-number {
   );
 }
 .glim-empty-ghost { fill: color-mix(in oklab, var(--art-detail, var(--stone-text-muted)) 45%, transparent); }
-.glim-empty-way {
-  fill: none;
-  stroke: var(--art-detail, var(--stone-text-muted));
-  stroke-width: 4px;
-  stroke-dasharray: 6 7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .glim-empty-hand {
   fill: none;
   stroke: var(--art-accent, var(--accent));
