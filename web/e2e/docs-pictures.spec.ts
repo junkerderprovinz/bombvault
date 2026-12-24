@@ -310,6 +310,8 @@ picture("restore/window-what", DESKTOP, async (page) => {
 picture("restore/window-replace", DESKTOP, async (page) => {
   await restorePage(page);
   await entryTile(page, "immich").click();
+  // The page rolls to the entry's backups, and a click on the way lands on another row.
+  await page.waitForTimeout(800);
   await restoreRows(page).first().getByRole("button", { name: t("snapshots.restore") }).click();
   const win = dialog(page);
   await win.getByRole("radio", { name: new RegExp(`^${t("restoreWindow.replace")}`) }).click();
@@ -338,20 +340,20 @@ picture("storage/locations", DESKTOP, async (page) => {
   await expect(card(page, "storage.title").getByRole("link").first()).toBeVisible();
 });
 
-async function addLocation(page: Page): Promise<Locator> {
+async function addLocation(page: Page, kind: string): Promise<Locator> {
   await page.goto("/storage");
-  await card(page, "storage.title").getByRole("button", { name: t("storage.add.title") }).click();
+  await card(page, "storage.add.title").getByRole("button", { name: new RegExp(`^${t(kind)}`) }).click();
   const win = dialog(page);
   await expect(win.locator(".glim-provider-pick button").first()).toBeVisible();
   return win;
 }
 
 picture("storage/add-providers", DESKTOP, async (page) => {
-  await addLocation(page);
+  await addLocation(page, "dest.group.cloud");
 });
 
 picture("storage/add-signin", DESKTOP, async (page) => {
-  const win = await addLocation(page);
+  const win = await addLocation(page, "storage.add.groupServer");
   await win.locator(".glim-provider-pick button").filter({ hasText: "rest-server" }).click();
   // Name, address, user name and password, in the order the form asks.
   const fields = win.locator("input:not([type=search])");
@@ -409,9 +411,8 @@ picture("schedule/week", DESKTOP, async (page) => {
 
 picture("notifications/gotify", DESKTOP, async (page) => {
   await page.goto("/settings/notifications");
-  const gotify = page.locator("[data-new='notify-gotify']");
-  await expect(gotify).toBeVisible();
-  await scrollTo(gotify, "center");
+  await page.locator("[data-channel='gotify']").getByRole("button", { name: t("common.edit") }).click();
+  await expect(dialog(page)).toBeVisible();
 });
 
 picture("offsite/pairing", DESKTOP, async (page) => {

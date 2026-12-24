@@ -44,7 +44,7 @@ test("the overview reads at a glance on a phone, with its action under the thumb
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the one-column order is the phone's");
   await open(page);
 
-  await expect(page.getByText("BombVault", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^Overview/ })).toBeVisible();
   await expect(page.getByTestId("status-head")).toContainText("5 things need you");
 
   const order = await page.locator("[data-grid-block]").evaluateAll((cells) => cells.map((c) => c.getAttribute("data-grid-block")));
