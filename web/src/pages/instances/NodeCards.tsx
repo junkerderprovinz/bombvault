@@ -1,4 +1,5 @@
-import { Fragment, useState } from "react";
+import { useState } from "react";
+import type { InstanceFigure } from "@glimstone/react/InstanceCard";
 
 import { Badge } from "../../components/Badge";
 import { Button } from "../../components/Button";
@@ -12,7 +13,7 @@ import { useT } from "../../lib/i18n";
 import { WAITING } from "../../lib/nodeWaiting";
 import { relativeTime } from "../../lib/reltime";
 import { useToast } from "../../lib/toast";
-import { Facts, Figure, InstanceCard } from "./InstanceCard";
+import { InstanceCard } from "./InstanceCard";
 import { Rows, SettingRow } from "../../components/storage/rows";
 import { RejoinWindow } from "./NodePhrase";
 import { PlacementWindow } from "./NodePlacement";
@@ -31,37 +32,34 @@ function hostOf(target: string): string {
   }
 }
 
-/** ComputerFigures are what a computer's card adds: when it last backed up,
- *  and what holds back the backup that is due. */
-function ComputerFigures({ node }: { node: NodeView }) {
-  const { t } = useT();
-  return (
-    <>
-      <Figure
-        value={node.lastBackup ? relativeTime(t, node.lastBackup) : t("containers.never")}
-        label={t("nodes.fig.lastBackup")}
-      />
-      <WaitingFigure node={node} />
-    </>
-  );
+/** nodeFigures are where a node's backups go and when the newest one ended. */
+function nodeFigures(node: NodeView, t: ReturnType<typeof useT>["t"]): InstanceFigure[] {
+  const last = { value: node.lastBackup ? relativeTime(t, node.lastBackup) : t("containers.never"), label: t("nodes.fig.lastBackup") };
+  if (!isPlanned(node)) return [{ value: t("nodes.ownPlan"), label: t("nodes.fig.plan") }, last];
+  const figures = [
+    {
+      value: node.placementTarget ? hostOf(node.placementTarget) : t("nodes.notPlaced"),
+      label: t(node.placement ? PLACEMENT_LABEL[node.placement] : "nodes.fig.backupsTo"),
+    },
+    last,
+  ];
+  if (node.copyOnward) figures.push({ value: node.copiesTo?.length ? node.copiesTo.join(", ") : t("nodes.copiesNowhere"), label: t("nodes.fig.copiesTo") });
+  return figures;
 }
 
-/** WaitingFigure says what a node waits for before it backs up. Only an
+/** WaitingBadge says what a node waits for before it backs up. Only an
  *  unreachable target needs someone to act, so only it is marked. */
-function WaitingFigure({ node }: { node: NodeView }) {
+function WaitingBadge({ node }: { node: NodeView }) {
   const { t } = useT();
   const waiting = node.waiting && WAITING[node.waiting];
   if (!waiting) return null;
   return (
-    <Figure
-      value={
-        <span data-node-waiting={node.waiting} className={`inline-flex items-center gap-1 ${node.waiting === "unreachable" ? "text-statusWarn" : ""}`}>
-          {t(waiting.label)}
-          <InfoBubble tip={t(waiting.tip).replace("{name}", () => node.name)} />
-        </span>
-      }
-      label={t("nodes.fig.waiting")}
-    />
+    <span data-node-waiting={node.waiting} className="flex">
+      <Badge tone={node.waiting === "unreachable" ? "warn" : "neutral"} size="large">
+        {t(waiting.label)}
+        <InfoBubble tip={`${t("nodes.fig.waiting")}. ${t(waiting.tip).replace("{name}", () => node.name)}`} onAccent />
+      </Badge>
+    </span>
   );
 }
 
@@ -175,61 +173,28 @@ export function NodeCards({
             name={node.name}
             kind="node"
             caption={computer ? t("mcp.kindDesktop") : undefined}
-            os={node.os}
-            badges={<NodeBadge node={node} />}
-            facts={
-              <Facts
-                items={[
-                  node.version,
-                  away && node.lastSeen && t("instances.lastSeen").replace("{time}", () => relativeTime(t, node.lastSeen!)),
-                ]}
-              />
-            }
-            figures={
-              planned ? (
+            system={node.os}
+            badges={
               <>
-                <Figure
-                  value={
-                    node.placementTarget ? (
-                      <bdi dir="ltr" title={node.placementTarget} className="wrap-anywhere">
-                        {/* A host wraps after a dot rather than inside a name. */}
-                        {hostOf(node.placementTarget)
-                          .split(".")
-                          .map((part, i) => (
-                            <Fragment key={i}>
-                              {i > 0 && (
-                                <>
-                                  .<wbr />
-                                </>
-                              )}
-                              {part}
-                            </Fragment>
-                          ))}
-                      </bdi>
-                    ) : (
-                      t("nodes.notPlaced")
-                    )
-                  }
-                  label={t(node.placement ? PLACEMENT_LABEL[node.placement] : "nodes.fig.backupsTo")}
-                />
-                {computer && adopted && <ComputerFigures node={node} />}
                 {node.failures > 0 && (
-                  <Figure value={<span className="text-statusFail">{node.failures}</span>} label={t("dashboard.statErrors")} />
+                  <Badge tone="fail" size="large">
+                    {`${t("dashboard.statErrors")}: ${node.failures}`}
+                  </Badge>
                 )}
-                {node.copyOnward && (
-                  <Figure
-                    value={node.copiesTo?.length ? <bdi className="wrap-anywhere">{node.copiesTo.join(", ")}</bdi> : t("nodes.copiesNowhere")}
-                    label={t("nodes.fig.copiesTo")}
-                  />
+                {node.anomalies > 0 && (
+                  <Badge tone="warn" size="large">
+                    {`${t("nav.anomalies")}: ${node.anomalies}`}
+                  </Badge>
                 )}
+                <WaitingBadge node={node} />
+                <NodeBadge node={node} />
               </>
-              ) : (
-                <>
-                  <Figure value={t("nodes.ownPlan")} label={t("nodes.fig.plan")} />
-                  <WaitingFigure node={node} />
-                </>
-              )
             }
+            facts={[
+              node.version,
+              away && node.lastSeen ? t("instances.lastSeen").replace("{time}", () => relativeTime(t, node.lastSeen!)) : undefined,
+            ]}
+            figures={nodeFigures(node, t)}
             actions={
               !releasing && (
                 <>

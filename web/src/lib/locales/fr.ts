@@ -3005,7 +3005,6 @@ const fr: Partial<Translations> = {
   "instances.lastSeen": "Dernière connexion {time}",
   "instances.thisInstance": "Cette instance",
   "instances.kindZfs": "Serveur ZFS",
-  "instances.kindApp": "App",
   "instances.open": "Ouvrir",
   "instances.remoteTitle": "Contrôle à distance : {name}",
   "instances.remoteOpening": "Ouverture…",
@@ -6118,7 +6117,6 @@ const fr: Partial<Translations> = {
   "rescue.pin.go": "Ouvrir",
   "overview.nodes.title": "Nœuds",
   "overview.nodes.hint": "Les serveurs par lesquels cette instance sauvegarde, et où en sont leurs sauvegardes.",
-  "overview.nodes.none": "Pas encore de nœud",
   // Sign-in
   "signin.address.cleared": "Adresse supprimée.",
   "signin.address.hint": "L'adresse à laquelle vous joignez BombVault depuis l'extérieur, par exemple https://backup.example. Les clés d'accès ne fonctionnent qu'à cette adresse, et un service de connexion vous renvoie ici. Laissez-la vide tant que vous n'utilisez BombVault que sur votre propre réseau.",

@@ -55,7 +55,7 @@ function show() {
 
 it("names the server's address and offers to edit and open it", async () => {
   show();
-  expect(await screen.findByText("root@backup.lan")).toBeTruthy();
+  expect(await screen.findByText(/root@backup\.lan/)).toBeTruthy();
   expect(screen.getByRole("button", { name: en["zfs.replica.server.edit"] })).toBeTruthy();
   expect(screen.getByRole("button", { name: en["instances.open"] })).toBeTruthy();
 });
@@ -64,7 +64,7 @@ it("shows a paired phone the server and its folder, without the address or the a
   session.phone = true;
   show();
   expect(await screen.findByText("backup")).toBeTruthy();
-  expect(screen.getByText("tank/bombvault-replica")).toBeTruthy();
+  expect(screen.getByText(/tank\/bombvault-replica/)).toBeTruthy();
   expect(screen.queryByText(/@/)).toBeNull();
   expect(screen.queryByRole("button", { name: en["zfs.replica.server.edit"] })).toBeNull();
   expect(screen.queryByRole("button", { name: en["instances.open"] })).toBeNull();

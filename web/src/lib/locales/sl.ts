@@ -1767,7 +1767,6 @@ const sl: Partial<Translations> = {
   "instances.lastSeen": "Nazadnje videno {time}",
   "instances.thisInstance": "Ta instanca",
   "instances.kindZfs": "Strežnik ZFS",
-  "instances.kindApp": "Aplikacija",
   "instances.open": "Odpri",
   "instances.remoteTitle": "Oddaljeno upravljanje: {name}",
   "instances.remoteOpening": "Odpiranje…",
@@ -6112,7 +6111,6 @@ const sl: Partial<Translations> = {
   "desktop.joinIntro": "Vnesi dvanajst besed BombVaulta na svojem strežniku. Mape in urnik ostanejo, kot so, dokler strežniku ne dovoliš, da načrtuje ta računalnik.",
   "overview.nodes.title": "Vozlišča",
   "overview.nodes.hint": "Strežniki, prek katerih ta instanca dela varnostne kopije, in kako gre njihovim kopijam.",
-  "overview.nodes.none": "Vozlišč še ni",
   // Sign-in
   "signin.address.cleared": "Naslov je odstranjen.",
   "signin.address.hint": "Naslov, na katerem BombVault dosežete od zunaj, na primer https://backup.example. Ključi za dostop delujejo samo na tem naslovu, storitev za prijavo pa vas pošlje nazaj sem. Pustite ga praznega, dokler BombVault uporabljate samo v svojem omrežju.",

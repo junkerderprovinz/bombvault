@@ -346,52 +346,20 @@ describe("the instances grid", () => {
   it("stands on the page with the picture, with no card around the cards", async () => {
     await renderPage();
     const grid = card("self").parentElement as HTMLElement;
-    const page = grid.parentElement as HTMLElement;
+    expect(grid.classList.contains("glim-instance-grid")).toBe(true);
     expect(grid.closest(".glim-card")).toBeNull();
-    expect(page.parentElement).toBe(screen.getByRole("heading", { level: 1 }).parentElement);
-    expect(screen.getByTestId("net-picture").closest(".glim-card")?.parentElement).toBe(page);
+    expect(grid.contains(screen.getByTestId("net-picture"))).toBe(false);
     for (const key of ["self", "m1"]) expect(card(key).classList.contains("glim-card")).toBe(true);
   });
 
-  it("gives cards side by side the height of the tallest, the picture standing apart", async () => {
-    await renderPage();
-    const grid = card("self").parentElement as HTMLElement;
-    expect(grid.classList.contains("@min-[73rem]:auto-rows-fr")).toBe(true);
-    expect(grid.classList.contains("auto-rows-fr")).toBe(false);
-    expect(grid.contains(screen.getByTestId("net-picture"))).toBe(false);
-    for (const key of ["self", "m1"]) expect(card(key).classList.contains("h-full")).toBe(true);
-  });
-
-  it("stands the mark of every card on a tile the card's whole height, at one size, whatever the card holds", async () => {
+  it("stands the mark of every card on its tile at one size, whatever the card holds", async () => {
     flags.zfsEnabled = true;
     servers = [server()];
     members = [M1, groupMember({ id: "m3", name: "Pixel 8", kind: "android", address: "", direct: false, relay: true })];
     await renderPage();
-    const marks = cards().map((c) => c.querySelector('[data-new="instances-card-logo"]') as HTMLElement);
+    const marks = cards().map((c) => c.querySelector('.glim-instance-mark [data-new="instances-card-logo"]') as HTMLElement);
     expect(marks).toHaveLength(4);
-    for (const mark of marks) {
-      expect(mark.className).toContain("row-span-3");
-      const shape = mark.querySelector('[class~="h-12"]') as HTMLElement;
-      expect(shape.className).toContain("h-12 w-12");
-    }
-  });
-
-  it("shows a long name in full with the status whole beside or under it, and the kind of instance on a line of its own", async () => {
-    const long = "the-backup-server-in-the-cellar-behind-the-old-boiler";
-    members = [M1, groupMember({ id: "m3", name: long, kind: "android", address: "", direct: false, relay: true })];
-    await renderPage();
-    const names = card("m3").querySelector('[data-new="instances-full-names"]') as HTMLElement;
-    const name = names.firstElementChild as HTMLElement;
-    expect(name.textContent).toBe(long);
-    expect(name.className).not.toContain("truncate");
-    expect(name.className).toContain("wrap-anywhere");
-    expect(name.className).toContain("flex-auto");
-    expect(names.className).toContain("flex-wrap");
-    const status = (names.lastElementChild as HTMLElement).className;
-    expect(status).toContain("shrink-0");
-    expect(status).toContain("whitespace-nowrap");
-    expect(names.textContent).not.toContain(en["fleet.kindAndroid"]);
-    expect(card("m3").textContent).toContain(en["fleet.kindAndroid"]);
+    for (const mark of marks) expect(mark.innerHTML + mark.firstElementChild!.className).toContain("h-(--instance-logo)");
   });
 
   it("says on every card what it is, in one caption under its name and in one style", async () => {
@@ -400,19 +368,18 @@ describe("the instances grid", () => {
     members = [M1, groupMember({ id: "m3", name: "Pixel 8", kind: "android", address: "", direct: false, relay: true })];
     fortress = { joined: true, members: [{ id: "k1", app: "knightloader", name: "KnightLoader", version: "2.1.0", device: "Bottich", deployment: "container", kind: "instance", online: true, relay: true, opens: true }] };
     await renderPage();
-    await screen.findByRole("region", { name: en["instances.fortressApps"] });
-    const said = cards().map((c) => {
-      const captions = [...c.querySelectorAll('[data-new="instances-full-names"] + span')];
-      return [c.getAttribute("data-instance"), captions.map((caption) => caption.textContent).join("|"), captions[0]?.className];
-    });
-    expect(said.map(([key, text]) => [key, text])).toEqual([
-      ["self", en["entry.settings.container"]],
-      ["m1", en["nodes.kindServer"]],
-      [`zfs:${server().id}`, en["instances.kindZfs"]],
-      ["m3", en["fleet.kindAndroid"]],
-      ["app-knightloader", "Container"],
+    await screen.findByRole("heading", { name: en["instances.fortressApps"] });
+    const said = [...document.querySelectorAll<HTMLElement>(".glim-instance")].map((c) => [
+      c.querySelector(".glim-instance-title")?.textContent,
+      [...c.querySelectorAll(".glim-eyebrow")].map((caption) => caption.textContent).join("|"),
     ]);
-    expect(new Set(said.map(([, , style]) => style)).size).toBe(1);
+    expect(said).toEqual([
+      ["cellar", en["entry.settings.container"]],
+      ["DXP480T", en["nodes.kindServer"]],
+      [server().name, en["instances.kindZfs"]],
+      ["Pixel 8", en["fleet.kindAndroid"]],
+      ["KnightLoader", "Container"],
+    ]);
     expect(card(`zfs:${server().id}`).textContent?.split(en["instances.overSsh"]).length).toBe(2);
   });
 
@@ -460,18 +427,19 @@ describe("the instances grid", () => {
     expect(card("m1").querySelector("[data-new-way='instance-route']")?.textContent).toBe(ways.viaYggdrasil);
   });
 
-  it("says under a connected member's name what it runs on, what it is and its version", async () => {
+  it("says under a connected member's name what it is, what it runs on and its version", async () => {
     about = { kind: "container", system: "Unraid", version: "v10.9.4" };
     await renderPage();
     expect(calls).toContain("memberAbout:m1");
-    expect(card("m1").textContent).toContain("Unraid · Container · v10.9.4");
+    expect(card("m1").querySelector(".glim-eyebrow")?.textContent).toBe("Container · Unraid");
+    expect(card("m1").querySelector(".glim-instance-facts")?.textContent).toContain("v10.9.4");
   });
 
   it("says what an instance that is away last said it was", async () => {
     peers = [];
     away = [{ id: "m2", name: "desk", address: "", lastSeen: 1, deployment: "desktop" }];
     await renderPage();
-    expect(card("m2").querySelector("[data-card-kind]")?.textContent).toBe(en["mcp.kindDesktop"]);
+    expect(card("m2").querySelector(".glim-eyebrow")?.textContent).toBe(en["mcp.kindDesktop"]);
   });
 
   it("asks nobody about a member that is away and leaves the card as it was when none answers", async () => {
@@ -561,17 +529,18 @@ describe("the other apps of the fortress", () => {
   it("stand below the instances in a group of their own, with their state and Open", async () => {
     fortress = { joined: true, members: [knight] };
     await renderPage();
-    const group = await screen.findByRole("region", { name: en["instances.fortressApps"] });
-    const card = within(group).getByText("KnightLoader").closest("[data-instance]")!;
-    expect(card.getAttribute("data-instance")).toBe("app-knightloader");
+    const heading = await screen.findByRole("heading", { name: en["instances.fortressApps"] });
+    const group = heading.closest<HTMLElement>(".glim-instance-grid")!;
+    const card = within(group).getByText("KnightLoader").closest<HTMLElement>(".glim-instance")!;
     expect(card.textContent).toContain("Connected");
-    expect(within(card as HTMLElement).getByRole("button", { name: "Open" })).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "Open" })).toBeTruthy();
     expect(document.querySelector('[data-instance="self"]')!.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(group.querySelector("[data-instance]")).toBeNull();
   });
 
   it("leave the page as it was while BombVault is in no fortress", async () => {
     await renderPage();
-    expect(screen.queryByRole("region", { name: en["instances.fortressApps"] })).toBeNull();
+    expect(screen.queryByRole("heading", { name: en["instances.fortressApps"] })).toBeNull();
   });
 });
 
@@ -1230,8 +1199,8 @@ describe("the net picture above the grid", () => {
     await renderPage();
     const node = screen.getByTestId("net-picture").querySelector('.glim-net-wide [data-net="m1"] [role="button"]')!;
     fireEvent.pointerOver(node);
-    expect(card("m1").className).toContain("glim-net-entry-hot");
-    expect(card("self").className).not.toContain("glim-net-entry-hot");
+    expect(card("m1").hasAttribute("data-lit")).toBe(true);
+    expect(card("self").hasAttribute("data-lit")).toBe(false);
   });
 
   it("leaves out a row from before pairing, which is in no group", async () => {
@@ -1252,7 +1221,7 @@ describe("an empty group", () => {
     await renderPage();
     expect(cards().map((c) => c.getAttribute("data-instance"))).toEqual(["self"]);
     const empty = screen.getByText(en["instances.emptyTitle"]).closest('[data-glim="EmptyState"]') as HTMLElement;
-    expect(empty.textContent).toBe(en["instances.emptyTitle"]);
+    expect(empty.textContent?.trim()).toBe(en["instances.emptyTitle"]);
     expect(screen.queryByTestId("net-picture")).toBeNull();
     expect(within(empty).queryByRole("button")).toBeNull();
   });

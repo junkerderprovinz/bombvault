@@ -3005,7 +3005,6 @@ const tr: Partial<Translations> = {
   "instances.lastSeen": "Son görülme: {time}",
   "instances.thisInstance": "Bu örnek",
   "instances.kindZfs": "ZFS sunucusu",
-  "instances.kindApp": "Uygulama",
   "instances.open": "Aç",
   "instances.remoteTitle": "Uzaktan kontrol: {name}",
   "instances.remoteOpening": "Açılıyor…",
@@ -6117,7 +6116,6 @@ const tr: Partial<Translations> = {
   "desktop.joinIntro": "Sunucundaki BombVault'un on iki kelimesini gir. Sunucunun bu bilgisayarı planlamasına izin verene kadar klasörler ve zamanlama olduğu gibi kalır.",
   "overview.nodes.title": "Düğümler",
   "overview.nodes.hint": "Bu örneğin üzerinden yedek aldığı sunucular ve yedeklerinin durumu.",
-  "overview.nodes.none": "Henüz düğüm yok",
   // Sign-in
   "signin.address.cleared": "Adres kaldırıldı.",
   "signin.address.hint": "BombVault'a dışarıdan ulaştığın adres, örneğin https://backup.example. Geçiş anahtarları yalnızca bu adreste çalışır ve bir giriş hizmeti seni buraya geri gönderir. BombVault'u yalnızca kendi ağında kullandığın sürece boş bırak.",

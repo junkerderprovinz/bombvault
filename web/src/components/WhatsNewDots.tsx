@@ -110,10 +110,13 @@ function navSpot(link: HTMLElement, rtl: boolean): { x: number; y: number } | un
   return undefined;
 }
 
-/** What a click on a way's dot presses: the way itself, or the link or the
- *  button that a row or a wrapper around it holds. */
+/** What a click on a way's dot presses: the way itself, the last button of an
+ *  instance's card, which opens it, or the link or the button that a row or a
+ *  wrapper around it holds. */
 function pressed(way: HTMLElement): HTMLElement {
   if (way.matches("a, button")) return way;
+  const open = way.querySelector<HTMLElement>(".glim-instance-acts > button:last-child");
+  if (open) return open;
   return way.querySelector<HTMLElement>("a[href]") ?? way.querySelector<HTMLElement>("button") ?? way;
 }
 

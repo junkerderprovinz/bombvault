@@ -1772,7 +1772,6 @@ const lv: Partial<Translations> = {
   "instances.lastSeen": "Pēdējo reizi redzēts {time}",
   "instances.thisInstance": "Šī instance",
   "instances.kindZfs": "ZFS serveris",
-  "instances.kindApp": "Lietotne",
   "instances.open": "Atvērt",
   "instances.remoteTitle": "Tālvadība: {name}",
   "instances.remoteOpening": "Atver…",
@@ -6127,7 +6126,6 @@ const lv: Partial<Translations> = {
   "rescue.pin.go": "Atvērt",
   "overview.nodes.title": "Mezgli",
   "overview.nodes.hint": "Serveri, caur kuriem šī instance veido rezerves kopijas, un kā tām klājas.",
-  "overview.nodes.none": "Mezglu vēl nav",
   // Sign-in
   "signin.address.cleared": "Adrese noņemta.",
   "signin.address.hint": "Adrese, kurā tu sasniedz BombVault no ārpuses, piemēram, https://backup.example. Piekļuves atslēgas darbojas tikai šajā adresē, un pierakstīšanās pakalpojums sūta tevi atpakaļ šurp. Atstāj lauku tukšu, kamēr BombVault izmanto tikai savā tīklā.",

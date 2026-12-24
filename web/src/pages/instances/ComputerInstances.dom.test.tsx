@@ -33,6 +33,6 @@ it("names the kind of both and the way to the server as the pairing page does", 
     </MemoryRouter>
   );
   expect(await screen.findByText(relayCardText("en").viaRelay)).toBeTruthy();
-  const kinds = [...document.querySelectorAll("[data-card-kind]")].map((k) => k.textContent);
+  const kinds = [...document.querySelectorAll(".glim-eyebrow")].map((k) => k.textContent);
   expect(kinds).toEqual([en["mcp.kindDesktop"], en["entry.settings.container"]]);
 });

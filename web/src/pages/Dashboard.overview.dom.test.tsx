@@ -4,6 +4,7 @@
 // head says, and how a phone lays the same cards out.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { Route, Routes } from "react-router-dom";
 
 import { listStorageLocations } from "../lib/api";
 import { en } from "../lib/i18n";
@@ -740,18 +741,47 @@ describe("the nodes card", () => {
     expect(document.querySelector('[data-testid="overview-nodes"]')).toBeNull();
   });
 
-  it("shows each node with its last backup, its errors and its anomalies", async () => {
+  const quiet = { ...node, id: "n2", name: "pi-garage", failures: 0, anomalies: 0 };
+  const summary = async (nodes: unknown[]) => {
     setDesktop(true);
-    server.nodes = [node, { ...node, id: "n2", name: "pi-garage", online: false, lastBackup: undefined, failures: 0, anomalies: 0 }];
+    server.nodes = nodes;
     await renderPage();
+    return screen.findByTestId("overview-nodes");
+  };
+
+  it("sums the nodes up and draws none of their cards", async () => {
+    const card = await summary([quiet]);
+    expect(within(card).getByText(en["overview.head.allGood"])).toBeTruthy();
+    expect(within(card).getByText(`${en["instances.connected"]}: 1 / 1`)).toBeTruthy();
+    expect(card.querySelector("[data-instance]")).toBeNull();
+  });
+
+  it("names the nodes that need a look", async () => {
+    const card = await summary([node, { ...quiet, online: false }]);
+    expect(within(card).getByText(en["overview.needs.title"])).toBeTruthy();
+    expect(within(card).getByText(`${en["dashboard.statErrors"]}: vps-falkenstein`)).toBeTruthy();
+    expect(within(card).getByText(`${en["nav.anomalies"]}: vps-falkenstein`)).toBeTruthy();
+    expect(within(card).getByText(`${en["instances.inactive"]}: pi-garage`)).toBeTruthy();
+  });
+
+  it("says a node still waits for its first backup", async () => {
+    const card = await summary([{ ...quiet, lastBackup: undefined }]);
+    expect(within(card).getByText(en["backups.status.waiting"])).toBeTruthy();
+  });
+
+  it("leads to the Instances page", async () => {
+    setDesktop(true);
+    server.nodes = [quiet];
+    render(
+      inApp(
+        <Routes>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/instances" element={<p>the instances</p>} />
+        </Routes>,
+      ),
+    );
     const card = await screen.findByTestId("overview-nodes");
-    const first = within(card.querySelector('[data-node="n1"]') as HTMLElement);
-    expect(first.getByText("vps-falkenstein")).toBeTruthy();
-    expect(first.getByText(en["instances.connected"])).toBeTruthy();
-    expect(first.getByText(/1 ?h/)).toBeTruthy();
-    expect(first.getByText("2").className).toContain("text-statusFail");
-    const second = within(card.querySelector('[data-node="n2"]') as HTMLElement);
-    expect(second.getByText(en["instances.inactive"])).toBeTruthy();
-    expect(second.getByText(en["containers.never"])).toBeTruthy();
+    fireEvent.click(within(card).getByRole("button", { name: en["instances.title"] }));
+    expect(screen.getByText("the instances")).toBeTruthy();
   });
 });

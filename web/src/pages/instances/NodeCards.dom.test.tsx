@@ -124,7 +124,7 @@ describe("NodeCards", () => {
     expect(c.getByText("vps-falkenstein")).toBeTruthy();
     expect(c.getByText(en["instances.connected"])).toBeTruthy();
     expect(c.getByText("v10.5.0")).toBeTruthy();
-    expect(c.getByText("backup.example.org").getAttribute("title")).toBe("https://backup.example.org");
+    expect(c.getByText("backup.example.org")).toBeTruthy();
     expect(c.getByText(en["nodes.fig.receiver"])).toBeTruthy();
     expect((c.getByRole("button", { name: en["nodes.editPlacement"] }) as HTMLButtonElement).disabled).toBe(false);
   });
@@ -132,7 +132,7 @@ describe("NodeCards", () => {
   it("says what it is in the caption under its name, as every instance card does, and not beside its state", async () => {
     await renderCards([online]);
     const c = card("n1");
-    const kind = c.querySelector("[data-card-kind]") as HTMLElement;
+    const kind = c.querySelector(".glim-eyebrow") as HTMLElement;
     expect(kind.textContent).toBe(`${en["nodes.kindServer"]}${online.os ? ` · ${online.os}` : ""}`);
     expect(kind.previousElementSibling?.textContent).toContain("vps-falkenstein");
     expect(within(c).getByText(en["instances.connected"]).parentElement?.contains(kind)).toBe(false);
@@ -142,7 +142,7 @@ describe("NodeCards", () => {
     await renderCards([{ ...online, placement: "node", placementTarget: "https://203.0.113.7:8443" }]);
     const c = within(card("n1"));
     expect(c.getByText(en["nodes.fig.onNode"])).toBeTruthy();
-    expect(c.getByText("203.0.113.7:8443").getAttribute("title")).toBe("https://203.0.113.7:8443");
+    expect(c.getByText("203.0.113.7:8443")).toBeTruthy();
   });
 
   it("shows where the copies of a node go while it follows this instance's copies", async () => {
@@ -154,11 +154,12 @@ describe("NodeCards", () => {
     expect(within(card("n3")).queryByText(en["nodes.fig.copiesTo"])).toBeNull();
   });
 
-  it("counts the errors of a node on its card as the overview does", async () => {
-    await renderCards([{ ...online, failures: 1 }, { ...online, id: "n2" }]);
-    const figure = within(card("n1")).getByText(en["dashboard.statErrors"]).parentElement!;
-    expect(within(figure).getByText("1").className).toContain("text-statusFail");
-    expect(within(card("n2")).queryByText(en["dashboard.statErrors"])).toBeNull();
+  it("counts the errors and the anomalies of a node in badges beside its state", async () => {
+    await renderCards([{ ...online, failures: 1, anomalies: 3 }, { ...online, id: "n2" }]);
+    const c = within(card("n1"));
+    expect(c.getByText(`${en["dashboard.statErrors"]}: 1`).className).toContain("statusFail");
+    expect(c.getByText(`${en["nav.anomalies"]}: 3`).className).toContain("statusWarn");
+    expect(card("n2").textContent).not.toMatch(new RegExp(`${en["dashboard.statErrors"]}|${en["nav.anomalies"]}`));
   });
 
   async function openPlacementAndFlip() {
@@ -338,7 +339,7 @@ describe("NodeCards", () => {
     };
     await renderCards([laptop]);
     const card = document.querySelector('[data-instance="node:c1"]') as HTMLElement;
-    expect(card.querySelector("[data-card-kind]")?.textContent).toBe(`${en["mcp.kindDesktop"]} · Windows 11`);
+    expect(card.querySelector(".glim-eyebrow")?.textContent).toBe(`${en["mcp.kindDesktop"]} · Windows 11`);
     expect(within(card).getByText(en["nodes.fig.lastBackup"])).toBeTruthy();
     expect(card.querySelector('[data-node-waiting="battery"]')?.textContent).toContain(en["nodes.wait.battery"]);
     const schedule = within(card).getByTestId("node-schedule");

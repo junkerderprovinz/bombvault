@@ -13,7 +13,7 @@ import { Button } from "../components/Button";
 import { InfoBubble } from "../components/InfoBubble";
 import { PageAction, PageActions } from "../components/PageActions";
 import { PageTitle } from "../components/PageTitle";
-import { IconEye, IconInfo, IconKey, IconLink } from "../components/glyphs";
+import { IconInfo, IconKey, IconLink } from "../components/glyphs";
 import { IconAdd, IconReceiver } from "../components/navGlyphs";
 import { AddReplicaServerDialog } from "../components/zfs/replica/AddReplicaServerDialog";
 import { useReplicaServers } from "../components/zfs/replica/replicaStore";
@@ -28,7 +28,7 @@ import { relativeTime } from "../lib/reltime";
 import { useLoudAnomalies } from "../lib/useAnomalies";
 import { ForgetKeyButton } from "./instances/ForgetKeyButton";
 import { FortressAppsSection } from "./settings/pairing/FortressApps";
-import { Facts, InstanceCard, InstanceMark, ProtectionFigures, ThisInstanceBadge } from "./instances/InstanceCard";
+import { CardGrid, InstanceCard, InstanceMark, ThisInstanceBadge, useProtectionFigures } from "./instances/InstanceCard";
 import { NetPicture, useNetHover } from "./instances/NetPicture";
 import { kindWord, useAbout, useSelfAbout } from "./instances/about";
 import { AddNodeWindow } from "./instances/AddNodeWindow";
@@ -51,10 +51,7 @@ import { groupNodes } from "./instances/netModel";
 import { useInstances, type InstancesState, type Modules, type Self } from "./instances/useInstances";
 import { useNodes } from "../lib/useNodes";
 import { useSharedRepo } from "./instances/useSharedRepo";
-import { EmptyArt } from "../components/emptyArt";
 
-/** The figures under an instance's name. Only this server knows its open
- *  anomalies; a scorecard from another instance does not carry them. */
 /** The state of a paired instance. Away is grey rather than red, since a
  *  server that was shut down or a phone with the app closed is no fault, and
  *  so is an instance not heard from yet since this server started. */
@@ -106,6 +103,7 @@ function SelfCard({
   const navigate = useNavigate();
   const anomalies = useLoudAnomalies().count;
   const kind = kindWord(useSelfAbout()?.kind);
+  const figures = useProtectionFigures(self.domains, anomalies);
   const holders = (k: RoleKind) => served[k] ?? [];
   const states = Object.fromEntries(ROLE_KINDS.map((k) => [k, holders(k).length > 0 ? "on" : "off"])) as Record<RoleKind, RoleState>;
   const details = Object.fromEntries(
@@ -123,10 +121,11 @@ function SelfCard({
       name={self.name}
       kind="self"
       caption={kind && t(kind)}
-      os={self.os}
+      system={self.os}
       badges={<ThisInstanceBadge />}
-      facts={<Facts items={[self.version]} />}
-      figures={<ProtectionFigures domains={self.domains} anomalies={anomalies} />}
+      facts={[self.version]}
+      figures={figures}
+      onOpen={() => navigate("/dashboard")}
       actions={
         <>
           <span data-new-way="receiver-server" className="flex">
@@ -147,13 +146,6 @@ function SelfCard({
               onClick={onOpenDeposits}
             />
           )}
-          <Button
-            label={t("instances.open")}
-            labelKey="instances.open"
-            glyph={<IconEye />}
-            tone="neutral"
-            onClick={() => navigate("/dashboard")}
-          />
         </>
       }
       index={0}
@@ -195,7 +187,9 @@ function PeerCard({
   const connected = paired && !instance.app && !!instance.memberId && instance.presence === "connected";
   const about = useAbout(instance.memberId, connected);
   const kind = kindWord(about?.kind || instance.deployment);
-  const aboutLine = about && [about.system, kind && t(kind), about.version].filter(Boolean).join(" · ");
+  // Only this server knows its open anomalies, a scorecard from another
+  // instance does not carry them.
+  const figures = useProtectionFigures(peer?.lastPollDomains ?? []);
   const tiles: Partial<Record<RoleKind, RoleState>> = { ...roles.states };
   if (!modules.zfs && !instance.roles?.byMember.zfs) delete tiles.zfs;
   // A deposit that is not current says so in place of the tile's own word,
@@ -244,84 +238,80 @@ function PeerCard({
   );
   const away = paired && instance.presence === "inactive";
 
+  const removable = (modules.fleet && peer) || (instance.memberId && instance.presence !== "connected");
+
   return (
-    <InstanceCard
-      cardKey={instance.key}
-      name={name}
-      kind={instance.app ? "phone" : "member"}
-      caption={kind && t(kind)}
-      os={peer?.lastPollOs}
-      line={aboutLine || undefined}
-      mark={
-        instance.app ? (
-          <span data-new="instances-phones" className="flex">
-            <InstanceMark />
-          </span>
-        ) : undefined
-      }
-      badges={badges}
-      facts={
-        <Facts
-          items={[
-            // api.Version already starts with "v".
-            !aboutLine && peer?.lastPollVersion,
-            away && instance.lastSeen > 0 && t("instances.lastSeen").replace("{time}", () => relativeTime(t, instance.lastSeen)),
-            peer && peer.lastPollAt > 0 && t("fleet.lastPolled").replace("{time}", relativeTime(t, peer.lastPollAt)),
-            peer?.lastPollOk === false && peer.lastPollError && (
-              <span className="text-statusFail">{peer.lastPollError}</span>
-            ),
-          ]}
-        />
-      }
-      // A phone backs nothing up, so its card has no figures.
-      figures={peer && !instance.app && <ProtectionFigures domains={peer.lastPollDomains} />}
-      actions={
-        <>
-          {paired && !instance.app && (
-            <Button label={t("fleet.details")} labelKey="fleet.details" glyph={<IconInfo />} tone="neutral" onClick={onDetails} />
-          )}
-          {/* A phone has no details window, so its card carries the button the window has for an instance. */}
-          {paired && instance.app && <ForgetKeyButton memberId={instance.memberId} />}
-          {/* A card that is away stays until it is removed, so it carries
-              Remove whichever modules are on. */}
-          {((modules.fleet && peer) || (instance.memberId && instance.presence !== "connected")) && (
-            <RemoveInstanceButton
-              instance={instance}
-              onRemoved={() => {
-                void state.reloadPeers();
-                void state.reloadGroup();
-                void state.reloadRoles();
-              }}
-            />
-          )}
-          {(remote || (address && paired && !instance.app)) && (
-            <Button
-              label={t("instances.open")}
-              labelKey="instances.open"
-              glyph={<IconEye />}
-              tone="neutral"
-              onClick={() => (remote ? setRemoteOpen(true) : window.open(address, "_blank", "noopener"))}
-            />
-          )}
-        </>
-      }
-      index={index}
-      hot={hot}
-    >
-      {paired && !instance.app && (
-        <RoleTiles
-          heading={t("instances.doesForServer").replaceAll("{peer}", () => name)}
-          states={tiles}
-          details={details}
-          onToggle={roles.toggle}
-          warnings={roles.warnings}
-        />
-      )}
+    <>
+      <InstanceCard
+        cardKey={instance.key}
+        name={name}
+        kind={instance.app ? "phone" : "member"}
+        caption={kind && t(kind)}
+        system={about?.system || peer?.lastPollOs}
+        mark={
+          instance.app ? (
+            <span data-new="instances-phones" className="flex">
+              <InstanceMark />
+            </span>
+          ) : undefined
+        }
+        badges={badges}
+        facts={[
+          // api.Version already starts with "v".
+          about?.version || peer?.lastPollVersion,
+          away && instance.lastSeen > 0 ? t("instances.lastSeen").replace("{time}", () => relativeTime(t, instance.lastSeen)) : undefined,
+          peer && peer.lastPollAt > 0 ? t("fleet.lastPolled").replace("{time}", relativeTime(t, peer.lastPollAt)) : undefined,
+        ]}
+        problem={peer?.lastPollOk === false ? peer.lastPollError : undefined}
+        // A phone backs nothing up, so its card has no figures.
+        figures={instance.app ? undefined : figures}
+        actions={
+          <>
+            {paired && !instance.app && (
+              <Button label={t("fleet.details")} labelKey="fleet.details" glyph={<IconInfo />} tone="neutral" onClick={onDetails} />
+            )}
+            {/* A phone has no details window, so its card carries the button the window has for an instance. */}
+            {paired && instance.app && <ForgetKeyButton memberId={instance.memberId} />}
+            {/* A card that is away stays until it is removed, so it carries
+                Remove whichever modules are on. */}
+            {removable && (
+              <RemoveInstanceButton
+                instance={instance}
+                onRemoved={() => {
+                  void state.reloadPeers();
+                  void state.reloadGroup();
+                  void state.reloadRoles();
+                }}
+              />
+            )}
+          </>
+        }
+        onOpen={
+          remote
+            ? () => setRemoteOpen(true)
+            : address && paired && !instance.app
+              ? () => window.open(address, "_blank", "noopener")
+              : undefined
+        }
+        index={index}
+        hot={hot}
+      >
+        {paired && !instance.app && (
+          <RoleTiles
+            heading={t("instances.doesForServer").replaceAll("{peer}", () => name)}
+            states={tiles}
+            details={details}
+            onToggle={roles.toggle}
+            warnings={roles.warnings}
+          />
+        )}
+      </InstanceCard>
+      {/* Beside the card, or a press in a window would reach the card behind it. */}
       {roles.dialogs}
       {remoteOpen && instance.memberId && (
         <RemoteWindow memberId={instance.memberId} name={name} onClose={() => setRemoteOpen(false)} />
       )}
-    </InstanceCard>
+    </>
   );
 }
 
@@ -432,6 +422,7 @@ export function Instances() {
 
   // Nothing is connected, so the picture stands alone, centred in what the page leaves free.
   const empty = shown.length === 0 && ownNodes.length === 0;
+  const hasCards = grouped || !empty || zfsCards > 0;
 
   if (desktop) {
     return (
@@ -460,33 +451,30 @@ export function Instances() {
               <NetPicture selfName={state.self.name} nodes={nodes} hot={hot} />
             </div>
           )}
-          {/* Cards side by side are as tall as the tallest of the grid, so
-              their actions line up. A second column fits from two minimum
-              widths and the gap on, 73rem; in one column each card is as tall
-              as what it holds. */}
-          <div
-            data-new="instances-card-size"
-            className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,36rem),1fr))] gap-4 @min-[73rem]:auto-rows-fr"
-          >
-            {(grouped || ownNodes.length > 0) && state.self && (
-              <SelfCard
-                self={state.self}
-                served={state.selfRoles}
-                grouped={grouped}
-                hot={hot === "self"}
-                onOpenServer={() => setServerOpen(true)}
-                onOpenDeposits={hasDeposits ? () => setDepositsOpen(true) : undefined}
-              />
-            )}
-            {servers.map((inst, i) => peerCard(inst, i + 1))}
-            {modules.zfs && <ZFSServerCards replicas={state.data.replicas} firstIndex={servers.length + 1} hot={hot} />}
-            <NodeCards nodes={ownNodes} firstIndex={nodeIndex} onChanged={() => void reloadNodes()} />
-            {phones.map((inst, i) => peerCard(inst, nodeIndex + ownNodes.length + i))}
-          </div>
+          {hasCards && (
+            <div data-new="instances-card-size">
+              <CardGrid title={t("instances.title")} hueIndex={0}>
+                {(grouped || ownNodes.length > 0) && state.self && (
+                  <SelfCard
+                    self={state.self}
+                    served={state.selfRoles}
+                    grouped={grouped}
+                    hot={hot === "self"}
+                    onOpenServer={() => setServerOpen(true)}
+                    onOpenDeposits={hasDeposits ? () => setDepositsOpen(true) : undefined}
+                  />
+                )}
+                {servers.map((inst, i) => peerCard(inst, i + 1))}
+                {modules.zfs && <ZFSServerCards replicas={state.data.replicas} firstIndex={servers.length + 1} hot={hot} />}
+                <NodeCards nodes={ownNodes} firstIndex={nodeIndex} onChanged={() => void reloadNodes()} />
+                {phones.map((inst, i) => peerCard(inst, nodeIndex + ownNodes.length + i))}
+              </CardGrid>
+            </div>
+          )}
           <FortressAppsSection hueStart={hueAfterGrid} />
           {empty && (
             <div className="flex flex-1 items-center justify-center">
-              <EmptyState nested glyph={<EmptyArt name="connections" />} title={t("instances.emptyTitle")} />
+              <EmptyState nested art="empty-connections" title={t("instances.emptyTitle")} />
             </div>
           )}
         </div>

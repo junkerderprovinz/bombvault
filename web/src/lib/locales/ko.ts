@@ -2996,7 +2996,6 @@ const ko: Partial<Translations> = {
   "instances.lastSeen": "마지막 확인: {time}",
   "instances.thisInstance": "이 인스턴스",
   "instances.kindZfs": "ZFS 서버",
-  "instances.kindApp": "앱",
   "instances.open": "열기",
   "instances.remoteTitle": "원격 제어: {name}",
   "instances.remoteOpening": "여는 중…",
@@ -6108,7 +6107,6 @@ const ko: Partial<Translations> = {
   "rescue.pin.go": "열기",
   "overview.nodes.title": "노드",
   "overview.nodes.hint": "이 인스턴스가 백업에 사용하는 서버와 그 백업 상태입니다.",
-  "overview.nodes.none": "아직 노드가 없습니다",
   // Sign-in
   "signin.address.cleared": "주소를 제거했습니다.",
   "signin.address.hint": "외부에서 BombVault에 접속하는 주소입니다. 예: https://backup.example. 패스키는 이 주소에서만 작동하고, 로그인 서비스는 이곳으로 다시 보내 드립니다. 내 네트워크에서만 BombVault를 쓰는 동안에는 비워 두세요.",

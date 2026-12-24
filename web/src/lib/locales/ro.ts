@@ -3006,7 +3006,6 @@ const ro: Partial<Translations> = {
   "instances.lastSeen": "Văzut ultima dată {time}",
   "instances.thisInstance": "Această instanță",
   "instances.kindZfs": "Server ZFS",
-  "instances.kindApp": "Aplicație",
   "instances.open": "Deschide",
   "instances.remoteTitle": "Control de la distanță: {name}",
   "instances.remoteOpening": "Se deschide…",
@@ -6119,7 +6118,6 @@ const ro: Partial<Translations> = {
   "desktop.joinIntro": "Introdu cele douăsprezece cuvinte ale BombVault de pe serverul tău. Folderele și programarea rămân cum sunt până când lași serverul să planifice acest computer.",
   "overview.nodes.title": "Noduri",
   "overview.nodes.hint": "Serverele prin care face copii această instanță și cum merg copiile lor.",
-  "overview.nodes.none": "Încă nu există noduri",
   // Sign-in
   "signin.address.cleared": "Adresa a fost eliminată.",
   "signin.address.hint": "Adresa la care ajungi la BombVault din afară, de exemplu https://backup.example. Cheile de acces funcționează doar la această adresă, iar un serviciu de conectare te trimite înapoi aici. Lasă câmpul gol cât timp folosești BombVault doar în propria rețea.",

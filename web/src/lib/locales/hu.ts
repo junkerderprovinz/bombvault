@@ -3006,7 +3006,6 @@ const hu: Partial<Translations> = {
   "instances.lastSeen": "Utoljára látva: {time}",
   "instances.thisInstance": "Ez a példány",
   "instances.kindZfs": "ZFS-kiszolgáló",
-  "instances.kindApp": "Alkalmazás",
   "instances.open": "Megnyitás",
   "instances.remoteTitle": "Távvezérlés: {name}",
   "instances.remoteOpening": "Megnyitás…",
@@ -6118,7 +6117,6 @@ const hu: Partial<Translations> = {
   "rescue.pin.go": "Megnyitás",
   "overview.nodes.title": "Csomópontok",
   "overview.nodes.hint": "A szerverek, amelyeken keresztül ez a példány ment, és hogy állnak a mentéseik.",
-  "overview.nodes.none": "Még nincs csomópont",
   // Sign-in
   "signin.address.cleared": "A cím eltávolítva.",
   "signin.address.hint": "Az a cím, amelyen kívülről eléri a BombVaultot, például https://backup.example. Az azonosítókulcsok csak ezen a címen működnek, és a bejelentkezési szolgáltatás ide küldi vissza. Hagyja üresen, amíg a BombVaultot csak a saját hálózatán használja.",

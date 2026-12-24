@@ -1772,7 +1772,6 @@ const fa: Partial<Translations> = {
   "instances.lastSeen": "آخرین بار دیده‌شده: {time}",
   "instances.thisInstance": "این نمونه",
   "instances.kindZfs": "سرور ZFS",
-  "instances.kindApp": "برنامه",
   "instances.open": "باز کردن",
   "instances.remoteTitle": "کنترل از راه دور: {name}",
   "instances.remoteOpening": "در حال باز شدن…",
@@ -6128,7 +6127,6 @@ const fa: Partial<Translations> = {
   "rescue.pin.go": "باز کردن",
   "overview.nodes.title": "گره‌ها",
   "overview.nodes.hint": "سرورهایی که این نمونه از طریق آن‌ها پشتیبان می‌گیرد، و وضعیت پشتیبان‌هایشان.",
-  "overview.nodes.none": "هنوز گرهی نیست",
   // Sign-in
   "signin.address.cleared": "نشانی برداشته شد.",
   "signin.address.hint": "نشانی‌ای که از بیرون با آن به BombVault می‌رسید، مثلاً https://backup.example. کلیدهای عبور فقط روی این نشانی کار می‌کنند و سرویس ورود شما را به همین‌جا برمی‌گرداند. تا وقتی BombVault را فقط در شبکهٔ خودتان به کار می‌برید، آن را خالی بگذارید.",

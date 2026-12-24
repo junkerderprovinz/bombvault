@@ -37,7 +37,6 @@ import { ToggleRow } from "../settings/shared";
 import { InstanceWindow } from "./InstanceWindow";
 import { MemberField } from "./MemberField";
 import { dateLocale } from "../../lib/dateLocale";
-import { EmptyArt } from "../../components/emptyArt";
 
 const DEFAULT_CHECK_CADENCE = "daily 04:00";
 
@@ -90,7 +89,7 @@ function InventoryPanel({ repo, t }: { repo: ReceivedRepoStatus; t: T }) {
     return <p className="py-3 text-xs text-statusFail wrap-break-word">{error}</p>;
   }
   if (!inv || inv.sources.length === 0) {
-    return <EmptyState nested glyph={<EmptyArt name="backups" />} title={t("receiver.inventoryEmpty")} />;
+    return <EmptyState nested art="empty-backups" title={t("receiver.inventoryEmpty")} />;
   }
 
   // Four columns do not fit a phone's card, and a table that scrolls sideways

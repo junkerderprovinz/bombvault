@@ -3005,7 +3005,6 @@ const nl: Partial<Translations> = {
   "instances.lastSeen": "Laatst gezien {time}",
   "instances.thisInstance": "Deze instantie",
   "instances.kindZfs": "ZFS-server",
-  "instances.kindApp": "App",
   "instances.open": "Openen",
   "instances.remoteTitle": "Op afstand bedienen: {name}",
   "instances.remoteOpening": "Openen…",
@@ -6118,7 +6117,6 @@ const nl: Partial<Translations> = {
   "rescue.pin.go": "Openen",
   "overview.nodes.title": "Nodes",
   "overview.nodes.hint": "De servers waarlangs deze instantie back-upt, en hoe het met hun back-ups gaat.",
-  "overview.nodes.none": "Nog geen nodes",
   // Sign-in
   "signin.address.cleared": "Adres verwijderd.",
   "signin.address.hint": "Het adres waarop je BombVault van buitenaf bereikt, zoals https://backup.example. Toegangssleutels werken alleen op dit adres, en een inlogdienst stuurt je hierheen terug. Laat het leeg zolang je BombVault alleen in je eigen netwerk gebruikt.",

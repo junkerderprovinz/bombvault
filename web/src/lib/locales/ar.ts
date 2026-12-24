@@ -3006,7 +3006,6 @@ const ar: Partial<Translations> = {
   "instances.lastSeen": "آخر ظهور {time}",
   "instances.thisInstance": "هذا المثيل",
   "instances.kindZfs": "خادم ZFS",
-  "instances.kindApp": "تطبيق",
   "instances.open": "فتح",
   "instances.remoteTitle": "التحكم عن بُعد: {name}",
   "instances.remoteOpening": "جارٍ الفتح…",
@@ -6119,7 +6118,6 @@ const ar: Partial<Translations> = {
   "rescue.pin.go": "فتح",
   "overview.nodes.title": "العقد",
   "overview.nodes.hint": "الخوادم التي ينسخ هذا المثيل احتياطيًا من خلالها، وكيف تسير نسخها الاحتياطية.",
-  "overview.nodes.none": "لا توجد عقد بعد",
   // Sign-in
   "signin.address.cleared": "أُزيل العنوان.",
   "signin.address.hint": "العنوان الذي تصل منه إلى BombVault من الخارج، مثل https://backup.example. لا تعمل مفاتيح المرور إلا على هذا العنوان، وتعيدك خدمة تسجيل الدخول إلى هنا. اتركه فارغًا ما دمت تستخدم BombVault على شبكتك الخاصة فقط.",

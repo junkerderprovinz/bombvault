@@ -1772,7 +1772,6 @@ const hi: Partial<Translations> = {
   "instances.lastSeen": "आख़िरी बार देखा गया: {time}",
   "instances.thisInstance": "यह इंस्टेंस",
   "instances.kindZfs": "ZFS सर्वर",
-  "instances.kindApp": "ऐप",
   "instances.open": "खोलें",
   "instances.remoteTitle": "रिमोट कंट्रोल: {name}",
   "instances.remoteOpening": "खुल रहा है…",
@@ -6128,7 +6127,6 @@ const hi: Partial<Translations> = {
   "rescue.pin.go": "खोलें",
   "overview.nodes.title": "नोड",
   "overview.nodes.hint": "वे सर्वर जिनके ज़रिए यह इंस्टेंस बैकअप लेता है, और उनके बैकअप कैसे चल रहे हैं।",
-  "overview.nodes.none": "अभी कोई नोड नहीं है",
   // Sign-in
   "signin.address.cleared": "पता हटा दिया गया।",
   "signin.address.hint": "वह पता जिससे आप बाहर से BombVault तक पहुँचते हैं, जैसे https://backup.example। पासकी सिर्फ़ इसी पते पर काम करती हैं, और साइन इन सेवा आपको यहीं वापस भेजती है। जब तक आप BombVault को सिर्फ़ अपने नेटवर्क में इस्तेमाल करते हैं, इसे खाली छोड़ दें।",

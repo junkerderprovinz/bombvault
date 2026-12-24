@@ -1772,7 +1772,6 @@ const ms: Partial<Translations> = {
   "instances.lastSeen": "Kali terakhir dilihat {time}",
   "instances.thisInstance": "Instans ini",
   "instances.kindZfs": "Pelayan ZFS",
-  "instances.kindApp": "Aplikasi",
   "instances.open": "Buka",
   "instances.remoteTitle": "Kawalan jauh: {name}",
   "instances.remoteOpening": "Membuka…",
@@ -6128,7 +6127,6 @@ const ms: Partial<Translations> = {
   "desktop.joinIntro": "Masukkan dua belas perkataan BombVault pada pelayan anda. Folder dan jadual kekal seperti sedia ada sehingga anda membiarkan pelayan merancang komputer ini.",
   "overview.nodes.title": "Nod",
   "overview.nodes.hint": "Pelayan yang digunakan instans ini untuk membuat sandaran, dan keadaan sandarannya.",
-  "overview.nodes.none": "Belum ada nod",
   // Sign-in
   "signin.address.cleared": "Alamat dibuang.",
   "signin.address.hint": "Alamat tempat anda mencapai BombVault dari luar, contohnya https://backup.example. Kunci laluan hanya berfungsi di alamat ini, dan perkhidmatan log masuk menghantar anda kembali ke sini. Biarkan kosong selagi anda hanya menggunakan BombVault dalam rangkaian anda sendiri.",

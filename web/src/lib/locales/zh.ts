@@ -2996,7 +2996,6 @@ const zh: Partial<Translations> = {
   "instances.lastSeen": "最后在线：{time}",
   "instances.thisInstance": "本实例",
   "instances.kindZfs": "ZFS 服务器",
-  "instances.kindApp": "应用",
   "instances.open": "打开",
   "instances.remoteTitle": "远程控制：{name}",
   "instances.remoteOpening": "正在打开…",
@@ -6108,7 +6107,6 @@ const zh: Partial<Translations> = {
   "rescue.pin.go": "打开",
   "overview.nodes.title": "节点",
   "overview.nodes.hint": "此实例借以备份的服务器，以及它们的备份情况。",
-  "overview.nodes.none": "还没有节点",
   // Sign-in
   "signin.address.cleared": "地址已移除。",
   "signin.address.hint": "从外部访问 BombVault 时使用的地址，例如 https://backup.example。通行密钥只在这个地址上可用，登录服务也会把你送回这里。只在自己的网络中使用 BombVault 时，可以留空。",

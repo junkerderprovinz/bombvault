@@ -3003,7 +3003,6 @@ const uk: Partial<Translations> = {
   "instances.lastSeen": "Востаннє в мережі {time}",
   "instances.thisInstance": "Цей екземпляр",
   "instances.kindZfs": "Сервер ZFS",
-  "instances.kindApp": "Застосунок",
   "instances.open": "Відкрити",
   "instances.remoteTitle": "Віддалене керування: {name}",
   "instances.remoteOpening": "Відкривається…",
@@ -6115,7 +6114,6 @@ const uk: Partial<Translations> = {
   "rescue.pin.go": "Відкрити",
   "overview.nodes.title": "Вузли",
   "overview.nodes.hint": "Сервери, через які цей екземпляр створює резервні копії, і як ідуть їхні копії.",
-  "overview.nodes.none": "Вузлів поки немає",
   // Sign-in
   "signin.address.cleared": "Адресу видалено.",
   "signin.address.hint": "Адреса, за якою ви відкриваєте BombVault ззовні, наприклад https://backup.example. Ключі доступу працюють лише на цій адресі, а служба входу повертає вас сюди. Залиште поле порожнім, поки користуєтеся BombVault лише у власній мережі.",

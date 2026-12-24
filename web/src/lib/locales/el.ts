@@ -3005,7 +3005,6 @@ const el: Partial<Translations> = {
   "instances.lastSeen": "Τελευταία φορά {time}",
   "instances.thisInstance": "Αυτή η εγκατάσταση",
   "instances.kindZfs": "Διακομιστής ZFS",
-  "instances.kindApp": "Εφαρμογή",
   "instances.open": "Άνοιγμα",
   "instances.remoteTitle": "Απομακρυσμένος έλεγχος: {name}",
   "instances.remoteOpening": "Άνοιγμα…",
@@ -6118,7 +6117,6 @@ const el: Partial<Translations> = {
   "rescue.pin.go": "Άνοιγμα",
   "overview.nodes.title": "Κόμβοι",
   "overview.nodes.hint": "Οι διακομιστές μέσω των οποίων δημιουργεί αντίγραφα αυτή η εγκατάσταση, και πώς πάνε τα αντίγραφά τους.",
-  "overview.nodes.none": "Δεν υπάρχουν ακόμη κόμβοι",
   // Sign-in
   "signin.address.cleared": "Η διεύθυνση αφαιρέθηκε.",
   "signin.address.hint": "Η διεύθυνση από την οποία φτάνεις στο BombVault απ' έξω, για παράδειγμα https://backup.example. Τα κλειδιά πρόσβασης λειτουργούν μόνο σε αυτή τη διεύθυνση, και μια υπηρεσία σύνδεσης σε φέρνει πίσω εδώ. Άφησέ τη κενή όσο χρησιμοποιείς το BombVault μόνο στο δικό σου δίκτυο.",
