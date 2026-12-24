@@ -64,6 +64,7 @@ export function ZFSExcludesEditor({ item, t, onSaved }: { item: ZFSDatasetView; 
         value={text}
         onChange={(e) => handleChange(e.target.value)}
         aria-label={t("zfs.excludes")}
+        placeholder={"/plex/Library/Cache\n*.tmp"}
         className="rounded-control bg-stone-surface2 p-2 font-mono text-xs text-stone-text text-start glim-field-focus"
       />
       {refusal && <p className="text-xs text-statusFail">{refusal}</p>}

@@ -289,6 +289,7 @@ export function ExcludesEditor({
         }}
         spellCheck={false}
         rows={3}
+        aria-label={t("excludes.title")}
         placeholder={tLtr(t, "excludes.placeholder")}
         dir="ltr"
         className={`${inputCls} text-start`}

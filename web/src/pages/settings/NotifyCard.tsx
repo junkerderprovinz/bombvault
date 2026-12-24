@@ -813,6 +813,7 @@ function ChannelForm({
               key={shakeOf("webhook.body")}
               {...text("webhook", "body")}
               rows={3}
+              placeholder={'{"title":"%%title%%","message":"%%body%%","ok":%%ok%%}'}
               spellCheck={false}
               dir="ltr"
               className={`${inputCls} ${fieldInputCls} text-start ${shook("webhook.body")}`}
