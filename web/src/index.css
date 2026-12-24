@@ -3467,10 +3467,6 @@ a.glim-version-number {
 .glim-window.glim-pick-window--form,
 .glim-window.glim-form-window { max-width: 48rem; }
 
-/* An empty card keeps its button at the end on a phone too, where the button
-   stands once the card has entries. */
-.glim-empty:not(.glim-card) + .glim-empty-foot { justify-content: flex-end; }
-
 /* On a phone a GlimStone window is the sheet BottomSheet draws for the app's
    own ones: the whole screen, its title in the flow and its buttons in a foot
    that stays at the bottom. */
