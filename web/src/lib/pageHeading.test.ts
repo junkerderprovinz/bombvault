@@ -1,6 +1,7 @@
 // Every tab names itself for assistive tech through the shared PageTitle
-// component - an sr-only h1 - rather than a visible heading of its own, and
-// none of them carries a subtitle paragraph any more. Each page renders
+// component, an sr-only h1 beside the sidebar and the page's head on a phone,
+// rather than a heading of its own, and none of them carries a subtitle
+// paragraph. Each page renders
 // correctly on its own, so neither the type checker nor a render test would
 // notice one quietly bringing its old heading back. A source scan does.
 import { readdirSync, readFileSync } from "node:fs";
@@ -37,7 +38,7 @@ describe("every tab's heading", () => {
     const src = readFileSync(join(PAGES, file), "utf8");
 
     expect(src, `${file} does not import PageTitle`).toMatch(/import \{ PageTitle \} from "\.\.\/components\/PageTitle"/);
-    expect(src, `${file} never renders <PageTitle>`).toMatch(/<PageTitle>/);
+    expect(src, `${file} never renders <PageTitle>`).toMatch(/<PageTitle[ >]/);
 
     expect(
       src,

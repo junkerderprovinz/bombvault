@@ -373,12 +373,16 @@ describe("a change elsewhere", () => {
     expect(toCopyOnward()).toBeDefined();
   });
 
-  it("marks More on a phone for a page its bar has no room for", async () => {
+  it("marks the gear on a phone for a page its bar has no room for", async () => {
     desktop = false;
-    await renderAt("/dashboard", <button data-new-way="more">More</button>);
-    const more = wayDots().find((dot) => dot.getAttribute("aria-label")?.includes(text("anomalies-tiles")));
-    expect(more).toBeDefined();
-    expect(more!.getAttribute("aria-label")).not.toContain(text("backups-tiles"));
+    await renderAt("/dashboard", 
+      <header className="glim-page-head">
+        <button data-new-way="/settings">Settings</button>
+      </header>
+    );
+    const gear = wayDots().find((dot) => dot.getAttribute("aria-label")?.includes(text("anomalies-tiles")));
+    expect(gear).toBeDefined();
+    expect(gear!.getAttribute("aria-label")).not.toContain(text("backups-tiles"));
   });
 });
 

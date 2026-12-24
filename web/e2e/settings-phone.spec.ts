@@ -511,9 +511,12 @@ async function tileBoxes(page: Page): Promise<{ tiles: number; belowWindow: numb
 }
 
 /** How many tiles show their name, and which shown names do not fit. */
+/** The arrow in the head of an open page. */
+const backToList = (page: Page) => page.locator(".glim-page-head a[href$='/settings']").filter({ visible: true });
+
 async function tileNames(page: Page): Promise<{ shown: number; cut: string[] }> {
   return tiles(page).evaluate((nav) => {
-    const labels = [...nav.querySelectorAll("a > span:not([aria-hidden])")] as HTMLElement[];
+    const labels = [...nav.querySelectorAll("a :is(.glim-sel-tile-label, .glim-nav-label)")] as HTMLElement[];
     const shown = labels.filter((l) => l.getBoundingClientRect().width > 1);
     return {
       shown: shown.length,
@@ -533,7 +536,7 @@ for (const width of [320, 360]) {
       // Soft, so one run reports every check a page fails rather than the first.
       expect.soft(await gaps(page), "the search and card gaps").toEqual(["24px", "24px"]);
       await expect.soft(tiles(page), "the tiles beside an open page").toBeHidden();
-      await expect.soft(page.locator(".glim-settings-back"), "the way back to the list").toBeVisible();
+      await expect.soft(backToList(page), "the way back to the list").toBeVisible();
 
       const layout = await page.evaluate(() => {
         const main = document.querySelector("#bv-main");
@@ -609,10 +612,11 @@ test("settings on a phone: the pages are a list of named tiles, each leading to 
   await expect(tiles(page)).toBeVisible();
   await expect(page.locator("[data-settings-content]"), "a page beside the list").toBeHidden();
   const bar = page.getByTestId("bottom-nav");
-  await expect(bar.getByRole("link", { name: "Einstellungen" })).toHaveAttribute("aria-current", "page");
+  await expect(bar.locator("[aria-current]")).toHaveCount(0);
 
   const names = await tileNames(page);
-  expect(names.shown).toBe(PAGES.length);
+  // Anomalies has no place in the bar, so the list holds it too.
+  expect(names.shown).toBe(PAGES.length + 1);
   expect(names.cut, "names cut off").toEqual([]);
   const across = await tiles(page).evaluate((nav) => {
     const boxes = [...nav.querySelectorAll("a")].map((a) => a.getBoundingClientRect());
@@ -632,8 +636,7 @@ test("settings on a phone: the pages are a list of named tiles, each leading to 
   await tiles(page).getByRole("link", { name: "Speicherorte", exact: true }).click();
   await expect(page).toHaveURL(/\/settings\/storage$/);
   await expect(tiles(page)).toBeHidden();
-  await expect(bar.getByRole("link", { name: "Einstellungen" })).toHaveAttribute("aria-current", "page");
-  await page.locator(".glim-settings-back").click();
+  await backToList(page).click();
   await expect(page).toHaveURL(/\/settings$/);
   await expect(tiles(page)).toBeVisible();
 });

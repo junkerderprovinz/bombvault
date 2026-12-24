@@ -72,7 +72,7 @@ function Row({
     <li
       data-testid={testid}
       data-new={newId}
-      className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-stone-border py-3 first:border-t-0"
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-stone-border py-3 first:border-t-0 first:pt-0 last:pb-0"
     >
       <span
         aria-hidden="true"

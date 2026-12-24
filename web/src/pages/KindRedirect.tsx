@@ -4,7 +4,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { LateRedirect } from "../components/LateRedirect";
 import { PageTitle } from "../components/PageTitle";
 import { listItems } from "../lib/api";
-import { legacyLookupName, legacyRedirect, type EntryKind } from "../lib/backupEntry";
+import { ENTRY_LIST_PATH, legacyLookupName, legacyRedirect, type EntryKind } from "../lib/backupEntry";
 import { useT } from "../lib/i18n";
 import { PAGE_SHELL } from "../lib/pageShell";
 
@@ -40,7 +40,7 @@ export function KindRedirect({ kind }: { kind: EntryKind }) {
   if (keys) return <LateRedirect to={legacyRedirect(kind, search, (wanted) => keys.get(wanted))} />;
   return (
     <div className={PAGE_SHELL}>
-      <PageTitle>{t("backups.title")}</PageTitle>
+      <PageTitle back={ENTRY_LIST_PATH}>{t("backups.title")}</PageTitle>
       <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
     </div>
   );

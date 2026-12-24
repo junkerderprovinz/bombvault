@@ -1771,7 +1771,6 @@ const sk: Partial<Translations> = {
   "instances.lastSeen": "Naposledy videné {time}",
   "instances.thisInstance": "Táto inštancia",
   "instances.kindZfs": "Server ZFS",
-  "instances.kindApp": "Aplikácia",
   "instances.open": "Otvoriť",
   "instances.remoteTitle": "Vzdialené ovládanie: {name}",
   "instances.remoteOpening": "Otvára sa…",
@@ -6125,7 +6124,6 @@ const sk: Partial<Translations> = {
   "desktop.joinIntro": "Zadaj dvanásť slov z BombVault na svojom serveri. Priečinky a plán zostanú, ako sú, kým nenecháš server plánovať tento počítač.",
   "overview.nodes.title": "Uzly",
   "overview.nodes.hint": "Servery, cez ktoré táto inštancia zálohuje, a ako sa im darí so zálohami.",
-  "overview.nodes.none": "Zatiaľ žiadne uzly",
   // Sign-in
   "signin.address.cleared": "Adresa odstránená.",
   "signin.address.hint": "Adresa, na ktorej sa k BombVaultu dostanete zvonku, napríklad https://backup.example. Prístupové kľúče fungujú len na tejto adrese a prihlasovacia služba vás pošle späť sem. Nechajte ju prázdnu, kým BombVault používate len vo vlastnej sieti.",

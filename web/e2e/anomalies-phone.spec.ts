@@ -1,4 +1,4 @@
-// The Anomalies page, the phone Home's anomalies card and the More sheet's
+// The Anomalies page, the phone Home's anomalies card and the settings list's
 // count. A fresh harness database has detection off and no history, so
 // findings of every severity and kind, the watched items, their measurements
 // and the summary are staged at the route layer. On the phones: the 24px card
@@ -465,8 +465,8 @@ async function settle(page: Page): Promise<void> {
 async function cardGap(page: Page): Promise<string> {
   return page
     .getByRole("heading", { level: 1 })
-    .locator("xpath=..")
-    .evaluate((root) => getComputedStyle(root).rowGap);
+    // The title of a phone stands in the page's head.
+    .evaluate((title) => getComputedStyle((title.closest(".glim-page-head") ?? title).parentElement!.closest(".flex-col")!).rowGap);
 }
 
 // Controls past the edge, and any box at all that runs out of the column: a
@@ -966,10 +966,10 @@ test("the overview on the desktop shows the anomalies card once, where the layou
   expect(order[0]).toBe("anomalies");
 });
 
-test("the More sheet counts the open findings and the bar marks its trigger while there are any", async ({
+test("the settings list counts the open findings and the gear is marked while there are any", async ({
   page,
 }, testInfo) => {
-  test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the bar and its sheet live below 48rem");
+  test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the gear stands in the page's head below 48rem");
   const quiet = { critical: 0, warning: 0, info: 4 };
   const loud = { critical: 3, warning: 5, info: 2 };
   let open = quiet;
@@ -999,20 +999,16 @@ test("the More sheet counts the open findings and the bar marks its trigger whil
   );
   await page.goto("/storage");
 
-  const more = page.getByTestId("bottom-nav").getByRole("button", { name: "Mehr", exact: true });
-  const sheet = page.getByTestId("more-sheet");
-  const row = sheet.getByRole("link", { name: /Anomalien/ });
-  await expect(more).toBeVisible();
-  await expect(more.getByTestId("more-anomaly-dot")).toHaveCount(0);
-  await more.click();
-  await expect(row).toHaveText("Anomalien");
-  await page.keyboard.press("Escape");
-  await expect(sheet).toBeHidden();
+  const gear = page.locator(".glim-page-head").getByRole("link", { name: /^Einstellungen/ });
+  const row = page.locator('.glim-settings-nav a[href="/anomalies"]');
+  await expect(gear).toBeVisible();
+  await expect(gear.getByTestId("gear-anomaly-dot")).toHaveCount(0);
 
-  // Notes alone leave the bar alone; a warning or a critical marks it.
+  // Notes alone leave the gear alone, a warning or a critical marks it.
   open = loud;
   await page.evaluate(() => window.dispatchEvent(new Event("bv:anomalies-changed")));
-  await expect(more.getByTestId("more-anomaly-dot")).toBeVisible();
-  await more.click();
+  await expect(gear.getByTestId("gear-anomaly-dot")).toBeVisible();
+  await expect(gear).toHaveAccessibleName("Einstellungen, Offene kritische Anomalien und Warnungen: 8");
+  await gear.click();
   await expect(row.getByLabel("Offene kritische Anomalien und Warnungen: 8")).toHaveText("8");
 });

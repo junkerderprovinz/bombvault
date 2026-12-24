@@ -344,7 +344,7 @@ export function DiskSetPage() {
   if (!data || !draft) {
     return (
       <div className={PAGE_SHELL_RESPONSIVE}>
-        <PageTitle>{t("desktop.navBackup")}</PageTitle>
+        <PageTitle back="/backups">{t("desktop.navBackup")}</PageTitle>
         <p className="text-sm text-stone-textSub">{t("dashboard.checking")}</p>
       </div>
     );
@@ -392,7 +392,7 @@ export function DiskSetPage() {
 
   return (
     <div className={PAGE_SHELL_RESPONSIVE}>
-      <PageTitle>{draft.name || t("disks.newTitle")}</PageTitle>
+      <PageTitle back="/backups">{draft.name || t("disks.newTitle")}</PageTitle>
       <div className="flex flex-col gap-3">
         <div style={hueVars(0) as CSSProperties} className="glim-hue flex flex-wrap items-center gap-x-4 gap-y-3">
           <span className="flex flex-none items-center gap-2">
@@ -402,7 +402,7 @@ export function DiskSetPage() {
             </span>
           </span>
           <div className="flex min-w-0 flex-1 basis-64 flex-col gap-0.5">
-            <span className="min-w-0 text-status font-semibold text-stone-text wrap-anywhere">{draft.name || t("disks.newTitle")}</span>
+            <span className="min-w-0 text-status font-semibold text-stone-text wrap-anywhere max-md:hidden">{draft.name || t("disks.newTitle")}</span>
             <span className="text-sm text-stone-textMuted">{line}</span>
           </div>
           {!creating && (

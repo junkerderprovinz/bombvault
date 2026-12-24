@@ -3001,7 +3001,6 @@ const ru: Partial<Translations> = {
   "instances.lastSeen": "Последний раз в сети {time}",
   "instances.thisInstance": "Этот экземпляр",
   "instances.kindZfs": "Сервер ZFS",
-  "instances.kindApp": "Приложение",
   "instances.open": "Открыть",
   "instances.remoteTitle": "Удалённое управление: {name}",
   "instances.remoteOpening": "Открывается…",
@@ -6113,7 +6112,6 @@ const ru: Partial<Translations> = {
   "rescue.pin.go": "Открыть",
   "overview.nodes.title": "Узлы",
   "overview.nodes.hint": "Серверы, через которые этот экземпляр создаёт резервные копии, и как идут их копии.",
-  "overview.nodes.none": "Узлов пока нет",
   // Sign-in
   "signin.address.cleared": "Адрес удалён.",
   "signin.address.hint": "Адрес, по которому вы открываете BombVault извне, например https://backup.example. Ключи доступа работают только на этом адресе, а служба входа возвращает вас сюда. Оставьте поле пустым, пока пользуетесь BombVault только в своей сети.",

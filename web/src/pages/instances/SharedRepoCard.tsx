@@ -39,7 +39,6 @@ import { Card, CardFoot } from "../settings/shared";
 import { InstanceWindow } from "./InstanceWindow";
 import { checkBadge } from "./ReceiverServerWindow";
 import type { SharedRepoState } from "./useSharedRepo";
-import { EmptyArt } from "../../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -332,7 +331,7 @@ export function SharedRepoCard({ shared, hueIndex }: { shared: SharedRepoState; 
               {t("shared.members")}
               <InfoBubble tip={t("shared.membersTip")} />
             </span>
-            {server.members.length === 0 && <EmptyState nested glyph={<EmptyArt name="connections" />} title={t("shared.noMembers")} />}
+            {server.members.length === 0 && <EmptyState nested art="empty-connections" title={t("shared.noMembers")} />}
             {server.members.length > 0 && (
               <Rows as="ul">
                 {server.members.map((m) => (

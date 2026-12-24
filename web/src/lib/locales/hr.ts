@@ -1771,7 +1771,6 @@ const hr: Partial<Translations> = {
   "instances.lastSeen": "Zadnje viđeno {time}",
   "instances.thisInstance": "Ova instanca",
   "instances.kindZfs": "ZFS poslužitelj",
-  "instances.kindApp": "Aplikacija",
   "instances.open": "Otvori",
   "instances.remoteTitle": "Daljinsko upravljanje: {name}",
   "instances.remoteOpening": "Otvara se…",
@@ -6125,7 +6124,6 @@ const hr: Partial<Translations> = {
   "desktop.joinIntro": "Unesite dvanaest riječi BombVaulta sa svojeg poslužitelja. Mape i raspored ostaju kakvi jesu dok ne dopustite poslužitelju da planira ovo računalo.",
   "overview.nodes.title": "Čvorovi",
   "overview.nodes.hint": "Poslužitelji preko kojih ova instanca radi sigurnosne kopije i kako im idu kopije.",
-  "overview.nodes.none": "Još nema čvorova",
   // Sign-in
   "signin.address.cleared": "Adresa je uklonjena.",
   "signin.address.hint": "Adresa na kojoj BombVaultu pristupate izvana, na primjer https://backup.example. Pristupni ključevi rade samo na ovoj adresi, a usluga za prijavu vraća vas ovamo. Ostavite je praznom dok BombVault koristite samo u vlastitoj mreži.",

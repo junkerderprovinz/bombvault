@@ -3003,7 +3003,6 @@ const fi: Partial<Translations> = {
   "instances.lastSeen": "Nähty viimeksi {time}",
   "instances.thisInstance": "Tämä instanssi",
   "instances.kindZfs": "ZFS-palvelin",
-  "instances.kindApp": "Sovellus",
   "instances.open": "Avaa",
   "instances.remoteTitle": "Etähallinta: {name}",
   "instances.remoteOpening": "Avataan…",
@@ -6115,7 +6114,6 @@ const fi: Partial<Translations> = {
   "rescue.pin.go": "Avaa",
   "overview.nodes.title": "Solmut",
   "overview.nodes.hint": "Palvelimet, joiden kautta tämä instanssi varmuuskopioi, ja miten niiden varmuuskopiot sujuvat.",
-  "overview.nodes.none": "Solmuja ei vielä ole",
   // Sign-in
   "signin.address.cleared": "Osoite poistettu.",
   "signin.address.hint": "Osoite, josta tavoitat BombVaultin ulkopuolelta, esimerkiksi https://backup.example. Pääsyavaimet toimivat vain tässä osoitteessa, ja kirjautumispalvelu lähettää sinut takaisin tänne. Jätä kenttä tyhjäksi niin kauan kuin käytät BombVaultia vain omassa verkossasi.",

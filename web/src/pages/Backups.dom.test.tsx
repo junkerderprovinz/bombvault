@@ -292,7 +292,7 @@ beforeEach(() => {
   vi.clearAllMocks();
 
   getSettings.mockResolvedValue({ ok: true, settings: ALL_ON as Settings });
-  getAnomalySummary.mockResolvedValue({ ok: true, summary: { enabled: true, generation: 1 } } as never);
+  getAnomalySummary.mockResolvedValue({ ok: true, summary: { enabled: true, generation: 1, open: { critical: 0, warning: 0, info: 0 } } } as never);
   getAnomalyItems.mockResolvedValue({ ok: true, items: [] });
   getAnomalies.mockResolvedValue({ ok: true, anomalies: [], nextCursor: "" });
   zfsConnection.mockReturnValue(new Promise(() => {}));

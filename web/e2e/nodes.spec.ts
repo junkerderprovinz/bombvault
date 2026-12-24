@@ -58,7 +58,6 @@ test("every node has its card with its state, where its backups go and its actio
   await expect(online).toContainText(t("instances.connected"));
   await expect(online).toContainText("v10.5.0");
   await expect(online).toContainText(new URL(NODE.placementTarget!).host);
-  await expect(online.locator(`bdi[title="${NODE.placementTarget}"]`)).toBeVisible();
   for (const key of ["nodes.editPlacement", "nodes.rejoin", "nodes.release"]) {
     await expect(online.getByRole("button", { name: t(key) })).toBeVisible();
   }
@@ -72,7 +71,7 @@ test("every node has its card with its state, where its backups go and its actio
 test("a node's card says what it is and its system in the caption under its name, below its state", async ({ page }) => {
   await open(page, "/instances");
   const online = card(page, NODE.id);
-  const kind = online.locator("[data-card-kind]");
+  const kind = online.locator(".glim-eyebrow");
   await expect(kind).toHaveText(`${t("nodes.kindServer")} · ${NODE.os}`);
   // All in one reading, since the card may still be moving in.
   const [k, name, state] = await kind.evaluate(
@@ -88,7 +87,7 @@ test("every card on Instances says what it is in one caption under its name, in 
   await card(page, NODE.id).waitFor();
   const said = await page.locator("[data-instance]").evaluateAll((all) =>
     all.map((c) => {
-      const captions = [...c.querySelectorAll('[data-new="instances-full-names"] + span')];
+      const captions = [...c.querySelectorAll(".glim-eyebrow")];
       const s = captions[0] ? getComputedStyle(captions[0]) : null;
       return {
         card: c.getAttribute("data-instance"),
@@ -138,20 +137,19 @@ test("a node's card says when each section backs up and saves a change at once",
   expect((await overflow(page)).pan).toBe(0);
 });
 
-test("the overview shows each node with its last backup, its errors and its anomalies", async ({ page }) => {
+test("the overview sums the nodes up and leads to their cards", async ({ page }) => {
   await open(page, "/dashboard");
   const nodes = page.getByTestId("overview-nodes");
-  await expect(nodes.locator("[data-node]")).toHaveCount(3);
-  const online = nodes.locator(`[data-node="${NODE.id}"]`);
-  await expect(online).toContainText(NODE.name);
-  await expect(online).toContainText(t("instances.connected"));
-  await expect(online).toContainText(t("containers.lastBackup"));
-  await expect(online).toContainText(t("nav.anomalies"));
-  const away = nodes.locator('[data-node="2b4d6f8a0c1e3a5b7c9d0e1f2a3b4c5d"]');
-  await expect(away).toContainText(t("instances.inactive"));
-  await expect(away.locator(".text-statusFail")).toHaveText("2");
-  await expect(nodes.locator('[data-node="9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b"]')).toContainText(t("containers.never"));
+  await expect(nodes).toContainText(t("overview.needs.title"));
+  await expect(nodes).toContainText(`${t("instances.connected")}: 1 / 3`);
+  const needs = nodes.locator(".glim-status-summary-need");
+  await expect(needs).toHaveCount(3);
+  await expect(needs.filter({ hasText: t("dashboard.statErrors") }).locator(".glim-status-summary-count")).toHaveText("2");
+  await expect(needs.filter({ hasText: t("nav.anomalies") })).toContainText(NODE.name);
+  await expect(nodes.locator("[data-instance]")).toHaveCount(0);
   expect((await overflow(page)).pan).toBe(0);
+  await nodes.getByRole("button", { name: t("instances.title"), exact: true }).click();
+  await expect(card(page, NODE.id)).toBeVisible();
 });
 
 test("a server joins with this server's twelve words and is planned from here once it has joined", async ({ page }, testInfo) => {
@@ -201,7 +199,7 @@ test("a server joins with this server's twelve words and is planned from here on
   expect(calls.addresses).toEqual([{ url: "https://backup.tower.example.org", caPem: "" }]);
   expect(calls.placed).toEqual([{ id, body: { kind: "receiver" } }]);
   expect(calls.scheduled).toEqual([{ id, body: { containers: "daily 03:00", files: "daily 03:00" } }]);
-  await expect(card(page, id).locator("[data-card-kind]")).toHaveText(`${t("nodes.kindServer")} · Debian 12`);
+  await expect(card(page, id).locator(".glim-eyebrow")).toHaveText(`${t("nodes.kindServer")} · Debian 12`);
   // Every step of the window keeps the one width the other windows have.
   if (desktop) expect(new Set(widths).size).toBe(1);
   if (desktop) expect(widths[0]).toBeLessThanOrEqual(768);
@@ -436,7 +434,7 @@ test("pictures of the node pages", async ({ browser }, testInfo) => {
 
       await page.goto("/dashboard");
       const nodes = page.getByTestId("overview-nodes");
-      await nodes.locator("[data-node]").first().waitFor();
+      await nodes.locator(".glim-status-summary-need").first().waitFor();
       await shoot(page, `overview-${at}`);
       const nodesCard = nodes.locator("xpath=ancestor::*[@data-grid-block][1]");
       await nodesCard.evaluate((el) => el.scrollIntoView({ block: "center" }));

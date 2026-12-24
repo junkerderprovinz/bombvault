@@ -32,7 +32,7 @@ function draw() {
     <MemoryRouter initialEntries={["/dashboard"]}>
       <I18nProvider>
         <Logo />
-        <BottomNav settings={null} authEnabled={false} scrollMainToTop={() => undefined} />
+        <BottomNav scrollMainToTop={() => undefined} />
       </I18nProvider>
     </MemoryRouter>,
   );
@@ -61,7 +61,7 @@ afterEach(() => {
 });
 
 describe("the shock through the bottom bar", () => {
-  it("numbers every slot from the start, More included, and alternates their direction", () => {
+  it("numbers every slot from the start and alternates their direction", () => {
     draw();
     const all = slots();
     expect(all.length).toBeGreaterThan(3);

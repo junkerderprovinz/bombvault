@@ -1766,7 +1766,6 @@ const sr: Partial<Translations> = {
   "instances.lastSeen": "Последњи пут виђено {time}",
   "instances.thisInstance": "Ова инстанца",
   "instances.kindZfs": "ZFS сервер",
-  "instances.kindApp": "Апликација",
   "instances.open": "Отвори",
   "instances.remoteTitle": "Даљинско управљање: {name}",
   "instances.remoteOpening": "Отвара се…",
@@ -6109,7 +6108,6 @@ const sr: Partial<Translations> = {
   "rescue.pin.go": "Отвори",
   "overview.nodes.title": "Чворови",
   "overview.nodes.hint": "Сервери преко којих ова инстанца прави резервне копије и како им иду копије.",
-  "overview.nodes.none": "Још нема чворова",
   // Sign-in
   "signin.address.cleared": "Адреса је уклоњена.",
   "signin.address.hint": "Адреса на којој BombVault-у приступате споља, на пример https://backup.example. Приступни кључеви раде само на овој адреси, а услуга за пријаву вас враћа овде. Оставите је празном док BombVault користите само у сопственој мрежи.",

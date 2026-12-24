@@ -3003,7 +3003,6 @@ const he: Partial<Translations> = {
   "instances.lastSeen": "נראה לאחרונה {time}",
   "instances.thisInstance": "המופע הזה",
   "instances.kindZfs": "שרת ZFS",
-  "instances.kindApp": "אפליקציה",
   "instances.open": "פתיחה",
   "instances.remoteTitle": "שליטה מרחוק: {name}",
   "instances.remoteOpening": "נפתח…",
@@ -6115,7 +6114,6 @@ const he: Partial<Translations> = {
   "rescue.pin.go": "פתיחה",
   "overview.nodes.title": "צמתים",
   "overview.nodes.hint": "השרתים שדרכם המופע הזה מגבה, ומה מצב הגיבויים שלהם.",
-  "overview.nodes.none": "עדיין אין צמתים",
   // Sign-in
   "signin.address.cleared": "הכתובת הוסרה.",
   "signin.address.hint": "הכתובת שבה מגיעים ל-BombVault מבחוץ, למשל https://backup.example. מפתחות גישה עובדים רק בכתובת הזו, ושירות התחברות מחזיר אותך לכאן. אפשר להשאיר אותה ריקה כל עוד משתמשים ב-BombVault רק ברשת שלך.",

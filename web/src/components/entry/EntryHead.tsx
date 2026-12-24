@@ -186,7 +186,9 @@ export function EntryHead({
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span
             dir={item.kind === "zfs" ? "ltr" : undefined}
-            className="min-w-0 text-status font-semibold text-stone-text text-start wrap-anywhere"
+            // A phone's page head carries the name, cut to one line, which is
+            // too short for the path of a dataset.
+            className={`min-w-0 text-status font-semibold text-stone-text text-start wrap-anywhere ${item.kind === "zfs" ? "" : "max-md:hidden"}`}
           >
             {name}
           </span>

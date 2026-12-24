@@ -1771,7 +1771,6 @@ const eu: Partial<Translations> = {
   "instances.lastSeen": "Azken aldiz ikusia: {time}",
   "instances.thisInstance": "Instantzia hau",
   "instances.kindZfs": "ZFS zerbitzaria",
-  "instances.kindApp": "Aplikazioa",
   "instances.open": "Ireki",
   "instances.remoteTitle": "Urruneko kontrola: {name}",
   "instances.remoteOpening": "Irekitzen…",
@@ -6125,7 +6124,6 @@ const eu: Partial<Translations> = {
   "rescue.pin.go": "Ireki",
   "overview.nodes.title": "Nodoak",
   "overview.nodes.hint": "Instantzia honek babeskopiak egiteko erabiltzen dituen zerbitzariak, eta nola doazen haien babeskopiak.",
-  "overview.nodes.none": "Oraindik ez dago nodorik",
   // Sign-in
   "signin.address.cleared": "Helbidea kendu da.",
   "signin.address.hint": "Kanpotik BombVaultera iristeko helbidea, adibidez https://backup.example. Sarbide-gakoek helbide honetan bakarrik dabiltza, eta saio-hasierako zerbitzu batek hona itzultzen zaitu. Utzi hutsik BombVault zure sare propioan bakarrik erabiltzen duzun bitartean.",

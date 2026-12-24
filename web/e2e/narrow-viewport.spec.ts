@@ -4,8 +4,8 @@
 // The one backstop state, made executable evidence: German and French chrome
 // must fit 320-412px. For every combination of {de, fr} x {320px, 360px,
 // 390px, 412px}, the bottom bar shows its glyphs alone in equal slots, each
-// slot named after its page, every More-sheet row label stays on a single line
-// box, and the bar container shows no horizontal overflow. Held sideways the
+// slot named after its page, every label of the settings list stays on a single
+// line box, and the bar container shows no horizontal overflow. Held sideways the
 // bar shows the same glyphs.
 //
 // Geometry, not screenshots (fast + non-flaky): each label's height is
@@ -26,7 +26,7 @@
 // workers running in parallel, each page would see whichever locale booted
 // first, not its own.
 //
-// SCOPE NOTE: this file sweeps the shell chrome (bar + More sheet), the
+// This file sweeps the shell chrome (bar + settings list), the
 // Dashboard log block, the Settings tab strip and the landscape boundary
 // pair. The other destination surfaces (the six route surfaces, the Files
 // editor header, the populated guided-restore step 5) carry their narrow
@@ -39,20 +39,16 @@ import { blockServerLook } from "./serverLook";
 // the mobile chrome, which only exists below the 48rem switch.
 const MOBILE_PROJECTS = new Set(["mobile-iphone", "mobile-android"]);
 
-// Persisted-locale localStorage key (i18n.ts STORAGE_KEY) + the localized
-// "More" trigger label per locale. Waiting on the localized trigger before
-// measuring proves the locale table is live (de ships inline; fr arrives via
-// its async locale chunk): measuring before that would silently assert the
-// English fallback instead of the stress-case strings.
+// The localStorage key a stored language has in i18n.ts.
 const LOCALE_STORAGE_KEY = "bv-lang";
-// The bar's names per locale, in slot order: the pages' own names.
+// The bar's names per locale, in slot order: the pages' own names. Waiting for
+// one of them before measuring shows that the language has loaded, since fr
+// arrives in a chunk of its own and English stands in until then.
 const NAMES = {
-  de: ["Übersicht", "Sicherungen", "Wiederherstellung", "Einstellungen", "Mehr"],
-  fr: ["Aperçu", "Sauvegardes", "Restauration", "Paramètres", "Plus"],
-  el: ["Επισκόπηση", "Αντίγραφα ασφαλείας", "Επαναφορά", "Ρυθμίσεις", "Περισσότερα"],
+  de: ["Übersicht", "Sicherungen", "Wiederherstellung", "Speicherorte"],
+  fr: ["Aperçu", "Sauvegardes", "Restauration", "Destinations"],
+  el: ["Επισκόπηση", "Αντίγραφα ασφαλείας", "Επαναφορά", "Προορισμοί"],
 };
-// The sheet's row that is there on every instance: the storage locations.
-const STORAGE_LABEL = { de: "Speicherorte", fr: "Destinations" } as const;
 
 // Explicit single-line box used for the height arithmetic (see header).
 const LINE_BOX = 20;
@@ -89,14 +85,8 @@ async function bootSeededPage(
 const locales = ["de", "fr"] as const;
 const widths = [320, 360, 412];
 
-// The slots of the bar in order, with the role each one has.
-const BAR = [
-  { role: "link", key: "overview" },
-  { role: "link", key: "backups" },
-  { role: "link", key: "restore" },
-  { role: "link", key: "settings" },
-  { role: "button", key: "more" },
-] as const;
+// The slots of the bar in order.
+const BAR = ["overview", "backups", "restore", "storage"] as const;
 
 /** Where every bar slot stands and the words it shows. */
 async function barSlots(page: Page) {
@@ -116,7 +106,7 @@ async function expectSlotNames(page: Page, locale: keyof typeof NAMES): Promise<
   for (const [i, slot] of BAR.entries()) {
     // The overview's name carries what needs the person after a comma.
     const name = new RegExp(`^${NAMES[locale][i]}(,|$)`);
-    await expect(bar.getByRole(slot.role, { name }), `the ${slot.key} slot is named "${NAMES[locale][i]}"`).toBeVisible();
+    await expect(bar.getByRole("link", { name }), `the ${slot} slot is named "${NAMES[locale][i]}"`).toBeVisible();
   }
 }
 
@@ -130,14 +120,13 @@ function expectEqualWidths(slots: { text: string; left: number; right: number }[
 
 for (const locale of locales) {
   for (const width of [...widths, 390]) {
-    test(`narrow viewport ${locale} @ ${width}px: the bar shows glyphs named after their pages, sheet labels single-line, bar never overflows`, async ({ page }, testInfo) => {
+    test(`narrow viewport ${locale} @ ${width}px: the bar shows glyphs named after their pages, settings labels single-line, bar never overflows`, async ({ page }, testInfo) => {
       test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the backstop targets the mobile chrome");
       await bootSeededPage(page, locale, width);
 
-      // The locale table is live: the trigger carries its localized name.
+      // The locale table is live: the last slot carries its localized name.
       const bar = page.getByTestId("bottom-nav");
-      const moreTrigger = bar.getByRole("button", { name: NAMES[locale][4] });
-      await expect(moreTrigger).toBeVisible();
+      await expect(bar.getByRole("link", { name: NAMES[locale][3] })).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
 
       // A phone has no room for the names, so no slot shows one and each
@@ -158,35 +147,29 @@ for (const locale of locales) {
         `the bar overflows horizontally at ${width}px (${barOverflow.scrollWidth} > ${barOverflow.clientWidth})`,
       ).toBeLessThanOrEqual(barOverflow.clientWidth + 1);
 
-      // Single-line contract inside the More sheet: open it and measure
-      // every destination row's label span.
-      await moreTrigger.click();
-      const sheet = page.getByTestId("more-sheet");
-      await expect(sheet).toBeVisible();
-      await expect(sheet.getByRole("link", { name: STORAGE_LABEL[locale] })).toBeVisible();
-
-      const rowStats = await sheet
-        .getByRole("link")
-        .locator("span.truncate")
-        .evaluateAll(
-          (els, box) =>
-            els.map((el) => {
-              el.style.lineHeight = `${box}px`;
-              const height = el.getBoundingClientRect().height;
-              el.style.lineHeight = "";
-              return { text: (el.textContent ?? "").trim(), height };
-            }),
-          LINE_BOX,
-        );
+      await page.locator(".glim-page-head a[href$='/settings']").click();
+      const labels = page.locator(".glim-settings-nav :is(.glim-sel-tile-label, .glim-nav-label)");
+      await expect(labels.first()).toBeVisible();
+      const stats = await labels.evaluateAll(
+        (els, box) =>
+          els.map((el) => {
+            const label = el as HTMLElement;
+            label.style.lineHeight = `${box}px`;
+            const height = label.getBoundingClientRect().height;
+            label.style.lineHeight = "";
+            return { text: (label.textContent ?? "").trim(), height };
+          }),
+        LINE_BOX,
+      );
       expect(
-        rowStats.length,
-        "the sheet must carry row labels to assert against",
+        stats.length,
+        "the settings list must carry labels to assert against",
       ).toBeGreaterThan(0);
-      for (const s of rowStats) {
-        expect(s.height, `sheet row "${s.text}" must stay on one line`).toBeGreaterThan(0);
+      for (const s of stats) {
+        expect(s.height, `settings row "${s.text}" must stay on one line`).toBeGreaterThan(0);
         expect(
           s.height,
-          `sheet row "${s.text}" wrapped to a second line (height ${s.height}px)`,
+          `settings row "${s.text}" wrapped to a second line (height ${s.height}px)`,
         ).toBeLessThanOrEqual(LINE_BOX * 1.5 + 0.5);
       }
     });
@@ -199,7 +182,7 @@ for (const locale of ["de", "el"] as const) {
   test(`bottom bar @ 740px in ${locale}: equal slots of glyphs named after their pages`, async ({ page }, testInfo) => {
     test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the bar exists below the 48rem switch");
     await bootSeededPage(page, locale, 740, "/dashboard", 1000);
-    await expect(page.getByTestId("bottom-nav").getByRole("button", { name: NAMES[locale][4] })).toBeVisible();
+    await expect(page.getByTestId("bottom-nav").getByRole("link", { name: NAMES[locale][3] })).toBeVisible();
 
     const slots = await barSlots(page);
     expect(slots.map((s) => s.text)).toEqual(BAR.map(() => ""));

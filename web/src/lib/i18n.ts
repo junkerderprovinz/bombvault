@@ -1937,7 +1937,6 @@ export const en = {
   "fleet.kindAndroid": "Android app",
   "instances.thisInstance": "This instance",
   "instances.kindZfs": "ZFS server",
-  "instances.kindApp": "App",
   "instances.open": "Open",
   "instances.remoteTitle": "Remote control: {name}",
   "instances.remoteOpening": "Opening…",
@@ -6461,7 +6460,6 @@ export const en = {
   "desktop.joinIntro": "Enter the twelve words of BombVault on your server. Folders and schedule stay as they are until you let the server plan this computer.",
   "overview.nodes.title": "Nodes",
   "overview.nodes.hint": "The servers this instance backs up through, and how their backups are going.",
-  "overview.nodes.none": "No nodes yet",
   // Sign-in
   "signin.address.cleared": "Address removed.",
   "signin.address.hint": "Where you reach BombVault from outside, such as https://backup.example. Passkeys work at this address only, and a sign-in service sends you back here. Leave it empty while you only use BombVault on your own network.",
@@ -8686,7 +8684,6 @@ export const de: Translations = {
   "fleet.kindAndroid": "Android-App",
   "instances.thisInstance": "Diese Instanz",
   "instances.kindZfs": "ZFS-Server",
-  "instances.kindApp": "App",
   "instances.open": "Öffnen",
   "instances.remoteTitle": "Remote Control: {name}",
   "instances.remoteOpening": "Wird geöffnet…",
@@ -13185,7 +13182,6 @@ export const de: Translations = {
   "desktop.joinIntro": "Gib die zwölf Wörter von BombVault auf deinem Server ein. Ordner und Zeitplan bleiben, wie sie sind, bis du den Server diesen Computer planen lässt.",
   "overview.nodes.title": "Knoten",
   "overview.nodes.hint": "Die Server, über die diese Instanz sichert, und wie es um ihre Sicherungen steht.",
-  "overview.nodes.none": "Noch keine Knoten",
   // Sign-in
   "signin.address.cleared": "Adresse entfernt.",
   "signin.address.hint": "Unter dieser Adresse erreichst du BombVault von außen, etwa https://backup.example. Passkeys funktionieren nur unter dieser Adresse, und ein Anmeldedienst schickt dich hierher zurück. Lass das Feld leer, solange du BombVault nur in deinem eigenen Netz nutzt.",

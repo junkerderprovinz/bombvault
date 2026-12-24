@@ -12,7 +12,7 @@ import { Button } from "../components/Button";
 import { IconConfirm, IconRefresh } from "../components/glyphs";
 import { getCoverage, getScheduleNext, getStatus, listRuns } from "../lib/api";
 import type { CoverageReport, DomainStatus, Run, ScheduleNext } from "../lib/api";
-import { inApp } from "../lib/appServers";
+import { goHome, inApp } from "../lib/appServers";
 import { useAttention } from "../lib/attention";
 import type { EntryKind } from "../lib/backupEntry";
 import { cardSpan, useDashboardLayout } from "../lib/dashboardLayout";
@@ -45,7 +45,6 @@ import { HiddenTray, OverviewGrid, type GridCard } from "./overview/OverviewGrid
 import { ProtectionCard } from "./overview/ProtectionCard";
 import { sectionsOf } from "./overview/protectionChecks";
 import { ProtectionWindow } from "./overview/ProtectionWindow";
-import { ServerHeader } from "./overview/ServerHeader";
 import { SpikeCard } from "./overview/SpikeCard";
 import { StatCardsRow } from "./overview/StatCardsRow";
 import { headlineOf, liveRunOf, passCounted, passOf, passRuns, tilesOf } from "./overview/headState";
@@ -463,42 +462,23 @@ export function Dashboard() {
 
   const section = sections.find((s) => s.kind === openSection);
 
-  // Beside the arrow the mark takes the arrow's height so the two read as one
-  // row; beside the bare name it keeps to the size of the words.
-  const markBox = app ? "h-(--btn-h-key) w-(--btn-h-key)" : "h-6 w-6";
-  const logoMark = (
-    <span className={`glim-logo-mark flex ${markBox} ${logoHold.markClass}`}>
-      <img ref={logoHold.markRef} src={withinBase("/logo.svg")} alt="" draggable={false} className={`glim-logo-img block ${markBox} object-contain`} />
+  // Held, the mark plays the rail logo's burst. The page is already the
+  // overview, so a tap has nowhere to go, and the press may neither scroll nor
+  // open the image's long-press menu.
+  const logo = (
+    <span {...logoHold.handlers} className={`glim-logo-mark flex h-full w-full ${HOLDABLE} ${logoHold.markClass}`}>
+      <img ref={logoHold.markRef} src={withinBase("/logo.svg")} alt="" draggable={false} className="glim-logo-img block h-full w-full object-contain" />
     </span>
   );
 
   return (
     <div className={PAGE_SHELL_RESPONSIVE}>
       <div className="flex flex-col gap-6">
-        {/* "BombVault" is the product's name and is not translated. A held
-            finger plays the rail logo's burst. The page is already the
-            overview, so a tap has nowhere to go, and the press may neither
-            scroll, select the name nor open the image's long-press menu.
-            Inside the app the name is the server's own, since the app holds
-            several, and the arrow before it leads back to the app's list of
-            them. */}
-        {app ? (
-          <ServerHeader
-            t={t}
-            name={instanceName}
-            logo={
-              <span {...logoHold.handlers} className={`flex shrink-0 ${HOLDABLE}`}>
-                {logoMark}
-              </span>
-            }
-          />
-        ) : (
-          <div {...logoHold.handlers} className={`flex w-fit items-center gap-2 md:hidden ${HOLDABLE}`}>
-            {logoMark}
-            <span className="text-lg font-semibold tracking-tight text-stone-text">BombVault</span>
-          </div>
-        )}
-        <PageTitle>{t("nav.overview")}</PageTitle>
+        {/* The app holds several servers, so there the head names this one and
+            leads back to the app's list of them. */}
+        <PageTitle head={app ? { onBack: goHome, backText: t("overview.backToApp") } : { logo }} backNewId="overview-instances">
+          {app && !isDesktop ? instanceName : t("nav.overview")}
+        </PageTitle>
         <StatusHead
           t={t}
           lang={lang}

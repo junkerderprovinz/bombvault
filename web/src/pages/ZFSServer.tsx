@@ -21,7 +21,7 @@ export function ZFSServer() {
 
   return (
     <div className={PAGE_SHELL}>
-      <PageTitle>{t("zfs.replica.servers.title")}</PageTitle>
+      <PageTitle back="/instances">{t("zfs.replica.servers.title")}</PageTitle>
       {loaded && (
         <Card title={t("zfs.replica.servers.title")} hint={t("zfs.replica.servers.hint")} hueIndex={0}>
           <ReplicaServerPage serverId={id} onBack={() => navigate("/instances")} />

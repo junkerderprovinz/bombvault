@@ -1771,7 +1771,6 @@ const et: Partial<Translations> = {
   "instances.lastSeen": "Viimati nähtud {time}",
   "instances.thisInstance": "See eksemplar",
   "instances.kindZfs": "ZFS-server",
-  "instances.kindApp": "Rakendus",
   "instances.open": "Ava",
   "instances.remoteTitle": "Kaugjuhtimine: {name}",
   "instances.remoteOpening": "Avamine…",
@@ -6125,7 +6124,6 @@ const et: Partial<Translations> = {
   "rescue.pin.go": "Ava",
   "overview.nodes.title": "Sõlmed",
   "overview.nodes.hint": "Serverid, mille kaudu see eksemplar varundab, ja kuidas nende varundustel läheb.",
-  "overview.nodes.none": "Sõlmi veel pole",
   // Sign-in
   "signin.address.cleared": "Aadress eemaldatud.",
   "signin.address.hint": "Aadress, millelt jõuad BombVaultini väljastpoolt, näiteks https://backup.example. Pääsuvõtmed töötavad ainult sellel aadressil ja sisselogimisteenus saadab sind siia tagasi. Jäta see tühjaks, kuni kasutad BombVaulti ainult oma võrgus.",

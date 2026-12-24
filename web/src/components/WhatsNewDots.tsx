@@ -110,10 +110,13 @@ function navSpot(link: HTMLElement, rtl: boolean): { x: number; y: number } | un
   return undefined;
 }
 
-/** What a click on a way's dot presses: the way itself, or the link or the
- *  button that a row or a wrapper around it holds. */
+/** What a click on a way's dot presses: the way itself, the last button of an
+ *  instance's card, which opens it, or the link or the button that a row or a
+ *  wrapper around it holds. */
 function pressed(way: HTMLElement): HTMLElement {
   if (way.matches("a, button")) return way;
+  const open = way.querySelector<HTMLElement>(".glim-instance-acts > button:last-child");
+  if (open) return open;
   return way.querySelector<HTMLElement>("a[href]") ?? way.querySelector<HTMLElement>("button") ?? way;
 }
 
@@ -150,8 +153,8 @@ function find(unseen: PlacedChange[], absent: ReadonlySet<string>, pathname: str
     if (onPage) (steps.length > 0 ? found.met : found.lacking).push(change.id);
     if (away) continue;
     // The step furthest along that is in view carries the dot, and a phone
-    // keeps the entries its bar has no room for behind More.
-    const way = steps.reverse().find(place) ?? (steps.length === 0 && !onPage ? first('[data-new-way="more"]') : undefined);
+    // opens what its bar has no room for from the gear.
+    const way = steps.reverse().find(place) ?? (steps.length === 0 && !onPage ? first('.glim-page-head [data-new-way="/settings"]') : undefined);
     if (way) ways.set(way, [...(ways.get(way) ?? []), change]);
   }
   for (const [way, changes] of ways) {

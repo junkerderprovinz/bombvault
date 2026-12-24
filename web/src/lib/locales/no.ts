@@ -3003,7 +3003,6 @@ const no: Partial<Translations> = {
   "instances.lastSeen": "Sist sett {time}",
   "instances.thisInstance": "Denne instansen",
   "instances.kindZfs": "ZFS-server",
-  "instances.kindApp": "App",
   "instances.open": "Åpne",
   "instances.remoteTitle": "Fjernstyring: {name}",
   "instances.remoteOpening": "Åpner…",
@@ -6115,7 +6114,6 @@ const no: Partial<Translations> = {
   "desktop.joinIntro": "Skriv inn de tolv ordene fra BombVault på serveren din. Mapper og tidsplan forblir som de er til du lar serveren planlegge denne datamaskinen.",
   "overview.nodes.title": "Noder",
   "overview.nodes.hint": "Serverne denne instansen tar sikkerhetskopi gjennom, og hvordan det går med sikkerhetskopiene deres.",
-  "overview.nodes.none": "Ingen noder ennå",
   // Sign-in
   "signin.address.cleared": "Adressen er fjernet.",
   "signin.address.hint": "Adressen der du når BombVault utenfra, for eksempel https://backup.example. Tilgangsnøkler virker bare på denne adressen, og en innloggingstjeneste sender deg tilbake hit. La feltet stå tomt så lenge du bare bruker BombVault på ditt eget nettverk.",

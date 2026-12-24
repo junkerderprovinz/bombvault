@@ -3004,7 +3004,6 @@ const th: Partial<Translations> = {
   "instances.lastSeen": "เห็นล่าสุด {time}",
   "instances.thisInstance": "อินสแตนซ์นี้",
   "instances.kindZfs": "เซิร์ฟเวอร์ ZFS",
-  "instances.kindApp": "แอป",
   "instances.open": "เปิด",
   "instances.remoteTitle": "ควบคุมระยะไกล: {name}",
   "instances.remoteOpening": "กำลังเปิด…",
@@ -6115,7 +6114,6 @@ const th: Partial<Translations> = {
   "rescue.pin.go": "เปิด",
   "overview.nodes.title": "โหนด",
   "overview.nodes.hint": "เซิร์ฟเวอร์ที่อินสแตนซ์นี้ใช้สำรองข้อมูล และสถานะการสำรองข้อมูลของแต่ละเครื่อง",
-  "overview.nodes.none": "ยังไม่มีโหนด",
   // Sign-in
   "signin.address.cleared": "เอาที่อยู่ออกแล้ว",
   "signin.address.hint": "ที่อยู่ที่คุณใช้เข้าถึง BombVault จากภายนอก เช่น https://backup.example พาสคีย์ใช้ได้เฉพาะที่ที่อยู่นี้ และบริการลงชื่อเข้าใช้จะส่งคุณกลับมาที่นี่ เว้นว่างไว้ได้ตราบใดที่คุณใช้ BombVault เฉพาะในเครือข่ายของคุณเอง",

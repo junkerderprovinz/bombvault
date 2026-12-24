@@ -1,31 +1,19 @@
-// Mobile shell e2e: the real-binary contract for the mobile chrome.
+// The app's chrome against the real binary: the bottom bar on a phone, the
+// sidebar on a desktop, each once and never both. The bar holds four
+// destinations, and everything else a phone reaches opens from Settings, whose
+// gear stands in the page's head.
 //
-// The first test proves the chrome switch (bar on mobile / Sidebar on
-// desktop, each exactly once and never both). The rest expand to the sheet
-// contract: the More trigger opens the More sheet, its rows are the fresh-DB
-// registry, it closes through all three BottomSheet paths (Escape, scrim,
-// close button), the Tab trap holds focus inside the dialog, and the bar
-// stays bottom-docked in landscape. The sign-out parity test runs on all
-// four projects: the fresh harness DB has auth disabled, so the row must be
-// absent from the More sheet and from the desktop Sidebar footer on the same
-// environment (one authEnabled gate, both surfaces, the enabled-side
-// behavior is proven by the MoreSheet dom test mocks; real-auth flows are
-// out of scope here).
+// The harness DB has sign-in switched off, so Sign out must be on neither
+// surface here. What it does when sign-in is on is covered by the DOM tests.
 //
 // Branching on the Playwright project name (rather than a viewport probe in
 // the test) keeps every assertion honest about which contract each project
 // verifies.
 //
-// The bar-exactness test tightens the chrome-switch smoke into the
-// exactness contract: the bar renders exactly the registry slots, the
-// enabled bar destinations plus the More trigger, nothing else (bar-exactness
-// test below).
-//
 // The count tests stage a coverage report, the one input of the Overview count
 // a fresh instance can be given without a backup, and read the colours the
 // browser computed: the pairing lives in index.css, which jsdom does not apply.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { settle } from "./entries";
 import { blockServerLook } from "./serverLook";
 
 // The two device projects from playwright.config.ts. Everything else is a
@@ -38,7 +26,7 @@ const MOBILE_PROJECTS = new Set(["mobile-iphone", "mobile-android"]);
 // wipe-then-boot webServer command), so nothing survives from a previous
 // run; but all four projects still share that one server for the whole run,
 // so a locale any worker PUTs would rewrite every localized label for the
-// workers that boot after it ("More" -> "Mehr"). So every test cuts the
+// workers that boot after it ("Backups" -> "Sicherungen"). So every test cuts the
 // boot-time reconciliation fetch: sync()'s fetch failing is the app's own
 // documented degradation path ("offline: the cache is the look"), which
 // keeps every worker on the harness default locale regardless of what its
@@ -64,29 +52,20 @@ test("chrome switches with the viewport: bar on mobile, Sidebar on desktop", asy
   }
 });
 
-test("the bar renders exactly the registry slots: enabled destinations + More, nothing else", async ({ page }, testInfo) => {
+test("the bar renders four destinations and nothing else", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: bar exactness is the mobile contract");
   await bootWithoutServerLook(page);
   const bar = page.getByTestId("bottom-nav");
-  // The slot row is the only child of the bar-card (the More sheet is a portal
-  // to document.body, never a slot); the row's direct children are the slots.
   const slots = bar.locator("div.h-14 > *");
-  // The bar holds the registry's four bar destinations and the More trigger,
-  // in the sidebar's order, whatever the instance has switched on.
-  await expect(slots).toHaveCount(5);
+  await expect(slots).toHaveCount(4);
   // The slots show glyphs, each named after its page. Overview may carry a
   // count after its name.
   const links = bar.getByRole("link");
   await expect(links).toHaveCount(4);
-  for (const [i, name] of [/^Overview/, "Backups", "Restore", "Settings"].entries()) {
+  for (const [i, name] of [/^Overview/, "Backups", "Restore", "Storage locations"].entries()) {
     await expect(links.nth(i)).toHaveAccessibleName(name);
   }
-  await expect(slots.nth(4)).toHaveRole("button");
-  await expect(bar.getByRole("button", { name: "More" })).toHaveCount(1);
-  // And nothing else: the sheet's entries and the per-kind pages have no slot.
-  for (const name of ["Anomalies", "Storage locations", "Instances", "Containers"]) {
-    await expect(bar.getByRole("link", { name })).toHaveCount(0);
-  }
+  await expect(bar.getByRole("button")).toHaveCount(0);
 });
 
 test("each bar slot leads to its page and reads as current there", async ({ page }, testInfo) => {
@@ -96,7 +75,7 @@ test("each bar slot leads to its page and reads as current there", async ({ page
   for (const [name, path] of [
     ["Backups", "/backups"],
     ["Restore", "/restore"],
-    ["Settings", "/settings"],
+    ["Storage locations", "/storage"],
     ["Overview", "/dashboard"],
   ] as const) {
     await bar.getByRole("link", { name }).click();
@@ -106,71 +85,35 @@ test("each bar slot leads to its page and reads as current there", async ({ page
   }
 });
 
-test("the More sheet opens with the fresh-DB registry and closes via Escape and the ground", async ({ page }, testInfo) => {
-  test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the More trigger exists below the breakpoint");
+test("every main page has the gear and the search, and Settings leads back to the page it was opened from", async ({ page }, testInfo) => {
+  test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the head stands below the breakpoint");
   await bootWithoutServerLook(page);
-
-  const bar = page.getByTestId("bottom-nav");
-  const moreTrigger = bar.getByRole("button", { name: "More" });
-  const sheet = page.getByTestId("more-sheet");
-
-  // Open: the trigger is the bar's More slot; the column of pills is a dialog
-  // of its own.
-  await moreTrigger.click();
-  await expect(sheet).toBeVisible();
-
-  // Fresh-DB rows: anomaly detection is on and no instance module is, so the
-  // sheet holds exactly two destination links, Anomalies and the storage
-  // locations, and none of the bar's destinations has a second copy in it.
-  await expect(sheet.getByRole("link")).toHaveText(["Anomalies", "Storage locations"]);
-  for (const name of ["Overview", "Backups", "Restore", "Settings", "Instances"]) {
-    await expect(sheet.getByRole("link", { name })).toHaveCount(0);
+  const head = page.locator(".glim-page-head").filter({ visible: true });
+  for (const path of ["/storage", "/restore", "/backups"]) {
+    await page.getByTestId("bottom-nav").locator(`a[href$="${path}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(head.getByRole("button", { name: "Quick search" })).toBeVisible();
+    await expect(head.getByRole("link", { name: /^Settings/ })).toBeVisible();
+    await expect(head.getByRole("link", { name: "Back" })).toHaveCount(0);
   }
 
-  // Close path 1 of 2: Escape (document-level, works wherever focus sits).
-  await page.keyboard.press("Escape");
-  await expect(sheet).toHaveCount(0);
-
-  // Close path 2 of 2: a click on the dimmed ground. The column hugs
-  // the end edge above the bar, so the top-left corner is always ground.
-  await moreTrigger.click();
-  await expect(sheet).toBeVisible();
-  await page.locator(".glim-modal-backdrop").click({ position: { x: 10, y: 10 } });
-  await expect(sheet).toHaveCount(0);
-
-  // Focus trap engagement: the column focuses its first pill on
-  // open; Tab-walking the panel must never move focus outside the dialog,
-  // no matter how many times it wraps.
-  await moreTrigger.click();
-  await expect(sheet).toBeVisible();
-  for (let i = 0; i < 12; i++) await page.keyboard.press("Tab");
-  const focusInsideDialog = await page.evaluate(() => {
-    const active = document.activeElement;
-    return active instanceof Element && active.closest('[role="dialog"]') !== null;
-  });
-  expect(focusInsideDialog).toBe(true);
+  await head.getByRole("link", { name: /^Settings/ }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(head.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
+  await expect(head.getByRole("link", { name: /^Settings/ })).toHaveCount(0);
+  await expect(page.getByTestId("bottom-nav").locator('[aria-current="page"]')).toHaveCount(0);
+  await head.getByRole("link", { name: "Back" }).click();
+  await expect(page).toHaveURL(/\/backups$/);
 });
 
-test("a row of the More sheet opens its page and leaves the trigger filled", async ({ page }, testInfo) => {
-  test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the More trigger exists below the breakpoint");
+test("a page the bar does not hold opens from Settings", async ({ page }, testInfo) => {
+  test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the bar holds four destinations below the breakpoint");
   await bootWithoutServerLook(page);
-  const bar = page.getByTestId("bottom-nav");
-  const moreTrigger = bar.getByRole("button", { name: "More" });
-  await expect(moreTrigger).not.toHaveAttribute("aria-current", "true");
-
-  await moreTrigger.click();
-  await page.getByTestId("more-sheet").getByRole("link", { name: "Storage locations" }).click();
-  await expect(page).toHaveURL(/\/storage$/);
-  await expect(page.getByTestId("more-sheet")).toHaveCount(0);
-  // No bar slot is current on a page of the sheet, so the trigger is.
-  await expect(moreTrigger).toHaveAttribute("aria-current", "true");
-  await expect(bar.locator('a[aria-current="page"]')).toHaveCount(0);
-
-  await moreTrigger.click();
-  await expect(page.getByTestId("more-sheet").getByRole("link", { name: "Storage locations" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await page.locator(".glim-page-head").getByRole("link", { name: /^Settings/ }).click();
+  await page.locator('.glim-settings-nav a[href="/anomalies"]').click();
+  await expect(page).toHaveURL(/\/anomalies$/);
+  await page.locator(".glim-page-head").getByRole("link", { name: "Back" }).click();
+  await expect(page).toHaveURL(/\/settings$/);
 });
 
 test("the sidebar lists the navigation in order, with Settings at the foot", async ({ page }, testInfo) => {
@@ -297,43 +240,14 @@ test("the bar's count on Overview is grey and takes the fill's ink on the curren
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
-test("the More pills stand at the end edge, straight above the bar", async ({ page }, testInfo) => {
-  test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the More trigger exists below the breakpoint");
-  await bootWithoutServerLook(page);
-  const bar = page.getByTestId("bottom-nav");
-  await bar.getByRole("button", { name: "More" }).click();
-  const column = page.getByTestId("more-sheet");
-  await expect(column).toBeVisible();
-  // The pills rise in from 90%, so measure them once they have landed.
-  await settle(page);
-
-  const geometry = await column.evaluate((el) => {
-    const pills = [...el.children].map((pill) => pill.getBoundingClientRect());
-    const bar = document.querySelector('[data-testid="bottom-nav"]')!.getBoundingClientRect();
-    return {
-      heights: pills.map((r) => r.height),
-      gaps: pills.slice(1).map((r, i) => r.top - pills[i].bottom),
-      end: innerWidth - Math.max(...pills.map((r) => r.right)),
-      above: bar.top - pills[pills.length - 1].bottom,
-    };
-  });
-  for (const h of geometry.heights) expect(h, "a pill is 48px high").toBeCloseTo(48, 0);
-  for (const gap of geometry.gaps) expect(gap, "pills are 10px apart").toBeCloseTo(10, 0);
-  expect(geometry.end, "the column hugs the end edge").toBeLessThanOrEqual(16.5);
-  expect(geometry.above, "the last pill stands on the bar, not over it").toBeGreaterThanOrEqual(0);
-});
-
 test("sign-out parity: the fresh DB shows the row on neither chrome surface", async ({ page }, testInfo) => {
   await bootWithoutServerLook(page);
   if (MOBILE_PROJECTS.has(testInfo.project.name)) {
-    // Mobile: open the sheet: with auth disabled the sign-out row must not
-    // exist inside it (the emptiness-adjacent half of the same gate).
-    await page.getByTestId("bottom-nav").getByRole("button", { name: "More" }).click();
-    await expect(page.getByTestId("more-sheet")).toBeVisible();
+    await page.goto("/settings");
+    await expect(page.locator(".glim-settings-nav").first()).toBeVisible();
+  } else {
+    await expect(page.getByTestId("desktop-sidebar")).toBeVisible();
   }
-  // Both surfaces: zero "Sign out" controls anywhere in the page, the
-  // desktop footer's gate and the sheet's gate resolve identically on this
-  // environment (authEnabled=false).
   await expect(page.getByRole("button", { name: /sign out/i })).toHaveCount(0);
 });
 

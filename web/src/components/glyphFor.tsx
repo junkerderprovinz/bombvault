@@ -79,6 +79,8 @@ const RULES: Rule[] = [
   [/^(turnOff|block)$/, () => <IconShieldOff />],
   [/^delete$/, () => <IconTrash />],
   [/^add$/, () => <IconAdd />],
+  // The way in on GlimStone's instance and app cards.
+  [/^open$/, () => <IconEye />],
   // The buttons of the Version and Components cards, by the keys GlimStone
   // gives them, before "check" and "update" fall to the general rules.
   [/^version\.whatsNew$/, () => <IconWhatsNew />],

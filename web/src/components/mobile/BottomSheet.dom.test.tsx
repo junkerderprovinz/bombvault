@@ -48,8 +48,6 @@ function SheetHarness({
           onClose();
           setOpen(false);
         }}
-        // The production sheet title, taken straight from the en table: the
-        // same single nav.more key the More trigger uses.
         title={en["nav.more"]}
       >
         <button>body one</button>
@@ -321,7 +319,7 @@ describe("BottomSheet extensions", () => {
   afterEach(cleanup);
 
   it("keeps the capped panel by default and switches to h-dvh only with fullHeight", () => {
-    // Default (MoreSheet's mount): the 85dvh cap, never the full-height class.
+    // Default: the 85dvh cap, never the full-height class.
     const { unmount } = render(<PropsHarness sheetProps={{}} />);
     let panel = screen.getByRole("dialog");
     expect(panel.className).toContain("max-h-[85dvh]");

@@ -105,7 +105,7 @@ describe("Sidebar renders exactly the navigation registry", () => {
     }
   });
 
-  it("has no search row, the keyboard and the More sheet open the search", () => {
+  it("has no search row, the keyboard opens the search", () => {
     const { container } = render(
       <MemoryRouter initialEntries={["/"]}>
         <I18nProvider>

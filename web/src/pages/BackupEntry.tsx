@@ -164,7 +164,7 @@ function Loaded({
 
   return (
     <>
-      <PageTitle>{name}</PageTitle>
+      <PageTitle back={ENTRY_LIST_PATH}>{name}</PageTitle>
       <div className="flex flex-col gap-3">
         <EntryHead
           back={<Back />}
@@ -281,7 +281,7 @@ function EntryView({ kind, entryKey }: { kind: EntryKind; entryKey: string }) {
   }
   return (
     <>
-      <PageTitle>{t("backups.title")}</PageTitle>
+      <PageTitle back={ENTRY_LIST_PATH}>{t("backups.title")}</PageTitle>
       <Back />
       {status === "missing" ? (
         <p className="text-sm text-stone-textSub">{t("entry.missing")}</p>
@@ -308,7 +308,7 @@ export function BackupEntryPage() {
         <EntryView key={`${kind}:${id}`} kind={kind} entryKey={id} />
       ) : (
         <>
-          <PageTitle>{t("backups.title")}</PageTitle>
+          <PageTitle back={ENTRY_LIST_PATH}>{t("backups.title")}</PageTitle>
           <Back />
           <p className="text-sm text-stone-textSub">{t("entry.missing")}</p>
         </>

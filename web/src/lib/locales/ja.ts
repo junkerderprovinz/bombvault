@@ -2994,7 +2994,6 @@ const ja: Partial<Translations> = {
   "instances.lastSeen": "最終確認: {time}",
   "instances.thisInstance": "このインスタンス",
   "instances.kindZfs": "ZFS サーバー",
-  "instances.kindApp": "アプリ",
   "instances.open": "開く",
   "instances.remoteTitle": "リモートコントロール: {name}",
   "instances.remoteOpening": "開いています…",
@@ -6105,7 +6104,6 @@ const ja: Partial<Translations> = {
   "rescue.pin.go": "開く",
   "overview.nodes.title": "ノード",
   "overview.nodes.hint": "このインスタンスがバックアップに使うサーバーと、そのバックアップの状況です。",
-  "overview.nodes.none": "ノードはまだありません",
   // Sign-in
   "signin.address.cleared": "アドレスを削除しました。",
   "signin.address.hint": "外部から BombVault にアクセスするためのアドレスで、たとえば https://backup.example のような形です。パスキーはこのアドレスでのみ使え、ログインサービスもここへ戻してくれます。自分のネットワーク内だけで BombVault を使う間は、空欄のままで構いません。",

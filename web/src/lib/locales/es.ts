@@ -3001,7 +3001,6 @@ const es: Partial<Translations> = {
   "instances.lastSeen": "Última conexión {time}",
   "instances.thisInstance": "Esta instancia",
   "instances.kindZfs": "Servidor ZFS",
-  "instances.kindApp": "App",
   "instances.open": "Abrir",
   "instances.remoteTitle": "Control remoto: {name}",
   "instances.remoteOpening": "Abriendo…",
@@ -6113,7 +6112,6 @@ const es: Partial<Translations> = {
   "rescue.pin.go": "Abrir",
   "overview.nodes.title": "Nodos",
   "overview.nodes.hint": "Los servidores a través de los que hace copias esta instancia, y cómo van sus copias.",
-  "overview.nodes.none": "Aún no hay nodos",
   // Sign-in
   "signin.address.cleared": "Dirección eliminada.",
   "signin.address.hint": "Donde llegas a BombVault desde fuera, por ejemplo https://backup.example. Las llaves de acceso solo funcionan en esta dirección, y un servicio de inicio de sesión te devuelve aquí. Déjala vacía mientras solo uses BombVault en tu propia red.",

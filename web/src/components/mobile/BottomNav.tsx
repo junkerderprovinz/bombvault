@@ -1,103 +1,32 @@
-// BottomNav; the mobile bottom bar.
+// BottomNav is the phone's bottom bar, the counterpart of the desktop Sidebar.
+// Layout mounts exactly one of the two.
 //
-// Below the 48rem breakpoint this is the desktop Sidebar's counterpart, and
-// Layout mounts exactly one of the two (the one chrome switch). The bar is a
-// normal-flow flex sibling of the `bv-main` scroller; never `position:
-// fixed`: a fixed bar is an overlay the scroller ignores, which is exactly
-// how content ends up hidden under chrome on a resizing viewport. As a
-// shrink-0 sibling, the browser's own layout reserves the bar's height and
-// the scroller ends above it by construction, in both orientations and under
-// the Android keyboard's viewport resize.
-//
-// The bar reads as a card, in the same language as the desktop rail: the
-// <nav> host is transparent and reserves the full bar height from the screen
-// edge, and the surface itself is a rounded sidebar-token card inset from
-// all four edges; horizontal insets are the fixed gutter widened by the
-// left/right safe areas, and the bottom gutter sits above the bottom safe
-// area. Separation from the page comes from shade alone (the app's ground
-// token shows around the card); no border, ring or hairline anywhere on the
-// bar, because surfaces in this app are separated by tint, never by lines.
+// The bar is a normal-flow flex sibling of the `bv-main` scroller and never
+// `position: fixed`. A fixed bar is an overlay the scroller ignores, so content
+// would end up under it on a resizing viewport. As a shrink-0 sibling it keeps
+// its own height, in both orientations and under the Android keyboard.
 //
 // The slots come from the navigation registry (lib/navModel.ts), which the
-// sidebar renders from as well: Overview, Backups, Restore and Settings, in
-// the sidebar's order. The fifth slot is the More trigger, which opens the
-// MoreSheet with every other phone entry.
-//
-// The More trigger is always there. Its sheet always lists the storage
-// locations, so there is no empty sheet to hide it for. It announces itself as
-// a disclosure that opens a dialog and reads as active while the current page
-// belongs to one of the sheet's entries, so someone on such a page still sees
-// where they are.
+// sidebar renders from as well, four at most. Everything else a phone reaches
+// opens from Settings, whose gear stands in the page's head.
 //
 // The bar shows glyphs only, at every width and whatever the label settings
-// say: a fifth of a phone holds no page name in German, Greek or a dozen other
-// languages, and a bar that switched by language would look different on the
-// same phone. Each slot's word is its aria-label and opens the tip bubble. The
-// bar's own height is the static h-14.
-//
-// Colour engine: every slot carries `glim-hue` + `hueVars(i)`
-// exactly like a Sidebar row; position i being the slot's own rank among
-// the slots actually rendered, so hiding a gated slot shifts later slots
-// the same way a hidden Sidebar tab does. The active slot adds
-// `glim-active` and fills with the accent edge to edge, and the glyph
-// takes the ink paired to that fill via
-// ordinary currentColor inheritance; resting slots stay tinted by their own
-// hue. Accent-coloured text on the bar ground reads as a link, not as a
-// selection; filled is how this language says "selected" (anchored on
-// .glim-coin-tile.glim-active in index.css). Status colors never touch
-// controls; tokens only, no hex.
-//
-// Overview carries the count of what needs the person, in grey: the bar keeps
-// colour for the tab that is current.
-//
-// While a critical or warning finding is open, a dot in its tone sits on the
-// More trigger's glyph: the Anomalies row and its count live in the sheet, and
-// without the dot a phone would hide them one tap away. The count itself is
-// the sheet's, so the dot stays out of the accessibility tree.
-//
-// Tap-on-active: tapping the already-active destination scrolls the scroller
-// back to the top instead of navigating; and the navigation is actively
-// suppressed (preventDefault before react-router's own handler, see
-// tapDestination), not merely followed by a scroll, so the tap never stacks a
-// duplicate history entry. The scroller is Layout's <main id="bv-main">, so
-// the mechanism is passed down from Layout as a prop and nothing here queries
-// the DOM for it.
-import { useState, type CSSProperties, type MouseEvent } from "react";
+// say: a quarter of a phone holds no page name in German, Greek or a dozen
+// other languages. Each slot's word is its aria-label and opens the tip bubble.
+import type { CSSProperties, MouseEvent } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import type { Settings } from "../../lib/api";
 import { useT } from "../../lib/i18n";
-import { barDestinations, moreDestinations, onDestination, type NavDestination } from "../../lib/navModel";
+import { barDestinations, onDestination, type NavDestination } from "../../lib/navModel";
 import { useNavHost } from "../../lib/usePlatform";
 import { useNavCounts, type NavCount as Count } from "../../lib/navCounts";
-import { useNavPins } from "../../lib/navPins";
 import { hueVars } from "../../lib/appearance";
 import { useLogoBursting } from "../../lib/useLogoHold";
 import { useTipBubble } from "../../lib/useTipBubble";
-import { IconMore } from "../navGlyphs";
 import { NavCount } from "../NavCount";
-import { MoreSheet } from "./MoreSheet";
 
-export interface BottomNavProps {
-  /** Already-loaded settings, owned by Layout; the chrome performs no
-   *  fetches of its own; both surfaces derive from the one registry
-   *  synchronously (no loading state exists). */
-  settings: Settings | null;
-  /** Whether a login password exists. Gates the sign-out row inside the
-   *  sheet, exactly like the desktop Sidebar footer. */
-  authEnabled: boolean;
-  /** The page came through the relay; the sheet then says how the phone is
-   *  signed in in place of the sign-out row. */
-  relayed?: boolean;
-  /** Layout's tap-on-active scroll (the scroller is Layout's
-   *  <main id="bv-main">); passed on to the sheet's rows too. */
-  scrollMainToTop: () => void;
-}
-
-// One bar slot, destination or More trigger alike: the glyph box centred in the
-// full 56px (h-14) row, which is the touch target and sits comfortably over the
-// 44px floor. The press scale reads the motion-engine token, so the app's
-// motion levels govern it (--motion-press-scale is 1 at "off": no scale at
-// all there).
+// One bar slot: the glyph box centred in the full 56px (h-14) row, which is the
+// touch target. The press scale reads the motion-engine token, so the app's
+// motion levels govern it.
 const slotBase =
   "glim-bar-slot flex min-w-11 items-center justify-center px-0.75 motion-safe:active:scale-[var(--motion-press-scale)]";
 
@@ -110,34 +39,17 @@ function barVars(i: number): CSSProperties {
   return { ...hueVars(i), "--rail-i": i, "--rail-dir": i % 2 ? -1 : 1 } as CSSProperties;
 }
 
-export function BottomNav({ settings, authEnabled, relayed = false, scrollMainToTop }: BottomNavProps) {
+export function BottomNav({ scrollMainToTop }: { scrollMainToTop: () => void }) {
   const { t } = useT();
   const location = useLocation();
-  // The sheet belongs to the page it was opened on, so any way of leaving
-  // that page closes it.
-  const [moreOpenOn, setMoreOpenOn] = useState<string | null>(null);
-  const moreOpen = moreOpenOn === location.pathname;
-  const pins = useNavPins(settings);
-  const desktop = useNavHost();
-  const slots = barDestinations(settings, pins, desktop);
+  const slots = barDestinations(useNavHost());
   const counts = useNavCounts();
-  // The trigger is filled for the pages its sheet leads to, including the
-  // pages below them, which is what NavLink does for the slots.
-  const moreActive = moreDestinations(settings, pins, desktop).some((d) => onDestination(location.pathname, d));
-  const moreTip = useTipBubble(t("nav.more"));
-  const anomalyDot = (settings?.anomalyEnabled ?? false) && counts.anomalies.value > 0;
   const quaking = useLogoBursting();
 
-  // NavLink's onClick fires before react-router's own Link handler, and Link
-  // checks event.defaultPrevented before navigating (verified against the
-  // installed react-router: `if (onClick) onClick(event); if
-  // (!event.defaultPrevented) internalOnClick(event);`). So the current
-  // location still equals the slot's route exactly when this tap is a
-  // tap-on-active, and preventDefault() there suppresses the navigation;
-  // without it every tap on the already-active slot also pushes a duplicate
-  // history entry (react-router has no same-location dedup), and the first
-  // Android back-gesture appears to do nothing while the second leaves the
-  // app: the broken-back-button read this contract exists to prevent.
+  // NavLink's onClick runs before react-router's own handler, which leaves a
+  // prevented event alone. Without the preventDefault a tap on the current slot
+  // would push a duplicate history entry, and the first Back would seem to do
+  // nothing.
   const tapDestination = (e: MouseEvent, to: string) => {
     if (location.pathname === to) {
       e.preventDefault();
@@ -189,56 +101,8 @@ export function BottomNav({ settings, authEnabled, relayed = false, scrollMainTo
               onTap={(e) => tapDestination(e, d.to)}
             />
           ))}
-          {/* The More trigger: a disclosure that opens a dialog, so it
-              announces haspopup/expanded; its hue position follows the
-              enabled destination slots, exactly like the rail's own counter.
-              Its name lives in the aria-label and opens the same tip bubble
-              the sidebar's rows use; the native title is the mechanism
-              useTipBubble exists to replace. */}
-          <button
-            type="button"
-            ref={moreTip.ref}
-            data-new-way="more"
-            onClick={() => setMoreOpenOn(location.pathname)}
-            aria-label={t("nav.more")}
-            aria-describedby={moreTip.describedBy}
-            {...moreTip.handlers}
-            aria-haspopup="dialog"
-            aria-expanded={moreOpen}
-            // The destination slots get "where am I" from NavLink's
-            // aria-current; this one is a disclosure rather than a link to the
-            // page, so it says "true" instead of "page". Without it the fill
-            // is the only signal, and a screen reader or forced-colors user
-            // has none.
-            aria-current={moreActive ? "true" : undefined}
-            className={`${slotBase} rounded-control glim-hue glim-hue-icon ${moreActive ? "bg-accent text-accentContrast glim-active" : "text-stone-textMuted"}`}
-            style={barVars(slots.length)}
-          >
-            {/* The 16px generated glyph scales up to the box, the same
-                scaling the rail applies. */}
-            <span className={glyphBox}>
-              <IconMore />
-              {anomalyDot && (
-                <span
-                  data-testid="more-anomaly-dot"
-                  aria-hidden="true"
-                  className={`absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full ${counts.anomalies.tone === "fail" ? "bg-statusFailSolid" : "bg-statusWarnSolid"}`}
-                />
-              )}
-            </span>
-          </button>
-          {moreTip.bubble}
         </div>
       </div>
-      <MoreSheet
-        open={moreOpen}
-        onClose={() => setMoreOpenOn(null)}
-        settings={settings}
-        authEnabled={authEnabled}
-        relayed={relayed}
-        scrollMainToTop={scrollMainToTop}
-        hueOffset={slots.length + 1}
-      />
     </nav>
   );
 }

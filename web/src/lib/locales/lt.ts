@@ -1771,7 +1771,6 @@ const lt: Partial<Translations> = {
   "instances.lastSeen": "Paskutinį kartą matyta {time}",
   "instances.thisInstance": "Šis egzempliorius",
   "instances.kindZfs": "ZFS serveris",
-  "instances.kindApp": "Programa",
   "instances.open": "Atidaryti",
   "instances.remoteTitle": "Nuotolinis valdymas: {name}",
   "instances.remoteOpening": "Atidaroma…",
@@ -6124,7 +6123,6 @@ const lt: Partial<Translations> = {
   "rescue.pin.go": "Atidaryti",
   "overview.nodes.title": "Mazgai",
   "overview.nodes.hint": "Serveriai, per kuriuos šis egzempliorius daro atsargines kopijas, ir kaip joms sekasi.",
-  "overview.nodes.none": "Mazgų dar nėra",
   // Sign-in
   "signin.address.cleared": "Adresas pašalintas.",
   "signin.address.hint": "Adresas, kuriuo pasieki BombVault iš išorės, pavyzdžiui, https://backup.example. Prieigos raktai veikia tik šiuo adresu, o prisijungimo paslauga grąžina tave čia. Palik lauką tuščią, kol BombVault naudoji tik savo tinkle.",

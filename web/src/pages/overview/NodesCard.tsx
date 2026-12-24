@@ -1,47 +1,55 @@
-import { EmptyState } from "@glimstone/react/EmptyState";
+import { StatusSummary, type StatusNeed } from "@glimstone/react/StatusSummary";
+import { useNavigate } from "react-router-dom";
+
+import { IconEye } from "../../components/glyphs";
+import { IconFleet } from "../../components/navGlyphs";
 import type { NodeView } from "../../lib/api";
 import type { useT } from "../../lib/i18n";
-import { relativeTime } from "../../lib/reltime";
-import { isAdopted } from "../../lib/useNodes";
-import { Figure } from "../instances/InstanceCard";
-import { NodeBadge } from "../instances/NodeCards";
+import { isAdopted, isComputer, isPlanned } from "../../lib/useNodes";
 import { Card } from "./Card";
-import { EmptyArt } from "../../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
-/** NodesCard shows each node at a glance: whether it is there, when its last
- *  backup finished, and what is failing or unusual on it. */
+/** NodesCard sums up the nodes in one sentence and names those that need a
+ *  look. Their cards stand on the Instances page, where each count leads. */
 export function NodesCard({ t, hueIndex, nodes }: { t: T; hueIndex?: number; nodes: NodeView[] }) {
+  const navigate = useNavigate();
+  const failing = nodes.filter((n) => n.failures > 0);
+  const unusual = nodes.filter((n) => n.anomalies > 0);
+  // A computer that is switched off is no fault.
+  const away = nodes.filter((n) => isAdopted(n) && !n.online && !isComputer(n));
+  // Of a node that plans itself nobody here knows whether a backup is due.
+  const waiting = nodes.some((n) => isPlanned(n) && !n.lastBackup);
+
+  const open = () => navigate("/instances");
+  const need = (tone: StatusNeed["tone"], count: number, what: string, on: NodeView[]): StatusNeed => ({
+    tone,
+    count,
+    label: `${what}: ${on.map((n) => n.name).join(", ")}`,
+    action: { label: t("runsBand.show"), labelKey: "runsBand.show", glyph: <IconEye />, onClick: open },
+  });
+  const total = (of: (n: NodeView) => number, on: NodeView[]) => on.reduce((sum, n) => sum + of(n), 0);
+  const needs = [
+    need("fail", total((n) => n.failures, failing), t("dashboard.statErrors"), failing),
+    need("warn", total((n) => n.anomalies, unusual), t("nav.anomalies"), unusual),
+    need("warn", away.length, t("instances.inactive"), away),
+  ];
+  const wants = needs.some((n) => n.count > 0);
+  const title = wants ? "overview.needs.title" : waiting ? "backups.status.waiting" : "overview.head.allGood";
+
   return (
     <Card title={t("overview.nodes.title")} hint={t("overview.nodes.hint")} hueIndex={hueIndex}>
-      {nodes.length === 0 ? (
-        <EmptyState nested glyph={<EmptyArt name="connections" />} title={t("overview.nodes.none")} />
-      ) : (
-        <ul data-testid="overview-nodes" data-new="overview-nodes" className="flex flex-col divide-y divide-stone-border/60">
-          {nodes.map((node) => {
-            const away = isAdopted(node) && !node.online;
-            return (
-              <li key={node.id} data-node={node.id} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
-                <div className="flex flex-wrap items-start gap-x-2.5 gap-y-1.5">
-                  <span className="min-w-0 max-w-full font-medium text-stone-text wrap-anywhere">{node.name}</span>
-                  <span className="ms-auto">
-                    <NodeBadge node={node} />
-                  </span>
-                </div>
-                {away && node.lastSeen && (
-                  <p className="text-xs text-stone-textMuted">{t("instances.lastSeen").replace("{time}", () => relativeTime(t, node.lastSeen!))}</p>
-                )}
-                <div className="flex flex-wrap items-baseline gap-x-7 gap-y-3">
-                  <Figure value={node.lastBackup ? relativeTime(t, node.lastBackup) : t("containers.never")} label={t("containers.lastBackup")} />
-                  <Figure value={<span className={node.failures > 0 ? "text-statusFail" : undefined}>{node.failures}</span>} label={t("dashboard.statErrors")} />
-                  <Figure value={<span className={node.anomalies > 0 ? "text-statusWarn" : undefined}>{node.anomalies}</span>} label={t("nav.anomalies")} />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <div data-testid="overview-nodes" data-new="overview-nodes">
+        <StatusSummary
+          tone={failing.length > 0 ? "fail" : wants || waiting ? "warn" : "ok"}
+          title={t(title)}
+          detail={`${t("instances.connected")}: ${nodes.filter((n) => n.online).length} / ${nodes.length}`}
+          action={{ label: t("instances.title"), labelKey: "instances.title", glyph: <IconFleet />, onClick: open }}
+          needs={needs}
+          // The card around it is the surface, so the list draws none of its own.
+          className="[&_.glim-status-summary-needs]:border-0! [&_.glim-status-summary-needs]:bg-transparent! [&_.glim-status-summary-needs]:p-0! [&_.glim-status-summary-needs]:shadow-none!"
+        />
+      </div>
     </Card>
   );
 }

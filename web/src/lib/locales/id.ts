@@ -1771,7 +1771,6 @@ const id: Partial<Translations> = {
   "instances.lastSeen": "Terakhir terlihat {time}",
   "instances.thisInstance": "Instance ini",
   "instances.kindZfs": "Server ZFS",
-  "instances.kindApp": "Aplikasi",
   "instances.open": "Buka",
   "instances.remoteTitle": "Kendali jarak jauh: {name}",
   "instances.remoteOpening": "Membuka…",
@@ -6124,7 +6123,6 @@ const id: Partial<Translations> = {
   "desktop.joinIntro": "Masukkan dua belas kata dari BombVault di server Anda. Folder dan jadwal tetap seperti sekarang sampai Anda membiarkan server merencanakan komputer ini.",
   "overview.nodes.title": "Node",
   "overview.nodes.hint": "Server tempat instance ini mencadangkan, dan bagaimana kabar cadangannya.",
-  "overview.nodes.none": "Belum ada node",
   // Sign-in
   "signin.address.cleared": "Alamat dihapus.",
   "signin.address.hint": "Alamat tempat Anda membuka BombVault dari luar, misalnya https://backup.example. Kunci sandi hanya berfungsi di alamat ini, dan layanan masuk mengirim Anda kembali ke sini. Biarkan kosong selama Anda hanya memakai BombVault di jaringan Anda sendiri.",

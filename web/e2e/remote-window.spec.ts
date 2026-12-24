@@ -73,11 +73,11 @@ test("a window moves between pages and back without loading again", async ({ pag
   expect(loads()).toBe(1);
 });
 
-test("Back closes the menu of a window and stays on its page", async ({ page }, testInfo) => {
-  test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "the menu is a sheet on phones only");
+test("Back closes the search of a window and stays on its page", async ({ page }, testInfo) => {
+  test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "the search stands in the page's head on phones only");
   const { inside } = await openWindow(page);
   await inside.getByRole("link", { name: "Backups", exact: true }).first().click();
-  await inside.getByTestId("bottom-nav").getByRole("button", { name: "More" }).click();
+  await inside.locator(".glim-page-head").getByRole("button", { name: "Quick search" }).click();
   await expect(inside.getByRole("dialog")).toBeVisible();
   await back(inside);
   await expect(inside.getByRole("dialog")).toHaveCount(0);

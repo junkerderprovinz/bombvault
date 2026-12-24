@@ -127,7 +127,7 @@ test("the logo held until it goes off comes back once the debris has settled", a
   await stageOverview(page, 390);
   await openOverview(page);
 
-  const logo = page.locator("#bv-main img.glim-logo-img");
+  const logo = page.locator("#bv-main .glim-page-head img.glim-logo-img");
   const burst = page.locator("canvas.glim-logo-burst");
   const box = (await logo.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -160,10 +160,9 @@ test("inside the app the server's name stands behind an arrow back to the app", 
   await openOverview(page);
 
   await expect(page.getByText("BV-RC", { exact: true })).toBeVisible();
-  const back = page.getByRole("button", { name: "Back to the app's overview" });
+  const back = page.locator(".glim-page-head").getByLabel("Back to the app's overview");
   await expect(back).toBeVisible();
-  // The finger's target is the button's invisible margin, not its drawn edge.
-  expect(await back.evaluate((el) => parseFloat(getComputedStyle(el, "::before").height))).toBeGreaterThanOrEqual(44);
+  expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
 
   await back.click();
@@ -172,7 +171,7 @@ test("inside the app the server's name stands behind an arrow back to the app", 
     .toEqual({ op: "home" });
 });
 
-test("inside the app the logo is as tall as the arrow beside it and centred on it", async ({ page }, testInfo) => {
+test("inside the app a long server name gives way on one line beside the arrow", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the name over the overview is the phone's");
   await page.addInitScript(() => {
     Object.assign(window, {
@@ -183,16 +182,10 @@ test("inside the app the logo is as tall as the arrow beside it and centred on i
   await stageOverview(page, 360, { instanceName: server, lang: "en" });
   await openOverview(page);
 
-  const back = page.getByRole("button", { name: "Back to the app's overview" });
-  const logo = page.locator("#bv-main img.glim-logo-img");
-  const name = page.getByText(server, { exact: true });
+  const back = page.locator(".glim-page-head").getByLabel("Back to the app's overview");
+  const name = page.getByRole("heading", { level: 1, name: server });
   await expect(back).toBeVisible();
   const arrow = (await back.boundingBox())!;
-  const mark = (await logo.boundingBox())!;
-  expect(Math.abs(mark.height - arrow.height), `logo ${mark.height}px beside an arrow of ${arrow.height}px`).toBeLessThanOrEqual(1);
-  expect(Math.abs(mark.y + mark.height / 2 - (arrow.y + arrow.height / 2))).toBeLessThanOrEqual(1);
-
-  // A long name gives way on one line rather than pushing the row wider.
   const label = (await name.boundingBox())!;
   expect(Math.abs(label.y + label.height / 2 - (arrow.y + arrow.height / 2))).toBeLessThanOrEqual(1);
   expect(await name.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);

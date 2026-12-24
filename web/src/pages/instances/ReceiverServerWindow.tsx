@@ -35,7 +35,6 @@ import { InstanceWindow } from "./InstanceWindow";
 import { SharedUpkeepSection } from "./SharedUpkeepSection";
 import { dateLocale } from "../../lib/dateLocale";
 import { nodeAddressProblem } from "../../lib/nodeAddress";
-import { EmptyArt } from "../../components/emptyArt";
 
 type T = ReturnType<typeof useT>["t"];
 
@@ -337,7 +336,7 @@ export function ReceiverServerWindow({
               <InfoBubble tip={t(alone ? "receiver.server.loginsTipNodes" : "receiver.server.loginsTip")} />
             </span>
             {server.logins.length === 0 && (
-              <EmptyState nested glyph={<EmptyArt name="connections" />} title={t(alone ? "receiver.server.noLoginsNodes" : "receiver.server.noLogins")} />
+              <EmptyState nested art="empty-connections" title={t(alone ? "receiver.server.noLoginsNodes" : "receiver.server.noLogins")} />
             )}
             {server.logins.length > 0 && (
               <Rows as="ul">

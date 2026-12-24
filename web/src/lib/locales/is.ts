@@ -1771,7 +1771,6 @@ const is: Partial<Translations> = {
   "instances.lastSeen": "Síðast séð {time}",
   "instances.thisInstance": "Þetta tilvik",
   "instances.kindZfs": "ZFS-þjónn",
-  "instances.kindApp": "App",
   "instances.open": "Opna",
   "instances.remoteTitle": "Fjarstýring: {name}",
   "instances.remoteOpening": "Opna…",
@@ -6124,7 +6123,6 @@ const is: Partial<Translations> = {
   "rescue.pin.go": "Opna",
   "overview.nodes.title": "Hnútar",
   "overview.nodes.hint": "Þjónarnir sem þetta tilvik tekur afrit í gegnum, og hvernig afritunin þeirra gengur.",
-  "overview.nodes.none": "Engir hnútar enn",
   // Sign-in
   "signin.address.cleared": "Heimilisfang fjarlægt.",
   "signin.address.hint": "Heimilisfangið þar sem þú nærð í BombVault utan frá, til dæmis https://backup.example. Aðgangslyklar virka aðeins á þessu heimilisfangi og innskráningarþjónusta sendir þig hingað aftur. Skildu reitinn eftir auðan á meðan þú notar BombVault aðeins á þínu eigin neti.",

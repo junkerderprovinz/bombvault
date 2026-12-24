@@ -3001,7 +3001,6 @@ const pl: Partial<Translations> = {
   "instances.lastSeen": "Ostatnio widziane {time}",
   "instances.thisInstance": "Ta instancja",
   "instances.kindZfs": "Serwer ZFS",
-  "instances.kindApp": "Aplikacja",
   "instances.open": "Otwórz",
   "instances.remoteTitle": "Zdalne sterowanie: {name}",
   "instances.remoteOpening": "Otwieranie…",
@@ -6113,7 +6112,6 @@ const pl: Partial<Translations> = {
   "desktop.joinIntro": "Wpisz dwanaście słów z BombVault na swoim serwerze. Foldery i harmonogram zostają bez zmian, dopóki nie pozwolisz serwerowi planować tego komputera.",
   "overview.nodes.title": "Węzły",
   "overview.nodes.hint": "Serwery, przez które ta instancja robi kopie zapasowe, i jak idą ich kopie.",
-  "overview.nodes.none": "Nie ma jeszcze węzłów",
   // Sign-in
   "signin.address.cleared": "Adres usunięty.",
   "signin.address.hint": "Adres, pod którym docierasz do BombVaulta z zewnątrz, na przykład https://backup.example. Klucze dostępu działają tylko pod tym adresem, a usługa logowania odsyła cię właśnie tutaj. Zostaw pole puste, dopóki używasz BombVaulta tylko we własnej sieci.",

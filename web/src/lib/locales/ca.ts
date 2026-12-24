@@ -1771,7 +1771,6 @@ const ca: Partial<Translations> = {
   "instances.lastSeen": "Última connexió {time}",
   "instances.thisInstance": "Aquesta instància",
   "instances.kindZfs": "Servidor ZFS",
-  "instances.kindApp": "App",
   "instances.open": "Obre",
   "instances.remoteTitle": "Control remot: {name}",
   "instances.remoteOpening": "S'està obrint…",
@@ -6125,7 +6124,6 @@ const ca: Partial<Translations> = {
   "rescue.pin.go": "Obre",
   "overview.nodes.title": "Nodes",
   "overview.nodes.hint": "Els servidors a través dels quals fa còpies aquesta instància, i com van les seves còpies.",
-  "overview.nodes.none": "Encara no hi ha cap node",
   // Sign-in
   "signin.address.cleared": "Adreça eliminada.",
   "signin.address.hint": "On arribeu a BombVault des de fora, per exemple https://backup.example. Les claus d'accés només funcionen en aquesta adreça, i un servei d'inici de sessió us torna aquí. Deixeu-la buida mentre només feu servir BombVault a la vostra pròpia xarxa.",

@@ -3003,7 +3003,6 @@ const pt: Partial<Translations> = {
   "instances.lastSeen": "Última ligação {time}",
   "instances.thisInstance": "Esta instância",
   "instances.kindZfs": "Servidor ZFS",
-  "instances.kindApp": "App",
   "instances.open": "Abrir",
   "instances.remoteTitle": "Controlo remoto: {name}",
   "instances.remoteOpening": "A abrir…",
@@ -6115,7 +6114,6 @@ const pt: Partial<Translations> = {
   "desktop.joinIntro": "Introduz as doze palavras do BombVault no teu servidor. As pastas e o agendamento ficam como estão até deixares o servidor planear este computador.",
   "overview.nodes.title": "Nós",
   "overview.nodes.hint": "Os servidores através dos quais esta instância faz backups, e como estão a correr os backups deles.",
-  "overview.nodes.none": "Ainda não há nós",
   // Sign-in
   "signin.address.cleared": "Endereço removido.",
   "signin.address.hint": "O endereço onde chega ao BombVault a partir de fora, por exemplo https://backup.example. As chaves de acesso só funcionam neste endereço, e um serviço de início de sessão envia-o de volta para aqui. Deixe-o vazio enquanto usar o BombVault apenas na sua própria rede.",

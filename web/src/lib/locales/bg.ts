@@ -1771,7 +1771,6 @@ const bg: Partial<Translations> = {
   "instances.lastSeen": "Последно в мрежата {time}",
   "instances.thisInstance": "Тази инстанция",
   "instances.kindZfs": "ZFS сървър",
-  "instances.kindApp": "Приложение",
   "instances.open": "Отвори",
   "instances.remoteTitle": "Отдалечено управление: {name}",
   "instances.remoteOpening": "Отваря се…",
@@ -6125,7 +6124,6 @@ const bg: Partial<Translations> = {
   "rescue.pin.go": "Отвори",
   "overview.nodes.title": "Възли",
   "overview.nodes.hint": "Сървърите, чрез които архивира тази инстанция, и как вървят архивите им.",
-  "overview.nodes.none": "Още няма възли",
   // Sign-in
   "signin.address.cleared": "Адресът е премахнат.",
   "signin.address.hint": "Адресът, на който достигате BombVault отвън, например https://backup.example. Ключовете за достъп работят само на този адрес, а услугата за вход ви връща тук. Оставете полето празно, докато използвате BombVault само в собствената си мрежа.",

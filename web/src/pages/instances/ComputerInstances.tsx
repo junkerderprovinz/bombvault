@@ -11,7 +11,7 @@ import { getGroup, getHealth, getStatus, type DomainStatus, type GroupMember, ty
 import { useT } from "../../lib/i18n";
 import { joinedServer, LeaveServerButton } from "../settings/pairing/DesktopServer";
 import { kindWord } from "./about";
-import { Facts, InstanceCard, ProtectionFigures, ThisInstanceBadge } from "./InstanceCard";
+import { CardGrid, InstanceCard, ThisInstanceBadge, useProtectionFigures } from "./InstanceCard";
 import { RouteBadge } from "./route";
 
 /** ServerCard is the server this computer joined, and who plans its backups. */
@@ -25,7 +25,7 @@ function ServerCard({ server, plans, onLeft, index }: { server: GroupMember; pla
       name={server.name}
       kind="member"
       caption={kind && t(kind)}
-      os={server.os}
+      system={server.os}
       badges={
         <>
           <RouteBadge member={server} size="large" />
@@ -34,7 +34,7 @@ function ServerCard({ server, plans, onLeft, index }: { server: GroupMember; pla
           </Badge>
         </>
       }
-      facts={<Facts items={[server.version]} />}
+      facts={[server.version]}
       actions={<LeaveServerButton onLeft={onLeft} />}
       index={index}
     >
@@ -77,26 +77,27 @@ export function ComputerInstances({ name }: { name: string }) {
   }, [read]);
 
   const server = joinedServer(group);
+  const figures = useProtectionFigures(domains);
 
   // The actions stand beside the cards rather than inside their block, so the
   // page shell carries them down to the foot of the window.
   return (
     <>
-      <div className="@container glim-content-fade">
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,36rem),1fr))] gap-4 @min-[73rem]:auto-rows-fr">
+      <div className="glim-content-fade">
+        <CardGrid title={t("instances.title")} hueIndex={0}>
           <InstanceCard
             cardKey="self"
             name={name || t("instances.thisInstance")}
             kind="self"
             caption={t("mcp.kindDesktop")}
-            os={health.os}
+            system={health.os}
             badges={<ThisInstanceBadge />}
-            facts={<Facts items={[health.version]} />}
-            figures={<ProtectionFigures domains={domains} />}
+            facts={[health.version]}
+            figures={figures}
             index={0}
           />
           {group && server && <ServerCard server={server} plans={!!group.plannedBy} onLeft={read} index={1} />}
-        </div>
+        </CardGrid>
       </div>
       <PageActions>
         <span data-new="instances-pair" className="flex">

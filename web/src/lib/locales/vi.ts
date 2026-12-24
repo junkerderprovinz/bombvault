@@ -2994,7 +2994,6 @@ const vi: Partial<Translations> = {
   "instances.lastSeen": "Thấy lần cuối {time}",
   "instances.thisInstance": "Phiên bản này",
   "instances.kindZfs": "Máy chủ ZFS",
-  "instances.kindApp": "Ứng dụng",
   "instances.open": "Mở",
   "instances.remoteTitle": "Điều khiển từ xa: {name}",
   "instances.remoteOpening": "Đang mở…",
@@ -6105,7 +6104,6 @@ const vi: Partial<Translations> = {
   "rescue.pin.go": "Mở",
   "overview.nodes.title": "Node",
   "overview.nodes.hint": "Các máy chủ mà phiên bản này dùng để sao lưu, và tình hình sao lưu của chúng.",
-  "overview.nodes.none": "Chưa có node nào",
   // Sign-in
   "signin.address.cleared": "Đã xóa địa chỉ.",
   "signin.address.hint": "Địa chỉ bạn dùng để vào BombVault từ bên ngoài, ví dụ https://backup.example. Khóa truy cập chỉ dùng được ở địa chỉ này, và dịch vụ đăng nhập sẽ đưa bạn quay lại đây. Hãy để trống nếu bạn chỉ dùng BombVault trong mạng của mình.",
