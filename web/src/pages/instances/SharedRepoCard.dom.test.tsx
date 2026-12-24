@@ -132,7 +132,7 @@ afterEach(() => {
 describe("SharedRepoCard", () => {
   it("sets up the shared repository from the form, with port 8001 to start from", async () => {
     await renderCard();
-    expect(screen.getByText(en["shared.intro"])).toBeTruthy();
+    expect(screen.getByText(en["shared.none"])).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: en["shared.setUp"] }));
     expect(screen.getByRole("dialog", { name: en["shared.setUp"] })).toBeTruthy();

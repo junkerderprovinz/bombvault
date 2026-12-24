@@ -2259,8 +2259,8 @@ export const en = {
 
   // Shared repository
   "shared.title": "Shared repository",
-  "shared.hint": "One repository the instances of your group copy into together. What they have in common is stored only once, so all of them need less room.",
-  "shared.intro": "Let the instances of your group copy into one repository on this server. They ask to join from their storage locations, and you say yes or no here. This server prunes it, and the others can only add.",
+  "shared.hint": "One repository the instances of your group copy into together. What they have in common is stored only once, so all of them need less room. They ask to join from their storage locations, and you say yes or no here. This server prunes it, and the others can only add.",
+  "shared.none": "No shared repository yet",
   "shared.setUp": "Set up shared repository",
   "shared.formIntro": "BombVault starts a second rest-server in append-only mode next to the receiving server and creates the repository there. It uses the receiving server's address for partners.",
   "shared.folder": "Folder for the shared repository",
@@ -5423,6 +5423,7 @@ export const en = {
   "whatsNew.phoneMessages": "With root, the phone app backs up SMS, calls and contacts too. A restore adds nothing twice.",
   "whatsNew.phonePlans": "On the phone you can make plans of your own for apps, folders or the whole phone. Single backups can be protected and carry a note.",
   "whatsNew.phoneNotices": "The phone tells you when a backup failed or is overdue. You can turn off each kind of notification.",
+  "whatsNew.phoneLayout": "On a phone the gear at the top right opens the settings, and storage locations have a place of their own in the bar.",
   "whatsNew.shizukuForks": "The phone app works with Shizuku and four of its forks. You choose yours under Settings, Access.",
   "whatsNew.speedUnit": "Speeds read in MB/s or in Mbit/s, as you like.",
   "whatsNew.moreAsButtons": "On a phone, More opens a column of buttons, one for each place.",
@@ -9010,8 +9011,8 @@ export const de: Translations = {
 
   // Gemeinsames Repository
   "shared.title": "Gemeinsames Repository",
-  "shared.hint": "Ein Repository, in das die Instanzen deiner Gruppe gemeinsam kopieren. Was sie gemeinsam haben, liegt nur einmal darin, deshalb brauchen alle weniger Platz.",
-  "shared.intro": "Lass die Instanzen deiner Gruppe in ein Repository auf diesem Server kopieren. Sie bitten von ihren Speicherorten aus um Beitritt, und du sagst hier Ja oder Nein. Dieser Server räumt auf, die anderen können nur hinzufügen.",
+  "shared.hint": "Ein Repository, in das die Instanzen deiner Gruppe gemeinsam kopieren. Was sie gemeinsam haben, liegt nur einmal darin, deshalb brauchen alle weniger Platz. Sie bitten von ihren Speicherorten aus um Beitritt, und du sagst hier Ja oder Nein. Dieser Server räumt auf, die anderen können nur hinzufügen.",
+  "shared.none": "Noch kein gemeinsames Repository",
   "shared.setUp": "Gemeinsames Repository einrichten",
   "shared.formIntro": "BombVault startet neben dem Empfangsserver einen zweiten rest-server im Append-only-Modus und legt dort das Repository an. Er nutzt die Adresse für Partner des Empfangsservers.",
   "shared.folder": "Ordner für das gemeinsame Repository",
@@ -12151,6 +12152,7 @@ export const de: Translations = {
   "whatsNew.phoneMessages": "Mit Root sichert die Handy-App auch SMS, Anrufe und Kontakte. Beim Zurückholen kommt nichts doppelt dazu.",
   "whatsNew.phonePlans": "Am Handy legst du eigene Pläne für Apps, Ordner oder das ganze Handy an. Einzelne Sicherungen lassen sich schützen und mit einer Notiz versehen.",
   "whatsNew.phoneNotices": "Das Handy meldet sich, wenn eine Sicherung fehlschlug oder überfällig ist. Jede Art von Benachrichtigung lässt sich abschalten.",
+  "whatsNew.phoneLayout": "Auf dem Handy öffnet das Zahnrad oben rechts die Einstellungen, und die Speicherorte haben einen eigenen Platz in der Leiste.",
   "whatsNew.shizukuForks": "Die Handy-App arbeitet mit Shizuku und vier Abspaltungen. Deine wählst du unter Einstellungen, Zugriff.",
   "whatsNew.speedUnit": "Geschwindigkeiten stehen in MB/s oder in Mbit/s da, wie du magst.",
   "whatsNew.moreAsButtons": "Auf dem Handy öffnet Mehr eine Säule aus Knöpfen, einen für jeden Ort.",

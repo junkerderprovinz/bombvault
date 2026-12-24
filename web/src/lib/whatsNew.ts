@@ -74,6 +74,7 @@ export const RELEASES: Release[] = [
       { id: "phone-messages", text: "whatsNew.phoneMessages" },
       { id: "phone-plans", text: "whatsNew.phonePlans" },
       { id: "phone-notices", text: "whatsNew.phoneNotices" },
+      { id: "phone-layout", text: "whatsNew.phoneLayout" },
       { id: "shizuku-forks", text: "whatsNew.shizukuForks" },
       {
         id: "speed-unit",
