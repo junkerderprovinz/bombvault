@@ -9,6 +9,7 @@ import { KIND_LABEL, KindGlyph } from "../../../components/backups/kinds";
 import { Button } from "../../../components/Button";
 import { EXACT_CADENCE_MODES } from "../../../components/CadenceBuilder";
 import { BackupOrderPanel } from "../../../components/containers/BackupOrderPanel";
+import { EmptyArt } from "../../../components/emptyArt";
 import { Exceptions } from "../../../components/Exceptions";
 import { IconSchedules, IconTrash } from "../../../components/navGlyphs";
 import { UnitInput } from "../../../components/glim-local/UnitField";
@@ -239,18 +240,17 @@ export function SchedulesPage() {
           return (
             <Card
               title={t("schedules.plans")}
-              hint={
-                ownPlans.length > 0
-                  ? `${t("schedules.plansCardHint")} ${t(fullOn ? "schedules.plansRuleOthers" : "schedules.plansRuleFullOff")}`
-                  : t("schedules.plansCardHint")
-              }
+              hint={`${t("schedules.plansCardHint")} ${t(
+                !fullOn ? "schedules.plansRuleFullOff" : ownPlans.length > 0 ? "schedules.plansRuleOthers" : "schedules.plansRuleAll"
+              )}`}
               hueIndex={hue}
             >
               <Exceptions
                 label={t("schedules.plans")}
                 taken={ownPlans.map(asException)}
                 free={inFull.map(asException)}
-                emptyTitle={t(fullOn ? "schedules.plansRuleAll" : "schedules.plansRuleFullOff")}
+                emptyGlyph={<EmptyArt name="calendar" />}
+                emptyTitle={t("hostSnap.plans.none")}
                 control={(kind) => (
                   <PlanButton
                     label={label(kind as EntryKind)}
@@ -273,14 +273,15 @@ export function SchedulesPage() {
           return (
             <Card
               title={t("schedules.offsite")}
-              hint={ownCopies.length > 0 ? t("schedules.offsiteRuleOthers") : undefined}
+              hint={t(ownCopies.length > 0 ? "schedules.offsiteRuleOthers" : "schedules.offsiteRuleAll")}
               hueIndex={hue}
             >
               <Exceptions
                 label={t("schedules.offsite")}
                 taken={ownCopies.map(asException)}
                 free={sections.filter((s) => !ownCopies.includes(s)).map(asException)}
-                emptyTitle={t("schedules.offsiteRuleAll")}
+                emptyGlyph={<EmptyArt name="calendar" />}
+                emptyTitle={t("hostSnap.plans.none")}
                 control={(kind) => (
                   <PlanButton
                     label={`${t("schedules.offsite")}: ${label(kind as EntryKind)}`}

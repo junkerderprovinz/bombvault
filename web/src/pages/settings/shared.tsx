@@ -94,8 +94,7 @@ export function Card({
 }
 
 /** CardFoot is the row of a card's own buttons, under its content at the end.
- *  Right after an empty state, glim-empty-foot centres it on a phone. mt-auto
- *  keeps it at the bottom of a card stretched to its grid row. */
+ *  mt-auto keeps it at the bottom of a card stretched to its grid row. */
 export function CardFoot({ children, newId }: { children: React.ReactNode; newId?: string }) {
   return (
     <div ref={watchButtonRowFit} data-new={newId} className="glim-empty-foot mt-auto items-center gap-2">
@@ -177,7 +176,7 @@ export function ToggleRow({
   // either alone would stop changing once the other one fired. It stays
   // undefined until one has fired, so a plain render remounts nothing.
   const feedbackKey = shakeNonce || pulseNonce ? `${shakeNonce ?? 0}:${pulseNonce ?? 0}` : undefined;
-  const switchClass = `mt-0.5 ${resting ? "opacity-50" : ""} ${shakeNonce ? "glim-shake" : pulseNonce ? "glim-confirm" : ""}`;
+  const switchClass = `mt-0.5 pointer-coarse:-mt-1 ${resting ? "opacity-50" : ""} ${shakeNonce ? "glim-shake" : pulseNonce ? "glim-confirm" : ""}`;
   return (
     <div
       data-search-row={label}

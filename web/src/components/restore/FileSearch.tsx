@@ -261,7 +261,7 @@ export function FileSearch({
         <>
           <PlaceList places={places} />
           {files.length === 0 ? (
-            <EmptyState nested title={t("fileSearch.none")} />
+            <EmptyState nested art="empty" title={t("fileSearch.none")} />
           ) : (
             <Rows as="ul">
               {files.map((file) => {

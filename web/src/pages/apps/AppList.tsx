@@ -98,7 +98,7 @@ export function AppList({ root, shizuku = false, running, onStarted }: Props) {
           <Checkbox checked={allShown} onChange={selectShown} label={t("android.apps.selectAll")} disabled={shown.length === 0} />
         </div>
         {apps !== null && shown.length === 0 ? (
-          <EmptyState nested title={apps.length === 0 ? t("android.apps.noList") : t("android.apps.empty")} />
+          <EmptyState nested art="empty" title={apps.length === 0 ? t("android.apps.noList") : t("android.apps.empty")} />
         ) : (
           <ul className="mt-4 flex flex-col">
             {shown.map((app) => (

@@ -200,7 +200,7 @@ describe("plans per section", () => {
     const plans = card("schedules.plans");
     expect(within(plans).getByLabelText((tip) => tip.includes(en["schedules.plansRuleFullOff"]))).toBeTruthy();
     expect(within(plans).queryByLabelText((tip) => tip.includes(en["schedules.plansRuleOthers"]))).toBeNull();
-    expect(within(plans).queryByText(en["schedules.plansRuleAll"])).toBeNull();
+    expect(within(plans).queryByLabelText((tip) => tip.includes(en["schedules.plansRuleAll"]))).toBeNull();
   });
 
   it("has no warning about a double backup, since a section with its own plan leaves the full backup", async () => {
@@ -218,7 +218,8 @@ describe("plans per section", () => {
     settingsOnServer = baseSettings({ configSchedule: "off" });
     await renderPage();
     const plans = card("schedules.plans");
-    expect(plans.querySelector(".glim-empty")?.textContent).toBe(en["schedules.plansRuleAll"]);
+    expect(plans.querySelector(".glim-empty")?.textContent).toBe(en["hostSnap.plans.none"]);
+    expect(within(plans).getByLabelText((tip) => tip.includes(en["schedules.plansRuleAll"]))).toBeTruthy();
     fireEvent.click(within(plans).getAllByRole("button", { name: en["exceptions.add"] })[0]);
     fireEvent.click(await screen.findByRole("menuitem", { name: en["nav.zfs"] }));
     await waitFor(() => expect(putBodies.at(-1)?.zfsSchedule).toBe("weekly Sun 04:00"), SAVED);

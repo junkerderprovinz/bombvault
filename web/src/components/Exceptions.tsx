@@ -23,6 +23,7 @@ export function Exceptions({
   taken,
   free,
   emptyTitle,
+  emptyGlyph,
   control,
   onAdd,
   onRemove,
@@ -34,8 +35,10 @@ export function Exceptions({
   taken: ExceptionSection[];
   /** The sections that follow the rule and can still be added. */
   free: ExceptionSection[];
-  /** Says that every section follows the rule, while the list is empty. */
+  /** What shows while every section follows the rule. */
   emptyTitle: string;
+  /** The picture over it, for a list with a card of its own. */
+  emptyGlyph?: ReactNode;
   control: (id: string) => ReactNode;
   onAdd: (id: string) => void;
   onRemove: (id: string) => void;
@@ -48,7 +51,7 @@ export function Exceptions({
 
   return (
     <div className="flex flex-col gap-4">
-      {taken.length === 0 && <EmptyState nested title={emptyTitle} />}
+      {taken.length === 0 && <EmptyState nested glyph={emptyGlyph} title={emptyTitle} />}
       {taken.length > 0 && (
         <div className="flex flex-col divide-y divide-stone-border/60">
           {taken.map((section) => (
