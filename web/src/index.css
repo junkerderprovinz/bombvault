@@ -1902,6 +1902,7 @@
 [data-theme] {
   --field-rest: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.075));
   --field-hover: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.095));
+  --field-part-strong: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.12));
   --field-focus: light-dark(color-mix(in srgb, var(--accent) 14%, transparent), rgba(255, 255, 255, 0.13));
   --field-invalid: color-mix(in srgb, var(--status-fail-solid) 14%, transparent);
   --field-invalid-focus: color-mix(in srgb, var(--status-fail-solid) 20%, transparent);
@@ -8246,6 +8247,7 @@ a.glim-version-number {
     --space-8: 1rem;
     --space-9: 1.25rem;
     --space-10: 1.5rem;
+    --space-11: 1.75rem;
     --space-12: 2rem;
     --space-13: 2.5rem;
     --row-h: 2.6rem;
@@ -10809,9 +10811,315 @@ a.glim-version-number {
   }
 }
 
-/* The end of the protection band and of the card on the settings export, from
-   GlimStone's AutoBackupCard. */
+/* GlimStone's number field, which its own cards draw. The app's fields use
+   components/NumberField.tsx. */
 @layer components {
+  .glim-num-input {
+    appearance: textfield;
+    -moz-appearance: textfield;
+    /* 1.75rem clears the 14px stack and its inset at every field height. */
+    padding-inline-end: var(--space-11);
+  }
+  .glim-num-input::-webkit-outer-spin-button,
+  .glim-num-input::-webkit-inner-spin-button {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .glim-num-wrap {
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    align-self: start;
+    justify-self: start;
+  }
+
+  /* Inside the field's box, vertically centred, and transparent to clicks meant
+     for the input; the buttons take pointer events back. */
+  .glim-num-steppers {
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-end: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    pointer-events: none;
+  }
+
+  /* No ground of its own: the arrows belong to the field, so only their ink
+     changes on hover. */
+  .glim-num-step {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 11px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--stone-text-muted, #a8a8a8);
+    cursor: pointer;
+    transition: color var(--motion-control-dur) var(--motion-ease);
+  }
+  .glim-num-step:hover:not(:disabled) { color: var(--accent-glyph); }
+  .glim-num-step:disabled {
+    opacity: .35;
+    cursor: default;
+  }
+  /* The field shows the focus, and the arrows are out of the tab order. */
+  .glim-num-step:focus { outline: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glim-num-step { transition: none; }
+  }
+
+  /* Under a mouse the arrows of a NumberField are one column at the field's
+     end, two halves of its full height, each with a hover ground of its own
+     and a press that sinks its glyph. The digits roll in from the side they
+     count towards (numberField.ts sets data-roll). */
+  @media not (pointer: coarse) {
+    .glim-num-wrap:has(> .glim-num-field) > .glim-num-steppers {
+      inset-block: 0;
+      inset-inline-end: 0;
+      width: 1.5rem;
+      gap: 0;
+      justify-content: stretch;
+    }
+    .glim-num-wrap:has(> .glim-num-field) .glim-num-step {
+      flex: 1 1 0;
+      width: 100%;
+      height: auto;
+      transition: background-color var(--motion-control-dur) var(--motion-ease), color var(--motion-control-dur) var(--motion-ease);
+    }
+    .glim-num-wrap:has(> .glim-num-field) .glim-num-step:hover:not(:disabled) {
+      background-color: var(--hover);
+      color: var(--stone-text);
+    }
+    .glim-num-wrap:has(> .glim-num-field) .glim-num-step:active:not(:disabled) { background-color: var(--field-part-strong); }
+    .glim-num-wrap:has(> .glim-num-field) .glim-num-step:active:not(:disabled) > svg { translate: 0 1px; }
+    .glim-num-field { padding-inline-end: var(--space-12); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glim-num-field[data-roll="up"] { animation: glim-roll-up var(--motion-wipe-dur) var(--motion-spring); }
+    .glim-num-field[data-roll="down"] { animation: glim-roll-down var(--motion-wipe-dur) var(--motion-spring); }
+  }
+  @keyframes glim-roll-up { from { translate: 0 6px; opacity: 0.2; } }
+  @keyframes glim-roll-down { from { translate: 0 -6px; opacity: 0.2; } }
+  /* Under a coarse pointer two 11px arrows stacked in a 32px field are too small
+     to hit, so they sit side by side, each the field's full height and 32px
+     wide, and the padding widens to match. The glyphs keep their size. */
+  @media (pointer: coarse) {
+    .glim-num-input { padding-inline-end: 4.25rem; }
+    .glim-num-steppers {
+      inset-inline-end: 0;
+      flex-direction: row;
+      gap: 0;
+    }
+    .glim-num-step {
+      width: 2rem;
+      height: auto;
+    }
+  }
+
+  .glim-num-field {
+    width: 6rem;
+    height: var(--btn-h);
+    padding-inline-start: var(--space-6);
+    border-radius: var(--radius-control);
+    background-color: transparent;
+    color: var(--stone-text);
+    font-size: var(--text-body);
+    line-height: 1.25rem;
+    caret-color: var(--accent-ink);
+  }
+  .glim-num-field:focus { outline: none; }
+  .glim-num-field:disabled { cursor: not-allowed; }
+  .glim-num-wrap:has(> .glim-num-field) { overflow: hidden; }
+  .glim-num-wrap:has(> .glim-num-field:disabled) { opacity: 0.5; }
+
+  /* A unit inside the number field (NumberField's unit, RateField): in the
+     quieter ink against the steppers, so the amount reads first and the field
+     says what it counts. Such a field is wider, and in a group every number
+     field takes that width, so the fields of a card line up. An empty field
+     shows its placeholder, such as No limit, in the unit's place. */
+  .glim-num-wrap:has(> .glim-num-unit) {
+    --num-unit-end: var(--space-12);
+    --num-unit-room: 2.75rem;
+  }
+  /* Arabic writes the kilobyte out, and its kB/s needs nearly 4rem. */
+  .glim-num-wrap:has(> .glim-num-unit):lang(ar) { --num-unit-room: 4rem; }
+  .glim-num-unit {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: var(--num-unit-end);
+    translate: 0 -50%;
+    color: var(--stone-text-sub);
+    font-size: var(--text-body);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field,
+  .glim-field-row-group:has(.glim-num-unit) .glim-num-field { width: 9rem; }
+  .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field:not(:placeholder-shown) { padding-inline-end: calc(var(--num-unit-end) + var(--num-unit-room)); }
+  .glim-num-wrap > .glim-num-field:placeholder-shown + .glim-num-unit { display: none; }
+  /* Under a coarse pointer the two arrows stand side by side, each 2rem wide. */
+  @media (pointer: coarse) {
+    .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: calc(4rem + var(--space-4)); }
+    .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field,
+    .glim-field-row-group:has(.glim-num-unit) .glim-num-field { width: 11.5rem; }
+  }
+
+  .glim-num-wrap:has(> .glim-num-field) {
+    border-radius: var(--radius-control);
+    background-color: var(--field-rest);
+    color: var(--stone-text);
+  }
+  .glim-num-wrap:has(> .glim-num-field):focus-within { background-color: var(--field-focus); }
+  @media (hover: hover) {
+    .glim-num-wrap:has(> .glim-num-field):hover:not(:focus-within) { background-color: var(--field-hover); }
+  }
+  .glim-num-wrap:has([aria-invalid="true"]) { background-color: var(--field-invalid); }
+  .glim-num-wrap:has([aria-invalid="true"]):focus-within { background-color: var(--field-invalid-focus); }
+}
+
+/* GlimStone's AutoBackupCard. Its protection band stands with the encryption
+   card. */
+@layer components {
+  .glim-path {
+    display: flex;
+    flex: 1 1 13rem;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    max-width: 30rem;
+  }
+  .glim-path > .glim-input { flex: 1; }
+
+  /* The automatic backups card (AutoBackupCard): a status band with the
+     switch, the last and next run and a bar of the copies kept, the schedule
+     in three tiles, the folder, and a tinted band that says what locks the
+     copies. The app's own buttons stand alone at the card's end. The bands
+     and tiles are wells on the card, the one raised surface. */
+  .glim-backup-status,
+  .glim-backup-tile {
+    border-radius: var(--radius-nested);
+    background-color: var(--stone-surface2);
+    padding: var(--space-8);
+  }
+  .glim-backup-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-10);
+  }
+  .glim-backup-status-text {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+  .glim-backup-state {
+    margin: 0;
+    font-size: var(--text-status);
+    font-weight: 600;
+    color: var(--stone-text);
+  }
+  .glim-backup-line,
+  .glim-backup-kept {
+    margin: 0;
+    font-size: var(--text-subline);
+    color: var(--stone-text-sub);
+  }
+  .glim-backup-line { margin-top: var(--space-3); }
+  .glim-backup-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-4);
+    margin-inline-start: auto;
+  }
+  /* A pill per copy kept: filled for those there, dashed for the next one
+     while the switch is on. Thirty at most, so the bar keeps to one line on a
+     wide card and wraps on a phone. */
+  .glim-backup-slots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+  .glim-backup-slot {
+    width: 10px;
+    height: 22px;
+    border-radius: 3px;
+    background-color: color-mix(in oklab, var(--stone-text) 14%, transparent);
+  }
+  .glim-backup-slot[data-slot="kept"] { background-color: var(--accent); }
+  .glim-backup-slot[data-slot="next"] {
+    background-color: transparent;
+    outline: 2px dashed var(--accent);
+    outline-offset: -2px;
+  }
+  /* The three tiles stand in one row, each a single line with its name at the
+     start and its field at the end. The fields are as wide as their longest
+     count, so the row holds in every language from --backup-row on. Below
+     that, on a phone, the basis is wider than the row and the three go under
+     each other together. */
+  .glim-backup-tiles {
+    --backup-row: 37rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+  .glim-backup-tiles .glim-num-field { width: 5rem; }
+  .glim-backup-tiles .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: var(--space-11); }
+  .glim-backup-tiles .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 7.5rem; }
+  @media (pointer: coarse) {
+    .glim-backup-tiles { --backup-row: 42rem; }
+    .glim-backup-tiles .glim-num-field { width: 7.25rem; }
+    .glim-backup-tiles .glim-num-wrap:has(> .glim-num-unit) { --num-unit-end: calc(4rem + var(--space-2)); }
+    .glim-backup-tiles .glim-num-wrap:has(> .glim-num-unit) > .glim-num-field { width: 10rem; }
+  }
+  .glim-backup-tiles > .glim-backup-tile {
+    display: flex;
+    flex: 1 1 calc((var(--backup-row) - 100%) * 999);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-width: fit-content;
+    max-width: 100%;
+    padding: var(--space-6);
+  }
+  .glim-backup-tile > :last-child { flex: none; }
+  .glim-backup-tile-label,
+  .glim-backup-folder-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--stone-text);
+  }
+  .glim-backup-tile-label { font-size: var(--text-subline); }
+  .glim-backup-folder {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-10);
+  }
+  .glim-backup-folder-label {
+    min-width: 7rem;
+    font-size: var(--text-body);
+  }
+  .glim-backup-folder-field {
+    display: flex;
+    flex: 1 1 14rem;
+    flex-direction: column;
+    min-width: 0;
+  }
+  /* The path takes the row's width, the way the tiles above it do. */
+  .glim-backup-folder-field > .glim-path {
+    flex: none;
+    max-width: none;
+  }
   .glim-backup-carry {
     display: flex;
     align-items: center;
