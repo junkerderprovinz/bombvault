@@ -31,7 +31,7 @@ export function SessionRow({ rank }: { rank: number }) {
             <InfoBubble tip={t("auth.relaySignedInHint")} />
           </div>
         ) : (
-          <button type="button" className={className} style={style as CSSProperties} onClick={() => void signOut()}>
+          <button type="button" className={`${className} text-start`} style={style as CSSProperties} onClick={() => void signOut()}>
             <IconSignOut />
             <span className={label}>{t("auth.logout")}</span>
           </button>

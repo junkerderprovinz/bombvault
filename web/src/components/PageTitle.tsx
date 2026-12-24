@@ -63,12 +63,12 @@ function PhoneHead({ children: title, back, head, backNewId }: PageTitleProps) {
               onSettings: () => navigate("/settings"),
               settingsAttrs: { "data-new-way": "/settings" },
               settingsGlyph: (
-                <span className="relative flex">
+                <span className="relative flex [&_svg]:h-(--glyph-m) [&_svg]:w-(--glyph-m)">
                   <IconGear />
                   {found && (
                     <span
                       data-testid="gear-anomaly-dot"
-                      className={`absolute -end-0.5 -top-0.5 h-2 w-2 rounded-full ${anomalies.tone === "fail" ? "bg-statusFailSolid" : "bg-statusWarnSolid"}`}
+                      className={`absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full ${anomalies.tone === "fail" ? "bg-statusFailSolid" : "bg-statusWarnSolid"}`}
                     />
                   )}
                 </span>
@@ -77,7 +77,7 @@ function PhoneHead({ children: title, back, head, backNewId }: PageTitleProps) {
           : { backHref: withinBase(above), onBack: () => navigate(above) })}
         {...own}
       >
-        <IconButton tip={t("backups.search")} glyph={<IconSearch />} aria-haspopup="dialog" onClick={openQuickSearch} />
+        <IconButton tip={t("quick.title")} glyph={<IconSearch />} aria-haspopup="dialog" onClick={openQuickSearch} />
       </PageHead>
     </div>
   );

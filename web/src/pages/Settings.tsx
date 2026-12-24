@@ -163,7 +163,7 @@ export function SettingsPage() {
       label: t(d.labelKey),
       href: withinBase(d.to),
       glyph: (
-        <span className="relative flex shrink-0 [&_svg]:h-5 [&_svg]:w-5">
+        <span className={`relative flex shrink-0 ${layout === "flat" ? "[&_svg]:h-4 [&_svg]:w-4" : "[&_svg]:h-5 [&_svg]:w-5"}`}>
           <d.icon />
           {count && count.value > 0 && <NavCount count={count} size="corner" className="absolute -end-2 -top-1.5" />}
         </span>
@@ -176,11 +176,11 @@ export function SettingsPage() {
       {/* Below 38rem the list and a page take turns, and a page is named in the
           head. From there on both stand beside each other. */}
       {phone && pageName && (
-        <div className="min-[38rem]:hidden">
+        <div className="mb-6 min-[38rem]:hidden">
           <PageTitle back="/settings">{t(pageName)}</PageTitle>
         </div>
       )}
-      <div className={phone && pageName ? "max-[38rem]:hidden" : "contents"}>
+      <div className={!phone ? "contents" : pageName ? "mb-6 max-[38rem]:hidden" : "mb-6"}>
         <PageTitle>{t("settings.title")}</PageTitle>
       </div>
       <SettingsNav
@@ -233,7 +233,7 @@ export function SettingsPage() {
         </div>
       </SettingsNav>
       {phone && (
-        <div className={page ? "max-[38rem]:hidden" : undefined}>
+        <div className={page ? "mt-4 max-[38rem]:hidden" : "mt-4"}>
           <SessionRow rank={beyond.length + pages.length} />
         </div>
       )}

@@ -93,7 +93,7 @@ describe("on a phone", () => {
     expect(within(head()).getByRole("heading", { level: 1, name: "Backups" })).toBeTruthy();
     expect(head().querySelector("img")?.getAttribute("src")).toBe("/logo.svg");
     const tools = [...head().querySelectorAll("button, a")].map((el) => el.getAttribute("aria-label"));
-    expect(tools).toEqual(["Search", "Settings"]);
+    expect(tools).toEqual(["Quick search", "Settings"]);
   });
 
   it("opens Settings from the gear", async () => {
@@ -106,7 +106,7 @@ describe("on a phone", () => {
 
   it("opens the search, which a phone has no shortcut for", async () => {
     await draw("/backups");
-    fireEvent.click(within(head()).getByRole("button", { name: "Search" }));
+    fireEvent.click(within(head()).getByRole("button", { name: "Quick search" }));
     expect(openQuickSearch).toHaveBeenCalledTimes(1);
   });
 
