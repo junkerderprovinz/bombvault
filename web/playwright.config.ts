@@ -103,6 +103,7 @@ const testMatch = [
   "card-light.spec.ts",
   "notices.spec.ts",
   "remote-window.spec.ts",
+  "page-scroll.spec.ts",
 ];
 
 for (const spec of testMatch) {

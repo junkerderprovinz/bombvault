@@ -359,8 +359,10 @@ export function Layout() {
   // and both carry the `bv-main` id, the stable scroll target the bottom bar
   // addresses (tap-on-active). A page cannot tell, and a resize across the
   // breakpoint re-attaches to the same id either way.
+  // It is positioned so that text for screen readers scrolls along with it
+  // and cannot stretch the document.
   const scroller = isDesktop ? (
-    <main id="bv-main" className="-mt-4 flex-1 flex flex-col overflow-y-auto min-w-0">
+    <main id="bv-main" className="relative -mt-4 flex-1 flex flex-col overflow-y-auto min-w-0">
       {/* `main` is the scroll container. It and the route wrapper are flex
           columns so a short page can fill the height and push a footer to the
           bottom (Settings does this with AboutFooter); other pages render at
@@ -397,7 +399,7 @@ export function Layout() {
     // it (WCAG 2.2, focus not obscured).
     <main
       id="bv-main"
-      className="flex-1 flex flex-col overflow-y-auto p-4 pb-0 scroll-pb-[var(--sticky-action-h)] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] min-w-0"
+      className="relative flex-1 flex flex-col overflow-y-auto p-4 pb-0 scroll-pb-[var(--sticky-action-h)] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] min-w-0"
     >
       <div key={section} className="glim-page-enter flex-1 flex flex-col">
         {page}
