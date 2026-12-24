@@ -126,7 +126,7 @@ beforeEach(() => {
   serveEntries(mocks, { runs: RUNS });
   vi.mocked(api.listRuns).mockResolvedValue({ ok: true, runs: [] });
   vi.mocked(api.getAnomalies).mockResolvedValue({ ok: true, anomalies: [], nextCursor: "" });
-  vi.mocked(api.getAnomalySummary).mockResolvedValue({ ok: true, summary: { enabled: true, generation: 1 } } as never);
+  vi.mocked(api.getAnomalySummary).mockResolvedValue({ ok: true, summary: { enabled: true, generation: 1, open: { critical: 0, warning: 0, info: 0 } } } as never);
   vi.mocked(api.getAnomalyItems).mockResolvedValue({ ok: true, items: [watched()] });
   vi.mocked(api.getAnomalyItemSeries).mockResolvedValue({ ok: true, series: [] });
   vi.mocked(api.getTimeline).mockResolvedValue(timelineOf(RUNS));
@@ -165,6 +165,8 @@ describe.each(ENTRIES)("the page of %s on a phone", (_, entry) => {
     const wide = await controlsOf(path, true);
     const narrow = await controlsOf(path, false);
     expect(wide.length).toBeGreaterThan(3);
-    expect(wide.filter((control) => !narrow.includes(control))).toEqual([]);
+    // The way back to the list is the arrow in the phone's head.
+    expect(wide.filter((control) => !narrow.includes(control))).toEqual(["button: Back to Backups"]);
+    expect(narrow).toContain("link: Back");
   });
 });

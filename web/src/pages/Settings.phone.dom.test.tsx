@@ -102,11 +102,10 @@ describe("the list", () => {
     expect(rows()[0].getAttribute("href")).toBe("/anomalies");
   });
 
-  it("puts Anomalies with the backups in the list without cards", async () => {
+  it("puts Anomalies at the top of the list without cards too", async () => {
     document.documentElement.dataset.layout = "flat";
     await open();
-    const group = screen.getByRole("group", { name: en["settings.group.backup"] });
-    expect(within(group).getAllByRole("link")[0].getAttribute("href")).toBe("/anomalies");
+    expect(rows()[0].getAttribute("href")).toBe("/anomalies");
   });
 
   it("has no row for Anomalies while detection is off, and none beside the sidebar", async () => {

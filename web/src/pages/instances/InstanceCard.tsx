@@ -94,12 +94,17 @@ export function InstanceCard({ cardKey, kind, caption, system, mark, index, hot 
 }
 
 /** CardGrid holds the cards of a page, each for itself beside the sidebar and
- *  together on one card on a phone. */
+ *  together on one card on a phone. Cards side by side share the height of the
+ *  tallest, and in a single column each is as tall as what it holds. */
 export function CardGrid({ title, hueIndex, children }: { title: string; hueIndex: number; children: ReactNode }) {
   return (
-    <InstanceGroup title={title} hueIndex={hueIndex} sidebar={useIsDesktop()}>
-      {children}
-    </InstanceGroup>
+    <div className="@container">
+      <div className="[&_.glim-instance-grid]:auto-rows-auto! @min-[49rem]:[&_.glim-instance-grid]:auto-rows-fr!">
+        <InstanceGroup title={title} hueIndex={hueIndex} sidebar={useIsDesktop()}>
+          {children}
+        </InstanceGroup>
+      </div>
+    </div>
   );
 }
 

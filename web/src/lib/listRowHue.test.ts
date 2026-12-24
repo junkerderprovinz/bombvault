@@ -25,7 +25,8 @@ describe("list rows are not washed in their hue", () => {
   });
 
   it.each(ROWS)("%s keeps glim-hue on the row", (file) => {
-    expect(read(file)).toMatch(/className=[^\n]*\bglim-hue\b/);
+    // GlimStone's own card takes the position as hueIndex and sets the class.
+    expect(read(file)).toMatch(/className=[^\n]*\bglim-hue\b|<GlimInstanceCard[\s\S]*?\bhueIndex=/);
   });
 });
 

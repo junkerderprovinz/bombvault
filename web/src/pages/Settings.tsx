@@ -185,10 +185,10 @@ export function SettingsPage() {
       </div>
       <SettingsNav
         data-new="settings-tiles"
-        groups={groupTiles(all).map(({ group, pages: rows }) => ({
+        groups={groupTiles(all).map(({ group, pages: rows }, i) => ({
           title: t(GROUP_TITLE[group]),
           items: [
-            ...(group === "backup" ? beyondItems : []),
+            ...(i === 0 ? beyondItems : []),
             ...rows.map((p) => ({ id: p.id, label: t(p.label), glyph: p.icon, href: withinBase(`/settings/${p.id}`) })),
           ],
         }))}
