@@ -128,44 +128,62 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 <p><a id="3-screenshots" href="#3-screenshots"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/sections/3-screenshots-dark.svg"><img src=".github/assets/sections/3-screenshots.svg" alt="3. Screenshots" width="100%"></picture></a></p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/dashboard.png" alt="BombVault overview: what needs you, the protection of each section, the storage locations and the history" width="100%">
-  <br><em>Overview: a ring shows how much is protected, then what needs you, the protection of each section, how full each storage location is and the history with every run and the log. More cards wait under Customize.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/dashboard.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/dashboard-light.png" alt="BombVault overview: whether everything is backed up, the protection of each section and the storage locations" width="100%"></picture>
 </p>
+
+### All your backups at a glance, before you need one
+
+The overview says in one line whether everything is backed up and when the next run starts. Below it you see how each section is protected and how full each storage location is. Customize adds more cards, such as the history and the log.
 
 <br>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/recovery.png" alt="BombVault Restore: one page to pick a section, an entry and a backup" width="100%">
-  <br><em>Restore: one page for everything. Pick a section, search for an entry and choose a backup. One window restores every kind, next to the original by default. The Emergency wizard brings back a lost server from its recovery kit, through your group or with its typed key.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/recovery.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/recovery-light.png" alt="BombVault Restore: one page to pick a section, an entry and a backup" width="100%"></picture>
 </p>
+
+### Server gone? Bring it all back.
+
+Restore is one page for everything. Search for an entry, choose a backup, and it comes back next to the original unless you say otherwise. If the whole server is lost, the emergency wizard rebuilds it from its recovery kit, from a copy another server of your group keeps, or with the key you wrote down.
 
 <br>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/containers.png" alt="BombVault Backups: one list of every container, VM, folder set, flash drive and ZFS dataset" width="100%">
-  <br><em>Backups: everything that is backed up stands in one list, each row with its last fourteen runs and one status. Tiles pick a kind, Filters, Sort and Search sit above the list, and every entry has a page with its backups, its settings and its checks.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/containers.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/containers-light.png" alt="BombVault Backups: one list of every container, VM, folder set, flash drive and ZFS dataset" width="100%"></picture>
 </p>
+
+### Every container, every run in view
+
+Containers, VMs, folders, the flash drive and ZFS datasets share one list. Each row shows its last ten runs, and a click opens the entry with its backups, settings and checks.
 
 <br>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/settings.png" alt="BombVault Settings: fourteen tiles from General to Info" width="100%">
-  <br><em>Settings as fourteen tiles (General · Look · Schedule · Storage locations · Restore · Notifications · Verify · Security · Instances · Pairing · Integrations · Apps · System · Info), with a search over all of them on /, and Ctrl+K for a quick search over every page and entry. Nothing here has a Save button; every change is written as you make it.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/settings.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/settings-light.png" alt="BombVault Settings: fifteen tiles from General to Info" width="100%"></picture>
 </p>
+
+### No Save button. It just saves.
+
+Every change is written as you make it. Press / to search all the settings, or Ctrl+K to jump to any page or entry. Colours, corners, light and motion are yours to pick, too.
 
 <br>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/receiver.png" alt="BombVault Instances: a paired server as receiver, with a received off-site copy and an independent check" width="100%">
-  <br><em>Instances: paired servers take on roles for each other: receiver, fetcher, ZFS server and key keeper. A receiver keeps the other's off-site copy in an append-only server, lists what arrived from each source and when, and runs its own integrity check on this hardware instead of trusting the sender.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/receiver.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/receiver-light.png" alt="BombVault Instances: a paired server as receiver, with a received off-site copy and an independent check" width="100%"></picture>
 </p>
+
+### Trust the copy. Check it yourself.
+
+Pair two servers and each can keep the other's off-site copy in an append-only store. The receiving server lists what arrived from whom and when, and checks the copy on its own hardware.
 
 <br>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/android.png" alt="The Android app on three phones: the apps and folders it backs up, the overview with the last and the next backup, and the tab of a paired server" width="100%">
-  <br><em>The Android app: it backs up the phone by itself, and once you pair a BombVault, a tab for your servers joins in.</em>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/android.png"><img src="https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/.github/assets/screenshots/android-light.png" alt="The Android app on three phones: the apps and folders it backs up, the overview with the last and the next backup, and the tab of a paired server" width="100%"></picture>
 </p>
+
+### Your phone, backed up too
+
+The Android app backs up the phone by itself, no server needed. Once you pair a BombVault, a tab for your servers joins in.
 
 <br>
 
@@ -179,7 +197,7 @@ If it has earned a place on your server or computer, toss a coin to your knight:
 - **Notices when a backup looks wrong.** Much more new data than usual, a source that shrank, a run that took far longer. When a source shrinks sharply, its old backups are kept until you acknowledge the finding. [Features](https://junkerderprovinz.github.io/bombvault/features/)
 - **Survives losing the server.** A new install reads the old backups without the old APP_KEY in its template. The Emergency wizard takes the old key from the recovery kit, from a key keeper in your group or as typed text, tries it on every storage location, and restores settings, containers, VMs and folders. A key keeper is another server of your group that holds a sealed copy of the recovery kit. It cannot open the copy itself, only your recovery code does, and it hands the copy out only after someone there presses **Allow**. [Emergency wizard](https://junkerderprovinz.github.io/bombvault/offsite-recovery/#emergency), [Key keeper](https://junkerderprovinz.github.io/bombvault/offsite-recovery/#key-keeper)
 - **Lets you back in without the password.** **Forgot password?** on the login page writes a code to the container log, and that code sets a new password. The reset also switches two-factor authentication off, removes every passkey, revokes API tokens, MCP keys and OAuth sign-ins and signs out every other session and paired phone. Anyone who can read the container log can do this, so give log access only to people you would trust with the password. [Login](https://junkerderprovinz.github.io/bombvault/configuration/#login)
-- **Keeps everything in one list.** The sidebar has five entries: Overview, Anomalies, Backups, Restore and Settings. Backups shows every container, VM, folder set, the flash drive, every ZFS dataset and the self-backup in one list, and each entry has a page with its backups, its settings and its checks. Restore is one page for all of them, and Settings are fourteen tiles with a search. [Finding your way](https://junkerderprovinz.github.io/bombvault/getting-started/#navigation)
+- **Keeps everything in one list.** The sidebar holds Overview, Anomalies, Backups, Restore, Storage locations and Settings, and Instances and Snapshots join in when your server uses them. Backups shows every container, VM, folder set, the flash drive, every ZFS dataset and the self-backup in one list, and each entry has a page with its backups, its settings and its checks. Restore is one page for all of them, and Settings are fifteen tiles with a search. [Finding your way](https://junkerderprovinz.github.io/bombvault/getting-started/#navigation)
 - **Fits into the rest of your setup.** Servers pair by twelve words and take on roles for each other: receiver, fetcher, ZFS server and key keeper. A new server or phone waits on the **Instances** card until you approve it, and receiver, fetcher and ZFS server start only after someone at the other server presses **Allow**. In a group BombVault also works with the other apps of the family: ShipLog and TowerTorch ask it for a backup before they update or service a container, FireSquire checks when the flash was last backed up, apps that can back themselves up hand that backup over before their container is saved, and [TollRoll](https://github.com/junkerderprovinz/tollroll) shows it all in one tile on the Unraid dashboard. Once paired, the Android app shows every server of the group and opens each one from any network, at home at its own address and elsewhere through the relay. AI assistants, scripts and Home Assistant read the status over MCP, an HTTP API and MQTT. [Instances and roles](https://junkerderprovinz.github.io/bombvault/offsite-recovery/#roles), [Other apps in the group](https://junkerderprovinz.github.io/bombvault/offsite-recovery/#fortress), [Android app](https://junkerderprovinz.github.io/bombvault/android/), [MCP server](https://junkerderprovinz.github.io/bombvault/mcp/), [API and integrations](https://junkerderprovinz.github.io/bombvault/api/)
 - **Backs up a VPS from home.** A VPS or another server running BombVault joins your BombVault at home with the twelve-word phrase under **Instances, Add**. Home then plans the node's backups, sends them to its receiving server, a storage location or the node itself, and lists the node's containers next to your own. The node reaches home over the relay and needs no open port. [Nodes](https://junkerderprovinz.github.io/bombvault/nodes/)
 
