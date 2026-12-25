@@ -42,6 +42,12 @@ describe("the phone's screen", () => {
     expect(appDevice()).toBeUndefined();
   });
 
+  it("reads the theme and language a server's page opens in", async () => {
+    app({ oled: false, theme: "dark", lang: "de" });
+    const { appDevice } = await load();
+    expect(appDevice()).toEqual({ oled: false, theme: "dark", lang: "de" });
+  });
+
   it("reads what the app set before the page ran", async () => {
     app({ oled: true, accent: { light: "#3F5F91", dark: "#A8C8FF" } });
     const { appDevice } = await load();

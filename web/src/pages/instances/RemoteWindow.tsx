@@ -4,15 +4,18 @@ import { createPortal } from "react-dom";
 import { Button } from "../../components/Button";
 import { IconClose } from "../../components/navGlyphs";
 import { ApiError, openMemberWindow } from "../../lib/api";
+import { lookName } from "../../lib/handedLook";
 import { useT } from "../../lib/i18n";
+import { getOled, getResolvedTheme } from "../../lib/theme";
 
 /** RemoteWindow shows the whole interface of a paired instance in a sandboxed
  *  frame as large as the page. The frame has no access to this page's data. */
 export function RemoteWindow({ memberId, name, onClose }: { memberId: string; name: string; onClose: () => void }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const title = t("instances.remoteTitle").replace("{name}", () => name);
   const [address, setAddress] = useState<string>();
   const [failure, setFailure] = useState<string>();
+  const [look] = useState(() => lookName({ theme: getResolvedTheme(), lang, oled: getOled() }));
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
 
@@ -58,6 +61,7 @@ export function RemoteWindow({ memberId, name, onClose }: { memberId: string; na
         {address ? (
           <iframe
             title={name}
+            name={look}
             src={address}
             sandbox="allow-scripts allow-forms allow-downloads allow-popups"
             referrerPolicy="no-referrer"

@@ -11,6 +11,8 @@ import "./index.css";
 import "flag-icons/css/flag-icons.min.css";
 import { AppRouter } from "./app/router";
 import { takeOlderStyles } from "./lib/olderStyles";
+import { inRemoteWindow } from "./lib/base";
+import { takeHandedLook } from "./lib/handedLook";
 import { applyStoredTheme } from "./lib/theme";
 import { watchDeviceLook } from "./lib/deviceLook";
 import { applyStoredLanguage } from "./lib/i18n";
@@ -32,6 +34,7 @@ setStoragePrefix("bv");
 setGlyphResolver(glyphFor);
 
 takeOlderStyles();
+takeHandedLook(inRemoteWindow());
 // Apply stored preferences before the first paint, so the defaults never flash.
 applyStoredTheme();
 watchDeviceLook();

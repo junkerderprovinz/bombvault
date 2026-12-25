@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.net.Uri
 import android.net.http.SslError
@@ -48,6 +49,7 @@ import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewCompat
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.PrefsValues
+import bombvault.halleluja.design.model.Theme
 import bombvault.halleluja.design.ui.Doubt
 import bombvault.halleluja.design.ui.DoubtPage
 import bombvault.halleluja.design.ui.LookTheme
@@ -245,11 +247,16 @@ class WindowActivity : ComponentActivity() {
     }
 
     /**
-     * What belongs to this phone's screen rather than to a server: OLED, quiet notifications, and from
-     * Android 12 Material You's primary as Material 3 takes it for the light and the dark theme.
+     * What belongs to this phone's screen rather than to a server: OLED, quiet notifications, the theme and
+     * language the app shows, and from Android 12 Material You's primary as Material 3 takes it for the light
+     * and the dark theme.
      */
     private fun device(): JSONObject {
         val d = JSONObject().put("oled", lookPrefs.getBoolean("oled", false)).put("quiet", lookPrefs.getBoolean("quiet", false))
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val dark = store.theme == Theme.Dark || store.theme == Theme.System && night
+        d.put("theme", if (dark) "dark" else "light")
+        d.put("lang", resources.configuration.locales[0].toLanguageTag().substringBefore('-'))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             fun hex(id: Int) = String.format(Locale.ROOT, "#%06X", getColor(id) and 0xFFFFFF)
             d.put("accent", JSONObject().put("light", hex(android.R.color.system_accent1_600)).put("dark", hex(android.R.color.system_accent1_200)))

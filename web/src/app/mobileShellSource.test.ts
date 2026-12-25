@@ -68,7 +68,7 @@ const EXPECTED_FOUC_SCRIPT = `    <script>
           var device = window.bombvaultApp && window.bombvaultDevice;
           var oled = device ? device.oled === true : localStorage.getItem("bv-oled") === "1";
           var THEME_COLOR = { dark: oled ? "#000000" : "#161616", light: "#f4f4f4" };
-          var stored = localStorage.getItem("bv-theme");
+          var stored = (device && device.theme) || localStorage.getItem("bv-theme");
           var resolved =
             stored === "dark" || stored === "light"
               ? stored
@@ -81,8 +81,10 @@ const EXPECTED_FOUC_SCRIPT = `    <script>
             .querySelector('meta[name="theme-color"]')
             ?.setAttribute("content", THEME_COLOR[resolved]);
         } catch (e) {
+          var named = new URLSearchParams(window.name);
           var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-          document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+          document.documentElement.setAttribute("data-theme", named.get("theme") || (dark ? "dark" : "light"));
+          if (named.has("oled")) document.documentElement.setAttribute("data-oled", "");
         }
       })();
     </script>`;

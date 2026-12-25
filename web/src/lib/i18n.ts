@@ -13708,7 +13708,8 @@ export const locales: Record<string, Partial<Translations>> = { en, de };
 function resolveCode(raw: string | null): string {
   const offered = OFFERED_LANGUAGES.map((l) => l.code);
   if (raw && offered.includes(raw)) return raw;
-  const browser = navigator.language.slice(0, 2);
+  // Devices set to Norwegian report one of its two written forms.
+  const browser = navigator.language.slice(0, 2).replace(/^n[bn]$/, "no");
   if (offered.includes(browser)) return browser;
   return DEFAULT_CODE;
 }
@@ -13847,7 +13848,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       const offered = OFFERED_LANGUAGES.map((l) => l.code);
       if (!offered.includes(code)) return;
       localStorage.setItem(STORAGE_KEY, code);
-      saveDisplayPrefs();
+      saveDisplayPrefs(STORAGE_KEY);
       adopt(code);
     },
     [adopt]

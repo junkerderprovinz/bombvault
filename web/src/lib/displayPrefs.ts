@@ -5,6 +5,7 @@
 // up the stored look.
 
 import { withinBase } from "./base";
+import { isHanded, keepChoice } from "./handedLook";
 
 /** Every localStorage key that describes how the interface looks. The filters
  *  and the order of a list (bv-backups-view) belong to one page, and syncing
@@ -46,6 +47,9 @@ export const ADOPTED_EVENT = "bv-display-prefs-adopted";
 
 export type DisplayPrefs = Record<string, string>;
 
+/** What the server keeps under the keys the device in hand decides here. */
+const kept: DisplayPrefs = {};
+
 /** collect reads the current look out of localStorage. Absent keys are omitted
  *  rather than sent as empty, so "this browser has never set a theme" stays
  *  distinguishable from "the theme is the empty string". */
@@ -53,8 +57,8 @@ export function collect(): DisplayPrefs {
   const out: DisplayPrefs = {};
   for (const k of KEYS) {
     try {
-      const v = localStorage.getItem(k);
-      if (v !== null) out[k] = v;
+      const v = isHanded(k) ? kept[k] : localStorage.getItem(k);
+      if (typeof v === "string") out[k] = v;
     } catch {
       // Storage disabled (private window, blocked site data). Nothing to
       // collect, and nothing to report: the page still works on defaults.
@@ -72,6 +76,10 @@ function write(prefs: DisplayPrefs): boolean {
   for (const k of KEYS) {
     const v = prefs[k];
     if (typeof v !== "string") continue;
+    if (isHanded(k)) {
+      kept[k] = v;
+      continue;
+    }
     try {
       if (localStorage.getItem(k) !== v) {
         localStorage.setItem(k, v);
@@ -86,8 +94,10 @@ function write(prefs: DisplayPrefs): boolean {
 
 /** save pushes the current look to the server without waiting: a theme toggle
  *  must not block on the network or fail visibly, and the browser has already
- *  applied it. */
-export function save(): void {
+ *  applied it. `picked` names the key somebody just chose a value for, where
+ *  the device in hand may decide it. */
+export function save(picked?: "bv-theme" | "bv-lang"): void {
+  if (picked) keepChoice(picked);
   const prefs = collect();
   // A tab whose storage was cleared underneath it has nothing worth sending.
   if (Object.keys(prefs).length === 0) return;

@@ -1,8 +1,9 @@
 // Inside the Android app the phone decides what belongs to its screen: OLED,
-// the colour Material You hands out, and whether success notices stay quiet. The app sets both as
+// the colour Material You hands out, whether success notices stay quiet, and
+// the theme and language a server's page opens in. The app sets them as
 // window.bombvaultDevice before any script of the page runs, so the first frame
 // is already right, and posts them again as a "device" message when they
-// change. Neither value goes to a server.
+// change. None of it goes to a server.
 
 export interface AppDevice {
   oled: boolean;
@@ -10,6 +11,9 @@ export interface AppDevice {
   accent?: { light: string; dark: string };
   /** Quiet notifications, absent in an app too old to keep them. */
   quiet?: boolean;
+  /** The theme and language the app shows, absent in an app too old to say. */
+  theme?: "dark" | "light";
+  lang?: string;
 }
 
 interface Port {
@@ -26,11 +30,19 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 
 function parse(raw: unknown): AppDevice | undefined {
   if (!raw || typeof raw !== "object") return undefined;
-  const { oled, accent, quiet } = raw as { oled?: unknown; accent?: { light?: unknown; dark?: unknown }; quiet?: unknown };
+  const { oled, accent, quiet, theme, lang } = raw as {
+    oled?: unknown;
+    accent?: { light?: unknown; dark?: unknown };
+    quiet?: unknown;
+    theme?: unknown;
+    lang?: unknown;
+  };
   const tone = (v: unknown): v is string => typeof v === "string" && HEX.test(v);
   const device: AppDevice = { oled: oled === true };
   if (accent && tone(accent.light) && tone(accent.dark)) device.accent = { light: accent.light, dark: accent.dark };
   if (typeof quiet === "boolean") device.quiet = quiet;
+  if (theme === "dark" || theme === "light") device.theme = theme;
+  if (typeof lang === "string") device.lang = lang;
   return device;
 }
 

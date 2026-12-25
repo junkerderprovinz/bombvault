@@ -108,7 +108,7 @@ const themeListeners = new Set<() => void>();
 
 export function setTheme(theme: Theme): void {
   localStorage.setItem(STORAGE_KEY, theme);
-  saveDisplayPrefs();
+  saveDisplayPrefs(STORAGE_KEY);
   paint(theme);
   themeListeners.forEach((fn) => fn());
 }

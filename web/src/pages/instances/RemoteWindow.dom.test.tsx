@@ -62,6 +62,16 @@ describe("RemoteWindow", () => {
     expect(frame.getAttribute("referrerpolicy")).toBe("no-referrer");
   });
 
+  it("names the frame after the look and language of this page", async () => {
+    localStorage.setItem("bv-theme", "dark");
+    localStorage.setItem("bv-oled", "1");
+    localStorage.setItem("bv-lang", "de");
+    show();
+    await settle();
+    expect(document.querySelector("iframe")?.getAttribute("name")).toBe("theme=dark&lang=de&oled=1");
+    localStorage.clear();
+  });
+
   it("closes with the button and with Escape", async () => {
     const closed = vi.fn();
     show(closed);
