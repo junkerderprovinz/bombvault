@@ -14,7 +14,7 @@ Rövid katalógus arról, mit tud a BombVault. Minden sor arra az oldalra mutat,
 
 ## Mentések és elemoldalak {#backups}
 
-- **Egy lista** csempékkel, **Szűrőkkel**, **Rendezéssel** és **Kereséssel**, soronként az utolsó tizennégy futással sávként. [A lista](backups.md#list)
+- **Egy lista** csempékkel, **Szűrőkkel**, **Rendezéssel** és **Kereséssel**, soronként az utolsó tíz futással sávként. [A lista](backups.md#list)
 - **Kijelölés, mint egy fájlkezelőben**, és egy kijelölés mentése vagy szüneteltetése a szerveren. [Több elem kijelölése](backups.md#select)
 - **Elemenként egy oldal** a **Biztonsági mentések**, **Beállítások** és **Ellenőrzés** lappal. [Egy elem oldala](backups.md#entry-page)
 - **Címkék és összehasonlítás** a pillanatképekhez, és **Exportálás** tarként, zipként vagy restic-tárolóként. [Biztonsági mentések lap](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Egy beépített MCP-szerver lehetővé teszi, hogy egy asszisztens elolvassa a m
 ## Egyéb {#other}
 
 - **42 nyelv**, három téma, valamint tetszés szerinti feliratok, színek, sarkok és animáció. [Megjelenés](settings.md#look)
-- **Magától mentő beállítások**, az összes tizennégy csempén átívelő kereséssel. [Beállítások](settings.md)
+- **Magától mentő beállítások**, az összes tizenöt csempén átívelő kereséssel. [Beállítások](settings.md)
 - **Újdonságok** egy frissítés után, zöld pontokkal azon, ami változott. [Információ](settings.md#info)
 - **HTTPS készen**, és egészségellenőrzés az automatikus javító eszközöknek. [Konfiguráció](configuration.md#network)

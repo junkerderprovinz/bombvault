@@ -22,7 +22,7 @@ Todos os backups passam pelo restic, por isso são incrementais e deduplicados, 
 
 Os mosaicos por cima da lista escolhem um tipo, por exemplo **Containers** ou **ZFS**, e cada mosaico conta as suas entradas. Um mosaico seleciona, não esconde o resto da página.
 
-Cada linha mostra as últimas catorze execuções da entrada como pequenos quadrados e um estado, por exemplo **Protegido**, **Não protegido**, **Adiado** ou **A replicar**. Tudo o resto sobre ela está no balão de informação ao lado do nome, e enquanto o ponteiro está sobre a linha esse texto aparece na própria linha. Uma marca ao lado do nome de um container diz que foi recriado com outra imagem, outras portas, variáveis ou volumes desde o último backup. Desaparece com o backup seguinte.
+Cada linha mostra as últimas dez execuções da entrada como pequenos quadrados e um estado, por exemplo **Protegido**, **Não protegido**, **Adiado** ou **A replicar**. Tudo o resto sobre ela está no balão de informação ao lado do nome, e enquanto o ponteiro está sobre a linha esse texto aparece na própria linha. Uma marca ao lado do nome de um container diz que foi recriado com outra imagem, outras portas, variáveis ou volumes desde o último backup. Desaparece com o backup seguinte.
 
 Três botões por cima da lista restringem-na:
 

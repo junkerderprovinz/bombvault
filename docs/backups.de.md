@@ -22,7 +22,7 @@ Jede Sicherung läuft über restic, sie ist also inkrementell und dedupliziert, 
 
 Kacheln über der Liste wählen eine Art, etwa **Container** oder **ZFS**, und jede Kachel zählt ihre Einträge. Eine Kachel wählt aus, sie blendet den Rest der Seite nicht aus.
 
-Jede Zeile zeigt die letzten vierzehn Läufe des Eintrags als kleine Quadrate und einen Status, etwa **Geschützt**, **Nicht geschützt**, **Zurückgestellt** oder **Wird repliziert**. Alles Weitere dazu steht in der Info-Blase neben seinem Namen, und solange der Zeiger auf der Zeile ruht, steht dieser Text in der Zeile selbst. Eine Markierung neben dem Namen eines Containers sagt, dass er seit seiner letzten Sicherung mit einem anderen Image, anderen Ports, Variablen oder Volumes neu angelegt wurde. Sie verschwindet mit der nächsten Sicherung.
+Jede Zeile zeigt die letzten zehn Läufe des Eintrags als kleine Quadrate und einen Status, etwa **Geschützt**, **Nicht geschützt**, **Zurückgestellt** oder **Wird repliziert**. Alles Weitere dazu steht in der Info-Blase neben seinem Namen, und solange der Zeiger auf der Zeile ruht, steht dieser Text in der Zeile selbst. Eine Markierung neben dem Namen eines Containers sagt, dass er seit seiner letzten Sicherung mit einem anderen Image, anderen Ports, Variablen oder Volumes neu angelegt wurde. Sie verschwindet mit der nächsten Sicherung.
 
 Drei Knöpfe über der Liste grenzen sie ein:
 

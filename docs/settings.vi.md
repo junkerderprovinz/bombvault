@@ -1,6 +1,6 @@
 # Cài đặt
 
-**Cài đặt** gồm mười bốn ô. Mỗi ô là một trang gồm các thẻ, và mọi thay đổi được ghi ngay khi bạn thực hiện, với một nháy ngắn trên điều khiển, hoặc một cú rung khi máy chủ từ chối. Một vài cửa sổ giữ nút **Lưu** vì lưu dở dang sẽ không an toàn, chẳng hạn một thông tin đăng nhập hoặc mật khẩu đăng nhập. Phần giải thích nằm trong các bong bóng (i) bên cạnh mỗi điều khiển.
+**Cài đặt** gồm mười lăm ô. Mỗi ô là một trang gồm các thẻ, và mọi thay đổi được ghi ngay khi bạn thực hiện, với một nháy ngắn trên điều khiển, hoặc một cú rung khi máy chủ từ chối. Một vài cửa sổ giữ nút **Lưu** vì lưu dở dang sẽ không an toàn, chẳng hạn một thông tin đăng nhập hoặc mật khẩu đăng nhập. Phần giải thích nằm trong các bong bóng (i) bên cạnh mỗi điều khiển.
 
 Bấm `/` ở bất cứ đâu trong phần cài đặt để tìm trong tất cả, kể cả theo những tên mà các trang từng có ở các phiên bản trước. Ctrl+K (Cmd+K trên Mac) mở tìm nhanh trong mọi trang, cài đặt và mục. Thứ tự các ô có thể đổi trong **Giao diện**. Ở nơi một cột ô bên cạnh trang sẽ làm trang bị chật, như trong cửa sổ rộng khoảng 1200 pixel, các ô trở thành một dải phía trên trang, cuộn ngang được. Trên điện thoại, các ô là một danh sách và mỗi ô mở một trang riêng.
 
@@ -21,6 +21,10 @@ Trang này liệt kê mọi ô cùng các thẻ của nó, và liên kết tới
 - **Màu sắc**: một **Màu nhấn**, hoặc **Chế độ cầu vồng**, nơi mỗi dòng của danh sách có màu riêng từ bảng tám màu. Chế độ cầu vồng thêm **Chế độ disco**, nơi các màu trượt chậm sang màu kế tiếp, **Chế độ phản ứng**, nơi màu của một dòng chỉ hiện khi bạn trỏ vào, khi nó chạy hoặc được chọn, **Luân chuyển màu** và chính **Bảng màu**. Cây đũa thần ở đầu các màu nhấn, **Màu hệ thống**, lấy màu riêng của thiết bị bạn: Material You trong ứng dụng Android từ Android 12 trở lên, và màu hệ thống trong Firefox và Safari. Nó chỉ hiện khi thiết bị có màu như vậy.
 
 BombVault giữ giao diện trên máy chủ. Một trình duyệt lần đầu đến sẽ lấy nó. **OLED** và **Màu hệ thống** là ngoại lệ: mỗi thiết bị tự giữ chúng cho mình, vì chúng phụ thuộc vào màn hình của thiết bị. Khi hệ thống của bạn yêu cầu ít chuyển động hơn, điều đó luôn thắng **Hoạt ảnh**.
+
+## Thông báo {#notifications}
+
+**Thông báo** với các bản tóm tắt, **Báo cáo bản sao lưu bị trễ** và **Tóm tắt hằng tuần**, và **Kênh**, một danh sách các kênh Unraid, ntfy, Gotify, Discord, Slack, Matrix, email, Apprise, webhook và Healthchecks, mỗi kênh có công tắc riêng, **Thông báo** và **Gửi thử**. Xem [Thông báo](notifications.md).
 
 ## Lịch trình {#schedule}
 
@@ -46,15 +50,23 @@ Thẻ **Phát trực tuyến**, giảm giới hạn tải lên khi Plex, Jellyfi
 - **Cho trường hợp khẩn cấp**: **Tải bộ khôi phục**, cần mật khẩu đăng nhập. Xem [Bộ khôi phục](offsite-recovery.md#recovery-kit).
     - Một liên kết tới trang **Khôi phục**.
 
-## Thông báo {#notifications}
-
-**Thông báo** với các bản tóm tắt, **Báo cáo bản sao lưu bị trễ** và **Tóm tắt hằng tuần**, và **Kênh**, một danh sách các kênh Unraid, ntfy, Gotify, Discord, Slack, Matrix, email, Apprise, webhook và Healthchecks, mỗi kênh có công tắc riêng, **Thông báo** và **Gửi thử**. Xem [Thông báo](notifications.md).
-
 ## Xác minh {#verify}
 
 - **Kiểm tra bản sao lưu**: kết quả của `restic check` gần nhất theo từng phần, với **Mở khóa** và **Dọn bớt** dưới **Thêm** trong mỗi dòng. **Mở khóa** xóa một khóa cũ và để yên khóa vẫn đang được làm mới, còn **Dọn bớt** áp dụng quy tắc giữ lại theo yêu cầu.
 - **Kiểm tra tự động**: kiểm tra khôi phục theo lịch với **Mẫu dữ liệu** và các đích thử, **Kiểm tra khởi động**, cũng khôi phục một container vào một bản sao cô lập và khởi động nó, **Diễn tập DR ngoài site theo lịch** và **Kiểm tra bảo vệ chống xóa**, phép thử phá hoại theo lịch. Xem [Diễn tập DR](offsite-recovery.md#dr-drills) và [Phép thử phá hoại](offsite-recovery.md#tamper-test).
 - **Bất thường**: phát hiện, độ nhạy và những phát hiện nào gửi tin nhắn. Xem [Bất thường](anomalies.md).
+
+## Ảnh chụp {#snapshots}
+
+- **Lịch trình ảnh chụp** tạo ảnh chụp của một tập dữ liệu ZFS, một subvolume btrfs hoặc một VM và giữ lại những ảnh mới nhất. Một lịch trình chỉ xóa những ảnh chụp do chính nó tạo, và không bao giờ xóa ảnh mà bạn đang giữ hoặc đã đổi tên.
+- Một liên kết tới trang **Ảnh chụp**, nơi liệt kê mọi ảnh chụp ZFS, btrfs và VM trên máy chủ, kể cả của các công cụ khác. Tại đó bạn tạo, đổi tên, giữ và xóa chúng. Ảnh chụp nằm trên cùng ổ đĩa với dữ liệu và mất theo ổ đĩa đó, nên nó không thay thế được bản sao lưu.
+    - **Hiện cả trong thanh bên** ghim trang Ảnh chụp vào thanh bên.
+
+## Phiên bản {#instances}
+
+- **Nhiều máy chủ** bật các phần của một nhóm: **Phiên bản**, trang có một thẻ cho mỗi thành viên, **Bộ nhận** và **Kéo về**. Xem [Phiên bản và vai trò](offsite-recovery.md#roles).
+    - Một liên kết tới trang Phiên bản, với các phần đang bật.
+    - **Hiện cả trong thanh bên** ghim trang Phiên bản vào thanh bên.
 
 ## Bảo mật {#security}
 
@@ -73,12 +85,6 @@ Thẻ **Mã hóa**:
 - **Bộ khôi phục**: **Mở** đưa bạn đến **Cài đặt, Khôi phục**, nơi bạn tải nó xuống.
 
 Một số việc cần mật khẩu đăng nhập, chẳng hạn bộ khôi phục và ký gửi khóa. Xem [Mô hình bảo mật](configuration.md#security-model).
-
-## Phiên bản {#instances}
-
-- **Nhiều máy chủ** bật các phần của một nhóm: **Phiên bản**, trang có một thẻ cho mỗi thành viên, **Bộ nhận** và **Kéo về**. Xem [Phiên bản và vai trò](offsite-recovery.md#roles).
-    - Một liên kết tới trang Phiên bản, với các phần đang bật.
-    - **Hiện cả trong thanh bên** ghim trang Phiên bản vào thanh bên.
 
 ## Ghép nối {#pairing}
 

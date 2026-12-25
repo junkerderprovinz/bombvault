@@ -22,7 +22,7 @@ Jokainen varmuuskopio kulkee resticin kautta, joten se on inkrementaalinen ja de
 
 Listan yläpuolella olevat ruudut valitsevat lajin, kuten **Kontit** tai **ZFS**, ja jokainen ruutu laskee merkintänsä. Ruutu valitsee, se ei piilota muuta sivua.
 
-Jokainen rivi näyttää merkinnän neljätoista viimeistä ajoa pieninä neliöinä ja yhden tilan, kuten **Suojattu**, **Ei suojattu**, **Lykätty** tai **Replikoidaan**. Kaikki muu siitä on nimen vieressä olevassa tietokuplassa, ja kun osoitin on rivillä, teksti näkyy itse rivillä. Kontin nimen vieressä oleva merkki kertoo, että kontti luotiin uudelleen toisella imagella, toisilla porteilla, muuttujilla tai taltioilla sen viimeisen varmuuskopion jälkeen. Se katoaa seuraavalla varmuuskopiolla.
+Jokainen rivi näyttää merkinnän kymmenen viimeistä ajoa pieninä neliöinä ja yhden tilan, kuten **Suojattu**, **Ei suojattu**, **Lykätty** tai **Replikoidaan**. Kaikki muu siitä on nimen vieressä olevassa tietokuplassa, ja kun osoitin on rivillä, teksti näkyy itse rivillä. Kontin nimen vieressä oleva merkki kertoo, että kontti luotiin uudelleen toisella imagella, toisilla porteilla, muuttujilla tai taltioilla sen viimeisen varmuuskopion jälkeen. Se katoaa seuraavalla varmuuskopiolla.
 
 Kolme listan yläpuolella olevaa painiketta rajaavat sitä:
 

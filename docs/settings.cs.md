@@ -1,6 +1,6 @@
 # Nastavení
 
-**Nastavení** je čtrnáct dlaždic. Každá dlaždice je stránka karet a každá změna se zapíše hned, jak ji uděláš, s krátkým probliknutím ovládacího prvku, nebo zachvěním, když ji server odmítne. Několik oken si nechává tlačítko **Uložit**, protože uložení napůl hotového by nebylo bezpečné, například přihlášení nebo přihlašovací heslo. Vysvětlení najdeš v bublinách (i) vedle každého ovládacího prvku.
+**Nastavení** je patnáct dlaždic. Každá dlaždice je stránka karet a každá změna se zapíše hned, jak ji uděláš, s krátkým probliknutím ovládacího prvku, nebo zachvěním, když ji server odmítne. Několik oken si nechává tlačítko **Uložit**, protože uložení napůl hotového by nebylo bezpečné, například přihlášení nebo přihlašovací heslo. Vysvětlení najdeš v bublinách (i) vedle každého ovládacího prvku.
 
 Stiskni `/` kdekoli v nastavení a prohledáš všechna, i podle názvů, které stránky měly v dřívějších verzích. Ctrl+K (na Macu Cmd+K) otevře rychlé hledání ve všech stránkách, nastaveních a položkách. Pořadí dlaždic se dá změnit pod **Vzhled**. Tam, kde by sloupec dlaždic vedle stránky stránku stlačil, třeba v okně široké asi 1200 pixelů, se dlaždice změní v pás nad stránkou, který se posouvá do stran. Na telefonu jsou dlaždice seznamem a každá otevře vlastní stránku.
 
@@ -21,6 +21,10 @@ Tato stránka vypisuje každou dlaždici a její karty a odkazuje na stránku, k
 - **Barvy**: jedna **Barva zvýraznění**, nebo **Duhový režim**, kde každý řádek seznamu dostane vlastní barvu z palety osmi. Duhový režim přidává **Režim disko**, kde barvy pomalu přeplouvají na další, **Reaktivní režim**, kde se barva řádku ukazuje, jen když na něj ukážeš, běží nebo je vybraný, **Rotace barev** a samotnou **Barevnou paletu**. Kouzelná hůlka na začátku barev zvýraznění, **Barva systému**, převezme vlastní barvu tvého zařízení: Material You v aplikaci pro Android od Androidu 12 a systémovou barvu ve Firefoxu a Safari. Ukáže se jen tam, kde zařízení takovou barvu má.
 
 BombVault drží vzhled na serveru. Prohlížeč, který přijde poprvé, ho převezme. **OLED** a **Barva systému** jsou výjimka: každé zařízení si je drží samo, protože závisí na jeho obrazovce. Když tvůj systém žádá méně pohybu, vždy to vyhraje nad **Animace**.
+
+## Oznámení {#notifications}
+
+**Oznámení** se souhrny, **Hlásit zálohy po termínu** a **Týdenní souhrn**, dále **Kanály**, seznam kanálů Unraid, ntfy, Gotify, Discord, Slack, Matrix, e-mail, Apprise, webhook a Healthchecks, každý s vlastním přepínačem, **Oznámit** a **Odeslat test**. Viz [Oznámení](notifications.md).
 
 ## Plán {#schedule}
 
@@ -46,15 +50,23 @@ Karta **Streamování**, která snižuje limit nahrávání, zatímco streamuje 
 - **Pro nouzové případy**: **Stáhnout sadu pro obnovu**, která vyžaduje přihlašovací heslo. Viz [Sada pro obnovu](offsite-recovery.md#recovery-kit).
     - Odkaz na stránku **Obnova**.
 
-## Oznámení {#notifications}
-
-**Oznámení** se souhrny, **Hlásit zálohy po termínu** a **Týdenní souhrn**, dále **Kanály**, seznam kanálů Unraid, ntfy, Gotify, Discord, Slack, Matrix, e-mail, Apprise, webhook a Healthchecks, každý s vlastním přepínačem, **Oznámit** a **Odeslat test**. Viz [Oznámení](notifications.md).
-
 ## Ověření {#verify}
 
 - **Zkontrolovat zálohy**: výsledek posledního `restic check` pro každou sekci, s **Odemknout** a **Vyčistit** pod **Více** v každém řádku. **Odemknout** uvolní zastaralý zámek, ale ponechá ten, který se stále obnovuje, a **Vyčistit** použije pravidla uchovávání na požádání.
 - **Automatické kontroly**: plánovaná kontrola obnovy s **Vzorek dat** a testovanými cíli, **Test spuštění**, který také obnoví jeden kontejner do izolované kopie a spustí ho, **Naplánované cvičení DR mimo lokalitu** a **Kontrola ochrany proti smazání**, plánovaný tamper test. Viz [Cvičení DR](offsite-recovery.md#dr-drills) a [Tamper test](offsite-recovery.md#tamper-test).
 - **Anomálie**: rozpoznávání, citlivost a které nálezy pošlou zprávu. Viz [Anomálie](anomalies.md).
+
+## Snímky {#snapshots}
+
+- **Plány snímků** pořizují snímky datové sady ZFS, podsvazku btrfs nebo VM a nechávají si ty nejnovější. Plán odstraňuje jen snímky, které pořídil sám, a nikdy ne ten, který držíš nebo který má nový název.
+- Odkaz na stránku **Snímky**, která vypisuje všechny snímky ZFS, btrfs a VM na serveru, i ty od jiných nástrojů. Tam je pořizuješ, přejmenováváš, držíš a mažeš. Snímek zůstává na stejném disku jako data a zmizí spolu s ním, takže zálohu nenahrazuje.
+    - **Zobrazit také v postranním panelu** připne stránku Snímky do postranního panelu.
+
+## Instance {#instances}
+
+- **Více serverů** zapíná části skupiny: **Instance**, stránku s kartou pro každého člena, **Přijímač** a **Stažení**. Viz [Instance a role](offsite-recovery.md#roles).
+    - Odkaz na stránku Instance, s částmi, které jsou zapnuté.
+    - **Zobrazit také v postranním panelu** připne stránku Instance do postranního panelu.
 
 ## Zabezpečení {#security}
 
@@ -73,12 +85,6 @@ Karta **Šifrování**:
 - **Sada pro obnovu**: **Otevřít** vede do **Nastavení, Obnova**, kde si ji stáhneš.
 
 Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a uložení klíčů u strážce. Viz [Bezpečnostní model](configuration.md#security-model).
-
-## Instance {#instances}
-
-- **Více serverů** zapíná části skupiny: **Instance**, stránku s kartou pro každého člena, **Přijímač** a **Stažení**. Viz [Instance a role](offsite-recovery.md#roles).
-    - Odkaz na stránku Instance, s částmi, které jsou zapnuté.
-    - **Zobrazit také v postranním panelu** připne stránku Instance do postranního panelu.
 
 ## Párování {#pairing}
 

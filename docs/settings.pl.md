@@ -1,6 +1,6 @@
 # Ustawienia
 
-**Ustawienia** to czternaście kafelków. Każdy kafelek to strona z kartami, a każda zmiana jest zapisywana na bieżąco, z krótkim błyskiem na kontrolce albo drżeniem, gdy serwer ją odrzuci. Kilka okien zachowuje przycisk **Zapisz**, bo zapisanie ich w połowie byłoby niebezpieczne, jak logowanie albo hasło logowania. Wyjaśnienia stoją w dymkach (i) obok każdej kontrolki.
+**Ustawienia** to piętnaście kafelków. Każdy kafelek to strona z kartami, a każda zmiana jest zapisywana na bieżąco, z krótkim błyskiem na kontrolce albo drżeniem, gdy serwer ją odrzuci. Kilka okien zachowuje przycisk **Zapisz**, bo zapisanie ich w połowie byłoby niebezpieczne, jak logowanie albo hasło logowania. Wyjaśnienia stoją w dymkach (i) obok każdej kontrolki.
 
 Naciśnij `/` gdziekolwiek w ustawieniach, aby przeszukać je wszystkie, także po nazwach, jakie strony miały w dawniejszych wersjach. Ctrl+K (Cmd+K na Macu) otwiera szybkie wyszukiwanie we wszystkich stronach, ustawieniach i wpisach. Kolejność kafelków można zmienić w **Wygląd**. Gdy kolumna kafelków obok strony by ją ścisnęła, jak w oknie o szerokości około 1200 pikseli, kafelki zmieniają się w pasek nad stroną, który przewija się na boki. Na telefonie kafelki są listą, a każdy otwiera własną stronę.
 
@@ -21,6 +21,10 @@ Ta strona wymienia każdy kafelek i jego karty oraz odsyła do strony, która ob
 - **Kolory**: jeden **Kolor akcentu** albo **Tryb tęczowy**, w którym każdy wiersz listy dostaje własny kolor z palety ośmiu. Tryb tęczowy dodaje **Tryb disco**, w którym kolory powoli przechodzą do następnego, **Tryb reaktywny**, w którym kolor wiersza widać tylko, gdy go wskażesz, gdy działa albo jest zaznaczony, **Rotacja kolorów** i samą **Paletę kolorów**. Różdżka na początku kolorów akcentu, **Kolor systemu**, przejmuje własny kolor Twojego urządzenia: Material You w aplikacji na Androida od Androida 12 oraz kolor systemu w Firefoksie i Safari. Pojawia się tylko tam, gdzie urządzenie ma taki kolor.
 
 BombVault trzyma wygląd na serwerze. Przeglądarka, która przychodzi pierwszy raz, przejmuje go. **OLED** i **Kolor systemu** to wyjątek: każde urządzenie zachowuje je dla siebie, bo zależą od jego ekranu. Gdy Twój system prosi o mniej ruchu, to zawsze wygrywa z **Animacja**.
+
+## Powiadomienia {#notifications}
+
+**Powiadomienia** z podsumowaniami, **Zgłaszaj opóźnione kopie zapasowe** i **Cotygodniowe podsumowanie** oraz **Kanały**, czyli lista kanałów typu Unraid, ntfy, Gotify, Discord, Slack, Matrix, e-mail, Apprise, webhook i Healthchecks, każdy z własnym przełącznikiem, **Powiadom** i **Wyślij test**. Zobacz [Powiadomienia](notifications.md).
 
 ## Harmonogram {#schedule}
 
@@ -46,15 +50,23 @@ Karta **Streaming**, która obniża limit wysyłania, gdy Plex, Jellyfin lub Emb
 - **Na wypadek awarii**: **Pobierz zestaw odzyskiwania**, który wymaga hasła logowania. Zobacz [Zestaw odzyskiwania](offsite-recovery.md#recovery-kit).
     - Link do strony **Przywracanie**.
 
-## Powiadomienia {#notifications}
-
-**Powiadomienia** z podsumowaniami, **Zgłaszaj opóźnione kopie zapasowe** i **Cotygodniowe podsumowanie** oraz **Kanały**, czyli lista kanałów typu Unraid, ntfy, Gotify, Discord, Slack, Matrix, e-mail, Apprise, webhook i Healthchecks, każdy z własnym przełącznikiem, **Powiadom** i **Wyślij test**. Zobacz [Powiadomienia](notifications.md).
-
 ## Weryfikacja {#verify}
 
 - **Sprawdź kopie zapasowe**: wynik ostatniego `restic check` dla każdej sekcji, z **Odblokuj** i **Przytnij** pod **Więcej** w każdym wierszu. **Odblokuj** czyści starą blokadę i zostawia taką, która jest nadal odświeżana, a **Przytnij** stosuje reguły przechowywania na żądanie.
 - **Automatyczne kontrole**: zaplanowane sprawdzanie przywracania z **Próbka danych** i celami testów, **Test uruchomienia**, który przywraca też jeden kontener do odizolowanej kopii i ją uruchamia, **Zaplanowana próba DR poza siedzibą** i **Sprawdzaj ochronę przed usunięciem**, czyli zaplanowany test manipulacji. Zobacz [Próby DR](offsite-recovery.md#dr-drills) i [Test manipulacji](offsite-recovery.md#tamper-test).
 - **Anomalie**: wykrywanie, czułość i to, które znaleziska wysyłają wiadomość. Zobacz [Anomalie](anomalies.md).
+
+## Migawki {#snapshots}
+
+- **Harmonogramy migawek** robią migawki zbioru danych ZFS, podwolumenu btrfs albo VM i zachowują najnowsze. Harmonogram usuwa tylko migawki, które sam zrobił, i nigdy takiej, którą przytrzymujesz albo której nazwa została zmieniona.
+- Link do strony **Migawki**, która pokazuje wszystkie migawki ZFS, btrfs i VM na serwerze, także te z innych narzędzi. Tam je robisz, zmieniasz im nazwy, przytrzymujesz je i usuwasz. Migawka zostaje na tym samym dysku co dane i ginie razem z nim, więc nie zastępuje kopii zapasowej.
+    - **Pokaż także na pasku bocznym** przypina stronę Migawki do paska bocznego.
+
+## Instancje {#instances}
+
+- **Wiele serwerów** włącza części grupy: **Instancje**, stronę z kartą dla każdego członka, **Odbiornik** i **Pobieranie**. Zobacz [Instancje i role](offsite-recovery.md#roles).
+    - Link do strony Instancje, z częściami, które są włączone.
+    - **Pokaż także na pasku bocznym** przypina stronę Instancje do paska bocznego.
 
 ## Bezpieczeństwo {#security}
 
@@ -73,12 +85,6 @@ Karta **Szyfrowanie**:
 - **Zestaw odzyskiwania**: **Otwórz** prowadzi do **Ustawienia, Przywracanie**, gdzie go pobierzesz.
 
 Kilka rzeczy wymaga hasła logowania, jak zestaw odzyskiwania i depozyty kluczy. Zobacz [Model bezpieczeństwa](configuration.md#security-model).
-
-## Instancje {#instances}
-
-- **Wiele serwerów** włącza części grupy: **Instancje**, stronę z kartą dla każdego członka, **Odbiornik** i **Pobieranie**. Zobacz [Instancje i role](offsite-recovery.md#roles).
-    - Link do strony Instancje, z częściami, które są włączone.
-    - **Pokaż także na pasku bocznym** przypina stronę Instancje do paska bocznego.
 
 ## Parowanie {#pairing}
 

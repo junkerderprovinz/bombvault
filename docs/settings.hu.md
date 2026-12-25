@@ -1,6 +1,6 @@
 # Beállítások
 
-A **Beállítások** tizennégy csempéből állnak. Minden csempe egy kártyákból álló oldal, és minden változás azonnal kiíródik, ahogy megteszed, a vezérlő rövid felvillanásával, vagy megrázkódásával, ha a szerver elutasítja. Néhány ablak megtartja a **Mentés** gombot, mert félkészen elmenteni veszélyes lenne, például egy bejelentkezést vagy a belépési jelszót. A magyarázatok az egyes vezérlők melletti (i) buborékokban vannak.
+A **Beállítások** tizenöt csempéből állnak. Minden csempe egy kártyákból álló oldal, és minden változás azonnal kiíródik, ahogy megteszed, a vezérlő rövid felvillanásával, vagy megrázkódásával, ha a szerver elutasítja. Néhány ablak megtartja a **Mentés** gombot, mert félkészen elmenteni veszélyes lenne, például egy bejelentkezést vagy a belépési jelszót. A magyarázatok az egyes vezérlők melletti (i) buborékokban vannak.
 
 A beállításokban bárhol a `/` lenyomásával mindben kereshetsz, a korábbi verziókban használt oldalnevekre is. A Ctrl+K (Macen Cmd+K) megnyitja a gyorskeresést az összes oldalon, beállításban és bejegyzésben. A csempék sorrendje a **Megjelenés** alatt módosítható. Ahol az oldal melletti csempeoszlop összeszorítaná az oldalt, például egy kb. 1200 pixel széles ablakban, a csempék az oldal fölötti sávvá válnak, amely oldalra görgethető. Telefonon a csempék listát alkotnak, és mindegyik a saját oldalát nyitja meg.
 
@@ -21,6 +21,10 @@ Ez az oldal felsorolja az összes csempét és a kártyáikat, és arra az oldal
 - **Színek**: egy **Kiemelőszín**, vagy a **Szivárvány mód**, ahol a lista minden sora saját színt kap egy nyolcszínű palettáról. A Szivárvány mód hozzáadja a **Diszkó módot**, ahol a színek lassan átsiklanak a következőre, a **Reaktív módot**, ahol a sor színe csak akkor látszik, ha rámutatsz, fut, vagy ki van jelölve, a **Színforgatást** és magát a **Színpalettát**. A kiemelőszínek elején álló varázspálca, a **Rendszerszín**, átveszi az eszközöd saját színét: az Android-alkalmazásban Android 12-től a Material You színét, Firefoxban és Safariban pedig a rendszer színét. Csak ott jelenik meg, ahol az eszköznek van ilyen színe.
 
 A BombVault a megjelenést a szerveren tárolja. Az első alkalommal érkező böngésző átveszi. Az **OLED** és a **Rendszerszín** kivétel: ezeket minden eszköz magának tartja meg, mert a képernyőjétől függnek. Ha a rendszered kevesebb mozgást kér, az mindig erősebb az **Animációnál**.
+
+## Értesítések {#notifications}
+
+**Értesítések** az összegzésekkel, a **Késő mentések jelentése** és a **Heti összefoglaló** beállításokkal, valamint **Csatornák**: Unraid-, ntfy-, Gotify-, Discord-, Slack-, Matrix-, e-mail-, Apprise-, webhook- és Healthchecks-csatornák listája, mindegyik saját kapcsolóval, **Értesítés** beállítással és **Teszt küldése** gombbal. Lásd: [Értesítések](notifications.md).
 
 ## Ütemezések {#schedule}
 
@@ -46,15 +50,23 @@ A **Streamelés** kártya, amely lejjebb viszi a feltöltési korlátot, amíg a
 - **Vészhelyzetre**: **Helyreállítási csomag letöltése**, amihez belépési jelszó kell. Lásd: [Helyreállítási csomag](offsite-recovery.md#recovery-kit).
     - Egy hivatkozás a **Visszaállítás** oldalra.
 
-## Értesítések {#notifications}
-
-**Értesítések** az összegzésekkel, a **Késő mentések jelentése** és a **Heti összefoglaló** beállításokkal, valamint **Csatornák**: Unraid-, ntfy-, Gotify-, Discord-, Slack-, Matrix-, e-mail-, Apprise-, webhook- és Healthchecks-csatornák listája, mindegyik saját kapcsolóval, **Értesítés** beállítással és **Teszt küldése** gombbal. Lásd: [Értesítések](notifications.md).
-
 ## Ellenőrzés {#verify}
 
 - **Mentések ellenőrzése**: az utolsó `restic check` eredménye szakaszonként, a **Feloldás** és a **Nyesés** műveletekkel a **Több** alatt minden sorban. A **Feloldás** feloldja a megmaradt zárat, a még frissülőt viszont meghagyja, a **Nyesés** pedig kérésre alkalmazza a megőrzési szabályokat.
 - **Automatikus ellenőrzések**: az ütemezett visszaállítás-ellenőrzés az **Adatminta** értékével és a teszt célokkal, az **Indítási teszt**, amely egy konténert is visszaállít egy elszigetelt másolatba, és elindítja, az **Ütemezett telephelyen kívüli DR-próba** és a **Törlésvédelem ellenőrzése**, az ütemezett manipulációs teszt. Lásd: [DR-próbák](offsite-recovery.md#dr-drills) és [Manipulációs teszt](offsite-recovery.md#tamper-test).
 - **Anomáliák**: a felismerés, az érzékenység, és hogy mely leletek küldenek üzenetet. Lásd: [Anomáliák](anomalies.md).
+
+## Pillanatképek {#snapshots}
+
+- A **Pillanatkép-ütemezések** pillanatképeket készítenek egy ZFS-adatkészletről, egy btrfs-alkötetről vagy egy VM-ről, és a legújabbakat tartják meg. Egy ütemezés csak a saját maga készítette pillanatképeket törli, és soha nem olyat, amelyet visszatartasz vagy átneveztél.
+- Egy hivatkozás a **Pillanatképek** oldalra, amely a szerver összes ZFS-, btrfs- és VM-pillanatképét felsorolja, a más eszközökkel készülteket is. Ott készítheted el, nevezheted át, tarthatod vissza és törölheted őket. A pillanatkép ugyanazon a lemezen marad, mint az adatok, és azzal együtt vész el, ezért nem helyettesíti a biztonsági mentést.
+    - A **Mutatás az oldalsávban is** kitűzi a Pillanatképek oldalt az oldalsávra.
+
+## Példányok {#instances}
+
+- A **Több szerver** bekapcsolja egy csoport részeit: a **Példányok** oldalt, amelyen minden taghoz tartozik egy kártya, a **Fogadót** és a **Lehívást**. Lásd: [Példányok és szerepek](offsite-recovery.md#roles).
+    - Egy hivatkozás a Példányok oldalra, a bekapcsolt részekkel.
+    - A **Mutatás az oldalsávban is** kitűzi a Példányok oldalt az oldalsávra.
 
 ## Biztonság {#security}
 
@@ -73,12 +85,6 @@ A **Titkosítás** kártya:
 - **Helyreállítási csomag**: a **Megnyitás** a **Beállítások, Visszaállítás** oldalra visz, ahol letöltheted.
 
 Néhány dologhoz belépési jelszó kell, például a helyreállítási csomaghoz és a kulcsletétekhez. Lásd: [Biztonsági modell](configuration.md#security-model).
-
-## Példányok {#instances}
-
-- A **Több szerver** bekapcsolja egy csoport részeit: a **Példányok** oldalt, amelyen minden taghoz tartozik egy kártya, a **Fogadót** és a **Lehívást**. Lásd: [Példányok és szerepek](offsite-recovery.md#roles).
-    - Egy hivatkozás a Példányok oldalra, a bekapcsolt részekkel.
-    - A **Mutatás az oldalsávban is** kitűzi a Példányok oldalt az oldalsávra.
 
 ## Párosítás {#pairing}
 

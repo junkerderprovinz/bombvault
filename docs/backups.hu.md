@@ -22,7 +22,7 @@ Minden mentés a restic-en megy át, ezért inkrementális és deduplikált, és
 
 A lista fölötti csempék fajtát választanak, például **Konténerek** vagy **ZFS**, és mindegyik megszámolja az elemeit. Egy csempe kijelöl, nem rejti el az oldal többi részét.
 
-Minden sor az elem utolsó tizennégy futását kis négyzetekként mutatja, és egy állapotot, például **Védett**, **Nincs védve**, **Elhalasztva** vagy **Replikálás folyamatban**. Minden más a neve melletti infóbuborékban van, és amíg a mutató a soron pihen, ez a szöveg magában a sorban áll. A konténer neve melletti jel azt jelzi, hogy az utolsó mentése óta másik image-gel, más portokkal, változókkal vagy kötetekkel jött létre újra. A következő mentéssel eltűnik.
+Minden sor az elem utolsó tíz futását kis négyzetekként mutatja, és egy állapotot, például **Védett**, **Nincs védve**, **Elhalasztva** vagy **Replikálás folyamatban**. Minden más a neve melletti infóbuborékban van, és amíg a mutató a soron pihen, ez a szöveg magában a sorban áll. A konténer neve melletti jel azt jelzi, hogy az utolsó mentése óta másik image-gel, más portokkal, változókkal vagy kötetekkel jött létre újra. A következő mentéssel eltűnik.
 
 Három gomb a lista fölött szűkíti:
 

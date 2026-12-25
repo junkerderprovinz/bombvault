@@ -14,7 +14,7 @@ Một danh mục ngắn về những gì BombVault làm. Mỗi dòng liên kết
 
 ## Bản sao lưu và trang của từng mục {#backups}
 
-- **Một danh sách** với các ô, **Bộ lọc**, **Sắp xếp** và **Tìm kiếm**, và mười bốn lần chạy gần nhất của mỗi dòng dưới dạng một dải. [Danh sách](backups.md#list)
+- **Một danh sách** với các ô, **Bộ lọc**, **Sắp xếp** và **Tìm kiếm**, và mười lần chạy gần nhất của mỗi dòng dưới dạng một dải. [Danh sách](backups.md#list)
 - **Chọn như trong trình quản lý tệp**, và sao lưu hoặc tạm dừng một lựa chọn trên máy chủ. [Chọn nhiều mục](backups.md#select)
 - **Một trang cho mỗi mục** với **Bản sao lưu**, **Cài đặt** và **Xác minh**. [Trang của một mục](backups.md#entry-page)
 - **Thẻ và so sánh** cho snapshot, và **Xuất** dưới dạng tar, zip hoặc một kho restic. [Tab Bản sao lưu](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Một máy chủ MCP tích hợp sẵn cho phép trợ lý đọc trạng thái 
 ## Khác {#other}
 
 - **42 ngôn ngữ**, ba giao diện, và nhãn, màu sắc, góc cùng hoạt ảnh tùy bạn chọn. [Giao diện](settings.md#look)
-- **Cài đặt tự lưu**, với tìm kiếm trên cả mười bốn ô. [Cài đặt](settings.md)
+- **Cài đặt tự lưu**, với tìm kiếm trên cả mười lăm ô. [Cài đặt](settings.md)
 - **Có gì mới** sau một bản cập nhật, với chấm xanh trên những gì đã đổi. [Thông tin](settings.md#info)
 - **HTTPS có sẵn**, và một healthcheck cho các công cụ tự chữa. [Cấu hình](configuration.md#network)

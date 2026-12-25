@@ -1,6 +1,6 @@
 # Settings
 
-**Settings** are fourteen tiles. Each tile is a page of cards, and every change is written as you make it, with a short flash on the control, or a shake when the server refuses it. A few windows keep a **Save** button because saving them half-done would be unsafe, such as a sign-in or the login password. Explanations sit in the (i) bubbles beside each control.
+**Settings** are fifteen tiles. Each tile is a page of cards, and every change is written as you make it, with a short flash on the control, or a shake when the server refuses it. A few windows keep a **Save** button because saving them half-done would be unsafe, such as a sign-in or the login password. Explanations sit in the (i) bubbles beside each control.
 
 Press `/` anywhere in the settings to search all of them, also by the names pages had in earlier versions. Ctrl+K (Cmd+K on a Mac) opens the quick search over all pages, settings and entries. The order of the tiles can be changed under **Look**. Where a column of tiles beside the page would squeeze it, as in a window about 1200 pixels wide, the tiles become a strip above the page that scrolls sideways. On a phone the tiles are a list, and each one opens a page of its own.
 
@@ -21,6 +21,10 @@ This page lists every tile and its cards, and links to the page that explains ea
 - **Colors**: one **Accent color**, or **Rainbow Mode**, where each row of a list gets its own colour from a palette of eight. Rainbow Mode adds **Disco Mode**, where the colours glide slowly to the next one, **Reactive Mode**, where a row's colour shows only while you point at it, runs or is selected, **Colour Rotation** and the **Colour palette** itself. The wand at the start of the accent colors, **System color**, takes your device's own color: Material You in the Android app from Android 12 on, and the system color in Firefox and Safari. It shows only where the device has such a color.
 
 BombVault keeps the look on the server. A browser that comes for the first time takes it over. **OLED** and **System color** are the exception: each device keeps them for itself, since they depend on its screen. When your system asks for less motion, that always wins over **Animation**.
+
+## Notifications {#notifications}
+
+**Notifications** with the summaries, **Report overdue backups** and the **Weekly digest**, and **Channels**, a list of Unraid, ntfy, Gotify, Discord, Slack, Matrix, email, Apprise, webhook and Healthchecks channels, each with its own switch, **Notify** and **Send test**. See [Notifications](notifications.md).
 
 ## Schedule {#schedule}
 
@@ -46,15 +50,23 @@ The **Streaming** card, which lowers the upload limit while Plex, Jellyfin or Em
 - **For emergencies**: **Download recovery kit**, which needs a login password. See [Recovery kit](offsite-recovery.md#recovery-kit).
     - A link to the **Restore** page.
 
-## Notifications {#notifications}
-
-**Notifications** with the summaries, **Report overdue backups** and the **Weekly digest**, and **Channels**, a list of Unraid, ntfy, Gotify, Discord, Slack, Matrix, email, Apprise, webhook and Healthchecks channels, each with its own switch, **Notify** and **Send test**. See [Notifications](notifications.md).
-
 ## Verify {#verify}
 
 - **Check backups**: the result of the last `restic check` per section, with **Unlock** and **Prune** under **More** in each row. **Unlock** clears a stale lock and leaves one that is still being refreshed, and **Prune** applies the keep rules on demand.
 - **Automatic checks**: the scheduled restore check with its **Data sample** and test targets, **Start test**, which also restores one container into an isolated copy and starts it, the **Scheduled off-site DR drill** and **Check delete protection**, the scheduled tamper test. See [DR drills](offsite-recovery.md#dr-drills) and [Tamper test](offsite-recovery.md#tamper-test).
 - **Anomalies**: detection, sensitivity and which findings send a message. See [Anomalies](anomalies.md).
+
+## Snapshots {#snapshots}
+
+- **Snapshot schedules** take snapshots of a ZFS dataset, a btrfs subvolume or a VM and keep the newest ones. A schedule only removes snapshots it took itself, and never one you hold or have renamed.
+- A link to the **Snapshots** page, which lists every ZFS, btrfs and VM snapshot on the server, including those of other tools. There you take, rename, hold and delete them. A snapshot stays on the same disk as the data and is lost with it, so it does not replace a backup.
+    - **Also show in the sidebar** pins the Snapshots page to the sidebar.
+
+## Instances {#instances}
+
+- **Multiple servers** switches on the parts of a group: **Instances**, the page with a card for every member, **Receiver** and **Pull**. See [Instances and roles](offsite-recovery.md#roles).
+    - A link to the Instances page, with the parts that are on.
+    - **Also show in the sidebar** pins the Instances page to the sidebar.
 
 ## Security {#security}
 
@@ -73,12 +85,6 @@ The **Encryption** card:
 - **Recovery kit**: **Open** leads to **Settings, Restore**, where you download it.
 
 Several things need a login password, such as the recovery kit and key deposits. See [Security model](configuration.md#security-model).
-
-## Instances {#instances}
-
-- **Multiple servers** switches on the parts of a group: **Instances**, the page with a card for every member, **Receiver** and **Pull**. See [Instances and roles](offsite-recovery.md#roles).
-    - A link to the Instances page, with the parts that are on.
-    - **Also show in the sidebar** pins the Instances page to the sidebar.
 
 ## Pairing {#pairing}
 

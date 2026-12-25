@@ -1,6 +1,6 @@
 # Instellingen
 
-**Instellingen** zijn veertien tegels. Elke tegel is een pagina met kaarten, en elke wijziging wordt opgeslagen terwijl je haar maakt, met een korte flits op het bedieningselement, of een schudding als de server haar weigert. Een paar vensters houden een knop **Opslaan**, omdat half opslaan onveilig zou zijn, zoals bij inloggegevens of het inlogwachtwoord. Uitleg staat in de (i)-bubbels naast elk bedieningselement.
+**Instellingen** zijn vijftien tegels. Elke tegel is een pagina met kaarten, en elke wijziging wordt opgeslagen terwijl je haar maakt, met een korte flits op het bedieningselement, of een schudding als de server haar weigert. Een paar vensters houden een knop **Opslaan**, omdat half opslaan onveilig zou zijn, zoals bij inloggegevens of het inlogwachtwoord. Uitleg staat in de (i)-bubbels naast elk bedieningselement.
 
 Druk overal in de instellingen op `/` om ze allemaal te doorzoeken, ook op de namen die pagina's in eerdere versies hadden. Ctrl+K (Cmd+K op een Mac) opent snel zoeken in alle pagina's, instellingen en items. De volgorde van de tegels kan worden gewijzigd onder **Uiterlijk**. Waar een kolom met tegels naast de pagina haar zou samenknijpen, zoals in een venster van ongeveer 1200 pixels breed, worden de tegels een strook boven de pagina die zijwaarts scrolt. Op een telefoon zijn de tegels een lijst, en elke tegel opent een eigen pagina.
 
@@ -21,6 +21,10 @@ Deze pagina toont elke tegel en zijn kaarten, en linkt naar de pagina die elk er
 - **Kleuren**: één **Accentkleur**, of **Regenboogmodus**, waarin elke rij van een lijst een eigen kleur uit een palet van acht krijgt. De Regenboogmodus voegt **Discomodus** toe, waarin de kleuren langzaam naar de volgende glijden, **Reactieve modus**, waarin de kleur van een rij alleen zichtbaar is terwijl je erop wijst, hij loopt of is geselecteerd, **Kleurrotatie** en het **Kleurenpalet** zelf. Het toverstafje aan het begin van de accentkleuren, **Systeemkleur**, neemt de eigen kleur van je apparaat over: Material You in de Android-app vanaf Android 12, en de systeemkleur in Firefox en Safari. Het verschijnt alleen waar het apparaat zo'n kleur heeft.
 
 BombVault houdt het uiterlijk op de server. Een browser die voor het eerst komt, neemt het over. **OLED** en **Systeemkleur** zijn de uitzondering: elk apparaat houdt ze voor zichzelf, omdat ze van zijn scherm afhangen. Vraagt je systeem om minder beweging, dan wint dat altijd van **Animatie**.
+
+## Meldingen {#notifications}
+
+**Meldingen** met de samenvattingen, **Achterstallige back-ups melden** en de **Wekelijkse samenvatting**, en **Kanalen**, een lijst met Unraid-, ntfy-, Gotify-, Discord-, Slack-, Matrix-, e-mail-, Apprise-, webhook- en Healthchecks-kanalen, elk met een eigen schakelaar, **Melden** en **Test versturen**. Zie [Meldingen](notifications.md).
 
 ## Planning {#schedule}
 
@@ -46,15 +50,23 @@ De kaart **Streaming**, die de uploadlimiet verlaagt terwijl Plex, Jellyfin of E
 - **Voor noodgevallen**: **Herstelkit downloaden**, wat een inlogwachtwoord vereist. Zie [Herstelkit](offsite-recovery.md#recovery-kit).
     - Een link naar de pagina **Herstel**.
 
-## Meldingen {#notifications}
-
-**Meldingen** met de samenvattingen, **Achterstallige back-ups melden** en de **Wekelijkse samenvatting**, en **Kanalen**, een lijst met Unraid-, ntfy-, Gotify-, Discord-, Slack-, Matrix-, e-mail-, Apprise-, webhook- en Healthchecks-kanalen, elk met een eigen schakelaar, **Melden** en **Test versturen**. Zie [Meldingen](notifications.md).
-
 ## Verificatie {#verify}
 
 - **Back-ups controleren**: het resultaat van de laatste `restic check` per onderdeel, met **Ontgrendelen** en **Opschonen** onder **Meer** in elke rij. **Ontgrendelen** wist een verouderde lock en laat er een staan die nog wordt ververst, en **Opschonen** past de bewaarregels op verzoek toe.
 - **Automatische controles**: de geplande herstelcontrole met zijn **Datasteekproef** en testdoelen, **Starttest**, die ook één container in een geïsoleerde kopie herstelt en start, de **Geplande off-site DR-test** en **Verwijderbeveiliging controleren**, de geplande sabotagetest. Zie [DR-oefeningen](offsite-recovery.md#dr-drills) en [Sabotagetest](offsite-recovery.md#tamper-test).
 - **Anomalieën**: detectie, gevoeligheid en welke bevindingen een bericht sturen. Zie [Anomalieën](anomalies.md).
+
+## Snapshots {#snapshots}
+
+- **Snapshotplanningen** maken snapshots van een ZFS-dataset, een btrfs-subvolume of een VM en bewaren de nieuwste. Een planning verwijdert alleen snapshots die ze zelf heeft gemaakt, en nooit een snapshot die je vasthoudt of hebt hernoemd.
+- Een link naar de pagina **Snapshots**, die elke ZFS-, btrfs- en VM-snapshot op de server toont, ook die van andere tools. Daar kun je ze maken, hernoemen, vasthouden en verwijderen. Een snapshot blijft op dezelfde schijf als de data en gaat daarmee verloren, dus hij vervangt geen back-up.
+    - **Ook in de zijbalk tonen** zet de pagina Snapshots vast in de zijbalk.
+
+## Instanties {#instances}
+
+- **Meerdere servers** schakelt de delen van een groep in: **Instanties**, de pagina met een kaart voor elk lid, **Ontvanger** en **Ophalen**. Zie [Instanties en rollen](offsite-recovery.md#roles).
+    - Een link naar de pagina Instanties, met de delen die aanstaan.
+    - **Ook in de zijbalk tonen** zet de pagina Instanties vast in de zijbalk.
 
 ## Beveiliging {#security}
 
@@ -73,12 +85,6 @@ De kaart **Versleuteling**:
 - **Herstelkit**: **Openen** brengt je naar **Instellingen, Herstel**, waar je hem downloadt.
 
 Een aantal dingen vraagt om een inlogwachtwoord, zoals de herstelkit en bewaarkopieën van de sleutel. Zie [Beveiligingsmodel](configuration.md#security-model).
-
-## Instanties {#instances}
-
-- **Meerdere servers** schakelt de delen van een groep in: **Instanties**, de pagina met een kaart voor elk lid, **Ontvanger** en **Ophalen**. Zie [Instanties en rollen](offsite-recovery.md#roles).
-    - Een link naar de pagina Instanties, met de delen die aanstaan.
-    - **Ook in de zijbalk tonen** zet de pagina Instanties vast in de zijbalk.
 
 ## Koppeling {#pairing}
 

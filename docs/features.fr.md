@@ -14,7 +14,7 @@ Un court catalogue de ce que fait BombVault. Chaque ligne renvoie vers la page q
 
 ## Sauvegardes et pages d'éléments {#backups}
 
-- **Une seule liste** avec des tuiles, **Filtres**, **Trier** et **Rechercher**, et les quatorze dernières exécutions de chaque ligne sous forme de bande. [La liste](backups.md#list)
+- **Une seule liste** avec des tuiles, **Filtres**, **Trier** et **Rechercher**, et les dix dernières exécutions de chaque ligne sous forme de bande. [La liste](backups.md#list)
 - **Sélection comme dans un gestionnaire de fichiers**, et sauvegarde ou mise en pause d'une sélection sur le serveur. [Choisir plusieurs éléments](backups.md#select)
 - **Une page par élément** avec **Sauvegardes**, **Paramètres** et **Vérification**. [La page d'un élément](backups.md#entry-page)
 - **Étiquettes et comparaison** pour les instantanés, et **Exporter** en tar, en zip ou en dépôt restic. [Onglet Sauvegardes](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Un serveur MCP intégré permet à un assistant de lire l'état des sauvegardes,
 ## Divers {#other}
 
 - **42 langues**, trois thèmes, et libellés, couleurs, coins et animation à votre goût. [Apparence](settings.md#look)
-- **Des réglages qui s'enregistrent tout seuls**, avec une recherche sur les quatorze tuiles. [Paramètres](settings.md)
+- **Des réglages qui s'enregistrent tout seuls**, avec une recherche sur les quinze tuiles. [Paramètres](settings.md)
 - **Nouveautés** après une mise à jour, avec des points verts sur ce qui a changé. [Info](settings.md#info)
 - **HTTPS prêt à l'emploi**, et un contrôle de santé pour les outils d'auto-réparation. [Configuration](configuration.md#network)

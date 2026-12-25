@@ -1,6 +1,6 @@
 # Asetukset
 
-**Asetukset** koostuvat neljästätoista ruudusta. Jokainen ruutu on sivu täynnä kortteja, ja jokainen muutos kirjoitetaan heti, kun teet sen, ja säädin välähtää lyhyesti tai tärähtää, kun palvelin hylkää muutoksen. Muutamassa ikkunassa on **Tallenna**-painike, koska niiden tallentaminen vain puoliksi valmiina olisi vaarallista, kuten kirjautuminen tai kirjautumissalasana. Selitykset ovat (i)-kuplissa jokaisen säätimen vieressä.
+**Asetukset** koostuvat viidestätoista ruudusta. Jokainen ruutu on sivu täynnä kortteja, ja jokainen muutos kirjoitetaan heti, kun teet sen, ja säädin välähtää lyhyesti tai tärähtää, kun palvelin hylkää muutoksen. Muutamassa ikkunassa on **Tallenna**-painike, koska niiden tallentaminen vain puoliksi valmiina olisi vaarallista, kuten kirjautuminen tai kirjautumissalasana. Selitykset ovat (i)-kuplissa jokaisen säätimen vieressä.
 
 Paina `/` missä tahansa asetuksissa hakeaksesi kaikista, myös niillä nimillä, jotka sivuilla oli aiemmissa versioissa. Ctrl+K (Macilla Cmd+K) avaa pikahaun kaikista sivuista, asetuksista ja kohteista. Ruutujen järjestystä voi muuttaa kohdassa **Ulkoasu**. Kun sivun vieressä oleva ruutujen sarake puristaisi sivua, kuten noin 1200 pikselin levyisessä ikkunassa, ruuduista tulee sivun yläpuolella oleva kaista, jota voi vierittää sivuttain. Puhelimella ruudut ovat luettelona, ja jokainen avaa oman sivunsa.
 
@@ -21,6 +21,10 @@ Tällä sivulla listataan jokainen ruutu ja sen kortit sekä linkit sivulle, jok
 - **Värit**: yksi **Korostusväri** tai **Sateenkaaritila**, jossa jokainen listan rivi saa oman värinsä kahdeksan värin paletista. Sateenkaaritila lisää **Disko-tilan**, jossa värit liukuvat hitaasti seuraavaan, **Reaktiivisen tilan**, jossa rivin väri näkyy vain, kun osoitat sitä, se on käynnissä tai valittuna, **Värikierron** ja itse **Väripaletin**. Korostusvärien alussa oleva taikasauva, **Järjestelmän väri**, ottaa käyttöön laitteesi oman värin: Material You Android-sovelluksessa Android 12:sta alkaen sekä järjestelmän värin Firefoxissa ja Safarissa. Se näkyy vain, jos laitteella on tällainen väri.
 
 BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa, ottaa sen käyttöön. **OLED** ja **Järjestelmän väri** ovat poikkeus: jokainen laite pitää ne itsellään, koska ne riippuvat sen näytöstä. Kun järjestelmäsi pyytää vähemmän liikettä, se voittaa aina **Animaation**.
+
+## Ilmoitukset {#notifications}
+
+**Ilmoitukset**, jossa ovat yhteenvedot, **Ilmoita myöhässä olevista varmuuskopioista** ja **Viikkokooste**, sekä **Kanavat**, luettelo Unraid-, ntfy-, Gotify-, Discord-, Slack-, Matrix-, sähköposti-, Apprise-, webhook- ja Healthchecks-kanavista, joilla kullakin on oma kytkin, **Ilmoita** ja **Lähetä testi**. Katso [Ilmoitukset](notifications.md).
 
 ## Aikataulut {#schedule}
 
@@ -46,15 +50,23 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 - **Hätätilanteiden varalle**: **Lataa palautuspaketti**, joka vaatii kirjautumissalasanan. Katso [Palautuspaketti](offsite-recovery.md#recovery-kit).
     - Linkki **Palautus**-sivulle.
 
-## Ilmoitukset {#notifications}
-
-**Ilmoitukset**, jossa ovat yhteenvedot, **Ilmoita myöhässä olevista varmuuskopioista** ja **Viikkokooste**, sekä **Kanavat**, luettelo Unraid-, ntfy-, Gotify-, Discord-, Slack-, Matrix-, sähköposti-, Apprise-, webhook- ja Healthchecks-kanavista, joilla kullakin on oma kytkin, **Ilmoita** ja **Lähetä testi**. Katso [Ilmoitukset](notifications.md).
-
 ## Tarkista {#verify}
 
 - **Tarkista varmuuskopiot**: viimeisen `restic check` -ajon tulos osiota kohti, ja jokaisella rivillä **Avaa lukitus** ja **Karsi** kohdassa **Lisää**. **Avaa lukitus** poistaa vanhentuneen lukon mutta jättää yhä päivitettävän lukon paikalleen, ja **Karsi** soveltaa säilytyssääntöjä pyydettäessä.
 - **Automaattiset tarkistukset**: ajastettu palautustarkistus kohtineen **Datanäyte** ja testikohteet, **Käynnistystesti**, joka palauttaa myös yhden kontin eristettyyn kopioon ja käynnistää sen, **Ajastettu etä-DR-harjoitus** ja **Tarkista poistosuoja**, ajastettu peukalointitesti. Katso [DR-harjoitukset](offsite-recovery.md#dr-drills) ja [Peukalointitesti](offsite-recovery.md#tamper-test).
 - **Poikkeamat**: tunnistus, herkkyys ja se, mitkä havainnot lähettävät viestin. Katso [Poikkeamat](anomalies.md).
+
+## Tilannevedokset {#snapshots}
+
+- **Tilannevedosten aikataulut** ottavat tilannevedoksia ZFS-tietojoukosta, btrfs-alitaltiosta tai VM:stä ja säilyttävät uusimmat. Aikataulu poistaa vain itse ottamiaan tilannevedoksia, eikä koskaan sellaista, jota pidät tai jonka olet nimennyt uudelleen.
+- Linkki **Tilannevedokset**-sivulle, joka luettelee palvelimen kaikki ZFS-, btrfs- ja VM-tilannevedokset, myös muiden työkalujen ottamat. Siellä otat, nimeät uudelleen, pidät ja poistat niitä. Tilannevedos pysyy samalla levyllä kuin data ja katoaa sen mukana, joten se ei korvaa varmuuskopiota.
+    - **Näytä myös sivupalkissa** kiinnittää Tilannevedokset-sivun sivupalkkiin.
+
+## Ilmentymät {#instances}
+
+- **Useita palvelimia** kytkee päälle ryhmän osat: **Ilmentymät**, sivu, jolla on kortti jokaiselle jäsenelle, **Vastaanotin** ja **Nouto**. Katso [Ilmentymät ja roolit](offsite-recovery.md#roles).
+    - Linkki Ilmentymät-sivulle, mukana päällä olevat osat.
+    - **Näytä myös sivupalkissa** kiinnittää Ilmentymät-sivun sivupalkkiin.
 
 ## Turvallisuus {#security}
 
@@ -73,12 +85,6 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 - **Palautuspaketti**: **Avaa** vie kohtaan **Asetukset, Palautus**, josta lataat sen.
 
 Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tallennus. Katso [Tietoturvamalli](configuration.md#security-model).
-
-## Ilmentymät {#instances}
-
-- **Useita palvelimia** kytkee päälle ryhmän osat: **Ilmentymät**, sivu, jolla on kortti jokaiselle jäsenelle, **Vastaanotin** ja **Nouto**. Katso [Ilmentymät ja roolit](offsite-recovery.md#roles).
-    - Linkki Ilmentymät-sivulle, mukana päällä olevat osat.
-    - **Näytä myös sivupalkissa** kiinnittää Ilmentymät-sivun sivupalkkiin.
 
 ## Pariliitos {#pairing}
 

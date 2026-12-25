@@ -22,7 +22,7 @@ Chaque sauvegarde passe par restic, elle est donc incrémentielle et dédupliqu�
 
 Les tuiles au-dessus de la liste choisissent un type, comme **Conteneurs** ou **ZFS**, et chaque tuile compte ses éléments. Une tuile sélectionne, elle ne masque pas le reste de la page.
 
-Chaque ligne montre les quatorze dernières exécutions de l'élément sous forme de petits carrés et un seul état, comme **Protégé**, **Non protégé**, **Reporté** ou **Réplication en cours**. Tout le reste figure dans la bulle d'info à côté de son nom, et tant que le pointeur reste sur la ligne, ce texte s'affiche dans la ligne elle-même. Une marque à côté du nom d'un conteneur indique qu'il a été recréé avec une autre image, d'autres ports, variables ou volumes depuis sa dernière sauvegarde. Elle disparaît à la sauvegarde suivante.
+Chaque ligne montre les dix dernières exécutions de l'élément sous forme de petits carrés et un seul état, comme **Protégé**, **Non protégé**, **Reporté** ou **Réplication en cours**. Tout le reste figure dans la bulle d'info à côté de son nom, et tant que le pointeur reste sur la ligne, ce texte s'affiche dans la ligne elle-même. Une marque à côté du nom d'un conteneur indique qu'il a été recréé avec une autre image, d'autres ports, variables ou volumes depuis sa dernière sauvegarde. Elle disparaît à la sauvegarde suivante.
 
 Trois boutons au-dessus de la liste permettent de l'affiner :
 

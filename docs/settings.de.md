@@ -1,6 +1,6 @@
 # Einstellungen
 
-Die **Einstellungen** bestehen aus vierzehn Kacheln. Jede Kachel ist eine Seite voller Karten, und jede Änderung wird beim Machen geschrieben, mit einem kurzen Aufblitzen am Bedienelement oder einem Wackeln, wenn der Server sie ablehnt. Ein paar Fenster behalten einen **Speichern**-Knopf, weil ein halb fertiges Speichern unsicher wäre, etwa bei Zugangsdaten oder dem Login-Passwort. Erklärungen stehen in den (i)-Blasen neben jedem Bedienelement.
+Die **Einstellungen** bestehen aus fünfzehn Kacheln. Jede Kachel ist eine Seite voller Karten, und jede Änderung wird beim Machen geschrieben, mit einem kurzen Aufblitzen am Bedienelement oder einem Wackeln, wenn der Server sie ablehnt. Ein paar Fenster behalten einen **Speichern**-Knopf, weil ein halb fertiges Speichern unsicher wäre, etwa bei Zugangsdaten oder dem Login-Passwort. Erklärungen stehen in den (i)-Blasen neben jedem Bedienelement.
 
 Drücke irgendwo in den Einstellungen `/`, um alle zu durchsuchen, auch nach den Namen, die Seiten in früheren Versionen hatten. Mit Strg+K (Cmd+K auf dem Mac) öffnest du die Schnellsuche über alle Seiten, Einstellungen und Einträge. Die Reihenfolge der Kacheln lässt sich unter **Aussehen** ändern. Wo eine Kachelspalte neben der Seite sie zusammendrücken würde, etwa in einem Fenster von etwa 1200 Pixeln Breite, werden die Kacheln zu einem Streifen über der Seite, der seitlich scrollt. Auf einem Handy sind die Kacheln eine Liste, und jede öffnet eine eigene Seite.
 
@@ -21,6 +21,10 @@ Diese Seite listet jede Kachel und ihre Karten auf und verlinkt auf die Seite, d
 - **Farben**: eine **Akzentfarbe** oder der **Regenbogen-Modus**, in dem jede Zeile einer Liste aus einer Palette von acht ihre eigene Farbe bekommt. Der Regenbogen-Modus bringt den **Disco-Modus**, in dem die Farben langsam zur nächsten gleiten, den **Reaktiven Modus**, in dem die Farbe einer Zeile nur sichtbar ist, solange du darauf zeigst, sie läuft oder gewählt ist, die **Farbenrotation** und die **Farbpalette** selbst. Der Zauberstab am Anfang der Akzentfarben, **Systemfarbe**, übernimmt die eigene Farbe deines Geräts: Material You in der Android-App ab Android 12 und die Systemfarbe in Firefox und Safari. Er erscheint nur, wo das Gerät so eine Farbe hat.
 
 BombVault hält das Aussehen auf dem Server. Ein Browser, der zum ersten Mal kommt, übernimmt es. **OLED** und **Systemfarbe** sind die Ausnahme: Jedes Gerät behält sie für sich, weil sie von seinem Bildschirm abhängen. Wenn dein System weniger Bewegung wünscht, gilt das immer vor **Animation**.
+
+## Benachrichtigungen {#notifications}
+
+**Benachrichtigungen** mit den Zusammenfassungen, **Überfällige Sicherungen melden** und dem **Wochenbericht**, und **Kanäle**, eine Liste von Kanälen für Unraid, ntfy, Gotify, Discord, Slack, Matrix, E-Mail, Apprise, Webhook und Healthchecks, jeder mit eigenem Schalter, **Benachrichtigen** und **Test senden**. Siehe [Benachrichtigungen](notifications.md).
 
 ## Zeitplan {#schedule}
 
@@ -46,15 +50,23 @@ Die Karte **Streaming**, die das Upload-Limit senkt, während Plex, Jellyfin ode
 - **Für den Notfall**: **Recovery-Kit herunterladen**, was ein Login-Passwort braucht. Siehe [Recovery-Kit](offsite-recovery.md#recovery-kit).
     - Ein Link auf die Seite **Wiederherstellung**.
 
-## Benachrichtigungen {#notifications}
-
-**Benachrichtigungen** mit den Zusammenfassungen, **Überfällige Sicherungen melden** und dem **Wochenbericht**, und **Kanäle**, eine Liste von Kanälen für Unraid, ntfy, Gotify, Discord, Slack, Matrix, E-Mail, Apprise, Webhook und Healthchecks, jeder mit eigenem Schalter, **Benachrichtigen** und **Test senden**. Siehe [Benachrichtigungen](notifications.md).
-
 ## Prüfung {#verify}
 
 - **Sicherungen prüfen**: das Ergebnis des letzten `restic check` pro Bereich, mit **Entsperren** und **Aufräumen** unter **Mehr** in jeder Zeile. **Entsperren** hebt eine veraltete Sperre auf, lässt aber eine stehen, die noch aufgefrischt wird, und **Aufräumen** wendet die Aufbewahrungsregeln auf Abruf an.
 - **Automatische Prüfungen**: die geplante Wiederherstellungsprüfung mit ihrer **Datenstichprobe** und den Testzielen, **Start-Test**, der auch einen Container in eine isolierte Kopie wiederherstellt und startet, der **Geplante Off-site-DR-Test** und **Löschschutz prüfen**, der geplante Manipulationstest. Siehe [DR-Tests](offsite-recovery.md#dr-drills) und [Manipulationstest](offsite-recovery.md#tamper-test).
 - **Anomalien**: Erkennung, Empfindlichkeit und welche Funde eine Nachricht schicken. Siehe [Anomalien](anomalies.md).
+
+## Snapshots {#snapshots}
+
+- **Snapshot-Zeitpläne** legen Snapshots eines ZFS-Datasets, eines btrfs-Subvolumes oder einer VM an und behalten die neuesten. Ein Zeitplan entfernt nur Snapshots, die er selbst angelegt hat, und nie einen, den du hältst oder umbenannt hast.
+- Ein Link auf die Seite **Snapshots**, die jeden ZFS-, btrfs- und VM-Snapshot des Servers auflistet, auch die von anderen Werkzeugen. Dort legst du sie an, benennst sie um, hältst und löschst sie. Ein Snapshot bleibt auf derselben Platte wie die Daten und geht mit ihr verloren, er ersetzt also keine Sicherung.
+    - **Auch in der Seitenleiste zeigen** heftet die Seite Snapshots an die Seitenleiste.
+
+## Instanzen {#instances}
+
+- **Mehrere Server** schaltet die Teile einer Gruppe ein: **Instanzen**, die Seite mit einer Karte für jedes Mitglied, **Empfänger** und **Holen**. Siehe [Instanzen und Rollen](offsite-recovery.md#roles).
+    - Ein Link auf die Seite Instanzen, mit den Teilen, die an sind.
+    - **Auch in der Seitenleiste zeigen** heftet die Seite Instanzen an die Seitenleiste.
 
 ## Sicherheit {#security}
 
@@ -73,12 +85,6 @@ Die Karte **Verschlüsselung**:
 - **Recovery-Kit**: **Öffnen** führt zu **Einstellungen, Wiederherstellung**, dort lädst du es herunter.
 
 Mehreres braucht ein Login-Passwort, etwa das Recovery-Kit und Schlüsselhinterlegungen. Siehe [Sicherheitsmodell](configuration.md#security-model).
-
-## Instanzen {#instances}
-
-- **Mehrere Server** schaltet die Teile einer Gruppe ein: **Instanzen**, die Seite mit einer Karte für jedes Mitglied, **Empfänger** und **Holen**. Siehe [Instanzen und Rollen](offsite-recovery.md#roles).
-    - Ein Link auf die Seite Instanzen, mit den Teilen, die an sind.
-    - **Auch in der Seitenleiste zeigen** heftet die Seite Instanzen an die Seitenleiste.
 
 ## Kopplung {#pairing}
 

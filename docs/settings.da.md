@@ -1,6 +1,6 @@
 # Indstillinger
 
-**Indstillinger** er fjorten fliser. Hver flise er en side med kort, og hver ændring skrives, mens du laver den, med et kort blink på kontrollen eller et ryst, når serveren afviser den. Nogle få vinduer har en **Gem**-knap, fordi det ville være usikkert at gemme dem halvfærdige, for eksempel en tilmelding eller loginadgangskoden. Forklaringer står i (i)-boblerne ved siden af hver kontrol.
+**Indstillinger** er femten fliser. Hver flise er en side med kort, og hver ændring skrives, mens du laver den, med et kort blink på kontrollen eller et ryst, når serveren afviser den. Nogle få vinduer har en **Gem**-knap, fordi det ville være usikkert at gemme dem halvfærdige, for eksempel en tilmelding eller loginadgangskoden. Forklaringer står i (i)-boblerne ved siden af hver kontrol.
 
 Tryk på `/` hvor som helst i indstillingerne for at søge i dem alle, også efter de navne, siderne havde i tidligere versioner. Ctrl+K (Cmd+K på en Mac) åbner hurtig søgning i alle sider, indstillinger og poster. Rækkefølgen af fliserne kan ændres under **Udseende**. Hvor en kolonne af fliser ved siden af siden ville presse den, som i et vindue på omkring 1200 pixel, bliver fliserne til en stribe over siden, der ruller sidelæns. På en telefon er fliserne en liste, og hver af dem åbner sin egen side.
 
@@ -21,6 +21,10 @@ Denne side viser hver flise og dens kort og linker til den side, der forklarer h
 - **Farver**: én **Accentfarve** eller **Regnbuetilstand**, hvor hver række i en liste får sin egen farve fra en palet på otte. Regnbuetilstand tilføjer **Diskotilstand**, hvor farverne glider langsomt til den næste, **Reaktiv tilstand**, hvor en rækkes farve kun vises, mens du peger på den, den kører eller er valgt, **Farverotation** og selve **Farvepaletten**. Tryllestaven forrest i accentfarverne, **Systemfarve**, tager din enheds egen farve: Material You i Android-appen fra Android 12, og systemfarven i Firefox og Safari. Den vises kun, hvor enheden har sådan en farve.
 
 BombVault gemmer udseendet på serveren. En browser, der kommer for første gang, overtager det. **OLED** og **Systemfarve** er undtagelsen: hver enhed beholder dem for sig selv, da de afhænger af dens skærm. Når dit system beder om mindre bevægelse, vinder det altid over **Animation**.
+
+## Notifikationer {#notifications}
+
+**Notifikationer** med opsummeringerne, **Meld forsinkede sikkerhedskopier** og den **Ugentlige oversigt**, og **Kanaler**, en liste over Unraid-, ntfy-, Gotify-, Discord-, Slack-, Matrix-, e-mail-, Apprise-, webhook- og Healthchecks-kanaler, hver med sin egen kontakt, **Underret** og **Send test**. Se [Notifikationer](notifications.md).
 
 ## Tidsplan {#schedule}
 
@@ -46,15 +50,23 @@ Kortet **Streaming**, som sænker upload-grænsen, mens Plex, Jellyfin eller Emb
 - **Til nødsituationer**: **Download gendannelseskit**, som kræver en loginadgangskode. Se [Gendannelseskit](offsite-recovery.md#recovery-kit).
     - Et link til siden **Gendannelse**.
 
-## Notifikationer {#notifications}
-
-**Notifikationer** med opsummeringerne, **Meld forsinkede sikkerhedskopier** og den **Ugentlige oversigt**, og **Kanaler**, en liste over Unraid-, ntfy-, Gotify-, Discord-, Slack-, Matrix-, e-mail-, Apprise-, webhook- og Healthchecks-kanaler, hver med sin egen kontakt, **Underret** og **Send test**. Se [Notifikationer](notifications.md).
-
 ## Verificering {#verify}
 
 - **Tjek sikkerhedskopier**: resultatet af det sidste `restic check` pr. område, med **Lås op** og **Beskær** under **Mere** i hver række. **Lås op** rydder en forældet lås og lader en lås, der stadig bliver fornyet, være, og **Beskær** anvender behold-reglerne på forlangende.
 - **Automatiske tjek**: det planlagte gendannelsestjek med sin **Datastikprøve** og testmål, **Starttest**, som også gendanner én container til en isoleret kopi og starter den, den **Planlagte off-site DR-test** og **Tjek sletningsbeskyttelse**, den planlagte manipulationstest. Se [DR-test](offsite-recovery.md#dr-drills) og [Manipulationstest](offsite-recovery.md#tamper-test).
 - **Afvigelser**: registrering, følsomhed og hvilke fund der sender en besked. Se [Afvigelser](anomalies.md).
+
+## Snapshots {#snapshots}
+
+- **Snapshot-tidsplaner** tager snapshots af et ZFS-datasæt, et btrfs-subvolumen eller en VM og beholder de nyeste. En tidsplan fjerner kun snapshots, den selv har taget, og aldrig et, du holder eller har omdøbt.
+- Et link til siden **Snapshots**, som viser alle ZFS-, btrfs- og VM-snapshots på serveren, også dem fra andre værktøjer. Der tager, omdøber, holder og sletter du dem. Et snapshot bliver på samme disk som dine data og går tabt sammen med den, så det erstatter ikke en sikkerhedskopi.
+    - **Vis også i sidepanelet** fastgør siden Snapshots til sidepanelet.
+
+## Instanser {#instances}
+
+- **Flere servere** slår delene af en gruppe til: **Instanser**, siden med et kort for hvert medlem, **Modtager** og **Hentning**. Se [Instanser og roller](offsite-recovery.md#roles).
+    - Et link til siden Instanser med de dele, der er slået til.
+    - **Vis også i sidepanelet** fastgør siden Instanser til sidepanelet.
 
 ## Sikkerhed {#security}
 
@@ -73,12 +85,6 @@ Kortet **Kryptering**:
 - **Gendannelseskit**: **Åbn** fører til **Indstillinger, Gendannelse**, hvor du downloader det.
 
 Flere ting kræver en loginadgangskode, for eksempel gendannelseskittet og nøgledepoter. Se [Sikkerhedsmodel](configuration.md#security-model).
-
-## Instanser {#instances}
-
-- **Flere servere** slår delene af en gruppe til: **Instanser**, siden med et kort for hvert medlem, **Modtager** og **Hentning**. Se [Instanser og roller](offsite-recovery.md#roles).
-    - Et link til siden Instanser med de dele, der er slået til.
-    - **Vis også i sidepanelet** fastgør siden Instanser til sidepanelet.
 
 ## Parring {#pairing}
 

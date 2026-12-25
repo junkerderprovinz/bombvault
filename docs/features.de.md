@@ -14,7 +14,7 @@ Ein kurzer Katalog dessen, was BombVault kann. Jede Zeile verlinkt auf die Seite
 
 ## Sicherungen und Eintragsseiten {#backups}
 
-- **Eine Liste** mit Kacheln, **Filter**, **Sortieren** und **Suchen**, und den letzten vierzehn Läufen jeder Zeile als Streifen. [Die Liste](backups.md#list)
+- **Eine Liste** mit Kacheln, **Filter**, **Sortieren** und **Suchen**, und den letzten zehn Läufen jeder Zeile als Streifen. [Die Liste](backups.md#list)
 - **Auswählen wie im Dateimanager**, und eine Auswahl auf dem Server sichern oder pausieren. [Mehrere Einträge auswählen](backups.md#select)
 - **Eine Seite pro Eintrag** mit **Sicherungen**, **Einstellungen** und **Prüfung**. [Die Seite eines Eintrags](backups.md#entry-page)
 - **Tags und Vergleich** für Snapshots, und **Exportieren** als tar, zip oder restic-Repository. [Tab Sicherungen](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Ein eingebauter MCP-Server lässt einen Assistenten Sicherungsstatus, Abdeckung,
 ## Weiteres {#other}
 
 - **42 Sprachen**, drei Designs, und Beschriftungen, Farben, Ecken und Animation nach deiner Wahl. [Aussehen](settings.md#look)
-- **Einstellungen, die sich selbst speichern**, mit einer Suche über alle vierzehn Kacheln. [Einstellungen](settings.md)
+- **Einstellungen, die sich selbst speichern**, mit einer Suche über alle fünfzehn Kacheln. [Einstellungen](settings.md)
 - **Was ist neu** nach einem Update, mit grünen Punkten an dem, was sich geändert hat. [Info](settings.md#info)
 - **HTTPS ab Werk** und ein Healthcheck für Auto-Heal-Werkzeuge. [Konfiguration](configuration.md#network)

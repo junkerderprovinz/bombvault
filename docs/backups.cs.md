@@ -22,7 +22,7 @@ Každá záloha jde přes restic, takže je inkrementální a deduplikovaná a a
 
 Dlaždice nad seznamem vybírají druh, například **Kontejnery** nebo **ZFS**, a každá dlaždice počítá své položky. Dlaždice vybírá, zbytek stránky neskrývá.
 
-Každý řádek ukazuje posledních čtrnáct běhů položky jako malé čtverečky a jeden stav, například **Chráněno**, **Není chráněno**, **Odloženo** nebo **Replikuje se**. Vše ostatní o ní je v informační bublině vedle jejího jména a když ukazatel spočine na řádku, ten text stojí přímo v něm. Značka vedle jména kontejneru říká, že byl od poslední zálohy znovu vytvořen s jiným image, jinými porty, proměnnými nebo svazky. S příští zálohou zmizí.
+Každý řádek ukazuje posledních deset běhů položky jako malé čtverečky a jeden stav, například **Chráněno**, **Není chráněno**, **Odloženo** nebo **Replikuje se**. Vše ostatní o ní je v informační bublině vedle jejího jména a když ukazatel spočine na řádku, ten text stojí přímo v něm. Značka vedle jména kontejneru říká, že byl od poslední zálohy znovu vytvořen s jiným image, jinými porty, proměnnými nebo svazky. S příští zálohou zmizí.
 
 Tři tlačítka nad seznamem ho zužují:
 

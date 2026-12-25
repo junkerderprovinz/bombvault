@@ -22,7 +22,7 @@ Ogni backup passa da restic, quindi è incrementale e deduplicato, e nemmeno i g
 
 I riquadri sopra l'elenco scelgono un tipo, come **Container** o **ZFS**, e ogni riquadro conta i suoi elementi. Un riquadro seleziona, non nasconde il resto della pagina.
 
-Ogni riga mostra le ultime quattordici esecuzioni dell'elemento come piccoli quadrati e un unico stato, come **Protetto**, **Non protetto**, **Rinviato** o **Replica in corso**. Tutto il resto lo trovi nel fumetto informativo accanto al suo nome, e finché il puntatore sta sulla riga quel testo compare nella riga stessa. Un segno accanto al nome di un container dice che dall'ultimo backup è stato ricreato con un'altra immagine, altre porte, variabili o volumi. Sparisce con il backup successivo.
+Ogni riga mostra le ultime dieci esecuzioni dell'elemento come piccoli quadrati e un unico stato, come **Protetto**, **Non protetto**, **Rinviato** o **Replica in corso**. Tutto il resto lo trovi nel fumetto informativo accanto al suo nome, e finché il puntatore sta sulla riga quel testo compare nella riga stessa. Un segno accanto al nome di un container dice che dall'ultimo backup è stato ricreato con un'altra immagine, altre porte, variabili o volumi. Sparisce con il backup successivo.
 
 Tre pulsanti sopra l'elenco lo restringono:
 

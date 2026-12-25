@@ -14,7 +14,7 @@ En kort katalog över vad BombVault gör. Varje rad länkar till sidan som förk
 
 ## Säkerhetskopior och postsidor {#backups}
 
-- **En enda lista** med brickor, **Filter**, **Sortera** och **Sök**, och de senaste fjorton körningarna för varje rad som en remsa. [Listan](backups.md#list)
+- **En enda lista** med brickor, **Filter**, **Sortera** och **Sök**, och de senaste tio körningarna för varje rad som en remsa. [Listan](backups.md#list)
 - **Markera som i en filhanterare**, och säkerhetskopiera eller pausa ett urval på servern. [Välja flera poster](backups.md#select)
 - **En sida per post** med **Säkerhetskopior**, **Inställningar** och **Verifiering**. [Postens sida](backups.md#entry-page)
 - **Taggar och jämförelse** för ögonblicksbilder, och **Exportera** som tar, zip eller ett restic-repositorium. [Fliken Säkerhetskopior](backups.md#backups-tab)
@@ -92,6 +92,6 @@ En inbyggd MCP-server låter en assistent läsa säkerhetskopieringsstatus, täc
 ## Övrigt {#other}
 
 - **42 språk**, tre teman, och etiketter, färger, hörn och animation som du väljer. [Utseende](settings.md#look)
-- **Inställningar som sparar sig själva**, med en sökning över alla fjorton brickor. [Inställningar](settings.md)
+- **Inställningar som sparar sig själva**, med en sökning över alla femton brickor. [Inställningar](settings.md)
 - **Nyheter** efter en uppdatering, med gröna prickar på det som ändrats. [Info](settings.md#info)
 - **HTTPS direkt ur lådan**, och en hälsokontroll för verktyg som reparerar sig själva. [Konfiguration](configuration.md#network)

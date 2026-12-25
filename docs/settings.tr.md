@@ -1,6 +1,6 @@
 # Ayarlar
 
-**Ayarlar** on dört kutucuktan oluşur. Her kutucuk bir kart sayfasıdır ve her değişiklik yapıldığı anda yazılır, kontrolde kısa bir parlama görünür, sunucu reddederse sallanma. Birkaç pencerede **Kaydet** düğmesi kalır, çünkü yarım kaydetmek güvenli olmazdı, örneğin bir oturum açma ya da giriş parolası. Açıklamalar her kontrolün yanındaki (i) balonlarındadır.
+**Ayarlar** on beş kutucuktan oluşur. Her kutucuk bir kart sayfasıdır ve her değişiklik yapıldığı anda yazılır, kontrolde kısa bir parlama görünür, sunucu reddederse sallanma. Birkaç pencerede **Kaydet** düğmesi kalır, çünkü yarım kaydetmek güvenli olmazdı, örneğin bir oturum açma ya da giriş parolası. Açıklamalar her kontrolün yanındaki (i) balonlarındadır.
 
 Ayarların herhangi bir yerinde `/` tuşuna basarak hepsinde arama yapabilirsin, sayfaların önceki sürümlerde taşıdığı adlarla da. Ctrl+K (Mac'te Cmd+K) tüm sayfalarda, ayarlarda ve girdilerde hızlı aramayı açar. Kutucukların sırası **Görünüm** altında değiştirilebilir. Sayfanın yanındaki bir kutucuk sütununun onu sıkıştıracağı yerde, örneğin yaklaşık 1200 piksel genişliğinde bir pencerede, kutucuklar sayfanın üstünde yana kayan bir şeride dönüşür. Telefonda kutucuklar bir listedir ve her biri kendi sayfasını açar.
 
@@ -21,6 +21,10 @@ Bu sayfa her kutucuğu ve kartlarını listeler, her birini derinlemesine anlata
 - **Renkler**: tek bir **Vurgu rengi** ya da bir listenin her satırının sekiz renkli bir paletten kendi rengini aldığı **Gökkuşağı modu**. Gökkuşağı modu şunları ekler: renklerin yavaşça sonrakine kaydığı **Disko modu**, bir satırın renginin yalnızca üstüne geldiğinde, çalıştığında ya da seçildiğinde göründüğü **Reaktif mod**, **Renk döngüsü** ve **Renk paleti**'nin kendisi. Vurgu renklerinin başındaki sihirli değnek, **Sistem rengi**, cihazının kendi rengini alır: Android uygulamasında Android 12'den itibaren Material You, Firefox ve Safari'de ise sistem rengi. Yalnızca cihazın böyle bir rengi olduğu yerde görünür.
 
 BombVault görünümü sunucuda tutar. İlk kez gelen bir tarayıcı onu devralır. **OLED** ve **Sistem rengi** bunun istisnasıdır: ekrana bağlı oldukları için her cihaz bunları kendine saklar. Sistemin daha az hareket istediğinde bu her zaman **Animasyon**'dan önce gelir.
+
+## Bildirimler {#notifications}
+
+Özetler, **Geciken yedekleri bildir** ve **Haftalık özet** içeren **Bildirimler**, bir de **Kanallar**: Unraid, ntfy, Gotify, Discord, Slack, Matrix, e-posta, Apprise, webhook ve Healthchecks kanallarından oluşan, her birinin kendi anahtarı, **Bildir** ayarı ve **Test gönder** düğmesi olan bir liste. Bkz. [Bildirimler](notifications.md).
 
 ## Zamanlama {#schedule}
 
@@ -46,15 +50,23 @@ Plex, Jellyfin ya da Emby yayın yaparken yükleme sınırını düşüren **Yay
 - **Acil durumlar için**: giriş parolası gerektiren **Kurtarma kitini indir**. Bkz. [Kurtarma kiti](offsite-recovery.md#recovery-kit).
     - **Geri yükleme** sayfasına bir bağlantı.
 
-## Bildirimler {#notifications}
-
-Özetler, **Geciken yedekleri bildir** ve **Haftalık özet** içeren **Bildirimler**, bir de **Kanallar**: Unraid, ntfy, Gotify, Discord, Slack, Matrix, e-posta, Apprise, webhook ve Healthchecks kanallarından oluşan, her birinin kendi anahtarı, **Bildir** ayarı ve **Test gönder** düğmesi olan bir liste. Bkz. [Bildirimler](notifications.md).
-
 ## Doğrulama {#verify}
 
 - **Yedekleri denetle**: bölüm başına son `restic check` sonucu, her satırda **Diğer** altında **Kilidi aç** ve **Buda** ile. **Kilidi aç** eski bir kilidi temizler ve hâlâ yenilenen bir kilide dokunmaz, **Buda** saklama kurallarını istek üzerine uygular.
 - **Otomatik denetimler**: **Veri örneği** ve test hedefleriyle zamanlanmış geri yükleme denetimi, bir konteyneri yalıtılmış bir kopyaya geri yükleyip başlatan **Başlatma testi**, **Zamanlanmış site dışı DR tatbikatı** ve zamanlanmış kurcalama testi olan **Silme korumasını denetle**. Bkz. [DR tatbikatları](offsite-recovery.md#dr-drills) ve [Kurcalama testi](offsite-recovery.md#tamper-test).
 - **Anormallikler**: algılama, duyarlılık ve hangi bulguların mesaj göndereceği. Bkz. [Anormallikler](anomalies.md).
+
+## Anlık görüntüler {#snapshots}
+
+- **Anlık görüntü zamanlamaları**, bir ZFS veri kümesinin, bir btrfs alt biriminin ya da bir VM'nin anlık görüntülerini alır ve en yenilerini tutar. Bir zamanlama yalnızca kendi aldığı anlık görüntüleri siler, tuttuğun ya da yeniden adlandırdığın birini asla silmez.
+- **Anlık görüntüler** sayfasına bir bağlantı. Bu sayfa, başka araçlarınkiler dahil sunucudaki tüm ZFS, btrfs ve VM anlık görüntülerini listeler. Onları orada alır, yeniden adlandırır, tutar ve silersin. Bir anlık görüntü verilerle aynı diskte durur ve o diskle birlikte kaybolur, bu yüzden bir yedeğin yerini tutmaz.
+    - **Kenar çubuğunda da göster**, Anlık görüntüler sayfasını kenar çubuğuna sabitler.
+
+## Örnekler {#instances}
+
+- **Birden çok sunucu**, grubun parçalarını açar: **Örnekler**, her üye için bir kartı olan sayfa, **Alıcı** ve **Çekme**. Bkz. [Örnekler ve roller](offsite-recovery.md#roles).
+    - Örnekler sayfasına, açık olan parçalarla birlikte bir bağlantı.
+    - **Kenar çubuğunda da göster**, Örnekler sayfasını kenar çubuğuna sabitler.
 
 ## Güvenlik {#security}
 
@@ -73,12 +85,6 @@ Plex, Jellyfin ya da Emby yayın yaparken yükleme sınırını düşüren **Yay
 - **Kurtarma kiti**: **Aç** seni **Ayarlar, Geri yükleme** sayfasına götürür, kiti oradan indirirsin.
 
 Kurtarma kiti ve anahtar emanetleri gibi bazı şeyler bir giriş parolası gerektirir. Bkz. [Güvenlik modeli](configuration.md#security-model).
-
-## Örnekler {#instances}
-
-- **Birden çok sunucu**, grubun parçalarını açar: **Örnekler**, her üye için bir kartı olan sayfa, **Alıcı** ve **Çekme**. Bkz. [Örnekler ve roller](offsite-recovery.md#roles).
-    - Örnekler sayfasına, açık olan parçalarla birlikte bir bağlantı.
-    - **Kenar çubuğunda da göster**, Örnekler sayfasını kenar çubuğuna sabitler.
 
 ## Eşleştirme {#pairing}
 

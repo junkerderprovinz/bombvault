@@ -14,7 +14,7 @@ BombVault'un neler yaptığının kısa bir kataloğu. Her satır, onu açıklay
 
 ## Yedekler ve öge sayfaları {#backups}
 
-- **Tek liste**: kutucuklar, **Filtreler**, **Sırala** ve **Ara** ile, her satırın son on dört çalıştırması bir şerit olarak. [Liste](backups.md#list)
+- **Tek liste**: kutucuklar, **Filtreler**, **Sırala** ve **Ara** ile, her satırın son on çalıştırması bir şerit olarak. [Liste](backups.md#list)
 - **Dosya yöneticisi gibi seçim**, ve bir seçimi sunucuda yedekleme ya da duraklatma. [Birden çok öge seçmek](backups.md#select)
 - **Her öge için bir sayfa**: **Yedekler**, **Ayarlar** ve **Doğrulama** sekmeleriyle. [Bir ögenin sayfası](backups.md#entry-page)
 - Anlık görüntüler için **etiketler ve karşılaştırma**, ve tar, zip ya da bir restic deposu olarak **Dışa aktar**. [Yedekler sekmesi](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Yerleşik bir MCP sunucusu, bir asistanın yedek durumunu, kapsamı, çalıştı
 ## Diğer {#other}
 
 - **42 dil**, üç tema ve istediğin etiketler, renkler, köşeler ve animasyon. [Görünüm](settings.md#look)
-- Kendiliğinden kaydolan **ayarlar**, on dört kutucuğun hepsinde arama ile. [Ayarlar](settings.md)
+- Kendiliğinden kaydolan **ayarlar**, on beş kutucuğun hepsinde arama ile. [Ayarlar](settings.md)
 - Bir güncellemeden sonra değişenlerde yeşil noktalarla **Yenilikler**. [Bilgi](settings.md#info)
 - **Kutudan çıktığı gibi HTTPS** ve otomatik onarım araçları için bir sağlık denetimi. [Yapılandırma](configuration.md#network)

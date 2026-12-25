@@ -14,7 +14,7 @@ Stručný katalog toho, co BombVault umí. Každý řádek odkazuje na stránku,
 
 ## Zálohy a stránky položek {#backups}
 
-- **Jeden seznam** s dlaždicemi, **Filtry**, **Řazení** a **Hledat** a s posledními čtrnácti běhy každého řádku jako pruhem. [Seznam](backups.md#list)
+- **Jeden seznam** s dlaždicemi, **Filtry**, **Řazení** a **Hledat** a s posledními deseti běhy každého řádku jako pruhem. [Seznam](backups.md#list)
 - **Výběr jako ve správci souborů** a záloha nebo pozastavení výběru na serveru. [Výběr více položek](backups.md#select)
 - **Stránka pro každou položku** se záložkami **Zálohy**, **Nastavení** a **Ověření**. [Stránka položky](backups.md#entry-page)
 - **Štítky a porovnání** snapshotů a **Export** jako tar, zip nebo repozitář resticu. [Záložka Zálohy](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Vestavěný server MCP dovolí asistentovi číst stav záloh, pokrytí, histori
 ## Další {#other}
 
 - **42 jazyků**, tři motivy a popisky, barvy, rohy a animace podle tvého výběru. [Vzhled](settings.md#look)
-- **Nastavení, která se ukládají sama**, s vyhledáváním přes všech čtrnáct dlaždic. [Nastavení](settings.md)
+- **Nastavení, která se ukládají sama**, s vyhledáváním přes všech patnáct dlaždic. [Nastavení](settings.md)
 - **Novinky** po aktualizaci, se zelenými tečkami u toho, co se změnilo. [Info](settings.md#info)
 - **HTTPS hned po instalaci** a healthcheck pro nástroje s automatickou opravou. [Konfigurace](configuration.md#network)

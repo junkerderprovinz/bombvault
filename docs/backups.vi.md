@@ -22,7 +22,7 @@ Mọi bản sao lưu đều đi qua restic, nên nó tăng dần và được kh
 
 Các ô phía trên danh sách chọn một loại, chẳng hạn **Containers** hoặc **ZFS**, và mỗi ô đếm số mục của nó. Một ô chỉ chọn, không ẩn phần còn lại của trang.
 
-Mỗi dòng hiện mười bốn lần chạy gần nhất của mục dưới dạng các ô vuông nhỏ và một trạng thái, chẳng hạn **Được bảo vệ**, **Không được bảo vệ**, **Đã hoãn** hoặc **Đang nhân bản**. Mọi thứ khác về nó nằm trong bong bóng thông tin bên cạnh tên, và khi con trỏ nằm trên dòng thì văn bản đó hiện ngay trong dòng. Một dấu bên cạnh tên container cho biết nó đã được tạo lại với image, cổng, biến hoặc volume khác kể từ bản sao lưu gần nhất. Dấu mất đi sau bản sao lưu kế tiếp.
+Mỗi dòng hiện mười lần chạy gần nhất của mục dưới dạng các ô vuông nhỏ và một trạng thái, chẳng hạn **Được bảo vệ**, **Không được bảo vệ**, **Đã hoãn** hoặc **Đang nhân bản**. Mọi thứ khác về nó nằm trong bong bóng thông tin bên cạnh tên, và khi con trỏ nằm trên dòng thì văn bản đó hiện ngay trong dòng. Một dấu bên cạnh tên container cho biết nó đã được tạo lại với image, cổng, biến hoặc volume khác kể từ bản sao lưu gần nhất. Dấu mất đi sau bản sao lưu kế tiếp.
 
 Ba nút phía trên danh sách giúp thu hẹp nó:
 

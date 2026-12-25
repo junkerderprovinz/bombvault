@@ -1,6 +1,6 @@
 # Inställningar
 
-**Inställningar** består av fjorton brickor. Varje bricka är en sida med kort, och varje ändring skrivs medan du gör den, med en kort blinkning på reglaget, eller ett skakande när servern nekar. Några fönster behåller en knapp **Spara** eftersom det vore osäkert att spara dem halvfärdiga, till exempel en inloggning eller inloggningslösenordet. Förklaringar finns i (i)-bubblorna bredvid varje reglage.
+**Inställningar** består av femton brickor. Varje bricka är en sida med kort, och varje ändring skrivs medan du gör den, med en kort blinkning på reglaget, eller ett skakande när servern nekar. Några fönster behåller en knapp **Spara** eftersom det vore osäkert att spara dem halvfärdiga, till exempel en inloggning eller inloggningslösenordet. Förklaringar finns i (i)-bubblorna bredvid varje reglage.
 
 Tryck `/` var som helst i inställningarna för att söka i alla, även efter de namn sidorna hade i tidigare versioner. Ctrl+K (Cmd+K på Mac) öppnar snabbsök bland alla sidor, inställningar och poster. Brickornas ordning kan ändras under **Utseende**. Där en kolumn med brickor bredvid sidan skulle klämma ihop den, som i ett fönster på omkring 1200 pixlar, blir brickorna en list ovanför sidan som rullar i sidled. På en telefon är brickorna en lista, och var och en öppnar en egen sida.
 
@@ -21,6 +21,10 @@ Den här sidan listar varje bricka och dess kort, och länkar till sidan som fö
 - **Färger**: en **Accentfärg**, eller **Regnbågsläge**, där varje rad i en lista får sin egen färg från en palett på åtta. Regnbågsläget lägger till **Discoläge**, där färgerna sakta glider till nästa, **Reaktivt läge**, där en rads färg visas bara medan du pekar på den, den körs eller är vald, **Färgrotation** och själva **Färgpaletten**. Trollstaven först bland accentfärgerna, **Systemfärg**, tar enhetens egen färg: Material You i Android-appen från Android 12, och systemfärgen i Firefox och Safari. Den visas bara där enheten har en sådan färg.
 
 BombVault sparar utseendet på servern. En webbläsare som kommer för första gången tar över det. **OLED** och **Systemfärg** är undantaget: varje enhet behåller dem för sig själv, eftersom de beror på dess skärm. När ditt system ber om mindre rörelse gäller det alltid före **Animation**.
+
+## Aviseringar {#notifications}
+
+**Aviseringar** med sammanfattningarna, **Rapportera försenade säkerhetskopior** och **Veckosammanfattning**, och **Kanaler**, en lista med Unraid-, ntfy-, Gotify-, Discord-, Slack-, Matrix-, e-post-, Apprise-, webhook- och Healthchecks-kanaler, var och en med egen omkopplare, **Avisera** och **Skicka test**. Se [Aviseringar](notifications.md).
 
 ## Schema {#schedule}
 
@@ -46,15 +50,23 @@ Kortet **Streaming**, som sänker uppladdningsgränsen medan Plex, Jellyfin elle
 - **För nödfall**: **Ladda ner återställningskit**, som kräver ett inloggningslösenord. Se [Återställningskit](offsite-recovery.md#recovery-kit).
     - En länk till sidan **Återställning**.
 
-## Aviseringar {#notifications}
-
-**Aviseringar** med sammanfattningarna, **Rapportera försenade säkerhetskopior** och **Veckosammanfattning**, och **Kanaler**, en lista med Unraid-, ntfy-, Gotify-, Discord-, Slack-, Matrix-, e-post-, Apprise-, webhook- och Healthchecks-kanaler, var och en med egen omkopplare, **Avisera** och **Skicka test**. Se [Aviseringar](notifications.md).
-
 ## Verifiera {#verify}
 
 - **Kontrollera säkerhetskopior**: resultatet av den senaste `restic check` per avsnitt, med **Lås upp** och **Rensa** under **Mer** på varje rad. **Lås upp** rensar ett gammalt lås och låter ett som fortfarande förnyas vara kvar, och **Rensa** tillämpar behållreglerna på begäran.
 - **Automatiska kontroller**: den schemalagda återställningskontrollen med sitt **Dataurval** och sina testmål, **Starttest**, som också återställer en container till en isolerad kopia och startar den, den **Schemalagda off-site DR-övningen** och **Kontrollera raderingsskydd**, det schemalagda manipuleringstestet. Se [DR-övningar](offsite-recovery.md#dr-drills) och [Manipuleringstest](offsite-recovery.md#tamper-test).
 - **Avvikelser**: upptäckt, känslighet och vilka fynd som skickar ett meddelande. Se [Avvikelser](anomalies.md).
+
+## Ögonblicksbilder {#snapshots}
+
+- **Scheman för ögonblicksbilder** tar ögonblicksbilder av en ZFS-datauppsättning, en btrfs-undervolym eller en VM och behåller de nyaste. Ett schema tar bara bort ögonblicksbilder som det självt har tagit, och aldrig en som du håller kvar eller har bytt namn på.
+- En länk till sidan **Ögonblicksbilder**, som listar alla ZFS-, btrfs- och VM-ögonblicksbilder på servern, även dem från andra verktyg. Där tar du dem, byter namn på dem, håller kvar dem och tar bort dem. En ögonblicksbild ligger kvar på samma disk som dina data och går förlorad med den, så den ersätter inte en säkerhetskopia.
+    - **Visa även i sidofältet** fäster sidan Ögonblicksbilder i sidofältet.
+
+## Instanser {#instances}
+
+- **Flera servrar** slår på delarna av en grupp: **Instanser**, sidan med ett kort för varje medlem, **Mottagare** och **Hämtning**. Se [Instanser och roller](offsite-recovery.md#roles).
+    - En länk till sidan Instanser, med de delar som är på.
+    - **Visa även i sidofältet** fäster sidan Instanser i sidofältet.
 
 ## Säkerhet {#security}
 
@@ -73,12 +85,6 @@ Kortet **Kryptering**:
 - **Återställningskit**: **Öppna** leder till **Inställningar, Återställning**, där du laddar ner det.
 
 Flera saker kräver ett inloggningslösenord, till exempel återställningskitet och nyckeldepositioner. Se [Säkerhetsmodell](configuration.md#security-model).
-
-## Instanser {#instances}
-
-- **Flera servrar** slår på delarna av en grupp: **Instanser**, sidan med ett kort för varje medlem, **Mottagare** och **Hämtning**. Se [Instanser och roller](offsite-recovery.md#roles).
-    - En länk till sidan Instanser, med de delar som är på.
-    - **Visa även i sidofältet** fäster sidan Instanser i sidofältet.
 
 ## Parkoppling {#pairing}
 

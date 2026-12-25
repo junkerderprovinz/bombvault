@@ -14,7 +14,7 @@ Um catálogo curto do que o BombVault faz. Cada linha liga à página que a expl
 
 ## Backups e páginas de entrada {#backups}
 
-- **Uma só lista** com mosaicos, **Filtros**, **Ordenar** e **Pesquisar**, e as últimas catorze execuções de cada linha numa faixa. [A lista](backups.md#list)
+- **Uma só lista** com mosaicos, **Filtros**, **Ordenar** e **Pesquisar**, e as últimas dez execuções de cada linha numa faixa. [A lista](backups.md#list)
 - **Seleciona como num gestor de ficheiros**, e faz backup de uma seleção ou pausa-a no servidor. [Escolher várias entradas](backups.md#select)
 - **Uma página por entrada** com **Backups**, **Definições** e **Verificação**. [A página de uma entrada](backups.md#entry-page)
 - **Etiquetas e comparação** para instantâneos, e **Exportação** como tar, zip ou um repositório restic. [Separador Backups](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Um servidor MCP incorporado deixa um assistente ler o estado dos backups, a cobe
 ## Outros {#other}
 
 - **42 idiomas**, três temas, e rótulos, cores, cantos e animação à tua escolha. [Aspeto](settings.md#look)
-- **Definições que se guardam sozinhas**, com uma pesquisa em todos os catorze mosaicos. [Definições](settings.md)
+- **Definições que se guardam sozinhas**, com uma pesquisa em todos os quinze mosaicos. [Definições](settings.md)
 - **Novidades** depois de uma atualização, com pontos verdes no que mudou. [Info](settings.md#info)
 - **HTTPS logo de origem**, e uma verificação de saúde para ferramentas de autorrecuperação. [Configuração](configuration.md#network)

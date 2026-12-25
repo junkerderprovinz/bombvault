@@ -22,7 +22,7 @@ Her yedek restic'ten geçer, bu yüzden artımlıdır ve tekilleştirilir, büy�
 
 Listenin üstündeki kutucuklar bir tür seçer, örneğin **Konteynerler** ya da **ZFS**, ve her kutucuk ögelerini sayar. Bir kutucuk seçer, sayfanın geri kalanını gizlemez.
 
-Her satır ögenin son on dört çalıştırmasını küçük kareler ve tek bir durum olarak gösterir, örneğin **Korumalı**, **Korumasız**, **Ertelendi** ya da **Çoğaltılıyor**. Hakkındaki geri kalan her şey adının yanındaki bilgi balonundadır ve işaretçi satırın üstünde dururken o metin satırın içinde durur. Bir konteynerin adının yanındaki bir işaret, son yedeğinden beri başka bir image, başka portlar, değişkenler ya da birimlerle yeniden oluşturulduğunu söyler. Sonraki yedekle kaybolur.
+Her satır ögenin son on çalıştırmasını küçük kareler ve tek bir durum olarak gösterir, örneğin **Korumalı**, **Korumasız**, **Ertelendi** ya da **Çoğaltılıyor**. Hakkındaki geri kalan her şey adının yanındaki bilgi balonundadır ve işaretçi satırın üstünde dururken o metin satırın içinde durur. Bir konteynerin adının yanındaki bir işaret, son yedeğinden beri başka bir image, başka portlar, değişkenler ya da birimlerle yeniden oluşturulduğunu söyler. Sonraki yedekle kaybolur.
 
 Listenin üstündeki üç düğme onu daraltır:
 

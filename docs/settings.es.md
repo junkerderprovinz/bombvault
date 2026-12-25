@@ -1,6 +1,6 @@
 # Ajustes
 
-Los **Ajustes** son catorce mosaicos. Cada mosaico es una página de tarjetas, y cada cambio se escribe en cuanto lo haces, con un destello breve en el control, o una sacudida cuando el servidor lo rechaza. Algunas ventanas conservan un botón **Guardar** porque guardarlas a medias no sería seguro, como unas credenciales o la contraseña de acceso. Las explicaciones están en los globos (i) junto a cada control.
+Los **Ajustes** son quince mosaicos. Cada mosaico es una página de tarjetas, y cada cambio se escribe en cuanto lo haces, con un destello breve en el control, o una sacudida cuando el servidor lo rechaza. Algunas ventanas conservan un botón **Guardar** porque guardarlas a medias no sería seguro, como unas credenciales o la contraseña de acceso. Las explicaciones están en los globos (i) junto a cada control.
 
 Pulsa `/` en cualquier punto de los ajustes para buscar en todos, también por los nombres que tenían las páginas en versiones anteriores. Ctrl+K (Cmd+K en Mac) abre la búsqueda rápida en todas las páginas, ajustes y entradas. El orden de los mosaicos se puede cambiar en **Aspecto**. Donde una columna de mosaicos junto a la página la apretaría, como en una ventana de unos 1200 píxeles de ancho, los mosaicos se convierten en una tira sobre la página que se desplaza hacia los lados. En un teléfono los mosaicos son una lista, y cada uno abre su propia página.
 
@@ -21,6 +21,10 @@ Esta página lista cada mosaico y sus tarjetas, y enlaza con la página que expl
 - **Colores**: un **Color de acento**, o **Modo arcoíris**, donde cada fila de una lista recibe su propio color de una paleta de ocho. El Modo arcoíris añade **Modo disco**, donde los colores se deslizan despacio al siguiente, **Modo reactivo**, donde el color de una fila solo se ve mientras apuntas a ella, se ejecuta o está seleccionada, **Rotación de colores** y la propia **Paleta de colores**. La varita al principio de los colores de acento, **Color del sistema**, toma el color propio de tu dispositivo: Material You en la app de Android a partir de Android 12, y el color del sistema en Firefox y Safari. Solo aparece donde el dispositivo tiene un color así.
 
 BombVault guarda el aspecto en el servidor. Un navegador que llega por primera vez lo adopta. **OLED** y **Color del sistema** son la excepción: cada dispositivo los guarda para sí, ya que dependen de su pantalla. Cuando tu sistema pide menos movimiento, eso siempre prevalece sobre **Animación**.
+
+## Notificaciones {#notifications}
+
+**Notificaciones** con los resúmenes, **Avisar de copias atrasadas** y el **Resumen semanal**, y **Canales**, una lista de canales de Unraid, ntfy, Gotify, Discord, Slack, Matrix, correo, Apprise, webhook y Healthchecks, cada uno con su propio interruptor, **Notificar** y **Enviar prueba**. Consulta [Notificaciones](notifications.md).
 
 ## Calendario {#schedule}
 
@@ -46,15 +50,23 @@ La tarjeta **Streaming**, que baja el límite de subida mientras Plex, Jellyfin 
 - **Para emergencias**: **Descargar kit de recuperación**, que requiere una contraseña de acceso. Consulta [Kit de recuperación](offsite-recovery.md#recovery-kit).
     - Un enlace a la página **Restauración**.
 
-## Notificaciones {#notifications}
-
-**Notificaciones** con los resúmenes, **Avisar de copias atrasadas** y el **Resumen semanal**, y **Canales**, una lista de canales de Unraid, ntfy, Gotify, Discord, Slack, Matrix, correo, Apprise, webhook y Healthchecks, cada uno con su propio interruptor, **Notificar** y **Enviar prueba**. Consulta [Notificaciones](notifications.md).
-
 ## Verificación {#verify}
 
 - **Comprobar las copias**: el resultado del último `restic check` por sección, con **Desbloquear** y **Podar** bajo **Más** en cada fila. **Desbloquear** limpia un bloqueo caducado y deja uno que se sigue renovando, y **Podar** aplica las reglas de conservación a demanda.
 - **Comprobaciones automáticas**: la comprobación de restauración programada con su **Muestra de datos** y sus destinos de prueba, **Prueba de arranque**, que además restaura un contenedor en una copia aislada y lo arranca, el **Simulacro DR externo programado** y **Comprobar la protección contra borrado**, la prueba de manipulación programada. Consulta [Simulacros de DR](offsite-recovery.md#dr-drills) y [Prueba de manipulación](offsite-recovery.md#tamper-test).
 - **Anomalías**: la detección, la sensibilidad y qué hallazgos envían un mensaje. Consulta [Anomalías](anomalies.md).
+
+## Instantáneas {#snapshots}
+
+- Las **Programaciones de instantáneas** crean instantáneas de un conjunto de datos ZFS, un subvolumen btrfs o una VM y conservan las más recientes. Una programación solo elimina las instantáneas que creó ella misma, y nunca una que retengas o hayas renombrado.
+- Un enlace a la página **Instantáneas**, que muestra todas las instantáneas de ZFS, btrfs y VM del servidor, también las de otras herramientas. Allí las creas, renombras, retienes y eliminas. Una instantánea se queda en el mismo disco que los datos y se pierde con él, así que no sustituye a una copia de seguridad.
+    - **Mostrar también en la barra lateral** ancla la página Instantáneas a la barra lateral.
+
+## Instancias {#instances}
+
+- **Varios servidores** activa las partes de un grupo: **Instancias**, la página con una tarjeta por cada miembro, **Receptor** y **Recogida**. Consulta [Instancias y roles](offsite-recovery.md#roles).
+    - Un enlace a la página Instancias, con las partes que están activadas.
+    - **Mostrar también en la barra lateral** ancla la página Instancias a la barra lateral.
 
 ## Seguridad {#security}
 
@@ -73,12 +85,6 @@ La tarjeta **Cifrado**:
 - **Kit de recuperación**: **Abrir** lleva a **Ajustes, Restauración**, donde lo descargas.
 
 Varias cosas requieren una contraseña de acceso, como el kit de recuperación y los depósitos de claves. Consulta [Modelo de seguridad](configuration.md#security-model).
-
-## Instancias {#instances}
-
-- **Varios servidores** activa las partes de un grupo: **Instancias**, la página con una tarjeta por cada miembro, **Receptor** y **Recogida**. Consulta [Instancias y roles](offsite-recovery.md#roles).
-    - Un enlace a la página Instancias, con las partes que están activadas.
-    - **Mostrar también en la barra lateral** ancla la página Instancias a la barra lateral.
 
 ## Emparejamiento {#pairing}
 

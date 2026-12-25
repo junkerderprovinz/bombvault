@@ -1,6 +1,6 @@
 # Setări
 
-**Setările** sunt paisprezece plăci. Fiecare placă este o pagină de carduri, iar fiecare schimbare se scrie pe loc, cu o scurtă licărire pe control sau cu un tremur când serverul o refuză. Câteva ferestre păstrează un buton **Salvează** pentru că salvarea lor pe jumătate ar fi nesigură, de exemplu o autentificare sau parola de conectare. Explicațiile se află în baloanele (i) de lângă fiecare control.
+**Setările** sunt cincisprezece plăci. Fiecare placă este o pagină de carduri, iar fiecare schimbare se scrie pe loc, cu o scurtă licărire pe control sau cu un tremur când serverul o refuză. Câteva ferestre păstrează un buton **Salvează** pentru că salvarea lor pe jumătate ar fi nesigură, de exemplu o autentificare sau parola de conectare. Explicațiile se află în baloanele (i) de lângă fiecare control.
 
 Apasă `/` oriunde în setări ca să le cauți pe toate, inclusiv după numele pe care le aveau paginile în versiunile anterioare. Ctrl+K (Cmd+K pe Mac) deschide căutarea rapidă în toate paginile, setările și intrările. Ordinea plăcilor poate fi schimbată la **Aspect**. Acolo unde o coloană de plăci lângă pagină ar strânge-o, ca într-o fereastră lată de circa 1200 de pixeli, plăcile devin o bandă deasupra paginii, care derulează lateral. Pe telefon plăcile sunt o listă, iar fiecare își deschide propria pagină.
 
@@ -21,6 +21,10 @@ Această pagină listează fiecare placă și cardurile ei și trimite la pagina
 - **Culori**: o singură **Culoare de accent** sau **Mod curcubeu**, în care fiecare rând al unei liste primește propria culoare dintr-o paletă de opt. Modul curcubeu adaugă **Mod disco**, în care culorile alunecă lent spre următoarea, **Mod reactiv**, în care culoarea unui rând se vede doar cât treci peste el, rulează sau este selectat, **Rotația culorilor** și **Paleta de culori** însăși. Bagheta de la începutul culorilor de accent, **Culoarea sistemului**, preia culoarea proprie a dispozitivului tău: Material You în aplicația Android începând cu Android 12, și culoarea sistemului în Firefox și Safari. Apare doar acolo unde dispozitivul are o astfel de culoare.
 
 BombVault păstrează aspectul pe server. Un browser care vine pentru prima dată îl preia. **OLED** și **Culoarea sistemului** sunt excepția: fiecare dispozitiv le păstrează pentru sine, pentru că depind de ecranul lui. Când sistemul tău cere mai puțină mișcare, asta câștigă întotdeauna în fața **Animației**.
+
+## Notificări {#notifications}
+
+**Notificări** cu rezumatele, **Raportează backupurile întârziate** și **Rezumat săptămânal**, iar **Canale** este o listă de canale Unraid, ntfy, Gotify, Discord, Slack, Matrix, e-mail, Apprise, webhook și Healthchecks, fiecare cu propriul comutator, **Notifică** și **Trimite test**. Vezi [Notificări](notifications.md).
 
 ## Programare {#schedule}
 
@@ -46,15 +50,23 @@ Cardul **Streaming**, care coboară limita de încărcare cât timp Plex, Jellyf
 - **Pentru urgențe**: **Descarcă kitul de recuperare**, care cere o parolă de conectare. Vezi [Kit de recuperare](offsite-recovery.md#recovery-kit).
     - Un link către pagina **Restaurare**.
 
-## Notificări {#notifications}
-
-**Notificări** cu rezumatele, **Raportează backupurile întârziate** și **Rezumat săptămânal**, iar **Canale** este o listă de canale Unraid, ntfy, Gotify, Discord, Slack, Matrix, e-mail, Apprise, webhook și Healthchecks, fiecare cu propriul comutator, **Notifică** și **Trimite test**. Vezi [Notificări](notifications.md).
-
 ## Verificare {#verify}
 
 - **Verifică copiile de rezervă**: rezultatul ultimului `restic check` pe secțiune, cu **Deblochează** și **Curăță** sub **Mai mult** în fiecare rând. **Deblochează** șterge o blocare rămasă și o lasă neatinsă pe cea care încă este reîmprospătată, iar **Curăță** aplică la cerere regulile de păstrare.
 - **Verificări automate**: verificarea de restaurare programată cu **Eșantion de date** și țintele de test, **Test de pornire**, care restaurează și un container într-o copie izolată și îl pornește, **Test DR extern programat** și **Verifică protecția la ștergere**, testul programat de manipulare. Vezi [Teste DR](offsite-recovery.md#dr-drills) și [Test de manipulare](offsite-recovery.md#tamper-test).
 - **Anomalii**: detectarea, sensibilitatea și ce constatări trimit un mesaj. Vezi [Anomalii](anomalies.md).
+
+## Instantanee {#snapshots}
+
+- **Programări de instantanee** fac instantanee ale unui set de date ZFS, ale unui subvolum btrfs sau ale unui VM și le păstrează pe cele mai noi. O programare șterge doar instantaneele pe care le-a făcut ea însăși și niciodată unul pe care îl reții sau l-ai redenumit.
+- Un link către pagina **Instantanee**, care arată toate instantaneele ZFS, btrfs și VM de pe server, inclusiv pe cele ale altor instrumente. Acolo le faci, le redenumești, le reții și le ștergi. Un instantaneu rămâne pe același disc cu datele și se pierde odată cu el, așa că nu înlocuiește o copie de rezervă.
+    - **Arată și în bara laterală** fixează pagina Instantanee în bara laterală.
+
+## Instanțe {#instances}
+
+- **Mai multe servere** pornește părțile unui grup: **Instanțe**, pagina cu un card pentru fiecare membru, **Receptor** și **Preluare**. Vezi [Instanțe și roluri](offsite-recovery.md#roles).
+    - Un link către pagina Instanțe, cu părțile care sunt pornite.
+    - **Arată și în bara laterală** fixează pagina Instanțe în bara laterală.
 
 ## Securitate {#security}
 
@@ -73,12 +85,6 @@ Cardul **Criptare**:
 - **Kit de recuperare**: **Deschide** duce la **Setări, Restaurare**, de unde îl descarci.
 
 Mai multe lucruri cer o parolă de conectare, de exemplu kitul de recuperare și depunerile de chei. Vezi [Model de securitate](configuration.md#security-model).
-
-## Instanțe {#instances}
-
-- **Mai multe servere** pornește părțile unui grup: **Instanțe**, pagina cu un card pentru fiecare membru, **Receptor** și **Preluare**. Vezi [Instanțe și roluri](offsite-recovery.md#roles).
-    - Un link către pagina Instanțe, cu părțile care sunt pornite.
-    - **Arată și în bara laterală** fixează pagina Instanțe în bara laterală.
 
 ## Împerechere {#pairing}
 

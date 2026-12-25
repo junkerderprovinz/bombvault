@@ -22,7 +22,7 @@ Every backup goes through restic, so it is incremental and deduplicated, and eve
 
 Tiles above the list pick a kind, such as **Containers** or **ZFS**, and each tile counts its entries. A tile selects, it does not hide the rest of the page.
 
-Each row shows the entry's last fourteen runs as small squares and one status, such as **Protected**, **Not protected**, **Deferred** or **Replicating**. Everything else about it is in the info bubble beside its name, and while the pointer rests on the row that text stands in the row itself. A mark beside a container's name says that it was recreated with another image, other ports, variables or volumes since its last backup. It goes away with the next backup.
+Each row shows the entry's last ten runs as small squares and one status, such as **Protected**, **Not protected**, **Deferred** or **Replicating**. Everything else about it is in the info bubble beside its name, and while the pointer rests on the row that text stands in the row itself. A mark beside a container's name says that it was recreated with another image, other ports, variables or volumes since its last backup. It goes away with the next backup.
 
 Three buttons above the list narrow it down:
 

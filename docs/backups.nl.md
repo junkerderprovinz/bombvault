@@ -22,7 +22,7 @@ Elke back-up loopt via restic en is dus incrementeel en gededupliceerd, zodat ze
 
 Tegels boven de lijst kiezen een soort, zoals **Containers** of **ZFS**, en elke tegel telt zijn items. Een tegel selecteert, hij verbergt de rest van de pagina niet.
 
-Elke rij toont de laatste veertien runs van het item als kleine vierkantjes en één status, zoals **Beschermd**, **Niet beschermd**, **Uitgesteld** of **Bezig met repliceren**. Al het andere staat in de infobubbel naast de naam, en zolang de aanwijzer op de rij rust, staat die tekst in de rij zelf. Een markering naast de naam van een container zegt dat hij sinds zijn laatste back-up opnieuw is aangemaakt met een andere image, andere poorten, variabelen of volumes. Ze verdwijnt met de volgende back-up.
+Elke rij toont de laatste tien runs van het item als kleine vierkantjes en één status, zoals **Beschermd**, **Niet beschermd**, **Uitgesteld** of **Bezig met repliceren**. Al het andere staat in de infobubbel naast de naam, en zolang de aanwijzer op de rij rust, staat die tekst in de rij zelf. Een markering naast de naam van een container zegt dat hij sinds zijn laatste back-up opnieuw is aangemaakt met een andere image, andere poorten, variabelen of volumes. Ze verdwijnt met de volgende back-up.
 
 Drie knoppen boven de lijst beperken haar:
 

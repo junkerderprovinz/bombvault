@@ -14,7 +14,7 @@ Un breve catalogo di ciò che BombVault sa fare. Ogni riga rimanda alla pagina c
 
 ## Backup e pagine degli elementi {#backups}
 
-- **Un solo elenco** con riquadri, **Filtri**, **Ordina** e **Cerca**, e le ultime quattordici esecuzioni di ogni riga come una striscia. [L'elenco](backups.md#list)
+- **Un solo elenco** con riquadri, **Filtri**, **Ordina** e **Cerca**, e le ultime dieci esecuzioni di ogni riga come una striscia. [L'elenco](backups.md#list)
 - **Seleziona come in un file manager**, ed esegui o sospendi il backup di una selezione sul server. [Selezionare più elementi](backups.md#select)
 - **Una pagina per elemento** con **Backup**, **Impostazioni** e **Verifica**. [La pagina di un elemento](backups.md#entry-page)
 - **Tag e confronto** per gli snapshot, ed **Esporta** come tar, zip o repository restic. [Scheda Backup](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Un server MCP integrato permette a un assistente di leggere lo stato dei backup,
 ## Altro {#other}
 
 - **42 lingue**, tre temi, ed etichette, colori, angoli e animazioni a tua scelta. [Aspetto](settings.md#look)
-- **Impostazioni che si salvano da sole**, con una ricerca su tutte e quattordici le schede. [Impostazioni](settings.md)
+- **Impostazioni che si salvano da sole**, con una ricerca su tutte e quindici le schede. [Impostazioni](settings.md)
 - **Novità** dopo un aggiornamento, con punti verdi su ciò che è cambiato. [Info](settings.md#info)
 - **HTTPS pronto all'uso**, e un healthcheck per gli strumenti di auto-riparazione. [Configurazione](configuration.md#network)

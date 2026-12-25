@@ -14,7 +14,7 @@ Krótki katalog tego, co robi BombVault. Każda linia odsyła do strony, która 
 
 ## Kopie zapasowe i strony elementów {#backups}
 
-- **Jedna lista** z kafelkami, **Filtry**, **Sortuj** i **Szukaj**, z czternastoma ostatnimi przebiegami każdego wiersza jako paskiem. [Lista](backups.md#list)
+- **Jedna lista** z kafelkami, **Filtry**, **Sortuj** i **Szukaj**, z dziesięcioma ostatnimi przebiegami każdego wiersza jako paskiem. [Lista](backups.md#list)
 - **Zaznaczanie jak w menedżerze plików** oraz kopia lub wstrzymanie zaznaczenia na serwerze. [Wybieranie kilku elementów](backups.md#select)
 - **Strona dla każdego elementu** z kartami **Kopie zapasowe**, **Ustawienia** i **Weryfikacja**. [Strona elementu](backups.md#entry-page)
 - **Tagi i porównywanie** migawek oraz **Eksport** jako tar, zip albo repozytorium restic. [Karta Kopie zapasowe](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Wbudowany serwer MCP pozwala asystentowi czytać stan kopii, pokrycie, historię
 ## Inne {#other}
 
 - **42 języki**, trzy motywy oraz etykiety, kolory, narożniki i animacja według Twojego wyboru. [Wygląd](settings.md#look)
-- **Ustawienia, które zapisują się same**, z wyszukiwaniem we wszystkich czternastu kafelkach. [Ustawienia](settings.md)
+- **Ustawienia, które zapisują się same**, z wyszukiwaniem we wszystkich piętnastu kafelkach. [Ustawienia](settings.md)
 - **Nowości** po aktualizacji, z zielonymi kropkami przy tym, co się zmieniło. [Info](settings.md#info)
 - **HTTPS od razu po instalacji** i healthcheck dla narzędzi samonaprawiających. [Konfiguracja](configuration.md#network)

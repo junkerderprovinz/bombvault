@@ -14,7 +14,7 @@ A short catalogue of what BombVault does. Each line links to the page that expla
 
 ## Backups and entry pages {#backups}
 
-- **One list** with tiles, **Filters**, **Sort** and **Search**, and the last fourteen runs of each row as a strip. [The list](backups.md#list)
+- **One list** with tiles, **Filters**, **Sort** and **Search**, and the last ten runs of each row as a strip. [The list](backups.md#list)
 - **Select like in a file manager**, and back up or pause a selection on the server. [Picking several entries](backups.md#select)
 - **A page per entry** with **Backups**, **Settings** and **Verify**. [The page of an entry](backups.md#entry-page)
 - **Tags and compare** for snapshots, and **Export** as tar, zip or a restic repository. [Backups tab](backups.md#backups-tab)
@@ -92,6 +92,6 @@ A built-in MCP server lets an assistant read backup status, coverage, run histor
 ## Other {#other}
 
 - **42 languages**, three themes, and labels, colours, corners and animation of your choice. [Look](settings.md#look)
-- **Settings that save themselves**, with a search over all fourteen tiles. [Settings](settings.md)
+- **Settings that save themselves**, with a search over all fifteen tiles. [Settings](settings.md)
 - **What's new** after an update, with green dots on what changed. [Info](settings.md#info)
 - **HTTPS out of the box**, and a healthcheck for auto-heal tools. [Configuration](configuration.md#network)

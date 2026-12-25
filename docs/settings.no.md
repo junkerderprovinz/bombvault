@@ -1,6 +1,6 @@
 # Innstillinger
 
-**Innstillinger** består av fjorten fliser. Hver flis er en side med kort, og hver endring skrives mens du gjør den, med et kort glimt på kontrollen, eller et rist når serveren avviser den. Noen få vinduer beholder en **Lagre**-knapp fordi det ville vært utrygt å lagre dem halvferdige, for eksempel en pålogging eller innloggingspassordet. Forklaringer står i (i)-boblene ved siden av hver kontroll.
+**Innstillinger** består av femten fliser. Hver flis er en side med kort, og hver endring skrives mens du gjør den, med et kort glimt på kontrollen, eller et rist når serveren avviser den. Noen få vinduer beholder en **Lagre**-knapp fordi det ville vært utrygt å lagre dem halvferdige, for eksempel en pålogging eller innloggingspassordet. Forklaringer står i (i)-boblene ved siden av hver kontroll.
 
 Trykk `/` hvor som helst i innstillingene for å søke i alle, også etter navnene sider hadde i tidligere versjoner. Ctrl+K (Cmd+K på Mac) åpner hurtigsøk i alle sider, innstillinger og oppføringer. Rekkefølgen på flisene kan endres under **Utseende**. Der en flisrekke ved siden av siden ville presse den sammen, som i et vindu rundt 1200 piksler bredt, blir flisene en stripe over siden som ruller sideveis. På en telefon er flisene en liste, og hver av dem åpner sin egen side.
 
@@ -21,6 +21,10 @@ Denne siden lister hver flis og kortene i den, og lenker til siden som forklarer
 - **Farger**: én **Aksentfarge**, eller **Regnbuemodus**, der hver rad i en liste får sin egen farge fra en palett på åtte. Regnbuemodus legger til **Diskomodus**, der fargene glir sakte over i den neste, **Reaktiv modus**, der en rads farge bare vises mens du peker på den, den kjører eller er valgt, **Fargerotasjon** og selve **Fargepalett**. Tryllestaven først blant aksentfargene, **Systemfarge**, tar enhetens egen farge: Material You i Android-appen fra Android 12, og systemfargen i Firefox og Safari. Den vises bare der enheten har en slik farge.
 
 BombVault husker utseendet på serveren. En nettleser som kommer for første gang, overtar det. **OLED** og **Systemfarge** er unntaket: hver enhet beholder dem for seg selv, siden de avhenger av skjermen. Når systemet ditt ber om mindre bevegelse, vinner det alltid over **Animasjon**.
+
+## Varsler {#notifications}
+
+**Varsler** med oppsummeringene, **Varsle om forsinkede sikkerhetskopier** og **Ukentlig oppsummering**, og **Kanaler**, en liste over Unraid-, ntfy-, Gotify-, Discord-, Slack-, Matrix-, e-post-, Apprise-, webhook- og Healthchecks-kanaler, hver med sin egen bryter, **Varsle** og **Send test**. Se [Varsler](notifications.md).
 
 ## Tidsplan {#schedule}
 
@@ -46,15 +50,23 @@ Kortet **Strømming**, som senker opplastingsgrensen mens Plex, Jellyfin eller E
 - **For nødstilfeller**: **Last ned gjenopprettingssett**, som krever et innloggingspassord. Se [Gjenopprettingssett](offsite-recovery.md#recovery-kit).
     - En lenke til siden **Gjenoppretting**.
 
-## Varsler {#notifications}
-
-**Varsler** med oppsummeringene, **Varsle om forsinkede sikkerhetskopier** og **Ukentlig oppsummering**, og **Kanaler**, en liste over Unraid-, ntfy-, Gotify-, Discord-, Slack-, Matrix-, e-post-, Apprise-, webhook- og Healthchecks-kanaler, hver med sin egen bryter, **Varsle** og **Send test**. Se [Varsler](notifications.md).
-
 ## Verifisering {#verify}
 
 - **Kontroller sikkerhetskopier**: resultatet av den siste `restic check` per område, med **Lås opp** og **Beskjær** under **Mer** i hver rad. **Lås opp** fjerner en gammel lås og lar en som fortsatt blir fornyet, være i fred, og **Beskjær** bruker beholdningsreglene på forespørsel.
 - **Automatiske kontroller**: den planlagte gjenopprettingskontrollen med **Datautvalg** og testmål, **Starttest**, som også gjenoppretter én container til en isolert kopi og starter den, den **Planlagt off-site DR-øvelse** og **Kontroller slettebeskyttelse**, den planlagte tamper-testen. Se [DR-øvelser](offsite-recovery.md#dr-drills) og [Tamper-test](offsite-recovery.md#tamper-test).
 - **Avvik**: oppdagelse, følsomhet og hvilke funn som sender en melding. Se [Avvik](anomalies.md).
+
+## Øyeblikksbilder {#snapshots}
+
+- **Tidsplaner for øyeblikksbilder** tar øyeblikksbilder av et ZFS-datasett, et btrfs-undervolum eller en VM og beholder de nyeste. En tidsplan fjerner bare øyeblikksbilder den har tatt selv, og aldri et du holder eller har gitt nytt navn.
+- En lenke til siden **Øyeblikksbilder**, som viser alle ZFS-, btrfs- og VM-øyeblikksbilder på serveren, også dem fra andre verktøy. Der tar du dem, gir dem nytt navn, holder dem og sletter dem. Et øyeblikksbilde ligger på samme disk som dataene og går tapt sammen med den, så det erstatter ikke en sikkerhetskopi.
+    - **Vis også i sidefeltet** fester siden Øyeblikksbilder til sidefeltet.
+
+## Instanser {#instances}
+
+- **Flere servere** slår på delene av en gruppe: **Instanser**, siden med et kort for hvert medlem, **Mottaker** og **Henting**. Se [Instanser og roller](offsite-recovery.md#roles).
+    - En lenke til siden Instanser, med delene som er på.
+    - **Vis også i sidefeltet** fester siden Instanser til sidefeltet.
 
 ## Sikkerhet {#security}
 
@@ -73,12 +85,6 @@ Kortet **Kryptering**:
 - **Gjenopprettingssett**: **Åpne** fører til **Innstillinger, Gjenoppretting**, der du laster det ned.
 
 Flere ting krever et innloggingspassord, som gjenopprettingssettet og nøkkeldeponering. Se [Sikkerhetsmodell](configuration.md#security-model).
-
-## Instanser {#instances}
-
-- **Flere servere** slår på delene av en gruppe: **Instanser**, siden med et kort for hvert medlem, **Mottaker** og **Henting**. Se [Instanser og roller](offsite-recovery.md#roles).
-    - En lenke til siden Instanser, med delene som er på.
-    - **Vis også i sidefeltet** fester siden Instanser til sidefeltet.
 
 ## Paring {#pairing}
 

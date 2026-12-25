@@ -22,7 +22,7 @@ Hver sikkerhetskopi går gjennom restic, så den er inkrementell og deduplisert,
 
 Fliser over listen velger en type, for eksempel **Kontainere** eller **ZFS**, og hver flis teller elementene sine. En flis velger, den skjuler ikke resten av siden.
 
-Hver rad viser elementets siste fjorten kjøringer som små ruter og én status, for eksempel **Beskyttet**, **Ikke beskyttet**, **Utsatt** eller **Replikerer**. Alt annet om det står i infoboblen ved siden av navnet, og mens pekeren hviler på raden, står den teksten i selve raden. Et merke ved navnet til en container sier at den er opprettet på nytt med et annet image, andre porter, variabler eller volumer siden siste sikkerhetskopi. Det forsvinner med neste sikkerhetskopi.
+Hver rad viser elementets siste ti kjøringer som små ruter og én status, for eksempel **Beskyttet**, **Ikke beskyttet**, **Utsatt** eller **Replikerer**. Alt annet om det står i infoboblen ved siden av navnet, og mens pekeren hviler på raden, står den teksten i selve raden. Et merke ved navnet til en container sier at den er opprettet på nytt med et annet image, andre porter, variabler eller volumer siden siste sikkerhetskopi. Det forsvinner med neste sikkerhetskopi.
 
 Tre knapper over listen avgrenser den:
 

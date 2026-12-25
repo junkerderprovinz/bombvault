@@ -14,7 +14,7 @@ Et kort katalog over hva BombVault gjør. Hver linje lenker til siden som forkla
 
 ## Sikkerhetskopier og elementsider {#backups}
 
-- **Én liste** med fliser, **Filtre**, **Sorter** og **Søk**, og de siste fjorten kjøringene til hver rad som en stripe. [Listen](backups.md#list)
+- **Én liste** med fliser, **Filtre**, **Sorter** og **Søk**, og de siste ti kjøringene til hver rad som en stripe. [Listen](backups.md#list)
 - **Velg som i en filbehandler**, og sikkerhetskopier eller sett et utvalg på pause på serveren. [Velge flere elementer](backups.md#select)
 - **En side per element** med **Sikkerhetskopier**, **Innstillinger** og **Verifisering**. [Siden til et element](backups.md#entry-page)
 - **Tagger og sammenligning** for øyeblikksbilder, og **Eksporter** som tar-arkiv, zip eller et restic-depot. [Fanen Sikkerhetskopier](backups.md#backups-tab)
@@ -92,6 +92,6 @@ En innebygd MCP-server lar en assistent lese sikkerhetskopistatus, dekning, kjø
 ## Annet {#other}
 
 - **42 språk**, tre temaer, og etiketter, farger, hjørner og animasjon etter eget valg. [Utseende](settings.md#look)
-- **Innstillinger som lagrer seg selv**, med søk over alle fjorten fliser. [Innstillinger](settings.md)
+- **Innstillinger som lagrer seg selv**, med søk over alle femten fliser. [Innstillinger](settings.md)
 - **Nytt** etter en oppdatering, med grønne prikker på det som endret seg. [Info](settings.md#info)
 - **HTTPS rett ut av boksen**, og en helsesjekk for verktøy som reparerer seg selv. [Konfigurasjon](configuration.md#network)

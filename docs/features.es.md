@@ -14,7 +14,7 @@ Un breve catálogo de lo que hace BombVault. Cada línea enlaza con la página q
 
 ## Copias de seguridad y páginas de elementos {#backups}
 
-- **Una sola lista** con mosaicos, **Filtros**, **Ordenar** y **Buscar**, y las últimas catorce ejecuciones de cada fila como una tira. [La lista](backups.md#list)
+- **Una sola lista** con mosaicos, **Filtros**, **Ordenar** y **Buscar**, y las últimas diez ejecuciones de cada fila como una tira. [La lista](backups.md#list)
 - **Selecciona como en un gestor de archivos**, y copia o pausa una selección en el servidor. [Elegir varios elementos](backups.md#select)
 - **Una página por elemento** con **Copias de seguridad**, **Ajustes** y **Verificación**. [La página de un elemento](backups.md#entry-page)
 - **Etiquetas y comparación** de instantáneas, y **Exportar** como tar, zip o un repositorio restic. [Pestaña Copias de seguridad](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Un servidor MCP integrado permite a un asistente leer el estado de las copias, l
 ## Otros {#other}
 
 - **42 idiomas**, tres temas, y etiquetas, colores, esquinas y animación a tu gusto. [Aspecto](settings.md#look)
-- **Ajustes que se guardan solos**, con una búsqueda en los catorce mosaicos. [Ajustes](settings.md)
+- **Ajustes que se guardan solos**, con una búsqueda en los quince mosaicos. [Ajustes](settings.md)
 - **Novedades** tras una actualización, con puntos verdes en lo que cambió. [Info](settings.md#info)
 - **HTTPS de serie**, y una comprobación de salud para herramientas de autorreparación. [Configuración](configuration.md#network)

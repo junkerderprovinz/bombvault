@@ -14,7 +14,7 @@ Lyhyt luettelo siitä, mitä BombVault tekee. Jokainen rivi linkittää sivulle,
 
 ## Varmuuskopiot ja merkintäsivut {#backups}
 
-- **Yksi lista** ruutuineen, kohdilla **Suodattimet**, **Lajittelu** ja **Hae**, ja jokaisen rivin neljätoista viimeistä ajoa nauhana. [Lista](backups.md#list)
+- **Yksi lista** ruutuineen, kohdilla **Suodattimet**, **Lajittelu** ja **Hae**, ja jokaisen rivin kymmenen viimeistä ajoa nauhana. [Lista](backups.md#list)
 - **Valinta kuten tiedostonhallinnassa**, ja valinnan varmuuskopiointi tai keskeytys palvelimella. [Useiden merkintöjen valinta](backups.md#select)
 - **Sivu jokaiselle merkinnälle** kohdilla **Varmuuskopiot**, **Asetukset** ja **Tarkista**. [Merkinnän sivu](backups.md#entry-page)
 - **Tunnisteet ja vertailu** tilannevedoksille sekä **Vienti** tar-, zip- tai restic-repona. [Varmuuskopiot-välilehti](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Sisäänrakennettu MCP-palvelin antaa avustajan lukea varmuuskopioiden tilan, ka
 ## Muuta {#other}
 
 - **42 kieltä**, kolme teemaa sekä nimikkeet, värit, kulmat ja animaatio valintasi mukaan. [Ulkoasu](settings.md#look)
-- **Itsestään tallentuvat asetukset** ja haku kaikista neljästätoista ruudusta. [Asetukset](settings.md)
+- **Itsestään tallentuvat asetukset** ja haku kaikista viidestätoista ruudusta. [Asetukset](settings.md)
 - **Uutta** päivityksen jälkeen, vihreillä pisteillä sen kohdalla, mikä muuttui. [Tietoja](settings.md#info)
 - **HTTPS valmiina** ja terveystarkistus automaattisen parannuksen työkaluille. [Kokoonpano](configuration.md#network)

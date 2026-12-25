@@ -22,7 +22,7 @@ Hver sikkerhedskopi går gennem restic, så den er inkrementel og dedupliceret, 
 
 Fliser over listen vælger en slags, for eksempel **Containers** eller **ZFS**, og hver flise tæller sine poster. En flise vælger, den skjuler ikke resten af siden.
 
-Hver række viser postens seneste fjorten kørsler som små firkanter og én status, for eksempel **Beskyttet**, **Ikke beskyttet**, **Udsat** eller **Replikerer**. Alt andet om den står i infoboblen ved siden af dens navn, og mens markøren hviler på rækken, står den tekst i selve rækken. Et mærke ved en containers navn siger, at den er genskabt med et andet image, andre porte, variabler eller volumener siden sin sidste sikkerhedskopi. Det forsvinder ved næste sikkerhedskopi.
+Hver række viser postens seneste ti kørsler som små firkanter og én status, for eksempel **Beskyttet**, **Ikke beskyttet**, **Udsat** eller **Replikerer**. Alt andet om den står i infoboblen ved siden af dens navn, og mens markøren hviler på rækken, står den tekst i selve rækken. Et mærke ved en containers navn siger, at den er genskabt med et andet image, andre porte, variabler eller volumener siden sin sidste sikkerhedskopi. Det forsvinder ved næste sikkerhedskopi.
 
 Tre knapper over listen indsnævrer den:
 

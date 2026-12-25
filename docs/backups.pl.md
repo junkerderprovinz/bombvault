@@ -22,7 +22,7 @@ Każda kopia przechodzi przez restic, więc jest przyrostowa i zdeduplikowana, a
 
 Kafelki nad listą wybierają rodzaj, na przykład **Containers** albo **ZFS**, a każdy kafelek liczy swoje elementy. Kafelek wybiera, nie ukrywa reszty strony.
 
-Każdy wiersz pokazuje czternaście ostatnich przebiegów elementu jako małe kwadraty i jeden stan, na przykład **Chronione**, **Nie chronione**, **Odroczono** albo **Replikowanie**. Wszystko inne jest w dymku informacyjnym obok nazwy, a gdy wskaźnik spoczywa na wierszu, ten tekst pojawia się w samym wierszu. Znak obok nazwy kontenera mówi, że od jego ostatniej kopii został odtworzony z innym obrazem, portami, zmiennymi lub wolumenami. Znika przy następnej kopii.
+Każdy wiersz pokazuje dziesięć ostatnich przebiegów elementu jako małe kwadraty i jeden stan, na przykład **Chronione**, **Nie chronione**, **Odroczono** albo **Replikowanie**. Wszystko inne jest w dymku informacyjnym obok nazwy, a gdy wskaźnik spoczywa na wierszu, ten tekst pojawia się w samym wierszu. Znak obok nazwy kontenera mówi, że od jego ostatniej kopii został odtworzony z innym obrazem, portami, zmiennymi lub wolumenami. Znika przy następnej kopii.
 
 Trzy przyciski nad listą zawężają ją:
 

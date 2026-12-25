@@ -22,7 +22,7 @@ Fiecare backup trece prin restic, deci este incremental și deduplicat, iar chia
 
 Plăcile de deasupra listei aleg un tip, de exemplu **Containere** sau **ZFS**, iar fiecare placă își numără elementele. O placă selectează, nu ascunde restul paginii.
 
-Fiecare rând arată ultimele paisprezece rulări ale elementului ca pătrățele mici și o singură stare, de exemplu **Protejat**, **Nu este protejat**, **Amânat** sau **Se replică**. Tot restul este în balonul de informații de lângă numele lui, iar cât timp cursorul stă pe rând, acel text apare chiar în rând. Un semn de lângă numele unui container spune că a fost recreat cu altă imagine, alte porturi, variabile sau volume de la ultimul lui backup. Dispare cu următorul backup.
+Fiecare rând arată ultimele zece rulări ale elementului ca pătrățele mici și o singură stare, de exemplu **Protejat**, **Nu este protejat**, **Amânat** sau **Se replică**. Tot restul este în balonul de informații de lângă numele lui, iar cât timp cursorul stă pe rând, acel text apare chiar în rând. Un semn de lângă numele unui container spune că a fost recreat cu altă imagine, alte porturi, variabile sau volume de la ultimul lui backup. Dispare cu următorul backup.
 
 Trei butoane deasupra listei o restrâng:
 

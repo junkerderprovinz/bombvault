@@ -1,6 +1,6 @@
 # Definições
 
-As **Definições** são catorze mosaicos. Cada mosaico é uma página de cartões, e cada alteração é escrita à medida que a fazes, com um breve clarão no controlo, ou um abanão quando o servidor a recusa. Algumas janelas mantêm um botão **Guardar** porque guardá-las a meio seria arriscado, por exemplo um início de sessão ou a palavra-passe de acesso. As explicações estão nos balões (i) ao lado de cada controlo.
+As **Definições** são quinze mosaicos. Cada mosaico é uma página de cartões, e cada alteração é escrita à medida que a fazes, com um breve clarão no controlo, ou um abanão quando o servidor a recusa. Algumas janelas mantêm um botão **Guardar** porque guardá-las a meio seria arriscado, por exemplo um início de sessão ou a palavra-passe de acesso. As explicações estão nos balões (i) ao lado de cada controlo.
 
 Carrega em `/` em qualquer ponto das definições para pesquisar em todas elas, também pelos nomes que as páginas tinham em versões anteriores. Ctrl+K (Cmd+K no Mac) abre a pesquisa rápida em todas as páginas, definições e entradas. A ordem dos mosaicos pode ser mudada em **Aspeto**. Onde uma coluna de mosaicos ao lado da página a apertaria, como numa janela com cerca de 1200 píxeis de largura, os mosaicos passam a uma faixa por cima da página que desliza para os lados. Num telemóvel os mosaicos são uma lista, e cada um abre a sua própria página.
 
@@ -21,6 +21,10 @@ Esta página lista cada mosaico e os seus cartões, e liga à página que explic
 - **Cores**: uma **Cor de destaque**, ou o **Modo arco-íris**, em que cada linha de uma lista tem a sua própria cor de uma paleta de oito. O Modo arco-íris acrescenta o **Modo disco**, em que as cores deslizam devagar para a seguinte, o **Modo reativo**, em que a cor de uma linha só aparece enquanto apontas para ela, ela corre ou está selecionada, a **Rotação de cores** e a própria **Paleta de cores**. A varinha no início das cores de destaque, **Cor do sistema**, usa a cor própria do teu dispositivo: Material You na app Android a partir do Android 12, e a cor do sistema no Firefox e no Safari. Só aparece onde o dispositivo tem uma cor assim.
 
 O BombVault guarda o aspeto no servidor. Um navegador que chega pela primeira vez adota-o. **OLED** e **Cor do sistema** são a exceção: cada dispositivo guarda-os para si, já que dependem do seu ecrã. Quando o teu sistema pede menos movimento, isso ganha sempre à **Animação**.
+
+## Notificações {#notifications}
+
+**Notificações** com os resumos, **Comunicar backups em atraso** e o **Resumo semanal**, e **Canais**, uma lista de canais Unraid, ntfy, Gotify, Discord, Slack, Matrix, e-mail, Apprise, webhook e Healthchecks, cada um com o seu próprio interruptor, **Notificar** e **Enviar teste**. Vê [Notificações](notifications.md).
 
 ## Agendamento {#schedule}
 
@@ -46,15 +50,23 @@ O cartão **Streaming**, que baixa o limite de envio enquanto o Plex, o Jellyfin
 - **Para emergências**: **Descarregar kit de recuperação**, que precisa de uma palavra-passe de acesso. Vê [Kit de recuperação](offsite-recovery.md#recovery-kit).
     - Uma ligação à página **Restauração**.
 
-## Notificações {#notifications}
-
-**Notificações** com os resumos, **Comunicar backups em atraso** e o **Resumo semanal**, e **Canais**, uma lista de canais Unraid, ntfy, Gotify, Discord, Slack, Matrix, e-mail, Apprise, webhook e Healthchecks, cada um com o seu próprio interruptor, **Notificar** e **Enviar teste**. Vê [Notificações](notifications.md).
-
 ## Verificação {#verify}
 
 - **Verificar os backups**: o resultado do último `restic check` por secção, com **Desbloquear** e **Podar** em **Mais** em cada linha. **Desbloquear** limpa um bloqueio antigo e deixa ficar um que ainda está a ser renovado, e **Podar** aplica as regras de retenção a pedido.
 - **Verificações automáticas**: a verificação de restauro agendada com a sua **Amostra de dados** e alvos de teste, o **Teste de arranque**, que também restaura um container numa cópia isolada e o arranca, o **Teste DR externo agendado** e **Verificar proteção contra eliminação**, o teste de adulteração agendado. Vê [Testes DR](offsite-recovery.md#dr-drills) e [Teste de adulteração](offsite-recovery.md#tamper-test).
 - **Anomalias**: a deteção, a sensibilidade e que achados enviam uma mensagem. Vê [Anomalias](anomalies.md).
+
+## Instantâneos {#snapshots}
+
+- Os **Agendamentos de instantâneos** criam instantâneos de um conjunto de dados ZFS, de um subvolume btrfs ou de uma VM e guardam os mais recentes. Um agendamento só remove instantâneos que ele próprio criou, e nunca um que estejas a reter ou tenhas renomeado.
+- Uma ligação à página **Instantâneos**, que lista todos os instantâneos ZFS, btrfs e de VMs no servidor, incluindo os de outras ferramentas. É aí que os crias, renomeias, reténs e eliminas. Um instantâneo fica no mesmo disco que os dados e perde-se com ele, por isso não substitui um backup.
+    - **Mostrar também na barra lateral** fixa a página Instantâneos na barra lateral.
+
+## Instâncias {#instances}
+
+- **Vários servidores** liga as partes de um grupo: **Instâncias**, a página com um cartão para cada membro, **Recetor** e **Recolha**. Vê [Instâncias e funções](offsite-recovery.md#roles).
+    - Uma ligação à página Instâncias, com as partes que estão ligadas.
+    - **Mostrar também na barra lateral** fixa a página Instâncias na barra lateral.
 
 ## Segurança {#security}
 
@@ -73,12 +85,6 @@ O cartão **Encriptação**:
 - **Kit de recuperação**: **Abrir** leva a **Definições, Restauro**, onde o descarregas.
 
 Várias coisas precisam de uma palavra-passe de acesso, como o kit de recuperação e os depósitos de chaves. Vê [Modelo de segurança](configuration.md#security-model).
-
-## Instâncias {#instances}
-
-- **Vários servidores** liga as partes de um grupo: **Instâncias**, a página com um cartão para cada membro, **Recetor** e **Recolha**. Vê [Instâncias e funções](offsite-recovery.md#roles).
-    - Uma ligação à página Instâncias, com as partes que estão ligadas.
-    - **Mostrar também na barra lateral** fixa a página Instâncias na barra lateral.
 
 ## Emparelhamento {#pairing}
 

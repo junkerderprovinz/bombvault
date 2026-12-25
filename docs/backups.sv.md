@@ -22,7 +22,7 @@ Varje säkerhetskopia går genom restic, så den är inkrementell och deduplicer
 
 Brickor ovanför listan väljer ett slag, till exempel **Containers** eller **ZFS**, och varje bricka räknar sina poster. En bricka väljer, den döljer inte resten av sidan.
 
-Varje rad visar postens senaste fjorton körningar som små rutor och en enda status, till exempel **Skyddad**, **Inte skyddad**, **Uppskjuten** eller **Replikerar**. Allt annat om den står i infobubblan bredvid namnet, och medan pekaren vilar på raden står den texten i själva raden. Ett märke bredvid en containers namn säger att den återskapats med en annan image, andra portar, variabler eller volymer sedan sin senaste säkerhetskopia. Det försvinner vid nästa säkerhetskopia.
+Varje rad visar postens senaste tio körningar som små rutor och en enda status, till exempel **Skyddad**, **Inte skyddad**, **Uppskjuten** eller **Replikerar**. Allt annat om den står i infobubblan bredvid namnet, och medan pekaren vilar på raden står den texten i själva raden. Ett märke bredvid en containers namn säger att den återskapats med en annan image, andra portar, variabler eller volymer sedan sin senaste säkerhetskopia. Det försvinner vid nästa säkerhetskopia.
 
 Tre knappar ovanför listan avgränsar den:
 

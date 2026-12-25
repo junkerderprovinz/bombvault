@@ -1,6 +1,6 @@
 # Paramètres
 
-Les **Paramètres** sont quatorze tuiles. Chaque tuile est une page de cartes, et chaque modification est enregistrée au moment où vous la faites, avec un bref éclair sur la commande, ou une secousse quand le serveur la refuse. Quelques fenêtres gardent un bouton **Enregistrer** parce qu'enregistrer à moitié serait risqué, comme un identifiant ou le mot de passe de connexion. Les explications se trouvent dans les bulles (i) à côté de chaque commande.
+Les **Paramètres** sont quinze tuiles. Chaque tuile est une page de cartes, et chaque modification est enregistrée au moment où vous la faites, avec un bref éclair sur la commande, ou une secousse quand le serveur la refuse. Quelques fenêtres gardent un bouton **Enregistrer** parce qu'enregistrer à moitié serait risqué, comme un identifiant ou le mot de passe de connexion. Les explications se trouvent dans les bulles (i) à côté de chaque commande.
 
 Appuyez sur `/` n'importe où dans les paramètres pour tous les parcourir, aussi par les noms que des pages portaient dans des versions antérieures. Ctrl+K (Cmd+K sur Mac) ouvre la recherche rapide dans toutes les pages, tous les paramètres et toutes les entrées. L'ordre des tuiles se change sous **Apparence**. Quand une colonne de tuiles à côté de la page l'écraserait, comme dans une fenêtre d'environ 1200 pixels de large, les tuiles deviennent une bande au-dessus de la page qui défile sur les côtés. Sur un téléphone, les tuiles forment une liste, et chacune ouvre sa propre page.
 
@@ -21,6 +21,10 @@ Cette page liste chaque tuile et ses cartes, et renvoie vers la page qui expliqu
 - **Couleurs** : une **Couleur d'accentuation**, ou le **Mode arc-en-ciel**, où chaque ligne d'une liste reçoit sa propre couleur parmi une palette de huit. Le Mode arc-en-ciel ajoute le **Mode disco**, où les couleurs glissent lentement vers la suivante, le **Mode réactif**, où la couleur d'une ligne ne s'affiche que quand on la pointe, qu'elle tourne ou qu'elle est sélectionnée, la **Rotation des couleurs** et la **Palette de couleurs** elle-même. La baguette au début des couleurs d'accentuation, **Couleur du système**, reprend la couleur propre de votre appareil : Material You dans l'application Android à partir d'Android 12, et la couleur du système dans Firefox et Safari. Elle n'apparaît que là où l'appareil a une telle couleur.
 
 BombVault garde l'apparence sur le serveur. Un navigateur qui vient pour la première fois la reprend. **OLED** et **Couleur du système** font exception : chaque appareil les garde pour lui, car elles dépendent de son écran. Quand votre système demande moins de mouvement, cela l'emporte toujours sur **Animation**.
+
+## Notifications {#notifications}
+
+**Notifications** avec les résumés, **Signaler les sauvegardes en retard** et le **Résumé hebdomadaire**, et **Canaux**, une liste de canaux Unraid, ntfy, Gotify, Discord, Slack, Matrix, e-mail, Apprise, webhook et Healthchecks, chacun avec son propre interrupteur, **Notifier** et **Envoyer un test**. Voir [Notifications](notifications.md).
 
 ## Planning {#schedule}
 
@@ -46,15 +50,23 @@ La carte **Streaming**, qui abaisse la limite d'envoi pendant que Plex, Jellyfin
 - **En cas d'urgence** : **Télécharger le kit de récupération**, qui demande un mot de passe de connexion. Voir [Kit de récupération](offsite-recovery.md#recovery-kit).
     - Un lien vers la page **Restauration**.
 
-## Notifications {#notifications}
-
-**Notifications** avec les résumés, **Signaler les sauvegardes en retard** et le **Résumé hebdomadaire**, et **Canaux**, une liste de canaux Unraid, ntfy, Gotify, Discord, Slack, Matrix, e-mail, Apprise, webhook et Healthchecks, chacun avec son propre interrupteur, **Notifier** et **Envoyer un test**. Voir [Notifications](notifications.md).
-
 ## Vérification {#verify}
 
 - **Vérifier les sauvegardes** : le résultat du dernier `restic check` par section, avec **Déverrouiller** et **Élaguer** sous **Plus** dans chaque ligne. **Déverrouiller** lève un verrou périmé et laisse en place un verrou encore rafraîchi, et **Élaguer** applique les règles de conservation à la demande.
 - **Vérifications automatiques** : le contrôle de restauration planifié avec son **Échantillon de données** et ses cibles de test, **Test de démarrage**, qui restaure aussi un conteneur dans une copie isolée et le démarre, l'**Exercice DR hors site planifié** et **Vérifier la protection contre la suppression**, le test d'altération planifié. Voir [Exercices de reprise](offsite-recovery.md#dr-drills) et [Test d'altération](offsite-recovery.md#tamper-test).
 - **Anomalies** : la détection, la sensibilité et les anomalies qui envoient un message. Voir [Anomalies](anomalies.md).
+
+## Instantanés {#snapshots}
+
+- Les **Plannings d'instantanés** prennent des instantanés d'un jeu de données ZFS, d'un sous-volume btrfs ou d'une VM et gardent les plus récents. Un planning ne supprime que les instantanés qu'il a pris lui-même, et jamais un instantané que vous retenez ou avez renommé.
+- Un lien vers la page **Instantanés**, qui liste tous les instantanés ZFS, btrfs et de VM du serveur, y compris ceux d'autres outils. Vous les y prenez, renommez, retenez et supprimez. Un instantané reste sur le même disque que les données et disparaît avec lui, il ne remplace donc pas une sauvegarde.
+    - **Afficher aussi dans la barre latérale** épingle la page Instantanés à la barre latérale.
+
+## Instances {#instances}
+
+- **Plusieurs serveurs** active les éléments d'un groupe : **Instances**, la page avec une carte pour chaque membre, **Récepteur** et **Rapatriement**. Voir [Instances et rôles](offsite-recovery.md#roles).
+    - Un lien vers la page Instances, avec les éléments activés.
+    - **Afficher aussi dans la barre latérale** épingle la page Instances à la barre latérale.
 
 ## Sécurité {#security}
 
@@ -73,12 +85,6 @@ La carte **Chiffrement** :
 - **Kit de récupération** : **Ouvrir** mène à **Paramètres, Restauration**, où vous le téléchargez.
 
 Plusieurs choses demandent un mot de passe de connexion, comme le kit de récupération et les dépôts de clés. Voir [Modèle de sécurité](configuration.md#security-model).
-
-## Instances {#instances}
-
-- **Plusieurs serveurs** active les éléments d'un groupe : **Instances**, la page avec une carte pour chaque membre, **Récepteur** et **Rapatriement**. Voir [Instances et rôles](offsite-recovery.md#roles).
-    - Un lien vers la page Instances, avec les éléments activés.
-    - **Afficher aussi dans la barre latérale** épingle la page Instances à la barre latérale.
 
 ## Appairage {#pairing}
 

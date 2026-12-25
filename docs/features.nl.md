@@ -14,7 +14,7 @@ Een korte catalogus van wat BombVault doet. Elke regel linkt naar de pagina die 
 
 ## Back-ups en itempagina's {#backups}
 
-- **Eén lijst** met tegels, **Filters**, **Sorteren** en **Zoeken**, en de laatste veertien runs van elke rij als strook. [De lijst](backups.md#list)
+- **Eén lijst** met tegels, **Filters**, **Sorteren** en **Zoeken**, en de laatste tien runs van elke rij als strook. [De lijst](backups.md#list)
 - **Selecteren zoals in een bestandsbeheerder**, en een selectie op de server back-uppen of pauzeren. [Meerdere items kiezen](backups.md#select)
 - **Een pagina per item** met **Back-ups**, **Instellingen** en **Verificatie**. [De pagina van een item](backups.md#entry-page)
 - **Tags en vergelijken** voor snapshots, en **Exporteren** als tar, zip of een restic-repository. [Tabblad Back-ups](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Een ingebouwde MCP-server laat een assistent de back-upstatus, de dekking, de ru
 ## Overig {#other}
 
 - **42 talen**, drie thema's, en labels, kleuren, hoeken en animatie naar keuze. [Uiterlijk](settings.md#look)
-- **Instellingen die zichzelf opslaan**, met zoeken over alle veertien tegels. [Instellingen](settings.md)
+- **Instellingen die zichzelf opslaan**, met zoeken over alle vijftien tegels. [Instellingen](settings.md)
 - **Wat is er nieuw** na een update, met groene stippen bij wat is veranderd. [Info](settings.md#info)
 - **HTTPS kant-en-klaar**, en een healthcheck voor auto-heal-tools. [Configuratie](configuration.md#network)

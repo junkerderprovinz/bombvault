@@ -22,7 +22,7 @@ Toda copia pasa por restic, así que es incremental y deduplicada, y ni siquiera
 
 Los mosaicos sobre la lista eligen un tipo, como **Contenedores** o **ZFS**, y cada mosaico cuenta sus elementos. Un mosaico selecciona, no oculta el resto de la página.
 
-Cada fila muestra las últimas catorce ejecuciones del elemento como pequeños cuadrados y un único estado, como **Protegido**, **Sin protección**, **Aplazado** o **Replicando**. Todo lo demás está en el globo de información junto a su nombre, y mientras el puntero descansa sobre la fila ese texto aparece en la propia fila. Una marca junto al nombre de un contenedor indica que se recreó con otra imagen, otros puertos, variables o volúmenes desde su última copia. Desaparece con la siguiente copia.
+Cada fila muestra las últimas diez ejecuciones del elemento como pequeños cuadrados y un único estado, como **Protegido**, **Sin protección**, **Aplazado** o **Replicando**. Todo lo demás está en el globo de información junto a su nombre, y mientras el puntero descansa sobre la fila ese texto aparece en la propia fila. Una marca junto al nombre de un contenedor indica que se recreó con otra imagen, otros puertos, variables o volúmenes desde su última copia. Desaparece con la siguiente copia.
 
 Tres botones sobre la lista la acotan:
 

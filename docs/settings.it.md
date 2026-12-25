@@ -1,6 +1,6 @@
 # Impostazioni
 
-Le **Impostazioni** sono quattordici riquadri. Ogni riquadro è una pagina di schede, e ogni modifica viene scritta mentre la fai, con un breve lampo sul controllo, oppure uno scossone quando il server la rifiuta. Alcune finestre tengono un pulsante **Salva** perché salvarle a metà sarebbe pericoloso, come le credenziali o la password di accesso. Le spiegazioni stanno nei fumetti (i) accanto a ogni controllo.
+Le **Impostazioni** sono quindici riquadri. Ogni riquadro è una pagina di schede, e ogni modifica viene scritta mentre la fai, con un breve lampo sul controllo, oppure uno scossone quando il server la rifiuta. Alcune finestre tengono un pulsante **Salva** perché salvarle a metà sarebbe pericoloso, come le credenziali o la password di accesso. Le spiegazioni stanno nei fumetti (i) accanto a ogni controllo.
 
 Premi `/` ovunque nelle impostazioni per cercarle tutte, anche con i nomi che le pagine avevano nelle versioni precedenti. Ctrl+K (Cmd+K su Mac) apre la ricerca rapida in tutte le pagine, impostazioni e voci. L'ordine dei riquadri si può cambiare in **Aspetto**. Dove una colonna di riquadri accanto alla pagina la stringerebbe troppo, come in una finestra larga circa 1200 pixel, i riquadri diventano una striscia sopra la pagina che scorre di lato. Su un telefono i riquadri sono un elenco, e ognuno apre una pagina propria.
 
@@ -21,6 +21,10 @@ Questa pagina elenca ogni riquadro e le sue schede, e rimanda alla pagina che sp
 - **Colori**: un **Colore di accento**, oppure la **Modalità arcobaleno**, in cui ogni riga di un elenco riceve un proprio colore da una tavolozza di otto. La Modalità arcobaleno aggiunge la **Modalità disco**, in cui i colori scivolano lentamente verso il successivo, la **Modalità reattiva**, in cui il colore di una riga si vede solo mentre ci punti sopra, è in corso o è selezionata, la **Rotazione dei colori** e la **Tavolozza dei colori** stessa. La bacchetta all'inizio dei colori di accento, **Colore di sistema**, prende il colore proprio del tuo dispositivo: Material You nell'app Android da Android 12 in poi, e il colore di sistema in Firefox e Safari. Compare solo dove il dispositivo ha un colore del genere.
 
 BombVault tiene l'aspetto sul server. Un browser che arriva per la prima volta lo prende. **OLED** e **Colore di sistema** sono l'eccezione: ogni dispositivo li tiene per sé, perché dipendono dal suo schermo. Quando il tuo sistema chiede meno movimento, questo ha sempre la precedenza su **Animazione**.
+
+## Notifiche {#notifications}
+
+**Notifiche** con i riepiloghi, **Segnala i backup in ritardo** e il **Riepilogo settimanale**, e **Canali**, un elenco di canali Unraid, ntfy, Gotify, Discord, Slack, Matrix, email, Apprise, webhook e Healthchecks, ognuno con il suo interruttore, **Notifica** e **Invia test**. Vedi [Notifiche](notifications.md).
 
 ## Calendario {#schedule}
 
@@ -46,15 +50,23 @@ La scheda **Streaming**, che abbassa il limite di upload mentre Plex, Jellyfin o
 - **Per le emergenze**: **Scarica il kit di ripristino**, che richiede una password di accesso. Vedi [Kit di ripristino](offsite-recovery.md#recovery-kit).
     - Un link alla pagina **Ripristino**.
 
-## Notifiche {#notifications}
-
-**Notifiche** con i riepiloghi, **Segnala i backup in ritardo** e il **Riepilogo settimanale**, e **Canali**, un elenco di canali Unraid, ntfy, Gotify, Discord, Slack, Matrix, email, Apprise, webhook e Healthchecks, ognuno con il suo interruttore, **Notifica** e **Invia test**. Vedi [Notifiche](notifications.md).
-
 ## Verifica {#verify}
 
 - **Controlla i backup**: il risultato dell'ultimo `restic check` per sezione, con **Sblocca** e **Pota** sotto **Altro** in ogni riga. **Sblocca** rimuove un lock rimasto e lascia quello che viene ancora rinnovato, e **Pota** applica a richiesta le regole di conservazione.
 - **Controlli automatici**: la verifica di ripristino pianificata con il suo **Campione di dati** e i suoi bersagli di prova, **Test di avvio**, che ripristina anche un container in una copia isolata e lo avvia, la **Prova DR off-site pianificata** e **Controlla la protezione dall'eliminazione**, la prova di manomissione pianificata. Vedi [Prove DR](offsite-recovery.md#dr-drills) e [Prova di manomissione](offsite-recovery.md#tamper-test).
 - **Anomalie**: rilevamento, sensibilità e quali riscontri inviano un messaggio. Vedi [Anomalie](anomalies.md).
+
+## Snapshot {#snapshots}
+
+- Le **Pianificazioni degli snapshot** creano snapshot di un dataset ZFS, di un sottovolume btrfs o di una VM e tengono i più recenti. Una pianificazione rimuove solo gli snapshot che ha creato lei stessa, e mai uno che trattieni o hai rinominato.
+- Un link alla pagina **Snapshot**, che elenca tutti gli snapshot ZFS, btrfs e delle VM sul server, compresi quelli di altri strumenti. Lì li crei, li rinomini, li trattieni e li elimini. Uno snapshot resta sullo stesso disco dei dati e va perso con esso, quindi non sostituisce un backup.
+    - **Mostra anche nella barra laterale** fissa la pagina Snapshot alla barra laterale.
+
+## Istanze {#instances}
+
+- **Più server** attiva le parti di un gruppo: **Istanze**, la pagina con una scheda per ogni membro, **Ricevitore** e **Prelievo**. Vedi [Istanze e ruoli](offsite-recovery.md#roles).
+    - Un link alla pagina Istanze, con le parti attive.
+    - **Mostra anche nella barra laterale** fissa la pagina Istanze alla barra laterale.
 
 ## Sicurezza {#security}
 
@@ -73,12 +85,6 @@ La scheda **Cifratura**:
 - **Kit di ripristino**: **Apri** porta a **Impostazioni, Ripristino**, dove lo scarichi.
 
 Diverse cose richiedono una password di accesso, come il kit di ripristino e i depositi della chiave. Vedi [Modello di sicurezza](configuration.md#security-model).
-
-## Istanze {#instances}
-
-- **Più server** attiva le parti di un gruppo: **Istanze**, la pagina con una scheda per ogni membro, **Ricevitore** e **Prelievo**. Vedi [Istanze e ruoli](offsite-recovery.md#roles).
-    - Un link alla pagina Istanze, con le parti attive.
-    - **Mostra anche nella barra laterale** fissa la pagina Istanze alla barra laterale.
 
 ## Associazione {#pairing}
 

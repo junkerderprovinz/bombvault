@@ -14,7 +14,7 @@ Un scurt catalog cu ce face BombVault. Fiecare rând trimite la pagina care îl 
 
 ## Backupuri și paginile elementelor {#backups}
 
-- **O singură listă** cu plăci, **Filtre**, **Sortare** și **Caută**, și ultimele paisprezece rulări ale fiecărui rând ca o bandă. [Lista](backups.md#list)
+- **O singură listă** cu plăci, **Filtre**, **Sortare** și **Caută**, și ultimele zece rulări ale fiecărui rând ca o bandă. [Lista](backups.md#list)
 - **Alegi ca într-un manager de fișiere** și salvezi sau pui pe pauză o selecție pe server. [Alegerea mai multor elemente](backups.md#select)
 - **O pagină pe element** cu **Copii de rezervă**, **Setări** și **Verificare**. [Pagina unui element](backups.md#entry-page)
 - **Etichete și comparare** pentru instantanee și **Exportă** ca tar, zip sau un depozit restic. [Fila Copii de rezervă](backups.md#backups-tab)
@@ -92,6 +92,6 @@ Un server MCP încorporat lasă un asistent să citească starea backupurilor, a
 ## Altele {#other}
 
 - **42 de limbi**, trei teme și etichete, culori, colțuri și animație la alegerea ta. [Aspect](settings.md#look)
-- **Setări care se salvează singure**, cu o căutare în toate cele paisprezece plăci. [Setări](settings.md)
+- **Setări care se salvează singure**, cu o căutare în toate cele cincisprezece plăci. [Setări](settings.md)
 - **Noutăți** după o actualizare, cu puncte verzi pe ce s-a schimbat. [Info](settings.md#info)
 - **HTTPS din start** și un healthcheck pentru instrumentele de auto-reparare. [Configurare](configuration.md#network)
