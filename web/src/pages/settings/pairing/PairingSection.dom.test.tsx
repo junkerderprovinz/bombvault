@@ -569,10 +569,10 @@ describe("the badge and the members", () => {
     expect(tileOf("attic")).toBe("desktop");
   });
 
-  it("keeps the app's logo on an instance that does not say where it runs", async () => {
+  it("draws the app's logo in one colour on an instance that does not say where it runs", async () => {
     await renderTab();
     expect(tileOf("attic")).toBeNull();
-    expect(bar("attic").querySelector(".glim-connection-tile img")).toBeTruthy();
+    expect(bar("attic").querySelector<HTMLElement>(".glim-connection-tile .bg-current")?.style.maskImage).toContain("/logo-mono.png");
     expect(bar("attic").querySelector(".glim-connection-about .glim-badge")).toBeNull();
   });
 

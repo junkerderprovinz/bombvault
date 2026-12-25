@@ -4,9 +4,9 @@ import { instanceKindOf } from "@glimstone/core";
 import { Badge } from "@glimstone/react/Badge";
 import { ConnectionRow } from "@glimstone/react/ConnectionRow";
 import { KindGlyph } from "@glimstone/react/KindGlyph";
-import { withinBase } from "../../../lib/base";
 import { useT } from "../../../lib/i18n";
 import { kindWord } from "../../instances/about";
+import { InstanceMark } from "../../instances/InstanceCard";
 import { clock } from "./pairStage";
 
 /** A stack of instance bars. */
@@ -47,7 +47,7 @@ export function InstanceBar({
       <ConnectionRow
         name={name}
         title={name}
-        mark={glyph ? <KindGlyph kind={glyph} size={32} /> : <img src={withinBase("/logo.svg")} alt="" draggable={false} className="object-contain" />}
+        mark={glyph ? <KindGlyph kind={glyph} size={32} /> : <span className="flex h-full w-full [--instance-logo:100%]"><InstanceMark /></span>}
         badges={badges}
         text={NO_STOCK}
       >

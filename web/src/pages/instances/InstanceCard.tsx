@@ -11,7 +11,7 @@ import { relativeTime } from "../../lib/reltime";
 import { useIsDesktop } from "../../lib/useMediaQuery";
 import { protectionFigures } from "./instancesModel";
 
-/** InstanceMark is the BombVault logo on the tile of a card, in the one ink that reads on it. */
+/** InstanceMark is the BombVault logo on the tile of a card or a row, in the one ink that reads on it. */
 export function InstanceMark() {
   const maskImage = `url("${withinBase("/logo-mono.png")}")`;
   return (
