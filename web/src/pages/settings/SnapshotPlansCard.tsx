@@ -227,7 +227,7 @@ function PlanRow({
           label={t("hostSnap.plans.enabled")}
           checked={plan.enabled}
           onChange={(v) => save({ enabled: v })}
-          className="mt-0.5 pointer-coarse:-mt-1"
+          className="pointer-coarse:-mt-1.5"
         />
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">

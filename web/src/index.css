@@ -9414,13 +9414,18 @@ a.glim-version-number {
 }
 
 /* BombVault's own switches grow to a button's height under a finger, and so do
-   GlimStone's, with the track still drawn at its size. A passkey or device name
-   wraps on a phone, so two that start alike stay apart. */
+   GlimStone's, with the track still drawn at its size. The padding eats into a
+   corner's height, so the vertical radius is that much longer. A passkey or
+   device name wraps on a phone, so two that start alike stay apart. */
 @layer components {
   @media (pointer: coarse) {
     .glim-toggle-track {
+      --reach: calc((var(--btn-h) - 1.25rem) / 2);
+      --corner: min(var(--radius-pill), 0.625rem);
       height: var(--btn-h);
-      padding-block: calc((var(--btn-h) - 1.25rem) / 2);
+      padding-block: var(--reach);
+      border-radius: var(--corner) / calc(var(--corner) + var(--reach));
+      background-origin: content-box;
       background-clip: content-box;
     }
   }

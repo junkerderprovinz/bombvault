@@ -176,7 +176,7 @@ export function ToggleRow({
   // either alone would stop changing once the other one fired. It stays
   // undefined until one has fired, so a plain render remounts nothing.
   const feedbackKey = shakeNonce || pulseNonce ? `${shakeNonce ?? 0}:${pulseNonce ?? 0}` : undefined;
-  const switchClass = `mt-0.5 pointer-coarse:-mt-1 ${resting ? "opacity-50" : ""} ${shakeNonce ? "glim-shake" : pulseNonce ? "glim-confirm" : ""}`;
+  const switchClass = `pointer-coarse:-mt-1.5 ${resting ? "opacity-50" : ""} ${shakeNonce ? "glim-shake" : pulseNonce ? "glim-confirm" : ""}`;
   return (
     <div
       data-search-row={label}
