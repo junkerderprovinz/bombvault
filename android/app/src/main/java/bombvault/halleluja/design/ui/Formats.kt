@@ -25,6 +25,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.TextStyle
+import java.util.Formatter
 import java.util.Locale
 import kotlinx.coroutines.delay
 
@@ -71,6 +72,13 @@ fun clockText(minutes: Int): String = "%02d:%02d".format(minutes / 60, minutes %
 
 @Composable
 fun clockOf(seconds: Long): String = DateUtils.formatDateTime(LocalContext.current, seconds * 1000, DateUtils.FORMAT_SHOW_TIME)
+
+/** A time of day, in minutes since midnight, the way the phone writes the time. */
+@Composable
+fun clockOf(minutes: Int): String {
+    val at = minutes * DateUtils.MINUTE_IN_MILLIS
+    return DateUtils.formatDateRange(LocalContext.current, Formatter(), at, at, DateUtils.FORMAT_SHOW_TIME, "UTC").toString()
+}
 
 /** Today, yesterday, or the date with its weekday. */
 @Composable
@@ -138,8 +146,8 @@ fun savedBy(run: BackupRun): String {
 fun timingText(t: Timing): String {
     val locale = appLocale()
     return when (t.rhythm) {
-        Rhythm.Daily -> stringResource(R.string.ui_day_time, stringResource(R.string.ui_rep_daily), clockText(t.minutes))
-        Rhythm.Weekdays -> stringResource(R.string.ui_day_time, t.days.sorted().joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale).trimEnd('.') }, clockText(t.minutes))
+        Rhythm.Daily -> stringResource(R.string.ui_day_time, stringResource(R.string.ui_rep_daily), clockOf(t.minutes))
+        Rhythm.Weekdays -> stringResource(R.string.ui_day_time, t.days.sorted().joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale).trimEnd('.') }, clockOf(t.minutes))
         Rhythm.Every -> pluralStringResource(
             when (t.span) {
                 Span.Hours -> R.plurals.ui_every_hours
