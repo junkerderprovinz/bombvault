@@ -16,7 +16,7 @@
 // Run: node scripts/readme_screenshots.mjs <sender url> <receiver url>
 
 import { execSync } from "node:child_process";
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -27,7 +27,6 @@ const { chromium } = require(`${execSync("npm root -g").toString().trim()}/playw
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const out = join(root, ".github", "assets", "screenshots");
-const docs = join(root, "docs", "assets", "screenshots");
 const [sender, receiver] = process.argv.slice(2);
 if (!sender || !receiver) throw new Error("usage: node scripts/readme_screenshots.mjs <sender url> <receiver url>");
 
@@ -68,6 +67,8 @@ const SHOTS = [
     prepare: async (tab) => {
       await tab.getByText("immich", { exact: true }).first().click();
       await tab.getByText("Recommended", { exact: true }).first().waitFor();
+      // The cards above the picker still change their height after the choice.
+      await tab.waitForTimeout(1500);
       await cardToTop(tab.getByPlaceholder("What do you want to bring back?"));
     },
   },
@@ -227,7 +228,6 @@ try {
     await canvas.evaluate(() => Promise.all([...document.images].map((img) => img.decode())));
     await canvas.screenshot({ path: join(out, shot.file) });
     await canvas.close();
-    copyFileSync(join(out, shot.file), join(docs, shot.file));
     console.log(`wrote ${shot.file}`);
   }
 } finally {
