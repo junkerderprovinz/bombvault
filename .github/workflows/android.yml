@@ -61,6 +61,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+    outputs:
+      attached: ${{ steps.attach.outcome == 'success' }}
     env:
       RELEASE: ${{ github.event_name == 'release' }}
     steps:
@@ -172,6 +174,7 @@ jobs:
           fi
 
       - name: Attach to the release
+        id: attach
         if: env.RELEASE == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -210,6 +213,19 @@ jobs:
             android/out/bombvault-android.aab
           if-no-files-found: error
           retention-days: 14
+
+  # Google Play can turn the upload down after the APK is on the release, and
+  # itch.io only needs the APK.
+  itch-io:
+    needs: apk
+    if: ${{ !cancelled() && needs.apk.outputs.attached == 'true' }}
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/itch-io.yml@7771a004f1ccc88a619b284acfc942f1bdedcb8d # main
+    with:
+      game: bombvault
+      files: |
+        android bombvault-android.apk
+    secrets:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
 
   # Only Android itself can say whether its databases take part when the engine
   # reads and writes messages, calls and contacts as root.

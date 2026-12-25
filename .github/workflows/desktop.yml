@@ -264,3 +264,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" dist/* -R "$GITHUB_REPOSITORY" --clobber
+
+  itch-io:
+    needs: release
+    if: github.ref_type == 'tag'
+    uses: junkerderprovinz/junkerderprovinz/.github/workflows/itch-io.yml@7771a004f1ccc88a619b284acfc942f1bdedcb8d # main
+    with:
+      game: bombvault
+      files: |
+        windows-amd64 bombvault-windows-installer.exe
+        windows-arm64 bombvault-windows-arm64-installer.exe
+        mac-arm64 bombvault-macos-arm64.dmg
+        mac-amd64 bombvault-macos-x86_64.dmg
+        linux-amd64 bombvault-linux-x86_64.AppImage
+        linux-arm64 bombvault-linux-aarch64.AppImage
+    secrets:
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
