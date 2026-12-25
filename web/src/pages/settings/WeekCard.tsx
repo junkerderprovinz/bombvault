@@ -214,7 +214,7 @@ export function WeekCard({ settings, items, hueIndex }: { settings: Settings; it
     readout = (
       <>
         <span>{total}</span>
-        <span className="ms-1.5 inline-flex items-center gap-1 text-statusWarn before:me-1.5 before:text-stone-textSub before:content-['·']">
+        <span className="inline-flex items-center gap-1 text-statusWarn">
           <IconAnomalies />
           {range(crowded.day, crowded.crowd.from, crowded.crowd.to)}: {t("tile.week.crowd", crowded.crowd.plans)}
         </span>
@@ -266,7 +266,7 @@ export function WeekCard({ settings, items, hueIndex }: { settings: Settings; it
             </span>
           ))}
         </div>
-        <p aria-live="polite" className="flex min-h-[1.45em] flex-wrap items-center text-dense text-stone-textSub">
+        <p aria-live="polite" className="glim-dotted min-h-[1.45em] items-center text-dense text-stone-textSub">
           {readout}
         </p>
       </div>

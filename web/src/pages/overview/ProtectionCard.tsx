@@ -98,7 +98,7 @@ function SectionRow({ section, t, lang, onOpen }: { section: Section; t: T; lang
       <span className="inline-flex text-stone-textMuted">
         <IconForward />
       </span>
-      <span className="col-[2/-1] mt-0.5 flex flex-wrap gap-x-1.5 text-xs text-stone-textMuted [&>*+*]:before:me-1.5 [&>*+*]:before:content-['·']">
+      <span className="glim-dotted col-[2/-1] mt-0.5 text-xs text-stone-textMuted">
         <span>{schedule}</span>
         {status.lastSuccess > 0 && (
           <span title={formatTs(status.lastSuccess)}>

@@ -10129,6 +10129,24 @@ a.glim-version-number {
 .glim-week-copy { --week: var(--week-copy); }
 .glim-week-check { --week: var(--week-check); }
 .glim-week-probe { --week: var(--week-probe); }
+/* Facts in one line with a dot between them. Each dot hangs in front of its
+   fact, so the box cuts off the one that would start a wrapped line. */
+.glim-dotted {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.875rem;
+  overflow-x: clip;
+}
+.glim-dotted > * { position: relative; }
+.glim-dotted > *::before {
+  content: "·";
+  position: absolute;
+  inset-inline-start: -0.875rem;
+  width: 0.875rem;
+  color: var(--stone-text-muted);
+  text-align: center;
+}
+
 .glim-week-scroll {
   overflow-x: auto;
   overscroll-behavior-x: contain;
