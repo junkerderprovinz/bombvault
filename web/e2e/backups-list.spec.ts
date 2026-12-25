@@ -9,6 +9,7 @@
 import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { rightClick } from "./entries";
 import { expectClearOfPageActions, expectPageActionsCoverNothing } from "./pageActions";
 import { blockServerLook } from "./serverLook";
 
@@ -347,15 +348,6 @@ async function openList(page: Page, url = "/backups"): Promise<void> {
 }
 
 const rows = (page: Page) => page.getByTestId("backup-row");
-
-// A menu at the pointer closes when the page scrolls under it, and a click
-// that first has to bring its row into view scrolls. So the row is brought
-// into view before the click.
-async function rightClick(page: Page, row: Locator, position?: { x: number; y: number }): Promise<void> {
-  await row.scrollIntoViewIfNeeded();
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
-  await row.click({ button: "right", position });
-}
 const tile = (page: Page, name: RegExp, lang: "de" | "en" = "de") =>
   page.getByRole("group", { name: lang === "de" ? "Was die Liste zeigt" : "What the list shows" }).getByRole("button", { name });
 

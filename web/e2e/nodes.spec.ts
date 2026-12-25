@@ -16,7 +16,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { FILES_DOCS, stageDemo, words } from "./demo";
-import { overflow, settle } from "./entries";
+import { overflow, rightClick, settle } from "./entries";
 import { JOINER, NODE, NODE_CONTAINERS, NODE_FILE_SETS, NODES, PHRASE, stageNodes } from "./nodes";
 
 const t = words("en");
@@ -275,7 +275,9 @@ test("a node's folder sets are added and edited in its section through the node"
   await add.getByRole("button", { name: t("settings.save") }).click();
   await expect(add).toHaveCount(0);
 
-  await uploads.click({ button: "right" });
+  // On a phone the message that it was saved lies over the row.
+  await page.getByRole("button", { name: t("toast.dismiss") }).click();
+  await rightClick(page, uploads);
   await page.getByRole("menuitem", { name: t("common.edit") }).click();
   const edit = page.getByRole("dialog", { name: t("nodes.editSet").replace("{name}", NODE.name) });
   await expect(edit.getByPlaceholder("documents")).toBeDisabled();
@@ -484,7 +486,7 @@ test("pictures of a node's folder set window", async ({ browser }, testInfo) => 
       await add.getByRole("button", { name: t("folder.use") }).click();
       await shoot(page, `node-folder-set-add-${at}`);
       await add.getByRole("button", { name: t("files.cancel") }).click();
-      await section.getByRole("link", { name: "Website uploads" }).click({ button: "right" });
+      await rightClick(page, section.getByRole("link", { name: "Website uploads" }));
       await page.getByRole("menuitem", { name: t("common.edit") }).click();
       await page.getByRole("dialog", { name: t("nodes.editSet").replace("{name}", NODE.name) }).waitFor();
       await shoot(page, `node-folder-set-edit-${at}`);

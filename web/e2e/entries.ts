@@ -2,7 +2,7 @@
 // A fresh harness database has none and the harness has no Docker, libvirt or
 // ZFS to list any, so they are staged at the route layer. The SPA, its
 // requests and the binary are real, only the answers are staged.
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { blockServerLook } from "./serverLook";
 
 export const MOBILE_PROJECTS = new Set(["mobile-iphone", "mobile-android"]);
@@ -372,4 +372,13 @@ export async function overflow(page: Page): Promise<{ pan: number; past: string[
         .map(name),
     };
   });
+}
+
+// A menu at the pointer closes when the page scrolls under it, and a click
+// that first has to bring its row into view scrolls. So the row is brought
+// into view before the click.
+export async function rightClick(page: Page, row: Locator, position?: { x: number; y: number }): Promise<void> {
+  await row.scrollIntoViewIfNeeded();
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await row.click({ button: "right", position });
 }
