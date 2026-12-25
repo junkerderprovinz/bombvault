@@ -146,7 +146,9 @@ def phone(x, turn, colours, path):
 
 
 def window(colours, path):
-    width, height, radius, rim, bar = 10.8, 7.2, 0.06, 0.08, 0.42
+    with Image.open(path) as shot:
+        height = 10.8 * shot.height / shot.width
+    width, radius, rim, bar = 10.8, 0.06, 0.08, 0.42
     pivot = tilted((0, -0.2, 0), (-9, -13, 0))
     cy = bar / 2
     hole = [(x, y - cy) for x, y in rounded(width + 0.03, height + 0.03, radius + 0.01)]
