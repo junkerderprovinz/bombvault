@@ -40,7 +40,7 @@ function info(over: Partial<OAuthConsentInfo> = {}): OAuthConsentInfo {
 /** The Allow button once its start-up pause is over. */
 async function armedAllow(): Promise<HTMLButtonElement> {
   const allow = (await screen.findByRole("button", { name: en["oauth.accept"] })) as HTMLButtonElement;
-  await waitFor(() => expect(allow.disabled).toBe(false), { timeout: 4000 });
+  await waitFor(() => expect(allow.disabled).toBe(false));
   return allow;
 }
 
