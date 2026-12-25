@@ -59,10 +59,23 @@ internal class DeviceConditions(private val context: Context) {
         }
     }
 
-    private val network = object : ConnectivityManager.NetworkCallback() {
-        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) = write()
+    /**
+     * What the callback last said about the network in use. While it runs,
+     * Android can still name the network just left as the active one.
+     */
+    @Volatile
+    private var current: NetworkCapabilities? = null
 
-        override fun onLost(network: Network) = write()
+    private val network = object : ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+            current = capabilities
+            write()
+        }
+
+        override fun onLost(network: Network) {
+            current = null
+            write()
+        }
     }
 
     private var running = false
@@ -80,6 +93,7 @@ internal class DeviceConditions(private val context: Context) {
             addAction(PowerManager.ACTION_DEVICE_IDLE_MODE_CHANGED)
         }
         ContextCompat.registerReceiver(context, changed, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        current = manager?.getNetworkCapabilities(manager.activeNetwork)
         manager?.registerDefaultNetworkCallback(network)
         ShizukuAccess.listen(shizukuChanged)
         write()
@@ -100,7 +114,7 @@ internal class DeviceConditions(private val context: Context) {
 
     private fun read(): DeviceState {
         val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        val caps = manager?.getNetworkCapabilities(manager.activeNetwork)
+        val caps = current
         return DeviceState(
             charging = isCharging(battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0),
             unmetered = caps != null &&
