@@ -49,7 +49,9 @@ func (s *Service) buildGroup() {
 	s.groupOnce.Do(func() {
 		s.groupMgr = group.NewManager(http.HandlerFunc(s.servePeer), s.store, s.cfg.HTTPOnly)
 		s.relaySrv = relay.New()
-		s.relaySrv.Admit = func(key string) bool { return s.relayServe.Load() && s.groupMgr.AdmitsRelayKey(key) }
+		s.relaySrv.Admit = func(key string) bool {
+			return s.relayServe.Load() && (s.groupMgr.AdmitsRelayKey(key) || s.fortressRelayKey(key))
+		}
 		// Behind a trusted reverse proxy the relay counts failed handshakes
 		// per client, as the login throttle does, not per proxy.
 		proxies := trustedPrefixes(s.cfg.TrustedProxies)

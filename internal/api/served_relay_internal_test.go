@@ -206,8 +206,11 @@ func TestInAFortressThePairingAloneUsesTheServedRelay(t *testing.T) {
 
 	saveRelay(t, a, map[string]any{"serve": true, "serveUrl": reachable(t, a)})
 	waitLong(t, "attic to follow the relay cellar serves", func() bool { return follows(t, b) == "cellar" })
-	if a.svc.relayServer().Admit(fortress.Domain.GroupKey(sec)) {
-		t.Error("the served relay lets the other apps of the fortress in")
+	if !a.svc.relayServer().Admit(fortress.Domain.GroupKey(sec)) {
+		t.Error("the served relay turns the fortress away")
+	}
+	if _, other := newPhrase(t); a.svc.relayServer().Admit(fortress.Domain.GroupKey(other)) {
+		t.Error("the served relay lets another fortress in")
 	}
 	if !a.svc.relayServer().Admit(group.Domain.GroupKey(sec)) {
 		t.Error("the served relay turns its own pairing away")
@@ -220,6 +223,27 @@ func TestInAFortressThePairingAloneUsesTheServedRelay(t *testing.T) {
 	saveRelay(t, a, map[string]any{"serve": false})
 	waitLong(t, "attic to go back to the relay of the fortress", func() bool { return follows(t, b) == "" && announcedBy(t, b, a) == "" })
 	waitLong(t, "both to reach each other again", func() bool { return inPairing(t, a, b) && inPairing(t, b, a) })
+}
+
+// Under "own relay" the address of another instance may stand too. The
+// fortress goes through that relay as the pairing does.
+func TestAnInstanceMayUseAnotherOnesRelayForItsFortress(t *testing.T) {
+	a, b := pairedForAMove(t)
+	words, _ := newPhrase(t)
+	at := reachable(t, a)
+	saveRelay(t, a, map[string]any{"serve": true, "serveUrl": at})
+	if _, out := a.do(t, http.MethodPost, "/api/fortress/join", map[string]any{"phrase": words}); out["ok"] != true {
+		t.Fatalf("join = %v", out)
+	}
+	waitLong(t, "both to reach each other in the pairing of the fortress", func() bool {
+		return inPairing(t, a, b) && inPairing(t, b, a)
+	})
+
+	saveRelay(t, b, map[string]any{"mode": "own", "url": at})
+	waitLong(t, "the fortress of attic to be on the relay cellar serves", func() bool {
+		f := b.svc.fortressNow()
+		return f != nil && f.RelayConnected()
+	})
 }
 
 // The kit decides whether a member follows. One whose owner switched its

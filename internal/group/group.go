@@ -557,8 +557,7 @@ func (m *Manager) RelayFollowed() string {
 	return ""
 }
 
-// AdmitsRelayKey reports whether key is this group's relay key, the only key a
-// relay served by this instance lets in.
+// AdmitsRelayKey reports whether key is this group's relay key.
 func (m *Manager) AdmitsRelayKey(key string) bool {
 	m.mu.Lock()
 	defer m.mu.Unlock()

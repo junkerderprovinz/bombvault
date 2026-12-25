@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"cmp"
 	"context"
+	"crypto/hmac"
 	"errors"
 	"io/fs"
 	"log"
@@ -60,8 +61,11 @@ type fortressPlace struct {
 	lan *lan.Service
 	// device is the server the membership names this instance after.
 	device string
-	src    status.Source
-	offers []fortress.Action
+	// relayKeys are what the members of f go by on a relay, on its phrase and
+	// on the one before while that still counts.
+	relayKeys []string
+	src       status.Source
+	offers    []fortress.Action
 	// gen counts the fortresses opened, so that a removal arriving late does
 	// not end a membership opened after it.
 	gen int
@@ -250,16 +254,29 @@ func (s *Service) startFortress(paired bool) (*fortress.Fortress, fortress.Confi
 			forget = time.AfterFunc(time.Until(m.Changed.Add(previousKept)), s.reopenFortress)
 		}
 	}
+	keys := []string{fortress.Domain.GroupKey(cfg.Secret)}
+	if len(cfg.Previous) > 0 {
+		keys = append(keys, fortress.Domain.GroupKey(cfg.Previous))
+	}
 	s.house.mu.Lock()
 	s.house.f, s.house.lan, s.house.device, s.house.forget = f, cfg.LAN, cfg.Self.Name, forget
+	s.house.relayKeys = keys
 	s.house.mu.Unlock()
 	s.announceServedRelay(f, cfg.Self)
 	return f, cfg, gen, nil
 }
 
+// fortressRelayKey reports whether a member of the open fortress goes by key
+// on a relay.
+func (s *Service) fortressRelayKey(key string) bool {
+	s.house.mu.Lock()
+	defer s.house.mu.Unlock()
+	return slices.ContainsFunc(s.house.relayKeys, func(k string) bool { return hmac.Equal([]byte(key), []byte(k)) })
+}
+
 // announceServedRelay names the relay this instance serves to the pairing in
-// f, as self. The fortress itself hears nothing of it: the other apps in it
-// hold another relay key, which that relay turns away.
+// f, as self. The fortress itself hears nothing of it, so the other apps in it
+// use that relay only where someone enters its address.
 func (s *Service) announceServedRelay(f *fortress.Fortress, self group.Self) {
 	if f.Pairing() == nil {
 		return
@@ -476,7 +493,7 @@ func (s *Service) shutFortress(end func(*fortress.Fortress) error) error {
 	if s.house.forget != nil {
 		s.house.forget.Stop()
 	}
-	s.house.f, s.house.lan, s.house.forget = nil, nil, nil
+	s.house.f, s.house.lan, s.house.forget, s.house.relayKeys = nil, nil, nil, nil
 	s.house.out, s.house.alone, s.house.aloneDirect = false, nil, nil
 	s.house.mu.Unlock()
 	if f != nil || alone != nil {
