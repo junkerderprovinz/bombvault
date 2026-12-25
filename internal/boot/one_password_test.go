@@ -461,14 +461,22 @@ func TestAFileThatCannotBeConvertedIsNamedUntilItIs(t *testing.T) {
 	again.stop(t)
 }
 
-// backUp takes a settings backup with restic and returns the folder a plain
-// restic restore of it gives.
-func (s *server) backUp(t *testing.T, r *running, name string) string {
+// needRestic returns the restic on the PATH and skips the test without one. A
+// test calls it before it starts anything, as a skip leaves the database open.
+func needRestic(t *testing.T) string {
 	t.Helper()
 	bin, err := exec.LookPath("restic")
 	if err != nil {
 		t.Skip("no restic")
 	}
+	return bin
+}
+
+// backUp takes a settings backup with restic and returns the folder a plain
+// restic restore of it gives.
+func (s *server) backUp(t *testing.T, r *running, name string) string {
+	t.Helper()
+	bin := needRestic(t)
 	if _, err := r.Service.BackupConfig(context.Background()); err != nil {
 		t.Fatal(err)
 	}
@@ -504,6 +512,7 @@ func (s *server) takeBack(t *testing.T, held string) {
 }
 
 func TestSettingsBackupsFromBeforeAndAfterThePasswordComeBackEitherWay(t *testing.T) {
+	needRestic(t)
 	inTempDir(t)
 	s := oldInstall(t, "config", serverKey)
 	r := s.start(t)
@@ -547,6 +556,7 @@ func TestSettingsBackupsFromBeforeAndAfterThePasswordComeBackEitherWay(t *testin
 }
 
 func TestASettingsBackupOfAnotherKeyLeavesTheLiveSettings(t *testing.T) {
+	needRestic(t)
 	inTempDir(t)
 	other := newServer(t, "other", strings.Repeat("ab", 32), "board")
 	r := other.start(t)

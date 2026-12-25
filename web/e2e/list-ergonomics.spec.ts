@@ -34,7 +34,7 @@ test.skip(({ isMobile }) => !isMobile, "the phone list");
 
 test("the search narrows the list, says when nothing matches and starts the window over", async ({ page }) => {
   await openList(page, long(45));
-  await page.getByRole("button", { name: "Search" }).tap();
+  await page.getByRole("button", { name: "Search", exact: true }).tap();
   const search = page.getByRole("searchbox", { name: "Search" });
 
   // svc-10 to svc-19: ten rows, fewer than one window.

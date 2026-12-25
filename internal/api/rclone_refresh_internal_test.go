@@ -57,7 +57,7 @@ func TestRewritingTheRcloneConfigReplacesTheFileInOneStep(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	left, err := os.ReadFile(old)
+	left, err := os.ReadFile(old) //nolint:gosec // G304: a file of this test
 	if err != nil {
 		t.Fatal(err)
 	}

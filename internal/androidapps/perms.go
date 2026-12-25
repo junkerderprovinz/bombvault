@@ -95,7 +95,7 @@ func (e *Engine) backupScratchFile(ctx context.Context, dir, name string, body [
 	}
 	defer os.RemoveAll(dir) //nolint:errcheck // scratch space
 	file := filepath.Join(dir, name)
-	if err := os.WriteFile(file, body, 0o600); err != nil {
+	if err := os.WriteFile(file, body, 0o600); err != nil { //nolint:gosec // G703: file lies in the folder made above
 		return PartResult{}, err
 	}
 	res, err := e.Repo.Backup(ctx, []string{file}, tags, nil)

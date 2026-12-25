@@ -178,11 +178,11 @@ func (f *resticFixture) damagePack() {
 		if err != nil {
 			return err
 		}
-		if err := os.Chmod(path, 0o600); err != nil {
+		if err := os.Chmod(path, 0o600); err != nil { //nolint:gosec // G122: a file of this test
 			return err
 		}
 		body[0] ^= 0xff
-		return os.WriteFile(path, body, 0o600)
+		return os.WriteFile(path, body, 0o600) //nolint:gosec // G122: a file of this test
 	})
 	if err != nil {
 		f.t.Fatal(err)

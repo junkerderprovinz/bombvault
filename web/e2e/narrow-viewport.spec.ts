@@ -455,7 +455,7 @@ test("settings @ 390px in a desktop window: the page stands alone and leads back
     });
   expect(await pan(), "#bv-main scrolls horizontally").toBeLessThanOrEqual(1);
 
-  await page.locator(".glim-settings-back").click();
+  await page.locator(".glim-page-head").getByRole("link", { name: "Back" }).click();
   await expect(page).toHaveURL(/\/settings$/);
   await expect(tiles).toBeVisible();
   const tilesBox = (await tiles.boundingBox())!;

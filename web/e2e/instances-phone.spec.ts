@@ -664,6 +664,8 @@ for (const width of [320, 360]) {
 
   test(`an instance's window @ ${width}px: everything open, nothing pans, clips or is cut short`, async ({ page }, testInfo) => {
     test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the phone rhythm lives below 48rem");
+    // Two inventories and every remove, each measured in turn.
+    test.setTimeout(60_000);
     await openPage(page, width);
     const win = await openDetails(page);
     for (const name of ["Was Schwiegereltern Tower Gmunden Keller für diesen Server tut", "Was dieser Server für Schwiegereltern Tower Gmunden Keller tut", "Schutz je Bereich", "Überwachung"]) {

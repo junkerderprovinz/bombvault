@@ -8824,22 +8824,22 @@ func migrateLegacyDefs(newDir, legacyDir string) {
 		}
 		src := filepath.Join(legacyDir, e.Name())
 		dst := filepath.Join(newDir, e.Name())
-		if _, statErr := os.Stat(dst); statErr == nil {
-			_ = os.Remove(src) // already present in the new location → drop the stale copy
+		if _, statErr := os.Stat(dst); statErr == nil { //nolint:gosec // G703: legacy .def under an operator-configured dir
+			_ = os.Remove(src) //nolint:gosec // G703: the new location already has this .def
 			continue
 		}
-		if renErr := os.Rename(src, dst); renErr != nil {
+		if renErr := os.Rename(src, dst); renErr != nil { //nolint:gosec // G703: legacy .def under an operator-configured dir
 			// cross-device or race: copy + remove as a fallback, never lose the def.
 			if b, rErr := os.ReadFile(src); rErr == nil { //nolint:gosec // G304: legacy .def under an operator-configured dir
 				if wErr := writeDef(newDir, e.Name(), b); wErr == nil {
-					_ = os.Remove(src)
+					_ = os.Remove(src) //nolint:gosec // G703: legacy .def under an operator-configured dir
 				}
 			}
 			continue
 		}
 		_ = os.Chmod(dst, 0o644) //nolint:gosec // G302: encrypted def; must be sync-readable (rename kept the old 0600)
 	}
-	_ = os.Remove(legacyDir) // succeeds only once the dir is empty
+	_ = os.Remove(legacyDir) //nolint:gosec // G703: operator-configured, and succeeds only once the dir is empty
 }
 
 // migrateLegacyDefsIfDomain runs the pre-v5.4.1 migration only when the write
