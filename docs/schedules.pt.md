@@ -46,6 +46,8 @@ Uma secção com plano próprio não é copiada outra vez no backup total, por i
 
 **Entradas agendadas** diz por secção quantas entradas participam, por exemplo **38 de 41 agendadas**. **Entradas** abre a lista com um interruptor **No agendamento** por entrada. Uma entrada desligada só é copiada quando a inicias à mão. Conta como não protegida, a menos que a marques com **Não fazer backup**.
 
+**Fazer backup dos contentores novos automaticamente**, no cartão **Containers**, põe no agendamento cada container sobre o qual ainda não decidiste, tanto os que já tens como os que adicionares depois, isolados ou numa stack. Vem desligado por predefinição. Os containers marcados com **Não fazer backup** e os que tiraste do agendamento ficam de fora, tal como os de curta duração, por exemplo as execuções pontuais do Compose.
+
 ## Ordem {#order}
 
 **Ordem** define a ordem pela qual as execuções agendadas e o backup total copiam containers e VMs. Arrasta uma entrada para o lugar ou usa as setas, e cada movimento é guardado logo. As entradas que deixares sem ordem são copiadas pela mais atrasada primeiro. Um backup único à mão não é afetado.
@@ -57,6 +59,14 @@ Reiniciar após o backup no mesmo cartão trata dos containers que **Parar outro
 **Parar os contentores em ZFS só para um instantâneo** vem ligado por predefinição. Um container cujos dados estão em ZFS só é parado enquanto o BombVault tira um instantâneo desses dados, normalmente alguns segundos, e o backup é então lido do instantâneo. Precisa da ligação SSH ao host que os conjuntos de dados ZFS usam. Um container com parte dos dados noutro sítio é parado durante todo o backup como antes, e a sua execução di-lo, enquanto um container sem nenhum dado em ZFS é parado sem nota. Funciona numa partilha de utilizador do Unraid que esteja num só pool ZFS. No TrueNAS a aplicação precisa também da capacidade `SYS_CHROOT`, vê [TrueNAS SCALE](getting-started.md#truenas). Um só container pode ser configurado de outra forma na sua própria página.
 
 O backup fica sob os mesmos caminhos e etiquetas de um feito com o container parado, por isso as restaurações e as verificações tratam os dois por igual. O comando antes do backup e o despejo da base de dados correm primeiro na mesma, os outros containers a parar descem e voltam com ele, e o comando depois do backup corre assim que o container está outra vez de pé. Uma atualização depois do backup continua a esperar até o backup terminar. As suas execuções mostram **Instantâneo** e quantos segundos o container esteve em baixo. Se o BombVault parar a meio de qualquer backup de container, volta a arrancar os containers que tinha parado na próxima vez que arrancar.
+
+## Stacks inteiras {#whole-stacks}
+
+**Fazer backup dos stacks por inteiro** vem desligado por predefinição. Quando está ligado, cada execução com vários containers trata uma stack Compose de uma só vez. O BombVault para todos os seus containers em execução, primeiro os que dependem de outros, copia os agendados um a seguir ao outro e volta a arrancar a stack por ordem de dependências. O que estava desligado continua desligado, e as stacks novas não precisam de configuração. Um container em execução da stack que não esteja no agendamento para com os outros.
+
+A stack inteira fica parada até o último container estar copiado, por isso uma grande fica parada mais tempo do que se cada container fosse parado à parte. Quando todos os seus dados estão em ZFS, só fica parada até os instantâneos estarem tirados. Se a app de um container estiver ocupada, a stack inteira espera e volta a ser tentada em conjunto.
+
+**Fazer backup agora** num só container deixa o resto da sua stack a correr, e uma stack com um único container em execução é copiada como qualquer outro container. Um container iniciado com `--rm` continua a correr, porque o Docker o apagaria assim que parasse.
 
 ## Atualizações após o backup {#updates}
 

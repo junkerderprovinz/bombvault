@@ -46,6 +46,8 @@ A section with its own plan is not backed up again in the full backup, so nothin
 
 **Scheduled entries** says per section how many entries take part, such as **38 of 41 scheduled**. **Entries** opens the list with an **On schedule** switch per entry. An entry that is switched off is only backed up when you start it by hand. It counts as not protected unless you mark it **Don't back up**.
 
+**Back up new containers automatically** on the **Containers** card puts every container you have not decided about on the schedule, those already there and those you add later, alone or in a stack. It is off by default. Containers marked **Don't back up** and those you took off the schedule stay out, and so do short-lived ones such as one-off Compose runs.
+
 ## Order {#order}
 
 **Order** sets the order in which scheduled runs and the full backup back up containers and VMs. Drag an entry into place or use the arrows, and every move is saved right away. Entries you leave unordered are backed up most overdue first. A single backup by hand is not affected.
@@ -57,6 +59,14 @@ Restart after backup in the same card covers the containers that **Stop other co
 **Stop containers on ZFS only for a snapshot** is on by default. A container whose data lies on ZFS is stopped only while BombVault takes a snapshot of that data, usually a few seconds, and the backup is then read from the snapshot. It needs the SSH connection to the host that ZFS datasets use. A container with part of its data elsewhere is stopped for the whole backup as before, and its run says why, while a container with none of its data on ZFS is stopped without a note. It works on an Unraid user share that lies on a single ZFS pool. On TrueNAS the app also needs the `SYS_CHROOT` capability, see [TrueNAS SCALE](getting-started.md#truenas). A single container can be set differently on its own page.
 
 The backup lands under the same paths and tags as one taken with the container stopped, so restores and checks treat both alike. The command before the backup and the database dump still run first, the other containers to stop go down and come back with it, and the command after the backup runs as soon as the container is up again. An update after the backup still waits until the backup is done. Its runs show **Snapshot** and how many seconds the container was down. Should BombVault stop in the middle of any container backup, it starts the containers it held down again the next time it starts.
+
+## Whole stacks {#whole-stacks}
+
+**Back up stacks as a whole** is off by default. With it on, every run over several containers takes a Compose stack in one go. BombVault stops all of its running containers, dependents first, backs up the scheduled ones one after another and starts the stack again in dependency order. Containers that were off stay off, and new stacks need no setup. A running container of the stack that is not on the schedule goes down with the others.
+
+The whole stack is down until its last container is copied, so a large one is away longer than with a stop per container. When all of its data lies on ZFS, it is down only until the snapshots are taken. If the app of one container is busy, the whole stack waits and is tried again together.
+
+**Back up now** on a single container leaves the rest of its stack running, and a stack with only one running container is backed up like any other container. A container started with `--rm` keeps running, because Docker would delete it once it stops.
 
 ## Updates after the backup {#updates}
 

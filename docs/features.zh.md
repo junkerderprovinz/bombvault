@@ -51,6 +51,7 @@ BombVault 功能的简短目录。每一行都链接到讲解它的页面。
 - **移动分区的历史**，以及带或不带备份的**移除存储位置**。[移动与移除](offsite-recovery.md#move-remove)
 - **读起来像句子的计划**、**一周**带、全部备份、按分区的计划和每个条目的独立计划。[计划](schedules.md)
 - **补做错过的备份**、手动顺序，以及备份成功后的更新。[计划](schedules.md)
+- **整个 Compose 堆栈**一起停止、备份和启动，新容器自动加入计划。[整个堆栈](schedules.md#whole-stacks)
 
 ## 洞察、验证与监控 {#insight-verification-monitoring}
 

@@ -345,6 +345,7 @@ func (p *everythingPass) publish(active bool) {
 // schedule without a schedule of their own that the caller did not ask to
 // leave out.
 func (s *Service) everythingContainers(ctx context.Context, settings store.Settings) ([]store.Target, error) {
+	s.IncludeNewContainers(ctx)
 	targets, err := s.store.ListTargetsScheduleOrder()
 	if err != nil {
 		return nil, err
@@ -437,22 +438,21 @@ func (s *Service) everythingRunContainers(ctx context.Context, pass *everythingP
 	var failures []schedule.ItemFailure
 	names := make([]string, 0, len(targets))
 	for _, t := range targets {
-		attempted++
 		names = append(names, t.ContainerName)
-		_, err := s.Backup(runCtx, t.ContainerName)
-		pass.itemDone()
-		if err != nil {
-			if errors.Is(err, backup.ErrContainerNotInstalled) || IsBackupCancelled(err) {
-				continue // a removed container is a skip and already recorded; a cancel is no failure
-			}
-			if _, deferred := backup.IsDeferred(err); deferred {
-				continue // tried again on its own once its app is free
-			}
-			failed++
-			failures = append(failures, schedule.ItemFailure{Name: t.ContainerName, Reason: truncateRunErr(err), Err: err})
-			log.Printf("api: backup everything: containers: backup %q failed: %v", t.ContainerName, err) //nolint:gosec // G706: name is %q-quoted
-		}
 	}
+	s.BackupContainers(runCtx, names, func(name string, err error) {
+		attempted++
+		pass.itemDone()
+		if err == nil || errors.Is(err, backup.ErrContainerNotInstalled) || IsBackupCancelled(err) {
+			return // a removed container is a skip and already recorded; a cancel is no failure
+		}
+		if _, deferred := backup.IsDeferred(err); deferred {
+			return // tried again on its own once its app is free
+		}
+		failed++
+		failures = append(failures, schedule.ItemFailure{Name: name, Reason: truncateRunErr(err), Err: err})
+		log.Printf("api: backup everything: containers: backup %q failed: %v", name, err) //nolint:gosec // G706: name is %q-quoted
+	})
 	s.ScheduledHealthchecksResult(ctx, domain, attempted, failed)
 	s.ScheduledNotifyResult(ctx, domain, attempted, failed, failures)
 	// The members skip their compose project folders under the bulk flag, so

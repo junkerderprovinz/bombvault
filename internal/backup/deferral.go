@@ -20,6 +20,9 @@ const StatusDeferred = "deferred"
 // busy, either by its pre-backup hook's word or by its activity check.
 type DeferredError struct {
 	Reason string
+	// Leader names the container whose app is busy when this one waits only
+	// because it belongs to the same stack.
+	Leader string
 }
 
 func (e *DeferredError) Error() string { return "backup deferred: " + e.Reason }

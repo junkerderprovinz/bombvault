@@ -46,6 +46,8 @@ Une section avec son propre planning n'est pas sauvegardée de nouveau dans la s
 
 **Éléments planifiés** dit pour chaque section combien d'éléments participent, par exemple **38 sur 41 planifiés**. **Éléments** ouvre la liste avec un interrupteur **Au planning** par élément. Un élément désactivé n'est sauvegardé que quand vous le lancez à la main. Il compte comme non protégé, sauf si vous le marquez **Ne pas sauvegarder**.
 
+**Sauvegarder les nouveaux conteneurs automatiquement**, sur la carte **Conteneurs**, met au planning chaque conteneur pour lequel vous n'avez encore rien décidé, ceux que vous avez déjà comme ceux que vous ajouterez, seuls ou dans une stack. C'est désactivé par défaut. Les conteneurs marqués **Ne pas sauvegarder** et ceux que vous avez retirés du planning restent en dehors, tout comme les conteneurs éphémères, par exemple ceux des exécutions ponctuelles de Compose.
+
 ## Ordre {#order}
 
 **Ordre** fixe l'ordre dans lequel les exécutions planifiées et la sauvegarde complète sauvegardent les conteneurs et les VMs. Faites glisser un élément à sa place ou utilisez les flèches, et chaque déplacement est enregistré aussitôt. Les éléments que vous laissez sans ordre sont sauvegardés du plus en retard au moins en retard. Une sauvegarde isolée lancée à la main n'est pas concernée.
@@ -57,6 +59,14 @@ Redémarrage après la sauvegarde, dans la même carte, couvre les conteneurs qu
 **N'arrêter les conteneurs sur ZFS que le temps d'un instantané** est activé par défaut. Un conteneur dont les données sont sur ZFS n'est arrêté que pendant que BombVault prend un instantané de ces données, en général quelques secondes, et la sauvegarde est ensuite lue depuis l'instantané. Il faut pour cela la connexion SSH vers l'hôte qu'utilisent les jeux de données ZFS. Un conteneur dont une partie des données est ailleurs est arrêté pendant toute la sauvegarde comme avant, et son exécution dit pourquoi, alors qu'un conteneur sans aucune donnée sur ZFS est arrêté sans remarque. Cela fonctionne sur un partage utilisateur Unraid qui se trouve sur un seul pool ZFS. Sur TrueNAS, l'application a aussi besoin de la capacité `SYS_CHROOT`, voir [TrueNAS SCALE](getting-started.md#truenas). Un conteneur peut être réglé autrement sur sa propre page.
 
 La sauvegarde atterrit sous les mêmes chemins et les mêmes tags que celle faite avec le conteneur arrêté, les restaurations et les contrôles traitent donc les deux de la même façon. La commande avant la sauvegarde et le dump de base de données s'exécutent toujours d'abord, les autres conteneurs à arrêter s'arrêtent et reviennent avec lui, et la commande après la sauvegarde s'exécute dès que le conteneur est de nouveau en marche. Une mise à jour après la sauvegarde attend toujours que la sauvegarde soit terminée. Ses exécutions affichent **Instantané** et le nombre de secondes pendant lesquelles le conteneur a été arrêté. Si BombVault s'arrête au milieu d'une sauvegarde de conteneur, il redémarre au prochain démarrage les conteneurs qu'il tenait arrêtés.
+
+## Stacks entières {#whole-stacks}
+
+**Sauvegarder les stacks en entier** est désactivé par défaut. Une fois activé, chaque exécution portant sur plusieurs conteneurs traite une stack Compose d'un seul coup. BombVault arrête tous ses conteneurs en marche, en commençant par ceux qui dépendent des autres, sauvegarde l'un après l'autre ceux qui sont au planning, puis redémarre la stack dans l'ordre des dépendances. Ce qui était arrêté le reste, et les nouvelles stacks ne demandent aucun réglage. Un conteneur en marche de la stack qui n'est pas au planning s'arrête avec les autres.
+
+Toute la stack est arrêtée jusqu'à ce que son dernier conteneur soit copié, une grande stack est donc absente plus longtemps que si chaque conteneur était arrêté séparément. Quand toutes ses données sont sur ZFS, elle n'est arrêtée que jusqu'à ce que les instantanés soient pris. Si l'application d'un conteneur est occupée, toute la stack attend et est retentée d'un bloc.
+
+**Sauvegarder maintenant** sur un seul conteneur laisse tourner le reste de sa stack, et une stack dont un seul conteneur est en marche est sauvegardée comme n'importe quel autre conteneur. Un conteneur démarré avec `--rm` continue de tourner, car Docker le supprimerait dès son arrêt.
 
 ## Mises à jour après la sauvegarde {#updates}
 

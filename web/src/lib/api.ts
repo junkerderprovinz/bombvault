@@ -453,6 +453,11 @@ export interface Settings {
   /** Reads every container on ZFS without a choice of its own from a snapshot,
    *  so it is down only while the snapshot is taken. On by default. */
   containerSnapshots: boolean;
+  /** Stops the running containers of a compose stack together, backs them up
+   *  one after another and starts them in dependency order. Off by default. */
+  stacksTogether: boolean;
+  /** Puts every container without an entry on the schedule. Off by default. */
+  includeNewContainers: boolean;
 }
 
 /** One private container-registry credential (#106), e.g. ghcr.io. */
@@ -1981,6 +1986,8 @@ export interface DeferredBackup {
   deadline: number;
   atDeadline: AtDeadline;
   tries: number;
+  /** The container of its stack this backup waits for. */
+  leader?: string;
 }
 
 /** PATCH /api/containers/{name}: how the backup waits while the app is busy. */

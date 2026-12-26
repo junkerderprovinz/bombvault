@@ -46,6 +46,8 @@ Una sección con calendario propio no se vuelve a copiar en la copia total, así
 
 **Elementos programados** dice por sección cuántos elementos participan, como **38 de 41 programados**. **Elementos** abre la lista con un interruptor **En el calendario** por elemento. Un elemento desactivado solo se copia cuando lo inicias a mano. Cuenta como sin protección salvo que lo marques como **No copiar**.
 
+**Copiar los contenedores nuevos automáticamente**, en la tarjeta **Contenedores**, pone en el calendario cada contenedor sobre el que aún no has decidido, tanto los que ya tienes como los que añadas después, sueltos o en un stack. Está desactivado por defecto. Los contenedores marcados como **No copiar** y los que sacaste del calendario quedan fuera, igual que los de vida corta, como las ejecuciones puntuales de Compose.
+
 ## Orden {#order}
 
 **Orden** fija el orden en que las ejecuciones programadas y la copia total copian contenedores y VMs. Arrastra un elemento a su sitio o usa las flechas, y cada movimiento se guarda al instante. Los elementos que dejes sin ordenar se copian empezando por los más atrasados. Una copia suelta a mano no se ve afectada.
@@ -57,6 +59,14 @@ Reinicio tras la copia de seguridad en la misma tarjeta cubre los contenedores q
 **Detener los contenedores en ZFS solo para una instantánea** está activado por defecto. Un contenedor cuyos datos están en ZFS se detiene solo mientras BombVault toma una instantánea de esos datos, normalmente unos segundos, y la copia se lee entonces de la instantánea. Necesita la conexión SSH al host que usan los conjuntos de datos ZFS. Un contenedor con parte de sus datos en otro sitio se detiene durante toda la copia como antes, y su ejecución dice por qué, mientras que un contenedor sin ningún dato en ZFS se detiene sin nota. Funciona en un recurso compartido de usuario de Unraid que esté en un único pool ZFS. En TrueNAS la app necesita además la capacidad `SYS_CHROOT`, consulta [TrueNAS SCALE](getting-started.md#truenas). Un solo contenedor puede configurarse de otra manera en su propia página.
 
 La copia queda bajo las mismas rutas y etiquetas que una hecha con el contenedor detenido, así que las restauraciones y comprobaciones tratan ambas por igual. El comando antes de la copia y el volcado de la base de datos se ejecutan igualmente primero, los demás contenedores que hay que detener se paran y vuelven con él, y el comando después de la copia se ejecuta en cuanto el contenedor vuelve a estar en marcha. Una actualización tras la copia sigue esperando a que termine la copia. Sus ejecuciones muestran **Instantánea** y cuántos segundos estuvo parado el contenedor. Si BombVault se detiene a mitad de la copia de cualquier contenedor, vuelve a iniciar los contenedores que mantenía parados la próxima vez que arranca.
+
+## Stacks enteros {#whole-stacks}
+
+**Copiar los stacks enteros** está desactivado por defecto. Cuando está activado, cada ejecución con varios contenedores trata un stack de Compose de una sola vez. BombVault detiene todos sus contenedores en marcha, primero los que dependen de otros, copia uno tras otro los programados y vuelve a iniciar el stack en orden de dependencias. Lo que estaba parado sigue parado, y los stacks nuevos no necesitan configuración. Un contenedor en marcha del stack que no está en el calendario se para con los demás.
+
+El stack entero está parado hasta que se copia su último contenedor, así que uno grande tarda más en volver que si cada contenedor se detuviera por separado. Cuando todos sus datos están en ZFS, solo está parado hasta que se toman las instantáneas. Si la app de un contenedor está ocupada, el stack entero espera y se vuelve a intentar junto.
+
+**Copiar ahora** en un solo contenedor deja en marcha el resto de su stack, y un stack con un único contenedor en marcha se copia como cualquier otro contenedor. Un contenedor iniciado con `--rm` sigue en marcha, porque Docker lo borraría en cuanto se detuviera.
 
 ## Actualizaciones tras la copia {#updates}
 

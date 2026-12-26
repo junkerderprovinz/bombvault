@@ -105,6 +105,12 @@ describe("a deferred backup", () => {
     expect(withFailure.map((n) => n.is)).toEqual(["failedRun"]);
   });
 
+  it("stands under Needs you once for a stack that waits together", () => {
+    const db = item({ key: "c-2", name: "plex-db", deferral: { ...waiting, name: "plex-db", leader: "plex" } });
+    const needs = needsOf({ items: [db, item()], runs: [], locations: [], anomalies: [], kitDue: false });
+    expect(needs).toEqual([{ is: "deferred", item: item(), deferral: waiting }]);
+  });
+
   it("names its reason, next try and deadline in one sentence", () => {
     const text = deferralSentence(t, waiting, NOW * 1000);
     expect(text).toContain("Plex has 2 active sessions");
@@ -123,6 +129,16 @@ describe("a deferred backup", () => {
 describe("why a backup waits", () => {
   const tIn = (table: Record<string, string>, lang: string) =>
     ((key: string, n?: number) => countText(table[key] ?? key, lang, n)) as Parameters<typeof runReason>[1];
+
+  it("names the container its stack waits for in the reader's language", () => {
+    const alone = runReason("Jellyfin did not answer", tIn(de, "de"));
+    expect(alone).not.toBe("Jellyfin did not answer");
+    expect(runReason("media-jellyfin.1: Jellyfin did not answer", tIn(de, "de"))).toBe(`media-jellyfin.1: ${alone}`);
+    expect(runReason("media: the pre-backup command says the app is busy: 2 streams", tIn(en, "en"))).toBe(
+      "media: the pre-backup command says the app is busy: 2 streams"
+    );
+    expect(runReason("media: something else", tIn(de, "de"))).toBe("media: something else");
+  });
 
   it("reads in the reader's language with the right plural", () => {
     const tEn = tIn(en, "en");

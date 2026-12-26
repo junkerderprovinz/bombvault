@@ -517,24 +517,23 @@ func newScheduler(mode config.Mode, svc *api.Service, st *store.Repo) *schedule.
 	if mode == config.ModeNode {
 		return schedule.New(nil, st.ListTargetsScheduleOrder)
 	}
-	// Per-domain scheduler; the containers job calls the service's Backup, the
-	// VMs job calls BackupVM (wired via SetVMJob below). Each scheduled item runs
-	// with its own Healthchecks ping suppressed (context flag) so the run's ONE
-	// aggregate start/success/fail ping — wired via SetHealthchecksAggregator below —
-	// represents the whole domain job, not each container/VM (#49). Every other
-	// notification channel still fires per item.
+	// One Healthchecks ping stands for a whole round (#49), so the backups in it
+	// run with their own pings suppressed. SetHealthchecksAggregator below wires
+	// the ping of the round.
 	rounds := api.NewScheduledRounds()
-	scheduler := schedule.New(
-		func(name string) error {
-			ctx := api.WithScheduledBackup(api.WithBulkReplicateSuppressed(notify.WithMessagesSuppressed(notify.WithHealthchecksSuppressed(rounds.Context("containers")))))
-			_, bErr := svc.Backup(ctx, name)
-			if errors.Is(bErr, backup.ErrContainerNotInstalled) {
-				return nil // container no longer on the host: a skip (already recorded), not a job failure (#57)
+	// Never or least recently backed up first, so a slow run can't starve the
+	// same tail (#95).
+	scheduler := schedule.New(nil, st.ListTargetsScheduleOrder)
+	scheduler.SetContainersRun(func(names []string, done func(name string, err error)) {
+		ctx := api.WithScheduledBackup(api.WithBulkReplicateSuppressed(notify.WithMessagesSuppressed(notify.WithHealthchecksSuppressed(rounds.Context("containers")))))
+		svc.BackupContainers(ctx, names, func(name string, err error) {
+			if errors.Is(err, backup.ErrContainerNotInstalled) {
+				err = nil // container no longer on the host: a skip (already recorded), not a job failure (#57)
 			}
-			return roundItemErr(bErr)
-		},
-		st.ListTargetsScheduleOrder, // #95: never/least-recently-backed-up first so a slow run can't starve the same tail
-	)
+			done(name, roundItemErr(err))
+		})
+	})
+	scheduler.SetNewContainers(func() { svc.IncludeNewContainers(context.Background()) })
 	scheduler.SetVMJob(
 		func(name string) error {
 			ctx := api.WithBulkReplicateSuppressed(notify.WithMessagesSuppressed(notify.WithHealthchecksSuppressed(rounds.Context("vms"))))

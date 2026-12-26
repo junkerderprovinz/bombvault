@@ -4442,6 +4442,16 @@ UPDATE traffic_settings SET stream_threshold_kib = CAST(ROUND(stream_mbit * 1250
 ALTER TABLE traffic_settings DROP COLUMN stream_mbit;
 ALTER TABLE traffic_settings DROP COLUMN idle_net_mbit;`,
 	},
+	{
+		// leader is the container a stack's other members wait for, empty for a
+		// container whose own app is busy.
+		version:          androidMigrationBase + 11,
+		name:             "stacks_together",
+		alreadySatisfied: columnPresent("settings", "stacks_together"),
+		sql: `ALTER TABLE settings ADD COLUMN stacks_together INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE settings ADD COLUMN include_new_containers INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE deferred_backups ADD COLUMN leader TEXT NOT NULL DEFAULT '';`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own

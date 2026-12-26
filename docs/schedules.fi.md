@@ -46,6 +46,8 @@ Osiota, jolla on oma aikataulu, ei varmuuskopioida uudelleen täysvarmuuskopioss
 
 **Aikataulutetut merkinnät** kertoo osiota kohti, kuinka monta merkintää on mukana, esimerkiksi **38 / 41 aikataulutettu**. **Merkinnät** avaa listan, jossa jokaisella merkinnällä on **Aikataulussa**-kytkin. Pois kytketty merkintä varmuuskopioidaan vain, kun käynnistät sen käsin. Se lasketaan suojaamattomaksi, ellet merkitse sitä kohtaan **Älä varmuuskopioi**.
 
+**Kontit**-kortin **Varmuuskopioi uudet kontit automaattisesti** lisää aikatauluun jokaisen kontin, josta et ole vielä päättänyt, sekä nykyiset että myöhemmin lisäämäsi, yksin tai stackissa. Se on oletuksena pois päältä. Kontit, joilla on merkintä **Älä varmuuskopioi**, ja ne, jotka olet ottanut pois aikataulusta, jäävät ulkopuolelle, samoin lyhytikäiset kontit, kuten Composen kertaluonteiset ajot.
+
 ## Järjestys {#order}
 
 **Järjestys** asettaa järjestyksen, jossa ajastetut ajot ja täysvarmuuskopio varmuuskopioivat kontit ja virtuaalikoneet. Vedä merkintä paikalleen tai käytä nuolia, ja jokainen siirto tallentuu heti. Merkinnät, joita et järjestä, varmuuskopioidaan eniten myöhässä oleva ensin. Yksittäinen käsin tehty varmuuskopio ei vaikuta tähän.
@@ -57,6 +59,14 @@ Uudelleenkäynnistys varmuuskopioinnin jälkeen samalla kortilla koskee kontteja
 **Pysäytä ZFS:llä olevat kontit vain tilannevedoksen ajaksi** on oletuksena päällä. Kontti, jonka data on ZFS:llä, pysäytetään vain sen ajaksi, kun BombVault ottaa kyseisestä datasta tilannevedoksen, yleensä muutaman sekunnin, ja varmuuskopio luetaan sen jälkeen tilannevedoksesta. Se vaatii SSH-yhteyden isäntään, jota ZFS-tietojoukot käyttävät. Kontti, jonka datasta osa on muualla, pysäytetään koko varmuuskopioinnin ajaksi kuten ennenkin, ja sen ajo kertoo syyn, kun taas kontti, jonka mikään data ei ole ZFS:llä, pysäytetään ilman huomautusta. Se toimii Unraidin käyttäjäjaolla, joka on yhdellä ZFS-poolilla. TrueNASissa sovellus tarvitsee lisäksi `SYS_CHROOT`-oikeuden, katso [TrueNAS SCALE](getting-started.md#truenas). Yksittäiselle kontille voi asettaa toisin sen omalla sivulla.
 
 Varmuuskopio päätyy samoihin polkuihin ja tunnisteisiin kuin kontin ollessa pysäytettynä otettu, joten palautukset ja tarkistukset käsittelevät molempia samoin. Komento ennen varmuuskopiota ja tietokantavedos ajetaan edelleen ensin, muut pysäytettävät kontit menevät alas ja palaavat sen mukana, ja komento varmuuskopion jälkeen ajetaan heti, kun kontti on taas käynnissä. Päivitys varmuuskopion jälkeen odottaa edelleen, kunnes varmuuskopio on valmis. Sen ajoissa näkyy **Tilannevedos** ja kuinka monta sekuntia kontti oli alhaalla. Jos BombVault pysähtyy kesken minkä tahansa kontin varmuuskopioinnin, se käynnistää pitämänsä kontit uudelleen seuraavalla käynnistyskerralla.
+
+## Kokonaiset stackit {#whole-stacks}
+
+**Varmuuskopioi stackit kokonaisina** on oletuksena pois päältä. Kun se on päällä, jokainen usean kontin ajo käsittelee Compose-stackin yhdellä kertaa. BombVault pysäyttää kaikki sen käynnissä olevat kontit, ensin ne, jotka riippuvat muista, varmuuskopioi aikataulussa olevat yksi kerrallaan ja käynnistää stackin uudelleen riippuvuusjärjestyksessä. Mikä oli pois päältä, pysyy pois päältä, eivätkä uudet stackit vaadi asetuksia. Stackin käynnissä oleva kontti, joka ei ole aikataulussa, pysäytetään muiden mukana.
+
+Koko stack on alhaalla, kunnes sen viimeinen kontti on kopioitu, joten iso stack on poissa pidempään kuin jos kontit pysäytettäisiin yksitellen. Kun kaikki sen data on ZFS:llä, se on alhaalla vain, kunnes tilannevedokset on otettu. Jos yhden kontin sovellus on kiireinen, koko stack odottaa ja sitä yritetään uudelleen yhdessä.
+
+Yksittäisen kontin **Varmuuskopioi nyt** jättää muun stackin käyntiin, ja stack, jossa on vain yksi käynnissä oleva kontti, varmuuskopioidaan kuten mikä tahansa kontti. Valitsimella `--rm` käynnistetty kontti pysyy käynnissä, koska Docker poistaisi sen heti sen pysähdyttyä.
 
 ## Päivitykset varmuuskopion jälkeen {#updates}
 

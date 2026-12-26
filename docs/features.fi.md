@@ -51,6 +51,7 @@ Lyhyt luettelo siitä, mitä BombVault tekee. Jokainen rivi linkittää sivulle,
 - **Osion historian siirto** ja **Poista kohde** varmuuskopioineen tai ilman. [Siirto ja poisto](offsite-recovery.md#move-remove)
 - **Lauseina luettavat aikataulut**, **Viikko**-palkki, täysvarmuuskopio, osioiden aikataulut ja oma aikataulu merkinnälle. [Aikataulut](schedules.md)
 - **Väliin jääneiden varmuuskopioiden ajaminen**, käsin asetettu järjestys ja päivitykset onnistuneen varmuuskopion jälkeen. [Aikataulut](schedules.md)
+- **Kokonaiset Compose-stackit** pysäytetään, varmuuskopioidaan ja käynnistetään yhdessä, ja uudet kontit tulevat aikatauluun itsestään. [Kokonaiset stackit](schedules.md#whole-stacks)
 
 ## Näkyvyys, tarkistus ja valvonta {#insight-verification-monitoring}
 

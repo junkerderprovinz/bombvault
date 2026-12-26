@@ -46,6 +46,8 @@ Een onderdeel met een eigen planning wordt in de volledige back-up niet nog eens
 
 **Geplande items** zegt per onderdeel hoeveel items meedoen, zoals **38 van 41 gepland**. **Items** opent de lijst met een schakelaar **In de planning** per item. Een item dat is uitgeschakeld, wordt alleen geback-upt als je het met de hand start. Het telt als onbeschermd tenzij je het markeert met **Niet back-uppen**.
 
+**Nieuwe containers automatisch back-uppen** op de kaart **Containers** zet elke container waarover je nog niets hebt besloten in de planning, zowel de containers die je al hebt als die je later toevoegt, los of in een stack. Het staat standaard uit. Containers met **Niet back-uppen** en containers die je uit de planning hebt gehaald, blijven erbuiten, net als kortlevende containers zoals eenmalige Compose-runs.
+
 ## Volgorde {#order}
 
 **Volgorde** bepaalt in welke volgorde geplande runs en de volledige back-up containers en VM's back-uppen. Sleep een item op zijn plek of gebruik de pijlen, en elke verplaatsing wordt meteen opgeslagen. Items die je ongeordend laat, worden geback-upt met de langst achterstallige eerst. Een enkele back-up met de hand blijft onaangetast.
@@ -57,6 +59,14 @@ Herstarten na back-up in dezelfde kaart betreft de containers die **Andere conta
 **Containers op ZFS alleen voor een snapshot stoppen** staat standaard aan. Een container waarvan de data op ZFS ligt, wordt alleen gestopt terwijl BombVault een snapshot van die data maakt, meestal een paar seconden, en de back-up wordt dan uit de snapshot gelezen. Het heeft de SSH-verbinding met de host nodig die ook ZFS-datasets gebruiken. Een container waarvan een deel van de data elders ligt, wordt zoals voorheen voor de hele back-up gestopt, en zijn run zegt waarom, terwijl een container zonder data op ZFS zonder opmerking wordt gestopt. Het werkt op een Unraid-gebruikersshare die op één ZFS-pool ligt. Op TrueNAS heeft de app ook de capability `SYS_CHROOT` nodig, zie [TrueNAS SCALE](getting-started.md#truenas). Een enkele container kan op zijn eigen pagina anders worden ingesteld.
 
 De back-up komt onder dezelfde paden en tags terecht als een die met de container gestopt is gemaakt, dus herstellen en controles behandelen beide gelijk. De opdracht vóór de back-up en de databasedump draaien nog steeds eerst, de andere containers die moeten stoppen gaan eronder en komen erbij terug, en de opdracht na de back-up draait zodra de container weer draait. Een update na de back-up wacht nog steeds tot de back-up klaar is. Zijn runs tonen **Momentopname** en hoeveel seconden de container stillag. Stopt BombVault midden in een containerback-up, dan start het de containers die het stillegde de volgende keer dat het start weer.
+
+## Hele stacks {#whole-stacks}
+
+**Stacks in hun geheel back-uppen** staat standaard uit. Staat het aan, dan neemt elke run over meerdere containers een Compose-stack in één keer mee. BombVault stopt alle draaiende containers van de stack, eerst de containers die van andere afhangen, maakt een voor een een back-up van de geplande containers en start de stack weer in afhankelijkheidsvolgorde. Wat uit stond blijft uit, en nieuwe stacks hoef je niet in te stellen. Een draaiende container van de stack die niet in de planning staat, wordt samen met de andere gestopt.
+
+De hele stack ligt stil tot de laatste container gekopieerd is, dus een grote stack is langer weg dan wanneer elke container apart wordt gestopt. Staan al zijn data op ZFS, dan ligt hij alleen stil tot de snapshots gemaakt zijn. Is de app van één container bezig, dan wacht de hele stack en wordt hij in zijn geheel opnieuw geprobeerd.
+
+**Nu back-up maken** bij een enkele container laat de rest van zijn stack draaien, en een stack met maar één draaiende container wordt geback-upt zoals elke andere container. Een container die met `--rm` is gestart, blijft draaien, omdat Docker hem zou verwijderen zodra hij stopt.
 
 ## Updates na de back-up {#updates}
 

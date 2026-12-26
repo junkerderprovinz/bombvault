@@ -79,6 +79,7 @@ func (s *Service) backUpSection(ctx context.Context, domain string) (int, error)
 func (s *Service) roundEntries(domain string) ([]string, error) {
 	var out []string
 	if domain == "containers" {
+		s.IncludeNewContainers(context.Background())
 		targets, err := s.store.ListTargets()
 		if err != nil {
 			return nil, err

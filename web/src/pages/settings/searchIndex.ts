@@ -164,6 +164,8 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       title: "nav.containers",
       rows: [
         { key: "settings.containerSnapshots", hint: "settings.containerSnapshotsHint" },
+        { key: "settings.stacksTogether", hint: "settings.stacksTogetherHint" },
+        { key: "settings.includeNewContainers", hint: "settings.includeNewContainersHint" },
         { key: "settings.updateEveryContainer", hint: "settings.updateEveryContainerHint" },
         { key: "settings.pruneImageAfterUpdate", hint: "settings.pruneImageAfterUpdateHint" },
         { key: "settings.reconcileUnraidStatus", hint: "settings.reconcileUnraidStatusHint" },

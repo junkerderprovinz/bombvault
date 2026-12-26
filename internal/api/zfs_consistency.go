@@ -15,10 +15,6 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
-// zfsStopTimeout is what one container gets to shut down gracefully, the same
-// grace a container backup gives.
-const zfsStopTimeout = backupStopTimeout
-
 // zfsStopKillMargin is what the stop call gets beyond the grace. The daemon
 // answers only once the container has exited, which for an app that ignores
 // SIGTERM is after the kill at the end of the grace.
@@ -178,7 +174,7 @@ func (c *zfsConsistency) stop(ctx context.Context, deps []backup.StopContainer) 
 			wg.Add(1)
 			go func(dep backup.StopContainer) {
 				defer wg.Done()
-				down, err := c.stopOne(ctx, dep)
+				down, err := c.svc.stopHeld(ctx, dep)
 				mu.Lock()
 				defer mu.Unlock()
 				if down {
@@ -198,30 +194,31 @@ func (c *zfsConsistency) stop(ctx context.Context, deps []backup.StopContainer) 
 	return nil
 }
 
-// stopOne stops one container and reports whether it may be down, which is
-// what thaw has to start again. The stop runs on a context no cancel reaches,
-// because the daemon carries on with a stop its client gave up on; a failed
-// call is therefore checked against the container itself.
-func (c *zfsConsistency) stopOne(ctx context.Context, dep backup.StopContainer) (bool, error) {
+// stopHeld stops one container of a set that goes down together and reports
+// whether it may be down, which is what has to be started again. The stop runs
+// on a context no cancel reaches, because the daemon carries on with a stop its
+// client gave up on; a failed call is therefore checked against the container
+// itself.
+func (s *Service) stopHeld(ctx context.Context, dep backup.StopContainer) (bool, error) {
 	detached := context.WithoutCancel(ctx)
 	// The stop gives a container its own longer stop timeout, so the call
 	// gets that long too.
-	grace := zfsStopTimeout
-	if in, err := c.svc.docker.Inspect(detached, dep.ID); err == nil && in.Config.StopTimeout != nil {
+	grace := backupStopTimeout
+	if in, err := s.docker.Inspect(detached, dep.ID); err == nil && in.Config.StopTimeout != nil {
 		grace = max(grace, time.Duration(*in.Config.StopTimeout)*time.Second)
 	}
 	sctx, cancel := context.WithTimeout(detached, grace+zfsStopKillMargin)
 	defer cancel()
-	err := c.svc.docker.Stop(sctx, dep.ID, zfsStopTimeout)
+	err := s.docker.Stop(sctx, dep.ID, backupStopTimeout)
 	if err == nil {
 		return true, nil
 	}
-	in, iErr := c.svc.docker.Inspect(detached, dep.ID)
+	in, iErr := s.docker.Inspect(detached, dep.ID)
 	if iErr != nil {
 		return true, err
 	}
 	if !in.Running {
-		log.Printf("api: zfs: %q is stopped although the stop call reported %v", dep.Name, err) //nolint:gosec // G706: %q-quoted
+		log.Printf("api: %q is stopped although the stop call reported %v", dep.Name, err) //nolint:gosec // G706: %q-quoted
 		return true, nil
 	}
 	return false, err

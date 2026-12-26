@@ -51,6 +51,7 @@ BombVault가 하는 일을 짧게 모은 목록입니다. 각 줄은 그것을 �
 - **섹션의 기록 옮기기**, 그리고 백업을 함께 지우거나 남기는 **저장 위치 제거**. [이동과 제거](offsite-recovery.md#move-remove)
 - **문장처럼 읽히는 일정**, **주** 띠, 전체 백업, 섹션별 계획, 항목별 전용 계획. [일정](schedules.md)
 - **놓친 백업 따라잡기**, 수동 순서, 백업 성공 후 업데이트. [일정](schedules.md)
+- 함께 중지하고 백업하고 시작하는 **Compose 스택 전체**, 그리고 저절로 일정에 들어가는 새 컨테이너. [스택 전체](schedules.md#whole-stacks)
 
 ## 통찰, 검증, 모니터링 {#insight-verification-monitoring}
 

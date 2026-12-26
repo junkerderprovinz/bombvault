@@ -352,6 +352,9 @@ type BackupDeps struct {
 	// snapshot of their data, and the backup is read from that snapshot. Nil
 	// stops them for the whole backup. Used only for a running container.
 	Snapshot ContainerSnapshot
+	// Stack, when set, stops and starts the containers instead of this backup,
+	// once for every member of the compose stack backed up together.
+	Stack Stack
 	// OnWindow receives how long a backup read from a snapshot held the
 	// containers down.
 	OnWindow func(time.Duration)
@@ -731,13 +734,13 @@ func BackupContainer(ctx context.Context, d BackupDeps) (Summary, error) {
 		return Summary{}, fmt.Errorf("backup: record run start: %w", err)
 	}
 
-	deferRun := func(reason string) (Summary, error) {
-		_ = d.Runs.Finish(runID, StatusDeferred, Summary{}, truncateErr(errors.New(reason)))
-		return Summary{}, &DeferredError{Reason: reason}
+	deferRun := func(e *DeferredError) (Summary, error) {
+		_ = d.Runs.Finish(runID, StatusDeferred, Summary{}, truncateErr(errors.New(e.Reason)))
+		return Summary{}, e
 	}
 	if d.WasRunning && d.Busy != nil && !d.Regardless {
 		if reason := d.Busy(ctx); reason != "" {
-			return deferRun(reason)
+			return deferRun(&DeferredError{Reason: reason})
 		}
 	}
 
@@ -750,7 +753,7 @@ func BackupContainer(ctx context.Context, d BackupDeps) (Summary, error) {
 			reason, busy := hookDeferral(hookErr)
 			switch {
 			case busy && !d.Regardless:
-				return deferRun(reason)
+				return deferRun(&DeferredError{Reason: reason})
 			case busy:
 				log.Printf("backup: %s: %s, backing up anyway", d.ContainerName, reason) //nolint:gosec // G706: container names from Docker
 			default:
@@ -758,6 +761,15 @@ func BackupContainer(ctx context.Context, d BackupDeps) (Summary, error) {
 				_ = d.Runs.Finish(runID, statusFailed, Summary{}, truncateErr(e))
 				return Summary{}, e
 			}
+		}
+	}
+
+	if d.Stack != nil {
+		if wait := d.Stack.Ready(); wait != nil {
+			if d.WasRunning {
+				runPostHook(ctx, d)
+			}
+			return deferRun(wait)
 		}
 	}
 
@@ -945,9 +957,12 @@ func BackupContainer(ctx context.Context, d BackupDeps) (Summary, error) {
 	}
 
 	fromSnapshot := d.Snapshot != nil && d.WasRunning
-	if fromSnapshot {
+	switch {
+	case d.Stack != nil:
+		summary, summarySeen, notBack, backupErr = backupInStack(ctx, d, tags, stopTimeout, &cutOff)
+	case fromSnapshot:
 		summary, summarySeen, notBack, backupErr = backupFromSnapshot(ctx, d, tags, stopTimeout, &cutOff)
-	} else {
+	default:
 		readLive()
 	}
 
@@ -965,10 +980,8 @@ func BackupContainer(ctx context.Context, d BackupDeps) (Summary, error) {
 	// logged but never fails a backup that already succeeded. Skipped when the
 	// container was not running (nothing to exec into), and after a snapshot
 	// read, which ran it as soon as the container was back.
-	if d.WasRunning && d.PostHook != "" && !fromSnapshot {
-		if hookErr := d.Docker.Exec(ctx, d.ContainerRef, []string{"sh", "-c", d.PostHook}); hookErr != nil {
-			log.Printf("backup: post-hook failed (backup is still valid): %v", hookErr)
-		}
+	if d.WasRunning && !fromSnapshot {
+		runPostHook(ctx, d)
 	}
 
 	// A container with no appdata paths never ran restic, so its run carries no
@@ -992,6 +1005,16 @@ func BackupContainer(ctx context.Context, d BackupDeps) (Summary, error) {
 		return summary, fmt.Errorf("backup: record run finish: %w", err)
 	}
 	return summary, nil
+}
+
+// runPostHook runs the post-hook in the container, which is up again.
+func runPostHook(ctx context.Context, d BackupDeps) {
+	if d.PostHook == "" {
+		return
+	}
+	if err := d.Docker.Exec(ctx, d.ContainerRef, []string{"sh", "-c", d.PostHook}); err != nil {
+		log.Printf("backup: post-hook failed (backup is still valid): %v", err)
+	}
 }
 
 // keepTemplate stores the live Unraid template next to the snapshot it was
@@ -1087,10 +1110,8 @@ func backupFromSnapshot(ctx context.Context, d BackupDeps, tags []string, stopTi
 	release := sync.OnceFunc(func() { read.Release(restartCtx) })
 	defer release()
 
-	if targetUp && d.PostHook != "" {
-		if hookErr := d.Docker.Exec(ctx, d.ContainerRef, []string{"sh", "-c", d.PostHook}); hookErr != nil {
-			log.Printf("backup: post-hook failed (backup is still valid): %v", hookErr)
-		}
+	if targetUp {
+		runPostHook(ctx, d)
 	}
 
 	if len(d.AppdataPaths) > 0 {
@@ -1109,16 +1130,16 @@ func backupFromSnapshot(ctx context.Context, d BackupDeps, tags []string, stopTi
 		d.Committed()
 	}
 	if err == nil {
-		notBack = append(notBack, updateAfterSnapshot(restartCtx, d, stoppedDeps, stopTimeout)...)
+		notBack = append(notBack, updateOnceBack(restartCtx, d, stoppedDeps, stopTimeout)...)
 	}
 	return summary, seen, notBack, err
 }
 
-// updateAfterSnapshot runs the update step of a backup read from a snapshot.
-// The containers that need the target are running again by then, so they go
-// down a second time, but only when there is an image to update to. It
-// returns the containers that do not run again.
-func updateAfterSnapshot(ctx context.Context, d BackupDeps, deps []StopContainer, stopTimeout time.Duration) (notBack []string) {
+// updateOnceBack runs the update step of a backup whose containers are running
+// again by then, as after a snapshot read or in a stack. Those that need the
+// target go down a second time, but only when there is an image to update to.
+// It returns the containers that do not run again.
+func updateOnceBack(ctx context.Context, d BackupDeps, deps []StopContainer, stopTimeout time.Duration) (notBack []string) {
 	if d.UpdateAfterBackup == nil {
 		return nil
 	}

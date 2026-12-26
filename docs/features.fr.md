@@ -51,6 +51,7 @@ Un court catalogue de ce que fait BombVault. Chaque ligne renvoie vers la page q
 - **Déplacer l'historique d'une section**, et **Supprimer la destination** avec ou sans ses sauvegardes. [Déplacer et supprimer](offsite-recovery.md#move-remove)
 - **Plannings qui se lisent comme des phrases**, la bande **Semaine**, une sauvegarde complète, des plans par section et un planning propre par élément. [Plannings](schedules.md)
 - **Rattrapage des sauvegardes manquées**, un ordre manuel, et des mises à jour après une sauvegarde réussie. [Plannings](schedules.md)
+- **Stacks Compose entières** arrêtées, sauvegardées et redémarrées ensemble, et nouveaux conteneurs qui entrent d'eux-mêmes au planning. [Stacks entières](schedules.md#whole-stacks)
 
 ## Vue d'ensemble, vérification et surveillance {#insight-verification-monitoring}
 

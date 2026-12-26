@@ -1115,6 +1115,7 @@ func mapHostConfig(hc *container.HostConfig) model.HostConfig {
 		UTSMode:           string(hc.UTSMode),
 		CgroupnsMode:      string(hc.CgroupnsMode),
 		Links:             hc.Links,
+		AutoRemove:        hc.AutoRemove,
 		StorageOpt:        hc.StorageOpt,
 		BlkioWeight:       hc.BlkioWeight,
 		Runtime:           hc.Runtime,

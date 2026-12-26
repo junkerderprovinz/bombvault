@@ -46,6 +46,8 @@ Et område med sin egen plan sikkerhedskopieres ikke igen i den fulde sikkerheds
 
 **Planlagte elementer** siger pr. område, hvor mange poster der er med, for eksempel **38 af 41 planlagt**. **Elementer** åbner listen med en kontakt **På tidsplanen** pr. post. En post, der er slået fra, sikkerhedskopieres kun, når du starter den i hånden. Den tæller som ubeskyttet, medmindre du markerer den **Sikkerhedskopiér ikke**.
 
+**Sikkerhedskopiér nye containere automatisk** på kortet **Containers** sætter alle containere, du ikke har taget stilling til, på tidsplanen, både dem du allerede har, og dem du tilføjer senere, alene eller i en stak. Det er slået fra som standard. Containere markeret **Sikkerhedskopiér ikke** og dem, du har taget af tidsplanen, holdes ude, og det gør kortlivede containere som enkeltstående Compose-kørsler også.
+
 ## Rækkefølge {#order}
 
 **Rækkefølge** sætter den rækkefølge, som planlagte kørsler og den fulde sikkerhedskopi sikkerhedskopierer containere og VM'er i. Træk en post på plads eller brug pilene, og hver flytning gemmes med det samme. Poster, du lader stå uden rækkefølge, sikkerhedskopieres med den mest forsinkede først. En enkelt sikkerhedskopiering i hånden påvirkes ikke.
@@ -57,6 +59,14 @@ Genstart efter sikkerhedskopiering på samme kort dækker de containere, som **S
 **Stop kun containere på ZFS for at tage et snapshot** er slået til som standard. En container, hvis data ligger på ZFS, stoppes kun, mens BombVault tager et snapshot af de data, som regel nogle få sekunder, og sikkerhedskopien læses så fra snapshottet. Det kræver SSH-forbindelsen til værten, som ZFS-datasæt bruger. En container med en del af sine data andre steder stoppes under hele sikkerhedskopieringen som før, og dens kørsel siger hvorfor, mens en container uden data på ZFS stoppes uden en note. Det virker på en Unraid-brugershare, der ligger på én ZFS-pulje. På TrueNAS skal appen også have kapabiliteten `SYS_CHROOT`, se [TrueNAS SCALE](getting-started.md#truenas). En enkelt container kan indstilles anderledes på sin egen side.
 
 Sikkerhedskopien havner under de samme stier og tags som en, der er taget med containeren stoppet, så gendannelser og tjek behandler begge ens. Kommandoen før sikkerhedskopien og databasedumpet kører stadig først, de andre containere, der skal stoppes, går ned og kommer op sammen med den, og kommandoen efter sikkerhedskopien kører, så snart containeren er oppe igen. En opdatering efter sikkerhedskopien venter stadig, til sikkerhedskopien er færdig. Dens kørsler viser **Snapshot** og hvor mange sekunder containeren var nede. Hvis BombVault stopper midt i en containers sikkerhedskopiering, starter den de containere, den holdt nede, igen næste gang, den starter.
+
+## Hele stakke {#whole-stacks}
+
+**Sikkerhedskopiér stakke samlet** er slået fra som standard. Når det er slået til, tager hver kørsel over flere containere en Compose-stak i ét hug. BombVault stopper alle stakkens kørende containere, først dem der afhænger af andre, sikkerhedskopierer de planlagte én efter én og starter stakken igen i afhængighedsrækkefølge. Det, der var slukket, forbliver slukket, og nye stakke kræver ingen opsætning. En kørende container i stakken, der ikke er på tidsplanen, går ned sammen med de andre.
+
+Hele stakken er nede, til dens sidste container er kopieret, så en stor stak er væk længere, end når hver container stoppes for sig. Ligger alle dens data på ZFS, er den kun nede, til snapshottene er taget. Er appen i en af containerne optaget, venter hele stakken og prøves igen samlet.
+
+**Sikkerhedskopier nu** på en enkelt container lader resten af dens stak køre, og en stak med kun én kørende container sikkerhedskopieres som enhver anden container. En container startet med `--rm` kører videre, fordi Docker ville slette den, så snart den stopper.
 
 ## Opdateringer efter sikkerhedskopien {#updates}
 

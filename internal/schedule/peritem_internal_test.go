@@ -1,6 +1,8 @@
 package schedule
 
 import (
+	"errors"
+	"slices"
 	"sync"
 	"testing"
 
@@ -151,4 +153,24 @@ func keys(m map[string]bool) []string {
 		out = append(out, k)
 	}
 	return out
+}
+
+func TestAContainersRunGetsEveryScheduledNameAtOnce(t *testing.T) {
+	targets := []store.Target{
+		{ContainerName: "web", IncludeInSchedule: true},
+		{ContainerName: "off"},
+		{ContainerName: "db", IncludeInSchedule: true},
+	}
+	var got []string
+	attempted, failed, _, failures := runContainers(targets, func(names []string, done func(string, error)) {
+		got = names
+		done("db", errors.New("disk full"))
+		done("web", nil)
+	})
+	if !slices.Equal(got, []string{"web", "db"}) {
+		t.Fatalf("names = %v", got)
+	}
+	if attempted != 2 || failed != 1 || len(failures) != 1 || failures[0].Name != "db" {
+		t.Fatalf("attempted %d, failed %d, failures %+v", attempted, failed, failures)
+	}
 }

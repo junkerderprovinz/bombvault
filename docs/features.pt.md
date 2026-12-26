@@ -51,6 +51,7 @@ Um catálogo curto do que o BombVault faz. Cada linha liga à página que a expl
 - **Mudar o historial de uma secção**, e **Remover destino** com ou sem os seus backups. [Mover e remover](offsite-recovery.md#move-remove)
 - **Agendamentos que se leem como frases**, a faixa **Semana**, um backup total, planos por secção e um plano próprio por entrada. [Agendamentos](schedules.md)
 - **Recuperar backups perdidos**, uma ordem manual e atualizações depois de um backup bem-sucedido. [Agendamentos](schedules.md)
+- **Stacks Compose inteiras** paradas, copiadas e iniciadas em conjunto, e containers novos que entram sozinhos no agendamento. [Stacks inteiras](schedules.md#whole-stacks)
 
 ## Visão, verificação e monitorização {#insight-verification-monitoring}
 

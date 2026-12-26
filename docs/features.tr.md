@@ -51,6 +51,7 @@ BombVault'un neler yaptığının kısa bir kataloğu. Her satır, onu açıklay
 - **Bir bölümün geçmişini taşı** ve yedekleriyle ya da yedeksiz **Hedefi kaldır**. [Taşıma ve kaldırma](offsite-recovery.md#move-remove)
 - **Cümle gibi okunan zamanlamalar**, **Hafta** şeridi, tam yedekleme, bölüm başına planlar ve öge başına kendi plan. [Zamanlamalar](schedules.md)
 - **Kaçırılan yedekleri telafi etme**, elle sıra ve başarılı bir yedeklemeden sonra güncellemeler. [Zamanlamalar](schedules.md)
+- Birlikte durdurulan, yedeklenen ve başlatılan **tüm Compose stack'leri** ve zamanlamaya kendiliğinden giren yeni konteynerler. [Tüm stack'ler](schedules.md#whole-stacks)
 
 ## İçgörü, doğrulama ve izleme {#insight-verification-monitoring}
 

@@ -37,12 +37,13 @@ func newDeferralService(t *testing.T) (*Service, *store.Repo, *webhookRecorder, 
 		t.Fatal(err)
 	}
 	r := &retries{}
-	s.deferralState().backup = func(ctx context.Context, name string) error {
+	s.deferralState().backup = func(ctx context.Context, names []string, _ func(string, error)) {
 		r.mu.Lock()
-		r.got = append(r.got, name)
-		r.kept = append(r.kept, backsUpRegardless(ctx))
-		r.mu.Unlock()
-		return nil
+		defer r.mu.Unlock()
+		for _, name := range names {
+			r.got = append(r.got, name)
+			r.kept = append(r.kept, backsUpRegardless(ctx))
+		}
 	}
 	return s, st, wh, r
 }
@@ -82,9 +83,9 @@ func TestTheFirstDeferralTellsOnceAndLaterOnesOnlyMoveTheNextTry(t *testing.T) {
 	tg := deferralTarget(t, st, "plex")
 	now := time.Now()
 	run := deferredRun(t, s, st, tg)
-	s.deferBackup(context.Background(), tg, run, "Plex has 1 active session", now)
-	s.deferBackup(context.Background(), tg, "", "Plex has 2 active sessions", now.Add(30*time.Minute))
-	s.deferBackup(context.Background(), tg, "", "Plex has 2 active sessions", now.Add(time.Hour))
+	s.deferBackup(context.Background(), tg, run, backup.DeferredError{Reason: "Plex has 1 active session"}, now)
+	s.deferBackup(context.Background(), tg, "", backup.DeferredError{Reason: "Plex has 2 active sessions"}, now.Add(30*time.Minute))
+	s.deferBackup(context.Background(), tg, "", backup.DeferredError{Reason: "Plex has 2 active sessions"}, now.Add(time.Hour))
 
 	msgs := wh.messages()
 	if len(msgs) != 1 || !strings.Contains(msgs[0], `"plex" was deferred`) || !strings.Contains(msgs[0], "gives up") {
@@ -118,7 +119,7 @@ func TestADeferralInASummaryRoundIsNamedInTheSummary(t *testing.T) {
 	}
 	tg := deferralTarget(t, st, "plex")
 	ctx := withRoundTally(notify.WithMessagesSuppressed(WithBulkReplicateSuppressed(context.Background())))
-	s.deferBackup(ctx, tg, "", "Plex has 1 active session", time.Now())
+	s.deferBackup(ctx, tg, "", backup.DeferredError{Reason: "Plex has 1 active session"}, time.Now())
 	if got := wh.messages(); len(got) != 0 {
 		t.Fatalf("a deferral in summary mode sent %q on its own", got)
 	}
@@ -133,16 +134,15 @@ func TestAWaitSurvivesARestartAndIsTriedWhenDue(t *testing.T) {
 	s, st, _, _ := newDeferralService(t)
 	tg := deferralTarget(t, st, "plex")
 	now := time.Now()
-	s.deferBackup(context.Background(), tg, "", "busy", now)
+	s.deferBackup(context.Background(), tg, "", backup.DeferredError{Reason: "busy"}, now)
 
 	// A new process on the same database.
 	s2 := &Service{store: st, cfg: s.cfg}
 	r := &retries{}
-	s2.deferralState().backup = func(_ context.Context, name string) error {
+	s2.deferralState().backup = func(_ context.Context, names []string, _ func(string, error)) {
 		r.mu.Lock()
-		r.got = append(r.got, name)
+		r.got = append(r.got, names...)
 		r.mu.Unlock()
-		return nil
 	}
 	s2.tryDeferrals(context.Background(), now.Add(10*time.Minute))
 	s2.deferralState().wg.Wait()
@@ -179,7 +179,7 @@ func TestARetryWaitsWhileAnotherBackupRuns(t *testing.T) {
 	s, st, _, r := newDeferralService(t)
 	tg := deferralTarget(t, st, "plex")
 	now := time.Now()
-	s.deferBackup(context.Background(), tg, "", "busy", now.Add(-time.Hour))
+	s.deferBackup(context.Background(), tg, "", backup.DeferredError{Reason: "busy"}, now.Add(-time.Hour))
 	s.batchActive.Store(true)
 	s.tryDeferrals(context.Background(), now)
 	s.deferralState().wg.Wait()
@@ -201,7 +201,7 @@ func TestAtTheDeadlineAWaitThatGivesUpIsAFailureUnderNeedsYou(t *testing.T) {
 	s, st, wh, r := newDeferralService(t)
 	tg := deferralTarget(t, st, "plex")
 	now := time.Now()
-	s.deferBackup(context.Background(), tg, "", "Plex has 1 active session", now.Add(-13*time.Hour))
+	s.deferBackup(context.Background(), tg, "", backup.DeferredError{Reason: "Plex has 1 active session"}, now.Add(-13*time.Hour))
 	if !s.deferralHolds("containers", "", now.Add(-2*time.Hour).Unix()) {
 		t.Fatal("a wait within its deadline does not hold the overdue alert")
 	}
@@ -234,7 +234,7 @@ func TestAtTheDeadlineAWaitSetToBackUpAnywayRunsRegardless(t *testing.T) {
 	tg := deferralTarget(t, st, "plex")
 	setPolicy(t, st, tg, func(p *store.DeferPolicy) { p.AtDeadline = store.AtDeadlineBackUp })
 	now := time.Now()
-	s.deferBackup(context.Background(), tg, "", "busy", now.Add(-13*time.Hour))
+	s.deferBackup(context.Background(), tg, "", backup.DeferredError{Reason: "busy"}, now.Add(-13*time.Hour))
 	s.tryDeferrals(context.Background(), now)
 	s.deferralState().wg.Wait()
 	r.mu.Lock()
@@ -261,7 +261,7 @@ func TestAWaitEndsWhenItsBackupRuns(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			s, st, wh, _ := newDeferralService(t)
 			tg := deferralTarget(t, st, "plex")
-			s.deferBackup(context.Background(), tg, "", "busy", time.Now())
+			s.deferBackup(context.Background(), tg, "", backup.DeferredError{Reason: "busy"}, time.Now())
 			s.shuttingDown.Store(tc.shutdown)
 			s.settleDeferral(context.Background(), tg.ID, "plex", backup.Summary{SnapshotID: "deadbeef12345678", Bytes: 1 << 20}, tc.err)
 			if _, ok, _ := st.GetDeferral(tg.ID); ok != tc.kept {
@@ -279,7 +279,7 @@ func TestAWaitEndsWhenItsBackupRuns(t *testing.T) {
 func TestAWaitThatLostItsScheduleEndsWithARunAndANotice(t *testing.T) {
 	s, st, wh, r := newDeferralService(t)
 	tg := deferralTarget(t, st, "plex")
-	s.deferBackup(WithScheduledBackup(context.Background()), tg, "", "busy", time.Now().Add(-time.Hour))
+	s.deferBackup(WithScheduledBackup(context.Background()), tg, "", backup.DeferredError{Reason: "busy"}, time.Now().Add(-time.Hour))
 	if err := st.SetInclude("plex", false); err != nil {
 		t.Fatal(err)
 	}
@@ -354,7 +354,7 @@ func TestAPolicyIsCheckedAndItsKeyStoredSealed(t *testing.T) {
 func TestANewPolicyMovesTheNextTryOfAWaitingBackup(t *testing.T) {
 	s, st, _, _ := newDeferralService(t)
 	tg := deferralTarget(t, st, "plex")
-	s.deferBackup(context.Background(), tg, "", "busy", time.Now())
+	s.deferBackup(context.Background(), tg, "", backup.DeferredError{Reason: "busy"}, time.Now())
 	before, _, _ := st.GetDeferral(tg.ID)
 	p := DeferralPatch{RetryMin: 5, MaxHours: 12, AtDeadline: store.AtDeadlineGiveUp, FailOpen: true, NetMin: 5}
 	if err := s.SetDeferPolicy(context.Background(), "plex", p); err != nil {
@@ -363,5 +363,58 @@ func TestANewPolicyMovesTheNextTryOfAWaitingBackup(t *testing.T) {
 	after, _, _ := st.GetDeferral(tg.ID)
 	if after.NextTry >= before.NextTry || after.NextTry > time.Now().Add(6*time.Minute).Unix() {
 		t.Fatalf("next try %v, was %v; want it five minutes out", time.Unix(after.NextTry, 0), time.Unix(before.NextTry, 0))
+	}
+}
+
+func TestAStackThatWaitsIsTriedAsOneGroup(t *testing.T) {
+	s, st, wh, r := newDeferralService(t)
+	tg, db := deferralTarget(t, st, "plex"), deferralTarget(t, st, "plex-db")
+	now := time.Now()
+	s.deferBackup(context.Background(), tg, "", backup.DeferredError{Reason: "busy"}, now)
+	s.deferBackup(context.Background(), db, "", backup.DeferredError{Reason: "plex: busy", Leader: "plex"}, now)
+	waiting := s.DeferredBackups()
+	if len(waiting) != 2 || waiting[1].Leader != "plex" || waiting[1].NextTry != waiting[0].NextTry {
+		t.Fatalf("waiting = %+v", waiting)
+	}
+	if msgs := wh.messages(); len(msgs) != 1 {
+		t.Fatalf("messages = %q, want one for the stack", msgs)
+	}
+	s.tryDeferrals(context.Background(), now.Add(31*time.Minute))
+	s.deferralState().wg.Wait()
+	if got := r.names(); len(got) != 2 || got[0] != "plex" || got[1] != "plex-db" {
+		t.Fatalf("tries = %v, want the stack with the busy app first", got)
+	}
+}
+
+func TestAStackGivesUpTogether(t *testing.T) {
+	s, st, wh, r := newDeferralService(t)
+	tg, db := deferralTarget(t, st, "plex"), deferralTarget(t, st, "plex-db")
+	now := time.Now()
+	s.deferBackup(context.Background(), tg, "", backup.DeferredError{Reason: "busy"}, now.Add(-13*time.Hour))
+	s.deferBackup(context.Background(), db, "", backup.DeferredError{Reason: "plex: busy", Leader: "plex"}, now.Add(-13*time.Hour))
+	s.tryDeferrals(context.Background(), now)
+	s.deferralState().wg.Wait()
+	if got := s.DeferredBackups(); len(got) != 0 || len(r.names()) != 0 {
+		t.Fatalf("waiting = %+v, tries = %v", got, r.names())
+	}
+	if msgs := wh.messages(); len(msgs) != 2 || !strings.Contains(msgs[1], `"plex" gave up`) {
+		t.Fatalf("messages = %q, want one deferral and one end", msgs)
+	}
+	run, err := st.LastRunForTarget(db.ID)
+	if err != nil || run == nil || run.Status != "failed" || run.Error != store.ReasonDeferralGaveUp {
+		t.Fatalf("run = %+v, %v", run, err)
+	}
+}
+
+func TestAStackWhoseBusyContainerIsGoneIsTriedWithoutIt(t *testing.T) {
+	s, st, _, r := newDeferralService(t)
+	now := time.Now()
+	for _, name := range []string{"plex-db", "plex-cache"} {
+		s.deferBackup(context.Background(), deferralTarget(t, st, name), "", backup.DeferredError{Reason: "gone: busy", Leader: "gone"}, now)
+	}
+	s.tryDeferrals(context.Background(), now.Add(31*time.Minute))
+	s.deferralState().wg.Wait()
+	if got := r.names(); len(got) != 2 {
+		t.Fatalf("tries = %v", got)
 	}
 }

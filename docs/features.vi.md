@@ -51,6 +51,7 @@ Một danh mục ngắn về những gì BombVault làm. Mỗi dòng liên kết
 - **Chuyển lịch sử của một phần**, và **Xóa đích sao lưu** có hoặc không kèm bản sao lưu của nó. [Di chuyển và xóa](offsite-recovery.md#move-remove)
 - **Lịch trình đọc như một câu**, dải **Tuần**, một bản sao lưu toàn bộ, kế hoạch theo phần và kế hoạch riêng cho từng mục. [Lịch trình](schedules.md)
 - **Chạy bù các bản sao lưu bị bỏ lỡ**, thứ tự thủ công và cập nhật sau khi sao lưu thành công. [Lịch trình](schedules.md)
+- **Cả stack Compose** được dừng, sao lưu và khởi động cùng nhau, và container mới tự vào lịch trình. [Cả stack](schedules.md#whole-stacks)
 
 ## Thông tin, xác minh và giám sát {#insight-verification-monitoring}
 
