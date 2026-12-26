@@ -88,7 +88,9 @@ func (h *Handler) checkImportedBackupKey(ctx context.Context, exp settingsExport
 		return nil, &importProblem{code: "import-unreadable", msg: "damaged settings file: the backup key in it is not valid"}
 	}
 	sess := settingsKeySession(exp)
-	h.svc.probePlaces(ctx, sess, true)
+	if err := h.svc.probePlaces(ctx, sess, true); err != nil {
+		return nil, err
+	}
 	if err := h.svc.adoptionRefusal(sess, h.svc.BackupInProgress()); err != nil {
 		return nil, &importProblem{code: emergencyCode(err), msg: err.Error()}
 	}

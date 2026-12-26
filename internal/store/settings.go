@@ -275,6 +275,9 @@ type Settings struct {
 	// IncludeNewContainers puts a container BombVault has no entry for into the
 	// schedule. Off by default.
 	IncludeNewContainers bool
+	// PasswordOpensBackups gives the login password a key of its own in this
+	// server's repositories, so it opens them after a total loss. On by default.
+	PasswordOpensBackups bool
 	// CloudCredSets holds the saved S3 and restic-REST sign-ins as an
 	// AES-256-GCM-encrypted JSON array (base64). A target picks one with its
 	// CredsRef; an empty CredsRef uses the one marked default.
@@ -369,7 +372,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 		       restore_folder_per_section, restore_folder_overrides,
 		       app_import_enabled, no_offsite_by_choice, export_credentials,
 		       copies_on, copies_every_days, copies_at, copies_keep, copies_folder,
-		       stacks_together, include_new_containers
+		       stacks_together, include_new_containers, password_opens_backups
 		FROM settings WHERE id = 1`)
 
 	var s Settings
@@ -418,7 +421,7 @@ func getSettings(q settingsQuerier) (Settings, error) {
 		&restorePerSection, &s.RestoreFolderOverrides,
 		&appImportEnabled, &noOffsiteByChoice, &exportCredentials,
 		&s.Copies.On, &s.Copies.EveryDays, &s.Copies.At, &s.Copies.Keep, &s.Copies.Folder,
-		&s.StacksTogether, &s.IncludeNewContainers,
+		&s.StacksTogether, &s.IncludeNewContainers, &s.PasswordOpensBackups,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Settings{}, fmt.Errorf("settings row missing: run Migrate first")
@@ -648,7 +651,8 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		  copies_keep                  = ?,
 		  copies_folder                = ?,
 		  stacks_together              = ?,
-		  include_new_containers       = ?
+		  include_new_containers       = ?,
+		  password_opens_backups       = ?
 		WHERE id = 1`,
 		boolInt(s.EncryptionEnabled),
 		boolInt(s.ContainersEnabled),
@@ -711,7 +715,7 @@ func updateSettings(tx *sql.Tx, s Settings) error {
 		boolInt(s.NoOffsiteByChoice),
 		boolInt(s.ExportCredentials),
 		boolInt(s.Copies.On), s.Copies.EveryDays, s.Copies.At, s.Copies.Keep, s.Copies.Folder,
-		boolInt(s.StacksTogether), boolInt(s.IncludeNewContainers),
+		boolInt(s.StacksTogether), boolInt(s.IncludeNewContainers), boolInt(s.PasswordOpensBackups),
 	)
 	if err != nil {
 		return fmt.Errorf("UpdateSettings: %w", err)

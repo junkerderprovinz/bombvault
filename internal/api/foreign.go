@@ -145,9 +145,48 @@ func checkForeignCreds(location string, creds *CloudCreds) error {
 	return nil
 }
 
+// errForeignWrongKey is a repository that none of what was typed opens, or a
+// location that holds none.
+var errForeignWrongKey = errors.New("could not open the repository: wrong APP_KEY or login password, or the location is not a BombVault or restic repository")
+
+// errForeignNoAnswer is a location that let nobody find out whether the
+// password opens the repository there.
+var errForeignNoAnswer = errors.New("could not read the repository")
+
+// foreignCode is the code a refusal to open a foreign repository answers
+// with, empty for one that has none.
+func foreignCode(err error) string {
+	switch {
+	case errors.Is(err, errPasswordNoKey):
+		return emergencyCode(err)
+	case errors.Is(err, errForeignWrongKey):
+		return placeWrongKey
+	case errors.Is(err, errForeignNoAnswer):
+		return placeRefusal(err)
+	}
+	return ""
+}
+
+// foreignKeyFromPassword reads the APP_KEY of the other instance out of its
+// repository with that instance's login password.
+func (s *Service) foreignKeyFromPassword(ctx context.Context, repo string, mode restic.Mode, password string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, placeProbe)
+	defer cancel()
+	keys, err := s.keysBehind(ctx, repo, mode, password)
+	switch {
+	case err == nil:
+		return keys.BackupKey, nil
+	case errors.Is(err, errPasswordNoKey):
+		return "", err
+	case isWrongKey(err), isRepoUninitialized(err):
+		return "", errForeignWrongKey
+	}
+	return "", fmt.Errorf("%w: %w", errForeignNoAnswer, err)
+}
+
 // OpenForeign opens a foreign BombVault repository read-only and returns a new
-// session id plus the full inventory. foreignKey is the OTHER instance's APP_KEY;
-// nothing is persisted (Settings is never written).
+// session id plus the full inventory. foreignKey is the other instance's APP_KEY
+// or its login password; nothing is persisted (Settings is never written).
 //
 // location is either a LOCAL, mounted-share path (a relative subpath under the
 // host mount root — mount server A's backup share on server B and point at it),
@@ -177,8 +216,8 @@ func (s *Service) OpenForeign(ctx context.Context, location, foreignKey string, 
 	if strings.TrimSpace(location) == "" {
 		return "", ForeignInventory{}, errors.New("missing repository location")
 	}
-	if !foreignKeyRe.MatchString(foreignKey) {
-		return "", ForeignInventory{}, errors.New("the APP_KEY must be exactly 64 lowercase hex characters")
+	if strings.TrimSpace(foreignKey) == "" {
+		return "", ForeignInventory{}, errEmergencyKey
 	}
 
 	// A remote location without its own credentials is refused before any engine
@@ -223,8 +262,14 @@ func (s *Service) OpenForeign(ctx context.Context, location, foreignKey string, 
 	// LooksLikeUnprefixedRemote (the comma breaks the scheme pattern), so it would
 	// have slipped through as "local" and kept RCLONE_CONFIG attached. Withholding
 	// unconditionally removes that whole class of gap instead of chasing spellings.
-	encMode := restic.Mode{Encrypted: true, Password: restickey.Derive(foreignKey), NoLock: true, NoAmbientCreds: true, Env: env, StorageClass: storageClass}
 	plainMode := restic.Mode{NoLock: true, NoAmbientCreds: true, Env: env, StorageClass: storageClass}
+	if !foreignKeyRe.MatchString(foreignKey) {
+		if foreignKey, err = s.foreignKeyFromPassword(ctx, repo, plainMode, foreignKey); err != nil {
+			return "", ForeignInventory{}, err
+		}
+	}
+	encMode := plainMode
+	encMode.Encrypted, encMode.Password = true, restickey.Derive(foreignKey)
 	var mode restic.Mode
 	switch {
 	case s.engine.RepoOpens(ctx, repo, encMode):
@@ -234,7 +279,7 @@ func (s *Service) OpenForeign(ctx context.Context, location, foreignKey string, 
 	case strings.Contains(filepath.ToSlash(repo), "/pulled/"):
 		return "", ForeignInventory{}, errors.New("could not open the repository. A fetched copy is locked with the key of the server that fetched it, not the key of its source: on that server it opens from the Restore page under Other sources")
 	default:
-		return "", ForeignInventory{}, errors.New("could not open the repository: wrong APP_KEY, or the location is not a BombVault or restic repository")
+		return "", ForeignInventory{}, errForeignWrongKey
 	}
 
 	inv, err := s.foreignInventory(ctx, repo, mode)

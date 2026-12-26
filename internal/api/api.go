@@ -382,6 +382,7 @@ func (h *Handler) Router() http.Handler {
 	mux.HandleFunc("GET /api/settings/copies", h.handleSettingsCopies)
 	mux.HandleFunc("GET /api/encryption", h.handleGetEncryption)
 	mux.HandleFunc("POST /api/encryption/codes", h.handleNewKeyCodes)
+	mux.HandleFunc("POST /api/encryption/password-key", h.handlePasswordKey)
 	// The support bundle, on neither authGate allowlist and behind
 	// requireSignIn inside the handler like the recovery kit.
 	mux.HandleFunc("GET /api/diagnostics", h.handleDiagnostics)

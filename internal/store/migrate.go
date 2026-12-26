@@ -4452,6 +4452,25 @@ ALTER TABLE traffic_settings DROP COLUMN idle_net_mbit;`,
 ALTER TABLE settings ADD COLUMN include_new_containers INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE deferred_backups ADD COLUMN leader TEXT NOT NULL DEFAULT '';`,
 	},
+	{
+		// The login password has a key of its own in the repositories. mark is
+		// a hash of the stored password hash, so a changed password shows.
+		version:          passwordKeysMigration,
+		name:             "password_keys",
+		alreadySatisfied: columnPresent("settings", "password_opens_backups"),
+		sql: `ALTER TABLE settings ADD COLUMN password_opens_backups INTEGER NOT NULL DEFAULT 1;
+CREATE TABLE IF NOT EXISTS password_keys (
+  repo   TEXT    PRIMARY KEY,
+  key_id TEXT    NOT NULL DEFAULT '',
+  state  TEXT    NOT NULL,
+  mark   TEXT    NOT NULL DEFAULT '',
+  at     INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS password_short (
+  id   INTEGER PRIMARY KEY CHECK (id = 1),
+  mark TEXT    NOT NULL
+);`,
+	},
 }
 
 // hiddenZeroRuleRows are the sections with an all-zero own keep rule whose own
@@ -5479,3 +5498,6 @@ const androidMigrationBase = 1100
 
 // trafficKiBMigration moves the streaming and idle rates to KiB/s.
 const trafficKiBMigration = androidMigrationBase + 10
+
+// passwordKeysMigration is where the login password starts to open the backups.
+const passwordKeysMigration = androidMigrationBase + 12

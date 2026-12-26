@@ -24,6 +24,9 @@ import (
 // emergencyTTL is how long the keys of an emergency stay in memory.
 const emergencyTTL = 30 * time.Minute
 
+// placeProbe is how long one place has to answer.
+const placeProbe = 30 * time.Second
+
 // The kinds the runs of store.KeyTargetID have on the server that takes a key
 // over.
 const (
@@ -50,7 +53,7 @@ var (
 	errAdoptSameKey     = errors.New("this server already backs up under that key, so there is nothing to take over")
 	errAdoptNothingRead = errors.New("the key opens none of the places it was tried on, so it was not taken over")
 	errAdoptInUse       = errors.New("backups were written under the key that was taken over, so it stays")
-	errEmergencyKey     = errors.New("the key has to be the 64 characters of an APP_KEY")
+	errEmergencyKey     = errors.New("enter the APP_KEY or the login password of the server that made the backups")
 	errAdoptBusy        = errors.New("a backup or a restore is running. Wait until it has ended, then try again")
 	// errSignInsExist is storing the sign-ins of a kit over ones this server
 	// has, without the person having said so.
@@ -67,6 +70,7 @@ var emergencyCodes = []struct {
 	{errAdoptNothingRead, "adopt-nothing-readable"},
 	{errAdoptInUse, "adopt-in-use"},
 	{errEmergencyKey, "emergency-key"},
+	{errPasswordNoKey, "password-no-key"},
 	{errBackupKeyLocked, "backup-key-locked"},
 	{errAdoptBusy, "adopt-busy"},
 	{errSignInsExist, "sign-ins-exist"},
@@ -86,10 +90,13 @@ type emergencySession struct {
 	id                    string
 	source                string
 	backupKey, sealingKey string
-	origin                kitOrigin
-	encrypted             bool
-	creds                 CloudCreds
-	rcloneConf            string
+	// password is the login password typed in place of a key, until a place
+	// was found that has the two keys for it.
+	password   string
+	origin     kitOrigin
+	encrypted  bool
+	creds      CloudCreds
+	rcloneConf string
 	// signIns are the saved sign-ins of the kit. byHand names the places the
 	// person entered a sign-in for after the kit's did not open them, so those
 	// go by handCreds, this server's default, from then on.
@@ -229,37 +236,77 @@ func (s *Service) keyEvent(ctx context.Context, kind string, err error) {
 }
 
 // probePlaces tries the key on every place and says what each answered. A
-// local place is looked for below this server's mount under the folder it had
-// on the old one.
-func (s *Service) probePlaces(ctx context.Context, sess *emergencySession, typed bool) {
+// password that opens places and leads to no key is an error.
+func (s *Service) probePlaces(ctx context.Context, sess *emergencySession, typed bool) error {
+	if sess.password != "" {
+		if err := s.keysFromPassword(ctx, sess); err != nil || sess.password != "" {
+			return err
+		}
+	}
 	for i, p := range sess.places {
 		sess.places[i].State = s.probePlace(ctx, sess, p.kitLocation, typed)
 	}
+	return nil
 }
 
-func (s *Service) probePlace(ctx context.Context, sess *emergencySession, loc kitLocation, typed bool) string {
-	repo := loc.Location
+// keysFromPassword looks for a place that has the keys for the password of
+// sess, which takes their place. The password stays with sess while none has,
+// so that a place that answers later can be asked again.
+func (s *Service) keysFromPassword(ctx context.Context, sess *emergencySession) error {
+	var noKey error
+	for i, p := range sess.places {
+		repo, mode, state := s.reachPlace(sess, p.kitLocation)
+		if state == "" {
+			pctx, cancel := context.WithTimeout(ctx, placeProbe)
+			keys, err := s.keysBehind(pctx, repo, mode, sess.password)
+			cancel()
+			if err == nil {
+				sess.backupKey, sess.sealingKey, sess.password = keys.BackupKey, keys.SealingKey, ""
+				return nil
+			}
+			if errors.Is(err, errPasswordNoKey) {
+				noKey = err
+			}
+			state = placeRefusal(err)
+		}
+		sess.places[i].State = state
+	}
+	return noKey
+}
+
+// reachPlace is how the repository at a place is opened, without a password,
+// or the state of a place there is no point in asking. A local place is looked
+// for below this server's mount under the folder it had on the old one.
+func (s *Service) reachPlace(sess *emergencySession, loc kitLocation) (repo string, mode restic.Mode, state string) {
+	repo = loc.Location
 	if !restic.IsRemoteRepo(repo) {
 		if loc.Folder == "" {
-			return placeMissing
+			return "", restic.Mode{}, placeMissing
 		}
 		resolved, err := s.resolveRepo(loc.Folder)
 		if err != nil || localRepoMissing(resolved) {
-			return placeMissing
+			return "", restic.Mode{}, placeMissing
 		}
 		repo = resolved
 	} else if isRcloneLocation(repo) {
 		if !sess.signInsStored {
-			return placeNeedsSignIn
+			return "", restic.Mode{}, placeNeedsSignIn
 		}
 	} else if len(cloudEnv(sess.credsFor(repo))) == 0 && !strings.Contains(repo, "@") {
-		return placeNeedsSignIn
+		return "", restic.Mode{}, placeNeedsSignIn
 	}
 	// This server's rclone config goes along only once it is the kit's.
-	mode := restic.Mode{
-		Encrypted: sess.encrypted, Password: restickey.Derive(sess.backupKey),
+	return repo, restic.Mode{
 		Env: cloudEnv(sess.credsFor(repo)), NoLock: true, NoAmbientCreds: !sess.signInsStored || !isRcloneLocation(repo),
+	}, ""
+}
+
+func (s *Service) probePlace(ctx context.Context, sess *emergencySession, loc kitLocation, typed bool) string {
+	repo, mode, state := s.reachPlace(sess, loc)
+	if state != "" {
+		return state
 	}
+	mode.Encrypted, mode.Password = sess.encrypted, restickey.Derive(sess.backupKey)
 	modes := []restic.Mode{mode}
 	if typed {
 		// A typed key says nothing about encryption, so both kinds are tried.
@@ -270,7 +317,7 @@ func (s *Service) probePlace(ctx context.Context, sess *emergencySession, loc ki
 	}
 	var last error
 	for _, m := range modes {
-		pctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		pctx, cancel := context.WithTimeout(ctx, placeProbe)
 		last = s.engine.RepoOpensErr(pctx, repo, m)
 		cancel()
 		if last == nil {
@@ -280,10 +327,15 @@ func (s *Service) probePlace(ctx context.Context, sess *emergencySession, loc ki
 			return placeReadable
 		}
 	}
-	if isWrongKey(last) {
+	return placeRefusal(last)
+}
+
+// placeRefusal is the state of a place that did not open.
+func placeRefusal(err error) string {
+	switch {
+	case isWrongKey(err):
 		return placeWrongKey
-	}
-	if signInRefused(last) {
+	case signInRefused(err):
 		return placeNeedsSignIn
 	}
 	return placeUnreachable
@@ -474,7 +526,8 @@ func (s *Service) EmergencyState() (emergencyView, error) {
 
 // emergencyRead is what the person shows to start an emergency: a recovery
 // kit, with the age identity that opens a sealed one, or a typed key with the
-// places to try it on and their sign-in.
+// places to try it on and their sign-in. Key takes the login password of the
+// server that made the backups as well.
 type emergencyRead struct {
 	Kit      string      `json:"kit"`
 	Identity string      `json:"identity"`
@@ -490,11 +543,16 @@ func (s *Service) ReadEmergency(ctx context.Context, in emergencyRead) error {
 	typed := in.Kit == ""
 	if typed {
 		// The key is shown in blocks of eight, and people type it that way.
-		in.Key = strings.Join(strings.Fields(in.Key), "")
-		if !foreignKeyRe.MatchString(in.Key) {
+		key, password := strings.Join(strings.Fields(in.Key), ""), strings.TrimSpace(in.Key)
+		sess.source = store.KeyFromTyped
+		switch {
+		case password == "":
 			return errEmergencyKey
+		case foreignKeyRe.MatchString(key):
+			sess.backupKey, sess.sealingKey = key, key
+		default:
+			sess.password = password
 		}
-		sess.source, sess.backupKey, sess.sealingKey = store.KeyFromTyped, in.Key, in.Key
 		if in.Creds != nil {
 			sess.creds = *in.Creds
 		}
@@ -517,7 +575,9 @@ func (s *Service) ReadEmergency(ctx context.Context, in emergencyRead) error {
 	if sess.places == nil {
 		sess.places = []emergencyPlace{}
 	}
-	s.probePlaces(ctx, sess, typed)
+	if err := s.probePlaces(ctx, sess, typed); err != nil {
+		return err
+	}
 	return s.beginEmergency(sess)
 }
 
@@ -537,7 +597,9 @@ func (s *Service) beginEmergencyFromKit(ctx context.Context, kit recoveryKit, so
 	for _, loc := range kit.Locations {
 		sess.places = append(sess.places, emergencyPlace{kitLocation: loc})
 	}
-	s.probePlaces(ctx, sess, false)
+	if err := s.probePlaces(ctx, sess, false); err != nil {
+		return err
+	}
 	return s.beginEmergency(sess)
 }
 
@@ -719,8 +781,7 @@ func (s *Service) StoreEmergencySignIns(ctx context.Context, id string, replace 
 		return err
 	}
 	sess.signInsStored = true
-	s.probePlaces(ctx, sess, sess.source == store.KeyFromTyped)
-	return nil
+	return s.probePlaces(ctx, sess, sess.source == store.KeyFromTyped)
 }
 
 // keepSignInsForUndo remembers what this server has, once per emergency.
@@ -793,8 +854,7 @@ func (s *Service) TryEmergencyPlacesAgain(ctx context.Context, id string) error 
 		}
 	}
 	sess.signInsStored = true
-	s.probePlaces(ctx, sess, sess.source == store.KeyFromTyped)
-	return nil
+	return s.probePlaces(ctx, sess, sess.source == store.KeyFromTyped)
 }
 
 // AttachEmergencyPlaces gives this server the off-site targets of the places a

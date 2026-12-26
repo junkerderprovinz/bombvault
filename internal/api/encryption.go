@@ -17,6 +17,11 @@ func (h *Handler) handleGetEncryption(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
+	passwordKey, err := h.svc.passwordKeyState()
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
 	key := h.cfg.Box.State()
 	failed, changing := h.cfg.Box.Behind()
 	if failed == nil {
@@ -41,6 +46,7 @@ func (h *Handler) handleGetEncryption(w http.ResponseWriter, _ *http.Request) {
 		"readable":     key.Readable,
 		"codes":        key.Codes,
 		"exportLocked": len(locks) > 0,
+		"passwordKey":  passwordKey,
 	}))
 }
 
@@ -63,7 +69,7 @@ func (h *Handler) handleNewKeyCodes(w http.ResponseWriter, r *http.Request) {
 	var done bool
 	var err error
 	if in.Password != "" && letInBySwitch(r) {
-		if done = h.passwordTyped(w, r, in.Password); done {
+		if done = h.passwordTyped(w, r, "codes", in.Password); done {
 			err = add()
 		}
 	} else {
@@ -80,10 +86,57 @@ func (h *Handler) handleNewKeyCodes(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// passwordTyped checks the password of the account the switched-off sign-in
-// lets everyone in as, and answers in the kit's form when it is not right. An
-// account with two-factor is sent to the sign-in, which asks for the code too.
-func (h *Handler) passwordTyped(w http.ResponseWriter, r *http.Request, password string) bool {
+// handlePasswordKey has the login password typed open the backups at the
+// places that still wait for it, and answers once each was tried. Two-factor
+// needs a sign-in for its code, and that sign-in passes the password on by
+// itself.
+// POST /api/encryption/password-key
+func (h *Handler) handlePasswordKey(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Password string `json:"password"`
+	}
+	const action = "opening the backups with the login password"
+	if !decodeBody(w, r, &in) || !h.requireSignIn(w, r, action) {
+		return
+	}
+	if h.signInOpen() {
+		writeJSON(w, http.StatusConflict, codedFailEnvelope(errors.New("set a password first, so it can open the backups"), "encryption-needs-password"))
+		return
+	}
+	owner, err := h.auth.Account(r.Context(), ownerID)
+	switch {
+	case err != nil:
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	case in.Password == "" && letInBySwitch(r):
+		h.signInAgain(w, r)
+		return
+	case owner.TwoFactor:
+		if !h.fresh(w, r, action) {
+			return
+		}
+	case !h.passwordTyped(w, r, "password-key", in.Password):
+		return
+	default:
+		select {
+		case <-h.svc.openBackupsWith(in.Password):
+		case <-r.Context().Done():
+			return
+		}
+	}
+	state, err := h.svc.passwordKeyState()
+	if err != nil {
+		writeJSON(w, http.StatusOK, failEnvelope(err))
+		return
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"passwordKey": state}))
+}
+
+// passwordTyped checks the password of the account the request comes from, and
+// answers in the kit's form when it is not right. Guesses count under bucket.
+// An account with two-factor is sent to the sign-in, which asks for the code
+// too.
+func (h *Handler) passwordTyped(w http.ResponseWriter, r *http.Request, bucket, password string) bool {
 	v, _ := visitor(r)
 	acc, err := h.auth.Account(r.Context(), v.Account)
 	if err == nil && acc.TwoFactor {
@@ -91,7 +144,7 @@ func (h *Handler) passwordTyped(w http.ResponseWriter, r *http.Request, password
 		return false
 	}
 	if err == nil {
-		_, err = h.auth.CheckPassword(r, "codes", v.Name, password)
+		_, err = h.auth.CheckPassword(r, bucket, v.Name, password)
 	}
 	var no *signin.Refusal
 	switch {

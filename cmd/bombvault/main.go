@@ -380,6 +380,9 @@ func run() error {
 	svc.StartHostSnapshotPlans(ctx)
 	// Each storage location is checked for whether it answers.
 	svc.StartLocationChecks(ctx)
+	// A place that was out of reach when the login password went gives up its
+	// key once it answers.
+	svc.StartPasswordKeys()
 
 	server := api.NewServer(cfg, web.DistFS(), handler.Router(), handler.FortressTabs())
 	svc.ServePhonePages(server.Handler())

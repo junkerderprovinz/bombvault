@@ -107,6 +107,7 @@ func newInstance(t *testing.T, name, appKey string) *instance {
 	// An instance without a name would otherwise go by the name of whichever
 	// machine runs the test.
 	svc.hostName = func() (string, error) { return "", errors.New("no host name") }
+	t.Cleanup(svc.passwordKeyWork.Wait)
 	t.Cleanup(svc.StopGroup)
 	t.Cleanup(svc.CloseFortress)
 	h := NewHandler(cfg, st, nil, svc, nil, nil)

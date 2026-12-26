@@ -266,6 +266,7 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 		_ = core.Close()
 		return nil, fmt.Errorf("open the sign-in: %w", err)
 	}
+	svc.StartPasswordKeys()
 	handler.SetProgress(core.Progress)
 	media := rescueMedia(paths.DataDir)
 	routes := media.Handler(http.NotFoundHandler())

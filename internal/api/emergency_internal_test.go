@@ -201,8 +201,8 @@ func TestAKeyThatOpensNothingIsNotTakenOver(t *testing.T) {
 	if res, _ := f.emergency("POST", "/api/emergency/read", map[string]any{"kit": mistyped}); res["code"] != "kit-key-broken" {
 		t.Fatalf("a mistyped kit: %v", res)
 	}
-	if res, _ := f.emergency("POST", "/api/emergency/read", map[string]any{"key": "not a key"}); res["code"] != "emergency-key" {
-		t.Fatalf("a typed key of the wrong shape: %v", res)
+	if res, _ := f.emergency("POST", "/api/emergency/read", map[string]any{"key": " "}); res["code"] != "emergency-key" {
+		t.Fatalf("a blank key: %v", res)
 	}
 	if _, found := f.adoptedRow(); found {
 		t.Fatal("a refused emergency stored a key")

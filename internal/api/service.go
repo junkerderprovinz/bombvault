@@ -328,6 +328,12 @@ type Service struct {
 	rcloneConfMu sync.Mutex
 	// exportLockMu keeps the changes of the file that locks the exports apart.
 	exportLockMu sync.Mutex
+	// passwordKeyMu lets one change of the keys of the login password run at a
+	// time, passwordKeyWork counts the ones under way, and passwordsHeard tells
+	// one whether a newer password came in.
+	passwordKeyMu   sync.Mutex
+	passwordKeyWork sync.WaitGroup
+	passwordsHeard  atomic.Int64
 	// restingSignIns holds the rclone remotes whose sign-in was refused.
 	restingSignIns restingRemotes
 	// drafts holds what rclone learned about a destination being set up.
@@ -4754,11 +4760,13 @@ func (s *Service) sampleLater(ctx context.Context, domain, source string) {
 	})
 }
 
-// WaitForSamples returns once every sample started in the background has
-// ended. They write to the store when they end, so the store has to stay open
-// until then. BeginShutdown ends them early.
+// WaitForSamples returns once every sample and every change of the login
+// password's keys started in the background has ended. They write to the store
+// when they end, so the store has to stay open until then. BeginShutdown ends
+// them early.
 func (s *Service) WaitForSamples() {
 	s.samples.Wait()
+	s.passwordKeyWork.Wait()
 }
 
 // statsLocalTimeout and statsRemoteTimeout bound one background size sample,
@@ -6364,6 +6372,9 @@ func (s *Service) ensureRepo(ctx context.Context, repo string, mode restic.Mode)
 			return true, nil
 		}
 		return false, fmt.Errorf("init repo: %w", err)
+	}
+	if err := s.store.ForgetPasswordKey(repo); err != nil {
+		log.Printf("api: a new repository still counts as opened by the login password: %v", err)
 	}
 	// Mark it established only once the repo verifiably opens, so the
 	// not-mounted guard can only trip on a location that held a repo.

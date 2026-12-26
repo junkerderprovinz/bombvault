@@ -7,10 +7,12 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 )
 
-// RepoMode is a repository and the mode restic opens it with.
+// RepoMode is a repository and the mode restic opens it with. AppendOnly says
+// a switch in the settings promises that nothing there is ever deleted.
 type RepoMode struct {
-	Repo string
-	Mode restic.Mode
+	Repo       string
+	Mode       restic.Mode
+	AppendOnly bool
 }
 
 // OwnRepos lists the repositories the runs of this instance write to, each
@@ -23,16 +25,17 @@ func (s *Service) OwnRepos() ([]RepoMode, error) {
 		return nil, fmt.Errorf("read settings: %w", err)
 	}
 	var out []RepoMode
-	seen := map[string]bool{}
-	add := func(loc string, mode restic.Mode) {
-		if seen[loc] {
+	seen := map[string]int{}
+	add := func(loc string, mode restic.Mode, appendOnly bool) {
+		if at, ok := seen[loc]; ok {
+			out[at].AppendOnly = out[at].AppendOnly || appendOnly
 			return
 		}
-		seen[loc] = true
+		seen[loc] = len(out)
 		if mode.Sharing == restic.SharingNone {
 			mode.Sharing = s.sharingAt(loc)
 		}
-		out = append(out, RepoMode{Repo: loc, Mode: mode})
+		out = append(out, RepoMode{Repo: loc, Mode: mode, AppendOnly: appendOnly})
 	}
 	for _, domain := range offsiteConfigDomains {
 		if !s.offers(domain) {
@@ -44,7 +47,7 @@ func (s *Service) OwnRepos() ([]RepoMode, error) {
 			continue
 		}
 		for _, r := range repos {
-			add(r.Loc, s.primaryModeFor(settings, domain, r.Loc))
+			add(r.Loc, s.primaryModeFor(settings, domain, r.Loc), s.primaryIsImmutable(domain, r.Loc))
 		}
 	}
 	targets, err := s.store.ListOffsiteTargets()
@@ -56,7 +59,7 @@ func (s *Service) OwnRepos() ([]RepoMode, error) {
 			continue
 		}
 		if loc, err := s.resolveRepo(t.Repo); err == nil {
-			add(loc, s.offsiteModeForTarget(settings, t))
+			add(loc, s.offsiteModeForTarget(settings, t), t.Immutable)
 		}
 	}
 	return out, nil

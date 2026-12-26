@@ -351,6 +351,7 @@ var keyRoutes = []string{
 	"POST /api/shared-repo/joins/m1/allow",
 	"POST /api/offsite/group-receivers/m1/login",
 	"POST /api/encryption/codes",
+	"POST /api/encryption/password-key",
 }
 
 func (in *instance) doRoute(t *testing.T, route string) (int, map[string]any) {

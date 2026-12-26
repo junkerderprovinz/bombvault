@@ -409,18 +409,16 @@ func TestOpenForeignIsReadOnly(t *testing.T) {
 	}
 }
 
-// TestOpenForeignValidation pins the boundary guards: the key must be exactly
-// 64 lowercase hex BEFORE anything touches the engine (restickey.Derive panics
-// on non-hex input), the location must be non-empty, and a repo that opens
-// with neither mode yields the clear wrong-key/not-a-repo error after exactly
-// the two read probes.
+// TestOpenForeignValidation pins the boundary guards: something must be typed
+// and the location must be non-empty before anything touches the engine, and a
+// repo that opens with neither mode yields the clear wrong-key/not-a-repo error
+// after exactly the two read probes.
 func TestOpenForeignValidation(t *testing.T) {
-	badKeys := []string{"", "short", strings.Repeat("AB", 32), strings.Repeat("g", 64)}
-	for _, key := range badKeys {
+	for _, key := range []string{"", "  "} {
 		eng := &foreignRecordingEngine{}
 		s := newForeignTestService(t, eng)
-		if _, _, err := s.OpenForeign(context.Background(), "backups/other", key, nil); err == nil || !strings.Contains(err.Error(), "64 lowercase hex") {
-			t.Fatalf("key %q: want the key-shape error, got %v", key, err)
+		if _, _, err := s.OpenForeign(context.Background(), "backups/other", key, nil); !errors.Is(err, errEmergencyKey) {
+			t.Fatalf("key %q: %v, want %v", key, err, errEmergencyKey)
 		}
 		if len(eng.calls) != 0 {
 			t.Fatalf("key %q: validation must precede any engine call, got %v", key, eng.calls)

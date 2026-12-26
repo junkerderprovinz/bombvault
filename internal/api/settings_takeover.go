@@ -169,7 +169,7 @@ func (s *Service) takeOverStagedSettings(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	if err := store.DropTriggersAndViews(db); err != nil {
+	if err := errors.Join(store.DropTriggersAndViews(db), store.DoubtPasswordKeys(db)); err != nil {
 		_ = db.Close()
 		return err
 	}
