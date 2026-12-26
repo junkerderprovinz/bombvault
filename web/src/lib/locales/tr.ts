@@ -1057,7 +1057,7 @@ const tr: Partial<Translations> = {
   "recovery.why": "Şifreleme açıkken APP_KEY her yedeğin ana parolasıdır. Çalışan bir BombVault konteyneri olmadan bile geri yükleyebilmek için bir kurtarma kiti indir (anahtar, türetilen restic parolası, depo konumları ve elle geri yükleme adımları). Çevrimdışı ve güvenli bir yerde sakla.",
   "recovery.rowHint": "Yedeklerini başka bir sunucuda açmak için gereken her şey bunun içindedir. Bir kopyasını başka bir yerde sakla.",
   "recovery.nagTitle": "Kurtarma kitini sakla",
-  "recovery.nagBody": "Kit olmadan tam kayıptan sonra şifrelenmiş yedeklerine ulaşamazsın.",
+  "recovery.nagBody": "Kit ile tam kayıptan sonra şifrelenmiş yedeklerine yeniden ulaşırsın.",
   "recovery.stored": "Güvenle sakladım",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4727,6 +4727,7 @@ const tr: Partial<Translations> = {
   "passwordKey.all": "Parolan tüm hedefleri açıyor.",
   "passwordKey.noPassword": "Henüz bir parolan yok. “Giriş” bölümünde bir parola belirle, yedeklerini de açsın.",
   "passwordKey.short": "Parolan yedeklerini açmak için çok kısa. En az 12 karakterli bir parolayla değiştir.",
+  "passwordKey.adding": "BombVault şu anda parolanı oraya ekliyor: {places}.",
   "passwordKey.waiting": "Parolan şu hedefleri henüz açmıyor: {places}. Bir kez yaz, BombVault onu oraya eklesin.",
   "passwordKey.waitingSignIn": "Parolan şu hedefleri henüz açmıyor: {places}. Bir kez çıkış yapıp yeniden giriş yap, BombVault onu oraya eklesin.",
   "passwordKey.older": "BombVault'un hiçbir şey silemediği şu hedefleri eski bir parola da hâlâ açıyor: {places}.",
@@ -6561,7 +6562,7 @@ const tr: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Henüz hiçbiri ayarlanmadı",
   "autoBackupCard.scheduleOff": "Zamanlama yok",
   "autoBackupCard.kitTitle": "Kurtarma kiti ile korunuyor",
-  "autoBackupCard.kitLine": "Kit olmadan BombVault'un kendi yedeği yeni bir sunucuda açılamaz.",
+  "autoBackupCard.kitLine": "Kit, BombVault'un kendi yedeğini yeni bir sunucuda açar.",
   "autoBackupCard.emergency": "Acil durum sihirbazına",
   "renameSides.sideOld": "Önceki kayıt",
   "renameSides.sideNew": "Geçerli kayıt",

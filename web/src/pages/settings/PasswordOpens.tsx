@@ -48,6 +48,7 @@ export function PasswordOpensRows({
   };
   const canType = !!me?.password && !me.twoFactor;
   const waiting = line("waiting", canType ? LINE.waiting : "passwordKey.waitingSignIn");
+  const adding = state.busy ? placesIn("waiting") : null;
   const older = line("older");
   const removal = line("removal");
   const missing = !state.on || !me ? null : !me.password ? t("passwordKey.noPassword") : state.tooShort ? t("passwordKey.short") : null;
@@ -71,6 +72,7 @@ export function PasswordOpensRows({
       </FieldRow>
       {missing && <Notice tone="warn">{missing}</Notice>}
       {complete && <Notice tone="ok">{t("passwordKey.all")}</Notice>}
+      {adding && <Notice tone="neutral">{t("passwordKey.adding").replace("{places}", () => adding)}</Notice>}
       {waiting && !asking && (
         <Notice
           tone="warn"

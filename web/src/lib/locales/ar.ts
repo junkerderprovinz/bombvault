@@ -1057,8 +1057,7 @@ const ar: Partial<Translations> = {
     "مع تفعيل التشفير، يكون APP_KEY هو السر الرئيسي لكل نسخة احتياطية. يُرجى تنزيل حقيبة استعادة (المفتاح، وكلمة مرور restic المشتقة، ومواقع المستودعات، وخطوات الاستعادة اليدوية) لإتاحة الاستعادة حتى بدون container يعمل لـ BombVault، وحفظها بأمان وبدون اتصال.",
   "recovery.rowHint": "فيها كل ما يلزم لفتح نسخك الاحتياطية على خادم آخر. احتفظ بنسخة منها في مكان آخر.",
   "recovery.nagTitle": "حفظ حقيبة الاستعادة",
-  "recovery.nagBody":
-    "من دون حقيبة الاستعادة يتعذّر الوصول إلى النسخ الاحتياطية المشفّرة بعد فقدان كامل.",
+  "recovery.nagBody": "بحقيبة الاسترداد تصل من جديد إلى نسخك الاحتياطية المشفّرة بعد فقدان كامل.",
   "recovery.stored": "حفظتها بأمان",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4728,6 +4727,7 @@ const ar: Partial<Translations> = {
   "passwordKey.all": "كلمة مرورك تفتح كل الوجهات.",
   "passwordKey.noPassword": "لم تعيّن كلمة مرور بعد. عيّن واحدة ضمن «تسجيل الدخول» وستفتح نسخك الاحتياطية أيضًا.",
   "passwordKey.short": "كلمة مرورك أقصر من أن تفتح نسخك الاحتياطية. غيّرها إلى كلمة من 12 حرفًا على الأقل.",
+  "passwordKey.adding": "يضيف BombVault كلمة مرورك هناك الآن: {places}.",
   "passwordKey.waiting": "لا تفتح كلمة مرورك هذه الوجهات بعد: {places}. اكتبها مرة واحدة وسيضيفها BombVault هناك.",
   "passwordKey.waitingSignIn": "لا تفتح كلمة مرورك هذه الوجهات بعد: {places}. سجّل الخروج ثم الدخول مرة واحدة وسيضيفها BombVault هناك.",
   "passwordKey.older": "ما زالت كلمة مرور أقدم تفتح هذه الوجهات أيضًا، لأنها لا تسمح لـ BombVault بحذف أي شيء: {places}.",
@@ -6563,7 +6563,7 @@ const ar: Partial<Translations> = {
   "autoBackupCard.noPlaces": "لم يُعدّ أي شيء بعد",
   "autoBackupCard.scheduleOff": "بلا جدول زمني",
   "autoBackupCard.kitTitle": "محمي بحقيبة الاستعادة",
-  "autoBackupCard.kitLine": "من دون الحقيبة لا يمكن فتح النسخة الاحتياطية الذاتية على خادم جديد.",
+  "autoBackupCard.kitLine": "تفتح الحقيبة النسخة الاحتياطية الذاتية على خادم جديد.",
   "autoBackupCard.emergency": "إلى معالج الطوارئ",
   "renameSides.sideOld": "المدخل السابق",
   "renameSides.sideNew": "المدخل الحالي",

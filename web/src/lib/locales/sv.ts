@@ -1057,7 +1057,7 @@ const sv: Partial<Translations> = {
   "recovery.why": "Med kryptering på är din APP_KEY huvudhemligheten för varje säkerhetskopia. Ladda ner ett återställningskit (nyckeln, det härledda restic-lösenordet, arkivplatserna och manuella återställningssteg) så att du kan återställa även utan en körande BombVault-container. Förvara det offline och säkert.",
   "recovery.rowHint": "Det innehåller allt du behöver för att öppna dina säkerhetskopior på en annan server. Ha en kopia någon annanstans.",
   "recovery.nagTitle": "Spara ditt återställningskit",
-  "recovery.nagBody": "Utan kitet kommer du inte åt dina krypterade säkerhetskopior efter en total förlust.",
+  "recovery.nagBody": "Med kitet kommer du åt dina krypterade säkerhetskopior igen efter en total förlust.",
   "recovery.stored": "Jag har förvarat det säkert",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4727,6 +4727,7 @@ const sv: Partial<Translations> = {
   "passwordKey.all": "Ditt lösenord öppnar alla mål.",
   "passwordKey.noPassword": "Du har inget lösenord än. Välj ett under Inloggning, så öppnar det dina säkerhetskopior också.",
   "passwordKey.short": "Ditt lösenord är för kort för att öppna dina säkerhetskopior. Byt till ett med minst 12 tecken.",
+  "passwordKey.adding": "BombVault lägger till ditt lösenord där just nu: {places}.",
   "passwordKey.waiting": "Ditt lösenord öppnar inte de här målen än: {places}. Skriv in det en gång, så lägger BombVault till det där.",
   "passwordKey.waitingSignIn": "Ditt lösenord öppnar inte de här målen än: {places}. Logga ut och in igen en gång, så lägger BombVault till det där.",
   "passwordKey.older": "Ett äldre lösenord öppnar också fortfarande de här målen, eftersom BombVault inte får radera något där: {places}.",
@@ -6561,7 +6562,7 @@ const sv: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Inget inställt ännu",
   "autoBackupCard.scheduleOff": "Inget schema",
   "autoBackupCard.kitTitle": "Skyddad av återställningskitet",
-  "autoBackupCard.kitLine": "Utan kitet går BombVaults egen säkerhetskopia inte att öppna på en ny server.",
+  "autoBackupCard.kitLine": "Kitet öppnar BombVaults egen säkerhetskopia på en ny server.",
   "autoBackupCard.emergency": "Till nödguiden",
   "renameSides.sideOld": "Föregående post",
   "renameSides.sideNew": "Aktuell post",

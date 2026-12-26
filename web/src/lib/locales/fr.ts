@@ -1057,7 +1057,7 @@ const fr: Partial<Translations> = {
   "recovery.why": "Avec le chiffrement activé, votre APP_KEY est le secret maître de chaque sauvegarde. Téléchargez un kit de récupération (la clé, le mot de passe restic dérivé, les emplacements des dépôts et les étapes de restauration manuelle) afin de pouvoir restaurer même sans conteneur BombVault en fonctionnement. Conservez-le hors ligne et en lieu sûr.",
   "recovery.rowHint": "Il contient tout ce qu'il vous faut pour ouvrir vos sauvegardes sur un autre serveur. Gardez-en une copie ailleurs.",
   "recovery.nagTitle": "Sauvegardez votre kit de récupération",
-  "recovery.nagBody": "Sans le kit, vous ne pouvez plus accéder à vos sauvegardes chiffrées après une perte totale.",
+  "recovery.nagBody": "Avec le kit, vous accédez de nouveau à vos sauvegardes chiffrées après une perte totale.",
   "recovery.stored": "Je l'ai conservé en lieu sûr",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4727,6 +4727,7 @@ const fr: Partial<Translations> = {
   "passwordKey.all": "Votre mot de passe ouvre toutes les destinations.",
   "passwordKey.noPassword": "Vous n'avez pas encore défini de mot de passe. Définissez-en un sous Connexion et il ouvrira aussi vos sauvegardes.",
   "passwordKey.short": "Votre mot de passe est trop court pour ouvrir vos sauvegardes. Remplacez-le par un mot de passe d'au moins 12 caractères.",
+  "passwordKey.adding": "BombVault y ajoute votre mot de passe en ce moment : {places}.",
   "passwordKey.waiting": "Votre mot de passe n'ouvre pas encore ces destinations : {places}. Saisissez-le une fois et BombVault l'y ajoutera.",
   "passwordKey.waitingSignIn": "Votre mot de passe n'ouvre pas encore ces destinations : {places}. Déconnectez-vous et reconnectez-vous une fois, et BombVault l'y ajoutera.",
   "passwordKey.older": "Un ancien mot de passe ouvre encore aussi ces destinations, car elles ne laissent BombVault rien supprimer : {places}.",
@@ -6562,7 +6563,7 @@ const fr: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Rien de configuré pour l'instant",
   "autoBackupCard.scheduleOff": "Aucun planning",
   "autoBackupCard.kitTitle": "Protégé par le kit de récupération",
-  "autoBackupCard.kitLine": "Sans le kit, la sauvegarde de BombVault lui-même ne s'ouvre pas sur un nouveau serveur.",
+  "autoBackupCard.kitLine": "Le kit ouvre la sauvegarde de BombVault lui-même sur un nouveau serveur.",
   "autoBackupCard.emergency": "Vers l'assistant d'urgence",
   "renameSides.sideOld": "Entrée précédente",
   "renameSides.sideNew": "Entrée actuelle",

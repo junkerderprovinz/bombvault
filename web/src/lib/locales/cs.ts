@@ -1055,7 +1055,7 @@ const cs: Partial<Translations> = {
   "recovery.why": "Se zapnutým šifrováním je tvůj APP_KEY hlavním tajemstvím pro každou zálohu. Stáhni si sadu pro obnovu (klíč, odvozené heslo restic, umístění repozitářů a ruční kroky obnovy), abys mohl obnovit i bez běžícího kontejneru BombVault. Ulož ji offline a bezpečně.",
   "recovery.rowHint": "Je v ní všechno, co potřebuješ k otevření svých záloh na jiném serveru. Uschovej si kopii někde jinde.",
   "recovery.nagTitle": "Ulož si sadu pro obnovu",
-  "recovery.nagBody": "Bez sady pro obnovu se po úplné ztrátě nedostaneš k šifrovaným zálohám.",
+  "recovery.nagBody": "Se sadou pro obnovu se po úplné ztrátě zase dostaneš k šifrovaným zálohám.",
   "recovery.stored": "Uložil jsem ji bezpečně",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4725,6 +4725,7 @@ const cs: Partial<Translations> = {
   "passwordKey.all": "Tvoje heslo otevírá všechny cíle.",
   "passwordKey.noPassword": "Ještě nemáš nastavené heslo. Nastav si ho v části Přihlašování a otevře i tvoje zálohy.",
   "passwordKey.short": "Tvoje heslo je na otevírání záloh příliš krátké. Změň ho na takové, které má aspoň 12 znaků.",
+  "passwordKey.adding": "BombVault tam právě přidává tvoje heslo: {places}.",
   "passwordKey.waiting": "Tyto cíle tvoje heslo zatím neotevírá: {places}. Zadej ho jednou a BombVault ho tam přidá.",
   "passwordKey.waitingSignIn": "Tyto cíle tvoje heslo zatím neotevírá: {places}. Jednou se odhlas a znovu přihlas a BombVault ho tam přidá.",
   "passwordKey.older": "Tyto cíle pořád otevírá i starší heslo, protože na nich BombVault nesmí nic mazat: {places}.",
@@ -6560,7 +6561,7 @@ const cs: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Zatím žádné nastavené",
   "autoBackupCard.scheduleOff": "Bez plánu",
   "autoBackupCard.kitTitle": "Chráněno sadou pro obnovu",
-  "autoBackupCard.kitLine": "Bez sady nelze zálohu samotného BombVaultu otevřít na novém serveru.",
+  "autoBackupCard.kitLine": "Sada otevře zálohu samotného BombVaultu na novém serveru.",
   "autoBackupCard.emergency": "K nouzovému průvodci",
   "renameSides.sideOld": "Předchozí položka",
   "renameSides.sideNew": "Aktuální položka",

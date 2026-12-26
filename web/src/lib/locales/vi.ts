@@ -1048,7 +1048,7 @@ const vi: Partial<Translations> = {
   "recovery.why": "Khi bật mã hóa, APP_KEY của bạn là khóa bí mật chính cho mọi bản sao lưu. Hãy tải bộ khôi phục (khóa, mật khẩu restic dẫn xuất, vị trí kho và các bước khôi phục thủ công) để có thể khôi phục ngay cả khi không có container BombVault đang chạy. Lưu trữ nó ngoại tuyến và an toàn.",
   "recovery.rowHint": "Trong đó có mọi thứ bạn cần để mở bản sao lưu trên một máy chủ khác. Hãy giữ một bản ở nơi khác.",
   "recovery.nagTitle": "Lưu bộ khôi phục của bạn",
-  "recovery.nagBody": "Không có bộ khôi phục, bạn sẽ không truy cập được các bản sao lưu đã mã hóa sau khi mất toàn bộ.",
+  "recovery.nagBody": "Có bộ khôi phục, bạn lại truy cập được các bản sao lưu đã mã hóa sau khi mất toàn bộ.",
   "recovery.stored": "Tôi đã cất giữ an toàn",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4718,6 +4718,7 @@ const vi: Partial<Translations> = {
   "passwordKey.all": "Mật khẩu của bạn mở được mọi đích sao lưu.",
   "passwordKey.noPassword": "Bạn chưa đặt mật khẩu. Hãy đặt mật khẩu trong mục “Đăng nhập”, nó cũng sẽ mở được các bản sao lưu của bạn.",
   "passwordKey.short": "Mật khẩu của bạn quá ngắn để mở bản sao lưu. Hãy đổi sang mật khẩu có ít nhất 12 ký tự.",
+  "passwordKey.adding": "BombVault đang thêm mật khẩu của bạn vào đó: {places}.",
   "passwordKey.waiting": "Mật khẩu của bạn chưa mở được các đích sao lưu này: {places}. Hãy nhập mật khẩu một lần, BombVault sẽ thêm vào đó.",
   "passwordKey.waitingSignIn": "Mật khẩu của bạn chưa mở được các đích sao lưu này: {places}. Hãy đăng xuất rồi đăng nhập lại một lần, BombVault sẽ thêm mật khẩu vào đó.",
   "passwordKey.older": "Một mật khẩu cũ hơn cũng vẫn mở được các đích sao lưu này, vì BombVault không được phép xóa gì ở đó: {places}.",
@@ -6552,7 +6553,7 @@ const vi: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Chưa thiết lập gì",
   "autoBackupCard.scheduleOff": "Không có lịch trình",
   "autoBackupCard.kitTitle": "Được bảo vệ bằng bộ khôi phục",
-  "autoBackupCard.kitLine": "Không có bộ khôi phục, bản sao lưu của chính BombVault không thể mở trên máy chủ mới.",
+  "autoBackupCard.kitLine": "Bộ khôi phục mở được bản sao lưu của chính BombVault trên máy chủ mới.",
   "autoBackupCard.emergency": "Đến trình hướng dẫn khẩn cấp",
   "renameSides.sideOld": "Mục trước",
   "renameSides.sideNew": "Mục hiện tại",

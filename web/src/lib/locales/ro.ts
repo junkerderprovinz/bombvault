@@ -1042,8 +1042,7 @@ const ro: Partial<Translations> = {
     "Cu criptarea activată, APP_KEY este secretul principal pentru fiecare copie de rezervă. Descarcă un kit de recuperare (cheia, parola restic derivată, locațiile depozitelor și pașii de restaurare manuală) ca să poți restaura chiar și fără un container BombVault în execuție. Păstrează-l offline și în siguranță.",
   "recovery.rowHint": "Conține tot ce îți trebuie ca să deschizi copiile de rezervă pe alt server. Păstrează o copie în alt loc.",
   "recovery.nagTitle": "Salvează-ți kitul de recuperare",
-  "recovery.nagBody":
-    "Fără kit nu poți ajunge la copiile de rezervă criptate după o pierdere totală.",
+  "recovery.nagBody": "Cu kitul ajungi din nou la copiile tale de rezervă criptate după o pierdere totală.",
   "recovery.stored": "L-am păstrat în siguranță",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4728,6 +4727,7 @@ const ro: Partial<Translations> = {
   "passwordKey.all": "Parola ta deschide toate destinațiile.",
   "passwordKey.noPassword": "Încă nu ai o parolă. Setează una la „Conectare” și îți va deschide și copiile de rezervă.",
   "passwordKey.short": "Parola ta e prea scurtă ca să deschidă copiile de rezervă. Schimb-o cu una de cel puțin 12 caractere.",
+  "passwordKey.adding": "BombVault adaugă chiar acum parola ta acolo: {places}.",
   "passwordKey.waiting": "Parola ta nu deschide încă aceste destinații: {places}. Introdu-o o dată, iar BombVault o adaugă acolo.",
   "passwordKey.waitingSignIn": "Parola ta nu deschide încă aceste destinații: {places}. Deconectează-te și conectează-te din nou o dată, iar BombVault o adaugă acolo.",
   "passwordKey.older": "Și o parolă mai veche deschide încă aceste destinații, pentru că BombVault nu are voie să șteargă nimic acolo: {places}.",
@@ -6563,7 +6563,7 @@ const ro: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Încă nu este configurată nicio destinație",
   "autoBackupCard.scheduleOff": "Fără programare",
   "autoBackupCard.kitTitle": "Protejat de kitul de recuperare",
-  "autoBackupCard.kitLine": "Fără kit, copia de rezervă a BombVault însuși nu poate fi deschisă pe un server nou.",
+  "autoBackupCard.kitLine": "Kitul deschide copia de rezervă a BombVault însuși pe un server nou.",
   "autoBackupCard.emergency": "Către asistentul de urgență",
   "renameSides.sideOld": "Intrarea anterioară",
   "renameSides.sideNew": "Intrarea curentă",

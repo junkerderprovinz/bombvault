@@ -1057,8 +1057,7 @@ const hu: Partial<Translations> = {
     "Bekapcsolt titkosítás mellett az APP_KEY az összes mentés mesterkulcsa. Tölts le egy helyreállítási csomagot (a kulcs, a származtatott restic jelszó, a tároló helyei és a kézi visszaállítási lépések), hogy futó BombVault konténer nélkül is vissza tudj állítani. Tárold offline és biztonságosan.",
   "recovery.rowHint": "Minden benne van, amivel egy másik szerveren megnyithatod a mentéseidet. Tarts egy másolatot máshol is.",
   "recovery.nagTitle": "Mentsd el a helyreállítási csomagot",
-  "recovery.nagBody":
-    "A csomag nélkül teljes adatvesztés után nem éred el a titkosított mentéseidet.",
+  "recovery.nagBody": "A csomaggal teljes adatvesztés után is újra hozzáférsz a titkosított mentéseidhez.",
   "recovery.stored": "Biztonságosan eltároltam",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4728,6 +4727,7 @@ const hu: Partial<Translations> = {
   "passwordKey.all": "A jelszavad minden célt megnyit.",
   "passwordKey.noPassword": "Még nem állítottál be jelszót. Állíts be egyet a Bejelentkezés alatt, és az a mentéseidet is megnyitja.",
   "passwordKey.short": "A jelszavad túl rövid ahhoz, hogy megnyissa a mentéseidet. Cseréld le egy legalább 12 karakteresre.",
+  "passwordKey.adding": "A BombVault épp most adja hozzá ott a jelszavadat: {places}.",
   "passwordKey.waiting": "A jelszavad ezeket a célokat még nem nyitja meg: {places}. Írd be egyszer, és a BombVault hozzáadja ott is.",
   "passwordKey.waitingSignIn": "A jelszavad ezeket a célokat még nem nyitja meg: {places}. Jelentkezz ki, majd újra be egyszer, és a BombVault hozzáadja ott is.",
   "passwordKey.older": "Ezeket a célokat egy régebbi jelszó is megnyitja még, mert nem engedik, hogy a BombVault bármit töröljön: {places}.",
@@ -6562,7 +6562,7 @@ const hu: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Még nincs egy sem beállítva",
   "autoBackupCard.scheduleOff": "Nincs ütemezés",
   "autoBackupCard.kitTitle": "A helyreállítási csomag védi",
-  "autoBackupCard.kitLine": "A csomag nélkül a BombVault saját mentése nem nyitható meg új szerveren.",
+  "autoBackupCard.kitLine": "A csomag megnyitja a BombVault saját mentését egy új szerveren.",
   "autoBackupCard.emergency": "A vészvarázslóhoz",
   "renameSides.sideOld": "Előző bejegyzés",
   "renameSides.sideNew": "Jelenlegi bejegyzés",

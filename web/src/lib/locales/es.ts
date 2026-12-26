@@ -1065,7 +1065,7 @@ const es: Partial<Translations> = {
   "recovery.why": "Con el cifrado activado, tu APP_KEY es el secreto maestro de cada copia. Descarga un kit de recuperación (la clave, la contraseña restic derivada, las ubicaciones de los repositorios y los pasos de restauración manual) para poder restaurar incluso sin un contenedor BombVault en ejecución. Guárdalo sin conexión y de forma segura.",
   "recovery.rowHint": "Contiene todo lo que necesitas para abrir tus copias en otro servidor. Guarda una copia en otro sitio.",
   "recovery.nagTitle": "Guarda tu kit de recuperación",
-  "recovery.nagBody": "Sin el kit no podrás acceder a tus copias cifradas tras una pérdida total.",
+  "recovery.nagBody": "Con el kit vuelves a acceder a tus copias cifradas tras una pérdida total.",
   "recovery.stored": "Lo he guardado de forma segura",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4725,6 +4725,7 @@ const es: Partial<Translations> = {
   "passwordKey.all": "Tu contraseña abre todos los destinos.",
   "passwordKey.noPassword": "Aún no has puesto una contraseña. Pon una en Inicio de sesión y también abrirá tus copias.",
   "passwordKey.short": "Tu contraseña es demasiado corta para abrir tus copias. Cámbiala por una de al menos 12 caracteres.",
+  "passwordKey.adding": "BombVault está añadiendo tu contraseña allí ahora mismo: {places}.",
   "passwordKey.waiting": "Tu contraseña aún no abre estos destinos: {places}. Escríbela una vez y BombVault la añadirá allí.",
   "passwordKey.waitingSignIn": "Tu contraseña aún no abre estos destinos: {places}. Cierra sesión y vuelve a entrar una vez, y BombVault la añadirá allí.",
   "passwordKey.older": "Una contraseña anterior también sigue abriendo estos destinos, porque no dejan que BombVault borre nada: {places}.",
@@ -6560,7 +6561,7 @@ const es: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Aún no hay ninguno",
   "autoBackupCard.scheduleOff": "Sin calendario",
   "autoBackupCard.kitTitle": "Protegido por el kit de recuperación",
-  "autoBackupCard.kitLine": "Sin el kit, la copia del propio BombVault no se puede abrir en un servidor nuevo.",
+  "autoBackupCard.kitLine": "El kit abre la copia del propio BombVault en un servidor nuevo.",
   "autoBackupCard.emergency": "Al asistente de emergencia",
   "renameSides.sideOld": "Entrada anterior",
   "renameSides.sideNew": "Entrada actual",

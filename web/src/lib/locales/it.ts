@@ -1057,7 +1057,7 @@ const it: Partial<Translations> = {
   "recovery.why": "Con la crittografia attiva, la tua APP_KEY è il segreto principale di ogni backup. Scarica un kit di ripristino (la chiave, la password restic derivata, le posizioni dei repository e i passi di ripristino manuale) così puoi ripristinare anche senza un container BombVault in esecuzione. Conservalo offline e in modo sicuro.",
   "recovery.rowHint": "Contiene tutto ciò che ti serve per aprire i tuoi backup su un altro server. Tieni una copia altrove.",
   "recovery.nagTitle": "Salva il tuo kit di ripristino",
-  "recovery.nagBody": "Senza il kit non puoi accedere ai tuoi backup crittografati dopo una perdita totale.",
+  "recovery.nagBody": "Con il kit accedi di nuovo ai tuoi backup crittografati dopo una perdita totale.",
   "recovery.stored": "L'ho conservato in modo sicuro",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4727,6 +4727,7 @@ const it: Partial<Translations> = {
   "passwordKey.all": "La tua password apre tutte le destinazioni.",
   "passwordKey.noPassword": "Non hai ancora impostato una password. Impostane una in Accesso e aprirà anche i tuoi backup.",
   "passwordKey.short": "La tua password è troppo corta per aprire i tuoi backup. Cambiala con una di almeno 12 caratteri.",
+  "passwordKey.adding": "BombVault sta aggiungendo lì la tua password in questo momento: {places}.",
   "passwordKey.waiting": "La tua password non apre ancora queste destinazioni: {places}. Digitala una volta e BombVault la aggiungerà lì.",
   "passwordKey.waitingSignIn": "La tua password non apre ancora queste destinazioni: {places}. Esci e rientra una volta e BombVault la aggiungerà lì.",
   "passwordKey.older": "Anche una password precedente apre ancora queste destinazioni, perché non permettono a BombVault di eliminare nulla: {places}.",
@@ -6561,7 +6562,7 @@ const it: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Ancora nessuna impostata",
   "autoBackupCard.scheduleOff": "Nessun calendario",
   "autoBackupCard.kitTitle": "Protetto dal kit di ripristino",
-  "autoBackupCard.kitLine": "Senza il kit, il backup di BombVault stesso non si apre su un nuovo server.",
+  "autoBackupCard.kitLine": "Il kit apre il backup di BombVault stesso su un nuovo server.",
   "autoBackupCard.emergency": "All'assistente di emergenza",
   "renameSides.sideOld": "Voce precedente",
   "renameSides.sideNew": "Voce attuale",

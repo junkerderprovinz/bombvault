@@ -1048,7 +1048,7 @@ const ja: Partial<Translations> = {
   "recovery.why": "暗号化が有効な場合、APP_KEY はすべてのバックアップのマスターシークレットです。リカバリーキット（鍵、導出された restic パスワード、リポジトリの場所、手動復元手順）をダウンロードしておけば、BombVault コンテナが稼働していなくても復元できます。オフラインで安全に保管してください。",
   "recovery.rowHint": "別のサーバーでバックアップを開くために必要なものがすべて入っています。コピーを別の場所に保管してください。",
   "recovery.nagTitle": "リカバリーキットを保存してください",
-  "recovery.nagBody": "リカバリーキットがないと、全損のあとに暗号化されたバックアップへアクセスできません。",
+  "recovery.nagBody": "リカバリーキットがあれば、全損のあとも暗号化されたバックアップに再びアクセスできます。",
   "recovery.stored": "安全に保管しました",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4718,6 +4718,7 @@ const ja: Partial<Translations> = {
   "passwordKey.all": "すべての保存先をあなたのパスワードで開けます。",
   "passwordKey.noPassword": "パスワードがまだ設定されていません。「ログイン」で設定すると、バックアップもそのパスワードで開けるようになります。",
   "passwordKey.short": "パスワードが短すぎるため、バックアップを開くのには使えません。12 文字以上のものに変更してください。",
+  "passwordKey.adding": "BombVault が次の保存先にパスワードを追加しています: {places}。",
   "passwordKey.waiting": "次の保存先は、まだあなたのパスワードでは開けません: {places}。パスワードを一度入力すると、BombVault がそこに追加します。",
   "passwordKey.waitingSignIn": "次の保存先は、まだあなたのパスワードでは開けません: {places}。一度ログアウトしてログインし直すと、BombVault がそこに追加します。",
   "passwordKey.older": "次の保存先では BombVault が何も削除できないため、以前のパスワードでもまだ開けます: {places}。",
@@ -6552,7 +6553,7 @@ const ja: Partial<Translations> = {
   "autoBackupCard.noPlaces": "まだ設定されていません",
   "autoBackupCard.scheduleOff": "スケジュールなし",
   "autoBackupCard.kitTitle": "リカバリーキットで保護されています",
-  "autoBackupCard.kitLine": "キットがないと、BombVault 自身のバックアップは新しいサーバーで開けません。",
+  "autoBackupCard.kitLine": "このキットで、BombVault 自身のバックアップを新しいサーバーで開けます。",
   "autoBackupCard.emergency": "緊急ウィザードへ",
   "renameSides.sideOld": "前のエントリ",
   "renameSides.sideNew": "現在のエントリ",

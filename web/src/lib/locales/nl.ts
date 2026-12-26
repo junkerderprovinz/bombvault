@@ -1041,7 +1041,7 @@ const nl: Partial<Translations> = {
   "recovery.why": "Met versleuteling aan is je APP_KEY het hoofdgeheim voor elke back-up. Download een herstelkit (de sleutel, het afgeleide restic-wachtwoord, de repo-locaties en handmatige herstelstappen) zodat je ook zonder een draaiende BombVault-container kunt herstellen. Bewaar hem offline en veilig.",
   "recovery.rowHint": "Hierin staat alles wat je nodig hebt om je back-ups op een andere server te openen. Bewaar ergens anders een kopie.",
   "recovery.nagTitle": "Bewaar je herstelkit",
-  "recovery.nagBody": "Zonder de kit kom je na een totaal verlies niet bij je versleutelde back-ups.",
+  "recovery.nagBody": "Met de kit kom je na een totaal verlies weer bij je versleutelde back-ups.",
   "recovery.stored": "Ik heb hem veilig bewaard",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4727,6 +4727,7 @@ const nl: Partial<Translations> = {
   "passwordKey.all": "Je wachtwoord opent alle bestemmingen.",
   "passwordKey.noPassword": "Je hebt nog geen wachtwoord. Stel er een in onder Inloggen, dan opent het ook je back-ups.",
   "passwordKey.short": "Je wachtwoord is te kort om je back-ups te openen. Kies er een van minstens 12 tekens.",
+  "passwordKey.adding": "BombVault voegt je wachtwoord daar nu toe: {places}.",
   "passwordKey.waiting": "Deze bestemmingen opent je wachtwoord nog niet: {places}. Typ het één keer in, dan voegt BombVault het daar toe.",
   "passwordKey.waitingSignIn": "Deze bestemmingen opent je wachtwoord nog niet: {places}. Log één keer uit en weer in, dan voegt BombVault het daar toe.",
   "passwordKey.older": "Deze bestemmingen gaan ook nog open met een ouder wachtwoord, omdat BombVault daar niets mag verwijderen: {places}.",
@@ -6562,7 +6563,7 @@ const nl: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Nog niets ingesteld",
   "autoBackupCard.scheduleOff": "Geen planning",
   "autoBackupCard.kitTitle": "Beveiligd met de herstelkit",
-  "autoBackupCard.kitLine": "Zonder de kit kan de back-up van BombVault zelf niet op een nieuwe server worden geopend.",
+  "autoBackupCard.kitLine": "De kit opent de back-up van BombVault zelf op een nieuwe server.",
   "autoBackupCard.emergency": "Naar de noodassistent",
   "renameSides.sideOld": "Vorige invoer",
   "renameSides.sideNew": "Huidige invoer",

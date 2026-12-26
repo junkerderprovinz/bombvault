@@ -1054,7 +1054,7 @@ const no: Partial<Translations> = {
   "recovery.why": "Med kryptering på er APP_KEY hovedhemmeligheten for hver sikkerhetskopi. Last ned et gjenopprettingssett (nøkkelen, det utledede restic-passordet, repo-plasseringer og manuelle gjenopprettingstrinn) så du kan gjenopprette selv uten en kjørende BombVault-kontainer. Oppbevar det offline og sikkert.",
   "recovery.rowHint": "Det inneholder alt du trenger for å åpne sikkerhetskopiene dine på en annen server. Ha en kopi et annet sted.",
   "recovery.nagTitle": "Lagre gjenopprettingssettet ditt",
-  "recovery.nagBody": "Uten settet får du ikke tilgang til de krypterte sikkerhetskopiene dine etter et totalt tap.",
+  "recovery.nagBody": "Med settet får du tilgang til de krypterte sikkerhetskopiene dine igjen etter et totalt tap.",
   "recovery.stored": "Jeg har lagret det trygt",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4727,6 +4727,7 @@ const no: Partial<Translations> = {
   "passwordKey.all": "Passordet ditt åpner alle målene.",
   "passwordKey.noPassword": "Du har ikke noe passord ennå. Velg et under Innlogging, så åpner det sikkerhetskopiene dine også.",
   "passwordKey.short": "Passordet ditt er for kort til å åpne sikkerhetskopiene dine. Bytt til et på minst 12 tegn.",
+  "passwordKey.adding": "BombVault legger til passordet ditt der akkurat nå: {places}.",
   "passwordKey.waiting": "Passordet ditt åpner ikke disse målene ennå: {places}. Skriv det inn én gang, så legger BombVault det til der.",
   "passwordKey.waitingSignIn": "Passordet ditt åpner ikke disse målene ennå: {places}. Logg ut og inn igjen én gang, så legger BombVault det til der.",
   "passwordKey.older": "Et eldre passord åpner også fortsatt disse målene, fordi BombVault ikke får slette noe der: {places}.",
@@ -6562,7 +6563,7 @@ const no: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Ingen satt opp ennå",
   "autoBackupCard.scheduleOff": "Ingen tidsplan",
   "autoBackupCard.kitTitle": "Beskyttet av gjenopprettingssettet",
-  "autoBackupCard.kitLine": "Uten settet kan BombVaults egen sikkerhetskopi ikke åpnes på en ny server.",
+  "autoBackupCard.kitLine": "Settet åpner BombVaults egen sikkerhetskopi på en ny server.",
   "autoBackupCard.emergency": "Til nødveiviseren",
   "renameSides.sideOld": "Forrige oppføring",
   "renameSides.sideNew": "Gjeldende oppføring",

@@ -322,7 +322,7 @@ describe("the password that opens the backups", () => {
   const own = { offered: true, recoverable: true, encrypted: true, readable: false, codes: 5 };
   const places = (...list: [string, string][]) => list.map(([location, state]) => ({ location, state }));
   const passwordKey = (change: Record<string, unknown>) => ({ on: true, busy: false, tooShort: false, places: [], ...change });
-  const line = (key: "waiting" | "waitingSignIn" | "older" | "removal", names: string) => en[`passwordKey.${key}`].replace("{places}", names);
+  const line = (key: "adding" | "waiting" | "waitingSignIn" | "older" | "removal", names: string) => en[`passwordKey.${key}`].replace("{places}", names);
 
   it("says that it opens every storage location", async () => {
     visitor = signedIn;
@@ -401,11 +401,11 @@ describe("the password that opens the backups", () => {
     expect(await screen.findByText(en["passwordKey.short"])).toBeTruthy();
   });
 
-  it("keeps quiet about places while their keys are being added", async () => {
+  it("says which places are getting the password while their keys are being added", async () => {
     visitor = signedIn;
     encryption = { ...own, passwordKey: passwordKey({ busy: true, places: places(["Cloud", "waiting"]) }) };
     await renderPage();
-    expect(await screen.findByRole("switch", { name: en["passwordKey.title"] })).toBeTruthy();
+    expect(await screen.findByText(line("adding", "Cloud"))).toBeTruthy();
     expect(screen.queryByText(line("waiting", "Cloud"))).toBeNull();
     encryption = { ...encryption, passwordKey: passwordKey({ places: places(["Cloud", "held"]) }) };
     expect(await screen.findByText(en["passwordKey.all"], undefined, { timeout: 10_000 })).toBeTruthy();

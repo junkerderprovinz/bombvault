@@ -1048,7 +1048,7 @@ const ko: Partial<Translations> = {
   "recovery.why": "암호화가 켜져 있으면 APP_KEY가 모든 백업의 마스터 비밀입니다. 복구 키트(키, 파생된 restic 비밀번호, 저장소 위치, 수동 복원 단계)를 다운로드하면 BombVault 컨테이너가 실행되지 않아도 복원할 수 있습니다. 오프라인에 안전하게 보관하세요.",
   "recovery.rowHint": "다른 서버에서 백업을 여는 데 필요한 것이 모두 들어 있습니다. 사본을 다른 곳에 보관하세요.",
   "recovery.nagTitle": "복구 키트를 저장하세요",
-  "recovery.nagBody": "키트가 없으면 전체 손실 후 암호화된 백업에 접근할 수 없습니다.",
+  "recovery.nagBody": "키트가 있으면 전체 손실 후에도 암호화된 백업에 다시 접근할 수 있습니다.",
   "recovery.stored": "안전하게 보관했습니다",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4718,6 +4718,7 @@ const ko: Partial<Translations> = {
   "passwordKey.all": "비밀번호로 모든 저장 위치를 열 수 있습니다.",
   "passwordKey.noPassword": "아직 비밀번호를 설정하지 않았습니다. “로그인”에서 설정하면 그 비밀번호로 백업도 열 수 있습니다.",
   "passwordKey.short": "비밀번호가 너무 짧아 백업을 여는 데 쓸 수 없습니다. 12자 이상인 비밀번호로 바꾸세요.",
+  "passwordKey.adding": "BombVault가 지금 다음 저장 위치에 비밀번호를 추가하고 있습니다: {places}.",
   "passwordKey.waiting": "다음 저장 위치는 아직 비밀번호로 열리지 않습니다: {places}. 비밀번호를 한 번 입력하면 BombVault가 그곳에 추가합니다.",
   "passwordKey.waitingSignIn": "다음 저장 위치는 아직 비밀번호로 열리지 않습니다: {places}. 한 번 로그아웃했다가 다시 로그인하면 BombVault가 그곳에 추가합니다.",
   "passwordKey.older": "다음 저장 위치에서는 BombVault가 아무것도 삭제할 수 없어서 이전 비밀번호로도 아직 열립니다: {places}.",
@@ -6552,7 +6553,7 @@ const ko: Partial<Translations> = {
   "autoBackupCard.noPlaces": "아직 설정된 곳이 없어요",
   "autoBackupCard.scheduleOff": "일정 없음",
   "autoBackupCard.kitTitle": "복구 키트로 보호됨",
-  "autoBackupCard.kitLine": "키트가 없으면 BombVault 자체 백업은 새 서버에서 열 수 없어요.",
+  "autoBackupCard.kitLine": "키트가 있으면 새 서버에서 BombVault 자체 백업을 열 수 있어요.",
   "autoBackupCard.emergency": "긴급 마법사로 이동",
   "renameSides.sideOld": "이전 항목",
   "renameSides.sideNew": "현재 항목",

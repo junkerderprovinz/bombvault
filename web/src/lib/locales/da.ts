@@ -1057,7 +1057,7 @@ const da: Partial<Translations> = {
   "recovery.why": "Med kryptering slået til er din APP_KEY hovedhemmeligheden for hver sikkerhedskopi. Download et gendannelseskit (nøglen, den afledte restic-adgangskode, repo-placeringer og manuelle gendannelsestrin), så du kan gendanne selv uden en kørende BombVault-container. Opbevar det offline og sikkert.",
   "recovery.rowHint": "Det indeholder alt, hvad du skal bruge for at åbne dine sikkerhedskopier på en anden server. Gem en kopi et andet sted.",
   "recovery.nagTitle": "Gem dit gendannelseskit",
-  "recovery.nagBody": "Uden kittet kan du ikke komme ind til dine krypterede sikkerhedskopier efter et totalt tab.",
+  "recovery.nagBody": "Med kittet kommer du ind til dine krypterede sikkerhedskopier igen efter et totalt tab.",
   "recovery.stored": "Jeg har gemt det sikkert",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4727,6 +4727,7 @@ const da: Partial<Translations> = {
   "passwordKey.all": "Din adgangskode åbner alle destinationer.",
   "passwordKey.noPassword": "Du har ikke sat en adgangskode endnu. Sæt en under Login, så åbner den også dine sikkerhedskopier.",
   "passwordKey.short": "Din adgangskode er for kort til at åbne dine sikkerhedskopier. Skift til en på mindst 12 tegn.",
+  "passwordKey.adding": "BombVault tilføjer din adgangskode der lige nu: {places}.",
   "passwordKey.waiting": "Din adgangskode åbner endnu ikke disse destinationer: {places}. Indtast den én gang, så tilføjer BombVault den der.",
   "passwordKey.waitingSignIn": "Din adgangskode åbner endnu ikke disse destinationer: {places}. Log ud og ind igen én gang, så tilføjer BombVault den der.",
   "passwordKey.older": "En ældre adgangskode åbner også stadig disse destinationer, fordi BombVault ikke må slette noget der: {places}.",
@@ -6562,7 +6563,7 @@ const da: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Ingen oprettet endnu",
   "autoBackupCard.scheduleOff": "Ingen tidsplan",
   "autoBackupCard.kitTitle": "Beskyttet af gendannelseskittet",
-  "autoBackupCard.kitLine": "Uden kittet kan BombVaults egen sikkerhedskopi ikke åbnes på en ny server.",
+  "autoBackupCard.kitLine": "Kittet åbner BombVaults egen sikkerhedskopi på en ny server.",
   "autoBackupCard.emergency": "Til nødguiden",
   "renameSides.sideOld": "Forrige post",
   "renameSides.sideNew": "Nuværende post",

@@ -1057,7 +1057,7 @@ const fi: Partial<Translations> = {
   "recovery.why": "Kun salaus on käytössä, APP_KEY on jokaisen varmuuskopion pääsalaisuus. Lataa palautuspaketti (avain, johdettu restic-salasana, repon sijainnit ja manuaaliset palautusvaiheet), jotta voit palauttaa myös ilman käynnissä olevaa BombVault-konttia. Säilytä se offline-tilassa ja turvallisesti.",
   "recovery.rowHint": "Siinä on kaikki, mitä tarvitset varmuuskopioidesi avaamiseen toisella palvelimella. Säilytä kopio muualla.",
   "recovery.nagTitle": "Tallenna palautuspakettisi",
-  "recovery.nagBody": "Ilman pakettia et pääse salattuihin varmuuskopioihisi täydellisen menetyksen jälkeen.",
+  "recovery.nagBody": "Paketilla pääset taas salattuihin varmuuskopioihisi täydellisen menetyksen jälkeen.",
   "recovery.stored": "Olen tallentanut sen turvallisesti",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4727,6 +4727,7 @@ const fi: Partial<Translations> = {
   "passwordKey.all": "Salasanasi avaa kaikki kohteet.",
   "passwordKey.noPassword": "Et ole vielä asettanut salasanaa. Aseta se kohdassa Kirjautuminen, niin se avaa myös varmuuskopiosi.",
   "passwordKey.short": "Salasanasi on liian lyhyt varmuuskopioidesi avaamiseen. Vaihda se sellaiseen, jossa on vähintään 12 merkkiä.",
+  "passwordKey.adding": "BombVault lisää salasanaasi niihin juuri nyt: {places}.",
   "passwordKey.waiting": "Salasanasi ei vielä avaa näitä kohteita: {places}. Kirjoita se kerran, niin BombVault lisää sen niihin.",
   "passwordKey.waitingSignIn": "Salasanasi ei vielä avaa näitä kohteita: {places}. Kirjaudu kerran ulos ja takaisin sisään, niin BombVault lisää sen niihin.",
   "passwordKey.older": "Myös vanhempi salasana avaa yhä nämä kohteet, koska ne eivät anna BombVaultin poistaa mitään: {places}.",
@@ -6562,7 +6563,7 @@ const fi: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Ei vielä yhtään",
   "autoBackupCard.scheduleOff": "Ei aikataulua",
   "autoBackupCard.kitTitle": "Suojattu palautuspaketilla",
-  "autoBackupCard.kitLine": "Ilman pakettia BombVaultin omaa varmuuskopiota ei voi avata uudella palvelimella.",
+  "autoBackupCard.kitLine": "Paketti avaa BombVaultin oman varmuuskopion uudella palvelimella.",
   "autoBackupCard.emergency": "Hätäohjattuun toimintoon",
   "renameSides.sideOld": "Edellinen merkintä",
   "renameSides.sideNew": "Nykyinen merkintä",

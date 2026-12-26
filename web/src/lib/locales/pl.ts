@@ -1052,7 +1052,7 @@ const pl: Partial<Translations> = {
   "recovery.why": "Przy włączonym szyfrowaniu Twój APP_KEY jest głównym sekretem każdej kopii zapasowej. Pobierz zestaw odzyskiwania (klucz, wyprowadzone hasło restic, lokalizacje repozytoriów oraz kroki ręcznego przywracania), aby móc przywracać nawet bez działającego kontenera BombVault. Przechowuj go offline i bezpiecznie.",
   "recovery.rowHint": "Zawiera wszystko, czego potrzebujesz, aby otworzyć swoje kopie zapasowe na innym serwerze. Trzymaj kopię w innym miejscu.",
   "recovery.nagTitle": "Zapisz swój zestaw odzyskiwania",
-  "recovery.nagBody": "Bez zestawu odzyskiwania po całkowitej utracie nie dostaniesz się do zaszyfrowanych kopii zapasowych.",
+  "recovery.nagBody": "Z zestawem odzyskiwania po całkowitej utracie znów dostaniesz się do zaszyfrowanych kopii zapasowych.",
   "recovery.stored": "Bezpiecznie zapisałem",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4725,6 +4725,7 @@ const pl: Partial<Translations> = {
   "passwordKey.all": "Twoje hasło otwiera wszystkie miejsca docelowe.",
   "passwordKey.noPassword": "Nie masz jeszcze hasła. Ustaw je w sekcji „Logowanie”, a otworzy też twoje kopie zapasowe.",
   "passwordKey.short": "Twoje hasło jest za krótkie, żeby otwierać kopie zapasowe. Zmień je na takie, które ma co najmniej 12 znaków.",
+  "passwordKey.adding": "BombVault właśnie dodaje tam twoje hasło: {places}.",
   "passwordKey.waiting": "Twoje hasło nie otwiera jeszcze tych miejsc docelowych: {places}. Wpisz je raz, a BombVault je tam doda.",
   "passwordKey.waitingSignIn": "Twoje hasło nie otwiera jeszcze tych miejsc docelowych: {places}. Wyloguj się raz i zaloguj ponownie, a BombVault je tam doda.",
   "passwordKey.older": "Te miejsca docelowe nadal otwiera też starsze hasło, bo BombVault nie może tam niczego usuwać: {places}.",
@@ -6560,7 +6561,7 @@ const pl: Partial<Translations> = {
   "autoBackupCard.noPlaces": "Jeszcze nic nie ustawiono",
   "autoBackupCard.scheduleOff": "Bez harmonogramu",
   "autoBackupCard.kitTitle": "Chronione zestawem odzyskiwania",
-  "autoBackupCard.kitLine": "Bez zestawu kopii samego BombVaulta nie da się otworzyć na nowym serwerze.",
+  "autoBackupCard.kitLine": "Zestaw otwiera kopię samego BombVaulta na nowym serwerze.",
   "autoBackupCard.emergency": "Do kreatora awaryjnego",
   "renameSides.sideOld": "Poprzedni wpis",
   "renameSides.sideNew": "Bieżący wpis",

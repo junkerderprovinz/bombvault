@@ -1057,7 +1057,7 @@ const he: Partial<Translations> = {
   "recovery.why": "כאשר ההצפנה מופעלת, ה-APP_KEY הוא הסוד הראשי של כל גיבוי. יש להוריד ערכת שחזור (המפתח, סיסמת ה-restic הנגזרת, מיקומי המאגרים ושלבי שחזור ידניים) כדי שאפשר יהיה לשחזר גם ללא container פעיל של BombVault. יש לשמור אותה במצב לא מקוון ובאופן מאובטח.",
   "recovery.rowHint": "יש בה כל מה שצריך כדי לפתוח את הגיבויים שלך בשרת אחר. כדאי לשמור עותק במקום אחר.",
   "recovery.nagTitle": "שמירת ערכת השחזור",
-  "recovery.nagBody": "בלי ערכת השחזור אי אפשר להגיע לגיבויים המוצפנים לאחר אובדן מלא.",
+  "recovery.nagBody": "עם ערכת השחזור אפשר לחזור לגיבויים המוצפנים לאחר אובדן מלא.",
   "recovery.stored": "שמרתי אותה בבטחה",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4727,6 +4727,7 @@ const he: Partial<Translations> = {
   "passwordKey.all": "הסיסמה שלך פותחת את כל היעדים.",
   "passwordKey.noPassword": "עדיין לא הוגדרה סיסמה. אפשר להגדיר אחת תחת “התחברות”, והיא תפתח גם את הגיבויים שלך.",
   "passwordKey.short": "הסיסמה שלך קצרה מכדי לפתוח את הגיבויים. יש להחליף אותה בסיסמה של 12 תווים לפחות.",
+  "passwordKey.adding": "BombVault מוסיף שם את הסיסמה שלך ברגעים אלה: {places}.",
   "passwordKey.waiting": "הסיסמה שלך עדיין לא פותחת את היעדים האלה: {places}. מספיק להקליד אותה פעם אחת, ו-BombVault יוסיף אותה שם.",
   "passwordKey.waitingSignIn": "הסיסמה שלך עדיין לא פותחת את היעדים האלה: {places}. מספיק להתנתק ולהתחבר שוב פעם אחת, ו-BombVault יוסיף אותה שם.",
   "passwordKey.older": "גם סיסמה ישנה יותר עדיין פותחת את היעדים האלה, כי הם לא מאפשרים ל-BombVault למחוק דבר: {places}.",
@@ -6562,7 +6563,7 @@ const he: Partial<Translations> = {
   "autoBackupCard.noPlaces": "עוד לא הוגדר דבר",
   "autoBackupCard.scheduleOff": "אין לוח זמנים",
   "autoBackupCard.kitTitle": "מוגן על ידי ערכת השחזור",
-  "autoBackupCard.kitLine": "בלי הערכה אי אפשר לפתוח את הגיבוי של BombVault עצמו בשרת חדש.",
+  "autoBackupCard.kitLine": "הערכה פותחת את הגיבוי של BombVault עצמו בשרת חדש.",
   "autoBackupCard.emergency": "אל אשף החירום",
   "renameSides.sideOld": "רשומה קודמת",
   "renameSides.sideNew": "רשומה נוכחית",

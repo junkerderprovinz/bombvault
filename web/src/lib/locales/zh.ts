@@ -1048,7 +1048,7 @@ const zh: Partial<Translations> = {
   "recovery.why": "启用加密后，你的 APP_KEY 是每个备份的主密钥。下载恢复工具包（密钥、派生出的 restic 密码、仓库位置和手动还原步骤），即使没有运行中的 BombVault 容器也能还原。请离线妥善保存。",
   "recovery.rowHint": "里面有在另一台服务器上打开备份所需的一切。请在别处保存一份副本。",
   "recovery.nagTitle": "保存你的恢复工具包",
-  "recovery.nagBody": "没有恢复工具包，彻底丢失后你就无法访问加密的备份。",
+  "recovery.nagBody": "有了恢复工具包，彻底丢失后你仍能重新访问加密的备份。",
   "recovery.stored": "我已妥善保存",
 
   // Guided Recovery tab (disaster-recovery walkthrough)
@@ -4718,6 +4718,7 @@ const zh: Partial<Translations> = {
   "passwordKey.all": "你的密码可以打开所有存储位置。",
   "passwordKey.noPassword": "你还没有设置密码。在“登录”中设置一个，它也能打开你的备份。",
   "passwordKey.short": "你的密码太短，无法用来打开备份。请换成至少 12 个字符的密码。",
+  "passwordKey.adding": "BombVault 正在那里添加你的密码：{places}。",
   "passwordKey.waiting": "你的密码还打不开这些存储位置：{places}。输入一次密码，BombVault 就会把它添加到那里。",
   "passwordKey.waitingSignIn": "你的密码还打不开这些存储位置：{places}。退出登录后再重新登录一次，BombVault 就会把它添加到那里。",
   "passwordKey.older": "旧密码也仍然可以打开这些存储位置，因为 BombVault 无法在那里删除任何内容：{places}。",
@@ -6552,7 +6553,7 @@ const zh: Partial<Translations> = {
   "autoBackupCard.noPlaces": "还没有设置",
   "autoBackupCard.scheduleOff": "没有计划",
   "autoBackupCard.kitTitle": "由恢复工具包保护",
-  "autoBackupCard.kitLine": "没有工具包，BombVault 自身的备份就无法在新服务器上打开。",
+  "autoBackupCard.kitLine": "工具包可以在新服务器上打开 BombVault 自身的备份。",
   "autoBackupCard.emergency": "前往应急向导",
   "renameSides.sideOld": "上一个条目",
   "renameSides.sideNew": "当前条目",
