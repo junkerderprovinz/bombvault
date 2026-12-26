@@ -102,6 +102,15 @@ BombVault valitsee jokaiselle kontille automaattisesti, mitkä bind mountit ja n
 - **Jotkin avaimet pysyvät luettavina hakemistossa `/config`.** Varmenteen avainta hakemistossa `certs/` tarvitaan, jotta salasanaa kysyvä sivu voidaan näyttää. ZFS-replikoinnin avainta hakemistossa `ssh-replica/` käyttää palvelin itse. Asetusvarmuuskopiossa molemmat ovat salattuina. Jos liityit linnoitukseen konsolissa komennolla `fortress join`, sen avaimet pysyvät luettavina hakemistossa `fortress/`, koska komento lukee ja kirjoittaa kansiota itsenäisesti. Asetusvarmuuskopio jättää sen kansion pois.
 - **Palautuspaketti ei riipu mistään tästä.** Se avaa varmuuskopiosi ilman salasanaa ja ilman hakemistoa `/config`.
 
+### Varmuuskopioiden avaaminen salasanalla {#password-opens-backups}
+
+- **Täydellisen menetyksen jälkeen kirjautumissalasanasi riittää.** Jokainen kohde saa sitä varten toisen restic-avaimen. Siinä kulkevat mukana myös ne kaksi avainta, jotka BombVault tarvitsee kontti- ja virtuaalikonemäärityksiin ja asetuksiinsa, lukittuina samalla salasanalla. Uudella palvelimella kirjoitat salasanan [Hätäohjattuun toimintoon](offsite-recovery.md#emergency) ja saat kaiken takaisin, ilman palautuspakettia.
+- **Se on päällä heti, kun sinulla on vähintään 12 merkin salasana.** BombVault lisää avaimen, kun seuraavan kerran kirjaudut salasanalla. Kytkin on **Avaa varmuuskopiot salasanallasi** **Salaus**-kortissa kohdassa **Asetukset, Turvallisuus**. Jos kytket sen pois tai poistat salasanan, BombVault ottaa avaimen taas pois.
+- **Riskinä on arvaaminen.** Jos joku pystyy kopioimaan kohteen, hän voi kokeilla kopioon salasanoja niin kauan kuin haluaa. Valitse pitkä salasana, jota et käytä missään muualla, tai kytke toiminto pois ja luota palautuspakettiin.
+- **BombVault ei koskaan tallenna salasanaa.** Siksi kohde, johon ei saanut yhteyttä kirjautuessasi tai jonka lisäät myöhemmin, jää odottamaan. Kortti nimeää sen, ja painikkeella **Lisää salasana** annat salasanan sille. Kaksivaiheisen tunnistautumisen kanssa kirjaudut sen sijaan ulos ja takaisin sisään.
+- **Vaihdon jälkeen vanha salasana lakkaa toimimasta** siellä, missä BombVault saa poistaa. Append-only-kohde säilyttää vanhan avaimen, joten vanhempi salasana avaa siellä varmuuskopiot yhä. Kortti nimeää nämä kohteet.
+- **Kahdenlaiset repositoryt jäävät ulkopuolelle:** [solmujesi](nodes.md) repositoryt, joiden avaimet ovat palautuspaketissa, ja [jaetut arkistot](offsite-recovery.md#shared-repository), koska myös muut palvelimet käyttävät niitä.
+
 ### Solmut {#nodes}
 
 [Solmu](nodes.md) on BombVault, jota kotiinstanssi suunnittelee. Se on liittynyt kahdellatoista sanalla, tai se on lisätty compose-tiedostolla.

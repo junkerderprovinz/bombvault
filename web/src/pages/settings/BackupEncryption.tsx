@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { FieldRow } from "@glimstone/react/FieldRow";
 import { Toggle } from "@glimstone/react/Toggle";
@@ -22,9 +22,9 @@ export function BackupEncryptionPicture() {
   );
 }
 
-/** BackupEncryptionRows are the switch that encrypts the backups and the way to
- *  the recovery kit. */
-export function BackupEncryptionRows() {
+/** BackupEncryptionRows are the switch that encrypts the backups, what the
+ *  password does for them, and the way to the recovery kit. */
+export function BackupEncryptionRows({ password }: { password?: ReactNode }) {
   const { t } = useT();
   const navigate = useNavigate();
   const { settings, fieldPulse, autoSaveField, mergedFieldBusy, mergedFieldShake } = useSettings();
@@ -45,6 +45,7 @@ export function BackupEncryptionRows() {
           disabled={mergedFieldBusy.encryptionEnabled}
         />
       </FieldRow>
+      {password}
       <FieldRow data-search-row={t("recovery.title")} label={t("recovery.title")} hint={t("recovery.rowHint")}>
         <Button label={t("instances.open")} labelKey={null} glyph={<IconForward />} onClick={() => navigate("/settings/restore")} />
       </FieldRow>

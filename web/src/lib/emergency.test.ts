@@ -39,6 +39,7 @@ const session = (refusal?: "adopt-same-key" | "adopt-own-backups") => ({
 describe("refusalText", () => {
   it("is the sentence of a code this client knows", () => {
     expect(refusalText(t, "kit-sealed", "this recovery kit is sealed with your age key")).toBe(en["emergency.code.kit-sealed"]);
+    expect(refusalText(t, "password-no-key", "this password opens the repository")).toBe(en["emergency.code.password-no-key"]);
     expect(refusalText(t, "settings-other-key", undefined)).toBe(en["emergency.code.settings-other-key"]);
   });
 

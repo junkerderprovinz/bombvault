@@ -102,6 +102,15 @@ For each container, BombVault auto-selects which bind mounts and named volumes t
 - **Some keys stay readable in `/config`.** The certificate's key in `certs/` is needed to show the page that asks for the password. The key for ZFS replication in `ssh-replica/` is used by the server itself. Both are encrypted inside the settings backup. If you joined a fortress with `fortress join` in the console, its keys stay readable in `fortress/`, because that command reads and writes the folder on its own. The settings backup leaves that folder out.
 - **The recovery kit does not depend on any of this.** It opens your backups without the password and without `/config`.
 
+### Opening backups with the password {#password-opens-backups}
+
+- **After a total loss your login password is enough.** Every storage location gets a second restic key for it, and that key also carries the two keys BombVault needs for container and VM definitions and for its settings, locked with the same password. On a new server you type the password in the [Emergency wizard](offsite-recovery.md#emergency) and get everything back, without the recovery kit.
+- **It is on once you have a password of at least 12 characters.** BombVault adds the key the next time you sign in with the password. The switch is **Open backups with your password** in the **Encryption** card under **Settings, Security**. Turning it off or removing the password takes the key away again.
+- **Guessing is the risk.** Anyone who can copy a storage location can try passwords on that copy for as long as they like. Pick a long one that you use nowhere else, or turn the switch off and rely on the recovery kit.
+- **BombVault never stores the password.** A location that was offline when you signed in, or one you add later, therefore waits. The card names it, and **Add password** takes the password for it. With two-factor authentication you sign out and back in instead.
+- **After a change the old password stops working** wherever BombVault may delete. An append-only location keeps the old key, so an older password still opens the backups there. The card names those locations.
+- **Two kinds of repositories are left out:** the ones of your [nodes](nodes.md), whose keys are in the recovery kit, and [shared repositories](offsite-recovery.md#shared-repository), because other servers use them too.
+
 ### Nodes {#nodes}
 
 A [node](nodes.md) is a BombVault that a home instance plans. It joined with the twelve words, or it was added with a compose file.

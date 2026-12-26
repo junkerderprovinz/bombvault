@@ -64,6 +64,18 @@ const TO_CONTAINER_SETTINGS: WayStep[] = ["/backups", "container", { within: "en
 /** Every release that brought something new, newest first. */
 export const RELEASES: Release[] = [
   {
+    version: "10.9.7",
+    changes: [
+      {
+        id: "password-opens",
+        page: "/settings/security",
+        where: ["nav.settings", "settings.tab.security"],
+        way: ["/settings", "/settings/security"],
+        text: "whatsNew.passwordOpens",
+      },
+    ],
+  },
+  {
     version: "10.9.6",
     changes: [
       {

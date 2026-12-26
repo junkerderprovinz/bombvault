@@ -102,6 +102,15 @@ Minden konténernél a BombVault maga választja ki, mely bind csatolások és n
 - **Néhány kulcs olvasható marad a `/config` mappában.** A tanúsítvány kulcsa a `certs/` mappában ahhoz kell, hogy megjelenjen a jelszót kérő oldal. A ZFS-replikáció kulcsát az `ssh-replica/` mappában maga a szerver használja. A beállítások mentésében mindkettő titkosítva van. Ha a konzolon a `fortress join` paranccsal csatlakoztál egy erődhöz, annak a kulcsai olvashatók maradnak a `fortress/` mappában, mert az a parancs önállóan olvassa és írja a mappát. A beállítások mentése ezt a mappát kihagyja.
 - **A helyreállítási csomag mindettől független.** Jelszó és `/config` nélkül is megnyitja a mentéseidet.
 
+### A mentések megnyitása a jelszóval {#password-opens-backups}
+
+- **Teljes veszteség után elég a bejelentkezési jelszavad.** Minden cél kap hozzá egy második restic-kulcsot. Ez a kulcs azt a két kulcsot is magában hordozza, amelyre a BombVaultnak a konténer- és VM-definíciókhoz és a saját beállításaihoz van szüksége, ugyanazzal a jelszóval lezárva. Egy új szerveren beírod a jelszót a [Vészvarázslóban](offsite-recovery.md#emergency), és mindent visszakapsz, a helyreállítási csomag nélkül.
+- **Be van kapcsolva, amint van legalább 12 karakteres jelszavad.** A BombVault akkor adja hozzá a kulcsot, amikor legközelebb a jelszóval jelentkezel be. A kapcsoló a **Mentések megnyitása a jelszavaddal** a **Titkosítás** kártyán, a **Beállítások, Biztonság** alatt. Ha kikapcsolod, vagy eltávolítod a jelszót, a BombVault újra elveszi a kulcsot.
+- **A kockázat a találgatás.** Aki le tud másolni egy célt, azon a másolaton addig próbálgathat jelszavakat, ameddig csak akar. Válassz hosszút, amelyet sehol máshol nem használsz, vagy kapcsold ki a kapcsolót, és hagyatkozz a helyreállítási csomagra.
+- **A BombVault soha nem tárolja a jelszót.** Ezért az a cél, amely a bejelentkezésedkor nem volt elérhető, vagy amelyet később adsz hozzá, várakozik. A kártya megnevezi, és a **Jelszó hozzáadása** gombbal adod meg hozzá a jelszót. Kéttényezős hitelesítés mellett ehelyett kijelentkezel, majd újra be.
+- **Módosítás után a régi jelszó nem működik tovább** ott, ahol a BombVault törölhet. Egy append-only cél megtartja a régi kulcsot, így ott egy régebbi jelszó is megnyitja még a mentéseket. A kártya megnevezi ezeket a célokat.
+- **Kétféle tároló marad ki:** a [csomópontjaidé](nodes.md), amelyek kulcsai a helyreállítási csomagban vannak, és a [közös tárolók](offsite-recovery.md#shared-repository), mert azokat más szerverek is használják.
+
 ### Csomópontok {#nodes}
 
 A [csomópont](nodes.md) egy BombVault, amelyet egy anyapéldány tervez. A tizenkét szóval csatlakozott, vagy compose fájllal adták hozzá.

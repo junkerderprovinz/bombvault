@@ -376,7 +376,7 @@ Same słowa nikogo nie wpuszczają. Nowa instancja lub telefon widnieje w karcie
 
 **Elementy sprzed parowania.** Instancje dodane tokenem floty oraz odbierane repozytoria i źródła pobierania ustawione z APP_KEY drugiej instancji zostają po aktualizacji i są oznaczone **Sparuj ponownie**. Nadal działają: przy pierwszym starcie BombVault zastępuje każdy zapisany APP_KEY wyprowadzonym z niego hasłem restic. Sparuj obie instancje, potem edytuj element i wybierz jego instancję. Do tego czasu takie elementy stoją w karcie **Bez instancji** na stronie Instancje.
 
-Jedyne miejsce, które nadal przyjmuje APP_KEY ręcznie, to [Ze starego folderu z kopiami](#restore-from-another-bombvault-repo), na wypadek gdy drugiej instancji już nie ma i nie może odpowiedzieć w grupie.
+Jedyne miejsce, które nadal przyjmuje ręcznie hasło logowania lub APP_KEY drugiej instancji, to [Ze starego folderu z kopiami](#restore-from-another-bombvault-repo), na wypadek gdy drugiej instancji już nie ma i nie może odpowiedzieć w grupie.
 
 ## Inne aplikacje grupy {#fortress}
 
@@ -574,7 +574,7 @@ Rest-server prowadzony ręcznie też działa: dodaj go przez **Dodaj miejsce doc
 1. **Dostęp.** Pokaż BombVault klucz starych kopii na jeden z trzech sposobów:
     - **Wgraj zestaw odzyskiwania**: plik pobrany podczas konfiguracji. Zawiera klucz i każde miejsce docelowe, a BombVault resztę uzupełnia z niego. Zestaw zapieczętowany przez age prosi o tożsamość, dla której go zapieczętowano. Jest używany raz i nie jest zapisywany.
     - **Przez grupę**: instancja Twojej grupy trzyma klucz jako depozyt. Potrzebujesz dwunastu słów grupy, swojego kodu odblokowania i kogoś przy tej instancji. Zobacz [Przechowawca klucza](#key-keeper).
-    - **Wpisz klucz**: `APP_KEY` starego serwera i miejsce, gdzie leżą jego kopie.
+    - **Wpisz hasło lub klucz**: hasło logowania starego serwera albo jego `APP_KEY` i miejsce, gdzie leżą jego kopie. Hasło działa, jeśli na tamtym serwerze [otwierało kopie zapasowe](configuration.md#password-opens-backups).
 
     BombVault próbuje potem klucza w każdym miejscu docelowym i dla każdego mówi, czy jest czytelne, nie znaleziono, jest zablokowane innym kluczem, jest nieosiągalne albo nadal brakuje mu danych dostępowych. Nic nie zostało jeszcze zapisane, a klucz zostaje w pamięci na ograniczony czas. **Przejmij klucz** sprawia, że ten serwer od teraz zapisuje swoje kopie tym kluczem. **Cofnij przejęcie** wraca do jego własnego klucza, dopóki nie wykona się pierwsza kopia. Serwer, który ma już własne kopie, odmawia przejęcia i wskazuje zamiast tego [Ze starego folderu z kopiami](#restore-from-another-bombvault-repo). **Zapisz dane dostępowe** zachowuje dane logowania, które zestaw niesie dla zdalnych miejsc docelowych, i pyta, zanim zastąpi dane logowania, które ten serwer już ma.
 2. **Ustawienia.** **Przywróć ustawienia** przywraca własne ustawienia BombVault z najnowszej autokopii: miejsca docelowe, dane logowania, harmonogramy i reguły. BombVault restartuje się, żeby je zastosować, przez gniazdo Docker, więc działająca baza ustawień nigdy nie jest nadpisywana pod otwartym uchwytem, a kreator potem sam idzie dalej. Logowanie tego serwera zostaje: nadal logujesz się hasłem, którego używasz teraz. Sekrety, które miał stary serwer i których nie da się przejąć, są wymienione, żebyś mógł wpisać je ponownie. Przywrócenie kończy każdą sesję i usuwa klucze dostępu, więc ustaw je potem od nowa.
@@ -607,7 +607,7 @@ Jeśli brakuje też autokopii, krok otwiera się na **Pomiń, nie mam autokopii*
 
 ### Ze starego folderu z kopiami {#restore-from-another-bombvault-repo}
 
-**Ze starego folderu z kopiami** w **Inne źródła** na stronie Przywracanie otwiera repozytorium *innej* instancji BombVault (udział zamontowany pod `/mnt` albo zdalny adres) z zestawem odzyskiwania tej instancji lub wpisanym jej `APP_KEY`, w jednorazowej sesji tylko do odczytu. Przeglądaj zapisane tam kontenery, maszyny wirtualne, zestawy folderów i zbiory danych ZFS, wybierz migawkę i przywróć ją, a przywrócony obiekt staje się zwykłym lokalnym kontenerem, maszyną wirtualną lub zestawem folderów. Do drugiego repozytorium nigdy nic nie jest zapisywane, a Twoje własne ustawienia kopii pozostają nietknięte (sesja żyje w pamięci i wygasa sama). Przeniesienie kontenera z serwera A na serwer B nie oznacza przestawiania ustawień i cofania ich potem. To okno jest jednorazowe: otwiera sesję, przywraca to, co wybierzesz, i zapomina drugą instancję. Jeśli zamiast tego chcesz stałego układu, w którym ta maszyna według harmonogramu pobiera migawki innej instancji do własnego repozytorium, to rola **Pobierający** na stronie Instancje.
+**Ze starego folderu z kopiami** w **Inne źródła** na stronie Przywracanie otwiera repozytorium *innej* instancji BombVault (udział zamontowany pod `/mnt` albo zdalny adres) z zestawem odzyskiwania tej instancji, jej hasłem logowania lub wpisanym jej `APP_KEY`, w jednorazowej sesji tylko do odczytu. Przeglądaj zapisane tam kontenery, maszyny wirtualne, zestawy folderów i zbiory danych ZFS, wybierz migawkę i przywróć ją, a przywrócony obiekt staje się zwykłym lokalnym kontenerem, maszyną wirtualną lub zestawem folderów. Do drugiego repozytorium nigdy nic nie jest zapisywane, a Twoje własne ustawienia kopii pozostają nietknięte (sesja żyje w pamięci i wygasa sama). Przeniesienie kontenera z serwera A na serwer B nie oznacza przestawiania ustawień i cofania ich potem. To okno jest jednorazowe: otwiera sesję, przywraca to, co wybierzesz, i zapomina drugą instancję. Jeśli zamiast tego chcesz stałego układu, w którym ta maszyna według harmonogramu pobiera migawki innej instancji do własnego repozytorium, to rola **Pobierający** na stronie Instancje.
 
 ### Co ten serwer pobrał {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ W tym dniu potrzebujesz trzech rzeczy: dwunastu słów swojej grupy, kodu odblok
 
 Depozyt niesie też klucz każdego [węzła](nodes.md) tego serwera, bo zawiera go zestaw. Z kodem przechowawca mógłby otworzyć ich repozytoria, ale nigdy nie może wydawać poleceń węzłowi, bo do tego potrzebny jest podpis tego serwera.
 
-Bez kodu nikt nie otworzy kopii, przechowawca też nie. Jeśli kod zgubisz, utwórz nowy, gdy ten serwer jeszcze działa. Jeśli serwera już nie ma, zestaw odzyskiwania i wpisany APP_KEY nadal działają. Przechowawca może w każdej chwili usunąć depozyt, a właściciel musi wtedy poprosić ponownie.
+Bez kodu nikt nie otworzy kopii, przechowawca też nie. Jeśli kod zgubisz, utwórz nowy, gdy ten serwer jeszcze działa. Jeśli serwera już nie ma, zestaw odzyskiwania, hasło logowania i wpisany APP_KEY nadal działają. Przechowawca może w każdej chwili usunąć depozyt, a właściciel musi wtedy poprosić ponownie.
 
 ## Zestaw odzyskiwania {#recovery-kit}
 
@@ -641,7 +641,7 @@ To element, który umożliwia odzyskiwanie po awarii nawet wtedy, gdy nie dział
 Serwer z [węzłami](nodes.md) dostaje w zestawie rozdział **Węzły**. Wymienia każdy węzeł z jego identyfikatorem, kluczem, hasłem restic wyprowadzonym z tego klucza i repozytorium każdej sekcji. Dla węzła, który dołączył za pomocą frazy, to jego klucz węzła, dla węzła dodanego plikiem compose jego `APP_KEY`. Repozytoria otwiera własne hasło węzła, a także hasło tego serwera, bo ten serwer dodaje swój klucz do każdego repozytorium węzła. Pobierz zestaw ponownie po dodaniu węzła albo zmianie miejsca docelowego jego kopii. Utracony węzeł wraca przez **Połącz ponownie** na swojej karcie, a węzeł dodany plikiem compose także ze swoim `APP_KEY` i `NODE_HOME`, zobacz [Ponowne łączenie i zwalnianie](nodes.md#replace-release).
 
 !!! danger "Przechowuj zestaw odzyskiwania poza serwerem"
-    Zestaw zawiera sekret, który odszyfrowuje Twoje kopie. Trzymaj go w bezpiecznym miejscu, osobno od serwera (menedżer haseł, wydruk w sejfie). Jeśli stracisz zarówno BombVault, jak i `APP_KEY`, bez zestawu odzyskiwania i bez depozytu klucza, Twoich zaszyfrowanych kopii nie da się odzyskać.
+    Zestaw zawiera sekret, który odszyfrowuje Twoje kopie. Trzymaj go w bezpiecznym miejscu, osobno od serwera (menedżer haseł, wydruk w sejfie). Jeśli stracisz zarówno BombVault, jak i `APP_KEY`, zaszyfrowane kopie odzyskasz tylko dzięki zestawowi, depozytowi klucza albo [hasłu logowania, które otwiera kopie](configuration.md#password-opens-backups).
 
 !!! warning "Najnowsza migawka nie zawsze jest tą do przywrócenia"
     Od restic 0.17 `restic snapshots` pokazuje rozmiar każdej migawki. Po utracie danych najnowsza migawka może być opróżniona, więc nie przywracaj migawki, która jest znacznie mniejsza od poprzednich. Po ransomware może to być zaszyfrowana migawka o zwykłym rozmiarze. Jeśli BombVault nadal działa, najpierw sprawdź jego stronę **Anomalie**: wskazuje ostatnią dobrą kopię, a okno przywracania zaznacza ją z góry. Przywracanie nie potrzebuje żadnych danych anomalii BombVault, a wstrzymanie przechowywania zawsze tylko zachowuje więcej migawek.
@@ -661,7 +661,7 @@ Jeśli Twoje eksporty są nadal pieczętowane dla Twoich własnych kluczy age, d
 
 ### Jeśli nie masz zestawu pod ręką {#if-you-do-not-have-the-kit-to-hand}
 
-Hasło nie jest nigdzie zapisane, jest **obliczane** z klucza kopii, więc możesz je odtworzyć sam, mając tylko klucz i powłokę:
+Tam, gdzie Twoje hasło logowania [otwiera kopie](configuration.md#password-opens-backups), restic przyjmuje je jako hasło repozytorium. Hasło restic z zestawu nie jest nigdzie zapisane, jest **obliczane** z klucza kopii, więc możesz je odtworzyć sam, mając tylko klucz i powłokę:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

@@ -12,7 +12,7 @@ Gjenopprettinger er automatiske. På Unraid dukker containere opp igjen i Docker
 Drevet av [restic](https://restic.net), så hver sikkerhetskopi er deduplisert, inkrementell og kryptert som standard.
 
 !!! note "Ta vare på APP_KEY-en din"
-    BombVault utleder passordet til restic-repositoriet fra en 32-byte hemmelighet kalt `APP_KEY`. Mister du den sammen med gjenopprettingssettet, blir krypterte sikkerhetskopier umulige å gjenopprette. BombVault lager nøkkelen selv ved første oppstart og lagrer den i `/config/app.key`. Last ned gjenopprettingssettet og oppbevar det et trygt sted. Se [Konfigurasjon](configuration.md).
+    BombVault utleder passordet til restic-repositoriet fra en 32-byte hemmelighet kalt `APP_KEY`. Mister du den sammen med gjenopprettingssettet, slipper du bare inn med et innloggingspassord som [åpner sikkerhetskopiene](configuration.md#password-opens-backups), eller med en nøkkeldeponering. BombVault lager nøkkelen selv ved første oppstart og lagrer den i `/config/app.key`. Last ned gjenopprettingssettet og oppbevar det et trygt sted. Se [Konfigurasjon](configuration.md).
 
 ## Hva BombVault beskytter {#what-bombvault-protects}
 
@@ -58,7 +58,7 @@ BombVault er orkestrerings- og UI-laget, ikke lagringsmotoren. All faktisk dataf
 
 Ny her? Gå til **[Kom i gang](getting-started.md)** for å installere BombVault og kjøre din første sikkerhetskopi, og sett så opp **[Ekstern lagring og gjenoppretting](offsite-recovery.md)**. De **[gjennomgåtte eksemplene](guides.md)** tar de vanlige oppgavene fra start til slutt, siden **[Innstillinger](settings.md)** lister hver flis, og **[Funksjoner](features.md)** er den korte katalogen over alt BombVault gjør.
 
-Hvert område kan kopiere til flere mål samtidig, en paret BombVault kan oppbevare de eksterne kopiene dine på en server som nekter sletting, og **Nødveiviser** henter en tapt server tilbake fra gjenopprettingssettet, via gruppen din eller med den inntastede nøkkelen. For å ta med konfigurasjonen til en ny boks bruker du kortet **Automatiske sikkerhetskopier**. Se [Ekstern lagring og gjenoppretting](offsite-recovery.md) og [Konfigurasjon](configuration.md#portable-settings-export-and-import).
+Hvert område kan kopiere til flere mål samtidig, en paret BombVault kan oppbevare de eksterne kopiene dine på en server som nekter sletting, og **Nødveiviser** henter en tapt server tilbake fra gjenopprettingssettet, via gruppen din eller med det inntastede passordet eller den inntastede nøkkelen. For å ta med konfigurasjonen til en ny boks bruker du kortet **Automatiske sikkerhetskopier**. Se [Ekstern lagring og gjenoppretting](offsite-recovery.md) og [Konfigurasjon](configuration.md#portable-settings-export-and-import).
 
 **[Android-appen](android.md)** sikkerhetskopierer telefonen din av seg selv og gir deg alle servere i gruppen din på den.
 

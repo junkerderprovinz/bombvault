@@ -329,10 +329,11 @@ type Service struct {
 	// exportLockMu keeps the changes of the file that locks the exports apart.
 	exportLockMu sync.Mutex
 	// passwordKeyMu lets one change of the keys of the login password run at a
-	// time, passwordKeyWork counts the ones under way, and passwordsHeard tells
-	// one whether a newer password came in.
+	// time, passwordKeyWork and passwordKeyJobs count the ones under way, and
+	// passwordsHeard tells one whether a newer password came in.
 	passwordKeyMu   sync.Mutex
 	passwordKeyWork sync.WaitGroup
+	passwordKeyJobs atomic.Int32
 	passwordsHeard  atomic.Int64
 	// restingSignIns holds the rclone remotes whose sign-in was refused.
 	restingSignIns restingRemotes

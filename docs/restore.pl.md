@@ -130,7 +130,7 @@ Baza danych, która ma tylko zrzuty bazy, bez kopii plików, i której kontenera
 
 ## Inne źródła {#other-sources}
 
-- **Ze starego folderu z kopiami** otwiera repozytorium innego BombVault, który już nie działa, na dysku albo w miejscu docelowym poza siedzibą, z jego zestawem odzyskiwania albo wpisanym `APP_KEY`. Sesja jest tylko do odczytu i żyje wyłącznie w pamięci. Zobacz [Ze starego folderu z kopiami](offsite-recovery.md#restore-from-another-bombvault-repo).
+- **Ze starego folderu z kopiami** otwiera repozytorium innego BombVault, który już nie działa, na dysku albo w miejscu docelowym poza siedzibą, z jego zestawem odzyskiwania, jego hasłem logowania albo wpisanym `APP_KEY`. Sesja jest tylko do odczytu i żyje wyłącznie w pamięci. Zobacz [Ze starego folderu z kopiami](offsite-recovery.md#restore-from-another-bombvault-repo).
 - **Import z wtyczki Appdata.Backup** czyta folder kopii wtyczki. Każde archiwum kontenera staje się punktem przywracania jego kontenera, z datą utworzenia przez wtyczkę. Archiwa zaimportowane wcześniej są pomijane, a same archiwa są tylko czytane. Kontener potrzebuje najpierw jednej kopii w BombVault, żeby przywracanie miało jego definicję. Przechowywanie omija zaimportowane punkty przywracania, więc usuń taki sam, gdy już go nie potrzebujesz.
 - Sekcja **Zadania z Duplicati, Duplicacy lub Borg** zamienia zadania kopii zapasowych tych narzędzi w zestawy folderów. Odczytuje przy tym tylko ich ustawienia. Stare kopie zostają przy starym narzędziu, a BombVault zaczyna od własnej pierwszej kopii. Żadne z tych narzędzi nie musi być tu zainstalowane.
     - **Z Duplicati**: w Duplicati wyeksportuj każde zadanie do pliku bez hasła i wybierz pliki `.json`. Eksport z hasłami przenosi też dane logowania do miejsca docelowego.

@@ -596,7 +596,7 @@ export function OldFolderWindow({
       if (!res.ok || !res.session) {
         // The field for the identity shows with the next draw.
         if (res.code === "kit-sealed") setSealed(true);
-        else setConnectError(refusalText(t, res.code, res.error));
+        else setConnectError(res.code === "wrong-key" ? t("oldFolder.wrongKey") : refusalText(t, res.code, res.error));
         return;
       }
       const names = new Set<string>();

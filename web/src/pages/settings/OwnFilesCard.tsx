@@ -6,6 +6,7 @@ import { getEncryption, newEncryptionCodes, type EncryptionState, type OwnFile }
 import { useT, type TranslationKey } from "../../lib/i18n";
 import { signIn } from "../../lib/signInKit";
 import { BackupEncryptionPicture, BackupEncryptionRows } from "./BackupEncryption";
+import { PasswordOpensRows } from "./PasswordOpens";
 import { Card } from "./shared";
 
 const FILE_NAME: Record<OwnFile, TranslationKey> = {
@@ -20,7 +21,7 @@ const FILE_NAME: Record<OwnFile, TranslationKey> = {
 /** What the card goes by until the server has said how it keeps its own files. */
 const NOT_SAID: EncryptionState = { ok: false, offered: false };
 
-/** How long the card waits before it asks again while files are being converted. */
+/** How long the card waits before it asks again while files or keys are being changed. */
 const CHANGING_MS = 1000;
 
 /** OwnFilesCard is the card for the encryption: whether the password encrypts what BombVault itself keeps, with the
@@ -52,11 +53,11 @@ export function OwnFilesCard({ hueIndex, notify }: { hueIndex: number; notify: (
     const [state, visitor] = await Promise.all([getEncryption().catch(() => null), signIn.me()]);
     // Until the files are converted the card keeps what it showed before.
     setKey((shown) => (state?.ok && !state.changing ? state : (shown ?? NOT_SAID)));
-    if (state?.changing) {
+    if (state?.changing || state?.passwordKey?.busy) {
       window.clearTimeout(again.current);
       again.current = window.setTimeout(() => void load(), CHANGING_MS);
-      return;
     }
+    if (state?.changing) return;
     if (visitor.ok) setMe(visitor.value);
   }, []);
 
@@ -76,12 +77,15 @@ export function OwnFilesCard({ hueIndex, notify }: { hueIndex: number; notify: (
   }
 
   if (!key) return null;
+  const backups = (
+    <BackupEncryptionRows password={key.passwordKey && <PasswordOpensRows state={key.passwordKey} me={me} reload={load} notify={notify} />} />
+  );
   if (!key.offered)
     return (
       <Card title={componentText(lang).encryptionCard.title} hueIndex={hueIndex}>
         <BackupEncryptionPicture />
         <FieldRowGroup>
-          <BackupEncryptionRows />
+          {backups}
         </FieldRowGroup>
       </Card>
     );
@@ -98,7 +102,7 @@ export function OwnFilesCard({ hueIndex, notify }: { hueIndex: number; notify: (
       hueIndex={hueIndex}
       picture={<BackupEncryptionPicture />}
     >
-      <BackupEncryptionRows />
+      {backups}
     </EncryptionCard>
   );
 }

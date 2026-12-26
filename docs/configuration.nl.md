@@ -102,6 +102,15 @@ Voor elke container kiest BombVault automatisch welke bind-mounts en benoemde vo
 - **Sommige sleutels blijven leesbaar in `/config`.** De sleutel van het certificaat in `certs/` is nodig om de pagina te tonen die om het wachtwoord vraagt. De sleutel voor ZFS-replicatie in `ssh-replica/` gebruikt de server zelf. In de instellingenback-up zijn ze allebei versleuteld. Heb je je met `fortress join` in de console bij een vesting aangesloten, dan blijven de sleutels daarvan leesbaar in `fortress/`, omdat die opdracht de map zelfstandig leest en beschrijft. De instellingenback-up laat die map weg.
 - **De herstelkit hangt hier niet van af.** Hij opent je back-ups zonder het wachtwoord en zonder `/config`.
 
+### Back-ups openen met het wachtwoord {#password-opens-backups}
+
+- **Na een totaal verlies is je inlogwachtwoord genoeg.** Elke bestemming krijgt daarvoor een tweede restic-sleutel. Die draagt ook de twee sleutels mee die BombVault nodig heeft voor de definities van containers en VM's en voor zijn eigen instellingen, vergrendeld met hetzelfde wachtwoord. Op een nieuwe server typ je het wachtwoord in de [Noodassistent](offsite-recovery.md#emergency) en je krijgt alles terug, ook zonder de herstelkit.
+- **Het staat aan zodra je een wachtwoord van minstens 12 tekens hebt.** BombVault voegt de sleutel toe wanneer je je de volgende keer met het wachtwoord aanmeldt. De schakelaar heet **Back-ups openen met je wachtwoord** en staat in de kaart **Versleuteling** onder **Instellingen, Beveiliging**. Zet je hem uit of verwijder je het wachtwoord, dan haalt BombVault de sleutel weer weg.
+- **Het risico is raden.** Wie een bestemming kan kopiëren, kan op die kopie onbeperkt wachtwoorden proberen. Kies een lang wachtwoord dat je nergens anders gebruikt, of zet de schakelaar uit en vertrouw op de herstelkit.
+- **BombVault slaat het wachtwoord nooit op.** Een bestemming die niet bereikbaar was toen je je aanmeldde, of die je later toevoegt, wacht daarom. De kaart noemt haar, en met **Wachtwoord toevoegen** voer je het wachtwoord er alsnog voor in. Met tweefactorauthenticatie meld je je in plaats daarvan één keer af en weer aan.
+- **Na een wijziging werkt het oude wachtwoord niet meer** waar BombVault mag verwijderen. Een append-only-bestemming houdt de oude sleutel, dus daar opent een ouder wachtwoord de back-ups nog steeds. De kaart noemt die bestemmingen.
+- **Twee soorten repository's vallen erbuiten:** die van je [nodes](nodes.md), waarvan de sleutels in de herstelkit staan, en [gedeelde repository's](offsite-recovery.md#shared-repository), omdat andere servers die ook gebruiken.
+
 ### Nodes {#nodes}
 
 Een [node](nodes.md) is een BombVault die een thuisinstantie plant. Hij heeft zich met de twaalf woorden aangesloten, of hij is met een compose-bestand toegevoegd.

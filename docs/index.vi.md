@@ -12,7 +12,7 @@ Việc khôi phục diễn ra tự động. Trên Unraid, các container xuất 
 Được vận hành bởi [restic](https://restic.net), nên mỗi bản sao lưu đều được khử trùng lặp, tăng dần và được mã hóa theo mặc định.
 
 !!! note "Giữ APP_KEY của bạn an toàn"
-    BombVault dẫn xuất mật khẩu kho lưu trữ restic từ một bí mật 32 byte tên là `APP_KEY`. Mất nó cùng với bộ khôi phục sẽ khiến các bản sao lưu đã mã hóa không thể khôi phục được. BombVault tự tạo khóa ở lần khởi động đầu và giữ trong `/config/app.key`. Hãy tải bộ khôi phục và cất giữ nó ở nơi an toàn. Xem [Cấu hình](configuration.md).
+    BombVault dẫn xuất mật khẩu kho lưu trữ restic từ một bí mật 32 byte tên là `APP_KEY`. Nếu bạn mất nó cùng với bộ khôi phục, chỉ còn mật khẩu đăng nhập [mở được các bản sao lưu](configuration.md#password-opens-backups) hoặc một bản gửi khóa mới giúp bạn vào được. BombVault tự tạo khóa ở lần khởi động đầu và giữ trong `/config/app.key`. Hãy tải bộ khôi phục và cất giữ nó ở nơi an toàn. Xem [Cấu hình](configuration.md).
 
 ## BombVault bảo vệ những gì {#what-bombvault-protects}
 
@@ -58,7 +58,7 @@ BombVault là lớp điều phối và giao diện, không phải công cụ lư
 
 Mới đến đây? Hãy vào **[Bắt đầu](getting-started.md)** để cài đặt BombVault và chạy bản sao lưu đầu tiên của bạn, rồi thiết lập **[Off-site & khôi phục](offsite-recovery.md)**. Các **[ví dụ thực hành](guides.md)** đi qua những việc thường gặp từ đầu đến cuối, trang **[Cài đặt](settings.md)** liệt kê mọi ô, và **[Tính năng](features.md)** là danh mục ngắn về mọi thứ BombVault làm.
 
-Mỗi phần có thể sao chép tới nhiều đích sao lưu cùng lúc, một BombVault đã ghép nối có thể giữ các bản sao off-site của bạn trên một máy chủ từ chối xóa, và **Trình hướng dẫn khẩn cấp** đưa một máy chủ bị mất trở lại từ bộ khôi phục của nó, qua nhóm của bạn hoặc bằng khóa nhập tay. Để mang cấu hình sang một máy mới, hãy dùng thẻ **Sao lưu tự động**. Xem [Off-site & khôi phục](offsite-recovery.md) và [Cấu hình](configuration.md#portable-settings-export-and-import).
+Mỗi phần có thể sao chép tới nhiều đích sao lưu cùng lúc, một BombVault đã ghép nối có thể giữ các bản sao off-site của bạn trên một máy chủ từ chối xóa, và **Trình hướng dẫn khẩn cấp** đưa một máy chủ bị mất trở lại từ bộ khôi phục của nó, qua nhóm của bạn hoặc bằng mật khẩu hay khóa nhập tay. Để mang cấu hình sang một máy mới, hãy dùng thẻ **Sao lưu tự động**. Xem [Off-site & khôi phục](offsite-recovery.md) và [Cấu hình](configuration.md#portable-settings-export-and-import).
 
 **[Ứng dụng Android](android.md)** tự sao lưu điện thoại của bạn và đưa mọi máy chủ trong nhóm của bạn lên đó.
 

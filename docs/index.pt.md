@@ -12,7 +12,7 @@ Os restauros são automáticos. No Unraid, os containers reaparecem no separador
 Assente no [restic](https://restic.net), por isso cada backup é deduplicado, incremental e encriptado por predefinição.
 
 !!! note "Guarda a tua APP_KEY em segurança"
-    O BombVault deriva a palavra-passe do repositório restic a partir de um segredo de 32 bytes chamado `APP_KEY`. Perdê-lo, juntamente com o kit de recuperação, torna os backups encriptados irrecuperáveis. O BombVault cria a chave sozinho no primeiro arranque e guarda-a em `/config/app.key`. Descarrega o kit de recuperação e guarda-o num local seguro. Consulta [Configuração](configuration.md).
+    O BombVault deriva a palavra-passe do repositório restic a partir de um segredo de 32 bytes chamado `APP_KEY`. Se o perderes juntamente com o kit de recuperação, só uma palavra-passe de início de sessão que [abra os backups](configuration.md#password-opens-backups) ou um depósito da chave ainda te deixa entrar. O BombVault cria a chave sozinho no primeiro arranque e guarda-a em `/config/app.key`. Descarrega o kit de recuperação e guarda-o num local seguro. Consulta [Configuração](configuration.md).
 
 ## O que o BombVault protege {#what-bombvault-protects}
 
@@ -58,7 +58,7 @@ O BombVault é a camada de orquestração e de interface, não o motor de armaze
 
 Novo por aqui? Vai a **[Introdução](getting-started.md)** para instalares o BombVault e correres o teu primeiro backup, e depois configura o **[Externo e recuperação](offsite-recovery.md)**. Os **[exemplos práticos](guides.md)** percorrem as tarefas mais comuns do princípio ao fim, a página **[Definições](settings.md)** lista todos os mosaicos, e as **[Funcionalidades](features.md)** são o catálogo curto de tudo o que o BombVault faz.
 
-Cada secção pode copiar para vários destinos ao mesmo tempo, um BombVault emparelhado pode guardar as tuas cópias externas num servidor que recusa eliminações, e o **Assistente de emergência** recupera um servidor perdido a partir do kit de recuperação, através do teu grupo ou com a chave escrita à mão. Para levares a configuração para uma máquina nova, usa o cartão **Cópias automáticas**. Vê [Externo e recuperação](offsite-recovery.md) e [Configuração](configuration.md#portable-settings-export-and-import).
+Cada secção pode copiar para vários destinos ao mesmo tempo, um BombVault emparelhado pode guardar as tuas cópias externas num servidor que recusa eliminações, e o **Assistente de emergência** recupera um servidor perdido a partir do kit de recuperação, através do teu grupo ou com a palavra-passe ou a chave escrita à mão. Para levares a configuração para uma máquina nova, usa o cartão **Cópias automáticas**. Vê [Externo e recuperação](offsite-recovery.md) e [Configuração](configuration.md#portable-settings-export-and-import).
 
 A **[Aplicação Android](android.md)** faz sozinha o backup do teu telemóvel e leva para ele todos os servidores do teu grupo.
 

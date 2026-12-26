@@ -12,7 +12,7 @@ BombVault serwuje HTTPS od razu po instalacji na porcie `3443` (certyfikat samop
 
 ## Zgubił się mój APP_KEY {#i-lost-my-app_key}
 
-`APP_KEY` wyprowadza hasło repozytorium restic. Bez niego, bez zestawu odzyskiwania i bez depozytu klucza w Twojej grupie zaszyfrowanych kopii nie da się odzyskać. Dlatego przegląd pokazuje **Zapisz swój zestaw odzyskiwania**, dopóki go nie pobierzesz. Zobacz [Kopie poza siedzibą i odzyskiwanie](offsite-recovery.md#recovery-kit). BombVault sam tworzy klucz przy pierwszym starcie i trzyma go w `/config/app.key`. Pobierz zestaw odzyskiwania i przechowuj go poza serwerem, zanim zaczniesz polegać na jakiejkolwiek kopii.
+`APP_KEY` wyprowadza hasło repozytorium restic. Jeśli go już nie ma, hasło logowania nadal otwiera kopie w każdym miejscu docelowym, które ma [klucz dla niego](configuration.md#password-opens-backups), a tak samo działają zestaw odzyskiwania i depozyt klucza w Twojej grupie. Bez żadnego z nich zaszyfrowanych kopii nie da się odzyskać. Dlatego przegląd pokazuje **Zapisz swój zestaw odzyskiwania**, dopóki go nie pobierzesz. Zobacz [Kopie poza siedzibą i odzyskiwanie](offsite-recovery.md#recovery-kit). BombVault sam tworzy klucz przy pierwszym starcie i trzyma go w `/config/app.key`. Pobierz zestaw odzyskiwania i przechowuj go poza serwerem, zanim zaczniesz polegać na jakiejkolwiek kopii.
 
 ## Zapomniane hasło logowania {#i-forgot-the-login-password}
 

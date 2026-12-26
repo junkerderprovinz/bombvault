@@ -376,7 +376,7 @@ Les mots seuls ne font entrer personne. Une nouvelle instance ou un nouveau tél
 
 **Éléments d'avant l'appairage.** Les instances ajoutées avec un jeton de flotte, et les dépôts reçus et sources de rapatriement configurés avec l'APP_KEY de l'autre instance, restent après la mise à jour et sont marqués **Appairer à nouveau**. Ils continuent de fonctionner : à son premier démarrage, BombVault remplace chaque APP_KEY enregistrée par le mot de passe restic qui en est dérivé. Appairez les deux instances, puis modifiez l'élément et choisissez son instance. D'ici là, de tels éléments figurent dans la carte **Sans instance** de la page Instances.
 
-Le seul endroit qui prend encore une APP_KEY à la main est [Depuis un ancien dossier de sauvegarde](#restore-from-another-bombvault-repo), pour le cas où l'autre instance a disparu et ne peut pas répondre dans un groupe.
+Le seul endroit qui prend encore à la main le mot de passe de connexion ou l'APP_KEY de l'autre instance est [Depuis un ancien dossier de sauvegarde](#restore-from-another-bombvault-repo), pour le cas où l'autre instance a disparu et ne peut pas répondre dans un groupe.
 
 ## Autres apps du groupe {#fortress}
 
@@ -574,7 +574,7 @@ L'**Assistant d'urgence** ramène un serveur qui a disparu ou qui a été reconf
 1. **Accès.** Montrez à BombVault la clé des anciennes sauvegardes, de l'une de trois façons :
     - **Téléverser le kit de récupération** : le fichier que vous avez téléchargé pendant la configuration. Il contient la clé et chaque destination, et BombVault remplit le reste à partir de lui. Un kit scellé avec age demande l'identité pour laquelle il a été scellé. Elle est utilisée une fois et n'est pas stockée.
     - **Via le groupe** : une instance de votre groupe garde la clé en dépôt. Il vous faut les douze mots du groupe, votre code de déblocage et quelqu'un sur cette instance. Voir [Gardien](#key-keeper).
-    - **Saisir la clé** : l'`APP_KEY` de l'ancien serveur, et l'endroit où se trouvent ses sauvegardes.
+    - **Saisir le mot de passe ou la clé** : le mot de passe de connexion de l'ancien serveur ou son `APP_KEY`, et l'endroit où se trouvent ses sauvegardes. Le mot de passe fonctionne si ce serveur le laissait [ouvrir les sauvegardes](configuration.md#password-opens-backups).
 
     BombVault essaie alors la clé sur chaque destination et dit pour chacune si elle est lisible, introuvable, verrouillée par une autre clé, injoignable ou s'il lui manque encore ses identifiants. Rien n'a encore été enregistré, et la clé reste en mémoire pendant un temps limité. **Reprendre la clé** fait écrire ses sauvegardes par ce serveur avec cette clé désormais. **Annuler la reprise** revient à sa propre clé jusqu'à ce que la première sauvegarde ait eu lieu. Un serveur qui a déjà ses propres sauvegardes refuse la reprise et renvoie vers [Depuis un ancien dossier de sauvegarde](#restore-from-another-bombvault-repo). **Enregistrer les identifiants** stocke les identifiants que porte le kit pour les destinations distantes, et demande confirmation avant de remplacer des identifiants que ce serveur a déjà.
 2. **Réglages.** **Restaurer les réglages** restaure les propres réglages de BombVault depuis l'auto-sauvegarde la plus récente : destinations, identifiants, plannings et règles. BombVault redémarre pour les appliquer, via le socket Docker, si bien que la base de réglages en service n'est jamais écrasée sous un descripteur ouvert, et l'assistant continue ensuite tout seul. La connexion de ce serveur reste : vous continuez à vous connecter avec le mot de passe que vous utilisez maintenant. Les secrets que l'ancien serveur avait stockés et qui ne peuvent pas être repris sont listés, pour que vous puissiez les saisir de nouveau. La restauration met fin à toutes les sessions et supprime les clés d'accès, configurez-les donc de nouveau ensuite.
@@ -607,7 +607,7 @@ Si l'auto-sauvegarde manque aussi, l'étape s'ouvre sur **Passer : je n'ai pas d
 
 ### Depuis un ancien dossier de sauvegarde {#restore-from-another-bombvault-repo}
 
-**Depuis un ancien dossier de sauvegarde**, sous **Autres sources** sur la page Restauration, ouvre le dépôt d'une instance BombVault *différente* (un partage monté sous `/mnt`, ou une adresse distante) avec le kit de récupération de cette instance ou son `APP_KEY` saisie, dans une session unique en lecture seule. Parcourez les conteneurs, VMs, ensembles de dossiers et jeux de données ZFS qui y sont stockés, choisissez un instantané et restaurez-le, et l'objet restauré devient un conteneur, une VM ou un ensemble de dossiers local normal. Rien n'est jamais écrit dans l'autre dépôt, et vos propres réglages de sauvegarde restent intacts (la session vit en mémoire et expire toute seule). Déplacer un conteneur du serveur A vers le serveur B ne veut pas dire repointer vos réglages puis les rétablir ensuite. Cette fenêtre est à usage unique : elle ouvre une session, restaure ce que vous choisissez, et oublie l'autre instance. Si vous voulez plutôt un arrangement durable, où cette machine rapatrie selon un planning les instantanés d'une autre instance dans son propre dépôt, c'est le rôle **Rapatrieur** sur la page Instances.
+**Depuis un ancien dossier de sauvegarde**, sous **Autres sources** sur la page Restauration, ouvre le dépôt d'une instance BombVault *différente* (un partage monté sous `/mnt`, ou une adresse distante) avec le kit de récupération de cette instance, son mot de passe de connexion ou son `APP_KEY` saisie, dans une session unique en lecture seule. Parcourez les conteneurs, VMs, ensembles de dossiers et jeux de données ZFS qui y sont stockés, choisissez un instantané et restaurez-le, et l'objet restauré devient un conteneur, une VM ou un ensemble de dossiers local normal. Rien n'est jamais écrit dans l'autre dépôt, et vos propres réglages de sauvegarde restent intacts (la session vit en mémoire et expire toute seule). Déplacer un conteneur du serveur A vers le serveur B ne veut pas dire repointer vos réglages puis les rétablir ensuite. Cette fenêtre est à usage unique : elle ouvre une session, restaure ce que vous choisissez, et oublie l'autre instance. Si vous voulez plutôt un arrangement durable, où cette machine rapatrie selon un planning les instantanés d'une autre instance dans son propre dépôt, c'est le rôle **Rapatrieur** sur la page Instances.
 
 ### Ce que ce serveur a rapatrié {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ Ce jour-là, il vous faut trois choses : les douze mots de votre groupe, le code
 
 La copie déposée contient aussi la clé de chacun des [nœuds](nodes.md) de ce serveur, puisque le kit le contient. Avec le code, un gardien pourrait ouvrir leurs dépôts, mais il ne pourra jamais commander un nœud, car il faut pour cela la signature de ce serveur.
 
-Sans le code, personne ne peut ouvrir la copie, le gardien compris. Si le code est perdu, créez-en un nouveau tant que ce serveur tourne. Si le serveur a déjà disparu, le kit de récupération et l'APP_KEY saisie fonctionnent toujours. Le gardien peut supprimer une copie déposée à tout moment, et le propriétaire doit alors redemander.
+Sans le code, personne ne peut ouvrir la copie, le gardien compris. Si le code est perdu, créez-en un nouveau tant que ce serveur tourne. Si le serveur a déjà disparu, le kit de récupération, le mot de passe de connexion et l'APP_KEY saisie fonctionnent toujours. Le gardien peut supprimer une copie déposée à tout moment, et le propriétaire doit alors redemander.
 
 ## Kit de récupération {#recovery-kit}
 
@@ -641,7 +641,7 @@ C'est l'élément qui rend la reprise après sinistre possible même quand aucun
 Un serveur qui a des [nœuds](nodes.md) reçoit un chapitre **Nodes** dans son kit. Il nomme chaque nœud avec son identifiant, sa clé, le mot de passe restic tiré de cette clé et le dépôt de chaque section. Pour un nœud qui a rejoint avec la phrase, c'est sa clé de nœud, pour un nœud ajouté avec un fichier compose, son `APP_KEY`. Le mot de passe propre du nœud ouvre les dépôts, et celui de ce serveur aussi, car ce serveur ajoute sa clé à chaque dépôt d'un nœud. Téléchargez de nouveau le kit après avoir ajouté un nœud ou changé la destination de ses sauvegardes. Un nœud perdu revient par **Reconnecter** sur sa carte, et un nœud ajouté avec un fichier compose aussi avec son `APP_KEY` et son `NODE_HOME`, voir [Reconnecter et libérer](nodes.md#replace-release).
 
 !!! danger "Rangez le kit de récupération hors du serveur"
-    Le kit contient le secret qui déchiffre vos sauvegardes. Gardez-le en lieu sûr, séparément du serveur (un gestionnaire de mots de passe, une copie imprimée dans un coffre). Si vous perdez à la fois BombVault et `APP_KEY` sans kit de récupération ni copie déposée de la clé, vos sauvegardes chiffrées ne peuvent pas être récupérées.
+    Le kit contient le secret qui déchiffre vos sauvegardes. Gardez-le en lieu sûr, séparément du serveur (un gestionnaire de mots de passe, une copie imprimée dans un coffre). Si vous perdez à la fois BombVault et `APP_KEY`, seuls le kit, une copie déposée de la clé ou un [mot de passe de connexion qui ouvre les sauvegardes](configuration.md#password-opens-backups) vous rendent vos sauvegardes chiffrées.
 
 !!! warning "L'instantané le plus récent n'est pas toujours celui à restaurer"
     Depuis restic 0.17, `restic snapshots` montre la taille de chaque instantané. Après une perte de données, le plus récent peut être celui qui a été vidé, ne restaurez donc pas un instantané bien plus petit que ceux d'avant. Après un rançongiciel, ce peut être celui qui est chiffré, à la taille habituelle. Si BombVault tourne encore, regardez d'abord sa page **Anomalies** : elle nomme la dernière bonne sauvegarde, et la fenêtre de restauration la présélectionne. Une restauration n'a besoin d'aucune donnée d'anomalie de BombVault, et la pause de rétention ne fait que garder plus d'instantanés.
@@ -661,7 +661,7 @@ Si vos exports sont encore scellés pour vos propres clés age, le kit l'est aus
 
 ### Si vous n'avez pas le kit sous la main {#if-you-do-not-have-the-kit-to-hand}
 
-Le mot de passe n'est stocké nulle part, il est **calculé** à partir de la clé des sauvegardes, vous pouvez donc le reproduire vous-même avec seulement la clé et un shell :
+Là où votre mot de passe de connexion [ouvre les sauvegardes](configuration.md#password-opens-backups), restic l'accepte comme mot de passe du dépôt. Le mot de passe restic du kit n'est stocké nulle part, il est **calculé** à partir de la clé des sauvegardes, vous pouvez donc le reproduire vous-même avec seulement la clé et un shell :
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

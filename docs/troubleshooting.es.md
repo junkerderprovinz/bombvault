@@ -12,7 +12,7 @@ BombVault sirve HTTPS de serie en el puerto `3443` (certificado autofirmado), as
 
 ## He perdido mi APP_KEY {#i-lost-my-app_key}
 
-`APP_KEY` deriva la contraseña del repositorio restic. Sin ella, sin el kit de recuperación y sin un depósito de claves en tu grupo, las copias cifradas no se pueden recuperar. Por eso el resumen muestra **Guarda tu kit de recuperación** hasta que lo hayas descargado. Consulta [Copias externas y recuperación](offsite-recovery.md#recovery-kit). BombVault crea la clave por sí mismo en el primer arranque y la guarda en `/config/app.key`. Descarga el kit de recuperación y guárdalo fuera del servidor antes de confiar en cualquier copia.
+`APP_KEY` deriva la contraseña del repositorio restic. Si la pierdes, tu contraseña de acceso sigue abriendo las copias en cada destino que tenga una [clave para ella](configuration.md#password-opens-backups), y también lo hacen el kit de recuperación y un depósito de claves en tu grupo. Sin nada de esto, las copias cifradas no se pueden recuperar. Por eso el resumen muestra **Guarda tu kit de recuperación** hasta que lo hayas descargado. Consulta [Copias externas y recuperación](offsite-recovery.md#recovery-kit). BombVault crea la clave por sí mismo en el primer arranque y la guarda en `/config/app.key`. Descarga el kit de recuperación y guárdalo fuera del servidor antes de confiar en cualquier copia.
 
 ## He olvidado la contraseña de acceso {#i-forgot-the-login-password}
 

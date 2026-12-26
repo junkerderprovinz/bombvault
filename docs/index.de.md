@@ -21,7 +21,7 @@ Wiederherstellungen laufen automatisch. Auf Unraid erscheinen Container genau wi
 Angetrieben von [restic](https://restic.net), sodass jede Sicherung dedupliziert, inkrementell und standardmäßig verschlüsselt ist.
 
 !!! note "Bewahre deinen APP_KEY sicher auf"
-    BombVault leitet das Passwort des restic-Repositorys aus einem 32-Byte-Geheimnis namens `APP_KEY` ab. Geht es zusammen mit dem Recovery-Kit verloren, sind verschlüsselte Sicherungen unwiederbringlich. BombVault erzeugt den Schlüssel beim ersten Start selbst und legt ihn in `/config/app.key` ab. Lade das Recovery-Kit herunter und bewahre es an einem sicheren Ort auf. Siehe [Konfiguration](configuration.md).
+    BombVault leitet das Passwort des restic-Repositorys aus einem 32-Byte-Geheimnis namens `APP_KEY` ab. Geht es zusammen mit dem Recovery-Kit verloren, kommst du nur noch mit einem Login-Passwort, das [die Sicherungen öffnet](configuration.md#password-opens-backups), oder einer Schlüsselhinterlegung hinein. BombVault erzeugt den Schlüssel beim ersten Start selbst und legt ihn in `/config/app.key` ab. Lade das Recovery-Kit herunter und bewahre es an einem sicheren Ort auf. Siehe [Konfiguration](configuration.md).
 
 ## Was BombVault schützt {#what-bombvault-protects}
 
@@ -67,7 +67,7 @@ BombVault ist die Steuerungs- und Oberflächenschicht, nicht die Speicher-Engine
 
 Neu hier? Geh zu **[Erste Schritte](getting-started.md)**, um BombVault zu installieren und die erste Sicherung zu machen, und richte dann **[Off-site und Wiederherstellung](offsite-recovery.md)** ein. Die **[Praxisbeispiele](guides.md)** führen die üblichen Aufgaben von Anfang bis Ende durch, die Seite **[Einstellungen](settings.md)** listet jede Kachel auf, und **[Funktionen](features.md)** ist der kurze Katalog von allem, was BombVault kann.
 
-Jeder Bereich kann auf mehrere Speicherorte zugleich kopieren, ein gekoppeltes BombVault kann deine Off-site-Kopien auf einem Server verwahren, der Löschen verweigert, und der **Notfall-Assistent** holt einen verlorenen Server aus seinem Recovery-Kit zurück, über deine Gruppe oder mit seinem eingetippten Schlüssel. Um deine Konfiguration auf eine neue Box mitzunehmen, nutze die Karte **Automatische Sicherungen**. Siehe [Off-site und Wiederherstellung](offsite-recovery.md) und [Konfiguration](configuration.md#portable-settings-export-and-import).
+Jeder Bereich kann auf mehrere Speicherorte zugleich kopieren, ein gekoppeltes BombVault kann deine Off-site-Kopien auf einem Server verwahren, der Löschen verweigert, und der **Notfall-Assistent** holt einen verlorenen Server aus seinem Recovery-Kit zurück, über deine Gruppe oder mit seinem eingetippten Passwort oder Schlüssel. Um deine Konfiguration auf eine neue Box mitzunehmen, nutze die Karte **Automatische Sicherungen**. Siehe [Off-site und Wiederherstellung](offsite-recovery.md) und [Konfiguration](configuration.md#portable-settings-export-and-import).
 
 Die **[Android-App](android.md)** sichert dein Handy ganz von allein und bringt jeden Server deiner Gruppe darauf.
 

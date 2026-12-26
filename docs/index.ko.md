@@ -12,7 +12,7 @@ BombVault는 Unraid와 TrueNAS SCALE, ZimaOS, 일반 Linux 장비 같은 다른 
 [restic](https://restic.net)로 구동되므로 모든 백업은 중복 제거되고 증분이며 기본적으로 암호화됩니다.
 
 !!! note "APP_KEY를 안전하게 보관하세요"
-    BombVault는 `APP_KEY`라는 이름의 32바이트 비밀 값에서 restic 저장소 비밀번호를 파생합니다. 이를 복구 키트와 함께 잃어버리면 암호화된 백업을 복구할 수 없게 됩니다. BombVault가 처음 시작할 때 키를 직접 만들어 `/config/app.key`에 보관합니다. 복구 키트를 내려받아 안전한 곳에 보관하세요. [구성](configuration.md)을 참고하세요.
+    BombVault는 `APP_KEY`라는 이름의 32바이트 비밀 값에서 restic 저장소 비밀번호를 파생합니다. 이를 복구 키트와 함께 잃어버리면 [백업을 여는](configuration.md#password-opens-backups) 로그인 비밀번호나 키 보관본으로만 들어갈 수 있습니다. BombVault가 처음 시작할 때 키를 직접 만들어 `/config/app.key`에 보관합니다. 복구 키트를 내려받아 안전한 곳에 보관하세요. [구성](configuration.md)을 참고하세요.
 
 ## BombVault가 보호하는 대상 {#what-bombvault-protects}
 
@@ -58,7 +58,7 @@ BombVault는 오케스트레이션 및 UI 계층이지 스토리지 엔진이 �
 
 여기가 처음이신가요? **[시작하기](getting-started.md)**로 이동하여 BombVault를 설치하고 첫 백업을 실행한 다음, **[오프사이트 및 복구](offsite-recovery.md)**를 설정하세요. **[실전 예시](guides.md)**는 자주 하는 작업을 처음부터 끝까지 안내하고, **[설정](settings.md)** 페이지는 모든 타일을 나열하며, **[기능](features.md)**은 BombVault가 하는 모든 일의 짧은 목록입니다.
 
-각 섹션은 여러 저장 위치에 동시에 복사할 수 있고, 페어링한 BombVault는 삭제를 거부하는 서버에 오프사이트 사본을 보관할 수 있습니다. **긴급 마법사**는 복구 키트로 잃어버린 서버를 되살리며, 그룹을 통하거나 직접 입력한 키를 사용합니다. 구성을 새 장비로 옮기려면 **자동 백업** 카드를 사용하세요. [오프사이트 및 복구](offsite-recovery.md)와 [구성](configuration.md#portable-settings-export-and-import)을 참고하세요.
+각 섹션은 여러 저장 위치에 동시에 복사할 수 있고, 페어링한 BombVault는 삭제를 거부하는 서버에 오프사이트 사본을 보관할 수 있습니다. **긴급 마법사**는 복구 키트로 잃어버린 서버를 되살리며, 그룹을 통하거나 직접 입력한 비밀번호나 키를 사용합니다. 구성을 새 장비로 옮기려면 **자동 백업** 카드를 사용하세요. [오프사이트 및 복구](offsite-recovery.md)와 [구성](configuration.md#portable-settings-export-and-import)을 참고하세요.
 
 **[Android 앱](android.md)**은 휴대폰을 알아서 백업하고, 그룹의 모든 서버를 휴대폰에서 볼 수 있게 합니다.
 

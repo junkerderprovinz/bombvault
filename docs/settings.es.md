@@ -82,6 +82,7 @@ La tarjeta **Cifrado**:
 
 - Si la contraseña cifra lo que guarda el propio BombVault, y los códigos de recuperación que lo abren en otra máquina. Consulta [Una sola contraseña para todo](configuration.md#one-password).
 - **Cifrar las copias**, activado por defecto.
+- **Abrir las copias con tu contraseña**, activado por defecto: tras una pérdida total, tu contraseña basta para llegar a las copias. La tarjeta dice qué destinos la esperan todavía. Consulta [Abrir las copias con la contraseña](configuration.md#password-opens-backups).
 - **Kit de recuperación**: **Abrir** lleva a **Ajustes, Restauración**, donde lo descargas.
 
 Varias cosas requieren una contraseña de acceso, como el kit de recuperación y los depósitos de claves. Consulta [Modelo de seguridad](configuration.md#security-model).

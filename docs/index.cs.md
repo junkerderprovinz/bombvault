@@ -12,7 +12,7 @@ Obnovy jsou automatické. Na Unraidu se kontejnery znovu objeví v záložce Doc
 Postaveno na [restic](https://restic.net), takže každá záloha je deduplikovaná, inkrementální a ve výchozím stavu šifrovaná.
 
 !!! note "Uchovej svůj APP_KEY v bezpečí"
-    BombVault odvozuje heslo k restic repozitáři z 32bajtového tajemství s názvem `APP_KEY`. Jeho ztráta spolu se sadou pro obnovu učiní šifrované zálohy neobnovitelnými. BombVault vytvoří klíč při prvním spuštění samo a uloží ho do `/config/app.key`. Stáhni si sadu pro obnovu a ulož ji na bezpečné místo. Viz [Konfigurace](configuration.md).
+    BombVault odvozuje heslo k restic repozitáři z 32bajtového tajemství s názvem `APP_KEY`. Když ho ztratíš spolu se sadou pro obnovu, dostaneš se dovnitř už jen přihlašovacím heslem, které [otevírá zálohy](configuration.md#password-opens-backups), nebo úschovou klíče. BombVault vytvoří klíč při prvním spuštění samo a uloží ho do `/config/app.key`. Stáhni si sadu pro obnovu a ulož ji na bezpečné místo. Viz [Konfigurace](configuration.md).
 
 ## Co BombVault chrání {#what-bombvault-protects}
 
@@ -58,7 +58,7 @@ BombVault je vrstva orchestrace a UI, nikoli úložný engine. Veškerý skuteč
 
 Jsi tu nový? Přejdi na **[Začínáme](getting-started.md)**, nainstaluj BombVault a spusť svou první zálohu, a pak si nastav **[Mimo lokalitu a obnova](offsite-recovery.md)**. **[Praktické příklady](guides.md)** provedou běžnými úkoly od začátku do konce, stránka **[Nastavení](settings.md)** vypisuje každou dlaždici a **[Funkce](features.md)** jsou stručný katalog všeho, co BombVault umí.
 
-Každá sekce může kopírovat do několika cílů najednou, spárovaný BombVault může držet tvé kopie mimo lokalitu na serveru, který odmítá mazání, a **Nouzový průvodce** vrátí ztracený server z jeho sady pro obnovu, přes tvou skupinu nebo napsaným klíčem. Konfiguraci na nový stroj přenese karta **Automatické zálohy**. Viz [Mimo lokalitu a obnova](offsite-recovery.md) a [Konfigurace](configuration.md#portable-settings-export-and-import).
+Každá sekce může kopírovat do několika cílů najednou, spárovaný BombVault může držet tvé kopie mimo lokalitu na serveru, který odmítá mazání, a **Nouzový průvodce** vrátí ztracený server z jeho sady pro obnovu, přes tvou skupinu nebo napsaným heslem či klíčem. Konfiguraci na nový stroj přenese karta **Automatické zálohy**. Viz [Mimo lokalitu a obnova](offsite-recovery.md) a [Konfigurace](configuration.md#portable-settings-export-and-import).
 
 **[Aplikace pro Android](android.md)** sama zálohuje tvůj telefon a dá ti do něj všechny servery tvé skupiny.
 

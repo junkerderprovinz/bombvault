@@ -12,7 +12,7 @@ BombVault は、Unraid をはじめ、TrueNAS SCALE、ZimaOS、通常の Linux �
 [restic](https://restic.net) を基盤としているため、すべてのバックアップは重複排除され、増分方式で、標準で暗号化されています。
 
 !!! note "APP_KEY は安全に保管してください"
-    BombVault は、`APP_KEY` という名前の 32 バイトのシークレットから restic リポジトリのパスワードを導出します。これをリカバリーキットとともに失うと、暗号化されたバックアップは復元不能になります。BombVault は初回の起動で鍵を自分で作り、`/config/app.key` に保存します。リカバリーキットをダウンロードして、安全な場所に保管してください。[設定](configuration.md)を参照してください。
+    BombVault は、`APP_KEY` という名前の 32 バイトのシークレットから restic リポジトリのパスワードを導出します。これをリカバリーキットとともに失うと、中に入る手段は、[バックアップを開ける](configuration.md#password-opens-backups)ログインパスワードか、鍵の預け入れだけになります。BombVault は初回の起動で鍵を自分で作り、`/config/app.key` に保存します。リカバリーキットをダウンロードして、安全な場所に保管してください。[設定](configuration.md)を参照してください。
 
 ## BombVault が保護するもの {#what-bombvault-protects}
 
@@ -58,7 +58,7 @@ BombVault はオーケストレーションと UI のレイヤーであり、ス
 
 はじめてですか？ **[はじめに](getting-started.md)** で BombVault をインストールして最初のバックアップを実行し、続けて **[オフサイトと復旧](offsite-recovery.md)** を設定してください。**[実践例](guides.md)** では、よくある作業を最初から最後まで順に説明しています。**[設定](settings.md)** のページにはすべてのタイルが載っていて、**[機能](features.md)** は BombVault ができることの短い一覧です。
 
-各セクションは複数の保存先に同時にコピーでき、ペアリングした BombVault は削除を受け付けないサーバーにオフサイトのコピーを置けます。**緊急ウィザード**は、グループ経由または入力した鍵を使って、失ったサーバーをリカバリーキットから元に戻します。設定を新しいマシンに移すには、**自動バックアップ**カードを使います。[オフサイトと復旧](offsite-recovery.md)および[設定](configuration.md#portable-settings-export-and-import)を参照してください。
+各セクションは複数の保存先に同時にコピーでき、ペアリングした BombVault は削除を受け付けないサーバーにオフサイトのコピーを置けます。**緊急ウィザード**は、グループ経由、または入力したパスワードか鍵を使って、失ったサーバーをリカバリーキットから元に戻します。設定を新しいマシンに移すには、**自動バックアップ**カードを使います。[オフサイトと復旧](offsite-recovery.md)および[設定](configuration.md#portable-settings-export-and-import)を参照してください。
 
 **[Android アプリ](android.md)** は、スマートフォンを自動でバックアップし、グループ内のすべてのサーバーもスマートフォンで見られるようにします。
 

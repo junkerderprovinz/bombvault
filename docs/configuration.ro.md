@@ -102,6 +102,15 @@ Pentru fiecare container, BombVault alege singur ce montări bind și ce volume 
 - **Unele chei rămân lizibile în `/config`.** Cheia certificatului din `certs/` este necesară pentru a afișa pagina care cere parola. Cheia pentru replicarea ZFS din `ssh-replica/` este folosită chiar de server. Amândouă sunt criptate în backupul setărilor. Dacă ai intrat într-o fortăreață cu `fortress join` în consolă, cheile ei rămân lizibile în `fortress/`, pentru că acea comandă citește și scrie folderul pe cont propriu. Backupul setărilor lasă folderul acela deoparte.
 - **Kitul de recuperare nu depinde de nimic din toate acestea.** Îți deschide backupurile fără parolă și fără `/config`.
 
+### Deschiderea copiilor de rezervă cu parola {#password-opens-backups}
+
+- **După o pierdere totală ajunge parola ta de conectare.** Fiecare destinație primește pentru ea o a doua cheie restic. Aceasta poartă și cele două chei de care BombVault are nevoie pentru definițiile containerelor și ale VM-urilor și pentru setările lui, încuiate cu aceeași parolă. Pe un server nou introduci parola în [Asistentul de urgență](offsite-recovery.md#emergency) și primești totul înapoi, chiar și fără kitul de recuperare.
+- **Funcția este pornită de îndată ce ai o parolă de cel puțin 12 caractere.** BombVault adaugă cheia data viitoare când te autentifici cu parola. Comutatorul se numește **Deschide copiile de rezervă cu parola ta** și se află în cardul **Criptare** de la **Setări, Securitate**. Dacă îl oprești sau elimini parola, BombVault elimină din nou cheia.
+- **Riscul este ghicirea.** Oricine poate copia o destinație poate încerca parole pe acea copie oricât timp vrea. Alege o parolă lungă pe care nu o folosești în altă parte sau oprește comutatorul și bazează-te pe kitul de recuperare.
+- **BombVault nu stochează niciodată parola.** De aceea, o destinație care era inaccesibilă când te-ai autentificat sau pe care o adaugi mai târziu așteaptă. Cardul o numește, iar cu **Adaugă parola** introduci parola pentru ea. Cu autentificarea cu doi factori, în schimb, te deconectezi și te conectezi din nou.
+- **După o schimbare, parola veche nu mai funcționează** acolo unde BombVault are voie să șteargă. O destinație append-only păstrează cheia veche, așa că o parolă mai veche deschide încă backupurile de acolo. Cardul numește aceste destinații.
+- **Două feluri de depozite rămân pe dinafară:** cele ale [nodurilor](nodes.md) tale, ale căror chei sunt în kitul de recuperare, și [depozitele comune](offsite-recovery.md#shared-repository), pentru că le folosesc și alte servere.
+
 ### Noduri {#nodes}
 
 Un [nod](nodes.md) este un BombVault pe care îl planifică o instanță-mamă. S-a alăturat cu cele douăsprezece cuvinte sau a fost adăugat cu un fișier compose.

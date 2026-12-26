@@ -376,7 +376,7 @@ As palavras sozinhas não deixam entrar ninguém. Uma nova instância ou um novo
 
 **Entradas de antes do emparelhamento.** As instâncias adicionadas com um token de frota, e os repositórios recebidos e as origens de recolha configurados com a APP_KEY da outra instância, ficam depois da atualização e são marcados **Emparelhar novamente**. Continuam a funcionar: no seu primeiro arranque o BombVault substitui cada APP_KEY guardada pela palavra-passe do restic derivada dela. Emparelha as duas instâncias, depois edita a entrada e escolhe a sua instância. Até lá, essas entradas ficam no cartão **Sem instância** na página Instâncias.
 
-O único sítio que ainda aceita uma APP_KEY à mão é [De uma pasta de backups antiga](#restore-from-another-bombvault-repo), para o caso de a outra instância ter desaparecido e não poder responder num grupo.
+O único sítio que ainda aceita à mão a palavra-passe de início de sessão ou a APP_KEY da outra instância é [De uma pasta de backups antiga](#restore-from-another-bombvault-repo), para o caso de a outra instância ter desaparecido e não poder responder num grupo.
 
 ## Outras apps do grupo {#fortress}
 
@@ -574,7 +574,7 @@ O **Assistente de emergência** traz de volta um servidor que desapareceu ou foi
 1. **Acesso.** Mostra ao BombVault a chave dos backups antigos, de uma de três maneiras:
     - **Carregar kit de recuperação**: o ficheiro que descarregaste durante a configuração. Contém a chave e todos os destinos, e o BombVault preenche o resto a partir dele. Um kit selado com age pede a identidade para a qual foi selado. É usado uma só vez e não fica guardado.
     - **Através do grupo**: uma instância do teu grupo guarda a chave como depósito. Precisas das doze palavras do grupo, do teu código de desbloqueio e de alguém nessa instância. Vê [Guardião da chave](#key-keeper).
-    - **Escrever a chave**: a `APP_KEY` do servidor antigo, e onde estão os seus backups.
+    - **Escrever a palavra-passe ou a chave**: a palavra-passe de início de sessão do servidor antigo ou a sua `APP_KEY`, e onde estão os seus backups. A palavra-passe funciona se nesse servidor ela [abria os backups](configuration.md#password-opens-backups).
 
     O BombVault experimenta então a chave em todos os destinos e diz para cada um se está legível, não encontrado, trancado com outra chave, inalcançável ou ainda sem credenciais. Nada foi guardado ainda, e a chave fica na memória por um tempo limitado. **Adotar a chave** faz este servidor escrever os seus backups com essa chave daqui em diante. **Anular a adoção** volta à sua própria chave até o primeiro backup ter corrido. Um servidor que já tem backups próprios recusa a adoção e aponta para [De uma pasta de backups antiga](#restore-from-another-bombvault-repo). **Guardar credenciais** grava as credenciais que o kit traz para os destinos remotos, e pergunta antes de substituir credenciais que este servidor já tem.
 2. **Definições.** **Trazer de volta as definições** restaura as definições do próprio BombVault a partir do auto-backup mais recente: destinos, credenciais, agendamentos e regras. O BombVault reinicia-se para as aplicar, pelo socket Docker, para que a base de dados de definições em uso nunca seja sobrescrita com um acesso aberto, e o assistente continua sozinho depois. O início de sessão deste servidor fica: continuas a entrar com a palavra-passe que usas agora. Os segredos que o servidor antigo tinha guardados e que não podem ser adotados são listados, para os poderes introduzir outra vez. A restauração termina todas as sessões e remove as chaves de acesso, por isso configura-as de novo depois.
@@ -607,7 +607,7 @@ Se o auto-backup também faltar, o passo abre em **Ignorar, não tenho Auto-back
 
 ### De uma pasta de backups antiga {#restore-from-another-bombvault-repo}
 
-**De uma pasta de backups antiga**, em **Outras origens** na página Restauração, abre o repositório de uma instância BombVault *diferente* (uma partilha montada em `/mnt`, ou um endereço remoto) com o kit de recuperação dessa instância ou a sua `APP_KEY` escrita à mão, numa sessão única e só de leitura. Percorre os containers, VMs, conjuntos de pastas e conjuntos de dados ZFS guardados lá, escolhe um instantâneo e restaura-o, e o objeto restaurado passa a ser um container, VM ou conjunto de pastas local normal. Nunca se escreve nada no outro repositório, e as tuas definições de backup ficam intactas (a sessão vive na memória e expira sozinha). Mudar um container do servidor A para o servidor B não obriga a reapontar as tuas definições e a revertê-las depois. Esta janela é de uma só vez: abre uma sessão, restaura o que escolheres e esquece a outra instância. Se queres antes uma disposição permanente, em que esta máquina vai buscar os instantâneos de outra instância para o seu próprio repositório num agendamento, essa é a função **Recolhedor** na página Instâncias.
+**De uma pasta de backups antiga**, em **Outras origens** na página Restauração, abre o repositório de uma instância BombVault *diferente* (uma partilha montada em `/mnt`, ou um endereço remoto) com o kit de recuperação dessa instância, a sua palavra-passe de início de sessão ou a sua `APP_KEY` escrita à mão, numa sessão única e só de leitura. Percorre os containers, VMs, conjuntos de pastas e conjuntos de dados ZFS guardados lá, escolhe um instantâneo e restaura-o, e o objeto restaurado passa a ser um container, VM ou conjunto de pastas local normal. Nunca se escreve nada no outro repositório, e as tuas definições de backup ficam intactas (a sessão vive na memória e expira sozinha). Mudar um container do servidor A para o servidor B não obriga a reapontar as tuas definições e a revertê-las depois. Esta janela é de uma só vez: abre uma sessão, restaura o que escolheres e esquece a outra instância. Se queres antes uma disposição permanente, em que esta máquina vai buscar os instantâneos de outra instância para o seu próprio repositório num agendamento, essa é a função **Recolhedor** na página Instâncias.
 
 ### O que este servidor recolheu {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ Nesse dia precisas de três coisas: as doze palavras do teu grupo, o código de 
 
 O depósito leva também a chave de cada um dos [nós](nodes.md) deste servidor, já que o kit a leva. Com o código, um guardião poderia abrir os repositórios deles, mas nunca consegue dar ordens a um nó, porque isso exige a assinatura deste servidor.
 
-Sem o código ninguém consegue abrir a cópia, o guardião incluído. Se o código se perder, cria um novo enquanto este servidor ainda corre. Se o servidor já desapareceu, o kit de recuperação e a APP_KEY escrita à mão continuam a funcionar. O guardião pode eliminar um depósito a qualquer altura, e o dono tem então de o pedir outra vez.
+Sem o código ninguém consegue abrir a cópia, o guardião incluído. Se o código se perder, cria um novo enquanto este servidor ainda corre. Se o servidor já desapareceu, o kit de recuperação, a palavra-passe de início de sessão e a APP_KEY escrita à mão continuam a funcionar. O guardião pode eliminar um depósito a qualquer altura, e o dono tem então de o pedir outra vez.
 
 ## Kit de recuperação {#recovery-kit}
 
@@ -641,7 +641,7 @@ Esta é a peça que torna possível a recuperação de desastres mesmo quando n�
 Um servidor com [nós](nodes.md) recebe no kit um capítulo **Nodes**. Nomeia cada nó com o seu id, a sua chave, a palavra-passe do restic tirada dessa chave e o repositório de cada secção. Num nó que entrou com a frase é a sua chave de nó, num nó adicionado com um ficheiro compose a sua `APP_KEY`. A palavra-passe do próprio nó abre os repositórios, e a deste servidor também, porque este servidor junta a sua chave a cada repositório de um nó. Descarrega o kit outra vez depois de adicionares um nó ou de mudares para onde vão os seus backups. Um nó perdido volta com **Voltar a ligar** no seu cartão, e um nó adicionado com um ficheiro compose também com a sua `APP_KEY` e o seu `NODE_HOME`, vê [Voltar a ligar e libertar](nodes.md#replace-release).
 
 !!! danger "Guarda o kit de recuperação fora do servidor"
-    O kit contém o segredo que desencripta os teus backups. Guarda-o num sítio seguro e separado do servidor (um gestor de palavras-passe, uma cópia impressa num cofre). Se perderes o BombVault e a `APP_KEY` sem kit de recuperação nem depósito da chave, os teus backups encriptados não podem ser recuperados.
+    O kit contém o segredo que desencripta os teus backups. Guarda-o num sítio seguro e separado do servidor (um gestor de palavras-passe, uma cópia impressa num cofre). Se perderes o BombVault e a `APP_KEY`, só o kit, um depósito da chave ou uma [palavra-passe de início de sessão que abra os backups](configuration.md#password-opens-backups) te devolve os backups encriptados.
 
 !!! warning "O instantâneo mais recente nem sempre é o que se deve restaurar"
     Desde o restic 0.17, o `restic snapshots` mostra o tamanho de cada instantâneo. Depois de uma perda de dados, o instantâneo mais recente pode ser o esvaziado, por isso não restaures um instantâneo muito mais pequeno do que os anteriores. Depois de ransomware pode ser o encriptado, com o tamanho habitual. Se o BombVault ainda corre, vê primeiro a sua página **Anomalias**: nomeia o último bom backup, e a janela de restauração pré-seleciona-o. Uma restauração não precisa de nenhum dado de anomalias do BombVault, e a pausa da retenção só alguma vez guarda mais instantâneos.
@@ -661,7 +661,7 @@ Se as tuas exportações ainda são seladas para as tuas próprias chaves age, o
 
 ### Se não tens o kit à mão {#if-you-do-not-have-the-kit-to-hand}
 
-A palavra-passe não é guardada em lado nenhum, é **calculada** a partir da chave dos backups, por isso podes reproduzi-la tu mesmo apenas com a chave e uma shell:
+Onde a tua palavra-passe de início de sessão [abre os backups](configuration.md#password-opens-backups), o restic aceita-a como palavra-passe do repositório. A palavra-passe restic que está no kit não é guardada em lado nenhum, é **calculada** a partir da chave dos backups, por isso podes reproduzi-la tu mesmo apenas com a chave e uma shell:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

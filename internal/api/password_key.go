@@ -214,7 +214,7 @@ func (s *Service) openBackupsWith(typed string) <-chan struct{} {
 		close(done)
 		return done
 	}
-	s.passwordKeyWork.Go(func() {
+	s.workOnPasswordKeys(func() {
 		defer close(done)
 		s.passwordKeyMu.Lock()
 		defer s.passwordKeyMu.Unlock()
@@ -380,7 +380,17 @@ func (s *Service) removeUnwantedPasswordKeys() {
 	if rows, err := s.store.PasswordKeys(); err != nil || len(rows) == 0 {
 		return
 	}
-	s.passwordKeyWork.Go(func() { s.tidyPasswordKeys(s.StopContext()) })
+	s.workOnPasswordKeys(func() { s.tidyPasswordKeys(s.StopContext()) })
+}
+
+// workOnPasswordKeys runs work in the background, and the card says so
+// meanwhile.
+func (s *Service) workOnPasswordKeys(work func()) {
+	s.passwordKeyJobs.Add(1)
+	s.passwordKeyWork.Go(func() {
+		defer s.passwordKeyJobs.Add(-1)
+		work()
+	})
 }
 
 // StartPasswordKeys keeps trying the places where a key of a login password
@@ -515,9 +525,10 @@ func (s *Service) repoOfPasswordKey(repo string) (r RepoMode, known bool, err er
 // passwordKeyView is what the encryption card shows of the keys the login
 // password has.
 type passwordKeyView struct {
-	// On is the setting, TooShort a password that opens no backup because of
-	// its length.
+	// On is the setting, Busy a change of the keys that is under way, TooShort
+	// a password that opens no backup because of its length.
 	On       bool               `json:"on"`
+	Busy     bool               `json:"busy"`
 	TooShort bool               `json:"tooShort"`
 	Places   []passwordKeyPlace `json:"places"`
 }
@@ -535,7 +546,7 @@ func (s *Service) passwordKeyState() (passwordKeyView, error) {
 	if err != nil {
 		return passwordKeyView{}, err
 	}
-	view := passwordKeyView{On: settings.PasswordOpensBackups && s.cfg.Mode != config.ModeNode, Places: []passwordKeyPlace{}}
+	view := passwordKeyView{On: settings.PasswordOpensBackups, Busy: s.passwordKeyJobs.Load() > 0, Places: []passwordKeyPlace{}}
 	mark, err := s.passwordMark()
 	if err != nil {
 		return passwordKeyView{}, err

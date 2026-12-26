@@ -12,7 +12,7 @@ BombVault 是一款自托管的 Web 应用，用于在 Unraid 和其他 Docker �
 由 [restic](https://restic.net) 驱动，所以每份备份默认都是去重、增量和加密的。
 
 !!! note "请保管好你的 APP_KEY"
-    BombVault 用一个名为 `APP_KEY` 的 32 字节密钥派生出 restic 仓库的密码。如果它和恢复工具包一起丢失，加密的备份就无法恢复。BombVault 首次启动时会自己生成密钥，并保存在 `/config/app.key`。请下载恢复工具包，并放在安全的地方。参见[配置](configuration.md)。
+    BombVault 用一个名为 `APP_KEY` 的 32 字节密钥派生出 restic 仓库的密码。如果它和恢复工具包一起丢失，就只有能[打开备份](configuration.md#password-opens-backups)的登录密码或密钥托管还能让你取回备份。BombVault 首次启动时会自己生成密钥，并保存在 `/config/app.key`。请下载恢复工具包，并放在安全的地方。参见[配置](configuration.md)。
 
 ## BombVault 保护什么 {#what-bombvault-protects}
 
@@ -58,7 +58,7 @@ BombVault 是编排和界面层，不是存储引擎。所有实际的数据搬�
 
 刚开始用？请先看**[快速上手](getting-started.md)**，安装 BombVault 并运行第一次备份，然后设置**[异地与恢复](offsite-recovery.md)**。**[示例](guides.md)**会把常见的工作从头到尾走一遍，**[设置](settings.md)**页面列出了每一个磁贴，**[功能](features.md)**则是 BombVault 全部功能的简短目录。
 
-每个分区可以同时复制到多个存储位置。配对的 BombVault 可以把你的异地副本放在一台拒绝删除的服务器上。**应急向导**能凭恢复工具包，通过你的组或输入密钥，把丢失的服务器找回来。要把配置带到新机器上，请使用**自动备份**卡片。参见[异地与恢复](offsite-recovery.md)和[配置](configuration.md#portable-settings-export-and-import)。
+每个分区可以同时复制到多个存储位置。配对的 BombVault 可以把你的异地副本放在一台拒绝删除的服务器上。**应急向导**能凭恢复工具包，通过你的组，或输入密码或密钥，把丢失的服务器找回来。要把配置带到新机器上，请使用**自动备份**卡片。参见[异地与恢复](offsite-recovery.md)和[配置](configuration.md#portable-settings-export-and-import)。
 
 **[Android 应用](android.md)**会自动备份你的手机，并把你组里的每台服务器都带到手机上。
 

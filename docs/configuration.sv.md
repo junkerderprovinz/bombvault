@@ -102,6 +102,15 @@ För varje container väljer BombVault automatiskt vilka bind-monteringar och na
 - **Några nycklar förblir läsbara i `/config`.** Certifikatets nyckel i `certs/` behövs för att visa sidan som frågar efter lösenordet. Nyckeln för ZFS-replikering i `ssh-replica/` används av servern själv. Båda är krypterade i inställningssäkerhetskopian. Om du gick med i en fästning med `fortress join` i konsolen förblir dess nycklar läsbara i `fortress/`, eftersom det kommandot läser och skriver mappen på egen hand. Inställningssäkerhetskopian utelämnar den mappen.
 - **Återställningskitet är inte beroende av något av detta.** Det öppnar dina säkerhetskopior utan lösenordet och utan `/config`.
 
+### Öppna säkerhetskopior med lösenordet {#password-opens-backups}
+
+- **Efter en total förlust räcker ditt inloggningslösenord.** Varje mål får en andra restic-nyckel för det. Den bär också med sig de två nycklar som BombVault behöver för container- och VM-definitionerna och för sina egna inställningar, låsta med samma lösenord. På en ny server skriver du in lösenordet i [Nödguide](offsite-recovery.md#emergency) och får tillbaka allt, även utan återställningskitet.
+- **Det är på så snart du har ett lösenord med minst 12 tecken.** BombVault lägger till nyckeln nästa gång du loggar in med lösenordet. Reglaget heter **Öppna säkerhetskopior med ditt lösenord** och finns i kortet **Kryptering** under **Inställningar, Säkerhet**. Om du stänger av det eller tar bort lösenordet tar BombVault bort nyckeln igen.
+- **Risken är gissning.** Den som kan kopiera ett mål kan prova lösenord på kopian hur länge som helst. Välj ett långt lösenord som du inte använder någon annanstans, eller stäng av reglaget och förlita dig på återställningskitet.
+- **BombVault sparar aldrig lösenordet.** Ett mål som inte gick att nå när du loggade in, eller som du lägger till senare, får därför vänta. Kortet nämner det, och med **Lägg till lösenord** skriver du in lösenordet för det. Med tvåfaktorsautentisering loggar du i stället ut och in igen.
+- **Efter ett byte slutar det gamla lösenordet att fungera** där BombVault får radera. Ett append-only-mål behåller den gamla nyckeln, så där öppnar ett äldre lösenord fortfarande säkerhetskopiorna. Kortet nämner de målen.
+- **Två sorters repositorier är undantagna:** de som hör till dina [noder](nodes.md), vars nycklar finns i återställningskitet, och [gemensamma arkiv](offsite-recovery.md#shared-repository), eftersom andra servrar också använder dem.
+
 ### Noder {#nodes}
 
 En [nod](nodes.md) är en BombVault som en hemmainstans planerar. Den har gått med via de tolv orden, eller så har den lagts till med en compose-fil.

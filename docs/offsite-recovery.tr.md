@@ -376,7 +376,7 @@ Kelimeler tek başına kimseyi içeri almaz. Yeni bir örnek ya da telefon, grup
 
 **Eşleştirmeden önceki girdiler.** Bir filo belirteciyle eklenen örnekler ve diğer örneğin APP_KEY'iyle kurulan alınan depolar ve çekme kaynakları güncellemeden sonra kalır ve **Yeniden eşleştir** olarak işaretlenir. Çalışmaya devam ederler: ilk başlangıçta BombVault her saklanan APP_KEY'i ondan türetilen restic parolasıyla değiştirir. Her iki örneği de eşleştir, sonra girdiyi düzenle ve örneğini seç. O zamana kadar bu girdiler Örnekler sayfasındaki **Örneksiz** kartında durur.
 
-Hâlâ elle bir APP_KEY alan tek yer, diğer örneğin gittiği ve bir grupta yanıt veremediği durum için [Eski bir yedek klasöründen](#restore-from-another-bombvault-repo)'dir.
+Diğer örneğin giriş parolasını ya da APP_KEY'ini hâlâ elle alan tek yer, diğer örneğin gittiği ve bir grupta yanıt veremediği durum için [Eski bir yedek klasöründen](#restore-from-another-bombvault-repo)'dir.
 
 ## Gruptaki diğer uygulamalar {#fortress}
 
@@ -574,7 +574,7 @@ Elle çalıştırdığın bir rest-server da çalışır: onu **Hedef ekle** ile
 1. **Erişim.** BombVault'a eski yedeklerin anahtarını üç yoldan biriyle göster:
     - **Kurtarma kitini yükle**: kurulum sırasında indirdiğin dosya. İçinde anahtar ve her hedef vardır ve BombVault geri kalanını ondan doldurur. age ile mühürlenmiş bir kit, mühürlendiği kimliği ister. Bir kez kullanılır ve saklanmaz.
     - **Grup üzerinden**: grubundaki bir örnek anahtarı bir emanet olarak tutar. Grubun on iki kelimesine, teslim koduna ve o örnekte birine ihtiyacın var. Bkz. [Anahtar bekçisi](#key-keeper).
-    - **Anahtarı yaz**: eski sunucunun `APP_KEY`'i ve yedeklerinin nerede olduğu.
+    - **Parolayı ya da anahtarı yaz**: eski sunucunun giriş parolası ya da `APP_KEY`'i ve yedeklerinin nerede olduğu. Parola, o sunucuda [yedekleri açıyorduysa](configuration.md#password-opens-backups) çalışır.
 
     BombVault sonra anahtarı her hedefte dener ve her biri için okunabilir mi, bulunamadı mı, başka bir anahtarla kilitli mi, ulaşılamıyor mu ya da oturum açması hâlâ eksik mi olduğunu söyler. Henüz hiçbir şey kaydedilmedi ve anahtar sınırlı bir süre bellekte kalır. **Anahtarı devral**, bu sunucunun bundan sonra yedeklerini o anahtarla yazmasını sağlar. **Devralmayı geri al**, ilk yedek çalışana kadar kendi anahtarına döner. Kendi yedekleri olan bir sunucu devralmayı reddeder ve bunun yerine [Eski bir yedek klasöründen](#restore-from-another-bombvault-repo)'e işaret eder. **Oturum bilgilerini kaydet**, kitin uzak hedefler için taşıdığı oturum açma bilgilerini saklar ve bu sunucunun zaten sahip olduğu oturum açma bilgilerini değiştirmeden önce sorar.
 2. **Ayarlar.** **Ayarları geri getir**, BombVault'un kendi ayarlarını en yeni öz yedekten geri yükler: hedefler, oturum açma bilgileri, zamanlamalar ve kurallar. BombVault bunları uygulamak için Docker soketi üzerinden yeniden başlar, böylece canlı ayar veritabanının üzerine açık bir tutamaç varken asla yazılmaz ve sihirbaz sonra kendi kendine sürer. Bu sunucunun girişi kalır: şu an kullandığın parolayla oturum açmaya devam edersin. Eski sunucunun sakladığı ve devralınamayan gizli bilgiler listelenir, böylece onları yeniden girebilirsin. Geri yükleme her oturumu sonlandırır ve geçiş anahtarlarını kaldırır, bu yüzden sonra onları yeniden kur.
@@ -607,7 +607,7 @@ TOWER sunucusu disklerinin yanı sıra öldü. 23 konteyner ve 2 VM tutuyordu ve
 
 ### Eski bir yedek klasöründen {#restore-from-another-bombvault-repo}
 
-Geri yükleme sayfasında **Diğer kaynaklar** altındaki **Eski bir yedek klasöründen**, *başka* bir BombVault örneğinin deposunu (`/mnt` altına bağlı bir paylaşım ya da uzak bir adres) o örneğin kurtarma kiti ya da yazılmış `APP_KEY` ile, tek seferlik, salt okunur bir oturumda açar. Orada saklanan konteynerlere, VM'lere, klasör kümelerine ve ZFS veri kümelerine göz at, bir anlık görüntü seç ve geri yükle, geri yüklenen nesne normal bir yerel konteyner, VM ya da klasör kümesi olur. Diğer depoya hiçbir zaman bir şey yazılmaz ve kendi yedekleme ayarların dokunulmadan kalır (oturum bellekte yaşar ve kendiliğinden sona erer). Bir konteyneri A sunucusundan B sunucusuna taşımak, ayarlarını yeniden yönlendirmek ve sonra geri almak anlamına gelmez. Bu pencere tek seferliktir: bir oturum açar, seçtiğini geri yükler ve diğer örneği unutur. Bunun yerine sürekli bir düzen istiyorsan, yani bu makinenin başka bir örneğin anlık görüntülerini kendi deposuna bir zamanlamayla çekmesini, bu Örnekler sayfasındaki **Çeken** rolüdür.
+Geri yükleme sayfasında **Diğer kaynaklar** altındaki **Eski bir yedek klasöründen**, *başka* bir BombVault örneğinin deposunu (`/mnt` altına bağlı bir paylaşım ya da uzak bir adres) o örneğin kurtarma kiti, giriş parolası ya da yazılmış `APP_KEY` ile, tek seferlik, salt okunur bir oturumda açar. Orada saklanan konteynerlere, VM'lere, klasör kümelerine ve ZFS veri kümelerine göz at, bir anlık görüntü seç ve geri yükle, geri yüklenen nesne normal bir yerel konteyner, VM ya da klasör kümesi olur. Diğer depoya hiçbir zaman bir şey yazılmaz ve kendi yedekleme ayarların dokunulmadan kalır (oturum bellekte yaşar ve kendiliğinden sona erer). Bir konteyneri A sunucusundan B sunucusuna taşımak, ayarlarını yeniden yönlendirmek ve sonra geri almak anlamına gelmez. Bu pencere tek seferliktir: bir oturum açar, seçtiğini geri yükler ve diğer örneği unutur. Bunun yerine sürekli bir düzen istiyorsan, yani bu makinenin başka bir örneğin anlık görüntülerini kendi deposuna bir zamanlamayla çekmesini, bu Örnekler sayfasındaki **Çeken** rolüdür.
 
 ### Bu sunucunun çektikleri {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ O gün üç şeye ihtiyacın var: grubunun on iki kelimesi, teslim kodu ve birin
 
 Kit bu sunucunun her [düğümünün](nodes.md) anahtarını içerdiği için emanet de onları taşır. Kodla bir bekçi onların depolarını açabilir, ama bir düğüme asla komut veremez, çünkü bunun için bu sunucunun imzası gerekir.
 
-Kod olmadan kopyayı hiç kimse açamaz, bekçi dahil. Kod kaybolduysa bu sunucu hâlâ çalışırken yeni bir tane oluştur. Sunucu zaten gittiyse kurtarma kiti ve yazılmış APP_KEY yine çalışır. Bekçi bir emaneti her an silebilir ve sahibinin o zaman yeniden istemesi gerekir.
+Kod olmadan kopyayı hiç kimse açamaz, bekçi dahil. Kod kaybolduysa bu sunucu hâlâ çalışırken yeni bir tane oluştur. Sunucu zaten gittiyse kurtarma kiti, giriş parolası ve yazılmış APP_KEY yine çalışır. Bekçi bir emaneti her an silebilir ve sahibinin o zaman yeniden istemesi gerekir.
 
 ## Kurtarma kiti {#recovery-kit}
 
@@ -641,7 +641,7 @@ Bu, çalışan hiçbir BombVault olmadığında bile felaket kurtarmayı mümkü
 [Düğümleri](nodes.md) olan bir sunucunun kitinde bir **Düğümler** bölümü bulunur. Bu bölüm her düğümü kimliği, anahtarı, bu anahtardan türetilen restic parolası ve her bölümün deposuyla listeler. İfadeyle katılmış bir düğüm için bu, düğüm anahtarıdır, compose dosyasıyla eklenmiş bir düğüm için `APP_KEY` anahtarı. Depoları düğümün kendi parolası açar, bu sunucunun parolası da açar, çünkü bu sunucu her düğüm deposuna kendi anahtarını ekler. Bir düğüm ekledikten ya da yedeklerinin nereye gittiğini değiştirdikten sonra kiti yeniden indir. Kaybolan bir düğüm kartındaki **Yeniden bağlan** ile geri gelir, compose dosyasıyla eklenmiş bir düğüm ayrıca `APP_KEY` ve `NODE_HOME` değerleriyle de, bkz. [Yeniden bağlamak ve serbest bırakmak](nodes.md#replace-release).
 
 !!! danger "Kurtarma kitini sunucu dışında sakla"
-    Kit yedeklerini çözen gizli bilgiyi içerir. Onu sunucudan ayrı güvenli bir yerde sakla (bir parola yöneticisi, bir kasada basılı bir kopya). Kurtarma kiti ve anahtar emaneti olmadan hem BombVault'u hem `APP_KEY`'i kaybedersen şifreli yedeklerin kurtarılamaz.
+    Kit yedeklerini çözen gizli bilgiyi içerir. Onu sunucudan ayrı güvenli bir yerde sakla (bir parola yöneticisi, bir kasada basılı bir kopya). Hem BombVault'u hem `APP_KEY`'i kaybedersen şifreli yedeklerini yalnızca kit, bir anahtar emaneti ya da [yedekleri açan bir giriş parolası](configuration.md#password-opens-backups) geri getirir.
 
 !!! warning "En yeni anlık görüntü her zaman geri yüklenecek olan değildir"
     restic 0.17'den beri `restic snapshots` her anlık görüntünün boyutunu gösterir. Veri kaybından sonra en yeni anlık görüntü boşaltılmış olan olabilir, bu yüzden öncekilerden çok daha küçük bir anlık görüntüyü geri yükleme. Fidye yazılımından sonra olağan boyutta şifrelenmiş olan olabilir. BombVault hâlâ çalışıyorsa önce **Anormallikler** sayfasına bak: son iyi yedeği adlandırır ve geri yükleme penceresi onu önceden seçer. Bir geri yükleme BombVault'un hiçbir anormallik verisine ihtiyaç duymaz ve saklama duraklaması yalnızca daha fazla anlık görüntü tutar.
@@ -661,7 +661,7 @@ Dışa aktarmaların hâlâ kendi age anahtarların için mühürleniyorsa kit d
 
 ### Kit elinde değilse {#if-you-do-not-have-the-kit-to-hand}
 
-Parola hiçbir yerde saklanmaz, yedeklerin anahtarından **hesaplanır**, bu yüzden onu yalnızca anahtar ve bir kabukla kendin yeniden üretebilirsin:
+Giriş parolanın [yedekleri açtığı](configuration.md#password-opens-backups) yerde restic onu depo parolası olarak kabul eder. Kitteki restic parolası hiçbir yerde saklanmaz, yedeklerin anahtarından **hesaplanır**, bu yüzden onu yalnızca anahtar ve bir kabukla kendin yeniden üretebilirsin:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

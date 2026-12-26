@@ -102,6 +102,15 @@ Dla każdego kontenera BombVault sam wybiera, które montowania bind i wolumeny 
 - **Niektóre klucze pozostają czytelne w `/config`.** Klucz certyfikatu w `certs/` jest potrzebny, żeby pokazać stronę, która prosi o hasło. Klucza replikacji ZFS w `ssh-replica/` używa sam serwer. W kopii ustawień oba są zaszyfrowane. Jeśli BombVault dołączył do twierdzy poleceniem `fortress join` w konsoli, jej klucze pozostają czytelne w `fortress/`, bo to polecenie samo odczytuje i zapisuje ten folder. Kopia ustawień pomija ten folder.
 - **Zestaw odzyskiwania nie zależy od niczego z tego.** Otwiera Twoje kopie zapasowe bez hasła i bez `/config`.
 
+### Otwieranie kopii zapasowych hasłem {#password-opens-backups}
+
+- **Po całkowitej utracie wystarczy hasło logowania.** Każde miejsce docelowe dostaje dla niego drugi klucz restic. Zawiera on też dwa klucze, których BombVault potrzebuje do definicji kontenerów i maszyn wirtualnych oraz do swoich ustawień, zamknięte tym samym hasłem. Na nowym serwerze wpisujesz hasło w [Kreatorze awaryjnym](offsite-recovery.md#emergency) i odzyskujesz wszystko, nawet bez zestawu odzyskiwania.
+- **Działa, gdy tylko masz hasło o długości co najmniej 12 znaków.** BombVault dodaje klucz, gdy następnym razem zalogujesz się hasłem. Przełącznik nazywa się **Otwieraj kopie zapasowe swoim hasłem** i znajduje się na karcie **Szyfrowanie** w **Ustawienia, Bezpieczeństwo**. Jeśli go wyłączysz lub usuniesz hasło, BombVault usunie też ten klucz.
+- **Ryzykiem jest zgadywanie.** Każdy, kto może skopiować miejsce docelowe, może na tej kopii próbować haseł bez ograniczeń. Wybierz długie hasło, którego nie używasz nigdzie indziej, albo wyłącz przełącznik i polegaj na zestawie odzyskiwania.
+- **BombVault nigdy nie zapisuje hasła.** Dlatego miejsce docelowe, które było nieosiągalne podczas logowania albo które dodasz później, czeka. Karta je wymienia, a **Dodaj hasło** pozwala podać dla niego hasło. Przy uwierzytelnianiu dwuskładnikowym zamiast tego wyloguj się i zaloguj ponownie.
+- **Po zmianie stare hasło przestaje działać** wszędzie tam, gdzie BombVault może usuwać. Miejsce docelowe append-only zachowuje stary klucz, więc starsze hasło nadal otwiera tam kopie. Karta wymienia te miejsca.
+- **Dwa rodzaje repozytoriów są pominięte:** repozytoria Twoich [węzłów](nodes.md), których klucze są w zestawie odzyskiwania, i [wspólne repozytoria](offsite-recovery.md#shared-repository), bo korzystają z nich też inne serwery.
+
 ### Węzły {#nodes}
 
 [Węzeł](nodes.md) to BombVault, który planuje instancja domowa. Dołączył za pomocą dwunastu słów albo został dodany plikiem compose.

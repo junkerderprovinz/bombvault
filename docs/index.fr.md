@@ -12,7 +12,7 @@ Les restaurations sont automatiques. Sur Unraid, les conteneurs réapparaissent 
 Propulsé par [restic](https://restic.net), chaque sauvegarde est donc dédupliquée, incrémentale et chiffrée par défaut.
 
 !!! note "Gardez votre APP_KEY en lieu sûr"
-    BombVault dérive le mot de passe du dépôt restic d'un secret de 32 octets nommé `APP_KEY`. Le perdre, avec le kit de récupération, rend les sauvegardes chiffrées irrécupérables. BombVault crée lui-même la clé au premier démarrage et la garde dans `/config/app.key`. Téléchargez le kit de récupération et conservez-le en lieu sûr. Voir [Configuration](configuration.md).
+    BombVault dérive le mot de passe du dépôt restic d'un secret de 32 octets nommé `APP_KEY`. Si vous le perdez avec le kit de récupération, seul un mot de passe de connexion qui [ouvre les sauvegardes](configuration.md#password-opens-backups) ou un dépôt de clé vous donne encore accès. BombVault crée lui-même la clé au premier démarrage et la garde dans `/config/app.key`. Téléchargez le kit de récupération et conservez-le en lieu sûr. Voir [Configuration](configuration.md).
 
 ## Ce que BombVault protège {#what-bombvault-protects}
 
@@ -58,7 +58,7 @@ BombVault est la couche d'orchestration et d'interface, pas le moteur de stockag
 
 Nouveau ici ? Rendez-vous sur **[Premiers pas](getting-started.md)** pour installer BombVault et lancer votre première sauvegarde, puis configurez **[Hors site et récupération](offsite-recovery.md)**. Les **[exemples pas à pas](guides.md)** parcourent les tâches courantes du début à la fin, la page **[Paramètres](settings.md)** liste chaque tuile, et **[Fonctionnalités](features.md)** est le court catalogue de tout ce que fait BombVault.
 
-Chaque section peut copier vers plusieurs destinations à la fois, un BombVault appairé peut garder vos copies hors site sur un serveur qui refuse les suppressions, et l'**Assistant d'urgence** ramène un serveur perdu à partir de son kit de récupération, via votre groupe ou avec sa clé saisie. Pour reporter votre configuration sur un nouveau serveur, utilisez la carte **Sauvegardes automatiques**. Voir [Hors site et récupération](offsite-recovery.md) et [Configuration](configuration.md#portable-settings-export-and-import).
+Chaque section peut copier vers plusieurs destinations à la fois, un BombVault appairé peut garder vos copies hors site sur un serveur qui refuse les suppressions, et l'**Assistant d'urgence** ramène un serveur perdu à partir de son kit de récupération, via votre groupe ou avec son mot de passe ou sa clé saisis. Pour reporter votre configuration sur un nouveau serveur, utilisez la carte **Sauvegardes automatiques**. Voir [Hors site et récupération](offsite-recovery.md) et [Configuration](configuration.md#portable-settings-export-and-import).
 
 L'**[application Android](android.md)** sauvegarde d'elle-même votre téléphone et y met tous les serveurs de votre groupe.
 

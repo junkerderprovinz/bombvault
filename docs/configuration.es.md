@@ -102,6 +102,15 @@ Para cada contenedor, BombVault selecciona automáticamente qué bind mounts y v
 - **Algunas claves siguen siendo legibles en `/config`.** La clave del certificado en `certs/` hace falta para mostrar la página que pide la contraseña. La clave de la replicación ZFS en `ssh-replica/` la usa el propio servidor. Ambas van cifradas dentro de la copia de ajustes. Si te uniste a una fortaleza con `fortress join` en la consola, sus claves siguen siendo legibles en `fortress/`, porque ese comando lee y escribe la carpeta por su cuenta. La copia de ajustes deja fuera esa carpeta.
 - **El kit de recuperación no depende de nada de esto.** Abre tus copias sin la contraseña y sin `/config`.
 
+### Abrir las copias con la contraseña {#password-opens-backups}
+
+- **Tras una pérdida total basta tu contraseña de acceso.** Cada destino recibe una segunda clave de restic para ella. Esa clave lleva también las dos claves que BombVault necesita para las definiciones de contenedores y VMs y para sus ajustes, cerradas con la misma contraseña. En un servidor nuevo escribes la contraseña en el [Asistente de emergencia](offsite-recovery.md#emergency) y lo recuperas todo, sin el kit de recuperación.
+- **Está activado en cuanto tienes una contraseña de al menos 12 caracteres.** BombVault añade la clave la próxima vez que inicias sesión con la contraseña. El interruptor es **Abrir las copias con tu contraseña**, en la tarjeta **Cifrado** de **Ajustes, Seguridad**. Si lo desactivas o quitas la contraseña, BombVault vuelve a retirar la clave.
+- **El riesgo es que la adivinen.** Quien pueda copiar un destino puede probar contraseñas en esa copia todo el tiempo que quiera. Elige una larga que no uses en ningún otro sitio, o desactiva el interruptor y confía en el kit de recuperación.
+- **BombVault nunca guarda la contraseña.** Por eso, un destino que no estaba disponible cuando iniciaste sesión, o que añades más tarde, queda a la espera. La tarjeta lo nombra, y con **Añadir contraseña** la escribes para él. Con la autenticación de dos factores, en su lugar cierras sesión y vuelves a entrar.
+- **Tras un cambio, la contraseña antigua deja de funcionar** allí donde BombVault puede borrar. Un destino append-only conserva la clave antigua, así que una contraseña anterior sigue abriendo las copias allí. La tarjeta nombra esos destinos.
+- **Dos tipos de repositorios quedan fuera:** los de tus [nodos](nodes.md), cuyas claves están en el kit de recuperación, y los [repositorios compartidos](offsite-recovery.md#shared-repository), porque también los usan otros servidores.
+
 ### Nodos {#nodes}
 
 Un [nodo](nodes.md) es un BombVault que planifica una instancia base. Se unió con las doce palabras, o se añadió con un archivo compose.

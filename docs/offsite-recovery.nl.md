@@ -376,7 +376,7 @@ De woorden alleen laten niemand binnen. Een nieuwe instantie of telefoon staat i
 
 **Items van vóór het koppelen.** Instanties die met een fleet-token zijn toegevoegd, en ontvangen repository's en ophaalbronnen die met de APP_KEY van de andere instantie zijn ingesteld, blijven na de update bestaan en zijn gemarkeerd als **Opnieuw koppelen**. Ze blijven werken: bij zijn eerste start vervangt BombVault elke opgeslagen APP_KEY door het restic-wachtwoord dat ervan is afgeleid. Koppel beide instanties, bewerk dan het item en kies zijn instantie. Tot dan staan zulke items in de kaart **Zonder instantie** op de pagina Instanties.
 
-De enige plek die nog met de hand een APP_KEY neemt, is [Uit een oude back-upmap](#restore-from-another-bombvault-repo), voor het geval de andere instantie weg is en in een groep niet kan antwoorden.
+De enige plek die nog met de hand het inlogwachtwoord of de APP_KEY van de andere instantie neemt, is [Uit een oude back-upmap](#restore-from-another-bombvault-repo), voor het geval de andere instantie weg is en in een groep niet kan antwoorden.
 
 ## Andere apps in de groep {#fortress}
 
@@ -574,7 +574,7 @@ De **Noodassistent** brengt een server terug die weg is of opnieuw is ingesteld.
 1. **Toegang.** Laat BombVault de sleutel van de oude back-ups zien, op een van drie manieren:
     - **Herstelkit uploaden**: het bestand dat je bij het instellen downloadde. Het bevat de sleutel en elke bestemming, en BombVault vult de rest daaruit in. Een kit die met age is verzegeld, vraagt om de identiteit waarvoor hij is verzegeld. Ze wordt één keer gebruikt en niet opgeslagen.
     - **Via de groep**: een instantie van je groep bewaart de sleutel als bewaarkopie. Je hebt de twaalf woorden van de groep nodig, je vrijgavecode en iemand bij die instantie. Zie [Sleutelbewaarder](#key-keeper).
-    - **Sleutel intypen**: de `APP_KEY` van de oude server, en waar zijn back-ups staan.
+    - **Wachtwoord of sleutel intypen**: het inlogwachtwoord van de oude server of zijn `APP_KEY`, en waar zijn back-ups staan. Het wachtwoord werkt als het op die server [de back-ups opende](configuration.md#password-opens-backups).
 
     BombVault probeert de sleutel dan op elke bestemming en zegt voor elke of ze leesbaar is, niet gevonden, met een andere sleutel vergrendeld, niet bereikbaar of nog haar inloggegevens mist. Er is nog niets opgeslagen, en de sleutel blijft beperkte tijd in het geheugen. **Sleutel overnemen** laat deze server vanaf nu zijn back-ups met die sleutel schrijven. **Overname ongedaan maken** gaat terug naar zijn eigen sleutel tot de eerste back-up heeft gedraaid. Een server die al eigen back-ups heeft, weigert de overname en wijst in plaats daarvan naar [Uit een oude back-upmap](#restore-from-another-bombvault-repo). **Inloggegevens opslaan** bewaart de inloggegevens die de kit voor externe bestemmingen bevat, en vraagt eerst of het inloggegevens mag vervangen die deze server al heeft.
 2. **Instellingen.** **Instellingen terughalen** herstelt de eigen instellingen van BombVault uit de nieuwste zelf-back-up: bestemmingen, inloggegevens, planningen en regels. BombVault herstart om ze toe te passen, via de Docker-socket, zodat de live instellingendatabase nooit onder een open handle wordt overschreven, en de assistent gaat daarna vanzelf verder. De login van deze server blijft: je blijft je aanmelden met het wachtwoord dat je nu gebruikt. Geheimen die de oude server had opgeslagen en die niet kunnen worden overgenomen, worden getoond, zodat je ze opnieuw kunt invoeren. Het herstel beëindigt elke sessie en verwijdert de passkeys, dus stel ze daarna opnieuw in.
@@ -607,7 +607,7 @@ Ontbreekt ook de zelf-back-up, dan opent de stap op **Overslaan: ik heb geen zel
 
 ### Uit een oude back-upmap {#restore-from-another-bombvault-repo}
 
-**Uit een oude back-upmap** onder **Andere bronnen** op de pagina Herstel opent het repository van een *andere* BombVault-instantie (een share onder `/mnt` gemount, of een extern adres) met de herstelkit van die instantie of haar ingetypte `APP_KEY`, in een eenmalige, alleen-lezen sessie. Blader door de containers, VM's, mappensets en ZFS-datasets die daar zijn opgeslagen, kies een snapshot en herstel die, en het herstelde object wordt een gewone lokale container, VM of mappenset. Er wordt nooit iets naar het andere repository geschreven, en je eigen back-upinstellingen blijven onaangeroerd (de sessie leeft in het geheugen en verloopt vanzelf). Een container van server A naar server B verhuizen betekent niet dat je je instellingen moet omleiden en daarna terugdraaien. Dit venster is eenmalig: het opent een sessie, herstelt wat je kiest en vergeet de andere instantie. Wil je liever een vaste regeling, waarbij deze machine volgens een planning de snapshots van een andere instantie in zijn eigen repository ophaalt, dan is dat de rol **Ophaler** op de pagina Instanties.
+**Uit een oude back-upmap** onder **Andere bronnen** op de pagina Herstel opent het repository van een *andere* BombVault-instantie (een share onder `/mnt` gemount, of een extern adres) met de herstelkit van die instantie, haar inlogwachtwoord of haar ingetypte `APP_KEY`, in een eenmalige, alleen-lezen sessie. Blader door de containers, VM's, mappensets en ZFS-datasets die daar zijn opgeslagen, kies een snapshot en herstel die, en het herstelde object wordt een gewone lokale container, VM of mappenset. Er wordt nooit iets naar het andere repository geschreven, en je eigen back-upinstellingen blijven onaangeroerd (de sessie leeft in het geheugen en verloopt vanzelf). Een container van server A naar server B verhuizen betekent niet dat je je instellingen moet omleiden en daarna terugdraaien. Dit venster is eenmalig: het opent een sessie, herstelt wat je kiest en vergeet de andere instantie. Wil je liever een vaste regeling, waarbij deze machine volgens een planning de snapshots van een andere instantie in zijn eigen repository ophaalt, dan is dat de rol **Ophaler** op de pagina Instanties.
 
 ### Wat deze server heeft opgehaald {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ Op die dag heb je drie dingen nodig: de twaalf woorden van je groep, de vrijgave
 
 De bewaarkopie bevat ook de sleutel van elk van de [nodes](nodes.md) van deze server, omdat de kit die bevat. Met de code zou een bewaarder hun repository's kunnen openen, maar hij kan nooit een node aansturen, want daarvoor is de handtekening van deze server nodig.
 
-Zonder de code kan niemand de kopie openen, de bewaarder inbegrepen. Is de code kwijt, maak dan een nieuwe zolang deze server nog draait. Is de server al weg, dan werken de herstelkit en de ingetypte APP_KEY nog. De bewaarder kan een bewaarkopie op elk moment verwijderen, en de eigenaar moet dan opnieuw vragen.
+Zonder de code kan niemand de kopie openen, de bewaarder inbegrepen. Is de code kwijt, maak dan een nieuwe zolang deze server nog draait. Is de server al weg, dan werken de herstelkit, het inlogwachtwoord en de ingetypte APP_KEY nog. De bewaarder kan een bewaarkopie op elk moment verwijderen, en de eigenaar moet dan opnieuw vragen.
 
 ## Herstelkit {#recovery-kit}
 
@@ -641,7 +641,7 @@ Dit is het onderdeel dat noodherstel mogelijk maakt, ook als er geen draaiende B
 Een server met [nodes](nodes.md) krijgt in zijn kit een hoofdstuk **Nodes**. Het noemt elke node met zijn id, zijn sleutel, het restic-wachtwoord dat uit die sleutel volgt en het repository van elk onderdeel. Voor een node die zich met de frase heeft aangesloten, is dat zijn nodesleutel, voor een node die met een compose-bestand is toegevoegd zijn `APP_KEY`. Het eigen wachtwoord van de node opent de repository's, en dat van deze server ook, omdat deze server zijn sleutel aan elk repository van een node toevoegt. Download de kit opnieuw nadat je een node hebt toegevoegd of hebt gewijzigd waar zijn back-ups heen gaan. Een verloren node komt terug via **Opnieuw verbinden** op zijn kaart, en een node met een compose-bestand ook met zijn `APP_KEY` en `NODE_HOME`, zie [Opnieuw verbinden en vrijgeven](nodes.md#replace-release).
 
 !!! danger "Bewaar de herstelkit buiten de server"
-    De kit bevat het geheim waarmee je back-ups worden ontsleuteld. Bewaar haar ergens veilig en gescheiden van de server (een wachtwoordmanager, een afgedrukt exemplaar in een kluis). Raak je zowel BombVault als `APP_KEY` kwijt zonder herstelkit en zonder bewaarkopie van de sleutel, dan zijn je versleutelde back-ups niet te herstellen.
+    De kit bevat het geheim waarmee je back-ups worden ontsleuteld. Bewaar haar ergens veilig en gescheiden van de server (een wachtwoordmanager, een afgedrukt exemplaar in een kluis). Raak je zowel BombVault als `APP_KEY` kwijt, dan brengt alleen de kit, een bewaarkopie van de sleutel of een [inlogwachtwoord dat de back-ups opent](configuration.md#password-opens-backups) je versleutelde back-ups terug.
 
 !!! warning "De nieuwste snapshot is niet altijd degene om te herstellen"
     Sinds restic 0.17 toont `restic snapshots` de grootte van elke snapshot. Na dataverlies kan de nieuwste snapshot de lege zijn, dus herstel geen snapshot die veel kleiner is dan die ervoor. Na ransomware kan het de versleutelde zijn, op de gebruikelijke grootte. Draait BombVault nog, kijk dan eerst op zijn pagina **Anomalieën**: die noemt de laatste goede back-up, en het herstelvenster selecteert die vooraf. Een herstel heeft geen anomaliedata van BombVault nodig, en de bewaarpauze bewaart alleen méér snapshots.
@@ -661,7 +661,7 @@ Worden je exports nog verzegeld voor je eigen age-sleutels, dan geldt dat ook vo
 
 ### Als je de kit niet bij de hand hebt {#if-you-do-not-have-the-kit-to-hand}
 
-Het wachtwoord wordt nergens opgeslagen, het wordt **berekend** uit de sleutel van de back-ups, dus je kunt het zelf reproduceren met niets dan de sleutel en een shell:
+Waar je inlogwachtwoord [de back-ups opent](configuration.md#password-opens-backups), neemt restic het aan als wachtwoord van het repository. Het restic-wachtwoord in de kit wordt nergens opgeslagen, het wordt **berekend** uit de sleutel van de back-ups, dus je kunt het zelf reproduceren met niets dan de sleutel en een shell:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

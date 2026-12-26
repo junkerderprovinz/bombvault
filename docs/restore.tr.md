@@ -130,7 +130,7 @@ Yalnızca veritabanı dökümleri olan, dosya yedeği olmayan ve konteyneri ile 
 
 ## Diğer kaynaklar {#other-sources}
 
-- **Eski bir yedek klasöründen**, artık çalışmayan başka bir BombVault'un deposunu, bir diskte ya da site dışı bir hedefte, kurtarma kiti ya da yazılmış `APP_KEY` ile açar. Oturum salt okunurdur ve yalnızca bellekte yaşar. Bkz. [Eski bir yedek klasöründen](offsite-recovery.md#restore-from-another-bombvault-repo).
+- **Eski bir yedek klasöründen**, artık çalışmayan başka bir BombVault'un deposunu, bir diskte ya da site dışı bir hedefte, kurtarma kiti, giriş parolası ya da yazılmış `APP_KEY` ile açar. Oturum salt okunurdur ve yalnızca bellekte yaşar. Bkz. [Eski bir yedek klasöründen](offsite-recovery.md#restore-from-another-bombvault-repo).
 - **Appdata.Backup eklentisinden içe aktar**, eklentinin yedek klasörünü okur. Her konteyner arşivi, eklentinin yaptığı tarihle o konteynerin bir geri yükleme noktası olur. Daha önce içe aktarılan arşivler atlanır ve arşivlerin kendisi yalnızca okunur. Geri yüklemenin tanımı olsun diye konteynerin önce BombVault'ta bir yedeğe ihtiyacı vardır. Saklama içe aktarılan geri yükleme noktalarına dokunmaz, bu yüzden artık gerekmediğinde birini kendin sil.
 - **Duplicati, Duplicacy ya da Borg işleri**, bu araçların yedekleme işlerini klasör kümelerine dönüştürür. Yalnızca ayarlarını okur. Eski yedekler eski araçta kalır ve BombVault kendi ilk yedeğiyle başlar. Araçlardan hiçbirinin burada kurulu olması gerekmez.
     - **Duplicati'den**: Duplicati'de her işi parolasız bir dosyaya dışa aktar ve `.json` dosyalarını seç. Parolaları da içeren bir dışa aktarma, hedefin oturum açma bilgilerini de beraberinde getirir.

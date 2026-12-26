@@ -31,6 +31,7 @@ const REFUSAL: Record<EmergencyCode, TranslationKey> = {
   "kit-key-broken": "emergency.code.kit-key-broken",
   "kit-no-key": "emergency.code.kit-no-key",
   "emergency-key": "emergency.code.emergency-key",
+  "password-no-key": "emergency.code.password-no-key",
   "emergency-ended": "emergency.code.emergency-ended",
   "adopt-own-backups": "emergency.code.adopt-own-backups",
   "adopt-same-key": "emergency.code.adopt-same-key",

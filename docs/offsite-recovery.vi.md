@@ -376,7 +376,7 @@ Chỉ các từ thôi thì không cho ai vào được. Một phiên bản hoặ
 
 **Các mục từ trước khi ghép nối.** Các phiên bản được thêm bằng mã thông báo fleet, cùng kho đã nhận và nguồn kéo được thiết lập bằng APP_KEY của phiên bản kia, vẫn còn sau bản cập nhật và được đánh dấu **Ghép nối lại**. Chúng vẫn hoạt động: ở lần khởi động đầu tiên BombVault thay mỗi APP_KEY đã lưu bằng mật khẩu restic dẫn xuất từ nó. Hãy ghép nối cả hai phiên bản, rồi sửa mục và chọn phiên bản của nó. Cho đến lúc đó các mục như vậy nằm trong thẻ **Không có phiên bản** trên trang Phiên bản.
 
-Nơi duy nhất vẫn nhận APP_KEY nhập tay là [Từ thư mục sao lưu cũ](#restore-from-another-bombvault-repo), cho trường hợp phiên bản kia đã mất và không thể trả lời trong một nhóm.
+Nơi duy nhất vẫn nhận mật khẩu đăng nhập hoặc APP_KEY của phiên bản kia nhập tay là [Từ thư mục sao lưu cũ](#restore-from-another-bombvault-repo), cho trường hợp phiên bản kia đã mất và không thể trả lời trong một nhóm.
 
 ## Các ứng dụng khác trong nhóm {#fortress}
 
@@ -574,7 +574,7 @@ Một rest-server bạn tự chạy cũng dùng được: thêm nó bằng **Th�
 1. **Truy cập.** Cho BombVault biết khóa của các bản sao lưu cũ, theo một trong ba cách:
     - **Tải lên bộ khôi phục**: tệp bạn đã tải xuống lúc thiết lập. Nó chứa khóa và mọi đích sao lưu, và BombVault điền phần còn lại từ đó. Một bộ khôi phục niêm phong bằng age hỏi danh tính mà nó được niêm phong cho. Nó dùng một lần và không được lưu.
     - **Qua nhóm**: một phiên bản trong nhóm của bạn giữ khóa dưới dạng bản gửi. Bạn cần mười hai từ của nhóm, mã mở bản gửi và một người ở phiên bản đó. Xem [Bên giữ khóa](#key-keeper).
-    - **Nhập khóa**: `APP_KEY` của máy chủ cũ, và nơi các bản sao lưu của nó nằm.
+    - **Nhập mật khẩu hoặc khóa**: mật khẩu đăng nhập của máy chủ cũ hoặc `APP_KEY` của nó, và nơi các bản sao lưu của nó nằm. Mật khẩu dùng được nếu máy chủ đó đã cho phép nó [mở các bản sao lưu](configuration.md#password-opens-backups).
 
     BombVault sau đó thử khóa trên từng đích sao lưu và cho biết với mỗi đích là đọc được, không tìm thấy, bị khóa bằng khóa khác, không truy cập được hay vẫn thiếu đăng nhập. Chưa có gì được lưu, và khóa chỉ ở trong bộ nhớ một thời gian giới hạn. **Tiếp nhận khóa** làm máy chủ này từ giờ ghi bản sao lưu bằng khóa đó. **Hoàn tác việc tiếp nhận** quay về khóa riêng của nó cho đến khi bản sao lưu đầu tiên đã chạy. Một máy chủ đã có bản sao lưu riêng từ chối việc tiếp nhận và chỉ tới [Từ thư mục sao lưu cũ](#restore-from-another-bombvault-repo). **Lưu thông tin đăng nhập** lưu các đăng nhập mà bộ khôi phục mang cho các đích sao lưu từ xa, và hỏi trước khi thay các đăng nhập mà máy chủ này đã có.
 2. **Cài đặt.** **Khôi phục cài đặt** khôi phục cài đặt riêng của BombVault từ Tự sao lưu mới nhất: đích sao lưu, thông tin đăng nhập, lịch trình và quy tắc. BombVault khởi động lại để áp dụng chúng, qua Docker socket, nên cơ sở dữ liệu cài đặt đang chạy không bao giờ bị ghi đè dưới một handle đang mở, và trình hướng dẫn tự tiếp tục sau đó. Đăng nhập của máy chủ này vẫn giữ: bạn tiếp tục đăng nhập bằng mật khẩu đang dùng. Những bí mật máy chủ cũ đã lưu mà không tiếp nhận được sẽ được liệt kê, để bạn nhập lại. Việc khôi phục kết thúc mọi phiên và gỡ các khóa truy cập, nên hãy thiết lập lại chúng sau đó.
@@ -607,7 +607,7 @@ Nếu tự sao lưu cũng bị thiếu, bước này mở ở **Bỏ qua, tôi k
 
 ### Từ thư mục sao lưu cũ {#restore-from-another-bombvault-repo}
 
-**Từ thư mục sao lưu cũ** dưới **Nguồn khác** trên trang Khôi phục mở kho của một phiên bản BombVault *khác* (một share đã gắn dưới `/mnt`, hoặc một địa chỉ từ xa) bằng bộ khôi phục của phiên bản đó hoặc `APP_KEY` nhập tay, trong một phiên chỉ đọc dùng một lần. Duyệt các container, VM, bộ thư mục và tập dữ liệu ZFS lưu ở đó, chọn một bản sao lưu và khôi phục nó, và đối tượng được khôi phục trở thành một container, VM hoặc bộ thư mục cục bộ bình thường. Không bao giờ có gì được ghi vào kho kia, và cài đặt sao lưu của riêng bạn không bị đụng tới (phiên sống trong bộ nhớ và tự hết hạn). Chuyển một container từ máy chủ A sang máy chủ B không có nghĩa là trỏ lại cài đặt của bạn rồi hoàn lại sau. Cửa sổ này dùng một lần: nó mở một phiên, khôi phục những gì bạn chọn và quên phiên bản kia. Nếu bạn muốn một sắp xếp lâu dài, trong đó máy này kéo bản sao lưu của phiên bản khác vào kho của chính mình theo lịch, đó là vai trò **Bên kéo** trên trang Phiên bản.
+**Từ thư mục sao lưu cũ** dưới **Nguồn khác** trên trang Khôi phục mở kho của một phiên bản BombVault *khác* (một share đã gắn dưới `/mnt`, hoặc một địa chỉ từ xa) bằng bộ khôi phục của phiên bản đó, mật khẩu đăng nhập của nó hoặc `APP_KEY` nhập tay, trong một phiên chỉ đọc dùng một lần. Duyệt các container, VM, bộ thư mục và tập dữ liệu ZFS lưu ở đó, chọn một bản sao lưu và khôi phục nó, và đối tượng được khôi phục trở thành một container, VM hoặc bộ thư mục cục bộ bình thường. Không bao giờ có gì được ghi vào kho kia, và cài đặt sao lưu của riêng bạn không bị đụng tới (phiên sống trong bộ nhớ và tự hết hạn). Chuyển một container từ máy chủ A sang máy chủ B không có nghĩa là trỏ lại cài đặt của bạn rồi hoàn lại sau. Cửa sổ này dùng một lần: nó mở một phiên, khôi phục những gì bạn chọn và quên phiên bản kia. Nếu bạn muốn một sắp xếp lâu dài, trong đó máy này kéo bản sao lưu của phiên bản khác vào kho của chính mình theo lịch, đó là vai trò **Bên kéo** trên trang Phiên bản.
 
 ### Những gì máy chủ này đã kéo về {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ Vào ngày đó bạn cần ba thứ: mười hai từ của nhóm, mã mở b�
 
 Bản gửi cũng mang theo khóa của từng [node](nodes.md) của máy chủ này, vì bộ khôi phục có chúng. Với mã, một bên giữ khóa có thể mở kho của các node đó, nhưng không bao giờ ra lệnh được cho node, vì việc đó cần chữ ký của máy chủ này.
 
-Không có mã thì không ai mở được bản đó, kể cả bên giữ khóa. Nếu mất mã, hãy tạo mã mới khi máy chủ này còn chạy. Nếu máy chủ đã mất, bộ khôi phục và APP_KEY nhập tay vẫn dùng được. Bên giữ khóa có thể xóa một bản gửi bất cứ lúc nào, và chủ sở hữu khi đó phải xin lại.
+Không có mã thì không ai mở được bản đó, kể cả bên giữ khóa. Nếu mất mã, hãy tạo mã mới khi máy chủ này còn chạy. Nếu máy chủ đã mất, bộ khôi phục, mật khẩu đăng nhập và APP_KEY nhập tay vẫn dùng được. Bên giữ khóa có thể xóa một bản gửi bất cứ lúc nào, và chủ sở hữu khi đó phải xin lại.
 
 ## Bộ khôi phục {#recovery-kit}
 
@@ -641,7 +641,7 @@ Không có mã thì không ai mở được bản đó, kể cả bên giữ kh�
 Một máy chủ có [node](nodes.md) sẽ có thêm chương **Node** trong bộ khôi phục. Chương này ghi từng node với id, khóa, mật khẩu restic tính từ khóa đó và kho của từng phần. Với node tham gia bằng cụm từ, đó là khóa node của nó, với node thêm bằng tệp compose là `APP_KEY` của nó. Mật khẩu của chính node mở được các kho này, mật khẩu của máy chủ này cũng vậy, vì máy chủ này thêm khóa của mình vào mọi kho của node. Hãy tải lại bộ khôi phục sau khi bạn thêm một node hoặc đổi nơi gửi bản sao lưu của nó. Một node bị mất quay lại qua **Kết nối lại** trên thẻ của nó, và một node thêm bằng tệp compose cũng quay lại được với `APP_KEY` và `NODE_HOME` của nó, xem [Kết nối lại và giải phóng](nodes.md#replace-release).
 
 !!! danger "Cất giữ bộ khôi phục ngoài máy chủ"
-    Bộ khôi phục chứa bí mật giải mã các bản sao lưu của bạn. Hãy cất nó ở nơi an toàn tách biệt khỏi máy chủ (trình quản lý mật khẩu, một bản in trong két). Nếu bạn mất cả BombVault lẫn `APP_KEY` mà không có bộ khôi phục và không có bản gửi khóa, các bản sao lưu đã mã hóa của bạn không thể khôi phục được.
+    Bộ khôi phục chứa bí mật giải mã các bản sao lưu của bạn. Hãy cất nó ở nơi an toàn tách biệt khỏi máy chủ (trình quản lý mật khẩu, một bản in trong két). Nếu bạn mất cả BombVault lẫn `APP_KEY`, chỉ có bộ khôi phục, một bản gửi khóa hoặc một [mật khẩu đăng nhập mở được các bản sao lưu](configuration.md#password-opens-backups) mới đưa các bản sao lưu đã mã hóa của bạn trở lại.
 
 !!! warning "Snapshot mới nhất không phải lúc nào cũng là cái nên khôi phục"
     Từ restic 0.17, `restic snapshots` hiển thị dung lượng của mỗi snapshot. Sau khi mất dữ liệu, snapshot mới nhất có thể là snapshot đã bị làm trống, nên đừng khôi phục một snapshot nhỏ hơn nhiều so với các snapshot trước. Sau ransomware, nó có thể là snapshot đã bị mã hóa với dung lượng thông thường. Nếu BombVault vẫn chạy, hãy xem trang **Bất thường** của nó trước: nó nêu tên bản sao lưu tốt gần nhất, và cửa sổ khôi phục chọn sẵn bản đó. Một lần khôi phục không cần bất kỳ dữ liệu bất thường nào của BombVault, và việc tạm dừng lưu giữ chỉ giữ thêm snapshot.
@@ -661,7 +661,7 @@ Nếu các bản xuất của bạn vẫn được niêm phong cho khóa age c�
 
 ### Khi không có bộ khôi phục trong tay {#if-you-do-not-have-the-kit-to-hand}
 
-Mật khẩu không được lưu ở đâu cả, nó được **tính** từ khóa của các bản sao lưu, nên bạn có thể tự tạo lại nó chỉ với khóa và một shell:
+Ở nơi mật khẩu đăng nhập của bạn [mở được các bản sao lưu](configuration.md#password-opens-backups), restic nhận nó làm mật khẩu kho. Mật khẩu restic trong bộ khôi phục không được lưu ở đâu cả, nó được **tính** từ khóa của các bản sao lưu, nên bạn có thể tự tạo lại nó chỉ với khóa và một shell:
 
 ```sh
 printf 'bombvault:restic-repo' \

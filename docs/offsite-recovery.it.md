@@ -376,7 +376,7 @@ Le parole da sole non fanno entrare nessuno. Una nuova istanza o un nuovo telefo
 
 **Elementi precedenti all'associazione.** Le istanze aggiunte con un token di flotta, e i repository ricevuti e le sorgenti di prelievo configurati con la APP_KEY dell'altra istanza, restano dopo l'aggiornamento e sono segnati **Associa di nuovo**. Continuano a funzionare: al primo avvio BombVault sostituisce ogni APP_KEY salvata con la password restic che ne deriva. Associa entrambe le istanze, poi modifica l'elemento e scegli la sua istanza. Fino ad allora tali elementi stanno nella scheda **Senza istanza** della pagina Istanze.
 
-L'unico posto che accetta ancora una APP_KEY a mano è [Da una vecchia cartella di backup](#restore-from-another-bombvault-repo), per il caso in cui l'altra istanza non c'è più e non può rispondere in un gruppo.
+L'unico posto che accetta ancora a mano la password di accesso o la APP_KEY dell'altra istanza è [Da una vecchia cartella di backup](#restore-from-another-bombvault-repo), per il caso in cui l'altra istanza non c'è più e non può rispondere in un gruppo.
 
 ## Altre app del gruppo {#fortress}
 
@@ -574,7 +574,7 @@ La **Procedura guidata di emergenza** riporta in vita un server che non c'è pi�
 1. **Accesso.** Mostra a BombVault la chiave dei vecchi backup, in uno di tre modi:
     - **Carica il kit di ripristino**: il file che hai scaricato durante la configurazione. Contiene la chiave e ogni destinazione, e BombVault compila il resto da esso. Un kit sigillato con age chiede l'identità per cui è stato sigillato. Viene usato una volta e non salvato.
     - **Tramite il gruppo**: un'istanza del tuo gruppo custodisce la chiave come deposito. Ti servono le dodici parole del gruppo, il tuo codice di sblocco e qualcuno su quell'istanza. Vedi [Custode della chiave](#key-keeper).
-    - **Digita la chiave**: la `APP_KEY` del vecchio server, e dove si trovano i suoi backup.
+    - **Digita la password o la chiave**: la password di accesso del vecchio server o la sua `APP_KEY`, e dove si trovano i suoi backup. La password funziona se su quel server poteva [aprire i backup](configuration.md#password-opens-backups).
 
     BombVault prova poi la chiave su ogni destinazione e dice per ciascuna se è leggibile, non trovata, bloccata con un'altra chiave, non raggiungibile o priva ancora delle credenziali. Non è stato ancora salvato nulla, e la chiave resta in memoria per un tempo limitato. **Adotta la chiave** fa scrivere a questo server i suoi backup con quella chiave da ora in poi. **Annulla l'adozione** torna alla sua chiave finché non è stato eseguito il primo backup. Un server che ha già backup propri rifiuta l'adozione e rimanda a [Da una vecchia cartella di backup](#restore-from-another-bombvault-repo). **Salva le credenziali** memorizza le credenziali che il kit porta per le destinazioni remote, e chiede conferma prima di sostituire credenziali che questo server ha già.
 2. **Impostazioni.** **Ripristina le impostazioni** ripristina le impostazioni di BombVault stesso dall'auto-backup più recente: destinazioni, credenziali, pianificazioni e regole. BombVault si riavvia per applicarle, tramite il socket Docker, così il database delle impostazioni in uso non viene mai sovrascritto mentre è aperto, e la procedura guidata prosegue da sola dopo. L'accesso di questo server resta: continui ad accedere con la password che usi ora. I segreti che il vecchio server aveva salvato e che non si possono adottare sono elencati, così puoi inserirli di nuovo. Il ripristino termina ogni sessione e rimuove le passkey, quindi impostale di nuovo dopo.
@@ -607,7 +607,7 @@ Se manca anche l'auto-backup, il passaggio si apre su **Salta: non ho un auto-ba
 
 ### Da una vecchia cartella di backup {#restore-from-another-bombvault-repo}
 
-**Da una vecchia cartella di backup** sotto **Altre sorgenti** nella pagina Ripristino apre il repository di un'istanza BombVault *diversa* (una condivisione montata sotto `/mnt`, o un indirizzo remoto) con il kit di ripristino di quell'istanza o la sua `APP_KEY` digitata, in una sessione monouso di sola lettura. Sfoglia i container, le VM, i set di cartelle e i dataset ZFS salvati lì, scegli uno snapshot e ripristinalo, e l'oggetto ripristinato diventa un normale container, VM o set di cartelle locale. Nulla viene mai scritto nell'altro repository, e le tue impostazioni di backup restano intatte (la sessione vive in memoria e scade da sola). Spostare un container dal server A al server B non significa ripuntare le tue impostazioni e poi riportarle indietro. Questa finestra è usa e getta: apre una sessione, ripristina ciò che scegli e dimentica l'altra istanza. Se vuoi invece un accordo stabile, in cui questa macchina preleva gli snapshot di un'altra istanza nel proprio repository con una pianificazione, quello è il ruolo **Prelevatore** nella pagina Istanze.
+**Da una vecchia cartella di backup** sotto **Altre sorgenti** nella pagina Ripristino apre il repository di un'istanza BombVault *diversa* (una condivisione montata sotto `/mnt`, o un indirizzo remoto) con il kit di ripristino di quell'istanza, la sua password di accesso o la sua `APP_KEY` digitata, in una sessione monouso di sola lettura. Sfoglia i container, le VM, i set di cartelle e i dataset ZFS salvati lì, scegli uno snapshot e ripristinalo, e l'oggetto ripristinato diventa un normale container, VM o set di cartelle locale. Nulla viene mai scritto nell'altro repository, e le tue impostazioni di backup restano intatte (la sessione vive in memoria e scade da sola). Spostare un container dal server A al server B non significa ripuntare le tue impostazioni e poi riportarle indietro. Questa finestra è usa e getta: apre una sessione, ripristina ciò che scegli e dimentica l'altra istanza. Se vuoi invece un accordo stabile, in cui questa macchina preleva gli snapshot di un'altra istanza nel proprio repository con una pianificazione, quello è il ruolo **Prelevatore** nella pagina Istanze.
 
 ### Cosa ha prelevato questo server {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ Quel giorno ti servono tre cose: le dodici parole del tuo gruppo, il codice di s
 
 Il deposito contiene anche la chiave di ciascuno dei [nodi](nodes.md) di questo server, perché la contiene il kit. Con il codice un custode potrebbe aprire i loro repository, ma non potrà mai dare ordini a un nodo, perché per farlo serve la firma di questo server.
 
-Senza il codice nessuno può aprire la copia, nemmeno il custode. Se il codice va perso, creane uno nuovo finché questo server gira ancora. Se il server non c'è già più, il kit di ripristino e la APP_KEY digitata funzionano comunque. Il custode può eliminare un deposito in qualsiasi momento, e il proprietario deve allora chiederlo di nuovo.
+Senza il codice nessuno può aprire la copia, nemmeno il custode. Se il codice va perso, creane uno nuovo finché questo server gira ancora. Se il server non c'è già più, il kit di ripristino, la password di accesso e la APP_KEY digitata funzionano comunque. Il custode può eliminare un deposito in qualsiasi momento, e il proprietario deve allora chiederlo di nuovo.
 
 ## Kit di ripristino {#recovery-kit}
 
@@ -641,7 +641,7 @@ Senza il codice nessuno può aprire la copia, nemmeno il custode. Se il codice v
 Un server con dei [nodi](nodes.md) riceve nel suo kit un capitolo **Nodes**. Nomina ogni nodo con il suo id, la sua chiave, la password restic ricavata da quella chiave e il repository di ogni sezione. Per un nodo entrato con la frase è la sua chiave di nodo, per uno aggiunto con un file compose la sua `APP_KEY`. La password del nodo apre i repository, e anche quella di questo server, perché questo server aggiunge la propria chiave a ogni repository di un nodo. Scarica di nuovo il kit dopo aver aggiunto un nodo o cambiato dove vanno i suoi backup. Un nodo perso torna con **Riconnetti** sulla sua scheda, e uno aggiunto con un file compose anche con la sua `APP_KEY` e il suo `NODE_HOME`, vedi [Riconnettere e rilasciare](nodes.md#replace-release).
 
 !!! danger "Conserva il kit di ripristino fuori dal server"
-    Il kit contiene il segreto che decifra i tuoi backup. Tienilo in un posto sicuro e separato dal server (un gestore di password, una copia stampata in una cassaforte). Se perdi sia BombVault sia `APP_KEY` senza kit di ripristino né deposito della chiave, i tuoi backup cifrati non si possono recuperare.
+    Il kit contiene il segreto che decifra i tuoi backup. Tienilo in un posto sicuro e separato dal server (un gestore di password, una copia stampata in una cassaforte). Se perdi sia BombVault sia `APP_KEY`, solo il kit, un deposito della chiave o una [password di accesso che apre i backup](configuration.md#password-opens-backups) ti restituisce i backup cifrati.
 
 !!! warning "Lo snapshot più recente non è sempre quello da ripristinare"
     Da restic 0.17, `restic snapshots` mostra la dimensione di ogni snapshot. Dopo una perdita di dati lo snapshot più recente può essere quello svuotato, quindi non ripristinare uno snapshot molto più piccolo di quelli prima. Dopo un ransomware può essere quello cifrato alla dimensione consueta. Se BombVault gira ancora, controlla prima la sua pagina **Anomalie**: nomina l'ultimo backup buono, e la finestra di ripristino lo preseleziona. Un ripristino non ha bisogno di alcun dato sulle anomalie di BombVault, e la pausa della conservazione fa soltanto conservare più snapshot.
@@ -661,7 +661,7 @@ Se le tue esportazioni vengono ancora sigillate per le tue chiavi age, lo è anc
 
 ### Se non hai il kit sotto mano {#if-you-do-not-have-the-kit-to-hand}
 
-La password non è salvata da nessuna parte, viene **calcolata** dalla chiave dei backup, quindi puoi riprodurla da solo con nient'altro che la chiave e una shell:
+Dove la tua password di accesso [apre i backup](configuration.md#password-opens-backups), restic la accetta come password del repository. La password restic nel kit non è salvata da nessuna parte, viene **calcolata** dalla chiave dei backup, quindi puoi riprodurla da solo con nient'altro che la chiave e una shell:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

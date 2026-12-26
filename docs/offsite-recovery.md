@@ -376,7 +376,7 @@ The words alone do not let anybody in. A new instance or phone waits in the **Wa
 
 **Entries from before pairing.** Instances added with a fleet token, and received repositories and pull sources set up with the other instance's APP_KEY, stay after the update and are marked **Pair again**. They keep working: at its first start BombVault replaces each stored APP_KEY with the restic password derived from it. Pair both instances, then edit the entry and choose its instance. Until then such entries stand in the **Without an instance** card on the Instances page.
 
-The one place that still takes an APP_KEY by hand is [From an old backup folder](#restore-from-another-bombvault-repo), for the case where the other instance is gone and cannot answer in a group.
+The one place that still takes the other instance's login password or APP_KEY by hand is [From an old backup folder](#restore-from-another-bombvault-repo), for the case where the other instance is gone and cannot answer in a group.
 
 ## Other apps in the group {#fortress}
 
@@ -574,7 +574,7 @@ The **Emergency wizard** brings back a server that is gone or was set up again. 
 1. **Access.** Show BombVault the key of the old backups, in one of three ways:
     - **Upload recovery kit**: the file you downloaded during setup. It holds the key and every storage location, and BombVault fills in the rest from it. A kit sealed with age asks for the identity it was sealed for. It is used once and not stored.
     - **Through the group**: an instance of your group keeps the key as a deposit. You need the group's twelve words, your recovery code and someone at that instance. See [Key keeper](#key-keeper).
-    - **Type the key**: the old server's `APP_KEY`, and where its backups are.
+    - **Type the password or key**: the old server's login password or its `APP_KEY`, and where its backups are. The password works if that server had it [open the backups](configuration.md#password-opens-backups).
 
     BombVault then tries the key on every storage location and says for each one whether it is readable, not found, locked with another key, not reachable or still missing its sign-in. Nothing has been saved yet, and the key stays in memory for a limited time. **Take the key over** makes this server write its backups with that key from now on. **Undo the takeover** goes back to its own key until the first backup has run. A server that already has backups of its own refuses the takeover and points to [From an old backup folder](#restore-from-another-bombvault-repo) instead. **Save sign-ins** stores the sign-ins the kit carries for remote storage locations, and asks before it replaces sign-ins this server already has.
 2. **Settings.** **Bring back settings** restores BombVault's own settings from the newest self-backup: storage locations, sign-ins, schedules and rules. BombVault restarts to apply them, through the Docker socket, so the live settings database is never overwritten under an open handle, and the wizard carries on by itself afterwards. This server's login stays: you keep signing in with the password you use now. Secrets the old server had stored that cannot be taken over are listed, so you can enter them again. The restore ends every session and removes the passkeys, so set them up again afterwards.
@@ -607,7 +607,7 @@ If the self-backup is missing too, the step opens on **Skip: I don't have a sett
 
 ### From an old backup folder {#restore-from-another-bombvault-repo}
 
-**From an old backup folder** under **Other sources** on the Restore page opens a *different* BombVault instance's repository (a share mounted under `/mnt`, or a remote address) with that instance's recovery kit or its typed `APP_KEY`, in a one-time, read-only session. Browse the containers, VMs, folder sets and ZFS datasets stored there, pick a snapshot and restore it, and the restored object becomes a normal local container, VM or folder set. Nothing is ever written to the other repository, and your own backup settings stay untouched (the session lives in memory and expires by itself). Moving a container from server A to server B does not mean repointing your settings and reverting them afterwards. This window is a one-shot: it opens a session, restores what you pick, and forgets the other instance. If you want a standing arrangement instead, where this box fetches another instance's snapshots into its own repository on a schedule, that is the **Fetcher** role on the Instances page.
+**From an old backup folder** under **Other sources** on the Restore page opens a *different* BombVault instance's repository (a share mounted under `/mnt`, or a remote address) with that instance's recovery kit, its login password or its typed `APP_KEY`, in a one-time, read-only session. Browse the containers, VMs, folder sets and ZFS datasets stored there, pick a snapshot and restore it, and the restored object becomes a normal local container, VM or folder set. Nothing is ever written to the other repository, and your own backup settings stay untouched (the session lives in memory and expires by itself). Moving a container from server A to server B does not mean repointing your settings and reverting them afterwards. This window is a one-shot: it opens a session, restores what you pick, and forgets the other instance. If you want a standing arrangement instead, where this box fetches another instance's snapshots into its own repository on a schedule, that is the **Fetcher** role on the Instances page.
 
 ### What this server fetched {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ On that day you need three things: the twelve words of your group, the recovery 
 
 The deposit carries the key of each of this server's [nodes](nodes.md) as well, since the kit does. With the code a keeper could open their repositories, but it can never command a node, because that takes this server's signature.
 
-Without the code nobody can open the copy, the keeper included. If the code is lost, make a new one while this server still runs. If the server is already gone, the recovery kit and the typed APP_KEY still work. The keeper can delete a deposit at any time, and the owner then has to ask again.
+Without the code nobody can open the copy, the keeper included. If the code is lost, make a new one while this server still runs. If the server is already gone, the recovery kit, the login password and the typed APP_KEY still work. The keeper can delete a deposit at any time, and the owner then has to ask again.
 
 ## Recovery kit {#recovery-kit}
 
@@ -641,7 +641,7 @@ This is the piece that makes disaster recovery possible even when there is no ru
 A server with [nodes](nodes.md) gets a chapter **Nodes** in its kit. It names each node with its id, its key, the restic password worked out from that key and the repository of each section. For a node that joined with the phrase that is its node key, for one added with a compose file its `APP_KEY`. The node's own password opens the repositories, and so does this server's, because this server adds its key to every repository of a node. Download the kit again after you add a node or change where its backups go. A lost node comes back through **Connect again** on its card, and one added with a compose file also with its `APP_KEY` and `NODE_HOME`, see [Connecting again and releasing](nodes.md#replace-release).
 
 !!! danger "Store the recovery kit off the server"
-    The kit contains the secret that decrypts your backups. Keep it somewhere safe and separate from the server (a password manager, a printed copy in a safe). If you lose both BombVault and `APP_KEY` with no recovery kit and no key deposit, your encrypted backups cannot be recovered.
+    The kit contains the secret that decrypts your backups. Keep it somewhere safe and separate from the server (a password manager, a printed copy in a safe). If you lose both BombVault and `APP_KEY`, only the kit, a key deposit or a [login password that opens the backups](configuration.md#password-opens-backups) brings your encrypted backups back.
 
 !!! warning "The newest snapshot is not always the one to restore"
     Since restic 0.17, `restic snapshots` shows each snapshot's size. After data loss the newest snapshot can be the emptied one, so do not restore a snapshot that is far smaller than the ones before it. After ransomware it can be the encrypted one at the usual size. If BombVault still runs, check its **Anomalies** page first: it names the last good backup, and the restore window preselects it. A restore does not need any of BombVault's anomaly data, and the retention pause only ever keeps more snapshots.
@@ -661,7 +661,7 @@ If your exports are still sealed for age keys of your own, the kit is sealed for
 
 ### If you do not have the kit to hand {#if-you-do-not-have-the-kit-to-hand}
 
-The password is not stored anywhere, it is **computed** from the key of the backups, so you can reproduce it yourself with nothing but the key and a shell:
+Where your login password [opens the backups](configuration.md#password-opens-backups), restic takes it as the repository password. The restic password in the kit is not stored anywhere, it is **computed** from the key of the backups, so you can reproduce it yourself with nothing but the key and a shell:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

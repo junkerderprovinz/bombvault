@@ -376,7 +376,7 @@ Orden ensamma släpper inte in någon. En ny instans eller telefon står i korte
 
 **Poster från före parkopplingen.** Instanser som lagts till med en flottatoken, och mottagna repositorier och hämtningskällor som sattes upp med den andra instansens APP_KEY, blir kvar efter uppdateringen och markeras **Parkoppla igen**. De fortsätter fungera: vid sin första start ersätter BombVault varje lagrad APP_KEY med restic-lösenordet som härleds från den. Parkoppla båda instanserna, redigera sedan posten och välj dess instans. Tills dess står sådana poster i kortet **Utan instans** på sidan Instanser.
 
-Det enda stället som fortfarande tar en APP_KEY för hand är [Från en gammal säkerhetskopiemapp](#restore-from-another-bombvault-repo), för fallet där den andra instansen är borta och inte kan svara i en grupp.
+Det enda stället som fortfarande tar den andra instansens inloggningslösenord eller APP_KEY för hand är [Från en gammal säkerhetskopiemapp](#restore-from-another-bombvault-repo), för fallet där den andra instansen är borta och inte kan svara i en grupp.
 
 ## Andra appar i gruppen {#fortress}
 
@@ -574,7 +574,7 @@ En rest-server som du kör för hand fungerar också: lägg till den med **Lägg
 1. **Åtkomst.** Visa BombVault nyckeln till de gamla säkerhetskopiorna, på ett av tre sätt:
     - **Ladda upp återställningskit**: filen du laddade ner under uppsättningen. Den innehåller nyckeln och varje mål, och BombVault fyller i resten från den. Ett kit förseglat med age ber om identiteten det förseglades för. Den används en gång och sparas inte.
     - **Via gruppen**: en instans i din grupp förvarar nyckeln som en deposition. Du behöver gruppens tolv ord, din utlämningskod och någon vid den instansen. Se [Nyckelförvarare](#key-keeper).
-    - **Skriv in nyckeln**: den gamla serverns `APP_KEY`, och var dess säkerhetskopior finns.
+    - **Skriv in lösenord eller nyckel**: den gamla serverns inloggningslösenord eller dess `APP_KEY`, och var dess säkerhetskopior finns. Lösenordet fungerar om den servern lät det [öppna säkerhetskopiorna](configuration.md#password-opens-backups).
 
     BombVault provar sedan nyckeln på varje mål och säger för vart och ett om det är läsbart, hittades inte, är låst med en annan nyckel, inte går att nå eller fortfarande saknar sin inloggning. Ingenting har sparats än, och nyckeln stannar i minnet en begränsad tid. **Ta över nyckeln** får den här servern att skriva sina säkerhetskopior med den nyckeln från och med nu. **Ångra övertagandet** går tillbaka till den egna nyckeln tills den första säkerhetskopian har körts. En server som redan har egna säkerhetskopior nekar övertagandet och pekar på [Från en gammal säkerhetskopiemapp](#restore-from-another-bombvault-repo) i stället. **Spara inloggningsuppgifter** lagrar de inloggningar kitet bär för mål på distans, och frågar innan det ersätter inloggningar som den här servern redan har.
 2. **Inställningar.** **Återställ inställningar** återställer BombVaults egna inställningar från den nyaste auto-säkerhetskopian: mål, inloggningar, scheman och regler. BombVault startar om för att tillämpa dem, via Docker-socketen, så att den levande inställningsdatabasen aldrig skrivs över under ett öppet handtag, och guiden fortsätter av sig själv efteråt. Den här serverns inloggning blir kvar: du fortsätter logga in med lösenordet du använder nu. Hemligheter som den gamla servern hade lagrat och som inte går att ta över listas, så att du kan skriva in dem igen. Återställningen avslutar varje session och tar bort lösennycklarna, så sätt upp dem igen efteråt.
@@ -607,7 +607,7 @@ Om auto-säkerhetskopian också saknas öppnas steget på **Hoppa över: jag har
 
 ### Från en gammal säkerhetskopiemapp {#restore-from-another-bombvault-repo}
 
-**Från en gammal säkerhetskopiemapp** under **Andra källor** på sidan Återställning öppnar en *annan* BombVault-instans repositorium (en delad resurs monterad under `/mnt`, eller en fjärradress) med den instansens återställningskit eller dess inskrivna `APP_KEY`, i en engångssession som är skrivskyddad. Bläddra bland containrar, VM:ar, mappuppsättningar och ZFS-datauppsättningar som finns lagrade där, välj en ögonblicksbild och återställ den, så blir det återställda objektet en vanlig lokal container, VM eller mappuppsättning. Ingenting skrivs någonsin till det andra repositoriet, och dina egna säkerhetskopieringsinställningar förblir orörda (sessionen lever i minnet och går ut av sig själv). Att flytta en container från server A till server B betyder inte att du pekar om dina inställningar och sedan ändrar tillbaka dem. Det här fönstret är en engångsgrej: det öppnar en session, återställer det du väljer och glömmer den andra instansen. Om du i stället vill ha ett stående arrangemang, där den här lådan hämtar en annan instans ögonblicksbilder till ett eget repositorium enligt ett schema, är det rollen **Hämtare** på sidan Instanser.
+**Från en gammal säkerhetskopiemapp** under **Andra källor** på sidan Återställning öppnar en *annan* BombVault-instans repositorium (en delad resurs monterad under `/mnt`, eller en fjärradress) med den instansens återställningskit, dess inloggningslösenord eller dess inskrivna `APP_KEY`, i en engångssession som är skrivskyddad. Bläddra bland containrar, VM:ar, mappuppsättningar och ZFS-datauppsättningar som finns lagrade där, välj en ögonblicksbild och återställ den, så blir det återställda objektet en vanlig lokal container, VM eller mappuppsättning. Ingenting skrivs någonsin till det andra repositoriet, och dina egna säkerhetskopieringsinställningar förblir orörda (sessionen lever i minnet och går ut av sig själv). Att flytta en container från server A till server B betyder inte att du pekar om dina inställningar och sedan ändrar tillbaka dem. Det här fönstret är en engångsgrej: det öppnar en session, återställer det du väljer och glömmer den andra instansen. Om du i stället vill ha ett stående arrangemang, där den här lådan hämtar en annan instans ögonblicksbilder till ett eget repositorium enligt ett schema, är det rollen **Hämtare** på sidan Instanser.
 
 ### Det den här servern hämtade {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ Den dagen behöver du tre saker: gruppens tolv ord, utlämningskoden och åtkoms
 
 Depositionen bär också nyckeln för var och en av den här serverns [noder](nodes.md), eftersom kitet gör det. Med koden skulle en förvarare kunna öppna deras repositorier, men den kan aldrig ge order till en nod, eftersom det kräver den här serverns signatur.
 
-Utan koden kan ingen öppna kopian, förvararen inkluderad. Om koden förloras, skapa en ny medan den här servern fortfarande körs. Om servern redan är borta fungerar återställningskitet och den inskrivna APP_KEY fortfarande. Förvararen kan radera en deposition när som helst, och ägaren måste då fråga igen.
+Utan koden kan ingen öppna kopian, förvararen inkluderad. Om koden förloras, skapa en ny medan den här servern fortfarande körs. Om servern redan är borta fungerar återställningskitet, inloggningslösenordet och den inskrivna APP_KEY fortfarande. Förvararen kan radera en deposition när som helst, och ägaren måste då fråga igen.
 
 ## Återställningskit {#recovery-kit}
 
@@ -641,7 +641,7 @@ Det här är biten som gör katastrofåterställning möjlig även när det inte
 En server med [noder](nodes.md) får ett kapitel **Nodes** i sitt kit. Det nämner varje nod med dess id, dess nyckel, restic-lösenordet som räknas fram ur den nyckeln och repositoriet för varje avsnitt. För en nod som har gått med via frasen är det dess nodnyckel, för en nod som har lagts till med en compose-fil dess `APP_KEY`. Nodens eget lösenord öppnar repositorierna, och det gör den här serverns också, eftersom den här servern lägger till sin nyckel i varje repositorium för en nod. Ladda ner kitet igen när du har lagt till en nod eller ändrat vart dess säkerhetskopior går. En förlorad nod kommer tillbaka via **Anslut igen** på sitt kort, och en nod med compose-fil även med sin `APP_KEY` och `NODE_HOME`, se [Ansluta igen och släppa](nodes.md#replace-release).
 
 !!! danger "Förvara återställningskitet utanför servern"
-    Kitet innehåller hemligheten som dekrypterar dina säkerhetskopior. Förvara det på en säker plats åtskild från servern (en lösenordshanterare, en utskrift i ett kassaskåp). Om du förlorar både BombVault och `APP_KEY` utan återställningskit och utan nyckeldeposition går dina krypterade säkerhetskopior inte att återställa.
+    Kitet innehåller hemligheten som dekrypterar dina säkerhetskopior. Förvara det på en säker plats åtskild från servern (en lösenordshanterare, en utskrift i ett kassaskåp). Om du förlorar både BombVault och `APP_KEY` är det bara kitet, en nyckeldeposition eller ett [inloggningslösenord som öppnar säkerhetskopiorna](configuration.md#password-opens-backups) som ger dig dina krypterade säkerhetskopior tillbaka.
 
 !!! warning "Den nyaste ögonblicksbilden är inte alltid den att återställa"
     Sedan restic 0.17 visar `restic snapshots` varje ögonblicksbilds storlek. Efter dataförlust kan den nyaste ögonblicksbilden vara den tömda, så återställ inte en ögonblicksbild som är mycket mindre än de före den. Efter ransomware kan den vara den krypterade i vanlig storlek. Om BombVault fortfarande körs, kontrollera först dess sida **Avvikelser**: den nämner den sista goda säkerhetskopian, och återställningsfönstret förväljer den. En återställning behöver ingen av BombVaults avvikelsedata, och gallringspausen behåller bara fler ögonblicksbilder.
@@ -661,7 +661,7 @@ Om dina exporter fortfarande förseglas för dina egna age-nycklar gäller det �
 
 ### Om du inte har kitet till hands {#if-you-do-not-have-the-kit-to-hand}
 
-Lösenordet lagras inte någonstans, det **beräknas** från säkerhetskopiornas nyckel, så du kan återskapa det själv med bara nyckeln och ett skal:
+Där ditt inloggningslösenord [öppnar säkerhetskopiorna](configuration.md#password-opens-backups) godtar restic det som repositoriets lösenord. Restic-lösenordet i kitet lagras inte någonstans, det **beräknas** från säkerhetskopiornas nyckel, så du kan återskapa det själv med bara nyckeln och ett skal:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

@@ -12,7 +12,7 @@ Gendannelser sker automatisk. På Unraid dukker containere op igen i Docker-fane
 Drevet af [restic](https://restic.net), så hver sikkerhedskopi er dedupliseret, inkrementel og krypteret som standard.
 
 !!! note "Hold din APP_KEY sikker"
-    BombVault udleder restic-repositoriets adgangskode fra en 32-byte hemmelighed ved navn `APP_KEY`. Mister du den sammen med gendannelseskittet, kan krypterede sikkerhedskopier ikke gendannes. BombVault laver nøglen selv ved første start og gemmer den i `/config/app.key`. Download gendannelseskittet, og gem det et sikkert sted. Se [Konfiguration](configuration.md).
+    BombVault udleder restic-repositoriets adgangskode fra en 32-byte hemmelighed ved navn `APP_KEY`. Mister du den sammen med gendannelseskittet, kommer du kun ind med en login-adgangskode, der [åbner sikkerhedskopierne](configuration.md#password-opens-backups), eller en nøgledeponering. BombVault laver nøglen selv ved første start og gemmer den i `/config/app.key`. Download gendannelseskittet, og gem det et sikkert sted. Se [Konfiguration](configuration.md).
 
 ## Hvad BombVault beskytter {#what-bombvault-protects}
 
@@ -58,7 +58,7 @@ BombVault er orkestrerings- og UI-laget, ikke lagringsmotoren. Al faktisk datafl
 
 Ny her? Gå til **[Kom godt i gang](getting-started.md)** for at installere BombVault og køre din første sikkerhedskopi, og opsæt derefter **[Off-site og gendannelse](offsite-recovery.md)**. De **[gennemgåede eksempler](guides.md)** følger de almindelige jobs fra start til slut, siden **[Indstillinger](settings.md)** viser hver flise, og **[Funktioner](features.md)** er det korte katalog over alt, BombVault kan.
 
-Hvert område kan kopiere til flere destinationer på én gang, en parret BombVault kan opbevare dine off-site-kopier på en server, der afviser sletninger, og **Nødguide** henter en tabt server tilbage fra dens gendannelseskit, gennem din gruppe eller med den indtastede nøgle. Brug kortet **Automatiske sikkerhedskopier**, hvis du vil flytte din konfiguration til en ny boks. Se [Off-site og gendannelse](offsite-recovery.md) og [Konfiguration](configuration.md#portable-settings-export-and-import).
+Hvert område kan kopiere til flere destinationer på én gang, en parret BombVault kan opbevare dine off-site-kopier på en server, der afviser sletninger, og **Nødguide** henter en tabt server tilbage fra dens gendannelseskit, gennem din gruppe eller med den indtastede adgangskode eller nøgle. Brug kortet **Automatiske sikkerhedskopier**, hvis du vil flytte din konfiguration til en ny boks. Se [Off-site og gendannelse](offsite-recovery.md) og [Konfiguration](configuration.md#portable-settings-export-and-import).
 
 **[Android-appen](android.md)** sikkerhedskopierer selv din telefon og giver dig alle servere i din gruppe på den.
 

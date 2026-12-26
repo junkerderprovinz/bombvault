@@ -35,7 +35,7 @@ Un breve catalogo di ciò che BombVault sa fare. Ogni riga rimanda alla pagina c
 - **Controlli prima del ripristino**, e un elenco di ciò che cambia. [La finestra di ripristino](restore.md#window)
 - **La flash come ZIP**, e un plugin alla volta di nuovo nella flash in esecuzione. [Cosa torna indietro](restore.md#kinds)
 - **ZFS** dentro il dataset con uno snapshot di sicurezza, in una cartella o in un nuovo dataset con le sue proprietà. [Dataset ZFS](zfs-datasets.md#restore)
-- **Procedura guidata di emergenza** per un server perso, con il kit di ripristino, tramite il gruppo o con la chiave digitata. [Procedura guidata di emergenza](offsite-recovery.md#emergency)
+- **Procedura guidata di emergenza** per un server perso, con il kit di ripristino, tramite il gruppo o digitando la password o la chiave. [Procedura guidata di emergenza](offsite-recovery.md#emergency)
 - **Da una vecchia cartella di backup**, **Importa dal plugin Appdata.Backup** e **Job da Duplicati, Duplicacy o Borg**, che trasforma i loro job di backup in set di cartelle. [Altre sorgenti](restore.md#other-sources)
 
 ## Archiviazione e pianificazione {#storage-scheduling}

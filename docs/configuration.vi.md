@@ -102,6 +102,15 @@ Với mỗi container, BombVault tự động chọn bind mount và volume đặ
 - **Một số khóa vẫn đọc được trong `/config`.** Khóa của chứng chỉ trong `certs/` cần thiết để hiện trang hỏi mật khẩu. Khóa dùng để nhân bản ZFS trong `ssh-replica/` do chính máy chủ sử dụng. Cả hai đều được mã hóa bên trong bản sao lưu cài đặt. Nếu bạn đã tham gia một pháo đài bằng `fortress join` trong console, các khóa của nó vẫn đọc được trong `fortress/`, vì lệnh đó tự đọc và ghi thư mục này. Bản sao lưu cài đặt không chứa thư mục đó.
 - **Bộ khôi phục không phụ thuộc vào bất cứ điều gì ở trên.** Nó mở các bản sao lưu của bạn mà không cần mật khẩu và không cần `/config`.
 
+### Mở bản sao lưu bằng mật khẩu {#password-opens-backups}
+
+- **Sau một mất mát hoàn toàn, chỉ cần mật khẩu đăng nhập của bạn là đủ.** Mỗi đích sao lưu nhận thêm một khóa restic thứ hai dành cho mật khẩu này. Khóa đó còn mang theo hai khóa mà BombVault cần cho định nghĩa container và VM và cho cài đặt của chính nó, được khóa bằng cùng mật khẩu. Trên máy chủ mới, bạn nhập mật khẩu trong [Trình hướng dẫn khẩn cấp](offsite-recovery.md#emergency) và lấy lại mọi thứ, kể cả khi không có bộ khôi phục.
+- **Tính năng này bật ngay khi bạn có mật khẩu dài ít nhất 12 ký tự.** BombVault thêm khóa vào lần kế tiếp bạn đăng nhập bằng mật khẩu. Công tắc là **Mở bản sao lưu bằng mật khẩu của bạn** trong thẻ **Mã hóa** ở **Cài đặt, Bảo mật**. Nếu bạn tắt nó hoặc gỡ mật khẩu, BombVault lại lấy khóa đi.
+- **Rủi ro là việc đoán mật khẩu.** Bất kỳ ai sao chép được một đích sao lưu đều có thể thử mật khẩu trên bản sao đó bao lâu tùy thích. Hãy chọn một mật khẩu dài mà bạn không dùng ở nơi nào khác, hoặc tắt công tắc và dựa vào bộ khôi phục.
+- **BombVault không bao giờ lưu mật khẩu.** Vì vậy, một đích sao lưu không truy cập được khi bạn đăng nhập, hoặc được bạn thêm về sau, sẽ phải chờ. Thẻ nêu tên đích đó, và **Thêm mật khẩu** cho bạn nhập mật khẩu cho nó. Với xác thực hai yếu tố, thay vào đó bạn đăng xuất rồi đăng nhập lại.
+- **Sau khi đổi, mật khẩu cũ không còn dùng được** ở những nơi BombVault được phép xóa. Một đích sao lưu append-only giữ lại khóa cũ, nên mật khẩu cũ hơn vẫn mở được các bản sao lưu ở đó. Thẻ nêu tên những đích này.
+- **Hai loại kho nằm ngoài tính năng này:** kho của các [node](nodes.md) của bạn, có khóa nằm trong bộ khôi phục, và [kho chung](offsite-recovery.md#shared-repository), vì các máy chủ khác cũng dùng chúng.
+
 ### Node {#nodes}
 
 Một [node](nodes.md) là một BombVault mà một phiên bản chủ lên kế hoạch. Nó đã tham gia bằng mười hai từ, hoặc được thêm bằng tệp compose.

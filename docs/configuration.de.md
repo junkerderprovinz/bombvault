@@ -102,6 +102,15 @@ Für jeden Container wählt BombVault automatisch, welche Bind-Mounts und benann
 - **Einige Schlüssel bleiben in `/config` lesbar.** Der Schlüssel des Zertifikats in `certs/` wird gebraucht, um die Seite zu zeigen, die nach dem Passwort fragt. Den Schlüssel für die ZFS-Replikation in `ssh-replica/` nutzt der Server selbst. In der Einstellungssicherung sind beide verschlüsselt. Bist du einer Festung mit `fortress join` in der Konsole beigetreten, bleiben ihre Schlüssel in `fortress/` lesbar, weil dieser Befehl den Ordner eigenständig liest und beschreibt. Die Einstellungssicherung lässt diesen Ordner weg.
 - **Das Recovery-Kit hängt von alldem nicht ab.** Es öffnet deine Sicherungen ohne das Passwort und ohne `/config`.
 
+### Sicherungen mit dem Passwort öffnen {#password-opens-backups}
+
+- **Nach einem Totalverlust reicht dein Login-Passwort.** Jeder Speicherort bekommt dafür einen zweiten restic-Schlüssel. In ihm stecken auch die beiden Schlüssel, die BombVault für die Definitionen der Container und VMs und für seine Einstellungen braucht, mit demselben Passwort verschlossen. Auf einem neuen Server tippst du das Passwort im [Notfall-Assistenten](offsite-recovery.md#emergency) ein und bekommst alles zurück, auch ohne Recovery-Kit.
+- **Es ist an, sobald du ein Passwort mit mindestens 12 Zeichen hast.** BombVault trägt den Schlüssel ein, wenn du dich das nächste Mal mit dem Passwort anmeldest. Der Schalter heißt **Sicherungen mit deinem Passwort öffnen** und sitzt in der Karte **Verschlüsselung** unter **Einstellungen, Sicherheit**. Schaltest du ihn aus oder entfernst du das Passwort, nimmt BombVault den Schlüssel wieder weg.
+- **Das Risiko ist Durchprobieren.** Wer einen Speicherort kopieren kann, darf an der Kopie beliebig lange Passwörter testen. Nimm ein langes, das du sonst nirgends benutzt, oder schalte die Funktion aus und verlass dich auf das Recovery-Kit.
+- **BombVault speichert das Passwort nie.** Ein Speicherort, der bei deiner Anmeldung nicht erreichbar war oder den du später anlegst, wartet deshalb. Die Karte nennt ihn, und mit **Passwort eintragen** holst du ihn nach. Mit Zwei-Faktor-Anmeldung meldest du dich stattdessen einmal ab und wieder an.
+- **Nach einem Wechsel gilt das alte Passwort nicht mehr,** wo BombVault löschen darf. Ein Append-only-Speicherort behält den alten Schlüssel, dort öffnet also auch ein älteres Passwort die Sicherungen noch. Die Karte nennt diese Speicherorte.
+- **Zwei Arten von Repositories bleiben außen vor:** die deiner [Knoten](nodes.md), deren Schlüssel im Recovery-Kit stehen, und [geteilte Repositories](offsite-recovery.md#shared-repository), weil andere Server sie mitbenutzen.
+
 ### Knoten {#nodes}
 
 Ein [Knoten](nodes.md) ist ein BombVault, das eine Heiminstanz plant. Es ist mit den zwölf Wörtern beigetreten oder wurde mit einer Compose-Datei hinzugefügt.

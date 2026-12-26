@@ -102,6 +102,15 @@ For hver container vælger BombVault selv, hvilke bind-mounts og navngivne volum
 - **Nogle nøgler forbliver læsbare i `/config`.** Certifikatets nøgle i `certs/` skal bruges til at vise siden, der beder om adgangskoden. Nøglen til ZFS-replikering i `ssh-replica/` bruger serveren selv. Begge er krypteret i indstillingssikkerhedskopien. Har du sluttet dig til en fæstning med `fortress join` i konsollen, forbliver dens nøgler læsbare i `fortress/`, fordi kommandoen læser og skriver mappen på egen hånd. Indstillingssikkerhedskopien udelader den mappe.
 - **Gendannelseskittet afhænger ikke af noget af dette.** Det åbner dine sikkerhedskopier uden adgangskoden og uden `/config`.
 
+### Åbn sikkerhedskopierne med adgangskoden {#password-opens-backups}
+
+- **Efter et totalt tab er din login-adgangskode nok.** Hver destination får en ekstra restic-nøgle til den. Nøglen rummer også de to nøgler, BombVault skal bruge til container- og VM-definitioner og til sine indstillinger, låst med den samme adgangskode. På en ny server indtaster du adgangskoden i [Nødguide](offsite-recovery.md#emergency) og får alt tilbage, uden gendannelseskittet.
+- **Det er slået til, så snart du har en adgangskode på mindst 12 tegn.** BombVault tilføjer nøglen, næste gang du logger ind med adgangskoden. Kontakten hedder **Åbn sikkerhedskopier med din adgangskode** og sidder i kortet **Kryptering** under **Indstillinger, Sikkerhed**. Slår du den fra, eller fjerner du adgangskoden, fjerner BombVault nøglen igen.
+- **Risikoen er gætteri.** Alle, der kan kopiere en destination, kan prøve adgangskoder på den kopi, så længe de vil. Vælg en lang, som du ikke bruger andre steder, eller slå kontakten fra, og forlad dig på gendannelseskittet.
+- **BombVault gemmer aldrig adgangskoden.** En destination, der var offline, da du loggede ind, eller som du tilføjer senere, må derfor vente. Kortet nævner den, og med **Tilføj adgangskode** indtaster du adgangskoden til den. Med tofaktorgodkendelse logger du i stedet ud og ind igen.
+- **Efter et skift holder den gamle adgangskode op med at virke** de steder, hvor BombVault må slette. En append-only-destination beholder den gamle nøgle, så en ældre adgangskode åbner stadig sikkerhedskopierne der. Kortet nævner de destinationer.
+- **To slags repositories er ikke med:** dem fra dine [noder](nodes.md), hvis nøgler står i gendannelseskittet, og [delte arkiver](offsite-recovery.md#shared-repository), fordi andre servere også bruger dem.
+
 ### Noder {#nodes}
 
 En [node](nodes.md) er en BombVault, som en hjemmeinstans planlægger. Den har sluttet sig til med de tolv ord, eller den er tilføjet med en compose-fil.

@@ -23,6 +23,7 @@ import (
 
 	"filippo.io/age/armor"
 
+	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/lockbox"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
@@ -565,6 +566,28 @@ func TestSwitchedOffThePasswordOpensNoBackup(t *testing.T) {
 	f.wantPlaces(map[string]string{"backups": "waiting"})
 	f.signIn(longPassword)
 	f.wantPlaces(map[string]string{"backups": "held"})
+}
+
+func TestTheCardSaysWhileKeysAreBeingAdded(t *testing.T) {
+	f, _ := newPasswordKeyFixture(t)
+	busy := func() bool {
+		_, out := f.do(t, http.MethodGet, "/api/encryption", nil)
+		return out["passwordKey"].(map[string]any)["busy"] == true
+	}
+	adding := false
+	f.engine.beforeAdd = func() { adding = busy() }
+	f.change(testPassword, longPassword)
+	if !adding || busy() {
+		t.Fatal("the card is busy at the wrong time")
+	}
+}
+
+func TestANodeOffersNoPasswordForItsBackups(t *testing.T) {
+	f, _ := newPasswordKeyFixture(t)
+	f.h.cfg.Mode = config.ModeNode
+	if _, out := f.do(t, http.MethodGet, "/api/encryption", nil); out["ok"] != true || out["passwordKey"] != nil {
+		t.Fatalf("the card of a node: %v", out)
+	}
 }
 
 func TestASharedRepositoryGetsNoPasswordKey(t *testing.T) {

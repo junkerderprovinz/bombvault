@@ -376,7 +376,7 @@ Ordene alene lukker ingen ind. En ny instans eller telefon står i kortet **Vent
 
 **Poster fra før parringen.** Instanser tilføjet med et flåde-token og modtagne repositories og hentekilder sat op med den anden instans' APP_KEY bliver efter opdateringen og er markeret **Par igen**. De bliver ved med at virke: ved første start erstatter BombVault hver gemt APP_KEY med den restic-adgangskode, der er udledt af den. Par begge instanser, redigér så posten og vælg dens instans. Indtil da står sådanne poster i kortet **Uden instans** på siden Instanser.
 
-Det eneste sted, der stadig tager en APP_KEY i hånden, er [Fra en gammel sikkerhedskopimappe](#restore-from-another-bombvault-repo), til det tilfælde, at den anden instans er væk og ikke kan svare i en gruppe.
+Det eneste sted, der stadig tager den anden instans' login-adgangskode eller APP_KEY i hånden, er [Fra en gammel sikkerhedskopimappe](#restore-from-another-bombvault-repo), til det tilfælde, at den anden instans er væk og ikke kan svare i en gruppe.
 
 ## Andre apps i gruppen {#fortress}
 
@@ -574,7 +574,7 @@ En rest-server, du kører i hånden, virker også: tilføj den med **Tilføj des
 1. **Adgang.** Vis BombVault nøglen til de gamle sikkerhedskopier, på en af tre måder:
     - **Upload gendannelseskit**: filen, du downloadede under opsætningen. Den rummer nøglen og hver destination, og BombVault udfylder resten ud fra den. Et kit forseglet med age beder om den identitet, det blev forseglet til. Den bruges én gang og gemmes ikke.
     - **Via gruppen**: en instans i din gruppe opbevarer nøglen som deponering. Du skal bruge gruppens tolv ord, din frigivelseskode og en person ved den instans. Se [Nøgleholder](#key-keeper).
-    - **Indtast nøglen**: den gamle servers `APP_KEY` og hvor dens sikkerhedskopier er.
+    - **Indtast adgangskode eller nøgle**: den gamle servers login-adgangskode eller dens `APP_KEY`, og hvor dens sikkerhedskopier er. Adgangskoden virker, hvis den server lod den [åbne sikkerhedskopierne](configuration.md#password-opens-backups).
 
     BombVault prøver så nøglen på hver destination og siger for hver, om den er læsbar, ikke fundet, låst med en anden nøgle, ikke til at nå eller stadig mangler sit login. Intet er gemt endnu, og nøglen bliver i hukommelsen i en begrænset tid. **Overtag nøglen** får denne server til at skrive sine sikkerhedskopier med den nøgle fra nu af. **Fortryd overtagelsen** går tilbage til dens egen nøgle, indtil den første sikkerhedskopi har kørt. En server, der allerede har sikkerhedskopier af sig selv, afviser overtagelsen og henviser til [Fra en gammel sikkerhedskopimappe](#restore-from-another-bombvault-repo) i stedet. **Gem adgangsoplysninger** gemmer de logins, kittet bærer til fjerne destinationer, og spørger, før det erstatter logins, denne server allerede har.
 2. **Indstillinger.** **Hent indstillinger tilbage** gendanner BombVaults egne indstillinger fra den nyeste auto-sikkerhedskopi: destinationer, adgangsoplysninger, tidsplaner og regler. BombVault genstarter for at anvende dem, gennem Docker-socket'en, så den levende indstillingsdatabase aldrig overskrives under et åbent håndtag, og guiden fortsætter af sig selv bagefter. Denne servers login bliver: du bliver ved med at logge ind med den adgangskode, du bruger nu. Hemmeligheder, den gamle server havde gemt, som ikke kan overtages, oplistes, så du kan indtaste dem igen. Gendannelsen afslutter alle sessioner og fjerner adgangsnøglerne, så sæt dem op igen bagefter.
@@ -607,7 +607,7 @@ Mangler auto-sikkerhedskopien også, åbner trinnet på **Spring over: jeg har i
 
 ### Fra en gammel sikkerhedskopimappe {#restore-from-another-bombvault-repo}
 
-**Fra en gammel sikkerhedskopimappe** under **Andre kilder** på siden Gendannelse åbner en *anden* BombVault-instans' repository (en share monteret under `/mnt` eller en fjernadresse) med den instans' gendannelseskit eller dens indtastede `APP_KEY`, i en engangssession, skrivebeskyttet. Gennemse de containere, VM'er, mappesæt og ZFS-datasæt, der er gemt dér, vælg en sikkerhedskopi og gendan den, og det gendannede objekt bliver en almindelig lokal container, VM eller et almindeligt mappesæt. Der skrives aldrig noget til det andet repository, og dine egne backupindstillinger forbliver urørte (sessionen lever i hukommelsen og udløber af sig selv). At flytte en container fra server A til server B betyder ikke at omdirigere dine indstillinger og vende dem tilbage bagefter. Dette vindue er et engangsvindue: det åbner en session, gendanner det, du vælger, og glemmer den anden instans. Hvis du i stedet vil have en stående ordning, hvor denne boks efter en tidsplan henter en anden instans' sikkerhedskopier ind i sit eget repository, er det rollen **Henter** på siden Instanser.
+**Fra en gammel sikkerhedskopimappe** under **Andre kilder** på siden Gendannelse åbner en *anden* BombVault-instans' repository (en share monteret under `/mnt` eller en fjernadresse) med den instans' gendannelseskit, dens login-adgangskode eller dens indtastede `APP_KEY`, i en engangssession, skrivebeskyttet. Gennemse de containere, VM'er, mappesæt og ZFS-datasæt, der er gemt dér, vælg en sikkerhedskopi og gendan den, og det gendannede objekt bliver en almindelig lokal container, VM eller et almindeligt mappesæt. Der skrives aldrig noget til det andet repository, og dine egne backupindstillinger forbliver urørte (sessionen lever i hukommelsen og udløber af sig selv). At flytte en container fra server A til server B betyder ikke at omdirigere dine indstillinger og vende dem tilbage bagefter. Dette vindue er et engangsvindue: det åbner en session, gendanner det, du vælger, og glemmer den anden instans. Hvis du i stedet vil have en stående ordning, hvor denne boks efter en tidsplan henter en anden instans' sikkerhedskopier ind i sit eget repository, er det rollen **Henter** på siden Instanser.
 
 ### Det, denne server har hentet {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ Den dag skal du bruge tre ting: din gruppes tolv ord, frigivelseskoden og adgang
 
 Deponeringen indeholder også nøglen til hver af denne servers [noder](nodes.md), da kittet gør det. Med koden kunne en holder åbne deres repositories, men den kan aldrig give en node ordrer, fordi det kræver denne servers signatur.
 
-Uden koden kan ingen åbne kopien, heller ikke holderen. Hvis koden går tabt, lav en ny, mens denne server stadig kører. Hvis serveren allerede er væk, virker gendannelseskittet og den indtastede APP_KEY stadig. Holderen kan til enhver tid slette en deponering, og ejeren må så spørge igen.
+Uden koden kan ingen åbne kopien, heller ikke holderen. Hvis koden går tabt, lav en ny, mens denne server stadig kører. Hvis serveren allerede er væk, virker gendannelseskittet, login-adgangskoden og den indtastede APP_KEY stadig. Holderen kan til enhver tid slette en deponering, og ejeren må så spørge igen.
 
 ## Gendannelseskit {#recovery-kit}
 
@@ -641,7 +641,7 @@ Dette er den brik, der gør katastrofegendannelse mulig, selv når der ikke er n
 En server med [noder](nodes.md) får et kapitel **Nodes** i sit kit. Det nævner hver node med dens id, dens nøgle, den restic-adgangskode, der udledes af den nøgle, og repositoryet for hvert område. For en node, der har sluttet sig til med sætningen, er det dens nodenøgle, for en node, der er tilføjet med en compose-fil, dens `APP_KEY`. Nodens egen adgangskode åbner repositories, og det gør denne servers også, fordi denne server tilføjer sin nøgle til hvert repository for en node. Download kittet igen, når du har tilføjet en node eller ændret, hvor dens sikkerhedskopier går hen. En mistet node kommer tilbage via **Forbind igen** på dens kort, og en node med compose-fil også med sin `APP_KEY` og `NODE_HOME`, se [Forbind igen og frigiv](nodes.md#replace-release).
 
 !!! danger "Opbevar gendannelseskittet uden for serveren"
-    Kittet indeholder den hemmelighed, der dekrypterer dine sikkerhedskopier. Opbevar det et sikkert sted adskilt fra serveren (en adgangskodemanager, en udskrift i et pengeskab). Mister du både BombVault og `APP_KEY` uden gendannelseskit og uden nøgledeponering, kan dine krypterede sikkerhedskopier ikke gendannes.
+    Kittet indeholder den hemmelighed, der dekrypterer dine sikkerhedskopier. Opbevar det et sikkert sted adskilt fra serveren (en adgangskodemanager, en udskrift i et pengeskab). Mister du både BombVault og `APP_KEY`, er det kun kittet, en nøgledeponering eller en [login-adgangskode, der åbner sikkerhedskopierne](configuration.md#password-opens-backups), der giver dig dine krypterede sikkerhedskopier tilbage.
 
 !!! warning "Den nyeste sikkerhedskopi er ikke altid den, der skal gendannes"
     Siden restic 0.17 viser `restic snapshots` hvert snapshots størrelse. Efter datatab kan den nyeste sikkerhedskopi være den tømte, så gendan ikke en sikkerhedskopi, der er langt mindre end dem før den. Efter ransomware kan den være den krypterede i den sædvanlige størrelse. Hvis BombVault stadig kører, så tjek først siden **Afvigelser**: den navngiver den sidste gode sikkerhedskopi, og gendannelsesvinduet forvælger den. En gendannelse behøver ingen af BombVaults afvigelsesdata, og opbevaringspausen beholder altid kun flere sikkerhedskopier.
@@ -661,7 +661,7 @@ Hvis dine eksporter stadig forsegles til dine egne age-nøgler, gælder det ogs�
 
 ### Når sættet ikke er ved hånden {#if-you-do-not-have-the-kit-to-hand}
 
-Adgangskoden er ikke gemt nogen steder, den **beregnes** ud fra sikkerhedskopiernes nøgle, så du selv kan gengive den med intet andet end nøglen og en shell:
+Hvor din login-adgangskode [åbner sikkerhedskopierne](configuration.md#password-opens-backups), tager restic imod den som repositoryets adgangskode. Restic-adgangskoden i kittet er ikke gemt nogen steder, den **beregnes** ud fra sikkerhedskopiernes nøgle, så du selv kan gengive den med intet andet end nøglen og en shell:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

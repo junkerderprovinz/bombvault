@@ -376,7 +376,7 @@ Pelkät sanat eivät päästä ketään sisään. Uusi instanssi tai puhelin nä
 
 **Merkinnät ennen pariliitosta.** Laiteryhmätunnuksella lisätyt instanssit sekä vastaanotetut repositoryt ja noutolähteet, jotka on asetettu toisen instanssin APP_KEY:llä, säilyvät päivityksen jälkeen ja merkitään **Pariuta uudelleen**. Ne toimivat edelleen: ensimmäisellä käynnistyksellä BombVault korvaa jokaisen tallennetun APP_KEY:n siitä johdetulla restic-salasanalla. Pariuta molemmat instanssit, muokkaa sitten merkintää ja valitse sen instanssi. Siihen asti tällaiset merkinnät ovat Ilmentymät-sivun kortissa **Ilman instanssia**.
 
-Ainoa paikka, joka yhä ottaa APP_KEY:n käsin, on [Vanhasta varmuuskopiokansiosta](#restore-from-another-bombvault-repo), tilanteeseen, jossa toinen instanssi on poissa eikä voi vastata ryhmässä.
+Ainoa paikka, joka yhä ottaa toisen instanssin kirjautumissalasanan tai APP_KEY:n käsin, on [Vanhasta varmuuskopiokansiosta](#restore-from-another-bombvault-repo), tilanteeseen, jossa toinen instanssi on poissa eikä voi vastata ryhmässä.
 
 ## Ryhmän muut sovellukset {#fortress}
 
@@ -574,7 +574,7 @@ Käsin ajettu rest-server toimii myös: lisää se kohdalla **Lisää kohde** re
 1. **Pääsy.** Näytä BombVaultille vanhojen varmuuskopioiden avain yhdellä kolmesta tavasta:
     - **Lataa palautuspaketti**: käyttöönoton aikana lataamasi tiedosto. Se sisältää avaimen ja jokaisen kohteen, ja BombVault täyttää loput sen perusteella. Age-salattu paketti kysyy identiteettiä, jolle se sinetöitiin. Sitä käytetään kerran eikä tallenneta.
     - **Ryhmän kautta**: ryhmäsi instanssi säilyttää avainta talletuksena. Tarvitset ryhmän kaksitoista sanaa, noutokoodisi ja jonkun kyseisessä instanssissa. Katso [Avaimen säilyttäjä](#key-keeper).
-    - **Kirjoita avain**: vanhan palvelimen `APP_KEY` ja se, missä sen varmuuskopiot ovat.
+    - **Kirjoita salasana tai avain**: vanhan palvelimen kirjautumissalasana tai sen `APP_KEY` ja se, missä sen varmuuskopiot ovat. Salasana toimii, jos se sai kyseisellä palvelimella [avata varmuuskopiot](configuration.md#password-opens-backups).
 
     BombVault kokeilee sitten avainta jokaisessa kohteessa ja kertoo kustakin, onko se luettavissa, ei löydy, on lukittu toisella avaimella, ei ole tavoitettavissa vai puuttuuko siltä vielä kirjautuminen. Mitään ei ole vielä tallennettu, ja avain pysyy muistissa rajoitetun ajan. **Ota avain haltuun** saa tämän palvelimen kirjoittamaan varmuuskopionsa tuolla avaimella tästä lähtien. **Kumoa haltuunotto** palaa sen omaan avaimeen, kunnes ensimmäinen varmuuskopio on ajettu. Palvelin, jolla on jo omia varmuuskopioita, kieltäytyy haltuunotosta ja ohjaa kohtaan [Vanhasta varmuuskopiokansiosta](#restore-from-another-bombvault-repo). **Tallenna tunnukset** tallentaa tunnukset, jotka paketti sisältää etäkohteille, ja kysyy ennen kuin korvaa tunnukset, jotka tällä palvelimella jo on.
 2. **Asetukset.** **Palauta asetukset** palauttaa BombVaultin omat asetukset uusimmasta Itsevarmuuskopiosta: kohteet, tunnistetiedot, aikataulut ja säännöt. BombVault käynnistyy uudelleen ottaakseen ne käyttöön Docker-soketin kautta, jotta käytössä olevaa asetustietokantaa ei koskaan ylikirjoiteta avoimen kahvan alla, ja ohjattu toiminto jatkuu itsestään sen jälkeen. Tämän palvelimen kirjautuminen säilyy: kirjaudut yhä nykyisellä salasanallasi. Salaisuudet, jotka vanha palvelin oli tallentanut ja joita ei voi ottaa haltuun, listataan, jotta voit syöttää ne uudelleen. Palautus päättää kaikki istunnot ja poistaa pääsyavaimet, joten ota ne sen jälkeen uudelleen käyttöön.
@@ -607,7 +607,7 @@ Jos itsevarmuuskopiokin puuttuu, vaihe avautuu kohtaan **Ohita: minulla ei ole I
 
 ### Vanhasta varmuuskopiokansiosta {#restore-from-another-bombvault-repo}
 
-**Vanhasta varmuuskopiokansiosta** kohdassa **Muut lähteet** Palautus-sivulla avaa *toisen* BombVault-instanssin repositoryn (`/mnt`-alle liitetty jako tai etäosoite) kyseisen instanssin palautuspaketilla tai sen kirjoitetulla `APP_KEY`:llä kertaluonteisessa, vain luku -istunnossa. Selaa siellä säilytettyjä kontteja, VMs, kansiojoukkoja ja ZFS-tietojoukkoja, valitse varmuuskopio ja palauta se, ja palautetusta kohteesta tulee tavallinen paikallinen kontti, VM tai kansiojoukko. Toiseen repositoryyn ei koskaan kirjoiteta, ja omat varmuuskopioasetuksesi pysyvät koskemattomina (istunto elää muistissa ja vanhenee itsestään). Kontin siirtäminen palvelimelta A palvelimelle B ei tarkoita oman repo-asetuksesi osoittamista toisaalle ja palauttamista jälkeenpäin. Tämä ikkuna on kertakäyttöinen: se avaa istunnon, palauttaa valitsemasi ja unohtaa toisen instanssin. Jos haluat sen sijaan pysyvän järjestelyn, jossa tämä laatikko hakee toisen instanssin varmuuskopiot omaan repositoryynsä aikataulun mukaan, se on **Noutaja**-rooli Ilmentymät-sivulla.
+**Vanhasta varmuuskopiokansiosta** kohdassa **Muut lähteet** Palautus-sivulla avaa *toisen* BombVault-instanssin repositoryn (`/mnt`-alle liitetty jako tai etäosoite) kyseisen instanssin palautuspaketilla, sen kirjautumissalasanalla tai sen kirjoitetulla `APP_KEY`:llä kertaluonteisessa, vain luku -istunnossa. Selaa siellä säilytettyjä kontteja, VMs, kansiojoukkoja ja ZFS-tietojoukkoja, valitse varmuuskopio ja palauta se, ja palautetusta kohteesta tulee tavallinen paikallinen kontti, VM tai kansiojoukko. Toiseen repositoryyn ei koskaan kirjoiteta, ja omat varmuuskopioasetuksesi pysyvät koskemattomina (istunto elää muistissa ja vanhenee itsestään). Kontin siirtäminen palvelimelta A palvelimelle B ei tarkoita oman repo-asetuksesi osoittamista toisaalle ja palauttamista jälkeenpäin. Tämä ikkuna on kertakäyttöinen: se avaa istunnon, palauttaa valitsemasi ja unohtaa toisen instanssin. Jos haluat sen sijaan pysyvän järjestelyn, jossa tämä laatikko hakee toisen instanssin varmuuskopiot omaan repositoryynsä aikataulun mukaan, se on **Noutaja**-rooli Ilmentymät-sivulla.
 
 ### Mitä tämä palvelin on noutanut {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ Sinä päivänä tarvitset kolme asiaa: ryhmäsi kaksitoista sanaa, noutokoodin 
 
 Talletus sisältää myös tämän palvelimen jokaisen [solmun](nodes.md) avaimen, koska paketti sisältää ne. Koodin avulla säilyttäjä voisi avata niiden repositoryt, mutta se ei voi koskaan komentaa solmua, koska siihen tarvitaan tämän palvelimen allekirjoitus.
 
-Ilman koodia kukaan ei voi avata kopiota, säilyttäjäkään. Jos koodi katoaa, tee uusi, kun tämä palvelin yhä toimii. Jos palvelin on jo poissa, palautuspaketti ja kirjoitettu APP_KEY toimivat yhä. Säilyttäjä voi poistaa talletuksen milloin tahansa, ja omistajan täytyy silloin pyytää uudelleen.
+Ilman koodia kukaan ei voi avata kopiota, säilyttäjäkään. Jos koodi katoaa, tee uusi, kun tämä palvelin yhä toimii. Jos palvelin on jo poissa, palautuspaketti, kirjautumissalasana ja kirjoitettu APP_KEY toimivat yhä. Säilyttäjä voi poistaa talletuksen milloin tahansa, ja omistajan täytyy silloin pyytää uudelleen.
 
 ## Palautuspaketti {#recovery-kit}
 
@@ -641,7 +641,7 @@ Tämä on se pala, joka tekee katastrofista toipumisen mahdolliseksi silloinkin 
 Palvelin, jolla on [solmuja](nodes.md), saa pakettiinsa luvun **Solmut**. Se nimeää jokaisen solmun tunnisteineen, avaimineen, avaimesta johdettuine restic-salasanoineen ja kunkin osion repositoryineen. Lauseella liittyneellä solmulla se on sen solmuavain, compose-tiedostolla lisätyllä sen `APP_KEY`. Solmun oma salasana avaa repositoryt, ja niin avaa myös tämän palvelimen salasana, koska tämä palvelin lisää avaimensa jokaiseen solmun repositoryyn. Lataa paketti uudelleen, kun lisäät solmun tai muutat sen varmuuskopioiden määränpäätä. Kadonnut solmu palaa kortin toiminnolla **Yhdistä uudelleen**, ja compose-tiedostolla lisätty myös `APP_KEY`-avaimellaan ja `NODE_HOME`-arvollaan, katso [Uudelleenyhdistäminen ja vapauttaminen](nodes.md#replace-release).
 
 !!! danger "Säilytä palautuspaketti palvelimen ulkopuolella"
-    Paketti sisältää salaisuuden, joka purkaa varmuuskopiosi. Säilytä se turvallisessa paikassa erillään palvelimesta (salasanahallinta, tulostettu kopio kassakaapissa). Jos menetät sekä BombVaultin että `APP_KEY`:n ilman palautuspakettia ja ilman avaintalletusta, salattuja varmuuskopioitasi ei voi palauttaa.
+    Paketti sisältää salaisuuden, joka purkaa varmuuskopiosi. Säilytä se turvallisessa paikassa erillään palvelimesta (salasanahallinta, tulostettu kopio kassakaapissa). Jos menetät sekä BombVaultin että `APP_KEY`:n, vain paketti, avaintalletus tai [kirjautumissalasana, joka avaa varmuuskopiot](configuration.md#password-opens-backups), tuo salatut varmuuskopiosi takaisin.
 
 !!! warning "Uusin varmuuskopio ei aina ole se, joka kannattaa palauttaa"
     Resticistä 0.17 lähtien `restic snapshots` näyttää kunkin tilannevedoksen koon. Tietojen menetyksen jälkeen uusin varmuuskopio voi olla tyhjennetty, joten älä palauta varmuuskopiota, joka on paljon pienempi kuin sitä edeltävät. Kiristysohjelman jälkeen se voi olla salattu tavallisen kokoinen. Jos BombVault yhä toimii, katso ensin sen **Poikkeamat**-sivu: se nimeää viimeisen hyvän varmuuskopion, ja palautusikkuna esivalitsee sen. Palautus ei tarvitse mitään BombVaultin poikkeamadataa, ja säilytyksen tauko vain säilyttää enemmän varmuuskopioita.
@@ -661,7 +661,7 @@ Jos vientisi sinetöidään yhä omille age-avaimillesi, myös paketti sinetöid
 
 ### Kun paketti ei ole käsillä {#if-you-do-not-have-the-kit-to-hand}
 
-Salasanaa ei ole tallennettu minnekään, se **lasketaan** varmuuskopioiden avaimesta, joten voit toistaa sen itse pelkällä avaimella ja komentotulkilla:
+Siellä, missä kirjautumissalasanasi [avaa varmuuskopiot](configuration.md#password-opens-backups), restic hyväksyy sen arkiston salasanaksi. Paketissa olevaa restic-salasanaa ei ole tallennettu minnekään, se **lasketaan** varmuuskopioiden avaimesta, joten voit toistaa sen itse pelkällä avaimella ja komentotulkilla:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

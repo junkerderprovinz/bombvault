@@ -82,6 +82,7 @@ A **Titkosítás** kártya:
 
 - Titkosítja-e a jelszó azt, amit a BombVault maga tárol, és a helyreállítási kódok, amelyek egy másik gépen megnyitják. Lásd: [Egy jelszó mindenhez](configuration.md#one-password).
 - **Mentések titkosítása**, alapértelmezés szerint bekapcsolva.
+- **Mentések megnyitása a jelszavaddal**, alapértelmezés szerint bekapcsolva: teljes veszteség után a jelszavad elég ahhoz, hogy hozzáférj a mentésekhez. A kártya megmondja, mely célok várnak még rá. Lásd: [A mentések megnyitása a jelszóval](configuration.md#password-opens-backups).
 - **Helyreállítási csomag**: a **Megnyitás** a **Beállítások, Visszaállítás** oldalra visz, ahol letöltheted.
 
 Néhány dologhoz belépési jelszó kell, például a helyreállítási csomaghoz és a kulcsletétekhez. Lásd: [Biztonsági modell](configuration.md#security-model).

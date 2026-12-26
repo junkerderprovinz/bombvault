@@ -35,7 +35,7 @@ Un breve catálogo de lo que hace BombVault. Cada línea enlaza con la página q
 - **Comprobaciones antes de la restauración**, y una lista de lo que cambia. [La ventana de restauración](restore.md#window)
 - **El flash como ZIP**, y un plugin cada vez de vuelta al flash en funcionamiento. [Qué se recupera](restore.md#kinds)
 - **ZFS** dentro del conjunto de datos con una instantánea de seguridad, en una carpeta o en un conjunto de datos nuevo con sus propiedades. [Conjuntos de datos ZFS](zfs-datasets.md#restore)
-- **Asistente de emergencia** para un servidor perdido, con el kit de recuperación, a través del grupo o con la clave escrita. [Asistente de emergencia](offsite-recovery.md#emergency)
+- **Asistente de emergencia** para un servidor perdido, con el kit de recuperación, a través del grupo o con la contraseña o la clave escrita. [Asistente de emergencia](offsite-recovery.md#emergency)
 - **Desde una carpeta de copias antigua**, **Importar desde el plugin Appdata.Backup** y **Tareas de Duplicati, Duplicacy o Borg**, que convierte sus tareas de copia en conjuntos de carpetas. [Otras fuentes](restore.md#other-sources)
 
 ## Almacenamiento y calendarios {#storage-scheduling}

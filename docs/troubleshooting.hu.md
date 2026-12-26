@@ -12,7 +12,7 @@ A BombVault alapból HTTPS-t szolgál ki a `3443` porton (önaláírt tanúsítv
 
 ## Elveszítettem az APP_KEY-t {#i-lost-my-app_key}
 
-Az `APP_KEY`-ből származik a restic tároló jelszava. Nélküle, a helyreállítási csomag nélkül és egy kulcsletét nélkül a csoportodban a titkosított mentések nem állíthatók helyre. Ezért mutatja az áttekintés a **Mentsd el a helyreállítási csomagot** üzenetet, amíg le nem töltötted. Lásd: [Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md#recovery-kit). A BombVault az első indításkor maga készíti a kulcsot, és a `/config/app.key` fájlban tartja. Töltsd le a helyreállítási csomagot, és tárold a szerveren kívül, mielőtt bármelyik mentésre hagyatkoznál.
+Az `APP_KEY`-ből származik a restic tároló jelszava. Ha elveszett, a bejelentkezési jelszavad még mindig megnyitja a mentéseket minden olyan célon, amelyen van [kulcs hozzá](configuration.md#password-opens-backups), és ugyanígy a helyreállítási csomag és egy kulcsletét a csoportodban. Ha ezek közül egyik sincs meg, a titkosított mentések nem állíthatók helyre. Ezért mutatja az áttekintés a **Mentsd el a helyreállítási csomagot** üzenetet, amíg le nem töltötted. Lásd: [Telephelyen kívüli mentés és helyreállítás](offsite-recovery.md#recovery-kit). A BombVault az első indításkor maga készíti a kulcsot, és a `/config/app.key` fájlban tartja. Töltsd le a helyreállítási csomagot, és tárold a szerveren kívül, mielőtt bármelyik mentésre hagyatkoznál.
 
 ## Elfelejtettem a bejelentkezési jelszót {#i-forgot-the-login-password}
 

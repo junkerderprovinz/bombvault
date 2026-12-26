@@ -82,6 +82,7 @@ BombVault pitää ulkoasun palvelimella. Selain, joka tulee ensimmäistä kertaa
 
 - Salaako salasana sen, mitä BombVault itse säilyttää, sekä palautuskoodit, jotka avaavat sen toisella koneella. Katso [Yksi salasana kaikkeen](configuration.md#one-password).
 - **Salaa varmuuskopiot**, oletuksena päällä.
+- **Avaa varmuuskopiot salasanallasi**, oletuksena päällä: täydellisen menetyksen jälkeen pääset varmuuskopioihin pelkällä salasanallasi. Kortti kertoo, mitkä kohteet vielä odottavat sitä. Katso [Varmuuskopioiden avaaminen salasanalla](configuration.md#password-opens-backups).
 - **Palautuspaketti**: **Avaa** vie kohtaan **Asetukset, Palautus**, josta lataat sen.
 
 Useat asiat vaativat kirjautumissalasanan, kuten palautuspaketti ja avainten tallennus. Katso [Tietoturvamalli](configuration.md#security-model).

@@ -376,7 +376,7 @@ Cuvintele singure nu lasă pe nimeni să intre. O instanță nouă sau un telefo
 
 **Intrări de dinainte de împerechere.** Instanțele adăugate cu un token de flotă și depozitele primite și sursele de preluare configurate cu APP_KEY-ul celeilalte instanțe rămân după actualizare și sunt marcate **Împerechează din nou**. Continuă să funcționeze: la prima pornire, BombVault înlocuiește fiecare APP_KEY stocat cu parola restic derivată din el. Împerechează ambele instanțe, apoi editează intrarea și alege instanța ei. Până atunci astfel de intrări stau în cardul **Fără instanță** de pe pagina Instanțe.
 
-Singurul loc care mai primește un APP_KEY introdus manual este [Dintr-un folder vechi de copii](#restore-from-another-bombvault-repo), pentru cazul în care cealaltă instanță a dispărut și nu poate răspunde într-un grup.
+Singurul loc care mai primește parola de conectare sau APP_KEY al celeilalte instanțe, introdus manual, este [Dintr-un folder vechi de copii](#restore-from-another-bombvault-repo), pentru cazul în care cealaltă instanță a dispărut și nu poate răspunde într-un grup.
 
 ## Alte aplicații din grup {#fortress}
 
@@ -574,7 +574,7 @@ Un rest-server pe care îl rulezi manual funcționează și el: adaugă-l cu **A
 1. **Acces.** Arată BombVault cheia vechilor copii, în unul din trei moduri:
     - **Încarcă kitul de recuperare**: fișierul descărcat în timpul configurării. Conține cheia și fiecare destinație, iar BombVault completează restul din el. Un kit sigilat cu age cere identitatea pentru care a fost sigilat. Este folosită o singură dată și nu este stocată.
     - **Prin grup**: o instanță a grupului tău păstrează cheia ca depunere. Ai nevoie de cele douăsprezece cuvinte ale grupului, de codul tău de deblocare și de cineva la acea instanță. Vezi [Păstrătorul de cheie](#key-keeper).
-    - **Introdu cheia**: `APP_KEY` al vechiului server și unde sunt copiile lui.
+    - **Introdu parola sau cheia**: parola de conectare a vechiului server sau `APP_KEY` al lui și unde sunt copiile lui. Parola funcționează dacă pe acel server [deschidea copiile de rezervă](configuration.md#password-opens-backups).
 
     BombVault încearcă apoi cheia pe fiecare destinație și spune pentru fiecare dacă este lizibilă, negăsită, blocată cu altă cheie, inaccesibilă sau încă fără autentificare. Încă nu s-a salvat nimic, iar cheia rămâne în memorie un timp limitat. **Preia cheia** face ca acest server să-și scrie de acum copiile cu acea cheie. **Anulează preluarea** revine la propria cheie până rulează prima copie. Un server care are deja copii proprii refuză preluarea și trimite la [Dintr-un folder vechi de copii](#restore-from-another-bombvault-repo). **Salvează credențialele** stochează autentificările pe care le poartă kitul pentru destinațiile la distanță și întreabă înainte să le înlocuiască pe cele pe care le are deja acest server.
 2. **Setări.** **Readu setările** restaurează propriile setări ale BombVault din cea mai nouă copie Auto-backup: destinații, credențiale, programări și reguli. BombVault repornește ca să le aplice, prin socketul Docker, deci baza de date activă de setări nu este niciodată suprascrisă sub un handle deschis, iar asistentul continuă singur după aceea. Autentificarea acestui server rămâne: continui să te autentifici cu parola pe care o folosești acum. Secretele stocate de vechiul server care nu pot fi preluate sunt listate, ca să le poți introduce din nou. Restaurarea încheie toate sesiunile și elimină cheile de acces, așa că configurează-le din nou după aceea.
@@ -607,7 +607,7 @@ Dacă lipsește și Auto-backup, pasul se deschide pe **Sari peste, nu am Auto-b
 
 ### Dintr-un folder vechi de copii {#restore-from-another-bombvault-repo}
 
-**Dintr-un folder vechi de copii**, la **Alte surse** pe pagina Restaurare, deschide depozitul unei instanțe BombVault *diferite* (o partajare montată sub `/mnt` sau o adresă la distanță) cu kitul de recuperare al acelei instanțe sau cu `APP_KEY` tastat, într-o sesiune unică, doar în citire. Răsfoiește containerele, VM-urile, seturile de foldere și seturile de date ZFS stocate acolo, alege o copie de rezervă și restaurează-o, iar obiectul restaurat devine un container, VM sau set de foldere local obișnuit. Nimic nu se scrie vreodată în celălalt depozit, iar setările tale de copii rămân neatinse (sesiunea trăiește în memorie și expiră singură). Mutarea unui container de pe serverul A pe serverul B nu înseamnă să-ți reîndrepți setările și să le reîntorci după aceea. Această fereastră este una unică: deschide o sesiune, restaurează ce alegi și uită cealaltă instanță. Dacă vrei în schimb o rânduială permanentă, în care această stație preia după un program copiile de rezervă ale altei instanțe în propriul depozit, acesta este rolul **Preluator** de pe pagina Instanțe.
+**Dintr-un folder vechi de copii**, la **Alte surse** pe pagina Restaurare, deschide depozitul unei instanțe BombVault *diferite* (o partajare montată sub `/mnt` sau o adresă la distanță) cu kitul de recuperare al acelei instanțe, cu parola ei de conectare sau cu `APP_KEY` tastat, într-o sesiune unică, doar în citire. Răsfoiește containerele, VM-urile, seturile de foldere și seturile de date ZFS stocate acolo, alege o copie de rezervă și restaurează-o, iar obiectul restaurat devine un container, VM sau set de foldere local obișnuit. Nimic nu se scrie vreodată în celălalt depozit, iar setările tale de copii rămân neatinse (sesiunea trăiește în memorie și expiră singură). Mutarea unui container de pe serverul A pe serverul B nu înseamnă să-ți reîndrepți setările și să le reîntorci după aceea. Această fereastră este una unică: deschide o sesiune, restaurează ce alegi și uită cealaltă instanță. Dacă vrei în schimb o rânduială permanentă, în care această stație preia după un program copiile de rezervă ale altei instanțe în propriul depozit, acesta este rolul **Preluator** de pe pagina Instanțe.
 
 ### Ce a preluat acest server {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ Un păstrător de cheie este o instanță a grupului tău care ține o copie sig
 
 Depunerea poartă și cheia fiecărui [nod](nodes.md) al acestui server, pentru că o conține kitul. Cu codul, un păstrător le-ar putea deschide depozitele, dar nu poate comanda niciodată un nod, pentru că pentru asta e nevoie de semnătura acestui server.
 
-Fără cod nimeni nu poate deschide copia, nici păstrătorul. Dacă codul se pierde, creează unul nou cât timp acest server încă rulează. Dacă serverul a dispărut deja, kitul de recuperare și `APP_KEY` tastat funcționează în continuare. Păstrătorul poate șterge o depunere oricând, iar proprietarul trebuie atunci să ceară din nou.
+Fără cod nimeni nu poate deschide copia, nici păstrătorul. Dacă codul se pierde, creează unul nou cât timp acest server încă rulează. Dacă serverul a dispărut deja, kitul de recuperare, parola de conectare și `APP_KEY` tastat funcționează în continuare. Păstrătorul poate șterge o depunere oricând, iar proprietarul trebuie atunci să ceară din nou.
 
 ## Kit de recuperare {#recovery-kit}
 
@@ -641,7 +641,7 @@ Aceasta este piesa care face posibilă recuperarea după dezastru chiar și cân
 Un server cu [noduri](nodes.md) primește în kit un capitol **Noduri**. Acesta numește fiecare nod cu id-ul lui, cheia lui, parola restic derivată din acea cheie și depozitul fiecărei secțiuni. Pentru un nod alăturat cu fraza aceasta este cheia lui de nod, pentru unul adăugat cu un fișier compose este `APP_KEY`. Depozitele le deschide parola proprie a nodului și tot așa parola acestui server, pentru că acest server își adaugă cheia în fiecare depozit al unui nod. Descarcă din nou kitul după ce adaugi un nod sau schimbi unde merg copiile lui. Un nod pierdut revine prin **Conectează din nou** de pe cardul lui, iar unul adăugat cu un fișier compose și cu `APP_KEY` și `NODE_HOME` ale lui, vezi [Reconectare și eliberare](nodes.md#replace-release).
 
 !!! danger "Păstrează kitul de recuperare în afara serverului"
-    Kitul conține secretul care decriptează copiile tale. Păstrează-l undeva în siguranță și separat de server (un manager de parole, o copie tipărită într-un seif). Dacă pierzi și BombVault, și `APP_KEY`, fără kit de recuperare și fără depunere de cheie, copiile tale criptate nu mai pot fi recuperate.
+    Kitul conține secretul care decriptează copiile tale. Păstrează-l undeva în siguranță și separat de server (un manager de parole, o copie tipărită într-un seif). Dacă pierzi și BombVault, și `APP_KEY`, doar kitul, o depunere de cheie sau o [parolă de conectare care deschide copiile de rezervă](configuration.md#password-opens-backups) îți aduce înapoi copiile criptate.
 
 !!! warning "Cel mai nou instantaneu nu este mereu cel de restaurat"
     De la restic 0.17, `restic snapshots` arată dimensiunea fiecărui instantaneu. După o pierdere de date, cel mai nou instantaneu poate fi cel golit, așa că nu restaura un instantaneu mult mai mic decât cele dinaintea lui. După ransomware poate fi cel criptat, de dimensiunea obișnuită. Dacă BombVault încă rulează, verifică mai întâi pagina **Anomalii**: numește ultima copie bună, iar fereastra de restaurare o preselectează. O restaurare nu are nevoie de niciun dat de anomalii al BombVault, iar pauza de retenție doar păstrează mai multe instantanee.
@@ -661,7 +661,7 @@ Dacă exporturile tale sunt încă sigilate pentru cheile tale age, și kitul es
 
 ### Când kitul nu e la îndemână {#if-you-do-not-have-the-kit-to-hand}
 
-Parola nu este stocată nicăieri, ea este **calculată** din cheia copiilor, așa că o poți reproduce singur cu nimic altceva decât cheia și un shell:
+Acolo unde parola ta de conectare [deschide copiile de rezervă](configuration.md#password-opens-backups), restic o acceptă ca parolă a depozitului. Parola restic din kit nu este stocată nicăieri, ea este **calculată** din cheia copiilor, așa că o poți reproduce singur cu nimic altceva decât cheia și un shell:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

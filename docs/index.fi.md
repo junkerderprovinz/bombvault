@@ -12,7 +12,7 @@ Palautukset ovat automaattisia. Unraidissa kontit ilmestyvät takaisin Docker-v�
 Käyttövoimana [restic](https://restic.net), joten jokainen varmuuskopio on deduplikoitu, inkrementaalinen ja oletuksena salattu.
 
 !!! note "Pidä APP_KEY turvassa"
-    BombVault johtaa restic-arkiston salasanan 32-tavuisesta salaisuudesta nimeltä `APP_KEY`. Sen menettäminen yhdessä palautuspaketin kanssa tekee salatuista varmuuskopioista palautuskelvottomia. BombVault luo avaimen itse ensimmäisellä käynnistyksellä ja säilyttää sen tiedostossa `/config/app.key`. Lataa palautuspaketti ja säilytä se turvallisessa paikassa. Katso [Asetukset](configuration.md).
+    BombVault johtaa restic-arkiston salasanan 32-tavuisesta salaisuudesta nimeltä `APP_KEY`. Jos menetät sen ja palautuspaketin, pääset sisään enää kirjautumissalasanalla, joka [avaa varmuuskopiot](configuration.md#password-opens-backups), tai avaintalletuksella. BombVault luo avaimen itse ensimmäisellä käynnistyksellä ja säilyttää sen tiedostossa `/config/app.key`. Lataa palautuspaketti ja säilytä se turvallisessa paikassa. Katso [Asetukset](configuration.md).
 
 ## Mitä BombVault suojaa {#what-bombvault-protects}
 
@@ -58,7 +58,7 @@ BombVault on orkestrointi- ja käyttöliittymäkerros, ei tallennusmoottori. Kai
 
 Uusi täällä? Siirry kohtaan **[Aloitus](getting-started.md)** asentaaksesi BombVaultin ja ajaaksesi ensimmäisen varmuuskopiosi, ja pystytä sitten **[Etäsijainti ja palautus](offsite-recovery.md)**. **[Esimerkit vaihe vaiheelta](guides.md)** käyvät yleiset tehtävät läpi alusta loppuun, **[Asetukset](settings.md)**-sivu listaa jokaisen ruudun ja **[Ominaisuudet](features.md)** on lyhyt luettelo kaikesta, mitä BombVault osaa.
 
-Kukin osio voi kopioida usealle kohteelle yhtä aikaa, pariliitoksella liitetty BombVault voi säilyttää etäkopiosi palvelimessa, joka kieltäytyy poistoista, ja **Hätäohjattu toiminto** palauttaa kadonneen palvelimen palautuspaketista, ryhmäsi kautta tai kirjoitetulla avaimella. Kokoonpanon siirrät uuteen laatikkoon **Automaattiset varmuuskopiot** -kortilla. Katso [Etäsijainti ja palautus](offsite-recovery.md) ja [Asetukset](configuration.md#portable-settings-export-and-import).
+Kukin osio voi kopioida usealle kohteelle yhtä aikaa, pariliitoksella liitetty BombVault voi säilyttää etäkopiosi palvelimessa, joka kieltäytyy poistoista, ja **Hätäohjattu toiminto** palauttaa kadonneen palvelimen palautuspaketista, ryhmäsi kautta tai kirjoitetulla salasanalla tai avaimella. Kokoonpanon siirrät uuteen laatikkoon **Automaattiset varmuuskopiot** -kortilla. Katso [Etäsijainti ja palautus](offsite-recovery.md) ja [Asetukset](configuration.md#portable-settings-export-and-import).
 
 **[Android-sovellus](android.md)** varmuuskopioi puhelimesi itse ja tuo siihen ryhmäsi kaikki palvelimet.
 

@@ -102,6 +102,15 @@ BombVault her konteyner için hangi bind bağlamalarının ve adlandırılmış 
 - **Bazı anahtarlar `/config` içinde okunabilir kalır.** `certs/` içindeki sertifika anahtarı, parolayı isteyen sayfayı göstermek için gerekir. `ssh-replica/` içindeki ZFS çoğaltma anahtarını sunucunun kendisi kullanır. İkisi de ayar yedeğinin içinde şifrelidir. Bir kaleye konsolda `fortress join` ile katıldıysan anahtarları `fortress/` içinde okunabilir kalır, çünkü bu komut klasörü kendi başına okur ve yazar. Ayar yedeği o klasörü dışarıda bırakır.
 - **Kurtarma kiti bunların hiçbirine bağlı değildir.** Yedeklerini parola olmadan ve `/config` olmadan açar.
 
+### Yedekleri parolayla açmak {#password-opens-backups}
+
+- **Toplam bir kayıptan sonra giriş parolan yeter.** Her hedef bunun için ikinci bir restic anahtarı alır. Bu anahtar, BombVault'un konteyner ve VM tanımları ile kendi ayarları için gereken iki anahtarı da aynı parolayla kilitlenmiş olarak taşır. Yeni bir sunucuda parolayı [Acil durum sihirbazı](offsite-recovery.md#emergency) içinde yazarsın ve kurtarma kiti olmadan bile her şeyi geri alırsın.
+- **En az 12 karakterlik bir parolan olduğu anda açıktır.** BombVault anahtarı, parolayla bir sonraki girişinde ekler. Bunun ayarı **Yedekleri parolanla aç** adını taşır ve **Ayarlar, Güvenlik** altındaki **Şifreleme** kartındadır. Ayarı kapatırsan ya da parolayı kaldırırsan BombVault anahtarı yeniden kaldırır.
+- **Risk, parolanın tahmin edilmesidir.** Bir hedefi kopyalayabilen herkes o kopyada istediği kadar parola deneyebilir. Başka hiçbir yerde kullanmadığın uzun bir parola seç ya da ayarı kapatıp kurtarma kitine güven.
+- **BombVault parolayı hiçbir zaman saklamaz.** Bu yüzden giriş yaptığında ulaşılamayan ya da sonradan eklediğin bir hedef bekler. Kart onun adını verir ve **Parolayı ekle** ile parolayı onun için yazarsın. İki faktörlü kimlik doğrulama açıksa bunun yerine çıkış yapıp yeniden giriş yaparsın.
+- **Bir değişiklikten sonra eski parola artık çalışmaz.** Bu, BombVault'un silebildiği her yer için geçerlidir. Append-only bir hedef eski anahtarı tutar, bu yüzden oradaki yedekleri daha eski bir parola da hâlâ açar. Kart bu hedeflerin adını verir.
+- **İki tür depo bunun dışında kalır:** anahtarları kurtarma kitinde olan [düğümlerinin](nodes.md) depoları ve başka sunucular da kullandığı için [ortak depolar](offsite-recovery.md#shared-repository).
+
 ### Düğümler {#nodes}
 
 [Düğüm](nodes.md), bir ana örneğin planladığı bir BombVault'tur. On iki kelimeyle katılmıştır ya da bir compose dosyasıyla eklenmiştir.

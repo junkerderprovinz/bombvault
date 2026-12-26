@@ -102,6 +102,15 @@ Per ogni container BombVault sceglie automaticamente quali bind mount e volumi c
 - **Alcune chiavi restano leggibili in `/config`.** La chiave del certificato in `certs/` serve per mostrare la pagina che chiede la password. La chiave per la replica ZFS in `ssh-replica/` la usa il server stesso. Entrambe sono cifrate nel backup delle impostazioni. Se sei entrato in una fortezza con `fortress join` nella console, le sue chiavi restano leggibili in `fortress/`, perché quel comando legge e scrive la cartella per conto suo. Il backup delle impostazioni lascia fuori quella cartella.
 - **Il kit di ripristino non dipende da niente di tutto questo.** Apre i tuoi backup senza la password e senza `/config`.
 
+### Aprire i backup con la password {#password-opens-backups}
+
+- **Dopo una perdita totale basta la tua password di accesso.** Ogni destinazione riceve per questa password una seconda chiave restic. Questa chiave contiene anche le due chiavi che servono a BombVault per le definizioni di container e VM e per le sue impostazioni, chiuse con la stessa password. Su un nuovo server digiti la password nella [Procedura guidata di emergenza](offsite-recovery.md#emergency) e riottieni tutto, senza il kit di ripristino.
+- **È attivo appena hai una password di almeno 12 caratteri.** BombVault aggiunge la chiave la prossima volta che accedi con la password. L'interruttore è **Apri i backup con la tua password** nella scheda **Cifratura** in **Impostazioni, Sicurezza**. Se lo disattivi o rimuovi la password, BombVault toglie di nuovo la chiave.
+- **Il rischio è che qualcuno la indovini.** Chi può copiare una destinazione può provare password su quella copia per tutto il tempo che vuole. Scegline una lunga che non usi da nessun'altra parte, oppure disattiva l'interruttore e affidati al kit di ripristino.
+- **BombVault non salva mai la password.** Per questo una destinazione che non era raggiungibile quando hai fatto l'accesso, o che aggiungi più tardi, resta in attesa. La scheda la nomina, e con **Aggiungi password** la digiti per quella destinazione. Con l'autenticazione a due fattori, invece, esci e accedi di nuovo.
+- **Dopo un cambio la vecchia password smette di funzionare** dove BombVault può eliminare. Una destinazione append-only conserva la vecchia chiave, quindi lì una password precedente apre ancora i backup. La scheda nomina queste destinazioni.
+- **Due tipi di repository restano esclusi:** quelli dei tuoi [nodi](nodes.md), le cui chiavi sono nel kit di ripristino, e i [repository condivisi](offsite-recovery.md#shared-repository), perché li usano anche altri server.
+
 ### Nodi {#nodes}
 
 Un [nodo](nodes.md) è un BombVault pianificato da un'istanza madre. È entrato con le dodici parole, oppure è stato aggiunto con un file compose.

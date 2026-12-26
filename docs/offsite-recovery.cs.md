@@ -376,7 +376,7 @@ Samotná slova nikoho dovnitř nepustí. Nová instance nebo telefon je v kartě
 
 **Položky z doby před párováním.** Instance přidané tokenem flotily a přijaté repozitáře a zdroje stahování nastavené pomocí APP_KEY druhé instance po aktualizaci zůstávají a jsou označené **Spárovat znovu**. Fungují dál: při prvním startu BombVault nahradí každý uložený APP_KEY heslem resticu, které z něj odvodí. Spáruj obě instance, pak položku uprav a vyber její instanci. Do té doby takové položky stojí v kartě **Bez instance** na stránce Instance.
 
-Jediné místo, které ještě bere APP_KEY ručně, je [Ze staré složky se zálohami](#restore-from-another-bombvault-repo), pro případ, že druhá instance zmizela a ve skupině odpovědět nemůže.
+Jediné místo, které ještě bere přihlašovací heslo nebo APP_KEY druhé instance ručně, je [Ze staré složky se zálohami](#restore-from-another-bombvault-repo), pro případ, že druhá instance zmizela a ve skupině odpovědět nemůže.
 
 ## Další aplikace ve skupině {#fortress}
 
@@ -574,7 +574,7 @@ Funguje i rest-server, který provozuješ ručně: přidej ho přes **Přidat c�
 1. **Přístup.** Ukaž BombVaultu klíč starých záloh, jedním ze tří způsobů:
     - **Nahrát sadu pro obnovu**: soubor, který jsi stáhl při nastavení. Drží klíč i každý cíl a BombVault z něj doplní zbytek. Sada zapečetěná pomocí age se zeptá na identitu, pro kterou byla zapečetěna. Použije se jednou a neukládá se.
     - **Přes skupinu**: instance tvé skupiny drží klíč jako úschovu. Potřebuješ dvanáct slov skupiny, svůj kód úschovy a někoho u té instance. Viz [Strážce klíče](#key-keeper).
-    - **Zadat klíč**: `APP_KEY` starého serveru a kde jsou jeho zálohy.
+    - **Zadat heslo nebo klíč**: přihlašovací heslo starého serveru nebo jeho `APP_KEY` a kde jsou jeho zálohy. Heslo funguje, pokud na tom serveru [otevíralo zálohy](configuration.md#password-opens-backups).
 
     BombVault pak vyzkouší klíč na každém cíli a u každého řekne, zda je čitelný, nenalezený, zamčený jiným klíčem, nedosažitelný nebo mu stále chybí přihlášení. Zatím se nic neuložilo a klíč zůstává v paměti omezenou dobu. **Převzít klíč** způsobí, že tento server odteď zapisuje zálohy tímto klíčem. **Vrátit převzetí** se vrátí k vlastnímu klíči, dokud neproběhne první záloha. Server, který už má vlastní zálohy, převzetí odmítne a odkáže na [Ze staré složky se zálohami](#restore-from-another-bombvault-repo). **Uložit přihlašovací údaje** uloží přihlášení, která sada nese pro vzdálené cíle, a zeptá se, než nahradí přihlášení, která tento server už má.
 2. **Nastavení.** **Vrátit nastavení** obnoví vlastní nastavení BombVaultu z nejnovější autozálohy: cíle, přihlašovací údaje, plány a pravidla. BombVault se pro jejich použití restartuje, přes Docker socket, takže se živá databáze nastavení nikdy nepřepíše pod otevřeným handlem, a průvodce poté pokračuje sám. Přihlášení tohoto serveru zůstává: dál se přihlašuješ heslem, které používáš teď. Tajemství, která starý server uložený měl a nelze je převzít, jsou vypsána, abys je mohl zadat znovu. Obnova ukončí všechny relace a odstraní passkeys, takže je potom nastav znovu.
@@ -607,7 +607,7 @@ Pokud chybí i autozáloha, krok se otevře na **Přeskočit: nemám autozálohu
 
 ### Ze staré složky se zálohami {#restore-from-another-bombvault-repo}
 
-**Ze staré složky se zálohami** pod **Další zdroje** na stránce Obnova otevře repozitář *jiné* instance BombVaultu (sdílenou složku připojenou pod `/mnt` nebo vzdálenou adresu) pomocí sady pro obnovu té instance nebo jejího napsaného `APP_KEY`, v jednorázové relaci jen pro čtení. Prohlédni si kontejnery, VM, sady složek a datové sady ZFS, které tam jsou uložené, vyber snapshot a obnov ho a obnovený objekt se stane normálním místním kontejnerem, VM nebo sadou složek. Do druhého repozitáře se nikdy nic nezapisuje a tvá vlastní nastavení záloh zůstanou nedotčená (relace žije v paměti a sama vyprší). Přesun kontejneru ze serveru A na server B neznamená přenastavovat své nastavení a pak je vracet zpět. Toto okno je jednorázové: otevře relaci, obnoví, co vybereš, a druhou instanci zapomene. Pokud místo toho chceš trvalé uspořádání, kde tato krabice stahuje snapshoty jiné instance do vlastního repozitáře podle plánu, to je role **Stahovač** na stránce Instance.
+**Ze staré složky se zálohami** pod **Další zdroje** na stránce Obnova otevře repozitář *jiné* instance BombVaultu (sdílenou složku připojenou pod `/mnt` nebo vzdálenou adresu) pomocí sady pro obnovu té instance, jejího přihlašovacího hesla nebo jejího napsaného `APP_KEY`, v jednorázové relaci jen pro čtení. Prohlédni si kontejnery, VM, sady složek a datové sady ZFS, které tam jsou uložené, vyber snapshot a obnov ho a obnovený objekt se stane normálním místním kontejnerem, VM nebo sadou složek. Do druhého repozitáře se nikdy nic nezapisuje a tvá vlastní nastavení záloh zůstanou nedotčená (relace žije v paměti a sama vyprší). Přesun kontejneru ze serveru A na server B neznamená přenastavovat své nastavení a pak je vracet zpět. Toto okno je jednorázové: otevře relaci, obnoví, co vybereš, a druhou instanci zapomene. Pokud místo toho chceš trvalé uspořádání, kde tato krabice stahuje snapshoty jiné instance do vlastního repozitáře podle plánu, to je role **Stahovač** na stránce Instance.
 
 ### Co tento server stáhl {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ V ten den potřebuješ tři věci: dvanáct slov své skupiny, kód úschovy a p
 
 Úschova nese také klíč každého [uzlu](nodes.md) tohoto serveru, protože ho obsahuje sada. S kódem by strážce mohl otevřít jejich repozitáře, ale uzlu nikdy nic nepřikáže, protože k tomu je potřeba podpis tohoto serveru.
 
-Bez kódu kopii nikdo otevřít nemůže, ani strážce. Pokud se kód ztratí, vytvoř nový, dokud tento server ještě běží. Pokud je server už pryč, sada pro obnovu a napsaný APP_KEY stále fungují. Strážce může úschovu kdykoli smazat a vlastník pak musí požádat znovu.
+Bez kódu kopii nikdo otevřít nemůže, ani strážce. Pokud se kód ztratí, vytvoř nový, dokud tento server ještě běží. Pokud je server už pryč, sada pro obnovu, přihlašovací heslo a napsaný APP_KEY stále fungují. Strážce může úschovu kdykoli smazat a vlastník pak musí požádat znovu.
 
 ## Sada pro obnovu {#recovery-kit}
 
@@ -641,7 +641,7 @@ Tohle je kus, který umožňuje obnovu po havárii i tehdy, když žádný BombV
 Server s [uzly](nodes.md) dostane ve své sadě kapitolu **Uzly**. Uvádí každý uzel s jeho id, jeho klíčem, heslem resticu odvozeným z toho klíče a repozitářem každé sekce. U uzlu připojeného frází je to jeho klíč uzlu, u uzlu přidaného souborem compose jeho `APP_KEY`. Repozitáře otevře vlastní heslo uzlu a také heslo tohoto serveru, protože tento server přidává svůj klíč do každého repozitáře uzlu. Stáhni si sadu znovu, když přidáš uzel nebo změníš, kam jdou jeho zálohy. Ztracený uzel se vrátí přes **Znovu připojit** na své kartě a uzel přidaný souborem compose také se svým `APP_KEY` a `NODE_HOME`, viz [Opětovné připojení a uvolnění](nodes.md#replace-release).
 
 !!! danger "Ulož sadu pro obnovu mimo server"
-    Sada obsahuje tajemství, které dešifruje tvé zálohy. Drž ji na bezpečném místě odděleném od serveru (správce hesel, vytištěná kopie v trezoru). Pokud ztratíš BombVault i `APP_KEY` bez sady pro obnovu a bez úschovy klíče, tvé šifrované zálohy nelze obnovit.
+    Sada obsahuje tajemství, které dešifruje tvé zálohy. Drž ji na bezpečném místě odděleném od serveru (správce hesel, vytištěná kopie v trezoru). Pokud ztratíš BombVault i `APP_KEY`, vrátí ti šifrované zálohy jen sada, úschova klíče nebo [přihlašovací heslo, které otevírá zálohy](configuration.md#password-opens-backups).
 
 !!! warning "Nejnovější snapshot není vždy ten, který chceš obnovit"
     Od resticu 0.17 ukazuje `restic snapshots` velikost každého snapshotu. Po ztrátě dat může být nejnovější snapshot ten vyprázdněný, takže neobnovuj snapshot, který je výrazně menší než ty před ním. Po ransomwaru to může být ten zašifrovaný v obvyklé velikosti. Pokud BombVault ještě běží, podívej se nejdřív na jeho stránku **Anomálie**: jmenuje poslední dobrou zálohu a okno obnovy ji předvybere. Obnova nepotřebuje žádná data anomálií BombVaultu a pozastavení uchovávání vždy jen drží víc snapshotů.
@@ -661,7 +661,7 @@ Pokud se tvoje exporty ještě pečetí pro tvoje vlastní klíče age, platí t
 
 ### Když nemáš sadu po ruce {#if-you-do-not-have-the-kit-to-hand}
 
-Heslo se nikde neukládá, **počítá se** z klíče záloh, takže si ho můžeš zopakovat sám, jen s klíčem a shellem:
+Kde tvoje přihlašovací heslo [otevírá zálohy](configuration.md#password-opens-backups), bere ho restic jako heslo repozitáře. Heslo resticu v sadě se nikde neukládá, **počítá se** z klíče záloh, takže si ho můžeš zopakovat sám, jen s klíčem a shellem:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

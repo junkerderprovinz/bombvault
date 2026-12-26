@@ -376,7 +376,7 @@ A szavak önmagukban senkit sem engednek be. Egy új példány vagy telefon addi
 
 **Párosítás előtti bejegyzések.** A flottatokennel hozzáadott példányok, valamint a másik példány APP_KEY-ével beállított fogadott tárolók és lehívási források a frissítés után is megmaradnak, és **Újra párosítás** jelölést kapnak. Tovább működnek: az első indításkor a BombVault minden tárolt APP_KEY-t lecserél a belőle származtatott restic-jelszóra. Párosítsd mindkét példányt, majd szerkeszd a bejegyzést, és válaszd ki a példányát. Addig az ilyen bejegyzések a Példányok oldal **Példány nélkül** kártyáján állnak.
 
-Az egyetlen hely, amely még kézzel kér APP_KEY-t, a [Régi mentési mappából](#restore-from-another-bombvault-repo), arra az esetre, ha a másik példány eltűnt, és nem tud válaszolni egy csoportban.
+Az egyetlen hely, amely még kézzel kéri a másik példány bejelentkezési jelszavát vagy APP_KEY-ét, a [Régi mentési mappából](#restore-from-another-bombvault-repo), arra az esetre, ha a másik példány eltűnt, és nem tud válaszolni egy csoportban.
 
 ## A csoport többi alkalmazása {#fortress}
 
@@ -574,7 +574,7 @@ A **Vészvarázsló** visszahoz egy elveszett vagy újra felállított szervert.
 1. **Hozzáférés.** Mutasd meg a BombVaultnak a régi mentések kulcsát, háromféleképpen:
     - **Helyreállítási kit feltöltése**: a fájl, amelyet a beállításkor letöltöttél. Tartalmazza a kulcsot és az összes mentési célt, és a BombVault ebből tölti ki a többit. Az age-gel lezárt csomag elkéri azt az identitást, amelyre lezárták. Egyszer használják, és nem tárolják.
     - **A csoporton át**: a csoportod egy példánya letétként őrzi a kulcsot. Kell hozzá a csoport tizenkét szava, a feloldókódod és valaki annál a példánynál. Lásd: [Kulcsőrző](#key-keeper).
-    - **Kulcs beírása**: a régi szerver `APP_KEY` értéke, és hogy hol vannak a mentései.
+    - **Jelszó vagy kulcs beírása**: a régi szerver bejelentkezési jelszava vagy `APP_KEY` értéke, és hogy hol vannak a mentései. A jelszó akkor működik, ha azon a szerveren [megnyithatta a mentéseket](configuration.md#password-opens-backups).
 
     A BombVault ezután kipróbálja a kulcsot minden mentési célon, és mindegyikről megmondja, hogy olvasható, nem található, másik kulccsal zárolt, nem elérhető, vagy még hiányzik hozzá a bejelentkezés. Még semmi sincs elmentve, és a kulcs korlátozott ideig a memóriában marad. A **Kulcs átvétele** azt éri el, hogy ez a szerver ezután ezzel a kulccsal írja a mentéseit. Az **Átvétel visszavonása** visszatér a saját kulcshoz, amíg az első mentés le nem futott. Az a szerver, amelynek már vannak saját mentései, megtagadja az átvételt, és a [Régi mentési mappából](#restore-from-another-bombvault-repo) opcióhoz irányít. A **Hozzáférési adatok mentése** eltárolja azokat a bejelentkezéseket, amelyeket a csomag a távoli mentési célokhoz hoz, és rákérdez, mielőtt felülírná azokat, amelyek már megvannak ezen a szerveren.
 2. **Beállítások.** A **Beállítások visszahozása** a BombVault saját beállításait állítja vissza a legfrissebb Önmentésből: mentési célokat, bejelentkezéseket, ütemezéseket és szabályokat. A BombVault újraindul, hogy alkalmazza őket, a Docker-socketen át, így az éles beállítási adatbázist soha nem írják felül nyitott kezelő alatt, és a varázsló ezután magától folytatja. Ennek a szervernek a bejelentkezése megmarad: a mostani jelszavaddal jelentkezel be tovább. A régi szerveren tárolt, át nem vehető titkok fel vannak sorolva, hogy újra megadhasd őket. A visszaállítás lezár minden munkamenetet, és eltávolítja a hozzáférési kulcsokat, ezért utána állítsd be őket újra.
@@ -607,7 +607,7 @@ Ha az Önmentés is hiányzik, a lépés a **Kihagyás: nincs Önmentésem** leh
 
 ### Régi mentési mappából {#restore-from-another-bombvault-repo}
 
-A Visszaállítás oldalon a **Más források** alatti **Régi mentési mappából** egy *másik* BombVault-példány tárolóját (egy `/mnt` alatt csatolt megosztást vagy távoli címet) nyitja meg annak a példánynak a helyreállítási csomagjával vagy a beírt `APP_KEY` értékkel, egyszeri, csak olvasható munkamenetben. Böngészd az ott tárolt konténereket, VM-eket, mappakészleteket és ZFS-adatkészleteket, válassz egy mentést, és állítsd vissza, a visszaállított objektum pedig normál helyi konténerré, VM-mé vagy mappakészlette válik. A másik tárolóba soha nem írnak, és a saját mentési beállításaid érintetlenek maradnak (a munkamenet a memóriában él, és magától lejár). Egy konténer áthelyezése az A szerverről a B szerverre nem jelenti, hogy át kell irányítanod a beállításaidat, majd később vissza kell állítanod őket. Ez az ablak egyszeri: megnyit egy munkamenetet, visszaállítja, amit kiválasztasz, és elfelejti a másik példányt. Ha ehelyett tartós megoldást akarsz, ahol ez a gép ütemezve a saját tárolójába tölti le egy másik példány mentéseit, az a Példányok oldal **Lehívó** szerepe.
+A Visszaállítás oldalon a **Más források** alatti **Régi mentési mappából** egy *másik* BombVault-példány tárolóját (egy `/mnt` alatt csatolt megosztást vagy távoli címet) nyitja meg annak a példánynak a helyreállítási csomagjával, a bejelentkezési jelszavával vagy a beírt `APP_KEY` értékkel, egyszeri, csak olvasható munkamenetben. Böngészd az ott tárolt konténereket, VM-eket, mappakészleteket és ZFS-adatkészleteket, válassz egy mentést, és állítsd vissza, a visszaállított objektum pedig normál helyi konténerré, VM-mé vagy mappakészlette válik. A másik tárolóba soha nem írnak, és a saját mentési beállításaid érintetlenek maradnak (a munkamenet a memóriában él, és magától lejár). Egy konténer áthelyezése az A szerverről a B szerverre nem jelenti, hogy át kell irányítanod a beállításaidat, majd később vissza kell állítanod őket. Ez az ablak egyszeri: megnyit egy munkamenetet, visszaállítja, amit kiválasztasz, és elfelejti a másik példányt. Ha ehelyett tartós megoldást akarsz, ahol ez a gép ütemezve a saját tárolójába tölti le egy másik példány mentéseit, az a Példányok oldal **Lehívó** szerepe.
 
 ### Amit ez a szerver lehívott {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ Azon a napon három dolog kell: a csoportod tizenkét szava, a feloldókód, és
 
 A letét ennek a szervernek minden [csomópontja](nodes.md) kulcsát is viszi, mert a csomag is tartalmazza. A kóddal egy őrző meg tudná nyitni a tárolóikat, de csomópontot soha nem tud utasítani, mert ahhoz ennek a szervernek az aláírása kell.
 
-Kód nélkül senki nem tudja megnyitni a másolatot, az őrző sem. Ha a kód elveszett, készíts újat, amíg ez a szerver még fut. Ha a szerver már eltűnt, a helyreállítási csomag és a beírt APP_KEY továbbra is működik. Az őrző bármikor törölhet egy letétet, és a tulajdonosnak ezután újra kérnie kell.
+Kód nélkül senki nem tudja megnyitni a másolatot, az őrző sem. Ha a kód elveszett, készíts újat, amíg ez a szerver még fut. Ha a szerver már eltűnt, a helyreállítási csomag, a bejelentkezési jelszó és a beírt APP_KEY továbbra is működik. Az őrző bármikor törölhet egy letétet, és a tulajdonosnak ezután újra kérnie kell.
 
 ## Helyreállítási csomag {#recovery-kit}
 
@@ -641,7 +641,7 @@ A **Beállítások, Visszaállítás** alatti **Vészhelyzetre** kártyán a **H
 Egy [csomópontokkal](nodes.md) rendelkező szerver csomagjában **Csomópontok** fejezet is van. Ez minden csomópontot megnevez az azonosítójával, a kulcsával, az ebből a kulcsból kiszámított restic-jelszóval és az egyes szakaszok tárolójával. A jelmondattal csatlakozott csomópontnál ez a csomópontkulcsa, a compose fájllal hozzáadottnál az `APP_KEY` kulcsa. A csomópont saját jelszava megnyitja a tárolókat, és ennek a szervernek a jelszava is, mert ez a szerver a csomópontok minden tárolójához hozzáadja a saját kulcsát. Töltsd le újra a csomagot, ha csomópontot adsz hozzá, vagy módosítod, hová kerülnek a mentései. Egy elveszett csomópont a kártyáján lévő **Újracsatlakozás** gombbal tér vissza, a compose fájllal hozzáadott csomópont pedig az `APP_KEY` kulcsával és a `NODE_HOME` értékével is, lásd: [Újracsatlakozás és elengedés](nodes.md#replace-release).
 
 !!! danger "A helyreállítási csomagot a szerveren kívül tárold"
-    A csomag tartalmazza azt a titkot, amely visszafejti a mentéseidet. Tartsd biztos helyen, a szervertől elkülönítve (jelszókezelő, kinyomtatott példány egy széfben). Ha a BombVaultot és az `APP_KEY` értékét is elveszíted helyreállítási csomag és kulcsletét nélkül, a titkosított mentéseidet nem lehet visszaszerezni.
+    A csomag tartalmazza azt a titkot, amely visszafejti a mentéseidet. Tartsd biztos helyen, a szervertől elkülönítve (jelszókezelő, kinyomtatott példány egy széfben). Ha a BombVaultot és az `APP_KEY` értékét is elveszíted, csak a csomag, egy kulcsletét vagy egy [bejelentkezési jelszó, amely megnyitja a mentéseket](configuration.md#password-opens-backups), hozza vissza a titkosított mentéseidet.
 
 !!! warning "A legújabb pillanatkép nem mindig az, amit vissza kell állítani"
     A restic 0.17 óta a `restic snapshots` mutatja minden pillanatkép méretét. Adatvesztés után a legújabb pillanatkép lehet a kiürített, ezért ne állíts vissza olyan pillanatképet, amely jóval kisebb a korábbiaknál. Zsarolóvírus után lehet a titkosított, a szokásos méretben. Ha a BombVault még fut, előbb nézd meg az **Anomáliák** oldalát: megnevezi az utolsó jó mentést, és a visszaállítási ablak ezt jelöli ki előre. A visszaállításhoz nincs szükség a BombVault anomáliaadataira, és a megőrzési szünet mindig csak több pillanatképet tart meg.
@@ -661,7 +661,7 @@ Ha az exportjaid még a saját age kulcsaidhoz készülnek lezárva, a csomag is
 
 ### Ha a csomag épp nincs kéznél {#if-you-do-not-have-the-kit-to-hand}
 
-A jelszót semmi sem tárolja, a mentések kulcsából **számítják ki**, így csak a kulccsal és egy shell-lel te magad is előállíthatod:
+Ahol a bejelentkezési jelszavad [megnyitja a mentéseket](configuration.md#password-opens-backups), a restic elfogadja a tároló jelszavaként. A csomagban lévő restic-jelszót semmi sem tárolja, a mentések kulcsából **számítják ki**, így csak a kulccsal és egy shell-lel te magad is előállíthatod:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

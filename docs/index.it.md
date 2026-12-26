@@ -12,7 +12,7 @@ I ripristini sono automatici. Su Unraid i container riappaiono nella scheda Dock
 Basato su [restic](https://restic.net), quindi ogni backup è deduplicato, incrementale e cifrato di default.
 
 !!! note "Tieni al sicuro la tua APP_KEY"
-    BombVault deriva la password del repository restic da un segreto di 32 byte chiamato `APP_KEY`. Perderlo, insieme al kit di ripristino, rende i backup cifrati irrecuperabili. BombVault crea la chiave da sé al primo avvio e la conserva in `/config/app.key`. Scarica il kit di ripristino e conservalo in un luogo sicuro. Vedi [Configurazione](configuration.md).
+    BombVault deriva la password del repository restic da un segreto di 32 byte chiamato `APP_KEY`. Se lo perdi insieme al kit di ripristino, puoi entrare solo con una password di accesso che [apre i backup](configuration.md#password-opens-backups) o con un deposito della chiave. BombVault crea la chiave da sé al primo avvio e la conserva in `/config/app.key`. Scarica il kit di ripristino e conservalo in un luogo sicuro. Vedi [Configurazione](configuration.md).
 
 ## Cosa protegge BombVault {#what-bombvault-protects}
 
@@ -58,7 +58,7 @@ BombVault è il livello di orchestrazione e interfaccia, non il motore di archiv
 
 Sei nuovo? Vai a **[Primi passi](getting-started.md)** per installare BombVault ed eseguire il tuo primo backup, poi imposta **[Off-site e ripristino](offsite-recovery.md)**. Gli **[esempi pratici](guides.md)** ti accompagnano dall'inizio alla fine nei compiti più comuni, la pagina **[Impostazioni](settings.md)** elenca ogni scheda e **[Funzionalità](features.md)** è il breve catalogo di tutto ciò che BombVault sa fare.
 
-Ogni sezione può copiare su più destinazioni contemporaneamente, un BombVault associato può tenere le tue copie off-site in un server che rifiuta le cancellazioni, e la **Procedura guidata di emergenza** riporta in vita un server perso dal suo kit di ripristino, tramite il tuo gruppo o con la chiave digitata. Per portare la configurazione su una nuova macchina usa la scheda **Backup automatici**. Vedi [Off-site e ripristino](offsite-recovery.md) e [Configurazione](configuration.md#portable-settings-export-and-import).
+Ogni sezione può copiare su più destinazioni contemporaneamente, un BombVault associato può tenere le tue copie off-site in un server che rifiuta le cancellazioni, e la **Procedura guidata di emergenza** riporta in vita un server perso dal suo kit di ripristino, tramite il tuo gruppo o digitando la sua password o la sua chiave. Per portare la configurazione su una nuova macchina usa la scheda **Backup automatici**. Vedi [Off-site e ripristino](offsite-recovery.md) e [Configurazione](configuration.md#portable-settings-export-and-import).
 
 L'**[App Android](android.md)** fa da sola il backup del tuo telefono e ci porta tutti i server del tuo gruppo.
 

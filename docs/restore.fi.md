@@ -130,7 +130,7 @@ Tietokanta, jolla on vain tietokantavedoksia eikä tiedostovarmuuskopiota ja jon
 
 ## Muut lähteet {#other-sources}
 
-- **Vanhasta varmuuskopiokansiosta** avaa sellaisen toisen BombVaultin repon, jota ei enää ajeta, levyltä tai etäkohteesta, sen palautuspaketilla tai kirjoitetulla `APP_KEY`-arvolla. Istunto on vain luku ja elää vain muistissa. Katso [Vanhasta varmuuskopiokansiosta](offsite-recovery.md#restore-from-another-bombvault-repo).
+- **Vanhasta varmuuskopiokansiosta** avaa sellaisen toisen BombVaultin repon, jota ei enää ajeta, levyltä tai etäkohteesta, sen palautuspaketilla, kirjautumissalasanalla tai kirjoitetulla `APP_KEY`-arvolla. Istunto on vain luku ja elää vain muistissa. Katso [Vanhasta varmuuskopiokansiosta](offsite-recovery.md#restore-from-another-bombvault-repo).
 - **Tuo Appdata.Backup-liitännäisestä** lukee liitännäisen varmuuskopiokansion. Jokaisesta konttiarkistosta tulee kontin palautuspiste, päivätty sen mukaan, milloin liitännäinen sen teki. Aiemmin tuodut arkistot ohitetaan, ja arkistoja itseään vain luetaan. Kontille tarvitaan ensin yksi varmuuskopio BombVaultissa, jotta palautuksella on sen määritys. Säilytys jättää tuodut palautuspisteet rauhaan, joten poista sellainen itse, kun et enää tarvitse sitä.
 - **Tehtävät Duplicatista, Duplicacysta tai Borgista** muuttaa näiden työkalujen varmuuskopiointitehtävät kansiojoukoiksi. Se lukee vain niiden asetukset. Vanhat varmuuskopiot jäävät vanhaan työkaluun, ja BombVault aloittaa omalla ensimmäisellä varmuuskopiollaan. Mitään näistä työkaluista ei tarvitse asentaa tänne.
     - **Duplicatista**: vie Duplicatissa jokainen tehtävä tiedostoon ilman salasanaa ja valitse `.json`-tiedostot. Jos vienti sisältää salasanat, mukaan tulevat myös kohteen tunnukset.

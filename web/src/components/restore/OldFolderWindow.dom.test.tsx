@@ -244,6 +244,12 @@ describe("connecting", () => {
     expect(screen.queryByText(en["recovery.foreignConnected"])).toBeNull();
   });
 
+  it("says in its own words that the password or key does not fit", async () => {
+    foreignOpen.mockResolvedValueOnce({ ok: false, code: "wrong-key", error: "Fatal: wrong password or no key found" } as never);
+    await connect();
+    expect(screen.getByText(en["oldFolder.wrongKey"])).toBeTruthy();
+  });
+
   it("closes the session when it disconnects and when the window goes", async () => {
     const view = await connect();
     await press(button(en["recovery.foreignClose"]));

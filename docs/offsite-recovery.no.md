@@ -376,7 +376,7 @@ Ordene alene slipper ingen inn. En ny instans eller telefon står i kortet **Ven
 
 **Oppføringer fra før paringen.** Instanser lagt til med et flåte-token, og mottatte repositoryer og henting-kilder satt opp med APP_KEY til den andre instansen, blir etter oppdateringen og merkes **Par på nytt**. De fortsetter å virke: ved første oppstart erstatter BombVault hver lagrede APP_KEY med restic-passordet utledet fra den. Par begge instansene, rediger så oppføringen og velg instansen. Til da står slike oppføringer i kortet **Uten instans** på siden Instanser.
 
-Det eneste stedet som fortsatt tar en APP_KEY for hånd, er [Fra en gammel sikkerhetskopimappe](#restore-from-another-bombvault-repo), for tilfellet der den andre instansen er borte og ikke kan svare i en gruppe.
+Det eneste stedet som fortsatt tar innloggingspassordet eller APP_KEY til den andre instansen for hånd, er [Fra en gammel sikkerhetskopimappe](#restore-from-another-bombvault-repo), for tilfellet der den andre instansen er borte og ikke kan svare i en gruppe.
 
 ## Andre apper i gruppen {#fortress}
 
@@ -574,7 +574,7 @@ En rest-server du kjører for hånd, virker også: legg den til med **Legg til m
 1. **Tilgang.** Vis BombVault nøkkelen til de gamle sikkerhetskopiene, på en av tre måter:
     - **Last opp gjenopprettingssett**: filen du lastet ned under oppsettet. Den inneholder nøkkelen og hvert mål, og BombVault fyller ut resten fra den. Et sett som er forseglet med age, ber om identiteten det ble forseglet for. Den brukes én gang og lagres ikke.
     - **Via gruppen**: en instans i gruppen din oppbevarer nøkkelen som en deponering. Du trenger de tolv ordene til gruppen, gjenopprettingskoden din og noen på den instansen. Se [Nøkkelvokter](#key-keeper).
-    - **Skriv inn nøkkelen**: `APP_KEY` til den gamle serveren, og hvor sikkerhetskopiene ligger.
+    - **Skriv inn passord eller nøkkel**: innloggingspassordet til den gamle serveren eller dens `APP_KEY`, og hvor sikkerhetskopiene ligger. Passordet virker hvis den serveren lot det [åpne sikkerhetskopiene](configuration.md#password-opens-backups).
 
     BombVault prøver så nøkkelen på hvert mål og sier for hvert om det er lesbart, ikke funnet, låst med en annen nøkkel, ikke tilgjengelig eller fortsatt mangler pålogging. Ingenting er lagret ennå, og nøkkelen blir i minnet en begrenset tid. **Overta nøkkelen** får denne serveren til å skrive sikkerhetskopiene sine med den nøkkelen fra nå av. **Angre overtakelsen** går tilbake til serverens egen nøkkel til den første sikkerhetskopien har kjørt. En server som allerede har egne sikkerhetskopier, avviser overtakelsen og peker til [Fra en gammel sikkerhetskopimappe](#restore-from-another-bombvault-repo) i stedet. **Lagre påloggingsopplysninger** lagrer påloggingene settet har med til eksterne mål, og spør før det erstatter påloggingene denne serveren allerede har.
 2. **Innstillinger.** **Hent tilbake innstillinger** gjenoppretter BombVaults egne innstillinger fra den nyeste auto-sikkerhetskopien: mål, pålogginger, tidsplaner og regler. BombVault starter på nytt for å bruke dem, gjennom Docker-socketen, så den levende innstillingsdatabasen aldri skrives over under et åpent håndtak, og veiviseren fortsetter av seg selv etterpå. Påloggingen til denne serveren blir: du logger fortsatt inn med passordet du bruker nå. Hemmeligheter den gamle serveren hadde lagret og som ikke kan overtas, listes, så du kan skrive dem inn igjen. Gjenopprettingen avslutter alle økter og fjerner passnøklene, så sett dem opp igjen etterpå.
@@ -607,7 +607,7 @@ Mangler auto-sikkerhetskopien også, åpner steget på **Hopp over, jeg har inge
 
 ### Fra en gammel sikkerhetskopimappe {#restore-from-another-bombvault-repo}
 
-**Fra en gammel sikkerhetskopimappe** under **Andre kilder** på siden Gjenoppretting åpner repositoryet til en *annen* BombVault-instans (en deling montert under `/mnt`, eller en ekstern adresse) med gjenopprettingssettet til den instansen eller den innskrevne `APP_KEY`-en, i en engangs, skrivebeskyttet økt. Bla gjennom containerne, VM-ene, mappesettene og ZFS-datasettene som er lagret der, velg et øyeblikksbilde og gjenopprett det, så blir det gjenopprettede objektet en vanlig lokal container, VM eller et mappesett. Ingenting skrives noensinne til det andre repositoryet, og dine egne sikkerhetskopiinnstillinger forblir urørt (økten lever i minnet og utløper av seg selv). Å flytte en container fra server A til server B betyr ikke at du peker innstillingene dine om og tilbakestiller dem etterpå. Dette vinduet er et engangsvindu: det åpner en økt, gjenoppretter det du velger og glemmer den andre instansen. Vil du heller ha en varig ordning, der denne boksen henter øyeblikksbildene til en annen instans inn i sitt eget repository etter en tidsplan, er det rollen **Henter** på siden Instanser.
+**Fra en gammel sikkerhetskopimappe** under **Andre kilder** på siden Gjenoppretting åpner repositoryet til en *annen* BombVault-instans (en deling montert under `/mnt`, eller en ekstern adresse) med gjenopprettingssettet til den instansen, innloggingspassordet dens eller den innskrevne `APP_KEY`-en, i en engangs, skrivebeskyttet økt. Bla gjennom containerne, VM-ene, mappesettene og ZFS-datasettene som er lagret der, velg et øyeblikksbilde og gjenopprett det, så blir det gjenopprettede objektet en vanlig lokal container, VM eller et mappesett. Ingenting skrives noensinne til det andre repositoryet, og dine egne sikkerhetskopiinnstillinger forblir urørt (økten lever i minnet og utløper av seg selv). Å flytte en container fra server A til server B betyr ikke at du peker innstillingene dine om og tilbakestiller dem etterpå. Dette vinduet er et engangsvindu: det åpner en økt, gjenoppretter det du velger og glemmer den andre instansen. Vil du heller ha en varig ordning, der denne boksen henter øyeblikksbildene til en annen instans inn i sitt eget repository etter en tidsplan, er det rollen **Henter** på siden Instanser.
 
 ### Det denne serveren hentet {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ Den dagen trenger du tre ting: de tolv ordene til gruppen din, gjenopprettingsko
 
 Deponeringen har også med nøkkelen til hver av [nodene](nodes.md) til denne serveren, fordi settet har det. Med koden kunne en vokter åpne repositoryene deres, men den kan aldri gi en node oppdrag, fordi det krever signaturen til denne serveren.
 
-Uten koden kan ingen åpne kopien, vokteren inkludert. Er koden tapt, lag en ny mens denne serveren fortsatt kjører. Er serveren allerede borte, virker gjenopprettingssettet og den innskrevne APP_KEY-en fortsatt. Vokteren kan slette en deponering når som helst, og eieren må da spørre på nytt.
+Uten koden kan ingen åpne kopien, vokteren inkludert. Er koden tapt, lag en ny mens denne serveren fortsatt kjører. Er serveren allerede borte, virker gjenopprettingssettet, innloggingspassordet og den innskrevne APP_KEY-en fortsatt. Vokteren kan slette en deponering når som helst, og eieren må da spørre på nytt.
 
 ## Gjenopprettingssett {#recovery-kit}
 
@@ -641,7 +641,7 @@ Dette er delen som gjør katastrofegjenoppretting mulig selv når ingen BombVaul
 En server med [noder](nodes.md) får et kapittel **Nodes** i settet sitt. Det nevner hver node med id-en, nøkkelen, restic-passordet som utledes fra den nøkkelen, og repositoryet for hvert område. For en node som ble med via frasen, er det nodenøkkelen, for en node som er lagt til med en compose-fil, `APP_KEY`. Nodens eget passord åpner repositoryene, og det gjør denne serverens også, fordi denne serveren legger nøkkelen sin til i hvert repository for en node. Last ned settet på nytt etter at du har lagt til en node eller endret hvor sikkerhetskopiene dens går. En tapt node kommer tilbake via **Koble til igjen** på kortet sitt, og en node med compose-fil også med `APP_KEY` og `NODE_HOME`, se [Koble til igjen og frigi](nodes.md#replace-release).
 
 !!! danger "Lagre gjenopprettingssettet utenfor serveren"
-    Settet inneholder hemmeligheten som dekrypterer sikkerhetskopiene dine. Oppbevar det et trygt sted, adskilt fra serveren (en passordbehandler, en utskrift i en safe). Mister du både BombVault og `APP_KEY` uten gjenopprettingssett og uten nøkkeldeponering, kan de krypterte sikkerhetskopiene dine ikke gjenopprettes.
+    Settet inneholder hemmeligheten som dekrypterer sikkerhetskopiene dine. Oppbevar det et trygt sted, adskilt fra serveren (en passordbehandler, en utskrift i en safe). Mister du både BombVault og `APP_KEY`, er det bare settet, en nøkkeldeponering eller et [innloggingspassord som åpner sikkerhetskopiene](configuration.md#password-opens-backups) som gir deg de krypterte sikkerhetskopiene tilbake.
 
 !!! warning "Det nyeste øyeblikksbildet er ikke alltid det du skal gjenopprette"
     Siden restic 0.17 viser `restic snapshots` størrelsen på hvert øyeblikksbilde. Etter datatap kan det nyeste øyeblikksbildet være det tømte, så ikke gjenopprett et øyeblikksbilde som er mye mindre enn de før. Etter løsepengevirus kan det være det krypterte med vanlig størrelse. Kjører BombVault fortsatt, sjekk siden **Avvik** først: den nevner den siste gode sikkerhetskopien, og gjenopprettingsvinduet forhåndsvelger den. En gjenoppretting trenger ingen av avviksdataene til BombVault, og oppbevaringspausen beholder bare flere øyeblikksbilder.
@@ -661,7 +661,7 @@ Hvis eksportene dine fortsatt forsegles for dine egne age-nøkler, gjelder det o
 
 ### Hvis du ikke har settet for hånden {#if-you-do-not-have-the-kit-to-hand}
 
-Passordet lagres ikke noe sted, det **beregnes** fra nøkkelen til sikkerhetskopiene, så du kan gjenskape det selv med ingenting annet enn nøkkelen og et skall:
+Der innloggingspassordet ditt [åpner sikkerhetskopiene](configuration.md#password-opens-backups), godtar restic det som passord til repositoryet. Restic-passordet i settet lagres ikke noe sted, det **beregnes** fra nøkkelen til sikkerhetskopiene, så du kan gjenskape det selv med ingenting annet enn nøkkelen og et skall:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/parleyport/kit/sealedkey"
 	"github.com/junkerderprovinz/parleyport/kit/signin"
 )
@@ -17,17 +18,12 @@ func (h *Handler) handleGetEncryption(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, failEnvelope(err))
 		return
 	}
-	passwordKey, err := h.svc.passwordKeyState()
-	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
-	}
 	key := h.cfg.Box.State()
 	failed, changing := h.cfg.Box.Behind()
 	if failed == nil {
 		failed = []string{}
 	}
-	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{
+	answer := map[string]any{
 		// Offered is off on the desktop and on a phone, where the system's own
 		// key store keeps the key.
 		"offered": h.cfg.Box.Movable(),
@@ -46,8 +42,15 @@ func (h *Handler) handleGetEncryption(w http.ResponseWriter, _ *http.Request) {
 		"readable":     key.Readable,
 		"codes":        key.Codes,
 		"exportLocked": len(locks) > 0,
-		"passwordKey":  passwordKey,
-	}))
+	}
+	// A node has no login of its own.
+	if h.cfg.Mode != config.ModeNode {
+		if answer["passwordKey"], err = h.svc.passwordKeyState(); err != nil {
+			writeJSON(w, http.StatusOK, failEnvelope(err))
+			return
+		}
+	}
+	writeJSON(w, http.StatusOK, okEnvelope(answer))
 }
 
 // handleNewKeyCodes replaces the recovery codes, which open the settings on

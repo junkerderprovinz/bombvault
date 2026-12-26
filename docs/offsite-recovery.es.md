@@ -376,7 +376,7 @@ Las palabras por sí solas no dejan entrar a nadie. Una instancia o un teléfono
 
 **Elementos anteriores al emparejamiento.** Las instancias añadidas con un token de flota, y los repositorios recibidos y las fuentes de recogida configurados con la APP_KEY de la otra instancia, se quedan tras la actualización y se marcan **Emparejar de nuevo**. Siguen funcionando: en su primer arranque BombVault sustituye cada APP_KEY guardada por la contraseña de restic derivada de ella. Empareja las dos instancias, edita luego el elemento y elige su instancia. Hasta entonces esos elementos están en la tarjeta **Sin instancia** de la página Instancias.
 
-El único sitio que aún acepta una APP_KEY a mano es [De una carpeta de copias antigua](#restore-from-another-bombvault-repo), para el caso en que la otra instancia ha desaparecido y no puede responder en un grupo.
+El único sitio que aún acepta a mano la contraseña de acceso o la APP_KEY de la otra instancia es [De una carpeta de copias antigua](#restore-from-another-bombvault-repo), para el caso en que la otra instancia ha desaparecido y no puede responder en un grupo.
 
 ## Otras apps del grupo {#fortress}
 
@@ -574,7 +574,7 @@ El **Asistente de emergencia** recupera un servidor que ha desaparecido o se vol
 1. **Acceso.** Muestra a BombVault la clave de las copias antiguas, de una de estas tres formas:
     - **Subir kit de recuperación**: el archivo que descargaste durante la configuración. Contiene la clave y todos los destinos, y BombVault rellena el resto a partir de él. Un kit sellado con age pide la identidad para la que se selló. Se usa una vez y no se guarda.
     - **A través del grupo**: una instancia de tu grupo guarda la clave como depósito. Necesitas las doce palabras del grupo, tu código de recuperación y a alguien en esa instancia. Consulta [Guardián de claves](#key-keeper).
-    - **Escribir la clave**: la `APP_KEY` del servidor antiguo, y dónde están sus copias.
+    - **Escribir la contraseña o la clave**: la contraseña de acceso del servidor antiguo o su `APP_KEY`, y dónde están sus copias. La contraseña sirve si en ese servidor podía [abrir las copias](configuration.md#password-opens-backups).
 
     BombVault prueba entonces la clave en cada destino y dice de cada uno si es legible, no se encuentra, está bloqueado con otra clave, no es alcanzable o aún le faltan las credenciales. Todavía no se ha guardado nada, y la clave se queda en memoria durante un tiempo limitado. **Adoptar la clave** hace que este servidor escriba sus copias con esa clave a partir de ahora. **Deshacer la adopción** vuelve a su propia clave hasta que se haya ejecutado la primera copia. Un servidor que ya tiene copias propias rechaza la adopción y remite a [De una carpeta de copias antigua](#restore-from-another-bombvault-repo). **Guardar credenciales** guarda las credenciales que lleva el kit para los destinos remotos, y pregunta antes de sustituir credenciales que este servidor ya tiene.
 2. **Ajustes.** **Recuperar ajustes** restaura los ajustes propios de BombVault desde la autocopia más reciente: destinos, credenciales, calendarios y reglas. BombVault se reinicia para aplicarlos, a través del socket de Docker, de modo que la base de datos de ajustes en uso nunca se sobrescribe con un descriptor abierto, y el asistente continúa por sí solo después. El inicio de sesión de este servidor se conserva: sigues iniciando sesión con la contraseña que usas ahora. Los secretos que el servidor antiguo tenía guardados y que no se pueden adoptar se listan, para que puedas introducirlos de nuevo. La restauración termina todas las sesiones y elimina las claves de acceso, así que vuelve a configurarlas después.
@@ -607,7 +607,7 @@ Si también falta la autocopia, el paso se abre en **Omitir: no tengo Autocopia*
 
 ### De una carpeta de copias antigua {#restore-from-another-bombvault-repo}
 
-**De una carpeta de copias antigua**, en **Otras fuentes** en la página Restauración, abre el repositorio de una instancia de BombVault *distinta* (un recurso compartido montado bajo `/mnt`, o una dirección remota) con el kit de recuperación de esa instancia o su `APP_KEY` escrita, en una sesión única y de solo lectura. Examina los contenedores, VMs, conjuntos de carpetas y conjuntos de datos ZFS que hay guardados allí, elige una instantánea y restáurala, y el objeto restaurado pasa a ser un contenedor, VM o conjunto de carpetas local normal. Nunca se escribe nada en el otro repositorio, y tus propios ajustes de copia quedan intactos (la sesión vive en memoria y caduca sola). Mover un contenedor del servidor A al servidor B no significa reapuntar tus ajustes y revertirlos después. Esta ventana es de un solo uso: abre una sesión, restaura lo que eliges y olvida la otra instancia. Si quieres en cambio un acuerdo permanente, donde este equipo recoge las instantáneas de otra instancia en su propio repositorio según un calendario, ese es el rol de **Recolector** en la página Instancias.
+**De una carpeta de copias antigua**, en **Otras fuentes** en la página Restauración, abre el repositorio de una instancia de BombVault *distinta* (un recurso compartido montado bajo `/mnt`, o una dirección remota) con el kit de recuperación de esa instancia, su contraseña de acceso o su `APP_KEY` escrita, en una sesión única y de solo lectura. Examina los contenedores, VMs, conjuntos de carpetas y conjuntos de datos ZFS que hay guardados allí, elige una instantánea y restáurala, y el objeto restaurado pasa a ser un contenedor, VM o conjunto de carpetas local normal. Nunca se escribe nada en el otro repositorio, y tus propios ajustes de copia quedan intactos (la sesión vive en memoria y caduca sola). Mover un contenedor del servidor A al servidor B no significa reapuntar tus ajustes y revertirlos después. Esta ventana es de un solo uso: abre una sesión, restaura lo que eliges y olvida la otra instancia. Si quieres en cambio un acuerdo permanente, donde este equipo recoge las instantáneas de otra instancia en su propio repositorio según un calendario, ese es el rol de **Recolector** en la página Instancias.
 
 ### Lo que este servidor recogió {#restore-what-was-fetched}
 
@@ -630,7 +630,7 @@ Ese día necesitas tres cosas: las doce palabras de tu grupo, el código de recu
 
 El depósito lleva también la clave de cada uno de los [nodos](nodes.md) de este servidor, porque el kit la lleva. Con el código, un guardián podría abrir sus repositorios, pero nunca puede dar órdenes a un nodo, porque para eso hace falta la firma de este servidor.
 
-Sin el código nadie puede abrir la copia, ni siquiera el guardián. Si se pierde el código, crea uno nuevo mientras este servidor siga funcionando. Si el servidor ya ha desaparecido, el kit de recuperación y la APP_KEY escrita siguen funcionando. El guardián puede borrar un depósito en cualquier momento, y el propietario tiene que pedirlo de nuevo.
+Sin el código nadie puede abrir la copia, ni siquiera el guardián. Si se pierde el código, crea uno nuevo mientras este servidor siga funcionando. Si el servidor ya ha desaparecido, el kit de recuperación, la contraseña de acceso y la APP_KEY escrita siguen funcionando. El guardián puede borrar un depósito en cualquier momento, y el propietario tiene que pedirlo de nuevo.
 
 ## Kit de recuperación {#recovery-kit}
 
@@ -641,7 +641,7 @@ Esta es la pieza que hace posible la recuperación ante desastres incluso cuando
 Un servidor con [nodos](nodes.md) recibe en su kit un capítulo **Nodes**. Nombra cada nodo con su id, su clave, la contraseña de restic que sale de esa clave y el repositorio de cada sección. En un nodo que se unió con la frase es su clave de nodo, en uno añadido con un archivo compose, su `APP_KEY`. La propia contraseña del nodo abre los repositorios, y también la de este servidor, porque este servidor añade su clave a cada repositorio de un nodo. Vuelve a descargar el kit después de añadir un nodo o cambiar adónde van sus copias. Un nodo perdido vuelve con **Volver a conectar** en su tarjeta, y uno añadido con un archivo compose también con su `APP_KEY` y su `NODE_HOME`, consulta [Volver a conectar y liberar](nodes.md#replace-release).
 
 !!! danger "Guarda el kit de recuperación fuera del servidor"
-    El kit contiene el secreto que descifra tus copias. Guárdalo en un lugar seguro y separado del servidor (un gestor de contraseñas, una copia impresa en una caja fuerte). Si pierdes a la vez BombVault y `APP_KEY` sin kit de recuperación ni depósito de claves, tus copias cifradas no se pueden recuperar.
+    El kit contiene el secreto que descifra tus copias. Guárdalo en un lugar seguro y separado del servidor (un gestor de contraseñas, una copia impresa en una caja fuerte). Si pierdes a la vez BombVault y `APP_KEY`, solo el kit, un depósito de claves o una [contraseña de acceso que abra las copias](configuration.md#password-opens-backups) te devuelve tus copias cifradas.
 
 !!! warning "La instantánea más reciente no siempre es la que hay que restaurar"
     Desde restic 0.17, `restic snapshots` muestra el tamaño de cada instantánea. Tras una pérdida de datos la instantánea más reciente puede ser la vaciada, así que no restaures una instantánea que sea mucho más pequeña que las anteriores. Tras un ransomware puede ser la cifrada, con el tamaño habitual. Si BombVault aún funciona, mira antes su página **Anomalías**: nombra la última copia buena, y la ventana de restauración la preselecciona. Una restauración no necesita ninguno de los datos de anomalías de BombVault, y la pausa de retención solo conserva más instantáneas.
@@ -661,7 +661,7 @@ Si tus exportaciones todavía se sellan para tus propias claves age, el kit tamb
 
 ### Si no tienes el kit a mano {#if-you-do-not-have-the-kit-to-hand}
 
-La contraseña no se guarda en ningún sitio, se **calcula** a partir de la clave de las copias, así que puedes reproducirla tú mismo con solo la clave y un shell:
+Donde tu contraseña de acceso [abre las copias](configuration.md#password-opens-backups), restic la acepta como contraseña del repositorio. La contraseña de restic que figura en el kit no se guarda en ningún sitio, se **calcula** a partir de la clave de las copias, así que puedes reproducirla tú mismo con solo la clave y un shell:
 
 ```sh
 printf 'bombvault:restic-repo'   | openssl dgst -sha256 -mac HMAC -macopt hexkey:$APP_KEY -r   | cut -d' ' -f1

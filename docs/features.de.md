@@ -35,7 +35,7 @@ Ein kurzer Katalog dessen, was BombVault kann. Jede Zeile verlinkt auf die Seite
 - **Prüfungen vor der Wiederherstellung** und eine Liste dessen, was sie ändert. [Das Wiederherstellungsfenster](restore.md#window)
 - **Flash als ZIP**, und ein Plugin nach dem anderen zurück in den laufenden Flash. [Was zurückkommt](restore.md#kinds)
 - **ZFS** in das Dataset mit Sicherheits-Snapshot, in einen Ordner oder in ein neues Dataset mit seinen Eigenschaften. [ZFS-Datasets](zfs-datasets.md#restore)
-- **Notfall-Assistent** für einen verlorenen Server, mit dem Recovery-Kit, über die Gruppe oder mit dem eingetippten Schlüssel. [Notfall-Assistent](offsite-recovery.md#emergency)
+- **Notfall-Assistent** für einen verlorenen Server, mit dem Recovery-Kit, über die Gruppe oder mit dem eingetippten Passwort oder Schlüssel. [Notfall-Assistent](offsite-recovery.md#emergency)
 - **Aus einem alten Sicherungsordner**, **Aus dem Appdata.Backup-Plugin übernehmen** und **Jobs aus Duplicati, Duplicacy oder Borg**, das ihre Sicherungsjobs in Ordner-Sets umwandelt. [Andere Quellen](restore.md#other-sources)
 
 ## Speicher und Zeitplanung {#storage-scheduling}

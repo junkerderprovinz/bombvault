@@ -12,7 +12,7 @@ Restaurările sunt automate. Pe Unraid, containerele reapar în fila Docker exac
 Bazat pe [restic](https://restic.net), așa că fiecare backup este deduplicat, incremental și criptat implicit.
 
 !!! note "Păstrează-ți APP_KEY în siguranță"
-    BombVault derivă parola depozitului restic dintr-un secret de 32 de octeți numit `APP_KEY`. Pierderea lui, împreună cu kitul de recuperare, face ca copiile de rezervă criptate să nu mai poată fi recuperate. BombVault face singur cheia la prima pornire și o păstrează în `/config/app.key`. Descarcă kitul de recuperare și păstrează-l undeva în siguranță. Vezi [Configurare](configuration.md).
+    BombVault derivă parola depozitului restic dintr-un secret de 32 de octeți numit `APP_KEY`. Dacă îl pierzi împreună cu kitul de recuperare, mai ajungi la copiile de rezervă doar cu o parolă de conectare care [deschide copiile de rezervă](configuration.md#password-opens-backups) sau cu o depunere de cheie. BombVault face singur cheia la prima pornire și o păstrează în `/config/app.key`. Descarcă kitul de recuperare și păstrează-l undeva în siguranță. Vezi [Configurare](configuration.md).
 
 ## Ce protejează BombVault {#what-bombvault-protects}
 
@@ -58,7 +58,7 @@ BombVault este stratul de orchestrare și interfață, nu motorul de stocare. To
 
 Nou pe aici? Mergi la **[Primii pași](getting-started.md)** pentru a instala BombVault și a rula primul tău backup, apoi configurează **[Off-site și recuperare](offsite-recovery.md)**. **[Exemplele lucrate](guides.md)** parcurg sarcinile obișnuite de la un capăt la altul, pagina **[Setări](settings.md)** listează fiecare placă, iar **[Funcționalitățile](features.md)** sunt catalogul scurt cu tot ce face BombVault.
 
-Fiecare secțiune poate copia simultan în mai multe destinații, un BombVault împerecheat poate păstra copiile tale externe pe un server care refuză ștergerile, iar **Asistentul de urgență** readuce un server pierdut din kitul lui de recuperare, prin grupul tău sau cu cheia tastată. Ca să-ți muți configurația pe o stație nouă, folosește cardul **Copii automate**. Vezi [Off-site și recuperare](offsite-recovery.md) și [Configurare](configuration.md#portable-settings-export-and-import).
+Fiecare secțiune poate copia simultan în mai multe destinații, un BombVault împerecheat poate păstra copiile tale externe pe un server care refuză ștergerile, iar **Asistentul de urgență** readuce un server pierdut din kitul lui de recuperare, prin grupul tău sau cu parola ori cheia tastată. Ca să-ți muți configurația pe o stație nouă, folosește cardul **Copii automate**. Vezi [Off-site și recuperare](offsite-recovery.md) și [Configurare](configuration.md#portable-settings-export-and-import).
 
 **[Aplicația Android](android.md)** face singură copia telefonului tău și pune pe el toate serverele grupului tău.
 

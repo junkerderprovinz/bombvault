@@ -458,6 +458,8 @@ export interface Settings {
   stacksTogether: boolean;
   /** Puts every container without an entry on the schedule. Off by default. */
   includeNewContainers: boolean;
+  /** The login password opens this server's backups after a total loss. */
+  passwordOpensBackups: boolean;
 }
 
 /** One private container-registry credential (#106), e.g. ghcr.io. */
@@ -2573,6 +2575,19 @@ export interface EncryptionState extends OkEnvelope {
   codes?: number;
   /** An export nobody types a password for is locked with the one of the sign-in. */
   exportLocked?: boolean;
+  /** What became of the key the password has at each storage location. A node has none. */
+  passwordKey?: PasswordKeyState;
+}
+
+/** Older is a place an older password still opens too, removal one that has not let go of the key yet. */
+export type PasswordKeyPlaceState = "held" | "older" | "waiting" | "removal";
+
+export interface PasswordKeyState {
+  on: boolean;
+  /** Keys are being added or removed at the moment. */
+  busy: boolean;
+  tooShort: boolean;
+  places: { location: string; state: PasswordKeyPlaceState }[];
 }
 
 /** GET /api/encryption: how this server keeps its own files. */
@@ -2591,6 +2606,18 @@ export async function newEncryptionCodes(password?: string): Promise<string[] | 
   if (wantsPassword(res.status, body)) return null;
   if (!body?.codes) throw apiError(res, body);
   return body.codes;
+}
+
+/**
+ * POST /api/encryption/password-key: has the password open the storage locations that still wait for it, and answers
+ * once each was tried.
+ */
+export async function openBackupsWithPassword(password: string): Promise<PasswordKeyState | "wrongPassword" | "throttled" | undefined> {
+  const res = await send("/api/encryption/password-key", { method: "POST", body: JSON.stringify({ password }) });
+  const body = (await res.json().catch(() => null)) as (OkEnvelope & { passwordKey?: PasswordKeyState }) | null;
+  if (body?.error === "wrongPassword" || body?.error === "throttled") return body.error;
+  if (!body?.ok) throw apiError(res, body);
+  return body.passwordKey;
 }
 
 /** The automatic copies of the settings, newest first. */
@@ -6177,19 +6204,11 @@ export interface ForeignOpenResponse extends OkEnvelope {
   inventory?: ForeignInventory;
 }
 
-/** POST /api/foreign/open — open a foreign repo read-only with the OTHER
- *  instance's APP_KEY (64 hex). `location` is either a relative subpath under
- *  the host mount root (a mounted share) or a restic remote URL (rest:/s3:/…).
- *
- *  A remote location REQUIRES `creds`: the FOREIGN repository's own backend
- *  credentials. This instance's stored cloud credentials are never used for a
- *  foreign session — lending them to a user-supplied URL is the confused-deputy
- *  disclosure that #61 closed, and supplying the foreign repo's own credentials
- *  is what makes remote foreign restores possible without reopening it (#185).
- *  `creds` is used for that one session and never persisted.
- *
- *  Errors (wrong key, not a repo, remote without credentials) arrive as
- *  {ok:false, error} at HTTP 200. */
+/** POST /api/foreign/open: opens another instance's repository read-only
+ *  with that instance's login password or APP_KEY. `location` is a path under
+ *  the host mount root or a restic remote URL. A remote needs `creds`, the
+ *  repository's own sign-in, since lending this instance's stored one to a
+ *  typed URL would hand it to whoever runs that server. */
 export function foreignOpen(
   location: string,
   key: string,
@@ -6290,6 +6309,7 @@ export type EmergencyRefusal =
   | "adopt-nothing-readable"
   | "adopt-in-use"
   | "emergency-key"
+  | "password-no-key"
   | "backup-key-locked"
   | "adopt-busy"
   | "sign-ins-exist"

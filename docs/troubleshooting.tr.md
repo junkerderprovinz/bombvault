@@ -12,7 +12,7 @@ BombVault kutudan çıktığı gibi `3443` portunda HTTPS sunar (kendi kendine i
 
 ## APP_KEY'imi kaybettim {#i-lost-my-app_key}
 
-`APP_KEY`, restic deposu parolasını türetir. Onsuz, kurtarma kiti olmadan ve grubunda bir anahtar emaneti olmadan, şifreli yedekler kurtarılamaz. Bu yüzden genel bakış, onu indirene kadar **Kurtarma kitini sakla**'yı gösterir. Bkz. [Site dışı ve kurtarma](offsite-recovery.md#recovery-kit). BombVault anahtarı ilk açılışta kendisi üretir ve `/config/app.key` içinde tutar. Kurtarma kitini indir ve herhangi bir yedeğe güvenmeden önce onu sunucu dışında sakla.
+`APP_KEY`, restic deposu parolasını türetir. O kaybolduysa giriş parolan, [onun için bir anahtarı](configuration.md#password-opens-backups) olan her hedefte yedekleri hâlâ açar, kurtarma kiti ve grubundaki bir anahtar emaneti de öyle. Bunların hiçbiri yoksa şifreli yedekler kurtarılamaz. Bu yüzden genel bakış, onu indirene kadar **Kurtarma kitini sakla**'yı gösterir. Bkz. [Site dışı ve kurtarma](offsite-recovery.md#recovery-kit). BombVault anahtarı ilk açılışta kendisi üretir ve `/config/app.key` içinde tutar. Kurtarma kitini indir ve herhangi bir yedeğe güvenmeden önce onu sunucu dışında sakla.
 
 ## Giriş parolamı unuttum {#i-forgot-the-login-password}
 

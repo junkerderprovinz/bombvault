@@ -102,6 +102,15 @@ Para cada contentor, o BombVault escolhe por si que bind mounts e volumes nomead
 - **Algumas chaves continuam legíveis em `/config`.** A chave do certificado em `certs/` é precisa para mostrar a página que pede a palavra-passe. A chave da replicação ZFS em `ssh-replica/` é usada pelo próprio servidor. As duas vão encriptadas no backup das definições. Se entraste numa fortaleza com `fortress join` na consola, as chaves dela continuam legíveis em `fortress/`, porque esse comando lê e escreve a pasta por conta própria. O backup das definições deixa essa pasta de fora.
 - **O kit de recuperação não depende de nada disto.** Abre os teus backups sem a palavra-passe e sem `/config`.
 
+### Abrir os backups com a palavra-passe {#password-opens-backups}
+
+- **Depois de uma perda total, basta a tua palavra-passe de início de sessão.** Cada destino recebe para ela uma segunda chave restic. Essa chave leva também as duas chaves de que o BombVault precisa para as definições de containers e VMs e para as suas próprias definições, trancadas com a mesma palavra-passe. Num servidor novo escreves a palavra-passe no [Assistente de emergência](offsite-recovery.md#emergency) e recuperas tudo, mesmo sem o kit de recuperação.
+- **Fica ligado assim que tens uma palavra-passe com pelo menos 12 caracteres.** O BombVault adiciona a chave da próxima vez que iniciares sessão com a palavra-passe. O interruptor chama-se **Abrir os backups com a tua palavra-passe** e está no cartão **Encriptação** em **Definições, Segurança**. Se o desligares ou removeres a palavra-passe, o BombVault volta a retirar a chave.
+- **O risco é alguém adivinhar a palavra-passe.** Quem conseguir copiar um destino pode experimentar palavras-passe nessa cópia durante o tempo que quiser. Escolhe uma longa que não uses em mais lado nenhum, ou desliga o interruptor e conta com o kit de recuperação.
+- **O BombVault nunca guarda a palavra-passe.** Por isso, um destino que estava inalcançável quando iniciaste sessão, ou que adicionas mais tarde, fica à espera. O cartão indica qual é, e com **Adicionar palavra-passe** escreves a palavra-passe para ele. Com a autenticação de dois fatores, em vez disso terminas a sessão e voltas a entrar.
+- **Depois de uma mudança, a palavra-passe antiga deixa de funcionar** onde o BombVault pode eliminar. Um destino append-only mantém a chave antiga, por isso uma palavra-passe mais antiga ainda abre lá os backups. O cartão indica esses destinos.
+- **Dois tipos de repositórios ficam de fora:** os dos teus [nós](nodes.md), cujas chaves estão no kit de recuperação, e os [repositórios partilhados](offsite-recovery.md#shared-repository), porque outros servidores também os usam.
+
 ### Nós {#nodes}
 
 Um [nó](nodes.md) é um BombVault que uma instância base planeia. Entrou com as doze palavras, ou foi adicionado com um ficheiro compose.

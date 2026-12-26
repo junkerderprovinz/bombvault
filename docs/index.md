@@ -10,7 +10,7 @@ Restores are automatic. On Unraid, containers reappear in the Docker tab exactly
 Powered by [restic](https://restic.net), so every backup is deduplicated, incremental and encrypted by default.
 
 !!! note "Keep your APP_KEY safe"
-    BombVault derives the restic repository password from a 32-byte secret named `APP_KEY`. Losing it, together with the recovery kit, makes encrypted backups unrecoverable. BombVault makes the key itself on the first start and keeps it in `/config/app.key`. Download the recovery kit and store it somewhere safe. See [Configuration](configuration.md).
+    BombVault derives the restic repository password from a 32-byte secret named `APP_KEY`. If you lose it and the recovery kit, only a login password that [opens the backups](configuration.md#password-opens-backups) or a key deposit still gets you in. BombVault makes the key itself on the first start and keeps it in `/config/app.key`. Download the recovery kit and store it somewhere safe. See [Configuration](configuration.md).
 
 ## What BombVault protects {#what-bombvault-protects}
 
@@ -56,7 +56,7 @@ BombVault is the orchestration and UI layer, not the storage engine. All actual 
 
 New here? Head to **[Getting started](getting-started.md)** to install BombVault and run your first backup, then set up **[Off-site & recovery](offsite-recovery.md)**. The **[worked examples](guides.md)** walk through the common jobs from start to end, the **[Settings](settings.md)** page lists every tile, and **[Features](features.md)** is the short catalogue of everything BombVault does.
 
-Each section can copy to several storage locations at once, a paired BombVault can keep your off-site copies in a server that refuses deletes, and the **Emergency wizard** brings a lost server back from its recovery kit, through your group or with its typed key. To carry your configuration to a new box, use the **Automatic backups** card. See [Off-site & recovery](offsite-recovery.md) and [Configuration](configuration.md#portable-settings-export-and-import).
+Each section can copy to several storage locations at once, a paired BombVault can keep your off-site copies in a server that refuses deletes, and the **Emergency wizard** brings a lost server back from its recovery kit, through your group or with its typed password or key. To carry your configuration to a new box, use the **Automatic backups** card. See [Off-site & recovery](offsite-recovery.md) and [Configuration](configuration.md#portable-settings-export-and-import).
 
 The **[Android app](android.md)** backs up your phone by itself and puts every server of your group on it.
 
