@@ -362,9 +362,6 @@ const et: Partial<Translations> = {
 
   // Settings
   "settings.title": "Seaded",
-  "settings.encryptionPasswordWhere":
-    "Seda parooli sa kunagi ei sisesta: BombVault tuletab selle igal kutsel APP_KEY-st. Väärtus ise on sinu taastekomplektis tuletatud restic paroolina ja just seda on vaja, et resticit käsitsi hoidla vastu käivitada.",
-  "settings.encryptionHint": "Krüpteerimine määratakse hoidlale selle loomisel, seega otsustab see säte ainult uue hoidla üle. Juba olemasoleva puhul loeb BombVault režiimi hoidlast endast. Vaata lehte Taastamine. Selle muutmine olemasoleva hoidla suhtes lihtsalt takistab resticul seda avada.",
 
   // Encryption-key recovery kit
   "recovery.title": "Taastekomplekt",
@@ -1636,6 +1633,7 @@ const et: Partial<Translations> = {
   "startLock.opening": "Sinu seadeid avatakse…",
   "startLock.wrong": "See pole parool ega ükski taastekoodidest.",
   "ownFiles.onLine": "Sinu parool krüptib selle, mida BombVault selles serveris hoiab: seaded, salvestatud sisselogimised, ajaloo ja logid, konteinerite mallid, VM-ide kontrollpunktid ja SSH-võtme. Sinu varundustel on allpool oma lüliti.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Igaüks, kes saab selles serveris BombVaulti kausta avada, saab lugeda selle seadeid, salvestatud sisselogimisi, ajalugu ja logisid, konteinerite malle, VM-ide kontrollpunkte ja SSH-võtit. Määra parool ja kõik see krüpteeritakse.",
   "ownFiles.signInLine": "Logi üks kord oma parooliga sisse. Seejärel krüptib BombVault oma seaded, salvestatud sisselogimised, ajaloo ja logid, konteinerite mallid, VM-ide kontrollpunktid ja SSH-võtme.",
   "ownFiles.partly": "Kõik ei ole krüptitud",
@@ -4732,18 +4730,9 @@ const et: Partial<Translations> = {
   "tile.crypt.line": "Sihtkoht näeb ainult krüpteeritud pakke. Võti on ainult sul, taastekomplektis.",
   "tile.crypt.kitLine": "Sinu taastekomplekt asub jaotises „{page}“.",
   "tile.crypt.toggle": "Krüpteeri varundused",
-  "passwordKey.title": "Ava varundused oma parooliga",
-  "passwordKey.hint": "Kui su server peaks kunagi kaduma, piisab sinu paroolist, et avada selle varundused teises serveris, isegi ilma taastekomplektita. Selleks annab BombVault igale sihtkohale teise võtme. Kes saab mõnda sihtkohta kopeerida, võib proovida parooli ära arvata, seega vali pikk.",
-  "passwordKey.all": "Sinu parool avab kõik sihtkohad.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Sul pole veel parooli. Määra see jaotises Sisselogimine, siis avab see ka sinu varundused.",
-  "passwordKey.short": "Sinu parool on varunduste avamiseks liiga lühike. Vaheta see sellise vastu, milles on vähemalt 12 märki.",
-  "passwordKey.adding": "BombVault lisab sinu parooli praegu sinna: {places}.",
-  "passwordKey.waiting": "Sinu parool ei ava veel neid sihtkohti: {places}. Sisesta see üks kord ja BombVault lisab selle sinna.",
   "passwordKey.waitingSignIn": "Sinu parool ei ava veel neid sihtkohti: {places}. Logi üks kord välja ja uuesti sisse ning BombVault lisab selle sinna.",
-  "passwordKey.older": "Neid sihtkohti avab endiselt ka vanem parool, sest need ei luba BombVaultil midagi kustutada: {places}.",
-  "passwordKey.removal": "Sinu parool võib neid sihtkohti endiselt avada: {places}. BombVault proovib seda sealt iga tund eemaldada.",
-  "passwordKey.add": "Lisa parool",
-  "passwordKey.unreached": "Kõik sihtkohad ei võtnud sinu parooli vastu. Kontrolli, kas need on kättesaadavad, ja proovi uuesti. Põhjus on logis kirjas.",
   "tile.crypt.sceneAlt": "BombVault jagab faili pakkideks ja lukustab iga paki enne, kui see sihtkohta teele läheb. Võti jääb sinu juurde, taastekomplekti.",
   "tile.crypt.atHome": "Sinul",
   "tile.crypt.location": "Sihtkoht",

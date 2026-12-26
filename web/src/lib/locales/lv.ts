@@ -362,9 +362,6 @@ const lv: Partial<Translations> = {
 
   // Settings
   "settings.title": "Iestatījumi",
-  "settings.encryptionPasswordWhere":
-    "Šo paroli jūs nekad neievadāt: BombVault to katrā izsaukumā atvasina no APP_KEY. Pati vērtība ir jūsu atkopšanas komplektā kā atvasinātā restic parole, un tieši tā ir vajadzīga, lai restic palaistu pret krātuvi manuāli.",
-  "settings.encryptionHint": "Šifrēšana krātuvei tiek noteikta tās izveides brīdī, tāpēc šis iestatījums nosaka tikai to, kā tiek izveidota jauna krātuve. Jau esošai krātuvei BombVault režīmu nolasa no pašas krātuves. Skatiet lapu Atjaunošana. Mainot to esošai krātuvei, restic to vienkārši vairs nevarēs atvērt.",
 
   // Encryption-key recovery kit
   "recovery.title": "Atkopšanas komplekts",
@@ -1636,6 +1633,7 @@ const lv: Partial<Translations> = {
   "startLock.opening": "Tavi iestatījumi tiek atvērti…",
   "startLock.wrong": "Tā nav ne parole, ne kāds no atkopšanas kodiem.",
   "ownFiles.onLine": "Tava parole šifrē to, ko BombVault glabā šajā serverī: iestatījumus, saglabātos pierakstīšanās datus, vēsturi un žurnālus, konteineru veidnes, VM kontrolpunktus un SSH atslēgu. Tavām rezerves kopijām zemāk ir savs slēdzis.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Ikviens, kas šajā serverī var atvērt BombVault mapi, var lasīt tā iestatījumus, saglabātos pierakstīšanās datus, vēsturi un žurnālus, konteineru veidnes, VM kontrolpunktus un SSH atslēgu. Iestati paroli, un tas viss tiks šifrēts.",
   "ownFiles.signInLine": "Vienreiz pieraksties ar savu paroli. Pēc tam BombVault šifrēs savus iestatījumus, saglabātos pierakstīšanās datus, vēsturi un žurnālus, konteineru veidnes, VM kontrolpunktus un SSH atslēgu.",
   "ownFiles.partly": "Ne viss ir šifrēts",
@@ -4732,18 +4730,9 @@ const lv: Partial<Translations> = {
   "tile.crypt.line": "Mērķis redz tikai šifrētas pakotnes. Atslēga ir tikai jums, atkopšanas komplektā.",
   "tile.crypt.kitLine": "Jūsu atkopšanas komplekts ir šeit: {page}.",
   "tile.crypt.toggle": "Šifrēt rezerves kopijas",
-  "passwordKey.title": "Atvērt rezerves kopijas ar paroli",
-  "passwordKey.hint": "Ja jūsu serveris kādreiz pazūd pavisam, tā rezerves kopijas citā serverī var atvērt ar paroli vien, arī bez atkopšanas komplekta. Šim nolūkam BombVault katram mērķim pievieno otru atslēgu. Ikviens, kas var nokopēt mērķi, varētu mēģināt paroli uzminēt, tāpēc izvēlieties garu.",
-  "passwordKey.all": "Jūsu parole atver visus mērķus.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Parole vēl nav iestatīta. Iestatiet to sadaļā “Pierakstīšanās”, un tā atvērs arī rezerves kopijas.",
-  "passwordKey.short": "Jūsu parole ir pārāk īsa, lai atvērtu rezerves kopijas. Nomainiet to pret tādu, kurā ir vismaz 12 rakstzīmes.",
-  "passwordKey.adding": "BombVault tur pašlaik pievieno jūsu paroli: {places}.",
-  "passwordKey.waiting": "Šos mērķus jūsu parole vēl neatver: {places}. Ievadiet to vienreiz, un BombVault to tur pievienos.",
   "passwordKey.waitingSignIn": "Šos mērķus jūsu parole vēl neatver: {places}. Vienreiz izrakstieties un pierakstieties no jauna, un BombVault to tur pievienos.",
-  "passwordKey.older": "Šos mērķus joprojām atver arī vecāka parole, jo BombVault tur neko nedrīkst dzēst: {places}.",
-  "passwordKey.removal": "Šos mērķus jūsu parole, iespējams, joprojām atver: {places}. BombVault katru stundu mēģina to tur noņemt.",
-  "passwordKey.add": "Pievienot paroli",
-  "passwordKey.unreached": "Ne visi mērķi pieņēma jūsu paroli. Pārbaudiet, vai tie visi ir sasniedzami, un mēģiniet vēlreiz. Iemesls ir redzams žurnālā.",
   "tile.crypt.sceneAlt": "BombVault sadala failu pakotnēs un aizslēdz katru, pirms tā dodas uz mērķi. Atslēga paliek pie jums atkopšanas komplektā.",
   "tile.crypt.atHome": "Pie jums",
   "tile.crypt.location": "Mērķis",

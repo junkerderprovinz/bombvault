@@ -362,9 +362,6 @@ const sk: Partial<Translations> = {
 
   // Settings
   "settings.title": "Nastavenia",
-  "settings.encryptionPasswordWhere":
-    "Toto heslo nikdy nezadávaš: BombVault ho pri každom volaní odvodzuje z APP_KEY. Samotná hodnota je v tvojej sade na obnovu ako odvodené restic heslo a práve tú potrebuješ na ručné spustenie restic nad repozitárom.",
-  "settings.encryptionHint": "Šifrovanie je pre repozitár dané pri jeho vytvorení, takže toto nastavenie rozhoduje len o novom repozitári. Pri už existujúcom si BombVault režim prečíta priamo z repozitára. Pozri stránku Obnova. Zmena oproti existujúcemu repozitáru len spôsobí, že ho restic neotvorí.",
 
   // Encryption-key recovery kit
   "recovery.title": "Súprava na obnovenie",
@@ -1636,6 +1633,7 @@ const sk: Partial<Translations> = {
   "startLock.opening": "Tvoje nastavenia sa otvárajú…",
   "startLock.wrong": "Toto nie je heslo ani žiadny zo záchranných kódov.",
   "ownFiles.onLine": "Tvoje heslo šifruje to, čo BombVault ukladá na tomto serveri: nastavenia, uložené prihlásenia, históriu a protokoly, šablóny kontajnerov, kontrolné body VM a kľúč SSH. Tvoje zálohy majú nižšie vlastný prepínač.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Ktokoľvek, kto môže otvoriť priečinok BombVaultu na tomto serveri, si prečíta jeho nastavenia, uložené prihlásenia, históriu a protokoly, šablóny kontajnerov, kontrolné body VM a kľúč SSH. Nastav heslo a všetko bude zašifrované.",
   "ownFiles.signInLine": "Raz sa prihlás svojím heslom. BombVault potom zašifruje svoje nastavenia, uložené prihlásenia, históriu a protokoly, šablóny kontajnerov, kontrolné body VM a kľúč SSH.",
   "ownFiles.partly": "Nie je zašifrované všetko",
@@ -4732,18 +4730,9 @@ const sk: Partial<Translations> = {
   "tile.crypt.line": "Cieľ vidí iba zašifrované balíky. Kľúč máš len ty, vo svojej súprave na obnovenie.",
   "tile.crypt.kitLine": "Tvoja súprava na obnovenie je v časti „{page}“.",
   "tile.crypt.toggle": "Šifrovať zálohy",
-  "passwordKey.title": "Otvárať zálohy tvojím heslom",
-  "passwordKey.hint": "Ak raz o server úplne prídeš, na otvorenie jeho záloh na inom ti stačí heslo, aj bez súpravy na obnovenie. BombVault na to pridá každému cieľu druhý kľúč. Kto dokáže cieľ skopírovať, mohol by skúšať heslo uhádnuť, preto si vyber dlhé.",
-  "passwordKey.all": "Tvoje heslo otvára všetky ciele.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Zatiaľ nemáš nastavené heslo. Nastav si ho v časti „Prihlásenie“ a otvorí aj tvoje zálohy.",
-  "passwordKey.short": "Tvoje heslo je na otváranie záloh príliš krátke. Zmeň ho na také, ktoré má aspoň 12 znakov.",
-  "passwordKey.adding": "BombVault tam práve pridáva tvoje heslo: {places}.",
-  "passwordKey.waiting": "Tieto ciele tvoje heslo zatiaľ neotvára: {places}. Napíš ho raz a BombVault ho tam pridá.",
   "passwordKey.waitingSignIn": "Tieto ciele tvoje heslo zatiaľ neotvára: {places}. Raz sa odhlás a znova prihlás a BombVault ho tam pridá.",
-  "passwordKey.older": "Tieto ciele stále otvára aj staršie heslo, pretože BombVault tam nesmie nič mazať: {places}.",
-  "passwordKey.removal": "Tieto ciele tvoje heslo možno ešte stále otvára: {places}. BombVault sa ho odtiaľ každú hodinu pokúša odstrániť.",
-  "passwordKey.add": "Pridať heslo",
-  "passwordKey.unreached": "Nie všetky ciele prijali tvoje heslo. Skontroluj, či sú všetky dostupné, a skús to znova. Čo sa pokazilo, nájdeš v denníku.",
   "tile.crypt.sceneAlt": "BombVault rozdelí súbor na balíky a každý zamkne skôr, než odíde na cieľ. Kľúč zostáva u teba v súprave na obnovenie.",
   "tile.crypt.atHome": "U teba",
   "tile.crypt.location": "Cieľ",

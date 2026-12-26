@@ -288,10 +288,6 @@ const he: Partial<Translations> = {
 
   // Settings
   "settings.title": "הגדרות",
-  "settings.encryptionPasswordWhere":
-    "את הסיסמה הזו לא מקלידים לעולם: BombVault גוזר אותה מה-APP_KEY בכל קריאה. הערך עצמו נמצא בערכת השחזור, כסיסמת restic הנגזרת, וזה בדיוק מה שדרוש כדי להריץ restic ידנית מול מאגר.",
-  "settings.encryptionHint":
-    "ההצפנה נקבעת לכל מאגר בעת יצירתו, ולכן ההגדרה הזו קובעת רק כיצד ייווצר מאגר חדש. עבור מאגר שכבר קיים, BombVault קורא את המצב מהמאגר עצמו. פרטים בעמוד השחזור. שינוי ההגדרה מול מאגר קיים רק גורם ל‑restic לא להצליח לפתוח אותו.",
   "settings.pathsHint": "נתיבי משנה יחסיים תחת שורש נקודת העיגון של המארח ({root}). אפשר ללחוץ על עיון כדי לנווט בין תיקיות, או להקליד נתיב ישירות.",
   "settings.containersPath": "נתיב Containers",
   "settings.vmsPath": "נתיב VMs",
@@ -466,6 +462,7 @@ const he: Partial<Translations> = {
   "startLock.opening": "ההגדרות שלך נפתחות…",
   "startLock.wrong": "זו לא הסיסמה וגם לא אחד מקודי השחזור.",
   "ownFiles.onLine": "הסיסמה שלך מצפינה את מה ש-BombVault שומר בשרת הזה: הגדרות, פרטי התחברות שמורים, היסטוריה ויומנים, תבניות של קונטיינרים, נקודות ביקורת של מכונות וירטואליות ומפתח SSH. לגיבויים יש מתג משלהם למטה.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "כל מי שיכול לפתוח את התיקייה של BombVault בשרת הזה יכול לקרוא את ההגדרות, פרטי ההתחברות השמורים, ההיסטוריה והיומנים, התבניות של הקונטיינרים, נקודות הביקורת של המכונות הווירטואליות ומפתח SSH. ברגע שתוגדר סיסמה, כל אלה יוצפנו.",
   "ownFiles.signInLine": "מספיק להתחבר פעם אחת עם הסיסמה. לאחר מכן BombVault יצפין את ההגדרות, פרטי ההתחברות השמורים, ההיסטוריה והיומנים, התבניות של הקונטיינרים, נקודות הביקורת של המכונות הווירטואליות ומפתח SSH.",
   "ownFiles.partly": "לא הכול מוצפן",
@@ -4722,18 +4719,9 @@ const he: Partial<Translations> = {
   "tile.crypt.line": "היעד רואה רק חבילות מוצפנות. המפתח נמצא רק אצל המשתמש, בערכת השחזור.",
   "tile.crypt.kitLine": "ערכת השחזור נמצאת תחת “{page}”.",
   "tile.crypt.toggle": "הצפנת גיבויים",
-  "passwordKey.title": "פתיחת הגיבויים עם הסיסמה שלך",
-  "passwordKey.hint": "אם השרת שלך יאבד יום אחד, הסיסמה שלך תספיק כדי לפתוח את הגיבויים שלו בשרת אחר, גם בלי ערכת השחזור. לשם כך BombVault נותן לכל יעד מפתח שני. מי שיכול להעתיק יעד יכול לנסות לנחש את הסיסמה, ולכן כדאי לבחור סיסמה ארוכה.",
-  "passwordKey.all": "הסיסמה שלך פותחת את כל היעדים.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "עדיין לא הוגדרה סיסמה. אפשר להגדיר אחת תחת “התחברות”, והיא תפתח גם את הגיבויים שלך.",
-  "passwordKey.short": "הסיסמה שלך קצרה מכדי לפתוח את הגיבויים. יש להחליף אותה בסיסמה של 12 תווים לפחות.",
-  "passwordKey.adding": "BombVault מוסיף שם את הסיסמה שלך ברגעים אלה: {places}.",
-  "passwordKey.waiting": "הסיסמה שלך עדיין לא פותחת את היעדים האלה: {places}. מספיק להקליד אותה פעם אחת, ו-BombVault יוסיף אותה שם.",
   "passwordKey.waitingSignIn": "הסיסמה שלך עדיין לא פותחת את היעדים האלה: {places}. מספיק להתנתק ולהתחבר שוב פעם אחת, ו-BombVault יוסיף אותה שם.",
-  "passwordKey.older": "גם סיסמה ישנה יותר עדיין פותחת את היעדים האלה, כי הם לא מאפשרים ל-BombVault למחוק דבר: {places}.",
-  "passwordKey.removal": "ייתכן שהסיסמה שלך עדיין פותחת את היעדים האלה: {places}. BombVault מנסה בכל שעה להסיר אותה משם.",
-  "passwordKey.add": "הוספת הסיסמה",
-  "passwordKey.unreached": "לא כל היעדים קיבלו את הסיסמה שלך. יש לבדוק שהם נגישים ולנסות שוב. הסיבה רשומה ביומן.",
   "tile.crypt.sceneAlt": "BombVault מפרק קובץ לחבילות ונועל כל אחת לפני שהיא יוצאת ליעד. המפתח נשאר אצל המשתמש, בערכת השחזור.",
   "tile.crypt.atHome": "אצל המשתמש",
   "tile.crypt.location": "יעד",

@@ -12,8 +12,7 @@ import type { Settings } from "../lib/api";
 
 const saved: string[] = [];
 const encryptionSaved: boolean[] = [];
-const passwordOpensSaved: boolean[] = [];
-const stored = { encryptionEnabled: true, passwordOpensBackups: true, restoreFolder: "" } as Settings;
+const stored = { encryptionEnabled: true, restoreFolder: "" } as Settings;
 let refuse = false;
 const words = componentText("en");
 
@@ -28,7 +27,6 @@ vi.mock("../lib/api", async (importOriginal) => {
     getStatus: () => Promise.resolve({ ok: true }),
     putSettings: (sent: Settings) => {
       encryptionSaved.push(sent.encryptionEnabled);
-      passwordOpensSaved.push(sent.passwordOpensBackups);
       return Promise.resolve({ ok: true });
     },
     getPublicAddress: () => Promise.resolve({ ok: true, address: "" }),
@@ -45,8 +43,6 @@ let visitor: Record<string, unknown> = {};
 let settings: Record<string, unknown> = {};
 let encryption: Record<string, unknown> | null = null;
 let codes: { status: number; body: unknown }[] = [];
-let passwordAnswers: { status: number; body: unknown }[] = [];
-let passwordsTyped: unknown[] = [];
 let settingsSaved: string[] = [];
 
 function answer(url: string, init?: RequestInit): Response {
@@ -54,11 +50,6 @@ function answer(url: string, init?: RequestInit): Response {
   if (url.endsWith("/api/encryption")) return encryption ? json({ ok: true, ...encryption }) : json({ ok: false }, 500);
   if (url.endsWith("/api/encryption/codes")) {
     const next = codes.shift();
-    return json(next?.body, next?.status);
-  }
-  if (url.endsWith("/api/encryption/password-key")) {
-    passwordsTyped.push(JSON.parse(String(init?.body)));
-    const next = passwordAnswers.shift();
     return json(next?.body, next?.status);
   }
   if (init?.method === "PATCH") settingsSaved.push(String(init.body));
@@ -78,14 +69,12 @@ function kitAnswer(url: string): unknown {
 beforeEach(() => {
   saved.length = 0;
   encryptionSaved.length = 0;
-  passwordOpensSaved.length = 0;
   refuse = false;
   visitor = {};
   settings = {};
   encryption = { offered: true, encrypted: false, readable: true, codes: 0 };
   codes = [];
-  passwordAnswers = [];
-  passwordsTyped = [];
+  stored.encryptionEnabled = true;
   settingsSaved = [];
   window.matchMedia = ((query: string) => ({
     matches: true,
@@ -320,115 +309,36 @@ describe("the encryption of the backups", () => {
 describe("the password that opens the backups", () => {
   const signedIn = { via: "password", owner: true, password: true };
   const own = { offered: true, recoverable: true, encrypted: true, readable: false, codes: 5 };
-  const places = (...list: [string, string][]) => list.map(([location, state]) => ({ location, state }));
-  const passwordKey = (change: Record<string, unknown>) => ({ on: true, busy: false, tooShort: false, places: [], ...change });
-  const line = (key: "adding" | "waiting" | "waitingSignIn" | "older" | "removal", names: string) => en[`passwordKey.${key}`].replace("{places}", names);
+  const waiting = (names: string) => en["passwordKey.waitingSignIn"].replace("{places}", names);
 
-  it("says that it opens every storage location", async () => {
+  it("asks for a new sign-in where storage locations still wait for the password", async () => {
     visitor = signedIn;
-    encryption = { ...own, passwordKey: passwordKey({ places: places(["Bottich", "held"], ["Cloud", "held"]) }) };
+    encryption = { ...own, passwordWaits: ["Cloud", "Attic"] };
     await renderPage();
-    expect(await screen.findByText(en["passwordKey.all"])).toBeTruthy();
-    expect(screen.queryByRole("button", { name: en["passwordKey.add"] })).toBeNull();
+    expect(await screen.findByText(waiting("Cloud and Attic"))).toBeTruthy();
   });
 
-  it("takes the password for the places that wait for it", async () => {
-    visitor = signedIn;
-    encryption = { ...own, passwordKey: passwordKey({ places: places(["Bottich", "held"], ["Cloud", "waiting"], ["Attic", "waiting"]) }) };
-    const done = passwordKey({ places: places(["Bottich", "held"], ["Cloud", "held"], ["Attic", "held"]) });
-    passwordAnswers = [
-      { status: 401, body: { error: "wrongPassword" } },
-      { status: 200, body: { ok: true, passwordKey: done } },
-    ];
-    await renderPage();
-    expect(await screen.findByText(line("waiting", "Cloud and Attic"))).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: en["passwordKey.add"] }));
-    const type = async (password: string) => {
-      fireEvent.change(screen.getByLabelText(words.encryptionCard.current), { target: { value: password } });
-      await act(async () => {
-        fireEvent.click(screen.getByRole("button", { name: en["passwordKey.add"] }));
-      });
-    };
-    await type("a wrong guess");
-    expect(await screen.findByText(words.encryptionCard.wrong)).toBeTruthy();
-    encryption = { ...encryption, passwordKey: done };
-    await type("kaiserschmarrn mit mus");
-    expect(await screen.findByText(en["passwordKey.all"])).toBeTruthy();
-    expect(passwordsTyped).toEqual([{ password: "a wrong guess" }, { password: "kaiserschmarrn mit mus" }]);
-    expect(screen.queryByLabelText(words.encryptionCard.current)).toBeNull();
-  });
-
-  it("says when a place still did not take the password", async () => {
-    visitor = signedIn;
-    const waiting = passwordKey({ places: places(["Cloud", "waiting"]) });
-    encryption = { ...own, passwordKey: waiting };
-    passwordAnswers = [{ status: 200, body: { ok: true, passwordKey: waiting } }];
-    await renderPage();
-    fireEvent.click(await screen.findByRole("button", { name: en["passwordKey.add"] }));
-    fireEvent.change(screen.getByLabelText(words.encryptionCard.current), { target: { value: "kaiserschmarrn mit mus" } });
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: en["passwordKey.add"] }));
-    });
-    expect(await screen.findByText(en["passwordKey.unreached"])).toBeTruthy();
-    expect(screen.getByText(line("waiting", "Cloud"))).toBeTruthy();
-  });
-
-  it("asks an account with two-factor to sign in again instead", async () => {
-    visitor = { ...signedIn, twoFactor: true };
-    encryption = { ...own, passwordKey: passwordKey({ places: places(["Cloud", "waiting"]) }) };
-    await renderPage();
-    expect(await screen.findByText(line("waitingSignIn", "Cloud"))).toBeTruthy();
-    expect(screen.queryByRole("button", { name: en["passwordKey.add"] })).toBeNull();
-  });
-
-  it("names the places an older password still opens and those that kept a key", async () => {
-    visitor = signedIn;
-    encryption = { ...own, passwordKey: passwordKey({ on: false, places: places(["Vault", "older"], ["Cloud", "removal"]) }) };
-    await renderPage();
-    expect(await screen.findByText(line("older", "Vault"))).toBeTruthy();
-    expect(screen.getByText(line("removal", "Cloud"))).toBeTruthy();
-    expect(screen.queryByText(en["passwordKey.all"])).toBeNull();
-  });
-
-  it("says what is missing without a password and with a short one", async () => {
-    encryption = { ...own, passwordKey: passwordKey({}) };
-    await renderPage();
-    expect(await screen.findByText(en["passwordKey.noPassword"])).toBeTruthy();
-    cleanup();
-    visitor = signedIn;
-    encryption = { ...own, passwordKey: passwordKey({ tooShort: true }) };
-    await renderPage();
-    expect(await screen.findByText(en["passwordKey.short"])).toBeTruthy();
-  });
-
-  it("says which places are getting the password while their keys are being added", async () => {
-    visitor = signedIn;
-    encryption = { ...own, passwordKey: passwordKey({ busy: true, places: places(["Cloud", "waiting"]) }) };
-    await renderPage();
-    expect(await screen.findByText(line("adding", "Cloud"))).toBeTruthy();
-    expect(screen.queryByText(line("waiting", "Cloud"))).toBeNull();
-    encryption = { ...encryption, passwordKey: passwordKey({ places: places(["Cloud", "held"]) }) };
-    expect(await screen.findByText(en["passwordKey.all"], undefined, { timeout: 10_000 })).toBeTruthy();
-  }, 15_000);
-
-  it("is switched off with one click", async () => {
-    visitor = signedIn;
-    encryption = { ...own, passwordKey: passwordKey({ places: places(["Cloud", "held"]) }) };
-    await renderPage();
-    const toggle = await screen.findByRole("switch", { name: en["passwordKey.title"] });
-    encryption = { ...encryption, passwordKey: passwordKey({ on: false }) };
-    await act(async () => {
-      fireEvent.click(toggle);
-    });
-    expect(passwordOpensSaved).toEqual([false]);
-    await waitFor(() => expect(screen.queryByText(en["passwordKey.all"])).toBeNull());
-  });
-
-  it("stays out where the instance has no login of its own", async () => {
-    encryption = own;
+  it("says nothing about it while the sign-in is off", async () => {
+    visitor = { ...signedIn, via: "noSignIn" };
+    encryption = { ...own, passwordWaits: ["Cloud"] };
     await renderPage();
     expect(await screen.findByRole("switch", { name: en["tile.crypt.toggle"] })).toBeTruthy();
-    expect(screen.queryByRole("switch", { name: en["passwordKey.title"] })).toBeNull();
+    expect(screen.queryByText(waiting("Cloud"))).toBeNull();
+  });
+
+  it("says what is missing without a password where the system keeps the key", async () => {
+    encryption = { offered: false, passwordWaits: [] };
+    await renderPage();
+    expect(await screen.findByText(en["passwordKey.noPassword"])).toBeTruthy();
+  });
+
+  it("claims only BombVault's own files while the backups are not encrypted", async () => {
+    visitor = signedIn;
+    encryption = own;
+    stored.encryptionEnabled = false;
+    await renderPage();
+    expect(await screen.findByText(en["ownFiles.onLineOwn"])).toBeTruthy();
+    expect(screen.queryByText(en["ownFiles.onLine"])).toBeNull();
   });
 });
 

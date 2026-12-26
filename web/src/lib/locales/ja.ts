@@ -288,10 +288,6 @@ const ja: Partial<Translations> = {
 
   // Settings
   "settings.title": "設定",
-  "settings.encryptionPasswordWhere":
-    "このパスワードを入力することはありません。BombVault が呼び出しのたびに APP_KEY から導出します。値そのものはリカバリキットに「導出された restic パスワード」として載っており、リポジトリに対して restic を手動で実行するときに必要になるのはこれです。",
-  "settings.encryptionHint":
-    "暗号化はリポジトリの作成時に確定するため、この設定が決めるのは「新規」リポジトリの作り方だけです。すでにあるリポジトリについては、BombVault がリポジトリ自体から方式を読み取ります (復元ページを参照)。既存のリポジトリに対してここを変更すると、restic が開けなくなるだけです。",
   "settings.pathsHint": "ホストマウントのルート（{root}）配下の相対サブパスです。参照をクリックしてディレクトリを移動するか、パスを直接入力してください。",
   "settings.containersPath": "コンテナパス",
   "settings.vmsPath": "VM パス",
@@ -466,6 +462,7 @@ const ja: Partial<Translations> = {
   "startLock.opening": "設定を開いています…",
   "startLock.wrong": "パスワードでもリカバリーコードでもありません。",
   "ownFiles.onLine": "BombVault がこのサーバーに保存するもの（設定、保存済みのログイン情報、履歴とログ、コンテナのテンプレート、VM のチェックポイント、SSH 鍵）は、パスワードで暗号化されます。バックアップの暗号化は下のスイッチで切り替えます。",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "このサーバーで BombVault のフォルダーを開ける人なら誰でも、設定、保存済みのログイン情報、履歴とログ、コンテナのテンプレート、VM のチェックポイント、SSH 鍵を読めます。パスワードを設定すると、すべて暗号化されます。",
   "ownFiles.signInLine": "パスワードで一度ログインしてください。その後、BombVault が設定、保存済みのログイン情報、履歴とログ、コンテナのテンプレート、VM のチェックポイント、SSH 鍵を暗号化します。",
   "ownFiles.partly": "一部が暗号化されていません",
@@ -4713,18 +4710,9 @@ const ja: Partial<Translations> = {
   "tile.crypt.line": "保存先には暗号化されたパックしか見えません。鍵を持つのはあなただけで、リカバリーキットに入っています。",
   "tile.crypt.kitLine": "リカバリーキットは「{page}」にあります。",
   "tile.crypt.toggle": "バックアップを暗号化",
-  "passwordKey.title": "パスワードでバックアップを開く",
-  "passwordKey.hint": "サーバーが失われても、パスワードさえあれば、リカバリーキットがなくても別のサーバーでバックアップを開けます。そのために BombVault は各保存先に 2 つ目の鍵を加えます。保存先をコピーできる人はパスワードを推測しようとするかもしれないので、長いものを選んでください。",
-  "passwordKey.all": "すべての保存先をあなたのパスワードで開けます。",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "パスワードがまだ設定されていません。「ログイン」で設定すると、バックアップもそのパスワードで開けるようになります。",
-  "passwordKey.short": "パスワードが短すぎるため、バックアップを開くのには使えません。12 文字以上のものに変更してください。",
-  "passwordKey.adding": "BombVault が次の保存先にパスワードを追加しています: {places}。",
-  "passwordKey.waiting": "次の保存先は、まだあなたのパスワードでは開けません: {places}。パスワードを一度入力すると、BombVault がそこに追加します。",
   "passwordKey.waitingSignIn": "次の保存先は、まだあなたのパスワードでは開けません: {places}。一度ログアウトしてログインし直すと、BombVault がそこに追加します。",
-  "passwordKey.older": "次の保存先では BombVault が何も削除できないため、以前のパスワードでもまだ開けます: {places}。",
-  "passwordKey.removal": "次の保存先は、まだあなたのパスワードで開ける可能性があります: {places}。BombVault は 1 時間ごとに、そこからパスワードを削除しようと試みます。",
-  "passwordKey.add": "パスワードを追加",
-  "passwordKey.unreached": "一部の保存先にパスワードを追加できませんでした。すべての保存先に接続できるか確認してから、もう一度お試しください。原因はログに記載されています。",
   "tile.crypt.sceneAlt": "BombVault はファイルをパックに分け、保存先へ送る前にそれぞれに鍵をかけます。鍵はリカバリーキットに入れて、あなたの手元に残ります。",
   "tile.crypt.atHome": "手元",
   "tile.crypt.location": "保存先",

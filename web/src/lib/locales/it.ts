@@ -288,10 +288,6 @@ const it: Partial<Translations> = {
 
   // Settings
   "settings.title": "Impostazioni",
-  "settings.encryptionPasswordWhere":
-    "Questa password non la digiti mai: BombVault la deriva dall'APP_KEY a ogni chiamata. Il valore sta nel tuo kit di ripristino, come password restic derivata, ed è ciò che serve per lanciare restic a mano su un repository.",
-  "settings.encryptionHint":
-    "La cifratura è fissata per repository al momento della creazione, quindi questa impostazione decide solo per un repository nuovo. Per uno già esistente BombVault legge la modalità dal repository stesso. Vedi la pagina Ripristino. Cambiarla contro un repository esistente impedisce semplicemente a restic di aprirlo.",
   "settings.pathsHint": "Sottopercorsi relativi sotto la radice del mount dell'host ({root}). Fai clic su Sfoglia per navigare tra le cartelle, oppure digita un percorso direttamente.",
   "settings.containersPath": "Percorso container",
   "settings.vmsPath": "Percorso VM",
@@ -466,6 +462,7 @@ const it: Partial<Translations> = {
   "startLock.opening": "Apertura delle tue impostazioni…",
   "startLock.wrong": "Non è né la password né uno dei codici di recupero.",
   "ownFiles.onLine": "La tua password cifra ciò che BombVault conserva su questo server: le impostazioni, gli accessi salvati, la cronologia e i registri, i modelli dei container, i checkpoint delle VM e la chiave SSH. I tuoi backup hanno un interruttore proprio più in basso.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Chiunque possa aprire la cartella di BombVault su questo server può leggerne le impostazioni, gli accessi salvati, la cronologia e i registri, i modelli dei container, i checkpoint delle VM e la chiave SSH. Imposta una password e tutto questo verrà cifrato.",
   "ownFiles.signInLine": "Accedi una volta con la tua password. BombVault cifrerà poi le sue impostazioni, gli accessi salvati, la cronologia e i registri, i modelli dei container, i checkpoint delle VM e la chiave SSH.",
   "ownFiles.partly": "Non tutto è cifrato",
@@ -4722,18 +4719,9 @@ const it: Partial<Translations> = {
   "tile.crypt.line": "La destinazione vede solo pacchetti cifrati. La chiave ce l'hai solo tu, nel kit di ripristino.",
   "tile.crypt.kitLine": "Il tuo kit di ripristino si trova in {page}.",
   "tile.crypt.toggle": "Crittografa i backup",
-  "passwordKey.title": "Apri i backup con la tua password",
-  "passwordKey.hint": "Se un giorno perdi il tuo server, la tua password basta per aprire i suoi backup su un altro, anche senza il kit di ripristino. Per questo BombVault dà a ogni destinazione una seconda chiave. Chi può copiare una destinazione potrebbe provare a indovinare la password, quindi scegline una lunga.",
-  "passwordKey.all": "La tua password apre tutte le destinazioni.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Non hai ancora impostato una password. Impostane una in Accesso e aprirà anche i tuoi backup.",
-  "passwordKey.short": "La tua password è troppo corta per aprire i tuoi backup. Cambiala con una di almeno 12 caratteri.",
-  "passwordKey.adding": "BombVault sta aggiungendo lì la tua password in questo momento: {places}.",
-  "passwordKey.waiting": "La tua password non apre ancora queste destinazioni: {places}. Digitala una volta e BombVault la aggiungerà lì.",
   "passwordKey.waitingSignIn": "La tua password non apre ancora queste destinazioni: {places}. Esci e rientra una volta e BombVault la aggiungerà lì.",
-  "passwordKey.older": "Anche una password precedente apre ancora queste destinazioni, perché non permettono a BombVault di eliminare nulla: {places}.",
-  "passwordKey.removal": "La tua password potrebbe aprire ancora queste destinazioni: {places}. BombVault prova ogni ora a rimuoverla da lì.",
-  "passwordKey.add": "Aggiungi password",
-  "passwordKey.unreached": "Non tutte le destinazioni hanno accettato la tua password. Controlla che siano raggiungibili, poi riprova. Il registro spiega il motivo.",
   "tile.crypt.sceneAlt": "BombVault divide un file in pacchetti e chiude a chiave ciascuno prima che viaggi verso la destinazione. La chiave resta con te, nel kit di ripristino.",
   "tile.crypt.atHome": "Da te",
   "tile.crypt.location": "Destinazione",

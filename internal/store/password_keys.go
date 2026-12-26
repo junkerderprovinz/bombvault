@@ -80,30 +80,6 @@ func DoubtPasswordKeys(db *sql.DB) error {
 	return nil
 }
 
-// ShortPassword is the mark of the password that was too short to open the
-// backups, empty when none was.
-func (r *Repo) ShortPassword() (string, error) {
-	var mark string
-	err := r.db.QueryRow(`SELECT mark FROM password_short WHERE id = 1`).Scan(&mark)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "", nil
-	}
-	if err != nil {
-		return "", fmt.Errorf("ShortPassword: %w", err)
-	}
-	return mark, nil
-}
-
-// SetShortPassword remembers that the password mark stands for is too short.
-func (r *Repo) SetShortPassword(mark string) error {
-	_, err := r.db.Exec(`INSERT INTO password_short (id, mark) VALUES (1, ?)
-		ON CONFLICT (id) DO UPDATE SET mark = excluded.mark`, mark)
-	if err != nil {
-		return fmt.Errorf("SetShortPassword: %w", err)
-	}
-	return nil
-}
-
 // PasswordHashOf returns the stored hash of an account's password, empty for
 // an account that has none.
 func (r *Repo) PasswordHashOf(account string) (string, error) {

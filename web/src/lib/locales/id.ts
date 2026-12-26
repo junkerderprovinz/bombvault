@@ -362,9 +362,6 @@ const id: Partial<Translations> = {
 
   // Settings
   "settings.title": "Pengaturan",
-  "settings.encryptionPasswordWhere":
-    "Kata sandi itu tidak pernah Anda ketik: BombVault menurunkannya dari APP_KEY pada setiap panggilan. Nilainya sendiri ada di kit pemulihan Anda, tercantum sebagai kata sandi restic turunan, dan itulah yang diperlukan untuk menjalankan restic secara manual terhadap sebuah repositori.",
-  "settings.encryptionHint": "Enkripsi ditetapkan per repositori saat dibuat, jadi pengaturan ini hanya menentukan bagaimana repositori baru dibuat. Untuk yang sudah ada, BombVault membaca modenya langsung dari repositori itu. Lihat halaman Pemulihan. Mengubahnya terhadap repositori yang sudah ada hanya membuat restic tidak bisa membukanya.",
 
   // Encryption-key recovery kit
   "recovery.title": "Kit pemulihan",
@@ -1636,6 +1633,7 @@ const id: Partial<Translations> = {
   "startLock.opening": "Membuka pengaturan Anda…",
   "startLock.wrong": "Ini bukan kata sandi dan bukan pula salah satu kode pemulihan.",
   "ownFiles.onLine": "Kata sandi Anda mengenkripsi apa yang disimpan BombVault di server ini: pengaturan, login tersimpan, riwayat dan log, templat container, checkpoint VM, dan kunci SSH. Cadangan Anda punya sakelar sendiri di bawah.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Siapa pun yang bisa membuka folder BombVault di server ini bisa membaca pengaturan, login tersimpan, riwayat dan log, templat container, checkpoint VM, dan kunci SSH. Pasang kata sandi, dan semuanya akan dienkripsi.",
   "ownFiles.signInLine": "Masuk sekali dengan kata sandi Anda. Setelah itu BombVault mengenkripsi pengaturan, login tersimpan, riwayat dan log, templat container, checkpoint VM, dan kunci SSH.",
   "ownFiles.partly": "Belum semuanya terenkripsi",
@@ -4732,18 +4730,9 @@ const id: Partial<Translations> = {
   "tile.crypt.line": "Tujuan hanya melihat paket terenkripsi. Kuncinya hanya ada pada Anda, di kit pemulihan.",
   "tile.crypt.kitLine": "Kit pemulihan Anda ada di {page}.",
   "tile.crypt.toggle": "Enkripsi cadangan",
-  "passwordKey.title": "Buka cadangan dengan kata sandi Anda",
-  "passwordKey.hint": "Jika suatu saat server Anda hilang, kata sandi Anda cukup untuk membuka cadangannya di server lain, bahkan tanpa kit pemulihan. Untuk itu BombVault memberi setiap tujuan kunci kedua. Siapa pun yang bisa menyalin sebuah tujuan dapat mencoba menebak kata sandi itu, jadi pilih yang panjang.",
-  "passwordKey.all": "Kata sandi Anda membuka semua tujuan.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Anda belum memasang kata sandi. Pasang di bagian Proses masuk, dan kata sandi itu juga akan membuka cadangan Anda.",
-  "passwordKey.short": "Kata sandi Anda terlalu pendek untuk membuka cadangan. Ganti dengan yang panjangnya minimal 12 karakter.",
-  "passwordKey.adding": "BombVault sedang menambahkan kata sandi Anda di sana: {places}.",
-  "passwordKey.waiting": "Kata sandi Anda belum membuka tujuan ini: {places}. Ketik sekali saja, dan BombVault akan menambahkannya di sana.",
   "passwordKey.waitingSignIn": "Kata sandi Anda belum membuka tujuan ini: {places}. Keluar lalu masuk lagi sekali saja, dan BombVault akan menambahkannya di sana.",
-  "passwordKey.older": "Kata sandi lama juga masih membuka tujuan ini, karena BombVault tidak diizinkan menghapus apa pun di sana: {places}.",
-  "passwordKey.removal": "Kata sandi Anda mungkin masih membuka tujuan ini: {places}. BombVault mencoba menghapusnya dari sana setiap jam.",
-  "passwordKey.add": "Tambahkan kata sandi",
-  "passwordKey.unreached": "Tidak semua tujuan menerima kata sandi Anda. Pastikan semuanya dapat dijangkau, lalu coba lagi. Alasannya ada di log.",
   "tile.crypt.sceneAlt": "BombVault memecah berkas menjadi paket dan mengunci masing-masing sebelum dikirim ke tujuan. Kuncinya tetap pada Anda di kit pemulihan.",
   "tile.crypt.atHome": "Pada Anda",
   "tile.crypt.location": "Tujuan",

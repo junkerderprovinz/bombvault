@@ -82,7 +82,7 @@ Die Karte **Verschlüsselung**:
 
 - Ob das Passwort verschlüsselt, was BombVault selbst speichert, und die Wiederherstellungscodes, die es auf einem anderen Rechner öffnen. Siehe [Ein Passwort für alles](configuration.md#one-password).
 - **Sicherungen verschlüsseln**, standardmäßig an.
-- **Sicherungen mit deinem Passwort öffnen**, standardmäßig an: Nach einem Totalverlust kommst du allein mit deinem Passwort an die Sicherungen. Die Karte sagt, welche Speicherorte noch darauf warten. Siehe [Sicherungen mit dem Passwort öffnen](configuration.md#password-opens-backups).
+- **Dein Passwort öffnet auch die Sicherungen**, nach einem Totalverlust brauchst du also nur noch das. Wartet ein Speicherort noch darauf, nennt ihn die Karte. Siehe [Sicherungen mit dem Passwort öffnen](configuration.md#password-opens-backups).
 - **Recovery-Kit**: **Öffnen** führt zu **Einstellungen, Wiederherstellung**, dort lädst du es herunter.
 
 Mehreres braucht ein Login-Passwort, etwa das Recovery-Kit und Schlüsselhinterlegungen. Siehe [Sicherheitsmodell](configuration.md#security-model).

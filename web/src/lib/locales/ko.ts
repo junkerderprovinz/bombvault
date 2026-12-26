@@ -288,10 +288,6 @@ const ko: Partial<Translations> = {
 
   // Settings
   "settings.title": "설정",
-  "settings.encryptionPasswordWhere":
-    "이 비밀번호를 직접 입력할 일은 없습니다. BombVault가 호출할 때마다 APP_KEY에서 파생합니다. 값 자체는 복구 키트에 '파생된 restic 비밀번호'로 적혀 있으며, 저장소에 restic을 손으로 실행할 때 필요한 것이 바로 이것입니다.",
-  "settings.encryptionHint":
-    "암호화는 저장소를 만들 때 확정되므로, 이 설정은 '새' 저장소를 어떻게 만들지만 결정합니다. 이미 있는 저장소에 대해서는 BombVault가 저장소 자체에서 방식을 읽습니다(복원 페이지 참고). 기존 저장소를 두고 이 값을 바꾸면 restic이 그것을 열지 못하게 될 뿐입니다.",
   "settings.pathsHint": "호스트 마운트 루트({root}) 아래의 상대 하위 경로입니다. 찾아보기를 클릭해 디렉터리를 탐색하거나 경로를 직접 입력하세요.",
   "settings.containersPath": "컨테이너 경로",
   "settings.vmsPath": "VM 경로",
@@ -466,6 +462,7 @@ const ko: Partial<Translations> = {
   "startLock.opening": "설정을 여는 중…",
   "startLock.wrong": "비밀번호도 복구 코드도 아닙니다.",
   "ownFiles.onLine": "비밀번호는 BombVault가 이 서버에 보관하는 설정, 저장된 로그인 정보, 기록과 로그, 컨테이너 템플릿, VM 체크포인트, SSH 키를 암호화합니다. 백업 암호화는 아래의 별도 스위치로 켜고 끕니다.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "이 서버에서 BombVault 폴더를 열 수 있는 사람은 누구나 설정, 저장된 로그인 정보, 기록과 로그, 컨테이너 템플릿, VM 체크포인트, SSH 키를 읽을 수 있습니다. 비밀번호를 설정하면 모두 암호화됩니다.",
   "ownFiles.signInLine": "비밀번호로 한 번 로그인하세요. 그러면 BombVault가 설정, 저장된 로그인 정보, 기록과 로그, 컨테이너 템플릿, VM 체크포인트, SSH 키를 암호화합니다.",
   "ownFiles.partly": "모두 암호화되지는 않았습니다",
@@ -4713,18 +4710,9 @@ const ko: Partial<Translations> = {
   "tile.crypt.line": "저장 위치는 암호화된 팩만 볼 수 있습니다. 키는 복구 키트에 담겨 있으며 당신만 가지고 있습니다.",
   "tile.crypt.kitLine": "복구 키트는 {page}에 있습니다.",
   "tile.crypt.toggle": "백업 암호화",
-  "passwordKey.title": "비밀번호로 백업 열기",
-  "passwordKey.hint": "서버가 완전히 사라져도 비밀번호만 있으면 복구 키트 없이도 다른 서버에서 백업을 열 수 있습니다. 이를 위해 BombVault가 저장 위치마다 두 번째 키를 추가합니다. 저장 위치를 복사할 수 있는 사람은 비밀번호를 알아내려고 시도할 수 있으니 긴 비밀번호를 고르세요.",
-  "passwordKey.all": "비밀번호로 모든 저장 위치를 열 수 있습니다.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "아직 비밀번호를 설정하지 않았습니다. “로그인”에서 설정하면 그 비밀번호로 백업도 열 수 있습니다.",
-  "passwordKey.short": "비밀번호가 너무 짧아 백업을 여는 데 쓸 수 없습니다. 12자 이상인 비밀번호로 바꾸세요.",
-  "passwordKey.adding": "BombVault가 지금 다음 저장 위치에 비밀번호를 추가하고 있습니다: {places}.",
-  "passwordKey.waiting": "다음 저장 위치는 아직 비밀번호로 열리지 않습니다: {places}. 비밀번호를 한 번 입력하면 BombVault가 그곳에 추가합니다.",
   "passwordKey.waitingSignIn": "다음 저장 위치는 아직 비밀번호로 열리지 않습니다: {places}. 한 번 로그아웃했다가 다시 로그인하면 BombVault가 그곳에 추가합니다.",
-  "passwordKey.older": "다음 저장 위치에서는 BombVault가 아무것도 삭제할 수 없어서 이전 비밀번호로도 아직 열립니다: {places}.",
-  "passwordKey.removal": "다음 저장 위치는 아직 비밀번호로 열릴 수 있습니다: {places}. BombVault가 한 시간마다 그곳에서 비밀번호를 제거하려고 시도합니다.",
-  "passwordKey.add": "비밀번호 추가",
-  "passwordKey.unreached": "일부 저장 위치에 비밀번호를 추가하지 못했습니다. 모든 저장 위치에 연결할 수 있는지 확인한 다음 다시 시도해 주세요. 원인은 로그에 나와 있습니다.",
   "tile.crypt.sceneAlt": "BombVault는 파일을 팩으로 나누고, 저장 저장 위치로 보내기 전에 각각을 잠급니다. 키는 복구 키트에 담겨 당신에게 남습니다.",
   "tile.crypt.atHome": "내 쪽",
   "tile.crypt.location": "저장 위치",

@@ -288,10 +288,6 @@ const tr: Partial<Translations> = {
 
   // Settings
   "settings.title": "Ayarlar",
-  "settings.encryptionPasswordWhere":
-    "Bu parolayı hiçbir zaman yazmazsın: BombVault her çağrıda APP_KEY değerinden türetir. Değerin kendisi kurtarma setinde, türetilmiş restic parolası olarak durur ve bir depoya elle restic çalıştırmak için gereken tam olarak budur.",
-  "settings.encryptionHint":
-    "Şifreleme, depo oluşturulurken sabitlenir; bu nedenle bu ayar yalnızca yeni bir deponun nasıl oluşturulacağını belirler. Zaten var olan bir depo için BombVault kipi doğrudan deponun kendisinden okur. Geri yükleme sayfasına bak. Var olan bir depoya karşı bunu değiştirmek yalnızca restic'in onu açamamasına yol açar.",
   "settings.pathsHint": "Host bağlama kökü ({root}) altındaki göreli alt yollar. Dizinlerde gezinmek için Gözat'a tıkla veya bir yolu doğrudan yaz.",
   "settings.containersPath": "Konteyner yolu",
   "settings.vmsPath": "VM yolu",
@@ -466,6 +462,7 @@ const tr: Partial<Translations> = {
   "startLock.opening": "Ayarların açılıyor…",
   "startLock.wrong": "Bu ne parola ne de kurtarma kodlarından biri.",
   "ownFiles.onLine": "Parolan, BombVault'un bu sunucuda sakladıklarını şifreler: ayarlar, kayıtlı giriş bilgileri, geçmiş ve günlükler, konteyner şablonları, VM denetim noktaları ve SSH anahtarı. Yedeklerinin aşağıda ayrı bir açma kapama anahtarı var.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Bu sunucuda BombVault'un klasörünü açabilen herkes ayarlarını, kayıtlı giriş bilgilerini, geçmişi ve günlükleri, konteyner şablonlarını, VM denetim noktalarını ve SSH anahtarını okuyabilir. Bir parola belirlersen bunların hepsi şifrelenir.",
   "ownFiles.signInLine": "Parolanla bir kez giriş yap. Ardından BombVault ayarlarını, kayıtlı giriş bilgilerini, geçmişi ve günlükleri, konteyner şablonlarını, VM denetim noktalarını ve SSH anahtarını şifreler.",
   "ownFiles.partly": "Her şey şifreli değil",
@@ -4722,18 +4719,9 @@ const tr: Partial<Translations> = {
   "tile.crypt.line": "Hedef yalnızca şifrelenmiş paketleri görür. Anahtar yalnızca sende, kurtarma kitinde.",
   "tile.crypt.kitLine": "Kurtarma kitin “{page}” bölümünde.",
   "tile.crypt.toggle": "Yedekleri şifrele",
-  "passwordKey.title": "Yedekleri parolanla aç",
-  "passwordKey.hint": "Sunucun bir gün tamamen yok olursa yedeklerini başka bir sunucuda açmak için parolan yeter, kurtarma kiti olmasa bile. BombVault bunun için her hedefe ikinci bir anahtar ekler. Bir hedefi kopyalayabilen herkes parolayı tahmin etmeyi deneyebilir, bu yüzden uzun bir parola seç.",
-  "passwordKey.all": "Parolan tüm hedefleri açıyor.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Henüz bir parolan yok. “Giriş” bölümünde bir parola belirle, yedeklerini de açsın.",
-  "passwordKey.short": "Parolan yedeklerini açmak için çok kısa. En az 12 karakterli bir parolayla değiştir.",
-  "passwordKey.adding": "BombVault şu anda parolanı oraya ekliyor: {places}.",
-  "passwordKey.waiting": "Parolan şu hedefleri henüz açmıyor: {places}. Bir kez yaz, BombVault onu oraya eklesin.",
   "passwordKey.waitingSignIn": "Parolan şu hedefleri henüz açmıyor: {places}. Bir kez çıkış yapıp yeniden giriş yap, BombVault onu oraya eklesin.",
-  "passwordKey.older": "BombVault'un hiçbir şey silemediği şu hedefleri eski bir parola da hâlâ açıyor: {places}.",
-  "passwordKey.removal": "Parolan şu hedefleri hâlâ açıyor olabilir: {places}. BombVault onu oradan kaldırmayı her saat dener.",
-  "passwordKey.add": "Parolayı ekle",
-  "passwordKey.unreached": "Parolan bazı hedeflere eklenemedi. Hepsine ulaşılabildiğini kontrol et, sonra yeniden dene. Neyin ters gittiği günlükte yazıyor.",
   "tile.crypt.sceneAlt": "BombVault bir dosyayı paketlere böler ve her birini hedefe gitmeden önce kilitler. Anahtar kurtarma kitinde sende kalır.",
   "tile.crypt.atHome": "Sende",
   "tile.crypt.location": "Hedef",

@@ -82,7 +82,7 @@ The **Encryption** card:
 
 - Whether the password encrypts what BombVault keeps itself, and the recovery codes that open it on another machine. See [One password for everything](configuration.md#one-password).
 - **Encrypt backups**, on by default.
-- **Open backups with your password**, on by default: after a total loss your password is enough to get at the backups. The card says which storage locations still wait for it. See [Opening backups with the password](configuration.md#password-opens-backups).
+- **Your password opens the backups too**, so after a total loss it is all you need. If a storage location still waits for it, the card names it. See [Opening backups with the password](configuration.md#password-opens-backups).
 - **Recovery kit**: **Open** leads to **Settings, Restore**, where you download it.
 
 Several things need a login password, such as the recovery kit and key deposits. See [Security model](configuration.md#security-model).

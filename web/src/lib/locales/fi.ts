@@ -288,10 +288,6 @@ const fi: Partial<Translations> = {
 
   // Settings
   "settings.title": "Asetukset",
-  "settings.encryptionPasswordWhere":
-    "Tätä salasanaa et koskaan kirjoita: BombVault johtaa sen APP_KEY-avaimesta jokaisella kutsulla. Arvo itsessään on palautuspaketissasi johdettuna restic-salasanana, ja juuri sitä tarvitset ajaaksesi resticiä käsin arkistoa vasten.",
-  "settings.encryptionHint":
-    "Salaus lukitaan varastokohtaisesti sen luontihetkellä, joten tämä asetus ratkaisee vain uuden varaston. Jo olemassa olevan kohdalla BombVault lukee tilan suoraan varastosta. Katso Palautus-sivu. Tämän muuttaminen olemassa olevaa varastoa vasten estää vain resticia avaamasta sitä.",
   "settings.pathsHint": "Suhteelliset alipolut isäntäkoneen liitosjuuren alla ({root}). Napsauta Selaa siirtyäksesi kansioissa, tai kirjoita polku suoraan.",
   "settings.containersPath": "Konttien polku",
   "settings.vmsPath": "VM-polku",
@@ -466,6 +462,7 @@ const fi: Partial<Translations> = {
   "startLock.opening": "Asetuksiasi avataan…",
   "startLock.wrong": "Tämä ei ole salasana eikä mikään palautuskoodeista.",
   "ownFiles.onLine": "Salasanasi salaa sen, mitä BombVault säilyttää tällä palvelimella: asetukset, tallennetut kirjautumistiedot, historian ja lokit, konttimallit, VM-tarkistuspisteet ja SSH-avaimen. Varmuuskopioillasi on oma kytkin alempana.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Kuka tahansa, joka voi avata BombVaultin kansion tällä palvelimella, voi lukea sen asetukset, tallennetut kirjautumistiedot, historian ja lokit, konttimallit, VM-tarkistuspisteet ja SSH-avaimen. Aseta salasana, niin ne kaikki salataan.",
   "ownFiles.signInLine": "Kirjaudu kerran sisään salasanallasi. Sen jälkeen BombVault salaa asetuksensa, tallennetut kirjautumistiedot, historian ja lokit, konttimallit, VM-tarkistuspisteet ja SSH-avaimen.",
   "ownFiles.partly": "Kaikkea ei ole salattu",
@@ -4722,18 +4719,9 @@ const fi: Partial<Translations> = {
   "tile.crypt.line": "Kohde näkee vain salattuja paketteja. Avain on vain sinulla, palautuspaketissa.",
   "tile.crypt.kitLine": "Palautuspakettisi löytyy täältä: {page}.",
   "tile.crypt.toggle": "Salaa varmuuskopiot",
-  "passwordKey.title": "Avaa varmuuskopiot salasanallasi",
-  "passwordKey.hint": "Jos palvelimesi joskus katoaa, salasanasi riittää sen varmuuskopioiden avaamiseen toisella palvelimella, myös ilman palautuspakettia. BombVault antaa sitä varten jokaiselle kohteelle toisen avaimen. Jos joku pystyy kopioimaan kohteen, hän voi yrittää arvata salasanan, joten valitse pitkä.",
-  "passwordKey.all": "Salasanasi avaa kaikki kohteet.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Et ole vielä asettanut salasanaa. Aseta se kohdassa Kirjautuminen, niin se avaa myös varmuuskopiosi.",
-  "passwordKey.short": "Salasanasi on liian lyhyt varmuuskopioidesi avaamiseen. Vaihda se sellaiseen, jossa on vähintään 12 merkkiä.",
-  "passwordKey.adding": "BombVault lisää salasanaasi niihin juuri nyt: {places}.",
-  "passwordKey.waiting": "Salasanasi ei vielä avaa näitä kohteita: {places}. Kirjoita se kerran, niin BombVault lisää sen niihin.",
   "passwordKey.waitingSignIn": "Salasanasi ei vielä avaa näitä kohteita: {places}. Kirjaudu kerran ulos ja takaisin sisään, niin BombVault lisää sen niihin.",
-  "passwordKey.older": "Myös vanhempi salasana avaa yhä nämä kohteet, koska ne eivät anna BombVaultin poistaa mitään: {places}.",
-  "passwordKey.removal": "Salasanasi saattaa yhä avata nämä kohteet: {places}. BombVault yrittää joka tunti poistaa sen niistä.",
-  "passwordKey.add": "Lisää salasana",
-  "passwordKey.unreached": "Kaikki kohteet eivät hyväksyneet salasanaasi. Tarkista, että niihin saa yhteyden, ja yritä sitten uudelleen. Syy näkyy lokissa.",
   "tile.crypt.sceneAlt": "BombVault pilkkoo tiedoston paketeiksi ja lukitsee jokaisen ennen kuin se lähtee kohteeseen. Avain pysyy sinulla palautuspaketissa.",
   "tile.crypt.atHome": "Sinulla",
   "tile.crypt.location": "Kohde",

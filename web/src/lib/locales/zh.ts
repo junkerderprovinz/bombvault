@@ -288,10 +288,6 @@ const zh: Partial<Translations> = {
 
   // Settings
   "settings.title": "设置",
-  "settings.encryptionPasswordWhere":
-    "这个密码你从不需要输入：BombVault 每次调用时都从 APP_KEY 派生它。值本身写在你的恢复包里，标为派生的 restic 密码，手动对仓库运行 restic 时需要的正是它。",
-  "settings.encryptionHint":
-    "加密在仓库创建时就已固定，因此该设置只决定“新”仓库的创建方式。对于已存在的仓库，BombVault 会直接从仓库本身读取方式。见“恢复”页面。对着已有仓库改动此项，只会让 restic 无法打开它。",
   "settings.pathsHint": "主机挂载根目录（{root}）下的相对子路径。点击浏览以浏览目录，或直接输入路径。",
   "settings.containersPath": "容器路径",
   "settings.vmsPath": "虚拟机路径",
@@ -466,6 +462,7 @@ const zh: Partial<Translations> = {
   "startLock.opening": "正在打开你的设置…",
   "startLock.wrong": "这既不是密码，也不是恢复码。",
   "ownFiles.onLine": "你的密码会加密 BombVault 保存在这台服务器上的内容：设置、已保存的登录凭据、历史记录和日志、容器模板、虚拟机检查点以及 SSH 密钥。备份在下方有单独的开关。",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "任何能在这台服务器上打开 BombVault 文件夹的人，都能读取它的设置、已保存的登录凭据、历史记录和日志、容器模板、虚拟机检查点以及 SSH 密钥。设置密码后，这些内容都会被加密。",
   "ownFiles.signInLine": "请用你的密码登录一次。之后 BombVault 会加密它的设置、已保存的登录凭据、历史记录和日志、容器模板、虚拟机检查点以及 SSH 密钥。",
   "ownFiles.partly": "并非所有内容都已加密",
@@ -4713,18 +4710,9 @@ const zh: Partial<Translations> = {
   "tile.crypt.line": "存储位置只看得到加密后的数据包。密钥只有你有，放在恢复工具包中。",
   "tile.crypt.kitLine": "你的恢复工具包在“{page}”中。",
   "tile.crypt.toggle": "加密备份",
-  "passwordKey.title": "用你的密码打开备份",
-  "passwordKey.hint": "万一服务器彻底没了，只凭密码就能在另一台服务器上打开它的备份，没有恢复工具包也可以。为此，BombVault 会给每个存储位置添加第二把密钥。能复制存储位置的人可能会尝试猜出这个密码，所以请选一个长一点的。",
-  "passwordKey.all": "你的密码可以打开所有存储位置。",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "你还没有设置密码。在“登录”中设置一个，它也能打开你的备份。",
-  "passwordKey.short": "你的密码太短，无法用来打开备份。请换成至少 12 个字符的密码。",
-  "passwordKey.adding": "BombVault 正在那里添加你的密码：{places}。",
-  "passwordKey.waiting": "你的密码还打不开这些存储位置：{places}。输入一次密码，BombVault 就会把它添加到那里。",
   "passwordKey.waitingSignIn": "你的密码还打不开这些存储位置：{places}。退出登录后再重新登录一次，BombVault 就会把它添加到那里。",
-  "passwordKey.older": "旧密码也仍然可以打开这些存储位置，因为 BombVault 无法在那里删除任何内容：{places}。",
-  "passwordKey.removal": "你的密码可能仍然可以打开这些存储位置：{places}。BombVault 每小时都会尝试把它从那里移除。",
-  "passwordKey.add": "添加密码",
-  "passwordKey.unreached": "有的存储位置没有接受你的密码。请检查它们是否都能连接，然后重试。日志里写着出错的原因。",
   "tile.crypt.sceneAlt": "BombVault 把文件拆成数据包，并在每个包送往存储位置之前将其锁上。密钥留在你手里，放在恢复工具包中。",
   "tile.crypt.atHome": "在你这里",
   "tile.crypt.location": "存储位置",

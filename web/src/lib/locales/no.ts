@@ -287,10 +287,6 @@ const no: Partial<Translations> = {
 
   // Settings
   "settings.title": "Innstillinger",
-  "settings.encryptionPasswordWhere":
-    "Dette passordet skriver du aldri: BombVault utleder det fra APP_KEY ved hvert kall. Selve verdien står i gjenopprettingssettet ditt som det utledede restic-passordet, og det er den du trenger for å kjøre restic manuelt mot et arkiv.",
-  "settings.encryptionHint":
-    "Krypteringen låses per lager når det opprettes, så denne innstillingen avgjør bare hvordan et nytt lager lages. For et som alt finnes, leser BombVault modusen rett av lageret. Se siden Gjenoppretting. Å endre dette mot et eksisterende lager gjør bare at restic ikke får åpnet det.",
   "settings.pathsHint": "Relative understier under host-monteringens rot ({root}). Klikk på Bla gjennom for å navigere i mapper, eller skriv inn en sti direkte.",
   "settings.containersPath": "Kontainersti",
   "settings.vmsPath": "VM-sti",
@@ -463,6 +459,7 @@ const no: Partial<Translations> = {
   "startLock.opening": "Åpner innstillingene dine…",
   "startLock.wrong": "Dette er verken passordet eller en av gjenopprettingskodene.",
   "ownFiles.onLine": "Passordet ditt krypterer det BombVault lagrer på denne serveren: innstillinger, lagrede pålogginger, historikk og logger, containermaler, VM-sjekkpunkter og SSH-nøkkelen. Sikkerhetskopiene dine har sin egen bryter nedenfor.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Alle som kan åpne mappen til BombVault på denne serveren, kan lese innstillingene, lagrede pålogginger, historikk og logger, containermaler, VM-sjekkpunkter og SSH-nøkkelen. Angi et passord, så blir alt dette kryptert.",
   "ownFiles.signInLine": "Logg inn én gang med passordet ditt. Da krypterer BombVault innstillingene sine, lagrede pålogginger, historikk og logger, containermaler, VM-sjekkpunkter og SSH-nøkkelen.",
   "ownFiles.partly": "Ikke alt er kryptert",
@@ -4722,18 +4719,9 @@ const no: Partial<Translations> = {
   "tile.crypt.line": "Målet ser bare krypterte pakker. Bare du har nøkkelen, i gjenopprettingssettet ditt.",
   "tile.crypt.kitLine": "Gjenopprettingssettet ditt ligger under {page}.",
   "tile.crypt.toggle": "Krypter sikkerhetskopier",
-  "passwordKey.title": "Åpne sikkerhetskopier med passordet ditt",
-  "passwordKey.hint": "Hvis serveren din en dag er helt borte, holder det med passordet ditt for å åpne sikkerhetskopiene på en annen server, også uten gjenopprettingssettet. BombVault gir hvert mål en ekstra nøkkel til dette. Alle som kan kopiere et mål, kan prøve å gjette passordet, så velg et langt.",
-  "passwordKey.all": "Passordet ditt åpner alle målene.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Du har ikke noe passord ennå. Velg et under Innlogging, så åpner det sikkerhetskopiene dine også.",
-  "passwordKey.short": "Passordet ditt er for kort til å åpne sikkerhetskopiene dine. Bytt til et på minst 12 tegn.",
-  "passwordKey.adding": "BombVault legger til passordet ditt der akkurat nå: {places}.",
-  "passwordKey.waiting": "Passordet ditt åpner ikke disse målene ennå: {places}. Skriv det inn én gang, så legger BombVault det til der.",
   "passwordKey.waitingSignIn": "Passordet ditt åpner ikke disse målene ennå: {places}. Logg ut og inn igjen én gang, så legger BombVault det til der.",
-  "passwordKey.older": "Et eldre passord åpner også fortsatt disse målene, fordi BombVault ikke får slette noe der: {places}.",
-  "passwordKey.removal": "Passordet ditt åpner kanskje fortsatt disse målene: {places}. BombVault prøver hver time å fjerne det der.",
-  "passwordKey.add": "Legg til passord",
-  "passwordKey.unreached": "Ikke alle målene tok imot passordet ditt. Sjekk at alle kan nås, og prøv igjen. Loggen viser hva som gikk galt.",
   "tile.crypt.sceneAlt": "BombVault deler en fil i pakker og låser hver av dem før den sendes til målet. Nøkkelen blir hos deg i gjenopprettingssettet.",
   "tile.crypt.atHome": "Hos deg",
   "tile.crypt.location": "Mål",

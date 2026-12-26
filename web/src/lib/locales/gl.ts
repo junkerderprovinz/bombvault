@@ -362,9 +362,6 @@ const gl: Partial<Translations> = {
 
   // Settings
   "settings.title": "Configuración",
-  "settings.encryptionPasswordWhere":
-    "Esa contrasinal nunca a escribes: BombVault derívaa da APP_KEY en cada chamada. O valor está no teu kit de recuperación, como contrasinal restic derivada, e é o que precisas para executar restic a man contra un repositorio.",
-  "settings.encryptionHint": "O cifrado fíxase por repositorio ao crealo, así que este axuste só decide como se fai un repositorio novo. Para un que xa existe, BombVault le o modo do propio repositorio. Mira a páxina de Restauración. Cambialo fronte a un repositorio existente só impide que restic o abra.",
 
   // Encryption-key recovery kit
   "recovery.title": "Kit de recuperación",
@@ -1636,6 +1633,7 @@ const gl: Partial<Translations> = {
   "startLock.opening": "Abrindo os teus axustes…",
   "startLock.wrong": "Isto non é nin o contrasinal nin un dos códigos de recuperación.",
   "ownFiles.onLine": "O teu contrasinal cifra o que BombVault garda neste servidor: os axustes, os inicios de sesión gardados, o historial e os rexistros, os modelos de contedores, os puntos de control das VM e a chave SSH. As túas copias teñen o seu propio interruptor máis abaixo.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Calquera que poida abrir o cartafol de BombVault neste servidor pode ler os seus axustes, os inicios de sesión gardados, o historial e os rexistros, os modelos de contedores, os puntos de control das VM e a chave SSH. Pon un contrasinal e todo iso quedará cifrado.",
   "ownFiles.signInLine": "Inicia sesión unha vez co teu contrasinal. Despois BombVault cifrará os seus axustes, os inicios de sesión gardados, o historial e os rexistros, os modelos de contedores, os puntos de control das VM e a chave SSH.",
   "ownFiles.partly": "Non todo está cifrado",
@@ -4732,18 +4730,9 @@ const gl: Partial<Translations> = {
   "tile.crypt.line": "O destino só ve paquetes cifrados. A clave só a tes ti, no kit de recuperación.",
   "tile.crypt.kitLine": "O teu kit de recuperación está en «{page}».",
   "tile.crypt.toggle": "Cifrar as copias",
-  "passwordKey.title": "Abrir as copias co teu contrasinal",
-  "passwordKey.hint": "Se algún día quedas sen o teu servidor, o teu contrasinal abonda para abrir as súas copias noutro, mesmo sen o kit de recuperación. Para iso BombVault dá a cada destino unha segunda chave. Quen poida copiar un destino podería tentar adiviñar o contrasinal, así que escolle un longo.",
-  "passwordKey.all": "O teu contrasinal abre todos os destinos.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Aínda non puxeches un contrasinal. Pon un en Inicio de sesión e tamén abrirá as túas copias.",
-  "passwordKey.short": "O teu contrasinal é curto de máis para abrir as túas copias. Cámbiao por un de polo menos 12 caracteres.",
-  "passwordKey.adding": "BombVault está engadindo alí o teu contrasinal agora mesmo: {places}.",
-  "passwordKey.waiting": "O teu contrasinal aínda non abre estes destinos: {places}. Escríbeo unha vez e BombVault engadirao alí.",
   "passwordKey.waitingSignIn": "O teu contrasinal aínda non abre estes destinos: {places}. Pecha a sesión e volve entrar unha vez, e BombVault engadirao alí.",
-  "passwordKey.older": "Un contrasinal anterior tamén segue abrindo estes destinos, porque non deixan que BombVault elimine nada: {places}.",
-  "passwordKey.removal": "Pode que o teu contrasinal aínda abra estes destinos: {places}. BombVault tenta cada hora quitalo de alí.",
-  "passwordKey.add": "Engadir contrasinal",
-  "passwordKey.unreached": "Non todos os destinos aceptaron o teu contrasinal. Comproba que se poida acceder a eles e téntao de novo. O rexistro di por que.",
   "tile.crypt.sceneAlt": "BombVault divide un ficheiro en paquetes e pecha cada un antes de que viaxe ao destino. A clave queda contigo, no kit de recuperación.",
   "tile.crypt.atHome": "Contigo",
   "tile.crypt.location": "Destino",

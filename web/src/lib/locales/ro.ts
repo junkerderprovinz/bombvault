@@ -287,10 +287,6 @@ const ro: Partial<Translations> = {
 
   // Settings
   "settings.title": "Setări",
-  "settings.encryptionPasswordWhere":
-    "Parola aceasta nu o tastezi niciodată: BombVault o derivă din APP_KEY la fiecare apel. Valoarea în sine este în kitul tău de recuperare, ca parolă restic derivată, și exact ea îți trebuie ca să rulezi restic manual pe un depozit.",
-  "settings.encryptionHint":
-    "Criptarea este fixată pentru fiecare depozit la crearea lui, deci această setare decide doar pentru un depozit nou. Pentru unul care există deja, BombVault citește modul chiar de pe depozit. Vezi pagina Restaurare. Schimbarea ei în dreptul unui depozit existent doar împiedică restic să îl deschidă.",
   "settings.pathsHint": "Subcăi relative sub rădăcina montării gazdei ({root}). Apasă pe Răsfoiește pentru a naviga prin directoare, sau introdu o cale direct.",
   "settings.containersPath": "Cale containere",
   "settings.vmsPath": "Cale VM-uri",
@@ -463,6 +459,7 @@ const ro: Partial<Translations> = {
   "startLock.opening": "Se deschid setările tale…",
   "startLock.wrong": "Aceasta nu este nici parola, nici unul dintre codurile de recuperare.",
   "ownFiles.onLine": "Parola ta criptează ce păstrează BombVault pe acest server: setările, datele de conectare salvate, istoricul și jurnalele, șabloanele de containere, checkpointurile VM și cheia SSH. Copiile tale de rezervă au propriul comutator mai jos.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Oricine poate deschide dosarul BombVault de pe acest server îi poate citi setările, datele de conectare salvate, istoricul și jurnalele, șabloanele de containere, checkpointurile VM și cheia SSH. Setează o parolă și toate acestea vor fi criptate.",
   "ownFiles.signInLine": "Conectează-te o dată cu parola ta. Apoi BombVault își criptează setările, datele de conectare salvate, istoricul și jurnalele, șabloanele de containere, checkpointurile VM și cheia SSH.",
   "ownFiles.partly": "Nu totul este criptat",
@@ -4722,18 +4719,9 @@ const ro: Partial<Translations> = {
   "tile.crypt.line": "Destinația vede doar pachete criptate. Cheia o ai numai tu, în kitul tău de recuperare.",
   "tile.crypt.kitLine": "Kitul tău de recuperare se află la „{page}”.",
   "tile.crypt.toggle": "Criptează copiile de rezervă",
-  "passwordKey.title": "Deschide copiile de rezervă cu parola ta",
-  "passwordKey.hint": "Dacă într-o zi rămâi fără server, parola ta e de ajuns ca să-i deschizi copiile de rezervă pe altul, chiar și fără kitul de recuperare. Pentru asta, BombVault adaugă fiecărei destinații o a doua cheie. Oricine poate copia o destinație ar putea încerca să ghicească parola, așa că alege una lungă.",
-  "passwordKey.all": "Parola ta deschide toate destinațiile.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Încă nu ai o parolă. Setează una la „Conectare” și îți va deschide și copiile de rezervă.",
-  "passwordKey.short": "Parola ta e prea scurtă ca să deschidă copiile de rezervă. Schimb-o cu una de cel puțin 12 caractere.",
-  "passwordKey.adding": "BombVault adaugă chiar acum parola ta acolo: {places}.",
-  "passwordKey.waiting": "Parola ta nu deschide încă aceste destinații: {places}. Introdu-o o dată, iar BombVault o adaugă acolo.",
   "passwordKey.waitingSignIn": "Parola ta nu deschide încă aceste destinații: {places}. Deconectează-te și conectează-te din nou o dată, iar BombVault o adaugă acolo.",
-  "passwordKey.older": "Și o parolă mai veche deschide încă aceste destinații, pentru că BombVault nu are voie să șteargă nimic acolo: {places}.",
-  "passwordKey.removal": "Parola ta s-ar putea să deschidă încă aceste destinații: {places}. BombVault încearcă în fiecare oră să o elimine de acolo.",
-  "passwordKey.add": "Adaugă parola",
-  "passwordKey.unreached": "Nu toate destinațiile ți-au acceptat parola. Verifică dacă toate sunt accesibile, apoi încearcă din nou. În jurnal scrie ce nu a mers.",
   "tile.crypt.sceneAlt": "BombVault împarte un fișier în pachete și încuie fiecare pachet înainte de a pleca spre destinație. Cheia rămâne la tine, în kitul de recuperare.",
   "tile.crypt.atHome": "La tine",
   "tile.crypt.location": "Destinație",

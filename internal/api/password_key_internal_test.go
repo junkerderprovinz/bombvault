@@ -4,13 +4,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"maps"
 	"net/http"
-	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -309,35 +307,34 @@ func (f *passwordKeyFixture) keys(repo string) []restic.Key {
 	return keys
 }
 
-// card is what the encryption card reads about the login password.
-func (f *passwordKeyFixture) card() (on, tooShort bool, places map[string]string) {
+// waits are the places the encryption card asks a sign-in for.
+func (f *passwordKeyFixture) waits() []string {
 	f.t.Helper()
 	code, out := f.do(f.t, http.MethodGet, "/api/encryption", nil)
-	if code != http.StatusOK || out["ok"] != true {
+	list, ok := out["passwordWaits"].([]any)
+	if code != http.StatusOK || !ok {
 		f.t.Fatalf("the encryption card: %d %v", code, out)
 	}
-	return readCard(f.t, out)
+	waits := []string{}
+	for _, name := range list {
+		waits = append(waits, name.(string))
+	}
+	return waits
 }
 
-func readCard(t *testing.T, out map[string]any) (on, tooShort bool, places map[string]string) {
-	t.Helper()
-	view, _ := out["passwordKey"].(map[string]any)
-	list, ok := view["places"].([]any)
-	if !ok {
-		t.Fatalf("the card names no places: %v", out)
-	}
-	places = map[string]string{}
-	for _, p := range list {
-		place, _ := p.(map[string]any)
-		places[place["location"].(string)] = place["state"].(string)
-	}
-	return view["on"] == true, view["tooShort"] == true, places
-}
-
-func (f *passwordKeyFixture) wantPlaces(want map[string]string) {
+// wantKeys compares what is stored about the password's key per repository.
+func (f *passwordKeyFixture) wantKeys(want map[string]string) {
 	f.t.Helper()
-	if _, _, got := f.card(); !maps.Equal(got, want) {
-		f.t.Fatalf("the card shows %v, want %v", got, want)
+	rows, err := f.st.PasswordKeys()
+	if err != nil {
+		f.t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, row := range rows {
+		got[row.Repo] = row.State
+	}
+	if !maps.Equal(got, want) {
+		f.t.Fatalf("the keys are %v, want %v", got, want)
 	}
 }
 
@@ -360,10 +357,7 @@ func TestTheLoginPasswordAloneOpensABackupAndYieldsBothKeys(t *testing.T) {
 			t.Fatal("a key's user names APP_KEY in the clear")
 		}
 	}
-	on, tooShort, places := f.card()
-	if !on || tooShort || places["backups"] != "held" {
-		t.Fatalf("on %v, too short %v, places %v", on, tooShort, places)
-	}
+	f.wantKeys(map[string]string{f.repo: store.PasswordKeyHeld})
 }
 
 func TestThePasswordLeadsToAnAdoptedBackupKeyAndToTheOwnAppKey(t *testing.T) {
@@ -401,7 +395,7 @@ func TestAKeyAnotherPassLeftInPlaceIsFoundRatherThanAddedAgain(t *testing.T) {
 	if after := f.keys(f.repo); len(after) != len(before) {
 		t.Fatalf("%d keys, there were %d", len(after), len(before))
 	}
-	f.wantPlaces(map[string]string{"backups": "held"})
+	f.wantKeys(map[string]string{f.repo: store.PasswordKeyHeld})
 }
 
 func TestANewPasswordReplacesTheKeyOfTheLastAndNoOther(t *testing.T) {
@@ -451,62 +445,52 @@ func TestAPasswordTypedWithSpacesAroundItOpensTheBackupWithoutThem(t *testing.T)
 	}
 }
 
-func TestAnUnreachablePlaceWaitsAndIsCaughtUpWithThePassword(t *testing.T) {
+func TestAnUnreachablePlaceTakesThePasswordOnceItAnswers(t *testing.T) {
 	f, _ := newPasswordKeyFixture(t)
 	f.set(func(s *store.Settings) { s.FlashEnabled, s.FlashPath = true, "elsewhere/flash" })
 	flash := f.makeRepo("flash")
 	f.engine.cutOff(flash, true)
 	f.change(testPassword, longPassword)
-	f.wantPlaces(map[string]string{"backups": "held", "elsewhere": "waiting"})
+	f.wantKeys(map[string]string{f.repo: store.PasswordKeyHeld})
+	if waits := f.waits(); len(waits) != 0 {
+		t.Fatalf("the card asks for a sign-in at %v while the password is known", waits)
+	}
 
 	f.engine.cutOff(flash, false)
-	code, out := f.do(t, http.MethodPost, "/api/encryption/password-key", map[string]string{"password": longPassword})
-	if code != http.StatusOK || out["ok"] != true {
-		t.Fatalf("catch up: %d %v", code, out)
-	}
-	if _, _, places := readCard(t, out); places["elsewhere"] != "held" {
-		t.Fatalf("the answer shows %v", places)
-	}
+	f.svc.tidyPasswordKeys(context.Background())
 	if !f.opens(flash, longPassword) {
 		t.Fatal("the place that was out of reach does not open with the password")
 	}
 }
 
-func TestAWrongPasswordCatchesNothingUp(t *testing.T) {
+func TestAPlaceMissedBeforeARestartWaitsForTheNextSignIn(t *testing.T) {
 	f, _ := newPasswordKeyFixture(t)
-	code, out := f.do(t, http.MethodPost, "/api/encryption/password-key", map[string]string{"password": longPassword})
-	f.svc.passwordKeyWork.Wait()
-	if code != http.StatusUnauthorized || out["error"] != "wrongPassword" {
-		t.Fatalf("a wrong password: %d %v", code, out)
+	f.set(func(s *store.Settings) { s.FlashEnabled, s.FlashPath = true, "elsewhere/flash" })
+	flash := f.makeRepo("flash")
+	f.engine.cutOff(flash, true)
+	f.change(testPassword, longPassword)
+	f.engine.cutOff(flash, false)
+	f.svc.heardPassword.Store(nil)
+	f.svc.tidyPasswordKeys(context.Background())
+	if waits := f.waits(); !slices.Equal(waits, []string{"elsewhere"}) {
+		t.Fatalf("the card names %v, want the place that was missed", waits)
 	}
-	if f.opens(f.repo, longPassword) {
-		t.Fatal("a password that is not the login's opens the repository")
+	f.signIn(longPassword)
+	if waits := f.waits(); len(waits) != 0 || !f.opens(flash, longPassword) {
+		t.Fatalf("after the sign-in the card names %v", waits)
 	}
 }
 
-func TestWithoutALoginPasswordThereIsNothingToCatchUpWith(t *testing.T) {
-	f, _ := newPasswordKeyFixture(t)
-	removePasswordOn(t, f.router, f.session, testPassword)
-	code, out := f.do(t, http.MethodPost, "/api/encryption/password-key", map[string]string{"password": longPassword})
-	if code != http.StatusConflict || out["code"] != "encryption-needs-password" {
-		t.Fatalf("without a password: %d %v", code, out)
-	}
-}
-
-func TestAShortPasswordOpensNoBackupAndTakesTheKeyOfTheLongOneAway(t *testing.T) {
+func TestAShortPasswordOpensTheBackupsInPlaceOfTheLongOneBeforeIt(t *testing.T) {
 	f, _ := newPasswordKeyFixture(t)
 	f.change(testPassword, longPassword)
-	f.change(longPassword, "  eleven char  ")
-	if on, tooShort, places := f.card(); !on || !tooShort || len(places) != 0 {
-		t.Fatalf("on %v, too short %v, places %v", on, tooShort, places)
+	f.change(longPassword, " 1234 ")
+	f.wantKeys(map[string]string{f.repo: store.PasswordKeyHeld})
+	if !f.opens(f.repo, "1234") {
+		t.Fatal("a password of four characters does not open the repository")
 	}
-	if f.opens(f.repo, longPassword) || f.opens(f.repo, "eleven char") {
-		t.Fatal("the repository still opens with a login password")
-	}
-
-	f.change("  eleven char  ", otherPassword)
-	if _, tooShort, places := f.card(); tooShort || places["backups"] != "held" {
-		t.Fatalf("after a long one: too short %v, places %v", tooShort, places)
+	if f.opens(f.repo, longPassword) {
+		t.Fatal("the password before it still opens the repository")
 	}
 }
 
@@ -522,70 +506,20 @@ func TestRemovingThePasswordRemovesItsKeysAsSoonAsAPlaceAnswers(t *testing.T) {
 	if f.opens(f.repo, longPassword) {
 		t.Fatal("the removed password still opens a repository in reach")
 	}
-	f.wantPlaces(map[string]string{"elsewhere": "removal"})
+	f.wantKeys(map[string]string{flash: store.PasswordKeyUnsettled})
 
 	f.engine.cutOff(flash, false)
 	f.svc.tidyPasswordKeys(context.Background())
 	if f.opens(flash, longPassword) {
 		t.Fatal("the removed password still opens the repository that came back")
 	}
-	f.wantPlaces(map[string]string{})
-}
-
-func TestSwitchedOffThePasswordOpensNoBackup(t *testing.T) {
-	f, _ := newPasswordKeyFixture(t)
-	f.change(testPassword, longPassword)
-	save := func(on any) {
-		t.Helper()
-		_, m := f.do(t, http.MethodGet, "/api/settings", nil)
-		settings, _ := m["settings"].(map[string]any)
-		delete(settings, "passwordOpensBackups")
-		if on != nil {
-			settings["passwordOpensBackups"] = on
-		}
-		if code, out := f.do(t, http.MethodPut, "/api/settings", settings); code != http.StatusOK || out["ok"] != true {
-			t.Fatalf("save the settings: %d %v", code, out)
-		}
-		f.svc.passwordKeyWork.Wait()
-	}
-
-	save(false)
-	if on, _, places := f.card(); on || len(places) != 0 || f.opens(f.repo, longPassword) {
-		t.Fatalf("switched off: on %v, places %v", on, places)
-	}
-	save(nil)
-	if on, _, _ := f.card(); on {
-		t.Fatal("a page that does not know the switch turned it on")
-	}
-	f.signIn(longPassword)
-	if f.opens(f.repo, longPassword) {
-		t.Fatal("a sign-in added the key while the switch is off")
-	}
-
-	save(true)
-	f.wantPlaces(map[string]string{"backups": "waiting"})
-	f.signIn(longPassword)
-	f.wantPlaces(map[string]string{"backups": "held"})
-}
-
-func TestTheCardSaysWhileKeysAreBeingAdded(t *testing.T) {
-	f, _ := newPasswordKeyFixture(t)
-	busy := func() bool {
-		_, out := f.do(t, http.MethodGet, "/api/encryption", nil)
-		return out["passwordKey"].(map[string]any)["busy"] == true
-	}
-	adding := false
-	f.engine.beforeAdd = func() { adding = busy() }
-	f.change(testPassword, longPassword)
-	if !adding || busy() {
-		t.Fatal("the card is busy at the wrong time")
-	}
+	f.wantKeys(map[string]string{})
 }
 
 func TestANodeOffersNoPasswordForItsBackups(t *testing.T) {
 	f, _ := newPasswordKeyFixture(t)
 	f.h.cfg.Mode = config.ModeNode
-	if _, out := f.do(t, http.MethodGet, "/api/encryption", nil); out["ok"] != true || out["passwordKey"] != nil {
+	if _, out := f.do(t, http.MethodGet, "/api/encryption", nil); out["ok"] != true || out["passwordWaits"] != nil {
 		t.Fatalf("the card of a node: %v", out)
 	}
 }
@@ -599,20 +533,20 @@ func TestASharedRepositoryGetsNoPasswordKey(t *testing.T) {
 	if f.opens(f.repo, longPassword) {
 		t.Fatal("the login password opens a repository shared with other servers")
 	}
-	f.wantPlaces(map[string]string{})
+	f.wantKeys(map[string]string{})
 }
 
 func TestARepositoryThatDoesNotExistYetIsNotCreatedForThePassword(t *testing.T) {
 	f, _ := newPasswordKeyFixture(t)
 	f.set(func(s *store.Settings) { s.FlashEnabled, s.FlashPath = true, "elsewhere/flash" })
 	f.change(testPassword, longPassword)
-	f.wantPlaces(map[string]string{"backups": "held"})
+	f.wantKeys(map[string]string{f.repo: store.PasswordKeyHeld})
 	if _, err := os.Stat(filepath.Join(f.svc.cfg.HostMountRoot, "elsewhere")); !os.IsNotExist(err) {
 		t.Fatalf("the folder of the repository: %v", err)
 	}
 }
 
-func TestARepositoryMadeAnewWaitsForThePasswordAgain(t *testing.T) {
+func TestARepositoryMadeAnewTakesThePasswordByItself(t *testing.T) {
 	f, fake := newPasswordKeyFixture(t)
 	f.change(testPassword, longPassword)
 	if err := os.RemoveAll(filepath.FromSlash(f.repo)); err != nil {
@@ -623,8 +557,7 @@ func TestARepositoryMadeAnewWaitsForThePasswordAgain(t *testing.T) {
 	}
 	delete(fake.repos, f.repo)
 	f.makeRepo("files")
-	f.wantPlaces(map[string]string{"backups": "waiting"})
-	f.signIn(longPassword)
+	f.svc.tidyPasswordKeys(context.Background())
 	if !f.opens(f.repo, longPassword) {
 		t.Fatal("the password does not open the repository made anew")
 	}
@@ -650,17 +583,17 @@ func (f *passwordKeyFixture) restServerTarget() string {
 	return target.Repo
 }
 
-func TestAnAppendOnlyLocationKeepsTheOlderPasswordAndSaysSo(t *testing.T) {
+func TestAnAppendOnlyLocationKeepsTheOlderPassword(t *testing.T) {
 	f := newResticPasswordKeyFixture(t)
 	repo := f.restServerTarget()
 	f.change(testPassword, longPassword)
-	f.wantPlaces(map[string]string{"backups": "held", "Vault": "held"})
+	f.wantKeys(map[string]string{f.repo: store.PasswordKeyHeld, repo: store.PasswordKeyHeld})
 
 	f.change(longPassword, otherPassword)
 	if !f.opens(repo, longPassword) || !f.opens(repo, otherPassword) {
 		t.Fatal("an append-only location opens with the old and the new password")
 	}
-	f.wantPlaces(map[string]string{"backups": "held", "Vault": "older"})
+	f.wantKeys(map[string]string{f.repo: store.PasswordKeyHeld, repo: store.PasswordKeyOlder})
 	before := f.engine.asked()
 	f.signIn(otherPassword)
 	if got := f.engine.asked() - before; got != 0 {
@@ -669,10 +602,10 @@ func TestAnAppendOnlyLocationKeepsTheOlderPasswordAndSaysSo(t *testing.T) {
 
 	removePasswordOn(t, f.router, f.session, otherPassword)
 	f.svc.passwordKeyWork.Wait()
-	f.wantPlaces(map[string]string{"Vault": "older"})
+	f.wantKeys(map[string]string{repo: store.PasswordKeyOlder})
 }
 
-func TestAServerThatRefusesToDeleteWithoutBeingMarkedSoSaysSoToo(t *testing.T) {
+func TestAnOlderPasswordGoesOnceTheServerLetsGoOfIt(t *testing.T) {
 	f, fake := newPasswordKeyFixture(t)
 	fake.keeps[f.repo] = true
 	f.change(testPassword, longPassword)
@@ -680,14 +613,14 @@ func TestAServerThatRefusesToDeleteWithoutBeingMarkedSoSaysSoToo(t *testing.T) {
 	if !f.opens(f.repo, longPassword) || !f.opens(f.repo, otherPassword) {
 		t.Fatal("the location opens with the old and the new password")
 	}
-	f.wantPlaces(map[string]string{"backups": "older"})
+	f.wantKeys(map[string]string{f.repo: store.PasswordKeyOlder})
 
 	fake.keeps[f.repo] = false
 	f.svc.tidyPasswordKeys(context.Background())
 	if f.opens(f.repo, longPassword) || !f.opens(f.repo, otherPassword) {
 		t.Fatal("once the server lets go, the new password alone opens the location")
 	}
-	f.wantPlaces(map[string]string{"backups": "held"})
+	f.wantKeys(map[string]string{f.repo: store.PasswordKeyHeld})
 }
 
 func TestARepositoryWithAlmostAsManyKeysAsResticTriesGetsNoFurtherOne(t *testing.T) {
@@ -699,7 +632,7 @@ func TestARepositoryWithAlmostAsManyKeysAsResticTriesGetsNoFurtherOne(t *testing
 	if got := len(f.keys(f.repo)); got != maxRepoKeys {
 		t.Fatalf("%d keys, want %d", got, maxRepoKeys)
 	}
-	f.wantPlaces(map[string]string{"backups": "waiting"})
+	f.wantKeys(map[string]string{f.repo: store.PasswordKeyUnsettled})
 }
 
 func TestTheCardShowsNoCredentials(t *testing.T) {
@@ -711,42 +644,10 @@ func TestTheCardShowsNoCredentials(t *testing.T) {
 	}
 	f.engine.cutOff(remote, true)
 	f.change(testPassword, longPassword)
-	_, _, places := f.card()
-	if len(places) != 2 {
-		t.Fatalf("the card shows %v, want both places", places)
-	}
-	for name := range places {
-		if strings.Contains(name, "hidden") {
-			t.Fatalf("the card names a password: %q", name)
-		}
-	}
-}
-
-func TestWithTheSignInOffAStrangerCatchesNothingUp(t *testing.T) {
-	f, _ := newPasswordKeyFixture(t)
-	signInOff(t, f.instance)
-	f.session = ""
-	if code, out := f.do(t, http.MethodPost, "/api/encryption/password-key", map[string]string{"password": "a guess that is long"}); code != http.StatusUnauthorized || out["error"] != "wrongPassword" {
-		t.Fatalf("a guess: %d %v", code, out)
-	}
-	if code, out := f.do(t, http.MethodPost, "/api/encryption/password-key", map[string]string{}); code != http.StatusForbidden || out["code"] != codeSignInOff {
-		t.Fatalf("no password: %d %v", code, out)
-	}
-}
-
-func TestAPasswordWithTwoFactorIsTakenFromTheSignInAlone(t *testing.T) {
-	o := newOldInstall(t, strings.Repeat("c4", 32))
-	_, router := o.open(t)
-	session := signInWithCode(t, router, o)
-	r := httptest.NewRequest(http.MethodPost, "/api/encryption/password-key", strings.NewReader(`{"password":"no matter what is typed"}`))
-	r.Host = "localhost"
-	r.Header.Set("Content-Type", "application/json")
-	r.Header.Set("Sec-Fetch-Site", "same-origin")
-	r.AddCookie(sessionCookieFor(session))
-	w := httptest.NewRecorder()
-	router.ServeHTTP(w, r)
-	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), `"passwordKey"`) {
-		t.Fatalf("right after signing in: %d %s", w.Code, w.Body)
+	f.svc.heardPassword.Store(nil)
+	waits := f.waits()
+	if len(waits) != 1 || strings.Contains(waits[0], "hidden") {
+		t.Fatalf("the card names %q, want the one place without its password", waits)
 	}
 }
 
@@ -931,36 +832,5 @@ func TestTooCostlyALockIsNotOpened(t *testing.T) {
 	started := time.Now()
 	if _, ok := unlockServerKeys(passwordKeyUser+base64.StdEncoding.EncodeToString(costly.Bytes()), longPassword); ok || time.Since(started) > 5*time.Second {
 		t.Fatal("a lock that takes minutes to open was tried")
-	}
-}
-
-func TestTheSwitchForThePasswordTravelsWithTheSettingsFile(t *testing.T) {
-	src, srcStore := newPortableHandler(t, appKeyA)
-	seedSource(t, src, srcStore)
-	if s, err := srcStore.GetSettings(); err != nil || !s.PasswordOpensBackups {
-		t.Fatalf("a new install has it switched off: %v", err)
-	}
-	if _, err := srcStore.MutateSettings(func(s *store.Settings) error { s.PasswordOpensBackups = false; return nil }); err != nil {
-		t.Fatal(err)
-	}
-	body, _ := doExport(t, src, "")
-	var older map[string]any
-	if err := json.Unmarshal(body, &older); err != nil {
-		t.Fatal(err)
-	}
-	delete(older["settings"].(map[string]any), "passwordOpensBackups")
-	withoutIt, err := json.Marshal(older)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	dst, dstStore := newPortableHandler(t, appKeyB)
-	for _, file := range [][]byte{body, withoutIt} {
-		if env := doImport(t, dst, file, "?apply=true"); env["ok"] != true {
-			t.Fatalf("import = %v", env)
-		}
-		if s, err := dstStore.GetSettings(); err != nil || s.PasswordOpensBackups {
-			t.Fatalf("after the import the password opens backups: %v, %v", s.PasswordOpensBackups, err)
-		}
 	}
 }

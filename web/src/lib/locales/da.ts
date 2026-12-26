@@ -288,10 +288,6 @@ const da: Partial<Translations> = {
 
   // Settings
   "settings.title": "Indstillinger",
-  "settings.encryptionPasswordWhere":
-    "Den adgangskode skriver du aldrig: BombVault udleder den af APP_KEY ved hvert kald. Selve værdien står i dit gendannelsessæt som den udledte restic-adgangskode, og det er den, du skal bruge for at køre restic manuelt mod et arkiv.",
-  "settings.encryptionHint":
-    "Krypteringen ligger fast pr. arkiv, når det oprettes, så denne indstilling afgør kun, hvordan et nyt arkiv laves. For et arkiv, der allerede findes, læser BombVault tilstanden af selve arkivet. Se siden Gendannelse. At ændre dette over for et eksisterende arkiv gør blot, at restic ikke kan åbne det.",
   "settings.pathsHint": "Relative understier under host-monteringsroden ({root}). Klik på Gennemse for at navigere i mapper, eller indtast en sti direkte.",
   "settings.containersPath": "Containers-sti",
   "settings.vmsPath": "VM-sti",
@@ -466,6 +462,7 @@ const da: Partial<Translations> = {
   "startLock.opening": "Dine indstillinger åbnes…",
   "startLock.wrong": "Det er hverken adgangskoden eller en af gendannelseskoderne.",
   "ownFiles.onLine": "Din adgangskode krypterer det, BombVault gemmer på denne server: indstillinger, gemte logins, historik og logfiler, containerskabeloner, VM-checkpoints og SSH-nøglen. Dine sikkerhedskopier har deres egen kontakt nedenfor.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Alle, der kan åbne BombVaults mappe på denne server, kan læse indstillinger, gemte logins, historik og logfiler, containerskabeloner, VM-checkpoints og SSH-nøglen. Sæt en adgangskode, så bliver det hele krypteret.",
   "ownFiles.signInLine": "Log ind én gang med din adgangskode. Derefter krypterer BombVault sine indstillinger, gemte logins, historik og logfiler, containerskabeloner, VM-checkpoints og SSH-nøglen.",
   "ownFiles.partly": "Ikke alt er krypteret",
@@ -4722,18 +4719,9 @@ const da: Partial<Translations> = {
   "tile.crypt.line": "Destinationen ser kun krypterede pakker. Nøglen har kun du, i dit gendannelseskit.",
   "tile.crypt.kitLine": "Dit gendannelseskit ligger under {page}.",
   "tile.crypt.toggle": "Kryptér sikkerhedskopier",
-  "passwordKey.title": "Åbn sikkerhedskopier med din adgangskode",
-  "passwordKey.hint": "Hvis din server en dag er helt væk, er din adgangskode nok til at åbne dens sikkerhedskopier på en anden, også uden gendannelseskittet. Derfor giver BombVault hver destination en ekstra nøgle. Alle, der kan kopiere en destination, kan prøve at gætte adgangskoden, så vælg en lang.",
-  "passwordKey.all": "Din adgangskode åbner alle destinationer.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Du har ikke sat en adgangskode endnu. Sæt en under Login, så åbner den også dine sikkerhedskopier.",
-  "passwordKey.short": "Din adgangskode er for kort til at åbne dine sikkerhedskopier. Skift til en på mindst 12 tegn.",
-  "passwordKey.adding": "BombVault tilføjer din adgangskode der lige nu: {places}.",
-  "passwordKey.waiting": "Din adgangskode åbner endnu ikke disse destinationer: {places}. Indtast den én gang, så tilføjer BombVault den der.",
   "passwordKey.waitingSignIn": "Din adgangskode åbner endnu ikke disse destinationer: {places}. Log ud og ind igen én gang, så tilføjer BombVault den der.",
-  "passwordKey.older": "En ældre adgangskode åbner også stadig disse destinationer, fordi BombVault ikke må slette noget der: {places}.",
-  "passwordKey.removal": "Din adgangskode åbner måske stadig disse destinationer: {places}. BombVault prøver hver time at fjerne den derfra.",
-  "passwordKey.add": "Tilføj adgangskode",
-  "passwordKey.unreached": "Ikke alle destinationer tog imod din adgangskode. Tjek, at de kan nås, og prøv igen. Årsagen står i loggen.",
   "tile.crypt.sceneAlt": "BombVault deler en fil i pakker og låser hver enkelt, før den sendes til destinationen. Nøglen bliver hos dig i gendannelseskittet.",
   "tile.crypt.atHome": "Hos dig",
   "tile.crypt.location": "Destination",

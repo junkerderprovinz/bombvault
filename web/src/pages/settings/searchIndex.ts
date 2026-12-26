@@ -379,11 +379,10 @@ export const SETTINGS_INDEX: Record<SettingsPageId, SearchCard[]> = {
       hint: "kit.encryptionHint",
       rows: [
         { key: "kit.recoveryCodes", hint: "kit.recoveryCodesHint" },
-        { key: "tile.crypt.toggle", hint: "settings.encryptionHint" },
-        { key: "passwordKey.title", hint: "passwordKey.hint" },
+        { key: "tile.crypt.toggle", hint: "tile.crypt.toggleHint" },
         { key: "recovery.title", hint: "recovery.rowHint" },
       ],
-      body: ["settings.encryptionPasswordWhere", "tile.crypt.line"],
+      body: ["tile.crypt.line"],
     },
   ],
 

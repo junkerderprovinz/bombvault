@@ -108,7 +108,7 @@ func (h *Handler) passwordGone(ctx context.Context, account string) error {
 	if err == nil && acc.Password {
 		return nil
 	}
-	h.svc.removeUnwantedPasswordKeys()
+	h.svc.forgetLoginPassword()
 	if err := h.svc.unlockExportsOf(account); err != nil {
 		return err
 	}

@@ -287,10 +287,6 @@ const pt: Partial<Translations> = {
 
   // Settings
   "settings.title": "Definições",
-  "settings.encryptionPasswordWhere":
-    "Nunca escreves essa palavra-passe: o BombVault deriva-a da APP_KEY em cada chamada. O valor está no teu kit de recuperação, como palavra-passe restic derivada, e é o que precisas para correr o restic à mão sobre um repositório.",
-  "settings.encryptionHint":
-    "A cifra é fixada por repositório no momento da criação, por isso esta definição só decide como se cria um repositório novo. Para um que já existe, o BombVault lê o modo do próprio repositório. Vê a página de Restauração. Alterá-la contra um repositório existente apenas impede o restic de o abrir.",
   "settings.pathsHint": "Subcaminhos relativos sob a raiz do mount do host ({root}). Clica em Procurar para navegar pelos diretórios ou digita um caminho diretamente.",
   "settings.containersPath": "Caminho dos containers",
   "settings.vmsPath": "Caminho das VMs",
@@ -463,6 +459,7 @@ const pt: Partial<Translations> = {
   "startLock.opening": "A abrir as tuas definições…",
   "startLock.wrong": "Isto não é a palavra-passe nem um dos códigos de recuperação.",
   "ownFiles.onLine": "A tua palavra-passe encripta o que o BombVault guarda neste servidor: as definições, os inícios de sessão guardados, o histórico e os registos, os modelos de contentores, os checkpoints das VM e a chave SSH. Os teus backups têm um interruptor próprio mais abaixo.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Qualquer pessoa que consiga abrir a pasta do BombVault neste servidor pode ler as definições, os inícios de sessão guardados, o histórico e os registos, os modelos de contentores, os checkpoints das VM e a chave SSH. Define uma palavra-passe e tudo isso fica encriptado.",
   "ownFiles.signInLine": "Inicia sessão uma vez com a tua palavra-passe. Depois o BombVault encripta as suas definições, os inícios de sessão guardados, o histórico e os registos, os modelos de contentores, os checkpoints das VM e a chave SSH.",
   "ownFiles.partly": "Nem tudo está encriptado",
@@ -4722,18 +4719,9 @@ const pt: Partial<Translations> = {
   "tile.crypt.line": "O destino só vê pacotes encriptados. Só tu tens a chave, no teu kit de recuperação.",
   "tile.crypt.kitLine": "O teu kit de recuperação está em «{page}».",
   "tile.crypt.toggle": "Encriptar backups",
-  "passwordKey.title": "Abrir os backups com a tua palavra-passe",
-  "passwordKey.hint": "Se um dia ficares sem o servidor, a tua palavra-passe basta para abrir os backups dele noutro, mesmo sem o kit de recuperação. Para isso, o BombVault dá a cada destino uma segunda chave. Quem conseguir copiar um destino pode tentar adivinhar a palavra-passe, por isso escolhe uma longa.",
-  "passwordKey.all": "A tua palavra-passe abre todos os destinos.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Ainda não tens palavra-passe. Define uma em «Início de sessão» e ela também abre os teus backups.",
-  "passwordKey.short": "A tua palavra-passe é demasiado curta para abrir os teus backups. Muda para uma com pelo menos 12 caracteres.",
-  "passwordKey.adding": "O BombVault está a adicionar lá a tua palavra-passe neste momento: {places}.",
-  "passwordKey.waiting": "A tua palavra-passe ainda não abre estes destinos: {places}. Escreve-a uma vez e o BombVault adiciona-a lá.",
   "passwordKey.waitingSignIn": "A tua palavra-passe ainda não abre estes destinos: {places}. Termina a sessão e volta a entrar uma vez, e o BombVault adiciona-a lá.",
-  "passwordKey.older": "Uma palavra-passe mais antiga também ainda abre estes destinos, porque o BombVault não pode apagar nada neles: {places}.",
-  "passwordKey.removal": "A tua palavra-passe talvez ainda abra estes destinos: {places}. O BombVault tenta removê-la de lá a cada hora.",
-  "passwordKey.add": "Adicionar palavra-passe",
-  "passwordKey.unreached": "Nem todos os destinos aceitaram a tua palavra-passe. Vê se estão todos acessíveis e tenta outra vez. O registo diz o que correu mal.",
   "tile.crypt.sceneAlt": "O BombVault divide um ficheiro em pacotes e tranca cada um antes de seguir para o destino. A chave fica contigo, no kit de recuperação.",
   "tile.crypt.atHome": "Contigo",
   "tile.crypt.location": "Destino",

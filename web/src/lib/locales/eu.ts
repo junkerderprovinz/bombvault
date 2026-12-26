@@ -362,9 +362,6 @@ const eu: Partial<Translations> = {
 
   // Settings
   "settings.title": "Ezarpenak",
-  "settings.encryptionPasswordWhere":
-    "Pasahitz hori ez duzu inoiz idazten: BombVault-ek APP_KEY-tik eratortzen du dei bakoitzean. Balioa bera zure berreskurapen-kitean dago, eratorritako restic pasahitz gisa, eta hori behar duzu restic eskuz exekutatzeko biltegi baten aurka.",
-  "settings.encryptionHint": "Zifratzea biltegi bakoitzeko finkatzen da sortzean, beraz ezarpen honek biltegi berri bat nola sortzen den baino ez du erabakitzen. Dagoeneko dagoen batentzat, BombVault-ek modua biltegitik bertatik irakurtzen du. Ikus Berrezarpena orria. Hau dagoen biltegi baten aurka aldatzeak restic-ek ireki ez dezan eragiten du, besterik ez.",
 
   // Encryption-key recovery kit
   "recovery.title": "Berreskuratze-kita",
@@ -1636,6 +1633,7 @@ const eu: Partial<Translations> = {
   "startLock.opening": "Zure ezarpenak irekitzen…",
   "startLock.wrong": "Hau ez da pasahitza, ezta berreskuratze-kodeetako bat ere.",
   "ownFiles.onLine": "Zure pasahitzak BombVaultek zerbitzari honetan gordetzen duena zifratzen du: ezarpenak, gordetako saio-hasierak, historia eta erregistroak, edukiontzien txantiloiak, VMen kontrol-puntuak eta SSH gakoa. Zure babeskopiek beren etengailua dute beherago.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Zerbitzari honetan BombVaulten karpeta ireki dezakeen edonork irakur ditzake haren ezarpenak, gordetako saio-hasierak, historia eta erregistroak, edukiontzien txantiloiak, VMen kontrol-puntuak eta SSH gakoa. Ezarri pasahitz bat, eta hori guztia zifratuta geratuko da.",
   "ownFiles.signInLine": "Hasi saioa behin zure pasahitzarekin. Orduan BombVaultek bere ezarpenak, gordetako saio-hasierak, historia eta erregistroak, edukiontzien txantiloiak, VMen kontrol-puntuak eta SSH gakoa zifratuko ditu.",
   "ownFiles.partly": "Ez dago dena zifratuta",
@@ -4732,18 +4730,9 @@ const eu: Partial<Translations> = {
   "tile.crypt.line": "Helmugak zifratutako paketeak baino ez ditu ikusten. Gakoa zuk bakarrik duzu, berreskuratze-kitean.",
   "tile.crypt.kitLine": "Zure berreskuratze-kita hemen dago: {page}.",
   "tile.crypt.toggle": "Zifratu babeskopiak",
-  "passwordKey.title": "Ireki babeskopiak zure pasahitzarekin",
-  "passwordKey.hint": "Zure zerbitzaria inoiz galtzen bada, zure pasahitza nahikoa da haren babeskopiak beste batean irekitzeko, baita berreskuratze-kitik gabe ere. Horretarako, BombVaultek bigarren gako bat ematen dio helmuga bakoitzari. Helmuga bat kopia dezakeen edonor pasahitza asmatzen saia liteke, beraz aukeratu luze bat.",
-  "passwordKey.all": "Zure pasahitzak helmuga guztiak irekitzen ditu.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Oraindik ez duzu pasahitzik ezarri. Ezarri bat Saio-hasiera atalean, eta zure babeskopiak ere irekiko ditu.",
-  "passwordKey.short": "Zure pasahitza laburregia da zure babeskopiak irekitzeko. Aldatu gutxienez 12 karaktere dituen batekin.",
-  "passwordKey.adding": "BombVault zure pasahitza han gehitzen ari da orain: {places}.",
-  "passwordKey.waiting": "Zure pasahitzak oraindik ez ditu helmuga hauek irekitzen: {places}. Idatzi behin, eta BombVaultek han gehituko du.",
   "passwordKey.waitingSignIn": "Zure pasahitzak oraindik ez ditu helmuga hauek irekitzen: {places}. Amaitu saioa eta hasi berriro behin, eta BombVaultek han gehituko du.",
-  "passwordKey.older": "Pasahitz zaharrago batek ere irekitzen ditu oraindik helmuga hauek, ez diotelako BombVaulti ezer ezabatzen uzten: {places}.",
-  "passwordKey.removal": "Baliteke zure pasahitzak helmuga hauek oraindik irekitzea: {places}. BombVault orduro saiatzen da handik kentzen.",
-  "passwordKey.add": "Gehitu pasahitza",
-  "passwordKey.unreached": "Helmuga guztiek ez dute zure pasahitza onartu. Egiaztatu haietara iritsi daitekeela, eta saiatu berriro. Erregistroak dio zergatik.",
   "tile.crypt.sceneAlt": "BombVaultek fitxategi bat paketetan zatitzen du eta bakoitza giltzapetzen du helmugara joan aurretik. Gakoa zuregan geratzen da, berreskuratze-kitean.",
   "tile.crypt.atHome": "Zuregan",
   "tile.crypt.location": "Helmuga",

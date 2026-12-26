@@ -458,8 +458,6 @@ export interface Settings {
   stacksTogether: boolean;
   /** Puts every container without an entry on the schedule. Off by default. */
   includeNewContainers: boolean;
-  /** The login password opens this server's backups after a total loss. */
-  passwordOpensBackups: boolean;
 }
 
 /** One private container-registry credential (#106), e.g. ghcr.io. */
@@ -2575,19 +2573,8 @@ export interface EncryptionState extends OkEnvelope {
   codes?: number;
   /** An export nobody types a password for is locked with the one of the sign-in. */
   exportLocked?: boolean;
-  /** What became of the key the password has at each storage location. A node has none. */
-  passwordKey?: PasswordKeyState;
-}
-
-/** Older is a place an older password still opens too, removal one that has not let go of the key yet. */
-export type PasswordKeyPlaceState = "held" | "older" | "waiting" | "removal";
-
-export interface PasswordKeyState {
-  on: boolean;
-  /** Keys are being added or removed at the moment. */
-  busy: boolean;
-  tooShort: boolean;
-  places: { location: string; state: PasswordKeyPlaceState }[];
+  /** The storage locations that take the password at the next sign-in. A node has none. */
+  passwordWaits?: string[];
 }
 
 /** GET /api/encryption: how this server keeps its own files. */
@@ -2606,18 +2593,6 @@ export async function newEncryptionCodes(password?: string): Promise<string[] | 
   if (wantsPassword(res.status, body)) return null;
   if (!body?.codes) throw apiError(res, body);
   return body.codes;
-}
-
-/**
- * POST /api/encryption/password-key: has the password open the storage locations that still wait for it, and answers
- * once each was tried.
- */
-export async function openBackupsWithPassword(password: string): Promise<PasswordKeyState | "wrongPassword" | "throttled" | undefined> {
-  const res = await send("/api/encryption/password-key", { method: "POST", body: JSON.stringify({ password }) });
-  const body = (await res.json().catch(() => null)) as (OkEnvelope & { passwordKey?: PasswordKeyState }) | null;
-  if (body?.error === "wrongPassword" || body?.error === "throttled") return body.error;
-  if (!body?.ok) throw apiError(res, body);
-  return body.passwordKey;
 }
 
 /** The automatic copies of the settings, newest first. */

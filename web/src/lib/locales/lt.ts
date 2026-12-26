@@ -362,9 +362,6 @@ const lt: Partial<Translations> = {
 
   // Settings
   "settings.title": "Nustatymai",
-  "settings.encryptionPasswordWhere":
-    "Šio slaptažodžio niekada nerašai: BombVault jį išveda iš APP_KEY kiekvieno iškvietimo metu. Pati reikšmė yra tavo atkūrimo rinkinyje kaip išvestas restic slaptažodis, ir būtent jo reikia norint paleisti restic rankiniu būdu prieš saugyklą.",
-  "settings.encryptionHint": "Šifravimas saugyklai nustatomas ją kuriant, todėl šis nustatymas lemia tik naujos saugyklos sukūrimą. Jau esamai saugyklai BombVault režimą nuskaito iš pačios saugyklos. Žr. puslapį Atkūrimas. Pakeitus tai esamos saugyklos atžvilgiu, restic tiesiog nebegalės jos atverti.",
 
   // Encryption-key recovery kit
   "recovery.title": "Atkūrimo rinkinys",
@@ -1636,6 +1633,7 @@ const lt: Partial<Translations> = {
   "startLock.opening": "Tavo nustatymai atveriami…",
   "startLock.wrong": "Tai nei slaptažodis, nei vienas iš atkūrimo kodų.",
   "ownFiles.onLine": "Tavo slaptažodis šifruoja tai, ką BombVault saugo šiame serveryje: nustatymus, išsaugotus prisijungimus, istoriją ir žurnalus, konteinerių šablonus, VM kontrolinius taškus ir SSH raktą. Tavo atsarginės kopijos turi atskirą jungiklį žemiau.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Kiekvienas, kas gali atidaryti BombVault aplanką šiame serveryje, gali skaityti jo nustatymus, išsaugotus prisijungimus, istoriją ir žurnalus, konteinerių šablonus, VM kontrolinius taškus ir SSH raktą. Nustatyk slaptažodį, ir visa tai bus užšifruota.",
   "ownFiles.signInLine": "Vieną kartą prisijunk savo slaptažodžiu. Tada BombVault užšifruos savo nustatymus, išsaugotus prisijungimus, istoriją ir žurnalus, konteinerių šablonus, VM kontrolinius taškus ir SSH raktą.",
   "ownFiles.partly": "Užšifruota ne viskas",
@@ -4732,18 +4730,9 @@ const lt: Partial<Translations> = {
   "tile.crypt.line": "Paskirties vieta mato tik užšifruotus paketus. Raktas yra tik pas tave, atkūrimo rinkinyje.",
   "tile.crypt.kitLine": "Tavo atkūrimo rinkinys yra čia: {page}.",
   "tile.crypt.toggle": "Šifruoti atsargines kopijas",
-  "passwordKey.title": "Atverti atsargines kopijas savo slaptažodžiu",
-  "passwordKey.hint": "Jei tavo serverio kada nors nebeliktų, jo atsargines kopijas kitame serveryje atversi vien slaptažodžiu, net ir be atkūrimo rinkinio. Tam BombVault kiekvienai paskirties vietai prideda antrą raktą. Kas gali nukopijuoti paskirties vietą, galėtų bandyti atspėti slaptažodį, todėl pasirink ilgą.",
-  "passwordKey.all": "Tavo slaptažodis atveria visas paskirties vietas.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Slaptažodžio dar nenustatei. Nustatyk jį skiltyje „Prisijungimas“, ir jis atvers ir atsargines kopijas.",
-  "passwordKey.short": "Tavo slaptažodis per trumpas atsarginėms kopijoms atverti. Pakeisk jį tokiu, kuriame būtų bent 12 simbolių.",
-  "passwordKey.adding": "BombVault dabar ten prideda tavo slaptažodį: {places}.",
-  "passwordKey.waiting": "Šių paskirties vietų tavo slaptažodis dar neatveria: {places}. Įvesk jį vieną kartą, ir BombVault jį ten pridės.",
   "passwordKey.waitingSignIn": "Šių paskirties vietų tavo slaptažodis dar neatveria: {places}. Vieną kartą atsijunk ir vėl prisijunk, ir BombVault jį ten pridės.",
-  "passwordKey.older": "Šias paskirties vietas vis dar atveria ir senesnis slaptažodis, nes BombVault jose nieko negali ištrinti: {places}.",
-  "passwordKey.removal": "Šias paskirties vietas tavo slaptažodis galbūt vis dar atveria: {places}. BombVault kas valandą bando jį iš ten pašalinti.",
-  "passwordKey.add": "Pridėti slaptažodį",
-  "passwordKey.unreached": "Ne visos paskirties vietos priėmė tavo slaptažodį. Patikrink, ar visos pasiekiamos, ir bandyk dar kartą. Kas nepavyko, parašyta žurnale.",
   "tile.crypt.sceneAlt": "BombVault suskaido failą į paketus ir užrakina kiekvieną, kol jis iškeliauja į paskirties vietą. Raktas lieka pas tave, atkūrimo rinkinyje.",
   "tile.crypt.atHome": "Pas tave",
   "tile.crypt.location": "Paskirties vieta",

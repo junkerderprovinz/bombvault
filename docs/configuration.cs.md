@@ -105,7 +105,7 @@ Pro každý kontejner BombVault sám vybírá, které bind mounty a pojmenované
 ### Otevírání záloh heslem {#password-opens-backups}
 
 - **Po úplné ztrátě stačí tvoje přihlašovací heslo.** Každý cíl pro něj dostane druhý klíč resticu. Ten nese i oba klíče, které BombVault potřebuje pro definice kontejnerů a VM a pro svoje nastavení, zamčené stejným heslem. Na novém serveru zadáš heslo v [Nouzovém průvodci](offsite-recovery.md#emergency) a dostaneš všechno zpátky, i bez sady pro obnovu.
-- **Zapnuté je to, jakmile máš heslo aspoň o 12 znacích.** BombVault klíč přidá, až se příště přihlásíš heslem. Přepínač se jmenuje **Otevírat zálohy tvým heslem** a je na kartě **Šifrování** v **Nastavení, Zabezpečení**. Když ho vypneš nebo heslo odebereš, BombVault klíč zase odstraní.
+- **Zapnuté je to, jakmile máš heslo.** BombVault klíč přidá, až se příště přihlásíš heslem. Přepínač se jmenuje **Otevírat zálohy tvým heslem** a je na kartě **Šifrování** v **Nastavení, Zabezpečení**. Když ho vypneš nebo heslo odebereš, BombVault klíč zase odstraní.
 - **Rizikem je hádání.** Kdo může některý cíl zkopírovat, může na té kopii zkoušet hesla, jak dlouho chce. Zvol si dlouhé, které nikde jinde nepoužíváš, nebo přepínač vypni a spolehni se na sadu pro obnovu.
 - **BombVault heslo nikdy neukládá.** Cíl, který byl při tvém přihlášení nedostupný nebo který přidáš později, proto čeká. Karta ho pojmenuje a přes **Přidat heslo** pro něj heslo zadáš. S dvoufázovým ověřením se místo toho odhlásíš a znovu přihlásíš.
 - **Po změně přestane staré heslo platit** všude, kde BombVault smí mazat. Cíl v režimu append-only si starý klíč nechá, takže tam zálohy pořád otevře i starší heslo. Karta tyto cíle pojmenuje.

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FieldRow } from "@glimstone/react/FieldRow";
 import { Toggle } from "@glimstone/react/Toggle";
@@ -22,9 +22,9 @@ export function BackupEncryptionPicture() {
   );
 }
 
-/** BackupEncryptionRows are the switch that encrypts the backups, what the
- *  password does for them, and the way to the recovery kit. */
-export function BackupEncryptionRows({ password }: { password?: ReactNode }) {
+/** BackupEncryptionRows are the switch that encrypts the backups and the way
+ *  to the recovery kit. */
+export function BackupEncryptionRows() {
   const { t } = useT();
   const navigate = useNavigate();
   const { settings, fieldPulse, autoSaveField, mergedFieldBusy, mergedFieldShake } = useSettings();
@@ -35,7 +35,7 @@ export function BackupEncryptionRows({ password }: { password?: ReactNode }) {
 
   return (
     <>
-      <FieldRow data-search-row={t("tile.crypt.toggle")} label={t("tile.crypt.toggle")} hint={`${t("settings.encryptionHint")} ${t("settings.encryptionPasswordWhere")}`}>
+      <FieldRow data-new="password-opens" data-search-row={t("tile.crypt.toggle")} label={t("tile.crypt.toggle")} hint={t("tile.crypt.toggleHint")}>
         <Toggle
           // A new key replays the animation of a save or a refusal.
           key={`${refused}:${saved}`}
@@ -45,7 +45,6 @@ export function BackupEncryptionRows({ password }: { password?: ReactNode }) {
           disabled={mergedFieldBusy.encryptionEnabled}
         />
       </FieldRow>
-      {password}
       <FieldRow data-search-row={t("recovery.title")} label={t("recovery.title")} hint={t("recovery.rowHint")}>
         <Button label={t("instances.open")} labelKey={null} glyph={<IconForward />} onClick={() => navigate("/settings/restore")} />
       </FieldRow>

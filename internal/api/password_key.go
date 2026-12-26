@@ -13,11 +13,9 @@ import (
 	"slices"
 	"strings"
 	"time"
-	"unicode/utf8"
 
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/restic"
-	"github.com/junkerderprovinz/bombvault/internal/secret"
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
@@ -31,10 +29,6 @@ import (
 // password. The locked keys follow it.
 const passwordKeyUser = "bombvault-password:"
 
-// passwordKeysAtAppendOnly gives append-only locations a key as well, where
-// the key of an older password stays for good.
-const passwordKeysAtAppendOnly = true
-
 // maxRepoKeys is how many keys a repository may have before none is added for
 // a password. restic tries twenty and then gives up, so a repository that
 // keeps every old key would shut out this server itself.
@@ -47,16 +41,11 @@ const (
 	passwordKeysEvery = time.Hour
 )
 
-// What the encryption card shows of a place besides store.PasswordKeyHeld and
-// store.PasswordKeyOlder.
-const (
-	passwordKeyWaiting = "waiting"
-	passwordKeyRemoval = "removal"
-)
-
-// passwordKeyRank orders the states by how much they ask of the person, for a
-// location with several repositories.
-var passwordKeyRank = map[string]int{store.PasswordKeyHeld: 0, store.PasswordKeyOlder: 1, passwordKeyWaiting: 2, passwordKeyRemoval: 3}
+// heardPassword is the login password somebody set or signed in with last. It
+// stays in memory alone, for the places that take it later.
+type heardPassword struct {
+	password, mark string
+}
 
 // errPasswordNoKey is a repository whose password opens it and leads nowhere
 // else, such as one restic made with a password of its own.
@@ -123,41 +112,20 @@ func (s *Service) keysBehind(ctx context.Context, repo string, mode restic.Mode,
 	return serverKeys{}, errPasswordNoKey
 }
 
-// passwordForKeys is the login password as restic reads it, which trims the
-// file it comes in, and whether it is long enough to open backups with.
-func passwordForKeys(typed string) (password string, longEnough bool) {
-	password = strings.TrimSpace(typed)
-	return password, utf8.RuneCountInString(password) >= secret.RecommendedPasswordLen
-}
-
 // passwordMark stands for the login password and the backup key in what is
-// stored about the keys, empty without a password. It is made from the salted
-// hash, so it gives nothing to guess the password against.
+// stored about the keys, empty without a password and on a node, which has no
+// login of its own. It is made from the salted hash, so it gives nothing to
+// guess the password against.
 func (s *Service) passwordMark() (string, error) {
+	if s.cfg.Mode == config.ModeNode {
+		return "", nil
+	}
 	hash, err := s.store.PasswordHashOf(ownerID)
 	if err != nil || hash == "" {
 		return "", err
 	}
 	sum := sha256.Sum256([]byte(hash + "\n" + s.resticHost()))
 	return hex.EncodeToString(sum[:]), nil
-}
-
-// passwordOpens returns the mark of the login password while it is to open the
-// backups, and an empty one while no password is.
-func (s *Service) passwordOpens() (string, error) {
-	settings, err := s.store.GetSettings()
-	if err != nil || !settings.PasswordOpensBackups || s.cfg.Mode == config.ModeNode {
-		return "", err
-	}
-	mark, err := s.passwordMark()
-	if err != nil {
-		return "", err
-	}
-	short, err := s.store.ShortPassword()
-	if err != nil || short == mark {
-		return "", err
-	}
-	return mark, nil
 }
 
 // passwordPlaces are the repositories the login password is to open: this
@@ -184,7 +152,7 @@ func (s *Service) passwordPlaces() ([]RepoMode, error) {
 	password := s.backupPassword()
 	return slices.DeleteFunc(repos, func(r RepoMode) bool {
 		return !r.Mode.Encrypted || r.Mode.Password != password || r.Mode.Sharing != restic.SharingNone ||
-			off[r.Repo] || !s.repoIsThere(r.Repo) || (r.AppendOnly && !passwordKeysAtAppendOnly)
+			off[r.Repo] || !s.repoIsThere(r.Repo)
 	}), nil
 }
 
@@ -194,48 +162,30 @@ func (s *Service) repoIsThere(repo string) bool {
 }
 
 // openBackupsWith gives the repositories a key for the login password typed,
-// in the background, and removes the keys of the passwords before it. The
-// channel closes once every place was tried. A password heard meanwhile takes
-// over from this one.
-func (s *Service) openBackupsWith(typed string) <-chan struct{} {
-	done := make(chan struct{})
-	turn := s.passwordsHeard.Add(1)
-	password, longEnough := passwordForKeys(typed)
+// in the background, and removes the keys of the passwords before it. A place
+// that does not answer is tried again every hour.
+func (s *Service) openBackupsWith(typed string) {
 	mark, err := s.passwordMark()
-	if err == nil {
-		short := ""
-		if !longEnough {
-			short = mark
-		}
-		err = s.store.SetShortPassword(short)
-	}
 	if err != nil {
 		log.Printf("api: the login password does not open the backups yet: %v", err)
-		close(done)
-		return done
+		return
 	}
-	s.workOnPasswordKeys(func() {
-		defer close(done)
-		s.passwordKeyMu.Lock()
-		defer s.passwordKeyMu.Unlock()
-		ctx := s.StopContext()
-		current := func() bool {
-			opens, err := s.passwordOpens()
-			return err == nil && opens != "" && opens == mark && ctx.Err() == nil && s.passwordsHeard.Load() == turn
-		}
-		if err := s.addPasswordKeys(ctx, password, mark, current); err != nil {
-			log.Printf("api: the login password does not open every backup yet: %s", scrubError(err)) //nolint:gosec // G706: the error is scrubbed
-		}
-		if opens, err := s.passwordOpens(); err == nil && opens == "" {
-			s.tidyPasswordKeysLocked(ctx)
-		}
-	})
-	return done
+	// restic trims the file a password comes in.
+	s.heardPassword.Store(&heardPassword{password: strings.TrimSpace(typed), mark: mark})
+	s.passwordKeyWork.Go(func() { s.tidyPasswordKeys(s.StopContext()) })
 }
 
-// addPasswordKeys sees to every place that is not settled for mark while
-// current holds. The caller holds passwordKeyMu.
-func (s *Service) addPasswordKeys(ctx context.Context, password, mark string, current func() bool) error {
+// addPasswordKeys sees to every place the password heard does not open yet. A
+// password heard meanwhile takes over from it. The caller holds passwordKeyMu.
+func (s *Service) addPasswordKeys(ctx context.Context) error {
+	heard := s.heardPassword.Load()
+	if heard == nil {
+		return nil
+	}
+	current := func() bool {
+		mark, err := s.passwordMark()
+		return err == nil && mark != "" && mark == heard.mark && ctx.Err() == nil && s.heardPassword.Load() == heard
+	}
 	if !current() {
 		return nil
 	}
@@ -247,7 +197,7 @@ func (s *Service) addPasswordKeys(ctx context.Context, password, mark string, cu
 	if err != nil {
 		return err
 	}
-	places = slices.DeleteFunc(places, func(r RepoMode) bool { return known[r.Repo].Mark == mark })
+	places = slices.DeleteFunc(places, func(r RepoMode) bool { return known[r.Repo].Mark == heard.mark })
 	if len(places) == 0 {
 		return nil
 	}
@@ -259,7 +209,7 @@ func (s *Service) addPasswordKeys(ctx context.Context, password, mark string, cu
 		if !current() {
 			return nil
 		}
-		if err := s.addPasswordKey(ctx, eng, r, password, mark, current); err != nil {
+		if err := s.addPasswordKey(ctx, eng, r, *heard, current); err != nil {
 			log.Printf("api: %s does not open with the login password yet: %s", shortRepoName(r.Repo), scrubError(err)) //nolint:gosec // G706: the name is shortened and the error scrubbed
 		}
 	}
@@ -278,10 +228,10 @@ func (s *Service) passwordKeysByRepo() (map[string]store.PasswordKey, error) {
 	return out, nil
 }
 
-// addPasswordKey has password open the repository of r and no older one,
+// addPasswordKey has the password open the repository of r and no older one,
 // where its server lets go of the older key. The place stays unsettled when
-// current ends meanwhile, since mark can then stand for a newer password.
-func (s *Service) addPasswordKey(ctx context.Context, eng sharedEngine, r RepoMode, password, mark string, current func() bool) error {
+// current ends meanwhile, since the mark can then stand for a newer password.
+func (s *Service) addPasswordKey(ctx context.Context, eng sharedEngine, r RepoMode, heard heardPassword, current func() bool) error {
 	keys, err := s.keysOf(ctx, eng, r)
 	if err != nil {
 		return err
@@ -295,19 +245,19 @@ func (s *Service) addPasswordKey(ctx context.Context, eng sharedEngine, r RepoMo
 	}
 	ours := s.passwordKeysIn(keys)
 	at := slices.IndexFunc(ours, func(k restic.Key) bool {
-		found, ok := unlockServerKeys(k.UserName, password)
+		found, ok := unlockServerKeys(k.UserName, heard.password)
 		return ok && found == want
 	})
 	if at < 0 {
 		if len(keys) >= maxRepoKeys {
 			return fmt.Errorf("it has %d keys already", len(keys))
 		}
-		user, err := want.lock(password)
+		user, err := want.lock(heard.password)
 		if err != nil {
 			return err
 		}
 		kctx, cancel := context.WithTimeout(ctx, passwordKeyChange)
-		err = eng.AddKey(kctx, r.Repo, r.Mode, password, s.resticHost(), user)
+		err = eng.AddKey(kctx, r.Repo, r.Mode, heard.password, s.resticHost(), user)
 		cancel()
 		if err != nil {
 			return err
@@ -320,7 +270,7 @@ func (s *Service) addPasswordKey(ctx context.Context, eng sharedEngine, r RepoMo
 			return errors.New("the key was added and is not listed")
 		}
 	}
-	row := store.PasswordKey{Repo: r.Repo, KeyID: ours[at].ID, State: store.PasswordKeyHeld, Mark: mark, At: time.Now().Unix()}
+	row := store.PasswordKey{Repo: r.Repo, KeyID: ours[at].ID, State: store.PasswordKeyHeld, Mark: heard.mark, At: time.Now().Unix()}
 	if s.removeKeys(ctx, eng, r, slices.Delete(ours, at, at+1)) > 0 {
 		row.State = store.PasswordKeyOlder
 	}
@@ -370,31 +320,18 @@ func (s *Service) removeKeys(ctx context.Context, eng sharedEngine, r RepoMode, 
 	return left
 }
 
-// removeUnwantedPasswordKeys takes the keys back in the background when no
-// login password is to open the backups any more.
-func (s *Service) removeUnwantedPasswordKeys() {
-	opens, err := s.passwordOpens()
-	if err != nil || opens != "" {
+// forgetLoginPassword takes the keys back in the background once the login has
+// no password any more.
+func (s *Service) forgetLoginPassword() {
+	if mark, err := s.passwordMark(); err != nil || mark != "" {
 		return
 	}
-	if rows, err := s.store.PasswordKeys(); err != nil || len(rows) == 0 {
-		return
-	}
-	s.workOnPasswordKeys(func() { s.tidyPasswordKeys(s.StopContext()) })
+	s.heardPassword.Store(nil)
+	s.passwordKeyWork.Go(func() { s.tidyPasswordKeys(s.StopContext()) })
 }
 
-// workOnPasswordKeys runs work in the background, and the card says so
-// meanwhile.
-func (s *Service) workOnPasswordKeys(work func()) {
-	s.passwordKeyJobs.Add(1)
-	s.passwordKeyWork.Go(func() {
-		defer s.passwordKeyJobs.Add(-1)
-		work()
-	})
-}
-
-// StartPasswordKeys keeps trying the places where a key of a login password
-// could not be removed, until the service stops.
+// StartPasswordKeys keeps trying the places that did not take the login
+// password or kept the key of an older one, until the service stops.
 func (s *Service) StartPasswordKeys() {
 	go func() {
 		ctx := s.StopContext()
@@ -411,17 +348,16 @@ func (s *Service) StartPasswordKeys() {
 	}()
 }
 
+// tidyPasswordKeys has the login password open every place and removes what it
+// does not need: the keys older passwords still have beside it, or all of them
+// where there is no password.
 func (s *Service) tidyPasswordKeys(ctx context.Context) {
 	s.passwordKeyMu.Lock()
 	defer s.passwordKeyMu.Unlock()
-	s.tidyPasswordKeysLocked(ctx)
-}
-
-// tidyPasswordKeysLocked removes what no login password needs. While one is to
-// open the backups, that is the keys older passwords still have beside it,
-// otherwise all of them. The caller holds passwordKeyMu.
-func (s *Service) tidyPasswordKeysLocked(ctx context.Context) {
-	opens, err := s.passwordOpens()
+	if err := s.addPasswordKeys(ctx); err != nil {
+		log.Printf("api: the login password does not open every backup yet: %s", scrubError(err)) //nolint:gosec // G706: the error is scrubbed
+	}
+	opens, err := s.passwordMark()
 	if err != nil {
 		log.Printf("api: the keys of the login password: %v", err)
 		return
@@ -435,7 +371,7 @@ func (s *Service) tidyPasswordKeysLocked(ctx context.Context) {
 		if opens != "" && (row.State != store.PasswordKeyOlder || row.Mark != opens) {
 			continue
 		}
-		if now, err := s.passwordOpens(); err != nil || now != opens || ctx.Err() != nil {
+		if now, err := s.passwordMark(); err != nil || now != opens || ctx.Err() != nil {
 			return
 		}
 		if err := s.tidyPasswordKey(ctx, row, opens != ""); err != nil {
@@ -522,80 +458,17 @@ func (s *Service) repoOfPasswordKey(repo string) (r RepoMode, known bool, err er
 	return r, known, nil
 }
 
-// passwordKeyView is what the encryption card shows of the keys the login
-// password has.
-type passwordKeyView struct {
-	// On is the setting, Busy a change of the keys that is under way, TooShort
-	// a password that opens no backup because of its length.
-	On       bool               `json:"on"`
-	Busy     bool               `json:"busy"`
-	TooShort bool               `json:"tooShort"`
-	Places   []passwordKeyPlace `json:"places"`
-}
-
-// passwordKeyPlace is a storage location. State is held, older where an older
-// password opens it too, waiting where the password does not open it yet, or
-// removal where a key is still to be removed.
-type passwordKeyPlace struct {
-	Location string `json:"location"`
-	State    string `json:"state"`
-}
-
-func (s *Service) passwordKeyState() (passwordKeyView, error) {
-	settings, err := s.store.GetSettings()
-	if err != nil {
-		return passwordKeyView{}, err
-	}
-	view := passwordKeyView{On: settings.PasswordOpensBackups, Busy: s.passwordKeyJobs.Load() > 0, Places: []passwordKeyPlace{}}
+// passwordWaits names the storage locations the login password does not open
+// and that need a sign-in to take it. While the password is known they take it
+// by themselves.
+func (s *Service) passwordWaits() ([]string, error) {
+	waits := []string{}
 	mark, err := s.passwordMark()
-	if err != nil {
-		return passwordKeyView{}, err
+	if err != nil || mark == "" {
+		return waits, err
 	}
-	short, err := s.store.ShortPassword()
-	if err != nil {
-		return passwordKeyView{}, err
-	}
-	view.TooShort = view.On && mark != "" && mark == short
-
-	states, err := s.passwordKeyStates()
-	if err != nil || len(states) == 0 {
-		return view, err
-	}
-	locations, err := s.StorageLocations()
-	if err != nil {
-		return passwordKeyView{}, err
-	}
-	at := map[string]int{}
-	for _, r := range states {
-		key, name := r.Repo, scrubRepoLocation(s.toHostPath(r.Repo))
-		if i := slices.IndexFunc(locations, func(l storageLocation) bool { return slices.Contains(l.repos, r.Repo) }); i >= 0 {
-			key, name = locations[i].ID, locations[i].Name
-		}
-		if i, seen := at[key]; !seen {
-			at[key] = len(view.Places)
-			view.Places = append(view.Places, passwordKeyPlace{Location: name, State: r.State})
-		} else if passwordKeyRank[r.State] > passwordKeyRank[view.Places[i].State] {
-			view.Places[i].State = r.State
-		}
-	}
-	return view, nil
-}
-
-// passwordKeyStates says per repository what became of the password's key. A
-// place without a row for the present password waits for it.
-func (s *Service) passwordKeyStates() ([]store.PasswordKey, error) {
-	opens, err := s.passwordOpens()
-	if err != nil {
-		return nil, err
-	}
-	if opens == "" {
-		rows, err := s.store.PasswordKeys()
-		for i := range rows {
-			if rows[i].State != store.PasswordKeyOlder {
-				rows[i].State = passwordKeyRemoval
-			}
-		}
-		return rows, err
+	if heard := s.heardPassword.Load(); heard != nil && heard.mark == mark {
+		return waits, nil
 	}
 	places, err := s.passwordPlaces()
 	if err != nil {
@@ -605,12 +478,21 @@ func (s *Service) passwordKeyStates() ([]store.PasswordKey, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := make([]store.PasswordKey, len(places))
-	for i, r := range places {
-		out[i] = store.PasswordKey{Repo: r.Repo, State: passwordKeyWaiting}
-		if row := known[r.Repo]; row.Mark == opens {
-			out[i].State = row.State
+	locations, err := s.StorageLocations()
+	if err != nil {
+		return nil, err
+	}
+	for _, r := range places {
+		if known[r.Repo].Mark == mark {
+			continue
+		}
+		name := scrubRepoLocation(s.toHostPath(r.Repo))
+		if i := slices.IndexFunc(locations, func(l storageLocation) bool { return slices.Contains(l.repos, r.Repo) }); i >= 0 {
+			name = locations[i].Name
+		}
+		if !slices.Contains(waits, name) {
+			waits = append(waits, name)
 		}
 	}
-	return out, nil
+	return waits, nil
 }

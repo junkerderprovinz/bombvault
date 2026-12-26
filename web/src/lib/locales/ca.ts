@@ -362,9 +362,6 @@ const ca: Partial<Translations> = {
 
   // Settings
   "settings.title": "Configuració",
-  "settings.encryptionPasswordWhere":
-    "Aquesta contrasenya no la escrius mai: BombVault la deriva de l'APP_KEY a cada crida. El valor és al teu kit de recuperació, com a contrasenya restic derivada, i és el que necessites per executar restic a mà contra un dipòsit.",
-  "settings.encryptionHint": "El xifratge es fixa per repositori quan es crea, així que aquest paràmetre només decideix com es fa un repositori nou. Per a un que ja existeix, BombVault llegeix el mode del repositori mateix. Mira la pàgina de Restauració. Canviar-ho davant d'un repositori existent només impedeix que restic l'obri.",
 
   // Encryption-key recovery kit
   "recovery.title": "Kit de recuperació",
@@ -1636,6 +1633,7 @@ const ca: Partial<Translations> = {
   "startLock.opening": "S'està obrint la teva configuració…",
   "startLock.wrong": "Això no és ni la contrasenya ni cap dels codis de recuperació.",
   "ownFiles.onLine": "La teva contrasenya xifra el que BombVault desa en aquest servidor: la configuració, els inicis de sessió desats, l'historial i els registres, les plantilles de contenidors, els punts de control de les VM i la clau SSH. Les teves còpies tenen el seu propi interruptor més avall.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Qualsevol que pugui obrir la carpeta de BombVault en aquest servidor pot llegir-ne la configuració, els inicis de sessió desats, l'historial i els registres, les plantilles de contenidors, els punts de control de les VM i la clau SSH. Configura una contrasenya i tot això quedarà xifrat.",
   "ownFiles.signInLine": "Inicia la sessió un cop amb la teva contrasenya. Aleshores BombVault xifrarà la configuració, els inicis de sessió desats, l'historial i els registres, les plantilles de contenidors, els punts de control de les VM i la clau SSH.",
   "ownFiles.partly": "No tot està xifrat",
@@ -4732,18 +4730,9 @@ const ca: Partial<Translations> = {
   "tile.crypt.line": "La destinació només veu paquets xifrats. La clau només la tens tu, al kit de recuperació.",
   "tile.crypt.kitLine": "El teu kit de recuperació és a «{page}».",
   "tile.crypt.toggle": "Xifra les còpies",
-  "passwordKey.title": "Obre les còpies amb la teva contrasenya",
-  "passwordKey.hint": "Si un dia et quedes sense servidor, amb la teva contrasenya n'hi ha prou per obrir les seves còpies en un altre, fins i tot sense el kit de recuperació. Per això BombVault dona una segona clau a cada destinació. Qui pugui copiar una destinació podria provar d'endevinar la contrasenya, així que tria'n una de llarga.",
-  "passwordKey.all": "La teva contrasenya obre totes les destinacions.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Encara no has posat cap contrasenya. Posa'n una a Inici de sessió i també obrirà les teves còpies.",
-  "passwordKey.short": "La teva contrasenya és massa curta per obrir les teves còpies. Canvia-la per una d'almenys 12 caràcters.",
-  "passwordKey.adding": "BombVault hi està afegint la teva contrasenya ara mateix: {places}.",
-  "passwordKey.waiting": "La teva contrasenya encara no obre aquestes destinacions: {places}. Escriu-la un cop i BombVault l'hi afegirà.",
   "passwordKey.waitingSignIn": "La teva contrasenya encara no obre aquestes destinacions: {places}. Tanca la sessió i torna a entrar un cop, i BombVault l'hi afegirà.",
-  "passwordKey.older": "Una contrasenya més antiga també obre encara aquestes destinacions, perquè no deixen que BombVault hi esborri res: {places}.",
-  "passwordKey.removal": "Potser la teva contrasenya encara obre aquestes destinacions: {places}. BombVault prova cada hora de treure-la d'allà.",
-  "passwordKey.add": "Afegeix la contrasenya",
-  "passwordKey.unreached": "No totes les destinacions han acceptat la teva contrasenya. Comprova que s'hi pugui accedir i torna-ho a provar. El registre en diu el motiu.",
   "tile.crypt.sceneAlt": "BombVault divideix un fitxer en paquets i tanca cadascun abans que viatgi cap a la destinació. La clau es queda amb tu, al kit de recuperació.",
   "tile.crypt.atHome": "Amb tu",
   "tile.crypt.location": "Destinació",

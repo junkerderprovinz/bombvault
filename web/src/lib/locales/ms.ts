@@ -362,9 +362,6 @@ const ms: Partial<Translations> = {
 
   // Settings
   "settings.title": "Tetapan",
-  "settings.encryptionPasswordWhere":
-    "Kata laluan itu tidak pernah anda taip: BombVault menerbitkannya daripada APP_KEY pada setiap panggilan. Nilainya sendiri ada dalam kit pemulihan anda, disenaraikan sebagai kata laluan restic terbitan, dan itulah yang diperlukan untuk menjalankan restic secara manual terhadap sesebuah repositori.",
-  "settings.encryptionHint": "Penyulitan ditetapkan bagi setiap repositori semasa ia dicipta, jadi tetapan ini hanya menentukan bagaimana repositori baharu dibuat. Bagi yang sedia ada, BombVault membaca modnya terus daripada repositori itu. Lihat halaman Pemulihan. Mengubahnya terhadap repositori sedia ada hanya menyebabkan restic tidak dapat membukanya.",
 
   // Encryption-key recovery kit
   "recovery.title": "Kit pemulihan",
@@ -1636,6 +1633,7 @@ const ms: Partial<Translations> = {
   "startLock.opening": "Membuka tetapan anda…",
   "startLock.wrong": "Ini bukan kata laluan dan bukan juga salah satu kod pemulihan.",
   "ownFiles.onLine": "Kata laluan anda menyulitkan apa yang BombVault simpan pada pelayan ini: tetapan, log masuk yang disimpan, sejarah dan log, templat kontena, checkpoint VM dan kunci SSH. Sandaran anda ada suisnya sendiri di bawah.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Sesiapa yang boleh membuka folder BombVault pada pelayan ini boleh membaca tetapan, log masuk yang disimpan, sejarah dan log, templat kontena, checkpoint VM dan kunci SSH. Tetapkan kata laluan dan semuanya akan disulitkan.",
   "ownFiles.signInLine": "Log masuk sekali dengan kata laluan anda. Selepas itu BombVault menyulitkan tetapan, log masuk yang disimpan, sejarah dan log, templat kontena, checkpoint VM dan kunci SSH.",
   "ownFiles.partly": "Belum semuanya disulitkan",
@@ -4732,18 +4730,9 @@ const ms: Partial<Translations> = {
   "tile.crypt.line": "Destinasi hanya melihat pek yang disulitkan. Hanya anda yang memegang kunci, dalam kit pemulihan anda.",
   "tile.crypt.kitLine": "Kit pemulihan anda terdapat di bawah {page}.",
   "tile.crypt.toggle": "Sulitkan sandaran",
-  "passwordKey.title": "Buka sandaran dengan kata laluan anda",
-  "passwordKey.hint": "Jika pelayan anda hilang suatu hari nanti, kata laluan anda sudah cukup untuk membuka sandarannya pada pelayan lain, walaupun tanpa kit pemulihan. Untuk itu, BombVault menambah kunci kedua pada setiap destinasi. Sesiapa yang boleh menyalin destinasi boleh cuba meneka kata laluan itu, jadi pilihlah yang panjang.",
-  "passwordKey.all": "Kata laluan anda membuka semua destinasi.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Anda belum menetapkan kata laluan. Tetapkan satu di bawah “Log masuk” dan ia akan membuka sandaran anda juga.",
-  "passwordKey.short": "Kata laluan anda terlalu pendek untuk membuka sandaran. Tukar kepada yang mempunyai sekurang-kurangnya 12 aksara.",
-  "passwordKey.adding": "BombVault sedang menambahkan kata laluan anda di situ: {places}.",
-  "passwordKey.waiting": "Kata laluan anda belum membuka destinasi ini: {places}. Taipkannya sekali dan BombVault akan menambahkannya di situ.",
   "passwordKey.waitingSignIn": "Kata laluan anda belum membuka destinasi ini: {places}. Log keluar dan log masuk semula sekali dan BombVault akan menambahkannya di situ.",
-  "passwordKey.older": "Kata laluan lama juga masih membuka destinasi ini, kerana BombVault tidak dibenarkan memadamkan apa-apa di situ: {places}.",
-  "passwordKey.removal": "Kata laluan anda mungkin masih membuka destinasi ini: {places}. BombVault cuba membuangnya dari situ setiap jam.",
-  "passwordKey.add": "Tambah kata laluan",
-  "passwordKey.unreached": "Tidak semua destinasi menerima kata laluan anda. Pastikan semuanya dapat dicapai, kemudian cuba lagi. Puncanya ada dalam log.",
   "tile.crypt.sceneAlt": "BombVault memecahkan fail kepada pek dan mengunci setiap satu sebelum ia dihantar ke destinasi. Kunci kekal pada anda dalam kit pemulihan.",
   "tile.crypt.atHome": "Pada anda",
   "tile.crypt.location": "Destinasi",

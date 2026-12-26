@@ -2683,11 +2683,9 @@ type settingsView struct {
 	// ContainerSnapshots reads every container on ZFS without a choice of its
 	// own from a snapshot. A pointer for the same reason.
 	ContainerSnapshots *bool `json:"containerSnapshots"`
-	// StacksTogether, IncludeNewContainers and PasswordOpensBackups are
-	// pointers for the same reason.
+	// StacksTogether and IncludeNewContainers are pointers for the same reason.
 	StacksTogether       *bool `json:"stacksTogether"`
 	IncludeNewContainers *bool `json:"includeNewContainers"`
-	PasswordOpensBackups *bool `json:"passwordOpensBackups"`
 	// PerItemSchedules is accepted and ignored: a tab still running an older
 	// build posts it, and the strict decoder would refuse the whole save over it.
 	PerItemSchedules *bool `json:"perItemSchedules,omitempty"`
@@ -2873,7 +2871,6 @@ func toView(s store.Settings) settingsView {
 		ContainerSnapshots:          &s.ContainerSnapshots,
 		StacksTogether:              &s.StacksTogether,
 		IncludeNewContainers:        &s.IncludeNewContainers,
-		PasswordOpensBackups:        &s.PasswordOpensBackups,
 		ExportEncryptEnabled:        s.ExportEncryptEnabled,
 		ExportAgeRecipients:         s.ExportAgeRecipients,
 		ReceiverEnabled:             s.ReceiverEnabled,
@@ -3574,9 +3571,6 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		if v.IncludeNewContainers != nil {
 			cur.IncludeNewContainers = *v.IncludeNewContainers
 		}
-		if v.PasswordOpensBackups != nil {
-			cur.PasswordOpensBackups = *v.PasswordOpensBackups
-		}
 		cur.ExportEncryptEnabled = v.ExportEncryptEnabled
 		// Only a changed list is checked: every save sends the whole form, and a
 		// stored list age would refuse must not block the other settings.
@@ -3689,7 +3683,6 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	h.svc.syncAllPrimaryOffsiteTargets(s)
 	h.svc.LinkTypedOwnFolders()
-	h.svc.removeUnwantedPasswordKeys()
 	for _, domain := range offsiteConfigDomains {
 		for _, field := range []func(string, store.Settings) string{domainPathRaw, offsiteRepoFromSettings} {
 			if loc := field(domain, s); !sameRepoLocation(strings.TrimSpace(loc), strings.TrimSpace(field(domain, existing))) {

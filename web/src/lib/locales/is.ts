@@ -362,9 +362,6 @@ const is: Partial<Translations> = {
 
   // Settings
   "settings.title": "Stillingar",
-  "settings.encryptionPasswordWhere":
-    "Þetta lykilorð slærð þú aldrei inn: BombVault leiðir það af APP_KEY í hvert sinn. Gildið sjálft er í endurheimtarpakkanum þínum, skráð sem leitt restic-lykilorð, og það er einmitt það sem þarf til að keyra restic handvirkt á safn.",
-  "settings.encryptionHint": "Dulkóðunin er ákveðin fyrir hvert safn þegar það er búið til, svo þessi stilling ræður aðeins hvernig nýtt safn verður til. Fyrir safn sem er þegar til les BombVault haminn beint af safninu. Sjá Endurheimt-síðuna. Að breyta þessu gagnvart safni sem er til gerir aðeins að verkum að restic getur ekki opnað það.",
 
   // Encryption-key recovery kit
   "recovery.title": "Endurheimtarpakki",
@@ -1636,6 +1633,7 @@ const is: Partial<Translations> = {
   "startLock.opening": "Opna stillingarnar þínar…",
   "startLock.wrong": "Þetta er hvorki lykilorðið né einn af endurheimtarkóðunum.",
   "ownFiles.onLine": "Lykilorðið þitt dulkóðar það sem BombVault geymir á þessum netþjóni: stillingar, vistaðar innskráningar, feril og atburðaskrár, sniðmát gáma, eftirlitspunkta sýndarvéla og SSH-lykilinn. Afritin þín hafa sinn eigin rofa hér fyrir neðan.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Hver sem getur opnað möppu BombVault á þessum netþjóni getur lesið stillingar þess, vistaðar innskráningar, feril og atburðaskrár, sniðmát gáma, eftirlitspunkta sýndarvéla og SSH-lykilinn. Settu lykilorð og þá verður þetta allt dulkóðað.",
   "ownFiles.signInLine": "Skráðu þig einu sinni inn með lykilorðinu þínu. Þá dulkóðar BombVault stillingar sínar, vistaðar innskráningar, feril og atburðaskrár, sniðmát gáma, eftirlitspunkta sýndarvéla og SSH-lykilinn.",
   "ownFiles.partly": "Ekki er allt dulkóðað",
@@ -4732,18 +4730,9 @@ const is: Partial<Translations> = {
   "tile.crypt.line": "Áfangastaðurinn sér aðeins dulkóðaða pakka. Lykilinn átt þú einn, í endurheimtarpakkanum.",
   "tile.crypt.kitLine": "Endurheimtarpakkinn þinn er hér: {page}.",
   "tile.crypt.toggle": "Dulkóða afrit",
-  "passwordKey.title": "Opna afrit með lykilorðinu þínu",
-  "passwordKey.hint": "Ef netþjónninn þinn hverfur einhvern tímann nægir lykilorðið þitt til að opna afrit hans á öðrum, jafnvel án endurheimtarpakkans. Til þess gefur BombVault hverjum áfangastað annan lykil. Hver sem getur afritað áfangastað gæti reynt að giska á lykilorðið, svo veldu langt.",
-  "passwordKey.all": "Lykilorðið þitt opnar alla áfangastaði.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Þú hefur ekki sett lykilorð enn. Settu það undir Innskráning og þá opnar það líka afritin þín.",
-  "passwordKey.short": "Lykilorðið þitt er of stutt til að opna afritin þín. Breyttu því í lykilorð sem er að minnsta kosti 12 stafir.",
-  "passwordKey.adding": "BombVault er að bæta lykilorðinu þínu við þar núna: {places}.",
-  "passwordKey.waiting": "Lykilorðið þitt opnar ekki þessa áfangastaði enn: {places}. Sláðu það inn einu sinni og BombVault bætir því við þar.",
   "passwordKey.waitingSignIn": "Lykilorðið þitt opnar ekki þessa áfangastaði enn: {places}. Skráðu þig einu sinni út og aftur inn og BombVault bætir því við þar.",
-  "passwordKey.older": "Eldra lykilorð opnar þessa áfangastaði líka enn, því þeir leyfa BombVault ekki að eyða neinu: {places}.",
-  "passwordKey.removal": "Lykilorðið þitt opnar hugsanlega enn þessa áfangastaði: {places}. BombVault reynir á klukkutíma fresti að fjarlægja það þaðan.",
-  "passwordKey.add": "Bæta við lykilorði",
-  "passwordKey.unreached": "Ekki tóku allir áfangastaðir við lykilorðinu þínu. Athugaðu hvort þeir náist og reyndu svo aftur. Ástæðan er í skránni.",
   "tile.crypt.sceneAlt": "BombVault skiptir skrá í pakka og læsir hverjum þeirra áður en hann fer á áfangastaðinn. Lykillinn helst hjá þér, í endurheimtarpakkanum.",
   "tile.crypt.atHome": "Hjá þér",
   "tile.crypt.location": "Áfangastaður",

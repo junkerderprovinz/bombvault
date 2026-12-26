@@ -378,8 +378,7 @@ export function useSettingsStore() {
     | "stacksTogether"
     | "includeNewContainers"
     | "exportCredentials"
-    | "encryptionEnabled"
-    | "passwordOpensBackups";
+    | "encryptionEnabled";
   const [mergedFieldBusy, setMergedFieldBusy] = useState<Partial<Record<MergedAutoSaveKey, boolean>>>({});
   const [mergedFieldShake, setMergedFieldShake] = useState<Partial<Record<MergedAutoSaveKey, number>>>({});
 

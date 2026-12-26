@@ -45,7 +45,7 @@ func (h *Handler) handleGetEncryption(w http.ResponseWriter, _ *http.Request) {
 	}
 	// A node has no login of its own.
 	if h.cfg.Mode != config.ModeNode {
-		if answer["passwordKey"], err = h.svc.passwordKeyState(); err != nil {
+		if answer["passwordWaits"], err = h.svc.passwordWaits(); err != nil {
 			writeJSON(w, http.StatusOK, failEnvelope(err))
 			return
 		}
@@ -87,52 +87,6 @@ func (h *Handler) handleNewKeyCodes(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"codes": codes}))
 	}
-}
-
-// handlePasswordKey has the login password typed open the backups at the
-// places that still wait for it, and answers once each was tried. Two-factor
-// needs a sign-in for its code, and that sign-in passes the password on by
-// itself.
-// POST /api/encryption/password-key
-func (h *Handler) handlePasswordKey(w http.ResponseWriter, r *http.Request) {
-	var in struct {
-		Password string `json:"password"`
-	}
-	const action = "opening the backups with the login password"
-	if !decodeBody(w, r, &in) || !h.requireSignIn(w, r, action) {
-		return
-	}
-	if h.signInOpen() {
-		writeJSON(w, http.StatusConflict, codedFailEnvelope(errors.New("set a password first, so it can open the backups"), "encryption-needs-password"))
-		return
-	}
-	owner, err := h.auth.Account(r.Context(), ownerID)
-	switch {
-	case err != nil:
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
-	case in.Password == "" && letInBySwitch(r):
-		h.signInAgain(w, r)
-		return
-	case owner.TwoFactor:
-		if !h.fresh(w, r, action) {
-			return
-		}
-	case !h.passwordTyped(w, r, "password-key", in.Password):
-		return
-	default:
-		select {
-		case <-h.svc.openBackupsWith(in.Password):
-		case <-r.Context().Done():
-			return
-		}
-	}
-	state, err := h.svc.passwordKeyState()
-	if err != nil {
-		writeJSON(w, http.StatusOK, failEnvelope(err))
-		return
-	}
-	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{"passwordKey": state}))
 }
 
 // passwordTyped checks the password of the account the request comes from, and

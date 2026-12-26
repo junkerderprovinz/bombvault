@@ -362,9 +362,6 @@ const sl: Partial<Translations> = {
 
   // Settings
   "settings.title": "Nastavitve",
-  "settings.encryptionPasswordWhere":
-    "Tega gesla nikoli ne vnašaš: BombVault ga ob vsakem klicu izpelje iz APP_KEY. Sama vrednost je v tvojem kompletu za obnovitev kot izpeljano geslo restic in prav to potrebuješ za ročni zagon restic nad shrambo.",
-  "settings.encryptionHint": "Šifriranje se za repozitorij določi ob njegovem nastanku, zato ta nastavitev odloča le o novem repozitoriju. Pri že obstoječem BombVault način prebere kar iz repozitorija. Glej stran Obnova. Sprememba nasproti obstoječemu repozitoriju povzroči le, da ga restic ne more odpreti.",
 
   // Encryption-key recovery kit
   "recovery.title": "Obnovitveni komplet",
@@ -1632,6 +1629,7 @@ const sl: Partial<Translations> = {
   "startLock.opening": "Tvoje nastavitve se odpirajo…",
   "startLock.wrong": "To ni ne geslo ne ena od obnovitvenih kod.",
   "ownFiles.onLine": "Tvoje geslo šifrira tisto, kar BombVault hrani na tem strežniku: nastavitve, shranjene prijave, zgodovino in dnevnike, predloge vsebnikov, kontrolne točke VM in ključ SSH. Tvoje varnostne kopije imajo spodaj svoje stikalo.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Kdorkoli lahko odpre mapo BombVaulta na tem strežniku, lahko bere njegove nastavitve, shranjene prijave, zgodovino in dnevnike, predloge vsebnikov, kontrolne točke VM in ključ SSH. Nastavi geslo in vse to bo šifrirano.",
   "ownFiles.signInLine": "Enkrat se prijavi s svojim geslom. BombVault bo nato šifriral svoje nastavitve, shranjene prijave, zgodovino in dnevnike, predloge vsebnikov, kontrolne točke VM in ključ SSH.",
   "ownFiles.partly": "Ni vse šifrirano",
@@ -4717,18 +4715,9 @@ const sl: Partial<Translations> = {
   "tile.crypt.line": "Cilj vidi samo šifrirane pakete. Ključ imaš samo ti, v obnovitvenem kompletu.",
   "tile.crypt.kitLine": "Tvoj obnovitveni komplet je v razdelku {page}.",
   "tile.crypt.toggle": "Šifriraj varnostne kopije",
-  "passwordKey.title": "Odpiraj varnostne kopije s svojim geslom",
-  "passwordKey.hint": "Če strežnika nekega dne ne bo več, za odpiranje njegovih varnostnih kopij na drugem zadostuje tvoje geslo, tudi brez obnovitvenega kompleta. BombVault zato vsakemu cilju doda drugi ključ. Kdor lahko kopira cilj, bi lahko poskušal uganiti geslo, zato izberi dolgo.",
-  "passwordKey.all": "Tvoje geslo odpre vse cilje.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Gesla še nimaš. Nastavi ga v razdelku Prijava, pa bo odpiralo tudi tvoje varnostne kopije.",
-  "passwordKey.short": "Tvoje geslo je prekratko za odpiranje varnostnih kopij. Zamenjaj ga s takim, ki ima vsaj 12 znakov.",
-  "passwordKey.adding": "BombVault tam pravkar dodaja tvoje geslo: {places}.",
-  "passwordKey.waiting": "Teh ciljev tvoje geslo še ne odpre: {places}. Enkrat ga vtipkaj, pa ga bo BombVault tam dodal.",
   "passwordKey.waitingSignIn": "Teh ciljev tvoje geslo še ne odpre: {places}. Enkrat se odjavi in znova prijavi, pa ga bo BombVault tam dodal.",
-  "passwordKey.older": "Te cilje še vedno odpre tudi starejše geslo, ker BombVault tam ne sme ničesar izbrisati: {places}.",
-  "passwordKey.removal": "Te cilje tvoje geslo morda še vedno odpre: {places}. BombVault ga vsako uro poskuša odstraniti od tam.",
-  "passwordKey.add": "Dodaj geslo",
-  "passwordKey.unreached": "Vsi cilji niso sprejeli tvojega gesla. Preveri, ali so vsi dosegljivi, in poskusi znova. Kaj je šlo narobe, piše v dnevniku.",
   "tile.crypt.sceneAlt": "BombVault razdeli datoteko na pakete in vsakega zaklene, preden potuje do cilja. Ključ ostane pri tebi v obnovitvenem kompletu.",
   "tile.crypt.atHome": "Pri tebi",
   "tile.crypt.location": "Cilj",

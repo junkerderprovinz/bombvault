@@ -288,10 +288,6 @@ const vi: Partial<Translations> = {
 
   // Settings
   "settings.title": "Cài đặt",
-  "settings.encryptionPasswordWhere":
-    "Bạn không bao giờ phải gõ mật khẩu đó: BombVault suy ra nó từ APP_KEY ở mỗi lần gọi. Giá trị nằm trong bộ khôi phục của bạn, ghi là mật khẩu restic được suy ra, và đó chính là thứ cần để chạy restic bằng tay trên một kho.",
-  "settings.encryptionHint":
-    "Mã hoá được cố định cho từng kho ngay khi tạo, nên thiết lập này chỉ quyết định cách tạo một kho mới. Với kho đã tồn tại, BombVault đọc chế độ ngay từ chính kho đó. Xem trang Khôi phục. Đổi giá trị này khi đã có kho chỉ khiến restic không mở được nó.",
   "settings.pathsHint": "Đường dẫn con tương đối bên dưới gốc điểm gắn kết của host ({root}). Nhấp Duyệt để điều hướng thư mục, hoặc nhập đường dẫn trực tiếp.",
   "settings.containersPath": "Đường dẫn Containers",
   "settings.vmsPath": "Đường dẫn VMs",
@@ -466,6 +462,7 @@ const vi: Partial<Translations> = {
   "startLock.opening": "Đang mở cài đặt của bạn…",
   "startLock.wrong": "Đây không phải mật khẩu, cũng không phải một trong các mã khôi phục.",
   "ownFiles.onLine": "Mật khẩu của bạn mã hóa những gì BombVault lưu trên máy chủ này: cài đặt, thông tin đăng nhập đã lưu, lịch sử và nhật ký, mẫu container, checkpoint của VM và khóa SSH. Bản sao lưu của bạn có công tắc riêng ở bên dưới.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Bất kỳ ai mở được thư mục của BombVault trên máy chủ này đều đọc được cài đặt, thông tin đăng nhập đã lưu, lịch sử và nhật ký, mẫu container, checkpoint của VM và khóa SSH. Hãy đặt mật khẩu và tất cả sẽ được mã hóa.",
   "ownFiles.signInLine": "Hãy đăng nhập một lần bằng mật khẩu của bạn. Sau đó BombVault sẽ mã hóa cài đặt, thông tin đăng nhập đã lưu, lịch sử và nhật ký, mẫu container, checkpoint của VM và khóa SSH.",
   "ownFiles.partly": "Chưa mã hóa hết",
@@ -4713,18 +4710,9 @@ const vi: Partial<Translations> = {
   "tile.crypt.line": "Đích sao lưu chỉ thấy các gói đã mã hóa. Chỉ bạn có khóa, trong bộ khôi phục.",
   "tile.crypt.kitLine": "Bộ khôi phục của bạn nằm trong mục “{page}”.",
   "tile.crypt.toggle": "Mã hóa bản sao lưu",
-  "passwordKey.title": "Mở bản sao lưu bằng mật khẩu của bạn",
-  "passwordKey.hint": "Nếu một ngày máy chủ của bạn không còn nữa, chỉ cần mật khẩu là đủ để mở các bản sao lưu của nó trên máy chủ khác, kể cả khi không có bộ khôi phục. Để làm được vậy, BombVault thêm cho mỗi đích sao lưu một khóa thứ hai. Bất kỳ ai sao chép được đích sao lưu đều có thể thử đoán mật khẩu, nên hãy chọn mật khẩu dài.",
-  "passwordKey.all": "Mật khẩu của bạn mở được mọi đích sao lưu.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Bạn chưa đặt mật khẩu. Hãy đặt mật khẩu trong mục “Đăng nhập”, nó cũng sẽ mở được các bản sao lưu của bạn.",
-  "passwordKey.short": "Mật khẩu của bạn quá ngắn để mở bản sao lưu. Hãy đổi sang mật khẩu có ít nhất 12 ký tự.",
-  "passwordKey.adding": "BombVault đang thêm mật khẩu của bạn vào đó: {places}.",
-  "passwordKey.waiting": "Mật khẩu của bạn chưa mở được các đích sao lưu này: {places}. Hãy nhập mật khẩu một lần, BombVault sẽ thêm vào đó.",
   "passwordKey.waitingSignIn": "Mật khẩu của bạn chưa mở được các đích sao lưu này: {places}. Hãy đăng xuất rồi đăng nhập lại một lần, BombVault sẽ thêm mật khẩu vào đó.",
-  "passwordKey.older": "Một mật khẩu cũ hơn cũng vẫn mở được các đích sao lưu này, vì BombVault không được phép xóa gì ở đó: {places}.",
-  "passwordKey.removal": "Mật khẩu của bạn có thể vẫn mở được các đích sao lưu này: {places}. Mỗi giờ BombVault lại thử gỡ mật khẩu khỏi đó.",
-  "passwordKey.add": "Thêm mật khẩu",
-  "passwordKey.unreached": "Có đích sao lưu chưa nhận mật khẩu của bạn. Hãy kiểm tra xem tất cả có kết nối được không rồi thử lại. Nhật ký cho biết lỗi ở đâu.",
   "tile.crypt.sceneAlt": "BombVault chia một tệp thành các gói và khóa từng gói trước khi nó đi đến đích sao lưu. Khóa ở lại với bạn trong bộ khôi phục.",
   "tile.crypt.atHome": "Ở chỗ bạn",
   "tile.crypt.location": "Đích sao lưu",

@@ -288,10 +288,6 @@ const hu: Partial<Translations> = {
 
   // Settings
   "settings.title": "Beállítások",
-  "settings.encryptionPasswordWhere":
-    "Ezt a jelszót sosem gépeled be: a BombVault minden hívásnál az APP_KEY kulcsból származtatja. Maga az érték a helyreállítási csomagodban van, származtatott restic jelszóként, és épp erre van szükséged, ha kézzel futtatnád a resticet egy tárolón.",
-  "settings.encryptionHint":
-    "A titkosítás a tároló létrehozásakor rögzül, így ez a beállítás csak új tárolóról dönt. Egy már meglévőnél a BombVault magáról a tárolóról olvassa le a módot. Lásd a Visszaállítás oldalt. Ha ezt egy meglévő tárolóval szemben megváltoztatod, a restic egyszerűen nem tudja megnyitni.",
   "settings.pathsHint": "Relatív alútvonalak a gazdagép csatolási gyökere alatt ({root}). Kattints a Tallózás gombra a könyvtárak közötti navigáláshoz, vagy írj be egy útvonalat közvetlenül.",
   "settings.containersPath": "Konténerek útvonala",
   "settings.vmsPath": "VM-ek útvonala",
@@ -466,6 +462,7 @@ const hu: Partial<Translations> = {
   "startLock.opening": "A beállításaid megnyitása…",
   "startLock.wrong": "Ez sem a jelszó, sem az egyik helyreállítási kód.",
   "ownFiles.onLine": "A jelszavad titkosítja mindazt, amit a BombVault ezen a szerveren tárol: a beállításokat, a mentett bejelentkezéseket, az előzményeket és a naplókat, a konténersablonokat, a VM-ellenőrzőpontokat és az SSH-kulcsot. A mentéseidnek lejjebb külön kapcsolójuk van.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Bárki, aki meg tudja nyitni a BombVault mappáját ezen a szerveren, elolvashatja a beállításait, a mentett bejelentkezéseket, az előzményeket és a naplókat, a konténersablonokat, a VM-ellenőrzőpontokat és az SSH-kulcsot. Állíts be jelszót, és mindez titkosítva lesz.",
   "ownFiles.signInLine": "Jelentkezz be egyszer a jelszavaddal. A BombVault ezután titkosítja a beállításait, a mentett bejelentkezéseket, az előzményeket és a naplókat, a konténersablonokat, a VM-ellenőrzőpontokat és az SSH-kulcsot.",
   "ownFiles.partly": "Nincs minden titkosítva",
@@ -4722,18 +4719,9 @@ const hu: Partial<Translations> = {
   "tile.crypt.line": "A cél csak titkosított csomagokat lát. A kulcs csak nálad van, a helyreállítási csomagban.",
   "tile.crypt.kitLine": "A helyreállítási csomagod itt van: {page}.",
   "tile.crypt.toggle": "Mentések titkosítása",
-  "passwordKey.title": "Mentések megnyitása a jelszavaddal",
-  "passwordKey.hint": "Ha a szervered egyszer elveszne, a jelszavad elég ahhoz, hogy egy másikon megnyisd a mentéseit, akár a helyreállítási csomag nélkül is. Ehhez a BombVault minden célnak ad egy második kulcsot. Aki le tud másolni egy célt, megpróbálhatja kitalálni a jelszót, ezért válassz hosszút.",
-  "passwordKey.all": "A jelszavad minden célt megnyit.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Még nem állítottál be jelszót. Állíts be egyet a Bejelentkezés alatt, és az a mentéseidet is megnyitja.",
-  "passwordKey.short": "A jelszavad túl rövid ahhoz, hogy megnyissa a mentéseidet. Cseréld le egy legalább 12 karakteresre.",
-  "passwordKey.adding": "A BombVault épp most adja hozzá ott a jelszavadat: {places}.",
-  "passwordKey.waiting": "A jelszavad ezeket a célokat még nem nyitja meg: {places}. Írd be egyszer, és a BombVault hozzáadja ott is.",
   "passwordKey.waitingSignIn": "A jelszavad ezeket a célokat még nem nyitja meg: {places}. Jelentkezz ki, majd újra be egyszer, és a BombVault hozzáadja ott is.",
-  "passwordKey.older": "Ezeket a célokat egy régebbi jelszó is megnyitja még, mert nem engedik, hogy a BombVault bármit töröljön: {places}.",
-  "passwordKey.removal": "A jelszavad talán még megnyitja ezeket a célokat: {places}. A BombVault óránként megpróbálja onnan eltávolítani.",
-  "passwordKey.add": "Jelszó hozzáadása",
-  "passwordKey.unreached": "Nem minden cél fogadta el a jelszavadat. Nézd meg, hogy elérhetők-e, majd próbáld újra. Az ok a naplóban olvasható.",
   "tile.crypt.sceneAlt": "A BombVault csomagokra bontja a fájlt, és mindegyiket lezárja, mielőtt a célhoz vándorol. A kulcs nálad marad, a helyreállítási csomagban.",
   "tile.crypt.atHome": "Nálad",
   "tile.crypt.location": "Cél",

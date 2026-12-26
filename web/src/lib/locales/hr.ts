@@ -362,9 +362,6 @@ const hr: Partial<Translations> = {
 
   // Settings
   "settings.title": "Postavke",
-  "settings.encryptionPasswordWhere":
-    "Tu lozinku nikada ne upisujete: BombVault je pri svakom pozivu izvodi iz APP_KEY. Sama vrijednost nalazi se u vašem kompletu za oporavak kao izvedena restic lozinka i upravo je ona potrebna za ručno pokretanje restic nad spremištem.",
-  "settings.encryptionHint": "Šifriranje se za repozitorij utvrđuje pri njegovu stvaranju, pa ova postavka odlučuje samo o novom repozitoriju. Za već postojeći BombVault način očitava s samog repozitorija. Pogledajte stranicu Vraćanje. Promjena nasuprot postojećem repozitoriju samo sprječava restic da ga otvori.",
 
   // Encryption-key recovery kit
   "recovery.title": "Komplet za oporavak",
@@ -1636,6 +1633,7 @@ const hr: Partial<Translations> = {
   "startLock.opening": "Tvoje se postavke otvaraju…",
   "startLock.wrong": "Ovo nije ni lozinka ni jedan od kodova za oporavak.",
   "ownFiles.onLine": "Tvoja lozinka šifrira ono što BombVault čuva na ovom poslužitelju: postavke, spremljene prijave, povijest i zapisnike, predloške kontejnera, kontrolne točke VM-ova i SSH ključ. Tvoje sigurnosne kopije imaju vlastiti prekidač niže.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Svatko tko može otvoriti mapu BombVaulta na ovom poslužitelju može čitati njegove postavke, spremljene prijave, povijest i zapisnike, predloške kontejnera, kontrolne točke VM-ova i SSH ključ. Postavi lozinku i sve će to biti šifrirano.",
   "ownFiles.signInLine": "Prijavi se jednom svojom lozinkom. BombVault će zatim šifrirati svoje postavke, spremljene prijave, povijest i zapisnike, predloške kontejnera, kontrolne točke VM-ova i SSH ključ.",
   "ownFiles.partly": "Nije sve šifrirano",
@@ -4732,18 +4730,9 @@ const hr: Partial<Translations> = {
   "tile.crypt.line": "Odredište vidi samo šifrirane pakete. Ključ imate samo vi, u kompletu za oporavak.",
   "tile.crypt.kitLine": "Vaš komplet za oporavak nalazi se pod „{page}“.",
   "tile.crypt.toggle": "Šifriraj sigurnosne kopije",
-  "passwordKey.title": "Otvaraj sigurnosne kopije svojom lozinkom",
-  "passwordKey.hint": "Ako jednom ostaneš bez poslužitelja, tvoja je lozinka dovoljna da njegove sigurnosne kopije otvoriš na drugom, čak i bez kompleta za oporavak. BombVault za to svakom odredištu daje drugi ključ. Tko može kopirati neko odredište, mogao bi pokušati pogoditi lozinku, zato odaberi dugu.",
-  "passwordKey.all": "Tvoja lozinka otvara sva odredišta.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Još nemaš postavljenu lozinku. Postavi je pod Prijava i otvarat će i tvoje sigurnosne kopije.",
-  "passwordKey.short": "Tvoja je lozinka prekratka da bi otvarala tvoje sigurnosne kopije. Promijeni je u lozinku od barem 12 znakova.",
-  "passwordKey.adding": "BombVault ondje upravo dodaje tvoju lozinku: {places}.",
-  "passwordKey.waiting": "Tvoja lozinka još ne otvara ova odredišta: {places}. Upiši je jednom i BombVault će je ondje dodati.",
   "passwordKey.waitingSignIn": "Tvoja lozinka još ne otvara ova odredišta: {places}. Jednom se odjavi i ponovno prijavi i BombVault će je ondje dodati.",
-  "passwordKey.older": "Ova odredišta još uvijek otvara i starija lozinka jer ne dopuštaju BombVaultu da išta briše: {places}.",
-  "passwordKey.removal": "Tvoja lozinka možda još uvijek otvara ova odredišta: {places}. BombVault je svaki sat pokušava ondje ukloniti.",
-  "passwordKey.add": "Dodaj lozinku",
-  "passwordKey.unreached": "Nisu sva odredišta prihvatila tvoju lozinku. Provjeri jesu li dostupna i pokušaj ponovno. Razlog piše u zapisniku.",
   "tile.crypt.sceneAlt": "BombVault dijeli datoteku na pakete i zaključava svaki prije nego što otputuje na odredište. Ključ ostaje kod vas, u kompletu za oporavak.",
   "tile.crypt.atHome": "Kod vas",
   "tile.crypt.location": "Odredište",

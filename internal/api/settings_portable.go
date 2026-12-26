@@ -1233,7 +1233,6 @@ func (h *Handler) settleImport() error {
 		return err
 	}
 	h.svc.syncAllPrimaryOffsiteTargets(s)
-	h.svc.removeUnwantedPasswordKeys()
 	if h.scheduler != nil {
 		if err := h.scheduler.ReloadWithGates(s, h.dueGates()); err != nil {
 			return err
@@ -1734,9 +1733,6 @@ func mergeImportedSettings(existing store.Settings, v settingsView, root string)
 	}
 	if v.IncludeNewContainers != nil {
 		out.IncludeNewContainers = *v.IncludeNewContainers
-	}
-	if v.PasswordOpensBackups != nil {
-		out.PasswordOpensBackups = *v.PasswordOpensBackups
 	}
 	out.ExportEncryptEnabled = v.ExportEncryptEnabled
 	out.ExportAgeRecipients = strings.TrimSpace(v.ExportAgeRecipients)

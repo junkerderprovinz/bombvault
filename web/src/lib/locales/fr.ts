@@ -288,10 +288,6 @@ const fr: Partial<Translations> = {
 
   // Settings
   "settings.title": "Paramètres",
-  "settings.encryptionPasswordWhere":
-    "Vous ne saisissez jamais ce mot de passe : BombVault le dérive de l'APP_KEY à chaque appel. La valeur elle-même figure dans votre kit de récupération, sous le mot de passe restic dérivé, et c'est ce qu'il vous faut pour lancer restic à la main sur un dépôt.",
-  "settings.encryptionHint":
-    "Le chiffrement est fixé par dépôt au moment de sa création : ce réglage ne décide donc que pour un nouveau dépôt. Pour un dépôt existant, BombVault lit le mode directement sur le dépôt, voir la page Restauration. Modifier ceci face à un dépôt existant empêche simplement restic de l'ouvrir.",
   "settings.pathsHint": "Sous-chemins relatifs sous la racine du montage hôte ({root}). Cliquez sur Parcourir pour naviguer dans les dossiers, ou saisissez un chemin directement.",
   "settings.containersPath": "Chemin des conteneurs",
   "settings.vmsPath": "Chemin des VMs",
@@ -466,6 +462,7 @@ const fr: Partial<Translations> = {
   "startLock.opening": "Ouverture de vos réglages…",
   "startLock.wrong": "Ce n'est ni le mot de passe ni l'un des codes de récupération.",
   "ownFiles.onLine": "Votre mot de passe chiffre ce que BombVault conserve sur ce serveur : les réglages, les connexions enregistrées, l'historique et les journaux, les modèles de conteneurs, les points de contrôle des VM et la clé SSH. Vos sauvegardes ont leur propre interrupteur plus bas.",
+  "ownFiles.onLineOwn": "Your password encrypts BombVault's own files on this server.",
   "ownFiles.offLine": "Quiconque peut ouvrir le dossier de BombVault sur ce serveur peut lire ses réglages, les connexions enregistrées, l'historique et les journaux, les modèles de conteneurs, les points de contrôle des VM et la clé SSH. Définissez un mot de passe et tout cela sera chiffré.",
   "ownFiles.signInLine": "Connectez-vous une fois avec votre mot de passe. BombVault chiffrera alors ses réglages, les connexions enregistrées, l'historique et les journaux, les modèles de conteneurs, les points de contrôle des VM et la clé SSH.",
   "ownFiles.partly": "Tout n'est pas chiffré",
@@ -4722,18 +4719,9 @@ const fr: Partial<Translations> = {
   "tile.crypt.line": "La destination ne voit que des paquets chiffrés. Vous seul avez la clé, dans votre kit de récupération.",
   "tile.crypt.kitLine": "Votre kit de récupération se trouve sous {page}.",
   "tile.crypt.toggle": "Chiffrer les sauvegardes",
-  "passwordKey.title": "Ouvrir les sauvegardes avec votre mot de passe",
-  "passwordKey.hint": "Si votre serveur disparaît un jour, votre mot de passe suffit pour ouvrir ses sauvegardes sur un autre, même sans le kit de récupération. Pour cela, BombVault donne à chaque destination une deuxième clé. Toute personne qui peut copier une destination pourrait tenter de deviner ce mot de passe, alors choisissez-en un long.",
-  "passwordKey.all": "Votre mot de passe ouvre toutes les destinations.",
+  "tile.crypt.toggleHint": "This applies to new storage locations. Existing ones stay the way they were created.",
   "passwordKey.noPassword": "Vous n'avez pas encore défini de mot de passe. Définissez-en un sous Connexion et il ouvrira aussi vos sauvegardes.",
-  "passwordKey.short": "Votre mot de passe est trop court pour ouvrir vos sauvegardes. Remplacez-le par un mot de passe d'au moins 12 caractères.",
-  "passwordKey.adding": "BombVault y ajoute votre mot de passe en ce moment : {places}.",
-  "passwordKey.waiting": "Votre mot de passe n'ouvre pas encore ces destinations : {places}. Saisissez-le une fois et BombVault l'y ajoutera.",
   "passwordKey.waitingSignIn": "Votre mot de passe n'ouvre pas encore ces destinations : {places}. Déconnectez-vous et reconnectez-vous une fois, et BombVault l'y ajoutera.",
-  "passwordKey.older": "Un ancien mot de passe ouvre encore aussi ces destinations, car elles ne laissent BombVault rien supprimer : {places}.",
-  "passwordKey.removal": "Votre mot de passe ouvre peut-être encore ces destinations : {places}. BombVault essaie toutes les heures de l'en retirer.",
-  "passwordKey.add": "Ajouter le mot de passe",
-  "passwordKey.unreached": "Toutes les destinations n'ont pas accepté votre mot de passe. Vérifiez qu'elles sont joignables, puis réessayez. Le journal en donne la raison.",
   "tile.crypt.sceneAlt": "BombVault découpe un fichier en paquets et verrouille chacun avant son départ vers la destination. La clé reste chez vous, dans le kit de récupération.",
   "tile.crypt.atHome": "Chez vous",
   "tile.crypt.location": "Destination",

@@ -11,23 +11,6 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/store"
 )
 
-func TestThePasswordOpensTheBackupsFromTheStart(t *testing.T) {
-	r := newMCPRepo(t)
-	s, err := r.GetSettings()
-	if err != nil || !s.PasswordOpensBackups {
-		t.Fatalf("a fresh install has it at %v, %v", s.PasswordOpensBackups, err)
-	}
-	if _, err := r.MutateSettings(func(s *store.Settings) error {
-		s.PasswordOpensBackups = false
-		return nil
-	}); err != nil {
-		t.Fatal(err)
-	}
-	if s, err = r.GetSettings(); err != nil || s.PasswordOpensBackups {
-		t.Fatalf("switched off it reads %v, %v", s.PasswordOpensBackups, err)
-	}
-}
-
 func TestAPasswordKeyIsKeptPerRepository(t *testing.T) {
 	r := newMCPRepo(t)
 	nas := store.PasswordKey{Repo: "/mnt/nas/files", KeyID: "k1", State: store.PasswordKeyHeld, Mark: "m1", At: 100}
@@ -68,20 +51,6 @@ func TestADatabaseWithoutPasswordKeysHasNoneToDoubt(t *testing.T) {
 	}
 	if err := store.DoubtPasswordKeys(r.DB()); err != nil {
 		t.Fatal(err)
-	}
-}
-
-func TestTheMarkOfAShortPasswordIsReplaced(t *testing.T) {
-	r := newMCPRepo(t)
-	for _, mark := range []string{"", "m1", "m2"} {
-		if mark != "" {
-			if err := r.SetShortPassword(mark); err != nil {
-				t.Fatal(err)
-			}
-		}
-		if got, err := r.ShortPassword(); err != nil || got != mark {
-			t.Fatalf("mark = %q, %v, want %q", got, err, mark)
-		}
 	}
 }
 
