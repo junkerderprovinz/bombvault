@@ -18,7 +18,7 @@ import { countForms, type TranslationKey } from "./i18n";
 type T = (key: TranslationKey, n?: number) => string;
 
 // Codes a browser answers with beside the kit's.
-export const ERROR_CODES = [...SIGN_IN_ERRORS, "offline", "cancelled"] as const;
+export const ERROR_CODES = [...SIGN_IN_ERRORS, "offline", "cancelled", "passkeyExists"] as const;
 export const ARRIVED_CODES = SIGN_IN_REDIRECTS;
 
 const key = (k: string) => `signin.${k}` as TranslationKey;
@@ -96,6 +96,7 @@ export function reauthText(t: T, lang: string): SignInReauthText {
     close: t("common.close"),
     ...eye(lang),
     wrong: s("errors.wrongPassword"),
+    throttled: s("reauth.throttled"),
     off: s("errors.confirmOff"),
     failed: s("failed"),
   };
@@ -170,10 +171,10 @@ export function tileText(t: T, lang: string): SignInTileText {
       newCodes: tile("twoFactor.newCodes"),
       turnOff: tile("twoFactor.turnOff"),
       setupTitle: tile("twoFactor.setupTitle"),
-      scan: tile("twoFactor.scan"),
       qr: tile("twoFactor.qr"),
       key: tile("twoFactor.key"),
       code: tile("twoFactor.code"),
+      offCode: tile("twoFactor.offCode"),
       confirm: tile("twoFactor.turnOn"),
       sixDigits: tile("twoFactor.sixDigits"),
       codesTitle: tile("twoFactor.codes"),

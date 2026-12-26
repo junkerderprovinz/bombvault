@@ -45,6 +45,7 @@ ACTION = [
     "IconSelectAll",
     "IconClearSelection",
     "IconKey",
+    "IconPasskey",
     "IconKeyRevoke",
     "IconKeyboard",
     "IconForgotPassword",
@@ -261,7 +262,7 @@ function G({ box, mirror = false, children }: { box: string; mirror?: boolean; c
 
 def licence(name, source):
     for prefix, line in LICENCES:
-        if source.startswith(prefix):
+        if source.removeprefix("The ").startswith(prefix):
             return line
     if source.startswith(NO_LICENCE):
         return None

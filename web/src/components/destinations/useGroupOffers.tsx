@@ -104,7 +104,7 @@ export function useGroupOffers({
       label: r.name,
       group: FROM_GROUP,
       mark: <IconShieldOn />,
-      ...(r.url ? { sub: shownAddress(r.url) } : { status: t("dest.receiver.needsAddress"), hint: needsTip(r) }),
+      ...(r.url ? { tip: shownAddress(r.url), terms: [shownAddress(r.url)] } : { status: t("dest.receiver.needsAddress"), hint: needsTip(r) }),
     })),
     ...offers.map((o) => {
       const settled = o.state ? SETTLED[o.state] : undefined;
@@ -115,7 +115,7 @@ export function useGroupOffers({
         group: FROM_GROUP,
         mark: <IconLink />,
         hint: o.url || settled ? t("shared.offer.tip").replace("{name}", () => o.name) : needsTip(o),
-        ...(url ? { sub: shownAddress(url) } : { status: t(settled ?? (o.url ? "shared.offer.asking" : "dest.receiver.needsAddress")) }),
+        ...(url ? { tip: shownAddress(url), terms: [shownAddress(url)] } : { status: t(settled ?? (o.url ? "shared.offer.asking" : "dest.receiver.needsAddress")) }),
       };
     }),
   ];

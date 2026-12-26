@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">12 kelimeden %1$d</string>
     <string name="ui_phrase_word">Kelime %1$d</string>
     <string name="ui_sched_days">Bu günlerde</string>
-    <string name="ui_time">Saat</string>
-    <string name="ui_hour">Saat</string>
-    <string name="ui_minute">Dakika</string>
     <string name="ui_today">Bugün</string>
     <string name="ui_yesterday">Dün</string>
     <string name="ui_tomorrow">Yarın</string>

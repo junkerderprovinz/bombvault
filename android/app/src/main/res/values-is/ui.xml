@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d af 12 orðum</string>
     <string name="ui_phrase_word">Orð %1$d</string>
     <string name="ui_sched_days">Á þessum dögum</string>
-    <string name="ui_time">Tími</string>
-    <string name="ui_hour">Klukkustund</string>
-    <string name="ui_minute">Mínúta</string>
     <string name="ui_today">Í dag</string>
     <string name="ui_yesterday">Í gær</string>
     <string name="ui_tomorrow">Á morgun</string>

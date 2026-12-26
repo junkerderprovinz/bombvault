@@ -45,14 +45,14 @@ describe("resting glyphs", () => {
   it("rest grey on a hued item and take the accent on hover and focus", () => {
     expect(blocks(HUE_REST).join()).toMatch(/color:\s*var\(--stone-text-muted\)/);
     expect(blocks(`${HUE_REST.replace(" svg", "")}:is(:hover, :focus-visible) svg`).join()).toMatch(
-      /color:\s*var\(--accent-glyph\)/
+      /color:\s*var\(--accent-glyph-lit\)/
     );
   });
 
   it("are never painted in the accent at rest", () => {
     expect(CSS).not.toMatch(/\.glim-hue-icon:not\([^)]*\) svg\s*\{\s*color:\s*var\(--accent\)/);
     expect(CSS).not.toMatch(
-      /\.glim-sel-seg\.glim-hue-icon:not\(\.glim-active\) > svg\s*\{\s*color:\s*var\(--accent-glyph\)/
+      /\.glim-sel-seg\.glim-hue-icon:not\(\.glim-active\) > svg\s*\{\s*color:\s*var\(--accent-glyph(-lit)?\)/
     );
   });
 
@@ -61,7 +61,7 @@ describe("resting glyphs", () => {
       /color:\s*var\(--stone-text-muted\)/
     );
     expect(blocks(".glim-sel-seg:not(.glim-active, :disabled):is(:hover, :focus-visible) > svg").join()).toMatch(
-      /color:\s*var\(--accent-glyph\)/
+      /color:\s*var\(--accent-glyph-lit\)/
     );
   });
 

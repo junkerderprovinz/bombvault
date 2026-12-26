@@ -171,7 +171,7 @@ test("inside the app the server's name stands behind an arrow back to the app", 
     .toEqual({ op: "home" });
 });
 
-test("inside the app a long server name gives way on one line beside the arrow", async ({ page }, testInfo) => {
+test("inside the app a long server name wraps beside the arrow", async ({ page }, testInfo) => {
   test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "mobile-only: the name over the overview is the phone's");
   await page.addInitScript(() => {
     Object.assign(window, {
@@ -188,6 +188,6 @@ test("inside the app a long server name gives way on one line beside the arrow",
   const arrow = (await back.boundingBox())!;
   const label = (await name.boundingBox())!;
   expect(Math.abs(label.y + label.height / 2 - (arrow.y + arrow.height / 2))).toBeLessThanOrEqual(1);
-  expect(await name.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  expect(await name.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
 });

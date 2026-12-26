@@ -326,8 +326,8 @@ describe("the Restore tile", () => {
     for (const key of ["tile.registry.public", "tile.registry.selfHosted", "tile.registry.cloud"] as const) {
       expect(dialog().getByRole("heading", { name: en[key] }), key).toBeTruthy();
     }
-    expect(dialog().getByRole("button", { name: "Docker Hub docker.io" })).toBeTruthy();
-    expect(dialog().getByRole("button", { name: `${en["tile.registry.other"]} ${en["tile.registry.ownAddress"]}` })).toBeTruthy();
+    expect(dialog().getByRole("button", { name: "Docker Hub" })).toBeTruthy();
+    expect(dialog().getByRole("button", { name: en["tile.registry.other"] })).toBeTruthy();
 
     expect(dialog().queryByRole("searchbox")).toBeNull();
   });

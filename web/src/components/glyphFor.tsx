@@ -37,6 +37,7 @@ import {
   IconLink,
   IconLog,
   IconMail,
+  IconPasskey,
   IconPhone,
   IconPlay,
   IconPrune,
@@ -73,7 +74,8 @@ const RULES: Rule[] = [
   [/^deviceLaptop$/, () => <IconLaptop />],
   [/^devicePhone$/, () => <IconPhone />],
   [/^account$/, () => <IconAccounts />],
-  [/^(passkey|apiToken|setPassword)$/, () => <IconKey />],
+  [/^passkey$/, () => <IconPasskey />],
+  [/^(apiToken|setPassword)$/, () => <IconKey />],
   [/^(removePassword|revoke)$/, () => <IconKeyRevoke />],
   [/^(twoFactor|unblock)$/, () => <IconShieldOn />],
   [/^(turnOff|block)$/, () => <IconShieldOff />],
@@ -173,8 +175,8 @@ const RULES: Rule[] = [
 
   // Signing in and two-factor sit above the credentials rule (the key marks a
   // secret, signing in is a door) and above the power rule, which is for
-  // shutting a machine down. A passkey signs in with the key.
-  [/signInWithPasskey/i, () => <IconKey />],
+  // shutting a machine down.
+  [/signInWithPasskey/i, () => <IconPasskey />],
   [/signIn|logIn\b/i, () => <IconSignIn />],
   [/logout|signOut/i, () => <IconSignOut />],
   [/twoFactorEnable|totpEnable/i, () => <IconShieldOn />],

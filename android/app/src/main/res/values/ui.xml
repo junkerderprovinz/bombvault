@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d of 12 words</string>
     <string name="ui_phrase_word">Word %1$d</string>
     <string name="ui_sched_days">On these days</string>
-    <string name="ui_time">Time</string>
-    <string name="ui_hour">Hour</string>
-    <string name="ui_minute">Minute</string>
     <string name="ui_today">Today</string>
     <string name="ui_yesterday">Yesterday</string>
     <string name="ui_tomorrow">Tomorrow</string>

@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d din 12 cuvinte</string>
     <string name="ui_phrase_word">Cuvântul %1$d</string>
     <string name="ui_sched_days">În aceste zile</string>
-    <string name="ui_time">Ora</string>
-    <string name="ui_hour">Oră</string>
-    <string name="ui_minute">Minut</string>
     <string name="ui_today">Astăzi</string>
     <string name="ui_yesterday">Ieri</string>
     <string name="ui_tomorrow">Mâine</string>

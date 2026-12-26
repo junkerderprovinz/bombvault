@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d από 12 λέξεις</string>
     <string name="ui_phrase_word">Λέξη %1$d</string>
     <string name="ui_sched_days">Αυτές τις μέρες</string>
-    <string name="ui_time">Ώρα</string>
-    <string name="ui_hour">Ώρα</string>
-    <string name="ui_minute">Λεπτό</string>
     <string name="ui_today">Σήμερα</string>
     <string name="ui_yesterday">Χθες</string>
     <string name="ui_tomorrow">Αύριο</string>

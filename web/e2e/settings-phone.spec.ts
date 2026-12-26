@@ -851,6 +851,25 @@ test("settings integrations on a phone: the MCP confirmations fit the screen", a
   await expect(page.getByRole("dialog")).toBeInViewport({ ratio: 1 });
 });
 
+/** Asks the card's last button to stand in the middle on a phone and in the lower corner elsewhere. */
+async function expectWayOut(card: Locator, name: string, phone: boolean) {
+  const off = await card.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const button = [...el.querySelectorAll("button")].pop()!.getBoundingClientRect();
+    return {
+      left: button.left - box.left,
+      right: box.right - button.right,
+      bottom: box.bottom - button.bottom,
+    };
+  });
+  if (phone) {
+    expect(Math.abs(off.left - off.right), `${name}: off the middle`).toBeLessThanOrEqual(1);
+  } else {
+    expect(off.right, `${name}: from the card's end`).toBeLessThanOrEqual(21);
+  }
+  expect(off.bottom, `${name}: from the card's lower edge`).toBeLessThanOrEqual(21);
+}
+
 test("settings: the button of an empty list stands in the corner of its card, on a phone in the middle", async ({ page }, testInfo) => {
   await blockServerLook(page);
   await page.route("**/api/host-snapshots/plans", (route) => route.fulfill({ json: { ok: true, plans: [] } }));
@@ -858,22 +877,17 @@ test("settings: the button of an empty list stands in the corner of its card, on
     await page.goto(`/settings/${id}`);
     const empty = page.locator("[data-settings-content] .glim-notch-card:has(.glim-empty):has(button)");
     await expect(empty, `empty lists on ${id}`).toHaveCount(1);
-    const off = await empty.evaluate((card) => {
-      const box = card.getBoundingClientRect();
-      const button = [...card.querySelectorAll("button")].pop()!.getBoundingClientRect();
-      return {
-        left: button.left - box.left,
-        right: box.right - button.right,
-        bottom: box.bottom - button.bottom,
-      };
-    });
-    if (MOBILE_PROJECTS.has(testInfo.project.name)) {
-      expect(Math.abs(off.left - off.right), `${id}: off the middle`).toBeLessThanOrEqual(1);
-    } else {
-      expect(off.right, `${id}: from the card's end`).toBeLessThanOrEqual(21);
-    }
-    expect(off.bottom, `${id}: from the card's lower edge`).toBeLessThanOrEqual(21);
+    await expectWayOut(empty, id, MOBILE_PROJECTS.has(testInfo.project.name));
   }
+});
+
+test("settings: the buttons of the empty sign-in card stand in its corner under the address, on a phone in the middle", async ({ page }, testInfo) => {
+  await blockServerLook(page);
+  await page.goto("/settings/security");
+  const card = page.locator('[data-signin-card="signIn"]');
+  await expect(card.getByRole("button", { name: "Add a passkey" })).toBeVisible();
+  await expect(card.getByRole("textbox", { name: "Address of this instance" })).toBeVisible();
+  await expectWayOut(card, "sign-in", MOBILE_PROJECTS.has(testInfo.project.name));
 });
 
 test("settings on the desktop keeps the 40px rhythm", async ({ page }, testInfo) => {

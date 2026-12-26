@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d/12 sõna</string>
     <string name="ui_phrase_word">Sõna %1$d</string>
     <string name="ui_sched_days">Nendel päevadel</string>
-    <string name="ui_time">Kellaaeg</string>
-    <string name="ui_hour">Tund</string>
-    <string name="ui_minute">Minut</string>
     <string name="ui_today">Täna</string>
     <string name="ui_yesterday">Eile</string>
     <string name="ui_tomorrow">Homme</string>

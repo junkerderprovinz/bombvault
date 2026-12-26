@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d daripada 12 perkataan</string>
     <string name="ui_phrase_word">Perkataan %1$d</string>
     <string name="ui_sched_days">Pada hari-hari ini</string>
-    <string name="ui_time">Masa</string>
-    <string name="ui_hour">Jam</string>
-    <string name="ui_minute">Minit</string>
     <string name="ui_today">Hari ini</string>
     <string name="ui_yesterday">Semalam</string>
     <string name="ui_tomorrow">Esok</string>

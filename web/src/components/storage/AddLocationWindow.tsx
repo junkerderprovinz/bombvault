@@ -259,7 +259,7 @@ export function AddLocationWindow({
     own: (entry) => {
       if (entry.id === "path") return { label: t("storage.localFolder"), group: LOCAL };
       if (entry.id === "s3") return { label: t("dest.provider.s3"), terms: ["S3 compatible", t("dest.provider.s3Word")] };
-      if (entry.id === "smb") return { sub: t("dest.provider.smbKind") };
+      if (entry.id === "smb") return { terms: [t("dest.provider.smbKind")] };
       return undefined;
     },
   });
@@ -269,7 +269,8 @@ export function AddLocationWindow({
   const own: PickerItem = {
     id: OWN_RCLONE,
     label: "Rclone",
-    sub: rclone.remotes.join(", ") || undefined,
+    tip: rclone.remotes.join(", ") || undefined,
+    terms: rclone.remotes,
     group: OWN_RCLONE,
     mark: RCLONE_MARK,
   };

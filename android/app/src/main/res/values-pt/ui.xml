@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d de 12 palavras</string>
     <string name="ui_phrase_word">Palavra %1$d</string>
     <string name="ui_sched_days">Nestes dias</string>
-    <string name="ui_time">Horário</string>
-    <string name="ui_hour">Hora</string>
-    <string name="ui_minute">Minuto</string>
     <string name="ui_today">Hoje</string>
     <string name="ui_yesterday">Ontem</string>
     <string name="ui_tomorrow">Amanhã</string>

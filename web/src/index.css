@@ -108,6 +108,7 @@
      14 and 16px. */
   --text-status: var(--text-status);
   --text-title: var(--text-title);
+  --text-section: var(--text-section);
   --text-body: var(--text-body);
   --text-subline: var(--text-subline);
   --text-meta: var(--text-meta);
@@ -151,8 +152,8 @@
      its neighbours, not top-aligned. */
   --btn-h-key: 2.5rem;
 
-  /* The nav rail's row height: `py-2.5` around a 15px line box. */
-  --nav-row-h: 2.6875rem;
+  /* The nav rail's row height. */
+  --nav-row-h: 2.75rem;
   --btn-pad-x: 0.875rem;
   --btn-gap: 0.5rem;
 
@@ -369,14 +370,14 @@
    the pointer, and turns its glyph to the tint. Its words keep the text colour,
    which the accent on a lit ground would not be legible against. A bare glyph
    button has no ground to light, so only its glyph turns. --btn-tint reads
-   --accent-glyph, and under rainbow takePageHue() in lib/appearance.ts sets it
+   --accent-glyph-lit, and under rainbow takePageHue() in lib/appearance.ts sets it
    inline to the button's own position on the page. The pointer half sits behind
    (hover: hover), as Tailwind's hover: does, so a tap on a phone leaves no tint
    behind. */
 .glim-btn-neutral,
 .glim-btn-subtle,
 .glim-btn-bare {
-  --btn-tint: var(--accent-glyph);
+  --btn-tint: var(--accent-glyph-lit);
 }
 :is(.glim-btn-neutral, .glim-btn-subtle):not(:disabled):focus-visible {
   background-color: var(--hover);
@@ -436,11 +437,6 @@
   :root:not([data-layout="flat"]) :is(.glim-subcard, .glim-panel .glim-instance) .glim-btn-subtle:not(:disabled):hover {
     background-color: var(--hover-raised);
   }
-}
-/* The "(i)" in a sub-card's badge takes the badge's ink, as in a card's. */
-:root:not([data-layout="flat"]) .glim-subcard-title > [role="img"] {
-  color: inherit;
-  opacity: 1;
 }
 /* A lit list row already wears --hover, which a quiet button in it would hover
    to and vanish into, so there it fills with the accent, as the row's tile
@@ -1072,7 +1068,7 @@
 @layer components {
   /* The tab-strip colour rule: an idle tab's glyph rests grey and takes its
      colour when it is reached, the accent or its rainbow hue through
-     --accent-glyph, which `.glim-hue` redefines. A grey glyph at rest leaves
+     --accent-glyph-lit, which `.glim-hue` redefines. A grey glyph at rest leaves
      the colour to the one tab that is chosen, which is filled with it and
      reads the fill's ink. */
   .glim-sel-tile:not(.glim-active) > svg,
@@ -1081,7 +1077,7 @@
   }
   .glim-sel-tile:not(.glim-active):is(:hover, :focus-visible) > svg,
   .glim-nav-row:not(.glim-active):is(:hover, :focus-within) > svg {
-    color: var(--accent-glyph);
+    color: var(--accent-glyph-lit);
   }
 
   .glim-sel-tile {
@@ -1205,7 +1201,7 @@
     flex: none;
     flex-direction: column;
     width: 13.5rem;
-    max-height: 100dvh;
+    max-height: var(--glim-settings-room, 100dvh);
     margin: calc(-1 * var(--space-2));
     padding: var(--space-2);
     overflow-y: auto;
@@ -1235,12 +1231,15 @@
   }
   /* A resting glyph steps back, so the words carry the list. */
   .glim-settings-row:not(.glim-active) > svg { color: var(--stone-text-muted); }
-  .glim-settings-row:not(.glim-active):hover > svg { color: var(--accent-glyph); }
+  .glim-settings-row:not(.glim-active):hover > svg { color: var(--accent-glyph-lit); }
   .glim-settings-chevron { display: none; }
   .glim-settings-page {
     flex: 1 1 auto;
     min-width: 0;
   }
+  /* A page of labels and controls outside the settings takes
+     .glim-settings-column. */
+  :is(.glim-settings-page, .glim-settings-column) { max-width: var(--page-settings-width); }
   /* The badge of a page's first card rises half its height above the card,
      into the room under the link. */
   .glim-settings-back {
@@ -1390,25 +1389,21 @@
 
 /* Shape and type scale do not change with the theme, so they are declared once
    on :root. A copy in each theme block would compete with a [data-shape]
-   override of the same specificity on source order alone. These are the
-   "round" values; lib/shape.ts stamps "soft" when nothing valid is stored. */
+   override of the same specificity on source order alone. */
 :root {
-  --radius-card:      1.25rem;
-  --radius-control:   0.75rem;
-  --radius-pill:      9999px;
-
   /* The rail's width in glyph mode, GlimStone's `--rail-narrow`. A shared
      number rather than one derived from this app's padding, so the rails of
      all apps using the design language match; the 44px mark sits centred in
      it. The wide rail is Tailwind's `w-56`. */
   --rail-narrow:      85px;
 
-  /* GlimStone's type scale, five sizes, one per role: the status line and a
-     tile's one figure, an emphasised title, body text, the line under a name,
-     and notch and meta. A wordmark and text drawn inside a picture stand
+  /* GlimStone's type scale, six sizes, one per role: the status line and a
+     tile's one figure, an emphasised title, the title of a group in a card,
+     body text, the line under a name, and notch and meta. A wordmark and text drawn inside a picture stand
      outside it. lib/typeScale.test.ts keeps every other size out. */
   --text-status:  1.375rem;  /* 22px */
   --text-title:   1rem;      /* 16px */
+  --text-section: 0.9375rem; /* 15px */
   --text-body:    0.875rem;  /* 14px */
   --text-subline: 0.8125rem; /* 13px */
   --text-meta:    0.75rem;   /* 12px */
@@ -1430,16 +1425,33 @@
    buttons, tabs, nav rows, badges, selector segments and switches. Only round
    tells the last two apart, and there the pressable things are true pills
    while a text field keeps a corner a paragraph can sit in. */
+:root,
 :root[data-shape="soft"] {
-  --radius-card:    0.5rem;
-  --radius-control: 0.3125rem;
-  --radius-pill:    0.3125rem;
+  --radius-card:    0.75rem;
+  --radius-control: 0.375rem;
+  --radius-pill:    0.375rem;
+}
+
+:root[data-shape="round"] {
+  --radius-card:    1.5rem;
+  --radius-control: 1rem;
+  --radius-pill:    9999px;
 }
 
 :root[data-shape="square"] {
   --radius-card:    0;
   --radius-control: 0;
   --radius-pill:    0;
+}
+
+/* Where the browser can draw it, a soft or square corner is a squircle, which
+   eases into the edge instead of meeting it at a kink. Round keeps its true
+   circles and stadiums. */
+@supports (corner-shape: superellipse(1.6)) {
+  :root:not([data-shape="round"]) :is(.glim-card, .glim-panel, .glim-well, .glim-modal-card, .glim-window, .glim-menu, .glim-popover, .glim-btn, .glim-input, .glim-select-trigger, .glim-combobox-control, .rounded-card),
+  :root:not([data-shape="round"]):not([data-layout="flat"]) .glim-subcard {
+    corner-shape: superellipse(1.6);
+  }
 }
 
 /* The hidden shape (leafTap in lib/shape.ts): two opposite corners rounded,
@@ -2078,6 +2090,13 @@
      button or a segment in its groove, where --hover would sit within a hair
      of the fill. */
   --hover-raised: light-dark(oklab(from var(--accent) 0.86 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))), oklab(from var(--accent) 0.41 calc(a * var(--hover-chroma)) calc(b * var(--hover-chroma))));
+
+  /* The accent as a glyph that lights up: under the pointer or the keyboard,
+     where its ground takes the hover, or on the accent's soft wash. On the
+     light ramp those grounds stand about as light as the clean accent, so there
+     the glyph comes down to the ink's step and stands at 3:1 or more on them.
+     The dark ramps already give a glyph the ink. */
+  --accent-glyph-lit: light-dark(oklab(from var(--accent) min(l, var(--ink-l-light)) calc(a * min(1, var(--ink-l-light) / l)) calc(b * min(1, var(--ink-l-light) / l))), var(--accent-glyph));
 }
 
 /* OLED moves surface3 a little down, and the hover with it. */
@@ -2266,6 +2285,13 @@ body {
   @media (hover: hover) {
     .glim-time:hover:not(:focus-within, [data-disabled]) { background-color: var(--field-hover); }
   }
+  /* Firefox puts the clock face far beside the page when the box it stands in
+     runs the other way than the page, so here only what is in the field does. */
+  [dir="rtl"] .glim-time {
+    flex-direction: row-reverse;
+    direction: rtl;
+  }
+  [dir="rtl"] .glim-time > * { direction: ltr; }
   .glim-time[data-disabled] {
     opacity: 0.5;
     cursor: not-allowed;
@@ -2351,6 +2377,85 @@ body {
   .glim-time-dial-hand circle,
   .glim-time-dial-hub { fill: var(--accent); }
   .glim-time-dial-hand .glim-time-dial-dot { fill: var(--accent-contrast); }
+  /* On a phone the press opens a sheet with a wheel for each segment instead,
+     five rows high with the chosen one in the band across the middle. A row
+     is a finger's target, and the rows fade out toward the wheel's ends. */
+  .glim-time-wheels {
+    --time-wheel-row: 3rem;
+    display: flex;
+    justify-content: center;
+    gap: var(--space-8);
+    direction: ltr;
+    font-size: var(--text-status);
+    font-variant-numeric: tabular-nums;
+  }
+  .glim-time-wheels > * { flex: 1 1 0%; }
+  .glim-time-wheels-half {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+  .glim-time-wheels-name {
+    color: var(--stone-text-sub);
+    font-size: var(--text-meta);
+    text-align: center;
+  }
+  .glim-time-wheels-pair {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .glim-time-wheels-pair::before {
+    content: "";
+    position: absolute;
+    inset: calc(2 * var(--time-wheel-row)) 0;
+    border-radius: var(--radius-control);
+    background-color: var(--accent-soft);
+  }
+  .glim-time-wheel-slot {
+    position: relative;
+    flex: 0 1 5.5rem;
+    min-width: 0;
+  }
+  .glim-time-wheel {
+    height: calc(5 * var(--time-wheel-row));
+    padding-block: calc(2 * var(--time-wheel-row));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    outline: none;
+    cursor: default;
+    user-select: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 38%, #000 62%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 38%, #000 62%, transparent);
+  }
+  .glim-time-wheel::-webkit-scrollbar { display: none; }
+  .glim-time-wheel-row {
+    display: grid;
+    place-items: center;
+    height: var(--time-wheel-row);
+    scroll-snap-align: center;
+    color: var(--stone-text-muted);
+  }
+  .glim-time-wheel-row[data-chosen] {
+    color: var(--stone-text);
+    font-weight: 600;
+  }
+  /* Drawn around the wheel's part of the band, since the wheel's own edge fades out. */
+  .glim-time-wheel-slot:has(> .glim-time-wheel:focus-visible)::after {
+    content: "";
+    position: absolute;
+    inset: calc(2 * var(--time-wheel-row)) 0;
+    border-radius: var(--radius-control);
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    pointer-events: none;
+  }
+  @media (forced-colors: active) {
+    .glim-time-wheels-pair::before { border: 1px solid CanvasText; }
+    .glim-time-wheel-slot:has(> .glim-time-wheel:focus-visible)::after { outline-color: Highlight; }
+  }
 }
 /* The hand turns on the control spring, a new face fades in over the old, and
    the face itself fades in like a bubble and goes at once. */
@@ -2798,7 +2903,7 @@ body {
 }
 
 /* An item's glyph rests grey and takes its colour when it is reached, as every
-   resting glyph does in GlimStone. --accent-glyph is the flat accent's tint
+   resting glyph does in GlimStone. --accent-glyph-lit is the flat accent's tint
    with rainbow off and the item's hue with rainbow on. The active item is
    left out: it is filled with the hue, so its glyph takes the fill's ink
    through currentColor. Segments, tiles and the rows of the settings
@@ -2810,7 +2915,7 @@ body {
   color: var(--stone-text-muted);
 }
 .glim-hue-icon:not(.glim-active, .glim-sel-seg, .glim-sel-tile, .glim-nav-row, .glim-settings-row):is(:hover, :focus-visible) svg {
-  color: var(--accent-glyph);
+  color: var(--accent-glyph-lit);
 }
 
 /* The figure on a navigation entry wears the entry's accent while its glyph
@@ -3977,7 +4082,7 @@ a.glim-version-number {
 }
 .glim-backup-lock {
   flex: none;
-  color: var(--accent-glyph);
+  color: var(--accent-glyph-lit);
 }
 .glim-backup-band-text {
   flex: 1 1 14rem;
@@ -4636,6 +4741,8 @@ a.glim-version-number {
   --motion-travel-tilt: 1deg;
 
   --motion-art-dur: 760ms;
+  --motion-sheet-dur: 300ms;
+  --motion-sheet-shift: 1;
   --motion-art-step: 160ms;
   --motion-art-tilt: 16deg;
   --motion-art-depth: .032;
@@ -4760,6 +4867,8 @@ a.glim-version-number {
   --motion-travel-tilt: 1deg;
 
   --motion-art-dur: 1100ms;
+  --motion-sheet-dur: 460ms;
+  --motion-sheet-shift: 1;
   --motion-art-step: 230ms;
   --motion-art-tilt: 26deg;
   --motion-art-depth: .05;
@@ -4870,6 +4979,8 @@ a.glim-version-number {
   --motion-travel-tilt: 1deg;
 
   --motion-art-dur: 520ms;
+  --motion-sheet-dur: 160ms;
+  --motion-sheet-shift: 0.25;
   --motion-art-step: 110ms;
   --motion-art-tilt: 8deg;
   --motion-art-depth: .018;
@@ -4996,6 +5107,8 @@ a.glim-version-number {
   --motion-travel-tilt: 0deg;
 
   --motion-art-dur: 0s;
+  --motion-sheet-dur: 0s;
+  --motion-sheet-shift: 0;
   --motion-art-step: 0s;
   --motion-art-tilt: 0deg;
   --motion-art-depth: 0;
@@ -6243,7 +6356,7 @@ a.glim-version-number {
     padding-bottom: var(--space-3);
     border-bottom: 1px solid var(--stone-border);
     color: var(--stone-text-sub);
-    font-size: var(--text-title);
+    font-size: var(--text-section);
     font-weight: 600;
     letter-spacing: var(--tracking-section);
   }
@@ -6878,7 +6991,7 @@ a.glim-version-number {
    only around a GlimStone window or confirmation. */
 @layer components {
   :root {
-    --seg-pinned-h: 2.35rem;
+    --seg-pinned-h: 2.25rem;
     /* Glyphs follow one scale: 14px beside small text, 16px beside body text
        and 20px in the rail and an empty state. */
     --glyph-s: 14px;
@@ -7527,7 +7640,7 @@ a.glim-version-number {
     color: var(--stone-text-muted);
   }
   .glim-sel-seg:not(.glim-active, :disabled):is(:hover, :focus-visible) > svg {
-    color: var(--accent-glyph);
+    color: var(--accent-glyph-lit);
   }
   .glim-window {
     max-width: 35rem;
@@ -7655,6 +7768,8 @@ a.glim-version-number {
     gap: var(--space-3);
     min-width: 0;
   }
+  /* Every settings row in the house reads at body size, in a card or straight on a page. */
+  .glim-field-row-label { font-size: var(--text-body); }
   .glim-field-row-label small {
     font-size: var(--text-meta);
     color: var(--stone-text-muted);
@@ -7751,7 +7866,7 @@ a.glim-version-number {
     cursor: pointer;
   }
   .glim-secret-eye:hover {
-    color: var(--accent-glyph);
+    color: var(--accent-glyph-lit);
   }
   .glim-secret-eye > svg {
     width: 0.95rem;
@@ -7942,9 +8057,8 @@ a.glim-version-number {
     min-height: calc(var(--instance-logo) + 1.5rem);
     margin: 0;
     padding: 0.75rem calc((var(--instance-tile) - var(--instance-logo)) / 2);
-    background: var(--accent);
-    color: var(--accent-contrast);
-    object-fit: contain;
+    background: var(--instance-brand, var(--accent));
+    color: var(--instance-brand-ink, var(--accent-contrast));
   }
   span.glim-instance-mark {
     display: grid;
@@ -7954,12 +8068,23 @@ a.glim-version-number {
     width: var(--instance-logo);
     height: var(--instance-logo);
   }
+  .glim-instance-logo {
+    width: var(--instance-logo);
+    height: var(--instance-logo);
+    background-color: currentColor;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+  }
   .glim-instance-main,
   .glim-instance-body,
   .glim-instance > .glim-instance-acts { grid-column: 2; }
   /* Without rows the head fills the card, so its foot stands at the bottom
      of a card a taller neighbour stretches. With rows only the foot moves down. */
-  .glim-instance-top:last-child > .glim-instance-main { grid-row: 1 / -1; }
+  .glim-instance-top:last-child > .glim-instance-main {
+    grid-row: 1 / -1;
+    padding-bottom: var(--space-7);
+  }
   .glim-instance > .glim-instance-acts { align-self: end; }
   /* A badge stays a size below the buttons, as on a connected service. */
   .glim-instance-badges .glim-badge {
@@ -8049,13 +8174,19 @@ a.glim-version-number {
     color: var(--stone-text-sub);
     font-size: var(--text-subline);
   }
-  /* The cards of one app. Every row takes the tallest card's height, so the
-     cards of an app line up, and each app's grid keeps a height of its own. */
+  /* The cards of one app. Side by side, every row takes the tallest card's
+     height, so the cards line up, and each app's grid keeps a height of its
+     own. The room around the grid decides, since a settings list can leave
+     space for one column in a wide window too, where one height for all would
+     only leave holes. Two columns need 2 x 24rem and the gap. */
+  .glim-instance-room { container: instance-room / inline-size; }
   .glim-instance-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-    grid-auto-rows: 1fr;
     gap: var(--space-8);
+  }
+  @container instance-room (width >= 49rem) {
+    .glim-instance-grid { grid-auto-rows: 1fr; }
   }
 
   .glim-instance-rows {
@@ -8529,6 +8660,10 @@ a.glim-version-number {
     --space-12: 2rem;
     --space-13: 2.5rem;
     --row-h: 2.6rem;
+    --page-gutter: var(--space-8);
+    /* How wide a page of labels and controls grows, such as a page of the
+       settings. Beyond it a switch stands too far from its name. */
+    --page-settings-width: 68.75rem;
     --row-gap: var(--space-5);
     --row-pad: var(--space-4);
     --focus-ring-width: 2px;
@@ -8593,7 +8728,6 @@ a.glim-version-number {
     flex-direction: column;
     gap: var(--space-2);
   }
-  .glim-signin-tile-rows--under { padding-inline-start: var(--space-10); }
   .glim-signin-tile-rows > .glim-field-row-group { padding-block: var(--space-4) var(--space-6); }
   .glim-signin-tile-text,
     .glim-signin-tile-quiet,
@@ -8656,7 +8790,7 @@ a.glim-version-number {
   .glim-backup-guard--warn { background-color: color-mix(in oklab, var(--status-warn-solid) 12%, var(--stone-surface2)); }
   .glim-backup-lock {
     flex: none;
-    color: var(--accent-glyph);
+    color: var(--accent-glyph-lit);
   }
   .glim-backup-guard--warn .glim-backup-lock { color: var(--status-warn-solid); }
   .glim-backup-guard-text {
@@ -8783,10 +8917,10 @@ a.glim-version-number {
     justify-content: flex-end;
     gap: var(--space-4);
   }
-  .glim-empty:not(.glim-card) + .glim-empty-foot { justify-content: center; }
+  .glim-empty:not(.glim-card) ~ .glim-empty-foot { justify-content: center; }
   .glim-panel:has(.glim-empty:not(.glim-card) + .glim-empty-foot:last-child) { container: empty-card / inline-size; }
   @media (min-width: 40rem) {
-    .glim-empty:not(.glim-card) + .glim-empty-foot { justify-content: flex-end; }
+    .glim-empty:not(.glim-card) ~ .glim-empty-foot { justify-content: flex-end; }
     :is(.glim-panel, .glim-panel > *):has(> .glim-empty:not(.glim-card):first-child + .glim-empty-foot:last-child):not(:has(> :not(.glim-empty:not(.glim-card), .glim-empty-foot))),
     .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card):last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card)))),
     .glim-panel:has(> .glim-panel-heading:first-child + .glim-empty:not(.glim-card) + .glim-empty-foot:last-child):not(:has(> :not(.glim-panel-heading, .glim-empty:not(.glim-card), .glim-empty-foot))),
@@ -8813,6 +8947,10 @@ a.glim-version-number {
       :is(.glim-panel, .glim-panel > *) > .glim-empty:not(.glim-card):has(+ .glim-empty-foot:last-child) { min-height: 3.625rem; }
       :is(.glim-panel, .glim-panel > *) > .glim-empty:not(.glim-card) + .glim-empty-foot:last-child { grid-row: 2; }
     }
+    /* The three buttons of the card "Sign-in" reach under its title, so they
+       take a line of their own in a wide card too. */
+    [data-signin-card="signIn"] > * > .glim-empty:not(.glim-card):has(+ .glim-empty-foot:last-child) { min-height: 3.625rem; }
+    [data-signin-card="signIn"] > * > .glim-empty:not(.glim-card) + .glim-empty-foot:last-child { grid-row: 2; }
   }
 
   /* A list card that fills its page (ListCard). */
@@ -8847,13 +8985,12 @@ a.glim-version-number {
     gap: var(--space-3);
   }
   .glim-page-head-title {
+    min-width: 0;
     margin: 0;
-    overflow: hidden;
     font-size: var(--text-status);
     font-weight: 600;
     line-height: 1.75rem;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
   .glim-page-head-line {
     margin: 0;
@@ -8891,7 +9028,11 @@ a.glim-version-number {
     border-radius: var(--radius-control);
   }
   .glim-status-summary-line > div { flex: 1 1 12rem; }
-  .glim-status-summary-line > .glim-btn { margin-inline-start: auto; }
+  /* Only as wide as its word, so the sentence keeps the room on a phone. */
+  .glim-status-summary-line > .glim-btn {
+    min-width: 0;
+    margin-inline-start: auto;
+  }
   .glim-status-summary-mark > svg {
     width: var(--glyph-l);
     height: var(--glyph-l);
@@ -9210,6 +9351,65 @@ a.glim-version-number {
       display: none;
     }
   }
+  /* A card at the end edge, inset by the page gutter so the title's notch has
+     room above it, and rising from the bottom on a phone. The dialog itself
+     has no padding, so a press that lands on it lands on the scrim. */
+  .glim-sheet {
+    position: fixed;
+    inset: var(--page-gutter) var(--page-gutter) var(--page-gutter) auto;
+    width: min(28rem, calc(100vw - 2 * var(--page-gutter)));
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: var(--radius-card);
+    background-color: var(--stone-surface);
+    color: var(--stone-text);
+    box-shadow: var(--elevation-modal), var(--hairline);
+    transition: translate var(--motion-sheet-dur, 0s) var(--motion-spring, ease);
+  }
+  .glim-sheet::backdrop {
+    background: var(--glim-scrim);
+    backdrop-filter: blur(var(--glim-scrim-blur));
+  }
+  .glim-sheet-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding-top: var(--space-9);
+  }
+  .glim-sheet-title { margin: 0; }
+  .glim-sheet-body {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-8) var(--space-9);
+  }
+  @starting-style {
+    .glim-sheet[open] { translate: calc(var(--motion-sheet-shift, 0) * (100% + var(--page-gutter))) 0; }
+    [dir="rtl"] .glim-sheet[open] { translate: calc(var(--motion-sheet-shift, 0) * (-100% - var(--page-gutter))) 0; }
+  }
+  @media (max-width: 600px) {
+    .glim-sheet {
+      inset: auto 0 0;
+      width: 100%;
+      max-height: 85vh;
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+    .glim-sheet-panel { height: auto; max-height: 85vh; }
+    @starting-style {
+      .glim-sheet[open],
+      [dir="rtl"] .glim-sheet[open] { translate: 0 calc(var(--motion-sheet-shift, 0) * 100%); }
+    }
+  }
   .glim-copy {
     display: flex;
     align-items: center;
@@ -9219,6 +9419,24 @@ a.glim-version-number {
   }
   .glim-copy > .glim-input {
     flex: 1;
+  }
+  /* A value that has to show whole, such as a key to type in (`wrap`), breaks
+     between its groups rather than scrolling. Its button stands beside it where
+     the line has room and goes under it where it does not, and either way the
+     line stands in the middle. */
+  .glim-copy--wrap {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+  .glim-copy > .glim-copy-value {
+    flex: none;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    padding-block: var(--space-3);
+    text-align: center;
+    overflow-wrap: anywhere;
   }
   .glim-menu-item:focus-visible,
     .glim-menu-head-edit:focus-visible,
@@ -9323,16 +9541,13 @@ a.glim-version-number {
         .glim-toast-card, .glim-notice, .glim-tile, .glim-sel--well, .glim-list) {
       border: 1px solid CanvasText;
     }
-    :where(:root:not([data-layout="flat"])) .glim-subcard-title {
-      border: 1px solid ButtonText;
-    }
   }
 }
 
 /* GlimStone's sub-card (rule 1), a titled group on its card. With cards it is
-   a filled inset group in surface2 at the nested corner, and its title is a
-   section badge in the notch on its top edge. Without cards it has no ground of
-   its own and its title is plain text. */
+   a filled inset group in surface2 at the nested corner, and without cards it
+   has no ground of its own. Its title is a plain line either way, so the group
+   reads as part of its card. */
 @layer components {
   .glim-subcard {
     display: flex;
@@ -9356,7 +9571,7 @@ a.glim-version-number {
     min-width: 0;
     margin: 0;
     color: var(--stone-text);
-    font-size: var(--text-title);
+    font-size: var(--text-section);
     font-weight: 600;
     line-height: 1.25rem;
     letter-spacing: var(--tracking-section);
@@ -9370,36 +9585,10 @@ a.glim-version-number {
     margin-inline-start: auto;
   }
   :where(:root:not([data-layout="flat"])) .glim-subcard {
-    position: relative;
     padding: var(--space-8);
     border-radius: var(--radius-nested);
     background-color: var(--stone-surface2);
     --pill-ground: var(--stone-surface3);
-  }
-  /* The badge's lower half lies in the group, so the first row starts below
-     it. */
-  :where(:root:not([data-layout="flat"])) .glim-subcard--titled { padding-top: var(--space-9); }
-  :where(:root:not([data-layout="flat"])) .glim-subcard-head { display: contents; }
-  :where(:root:not([data-layout="flat"])) .glim-subcard-title {
-    position: absolute;
-    top: 0;
-    z-index: 10;
-    flex: none;
-    gap: var(--space-2);
-    max-width: calc(100% - 2 * var(--space-8));
-    min-height: 18px;
-    padding-inline: var(--space-4);
-    border-radius: var(--radius-pill);
-    background-color: var(--accent);
-    box-shadow: var(--elevation-notch);
-    color: var(--accent-contrast);
-    font-size: var(--text-meta);
-    font-weight: 500;
-    line-height: 1.25;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    overflow-wrap: break-word;
-    translate: 0 -50%;
   }
   :where(:root:not([data-layout="flat"])) .glim-subcard .glim-btn--subtle:not(:disabled, [aria-disabled="true"]),
   :where(:root:not([data-layout="flat"])) .glim-subcard .glim-sel--chip:not(:has(> .glim-sel-thumb)) .glim-sel-seg:not(.glim-active) {
@@ -11324,6 +11513,7 @@ a.glim-version-number {
   [data-oled][data-rainbow] .glim-hue {
     --hover: light-dark(color-mix(in oklab, var(--stone-surface3), var(--accent) 10%), color-mix(in oklab, var(--stone-surface2), var(--accent) 10%));
     --hover-raised: light-dark(color-mix(in oklab, var(--stone-hover-raised), var(--accent) 10%), color-mix(in oklab, var(--stone-surface3), var(--accent) 10%));
+    --accent-glyph-lit: light-dark(color-mix(in oklab, var(--accent), black 42%), var(--accent-glyph));
   }
 
   @layer components {
@@ -11331,6 +11521,7 @@ a.glim-version-number {
     :root[data-oled] :is(.glim-hue-own, .glim-hue-own .glim-hue) {
       --hover: light-dark(color-mix(in oklab, var(--stone-surface3), var(--accent) 10%), color-mix(in oklab, var(--stone-surface2), var(--accent) 10%));
       --hover-raised: light-dark(color-mix(in oklab, var(--stone-hover-raised), var(--accent) 10%), color-mix(in oklab, var(--stone-surface3), var(--accent) 10%));
+      --accent-glyph-lit: light-dark(color-mix(in oklab, var(--accent), black 42%), var(--accent-glyph));
     }
     .glim-art {
       --art-accent-shade: light-dark(color-mix(in oklab, var(--accent), color-mix(in oklab, var(--accent-ink), black 20%)), color-mix(in oklab, var(--art-accent) 76%, black));
@@ -11403,7 +11594,7 @@ a.glim-version-number {
     cursor: pointer;
     transition: color var(--motion-control-dur) var(--motion-ease);
   }
-  .glim-num-step:hover:not(:disabled) { color: var(--accent-glyph); }
+  .glim-num-step:hover:not(:disabled) { color: var(--accent-glyph-lit); }
   .glim-num-step:disabled {
     opacity: .35;
     cursor: default;
@@ -11539,15 +11730,12 @@ a.glim-version-number {
     gap: var(--space-8);
     min-width: 0;
   }
-  /* A tile narrower than this breaks most addresses in two. */
+  /* Every tile of a list spans the card, so the eye runs down one column. */
   .glim-notify-tiles {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    display: flex;
+    flex-direction: column;
     gap: var(--space-4);
   }
-  /* Tiles in one line end at one height, so their buttons stand at their feet. */
-  .glim-notify-tiles .glim-connection-foot { flex: 1; align-items: end; }
-  .glim-notify-tiles .glim-connection-about { align-self: start; }
   .glim-notify-checks {
     display: flex;
     flex-direction: column;

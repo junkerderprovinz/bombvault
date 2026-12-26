@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d із 12 слів</string>
     <string name="ui_phrase_word">Слово %1$d</string>
     <string name="ui_sched_days">У ці дні</string>
-    <string name="ui_time">Час</string>
-    <string name="ui_hour">Година</string>
-    <string name="ui_minute">Хвилина</string>
     <string name="ui_today">Сьогодні</string>
     <string name="ui_yesterday">Вчора</string>
     <string name="ui_tomorrow">Завтра</string>

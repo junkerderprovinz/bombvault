@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d из 12 слов</string>
     <string name="ui_phrase_word">Слово %1$d</string>
     <string name="ui_sched_days">В эти дни</string>
-    <string name="ui_time">Время</string>
-    <string name="ui_hour">Час</string>
-    <string name="ui_minute">Минута</string>
     <string name="ui_today">Сегодня</string>
     <string name="ui_yesterday">Вчера</string>
     <string name="ui_tomorrow">Завтра</string>

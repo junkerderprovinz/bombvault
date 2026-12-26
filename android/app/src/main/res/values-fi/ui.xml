@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d/12 sanaa</string>
     <string name="ui_phrase_word">Sana %1$d</string>
     <string name="ui_sched_days">Näinä päivinä</string>
-    <string name="ui_time">Kellonaika</string>
-    <string name="ui_hour">Tunti</string>
-    <string name="ui_minute">Minuutti</string>
     <string name="ui_today">Tänään</string>
     <string name="ui_yesterday">Eilen</string>
     <string name="ui_tomorrow">Huomenna</string>

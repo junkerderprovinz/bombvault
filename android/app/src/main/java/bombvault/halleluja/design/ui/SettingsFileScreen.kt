@@ -45,6 +45,7 @@ import io.github.junkerderprovinz.glimstone.GlimNoticeTone
 import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
+import io.github.junkerderprovinz.glimstone.GlimTimePicker
 import io.github.junkerderprovinz.glimstone.GlimType
 import io.github.junkerderprovinz.glimstone.GlimUnitField
 import io.github.junkerderprovinz.glimstone.accentGlyph
@@ -83,7 +84,7 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
                     GlimUnitField(plan.everyDays, { n -> change { setPlan(state.value.plan.copy(everyDays = n)) } }, stringResource(R.string.ui_days), label = stringResource(R.string.ui_sched_often), min = 1)
                 }
                 FormRow(stringResource(R.string.ui_copies_at), stringResource(R.string.ui_copies_at_tip)) {
-                    Box { TimePicker(plan.minutes) { m -> change { setPlan(state.value.plan.copy(minutes = m)) } } }
+                    GlimTimePicker(plan.minutes, { m -> change { setPlan(state.value.plan.copy(minutes = m)) } }, label = stringResource(R.string.ui_copies_at))
                 }
                 FormRow(stringResource(R.string.ui_copies_keep), stringResource(R.string.ui_copies_keep_tip)) {
                     CountField(stringResource(R.string.ui_copies_keep), plan.keep) { n -> change { setPlan(state.value.plan.copy(keep = n)) } }

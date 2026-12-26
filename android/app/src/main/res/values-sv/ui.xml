@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d av 12 ord</string>
     <string name="ui_phrase_word">Ord %1$d</string>
     <string name="ui_sched_days">De här dagarna</string>
-    <string name="ui_time">Klockslag</string>
-    <string name="ui_hour">Timme</string>
-    <string name="ui_minute">Minut</string>
     <string name="ui_today">Idag</string>
     <string name="ui_yesterday">Igår</string>
     <string name="ui_tomorrow">I morgon</string>

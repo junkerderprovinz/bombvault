@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d از ۱۲ کلمه</string>
     <string name="ui_phrase_word">کلمه %1$d</string>
     <string name="ui_sched_days">در این روزها</string>
-    <string name="ui_time">ساعت</string>
-    <string name="ui_hour">ساعت</string>
-    <string name="ui_minute">دقیقه</string>
     <string name="ui_today">امروز</string>
     <string name="ui_yesterday">دیروز</string>
     <string name="ui_tomorrow">فردا</string>

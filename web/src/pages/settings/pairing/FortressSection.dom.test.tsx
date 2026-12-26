@@ -330,10 +330,10 @@ describe("the other apps", () => {
     });
     renderSection();
     const knight = document.querySelector('[data-fortress-app="knightloader"]')!;
-    expect(knight.querySelector("img")?.getAttribute("src")).toBe(LOGO);
+    expect(knight.querySelector<HTMLElement>(".glim-instance-logo")?.style.maskImage).toContain(LOGO);
     expect(knight.textContent).toContain("Connected");
     const toll = document.querySelector('[data-fortress-app="tollroll"]')!;
-    expect(toll.querySelector("img")).toBeNull();
+    expect(toll.querySelector(".glim-instance-logo")).toBeNull();
     expect(toll.textContent).toContain("Not reachable");
     expect(document.querySelector(".glim-fortress-actions")).toBeNull();
     expect(document.querySelectorAll('[data-fortress="show"]')).toHaveLength(1);

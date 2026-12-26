@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d dari 12 kata</string>
     <string name="ui_phrase_word">Kata %1$d</string>
     <string name="ui_sched_days">Pada hari-hari ini</string>
-    <string name="ui_time">Waktu</string>
-    <string name="ui_hour">Jam</string>
-    <string name="ui_minute">Menit</string>
     <string name="ui_today">Hari ini</string>
     <string name="ui_yesterday">Kemarin</string>
     <string name="ui_tomorrow">Besok</string>

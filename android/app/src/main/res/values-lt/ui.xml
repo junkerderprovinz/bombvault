@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d iš 12 žodžių</string>
     <string name="ui_phrase_word">%1$d žodis</string>
     <string name="ui_sched_days">Šiomis dienomis</string>
-    <string name="ui_time">Laikas</string>
-    <string name="ui_hour">Valanda</string>
-    <string name="ui_minute">Minutė</string>
     <string name="ui_today">Šiandien</string>
     <string name="ui_yesterday">Vakar</string>
     <string name="ui_tomorrow">Rytoj</string>

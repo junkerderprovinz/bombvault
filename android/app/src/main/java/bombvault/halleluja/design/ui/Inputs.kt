@@ -144,7 +144,7 @@ private fun Segment(on: Boolean, onClick: () -> Unit, modifier: Modifier, role: 
 
 /** The field a list or a picker opens from. */
 @Composable
-fun Opener(label: String, value: String, glyph: GlimGlyphData, atEnd: Boolean, modifier: Modifier = Modifier, floats: Boolean = true, menu: @Composable (close: () -> Unit) -> Unit) {
+fun Opener(label: String, value: String, glyph: GlimGlyphData, atEnd: Boolean, modifier: Modifier = Modifier, menu: @Composable (close: () -> Unit) -> Unit) {
     var open by remember { mutableStateOf(false) }
     val c = GlimTheme.colors
     Row(
@@ -162,7 +162,7 @@ fun Opener(label: String, value: String, glyph: GlimGlyphData, atEnd: Boolean, m
         if (atEnd) GlimGlyph(glyph, color = c.stoneTextSub)
         if (open) {
             val close = { open = false }
-            if (floats) Float(close, atStart = true) { menu(close) } else menu(close)
+            Float(close, atStart = true) { menu(close) }
         }
     }
 }

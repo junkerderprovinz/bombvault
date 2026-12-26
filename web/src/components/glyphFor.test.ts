@@ -170,8 +170,9 @@ describe("glyphFor on links and passkeys", () => {
     expect(glyphFor("takeover.unlink")).not.toEqual(glyphFor("entry.menu.link"));
   });
 
-  it("signs in with a passkey under the key, apart from the password door", () => {
-    expect(glyphFor("auth.signInWithPasskey")).toEqual(glyphFor("auth.setPassword"));
+  it("gives a passkey a mark apart from the password and from signing in", () => {
+    expect(glyphFor("auth.signInWithPasskey")).toEqual(glyphFor("passkey"));
+    expect(glyphFor("passkey")).not.toEqual(glyphFor("auth.setPassword"));
     expect(glyphFor("auth.signInWithPasskey")).not.toEqual(glyphFor("auth.signIn"));
   });
 });

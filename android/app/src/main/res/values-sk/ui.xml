@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d z 12 slov</string>
     <string name="ui_phrase_word">Slovo %1$d</string>
     <string name="ui_sched_days">V tieto dni</string>
-    <string name="ui_time">Čas</string>
-    <string name="ui_hour">Hodina</string>
-    <string name="ui_minute">Minúta</string>
     <string name="ui_today">Dnes</string>
     <string name="ui_yesterday">Včera</string>
     <string name="ui_tomorrow">Zajtra</string>

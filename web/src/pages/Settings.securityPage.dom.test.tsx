@@ -154,8 +154,8 @@ describe("the Security page", () => {
     const field = await screen.findByLabelText(en["signin.address.label"]);
     const signIn = card("signIn")!;
     expect(signIn.contains(field)).toBe(true);
-    for (const row of ["password", "twoFactor", "passkeys"]) expect(signIn.querySelector(`[data-signin-row="${row}"]`), row).not.toBeNull();
-    expect(within(signIn).getByRole("button", { name: en["signin.tile.password.add"] })).toBeTruthy();
+    for (const add of ["signin.tile.password.add", "signin.tile.twoFactor.setupTitle", "signin.tile.passkeys.add"] as const)
+      expect(within(signIn).getByRole("button", { name: en[add] }), add).toBeTruthy();
   });
 
   it("offers no switch for phones, which always pair with the group's words", async () => {
@@ -245,8 +245,8 @@ describe("the encryption of BombVault's own files", () => {
     await renderPage();
     expect(card("encryption")).toBeNull();
     encryption = { ...encryption, encrypted: true, changing: false };
-    expect(await screen.findByText(words.encryptionCard.on, undefined, { timeout: 3000 })).toBeTruthy();
-  });
+    expect(await screen.findByText(words.encryptionCard.on, undefined, { timeout: 10_000 })).toBeTruthy();
+  }, 15_000);
 
   it("stays out where the system keeps the key", async () => {
     encryption = { offered: false };

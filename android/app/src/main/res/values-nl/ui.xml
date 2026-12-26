@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d van de 12 woorden</string>
     <string name="ui_phrase_word">Woord %1$d</string>
     <string name="ui_sched_days">Op deze dagen</string>
-    <string name="ui_time">Tijd</string>
-    <string name="ui_hour">Uur</string>
-    <string name="ui_minute">Minuut</string>
     <string name="ui_today">Vandaag</string>
     <string name="ui_yesterday">Gisteren</string>
     <string name="ui_tomorrow">Morgen</string>

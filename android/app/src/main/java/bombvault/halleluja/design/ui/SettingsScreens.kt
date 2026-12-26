@@ -56,6 +56,7 @@ import io.github.junkerderprovinz.glimstone.GlimSwitch
 import io.github.junkerderprovinz.glimstone.GlimText
 import io.github.junkerderprovinz.glimstone.GlimTextStep
 import io.github.junkerderprovinz.glimstone.GlimTheme
+import io.github.junkerderprovinz.glimstone.GlimTimePicker
 import io.github.junkerderprovinz.glimstone.GlimTourState
 import io.github.junkerderprovinz.glimstone.GlimType
 import io.github.junkerderprovinz.glimstone.GlimUnitChoice
@@ -209,7 +210,7 @@ private fun ColumnScope.TimingFields(c: AppController) {
         FormRow(stringResource(R.string.ui_sched_days), wide = true) { DayStrip(t.days) { c.setTiming(t.toggle(it)) } }
     }
     Reveal(t.rhythm != Rhythm.Every) {
-        FormRow(stringResource(R.string.ui_plan_at)) { TimePicker(t.minutes) { c.setTiming(t.copy(minutes = it)) } }
+        FormRow(stringResource(R.string.ui_plan_at)) { GlimTimePicker(t.minutes, { c.setTiming(t.copy(minutes = it)) }, label = stringResource(R.string.ui_copies_at)) }
     }
 }
 

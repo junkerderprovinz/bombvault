@@ -98,13 +98,9 @@ export function InstanceCard({ cardKey, kind, caption, system, mark, index, hot 
  *  tallest, and in a single column each is as tall as what it holds. */
 export function CardGrid({ title, hueIndex, children }: { title: string; hueIndex: number; children: ReactNode }) {
   return (
-    <div className="@container">
-      <div className="[&_.glim-instance-grid]:auto-rows-auto! @min-[49rem]:[&_.glim-instance-grid]:auto-rows-fr!">
-        <InstanceGroup title={title} hueIndex={hueIndex} sidebar={useIsDesktop()}>
-          {children}
-        </InstanceGroup>
-      </div>
-    </div>
+    <InstanceGroup title={title} hueIndex={hueIndex} sidebar={useIsDesktop()}>
+      {children}
+    </InstanceGroup>
   );
 }
 

@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">12 में से %1$d शब्द</string>
     <string name="ui_phrase_word">शब्द %1$d</string>
     <string name="ui_sched_days">इन दिनों पर</string>
-    <string name="ui_time">समय</string>
-    <string name="ui_hour">घंटा</string>
-    <string name="ui_minute">मिनट</string>
     <string name="ui_today">आज</string>
     <string name="ui_yesterday">कल</string>
     <string name="ui_tomorrow">कल</string>

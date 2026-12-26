@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d מתוך 12 מילים</string>
     <string name="ui_phrase_word">מילה %1$d</string>
     <string name="ui_sched_days">בימים האלה</string>
-    <string name="ui_time">שעה</string>
-    <string name="ui_hour">שעה</string>
-    <string name="ui_minute">דקה</string>
     <string name="ui_today">היום</string>
     <string name="ui_yesterday">אתמול</string>
     <string name="ui_tomorrow">מחר</string>

@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d no 12 vārdiem</string>
     <string name="ui_phrase_word">%1$d. vārds</string>
     <string name="ui_sched_days">Šajās dienās</string>
-    <string name="ui_time">Laiks</string>
-    <string name="ui_hour">Stunda</string>
-    <string name="ui_minute">Minūte</string>
     <string name="ui_today">Šodien</string>
     <string name="ui_yesterday">Vakar</string>
     <string name="ui_tomorrow">Rīt</string>

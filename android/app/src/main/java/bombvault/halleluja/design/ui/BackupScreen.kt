@@ -1,6 +1,5 @@
 package bombvault.halleluja.design.ui
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -29,6 +28,7 @@ import io.github.junkerderprovinz.glimstone.GlimGlyphs
 import io.github.junkerderprovinz.glimstone.GlimPictures
 import io.github.junkerderprovinz.glimstone.GlimSkeletonRow
 import io.github.junkerderprovinz.glimstone.GlimSwitch
+import io.github.junkerderprovinz.glimstone.GlimTimePicker
 import java.time.DayOfWeek
 
 private const val FIRST_APPS = 4
@@ -272,6 +272,6 @@ fun PlanSheet(c: AppController, close: () -> Unit) {
                 rhythm, { rhythm = it },
             )
         }
-        FormRow(stringResource(R.string.ui_plan_at)) { Box { TimePicker(minutes) { minutes = it } } }
+        FormRow(stringResource(R.string.ui_plan_at)) { GlimTimePicker(minutes, { minutes = it }, label = stringResource(R.string.ui_copies_at)) }
     }
 }

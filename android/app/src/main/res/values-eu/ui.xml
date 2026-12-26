@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d/12 hitz</string>
     <string name="ui_phrase_word">%1$d. hitza</string>
     <string name="ui_sched_days">Egun hauetan</string>
-    <string name="ui_time">Ordua</string>
-    <string name="ui_hour">Ordua</string>
-    <string name="ui_minute">Minutua</string>
     <string name="ui_today">Gaur</string>
     <string name="ui_yesterday">Atzo</string>
     <string name="ui_tomorrow">Bihar</string>

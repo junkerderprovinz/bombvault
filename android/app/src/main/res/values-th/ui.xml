@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d จาก 12 คำ</string>
     <string name="ui_phrase_word">คำที่ %1$d</string>
     <string name="ui_sched_days">ในวันเหล่านี้</string>
-    <string name="ui_time">เวลา</string>
-    <string name="ui_hour">ชั่วโมง</string>
-    <string name="ui_minute">นาที</string>
     <string name="ui_today">วันนี้</string>
     <string name="ui_yesterday">เมื่อวาน</string>
     <string name="ui_tomorrow">พรุ่งนี้</string>

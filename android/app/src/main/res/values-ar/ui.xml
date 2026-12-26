@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d من 12 كلمة</string>
     <string name="ui_phrase_word">الكلمة %1$d</string>
     <string name="ui_sched_days">في هذه الأيام</string>
-    <string name="ui_time">الوقت</string>
-    <string name="ui_hour">ساعة</string>
-    <string name="ui_minute">دقيقة</string>
     <string name="ui_today">اليوم</string>
     <string name="ui_yesterday">أمس</string>
     <string name="ui_tomorrow">غدًا</string>

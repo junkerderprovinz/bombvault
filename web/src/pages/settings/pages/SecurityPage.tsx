@@ -118,7 +118,7 @@ function AddressRow() {
         onKeyDown={(e) => {
           if (e.key === "Enter") void save();
         }}
-        className="w-80 max-w-full rounded-control bg-stone-surface2 px-3 py-1.5 text-start text-sm text-stone-text glim-field-focus"
+        className="glim-input glim-field--wide"
       />
     </FieldRow>
   );

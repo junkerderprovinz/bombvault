@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d/12 szó</string>
     <string name="ui_phrase_word">%1$d. szó</string>
     <string name="ui_sched_days">Ezeken a napokon</string>
-    <string name="ui_time">Időpont</string>
-    <string name="ui_hour">Óra</string>
-    <string name="ui_minute">Perc</string>
     <string name="ui_today">Ma</string>
     <string name="ui_yesterday">Tegnap</string>
     <string name="ui_tomorrow">Holnap</string>

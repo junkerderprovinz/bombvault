@@ -1,6 +1,5 @@
-// Every page spans the main area beside the sidebar, Settings included, so at
-// 1920px the cards of Settings end at the same right edge as the Dashboard's
-// and the page actions stand in the window's corner.
+// The Dashboard spans the main area beside the sidebar. A page of settings stops
+// at --page-settings-width, so a switch stays near its name in a wide window.
 import { expect, test, type Page } from "@playwright/test";
 
 /** The box of the column a page draws its cards in: the routed page's root,
@@ -20,12 +19,13 @@ async function column(page: Page, route: string, selector = "#bv-main .glim-page
 
 test.use({ viewport: { width: 1920, height: 1080 } });
 
-test("Settings and the Dashboard both reach the right edge of the main area at 1920px", async ({ page }, testInfo) => {
+test("at 1920px the Dashboard fills the main area and Settings stop at a readable width", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-1280", "one wide desktop run is enough");
   const dashboard = await column(page, "/dashboard");
   const settings = await column(page, "/settings/general", "[data-settings-content]");
   const main = await page.locator("#bv-main").evaluate((el) => el.getBoundingClientRect().right);
   expect(dashboard.width).toBeGreaterThan(1152);
   expect(main - dashboard.right).toBeLessThanOrEqual(48);
-  expect(Math.abs(settings.right - dashboard.right)).toBeLessThanOrEqual(1);
+  expect(settings.width).toBeLessThanOrEqual(1100);
+  expect(settings.right).toBeLessThan(dashboard.right);
 });

@@ -177,8 +177,8 @@ function AddRegistryWindow({ onSave, onClose }: { onSave: SaveEntry; onClose: ()
     glyph: () => <IconDatabase />,
     lang,
     own: (entry) => {
-      const sub = REGISTRY_KINDS.find((k) => k.id === entry.id)?.host ?? t("tile.registry.ownAddress");
-      return entry.id === OTHER ? { label: t("tile.registry.other"), sub } : { sub };
+      const tip = REGISTRY_KINDS.find((k) => k.id === entry.id)?.host ?? t("tile.registry.ownAddress");
+      return entry.id === OTHER ? { label: t("tile.registry.other"), tip } : { tip };
     },
   });
 

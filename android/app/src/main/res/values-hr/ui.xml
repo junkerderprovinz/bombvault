@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d od 12 riječi</string>
     <string name="ui_phrase_word">Riječ %1$d</string>
     <string name="ui_sched_days">Na ove dane</string>
-    <string name="ui_time">Vrijeme</string>
-    <string name="ui_hour">Sat</string>
-    <string name="ui_minute">Minuta</string>
     <string name="ui_today">Danas</string>
     <string name="ui_yesterday">Jučer</string>
     <string name="ui_tomorrow">Sutra</string>

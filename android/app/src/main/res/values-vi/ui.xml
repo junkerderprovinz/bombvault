@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">%1$d trong 12 từ</string>
     <string name="ui_phrase_word">Từ %1$d</string>
     <string name="ui_sched_days">Vào những ngày này</string>
-    <string name="ui_time">Giờ</string>
-    <string name="ui_hour">Giờ</string>
-    <string name="ui_minute">Phút</string>
     <string name="ui_today">Hôm nay</string>
     <string name="ui_yesterday">Hôm qua</string>
     <string name="ui_tomorrow">Ngày mai</string>

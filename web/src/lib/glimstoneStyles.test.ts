@@ -52,3 +52,24 @@ describe("the styles of GlimStone's components", () => {
     expect(bare).toEqual([]);
   });
 });
+
+describe("the sizes every app shares", () => {
+  const theirs = readFileSync(join(web, "node_modules/@glimstone/core/tokens.css"), "utf8");
+  const ours = readFileSync(join(web, "src/index.css"), "utf8");
+  const value = (css: string, token: string) => css.match(new RegExp(`^\\s*${token}:\\s*([^;]+);`, "m"))?.[1];
+  const shape = (css: string, name: string) =>
+    css.match(new RegExp(`:root\\[data-shape="${name}"\\] \\{([^}]*)\\}`))?.[1] ?? "";
+
+  it.each(["soft", "round", "square", "leaf"])("the corners of %s are GlimStone's", (name) => {
+    for (const token of ["--radius-card", "--radius-control", "--radius-pill"]) {
+      const wanted = value(shape(theirs, name), token);
+      expect(wanted).toBeTruthy();
+      expect(value(shape(ours, name), token)).toBe(wanted);
+    }
+  });
+
+  it.each(["--nav-row-h", "--seg-pinned-h", "--btn-h", "--radius-nested"])("%s is GlimStone's", (token) => {
+    expect(value(theirs, token)).toBeTruthy();
+    expect(value(ours, token)).toBe(value(theirs, token));
+  });
+});

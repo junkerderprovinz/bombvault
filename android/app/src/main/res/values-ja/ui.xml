@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">12語中%1$d語</string>
     <string name="ui_phrase_word">単語 %1$d</string>
     <string name="ui_sched_days">実行する曜日</string>
-    <string name="ui_time">時刻</string>
-    <string name="ui_hour">時</string>
-    <string name="ui_minute">分</string>
     <string name="ui_today">今日</string>
     <string name="ui_yesterday">昨日</string>
     <string name="ui_tomorrow">明日</string>

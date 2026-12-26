@@ -68,8 +68,6 @@ private fun startSmall(text: String): String {
     return text.replaceFirstChar { it.lowercase(locale) }
 }
 
-fun clockText(minutes: Int): String = "%02d:%02d".format(minutes / 60, minutes % 60)
-
 @Composable
 fun clockOf(seconds: Long): String = DateUtils.formatDateTime(LocalContext.current, seconds * 1000, DateUtils.FORMAT_SHOW_TIME)
 

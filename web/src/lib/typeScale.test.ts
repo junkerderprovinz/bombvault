@@ -1,4 +1,4 @@
-// Every text size is one of GlimStone's five: 22, 16, 14, 13 and 12px, read
+// Every text size is one of GlimStone's six: 22, 16, 15, 14, 13 and 12px, read
 // from the tokens in index.css. A size written as a number, an arbitrary
 // Tailwind value or one of Tailwind's steps off the scale is the drift the
 // scale exists to stop, so this scans the source for each of them.
@@ -50,11 +50,12 @@ function sources(dir: string): string[] {
 const rel = (path: string) => path.slice(SRC.length + 1).replace(/\\/g, "/");
 
 describe("the type scale", () => {
-  it("holds the five sizes", () => {
+  it("holds the six sizes", () => {
     const size = (name: string) => CSS.match(new RegExp(`--${name}:\\s*([\\d.]+)rem`))?.[1];
-    expect([size("text-status"), size("text-title"), size("text-body"), size("text-subline"), size("text-meta")]).toEqual([
+    expect([size("text-status"), size("text-title"), size("text-section"), size("text-body"), size("text-subline"), size("text-meta")]).toEqual([
       "1.375",
       "1",
+      "0.9375",
       "0.875",
       "0.8125",
       "0.75",

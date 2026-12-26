@@ -259,9 +259,6 @@
     <string name="ui_phrase_count">12개 중 %1$d개</string>
     <string name="ui_phrase_word">단어 %1$d</string>
     <string name="ui_sched_days">실행할 요일</string>
-    <string name="ui_time">시간</string>
-    <string name="ui_hour">시</string>
-    <string name="ui_minute">분</string>
     <string name="ui_today">오늘</string>
     <string name="ui_yesterday">어제</string>
     <string name="ui_tomorrow">내일</string>

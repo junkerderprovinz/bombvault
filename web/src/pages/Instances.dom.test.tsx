@@ -530,7 +530,7 @@ describe("the other apps of the fortress", () => {
     fortress = { joined: true, members: [knight] };
     await renderPage();
     const heading = await screen.findByRole("heading", { name: en["instances.fortressApps"] });
-    const group = heading.closest<HTMLElement>(".glim-instance-grid")!;
+    const group = heading.closest<HTMLElement>(".glim-instance-room")!;
     const card = within(group).getByText("KnightLoader").closest<HTMLElement>(".glim-instance")!;
     expect(card.textContent).toContain("Connected");
     expect(within(card).getByRole("button", { name: "Open" })).toBeTruthy();
