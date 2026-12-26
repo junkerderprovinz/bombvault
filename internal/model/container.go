@@ -186,13 +186,16 @@ type HostConfig struct {
 	// LogConfig is nil when the daemon's default log driver applies.
 	LogConfig *LogConfig `json:",omitempty"`
 
-	DNS          []string          `json:"Dns,omitempty"`
-	DNSSearch    []string          `json:"DnsSearch,omitempty"`
-	DNSOptions   []string          `json:"DnsOptions,omitempty"`
-	UTSMode      string            `json:",omitempty"`
-	CgroupnsMode string            `json:",omitempty"`
-	Links        []string          `json:",omitempty"`
-	StorageOpt   map[string]string `json:",omitempty"`
+	DNS          []string `json:"Dns,omitempty"`
+	DNSSearch    []string `json:"DnsSearch,omitempty"`
+	DNSOptions   []string `json:"DnsOptions,omitempty"`
+	UTSMode      string   `json:",omitempty"`
+	CgroupnsMode string   `json:",omitempty"`
+	Links        []string `json:",omitempty"`
+	// AutoRemove has Docker delete the container as soon as it stops. A
+	// container BombVault creates does not take it over.
+	AutoRemove bool              `json:",omitempty"`
+	StorageOpt map[string]string `json:",omitempty"`
 
 	BlkioWeight          uint16           `json:",omitempty"`
 	BlkioWeightDevice    []WeightDevice   `json:",omitempty"`

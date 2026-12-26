@@ -86,7 +86,7 @@ export function needsOf({ items, runs, locations, anomalies, kitDue, keyLocked =
     .filter((finding) => finding.severity !== "info")
     .map((finding): Need => ({ is: "anomaly", finding }));
   const deferred = items.flatMap((item): Need[] =>
-    item.deferral && !withFailure.has(item) && !item.backupDeclined ? [{ is: "deferred", item, deferral: item.deferral }] : []
+    item.deferral && !item.deferral.leader && !withFailure.has(item) && !item.backupDeclined ? [{ is: "deferred", item, deferral: item.deferral }] : []
   );
   return [
     // First, because every backup is refused until it is solved.

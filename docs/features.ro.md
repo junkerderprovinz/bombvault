@@ -51,6 +51,7 @@ Un scurt catalog cu ce face BombVault. Fiecare rând trimite la pagina care îl 
 - **Mută istoricul unei secțiuni** și **Elimină destinația** cu sau fără backupurile ei. [Mutare și eliminare](offsite-recovery.md#move-remove)
 - **Programări care se citesc ca propoziții**, banda **Săptămâna**, un backup total, planuri pe secțiuni și un plan propriu pe element. [Programări](schedules.md)
 - **Recuperarea backupurilor ratate**, o ordine manuală și actualizări după un backup reușit. [Programări](schedules.md)
+- **Stack-uri Compose întregi** oprite, salvate și pornite împreună, și containere noi care intră singure în programare. [Stack-uri întregi](schedules.md#whole-stacks)
 
 ## Perspectivă, verificare și monitorizare {#insight-verification-monitoring}
 

@@ -46,6 +46,8 @@ Ein Bereich mit eigenem Plan wird in der Gesamtsicherung nicht noch einmal gesic
 
 **Einträge im Zeitplan** sagt pro Bereich, wie viele Einträge mitmachen, etwa **38 von 41 im Zeitplan**. **Einträge** öffnet die Liste mit einem Schalter **Im Zeitplan** pro Eintrag. Ein Eintrag, der ausgeschaltet ist, wird nur gesichert, wenn du ihn von Hand startest. Er zählt als nicht geschützt, solange du ihn nicht mit **Nicht sichern** markierst.
 
+**Neue Container automatisch sichern** auf der Karte **Container** nimmt jeden Container in den Zeitplan auf, über den du noch nicht entschieden hast, die schon vorhandenen und alle, die später dazukommen, einzeln oder in einem Stack. Es ist standardmäßig aus. Container mit **Nicht sichern** und solche, die du aus dem Zeitplan genommen hast, bleiben draußen, und kurzlebige wie die aus einmaligen Compose-Läufen auch.
+
 ## Reihenfolge {#order}
 
 **Reihenfolge** legt fest, in welcher Reihenfolge geplante Läufe und die Gesamtsicherung Container und VMs sichern. Zieh einen Eintrag an seinen Platz oder nutze die Pfeile, und jede Verschiebung wird sofort gespeichert. Einträge, die du ohne Reihenfolge lässt, werden nach dem am längsten Überfälligen zuerst gesichert. Eine einzelne Sicherung von Hand bleibt unberührt.
@@ -57,6 +59,14 @@ Neustart nach der Sicherung in derselben Karte betrifft die Container, die **And
 **Container auf ZFS nur für einen Snapshot stoppen** ist standardmäßig an. Ein Container, dessen Daten auf ZFS liegen, wird nur angehalten, während BombVault einen Snapshot dieser Daten macht, meist ein paar Sekunden, und die Sicherung wird dann aus dem Snapshot gelesen. Es braucht die SSH-Verbindung zum Host, die auch ZFS-Datasets nutzen. Ein Container, dessen Daten teilweise woanders liegen, wird wie bisher für die ganze Sicherung angehalten, und sein Lauf sagt, warum, während ein Container ohne Daten auf ZFS ohne Hinweis angehalten wird. Es funktioniert auf einem Unraid-User-Share, der auf einem einzigen ZFS-Pool liegt. Auf TrueNAS braucht die App außerdem die Capability `SYS_CHROOT`, siehe [TrueNAS SCALE](getting-started.md#truenas). Ein einzelner Container lässt sich auf seiner eigenen Seite anders einstellen.
 
 Die Sicherung landet unter denselben Pfaden und Tags wie eine, die bei angehaltenem Container gemacht wurde, sodass Wiederherstellungen und Prüfungen beide gleich behandeln. Der Befehl vor der Sicherung und der Datenbank-Dump laufen weiterhin zuerst, die anderen zu stoppenden Container gehen mit herunter und kommen mit zurück, und der Befehl nach der Sicherung läuft, sobald der Container wieder oben ist. Ein Update nach der Sicherung wartet weiterhin, bis die Sicherung fertig ist. Seine Läufe zeigen **Snapshot** und wie viele Sekunden der Container unten war. Sollte BombVault mitten in einer Container-Sicherung stoppen, startet es die Container, die es heruntergehalten hat, beim nächsten Start wieder.
+
+## Ganze Stacks {#whole-stacks}
+
+**Stacks gemeinsam sichern** ist standardmäßig aus. Ist es an, nimmt jeder Lauf über mehrere Container einen Compose-Stack in einem Zug mit. BombVault stoppt alle seine laufenden Container, die abhängigen zuerst, sichert die geplanten nacheinander und startet den Stack in Abhängigkeitsreihenfolge wieder. Was aus war, bleibt aus, und neue Stacks sind ohne Einrichtung dabei. Ein laufender Container des Stacks, der nicht im Zeitplan ist, wird mit den anderen gestoppt.
+
+Der ganze Stack steht still, bis sein letzter Container kopiert ist. Ein großer ist deshalb länger weg, als wenn jeder Container einzeln gestoppt wird. Liegen alle seine Daten auf ZFS, steht er nur still, bis die Snapshots angelegt sind. Ist die App eines Containers beschäftigt, wartet der ganze Stack und wird gemeinsam wieder versucht.
+
+**Jetzt sichern** bei einem einzelnen Container lässt den Rest seines Stacks laufen, und ein Stack mit nur einem laufenden Container wird wie jeder andere Container gesichert. Ein mit `--rm` gestarteter Container läuft weiter, weil Docker ihn löschen würde, sobald er stoppt.
 
 ## Updates nach der Sicherung {#updates}
 

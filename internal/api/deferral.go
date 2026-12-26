@@ -1,9 +1,11 @@
 package api
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"log"
+	"slices"
 	"sync"
 	"time"
 
@@ -28,6 +30,8 @@ type DeferredBackup struct {
 	// store.AtDeadlineBackUp.
 	AtDeadline string `json:"atDeadline"`
 	Tries      int    `json:"tries"`
+	// Leader names the busy container of the same stack this one waits for.
+	Leader string `json:"leader,omitempty"`
 }
 
 // deferralTick is how often the waiting backups are looked at.
@@ -39,8 +43,8 @@ type deferrals struct {
 	trying map[string]bool
 	wake   chan struct{}
 	pauses activity.Pauses
-	// backup backs up the container a retry is for.
-	backup func(ctx context.Context, name string) error
+	// backup backs up the containers a retry is for.
+	backup func(ctx context.Context, names []string, done func(name string, err error))
 	// wg counts the loop and the retries, so a test can wait for them.
 	wg sync.WaitGroup
 }
@@ -50,10 +54,7 @@ func (s *Service) deferralState() *deferrals {
 		s.deferralSt = &deferrals{
 			trying: map[string]bool{},
 			wake:   make(chan struct{}, 1),
-			backup: func(ctx context.Context, name string) error {
-				_, err := s.Backup(ctx, name)
-				return err
-			},
+			backup: s.BackupContainers,
 		}
 	})
 	return s.deferralSt
@@ -97,9 +98,11 @@ func (s *Service) policyOf(targetID string) store.DeferPolicy {
 }
 
 // deferBackup records a backup that was deferred. The first deferral of a
-// container starts its wait and tells; a later one only moves the next try.
-func (s *Service) deferBackup(ctx context.Context, tg store.Target, runID, reason string, now time.Time) {
-	reason = scrubSecrets(reason)
+// container starts its wait and tells; a later one only moves the next try. A
+// container that waits for another of its stack takes over the next try of
+// that one, which has told already.
+func (s *Service) deferBackup(ctx context.Context, tg store.Target, runID string, wait backup.DeferredError, now time.Time) {
+	reason := scrubSecrets(wait.Reason)
 	p := s.policyOf(tg.ID)
 	d, waiting, err := s.store.GetDeferral(tg.ID)
 	if err != nil {
@@ -108,9 +111,12 @@ func (s *Service) deferBackup(ctx context.Context, tg store.Target, runID, reaso
 	if !waiting {
 		d = store.Deferral{TargetID: tg.ID, Since: now.Unix()}
 	}
-	d.Container, d.Reason = tg.ContainerName, reason
+	d.Container, d.Reason, d.Leader = tg.ContainerName, reason, wait.Leader
 	d.Tries++
 	next, _ := schedule.NextRetry(p, time.Unix(d.Since, 0), now)
+	if at := s.nextTryOf(wait.Leader); at > 0 {
+		next = time.Unix(at, 0)
+	}
 	d.NextTry = next.Unix()
 	if err := s.store.SaveDeferral(d); err != nil {
 		log.Printf("api: deferral: remember %s: %v", tg.ContainerName, err)
@@ -121,7 +127,7 @@ func (s *Service) deferBackup(ctx context.Context, tg store.Target, runID, reaso
 		}
 	}
 	log.Printf("api: backup of %s deferred (%s), next try %s", tg.ContainerName, reason, next.Format(time.RFC3339)) //nolint:gosec // G706: container names from Docker
-	if waiting {
+	if waiting || wait.Leader != "" {
 		if c, cErr := s.NotifyConfig(); cErr == nil {
 			notify.Ping(ctx, c, "container", s.healthcheckHold(c, "container") == "")
 		}
@@ -129,6 +135,46 @@ func (s *Service) deferBackup(ctx context.Context, tg store.Target, runID, reaso
 		s.notifyDeferred(ctx, tg.ContainerName, reason, next, schedule.RetryDeadline(p, now), p.AtDeadline)
 	}
 	s.wakeDeferrals()
+}
+
+// nextTryOf is when the waiting backup of a container is tried again, or 0
+// when it does not wait.
+func (s *Service) nextTryOf(container string) int64 {
+	if container == "" {
+		return 0
+	}
+	tg, err := s.store.GetTargetByContainer(container)
+	if err != nil {
+		return 0
+	}
+	d, _, err := s.store.GetDeferral(tg.ID)
+	if err != nil {
+		return 0
+	}
+	return d.NextTry
+}
+
+// deferralGroups puts the backups that wait together into one group each, the
+// one whose app is busy first. When that one is gone, the first of the others
+// takes its place.
+func deferralGroups(list []store.Deferral) [][]store.Deferral {
+	var groups [][]store.Deferral
+	at := map[string]int{}
+	for _, d := range list {
+		key := cmp.Or(d.Leader, d.Container)
+		i, ok := at[key]
+		if !ok {
+			i = len(groups)
+			at[key] = i
+			groups = append(groups, nil)
+		}
+		if d.Leader == "" {
+			groups[i] = slices.Insert(groups[i], 0, d)
+		} else {
+			groups[i] = append(groups[i], d)
+		}
+	}
+	return groups
 }
 
 // settleDeferral ends the wait of a container whose backup ran: it went
@@ -259,37 +305,48 @@ func (s *Service) tryDeferrals(ctx context.Context, now time.Time) {
 		byID[t.ID] = t
 	}
 	st := s.deferralState()
-	for _, d := range list {
-		if d.NextTry > now.Unix() {
+	for _, group := range deferralGroups(list) {
+		if group[0].NextTry > now.Unix() {
 			continue
 		}
 		st.mu.Lock()
-		trying := st.trying[d.TargetID]
+		trying := st.trying[group[0].TargetID]
 		st.mu.Unlock()
 		if trying {
 			continue
 		}
-		tg, ok := byID[d.TargetID]
-		if !ok {
-			// The entry was removed with its runs, so there is nothing to
-			// record the end on.
-			if dErr := s.store.DeleteDeferral(d.TargetID); dErr != nil {
-				log.Printf("api: deferral: forget %s: %v", d.Container, dErr)
+		var waiting []store.Target
+		group = slices.DeleteFunc(group, func(d store.Deferral) bool {
+			tg, ok := byID[d.TargetID]
+			if !ok {
+				// The entry was removed with its runs, so there is nothing to
+				// record the end on.
+				if dErr := s.store.DeleteDeferral(d.TargetID); dErr != nil {
+					log.Printf("api: deferral: forget %s: %v", d.Container, dErr)
+				}
+				log.Printf("api: dropped the deferred backup of %s: its entry is gone", d.Container) //nolint:gosec // G706: container names from Docker
+				return true
 			}
-			log.Printf("api: dropped the deferred backup of %s: its entry is gone", d.Container) //nolint:gosec // G706: container names from Docker
+			if why := deferralDropped(settings, tg); why != "" {
+				s.dropDeferral(tg, d, why, now)
+				return true
+			}
+			waiting = append(waiting, tg)
+			return false
+		})
+		if len(group) == 0 {
 			continue
 		}
-		if why := deferralDropped(settings, tg); why != "" {
-			s.dropDeferral(tg, d, why, now)
-			continue
-		}
+		d, tg := group[0], waiting[0]
 		p := s.policyOf(tg.ID)
 		deadline := schedule.RetryDeadline(p, time.Unix(d.Since, 0))
 		switch {
 		case !now.Before(deadline) && p.AtDeadline != store.AtDeadlineBackUp:
-			s.giveUpDeferral(tg, d, now)
+			for i, d := range group {
+				s.giveUpDeferral(waiting[i], d, i == 0, now)
+			}
 		case !now.Before(deadline):
-			s.retryDeferred(tg, true)
+			s.retryDeferred(waiting, true)
 		case !schedule.InWindow(p, now):
 			next := schedule.IntoWindow(p, now)
 			if !next.Before(deadline) {
@@ -302,31 +359,41 @@ func (s *Service) tryDeferrals(ctx context.Context, now time.Time) {
 		case s.containersBusy():
 			// Asked again at the next look, once the other backup is done.
 		default:
-			s.retryDeferred(tg, false)
+			s.retryDeferred(waiting, false)
 		}
 	}
 }
 
-// retryDeferred backs up a waiting container on its own, as one backup the
-// way Back up now runs it, with its stack folder, retention and off-site copy.
-// It takes the guard Back up now takes, so a click meanwhile hears that a
-// backup runs, and it leaves the retry for the next look when that guard is
-// taken.
-func (s *Service) retryDeferred(tg store.Target, regardless bool) {
+// retryDeferred backs up a waiting container the way Back up now runs it, with
+// its stack folder, retention and off-site copy, or the containers of a stack
+// that wait together as one batch. It takes the guard Back up now takes, so a
+// click meanwhile hears that a backup runs, and it leaves the retry for the
+// next look when that guard is taken.
+func (s *Service) retryDeferred(waiting []store.Target, regardless bool) {
 	if !s.batchActive.CompareAndSwap(false, true) {
 		return
 	}
 	st := s.deferralState()
+	names := make([]string, len(waiting))
 	st.mu.Lock()
-	st.trying[tg.ID] = true
+	for i, tg := range waiting {
+		names[i] = tg.ContainerName
+		st.trying[tg.ID] = true
+	}
 	st.mu.Unlock()
 	st.wg.Add(1)
 	go func() {
 		defer st.wg.Done()
-		defer s.recoverOperation("deferred backup: "+tg.ContainerName, nil, func(msg string) { s.failStuckRun(tg.ID, msg) })
+		defer s.recoverOperation("deferred backup: "+names[0], nil, func(msg string) {
+			for _, tg := range waiting {
+				s.failStuckRun(tg.ID, msg)
+			}
+		})
 		defer func() {
 			st.mu.Lock()
-			delete(st.trying, tg.ID)
+			for _, tg := range waiting {
+				delete(st.trying, tg.ID)
+			}
 			st.mu.Unlock()
 		}()
 		defer s.batchActive.Store(false)
@@ -335,18 +402,27 @@ func (s *Service) retryDeferred(tg store.Target, regardless bool) {
 		if regardless {
 			ctx = context.WithValue(ctx, regardlessKey{}, true)
 		}
-		if err := st.backup(ctx, tg.ContainerName); err != nil {
-			if _, deferred := backup.IsDeferred(err); !deferred {
-				log.Printf("api: deferred backup of %q %s: %v", tg.ContainerName, backupEnding(err), err) //nolint:gosec // G706: name is %q-quoted
+		if len(names) > 1 {
+			ctx = WithBulkReplicateSuppressed(ctx)
+		}
+		var backedUp []string
+		st.backup(ctx, names, func(name string, err error) {
+			if err == nil {
+				backedUp = append(backedUp, name)
+			} else if _, deferred := backup.IsDeferred(err); !deferred {
+				log.Printf("api: deferred backup of %q %s: %v", name, backupEnding(err), err) //nolint:gosec // G706: name is %q-quoted
 			}
+		})
+		if len(names) > 1 && len(backedUp) > 0 {
+			s.afterContainerBatch(ctx, backedUp)
 		}
 	}()
 }
 
 // giveUpDeferral ends a wait whose deadline passed with the app still busy.
 // The backup is recorded as failed, which puts it under Needs you with its
-// Retry, and the alert says so once.
-func (s *Service) giveUpDeferral(tg store.Target, d store.Deferral, now time.Time) {
+// Retry, and the alert says so once, also when a stack waited.
+func (s *Service) giveUpDeferral(tg store.Target, d store.Deferral, tell bool, now time.Time) {
 	ctx := context.Background()
 	if runID, err := s.startRun(ctx, tg.ID, "backup"); err != nil {
 		log.Printf("api: deferral: record the end of the wait of %s: %v", tg.ContainerName, err)
@@ -357,6 +433,9 @@ func (s *Service) giveUpDeferral(tg store.Target, d store.Deferral, now time.Tim
 		log.Printf("api: deferral: forget %s: %v", tg.ContainerName, err)
 	}
 	log.Printf("api: gave up the deferred backup of %s: the app was still busy at the deadline", tg.ContainerName) //nolint:gosec // G706: container names from Docker
+	if !tell {
+		return
+	}
 	c, err := s.NotifyConfig()
 	if err != nil || !c.Active() {
 		return
@@ -380,6 +459,9 @@ func (s *Service) notifyDeferred(ctx context.Context, name, reason string, next,
 	}
 	msg := fmt.Sprintf("Backup of container %q was deferred: %s. BombVault tries again at %s, and at %s it %s.",
 		name, reason, clockAt(next, now), clockAt(deadline, now), then)
+	if seat := stackSeatOf(ctx); seat != nil && len(seat.run.members) > 1 {
+		msg += " The rest of its stack waits with it."
+	}
 	summary := notify.MessagesSuppressed(ctx) && c.ScheduledSummary
 	if tally := roundTallyFrom(ctx); tally != nil && summary {
 		tally.addDeferred(fmt.Sprintf("- %s: %s, next try %s", name, reason, clockAt(next, now)))
@@ -426,13 +508,16 @@ func (s *Service) DeferredBackups() []DeferredBackup {
 		log.Printf("api: deferral: %v", err)
 		return out
 	}
-	for _, d := range list {
-		p := s.policyOf(d.TargetID)
-		out = append(out, DeferredBackup{
-			Domain: "containers", Name: d.Container, Reason: d.Reason,
-			Since: d.Since, NextTry: d.NextTry, Deadline: schedule.RetryDeadline(p, time.Unix(d.Since, 0)).Unix(),
-			AtDeadline: p.AtDeadline, Tries: d.Tries,
-		})
+	for _, group := range deferralGroups(list) {
+		p := s.policyOf(group[0].TargetID)
+		deadline := schedule.RetryDeadline(p, time.Unix(group[0].Since, 0)).Unix()
+		for _, d := range group {
+			out = append(out, DeferredBackup{
+				Domain: "containers", Name: d.Container, Reason: d.Reason,
+				Since: d.Since, NextTry: group[0].NextTry, Deadline: deadline,
+				AtDeadline: p.AtDeadline, Tries: d.Tries, Leader: d.Leader,
+			})
+		}
 	}
 	return out
 }

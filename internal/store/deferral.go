@@ -120,15 +120,18 @@ type Deferral struct {
 	Tries int
 	// Reason is why the last try was deferred.
 	Reason string
+	// Leader is the container whose app is busy when this one waits only
+	// because it is backed up together with it. Empty when its own app is.
+	Leader string
 }
 
 // SaveDeferral stores d, replacing the one of the same target.
 func (r *Repo) SaveDeferral(d Deferral) error {
-	_, err := r.db.Exec(`INSERT INTO deferred_backups (target_id, container, since, next_try, tries, reason)
-		VALUES (?, ?, ?, ?, ?, ?)
+	_, err := r.db.Exec(`INSERT INTO deferred_backups (target_id, container, since, next_try, tries, reason, leader)
+		VALUES (?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(target_id) DO UPDATE SET container = excluded.container, since = excluded.since,
-		  next_try = excluded.next_try, tries = excluded.tries, reason = excluded.reason`,
-		d.TargetID, d.Container, d.Since, d.NextTry, d.Tries, d.Reason)
+		  next_try = excluded.next_try, tries = excluded.tries, reason = excluded.reason, leader = excluded.leader`,
+		d.TargetID, d.Container, d.Since, d.NextTry, d.Tries, d.Reason, d.Leader)
 	if err != nil {
 		return fmt.Errorf("SaveDeferral: %w", err)
 	}
@@ -138,9 +141,9 @@ func (r *Repo) SaveDeferral(d Deferral) error {
 // GetDeferral returns the waiting backup of a target. ok is false when it
 // waits for nothing.
 func (r *Repo) GetDeferral(targetID string) (d Deferral, ok bool, err error) {
-	err = r.db.QueryRow(`SELECT target_id, container, since, next_try, tries, reason
+	err = r.db.QueryRow(`SELECT target_id, container, since, next_try, tries, reason, leader
 		FROM deferred_backups WHERE target_id = ?`, targetID).
-		Scan(&d.TargetID, &d.Container, &d.Since, &d.NextTry, &d.Tries, &d.Reason)
+		Scan(&d.TargetID, &d.Container, &d.Since, &d.NextTry, &d.Tries, &d.Reason, &d.Leader)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Deferral{}, false, nil
 	}
@@ -161,7 +164,7 @@ func (r *Repo) DeleteDeferral(targetID string) error {
 
 // ListDeferrals returns the waiting backups, the next to try first.
 func (r *Repo) ListDeferrals() ([]Deferral, error) {
-	rows, err := r.db.Query(`SELECT target_id, container, since, next_try, tries, reason
+	rows, err := r.db.Query(`SELECT target_id, container, since, next_try, tries, reason, leader
 		FROM deferred_backups ORDER BY next_try, container`)
 	if err != nil {
 		return nil, fmt.Errorf("ListDeferrals: %w", err)
@@ -170,7 +173,7 @@ func (r *Repo) ListDeferrals() ([]Deferral, error) {
 	var out []Deferral
 	for rows.Next() {
 		var d Deferral
-		if err := rows.Scan(&d.TargetID, &d.Container, &d.Since, &d.NextTry, &d.Tries, &d.Reason); err != nil {
+		if err := rows.Scan(&d.TargetID, &d.Container, &d.Since, &d.NextTry, &d.Tries, &d.Reason, &d.Leader); err != nil {
 			return nil, fmt.Errorf("ListDeferrals: %w", err)
 		}
 		out = append(out, d)

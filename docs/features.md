@@ -51,6 +51,7 @@ A short catalogue of what BombVault does. Each line links to the page that expla
 - **Move a section's history**, and **Remove storage location** with or without its backups. [Moving and removing](offsite-recovery.md#move-remove)
 - **Schedules that read as sentences**, the **Week** band, a full backup, plans per section and an own plan per entry. [Schedules](schedules.md)
 - **Catch up missed backups**, a manual order, and updates after a successful backup. [Schedules](schedules.md)
+- **Whole Compose stacks** stopped, backed up and started together, and new containers that join the schedule by themselves. [Whole stacks](schedules.md#whole-stacks)
 
 ## Insight, verification & monitoring {#insight-verification-monitoring}
 

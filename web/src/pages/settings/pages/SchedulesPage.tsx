@@ -377,6 +377,26 @@ export function SchedulesPage() {
             newId="schedule-snapshot"
           />
           <ToggleRow
+            label={t("settings.stacksTogether")}
+            hint={t("settings.stacksTogetherHint")}
+            checked={settings.stacksTogether}
+            onChange={(v) => void autoSaveField("stacksTogether", v, ignoreSaveState, ignoreSaveError)}
+            disabled={mergedFieldBusy.stacksTogether}
+            shakeNonce={mergedFieldShake.stacksTogether}
+            pulseNonce={fieldPulse.stacksTogether}
+            newId="stacks-together"
+          />
+          <ToggleRow
+            label={t("settings.includeNewContainers")}
+            hint={t("settings.includeNewContainersHint")}
+            checked={settings.includeNewContainers}
+            onChange={(v) => void autoSaveField("includeNewContainers", v, ignoreSaveState, ignoreSaveError)}
+            disabled={mergedFieldBusy.includeNewContainers}
+            shakeNonce={mergedFieldShake.includeNewContainers}
+            pulseNonce={fieldPulse.includeNewContainers}
+            newId="new-containers"
+          />
+          <ToggleRow
             label={t("settings.updateEveryContainer")}
             hint={t("settings.updateEveryContainerHint")}
             checked={settings.updateContainersAfterBackup}

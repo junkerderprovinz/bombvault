@@ -841,6 +841,7 @@ func (h *Handler) handleGetContainer(w http.ResponseWriter, r *http.Request) {
 // listed. Without an answer from Docker, infos is empty and every stored
 // entry gets a row with an empty state.
 func (h *Handler) containerViews(r *http.Request, infos []dockercli.ContainerInfo, answered bool) ([]containerView, error) {
+	h.svc.includeNewContainers(r.Context(), infos)
 	targets, _ := h.store.ListTargets()
 	byName := make(map[string]store.Target, len(targets))
 	for _, t := range targets {
@@ -2682,6 +2683,9 @@ type settingsView struct {
 	// ContainerSnapshots reads every container on ZFS without a choice of its
 	// own from a snapshot. A pointer for the same reason.
 	ContainerSnapshots *bool `json:"containerSnapshots"`
+	// StacksTogether and IncludeNewContainers are pointers for the same reason.
+	StacksTogether       *bool `json:"stacksTogether"`
+	IncludeNewContainers *bool `json:"includeNewContainers"`
 	// PerItemSchedules is accepted and ignored: a tab still running an older
 	// build posts it, and the strict decoder would refuse the whole save over it.
 	PerItemSchedules *bool `json:"perItemSchedules,omitempty"`
@@ -2865,6 +2869,8 @@ func toView(s store.Settings) settingsView {
 		ReconcileUnraidUpdateStatus: s.ReconcileUnraidUpdateStatus,
 		UpdateContainersAfterBackup: &s.UpdateContainersAfterBackup,
 		ContainerSnapshots:          &s.ContainerSnapshots,
+		StacksTogether:              &s.StacksTogether,
+		IncludeNewContainers:        &s.IncludeNewContainers,
 		ExportEncryptEnabled:        s.ExportEncryptEnabled,
 		ExportAgeRecipients:         s.ExportAgeRecipients,
 		ReceiverEnabled:             s.ReceiverEnabled,
@@ -3558,6 +3564,12 @@ func (h *Handler) handlePutSettings(w http.ResponseWriter, r *http.Request) {
 		}
 		if v.ContainerSnapshots != nil {
 			cur.ContainerSnapshots = *v.ContainerSnapshots
+		}
+		if v.StacksTogether != nil {
+			cur.StacksTogether = *v.StacksTogether
+		}
+		if v.IncludeNewContainers != nil {
+			cur.IncludeNewContainers = *v.IncludeNewContainers
 		}
 		cur.ExportEncryptEnabled = v.ExportEncryptEnabled
 		// Only a changed list is checked: every save sends the whole form, and a

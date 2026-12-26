@@ -51,6 +51,7 @@ Et kort katalog over hva BombVault gjør. Hver linje lenker til siden som forkla
 - **Flytt historikken til et område**, og **Fjern mål** med eller uten sikkerhetskopiene. [Flytte og fjerne](offsite-recovery.md#move-remove)
 - **Tidsplaner som leses som setninger**, båndet **Uke**, en full sikkerhetskopi, planer per område og en egen plan per element. [Tidsplaner](schedules.md)
 - **Ta igjen tapte sikkerhetskopier**, en manuell rekkefølge og oppdateringer etter en vellykket sikkerhetskopi. [Tidsplaner](schedules.md)
+- **Hele Compose-stacker** stoppet, sikkerhetskopiert og startet samlet, og nye containere som kommer i tidsplanen av seg selv. [Hele stacker](schedules.md#whole-stacks)
 
 ## Innsikt, verifisering og overvåking {#insight-verification-monitoring}
 

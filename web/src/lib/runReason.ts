@@ -67,6 +67,16 @@ const DEFERRALS: { re: RegExp; key: TranslationKey; fill: (m: RegExpExecArray) =
   },
 ];
 
+const HOOK_SAYS_BUSY = "the pre-backup command says the app is busy";
+
+/** Splits "container: reason" as a member of a stack writes it while the whole
+ *  stack waits for the app of another one. */
+function stackWait(text: string): { leader: string; reason: string } | undefined {
+  const m = /^([\w.-]+): (.+)$/.exec(text);
+  if (!m || !(m[2].startsWith(HOOK_SAYS_BUSY) || DEFERRALS.some(({ re }) => re.test(m[2])))) return undefined;
+  return { leader: m[1], reason: m[2] };
+}
+
 function deferralReason(text: string, t: T): string | undefined {
   for (const { re, key, fill } of DEFERRALS) {
     const m = re.exec(text);
@@ -281,7 +291,7 @@ export const RUN_REASON_PREFIXES: Record<string, TranslationKey> = {
   [RESTORED_WITHOUT_LINKS]: "runReason.restoredWithoutLinks",
   [CONTAINERS_NOT_BACK]: "runReason.containersNotBack",
   [NO_NETWORK_UNTIL_RESTART]: "runReason.noNetworkUntilRestart",
-  "the pre-backup command says the app is busy": "runReason.deferredHook",
+  [HOOK_SAYS_BUSY]: "runReason.deferredHook",
 };
 
 /**
@@ -441,6 +451,11 @@ export function runReasonParts(raw: string | null | undefined, t: T): RunReasonP
 
   const deferral = deferralReason(text, t);
   if (deferral) return { head: deferral, detail: "" };
+  const wait = stackWait(text);
+  if (wait) {
+    const parts = runReasonParts(wait.reason, t);
+    return { ...parts, head: `${wait.leader}: ${parts.head}` };
+  }
 
   const exact = RUN_REASONS[text] ?? RUN_REASON_PREFIXES[text];
   if (exact) return { head: t(exact), detail: "" };

@@ -46,6 +46,8 @@ O secțiune cu plan propriu nu mai este salvată o dată în backupul total, aș
 
 **Elemente programate** spune pentru fiecare secțiune câte elemente participă, de exemplu **38 din 41 programate**. **Elemente** deschide lista cu un comutator **În programare** pentru fiecare element. Un element oprit este salvat doar când îl pornești manual. Este socotit neprotejat, dacă nu îl marchezi **Fără copie de rezervă**.
 
+**Copiază automat containerele noi** de pe cardul **Containere** pune în programare fiecare container despre care încă nu ai decis, atât cele pe care le ai deja, cât și cele adăugate mai târziu, separat sau într-un stack. Este oprit implicit. Containerele marcate **Fără copie de rezervă** și cele scoase din programare rămân pe dinafară, la fel și cele de scurtă durată, cum sunt rulările Compose de o singură dată.
+
 ## Ordine {#order}
 
 **Ordine** stabilește ordinea în care rulările programate și backupul total fac backup containerelor și VM-urilor. Trage un element la locul lui sau folosește săgețile, iar fiecare mutare se salvează imediat. Elementele pe care le lași fără ordine sunt salvate începând cu cel mai întârziat. Un singur backup manual nu este afectat.
@@ -57,6 +59,14 @@ Repornire după backup din același card se ocupă de containerele pe care **Opr
 **Oprește containerele pe ZFS doar pentru un instantaneu** este pornit implicit. Un container ale cărui date se află pe ZFS este oprit doar cât BombVault face un instantaneu al acelor date, de obicei câteva secunde, iar backupul este citit apoi din instantaneu. Are nevoie de conexiunea SSH către gazdă pe care o folosesc seturile de date ZFS. Un container cu o parte din date în altă parte este oprit pe toată durata backupului, ca înainte, iar rularea lui spune de ce, în timp ce un container fără date pe ZFS este oprit fără nicio notă. Funcționează pe un share de utilizator Unraid aflat pe un singur pool ZFS. Pe TrueNAS aplicația are nevoie și de capabilitatea `SYS_CHROOT`, vezi [TrueNAS SCALE](getting-started.md#truenas). Un singur container poate fi setat altfel pe propria pagină.
 
 Backupul ajunge sub aceleași căi și etichete ca unul făcut cu containerul oprit, așa că restaurările și verificările le tratează la fel. Comanda dinaintea backupului și dumpul bazei de date rulează tot primele, celelalte containere de oprit se opresc și revin odată cu el, iar comanda de după backup rulează de îndată ce containerul este din nou pornit. O actualizare după backup tot așteaptă până se termină backupul. Rulările lui arată **Instantaneu** și câte secunde a fost oprit containerul. Dacă BombVault se oprește în mijlocul oricărui backup de container, repornește data viitoare când pornește containerele pe care le ținea oprite.
+
+## Stack-uri întregi {#whole-stacks}
+
+**Copiază stack-urile în întregime** este oprit implicit. Când este pornit, fiecare rulare cu mai multe containere ia un stack Compose dintr-o dată. BombVault oprește toate containerele lui pornite, mai întâi pe cele care depind de altele, face pe rând backup celor programate și pornește din nou stack-ul în ordinea dependențelor. Ce era oprit rămâne oprit, iar stack-urile noi nu au nevoie de configurare. Un container pornit din stack care nu este în programare se oprește odată cu celelalte.
+
+Întregul stack stă oprit până când se copiază ultimul lui container, așa că unul mare lipsește mai mult decât dacă fiecare container ar fi oprit separat. Când toate datele lui se află pe ZFS, stă oprit doar până când se fac instantaneele. Dacă aplicația unui container e ocupată, întregul stack așteaptă și este încercat din nou împreună.
+
+**Copiază acum** la un singur container lasă pornit restul stack-ului său, iar un stack cu un singur container pornit este salvat ca orice alt container. Un container pornit cu `--rm` rulează mai departe, pentru că Docker l-ar șterge imediat ce se oprește.
 
 ## Actualizări după backup {#updates}
 

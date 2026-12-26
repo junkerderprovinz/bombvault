@@ -181,6 +181,8 @@ func (s *Service) coverContainers(ctx context.Context, settings store.Settings, 
 		return out
 	}
 
+	s.includeNewContainers(ctx, live)
+
 	// BombVault never backs itself up through the container path, so listing it
 	// would be a permanent false alarm nobody can clear.
 	self := s.SelfContainerName(ctx)

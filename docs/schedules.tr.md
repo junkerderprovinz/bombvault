@@ -46,6 +46,8 @@ Kendi planı olan bir bölüm tam yedeklemede yeniden yedeklenmez, yani hiçbir 
 
 **Zamanlanmış ögeler**, her bölüm için kaç ögenin katıldığını söyler, örneğin **41'den 38'i zamanlanmış**. **Ögeler**, her öge için bir **Zamanlamada** anahtarı olan listeyi açar. Kapalı olan bir öge yalnızca sen elle başlattığında yedeklenir. **Yedeklenmesin** olarak işaretlemediysen korunmuyor sayılır.
 
+**Konteynerler** kartındaki **Yeni kapsayıcıları otomatik yedekle**, hakkında henüz karar vermediğin her konteyneri, elindekileri de sonradan eklediklerini de, tek başına ya da bir stack içinde, zamanlamaya alır. Varsayılan olarak kapalıdır. **Yedeklenmesin** olarak işaretlediğin ve zamanlamadan çıkardığın konteynerler dışarıda kalır, tek seferlik Compose çalıştırmaları gibi kısa ömürlü olanlar da öyle.
+
 ## Sıra {#order}
 
 **Sıra**, zamanlanmış çalıştırmaların ve tam yedeklemenin konteynerleri ve VM'leri hangi sırayla yedekleyeceğini belirler. Bir ögeyi yerine sürükle ya da oklarla taşı, her hareket hemen kaydedilir. Sıralamadığın ögeler en çok gecikmiş olandan başlayarak yedeklenir. Elle alınan tek bir yedek bundan etkilenmez.
@@ -57,6 +59,14 @@ Aynı karttaki Yedeklemeden sonra yeniden başlatma, bir yedekleme sırasında *
 **ZFS üzerindeki kapsayıcıları yalnızca anlık görüntü için durdur** varsayılan olarak açıktır. Verisi ZFS üzerinde olan bir konteyner yalnızca BombVault o verinin anlık görüntüsünü alırken, genellikle birkaç saniye, durdurulur, sonra yedek anlık görüntüden okunur. Bunun için ZFS veri kümelerinin kullandığı, ana makineye giden SSH bağlantısı gerekir. Verisinin bir kısmı başka yerde olan bir konteyner eskisi gibi tüm yedekleme boyunca durdurulur ve çalıştırması nedenini söyler, verisinin hiçbiri ZFS'te olmayan bir konteyner not düşülmeden durdurulur. Tek bir ZFS havuzunda duran bir Unraid kullanıcı paylaşımında çalışır. TrueNAS'ta uygulamanın ayrıca `SYS_CHROOT` yeteneğine ihtiyacı vardır, bkz. [TrueNAS SCALE](getting-started.md#truenas). Tek bir konteyner kendi sayfasında farklı ayarlanabilir.
 
 Yedek, konteyner durdurulmuşken alınanla aynı yollara ve etiketlere düşer, bu yüzden geri yüklemeler ve denetimler ikisine de aynı davranır. Yedek öncesi komut ve veritabanı dökümü yine ilk çalışır, durdurulacak diğer konteynerler onunla birlikte kapanıp açılır ve yedek sonrası komut konteyner tekrar ayağa kalkar kalkmaz çalışır. Yedeklemeden sonraki güncelleme yine yedeğin bitmesini bekler. Çalıştırmalarında **Anlık görüntü** ve konteynerin kaç saniye kapalı kaldığı görünür. BombVault herhangi bir konteyner yedeği sırasında ortada durursa, bir sonraki açılışında kapalı tuttuğu konteynerleri yeniden başlatır.
+
+## Tüm stack'ler {#whole-stacks}
+
+**Stack'leri bütün olarak yedekle** varsayılan olarak kapalıdır. Açıkken, birden çok konteyneri kapsayan her çalıştırma bir Compose stack'ini tek seferde ele alır. BombVault stack'in çalışan tüm konteynerlerini, başkalarına bağımlı olanlardan başlayarak durdurur, zamanlanmış olanları art arda yedekler ve stack'i bağımlılık sırasıyla yeniden başlatır. Kapalı olan kapalı kalır, yeni stack'ler için ayar gerekmez. Stack'in çalışan ama zamanlamada olmayan bir konteyneri de diğerleriyle birlikte durur.
+
+Son konteyneri kopyalanana kadar stack'in tamamı durur, bu yüzden büyük bir stack, her konteynerin ayrı ayrı durdurulmasına göre daha uzun süre kapalı kalır. Verilerinin tümü ZFS üzerindeyse yalnızca anlık görüntüler alınana kadar kapalıdır. Bir konteynerin uygulaması meşgulse stack'in tamamı bekler ve birlikte yeniden denenir.
+
+Tek bir konteynerdeki **Şimdi yedekle**, stack'inin geri kalanını çalışır durumda bırakır ve yalnızca bir çalışan konteyneri olan bir stack, diğer konteynerler gibi yedeklenir. `--rm` ile başlatılmış bir konteyner çalışmaya devam eder, çünkü Docker onu durduğu anda silerdi.
 
 ## Yedeklemeden sonra güncellemeler {#updates}
 

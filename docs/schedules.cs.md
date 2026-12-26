@@ -46,6 +46,8 @@ Sekce s vlastním plánem se v úplné záloze nezálohuje podruhé, takže se n
 
 **Naplánované položky** říkají podle sekcí, kolik položek se účastní, například **38 z 41 naplánováno**. **Položky** otevřou seznam s přepínačem **V plánu** u každé položky. Položka, která je vypnutá, se zálohuje, jen když ji spustíš ručně. Počítá se jako nechráněná, pokud ji neoznačíš **Nezálohovat**.
 
+**Nové kontejnery zálohovat automaticky** na kartě **Kontejnery** zařadí do plánu každý kontejner, o kterém ještě není rozhodnuto, ty, které už máš, i ty, které přibudou, jednotlivě i ve stacku. Ve výchozím stavu je to vypnuté. Kontejnery označené **Nezálohovat** a ty, které byly z plánu odebrány, zůstanou mimo, stejně jako krátkodobé kontejnery, třeba jednorázová spuštění Compose.
+
 ## Pořadí {#order}
 
 **Pořadí** určuje, v jakém pořadí plánované běhy a úplná záloha zálohují kontejnery a VM. Přetáhni položku na místo nebo použij šipky a každý posun se hned uloží. Položky, které necháš bez pořadí, se zálohují od nejvíc zpožděné. Jednotlivá ruční záloha tím není dotčena.
@@ -57,6 +59,14 @@ Restart po záloze ve stejné kartě se týká kontejnerů, které **Zastavit os
 **Kontejnery na ZFS zastavit jen kvůli snímku** je ve výchozím stavu zapnuté. Kontejner, jehož data leží na ZFS, se zastaví jen na dobu, kdy BombVault pořizuje snapshot těch dat, obvykle pár vteřin, a záloha se pak čte ze snapshotu. Potřebuje spojení SSH k hostiteli, které používají datové sady ZFS. Kontejner s částí dat jinde se zastaví na celou zálohu jako dřív a jeho běh řekne proč, zatímco kontejner bez dat na ZFS se zastaví bez poznámky. Funguje na uživatelské sdílené složce Unraidu, která leží na jediném poolu ZFS. Na TrueNAS potřebuje aplikace také oprávnění `SYS_CHROOT`, viz [TrueNAS SCALE](getting-started.md#truenas). Jeden kontejner lze na své stránce nastavit jinak.
 
 Záloha skončí pod stejnými cestami a štítky jako ta pořízená se zastaveným kontejnerem, takže obnovy a kontroly zacházejí s oběma stejně. Příkaz před zálohou a výpis databáze běží pořád jako první, ostatní kontejnery k zastavení se shodí a vrátí s ním a příkaz po záloze běží, jakmile kontejner zase stojí. Aktualizace po záloze pořád čeká, až záloha skončí. Jeho běhy ukazují **Snímek** a kolik vteřin kontejner stál. Kdyby se BombVault zastavil uprostřed zálohy kteréhokoli kontejneru, při dalším startu znovu spustí kontejnery, které držel dole.
+
+## Celé stacky {#whole-stacks}
+
+**Zálohovat stacky jako celek** je ve výchozím stavu vypnuté. Když je zapnuté, vezme každý běh přes více kontejnerů stack Compose najednou. BombVault zastaví všechny jeho běžící kontejnery, nejdřív ty, které závisí na jiných, naplánované zálohuje jeden po druhém a stack znovu spustí v pořadí závislostí. Co bylo vypnuté, zůstane vypnuté, a nové stacky není třeba nastavovat. Běžící kontejner stacku, který není v plánu, se zastaví s ostatními.
+
+Celý stack stojí, dokud se nezkopíruje jeho poslední kontejner, takže velký stack je mimo provoz déle, než když se kontejnery zastavují po jednom. Když všechna jeho data leží na ZFS, stojí jen do pořízení snapshotů. Když je aplikace některého kontejneru zaneprázdněná, čeká celý stack a zkusí se znovu společně.
+
+**Zálohovat nyní** u jednoho kontejneru nechá zbytek jeho stacku běžet a stack s jediným běžícím kontejnerem se zálohuje jako každý jiný kontejner. Kontejner spuštěný s `--rm` běží dál, protože by ho Docker po zastavení smazal.
 
 ## Aktualizace po záloze {#updates}
 

@@ -51,6 +51,7 @@ Un breve catalogo di ciò che BombVault sa fare. Ogni riga rimanda alla pagina c
 - **Sposta la storia di una sezione**, e **Rimuovi destinazione** con o senza i suoi backup. [Spostare e rimuovere](offsite-recovery.md#move-remove)
 - **Pianificazioni che si leggono come frasi**, la fascia **Settimana**, un backup completo, pianificazioni per sezione e un piano proprio per elemento. [Pianificazioni](schedules.md)
 - **Recupera i backup mancati**, un ordine manuale e aggiornamenti dopo un backup riuscito. [Pianificazioni](schedules.md)
+- **Interi stack Compose** fermati, salvati e riavviati insieme, e nuovi container che entrano da soli nel calendario. [Interi stack](schedules.md#whole-stacks)
 
 ## Panoramica, verifica e monitoraggio {#insight-verification-monitoring}
 

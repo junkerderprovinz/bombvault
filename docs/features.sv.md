@@ -51,6 +51,7 @@ En kort katalog över vad BombVault gör. Varje rad länkar till sidan som förk
 - **Flytta ett avsnitts historik**, och **Ta bort mål** med eller utan dess säkerhetskopior. [Flytta och ta bort](offsite-recovery.md#move-remove)
 - **Scheman som läses som meningar**, bandet **Vecka**, en total säkerhetskopia, planer per avsnitt och en egen plan per post. [Scheman](schedules.md)
 - **Kör ikapp missade säkerhetskopior**, en manuell ordning och uppdateringar efter en lyckad säkerhetskopiering. [Scheman](schedules.md)
+- **Hela Compose-stackar** som stoppas, säkerhetskopieras och startas tillsammans, och nya containrar som hamnar i schemat av sig själva. [Hela stackar](schedules.md#whole-stacks)
 
 ## Insikt, verifiering och övervakning {#insight-verification-monitoring}
 

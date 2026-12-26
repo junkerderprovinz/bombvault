@@ -51,6 +51,7 @@ Krótki katalog tego, co robi BombVault. Każda linia odsyła do strony, która 
 - **Przenoszenie historii sekcji** i **Usuń miejsce docelowe** z kopiami lub bez nich. [Przenoszenie i usuwanie](offsite-recovery.md#move-remove)
 - **Harmonogramy czytane jak zdania**, pasek **Tydzień**, pełna kopia, plany według sekcji i własny plan dla elementu. [Harmonogramy](schedules.md)
 - **Nadrabianie pominiętych kopii**, ręczna kolejność i aktualizacje po udanej kopii. [Harmonogramy](schedules.md)
+- **Całe stacki Compose** zatrzymywane, kopiowane i uruchamiane razem oraz nowe kontenery, które same trafiają do harmonogramu. [Całe stacki](schedules.md#whole-stacks)
 
 ## Wgląd, weryfikacja i monitorowanie {#insight-verification-monitoring}
 

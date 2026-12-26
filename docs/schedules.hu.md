@@ -46,6 +46,8 @@ A **Telephelyen kívüli másolatok szakaszonként** ugyanígy működik a máso
 
 Az **Ütemezett elemek** szakaszonként megmondja, hány elem vesz részt, például **38 / 41 ütemezve**. Az **Elemek** megnyitja a listát elemenként egy **Ütemezésben** kapcsolóval. A kikapcsolt elemet csak akkor menti a rendszer, ha kézzel indítod. Védetlennek számít, hacsak nem jelölöd **Ne legyen mentés** állapotúra.
 
+A **Konténerek** kártyán az **Új konténerek automatikus mentése** minden olyan konténert felvesz az ütemezésbe, amelyről még nem döntöttél, a meglévőket és a később hozzáadottakat is, önállóan vagy stackben. Alapértelmezés szerint ki van kapcsolva. A **Ne legyen mentés** jelölésű konténerek és azok, amelyeket kivettél az ütemezésből, kimaradnak, ahogy a rövid életűek is, például az egyszeri Compose-futtatások.
+
 ## Sorrend {#order}
 
 A **Sorrend** azt állítja be, milyen sorrendben menti az ütemezett futás és a teljes mentés a konténereket és a VM-eket. Húzz egy elemet a helyére, vagy használd a nyilakat, és minden mozdulat azonnal mentődik. A rendezetlenül hagyott elemeket a legrégebben mentettel kezdve menti. Egy kézi egyedi mentést ez nem érint.
@@ -57,6 +59,14 @@ Az Újraindítás biztonsági mentés után ugyanazon a kártyán azokat a kont�
 A **ZFS-en a konténerek leállítása csak a pillanatkép idejére** alapértelmezés szerint be van kapcsolva. Az a konténer, amelynek adatai ZFS-en vannak, csak addig áll le, amíg a BombVault pillanatképet készít azokról az adatokról, ez általában néhány másodperc, és a mentést utána a pillanatképből olvassa. Szüksége van a ZFS-adatkészletek által használt SSH-kapcsolatra a hoszthoz. Az a konténer, amelynek az adatai részben máshol vannak, a teljes mentés idejére leáll, mint korábban, és a futása megmondja, miért, míg az a konténer, amelynek semmi adata nincs ZFS-en, megjegyzés nélkül áll le. Egyetlen ZFS-készleten lévő Unraid felhasználói megosztáson működik. TrueNAS-on az alkalmazásnak a `SYS_CHROOT` képesség is kell, lásd: [TrueNAS SCALE](getting-started.md#truenas). Egy konténer a saját oldalán másképp is beállítható.
 
 A mentés ugyanazokra az útvonalakra és címkékre kerül, mint a leállított konténerrel készített, így a visszaállítások és az ellenőrzések mindkettőt egyformán kezelik. A mentés előtti parancs és az adatbázis-mentés továbbra is előbb fut, a leállítandó többi konténer vele együtt megy le és jön vissza, a mentés utáni parancs pedig akkor fut, amint a konténer újra felállt. Egy mentés utáni frissítés továbbra is megvárja, amíg a mentés kész. A futásai a **Pillanatkép** szót és azt mutatják, hány másodpercig állt a konténer. Ha a BombVault bármelyik konténermentés közepén leáll, a következő indulásakor újraindítja azokat a konténereket, amelyeket lent tartott.
+
+## Teljes stackek {#whole-stacks}
+
+A **Stackek mentése egyben** alapértelmezés szerint ki van kapcsolva. Ha bekapcsolod, minden több konténert érintő futás egyszerre kezeli a Compose-stacket. A BombVault leállítja az összes futó konténerét, először azokat, amelyek másoktól függnek, egymás után menti az ütemezetteket, majd függőségi sorrendben újraindítja a stacket. Ami ki volt kapcsolva, kikapcsolva marad, és az új stackekhez nem kell beállítás. A stack olyan futó konténere, amely nincs az ütemezésben, a többivel együtt leáll.
+
+Az egész stack áll, amíg az utolsó konténere le nem másolódik, ezért egy nagy stack tovább van kiesve, mint ha a konténerek egyenként állnának le. Ha minden adata ZFS-en van, csak a pillanatképek elkészültéig áll. Ha az egyik konténer alkalmazása foglalt, az egész stack vár, és együtt próbálkozik újra.
+
+A **Biztonsági mentés most** egyetlen konténernél futni hagyja a stackje többi részét, az a stack pedig, amelyben csak egy konténer fut, úgy mentődik, mint bármely más konténer. A `--rm` kapcsolóval indított konténer tovább fut, mert a Docker a leállása után azonnal törölné.
 
 ## Frissítések a mentés után {#updates}
 

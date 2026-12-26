@@ -51,6 +51,7 @@ Ein kurzer Katalog dessen, was BombVault kann. Jede Zeile verlinkt auf die Seite
 - **Den Verlauf eines Bereichs umziehen**, und **Speicherort entfernen** mit oder ohne seine Sicherungen. [Umziehen und entfernen](offsite-recovery.md#move-remove)
 - **Zeitpläne, die sich wie Sätze lesen**, das Band **Woche**, eine Gesamtsicherung, Pläne pro Bereich und ein eigener Plan pro Eintrag. [Zeitpläne](schedules.md)
 - **Verpasste Sicherungen nachholen**, eine manuelle Reihenfolge und Updates nach einer erfolgreichen Sicherung. [Zeitpläne](schedules.md)
+- **Ganze Compose-Stacks** gemeinsam gestoppt, gesichert und gestartet, und neue Container, die von selbst in den Zeitplan kommen. [Ganze Stacks](schedules.md#whole-stacks)
 
 ## Überblick, Prüfung und Überwachung {#insight-verification-monitoring}
 

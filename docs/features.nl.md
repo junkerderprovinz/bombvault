@@ -51,6 +51,7 @@ Een korte catalogus van wat BombVault doet. Elke regel linkt naar de pagina die 
 - **De geschiedenis van een onderdeel verplaatsen**, en **Bestemming verwijderen** met of zonder de back-ups. [Verplaatsen en verwijderen](offsite-recovery.md#move-remove)
 - **Planningen die als zinnen lezen**, de band **Week**, een volledige back-up, planningen per onderdeel en een eigen planning per item. [Planningen](schedules.md)
 - **Gemiste back-ups inhalen**, een handmatige volgorde, en updates na een geslaagde back-up. [Planningen](schedules.md)
+- **Hele Compose-stacks** samen gestopt, geback-upt en gestart, en nieuwe containers die vanzelf in de planning komen. [Hele stacks](schedules.md#whole-stacks)
 
 ## Inzicht, verificatie en bewaking {#insight-verification-monitoring}
 

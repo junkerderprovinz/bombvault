@@ -270,10 +270,14 @@ describe("scheduled entries", () => {
     const rows = [...containersCard().querySelectorAll("[data-search-row]")].map((r) => r.getAttribute("data-search-row"));
     expect(rows).toEqual([
       en["settings.containerSnapshots"],
+      en["settings.stacksTogether"],
+      en["settings.includeNewContainers"],
       en["settings.updateEveryContainer"],
       en["settings.pruneImageAfterUpdate"],
       en["settings.reconcileUnraidStatus"],
     ]);
+    expect(containersCard().querySelector('[data-new="stacks-together"]')?.getAttribute("data-search-row")).toBe(en["settings.stacksTogether"]);
+    expect(containersCard().querySelector('[data-new="new-containers"]')?.getAttribute("data-search-row")).toBe(en["settings.includeNewContainers"]);
     expect(containersCard().querySelector('[data-new="schedule-snapshot"]')?.getAttribute("data-search-row")).toBe(en["settings.containerSnapshots"]);
     expect(card("idle.title").contains(containersCard())).toBe(false);
   });
@@ -300,6 +304,18 @@ describe("scheduled entries", () => {
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     fireEvent.click(toggle);
     await waitFor(() => expect(putBodies.at(-1)?.updateContainersAfterBackup).toBe(true));
+  });
+
+  it.each([
+    ["settings.stacksTogether", "stacksTogether"],
+    ["settings.includeNewContainers", "includeNewContainers"],
+  ] as const)("saves %s once switched on", async (label, field) => {
+    settingsOnServer = baseSettings({ containersEnabled: true, [field]: false });
+    await renderPage();
+    const toggle = within(containersCard()).getByRole("switch", { name: en[label] });
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(toggle);
+    await waitFor(() => expect(putBodies.at(-1)?.[field]).toBe(true));
   });
 
   it("stops containers on ZFS only for a snapshot until switched off", async () => {

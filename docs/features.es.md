@@ -51,6 +51,7 @@ Un breve catálogo de lo que hace BombVault. Cada línea enlaza con la página q
 - **Mover el historial de una sección**, y **Eliminar destino** con o sin sus copias. [Mover y eliminar](offsite-recovery.md#move-remove)
 - **Calendarios que se leen como frases**, la banda **Semana**, una copia total, calendarios por sección y un calendario propio por elemento. [Calendarios](schedules.md)
 - **Recuperar copias perdidas**, un orden manual y actualizaciones tras una copia correcta. [Calendarios](schedules.md)
+- **Stacks de Compose enteros** detenidos, copiados e iniciados juntos, y contenedores nuevos que entran solos en el calendario. [Stacks enteros](schedules.md#whole-stacks)
 
 ## Visión, verificación y supervisión {#insight-verification-monitoring}
 

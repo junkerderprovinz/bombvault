@@ -1728,6 +1728,12 @@ func mergeImportedSettings(existing store.Settings, v settingsView, root string)
 	if v.ContainerSnapshots != nil {
 		out.ContainerSnapshots = *v.ContainerSnapshots
 	}
+	if v.StacksTogether != nil {
+		out.StacksTogether = *v.StacksTogether
+	}
+	if v.IncludeNewContainers != nil {
+		out.IncludeNewContainers = *v.IncludeNewContainers
+	}
 	out.ExportEncryptEnabled = v.ExportEncryptEnabled
 	out.ExportAgeRecipients = strings.TrimSpace(v.ExportAgeRecipients)
 	out.ReceiverEnabled = v.ReceiverEnabled

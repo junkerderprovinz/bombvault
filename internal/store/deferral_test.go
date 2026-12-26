@@ -55,7 +55,7 @@ func TestAWaitingBackupIsKeptUntilItIsForgotten(t *testing.T) {
 	if err := r.SaveDeferral(d); err != nil {
 		t.Fatal(err)
 	}
-	d.Tries, d.NextTry = 2, 3700
+	d.Tries, d.NextTry, d.Leader = 2, 3700, "plex-db"
 	if err := r.SaveDeferral(d); err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func TestAWaitingBackupIsKeptUntilItIsForgotten(t *testing.T) {
 		t.Fatalf("got %+v, %v, %v", got, ok, err)
 	}
 	list, err := r.ListDeferrals()
-	if err != nil || len(list) != 1 {
+	if err != nil || len(list) != 1 || list[0] != d {
 		t.Fatalf("list = %+v, %v", list, err)
 	}
 	if err := r.DeleteDeferral("t1"); err != nil {

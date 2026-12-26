@@ -24,6 +24,19 @@ import (
 // tested without the backup service.
 type BackupFunc func(containerName string) error
 
+// ContainersRunFunc backs up the named containers and calls done as each is
+// finished, in whatever order it takes them.
+type ContainersRunFunc func(names []string, done func(name string, err error))
+
+// oneByOne backs the containers up in their order, each on its own.
+func oneByOne(backupFn BackupFunc) ContainersRunFunc {
+	return func(names []string, done func(name string, err error)) {
+		for _, name := range names {
+			done(name, backupFn(name))
+		}
+	}
+}
+
 // ListTargetsFunc returns the current list of targets.
 type ListTargetsFunc func() ([]store.Target, error)
 
@@ -715,19 +728,20 @@ func parseDOWSet(s string) (string, error) {
 // with its Set method before Reload; a job that has not been wired logs and does
 // nothing when it fires.
 type Scheduler struct {
-	c              *cron.Cron
-	backup         BackupFunc
-	listFn         ListTargetsFunc
-	backupVM       BackupFunc
-	listVMsFn      ListVMTargetsFunc
-	backupFiles    BackupFunc
-	listFileSetsFn ListFileSetsFunc
-	backupZFS      BackupFunc
-	listZFSFn      ListZFSDatasetsFunc
-	replicaZFS     BackupFunc
-	backupFlash    func() error
-	configJob      func() error
-	replicateOffFn func(domain string) error
+	c               *cron.Cron
+	containersRun   ContainersRunFunc
+	newContainersFn func()
+	listFn          ListTargetsFunc
+	backupVM        BackupFunc
+	listVMsFn       ListVMTargetsFunc
+	backupFiles     BackupFunc
+	listFileSetsFn  ListFileSetsFunc
+	backupZFS       BackupFunc
+	listZFSFn       ListZFSDatasetsFunc
+	replicaZFS      BackupFunc
+	backupFlash     func() error
+	configJob       func() error
+	replicateOffFn  func(domain string) error
 	// replicateAfterBulkFn replicates a domain off-site once after a scheduled
 	// multi-item run, for domains that replicate on the backup schedule. Those
 	// runs suppress the per-item copies, so the domain is copied once instead of
@@ -939,9 +953,9 @@ func New(backupFn BackupFunc, listFn ListTargetsFunc) *Scheduler {
 		// WithLocation would change nothing, since time.Local is already the
 		// default, and a minimum-gap gate on the path that starts every backup
 		// would risk more than the two odd days a year it avoids.
-		c:      cron.New(cron.WithChain(cron.SkipIfStillRunning(cron.DefaultLogger), cron.Recover(cron.DefaultLogger))),
-		backup: backupFn,
-		listFn: listFn,
+		c:             cron.New(cron.WithChain(cron.SkipIfStillRunning(cron.DefaultLogger), cron.Recover(cron.DefaultLogger))),
+		containersRun: oneByOne(backupFn),
+		listFn:        listFn,
 	}
 }
 
@@ -1323,6 +1337,9 @@ func (s *Scheduler) ReloadWithGates(settings store.Settings, g DueGates) error {
 			off:     !settings.ContainersEnabled,
 			skip:    s.plannedElsewhere,
 			fn: func() {
+				if s.newContainersFn != nil {
+					s.newContainersFn()
+				}
 				targets, err := s.listFn()
 				if err != nil {
 					log.Printf("schedule: containers job: list targets: %v", err)
@@ -1334,7 +1351,7 @@ func (s *Scheduler) ReloadWithGates(settings store.Settings, g DueGates) error {
 				}
 				defer s.openRun("containers")()
 				s.runDomainPass("containers", func() (int, int, int, []ItemFailure) {
-					return runContainers(targets, s.backup)
+					return runContainers(targets, s.containersRun)
 				})
 				// Compose project directories, once per run and before the prune
 				// so they fall into the same retention pass.
@@ -2001,7 +2018,8 @@ func (s *Scheduler) scheduledContainers(names []string) []store.Target {
 func (s *Scheduler) backUpContainers(targets []store.Target) {
 	defer s.openRun("containers")()
 	s.runAggregatedHC("containers", func() (int, int, []ItemFailure) {
-		return RunContainersJob(targets, s.backup)
+		attempted, failed, _, failures := runContainers(targets, s.containersRun)
+		return attempted, failed, failures
 	})
 	if s.stacksAfterBulkFn != nil {
 		names := make([]string, 0, len(targets))
@@ -2272,40 +2290,48 @@ func noneWaiting(attempted, failed int, failures []ItemFailure) (int, int, int, 
 	return attempted, failed, 0, failures
 }
 
+// SetContainersRun has scheduled runs back up their containers through fn
+// instead of one after another. Call it before Reload.
+func (s *Scheduler) SetContainersRun(fn ContainersRunFunc) { s.containersRun = fn }
+
+// SetNewContainers has a containers round call fn before it lists its targets.
+func (s *Scheduler) SetNewContainers(fn func()) { s.newContainersFn = fn }
+
 // RunContainersJob backs up each target with IncludeInSchedule set, one after
 // another. A failing container is logged and does not stop the rest. It returns
 // the attempted and failed counts and the failures, which feed the aggregated
 // Healthchecks ping and the summary notification. It is exported so tests can
 // run the job synchronously.
 func RunContainersJob(targets []store.Target, backupFn BackupFunc) (attempted, failed int, failures []ItemFailure) {
-	attempted, failed, _, failures = runContainers(targets, backupFn)
+	attempted, failed, _, failures = runContainers(targets, oneByOne(backupFn))
 	return attempted, failed, failures
 }
 
 // runContainers is RunContainersJob that also counts the containers whose
 // backup waits for its app.
-func runContainers(targets []store.Target, backupFn BackupFunc) (attempted, failed, waiting int, failures []ItemFailure) {
+func runContainers(targets []store.Target, run ContainersRunFunc) (attempted, failed, waiting int, failures []ItemFailure) {
+	var names []string
 	for _, t := range targets {
-		if !t.IncludeInSchedule {
-			continue
+		if t.IncludeInSchedule {
+			names = append(names, t.ContainerName)
 		}
-		attempted++
-		err := backupFn(t.ContainerName)
+	}
+	run(names, func(name string, err error) {
 		var deferred interface{ Deferred() bool }
 		if errors.As(err, &deferred) && deferred.Deferred() {
 			// The backup waits for its app and is tried again on its own,
 			// so the rest of the run goes on and nothing failed.
 			log.Printf("schedule: containers job: %v", err)
 			waiting++
-			continue
+			return
 		}
 		if err != nil {
 			failed++
-			failures = append(failures, ItemFailure{Name: t.ContainerName, Reason: err.Error(), Err: err})
-			log.Printf("schedule: containers job: backup %q failed: %v", t.ContainerName, err)
+			failures = append(failures, ItemFailure{Name: name, Reason: err.Error(), Err: err})
+			log.Printf("schedule: containers job: backup %q failed: %v", name, err)
 		}
-	}
-	return attempted, failed, waiting, failures
+	})
+	return len(names), failed, waiting, failures
 }
 
 // RunVMsJob is RunContainersJob for VM targets.

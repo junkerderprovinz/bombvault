@@ -46,6 +46,8 @@ Sekcja z własnym planem nie jest kopiowana ponownie w pełnej kopii, więc nic 
 
 **Zaplanowane elementy** mówią dla każdej sekcji, ile elementów bierze udział, na przykład **38 z 41 zaplanowanych**. **Elementy** otwierają listę z przełącznikiem **W harmonogramie** przy każdym elemencie. Element, który jest wyłączony, jest kopiowany tylko wtedy, gdy uruchomisz go ręcznie. Liczy się jako niechroniony, chyba że oznaczysz go **Nie kopiuj**.
 
+**Kopiuj nowe kontenery automatycznie** na karcie **Containers** dodaje do harmonogramu każdy kontener, o którym jeszcze nie zdecydowano, zarówno te już istniejące, jak i dodane później, pojedynczo lub w stacku. Jest domyślnie wyłączone. Kontenery oznaczone **Nie kopiuj** i te wyjęte z harmonogramu pozostają poza nim, podobnie jak krótkotrwałe, na przykład z jednorazowych uruchomień Compose.
+
 ## Kolejność {#order}
 
 **Kolejność** ustawia porządek, w jakim zaplanowane przebiegi i pełna kopia kopiują kontenery i maszyny wirtualne. Przeciągnij element na miejsce albo użyj strzałek, a każde przesunięcie zapisuje się od razu. Elementy, których nie uporządkujesz, są kopiowane od najbardziej spóźnionego. Pojedyncza ręczna kopia nie jest tym dotknięta.
@@ -57,6 +59,14 @@ Ponowne uruchomienie po kopii zapasowej w tej samej karcie dotyczy kontenerów, 
 **Kontenery na ZFS zatrzymuj tylko na czas migawki** jest domyślnie włączone. Kontener, którego dane leżą na ZFS, jest zatrzymywany tylko na czas, gdy BombVault robi migawkę tych danych, zwykle kilka sekund, a kopia jest potem czytana z migawki. Potrzebuje połączenia SSH z hostem, z którego korzystają zbiory danych ZFS. Kontener z częścią danych gdzie indziej jest zatrzymany na całą kopię jak dawniej, a jego przebieg mówi dlaczego, natomiast kontener bez żadnych danych na ZFS jest zatrzymywany bez adnotacji. Działa na udziale użytkownika Unraid leżącym na jednej puli ZFS. Na TrueNAS aplikacja potrzebuje też uprawnienia `SYS_CHROOT`, zobacz [TrueNAS SCALE](getting-started.md#truenas). Pojedynczy kontener można ustawić inaczej na jego stronie.
 
 Kopia ląduje pod tymi samymi ścieżkami i tagami co kopia zrobiona przy zatrzymanym kontenerze, więc przywracanie i kontrole traktują obie tak samo. Polecenie przed kopią i zrzut bazy danych nadal idą pierwsze, pozostałe kontenery do zatrzymania wyłączają się i wracają razem z nim, a polecenie po kopii działa, gdy tylko kontener znów działa. Aktualizacja po kopii nadal czeka, aż kopia się skończy. Jego przebiegi pokazują **Migawka** i ile sekund kontener był wyłączony. Gdyby BombVault zatrzymał się w środku dowolnej kopii kontenera, przy następnym starcie uruchomi z powrotem kontenery, które trzymał wyłączone.
+
+## Całe stacki {#whole-stacks}
+
+**Kopiuj stacki w całości** jest domyślnie wyłączone. Po włączeniu każdy przebieg obejmujący kilka kontenerów traktuje stack Compose jako całość. BombVault zatrzymuje wszystkie jego działające kontenery, najpierw te, które zależą od innych, kopiuje po kolei te z harmonogramu i uruchamia stack ponownie w kolejności zależności. Co było wyłączone, pozostaje wyłączone, a nowych stacków nie trzeba ustawiać. Działający kontener stacku, którego nie ma w harmonogramie, zatrzymuje się razem z pozostałymi.
+
+Cały stack stoi, dopóki nie skopiuje się jego ostatni kontener, więc duży stack nie działa dłużej niż przy zatrzymywaniu każdego kontenera osobno. Gdy wszystkie jego dane leżą na ZFS, stoi tylko do zrobienia migawek. Jeśli aplikacja jednego z kontenerów jest zajęta, cały stack czeka i jest ponawiany razem.
+
+**Utwórz kopię teraz** przy pojedynczym kontenerze zostawia resztę jego stacku włączoną, a stack z tylko jednym działającym kontenerem jest kopiowany jak każdy inny kontener. Kontener uruchomiony z `--rm` działa dalej, bo Docker usunąłby go zaraz po zatrzymaniu.
 
 ## Aktualizacje po kopii {#updates}
 

@@ -46,6 +46,8 @@ Một phần có kế hoạch riêng sẽ không được sao lưu lại trong b
 
 **Mục trong lịch trình** cho biết mỗi phần có bao nhiêu mục tham gia, chẳng hạn **38 trên 41 đã lên lịch**. **Mục** mở danh sách với công tắc **Trong lịch trình** cho từng mục. Một mục bị tắt chỉ được sao lưu khi bạn tự bắt đầu bằng tay. Nó được tính là chưa được bảo vệ trừ khi bạn đánh dấu **Không sao lưu**.
 
+**Tự động sao lưu container mới** trên thẻ **Containers** đưa vào lịch trình mọi container bạn chưa quyết định, cả những cái đang có lẫn những cái thêm sau, đứng riêng hay trong stack. Tùy chọn này tắt theo mặc định. Các container được đánh dấu **Không sao lưu** và những cái bạn đã đưa ra khỏi lịch trình sẽ không được tính, các container ngắn hạn như những lần chạy Compose một lần cũng vậy.
+
 ## Thứ tự {#order}
 
 **Thứ tự** đặt trình tự mà các lần chạy theo lịch và bản sao lưu toàn bộ sao lưu container và VM. Kéo một mục vào vị trí hoặc dùng các mũi tên, và mỗi lần di chuyển được lưu ngay. Các mục bạn để không xếp thứ tự sẽ được sao lưu theo thứ tự trễ nhất trước. Một bản sao lưu đơn lẻ làm bằng tay không bị ảnh hưởng.
@@ -57,6 +59,14 @@ Khởi động lại sau khi sao lưu trong cùng thẻ áp dụng cho các cont
 **Chỉ dừng container trên ZFS để chụp ảnh** được bật theo mặc định. Một container có dữ liệu nằm trên ZFS chỉ bị dừng trong lúc BombVault chụp ảnh dữ liệu đó, thường là vài giây, và bản sao lưu sau đó được đọc từ ảnh chụp. Nó cần kết nối SSH tới máy chủ mà các tập dữ liệu ZFS dùng. Một container có một phần dữ liệu ở nơi khác thì vẫn bị dừng suốt bản sao lưu như trước, và lần chạy của nó cho biết lý do, còn container không có dữ liệu nào trên ZFS thì bị dừng mà không có ghi chú. Nó hoạt động trên một user share của Unraid nằm trên một pool ZFS duy nhất. Trên TrueNAS, ứng dụng cũng cần khả năng `SYS_CHROOT`, xem [TrueNAS SCALE](getting-started.md#truenas). Một container đơn lẻ có thể được đặt khác đi trên trang của nó.
 
 Bản sao lưu nằm dưới cùng các đường dẫn và thẻ như bản được tạo khi container bị dừng, nên việc khôi phục và kiểm tra đối xử với cả hai như nhau. Lệnh trước khi sao lưu và bản dump cơ sở dữ liệu vẫn chạy trước, các container khác cần dừng sẽ tắt và bật lại cùng với nó, và lệnh sau khi sao lưu chạy ngay khi container lên lại. Một lần cập nhật sau khi sao lưu vẫn chờ đến khi bản sao lưu xong. Các lần chạy của nó hiện **Ảnh chụp** và số giây container ngừng hoạt động. Nếu BombVault dừng giữa chừng một bản sao lưu container nào đó, nó sẽ khởi động lại các container mà nó đã giữ tắt vào lần khởi động tiếp theo.
+
+## Cả stack {#whole-stacks}
+
+**Sao lưu cả stack cùng lúc** tắt theo mặc định. Khi bật, mỗi lần chạy trên nhiều container sẽ xử lý một stack Compose trong một lượt. BombVault dừng mọi container đang chạy của stack, những cái phụ thuộc vào cái khác dừng trước, sao lưu lần lượt những container trong lịch trình rồi khởi động lại stack theo thứ tự phụ thuộc. Cái nào đang tắt thì vẫn tắt, và stack mới không cần thiết lập. Một container đang chạy của stack mà không có trong lịch trình sẽ dừng cùng những cái khác.
+
+Cả stack dừng cho đến khi container cuối cùng được sao chép xong, nên một stack lớn sẽ dừng lâu hơn so với khi dừng từng container. Khi toàn bộ dữ liệu của nó nằm trên ZFS, nó chỉ dừng cho đến khi chụp ảnh xong. Nếu ứng dụng của một container đang bận, cả stack sẽ chờ và được thử lại cùng nhau.
+
+**Sao lưu ngay** ở một container đơn lẻ vẫn để phần còn lại của stack chạy, và một stack chỉ có một container đang chạy được sao lưu như mọi container khác. Một container được khởi động với `--rm` vẫn tiếp tục chạy, vì Docker sẽ xóa nó ngay khi nó dừng.
 
 ## Cập nhật sau khi sao lưu {#updates}
 

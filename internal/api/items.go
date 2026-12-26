@@ -549,6 +549,8 @@ type containerSources struct {
 }
 
 func (h *Handler) readContainerSources(ctx context.Context, settings store.Settings) (containerSources, error) {
+	docker := h.listDocker(ctx)
+	h.svc.includeNewContainers(ctx, docker.infos)
 	targets, err := h.store.ListTargets()
 	if err != nil {
 		return containerSources{}, err
@@ -569,7 +571,7 @@ func (h *Handler) readContainerSources(ctx context.Context, settings store.Setti
 		settings: settings,
 		targets:  targets,
 		byName:   byName,
-		docker:   h.listDocker(ctx),
+		docker:   docker,
 		self:     h.svc.SelfContainerName(ctx),
 		former:   h.formerNames("container"),
 		shapes:   shapes,

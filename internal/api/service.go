@@ -524,9 +524,11 @@ type Service struct {
 	// selfMu guards the self-container detection, resolved once and cached: the
 	// name of BombVault's own container, so a backup never stops the process
 	// doing the backing up.
-	selfMu       sync.Mutex
-	selfName     string
-	selfResolved bool
+	selfMu sync.Mutex
+	// newContainersMu keeps two looks for new containers from both adding one.
+	newContainersMu sync.Mutex
+	selfName        string
+	selfResolved    bool
 	// ownAddr is hasOwnAddress's answer once ownAddrKnown.
 	ownAddrMu    sync.Mutex
 	ownAddr      bool
@@ -1194,7 +1196,7 @@ func withBackupCap(ctx context.Context) (context.Context, context.CancelFunc) {
 func backupHoldCtx(ctx context.Context) (context.Context, context.CancelFunc) {
 	held, stop := context.WithCancelCause(context.WithoutCancel(ctx))
 	cancel := func() { stop(nil) }
-	if cap := backupHardCap(); cap > 0 {
+	if cap := backupHardCap() * backupsSharingTime(ctx); cap > 0 {
 		capped, release := context.WithTimeout(held, cap)
 		held, cancel = capped, func() { release(); stop(nil) }
 	}
@@ -7307,7 +7309,10 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	steps := &backupSteps{item: name}
 	defer steps.end()
 	steps.enter("waiting for the containers section")
-	defer s.lockDomain("containers")() // serialise per repo; blocks maintenance ops meanwhile
+	seat := stackSeatOf(ctx)
+	if seat == nil {
+		defer s.lockDomain("containers")() // serialise per repo; blocks maintenance ops meanwhile
+	}
 	// Detached from the caller, but reachable by shutdown: a closing browser tab
 	// must not stop a backup, while the process itself going away must, or the
 	// run is killed anyway without anyone recording that it happened. Taken
@@ -7576,7 +7581,12 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	var window *time.Duration
 	runs := &runIDRecorder{Runs: runsAdapter{st: s.store, ctx: ctx, svc: s, cancelKey: "container:" + name}}
 	dataOutside, dataMissing := s.partitionDataOutside(s.dataOutsideHostMount(ctx, in, tg.Excludes))
+	var stack backup.Stack
+	if seat != nil {
+		stack = seat
+	}
 	sum, err := backup.BackupContainer(bctx, backup.BackupDeps{
+		Stack:                stack,
 		ContainerRef:         name,
 		FormerNames:          aliasOldNames(aliases),
 		ContainerName:        name,
@@ -7626,8 +7636,12 @@ func (s *Service) Backup(ctx context.Context, name string) (out backup.Summary, 
 	s.recordSnapshotRead(runs.id, window, fallback)
 	s.progEnd(pkey, "backup", err == nil, startedAt)
 	steps.enter("sending the result")
-	if reason, deferred := backup.IsDeferred(err); deferred {
-		s.deferBackup(ctx, tg, runs.id, reason, time.Now())
+	var wait *backup.DeferredError
+	if errors.As(err, &wait) {
+		if seat != nil && seat.run.wait != nil {
+			wait.Leader = seat.run.wait.Leader
+		}
+		s.deferBackup(ctx, tg, runs.id, *wait, time.Now())
 		return backup.Summary{}, err
 	}
 	// A backup that waited for its app gets the message of how its wait ended
@@ -8009,8 +8023,8 @@ func (s *Service) StartBackupAll(ctx context.Context, names []string) (bool, err
 		const key = "batch:containers"
 		s.publishBatch(key, 0, true)
 		ok, fail, skipped := 0, 0, 0
-		for i, n := range queue {
-			if err := s.backupOneForBatch(bctx, n); err != nil {
+		s.BackupContainers(bctx, queue, func(n string, err error) {
+			if err != nil {
 				if errors.Is(err, backup.ErrContainerNotInstalled) {
 					skipped++                                                                  // removed container: a skip (already recorded), not a batch failure
 					log.Printf("api: backup-all: %q skipped, not installed (backups only)", n) //nolint:gosec // G706: n is %q-quoted
@@ -8024,37 +8038,43 @@ func (s *Service) StartBackupAll(ctx context.Context, names []string) (bool, err
 			} else {
 				ok++
 			}
-			s.publishBatch(key, float64(i+1)/float64(total)*100, true)
-		}
+			s.publishBatch(key, float64(ok+fail+skipped)/float64(total)*100, true)
+		})
 		s.publishBatch(key, 100, false)
-		// Each compose stack's project directory, once for the whole batch rather
-		// than once per member. Under bctx its retention forgets without --prune,
-		// like every member's, so the one prune below reclaims the space for both.
-		if err := s.BackupStacks(bctx, queue); err != nil {
-			// Never fails the batch: the members are already safely backed up,
-			// and a project folder that could not be read is its own problem to
-			// report rather than a reason to call the whole round failed.
-			log.Printf("api: backup-all: %v", err)
-		}
-		// Each container's forget ran without --prune under the bulk flag, so
-		// one local prune covers the whole batch. It runs before the off-site
-		// replication so fewer snapshots are left to copy.
-		s.PruneAfterBulk(bctx, "containers")
-		// One off-site replication for the whole manual batch, a no-op unless
-		// containers replicate on a blank or coupled schedule to an off-site
-		// repo. The bulk flag on bctx suppressed each container's inline copy.
-		s.ReplicateOffsiteAfterBulk(bctx, "containers")
-		// One repo-size sample for the whole round, here rather than after every
-		// container (see collectStatsAfterItem). Last, so it measures the repo the
-		// round actually left behind: after the prune reclaimed space and after the
-		// off-site copy, not somewhere in the middle of both.
-		s.maybeCollectStats(bctx, "containers")
+		s.afterContainerBatch(bctx, queue)
 		log.Printf("api: backup-all done: %d ok, %d skipped, %d failed (of %d requested %d)", ok, skipped, fail, total, len(names))
 	}()
 	return true, nil
 }
 
-// backupOneForBatch backs up one queued container for StartBackupAll and
+// afterContainerBatch is what a batch of containers does once at its end
+// instead of after each of them, under the bulk flag its members ran with.
+func (s *Service) afterContainerBatch(bctx context.Context, names []string) {
+	// Each compose stack's project directory, once for the whole batch rather
+	// than once per member. Under bctx its retention forgets without --prune,
+	// like every member's, so the one prune below reclaims the space for both.
+	if err := s.BackupStacks(bctx, names); err != nil {
+		// Never fails the batch: the members are already safely backed up,
+		// and a project folder that could not be read is its own problem to
+		// report rather than a reason to call the whole round failed.
+		log.Printf("api: container batch: %v", err)
+	}
+	// Each container's forget ran without --prune under the bulk flag, so
+	// one local prune covers the whole batch. It runs before the off-site
+	// replication so fewer snapshots are left to copy.
+	s.PruneAfterBulk(bctx, "containers")
+	// One off-site replication for the whole batch, a no-op unless
+	// containers replicate on a blank or coupled schedule to an off-site
+	// repo. The bulk flag on bctx suppressed each container's inline copy.
+	s.ReplicateOffsiteAfterBulk(bctx, "containers")
+	// One repo-size sample for the whole round, here rather than after every
+	// container (see collectStatsAfterItem). Last, so it measures the repo the
+	// round actually left behind: after the prune reclaimed space and after the
+	// off-site copy, not somewhere in the middle of both.
+	s.maybeCollectStats(bctx, "containers")
+}
+
+// backupOneForBatch backs up one queued container for a batch and
 // contains a panic to this item, so a crash counts as one failed item, like
 // an ordinary error, instead of aborting every container queued behind it. On
 // a recovered panic it also fails the run backup.BackupContainer started

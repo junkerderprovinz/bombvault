@@ -66,6 +66,20 @@ export const RELEASES: Release[] = [
   {
     version: "10.9.6",
     changes: [
+      {
+        id: "stacks-together",
+        page: "/settings/schedules",
+        where: ["nav.settings", "settings.schedule"],
+        way: ["/settings", "/settings/schedules"],
+        text: "whatsNew.stacksTogether",
+      },
+      {
+        id: "new-containers",
+        page: "/settings/schedules",
+        where: ["nav.settings", "settings.schedule"],
+        way: ["/settings", "/settings/schedules"],
+        text: "whatsNew.newContainers",
+      },
       { id: "one-password", text: "whatsNew.onePassword" },
       { id: "own-key", text: "whatsNew.ownKey" },
       { id: "sign-in-optional", text: "whatsNew.signInOptional" },

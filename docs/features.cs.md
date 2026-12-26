@@ -51,6 +51,7 @@ Stručný katalog toho, co BombVault umí. Každý řádek odkazuje na stránku,
 - **Přesun historie sekce** a **Odebrat cíl** se zálohami nebo bez nich. [Přesun a odebrání](offsite-recovery.md#move-remove)
 - **Plány, které se čtou jako věty**, pás **Týden**, úplná záloha, plány podle sekcí a vlastní plán pro každou položku. [Plány](schedules.md)
 - **Dohnání zmeškaných záloh**, ruční pořadí a aktualizace po úspěšné záloze. [Plány](schedules.md)
+- **Celé stacky Compose** zastavené, zálohované a spuštěné společně a nové kontejnery, které se do plánu zařadí samy. [Celé stacky](schedules.md#whole-stacks)
 
 ## Přehled, ověřování a sledování {#insight-verification-monitoring}
 

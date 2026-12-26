@@ -197,8 +197,8 @@ func TestZFSConsistencyStopOutlastsTheGraceAndTheCancel(t *testing.T) {
 	if len(dock.stopCtxErrs) != 1 || dock.stopCtxErrs[0] != nil {
 		t.Fatalf("stop context errors = %v, want a stop a cancel cannot cut short", dock.stopCtxErrs)
 	}
-	if len(dock.stopBudgets) != 1 || dock.stopBudgets[0] <= zfsStopTimeout {
-		t.Fatalf("stop budgets = %v, want more than the %v grace the daemon waits before it kills", dock.stopBudgets, zfsStopTimeout)
+	if len(dock.stopBudgets) != 1 || dock.stopBudgets[0] <= backupStopTimeout {
+		t.Fatalf("stop budgets = %v, want more than the %v grace the daemon waits before it kills", dock.stopBudgets, backupStopTimeout)
 	}
 	if callIndex(dock.recorded(), "start:db") < 0 {
 		t.Fatalf("calls = %v, want db started again after the cancelled run", dock.recorded())

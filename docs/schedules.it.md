@@ -46,6 +46,8 @@ Una sezione con un piano proprio non viene salvata di nuovo nel backup completo,
 
 **Elementi pianificati** dice per sezione quanti elementi partecipano, per esempio **38 su 41 pianificati**. **Elementi** apre l'elenco con un interruttore **Nel calendario** per elemento. Un elemento disattivato viene salvato solo quando lo avvii a mano. Conta come non protetto a meno che tu lo segni **Non fare il backup**.
 
+**Fai il backup dei nuovi container automaticamente** nella scheda **Container** mette nel calendario ogni container per cui non hai ancora deciso, sia quelli che hai già sia quelli che aggiungerai, singoli o in uno stack. È disattivato di default. I container segnati **Non fare il backup** e quelli che hai tolto dal calendario restano fuori, così come quelli di breve durata, per esempio le esecuzioni una tantum di Compose.
+
 ## Ordine {#order}
 
 **Ordine** stabilisce l'ordine in cui le esecuzioni pianificate e il backup completo salvano container e VM. Trascina un elemento al suo posto o usa le frecce, e ogni spostamento viene salvato subito. Gli elementi che lasci senza ordine vengono salvati partendo dal più in ritardo. Un singolo backup a mano non ne è toccato.
@@ -57,6 +59,14 @@ Riavvio dopo il backup nella stessa scheda riguarda i container che **Arresta al
 **Ferma i container su ZFS solo per uno snapshot** è attivo di default. Un container i cui dati stanno su ZFS viene fermato solo mentre BombVault fa uno snapshot di quei dati, di solito pochi secondi, e il backup viene poi letto dallo snapshot. Richiede la connessione SSH all'host che usano i dataset ZFS. Un container con una parte dei dati altrove viene fermato per tutto il backup come prima, e la sua esecuzione ne dice il motivo, mentre un container senza alcun dato su ZFS viene fermato senza una nota. Funziona su una condivisione utente di Unraid che sta su un solo pool ZFS. Su TrueNAS l'app richiede anche la capability `SYS_CHROOT`, vedi [TrueNAS SCALE](getting-started.md#truenas). Un singolo container può essere impostato diversamente nella sua pagina.
 
 Il backup finisce sotto gli stessi percorsi e tag di uno fatto con il container fermo, quindi ripristini e verifiche li trattano allo stesso modo. Il comando prima del backup e il dump del database girano comunque per primi, gli altri container da fermare si fermano e ripartono con esso, e il comando dopo il backup gira non appena il container è di nuovo attivo. Un aggiornamento dopo il backup aspetta comunque che il backup sia finito. Le sue esecuzioni mostrano **Snapshot** e per quanti secondi il container è rimasto fermo. Se BombVault si ferma nel mezzo di un qualsiasi backup di container, al successivo avvio fa ripartire i container che teneva fermi.
+
+## Interi stack {#whole-stacks}
+
+**Fai il backup degli stack per intero** è disattivato di default. Quando è attivo, ogni esecuzione su più container tratta uno stack Compose in un colpo solo. BombVault ferma tutti i suoi container in esecuzione, prima quelli che dipendono da altri, fa il backup di quelli pianificati uno dopo l'altro e riavvia lo stack in ordine di dipendenza. Ciò che era spento resta spento e i nuovi stack non richiedono configurazione. Un container in esecuzione dello stack che non è nel calendario si ferma con gli altri.
+
+L'intero stack è fermo finché non è copiato il suo ultimo container, quindi uno grande resta fermo più a lungo che fermando ogni container per conto suo. Quando tutti i suoi dati stanno su ZFS, è fermo solo finché non sono creati gli snapshot. Se l'app di un container è occupata, l'intero stack aspetta e viene riprovato tutto insieme.
+
+**Esegui backup ora** su un singolo container lascia in esecuzione il resto del suo stack, e uno stack con un solo container in esecuzione viene salvato come qualsiasi altro container. Un container avviato con `--rm` resta in esecuzione, perché Docker lo eliminerebbe appena si ferma.
 
 ## Aggiornamenti dopo il backup {#updates}
 

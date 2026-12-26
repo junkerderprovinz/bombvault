@@ -51,6 +51,7 @@ Rövid katalógus arról, mit tud a BombVault. Minden sor arra az oldalra mutat,
 - **Egy szakasz előzményeinek áthelyezése**, és a **Cél eltávolítása** a mentéseivel vagy anélkül. [Költöztetés és eltávolítás](offsite-recovery.md#move-remove)
 - **Mondatként olvasható ütemezések**, a **Hét** sáv, egy teljes mentés, szakaszonkénti tervek és saját terv elemenként. [Ütemezések](schedules.md)
 - **Elmaradt mentések pótlása**, kézi sorrend és frissítések egy sikeres mentés után. [Ütemezések](schedules.md)
+- **Teljes Compose-stackek** együtt leállítva, mentve és elindítva, és új konténerek, amelyek maguktól bekerülnek az ütemezésbe. [Teljes stackek](schedules.md#whole-stacks)
 
 ## Betekintés, ellenőrzés és figyelés {#insight-verification-monitoring}
 
