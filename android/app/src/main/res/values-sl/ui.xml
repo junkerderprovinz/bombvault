@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Teče na telefonu in ustvarja varnostne kopije.</string>
     <string name="ui_component_restic">Zapisuje in šifrira varnostne kopije.</string>
     <string name="ui_component_rclone">Poveže BombVault s shrambami v oblaku.</string>
+    <string name="ui_component_adiantum">Šifrira podatkovno zbirko s tvojimi nastavitvami in zgodovino.</string>
     <string name="ui_component_glimstone">Oblikovni sistem, iz katerega je zgrajen vmesnik.</string>
     <string name="ui_corner_round">Okroglo</string>
     <string name="ui_corner_soft">Mehko</string>

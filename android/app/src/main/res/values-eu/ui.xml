@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Telefonoan dabil eta babeskopiak egiten ditu.</string>
     <string name="ui_component_restic">Babeskopiak idazten eta zifratzen ditu.</string>
     <string name="ui_component_rclone">BombVault hodeiko biltegiekin konektatzen du.</string>
+    <string name="ui_component_adiantum">Zure ezarpenak eta historia dituen datu-basea zifratzen du.</string>
     <string name="ui_component_glimstone">Interfazea eraikitzeko erabilitako diseinu sistema.</string>
     <string name="ui_corner_round">Biribilak</string>
     <string name="ui_corner_soft">Leunak</string>

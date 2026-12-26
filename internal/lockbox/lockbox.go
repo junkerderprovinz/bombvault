@@ -1,7 +1,8 @@
 // Package lockbox holds a server's key and seals with it what the server keeps
 // in its data folder. While a password opens the key on another machine as
 // well, the folder alone gives nothing away. Without one it stays in the
-// clear, since a new mainboard would lose it otherwise.
+// clear, since a new mainboard would lose it otherwise. A phone, whose system
+// key store holds the key, keeps the folder sealed from the start.
 package lockbox
 
 import (
@@ -115,8 +116,9 @@ func otherKey(path string) error {
 // Locked reports whether the key waits for a password or a recovery code.
 func (b *Box) Locked() bool { return b != nil && b.key.state().Locked }
 
-// Sealed reports whether what lies in the data folder is written sealed.
-func (b *Box) Sealed() bool { return b != nil && b.key.state().Recoverable }
+// Sealed reports whether what lies in the data folder is written sealed. On a
+// phone it always is, since nothing but the system's key store opens the key.
+func (b *Box) Sealed() bool { return b != nil && (b.envOnly || b.key.state().Recoverable) }
 
 // Movable reports whether the key can open on another machine at all. On a
 // phone or the desktop the system's key store keeps it.

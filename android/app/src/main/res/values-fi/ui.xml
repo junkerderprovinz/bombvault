@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Toimii puhelimessa ja tekee varmuuskopiot.</string>
     <string name="ui_component_restic">Kirjoittaa ja salaa varmuuskopiot.</string>
     <string name="ui_component_rclone">Yhdistää BombVaultin pilvitallennukseen.</string>
+    <string name="ui_component_adiantum">Salaa tietokannan, jossa ovat asetuksesi ja historiasi.</string>
     <string name="ui_component_glimstone">Design-järjestelmä, jolla käyttöliittymä on rakennettu.</string>
     <string name="ui_corner_round">Pyöreät</string>
     <string name="ui_corner_soft">Pehmeät</string>

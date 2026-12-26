@@ -370,8 +370,8 @@ func TestAPhoneKeepsNoReadableKeyInItsFolder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if appKey(t, b) != oldKey || b.Sealed() {
-		t.Fatal("the phone's files changed their form")
+	if appKey(t, b) != oldKey || !b.Sealed() {
+		t.Fatal("the phone keeps its files in the clear")
 	}
 	if strings.Contains(keyFile(t, dir), `"key"`) {
 		t.Fatal("the key is readable in its file")

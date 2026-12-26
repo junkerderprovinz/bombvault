@@ -375,6 +375,7 @@
     <string name="ui_component_engine">روی گوشی اجرا می‌شه و پشتیبان‌ها را می‌سازه.</string>
     <string name="ui_component_restic">پشتیبان‌ها را می‌نویسه و رمزنگاری می‌کنه.</string>
     <string name="ui_component_rclone">BombVault را به فضای ابری وصل می‌کنه.</string>
+    <string name="ui_component_adiantum">پایگاه داده‌ای را که تنظیمات و تاریخچه‌ات در آن است رمزگذاری می‌کند.</string>
     <string name="ui_component_glimstone">سیستم طراحی که رابط برنامه با آن ساخته شده.</string>
     <string name="ui_corner_round">گرد</string>
     <string name="ui_corner_soft">نرم</string>

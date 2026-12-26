@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Roda no celular e faz os backups.</string>
     <string name="ui_component_restic">Grava e criptografa os backups.</string>
     <string name="ui_component_rclone">Conecta o BombVault ao armazenamento na nuvem.</string>
+    <string name="ui_component_adiantum">Encripta a base de dados com as tuas definições e o teu histórico.</string>
     <string name="ui_component_glimstone">O sistema de design com que a interface é feita.</string>
     <string name="ui_corner_round">Arredondados</string>
     <string name="ui_corner_soft">Suaves</string>

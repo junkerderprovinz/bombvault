@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Telefonda çalışır ve yedekleri oluşturur.</string>
     <string name="ui_component_restic">Yedekleri yazar ve şifreler.</string>
     <string name="ui_component_rclone">BombVault\'u bulut depolamaya bağlar.</string>
+    <string name="ui_component_adiantum">Ayarlarını ve geçmişini içeren veritabanını şifreler.</string>
     <string name="ui_component_glimstone">Arayüzün kurulduğu tasarım sistemi.</string>
     <string name="ui_corner_round">Yuvarlak</string>
     <string name="ui_corner_soft">Yumuşak</string>

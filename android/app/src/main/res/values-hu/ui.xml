@@ -375,6 +375,7 @@
     <string name="ui_component_engine">A telefonon fut, és elkészíti a mentéseket.</string>
     <string name="ui_component_restic">Írja és titkosítja a mentéseket.</string>
     <string name="ui_component_rclone">Összeköti a BombVaultot a felhőtárhelyekkel.</string>
+    <string name="ui_component_adiantum">Titkosítja a beállításaidat és az előzményeidet tartalmazó adatbázist.</string>
     <string name="ui_component_glimstone">A dizájnrendszer, amelyből a felület épül.</string>
     <string name="ui_corner_round">Kerekített</string>
     <string name="ui_corner_soft">Enyhe</string>

@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Darbojas tālrunī un veido dublējumus.</string>
     <string name="ui_component_restic">Raksta un šifrē dublējumus.</string>
     <string name="ui_component_rclone">Savieno BombVault ar mākoņkrātuvēm.</string>
+    <string name="ui_component_adiantum">Šifrē datubāzi ar taviem iestatījumiem un vēsturi.</string>
     <string name="ui_component_glimstone">Dizaina sistēma, no kuras veidota saskarne.</string>
     <string name="ui_corner_round">Apaļi</string>
     <string name="ui_corner_soft">Mīksti</string>

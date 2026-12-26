@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Radi na mobitelu i izrađuje sigurnosne kopije.</string>
     <string name="ui_component_restic">Zapisuje i šifrira sigurnosne kopije.</string>
     <string name="ui_component_rclone">Povezuje BombVault s pohranom u oblaku.</string>
+    <string name="ui_component_adiantum">Šifrira bazu podataka s tvojim postavkama i poviješću.</string>
     <string name="ui_component_glimstone">Dizajnerski sustav od kojeg je sučelje izgrađeno.</string>
     <string name="ui_corner_round">Zaobljeni</string>
     <string name="ui_corner_soft">Meki</string>

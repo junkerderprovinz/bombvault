@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Berjalan pada telefon dan membuat sandaran.</string>
     <string name="ui_component_restic">Menulis dan menyulitkan sandaran.</string>
     <string name="ui_component_rclone">Menyambungkan BombVault ke storan awan.</string>
+    <string name="ui_component_adiantum">Menyulitkan pangkalan data yang mengandungi tetapan dan sejarah anda.</string>
     <string name="ui_component_glimstone">Sistem reka bentuk yang membina antara muka ini.</string>
     <string name="ui_corner_round">Bulat</string>
     <string name="ui_corner_soft">Lembut</string>

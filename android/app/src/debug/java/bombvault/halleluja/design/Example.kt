@@ -52,7 +52,7 @@ class Example(private val now: Long) : Transport {
             "/api/android/templates" -> json("templates" to JSONArray(listOf(plan())))
             "/api/android/check" -> json("check" to json("running" to false))
             "/api/android/move" -> json("move" to json("running" to false))
-            "/api/versions" -> json("versions" to json("restic" to "0.20.0", "rclone" to "1.77.0"))
+            "/api/versions" -> json("versions" to json("restic" to "0.20.0", "rclone" to "1.77.0", "libraries" to JSONArray().put(json("name" to "Adiantum", "version" to "v1.1.1"))))
             "/api/files" -> json("fileSets" to JSONArray(folders.map { (name, _) -> json("id" to name, "name" to name, "path" to name, "lastBackup" to night(0)) }))
             else -> folders.firstOrNull { (name, _) -> path == "/api/files/sets/$name/snapshots" }?.let { (name, size) ->
                 json("snapshots" to JSONArray((0 until NIGHTS).map { snapshot(name, size, it) }))

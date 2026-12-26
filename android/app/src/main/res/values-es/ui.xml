@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Funciona en el móvil y hace las copias.</string>
     <string name="ui_component_restic">Escribe y cifra las copias.</string>
     <string name="ui_component_rclone">Conecta BombVault con el almacenamiento en la nube.</string>
+    <string name="ui_component_adiantum">Cifra la base de datos con tus ajustes y tu historial.</string>
     <string name="ui_component_glimstone">El sistema de diseño con el que está hecha la interfaz.</string>
     <string name="ui_corner_round">Redondas</string>
     <string name="ui_corner_soft">Suaves</string>

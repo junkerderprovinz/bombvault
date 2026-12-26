@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Veikia telefone ir kuria kopijas.</string>
     <string name="ui_component_restic">Įrašo ir šifruoja kopijas.</string>
     <string name="ui_component_rclone">Sujungia BombVault su debesijos saugyklomis.</string>
+    <string name="ui_component_adiantum">Šifruoja duomenų bazę su tavo nustatymais ir istorija.</string>
     <string name="ui_component_glimstone">Dizaino sistema, iš kurios sukurta sąsaja.</string>
     <string name="ui_corner_round">Apvalūs</string>
     <string name="ui_corner_soft">Švelnūs</string>

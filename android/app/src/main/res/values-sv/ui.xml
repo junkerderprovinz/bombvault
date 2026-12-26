@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Körs på telefonen och gör säkerhetskopiorna.</string>
     <string name="ui_component_restic">Skriver och krypterar säkerhetskopiorna.</string>
     <string name="ui_component_rclone">Ansluter BombVault till molnlagring.</string>
+    <string name="ui_component_adiantum">Krypterar databasen med dina inställningar och din historik.</string>
     <string name="ui_component_glimstone">Designsystemet som gränssnittet är byggt med.</string>
     <string name="ui_corner_round">Runda</string>
     <string name="ui_corner_soft">Mjuka</string>

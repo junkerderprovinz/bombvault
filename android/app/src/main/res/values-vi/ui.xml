@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Chạy trên điện thoại và tạo các bản sao lưu.</string>
     <string name="ui_component_restic">Ghi và mã hóa các bản sao lưu.</string>
     <string name="ui_component_rclone">Kết nối BombVault với lưu trữ đám mây.</string>
+    <string name="ui_component_adiantum">Mã hóa cơ sở dữ liệu chứa cài đặt và lịch sử của bạn.</string>
     <string name="ui_component_glimstone">Hệ thống thiết kế tạo nên giao diện này.</string>
     <string name="ui_corner_round">Bo tròn</string>
     <string name="ui_corner_soft">Bo nhẹ</string>

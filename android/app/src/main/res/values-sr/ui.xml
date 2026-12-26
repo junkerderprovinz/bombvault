@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Ради на телефону и прави бекапе.</string>
     <string name="ui_component_restic">Записује и шифрује бекапе.</string>
     <string name="ui_component_rclone">Повезује BombVault са складиштима у облаку.</string>
+    <string name="ui_component_adiantum">Шифрује базу података са твојим подешавањима и историјом.</string>
     <string name="ui_component_glimstone">Дизајн систем од ког је интерфејс направљен.</string>
     <string name="ui_corner_round">Заобљено</string>
     <string name="ui_corner_soft">Меко</string>

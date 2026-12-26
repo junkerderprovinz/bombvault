@@ -375,6 +375,7 @@
     <string name="ui_component_engine">רץ בטלפון ויוצר את הגיבויים.</string>
     <string name="ui_component_restic">כותב ומצפין את הגיבויים.</string>
     <string name="ui_component_rclone">מחבר את BombVault לאחסון בענן.</string>
+    <string name="ui_component_adiantum">מצפין את מסד הנתונים עם ההגדרות וההיסטוריה שלך.</string>
     <string name="ui_component_glimstone">מערכת העיצוב שממנה בנוי הממשק.</string>
     <string name="ui_corner_round">מעוגלות</string>
     <string name="ui_corner_soft">רכות</string>

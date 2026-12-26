@@ -113,14 +113,17 @@ func TestTheVersionsNameAdiantumWhereItEncryptsTheDatabase(t *testing.T) {
 	toolVersions = func(_, _ string) ComponentVersions { return ComponentVersions{} }
 	linkedLibraries = func() []components.Component { return nil }
 
-	for name, envOnly := range map[string]bool{"server": false, "phone": true} {
+	open := func(envOnly bool) *lockbox.Box {
 		box, err := lockbox.Open(t.TempDir(), lockbox.Options{EnvKey: strings.Repeat("ab", 32), EnvOnly: envOnly})
 		if err != nil {
 			t.Fatal(err)
 		}
+		return box
+	}
+	for name, box := range map[string]*lockbox.Box{"server": open(false), "phone": open(true), "desktop": nil} {
 		rec := httptest.NewRecorder()
 		(&Handler{cfg: config.Config{Box: box}}).handleVersions(rec, httptest.NewRequest(http.MethodGet, "/api/versions", nil))
-		if named := strings.Contains(rec.Body.String(), `"name":"Adiantum","version":"v`); named == envOnly {
+		if named := strings.Contains(rec.Body.String(), `"name":"Adiantum","version":"v`); named != (box != nil) {
 			t.Errorf("%s: %s", name, rec.Body.String())
 		}
 	}

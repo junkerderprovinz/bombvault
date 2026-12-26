@@ -375,6 +375,7 @@
     <string name="ui_component_engine">يعمل على الهاتف ويُنشئ النسخ.</string>
     <string name="ui_component_restic">يكتب النسخ ويشفّرها.</string>
     <string name="ui_component_rclone">يصل BombVault بالتخزين السحابي.</string>
+    <string name="ui_component_adiantum">يشفّر قاعدة البيانات التي تضم إعداداتك وسجلّك.</string>
     <string name="ui_component_glimstone">نظام التصميم الذي بُنيت منه الواجهة.</string>
     <string name="ui_corner_round">دائرية</string>
     <string name="ui_corner_soft">ناعمة</string>

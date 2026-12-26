@@ -375,6 +375,7 @@
     <string name="ui_component_engine">फ़ोन पर चलता है और बैकअप बनाता है।</string>
     <string name="ui_component_restic">बैकअप लिखता और एन्क्रिप्ट करता है।</string>
     <string name="ui_component_rclone">BombVault को क्लाउड स्टोरेज से जोड़ता है।</string>
+    <string name="ui_component_adiantum">आपकी सेटिंग और इतिहास वाला डेटाबेस एन्क्रिप्ट करता है।</string>
     <string name="ui_component_glimstone">वह डिज़ाइन सिस्टम जिससे यह इंटरफ़ेस बना है।</string>
     <string name="ui_corner_round">गोल</string>
     <string name="ui_corner_soft">हल्का गोल</string>

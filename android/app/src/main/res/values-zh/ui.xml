@@ -375,6 +375,7 @@
     <string name="ui_component_engine">在手机上运行，负责制作备份。</string>
     <string name="ui_component_restic">写入并加密备份。</string>
     <string name="ui_component_rclone">把 BombVault 连接到云存储。</string>
+    <string name="ui_component_adiantum">加密包含设置和历史记录的数据库。</string>
     <string name="ui_component_glimstone">构建界面所用的设计系统。</string>
     <string name="ui_corner_round">圆润</string>
     <string name="ui_corner_soft">微圆</string>

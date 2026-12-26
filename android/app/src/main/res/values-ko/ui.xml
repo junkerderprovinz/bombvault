@@ -375,6 +375,7 @@
     <string name="ui_component_engine">휴대폰에서 돌아가면서 백업을 만들어요.</string>
     <string name="ui_component_restic">백업을 쓰고 암호화해요.</string>
     <string name="ui_component_rclone">BombVault를 클라우드 저장소에 연결해요.</string>
+    <string name="ui_component_adiantum">설정과 기록이 담긴 데이터베이스를 암호화합니다.</string>
     <string name="ui_component_glimstone">화면을 만드는 데 쓴 디자인 시스템이에요.</string>
     <string name="ui_corner_round">둥글게</string>
     <string name="ui_corner_soft">살짝 둥글게</string>

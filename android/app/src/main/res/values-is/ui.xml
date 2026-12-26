@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Keyrir í símanum og býr til afritin.</string>
     <string name="ui_component_restic">Skrifar og dulkóðar afritin.</string>
     <string name="ui_component_rclone">Tengir BombVault við skýjageymslu.</string>
+    <string name="ui_component_adiantum">Dulkóðar gagnagrunninn með stillingunum þínum og ferlinum.</string>
     <string name="ui_component_glimstone">Hönnunarkerfið sem viðmótið er byggt á.</string>
     <string name="ui_corner_round">Kringlótt</string>
     <string name="ui_corner_soft">Mjúk</string>

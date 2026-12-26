@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Работи на телефона и прави архивите.</string>
     <string name="ui_component_restic">Записва и шифрова архивите.</string>
     <string name="ui_component_rclone">Свързва BombVault с облачни хранилища.</string>
+    <string name="ui_component_adiantum">Шифрова базата данни с настройките и историята ти.</string>
     <string name="ui_component_glimstone">Дизайн системата, от която е изграден интерфейсът.</string>
     <string name="ui_corner_round">Кръгли</string>
     <string name="ui_corner_soft">Меки</string>

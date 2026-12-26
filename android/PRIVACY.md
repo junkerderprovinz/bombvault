@@ -53,7 +53,7 @@ We get none of this, and uninstalling the app deletes all of it.
   Android may clear this cache at any time.
 - If the phone backs itself up: the recovery key, sealed like the group key, the
   address and login of your storage place, your plans and the history of your
-  backups.
+  backups. The database that holds all but the key is encrypted.
 - Your settings, such as the look, the app lock and whether notifications stay
   quiet.
 

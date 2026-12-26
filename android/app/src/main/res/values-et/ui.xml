@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Töötab telefonis ja teeb varukoopiaid.</string>
     <string name="ui_component_restic">Kirjutab ja krüpteerib varukoopiad.</string>
     <string name="ui_component_rclone">Ühendab BombVaulti pilvesalvestusega.</string>
+    <string name="ui_component_adiantum">Krüpteerib andmebaasi, kus on sinu seaded ja ajalugu.</string>
     <string name="ui_component_glimstone">Disainisüsteem, millest kasutajaliides on ehitatud.</string>
     <string name="ui_corner_round">Ümarad</string>
     <string name="ui_corner_soft">Pehmed</string>

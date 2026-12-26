@@ -57,6 +57,8 @@ fun InfoPage(c: AppController, host: HostState) = SubPage(c, stringResource(R.st
         Component(c, "BombVault Engine", stringResource(R.string.ui_component_engine), host.version, REPO)
         Component(c, "restic", stringResource(R.string.ui_component_restic), c.versions?.restic, "https://github.com/restic/restic")
         Component(c, "rclone", stringResource(R.string.ui_component_rclone), c.versions?.rclone, "https://github.com/rclone/rclone")
+        // Adiantum tags its versions and publishes no releases.
+        Component(c, "Adiantum", stringResource(R.string.ui_component_adiantum), c.versions?.adiantum, "https://github.com/lukechampine/adiantum", "tags")
         Component(c, "GlimStone", stringResource(R.string.ui_component_glimstone), GLIMSTONE, "$HOME/glimstone")
     }
     Card(stringResource(R.string.ui_card_help), stringResource(R.string.ui_report_tip)) { Help(c) }
@@ -71,10 +73,10 @@ private fun VersionLink(c: AppController, version: String, page: String) = GlimT
 )
 
 @Composable
-private fun Component(c: AppController, name: String, tip: String, version: String?, repo: String) {
+private fun Component(c: AppController, name: String, tip: String, version: String?, repo: String, page: String = "releases/latest") {
     Row(Modifier.fillMaxWidth().heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
         Named(name, tip, Modifier.weight(1f))
-        if (version != null) VersionLink(c, version, "$repo/releases/latest")
+        if (version != null) VersionLink(c, version, "$repo/$page")
     }
 }
 

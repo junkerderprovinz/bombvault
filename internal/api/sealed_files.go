@@ -16,8 +16,9 @@ import (
 )
 
 // FollowBox has everything this instance keeps in its data folder follow the
-// box: sealed while a password opens it on another machine, in the clear
-// otherwise. The names are what the page words by GET /api/encryption.
+// box: sealed while a password opens it on another machine and always on a
+// phone, in the clear otherwise. The names are what the page words by
+// GET /api/encryption.
 func (s *Service) FollowBox() {
 	box := s.cfg.Box
 	if box == nil {

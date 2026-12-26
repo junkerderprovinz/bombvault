@@ -52,8 +52,17 @@ class EngineApiTest {
 
     @Test
     fun theVersionsNameTheToolsAndStayEmptyForOneThatDidNotAnswer() = runBlocking {
-        val (api, _) = api("GET /api/versions" to """{"ok":true,"versions":{"bombvault":"10.9.5","restic":"0.20.0","rclone":null}}""")
-        assertEquals(Versions("0.20.0", ""), api.versions())
+        val (api, _) = api(
+            "GET /api/versions" to
+                """{"ok":true,"versions":{"bombvault":"10.9.5","restic":"0.20.0","rclone":null,"libraries":[{"name":"age","version":"v1.2.1"},{"name":"Adiantum","version":"v1.1.1"}]}}""",
+        )
+        assertEquals(Versions("0.20.0", "", "1.1.1"), api.versions())
+    }
+
+    @Test
+    fun anEngineThatNamesNoLibrariesLeavesTheCipherEmpty() = runBlocking {
+        val (api, _) = api("GET /api/versions" to """{"ok":true,"versions":{"bombvault":"10.9.5","restic":"0.20.0","rclone":"1.77.0"}}""")
+        assertEquals(Versions("0.20.0", "1.77.0", ""), api.versions())
     }
 
     @Test

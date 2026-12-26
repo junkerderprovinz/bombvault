@@ -117,8 +117,8 @@ data class PhoneRun(
     fun covers(at: Long): Boolean = at >= startedAt && (running || at <= finishedAt)
 }
 
-/** The versions of the programs the engine brings along, empty for one that did not answer. */
-data class Versions(val restic: String, val rclone: String)
+/** The versions of the programs the engine brings along and of the cipher of its database, empty for one that did not answer. */
+data class Versions(val restic: String, val rclone: String, val adiantum: String)
 
 data class Repo(val id: String, val name: String, val repo: String)
 
@@ -423,7 +423,8 @@ class EngineApi(private val transport: Transport) {
 
     suspend fun versions(): Versions = get("/api/versions").getJSONObject("versions").let { o ->
         fun text(key: String) = if (o.isNull(key)) "" else o.getString(key)
-        Versions(text("restic"), text("rclone"))
+        val adiantum = list(o.optJSONArray("libraries")) { it.getString("name") to it.getString("version") }.toMap()["Adiantum"]
+        Versions(text("restic"), text("rclone"), adiantum.orEmpty().removePrefix("v"))
     }
 
     /**

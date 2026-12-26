@@ -375,6 +375,7 @@
     <string name="ui_component_engine">Beží v telefóne a vytvára zálohy.</string>
     <string name="ui_component_restic">Zapisuje a šifruje zálohy.</string>
     <string name="ui_component_rclone">Spája BombVault s cloudovými úložiskami.</string>
+    <string name="ui_component_adiantum">Šifruje databázu s tvojimi nastaveniami a históriou.</string>
     <string name="ui_component_glimstone">Dizajnový systém, z ktorého je rozhranie postavené.</string>
     <string name="ui_corner_round">Zaoblené</string>
     <string name="ui_corner_soft">Jemné</string>
