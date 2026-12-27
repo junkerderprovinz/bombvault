@@ -4999,7 +4999,7 @@ const pl: Partial<Translations> = {
   "whatsNew.signInOptional": "Gdy hasło jest ustawione, możesz wyłączyć „Wymagaj logowania”. Wtedy w twojej sieci BombVault otwiera się bez niego, a pliki pozostają zaszyfrowane.",
   "whatsNew.settingsCopies": "BombVault codziennie tworzy kopię własnych ustawień i przechowuje siedem ostatnich. Możesz zmienić godzinę, liczbę i folder.",
   "whatsNew.lockedExports": "Po ustawieniu hasła każdy eksport jest nim szyfrowany. Ty wybierasz, czy dołączyć poświadczenia.",
-  "whatsNew.phoneMessages": "Z rootem aplikacja w telefonie zapisuje też SMS, połączenia i kontakty. Przywracanie niczego nie dodaje dwa razy.",
+  "whatsNew.phoneMessages": "Aplikacja w telefonie zapisuje też SMS, połączenia, kontakty i kalendarz, z rootem lub bez niego. Przywracanie niczego nie dodaje dwa razy.",
   "whatsNew.phonePlans": "W telefonie możesz tworzyć własne harmonogramy dla aplikacji, folderów lub całego telefonu. Pojedyncze kopie można chronić i dodać do nich notatkę.",
   "whatsNew.phoneNotices": "Telefon daje znać, gdy kopia się nie udała lub jest spóźniona. Każdy rodzaj powiadomień możesz wyłączyć.",
   "whatsNew.phoneLayout": "Na telefonie koło zębate w prawym górnym rogu otwiera ustawienia, a miejsca docelowe mają własne miejsce na pasku.",

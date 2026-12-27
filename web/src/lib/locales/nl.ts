@@ -5001,7 +5001,7 @@ const nl: Partial<Translations> = {
   "whatsNew.signInOptional": "Met een ingesteld wachtwoord kun je “Inloggen verplicht” uitzetten. Je netwerk opent BombVault dan zonder wachtwoord, en de bestanden blijven versleuteld.",
   "whatsNew.settingsCopies": "BombVault maakt elke dag een back-up van zijn eigen instellingen en bewaart de laatste zeven kopieën. Je kunt de tijd, het aantal en de map aanpassen.",
   "whatsNew.lockedExports": "Zodra er een wachtwoord is ingesteld, wordt elke export daarmee versleuteld. Jij kiest of de inloggegevens meegaan.",
-  "whatsNew.phoneMessages": "Met root maakt de telefoonapp ook back-ups van sms, oproepen en contacten. Terugzetten voegt niets dubbel toe.",
+  "whatsNew.phoneMessages": "De telefoonapp maakt ook back-ups van sms, oproepen, contacten en agenda, met of zonder root. Terugzetten voegt niets dubbel toe.",
   "whatsNew.phonePlans": "Op de telefoon maak je eigen planningen voor apps, mappen of de hele telefoon. Losse back-ups kun je beschermen en van een notitie voorzien.",
   "whatsNew.phoneNotices": "De telefoon meldt het als een back-up is mislukt of te laat is. Elk soort melding kun je uitzetten.",
   "whatsNew.phoneLayout": "Op een telefoon opent het tandwiel rechtsboven de instellingen, en de bestemmingen hebben een eigen plek in de balk.",

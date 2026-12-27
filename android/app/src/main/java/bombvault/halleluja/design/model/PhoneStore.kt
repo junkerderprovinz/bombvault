@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.model
 
 import android.content.SharedPreferences
+import bombvault.halleluja.design.engine.AndroidStatus
 import java.time.DayOfWeek
 
 /** A few typed values that outlive the process. */
@@ -130,6 +131,35 @@ class PhoneStore(private val v: Values) {
         get() = PhoneRecord.entries.filter { v.flag("records.${it.engine}", true) }.toSet()
         set(chosen) = PhoneRecord.entries.forEach { v.put("records.${it.engine}", it in chosen) }
 
+    /** The records Android let the app read when it was last asked. A backup that cannot read one of them any more fails. */
+    var allowed: Set<PhoneRecord>
+        get() = recordsOf("allowed")
+        private set(s) = v.put("allowed", s.joinToString("\n") { it.engine })
+
+    /** The records Android kept from the app when it was last asked. */
+    var refused: Set<PhoneRecord>
+        get() = recordsOf("refused")
+        private set(s) = v.put("refused", s.joinToString("\n") { it.engine })
+
+    /** Notes which of the [asked] records Android [granted]. */
+    fun answered(asked: Set<PhoneRecord>, granted: Set<PhoneRecord>) {
+        allowed = allowed - asked + granted
+        refused = refused + asked - granted
+    }
+
+    /** The records a backup takes along on an engine that says [status]. */
+    fun recordsFor(status: AndroidStatus): Set<PhoneRecord> = when {
+        status.root -> records
+        status.records -> records intersect allowed
+        else -> emptySet()
+    }
+
+    /** The switch of [record], with what Android has [granted] the app. With root Android is not asked. */
+    fun switchOf(record: PhoneRecord, root: Boolean, granted: Set<PhoneRecord>): RecordSwitch {
+        val reachable = root || record in granted
+        return RecordSwitch(on = reachable && record in records, refused = !reachable && record in allowed + refused)
+    }
+
     var lastRun: Long
         get() = v.text("lastRun", "0").toLong()
         set(t) = v.put("lastRun", t.toString())
@@ -153,6 +183,19 @@ class PhoneStore(private val v: Values) {
     var restoreProblem: String
         get() = v.text("restoreProblem")
         set(s) = v.put("restoreProblem", s)
+
+    /** Whether the last restore stood in for the SMS app, until the person has closed the window that says it is over. */
+    var smsBack: Boolean
+        get() = v.flag("smsBack")
+        set(on) = v.put("smsBack", on)
+
+    /** What the move that just ended could not bring back, or null when none waits to be seen. */
+    var moveEnded: List<String>?
+        get() = if (v.flag("move.ended")) v.text("move.left").lines().filter { it.isNotEmpty() } else null
+        set(left) {
+            v.put("move.left", left.orEmpty().joinToString("\n"))
+            v.put("move.ended", left != null)
+        }
 
     /** The notices the person closed, which stay away until they are asked for again. */
     var dismissed: Set<String>
@@ -244,6 +287,8 @@ class PhoneStore(private val v: Values) {
             }
         }
     }
+
+    private fun recordsOf(key: String) = PhoneRecord.of(v.text(key).lines())
 
     private fun packages(key: String) = v.text(key).split('\n').filter { it.isNotEmpty() }.toSet()
 

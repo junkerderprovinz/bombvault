@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Hver hringdi, hvenær og hve lengi</string>
     <string name="ui_contacts">Tengiliðir</string>
     <string name="ui_contacts_sub">Þeir sem eru aðeins vistaðir í þessum síma</string>
+    <string name="ui_calendar">Dagatal</string>
+    <string name="ui_calendar_sub">Viðburðir sem eru aðeins vistaðir í þessum síma</string>
+    <string name="ui_not_allowed">Android leyfir það ekki</string>
     <string name="ui_wifi_fail">Ekki tókst að afrita Wi-Fi netin.</string>
     <string name="ui_selected">%1$d valið</string>
     <string name="ui_sel_end">Hætta að velja</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Allt er komið aftur</string>
     <string name="ui_restored_partly">Ekki er allt komið aftur</string>
     <string name="ui_restored_restart">Síminn þinn endurræsist einu sinni núna.</string>
+    <string name="ui_restored_almost">Næstum allt er komið aftur</string>
+    <string name="ui_sms_missing">SMS-skilaboðin vantar enn.</string>
+    <string name="ui_sms_missing_sub">BombVault fékk ekki að hlaupa í skarðið fyrir SMS-forritið.</string>
+    <string name="ui_sms_back">SMS-forritið þitt er aftur %1$s.</string>
+    <string name="ui_sms_note">Í Android má aðeins SMS-forritið setja skilaboð aftur inn. BombVault hleypur í skarðið um stund og svo tekur SMS-forritið þitt aftur við.</string>
     <string name="ui_failed_title">Þetta tókst ekki</string>
     <string name="ui_restore_failed_sub">Ekki náðist samband við geymslustaðinn. Ekkert tapaðist.</string>
     <string name="ui_choose_server">Velja tilvik</string>

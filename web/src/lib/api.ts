@@ -9934,8 +9934,10 @@ export interface AndroidWifi extends OkEnvelope {
 }
 
 export interface AndroidStatus extends OkEnvelope {
-  /** Whether the engine runs as root, which app backups need. */
+  /** Whether the engine runs as root, which the data of apps needs. */
   root: boolean;
+  /** Whether messages, calls, contacts and calendars can be backed up. */
+  records?: boolean;
   /** Whether Shizuku runs and the app may use it, so a phone without root can grant permissions. */
   shizuku?: boolean;
   /** Whether the shared storage can be read. */

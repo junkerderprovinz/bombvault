@@ -5000,7 +5000,7 @@ const pt: Partial<Translations> = {
   "whatsNew.signInOptional": "Com uma palavra-passe definida podes desligar «Exigir início de sessão». A tua rede passa a abrir o BombVault sem ela, e os ficheiros continuam cifrados.",
   "whatsNew.settingsCopies": "O BombVault faz todos os dias uma cópia das próprias definições e guarda as últimas sete. Podes mudar a hora, o número e a pasta.",
   "whatsNew.lockedExports": "Depois de definida uma palavra-passe, cada exportação é cifrada com ela. Tu escolhes se as credenciais vão junto.",
-  "whatsNew.phoneMessages": "Com root, a app do telemóvel também guarda SMS, chamadas e contactos. Um restauro não acrescenta nada em duplicado.",
+  "whatsNew.phoneMessages": "A app do telemóvel também guarda SMS, chamadas, contactos e calendário, com ou sem root. Um restauro não acrescenta nada em duplicado.",
   "whatsNew.phonePlans": "No telemóvel podes criar agendamentos teus para aplicações, pastas ou o telemóvel inteiro. Cópias individuais podem ser protegidas e receber uma nota.",
   "whatsNew.phoneNotices": "O telemóvel avisa quando uma cópia falhou ou está atrasada. Podes desligar cada tipo de notificação.",
   "whatsNew.phoneLayout": "No telemóvel, a roda dentada em cima à direita abre as definições, e os destinos têm um lugar próprio na barra.",

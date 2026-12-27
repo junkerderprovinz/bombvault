@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Ai đã gọi, lúc nào và trong bao lâu</string>
     <string name="ui_contacts">Danh bạ</string>
     <string name="ui_contacts_sub">Những liên hệ chỉ lưu trên điện thoại này</string>
+    <string name="ui_calendar">Lịch</string>
+    <string name="ui_calendar_sub">Những sự kiện chỉ lưu trên điện thoại này</string>
+    <string name="ui_not_allowed">Android không cho phép</string>
     <string name="ui_wifi_fail">Không thể lưu các mạng Wi-Fi.</string>
     <string name="ui_selected">Đã chọn %1$d</string>
     <string name="ui_sel_end">Kết thúc chọn</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Mọi thứ đã trở lại</string>
     <string name="ui_restored_partly">Chưa phải mọi thứ đã trở lại</string>
     <string name="ui_restored_restart">Điện thoại của bạn sẽ khởi động lại một lần ngay bây giờ.</string>
+    <string name="ui_restored_almost">Gần như mọi thứ đã trở lại</string>
+    <string name="ui_sms_missing">Tin nhắn SMS vẫn còn thiếu.</string>
+    <string name="ui_sms_missing_sub">BombVault không được phép tạm thay ứng dụng SMS.</string>
+    <string name="ui_sms_back">Ứng dụng SMS của bạn lại là %1$s.</string>
+    <string name="ui_sms_note">Trên Android, chỉ ứng dụng SMS mới được đưa tin nhắn trở lại. BombVault tạm thay trong chốc lát, sau đó ứng dụng SMS của bạn hoạt động lại.</string>
     <string name="ui_failed_title">Không thành công</string>
     <string name="ui_restore_failed_sub">Không kết nối được nơi lưu trữ. Không mất gì cả.</string>
     <string name="ui_choose_server">Chọn bản cài đặt</string>

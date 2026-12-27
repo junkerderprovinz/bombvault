@@ -1,5 +1,6 @@
-// Package androidapps backs up and restores the apps of an Android phone as
-// root: their APKs, their data folders and what they keep on shared storage.
+// Package androidapps backs up and restores the apps of an Android phone: their
+// APKs, their data folders and what they keep on shared storage, and with them
+// the messages, calls, contacts, calendars and Wi-Fi networks of the phone.
 // Everything that touches the system goes through a Runner and everything that
 // touches the repository through a Repo, so the order of the steps can be
 // tested without a phone.
@@ -53,10 +54,12 @@ const (
 	PartPermissions Part = "perms"
 	// PartWifi is the phone's saved Wi-Fi networks, kept under WifiPackage.
 	PartWifi Part = "wifi"
-	// The text messages, the call log and the contacts of the phone.
+	// The text messages, the call log, the contacts and the calendars of the
+	// phone.
 	PartMessages Part = "sms"
 	PartCalls    Part = "calls"
 	PartContacts Part = "contacts"
+	PartCalendar Part = "calendar"
 )
 
 // AllParts lists the parts in the order a restore needs them: the app has to

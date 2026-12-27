@@ -5009,7 +5009,7 @@ const lv: Partial<Translations> = {
   "whatsNew.signInOptional": "Ja parole ir iestatīta, vari izslēgt „Prasīt pierakstīšanos“. Tad tavā tīklā BombVault atveras bez tās, un faili paliek šifrēti.",
   "whatsNew.settingsCopies": "BombVault katru dienu dublē savus iestatījumus un glabā pēdējās septiņas kopijas. Vari mainīt laiku, skaitu un mapi.",
   "whatsNew.lockedExports": "Tiklīdz parole ir iestatīta, katrs eksports tiek šifrēts ar to. Tu izvēlies, vai līdzi iet akreditācijas dati.",
-  "whatsNew.phoneMessages": "Ar root tālruņa lietotne dublē arī SMS, zvanus un kontaktus. Atjaunošana neko nepievieno divreiz.",
+  "whatsNew.phoneMessages": "Tālruņa lietotne dublē arī SMS, zvanus, kontaktus un kalendāru, ar root vai bez tā. Atjaunošana neko nepievieno divreiz.",
   "whatsNew.phonePlans": "Tālrunī vari izveidot savus grafikus lietotnēm, mapēm vai visam tālrunim. Atsevišķas rezerves kopijas var aizsargāt un tām pievienot piezīmi.",
   "whatsNew.phoneNotices": "Tālrunis paziņo, kad dublēšana neizdevās vai kavējas. Katru paziņojumu veidu var izslēgt.",
   "whatsNew.phoneLayout": "Tālrunī zobrats augšā pa labi atver iestatījumus, un mērķiem joslā ir sava vieta.",

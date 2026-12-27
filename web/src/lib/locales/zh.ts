@@ -4991,7 +4991,7 @@ const zh: Partial<Translations> = {
   "whatsNew.signInOptional": "设置密码后，你可以关闭“需要登录”。这样在你的网络中无需登录即可打开 BombVault，文件仍保持加密。",
   "whatsNew.settingsCopies": "BombVault 每天备份自身的设置，并保留最近七份。时间、份数和文件夹都可以更改。",
   "whatsNew.lockedExports": "设置密码后，每次导出都会用它加密。是否包含凭据由你决定。",
-  "whatsNew.phoneMessages": "有 root 时，手机应用还会备份 SMS、通话记录和联系人。恢复时不会重复添加任何内容。",
+  "whatsNew.phoneMessages": "无论有没有 root，手机应用都会备份 SMS、通话记录、联系人和日历。恢复时不会重复添加任何内容。",
   "whatsNew.phonePlans": "在手机上，你可以为应用、文件夹或整部手机制定自己的计划。单个备份可以设为受保护，也可以添加备注。",
   "whatsNew.phoneNotices": "备份失败或逾期时，手机会通知你。每一类通知都可以单独关闭。",
   "whatsNew.phoneLayout": "在手机上，右上角的齿轮打开设置，存储位置在底栏有自己的位置。",

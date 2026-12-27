@@ -43,7 +43,7 @@ class Example(private val now: Long) : Transport {
 
     override suspend fun send(method: String, path: String, body: String?): Reply {
         val answer = when (path.substringBefore('?')) {
-            "/api/android/status" -> json("root" to true, "storageAccess" to true, "storage" to "/storage/emulated/0")
+            "/api/android/status" -> json("root" to true, "records" to true, "storageAccess" to true, "storage" to "/storage/emulated/0")
             "/api/android/apps" -> json("apps" to JSONArray(apps.map(::app)))
             "/api/android/versions" -> json("versions" to JSONArray((0 until NIGHTS).flatMap { n -> apps.mapIndexed { i, a -> version(a, n, i) } }))
             "/api/android/runs" -> json("runs" to JSONArray((0 until NIGHTS).map(::run)))
@@ -78,13 +78,13 @@ class Example(private val now: Long) : Transport {
     /** What [server] is. */
     fun about(server: Server): String {
         val tower = server.id == "s1"
-        return json("kind" to if (tower) "container" else "server", "system" to if (tower) "Unraid" else "Debian", "version" to "10.9.6").toString()
+        return json("kind" to if (tower) "container" else "server", "system" to if (tower) "Unraid" else "Debian", "version" to "10.10.0").toString()
     }
 
     /** How well the areas of [server] are protected. */
     fun status(server: Server): String {
         val lights = if (server.id == "s1") listOf("green", "green", "green", "amber") else listOf("green")
-        return json("version" to "10.9.6", "domains" to JSONArray(lights.map { json("enabled" to true, "protection" to it) })).toString()
+        return json("version" to "10.10.0", "domains" to JSONArray(lights.map { json("enabled" to true, "protection" to it) })).toString()
     }
 
     private fun app(a: App) = json(

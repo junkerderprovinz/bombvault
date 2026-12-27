@@ -19,6 +19,7 @@ class RestoreModelTest {
     private class Engine : Transport {
         val posts = mutableListOf<Pair<String, JSONObject>>()
         var root = true
+        var records = true
         var folderFails = false
         var appErrors = emptyList<String>()
         var onPost = {}
@@ -26,7 +27,7 @@ class RestoreModelTest {
         private val restored get() = posts.map { it.first }.filter { it.startsWith("/api/files/sets/") }.map { if ("/s1/" in it) "DCIM" else "Doc-Arbeit" }
 
         override suspend fun send(method: String, path: String, body: String?): Reply = when {
-            path == "/api/android/status" -> Reply(200, """{"ok":true,"root":$root,"storageAccess":true,"run":{"running":false,"errors":${JSONArray(appErrors)}}}""")
+            path == "/api/android/status" -> Reply(200, """{"ok":true,"root":$root,"records":$records,"storageAccess":true,"run":{"running":false,"errors":${JSONArray(appErrors)}}}""")
             path == "/api/android/apps" -> Reply(
                 200,
                 """{"ok":true,"apps":[
@@ -290,13 +291,53 @@ class RestoreModelTest {
     }
 
     @Test
-    fun recordsComeBackOneByOneAndOnlyWithRoot() = runBlocking {
+    fun recordsComeBackOneByOne() = runBlocking {
         val (m, engine) = loaded()
         m.open(Scope.Picked, setOf("sms"))
         assertTrue(m.state.value.sheet!!.ready)
         m.restore()
         assertEquals(listOf(12L), engine.posts.single().second.ids())
-        assertTrue(loaded(Engine().apply { root = false }).first.state.value.records.isEmpty())
+        assertTrue(loaded(Engine().apply { records = false }).first.state.value.records.isEmpty())
+    }
+
+    @Test
+    fun refusedMessagesAreLeftOutAndCanBeTriedAgainAlone() = runBlocking {
+        val (m, engine) = loaded(Engine().apply { root = false })
+        m.open(Scope.All)
+        m.restore(refused = mapOf(PhoneRecord.Messages to "SMS: no"))
+        assertEquals(listOf(10L), engine.posts.first { "restore" in it.first && it.second.has("versions") }.second.ids())
+        assertEquals(Sheet.Phase.Partly, m.state.value.sheet!!.phase)
+
+        engine.posts.clear()
+        m.restore()
+        assertEquals(listOf(12L), engine.posts.single().second.ids())
+        assertEquals(Sheet.Phase.Done, m.state.value.sheet!!.phase)
+    }
+
+    @Test
+    fun otherRefusedRecordsAreToldLikeAFailure() = runBlocking {
+        val (m, engine) = loaded(Engine().apply { root = false })
+        m.open(Scope.Picked, setOf("sms", "calls"))
+        m.restore(refused = mapOf(PhoneRecord.Messages to "SMS: no", PhoneRecord.Calls to "Calls: no"))
+        assertTrue(engine.posts.isEmpty())
+        assertEquals(Sheet.Phase.Error, m.state.value.sheet!!.phase)
+        assertEquals("SMS: no\nCalls: no", m.state.value.sheet!!.problem)
+    }
+
+    @Test
+    fun theResultIsKeptBeforeTheSmsAppIsHandedBack() = runBlocking {
+        val store = PhoneStore(MemoryValues())
+        val engine = Engine().apply { root = false }
+        val m = RestoreModel(EngineApi(engine), store, here).also { it.refresh() }
+        m.open(Scope.Picked, setOf("sms"))
+        // Android ends the process when the role goes.
+        var restarted: Sheet? = null
+        m.restore { restarted = RestoreModel(EngineApi(engine), store, here).state.value.sheet }
+        assertEquals(Sheet.Phase.Done, restarted!!.phase)
+        assertTrue(restarted!!.smsBack)
+        assertTrue(m.state.value.sheet!!.smsBack)
+        m.close()
+        assertNull(RestoreModel(EngineApi(engine), store, here).state.value.sheet)
     }
 
     @Test

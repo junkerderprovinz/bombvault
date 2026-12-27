@@ -91,13 +91,17 @@ type Config struct {
 	// AndroidPackage (env ANDROID_PACKAGE) is the package of the app the engine
 	// belongs to, which no app run may stop.
 	AndroidPackage string
-	// AndroidRoot (env PHONE_ROOT) says the engine runs as root, which app
-	// backups need. ANDROID_ROOT belongs to the system, whose own tools abort
-	// when it names anything but their folder.
+	// AndroidRoot (env PHONE_ROOT) says the engine runs as root, which the
+	// data of other apps needs. ANDROID_ROOT belongs to the system, whose own
+	// tools abort when it names anything but their folder.
 	AndroidRoot bool
 	// AndroidAPK (env PHONE_APK) is the installed app itself, which holds the
-	// helper for messages, calls and contacts.
+	// helper for messages, calls, contacts and calendars.
 	AndroidAPK string
+	// AndroidRecords (env PHONE_RECORDS) is the abstract socket on which the
+	// app reads and adds messages, calls, contacts and calendars for an engine
+	// without root. The variable holds the name without its leading @.
+	AndroidRecords string
 	// ResticBinary (env RESTIC_BINARY) and RcloneBinary (env RCLONE_BINARY)
 	// name the programs a host ships with the app, empty for the ones on PATH.
 	ResticBinary string
@@ -171,6 +175,9 @@ func load(env map[string]string) (Config, error) {
 		AndroidAPK:     strings.TrimSpace(env["PHONE_APK"]),
 		ResticBinary:   strings.TrimSpace(env["RESTIC_BINARY"]),
 		RcloneBinary:   strings.TrimSpace(env["RCLONE_BINARY"]),
+	}
+	if name := strings.TrimSpace(env["PHONE_RECORDS"]); name != "" {
+		c.AndroidRecords = "@" + name
 	}
 	if env["PLATFORM"] == androidPlatform {
 		c.AndroidStorage = stringOr(env["PHONE_STORAGE"], "/storage/emulated/0")

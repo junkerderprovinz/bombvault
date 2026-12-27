@@ -5009,7 +5009,7 @@ const is: Partial<Translations> = {
   "whatsNew.signInOptional": "Þegar lykilorð er stillt geturðu slökkt á „Krefjast innskráningar“. Þá opnast BombVault á netinu þínu án þess og skrárnar eru áfram dulkóðaðar.",
   "whatsNew.settingsCopies": "BombVault tekur daglega öryggisafrit af eigin stillingum og geymir síðustu sjö afritin. Þú getur breytt tímanum, fjöldanum og möppunni.",
   "whatsNew.lockedExports": "Þegar lykilorð hefur verið stillt er hver útflutningur dulkóðaður með því. Þú velur hvort aðgangsgögnin fylgja með.",
-  "whatsNew.phoneMessages": "Með root tekur símaforritið líka afrit af SMS, símtölum og tengiliðum. Endurheimt bætir engu við tvisvar.",
+  "whatsNew.phoneMessages": "Símaforritið tekur líka afrit af SMS, símtölum, tengiliðum og dagatali, með eða án root. Endurheimt bætir engu við tvisvar.",
   "whatsNew.phonePlans": "Í símanum geturðu búið til eigin áætlanir fyrir forrit, möppur eða allan símann. Hægt er að verja stök afrit og bæta athugasemd við þau.",
   "whatsNew.phoneNotices": "Síminn lætur þig vita þegar afritun mistekst eða er komin fram yfir tíma. Þú getur slökkt á hverri tegund tilkynninga.",
   "whatsNew.phoneLayout": "Í síma opnar tannhjólið efst til hægri stillingarnar og áfangastaðirnir eiga sinn eigin stað á stikunni.",

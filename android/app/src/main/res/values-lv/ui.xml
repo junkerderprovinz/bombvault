@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Kas zvanīja, kad un cik ilgi</string>
     <string name="ui_contacts">Kontakti</string>
     <string name="ui_contacts_sub">Tie, kas saglabāti tikai šajā tālrunī</string>
+    <string name="ui_calendar">Kalendārs</string>
+    <string name="ui_calendar_sub">Notikumi, kas saglabāti tikai šajā tālrunī</string>
+    <string name="ui_not_allowed">Android to neatļauj</string>
     <string name="ui_wifi_fail">Wi-Fi tīklus neizdevās dublēt.</string>
     <string name="ui_selected">Atlasīts: %1$d</string>
     <string name="ui_sel_end">Beigt atlasi</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Viss ir atpakaļ</string>
     <string name="ui_restored_partly">Ne viss ir atpakaļ</string>
     <string name="ui_restored_restart">Tavs tālrunis tagad vienreiz pārstartēsies.</string>
+    <string name="ui_restored_almost">Gandrīz viss ir atpakaļ</string>
+    <string name="ui_sms_missing">Īsziņu vēl trūkst.</string>
+    <string name="ui_sms_missing_sub">BombVault nedrīkstēja uz brīdi aizstāt īsziņu lietotni.</string>
+    <string name="ui_sms_back">Tava īsziņu lietotne atkal ir %1$s.</string>
+    <string name="ui_sms_note">Android ierīcē ziņas atjaunot drīkst tikai īsziņu lietotne. BombVault to uz brīdi aizstāj, un pēc tam atkal darbojas tava īsziņu lietotne.</string>
     <string name="ui_failed_title">Tas neizdevās</string>
     <string name="ui_restore_failed_sub">Glabāšanas vieta nebija sasniedzama. Nekas nav pazudis.</string>
     <string name="ui_choose_server">Izvēlēties instanci</string>

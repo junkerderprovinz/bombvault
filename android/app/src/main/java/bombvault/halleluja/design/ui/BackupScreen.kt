@@ -1,5 +1,6 @@
 package bombvault.halleluja.design.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -34,9 +35,10 @@ import java.time.DayOfWeek
 private const val FIRST_APPS = 4
 
 @Composable
-fun BackupScreen(c: AppController) = TabPage(c, stringResource(R.string.ui_tab_backup), FAB_ROOM) {
+fun BackupScreen(c: AppController, host: HostState) = TabPage(c, stringResource(R.string.ui_tab_backup), FAB_ROOM) {
     val ui by c.backup.state.collectAsState()
     val gone by c.cleanup.gone.collectAsState()
+    val root by c.root.state.collectAsState()
     if (ui.hero == Hero.Running) RunCard(c, ui)
     PlansCard(c)
     Card(stringResource(R.string.ui_card_quick)) {
@@ -63,22 +65,23 @@ fun BackupScreen(c: AppController) = TabPage(c, stringResource(R.string.ui_tab_b
             sub = if (ui.root) pluralStringResource(R.plurals.ui_networks, ui.wifiSaved, ui.wifiSaved) else stringResource(R.string.ui_needs_root),
         ) { GlimSwitch(stringResource(R.string.ui_wifi_switch), ui.root && c.wifi, if (ui.root) c::setWifi else null, hideLabel = true) }
         PhoneRecord.entries.forEach { r ->
-            val name = recordName(r)
-            ListRow(name, glyph = recordGlyph(r), sub = if (ui.root) recordHint(r) else stringResource(R.string.ui_needs_root)) {
-                GlimSwitch(name, ui.root && r in c.records, if (ui.root) ({ c.setRecord(r, it) }) else null, hideLabel = true)
+            val name = stringResource(r.label)
+            val switch = c.recordSwitch(r, root.on, host.records)
+            ListRow(name, glyph = recordGlyph(r), sub = if (switch.refused) stringResource(R.string.ui_not_allowed) else recordHint(r)) {
+                GlimSwitch(name, switch.on, { c.setRecord(r, it) }, hideLabel = true)
             }
         }
     }
 }
 
-@Composable
-fun recordName(record: PhoneRecord) = stringResource(
-    when (record) {
+@get:StringRes
+val PhoneRecord.label: Int
+    get() = when (this) {
         PhoneRecord.Messages -> R.string.ui_sms
         PhoneRecord.Calls -> R.string.ui_calls
         PhoneRecord.Contacts -> R.string.ui_contacts
-    },
-)
+        PhoneRecord.Calendar -> R.string.ui_calendar
+    }
 
 @Composable
 private fun recordHint(record: PhoneRecord) = stringResource(
@@ -86,6 +89,7 @@ private fun recordHint(record: PhoneRecord) = stringResource(
         PhoneRecord.Messages -> R.string.ui_sms_sub
         PhoneRecord.Calls -> R.string.ui_calls_sub
         PhoneRecord.Contacts -> R.string.ui_contacts_sub
+        PhoneRecord.Calendar -> R.string.ui_calendar_sub
     },
 )
 
@@ -93,6 +97,7 @@ fun recordGlyph(record: PhoneRecord) = when (record) {
     PhoneRecord.Messages -> GlimGlyphs.mail
     PhoneRecord.Calls -> GlimGlyphs.phone
     PhoneRecord.Contacts -> GlimGlyphs.accounts
+    PhoneRecord.Calendar -> GlimGlyphs.calendar
 }
 
 @Composable

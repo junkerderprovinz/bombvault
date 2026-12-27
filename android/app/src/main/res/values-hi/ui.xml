@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">किसने कॉल किया, कब और कितनी देर</string>
     <string name="ui_contacts">संपर्क</string>
     <string name="ui_contacts_sub">जो सिर्फ़ इस फ़ोन में सहेजे हैं</string>
+    <string name="ui_calendar">कैलेंडर</string>
+    <string name="ui_calendar_sub">जो इवेंट सिर्फ़ इस फ़ोन में सहेजे हैं</string>
+    <string name="ui_not_allowed">Android ने इजाज़त नहीं दी</string>
     <string name="ui_wifi_fail">Wi-Fi नेटवर्क सहेजे नहीं जा सके।</string>
     <string name="ui_selected">%1$d चुने गए</string>
     <string name="ui_sel_end">चयन ख़त्म करो</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">सब कुछ वापस आ गया</string>
     <string name="ui_restored_partly">सब कुछ वापस नहीं आया</string>
     <string name="ui_restored_restart">तुम्हारा फ़ोन अब एक बार दोबारा शुरू होगा।</string>
+    <string name="ui_restored_almost">लगभग सब कुछ वापस आ गया</string>
+    <string name="ui_sms_missing">SMS अभी वापस नहीं आए हैं।</string>
+    <string name="ui_sms_missing_sub">BombVault को थोड़ी देर SMS ऐप की जगह लेने की इजाज़त नहीं मिली।</string>
+    <string name="ui_sms_back">तुम्हारा SMS ऐप फिर से %1$s है।</string>
+    <string name="ui_sms_note">Android में सिर्फ़ SMS ऐप ही संदेश वापस डाल सकता है। BombVault थोड़ी देर उसकी जगह लेता है, फिर तुम्हारा SMS ऐप वापस काम संभाल लेता है।</string>
     <string name="ui_failed_title">यह नहीं हो पाया</string>
     <string name="ui_restore_failed_sub">स्टोरेज जगह तक पहुँच नहीं हो पाई। कुछ भी खोया नहीं है।</string>
     <string name="ui_choose_server">इंस्टेंस चुनो</string>

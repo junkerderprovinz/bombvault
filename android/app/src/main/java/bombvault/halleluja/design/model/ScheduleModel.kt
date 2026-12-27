@@ -31,18 +31,28 @@ class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
         val cadence = if (store.scheduleOn) store.timing.cadence else "off"
         val templates = api.templates()
         val existing = main(templates)
+        val records = records()
         put(template(NAME, cadence, PlanPart.entries.toSet()).copy(id = existing?.id ?: "", phone = store.wifi))
         own(templates).forEach {
             put(
                 it.copy(
                     charging = store.onlyCharging, unmeteredWifi = store.onlyWifi, minBattery = store.minBattery, keep = store.keep,
-                    records = if (it.phone) records() else emptyList(),
+                    records = if (it.phone) records else emptyList(),
                 ),
             )
         }
         main(api.templates())?.let { store.templateId = it.id }
         // The main plan takes the folders along, and a schedule of their own would not know its conditions.
         api.scheduleFiles("off")
+    }
+
+    /** Writes the plans again that name other records than the phone hands out, as after root came or went. */
+    suspend fun followRecords() {
+        val templates = api.templates()
+        val records = records()
+        (listOfNotNull(main(templates)) + own(templates).filter { it.phone })
+            .filter { it.records.toSet() != records.toSet() }
+            .forEach { put(it.copy(records = records)) }
     }
 
     suspend fun plans(): List<Plan> = own(api.templates()).map {
@@ -76,7 +86,7 @@ class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
 
     private fun own(templates: List<Template>) = templates.filter { !it.builtin && it.name != NAME && it.cadence.isNotEmpty() }
 
-    private fun template(name: String, cadence: String, parts: Set<PlanPart>) = Template(
+    private suspend fun template(name: String, cadence: String, parts: Set<PlanPart>) = Template(
         id = "",
         name = name,
         cadence = cadence,
@@ -91,7 +101,7 @@ class ScheduleModel(private val api: EngineApi, private val store: PhoneStore) {
         minBattery = store.minBattery,
     )
 
-    private fun records() = store.records.map { it.engine }
+    private suspend fun records() = store.recordsFor(api.status()).map { it.engine }
 
     private suspend fun put(t: Template) = api.saveTemplate(t, store.excluded, store.withoutPermissions, store.storage?.repo ?: "")
 

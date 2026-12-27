@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Kto dzwonił, kiedy i jak długo</string>
     <string name="ui_contacts">Kontakty</string>
     <string name="ui_contacts_sub">Te zapisane tylko w tym telefonie</string>
+    <string name="ui_calendar">Kalendarz</string>
+    <string name="ui_calendar_sub">Wydarzenia zapisane tylko w tym telefonie</string>
+    <string name="ui_not_allowed">Android na to nie pozwala</string>
     <string name="ui_wifi_fail">Nie udało się zapisać sieci Wi-Fi.</string>
     <string name="ui_selected">Zaznaczono: %1$d</string>
     <string name="ui_sel_end">Zakończ zaznaczanie</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Wszystko wróciło</string>
     <string name="ui_restored_partly">Nie wszystko wróciło</string>
     <string name="ui_restored_restart">Twój telefon uruchomi się teraz raz ponownie.</string>
+    <string name="ui_restored_almost">Prawie wszystko wróciło</string>
+    <string name="ui_sms_missing">Brakuje jeszcze SMS-ów.</string>
+    <string name="ui_sms_missing_sub">BombVault nie mógł na chwilę zastąpić aplikacji do SMS-ów.</string>
+    <string name="ui_sms_back">Twoja aplikacja do SMS-ów to znowu %1$s.</string>
+    <string name="ui_sms_note">W Androidzie tylko aplikacja do SMS-ów może przywracać wiadomości. BombVault zastępuje ją na chwilę, a potem znowu działa twoja aplikacja.</string>
     <string name="ui_failed_title">To się nie udało</string>
     <string name="ui_restore_failed_sub">Miejsce zapisu było niedostępne. Nic nie zostało utracone.</string>
     <string name="ui_choose_server">Wybierz instancję</string>

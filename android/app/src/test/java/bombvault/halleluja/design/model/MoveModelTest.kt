@@ -26,8 +26,8 @@ class MoveModelTest {
         "sets":[{"name":"BombVault_Fotos","path":"DCIM","at":500,"bytes":30},{"name":"Card","path":"","at":500,"bytes":40}],
         "settings":{"sched.min":"90","sched.wifi":"false"}}}"""
 
-    private fun engine(root: Boolean) = FakeEngine(
-        "GET /api/android/status" to """{"ok":true,"root":$root,"storage":"/storage/emulated/0","run":{}}""",
+    private fun engine(root: Boolean, records: Boolean = root) = FakeEngine(
+        "GET /api/android/status" to """{"ok":true,"root":$root,"records":$records,"storage":"/storage/emulated/0","run":{}}""",
         "POST /api/repos" to """{"ok":true,"repo":{"id":"old","name":"Old","repo":"Backups"}}""",
         "POST /api/android/move/look" to phone,
         "GET /api/settings" to """{"ok":true,"settings":{}}""",
@@ -96,6 +96,33 @@ class MoveModelTest {
         assertEquals(setOf("a.one"), m.state.value.apps)
         assertFalse(m.state.value.wifi)
         assertTrue(m.state.value.records.isEmpty())
+    }
+
+    @Test
+    fun withoutRootTheRecordsAreOfferedWhenTheAppAddsThem() = runBlocking {
+        val m = model(engine(root = false, records = true), emptyStore())
+        m.chooseFolder(volume, listOf("Backups"), "Old")
+        m.look(typed)
+        assertEquals(setOf(PhoneRecord.Messages, PhoneRecord.Contacts), m.state.value.records)
+        assertFalse(m.state.value.wifi)
+    }
+
+    @Test
+    fun aMoveThatStoodInForTheSmsAppShowsItsEndAgain() = runBlocking {
+        val engine = engine(root = false, records = true)
+        engine.answer("GET /api/android/move", """{"ok":true,"move":{"running":false,"errors":["Two: no room"]}}""")
+        val store = emptyStore()
+        val m = model(engine, store)
+        m.chooseFolder(volume, listOf("Backups"), "Old")
+        m.look(typed)
+        // Android ends the process when the role goes, so all that follows has to be in the store by then.
+        var atTheEnd: MoveUi? = null
+        m.start { atTheEnd = model(engine, store).state.value }
+        assertEquals(MoveStep.Done, atTheEnd!!.step)
+        assertEquals(listOf("Two: no room"), atTheEnd!!.job.errors)
+
+        m.seen()
+        assertEquals(MoveStep.Where, model(engine, store).state.value.step)
     }
 
     @Test

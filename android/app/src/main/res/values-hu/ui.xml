@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Ki hívott, mikor és mennyi ideig</string>
     <string name="ui_contacts">Névjegyek</string>
     <string name="ui_contacts_sub">Amik csak ezen a telefonon vannak mentve</string>
+    <string name="ui_calendar">Naptár</string>
+    <string name="ui_calendar_sub">Csak ezen a telefonon mentett események</string>
+    <string name="ui_not_allowed">Az Android nem engedi</string>
     <string name="ui_wifi_fail">A Wi-Fi hálózatokat nem sikerült menteni.</string>
     <string name="ui_selected">%1$d kijelölve</string>
     <string name="ui_sel_end">Kijelölés vége</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Minden visszaállt</string>
     <string name="ui_restored_partly">Nem állt vissza minden</string>
     <string name="ui_restored_restart">A telefonod most egyszer újraindul.</string>
+    <string name="ui_restored_almost">Majdnem minden visszaállt</string>
+    <string name="ui_sms_missing">Az SMS-ek még hiányoznak.</string>
+    <string name="ui_sms_missing_sub">A BombVault nem ugorhatott be SMS-alkalmazásként.</string>
+    <string name="ui_sms_back">Az SMS-alkalmazásod újra ez: %1$s.</string>
+    <string name="ui_sms_note">Androidon csak az SMS-alkalmazás írhat vissza üzeneteket. A BombVault erre a rövid időre beugrik, utána újra a te SMS-alkalmazásod veszi át.</string>
     <string name="ui_failed_title">Ez nem sikerült</string>
     <string name="ui_restore_failed_sub">A tárhely nem volt elérhető. Semmi sem veszett el.</string>
     <string name="ui_choose_server">Példány kiválasztása</string>

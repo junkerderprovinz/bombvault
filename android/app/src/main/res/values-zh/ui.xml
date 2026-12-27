@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">谁打过电话、什么时候、聊了多久</string>
     <string name="ui_contacts">联系人</string>
     <string name="ui_contacts_sub">仅保存在这部手机上的联系人</string>
+    <string name="ui_calendar">日历</string>
+    <string name="ui_calendar_sub">仅保存在这部手机上的日程</string>
+    <string name="ui_not_allowed">Android 不允许</string>
     <string name="ui_wifi_fail">Wi-Fi 网络保存失败。</string>
     <string name="ui_selected">已选 %1$d 项</string>
     <string name="ui_sel_end">结束选择</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">全部已恢复</string>
     <string name="ui_restored_partly">未能全部恢复</string>
     <string name="ui_restored_restart">你的手机现在会重启一次。</string>
+    <string name="ui_restored_almost">几乎全部已恢复</string>
+    <string name="ui_sms_missing">短信还没有恢复。</string>
+    <string name="ui_sms_missing_sub">BombVault 未获准暂时充当短信应用。</string>
+    <string name="ui_sms_back">你的短信应用又是 %1$s 了。</string>
+    <string name="ui_sms_note">在 Android 上，只有短信应用才能写回短信。BombVault 会暂时顶替一下，之后你的短信应用会重新接手。</string>
     <string name="ui_failed_title">没有成功</string>
     <string name="ui_restore_failed_sub">存储位置无法访问。没有丢失任何东西。</string>
     <string name="ui_choose_server">选择实例</string>

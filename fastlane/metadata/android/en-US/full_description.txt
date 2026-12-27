@@ -7,11 +7,11 @@ Where your backup goes
 
 What goes into it
 Android is strict: no app may look into another one's data. So how much comes along depends on your phone:
-• Without root: the folders you pick, such as photos and documents, and the apps themselves without their data. Android asks you about each app you bring back.
+• Without root: the folders you pick, such as photos and documents, your text messages, call log, contacts and calendar, and the apps themselves without their data. Android asks you about each app you bring back.
 • With Shizuku: the same backup, and your apps come back without a question for each one.
 • With root, whether through Magisk, KernelSU, APatch or another manager: also the data of your apps, such as settings, accounts and saved games, their permissions and your saved Wi-Fi networks. Your high score is safe.
 
-Text messages, contacts, the call log and the apps that came with the phone are not backed up. After a restore, some apps ask you to sign in again.
+You turn on messages, calls, contacts and calendar one by one, and Android asks you each time. Pictures in messages and the apps that came with the phone are not backed up. After a restore, some apps ask you to sign in again.
 
 On your schedule
 BombVault backs up when you say so, only on Wi-Fi or only while charging if you like, so your battery and your data plan stay happy. A tile in the quick settings sets off a backup right away. For each one you see how long it took, what changed and who started it.

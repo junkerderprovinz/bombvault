@@ -27,7 +27,15 @@ data class Run(
     val cancelled: Boolean = false,
 )
 
-data class AndroidStatus(val root: Boolean, val shizuku: Boolean, val storageAccess: Boolean, val storage: String, val run: Run)
+/** What the engine can do on this phone. [records] says whether it reaches the messages, calls, contacts and calendars. */
+data class AndroidStatus(
+    val root: Boolean,
+    val records: Boolean,
+    val shizuku: Boolean,
+    val storageAccess: Boolean,
+    val storage: String,
+    val run: Run,
+)
 
 data class AppEntry(
     val packageName: String,
@@ -247,6 +255,7 @@ class EngineApi(private val transport: Transport) {
         val o = get("/api/android/status")
         return AndroidStatus(
             root = o.optBoolean("root"),
+            records = o.optBoolean("records"),
             shizuku = o.optBoolean("shizuku"),
             storageAccess = o.optBoolean("storageAccess"),
             storage = o.optString("storage"),

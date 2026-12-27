@@ -35,10 +35,40 @@ class RecordKeysTest {
     }
 
     @Test
-    fun contactsOfAnAccountOnThePhoneAreLeftToItsSync() {
-        val accounts = setOf("ada@example.org" to "org.example.sync")
-        assertFalse(onThePhone("ada@example.org", "org.example.sync", accounts))
-        assertTrue(onThePhone(null, null, accounts))
-        assertTrue(onThePhone("Phone", "vendor.local", accounts))
+    fun whatAnAccountSyncsIsLeftToIt() {
+        val synced = { name: String, type: String -> name == "ada@example.org" && type == "org.example.sync" }
+        assertFalse(onThePhone("ada@example.org", "org.example.sync", synced))
+        assertTrue(onThePhone(null, null, synced))
+        assertTrue(onThePhone("Phone", "vendor.local", synced))
+    }
+
+    @Test
+    fun aLocalCalendarIsOnThePhoneWhateverSyncs() {
+        assertTrue(onThePhone("Family", "LOCAL") { _, _ -> true })
+    }
+
+    private fun event(calendar: String = "Family", vararg values: Pair<String, String>) = JSONObject()
+        .put("calendar", JSONObject().put("calendar_displayName", calendar))
+        .put("event", JSONObject(mapOf("title" to "Dentist", "dtstart" to "1700000000000", "dtend" to "1700003600000") + values))
+
+    @Test
+    fun anEventIsTheSameWhateverElseItSays() {
+        assertEquals(eventKey(event()), eventKey(event("Family", "description" to "Bring the card", "eventColor" to "-1")))
+    }
+
+    @Test
+    fun eventsDifferByCalendarTitleTimeAndRule() {
+        val others = listOf(
+            event("Work"), event("Family", "title" to "Doctor"), event("Family", "dtstart" to "1700000000001"),
+            event("Family", "dtend" to "1700007200000"), event("Family", "rrule" to "FREQ=WEEKLY"),
+        )
+        assertEquals(others.size, others.map(::eventKey).toSet().minus(setOf(eventKey(event()))).size)
+    }
+
+    @Test
+    fun aSeriesIsToldByTheLengthOfItsEvents() {
+        fun series(duration: String) = JSONObject().put("calendar", JSONObject())
+            .put("event", JSONObject(mapOf("title" to "Choir", "dtstart" to "1", "rrule" to "FREQ=WEEKLY", "duration" to duration)))
+        assertNotEquals(eventKey(series("P3600S")), eventKey(series("P7200S")))
     }
 }

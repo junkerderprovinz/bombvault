@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Кой се е обаждал, кога и колко дълго</string>
     <string name="ui_contacts">Контакти</string>
     <string name="ui_contacts_sub">Запазените само на този телефон</string>
+    <string name="ui_calendar">Календар</string>
+    <string name="ui_calendar_sub">Събития, запазени само на този телефон</string>
+    <string name="ui_not_allowed">Не е разрешено от Android</string>
     <string name="ui_wifi_fail">Wi-Fi мрежите не можаха да се запазят.</string>
     <string name="ui_selected">Избрани: %1$d</string>
     <string name="ui_sel_end">Край на избора</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Всичко е върнато</string>
     <string name="ui_restored_partly">Не всичко е върнато</string>
     <string name="ui_restored_restart">Телефонът ти се рестартира сега веднъж.</string>
+    <string name="ui_restored_almost">Почти всичко е върнато</string>
+    <string name="ui_sms_missing">Текстовите съобщения още липсват.</string>
+    <string name="ui_sms_missing_sub">BombVault нямаше разрешение да замести SMS приложението.</string>
+    <string name="ui_sms_back">SMS приложението ти отново е %1$s.</string>
+    <string name="ui_sms_note">В Android само SMS приложението може да връща съобщения. BombVault го замества за малко, после твоето SMS приложение отново поема.</string>
     <string name="ui_failed_title">Не се получи</string>
     <string name="ui_restore_failed_sub">Мястото за съхранение не беше достъпно. Нищо не е загубено.</string>
     <string name="ui_choose_server">Избери инстанция</string>

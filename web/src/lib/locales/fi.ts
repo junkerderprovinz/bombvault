@@ -5000,7 +5000,7 @@ const fi: Partial<Translations> = {
   "whatsNew.signInOptional": "Kun salasana on asetettu, voit kytkeä pois asetuksen ”Vaadi kirjautuminen”. Silloin BombVault avautuu verkossasi ilman sitä, ja tiedostot pysyvät salattuina.",
   "whatsNew.settingsCopies": "BombVault varmuuskopioi omat asetuksensa joka päivä ja säilyttää seitsemän viimeisintä kopiota. Voit muuttaa kellonaikaa, määrää ja kansiota.",
   "whatsNew.lockedExports": "Kun salasana on asetettu, jokainen vienti salataan sillä. Sinä valitset, lähtevätkö tunnistetiedot mukaan.",
-  "whatsNew.phoneMessages": "Rootin kanssa puhelinsovellus varmuuskopioi myös SMS-viestit, puhelut ja yhteystiedot. Palautus ei lisää mitään kahteen kertaan.",
+  "whatsNew.phoneMessages": "Puhelinsovellus varmuuskopioi myös SMS-viestit, puhelut, yhteystiedot ja kalenterin, rootin kanssa tai ilman. Palautus ei lisää mitään kahteen kertaan.",
   "whatsNew.phonePlans": "Puhelimessa voit tehdä omia aikatauluja sovelluksille, kansioille tai koko puhelimelle. Yksittäisiä varmuuskopioita voi suojata ja niihin voi liittää muistiinpanon.",
   "whatsNew.phoneNotices": "Puhelin ilmoittaa, kun varmuuskopio on epäonnistunut tai myöhässä. Voit kytkeä jokaisen ilmoitustyypin pois.",
   "whatsNew.phoneLayout": "Puhelimella oikean yläkulman ratas avaa asetukset, ja kohteilla on oma paikkansa palkissa.",

@@ -1,10 +1,12 @@
 package bombvault.halleluja.design
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Environment
 import android.util.Log
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.InetAddress
@@ -42,6 +44,10 @@ object Engine {
 
     @Volatile
     private var onRoot = false
+
+    /** Hands the engine the records of the phone while it runs without root. It holds the application's context alone. */
+    @SuppressLint("StaticFieldLeak")
+    private var records: RecordServer? = null
 
     /** The engine that was given up on, whose exit then counts as a failure. */
     @Volatile
@@ -132,6 +138,8 @@ object Engine {
         try {
             val root = Root.enabled(context)
             val chosen = freePort()
+            records?.close()
+            records = if (root) null else openRecords(context)
             // The folder the engine writes into and the app writes apps.json
             // into exist before a root engine can create them as root.
             Apps.folder(context).mkdirs()
@@ -147,6 +155,7 @@ object Engine {
                     apk = context.applicationInfo.sourceDir,
                     storage = Environment.getExternalStorageDirectory().absolutePath,
                     root = root,
+                    records = records?.let { RecordServer.name(context) },
                     timeZone = TimeZone.getDefault().id,
                     home = home(context),
                     tmp = context.cacheDir,
@@ -181,6 +190,14 @@ object Engine {
         }
     }
 
+    /** An engine without its records still backs up everything else. */
+    private fun openRecords(context: Context): RecordServer? = try {
+        RecordServer.open(context.applicationContext)
+    } catch (e: IOException) {
+        note(context, "the socket for messages, calls, contacts and calendars is taken: ${e.message}")
+        null
+    }
+
     private fun watch(context: Context, started: Process) {
         Thread {
             val code = try {
@@ -194,6 +211,8 @@ object Engine {
                 if (process !== started) return@Thread
                 process = null
                 port = 0
+                records?.close()
+                records = null
                 changed(if (ours && gaveUp !== started) EngineState.Off else EngineState.Failed)
             }
         }.apply { isDaemon = true }.start()

@@ -92,7 +92,7 @@ type oldPhone struct {
 	Apps   []oldApp `json:"apps"`
 	Sets   []oldSet `json:"sets"`
 	Wifi   bool     `json:"wifi"`
-	// Records are the messages, calls and contacts it holds.
+	// Records are the messages, calls, contacts and calendars it holds.
 	Records []androidapps.Part `json:"records"`
 	// Settings are the choices of the old app, null for a backup without them.
 	Settings map[string]string `json:"settings"`
@@ -436,8 +436,9 @@ func (s *Service) protectImported(b store.AndroidAppBackup) error {
 	return nil
 }
 
-// moveRun is the restore of the chosen apps, each from its newest backup and
-// without the parts this phone cannot write.
+// moveRun is the restore of the chosen apps and of what belongs to the phone
+// itself, each from its newest backup and without the parts this phone cannot
+// write.
 func (s *Service) moveRun(repoID string, old oldPhone, req moveRequest, problems *[]string) androidRun {
 	run := androidRun{kind: "restore"}
 	for _, pkg := range req.Apps {
@@ -448,7 +449,7 @@ func (s *Service) moveRun(repoID string, old oldPhone, req moveRequest, problems
 		}
 		it := androidItem{app: androidapps.App{Package: pkg, Label: old.Apps[i].Label, Installer: old.Apps[i].installer}, repoID: repoID, snaps: map[androidapps.Part]string{}}
 		for part, id := range old.Apps[i].snaps {
-			if s.androidRoot() || s.androidWithoutRoot(run.kind, part) {
+			if s.androidTakes(run.kind, part) {
 				it.snaps[part] = id
 				it.parts = append(it.parts, part)
 			}
@@ -459,9 +460,6 @@ func (s *Service) moveRun(repoID string, old oldPhone, req moveRequest, problems
 		}
 		run.items = append(run.items, it)
 	}
-	if !s.androidRoot() {
-		return run
-	}
 	wanted, err := androidapps.ParseRecords(req.Records)
 	if err != nil {
 		*problems = append(*problems, err.Error())
@@ -470,11 +468,17 @@ func (s *Service) moveRun(repoID string, old oldPhone, req moveRequest, problems
 		wanted = append(wanted, androidapps.PartWifi)
 	}
 	for _, part := range wanted {
-		if id := old.own[part]; id != "" {
-			it := phoneItem(part, repoID)
-			it.snaps = map[androidapps.Part]string{part: id}
-			run.items = append(run.items, it)
+		id := old.own[part]
+		if id == "" {
+			continue
 		}
+		it := phoneItem(part, repoID)
+		if !s.androidTakes(run.kind, part) {
+			*problems = append(*problems, it.app.Label+": this backup needs root")
+			continue
+		}
+		it.snaps = map[androidapps.Part]string{part: id}
+		run.items = append(run.items, it)
 	}
 	return run
 }

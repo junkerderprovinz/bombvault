@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Kas skambino, kada ir kiek laiko</string>
     <string name="ui_contacts">Kontaktai</string>
     <string name="ui_contacts_sub">Tie, kurie išsaugoti tik šiame telefone</string>
+    <string name="ui_calendar">Kalendorius</string>
+    <string name="ui_calendar_sub">Įvykiai, išsaugoti tik šiame telefone</string>
+    <string name="ui_not_allowed">„Android“ neleidžia</string>
     <string name="ui_wifi_fail">Nepavyko nukopijuoti Wi-Fi tinklų.</string>
     <string name="ui_selected">Pasirinkta: %1$d</string>
     <string name="ui_sel_end">Baigti pasirinkimą</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Viskas sugrįžo</string>
     <string name="ui_restored_partly">Sugrįžo ne viskas</string>
     <string name="ui_restored_restart">Tavo telefonas dabar persikraus vieną kartą.</string>
+    <string name="ui_restored_almost">Beveik viskas sugrįžo</string>
+    <string name="ui_sms_missing">Dar trūksta SMS žinučių.</string>
+    <string name="ui_sms_missing_sub">„BombVault“ negavo leidimo trumpam pavaduoti SMS programėlės.</string>
+    <string name="ui_sms_back">Tavo SMS programėlė vėl yra %1$s.</string>
+    <string name="ui_sms_note">„Android“ sistemoje žinutes grąžinti gali tik SMS programėlė. „BombVault“ ją trumpam pavaduoja, o paskui vėl veikia tavo SMS programėlė.</string>
     <string name="ui_failed_title">Nepavyko</string>
     <string name="ui_restore_failed_sub">Saugojimo vietos nepavyko pasiekti. Nieko nepamesta.</string>
     <string name="ui_choose_server">Pasirinkti egzempliorių</string>

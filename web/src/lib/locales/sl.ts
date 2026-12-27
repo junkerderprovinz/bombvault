@@ -4996,7 +4996,7 @@ const sl: Partial<Translations> = {
   "whatsNew.signInOptional": "Z nastavljenim geslom lahko izklopiš „Zahtevaj prijavo“. Takrat se v tvojem omrežju BombVault odpre brez njega, datoteke pa ostanejo šifrirane.",
   "whatsNew.settingsCopies": "BombVault vsak dan varnostno kopira svoje nastavitve in hrani zadnjih sedem kopij. Uro, število in mapo lahko spremeniš.",
   "whatsNew.lockedExports": "Ko je geslo nastavljeno, je z njim šifriran vsak izvoz. Ti izbereš, ali gredo zraven tudi poverilnice.",
-  "whatsNew.phoneMessages": "Z rootom aplikacija na telefonu kopira tudi SMS, klice in stike. Obnovitev ničesar ne doda dvakrat.",
+  "whatsNew.phoneMessages": "Aplikacija na telefonu kopira tudi SMS, klice, stike in koledar, z rootom ali brez njega. Obnovitev ničesar ne doda dvakrat.",
   "whatsNew.phonePlans": "Na telefonu lahko narediš svoje urnike za aplikacije, mape ali ves telefon. Posamezne kopije lahko zaščitiš in jim dodaš opombo.",
   "whatsNew.phoneNotices": "Telefon ti sporoči, ko varnostna kopija ne uspe ali zamuja. Vsako vrsto obvestil lahko izklopiš.",
   "whatsNew.phoneLayout": "Na telefonu zobnik zgoraj desno odpre nastavitve, cilji pa imajo v vrstici svoje mesto.",

@@ -61,6 +61,15 @@ func TestAndroidRootAndToolPathsComeFromTheEnvironment(t *testing.T) {
 	}
 }
 
+func TestTheRecordsOfThePhoneAreReachedThroughAnAbstractSocket(t *testing.T) {
+	for name, want := range map[string]string{"org.example.vault.records": "@org.example.vault.records", " ": "", "": ""} {
+		c, err := config.Load(androidEnv(map[string]string{"PHONE_RECORDS": name}))
+		if err != nil || c.AndroidRecords != want {
+			t.Errorf("PHONE_RECORDS=%q gives %q, %v; want %q", name, c.AndroidRecords, err, want)
+		}
+	}
+}
+
 func TestHTTPOnlyTakesOneAsWellAsTrue(t *testing.T) {
 	for v, want := range map[string]bool{"1": true, "true": true, "TRUE": true, "0": false, "": false, "no": false} {
 		c, err := config.Load(androidEnv(map[string]string{"HTTP_ONLY": v}))

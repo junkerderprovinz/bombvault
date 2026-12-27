@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Hvem som ringte, når og hvor lenge</string>
     <string name="ui_contacts">Kontakter</string>
     <string name="ui_contacts_sub">De som bare er lagret på denne telefonen</string>
+    <string name="ui_calendar">Kalender</string>
+    <string name="ui_calendar_sub">Avtaler som bare er lagret på denne telefonen</string>
+    <string name="ui_not_allowed">Ikke tillatt av Android</string>
     <string name="ui_wifi_fail">Wi-Fi-nettverkene kunne ikke lagres.</string>
     <string name="ui_selected">%1$d valgt</string>
     <string name="ui_sel_end">Avslutt valg</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Alt er tilbake</string>
     <string name="ui_restored_partly">Ikke alt er tilbake</string>
     <string name="ui_restored_restart">Telefonen din starter på nytt én gang nå.</string>
+    <string name="ui_restored_almost">Nesten alt er tilbake</string>
+    <string name="ui_sms_missing">SMS-ene mangler fortsatt.</string>
+    <string name="ui_sms_missing_sub">BombVault fikk ikke lov til å steppe inn som SMS-app.</string>
+    <string name="ui_sms_back">SMS-appen din er %1$s igjen.</string>
+    <string name="ui_sms_note">På Android kan bare SMS-appen legge meldinger tilbake. BombVault stepper inn et øyeblikk, så tar SMS-appen din over igjen.</string>
     <string name="ui_failed_title">Det gikk ikke</string>
     <string name="ui_restore_failed_sub">Lagringsstedet var ikke tilgjengelig. Ingenting er tapt.</string>
     <string name="ui_choose_server">Velg instans</string>

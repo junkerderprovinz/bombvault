@@ -22,6 +22,7 @@ android {
         targetSdk = 36
         versionCode = major * 10000 + minor * 100 + patch
         versionName = release
+        testInstrumentationRunner = "bombvault.halleluja.design.RecordsInstrumentation"
         manifestPlaceholders["appLabel"] = "@string/app_name"
         // A test copy sits beside the app from the store, which would
         // otherwise update a test build away.

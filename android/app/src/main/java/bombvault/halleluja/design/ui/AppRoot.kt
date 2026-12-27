@@ -49,13 +49,13 @@ fun AppRoot(c: AppController) {
     FollowMove(c, host)
 }
 
-/** Brings the move back on screen when the app was closed in the middle of it. */
+/** Brings the move back on screen when the app was closed before the person saw its end. */
 @Composable
 private fun FollowMove(c: AppController, host: HostState) {
     val running = host.access.engine == EngineState.Running
     LaunchedEffect(running) { if (running && !c.moving) c.move.resume() }
     val move by c.move.state.collectAsState()
-    LaunchedEffect(move.step) { if (move.step == MoveStep.Run) c.followMove() }
+    LaunchedEffect(move.step) { if (move.step == MoveStep.Run || move.step == MoveStep.Done) c.followMove() }
 }
 
 @Composable
@@ -159,7 +159,7 @@ private fun tourStep(c: AppController, key: String): GlimTourStep {
 private fun Page(c: AppController, host: HostState, route: String, tour: GlimTourState) {
     when (route) {
         AppController.OVERVIEW -> OverviewScreen(c, host)
-        AppController.BACKUP -> BackupScreen(c)
+        AppController.BACKUP -> BackupScreen(c, host)
         AppController.RESTORE -> RestoreScreen(c, host)
         AppController.HISTORY -> HistoryScreen(c, host)
         AppController.SERVER -> ServerScreen(c, host.servers)

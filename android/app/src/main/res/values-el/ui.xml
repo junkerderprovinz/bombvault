@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Ποιος κάλεσε, πότε και για πόση ώρα</string>
     <string name="ui_contacts">Επαφές</string>
     <string name="ui_contacts_sub">Όσες είναι αποθηκευμένες μόνο σε αυτό το κινητό</string>
+    <string name="ui_calendar">Ημερολόγιο</string>
+    <string name="ui_calendar_sub">Συμβάντα αποθηκευμένα μόνο σε αυτό το κινητό</string>
+    <string name="ui_not_allowed">Δεν επιτρέπεται από το Android</string>
     <string name="ui_wifi_fail">Τα δίκτυα Wi-Fi δεν αποθηκεύτηκαν.</string>
     <string name="ui_selected">%1$d επιλεγμένα</string>
     <string name="ui_sel_end">Τέλος επιλογής</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Όλα επανήλθαν</string>
     <string name="ui_restored_partly">Δεν επανήλθαν όλα</string>
     <string name="ui_restored_restart">Το κινητό σου επανεκκινεί τώρα μία φορά.</string>
+    <string name="ui_restored_almost">Σχεδόν όλα επανήλθαν</string>
+    <string name="ui_sms_missing">Τα SMS λείπουν ακόμα.</string>
+    <string name="ui_sms_missing_sub">Το BombVault δεν πήρε άδεια να αντικαταστήσει για λίγο την εφαρμογή SMS.</string>
+    <string name="ui_sms_back">Η εφαρμογή SMS σου είναι ξανά: %1$s.</string>
+    <string name="ui_sms_note">Στο Android μόνο η εφαρμογή SMS μπορεί να επαναφέρει μηνύματα. Το BombVault παίρνει για λίγο τη θέση της και μετά αναλαμβάνει ξανά η δική σου εφαρμογή SMS.</string>
     <string name="ui_failed_title">Δεν πέτυχε</string>
     <string name="ui_restore_failed_sub">Η θέση αποθήκευσης δεν ήταν προσβάσιμη. Δεν χάθηκε τίποτα.</string>
     <string name="ui_choose_server">Διάλεξε παρουσία</string>

@@ -11,10 +11,10 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 class BackupNowTest {
-    private fun status(root: Boolean) = """{"ok":true,"root":$root,"storageAccess":true,"storage":"/s","run":{"running":false}}"""
+    private fun status(root: Boolean, records: Boolean) = """{"ok":true,"root":$root,"records":$records,"storageAccess":true,"storage":"/s","run":{"running":false}}"""
 
-    private fun engine(root: Boolean) = FakeEngine(
-        "GET /api/android/status" to status(root),
+    private fun engine(root: Boolean, records: Boolean = root) = FakeEngine(
+        "GET /api/android/status" to status(root, records),
         "GET /api/android/apps" to """{"ok":true,"apps":[{"package":"a.one","label":"One"}]}""",
         "GET /api/android/wifi" to """{"ok":true,"saved":3}""",
         "GET /api/files" to """{"ok":true,"fileSets":[{"id":"s1","name":"DCIM","path":"DCIM"},{"id":"s2","name":"Music","path":"Music"}]}""",
@@ -35,18 +35,30 @@ class BackupNowTest {
         assertEquals("""["apk","data","devdata","extdata","media","perms"]""", body.getJSONArray("parts").toString())
         assertEquals("""["s1","s2"]""", body.getJSONArray("folders").toString())
         assertTrue(body.getBoolean("wifi"))
-        assertEquals("""["sms","calls","contacts"]""", body.getJSONArray("records").toString())
+        assertEquals("""["sms","calls","contacts","calendar"]""", body.getJSONArray("records").toString())
     }
 
     @Test
-    fun recordsGoAlongOnlyWithRootAndWhenTheyAreChosen() = runBlocking {
-        val chosen = { phoneStore().also { it.records = setOf(PhoneRecord.Calls) } }
-        val rooted = engine(root = true)
-        backup(rooted, chosen()).start()
-        assertEquals("""["calls"]""", sent(rooted).getJSONArray("records").toString())
-        val plain = engine(root = false)
-        backup(plain, chosen()).start()
-        assertEquals("[]", sent(plain).getJSONArray("records").toString())
+    fun rootTakesTheChosenRecords() = runBlocking {
+        val engine = engine(root = true)
+        backup(engine, phoneStore().also { it.records = setOf(PhoneRecord.Calls) }).start()
+        assertEquals("""["calls"]""", sent(engine).getJSONArray("records").toString())
+    }
+
+    @Test
+    fun withoutRootTheChosenRecordsGoAlongThatAndroidAllowed() = runBlocking {
+        val engine = engine(root = false, records = true)
+        val store = phoneStore().also { it.records = setOf(PhoneRecord.Calls, PhoneRecord.Contacts) }
+        store.answered(asked = setOf(PhoneRecord.Messages, PhoneRecord.Calls), granted = setOf(PhoneRecord.Messages, PhoneRecord.Calls))
+        backup(engine, store).start()
+        assertEquals("""["calls"]""", sent(engine).getJSONArray("records").toString())
+    }
+
+    @Test
+    fun recordsStayOutWhenTheEngineCannotReachThem() = runBlocking {
+        val engine = engine(root = false)
+        backup(engine, phoneStore().also { it.answered(setOf(PhoneRecord.Calls), setOf(PhoneRecord.Calls)) }).start()
+        assertEquals("[]", sent(engine).getJSONArray("records").toString())
     }
 
     @Test

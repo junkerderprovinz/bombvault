@@ -13,6 +13,7 @@ import bombvault.halleluja.design.model.ImportModel
 import bombvault.halleluja.design.model.MakerPage
 import bombvault.halleluja.design.model.MemoryValues
 import bombvault.halleluja.design.model.NoticeKind
+import bombvault.halleluja.design.model.PhoneRecord
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.Storage
 import bombvault.halleluja.design.model.Theme
@@ -35,6 +36,7 @@ class ExampleActivity : ComponentActivity(), Host {
             access = Access(engine = EngineState.Running, files = true),
             servers = example.servers,
             group = Group(paired = true, connected = true),
+            records = PhoneRecord.entries.toSet(),
             notices = NoticeKind.entries.toSet(),
         ),
     )
@@ -78,6 +80,8 @@ class ExampleActivity : ComponentActivity(), Host {
     override val importing = ImportModel({ Result.success("") }, { _, _ -> })
     override fun lookAt(phrase: String): PhraseError? = null
     override fun paste() = ""
+    override suspend fun askRecords(records: Set<PhoneRecord>) = records
+    override suspend fun askForSms() = true
     override fun openBattery() = true
     override fun openMakerPage(page: MakerPage) = true
     override fun openAppDetails() = true
@@ -87,6 +91,7 @@ class ExampleActivity : ComponentActivity(), Host {
     override fun openShizuku(edition: ShizukuEdition) = Unit
     override fun openFilesAccess() = Unit
     override fun askCamera() = Unit
+    override suspend fun leaveSms() = Unit
     override fun setLock(on: Boolean) = Unit
     override fun useOled(on: Boolean) = Unit
     override fun useQuiet(on: Boolean) = Unit

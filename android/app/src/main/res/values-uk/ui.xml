@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Хто дзвонив, коли і як довго</string>
     <string name="ui_contacts">Контакти</string>
     <string name="ui_contacts_sub">Ті, що збережені лише на цьому телефоні</string>
+    <string name="ui_calendar">Календар</string>
+    <string name="ui_calendar_sub">Події, збережені лише на цьому телефоні</string>
+    <string name="ui_not_allowed">Android не дозволяє</string>
     <string name="ui_wifi_fail">Мережі Wi-Fi не вдалося зберегти.</string>
     <string name="ui_selected">Вибрано: %1$d</string>
     <string name="ui_sel_end">Завершити вибір</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Усе повернулося</string>
     <string name="ui_restored_partly">Повернулося не все</string>
     <string name="ui_restored_restart">Телефон зараз один раз перезавантажиться.</string>
+    <string name="ui_restored_almost">Майже все повернулося</string>
+    <string name="ui_sms_missing">SMS ще бракує.</string>
+    <string name="ui_sms_missing_sub">BombVault не дозволили ненадовго замінити застосунок для SMS.</string>
+    <string name="ui_sms_back">Твій застосунок для SMS знову %1$s.</string>
+    <string name="ui_sms_note">В Android повертати повідомлення може лише застосунок для SMS. BombVault ненадовго його замінить, а потім знову працюватиме твій застосунок.</string>
     <string name="ui_failed_title">Не вийшло</string>
     <string name="ui_restore_failed_sub">Місце зберігання було недоступне. Нічого не втрачено.</string>
     <string name="ui_choose_server">Вибрати екземпляр</string>

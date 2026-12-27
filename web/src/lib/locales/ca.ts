@@ -5009,7 +5009,7 @@ const ca: Partial<Translations> = {
   "whatsNew.signInOptional": "Amb una contrasenya posada pots desactivar «Exigeix l'inici de sessió». Llavors la teva xarxa obre BombVault sense ella, i els fitxers continuen xifrats.",
   "whatsNew.settingsCopies": "BombVault fa cada dia una còpia de la seva pròpia configuració i conserva les set darreres. Pots canviar l'hora, el nombre i la carpeta.",
   "whatsNew.lockedExports": "Quan hi ha una contrasenya posada, cada exportació s'hi xifra. Tu tries si les credencials hi van.",
-  "whatsNew.phoneMessages": "Amb root, l'aplicació del telèfon també fa còpia dels SMS, les trucades i els contactes. En restaurar no s'afegeix res dues vegades.",
+  "whatsNew.phoneMessages": "L'aplicació del telèfon també fa còpia dels SMS, les trucades, els contactes i el calendari, amb root o sense. En restaurar no s'afegeix res dues vegades.",
   "whatsNew.phonePlans": "Al telèfon pots crear planificacions pròpies per a aplicacions, carpetes o tot el telèfon. Es poden protegir còpies concretes i posar-hi una nota.",
   "whatsNew.phoneNotices": "El telèfon t'avisa quan una còpia ha fallat o va amb retard. Pots desactivar cada tipus de notificació.",
   "whatsNew.phoneLayout": "Al telèfon, l'engranatge de dalt a la dreta obre la configuració, i les destinacions tenen un lloc propi a la barra.",

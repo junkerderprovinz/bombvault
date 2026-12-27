@@ -4991,7 +4991,7 @@ const ko: Partial<Translations> = {
   "whatsNew.signInOptional": "비밀번호가 설정되어 있으면 ‘로그인 필수’를 끌 수 있습니다. 그러면 내 네트워크에서는 비밀번호 없이 BombVault가 열리고, 파일은 암호화된 상태로 남습니다.",
   "whatsNew.settingsCopies": "BombVault는 자체 설정을 매일 백업하고 최근 7개 사본을 보관합니다. 시간, 개수, 폴더는 바꿀 수 있습니다.",
   "whatsNew.lockedExports": "비밀번호를 설정하면 모든 내보내기가 그 비밀번호로 암호화됩니다. 자격 증명을 함께 담을지는 직접 고릅니다.",
-  "whatsNew.phoneMessages": "root가 있으면 휴대폰 앱이 SMS, 통화 기록, 연락처도 백업합니다. 복원해도 같은 항목이 두 번 추가되지 않습니다.",
+  "whatsNew.phoneMessages": "휴대폰 앱은 root가 있든 없든 SMS, 통화 기록, 연락처, 캘린더도 백업합니다. 복원해도 같은 항목이 두 번 추가되지 않습니다.",
   "whatsNew.phonePlans": "휴대폰에서 앱, 폴더 또는 휴대폰 전체를 위한 나만의 일정을 만들 수 있습니다. 개별 백업은 보호하고 메모를 달 수 있습니다.",
   "whatsNew.phoneNotices": "백업이 실패했거나 기한이 지나면 휴대폰이 알려 줍니다. 알림은 종류별로 끌 수 있습니다.",
   "whatsNew.phoneLayout": "휴대폰에서는 오른쪽 위의 톱니바퀴로 설정을 열고, 저장 위치는 아래쪽 막대에 따로 있습니다.",

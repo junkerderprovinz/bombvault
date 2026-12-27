@@ -4998,7 +4998,7 @@ const es: Partial<Translations> = {
   "whatsNew.signInOptional": "Con una contraseña puesta puedes desactivar «Exigir inicio de sesión». Entonces tu red abre BombVault sin ella, y los archivos siguen cifrados.",
   "whatsNew.settingsCopies": "BombVault hace cada día una copia de sus propios ajustes y conserva las siete últimas. Puedes cambiar la hora, el número y la carpeta.",
   "whatsNew.lockedExports": "Una vez puesta una contraseña, cada exportación se cifra con ella. Tú eliges si las credenciales van incluidas.",
-  "whatsNew.phoneMessages": "Con root, la app del móvil también copia los SMS, las llamadas y los contactos. Al restaurar no se añade nada dos veces.",
+  "whatsNew.phoneMessages": "La app del móvil también copia los SMS, las llamadas, los contactos y el calendario, con o sin root. Al restaurar no se añade nada dos veces.",
   "whatsNew.phonePlans": "En el móvil puedes crear calendarios propios para apps, carpetas o el teléfono entero. Se pueden proteger copias sueltas y ponerles una nota.",
   "whatsNew.phoneNotices": "El móvil te avisa cuando una copia ha fallado o va con retraso. Puedes desactivar cada tipo de notificación.",
   "whatsNew.phoneLayout": "En el teléfono, el engranaje de arriba a la derecha abre los ajustes, y los destinos tienen su propio sitio en la barra.",

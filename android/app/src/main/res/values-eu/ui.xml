@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Nork deitu zuen, noiz eta zenbat denboran</string>
     <string name="ui_contacts">Kontaktuak</string>
     <string name="ui_contacts_sub">Telefono honetan bakarrik gordetakoak</string>
+    <string name="ui_calendar">Egutegia</string>
+    <string name="ui_calendar_sub">Telefono honetan bakarrik gordetako hitzorduak</string>
+    <string name="ui_not_allowed">Android-ek ez du baimendu</string>
     <string name="ui_wifi_fail">Ezin izan dira Wi-Fi sareak gorde.</string>
     <string name="ui_selected">%1$d hautatuta</string>
     <string name="ui_sel_end">Amaitu hautapena</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Dena itzuli da</string>
     <string name="ui_restored_partly">Ez da dena itzuli</string>
     <string name="ui_restored_restart">Zure telefonoa behin berrabiaraziko da orain.</string>
+    <string name="ui_restored_almost">Ia dena itzuli da</string>
+    <string name="ui_sms_missing">SMSak falta dira oraindik.</string>
+    <string name="ui_sms_missing_sub">BombVault-ek ez zuen baimenik izan SMS aplikazioaren lekua hartzeko.</string>
+    <string name="ui_sms_back">Zure SMS aplikazioa %1$s da berriro.</string>
+    <string name="ui_sms_note">Android-en SMS aplikazioak bakarrik itzul ditzake mezuak. BombVault-ek une batez hartzen du haren lekua, eta gero zure SMS aplikazioa itzultzen da.</string>
     <string name="ui_failed_title">Ez du funtzionatu</string>
     <string name="ui_restore_failed_sub">Biltegiratze lekua ez zegoen eskuragarri. Ez da ezer galdu.</string>
     <string name="ui_choose_server">Hautatu instantzia</string>

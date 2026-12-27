@@ -118,7 +118,7 @@ private fun Found(c: AppController, ui: MoveUi) {
             if (ui.root && phone.wifi) {
                 TipRow(stringResource(R.string.ui_wifi_name), null, WifiGlyph, picked = ui.wifi, onClick = { c.move.setWifi(!ui.wifi) })
             }
-            ui.movableRecords.forEach { r -> TipRow(recordName(r), null, recordGlyph(r), picked = r in ui.records, onClick = { c.move.toggleRecord(r) }) }
+            ui.movableRecords.forEach { r -> TipRow(stringResource(r.label), null, recordGlyph(r), picked = r in ui.records, onClick = { c.move.toggleRecord(r) }) }
         }
         val tip = when (root.step) {
             RootStep.Waiting -> R.string.ui_acc_root_asking

@@ -4991,7 +4991,7 @@ const vi: Partial<Translations> = {
   "whatsNew.signInOptional": "Khi đã đặt mật khẩu, bạn có thể tắt “Yêu cầu đăng nhập”. Khi đó trong mạng của bạn, BombVault mở được mà không cần mật khẩu, còn các tệp vẫn được mã hóa.",
   "whatsNew.settingsCopies": "BombVault sao lưu cài đặt của chính nó mỗi ngày và giữ bảy bản gần nhất. Bạn có thể đổi giờ, số lượng và thư mục.",
   "whatsNew.lockedExports": "Khi đã đặt mật khẩu, mọi bản xuất đều được mã hóa bằng mật khẩu đó. Bạn chọn có kèm thông tin xác thực hay không.",
-  "whatsNew.phoneMessages": "Khi có root, ứng dụng điện thoại sao lưu cả SMS, cuộc gọi và danh bạ. Khôi phục không thêm mục nào hai lần.",
+  "whatsNew.phoneMessages": "Ứng dụng điện thoại sao lưu cả SMS, cuộc gọi, danh bạ và lịch, dù có root hay không. Khôi phục không thêm mục nào hai lần.",
   "whatsNew.phonePlans": "Trên điện thoại, bạn có thể tạo lịch trình riêng cho ứng dụng, thư mục hoặc cả máy. Từng bản sao lưu có thể được bảo vệ và kèm ghi chú.",
   "whatsNew.phoneNotices": "Điện thoại báo cho bạn khi một lần sao lưu thất bại hoặc quá hạn. Bạn có thể tắt từng loại thông báo.",
   "whatsNew.phoneLayout": "Trên điện thoại, biểu tượng bánh răng ở trên cùng bên phải mở phần cài đặt, còn đích sao lưu có chỗ riêng trên thanh.",

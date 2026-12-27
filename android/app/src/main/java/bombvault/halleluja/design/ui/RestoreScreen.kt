@@ -18,7 +18,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import bombvault.halleluja.design.EngineState
 import bombvault.halleluja.design.R
+import bombvault.halleluja.design.ShizukuState
 import bombvault.halleluja.design.model.Part
+import bombvault.halleluja.design.model.PhoneRecord
 import bombvault.halleluja.design.model.RestoreUi
 import bombvault.halleluja.design.model.Scope
 import bombvault.halleluja.design.model.Sheet
@@ -78,7 +80,7 @@ fun RestoreScreen(c: AppController, host: HostState) = TabPage(c, stringResource
         Card(stringResource(R.string.ui_group_phone)) {
             ListMarks(c, listOfNotNull(RestoreUi.WIFI.takeIf { networks }) + ui.records.keys.map { it.engine }) { marked, of -> pluralStringResource(R.plurals.ui_marks_phone, of, marked, of) }
             if (networks) MarkRow(c, RestoreUi.WIFI, stringResource(R.string.ui_wifi_name), timeAgo(ui.wifi.lastBackup), opens = false, lead = { Tile(WifiGlyph) }, onOpen = hint)
-            ui.records.forEach { (r, last) -> MarkRow(c, r.engine, recordName(r), timeAgo(last.at), opens = false, lead = { Tile(recordGlyph(r)) }, onOpen = hint) }
+            ui.records.forEach { (r, last) -> MarkRow(c, r.engine, stringResource(r.label), timeAgo(last.at), opens = false, lead = { Tile(recordGlyph(r)) }, onOpen = hint) }
         }
     }
 }
@@ -178,9 +180,11 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
     }
     val go: () -> Unit = {
         c.marked.clear()
-        c.scope.launch { c.restore.restore() }
+        c.restoreGo()
     }
     val close = c.restore::close
+    val host by c.host.state.collectAsState()
+    val root by c.root.state.collectAsState()
     when (sheet.phase) {
         Sheet.Phase.Choose -> BottomSheet(
             stringResource(R.string.ui_restore_btn), close, sub = what,
@@ -189,6 +193,10 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
                 Btn(stringResource(R.string.ui_restore_btn), GlimGlyphs.restore, if (sheet.ready) go else null, main = true)
             },
         ) {
+            // Shizuku lets the messages in without anyone standing in for the SMS app.
+            if (sheet.records.any { it.part == PhoneRecord.Messages.engine } && !root.on && host.access.shizuku != ShizukuState.Ready) {
+                GlimNotice(stringResource(R.string.ui_sms_note))
+            }
             if (sheet.unfit.isNotEmpty() && sheet.target == null && Part.App in sheet.parts) Unfit(sheet.unfit.map { ui.labels[it]?.label ?: it })
             if (sheet.packages.isNotEmpty()) Parts(c, sheet, ui.root)
             if (sheet.packages.isNotEmpty() || sheet.folders.isNotEmpty()) Target(c, sheet)
@@ -205,9 +213,21 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
                 if (sheet.ready) Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, go, main = true)
             },
         )
+        Sheet.Phase.Partly -> Outcome(
+            GlimPictures.statusWarn, stringResource(R.string.ui_restored_almost), stringResource(R.string.ui_sms_missing), close, stringResource(R.string.ui_sms_missing_sub),
+            actions = { leave ->
+                Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave)
+                Btn(stringResource(R.string.ui_try_again), GlimGlyphs.retry, go, main = true)
+            },
+        )
         Sheet.Phase.Done -> Outcome(
             GlimPictures.statusOk, stringResource(R.string.ui_restored),
-            if (sheet.packages.isNotEmpty() && sheet.deviceIds && sheet.target == null) stringResource(R.string.ui_restored_restart) else what, close,
+            when {
+                sheet.packages.isNotEmpty() && sheet.deviceIds && sheet.target == null -> stringResource(R.string.ui_restored_restart)
+                sheet.smsBack && host.smsApp.isNotEmpty() -> stringResource(R.string.ui_sms_back, host.smsApp)
+                else -> what
+            },
+            close,
             actions = { leave -> Btn(stringResource(R.string.ui_close), GlimGlyphs.close, leave, main = true) },
         )
     }
@@ -218,11 +238,12 @@ fun RestoreSheet(c: AppController, sheet: Sheet) {
 fun Unfit(names: List<String>) = GlimNotice(stringResource(R.string.ui_unfit, names.sorted().joinToString(", ")), tone = GlimNoticeTone.Warn)
 
 @Composable
-private fun Outcome(art: GlimArtData, title: String, text: String, close: () -> Unit, actions: @Composable (() -> Unit) -> Unit) =
+private fun Outcome(art: GlimArtData, title: String, text: String, close: () -> Unit, hint: String? = null, actions: @Composable (() -> Unit) -> Unit) =
     BottomSheet(title, close, actions = actions) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(GlimMetrics.space5)) {
             GlimArt(art, Modifier.width(96.dp))
-            GlimText(text, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
+            if (hint != null) GlimText(text)
+            GlimText(hint ?: text, step = GlimTextStep.Subline, color = GlimTheme.colors.stoneTextSub)
         }
     }
 

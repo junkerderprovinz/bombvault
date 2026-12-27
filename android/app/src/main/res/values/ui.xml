@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Who called, when and for how long</string>
     <string name="ui_contacts">Contacts</string>
     <string name="ui_contacts_sub">Those saved only on this phone</string>
+    <string name="ui_calendar">Calendar</string>
+    <string name="ui_calendar_sub">Events saved only on this phone</string>
+    <string name="ui_not_allowed">Not allowed by Android</string>
     <string name="ui_wifi_fail">The Wi-Fi networks could not be saved.</string>
     <string name="ui_selected">%1$d selected</string>
     <string name="ui_sel_end">End selection</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Everything is back</string>
     <string name="ui_restored_partly">Not everything is back</string>
     <string name="ui_restored_restart">Your phone restarts once now.</string>
+    <string name="ui_restored_almost">Almost everything is back</string>
+    <string name="ui_sms_missing">The text messages are still missing.</string>
+    <string name="ui_sms_missing_sub">BombVault wasn\'t allowed to step in as the SMS app.</string>
+    <string name="ui_sms_back">Your SMS app is %1$s again.</string>
+    <string name="ui_sms_note">Only the SMS app may put messages back on Android. BombVault steps in for a moment, then your SMS app takes over again.</string>
     <string name="ui_failed_title">That did not work</string>
     <string name="ui_restore_failed_sub">The storage place was not reachable. Nothing is lost.</string>
     <string name="ui_choose_server">Choose instance</string>

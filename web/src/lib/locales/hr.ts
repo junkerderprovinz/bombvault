@@ -5009,7 +5009,7 @@ const hr: Partial<Translations> = {
   "whatsNew.signInOptional": "Uz postavljenu lozinku možeš isključiti „Traži prijavu“. Tada se BombVault u tvojoj mreži otvara bez nje, a datoteke ostaju šifrirane.",
   "whatsNew.settingsCopies": "BombVault svaki dan sigurnosno kopira vlastite postavke i čuva posljednjih sedam kopija. Možeš promijeniti vrijeme, broj i mapu.",
   "whatsNew.lockedExports": "Čim je lozinka postavljena, svaki se izvoz njome šifrira. Ti biraš idu li i vjerodajnice.",
-  "whatsNew.phoneMessages": "Uz root aplikacija na telefonu kopira i SMS, pozive i kontakte. Vraćanje ništa ne dodaje dvaput.",
+  "whatsNew.phoneMessages": "Aplikacija na telefonu kopira i SMS, pozive, kontakte i kalendar, s rootom ili bez njega. Vraćanje ništa ne dodaje dvaput.",
   "whatsNew.phonePlans": "Na telefonu možeš napraviti vlastite rasporede za aplikacije, mape ili cijeli telefon. Pojedine se kopije mogu zaštititi i dobiti bilješku.",
   "whatsNew.phoneNotices": "Telefon ti javlja kad kopiranje ne uspije ili kasni. Svaku vrstu obavijesti možeš isključiti.",
   "whatsNew.phoneLayout": "Na telefonu zupčanik gore desno otvara postavke, a odredišta imaju svoje mjesto u traci.",

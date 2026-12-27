@@ -371,6 +371,7 @@ func (s *Service) androidEngine(ctx context.Context, repoID string) (*androidapp
 		eng.RawStorage = androidapps.RawStorage(s.cfg.AndroidStorage)
 	} else {
 		eng.InstallDir = androidapps.InstallDir(s.cfg.DataDir)
+		eng.RecordsSocket = s.cfg.AndroidRecords
 		eng.Shizuku = s.androidShizuku()
 		eng.Handed = func() { s.setAndroidJob(func(j *androidJob) { j.Installs++ }) }
 	}
@@ -419,8 +420,8 @@ func (s *Service) startAndroidRun(run androidRun) error {
 // claimAndroidRun marks run as the one that goes, for runAndroid to carry out
 // under the returned context.
 func (s *Service) claimAndroidRun(run androidRun) (context.Context, error) {
-	needsRoot := func(p androidapps.Part) bool { return run.target == "" && !s.androidWithoutRoot(run.kind, p) }
-	if !s.androidRoot() && slices.ContainsFunc(run.items, func(it androidItem) bool { return slices.ContainsFunc(it.parts, needsRoot) }) {
+	needsRoot := func(p androidapps.Part) bool { return run.target == "" && !s.androidTakes(run.kind, p) }
+	if slices.ContainsFunc(run.items, func(it androidItem) bool { return slices.ContainsFunc(it.parts, needsRoot) }) {
 		return nil, androidapps.ErrNoRoot
 	}
 	if len(run.items)+len(run.folders) == 0 {
@@ -441,10 +442,18 @@ func (s *Service) claimAndroidRun(run androidRun) (context.Context, error) {
 	return ctx, nil
 }
 
+// androidTakes is whether a part can be part of a run on this phone.
+func (s *Service) androidTakes(kind string, p androidapps.Part) bool {
+	return s.androidRoot() || s.androidWithoutRoot(kind, p)
+}
+
 // androidWithoutRoot is whether a part can be part of a run on a phone without
-// root: the app itself, and with Shizuku the permissions of a restore.
+// root: the app itself, the records the Android app hands over, and with
+// Shizuku the permissions of a restore.
 func (s *Service) androidWithoutRoot(kind string, p androidapps.Part) bool {
-	return p == androidapps.PartAPK || kind == "restore" && p == androidapps.PartPermissions && s.androidShizuku()
+	return p == androidapps.PartAPK ||
+		slices.Contains(androidapps.RecordParts, p) && s.cfg.AndroidRecords != "" ||
+		kind == "restore" && p == androidapps.PartPermissions && s.androidShizuku()
 }
 
 // stopAndroidCancel releases the context of a run that has ended.
@@ -739,16 +748,18 @@ func (s *Service) runAndroidTemplate(t androidapps.Template, scheduled bool) err
 func (s *Service) startAndroidBackupPlan(t androidapps.Template, plan string) error {
 	run := androidRun{kind: "backup", template: t.Name, plan: plan, keep: t.Keep}
 	err := s.addPlannedApps(&run, t)
-	if s.androidRoot() {
-		if t.Phone {
-			run.items = append(run.items, phoneItem(androidapps.PartWifi, t.Repo))
-		}
-		records, rErr := androidapps.ParseRecords(t.Records)
-		if rErr != nil {
-			return rErr
-		}
-		for _, part := range records {
+	ofPhone, rErr := androidapps.ParseRecords(t.Records)
+	if rErr != nil {
+		return rErr
+	}
+	if t.Phone {
+		ofPhone = append(ofPhone, androidapps.PartWifi)
+	}
+	for _, part := range ofPhone {
+		if s.androidTakes(run.kind, part) {
 			run.items = append(run.items, phoneItem(part, t.Repo))
+		} else {
+			err = cmp.Or(err, androidapps.ErrNoRoot)
 		}
 	}
 	if t.Folders {
@@ -762,7 +773,7 @@ func (s *Service) startAndroidBackupPlan(t androidapps.Template, plan string) er
 			}
 		}
 	}
-	// Apps that cannot be backed up do not keep the folders from it.
+	// What cannot be backed up does not keep the rest from it.
 	if err != nil && len(run.items)+len(run.folders) == 0 {
 		return err
 	}
@@ -946,7 +957,8 @@ func (h *Handler) handleAndroidStatus(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, okEnvelope(map[string]any{
-		"root": h.svc.androidRoot(), "shizuku": h.svc.androidShizuku(), "storageAccess": h.svc.androidStorageAccess(),
+		"root": h.svc.androidRoot(), "records": h.svc.androidRoot() || h.svc.cfg.AndroidRecords != "",
+		"shizuku": h.svc.androidShizuku(), "storageAccess": h.svc.androidStorageAccess(),
 		"storage": h.svc.cfg.AndroidStorage, "shortcuts": platform.AndroidShortcuts(),
 		"run": h.svc.androidJobNow(),
 	}))
@@ -985,7 +997,8 @@ type androidRunRequest struct {
 	Repo     string   `json:"repo"`
 	SSAID    bool     `json:"ssaid"`
 	// Folders are the ids of the file sets a backup takes along, Wifi the saved
-	// networks of the phone and Records its messages, calls and contacts.
+	// networks of the phone and Records its messages, calls, contacts and
+	// calendars.
 	Folders []string `json:"folders"`
 	Wifi    bool     `json:"wifi"`
 	Records []string `json:"records"`

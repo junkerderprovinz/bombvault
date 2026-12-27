@@ -28,6 +28,10 @@ the phone's loopback address, so nothing on the network can reach it.
   up and the folders you choose. Android shows other apps' data to nobody, so
   settings, accounts and saved games of your apps and the saved Wi-Fi networks
   are only read when you allow root access.
+- **Messages, calls, contacts and calendar:** each has its own switch under **Back
+  up**. The app reads your text messages, call log, contacts or events only while
+  that switch is on, and only to put them into your backup. They go to your
+  storage place like everything else, encrypted, and to nobody else.
 - **Where it goes:** to the storage place you choose, which can be the phone
   itself, an SD card or USB stick, a server on your network, a cloud service or
   object storage. restic encrypts everything on the phone before it leaves.
@@ -136,6 +140,7 @@ The app makes no other network requests.
 | List of installed apps | Showing which apps you can back up. |
 | All files | Backing up and restoring your folders. You allow it on Android's own page. |
 | Installing apps | Bringing apps back from a backup. Android asks you about each one. |
+| SMS, call log, contacts and calendar | Backing them up and adding them again on a restore. Asked for one by one, when you turn on the switch or restore them. |
 
 Root and Shizuku are no Android permissions. The app uses them only after you
 turned on **Use root** or connected Shizuku and allowed it there. With root it
@@ -143,7 +148,11 @@ reads and writes the data of other apps, the device ID of your apps and the
 saved Wi-Fi networks. With Shizuku it installs apps and gives them back their
 permissions without asking you about each one. You can withdraw both at any time.
 
-The app asks for no location, contacts or microphone permission. If you only
+Android lets only the SMS app write text messages. To bring yours back without
+root or Shizuku, the app asks to be your SMS app for that moment and then hands
+the role back. A message that arrives meanwhile is saved to your inbox as usual.
+
+The app asks for no location or microphone permission. If you only
 control servers, it runs nothing in the background.
 
 ## What the app does not do

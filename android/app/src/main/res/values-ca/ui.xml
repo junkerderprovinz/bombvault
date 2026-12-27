@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Qui ha trucat, quan i quanta estona</string>
     <string name="ui_contacts">Contactes</string>
     <string name="ui_contacts_sub">Els desats només en aquest mòbil</string>
+    <string name="ui_calendar">Calendari</string>
+    <string name="ui_calendar_sub">Esdeveniments desats només en aquest mòbil</string>
+    <string name="ui_not_allowed">No permès per Android</string>
     <string name="ui_wifi_fail">No s\'han pogut desar les xarxes Wi-Fi.</string>
     <string name="ui_selected">%1$d seleccionats</string>
     <string name="ui_sel_end">Acaba la selecció</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Tot ha tornat</string>
     <string name="ui_restored_partly">No ha tornat tot</string>
     <string name="ui_restored_restart">El teu telèfon es reinicia ara una vegada.</string>
+    <string name="ui_restored_almost">Gairebé tot ha tornat</string>
+    <string name="ui_sms_missing">Encara falten els SMS.</string>
+    <string name="ui_sms_missing_sub">BombVault no ha pogut fer d\'app d\'SMS.</string>
+    <string name="ui_sms_back">La teva app d\'SMS torna a ser %1$s.</string>
+    <string name="ui_sms_note">A Android només l\'app d\'SMS pot tornar a posar els missatges. BombVault en fa per un moment i després hi torna la teva app d\'SMS.</string>
     <string name="ui_failed_title">No ha funcionat</string>
     <string name="ui_restore_failed_sub">No s\'ha pogut accedir al lloc d\'emmagatzematge. No s\'ha perdut res.</string>
     <string name="ui_choose_server">Tria una instància</string>
