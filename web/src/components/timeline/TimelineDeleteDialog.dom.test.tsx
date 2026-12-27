@@ -91,7 +91,7 @@ describe("TimelineDeleteDialog", () => {
     open([]);
     expect(await screen.findByText("Left out, append-only: B2")).toBeTruthy();
     expect(screen.getByText("Still held by: B2")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Delete everywhere" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
     fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(fake.callsTo("deleteTimelineRow")).toHaveLength(1));
     expect(fake.callsTo("getTimelineDeletePreview")).toEqual([["containers", "nginx", "a1a1a1a1", []]]);

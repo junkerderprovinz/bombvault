@@ -77,7 +77,7 @@ export function TimelineDeleteDialog({
       if (kept.length > 0) lines.push(t("timeline.deleteHeldBy").replace("{list}", () => names(kept)));
       if (unread.length > 0) lines.push(t("placement.uncheckable").replace("{list}", () => names(unread)));
       if (leftOut.length > 0) lines.push(t("timeline.deleteSkipped").replace("{list}", () => names(leftOut)));
-      const everywhere = places.length === 0;
+      const everywhere = places.length === 0 && del.length > 1;
       const yes = await confirm(t("timeline.deleteAsk").replace("{list}", () => names(del)), {
         picture: <AskArt name="delete" />,
         sub: t("timeline.deleteFinal"),
