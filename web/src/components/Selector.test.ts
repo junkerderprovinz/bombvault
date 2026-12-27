@@ -140,8 +140,13 @@ describe("selectorFlex", () => {
   });
 
   it("ends the track where its segments do while they fit, and gives it the box once they do not", () => {
-    expect(selectorFlex(layout({ fit: "content", pinned: 0, row: 306, hug: 312 })).track.width).toBe("312px");
-    expect(selectorFlex(layout({ fit: "truncated", pinned: 0 })).track.width).toBe("100%");
+    expect(selectorFlex(layout({ fit: "content", pinned: 0, row: 306, hug: 312 })).track.maxWidth).toBe("312px");
+    expect(selectorFlex(layout({ fit: "squeezed", pinned: 0, row: 84, hug: 90 })).track.maxWidth).toBe("90px");
+    expect(selectorFlex(layout({ fit: "truncated", pinned: 0 })).track.maxWidth).toBeUndefined();
+  });
+
+  it("limits the track's width rather than fixing it, so a grid column can still shrink", () => {
+    expect(selectorFlex(layout({ fit: "content", pinned: 0, row: 306, hug: 312 })).track.width).toBe("100%");
   });
 
   it("asks a box that sizes to its content for its row while it fits, and for all the room the box has once it does not", () => {

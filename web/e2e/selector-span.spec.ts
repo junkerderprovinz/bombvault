@@ -71,6 +71,22 @@ test("a selector alone in its card is as wide as its segments", async ({ page },
   expect(Math.abs(calendar.track - calendar.segments), JSON.stringify(calendar)).toBeLessThanOrEqual(2);
 });
 
+test("a selector under its label on a phone ends where its segments do", async ({ page }, testInfo) => {
+  test.skip(!MOBILE_PROJECTS.has(testInfo.project.name), "phone-only: a wide row keeps the label beside the strip");
+  await stage(page);
+
+  await page.goto("/settings/look");
+  const speed = page.getByRole("tablist", { name: "Speeds in" });
+  await expect(speed).toBeVisible();
+  const { track, segments, box } = await widths(speed, CARD);
+  expect(track, `${track} of ${box}`).toBeLessThan(box - 20);
+  expect(Math.abs(track - segments), `${track} around ${segments}`).toBeLessThanOrEqual(2);
+  const [strip, label] = await speed.evaluate((el) =>
+    [el, el.closest("[data-field-row]")!.firstElementChild!].map((e) => e.getBoundingClientRect().left),
+  );
+  expect(strip, "it starts under its label").toBeCloseTo(label, 0);
+});
+
 test("a page-level tab strip never wraps", async ({ page }, testInfo) => {
   // backup-entry.spec.ts covers the same strip at phone width.
   test.skip(MOBILE_PROJECTS.has(testInfo.project.name), "desktop-only: backup-entry.spec.ts covers the phone scale");

@@ -182,12 +182,21 @@ function segmentWidths(segs: HTMLElement[]): number[] {
   return oneLine;
 }
 
+/** glyphSide is the side of the square each glyph gets once every label is off screen. */
+function glyphSide(track: HTMLElement, segs: HTMLElement[]): number {
+  const labels = Array.from(track.querySelectorAll("[data-sel-label]"));
+  for (const l of labels) l.classList.add("sr-only");
+  const side = Math.max(...segmentWidths(segs), ...segs.map((s) => parseFloat(getComputedStyle(s).height)));
+  for (const l of labels) l.classList.remove("sr-only");
+  return side;
+}
+
 /**
  * How a strip holds its one row. `pinned` is the width its segments are
  * pinned to while they fit at it, or 0 for a strip that does not pin. `row`
- * is the width of its segments side by side, and `hug` that of the track
- * around them; both are 0 once they do not fit and the track takes the
- * whole box.
+ * is the width of its segments side by side, as words or as glyphs alone, and
+ * `hug` that of the track around them; both are 0 once they do not fit and
+ * the track takes the whole box.
  */
 export interface SelectorLayout extends SegmentFit {
   pinned: number;
@@ -214,11 +223,13 @@ const sameLayout = (a: SelectorLayout | null, b: SelectorLayout) =>
  * does for cut labels.
  *
  * The track's labels do not size it (`contain: inline-size`), so it is given
- * its width here: its segments side by side while they fit, the whole box
- * once they do not. A box that sizes to its content, such as SettingRow's
- * control box, would then size to nothing, so the track also names the width
- * it wants: its row while that fits, and the screen's once it does not, which
- * such a box caps at the room it has.
+ * its width here: its segments side by side while they fit as words or as
+ * glyphs, the whole box once they do not. A fixed width would hold a grid
+ * column open as the window narrows, so it is a limit on the box's width. A
+ * box that sizes to its content, such as SettingRow's control box, would then
+ * size to nothing, so the track also names the width it wants: its row while
+ * that fits, and the screen's once it does not, which such a box caps at the
+ * room it has.
  */
 export function selectorFlex(layout: SelectorLayout | null): { segment: Record<string, string>; track: Record<string, string> } {
   if (!layout) return { segment: { flex: "1 0 auto" }, track: {} };
@@ -227,7 +238,11 @@ export function selectorFlex(layout: SelectorLayout | null): { segment: Record<s
     fit === "even" ? { flex: `1 0 ${pinned}px` } : fit === "content" ? { flex: "1 0 auto" } : { flex: "1 1 0", minWidth: "0" };
   return {
     segment,
-    track: { containIntrinsicInlineSize: row ? `${row}px` : WHOLE_ROOM, width: hug ? `${hug}px` : "100%" },
+    track: {
+      containIntrinsicInlineSize: row ? `${row}px` : WHOLE_ROOM,
+      width: "100%",
+      ...(hug ? { maxWidth: `${hug}px` } : {}),
+    },
   };
 }
 
@@ -487,16 +502,13 @@ export function Selector(props: SelectorProps) {
       // content only as wide as the track; given the whole box and
       // wanting the whole screen for the reading, the track shows the room it
       // could take.
-      const { width, minWidth, containIntrinsicInlineSize } = el.style;
-      Object.assign(el.style, { width: "100%", minWidth: "0", containIntrinsicInlineSize: WHOLE_ROOM });
+      const { width, minWidth, maxWidth, containIntrinsicInlineSize } = el.style;
+      Object.assign(el.style, { width: "100%", minWidth: "0", maxWidth: "none", containIntrinsicInlineSize: WHOLE_ROOM });
       const oneLine = segmentWidths(segs);
       const own = getComputedStyle(el);
       const inset = parseFloat(own.paddingLeft) + parseFloat(own.paddingRight);
       const room = el.clientWidth - inset;
       const gap = parseFloat(own.columnGap) || 0;
-      Object.assign(el.style, { width, minWidth, containIntrinsicInlineSize });
-      for (const l of hidden) l.classList.add("sr-only");
-      if (asList) el.setAttribute("data-listed", "");
       // A box sized by its content leaves the track no room, as the labels do
       // not size the track. The row then takes all the room it asks for, and the
       // track hands that width to the box.
@@ -504,13 +516,18 @@ export function Selector(props: SelectorProps) {
       const count = segs.length;
       const pinned = pinWidth ? Math.min(Math.max(...oneLine), MAX_PINNED_WIDTH) : 0;
       const fits = segmentFit(open, pinned || null, oneLine, gap, canSqueeze, !many);
-      const segmentsWidth =
-        fits.fit === "even" ? pinned * count : fits.fit === "content" ? oneLine.reduce((sum, w) => sum + w, 0) : 0;
+      const squares = fits.fit === "squeezed" ? glyphSide(el, segs) * count : 0;
+      const glyphs = squares + gap * (count - 1) + 1 <= open ? squares : 0;
+      Object.assign(el.style, { width, minWidth, maxWidth, containIntrinsicInlineSize });
+      for (const l of hidden) l.classList.add("sr-only");
+      if (asList) el.setAttribute("data-listed", "");
+      const byLabels = oneLine.reduce((sum, w) => sum + w, 0);
+      const segmentsWidth = fits.fit === "even" ? pinned * count : fits.fit === "content" ? byLabels : glyphs;
       // A pixel over, so rounding cannot leave the last segment short of room.
       const row = segmentsWidth && segmentsWidth + gap * (count - 1) + 1;
       const next: SelectorLayout = { ...fits, pinned, row, hug: row && row + inset };
       // What the labels need side by side, for the row the strip stands in.
-      el.dataset.stripRoom = String(Math.ceil(oneLine.reduce((sum, w) => sum + w, inset + gap * (count - 1) + 1)));
+      el.dataset.stripRoom = String(Math.ceil(byLabels + inset + gap * (count - 1) + 1));
       if (sameLayout(last, next)) return;
       last = next;
       setLayout(next);

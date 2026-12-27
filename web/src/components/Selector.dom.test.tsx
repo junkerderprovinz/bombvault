@@ -277,11 +277,13 @@ describe("Selector as a big well beside a button", () => {
   });
 });
 
+const GLYPH_WIDTH = 40;
+
 // jsdom lays nothing out, so the room and each segment's one-line width are
 // stubbed: the track, the box that contains its inline size, reports the room
 // as its clientWidth, and a segment measured at max-content reports its entry
-// in `widths`. `room` is read on every call, so a test can change it and fire
-// a resize.
+// in `widths`, or GLYPH_WIDTH while its label is off screen. `room` is read on
+// every call, so a test can change it and fire a resize.
 function layOut(room: number | (() => number), widths: Record<string, number>) {
   const roomNow = typeof room === "number" ? () => room : room;
   const clientWidth = Object.getOwnPropertyDescriptor(Element.prototype, "clientWidth")!;
@@ -305,8 +307,10 @@ function layOut(room: number | (() => number), widths: Record<string, number>) {
       paddingLeft: "0px",
       paddingRight: "0px",
       columnGap: "3.2px",
+      height: "32px",
     };
-    if (w !== undefined && (el as HTMLElement).style.width === "max-content") overrides.width = `${w}px`;
+    const glyphAlone = el.querySelector("[data-sel-label].sr-only") !== null;
+    if (w !== undefined && (el as HTMLElement).style.width === "max-content") overrides.width = `${glyphAlone ? GLYPH_WIDTH : w}px`;
     // A browser computes no style for a node outside the document.
     if (!el.isConnected) overrides.width = "";
     return new Proxy(style, {
@@ -365,7 +369,8 @@ describe("Selector on one row", () => {
       render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} />);
       for (const id of ["a", "b", "c"]) expect(seg(id).style.flex).toBe("1 0 auto");
       // The labels, two gaps and a pixel against rounding.
-      expect(parseFloat(screen.getByRole("tablist").style.width)).toBeCloseTo(90 + 106 + 64 + 2 * 3.2 + 1);
+      expect(screen.getByRole("tablist").style.width).toBe("100%");
+      expect(parseFloat(screen.getByRole("tablist").style.maxWidth)).toBeCloseTo(90 + 106 + 64 + 2 * 3.2 + 1);
     } finally {
       restore();
     }
@@ -414,7 +419,7 @@ describe("Selector on one row", () => {
           buttonHeight
         />,
       );
-      expect(screen.getByRole("radiogroup").style.width).toBe("100%");
+      expect(parseFloat(screen.getByRole("radiogroup").style.maxWidth)).toBeCloseTo(3 * GLYPH_WIDTH + 2 * 3.2 + 1);
       for (const id of ["a", "b", "c"]) {
         expect(labelOf(id).className).toContain("sr-only");
         expect(seg(id).style.flex).toBe("1 1 0px");
@@ -445,7 +450,7 @@ describe("Selector on one row", () => {
         expect(seg(id).style.flex).toBe("1 0 auto");
         expect(labelOf(id).className).toContain("truncate");
       }
-      expect(parseFloat(screen.getByRole("tablist").style.width)).toBeCloseTo(260 + 3.2 + 1);
+      expect(parseFloat(screen.getByRole("tablist").style.maxWidth)).toBeCloseTo(260 + 3.2 + 1);
       expect(bubbleOn("closed")).toBeUndefined();
     } finally {
       restore();
@@ -639,7 +644,7 @@ describe("Selector width", () => {
       ] as const) {
         cleanup();
         render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} {...props} />);
-        expect(parseFloat(screen.getByRole("tablist").style.width)).toBeCloseTo(segments + 2 * 3.2 + 1);
+        expect(parseFloat(screen.getByRole("tablist").style.maxWidth)).toBeCloseTo(segments + 2 * 3.2 + 1);
       }
     } finally {
       restore();
@@ -651,7 +656,7 @@ describe("Selector width", () => {
     try {
       render(<Selector items={ITEMS} label="Test strip" active="a" onChange={() => {}} />);
       const list = screen.getByRole("tablist");
-      expect(parseFloat(list.style.width)).toBeGreaterThan(0);
+      expect(parseFloat(list.style.containIntrinsicInlineSize)).toBeCloseTo(90 + 106 + 64 + 2 * 3.2 + 1);
       expect(list.hasAttribute("data-listed")).toBe(false);
     } finally {
       restore();
@@ -749,6 +754,7 @@ describe("Selector equalWidth", () => {
         <Selector items={eight} label="Test strip" select="many" active={new Set(["a"])} onChange={() => {}} equalWidth variant="chip" />,
       );
       expect(screen.getByRole("group").style.width).toBe("100%");
+      expect(screen.getByRole("group").style.maxWidth).toBe("");
       for (const item of eight) expect(seg(item.id).style.flex).toBe("1 1 0px");
     } finally {
       restore();
@@ -822,6 +828,17 @@ describe("Selector without room for its labels", () => {
       expect(labelOf("a").className).toContain("sr-only");
       expect(seg("a").style.flex).toBe("1 1 0px");
       expect(bubbleOn("a")).toBe("Alpha");
+    } finally {
+      restore();
+    }
+  });
+
+  it("shares the box where not even the glyphs fit it", () => {
+    const restore = layOut(60, oneLine(500, 90));
+    try {
+      render(<Selector items={ICON_TWO} label="Test strip" active="a" onChange={() => {}} />);
+      expect(labelOf("a").className).toContain("sr-only");
+      expect(screen.getByRole("tablist").style.maxWidth).toBe("");
     } finally {
       restore();
     }

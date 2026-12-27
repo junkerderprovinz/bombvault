@@ -793,8 +793,7 @@
 }
 [data-row-control][data-shared] { flex: none; }
 [data-field-row][data-stacked] > :first-child { flex: 1 0 100%; }
-[data-field-row][data-stacked] > [data-row-control] { flex: 1 0 100%; }
-[data-field-row][data-stacked] [data-strip-room] { min-width: 100%; }
+[data-field-row][data-stacked] > [data-row-control] { flex: 1 0 100%; justify-content: flex-start; }
 [data-row-fill] {
   width: 100%;
   min-width: 0;
