@@ -376,7 +376,7 @@ Chỉ các từ thôi thì không cho ai vào được. Một phiên bản hoặ
 
 **Các mục từ trước khi ghép nối.** Các phiên bản được thêm bằng mã thông báo fleet, cùng kho đã nhận và nguồn kéo được thiết lập bằng APP_KEY của phiên bản kia, vẫn còn sau bản cập nhật và được đánh dấu **Ghép nối lại**. Chúng vẫn hoạt động: ở lần khởi động đầu tiên BombVault thay mỗi APP_KEY đã lưu bằng mật khẩu restic dẫn xuất từ nó. Hãy ghép nối cả hai phiên bản, rồi sửa mục và chọn phiên bản của nó. Cho đến lúc đó các mục như vậy nằm trong thẻ **Không có phiên bản** trên trang Phiên bản.
 
-Nơi duy nhất vẫn nhận mật khẩu đăng nhập hoặc APP_KEY của phiên bản kia nhập tay là [Từ thư mục sao lưu cũ](#restore-from-another-bombvault-repo), cho trường hợp phiên bản kia đã mất và không thể trả lời trong một nhóm.
+Nơi duy nhất vẫn nhận mật khẩu đăng nhập của phiên bản kia nhập tay là [Từ thư mục sao lưu cũ](#restore-from-another-bombvault-repo), cho trường hợp phiên bản kia đã mất và không thể trả lời trong một nhóm.
 
 ## Các ứng dụng khác trong nhóm {#fortress}
 
@@ -569,45 +569,53 @@ Một rest-server bạn tự chạy cũng dùng được: thêm nó bằng **Th�
 
 ## Trình hướng dẫn khẩn cấp {#emergency}
 
-**Trình hướng dẫn khẩn cấp** đưa trở lại một máy chủ đã mất hoặc được thiết lập lại. Nó bắt đầu trên trang **Khôi phục** dưới **Khẩn cấp**, và từ **Tôi đã có bản sao lưu** trên trang chào của một bản cài mới. Nó chạy qua bốn bước: **Truy cập**, **Cài đặt**, **Lựa chọn** và **Khôi phục**.
+**Trình hướng dẫn khẩn cấp** đưa trở lại một máy chủ đã mất hoặc được thiết lập lại. Nó bắt đầu trên trang **Khôi phục** dưới **Khẩn cấp**, và từ **Tôi đã có bản sao lưu** trên trang chào của một bản cài mới. Nó có hai bước, **Mở** và **Khôi phục**.
 
-1. **Truy cập.** Cho BombVault biết khóa của các bản sao lưu cũ, theo một trong ba cách:
-    - **Tải lên bộ khôi phục**: tệp bạn đã tải xuống lúc thiết lập. Nó chứa khóa và mọi đích sao lưu, và BombVault điền phần còn lại từ đó. Một bộ khôi phục niêm phong bằng age hỏi danh tính mà nó được niêm phong cho. Nó dùng một lần và không được lưu.
-    - **Qua nhóm**: một phiên bản trong nhóm của bạn giữ khóa dưới dạng bản gửi. Bạn cần mười hai từ của nhóm, mã mở bản gửi và một người ở phiên bản đó. Xem [Bên giữ khóa](#key-keeper).
-    - **Nhập mật khẩu hoặc khóa**: mật khẩu đăng nhập của máy chủ cũ hoặc `APP_KEY` của nó, và nơi các bản sao lưu của nó nằm. Mật khẩu dùng được nếu máy chủ đó đã cho phép nó [mở các bản sao lưu](configuration.md#password-opens-backups).
+1. **Mở.** Nhập **Mật khẩu của máy chủ cũ**, cho biết các bản sao lưu ở đâu dưới **Các bản sao lưu nằm ở đâu?**, rồi bấm **Mở**. Với một đĩa hoặc share, chỉ cần nêu tên đĩa, vì BombVault tìm sâu tới năm cấp thư mục. Một địa chỉ từ xa cần cả thông tin đăng nhập của nó. Mật khẩu dùng được ở mọi đích sao lưu có [khóa dành cho nó](configuration.md#password-opens-backups).
 
-    BombVault sau đó thử khóa trên từng đích sao lưu và cho biết với mỗi đích là đọc được, không tìm thấy, bị khóa bằng khóa khác, không truy cập được hay vẫn thiếu đăng nhập. Chưa có gì được lưu, và khóa chỉ ở trong bộ nhớ một thời gian giới hạn. **Tiếp nhận khóa** làm máy chủ này từ giờ ghi bản sao lưu bằng khóa đó. **Hoàn tác việc tiếp nhận** quay về khóa riêng của nó cho đến khi bản sao lưu đầu tiên đã chạy. Một máy chủ đã có bản sao lưu riêng từ chối việc tiếp nhận và chỉ tới [Từ thư mục sao lưu cũ](#restore-from-another-bombvault-repo). **Lưu thông tin đăng nhập** lưu các đăng nhập mà bộ khôi phục mang cho các đích sao lưu từ xa, và hỏi trước khi thay các đăng nhập mà máy chủ này đã có.
-2. **Cài đặt.** **Khôi phục cài đặt** khôi phục cài đặt riêng của BombVault từ Tự sao lưu mới nhất: đích sao lưu, thông tin đăng nhập, lịch trình và quy tắc. BombVault khởi động lại để áp dụng chúng, qua Docker socket, nên cơ sở dữ liệu cài đặt đang chạy không bao giờ bị ghi đè dưới một handle đang mở, và trình hướng dẫn tự tiếp tục sau đó. Đăng nhập của máy chủ này vẫn giữ: bạn tiếp tục đăng nhập bằng mật khẩu đang dùng. Những bí mật máy chủ cũ đã lưu mà không tiếp nhận được sẽ được liệt kê, để bạn nhập lại. Việc khôi phục kết thúc mọi phiên và gỡ các khóa truy cập, nên hãy thiết lập lại chúng sau đó.
-3. **Lựa chọn.** BombVault xem qua các bản sao lưu của bạn và liệt kê các container, VM, bộ thư mục và tập dữ liệu ZFS nó tìm thấy. Bản sao lưu mới nhất được chọn sẵn ở mọi nơi. Những gì máy chủ này còn có bắt đầu ở trạng thái tắt, vì một lần khôi phục sẽ thay thế chúng. Bộ thư mục sau khi dựng lại không còn biết chúng đến từ đâu, nên chúng đi vào một thư mục bạn chọn.
-4. **Khôi phục.** Mọi thứ đã chọn quay lại trong một lượt, để dừng nếu bạn muốn tự khởi động từng container và VM, điều an toàn nhất sau một mất mát hoàn toàn. Sau đó tải xuống một bộ khôi phục mới: bộ cũ thuộc về bản cài trước.
+    Có hai cách vào khác:
+
+    - **Tôi có bộ khôi phục** nhận tệp bạn đã tải xuống lúc thiết lập. Trong đó có khóa, mọi đích sao lưu và thông tin đăng nhập của chúng. Một bộ khôi phục niêm phong bằng age hỏi danh tính mà nó được niêm phong cho, chỉ dùng danh tính đó một lần và không lưu lại.
+    - **Hỏi nhóm của tôi** lấy khóa từ một phiên bản trong nhóm của bạn đang giữ khóa dưới dạng bản gửi. Bạn cần mười hai từ của nhóm, mã mở bản gửi và một người ở phiên bản đó. Xem [Bên giữ khóa](#key-keeper).
+
+    Phần còn lại tự diễn ra. Máy chủ này tiếp nhận khóa của máy chủ cũ, nên các bản sao lưu mới của nó khớp với các bản cũ, và lưu thông tin đăng nhập từ bộ khôi phục. Sau đó nó đưa trở lại cài đặt từ bản tự sao lưu mới nhất, tức là đích sao lưu, thông tin đăng nhập, lịch trình và quy tắc, rồi khởi động lại qua Docker socket để áp dụng chúng. Trình hướng dẫn tiếp tục sau khi khởi động lại. Bạn vẫn đăng nhập bằng mật khẩu đang dùng trên máy chủ này. Việc khôi phục kết thúc mọi phiên và gỡ các khóa truy cập, nên hãy thiết lập lại chúng sau đó.
+2. **Khôi phục.** BombVault xem qua các bản sao lưu của bạn và liệt kê các container, VM và bộ thư mục nó tìm thấy. Container và VM không có trên máy chủ này bắt đầu ở trạng thái bật, và mọi bộ thư mục cũng vậy. Mục nào máy chủ này còn có thì bắt đầu ở trạng thái tắt, vì một lần khôi phục sẽ thay thế nó. Bộ thư mục sau khi dựng lại không còn biết chúng đến từ đâu, nên mỗi bộ đi vào một thư mục riêng bên trong thư mục khôi phục, và bạn có thể chọn thư mục khác. **Để dừng sau đó** đang bật, cách an toàn nhất sau một mất mát hoàn toàn: bạn tự khởi động từng container và VM. Sau đó hãy tải xuống một bộ khôi phục mới, vì bộ cũ thuộc về bản cài trước.
+
+Trình hướng dẫn chỉ dừng lại khi cần đến bạn:
+
+- **Một đích sao lưu không mở được.** Nó cho biết lý do: không tìm thấy, bị khóa bằng khóa khác hoặc không truy cập được. Hãy khắc phục rồi bấm **Thử lại**, hoặc đi tiếp mà không có đích đó.
+- **Thiếu thông tin đăng nhập.** Nhập thông tin đó rồi bấm **Thử lại**.
+- **Máy chủ này đã được thiết lập.** Cài đặt cũ sẽ thay thế cài đặt của nó, nên trình hướng dẫn hỏi trước. Nó cũng hỏi trước khi thông tin đăng nhập từ bộ khôi phục thay thế thông tin mà máy chủ này đã có.
+- **Máy chủ này có bản sao lưu riêng.** Với một khóa khác, nó không còn đọc được chúng, nên nó từ chối việc tiếp nhận và chỉ tới [Từ thư mục sao lưu cũ](#restore-from-another-bombvault-repo).
+
+Cho đến khi bản sao lưu đầu tiên chạy, lúc bạn đóng cửa sổ sẽ có lựa chọn **Hoàn tác việc tiếp nhận**, đưa máy chủ này về khóa riêng của nó. Những bí mật của máy chủ cũ không tiếp nhận được sẽ được liệt kê ở bước thứ hai, để bạn nhập lại. Tập dữ liệu ZFS trở lại ở trạng thái tắt, và bạn khôi phục chúng trên trang **Khôi phục** sau khi đã kiểm tra.
 
 Một kho chung trong bộ khôi phục hiện trong số các nơi dưới dạng **Kho chung tại** và tên của máy chủ giữ kho, và trình hướng dẫn chỉ liệt kê bản sao lưu của chính máy chủ này ở đó. Xem [Sau sự cố khẩn cấp](#shared-emergency).
 
-![Trình hướng dẫn khẩn cấp ở bước đầu tiên, với ba cách vào.](assets/screenshots/offsite/emergency-dark.png#only-dark)
-![Trình hướng dẫn khẩn cấp ở bước đầu tiên, với ba cách vào.](assets/screenshots/offsite/emergency-light.png#only-light)
+![Trình hướng dẫn khẩn cấp ở bước đầu tiên, hỏi mật khẩu của máy chủ cũ và nơi chứa các bản sao lưu của nó.](assets/screenshots/offsite/emergency-dark.png#only-dark)
+![Trình hướng dẫn khẩn cấp ở bước đầu tiên, hỏi mật khẩu của máy chủ cũ và nơi chứa các bản sao lưu của nó.](assets/screenshots/offsite/emergency-light.png#only-light)
 
 ### Ví dụ: một máy chủ mới từ bộ khôi phục {#example-emergency}
 
-Máy chủ TOWER đã chết cùng các đĩa của nó. Nó có 23 container và 2 VM, và đã sao chép chúng cùng tự sao lưu của nó lên Backblaze B2. Bạn có `bombvault-recovery-kit.md` từ trình quản lý mật khẩu và một máy mới đã cài Unraid. `APP_KEY` cũ của nó đã mất, và bạn không cần đến nó.
+Máy chủ TOWER đã chết cùng các đĩa của nó. Nó có 23 container và 2 VM, và đã sao chép chúng cùng bản tự sao lưu của nó lên Backblaze B2. Bạn có `bombvault-recovery-kit.md` từ trình quản lý mật khẩu và một máy mới đã cài Unraid.
 
-1. **Cài BombVault** trên máy mới, như trên mọi bản cài mới. Nó tự tạo một khóa mới. Hãy thiết lập liên kết VM trong **Cài đặt, Tích hợp, SSH máy chủ** nếu bạn muốn lấy lại các VM, vì việc khôi phục VM cần nó.
-2. **Bắt đầu trình hướng dẫn.** Ở **Chào mừng bạn đến với BombVault**, chọn **Tôi đã có bản sao lưu**. Nó mở trình hướng dẫn trên trang Khôi phục.
-3. **Truy cập.** Chọn **Tải lên bộ khôi phục** và thả tệp vào. BombVault thử khóa của nó trên mọi đích sao lưu và báo, ví dụ, **Đã đọc bộ khôi phục. Khóa của nó mở được 0 trong 2 vị trí sao lưu.** Thư mục cục bộ ghi **không tìm thấy**, vì đĩa đã chết, và Backblaze B2 ghi **thiếu thông tin đăng nhập**.
-4. **Lưu thông tin đăng nhập.** Bộ khôi phục mang thông tin đăng nhập của mọi đích. Bấm **Lưu thông tin đăng nhập**, các đích được thử lại, và Backblaze B2 giờ ghi **đọc được**. Một bộ khôi phục được tạo trước 10.5 chỉ chứa thông tin đăng nhập mặc định. Ở nơi một đích vẫn ghi **thiếu thông tin đăng nhập**, hãy nhập thông tin đăng nhập của nó dưới **Nhập thông tin đăng nhập còn thiếu** và bấm **Thử lại các đích sao lưu**.
-5. **Tiếp nhận khóa.** Máy chủ này giờ ghi các bản sao lưu bằng khóa cũ, nên các bản sao lưu mới khớp với các bản cũ. Nó giữ `APP_KEY` riêng của nó. **Hoàn tác việc tiếp nhận** dùng được cho đến khi bản sao lưu đầu tiên chạy.
-6. **Cài đặt.** Bước này mở ở nơi mà khóa đã tìm thấy bản tự sao lưu, ở đây là B2, với địa chỉ đã được điền sẵn. Chọn **Khôi phục cài đặt**, đọc bản tự sao lưu mới nhất từ đó. BombVault khởi động lại để áp dụng, và trình hướng dẫn tự tiếp tục. Các đích sao lưu, lịch trình và quy tắc của bạn đã trở lại, và bạn tiếp tục đăng nhập bằng mật khẩu của máy chủ này. Hãy nhập lại các bí mật mà trình hướng dẫn liệt kê, chẳng hạn cài đặt thông báo.
-7. **Lựa chọn.** **Các bản sao lưu nằm ở đâu?** mở ở các bản sao off-site khi không còn gì ở cục bộ. BombVault đọc mọi đích, nên một đích đã chết không che các đích khác, liệt kê 23 container và 2 VM và khôi phục từng mục từ đích chứa snapshot mới nhất của nó.
-8. **Khôi phục.** Bật **Để dừng sau đó**, cách an toàn nhất sau một mất mát hoàn toàn, rồi bắt đầu. **Điều gì xảy ra** cho biết những gì trở lại. Dòng kết quả ghi, ví dụ, **Đã khôi phục 25, thất bại 0. Khi cần, hãy khởi động chúng ở mục Bản sao lưu.**
-9. **Hoàn tất.** Khởi động các cơ sở dữ liệu của bạn trước, rồi đến các ứng dụng dùng chúng. Mở **Cài đặt, Khôi phục** và tải một bộ khôi phục mới, vì bộ cũ thuộc về bản cài trước. Kiểm tra **Cần chú ý** trên trang tổng quan, và chạy **Sao lưu tất cả ngay** một lần khi mọi thứ đã hoạt động.
+1. **Cài BombVault** trên máy mới, như trên mọi bản cài mới. Hãy thiết lập liên kết VM trong **Cài đặt, Tích hợp, SSH máy chủ** nếu bạn muốn lấy lại các VM, vì việc khôi phục VM cần nó.
+2. **Bắt đầu trình hướng dẫn.** Ở **Chào mừng bạn đến với BombVault**, chọn **Tôi đã có bản sao lưu**.
+3. **Đưa bộ khôi phục vào.** Chọn **Tôi có bộ khôi phục** và thả tệp vào. BombVault lưu thông tin đăng nhập từ bộ khôi phục và thử mọi đích sao lưu. Thư mục cục bộ không mở được vì đĩa đã chết, nên trình hướng dẫn dừng lại và cho biết điều đó. Backblaze B2 đã mở, vậy hãy bấm **Tiếp tục**.
+4. **Chờ khởi động lại.** Máy chủ này tiếp nhận khóa cũ, đưa cài đặt trở lại từ B2 và khởi động lại. Các đích sao lưu, lịch trình và quy tắc của bạn đã trở lại.
+5. **Khôi phục tất cả.** Danh sách hiện 23 container và 2 VM, tất cả đều bật, và mỗi mục lấy từ đích chứa snapshot mới nhất của nó. Bấm **Khôi phục**. Dòng kết quả ghi, ví dụ, **Đã khôi phục 25, thất bại 0. Khi cần, hãy khởi động chúng ở mục Bản sao lưu.**
+6. **Hoàn tất.** Tải bộ khôi phục mới rồi bấm **Xong**. Khởi động các cơ sở dữ liệu của bạn trước, rồi đến các ứng dụng dùng chúng. Kiểm tra **Cần chú ý** trên trang tổng quan, nhập các bí mật mà trình hướng dẫn đã liệt kê, và chạy **Sao lưu tất cả ngay** khi mọi thứ đã hoạt động.
 
-Nếu tự sao lưu cũng bị thiếu, bước này mở ở **Bỏ qua, tôi không có Tự sao lưu** và nói rõ điều đó. Khi đó các đích sao lưu chỉ đến từ bộ khôi phục, bạn thiết lập lại lịch trình và quy tắc, và các bản sao off-site sẽ chờ cho đến khi bạn nhận các bản sao lưu của chúng là của máy chủ này, xem [Sau khi dựng lại](#after-a-rebuild). **Lựa chọn** vẫn liệt kê những gì các bản sao off-site chứa. Bộ thư mục được đưa vào một thư mục bạn chọn. Container và VM trở lại dưới dạng tệp thuần trong một thư mục dưới **Chỉ có tệp mới khôi phục được**, vì định nghĩa của chúng nằm cạnh kho cục bộ và trong bản tự sao lưu, mà một bản sao off-site thì không chứa cái nào.
+Bạn không cần bộ khôi phục nếu còn nhớ mật khẩu đăng nhập của TOWER: nhập nó ở bước đầu tiên, rồi nhập địa chỉ và thông tin đăng nhập của bucket B2.
+
+Nếu bản tự sao lưu cũng bị thiếu, cài đặt sẽ không trở lại, và bước thứ hai nói rõ điều đó. Khi đó các đích sao lưu đến từ bộ khôi phục hoặc từ nơi bạn đã nhập, bạn thiết lập lại lịch trình và quy tắc, và các bản sao off-site sẽ chờ cho đến khi bạn nhận các bản sao lưu của chúng là của máy chủ này, xem [Sau khi dựng lại](#after-a-rebuild). Bước thứ hai vẫn liệt kê những gì các bản sao off-site chứa. Container và VM trở lại dưới dạng tệp thuần trong một thư mục dưới **Chỉ có tệp mới khôi phục được**, vì định nghĩa của chúng nằm cạnh kho cục bộ và trong bản tự sao lưu, mà một bản sao off-site thì không chứa cái nào.
 
 !!! tip "Di chuyển theo kế hoạch so với thảm họa"
     Trình hướng dẫn khẩn cấp khôi phục cài đặt riêng của BombVault từ một bản sao lưu. Với một lần chuyển sang máy mới *có kế hoạch*, bạn có thể thay vào đó mang cấu hình sang trực tiếp bằng thẻ **Sao lưu tự động** (một tệp JSON di động). Xem [Cấu hình](configuration.md#portable-settings-export-and-import).
 
 ### Từ thư mục sao lưu cũ {#restore-from-another-bombvault-repo}
 
-**Từ thư mục sao lưu cũ** dưới **Nguồn khác** trên trang Khôi phục mở kho của một phiên bản BombVault *khác* (một share đã gắn dưới `/mnt`, hoặc một địa chỉ từ xa) bằng bộ khôi phục của phiên bản đó, mật khẩu đăng nhập của nó hoặc `APP_KEY` nhập tay, trong một phiên chỉ đọc dùng một lần. Duyệt các container, VM, bộ thư mục và tập dữ liệu ZFS lưu ở đó, chọn một bản sao lưu và khôi phục nó, và đối tượng được khôi phục trở thành một container, VM hoặc bộ thư mục cục bộ bình thường. Không bao giờ có gì được ghi vào kho kia, và cài đặt sao lưu của riêng bạn không bị đụng tới (phiên sống trong bộ nhớ và tự hết hạn). Chuyển một container từ máy chủ A sang máy chủ B không có nghĩa là trỏ lại cài đặt của bạn rồi hoàn lại sau. Cửa sổ này dùng một lần: nó mở một phiên, khôi phục những gì bạn chọn và quên phiên bản kia. Nếu bạn muốn một sắp xếp lâu dài, trong đó máy này kéo bản sao lưu của phiên bản khác vào kho của chính mình theo lịch, đó là vai trò **Bên kéo** trên trang Phiên bản.
+**Từ thư mục sao lưu cũ** dưới **Nguồn khác** trên trang Khôi phục mở kho của một phiên bản BombVault *khác* (một share đã gắn dưới `/mnt`, hoặc một địa chỉ từ xa) bằng mật khẩu đăng nhập của phiên bản đó hoặc bộ khôi phục của nó, trong một phiên chỉ đọc dùng một lần. Duyệt các container, VM, bộ thư mục và tập dữ liệu ZFS lưu ở đó, chọn một bản sao lưu và khôi phục nó, và đối tượng được khôi phục trở thành một container, VM hoặc bộ thư mục cục bộ bình thường. Không bao giờ có gì được ghi vào kho kia, và cài đặt sao lưu của riêng bạn không bị đụng tới (phiên sống trong bộ nhớ và tự hết hạn). Chuyển một container từ máy chủ A sang máy chủ B không có nghĩa là trỏ lại cài đặt của bạn rồi hoàn lại sau. Cửa sổ này dùng một lần: nó mở một phiên, khôi phục những gì bạn chọn và quên phiên bản kia. Nếu bạn muốn một sắp xếp lâu dài, trong đó máy này kéo bản sao lưu của phiên bản khác vào kho của chính mình theo lịch, đó là vai trò **Bên kéo** trên trang Phiên bản.
 
 ### Những gì máy chủ này đã kéo về {#restore-what-was-fetched}
 
@@ -626,11 +634,11 @@ Bên giữ khóa là một phiên bản trong nhóm của bạn giữ một bả
 2. Máy chủ này hiển thị **Mã mở bản gửi** một lần: hai mươi chữ cái và chữ số trong bốn nhóm năm. Hãy ghi lại và xác nhận bằng **Tôi đã ghi lại mã**. Máy chủ này không lưu mã, chỉ lưu những gì cần để niêm phong một bản gửi cho nó.
 3. Bên giữ khóa giờ giữ bản gửi, và máy chủ này làm mới nó khi bộ khôi phục đổi. **Bản gửi khóa** trên thẻ của phiên bản này liệt kê **Bản gửi của máy chủ này** cùng từng bên giữ khóa và trạng thái của nó, và **Các bản gửi máy chủ này đang giữ** cho những bên khác. **Tạo mã mới** thay mã. Mỗi bên giữ khóa chuyển sang mã mới khi nhận bản gửi mới.
 
-Vào ngày đó bạn cần ba thứ: mười hai từ của nhóm, mã mở bản gửi, và quyền vào giao diện của bên giữ khóa, nơi ai đó phải nhấn **Cho phép**. Trong Trình hướng dẫn khẩn cấp chọn **Qua nhóm**, chọn bản gửi, xin nó và gõ mã mở bản gửi. Mã được dùng trên máy chủ mới và không gửi cho bên giữ khóa. Trên bên giữ khóa, yêu cầu hiện dưới **Bản gửi khóa** cùng ai xin, phiên bản đó đã từng được thấy ở đó chưa và đã xin bao nhiêu lần. **Cho phép** trao bản niêm phong, và việc cho phép cần mật khẩu đăng nhập. Bản cài mới có 30 phút để lấy nó sau khi Cho phép, một yêu cầu không ai trả lời hết hạn sau một ngày, và một phiên bản xin quá thường xuyên phải chờ một giờ.
+Vào ngày đó bạn cần ba thứ: mười hai từ của nhóm, mã mở bản gửi, và quyền vào giao diện của bên giữ khóa, nơi ai đó phải nhấn **Cho phép**. Trong Trình hướng dẫn khẩn cấp chọn **Hỏi nhóm của tôi**, chọn bản gửi, xin nó và gõ mã mở bản gửi. Mã được dùng trên máy chủ mới và không gửi cho bên giữ khóa. Trên bên giữ khóa, yêu cầu hiện dưới **Bản gửi khóa** cùng ai xin, phiên bản đó đã từng được thấy ở đó chưa và đã xin bao nhiêu lần. **Cho phép** trao bản niêm phong, và việc cho phép cần mật khẩu đăng nhập. Bản cài mới có 30 phút để lấy nó sau khi Cho phép, một yêu cầu không ai trả lời hết hạn sau một ngày, và một phiên bản xin quá thường xuyên phải chờ một giờ.
 
 Bản gửi cũng mang theo khóa của từng [node](nodes.md) của máy chủ này, vì bộ khôi phục có chúng. Với mã, một bên giữ khóa có thể mở kho của các node đó, nhưng không bao giờ ra lệnh được cho node, vì việc đó cần chữ ký của máy chủ này.
 
-Không có mã thì không ai mở được bản đó, kể cả bên giữ khóa. Nếu mất mã, hãy tạo mã mới khi máy chủ này còn chạy. Nếu máy chủ đã mất, bộ khôi phục, mật khẩu đăng nhập và APP_KEY nhập tay vẫn dùng được. Bên giữ khóa có thể xóa một bản gửi bất cứ lúc nào, và chủ sở hữu khi đó phải xin lại.
+Không có mã thì không ai mở được bản đó, kể cả bên giữ khóa. Nếu mất mã, hãy tạo mã mới khi máy chủ này còn chạy. Nếu máy chủ đã mất, mật khẩu đăng nhập và bộ khôi phục vẫn dùng được. Bên giữ khóa có thể xóa một bản gửi bất cứ lúc nào, và chủ sở hữu khi đó phải xin lại.
 
 ## Bộ khôi phục {#recovery-kit}
 

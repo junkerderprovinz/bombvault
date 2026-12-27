@@ -151,7 +151,7 @@ BombVault 不需要任何设置就能启动。首次启动时它会生成一个 
 ![入门步骤卡片和它的三个步骤，第二步已展开。](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![入门步骤卡片和它的三个步骤，第二步已展开。](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-以前用过 BombVault？欢迎页上的**我已有备份**会打开**应急向导**，它可以找回丢失服务器的设置、容器、虚拟机和文件夹。参见[异地与恢复](offsite-recovery.md#emergency)。
+以前用过 BombVault？欢迎页上的**我已经有备份了**会打开**应急向导**，它可以找回丢失服务器的设置、容器、虚拟机和文件夹。参见[异地与恢复](offsite-recovery.md#emergency)。
 
 !!! tip "可选：设定备份顺序"
     如果有些容器应该总是先于其他容器备份（例如数据库先于使用它的应用），请打开**设置、计划**下的**顺序**卡片，把它们拖成你想要的顺序。计划运行和全部备份随后都会遵循这个顺序。没有排序的条目按逾期最久的优先备份。

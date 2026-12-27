@@ -130,7 +130,7 @@ Một cơ sở dữ liệu chỉ có bản kết xuất cơ sở dữ liệu mà
 
 ## Nguồn khác {#other-sources}
 
-- **Từ thư mục sao lưu cũ** mở kho của một BombVault khác không còn chạy, trên một đĩa hoặc tại một đích sao lưu ngoài site, bằng bộ khôi phục của nó, mật khẩu đăng nhập của nó hoặc `APP_KEY` gõ vào. Phiên này chỉ đọc và chỉ tồn tại trong bộ nhớ. Xem [Từ thư mục sao lưu cũ](offsite-recovery.md#restore-from-another-bombvault-repo).
+- **Từ thư mục sao lưu cũ** mở kho của một BombVault khác không còn chạy, trên một đĩa hoặc tại một đích sao lưu ngoài site, bằng mật khẩu đăng nhập hoặc bộ khôi phục của nó. Phiên này chỉ đọc và chỉ tồn tại trong bộ nhớ. Xem [Từ thư mục sao lưu cũ](offsite-recovery.md#restore-from-another-bombvault-repo).
 - **Nhập từ plugin Appdata.Backup** đọc thư mục sao lưu của plugin. Mỗi tệp lưu trữ container trở thành một điểm khôi phục của container đó, có ngày là lúc plugin tạo ra nó. Các tệp lưu trữ đã nhập trước đó sẽ bị bỏ qua, và bản thân các tệp lưu trữ chỉ được đọc. Container cần một bản sao lưu trong BombVault trước, để việc khôi phục có định nghĩa của nó. Chính sách lưu giữ để yên các điểm khôi phục đã nhập, nên hãy tự xóa một điểm khi bạn không còn cần nó.
 - **Tác vụ từ Duplicati, Duplicacy hoặc Borg** chuyển các tác vụ sao lưu của các công cụ này thành bộ thư mục. Nó chỉ đọc cài đặt của chúng. Các bản sao lưu cũ vẫn ở lại với công cụ cũ, và BombVault bắt đầu bằng một bản sao lưu đầu tiên của riêng mình. Bạn không cần cài công cụ nào trong số này ở đây.
     - **Từ Duplicati**: trong Duplicati, xuất từng tác vụ ra một tệp không có mật khẩu, rồi chọn các tệp `.json`. Bản xuất có kèm mật khẩu sẽ mang theo cả thông tin đăng nhập của đích sao lưu.

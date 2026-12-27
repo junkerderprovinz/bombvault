@@ -82,7 +82,7 @@ Kortet **Kryptering**:
 
 - Om adgangskoden krypterer det, BombVault selv gemmer, og de gendannelseskoder, der åbner det på en anden maskine. Se [Én adgangskode til det hele](configuration.md#one-password).
 - **Kryptér sikkerhedskopier**, slået til som standard.
-- **Åbn sikkerhedskopier med din adgangskode**, slået til som standard: efter et totalt tab er din adgangskode nok til at få fat i sikkerhedskopierne. Kortet siger, hvilke destinationer der stadig venter på den. Se [Åbn sikkerhedskopierne med adgangskoden](configuration.md#password-opens-backups).
+- **Din adgangskode åbner også sikkerhedskopierne**, så efter et totalt tab er den alt, du behøver. Venter en destination stadig på den, nævner kortet den. Se [Åbn sikkerhedskopierne med adgangskoden](configuration.md#password-opens-backups).
 - **Gendannelseskit**: **Åbn** fører til **Indstillinger, Gendannelse**, hvor du downloader det.
 
 Flere ting kræver en loginadgangskode, for eksempel gendannelseskittet og nøgledepoter. Se [Sikkerhedsmodel](configuration.md#security-model).

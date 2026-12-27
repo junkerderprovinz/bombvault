@@ -82,7 +82,7 @@ O cartão **Encriptação**:
 
 - Se a palavra-passe encripta o que o próprio BombVault guarda, e os códigos de recuperação que o abrem noutra máquina. Vê [Uma palavra-passe para tudo](configuration.md#one-password).
 - **Encriptar backups**, ligado por predefinição.
-- **Abrir os backups com a tua palavra-passe**, ligado por predefinição: depois de uma perda total, a tua palavra-passe basta para chegares aos backups. O cartão diz que destinos ainda estão à espera dela. Vê [Abrir os backups com a palavra-passe](configuration.md#password-opens-backups).
+- **A tua palavra-passe também abre os backups**, por isso depois de uma perda total não precisas de mais nada. Se um destino ainda estiver à espera dela, o cartão indica qual é. Vê [Abrir os backups com a palavra-passe](configuration.md#password-opens-backups).
 - **Kit de recuperação**: **Abrir** leva a **Definições, Restauro**, onde o descarregas.
 
 Várias coisas precisam de uma palavra-passe de acesso, como o kit de recuperação e os depósitos de chaves. Vê [Modelo de segurança](configuration.md#security-model).

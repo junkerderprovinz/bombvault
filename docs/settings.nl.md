@@ -82,7 +82,7 @@ De kaart **Versleuteling**:
 
 - Of het wachtwoord versleutelt wat BombVault zelf bewaart, en de herstelcodes die het op een andere machine openen. Zie [Eén wachtwoord voor alles](configuration.md#one-password).
 - **Back-ups versleutelen**, standaard aan.
-- **Back-ups openen met je wachtwoord**, standaard aan: na een totaal verlies is je wachtwoord genoeg om bij de back-ups te komen. De kaart zegt welke bestemmingen er nog op wachten. Zie [Back-ups openen met het wachtwoord](configuration.md#password-opens-backups).
+- **Je wachtwoord opent ook de back-ups**, dus na een totaal verlies heb je verder niets nodig. Wacht een bestemming er nog op, dan noemt de kaart haar. Zie [Back-ups openen met het wachtwoord](configuration.md#password-opens-backups).
 - **Herstelkit**: **Openen** brengt je naar **Instellingen, Herstel**, waar je hem downloadt.
 
 Een aantal dingen vraagt om een inlogwachtwoord, zoals de herstelkit en bewaarkopieën van de sleutel. Zie [Beveiligingsmodel](configuration.md#security-model).

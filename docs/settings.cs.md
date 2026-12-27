@@ -82,7 +82,7 @@ Karta **Šifrování**:
 
 - Jestli heslo šifruje to, co si ukládá sám BombVault, a záchranné kódy, které to otevřou na jiném stroji. Viz [Jedno heslo na všechno](configuration.md#one-password).
 - **Šifrovat zálohy**, ve výchozím stavu zapnuto.
-- **Otevírat zálohy tvým heslem**, ve výchozím stavu zapnuto: po úplné ztrátě se k zálohám dostaneš jen se svým heslem. Karta říká, které cíle na něj ještě čekají. Viz [Otevírání záloh heslem](configuration.md#password-opens-backups).
+- **Tvoje heslo otevře i zálohy**, takže po úplné ztrátě stačí jen ono. Pokud na něj některý cíl ještě čeká, karta ho pojmenuje. Viz [Otevírání záloh heslem](configuration.md#password-opens-backups).
 - **Sada pro obnovu**: **Otevřít** vede do **Nastavení, Obnova**, kde si ji stáhneš.
 
 Několik věcí vyžaduje přihlašovací heslo, například sada pro obnovu a uložení klíčů u strážce. Viz [Bezpečnostní model](configuration.md#security-model).

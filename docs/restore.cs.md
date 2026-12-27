@@ -130,7 +130,7 @@ Databáze, která má jen výpisy databáze a žádnou zálohu souborů a její�
 
 ## Další zdroje {#other-sources}
 
-- **Ze staré složky se zálohami** otevře repozitář jiného BombVaultu, který už neběží, na disku nebo v cíli mimo lokalitu, s jeho sadou pro obnovu, přihlašovacím heslem nebo napsaným `APP_KEY`. Relace je jen pro čtení a žije jen v paměti. Viz [Ze staré složky se zálohami](offsite-recovery.md#restore-from-another-bombvault-repo).
+- **Ze staré složky se zálohami** otevře repozitář jiného BombVaultu, který už neběží, na disku nebo v cíli mimo lokalitu, s jeho přihlašovacím heslem nebo sadou pro obnovu. Relace je jen pro čtení a žije jen v paměti. Viz [Ze staré složky se zálohami](offsite-recovery.md#restore-from-another-bombvault-repo).
 - **Import z pluginu Appdata.Backup** čte složku záloh pluginu. Každý archiv kontejneru se stane bodem obnovy svého kontejneru, datovaným podle toho, kdy ho plugin vytvořil. Dříve importované archivy se přeskočí a samotné archivy se jen čtou. Kontejner potřebuje v BombVaultu nejdřív jednu zálohu, aby měla obnova jeho definici. Uchovávání importované body obnovy nechává na pokoji, takže jeden smaž sám, až ho nebudeš potřebovat.
 - Sekce **Úlohy z Duplicati, Duplicacy nebo Borg** převede zálohovací úlohy těchto nástrojů na sady složek. Čte přitom jen jejich nastavení. Staré zálohy zůstávají u starého nástroje a BombVault začne vlastní první zálohou. Žádný z nástrojů tu nemusí být nainstalovaný.
     - **Z Duplicati**: v Duplicati exportuj každou úlohu do souboru bez hesla a vyber soubory `.json`. Export, který obsahuje hesla, přenese i přihlašovací údaje k cíli.

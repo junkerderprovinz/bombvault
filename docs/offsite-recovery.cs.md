@@ -376,7 +376,7 @@ Samotná slova nikoho dovnitř nepustí. Nová instance nebo telefon je v kartě
 
 **Položky z doby před párováním.** Instance přidané tokenem flotily a přijaté repozitáře a zdroje stahování nastavené pomocí APP_KEY druhé instance po aktualizaci zůstávají a jsou označené **Spárovat znovu**. Fungují dál: při prvním startu BombVault nahradí každý uložený APP_KEY heslem resticu, které z něj odvodí. Spáruj obě instance, pak položku uprav a vyber její instanci. Do té doby takové položky stojí v kartě **Bez instance** na stránce Instance.
 
-Jediné místo, které ještě bere přihlašovací heslo nebo APP_KEY druhé instance ručně, je [Ze staré složky se zálohami](#restore-from-another-bombvault-repo), pro případ, že druhá instance zmizela a ve skupině odpovědět nemůže.
+Jediné místo, které ještě bere přihlašovací heslo druhé instance ručně, je [Ze staré složky se zálohami](#restore-from-another-bombvault-repo), pro případ, že druhá instance zmizela a ve skupině odpovědět nemůže.
 
 ## Další aplikace ve skupině {#fortress}
 
@@ -569,45 +569,53 @@ Funguje i rest-server, který provozuješ ručně: přidej ho přes **Přidat c�
 
 ## Nouzový průvodce {#emergency}
 
-**Nouzový průvodce** vrátí server, který je pryč nebo byl nastaven znovu. Začíná na stránce **Obnova** pod **Nouze** a z **Už mám zálohy** na uvítací stránce nové instalace. Běží ve čtyřech krocích: **Přístup**, **Nastavení**, **Výběr** a **Obnova**.
+**Nouzový průvodce** vrátí server, který je pryč nebo byl nastaven znovu. Začíná na stránce **Obnova** pod **Nouze** a z **Zálohy už mám** na uvítací stránce nové instalace. Má dva kroky, **Otevřít** a **Obnovit**.
 
-1. **Přístup.** Ukaž BombVaultu klíč starých záloh, jedním ze tří způsobů:
-    - **Nahrát sadu pro obnovu**: soubor, který jsi stáhl při nastavení. Drží klíč i každý cíl a BombVault z něj doplní zbytek. Sada zapečetěná pomocí age se zeptá na identitu, pro kterou byla zapečetěna. Použije se jednou a neukládá se.
-    - **Přes skupinu**: instance tvé skupiny drží klíč jako úschovu. Potřebuješ dvanáct slov skupiny, svůj kód úschovy a někoho u té instance. Viz [Strážce klíče](#key-keeper).
-    - **Zadat heslo nebo klíč**: přihlašovací heslo starého serveru nebo jeho `APP_KEY` a kde jsou jeho zálohy. Heslo funguje, pokud na tom serveru [otevíralo zálohy](configuration.md#password-opens-backups).
+1. **Otevřít.** Zadej **Heslo starého serveru**, pod **Kde jsou zálohy?** řekni, kde leží, a stiskni **Otevřít**. U disku nebo sdílené složky stačí uvést disk, protože BombVault hledá až pět složek do hloubky. Vzdálená adresa potřebuje i přihlašovací údaje. Heslo funguje u každého cíle, který pro něj má [klíč](configuration.md#password-opens-backups).
 
-    BombVault pak vyzkouší klíč na každém cíli a u každého řekne, zda je čitelný, nenalezený, zamčený jiným klíčem, nedosažitelný nebo mu stále chybí přihlášení. Zatím se nic neuložilo a klíč zůstává v paměti omezenou dobu. **Převzít klíč** způsobí, že tento server odteď zapisuje zálohy tímto klíčem. **Vrátit převzetí** se vrátí k vlastnímu klíči, dokud neproběhne první záloha. Server, který už má vlastní zálohy, převzetí odmítne a odkáže na [Ze staré složky se zálohami](#restore-from-another-bombvault-repo). **Uložit přihlašovací údaje** uloží přihlášení, která sada nese pro vzdálené cíle, a zeptá se, než nahradí přihlášení, která tento server už má.
-2. **Nastavení.** **Vrátit nastavení** obnoví vlastní nastavení BombVaultu z nejnovější autozálohy: cíle, přihlašovací údaje, plány a pravidla. BombVault se pro jejich použití restartuje, přes Docker socket, takže se živá databáze nastavení nikdy nepřepíše pod otevřeným handlem, a průvodce poté pokračuje sám. Přihlášení tohoto serveru zůstává: dál se přihlašuješ heslem, které používáš teď. Tajemství, která starý server uložený měl a nelze je převzít, jsou vypsána, abys je mohl zadat znovu. Obnova ukončí všechny relace a odstraní passkeys, takže je potom nastav znovu.
-3. **Výběr.** BombVault projde tvé zálohy a vypíše kontejnery, VM, sady složek a datové sady ZFS, které najde. Nejnovější snapshot je všude předvybraný. Co tento server ještě má, začíná vypnuté, protože by to obnova nahradila. Sady složek po opětovném sestavení už nevědí, odkud pocházely, takže jdou do složky, kterou vybereš.
-4. **Obnova.** Všechno vybrané se vrátí najednou, nechané zastavené, pokud chceš každý kontejner a VM spustit sám, což je po úplné ztrátě nejbezpečnější. Potom stáhni novou sadu pro obnovu: stará patří předchozí instalaci.
+    Dovnitř vedou ještě dvě další cesty:
+
+    - **Mám sadu pro obnovu** vezme soubor, který jsi stáhl při nastavení. Je v něm klíč, každý cíl a přihlašovací údaje k nim. Sada zapečetěná pomocí age se zeptá na identitu, pro kterou byla zapečetěna, použije ji jednou a neuloží ji.
+    - **Zeptat se mé skupiny** získá klíč od instance tvé skupiny, která ho má v úschově. Potřebuješ dvanáct slov skupiny, svůj kód úschovy a někoho u té instance. Viz [Strážce klíče](#key-keeper).
+
+    Zbytek proběhne sám. Tento server převezme klíč starého serveru, aby jeho nové zálohy zapadly ke starým, a uloží přihlašovací údaje ze sady. Pak vrátí nastavení z nejnovější autozálohy, tedy cíle, přihlašovací údaje, plány a pravidla, a přes Docker socket se restartuje, aby začala platit. Po restartu průvodce pokračuje. Dál se přihlašuješ heslem, které na tomto serveru používáš teď. Obnova ukončí všechny relace a odstraní passkeys, takže je potom nastav znovu.
+2. **Obnovit.** BombVault projde tvé zálohy a vypíše kontejnery, VM a sady složek, které najde. Kontejnery a VM, které na tomto serveru chybějí, jsou rovnou zapnuté a všechny sady složek také. Co tento server ještě má, je vypnuté, protože by to obnova nahradila. Sady složek po opětovném sestavení už nevědí, odkud pocházely, takže každá jde do vlastní složky uvnitř složky pro obnovu a ty můžeš vybrat jinou. **Poté nechat zastavené** je zapnuté, což je po úplné ztrátě nejbezpečnější: každý kontejner a VM spustíš sám. Potom stáhni novou sadu pro obnovu, protože stará patří předchozí instalaci.
+
+Průvodce se zastaví, jen když tě potřebuje:
+
+- **Některý cíl se neotevřel.** Průvodce řekne proč: nenalezen, zamčený jiným klíčem nebo nedosažitelný. Naprav to a stiskni **Zkusit znovu**, nebo pokračuj bez něj.
+- **Chybějí přihlašovací údaje.** Zadej je a stiskni **Zkusit znovu**.
+- **Tento server už je nastavený.** Staré nastavení by nahradilo jeho vlastní, proto se průvodce nejdřív zeptá. Zeptá se i předtím, než přihlašovací údaje ze sady nahradí ty, které tento server má.
+- **Tento server má vlastní zálohy.** S jiným klíčem by je už nepřečetl, proto převzetí odmítne a odkáže na [Ze staré složky se zálohami](#restore-from-another-bombvault-repo).
+
+Dokud neproběhne první záloha, nabídne okno při zavření **Vrátit převzetí**, které se vrátí k vlastnímu klíči tohoto serveru. Tajemství starého serveru, která se nepodařilo převzít, jsou vypsána ve druhém kroku, abys je mohl zadat znovu. Datové sady ZFS se vrátí vypnuté a obnovíš je na stránce **Obnova**, až je zkontroluješ.
 
 Sdílený repozitář ze sady se mezi místy ukáže jako **Sdílený repozitář na serveru** a jméno serveru, který je jeho vlastníkem, a průvodce tam vypíše jen vlastní zálohy tohoto serveru. Viz [Po havárii](#shared-emergency).
 
-![Nouzový průvodce v prvním kroku, se třemi cestami dovnitř.](assets/screenshots/offsite/emergency-dark.png#only-dark)
-![Nouzový průvodce v prvním kroku, se třemi cestami dovnitř.](assets/screenshots/offsite/emergency-light.png#only-light)
+![Nouzový průvodce v prvním kroku, ptá se na heslo starého serveru a na místo jeho záloh.](assets/screenshots/offsite/emergency-dark.png#only-dark)
+![Nouzový průvodce v prvním kroku, ptá se na heslo starého serveru a na místo jeho záloh.](assets/screenshots/offsite/emergency-light.png#only-light)
 
 ### Příklad: nový server ze sady pro obnovu {#example-emergency}
 
-Server TOWER zemřel i s disky. Držel 23 kontejnerů a 2 VM a kopíroval je i s autozálohou na Backblaze B2. Máš `bombvault-recovery-kit.md` ze správce hesel a novou krabici s Unraidem. Jeho starý `APP_KEY` je pryč a nepotřebuješ ho.
+Server TOWER zemřel i s disky. Držel 23 kontejnerů a 2 VM a kopíroval je i s autozálohou na Backblaze B2. Máš `bombvault-recovery-kit.md` ze správce hesel a novou krabici s Unraidem.
 
-1. **Nainstaluj BombVault** na novou krabici jako při jakékoli nové instalaci. Vytvoří si nový klíč sám. Nastav spojení pro VM v **Nastavení, Integrace, SSH k hostiteli**, pokud chceš VM zpět, protože obnova VM ho potřebuje.
-2. **Spusť průvodce.** Na **Vítej v BombVaultu** zvol **Už mám zálohy**. Otevře průvodce na stránce Obnova.
-3. **Přístup.** Zvol **Nahrát sadu pro obnovu** a pusť soubor. BombVault vyzkouší její klíč na každém cíli a řekne například **Sada pro obnovu přečtena. Její klíč otevírá 0 z 2 cílů.** Místní složka říká **nenalezeno**, protože disk zemřel, a Backblaze B2 říká **chybí přihlašovací údaje**.
-4. **Uložit přihlašovací údaje.** Sada nese přihlášení každého cíle. Stiskni **Uložit přihlašovací údaje** a cíle se vyzkouší znovu, takže Backblaze B2 teď říká **čitelný**. Sada zapsaná před verzí 10.5 obsahuje jen výchozí přihlašovací údaje. Kde cíl stále říká **chybí přihlašovací údaje**, zadej jeho přihlašovací údaje pod **Zadat chybějící přihlašovací údaje** a stiskni **Zkusit cíle znovu**.
-5. **Převzít klíč.** Tento server teď zapisuje zálohy starým klíčem, takže nové zálohy zapadnou k starým. Svůj vlastní `APP_KEY` si ponechává. **Vrátit převzetí** funguje, dokud neproběhne první záloha.
-6. **Nastavení.** Krok se otevře na místě, kde klíč autozálohu našel, tady na B2, s vyplněnou adresou. Zvol **Vrátit nastavení**, které odtud přečte nejnovější autozálohu. BombVault se pro její použití restartuje a průvodce pokračuje sám. Tvé cíle, plány a pravidla jsou zpět a dál se přihlašuješ heslem tohoto serveru. Zadej znovu tajemství, která průvodce vypíše, například nastavení oznámení.
-7. **Výběr.** **Kde jsou zálohy?** se otevře na kopiích mimo lokalitu, když nic místního nezbylo. BombVault přečte každý cíl, takže mrtvý cíl neskryje ostatní, vypíše 23 kontejnerů a 2 VM a každý obnoví z cíle, který drží jeho nejnovější snapshot.
-8. **Obnova.** Zapni **Poté nechat zastavené**, což je po úplné ztrátě nejbezpečnější, a spusť. **Co se stane** říká, co se vrátí. Řádek s výsledkem říká například **25 obnoveno, 0 selhalo. Spusť je pod Zálohy, až bude třeba.**
-9. **Dokončení.** Spusť nejdřív databáze, pak aplikace, které je používají. Otevři **Nastavení, Obnova** a stáhni novou sadu pro obnovu, protože stará patří předchozí instalaci. Zkontroluj **Vyžaduje pozornost** v Přehledu a spusť **Zálohovat vše nyní**, jakmile všechno funguje.
+1. **Nainstaluj BombVault** na novou krabici jako při jakékoli nové instalaci. Nastav spojení pro VM v **Nastavení, Integrace, SSH k hostiteli**, pokud chceš VM zpět, protože obnova VM ho potřebuje.
+2. **Spusť průvodce.** Na **Vítej v BombVaultu** zvol **Zálohy už mám**.
+3. **Ukaž sadu.** Zvol **Mám sadu pro obnovu** a pusť soubor. BombVault uloží přihlašovací údaje ze sady a vyzkouší každý cíl. Místní složka se neotevřela, protože disk zemřel, takže se průvodce zastaví a řekne to. Backblaze B2 je otevřený, stiskni tedy **Pokračovat**.
+4. **Počkej na restart.** Tento server převezme starý klíč, vrátí nastavení z B2 a restartuje se. Tvé cíle, plány a pravidla jsou zpět.
+5. **Obnov všechno.** Seznam ukazuje 23 kontejnerů a 2 VM, všechny zapnuté, a každý přijde z cíle, který drží jeho nejnovější snapshot. Stiskni **Obnovit**. Řádek s výsledkem říká například **25 obnoveno, 0 selhalo. Podle potřeby je spusť v části Zálohy.**
+6. **Dokonči to.** Stáhni novou sadu pro obnovu a stiskni **Hotovo**. Spusť nejdřív databáze, pak aplikace, které je používají. Zkontroluj **Vyžaduje pozornost** v Přehledu, zadej tajemství, která průvodce vypsal, a spusť **Zálohovat vše nyní**, jakmile všechno funguje.
 
-Pokud chybí i autozáloha, krok se otevře na **Přeskočit: nemám autozálohu** a řekne to. Cíle pak pocházejí jen ze sady, plány a pravidla nastavíš znovu a kopie mimo lokalitu čekají, dokud jejich zálohy nepřevezmeš jako vlastní zálohy tohoto serveru, viz [Po opětovném sestavení](#after-a-rebuild). **Výběr** pořád vypíše, co drží kopie mimo lokalitu. Sady složek jdou do složky, kterou vybereš. Kontejnery a VM se vrátí jako obyčejné soubory ve složce pod **Vrátit lze jen soubory**, protože jejich definice žijí vedle místního repozitáře a v autozáloze a kopie mimo lokalitu nedrží ani jedno.
+Pokud si pamatuješ přihlašovací heslo serveru TOWER, sadu nepotřebuješ: zadej ho v prvním kroku a doplň adresu a přihlašovací údaje bucketu B2.
+
+Pokud chybí i autozáloha, nastavení se nevrátí a druhý krok to řekne. Cíle pak pocházejí ze sady nebo z místa, které jsi zadal, plány a pravidla nastavíš znovu a kopie mimo lokalitu čekají, dokud jejich zálohy nepřevezmeš jako vlastní zálohy tohoto serveru, viz [Po opětovném sestavení](#after-a-rebuild). Druhý krok pořád vypíše, co drží kopie mimo lokalitu. Kontejnery a VM se vrátí jako obyčejné soubory ve složce pod **Vrátit lze jen soubory**, protože jejich definice žijí vedle místního repozitáře a v autozáloze a kopie mimo lokalitu nedrží ani jedno.
 
 !!! tip "Plánovaná migrace versus katastrofa"
     Nouzový průvodce obnovuje vlastní nastavení BombVaultu ze zálohy. Pro *plánované* stěhování na novou krabici můžeš místo toho přenést konfiguraci přímo kartou **Automatické zálohy** (přenosný soubor JSON). Viz [Konfigurace](configuration.md#portable-settings-export-and-import).
 
 ### Ze staré složky se zálohami {#restore-from-another-bombvault-repo}
 
-**Ze staré složky se zálohami** pod **Další zdroje** na stránce Obnova otevře repozitář *jiné* instance BombVaultu (sdílenou složku připojenou pod `/mnt` nebo vzdálenou adresu) pomocí sady pro obnovu té instance, jejího přihlašovacího hesla nebo jejího napsaného `APP_KEY`, v jednorázové relaci jen pro čtení. Prohlédni si kontejnery, VM, sady složek a datové sady ZFS, které tam jsou uložené, vyber snapshot a obnov ho a obnovený objekt se stane normálním místním kontejnerem, VM nebo sadou složek. Do druhého repozitáře se nikdy nic nezapisuje a tvá vlastní nastavení záloh zůstanou nedotčená (relace žije v paměti a sama vyprší). Přesun kontejneru ze serveru A na server B neznamená přenastavovat své nastavení a pak je vracet zpět. Toto okno je jednorázové: otevře relaci, obnoví, co vybereš, a druhou instanci zapomene. Pokud místo toho chceš trvalé uspořádání, kde tato krabice stahuje snapshoty jiné instance do vlastního repozitáře podle plánu, to je role **Stahovač** na stránce Instance.
+**Ze staré složky se zálohami** pod **Další zdroje** na stránce Obnova otevře repozitář *jiné* instance BombVaultu (sdílenou složku připojenou pod `/mnt` nebo vzdálenou adresu) pomocí přihlašovacího hesla té instance nebo její sady pro obnovu, v jednorázové relaci jen pro čtení. Prohlédni si kontejnery, VM, sady složek a datové sady ZFS, které tam jsou uložené, vyber snapshot a obnov ho a obnovený objekt se stane normálním místním kontejnerem, VM nebo sadou složek. Do druhého repozitáře se nikdy nic nezapisuje a tvá vlastní nastavení záloh zůstanou nedotčená (relace žije v paměti a sama vyprší). Přesun kontejneru ze serveru A na server B neznamená přenastavovat své nastavení a pak je vracet zpět. Toto okno je jednorázové: otevře relaci, obnoví, co vybereš, a druhou instanci zapomene. Pokud místo toho chceš trvalé uspořádání, kde tato krabice stahuje snapshoty jiné instance do vlastního repozitáře podle plánu, to je role **Stahovač** na stránce Instance.
 
 ### Co tento server stáhl {#restore-what-was-fetched}
 
@@ -626,11 +634,11 @@ Strážce klíče je instance tvé skupiny, která drží zapečetěnou kopii sa
 2. Tento server jednou ukáže **Kód úschovy**: dvacet písmen a číslic ve čtyřech skupinách po pěti. Zapiš si ho a potvrď **Kód je zapsaný**. Tento server kód neukládá, jen to, co potřebuje k zapečetění úschovy pro něj.
 3. Strážce nyní drží úschovu a tento server ji obnovuje, když se sada změní. **Úschova klíče** na kartě této instance vypisuje **Úschova tohoto serveru** s každým strážcem a jeho stavem a **Úschovy, které tento server uchovává** pro ostatní. **Vytvořit nový kód** kód nahradí. Každý strážce přejde na nový, jakmile dostane novou úschovu.
 
-V ten den potřebuješ tři věci: dvanáct slov své skupiny, kód úschovy a přístup k rozhraní strážce, kde někdo musí stisknout **Povolit**. V Nouzovém průvodci zvol **Přes skupinu**, vyber úschovu, požádej o ni a zadej kód úschovy. Kód se použije na novém serveru a strážci se neposílá. U strážce se žádost ukáže pod **Úschova klíče** s tím, kdo žádá, zda tam tuto instanci někdy předtím viděli a jak často žádala. **Povolit** vydá zapečetěnou kopii a povolení vyžaduje přihlašovací heslo. Nová instalace má na vyzvednutí po povolení 30 minut, žádost, na kterou nikdo neodpoví, vyprší po dni a instance, která žádá příliš často, musí počkat hodinu.
+V ten den potřebuješ tři věci: dvanáct slov své skupiny, kód úschovy a přístup k rozhraní strážce, kde někdo musí stisknout **Povolit**. V Nouzovém průvodci zvol **Zeptat se mé skupiny**, vyber úschovu, požádej o ni a zadej kód úschovy. Kód se použije na novém serveru a strážci se neposílá. U strážce se žádost ukáže pod **Úschova klíče** s tím, kdo žádá, zda tam tuto instanci někdy předtím viděli a jak často žádala. **Povolit** vydá zapečetěnou kopii a povolení vyžaduje přihlašovací heslo. Nová instalace má na vyzvednutí po povolení 30 minut, žádost, na kterou nikdo neodpoví, vyprší po dni a instance, která žádá příliš často, musí počkat hodinu.
 
 Úschova nese také klíč každého [uzlu](nodes.md) tohoto serveru, protože ho obsahuje sada. S kódem by strážce mohl otevřít jejich repozitáře, ale uzlu nikdy nic nepřikáže, protože k tomu je potřeba podpis tohoto serveru.
 
-Bez kódu kopii nikdo otevřít nemůže, ani strážce. Pokud se kód ztratí, vytvoř nový, dokud tento server ještě běží. Pokud je server už pryč, sada pro obnovu, přihlašovací heslo a napsaný APP_KEY stále fungují. Strážce může úschovu kdykoli smazat a vlastník pak musí požádat znovu.
+Bez kódu kopii nikdo otevřít nemůže, ani strážce. Pokud se kód ztratí, vytvoř nový, dokud tento server ještě běží. Pokud je server už pryč, přihlašovací heslo a sada pro obnovu stále fungují. Strážce může úschovu kdykoli smazat a vlastník pak musí požádat znovu.
 
 ## Sada pro obnovu {#recovery-kit}
 

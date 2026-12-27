@@ -82,7 +82,7 @@ La carte **Chiffrement** :
 
 - Si le mot de passe chiffre ce que BombVault conserve lui-même, et les codes de récupération qui l'ouvrent sur une autre machine. Voir [Un seul mot de passe pour tout](configuration.md#one-password).
 - **Chiffrer les sauvegardes**, activé par défaut.
-- **Ouvrir les sauvegardes avec votre mot de passe**, activé par défaut : après une perte totale, votre mot de passe suffit pour accéder aux sauvegardes. La carte dit quelles destinations l'attendent encore. Voir [Ouvrir les sauvegardes avec le mot de passe](configuration.md#password-opens-backups).
+- **Votre mot de passe ouvre aussi les sauvegardes**, il suffit donc après une perte totale. Si une destination l'attend encore, la carte la nomme. Voir [Ouvrir les sauvegardes avec le mot de passe](configuration.md#password-opens-backups).
 - **Kit de récupération** : **Ouvrir** mène à **Paramètres, Restauration**, où vous le téléchargez.
 
 Plusieurs choses demandent un mot de passe de connexion, comme le kit de récupération et les dépôts de clés. Voir [Modèle de sécurité](configuration.md#security-model).

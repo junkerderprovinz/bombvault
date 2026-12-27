@@ -82,7 +82,7 @@ Karta **Szyfrowanie**:
 
 - Czy hasło szyfruje to, co BombVault sam przechowuje, oraz kody odzyskiwania, które otwierają to na innej maszynie. Zobacz [Jedno hasło do wszystkiego](configuration.md#one-password).
 - **Szyfruj kopie zapasowe**, domyślnie włączone.
-- **Otwieraj kopie zapasowe swoim hasłem**, domyślnie włączone: po całkowitej utracie samo hasło wystarczy, żeby dostać się do kopii. Karta mówi, które miejsca docelowe jeszcze na nie czekają. Zobacz [Otwieranie kopii zapasowych hasłem](configuration.md#password-opens-backups).
+- **Twoje hasło otwiera też kopie zapasowe**, więc po całkowitej utracie wystarczy samo hasło. Jeśli jakieś miejsce docelowe jeszcze na nie czeka, karta je wymienia. Zobacz [Otwieranie kopii zapasowych hasłem](configuration.md#password-opens-backups).
 - **Zestaw odzyskiwania**: **Otwórz** prowadzi do **Ustawienia, Przywracanie**, gdzie go pobierzesz.
 
 Kilka rzeczy wymaga hasła logowania, jak zestaw odzyskiwania i depozyty kluczy. Zobacz [Model bezpieczeństwa](configuration.md#security-model).

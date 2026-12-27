@@ -35,7 +35,7 @@ Lyhyt luettelo siitä, mitä BombVault tekee. Jokainen rivi linkittää sivulle,
 - **Tarkistukset ennen palautusta** ja lista siitä, mitä se muuttaa. [Palautusikkuna](restore.md#window)
 - **Flash ZIP-tiedostona**, ja yksi liitännäinen kerrallaan takaisin käynnissä olevalle flashille. [Mitä palautuu](restore.md#kinds)
 - **ZFS** tietojoukkoon turvatilannevedoksella, kansioon tai uuteen tietojoukkoon ominaisuuksineen. [ZFS-tietojoukot](zfs-datasets.md#restore)
-- **Hätäohjattu toiminto** kadonneelle palvelimelle, palautuspaketilla, ryhmän kautta tai kirjoitetulla salasanalla tai avaimella. [Hätäohjattu toiminto](offsite-recovery.md#emergency)
+- **Hätäohjattu toiminto** kadonneelle palvelimelle, sen salasanalla, palautuspaketilla tai ryhmäsi avulla. [Hätäohjattu toiminto](offsite-recovery.md#emergency)
 - **Vanhasta varmuuskopiokansiosta**, **Tuo Appdata.Backup-liitännäisestä** ja **Tehtävät Duplicatista, Duplicacysta tai Borgista**, joka muuttaa niiden varmuuskopiointitehtävät kansiojoukoiksi. [Muut lähteet](restore.md#other-sources)
 
 ## Tallennus ja ajastus {#storage-scheduling}

@@ -35,7 +35,7 @@ Et kort katalog over hva BombVault gjør. Hver linje lenker til siden som forkla
 - **Sjekker før gjenopprettingen**, og en liste over hva den endrer. [Gjenopprettingsvinduet](restore.md#window)
 - **Flash som ZIP**, og ett programtillegg om gangen tilbake på den kjørende flash-disken. [Hva som kommer tilbake](restore.md#kinds)
 - **ZFS** inn i datasettet med et sikkerhetsøyeblikksbilde, til en mappe eller til et nytt datasett med egenskapene sine. [ZFS-datasett](zfs-datasets.md#restore)
-- **Nødveiviser** for en tapt server, med gjenopprettingssettet, gjennom gruppen eller med det innskrevne passordet eller den innskrevne nøkkelen. [Nødveiviser](offsite-recovery.md#emergency)
+- **Nødveiviser** for en tapt server, med passordet dens, gjenopprettingssettet eller hjelp fra gruppen din. [Nødveiviser](offsite-recovery.md#emergency)
 - **Fra en gammel sikkerhetskopimappe**, **Importer fra Appdata.Backup-programtillegget**, og **Jobber fra Duplicati, Duplicacy eller Borg**, som gjør sikkerhetskopijobbene deres om til mappesett. [Andre kilder](restore.md#other-sources)
 
 ## Lagring og tidsplan {#storage-scheduling}

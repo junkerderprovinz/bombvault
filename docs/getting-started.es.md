@@ -151,7 +151,7 @@ La plantilla también monta por ti el socket de Docker, el flash (`/boot`) y la 
 ![La tarjeta Primeros pasos con sus tres pasos, el segundo abierto.](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![La tarjeta Primeros pasos con sus tres pasos, el segundo abierto.](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-¿Ya usabas BombVault? **Ya tengo copias** en la página de bienvenida abre el **Asistente de emergencia**, que recupera los ajustes, contenedores, VMs y carpetas de un servidor perdido. Consulta [Copias externas y recuperación](offsite-recovery.md#emergency).
+¿Ya usabas BombVault? **Ya tengo copias de seguridad** en la página de bienvenida abre el **Asistente de emergencia**, que recupera los ajustes, contenedores, VMs y carpetas de un servidor perdido. Consulta [Copias externas y recuperación](offsite-recovery.md#emergency).
 
 !!! tip "Opcional: elegir un orden de copia"
     Si algunos contenedores deben copiarse siempre antes que otros (por ejemplo una base de datos antes de la app que la usa), abre la tarjeta **Orden** en **Ajustes, Calendario** y arrástralos a la secuencia que quieras. Las ejecuciones programadas y la copia total la siguen entonces. Lo que dejes sin ordenar se copia empezando por lo más atrasado.

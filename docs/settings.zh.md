@@ -82,7 +82,7 @@ BombVault 把外观保存在服务器上。第一次来的浏览器会接管它�
 
 - 密码是否加密 BombVault 自己保存的内容，以及能在另一台机器上打开这些内容的恢复码。参见[一个密码管全部](configuration.md#one-password)。
 - **加密备份**，默认开启。
-- **用你的密码打开备份**，默认开启：彻底丢失之后，只凭你的密码就能取回备份。卡片会说明哪些存储位置还在等待密码。参见[用密码打开备份](configuration.md#password-opens-backups)。
+- **你的密码也能打开备份**，所以彻底丢失之后，你只需要它。如果还有存储位置在等待密码，卡片会列出它。参见[用密码打开备份](configuration.md#password-opens-backups)。
 - **恢复工具包**：**打开**会带你到 **设置、恢复**，在那里下载。
 
 有些事情需要登录密码，例如恢复工具包和密钥托管。参见[安全模型](configuration.md#security-model)。

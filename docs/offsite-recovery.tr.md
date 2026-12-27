@@ -376,7 +376,7 @@ Kelimeler tek başına kimseyi içeri almaz. Yeni bir örnek ya da telefon, grup
 
 **Eşleştirmeden önceki girdiler.** Bir filo belirteciyle eklenen örnekler ve diğer örneğin APP_KEY'iyle kurulan alınan depolar ve çekme kaynakları güncellemeden sonra kalır ve **Yeniden eşleştir** olarak işaretlenir. Çalışmaya devam ederler: ilk başlangıçta BombVault her saklanan APP_KEY'i ondan türetilen restic parolasıyla değiştirir. Her iki örneği de eşleştir, sonra girdiyi düzenle ve örneğini seç. O zamana kadar bu girdiler Örnekler sayfasındaki **Örneksiz** kartında durur.
 
-Diğer örneğin giriş parolasını ya da APP_KEY'ini hâlâ elle alan tek yer, diğer örneğin gittiği ve bir grupta yanıt veremediği durum için [Eski bir yedek klasöründen](#restore-from-another-bombvault-repo)'dir.
+Diğer örneğin giriş parolasını hâlâ elle alan tek yer, diğer örneğin gittiği ve bir grupta yanıt veremediği durum için [Eski bir yedek klasöründen](#restore-from-another-bombvault-repo)'dir.
 
 ## Gruptaki diğer uygulamalar {#fortress}
 
@@ -569,45 +569,53 @@ Elle çalıştırdığın bir rest-server da çalışır: onu **Hedef ekle** ile
 
 ## Acil durum sihirbazı {#emergency}
 
-**Acil durum sihirbazı** kaybolmuş ya da yeniden kurulmuş bir sunucuyu geri getirir. **Geri yükleme** sayfasında **Acil durum** altında ve yeni bir kurulumun karşılama sayfasındaki **Zaten yedeklerim var**'dan başlar. Dört adımda çalışır: **Erişim**, **Ayarlar**, **Seçim** ve **Geri yükleme**.
+**Acil durum sihirbazı** kaybolmuş ya da yeniden kurulmuş bir sunucuyu geri getirir. **Geri yükleme** sayfasında **Acil durum** altında ve yeni bir kurulumun karşılama sayfasındaki **Zaten yedeklerim var**'dan başlar. İki adımı vardır: **Aç** ve **Geri yükle**.
 
-1. **Erişim.** BombVault'a eski yedeklerin anahtarını üç yoldan biriyle göster:
-    - **Kurtarma kitini yükle**: kurulum sırasında indirdiğin dosya. İçinde anahtar ve her hedef vardır ve BombVault geri kalanını ondan doldurur. age ile mühürlenmiş bir kit, mühürlendiği kimliği ister. Bir kez kullanılır ve saklanmaz.
-    - **Grup üzerinden**: grubundaki bir örnek anahtarı bir emanet olarak tutar. Grubun on iki kelimesine, teslim koduna ve o örnekte birine ihtiyacın var. Bkz. [Anahtar bekçisi](#key-keeper).
-    - **Parolayı ya da anahtarı yaz**: eski sunucunun giriş parolası ya da `APP_KEY`'i ve yedeklerinin nerede olduğu. Parola, o sunucuda [yedekleri açıyorduysa](configuration.md#password-opens-backups) çalışır.
+1. **Aç.** **Eski sunucunun parolası** alanını doldur, **Yedekler nerede?** altında yedeklerin yerini belirt ve **Aç**'a bas. Bir disk ya da paylaşım için diski belirtmek yeter, çünkü BombVault beş klasör derinliğe kadar arar. Uzak bir adres oturum açma bilgilerini de ister. Parola, [kendisi için bir anahtarı](configuration.md#password-opens-backups) olan her hedefte çalışır.
 
-    BombVault sonra anahtarı her hedefte dener ve her biri için okunabilir mi, bulunamadı mı, başka bir anahtarla kilitli mi, ulaşılamıyor mu ya da oturum açması hâlâ eksik mi olduğunu söyler. Henüz hiçbir şey kaydedilmedi ve anahtar sınırlı bir süre bellekte kalır. **Anahtarı devral**, bu sunucunun bundan sonra yedeklerini o anahtarla yazmasını sağlar. **Devralmayı geri al**, ilk yedek çalışana kadar kendi anahtarına döner. Kendi yedekleri olan bir sunucu devralmayı reddeder ve bunun yerine [Eski bir yedek klasöründen](#restore-from-another-bombvault-repo)'e işaret eder. **Oturum bilgilerini kaydet**, kitin uzak hedefler için taşıdığı oturum açma bilgilerini saklar ve bu sunucunun zaten sahip olduğu oturum açma bilgilerini değiştirmeden önce sorar.
-2. **Ayarlar.** **Ayarları geri getir**, BombVault'un kendi ayarlarını en yeni öz yedekten geri yükler: hedefler, oturum açma bilgileri, zamanlamalar ve kurallar. BombVault bunları uygulamak için Docker soketi üzerinden yeniden başlar, böylece canlı ayar veritabanının üzerine açık bir tutamaç varken asla yazılmaz ve sihirbaz sonra kendi kendine sürer. Bu sunucunun girişi kalır: şu an kullandığın parolayla oturum açmaya devam edersin. Eski sunucunun sakladığı ve devralınamayan gizli bilgiler listelenir, böylece onları yeniden girebilirsin. Geri yükleme her oturumu sonlandırır ve geçiş anahtarlarını kaldırır, bu yüzden sonra onları yeniden kur.
-3. **Seçim.** BombVault yedeklerine bakar ve bulduğu konteynerleri, VM'leri, klasör kümelerini ve ZFS veri kümelerini listeler. En yeni anlık görüntü her yerde önceden seçilidir. Bu sunucunun hâlâ sahip olduğu şey kapalı başlar, çünkü bir geri yükleme onun yerini alırdı. Klasör kümeleri yeniden kurulumdan sonra nereden geldiklerini bilmez, bu yüzden seçtiğin bir klasöre giderler.
-4. **Geri yükleme.** Seçilen her şey tek seferde geri gelir, her konteyneri ve VM'i kendin başlatmak istiyorsan durmuş halde, ki bu toplam bir kayıptan sonra en güvenlisidir. Sonra yeni bir kurtarma kiti indir: eskisi önceki kuruluma aittir.
+    İçeri girmenin iki yolu daha var:
+
+    - **Kurtarma kiti bende**, kurulum sırasında indirdiğin dosyayı alır. İçinde anahtar, her hedef ve bunların oturum açma bilgileri vardır. age ile mühürlenmiş bir kit, mühürlendiği kimliği ister, onu bir kez kullanır ve saklamaz.
+    - **Grubuma sor**, anahtarı grubunda onu emanet olarak tutan bir örnekten alır. Grubun on iki kelimesine, teslim koduna ve o örnekte birine ihtiyacın var. Bkz. [Anahtar bekçisi](#key-keeper).
+
+    Gerisi kendiliğinden olur. Bu sunucu eski sunucunun anahtarını devralır, böylece yeni yedekleri eskilere uyar, ve kitteki oturum açma bilgilerini kaydeder. Sonra ayarları, yani hedefleri, oturum açma bilgilerini, zamanlamaları ve kuralları en yeni öz yedekten geri getirir ve bunları uygulamak için Docker soketi üzerinden yeniden başlar. Sihirbaz yeniden başlatmadan sonra devam eder. Bu sunucuda şu an kullandığın parolayla oturum açmayı sürdürürsün. Geri yükleme her oturumu sonlandırır ve geçiş anahtarlarını kaldırır, bu yüzden sonra onları yeniden kur.
+2. **Geri yükle.** BombVault yedeklerine bakar ve bulduğu konteynerleri, VM'leri ve klasör kümelerini listeler. Bu sunucuda eksik olan konteynerler ve VM'ler ile bütün klasör kümeleri açık başlar. Bu sunucunun hâlâ sahip olduğu şey kapalı başlar, çünkü bir geri yükleme onun yerini alırdı. Klasör kümeleri yeniden kurulumdan sonra nereden geldiklerini bilmez, bu yüzden her biri geri yükleme klasörünün içinde kendi klasörüne gider ve sen başka bir klasör seçebilirsin. **Sonra durmuş bırak** açıktır, toplam bir kayıptan sonra en güvenlisi budur: her konteyneri ve VM'yi kendin başlatırsın. Sonra yeni bir kurtarma kiti indir, çünkü eskisi önceki kuruluma aittir.
+
+Sihirbaz yalnızca sana ihtiyacı olduğunda durur:
+
+- **Bir hedef açılmadı.** Sihirbaz nedenini söyler: bulunamadı, başka bir anahtarla kilitli ya da ulaşılamıyor. Sorunu gider ve **Yeniden dene**'ye bas ya da onsuz devam et.
+- **Oturum açma bilgisi eksik.** Bilgiyi gir ve **Yeniden dene**'ye bas.
+- **Bu sunucu zaten kurulu.** Eski ayarlar onun kendi ayarlarının yerini alırdı, bu yüzden sihirbaz önce sorar. Kitteki oturum açma bilgileri bu sunucudakilerin yerini almadan önce de sorar.
+- **Bu sunucunun kendi yedekleri var.** Başka bir anahtarla onları artık okuyamazdı, bu yüzden devralmayı reddeder ve [Eski bir yedek klasöründen](#restore-from-another-bombvault-repo) penceresine yönlendirir.
+
+İlk yedek çalışana kadar pencere kapanırken **Devralmayı geri al** seçeneğini sunar, bu da bu sunucunun kendi anahtarına döner. Eski sunucunun devralınamayan gizli bilgileri ikinci adımda listelenir, böylece onları yeniden girebilirsin. ZFS veri kümeleri kapalı olarak geri gelir ve onları denetledikten sonra **Geri yükleme** sayfasında geri yüklersin.
 
 Kitteki bir ortak depo, yerler arasında onu tutan sunucunun adı ve ardından **sunucusundaki ortak depo** olarak görünür, sihirbaz da orada yalnızca bu sunucunun kendi yedeklerini listeler. Bkz. [Acil durumdan sonra](#shared-emergency).
 
-![Acil durum sihirbazı ilk adımında, üç giriş yoluyla.](assets/screenshots/offsite/emergency-dark.png#only-dark)
-![Acil durum sihirbazı ilk adımında, üç giriş yoluyla.](assets/screenshots/offsite/emergency-light.png#only-light)
+![Acil durum sihirbazı ilk adımında, eski sunucunun parolasını ve yedeklerinin yerini soruyor.](assets/screenshots/offsite/emergency-dark.png#only-dark)
+![Acil durum sihirbazı ilk adımında, eski sunucunun parolasını ve yedeklerinin yerini soruyor.](assets/screenshots/offsite/emergency-light.png#only-light)
 
 ### Örnek: kurtarma kitinden yeni bir sunucu {#example-emergency}
 
-TOWER sunucusu disklerinin yanı sıra öldü. 23 konteyner ve 2 VM tutuyordu ve bunları ve öz yedeğini Backblaze B2'ye kopyalıyordu. Parola yöneticinden `bombvault-recovery-kit.md` dosyan ve üzerinde Unraid olan yeni bir makinen var. Eski `APP_KEY` gitti ve ona ihtiyacın yok.
+TOWER sunucusu diskleriyle birlikte öldü. 23 konteyner ve 2 VM tutuyordu ve bunları ve öz yedeğini Backblaze B2'ye kopyalıyordu. Parola yöneticinden `bombvault-recovery-kit.md` dosyan ve üzerinde Unraid olan yeni bir makinen var.
 
-1. Yeni makineye **BombVault'u kur**, her yeni kurulumda olduğu gibi. Kendi yeni anahtarını üretir. VM'leri geri istiyorsan VM bağlantısını **Ayarlar, Entegrasyonlar, Ana makine SSH** altında kur, çünkü bir VM geri yüklemesi buna ihtiyaç duyar.
-2. **Sihirbazı başlat.** **BombVault'a hoş geldin** üzerinde **Zaten yedeklerim var**'ı seç. Sihirbazı Geri yükleme sayfasında açar.
-3. **Erişim.** **Kurtarma kitini yükle**'yi seç ve dosyayı bırak. BombVault anahtarını her hedefte dener ve örneğin **Kurtarma kiti okundu. Anahtarı 2 hedeften 0'ını açıyor.** der. Yerel klasör, disk öldüğü için **bulunamadı** der ve Backblaze B2 **kimlik bilgisi yok** der.
-4. **Oturum bilgilerini kaydet.** Kit her hedefin oturum açma bilgisini taşır. **Oturum bilgilerini kaydet**'e bas, hedefler yeniden denenir ve Backblaze B2 artık **okunabilir** der. 10.5'ten önce yazılmış bir kit yalnızca varsayılan oturum açma bilgisini tutar. Bir hedef hâlâ **kimlik bilgisi yok** diyorsa, oturum açma bilgisini **Eksik kimlik bilgisini gir** altında gir ve **Hedefleri yeniden dene**'ye bas.
-5. **Anahtarı devral.** Bu sunucu şimdi yedeklerini eski anahtarla yazar, bu yüzden yeni yedekler eskilere uyar. Kendi `APP_KEY`'ini korur. **Devralmayı geri al** ilk yedek çalışana kadar işler.
-6. **Ayarlar.** Adım, anahtarın öz yedeği bulduğu yerde, burada B2'de, adresi doldurulmuş olarak açılır. Oradan en yeni öz yedeği okuyan **Ayarları geri getir**'i seç. BombVault onu uygulamak için yeniden başlar ve sihirbaz kendi kendine sürer. Hedeflerin, zamanlamaların ve kuralların geri geldi ve bu sunucunun parolasıyla oturum açmaya devam edersin. Sihirbazın listelediği gizli bilgileri, örneğin bildirim ayarlarını, yeniden gir.
-7. **Seçim.** Yerelde hiçbir şey kalmadığında **Yedekler nerede?** site dışı kopyalarda açılır. BombVault her hedefi okur, böylece ölü bir hedef diğerlerini gizlemez, 23 konteyneri ve 2 VM'i listeler ve her birini en yeni anlık görüntüsünü tutan hedeften geri yükler.
-8. **Geri yükleme.** Toplam bir kayıptan sonra en güvenlisi olan **Sonra durmuş bırak**'ı aç ve başlat. **Ne olur** neyin geri geldiğini söyler. Sonuç satırı örneğin **25 geri yüklendi, 0 başarısız. Gerektiğinde Yedekler altında başlat.** diye okunur.
-9. **Bitir.** Önce veritabanlarını, sonra onları kullanan uygulamaları başlat. **Ayarlar, Geri yükleme**'yi aç ve yeni bir kurtarma kiti indir, çünkü eskisi önceki kuruluma aittir. Genel bakışta **İlgi bekliyor**'a bak ve her şey çalıştığında **Şimdi tümünü yedekle**'yi çalıştır.
+1. Yeni makineye **BombVault'u kur**, her yeni kurulumda olduğu gibi. VM'leri geri istiyorsan VM bağlantısını **Ayarlar, Entegrasyonlar, Ana makine SSH** altında kur, çünkü bir VM geri yüklemesi buna ihtiyaç duyar.
+2. **Sihirbazı başlat.** **BombVault'a hoş geldin** üzerinde **Zaten yedeklerim var**'ı seç.
+3. **Kiti göster.** **Kurtarma kiti bende**'yi seç ve dosyayı bırak. BombVault kitteki oturum açma bilgilerini kaydeder ve her hedefi dener. Disk öldüğü için yerel klasör açılmadı, bu yüzden sihirbaz durur ve bunu söyler. Backblaze B2 açık, o yüzden **Devam**'a bas.
+4. **Yeniden başlatmayı bekle.** Bu sunucu eski anahtarı devralır, ayarları B2'den geri getirir ve yeniden başlar. Hedeflerin, zamanlamaların ve kuralların geri geldi.
+5. **Her şeyi geri yükle.** Liste 23 konteyneri ve 2 VM'yi gösterir, hepsi açıktır ve her biri en yeni anlık görüntüsünü tutan hedeften gelir. **Geri yükle**'ye bas. Sonuç satırı örneğin **25 geri yüklendi, 0 başarısız. Gerektiğinde Yedekler sayfasından başlat.** diye okunur.
+6. **Bitir.** Yeni kurtarma kitini indir ve **Tamam**'a bas. Önce veritabanlarını, sonra onları kullanan uygulamaları başlat. Genel bakışta **İlgi bekliyor**'a bak, sihirbazın listelediği gizli bilgileri gir ve her şey çalıştığında **Şimdi tümünü yedekle**'yi çalıştır.
 
-Öz yedek de eksikse adım **Atla, bende Öz yedek yok** üzerinde açılır ve bunu söyler. Hedefler o zaman yalnızca kitten gelir, zamanlamaları ve kuralları yeniden kurarsın ve sen onların yedeklerini bu sunucunun kendi yedekleri olarak alana kadar site dışı kopyalar bekler, bkz. [Yeniden kurulumdan sonra](#after-a-rebuild). **Seçim** yine de site dışı kopyaların tuttuklarını listeler. Klasör kümeleri seçtiğin bir klasöre gider. Konteynerler ve VM'ler **Yalnızca dosyalar geri gelebilir** altında bir klasöre düz dosyalar olarak geri gelir, çünkü tanımları yerel deponun yanında ve öz yedekte durur, site dışı bir kopya ise ikisini de tutmaz.
+TOWER'ın giriş parolasını hatırlıyorsan kite ihtiyacın yok: parolayı ilk adımda yaz, B2 bucket'ının adresini ve oturum açma bilgilerini gir.
+
+Öz yedek de eksikse ayarlar geri gelmez ve ikinci adım bunu söyler. Hedefler o zaman kitten ya da yazdığın yerden gelir, zamanlamaları ve kuralları yeniden kurarsın ve sen onların yedeklerini bu sunucunun kendi yedekleri olarak alana kadar site dışı kopyalar bekler, bkz. [Yeniden kurulumdan sonra](#after-a-rebuild). İkinci adım yine de site dışı kopyaların tuttuklarını listeler. Konteynerler ve VM'ler **Yalnızca dosyalar geri gelebilir** altında bir klasöre düz dosyalar olarak geri gelir, çünkü tanımları yerel deponun yanında ve öz yedekte durur, site dışı bir kopya ise ikisini de tutmaz.
 
 !!! tip "Planlı taşıma ile felaket"
     Acil durum sihirbazı BombVault'un kendi ayarlarını bir yedekten geri yükler. Yeni bir makineye *planlı* bir taşıma için bunun yerine yapılandırmanı doğrudan **Otomatik yedekler** kartıyla (taşınabilir bir JSON dosyası) taşıyabilirsin. Bkz. [Yapılandırma](configuration.md#portable-settings-export-and-import).
 
 ### Eski bir yedek klasöründen {#restore-from-another-bombvault-repo}
 
-Geri yükleme sayfasında **Diğer kaynaklar** altındaki **Eski bir yedek klasöründen**, *başka* bir BombVault örneğinin deposunu (`/mnt` altına bağlı bir paylaşım ya da uzak bir adres) o örneğin kurtarma kiti, giriş parolası ya da yazılmış `APP_KEY` ile, tek seferlik, salt okunur bir oturumda açar. Orada saklanan konteynerlere, VM'lere, klasör kümelerine ve ZFS veri kümelerine göz at, bir anlık görüntü seç ve geri yükle, geri yüklenen nesne normal bir yerel konteyner, VM ya da klasör kümesi olur. Diğer depoya hiçbir zaman bir şey yazılmaz ve kendi yedekleme ayarların dokunulmadan kalır (oturum bellekte yaşar ve kendiliğinden sona erer). Bir konteyneri A sunucusundan B sunucusuna taşımak, ayarlarını yeniden yönlendirmek ve sonra geri almak anlamına gelmez. Bu pencere tek seferliktir: bir oturum açar, seçtiğini geri yükler ve diğer örneği unutur. Bunun yerine sürekli bir düzen istiyorsan, yani bu makinenin başka bir örneğin anlık görüntülerini kendi deposuna bir zamanlamayla çekmesini, bu Örnekler sayfasındaki **Çeken** rolüdür.
+Geri yükleme sayfasında **Diğer kaynaklar** altındaki **Eski bir yedek klasöründen**, *başka* bir BombVault örneğinin deposunu (`/mnt` altına bağlı bir paylaşım ya da uzak bir adres) o örneğin giriş parolası ya da kurtarma kitiyle, tek seferlik, salt okunur bir oturumda açar. Orada saklanan konteynerlere, VM'lere, klasör kümelerine ve ZFS veri kümelerine göz at, bir anlık görüntü seç ve geri yükle, geri yüklenen nesne normal bir yerel konteyner, VM ya da klasör kümesi olur. Diğer depoya hiçbir zaman bir şey yazılmaz ve kendi yedekleme ayarların dokunulmadan kalır (oturum bellekte yaşar ve kendiliğinden sona erer). Bir konteyneri A sunucusundan B sunucusuna taşımak, ayarlarını yeniden yönlendirmek ve sonra geri almak anlamına gelmez. Bu pencere tek seferliktir: bir oturum açar, seçtiğini geri yükler ve diğer örneği unutur. Bunun yerine sürekli bir düzen istiyorsan, yani bu makinenin başka bir örneğin anlık görüntülerini kendi deposuna bir zamanlamayla çekmesini, bu Örnekler sayfasındaki **Çeken** rolüdür.
 
 ### Bu sunucunun çektikleri {#restore-what-was-fetched}
 
@@ -626,11 +634,11 @@ Anahtar bekçisi, bu sunucunun kurtarma kitinin mühürlü bir kopyasını tutan
 2. Bu sunucu **Teslim kodu**'nu bir kez gösterir: beşerli dört grupta yirmi harf ve rakam. Yaz ve **Kodu not ettim** ile onayla. Bu sunucu kodu saklamaz, yalnızca onun için bir emanet mühürlemek için gerekeni.
 3. Bekçi artık emaneti tutuyor ve kit değiştiğinde bu sunucu onu yeniler. Bu örneğin kartındaki **Anahtar emaneti**, her bekçide **Bu sunucunun emaneti**'ni durumuyla ve diğerleri için **Bu sunucunun sakladığı emanetler**'i listeler. **Yeni kod oluştur** kodu değiştirir. Her bekçi yeni emaneti aldığında yeniye geçer.
 
-O gün üç şeye ihtiyacın var: grubunun on iki kelimesi, teslim kodu ve birinin **İzin ver**'e basması gereken bekçinin arayüzüne erişim. Acil durum sihirbazında **Grup üzerinden**'i seç, emaneti seç, iste ve teslim kodunu yaz. Kod yeni sunucuda kullanılır ve bekçiye gönderilmez. Bekçide istek, **Anahtar emaneti** altında kimin istediği, o örneğin orada daha önce görülüp görülmediği ve ne sıklıkla istediğiyle görünür. **İzin ver** mühürlü kopyayı verir ve izin vermek bir giriş parolası ister. Yeni kurulumun İzin ver'den sonra onu almak için 30 dakikası vardır, kimsenin yanıtlamadığı bir isteğin süresi bir gün sonra dolar ve çok sık isteyen bir örnek bir saat beklemek zorundadır.
+O gün üç şeye ihtiyacın var: grubunun on iki kelimesi, teslim kodu ve birinin **İzin ver**'e basması gereken bekçinin arayüzüne erişim. Acil durum sihirbazında **Grubuma sor**'u seç, emaneti seç, iste ve teslim kodunu yaz. Kod yeni sunucuda kullanılır ve bekçiye gönderilmez. Bekçide istek, **Anahtar emaneti** altında kimin istediği, o örneğin orada daha önce görülüp görülmediği ve ne sıklıkla istediğiyle görünür. **İzin ver** mühürlü kopyayı verir ve izin vermek bir giriş parolası ister. Yeni kurulumun İzin ver'den sonra onu almak için 30 dakikası vardır, kimsenin yanıtlamadığı bir isteğin süresi bir gün sonra dolar ve çok sık isteyen bir örnek bir saat beklemek zorundadır.
 
 Kit bu sunucunun her [düğümünün](nodes.md) anahtarını içerdiği için emanet de onları taşır. Kodla bir bekçi onların depolarını açabilir, ama bir düğüme asla komut veremez, çünkü bunun için bu sunucunun imzası gerekir.
 
-Kod olmadan kopyayı hiç kimse açamaz, bekçi dahil. Kod kaybolduysa bu sunucu hâlâ çalışırken yeni bir tane oluştur. Sunucu zaten gittiyse kurtarma kiti, giriş parolası ve yazılmış APP_KEY yine çalışır. Bekçi bir emaneti her an silebilir ve sahibinin o zaman yeniden istemesi gerekir.
+Kod olmadan kopyayı hiç kimse açamaz, bekçi dahil. Kod kaybolduysa bu sunucu hâlâ çalışırken yeni bir tane oluştur. Sunucu zaten gittiyse giriş parolası ve kurtarma kiti yine çalışır. Bekçi bir emaneti her an silebilir ve sahibinin o zaman yeniden istemesi gerekir.
 
 ## Kurtarma kiti {#recovery-kit}
 

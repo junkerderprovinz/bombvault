@@ -35,7 +35,7 @@ Un scurt catalog cu ce face BombVault. Fiecare rând trimite la pagina care îl 
 - **Verificări înainte de restaurare** și o listă cu ce schimbă ea. [Fereastra de restaurare](restore.md#window)
 - **Flash ca ZIP** și câte un plugin înapoi în unitatea flash aflată în uz. [Ce revine](restore.md#kinds)
 - **ZFS** în setul de date cu un instantaneu de siguranță, într-un folder sau într-un set de date nou cu proprietățile lui. [Seturi de date ZFS](zfs-datasets.md#restore)
-- **Asistent de urgență** pentru un server pierdut, cu kitul de recuperare, prin grup sau cu parola ori cheia scrisă de mână. [Asistentul de urgență](offsite-recovery.md#emergency)
+- **Asistent de urgență** pentru un server pierdut, cu parola lui, cu kitul de recuperare sau cu ajutorul grupului tău. [Asistentul de urgență](offsite-recovery.md#emergency)
 - **Dintr-un folder vechi de copii**, **Import din pluginul Appdata.Backup** și **Sarcini din Duplicati, Duplicacy sau Borg**, care transformă sarcinile lor de backup în seturi de foldere. [Alte surse](restore.md#other-sources)
 
 ## Stocare și programare {#storage-scheduling}

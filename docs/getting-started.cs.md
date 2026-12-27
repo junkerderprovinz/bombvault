@@ -151,7 +151,7 @@ BombVault nepotřebuje žádné nastavení, aby se rozběhl. Při prvním spušt
 ![Karta První kroky se třemi kroky, druhý je otevřený.](assets/screenshots/getting-started/first-steps-dark.png#only-dark)
 ![Karta První kroky se třemi kroky, druhý je otevřený.](assets/screenshots/getting-started/first-steps-light.png#only-light)
 
-Už jsi BombVault používal? **Už mám zálohy** na uvítací stránce otevře **Nouzového průvodce**, který vrátí nastavení, kontejnery, VM a složky ztraceného serveru. Viz [Mimo lokalitu a obnova](offsite-recovery.md#emergency).
+Už jsi BombVault používal? **Zálohy už mám** na uvítací stránce otevře **Nouzového průvodce**, který vrátí nastavení, kontejnery, VM a složky ztraceného serveru. Viz [Mimo lokalitu a obnova](offsite-recovery.md#emergency).
 
 !!! tip "Volitelné: zvol pořadí zálohování"
     Pokud by se některé kontejnery měly vždy zálohovat před ostatními (například databáze před aplikací, která ji používá), otevři kartu **Pořadí** v **Nastavení, Plán** a přetáhni je do požadované sekvence. Naplánované běhy a úplná záloha se jím pak řídí. Cokoli neuspořádaného se zálohuje od nejvíce po termínu.

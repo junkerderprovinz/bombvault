@@ -82,7 +82,7 @@ Cardul **Criptare**:
 
 - Dacă parola criptează ce păstrează BombVault însuși, plus codurile de recuperare care îl deschid pe altă mașină. Vezi [O singură parolă pentru tot](configuration.md#one-password).
 - **Criptează copiile de rezervă**, pornit implicit.
-- **Deschide copiile de rezervă cu parola ta**, pornit implicit: după o pierdere totală, parola ta e de ajuns ca să ajungi la copiile de rezervă. Cardul spune ce destinații încă o așteaptă. Vezi [Deschiderea copiilor de rezervă cu parola](configuration.md#password-opens-backups).
+- **Parola ta deschide și copiile de rezervă**, așa că după o pierdere totală nu îți trebuie altceva. Dacă o destinație încă o așteaptă, cardul o numește. Vezi [Deschiderea copiilor de rezervă cu parola](configuration.md#password-opens-backups).
 - **Kit de recuperare**: **Deschide** duce la **Setări, Restaurare**, de unde îl descarci.
 
 Mai multe lucruri cer o parolă de conectare, de exemplu kitul de recuperare și depunerile de chei. Vezi [Model de securitate](configuration.md#security-model).
