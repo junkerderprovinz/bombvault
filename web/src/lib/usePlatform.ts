@@ -1,8 +1,13 @@
 import { useEffect, useState } from "react";
 import { getHealth, getSettings } from "./api";
 
-// The platform does not change while a page is open, so one request serves every card.
-let platform: Promise<string> | null = null;
+interface Host {
+  kind: string;
+  sandboxed: boolean;
+}
+
+// The host does not change while a page is open, so one request serves every card.
+let host: Promise<Host> | null = null;
 
 /** The platform of BombVault's desktop app, which backs up the folders of the
  *  one computer it runs on. */
@@ -20,9 +25,9 @@ function remembered(): string {
   }
 }
 
-function loadPlatform(): Promise<string> {
-  if (!platform) {
-    platform = getSettings().then(
+function loadHost(): Promise<Host> {
+  if (!host) {
+    host = getSettings().then(
       (r) => {
         const kind = r.platform ?? "";
         try {
@@ -30,12 +35,12 @@ function loadPlatform(): Promise<string> {
         } catch {
           /* the next start asks again */
         }
-        return kind;
+        return { kind, sandboxed: r.sandboxed ?? false };
       },
-      () => "",
+      () => ({ kind: "", sandboxed: false }),
     );
   }
-  return platform;
+  return host;
 }
 
 /** The platform of BombVault Rescue, the stick that starts a computer to
@@ -48,8 +53,8 @@ export function usePlatform(): string {
   const [kind, setKind] = useState(remembered);
   useEffect(() => {
     let alive = true;
-    void loadPlatform().then((p) => {
-      if (alive) setKind(p);
+    void loadHost().then((h) => {
+      if (alive) setKind(h.kind);
     });
     return () => {
       alive = false;
@@ -62,6 +67,23 @@ export function usePlatform(): string {
  *  computer needs. */
 export function useDesktopApp(): boolean {
   return usePlatform() === DESKTOP;
+}
+
+/** useSandboxed is whether this is the Flatpak of the desktop app, which has
+ *  no disk images, no protected folder and no rescue stick. False until the
+ *  answer is in. */
+export function useSandboxed(): boolean {
+  const [sandboxed, setSandboxed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void loadHost().then((h) => {
+      if (alive) setSandboxed(h.sandboxed);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return sandboxed;
 }
 
 /** The platform of a phone, which backs up its folders and, with root, its apps. */

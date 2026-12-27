@@ -5701,6 +5701,8 @@ const id: Partial<Translations> = {
   "desk.whatIntro": "Apa yang perlu dicadangkan BombVault?",
   "disks.sets": "Image disk",
   "disks.setsHint": "Image disk menyimpan seluruh disk beserta partisinya, termasuk Windows atau Linux, sehingga komputer bisa menyala lagi darinya.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Belum ada image",
   "disks.imagesFailed": "Image tidak dapat dibaca: {error}",
   "disks.imager.title": "Izinkan image disk utuh",

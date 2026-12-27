@@ -5692,6 +5692,8 @@ const sv: Partial<Translations> = {
   "desk.pickFolderSub": "En mapp på den här datorn, till exempel dina dokument eller foton.",
   "disks.sets": "Avbilder",
   "disks.setsHint": "En avbild rymmer en hel disk med alla dess partitioner, Windows eller Linux inräknat, så att datorn kan starta från den igen.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Ingen avbild än",
   "disks.imagesFailed": "Avbilderna kunde inte läsas: {error}",
   "disks.imager.title": "Tillåt avbilder av hela diskar",

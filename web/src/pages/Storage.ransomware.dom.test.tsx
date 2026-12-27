@@ -2,15 +2,17 @@
 // The guide to a protected folder belongs to the desktop app, which keeps its
 // backups on the computer it protects. A server has no use for it.
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { I18nProvider } from "../lib/i18n";
+import { I18nProvider, en } from "../lib/i18n";
 
 let desktop = true;
+let sandboxed = false;
 
 vi.mock("../lib/usePlatform", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/usePlatform")>()),
   useDesktopApp: () => desktop,
+  useSandboxed: () => sandboxed,
 }));
 vi.mock("../lib/useStorageLocations", () => ({
   useStorageLocations: () => ({ locations: [], loaded: true, failed: false, retry: () => {} }),
@@ -43,4 +45,14 @@ it("leaves it out everywhere else", () => {
   desktop = false;
   show();
   expect(screen.queryByText("guide")).toBeNull();
+});
+
+it("points to the AppImage in the Flatpak, until dismissed", () => {
+  desktop = true;
+  sandboxed = true;
+  show();
+  expect(screen.queryByText("guide")).toBeNull();
+  expect(screen.queryByText(en["flatpak.vault"])).not.toBeNull();
+  fireEvent.click(screen.getByRole("button"));
+  expect(screen.queryByText(en["ransom.title"])).toBeNull();
 });

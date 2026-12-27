@@ -1031,6 +1031,16 @@ func TestSettingsGetSaysWhetherPLATFORMChoseThePlatform(t *testing.T) {
 	}
 }
 
+func TestSettingsGetSaysWhetherTheAppRunsInASandbox(t *testing.T) {
+	h, _, svc := newTestRouterSvc(t, &fakeServiceDocker{}, &fakeResticEngine{})
+	for _, want := range []bool{false, true} {
+		svc.SetSandboxed(want)
+		if _, m := doJSON(t, h, http.MethodGet, "/api/settings", ""); m["sandboxed"] != want {
+			t.Errorf("sandboxed = %v, want %v", m["sandboxed"], want)
+		}
+	}
+}
+
 func TestSettingsGetNamesTheClockSchedulesRunOn(t *testing.T) {
 	h, _, _ := newTestRouterSvc(t, &fakeServiceDocker{}, &fakeResticEngine{})
 

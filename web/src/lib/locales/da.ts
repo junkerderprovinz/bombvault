@@ -5693,6 +5693,8 @@ const da: Partial<Translations> = {
   "desk.pickFolderSub": "En mappe på denne computer, f.eks. dine dokumenter eller billeder.",
   "disks.sets": "Images",
   "disks.setsHint": "Et image rummer en hel disk med alle dens partitioner, også Windows eller Linux, så computeren kan starte fra den igen.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Intet image endnu",
   "disks.imagesFailed": "Kunne ikke læse images: {error}",
   "disks.imager.title": "Tillad images af hele diske",

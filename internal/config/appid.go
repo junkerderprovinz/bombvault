@@ -1,17 +1,20 @@
 package config
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"path/filepath"
 	"runtime"
 	"strings"
+
+	"github.com/junkerderprovinz/bombvault/internal/flatpak"
 )
 
 // AppID names the app to the system for one data folder, so a second start on
 // the same folder brings the running window up while a copy with a folder of
 // its own runs beside it. The hash element starts with a letter because on
-// Linux the id is a D-Bus name.
+// Linux the id is a D-Bus name, which a Flatpak may only own below its own ID.
 func AppID(dataDir string) string {
 	dir, err := filepath.Abs(dataDir)
 	if err == nil {
@@ -23,5 +26,5 @@ func AppID(dataDir string) string {
 		dir = strings.ToLower(dir)
 	}
 	sum := sha256.Sum256([]byte(dir))
-	return "com.junkerderprovinz.bombvault.desktop.d" + hex.EncodeToString(sum[:6])
+	return cmp.Or(flatpak.ID(), "com.junkerderprovinz.bombvault.desktop") + ".d" + hex.EncodeToString(sum[:6])
 }

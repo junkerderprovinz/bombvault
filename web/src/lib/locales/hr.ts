@@ -5704,6 +5704,8 @@ const hr: Partial<Translations> = {
   "desk.pickFolderSub": "Mapa na ovom računalu, na primjer vaši dokumenti ili fotografije.",
   "disks.sets": "Slike diska",
   "disks.setsHint": "Slika diska sadrži cijeli disk sa svim particijama, zajedno s Windowsom ili Linuxom, kako bi se računalo s nje ponovno moglo pokrenuti.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Još nema slike diska",
   "disks.imagesFailed": "Slike diska nije bilo moguće pročitati: {error}",
   "disks.imager.title": "Dopustite slike cijelih diskova",

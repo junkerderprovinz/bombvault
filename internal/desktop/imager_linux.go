@@ -8,6 +8,7 @@ import (
 	"io"
 
 	"github.com/junkerderprovinz/bombvault/internal/api"
+	"github.com/junkerderprovinz/bombvault/internal/flatpak"
 	"github.com/junkerderprovinz/bombvault/internal/imager"
 )
 
@@ -28,6 +29,10 @@ func helperFrom(packed Tools) imager.From {
 }
 
 func installImager(packed Tools, out io.Writer) int {
+	if flatpak.ID() != "" {
+		_, _ = fmt.Fprintln(out, "the Flatpak cannot read whole disks, use the AppImage of BombVault for them")
+		return 1
+	}
 	if err := imager.Install(context.Background(), helperFrom(packed)); err != nil {
 		_, _ = fmt.Fprintln(out, err)
 		return 1

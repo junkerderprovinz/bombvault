@@ -490,6 +490,9 @@ export interface GetSettingsResponse {
   platform: string;
   /** True when the PLATFORM override chose the platform instead of detection. */
   platformSet?: boolean;
+  /** True in the Flatpak of the desktop app, whose sandbox reaches folders but
+   *  no disks and sets up nothing that runs as root. */
+  sandboxed?: boolean;
   /** The clock the server reads every schedule on, and its offset from UTC. */
   scheduleZone?: ScheduleZone;
   /** Names this state of the settings for putSettings. */

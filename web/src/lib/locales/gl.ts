@@ -5740,6 +5740,8 @@ const gl: Partial<Translations> = {
   "desktop.joinIntro": "Introduce as doce palabras de BombVault no teu servidor. Os cartafoles e a programación quedan como están ata que deixes que o servidor planifique este ordenador.",
   "disks.sets": "Imaxes",
   "disks.setsHint": "Unha imaxe garda un disco enteiro coas súas particións, Windows ou Linux incluídos, para que o ordenador poida arrancar de novo desde ela.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Aínda non hai ningunha imaxe",
   "disks.imagesFailed": "Non se puideron ler as imaxes: {error}",
   "disks.imager.title": "Permitir imaxes de discos enteiros",

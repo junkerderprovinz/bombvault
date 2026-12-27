@@ -5727,6 +5727,8 @@ const es: Partial<Translations> = {
   "desktop.joinIntro": "Introduce las doce palabras de BombVault de tu servidor. Las carpetas y la programación se quedan como están hasta que dejes que el servidor planifique este equipo.",
   "disks.sets": "Imágenes",
   "disks.setsHint": "Una imagen guarda un disco entero con sus particiones, Windows o Linux incluido, para que el ordenador pueda volver a arrancar desde ella.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Aún no hay ninguna imagen",
   "disks.imagesFailed": "No se pudieron leer las imágenes: {error}",
   "disks.imager.title": "Permitir imágenes de discos enteros",

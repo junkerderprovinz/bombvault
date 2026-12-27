@@ -5729,6 +5729,8 @@ const ar: Partial<Translations> = {
   "desktop.joinIntro": "أدخل الكلمات الاثنتي عشرة الخاصة بـ BombVault على خادمك. تبقى المجلدات والجدول الزمني كما هي حتى تدع الخادم يخطط لهذا الكمبيوتر.",
   "disks.sets": "صور الأقراص",
   "disks.setsHint": "تحفظ صورة القرص قرصًا كاملًا بأقسامه، بما فيها Windows أو Linux، ليتمكن الكمبيوتر من الإقلاع منها من جديد.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "لا توجد صورة بعد",
   "disks.imagesFailed": "تعذّرت قراءة الصور: {error}",
   "disks.imager.title": "السماح بصور الأقراص الكاملة",

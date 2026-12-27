@@ -5740,6 +5740,8 @@ const eu: Partial<Translations> = {
   "desktop.joinIntro": "Sartu zure zerbitzariko BombVault-en hamabi hitzak. Karpetak eta egutegia dauden bezala geratzen dira, zerbitzariari ordenagailu hau planifikatzen uzten diozun arte.",
   "disks.sets": "Irudiak",
   "disks.setsHint": "Irudi batek disko oso bat gordetzen du bere partizioekin, Windows edo Linux barne, ordenagailua handik berriro abiarazi ahal izateko.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Oraindik ez dago irudirik",
   "disks.imagesFailed": "Ezin izan dira irudiak irakurri: {error}",
   "disks.imager.title": "Baimendu disko osoen irudiak",

@@ -2983,6 +2983,7 @@ func (h *Handler) handleGetSettings(w http.ResponseWriter, r *http.Request) {
 		// platformSet says the PLATFORM override chose the platform, so the
 		// page does not suggest the /boot mount that fixes a misdetected Unraid.
 		"platformSet":  h.cfg.PlatformOverride != "",
+		"sandboxed":    h.svc.sandboxed,
 		"scheduleZone": map[string]any{"name": zone, "offsetSeconds": offset},
 		"revision":     settingsRevision(s),
 	})

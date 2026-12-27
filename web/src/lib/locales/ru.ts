@@ -5728,6 +5728,8 @@ const ru: Partial<Translations> = {
   "desktop.joinIntro": "Введите двенадцать слов BombVault с вашего сервера. Папки и расписание останутся прежними, пока вы не разрешите серверу планировать этот компьютер.",
   "disks.sets": "Образы",
   "disks.setsHint": "Образ хранит весь диск со всеми разделами, вместе с Windows или Linux, чтобы компьютер снова мог с него загрузиться.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Образа пока нет",
   "disks.imagesFailed": "Не удалось прочитать образы: {error}",
   "disks.imager.title": "Разрешить образы целых дисков",

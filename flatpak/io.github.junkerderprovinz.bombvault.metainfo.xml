@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.junkerderprovinz.bombvault</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+
+  <name>BombVault</name>
+  <summary>Encrypted backups of your folders</summary>
+  <developer id="io.github.junkerderprovinz">
+    <name>junkerderprovinz</name>
+  </developer>
+
+  <description>
+    <p>
+      BombVault backs up the folders you pick, on a schedule and encrypted. It
+      keeps the backups on another drive, on your own server or with a cloud
+      service, and brings back a single file or a whole folder when you need it.
+    </p>
+    <p>What it does:</p>
+    <ul>
+      <li>Backs up every folder on one plan or gives a folder a plan of its own</li>
+      <li>Stores only what changed since the last backup, using restic</li>
+      <li>Reaches SFTP, S3, a rest-server and every service rclone supports, and copies each backup to as many places as you like</li>
+      <li>Puts restored files into a folder of their own, so nothing you have is overwritten</li>
+      <li>Waits in the tray and catches up on a backup that was due while the computer was off</li>
+      <li>Joins your BombVault server with twelve words, so the server shows whether this computer is backed up</li>
+    </ul>
+    <p>
+      There is no account and no analytics. The Flatpak can reach your home
+      folder and the drives and shares under /media, /run/media and /mnt. A
+      folder anywhere else needs a filesystem override first. Images of whole
+      disks, the protected folder and the rescue stick need more access than a
+      Flatpak has. They are in the AppImage on the release page.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.junkerderprovinz.bombvault.desktop</launchable>
+  <provides>
+    <binary>bombvault-desktop</binary>
+  </provides>
+
+  <url type="homepage">https://github.com/junkerderprovinz/bombvault</url>
+  <url type="bugtracker">https://github.com/junkerderprovinz/bombvault/issues</url>
+  <url type="help">https://junkerderprovinz.github.io/bombvault/desktop/</url>
+  <url type="vcs-browser">https://github.com/junkerderprovinz/bombvault</url>
+  <url type="contribute">https://github.com/junkerderprovinz/bombvault/issues</url>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>The storage locations, here on a server</caption>
+      <image>https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/docs/assets/screenshots/storage/locations-dark.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Picking a backup to restore, here on a server</caption>
+      <image>https://raw.githubusercontent.com/junkerderprovinz/bombvault/main/docs/assets/screenshots/restore/page-dark.png</image>
+    </screenshot>
+  </screenshots>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#f9d68f</color>
+    <color type="primary" scheme_preference="dark">#4d5054</color>
+  </branding>
+
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <requires>
+    <display_length compare="ge">768</display_length>
+  </requires>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="10.9.6" date="2026-12-26">
+      <description>
+        <p>Your login password encrypts everything BombVault keeps about you, and five recovery codes open it if you forget the password. BombVault backs up its own settings every day and makes its own key on the first start.</p>
+      </description>
+      <url type="details">https://github.com/junkerderprovinz/bombvault/releases/tag/v10.9.6</url>
+    </release>
+  </releases>
+</component>

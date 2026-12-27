@@ -5719,6 +5719,8 @@ const vi: Partial<Translations> = {
   "desktop.joinIntro": "Nhập mười hai từ của BombVault trên máy chủ của bạn. Thư mục và lịch giữ nguyên cho đến khi bạn để máy chủ lên kế hoạch cho máy tính này.",
   "disks.sets": "Ảnh đĩa",
   "disks.setsHint": "Một ảnh đĩa chứa trọn một ổ đĩa cùng các phân vùng của nó, kể cả Windows hoặc Linux, để máy tính có thể khởi động lại từ đó.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Chưa có ảnh đĩa",
   "disks.imagesFailed": "Không đọc được các ảnh đĩa: {error}",
   "disks.imager.title": "Cho phép tạo ảnh của toàn bộ ổ đĩa",

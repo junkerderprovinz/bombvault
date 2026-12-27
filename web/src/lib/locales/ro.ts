@@ -5691,6 +5691,8 @@ const ro: Partial<Translations> = {
   "desk.whatIntro": "Ce să salveze BombVault?",
   "disks.sets": "Imagini",
   "disks.setsHint": "O imagine conține un disc întreg cu partițiile lui, inclusiv Windows sau Linux, ca computerul să poată porni din nou de pe ea.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Nicio imagine încă",
   "disks.imagesFailed": "Imaginile nu au putut fi citite: {error}",
   "disks.imager.title": "Permite imagini ale discurilor întregi",

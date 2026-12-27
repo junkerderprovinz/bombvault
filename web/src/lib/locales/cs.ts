@@ -5691,6 +5691,8 @@ const cs: Partial<Translations> = {
   "desk.pickFolderSub": "Složka v tomto počítači, třeba tvoje dokumenty nebo fotky.",
   "disks.sets": "Obrazy disků",
   "disks.setsHint": "Obraz obsahuje celý disk se všemi oddíly včetně Windows nebo Linuxu, takže z něj počítač může znovu nastartovat.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Zatím žádný obraz",
   "disks.imagesFailed": "Obrazy se nepodařilo přečíst: {error}",
   "disks.imager.title": "Povolit obrazy celých disků",

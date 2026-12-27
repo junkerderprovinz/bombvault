@@ -5740,6 +5740,8 @@ const bg: Partial<Translations> = {
   "desktop.joinIntro": "Въведи дванайсетте думи на BombVault от сървъра си. Папките и графикът остават както са, докато не оставиш сървъра да планира този компютър.",
   "disks.sets": "Образи на дискове",
   "disks.setsHint": "Образът съдържа цял диск с всичките му дялове, заедно с Windows или Linux, за да може компютърът отново да се зареди от него.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Още няма образ",
   "disks.imagesFailed": "Образите не можаха да бъдат прочетени: {error}",
   "disks.imager.title": "Разреши образи на цели дискове",

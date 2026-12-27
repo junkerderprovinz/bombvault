@@ -1,17 +1,18 @@
 // Builds BombVault's desktop app for the system and processor it runs on
 // into desktop/build/bin: BombVault.exe on Windows, the bare program on
-// Linux, or with --appimage a BombVault AppImage in its place, and
+// Linux, or with --appimage a BombVault AppImage in its place, and with
+// --flatpak the program for the sandbox, which reaches no disks, and
 // BombVault.app on macOS, with --dmg also BombVault.dmg. With --installer,
 // Windows also gets desktop/build/installer/BombVault-installer.exe, built
 // from desktop/installer with PommelPorter.
 //
-//     node desktop/build.mjs [--appimage] [--installer] [--dmg]
+//     node desktop/build.mjs [--appimage | --flatpak] [--installer] [--dmg]
 //
 // It builds the interface into web/dist, which the instance embeds, draws the
 // icons from .github/assets/icon.svg, packs the restic and rclone the
 // container ships (versions from the Dockerfile, checked by
 // scripts/fetch-tool.sh) into the program, on Linux with the disk image
-// helper from cmd/bombvault-imager (macOS has no disk images and no helper),
+// helper from cmd/bombvault-imager (macOS and the Flatpak have neither),
 // and links it with the Wails CLI of the version go.mod names. Windows links
 // without cgo, Linux against GTK 3 and WebKitGTK 4.1, macOS against the
 // system's WebKit. Needs web/node_modules and @resvg/resvg-js installed
@@ -34,6 +35,7 @@ const macos = process.platform === 'darwin'
 const goos = windows ? 'windows' : macos ? 'darwin' : 'linux'
 const goarch = process.arch === 'arm64' ? 'arm64' : 'amd64'
 const appimage = process.argv.includes('--appimage')
+const flatpak = process.argv.includes('--flatpak')
 const installer = process.argv.includes('--installer')
 const dmg = process.argv.includes('--dmg')
 
@@ -72,7 +74,7 @@ mkdirSync(join(build, 'tools'), { recursive: true })
 // Vite keeps what earlier builds left in web/dist, and the program would
 // carry all of it.
 rmSync(join(root, 'web', 'dist', 'assets'), { recursive: true, force: true })
-run('npm', ['run', 'build'], join(root, 'web'), { VITE_DISK_IMAGES: macos ? 'off' : 'on' })
+run('npm', ['run', 'build'], join(root, 'web'), { VITE_DISK_IMAGES: macos || flatpak ? 'off' : 'on' })
 
 // The same restic and rclone as the container, by the versions its
 // Dockerfile pins.
@@ -89,7 +91,7 @@ for (const tool of ['restic', 'rclone']) {
 // The disk image helper runs as root once the person allows whole-disk
 // backups, copied out of the app to a root-owned place, so it is linked
 // static and small.
-if (goos === 'linux') {
+if (goos === 'linux' && !flatpak) {
   run('go', ['build', '-trimpath', '-buildvcs=false', '-ldflags', `-s -w -X main.version=${version}`, '-o', join(fetched, 'bombvault-imager'), './cmd/bombvault-imager'],
     root, { CGO_ENABLED: '0' })
 }
@@ -105,12 +107,15 @@ const { Resvg } = require(join(execSync('npm root -g').toString().trim(), '@resv
 const logo = readFileSync(join(root, '.github', 'assets', 'icon.svg'), 'utf8').replace(/<\?xml[^>]*\?>\s*/, '')
 const [vbW, vbH] = logo.match(/viewBox="[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)"/).slice(1).map(Number)
 
-function render(size) {
+function square(size) {
   const h = (vbH / vbW) * size
   const y = (size - h) / 2
   const inner = logo.replace(/<svg\b[^>]*>/, `<svg x="0" y="${y.toFixed(3)}" width="${size}" height="${h.toFixed(3)}" viewBox="0 0 ${vbW} ${vbH}" xmlns="http://www.w3.org/2000/svg">`)
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${inner}</svg>`
-  return new Resvg(svg, { fitTo: { mode: 'width', value: size } }).render()
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${inner}</svg>`
+}
+
+function render(size) {
+  return new Resvg(square(size), { fitTo: { mode: 'width', value: size } }).render()
 }
 
 // bitmap is a frame in the ICO's own form: a header counting the colour and
@@ -165,6 +170,8 @@ writeFileSync(join(build, 'tray.ico'), ico([16, 20, 24, 32, 40, 48, 64]))
 writeFileSync(join(build, 'tray.png'), render(64).asPng())
 writeFileSync(join(build, 'windows', 'icon.ico'), ico([16, 20, 24, 32, 40, 48, 64, 256]))
 writeFileSync(join(build, 'appicon.png'), render(256).asPng())
+// Flatpak takes square icons only.
+if (flatpak) writeFileSync(join(build, 'appicon.svg'), square(256))
 
 // The installer carries WinFsp's own MSI, which it runs only on a computer
 // without WinFsp. The MSI has the x64, x86 and arm64 libraries in it.

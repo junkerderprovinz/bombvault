@@ -5724,6 +5724,8 @@ const sr: Partial<Translations> = {
   "desktop.joinIntro": "Унеси дванаест речи BombVault-а са твог сервера. Фасцикле и распоред остају какви јесу док не дозволиш серверу да планира овај рачунар.",
   "disks.sets": "Слике диска",
   "disks.setsHint": "Слика диска садржи цео диск са свим партицијама, заједно са Windows-ом или Linux-ом, да би рачунар поново могао да се покрене са ње.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Још нема слике диска",
   "disks.imagesFailed": "Слике диска није било могуће прочитати: {error}",
   "disks.imager.title": "Дозволи слике целих дискова",

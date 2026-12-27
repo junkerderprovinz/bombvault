@@ -5690,6 +5690,8 @@ const pl: Partial<Translations> = {
   "desk.whatIntro": "Co BombVault ma kopiować?",
   "disks.sets": "Obrazy dysków",
   "disks.setsHint": "Obraz zawiera cały dysk ze wszystkimi partycjami, razem z Windows albo Linuksem, więc komputer może się z niego znowu uruchomić.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Jeszcze nie ma obrazu",
   "disks.imagesFailed": "Nie udało się odczytać obrazów: {error}",
   "disks.imager.title": "Zezwól na obrazy całych dysków",

@@ -5739,6 +5739,8 @@ const lv: Partial<Translations> = {
   "desktop.joinIntro": "Ievadiet divpadsmit vārdus no BombVault savā serverī. Mapes un grafiks paliek, kā ir, līdz ļaujat serverim plānot šo datoru.",
   "disks.sets": "Attēli",
   "disks.setsHint": "Attēls glabā visu disku ar visiem nodalījumiem, ieskaitot Windows vai Linux, lai dators no tā atkal varētu startēt.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Attēla vēl nav",
   "disks.imagesFailed": "Attēlus neizdevās nolasīt: {error}",
   "disks.imager.title": "Atļaut visa diska attēlus",

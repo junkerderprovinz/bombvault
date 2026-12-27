@@ -29,6 +29,7 @@ import (
 	"github.com/junkerderprovinz/bombvault/internal/conditions"
 	"github.com/junkerderprovinz/bombvault/internal/config"
 	"github.com/junkerderprovinz/bombvault/internal/dockercli"
+	"github.com/junkerderprovinz/bombvault/internal/flatpak"
 	"github.com/junkerderprovinz/bombvault/internal/rescuemedia"
 	"github.com/junkerderprovinz/bombvault/internal/schedule"
 	"github.com/junkerderprovinz/bombvault/internal/store"
@@ -250,9 +251,15 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 	if err := svc.OpenNodeHome(); err != nil {
 		log.Printf("node: %v", err)
 	}
-	wireDisks(svc, t)
-	wireMounts(svc)
-	wireVault(svc)
+	// A Flatpak's sandbox shows the app no disks and lets it set up nothing
+	// that runs as root.
+	sandboxed := flatpak.ID() != ""
+	svc.SetSandboxed(sandboxed)
+	if !sandboxed {
+		wireDisks(svc, t)
+		wireMounts(svc)
+		wireVault(svc)
+	}
 	svc.StartAnomalyEngine(work)
 	svc.EnableFirstProbes()
 	go svc.CollectStatsOnStartup()
@@ -269,9 +276,11 @@ func open(paths config.NativePaths, t Tools) (*Instance, error) {
 	svc.StartPasswordKeys()
 	handler.SetProgress(core.Progress)
 	media := rescueMedia(paths.DataDir)
-	routes := media.Handler(http.NotFoundHandler())
-	for _, p := range rescuemedia.Patterns {
-		handler.Handle(p, routes)
+	if !sandboxed {
+		routes := media.Handler(http.NotFoundHandler())
+		for _, p := range rescuemedia.Patterns {
+			handler.Handle(p, routes)
+		}
 	}
 	svc.ServeNodeAPI(handler.Router())
 	pages := api.NewServer(cfg, web.DistFS(), handler.Router(), nil).Handler()

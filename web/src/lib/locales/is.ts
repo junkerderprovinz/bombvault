@@ -5739,6 +5739,8 @@ const is: Partial<Translations> = {
   "desktop.joinIntro": "Sláðu inn orðin tólf úr BombVault á þjóninum þínum. Möppur og tímaáætlun haldast óbreyttar þar til þú lætur þjóninn skipuleggja þessa tölvu.",
   "disks.sets": "Diskmyndir",
   "disks.setsHint": "Diskmynd geymir heilan disk með öllum disksneiðum hans, Windows eða Linux meðtöldu, svo tölvan geti ræst af henni aftur.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Engin diskmynd enn",
   "disks.imagesFailed": "Ekki tókst að lesa diskmyndirnar: {error}",
   "disks.imager.title": "Leyfa diskmyndir af heilum diskum",

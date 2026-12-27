@@ -288,6 +288,8 @@ type Service struct {
 	android androidHost
 	cfg     config.Config
 	disks   diskState
+	// sandboxed is set in the Flatpak of the desktop app.
+	sandboxed bool
 	// vault is what sets up the protected folder, on the desktop only.
 	vaultMu sync.Mutex
 	// vaultWindowOpen is set while an administrator holds a window in the
@@ -1265,6 +1267,10 @@ func (s *Service) SetHostShell(h HostShell) { s.hostShell = h }
 // reconcile step. main calls it after detection. Left unset, platformFn
 // falls back to platform.Unraid{}.
 func (s *Service) SetPlatform(p platform.Platform) { s.platform = p }
+
+// SetSandboxed tells the interface that the app runs in a sandbox, which shows
+// it folders but no disks and lets it set up nothing that runs as root.
+func (s *Service) SetSandboxed(on bool) { s.sandboxed = on }
 
 // platformFn returns the configured Platform adapter, or platform.Unraid{}
 // when none is set, so a Service built without SetPlatform, such as a bare

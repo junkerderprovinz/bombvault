@@ -5692,6 +5692,8 @@ const tr: Partial<Translations> = {
   "desk.pickFolderSub": "Bu bilgisayardaki bir klasör, örneğin belgelerin ya da fotoğrafların.",
   "disks.sets": "İmajlar",
   "disks.setsHint": "Bir imaj, Windows ya da Linux dahil bütün bir diski bölümleriyle birlikte tutar. Böylece bilgisayar ondan yeniden açılabilir.",
+  "flatpak.disks": "For images of whole disks and the rescue stick, use the AppImage of BombVault.",
+  "flatpak.vault": "For the protected folder, use the AppImage of BombVault.",
   "disks.noImageYet": "Henüz imaj yok",
   "disks.imagesFailed": "İmajlar okunamadı: {error}",
   "disks.imager.title": "Tam disk imajlarına izin ver",
