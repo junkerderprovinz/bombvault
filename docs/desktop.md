@@ -14,6 +14,8 @@ Every release has the desktop app on its [release page](https://github.com/junke
 | [`bombvault-windows-arm64-installer.exe`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-windows-arm64-installer.exe) | Windows 11 on ARM, installed for everyone on the computer |
 | [`bombvault-linux-x86_64.AppImage`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-x86_64.AppImage) | Linux on x86-64 with GTK 3 and WebKitGTK 4.1 |
 | [`bombvault-linux-aarch64.AppImage`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-aarch64.AppImage) | Linux on ARM64 with GTK 3 and WebKitGTK 4.1 |
+| [`bombvault-linux-amd64.flatpak`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-amd64.flatpak) | Linux on x86-64 with Flatpak, without disk images |
+| [`bombvault-linux-arm64.flatpak`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-linux-arm64.flatpak) | Linux on ARM64 with Flatpak, without disk images |
 | [`bombvault-macos-arm64.dmg`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-macos-arm64.dmg) | macOS 11 or newer on Apple silicon |
 | [`bombvault-macos-x86_64.dmg`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/bombvault-macos-x86_64.dmg) | macOS 11 or newer on an Intel Mac |
 | [`SHA256SUMS`](https://github.com/junkerderprovinz/bombvault/releases/latest/download/SHA256SUMS) | The checksums of all the files |
@@ -33,6 +35,15 @@ chmod +x bombvault-linux-x86_64.AppImage
 
 To have it start in the tray when you sign in, run `./bombvault-linux-x86_64.AppImage install-unit` once. If you move the AppImage later, run it again from the new place. On an ARM64 computer, use `bombvault-linux-aarch64.AppImage` the same way.
 
+**Flatpak:** open the file with your software app, or install it in a terminal:
+
+```sh
+flatpak install --user ./bombvault-linux-amd64.flatpak
+flatpak run io.github.junkerderprovinz.bombvault
+```
+
+Flatpak fetches the runtime from Flathub the first time, and `flatpak update` brings new releases of BombVault. To have it start in the tray when you sign in, run `flatpak run io.github.junkerderprovinz.bombvault install-unit` once. It backs up folders in your home folder and on drives under `/media`, `/run/media` and `/mnt`. Flatpak keeps every app away from whole disks and administrator rights, so disk images, folders only an administrator may read and the rescue stick come with the AppImage only.
+
 **Windows on ARM:** use the files with `arm64` in their names. The installer refuses to install on a computer of the other kind, so you can't pick the wrong one by accident.
 
 **macOS:** open the disk image and drag BombVault to **Applications**. The app isn't signed with an Apple developer certificate and isn't notarized, so macOS blocks it the first time:
@@ -44,7 +55,7 @@ On macOS 10.15 and 11 to 14, a right click on the app and **Open** does the same
 
 On a Mac the app backs up folders only. It has no whole-disk images and doesn't write the rescue stick. It asks for access to folders such as Documents or Desktop the first time it reads them, and a backup of folders macOS protects needs **Full Disk Access** for BombVault under **System Settings, Privacy & Security**.
 
-The desktop app doesn't update itself. **Settings, Info** says when a new release is out, and you install it over the old one the same way, with the file for your system and processor.
+Apart from the Flatpak, the desktop app doesn't update itself. **Settings, Info** says when a new release is out, and you install it over the old one the same way, with the file for your system and processor.
 
 ## First start {#first-start}
 
@@ -138,6 +149,8 @@ Without that, the computer keeps its own folders and schedule. To have the serve
 | restic's cache | in the data folder | in the data folder | `~/Library/Caches/BombVault` |
 | Restored files | `%USERPROFILE%\BombVault\Restored` | `~/BombVault/Restored` | `~/BombVault/Restored` |
 
+The Flatpak keeps its database, key file and backups in `~/.var/app/io.github.junkerderprovinz.bombvault` instead, the backups in `data/bombvault-desktop` there. Pick a folder outside of it for your backups, see [Uninstalling](#uninstall).
+
 ## Where the key is kept {#key}
 
 The desktop app keeps its APP_KEY in the system's key store: Credential Manager on Windows, the Keychain on macOS, and the Secret Service on Linux, which GNOME Keyring, KWallet and KeePassXC provide. The entry is named BombVault, and its account is the path of the key file in the table above. On the next start, an `app.key` from an earlier version moves into the key store. The file is removed only after the key store gives the key back unchanged.
@@ -149,6 +162,11 @@ Where no key store answers, as on a Linux computer without a desktop session, th
 **Windows installer:** uninstall BombVault under **Settings, Apps**. The uninstaller also removes the sign-in start of every account, the disk helper and the firewall rule the installer added for UDP 8751 and 8753, so your server can find the computer on a private network.
 
 **Linux:** run the AppImage with `uninstall-unit` once to remove the sign-in start, and with `uninstall-imager` if you set up the disk helper, quit it from the tray and delete the file.
+
+**Flatpak:** run `flatpak run io.github.junkerderprovinz.bombvault uninstall-unit` once, quit BombVault from the tray and run `flatpak uninstall io.github.junkerderprovinz.bombvault`.
+
+!!! warning "Deleting the app's data deletes the backups in it"
+    `flatpak uninstall --delete-data`, and the same choice in a software app, removes everything below `~/.var/app/io.github.junkerderprovinz.bombvault`. That includes the database, the key file and every backup that still goes to the first folder BombVault picked. Move those backups to another folder first.
 
 **macOS:** run `/Applications/BombVault.app/Contents/MacOS/BombVault uninstall-unit` once to remove the sign-in start, quit BombVault from the menu bar icon and drag the app to the Bin.
 

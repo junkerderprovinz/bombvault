@@ -376,7 +376,7 @@ The words alone do not let anybody in. A new instance or phone waits in the **Wa
 
 **Entries from before pairing.** Instances added with a fleet token, and received repositories and pull sources set up with the other instance's APP_KEY, stay after the update and are marked **Pair again**. They keep working: at its first start BombVault replaces each stored APP_KEY with the restic password derived from it. Pair both instances, then edit the entry and choose its instance. Until then such entries stand in the **Without an instance** card on the Instances page.
 
-The one place that still takes the other instance's login password or APP_KEY by hand is [From an old backup folder](#restore-from-another-bombvault-repo), for the case where the other instance is gone and cannot answer in a group.
+The one place that still takes the other instance's login password by hand is [From an old backup folder](#restore-from-another-bombvault-repo), for the case where the other instance is gone and cannot answer in a group.
 
 ## Other apps in the group {#fortress}
 
@@ -569,45 +569,53 @@ A rest-server you run by hand works too: add it with **Add storage location** as
 
 ## Emergency wizard {#emergency}
 
-The **Emergency wizard** brings back a server that is gone or was set up again. It starts on the **Restore** page under **Emergency**, and from **I already have backups** on the welcome page of a new install. It runs in four steps: **Access**, **Settings**, **Selection** and **Restore**.
+The **Emergency wizard** brings back a server that is gone or was set up again. It starts on the **Restore** page under **Emergency**, and from **I already have backups** on the welcome page of a new install. It has two steps, **Open** and **Restore**.
 
-1. **Access.** Show BombVault the key of the old backups, in one of three ways:
-    - **Upload recovery kit**: the file you downloaded during setup. It holds the key and every storage location, and BombVault fills in the rest from it. A kit sealed with age asks for the identity it was sealed for. It is used once and not stored.
-    - **Through the group**: an instance of your group keeps the key as a deposit. You need the group's twelve words, your recovery code and someone at that instance. See [Key keeper](#key-keeper).
-    - **Type the password or key**: the old server's login password or its `APP_KEY`, and where its backups are. The password works if that server had it [open the backups](configuration.md#password-opens-backups).
+1. **Open.** Type the **Password of the old server**, say under **Where are the backups?** where they are, and press **Open**. For a disk or share it is enough to name the disk, because BombVault looks up to five folders deep. A remote address needs its sign-in too. The password works at every storage location that has a [key for it](configuration.md#password-opens-backups).
 
-    BombVault then tries the key on every storage location and says for each one whether it is readable, not found, locked with another key, not reachable or still missing its sign-in. Nothing has been saved yet, and the key stays in memory for a limited time. **Take the key over** makes this server write its backups with that key from now on. **Undo the takeover** goes back to its own key until the first backup has run. A server that already has backups of its own refuses the takeover and points to [From an old backup folder](#restore-from-another-bombvault-repo) instead. **Save sign-ins** stores the sign-ins the kit carries for remote storage locations, and asks before it replaces sign-ins this server already has.
-2. **Settings.** **Bring back settings** restores BombVault's own settings from the newest self-backup: storage locations, sign-ins, schedules and rules. BombVault restarts to apply them, through the Docker socket, so the live settings database is never overwritten under an open handle, and the wizard carries on by itself afterwards. This server's login stays: you keep signing in with the password you use now. Secrets the old server had stored that cannot be taken over are listed, so you can enter them again. The restore ends every session and removes the passkeys, so set them up again afterwards.
-3. **Selection.** BombVault looks through your backups and lists the containers, VMs, folder sets and ZFS datasets it finds. The newest snapshot is preselected everywhere. What this server still has starts switched off, because a restore would replace it. Folder sets no longer know where they came from after a rebuild, so they go into a folder you choose.
-4. **Restore.** Everything selected comes back in one go, left stopped if you want to start each container and VM yourself, which is safest after a total loss. Afterwards download a new recovery kit: the old one belongs to the previous install.
+    There are two other ways in:
+
+    - **I have the recovery kit** takes the file you downloaded during setup. It holds the key, every storage location and their sign-ins. A kit sealed with age asks for the identity it was sealed for, uses it once and does not store it.
+    - **Ask my group** gets the key from an instance of your group that keeps it as a deposit. You need the group's twelve words, your recovery code and someone at that instance. See [Key keeper](#key-keeper).
+
+    The rest happens by itself. This server takes over the old server's key, so its new backups fit the old ones, and stores the sign-ins from the kit. Then it brings back the settings from the newest self-backup, that is storage locations, sign-ins, schedules and rules, and restarts through the Docker socket to apply them. The wizard carries on after the restart. You keep signing in with the password you use on this server now. The restore ends every session and removes the passkeys, so set those up again afterwards.
+2. **Restore.** BombVault looks through your backups and lists the containers, VMs and folder sets it finds. Containers and VMs that are missing on this server start switched on, and so do all folder sets. One this server still has starts switched off, because a restore would replace it. Folder sets no longer know where they came from after a rebuild, so each one goes into a folder of its own inside the restore folder, and you can pick another. **Leave stopped afterwards** is on, which is safest after a total loss: you start each container and VM yourself. Afterwards download a new recovery kit, because the old one belongs to the previous install.
+
+The wizard stops only when it needs you:
+
+- **A storage location did not open.** It says why: not found, locked with another key or not reachable. Fix it and press **Try again**, or go on without it.
+- **A sign-in is missing.** Enter it and press **Try again**.
+- **This server is already set up.** The old settings would replace its own, so the wizard asks first. It also asks before the kit's sign-ins replace ones this server has.
+- **This server has backups of its own.** With another key it could no longer read them, so it refuses the takeover and points to [From an old backup folder](#restore-from-another-bombvault-repo).
+
+Until the first backup has run, closing the window offers **Undo the takeover**, which goes back to this server's own key. Secrets of the old server that could not be taken over are listed in the second step, so you can enter them again. ZFS datasets come back switched off, and you restore them on the **Restore** page once you have checked them.
 
 A shared repository from the kit shows among the places as **Shared repository at** and the name of the server that holds it, and the wizard lists only this server's own backups there. See [After an emergency](#shared-emergency).
 
-![The Emergency wizard at its first step, with the three ways in.](assets/screenshots/offsite/emergency-dark.png#only-dark)
-![The Emergency wizard at its first step, with the three ways in.](assets/screenshots/offsite/emergency-light.png#only-light)
+![The Emergency wizard at its first step, asking for the old server's password and the place of its backups.](assets/screenshots/offsite/emergency-dark.png#only-dark)
+![The Emergency wizard at its first step, asking for the old server's password and the place of its backups.](assets/screenshots/offsite/emergency-light.png#only-light)
 
 ### Example: a new server from the recovery kit {#example-emergency}
 
-The server TOWER died with its disks. It kept 23 containers and 2 VMs, and copied them and its self-backup to Backblaze B2. You have `bombvault-recovery-kit.md` from your password manager and a new box with Unraid on it. Its old `APP_KEY` is gone, and you do not need it.
+The server TOWER died with its disks. It kept 23 containers and 2 VMs, and copied them and its self-backup to Backblaze B2. You have `bombvault-recovery-kit.md` from your password manager and a new box with Unraid on it.
 
-1. **Install BombVault** on the new box as on any new install. It makes a new key of its own. Set the VM link up under **Settings, Integrations, Host SSH** if you want the VMs back, because a VM restore needs it.
-2. **Start the wizard.** On **Welcome to BombVault**, choose **I already have backups**. It opens the wizard on the Restore page.
-3. **Access.** Choose **Upload recovery kit** and drop the file. BombVault tries its key on every storage location and says, for example, **Recovery kit read. Its key opens 0 of 2 storage locations.** The local folder says **not found**, since the disk died, and Backblaze B2 says **sign-in missing**.
-4. **Save sign-ins.** The kit carries the sign-in of every location. Press **Save sign-ins**, and the locations are tried again, so Backblaze B2 now says **readable**. A kit written before 10.5 holds only the default sign-in. Where a location still says **sign-in missing**, enter its sign-in under **Enter a missing sign-in** and press **Try the storage locations again**.
-5. **Take the key over.** This server now writes its backups with the old key, so the new backups fit the old ones. It keeps its own `APP_KEY`. **Undo the takeover** works until the first backup has run.
-6. **Settings.** The step opens on the place where the key found the self-backup, here B2, with its address filled in. Choose **Bring back settings**, which reads the newest self-backup from there. BombVault restarts to apply it, and the wizard carries on by itself. Your storage locations, schedules and rules are back, and you keep signing in with this server's password. Enter the secrets the wizard lists again, such as notification settings.
-7. **Selection.** **Where are the backups?** opens on the off-site copies when nothing local is left. BombVault reads every location, so a dead one does not hide the others, lists the 23 containers and 2 VMs and restores each from the location that holds its newest snapshot.
-8. **Restore.** Switch on **Leave stopped afterwards**, which is safest after a total loss, and start. **What happens** says what comes back. The result line reads, for example, **25 restored, 0 failed. Start them under Backups when needed.**
-9. **Finish.** Start your databases first, then the apps that use them. Open **Settings, Restore** and download a new recovery kit, because the old one belongs to the previous install. Check **Needs you** on the overview, and run **Back up everything now** once everything works.
+1. **Install BombVault** on the new box as on any new install. Set the VM link up under **Settings, Integrations, Host SSH** if you want the VMs back, because a VM restore needs it.
+2. **Start the wizard.** On **Welcome to BombVault**, choose **I already have backups**.
+3. **Show the kit.** Choose **I have the recovery kit** and drop the file. BombVault stores the sign-ins from the kit and tries every storage location. The local folder did not open, since the disk died, so the wizard stops and says so. Backblaze B2 is open, so press **Continue**.
+4. **Wait for the restart.** This server takes over the old key, brings back the settings from B2 and restarts. Your storage locations, schedules and rules are back.
+5. **Restore.** The list shows the 23 containers and 2 VMs, all switched on, and each comes from the location that holds its newest snapshot. Press **Restore**. The result line reads, for example, **25 restored, 0 failed. Start them under Backups when needed.**
+6. **Finish.** Download the new recovery kit and press **Done**. Start your databases first, then the apps that use them. Check **Needs you** on the overview, enter the secrets the wizard listed, and run **Back up everything now** once everything works.
 
-If the self-backup is missing too, the step opens on **Skip: I don't have a settings backup** and says so. The storage locations then come from the kit alone, you set up schedules and rules again, and off-site copies wait until you take their backups as this server's own, see [After a rebuild](#after-a-rebuild). **Selection** still lists what the off-site copies hold. Folder sets go into a folder you choose. Containers and VMs come back as plain files in a folder under **Only the files can come back**, because their definitions live beside the local repository and in the self-backup, and an off-site copy holds neither.
+You need no kit if you remember TOWER's login password: type it in the first step and enter the address and the sign-in of the B2 bucket.
+
+If the self-backup is missing too, the settings do not come back, and the second step says so. The storage locations then come from the kit or the place you typed, you set up schedules and rules again, and off-site copies wait until you take their backups as this server's own, see [After a rebuild](#after-a-rebuild). The second step still lists what the off-site copies hold. Containers and VMs come back as plain files in a folder under **Only the files can come back**, because their definitions live beside the local repository and in the self-backup, and an off-site copy holds neither.
 
 !!! tip "Planned migration versus disaster"
     The Emergency wizard restores BombVault's own settings from a backup. For a *planned* move to a new box, you can instead carry your configuration over directly with the **Automatic backups** card (a portable JSON file). See [Configuration](configuration.md#portable-settings-export-and-import).
 
 ### From an old backup folder {#restore-from-another-bombvault-repo}
 
-**From an old backup folder** under **Other sources** on the Restore page opens a *different* BombVault instance's repository (a share mounted under `/mnt`, or a remote address) with that instance's recovery kit, its login password or its typed `APP_KEY`, in a one-time, read-only session. Browse the containers, VMs, folder sets and ZFS datasets stored there, pick a snapshot and restore it, and the restored object becomes a normal local container, VM or folder set. Nothing is ever written to the other repository, and your own backup settings stay untouched (the session lives in memory and expires by itself). Moving a container from server A to server B does not mean repointing your settings and reverting them afterwards. This window is a one-shot: it opens a session, restores what you pick, and forgets the other instance. If you want a standing arrangement instead, where this box fetches another instance's snapshots into its own repository on a schedule, that is the **Fetcher** role on the Instances page.
+**From an old backup folder** under **Other sources** on the Restore page opens a *different* BombVault instance's repository (a share mounted under `/mnt`, or a remote address) with that instance's login password or its recovery kit, in a one-time, read-only session. Browse the containers, VMs, folder sets and ZFS datasets stored there, pick a snapshot and restore it, and the restored object becomes a normal local container, VM or folder set. Nothing is ever written to the other repository, and your own backup settings stay untouched (the session lives in memory and expires by itself). Moving a container from server A to server B does not mean repointing your settings and reverting them afterwards. This window is a one-shot: it opens a session, restores what you pick, and forgets the other instance. If you want a standing arrangement instead, where this box fetches another instance's snapshots into its own repository on a schedule, that is the **Fetcher** role on the Instances page.
 
 ### What this server fetched {#restore-what-was-fetched}
 
@@ -626,11 +634,11 @@ A key keeper is an instance of your group that holds a sealed copy of this serve
 2. This server shows the **Recovery code** once: twenty letters and digits in four groups of five. Write it down and confirm with **I wrote the code down**. This server does not store the code, only what it needs to seal a deposit for it.
 3. The keeper now holds the deposit, and this server renews it when the kit changes. **Key deposit** on this instance's card lists **This server's deposit** with each keeper and its state, and **Deposits this server keeps** for the others. **Make a new code** replaces the code. Each keeper switches to the new one when it gets the new deposit.
 
-On that day you need three things: the twelve words of your group, the recovery code, and access to the keeper's interface, where someone has to press **Allow**. In the Emergency wizard choose **Through the group**, pick the deposit, ask for it and type the recovery code. The code is used on the new server and is not sent to the keeper. On the keeper, the request shows under **Key deposit** with who asks, whether that instance was ever seen there before and how often it asked. **Allow** hands out the sealed copy, and allowing needs a login password. The new install has 30 minutes to collect it after the Allow, a request nobody answers runs out after a day, and an instance that asks too often has to wait an hour.
+On that day you need three things: the twelve words of your group, the recovery code, and access to the keeper's interface, where someone has to press **Allow**. In the Emergency wizard choose **Ask my group**, pick the deposit, ask for it and type the recovery code. The code is used on the new server and is not sent to the keeper. On the keeper, the request shows under **Key deposit** with who asks, whether that instance was ever seen there before and how often it asked. **Allow** hands out the sealed copy, and allowing needs a login password. The new install has 30 minutes to collect it after the Allow, a request nobody answers runs out after a day, and an instance that asks too often has to wait an hour.
 
 The deposit carries the key of each of this server's [nodes](nodes.md) as well, since the kit does. With the code a keeper could open their repositories, but it can never command a node, because that takes this server's signature.
 
-Without the code nobody can open the copy, the keeper included. If the code is lost, make a new one while this server still runs. If the server is already gone, the recovery kit, the login password and the typed APP_KEY still work. The keeper can delete a deposit at any time, and the owner then has to ask again.
+Without the code nobody can open the copy, the keeper included. If the code is lost, make a new one while this server still runs. If the server is already gone, the login password and the recovery kit still work. The keeper can delete a deposit at any time, and the owner then has to ask again.
 
 ## Recovery kit {#recovery-kit}
 

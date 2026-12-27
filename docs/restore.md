@@ -130,7 +130,7 @@ A database that has only database dumps and no files backup, and whose container
 
 ## Other sources {#other-sources}
 
-- **From an old backup folder** opens the repository of another BombVault that no longer runs, on a disk or at an off-site storage location, with its recovery kit, its login password or its typed `APP_KEY`. The session is read-only and lives only in memory. See [From an old backup folder](offsite-recovery.md#restore-from-another-bombvault-repo).
+- **From an old backup folder** opens the repository of another BombVault that no longer runs, on a disk or at an off-site storage location, with its login password or its recovery kit. The session is read-only and lives only in memory. See [From an old backup folder](offsite-recovery.md#restore-from-another-bombvault-repo).
 - **Import from the Appdata.Backup plugin** reads the plugin's backup folder. Each container archive becomes a restore point of its container, dated when the plugin made it. Archives imported before are skipped, and the archives themselves are only read. The container needs one backup in BombVault first, so the restore has its definition. Retention leaves imported restore points alone, so delete one yourself when you no longer need it.
 - **Jobs from Duplicati, Duplicacy or Borg** turns the backup jobs of those tools into folder sets. It reads their settings only. The old backups stay with the old tool, and BombVault starts with a first backup of its own. None of the tools has to be installed here.
     - **From Duplicati**: export each job in Duplicati to a file without a password, and pick the `.json` files. An export that includes the passwords brings the destination's sign-in along.
