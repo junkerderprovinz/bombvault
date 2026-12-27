@@ -283,7 +283,14 @@ function ForeignItemRow({
     const question = collision ?? refusal;
     if (question !== undefined) {
       const extra = <RestoreCheckPanel check={check} t={t} />;
-      if (!(await confirm(question, { picture: <AskArt name="restore" />, extra, confirmBlocked: refusal }))) return;
+      const yes = await confirm(question, {
+        picture: <AskArt name="restore" />,
+        extra,
+        confirmBlocked: refusal,
+        twoClick: collision !== undefined,
+        verb: "overwrite",
+      });
+      if (!yes) return;
     }
     setBusy(true);
     onBusyChange(true);
@@ -407,7 +414,6 @@ function ForeignItemRow({
                   active={subset ? "subset" : "whole"}
                   onChange={(id) => setSubset(id === "subset")}
                   disabled={busy}
-                  inline
                 />
                 <InfoBubble tip={t("recovery.foreignSubfolderHint")} />
               </div>
@@ -757,7 +763,6 @@ export function OldFolderWindow({
               select="one"
               active={remote ? "remote" : "folder"}
               onChange={(id) => setRemote(id === "remote")}
-              inline
             />
           </SettingRow>
           {remote ? (

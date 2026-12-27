@@ -179,7 +179,7 @@ describe("where the rule can be applied now", () => {
 });
 
 describe("applying the rule now", () => {
-  it("shows what goes and removes it only after yes", async () => {
+  it("shows what goes and removes it only on the second press", async () => {
     await renderPage();
 
     await click(applyNow()!);
@@ -191,6 +191,8 @@ describe("applying the rule now", () => {
     expect(applyLocationKeep).not.toHaveBeenCalled();
 
     await click(within(dialog).getByRole("button", { name: "Apply now" }));
+    expect(applyLocationKeep).not.toHaveBeenCalled();
+    await click(within(dialog).getByRole("button", { name: "Really remove?" }));
 
     expect(applyLocationKeep).toHaveBeenCalledWith("destination:disk");
     expect(await screen.findByText("Disk now keeps only what the rule says.")).toBeTruthy();
@@ -233,6 +235,7 @@ describe("applying the rule now", () => {
 
     await click(applyNow()!);
     await click(within(screen.getByRole("dialog")).getByRole("button", { name: "Apply now" }));
+    await click(within(screen.getByRole("dialog")).getByRole("button", { name: "Really remove?" }));
 
     expect(await screen.findByText("Pruned. Old backups were kept for items with an open anomaly: plex")).toBeTruthy();
   });

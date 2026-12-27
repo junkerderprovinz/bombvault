@@ -56,8 +56,6 @@ export interface ConfirmOptions {
   twoClick?: boolean;
   /** The question the second click asks; the delete question when left out. */
   verb?: ConfirmVerb;
-  /** Surface of the confirm button; a delete that leaves Cancel the one accent passes "neutral". */
-  confirmTone?: ButtonTone;
   /** Surface of Cancel; a question whose answer is the one accent passes "neutral". */
   cancelTone?: ButtonTone;
 }
@@ -136,7 +134,6 @@ export function useConfirm() {
     confirmAsk: pending.twoClick ? { verb: pending.verb } : undefined,
     extra: pending.extra,
     confirmBlocked: pending.confirmBlocked,
-    confirmTone: pending.confirmTone,
     cancelTone: pending.cancelTone ?? (pending.twoClick ? "neutral" : undefined),
     onConfirm: () => settle(true),
     onCancel: () => settle(false),

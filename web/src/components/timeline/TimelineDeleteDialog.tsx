@@ -84,7 +84,7 @@ export function TimelineDeleteDialog({
         hint: t("timeline.deleteSpace"),
         confirmLabel: everywhere ? t("timeline.deleteRow") : t("common.delete"),
         confirmLabelKey: everywhere ? "timeline.deleteRow" : "common.delete",
-        confirmTone: "neutral",
+        twoClick: true,
         extra: (
           <div className="flex flex-col gap-1 text-sm text-stone-textSub">
             {lines.map((line) => (

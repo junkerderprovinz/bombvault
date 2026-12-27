@@ -30,7 +30,7 @@ function OnlyThere({ preview, domain }: { preview: RemovalPreview; domain: strin
 
 /** OffsiteRemovalDialog deletes one item's copies at one target: a plain count
  *  when nothing there is the only copy, otherwise the snapshots listed with
- *  their time and a confirm button that asks twice. */
+ *  their time. */
 export function OffsiteRemovalDialog({
   item,
   name,
@@ -79,9 +79,8 @@ export function OffsiteRemovalDialog({
             picture: <AskArt name="offsite" />,
             confirmLabel: t("offsiteRemoval.delete").replace("{target}", () => target.name),
             confirmLabelKey: "common.delete",
-            confirmTone: "neutral",
             extra: only ? <OnlyThere preview={preview} domain={item.domain} /> : undefined,
-            twoClick: only,
+            twoClick: true,
           }
         );
         if (!live) return;

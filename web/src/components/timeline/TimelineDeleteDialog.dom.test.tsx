@@ -30,15 +30,15 @@ describe("TimelineDeleteDialog", () => {
   beforeEach(() => fake.reset());
   afterEach(cleanup);
 
-  it("leaves the delete neutral and Cancel the one accent", async () => {
+  it("makes the delete the one accent and leaves Cancel neutral", async () => {
     fake.reply("getTimelineDeletePreview", { ok: true, delete: [atHome], others: [] });
     open();
     const del = await screen.findByRole("button", { name: "Delete" });
-    expect(del.className).not.toContain("bg-accent");
-    expect(screen.getByRole("button", { name: "Cancel" }).className).toContain("bg-accent");
+    expect(del.className).toContain("bg-accent");
+    expect(screen.getByRole("button", { name: "Cancel" }).className).not.toContain("bg-accent");
   });
 
-  it("names the places that still hold the backup and deletes what the preview named", async () => {
+  it("names the places that still hold the backup and deletes what the preview named on the second press", async () => {
     fake.reply("getTimelineDeletePreview", {
       ok: true,
       delete: [atHome],
@@ -48,6 +48,8 @@ describe("TimelineDeleteDialog", () => {
     expect(await screen.findByText("Delete this backup here: Local?")).toBeTruthy();
     expect(screen.getByText("Still held by: B2")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(fake.callsTo("deleteTimelineRow")).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(fake.callsTo("deleteTimelineRow")).toEqual([["containers", "nginx", "a1a1a1a1", [atHome]]]);
   });
@@ -90,6 +92,7 @@ describe("TimelineDeleteDialog", () => {
     expect(await screen.findByText("Left out, append-only: B2")).toBeTruthy();
     expect(screen.getByText("Still held by: B2")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Delete everywhere" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(fake.callsTo("deleteTimelineRow")).toHaveLength(1));
     expect(fake.callsTo("getTimelineDeletePreview")).toEqual([["containers", "nginx", "a1a1a1a1", []]]);
   });
@@ -134,6 +137,7 @@ describe("TimelineDeleteDialog", () => {
     fake.reply("deleteTimelineRow", { ok: false, code: "domain-busy", error: "server sentence", deleted: [], skipped: [] });
     const { onDone } = open();
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     expect(await screen.findByText("A backup is running. Choose again once it has finished.")).toBeTruthy();
     expect(onDone).toHaveBeenCalled();
   });
@@ -149,6 +153,7 @@ describe("TimelineDeleteDialog", () => {
     });
     open([]);
     fireEvent.click(await screen.findByRole("button", { name: "Delete everywhere" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     expect(await screen.findByText("the credentials of Hetzner have expired")).toBeTruthy();
     expect(await screen.findByText("Already deleted at: B2")).toBeTruthy();
   });
@@ -158,6 +163,7 @@ describe("TimelineDeleteDialog", () => {
     fake.reply("deleteTimelineRow", { ok: false, error: "the repository at home is locked" });
     open();
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     expect(await screen.findByText("the repository at home is locked")).toBeTruthy();
     expect(screen.queryByText(/HTTP 403/)).toBeNull();
   });
@@ -167,6 +173,7 @@ describe("TimelineDeleteDialog", () => {
     fake.reply("deleteTimelineRow", { ok: false, code: "own-login-needed", error: "sign in at this instance's web interface" });
     const { onDone, onClose } = open();
     fireEvent.click(await screen.findByRole("button", { name: "Delete" }));
+    fireEvent.click(screen.getByRole("button", { name: "Really delete?" }));
     expect(await screen.findByRole("button", { name: "Sign in here" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());

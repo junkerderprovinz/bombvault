@@ -51,9 +51,8 @@ export interface ConfirmSheetProps {
   confirmBlocked?: string;
   /** The same second click ConfirmDialog takes. */
   confirmAsk?: ConfirmAsk;
-  /** The same lock and surfaces ConfirmDialog takes. */
+  /** The same lock and surface of Cancel that ConfirmDialog takes. */
   confirmDisabled?: boolean;
-  confirmTone?: ButtonTone;
   cancelTone?: ButtonTone;
   onConfirm: () => void;
   onCancel: () => void;
@@ -73,7 +72,6 @@ export function ConfirmSheet({
   extra,
   confirmBlocked,
   confirmDisabled,
-  confirmTone = "accent",
   cancelTone = "accent",
   onConfirm,
   onCancel,
@@ -124,7 +122,7 @@ export function ConfirmSheet({
               // the one useConfirm falls back to for the label, so word and
               // glyph stay the same answer.
               labelKey={confirmLabelKey ?? "common.confirm"}
-              tone={confirmTone}
+              tone="accent"
               disabled={confirmDisabled || confirmBlocked !== undefined}
               onClick={onConfirm}
               hint={confirmBlocked}

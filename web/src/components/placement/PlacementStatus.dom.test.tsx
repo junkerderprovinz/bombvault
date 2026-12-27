@@ -62,6 +62,7 @@ describe("PlacementStatus", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Delete in Hetzner" }));
     const dialog = await screen.findByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Delete in Hetzner" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Really delete?" }));
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
   });
 

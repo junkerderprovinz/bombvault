@@ -53,8 +53,7 @@ export interface ConfirmDialogProps {
   /** Makes Confirm a button that asks once more before it answers, for an
    *  action that cannot be undone. */
   confirmAsk?: ConfirmAsk;
-  /** Surfaces of the two buttons, for a view that keeps one accent action. */
-  confirmTone?: ButtonTone;
+  /** Surface of Cancel, for a view that keeps one accent action. */
   cancelTone?: ButtonTone;
   onConfirm: () => void;
   onCancel: () => void;
@@ -76,7 +75,6 @@ export function ConfirmDialog({
   extra,
   confirmBlocked,
   confirmDisabled,
-  confirmTone = "accent",
   cancelTone = "accent",
   onConfirm,
   onCancel,
@@ -115,7 +113,7 @@ export function ConfirmDialog({
           // overwrite), so there is no fixed key.
           labelKey={confirmLabelKey ?? null}
           glyph={confirmGlyph}
-          tone={confirmTone}
+          tone="accent"
           disabled={confirmDisabled || confirmBlocked !== undefined}
           onClick={onConfirm}
           hint={confirmBlocked}

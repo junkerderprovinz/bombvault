@@ -68,6 +68,8 @@ export function KeepNow({ location }: { location: StorageLocation }) {
       picture: <AskArt name="delete" />,
       confirmKey: "storage.keep.pruneNow",
       extra,
+      twoClick: true,
+      verb: "remove",
     });
   }
 

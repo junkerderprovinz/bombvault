@@ -311,6 +311,8 @@ describe("a container", () => {
     const ask = screen.getAllByRole("dialog").at(-1)!;
     expect(within(ask).getByRole("heading", { name: splitLead(en["recovery.foreignExistsConfirm"].replace("{name}", "web")).question })).toBeTruthy();
     await press(within(ask).getByRole("button", { name: en["common.confirm"] }));
+    expect(foreignRestore).not.toHaveBeenCalled();
+    await press(within(ask).getByRole("button", { name: en["confirmButton.overwrite"] }));
     expect(foreignRestore).toHaveBeenCalledTimes(1);
   });
 

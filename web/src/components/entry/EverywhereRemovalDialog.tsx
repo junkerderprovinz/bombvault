@@ -90,7 +90,6 @@ export function EverywhereRemovalDialog({
           picture: <AskArt name="everywhere" />,
           confirmLabel: t("removeEverywhere.go"),
           confirmLabelKey: "removeEverywhere.go",
-          confirmTone: "neutral",
           extra: <Places places={preview.places} domain={item.domain} />,
           twoClick: true,
         });
