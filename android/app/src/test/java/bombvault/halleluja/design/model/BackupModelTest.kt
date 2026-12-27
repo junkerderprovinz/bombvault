@@ -19,6 +19,7 @@ class BackupModelTest {
         val posts = mutableListOf<Pair<String, JSONObject>>()
         var folderBackup = 700
         var engineRuns = "[]"
+        var newerRuns = ""
         val apps = """[
             {"package":"a.one","label":"One","versionName":"1","system":false,"lastBackup":500,"updatedAt":900000,"bytes":10,"parts":["apk"]},
             {"package":"b.two","label":"Two","versionName":"2","system":false,"lastBackup":0,"bytes":20,"parts":[]},
@@ -35,7 +36,7 @@ class BackupModelTest {
             path == "/api/android/apps" -> Reply(200, """{"ok":true,"apps":$apps}""")
             path.startsWith("/api/android/runs") -> Reply(
                 200,
-                """{"ok":true,"runs":[{"id":"p3","kind":"restore","status":"success"},{"id":"p2","kind":"backup","status":"running"},
+                """{"ok":true,"runs":[$newerRuns{"id":"p3","kind":"restore","status":"success"},{"id":"p2","kind":"backup","status":"running"},
                     {"id":"p1","kind":"backup","status":"success","startedAt":400,"finishedAt":760,"plan":"Every night","apps":12,"folders":2,"bytes":2048,"filesNew":38,"filesChanged":112,"filesRemoved":4}]}""",
             )
             path.startsWith("/api/runs") -> Reply(200, """{"ok":true,"runs":$engineRuns}""")
@@ -94,6 +95,22 @@ class BackupModelTest {
     @Test
     fun theHeroSaysDoneOnceSomethingWasBackedUp() = runBlocking {
         val (m, _) = model()
+        m.refresh()
+        assertEquals(Hero.Done, m.state.value.hero)
+    }
+
+    @Test
+    fun theHeroSaysFailedAfterABackupThatEndedWithTheApp() = runBlocking {
+        val (m, engine) = model()
+        engine.newerRuns = """{"id":"p4","kind":"backup","status":"failed","startedAt":800,"finishedAt":900,"error":"interrupted"},"""
+        m.refresh()
+        assertEquals(Hero.Failed, m.state.value.hero)
+    }
+
+    @Test
+    fun aBackupThePersonStoppedIsNoFailure() = runBlocking {
+        val (m, engine) = model()
+        engine.newerRuns = """{"id":"p4","kind":"backup","status":"cancelled","startedAt":800,"finishedAt":900},"""
         m.refresh()
         assertEquals(Hero.Done, m.state.value.hero)
     }

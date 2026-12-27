@@ -32,6 +32,9 @@ fun lastBackupAt(held: List<Long>, run: PhoneRun?): Long {
 /** The newest backup that is over. */
 fun List<PhoneRun>.lastBackup(): PhoneRun? = firstOrNull { it.kind == "backup" && !it.running }
 
+/** Whether the newest backup that ended by itself failed. The engine forgets its errors when it restarts, and the runs keep them. */
+fun List<PhoneRun>.lastBackupFailed(): Boolean = filter { it.status != "cancelled" }.lastBackup()?.ok == false
+
 fun Run.percent(): Int = if (total <= 0) 0 else (done * 100 / total).coerceIn(0, 100)
 
 /** A folder as one backup holds it. */
