@@ -19156,16 +19156,17 @@ func (s *Service) dropDomainRun(runID string) {
 }
 
 // localRepoMissing reports whether a local repo has not been initialised yet
-// (no `config` marker). A remote repo (rest:, s3:, b2: and the like) has no
-// marker to stat and is judged by listing it, so it never counts as missing
-// here. A local config check would make the off-site view look empty with
-// snapshots in it.
+// (no `config` file). A folder of that name holds the self-backup of a server
+// whose sections lie side by side. A remote repo (rest:, s3:, b2: and the like)
+// has no marker to stat and is judged by listing it, so it never counts as
+// missing here. A local config check would make the off-site view look empty
+// with snapshots in it.
 func localRepoMissing(repo string) bool {
 	if restic.IsRemoteRepo(repo) {
 		return false
 	}
-	_, statErr := os.Stat(filepath.Join(hostfs.Native(repo), "config")) //nolint:gosec // G703: repo is an operator-configured location validated under the mount root on save; source only selects which configured location
-	return errors.Is(statErr, fs.ErrNotExist)
+	info, statErr := os.Stat(filepath.Join(hostfs.Native(repo), "config")) //nolint:gosec // G703: repo is an operator-configured location validated under the mount root on save; source only selects which configured location
+	return errors.Is(statErr, fs.ErrNotExist) || (statErr == nil && info.IsDir())
 }
 
 // requireExistingRepo returns a friendly error (notYet) when a local repo has not

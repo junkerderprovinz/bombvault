@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/junkerderprovinz/bombvault/internal/restic"
@@ -53,7 +54,7 @@ var (
 	errAdoptSameKey     = errors.New("this server already backs up under that key, so there is nothing to take over")
 	errAdoptNothingRead = errors.New("the key opens none of the places it was tried on, so it was not taken over")
 	errAdoptInUse       = errors.New("backups were written under the key that was taken over, so it stays")
-	errEmergencyKey     = errors.New("enter the APP_KEY or the login password of the server that made the backups")
+	errEmergencyKey     = errors.New("enter the password of the server that made the backups")
 	errAdoptBusy        = errors.New("a backup or a restore is running. Wait until it has ended, then try again")
 	// errSignInsExist is storing the sign-ins of a kit over ones this server
 	// has, without the person having said so.
@@ -104,6 +105,12 @@ type emergencySession struct {
 	byHand    map[string]bool
 	handCreds CloudCreds
 	places    []emergencyPlace
+	// place is where the person said the backups are. The places are what was
+	// found there.
+	place string
+	// setUp says this server had backups or settings of its own when the
+	// emergency began.
+	setUp bool
 	// signInsStored says the kit's sign-ins are this server's, so a place
 	// behind an rclone remote can be looked into.
 	signInsStored bool
@@ -191,6 +198,9 @@ type emergencySessionView struct {
 	RcloneConfig bool `json:"rcloneConfig"`
 	// Replaces is what storing them would replace on this server.
 	Replaces signInsReplaced `json:"replaces"`
+	// SetUp says this server had backups or settings of its own before the
+	// emergency, which taking over would replace.
+	SetUp bool `json:"setUp"`
 	// Refusal is the code adopting would be refused with, empty when it would
 	// go through.
 	Refusal string `json:"refusal,omitempty"`
@@ -238,40 +248,62 @@ func (s *Service) keyEvent(ctx context.Context, kind string, err error) {
 // probePlaces tries the key on every place and says what each answered. A
 // password that opens places and leads to no key is an error.
 func (s *Service) probePlaces(ctx context.Context, sess *emergencySession, typed bool) error {
+	if sess.place != "" {
+		return s.lookBelow(ctx, sess)
+	}
+	return s.tryPlaces(ctx, sess, typed)
+}
+
+// tryPlaces is probePlaces for places that are known by their address.
+func (s *Service) tryPlaces(ctx context.Context, sess *emergencySession, typed bool) error {
 	if sess.password != "" {
 		if err := s.keysFromPassword(ctx, sess); err != nil || sess.password != "" {
 			return err
 		}
 	}
-	for i, p := range sess.places {
-		sess.places[i].State = s.probePlace(ctx, sess, p.kitLocation, typed)
-	}
+	encrypted := make([]bool, len(sess.places))
+	eachPlace(sess.places, func(i int, p emergencyPlace) {
+		sess.places[i].State, encrypted[i] = s.probePlace(ctx, sess, p.kitLocation, typed)
+	})
+	sess.encrypted = sess.encrypted || slices.Contains(encrypted, true)
 	return nil
+}
+
+// eachPlace asks all places at once, so one that is out of reach costs its
+// timeout and no more.
+func eachPlace(places []emergencyPlace, ask func(int, emergencyPlace)) {
+	var wg sync.WaitGroup
+	for i, p := range places {
+		wg.Go(func() { ask(i, p) })
+	}
+	wg.Wait()
 }
 
 // keysFromPassword looks for a place that has the keys for the password of
 // sess, which takes their place. The password stays with sess while none has,
 // so that a place that answers later can be asked again.
 func (s *Service) keysFromPassword(ctx context.Context, sess *emergencySession) error {
-	var noKey error
-	for i, p := range sess.places {
+	keys, errs := make([]serverKeys, len(sess.places)), make([]error, len(sess.places))
+	eachPlace(sess.places, func(i int, p emergencyPlace) {
 		repo, mode, state := s.reachPlace(sess, p.kitLocation)
-		if state == "" {
-			pctx, cancel := context.WithTimeout(ctx, placeProbe)
-			keys, err := s.keysBehind(pctx, repo, mode, sess.password)
-			cancel()
-			if err == nil {
-				sess.backupKey, sess.sealingKey, sess.password = keys.BackupKey, keys.SealingKey, ""
-				return nil
-			}
-			if errors.Is(err, errPasswordNoKey) {
-				noKey = err
-			}
-			state = placeRefusal(err)
+		if state != "" {
+			sess.places[i].State = state
+			return
 		}
-		sess.places[i].State = state
+		pctx, cancel := context.WithTimeout(ctx, placeProbe)
+		defer cancel()
+		if keys[i], errs[i] = s.keysBehind(pctx, repo, mode, sess.password); errs[i] != nil {
+			sess.places[i].State = placeRefusal(errs[i])
+		}
+	})
+	if at := slices.IndexFunc(keys, func(k serverKeys) bool { return k.BackupKey != "" }); at >= 0 {
+		sess.backupKey, sess.sealingKey, sess.password = keys[at].BackupKey, keys[at].SealingKey, ""
+		return nil
 	}
-	return noKey
+	if slices.ContainsFunc(errs, func(err error) bool { return errors.Is(err, errPasswordNoKey) }) {
+		return errPasswordNoKey
+	}
+	return nil
 }
 
 // reachPlace is how the repository at a place is opened, without a password,
@@ -301,33 +333,31 @@ func (s *Service) reachPlace(sess *emergencySession, loc kitLocation) (repo stri
 	}, ""
 }
 
-func (s *Service) probePlace(ctx context.Context, sess *emergencySession, loc kitLocation, typed bool) string {
+// probePlace tries the key of sess on one place. encrypted says that it was
+// the key that opened a place for a typed one, which says nothing about
+// encryption itself.
+func (s *Service) probePlace(ctx context.Context, sess *emergencySession, loc kitLocation, typed bool) (state string, encrypted bool) {
 	repo, mode, state := s.reachPlace(sess, loc)
 	if state != "" {
-		return state
+		return state, false
 	}
-	mode.Encrypted, mode.Password = sess.encrypted, restickey.Derive(sess.backupKey)
-	modes := []restic.Mode{mode}
-	if typed {
-		// A typed key says nothing about encryption, so both kinds are tried.
-		plain := mode
-		plain.Encrypted, plain.Password = false, ""
-		mode.Encrypted = true
-		modes = []restic.Mode{mode, plain}
-	}
-	var last error
-	for _, m := range modes {
+	mode.Encrypted, mode.Password = sess.encrypted || typed, restickey.Derive(sess.backupKey)
+	opens := func(m restic.Mode) error {
 		pctx, cancel := context.WithTimeout(ctx, placeProbe)
-		last = s.engine.RepoOpensErr(pctx, repo, m)
-		cancel()
-		if last == nil {
-			if typed {
-				sess.encrypted = sess.encrypted || m.Encrypted
-			}
-			return placeReadable
+		defer cancel()
+		return s.engine.RepoOpensErr(pctx, repo, m)
+	}
+	err := opens(mode)
+	if err == nil {
+		return placeReadable, mode.Encrypted
+	}
+	if typed && !isRepoDefinitelyAbsent(err) {
+		mode.Encrypted, mode.Password = false, ""
+		if err = opens(mode); err == nil {
+			return placeReadable, false
 		}
 	}
-	return placeRefusal(last)
+	return placeRefusal(err), false
 }
 
 // placeRefusal is the state of a place that did not open.
@@ -337,6 +367,8 @@ func placeRefusal(err error) string {
 		return placeWrongKey
 	case signInRefused(err):
 		return placeNeedsSignIn
+	case isRepoDefinitelyAbsent(err):
+		return placeMissing
 	}
 	return placeUnreachable
 }
@@ -356,6 +388,9 @@ func signInRefused(err error) bool {
 func (s *Service) beginEmergency(sess *emergencySession) error {
 	id, err := randomHex(16)
 	if err != nil {
+		return err
+	}
+	if sess.setUp, err = s.setUp(); err != nil {
 		return err
 	}
 	s.emergencyMu.Lock()
@@ -389,6 +424,20 @@ func (s *Service) currentEmergency() (*emergencySession, error) {
 		return nil, errNoEmergency
 	}
 	return s.emergency, nil
+}
+
+// setUp reports whether this server has backups or settings of its own, which
+// the ones an emergency brings back would replace.
+func (s *Service) setUp() (bool, error) {
+	settings, err := s.store.GetSettings()
+	if err != nil {
+		return false, err
+	}
+	signIn, _ := s.decodeCloud(settings)
+	if signIn != (CloudCreds{}) || settings.RcloneConf != "" {
+		return true, nil
+	}
+	return s.store.HasOwnSetup()
 }
 
 // emergencyByID returns the emergency in progress when id names it. A
@@ -519,19 +568,21 @@ func (s *Service) EmergencyState() (emergencyView, error) {
 		ID: sess.id, Source: sess.source, Kit: sess.origin, Encrypted: sess.encrypted, Places: sess.places,
 		ExpiresAt: sess.expires.Unix(), Refusal: emergencyCode(s.adoptionRefusal(sess, s.BackupInProgress())),
 		CloudSignIn: sess.creds != (CloudCreds{}) || len(sess.signIns) > 0, RcloneConfig: strings.TrimSpace(sess.rcloneConf) != "",
-		Replaces: replaces,
+		Replaces: replaces, SetUp: sess.setUp,
 	}
 	return view, nil
 }
 
 // emergencyRead is what the person shows to start an emergency: a recovery
-// kit, with the age identity that opens a sealed one, or a typed key with the
-// places to try it on and their sign-in. Key takes the login password of the
-// server that made the backups as well.
+// kit, with the age identity that opens a sealed one, or the login password or
+// the key of the server that made the backups, with where they are and the
+// sign-in there. Place is looked through for sections, Places are repositories
+// themselves.
 type emergencyRead struct {
 	Kit      string      `json:"kit"`
 	Identity string      `json:"identity"`
 	Key      string      `json:"key"`
+	Place    string      `json:"place"`
 	Places   []string    `json:"places"`
 	Creds    *CloudCreds `json:"creds"`
 }
@@ -558,13 +609,10 @@ func (s *Service) ReadEmergency(ctx context.Context, in emergencyRead) error {
 		}
 		for _, place := range in.Places {
 			if place = strings.TrimSpace(place); place != "" {
-				loc := kitLocation{Kind: kitLocal, Location: place, Folder: place}
-				if restic.IsRemoteRepo(place) {
-					loc.Kind, loc.Folder = kitOffsite, ""
-				}
-				sess.places = append(sess.places, emergencyPlace{kitLocation: loc})
+				sess.places = append(sess.places, emergencyPlace{kitLocation: typedLocation(place)})
 			}
 		}
+		sess.place = strings.TrimSpace(in.Place)
 	} else {
 		kit, err := uploadedKit(in.Kit, in.Identity)
 		if err != nil {
@@ -830,9 +878,9 @@ func (s *Service) storeKitSignIns(sess *emergencySession) error {
 }
 
 // TryEmergencyPlacesAgain looks into the places of the emergency again after
-// the person entered a sign-in by hand on this server. A place that did not
-// open goes by this server's default sign-in and rclone config from then on,
-// whatever the kit says for it.
+// the person did something about the ones that did not open. One that refused
+// its sign-in goes by this server's default sign-in and rclone config from then
+// on, whatever the kit says for it.
 func (s *Service) TryEmergencyPlacesAgain(ctx context.Context, id string) error {
 	sess, err := s.emergencyByID(id)
 	if err != nil {
@@ -849,7 +897,7 @@ func (s *Service) TryEmergencyPlacesAgain(ctx context.Context, id string) error 
 		sess.byHand = map[string]bool{}
 	}
 	for _, p := range sess.places {
-		if p.State != placeReadable {
+		if p.State == placeNeedsSignIn {
 			sess.byHand[p.Location] = true
 		}
 	}
@@ -993,7 +1041,8 @@ func (h *Handler) handleEmergencyState(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleEmergencyRead serves POST /api/emergency/read with the body
-// {kit, identity} or {key, places, creds}.
+// {kit, identity} or {key, place, creds}, with places in place of place for
+// repositories known by their address.
 func (h *Handler) handleEmergencyRead(w http.ResponseWriter, r *http.Request) {
 	var body emergencyRead
 	if !decodeBody(w, r, &body) {

@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 /**
- * The emergency window: the key of the install that is gone, BombVault's own
- * settings, the choice of what comes back, and the restore.
+ * The emergency window: the backups of the install that is gone are opened
+ * with its password, its recovery kit or through the group, then the person
+ * picks what comes back.
  *
- * The key is shown with the recovery kit, through the group or typed, tried
- * on every place and held in the server's memory. Nothing is stored before it is taken over, and
- * a takeover can be undone until the first backup.
+ * The window goes on by itself up to the list. It stops where something of
+ * this server would be replaced, and stores nothing before the person agreed.
+ * A takeover can be undone until the first backup.
  *
  * A repository that holds a database only as dumps holds the only copy of
  * it, so those containers are listed apart and never swept into restoring
@@ -168,6 +169,7 @@ function session(over: Partial<EmergencySession> = {}): EmergencySession {
     expiresAt: Math.floor(Date.now() / 1000) + 1800,
     cloudSignIn: true,
     rcloneConfig: false,
+    setUp: false,
     ...over,
   };
 }
@@ -184,15 +186,21 @@ const readEmergencyKit = vi.fn((kit: string, identity?: string) => {
   emergencyOnServer = { ...emergencyOnServer, session: session() };
   return answer();
 });
-const readEmergencyKey = vi.fn((key: string, places: string[], creds?: CloudCreds) => {
+// What lies below the typed place, which the server finds by itself.
+const readEmergencyKey = vi.fn((key: string, place: string, creds?: CloudCreds) => {
   void creds;
-  if (!/^[0-9a-f]{64}$/.test(key)) return refused("emergency-key");
+  const state = key === "wrong" ? "wrong-key" : "readable";
   emergencyOnServer = {
     ...emergencyOnServer,
     session: session({
       source: "typed",
+      kit: {},
       cloudSignIn: false,
-      places: places.map((location) => ({ kind: "local", location, folder: location, state: "readable" })),
+      refusal: state === "readable" ? undefined : "adopt-nothing-readable",
+      places:
+        state === "readable"
+          ? ["containers", "config"].map((domain) => ({ domain, kind: "local", location: `/host/user/${place}/${domain}`, folder: `${place}/${domain}`, state }))
+          : [{ kind: "local", location: place, folder: place, state }],
     }),
   };
   return answer();
@@ -241,8 +249,9 @@ const emergencyFromGroup = vi.fn((memberId: string, ownerId: string, code: strin
   return Promise.resolve({ ok: true, release: "allowed", emergency: emergencyOnServer });
 });
 
+// Also puts back the sign-ins a kit's replaced before its key was taken over.
 const undoEmergency = vi.fn(() => {
-  if (!emergencyOnServer.undoable) return refused("adopt-in-use");
+  if (emergencyOnServer.backupKey === "adopted" && !emergencyOnServer.undoable) return refused("adopt-in-use");
   emergencyOnServer = { backupKey: "own", undoable: false };
   return answer();
 });
@@ -275,7 +284,7 @@ vi.mock("../../lib/api", async (importOriginal) => {
     putSettings: (s: unknown) => putSettings(s),
     getEmergency: () => answer(),
     readEmergencyKit: (...a: unknown[]) => readEmergencyKit(...(a as [string, string?])),
-    readEmergencyKey: (...a: unknown[]) => readEmergencyKey(...(a as [string, string[], CloudCreds?])),
+    readEmergencyKey: (...a: unknown[]) => readEmergencyKey(...(a as [string, string, CloudCreds?])),
     adoptEmergencyKey: (id: string) => adoptEmergencyKey(id),
     storeEmergencySignIns: (id: string, replace?: boolean) => storeEmergencySignIns(id, replace),
     finishEmergency: (id: string) => finishEmergency(id),
@@ -369,146 +378,276 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-const way = (key: "emergency.way.kit" | "emergency.way.group" | "emergency.way.key") =>
-  screen.getByRole("radio", { name: new RegExp(`^${en[key]}`) });
 const places = () => screen.queryAllByTestId("emergency-place");
-const next = () => button(en["zfs.replica.add.next"]);
 const identityField = () => document.querySelector<HTMLInputElement>('input[type="password"]');
+const passwordField = () => screen.getByLabelText(en["emergency.password"]) as HTMLInputElement;
+const type = (field: HTMLElement, value: string) => fireEvent.change(field, { target: { value } });
+
+/** The kit reads as this emergency. */
+function kitIs(over: Partial<EmergencySession>) {
+  readEmergencyKit.mockImplementationOnce(() => {
+    emergencyOnServer = { ...emergencyOnServer, session: session(over) };
+    return answer();
+  });
+}
 
 async function upload(text: string, name = "bombvault-recovery-kit.md") {
-  await press(way("emergency.way.kit"));
+  if (!screen.queryByTestId("kit-file")) await press(button(en["emergency.way.kit"]));
   await act(async () => {
     fireEvent.change(screen.getByTestId("kit-file"), { target: { files: [new File([text], name, { type: "text/markdown" })] } });
   });
   await waitFor(() => expect(readEmergencyKit).toHaveBeenCalled());
 }
 
-/** Shows the kit and waits for the places it was tried on. */
-async function readKit() {
-  await upload("# BombVault encryption-key recovery kit");
-  await waitFor(() => expect(places().length).toBeGreaterThan(0));
+/** Types the old server's password and a place, and presses Open. */
+async function openWith(password: string, folder?: string) {
+  type(passwordField(), password);
+  if (folder !== undefined) type(screen.getByDisplayValue("backups"), folder);
+  await press(button(en["instances.open"]));
 }
 
-/** Takes the key over with the button's two presses. */
-async function adopt() {
-  await press(button(en["emergency.adopt"]));
-  await press(button(en["emergency.takeOverAsk"]));
+/** Everything the kit names opens, and it carries no sign-ins. */
+const ALL_READABLE: Partial<EmergencySession> = { cloudSignIn: false, places: KIT_PLACES.slice(0, 2) };
+
+/** Without the self-backup the window goes on to the list by itself. */
+const NO_SETTINGS: Partial<EmergencySession> = { cloudSignIn: false, places: KIT_PLACES.slice(0, 1) };
+
+const inStepTwo = () => waitFor(() => expect(discoverAll).toHaveBeenCalled());
+
+function nothingStored() {
+  expect(adoptEmergencyKey).not.toHaveBeenCalled();
+  expect(storeEmergencySignIns).not.toHaveBeenCalled();
+  expect(putSettings).not.toHaveBeenCalled();
+  expect(attachEmergencyPlaces).not.toHaveBeenCalled();
+  expect(restoreConfig).not.toHaveBeenCalled();
 }
 
-/** Reads the kit and takes its key over. */
-async function takeOver() {
-  await readKit();
-  await adopt();
-  await screen.findByText(new RegExp(en["emergency.adopted"]));
-}
-
-describe("the ways in", () => {
-  it("are the recovery kit, the group and the typed key, and none is needed to step on", async () => {
+describe("the first step", () => {
+  it("asks for a password and one place, with the kit and the group as other ways", async () => {
     await open();
-    for (const key of ["emergency.way.kit", "emergency.way.group", "emergency.way.key"] as const) {
-      expect(way(key).getAttribute("aria-checked")).toBe("false");
-    }
-    expect(within(screen.getByRole("radiogroup", { name: en["emergency.access"] })).getAllByRole("radio")).toHaveLength(3);
-    expect(within(way("emergency.way.group")).getByText(en["emergency.way.groupSub"])).toBeTruthy();
-    expect(next().disabled).toBe(false);
+    const steps = within(screen.getByRole("radiogroup", { name: en["emergency.title"] })).getAllByRole("radio");
+    expect(steps.map((s) => s.textContent?.replace(/^\d+/, "").trim())).toEqual([en["instances.open"], en["emergency.step.restore"]]);
+    expect(passwordField()).toBeTruthy();
+    expect(screen.getByDisplayValue("backups")).toBeTruthy();
+    expect(button(en["emergency.way.kit"])).toBeTruthy();
+    expect(button(en["emergency.way.group"])).toBeTruthy();
+    expect(button(en["instances.open"]).disabled).toBe(true);
+    expect(document.body.textContent).not.toContain("APP_KEY");
   });
 
-  it("read an uploaded kit, say what each place answered and store nothing", async () => {
+  it("goes from the password to the restarted server without another question", async () => {
     await open();
-    await upload("# BombVault encryption-key recovery kit");
-    expect(readEmergencyKit).toHaveBeenCalledWith("# BombVault encryption-key recovery kit");
-    await waitFor(() => expect(places()).toHaveLength(4));
+    await openWith("correct horse", "old");
+    expect(readEmergencyKey).toHaveBeenCalledWith("correct horse", "old", undefined);
+    await waitFor(() => expect(restoreConfig).toHaveBeenCalledWith("latest", undefined, SESSION));
+    expect(adoptEmergencyKey).toHaveBeenCalledTimes(1);
+    expect(putSettings.mock.calls[0][0]).toMatchObject({ configPath: "old/config" });
+    expect(await screen.findByText(en["recovery.configManualRestart"])).toBeTruthy();
+    expect(button(en["recovery.configReload"])).toBeTruthy();
+  });
 
-    expect(screen.getByText(en["emergency.readKit"].replace("{n}", "2").replace("{total}", "4"))).toBeTruthy();
-    expect(screen.getByText(new RegExp(en["emergency.notSaved"]))).toBeTruthy();
-    expect(screen.getByText(new RegExp(countText(en["emergency.timeLeft"], "en", 30).replace("{n}", "30")))).toBeTruthy();
-    expect(within(places()[0]).getByText(en["emergency.place.readable"])).toBeTruthy();
-    expect(within(places()[2]).getByText(en["emergency.place.sign-in"])).toBeTruthy();
-    expect(within(places()[2]).getByText(en["emergency.place.sign-inDo"])).toBeTruthy();
-    expect(within(places()[3]).getByText(en["emergency.place.missingOutside"])).toBeTruthy();
-    expect(screen.getByText(en["recovery.encEncrypted"])).toBeTruthy();
+  it("takes the 64 characters of an old key in the same field", async () => {
+    await open();
+    await openWith(OLD_KEY);
+    expect(readEmergencyKey).toHaveBeenCalledWith(OLD_KEY, "backups", undefined);
+    await waitFor(() => expect(adoptEmergencyKey).toHaveBeenCalledTimes(1));
+  });
 
-    expect(screen.queryByRole("button", { name: en["zfs.replica.add.next"] })).toBeNull();
+  it("stays on the form when the password opens nothing, names the place and stores nothing", async () => {
+    await open();
+    await openWith("wrong", "old");
+    await waitFor(() => expect(places()).toHaveLength(1));
+    expect(within(places()[0]).getByText(en["emergency.place.wrong-passwordDo"])).toBeTruthy();
+    expect(passwordField()).toBeTruthy();
+    expect(screen.getByDisplayValue("old")).toBeTruthy();
+    expect(cancelEmergency).toHaveBeenCalledWith(SESSION);
+    nothingStored();
+
+    await openWith("correct horse");
+    await waitFor(() => expect(adoptEmergencyKey).toHaveBeenCalledTimes(1));
+  });
+
+  it("asks for a sign-in only where the kind of address takes one, and sends only its fields", async () => {
+    await open();
+    expect(screen.queryByLabelText(en["recovery.foreignS3KeyId"])).toBeNull();
+    await press(screen.getByRole("tab", { name: en["oldFolder.remote"] }));
+    const address = screen.getByRole("textbox", { name: en["oldFolder.remote"] });
+    type(address, "sftp:box:/bv");
+    expect(screen.queryByLabelText(en["recovery.foreignS3KeyId"])).toBeNull();
+    type(address, "rest:https://box:8000/bv");
+    expect(screen.getByLabelText(en["recovery.foreignRestUser"])).toBeTruthy();
+    expect(screen.queryByLabelText(en["recovery.foreignS3KeyId"])).toBeNull();
+    type(address, "s3:https://s3.example.com/bv");
+    expect(screen.queryByLabelText(en["recovery.foreignRestUser"])).toBeNull();
+    type(screen.getByLabelText(en["recovery.foreignS3KeyId"]), " AKIA1 ");
+    type(screen.getByLabelText(en["recovery.foreignS3Secret"]), "s3cret");
+    await openWith("correct horse");
+    expect(readEmergencyKey.mock.calls[0].slice(0, 2)).toEqual(["correct horse", "s3:https://s3.example.com/bv"]);
+    expect(readEmergencyKey.mock.calls[0][2]).toMatchObject({ s3KeyId: "AKIA1", s3Secret: "s3cret", restUser: "" });
+  });
+
+  it("says that the key no longer opens when the server calls it locked, and gives only the key back", async () => {
+    emergencyOnServer = { backupKey: "locked", source: "kit", adoptedAt: 1_790_000_000, undoable: true };
+    await open();
+    expect(await screen.findByText(en["emergency.code.backup-key-locked"])).toBeTruthy();
+    kitIs({ setUp: true });
+    await upload("kit");
+    await inStepTwo();
+    expect(adoptEmergencyKey).toHaveBeenCalledTimes(1);
     expect(putSettings).not.toHaveBeenCalled();
-    expect(adoptEmergencyKey).not.toHaveBeenCalled();
+    expect(restoreConfig).not.toHaveBeenCalled();
     expect(storeEmergencySignIns).not.toHaveBeenCalled();
   });
 
-  it("name the folder BombVault looked for when a place is missing below the mount", async () => {
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = {
-        ...emergencyOnServer,
-        session: session({ places: [{ domain: "vms", kind: "local", location: "/mnt/user/old/vms", folder: "old/vms", state: "missing" }] }),
-      };
-      return answer();
-    });
+  it("waits for the person when an emergency is open from before", async () => {
+    emergencyOnServer = { backupKey: "own", undoable: false, session: session(ALL_READABLE) };
+    await open();
+    expect(screen.getByText(en["emergency.resume"])).toBeTruthy();
+    nothingStored();
+    await press(button(en["desk.continue"]));
+    await waitFor(() => expect(restoreConfig).toHaveBeenCalled());
+  });
+});
+
+describe("a server that is already set up", () => {
+  it("is asked before its settings and its key are replaced, and stays as it is on Cancel", async () => {
+    kitIs({ ...ALL_READABLE, setUp: true });
+    await open();
+    await upload("kit");
+    expect(await screen.findByText(en["emergency.setUp"])).toBeTruthy();
+    nothingStored();
+
+    await press(button(en["desk.continue"]));
+    expect(button(en["emergency.setUpAsk"])).toBeTruthy();
+    nothingStored();
+    fireEvent.keyDown(button(en["emergency.setUpAsk"]), { key: "Escape" });
+    expect(screen.queryByRole("button", { name: en["emergency.setUpAsk"] })).toBeNull();
+
+    await press(button(en["common.cancel"]));
+    expect(cancelEmergency).toHaveBeenCalledWith(SESSION);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    nothingStored();
+  });
+
+  it("goes on once the person said yes twice", async () => {
+    kitIs({ ...ALL_READABLE, setUp: true });
+    await open();
+    await upload("kit");
+    await press(await screen.findByRole("button", { name: en["desk.continue"] }));
+    await press(button(en["emergency.setUpAsk"]));
+    await waitFor(() => expect(restoreConfig).toHaveBeenCalledWith("latest", undefined, SESSION));
+    expect(adoptEmergencyKey).toHaveBeenCalledTimes(1);
+  });
+
+  it("is asked before the kit's sign-ins are saved, even when they replace none", async () => {
+    kitIs({ setUp: true });
+    await open();
+    await upload("kit");
+    expect(await screen.findByText(en["emergency.setUp"])).toBeTruthy();
+    nothingStored();
+  });
+
+  it("with backups of its own is led to the old backup folder instead", async () => {
+    kitIs({ refusal: "adopt-own-backups", setUp: true });
+    await open();
+    await upload("kit");
+    expect(await screen.findByText(en["emergency.code.adopt-own-backups"])).toBeTruthy();
+    expect(screen.queryByRole("button", { name: en["desk.continue"] })).toBeNull();
+    nothingStored();
+    await press(button(en["restorePage.oldFolder"]));
+    expect(cancelEmergency).toHaveBeenCalledWith(SESSION);
+    expect(finishEmergency).not.toHaveBeenCalled();
+    expect(onOldFolder).toHaveBeenCalledTimes(1);
+    nothingStored();
+  });
+});
+
+describe("the recovery kit", () => {
+  it("opens the backups by itself and stops only for the place that is missing", async () => {
+    await open();
+    await upload("# BombVault encryption-key recovery kit");
+    expect(readEmergencyKit).toHaveBeenCalledWith("# BombVault encryption-key recovery kit");
+    expect(await screen.findByText(en["emergency.placesLeft"])).toBeTruthy();
+    expect(storeEmergencySignIns).toHaveBeenCalledWith(SESSION, undefined);
+    expect(places()).toHaveLength(1);
+    expect(within(places()[0]).getByText(en["emergency.place.missingOutside"])).toBeTruthy();
+    expect(adoptEmergencyKey).not.toHaveBeenCalled();
+    expect(putSettings).not.toHaveBeenCalled();
+
+    await press(button(en["desk.continue"]));
+    await waitFor(() => expect(restoreConfig).toHaveBeenCalledWith("latest", undefined, SESSION));
+    expect(adoptEmergencyKey).toHaveBeenCalledTimes(1);
+  });
+
+  it("tries a place again once its disk is mounted", async () => {
+    const missing = { ...KIT_PLACES[0], domain: "vms", location: "/mnt/user/old/vms", folder: "old/vms", state: "missing" as const };
+    kitIs({ cloudSignIn: false, places: [KIT_PLACES[0], KIT_PLACES[1], missing] });
     await open();
     await upload("kit");
     expect(await screen.findByText(en["emergency.place.missingDo"].replace("{folder}", "old/vms"))).toBeTruthy();
-  });
-
-  it("say what is left to do when the kit is of the server that held a shared repository", async () => {
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = {
-        ...emergencyOnServer,
-        session: session({ places: [{ kind: "shared", name: "Atlas", held: true, location: "/mnt/user/bv-shared/shared", folder: "bv-shared/shared", state: "readable" }] }),
-      };
+    tryEmergencyPlacesAgain.mockImplementationOnce(() => {
+      emergencyOnServer = { ...emergencyOnServer, session: session({ cloudSignIn: false, places: [KIT_PLACES[0], KIT_PLACES[1], { ...missing, state: "readable" }] }) };
       return answer();
     });
+    await press(button(en["anomaly.retry"]));
+    await waitFor(() => expect(restoreConfig).toHaveBeenCalled());
+  });
+
+  it("asks nothing about a place whose section another place holds", async () => {
+    kitIs({ cloudSignIn: false, places: [...KIT_PLACES.slice(0, 2), { ...KIT_PLACES[1], location: "/mnt/user/dead/config", folder: "dead/config", state: "missing" }] });
+    await open();
+    await upload("kit");
+    await waitFor(() => expect(restoreConfig).toHaveBeenCalled());
+  });
+
+  it("says what is left to do when it is of the server that held a shared repository", async () => {
+    kitIs({ places: [{ kind: "shared", name: "Atlas", held: true, location: "/mnt/user/bv-shared/shared", folder: "bv-shared/shared", state: "readable" }] });
     await open();
     await upload("kit");
     expect(await screen.findByText(en["emergency.heldShared"].replace("{name}", "Atlas"))).toBeTruthy();
+    nothingStored();
   });
 
-  it("say nothing of holding a shared repository the old server only copied into", async () => {
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = {
-        ...emergencyOnServer,
-        session: session({ places: [{ kind: "shared", name: "Atlas", location: "rest:http://atlas:8001/shared", state: "readable" }] }),
-      };
-      return answer();
-    });
+  it("says nothing of holding a shared repository the old server only copied into", async () => {
+    kitIs({ cloudSignIn: false, places: [{ kind: "shared", name: "Atlas", location: "rest:http://atlas:8001/shared", state: "readable" }] });
     await open();
     await upload("kit");
-    expect(await screen.findByText(en["emergency.placeShared"].replace("{name}", "Atlas"))).toBeTruthy();
+    await inStepTwo();
     expect(screen.queryByText(en["emergency.heldShared"].replace("{name}", "Atlas"))).toBeNull();
   });
 
-  it("ask for the age identity only once the server calls the kit sealed, and keep it nowhere", async () => {
-    await open();
-    await press(way("emergency.way.kit"));
+  it("asks for the age identity only once the server calls it sealed, and keeps it nowhere", async () => {
+    await open("access", "kit");
     expect(identityField()).toBeNull();
     await upload(SEALED, "bombvault-recovery-kit.md.age");
     await waitFor(() => expect(identityField()).not.toBeNull());
     expect(screen.getByText(en["emergency.code.kit-sealed"])).toBeTruthy();
-    expect(places()).toHaveLength(0);
 
-    fireEvent.change(identityField()!, { target: { value: "AGE-SECRET-KEY-1WRONG" } });
+    type(identityField()!, "AGE-SECRET-KEY-1WRONG");
     await press(button(en["kit.open"]));
     expect(readEmergencyKit).toHaveBeenLastCalledWith(SEALED, "AGE-SECRET-KEY-1WRONG");
     expect(await screen.findByText(en["emergency.code.kit-not-for-identity"])).toBeTruthy();
     expect(identityField()!.value).toBe("");
 
-    fireEvent.change(identityField()!, { target: { value: ` ${IDENTITY} ` } });
+    type(identityField()!, ` ${IDENTITY} `);
     await press(button(en["kit.open"]));
     expect(readEmergencyKit).toHaveBeenLastCalledWith(SEALED, IDENTITY);
-    await waitFor(() => expect(places()).toHaveLength(4));
+    expect(await screen.findByText(en["emergency.placesLeft"])).toBeTruthy();
     expect(identityField()).toBeNull();
     expect(document.body.innerHTML).not.toContain("AGE-SECRET-KEY-1");
   });
 
-  it.each(["not-a-kit", "kit-key-broken", "kit-no-key", "kit-identity"] as const)("say in a sentence why the kit was refused as %s", async (code) => {
+  it.each(["not-a-kit", "kit-key-broken", "kit-no-key", "kit-identity"] as const)("is refused as %s in a sentence", async (code) => {
     readEmergencyKit.mockImplementationOnce(() => refused(code));
     await open();
     await upload("something else");
     expect(await screen.findByText(en[`emergency.code.${code}`])).toBeTruthy();
     expect(screen.queryByText(new RegExp(`server said ${code}`))).toBeNull();
-    expect(places()).toHaveLength(0);
+    nothingStored();
   });
 
-  it("turn away a file that is too large to be a kit without sending it", async () => {
-    await open();
-    await press(way("emergency.way.kit"));
+  it("that is too large to be one is turned away without sending it", async () => {
+    await open("access", "kit");
     await act(async () => {
       fireEvent.change(screen.getByTestId("kit-file"), { target: { files: [new File([new Uint8Array(1024 * 1024 + 1)], "big.md")] } });
     });
@@ -516,40 +655,45 @@ describe("the ways in", () => {
     expect(readEmergencyKit).not.toHaveBeenCalled();
   });
 
-  it("try a typed key on the places that were named", async () => {
+  it("that opens none of its places leaves this server as it was", async () => {
+    kitIs({ cloudSignIn: false, refusal: "adopt-nothing-readable", places: [{ ...KIT_PLACES[0], state: "wrong-key" }] });
     await open();
-    await press(way("emergency.way.key"));
-    const connect = button(en["emergency.connect"]);
-    expect(connect.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText(en["emergency.key"]), { target: { value: "nonsense" } });
-    await press(connect);
-    expect(await screen.findByText(en["emergency.code.emergency-key"])).toBeTruthy();
-
-    fireEvent.change(screen.getByLabelText(en["emergency.key"]), { target: { value: OLD_KEY } });
-    await press(button(en["emergency.connect"]));
-    expect(readEmergencyKey).toHaveBeenLastCalledWith(
-      OLD_KEY,
-      ["backups/containers", "backups/vms", "backups/flash", "backups/files", "backups/zfs"],
-      undefined
-    );
-    await waitFor(() => expect(places()).toHaveLength(5));
-    expect(screen.getByText(en["emergency.readKey"].replace("{n}", "5").replace("{total}", "5"))).toBeTruthy();
+    await upload("kit");
+    expect(await screen.findByText(en["emergency.code.adopt-nothing-readable"])).toBeTruthy();
+    expect(within(places()[0]).getByText(en["emergency.place.wrong-keyDo"])).toBeTruthy();
+    nothingStored();
+    await press(button(en["emergency.another"]));
+    expect(cancelEmergency).toHaveBeenCalledWith(SESSION);
+    expect(passwordField()).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("send the sign-in typed for a remote place along with the key", async () => {
+  it("of the key this server already uses is not taken over again", async () => {
+    kitIs({ ...ALL_READABLE, refusal: "adopt-same-key" });
     await open();
-    await press(way("emergency.way.key"));
-    fireEvent.change(screen.getByLabelText(en["emergency.key"]), { target: { value: OLD_KEY } });
-    fireEvent.change(screen.getByLabelText(en["recovery.foreignS3KeyId"]), { target: { value: " AKIA1 " } });
-    fireEvent.change(screen.getByLabelText(en["recovery.foreignS3Secret"]), { target: { value: "s3cret" } });
-    await press(button(en["emergency.connect"]));
-    expect(readEmergencyKey.mock.calls.at(-1)?.[2]).toMatchObject({ s3KeyId: "AKIA1", s3Secret: "s3cret", restUser: "" });
+    await upload("kit");
+    await waitFor(() => expect(restoreConfig).toHaveBeenCalled());
+    expect(adoptEmergencyKey).not.toHaveBeenCalled();
   });
 
-  it("say that the key no longer opens when the server calls it locked", async () => {
-    emergencyOnServer = { backupKey: "locked", source: "kit", adoptedAt: 1_790_000_000, undoable: true };
+  it("names the server it was written for and when", async () => {
     await open();
-    expect(await screen.findByText(en["emergency.code.backup-key-locked"])).toBeTruthy();
+    await upload("kit");
+    await screen.findByText(en["emergency.placesLeft"]);
+    const when = formatRecent(1_789_000_000, "en");
+    expect(screen.getByTestId("emergency-kit").textContent).toBe(en["emergency.kitOf"].replace("{server}", "tower").replace("{when}", when));
+  });
+
+  it("names a member that keeps a newer deposit and leads to asking that one", async () => {
+    inGroup = true;
+    kitIs({ source: "group", kit: { ownerId: "o-tower", server: "tower", writtenAt: 1_789_000_000, newerWith: "attic" } });
+    await open();
+    await upload("kit");
+    expect(await screen.findByText(en["emergency.newerWith"].replaceAll("{member}", "attic").replace("{server}", "tower"))).toBeTruthy();
+    await press(button(en["emergency.askNewer"].replace("{member}", "attic")));
+    expect(cancelEmergency).toHaveBeenCalledWith(SESSION);
+    nothingStored();
+    expect(await screen.findByRole("button", { name: en["emergency.group.choose"] })).toBeTruthy();
   });
 });
 
@@ -558,7 +702,7 @@ describe("the way through the group", () => {
 
   it("sends an install that is in no group to the pairing", async () => {
     await open();
-    await press(way("emergency.way.group"));
+    await press(button(en["emergency.way.group"]));
     expect(await screen.findByText(en["emergency.group.noGroup"])).toBeTruthy();
     await press(button(en["emergency.group.toPairing"]));
     expect(onPairing).toHaveBeenCalledTimes(1);
@@ -567,245 +711,60 @@ describe("the way through the group", () => {
   it("is where a link from the pairing opens the window", async () => {
     inGroup = true;
     await open("access", "group");
-    expect(way("emergency.way.group").getAttribute("aria-checked")).toBe("true");
     expect(await screen.findByText("tower")).toBeTruthy();
+    expect(screen.queryByLabelText(en["emergency.password"])).toBeNull();
   });
 
   it("opens a deposit with the recovery code and goes on as with the kit", async () => {
     inGroup = true;
-    await open();
-    await press(way("emergency.way.group"));
+    await open("access", "group");
     await waitFor(() => expect(deposit()).toBeTruthy());
     await press(deposit());
-    fireEvent.change(screen.getByLabelText(en["emergency.group.code"]), { target: { value: "abcde fghjk mnpqr stvwx" } });
+    type(screen.getByLabelText(en["emergency.group.code"]), "abcde fghjk mnpqr stvwx");
     await press(button(en["emergency.group.ask"]));
     expect(emergencyFromGroup).toHaveBeenCalledWith("m-nas", "o-tower", "ABCDE-FGHJK-MNPQR-STVWX", true);
 
-    await waitFor(() => expect(places()).toHaveLength(4));
-    expect(screen.getByText(en["emergency.readGroup"].replace("{n}", "2").replace("{total}", "4"))).toBeTruthy();
+    await press(await screen.findByRole("button", { name: en["desk.continue"] }));
     expect(document.body.innerHTML).not.toContain("ABCDE");
-    await adopt();
-    await screen.findByText(new RegExp(en["emergency.adopted"]));
-    await press(next());
-    await press(button(en["emergency.settingsGo"]));
     await waitFor(() => expect(restoreConfig).toHaveBeenCalled());
     expect(putSettings.mock.calls[0][0]).toMatchObject({ configPath: "old/config" });
   });
 
-  it("shows on its card a request that still waits, and opens on it", async () => {
+  it("opens on a request that still waits", async () => {
     inGroup = true;
     localStorage.setItem("bv-emergency-asked", JSON.stringify({ memberId: "m-nas", memberName: "nas", ownerId: "o-tower", ownerName: "tower" }));
     await open();
-    expect(within(way("emergency.way.group")).getByText(en["emergency.group.pending"].replace("{keeper}", "nas"))).toBeTruthy();
-    expect(way("emergency.way.group").getAttribute("aria-checked")).toBe("true");
     expect(await screen.findByText(en["emergency.group.resumeText"].replace("{keeper}", "nas"))).toBeTruthy();
   });
 });
 
-describe("taking the key over", () => {
-  it("asks on the first press, says what it does and does nothing when it falls back", async () => {
-    await open();
-    await readKit();
-    await press(button(en["emergency.adopt"]));
-    expect(screen.getByText(en["emergency.takeOverWarn"])).toBeTruthy();
-    expect(adoptEmergencyKey).not.toHaveBeenCalled();
-    fireEvent.keyDown(button(en["emergency.takeOverAsk"]), { key: "Escape" });
-    expect(screen.queryByText(en["emergency.takeOverWarn"])).toBeNull();
-    expect(adoptEmergencyKey).not.toHaveBeenCalled();
-    expect(screen.queryByRole("button", { name: en["zfs.replica.add.next"] })).toBeNull();
-  });
-
-  it("stores the key on a yes and says until when that can be undone", async () => {
-    await open();
-    await takeOver();
-    expect(adoptEmergencyKey).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(new RegExp(en["emergency.undoable"]))).toBeTruthy();
-    expect(screen.queryByRole("button", { name: en["emergency.adopt"] })).toBeNull();
-    expect(screen.queryByRole("button", { name: en["emergency.another"] })).toBeNull();
-    expect(next().disabled).toBe(false);
-  });
-
-  it("is refused for a server with backups of its own and leads to the old backup folder", async () => {
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = { ...emergencyOnServer, session: session({ refusal: "adopt-own-backups" }) };
-      return answer();
-    });
-    await open();
-    await upload("kit");
-    expect(await screen.findByText(en["emergency.code.adopt-own-backups"])).toBeTruthy();
-    expect(button(en["emergency.adopt"]).disabled).toBe(true);
-    await press(button(en["restorePage.oldFolder"]));
-    expect(cancelEmergency).toHaveBeenCalledWith(SESSION);
-    expect(finishEmergency).not.toHaveBeenCalled();
-    expect(onOldFolder).toHaveBeenCalledTimes(1);
-  });
-
-  it("is not offered for a key that opens none of the places", async () => {
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = {
-        ...emergencyOnServer,
-        session: session({ refusal: "adopt-nothing-readable", places: [{ ...KIT_PLACES[0], state: "wrong-key" }] }),
-      };
-      return answer();
-    });
-    await open();
-    await upload("kit");
-    expect(await screen.findByText(en["emergency.code.adopt-nothing-readable"])).toBeTruthy();
-    expect(within(places()[0]).getByText(en["emergency.place.wrong-keyDo"])).toBeTruthy();
-    expect(button(en["emergency.adopt"]).disabled).toBe(true);
-  });
-
-  it("is skipped when the server already backs up under that key", async () => {
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = { ...emergencyOnServer, session: session({ refusal: "adopt-same-key" }) };
-      return answer();
-    });
-    await open();
-    await upload("kit");
-    expect(await screen.findByText(en["emergency.code.adopt-same-key"])).toBeTruthy();
-    expect(screen.queryByRole("button", { name: en["emergency.adopt"] })).toBeNull();
-    expect(next().disabled).toBe(false);
-  });
-
-  it("saves the sign-ins of the kit only when asked", async () => {
-    await open();
-    await takeOver();
-    expect(storeEmergencySignIns).not.toHaveBeenCalled();
-    await press(button(en["emergency.signInsSave"]));
-    expect(storeEmergencySignIns).toHaveBeenCalledTimes(1);
-    expect(await screen.findByText(en["emergency.signInsSaved"])).toBeTruthy();
-  });
-
-  it("offers no sign-ins a kit does not carry, and the forms for a place that lacks one", async () => {
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = { ...emergencyOnServer, session: session({ cloudSignIn: false }) };
-      return answer();
-    });
-    await open();
-    await upload("kit");
-    await waitFor(() => expect(places()).toHaveLength(4));
-    expect(await screen.findByText(en["emergency.signInByHand"])).toBeTruthy();
-    expect(screen.queryByRole("button", { name: en["emergency.signInsSave"] })).toBeNull();
-  });
-
-  // The server refuses the takeover until a place opens, and the rclone places
-  // of a kit open only once their config is saved here.
-  it("lets the sign-ins of a kit be saved before the key can be taken over", async () => {
+describe("the sign-ins", () => {
+  it("of the kit are saved before the key is taken over, where only they reach its places", async () => {
     const closed = session({
       rcloneConfig: true,
       refusal: "adopt-nothing-readable",
       places: [{ domain: "files", kind: "offsite", location: "rclone:box:files", state: "sign-in" }],
     });
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = { ...emergencyOnServer, session: closed };
-      return answer();
-    });
-    await open();
-    await upload("kit");
-    expect(button(en["emergency.adopt"]).disabled).toBe(true);
-    expect(screen.getByText(en["emergency.signInFirst"])).toBeTruthy();
-    expect(screen.queryByText(en["emergency.code.adopt-nothing-readable"])).toBeNull();
-    expect(screen.queryByText(en["emergency.signInByHand"])).toBeNull();
-
+    kitIs(closed);
     storeEmergencySignIns.mockImplementationOnce(() => {
-      emergencyOnServer = {
-        ...emergencyOnServer,
-        session: { ...closed, refusal: undefined, places: [{ ...closed.places[0], state: "readable" }] },
-      };
-      return answer();
-    });
-    await press(button(en["emergency.signInsSave"]));
-    expect(await screen.findByText(en["emergency.signInsSaved"])).toBeTruthy();
-    expect(button(en["emergency.adopt"]).disabled).toBe(false);
-  });
-
-  it("offers the sign-in by hand and tries the places again when the kit carries none", async () => {
-    const closed = session({
-      cloudSignIn: false,
-      refusal: "adopt-nothing-readable",
-      places: [{ domain: "files", kind: "offsite", location: "rclone:box:files", state: "sign-in" }],
-    });
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = { ...emergencyOnServer, session: closed };
+      emergencyOnServer = { ...emergencyOnServer, session: { ...closed, refusal: undefined, places: [{ ...closed.places[0], state: "readable" }] } };
       return answer();
     });
     await open();
     await upload("kit");
-    expect(screen.getByText(en["emergency.signInByHand"])).toBeTruthy();
-    tryEmergencyPlacesAgain.mockImplementationOnce(() => {
-      emergencyOnServer = {
-        ...emergencyOnServer,
-        session: { ...closed, refusal: undefined, places: [{ ...closed.places[0], state: "readable" }] },
-      };
-      return answer();
-    });
-    await press(button(en["emergency.signInRetry"]));
-    await waitFor(() => expect(button(en["emergency.adopt"]).disabled).toBe(false));
-    expect(screen.queryByText(en["emergency.signInByHand"])).toBeNull();
-  });
-});
-
-describe("what the kit says about itself", () => {
-  it("names the server it was written for and when, before anything is taken over", async () => {
-    await open();
-    await readKit();
-    const when = formatRecent(1_789_000_000, "en");
-    expect(screen.getByTestId("emergency-kit").textContent).toBe(en["emergency.kitOf"].replace("{server}", "tower").replace("{when}", when));
+    await inStepTwo();
+    expect(storeEmergencySignIns).toHaveBeenCalledTimes(1);
+    expect(adoptEmergencyKey).toHaveBeenCalledTimes(1);
+    expect(storeEmergencySignIns.mock.invocationCallOrder[0]).toBeLessThan(adoptEmergencyKey.mock.invocationCallOrder[0]);
   });
 
-  it("names a member that keeps a newer deposit and leads to asking that one", async () => {
-    inGroup = true;
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = { ...emergencyOnServer, session: session({ source: "group", kit: { ownerId: "o-tower", server: "tower", writtenAt: 1_789_000_000, newerWith: "attic" } }) };
-      return answer();
-    });
+  it("of this server are replaced only on the second press, naming which", async () => {
+    kitIs({ rcloneConfig: true, replaces: { cloudSignIn: true, rcloneConfig: true } });
     await open();
     await upload("kit");
-    expect(await screen.findByText(en["emergency.newerWith"].replaceAll("{member}", "attic").replace("{server}", "tower"))).toBeTruthy();
-    await press(button(en["emergency.askNewer"].replace("{member}", "attic")));
-    expect(cancelEmergency).toHaveBeenCalledWith(SESSION);
-    expect(adoptEmergencyKey).not.toHaveBeenCalled();
-    expect(way("emergency.way.group").getAttribute("aria-checked")).toBe("true");
-    expect(await screen.findByText("tower")).toBeTruthy();
-  });
-
-  it("says nothing of itself for a typed key", async () => {
-    await open();
-    await press(way("emergency.way.key"));
-    readEmergencyKey.mockImplementationOnce(() => {
-      emergencyOnServer = { ...emergencyOnServer, session: session({ source: "typed", kit: {} }) };
-      return answer();
-    });
-    fireEvent.change(screen.getByLabelText(en["emergency.key"]), { target: { value: OLD_KEY } });
-    await press(button(en["emergency.connect"]));
-    await waitFor(() => expect(places().length).toBeGreaterThan(0));
-    expect(screen.queryByTestId("emergency-kit")).toBeNull();
-  });
-});
-
-describe("the sign-ins of the kit", () => {
-  it("are tried on the places again once saved, which then say what they answered", async () => {
-    await open();
-    await takeOver();
-    expect(within(places()[2]).getByText(en["emergency.place.sign-in"])).toBeTruthy();
-    await press(button(en["emergency.signInsSave"]));
-    expect(storeEmergencySignIns).toHaveBeenCalledWith(SESSION, false);
-    expect(await screen.findByText(en["emergency.signInsSaved"])).toBeTruthy();
-    expect(within(places()[2]).getByText(en["emergency.place.readable"])).toBeTruthy();
-  });
-
-  it("replaces this server's own sign-ins only on the second press, naming which", async () => {
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = { ...emergencyOnServer, session: session({ rcloneConfig: true, replaces: { cloudSignIn: true, rcloneConfig: true } }) };
-      return answer();
-    });
-    await open();
-    await upload("kit");
-    await waitFor(() => expect(places()).toHaveLength(4));
-    await adopt();
-    await screen.findByText(new RegExp(en["emergency.adopted"]));
     const list = `${en["emergency.replaces.cloud"]} and ${en["emergency.replaces.rclone"]}`;
-    expect(screen.getByText(en["emergency.signInsReplaces"].replace("{list}", list))).toBeTruthy();
+    expect(await screen.findByText(en["emergency.signInsReplaces"].replace("{list}", list))).toBeTruthy();
+    nothingStored();
 
     await press(button(en["emergency.signInsSave"]));
     expect(storeEmergencySignIns).not.toHaveBeenCalled();
@@ -817,91 +776,113 @@ describe("the sign-ins of the kit", () => {
     await press(button(en["emergency.signInsAsk"]));
     expect(storeEmergencySignIns).toHaveBeenCalledTimes(1);
     expect(storeEmergencySignIns).toHaveBeenLastCalledWith(SESSION, true);
-    expect(screen.queryByText(en["emergency.code.sign-ins-exist"])).toBeNull();
-    expect(await screen.findByText(en["emergency.signInsSaved"])).toBeTruthy();
+    expect(await screen.findByText(en["emergency.placesLeft"])).toBeTruthy();
+  });
+
+  it("of this server stay when the person goes on without the kit's", async () => {
+    kitIs({ replaces: { cloudSignIn: true, rcloneConfig: false } });
+    await open();
+    await upload("kit");
+    await press(await screen.findByRole("button", { name: en["emergency.goWithout"] }));
+    await waitFor(() => expect(restoreConfig).toHaveBeenCalled());
+    expect(storeEmergencySignIns).not.toHaveBeenCalled();
+  });
+
+  it("that replaced this server's go back when the window is left before the key was taken over", async () => {
+    kitIs({ replaces: { cloudSignIn: true, rcloneConfig: false } });
+    await open();
+    await upload("kit");
+    await press(await screen.findByRole("button", { name: en["emergency.signInsSave"] }));
+    await press(button(en["emergency.signInsAsk"]));
+    await screen.findByText(en["emergency.placesLeft"]);
+    await press(button(en["common.cancel"]));
+    expect(undoEmergency).toHaveBeenCalledTimes(1);
+    expect(adoptEmergencyKey).not.toHaveBeenCalled();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("a kit does not carry are asked for by hand, and the places tried again", async () => {
+    const closed = session({
+      cloudSignIn: false,
+      refusal: "adopt-nothing-readable",
+      places: [{ domain: "files", kind: "offsite", location: "rclone:box:files", state: "sign-in" }],
+    });
+    kitIs(closed);
+    await open();
+    await upload("kit");
+    expect(await screen.findByText(en["emergency.place.sign-inDo"])).toBeTruthy();
+    nothingStored();
+    tryEmergencyPlacesAgain.mockImplementationOnce(() => {
+      emergencyOnServer = { ...emergencyOnServer, session: { ...closed, refusal: undefined, places: [{ ...closed.places[0], state: "readable" }] } };
+      return answer();
+    });
+    await press(button(en["anomaly.retry"]));
+    await inStepTwo();
+    expect(adoptEmergencyKey).toHaveBeenCalledTimes(1);
   });
 });
 
-describe("a step the phone app's session may not take", () => {
-  it("asks for a sign-in at this instance instead of saying it was refused", async () => {
+describe("a step the server refuses", () => {
+  it("asks for a sign-in at this instance when the phone app's session may not take it", async () => {
     adoptEmergencyKey.mockImplementationOnce(() => refused("own-login-needed"));
+    kitIs(ALL_READABLE);
     await open();
-    await readKit();
-    await adopt();
+    await upload("kit");
+    await waitFor(() => expect(screen.getAllByRole("dialog").length).toBeGreaterThan(1));
     const ask = screen.getAllByRole("dialog").at(-1)!;
     expect(ask.textContent).toContain(en["secrets.ownLoginNeeded"]);
     expect(within(ask).getByRole("button", { name: en["secrets.signInHere"] })).toBeTruthy();
     expect(screen.queryByText(/server said own-login-needed/)).toBeNull();
+    expect(putSettings).not.toHaveBeenCalled();
   });
 
-  it("says that a backup or restore has to end first", async () => {
+  it("says that a backup or restore has to end first, and goes on from there", async () => {
     adoptEmergencyKey.mockImplementationOnce(() => refused("adopt-busy"));
-    await open();
-    await readKit();
-    await adopt();
-    expect(await screen.findByText(en["emergency.code.adopt-busy"])).toBeTruthy();
-  });
-});
-
-describe("the time an emergency has", () => {
-  it("is counted down, and the window goes back to the start when it is over", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = { ...emergencyOnServer, session: session({ expiresAt: Math.floor(Date.now() / 1000) + 120 }) };
-      return answer();
-    });
+    kitIs(ALL_READABLE);
     await open();
     await upload("kit");
-    await waitFor(() => expect(places()).toHaveLength(4));
-    expect(screen.getByText(new RegExp(countText(en["emergency.timeLeft"], "en", 2).replace("{n}", "2")))).toBeTruthy();
-
-    emergencyOnServer = { backupKey: "own", undoable: false };
-    await act(() => vi.advanceTimersByTimeAsync(121_000));
-    expect(await screen.findByText(en["emergency.code.emergency-ended"])).toBeTruthy();
-    expect(places()).toHaveLength(0);
-    expect(way("emergency.way.kit")).toBeTruthy();
+    expect(await screen.findByText(en["emergency.code.adopt-busy"])).toBeTruthy();
+    expect(putSettings).not.toHaveBeenCalled();
+    await press(button(en["anomaly.retry"]));
+    await waitFor(() => expect(restoreConfig).toHaveBeenCalled());
   });
 
-  it("ends a step that comes too late, keeping the places that were typed and not the key", async () => {
-    await open();
-    await press(way("emergency.way.key"));
-    fireEvent.change(screen.getByLabelText(en["emergency.key"]), { target: { value: OLD_KEY } });
-    fireEvent.change(screen.getByLabelText(en["recovery.foreignS3Secret"]), { target: { value: "s3cret" } });
-    fireEvent.change(screen.getByDisplayValue("backups/containers"), { target: { value: "old/containers" } });
-    await press(button(en["emergency.connect"]));
-    await waitFor(() => expect(places()).toHaveLength(5));
-
+  it("because its time is over goes back to the form, with the place and without the secrets", async () => {
     adoptEmergencyKey.mockImplementationOnce(() => {
       emergencyOnServer = { backupKey: "own", undoable: false };
       return refused("emergency-ended");
     });
-    await adopt();
+    await open();
+    await press(screen.getByRole("tab", { name: en["oldFolder.remote"] }));
+    type(screen.getByRole("textbox", { name: en["oldFolder.remote"] }), "s3:https://s3.example.com/bv");
+    type(screen.getByLabelText(en["recovery.foreignS3Secret"]), "s3cret");
+    await openWith("correct horse");
     expect(await screen.findByText(en["emergency.code.emergency-ended"])).toBeTruthy();
-    expect((screen.getByLabelText(en["emergency.key"]) as HTMLInputElement).value).toBe("");
+    expect(passwordField().value).toBe("");
     expect((screen.getByLabelText(en["recovery.foreignS3Secret"]) as HTMLInputElement).value).toBe("");
-    expect(screen.getByDisplayValue("old/containers")).toBeTruthy();
+    expect(screen.getByDisplayValue("s3:https://s3.example.com/bv")).toBeTruthy();
   });
 });
 
 describe("leaving the window", () => {
+  /** The kit is taken over and the window shows the list. */
+  async function takeOver() {
+    kitIs(NO_SETTINGS);
+    await upload("kit");
+    await inStepTwo();
+  }
+
   it("before the key is taken over drops it from memory and asks nothing", async () => {
+    kitIs({ cloudSignIn: false });
     await open();
-    await readKit();
+    await upload("kit");
+    await screen.findByText(en["emergency.place.sign-inDo"]);
     await press(button(en["common.cancel"]));
     expect(cancelEmergency).toHaveBeenCalledWith(SESSION);
     expect(finishEmergency).not.toHaveBeenCalled();
     expect(undoEmergency).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it("with another way chosen drops the key and offers the ways again", async () => {
-    await open();
-    await readKit();
-    await press(button(en["emergency.another"]));
-    expect(cancelEmergency).toHaveBeenCalledWith(SESSION);
-    await waitFor(() => expect(places()).toHaveLength(0));
-    expect(way("emergency.way.kit").getAttribute("aria-checked")).toBe("false");
-    expect(onClose).not.toHaveBeenCalled();
+    nothingStored();
   });
 
   it("after the key is taken over asks whether to keep it, and undoes it when told to", async () => {
@@ -926,6 +907,18 @@ describe("leaving the window", () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
+  it("goes back to the list as it was left", async () => {
+    containersOnServer = [gone()];
+    await open();
+    await takeOver();
+    await waitFor(() => expect(isOn("sonarr")).toBe(true));
+    await press(pick("sonarr"));
+    await press(button(en["common.cancel"]));
+    await press(button(en["common.back"]));
+    expect(isOn("sonarr")).toBe(false);
+    expect(discoverAll).toHaveBeenCalledTimes(1);
+  });
+
   it("says that the key stays once a backup was written with it", async () => {
     await open();
     await takeOver();
@@ -944,63 +937,69 @@ describe("leaving the window", () => {
         source: "kit",
         adoptedAt: 1_790_000_000,
         undoable: false,
-        session: session({ refusal: "adopt-same-key" }),
+        session: session({ ...NO_SETTINGS, refusal: "adopt-same-key" }),
       };
       return answer();
     });
     await open();
-    await readKit();
-    await adopt();
-    expect(await screen.findByText(new RegExp(en["emergency.code.adopt-in-use"]))).toBeTruthy();
+    await takeOver();
     await press(button(en["common.cancel"]));
     expect(finishEmergency).toHaveBeenCalledWith(SESSION);
     expect(cancelEmergency).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it("is not possible while the settings are being brought back", async () => {
+    restoreConfig.mockImplementationOnce(() => new Promise(() => undefined));
+    kitIs(ALL_READABLE);
+    await open();
+    await upload("kit");
+    await waitFor(() => expect(restoreConfig).toHaveBeenCalled());
+    expect(screen.getByRole("status").textContent).toContain(en["emergency.settingsWork"]);
+    expect(button(en["common.cancel"]).disabled).toBe(true);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });
 
 describe("the settings", () => {
-  it("are brought back from the place that was named, and say when the restart is left to the user", async () => {
+  it("of this server's own self-backup come back without a key, after a second press", async () => {
     await open("settings");
-    await press(button(en["emergency.settingsGo"]));
+    await press(button(en["emergency.settingsRestore"]));
+    expect(restoreConfig).not.toHaveBeenCalled();
+    await press(button(en["emergency.setUpAsk"]));
     await waitFor(() => expect(restoreConfig).toHaveBeenCalledWith("latest", undefined, undefined));
-    expect(putSettings.mock.calls[0][0]).toMatchObject({ configPath: "backups/config" });
     expect(await screen.findByText(en["recovery.configManualRestart"])).toBeTruthy();
     expect(screen.queryByText(new RegExp(en["emergency.loginStays"]))).toBeNull();
   });
 
-  it("come from where the kit says they are and leave this server's login alone", async () => {
+  it("restart the server by themselves where it can, and leave its login alone", async () => {
+    restoreConfig.mockResolvedValueOnce({ ok: true, staged: true, autoRestart: true });
+    kitIs(ALL_READABLE);
     await open();
-    await takeOver();
-    await press(next());
-    expect(screen.getByText(new RegExp(en["emergency.loginStays"]))).toBeTruthy();
-    await press(button(en["emergency.settingsGo"]));
-    await waitFor(() => expect(restoreConfig).toHaveBeenCalledWith("latest", undefined, SESSION));
-    expect(putSettings.mock.calls[0][0]).toMatchObject({ configPath: "old/config" });
+    await upload("kit");
+    expect(await screen.findByText(en["emergency.loginStays"])).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toContain(en["emergency.restarting"]);
   });
 
-  it("name the first step when they were sealed with another server's key", async () => {
-    restoreConfig.mockResolvedValueOnce({ ok: false, code: "settings-other-key", error: "these settings were sealed with the APP_KEY of another server" } as never);
-    await open("settings");
-    await press(button(en["emergency.settingsGo"]));
-    expect((await screen.findAllByText(en["emergency.code.settings-other-key"])).length).toBeGreaterThan(0);
-  });
-
-  it("can be skipped", async () => {
-    await open("settings");
-    await press(screen.getByRole("radio", { name: new RegExp(`^${en["recovery.configSkip"]}`) }));
-    await press(button(en["zfs.replica.add.next"]));
-    expect(restoreConfig).not.toHaveBeenCalled();
-    expect(putSettings).not.toHaveBeenCalled();
-    await waitFor(() => expect(discoverAll).toHaveBeenCalled());
-  });
-
-  it("when skipped point this server at the places of the kit before the search", async () => {
+  it("say so when they were sealed with another server's key, and can be left out", async () => {
+    restoreConfig.mockResolvedValueOnce({ ok: false, code: "settings-other-key", error: "these settings were sealed with another key" } as never);
+    kitIs(ALL_READABLE);
     await open();
-    await takeOver();
-    await press(next());
-    await press(screen.getByRole("radio", { name: new RegExp(`^${en["recovery.configSkip"]}`) }));
-    await press(next());
+    await upload("kit");
+    expect(await screen.findByText(en["emergency.code.settings-other-key"])).toBeTruthy();
+    await press(button(en["emergency.goWithout"]));
+    await inStepTwo();
+    expect(restoreConfig).toHaveBeenCalledTimes(1);
+    expect(attachEmergencyPlaces).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(en["emergency.settingsNone"])).toBeTruthy();
+  });
+
+  it("without a self-backup are replaced by the places of the old backups", async () => {
+    kitIs({ places: KIT_PLACES.filter((p) => p.domain !== "config") });
+    await open();
+    await upload("kit");
+    await press(await screen.findByRole("button", { name: en["desk.continue"] }));
     await waitFor(() => expect(putSettings).toHaveBeenCalledTimes(1));
     expect(putSettings.mock.calls[0][0]).toMatchObject({
       containersPath: "old/containers",
@@ -1009,44 +1008,25 @@ describe("the settings", () => {
       encryptionEnabled: true,
       restoreFolder: SETTINGS.restoreFolder,
     });
-    await waitFor(() => expect(discoverAll).toHaveBeenCalled());
+    await inStepTwo();
     expect(attachEmergencyPlaces).toHaveBeenCalledTimes(1);
-  });
-
-  it("starts on the place of the self-backup the key opened, with its address filled in", async () => {
-    const places = [
-      { domain: "config", kind: "local", location: "/host/user/dead/config", folder: "dead/config", state: "missing" },
-      { domain: "config", kind: "destination", name: "Box", location: "rest:http://box:8000/bv/selfbackup", state: "readable" },
-    ] as EmergencySession["places"];
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = { ...emergencyOnServer, session: session({ places }) };
-      return answer();
-    });
-    await open();
-    await takeOver();
-    await press(next());
-    expect(screen.getByText(en["emergency.settingsFound"])).toBeTruthy();
-    expect((screen.getByLabelText(en["recovery.configOffsiteUrl"]) as HTMLInputElement).value).toBe("rest:http://box:8000/bv/selfbackup");
-    await press(button(en["emergency.settingsGo"]));
-    await waitFor(() => expect(restoreConfig).toHaveBeenCalled());
-    expect(restoreConfig.mock.calls[0][1]).toBe("offsite");
-    expect(attachEmergencyPlaces).toHaveBeenCalledTimes(1);
-  });
-
-  it("starts on Skip and says why when no place holds a self-backup the key opened", async () => {
-    const places = [
-      { domain: "files", kind: "offsite", location: "rest:http://box:8000/bv/files", state: "readable" },
-      { domain: "config", kind: "local", location: "/host/user/dead/config", folder: "dead/config", state: "missing" },
-    ] as EmergencySession["places"];
-    readEmergencyKit.mockImplementationOnce(() => {
-      emergencyOnServer = { ...emergencyOnServer, session: session({ places }) };
-      return answer();
-    });
-    await open();
-    await takeOver();
-    await press(next());
+    expect(restoreConfig).not.toHaveBeenCalled();
     expect(screen.getByText(en["emergency.settingsNone"])).toBeTruthy();
-    expect(screen.getByRole("radio", { name: new RegExp(`^${en["recovery.configSkip"]}`) }).getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("come from the self-backup the key opened, wherever it lies", async () => {
+    kitIs({
+      cloudSignIn: false,
+      places: [
+        { domain: "config", kind: "local", location: "/host/user/dead/config", folder: "dead/config", state: "missing" },
+        { domain: "config", kind: "destination", name: "Box", location: "rest:http://box:8000/bv/selfbackup", state: "readable" },
+      ],
+    });
+    await open();
+    await upload("kit");
+    await waitFor(() => expect(restoreConfig).toHaveBeenCalledWith("latest", "offsite", SESSION));
+    expect(putSettings.mock.calls[0][0]).toMatchObject({ configOffsite: "rest:http://box:8000/bv/selfbackup" });
+    expect(attachEmergencyPlaces).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -1055,19 +1035,16 @@ describe("the selection", () => {
     containersOnServer = [gone(), gone({ name: "radarr" })];
     await open("selection");
     expect(discoverAll).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(en["recovery.foundCounts"].replace("{c}", "2").replace("{v}", "0"))).toBeTruthy();
     expect(picks()).toHaveLength(2);
   });
 
-  it("looks again after the first step named other places", async () => {
+  it("looks again after the first step opened other backups", async () => {
     containersOnServer = [gone()];
     await open("selection");
     expect(discoverAll).toHaveBeenCalledTimes(1);
-    await press(screen.getByRole("radio", { name: en["emergency.access"] }));
-    await takeOver();
-    await press(next());
-    await press(screen.getByRole("radio", { name: new RegExp(`^${en["recovery.configSkip"]}`) }));
-    await press(next());
+    await press(screen.getByRole("radio", { name: en["instances.open"] }));
+    kitIs(NO_SETTINGS);
+    await upload("kit");
     await waitFor(() => expect(discoverAll).toHaveBeenCalledTimes(2));
   });
 
@@ -1093,14 +1070,12 @@ describe("the selection", () => {
     expect(isOn("sonarr")).toBe(true);
     expect(isOn("plex")).toBe(false);
     expect(isOn("Windows 11")).toBe(true);
-    expect(screen.getByText(new RegExp(countText(en["emergency.count.containers"], "en", 1)))).toBeTruthy();
   });
 
   it("says so when nothing was found", async () => {
     await open("selection");
     expect(screen.getByText(en["emergency.foundNone"])).toBeTruthy();
-    expect(screen.queryByText(en["recovery.foundNone"])).toBeNull();
-    expect(button(en["snapshots.restore"]).disabled).toBe(true);
+    expect(button(en["emergency.step.restore"]).disabled).toBe(true);
   });
 
   it("lists the containers that exist as dumps alone apart from the others", async () => {
@@ -1156,7 +1131,7 @@ describe("the restore", () => {
     setsOnServer = [fileSetView({ path: "" })];
     vi.useFakeTimers();
     await open("selection");
-    fireEvent.click(button(en["snapshots.restore"]));
+    fireEvent.click(button(en["emergency.step.restore"]));
     await act(() => vi.advanceTimersByTimeAsync(30_000));
 
     expect(restore.mock.calls.map((c) => c[0])).toEqual(["sonarr"]);
@@ -1178,7 +1153,7 @@ describe("the restore", () => {
     containersOnServer = [containerView({ name: "plex" })];
     await open("selection");
     await press(pick("plex"));
-    await press(button(en["snapshots.restore"]));
+    await press(button(en["emergency.step.restore"]));
     expect(restore).not.toHaveBeenCalled();
     expect(screen.getByText(en["emergency.restoreWarn"])).toBeTruthy();
     fireEvent.keyDown(button(en["emergency.restoreAsk"]), { key: "Escape" });
@@ -1191,7 +1166,7 @@ describe("the restore", () => {
     vi.useFakeTimers();
     await open("selection");
     fireEvent.click(screen.getByRole("switch", { name: en["restoreWindow.leaveStopped"] }));
-    fireEvent.click(button(en["snapshots.restore"]));
+    fireEvent.click(button(en["emergency.step.restore"]));
     await act(() => vi.advanceTimersByTimeAsync(10_000));
     expect(restore.mock.calls[0]).toEqual(["sonarr", "latest", true, undefined, false]);
   });
@@ -1210,7 +1185,7 @@ describe("the restore", () => {
     await open("selection");
     await act(() => vi.advanceTimersByTimeAsync(100));
     expect(isOn("sonarr")).toBe(true);
-    fireEvent.click(button(en["snapshots.restore"]));
+    fireEvent.click(button(en["emergency.step.restore"]));
     await act(() => vi.advanceTimersByTimeAsync(30_000));
 
     expect(restore.mock.calls[0]).toEqual(["sonarr", "latest", true, "offsite:a", true]);
@@ -1227,17 +1202,23 @@ describe("the restore", () => {
     });
     vi.useFakeTimers();
     await open("selection");
-    fireEvent.click(button(en["snapshots.restore"]));
+    fireEvent.click(button(en["emergency.step.restore"]));
     await act(() => vi.advanceTimersByTimeAsync(30_000));
     expect(screen.getByTestId("emergency-run").textContent).toContain("the target folder is full");
   });
 
-  it("does not leave the local backups when some are there", async () => {
+  it("asks where the backups are only when both the local ones and a copy hold something", async () => {
     containersOnServer = [gone()];
     offsiteOnServer = { ...NOTHING_OFFSITE, fileSets: { Photos: 1_790_000_000 }, from: { ...NOTHING_OFFSITE.from, fileSets: { Photos: "offsite:c" } } };
     await open("selection");
     expect(screen.getByRole("tab", { name: en["source.local"] }).getAttribute("aria-selected")).toBe("true");
     expect(isOn("sonarr")).toBe(true);
+    cleanup();
+
+    offsiteOnServer = NOTHING_OFFSITE;
+    await open("selection");
+    expect(isOn("sonarr")).toBe(true);
+    expect(screen.queryByRole("tab", { name: en["source.local"] })).toBeNull();
   });
 
   it("brings back as plain files what a copy holds and nothing can recreate", async () => {
@@ -1251,7 +1232,7 @@ describe("the restore", () => {
     await act(() => vi.advanceTimersByTimeAsync(100));
     expect(screen.getByText(en["emergency.filesOnly"])).toBeTruthy();
     expect(isOn("nextcloud")).toBe(true);
-    fireEvent.click(button(en["snapshots.restore"]));
+    fireEvent.click(button(en["emergency.step.restore"]));
     await act(() => vi.advanceTimersByTimeAsync(30_000));
 
     expect(openOffsiteCopy.mock.calls[0]).toEqual(["containers", "offsite:a"]);
@@ -1271,7 +1252,7 @@ describe("the restore", () => {
     containersOnServer = [gone(), gone({ name: "radarr" }), gone({ name: "lidarr" })];
     vi.useFakeTimers();
     await open("selection");
-    fireEvent.click(button(en["snapshots.restore"]));
+    fireEvent.click(button(en["emergency.step.restore"]));
     await act(() => vi.advanceTimersByTimeAsync(0));
 
     const leaving = new Event("beforeunload", { cancelable: true });
@@ -1298,7 +1279,7 @@ describe("the restore", () => {
     containersOnServer = [gone(), gone({ name: "radarr" }), gone({ name: "lidarr" })];
     vi.useFakeTimers();
     await open("selection");
-    fireEvent.click(button(en["snapshots.restore"]));
+    fireEvent.click(button(en["emergency.step.restore"]));
     await act(() => vi.advanceTimersByTimeAsync(0));
     cleanup();
     await act(() => vi.advanceTimersByTimeAsync(60_000));
@@ -1311,7 +1292,7 @@ describe("the restore", () => {
     needsRuntime = ["plex"];
     vi.useFakeTimers();
     await open("selection");
-    fireEvent.click(button(en["snapshots.restore"]));
+    fireEvent.click(button(en["emergency.step.restore"]));
     await act(() => vi.advanceTimersByTimeAsync(20_000));
 
     expect(screen.getByText(en["emergency.result"].replace("{ok}", "1").replace("{fail}", "1"))).toBeTruthy();

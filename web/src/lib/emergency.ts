@@ -98,26 +98,17 @@ export function recoveryCodeComplete(typed: string): boolean {
   return codeCharacters(typed).length === CODE_LENGTH;
 }
 
-type PlaceState = EmergencyPlace["state"];
-
-export const PLACE_LABEL: Record<PlaceState, TranslationKey> = {
-  readable: "emergency.place.readable",
-  missing: "emergency.place.missing",
-  "wrong-key": "emergency.place.wrong-key",
-  unreachable: "emergency.place.unreachable",
-  "sign-in": "emergency.place.sign-in",
-};
-
-/** placeAdvice says what was tried on a place that did not open and what to
- *  do about it, undefined for one that is readable. */
-export function placeAdvice(t: T, place: EmergencyPlace): string | undefined {
+/** placeAdvice says why a place did not open and what to do about it, undefined
+ *  for one that is readable. */
+export function placeAdvice(t: T, place: EmergencyPlace, source: EmergencySession["source"]): string | undefined {
   switch (place.state) {
     case "readable":
       return undefined;
     case "missing":
-      return place.folder ? t("emergency.place.missingDo").replace("{folder}", () => place.folder ?? "") : t("emergency.place.missingOutside");
+      if (place.folder) return t("emergency.place.missingDo").replace("{folder}", () => place.folder ?? "");
+      return t(remotePlace(place) ? "emergency.place.missingRemote" : "emergency.place.missingOutside");
     case "wrong-key":
-      return t("emergency.place.wrong-keyDo");
+      return t(source === "typed" ? "emergency.place.wrong-passwordDo" : "emergency.place.wrong-keyDo");
     case "unreachable":
       return t("emergency.place.unreachableDo");
     case "sign-in":
@@ -152,16 +143,26 @@ function remotePlace(place: EmergencyPlace): boolean {
   return !place.folder && /^[a-z0-9+.-]+:/i.test(place.location) && !place.location.startsWith("/");
 }
 
+/** The kind of sign-in an address asks for, null for one that needs none or
+ *  brings its own. */
+export function signInKind(address: string): "s3" | "b2" | "rest" | null {
+  if (address.includes("@")) return null;
+  const scheme = /^\s*(s3|b2|rest):/i.exec(address)?.[1].toLowerCase();
+  return (scheme as "s3" | "b2" | "rest" | undefined) ?? null;
+}
+
+const readableLast = (a: EmergencyPlace, b: EmergencyPlace) => Number(a.state === "readable") - Number(b.state === "readable");
+
 /**
- * settingsOfPlaces turns the places a recovery kit names per section into the
- * settings that point this server at them. A section's own folder can lie at a
- * remote address, which the path field holds as well. A named repository and a
- * destination are no setting of a section. The self-backup's place is
- * selfBackupPlace's to say.
+ * settingsOfPlaces turns the places of an emergency into the settings that
+ * point this server at them. Of two places for one field the readable one
+ * counts. A section's own folder can lie at a remote address, which the path
+ * field holds as well. A named repository and a destination are no setting of
+ * a section. The self-backup's place is selfBackupPlace's to say.
  */
 export function settingsOfPlaces(places: EmergencyPlace[]): PlaceSettings {
   const patch: PlaceSettings = {};
-  for (const place of places) {
+  for (const place of [...places].sort(readableLast)) {
     const keys = place.domain ? PATH_KEY[place.domain as keyof typeof PATH_KEY] : undefined;
     if (!keys) continue;
     if (place.kind === "local" && place.folder) patch[keys[0]] = place.folder;
@@ -172,35 +173,23 @@ export function settingsOfPlaces(places: EmergencyPlace[]): PlaceSettings {
   return patch;
 }
 
-/** Where the self-backup can be read from, as the settings step takes it. */
+/** Where the settings of the old server can be read from. */
 export interface SelfBackupPlace {
   source: "local" | "offsite";
-  /** The address of an off-site place. A local one is in configPath already. */
-  address?: string;
-  /** The key opened this place in the first step. */
-  readable: boolean;
+  /** The folder or the address it lies at. */
+  at: string;
 }
 
 /**
- * selfBackupPlace picks the place the settings step starts on: one the key
- * opened, a local folder first, or else the local folder the kit names, and
- * undefined when it names none. A self-backup whose own folder lies in a storage
+ * selfBackupPlace is the self-backup the key opened, a local folder first, or
+ * undefined without one. A self-backup whose own folder lies in a storage
  * location is read the way an off-site copy is.
  */
 export function selfBackupPlace(places: EmergencyPlace[]): SelfBackupPlace | undefined {
-  const config = places.filter((place) => place.domain === "config");
-  const shape = (place: EmergencyPlace, readable: boolean): SelfBackupPlace =>
-    place.folder ? { source: "local", readable } : { source: "offsite", address: place.location, readable };
-  const opened = config.filter((place) => place.state === "readable");
-  const first = opened.find((place) => place.folder) ?? opened[0];
-  if (first) return shape(first, true);
-  return config.length > 0 ? shape(config.find((place) => place.folder) ?? config[0], false) : undefined;
-}
-
-/** minutesLeft is how long the key of an emergency stays in the server's
- *  memory, 0 once its time is up. */
-export function minutesLeft(expiresAt: number, nowMs: number): number {
-  return Math.max(0, Math.ceil((expiresAt * 1000 - nowMs) / 60_000));
+  const opened = places.filter((place) => place.domain === "config" && place.state === "readable");
+  const local = opened.find((place) => place.folder);
+  if (local?.folder) return { source: "local", at: local.folder };
+  return opened[0] && { source: "offsite", at: opened[0].location };
 }
 
 /** The key of the emergency in progress is the one this server backs up
@@ -246,4 +235,75 @@ export function lossText(t: T, lang: string, lost: SealedLoss | undefined): stri
   if (kinds.length === 0) return sentence;
   const list = new Intl.ListFormat(lang, { type: "conjunction" }).format(kinds.map((kind) => t(LOSS_LABEL[kind])));
   return `${sentence} ${t("emergency.lostKinds").replace("{list}", () => list)}`;
+}
+
+/** problemPlaces are the places that did not open and leave a gap: no readable
+ *  place holds the same section. */
+export function problemPlaces(places: EmergencyPlace[]): EmergencyPlace[] {
+  const covered = new Set(places.filter((place) => place.state === "readable").map((place) => place.domain));
+  return places.filter((place) => place.state !== "readable" && (!place.domain || !covered.has(place.domain)));
+}
+
+/** What the window does next by itself on the way to the old server's backups. */
+export type Move = "save-sign-ins" | "adopt" | "bring-back" | "done";
+
+/** Where the window stops, because only the person can say how to go on. */
+export const STOPS = [
+  // Backups of its own that the old server's key could not open.
+  "own-backups",
+  // The kit says something the person has to know or decide on.
+  "kit",
+  // The key opened nothing.
+  "nothing",
+  // Settings of its own that the old server's would replace.
+  "set-up",
+  // Sign-ins of its own that the kit's would replace.
+  "replace-sign-ins",
+  "sign-in",
+  // Some places did not open.
+  "places",
+] as const;
+
+export type Stop = (typeof STOPS)[number];
+
+/** What the person has already said yes to. */
+export type Agreed = ReadonlySet<Stop>;
+
+export function isStop(next: Stop | Move): next is Stop {
+  return (STOPS as readonly string[]).includes(next);
+}
+
+/**
+ * nextStep decides how an emergency goes on. Nothing of this server is
+ * replaced before the person agreed to it. `reopening` is an install whose
+ * key was locked: it only gets its key back and keeps its settings.
+ */
+export function nextStep(
+  state: EmergencyState,
+  { agreed, signInsSaved, reopening }: { agreed: Agreed; signInsSaved: boolean; reopening: boolean }
+): Stop | Move {
+  const session = state.session;
+  if (!session) return "done";
+  const inUse = sessionKeyInUse(state);
+  if (session.refusal === "adopt-own-backups") return "own-backups";
+  const told = session.places.some((place) => place.kind === "shared" && place.held) || (session.kit.newerWith && !inUse);
+  if (told && !agreed.has("kit")) return "kit";
+
+  const readable = session.places.some((place) => place.state === "readable");
+  if (reopening && readable) return inUse ? "done" : "adopt";
+  const missing = session.places.filter((place) => place.state === "sign-in");
+  const typed = session.source === "typed";
+  // A typed sign-in that was refused is corrected where it was typed.
+  const byHand = missing.length > 0 && !(typed && !readable && missing.every((place) => signInKind(place.location)));
+  if (!readable && !byHand) return "nothing";
+  if (session.setUp && !reopening && !agreed.has("set-up")) return "set-up";
+
+  const kitCarries = session.cloudSignIn || session.rcloneConfig;
+  if (kitCarries && !signInsSaved && !agreed.has("replace-sign-ins") && session.places.some(remotePlace)) {
+    return session.replaces.cloudSignIn || session.replaces.rcloneConfig ? "replace-sign-ins" : "save-sign-ins";
+  }
+  const problems = problemPlaces(session.places);
+  if (problems.length > 0 && (!readable || !agreed.has("places"))) return problems.some((place) => place.state === "sign-in") ? "sign-in" : "places";
+  if (!inUse) return "adopt";
+  return reopening ? "done" : "bring-back";
 }

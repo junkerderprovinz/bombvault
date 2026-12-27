@@ -129,13 +129,14 @@ async function press(el: HTMLElement) {
 
 const button = (name: string) => screen.getByRole("button", { name }) as HTMLButtonElement;
 
-/** Chooses to type the old instance's key and types one. */
-async function typeKey() {
-  await press(screen.getByRole("tab", { name: en["oldFolder.viaKey"] }));
-  fireEvent.change(screen.getByLabelText(new RegExp(`^${en["recovery.foreignKey"]}`)), { target: { value: "a".repeat(64) } });
+const PASSWORD = "correct horse";
+
+function typePassword(password = PASSWORD) {
+  fireEvent.change(screen.getByLabelText(en["recovery.foreignKey"]), { target: { value: password } });
 }
 
 async function chooseKit(text: string) {
+  await press(button(en["emergency.way.kit"]));
   await act(async () => {
     fireEvent.change(screen.getByTestId("kit-file"), { target: { files: [new File([text], "bombvault-recovery-kit.md")] } });
   });
@@ -145,7 +146,7 @@ async function chooseKit(text: string) {
 async function connect() {
   const view = await open();
   fireEvent.change(screen.getByLabelText(en["oldFolder.folder"]), { target: { value: "backups/other" } });
-  await typeKey();
+  typePassword();
   await press(button(en["recovery.foreignConnect"]));
   return view;
 }
@@ -175,21 +176,28 @@ afterEach(() => {
 });
 
 describe("connecting", () => {
-  it("stays locked until the place and the key are given, and says which is missing", async () => {
+  it("stays locked until the place and the password are given", async () => {
     await open();
     expect(button(en["recovery.foreignConnect"]).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(en["oldFolder.folder"]), { target: { value: "backups/other" } });
     expect(button(en["recovery.foreignConnect"]).disabled).toBe(true);
-    await typeKey();
+    typePassword();
     expect(button(en["recovery.foreignConnect"]).disabled).toBe(false);
   });
 
-  it("opens the folder with the old instance's recovery kit in place of a typed key", async () => {
+  it("takes the 64 characters of an old key in the password field", async () => {
     await open();
     fireEvent.change(screen.getByLabelText(en["oldFolder.folder"]), { target: { value: "backups/other" } });
-    expect(screen.getByRole("tab", { name: en["oldFolder.viaKit"] }).getAttribute("aria-selected")).toBe("true");
-    expect(button(en["recovery.foreignConnect"]).disabled).toBe(true);
+    typePassword("a".repeat(64));
+    await press(button(en["recovery.foreignConnect"]));
+    expect(foreignOpen).toHaveBeenCalledWith("backups/other", "a".repeat(64), undefined);
+  });
+
+  it("opens the folder with the old instance's recovery kit in place of the password", async () => {
+    await open();
+    fireEvent.change(screen.getByLabelText(en["oldFolder.folder"]), { target: { value: "backups/other" } });
     await chooseKit("# BombVault encryption-key recovery kit");
+    expect(screen.queryByLabelText(en["recovery.foreignKey"])).toBeNull();
     await press(button(en["recovery.foreignConnect"]));
     expect(foreignOpenWithKit).toHaveBeenCalledWith("backups/other", "# BombVault encryption-key recovery kit", undefined, "");
     expect(foreignOpen).not.toHaveBeenCalled();
@@ -222,7 +230,7 @@ describe("connecting", () => {
 
   it("sends no credentials for a mounted folder", async () => {
     await connect();
-    expect(foreignOpen).toHaveBeenCalledWith("backups/other", "a".repeat(64), undefined);
+    expect(foreignOpen).toHaveBeenCalledWith("backups/other", PASSWORD, undefined);
     expect(screen.getByText(en["recovery.foreignConnected"])).toBeTruthy();
   });
 
@@ -230,11 +238,22 @@ describe("connecting", () => {
     await open();
     await press(screen.getByRole("tab", { name: en["oldFolder.remote"] }));
     fireEvent.change(screen.getByRole("textbox", { name: en["oldFolder.remote"] }), { target: { value: "s3:https://s3.example/bucket" } });
-    await typeKey();
+    typePassword();
     expect(button(en["recovery.foreignConnect"]).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(en["recovery.foreignS3KeyId"]), { target: { value: "AKIA" } });
     await press(button(en["recovery.foreignConnect"]));
     expect(foreignOpen.mock.calls[0][2]).toMatchObject({ s3KeyId: "AKIA", s3Secret: "" });
+  });
+
+  it("asks for no credentials where the address takes none", async () => {
+    await open();
+    await press(screen.getByRole("tab", { name: en["oldFolder.remote"] }));
+    fireEvent.change(screen.getByRole("textbox", { name: en["oldFolder.remote"] }), { target: { value: "sftp:box:/bv" } });
+    typePassword();
+    expect(screen.queryByLabelText(en["recovery.foreignS3KeyId"])).toBeNull();
+    expect(screen.queryByLabelText(en["recovery.foreignRestUser"])).toBeNull();
+    await press(button(en["recovery.foreignConnect"]));
+    expect(foreignOpen).toHaveBeenCalledWith("sftp:box:/bv", PASSWORD, undefined);
   });
 
   it("shows what the server said when it refuses", async () => {
@@ -244,7 +263,7 @@ describe("connecting", () => {
     expect(screen.queryByText(en["recovery.foreignConnected"])).toBeNull();
   });
 
-  it("says in its own words that the password or key does not fit", async () => {
+  it("says in its own words that the password does not fit", async () => {
     foreignOpen.mockResolvedValueOnce({ ok: false, code: "wrong-key", error: "Fatal: wrong password or no key found" } as never);
     await connect();
     expect(screen.getByText(en["oldFolder.wrongKey"])).toBeTruthy();
