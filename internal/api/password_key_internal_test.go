@@ -69,7 +69,11 @@ func (r *fakeKeys) add(repo string, k restic.Key, password string) {
 func (r *fakeKeys) Init(_ context.Context, repo string, m restic.Mode) error {
 	r.repos[repo] = nil
 	r.add(repo, restic.Key{HostName: m.Host, UserName: "root"}, m.Password)
-	return os.WriteFile(filepath.Join(filepath.FromSlash(repo), "config"), []byte("x"), 0o600)
+	dir := filepath.FromSlash(repo)
+	if err := os.MkdirAll(filepath.Join(dir, "keys"), 0o700); err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, "config"), []byte("x"), 0o600)
 }
 
 func (r *fakeKeys) Keys(_ context.Context, repo string, m restic.Mode) ([]restic.Key, error) {
