@@ -432,17 +432,16 @@ describe("the Restore tile", () => {
     });
   });
 
-  it("removes an entry once the question is answered", async () => {
+  it("asks on the button before it removes an entry", async () => {
     const stored = [entry({ host: "git.home.lan", kind: "gitea" }), entry({ host: "ghcr.io" })];
     await renderTile(RestorePage, settings({ registryAuths: stored }));
     await act(async () => {
       fireEvent.click(registries().getAllByRole("button", { name: en["settings.registryRemove"] })[0]);
     });
     expect(save).not.toHaveBeenCalled();
-    const question = within(screen.getByRole("dialog"));
-    expect(question.getByText(en["confirmButton.remove"])).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
     await act(async () => {
-      fireEvent.click(question.getByRole("button", { name: en["settings.registryRemove"] }));
+      fireEvent.click(registries().getByRole("button", { name: en["confirmButton.remove"] }));
     });
     expect(save.mock.calls[0][0]).toEqual({ registryAuths: [stored[1]] });
   });

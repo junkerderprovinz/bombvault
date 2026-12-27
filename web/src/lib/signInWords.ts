@@ -143,6 +143,7 @@ export function tileText(t: T, lang: string): SignInTileText {
       remove: tile("password.remove"),
       removeTitle: tile("password.removeTitle"),
       removeText: tile("password.removeText"),
+      removeGoes: tile("password.removeGoes"),
       goes: {
         twoFactor: tile("twoFactor.title"),
         passkeys: counted("tile.password.goes.passkeys"),

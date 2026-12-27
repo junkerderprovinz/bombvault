@@ -203,16 +203,24 @@ describe("the channel list", () => {
     expect(within(screen.getByRole("dialog")).getByRole("button", { name: en["notify.kindNtfy"] })).toBeTruthy();
   });
 
-  it("removes a channel once the question is answered", async () => {
+  it("asks on the button before it removes a channel", async () => {
     show();
-    await waitChannel("gotify");
+    await screen.findByRole("switch", { name: en["notify.gotify"] });
     fireEvent.click(within(row("phone")).getByRole("button", { name: en["notify.remove"] }));
     await pause(50);
     expect(saved).toHaveLength(0);
-    const question = screen.getByText(en["confirmButton.remove"]).closest<HTMLElement>("[role=dialog]")!;
-    fireEvent.click(within(question).getByRole("button", { name: en["notify.remove"] }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(within(row("phone")).getByRole("button", { name: en["confirmButton.remove"] }));
     await pause(50);
     expect(saved.at(-1)?.channels.map((c) => c.id)).toEqual(["gotify"]);
+  });
+
+  it("leaves the text on a channel's buttons to the button setting", async () => {
+    show();
+    await screen.findByRole("switch", { name: en["notify.gotify"] });
+    const labels = [...row("gotify").querySelectorAll<HTMLElement>(".glim-connection-actions button > span:last-child")];
+    expect(labels.map((l) => l.textContent)).toEqual([en["notify.test"], en["common.edit"], en["notify.remove"]]);
+    expect(labels.every((l) => l.classList.contains("glim-btn-label"))).toBe(true);
   });
 
   it("tests a channel from its row and says there why it failed", async () => {

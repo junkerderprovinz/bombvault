@@ -4310,27 +4310,6 @@ a.glim-version-number {
     font-size: var(--text-subline);
     color: var(--status-fail-text);
   }
-  /* The backup password row: the field is as wide as a password needs and
-     shares its line with Keep or Change and with Remove, which wrap under it
-     only where the three do not fit. An error goes under all three. */
-  .glim-backup-password {
-    display: flex;
-    flex: 1 1 auto;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--space-4) var(--space-6);
-    min-width: 0;
-  }
-  .glim-backup-password > .glim-secret {
-    flex: 1 1 12rem;
-    min-width: min(12rem, 100%);
-    max-width: 16rem;
-  }
-  .glim-backup-password > .glim-field-error {
-    order: 1;
-    flex-basis: 100%;
-  }
 }
 
 /* The three ways to give sit in a window led by the service's logo, with a
@@ -6879,6 +6858,11 @@ a.glim-version-number {
   background-color: var(--accent-raised);
   color: var(--accent-contrast);
 }
+/* A choice without a glyph beside others that have one: its words start at the
+   field's edge, and the empty slot moves after them, so a steady trigger keeps
+   its width. */
+.glim-select-trigger :is(.glim-select-glyph:empty, .glim-select-indicator) { order: 1; }
+.glim-select--hug .glim-select-glyph:empty { display: none; }
 .glim-select-item .glim-select-glyph { display: inline-flex; flex: none; color: var(--stone-text-muted); }
 .glim-select-item[data-highlighted]:not([data-disabled]) :is(.glim-select-glyph, .glim-select-check) { color: inherit; }
 .glim-select-item[data-state="checked"] { font-weight: 600; }
@@ -7495,10 +7479,8 @@ a.glim-version-number {
     flex-wrap: nowrap;
     align-items: center;
     width: 100%;
-    contain: inline-size;
-  }
-  .glim-sel--inline {
     max-width: 100%;
+    contain: inline-size;
   }
   .glim-sel--well {
     gap: 0.2rem;
@@ -7880,6 +7862,15 @@ a.glim-version-number {
     font-size: var(--text-subline);
     text-overflow: ellipsis;
   }
+  /* A path reads left to right in every language and stands where the other
+     fields' text does. A GlyphField's box keeps its glyph at the start, so only
+     its input turns. */
+  :is(.glim-input--mono:not(.glim-glyph-field), .glim-input--mono .glim-glyph-field-input) { direction: ltr; }
+  [dir="rtl"] :is(.glim-input--mono:not(.glim-glyph-field), .glim-input--mono .glim-glyph-field-input) { text-align: right; }
+  /* A placeholder in words keeps its language's direction. Firefox reads this
+     from the field, Chromium from the placeholder. */
+  :is(.glim-input--mono, .glim-input--mono .glim-glyph-field-input)::placeholder,
+  :is(.glim-input--mono, .glim-input--mono .glim-glyph-field-input):placeholder-shown { unicode-bidi: plaintext; }
   .glim-input--area {
     display: block;
     height: auto;
@@ -7932,7 +7923,6 @@ a.glim-version-number {
   .glim-field-row[data-stacked] > .glim-field-row-name { flex-basis: 100%; }
   .glim-field-row[data-stacked]:not(:last-child) { padding-bottom: var(--space-4); }
   .glim-field-row[data-stacked] > :is(.glim-input, .glim-secret, .glim-select, .glim-combobox, .glim-date, .glim-tags, .glim-copy, .glim-path, .glim-slider, .glim-num-wrap, .glim-time, .glim-rate) { flex: 1 1 6rem; }
-  .glim-field-row[data-stacked] > .glim-sel { min-width: 100%; }
   .glim-field-row > .glim-select > div > .glim-select-trigger { width: 100%; }
   /* A slider in a row: the track in the line, its value after it in a column of its own. */
   .glim-field-row > .glim-slider {
@@ -8034,6 +8024,7 @@ a.glim-version-number {
   }
   .glim-secret-confirm-label {
     margin-inline-end: auto;
+    font-size: var(--text-body);
   }
   .glim-secret-confirm-box {
     display: block;
@@ -8867,6 +8858,7 @@ a.glim-version-number {
     gap: var(--space-2);
   }
   .glim-signin-tile-rows > .glim-field-row-group { padding-block: var(--space-4) var(--space-6); }
+  .glim-signin-tile-rows > .glim-field-row-group:last-child { padding-bottom: 0; }
   .glim-signin-tile-text,
     .glim-signin-tile-quiet,
     .glim-signin-tile-said {
