@@ -24,6 +24,10 @@ BombVault übernimmt die Einstellungen dieser Aufträge als Ordner-Sets und mach
     | **Vorta** | Jedes Profil, exportiert als `.json` ohne sein Passwort. |
 
 3. Prüfe die Vorschau. Wo BombVault einen Ordner nicht gefunden hat, wählst du ihn selbst, und fehlende Zugangsdaten gibst du ein.
+
+    ![Die Vorschau eines Duplicati-Auftrags mit Ordner, Zeitplan und Speicherort.](assets/screenshots/restore/import-jobs-dark.png#only-dark)
+    ![Die Vorschau eines Duplicati-Auftrags mit Ordner, Zeitplan und Speicherort.](assets/screenshots/restore/import-jobs-light.png#only-light)
+
 4. Bestätige.
 
 Ordner, die meisten Ausschlüsse, die Größengrenze und der Zeitplan kommen mit. Sets aus borgmatic folgen dem Zeitplan für Ordner. Notizen unter jedem Auftrag sagen dir, was nicht mitgekommen ist.

@@ -2,6 +2,9 @@
 
 **Client wählen** in BombVault zeigt die genauen Schritte für jeden Client. Diese Seite erklärt den Hintergrund.
 
+![Das Fenster zur Auswahl des Clients, geordnet in Gruppen wie Editor und Terminal.](assets/screenshots/integrations/mcp-clients-dark.png#only-dark)
+![Das Fenster zur Auswahl des Clients, geordnet in Gruppen wie Editor und Terminal.](assets/screenshots/integrations/mcp-clients-light.png#only-light)
+
 ## Clients {#clients}
 
 | Wo der Schlüssel liegt | Clients |

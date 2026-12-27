@@ -6,6 +6,10 @@ The recovery kit opens your backups even if BombVault is gone. It is one file wi
 
 1. Set a login password under **Settings > Security**.
 2. Open **Settings > Restore** and click **Download recovery kit**.
+
+    ![The For emergencies card with the Download recovery kit button.](assets/screenshots/security/recovery-kit-dark.png#only-dark)
+    ![The For emergencies card with the Download recovery kit button.](assets/screenshots/security/recovery-kit-light.png#only-light)
+
 3. Store it away from the server, for example in a password manager or printed in a safe.
 4. On the overview, click **I've stored it safely**.
 

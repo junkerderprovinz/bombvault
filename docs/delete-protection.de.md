@@ -16,7 +16,10 @@ Ein Angreifer, der deinen Server übernimmt, kann jede Sicherung löschen, die d
 
 1. Starte die Gegenseite mit `--append-only`. Das [Beispiel zum rest-server](example-rest-server.md) zeigt, wie das geht.
 2. Öffne die Seite des Speicherorts und schalte **Löschschutz (append-only)** ein.
-3. Klicke auf **Löschschutz jetzt testen**. Danach sollte **Zuletzt: Löschen verweigert** dastehen.
+3. Klicke neben **Löschschutz jetzt testen** auf **Testen**. Danach sollte **Zuletzt: Löschen verweigert** dastehen.
+
+    ![Die Karte Löschschutz eines Speicherorts nach einem Test: Löschen verweigert.](assets/screenshots/storage/protection-dark.png#only-dark)
+    ![Die Karte Löschschutz eines Speicherorts nach einem Test: Löschen verweigert.](assets/screenshots/storage/protection-light.png#only-light)
 
 !!! warning "Alte Sicherungen werden dort nicht aufgeräumt"
     BombVault kann einen geschützten Speicherort nicht aufräumen. Räume auf der Gegenseite auf und setze ein [Wachstumsbudget](offsite-copies.md#growth-budget), damit du gewarnt wirst, bevor er voll ist.

@@ -4,6 +4,10 @@ Use this when you know a file's name but not where it was.
 
 1. Open **Restore**.
 2. Type the name into **Find a file** and click **Search**.
+
+    ![The Find a file card with two files found and the backups that hold each.](assets/screenshots/restore/find-file-dark.png#only-dark)
+    ![The Find a file card with two files found and the backups that hold each.](assets/screenshots/restore/find-file-light.png#only-light)
+
 3. Click a backup in the results. The restore window opens with the file ticked.
 
 | You type | It finds |

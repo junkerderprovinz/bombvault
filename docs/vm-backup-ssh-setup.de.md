@@ -33,6 +33,9 @@ Ist dein SSH-Port nicht 22, setze auch **Host SSH: Port**. Sitzt der Container i
 
 Öffne in BombVault **Einstellungen > Anbindungen > Host-SSH** und klicke auf **Verbindung testen**. Das Ergebnis sollte grün werden.
 
+![Die Karte Host-SSH nach einem erfolgreichen Test: Verbunden.](assets/screenshots/integrations/host-ssh-dark.png#only-dark)
+![Die Karte Host-SSH nach einem erfolgreichen Test: Verbunden.](assets/screenshots/integrations/host-ssh-light.png#only-light)
+
 Öffne dann unter **Sicherungen** eine VM und wähle ihre [Methode](vm-methods.md). Von Haus aus fährt BombVault eine VM für die Sicherung herunter.
 
 ## Die Einstellungen {#what-you-configure}

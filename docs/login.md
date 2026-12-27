@@ -2,6 +2,9 @@
 
 Everything here is under **Settings > Security > Sign-in**.
 
+![The Sign-in card with a password, two-factor authentication and a passkey set up.](assets/screenshots/security/sign-in-dark.png#only-dark)
+![The Sign-in card with a password, two-factor authentication and a passkey set up.](assets/screenshots/security/sign-in-light.png#only-light)
+
 ## Set a password {#login}
 
 1. Type a password and save it. 12 characters or more are best.

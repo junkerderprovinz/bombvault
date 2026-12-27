@@ -33,6 +33,9 @@ If your SSH port is not 22, also set **Host SSH: Port**. If the container sits i
 
 In BombVault, open **Settings > Integrations > Host SSH** and click **Test connection**. It should turn green.
 
+![The Host SSH card after a successful test, which shows Connected.](assets/screenshots/integrations/host-ssh-dark.png#only-dark)
+![The Host SSH card after a successful test, which shows Connected.](assets/screenshots/integrations/host-ssh-light.png#only-light)
+
 Then open a VM under **Backups** and pick its [method](vm-methods.md). By default BombVault shuts a VM down for the backup.
 
 ## The settings {#what-you-configure}

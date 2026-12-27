@@ -4,10 +4,13 @@ Skripte und Dashboards können lesen, wie es um deine Sicherungen steht, und ein
 
 ## Ein Token holen {#tokens}
 
-1. Öffne **Einstellungen > Anbindungen > API-Tokens**.
+1. Öffne **Einstellungen > Anbindungen > API-Tokens** und klicke auf **Token anlegen**.
 2. Gib einen Namen ein, etwa „Uptime Kuma“.
 3. Schalte **Sicherungen starten erlauben** ein, wenn es welche starten soll.
-4. Klicke auf **Token anlegen** und kopiere es. Es erscheint nur einmal.
+4. Klicke noch einmal auf **Token anlegen** und kopiere das Token. Es erscheint nur einmal.
+
+![Die Karte API-Tokens mit zwei Tokens, von denen eines Sicherungen starten darf.](assets/screenshots/integrations/api-tokens-dark.png#only-dark)
+![Die Karte API-Tokens mit zwei Tokens, von denen eines Sicherungen starten darf.](assets/screenshots/integrations/api-tokens-light.png#only-light)
 
 Jede Anfrage braucht ein Token, auch ohne Anmeldepasswort. Das Wiederherstellen der Einstellungen von BombVault widerruft alle Tokens.
 

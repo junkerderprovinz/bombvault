@@ -8,6 +8,9 @@ An export is a plain copy that needs neither BombVault nor restic.
 | A stored backup as tar, zip or a restic repository | The menu of a backup, **Export** |
 | Every flash backup as a ZIP | **Flash zip export** on the flash drive's **Settings** tab |
 
+![The Export window of a stored backup, with the format and the folder on the server.](assets/screenshots/backups/export-dark.png#only-dark)
+![The Export window of a stored backup, with the format and the folder on the server.](assets/screenshots/backups/export-light.png#only-light)
+
 A VM export can be started again with `virsh define`. VM disks on zvols are left out.
 
 ## Open a locked export {#exports}

@@ -13,6 +13,9 @@ Eine Sicherung auf demselben Server hilft nicht, wenn der Server brennt, geklaut
 
 Installiere BombVault auf dem neuen Server, klicke auf **Ich habe schon Sicherungen** und folge dem [Notfall-Assistenten](emergency.md). Du brauchst dein altes Anmeldepasswort oder das Recovery-Kit.
 
+![Der Notfall-Assistent beim Schritt Wiederherstellen. Die gefundenen Container, VMs und Ordner sind eingeschaltet.](assets/screenshots/offsite/emergency-restore-dark.png#only-dark)
+![Der Notfall-Assistent beim Schritt Wiederherstellen. Die gefundenen Container, VMs und Ordner sind eingeschaltet.](assets/screenshots/offsite/emergency-restore-light.png#only-light)
+
 ## Ein Thema finden {#topics}
 
 | Thema | Seite |

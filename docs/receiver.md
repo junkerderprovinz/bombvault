@@ -8,6 +8,9 @@ A receiving server takes the other servers' copies and refuses deletes. BombVaul
 2. Pick a folder on a share and a port. The default is 8000.
 3. Confirm. BombVault starts the container and tests that it refuses deletes.
 
+    ![The Receiving server window: append-only, with its address, its folder and one partner with a login.](assets/screenshots/offsite/receiver-dark.png#only-dark)
+    ![The Receiving server window: append-only, with its address, its folder and one partner with a login.](assets/screenshots/offsite/receiver-light.png#only-light)
+
 The other servers find it in **Add storage location** under **From your group**. Each gets its own login and folder. **Revoke login** takes one away, and its copies stay.
 
 - **BombVault has its own IP**, for example on `br0`: fill in **Address for partners**.

@@ -40,6 +40,9 @@ Only a signed-in person can approve.
 
 Each key has a row under **Connected clients**. **Details** renames, replaces or revokes it and shows its log for the last 30 days. A revoked key stops at once.
 
+![The details of an access key: what it may do, when it was last used and its log.](assets/screenshots/integrations/mcp-key-dark.png#only-dark)
+![The details of an access key: what it may do, when it was last used and its log.](assets/screenshots/integrations/mcp-key-light.png#only-light)
+
 Restoring BombVault's settings revokes all keys. After a changed `APP_KEY`, use **Replace key**.
 
 ## What the assistant's provider sees {#privacy}

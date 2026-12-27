@@ -28,6 +28,10 @@ You need a [group](pairing.md), a running receiving server, and **Encrypt backup
 
 1. On the other server, open **Storage locations > From your group** and pick **Shared repository on** the holder.
 2. On the holder, click **Allow** on the **Shared repository** card. If joining is not finished within a day, ask again.
+
+    ![The Shared repository card on the holder, with a request to join and two members.](assets/screenshots/offsite/shared-repository-dark.png#only-dark)
+    ![The Shared repository card on the holder, with a request to join and two members.](assets/screenshots/offsite/shared-repository-light.png#only-light)
+
 3. On the member, open the new location **Shared with** the holder and switch on the sections to copy.
 
 Each server appears under its own name in the repository. Two servers with the same `APP_KEY` cannot both join.

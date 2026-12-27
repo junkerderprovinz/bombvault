@@ -40,6 +40,9 @@ Freigeben kann nur eine angemeldete Person.
 
 Jeder Schlüssel hat eine Zeile unter **Verbundene Clients**. In den **Details** benennst du ihn um, ersetzt oder widerrufst ihn und siehst sein Log der letzten 30 Tage. Ein widerrufener Schlüssel ist sofort tot.
 
+![Die Einzelheiten eines Zugriffsschlüssels: was er darf, wann er zuletzt benutzt wurde und sein Protokoll.](assets/screenshots/integrations/mcp-key-dark.png#only-dark)
+![Die Einzelheiten eines Zugriffsschlüssels: was er darf, wann er zuletzt benutzt wurde und sein Protokoll.](assets/screenshots/integrations/mcp-key-light.png#only-light)
+
 Das Wiederherstellen der Einstellungen von BombVault widerruft alle Schlüssel. Nach einem geänderten `APP_KEY` nimm **Schlüssel ersetzen**.
 
 ## Was der Anbieter des Assistenten sieht {#privacy}

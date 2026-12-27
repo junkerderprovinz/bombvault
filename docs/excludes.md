@@ -10,6 +10,9 @@
 
 Type one pattern per line into **Exclude patterns**. The preview shows what each line matches.
 
+![The Exclude patterns card of a Plex container: under the field it says what each line leaves out.](assets/screenshots/backups/excludes-dark.png#only-dark)
+![The Exclude patterns card of a Plex container: under the field it says what each line leaves out.](assets/screenshots/backups/excludes-light.png#only-light)
+
 | Pattern | Leaves out |
 |---|---|
 | `/config/cache` | That folder. For a container, use the path inside the container. |

@@ -14,6 +14,10 @@ BombVault sichert ein Dataset samt allem darunter aus einem einzigen Snapshot. D
 2. Öffne auf der Seite **Sicherungen** den Punkt **Mehr > ZFS-Verbindung zu diesem Server** und teste die Verbindung.
 3. Klicke auf **Hinzufügen > Ein ZFS-Dataset** und wähle das oberste Dataset, zum Beispiel `cache/appdata`.
 4. Schalte untergeordnete Datasets aus, die du nicht willst.
+
+    ![Das Fenster zum Hinzufügen von ZFS-Datasets: Eines ist ausgewählt, eines seiner Unter-Datasets ausgeschaltet.](assets/screenshots/zfs/add-dark.png#only-dark)
+    ![Das Fenster zum Hinzufügen von ZFS-Datasets: Eines ist ausgewählt, eines seiner Unter-Datasets ausgeschaltet.](assets/screenshots/zfs/add-light.png#only-light)
+
 5. Öffne den Tab **Einstellungen** des Eintrags und klicke auf **Snapshot-Zugriff testen**.
 
 Neue untergeordnete Datasets kommen von selbst dazu. Ein Dataset, das BombVault nicht lesen kann, wird übersprungen und im Lauf genannt. Was dann zu tun ist, sagen dir die [Fehlercodes](zfs-problems.md#reason-codes).

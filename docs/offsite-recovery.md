@@ -13,6 +13,9 @@ A backup on the same server does not help when that server burns, is stolen or g
 
 Install BombVault on the new server, click **I already have backups** and follow the [Emergency wizard](emergency.md). You need your old login password or the recovery kit.
 
+![The Emergency wizard at its Restore step, with the containers, VMs and folders it found switched on.](assets/screenshots/offsite/emergency-restore-dark.png#only-dark)
+![The Emergency wizard at its Restore step, with the containers, VMs and folders it found switched on.](assets/screenshots/offsite/emergency-restore-light.png#only-light)
+
 ## Find a topic {#topics}
 
 | Topic | Page |

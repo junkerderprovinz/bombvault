@@ -8,6 +8,9 @@ Ein Export ist eine einfache Kopie, für die du weder BombVault noch restic brau
 | Eine gespeicherte Sicherung als tar, zip oder restic-Repository | Im Menü einer Sicherung unter **Exportieren** |
 | Jede Flash-Sicherung als ZIP | **Flash-ZIP-Export** im Tab **Einstellungen** beim Flash |
 
+![Das Fenster zum Exportieren einer Sicherung mit Format und Ordner auf dem Server.](assets/screenshots/backups/export-dark.png#only-dark)
+![Das Fenster zum Exportieren einer Sicherung mit Format und Ordner auf dem Server.](assets/screenshots/backups/export-light.png#only-light)
+
 Einen VM-Export startest du wieder mit `virsh define`. VM-Platten auf zvols fehlen darin.
 
 ## Einen gesperrten Export öffnen {#exports}

@@ -6,6 +6,10 @@ Das Recovery-Kit öffnet deine Sicherungen, auch wenn BombVault weg ist. Es ist 
 
 1. Setze unter **Einstellungen > Sicherheit** ein Anmeldepasswort.
 2. Öffne **Einstellungen > Wiederherstellung** und klicke auf **Recovery-Kit herunterladen**.
+
+    ![Die Karte Für den Notfall mit dem Knopf zum Herunterladen des Recovery-Kits.](assets/screenshots/security/recovery-kit-dark.png#only-dark)
+    ![Die Karte Für den Notfall mit dem Knopf zum Herunterladen des Recovery-Kits.](assets/screenshots/security/recovery-kit-light.png#only-light)
+
 3. Bewahre es getrennt vom Server auf, zum Beispiel in einem Passwortmanager oder ausgedruckt in einem Safe.
 4. Klicke auf der Übersicht auf **Sicher aufbewahrt**.
 

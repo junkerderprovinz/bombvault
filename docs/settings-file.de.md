@@ -6,6 +6,9 @@ BombVault kann alle Einstellungen in eine Datei schreiben, für den Umzug auf ei
 
 Jeden Tag um 03:00 sichert BombVault seine Einstellungen und behält die letzten sieben Dateien. Das änderst du unter **Einstellungen > System > Automatische Sicherungen**.
 
+![Die Karte Automatische Sicherungen: täglich um 03:00, sieben Dateien bleiben, darunter die Knöpfe zum Exportieren und Importieren der Einstellungen.](assets/screenshots/settings/export-import-dark.png#only-dark)
+![Die Karte Automatische Sicherungen: täglich um 03:00, sieben Dateien bleiben, darunter die Knöpfe zum Exportieren und Importieren der Einstellungen.](assets/screenshots/settings/export-import-light.png#only-light)
+
 ## Auf einen neuen Server umziehen {#portable-settings-export-and-import}
 
 1. Öffne auf dem alten Server **Einstellungen > System** und klicke auf **Einstellungen exportieren**. Schalte **Zugangsdaten** ein, um sie mitzunehmen.

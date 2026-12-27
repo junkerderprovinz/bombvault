@@ -10,6 +10,9 @@
 
 Schreib unter **Ausschlussmuster** ein Muster pro Zeile. Die Vorschau zeigt, worauf jede Zeile passt.
 
+![Die Karte Ausschlussmuster eines Plex-Containers. Unter dem Feld steht, was jede Zeile auslässt.](assets/screenshots/backups/excludes-dark.png#only-dark)
+![Die Karte Ausschlussmuster eines Plex-Containers. Unter dem Feld steht, was jede Zeile auslässt.](assets/screenshots/backups/excludes-light.png#only-light)
+
 | Muster | Lässt aus |
 |---|---|
 | `/config/cache` | Diesen Ordner. Bei einem Container nimmst du den Pfad im Container. |

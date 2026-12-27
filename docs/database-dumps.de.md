@@ -16,6 +16,10 @@ Geht ein Dump schief, gilt die Sicherung trotzdem nicht als fehlgeschlagen. Er e
 
 1. Öffne den Datenbank-Container unter **Sicherungen**.
 2. Suche in seinem Tab **Sicherungen** unter **Datenbank-Dumps** den Dump.
+
+    ![Die Datenbank-Dumps eines MariaDB-Containers, jeder mit Knöpfen zum Herunterladen, Speichern und Einspielen.](assets/screenshots/restore/database-dumps-dark.png#only-dark)
+    ![Die Datenbank-Dumps eines MariaDB-Containers, jeder mit Knöpfen zum Herunterladen, Speichern und Einspielen.](assets/screenshots/restore/database-dumps-light.png#only-light)
+
 3. Klicke auf **In eine frische Datenbank importieren** und bestätige.
 
 BombVault stoppt den Container, legt seinen Datenordner beiseite, lässt das Image eine leere Datenbank anlegen und spielt den Dump ein. Die alten Daten bleiben daneben als `<data folder>.bombvault-before-import-<timestamp>` liegen. Du kannst den Dump auch herunterladen oder in einen Ordner speichern.

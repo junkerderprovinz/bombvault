@@ -2,6 +2,9 @@
 
 restic verschlüsselt deine Sicherungen. Das ist von Anfang an so: **Einstellungen > Sicherheit > Verschlüsselung > Sicherungen verschlüsseln**.
 
+![Die Karte Verschlüsselung: Alles ist verschlüsselt, fünf Wiederherstellungscodes sind noch unbenutzt.](assets/screenshots/security/encryption-dark.png#only-dark)
+![Die Karte Verschlüsselung: Alles ist verschlüsselt, fünf Wiederherstellungscodes sind noch unbenutzt.](assets/screenshots/security/encryption-light.png#only-light)
+
 ## Was öffnet was {#keys}
 
 | Du hast | Damit öffnest du |

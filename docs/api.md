@@ -4,10 +4,13 @@ Scripts and dashboards can read how your backups are doing and start one. Restor
 
 ## Get a token {#tokens}
 
-1. Open **Settings > Integrations > API tokens**.
+1. Open **Settings > Integrations > API tokens** and click **Create token**.
 2. Type a name, such as "Uptime Kuma".
 3. Switch on **Allow starting backups** if it should start some.
-4. Click **Create token** and copy it. It shows only once.
+4. Click **Create token** again and copy the token. It shows only once.
+
+![The API tokens card with two tokens, one of them allowed to start backups.](assets/screenshots/integrations/api-tokens-dark.png#only-dark)
+![The API tokens card with two tokens, one of them allowed to start backups.](assets/screenshots/integrations/api-tokens-light.png#only-light)
 
 Every request needs a token, even without a login password. Restoring BombVault's settings revokes all tokens.
 

@@ -14,6 +14,10 @@ BombVault backs up a dataset with everything below it from one snapshot. You can
 2. On the **Backups** page, open **More > ZFS connection to this server** and test it.
 3. Click **Add > A ZFS dataset** and pick the top dataset, for example `cache/appdata`.
 4. Switch off children you do not want.
+
+    ![The Add ZFS datasets window with one dataset picked and one of its children switched off.](assets/screenshots/zfs/add-dark.png#only-dark)
+    ![The Add ZFS datasets window with one dataset picked and one of its children switched off.](assets/screenshots/zfs/add-light.png#only-light)
+
 5. Open the entry's **Settings** tab and click **Test snapshot access**.
 
 New child datasets are included by themselves. A dataset BombVault cannot read is skipped and named on the run. The [reason codes](zfs-problems.md#reason-codes) say what to do.

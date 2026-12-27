@@ -4,6 +4,10 @@ Nimm das, wenn du den Namen einer Datei kennst, aber nicht weißt, wo sie lag.
 
 1. Öffne **Wiederherstellung**.
 2. Tippe den Namen bei **Datei finden** ein und klicke auf **Suchen**.
+
+    ![Die Karte Datei finden mit zwei gefundenen Dateien und den Sicherungen, in denen sie stecken.](assets/screenshots/restore/find-file-dark.png#only-dark)
+    ![Die Karte Datei finden mit zwei gefundenen Dateien und den Sicherungen, in denen sie stecken.](assets/screenshots/restore/find-file-light.png#only-light)
+
 3. Klicke in den Ergebnissen auf eine Sicherung. Das Fenster zur Wiederherstellung öffnet sich, und die Datei ist angehakt.
 
 | Du tippst | Gefunden wird |

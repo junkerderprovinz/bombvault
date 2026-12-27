@@ -16,7 +16,10 @@ An attacker who takes over your server can delete every backup it can reach. A s
 
 1. Start the far side with `--append-only`. The [rest-server example](example-rest-server.md) shows how.
 2. Open the location's page and switch on **Delete protection (append-only)**.
-3. Click **Test delete protection now**. It should say **Last: delete refused**.
+3. Click **Test** next to **Test delete protection now**. It should say **Last: delete refused**.
+
+    ![The Delete protection card of a storage location after a test: delete refused.](assets/screenshots/storage/protection-dark.png#only-dark)
+    ![The Delete protection card of a storage location after a test: delete refused.](assets/screenshots/storage/protection-light.png#only-light)
 
 !!! warning "Old backups are not cleaned up there"
     BombVault cannot prune a protected location. Clean up on the far side, and set a [growth budget](offsite-copies.md#growth-budget) so you are warned before it is full.

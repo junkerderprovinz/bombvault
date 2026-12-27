@@ -24,6 +24,10 @@ BombVault takes over the settings of these jobs as folder sets, and then makes a
     | **Vorta** | Each profile exported as `.json` without its password. |
 
 3. Check the preview. Pick a folder by hand where BombVault did not find it, and enter a sign-in where one is missing.
+
+    ![The preview of a Duplicati job, with its folder, its schedule and where it backs up to.](assets/screenshots/restore/import-jobs-dark.png#only-dark)
+    ![The preview of a Duplicati job, with its folder, its schedule and where it backs up to.](assets/screenshots/restore/import-jobs-light.png#only-light)
+
 4. Confirm.
 
 Folders, most excludes, the size limit and the schedule come along. Sets from borgmatic follow the plan for folders. Notes under each job say what did not come along.

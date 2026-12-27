@@ -2,6 +2,9 @@
 
 Alles hier findest du unter **Einstellungen > Sicherheit > Anmeldung**.
 
+![Die Karte Anmeldung mit eingerichtetem Passwort, Zwei-Faktor-Anmeldung und einem Passkey.](assets/screenshots/security/sign-in-dark.png#only-dark)
+![Die Karte Anmeldung mit eingerichtetem Passwort, Zwei-Faktor-Anmeldung und einem Passkey.](assets/screenshots/security/sign-in-light.png#only-light)
+
 ## Ein Passwort setzen {#login}
 
 1. Tippe ein Passwort ein und speichere es. Am besten 12 Zeichen oder mehr.

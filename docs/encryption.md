@@ -2,6 +2,9 @@
 
 restic encrypts your backups. This is on by default: **Settings > Security > Encryption > Encrypt backups**.
 
+![The Encryption card with everything encrypted and five unused recovery codes.](assets/screenshots/security/encryption-dark.png#only-dark)
+![The Encryption card with everything encrypted and five unused recovery codes.](assets/screenshots/security/encryption-light.png#only-light)
+
 ## What opens what {#keys}
 
 | You have | It opens |

@@ -28,6 +28,10 @@ Du brauchst eine [Gruppe](pairing.md), einen laufenden Empfangsserver und auf je
 
 1. Öffne auf dem anderen Server **Speicherorte > Aus deiner Gruppe** und wähle **Gemeinsames Repository auf** mit dem Namen des Halters.
 2. Klicke beim Halter in der Karte **Gemeinsames Repository** auf **Erlauben**. Ist der Beitritt nicht innerhalb eines Tages abgeschlossen, frage erneut.
+
+    ![Die Karte Gemeinsames Repository beim Halter, mit einer Beitrittsanfrage und zwei Mitgliedern.](assets/screenshots/offsite/shared-repository-dark.png#only-dark)
+    ![Die Karte Gemeinsames Repository beim Halter, mit einer Beitrittsanfrage und zwei Mitgliedern.](assets/screenshots/offsite/shared-repository-light.png#only-light)
+
 3. Öffne beim Mitglied den neuen Speicherort **Shared with** mit dem Namen des Halters und schalte die Bereiche ein, die kopiert werden sollen.
 
 Jeder Server erscheint im Repository unter seinem eigenen Namen. Zwei Server mit demselben `APP_KEY` können nicht beide beitreten.

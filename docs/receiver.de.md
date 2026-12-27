@@ -8,6 +8,9 @@ Ein Empfangsserver nimmt die Kopien der anderen Server an und verweigert das Lö
 2. Wähle einen Ordner auf einem Share und einen Port. Voreingestellt ist 8000.
 3. Bestätige. BombVault startet den Container und testet, ob er das Löschen verweigert.
 
+    ![Das Fenster des Empfangsservers: nur anhängen, mit Adresse, Ordner und einem Partner mit eigenem Zugang.](assets/screenshots/offsite/receiver-dark.png#only-dark)
+    ![Das Fenster des Empfangsservers: nur anhängen, mit Adresse, Ordner und einem Partner mit eigenem Zugang.](assets/screenshots/offsite/receiver-light.png#only-light)
+
 Die anderen Server finden ihn bei **Speicherort hinzufügen** unter **Aus deiner Gruppe**. Jeder bekommt eigene Anmeldedaten und einen eigenen Ordner. **Anmeldedaten entziehen** nimmt sie wieder weg, die Kopien bleiben.
 
 - **BombVault hat eine eigene IP**, zum Beispiel auf `br0`: Fülle **Adresse für Partner** aus.
