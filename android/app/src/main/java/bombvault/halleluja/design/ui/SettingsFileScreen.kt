@@ -63,7 +63,8 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
     val change: (CopiesModel.() -> Unit) -> Unit = { edit -> scope.launch(Dispatchers.IO) { c.host.copies.edit() } }
     LaunchedEffect(step) { if (step == ImportStep.Done) c.settingsRestored() }
     LaunchedEffect(Unit) { change { refresh() } }
-    var asking by remember { mutableStateOf(false) }
+    val passwordAsk = stringResource(if (copies.locked) R.string.ui_file_password_replace else R.string.ui_file_password_add)
+    var asking by remember { mutableStateOf<String?>(null) }
     var exporting by remember { mutableStateOf(false) }
     Card(stringResource(R.string.ui_file_contents)) {
         val always = stringResource(R.string.ui_file_always)
@@ -100,7 +101,7 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
             PasswordBand(copies.locked)
             CardActions {
                 if (copies.locked) AskBtn(stringResource(R.string.ui_file_password_remove), GlimGlyphs.trash, stringResource(R.string.ui_remove_ask), { change { setPassword(null) } })
-                Btn(stringResource(if (copies.locked) R.string.ui_file_password_replace else R.string.ui_file_password_add), GlimGlyphs.key, { asking = true })
+                Btn(passwordAsk, GlimGlyphs.key, { asking = passwordAsk })
             }
             if (copies.locked) {
                 SwitchRow(stringResource(R.string.ui_file_creds), copies.plan.credentials, { on -> change { setPlan(state.value.plan.copy(credentials = on)) } }, stringResource(R.string.ui_file_creds_tip))
@@ -123,7 +124,7 @@ fun SettingsFilePage(c: AppController) = SubPage(c, stringResource(R.string.ui_s
             }
         }
     }
-    if (asking) PasswordSheet({ asking = false }) { typed -> change { setPassword(typed) } }
+    asking?.let { title -> PasswordSheet(title, { asking = null }) { typed -> change { setPassword(typed) } } }
     if (exporting) ExportSheet({ exporting = false }, c.host::exportSettings)
     when (val now = step) {
         is ImportStep.Password -> UnlockSheet(c, now.wrong)
@@ -199,12 +200,12 @@ private fun PasswordBand(locked: Boolean) {
 }
 
 @Composable
-private fun PasswordSheet(close: () -> Unit, onPick: (String) -> Unit) {
+private fun PasswordSheet(title: String, close: () -> Unit, onPick: (String) -> Unit) {
     val password = rememberTextFieldState()
     val again = rememberTextFieldState()
     val same = password.text.contentEquals(again.text)
     BottomSheet(
-        stringResource(R.string.ui_file_password_add), close, sub = stringResource(R.string.ui_file_password_tip),
+        title, close, sub = stringResource(R.string.ui_file_password_tip),
         actions = { leave ->
             Btn(stringResource(R.string.ui_cancel), GlimGlyphs.close, leave)
             val take = {
