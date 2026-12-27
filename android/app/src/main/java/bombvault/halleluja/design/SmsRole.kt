@@ -11,7 +11,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
-import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
 import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
 import android.content.res.Resources
 import android.os.Bundle
@@ -26,7 +25,7 @@ import androidx.core.content.edit
 object SmsRole {
     private const val PREFS = "smsRole"
     private const val BEFORE = "before"
-    private const val OFF = "off"
+    private const val MARKED = "marked"
 
     private val PARTS = listOf(SmsReceiver::class.java, PushReceiver::class.java, SmsActivity::class.java, ReplyService::class.java)
 
@@ -52,9 +51,7 @@ object SmsRole {
 
     fun begin(context: Context) {
         inUse = true
-        val off = context.packageManager.getComponentEnabledSetting(ComponentName(context, PARTS.first()))
-        prefs(context).edit { putInt(OFF, if (off == COMPONENT_ENABLED_STATE_DEFAULT) COMPONENT_ENABLED_STATE_DISABLED else COMPONENT_ENABLED_STATE_DEFAULT) }
-        switchParts(context, COMPONENT_ENABLED_STATE_ENABLED)
+        PARTS.forEach { switch(context, it, COMPONENT_ENABLED_STATE_ENABLED) }
     }
 
     /**
@@ -70,12 +67,18 @@ object SmsRole {
     }
 
     /**
-     * Makes the app one that handles no SMS, so that Android takes the role away. Android looks up to ten seconds later and only at apps
-     * that changed since it last looked, so the parts take turns between their default, which is off, and switched off.
+     * Makes the app one that handles no SMS, so that Android takes the role away. Android 10 looks up to ten seconds later, and only when
+     * the switched on parts of all apps differ from the last time it looked. So every other time PushReceiver stays on, which does nothing
+     * without the role.
      */
     fun end(context: Context) {
-        switchParts(context, prefs(context).getInt(OFF, COMPONENT_ENABLED_STATE_DEFAULT))
         inUse = false
+        if (context.packageManager.getComponentEnabledSetting(ComponentName(context, SmsReceiver::class.java)) != COMPONENT_ENABLED_STATE_ENABLED) return
+        val marked = !prefs(context).getBoolean(MARKED, false)
+        prefs(context).edit(commit = true) { putBoolean(MARKED, marked) }
+        PARTS.forEach {
+            switch(context, it, if (marked && it == PushReceiver::class.java) COMPONENT_ENABLED_STATE_ENABLED else COMPONENT_ENABLED_STATE_DEFAULT)
+        }
     }
 
     /** Ends what a process that died in the middle left behind. */
@@ -83,9 +86,8 @@ object SmsRole {
         if (!inUse) end(context)
     }
 
-    private fun switchParts(context: Context, state: Int) = PARTS.forEach {
-        context.packageManager.setComponentEnabledSetting(ComponentName(context, it), state, PackageManager.DONT_KILL_APP)
-    }
+    private fun switch(context: Context, part: Class<*>, state: Int) =
+        context.packageManager.setComponentEnabledSetting(ComponentName(context, part), state, PackageManager.DONT_KILL_APP)
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 }
