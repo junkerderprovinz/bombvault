@@ -42,8 +42,11 @@ data class Sheet(
     val phase: Phase = Phase.Choose,
     val percent: Int = 0,
     val problem: String? = null,
+    /** Whether the app stood in for the SMS app, which has its place again. */
+    val smsBack: Boolean = false,
 ) {
-    enum class Phase { Choose, Running, Done, Error }
+    /** [Partly] is the end of a restore that only the messages are missing from. */
+    enum class Phase { Choose, Running, Done, Partly, Error }
 
     val count: Int get() = packages.size + folders.size + records.size + if (wifi) 1 else 0
     val ready: Boolean get() = packages.any { p -> parts.any { brings(p, it) } } || folders.isNotEmpty() || wifi || records.isNotEmpty()
@@ -66,7 +69,7 @@ data class RestoreUi(
     val installed: Map<String, Long> = emptyMap(),
     val root: Boolean = false,
     val wifi: WifiState = WifiState(0, 0),
-    /** The newest backup of each record of the phone, empty without root, which they need to come back. */
+    /** The newest backup of each record of the phone, empty while the engine cannot reach them. */
     val records: Map<PhoneRecord, AppVersion> = emptyMap(),
     val sheet: Sheet? = null,
 ) {
@@ -97,7 +100,7 @@ data class RestoreUi(
 
 /** What Wiederherstellen shows: the backups the engine holds and the way back. */
 class RestoreModel(private val api: EngineApi, private val store: PhoneStore, private val phone: ThisPhone) {
-    private val ui = MutableStateFlow(RestoreUi(sheet = store.restoreProblem.takeIf { it.isNotEmpty() }?.let(::untold)))
+    private val ui = MutableStateFlow(RestoreUi(sheet = untold()))
     val state: StateFlow<RestoreUi> = ui
 
     suspend fun refresh() {
@@ -118,7 +121,7 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
                 it.copy(
                     loaded = true, problem = null, runs = runs, events = events, phoneRuns = noted,
                     labels = versions.mapValues { (id, all) -> apps[id] ?: gone(id, all) }, installed = apps.mapValues { (_, a) -> a.versionCode },
-                    root = status.root, wifi = wifi, records = if (status.root) records else emptyMap(),
+                    root = status.root, wifi = wifi, records = if (status.records) records else emptyMap(),
                     chosen = it.chosen.coerceIn(0, (runs.size - 1).coerceAtLeast(0)),
                 )
             }
@@ -174,6 +177,7 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
 
     fun close() {
         store.restoreProblem = ""
+        store.smsBack = false
         ui.update { it.copy(sheet = null) }
     }
 
@@ -183,14 +187,19 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
 
     fun target(path: String?) = sheet { it.copy(target = path) }
 
-    /** Brings back what the window lists. One thing that fails does not keep the rest from coming back. */
-    suspend fun restore() {
+    /**
+     * Brings back what the window lists. One thing that fails does not keep the rest from coming back, and neither do the records Android
+     * [refused], each with the line that says so. [giveBack] ends the time as the SMS app, which can end the process too.
+     */
+    suspend fun restore(refused: Map<PhoneRecord, String> = emptyMap(), giveBack: (suspend () -> Unit)? = null) {
         val s = ui.value
         val sheet = s.sheet ?: return
         val run = s.run ?: return
         store.restoreProblem = ""
         sheet { it.copy(phase = Sheet.Phase.Running, percent = 0, problem = null) }
-        val failed = mutableListOf<String>()
+        val (left, records) = sheet.records.partition { v -> v.part in refused.keys.map { it.engine } }
+        val onlyMessages = refused.keys == setOf(PhoneRecord.Messages)
+        val failed = if (onlyMessages) mutableListOf() else refused.values.toMutableList()
         for (folder in sheet.folders) failed += problemOf("${folder.name}: ") { restoreFolder(folder, sheet.target) }
         if (sheet.wifi) {
             failed += problemOf {
@@ -198,21 +207,25 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
                 follow {}
             }
         }
-        if (sheet.records.isNotEmpty()) {
+        if (records.isNotEmpty()) {
             failed += problemOf {
-                api.restoreVersions(sheet.records.map { it.id })
+                api.restoreVersions(records.map { it.id })
                 follow {}
             }
         }
         // The device IDs of the apps restart the phone, which would cut off whatever came after them.
         if (sheet.packages.isNotEmpty() && sheet.parts.isNotEmpty()) failed += problemOf { restoreApps(s, sheet, run) }
         if (failed.isEmpty()) {
-            sheet { it.copy(phase = Sheet.Phase.Done, percent = 100) }
+            store.smsBack = giveBack != null
+            giveBack?.invoke()
+            sheet { if (onlyMessages) it.onlyRecords(left) else it.copy(phase = Sheet.Phase.Done, percent = 100, smsBack = giveBack != null) }
             return
         }
+        if (onlyMessages) failed += refused.values
         val problem = failed.distinct().joinToString("\n")
         // That restart also takes the window away, maybe before anyone read it.
         store.restoreProblem = problem
+        giveBack?.invoke()
         ui.update { it.copy(sheet = (it.sheet ?: sheet).copy(phase = Sheet.Phase.Error, problem = problem)) }
     }
 
@@ -260,7 +273,20 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
         }
     }
 
-    private fun untold(problem: String) = Sheet(Scope.Picked, emptyList(), emptyList(), wifi = false, records = emptyList(), held = emptySet(), phase = Sheet.Phase.Error, problem = problem)
+    /** How the last restore ended, when the app went away before the person closed its window. */
+    private fun untold(): Sheet? {
+        val none = Sheet(Scope.Picked, emptyList(), emptyList(), wifi = false, records = emptyList(), held = emptySet())
+        val problem = store.restoreProblem
+        return when {
+            problem.isNotEmpty() -> none.copy(phase = Sheet.Phase.Error, problem = problem)
+            store.smsBack -> none.copy(phase = Sheet.Phase.Done, smsBack = true)
+            else -> null
+        }
+    }
+
+    /** What is left to try again once everything but [records] is back. */
+    private fun Sheet.onlyRecords(records: List<AppVersion>) =
+        copy(scope = Scope.Picked, packages = emptyList(), folders = emptyList(), wifi = false, records = records, phase = Sheet.Phase.Partly)
 
     private inline fun sheet(to: (Sheet) -> Sheet) = ui.update { s -> s.sheet?.let { s.copy(sheet = to(it)) } ?: s }
 

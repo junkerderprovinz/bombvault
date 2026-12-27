@@ -67,7 +67,7 @@ type Engine struct {
 	Exists func(string) bool
 	// InstallDir, when set, is where a restore leaves the APKs of an app for
 	// the Android app to install. A phone without root has no other way to
-	// install them, and only the app part can be restored there.
+	// install them, and no app data can be restored there.
 	InstallDir string
 	// Handed is called once for each app whose APKs were left in InstallDir.
 	Handed func()
@@ -77,8 +77,11 @@ type Engine struct {
 	// means the places Android keeps them.
 	WifiStores []string
 	// APK is the app the engine came with, which holds the helper for the
-	// messages, calls and contacts.
+	// messages, calls, contacts and calendars.
 	APK string
+	// RecordsSocket, when set, is the address where the Android app reads and
+	// adds the records in place of the helper, which needs root.
+	RecordsSocket string
 	// SSAIDFile replaces the system's file of per-app device IDs.
 	SSAIDFile string
 	// RestoreSSAID makes a restore of permissions queue the device ID the
@@ -297,15 +300,17 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 	if err := e.checkParts(app, parts); err != nil {
 		return err
 	}
-	if e.InstallDir != "" {
+	if e.InstallDir != "" && !OfPhone(app.Package) {
 		return e.handOff(ctx, app, snaps[PartAPK], snaps[PartPermissions])
 	}
 	if id, ok := snaps[PartAPK]; ok {
 		if err := e.install(ctx, app, id); err != nil {
 			return err
 		}
-	} else if _, there := e.installedUID(ctx, app); app.UID == 0 && !there && needsStop(parts) {
-		return fmt.Errorf("%s: the app is not on the phone, restore the app itself with its data", app.Package)
+	} else if app.UID == 0 && needsStop(parts) {
+		if _, there := e.installedUID(ctx, app); !there {
+			return fmt.Errorf("%s: the app is not on the phone, restore the app itself with its data", app.Package)
+		}
 	}
 	if needsStop(parts) || slices.Contains(parts, PartAPK) {
 		if err := e.forceStop(ctx, app); err != nil {
@@ -326,7 +331,7 @@ func (e *Engine) RestoreAppFrom(ctx context.Context, app App, snaps map[Part]str
 				return err
 			}
 			continue
-		case PartMessages, PartCalls, PartContacts:
+		case PartMessages, PartCalls, PartContacts, PartCalendar:
 			if err := e.restoreRecords(ctx, part, snaps[part]); err != nil {
 				return fmt.Errorf("%s: %w", displayName(app), err)
 			}
@@ -414,11 +419,17 @@ func checkPackage(pkg string) error {
 	return nil
 }
 
-// checkParts refuses parts a restore without root cannot put back. The
-// permissions can be granted by the Android app when it has Shizuku.
+// checkParts refuses parts a restore without root cannot put back. The Android
+// app grants permissions when it has Shizuku and adds records when it listens.
 func (e *Engine) checkParts(app App, parts []Part) error {
-	if e.InstallDir != "" && slices.ContainsFunc(parts, func(p Part) bool { return p != PartAPK && (p != PartPermissions || !e.Shizuku) }) {
-		return fmt.Errorf("%s: restoring data needs root, only the app itself can be restored without it", app.Package)
+	if e.InstallDir == "" {
+		return nil
+	}
+	for _, p := range parts {
+		if p == PartAPK || p == PartPermissions && e.Shizuku || slices.Contains(RecordParts, p) && e.RecordsSocket != "" {
+			continue
+		}
+		return fmt.Errorf("%s: restoring %s needs root", app.Package, p)
 	}
 	return nil
 }
@@ -595,6 +606,6 @@ func (e *Engine) installedUID(ctx context.Context, app App) (int, bool) {
 	return app.UID, false
 }
 
-// ErrNoRoot is what the engine reports when a run asks for more than the app
-// itself on a phone without root.
-var ErrNoRoot = errors.New("data, permissions and Wi-Fi need root, without it only the app itself is backed up")
+// ErrNoRoot is what the engine reports when a run asks for more than a phone
+// without root can do.
+var ErrNoRoot = errors.New("data, permissions and Wi-Fi need root")

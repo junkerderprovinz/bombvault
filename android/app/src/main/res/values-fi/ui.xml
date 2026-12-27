@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Kuka soitti, milloin ja kuinka kauan</string>
     <string name="ui_contacts">Yhteystiedot</string>
     <string name="ui_contacts_sub">Vain tähän puhelimeen tallennetut</string>
+    <string name="ui_calendar">Kalenteri</string>
+    <string name="ui_calendar_sub">Vain tähän puhelimeen tallennetut tapahtumat</string>
+    <string name="ui_not_allowed">Android ei salli tätä</string>
     <string name="ui_wifi_fail">Wi-Fi-verkkoja ei voitu tallentaa.</string>
     <string name="ui_selected">%1$d valittu</string>
     <string name="ui_sel_end">Lopeta valinta</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Kaikki on palautettu</string>
     <string name="ui_restored_partly">Kaikkea ei saatu palautettua</string>
     <string name="ui_restored_restart">Puhelimesi käynnistyy nyt kerran uudelleen.</string>
+    <string name="ui_restored_almost">Melkein kaikki on palautettu</string>
+    <string name="ui_sms_missing">Tekstiviestit puuttuvat vielä.</string>
+    <string name="ui_sms_missing_sub">BombVault ei saanut toimia hetken tekstiviestisovelluksena.</string>
+    <string name="ui_sms_back">Tekstiviestisovelluksesi on taas %1$s.</string>
+    <string name="ui_sms_note">Androidissa vain tekstiviestisovellus saa palauttaa viestejä. BombVault hoitaa sen paikkaa hetken, ja sitten oma sovelluksesi jatkaa.</string>
     <string name="ui_failed_title">Se ei onnistunut</string>
     <string name="ui_restore_failed_sub">Tallennuspaikkaa ei tavoitettu. Mitään ei ole kadonnut.</string>
     <string name="ui_choose_server">Valitse instanssi</string>

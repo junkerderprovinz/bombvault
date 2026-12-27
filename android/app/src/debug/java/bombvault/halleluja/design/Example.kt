@@ -43,7 +43,7 @@ class Example(private val now: Long) : Transport {
 
     override suspend fun send(method: String, path: String, body: String?): Reply {
         val answer = when (path.substringBefore('?')) {
-            "/api/android/status" -> json("root" to true, "storageAccess" to true, "storage" to "/storage/emulated/0")
+            "/api/android/status" -> json("root" to true, "records" to true, "storageAccess" to true, "storage" to "/storage/emulated/0")
             "/api/android/apps" -> json("apps" to JSONArray(apps.map(::app)))
             "/api/android/versions" -> json("versions" to JSONArray((0 until NIGHTS).flatMap { n -> apps.mapIndexed { i, a -> version(a, n, i) } }))
             "/api/android/runs" -> json("runs" to JSONArray((0 until NIGHTS).map(::run)))

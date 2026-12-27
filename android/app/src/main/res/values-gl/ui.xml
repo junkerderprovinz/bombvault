@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Quen chamou, cando e canto tempo</string>
     <string name="ui_contacts">Contactos</string>
     <string name="ui_contacts_sub">Os gardados só neste móbil</string>
+    <string name="ui_calendar">Calendario</string>
+    <string name="ui_calendar_sub">Eventos gardados só neste móbil</string>
+    <string name="ui_not_allowed">Non permitido por Android</string>
     <string name="ui_wifi_fail">Non se puideron gardar as redes Wi-Fi.</string>
     <string name="ui_selected">%1$d seleccionados</string>
     <string name="ui_sel_end">Rematar a selección</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Todo volveu</string>
     <string name="ui_restored_partly">Non volveu todo</string>
     <string name="ui_restored_restart">O teu teléfono reiníciase agora unha vez.</string>
+    <string name="ui_restored_almost">Case todo volveu</string>
+    <string name="ui_sms_missing">Aínda faltan os SMS.</string>
+    <string name="ui_sms_missing_sub">BombVault non puido facer de app de SMS.</string>
+    <string name="ui_sms_back">A túa app de SMS volve ser %1$s.</string>
+    <string name="ui_sms_note">En Android só a app de SMS pode devolver as mensaxes. BombVault fai de app de SMS un momento e despois volve a túa.</string>
     <string name="ui_failed_title">Non funcionou</string>
     <string name="ui_restore_failed_sub">O lugar de almacenamento non estaba accesible. Non se perdeu nada.</string>
     <string name="ui_choose_server">Escoller instancia</string>

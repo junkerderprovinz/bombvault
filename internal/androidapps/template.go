@@ -105,7 +105,7 @@ type Template struct {
 	// ScheduledAt is when Cadence was set.
 	ScheduledAt int64 `json:"scheduledAt,omitempty"`
 	// Folders takes every enabled file set along, Phone the saved networks and
-	// Records the messages, calls and contacts it names.
+	// Records the messages, calls, contacts and calendars it names.
 	Folders bool     `json:"folders,omitempty"`
 	Phone   bool     `json:"phone,omitempty"`
 	Records []string `json:"records,omitempty"`

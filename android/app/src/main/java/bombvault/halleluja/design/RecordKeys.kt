@@ -9,6 +9,9 @@ internal const val MAIL_ROW = "vnd.android.cursor.item/email_v2"
 internal const val PHOTO_ROW = "vnd.android.cursor.item/photo"
 internal const val GROUP_ROW = "vnd.android.cursor.item/group_membership"
 
+/** The type Android gives the calendars that belong to no account. */
+internal const val LOCAL_ACCOUNT = "LOCAL"
+
 internal val JSONArray.objects: List<JSONObject> get() = (0 until length()).map { getJSONObject(it) }
 
 /** The [saved] records whose [key] none of [there] has, each once. */
@@ -31,6 +34,13 @@ internal fun contactKey(contact: JSONObject): List<String> {
     }.distinct().sorted()
 }
 
-/** Whether a contact of the account [name] and [type] lives on the phone alone, so that no sync brings it back. */
-internal fun onThePhone(name: String?, type: String?, accounts: Set<Pair<String, String>>): Boolean =
-    name == null || type == null || (name to type) !in accounts
+/** Tells events apart by their calendar, title, start, rule and length. */
+internal fun eventKey(record: JSONObject): List<String> {
+    val event = record.getJSONObject("event")
+    val told = listOf("title", "dtstart", "rrule").map { event.optString(it) }
+    return listOf(record.getJSONObject("calendar").optString("calendar_displayName")) + told + event.optString("duration").ifEmpty { event.optString("dtend") }
+}
+
+/** Whether what the account [name] of [type] holds lives on the phone alone, so that no sync brings it back. */
+internal fun onThePhone(name: String?, type: String?, synced: (String, String) -> Boolean): Boolean =
+    name == null || type == null || type == LOCAL_ACCOUNT || !synced(name, type)

@@ -17,7 +17,8 @@ class BackupNow(
      * to the backup go along. Throws [EngineRefused] when the engine refuses the run.
      */
     suspend fun start(): Boolean {
-        val root = api.status().root
+        val status = api.status()
+        val root = status.root
         val packages = api.apps().filterNot { it.system || it.packageName in store.excluded }.map { it.packageName }
         val folders = api.fileSets().map { it.id }
         api.keepChoices(device, store.snapshot())
@@ -25,7 +26,7 @@ class BackupNow(
         api.backup(
             packages, BackupModel.partsWith(root), store.storage?.repo ?: "", store.withoutPermissions,
             folders, wifi = networks != null && networks > 0,
-            records = if (root) store.records.map { it.engine } else emptyList(), keep = store.keep,
+            records = store.recordsFor(status).map { it.engine }, keep = store.keep,
         )
         store.lastRun = System.currentTimeMillis() / 1000
         return networks != null

@@ -2,7 +2,10 @@ package androidapps
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
+	"net"
 	"os"
 	"path/filepath"
 	"slices"
@@ -11,18 +14,18 @@ import (
 )
 
 // recordsClass is the program in the app's APK that reads and writes the
-// messages, calls and contacts through Android's own providers.
+// messages, calls, contacts and calendars through Android's own providers.
 const recordsClass = "bombvault.halleluja.design.Records"
 
-// RecordParts are the messages, calls and contacts of the phone, which Android
-// hands out through its providers.
-var RecordParts = []Part{PartMessages, PartCalls, PartContacts}
+// RecordParts are the messages, calls, contacts and calendars of the phone,
+// which Android hands out through its providers.
+var RecordParts = []Part{PartMessages, PartCalls, PartContacts, PartCalendar}
 
 // phoneParts belong to the phone itself. Each goes by its own name where an
 // app's package would stand, and no real package has a name without a dot.
 var phoneParts = append([]Part{PartWifi}, RecordParts...)
 
-var phoneLabels = map[Part]string{PartWifi: "Wi-Fi", PartMessages: "SMS", PartCalls: "Call log", PartContacts: "Contacts"}
+var phoneLabels = map[Part]string{PartWifi: "Wi-Fi", PartMessages: "SMS", PartCalls: "Call log", PartContacts: "Contacts", PartCalendar: "Calendar"}
 
 // PhoneApp stands in for an app where part of the phone itself goes through the
 // same run, versions and keep rule as an app's parts.
@@ -86,9 +89,12 @@ func (e *Engine) restoreRecords(ctx context.Context, part Part, snapshot string)
 	return err
 }
 
-// records runs the helper and returns how many records it read or added, which
-// is the last line it prints.
+// records exports records to file or imports them from it and returns how many
+// were read or added. The helper prints that number as its last line.
 func (e *Engine) records(ctx context.Context, verb string, part Part, file string) (int, error) {
+	if e.RecordsSocket != "" {
+		return e.askApp(ctx, verb, part, file)
+	}
 	out, err := e.Runner.Run(ctx, sysBin+"app_process", "-Djava.class.path="+e.APK, "/system/bin", recordsClass, verb, string(part), file)
 	if err != nil {
 		return 0, err
@@ -99,4 +105,36 @@ func (e *Engine) records(ctx context.Context, verb string, part Part, file strin
 		return 0, fmt.Errorf("the helper did not say how many %s it found", phoneLabels[part])
 	}
 	return n, nil
+}
+
+// askApp is records on a phone without root, where only the Android app itself
+// holds the permissions for them.
+func (e *Engine) askApp(ctx context.Context, verb string, part Part, file string) (int, error) {
+	conn, err := new(net.Dialer).DialContext(ctx, "unix", e.RecordsSocket)
+	if err != nil {
+		return 0, fmt.Errorf("the app cannot be reached: %w", err)
+	}
+	defer conn.Close() //nolint:errcheck // the answer is read or lost by then
+	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
+	defer stop()
+
+	var answer struct {
+		Count *int   `json:"count"`
+		Error string `json:"error"`
+	}
+	err = json.NewEncoder(conn).Encode(map[string]string{"verb": verb, "kind": string(part), "file": file})
+	if err == nil {
+		err = json.NewDecoder(conn).Decode(&answer)
+	}
+	switch {
+	case err != nil && ctx.Err() != nil:
+		return 0, ctx.Err()
+	case err != nil:
+		return 0, fmt.Errorf("the app did not answer: %w", err)
+	case answer.Error != "":
+		return 0, errors.New(answer.Error)
+	case answer.Count == nil:
+		return 0, fmt.Errorf("the app did not say how many %s it found", phoneLabels[part])
+	}
+	return *answer.Count, nil
 }

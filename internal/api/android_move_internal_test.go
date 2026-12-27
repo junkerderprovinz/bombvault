@@ -285,3 +285,29 @@ func TestAPhoneWithBackupsOfItsOwnKeepsItsKey(t *testing.T) {
 		t.Error("the refused move still holds the backups")
 	}
 }
+
+func TestAMoveTakesTheRecordsThisPhoneCanAdd(t *testing.T) {
+	old := oldPhone{own: map[androidapps.Part]string{androidapps.PartMessages: "s-sms", androidapps.PartCalendar: "s-cal", androidapps.PartWifi: "s-wifi"}}
+	req := moveRequest{Records: []string{"sms", "calendar"}, Wifi: true}
+	for name, c := range map[string]struct {
+		cfg     config.Config
+		items   []string
+		refused []string
+	}{
+		"root":                 {config.Config{AndroidRoot: true}, []string{"sms", "calendar", "wifi"}, nil},
+		"the app without root": {config.Config{AndroidRecords: "@records"}, []string{"sms", "calendar"}, []string{"Wi-Fi: this backup needs root"}},
+		"neither of them":      {config.Config{}, nil, []string{"SMS: this backup needs root", "Calendar: this backup needs root", "Wi-Fi: this backup needs root"}},
+	} {
+		var problems, items []string
+		run := (&Service{cfg: c.cfg}).moveRun("card", old, req, &problems)
+		for _, it := range run.items {
+			items = append(items, it.app.Package)
+			if part := it.parts[0]; it.repoID != "card" || it.snaps[part] != old.own[part] {
+				t.Errorf("%s: %+v", name, it)
+			}
+		}
+		if !slices.Equal(items, c.items) || !slices.Equal(problems, c.refused) {
+			t.Errorf("%s: items %v, problems %v", name, items, problems)
+		}
+	}
+}

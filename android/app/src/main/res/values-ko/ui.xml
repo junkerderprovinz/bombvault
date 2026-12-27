@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">누가 언제 얼마나 통화했는지</string>
     <string name="ui_contacts">연락처</string>
     <string name="ui_contacts_sub">이 휴대폰에만 저장된 연락처</string>
+    <string name="ui_calendar">캘린더</string>
+    <string name="ui_calendar_sub">이 휴대폰에만 저장된 일정</string>
+    <string name="ui_not_allowed">Android에서 허용하지 않음</string>
     <string name="ui_wifi_fail">Wi-Fi 네트워크를 저장하지 못했어요.</string>
     <string name="ui_selected">%1$d개 선택됨</string>
     <string name="ui_sel_end">선택 끝내기</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">모두 돌아왔어요</string>
     <string name="ui_restored_partly">일부는 돌아오지 못했어요</string>
     <string name="ui_restored_restart">이제 휴대폰이 한 번 다시 시작돼요.</string>
+    <string name="ui_restored_almost">거의 모두 돌아왔어요</string>
+    <string name="ui_sms_missing">문자 메시지가 아직 없어요.</string>
+    <string name="ui_sms_missing_sub">BombVault가 잠시 문자 앱을 대신하도록 허용되지 않았어요.</string>
+    <string name="ui_sms_back">문자 앱이 다시 %1$s(으)로 돌아왔어요.</string>
+    <string name="ui_sms_note">Android에서는 문자 앱만 메시지를 되돌릴 수 있어요. BombVault가 잠시 대신한 뒤 원래 문자 앱이 다시 맡아요.</string>
     <string name="ui_failed_title">잘 안 됐어요</string>
     <string name="ui_restore_failed_sub">저장 위치에 연결할 수 없었어요. 잃어버린 건 없어요.</string>
     <string name="ui_choose_server">인스턴스 고르기</string>

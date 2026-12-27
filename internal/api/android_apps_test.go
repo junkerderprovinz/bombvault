@@ -102,6 +102,13 @@ type phone struct {
 
 func newPhone(t *testing.T, root bool) phone {
 	t.Helper()
+	return newPhoneWithRecordsAt(t, root, "")
+}
+
+// newPhoneWithRecordsAt is a phone whose app hands out messages, calls,
+// contacts and calendars on the given socket.
+func newPhoneWithRecordsAt(t *testing.T, root bool, socket string) phone {
+	t.Helper()
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "android", "icons"), 0o750); err != nil {
 		t.Fatal(err)
@@ -114,7 +121,7 @@ func newPhone(t *testing.T, root bool) phone {
 	}
 	cfg := config.Config{
 		AppKey: strings.Repeat("a", 64), DataDir: dir, HostMountRoot: dir, HostSourceRoot: dir,
-		AndroidStorage: dir, AndroidRoot: root, AndroidPackage: ownPackage,
+		AndroidStorage: dir, AndroidRoot: root, AndroidPackage: ownPackage, AndroidRecords: socket,
 	}
 	st := newMemStore(t)
 	svc := api.NewService(cfg, st, dockercli.Absent{}, virshcli.Absent{}, &restic.Restic{})

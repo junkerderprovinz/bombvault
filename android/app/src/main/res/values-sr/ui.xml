@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Ко је звао, када и колико дуго</string>
     <string name="ui_contacts">Контакти</string>
     <string name="ui_contacts_sub">Они сачувани само на овом телефону</string>
+    <string name="ui_calendar">Календар</string>
+    <string name="ui_calendar_sub">Догађаји сачувани само на овом телефону</string>
+    <string name="ui_not_allowed">Android не дозвољава</string>
     <string name="ui_wifi_fail">Wi-Fi мреже нису могле да се сачувају.</string>
     <string name="ui_selected">Изабрано: %1$d</string>
     <string name="ui_sel_end">Заврши избор</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Све је враћено</string>
     <string name="ui_restored_partly">Није све враћено</string>
     <string name="ui_restored_restart">Телефон ће се сада једном рестартовати.</string>
+    <string name="ui_restored_almost">Скоро све је враћено</string>
+    <string name="ui_sms_missing">SMS поруке још недостају.</string>
+    <string name="ui_sms_missing_sub">BombVault није смео накратко да замени SMS апликацију.</string>
+    <string name="ui_sms_back">Твоја SMS апликација је поново %1$s.</string>
+    <string name="ui_sms_note">На Android-у само SMS апликација сме да врати поруке. BombVault је накратко замени, а онда твоја SMS апликација поново преузима.</string>
     <string name="ui_failed_title">То није успело</string>
     <string name="ui_restore_failed_sub">Место чувања није било доступно. Ништа није изгубљено.</string>
     <string name="ui_choose_server">Изабери инстанцу</string>

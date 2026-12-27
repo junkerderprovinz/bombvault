@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Siapa yang menelepon, kapan, dan berapa lama</string>
     <string name="ui_contacts">Kontak</string>
     <string name="ui_contacts_sub">Yang hanya tersimpan di ponsel ini</string>
+    <string name="ui_calendar">Kalender</string>
+    <string name="ui_calendar_sub">Acara yang hanya tersimpan di ponsel ini</string>
+    <string name="ui_not_allowed">Tidak diizinkan oleh Android</string>
     <string name="ui_wifi_fail">Jaringan Wi-Fi tidak bisa dicadangkan.</string>
     <string name="ui_selected">%1$d dipilih</string>
     <string name="ui_sel_end">Akhiri pilihan</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Semuanya sudah kembali</string>
     <string name="ui_restored_partly">Tidak semuanya kembali</string>
     <string name="ui_restored_restart">Ponselmu dimulai ulang sekali sekarang.</string>
+    <string name="ui_restored_almost">Hampir semuanya sudah kembali</string>
+    <string name="ui_sms_missing">SMS masih belum kembali.</string>
+    <string name="ui_sms_missing_sub">BombVault tidak diizinkan menggantikan aplikasi SMS sebentar.</string>
+    <string name="ui_sms_back">Aplikasi SMS-mu kembali ke %1$s.</string>
+    <string name="ui_sms_note">Di Android hanya aplikasi SMS yang boleh mengembalikan pesan. BombVault menggantikannya sebentar, lalu aplikasi SMS-mu mengambil alih lagi.</string>
     <string name="ui_failed_title">Itu tidak berhasil</string>
     <string name="ui_restore_failed_sub">Tempat penyimpanan tidak bisa dijangkau. Tidak ada yang hilang.</string>
     <string name="ui_choose_server">Pilih instans</string>

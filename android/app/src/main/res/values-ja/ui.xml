@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">誰から誰に、いつ、どのくらい通話したか</string>
     <string name="ui_contacts">連絡先</string>
     <string name="ui_contacts_sub">このスマホだけに保存されているもの</string>
+    <string name="ui_calendar">カレンダー</string>
+    <string name="ui_calendar_sub">このスマホだけに保存されている予定</string>
+    <string name="ui_not_allowed">Android が許可していません</string>
     <string name="ui_wifi_fail">Wi-Fiネットワークを保存できませんでした。</string>
     <string name="ui_selected">%1$d件選択中</string>
     <string name="ui_sel_end">選択を終了</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">すべて元に戻りました</string>
     <string name="ui_restored_partly">一部を元に戻せませんでした</string>
     <string name="ui_restored_restart">これからスマホが一度再起動します。</string>
+    <string name="ui_restored_almost">ほぼすべて元に戻りました</string>
+    <string name="ui_sms_missing">SMS がまだ戻っていません。</string>
+    <string name="ui_sms_missing_sub">BombVault が一時的に SMS アプリの代わりになることを許可されませんでした。</string>
+    <string name="ui_sms_back">SMS アプリは %1$s に戻りました。</string>
+    <string name="ui_sms_note">Android でメッセージを元に戻せるのは SMS アプリだけです。BombVault が少しの間だけ代わりになり、その後はいつもの SMS アプリに戻ります。</string>
     <string name="ui_failed_title">うまくいきませんでした</string>
     <string name="ui_restore_failed_sub">保存先に接続できませんでした。失われたものはありません。</string>
     <string name="ui_choose_server">インスタンスを選ぶ</string>

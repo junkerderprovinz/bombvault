@@ -50,6 +50,7 @@ import bombvault.halleluja.design.engine.LoopbackTransport
 import bombvault.halleluja.design.model.MakerPage
 import bombvault.halleluja.design.model.NoticeBlock
 import bombvault.halleluja.design.model.NoticeKind
+import bombvault.halleluja.design.model.PhoneRecord
 import bombvault.halleluja.design.model.PhoneStore
 import bombvault.halleluja.design.model.PrefsValues
 import bombvault.halleluja.design.model.Theme
@@ -63,12 +64,17 @@ import bombvault.halleluja.design.ui.HostState
 import bombvault.halleluja.design.ui.Joining
 import bombvault.halleluja.design.ui.Permission
 import bombvault.halleluja.design.ui.PhoneVolume
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import android.os.Environment
 import android.os.storage.StorageManager
 import java.io.ByteArrayOutputStream
@@ -150,6 +156,7 @@ class MainActivity : ComponentActivity(), Host {
     private val phoneSettings = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         handedOff = false
         publish()
+        answer?.complete(Unit)
     }
 
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
@@ -175,6 +182,25 @@ class MainActivity : ComponentActivity(), Host {
         publish()
     }
 
+    /** Waits for the page or question of Android that is open. */
+    private var answer: CompletableDeferred<Unit>? = null
+    private val oneQuestion = Mutex()
+
+    private suspend fun answered(ask: () -> Unit) = oneQuestion.withLock {
+        val waiting = CompletableDeferred<Unit>()
+        answer = waiting
+        ask()
+        waiting.await()
+        publish()
+    }
+
+    private val recordAnswer = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answer?.complete(Unit) }
+
+    private val smsAnswer = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        handedOff = false
+        answer?.complete(Unit)
+    }
+
     private val engineChanged: () -> Unit = { runOnUiThread(::publish) }
 
     private val shizukuChanged: () -> Unit = { runOnUiThread(::publish) }
@@ -193,6 +219,7 @@ class MainActivity : ComponentActivity(), Host {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SmsRole.tidy(this)
         servers = Servers(this)
         servers.letGoOfAddresses()
         pairing = Pairing(this, servers) { runOnUiThread(::publish) }
@@ -285,6 +312,12 @@ class MainActivity : ComponentActivity(), Host {
     override fun onPause() {
         super.onPause()
         main.removeCallbacks(installs)
+    }
+
+    override fun onDestroy() {
+        // Whatever waited for the messages goes with the screens.
+        SmsRole.end(this)
+        super.onDestroy()
     }
 
     private fun newCover() = LinearLayout(this).apply {
@@ -438,6 +471,42 @@ class MainActivity : ComponentActivity(), Host {
     private fun cameraAllowed() =
         ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
+    private fun allowedRecords(): Set<PhoneRecord> = PhoneRecord.entries.filter { missingFor(it).isEmpty() }.toSet()
+
+    override suspend fun askRecords(records: Set<PhoneRecord>): Set<PhoneRecord> {
+        // Android refuses without asking after a second no, and then only its settings page helps.
+        val (blocked, open) = (records - allowedRecords()).partition { it in phoneStore.refused && it.permissions.none(::shouldShowRequestPermissionRationale) }
+        if (open.isNotEmpty()) answered { recordAnswer.launch(open.flatMap { it.permissions }.toTypedArray()) }
+        if (blocked.isNotEmpty()) answered { if (!openAppDetails()) answer?.complete(Unit) }
+        return records intersect allowedRecords()
+    }
+
+    override suspend fun askForSms(): Boolean {
+        if (ShizukuAccess.state(this) == ShizukuState.Ready) return askRecords(setOf(PhoneRecord.Messages)).isNotEmpty()
+        val question = SmsRole.request(this) ?: return false
+        askSms(question)
+        if (!SmsRole.held(this)) SmsRole.end(this)
+        return SmsRole.held(this)
+    }
+
+    override suspend fun leaveSms() {
+        if (!SmsRole.held(this)) return
+        SmsRole.handBack(this)?.let { askSms(it) }
+        SmsRole.end(this)
+        withTimeoutOrNull(SMS_LEAVE_MS) { while (SmsRole.held(this@MainActivity)) delay(200) }
+        publish()
+    }
+
+    private suspend fun askSms(question: Intent) = answered {
+        handedOff = true
+        try {
+            smsAnswer.launch(question)
+        } catch (_: ActivityNotFoundException) {
+            handedOff = false
+            answer?.complete(Unit)
+        }
+    }
+
     // Android 13 and later show notifications only when the person allowed them.
     private fun noticesNeedAsking() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -464,6 +533,7 @@ class MainActivity : ComponentActivity(), Host {
             shizukuApps = ShizukuAccess.apps(this),
             detail = if (Engine.state == EngineState.Failed) Engine.tail(this, 4) else "",
         )
+        val standsIn = SmsRole.held(this)
         hostState.value = HostState(
             access = access,
             servers = servers.all(),
@@ -474,6 +544,10 @@ class MainActivity : ComponentActivity(), Host {
                 pairing.joining?.let { members -> Joining(members.map { it.name }, pairing.joiningConnected) },
             ),
             camera = cameraAllowed(),
+            // An SMS app may read more than the person allowed, for as long as it is one.
+            records = if (standsIn) hostState.value.records else allowedRecords(),
+            smsApp = SmsRole.app(this)?.let(::nameOf).orEmpty(),
+            standsIn = standsIn,
             lockOn = lockOn,
             lockAvailable = deviceSecure,
             oled = oled,
@@ -482,6 +556,12 @@ class MainActivity : ComponentActivity(), Host {
             version = version(),
             versionCode = packageInfo().longVersionCode,
         )
+    }
+
+    private fun nameOf(app: String): String = try {
+        packageManager.getApplicationInfo(app, 0).loadLabel(packageManager).toString()
+    } catch (_: PackageManager.NameNotFoundException) {
+        ""
     }
 
     override val state: StateFlow<HostState> get() = hostState
@@ -742,6 +822,9 @@ class MainActivity : ComponentActivity(), Host {
 
     companion object {
         private const val INSTALL_POLL_MS = 3000L
+
+        /** How long Android may take to give the messages back to their app. */
+        private const val SMS_LEAVE_MS = 10_000L
 
         /** What runs on a member, asked over the group. */
         private const val ACTIVITY = "/api/group/peer/activity"

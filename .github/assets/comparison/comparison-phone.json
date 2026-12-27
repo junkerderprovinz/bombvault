@@ -2,7 +2,7 @@
   "repo": "junkerderprovinz/bombvault",
   "accent": "#FCC419",
   "alt": "The BombVault app for Android compared with Swift Backup, Seedvault, Neo Backup, DataBackup and Google's own backup on 18 points. It has 15 of them and two with a catch. Seedvault has 10, Swift Backup and Google's backup six each, Neo Backup and DataBackup five each. The same table follows as text.",
-  "note": "With root, BombVault also backs up app data, permissions, Wi-Fi networks, SMS, the call log and contacts. Without root it backs up your apps, photos and folders. The other apps were checked against their source code, documentation and store pages on 22 December 2026.",
+  "note": "Without root, BombVault backs up your apps, photos, folders, SMS, call log, contacts and calendar. With root, app data, permissions and Wi-Fi networks come along too. The other apps were checked against their source code, documentation and store pages on 22 December 2026.",
   "legend": {
     "yes": "yes",
     "partly": "with a catch: only in part, paid, off by default or needing an extra step",
@@ -132,7 +132,7 @@
       "values": [
         {
           "mark": "yes",
-          "note": "with root, no pictures"
+          "note": "without pictures"
         },
         "yes",
         "yes",
@@ -147,10 +147,7 @@
     {
       "label": "Contacts kept only on the phone",
       "values": [
-        {
-          "mark": "yes",
-          "note": "with root"
-        },
+        "yes",
         {
           "mark": "partly",
           "note": "with root, as a system app's data"

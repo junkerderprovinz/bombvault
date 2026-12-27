@@ -9,7 +9,7 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 class EngineEnvTest {
-    private fun setup(root: Boolean = false, user: File? = null, dirs: List<String> = listOf("/system/etc/security/cacerts")) = EngineSetup(
+    private fun setup(root: Boolean = false, records: String? = null, user: File? = null, dirs: List<String> = listOf("/system/etc/security/cacerts")) = EngineSetup(
         packageName = "org.example.vault",
         dataDir = File("/data/app/bombvault"),
         port = 40123,
@@ -18,6 +18,7 @@ class EngineEnvTest {
         apk = "/data/app/base.apk",
         storage = "/storage/emulated/0",
         root = root,
+        records = records,
         timeZone = "Europe/Berlin",
         home = File("/data/app/engine"),
         tmp = File("/data/app/cache"),
@@ -49,6 +50,12 @@ class EngineEnvTest {
     fun rootIsAnnouncedOnlyWhenItIsOn() {
         assertNull(engineEnvironment(setup(root = false))["PHONE_ROOT"])
         assertEquals("1", engineEnvironment(setup(root = true))["PHONE_ROOT"])
+    }
+
+    @Test
+    fun theSocketForTheRecordsIsNamedOnlyWhenTheAppServesOne() {
+        assertNull(engineEnvironment(setup())["PHONE_RECORDS"])
+        assertEquals("org.example.vault.records", engineEnvironment(setup(records = "org.example.vault.records"))["PHONE_RECORDS"])
     }
 
     @Test

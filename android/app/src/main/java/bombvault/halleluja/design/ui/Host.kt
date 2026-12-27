@@ -11,6 +11,7 @@ import bombvault.halleluja.design.model.CopiesModel
 import bombvault.halleluja.design.model.ImportModel
 import bombvault.halleluja.design.model.MakerPage
 import bombvault.halleluja.design.model.NoticeKind
+import bombvault.halleluja.design.model.PhoneRecord
 import bombvault.halleluja.design.model.Volume
 import kotlinx.coroutines.flow.StateFlow
 
@@ -37,6 +38,11 @@ data class HostState(
     val servers: List<Server> = emptyList(),
     val group: Group = Group(),
     val camera: Boolean = false,
+    /** The records Android lets the app read without root. */
+    val records: Set<PhoneRecord> = emptySet(),
+    /** The name of the SMS app, or of the one before while [standsIn] says that this app took its place. */
+    val smsApp: String = "",
+    val standsIn: Boolean = false,
     val lockOn: Boolean = false,
     val lockAvailable: Boolean = false,
     val oled: Boolean = false,
@@ -71,6 +77,15 @@ interface Host {
 
     /** Asks for the camera, or opens its settings page once Android stops asking. */
     fun askCamera()
+
+    /** Asks for the permissions of [records], or opens the settings page for those Android stopped asking for. Returns the records it allows. */
+    suspend fun askRecords(records: Set<PhoneRecord>): Set<PhoneRecord>
+
+    /** Gets leave to write messages, from Shizuku or by standing in for the SMS app, and returns whether that worked. */
+    suspend fun askForSms(): Boolean
+
+    /** Hands the place of the SMS app back when this app took it. Android ends the process at that moment. */
+    suspend fun leaveSms()
     fun setLock(on: Boolean)
     fun useOled(on: Boolean)
     fun useQuiet(on: Boolean)

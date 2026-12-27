@@ -28,6 +28,8 @@ data class MoveUi(
     val place: Storage? = null,
     val phone: OldPhone? = null,
     val root: Boolean = false,
+    /** Whether this phone can take the records of the old one. */
+    val recordsCome: Boolean = false,
     val apps: Set<String> = emptySet(),
     val sets: Set<String> = emptySet(),
     /** Whether the plans and settings of the old phone come along. */
@@ -44,8 +46,7 @@ data class MoveUi(
     /** The folders that can be put back where they were. */
     val movableSets: List<OldSet> get() = phone?.sets.orEmpty().filter { it.path.isNotEmpty() }
 
-    /** The records of the old phone, which only root brings back. */
-    val movableRecords: Set<PhoneRecord> get() = if (root) PhoneRecord.of(phone?.records.orEmpty()) else emptySet()
+    val movableRecords: Set<PhoneRecord> get() = if (recordsCome) PhoneRecord.of(phone?.records.orEmpty()) else emptySet()
 }
 
 /**
@@ -62,7 +63,7 @@ class MoveModel(
     private val keepSecret: (ByteArray) -> Unit,
     private val pollMs: Long = 1000,
 ) {
-    private val ui = MutableStateFlow(MoveUi())
+    private val ui = MutableStateFlow(store.moveEnded?.let { MoveUi(step = MoveStep.Done, job = MoveJob(errors = it)) } ?: MoveUi())
     val state: StateFlow<MoveUi> = ui
 
     // The place becomes this phone's own when the person confirms, so until then it is kept out of the store.
@@ -110,10 +111,14 @@ class MoveModel(
     private suspend fun open(place: Storage, read: RecoveryKey) {
         ui.update { it.copy(step = MoveStep.Search, problem = null, detail = "", refused = null) }
         try {
-            val root = api.status().root
+            val status = api.status()
+            val root = status.root
             val phone = api.lookAtOldPhone(place.repo, read.hex)
             key = read
-            val found = MoveUi(step = MoveStep.Found, place = place, phone = phone, root = root, unfit = phone.apps.filterNot { here.runs(it.minSdk, it.abis) })
+            val found = MoveUi(
+                step = MoveStep.Found, place = place, phone = phone, root = root, recordsCome = status.records,
+                unfit = phone.apps.filterNot { here.runs(it.minSdk, it.abis) },
+            )
             ui.value = found.copy(
                 apps = found.movable.map { it.packageName }.toSet(),
                 sets = found.movableSets.map { it.name }.toSet(),
@@ -150,8 +155,14 @@ class MoveModel(
 
     fun toggleRecord(record: PhoneRecord) = ui.update { it.copy(records = if (record in it.records) it.records - record else it.records + record) }
 
-    /** Restores what is chosen, makes the place this phone's own and returns once the restore ended. */
-    suspend fun start() {
+    /** Leaves out the records Android [refused]. */
+    fun withoutRecords(refused: Set<PhoneRecord>) = ui.update { it.copy(records = it.records - refused) }
+
+    /**
+     * Restores what is chosen, makes the place this phone's own and returns once the restore ended. [giveBack] ends the time as the SMS
+     * app, which can end the process too.
+     */
+    suspend fun start(giveBack: (suspend () -> Unit)? = null) {
         val now = ui.value
         val place = now.place ?: return
         val opened = key ?: return
@@ -166,7 +177,7 @@ class MoveModel(
         added = null
         key = null
         goOnFromHere(place, if (now.settings) now.phone?.settings else null)
-        watch()
+        watch(giveBack)
     }
 
     /** Follows a move that was under way when the app was opened again. */
@@ -179,6 +190,11 @@ class MoveModel(
         if (!job.running) return
         ui.update { it.copy(step = MoveStep.Run, job = job) }
         watch()
+    }
+
+    /** Says that the person has seen how the move ended. */
+    fun seen() {
+        store.moveEnded = null
     }
 
     /** Leaves the move. The old place and its backups stay as they are. */
@@ -202,14 +218,20 @@ class MoveModel(
         }
     }
 
-    private suspend fun watch() {
+    private suspend fun watch(giveBack: (suspend () -> Unit)? = null) {
         var missed = 0
         while (missed < MISSED_MAX) {
             try {
                 val job = api.move()
                 missed = 0
                 ui.update { it.copy(job = job) }
-                if (!job.running) return ui.update { it.copy(step = MoveStep.Done) }
+                if (!job.running) {
+                    if (giveBack != null) {
+                        store.moveEnded = job.errors
+                        giveBack()
+                    }
+                    return ui.update { it.copy(step = MoveStep.Done) }
+                }
             } catch (e: EngineRefused) {
                 // The engine can be slow to answer while it restores a large folder.
                 missed++

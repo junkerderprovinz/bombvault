@@ -10,10 +10,12 @@ internal class EngineSetup(
     /** 64 lowercase hex characters. */
     val appKey: String,
     val libDir: File,
-    /** The installed app itself, which holds the program for messages, calls and contacts. */
+    /** The installed app itself, which holds the program that reaches messages, calls, contacts and calendars as root. */
     val apk: String,
     val storage: String,
     val root: Boolean,
+    /** The socket where the app hands those over itself, or null when it does not. */
+    val records: String?,
     val timeZone: String,
     val home: File,
     val tmp: File,
@@ -41,6 +43,7 @@ internal fun engineEnvironment(setup: EngineSetup): Map<String, String> = buildM
     put("ANDROID_PACKAGE", setup.packageName)
     if (setup.root) put("PHONE_ROOT", "1")
     put("PHONE_APK", setup.apk)
+    setup.records?.let { put("PHONE_RECORDS", it) }
     put("TZ", setup.timeZone)
     put("HOME", setup.home.absolutePath)
     put("TMPDIR", setup.tmp.absolutePath)

@@ -1,0 +1,34 @@
+[
+  {
+    "calendar": {"name": "Family", "calendar_displayName": "Family", "calendar_color": "-16738680", "account_name": "Family", "account_type": "LOCAL"},
+    "event": {"title": "Dentist", "description": "Bring the \"card\" 🙂", "eventLocation": "Main Street 1", "dtstart": "1700000000000", "dtend": "1700003600000", "eventTimezone": "Europe/Berlin", "allDay": "0"},
+    "reminders": [],
+    "attendees": [],
+    "exceptions": []
+  },
+  {
+    "calendar": {"name": "Family", "calendar_displayName": "Family", "calendar_color": "-16738680", "account_name": "Family", "account_type": "LOCAL"},
+    "event": {"title": "New Year", "dtstart": "1704067200000", "dtend": "1704153600000", "eventTimezone": "UTC", "allDay": "1"},
+    "reminders": [{"minutes": "900", "method": "1"}],
+    "attendees": [],
+    "exceptions": []
+  },
+  {
+    "calendar": {"name": "Family", "calendar_displayName": "Family", "calendar_color": "-16738680", "account_name": "Family", "account_type": "LOCAL"},
+    "event": {"title": "Choir", "dtstart": "1704387600000", "duration": "P5400S", "rrule": "FREQ=WEEKLY;BYDAY=TH", "eventTimezone": "Europe/Berlin", "allDay": "0", "hasAttendeeData": "1"},
+    "reminders": [],
+    "attendees": [{"attendeeName": "Ada Lovelace", "attendeeEmail": "ada@example.org", "attendeeRelationship": "1", "attendeeType": "1", "attendeeStatus": "1"}],
+    "exceptions": [
+      {
+        "event": {"title": "Choir, an hour later", "dtstart": "1704996000000", "dtend": "1705001400000", "eventTimezone": "Europe/Berlin", "allDay": "0", "originalInstanceTime": "1704992400000", "originalAllDay": "0"},
+        "reminders": [{"minutes": "30", "method": "1"}],
+        "attendees": []
+      },
+      {
+        "event": {"title": "Choir", "dtstart": "1705597200000", "dtend": "1705602600000", "eventTimezone": "Europe/Berlin", "allDay": "0", "eventStatus": "2", "originalInstanceTime": "1705597200000", "originalAllDay": "0"},
+        "reminders": [],
+        "attendees": []
+      }
+    ]
+  }
+]

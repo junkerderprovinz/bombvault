@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">چه کسی، کی و چه مدت تماس گرفته</string>
     <string name="ui_contacts">مخاطبین</string>
     <string name="ui_contacts_sub">اونایی که فقط روی همین گوشی ذخیره شدن</string>
+    <string name="ui_calendar">تقویم</string>
+    <string name="ui_calendar_sub">رویدادهایی که فقط روی همین گوشی ذخیره شدن</string>
+    <string name="ui_not_allowed">اندروید اجازه نداده</string>
     <string name="ui_wifi_fail">شبکه‌های Wi-Fi ذخیره نشدند.</string>
     <string name="ui_selected">%1$d انتخاب شده</string>
     <string name="ui_sel_end">پایان انتخاب</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">همه چیز برگشت</string>
     <string name="ui_restored_partly">همه چیز برنگشت</string>
     <string name="ui_restored_restart">گوشی‌ات الان یک بار دوباره راه‌اندازی می‌شود.</string>
+    <string name="ui_restored_almost">تقریباً همه چیز برگشت</string>
+    <string name="ui_sms_missing">پیامک‌ها هنوز برنگشتن.</string>
+    <string name="ui_sms_missing_sub">BombVault اجازه نداشت برای چند لحظه جای برنامهٔ پیامک رو بگیره.</string>
+    <string name="ui_sms_back">برنامهٔ پیامکت دوباره %1$s شد.</string>
+    <string name="ui_sms_note">در اندروید فقط برنامهٔ پیامک می‌تونه پیام‌ها رو برگردونه. BombVault چند لحظه جاش رو می‌گیره و بعد برنامهٔ پیامک خودت دوباره کار رو دست می‌گیره.</string>
     <string name="ui_failed_title">نشد</string>
     <string name="ui_restore_failed_sub">به محل ذخیره دسترسی نبود. چیزی از دست نرفته.</string>
     <string name="ui_choose_server">انتخاب نمونه</string>

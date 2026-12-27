@@ -20,6 +20,7 @@ class SettingsModelsTest {
     private class Engine : Transport {
         val sent = mutableListOf<Triple<String, String, JSONObject>>()
         var templates = "[]"
+        var root = true
 
         override suspend fun send(method: String, path: String, body: String?): Reply {
             val json = JSONObject(body ?: "{}")
@@ -29,7 +30,7 @@ class SettingsModelsTest {
                 path == "/api/repos" && method == "POST" -> Reply(200, JSONObject().put("ok", true).put("repo", JSONObject().put("id", "r9").put("name", json.getString("name")).put("repo", json.getString("repo"))).toString())
                 path == "/api/settings" -> Reply(200, """{"ok":true,"settings":{"filesEnabled":false,"filesSchedule":"off","language":"de"}}""")
                 path == "/api/files" -> Reply(200, """{"ok":true,"fileSets":[{"id":"s1","name":"DCIM","path":"DCIM"}]}""")
-                path == "/api/android/status" -> Reply(200, """{"ok":true,"storage":"/storage/emulated/0"}""")
+                path == "/api/android/status" -> Reply(200, """{"ok":true,"root":$root,"records":true,"storage":"/storage/emulated/0"}""")
                 path == "/api/android/connect" -> Reply(200, """{"ok":true,"location":"rclone:${json.getString("name")}:${json.getString("dir")}","question":null}""")
                 else -> Reply(200, """{"ok":true}""")
             }
@@ -63,6 +64,31 @@ class SettingsModelsTest {
         assertEquals("off", settings.getString("filesSchedule"))
         assertTrue(settings.getBoolean("filesEnabled"))
         assertEquals("de", settings.getString("language"))
+    }
+
+    @Test
+    fun withoutRootAPlanTakesTheRecordsThatAndroidAllowed() = runBlocking {
+        val engine = Engine().apply { root = false }
+        val store = phoneStore().also { it.answered(setOf(PhoneRecord.Calls, PhoneRecord.Contacts), setOf(PhoneRecord.Calls)) }
+        ScheduleModel(EngineApi(engine), store).save()
+        val plan = engine.sent.first { it.first == "POST" && it.second == "/api/android/templates" }.third
+        assertEquals("""["calls"]""", plan.getJSONArray("records").toString())
+    }
+
+    @Test
+    fun plansFollowTheRecordsThePhoneHandsOut() = runBlocking {
+        val engine = Engine().apply {
+            root = false
+            templates = """[{"id":"t1","name":"${ScheduleModel.NAME}","cadence":"daily 01:00","records":["sms","calls"]},
+                {"id":"t2","name":"Phone","cadence":"daily 03:00","phone":true,"records":["calls"]},
+                {"id":"t3","name":"Photos","cadence":"daily 03:00","folders":true}]"""
+        }
+        val store = phoneStore().also { it.answered(setOf(PhoneRecord.Calls), setOf(PhoneRecord.Calls)) }
+        ScheduleModel(EngineApi(engine), store).followRecords()
+        val (_, path, plan) = engine.sent.single { it.first == "PUT" }
+        assertEquals("/api/android/templates/t1", path)
+        assertEquals("""["calls"]""", plan.getJSONArray("records").toString())
+        assertEquals("daily 01:00", plan.getString("cadence"))
     }
 
     @Test
@@ -334,6 +360,13 @@ class PhoneStoreFileTest {
         assertEquals(setOf(PhoneRecord.Messages), to.records)
         assertEquals(null, to.storage)
         assertEquals("", to.templateId)
+    }
+
+    @Test
+    fun whatAndroidAllowedStaysBehind() {
+        val from = PhoneStore(MemoryValues()).also { it.answered(PhoneRecord.entries.toSet(), setOf(PhoneRecord.Calls)) }
+        val to = PhoneStore(MemoryValues()).also { it.restore(from.snapshot()) }
+        assertEquals(emptySet<PhoneRecord>(), to.allowed + to.refused)
     }
 
     @Test

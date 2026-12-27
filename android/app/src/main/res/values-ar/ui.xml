@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">من اتصل ومتى وكم دامت المكالمة</string>
     <string name="ui_contacts">جهات الاتصال</string>
     <string name="ui_contacts_sub">المحفوظة على هذا الهاتف فقط</string>
+    <string name="ui_calendar">التقويم</string>
+    <string name="ui_calendar_sub">المواعيد المحفوظة على هذا الهاتف فقط</string>
+    <string name="ui_not_allowed">غير مسموح به من أندرويد</string>
     <string name="ui_wifi_fail">تعذر حفظ شبكات Wi-Fi.</string>
     <string name="ui_selected">تم تحديد %1$d</string>
     <string name="ui_sel_end">إنهاء التحديد</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">عاد كل شيء</string>
     <string name="ui_restored_partly">لم يعد كل شيء</string>
     <string name="ui_restored_restart">سيُعاد تشغيل هاتفك الآن مرة واحدة.</string>
+    <string name="ui_restored_almost">عاد كل شيء تقريبًا</string>
+    <string name="ui_sms_missing">الرسائل النصية ما زالت ناقصة.</string>
+    <string name="ui_sms_missing_sub">لم يُسمح لـ BombVault بأن يحلّ محل تطبيق الرسائل.</string>
+    <string name="ui_sms_back">تطبيق الرسائل لديك هو %1$s من جديد.</string>
+    <string name="ui_sms_note">في أندرويد لا يستطيع إعادة الرسائل إلا تطبيق الرسائل. يحلّ BombVault محله للحظة، ثم يعود تطبيق الرسائل لديك إلى مكانه.</string>
     <string name="ui_failed_title">لم ينجح الأمر</string>
     <string name="ui_restore_failed_sub">تعذر الوصول إلى مكان التخزين. لم يضع شيء.</string>
     <string name="ui_choose_server">اختر مثيلًا</string>

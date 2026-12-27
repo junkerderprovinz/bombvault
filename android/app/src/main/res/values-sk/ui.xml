@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Kto volal, kedy a ako dlho</string>
     <string name="ui_contacts">Kontakty</string>
     <string name="ui_contacts_sub">Tie, ktoré sú uložené len v tomto telefóne</string>
+    <string name="ui_calendar">Kalendár</string>
+    <string name="ui_calendar_sub">Udalosti uložené len v tomto telefóne</string>
+    <string name="ui_not_allowed">Android to nepovolil</string>
     <string name="ui_wifi_fail">Siete Wi-Fi sa nepodarilo uložiť.</string>
     <string name="ui_selected">Vybrané: %1$d</string>
     <string name="ui_sel_end">Ukončiť výber</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Všetko je späť</string>
     <string name="ui_restored_partly">Nie je späť všetko</string>
     <string name="ui_restored_restart">Telefón sa teraz raz reštartuje.</string>
+    <string name="ui_restored_almost">Skoro všetko je späť</string>
+    <string name="ui_sms_missing">SMS ešte chýbajú.</string>
+    <string name="ui_sms_missing_sub">BombVault nesmel zaskočiť za aplikáciu na SMS.</string>
+    <string name="ui_sms_back">Tvoja aplikácia na SMS je znova %1$s.</string>
+    <string name="ui_sms_note">V Androide smie správy vrátiť len aplikácia na SMS. BombVault za ňu na chvíľu zaskočí, potom to znova prevezme tvoja aplikácia na SMS.</string>
     <string name="ui_failed_title">Nepodarilo sa</string>
     <string name="ui_restore_failed_sub">Úložisko nebolo dostupné. Nič sa nestratilo.</string>
     <string name="ui_choose_server">Vybrať inštanciu</string>

@@ -1,5 +1,6 @@
 package bombvault.halleluja.design
 
+import bombvault.halleluja.design.model.PhoneRecord
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -29,6 +30,19 @@ class ManifestTest {
     fun everyShizukuEditionIsVisibleToTheApp() {
         val queries = manifest.substringAfter("<queries>").substringBefore("</queries>")
         for (edition in ShizukuEdition.entries) assertTrue(edition.name, "android:name=\"${edition.packageName}\"" in queries)
+    }
+
+    @Test
+    fun everyPermissionBehindARecordIsAskedFor() {
+        for (permission in PhoneRecord.entries.flatMap { it.permissions }) assertTrue(permission, "android:name=\"$permission\"" in manifest)
+    }
+
+    @Test
+    fun theAppIsNoSmsAppUntilMessagesComeBack() {
+        for (part in listOf("SmsReceiver", "PushReceiver", "SmsActivity", "ReplyService")) {
+            val declared = manifest.substringAfter("android:name=\".$part\"").substringBefore(">")
+            assertTrue(part, "android:enabled=\"false\"" in declared)
+        }
     }
 
     @Test

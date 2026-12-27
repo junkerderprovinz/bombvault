@@ -51,6 +51,7 @@ import bombvault.halleluja.design.model.StorageRoomModel
 import bombvault.halleluja.design.model.Theme
 import bombvault.halleluja.design.model.Timing
 import bombvault.halleluja.design.model.noteBlocks
+import bombvault.halleluja.design.model.recordsToBringBack
 import bombvault.halleluja.design.model.releasesToShow
 import bombvault.halleluja.design.moveModel
 import bombvault.halleluja.design.phoneName
@@ -218,7 +219,50 @@ class AppController(
         battery.refresh()
         root.refresh()
         tile.refresh()
+        noteAllowed()
         if (before == BatteryState.Optimised && battery.state.value == BatteryState.Exempt) say(R.string.ui_battery_done)
+    }
+
+    /** Whether a question of Android is open, whose answer its asker notes. */
+    private var asking = false
+
+    /** Takes in what was allowed on Android's settings page. */
+    private fun noteAllowed() {
+        val fresh = host.state.value.records - store.allowed
+        if (asking || fresh.isEmpty()) return
+        store.answered(fresh, fresh)
+        if (engineRuns) saveSchedule() else changed()
+    }
+
+    private suspend fun askRecords(records: Set<PhoneRecord>): Set<PhoneRecord> {
+        asking = true
+        try {
+            return host.askRecords(records).also { store.answered(records, it) }
+        } finally {
+            asking = false
+        }
+    }
+
+    /** Runs [bringBack] with the [records] Android refused and with the way to leave the place of the SMS app when it was taken for them. */
+    private suspend fun withRecords(records: Set<PhoneRecord>, bringBack: suspend (Set<PhoneRecord>, (suspend () -> Unit)?) -> Unit) {
+        val allowed = recordsToBringBack(records, root.state.value.on, ::askRecords, host::askForSms)
+        bringBack(records - allowed, if (host.state.value.standsIn) host::leaveSms else null)
+        // What gave up before its end has not left the place yet.
+        host.leaveSms()
+    }
+
+    private var bringingBack: Job? = null
+
+    private fun bringBack(work: suspend () -> Unit) {
+        if (bringingBack?.isActive != true) bringingBack = scope.launch { work() }
+    }
+
+    /** Brings back what the open window lists. */
+    fun restoreGo() = bringBack {
+        val records = PhoneRecord.of(restore.state.value.sheet?.records.orEmpty().map { it.part })
+        withRecords(records) { refused, giveBack ->
+            restore.restore(refused.associateWith { context.getString(it.label) + ": " + context.getString(R.string.ui_not_allowed) }, giveBack)
+        }
     }
 
     var route by mutableStateOf(if (store.welcomed) OVERVIEW else WELCOME)
@@ -290,7 +334,7 @@ class AppController(
     val keep get() = read { store.keep }
     val minBattery get() = read { store.minBattery }
     val wifi get() = read { store.wifi }
-    val records get() = read { store.records }
+    fun recordSwitch(record: PhoneRecord, root: Boolean, granted: Set<PhoneRecord>) = read { store.switchOf(record, root, granted) }
     val lockAfter get() = read { store.lockAfter }
     val lockBiometrics get() = read { store.lockBiometrics }
     val dismissed get() = read { store.dismissed }
@@ -305,8 +349,11 @@ class AppController(
     }
 
     fun setRecord(record: PhoneRecord, on: Boolean) {
-        store.records = if (on) store.records + record else store.records - record
-        saveSchedule()
+        write { store.records = if (on) store.records + record else store.records - record }
+        scope.launch {
+            if (on && !root.state.value.on) askRecords(setOf(record))
+            saveSchedule()
+        }
     }
 
     fun setLockAfter(l: LockAfter) = write { store.lockAfter = l }
@@ -388,14 +435,16 @@ class AppController(
         if (waitFor(ENGINE_MS) { engineRuns }) move.lookAgain()
     }
 
-    fun moveGo() {
-        scope.launch {
-            move.start()
-            if (store.storage != null) changed()
+    fun moveGo() = bringBack {
+        withRecords(move.state.value.records) { refused, giveBack ->
+            move.withoutRecords(refused)
+            move.start(giveBack)
         }
+        if (store.storage != null) changed()
     }
 
     fun moveDone() {
+        move.seen()
         write { store.welcomed = true }
         show(OVERVIEW)
     }

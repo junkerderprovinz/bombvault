@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">ใครโทรมา เมื่อไร และคุยนานแค่ไหน</string>
     <string name="ui_contacts">รายชื่อติดต่อ</string>
     <string name="ui_contacts_sub">รายชื่อที่บันทึกไว้ในโทรศัพท์เครื่องนี้เท่านั้น</string>
+    <string name="ui_calendar">ปฏิทิน</string>
+    <string name="ui_calendar_sub">กิจกรรมที่บันทึกไว้ในโทรศัพท์เครื่องนี้เท่านั้น</string>
+    <string name="ui_not_allowed">Android ไม่อนุญาต</string>
     <string name="ui_wifi_fail">บันทึกเครือข่าย Wi-Fi ไม่สำเร็จ</string>
     <string name="ui_selected">เลือกแล้ว %1$d</string>
     <string name="ui_sel_end">เลิกเลือก</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">ทุกอย่างกลับมาแล้ว</string>
     <string name="ui_restored_partly">บางอย่างยังไม่กลับมา</string>
     <string name="ui_restored_restart">โทรศัพท์ของคุณจะรีสตาร์ตหนึ่งครั้งตอนนี้</string>
+    <string name="ui_restored_almost">เกือบทุกอย่างกลับมาแล้ว</string>
+    <string name="ui_sms_missing">ข้อความ SMS ยังไม่กลับมา</string>
+    <string name="ui_sms_missing_sub">BombVault ไม่ได้รับอนุญาตให้ทำหน้าที่แทนแอป SMS ชั่วคราว</string>
+    <string name="ui_sms_back">แอป SMS ของคุณกลับมาเป็น %1$s แล้ว</string>
+    <string name="ui_sms_note">ใน Android มีเพียงแอป SMS เท่านั้นที่นำข้อความกลับมาได้ BombVault จะทำหน้าที่แทนชั่วครู่ แล้วแอป SMS ของคุณจะกลับมาทำงานต่อ</string>
     <string name="ui_failed_title">ไม่สำเร็จ</string>
     <string name="ui_restore_failed_sub">เชื่อมต่อที่เก็บข้อมูลไม่ได้ ไม่มีอะไรสูญหาย</string>
     <string name="ui_choose_server">เลือกอินสแตนซ์</string>

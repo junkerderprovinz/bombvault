@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Cine a sunat, când și cât timp</string>
     <string name="ui_contacts">Contacte</string>
     <string name="ui_contacts_sub">Cele salvate doar pe acest telefon</string>
+    <string name="ui_calendar">Calendar</string>
+    <string name="ui_calendar_sub">Evenimente salvate doar pe acest telefon</string>
+    <string name="ui_not_allowed">Nepermis de Android</string>
     <string name="ui_wifi_fail">Rețelele Wi-Fi nu au putut fi salvate.</string>
     <string name="ui_selected">%1$d selectate</string>
     <string name="ui_sel_end">Termină selecția</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Totul a revenit</string>
     <string name="ui_restored_partly">Nu a revenit totul</string>
     <string name="ui_restored_restart">Telefonul tău repornește acum o dată.</string>
+    <string name="ui_restored_almost">Aproape totul a revenit</string>
+    <string name="ui_sms_missing">SMS-urile încă lipsesc.</string>
+    <string name="ui_sms_missing_sub">BombVault nu a avut voie să țină puțin locul aplicației de SMS.</string>
+    <string name="ui_sms_back">Aplicația ta de SMS este din nou %1$s.</string>
+    <string name="ui_sms_note">În Android doar aplicația de SMS poate pune mesajele la loc. BombVault îi ține locul puțin, apoi revine aplicația ta de SMS.</string>
     <string name="ui_failed_title">Nu a mers</string>
     <string name="ui_restore_failed_sub">Locul de stocare nu a putut fi atins. Nu s-a pierdut nimic.</string>
     <string name="ui_choose_server">Alege instanța</string>

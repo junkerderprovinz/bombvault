@@ -228,7 +228,8 @@ jobs:
       BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
 
   # Only Android itself can say whether its databases take part when the engine
-  # reads and writes messages, calls and contacts as root.
+  # as root, or the app without it, reads and writes messages, calls, contacts
+  # and calendars.
   records:
     needs: apk
     if: ${{ !failure() && !cancelled() && github.event_name != 'release' }}
@@ -248,6 +249,18 @@ jobs:
         with:
           name: bombvault-android
           path: apk
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+
+      # The shipped app takes no instrumentation, since R8 renames what it calls.
+      - name: Assemble the app for the test
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
 
       - name: Start a phone
         env:
@@ -279,8 +292,10 @@ jobs:
           done
           exit 1
 
-      - name: Messages, calls and contacts come back
-        run: sh scripts/test-phone-records.sh "$(find apk -name bombvault-android.apk)"
+      - name: Messages, calls, contacts and events come back
+        run: |
+          out=android/app/build/outputs/apk
+          sh scripts/test-phone-records.sh "$(find apk -name bombvault-android.apk)" "$out/debug/app-debug.apk" "$out/androidTest/debug/app-debug-androidTest.apk"
 
       - name: What the phone said
         if: failure()

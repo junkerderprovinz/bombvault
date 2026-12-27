@@ -65,6 +65,9 @@
     <string name="ui_calls_sub">Kim aradı, ne zaman ve ne kadar süre</string>
     <string name="ui_contacts">Kişiler</string>
     <string name="ui_contacts_sub">Yalnızca bu telefonda kayıtlı olanlar</string>
+    <string name="ui_calendar">Takvim</string>
+    <string name="ui_calendar_sub">Yalnızca bu telefonda kayıtlı etkinlikler</string>
+    <string name="ui_not_allowed">Android izin vermiyor</string>
     <string name="ui_wifi_fail">Wi-Fi ağları kaydedilemedi.</string>
     <string name="ui_selected">%1$d seçildi</string>
     <string name="ui_sel_end">Seçimi bitir</string>
@@ -101,6 +104,11 @@
     <string name="ui_restored">Her şey geri geldi</string>
     <string name="ui_restored_partly">Her şey geri gelmedi</string>
     <string name="ui_restored_restart">Telefonun şimdi bir kez yeniden başlıyor.</string>
+    <string name="ui_restored_almost">Neredeyse her şey geri geldi</string>
+    <string name="ui_sms_missing">SMS\'ler hâlâ eksik.</string>
+    <string name="ui_sms_missing_sub">BombVault\'un kısa süreliğine SMS uygulamasının yerine geçmesine izin verilmedi.</string>
+    <string name="ui_sms_back">SMS uygulaman yeniden %1$s.</string>
+    <string name="ui_sms_note">Android\'de mesajları yalnızca SMS uygulaması geri koyabilir. BombVault kısa süreliğine onun yerine geçer, sonra işi yine senin SMS uygulaman devralır.</string>
     <string name="ui_failed_title">Bu olmadı</string>
     <string name="ui_restore_failed_sub">Depolama yerine ulaşılamadı. Hiçbir şey kaybolmadı.</string>
     <string name="ui_choose_server">Kurulum seç</string>

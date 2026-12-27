@@ -19,7 +19,13 @@ import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import bombvault.halleluja.design.engine.EngineApi
+import bombvault.halleluja.design.engine.EngineRefused
+import bombvault.halleluja.design.engine.LoopbackTransport
 import bombvault.halleluja.design.model.Comeback
+import bombvault.halleluja.design.model.PhoneStore
+import bombvault.halleluja.design.model.PrefsValues
+import bombvault.halleluja.design.model.ScheduleModel
 import kotlinx.coroutines.launch
 
 /**
@@ -67,6 +73,7 @@ class EngineService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        SmsRole.tidy(this)
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, getString(R.string.engine_channel), NotificationManager.IMPORTANCE_LOW),
@@ -163,7 +170,7 @@ class EngineService : Service() {
             if (state == EngineState.Running) {
                 failures = 0
             } else if (state != EngineState.Starting && failures < MAX_RESTARTS) {
-                if (!Engine.start(this)) failures++
+                if (Engine.start(this)) BackupTile.work.launch { followRecords() } else failures++
             }
             holdWhileBusy()
             conditions.write()
@@ -173,6 +180,14 @@ class EngineService : Service() {
             if (Engine.state == EngineState.Running) notice.check()
             Thread.sleep(if (Engine.state == EngineState.Running) POLL_MS else RETRY_MS)
         }
+    }
+
+    /** The plans name the records of the phone, and what it hands out may have changed since the engine last ran. */
+    private suspend fun followRecords() = try {
+        val store = PhoneStore(PrefsValues(getSharedPreferences("phone", MODE_PRIVATE)))
+        ScheduleModel(EngineApi(LoopbackTransport()), store).followRecords()
+    } catch (e: EngineRefused) {
+        Log.w(TAG, "the plans keep the records they name: ${e.message}")
     }
 
     private fun holdWhileBusy() {
