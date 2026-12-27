@@ -62,7 +62,7 @@ class BackupModel(
             val lastEnd = maxOf(ui.value.lastEnd, runs.maxOfOrNull { it.finishedAt } ?: 0, phoneRuns.maxOfOrNull { it.finishedAt } ?: 0)
             // A plan may have run while the app was open.
             if (lastEnd > ui.value.lastEnd) loadFolders()
-            val last = lastBackupAt(apps.map { it.lastBackup } + ui.value.folders.map { it.lastBackup }, ended)
+            val last = or(ui.value.lastBackup) { api.lastBackupAt(apps.map { it.lastBackup } + ui.value.folders.map { it.lastBackup }, ended) }
             val hero = heroOf(
                 storageChosen = store.storage != null,
                 accessAllowed = status.root || status.shizuku || status.storageAccess,

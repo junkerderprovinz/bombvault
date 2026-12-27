@@ -109,12 +109,13 @@ class RestoreModel(private val api: EngineApi, private val store: PhoneStore, pr
             val apps = api.apps().associateBy { it.packageName }
             val all = api.allVersions()
             val records = PhoneRecord.entries.mapNotNull { r -> all.filter { it.part == r.engine }.maxByOrNull { it.at }?.let { r to it } }.toMap()
-            val versions = all.filter { it.part != RestoreUi.WIFI && PhoneRecord.of(listOf(it.part)).isEmpty() }.groupBy { it.packageName }
+            val (ofPhone, ofApps) = all.partition { it.part == RestoreUi.WIFI || PhoneRecord.of(listOf(it.part)).isNotEmpty() }
+            val versions = ofApps.groupBy { it.packageName }
             val folders = api.fileSets().flatMap { set ->
                 api.snapshots(set.id).map { FolderStand(set.id, set.name, set.path.trim('/'), it.id, it.at, it.bytes, it.protected) }
             }
             val noted = api.phoneRuns(EVENTS)
-            val runs = backupRuns(versions, folders, noted)
+            val runs = backupRuns(versions, folders, noted, ofPhone)
             val wifi = api.wifi()
             val events = api.runs(EVENTS)
             ui.update {

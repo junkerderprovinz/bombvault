@@ -62,6 +62,12 @@ class TileBackupTest {
     }
 
     @Test
+    fun aBackupOfTheRecordsAloneCounts() = runBlocking {
+        val engine = FakeEngine("GET /api/android/versions" to """{"ok":true,"versions":[{"id":1,"package":"sms","part":"sms","at":4500}]}""")
+        assertEquals(TileFace.Last(4_500), tile(engine).face())
+    }
+
+    @Test
     fun whileTheEngineIsOffThePhoneSaysWhenItLastStartedOne() = runBlocking {
         val engine = engine()
         assertEquals(TileFace.Last(3_000), tile(engine, up = false, store = phoneStore().also { it.lastRun = 3_000 }).face())

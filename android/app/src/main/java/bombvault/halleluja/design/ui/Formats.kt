@@ -123,8 +123,12 @@ fun durationText(seconds: Long): String {
 /** What a state of the phone holds, in apps or else folders, and how much room it takes. */
 @Composable
 fun contentsOf(run: BackupRun): String {
-    val what = if (run.packages.isNotEmpty() || run.folders.isEmpty()) appsText(run.packages.size) else pluralStringResource(R.plurals.ui_folders, run.folders.size, run.folders.size)
-    return "$what · ${sizeOf(run.bytes)}"
+    val what = when {
+        run.packages.isNotEmpty() -> appsText(run.packages.size)
+        run.folders.isNotEmpty() -> pluralStringResource(R.plurals.ui_folders, run.folders.size, run.folders.size)
+        else -> null
+    }
+    return listOfNotNull(what, sizeOf(run.bytes)).joinToString(" · ")
 }
 
 /** What a backup put away itself, or the state it left when nothing was noted about it. */

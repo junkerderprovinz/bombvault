@@ -412,6 +412,27 @@ class RestoreModelTest {
     }
 
     @Test
+    fun aBackupOfTheRecordsAloneIsOneToChooseAndProtect() = runBlocking {
+        val engine = FakeEngine(
+            "GET /api/android/status" to """{"ok":true,"records":true}""",
+            "GET /api/android/versions" to """{"ok":true,"versions":[
+                {"id":3,"package":"sms","part":"sms","at":2000010,"bytes":5},{"id":2,"package":"calls","part":"calls","at":2000005,"bytes":4},{"id":1,"package":"sms","part":"sms","at":1000000,"bytes":3}]}""",
+            "GET /api/android/runs" to """{"ok":true,"runs":[{"id":"run1","kind":"backup","status":"success","startedAt":2000000,"finishedAt":2000030}]}""",
+        )
+        val m = RestoreModel(EngineApi(engine), phoneStore(), here).also { it.refresh() }
+        assertEquals(listOf(2_000_010L, 1_000_000L), m.state.value.runs.map { it.at })
+        val newest = m.state.value.runs.first()
+        assertEquals("run1", newest.by?.id)
+        assertEquals(emptyList<String>(), newest.packages)
+        assertEquals(9L, newest.bytes)
+        m.open(Scope.All)
+        assertEquals(listOf(3L, 2L), m.state.value.sheet?.records?.map { it.id })
+        m.close()
+        m.change("", true)
+        assertEquals("[3,2]", engine.bodies("PATCH /api/android/backup").single().getJSONArray("versions").toString())
+    }
+
+    @Test
     fun aNoteAloneLeavesTheProtectionAsItIs() = runBlocking {
         val engine = FakeEngine(
             "GET /api/android/versions" to """{"ok":true,"versions":[{"id":2,"package":"a","part":"apk","at":2000010,"bytes":5}]}""",

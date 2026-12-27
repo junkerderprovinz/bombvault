@@ -66,6 +66,21 @@ class BackupModelTest {
     }
 
     @Test
+    fun aBackupOfTheRecordsAloneCountsAsOne() = runBlocking {
+        val engine = FakeEngine(
+            "GET /api/android/status" to """{"ok":true,"storageAccess":true}""",
+            "GET /api/android/apps" to """{"ok":true,"apps":[{"package":"a.one","label":"One","lastBackup":0}]}""",
+            "GET /api/android/versions" to """{"ok":true,"versions":[{"id":1,"package":"sms","part":"sms","at":740}]}""",
+            "GET /api/android/runs" to """{"ok":true,"runs":[{"id":"p1","kind":"backup","status":"success","startedAt":700,"finishedAt":760}]}""",
+        )
+        val api = EngineApi(engine)
+        val m = store().let { BackupModel(api, it, FilesModel(api, File("none")), BackupNow(api, it, "My phone")) }
+        m.refresh()
+        assertEquals(760L, m.state.value.lastBackup)
+        assertEquals(Hero.Done, m.state.value.hero)
+    }
+
+    @Test
     fun theLastBackupSaysHowLongItTookWhatChangedAndWhoStartedIt() = runBlocking {
         val (m, _) = model()
         m.refresh()

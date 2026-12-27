@@ -1,6 +1,7 @@
 package bombvault.halleluja.design.model
 
 import bombvault.halleluja.design.engine.AppVersion
+import bombvault.halleluja.design.engine.EngineApi
 import bombvault.halleluja.design.engine.PhoneRun
 import bombvault.halleluja.design.engine.Run
 import java.text.NumberFormat
@@ -23,9 +24,12 @@ private const val JUST_NOW_S = 600L
 /** Whether the [last] backup ended so short ago that its end is news. */
 fun justBackedUp(last: Long, now: Long): Boolean = last > 0 && now - last < JUST_NOW_S
 
-/** The newest of the backups of apps and folders. An app that has left the phone since is not among [held], but its [run] is still noted. */
-fun lastBackupAt(held: List<Long>, run: PhoneRun?): Long {
-    val last = held.maxOrNull() ?: 0
+/**
+ * The newest of the backups of apps and folders, or of the records and networks of a phone that backs up nothing else. An app that has left
+ * the phone since is not among [held], but its [run] is still noted.
+ */
+suspend fun EngineApi.lastBackupAt(held: List<Long>, run: PhoneRun?): Long {
+    val last = held.maxOrNull()?.takeIf { it > 0 } ?: allVersions().maxOfOrNull { it.at } ?: 0
     return if (last > 0 && run?.ok == true) maxOf(last, run.finishedAt) else last
 }
 
@@ -51,12 +55,14 @@ class BackupRun(
     /** How the backup went and who started it, or null for one older than the engine's notes. */
     val by: PhoneRun? = null,
     private val from: Long = 0,
+    /** The newest backup of each record of the phone and of its networks up to then. */
+    private val ofPhone: List<AppVersion> = emptyList(),
 ) {
-    val ownVersions: List<AppVersion> get() = versions.filter { it.at >= from }
+    val ownVersions: List<AppVersion> get() = (versions + ofPhone).filter { it.at >= from }
     val ownFolders: List<FolderStand> get() = folders.filter { it.at >= from }
 
     val packages: List<String> = versions.map { it.packageName }.distinct()
-    val bytes: Long get() = versions.sumOf { it.bytes } + folders.sumOf { it.bytes }
+    val bytes: Long get() = (versions + ofPhone).sumOf { it.bytes } + folders.sumOf { it.bytes }
 
     /** The release of an app this backup holds, empty when unknown. */
     fun versionOf(packageName: String): String = versions.filter { it.packageName == packageName }.maxByOrNull { it.versionCode }?.versionName ?: ""
@@ -67,12 +73,14 @@ class BackupRun(
 // Without a note of the run, its parts are known by lying within minutes of each other.
 private const val RUN_GAP_S = 600L
 
-/** Finds the backups behind the versions and snapshots, and returns the state after each, the newest first. */
-fun backupRuns(byApp: Map<String, List<AppVersion>>, folders: List<FolderStand> = emptyList(), noted: List<PhoneRun> = emptyList()): List<BackupRun> {
+/** Finds the backups behind the versions and snapshots, and returns the state after each, the newest first. [ofPhone] are the records and networks. */
+fun backupRuns(
+    byApp: Map<String, List<AppVersion>>, folders: List<FolderStand> = emptyList(), noted: List<PhoneRun> = emptyList(), ofPhone: List<AppVersion> = emptyList(),
+): List<BackupRun> {
     val versions = byApp.values.flatten()
     val backups = noted.filter { it.kind == "backup" }
     val ends = mutableListOf<Pair<LongRange, PhoneRun?>>()
-    for (at in (versions.map { it.at } + folders.map { it.at }).sorted()) {
+    for (at in ((versions + ofPhone).map { it.at } + folders.map { it.at }).sorted()) {
         val by = backups.firstOrNull { it.covers(at) }
         val last = ends.lastOrNull()
         if (last != null && last.second == by && (by != null || at - last.first.last <= RUN_GAP_S)) ends[ends.lastIndex] = last.first.first..at to by else ends += at..at to by
@@ -80,14 +88,18 @@ fun backupRuns(byApp: Map<String, List<AppVersion>>, folders: List<FolderStand> 
     return ends.reversed().map { (run, by) ->
         BackupRun(
             at = run.last,
-            versions = versions.filter { it.at <= run.last }.groupBy { it.packageName to it.part }.map { (_, all) -> all.maxBy { it.at } },
+            versions = versions.newestAt(run.last),
             folders = folders.filter { it.at <= run.last }.groupBy { it.setId }.map { (_, all) -> all.maxBy { it.at } }.sortedBy { it.name.lowercase() },
-            protected = versions.any { it.at in run && it.protected } || folders.any { it.at in run && it.protected },
+            protected = (versions + ofPhone).any { it.at in run && it.protected } || folders.any { it.at in run && it.protected },
             by = by,
             from = run.first,
+            ofPhone = ofPhone.newestAt(run.last),
         )
     }
 }
+
+private fun List<AppVersion>.newestAt(at: Long): List<AppVersion> =
+    filter { it.at <= at }.groupBy { it.packageName to it.part }.map { (_, all) -> all.maxBy { it.at } }
 
 fun keyGroups(key: String): List<String> = key.chunked(8)
 
