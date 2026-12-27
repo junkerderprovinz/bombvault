@@ -52,6 +52,25 @@ function setValueLikeAUser(el: HTMLInputElement, next: string) {
 // property, and the stylesheet would let w-fit win.
 const SIZED = /(?:^|\s)w-/;
 
+// The native spinner's small solid triangle, with corners rounded by a
+// round-joined stroke in the same colour. The path is inset by half the
+// stroke width so the painted shape keeps the size of the sharp one.
+function Arrow({ up }: { up: boolean }) {
+  return (
+    <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true">
+      {/* bv-convention-exception: user-message-is-translated -- SVG path data,
+          not prose; nothing to translate. */}
+      <path
+        d={up ? "M5 1.7 L8.6 4.6 L1.4 4.6 Z" : "M5 4.3 L1.4 1.4 L8.6 1.4 Z"}
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function NumberField({ className = "", wrapperClassName = "", steppers = true, ...rest }: NumberFieldProps) {
   const ref = useRef<HTMLInputElement>(null);
   // State rather than a value computed during render: it reads the DOM node's
@@ -102,23 +121,6 @@ export function NumberField({ className = "", wrapperClassName = "", steppers = 
     // stable, so the listener is attached once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sync]);
-
-  // The native spinner's small solid triangle, with corners rounded by a
-  // round-joined stroke in the same colour. The path is inset by half the
-  // stroke width so the painted shape keeps the size of the sharp one.
-  const Arrow = ({ up }: { up: boolean }) => (
-    <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true">
-      {/* bv-convention-exception: user-message-is-translated -- SVG path data,
-          not prose; nothing to translate. */}
-      <path
-        d={up ? "M5 1.7 L8.6 4.6 L1.4 4.6 Z" : "M5 4.3 L1.4 1.4 L8.6 1.4 Z"}
-        fill="currentColor"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 
   return (
     // Sized by its content: in a labelled field's column flex container a
